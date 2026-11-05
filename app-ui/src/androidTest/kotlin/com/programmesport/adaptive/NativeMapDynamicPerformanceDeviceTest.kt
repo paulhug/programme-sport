@@ -181,6 +181,8 @@ class NativeMapDynamicPerformanceDeviceTest {
         private var previousProcessBaseline:JSONObject?=null
         private var cameraReadMs=0L
         // Bounded monotonic setup witnesses only; JSON is built after the timed window.
+        // Separate diagnostic origin: never resets the existing D50 exposure/pixel clock.
+        private var appCreationRequestNanos=0L
         private var setContentDispatchAt=0L
         private var setContentMainAt=0L
         private var setContentReturnAt=0L
@@ -248,6 +250,7 @@ class NativeMapDynamicPerformanceDeviceTest {
                     cameraReadMs=SystemClock.elapsedRealtime()-began
                 }
                 setContentDispatchAt=SystemClock.elapsedRealtime()
+                if(creationProbe!=null)appCreationRequestNanos=SystemClock.elapsedRealtimeNanos()
                 InstrumentationRegistry.getInstrumentation().runOnMainSync {
                     setContentMainAt=SystemClock.elapsedRealtime()
                     val activity = requireNotNull(host.get())
@@ -310,6 +313,28 @@ class NativeMapDynamicPerformanceDeviceTest {
             .put("evidence_and_listeners_ready",evidenceReadyAt)
             .put("first_pulse_entered",firstPulseAt)
 
+        /** The existing ten-second pixel window or creation timeout supplies this horizon.
+         * Raw APP/HARNESS events remain separate; elapsed wall time is not an APP-ready verdict. */
+        private fun appCreationObservation():JSONObject {
+            val trace=creationProbe ?: return JSONObject().put("status","DISABLED")
+                .put("automatic_app_verdict","UNASSESSED").put("app_target_admitted",false)
+            val observedThrough=SystemClock.elapsedRealtimeNanos()
+            val snapshot=trace.snapshot()
+            val capturedAt=SystemClock.elapsedRealtimeNanos()
+            val requestedAt=appCreationRequestNanos
+            val horizonElapsed=requestedAt>0 && observedThrough-requestedAt>=5_000_000_000L
+            return JSONObject().put("status",if(horizonElapsed)"FIXED_HORIZON_ELAPSED" else "INCOMPLETE_FIXED_HORIZON")
+                .put("diagnostic_only",true).put("automatic_app_verdict","UNASSESSED").put("app_target_admitted",false)
+                .put("request_origin_elapsed_realtime_ns",requestedAt.takeIf {it>0} ?: JSONObject.NULL)
+                .put("deadline_elapsed_realtime_ns",if(requestedAt>0)requestedAt+5_000_000_000L else JSONObject.NULL)
+                .put("observed_through_elapsed_realtime_ns",observedThrough)
+                .put("trace_snapshot_captured_at_elapsed_realtime_ns",capturedAt)
+                .put("five_second_horizon_elapsed",horizonElapsed)
+                .put("observed_view_identity",firstViewIdentity.get().takeIf {firstMapViewFoundAt.get()>0} ?: JSONObject.NULL)
+                .put("app_and_harness_separate",true).put("surface_callbacks_not_interposed",true)
+                .put("trace",NativeMapCreationFailureDiagnostics.creationTrace(snapshot))
+        }
+
         private fun publishOpeningSetupFailure(stage:String,failure:Throwable) {
             // Terminal diagnostics only; preserve the original failure if reporting fails.
             runCatching {
@@ -320,6 +345,7 @@ class NativeMapDynamicPerformanceDeviceTest {
                     .put("source_sha",args.getString("nativeSourceSha"))
                     .put("run",args.getString("nativeMapDynamicRun")).put("scenario",scenario)
                     .put("opening_setup_elapsed_realtime_ms",openingSetupTiming())
+                    .put("app_creation_observation",appCreationObservation())
                     .put("first_capture_elapsed_realtime_ms",if(evidenceReadyAt>0)evidence.firstCaptureTiming() else JSONObject.NULL)
                 if(stage=="init" && mapAsyncReadyAt.get()==0L && failure is IllegalStateException &&
                     failure.message=="CW065_TIMEOUT: native map creation") {
@@ -354,6 +380,7 @@ class NativeMapDynamicPerformanceDeviceTest {
                 .put("network",if(offlineMode)"airplane_mode_cached_geography_only" else "production_guarded_osm").put("already_seen_zone", alreadySeenZone)
                 .put("camera_restore_read_in_opening_clock",reopenMode).put("camera_restore_read_ms",cameraReadMs)
                 .put("opening_setup_elapsed_realtime_ms",openingSetupTiming())
+                .put("app_creation_observation",appCreationObservation())
                 .put("fixture_online_permission_argument",online.value)
                 .put("fixture_network_available_argument",true))
             assertTrue("CW068: the real ten-second pixel window was not completed", observation.getBoolean("pixel_observation_window_complete"))
