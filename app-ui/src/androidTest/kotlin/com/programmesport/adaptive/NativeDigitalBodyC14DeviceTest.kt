@@ -19,9 +19,6 @@ import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.programmesport.*
-import com.programmesport.anatomy.MuscleRole
-import com.programmesport.experience.copilot.SelfWorld
-import java.time.ZoneId
 import java.time.Instant
 import org.json.JSONArray
 import org.json.JSONObject
@@ -58,23 +55,10 @@ class NativeDigitalBodyC14DeviceTest {
             .put("sdk",Build.VERSION.SDK_INT).put("widthPx",display.widthPixels).put("heightPx",display.heightPixels)
             .put("densityDpi",display.densityDpi)
             .put("fontScale",instrumentation.targetContext.resources.configuration.fontScale.toDouble())
-        val pack=ContentPack.load()
-        val anatomy=TodayAnatomy.shared.catalog
-        val exercise=pack.exercises.first {anatomy[it.id]?.muscles?.containsValue(MuscleRole.PRIMARY)==true &&
-            !it.type.lowercase().contains("mobil") && it.families.none {family->family.lowercase().contains("mobil")}}
-        val now=1_800_000_000_000L
-        val activities=(1..73).map {index->
-            val at=now-index*10L*86_400_000L
-            Activity("SYNTHETIC-C14-$index","strength",at,"UTC",duration=600,
-                sources=listOf(Source(Origin.MANUAL,"SYNTHETIC",at=at)),
-                sets=(1..3).map {set->SetResult("SYNTHETIC-$index-$set","synthetic-step",exercise.id,Block.MAIN,
-                    set,at+set,Load(LoadKind.BODYWEIGHT),reps=8,techniqueOk=true)})
-        } + Activity("SYNTHETIC-C14-current","strength",now-86_400_000L,"UTC",duration=600,
-            sources=listOf(Source(Origin.MANUAL,"SYNTHETIC",at=now-86_400_000L)),sets=listOf(SetResult("SYNTHETIC-current-set","synthetic-step",exercise.id,Block.MAIN,
-                1,now-86_400_000L,Load(LoadKind.BODYWEIGHT),reps=8,techniqueOk=true)))
-        val sessions=activities.map {a->Session(a.id,Plan("SYNTHETIC-plan-${a.id}","SYNTHETIC", "strength",emptyList()),
-            a.at,null,stage=Stage.COMPLETE,actual=a.sets,finished=a.at+600_000L)}
-        val world=SelfWorld(activities=activities,sessions=sessions,pack=pack,anatomy=anatomy,now=now,zone=ZoneId.of("UTC"))
+        val world=nativeDigitalBodyC14World()
+        val activities=world.activities
+        val sessions=world.sessions
+        val anatomy=requireNotNull(world.anatomy)
         val receipts=JSONArray()
         var stage="scene"
         var measurementsComplete=false
