@@ -1,0 +1,51 @@
+{
+  "source": "4c141a410df8c176c0b6b70511b799c6d15ac7a6",
+  "tree": "e8ca7c7e517b13665d7932d7924a74c6fe370443",
+  "counts": {
+    "PASS": 13,
+    "FAIL": 0,
+    "ERROR": 0,
+    "SKIP": 0
+  },
+  "expectedRedPatternConfirmed": false,
+  "checks": {
+    "actualExitPersistedBeforeParsing": true,
+    "preparedHelpersUnchanged": true,
+    "exactSelectedClasses": true,
+    "closedFreshObserver": true,
+    "exitZero": true,
+    "sourceUnchanged": true,
+    "cleanSource": true,
+    "sameHead": true,
+    "sdkUnchanged": true,
+    "nonemptyTests": true,
+    "zeroFailureErrorSkip": true,
+    "uniqueCases": true,
+    "allExpectedClassesPresent": true,
+    "freshXml": true,
+    "observedExactlyOnce": true,
+    "unitTaskExecuted": true,
+    "nativeCompilationExecuted": true,
+    "lintExecuted": true,
+    "lintReportFresh": true,
+    "lintZeroError": true,
+    "trackedPathSetUnchanged": true,
+    "experienceTaskNotSelected": true,
+    "exactCaseCounts": true,
+    "closedMethodIdentities": true,
+    "allSelectedTasksExecuted": true,
+    "exactSdkMethodIdentities": true
+  },
+  "gatePassed": true,
+  "lint": {
+    "Warning": 98,
+    "Hint": 8
+  },
+  "observerModeIsNotSuiteScope": "full watcher mode with exact targeted D51 precision UI, French format and canonical Health measures selection; not nine-module qualification",
+  "expectedClassCount": 3,
+  "actualClassCount": 3,
+  "limits": [
+    "Exact root-provided selection only; no inherited full or physical results.",
+    "AndroidTest compilation and Lint are selected and required EXECUTED. No physical Health Connect or GL execution."
+  ]
+}

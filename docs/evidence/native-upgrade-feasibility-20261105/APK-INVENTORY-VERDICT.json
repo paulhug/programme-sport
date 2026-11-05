@@ -1,0 +1,20 @@
+{
+  "verdict": "NONEXECUTABLE_WITH_CURRENT_AVAILABLE_ARTIFACTS",
+  "reason": "No APK files found in bounded authorized diagnostics/candidate/output scope; no source-proven02a/f220 APK pair or public signer certificates available to compare",
+  "scopeManifest": "/workspace/native-upgrade-02a-f220-feasibility-20261105/APK-INVENTORY-SCOPE.json",
+  "scopeSha256": "c506d6f7eb5fe715f1265157574cdc3cfcc0fbca06f47392d092a7ddb0204d14",
+  "directoriesEnumerated": 119,
+  "apkFilesFound": 0,
+  "publicApkInspection": "Not applicable: no APK input, therefore no package/version/certificate inferred from filenames",
+  "knownCiReports": "Previous originals report APK hashes/size/reuse only; these do not supply APK binaries or signer identity",
+  "notDone": [
+    "key or secret search",
+    "new signature/key generation",
+    "APK assembly",
+    "ADB",
+    "ref mutation",
+    "workflow trigger"
+  ],
+  "appCallback": "UNKNOWN outside unchanged D20 admission",
+  "limitation": "Bounded scope only; not a claim that no APK exists anywhere or on another machine"
+}

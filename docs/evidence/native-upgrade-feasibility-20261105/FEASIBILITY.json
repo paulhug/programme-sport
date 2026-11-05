@@ -1,0 +1,50 @@
+{
+  "task": "CW085 same-AVD upgrade discriminator, feasibility only",
+  "sources": {
+    "02a9f791cd0153d42258afa4032842a6c8d0e43a": {
+      "app-ui/build.gradle.kts": "e94cf7f08048890fc6686474f3f5abd76241f8167c75c2f5db3831447201e23c",
+      "app-ui/src/main/kotlin/com/programmesport/adaptive/MapLibreRasterCache.kt": "cd420b8cc8bb6856fb26c28f366751c84a32b04a736dd7d33c0ae7fc625a4ff0",
+      "app-ui/src/main/kotlin/com/programmesport/adaptive/MapLibreRouteRenderer.kt": "2a06d735fa417c4d77ab8165c99155c427b72edf9bd86c79522d609c941b1b11"
+    },
+    "f220864f5f3cea81e64e2f42c48843a61ff28fa2": {
+      "app-ui/build.gradle.kts": "e94cf7f08048890fc6686474f3f5abd76241f8167c75c2f5db3831447201e23c",
+      "app-ui/src/main/kotlin/com/programmesport/adaptive/MapLibreRasterCache.kt": "685ac0e439978539fe2362e835997ecc5ac578f200f603bc7eb156908b2eb389",
+      "app-ui/src/main/kotlin/com/programmesport/adaptive/MapLibreRouteRenderer.kt": "034ffb8979a201fa05578da12dfcb5f0e8d2eb2e1b79de72b51929f17f9fe507"
+    }
+  },
+  "package": "com.programmesport.adaptive.debug",
+  "sameVersionCode": 59,
+  "sameVersionName": "0.48.1-cw029",
+  "testPackage": "com.programmesport.adaptive.debug.test",
+  "upgradeInstall": "adb install -r -t (future root-authorized CI only), never uninstall/pm clear/wipe-data between phases",
+  "cacheCompatibility": {
+    "path": "cache/maplibre-authorized-raster-v1",
+    "magic": "0x50534D31",
+    "sharedEncoding": true,
+    "httpFreshnessMustRemainHonored": true,
+    "originalBaselineExpiredRecordsNotGuaranteedRetained": true
+  },
+  "status": "CONDITIONALLY_FEASIBLE_HARNESS_ONLY; FULL_APP_DISCRIMINANT_NOT_EXECUTABLE_WITH_CURRENT_PROVEN_PROVISIONS",
+  "unprovenRequiredInputs": [
+    "Existing already-authorized debug signing key must be present before build; fail closed rather than AGP generating another key. APK signer equality must be verified before installing f220",
+    "APP callback observation is not present in either historical source and the current probe is D20-only. Public debug must report APP UNKNOWN unless separately authorized A/B diagnostic overlay can satisfy unchanged admission",
+    "Real geometry cache population under02a must be observed before upgrade; existing fresh smoke campaigns did not warm geography and APKs are absent from archived artifacts"
+  ],
+  "minimalFutureAdmission": [
+    "Same AVD API35 and same app UID/dataDir/firstInstallTime before and after install-r; same package/versionCode59/certSha256; same boot; no pm clear/uninstall/reset/cache purge",
+    "Populate bounded public viewport using real02a product guarded network/style; no cache injection/no fake vectors. Require actual rendered base geometry plus bounded stable content inventory/checksums and acknowledged writer quiescence; not getMapAsync alone",
+    "Inventory after baseline close/force-stop and immediately after upgrade before first map; compare pre-existing cached payload identities. Record SDK ambient cache and stable content separately; no restoration/copy of cache",
+    "Open f220 on same retained state and report APP and HARNESS separately if actually observed; distinguish failure stage before style vs genuine geometry and pixels",
+    "Do not reinterpret no geometry/headers/provider/network failure as getMapAsync regression; invalid warm/setup/signing/state preservation => NONEXECUTABLE/INFRA",
+    "One baseline\u2192upgrade sequence, no replay of completed fresh4 or surface0/25 campaigns"
+  ],
+  "prohibited": [
+    "new key",
+    "D20 guard weakening",
+    "paid or new provider",
+    "large tile download",
+    "fake cache or synthetic geography",
+    "new workflow trigger/Gradle/ADB by this agent"
+  ],
+  "runtimePerformed": false
+}
