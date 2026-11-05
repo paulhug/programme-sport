@@ -39,7 +39,10 @@ class AssistantStopActionTest {
             .assert(hasContentDescription("Arrêter l'attente"))
             .assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button))
             .assertHasClickAction().performClick()
-        compose.mainClock.advanceTimeByFrame()
+        // Immediate accessibility was checked on the frozen first frame above.
+        // Let the stop callback's state change finish recomposition before inspecting its UI.
+        compose.mainClock.autoAdvance = true
+        compose.waitForIdle()
         compose.onNodeWithTag("assistant-stop").assertDoesNotExist()
         compose.onNodeWithTag("assistant-input").assertTextContains("SYNTHETIC next question")
         compose.onNodeWithContentDescription("Envoyer le message").assertIsEnabled()
