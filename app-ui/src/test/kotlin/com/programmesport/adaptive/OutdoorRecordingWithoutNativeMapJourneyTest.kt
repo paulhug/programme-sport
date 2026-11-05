@@ -173,8 +173,30 @@ class OutdoorRecordingWithoutNativeMapJourneyTest {
             assertEquals(measured.distanceM, terminal.distanceM, 0.001)
             assertTrue(requireNotNull(terminal.elapsedMs) >= 20_000)
             compose.onNodeWithTag("recording-journal-add").performScrollTo().performClick()
+            // Opening P4 suspends on the encrypted source and Room before publishing the dialog.
+            // A repository snapshot alone cannot acknowledge that independent UI continuation.
+            try {
+                compose.awaitOrDump("actual asynchronous P4 review is visible before confirmation") {
+                    assertTrue("Actual P4 source/journal refusal: Lecture du journal impossible ; rien n’a été ajouté.",
+                        compose.onAllNodesWithText("Lecture du journal impossible ; rien n’a été ajouté.")
+                            .fetchSemanticsNodes().isEmpty())
+                    compose.onAllNodesWithTag("recording-journal-confirm").fetchSemanticsNodes().size == 1
+                }
+            } finally {
+                // Actual synthetic host trees, including a real refusal if present; not pixels.
+                val tree = runCatching {
+                    val roots = compose.onAllNodes(isRoot(), useUnmergedTree = true)
+                    val count = roots.fetchSemanticsNodes().size
+                    (0 until count).joinToString("\n") { roots[it].printToString() }
+                }.getOrElse { failure ->
+                    if (ScreenFailures.fatal(failure)) throw failure
+                    "UNAVAILABLE:${failure.javaClass.name}"
+                }
+                java.io.File.createTempFile("d52-p4-review-", ".txt",
+                    java.io.File(System.getProperty("java.io.tmpdir"))).writeText(tree.take(65_536))
+            }
             assertEquals(journalBefore, compose.repositoryFixture { vm.repo.backup().entries })
-            compose.onNodeWithTag("recording-journal-confirm").performClick()
+            compose.onNodeWithTag("recording-journal-confirm").assertIsDisplayed().performClick()
             compose.awaitOrDump("P4 writes one real canonical activity") {
                 vm.state.value.activities.size == 1
             }

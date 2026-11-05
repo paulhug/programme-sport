@@ -28,6 +28,14 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 
+/** Optional RAM-only observation of the actual UI timer; never a clock or readiness input. */
+internal enum class MapOpeningTimingEvent {STATE,EFFECT_ENTER,RESUMED_ENTER,FRAME,EXPIRED,RESUMED_EXIT,EFFECT_EXIT}
+internal data class MapOpeningTimingSample(
+    val event:MapOpeningTimingEvent,val active:Boolean,val visible:Boolean,val inWindow:Boolean,
+    val focused:Boolean,val initialized:Boolean,val lifecycle:Lifecycle.State,
+    val frameNanos:Long?,val visibleElapsedNanos:Long,
+)
+
 /** D52 is presentation only: keep the actual map mounted for its late, current callback. */
 @Composable
 internal fun MapOpeningPresentation(
@@ -35,6 +43,7 @@ internal fun MapOpeningPresentation(
     modifier:Modifier=Modifier,
     visible:Boolean=true,
     onUnavailableChanged:(Boolean)->Unit={},
+    onTimingSample:((MapOpeningTimingSample)->Unit)?=null,
     content:@Composable ()->Unit,
 ) {
     val owner=LocalLifecycleOwner.current
@@ -44,9 +53,19 @@ internal fun MapOpeningPresentation(
     // Not Compose state: counting frames must not recompose the map on each frame.
     val visibleElapsed=remember {longArrayOf(0L)}
     val active=visible && inWindow && window.isWindowFocused
+    // No observer means no sample/lambda allocation, clock read, IO or second frame consumer.
+    val timingObserver=rememberUpdatedState<((MapOpeningTimingEvent,Long?)->Unit)?>(
+        if(onTimingSample==null)null else {event,frame->onTimingSample(MapOpeningTimingSample(
+            event,active,visible,inWindow,window.isWindowFocused,initialized,owner.lifecycle.currentState,
+            frame,visibleElapsed[0]))})
+    if(onTimingSample!=null)SideEffect {timingObserver.value?.invoke(MapOpeningTimingEvent.STATE,null)}
     LaunchedEffect(owner,initialized,active) {
+        timingObserver.value?.invoke(MapOpeningTimingEvent.EFFECT_ENTER,null)
+        try {
         if(initialized || !active || expired)return@LaunchedEffect
         owner.lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            timingObserver.value?.invoke(MapOpeningTimingEvent.RESUMED_ENTER,null)
+            try {
             var previous:Long?=null
             while(visibleElapsed[0]<5_000_000_000L) {
                 withFrameNanos {now->
@@ -54,10 +73,14 @@ internal fun MapOpeningPresentation(
                         visibleElapsed[0]=(visibleElapsed[0]+(now-before).coerceAtLeast(0L)).coerceAtMost(5_000_000_000L)
                     }
                     previous=now
+                    timingObserver.value?.invoke(MapOpeningTimingEvent.FRAME,now)
                 }
             }
             expired=true
+            timingObserver.value?.invoke(MapOpeningTimingEvent.EXPIRED,null)
+            } finally {timingObserver.value?.invoke(MapOpeningTimingEvent.RESUMED_EXIT,null)}
         }
+        } finally {timingObserver.value?.invoke(MapOpeningTimingEvent.EFFECT_EXIT,null)}
     }
     val unavailable=!initialized && expired
     val changed by rememberUpdatedState(onUnavailableChanged)

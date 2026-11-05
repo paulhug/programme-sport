@@ -1093,13 +1093,13 @@ internal fun NativeRouteMap(
                 FilledTonalButton({freeCamera();fit(framingPoints(showAll));feedback()},modifier=Modifier.sizeIn(minWidth=48.dp,minHeight=48.dp).testTag("map-fit-route")
                     .semantics {contentDescription="Recentrer sur les parcours affichés"}) { Text("⌖") }
                 FilledTonalButton(
-                    { zoom = (zoom + 1).coerceAtMost(18.0) },
+                    { freeCamera(); zoom = (zoom + 1).coerceAtMost(18.0) },
                     Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp),
                 ) {
                     Text("+")
                 }
                 FilledTonalButton(
-                    { zoom = (zoom - 1).coerceAtLeast(3.0) },
+                    { freeCamera(); zoom = (zoom - 1).coerceAtLeast(3.0) },
                     Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp),
                 ) {
                     Text("−")
