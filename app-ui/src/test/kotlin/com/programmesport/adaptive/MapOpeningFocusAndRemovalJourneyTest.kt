@@ -23,6 +23,10 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import org.robolectric.shadow.api.Shadow
+import org.robolectric.shadows.ShadowLooper
+import org.robolectric.shadows.ShadowViewRootImpl
+import org.robolectric.util.ReflectionHelpers
 
 /** Real Compose window-focus propagation and component cancellation; no native-map readiness claim. */
 @RunWith(RobolectricTestRunner::class)
@@ -99,6 +103,16 @@ class MapOpeningFocusAndRemovalJourneyTest {
             assertEquals(Lifecycle.State.RESUMED, owner.lifecycle.currentState)
         }
 
+        /** Compose 1.12 observes the window's ViewTreeObserver, not child onWindowFocusChanged. */
+        fun dispatchRootFocus(focused: Boolean) {
+            val root = ReflectionHelpers.callInstanceMethod<Any>(actualComposeView, "getViewRootImpl")
+            checkNotNull(root) { "Attached Compose view must have a real ViewRootImpl" }
+            Shadow.extract<ShadowViewRootImpl>(root).callWindowFocusChanged(focused)
+            // ViewRoot posts its focus message on Main; drain pending messages, never advance its clock.
+            ShadowLooper.idleMainLooper()
+            assertEquals("Real attached window focus must change before composition", focused, actualComposeView.hasWindowFocus())
+        }
+
         fun hasView() = ::actualComposeView.isInitialized
 
         fun close() = compose.runOnUiThread { owner.registry.currentState = Lifecycle.State.DESTROYED }
@@ -110,12 +124,12 @@ class MapOpeningFocusAndRemovalJourneyTest {
             scene.mount()
             compose.mainClock.advanceTimeBy(2_000)
             compose.onNodeWithText(headline).assertDoesNotExist()
-            // Android View dispatch reaches the actual AndroidComposeView and its WindowInfo observer.
-            scene.change(true, false) { scene.actualComposeView.dispatchWindowFocusChanged(false) }
+            // Use the real root focus event, which dispatches the global ViewTreeObserver callback.
+            scene.change(true, false) { scene.dispatchRootFocus(false) }
             compose.mainClock.advanceTimeBy(20_000)
             compose.onNodeWithText(headline).assertDoesNotExist()
             compose.runOnIdle { assertFalse(scene.notices.contains(true)); assertEquals(1, scene.mounts); assertEquals(0, scene.disposals) }
-            scene.change(true, true) { scene.actualComposeView.dispatchWindowFocusChanged(true) }
+            scene.change(true, true) { scene.dispatchRootFocus(true) }
             compose.mainClock.advanceTimeBy(2_000)
             compose.onNodeWithText(headline).assertDoesNotExist()
             compose.mainClock.advanceTimeBy(1_200)
@@ -126,7 +140,7 @@ class MapOpeningFocusAndRemovalJourneyTest {
         } finally {
             // Restore only the test host's focus before cleanup, no device/screen control.
             try {
-                if (scene.hasView()) compose.runOnUiThread { scene.actualComposeView.dispatchWindowFocusChanged(true) }
+                if (scene.hasView()) compose.runOnUiThread { scene.dispatchRootFocus(true) }
             } finally { scene.close() }
         }
     }
