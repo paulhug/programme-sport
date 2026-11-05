@@ -7,6 +7,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.unit.dp
@@ -33,6 +35,29 @@ class MapOpeningPresentationJourneyTest {
     private class Owner : LifecycleOwner {
         val registry = LifecycleRegistry(this)
         override val lifecycle: Lifecycle get() = registry
+    }
+
+    private fun displayedWithGeometry(text: String, sibling: String) {
+        val node = compose.onNodeWithText(text)
+        try { node.assertIsDisplayed() } catch (failure: AssertionError) {
+            fun geometry(target: SemanticsNodeInteraction): String = runCatching {
+                "clippedPx=${target.fetchSemanticsNode().boundsInRoot}, unclippedDp=${target.getUnclippedBoundsInRoot()}"
+            }.getOrElse { "unavailable:${it.javaClass.simpleName}" }
+            fun textLayout(target: SemanticsNodeInteraction): String = runCatching {
+                val layouts = mutableListOf<TextLayoutResult>()
+                target.performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
+                layouts.take(2).joinToString { "size=${it.size}, lines=${it.lineCount}, overflow=${it.hasVisualOverflow}" }
+            }.getOrElse { "unavailable:${it.javaClass.simpleName}" }
+            val siblingNode = compose.onNodeWithText(sibling)
+            val tree = runCatching {
+                compose.onNodeWithTag("d52-viewport").printToString(maxDepth = 12).take(8_192)
+            }.getOrElse { "unavailable:${it.javaClass.simpleName}" }
+            throw AssertionError("D52 synthetic presentation at frameMs=${compose.mainClock.currentTime}: " +
+                "text ${geometry(node)}, layout=${textLayout(node)}; " +
+                "sibling ${geometry(siblingNode)}, layout=${textLayout(siblingNode)}; " +
+                "viewport ${geometry(compose.onNodeWithTag("d52-viewport"))}; " +
+                "overlay ${geometry(compose.onNodeWithTag("map-opening-unavailable"))}\n$tree", failure)
+        }
     }
 
     @Test fun onlyVisibleResumedTimeRevealsTheMessageAndTheCurrentLateReadyClearsIt() {
@@ -88,8 +113,11 @@ class MapOpeningPresentationJourneyTest {
         compose.mainClock.advanceTimeBy(1_000)
         compose.onNodeWithText(headline).assertDoesNotExist()
         compose.mainClock.advanceTimeBy(700)
-        compose.onNodeWithText(headline).assertIsDisplayed()
-        compose.onNodeWithText(detail).assertIsDisplayed()
+        // Android measure/layout must settle after frame-driven state creates the new content.
+        // The clock remains frozen: this does not add visible time to the five-second oracle.
+        compose.waitForIdle()
+        displayedWithGeometry(headline, detail)
+        displayedWithGeometry(detail, headline)
         compose.onNodeWithText("Réessayer").assertDoesNotExist()
         compose.onNodeWithTag("map-opening-content").assertExists()
         compose.runOnIdle { assertEquals(1, mounts); assertEquals(0, disposals); assertTrue(notices.contains(true)) }
@@ -97,6 +125,7 @@ class MapOpeningPresentationJourneyTest {
         compose.runOnIdle { initialized.value = true }
         compose.mainClock.advanceTimeBy(300)
         compose.mainClock.advanceTimeByFrame()
+        compose.waitForIdle()
         compose.onNodeWithText(headline).assertDoesNotExist()
         compose.onNodeWithText(detail).assertDoesNotExist()
         compose.onNodeWithTag("d52-existing-map-content").assertIsDisplayed()

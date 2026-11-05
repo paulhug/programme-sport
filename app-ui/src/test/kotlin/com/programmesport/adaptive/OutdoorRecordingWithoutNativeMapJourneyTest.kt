@@ -46,11 +46,14 @@ class OutdoorRecordingWithoutNativeMapJourneyTest {
         val runtime = app.outdoorRecording
         val visible = mutableStateOf(true)
         var controller: org.robolectric.android.controller.ServiceController<OutdoorRecordingService>? = null
+        val providerObservations = org.json.JSONArray()
+        var inspectProvider: (String) -> Unit = {}
         try {
             restoreOwner.attach(app.fixtureJournalDatabase)
             shadowOf(app).grantPermissions(Manifest.permission.ACCESS_FINE_LOCATION,
                 Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.POST_NOTIFICATIONS)
-            val gps = shadowOf(app.getSystemService(LocationManager::class.java))
+            val appManager = app.getSystemService(LocationManager::class.java)
+            val gps = shadowOf(appManager)
             gps.setLocationEnabled(true)
             gps.setProviderEnabled(LocationManager.GPS_PROVIDER, true)
             gps.setProviderEnabled(LocationManager.NETWORK_PROVIDER, false)
@@ -79,11 +82,34 @@ class OutdoorRecordingWithoutNativeMapJourneyTest {
             val start = requireNotNull(shadowOf(app).nextStartedService)
             assertEquals(OutdoorRecordingService.START, start.action)
             val startedService = Robolectric.buildService(OutdoorRecordingService::class.java).create().also { controller = it }
+            fun serviceListener() = OutdoorRecordingService::class.java.getDeclaredField("listener")
+                .apply { isAccessible = true }.get(startedService.get()) as? android.location.LocationListener
+            inspectProvider = { stage ->
+                val serviceManager = startedService.get().getSystemService(LocationManager::class.java)
+                val serviceGps = shadowOf(serviceManager)
+                val persistent = serviceListener()
+                providerObservations.put(org.json.JSONObject().put("stage", stage)
+                    .put("phase", runtime.state.value.phase.name).put("serviceAttached", runtime.serviceAttached)
+                    .put("samples", runtime.state.value.samples)
+                    .put("appManagerIdentity", System.identityHashCode(appManager))
+                    .put("serviceManagerIdentity", System.identityHashCode(serviceManager))
+                    .put("sameManager", appManager === serviceManager)
+                    .put("appGpsEnabled", appManager.isProviderEnabled(LocationManager.GPS_PROVIDER))
+                    .put("serviceGpsEnabled", serviceManager.isProviderEnabled(LocationManager.GPS_PROVIDER))
+                    .put("appGpsListeners", gps.getLocationUpdateListeners(LocationManager.GPS_PROVIDER).size)
+                    .put("serviceGpsListeners", serviceGps.getLocationUpdateListeners(LocationManager.GPS_PROVIDER).size)
+                    .put("persistentOnApp", persistent != null && persistent in gps.getLocationUpdateListeners(LocationManager.GPS_PROVIDER))
+                    .put("persistentOnService", persistent != null && persistent in serviceGps.getLocationUpdateListeners(LocationManager.GPS_PROVIDER)))
+            }
             startedService.get().onStartCommand(start, 0, 1)
             compose.awaitOrDump("real foreground service owns the real Android provider") {
-                runtime.state.value.phase == OutdoorRecordingPhase.RECORDING &&
-                    gps.getLocationUpdateListeners(LocationManager.GPS_PROVIDER).size == 1
+                // Service provider registration and getCurrentLocation delivery use Android Main.
+                shadowOf(Looper.getMainLooper()).idle()
+                val persistent = serviceListener()
+                runtime.state.value.phase == OutdoorRecordingPhase.RECORDING && runtime.serviceAttached &&
+                    persistent != null && persistent in gps.getLocationUpdateListeners(LocationManager.GPS_PROVIDER)
             }
+            inspectProvider("BEFORE_FIRST_FIX")
             assertTrue(runtime.serviceAttached)
             val id = requireNotNull(runtime.state.value.metadata).id
             val initialElapsed = requireNotNull(runtime.elapsedNow())
@@ -102,7 +128,12 @@ class OutdoorRecordingWithoutNativeMapJourneyTest {
                 })
             }
             emit(45.0)
-            compose.awaitOrDump("first provider fix committed without MapLibre") { runtime.state.value.samples == 1 }
+            compose.awaitOrDump("first fix consumes bootstrap request and leaves the unique service subscription") {
+                shadowOf(Looper.getMainLooper()).idle()
+                val listeners = gps.getLocationUpdateListeners(LocationManager.GPS_PROVIDER)
+                runtime.state.value.samples == 1 && listeners.size == 1 && listeners.single() === serviceListener()
+            }
+            inspectProvider("AFTER_FIRST_FIX")
             shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(10))
             emit(45.0001)
             compose.awaitOrDump("second provider fix advances measured statistics") { runtime.state.value.samples == 2 }
@@ -124,6 +155,8 @@ class OutdoorRecordingWithoutNativeMapJourneyTest {
             assertFalse(nativeMapSupported(app))
             assertEquals(createdBefore, NativeMapDiagnostics.created.get())
             assertEquals(1, gps.getLocationUpdateListeners(LocationManager.GPS_PROVIDER).size)
+            assertSame(serviceListener(), gps.getLocationUpdateListeners(LocationManager.GPS_PROVIDER).single())
+            inspectProvider("AFTER_THIRD_FIX")
             assertEquals(3, compose.repositoryFixture { runtime.store.loadRecording(id)!!.samples.size })
             compose.onNodeWithTag("recording-distance").performScrollTo().assertTextContains("Distance mesurée : ${OutdoorPresentation.distance(measured.distanceM)}")
             assertEquals(journalBefore, compose.repositoryFixture { vm.repo.backup().entries })
@@ -154,11 +187,18 @@ class OutdoorRecordingWithoutNativeMapJourneyTest {
             assertTrue(compose.repositoryFixture { Journal.validate(vm.repo.backup().entries).isEmpty() })
             assertEquals(createdBefore, NativeMapDiagnostics.created.get())
         } finally {
-            try { controller?.destroy() } finally {
-                try {
-                    compose.runOnIdle { visible.value = false }
-                    compose.waitForIdle()
-                } finally { compose.runOnIdle { activity.viewModelStore.clear() } }
+            try {
+                inspectProvider("BEFORE_CLEANUP")
+                java.io.File.createTempFile("d52-provider-ownership-", ".json",
+                    java.io.File(System.getProperty("java.io.tmpdir"))).writeText(
+                        org.json.JSONObject().put("observations", providerObservations).toString())
+            } finally {
+                try { controller?.destroy() } finally {
+                    try {
+                        compose.runOnIdle { visible.value = false }
+                        compose.waitForIdle()
+                    } finally { compose.runOnIdle { activity.viewModelStore.clear() } }
+                }
             }
         }
     }
