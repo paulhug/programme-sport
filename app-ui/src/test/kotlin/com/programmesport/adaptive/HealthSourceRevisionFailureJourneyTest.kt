@@ -24,7 +24,10 @@ import org.robolectric.annotation.*
 @SQLiteMode(SQLiteMode.Mode.NATIVE)
 class HealthSourceRevisionFailureJourneyTest {
     @get:Rule val compose=createComposeRule()
-    private fun click(text:String)=compose.onNodeWithText(text).performScrollTo().performClick()
+    private fun click(text:String) {
+        compose.awaitOrDump("action available: $text") {shown(text)}
+        compose.onNodeWithText(text).performScrollTo().performClick()
+    }
     private fun shown(text:String)=compose.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty()
     @Test fun anUnreadableChosenRevisionCannotKeepShowingThePreviouslyOpenedRecord() {
         HealthFactDatabase().use { db->
