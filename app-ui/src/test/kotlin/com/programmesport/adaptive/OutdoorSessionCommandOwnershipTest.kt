@@ -137,4 +137,57 @@ class OutdoorSessionCommandOwnershipTest {
             first?.let(::destroy)
         }
     }
+    @Test fun delayedPauseAfterItsOutingHasFinishedCannotAttachAnIdleServiceOrBlockErasure() {
+        shadowOf(app).grantPermissions(Manifest.permission.ACCESS_FINE_LOCATION,
+            Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.POST_NOTIFICATIONS)
+        val gps = shadowOf(app.getSystemService(LocationManager::class.java))
+        gps.setLocationEnabled(true)
+        gps.setProviderEnabled(LocationManager.GPS_PROVIDER, true)
+        gps.setProviderEnabled(LocationManager.NETWORK_PROVIDER, false)
+        val runtime = app.outdoorRecording
+        var original: ServiceController<OutdoorRecordingService>? = Robolectric.buildService(OutdoorRecordingService::class.java).create()
+        var late: ServiceController<OutdoorRecordingService>? = null
+        try {
+            val first = requireNotNull(original).get()
+            deliver(first, command(OutdoorRecordingService.START))
+            await("The original outing really records") {
+                runtime.state.value.phase == OutdoorRecordingPhase.RECORDING &&
+                    app.getSystemService(NotificationManager::class.java).activeNotifications.any {
+                        it.id == OutdoorRecordingService.NOTICE && it.notification.actions?.isNotEmpty() == true
+                    }
+            }
+            actorBarrier(first)
+            val oldPause = pauseAction()
+            deliver(first, command(OutdoorRecordingService.STOP))
+            await("STOP is committed before the old capability is delivered") {
+                runtime.state.value.phase == OutdoorRecordingPhase.FINISHED
+            }
+            actorBarrier(first)
+            destroy(requireNotNull(original)); original = null
+            val id = requireNotNull(runtime.state.value.metadata).id
+            val stopped = runtime.state.value
+            val marks = runtime.store.readMarks(id)
+            val journal = runtime.store.readJournal(id)
+            assertFalse(runtime.serviceAttached)
+
+            // Removing a notification does not revoke its already issued system capability.
+            oldPause.send()
+            late = Robolectric.buildService(OutdoorRecordingService::class.java).create()
+            val cold = requireNotNull(late).get()
+            deliver(cold, requireNotNull(shadowOf(app).nextStartedService))
+            actorBarrier(cold)
+            assertEquals(stopped, runtime.state.value)
+            assertEquals(marks, runtime.store.readMarks(id))
+            assertEquals(journal, runtime.store.readJournal(id))
+            assertFalse("A delayed PAUSE must not claim a producer for a finished outing", runtime.serviceAttached)
+            assertTrue("The cold service must retire instead of blocking local erasure", shadowOf(cold).isStoppedBySelf)
+            assertNull(ReflectionHelpers.getField<LocationListener?>(cold, "listener"))
+            kotlinx.coroutines.runBlocking { runtime.purgeForLocalReset {} }
+            assertTrue(runtime.store.ids().isEmpty())
+        } finally {
+            late?.let(::destroy)
+            original?.let(::destroy)
+        }
+    }
+
 }

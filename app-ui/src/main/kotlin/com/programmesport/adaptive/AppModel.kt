@@ -481,6 +481,9 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     /** Transient structured result for future cards; cleared with the conversation/consent lease. */
     internal val assistantCapabilityResult = MutableStateFlow<CapabilityResult?>(null)
     private var assistantJob: Job? = null
+    /** UI actions retain the request they were rendered for, including queued accessibility clicks. */
+    internal var assistantStopAction by androidx.compose.runtime.mutableStateOf<() -> Unit>({})
+        private set
     private var assistantResponder: AssistantRouting.Responder? = null
     private var assistantLease: AssistantCommitLease? = null
     private var assistantGeneration = 0L
@@ -497,7 +500,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         assistantLease = lease
         val resumeNote = assistantResumeNote
         assistantResumeNote = null
-        assistantJob = viewModelScope.launch {
+        val requestJob = viewModelScope.launch {
             try {
                 localAssistant.budget = InferenceBudgets.byId(state.settings.inferenceBudgetId)
                 localAssistant.backendPreference = state.settings.assistantBackend
@@ -590,6 +593,8 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                 }
             }
         }
+        assistantJob = requestJob
+        assistantStopAction = { if (assistantJob === requestJob) stopAssistant() }
         return true
     }
 
@@ -616,6 +621,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         assistantLease = null
         assistantJob?.cancel()
         assistantJob = null
+        assistantStopAction = {}
         nanoAssistant.stop()
         localAssistant.stop()
         cloudAssistant.cancel(); synchronized(claudeBackends) { claudeBackends.values.forEach { it.cancel() } }

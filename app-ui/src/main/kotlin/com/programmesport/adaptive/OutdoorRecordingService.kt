@@ -140,6 +140,13 @@ class OutdoorRecordingService : Service() {
                 if(!runtime.serviceAttached) {stopForeground(STOP_FOREGROUND_REMOVE);stopSelf(startId)}
                 return@trySend
             }
+            // A removed notification may still deliver PAUSE after its outing committed STOP.
+            // Refuse before claiming a producer: a cold no-op service would otherwise stay
+            // attached forever and make the completed outing ineligible for local erasure.
+            if(action==PAUSE && runtime.state.value.phase!=OutdoorRecordingPhase.RECORDING) {
+                if(!runtime.serviceAttached) {cleanStop=true;stopSelf(startId)}
+                return@trySend
+            }
             val ticket=requestedTicket
             if(ticket==null || !runtime.attachService(serviceOwner,ticket)) {
                 // Refusing an old reset ticket must not retire a later, already attached producer.
