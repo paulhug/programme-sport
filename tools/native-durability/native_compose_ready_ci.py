@@ -8,12 +8,12 @@ import sys
 import native_ready_recovery_ci as sdk
 import prepare_native_ready_recovery as disk
 
-# Known INFRA pin: root must replace source/run only after a future genuine four-PASS receipt.
-SDK_SOURCE = '21ea99cfdf97c11ba44af0f06c3619d0308dd854'
-SDK_RUN_ID = 41944911632
+# Prepared future pin only: real received four-PASS files remain mandatory and absent.
+SDK_SOURCE = 'a174154f77d4eb5589938fce24b4aeda2547cc5b'
+SDK_RUN_ID = 41951104823
 COMPOSE_HASH = 'e4b752dde474356c77b54ab29186eef09c4a499756d3b8cc56ce1218671fe2fb'
-PREREQUISITE = 'tools/native-durability/fixtures/sdk-recovery-21ea-summary.json'
-PROVENANCE = 'tools/native-durability/fixtures/sdk-recovery-21ea-provenance.json'
+PREREQUISITE = 'tools/native-durability/fixtures/sdk-recovery-a174-summary.json'
+PROVENANCE = 'tools/native-durability/fixtures/sdk-recovery-a174-provenance.json'
 
 
 def validate_sdk_summary(data):

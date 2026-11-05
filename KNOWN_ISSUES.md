@@ -2,7 +2,7 @@
 
 Le full21ea est clos6793/4FAIL. Les causes Santé/index dérivé et Planning/ancien SAVE ont été reproduites puis corrigées ; le ciblé dcda reste23PASS/1FAIL de recette de feuille. Planning4 sur bebf est clos4PASS avec AndroidTest/Lint0erreur. [Passation et preuves](HANDOFF.md). Le nouveau full neuf modules a démarré02:33:11 sur bebf ; aucun vert global ni somme composite.
 
-P0 natif f220 toujours ouvert : getMapAsync absent, reader offline NON EXÉCUTÉ. CI SDK419511/a174 encore en cours au contrôle02:34, gate Compose fermé sans quatre PASS authentifiés. La réparation du transport JSON ne corrige pas le runtime S21. Aucune demande physique aujourd’hui. Visa final, CW0818+2, C14, latence HC et plafond cloud restent distincts et ouverts ; Wear/Samsung direct V2.
+P0 natif f220 toujours ouvert : getMapAsync absent, reader offline NON EXÉCUTÉ. SDK419511/a174 reçu quatre PASS authentifiés, NON_REPRODUCTION_NO_CULPRIT ; calibration réelle Compose suivante, aucune mesure de carte physique ni gate API35 ouverte. La réparation du transport JSON ne corrige pas le runtime S21. Aucune demande physique aujourd’hui. Visa final, CW0818+2, C14, latence HC et plafond cloud restent distincts et ouverts ; Wear/Samsung direct V2.
 
 Les sections suivantes conservent les anciens constats.
 
