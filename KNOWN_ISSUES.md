@@ -17,6 +17,9 @@ Voir [l’état opérationnel et la matrice des sept places](HANDOFF.md). La ré
 ---
 
 <details>
+<summary>Tout l’historique antérieur — preuves et verdicts conservés sur leurs sources, pas l’état courant</summary>
+
+<details>
 <summary>Historique conservé — états antérieurs, dont transport 401 et Coach encore attendu ; ne pas les lire comme état courant</summary>
 
 # Réserves V1 — publication rétablie, P0 carte physique encore ouvert
@@ -659,3 +662,5 @@ ne pas annoncer un gate unique ni fermer le GPS/GPU Galaxy, les tuiles IGN réel
 Disque : userdata d'origine800Mio mesurée,2Gio configurés, boots réussis ; variation résiduelle d'espace après
 nettoyage ART non attribuée. Les tests complets réussis restent acquis ; pas de répétition sans nouveau défaut.
 SPORT-S-01/02 etGEO-S-01 restent ouverts, retours6115140265/6115140375 publiés.
+
+</details>

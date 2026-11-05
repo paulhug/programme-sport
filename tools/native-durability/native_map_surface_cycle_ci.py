@@ -112,6 +112,14 @@ def classify(text, logcat='', *, expected_delay):
     return 'INFRA',None
 
 
+
+def require_preexisting_debug_signing():
+    # No admissible pre-existing signing provision has been established for this recipe.
+    # An environment flag or an unpinned receipt is not evidence. Do not inspect keys or
+    # let AGP generate its default debug keystore. A reviewed source change is required
+    # before any future execution can be admitted; prerequisite verification stays readable.
+    raise SystemExit('NON_EXECUTABLE_EXISTING_DEBUG_SIGNING_NOT_ESTABLISHED')
+
 def execute():
     oracle='SURFACE_CYCLE_HARNESS'
     required_ref=REF
@@ -125,6 +133,7 @@ def execute():
     if os.environ.get('GITHUB_ACTIONS') != 'true' or os.environ.get('GITHUB_REF') != required_ref:
         raise SystemExit('EXACT_DISPOSABLE_CI_REF_REQUIRED')
     recovery_disk.require_runner() # Exact GitHub-hosted ref BEFORE any build/worktree/output.
+    require_preexisting_debug_signing() # Before SDK lookup, output creation or any build delegate.
     if api == 35 and not callable(prerequisite):
         raise SystemExit('API35_API34_PREREQUISITES_REQUIRED')
     sdk = Path(os.environ['SAMSUNG_SDK_AAR'])
@@ -281,6 +290,7 @@ def main(args=None):
     proof=verify_prerequisite(root) # BEFORE Samsung, cleanup/build/AVD, even on direct invocation.
     if args:
         print(json.dumps(proof,sort_keys=True));return 0
+    require_preexisting_debug_signing()
     return execute()
 
 if __name__=='__main__':raise SystemExit(main())

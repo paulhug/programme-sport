@@ -39,6 +39,9 @@ Ce tableau décrit cet instant seulement, sans garantir des processus futurs ni 
 ---
 
 <details>
+<summary>Tout l’historique antérieur — preuves et verdicts conservés sur leurs sources, pas l’état courant</summary>
+
+<details>
 <summary>Historique conservé — états antérieurs, dont transport 401 et Coach encore attendu ; ne pas les lire comme état courant</summary>
 
 # V1 — réception du 5 novembre 2026, publication restaurée et ciblés Coach/D51 reçus
@@ -405,3 +408,5 @@ Branche `codex/experience-convergence-p4-20261027`, base Claude `23123626`. Réc
 ## Checkpoint Santé dense / C5 — 29 octobre 2026
 
 Optimisation numérique des projections et canonisation source à identité inchangée ; réception exacte de #238 candidate documentaire. [Implémentation et protocole comparatif](docs/evidence/health-performance-c5-20261029/IMPLEMENTATION.md). Qualification native comparative requise avant clôture ; les anciens résultats ne sont pas renommés. C2 fermé, M4 PROPOSED, PHANTOM-02 ouvert et SEC-O2 inchangé.
+
+</details>
