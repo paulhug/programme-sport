@@ -24,6 +24,8 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
     }
     companion object {
         private val gate = Any()
+        // Gate-guarded metadata-only offsets shared by stores using the same live database handle.
+        private val derivedBrowseChanges = java.util.WeakHashMap<SupportSQLiteDatabase,Long>()
         private val json = Json { encodeDefaults = true }
         private const val CHUNK = 256 * 1024 // below Android CursorWindow limits, including 8 MiB records
         const val MAX_BYTES = 1024L * 1024 * 1024
@@ -569,6 +571,7 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
         }
         for(id in ids) {
         checkActive()
+        browseProjectionWrite {
         val rows=sql("SELECT id,item FROM revisions WHERE pageId=? AND type IN (${HealthBrowseProjection.summaryTypes.joinToString(",") { "?" }})",
             *(listOf<Any?>(id)+HealthBrowseProjection.summaryTypes).toTypedArray()).use { c->buildList {
             while(c.moveToNext())add(c.getString(0) to c.getInt(1))
@@ -594,6 +597,7 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
         db.execSQL("INSERT OR REPLACE INTO browse_pages VALUES(?,?)",arrayOf<Any?>(id,HealthBrowseProjection.VERSION))
         db.execSQL("DELETE FROM browse_pending WHERE pageId=?",arrayOf<Any?>(id))
         }
+        }
         ids.size
     }
     /** Bounded index projection; raw page bytes are never read by a warm overview. */
@@ -615,8 +619,22 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
     // The same gate makes stamp admission and optional cache persistence atomic. Canonical
     // writes remain allowed and must still invalidate the complete source receipt.
     private var activeStreamingStamps=0
+    private fun rawDatabaseChanges():Long = sql("SELECT total_changes()").use {it.moveToFirst();it.getLong(0)}
+    private fun sourceDatabaseChanges():Long = rawDatabaseChanges()-(derivedBrowseChanges[db] ?: 0L)
+    /** Existing transaction pins one connection. Only internal browse-table SQL writes here;
+     * cancellation/user callbacks stay outside, so imports, corrections and consent still count.
+     * SQLite total_changes also counts rolled-back statements: account for them in finally. */
+    private inline fun <T> browseProjectionWrite(block:()->T):T {
+        check(db.inTransaction())
+        val before=rawDatabaseChanges()
+        try {return block()} finally {
+            val added=rawDatabaseChanges()-before
+            check(added>=0)
+            derivedBrowseChanges[db]=Math.addExact(derivedBrowseChanges[db] ?: 0L,added)
+        }
+    }
     private fun databaseVersion():Pair<Long,Long> =
-        sql("SELECT total_changes()").use {it.moveToFirst();it.getLong(0)} to
+        sourceDatabaseChanges() to
         sql("PRAGMA data_version").use {it.moveToFirst();it.getLong(0)}
     fun streamingProjectionStamp(from:Instant,until:Instant,types:Set<String>,progress:(Long)->Unit={},
         ceiling:Int=STREAMING_STAMP_CEILING,scopedCorrections:Boolean=false,checkActive:()->Unit):String? {
@@ -652,7 +670,7 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
         // At most MAX_COMMANDS histories are retained; streamed record IDs remain one page at a time.
         val correctionHashes=if(scopedCorrections) synchronized(gate) {
             prepareWindowIndex()
-            baseline=sql("SELECT total_changes()").use {it.moveToFirst();it.getLong(0)}
+            baseline=sourceDatabaseChanges()
             val encoded=setting("personal_corrections") ?: "[]"
             correctionStampCache?.takeIf {it.first==encoded}?.second ?: run {
                 val commands=corrections().history
@@ -670,7 +688,7 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
             checkActive()
             val page=synchronized(gate) {
                 prepareWindowIndex()
-                val changes=sql("SELECT total_changes()").use {it.moveToFirst();it.getLong(0)}
+                val changes=sourceDatabaseChanges()
                 if(baseline==null)baseline=changes else if(changes!=baseline)return@synchronized null
                 val room=ceiling-count
                 val args=listOf<Any?>(until.epochSecond+1,from.epochSecond)+types.toList()+listOf(after,minOf(STREAMING_STAMP_CHUNK,room)+1)
@@ -707,7 +725,7 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
             after=page.rows.last().first
         }
         val corrections=synchronized(gate) {
-            val changes=sql("SELECT total_changes()").use {it.moveToFirst();it.getLong(0)}
+            val changes=sourceDatabaseChanges()
             if(changes!=baseline)null else if(scopedCorrections)"scoped-corrections-v1" else setting("personal_corrections") ?: "[]"
         } ?: return null
         digest.update(corrections.toByteArray());checkActive()
@@ -783,11 +801,11 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
     fun prepareDashboardIndex() = synchronized(gate) {
         prepareWindowIndex()
         if (!dashboardPrepared) {
-            tx {
+            tx {browseProjectionWrite {
                 val types = HealthBrowseProjection.summaryTypes
                 db.execSQL("INSERT OR IGNORE INTO browse_pending SELECT DISTINCT r.pageId FROM revisions r LEFT JOIN browse_pages b ON b.pageId=r.pageId WHERE (b.rule IS NULL OR b.rule<>?) AND r.type IN (${types.joinToString(",") { "?" }})",
                     (listOf<Any?>(HealthBrowseProjection.VERSION) + types).toTypedArray())
-            }
+            }}
             dashboardPrepared = true
         }
     }
