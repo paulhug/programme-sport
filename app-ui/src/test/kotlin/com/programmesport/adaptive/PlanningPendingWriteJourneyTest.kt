@@ -126,4 +126,82 @@ class PlanningPendingWriteJourneyTest {
             .assertTextContains("SYNTHETIC nouveau brouillon")
         compose.onNodeWithTag("planning-form-submit").performScrollTo().assertIsDisplayed()
     }
+    private fun openNewDraftWhileSaveIsPending(vm:AppModel) {
+        compose.onNodeWithTag("planning-form-submit").performScrollTo().assertIsDisplayed().performClick()
+        compose.awaitOrDump("actual save queued",10_000) {vm.busy.value}
+        compose.onNodeWithTag("planning-form-close").performScrollTo().assertIsDisplayed().performClick()
+        compose.awaitOrDump("course sheet below closed form",10_000) {
+            compose.onAllNodesWithTag("planning-course-sheet").fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onAllNodes(SemanticsMatcher.keyIsDefined(androidx.compose.ui.semantics.SemanticsActions.Dismiss))
+            .onLast().performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.Dismiss) {it()}
+        compose.awaitOrDump("course sheet dismissed",10_000) {
+            compose.onAllNodesWithTag("planning-course-sheet").fetchSemanticsNodes().isEmpty()
+        }
+        compose.onNodeWithTag("planning-add").performScrollTo().assertIsDisplayed().assertIsEnabled().performClick()
+        compose.expandPlanningSheet(compose)
+        compose.onNodeWithTag("planning-form-name").performScrollTo().performTextReplacement("SYNTHETIC nouveau brouillon")
+        assertTrue(vm.busy.value)
+    }
+
+    @Test fun aLateCanonicalRefusalCannotContaminateTheNewCourseDraft() {
+        val vm=model();openEdit()
+        compose.onNodeWithTag("planning-form-time").performScrollTo().performTextReplacement("19:00")
+        val queue=Repository::class.java.getDeclaredField("mutex").apply {isAccessible=true}.get(vm.repo) as Mutex
+        val db=Repository::class.java.getDeclaredField("db").apply {isAccessible=true}.get(vm.repo) as LocalDatabase
+        val other=Repository(db)
+        val external=original.copy(startMinute=20*60,label="SYNTHETIC autre appareil")
+        var externallyCommitted:List<Entry>?=null
+        runBlocking {queue.lock()}
+        try {
+            openNewDraftWhileSaveIsPending(vm)
+            // A separate real repository has its own queue but the SAME Room database.
+            externallyCommitted=compose.repositoryFixture {
+                other.saveSportEngagement(external)
+                other.backup().entries
+            }
+            assertTrue(vm.busy.value)
+        } finally {queue.unlock()}
+        settled(vm,"old CAS refusal has completed")
+        compose.expandPlanningSheet(compose)
+        assertNotNull("The real AppModel must report the canonical refusal",vm.message.value)
+        assertEquals(external,course(vm))
+        compose.onNodeWithTag("planning-form-name").performScrollTo().assertIsDisplayed()
+            .assertTextContains("SYNTHETIC nouveau brouillon")
+        compose.onAllNodesWithTag("planning-form-error").assertCountEquals(0)
+        compose.onAllNodesWithTag("planning-form-stale").assertCountEquals(0)
+        compose.onNodeWithTag("planning-form-submit").performScrollTo().assertIsDisplayed()
+        val after=entries(vm)
+        assertEquals("The rejected old save must append nothing",externallyCommitted,after)
+        assertEquals(1,after.count {it.kind=="sport_engagement" &&
+            Codec.json.decodeFromString<SportEngagement>(it.payload).startMinute==20*60})
+        assertEquals(0,after.count {it.kind=="sport_engagement" &&
+            Codec.json.decodeFromString<SportEngagement>(it.payload).startMinute==19*60})
+    }
+
+    @Test fun theCompletedOlderSaveKeepsItsRealUndoAfterANewDraftWasOpened() {
+        val vm=model();openEdit()
+        compose.onNodeWithTag("planning-form-time").performScrollTo().performTextReplacement("19:00")
+        val before=entries(vm)
+        val queue=Repository::class.java.getDeclaredField("mutex").apply {isAccessible=true}.get(vm.repo) as Mutex
+        runBlocking {queue.lock()}
+        try {openNewDraftWhileSaveIsPending(vm)} finally {queue.unlock()}
+        settled(vm,"older save and its receipt committed")
+        compose.expandPlanningSheet(compose)
+        assertEquals(original.copy(startMinute=19*60),course(vm))
+        assertEquals(before.size+1,entries(vm).size)
+        compose.onNodeWithTag("planning-form-name").performScrollTo().assertIsDisplayed()
+            .assertTextContains("SYNTHETIC nouveau brouillon")
+        // Explicitly leave the unsubmitted new form; do not click through its modal.
+        compose.onNodeWithTag("planning-form-close").performScrollTo().assertIsDisplayed().performClick()
+        compose.onNodeWithTag("planning-receipt").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Annuler la modification").performScrollTo().assertIsDisplayed().performClick()
+        settled(vm,"actual undo of older committed save")
+        assertEquals(original,course(vm))
+        val after=entries(vm)
+        assertEquals(before.size+2,after.size)
+        assertEquals(before.map {it.id},after.take(before.size).map {it.id})
+        assertEquals(before.filter {it.kind!="sport_engagement"},after.filter {it.kind!="sport_engagement"})
+    }
+
 }
