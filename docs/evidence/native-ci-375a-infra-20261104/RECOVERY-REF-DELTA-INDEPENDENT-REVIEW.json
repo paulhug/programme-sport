@@ -1,0 +1,23 @@
+{
+  "status": "FAVORABLE_LITERAL_REF_ONLY",
+  "originalPatchSha256": "26ab755af13d5f2ec0e6d5ea22f53c2d439c5821248b5d1e9091871ae5c383f6",
+  "newExactRef": "refs/heads/diagnostic/native-ready-v1-recovery-20261105",
+  "changedFilesAndLiteralReplacementCounts": {
+    ".github/workflows/native-ready-v1-recovery.yml": 2,
+    "tools/native-durability/NATIVE-READY-RECOVERY-CI.md": 1,
+    "tools/native-durability/prepare_native_ready_recovery.py": 1
+  },
+  "actualFileSha256": {
+    ".github/workflows/native-ready-v1-recovery.yml": "2f90a2359cddaa497472577aabf473f0aed1024bfddc48b5068feb74e0e2f682",
+    "tools/native-durability/NATIVE-READY-RECOVERY-CI.md": "576ccc2d19ade75a4f2b17ba609fa8c8b3d38393ff9ab07bf96329a5da735fdf",
+    "tools/native-durability/native_ready_recovery_ci.py": "b80c4152c4a91b3cba8f9ce6b2ee6a3ab34596206d1f45fb588f4157e06b62ad",
+    "tools/native-durability/prepare_native_ready_recovery.py": "476b7392fc0fcd9235dfdbcd39412af38e5a4e61e51b751428f158aa40f9bb68",
+    "tools/native-durability/test_native_ready_recovery.py": "4b98cf4580be8b066eb9fa29149197a1502ba57b56e5b92c4251e52cc0516be0"
+  },
+  "otherDeltas": [],
+  "cleanupScopeBroadened": false,
+  "workflowTriggerBroadened": false,
+  "mainDefaultsFollowHelperRef": true,
+  "testsRerun": false,
+  "gradleAdbPushInvoked": false
+}

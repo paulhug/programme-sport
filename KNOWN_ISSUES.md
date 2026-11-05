@@ -8,7 +8,7 @@
 
 **Acquis distincts** :Chemin/formulaires c26,14 tests frais PASS avec AndroidTest/Lint0erreur et trois rouges antérieurs conservés. PR329 déjà reçue sélectivement avec gardes plus récentes à préserver ; pas d’ancien HEAD à fusionner. Full6692 E07 sur sa propre source, aucun total composite.
 
-**Encore ouverts** : création native/reader D50, réception CW0818+2, oracle C14 de première lecture utile scène/région, latence réelle D51 et visa final Claude. CI375a réellement en calibration sur runnerKVM ; aucune réussite native anticipée. Un complément Compose conditionnel est préparé sans déclenchement. Les sections suivantes sont historiques et ne rouvrent pas les campagnes acquises.
+**Encore ouverts** : création native/reader D50, réception CW0818+2, oracle C14 de première lecture utile scène/région, latence réelle D51 et visa final Claude. CI375a clos INFRA avant guest : build strict02a réussi17m1, puis espace AVD4122Mo<7373Mo. Aucun callback testé ; reprise du runner préparée et contrôlée, résultat non anticipé. [Original](docs/evidence/native-ci-375a-infra-20261104/README.md). Un complément Compose conditionnel est préparé sans déclenchement. Les sections suivantes sont historiques et ne rouvrent pas les campagnes acquises.
 
 ---
 

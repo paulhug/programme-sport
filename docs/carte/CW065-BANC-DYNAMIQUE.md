@@ -26,6 +26,21 @@ Après le reader, le banc restaure son état radio initial selon sa procédure. 
 
 Les diagnostics FS/JNI commencent après la fermeture de la fenêtre mesurée et ne remplacent aucun oracle pixel/géographie/caméra/temps. L'inventaire post-writer est bien une lecture de métadonnées **avant la mort puis avant le chronomètre du reader suivant** ; aucun corps/checksum n'est lu ni préchargement explicite demandé. Il peut être partiel (limites/IO), n'est pas une photographie atomique des writers et ne décide jamais de l'admissibilité d'un cache. Les catégories des headers originaux et de la politique réellement livrée sont séparées ; les dates/ETag/URL/keys/payload ne sont pas exportés. L'ambient n'est réutilisable que si ses headers le permettent : les paquets D46 restent la garantie explicite hors ligne. Aucune durée fraîche n'est prolongée pour obtenir un vert.
 
+### Sonde de création facultative — diagnostic, pas admission de performance
+
+Sonde intégrée et qualifiée **sur hôte** dans `aa713cc04c8182a8a2d0eb7a98b7b7f936ce0c48`, sans correction native prouvée. Le pin matériel reste f220 (writer FAIL, reader non exécuté). **Aucun appel au banc le 5 novembre, ni nouveau GO** : tout lancement futur dépend du résultat CI, puis de l’accord et de l’épingle exacte de Root.
+
+- **Normal** : argument absent ou `nativeMapCreationTrace=false` ; sonde nulle, protocole E07 inchangé.
+- **Diagnostic facultatif**, uniquement si Root le demande : ajouter une fois `-e nativeMapCreationTrace true` au lancement déjà autorisé. Préflight, garde D20/debug, source app/test, signature, UID, marqueur et données restent inchangés. Aucun nouveau droit, cache, clé ou effacement.
+
+Activée, la sonde ajoute des lectures d’horloge/Main et de petites allocations RAM dans la fenêtre : **pas d’admission de performance en mode normal à en déduire**. Les seuils et verdicts natifs restent inchangés, tous les FAIL sont conservés. Les buckets bornés `first/last/count` et `dropped` ne sont pas une timeline exhaustive. `APP_*` et `HARNESS_*` distinguent les callbacks ; aucun listener Surface/lifecycle n’est remplacé et aucune cause native n’est ainsi prouvée.
+
+Le terminal `cw080_opening_setup_terminal` référence le JSON privé **après le seul timeout exact de création**, sous `java_creation_failure_diagnostic` (statut, chemin, taille, SHA256) :
+`no_backup/cw065-setup-failure-v1/<SOURCE>/<RUN>/<SCENARIO>-<MONOTONIC>.json`.
+Exporter uniquement ce fichier neuf et le terminal original par les moyens D20 admis. La trace exige l’option active ; des diagnostics Java peuvent déjà exister en mode normal. Sans ce timeout, aucun fichier de sonde n’est promis. `null`/UNKNOWN, `MAIN_TIMEOUT`, `ARTIFACT_UNAVAILABLE` ou données tronquées ne prouvent ni absence de vue ni zéro activité SDK. Aucune URL, caméra, coordonnée ou donnée métier exportée.
+
+Aucun rejeu d’acquis : seule la sélection future fixée par Root s’applique.
+
 ## D50 — séquence de référence historique (supplantée par E07 pour la prochaine session)
 
 L'admission complète reste obligatoire ; ajouter `--require-d50` au supplément `verify-d20-keystore-v2-artifact.py` et exiger `d50_packaged=true` sur la paire réelle. Après les prérequis Windows de [D20-CAMPAIGN-COMMANDS](../operations/D20-CAMPAIGN-COMMANDS.md) (`$Adb`, `@Device`, `$App`, `$Test`, `$D20`, `$Source` déjà vérifiés), employer un même run neuf pour baseline/reader/offline, sans clear, réinstallation ni purge. D50 : décès du processus <1s ; retour à chaud <300ms ; chaque fenêtre conserve10s et les mêmes témoins caméra/géographie/pixels.

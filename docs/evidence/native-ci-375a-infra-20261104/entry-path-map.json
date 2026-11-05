@@ -1,0 +1,37 @@
+[
+  {
+    "original": "programme-sport/programme-sport/build/reports/native-ready-ci/00-02a9f791-0/checkout.json",
+    "published": "reports/native-ready-ci/00-02a9f791-0/checkout.json",
+    "payloadSha256": "b82f688063848b3203446557df98c01e9709321e711595e8459a9843a5bedac0"
+  },
+  {
+    "original": "programme-sport/programme-sport/build/reports/native-ready-ci/00-02a9f791-0/commands.log",
+    "published": "reports/native-ready-ci/00-02a9f791-0/commands.log",
+    "payloadSha256": "5d8e3a20ee90235dcd6cf1213f6ab1a0013147aad040fbc5724797770399626a"
+  },
+  {
+    "original": "programme-sport/programme-sport/build/reports/native-ready-ci/00-02a9f791-0/emulator.log",
+    "published": "reports/native-ready-ci/00-02a9f791-0/emulator.log",
+    "payloadSha256": "e50e0467d34c742e63f78e643f9e4d6e711290d964d4ad2076da873b852c371c"
+  },
+  {
+    "original": "programme-sport/programme-sport/build/reports/native-ready-ci/00-02a9f791-0/history.json",
+    "published": "reports/native-ready-ci/00-02a9f791-0/history.json",
+    "payloadSha256": "f58626553100b15ce156d3b897fdacb547266aacdc1f605ddf99e8ae2f0bc000"
+  },
+  {
+    "original": "programme-sport/programme-sport/build/reports/native-ready-ci/summary.json",
+    "published": "reports/native-ready-ci/summary.json",
+    "payloadSha256": "538c43a218e9fc79f246a62eb29dca180627f373ccbe10b599a18cfe1888492f"
+  },
+  {
+    "original": "_temp/native-ready-checkout.json",
+    "published": "_temp/native-ready-checkout.json",
+    "payloadSha256": "6582d48da0bab533d39383a782c2efe54a51bfd7b61ea55c4f500d72dfde0556"
+  },
+  {
+    "original": "_temp/native-ready-history.json",
+    "published": "_temp/native-ready-history.json",
+    "payloadSha256": "f58626553100b15ce156d3b897fdacb547266aacdc1f605ddf99e8ae2f0bc000"
+  }
+]
