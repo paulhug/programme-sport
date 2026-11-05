@@ -120,10 +120,12 @@ class OutdoorRecordingService : Service() {
         val action=intent?.action
         if(action !in setOf(START,RESUME,PAUSE,STOP)) {stopSelf();return START_NOT_STICKY}
         val requestedRecording=intent?.getStringExtra(COMMAND_RECORDING_ID)
+        val requestedTicket=intent?.getStringExtra(COMMAND_TICKET)
         fun ownsRecording()=action==START || requestedRecording!=null && runtime.state.value.metadata?.id==requestedRecording
         // A late session command must not replace another live owner's foreground notice or GPS.
         // Cold RESUME retains the existing foreground-service receipt before actor-side refusal.
-        if(!ownsRecording() && runtime.serviceAttached) return START_NOT_STICKY
+        if(runtime.serviceAttached && (!ownsRecording() || requestedTicket==null || requestedTicket!=runtime.commandTicket()))
+            return START_NOT_STICKY
         if(action==START || action==RESUME) {
             // Defensive only: command() already refuses without permission. Reaching this branch after
             // startForegroundService() still lets Android end the process (no location type allowed).
@@ -138,10 +140,10 @@ class OutdoorRecordingService : Service() {
                 if(!runtime.serviceAttached) {stopForeground(STOP_FOREGROUND_REMOVE);stopSelf(startId)}
                 return@trySend
             }
-            val ticket=intent?.getStringExtra(COMMAND_TICKET)
+            val ticket=requestedTicket
             if(ticket==null || !runtime.attachService(serviceOwner,ticket)) {
-                // A command sent before a reset cannot attach a producer or recreate erased data.
-                cleanStop=true;stopForeground(STOP_FOREGROUND_REMOVE);stopSelf()
+                // Refusing an old reset ticket must not retire a later, already attached producer.
+                if(!runtime.serviceAttached) {cleanStop=true;stopForeground(STOP_FOREGROUND_REMOVE);stopSelf(startId)}
                 return@trySend
             }
             admittedTicket=ticket
