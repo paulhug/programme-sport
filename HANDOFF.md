@@ -5,9 +5,9 @@
 Candidate locale issue de `615ac5b1` et de la garde de requête Assistant reçue ensuite, non publiée : correctifs de propriété des brouillons Studio/Planning, admission/contexte Assistant et confirmation Santé reçus ; leur présence ne constitue pas une qualification verte.
 Source `264f` close : 15 PASS / 1 FAIL, compilation AndroidTest/Lint exécutées, 0 erreur / 98 Warning / 8 Hint ; verdicts conservés séparément.
 Confirmation Santé baseline C8 : 1 FAIL causal ; Studio `420` : 1 FAIL causal ; Planning `23e` : 1 FAIL causal après cours canonique20h, deux révisions et zéro activité.
-Contexte Assistant même fil `e197` : 1 FAIL causal/OS1, ancien Send consomme le nouveau prompt ; traitement retenu au mutex, aucun envoi fournisseur. Correctif de requête vivante reçu, test inchangé. GREEN10 préparé, non lancé.
-Les sources et sorties OS de ces preuves ne sont pas additionnées en un succès composite ; les correctifs restent à qualifier sur leur source reçue.
-Limites D52/natif/f220 et FullBE inchangées : aucun nouveau verdict physique, SDK/GL, livraison finale ou Full global vert déduit.
+Contexte Assistant même fil `e197` : échec NON CAUSAL reclassé après lecture du bytecode ; l’action sémantique après idle appelle le handler courant. Sur `81748e34`, 9 PASS/1 FAIL de ce témoin, OS1 ; AndroidTest/Lint frais0/98/8. Le protocole corrigé `f27169dc` vise effet R2 avant recomposition R3 ; verdict encore attendu, garde de requête candidate.
+Les neuf PASS de817 restent ciblés dans leur parent OS1, pas un succès global. Les originaux et l’ancien témoin restent inchangés ; seul le protocole corrigé est à qualifier.
+f220 : présence de la vue APP au décor implique par ordre du code retour de onCreate et de l’appel APP getMapAsync pour cette instance ; génération et callback livré non attestés. D52, SDK/GL, FullBE et livraison finale restent non déduits de ces ciblés.
 Tout le contenu ci-dessous est conservé ; les résultats récents précisent l’état courant sans réécrire les originaux historiques.
 
 ## Réception D52 focus/retrait — sources distinctes
