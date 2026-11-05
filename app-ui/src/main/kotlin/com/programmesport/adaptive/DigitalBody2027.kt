@@ -23,6 +23,8 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.platform.testTag
@@ -165,6 +167,11 @@ internal fun DigitalBody2027(world: SelfWorld?, region: String?, openRegion: (St
         }
     }
     val figure = figureState.value?.figure
+    var figureSize by remember { mutableStateOf(IntSize.Zero) }
+    val rasterSize = figureSize
+    val raster = if (figure != null && rasterSize.width > 0 && rasterSize.height > 0) {
+        computed(figure, rasterSize) { rasterBodyFigure(figure, rasterSize.width, rasterSize.height) }
+    } else Computed<BodyFigureRaster>()
     val motion = rememberSportMotion()
     val figureAlpha by animateFloatAsState(if (figure == null) 0f else 1f,
         animationSpec = tween(if (motion) 150 else 0), label = "body-detail-fade")
@@ -207,15 +214,20 @@ internal fun DigitalBody2027(world: SelfWorld?, region: String?, openRegion: (St
                         }
                     }
                 }
-                Box(Modifier.fillMaxWidth().height(290.dp).semantics { contentDescription = scene?.summaryFr ?: (reading as? BodySceneState.Failed)?.reason ?: "Lecture du corps" }.testTag("digital-body-figure"),
+                Box(Modifier.fillMaxWidth().height(290.dp).onSizeChanged { figureSize = it }.semantics { contentDescription = scene?.summaryFr ?: (reading as? BodySceneState.Failed)?.reason ?: "Lecture du corps" }.testTag("digital-body-figure"),
                     contentAlignment = Alignment.Center) {
                     val ops = figure
                     // Pendant un recalcul, l'ancienne figure s'estompe et le dit : jamais une couche affichée sous le nom d'une autre.
                     val stale = scene?.let { it.layer != layer || it.window != window } ?: false
                     if (stale) Text("Lecture…", style = MaterialTheme.typography.labelLarge, color = Color.White.copy(alpha = .8f),
                         modifier = Modifier.align(Alignment.TopEnd).testTag("digital-body-reading"))
-                    if (ops != null) Canvas(Modifier.fillMaxSize().graphicsLayer { alpha = figureAlpha * if (stale) .35f else 1f }) {
-                        drawIntoCanvas { ops.draw(it.nativeCanvas, size.width, size.height) }
+                    val picture = raster.value
+                    if (ops != null && picture != null) Canvas(Modifier.fillMaxSize().graphicsLayer { alpha = figureAlpha * if (stale) .35f else 1f }) {
+                        drawIntoCanvas { canvas ->
+                            val bitmap = picture.bitmap
+                            if (bitmap != null) canvas.nativeCanvas.drawBitmap(bitmap, 0f, 0f, null)
+                            else ops.draw(canvas.nativeCanvas, size.width, size.height)
+                        }
                         // Une estimation est hachurée : elle ne se lit pas comme une mesure pleine.
                         if (layer == BodyLayer.LOAD || layer == BodyLayer.MOBILITY) {
                             val step = 9.dp.toPx(); var x = -size.height
@@ -223,7 +235,7 @@ internal fun DigitalBody2027(world: SelfWorld?, region: String?, openRegion: (St
                         }
                     } else when (val state = reading) {
                         // Les données restent vraies même sans figure : la figure absente est dite, elle ne tourne pas.
-                        is BodySceneState.Read -> Text(if (figureState.error != null || figureState.value != null) "Figure indisponible — les lectures ci-dessous restent exactes." else "Préparation de la figure — les lectures ci-dessous restent exactes.",
+                        is BodySceneState.Read -> Text(if (figureState.error != null || raster.error != null || figureState.value != null && figure == null) "Figure indisponible — les lectures ci-dessous restent exactes." else "Préparation de la figure — les lectures ci-dessous restent exactes.",
                             style = MaterialTheme.typography.bodyMedium, color = Color.White.copy(alpha = .82f),
                             modifier = Modifier.testTag("digital-body-no-figure"))
                         is BodySceneState.Failed -> Text(state.reason, style = MaterialTheme.typography.bodyMedium,
