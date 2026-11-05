@@ -98,7 +98,7 @@ open class SportApplication : Application() {
             { review, choices ->
                 val categories = importer.state.value.categories
                 repo.importHealth(review, choices, beforeMutation = {
-                    val access = healthGateway.access()
+                    val access = withTimeout(30_000) { healthGateway.access() }
                     if (access.availability != HealthAvailability.AVAILABLE ||
                         !access.granted.containsAll(categories)) throw SecurityException()
                 })
