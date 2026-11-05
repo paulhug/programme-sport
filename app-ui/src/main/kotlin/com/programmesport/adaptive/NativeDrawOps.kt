@@ -44,8 +44,12 @@ internal class NativeDrawOps private constructor(private val replay: List<(Canva
         /** Plusieurs couches côte à côte (vue de face et de dos), décalées en unités de dessin. */
         fun compile(layers: List<List<DrawOp>>, offsets: List<Pair<Float, Float>>, viewBox: Bounds): NativeDrawOps {
             requireNativeScene(layers, offsets, viewBox)
+            // Atlas fills, edges and fibres share immutable geometry. Compile each exact source
+            // once for this picture; Android paths are only read while replaying the picture.
+            val paths = java.util.IdentityHashMap<VectorPath, Path>()
+            fun pathFor(source: VectorPath): Path = paths.getOrPut(source) { path(source) }
             val replay: List<(Canvas) -> Unit> = layers.zip(offsets).map { (ops, offset) ->
-                val compiled = ops.map(::op)
+                val compiled = ops.map { op(it, ::pathFor) }
                 val layer: (Canvas) -> Unit = { c -> val saved = c.save(); try { c.translate(offset.first, offset.second); compiled.forEach { it(c) } } finally { c.restoreToCount(saved) } }
                 layer
             }
@@ -79,14 +83,14 @@ internal class NativeDrawOps private constructor(private val replay: List<(Canva
             }
         }
 
-        private fun op(op: DrawOp): (Canvas) -> Unit = when (op) {
+        private fun op(op: DrawOp, pathFor: (VectorPath) -> Path): (Canvas) -> Unit = when (op) {
             is DrawOp.FillPath -> {
-                val p = path(op.path); val brush = paint(op.fill, op.alpha); val clip = op.clip?.let(::path)
+                val p = pathFor(op.path); val brush = paint(op.fill, op.alpha); val clip = op.clip?.let(pathFor)
                 val replay: (Canvas) -> Unit = { c -> if (clip != null) { c.save(); c.clipPath(clip); c.drawPath(p, brush); c.restore() } else c.drawPath(p, brush) }
                 replay
             }
             is DrawOp.StrokePath -> {
-                val p = path(op.path); val clip = op.clip?.let(::path)
+                val p = pathFor(op.path); val clip = op.clip?.let(pathFor)
                 val brush = Paint(Paint.ANTI_ALIAS_FLAG).apply {
                     color = argb(op.color.value, op.alpha); style = Paint.Style.STROKE; strokeWidth = op.width
                     strokeCap = Paint.Cap.ROUND; strokeJoin = Paint.Join.ROUND
@@ -96,7 +100,7 @@ internal class NativeDrawOps private constructor(private val replay: List<(Canva
                 replay
             }
             is DrawOp.Glow -> {
-                val p = path(op.path)
+                val p = pathFor(op.path)
                 val brush = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = argb(op.color.value, op.alpha); maskFilter = BlurMaskFilter(op.radius.coerceAtLeast(0.5f), BlurMaskFilter.Blur.NORMAL) }
                 val replay: (Canvas) -> Unit = { c -> c.drawPath(p, brush) }
                 replay
