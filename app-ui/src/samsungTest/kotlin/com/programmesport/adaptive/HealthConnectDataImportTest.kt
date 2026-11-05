@@ -115,4 +115,48 @@ class HealthConnectDataImportTest {
         assertEquals(0,db.data.run(run.id)!!.pages);assertEquals("0",db.data.setting("raw_bytes"));assertFalse(db.data.knowsPending(run.id,raw().key))
         db.reopen();assertEquals(0,db.data.run(run.id)!!.pages);db.helper.close()
     }
+    @Test fun changesRespectExclusiveIntervalEdgesButKeepPointAtWindowStart()=runBlocking {
+        val db=SyntheticHealthDatabase()
+        try {
+            val start=choice().bounds().first
+            val end=choice().bounds().second
+            fun interval(id:String,a:Instant,b:Instant)=raw(id).copy(time=MeasureTime(a.toString(),b.toString()))
+            val before=interval("ENDS-AT-START",start.minusSeconds(60),start)
+            val overlap=interval("OVERLAPS-START",start.minusSeconds(60),start.plusNanos(1))
+            val upper=interval("STARTS-AT-END",end,end.plusSeconds(60))
+            val point=raw("POINT-AT-START").copy(key=RecordKey("health_connect","WeightRecord","POINT-AT-START"),
+                time=MeasureTime(start.toString()),fields=buildJsonObject {putJsonObject("weight") {put("value",70);put("unit","kg")}})
+            val fake=Fake(emptyList())
+            // The transport returns each type's changes, just as the provider's type-scoped token does.
+            fake.modifications=listOf(before,overlap,upper).map {HealthConnectSourceChange(record=it)}
+            val importer=HealthConnectDataImport(db.data,fake)
+            val run=importer.begin(choice());importer.collect(run.id)
+            assertFalse("an unknown interval ending at from must not enter preview",db.data.knowsPending(run.id,before.key))
+            assertTrue(db.data.knowsPending(run.id,overlap.key))
+            assertFalse(db.data.knowsPending(run.id,upper.key))
+            importer.confirm(run.id)
+            assertTrue(db.data.history(before.key).isEmpty())
+            assertEquals(1,db.data.history(overlap.key).size)
+            fake.modifications=listOf(HealthConnectSourceChange(record=point))
+            val points=importer.begin(choice().copy(types=listOf("WeightRecord")))
+            importer.collect(points.id)
+            assertTrue("an instantaneous measure at from is in scope",db.data.knowsPending(points.id,point.key))
+            importer.confirm(points.id)
+            assertEquals(1,db.data.history(point.key).size)
+            val pending=raw("PENDING")
+            fun moved(record:RawHealthRecord)=record.copy(time=MeasureTime(start.minusSeconds(60).toString(),start.toString()),
+                provenance=record.provenance.copy(clientRecordVersion=2,modifiedAt=t.plusSeconds(2).toString()))
+            val knownMoved=moved(overlap);val pendingMoved=moved(pending)
+            // The confirmed overlap is known; this snapshot establishes the other pending identity.
+            val secondFake=Fake(listOf(pending)).apply {modifications=listOf(knownMoved,pendingMoved).map {HealthConnectSourceChange(record=it)}}
+            val secondImporter=HealthConnectDataImport(db.data,secondFake)
+            val second=secondImporter.begin(choice());secondImporter.collect(second.id)
+            assertTrue(db.data.knowsPending(second.id,overlap.key))
+            assertTrue(db.data.knowsPending(second.id,pending.key))
+            secondImporter.confirm(second.id)
+            assertEquals(knownMoved.time,db.data.history(overlap.key).first().raw.time)
+            assertEquals(pendingMoved.time,db.data.history(pending.key).first().raw.time)
+        } finally {db.helper.close()}
+    }
+
 }
