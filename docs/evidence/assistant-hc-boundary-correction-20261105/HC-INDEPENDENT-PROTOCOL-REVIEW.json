@@ -1,0 +1,33 @@
+{
+  "reviewer": "/root/assistant",
+  "verdict": "FAVORABLE_BOUNDED_PENDING_ROOT_RED_GREEN",
+  "base": "61fa2c61ea0b471a324f9425b0b3bb56589b937a",
+  "testCommit": "547b7455590b00852ce48858ab18fc7b377f96d8",
+  "productionCommit": "4c6030c20cc815b605959737da4a1570ef0b1d81",
+  "patchSha256": {
+    "test-only.patch": "719ecc7df09ec05526f280cff23ef50c0ae316727911ba93b5df35f52f3cb67a",
+    "prod-candidate.patch": "9004c122dd9f89b6735b1a6ac1ae995138a6c180b1f001a2afdd0af442f4a61c"
+  },
+  "causalReview": {
+    "intervalEndingExactlyAtStart": "Old until>=start admits an unknown interval wholly outside half-open window; new until>start rejects it.",
+    "pointAtStart": "until==at branch preserves start-inclusive instantaneous measures; at<end preserves exclusive upper boundary.",
+    "knownAndPendingIdentity": "OR data.knows(key) and data.knowsPending(id,key) remain outside window condition: moved corrections remain ingestible. New test stages and confirms both actual known and pending updates.",
+    "deletions": "Unconditional item.deletion!=null branch unchanged; source deletions are not lost through temporal filtering.",
+    "checkpointAndAtomicity": "No token construction, page ordering/grouping, appendGroup, permission/cancellation checks, or confirmation transaction changed. Even an empty accepted group retains response.nextToken as before; filtered irrelevant changes cannot stall checkpoint progress.",
+    "canonicalMutation": "Preview still stages; confirmation remains explicit. No canonical schema, provenance, consent or backup changes."
+  },
+  "testScope": {
+    "newCase": "com.programmesport.adaptive.HealthConnectDataImportTest#changesRespectExclusiveIntervalEdgesButKeepPointAtWindowStart",
+    "sdk": 34,
+    "actualComponents": "Product importer with existing synthetic transport and actual SQLite DataStore fixture; not HC IPC.",
+    "existingControlsRead": [
+      "reservePrecedesSnapshotAndConfirmationCommitsTokenWithSources",
+      "deletionWithoutSourceTimestampIsAppliedOnlyThroughConfirmedTokenChain",
+      "repeatedIdChangesAreOrderedAtomicallyAndNewerUpsertCanFollowDeletion",
+      "revokedPermissionDoesNotPersistItsResponseOrAdvanceToken",
+      "atomicGroupRollsBackFirstPageIfLaterPageIsInvalid"
+    ]
+  },
+  "execution": "No reviewer or author runtime claimed; Root owns true RED then GREEN. No Gradle/ADB/IPC/device operation by reviewer.",
+  "blockingFindings": []
+}

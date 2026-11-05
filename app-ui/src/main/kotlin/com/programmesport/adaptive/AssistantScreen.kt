@@ -26,6 +26,8 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -994,7 +996,9 @@ internal fun Composer(text: String, onTextChange: (String) -> Unit, generating: 
                 minLines = 1,
                 maxLines = 5,
             )
-            if (generating) FilledIconButton(onClick = onStop, modifier = Modifier.testTag("assistant-stop")) { Text("■") }
+            if (generating) FilledIconButton(onClick = onStop, modifier = Modifier.testTag("assistant-stop")) {
+                Text("■", Modifier.clearAndSetSemantics { contentDescription = "Arrêter l'attente" })
+            }
             else FilledIconButton(onClick = onSend, enabled = text.isNotBlank(), modifier = Modifier.size(52.dp).testTag("assistant-send")) {
                 Icon(SportIcons.Resume, contentDescription = "Envoyer le message")
             }

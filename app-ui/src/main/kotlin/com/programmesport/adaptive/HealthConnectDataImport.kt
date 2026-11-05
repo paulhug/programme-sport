@@ -112,7 +112,10 @@ class HealthConnectDataImport(private val data: HealthDataStore,private val tran
                     val start=choice.changesFrom?.let { LocalDate.parse(it).atStartOfDay(ZoneId.of(choice.zone)).toInstant() } ?: windowStart
                     val accepted=withContext(Dispatchers.IO) { response.changes.filter { item->
                         item.record?.let { r->
-                            (Instant.parse(r.time.start)<end && Instant.parse(r.time.end ?: r.time.start)>=start) || data.knows(r.key) || data.knowsPending(id,r.key)
+                            val at=Instant.parse(r.time.start)
+                            val until=Instant.parse(r.time.end ?: r.time.start)
+                            // Intervals are half-open; an instantaneous measure at start remains in scope.
+                            (at<end && if(until==at)at>=start else until>start) || data.knows(r.key) || data.knowsPending(id,r.key)
                         } ?: (item.deletion!=null)
                     } }
                     // Preserve repeated-ID order. The response's complete group commits in one tx.
