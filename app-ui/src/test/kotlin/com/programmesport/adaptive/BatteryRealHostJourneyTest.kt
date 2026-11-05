@@ -97,7 +97,8 @@ class BatteryRealHostJourneyTest {
         compose.onNodeWithTag("battery-interrupt").performScrollTo().performClick()
         await("battery-receipt")
         compose.awaitOrDump("interruption relue", 20_000) { vm.sportState.value?.batteries?.singleOrNull()?.status == AssessmentBattery.Status.PARTIAL }
-        compose.onNodeWithText("Annuler").performScrollTo().performClick()
+        compose.awaitOrDump("annulation disponible après la fin de l’interruption", 20_000) { !vm.busy.value }
+        compose.onNodeWithText("Annuler").performScrollTo().assertIsEnabled().performClick()
         compose.awaitOrDump("annulation relue", 20_000) { vm.sportState.value?.batteries?.singleOrNull()?.status == AssessmentBattery.Status.IN_PROGRESS }
         compose.awaitOrDump("reprise rendue", 20_000) {
             compose.onAllNodes(hasTestTag("battery-state") and hasText("En cours", substring = true), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
