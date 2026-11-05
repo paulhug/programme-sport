@@ -62,6 +62,28 @@ class PlanningPendingWriteJourneyTest {
     private fun entries(vm:AppModel)=compose.repositoryFixture {vm.repo.backup().entries}
     private fun course(vm:AppModel)=compose.repositoryFixture {vm.repo.sportSnapshot(vm.pack).engagements.single()}
 
+    private fun probeSheet(phase:String) {
+        fun bounds(tag:String)=compose.onAllNodesWithTag(tag,useUnmergedTree=true).fetchSemanticsNodes()
+            .take(2).map {it.boundsInRoot.toString()}
+        val vertical=androidx.compose.ui.semantics.SemanticsProperties.VerticalScrollAxisRange
+        val scroll=compose.onAllNodes(SemanticsMatcher.keyIsDefined(vertical),useUnmergedTree=true)
+            .fetchSemanticsNodes().take(8).map {node->
+                val range=node.config[vertical]
+                org.json.JSONObject().put("bounds",node.boundsInRoot.toString())
+                    .put("value",range.value().let {if(it.isFinite())it else org.json.JSONObject.NULL})
+                    .put("max",range.maxValue().let {if(it.isFinite())it else org.json.JSONObject.NULL})
+            }
+        val proof=org.json.JSONObject().put("phase",phase)
+            .put("expand",compose.onAllNodes(SemanticsMatcher.keyIsDefined(androidx.compose.ui.semantics.SemanticsActions.Expand)).fetchSemanticsNodes().size)
+            .put("collapse",compose.onAllNodes(SemanticsMatcher.keyIsDefined(androidx.compose.ui.semantics.SemanticsActions.Collapse)).fetchSemanticsNodes().size)
+            .put("nameBounds",org.json.JSONArray(bounds("planning-form-name")))
+            .put("submitBounds",org.json.JSONArray(bounds("planning-form-submit")))
+            .put("scroll",org.json.JSONArray(scroll)).toString()
+        println("PLANNING_PENDING_SHEET "+proof)
+        java.io.File.createTempFile("planning-pending-$phase-",".json",
+            java.io.File(System.getProperty("java.io.tmpdir"))).writeText(proof)
+    }
+
     @Test fun completingAnOlderSaveCannotDismissTheNewCourseDraftOpenedWhileItWasPending() {
         val vm=model();openEdit()
         compose.onNodeWithTag("planning-form-time").performScrollTo().performTextReplacement("19:00")
@@ -90,6 +112,9 @@ class PlanningPendingWriteJourneyTest {
             assertTrue("The first save must still be pending until the real queue is released",vm.busy.value)
         } finally {queue.unlock()}
         settled(vm,"older save actually committed")
+        probeSheet("before_expand_recreated_sheet")
+        compose.expandPlanningSheet(compose)
+        probeSheet("after_expand_recreated_sheet")
         assertEquals(original.copy(startMinute=19*60),course(vm))
         val after=entries(vm)
         assertEquals(before.size+1,after.size)

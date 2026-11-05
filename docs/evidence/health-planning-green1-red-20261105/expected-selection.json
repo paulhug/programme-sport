@@ -1,0 +1,114 @@
+{
+  "phase": "green",
+  "pendingContracts": false,
+  "patterns": {
+    "app-ui": [
+      "com.programmesport.adaptive.HealthProjectionCacheStampTest",
+      "com.programmesport.adaptive.PlanningPendingWriteJourneyTest",
+      "com.programmesport.adaptive.Health2027JourneyTest.longHistorySwitchesSourceThenOpensItsOriginalAndReturnsToTheSameMonth",
+      "com.programmesport.adaptive.OutdoorRasterReliabilityTest",
+      "com.programmesport.adaptive.PlanningConcurrentEditJourneyTest"
+    ]
+  },
+  "expectedClasses": [
+    "com.programmesport.adaptive.HealthProjectionCacheStampTest",
+    "com.programmesport.adaptive.PlanningPendingWriteJourneyTest",
+    "com.programmesport.adaptive.Health2027JourneyTest",
+    "com.programmesport.adaptive.OutdoorRasterReliabilityTest",
+    "com.programmesport.adaptive.PlanningConcurrentEditJourneyTest"
+  ],
+  "expectedCaseCounts": {
+    "com.programmesport.adaptive.HealthProjectionCacheStampTest": 11,
+    "com.programmesport.adaptive.PlanningPendingWriteJourneyTest": 1,
+    "com.programmesport.adaptive.Health2027JourneyTest": 1,
+    "com.programmesport.adaptive.OutdoorRasterReliabilityTest": 8,
+    "com.programmesport.adaptive.PlanningConcurrentEditJourneyTest": 3
+  },
+  "declaredMethods": {
+    "com.programmesport.adaptive.HealthProjectionCacheStampTest": [
+      "realCacheProducerCannotInvalidateTheSourceStampAndCanPersistAfterwards",
+      "realImportAndProviderSourceRevisionStillRefuseTheWarmRead",
+      "aRealPersonalCorrectionStillRefusesEvenWithUnchangedOriginalBytes",
+      "consentAndSourceSelectionSettingsAreNeverSkippedOrExempted",
+      "cancellationAndFailureReleaseTheCacheAdmission",
+      "aNestedStampCannotReleaseTheOuterStampAdmission",
+      "onlyTheThreeDisposableCacheKeysMayUseTheOptionalWritePath",
+      "browseIndexMaterializationCannotRefuseAnUnchangedWarmStamp",
+      "browseIndexFromAnotherStoreCannotRefuseAnUnchangedColdStamp",
+      "consentChangedInsideTheBrowseProducerStillInvalidatesTheStamp",
+      "anotherConnectionCanonicalWriteStillInvalidatesTheWarmMemo"
+    ],
+    "com.programmesport.adaptive.PlanningPendingWriteJourneyTest": [
+      "completingAnOlderSaveCannotDismissTheNewCourseDraftOpenedWhileItWasPending"
+    ],
+    "com.programmesport.adaptive.Health2027JourneyTest": [
+      "longHistorySwitchesSourceThenOpensItsOriginalAndReturnsToTheSameMonth"
+    ],
+    "com.programmesport.adaptive.OutdoorRasterReliabilityTest": [
+      "noStoreAndNoCacheResponsesAreNeverServedAsFreshMemoryTiles",
+      "aFreshMemoryHitRetainsHttpValidatorsAndPolicy",
+      "oldCancelledBodyCannotReportUnreadableTileInANewAttempt",
+      "notModifiedIsRevalidationAndNeverEvidenceOfReceivedImageBytes",
+      "readableImageBoundsAloneDoNotQualifyATruncatedPng",
+      "timeoutAndServerRefusalsKeepTheirStatusInsteadOfAGenericFailure",
+      "aConditionalNoStoreResponseCannotLeaveAnOlderFreshMemoryCopy",
+      "a304NoStoreRevalidationCannotLeaveASecondaryRepresentationFresh"
+    ],
+    "com.programmesport.adaptive.PlanningConcurrentEditJourneyTest": [
+      "aConcurrentEditCannotBeOverwrittenAndExplicitRereadCanThenBeSaved",
+      "leavingAStaleEditDoesNotCarryItsRefusalIntoANewCourse",
+      "unchangedReviewWritesOnceAndKeepsItsReceiptAndUndo"
+    ]
+  },
+  "sourceFiles": {
+    "com.programmesport.adaptive.HealthProjectionCacheStampTest": "app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthProjectionCacheStampTest.kt",
+    "com.programmesport.adaptive.PlanningPendingWriteJourneyTest": "app-ui/src/test/kotlin/com/programmesport/adaptive/PlanningPendingWriteJourneyTest.kt",
+    "com.programmesport.adaptive.Health2027JourneyTest": "app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/Health2027JourneyTest.kt",
+    "com.programmesport.adaptive.OutdoorRasterReliabilityTest": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorRasterReliabilityTest.kt",
+    "com.programmesport.adaptive.PlanningConcurrentEditJourneyTest": "app-ui/src/test/kotlin/com/programmesport/adaptive/PlanningConcurrentEditJourneyTest.kt"
+  },
+  "sdkMultiplicities": {
+    "com.programmesport.adaptive.HealthProjectionCacheStampTest": 1,
+    "com.programmesport.adaptive.PlanningPendingWriteJourneyTest": 1,
+    "com.programmesport.adaptive.Health2027JourneyTest": 1,
+    "com.programmesport.adaptive.OutdoorRasterReliabilityTest": 1,
+    "com.programmesport.adaptive.PlanningConcurrentEditJourneyTest": 1
+  },
+  "compileAndLint": true,
+  "allowedRawNames": {
+    "com.programmesport.adaptive.HealthProjectionCacheStampTest": [
+      "realCacheProducerCannotInvalidateTheSourceStampAndCanPersistAfterwards",
+      "realImportAndProviderSourceRevisionStillRefuseTheWarmRead",
+      "aRealPersonalCorrectionStillRefusesEvenWithUnchangedOriginalBytes",
+      "consentAndSourceSelectionSettingsAreNeverSkippedOrExempted",
+      "cancellationAndFailureReleaseTheCacheAdmission",
+      "aNestedStampCannotReleaseTheOuterStampAdmission",
+      "onlyTheThreeDisposableCacheKeysMayUseTheOptionalWritePath",
+      "browseIndexMaterializationCannotRefuseAnUnchangedWarmStamp",
+      "browseIndexFromAnotherStoreCannotRefuseAnUnchangedColdStamp",
+      "consentChangedInsideTheBrowseProducerStillInvalidatesTheStamp",
+      "anotherConnectionCanonicalWriteStillInvalidatesTheWarmMemo"
+    ],
+    "com.programmesport.adaptive.PlanningPendingWriteJourneyTest": [
+      "completingAnOlderSaveCannotDismissTheNewCourseDraftOpenedWhileItWasPending"
+    ],
+    "com.programmesport.adaptive.Health2027JourneyTest": [
+      "longHistorySwitchesSourceThenOpensItsOriginalAndReturnsToTheSameMonth"
+    ],
+    "com.programmesport.adaptive.OutdoorRasterReliabilityTest": [
+      "noStoreAndNoCacheResponsesAreNeverServedAsFreshMemoryTiles",
+      "aFreshMemoryHitRetainsHttpValidatorsAndPolicy",
+      "oldCancelledBodyCannotReportUnreadableTileInANewAttempt",
+      "notModifiedIsRevalidationAndNeverEvidenceOfReceivedImageBytes",
+      "readableImageBoundsAloneDoNotQualifyATruncatedPng",
+      "timeoutAndServerRefusalsKeepTheirStatusInsteadOfAGenericFailure",
+      "aConditionalNoStoreResponseCannotLeaveAnOlderFreshMemoryCopy",
+      "a304NoStoreRevalidationCannotLeaveASecondaryRepresentationFresh"
+    ],
+    "com.programmesport.adaptive.PlanningConcurrentEditJourneyTest": [
+      "aConcurrentEditCannotBeOverwrittenAndExplicitRereadCanThenBeSaved",
+      "leavingAStaleEditDoesNotCarryItsRefusalIntoANewCourse",
+      "unchangedReviewWritesOnceAndKeepsItsReceiptAndUndo"
+    ]
+  }
+}
