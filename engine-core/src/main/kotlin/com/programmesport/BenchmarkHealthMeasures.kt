@@ -41,7 +41,7 @@ object BenchmarkHealthMeasures {
             it.from<=window.from.plusMillis(ASSOCIATION_TOLERANCE_MS) && it.until>=window.until.minusMillis(ASSOCIATION_TOLERANCE_MS)}.distinct()
         if(matches.isEmpty())return BenchmarkHealthReading(BenchmarkHealthState.WAITING,WAITING)
         if(matches.size!=1)return BenchmarkHealthReading(BenchmarkHealthState.INSUFFICIENT,
-            "Plusieurs courses peuvent correspondre : aucune mesure n'est choisie automatiquement.")
+            "Plusieurs courses correspondent à ce moment. Saisis ton résultat, ou garde une seule course pour cette période.")
         val session=matches.single()
         // A tolerated session association never moves the exact measurement window.
         val inside=distances.filter {it.source==session.source && it.from>=window.from && it.until<=window.until}.distinct()

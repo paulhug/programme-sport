@@ -658,29 +658,27 @@ fun BenchmarkScoreForm(
             Text("Chronomètre relevé : ${run.elapsedMs?.let { clockText(it) } ?: "inconnu"}")
         }
         if (!editing && mode in setOf(BenchmarkMode.RUN_DISTANCE, BenchmarkMode.RUN_TIME)) {
-            Panel("Mesures Health Connect") {
+            Panel("Mesures de ta course") {
                 Text(health?.message ?: "Recherche des mesures autorisées… La saisie manuelle reste disponible.")
                 if (!healthRefused) health?.proposal?.takeIf { it.runId == run.id }?.let { proposal ->
                     val localStart = proposal.window.from.atZone(java.time.ZoneId.systemDefault())
-                    val localEnd = proposal.window.until.atZone(java.time.ZoneId.systemDefault())
                     val durationMs = java.time.Duration.between(proposal.window.from, proposal.window.until).toMillis()
                     val durationLabel = if (durationMs % 60_000L == 0L) "${durationMs / 60_000L} min" else "${number(durationMs / 1000.0)} s"
                     val timeLabel = localStart.format(java.time.format.DateTimeFormatter.ofPattern("HH 'h' mm", java.util.Locale.FRENCH))
                     val origin = if (proposal.watchDeclared) "Ta montre a enregistré" else "Health Connect a reçu"
                     Text("$origin une course de $durationLabel à $timeLabel : ${number(proposal.distanceM)} m. Utiliser ce résultat ?")
-                    Text("Source : ${proposal.source}" + if (proposal.watchDeclared) " · montre déclarée par la source" else " · appareil non attesté")
-                    val intervalFormat = java.time.format.DateTimeFormatter.ofPattern("d MMM yyyy · HH:mm:ss XXX", java.util.Locale.FRENCH)
-                    Text("Intervalle du test : ${localStart.format(intervalFormat)} → ${localEnd.format(intervalFormat)}")
-                    Text(proposal.heartRate?.let { "FC moyenne sur cet intervalle : $it bpm" } ?: "Fréquence cardiaque inconnue")
+                    Text(BenchmarkHealthLabels.source(proposal.source, proposal.watchDeclared))
+                    Text(BenchmarkHealthLabels.interval(proposal.window.from, proposal.window.until))
+                    BenchmarkHealthLabels.heartRate(proposal.heartRate)?.let { Text(it) }
                     WideButton("Utiliser ces mesures", !busy && !measuresEdited && !editing) {
                         if (!measuresEdited) {
                             draftVersion++
                             if (runTime) {
-                                value = number(java.time.Duration.between(proposal.window.from, proposal.window.until).toMillis() / 1000.0)
-                                distance = number(proposal.distanceM)
+                                value = ObservationFormValues.editableValue(java.time.Duration.between(proposal.window.from, proposal.window.until).toMillis() / 1000.0)
+                                distance = ObservationFormValues.editableValue(proposal.distanceM)
                             } else {
-                                value = number(proposal.distanceM)
-                                seconds = number(java.time.Duration.between(proposal.window.from, proposal.window.until).toMillis() / 1000.0)
+                                value = ObservationFormValues.editableValue(proposal.distanceM)
+                                seconds = ObservationFormValues.editableValue(java.time.Duration.between(proposal.window.from, proposal.window.until).toMillis() / 1000.0)
                             }
                             hr = proposal.heartRate?.toString() ?: ""
                             appliedProposal = proposal

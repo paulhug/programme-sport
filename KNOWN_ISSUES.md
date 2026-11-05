@@ -1,4 +1,6 @@
-# Réserves V1 — ciblés reçus, P0 carte physique encore ouvert
+# Réserves V1 — publication rétablie, P0 carte physique encore ouvert
+
+Transport Git résolu par push normaux des originaux : secours puis central/intégration/PR285 surd842, contrôlés indépendamment contre backup/import. Coach13PASS surd842 publié, bilan/relecture à9 et activité unique acquis ; pas de claim rotation/processdeath. Nouveau rouge D51UI2699 précision du préremplissage confirmé, correction + cinq seuls textes Claude appliqués, qualification13 encore attendue. Les diagnostics de carte physique restent ouverts ; aucun nouveau run surface/upgrade ou banc5novembre.
 
 FullBE clos6798/1FAILexport, gateFALSE conservé ; Grid3ec5 clos3PASS/45paires, Trust4d897 clos4PASS nouveaux sans changement produit. Aucun total composite/globalvert inventé. [Preuves et limites](HANDOFF.md).
 

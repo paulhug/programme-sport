@@ -44,7 +44,10 @@ class BenchmarkHealthMeasuresTest {
         assertNull(assess(listOf(distance(until=719_999))).proposal)
         assertNull(assess(listOf(distance("a"),distance("b"))).proposal)
         assertNull(assess(listOf(distance(metres=Double.NaN))).proposal)
-        assertNull(assess(listOf(distance()),listOf(session(),session("other"))).proposal)
+        val ambiguous = assess(listOf(distance()),listOf(session(),session("other")))
+        assertNull(ambiguous.proposal)
+        assertEquals(BenchmarkHealthState.INSUFFICIENT, ambiguous.state)
+        assertEquals("Plusieurs courses correspondent à ce moment. Saisis ton résultat, ou garde une seule course pour cette période.", ambiguous.message)
     }
     @Test fun stopLateStillMeasuresFirstTwelveMinutesAndClockMismatchRefuses() {
         assertEquals(time(720_000),assess(listOf(distance()),run=run(elapsed=800_000)).proposal!!.window.until)

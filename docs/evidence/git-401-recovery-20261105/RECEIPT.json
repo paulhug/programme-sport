@@ -1,0 +1,33 @@
+{
+  "state": "RESOLVED_OFFICIAL_TRANSPORT_AND_ORIGINAL_COMMIT_PUBLICATION",
+  "originalRuntimePreserved": true,
+  "newRuntimeStarted": false,
+  "source": "d842c7c424648ecd5a27eeb7544ce07910ae1042",
+  "tree": "f31f8e7cebcaca917f8c0c4b12e979e9b1e755d0",
+  "parent": "5067cd95987d2e77a43d2ac5f103d8493246bdfb",
+  "rescueThenCentralFastForwardConfirmedByRootAndF": true,
+  "branches": [
+    "rescue/work-401-20261105",
+    "codex/convergence-experience-20261102",
+    "codex/integration-d50-cache-20261104"
+  ],
+  "backup": {
+    "bundleBytes": 188686305,
+    "bundleSha256": "74913c195b09c07d5d8bbb47657385583c4fe423f0bd60b05a0ea94596a992b2",
+    "validatedManifestSha256": "3bf5929d7c97839f4e83f9a800ea8c2e76154c54ab89268a6f957f9c849254b9",
+    "refsImportedAndCompared": 274,
+    "worktrees": 96,
+    "dirtyWorktreesPreserved": 45,
+    "detachedHeadsProtected": 23,
+    "untrackedPayloadsRehashed": 801
+  },
+  "rescueReceiptSha256": "053b584db5deaee7ab3937e0a17def9a8cb6a6e9b167cf65d9dd620eddc2166b",
+  "centralReceiptSha256": "fa9c583f4155e5aa6c6db9b750f9c92672288496f62c0904c764f177f4eb435d",
+  "normalHistoryScannerPairs": 27166,
+  "scannerFindings": 0,
+  "historicalUnreadableZipExceptionUnchanged": true,
+  "forcePushResetSecretOrSigningChange": false,
+  "codeCommitsRecreatedByApi": false,
+  "artifactContainerBundlePathRefusedNotBypassed": true,
+  "s21FinalVisaOrDeliveryClaim": false
+}

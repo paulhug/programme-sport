@@ -1,0 +1,27 @@
+{
+  "source": "2699f44c7dadb89c751d154691ffb38a3f0f6886",
+  "actualExit": {
+    "exitCode": 1,
+    "source": "2699f44c7dadb89c751d154691ffb38a3f0f6886",
+    "finishedUtc": "2026-11-05T10:13:47.769310+00:00",
+    "capturedBy": "actual subprocess.wait, persisted before any source/XML parsing"
+  },
+  "counts": {
+    "PASS": 0,
+    "FAIL": 1,
+    "ERROR": 0,
+    "SKIP": 0
+  },
+  "causalFailuresAuthenticated": true,
+  "measuredPrefillPrecisionLossCausal": true,
+  "expectedEditableValue": "2640,123456",
+  "actualEditableValue": "2640,12",
+  "failureAssertionLine": 79,
+  "explicitUseAndEarlierManualCorrectionGuardsPassed": true,
+  "finalSaveAssertionExecuted": false,
+  "xml": "/tmp/qualification-d51-precision-ui-red-20261105/junit/app-ui/TEST-com.programmesport.adaptive.BenchmarkHealthJourneyTest.xml",
+  "xmlSha256": "8350221ce33d3620a70ef3365c5a2536a67ba26de7146a3d13937997ea86d752",
+  "summarySha256": "77d4aa7e6a9673e47d7496d70386c7b3dd3555c0bc0201b5fca9c9b60438e47f",
+  "nativeCompileLint": "NOT_SELECTED",
+  "noPhysicalProviderOrRoomReopenClaim": true
+}
