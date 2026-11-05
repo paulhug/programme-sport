@@ -39,6 +39,73 @@ class HealthProjectionCacheStampTest {
             .also {assertFalse(it.limited);assertFalse(it.retryRequired)}
     }
 
+    @Test fun browseIndexMaterializationCannotRefuseAnUnchangedWarmStamp()=fixture {data,_->
+        val originals=data.current(range.from,range.until).records
+        val corrections=data.corrections().history
+        val before=stamp(data);assertNotNull(before)
+        var indexed=0;var ran=false
+        val during=stamp(data) {if(!ran) {
+            ran=true;data.prepareDashboardIndex()
+            indexed=data.indexBrowsePages(range.from,range.until)
+        }}
+        assertTrue(ran);assertTrue("The real browse index producer must write a source page",indexed>0)
+        assertEquals(before,during)
+        assertEquals(originals,data.current(range.from,range.until).records)
+        assertEquals(corrections,data.corrections().history)
+        assertEquals(before,stamp(data))
+    }
+
+    @Test fun browseIndexFromAnotherStoreCannotRefuseAnUnchangedColdStamp() {
+        val db=SyntheticHealthDatabase();val data=db.data;val producer=db.data;val original=raw()
+        try {
+            data.confirm(EpisodeFixtures.put(data,listOf(original)).id,true)
+            val before=stamp(data);assertNotNull(before)
+            // Different range key forces a real scan; the same source IDs imply the same digest.
+            val cold=range.copy(until=range.until.plusSeconds(1))
+            var indexed=0;var ran=false
+            val during=data.streamingProjectionStamp(cold.from,cold.until,types,progress={if(!ran) {
+                ran=true;producer.prepareDashboardIndex()
+                indexed=producer.indexBrowsePages(cold.from,cold.until)
+            }},checkActive={})
+            assertTrue(ran);assertTrue(indexed>0);assertEquals(before,during)
+            assertEquals(listOf(original),data.current(range.from,range.until).records.map {it.raw})
+            assertTrue(data.corrections().history.isEmpty())
+        } finally {db.helper.close()}
+    }
+
+    @Test fun consentChangedInsideTheBrowseProducerStillInvalidatesTheStamp()=fixture {data,_->
+        assertNotNull(stamp(data));var produced=false;var changed=false
+        val value=EpisodeFixtures.choice().copy(automatic=true).json().toString()
+        val during=stamp(data) {if(!produced) {
+            produced=true;data.prepareDashboardIndex()
+            assertTrue(data.indexBrowsePages(range.from,range.until,checkActive={if(!changed) {
+                changed=true;data.setting("auto_choice",value)
+            }})>0)
+        }}
+        assertTrue(produced);assertTrue(changed);assertNull(during)
+        assertEquals(value,data.setting("auto_choice"))
+    }
+
+    @Test fun anotherConnectionCanonicalWriteStillInvalidatesTheWarmMemo() {
+        for(reviseSource in listOf(false,true)) {
+            val name="x-${java.util.UUID.randomUUID().toString().take(8)}.db"
+            val db=SyntheticHealthDatabase(name);val other=SyntheticHealthDatabase(name)
+            try {
+                val data=db.data;val original=raw()
+                data.confirm(EpisodeFixtures.put(data,listOf(original)).id,true)
+                val external=other.data
+                assertNotNull(stamp(data));var changed=false
+                val during=stamp(data) {if(!changed) {
+                    changed=true
+                    if(reviseSource)assertEquals(1,external.confirm(EpisodeFixtures.put(external,listOf(raw(992))).id,true).newRecords)
+                    else external.setting("auto_choice",EpisodeFixtures.choice().copy(automatic=true).json().toString())
+                }}
+                assertTrue(changed);assertNull(during)
+                assertEquals(if(reviseSource)2 else 1,data.current(range.from,range.until).records.size)
+            } finally {other.helper.close();db.helper.close()}
+        }
+    }
+
     @Test fun realCacheProducerCannotInvalidateTheSourceStampAndCanPersistAfterwards()=fixture {data,raw->
         val originals=data.current(range.from,range.until).records
         val corrections=data.corrections().history
