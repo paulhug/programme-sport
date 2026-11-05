@@ -27,9 +27,19 @@ class HealthConfirmationTransactionRevocationTest {
         var held = false
         try {
             owner.attach(db)
+            // The archive-owner fixture supplies its journal wrapping key, not Android's
+            // separate Health staging alias. Keep the factory's actual encrypted store and
+            // replace only its hardware key supplier with the established software AES fixture.
+            val delegate = SportApplication::class.java.getDeclaredField("healthStore\$delegate")
+                .apply { isAccessible = true }.get(app) as Lazy<*>
+            val store = delegate.value as EncryptedHealthSyncStore
+            val key = javax.crypto.KeyGenerator.getInstance("AES").apply { init(256) }.generateKey()
+            EncryptedHealthSyncStore::class.java.getDeclaredField("cipher").apply { isAccessible = true }
+                .set(store, HealthSyncCipher { key })
+            assertTrue("The synthetic source record must satisfy the actual importer contract", HealthImport.validate(gateway.record))
             val importer = app.healthImporter()
             importer.read(gateway.categories, gateway.window)
-            assertFalse(importer.state.value.error)
+            assertFalse("Initial provider preview failed: ${importer.state.value.message}", importer.state.value.error)
             val preview = requireNotNull(importer.state.value.review)
             assertEquals(listOf(gateway.record), preview.records)
             val before = repo.backup()
