@@ -129,6 +129,9 @@ def manifest_checks(manifest):
         'com.programmesport.adaptive.ViewHealthPermissionsActivity': ('activity-alias', 'android.permission.START_VIEW_PERMISSION_USAGE'),
         'androidx.profileinstaller.ProfileInstallReceiver': ('receiver', 'android.permission.DUMP'),
         'androidx.work.impl.background.systemjob.SystemJobService': ('service', 'android.permission.BIND_JOB_SERVICE'),
+        # C-15, received in 60955d21: these two launcher widgets only.
+        'com.programmesport.adaptive.GlanceSmallWidget': ('receiver', None),
+        'com.programmesport.adaptive.GlanceWideWidget': ('receiver', None),
     }
     components = [n for n in application['children'] if n['tag'] in {'activity', 'activity-alias', 'service', 'receiver', 'provider'}]
     exported, ambiguous = {}, []
@@ -140,6 +143,18 @@ def manifest_checks(manifest):
         elif a.get('exported') != 'false':
             ambiguous.append(name)
     check('reviewed_exported_components_only', exported == expected and not ambiguous, {'exported': exported, 'implicit_export': ambiguous})
+    # Do not turn the reviewed widget names into admission for other entry points.
+    widget_names = {'com.programmesport.adaptive.GlanceSmallWidget',
+                    'com.programmesport.adaptive.GlanceWideWidget'}
+    widgets = [n for n in components if n['attrs'].get('name') in widget_names]
+    widget_filter = {'tag': 'intent-filter', 'attrs': {}, 'children': [
+        {'tag': 'action', 'attrs': {'name': 'android.appwidget.action.APPWIDGET_UPDATE'}, 'children': []}]}
+    check('glance_widgets_exact_update_intent_only', len(widgets) == 2 and
+          {n['attrs'].get('name') for n in widgets} == widget_names and all(
+              n['tag'] == 'receiver' and n['attrs'].get('exported') == 'true' and
+              n['attrs'].get('permission') is None and
+              [f for f in n['children'] if f['tag'] == 'intent-filter'] == [widget_filter]
+              for n in widgets), widgets)
     # This is a single reviewed timer/controller, never a blanket FGS exemption.
     active = [n for n in components if n['attrs'].get('name') == 'com.programmesport.adaptive.ActiveSessionService']
     check('active_session_service_private_special_use_only', len(active) == 1 and

@@ -72,6 +72,52 @@ class MergedManifestPolicyTest(unittest.TestCase):
         self.node.find('application')[-1].attrib.pop(A+'exported')
         self.assertFalse(self.check()['passed'])
 
+    def test_reviewed_widgets_cannot_change_name_type_permission_or_export(self):
+        original = copy.deepcopy(self.node)
+        for name in ['GlanceSmallWidget', 'GlanceWideWidget']:
+            for attr, value in [('name', 'synthetic.OtherWidget'), ('permission', 'android.permission.DUMP'),
+                                ('exported', 'false'), ('tag', 'service')]:
+                with self.subTest(widget=name, mutation=attr):
+                    self.node = copy.deepcopy(original)
+                    widget = next(n for n in self.node.find('application')
+                                  if n.get(A+'name') == 'com.programmesport.adaptive.' + name)
+                    if attr == 'tag':
+                        widget.tag = value
+                    else:
+                        widget.set(A+attr, value)
+                    self.assertFalse(self.check()['passed'])
+        self.node = copy.deepcopy(original)
+        ET.SubElement(self.node.find('application'), 'receiver',
+                      {A+'name': 'com.programmesport.adaptive.GlanceThirdWidget', A+'exported': 'true'})
+        self.assertFalse(self.check()['passed'])
+
+    def test_widget_update_filters_cannot_admit_other_actions_categories_or_deep_links(self):
+        original = copy.deepcopy(self.node)
+        for name in ['GlanceSmallWidget', 'GlanceWideWidget']:
+            for mutation in ['action', 'extra-action', 'category', 'deep-link', 'extra-filter', 'missing-filter']:
+                with self.subTest(widget=name, mutation=mutation):
+                    self.node = copy.deepcopy(original)
+                    widget = next(n for n in self.node.find('application')
+                                  if n.get(A+'name') == 'com.programmesport.adaptive.' + name)
+                    intent = widget.find('intent-filter')
+                    if mutation == 'action':
+                        intent.find('action').set(A+'name', 'synthetic.OPEN')
+                    elif mutation == 'extra-action':
+                        ET.SubElement(intent, 'action', {A+'name': 'synthetic.OPEN'})
+                    elif mutation == 'category':
+                        ET.SubElement(intent, 'category', {A+'name': 'android.intent.category.DEFAULT'})
+                    elif mutation == 'deep-link':
+                        ET.SubElement(intent, 'data', {A+'scheme': 'https'})
+                    elif mutation == 'extra-filter':
+                        widget.append(copy.deepcopy(intent))
+                    else:
+                        widget.remove(intent)
+                    report = self.check()
+                    self.assertFalse(report['passed'])
+                    widget_check = next(c for c in report['checks']
+                                        if c['check'] == 'glance_widgets_exact_update_intent_only')
+                    self.assertFalse(widget_check['passed'])
+
     def test_active_service_type_and_subtype_cannot_be_generalized(self):
         original = copy.deepcopy(self.node)
         active = next(n for n in self.node.find('application') if n.get(A+'name') == 'com.programmesport.adaptive.ActiveSessionService')
