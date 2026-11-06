@@ -1,5 +1,6 @@
 package com.programmesport.adaptive
 
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -17,6 +18,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
@@ -190,6 +196,23 @@ internal data class ProductChartPoint(val id: String, val label: String, val val
         }
     }
 }
+
+/** Keep this before horizontalScroll: only the viewport's right edge fades, until the end is reached.
+ * An alpha mask lets the actual page show through, in either theme, without covering touch targets. */
+internal fun Modifier.rightOverflowFade(scrollState: ScrollState): Modifier =
+    graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+        .drawWithContent {
+            drawContent()
+            if (scrollState.canScrollForward) {
+                val width = minOf(24.dp.toPx(), size.width)
+                drawRect(
+                    brush = Brush.horizontalGradient(listOf(Color.White, Color.Transparent),
+                        startX = size.width - width, endX = size.width),
+                    topLeft = Offset(size.width - width, 0f), size = Size(width, size.height),
+                    blendMode = BlendMode.DstIn,
+                )
+            }
+        }
 
 internal enum class ProductPeriod(val label: String, val days: Long?) {
     DAY("Jour", 1), WEEK("Semaine", 7), MONTH("Mois", 30), QUARTER("3 mois", 90), YEAR("Année", 365), ALL("Tout", null);

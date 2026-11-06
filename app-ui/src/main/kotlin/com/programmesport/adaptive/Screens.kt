@@ -364,7 +364,8 @@ private fun ExerciseCatalogueScreen(
     Page("Exercices", "${vm.pack.exercises.size} fiches consultables sans connexion.") {
         Field("Rechercher en français ou en anglais", query, { query = it })
         val families = remember(vm.pack) { vm.pack.exercises.flatMap { it.families }.distinct().sorted() }
-        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        val familyScroll = rememberScrollState()
+        Row(Modifier.fillMaxWidth().rightOverflowFade(familyScroll).horizontalScroll(familyScroll), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             (listOf("all") + families).forEach { key ->
                 val active = family == key
                 FilterChip(active, { family = key }, label = { Text(if (key == "all") "Toutes" else key) },
