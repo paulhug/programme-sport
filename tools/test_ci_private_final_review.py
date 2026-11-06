@@ -796,7 +796,14 @@ class D56PreviewAcceptanceTest(unittest.TestCase):
         if not (root / '.git').exists():
             self.skipTest('Git worktree required for real qualification objects')
         consumer = subprocess.check_output(['git', '-C', str(root), 'rev-parse', 'HEAD'], text=True).strip()
-        gate.verify_d56_health_fixture(root, gate.D56_SOURCE, consumer, [gate.D56_HEALTH_TEST])
+        # Keep the received owner-thread fix independently pinned. D-58 later changes
+        # its visible backup result; only the fully verified overlay may replace that blob.
+        gate.verify_d56_health_fixture(root, gate.D56_SOURCE, gate.D56_HEALTH_FIX['source'],
+                                       [gate.D56_HEALTH_TEST])
+        changed = subprocess.check_output(['git', '-C', str(root), 'diff', '--name-only', '--no-renames',
+                                           gate.D56_SOURCE, consumer], text=True).splitlines()
+        overlay = gate.verify_d58_correction(root, gate.D56_SOURCE, consumer, changed)
+        gate.verify_d56_health_fixture(root, gate.D56_SOURCE, consumer, [gate.D56_HEALTH_TEST], overlay)
 
     def test_real_visit_documents_are_literal_received_bytes_without_a_new_final_visa(self):
         root = Path(__file__).resolve().parents[1]
