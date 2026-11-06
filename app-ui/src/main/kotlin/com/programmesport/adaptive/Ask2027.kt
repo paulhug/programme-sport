@@ -124,6 +124,8 @@ internal class AskHandlers(
 internal fun AskSheet(stack: List<SelfNode>, world: SelfWorld?, handlers: AskHandlers, push: (SelfNode) -> Unit, pop: () -> Unit, dismiss: () -> Unit) {
     val node = stack.lastOrNull() ?: return
     val scene = remember(node, world) { world?.let { AskComposer.scene(node, it) } }
+    // User input belongs to the selected object, independently of its refreshed reading.
+    val input = remember(node) { AskInput() }
     // Une mesure de santé lue n'apparaît que dans une fenêtre protégée, comme dans son écran d'origine.
     val window = LocalContext.current.healthActivity()?.window
     val privateHealth = node is SelfNode.HealthMetric && world?.healthAllowed == true
@@ -138,14 +140,23 @@ internal fun AskSheet(stack: List<SelfNode>, world: SelfWorld?, handlers: AskHan
             Text("Lecture du journal…", Modifier.padding(24.dp).testTag("ask-loading"))
             return@ModalBottomSheet
         }
-        AskContent(scene, stack, world, handlers, push, pop)
+        AskContent(scene, stack, world, handlers, push, pop, input)
+    }
+}
+
+private class AskInput {
+    var free by mutableStateOf("")
+    var selectedIntent by mutableStateOf<String?>(null)
+    var intentChosen by mutableStateOf(false)
+    fun chooseIntent(id: String?) {
+        selectedIntent = id
+        intentChosen = true
     }
 }
 
 @Composable
-private fun AskContent(scene: AskScene, stack: List<SelfNode>, world: SelfWorld?, handlers: AskHandlers, push: (SelfNode) -> Unit, pop: () -> Unit) {
-    var open by remember(scene.node) { mutableStateOf(scene.intents.firstOrNull()?.id) }
-    var free by remember(scene.node) { mutableStateOf("") }
+private fun AskContent(scene: AskScene, stack: List<SelfNode>, world: SelfWorld?, handlers: AskHandlers, push: (SelfNode) -> Unit, pop: () -> Unit, input: AskInput) {
+    val open = if (input.intentChosen) input.selectedIntent else scene.intents.firstOrNull()?.id
     val colors = MaterialTheme.colorScheme
     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 28.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -189,7 +200,7 @@ private fun AskContent(scene: AskScene, stack: List<SelfNode>, world: SelfWorld?
         scene.intents.forEach { intent ->
             val selected = open == intent.id
             val k = kindColor(intent.kind)
-            Surface(onClick = { open = if (selected) null else intent.id }, shape = RoundedCornerShape(24.dp),
+            Surface(onClick = { input.chooseIntent(if (selected) null else intent.id) }, shape = RoundedCornerShape(24.dp),
                 color = if (selected) colors.surfaceContainerHigh else colors.surfaceContainerLow,
                 modifier = Modifier.fillMaxWidth().testTag("ask-intent-${intent.id}")
                     .semantics { contentDescription = "${intent.kind.labelFr} : ${intent.labelFr}" + if (selected) ", ouvert" else "" }) {
@@ -222,9 +233,9 @@ private fun AskContent(scene: AskScene, stack: List<SelfNode>, world: SelfWorld?
             }
         }
         if (scene.intents.isNotEmpty()) Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedTextField(free, { free = it }, Modifier.fillMaxWidth().testTag("ask-free"), label = { Text("Demander autre chose sur « ${scene.titleFr} »") },
+            OutlinedTextField(input.free, { input.free = it }, Modifier.fillMaxWidth().testTag("ask-free"), label = { Text("Demander autre chose sur « ${scene.titleFr} »") },
                 shape = RoundedCornerShape(20.dp), minLines = 1, maxLines = 4)
-            Button({ handlers.copilot(scene, scene.promptPrefixFr + free.trim(), null) }, enabled = free.isNotBlank(),
+            Button({ handlers.copilot(scene, scene.promptPrefixFr + input.free.trim(), null) }, enabled = input.free.isNotBlank(),
                 modifier = Modifier.testTag("ask-free-send")) { Text("Demander au Copilote") }
         }
         Text("${AskComposer.NO_MODEL_FR} Le Copilote peut la commenter ; il ne recalcule aucun chiffre.",

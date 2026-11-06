@@ -109,6 +109,8 @@ private data class StoryData(val book: ChapterBook, val reports: Map<String, Ses
 internal fun Story2027(world: SelfWorld?, exercises: Map<String, Exercise>, live: Session?, act: (AskAction) -> Unit, openRecap: (String) -> Unit, preparedBook: ChapterBook? = null, bookPreparedByHost: Boolean = false) {
     var view by rememberSaveable { mutableStateOf("chapters") }
     var openId by rememberSaveable { mutableStateOf<String?>(null) }
+    // Keep the gallery choice while its reading is refreshed; leaving the view still resets it.
+    var galleryOnlyRecords by rememberSaveable(view) { mutableStateOf(false) }
     // Key the state slot with equality, without hashing the complete journal into a movable group.
     // A changed world owns a fresh empty slot immediately; cancelled work retains only its old slot.
     var data by remember(world, preparedBook, bookPreparedByHost) { mutableStateOf<StoryData?>(null) }
@@ -143,7 +145,7 @@ internal fun Story2027(world: SelfWorld?, exercises: Map<String, Exercise>, live
             world == null || d == null -> Box(Modifier.fillMaxWidth().padding(40.dp), contentAlignment = Alignment.Center) {
                 Text("Lecture de ton histoire…", Modifier.testTag("story-loading"))
             }
-            view == "gallery" -> Gallery2027(d, openRecap)
+            view == "gallery" -> Gallery2027(d, openRecap, galleryOnlyRecords) { galleryOnlyRecords = it }
             view == "records" -> RecordsWall2027(d, act, openRecap)
             view == "glance" -> Glance2027(remember(world, live) { Glance.snapshot(world, live) })
             view == "self" -> SelfKnowledge2027(
@@ -630,8 +632,7 @@ private fun SignatureTile(r: SessionReport, record: Boolean, modifier: Modifier 
 }
 
 @Composable
-private fun Gallery2027(d: StoryData, openRecap: (String) -> Unit) {
-    var onlyRecords by rememberSaveable { mutableStateOf(false) }
+private fun Gallery2027(d: StoryData, openRecap: (String) -> Unit, onlyRecords: Boolean, chooseRecords: (Boolean) -> Unit) {
     // Le plus récent d'abord : les mois du livre, puis leurs séances closes dans l'ordre inverse du temps.
     val byMonth = d.book.years.flatMap { it.months }.map { m -> m to m.signatures.reversed().filter { it in d.reports && (!onlyRecords || it in d.recordSessions) } }
         .filter { it.second.isNotEmpty() }
@@ -643,8 +644,8 @@ private fun Gallery2027(d: StoryData, openRecap: (String) -> Unit) {
                 Text("${d.reports.size} œuvre${if (d.reports.size > 1) "s" else ""}, chacune dessinée par une séance réelle", style = MaterialTheme.typography.titleMedium,
                     modifier = Modifier.semantics { heading() })
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FilterChip(!onlyRecords, { onlyRecords = false }, { Text("Toutes") }, Modifier.testTag("gallery-all"))
-                    FilterChip(onlyRecords, { onlyRecords = true }, { Text("Avec un record") }, Modifier.testTag("gallery-records"),
+                    FilterChip(!onlyRecords, { chooseRecords(false) }, { Text("Toutes") }, Modifier.testTag("gallery-all"))
+                    FilterChip(onlyRecords, { chooseRecords(true) }, { Text("Avec un record") }, Modifier.testTag("gallery-records"),
                         leadingIcon = { Box(Modifier.size(8.dp).clip(CircleShape).background(Gold)) })
                 }
             }
