@@ -22,9 +22,9 @@ D56_PURPOSE = "d56-preview-acceptance"
 D56_SOURCE = "72192b951a17f6c86569715feb5cdf235a566bbc"
 # Genuine focused native red/green received by Root; this does not relabel the Source S Full.
 D56_RADIAL_FIX = {
-    'source': '91869fcc0abfa6620825205153e533d3e7e67ee0',
+    'source': '4cb8b112c8f4f53aaa605d6100eb8e73a5bb6333',
     'base_shell_sha256': 'f5b607885fd0fde52a71c5dabe33aa309c5b44d7007bc00043f62f865cc53ee2',
-    'shell_sha256': '17a99dc80eb9b795bc212e3cea9eda82cb4f8993566c963de120c81dbcc8c0db',
+    'shell_sha256': 'ba8904dfd8f5ef6bc9353c530f93da72c80a5af0cca41a6af02deb29c3d2638f',
     'test_sha256': 'b33b93e054f237dd75a1408e7fff3be5da20ef57e583bcc0884b28eb6a8f3b89',
 }
 D56_RADIAL_SHELL = "app-ui/src/main/kotlin/com/programmesport/adaptive/Shell2027.kt"
@@ -41,7 +41,35 @@ D56_HEALTH_BASE_SHA256 = "b87c7421e6e38456591a05a1a9565a7e1e339cb2dc1f2abd9056b9
 # Claude's six text/navigation corrections, separate from D-56's original Full.
 # Root must supply real qualification pins only after the focused tests on Q pass.
 D56_VISIT_BASE_SOURCE = "1976de8bf808932945b1608df54ca2495c1b3641"
-D56_VISIT_FIX = None
+D56_VISIT_FIX = {'files': {'app-ui/src/main/kotlin/com/programmesport/adaptive/Chapters2027.kt': {'mode': '100644',
+                                                                                  'sha256': '1f53d142ace0281f4a0f01009a48a3ba8aaa518873c4109b03c989860adaf26b'},
+           'app-ui/src/main/kotlin/com/programmesport/adaptive/DigitalBody2027.kt': {'mode': '100644',
+                                                                                     'sha256': '0ced2ac170eefb4223295fc175e77c58159e1648439dc8c405d26747760468b3'},
+           'app-ui/src/main/kotlin/com/programmesport/adaptive/ExerciseDetails.kt': {'mode': '100644',
+                                                                                     'sha256': 'e12a9c9e73c0b685270ff1c1951a79eb7c3eee6f218fe92c2e9e7ddb398618ec'},
+           'app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt': {'mode': '100644',
+                                                                                  'sha256': '45d8594cb3c85517186c2114ef920901fa62239014de8c2d67d78b564fcb3ce5'},
+           'app-ui/src/main/kotlin/com/programmesport/adaptive/ProductComponents.kt': {'mode': '100644',
+                                                                                       'sha256': '3188e4bfcc7dc7654328792dbbd7f87c2d0896b90a73fe381a2a3f77b7c6d982'},
+           'app-ui/src/main/kotlin/com/programmesport/adaptive/Screens.kt': {'mode': '100644',
+                                                                             'sha256': 'bc32aa06fd897d706a5eec04dee7066d0e2f9abfda7270cc6da47c638334da2a'},
+           'app-ui/src/main/kotlin/com/programmesport/adaptive/SettingsScreen.kt': {'mode': '100644',
+                                                                                    'sha256': '4addc8b763d29f9acab256716428eef9c5c3b8c68bfccb51d03b9d9ee6314db7'},
+           'app-ui/src/main/kotlin/com/programmesport/adaptive/Shell2027.kt': {'mode': '100644',
+                                                                               'sha256': 'ba8904dfd8f5ef6bc9353c530f93da72c80a5af0cca41a6af02deb29c3d2638f'},
+           'app-ui/src/test/kotlin/com/programmesport/adaptive/ChaptersCopyTest.kt': {'mode': '100644',
+                                                                                      'sha256': '115790f21abde320c3ddc651eee585fc11682b98eecce2aa00fa920edc95f922'},
+           'app-ui/src/test/kotlin/com/programmesport/adaptive/DigitalBodyVisitTextTest.kt': {'mode': '100644',
+                                                                                              'sha256': 'a35f93139c80b24a3465d84f7b28f229515689d7fa19292713e8b6929e555f17'},
+           'app-ui/src/test/kotlin/com/programmesport/adaptive/ExerciseEnglishNameTextTest.kt': {'mode': '100644',
+                                                                                                 'sha256': 'b5de1585083099f1024a3f6c90d615b87ca1b2a07a942cc887b83507fb6af1e6'},
+           'app-ui/src/test/kotlin/com/programmesport/adaptive/ProductRowOverflowFadeTest.kt': {'mode': '100644',
+                                                                                                'sha256': '6a0a24f99931d3b629e78f5436e989120567cf6a4f08e1c3b4db12a9501ec804'},
+           'app-ui/src/test/kotlin/com/programmesport/adaptive/SettingsNavigationPresenceJourneyTest.kt': {'mode': '100644',
+                                                                                                           'sha256': 'c6ccd8e49a8232e62edb7f94dad6a97f6288c469b2ca3724c9eba20b1d74cc79'},
+           'app-ui/src/test/kotlin/com/programmesport/adaptive/TrainingSpaceTabsTextTest.kt': {'mode': '100644',
+                                                                                               'sha256': '06453252fa2902d02c295daedd66d5796c7cf313d95b2fca8ebf6ed0d098fb12'}},
+ 'source': '4cb8b112c8f4f53aaa605d6100eb8e73a5bb6333'}
 D56_VISIT_PRODUCT_PATHS = frozenset({
     "app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt",
     "app-ui/src/main/kotlin/com/programmesport/adaptive/SettingsScreen.kt",
@@ -65,6 +93,10 @@ D56_VISIT_DOCUMENT_COMMIT = "da609aba20e8ee2046fea8f5b4b0f73de141c17a"
 D56_VISIT_DOCUMENTS = {
     "docs/REVUE-CLAUDE-VISITE-V1.md": "a7517130ac2a21200e59a9acaa82ad0e03049bdf92f593ff50a0a4fe7d10504e",
     "docs/BRIEF-SECURITE-INDEPENDANTE-V1.md": "b7c66435bd971083183ae224b041c3e9d6f6c0279bf51d3e65796dfa5fedd676",
+}
+D57_DOCUMENT_COMMIT = '2460a1dc6b28782bdf804937f9c5d599d2c3e9fe'
+D57_DOCUMENTS = {
+    'docs/sante/DECISION-CLAUDE-D57-SYNCHRO-SANTE-LISIBLE.md': '874382e5ec6e83dacde36e5485f6c2eb0c48bb9b38f8d5fb5d6102e8a794abfc',
 }
 D56_BODY_SHA256 = "67b7e2a253e2e8e0f601486cc8f96f24548ea2d5dc74f33001cc2357631a3041"
 D56_DOCUMENT = {
@@ -97,7 +129,7 @@ D56_CHAIN_PATHS = frozenset({
     "tools/v2/quality/gate.py", "tools/v2/quality/test_gate.py",
     "tools/audit_apk_security.py", "tools/test_merged_manifest.py",
     ".github/workflows/build-preview.yml",
-    *D56_VISIT_DOCUMENTS,
+    *D56_VISIT_DOCUMENTS, *D57_DOCUMENTS,
     *D51_TEST_IGNORES,
 })
 
@@ -356,6 +388,11 @@ def verify_repository(root, expected_source, expected_ref, review, purpose=FINAL
                 "PRODUCT_CHANGED_AFTER_D56_REVIEW")
         if set(changed) & D56_VISIT_DOCUMENTS.keys():
             verify_d56_visit_documents(root, expected_source)
+        if set(changed) & D57_DOCUMENTS.keys():
+            for path, digest in D57_DOCUMENTS.items():
+                require(d56_visit_digest(root, D57_DOCUMENT_COMMIT, path) == digest and
+                        d56_visit_digest(root, expected_source, path) == digest,
+                        'D57_ORIGINAL_DOCUMENT_BYTES_REQUIRED')
         verify_d56_visit_correction(root, reviewed, expected_source, changed)
         verify_d56_radial_correction(root, reviewed, expected_source, changed)
         verify_d56_health_fixture(root, reviewed, expected_source, changed)

@@ -93,8 +93,8 @@
     },
     {
       "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/Chapters2027.kt",
-      "source_sha256": "eda919dea9550175aa2561fab6b5969c6c9cde95301bf4582612dfbed2ec066e",
-      "line": 163,
+      "source_sha256": "1f53d142ace0281f4a0f01009a48a3ba8aaa518873c4109b03c989860adaf26b",
+      "line": 164,
       "primitive": "AnimatedContent",
       "reason": "D-56, V2 : transition Compose déjà soumise au réglage système ; seul l’appel explicite à l’interrupteur commun est différé.",
       "basis": "Décision explicite de Claude : conserver la source 721 et nommer ces quatre exceptions, sans modifier le code de production.",
