@@ -68,7 +68,19 @@ data class SyncFacts(
      * observation reçue par ce canal. Avec [openingSync], il retire de l'accueil la carte « Health Connect non connecté ».
      */
     val samsungDirectActive: Boolean = false,
+    /** D-57: committed measurement dates and complete per-family outcomes, supplied off Main. */
+    val result: SyncResultFacts? = null,
 )
+
+data class SyncFamilyResult(val key: String, val titleFr: String, val latestAt: Long?,
+    val authorized: Boolean?, val complete: Boolean, val reasonFr: String? = null, val wanted: Boolean = true)
+data class SyncResultFacts(val sourceFr: String, val latestAt: Long?, val synchronizedAt: Long?,
+    val families: List<SyncFamilyResult>, val pending: Int = 0, val problemFr: String? = null,
+    val automatic: Boolean = false, val journalKnown: Boolean = true, val reviewSource: String? = null)
+enum class SyncResultState { CURRENT, REVIEW, LATE, STOPPED }
+data class SyncResult(val state: SyncResultState, val tone: SyncTone, val titleFr: String,
+    val dataFr: String, val synchronizationFr: String, val action: SyncAction?, val actionFr: String?,
+    val families: List<Pair<SyncFamilyResult, String>>)
 
 /**
  * [STALE] (L-CL-15, `edaed814`, reporté par CV-SANTE-6) : lectures automatiques actives, mais aucune lecture réussie
@@ -127,6 +139,7 @@ data class SyncGlance(
     /** L'action que la carte propose elle-même (« Relire maintenant » quand rien n'aboutit) ; null : un toucher ouvre la page. */
     val primary: SyncAction? = null,
     val primaryFr: String? = null,
+    val result: SyncResult? = null,
 )
 
 data class SyncScene(
@@ -146,6 +159,81 @@ object HealthSync {
     private val DAY_MONTH = DateTimeFormatter.ofPattern("d MMMM", Locale.FRANCE)
     private val TIME = DateTimeFormatter.ofPattern("HH:mm", Locale.FRANCE)
     private val DAY = DateTimeFormatter.ofPattern("EEEE d MMMM", Locale.FRANCE)
+
+    /** Measurement time is independent of the successful read/confirmation time. */
+    fun dataDateFr(at: Long, now: Long, zone: ZoneId): String {
+        val date = Instant.ofEpochMilli(at).atZone(zone)
+        val day = date.toLocalDate()
+        val today = Instant.ofEpochMilli(now).atZone(zone).toLocalDate()
+        return when (day) {
+            today -> "aujourd'hui, ${date.hour} h ${date.minute.toString().padStart(2, '0')}"
+            today.minusDays(1) -> "hier, ${date.hour} h ${date.minute.toString().padStart(2, '0')}"
+            else -> "le ${DAY_MONTH.format(date)}"
+        }
+    }
+
+    private fun untilFr(at: Long, now: Long, zone: ZoneId): String {
+        val date = dataDateFr(at, now, zone)
+        return if (date.startsWith("le ")) "jusqu'au ${date.removePrefix("le ")}" else "jusqu'à $date"
+    }
+
+    fun result(f: SyncFacts): SyncResult {
+        val r = f.result ?: SyncResultFacts("Health Connect", null, f.lastSuccess,
+            f.categories.map { SyncFamilyResult(it.titleFr, it.titleFr, null, it.granted, false) },
+            pending = f.pending, problemFr = f.error, automatic = f.autoEnabled, journalKnown = false)
+        val problems = r.families.filter { it.wanted && (it.reasonFr != null || it.authorized == false || !it.complete) }
+        val waiting = r.pending > 0 || f.pending > 0 || f.manualReview
+        val stopped = !f.autoEnabled && !r.automatic && f.openingSync.isEmpty()
+        val bad = r.problemFr != null || problems.any { it.reasonFr != null } ||
+            (!stopped && problems.isNotEmpty()) ||
+            f.autoStatus in setOf(HealthAutoStatus.RETRY, HealthAutoStatus.INTERRUPTED, HealthAutoStatus.UNAVAILABLE, HealthAutoStatus.PERMISSION_REQUIRED) ||
+            (r.synchronizedAt != null && f.now - r.synchronizedAt > STALE_AFTER_MS)
+        val state = when {
+            bad -> SyncResultState.LATE
+            waiting -> SyncResultState.REVIEW
+            stopped -> SyncResultState.STOPPED
+            f.readingNow || f.autoStatus == HealthAutoStatus.READING || r.synchronizedAt == null -> SyncResultState.LATE
+            else -> SyncResultState.CURRENT
+        }
+        val reason = r.problemFr ?: problems.mapNotNull { family ->
+            (family.reasonFr ?: if (family.authorized == false) "non autorisé" else "lecture incomplète, reprise automatique")
+                .let { "${family.titleFr} : $it" }
+        }.distinct().joinToString(" ; ").takeIf { it.isNotEmpty() }
+        val title = when (state) {
+            SyncResultState.CURRENT -> "À jour · Tout est synchronisé"
+            SyncResultState.REVIEW -> maxOf(r.pending, f.pending).let { count ->
+                if (count == 0) "Des données à valider" else "$count nouveauté${if (count > 1) "s" else ""} à valider"
+            }
+            SyncResultState.STOPPED -> "Synchronisation arrêtée"
+            SyncResultState.LATE -> if (f.readingNow || f.autoStatus == HealthAutoStatus.READING) "Synchronisation en cours"
+                else if (problems.isNotEmpty() && r.synchronizedAt != null) "Synchronisé, sauf : ${problems.joinToString(", ") { it.titleFr }}"
+                else "Pas à jour"
+        }
+        val synchronized = r.synchronizedAt?.let { "Synchronisé ${agoFr(it, f.now, f.zone)}" } ?: "Aucune synchronisation terminée"
+        val (action, actionFr) = when (state) {
+            SyncResultState.CURRENT -> null to null
+            SyncResultState.REVIEW -> SyncAction.REVIEW to "Valider"
+            SyncResultState.STOPPED -> SyncAction.RESUME to "Reprendre"
+            SyncResultState.LATE -> if (problems.any { it.authorized == false }) SyncAction.GRANT to "Tout autoriser"
+                else if (waiting) SyncAction.REVIEW to "Valider"
+                else SyncAction.READ_NOW to "Réessayer"
+        }
+        return SyncResult(state, when (state) {
+            SyncResultState.CURRENT -> SyncTone.OK
+            SyncResultState.REVIEW -> SyncTone.ACTION
+            SyncResultState.LATE -> SyncTone.PROBLEM
+            SyncResultState.STOPPED -> SyncTone.OFF
+        }, title, r.latestAt?.let { "Données ${untilFr(it, f.now, f.zone)}" }
+            ?: if (r.journalKnown) "Aucune donnée importée" else "Date des données indisponible",
+            listOfNotNull(r.sourceFr, synchronized, reason).joinToString(" · "), action, actionFr,
+            r.families.map { family -> family to when {
+                !family.wanted -> "désactivée dans les réglages avancés" + (family.latestAt?.let { " · ${untilFr(it, f.now, f.zone)}" } ?: "")
+                family.authorized == false -> "non autorisé" + (family.latestAt?.let { " · ${untilFr(it, f.now, f.zone)}" } ?: "")
+                family.reasonFr != null || !family.complete -> "⚠ ${family.reasonFr ?: "lecture incomplète, reprise automatique"}" +
+                    (family.latestAt?.let { " · ${untilFr(it, f.now, f.zone)}" } ?: "")
+                else -> "✓ " + (family.latestAt?.let { untilFr(it, f.now, f.zone) } ?: "aucune donnée reçue")
+            } })
+    }
 
     /**
      * La garantie, dite vraie (CV-SANTE-4) : deux canaux conservent seuls à l'ouverture ce que vous avez autorisé
@@ -404,6 +492,7 @@ object HealthSync {
             onHome = !(stage == SyncStage.NOT_CONNECTED && (f.samsungDirectActive || BackfillChannel.SAMSUNG_DIRECT in f.openingSync)),
             primary = SyncAction.READ_NOW.takeIf { stage == SyncStage.STALE },
             primaryFr = "Relire maintenant".takeIf { stage == SyncStage.STALE },
+            result = result(f),
         )
         return SyncScene(stage, headline, detail, steps, facts, primary.takeIf { primaryFr != null }, primaryFr, never, stops, glance)
     }

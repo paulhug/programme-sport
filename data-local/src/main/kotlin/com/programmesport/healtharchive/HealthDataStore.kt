@@ -854,6 +854,19 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
             it.moveToFirst();if(it.isNull(0))null else Instant.ofEpochSecond(it.getLong(0)) to Instant.ofEpochSecond(it.getLong(1))
         }
     }
+    /** D-57, committed heads only. A tiny metadata aggregate per provider/type, without
+     * decoding pages, imposing a display window or treating pending imports as journal data. */
+    fun latestJournalMeasurements(): Map<Pair<String,String>,Instant> = synchronized(gate) {
+        buildMap {
+            sql("SELECT r.recordKey,MAX(r.endSecond) FROM heads h JOIN revisions r ON h.revision=r.id WHERE h.deleted=0 GROUP BY substr(r.recordKey,1,instr(r.recordKey,',\"externalId\":'))").use { c ->
+                while(c.moveToNext()) {
+                    val identity=json.parseToJsonElement(c.getString(0)).jsonObject
+                    put(identity.getValue("provider").jsonPrimitive.content to identity.getValue("type").jsonPrimitive.content,
+                        Instant.ofEpochSecond(c.getLong(1)))
+                }
+            }
+        }
+    }
     /** A retry forgets only failed derived cache entries for current heads in this displayed
      * month. Original pages, revisions and previously proven producer identities are untouched. */
     fun retryCoverageProblems(from:Instant,until:Instant) = tx {

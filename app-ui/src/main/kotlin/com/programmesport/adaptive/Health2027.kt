@@ -129,8 +129,8 @@ internal fun Health2027(
         catch (t: Throwable) { if (com.programmesport.ScreenFailures.fatal(t)) throw t }
     }
     val actualSyncFacts = syncFacts?.let { facts -> openingChannels?.let {
-        facts.copy(openingSync = it.channels, samsungDirectActive = it.samsungDirectActive)
-    } ?: facts }
+        facts.copy(openingSync = it.channels, samsungDirectActive = it.samsungDirectActive, now = clock().toEpochMilli())
+    } ?: facts.copy(now = clock().toEpochMilli()) }
 
     var notice by remember { mutableStateOf<String?>(null) }
 
@@ -724,9 +724,10 @@ private fun SanteHome(env: SanteEnv, openProgress: (() -> Unit)? = null) {
         // Synchronisation réelle : la carte dit l'état, elle ne confirme rien. Un aperçu ouvre la vérification.
         env.syncFacts?.let { facts ->
             val sync = HealthSync.scene(facts)
-            if (settled.isEmpty() && sync.glance.onHome) HealthSyncGlance2027(sync.glance, {
-                if (sync.stage == SyncStage.AWAITING_YOU) env.review() else env.sources()
-            }, compact = sync.glance.tone in setOf(SyncTone.OK, SyncTone.BUSY, SyncTone.OFF))
+            HealthSyncGlance2027(sync.glance, {
+                if (sync.glance.result?.action == com.programmesport.experience.health.SyncAction.REVIEW &&
+                    facts.result?.reviewSource == "health_connect_legacy") env.review() else env.sources()
+            })
         }
         // Brief daté, au rythme de la journée (WC-G46-HEALTH-01) : lu dans la scène d'accueil, rien de recalculé.
         val brief = remember(s, env.now.hour, env.training) {
@@ -1820,8 +1821,10 @@ internal fun Health2027Connected(
     val facts = remember(importState, autoState, autoAccess, autoError, now) {
         healthSyncFacts(autoAccess ?: importState.access, autoState, importState.review != null, importState.busy, autoError, now)
     }
+    val snapshot by vm.state.collectAsState()
+    val resultFacts = rememberHealthSyncResult(vm, snapshot, facts)
     Health2027(sources, archive, assistant, initialMetricKey = initialMetricKey, metricRequest = metricRequest,
-        training = training, openMobility = openMobility, syncFacts = facts, review = review, openHistoryCatchUp = openHistoryCatchUp, openProgress = openProgress, top = top)
+        training = training, openMobility = openMobility, syncFacts = resultFacts, review = review, openHistoryCatchUp = openHistoryCatchUp, openProgress = openProgress, top = top)
 }
 
 @Composable private fun ProgressEntry(open: () -> Unit) {

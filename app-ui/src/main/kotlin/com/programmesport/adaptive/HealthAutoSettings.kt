@@ -110,28 +110,14 @@ fun HealthAutoContent(
             mutableStateOf(state.config.windows.getOrNull(1).orEmpty())
         }
     var invalid by rememberSaveable { mutableStateOf<String?>(null) }
-    FormDialog("Lectures automatiques", dismiss) {
-        SignatureSurface(SignatureTone.CALM) {
-            Overline("HEALTH CONNECT · À TON RYTHME")
-            Text(healthAutoStatus(state.status), Modifier.testTag("health-auto-status"), style = MaterialTheme.typography.headlineSmall)
-            Text("Choisis les données et les moments de lecture. Chaque import reste à vérifier avant enregistrement.", style = MaterialTheme.typography.bodyMedium)
-            if (state.status == HealthAutoStatus.READING) LinearProgressIndicator(Modifier.fillMaxWidth())
-        }
-        state.lastAttempt?.let { Empty("Dernière tentative : ${date(it)}") }
-        state.lastSuccess?.let {
-            Empty("Dernière lecture complète réussie : ${date(it)}")
-            Empty("Cette heure est celle de la lecture automatique. Elle ne confirme pas les mesures et ne date pas l’archive.")
-        }
-        if (state.pendingCount > 0)
-            Empty(
-                "${state.pendingCount} éléments en attente. Reviens à Health Connect pour vérifier l’aperçu et confirmer l’import."
-            )
-        error?.let { HealthSourceState("La dernière opération n’a pas abouti", it, failure = true) }
-        Empty(
-            "Les lectures préparent un aperçu chiffré sur cet appareil. Elles ne valident pas l’import et ne changent pas la séance en cours. Aucun envoi de données de santé à un serveur."
-        )
-        SectionHeader("Ton accord")
-        HealthSourceChoice("Activer les lectures automatiques", "Prépare un aperçu local ; aucune validation automatique de l’import.", enabled, { enabled = it }, tag = "auto-enabled")
+    FormDialog("Synchronisation automatique", dismiss) {
+        HealthSyncAutomaticSwitch(enabled, { checked ->
+                enabled = checked
+                save(state.config.copy(enabled = checked, categories = selected.map(HealthCategory::valueOf).toSet()))
+            }, "auto-enabled")
+        error?.let { HealthSourceState("La synchronisation n'a pas abouti", it, failure = true) }
+        Text("Tes données de santé restent sur ce téléphone.")
+        Disclosure("Réglages avancés", tag = "auto-advanced") {
         SectionHeader("Les données à relire")
         HealthCategory.entries.forEach { category ->
             HealthSourceChoice(category.title,
@@ -232,6 +218,23 @@ fun HealthAutoContent(
             TextButton(onClick = { save(state.config.copy(enabled = false, background = false)) }) {
                 Text("Désactiver les lectures automatiques")
             }
+        }
+        Disclosure("Détails techniques", tag = "auto-technical") {
+            Text(healthAutoStatus(state.status), Modifier.testTag("health-auto-status"))
+        state.lastAttempt?.let { Empty("Dernière tentative : ${date(it)}") }
+        state.lastSuccess?.let {
+            Empty("Dernière lecture complète réussie : ${date(it)}")
+            Empty("Cette heure est celle de la lecture automatique. Elle ne confirme pas les mesures et ne date pas l’archive.")
+        }
+        if (state.pendingCount > 0)
+            Empty(
+                "${state.pendingCount} éléments en attente. Reviens à Health Connect pour vérifier l’aperçu et confirmer l’import."
+            )
+        error?.let { HealthSourceState("La dernière opération n’a pas abouti", it, failure = true) }
+        Empty(
+            "Les lectures préparent un aperçu chiffré sur cet appareil. Elles ne valident pas l’import et ne changent pas la séance en cours. Aucun envoi de données de santé à un serveur."
+        )
+        }
         }
         TextButton(onClick = dismiss) { Text("Retour à Health Connect") }
     }

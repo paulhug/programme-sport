@@ -1,5 +1,11 @@
 package com.programmesport.adaptive
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.health.connect.client.PermissionController
+import androidx.compose.ui.platform.LocalContext
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -101,10 +107,13 @@ fun SyncHubScreen(
     val autoAccess by vm.healthAuto.access.collectAsState()
     val autoError by vm.healthAuto.error.collectAsState()
     LaunchedEffect(Unit) { runGuarded(vm, "l'état des lectures automatiques") { vm.healthAuto.refresh() } }
-    val syncFacts = remember(importState, autoState, autoAccess, autoError, now) {
+    val baseSyncFacts = remember(importState, autoState, autoAccess, autoError, now) {
         healthSyncFacts(autoAccess ?: importState.access, autoState, importState.review != null, importState.busy, autoError, now)
     }
-    val syncScene = remember(syncFacts) { com.programmesport.experience.health.HealthSync.scene(syncFacts) }
+    var syncRevision by remember { mutableIntStateOf(0) }
+    val syncFacts = rememberHealthSyncResult(vm, state, baseSyncFacts, archiveOverride, syncRevision)
+    val syncScene = remember(syncFacts) { com.programmesport.experience.health.HealthSync.scene(
+        syncFacts.copy(autoEnabled = syncFacts.autoEnabled || syncFacts.openingSync.isNotEmpty())) }
     // Les bilans locaux des deux canaux d'archive : métadonnées seulement, aucune source appelée.
     val archive = rememberHealthArchiveChannels(archiveOverride)
     val fileActivities = remember(state.activities) {
@@ -122,8 +131,50 @@ fun SyncHubScreen(
         ))
     }
     val openHealthConnectArchive = onOpenHealthArchive ?: onOpenHealthConnect
+    var automaticSettings by rememberSaveable { mutableStateOf(false) }
+    if (automaticSettings) { HealthAutoSettings(vm.healthAuto) { automaticSettings = false }; return }
+    val context = LocalContext.current
+    val permissionLauncher = rememberLauncherForActivityResult(PermissionController.createRequestPermissionResultContract()) {
+        scope.launchGuarded(vm, "les autorisations Santé") {
+            vm.health.refresh(); vm.healthAuto.refresh(); syncRevision++
+            if (autoState.config.enabled) vm.healthAuto.readNow()
+        }
+    }
+    val authorizeSource: (String) -> Unit = { key ->
+        if (key.startsWith("samsung_direct")) scope.launchGuarded(vm, "les autorisations Samsung Health") {
+            val granted = requestSamsungSyncPermissions(requireNotNull(context.healthActivity()))
+            if (!granted) vm.message.value = "Autorisations partielles : les familles non autorisées restent indiquées."
+            else onOpenSamsungHealth?.invoke()
+            syncRevision++
+        } else try {
+            permissionLauncher.launch(com.programmesport.healtharchive.AndroidHealthConnectArchiveTransport.types.keys
+                .map { com.programmesport.healtharchive.AndroidHealthConnectArchiveTransport.permission(it) }.toSet())
+        } catch (t: Throwable) {
+            if (ScreenFailures.fatal(t)) throw t
+            vm.message.value = "Impossible d'ouvrir les autorisations Health Connect. Réessaie."
+        }
+    }
+    val pauseSync: () -> Unit = {
+        scope.launchGuarded(vm, "la mise en pause Santé") {
+            vm.healthAuto.disable()
+            withContext(Dispatchers.IO) {
+                val store = archiveOverride ?: com.programmesport.healtharchive.HealthDataFiles.open(context)
+                store.setting("auto_choice", null); store.setting("hc_auto_choice", null)
+            }
+            syncRevision++
+        }
+    }
     val runSync: (com.programmesport.experience.health.SyncAction) -> Unit = { action ->
-        when (action) {
+        if (action == com.programmesport.experience.health.SyncAction.REVIEW) when (syncFacts.result?.reviewSource) {
+            "health_connect_legacy" -> onOpenHealthConnect()
+            "health_connect" -> openHealthConnectArchive()
+            "samsung_direct" -> onOpenSamsungHealth?.invoke()
+            else -> onOpenHealthConnect()
+        }
+        else if (action == com.programmesport.experience.health.SyncAction.GRANT) authorizeSource(
+            syncFacts.result?.families?.firstOrNull { it.authorized == false }?.key ?: "health_connect")
+        else if (syncFacts.result?.sourceFr?.contains("Samsung Health") == true && onOpenSamsungHealth != null) onOpenSamsungHealth()
+        else when (action) {
             com.programmesport.experience.health.SyncAction.READ_NOW -> { vm.healthAuto.onVisible(); vm.healthAuto.readNow() }
             com.programmesport.experience.health.SyncAction.RESUME ->
                 if (autoState.config.categories.isNotEmpty()) scope.launchGuarded(vm, "la reprise des lectures") {
@@ -147,6 +198,24 @@ fun SyncHubScreen(
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
 
+        HealthSyncOverview2027(syncScene, onPrimary = runSync,
+            onAuthorize = authorizeSource,
+            automatic = autoState.config.enabled || syncFacts.openingSync.isNotEmpty(),
+            onAutomatic = { enabled ->
+                if (!enabled) pauseSync()
+                else if (syncFacts.result?.sourceFr?.contains("Samsung Health") == true && onOpenSamsungHealth != null) onOpenSamsungHealth()
+                else scope.launchGuarded(vm, "la synchronisation automatique") {
+                    vm.healthAuto.configure(autoState.config.copy(enabled = enabled))
+                }
+            },
+            onStop = { kind -> when (kind) {
+                com.programmesport.experience.health.StopKind.PAUSE -> pauseSync()
+                com.programmesport.experience.health.StopKind.DISCONNECT -> scope.launchGuarded(vm, "la déconnexion") { vm.healthAuto.disable(); vm.health.disconnect() }
+                com.programmesport.experience.health.StopKind.ERASE -> Unit
+            } },
+            advanced = {
+                TextButton({ automaticSettings = true }) { Text("Horaires et familles à synchroniser") }
+                TextButton(onOpenSamsungHealth ?: openHealthConnectArchive) { Text("Importer aussi l'historique plus ancien") }
         SourcesOverview2027(hub,
             onAction = { action ->
                 when (action) {
@@ -181,6 +250,7 @@ fun SyncHubScreen(
                 runSync = runSync, archive = archive, samsungInBuild = samsungInBuild, onOpenHealthConnect = onOpenHealthConnect,
             )
         }
+            })
     }
 }
 

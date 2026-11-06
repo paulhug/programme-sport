@@ -6,6 +6,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -49,45 +50,56 @@ import com.programmesport.experience.health.wordFr
  */
 @Composable
 internal fun HealthSyncOverview2027(scene: SyncScene, onPrimary: (SyncAction) -> Unit, onStop: (StopKind) -> Unit,
-    /** Faux quand la page hôte porte déjà la même action en tête (« Données et sources ») : jamais deux boutons pour un geste. */
-    showPrimary: Boolean = true) {
+    showPrimary: Boolean = true, automatic: Boolean? = null, onAutomatic: (Boolean) -> Unit = {},
+    onAuthorize: ((String) -> Unit)? = null,
+    advanced: (@Composable ColumnScope.() -> Unit)? = null) {
+    val result = scene.glance.result
     Column(Modifier.fillMaxWidth().testTag("health-sync"), verticalArrangement = Arrangement.spacedBy(18.dp)) {
-        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Overline("Health Connect · synchronisation")
-            Text(scene.headlineFr, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold,
-                modifier = Modifier.semantics { heading(); liveRegion = LiveRegionMode.Polite }.testTag("health-sync-headline"))
-            scene.detailFr?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+        HealthSyncGlance2027(scene.glance, { onPrimary(result?.action ?: SyncAction.READ_NOW) })
+        if (showPrimary) Button({ onPrimary(SyncAction.READ_NOW) }, Modifier.fillMaxWidth().testTag("health-sync-primary")) {
+            Text("Synchroniser maintenant")
         }
-        GlanceFacts(scene.glance.facts)
-        Column(Modifier.testTag("health-sync-steps")) {
-            scene.steps.forEachIndexed { i, step ->
-                StepRow(step.titleFr, step.factFr, step.state, first = i == 0, last = i == scene.steps.lastIndex, tag = "health-sync-step-${step.key}")
+        SectionHeader("Ce qui est importé")
+        result?.families?.forEach { (family, status) ->
+            Column(Modifier.fillMaxWidth().testTag("health-sync-family-${family.key}"), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(family.titleFr, style = MaterialTheme.typography.titleSmall)
+                Text(status, style = MaterialTheme.typography.bodyMedium,
+                    color = if (family.reasonFr != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant)
+                if (family.authorized == false) TextButton({ onAuthorize?.invoke(family.key) ?: onPrimary(SyncAction.GRANT) }) { Text("Autoriser") }
             }
         }
-        if (showPrimary && scene.primary != null && scene.primaryFr != null)
-            Button({ onPrimary(scene.primary!!) }, Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("health-sync-primary")) { Text(scene.primaryFr!!) }
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            scene.facts.forEach { (label, value) ->
-                // Texte agrandi : le libellé au-dessus de sa valeur (deux colonnes coupaient « automatiques »).
-                if (largeText()) Column(Modifier.fillMaxWidth().semantics(mergeDescendants = true) { }) {
-                    Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Text(value, style = MaterialTheme.typography.bodySmall)
-                } else Row(Modifier.fillMaxWidth().semantics(mergeDescendants = true) { }, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text(label, Modifier.weight(.45f), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Text(value, Modifier.weight(.55f), style = MaterialTheme.typography.bodySmall)
+        if (result?.families.isNullOrEmpty()) Text(result?.dataFr ?: "État des données indisponible.")
+        automatic?.let { enabled ->
+            SectionHeader("Automatique")
+            HealthSyncAutomaticSwitch(enabled, onAutomatic, "health-sync-auto")
+        }
+        Disclosure("Réglages avancés", tag = "health-sync-advanced") {
+            advanced?.invoke(this)
+            Disclosure("Détails techniques", tag = "health-sync-technical") {
+                Column(Modifier.testTag("health-sync-steps")) {
+                    scene.steps.forEachIndexed { i, step ->
+                        StepRow(step.titleFr, step.factFr, step.state, i == 0, i == scene.steps.lastIndex, "health-sync-step-${step.key}")
+                    }
                 }
+                scene.facts.forEach { (label, value) -> Text("$label : $value", style = MaterialTheme.typography.bodySmall) }
+                scene.neverFr.forEach { Text(it, style = MaterialTheme.typography.bodySmall) }
             }
         }
-        Column(Modifier.testTag("health-sync-never"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Overline("Ce qui ne se fait jamais")
-            scene.neverFr.forEach { line ->
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text("—", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.secondary, fontWeight = FontWeight.Bold)
-                    Text(line, style = MaterialTheme.typography.bodySmall)
-                }
-            }
+        Text("Tes données de santé restent sur ce téléphone.", style = MaterialTheme.typography.bodyMedium)
+        var stopsOpen by rememberSaveable { mutableStateOf(false) }
+        TextButton({ stopsOpen = !stopsOpen }, Modifier.testTag("health-sync-stop-open")) { Text("Arrêter ou déconnecter…") }
+        if (stopsOpen) StopChooser(scene.stops, onStop)
+    }
+}
+
+@Composable internal fun HealthSyncAutomaticSwitch(checked: Boolean, change: (Boolean) -> Unit, tag: String) {
+    Row(Modifier.fillMaxWidth().toggleable(checked, role = Role.Switch, onValueChange = change).testTag(tag).padding(vertical = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text("Synchroniser automatiquement", style = MaterialTheme.typography.titleSmall)
+            Text("À l'ouverture de l'application et deux fois par jour", style = MaterialTheme.typography.bodyMedium)
         }
-        StopChooser(scene.stops, onStop)
+        Switch(checked, onCheckedChange = null)
     }
 }
 
@@ -190,32 +202,28 @@ private fun SyncTone.color(): Color = when (this) {
  */
 @Composable
 internal fun HealthSyncGlance2027(glance: SyncGlance, onOpen: () -> Unit, modifier: Modifier = Modifier, compact: Boolean = false) {
-    val tone = glance.tone.color()
-    val spoken = glance.titleFr + ". " + glance.facts.joinToString(". ") { "${it.labelFr} : ${it.valueFr}" }
-    // Ligne : « À jour · aujourd'hui à 08:12 › » ; rien d'autre quand tout va bien.
-    val inline = glance.facts.firstOrNull { it.key == "success" }?.takeIf { glance.tone == SyncTone.OK }?.valueFr
-    Surface(shape = RoundedCornerShape(if (compact) 16.dp else 24.dp), color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = .45f),
-        // Une seule annonce (titre puis faits) au lieu de chaque texte : `clearAndSetSemantics` porte aussi le toucher.
+    val result = glance.result
+    val tone = (result?.tone ?: glance.tone).color()
+    val title = result?.titleFr ?: glance.titleFr
+    val lines = if (result != null) listOf(result.dataFr, result.synchronizationFr)
+        else glance.facts.take(2).map { "${it.labelFr} : ${it.valueFr}" }
+    val action = result?.actionFr
+    val spoken = (listOf(title) + lines).joinToString(". ")
+    Surface(shape = RoundedCornerShape(if (compact) 16.dp else 24.dp),
+        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = .45f),
         modifier = modifier.fillMaxWidth().testTag("health-sync-glance")
             .clearAndSetSemantics {
                 contentDescription = spoken; role = Role.Button; liveRegion = LiveRegionMode.Polite
-                onClick("Ouvrir la synchronisation") { onOpen(); true }
+                onClick(action ?: "Ouvrir la synchronisation") { onOpen(); true }
+            }.clickable(onClickLabel = action ?: "Ouvrir la synchronisation", role = Role.Button, onClick = onOpen)) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(10.dp).background(tone, CircleShape))
+                Text(title, Modifier.weight(1f).testTag("health-sync-glance-title"),
+                    style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
             }
-            .clickable(onClickLabel = "Ouvrir la synchronisation", role = Role.Button, onClick = onOpen)) {
-        Column(Modifier.heightIn(min = 48.dp).padding(horizontal = 18.dp, vertical = if (compact) 12.dp else 16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically)) {
-            val style = if (compact) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.titleMedium
-            // Pastille et chevron à hauteur de la première ligne (le titre passe à la ligne en grand texte).
-            val line = with(LocalDensity.current) { (if (style.lineHeight.isSpecified) style.lineHeight else style.fontSize * 1.3f).toDp() }
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Box(Modifier.height(line), contentAlignment = Alignment.Center) { Box(Modifier.size(10.dp).background(tone, CircleShape)) }
-                Text(if (compact && inline != null) "${glance.titleFr} · $inline" else glance.titleFr, Modifier.weight(1f).testTag("health-sync-glance-title"),
-                    style = style, fontWeight = if (compact) FontWeight.Medium else FontWeight.SemiBold)
-                Box(Modifier.height(line), contentAlignment = Alignment.Center) {
-                    Icon(SportIcons.ChevronForward, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
-                }
-            }
-            if (!compact) GlanceFacts(glance.facts)
+            lines.forEach { Text(it, style = MaterialTheme.typography.bodyMedium) }
+            action?.let { TextButton(onOpen, Modifier.testTag("health-sync-glance-action")) { Text(it) } }
         }
     }
 }
