@@ -126,6 +126,95 @@ class SourceBindingTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'CLEAN_COMMITTED'):
             self.verify()
 
+    def radial_fixture(self, existing_test=False):
+        shell = self.root / 'app-ui/src/main/kotlin/com/programmesport/adaptive/Shell2027.kt'
+        focused = self.root / 'app-ui/src/test/kotlin/com/programmesport/adaptive/RadialMenuFirstFrameTest.kt'
+        shell.parent.mkdir(parents=True, exist_ok=True)
+        shell.write_bytes(b'// SYNTHETIC original shell\n')
+        if existing_test:
+            focused.parent.mkdir(parents=True, exist_ok=True)
+            focused.write_bytes(b'// SYNTHETIC preexisting test\n')
+        self.commit()
+        self.reviewed = self.git('rev-parse', 'HEAD')
+        self.review = received(self.reviewed)
+        original = shell.read_bytes()
+        corrected = original + b'// SYNTHETIC exact radial correction\n'
+        test = b'// SYNTHETIC exact focused radial test\n'
+        shell.write_bytes(corrected)
+        focused.parent.mkdir(parents=True, exist_ok=True)
+        focused.write_bytes(test)
+        self.commit()
+        pins = dict(source=self.git('rev-parse', 'HEAD'),
+                    base_shell_sha256=hashlib.sha256(original).hexdigest(),
+                    shell_sha256=hashlib.sha256(corrected).hexdigest(),
+                    test_sha256=hashlib.sha256(test).hexdigest())
+        return shell, focused, original, corrected, test, pins
+
+    def test_d56_accepts_only_the_exact_coupled_radial_correction_and_its_test(self):
+        *_, pins = self.radial_fixture()
+        with patch.object(gate, 'validate_received_review', return_value=self.reviewed), \
+                patch.object(gate, 'verify_d56_document'), \
+                patch.object(gate, 'D56_RADIAL_FIX', pins, create=True):
+            self.assertEqual(self.reviewed, self.verify(purpose=gate.D56_PURPOSE))
+            with self.assertRaisesRegex(ValueError, 'SOURCE_CHANGED_AFTER_FINAL_VISA'):
+                self.verify()
+
+    def test_unqualified_radial_candidate_is_not_admitted(self):
+        self.radial_fixture()
+        with patch.object(gate, 'validate_received_review', return_value=self.reviewed), \
+                patch.object(gate, 'verify_d56_document'), \
+                patch.object(gate, 'D56_RADIAL_FIX', None, create=True):
+            with self.assertRaises(ValueError):
+                self.verify(purpose=gate.D56_PURPOSE)
+
+    def test_radial_test_must_be_new_and_reviewed_shell_must_match(self):
+        *_, pins = self.radial_fixture(existing_test=True)
+        with patch.object(gate, 'validate_received_review', return_value=self.reviewed), \
+                patch.object(gate, 'verify_d56_document'), \
+                patch.object(gate, 'D56_RADIAL_FIX', pins):
+            with self.assertRaisesRegex(ValueError, 'D56_RADIAL_TEST_MUST_BE_NEW'):
+                self.verify(purpose=gate.D56_PURPOSE)
+
+    def test_radial_base_shell_pin_cannot_relabel_another_reviewed_blob(self):
+        *_, pins = self.radial_fixture()
+        pins['base_shell_sha256'] = 'b' * 64
+        with patch.object(gate, 'validate_received_review', return_value=self.reviewed), \
+                patch.object(gate, 'verify_d56_document'), \
+                patch.object(gate, 'D56_RADIAL_FIX', pins):
+            with self.assertRaisesRegex(ValueError, 'D56_RADIAL_REVIEWED_SHELL_DIFFERS'):
+                self.verify(purpose=gate.D56_PURPOSE)
+
+    def test_radial_pair_rejects_neighbor_bytes_modes_and_other_production(self):
+        shell, focused, _, corrected, test, pins = self.radial_fixture()
+        application = self.root / 'application.kt'
+        old_application = application.read_bytes()
+        with patch.object(gate, 'validate_received_review', return_value=self.reviewed), \
+                patch.object(gate, 'verify_d56_document'), \
+                patch.object(gate, 'D56_RADIAL_FIX', pins, create=True):
+            for change in ('shell-bytes', 'test-bytes', 'shell-mode', 'test-mode', 'other-production'):
+                shell.write_bytes(corrected); focused.write_bytes(test); application.write_bytes(old_application)
+                shell.chmod(0o644); focused.chmod(0o644)
+                if change == 'shell-bytes': shell.write_bytes(corrected + b'// unrelated\n')
+                if change == 'test-bytes': focused.write_bytes(test + b'// unrelated\n')
+                if change == 'shell-mode': shell.chmod(0o755)
+                if change == 'test-mode': focused.chmod(0o755)
+                if change == 'other-production': application.write_bytes(b'// unrelated production\n')
+                self.commit()
+                with self.subTest(change=change), self.assertRaises(ValueError):
+                    self.verify(purpose=gate.D56_PURPOSE)
+
+    def test_radial_production_and_focus_test_must_change_together(self):
+        shell, focused, original, corrected, _, pins = self.radial_fixture()
+        with patch.object(gate, 'validate_received_review', return_value=self.reviewed), \
+                patch.object(gate, 'verify_d56_document'), \
+                patch.object(gate, 'D56_RADIAL_FIX', pins, create=True):
+            shell.write_bytes(original); self.commit()
+            with self.assertRaises(ValueError):
+                self.verify(purpose=gate.D56_PURPOSE)
+            shell.write_bytes(corrected); focused.unlink(); self.commit()
+            with self.assertRaises(ValueError):
+                self.verify(purpose=gate.D56_PURPOSE)
+
     def test_d56_allows_only_literal_admission_files_after_the_reviewed_source(self):
         path = self.root / 'tools/verify_private_final_review.py'
         path.parent.mkdir(parents=True)

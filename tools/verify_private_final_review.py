@@ -20,6 +20,11 @@ ISSUE_URL = "https://api.github.com/repos/paulhug/programme-sport/issues/285"
 FINAL_PURPOSE = "final-private-delivery"
 D56_PURPOSE = "d56-preview-acceptance"
 D56_SOURCE = "72192b951a17f6c86569715feb5cdf235a566bbc"
+# Filled only after receipt of the genuine focused red/green result. None admits no fix.
+D56_RADIAL_FIX = None
+D56_RADIAL_SHELL = "app-ui/src/main/kotlin/com/programmesport/adaptive/Shell2027.kt"
+D56_RADIAL_TEST = "app-ui/src/test/kotlin/com/programmesport/adaptive/RadialMenuFirstFrameTest.kt"
+D56_RADIAL_PATHS = frozenset({D56_RADIAL_SHELL, D56_RADIAL_TEST})
 D56_BODY_SHA256 = "67b7e2a253e2e8e0f601486cc8f96f24548ea2d5dc74f33001cc2357631a3041"
 D56_DOCUMENT = {
     "commit": "2c467e3856f2af9f02cef788576b7c7e9081fe21",
@@ -160,6 +165,38 @@ def verify_d51_test_ignores(root, reviewed, expected_source, changed):
         validate_d51_test_ignore(*contents, D51_TEST_IGNORES[path])
 
 
+def verify_d56_radial_correction(root, reviewed, expected_source, changed):
+    paths = set(changed) & D56_RADIAL_PATHS
+    if not paths:
+        return
+    require(paths == D56_RADIAL_PATHS, "D56_RADIAL_PRODUCTION_AND_TEST_REQUIRED")
+    pins = D56_RADIAL_FIX
+    require(isinstance(pins, dict) and set(pins) == {
+        'source', 'base_shell_sha256', 'shell_sha256', 'test_sha256'} and
+        isinstance(pins.get('source'), str) and re.fullmatch('[0-9a-f]{40}', pins['source']) and
+        all(isinstance(pins.get(key), str) and re.fullmatch('[0-9a-f]{64}', pins[key])
+            for key in ('base_shell_sha256', 'shell_sha256', 'test_sha256')),
+        "D56_RADIAL_FIX_NOT_QUALIFIED")
+
+    def entry(source, path):
+        return subprocess.check_output(['git', '-C', str(root), 'ls-tree', source, '--', path])
+
+    def digest(source, path):
+        row = entry(source, path)
+        require(bool(row), "D56_RADIAL_FILE_MISSING")
+        require(row.split(b'\t', 1)[0].split()[:2] == [b'100644', b'blob'],
+                "D56_RADIAL_FILE_MODE_DIFFERS")
+        blob = subprocess.check_output(['git', '-C', str(root), 'show', source + ':' + path])
+        return hashlib.sha256(blob).hexdigest()
+
+    require(not entry(reviewed, D56_RADIAL_TEST), "D56_RADIAL_TEST_MUST_BE_NEW")
+    require(digest(reviewed, D56_RADIAL_SHELL) == pins['base_shell_sha256'],
+            "D56_RADIAL_REVIEWED_SHELL_DIFFERS")
+    require(digest(expected_source, D56_RADIAL_SHELL) == pins['shell_sha256'] and
+            digest(expected_source, D56_RADIAL_TEST) == pins['test_sha256'],
+            "D56_RADIAL_ONLY_EXACT_QUALIFIED_BLOBS_ALLOWED")
+
+
 def verify_repository(root, expected_source, expected_ref, review, purpose=FINAL_PURPOSE):
     require(expected_ref == BRANCH, "SINGLE_CONVERGENCE_BRANCH_REQUIRED")
     require(isinstance(expected_source, str) and re.fullmatch(r"[0-9a-f]{40}", expected_source),
@@ -176,7 +213,8 @@ def verify_repository(root, expected_source, expected_ref, review, purpose=FINAL
     changed = git("diff", "--name-only", "--no-renames", reviewed, expected_source).splitlines()
     if purpose == D56_PURPOSE:
         verify_d56_document(root)
-        require(set(changed) <= D56_CHAIN_PATHS, "PRODUCT_CHANGED_AFTER_D56_REVIEW")
+        require(set(changed) <= D56_CHAIN_PATHS | D56_RADIAL_PATHS, "PRODUCT_CHANGED_AFTER_D56_REVIEW")
+        verify_d56_radial_correction(root, reviewed, expected_source, changed)
         verify_d51_test_ignores(root, reviewed, expected_source, changed)
     else:
         # Final delivery admits only recording the genuine visa after its reviewed source.
