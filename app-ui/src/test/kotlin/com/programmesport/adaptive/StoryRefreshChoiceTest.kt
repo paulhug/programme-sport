@@ -2,9 +2,15 @@ package com.programmesport.adaptive
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
+import com.programmesport.*
+import com.programmesport.experience.copilot.AskAction
+import com.programmesport.experience.copilot.SelfNode
 import com.programmesport.experience.copilot.SelfWorld
+import org.junit.Assert.*
 import java.time.ZoneId
 import org.junit.Rule
 import org.junit.Test
@@ -16,6 +22,47 @@ import org.robolectric.annotation.Config
 @Config(sdk=[34],qualifiers="fr-rFR-w360dp-h800dp")
 class StoryRefreshChoiceTest {
     @get:Rule val compose=createComposeRule()
+
+    @Test fun openRecordHistorySurvivesRefreshWithFreshValuesAndSourceButResetsOnLeavingRecords() {
+        val now=1_794_000_000_000L
+        fun run(id:String,at:Long,distance:Double)=Activity(id,"run",at,"UTC",duration=3600,distanceM=distance,
+            sources=listOf(Source(Origin.MEASURED,"Synthetic",at=at)))
+        val reference=run("reference",now-86_400_000,5000.0)
+        val initial=SelfWorld(now=now,zone=ZoneId.of("UTC"),activities=listOf(reference,run("previous-top",now,10000.0)))
+        val refreshed=initial.copy(now=now+60_000,activities=listOf(reference,run("fresh-top",now,12000.0)))
+        val world=mutableStateOf<SelfWorld?>(initial)
+        val acted=mutableListOf<AskAction>()
+        compose.setContent { MaterialTheme(colorScheme=sportColors(false)) {
+            Story2027(world.value,emptyMap(),null,{ acted+=it },{})
+        } }
+        compose.onNodeWithTag("story-view-records").performClick()
+        fun awaitRecord() = compose.waitUntil(10_000) {
+            compose.onAllNodesWithTag("record-dist-RUN",useUnmergedTree=true).fetchSemanticsNodes().isNotEmpty()
+        }
+        fun record()=compose.onNodeWithTag("record-dist-RUN",useUnmergedTree=true)
+        awaitRecord()
+        compose.onNodeWithTag("record-history-toggle-dist-RUN",useUnmergedTree=true).performScrollTo().performClick()
+        record().assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription,"Historique ouvert"))
+        compose.onNodeWithTag("record-history-dist-RUN",useUnmergedTree=true).assertExists()
+        compose.runOnIdle { world.value=null }
+        compose.onNodeWithTag("story-loading").assertExists()
+        record().assertDoesNotExist()
+        compose.runOnIdle { world.value=refreshed }
+        awaitRecord()
+        compose.onNodeWithTag("record-value-dist-RUN",useUnmergedTree=true).assertTextEquals("12")
+        record().assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription,"Historique ouvert"))
+        compose.onNodeWithTag("record-history-dist-RUN",useUnmergedTree=true).onChildren()
+            .filter(hasText("12 km",substring=true)).assertCountEquals(1)
+        val sourceAction=record().fetchSemanticsNode().config[SemanticsActions.CustomActions]
+            .single {it.label=="Ouvrir la source"}
+        compose.runOnIdle { assertTrue(sourceAction.action()) }
+        assertEquals(listOf(AskAction.Open(SelfNode.Activity("fresh-top"))),acted)
+        compose.onNodeWithTag("story-view-gallery").performClick()
+        compose.onNodeWithTag("story-view-records").performClick()
+        awaitRecord()
+        record().assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription,"Historique fermé"))
+        compose.onNodeWithTag("record-history-dist-RUN",useUnmergedTree=true).assertDoesNotExist()
+    }
 
     @Test fun galleryRecordFilterSurvivesAWorldRefreshButResetsWhenLeavingTheView() {
         val initial=SelfWorld(now=1_794_000_000_000,zone=ZoneId.of("UTC"))

@@ -111,6 +111,8 @@ internal fun Story2027(world: SelfWorld?, exercises: Map<String, Exercise>, live
     var openId by rememberSaveable { mutableStateOf<String?>(null) }
     // Keep the gallery choice while its reading is refreshed; leaving the view still resets it.
     var galleryOnlyRecords by rememberSaveable(view) { mutableStateOf(false) }
+    // Retain only the opened IDs while readings change; leaving the view clears them.
+    var recordHistoryIds by rememberSaveable(view) { mutableStateOf(emptyList<String>()) }
     // Key the state slot with equality, without hashing the complete journal into a movable group.
     // A changed world owns a fresh empty slot immediately; cancelled work retains only its old slot.
     var data by remember(world, preparedBook, bookPreparedByHost) { mutableStateOf<StoryData?>(null) }
@@ -146,7 +148,9 @@ internal fun Story2027(world: SelfWorld?, exercises: Map<String, Exercise>, live
                 Text("Lecture de ton histoire…", Modifier.testTag("story-loading"))
             }
             view == "gallery" -> Gallery2027(d, openRecap, galleryOnlyRecords) { galleryOnlyRecords = it }
-            view == "records" -> RecordsWall2027(d, act, openRecap)
+            view == "records" -> RecordsWall2027(d, act, openRecap, recordHistoryIds) { id ->
+                recordHistoryIds = if (id in recordHistoryIds) recordHistoryIds.filterNot { it == id } else recordHistoryIds + id
+            }
             view == "glance" -> Glance2027(remember(world, live) { Glance.snapshot(world, live) })
             view == "self" -> SelfKnowledge2027(
                 world.knowledge ?: SelfKnowledge.empty("Relecture des sources en cours. Aucun constat ancien affiché."),
@@ -520,7 +524,8 @@ private fun ShareSheet(c: Chapter, dismiss: () -> Unit) {
  * entière et propose les mêmes gestes en actions.
  */
 @Composable
-private fun RecordsWall2027(d: StoryData, act: (AskAction) -> Unit, openRecap: (String) -> Unit) {
+private fun RecordsWall2027(d: StoryData, act: (AskAction) -> Unit, openRecap: (String) -> Unit,
+    historyIds: List<String>, toggleHistory: (String) -> Unit) {
     val wall = d.wall
     LazyColumn(Modifier.fillMaxSize().testTag("records-wall"), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 120.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -533,13 +538,15 @@ private fun RecordsWall2027(d: StoryData, act: (AskAction) -> Unit, openRecap: (
             }
         }
         wall.emptyFr?.let { e -> item { EmptyCard(e, "records-empty") } }
-        items(wall.records, key = { it.id }) { r -> RecordCard(r, r.sessionId?.let(d.reports::get), act, openRecap) }
+        items(wall.records, key = { it.id }) { r ->
+            RecordCard(r, r.sessionId?.let(d.reports::get), act, openRecap, r.id in historyIds) { toggleHistory(r.id) }
+        }
     }
 }
 
 @Composable
-private fun RecordCard(r: WallRecord, report: SessionReport?, act: (AskAction) -> Unit, openRecap: (String) -> Unit) {
-    var history by rememberSaveable(r.id) { mutableStateOf(false) }
+private fun RecordCard(r: WallRecord, report: SessionReport?, act: (AskAction) -> Unit, openRecap: (String) -> Unit,
+    history: Boolean, toggleHistory: () -> Unit) {
     val openSource = { r.node?.let { act(AskAction.Open(it)) } ?: Unit }
     // Le chiffre géant garde 88 dp quelle que soit la taille de texte : déjà lisible à bout de bras, il ne déborde jamais.
     val heroSize = with(androidx.compose.ui.platform.LocalDensity.current) { 88.dp.toSp() }
@@ -552,7 +559,7 @@ private fun RecordCard(r: WallRecord, report: SessionReport?, act: (AskAction) -
             customActions = listOfNotNull(
                 androidx.compose.ui.semantics.CustomAccessibilityAction("Ouvrir la source") { openSource(); true },
                 report?.let { androidx.compose.ui.semantics.CustomAccessibilityAction("Ouvrir le bilan de la séance") { openRecap(r.sessionId!!); true } },
-                androidx.compose.ui.semantics.CustomAccessibilityAction(if (history) "Masquer l'historique" else "Voir l'historique") { history = !history; true },
+                androidx.compose.ui.semantics.CustomAccessibilityAction(if (history) "Masquer l'historique" else "Voir l'historique") { toggleHistory(); true },
             )
         }.testTag("record-${r.id}")) {
         Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -576,7 +583,7 @@ private fun RecordCard(r: WallRecord, report: SessionReport?, act: (AskAction) -
                     modifier = Modifier.size(56.dp).testTag("record-signature-${r.id}")) {
                     SignatureArt(report, Modifier.fillMaxSize().padding(4.dp), animate = false, rings = false)
                 }
-                TextButton({ history = !history }, Modifier.heightIn(min = 48.dp).testTag("record-history-toggle-${r.id}")) {
+                TextButton(toggleHistory, Modifier.heightIn(min = 48.dp).testTag("record-history-toggle-${r.id}")) {
                     Text(if (history) "Masquer l'historique" else "Historique · ${r.improvements} amélioration${if (r.improvements > 1) "s" else ""}", color = Violet)
                 }
             }
