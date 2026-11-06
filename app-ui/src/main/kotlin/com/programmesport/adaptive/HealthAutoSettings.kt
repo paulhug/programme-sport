@@ -111,11 +111,10 @@ fun HealthAutoContent(
         }
     var invalid by rememberSaveable { mutableStateOf<String?>(null) }
     FormDialog("Synchronisation automatique", dismiss) {
-        HealthSourceChoice("Synchroniser automatiquement", "À l'ouverture de l'application et deux fois par jour",
-            enabled, { checked ->
+        HealthSyncAutomaticSwitch(enabled, { checked ->
                 enabled = checked
                 save(state.config.copy(enabled = checked, categories = selected.map(HealthCategory::valueOf).toSet()))
-            }, tag = "auto-enabled")
+            }, "auto-enabled")
         error?.let { HealthSourceState("La synchronisation n'a pas abouti", it, failure = true) }
         Text("Tes données de santé restent sur ce téléphone.")
         Disclosure("Réglages avancés", tag = "auto-advanced") {

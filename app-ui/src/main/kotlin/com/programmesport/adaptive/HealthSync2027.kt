@@ -6,6 +6,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -70,8 +71,7 @@ internal fun HealthSyncOverview2027(scene: SyncScene, onPrimary: (SyncAction) ->
         if (result?.families.isNullOrEmpty()) Text("Aucune donnée importée sur ce téléphone.")
         automatic?.let { enabled ->
             SectionHeader("Automatique")
-            HealthSourceChoice("Synchroniser automatiquement", "À l'ouverture de l'application et deux fois par jour",
-                enabled, onAutomatic, tag = "health-sync-auto")
+            HealthSyncAutomaticSwitch(enabled, onAutomatic, "health-sync-auto")
         }
         Disclosure("Réglages avancés", tag = "health-sync-advanced") {
             advanced?.invoke(this)
@@ -89,6 +89,17 @@ internal fun HealthSyncOverview2027(scene: SyncScene, onPrimary: (SyncAction) ->
         var stopsOpen by rememberSaveable { mutableStateOf(false) }
         TextButton({ stopsOpen = !stopsOpen }, Modifier.testTag("health-sync-stop-open")) { Text("Arrêter ou déconnecter…") }
         if (stopsOpen) StopChooser(scene.stops, onStop)
+    }
+}
+
+@Composable internal fun HealthSyncAutomaticSwitch(checked: Boolean, change: (Boolean) -> Unit, tag: String) {
+    Row(Modifier.fillMaxWidth().toggleable(checked, role = Role.Switch, onValueChange = change).testTag(tag).padding(vertical = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text("Synchroniser automatiquement", style = MaterialTheme.typography.titleSmall)
+            Text("À l'ouverture de l'application et deux fois par jour", style = MaterialTheme.typography.bodyMedium)
+        }
+        Switch(checked, onCheckedChange = null)
     }
 }
 

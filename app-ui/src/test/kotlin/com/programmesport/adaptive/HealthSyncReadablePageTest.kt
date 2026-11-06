@@ -74,6 +74,7 @@ class HealthSyncReadablePageTest {
             listOf(false, true).forEach { night ->
                 val theme = if (night) "dark" else "light"
                 compose.runOnIdle { dark = night; rendered = facts; cardOnly = false }
+                compose.onNodeWithTag("health-sync-glance").performScrollTo()
                 capture("page-$theme", compose.onRoot())
                 states.forEach { (name, state) ->
                     compose.runOnIdle { rendered = state; cardOnly = true }

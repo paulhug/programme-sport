@@ -1,6 +1,9 @@
 package com.programmesport.experience.health
 
 import com.programmesport.HealthAutoStatus
+import com.programmesport.HealthAutoConfig
+import com.programmesport.HealthCategory
+import com.programmesport.Codec
 import java.time.Instant
 import java.time.ZoneId
 import org.junit.Assert.*
@@ -18,6 +21,15 @@ class HealthSyncReadableTest {
     private fun result(vararg rows: SyncFamilyResult) = SyncResultFacts("Samsung Health", measured, synchronized, rows.toList())
 
     @Test fun currentNamesTheSourceAndShowsMeasurementDateInsteadOfTheRecentSynchronization() {
+        val defaults = HealthAutoConfig()
+        assertEquals(HealthCategory.entries.toSet(), defaults.categories)
+        assertFalse(defaults.enabled)
+        assertFalse(defaults.background)
+        val optedOut = defaults.copy(categories = setOf(HealthCategory.WEIGHT))
+        val restored = Codec.json.decodeFromString(HealthAutoConfig.serializer(),
+            Codec.json.encodeToString(HealthAutoConfig.serializer(), optedOut))
+        assertEquals(setOf(HealthCategory.WEIGHT), restored.categories)
+        assertFalse(restored.enabled)
         val state = HealthSync.result(facts(result(sleep)))
         assertEquals(SyncResultState.CURRENT, state.state)
         assertEquals("À jour · Tout est synchronisé", state.titleFr)

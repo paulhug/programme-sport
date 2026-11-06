@@ -199,8 +199,7 @@ fun SyncHubScreen(
                 if (!enabled) pauseSync()
                 else if (syncFacts.result?.sourceFr?.contains("Samsung Health") == true && onOpenSamsungHealth != null) onOpenSamsungHealth()
                 else scope.launchGuarded(vm, "la synchronisation automatique") {
-                    vm.healthAuto.configure(autoState.config.copy(enabled = enabled,
-                        categories = autoState.config.categories.ifEmpty { HealthCategory.entries.toSet() }))
+                    vm.healthAuto.configure(autoState.config.copy(enabled = enabled))
                 }
             },
             onStop = { kind -> when (kind) {
