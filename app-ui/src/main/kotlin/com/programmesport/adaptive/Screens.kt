@@ -21,6 +21,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -314,6 +315,18 @@ fun LibraryScreen(
     }
 }
 
+/** Display historical catalogue wording without changing stored equipment or confirmation. */
+private fun equipmentDisplayName(name:String):String=when(name) {
+    "Leg curl assis · machine dédiée" -> "Flexion des jambes assis · machine"
+    "Leg extension · machine dédiée" -> "Extension des jambes · machine"
+    "Chest press · machine dédiée" -> "Développé pour la poitrine · machine"
+    "Tirage vertical · machine dédiée" -> "Tirage vertical · machine"
+    "Presse à cuisses · machine dédiée" -> "Presse à cuisses · machine"
+    "Marche / box basse et stable" -> "Marche basse et stable"
+    "Trap bar · tare à confirmer" -> "Barre hexagonale · tare inconnue"
+    else -> name
+}
+
 @Composable
 fun EquipmentScreen(vm: AppModel, state: Snapshot, edit: (Equipment) -> Unit) {
     var query by rememberSaveable { mutableStateOf("") }
@@ -321,23 +334,25 @@ fun EquipmentScreen(vm: AppModel, state: Snapshot, edit: (Equipment) -> Unit) {
     val equipment = state.input(vm.pack).equipment
     Page("Matériel disponible", "Ton terrain de jeu, tes réglages, tes charges.") {
         SignatureSurface(SignatureTone.CALM) {
-            Overline("VOTRE ÉQUIPEMENT")
+            Overline("TON MATÉRIEL")
             Text("${equipment.count { it.confirmed }}", style = MaterialTheme.typography.displayMedium, fontWeight = FontWeight.Bold)
             Text("matériels confirmés sur ${equipment.size}", style = MaterialTheme.typography.titleMedium)
-            Text("Ouvrez une fiche pour vérifier les charges et les réglages disponibles.", style = MaterialTheme.typography.bodyMedium)
+            Text("Ouvre une fiche pour vérifier les charges et les réglages disponibles.", style = MaterialTheme.typography.bodyMedium)
         }
         Field("Rechercher un matériel", query, { query = it })
         FilterChip(onlyConfirmed, { onlyConfirmed = !onlyConfirmed }, label = { Text("Confirmé uniquement") })
-        val filtered = equipment.filter { (!onlyConfirmed || it.confirmed) && searchText(it.name).contains(searchText(query)) }
-        if (filtered.isEmpty()) EmptyState(SportIcons.Settings, "Aucun matériel trouvé", "Essayez un autre mot ou désactivez le filtre.")
+        val filtered = equipment.filter { (!onlyConfirmed || it.confirmed) && searchText(it.name + " " + equipmentDisplayName(it.name)).contains(searchText(query)) }
+        if (filtered.isEmpty()) EmptyState(SportIcons.Settings, "Aucun matériel trouvé", "Essaie un autre mot ou désactive le filtre.")
         filtered.forEach { item ->
-            Card(onClick = { edit(item) }, shape = RoundedCornerShape(24.dp), modifier = Modifier.fillMaxWidth(),
+            Card(onClick = { edit(item) }, shape = RoundedCornerShape(24.dp), modifier = Modifier.fillMaxWidth().semantics {
+                stateDescription=if(item.confirmed) "Confirmé" else "Non confirmé"
+            },
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)) {
                 Row(Modifier.padding(18.dp), verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                    Icon(SportIcons.Settings, null, tint = MaterialTheme.colorScheme.primary)
+                    Checkbox(item.confirmed,onCheckedChange=null,modifier=Modifier.size(24.dp))
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text(item.name + if (item.confirmed) " · confirmé" else " · à confirmer", style = MaterialTheme.typography.titleMedium)
+                        Text(equipmentDisplayName(item.name), style = MaterialTheme.typography.titleMedium)
                         item.rangeLabel()?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                         if (item.kind == LoadKind.BODYWEIGHT) Text("Poids du corps", style = MaterialTheme.typography.bodyMedium)
                     }

@@ -127,6 +127,6 @@ class PhantomSessionJourneyTest {
         assertEquals(Stage.ABORTED, after.sessions.single().stage)
         assertTrue(after.sessions.single().actual.isEmpty())
         assertTrue(after.activities.flatMap { it.sets }.isEmpty())
-        compose.onNodeWithTag("training-recap-outcome").assertTextContains("Séance abandonnée", substring=true)
+        compose.onNodeWithTag("training-recap-outcome").assertTextContains("Séance arrêtée avant la première série.", substring=true)
     }
 }

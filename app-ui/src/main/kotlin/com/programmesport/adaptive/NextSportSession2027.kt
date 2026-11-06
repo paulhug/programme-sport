@@ -52,8 +52,6 @@ internal fun NextSportSession2027(
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Overline("MA PROCHAINE SÉANCE")
-            Text("Proposition : rien n'est ajouté sans ta validation.",
-                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             scene.doneSummaryFr?.let {
                 Text(it, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("next-sport-session-done"))
             }

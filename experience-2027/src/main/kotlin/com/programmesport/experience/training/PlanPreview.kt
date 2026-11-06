@@ -104,7 +104,7 @@ object PlanPreviews {
             blocks,
             steps.flatMap { it.prescription.issues }.distinct().map { it.messageFr },
             plan.reasons,
-            if (plan.calibration) "Prise de repères sous-maximale : les quantités sont des cibles ajustables, pas une mesure de ta capacité." else null,
+            if (plan.calibration) "Une séance facile pour situer ton niveau." else null,
             run, minutes = minutes,
         )
     }

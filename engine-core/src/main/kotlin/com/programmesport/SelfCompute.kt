@@ -611,6 +611,7 @@ internal object SelfCompute {
             val done = activity.sets.groupingBy { it.exercise }.eachCount()
             val gaps = activity.planned.keys.sorted().filter { (done[it] ?: 0) == 0 }
             if (gaps.isNotEmpty()) {
+                val names=gaps.take(3).map {id->prepared.pack.exercises.find {it.id==id}?.fr ?: "exercice non précisé"}
                 out += finding(
                     "SESSION_PLAN_GAP", "session:${activity.id}:plan", activity.at, activity.at, prepared.zone.id.id,
                     gaps.map { key ->
@@ -618,7 +619,7 @@ internal object SelfCompute {
                     } + gaps.map { key -> UsedValue("done_sets", (done[key] ?: 0).toDouble(), "count", key) },
                     listOf(SourceRef("activity", activity.id, prepared.rev(activity.id), activity.at)),
                     emptySample(), listOf("PLAN_GAP"), EvidenceStatus.CONSTAT,
-                    "Écart entre le prévu et les séries enregistrées pour : ${gaps.joinToString()}.",
+                    "Moins que prévu sur : ${names.joinToString()}${if(gaps.size>3) "…" else "."}",
                     "journal",
                 )
             }

@@ -66,7 +66,7 @@ class SessionScore2027JourneyTest {
         compose.onNodeWithTag("session-score-next").performClick()
         assertTrue(momentText(), momentText().contains("série 2 sur 4"))
         compose.onNodeWithTag("session-score-share").assertTextContains("d'effort", substring = true)
-        compose.onNodeWithText(SessionScores.NOTE_FR).assertExists()
+        compose.onNodeWithText("Durée estimée : 21 min.").assertExists()
     }
 
     @Test fun aHorizontalDragScrubsAndTalkBackHasTheSameSteps() {

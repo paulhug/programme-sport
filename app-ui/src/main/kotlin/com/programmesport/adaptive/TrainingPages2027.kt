@@ -349,7 +349,9 @@ private fun RecapNext(next: com.programmesport.experience.training.NextAfterSess
                 Text("CE QUE J'APPRENDS", style = SportType.overline, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 next.learned.forEach { l ->
                     Text(l.textFr, style = MaterialTheme.typography.bodyMedium)
-                    Text(l.natureFr, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    l.natureFr.removePrefix("déduit").trimStart(' ', '·').takeIf {it.isNotBlank()}?.let {
+                        Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
                 }
                 next.learnedEmptyFr?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
             }
