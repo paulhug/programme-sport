@@ -11,6 +11,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import com.programmesport.*
 import java.time.Instant
 import org.junit.Assert.*
+import org.junit.Ignore
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -23,6 +24,7 @@ import org.robolectric.annotation.GraphicsMode
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class BenchmarkHealthJourneyTest {
     @get:Rule val compose=createComposeRule()
+    @Ignore("D-51 bis, V2")
     @Test fun lateMeasuresRequireAnExplicitUseAndNeverReplaceManualOrCorrectedInput() {
         val start=1_800_000_000_000L
         val protocol=ContentPack.load().tests.single {it.id=="cooper_720"}

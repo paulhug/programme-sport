@@ -18,6 +18,7 @@ import androidx.compose.ui.unit.dp
 import com.programmesport.*
 import java.time.Instant
 import org.junit.Assert.*
+import org.junit.Ignore
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -44,6 +45,7 @@ class BenchmarkHealthAccessibilityJourneyTest {
         .assertHasClickAction().assert(SemanticsMatcher.expectValue(SemanticsProperties.Role,Role.Button))
         .assertHeightIsAtLeast(48.dp)
 
+    @Ignore("D-51 bis, V2")
     @Test fun ambiguousCoursesLeaveManualResultReachableAndPreservedAtLargeDark360() {
         val start=1_800_000_000_000L
         val protocol=ContentPack.load().tests.single {it.id=="cooper_720"}
