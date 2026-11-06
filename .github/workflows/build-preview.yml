@@ -123,12 +123,12 @@ jobs:
           python3 tools/verify_ci_checkout.py --expected-sha "$GITHUB_SHA" --output build/beta/checkout.json
           python3 tools/check_repository.py --history --output build/beta/repository-history.json
 
-      - name: Exiger le visa final Claude reçu sur la convergence
+      - name: Admettre uniquement la Preview de recette D-56, sans visa définitif
         if: inputs.validation_only == false
         shell: bash
         run: |
           set -euo pipefail
-          python3 tools/verify_private_final_review.py --expected-sha "$GITHUB_SHA" --expected-ref "$GITHUB_REF"
+          python3 tools/verify_private_final_review.py --expected-sha "$GITHUB_SHA" --expected-ref "$GITHUB_REF" --purpose d56-preview-acceptance
 
       - name: Préparer le SDK officiel privé avant tout build
         shell: bash
@@ -365,26 +365,57 @@ jobs:
           set -euo pipefail
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-37.0' 'build-tools;36.0.0'
 
-      - name: Gate complet V2, Run52 et non-régressions
+      - name: Attester les tests Samsung ajoutés après le Full local D-56
+        id: receipt
         shell: bash
-        env:
-          # Existing synthetic review exporters only; no illustration admission or device visa.
-          CANDIDATE3D_DIR: ${{ runner.temp }}/preview-synthetic-review/candidate3d
-          EMPTY_TOUR: '1'
-          GRID_TOUR: '1'
         run: |
           set -euo pipefail
-          python3 tools/ci_gradle_watch.py --mode full --output build/reports/ci/full -- \
-            ./gradlew :domain-model:test :engine-core:test :content:test \
-            :experience-2027:test :exercise-visual-2027:test :editorial-2027:test \
-            :connectors:testDebugUnitTest :data-local:testDebugUnitTest \
-            :app-ui:testDebugUnitTest -I tools/ci-test-observer.gradle \
-            --continue --dependency-verification=strict --no-daemon --no-build-cache --console=plain
-          python3 tools/health_gate_report.py --output build/beta/test-summary.json
-
-      - name: Attester les tests du même run
-        id: receipt
-        run: python3 tools/preview_test_receipt.py export
+          python3 - <<'PY_DELTA'
+          import json, os, re, subprocess, sys
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+          selectors = []
+          for source in ('app-ui/src/samsungTest/kotlin', 'connectors/src/samsungHealthTest/kotlin'):
+              for path in sorted(Path(source).rglob('*.kt')):
+                  text = path.read_text()
+                  if not re.search(r'@(?:org\.junit\.)?Test\b', text):
+                      continue
+                  package = re.search(r'^package\s+(\S+)', text, re.M)
+                  if not package or not re.search(r'\bclass\s+' + re.escape(path.stem) + r'\b', text):
+                      raise ValueError('Unrecognized Samsung test class: ' + str(path))
+                  selectors.append(package[1] + '.' + path.stem)
+          if not selectors or len(selectors) != len(set(selectors)):
+              raise ValueError('Missing or duplicate Samsung delta selection')
+          command = [sys.executable, 'tools/ci_gradle_watch.py', '--mode', 'full',
+                     '--output', 'build/reports/ci/samsung-delta', '--', './gradlew',
+                     ':app-ui:testDebugUnitTest', '-I', 'tools/ci-test-observer.gradle',
+                     '-PrequireSamsungSdk=true', '--continue', '--dependency-verification=strict',
+                     '--no-daemon', '--no-build-cache', '--console=plain']
+          for selector in selectors:
+              command.extend(['--tests', selector])
+          subprocess.run(command, check=True)
+          counts = dict.fromkeys(('tests', 'failures', 'errors', 'skipped'), 0)
+          seen = set()
+          for path in Path('app-ui/build/test-results/testDebugUnitTest').glob('TEST-*.xml'):
+              suite = ET.parse(path).getroot()
+              if suite.attrib['name'] not in selectors or suite.attrib['name'] in seen:
+                  raise ValueError('Unexpected or duplicate Samsung suite')
+              if int(suite.get('tests', '0')) <= 0:
+                  raise ValueError('Empty Samsung suite')
+              seen.add(suite.attrib['name'])
+              for key in counts:
+                  counts[key] += int(suite.get(key, '0'))
+          if seen != set(selectors) or counts['tests'] <= 0 or any(counts[k] for k in ('failures', 'errors', 'skipped')):
+              raise ValueError('Incomplete or unsuccessful Samsung delta')
+          observation = json.loads(Path('build/reports/ci/samsung-delta/result.json').read_text())
+          report = dict(scope='samsung-delta', origin='github-actions', sdkMode='officialSamsung',
+                        sourceCommit=os.environ['GITHUB_SHA'],
+                        sourceDirty=bool(subprocess.check_output(['git', 'status', '--porcelain'], text=True).strip()),
+                        runId=os.environ['GITHUB_RUN_ID'], runAttempt=os.environ['GITHUB_RUN_ATTEMPT'],
+                        tests=counts['tests'], modules={'app-ui': counts}, observation=observation)
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
+              output.write('report=' + json.dumps(report, separators=(',', ':')) + '\n')
+          PY_DELTA
 
       - name: Rapports tests (diagnostic uniquement)
         if: always()
@@ -612,7 +643,7 @@ jobs:
       - name: Vérifier les preuves avant accès à la clé
         env:
           TEST_REPORT: ${{ needs.tests.outputs.report }}
-        run: python3 tools/preview_test_receipt.py import
+        run: python3 tools/preview_test_receipt.py import-d56
 
       - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
         with:
@@ -777,7 +808,7 @@ jobs:
             if [ "$DIAGNOSTIC_MODE" != none ]; then
               echo 'Diagnostic partiel uniquement : aucune preuve de gate complet, aucune APK.'
             elif [ "$DELIVERY" = success ]; then
-              echo 'APK signé et vérifié livré dans les artefacts privés de ce run.'
+              echo 'APK de recette D-56 signé et vérifié, réception propriétaire en attente dans les artefacts privés de ce run.'
             elif [ "$VALIDATION_ONLY" = true ]; then
               echo 'Mode validation seule : aucune APK construite ou signée. Lire les résultats ci-dessus.'
             else

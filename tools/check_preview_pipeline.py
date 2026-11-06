@@ -51,42 +51,40 @@ def inspect(text):
             require('if: always()' in body and 'rm -f "$RUNNER_TEMP/' in body, name + ':cleanup')
         if name in ('lint', 'tests', 'build-preview', 'diagnostic'):
             require('java-version: \'21\'' in body and 'cache-disabled: true' in body, name + ':toolchain')
-            require('--dependency-verification=strict --no-daemon --no-build-cache' in body, name + ':dependency-verification')
+            dependency_flags = ("'--dependency-verification=strict'", "'--no-daemon'", "'--no-build-cache'") if name == 'tests' else ('--dependency-verification=strict --no-daemon --no-build-cache',)
+            require(all(flag in body for flag in dependency_flags), name + ':dependency-verification')
     require('./gradlew :app-ui:lintPreview ' in j['lint'] and ':app-ui:lintPreview' not in j['build-preview'], 'preview-lint-isolated')
-    for task in MODULE_TASKS:
-        require(task in j['tests'], 'missing-task:' + task)
-    require('tools/health_gate_report.py' in j['tests'] and 'tools/preview_test_receipt.py export' in j['tests'], 'test-receipt')
-    # Existing opt-in exports must run in the same unfiltered full campaign.
-    # Their output is review material only, never production admission or a visa.
-    full = re.search(r'(?ms)^      - name: Gate complet V2, Run52 et non-régressions\n(.*?)(?=^      - |\Z)', j['tests'])
-    full_body = full[1] if full else ''
-    for key, value in (('CANDIDATE3D_DIR', '${{ runner.temp }}/preview-synthetic-review/candidate3d'),
-                       ('EMPTY_TOUR', "'1'"), ('GRID_TOUR', "'1'")):
-        require(('        env:\n' in full_body and '          ' + key + ': ' + value + '\n' in full_body
-                 and len(re.findall(r'^ *' + key + r':', text, re.M)) == 1), 'full-export-opt-in:' + key)
-    exports = re.search(r'(?ms)^      - name: Rapports tests \(diagnostic uniquement\)\n(.*?)(?=^      - |\Z)', j['tests'])
-    for path in ('app-ui/build/screenshots/empty-*', 'app-ui/build/screenshots/grid/**',
-                 '${{ runner.temp }}/preview-synthetic-review/candidate3d/**'):
-        require(exports is not None and '            ' + path + '\n' in exports[1], 'full-export-artifact:' + path)
+    delta = j['tests']
+    require('- run: ./gradlew' not in delta, 'no-unobserved-secondary-test-command')
+    require(':app-ui:testDebugUnitTest' in delta and "'-PrequireSamsungSdk=true'" in delta, 'samsung-delta-task')
+    require(all(task not in delta for task in MODULE_TASKS if task != ':app-ui:testDebugUnitTest'), 'no-second-full-campaign')
+    for proof in ('app-ui/src/samsungTest/kotlin', 'connectors/src/samsungHealthTest/kotlin',
+                  "command.extend(['--tests', selector])", 'seen != set(selectors)',
+                  "scope='samsung-delta'", "sdkMode='officialSamsung'",
+                  "'build/reports/ci/samsung-delta/result.json'", "modules={'app-ui': counts}",
+                  "subprocess.run(command, check=True)"):
+        require(proof in delta, 'samsung-delta:' + proof)
+    require('tools/health_gate_report.py' not in delta and 'preview_test_receipt.py export' not in delta,
+            'delta-cannot-relabel-local-full')
     diagnostic = j['diagnostic']
     require("inputs.diagnostic != 'none' && inputs.validation_only == true && inputs.publish_release == false" in diagnostic, 'diagnostic-safe-condition')
     require('tools/preview_test_receipt.py' not in diagnostic and 'tools/health_gate_report.py' not in diagnostic and 'outputs:' not in diagnostic, 'diagnostic-cannot-attest')
     require('fail-fast: false' in diagnostic and 'timeout-minutes: 20' in diagnostic, 'diagnostic-budget')
     require('CoachJourneyTest' in diagnostic and 'EditorialExportRelayTest' in diagnostic, 'diagnostic-classes')
-    require('--tests' not in j['tests'], 'full-campaign-must-not-filter')
-    require('--continue ' in j['tests'], 'full-campaign-must-collect-independent-failures')
+    require('--tests' in j['tests'], 'samsung-delta-must-select-only-added-tests')
+    require("'--continue'" in j['tests'], 'samsung-delta-must-collect-independent-failures')
     for name in ('tests', 'diagnostic'):
-        require('-I tools/ci-test-observer.gradle' in j[name] and 'tools/ci_gradle_watch.py' in j[name], name + ':bounded-observation')
+        require('tools/ci-test-observer.gradle' in j[name] and 'tools/ci_gradle_watch.py' in j[name], name + ':bounded-observation')
         require('build/reports/ci/**' in j[name] and 'if: always()' in j[name], name + ':partial-evidence')
-    require('tools/ci_gradle_watch.py --mode full' in j['tests'], 'full-scope')
+    require("'tools/ci_gradle_watch.py', '--mode', 'full'" in j['tests'], 'samsung-delta-observation')
     require('tools/ci_gradle_watch.py --mode diagnostic' in diagnostic, 'diagnostic-scope')
     sign = j['build-preview']
-    require('tools/preview_test_receipt.py import' in sign and sign.find('tools/preview_test_receipt.py import') < sign.find('secrets.SPORT_PREVIEW_KEYSTORE_BASE64'), 'receipt-before-key')
+    require('tools/preview_test_receipt.py import-d56' in sign and sign.find('tools/preview_test_receipt.py import-d56') < sign.find('secrets.SPORT_PREVIEW_KEYSTORE_BASE64'), 'receipt-before-key')
     require('continue-on-error:' not in sign, 'delivery-must-fail')
     for name in ('preflight', 'build-preview'):
         require('test "$PUBLISH_RELEASE" = false' in j[name] and 'test "$GITHUB_REF" = refs/heads/codex/convergence-experience-20261102' in j[name], name + ':dispatch-guard')
     preflight = j['preflight']
-    visa = 'python3 tools/verify_private_final_review.py --expected-sha "$GITHUB_SHA" --expected-ref "$GITHUB_REF"'
+    visa = 'python3 tools/verify_private_final_review.py --expected-sha "$GITHUB_SHA" --expected-ref "$GITHUB_REF" --purpose d56-preview-acceptance'
     require(visa in preflight, 'final-claude-visa')
     require("        if: inputs.validation_only == false\n        shell: bash\n        run: |\n          set -euo pipefail\n          " + visa in preflight, 'final-visa-cannot-be-skipped')
     require('continue-on-error:' not in preflight, 'preflight-must-fail')

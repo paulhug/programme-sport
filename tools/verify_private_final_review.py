@@ -3,7 +3,8 @@
 
 This checks a previously received GitHub comment; it does not invent a visa or
 claim a new remote authentication. Source, scope and exact received bytes stay
-reviewable together. The pending receipt intentionally refuses delivery.
+reviewable together. Final delivery stays strict by default; the explicit D-56
+purpose admits only the prerequisite Preview for acceptance, never final delivery.
 """
 import argparse
 import hashlib
@@ -16,6 +17,29 @@ BRANCH = "refs/heads/codex/convergence-experience-20261102"
 RECEIPT = "docs/evidence/private-final/claude-review.json"
 PR_URL = "https://github.com/paulhug/programme-sport/pull/285"
 ISSUE_URL = "https://api.github.com/repos/paulhug/programme-sport/issues/285"
+FINAL_PURPOSE = "final-private-delivery"
+D56_PURPOSE = "d56-preview-acceptance"
+D56_SOURCE = "72192b951a17f6c86569715feb5cdf235a566bbc"
+D56_BODY_SHA256 = "576b55b24f0767bd87b53ae95661132fd521bbcbef064ecfca88d6687d2d5821"
+D56_DOCUMENT = {
+    "commit": "bbd649d3a0f0e490e65f7a5db61b6fd0effc7217",
+    "path": "docs/VISA-FINAL-CLAUDE-V1.md",
+    "sha256": "c38a9f94da5e7aed06ed8b98c71ecbe73ce595d34b5b7bf4e5f2c4bcf03b0999",
+}
+D56_CONDITIONS = [
+    {"condition": "full_once_on_reviewed_source", "status": "PASSED"},
+    {"condition": "preview_avd_s21_and_d20_journal_restore", "status": "PENDING"},
+    {"condition": "owner_preview_acceptance_20_minutes", "status": "PENDING"},
+]
+# Literal admission-chain changes only. Product code, tests, resources and dependencies
+# must retain their exact reviewed blobs; this is never a tools/** or docs/** exemption.
+D56_CHAIN_PATHS = frozenset({
+    RECEIPT, D56_DOCUMENT["path"], "docs/DIRECTION-CLAUDE.md",
+    "tools/verify_private_final_review.py", "tools/test_ci_private_final_review.py",
+    "tools/preview_test_receipt.py", "tools/test_ci_gradle_watch.py",
+    "tools/check_preview_pipeline.py", "tools/test_ci_preview_pipeline.py",
+    ".github/workflows/build-preview.yml",
+})
 
 
 def require(ok, reason):
@@ -23,7 +47,10 @@ def require(ok, reason):
         raise ValueError(reason)
 
 
-def validate_received_review(review):
+def validate_received_review(review, purpose=FINAL_PURPOSE):
+    if purpose == D56_PURPOSE:
+        return validate_d56_preview_review(review)
+    require(purpose == FINAL_PURPOSE, "UNKNOWN_REVIEW_PURPOSE")
     require(isinstance(review, dict), "FINAL_REVIEW_OBJECT_REQUIRED")
     require(review.get("schema") == 1, "FINAL_REVIEW_SCHEMA_REQUIRED")
     require(review.get("status") == "APPROVED", "FINAL_CLAUDE_VISA_NOT_RECEIVED")
@@ -58,7 +85,46 @@ def validate_received_review(review):
     return source
 
 
-def verify_repository(root, expected_source, expected_ref, review):
+def validate_d56_preview_review(review):
+    """The genuine conditional decision permits its prerequisite Preview, not final delivery."""
+    require(isinstance(review, dict) and review.get("schema") == 1, "D56_REVIEW_REQUIRED")
+    require(review.get("status") == "APPROVED_WITH_CONDITIONS" and
+            review.get("critical_deviations_resolved") is False, "D56_IS_NOT_A_FINAL_VISA")
+    require(review.get("reviewer") == "Claude" and review.get("scope") == "FINAL_PRIVATE_DELIVERY",
+            "D56_REVIEWER_AND_SCOPE_REQUIRED")
+    require(review.get("reviewed_source_sha") == D56_SOURCE, "D56_REVIEWED_SOURCE_DIFFERS")
+    require(review.get("decision_document") == D56_DOCUMENT, "D56_DECISION_DOCUMENT_DIFFERS")
+    conditions = review.get("delivery_conditions")
+    require(isinstance(conditions, list) and len(conditions) == 3 and
+            all(isinstance(c, dict) and {k: c.get(k) for k in ("condition", "status")} == expected and
+                set(c) <= ({"condition", "status", "evidence"} if i == 0 else {"condition", "status"})
+                for i, (c, expected) in enumerate(zip(conditions, D56_CONDITIONS))),
+            "D56_FULL_NOT_PASSED_OR_CONDITIONS_CHANGED")
+    comment = review.get("review_comment")
+    require(isinstance(comment, dict), "D56_RECEIVED_COMMENT_REQUIRED")
+    url = PR_URL + "#issuecomment-6690764781"
+    require(type(comment.get("id")) is int and comment["id"] == 6690764781 and review.get("review_url") == url and
+            comment.get("html_url") == url and comment.get("issue_url") == ISSUE_URL and
+            isinstance(comment.get("user"), dict) and comment["user"].get("login") == "paulhug",
+            "D56_COMMENT_IDENTITY_DIFFERS")
+    body = comment.get("body")
+    require(isinstance(body, str) and hashlib.sha256(body.encode("utf-8")).hexdigest() ==
+            review.get("review_body_sha256") == D56_BODY_SHA256, "D56_ORIGINAL_COMMENT_BYTES_REQUIRED")
+    excerpt = review.get("approval_excerpt")
+    require(isinstance(excerpt, str) and 0 < len(excerpt) <= 1000 and excerpt in body,
+            "D56_EXACT_CONDITIONAL_EXCERPT_REQUIRED")
+    return D56_SOURCE
+
+
+def verify_d56_document(root):
+    original = subprocess.check_output(["git", "-C", str(root), "show",
+                                        D56_DOCUMENT["commit"] + ":" + D56_DOCUMENT["path"]])
+    current = (Path(root) / D56_DOCUMENT["path"]).read_bytes()
+    require(hashlib.sha256(original).hexdigest() == D56_DOCUMENT["sha256"] and current == original and
+            D56_SOURCE.encode() in original, "D56_COMMITTED_DECISION_DIFFERS")
+
+
+def verify_repository(root, expected_source, expected_ref, review, purpose=FINAL_PURPOSE):
     require(expected_ref == BRANCH, "SINGLE_CONVERGENCE_BRANCH_REQUIRED")
     require(isinstance(expected_source, str) and re.fullmatch(r"[0-9a-f]{40}", expected_source),
             "EXACT_BUILD_SOURCE_REQUIRED")
@@ -69,12 +135,15 @@ def verify_repository(root, expected_source, expected_ref, review):
 
     require(git("rev-parse", "HEAD") == expected_source, "CHECKOUT_SOURCE_DIFFERS")
     require(not git("status", "--porcelain", "--untracked-files=normal"), "CLEAN_COMMITTED_SOURCE_REQUIRED")
-    reviewed = validate_received_review(review)
+    reviewed = validate_received_review(review, purpose)
     subprocess.run(["git", "-C", str(root), "merge-base", "--is-ancestor", reviewed, expected_source], check=True)
     changed = git("diff", "--name-only", "--no-renames", reviewed, expected_source).splitlines()
-    # Any code, workflow, policy or other document change needs a new genuine visa.
-    # Only recording that visa itself may follow the source Claude examined.
-    require(all(path == RECEIPT for path in changed), "SOURCE_CHANGED_AFTER_FINAL_VISA")
+    if purpose == D56_PURPOSE:
+        verify_d56_document(root)
+        require(set(changed) <= D56_CHAIN_PATHS, "PRODUCT_CHANGED_AFTER_D56_REVIEW")
+    else:
+        # Final delivery admits only recording the genuine visa after its reviewed source.
+        require(all(path == RECEIPT for path in changed), "SOURCE_CHANGED_AFTER_FINAL_VISA")
     return reviewed
 
 
@@ -83,11 +152,15 @@ def main():
     parser.add_argument("--root", default=str(Path(__file__).resolve().parents[1]))
     parser.add_argument("--expected-sha", required=True)
     parser.add_argument("--expected-ref", required=True)
+    parser.add_argument("--purpose", choices=(FINAL_PURPOSE, D56_PURPOSE), default=FINAL_PURPOSE)
     args = parser.parse_args()
     root = Path(args.root).resolve()
     review = json.loads((root / RECEIPT).read_text(encoding="utf-8"))
-    source = verify_repository(root, args.expected_sha, args.expected_ref, review)
-    print("Final Claude private-delivery visa received for " + source)
+    source = verify_repository(root, args.expected_sha, args.expected_ref, review, args.purpose)
+    if args.purpose == D56_PURPOSE:
+        print("D-56 Preview construction admitted for acceptance only; final delivery remains pending: " + source)
+    else:
+        print("Final Claude private-delivery visa received for " + source)
 
 
 if __name__ == "__main__":

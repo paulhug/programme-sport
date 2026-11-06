@@ -4,7 +4,9 @@ import os
 from pathlib import Path
 import subprocess
 import tempfile
+import textwrap
 import unittest
+from unittest.mock import patch
 from check_preview_pipeline import inspect, jobs, SIGN_IF, MODULE_TASKS
 from preview_test_receipt import validate, export_report, MODULES
 
@@ -31,34 +33,77 @@ class PreviewPipelineTests(unittest.TestCase):
         self.reject(SIGN_IF, '${{ always() }}')
         self.reject('needs: [preflight, lint, tests]', 'needs: tests')
 
-    def test_final_visa_is_required_before_signing(self):
-        self.reject('tools/verify_private_final_review.py --expected-sha "$GITHUB_SHA" --expected-ref "$GITHUB_REF"', 'echo no-visa')
+    def test_explicit_d56_construction_purpose_is_required_before_signing(self):
+        self.reject('tools/verify_private_final_review.py --expected-sha "$GITHUB_SHA" --expected-ref "$GITHUB_REF" --purpose d56-preview-acceptance', 'echo no-visa')
         self.reject('if: inputs.validation_only == false', 'if: false')
 
     def test_tests_and_lint_remain_independent(self):
         self.reject('needs: preflight', 'needs: [preflight, lint]')
         self.reject(':app-ui:lintPreview ', ':app-ui:lintDebug ')
 
-    def test_each_module_is_required(self):
+    def test_only_the_official_samsung_delta_can_run_after_the_local_full(self):
         for task in MODULE_TASKS:
-            with self.subTest(task=task):
-                self.reject(task, ':placeholder:test')
-        self.reject('--continue ', '')
+            if task != ':app-ui:testDebugUnitTest':
+                self.assertNotIn(task, self.text)
+        for proof in ('app-ui/src/samsungTest/kotlin', 'connectors/src/samsungHealthTest/kotlin',
+                      "'-PrequireSamsungSdk=true'", "command.extend(['--tests', selector])",
+                      'seen != set(selectors)', "scope='samsung-delta'", "sdkMode='officialSamsung'",
+                      "modules={'app-ui': counts}", 'subprocess.run(command, check=True)'):
+            with self.subTest(proof=proof):
+                self.reject(proof, 'removed-proof')
+        self.reject("'--continue'", "'--fail-fast'")
+        self.reject("'tools/ci_gradle_watch.py', '--mode', 'full'", "'unbounded-command'")
 
-    def test_full_export_opt_ins_cannot_be_missing_or_disabled(self):
-        for key, value in (('CANDIDATE3D_DIR', '${{ runner.temp }}/preview-synthetic-review/candidate3d'),
-                           ('EMPTY_TOUR', "'1'"), ('GRID_TOUR', "'1'")):
-            with self.subTest(key=key):
-                self.reject('          ' + key + ': ' + value + '\n', '')
-                self.reject('          ' + key + ': ' + value, '          ' + key + ': disabled')
-        # Moving the opt-ins to another step/job is insufficient.
-        self.reject('      - name: Gate complet V2, Run52 et non-régressions', '      - name: Unrelated step')
+    def test_full_evidence_cannot_be_relabelled_as_current_ci(self):
+        self.reject("scope='samsung-delta'", "scope='full'")
+        self.reject('tools/preview_test_receipt.py import-d56', 'tools/preview_test_receipt.py import')
 
-    def test_full_review_exports_must_remain_in_existing_artifact(self):
-        for path in ('app-ui/build/screenshots/empty-*', 'app-ui/build/screenshots/grid/**',
-                     '${{ runner.temp }}/preview-synthetic-review/candidate3d/**'):
-            with self.subTest(path=path):
-                self.reject('            ' + path + '\n', '')
+    def test_real_workflow_delta_script_selects_only_samsung_and_checks_every_suite(self):
+        from check_ci_supply_chain import run_scripts
+        shell = textwrap.dedent(next(s for s in run_scripts(self.text) if "<<'PY_DELTA'" in s))
+        script = shell.split("<<'PY_DELTA'\n", 1)[1].rsplit('\nPY_DELTA', 1)[0]
+        for omit_suite in (False, True):
+            with self.subTest(omit_suite=omit_suite), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                for source, name in (('app-ui/src/samsungTest/kotlin', 'FirstTest'),
+                                     ('connectors/src/samsungHealthTest/kotlin', 'SecondTest')):
+                    path = root / source / (name + '.kt')
+                    path.parent.mkdir(parents=True)
+                    path.write_text('package synthetic\nclass ' + name + ' { @Test fun check() {} }\n')
+                env = dict(GITHUB_SHA='a'*40, GITHUB_RUN_ID='123', GITHUB_RUN_ATTEMPT='1',
+                           GITHUB_OUTPUT=str(root/'output'))
+                def execute_delta(command, check):
+                    self.assertTrue(check)
+                    self.assertIn('-PrequireSamsungSdk=true', command)
+                    selected = [command[i+1] for i, arg in enumerate(command) if arg == '--tests']
+                    self.assertEqual(['synthetic.FirstTest', 'synthetic.SecondTest'], selected)
+                    xml = root/'app-ui/build/test-results/testDebugUnitTest'
+                    xml.mkdir(parents=True)
+                    for name in selected[:1] if omit_suite else selected:
+                        (xml/('TEST-'+name+'.xml')).write_text(
+                            '<testsuite name="'+name+'" tests="1" failures="0" errors="0" skipped="0"/>')
+                    observation = root/'build/reports/ci/samsung-delta/result.json'
+                    observation.parent.mkdir(parents=True)
+                    observation.write_text('{}')
+                previous = os.getcwd()
+                try:
+                    os.chdir(root)
+                    with patch.dict(os.environ, env), patch.object(subprocess, 'run', side_effect=execute_delta), \
+                            patch.object(subprocess, 'check_output', return_value=''):
+                        if omit_suite:
+                            with self.assertRaisesRegex(ValueError, 'Incomplete'):
+                                exec(compile(script, 'workflow-samsung-delta', 'exec'), {})
+                        else:
+                            exec(compile(script, 'workflow-samsung-delta', 'exec'), {})
+                            output = (root/'output').read_text()
+                            self.assertTrue(output.endswith('\n'))
+                            report = json.loads(output.removeprefix('report='))
+                            self.assertEqual('samsung-delta', report['scope'])
+                            self.assertEqual('officialSamsung', report['sdkMode'])
+                            self.assertEqual(2, report['modules']['app-ui']['tests'])
+                            self.assertEqual('a'*40, report['sourceCommit'])
+                finally:
+                    os.chdir(previous)
 
     def test_validation_cannot_receive_signing_secret(self):
         self.reject('  lint:\n', '  lint:\n    env:\n      KEY: ${{ secrets.SPORT_PREVIEW_STORE_PASSWORD }}\n')
@@ -67,7 +112,7 @@ class PreviewPipelineTests(unittest.TestCase):
     def test_provenance_and_sdk_guards_cannot_be_removed(self):
         for old in ('test "$WORKFLOW_SHA" = "$GITHUB_SHA"', 'test "$resolved" = "$GITHUB_SHA"',
                     'tools/check_repository.py --history --output', 'tools/prepare_samsung_ci_sdk.py',
-                    'tools/preview_test_receipt.py import'):
+                    'tools/preview_test_receipt.py import-d56'):
             with self.subTest(guard=old):
                 self.reject(old, 'echo removed')
 
@@ -98,7 +143,7 @@ class PreviewPipelineTests(unittest.TestCase):
                            LINT='success',TESTS='success',DELIVERY=status,VALIDATION_ONLY='false',DIAGNOSTIC_MODE='none',DIAGNOSTIC_RESULT='skipped')
                 subprocess.run(['bash','-c',script],env=env,check=True)
                 summary=Path(d+'/summary').read_text()
-                self.assertEqual(status=='success','APK signé et vérifié livré' in summary)
+                self.assertEqual(status=='success','APK de recette D-56 signé et vérifié, réception propriétaire en attente' in summary)
 
 
 class ReceiptTests(unittest.TestCase):
