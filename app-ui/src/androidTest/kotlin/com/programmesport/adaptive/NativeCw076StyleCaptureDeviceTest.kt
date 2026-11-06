@@ -16,6 +16,11 @@ import android.view.WindowManager
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
@@ -26,6 +31,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.boundsInWindow
@@ -139,6 +145,7 @@ class NativeCw076StyleCaptureDeviceTest {
         val nativeMap = AtomicReference<MapLibreMap>()
         val nativeWindow = AtomicReference<Window>()
         val attributionBounds=AtomicReference<RectF>()
+        val attributionNavigationBottom=AtomicInteger(0)
         // Public synthetic geometry sized to remain visible at each requested zoom; never written as an outing.
         val delta = 360.0 / 2.0.pow(zoom) * .25
         val points = listOf(GeoPoint(site.point.lat - delta * .4, site.point.lon - delta), site.point,
@@ -168,10 +175,18 @@ class NativeCw076StyleCaptureDeviceTest {
                             { _, _ -> }, {}, null, {}, Modifier.fillMaxSize(), liveFix = fix,
                             locationEnabled = show, positionProbe = probe, externalChrome = true,
                             measured = if (show) listOf(trace) else emptyList())
-                        if (show && cw081) Box(Modifier.align(Alignment.BottomEnd).onGloballyPositioned { coordinates ->
-                            val r=coordinates.boundsInWindow()
-                            attributionBounds.set(RectF(r.left,r.top,r.right,r.bottom))
-                        }) { OutdoorAttribution2027(com.programmesport.map.VectorBasemapSource.ATTRIBUTION) }
+                        if (show && cw081) {
+                            val navigationBars=WindowInsets.navigationBars
+                            val density=LocalDensity.current
+                            // Match production's safe placement: the system navigation scrim must not veil the credit.
+                            Box(Modifier.align(Alignment.BottomEnd).windowInsetsPadding(navigationBars.only(WindowInsetsSides.Bottom))) {
+                                Box(Modifier.onGloballyPositioned { coordinates ->
+                                    val r=coordinates.boundsInWindow()
+                                    attributionBounds.set(RectF(r.left,r.top,r.right,r.bottom))
+                                    attributionNavigationBottom.set(navigationBars.getBottom(density))
+                                }) { OutdoorAttribution2027(com.programmesport.map.VectorBasemapSource.ATTRIBUTION) }
+                            }
+                        }
                         else if (show) Text(com.programmesport.map.VectorBasemapSource.ATTRIBUTION,
                             style = MaterialTheme.typography.labelSmall,
                             modifier = Modifier.align(Alignment.BottomEnd).background(MaterialTheme.colorScheme.surface).padding(4.dp))
@@ -250,6 +265,7 @@ class NativeCw076StyleCaptureDeviceTest {
                 if(cw081 && site.id=="lyon" && zoom==17.0) {
                     val nativeFrames=settle()
                     val beforeBounds=RectF(requireNotNull(attributionBounds.get()))
+                    val navigationBottom=attributionNavigationBottom.get()
                     val semantics=compose.onNodeWithTag("outdoor-attribution",useUnmergedTree=true).fetchSemanticsNode()
                     val actualText=semantics.config[SemanticsProperties.Text].joinToString("") {it.text}
                     assertEquals(com.programmesport.map.VectorBasemapSource.ATTRIBUTION,actualText)
@@ -257,6 +273,7 @@ class NativeCw076StyleCaptureDeviceTest {
                     try {
                         val afterBounds=RectF(requireNotNull(attributionBounds.get()))
                         assertEquals(beforeBounds,afterBounds)
+                        assertEquals(navigationBottom,attributionNavigationBottom.get())
                         val left=frame.before.getInt("capture_window_left_px");val top=frame.before.getInt("capture_window_top_px")
                         val bounds=JSONObject().put("left",beforeBounds.left.toDouble()-left)
                             .put("top",beforeBounds.top.toDouble()-top).put("right",beforeBounds.right.toDouble()-left)
@@ -264,6 +281,9 @@ class NativeCw076StyleCaptureDeviceTest {
                         check(bounds.getDouble("left")>=0 && bounds.getDouble("top")>=0 &&
                             bounds.getDouble("right")<=frame.bitmap.width && bounds.getDouble("bottom")<=frame.bitmap.height &&
                             beforeBounds.width()>0 && beforeBounds.height()>0) {"CW081_ATTRIBUTION_INSIDE_REAL_PIXELCOPY_REQUIRED"}
+                        check(bounds.getDouble("bottom")<=frame.bitmap.height-navigationBottom+.5) {
+                            "CW081_ATTRIBUTION_MUST_CLEAR_SYSTEM_NAVIGATION_SCRIM"
+                        }
                         row.put("cw081_attribution_capture",JSONObject().put("site",site.id).put("zoom",17)
                             .put("theme",if(dark)"dark" else "light").put("source",args.getString("nativeSourceSha"))
                             .put("parent_capture",name)
@@ -271,6 +291,7 @@ class NativeCw076StyleCaptureDeviceTest {
                             .put("text",actualText).put("pixel_source","android_window_pixelcopy_full_map_no_crop_no_redraw")
                             .put("image",save(directory,"attribution-lyon-z17-${if(dark)"dark" else "light"}.png",frame.bitmap))
                             .put("bounds_in_image_px",bounds).put("bounds_stable",true)
+                            .put("navigation_bar_bottom_inset_px",navigationBottom).put("clears_navigation_bar",true)
                             .put("native_frame_witness",nativeFrames).put("frame_before",frame.before).put("frame_after",frame.after))
                     } finally {frame.bitmap.recycle()}
                 }
@@ -331,8 +352,22 @@ class NativeCw076StyleCaptureDeviceTest {
         val features = map.queryRenderedFeatures(RectF(0f, 0f, view.width.toFloat(), view.height.toFloat()), *ids.toTypedArray())
         val background = (0 until layers.length()).map { layers.getJSONObject(it) }.last { it.optString("type") == "background" }
             .getJSONObject("paint").getString("background-color")
+        // CW081: attest the SDK-loaded style and its actual OMT properties in the existing receipt.
+        val footways = (0 until layers.length()).map { layers.getJSONObject(it) }
+            .first { it.optString("id") == "basemap-footways" }
+        val omtClasses = setOf("path", "footway", "pedestrian", "steps", "bridleway", "track", "cycleway")
+        val counts = features.groupingBy { feature ->
+            fun property(name: String): String = if (feature.hasProperty(name))
+                feature.getStringProperty(name).takeIf { it in omtClasses } ?: "other" else "absent"
+            "${property("class")}/${property("subclass")}"
+        }.eachCount()
+        val loadedFootways = JSONObject().put("source", footways.getString("source"))
+            .put("source_layer", footways.getString("source-layer")).put("filter", footways.getJSONArray("filter"))
+            .put("paint", footways.getJSONObject("paint"))
+            .put("existing_basemap_query_class_subclass_counts", JSONObject(counts.toSortedMap()))
         val camera = map.cameraPosition
         return JSONObject().put("source", "experience-vector").put("rendered_features", features.size)
+            .put("cw081_loaded_footways", loadedFootways)
             .put("geographic_layer_ids", JSONArray(ids)).put("style_sha256", sha(raw.toByteArray()))
             .put("background", background).put("latitude", camera.target?.latitude)
             .put("longitude", camera.target?.longitude).put("zoom", camera.zoom)

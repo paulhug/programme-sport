@@ -25,6 +25,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.SubcomposeLayout
@@ -405,9 +406,13 @@ internal fun OutdoorAttribution2027(textFr: String) {
 
 @Composable
 private fun AttributionText(textFr: String) {
-    Text(textFr, Modifier.clip(RoundedCornerShape(6.dp)).background(MaterialTheme.colorScheme.surface)
+    // Follow the same mode as the map renderer, including the native capture theme.
+    val dark = MaterialTheme.colorScheme.background.luminance() < .2f
+    val background = if (dark) Color(0xFF111312).copy(alpha = .85f) else Color(0xFFF4F5F2).copy(alpha = .9f)
+    val foreground = if (dark) Color(0xFFC9CDC9) else Color(0xFF4A4F4B)
+    Text(textFr, Modifier.clip(RoundedCornerShape(6.dp)).background(background)
         .padding(horizontal = 6.dp, vertical = 2.dp).testTag("outdoor-attribution"),
-        style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurface)
+        style = MaterialTheme.typography.labelSmall, color = foreground)
 }
 
 /**

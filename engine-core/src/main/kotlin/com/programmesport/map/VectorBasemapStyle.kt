@@ -53,7 +53,9 @@ object VectorBasemapStyle {
             add(line("rivers", "waterway", p.stream, 3.0, classes("river", "canal"), bounded = true))
             add(layer("buildings", "fill", "building", obj("fill-color" to value(p.building), "fill-opacity" to value(.6)), minzoom = 14))
             // CW081: pedestrian background detail stays below every street and its casing.
-            add(line("footways", "transportation", p.rail, .8, footways, 12))
+            add(line("footways", "transportation", p.road, .6, footways, 12,
+                width = expression("interpolate", expression("linear"), expression("zoom"), 5, .09, 15, .6, 17, 1.0),
+                opacity = .5))
             // All road casings disappear below z11 and in the dark theme.
             if (!dark) {
                 add(line("secondary-casing", "transportation", p.casing, 4.4, secondary, 11))
@@ -122,11 +124,13 @@ object VectorBasemapStyle {
     private fun fill(id: String, source: String, color: String, filter: JsonElement? = null) =
         layer(id, "fill", source, obj("fill-color" to value(color)), filter)
     private fun line(id: String, source: String, color: String, at15: Double, filter: JsonElement? = null,
-        minzoom: Int? = null, dash: JsonArray? = null, bounded: Boolean = false): JsonObject {
+        minzoom: Int? = null, dash: JsonArray? = null, bounded: Boolean = false,
+        width: JsonArray? = null, opacity: Double? = null): JsonObject {
         val paint = buildJsonObject {
             put("line-color", color)
-            put("line-width", if (bounded) value(at15) else expression("interpolate", expression("linear"), expression("zoom"), 5, at15 * .15, 15, at15, 18, at15 * 2))
+            put("line-width", width ?: if (bounded) value(at15) else expression("interpolate", expression("linear"), expression("zoom"), 5, at15 * .15, 15, at15, 18, at15 * 2))
             dash?.let { put("line-dasharray", it) }
+            opacity?.let { put("line-opacity", it) }
         }
         return layer(id, "line", source, paint, filter, minzoom,
             obj("line-cap" to value(if (id == "rail-ties") "butt" else "round"), "line-join" to value("round")))

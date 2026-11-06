@@ -10,9 +10,14 @@ class Cw081MapStyleTest {
             val layers=VectorBasemapStyle.fragments(dark).layers.map {it.jsonObject}.associateBy {it.getValue("id").jsonPrimitive.content}
             fun paint(id:String)=layers.getValue("basemap-$id").getValue("paint").jsonObject
             val foot=paint("footways")
-            assertEquals(VectorBasemapStyle.palette(dark).rail,foot.getValue("line-color").jsonPrimitive.content)
+            assertEquals(VectorBasemapStyle.palette(dark).road,foot.getValue("line-color").jsonPrimitive.content)
             assertFalse(foot.containsKey("line-dasharray"))
-            assertEquals(.8,foot.getValue("line-width").jsonArray[6].jsonPrimitive.double,0.0)
+            assertEquals(.5,foot.getValue("line-opacity").jsonPrimitive.double,0.0)
+            val width=foot.getValue("line-width").jsonArray
+            assertEquals(15,width[5].jsonPrimitive.int)
+            assertEquals(.6,width[6].jsonPrimitive.double,0.0)
+            assertEquals(17,width[7].jsonPrimitive.int)
+            assertEquals(1.0,width[8].jsonPrimitive.double,0.0)
             for(id in listOf("paths","tracks")) {
                 assertEquals(VectorBasemapStyle.palette(dark).path,paint(id).getValue("line-color").jsonPrimitive.content)
                 assertEquals(listOf(4.0,2.0),paint(id).getValue("line-dasharray").jsonArray.map {it.jsonPrimitive.double})
@@ -46,7 +51,7 @@ class Cw081MapStyleTest {
             val f=com.programmesport.regional.RegionalMapStyle.fragments("/tmp/synthetic.pmtiles",metadata,card.attribution,dark)
             val layers=f.layers.map {it.jsonObject}.associateBy {it.getValue("id").jsonPrimitive.content}
             assertTrue(layers.containsKey("regional-footways"))
-            assertEquals(VectorBasemapStyle.palette(dark).rail,layers.getValue("regional-footways").getValue("paint").jsonObject.getValue("line-color").jsonPrimitive.content)
+            assertEquals(VectorBasemapStyle.palette(dark).road,layers.getValue("regional-footways").getValue("paint").jsonObject.getValue("line-color").jsonPrimitive.content)
             assertEquals(VectorBasemapStyle.palette(dark).path,layers.getValue("regional-paths").getValue("paint").jsonObject.getValue("line-color").jsonPrimitive.content)
             assertTrue(layers.values.none {it.getValue("type").jsonPrimitive.content=="symbol"})
             assertFalse(f.sources.toString().contains("https://"))

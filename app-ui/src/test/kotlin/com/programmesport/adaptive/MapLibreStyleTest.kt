@@ -14,6 +14,46 @@ class MapLibreStyleTest {
     private val route=RunningRoute("SYNTHETIC-separated","SYNTHETIC",a,listOf(a,b,c,d),2800.0,null,null,
         mode=RunMode.TRAIL,computedAt=1,closed=false,segments=listOf(listOf(a,b),listOf(c,d)))
 
+    @Test fun loadedOutdoorStylePaintsOmtFootwaysBelowStreetsAndKeepsTrailsOrange() {
+        for(dark in listOf(false,true)) {
+            val doc=Codec.json.parseToJsonElement(routeMapStyle(listOf(MapLayer.OSM),null,emptyList(),null,null,
+                emptyList(),null,false,dark=dark)).jsonObject
+            val layers=doc.getValue("layers").jsonArray.map {it.jsonObject}
+            fun layer(id:String)=layers.single {it.getValue("id").jsonPrimitive.content==id}
+            val foot=layer("basemap-footways")
+            assertEquals("experience-vector",foot.getValue("source").jsonPrimitive.content)
+            assertEquals("transportation",foot.getValue("source-layer").jsonPrimitive.content)
+            // Evaluate the actual loaded filter against OMT properties, including rural trails.
+            fun evaluate(value:JsonElement,properties:Map<String,String>):Any? {
+                if(value !is JsonArray) return value.jsonPrimitive.content
+                val args=value.drop(1)
+                return when(value[0].jsonPrimitive.content) {
+                    "get" -> properties[args[0].jsonPrimitive.content]
+                    "literal" -> args[0].jsonArray.map {it.jsonPrimitive.content}
+                    "in" -> evaluate(args[0],properties) in (evaluate(args[1],properties) as List<*>)
+                    "any" -> args.any {evaluate(it,properties)==true}
+                    "all" -> args.all {evaluate(it,properties)==true}
+                    "!" -> evaluate(args[0],properties)!=true
+                    else -> error("Unexpected filter: $value")
+                }
+            }
+            val urban=mapOf("class" to "path","subclass" to "footway")
+            assertEquals(true,evaluate(foot.getValue("filter"),urban))
+            assertEquals(false,evaluate(layer("basemap-paths").getValue("filter"),urban))
+            for(type in listOf("path","track")) {
+                val properties=mapOf("class" to type,"subclass" to type)
+                assertEquals(false,evaluate(foot.getValue("filter"),properties))
+                assertEquals(true,evaluate(layer("basemap-${if(type=="track")"tracks" else "paths"}").getValue("filter"),properties))
+            }
+            val paint=foot.getValue("paint").jsonObject
+            assertEquals(.5,paint.getValue("line-opacity").jsonPrimitive.double,0.0)
+            assertEquals(com.programmesport.map.VectorBasemapStyle.palette(dark).road,paint.getValue("line-color").jsonPrimitive.content)
+            assertEquals(.6,paint.getValue("line-width").jsonArray[6].jsonPrimitive.double,0.0)
+            assertEquals(1.0,paint.getValue("line-width").jsonArray[8].jsonPrimitive.double,0.0)
+            assertTrue(layers.indexOf(foot)<layers.indexOf(layer("basemap-secondary-roads")))
+        }
+    }
+
     @Test fun labelsYieldToTheActualPositionRouteAndMeasuredSourcesWithoutChangingTheirPaint() {
         for(dark in listOf(false,true)) {
             val doc=Codec.json.parseToJsonElement(routeMapStyle(listOf(MapLayer.OSM),route,emptyList(),a,null,
