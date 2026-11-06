@@ -236,7 +236,7 @@ private fun Orb(state: OrbState, motion: Boolean, modifier: Modifier, quick: Lis
  * ressort ; un halo braise les relie. Toucher une bulle l'exécute, toucher ailleurs referme. Sans animation : en place.
  */
 @Composable
-private fun RadialMenu(quick: List<QuickAction2027>, motion: Boolean, pick: (QuickAction2027) -> Unit) {
+internal fun RadialMenu(quick: List<QuickAction2027>, motion: Boolean, pick: (QuickAction2027) -> Unit) {
     val u = universe(Universe.TRAINING)
     val n = quick.size
     val radius = 118.dp
@@ -245,7 +245,9 @@ private fun RadialMenu(quick: List<QuickAction2027>, motion: Boolean, pick: (Qui
     Box(Modifier.size(radius * 2 + 96.dp).testTag("orb-radial"), contentAlignment = Alignment.Center) {
         Canvas(Modifier.matchParentSize()) {
             val r = size.minDimension / 2 * halo.value
-            drawCircle(Brush.radialGradient(listOf(u.hero[1].copy(alpha = .38f), u.hero[2].copy(alpha = .12f), Color.Transparent), center, r), r, center)
+            if (r.isFinite() && r > 0f) {
+                drawCircle(Brush.radialGradient(listOf(u.hero[1].copy(alpha = .38f), u.hero[2].copy(alpha = .12f), Color.Transparent), center, r), r, center)
+            }
         }
         quick.forEachIndexed { i, a ->
             val k = remember { Animatable(if (motion) 0f else 1f) }
