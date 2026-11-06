@@ -82,6 +82,8 @@ def inspect(text):
     require(':app-ui:testDebugUnitTest' in delta and "'-PrequireSamsungSdk=true'" in delta, 'samsung-delta-task')
     require(all(task not in delta for task in MODULE_TASKS if task != ':app-ui:testDebugUnitTest'), 'no-second-full-campaign')
     for proof in ('app-ui/src/samsungTest/kotlin', 'connectors/src/samsungHealthTest/kotlin',
+                  'com.programmesport.adaptive.HealthSyncReadablePageTest', 'D57_CAPTURES_DIR',
+                  'Incomplete synthetic D57 captures', 'preview-synthetic-review/d57/*.png',
                   "command.extend(['--tests', selector])", 'seen != set(selectors)',
                   "scope='samsung-delta'", "sdkMode='officialSamsung'",
                   "'build/reports/ci/samsung-delta/result.json'", "modules={'app-ui': counts}",

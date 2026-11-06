@@ -79,25 +79,31 @@ class PreviewPipelineTests(unittest.TestCase):
             with self.subTest(mode=mode):
                 self.reject(command, "'tools/ci_gradle_watch.py', '--mode', '" + mode + "'")
 
-    def test_real_workflow_delta_script_selects_only_samsung_and_checks_every_suite(self):
+    def test_real_workflow_delta_script_checks_samsung_and_the_requested_synthetic_views(self):
         from check_ci_supply_chain import run_scripts
         shell = textwrap.dedent(next(s for s in run_scripts(self.text) if "<<'PY_DELTA'" in s))
         script = shell.split("<<'PY_DELTA'\n", 1)[1].rsplit('\nPY_DELTA', 1)[0]
-        for omit_suite in (False, True):
-            with self.subTest(omit_suite=omit_suite), tempfile.TemporaryDirectory() as directory:
+        for omit_suite, omit_capture, empty_capture, omit_sdk in (
+                (False, False, False, False), (True, False, False, False),
+                (False, True, False, False), (False, False, True, False), (False, False, False, True)):
+            with self.subTest(omit_suite=omit_suite, omit_capture=omit_capture,
+                              empty_capture=empty_capture), tempfile.TemporaryDirectory() as directory:
                 root = Path(directory)
                 for source, name in (('app-ui/src/samsungTest/kotlin', 'FirstTest'),
                                      ('connectors/src/samsungHealthTest/kotlin', 'SecondTest')):
+                    if omit_sdk:
+                        continue
                     path = root / source / (name + '.kt')
                     path.parent.mkdir(parents=True)
                     path.write_text('package synthetic\nclass ' + name + ' { @Test fun check() {} }\n')
                 env = dict(GITHUB_SHA='a'*40, GITHUB_RUN_ID='123', GITHUB_RUN_ATTEMPT='1',
-                           GITHUB_OUTPUT=str(root/'output'))
+                           GITHUB_OUTPUT=str(root/'output'), D57_CAPTURES_DIR=str(root/'captures'))
                 def execute_delta(command, check):
                     self.assertTrue(check)
                     self.assertIn('-PrequireSamsungSdk=true', command)
                     selected = [command[i+1] for i, arg in enumerate(command) if arg == '--tests']
-                    self.assertEqual(['synthetic.FirstTest', 'synthetic.SecondTest'], selected)
+                    self.assertEqual(['synthetic.FirstTest', 'synthetic.SecondTest',
+                                      'com.programmesport.adaptive.HealthSyncReadablePageTest'], selected)
                     xml = root/'app-ui/build/test-results/testDebugUnitTest'
                     xml.mkdir(parents=True)
                     for name in selected[:1] if omit_suite else selected:
@@ -106,13 +112,22 @@ class PreviewPipelineTests(unittest.TestCase):
                     observation = root/'build/reports/ci/samsung-delta/result.json'
                     observation.parent.mkdir(parents=True)
                     observation.write_text('{}')
+                    captures = root/'captures'
+                    captures.mkdir()
+                    for state in ('current', 'late', 'review', 'stopped', 'page'):
+                        for theme in ('light', 'dark'):
+                            if omit_capture and (state, theme) == ('page', 'dark'):
+                                continue
+                            (captures/('synthetic-jvm-d57-'+state+'-'+theme+'.png')).write_bytes(
+                                b'' if empty_capture and (state, theme) == ('page', 'dark') else
+                                b'SYNTHETIC fixture: artifact boundary only, not an image qualification')
                 previous = os.getcwd()
                 try:
                     os.chdir(root)
                     with patch.dict(os.environ, env), patch.object(subprocess, 'run', side_effect=execute_delta), \
                             patch.object(subprocess, 'check_output', return_value=''):
-                        if omit_suite:
-                            with self.assertRaisesRegex(ValueError, 'Incomplete'):
+                        if omit_suite or omit_capture or empty_capture or omit_sdk:
+                            with self.assertRaisesRegex(ValueError, 'Missing' if omit_sdk else 'Incomplete'):
                                 exec(compile(script, 'workflow-samsung-delta', 'exec'), {})
                         else:
                             exec(compile(script, 'workflow-samsung-delta', 'exec'), {})
@@ -121,7 +136,7 @@ class PreviewPipelineTests(unittest.TestCase):
                             report = json.loads(output.removeprefix('report='))
                             self.assertEqual('samsung-delta', report['scope'])
                             self.assertEqual('officialSamsung', report['sdkMode'])
-                            self.assertEqual(2, report['modules']['app-ui']['tests'])
+                            self.assertEqual(3, report['modules']['app-ui']['tests'])
                             self.assertEqual('a'*40, report['sourceCommit'])
                 finally:
                     os.chdir(previous)

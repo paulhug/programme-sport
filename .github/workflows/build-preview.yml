@@ -421,6 +421,8 @@ jobs:
       - name: Attester les tests Samsung ajoutés après le Full local D-56
         id: receipt
         shell: bash
+        env:
+          D57_CAPTURES_DIR: ${{ runner.temp }}/preview-synthetic-review/d57
         run: |
           set -euo pipefail
           python3 - <<'PY_DELTA'
@@ -437,6 +439,10 @@ jobs:
                   if not package or not re.search(r'\bclass\s+' + re.escape(path.stem) + r'\b', text):
                       raise ValueError('Unrecognized Samsung test class: ' + str(path))
                   selectors.append(package[1] + '.' + path.stem)
+          if not selectors:
+              raise ValueError('Missing Samsung delta selection')
+          # One post-Full UI case publishes the requested, explicitly synthetic D-57 views.
+          selectors.append('com.programmesport.adaptive.HealthSyncReadablePageTest')
           if not selectors or len(selectors) != len(set(selectors)):
               raise ValueError('Missing or duplicate Samsung delta selection')
           command = [sys.executable, 'tools/ci_gradle_watch.py', '--mode', 'samsung-delta',
@@ -447,6 +453,12 @@ jobs:
           for selector in selectors:
               command.extend(['--tests', selector])
           subprocess.run(command, check=True)
+          expected_captures = {'synthetic-jvm-d57-' + state + '-' + theme + '.png'
+                               for state in ('current', 'late', 'review', 'stopped', 'page')
+                               for theme in ('light', 'dark')}
+          captures = list(Path(os.environ['D57_CAPTURES_DIR']).glob('*.png'))
+          if {p.name for p in captures} != expected_captures or any(p.stat().st_size == 0 for p in captures):
+              raise ValueError('Incomplete synthetic D57 captures')
           counts = dict.fromkeys(('tests', 'failures', 'errors', 'skipped'), 0)
           seen = set()
           for path in Path('app-ui/build/test-results/testDebugUnitTest').glob('TEST-*.xml'):
@@ -486,6 +498,7 @@ jobs:
             app-ui/build/screenshots/empty-*
             app-ui/build/screenshots/grid/**
             ${{ runner.temp }}/preview-synthetic-review/candidate3d/**
+            ${{ runner.temp }}/preview-synthetic-review/d57/*.png
 
       - name: Effacer le SDK éphémère
         if: always()

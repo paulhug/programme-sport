@@ -67,7 +67,7 @@
   "screens_with_states": [],
   "beta_deferred_selected_source": {
     "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/Health2027.kt",
-    "source_sha256": "773cb0e41a6415d8f1181ab384a1f64b608e0f4c5b6daa1468864db02871785f",
+    "source_sha256": "570df90d51a6e6a0152430fce5e96374ed7289e983eda8c97a87fbd2929f814d",
     "line": 542,
     "reason": "Réserve accessibilité non bloquante reportée après la bêta : la pastille déjà sélectionnée annonce une action redondante sans effet. Les autres sources restent ouvrables. Aucun défaut produit corrigé par cette admission.",
     "basis": "Priorité propriétaire pré-bêta : conserver le code Experience approuvé et reporter le perfectionnement non bloquant. Décision technique Codex, pas un nouveau visa Claude."
@@ -75,8 +75,8 @@
   "d56_v2_motion": [
     {
       "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/Ask2027.kt",
-      "source_sha256": "08eaddb65b9f20e9c66f6a4ec5581051bac09ad1435216da76883e8770ca5723",
-      "line": 216,
+      "source_sha256": "1f708083eb2c3238791c7f36fa9a5690685df43c4c6afd588aedf4245feb2d30",
+      "line": 221,
       "primitive": "AnimatedVisibility",
       "reason": "D-56, V2 : transition Compose déjà soumise au réglage système ; seul l’appel explicite à l’interrupteur commun est différé.",
       "basis": "Décision explicite de Claude : conserver la source 721 et nommer ces quatre exceptions, sans modifier le code de production.",
@@ -84,8 +84,8 @@
     },
     {
       "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/Brief2027.kt",
-      "source_sha256": "c79a0ced5b7ef546f61d355f6ef14266bbc8b9b7605731ebaef73b1c40bd1d02",
-      "line": 157,
+      "source_sha256": "525084784cbaad60e7696080bb5f5c4e35717438dba168f6c149aba8b906cd13",
+      "line": 153,
       "primitive": "AnimatedVisibility",
       "reason": "D-56, V2 : transition Compose déjà soumise au réglage système ; seul l’appel explicite à l’interrupteur commun est différé.",
       "basis": "Décision explicite de Claude : conserver la source 721 et nommer ces quatre exceptions, sans modifier le code de production.",
