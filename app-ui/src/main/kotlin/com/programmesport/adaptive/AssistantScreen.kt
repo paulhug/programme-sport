@@ -289,6 +289,8 @@ private fun AssistantScreenWithSwitch(
     }
 
     fun perform(action: AssistantAction, turn: AssistantTurn) {
+        // A queued receipt action still belongs to its rendered thread after the VM switches.
+        if (conversation != vm.assistantConversation.value || turn.conversation != conversation) return
         when (action.kind) {
             AssistantActions.REVIEW -> openReview(turn)
             AssistantActions.ASK -> send(action.target ?: action.label)
