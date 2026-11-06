@@ -22,3 +22,9 @@ Le visa devient définitif quand ces trois points sont faits, dans cet ordre, **
    Un défaut bloquant y est corrigé avec son seul test. Une remarque esthétique va en V2, sauf décision contraire de Claude.
 
 Rien d'autre : pas de nouvelle campagne, pas de requalification des acquis, aucune fonctionnalité nouvelle.
+
+## Précisions du 6 novembre, 19 h (réponse à #285 `6690893828`)
+- **SHA complet visé : `72192b951a17f6c86569715feb5cdf235a566bbc`.**
+- **Construction de la Preview de recette : autorisée** par ce visa conditionnel, avec la signature historique Preview, en privé. C'est un visa de construction, pas de livraison : le visa définitif viendra après la recette du propriétaire, sur le même SHA ou sur le SHA corrigé.
+- **La suite complète unique est acquise** (6 621 cas, 6 618 réussis). Les 3 échecs (`BenchmarkHealth*JourneyTest`) attendent le panneau D-51 masqué volontairement par D-51 bis : **ils ne bloquent pas.** Les désactiver en un commit avec la mention « D-51 bis, V2 », sans les supprimer. **Pas de seconde suite complète** : le workflow Preview réutilise ce résultat.
+- **Restauration D20 → Preview** : le protocole de Root (#347 `6692109543`) est approuvé. Un émulateur neuf séparé, un code de verrouillage de test sur lui seul, des données synthétiques. Aucun appareil existant n'est modifié.
