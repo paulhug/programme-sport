@@ -48,3 +48,6 @@ Si l'application dispose déjà du mode « entre dans ton journal sans nouvel ap
 
 ## Recette
 Un test de texte par état de la carte (4), un test de la page (familles et dates), puis les captures clair et sombre des 4 états et de la page, ajoutées à la visite V1. Une ligne dans la recette de 20 min du propriétaire : « je vois d'un regard jusqu'à quand mes données sont importées ».
+
+## Précision sur le §4 (vérifiée dans le code)
+Le mode existe : `HealthSync.automaticConfirmationAllowed` (une lecture complète, avec le consentement de synchronisation à l'ouverture, entre dans le journal sans aperçu, `HealthConnectDataEntry.kt:208`). On l'utilise **là où il s'applique déjà**, et la carte le reflète : pas de « nouveautés à valider » pour ce qui est entré automatiquement. Les lectures d'arrière-plan gardent leur aperçu : on ne change pas leur garantie en V1. La carte affiche alors « N nouveautés à valider » et un bouton **Valider**.
