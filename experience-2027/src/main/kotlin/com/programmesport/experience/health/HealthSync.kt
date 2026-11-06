@@ -182,10 +182,14 @@ object HealthSync {
             f.categories.map { SyncFamilyResult(it.titleFr, it.titleFr, null, it.granted, false) },
             pending = f.pending, problemFr = f.error, automatic = f.autoEnabled, journalKnown = false)
         val problems = r.families.filter { it.wanted && (it.reasonFr != null || it.authorized == false || !it.complete) }
-        val waiting = r.pending > 0 || f.pending > 0 || f.manualReview
-        val stopped = !f.autoEnabled && !r.automatic && f.openingSync.isEmpty()
+        val waiting = r.pending > 0 || f.pending > 0 || f.manualReview ||
+            f.autoStatus in setOf(HealthAutoStatus.PREVIEW_READY, HealthAutoStatus.NEEDS_REVIEW)
+        val running = f.readingNow || f.autoStatus == HealthAutoStatus.READING
+        val stopped = !f.autoEnabled && !r.automatic && f.openingSync.isEmpty() && !running
+        val attemptIncomplete = f.autoEnabled && !running && !waiting && f.lastAttempt != null &&
+            (f.lastSuccess == null || f.lastAttempt - f.lastSuccess > 60_000)
         val bad = r.problemFr != null || problems.any { it.reasonFr != null } ||
-            (!stopped && problems.isNotEmpty()) ||
+            (!stopped && problems.isNotEmpty()) || attemptIncomplete ||
             f.autoStatus in setOf(HealthAutoStatus.RETRY, HealthAutoStatus.INTERRUPTED, HealthAutoStatus.UNAVAILABLE, HealthAutoStatus.PERMISSION_REQUIRED) ||
             (r.synchronizedAt != null && f.now - r.synchronizedAt > STALE_AFTER_MS)
         val state = when {
@@ -195,10 +199,19 @@ object HealthSync {
             f.readingNow || f.autoStatus == HealthAutoStatus.READING || r.synchronizedAt == null -> SyncResultState.LATE
             else -> SyncResultState.CURRENT
         }
-        val reason = r.problemFr ?: problems.mapNotNull { family ->
-            (family.reasonFr ?: if (family.authorized == false) "non autorisé" else "lecture incomplète, reprise automatique")
+        val familyReason = problems.map { family ->
+            (family.reasonFr ?: if (family.authorized == false) "non autorisé" else "à synchroniser")
                 .let { "${family.titleFr} : $it" }
         }.distinct().joinToString(" ; ").takeIf { it.isNotEmpty() }
+        val globalReason = when {
+            f.autoStatus == HealthAutoStatus.PERMISSION_REQUIRED -> "Autorisations Health Connect à vérifier"
+            f.autoStatus == HealthAutoStatus.UNAVAILABLE -> "Health Connect ne répond pas"
+            f.autoStatus in setOf(HealthAutoStatus.RETRY, HealthAutoStatus.INTERRUPTED) -> "Synchronisation Health Connect interrompue, réessaie"
+            attemptIncomplete -> "La dernière tentative Health Connect n'a pas abouti"
+            r.synchronizedAt != null && f.now - r.synchronizedAt > STALE_AFTER_MS -> "Dernière synchronisation ancienne, réessaie"
+            else -> null
+        }
+        val reason = listOfNotNull(r.problemFr, globalReason, familyReason).distinct().joinToString(" ; ").takeIf { it.isNotEmpty() }
         val title = when (state) {
             SyncResultState.CURRENT -> "À jour · Tout est synchronisé"
             SyncResultState.REVIEW -> maxOf(r.pending, f.pending).let { count ->
@@ -221,7 +234,7 @@ object HealthSync {
         return SyncResult(state, when (state) {
             SyncResultState.CURRENT -> SyncTone.OK
             SyncResultState.REVIEW -> SyncTone.ACTION
-            SyncResultState.LATE -> SyncTone.PROBLEM
+            SyncResultState.LATE -> if (running) SyncTone.BUSY else SyncTone.PROBLEM
             SyncResultState.STOPPED -> SyncTone.OFF
         }, title, r.latestAt?.let { "Données ${untilFr(it, f.now, f.zone)}" }
             ?: if (r.journalKnown) "Aucune donnée importée" else "Date des données indisponible",
@@ -229,7 +242,7 @@ object HealthSync {
             r.families.map { family -> family to when {
                 !family.wanted -> "désactivée dans les réglages avancés" + (family.latestAt?.let { " · ${untilFr(it, f.now, f.zone)}" } ?: "")
                 family.authorized == false -> "non autorisé" + (family.latestAt?.let { " · ${untilFr(it, f.now, f.zone)}" } ?: "")
-                family.reasonFr != null || !family.complete -> "⚠ ${family.reasonFr ?: "lecture incomplète, reprise automatique"}" +
+                family.reasonFr != null || !family.complete -> "⚠ ${family.reasonFr ?: "à synchroniser"}" +
                     (family.latestAt?.let { " · ${untilFr(it, f.now, f.zone)}" } ?: "")
                 else -> "✓ " + (family.latestAt?.let { untilFr(it, f.now, f.zone) } ?: "aucune donnée reçue")
             } })
