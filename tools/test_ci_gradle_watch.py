@@ -260,4 +260,82 @@ class D56ReceiptReuseTests(unittest.TestCase):
         with self.assertRaises(ValueError): receipts.reuse_report(self.review,delta,self.env)
 
 
+    def cancelled_d51_review(self):
+        review=copy.deepcopy(self.review)
+        source='72192b951a17f6c86569715feb5cdf235a566bbc'
+        review['reviewed_source_sha']=source
+        full=review['delivery_conditions'][0]['evidence']
+        full['sourceCommit']=source
+        # Counts match the completed original nine-module XML aggregate; hashes/time
+        # remain synthetic, so this fixture is never a received operator attestation.
+        totals={'domain-model':121,'engine-core':2606,'content':6,'experience-2027':634,
+                'exercise-visual-2027':178,'editorial-2027':40,'connectors':214,'data-local':46,'app-ui':2776}
+        full['modules']={name:dict(tests=count,failures=3 if name=='app-ui' else 0,errors=0,skipped=0)
+                         for name,count in totals.items()}
+        full['tests']=6621
+        names=[
+            'BenchmarkHealthAccessibilityJourneyTest#ambiguousCoursesLeaveManualResultReachableAndPreservedAtLargeDark360',
+            'BenchmarkHealthJourneyTest#lateMeasuresRequireAnExplicitUseAndNeverReplaceManualOrCorrectedInput',
+            'BenchmarkHealthPersistenceJourneyTest#explicitlyConfirmedFractionalHealthDistanceSurvivesRealJournalCloseAndReopen']
+        full['nonblockingFailures']=[{'test':'com.programmesport.adaptive.'+name,
+                                     'classification':'cancelled_D51_test_expectation'} for name in names]
+        full['observation'].update(gateComplete=False,cause='assertion-failure',exitCode=1,
+            firstFailure={'kind':'end','test':full['nonblockingFailures'][0]['test'],'result':'FAILURE',
+                          'exceptions':['java.lang.AssertionError'],'task':':app-ui:testDebugUnitTest','time':0})
+        full['rawSha256']={'observation':'c'*64,'log':'e'*64}
+        return review
+
+    def test_exact_cancelled_d51_expectations_are_admitted_without_turning_the_raw_full_green(self):
+        review=self.cancelled_d51_review();before=copy.deepcopy(review)
+        result=receipts.reuse_report(review,self.delta,self.env)
+        full=result['fullLocal']
+        self.assertEqual(before,review)
+        self.assertEqual(before['delivery_conditions'][0]['evidence'],full)
+        self.assertEqual(3,full['modules']['app-ui']['failures'])
+        self.assertEqual(1,full['observation']['exitCode'])
+        self.assertEqual('assertion-failure',full['observation']['cause'])
+        self.assertIsNone(full['observation']['sourceCommit'])
+        with self.assertRaises(ValueError): validate(full,self.env)
+
+    def test_d51_classification_is_not_an_open_exception_for_other_sources_or_failures(self):
+        for change in ('fourth','unknown','duplicate','classification','source','sdk','missingClassification',
+                       'otherModule','error','skip','fourFailures','wrongFirst','wrongExit','wrongCause',
+                       'unfinished','interruption','observedSource','greenGate','missingLog'):
+            review=self.cancelled_d51_review();full=review['delivery_conditions'][0]['evidence']
+            if change=='fourth': full['nonblockingFailures'].append({'test':'other','classification':'cancelled_D51_test_expectation'})
+            elif change=='unknown': full['nonblockingFailures'][1]['test']='other'
+            elif change=='duplicate': full['nonblockingFailures'][1]=full['nonblockingFailures'][0]
+            elif change=='classification': full['nonblockingFailures'][1]['classification']='environment'
+            elif change=='source': full['sourceCommit']=review['reviewed_source_sha']='b'*40
+            elif change=='sdk': full['sdkMode']='officialSamsung'
+            elif change=='missingClassification': del full['nonblockingFailures']
+            elif change=='otherModule': full['modules']['content']['failures']=1
+            elif change=='error': full['modules']['app-ui']['errors']=1
+            elif change=='skip': full['modules']['app-ui']['skipped']=1
+            elif change=='fourFailures': full['modules']['app-ui']['failures']=4
+            elif change=='wrongFirst': full['observation']['firstFailure']['test']='other'
+            elif change=='wrongExit': full['observation']['exitCode']=2
+            elif change=='wrongCause': full['observation']['cause']='test-failure'
+            elif change=='unfinished': full['observation']['unfinishedTests']=[{}]
+            elif change=='interruption': full['observation']['interruption']='timeout'
+            elif change=='observedSource': full['observation']['sourceCommit']=full['sourceCommit']
+            elif change=='greenGate': full['observation']['gateComplete']=True
+            elif change=='missingLog': full['rawSha256']={'observation':'c'*64,'summary':'d'*64}
+            with self.subTest(change=change),self.assertRaises(ValueError): receipts.reuse_report(review,self.delta,self.env)
+
+
+    def test_cancelled_d51_cli_reports_raw_failure_without_rewriting_it(self):
+        review=self.cancelled_d51_review()
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory);path=root/'claude-review.json';path.write_text(json.dumps(review))
+            result=subprocess.run([sys.executable,str(ROOT/'tools/preview_test_receipt.py'),
+                                   'import-d56','--review',str(path)],cwd=root,
+                                  env={**os.environ,**self.env,'TEST_REPORT':json.dumps(self.delta)},capture_output=True)
+            self.assertEqual(0,result.returncode,result.stderr)
+            self.assertIn(b'Full remains FAILED: 3 failures, exitCode=1, cause=assertion-failure',result.stdout)
+            report=json.loads((root/'build/beta/test-summary.json').read_text())
+            self.assertEqual(review['delivery_conditions'][0]['evidence'],report['fullLocal'])
+            self.assertEqual(review,json.loads(path.read_text()))
+
+
 if __name__=='__main__': unittest.main()

@@ -16,6 +16,13 @@ MODULES = ('domain-model', 'engine-core', 'content', 'experience-2027',
            'exercise-visual-2027', 'editorial-2027', 'connectors', 'data-local', 'app-ui')
 COUNTS = ('tests', 'failures', 'errors', 'skipped')
 REPORT = Path('build/beta/test-summary.json')
+D51_SOURCE = '72192b951a17f6c86569715feb5cdf235a566bbc'
+D51_TESTS = (
+    'com.programmesport.adaptive.BenchmarkHealthAccessibilityJourneyTest#ambiguousCoursesLeaveManualResultReachableAndPreservedAtLargeDark360',
+    'com.programmesport.adaptive.BenchmarkHealthJourneyTest#lateMeasuresRequireAnExplicitUseAndNeverReplaceManualOrCorrectedInput',
+    'com.programmesport.adaptive.BenchmarkHealthPersistenceJourneyTest#explicitlyConfirmedFractionalHealthDistanceSurvivesRealJournalCloseAndReopen',
+)
+
 
 
 def validate(data, env):
@@ -48,7 +55,7 @@ def export_report(data, env):
     return json.dumps(receipt, ensure_ascii=True, separators=(',', ':'))
 
 
-def _reuse_counts(data, modules):
+def _reuse_counts(data, modules, cancelled_d51=False):
     if not isinstance(data.get('modules'), dict) or set(data['modules']) != set(modules):
         raise ValueError('Incomplete or unexpected test modules')
     total = 0
@@ -56,7 +63,8 @@ def _reuse_counts(data, modules):
         counts = data['modules'][name]
         if not isinstance(counts, dict) or any(type(counts.get(k)) is not int or counts[k] < 0 for k in COUNTS):
             raise ValueError('Invalid test counts: ' + name)
-        if not counts['tests'] or any(counts[k] for k in COUNTS[1:]):
+        expected_failures = 3 if cancelled_d51 and name == 'app-ui' else 0
+        if not counts['tests'] or counts['failures'] != expected_failures or counts['errors'] or counts['skipped']:
             raise ValueError('Failed, skipped or absent test evidence: ' + name)
         total += counts['tests']
     if type(data.get('tests')) is not int or data['tests'] != total:
@@ -78,6 +86,33 @@ def _reuse_observation(observation, source, run, attempt, scopes, local=False):
             continue
         if observation.get(key) != expected:
             raise ValueError('Observation provenance mismatch: ' + key)
+
+
+def _cancelled_d51(full):
+    classified = full.get('nonblockingFailures', [])
+    if classified == []:
+        return False
+    if (not isinstance(classified, list) or len(classified) != 3 or
+            any(not isinstance(row, dict) or set(row) != {'test','classification'} or
+                row.get('classification') != 'cancelled_D51_test_expectation' or
+                row.get('test') not in D51_TESTS for row in classified) or
+            {row['test'] for row in classified} != set(D51_TESTS) or full['sourceCommit'] != D51_SOURCE):
+        raise ValueError('Only the three explicitly classified cancelled D51 expectations on source721 are admissible')
+    if full.get('tests') != 6621 or full.get('modules', {}).get('app-ui', {}).get('tests') != 2776:
+        raise ValueError('Original source721 Full counts differ')
+    observation = full.get('observation')
+    first = observation.get('firstFailure') if isinstance(observation, dict) else None
+    if (not isinstance(observation, dict) or observation.get('scope') != 'full' or
+            observation.get('gateComplete') is not False or observation.get('cause') != 'assertion-failure' or
+            type(observation.get('exitCode')) is not int or observation['exitCode'] != 1 or
+            'interruption' not in observation or observation['interruption'] is not None or
+            observation.get('unfinishedTests') != [] or
+            any(key not in observation or observation[key] is not None for key in ('sourceCommit','runId','runAttempt')) or
+            not isinstance(first, dict) or first.get('test') != D51_TESTS[0] or first.get('kind') != 'end' or
+            first.get('result') != 'FAILURE' or first.get('task') != ':app-ui:testDebugUnitTest' or
+            first.get('exceptions') != ['java.lang.AssertionError']):
+        raise ValueError('Original failed source721 observation must remain unchanged')
+    return True
 
 
 def reuse_report(review, delta, env):
@@ -103,11 +138,14 @@ def reuse_report(review, delta, env):
             full.get('sourceDirty') is not False or full.get('sdkMode') != 'withoutSamsung' or
             'runId' not in full or 'runAttempt' not in full or full['runId'] is not None or full['runAttempt'] is not None):
         raise ValueError('Original local Full provenance differs')
+    cancelled_d51 = _cancelled_d51(full)
     hashes = full.get('rawSha256')
-    if not isinstance(hashes, dict) or any(not isinstance(hashes.get(k), str) or not re.fullmatch('[0-9a-f]{64}', hashes[k]) for k in ('observation','summary')):
-        raise ValueError('Original raw observation and summary hashes required')
-    _reuse_counts(full, MODULES)
-    _reuse_observation(full.get('observation'), source, None, None, ('full',), local=True)
+    required_hashes = ('observation','log') if cancelled_d51 else ('observation','summary')
+    if not isinstance(hashes, dict) or set(hashes) != set(required_hashes) or any(not isinstance(hashes.get(k), str) or not re.fullmatch('[0-9a-f]{64}', hashes[k]) for k in required_hashes):
+        raise ValueError('Original raw observation and summary/log hashes required')
+    _reuse_counts(full, MODULES, cancelled_d51=cancelled_d51)
+    if not cancelled_d51:
+        _reuse_observation(full.get('observation'), source, None, None, ('full',), local=True)
     consumer = {key: env.get(variable) for key, variable in
                 (('sourceCommit','GITHUB_SHA'),('runId','GITHUB_RUN_ID'),('runAttempt','GITHUB_RUN_ATTEMPT'))}
     if (not isinstance(consumer['sourceCommit'], str) or not re.fullmatch('[0-9a-f]{40}',consumer['sourceCommit']) or
@@ -149,7 +187,10 @@ def main():
             data = reuse_report(json.loads(args.review.read_text()), json.loads(os.environ['TEST_REPORT']), os.environ)
             REPORT.parent.mkdir(parents=True, exist_ok=True)
             REPORT.write_text(json.dumps(data, indent=2) + '\n')
-            print('Original local Full and separate official Samsung delta verified; consumer recorded independently.')
+            if data['fullLocal'].get('nonblockingFailures'):
+                print('D56 recipe admission only: original local Full remains FAILED: 3 failures, exitCode=1, cause=assertion-failure; three exact cancelled_D51_test_expectation cases classified by Root. Samsung delta and consumer remain separate.')
+            else:
+                print('Original local Full and separate official Samsung delta verified; consumer recorded independently.')
         else:
             raise ValueError('Expected export, import or import-d56')
     except (KeyError, ValueError, OSError) as error:
