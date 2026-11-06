@@ -645,6 +645,32 @@ class SourceBindingTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'D58_ORIGINAL_DOCUMENT_BYTES'):
             self.d58_verify(fixture, {**fixture['pins'], 'source': changed})
 
+    def test_qualified_visit_and_d57_snapshots_cannot_disappear_by_full_rollback(self):
+        base, documents, pins = self.visit_fixture()
+        for path in gate.D56_VISIT_PATHS:
+            target = self.root / path
+            if path in gate.D56_VISIT_PRODUCT_PATHS:
+                target.write_bytes(subprocess.check_output(['git', '-C', str(self.root), 'show', base + ':' + path]))
+            else:
+                target.unlink()
+        self.commit()
+        changed = self.git('diff', '--name-only', self.reviewed, 'HEAD').splitlines()
+        self.assertFalse(set(changed) & gate.D56_VISIT_PATHS)
+        with patch.object(gate, 'D56_VISIT_BASE_SOURCE', base), \
+                patch.object(gate, 'D56_VISIT_DOCUMENT_COMMIT', base), \
+                patch.object(gate, 'D56_VISIT_DOCUMENTS', documents), \
+                patch.object(gate, 'D56_VISIT_FIX', pins), self.assertRaises(ValueError):
+            gate.verify_d56_visit_correction(self.root, self.reviewed, self.git('rev-parse', 'HEAD'), changed)
+        base, pins = self.d57_fixture()
+        for path in gate.D57_PATHS:
+            (self.root / path).unlink()
+        self.commit()
+        changed = self.git('diff', '--name-only', self.reviewed, 'HEAD').splitlines()
+        self.assertFalse(set(changed) & gate.D57_PATHS)
+        with patch.object(gate, 'D57_BASE_SOURCE', base), patch.object(gate, 'D57_FIX', pins), \
+                self.assertRaises(ValueError):
+            gate.verify_d57_correction(self.root, self.reviewed, self.git('rev-parse', 'HEAD'), changed)
+
     def test_d57_synthetic_captures_are_ten_literal_metadata_paths_only(self):
         expected = {'docs/evidence/d57-readable/synthetic-jvm-d57-' + state + '-' + theme + '.png'
                     for state in ('current', 'late', 'review', 'stopped', 'page') for theme in ('light', 'dark')}

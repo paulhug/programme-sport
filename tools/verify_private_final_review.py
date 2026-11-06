@@ -402,10 +402,21 @@ def verify_d56_visit_documents(root, source):
                 "D56_VISIT_ORIGINAL_DOCUMENT_BYTES_REQUIRED")
 
 
+def qualified_snapshot_is_ancestor(root, pins, consumer):
+    # An already-qualified snapshot cannot evade its checks by rolling every path
+    # back to the older reviewed source, making that source's diff empty again.
+    source = pins.get('source') if isinstance(pins, dict) else None
+    if not isinstance(source, str) or not re.fullmatch('[0-9a-f]{40}', source):
+        return False
+    return subprocess.run(['git', '-C', str(root), 'merge-base', '--is-ancestor', source, consumer],
+                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode == 0
+
+
 def verify_d56_visit_correction(root, reviewed, expected_source, changed, overlay=None):
     # The original radial correction remains independently guarded, including when
     # Shell is also part of the later text snapshot. No qualification is inferred here.
-    if not (set(changed) & (D56_VISIT_PATHS - {D56_RADIAL_SHELL})):
+    if not (set(changed) & (D56_VISIT_PATHS - {D56_RADIAL_SHELL}) or
+            qualified_snapshot_is_ancestor(root, D56_VISIT_FIX, expected_source)):
         return
     pins = D56_VISIT_FIX
     require(isinstance(pins, dict) and set(pins) == {'source', 'files'} and
@@ -441,7 +452,7 @@ def verify_d56_visit_correction(root, reviewed, expected_source, changed, overla
 
 
 def verify_d57_correction(root, reviewed, expected_source, changed, overlay=None):
-    if not (set(changed) & D57_PATHS):
+    if not (set(changed) & D57_PATHS or qualified_snapshot_is_ancestor(root, D57_FIX, expected_source)):
         return
     pins = D57_FIX
     require(isinstance(pins, dict) and set(pins) == {'source', 'files'} and
@@ -480,7 +491,7 @@ def d58_consumer_digest(overlay, path, original):
 
 
 def verify_d58_correction(root, reviewed, expected_source, changed):
-    if not (set(changed) & D58_PATHS):
+    if not (set(changed) & D58_PATHS or qualified_snapshot_is_ancestor(root, D58_FIX, expected_source)):
         return None
     delta = subprocess.check_output(['git', '-C', str(root), 'diff', '--name-only', '--no-renames',
                                     D58_BASE_SOURCE, expected_source], text=True).splitlines()
