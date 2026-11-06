@@ -821,9 +821,9 @@ class D56PreviewAcceptanceTest(unittest.TestCase):
         self.assertEqual(0, subprocess.run(['git', '-C', str(root), 'merge-base', '--is-ancestor',
                                             qualified, consumer], stdout=subprocess.DEVNULL).returncode)
 
-    def test_real_d58_authority_is_bound_to_the_received_jour_addendum(self):
+    def test_real_d58_authority_is_bound_to_the_received_outdoor_addendum(self):
         root = Path(__file__).resolve().parents[1]
-        self.assertEqual('4131d7ea82c20b3a7901c0221cdf34015027f8b1', gate.D58_DOCUMENT_COMMIT)
+        self.assertEqual('af1109ee480c9a51b475e82e36f8df06abfcf852', gate.D58_DOCUMENT_COMMIT)
         self.assertEqual({'docs/DECISION-CLAUDE-D58-TON-DE-LIVRAISON.md'}, set(gate.D58_DOCUMENTS))
         for path, digest in gate.D58_DOCUMENTS.items():
             self.assertEqual(digest, gate.d56_visit_digest(root, gate.D58_DOCUMENT_COMMIT, path))

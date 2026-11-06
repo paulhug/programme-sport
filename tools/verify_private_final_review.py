@@ -164,8 +164,8 @@ D57_CAPTURE_PATHS = frozenset({
     'docs/evidence/d57-readable/synthetic-jvm-d57-page-light.png',
     'docs/evidence/d57-readable/synthetic-jvm-d57-page-dark.png',
 })
-D58_DOCUMENT_COMMIT = '4131d7ea82c20b3a7901c0221cdf34015027f8b1'
-D58_DOCUMENTS = {'docs/DECISION-CLAUDE-D58-TON-DE-LIVRAISON.md': 'ad2a788570904681fc99edf9c6996995a8229dd90d15a64c6e35e6f5c6c29716'}
+D58_DOCUMENT_COMMIT = 'af1109ee480c9a51b475e82e36f8df06abfcf852'
+D58_DOCUMENTS = {'docs/DECISION-CLAUDE-D58-TON-DE-LIVRAISON.md': 'f0ea2b9272474fe9f9cb2c615899ead3e6ab73d0dccf83e3436ad34ae985e3a1'}
 D56_BODY_SHA256 = "67b7e2a253e2e8e0f601486cc8f96f24548ea2d5dc74f33001cc2357631a3041"
 D56_DOCUMENT = {
     "commit": "2c467e3856f2af9f02cef788576b7c7e9081fe21",
