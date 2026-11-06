@@ -20,8 +20,13 @@ ISSUE_URL = "https://api.github.com/repos/paulhug/programme-sport/issues/285"
 FINAL_PURPOSE = "final-private-delivery"
 D56_PURPOSE = "d56-preview-acceptance"
 D56_SOURCE = "72192b951a17f6c86569715feb5cdf235a566bbc"
-# Filled only after receipt of the genuine focused red/green result. None admits no fix.
-D56_RADIAL_FIX = None
+# Genuine focused native red/green received by Root; this does not relabel the Source S Full.
+D56_RADIAL_FIX = {
+    'source': '91869fcc0abfa6620825205153e533d3e7e67ee0',
+    'base_shell_sha256': 'f5b607885fd0fde52a71c5dabe33aa309c5b44d7007bc00043f62f865cc53ee2',
+    'shell_sha256': '17a99dc80eb9b795bc212e3cea9eda82cb4f8993566c963de120c81dbcc8c0db',
+    'test_sha256': 'b33b93e054f237dd75a1408e7fff3be5da20ef57e583bcc0884b28eb6a8f3b89',
+}
 D56_RADIAL_SHELL = "app-ui/src/main/kotlin/com/programmesport/adaptive/Shell2027.kt"
 D56_RADIAL_TEST = "app-ui/src/test/kotlin/com/programmesport/adaptive/RadialMenuFirstFrameTest.kt"
 D56_RADIAL_PATHS = frozenset({D56_RADIAL_SHELL, D56_RADIAL_TEST})
@@ -177,6 +182,15 @@ def verify_d56_radial_correction(root, reviewed, expected_source, changed):
         all(isinstance(pins.get(key), str) and re.fullmatch('[0-9a-f]{64}', pins[key])
             for key in ('base_shell_sha256', 'shell_sha256', 'test_sha256')),
         "D56_RADIAL_FIX_NOT_QUALIFIED")
+    qualified = pins['source']
+    kind = subprocess.run(['git', '-C', str(root), 'cat-file', '-t', qualified],
+                          stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+    require(kind.returncode == 0 and kind.stdout.strip() == b'commit',
+            "D56_RADIAL_QUALIFIED_COMMIT_REQUIRED")
+    for ancestor, descendant in ((reviewed, qualified), (qualified, expected_source)):
+        lineage = subprocess.run(['git', '-C', str(root), 'merge-base', '--is-ancestor', ancestor, descendant],
+                                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        require(lineage.returncode == 0, "D56_RADIAL_QUALIFIED_SOURCE_LINEAGE_DIFFERS")
 
     def entry(source, path):
         return subprocess.check_output(['git', '-C', str(root), 'ls-tree', source, '--', path])
@@ -192,6 +206,9 @@ def verify_d56_radial_correction(root, reviewed, expected_source, changed):
     require(not entry(reviewed, D56_RADIAL_TEST), "D56_RADIAL_TEST_MUST_BE_NEW")
     require(digest(reviewed, D56_RADIAL_SHELL) == pins['base_shell_sha256'],
             "D56_RADIAL_REVIEWED_SHELL_DIFFERS")
+    require(digest(qualified, D56_RADIAL_SHELL) == pins['shell_sha256'] and
+            digest(qualified, D56_RADIAL_TEST) == pins['test_sha256'],
+            "D56_RADIAL_QUALIFIED_BLOBS_DIFFER")
     require(digest(expected_source, D56_RADIAL_SHELL) == pins['shell_sha256'] and
             digest(expected_source, D56_RADIAL_TEST) == pins['test_sha256'],
             "D56_RADIAL_ONLY_EXACT_QUALIFIED_BLOBS_ALLOWED")

@@ -167,6 +167,37 @@ class SourceBindingTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 self.verify(purpose=gate.D56_PURPOSE)
 
+    def test_radial_qualified_source_must_exist_on_the_reviewed_consumer_lineage(self):
+        *_, pins = self.radial_fixture()
+        tree = self.git('rev-parse', 'HEAD^{tree}')
+        sibling = self.git('commit-tree', tree, '-p', self.reviewed, '-m', 'SYNTHETIC sibling only')
+        orphan = self.git('commit-tree', tree, '-m', 'SYNTHETIC unrelated root only')
+        with patch.object(gate, 'validate_received_review', return_value=self.reviewed), \
+                patch.object(gate, 'verify_d56_document'), \
+                patch.object(gate, 'D56_RADIAL_FIX', pins):
+            for source in ('f' * 40, sibling, orphan):
+                pins['source'] = source
+                with self.subTest(source=source), self.assertRaises(ValueError):
+                    self.verify(purpose=gate.D56_PURPOSE)
+
+    def test_radial_qualified_source_blobs_and_modes_must_match_the_pins(self):
+        shell, focused, _, corrected, test, pins = self.radial_fixture()
+        with patch.object(gate, 'validate_received_review', return_value=self.reviewed), \
+                patch.object(gate, 'verify_d56_document'), \
+                patch.object(gate, 'D56_RADIAL_FIX', pins):
+            for change in ('shell-bytes', 'test-bytes', 'shell-mode', 'test-mode'):
+                if change == 'shell-bytes': shell.write_bytes(corrected + b'// unqualified shell\n')
+                if change == 'test-bytes': focused.write_bytes(test + b'// unqualified test\n')
+                if change == 'shell-mode': shell.chmod(0o755)
+                if change == 'test-mode': focused.chmod(0o755)
+                self.commit()
+                pins['source'] = self.git('rev-parse', 'HEAD')
+                shell.write_bytes(corrected); focused.write_bytes(test)
+                shell.chmod(0o644); focused.chmod(0o644)
+                self.commit()
+                with self.subTest(change=change), self.assertRaises(ValueError):
+                    self.verify(purpose=gate.D56_PURPOSE)
+
     def test_radial_test_must_be_new_and_reviewed_shell_must_match(self):
         *_, pins = self.radial_fixture(existing_test=True)
         with patch.object(gate, 'validate_received_review', return_value=self.reviewed), \
