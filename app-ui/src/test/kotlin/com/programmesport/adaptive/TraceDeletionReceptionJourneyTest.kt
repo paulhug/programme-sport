@@ -1,5 +1,6 @@
 package com.programmesport.adaptive
 
+import android.os.Looper
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -17,6 +18,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
@@ -51,7 +53,12 @@ class TraceDeletionReceptionJourneyTest {
             assertNotNull(runtime.store.metadata(id))
         }
         compose.onNodeWithTag("recording-trace-delete").performScrollTo().performClick()
-        compose.onNodeWithTag("recording-confirm").performClick()
-        compose.waitUntil(15_000) { runtime.state.value.metadata?.id != id }
+        compose.onNodeWithTag("recording-confirm").assertIsDisplayed().assertIsEnabled().performClick()
+        compose.awaitOrDump("confirmed discard removes the finished source",15_000) {
+            // This operation survives the panel in the VM scope. Drain the real Main
+            // dispatcher after Room, independently of Compose's own idling scope.
+            shadowOf(Looper.getMainLooper()).idle()
+            runtime.state.value.metadata?.id != id
+        }
     }
 }
