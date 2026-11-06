@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
@@ -115,6 +116,7 @@ internal fun Story2027(world: SelfWorld?, exercises: Map<String, Exercise>, live
     // Retain only the opened IDs while readings change; leaving the view clears them.
     var recordHistoryIds by rememberSaveable(view) { mutableStateOf(emptyList<String>()) }
     val recordsListState = rememberSaveable(view, saver = LazyListState.Saver) { LazyListState() }
+    val galleryGridState = rememberSaveable(view, saver = LazyGridState.Saver) { LazyGridState() }
     // Key the state slot with equality, without hashing the complete journal into a movable group.
     // A changed world owns a fresh empty slot immediately; cancelled work retains only its old slot.
     var data by remember(world, preparedBook, bookPreparedByHost) { mutableStateOf<StoryData?>(null) }
@@ -149,7 +151,7 @@ internal fun Story2027(world: SelfWorld?, exercises: Map<String, Exercise>, live
             world == null || d == null -> Box(Modifier.fillMaxWidth().padding(40.dp), contentAlignment = Alignment.Center) {
                 Text("Lecture de ton histoire…", Modifier.testTag("story-loading"))
             }
-            view == "gallery" -> Gallery2027(d, openRecap, galleryOnlyRecords) { galleryOnlyRecords = it }
+            view == "gallery" -> Gallery2027(d, openRecap, galleryOnlyRecords, galleryGridState) { galleryOnlyRecords = it }
             view == "records" -> RecordsWall2027(d, act, openRecap, recordHistoryIds, recordsListState) { id ->
                 recordHistoryIds = if (id in recordHistoryIds) recordHistoryIds.filterNot { it == id } else recordHistoryIds + id
             }
@@ -641,11 +643,12 @@ private fun SignatureTile(r: SessionReport, record: Boolean, modifier: Modifier 
 }
 
 @Composable
-private fun Gallery2027(d: StoryData, openRecap: (String) -> Unit, onlyRecords: Boolean, chooseRecords: (Boolean) -> Unit) {
+private fun Gallery2027(d: StoryData, openRecap: (String) -> Unit, onlyRecords: Boolean,
+    gridState: LazyGridState, chooseRecords: (Boolean) -> Unit) {
     // Le plus récent d'abord : les mois du livre, puis leurs séances closes dans l'ordre inverse du temps.
     val byMonth = d.book.years.flatMap { it.months }.map { m -> m to m.signatures.reversed().filter { it in d.reports && (!onlyRecords || it in d.recordSessions) } }
         .filter { it.second.isNotEmpty() }
-    LazyVerticalGrid(GridCells.Adaptive(104.dp), Modifier.fillMaxSize().testTag("gallery"), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 120.dp),
+    LazyVerticalGrid(GridCells.Adaptive(104.dp), Modifier.fillMaxSize().testTag("gallery"), state = gridState, contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 120.dp),
         horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         item(span = { GridItemSpan(maxLineSpan) }) {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {

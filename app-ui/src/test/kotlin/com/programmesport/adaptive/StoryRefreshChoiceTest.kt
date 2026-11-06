@@ -7,6 +7,8 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
 import com.programmesport.*
+import com.programmesport.anatomy.AnatomyV2
+import com.programmesport.anatomy.MuscleRole
 import com.programmesport.experience.copilot.AskAction
 import com.programmesport.experience.copilot.SelfNode
 import com.programmesport.experience.copilot.SelfWorld
@@ -17,11 +19,80 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk=[34],qualifiers="fr-rFR-w360dp-h800dp")
 class StoryRefreshChoiceTest {
     @get:Rule val compose=createComposeRule()
+
+    @Test @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun galleryViewportKeepsItsLowerSignatureAndFreshReportAcrossRefreshButResetsWhenLeaving() {
+        val now=1_794_000_000_000L
+        val pack=ContentPack.load()
+        val anatomy=AnatomyV2.default.exercises
+        val exercise=pack.exercises.first { anatomy[it.id]?.muscles?.containsValue(MuscleRole.PRIMARY)==true }
+        // The closed Session/Plan/SetResult pattern is the one used by ChaptersJourneyTest.
+        val sessions=(0..23).map { index ->
+            // Chapters retain one load record per exercise and month: give every signature its month.
+            val start=java.time.LocalDate.of(2026,11,4).minusMonths(index.toLong()).atTime(18,0)
+                .atZone(ZoneId.of("UTC")).toInstant().toEpochMilli()
+            val id="gallery-$index-${index*index*7919+13}"
+            val step=Step("st",exercise.id,Block.MAIN,3,8,rest=120,instruction="",purpose="")
+            val sets=(1..3).map { ordinal -> SetResult("$id-$ordinal",step.id,step.exercise,step.block,ordinal,
+                start+ordinal*240_000,Load(LoadKind.BAR_TOTAL,40.0+(23-index)*.5,tare=20.0),reps=8,techniqueOk=true) }
+            Session(id,Plan("p-$id","Séance synthétique $index","strength",listOf(step)),start,null,
+                stage=Stage.COMPLETE,actual=sets,done=setOf(step.id),finished=start+2_400_000)
+        }
+        val activities=sessions.map { session -> Activity(session.id,"strength",session.started,"UTC",duration=2400,
+            sources=listOf(Source(Origin.MEASURED,"Programme Sport",at=session.started)),sets=session.actual) }
+        val initial=SelfWorld(now=now,zone=ZoneId.of("UTC"),pack=pack,anatomy=anatomy,sessions=sessions,activities=activities)
+        val target=sessions[18]
+        val refreshed=initial.copy(now=now+60_000,sessions=sessions.map {
+            if(it.id==target.id) it.copy(plan=it.plan.copy(name="Bilan actualisé synthétique")) else it
+        })
+        val world=mutableStateOf<SelfWorld?>(initial)
+        val revision=mutableStateOf("before")
+        val opened=mutableListOf<String>()
+        compose.setContent {
+            val currentRevision=revision.value
+            MaterialTheme(colorScheme=sportColors(false)) {
+                Story2027(world.value,pack.exercises.associateBy {it.id},null,{}, {opened+="$currentRevision:$it"})
+            }
+        }
+        compose.onNodeWithTag("story-view-gallery").performClick()
+        fun awaitGallery()=compose.waitUntil(15_000) {
+            compose.onAllNodesWithTag("gallery").fetchSemanticsNodes().isNotEmpty()
+        }
+        fun grid()=compose.onNodeWithTag("gallery")
+        fun tile()=compose.onNodeWithTag("gallery-tile-${target.id}",useUnmergedTree=true)
+        fun position()=grid().fetchSemanticsNode().config[SemanticsProperties.VerticalScrollAxisRange].value()
+        awaitGallery()
+        compose.onNodeWithTag("gallery-records").performClick().assertIsSelected()
+        grid().performScrollToNode(hasTestTag("gallery-tile-${target.id}"))
+        tile().assertIsDisplayed()
+        val beforeTop=tile().fetchSemanticsNode().boundsInRoot.top
+        val beforePosition=position()
+        assertTrue("A lower signature must actually be visible",beforePosition>1f)
+        compose.runOnIdle {world.value=null}
+        compose.onNodeWithTag("story-loading").assertExists()
+        grid().assertDoesNotExist()
+        compose.runOnIdle {revision.value="after";world.value=refreshed}
+        awaitGallery()
+        // No reveal/scroll after refresh: this is the retained viewport on the fresh reports.
+        assertEquals("Gallery viewport jumped during refresh",beforePosition.toDouble(),position().toDouble(),2.0)
+        tile().assertIsDisplayed()
+        assertEquals(beforeTop.toDouble(),tile().fetchSemanticsNode().boundsInRoot.top.toDouble(),2.0)
+        assertTrue(tile().fetchSemanticsNode().config[SemanticsProperties.ContentDescription]
+            .any {it.contains("Bilan actualisé synthétique") && it.contains("record de charge")})
+        tile().performClick()
+        assertEquals(listOf("after:${target.id}"),opened)
+        compose.onNodeWithTag("story-view-records").performClick()
+        compose.onNodeWithTag("story-view-gallery").performClick()
+        awaitGallery()
+        assertEquals(0.0,position().toDouble(),0.0)
+        compose.onNodeWithTag("gallery-all").assertIsSelected()
+    }
 
     @Test fun recordsScrollAndOpenHistorySurviveRefreshWithFreshFactsButResetWhenLeavingRecords() {
         val now=1_794_000_000_000L
