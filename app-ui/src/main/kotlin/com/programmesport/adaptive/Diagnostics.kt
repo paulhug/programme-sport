@@ -159,7 +159,7 @@ internal fun DiagnosticsContent(
     var protectHelp by rememberSaveable {mutableStateOf(false)}
     FormDialog("Informations de diagnostic", dismiss) {
         SignatureSurface(SignatureTone.CALM) {
-            Text("Votre installation",style=MaterialTheme.typography.headlineSmall)
+            Text("Ton installation",style=MaterialTheme.typography.headlineSmall)
             Text("Les repères de cette version et des services disponibles sur ce téléphone.",style=MaterialTheme.typography.bodyMedium)
             details?.rows?.filter {it.first in setOf("Version installée","Android","Health Connect sur cet appareil","Samsung Health direct","Pack de contenu actif")}?.forEach { (label,value)->
                 Column(verticalArrangement=Arrangement.spacedBy(4.dp)) {
@@ -170,18 +170,18 @@ internal fun DiagnosticsContent(
         }
         Text("Ces informations ne contiennent ni données de santé, ni emplacement, ni identifiant personnel.",style=MaterialTheme.typography.bodyMedium)
         Text(
-            "Rien n’est envoyé automatiquement. Copier place uniquement le texte affiché dans votre presse-papiers."
+            "Rien n’est envoyé automatiquement. Copier place uniquement le texte affiché dans ton presse-papiers."
         )
         Text(
-            "Ce panneau ne fournit pas le verdict de Play Protect. En cas d’alerte, conservez son texte exact et laissez la protection activée."
+            "Ce panneau ne fournit pas le verdict de Play Protect. En cas d’alerte, garde son texte exact et laisse la protection activée."
         )
         TextButton({protectHelp=!protectHelp},Modifier.testTag("diagnostics-play-protect-help")) {
             Text(if(protectHelp)"Masquer l’aide Play Protect" else "Aide en cas d’alerte Play Protect")
         }
-        if(protectHelp)Text("Si Play Protect affiche « Analyse impossible à terminer », aucun verdict ne peut être déduit de ce message. Réessayez plus tard ou sur un autre réseau, en conservant la protection active. En cas de problème persistant, gardez le texte exact de l’alerte avec le rapport ci-dessous.",style=MaterialTheme.typography.bodySmall)
+        if(protectHelp)Text("Si Play Protect affiche « Analyse impossible à terminer », aucun verdict ne peut être déduit de ce message. Réessaie plus tard ou sur un autre réseau, en conservant la protection active. En cas de problème persistant, garde le texte exact de l’alerte avec le rapport ci-dessous.",style=MaterialTheme.typography.bodySmall)
         if (details == null)
             Text(
-                if (error) "Diagnostic indisponible. Vous pouvez fermer cet écran et réessayer."
+                if (error) "Diagnostic indisponible. Tu peux fermer cet écran et réessayer."
                 else "Lecture des informations de cette application…"
             )
         details?.let {
@@ -189,6 +189,9 @@ internal fun DiagnosticsContent(
                 Text(if(technical)"Masquer le rapport technique" else "Voir le rapport technique")
             }
             if(technical) {
+                val mapState by MapLoadCenter.state.collectAsState()
+                val mapOnline by rememberMapBackgroundPreference()
+                MapFundInformation(mapState.observations.lastOrNull()?.provider?.label ?: "Aucun fournisseur observé", mapOnline, mapState)
                 Surface(shape=RoundedCornerShape(20.dp),color=MaterialTheme.colorScheme.surface) {
                     SelectionContainer {Text(it.report(),Modifier.padding(16.dp).testTag("diagnostics-report"),style=MaterialTheme.typography.bodySmall)}
                 }
@@ -197,10 +200,10 @@ internal fun DiagnosticsContent(
                 }
             }
         }
-        if (copied) Text("Diagnostic copié. Vous choisissez à qui le transmettre.")
+        if (copied) Text("Diagnostic copié. Tu choisis à qui le transmettre.")
         if (copyError)
             Text(
-                "Copie impossible. Vous pouvez sélectionner le texte ou faire une capture de cet écran."
+                "Copie impossible. Tu peux sélectionner le texte ou faire une capture de cet écran."
             )
     }
 }

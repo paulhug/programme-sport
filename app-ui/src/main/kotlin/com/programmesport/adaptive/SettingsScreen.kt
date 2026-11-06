@@ -90,6 +90,13 @@ fun SettingsScreen(
                 onClick = openAssistantSettings)
         }
 
+        SectionHeader("Carte")
+        var mapBackground by rememberMapBackgroundPreference()
+        SettingsGroup {
+            SettingsToggle("Fond de carte en ligne", "Charger la carte depuis internet.", mapBackground,
+                modifier = Modifier.testTag("map-background-switch")) { mapBackground = it }
+        }
+
         SectionHeader("Confidentialité")
         AppLockSettingsPanel()
 

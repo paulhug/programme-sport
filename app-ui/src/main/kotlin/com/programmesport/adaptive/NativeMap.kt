@@ -215,6 +215,8 @@ internal fun NativeRouteMap(
     compact: Boolean = false,
     acquisitionProbe: OutdoorLocationAcquisitionProbe? = null,
     onAllowLiveTiles: (() -> Unit)? = null,
+    liveTilesConsentNeeded: Boolean = false,
+    onConsentLiveTiles: (() -> Unit)? = null,
     onDownloadRegion: ((MapBounds) -> Unit)? = null,
     onLocalCoverageChanged: (Boolean) -> Unit = {},
     networkAvailable: Boolean = true,
@@ -306,6 +308,8 @@ internal fun NativeRouteMap(
     var northReset by remember { mutableIntStateOf(0) }
     var firstCenter by remember { mutableStateOf(false) }
     var confirmExternalMap by remember { mutableStateOf(false) }
+    var liveTilesDeferred by remember { mutableStateOf(false) }
+    var attributionHeight by remember { mutableIntStateOf(0) }
     val liveFix = location.fix.takeIf { locationEnabled && location.status == OutdoorLocationStatus.ACTIVE &&
         location.permission != OutdoorLocationPermission.NONE && it?.valid()==true }
     fun feedback() { if(haptics)haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove) }
@@ -622,14 +626,15 @@ internal fun NativeRouteMap(
         }
         if(offlineManifest!=null)FilterChip(local,{offlineSelected=true;regionalMaps?.disable()},label={Text("Zone téléchargée · sans réseau")},modifier=Modifier.testTag("offline-map-choice"))
         if(regionalMaps!=null) {
+            TextButton({importRegional.launch(arrayOf("*/*"))},enabled=!atlas.busy,modifier=Modifier.testTag("regional-map-import")) {Text("Ajouter une carte hors ligne")}
+            Disclosure("Cartes hors ligne · ${atlas.regions.count {it.presence==RegionalMapStore.Presence.READY}}", tag="regional-map-management") {
             FilterChip(regionalOn,{if(regionalOn)regionalMaps.disable() else regionalMaps.enable()},
-                label={Text("Région hors ligne · ${atlas.regions.count {it.presence==RegionalMapStore.Presence.READY}} prête(s)")},modifier=Modifier.testTag("regional-map-choice"))
+                label={Text("Utiliser une carte hors ligne")},modifier=Modifier.testTag("regional-map-choice"))
             if (onDownloadRegion != null && viewportKnown) {
                 TextButton({ onDownloadRegion(coverageEnvelope) }, enabled = networkAvailable && !atlas.busy,
                     modifier = Modifier.heightIn(min = 48.dp).testTag("regional-download-prepare-viewport")) { Text("Préparer la carte de la zone affichée") }
             }
             RegionalMapPreparation(GeoPoint(lat, lon), currentCoverage, networkAvailable) { importRegional.launch(arrayOf("*/*")) }
-            TextButton({importRegional.launch(arrayOf("*/*"))},enabled=!atlas.busy,modifier=Modifier.testTag("regional-map-import")) {Text("Importer une archive régionale")}
             if(atlas.busy) {
                 LinearProgressIndicator(Modifier.fillMaxWidth())
                 if(!atlas.publishing)TextButton(regionalMaps::cancel) {Text("Annuler la lecture")}
@@ -660,22 +665,8 @@ internal fun NativeRouteMap(
             }
             Text("64 Mio par archive · 256 Mio et 20 zones partagés avec les cartes IGN. Une carte n’est pas un itinéraire hors ligne.",style=MaterialTheme.typography.bodySmall)
             RegionalDownloadNotice(atlas.message, atlas.error)
+            }
         }
-        TextButton(
-            {
-                if(locationEnabled || privateViewport)confirmExternalMap=true
-                else uri.openUri(topo25ViewerUrl(GeoPoint(lat, lon), zoom))
-            },
-            modifier = Modifier.testTag("open-topo25"),
-        ) {
-            Text("Topo 25 · ouvrir chez IGN ↗")
-        }
-        TextButton({uri.openUri(if (regionalOn) "https://www.openstreetmap.org/copyright" else if (!local && layer == MapLayer.OSM) "https://openfreemap.org/" else "https://cartes.gouv.fr")},
-            Modifier.heightIn(min=48.dp).testTag("map-provider-credits")) {
-            Text(if (regionalOn) "Crédits OpenStreetMap ↗" else if (!local && layer == MapLayer.OSM) "Crédits OpenFreeMap · OpenMapTiles · OpenStreetMap ↗" else "Crédits IGN · Géoplateforme ↗")
-        }
-        MapFundInformation(if (regionalOn) "Région hors ligne" else if (local) "Zone téléchargée" else layer.title,
-            online, fundLoad, detailed = native)
         if (alternatives.size > 1) {
             FilterChip(
                 showAll,
@@ -695,6 +686,18 @@ internal fun NativeRouteMap(
             }
         }
 
+    }
+    @Composable fun MapBackgroundControls() {
+        if (!openingUnavailable && !liveTilesConsentNeeded && (!online || !networkAvailable) && (currentCoverage || onAllowLiveTiles != null)) {
+                    MapBackgroundNotice(online, currentCoverage, networkAvailable, onAllowLiveTiles ?: {},
+                        onDownloadRegion?.takeIf { viewportKnown }?.let { download -> { download(coverageEnvelope) } },
+                        fundUnavailable = !tilesLoading && images.isEmpty() && fundLoad.received == 0 &&
+                            (failed || fundFailed || nativeFailures > 0), partialCoverage = partialLocalCoverage,
+                        minimumLocalZoom = regionalMinimumZoom?.takeIf { regionalPath != null && !regionalReadableAtZoom },
+                        onZoomToLocal = regionalMinimumZoom?.takeIf { it in 3..18 }?.let { minimum -> { freeCamera(); zoom = minimum.toDouble() } },
+                        enlargedFromZoom = regionalMaximumZoom?.takeIf { regionalPath != null && floor(zoom).toInt() > it },
+                        checkingLocal = regionalPath != null && regionalSummary == null)
+        }
     }
     @Composable fun MapOptionsBottom() {
         if(locationEnabled) {
@@ -730,12 +733,8 @@ internal fun NativeRouteMap(
                 }
             }
         }
-        Text(
-            "Fais glisser, pince pour zoomer. Touche le tracé pour retrouver un point dans son profil.",
-            style = MaterialTheme.typography.labelSmall,
-        )
         if(!local && !regionalOn) {
-        Text("Couches facultatives", style = MaterialTheme.typography.labelLarge)
+        Text("Couches", style = MaterialTheme.typography.labelLarge)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             FilterChip(
                 relief,
@@ -808,12 +807,22 @@ internal fun NativeRouteMap(
             Empty(
                 "Certaines tuiles sont indisponibles. Le tracé ne change pas ; réessaye avec une connexion."
             )
-        Text(
-            "Point plein : départ" +
-                (if (route?.closed != false) " / retour" else " · parcours ouvert") +
-                (if (venue != null) " · Orange : terrain choisi" else ""),
-            style = MaterialTheme.typography.labelSmall,
-        )
+        MapBackgroundControls()
+        Disclosure("À propos de la carte", tag="map-about") {
+        TextButton(
+            {
+                if(locationEnabled || privateViewport)confirmExternalMap=true
+                else uri.openUri(topo25ViewerUrl(GeoPoint(lat, lon), zoom))
+            },
+            modifier = Modifier.testTag("open-topo25"),
+        ) {
+            Text("Topo 25 · ouvrir chez IGN ↗")
+        }
+        TextButton({uri.openUri(if (regionalOn) "https://www.openstreetmap.org/copyright" else if (!local && layer == MapLayer.OSM) "https://openfreemap.org/" else "https://cartes.gouv.fr")},
+            Modifier.heightIn(min=48.dp).testTag("map-provider-credits")) {
+            Text(if (regionalOn) "Crédits OpenStreetMap ↗" else if (!local && layer == MapLayer.OSM) "Crédits OpenFreeMap · OpenMapTiles · OpenStreetMap ↗" else "Crédits IGN · Géoplateforme ↗")
+        }
+        }
     }
     SideEffect {
         controls?.let { c ->
@@ -836,7 +845,7 @@ internal fun NativeRouteMap(
     if (bare && controls?.options == true) {
         ModalBottomSheet(onDismissRequest = { controls.options=false }, sheetState=rememberModalBottomSheetState(skipPartiallyExpanded=true)) {
             Column(Modifier.fillMaxWidth().verticalScroll(androidx.compose.foundation.rememberScrollState()).padding(20.dp), verticalArrangement=Arrangement.spacedBy(10.dp)) {
-                Text("Carte et position", style=MaterialTheme.typography.titleLarge)
+                Text("Carte", style=MaterialTheme.typography.titleLarge)
                 MapOptionsTop()
                 optionsExtra()
                 MapOptionsBottom()
@@ -1058,6 +1067,17 @@ internal fun NativeRouteMap(
                     }
                 }
             }
+            if (!openingUnavailable && liveTilesConsentNeeded && !liveTilesDeferred && onConsentLiveTiles!=null) {
+                Surface(Modifier.align(Alignment.TopCenter).padding(top=80.dp,start=56.dp,end=56.dp),shape=RoundedCornerShape(18.dp)) {
+                    Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
+                        Text("Afficher la carte autour de toi ? Elle se charge depuis internet.")
+                        Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                            TextButton(onConsentLiveTiles,Modifier.testTag("map-private-consent-allow")) {Text("Autoriser")}
+                            TextButton({liveTilesDeferred=true},Modifier.testTag("map-private-consent-later")) {Text("Plus tard")}
+                        }
+                    }
+                }
+            }
             if (!openingUnavailable && online && networkAvailable && !local && !regionalOn && (tilesLoading || failed || fundFailed || native && nativeFailures>0)) {
                 Surface(Modifier.align(Alignment.TopCenter).padding(top=80.dp,start=56.dp,end=56.dp),
                     shape=RoundedCornerShape(16.dp), color=MaterialTheme.colorScheme.surface.copy(alpha=.96f)) {
@@ -1071,19 +1091,16 @@ internal fun NativeRouteMap(
                     }
                 }
             }
-            val localCoverage = currentCoverage
-            if (!openingUnavailable && (!online || !networkAvailable) && (localCoverage || onAllowLiveTiles != null)) {
-                Surface(Modifier.align(Alignment.TopCenter).padding(top = 80.dp, start = 56.dp, end = 56.dp),
-                    shape = RoundedCornerShape(18.dp), color = MaterialTheme.colorScheme.surface.copy(alpha = .96f)) {
-                    MapBackgroundNotice(online, localCoverage, networkAvailable, onAllowLiveTiles ?: {},
-                        onDownloadRegion?.takeIf { viewportKnown }?.let { download -> { download(coverageEnvelope) } },
-                        fundUnavailable = !tilesLoading && images.isEmpty() && fundLoad.received == 0 &&
-                            (failed || fundFailed || nativeFailures > 0), partialCoverage = partialLocalCoverage,
-                        minimumLocalZoom = regionalMinimumZoom?.takeIf { regionalPath != null && !regionalReadableAtZoom },
-                        onZoomToLocal = regionalMinimumZoom?.takeIf { it in 3..18 }?.let { minimum -> { freeCamera(); zoom = minimum.toDouble() } },
-                        enlargedFromZoom = regionalMaximumZoom?.takeIf { regionalPath != null && floor(zoom).toInt() > it },
-                        checkingLocal = regionalPath != null && regionalSummary == null)
-                }
+            if (!openingUnavailable && !networkAvailable) Surface(
+                Modifier.align(Alignment.TopStart).padding(top=80.dp,start=12.dp).testTag("map-offline-badge"),
+                shape=RoundedCornerShape(50.dp),color=MaterialTheme.colorScheme.surface.copy(alpha=.96f)) {
+                Text("Hors ligne",Modifier.padding(horizontal=12.dp,vertical=6.dp),style=MaterialTheme.typography.labelMedium)
+            }
+            if ((route?.points?.size ?: 0)>=2 || measured.any {it.size>=2}) {
+                if (bare || attributionHeight>0) Text(if(route?.closed==true) "● Départ / retour" else "● Départ · ○ Arrivée",
+                    Modifier.align(Alignment.BottomStart).padding(start=12.dp,
+                        bottom=12.dp+(if(bare)contentPadding.calculateBottomPadding() else (attributionHeight/density).dp))
+                        .testTag("map-route-legend"),style=MaterialTheme.typography.labelSmall)
             }
             if (!bare) {
             if (!compact) Surface(Modifier.align(Alignment.TopStart).padding(12.dp),shape=RoundedCornerShape(50.dp),color=MaterialTheme.colorScheme.surface.copy(alpha=.92f)) {
@@ -1106,7 +1123,7 @@ internal fun NativeRouteMap(
                 }
             }
             Surface(
-                Modifier.align(Alignment.BottomStart),
+                Modifier.align(Alignment.BottomStart).onSizeChanged {attributionHeight=it.height}.testTag("map-inline-attribution"),
                 color = MaterialTheme.colorScheme.surface,
             ) {
                 TextButton({

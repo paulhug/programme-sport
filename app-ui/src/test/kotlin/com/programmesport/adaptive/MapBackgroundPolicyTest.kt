@@ -68,7 +68,7 @@ class MapBackgroundPolicyTest {
         var online by mutableStateOf(false)
         var downloads = 0
         var preparedBounds: com.programmesport.MapBounds? = null
-        val controls = OutdoorMapControls()
+        val controls = OutdoorMapControls().apply { options=true }
         MapLoadCenter.resetForTest()
         compose.setContent { MaterialTheme {
             // This fixture seeds IGN raster cache entries; choose that optional provider explicitly.
@@ -120,6 +120,62 @@ class MapBackgroundPolicyTest {
         } finally {
             scope.cancel(); cached.forEach { it.delete() }; source.delete(); directory.deleteRecursively()
         }
+    }
+
+    @Test fun aDisabledBackgroundNeverClaimsOfflineWhenConnectivityIsAvailable() {
+        var network by mutableStateOf(true)
+        MapLoadCenter.resetForTest()
+        compose.setContent {MaterialTheme {Page("SYNTHETIC réseau") {
+            NativeRouteMap(GeoPoint(44.7,6.8),null,null,false,networkAvailable=network)
+        }}}
+        compose.onNodeWithTag("map-offline-badge").assertDoesNotExist()
+        compose.runOnIdle {network=false}
+        compose.onNodeWithTag("map-offline-badge").assertExists()
+        compose.onNodeWithText("Hors ligne").assertExists()
+        assertEquals(0,MapLoadCenter.state.value.requested)
+    }
+
+    @Test fun theBackgroundSwitchLivesInSettingsAndKeepsItsExistingPreference() {
+        val application=ApplicationProvider.getApplicationContext<TestSportApplication>()
+        val prefs=application.getSharedPreferences(MapBackgroundPreference.FILE,Context.MODE_PRIVATE)
+        prefs.edit().clear().commit()
+        val vm=AppModel(application)
+        compose.setContent {MaterialTheme {
+            SettingsScreen(vm,Snapshot(loaded=true),dismiss={},openAssistantSettings={},openRawModelSmokeTest={},
+                openGoals={},openPrograms={},openSync={},openDiagnostics={},openAdvancedPreferences={},
+                openBackup={},openCsvExport={},openRestore={},openReset={},openDataManagement={})
+        }}
+        compose.onNodeWithTag("map-background-switch").performScrollTo().assertIsOn().performClick().assertIsOff()
+        assertFalse(MapBackgroundPreference(prefs).value)
+        compose.onNodeWithTag("map-background-switch").performClick().assertIsOn()
+        assertTrue(MapBackgroundPreference(prefs).value)
+    }
+
+    @Test fun privateNetworkConsentIsRememberedOnlyAfterAllowAndDoesNotEnableTheDisabledBackground() {
+        val application=ApplicationProvider.getApplicationContext<TestSportApplication>()
+        val prefs=application.getSharedPreferences(MapBackgroundPreference.FILE,Context.MODE_PRIVATE)
+        prefs.edit().clear().putBoolean(MapBackgroundPreference.KEY,false).commit()
+        var owner by mutableIntStateOf(0)
+        MapLoadCenter.resetForTest()
+        compose.setContent {MaterialTheme { key(owner) {
+            var consent by rememberMapLiveTilesConsent()
+            Page("SYNTHETIC carte privée") {
+                NativeRouteMap(GeoPoint(44.7,6.8),null,null,false,privateViewport=true,networkAvailable=false,
+                    liveTilesConsentNeeded=!consent,onConsentLiveTiles={consent=true})
+            }
+        }}}
+        compose.onNodeWithTag("map-private-consent-later").performScrollTo().performClick()
+        assertFalse(prefs.getBoolean("private-view-consent",false))
+        assertEquals(0,MapLoadCenter.state.value.requested)
+        compose.onNodeWithTag("map-private-consent-allow").assertDoesNotExist()
+        compose.runOnIdle { owner++ }
+        compose.onNodeWithTag("map-private-consent-allow").performScrollTo().performClick()
+        assertTrue(prefs.getBoolean("private-view-consent",false))
+        assertFalse(MapBackgroundPreference(prefs).value)
+        compose.onNodeWithTag("outdoor-location-controls").assertDoesNotExist()
+        compose.runOnIdle { owner++ }
+        compose.onNodeWithTag("map-private-consent-allow").assertDoesNotExist()
+        assertEquals(0,MapLoadCenter.state.value.requested)
     }
 
     @Test fun missingPreferenceEnablesMapsAndAnExplicitOffSurvivesANewOwner() {

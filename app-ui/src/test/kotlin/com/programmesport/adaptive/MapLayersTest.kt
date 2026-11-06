@@ -9,6 +9,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.test.*
@@ -87,6 +89,26 @@ class MapLayersTest {
     }
 
     @Test
+    fun aDrawableTraceLegendStaysAboveTheAttributionAtDoubleTextSize() {
+        val origin=GeoPoint(45.96,6.88)
+        var segment by mutableStateOf(listOf(origin))
+        compose.setContent {
+            val density=LocalDensity.current
+            CompositionLocalProvider(LocalDensity provides Density(density.density,2f)) {
+                MaterialTheme {Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+                    NativeRouteMap(origin,null,null,false,measured=listOf(segment))
+                }}
+            }
+        }
+        compose.onNodeWithTag("map-route-legend").assertDoesNotExist()
+        compose.runOnIdle {segment=listOf(origin,GeoPoint(45.961,6.881))}
+        compose.onNodeWithTag("map-route-legend").performScrollTo().assertIsDisplayed()
+        val legend=compose.onNodeWithTag("map-route-legend").fetchSemanticsNode().boundsInRoot
+        val credit=compose.onNodeWithTag("map-inline-attribution").fetchSemanticsNode().boundsInRoot
+        assertTrue("Legend must not cover the attribution: $legend / $credit",legend.bottom<=credit.top)
+    }
+
+    @Test
     fun topo25OpensTheOfficialViewerAtTheCurrentViewportOnlyAfterAnExplicitClick() {
         val center = GeoPoint(45.96, 6.88)
         var opened: String? = null
@@ -106,6 +128,7 @@ class MapLayersTest {
             }
         }
         assertNull(opened)
+        compose.onNodeWithTag("map-about").performScrollTo().performClick()
         compose.onNodeWithTag("open-topo25").performClick()
         val url = URI(opened!!)
         assertEquals("https", url.scheme)
@@ -162,6 +185,7 @@ class MapLayersTest {
         compose.onNodeWithText("−").performScrollTo().performClick() // 15 -> 14
         compose.onNodeWithTag("layer-slopes").performScrollTo().performClick().assertIsSelected()
         compose.onNodeWithTag("layer-winter").performScrollTo().performClick().assertIsSelected()
+        compose.onNodeWithTag("map-about").performScrollTo().performClick()
         compose.onNodeWithTag("open-topo25").performScrollTo()
         compose.waitUntil(10000) {
             val bitmap = compose.onNodeWithTag("map-gestures").captureToImage().asAndroidBitmap()

@@ -99,7 +99,7 @@ class MapFundDiagnosticsTest {
         compose.runOnIdle {online=false}
         compose.onNodeWithTag("map-use-ign").assertDoesNotExist()
         compose.onNodeWithTag("map-retry").assertDoesNotExist()
-        compose.onNodeWithTag("map-loading-state").assertTextEquals("Fond de repli · réseau désactivé")
+        compose.onNodeWithTag("map-loading-state").assertTextEquals("Fond de carte désactivé")
         assertEquals(1,switched)
     }
 

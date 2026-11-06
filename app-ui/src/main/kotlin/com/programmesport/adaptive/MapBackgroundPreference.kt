@@ -6,23 +6,28 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.platform.LocalContext
 
 /** D46: only an explicit switch can disable the background. Missing data always means enabled. */
-internal class MapBackgroundPreference(private val preferences: SharedPreferences) : MutableState<Boolean> {
-    private val state = mutableStateOf(preferences.getBoolean(KEY, true))
+internal class MapBackgroundPreference(private val preferences: SharedPreferences, private val key:String=KEY, private val enabledByDefault:Boolean=true) : MutableState<Boolean> {
+    private val state = mutableStateOf(preferences.getBoolean(key, enabledByDefault))
     override var value: Boolean
         get() = state.value
-        set(value) { state.value = value; preferences.edit().putBoolean(KEY, value).apply() }
-    fun refresh() { state.value = preferences.getBoolean(KEY, true) }
+        set(value) { state.value = value; preferences.edit().putBoolean(key, value).apply() }
+    fun refresh() { state.value = preferences.getBoolean(key, enabledByDefault) }
     override fun component1() = value
     override fun component2(): (Boolean) -> Unit = { value = it }
     companion object { const val KEY = "online"; const val FILE = "map-background" }
 }
 
-@Composable internal fun rememberMapBackgroundPreference(): MutableState<Boolean> {
+@Composable internal fun rememberMapBackgroundPreference(): MutableState<Boolean> = rememberMapPreference(MapBackgroundPreference.KEY, true)
+
+/** A remembered network choice never starts location or restores a camera. */
+@Composable internal fun rememberMapLiveTilesConsent(): MutableState<Boolean> = rememberMapPreference("private-view-consent", false)
+
+@Composable private fun rememberMapPreference(key:String, enabledByDefault:Boolean): MutableState<Boolean> {
     val context = LocalContext.current.applicationContext
     val prefs = remember(context) { context.getSharedPreferences(MapBackgroundPreference.FILE, Context.MODE_PRIVATE) }
-    val choice = remember(prefs) { MapBackgroundPreference(prefs) }
-    DisposableEffect(prefs) {
-        val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key -> if (key == null || key == MapBackgroundPreference.KEY) choice.refresh() }
+    val choice = remember(prefs,key,enabledByDefault) { MapBackgroundPreference(prefs,key,enabledByDefault) }
+    DisposableEffect(prefs,key) {
+        val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, changed -> if (changed == null || changed == key) choice.refresh() }
         prefs.registerOnSharedPreferenceChangeListener(listener)
         onDispose { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
     }
