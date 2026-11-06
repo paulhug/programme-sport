@@ -35,7 +35,8 @@ object VectorBasemapStyle {
         val tracks = expression("all", eitherField("track"), expression("!", cycle))
         // OMT exports highway=footway as class=path/subclass=footway. It does NOT export
         // the OSM footway=sidewalk/crossing tag, so never pretend those can be distinguished.
-        val footways = expression("all", eitherField("footway"), expression("!", cycle))
+        // CW081: pedestrian streets and steps share the existing thin footway treatment.
+        val footways = expression("all", eitherField("footway", "pedestrian", "steps"), expression("!", cycle))
         val paths = expression("all", eitherField("path", "pedestrian", "steps", "bridleway"),
             expression("!", cycle), expression("!", footways))
         val allPaths = expression("any", tracks, paths, footways, cycle)

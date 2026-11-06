@@ -37,9 +37,12 @@ class MapLibreStyleTest {
                     else -> error("Unexpected filter: $value")
                 }
             }
-            val urban=mapOf("class" to "path","subclass" to "footway")
-            assertEquals(true,evaluate(foot.getValue("filter"),urban))
-            assertEquals(false,evaluate(layer("basemap-paths").getValue("filter"),urban))
+            for(subclass in listOf("footway","pedestrian","steps")) {
+                val urban=mapOf("class" to "path","subclass" to subclass)
+                assertEquals("OMT subclass=$subclass",true,evaluate(foot.getValue("filter"),urban))
+                assertEquals("OMT subclass=$subclass must not keep orange dashes",false,
+                    evaluate(layer("basemap-paths").getValue("filter"),urban))
+            }
             for(type in listOf("path","track")) {
                 val properties=mapOf("class" to type,"subclass" to type)
                 assertEquals(false,evaluate(foot.getValue("filter"),properties))
