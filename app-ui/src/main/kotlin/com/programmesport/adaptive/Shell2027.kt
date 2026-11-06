@@ -337,7 +337,7 @@ internal fun skyColors(sky: com.programmesport.experience.today.SkyMoment, dark:
     }
 }
 
-/** Sous-onglets d'un espace, en haut de la page (Entraîner : Séances · Programmes · Exercices). */
+/** Sous-onglets d'un espace, en haut de la page (Entraîner : Séances · Ambitions · Fiches). */
 @Composable
 internal fun SpaceTabs(world: Universe, items: List<Pair<String, String>>, selected: String, select: (String) -> Unit) {
     val u = universe(world)
@@ -355,13 +355,14 @@ internal fun SpaceTabs(world: Universe, items: List<Pair<String, String>>, selec
         .padding(4.dp).selectableGroup().testTag("space-tabs"),
         horizontalArrangement = Arrangement.spacedBy(4.dp)) {
         items.forEach { (key, label) ->
+            val displayLabel = if (world == Universe.TRAINING && key == "exercises") "Fiches" else label
             val active = key == selected
             val fill by animateColorAsState(if (active) u.accent else Color.Transparent, if (motion) tween(240) else snap(), label = "space-tab")
             val ink by animateColorAsState(if (active) u.onAccent else colors.onSurfaceVariant, if (motion) tween(240) else snap(), label = "space-tab-ink")
             Box((if (large) Modifier else Modifier.weight(1f)).heightIn(min = 40.dp).clip(RoundedCornerShape(50)).background(fill)
                 .selectable(active, role = Role.Tab) { if (!active) select(key) }.testTag("space-tab-$key"),
                 contentAlignment = Alignment.Center) {
-                Text(label, style = MaterialTheme.typography.labelLarge, color = ink, fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
+                Text(displayLabel, style = MaterialTheme.typography.labelLarge, color = ink, fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
                     maxLines = 1, softWrap = false, modifier = Modifier.padding(horizontal = if (large) 16.dp else 6.dp, vertical = 8.dp))
             }
         }
