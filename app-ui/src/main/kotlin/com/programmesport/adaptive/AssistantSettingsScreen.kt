@@ -37,7 +37,7 @@ internal fun AssistantSettingsScreen(
     val scope = rememberCoroutineScope()
     val settings = state.settings
     fun update(change: Settings.() -> Settings) {
-        vm.save("settings", "preferences", Codec.json.encodeToString(settings.change()))
+        vm.updateSettings(change)
     }
     val runtime = vm.localAssistant
     val stage by runtime.downloadStage.collectAsState()

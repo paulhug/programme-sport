@@ -24,7 +24,11 @@ import org.robolectric.annotation.GraphicsMode
 class SettingsPreferenceSnapshotContinuityTest {
     @get:Rule val compose = createComposeRule()
 
-    @Test fun localAiToggleCannotRestoreRevokedHealthAccessFromItsRenderedSnapshot() {
+    @Test fun localAiToggleCannotRestoreRevokedHealthAccessFromItsRenderedSnapshot() = preferenceSnapshotJourney(false)
+
+    @Test fun assistantAiToggleCannotRestoreRevokedHealthAccessFromItsRenderedSnapshot() = preferenceSnapshotJourney(true)
+
+    private fun preferenceSnapshotJourney(assistant: Boolean) {
         val vm = AppModel(ApplicationProvider.getApplicationContext<TestSportApplication>())
         val models = ViewModelStore().apply { put("SYNTHETIC-settings-owner", vm) }
         var rendered: Settings? = null
@@ -36,7 +40,8 @@ class SettingsPreferenceSnapshotContinuityTest {
             compose.setContent {
                 val state by vm.state.collectAsState()
                 MaterialTheme(colorScheme = sportColors(false), typography = SportTypography, shapes = SportShapes) {
-                    SettingsScreen(vm, state, dismiss = {}, openAssistantSettings = {}, openRawModelSmokeTest = {},
+                    if (assistant) AssistantSettingsScreen(vm, state, back = {}, openRawModelSmokeTest = {})
+                    else SettingsScreen(vm, state, dismiss = {}, openAssistantSettings = {}, openRawModelSmokeTest = {},
                         openGoals = {}, openPrograms = {}, openSync = {}, openDiagnostics = {}, openAdvancedPreferences = {},
                         openBackup = {}, openCsvExport = {}, openRestore = {}, openReset = {}, openDataManagement = {})
                 }
@@ -45,7 +50,8 @@ class SettingsPreferenceSnapshotContinuityTest {
             compose.awaitOrDump("settings frame reflects the initial canonical revision") {
                 vm.state.value.loaded && rendered?.assistantHealthAccess == true
             }
-            val toggle = requireNotNull(compose.onNodeWithTag("settings-local-ai").performScrollTo().assertIsOn()
+            val aiTag = if (assistant) "assistant-settings-local-ai" else "settings-local-ai"
+            val toggle = requireNotNull(compose.onNodeWithTag(aiTag).performScrollTo().assertIsOn()
                 .fetchSemanticsNode().config[SemanticsActions.OnClick].action)
             compose.mainClock.autoAdvance = false
             // Commit a real revision before another frame. No frozen snapshot or mocked repository:
@@ -67,13 +73,14 @@ class SettingsPreferenceSnapshotContinuityTest {
             assertEquals(30, saved.coachMaxMinutes)
 
             // A subsequent ordinary control still commits, preserving both earlier choices.
-            compose.onNodeWithTag("settings-developer-diagnostics").performScrollTo().performClick()
+            compose.onNodeWithTag(if (assistant) aiTag else "settings-developer-diagnostics").performScrollTo().performClick()
             compose.awaitOrDump("developer preference is committed") {
-                !vm.busy.value && vm.state.value.settings.developerDiagnosticsEnabled
+                !vm.busy.value && if (assistant) vm.state.value.settings.localAssistantEnabled
+                    else vm.state.value.settings.developerDiagnosticsEnabled
             }
             val latest = compose.repositoryFixture { Snapshot(vm.repo.current(), true).settings }
             assertFalse(latest.assistantHealthAccess)
-            assertFalse(latest.localAssistantEnabled)
+            assertEquals(assistant, latest.localAssistantEnabled)
             assertEquals("dark", latest.theme)
             assertEquals(30, latest.coachMaxMinutes)
         } finally {
