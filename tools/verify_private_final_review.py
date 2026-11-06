@@ -94,6 +94,25 @@ D56_VISIT_DOCUMENTS = {
     "docs/REVUE-CLAUDE-VISITE-V1.md": "a7517130ac2a21200e59a9acaa82ad0e03049bdf92f593ff50a0a4fe7d10504e",
     "docs/BRIEF-SECURITE-INDEPENDANTE-V1.md": "b7c66435bd971083183ae224b041c3e9d6f6c0279bf51d3e65796dfa5fedd676",
 }
+D57_BASE_SOURCE = '4cb8b112c8f4f53aaa605d6100eb8e73a5bb6333'
+D57_FIX = None  # Closed until the actual focused D-57 qualification is received.
+D57_PATHS = frozenset({
+    'app-ui/src/main/kotlin/com/programmesport/adaptive/Health2027.kt',
+    'app-ui/src/main/kotlin/com/programmesport/adaptive/HealthAutoSettings.kt',
+    'app-ui/src/main/kotlin/com/programmesport/adaptive/HealthConnectDataEntry.kt',
+    'app-ui/src/main/kotlin/com/programmesport/adaptive/HealthConnectScreen.kt',
+    'app-ui/src/main/kotlin/com/programmesport/adaptive/HealthSync2027.kt',
+    'app-ui/src/main/kotlin/com/programmesport/adaptive/SyncHubScreen.kt',
+    'app-ui/src/main/kotlin/com/programmesport/adaptive/HealthSyncResultHost.kt',
+    'app-ui/src/samsung/kotlin/com/programmesport/adaptive/SamsungHealthDataEntry.kt',
+    'app-ui/src/withoutSamsung/kotlin/com/programmesport/adaptive/SamsungHealthEntry.kt',
+    'data-local/src/main/kotlin/com/programmesport/healtharchive/HealthDataStore.kt',
+    'domain-model/src/main/kotlin/com/programmesport/HealthAutoModel.kt',
+    'experience-2027/src/main/kotlin/com/programmesport/experience/health/HealthSync.kt',
+    'experience-2027/src/test/kotlin/com/programmesport/experience/health/HealthSyncReadableTest.kt',
+    'app-ui/src/test/kotlin/com/programmesport/adaptive/HealthSyncReadablePageTest.kt',
+    'app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthSyncJournalDatesTest.kt',
+})
 D57_DOCUMENT_COMMIT = '2460a1dc6b28782bdf804937f9c5d599d2c3e9fe'
 D57_DOCUMENTS = {
     'docs/sante/DECISION-CLAUDE-D57-SYNCHRO-SANTE-LISIBLE.md': '874382e5ec6e83dacde36e5485f6c2eb0c48bb9b38f8d5fb5d6102e8a794abfc',
@@ -360,12 +379,43 @@ def verify_d56_visit_correction(root, reviewed, expected_source, changed):
     for source in (qualified, expected_source):
         delta = subprocess.check_output(['git', '-C', str(root), 'diff', '--name-only', '--no-renames',
                                          D56_VISIT_BASE_SOURCE, source], text=True).splitlines()
-        require(set(delta) - D56_CHAIN_PATHS == D56_VISIT_PATHS,
+        require(set(delta) - D56_CHAIN_PATHS - D57_PATHS == D56_VISIT_PATHS,
                 "D56_VISIT_ONLY_EXACT_SNAPSHOT_PATHS_ALLOWED")
         verify_d56_visit_documents(root, source)
         for path, value in pins['files'].items():
             require(d56_visit_digest(root, source, path) == value['sha256'],
                     "D56_VISIT_ONLY_EXACT_QUALIFIED_BLOBS_ALLOWED")
+
+
+def verify_d57_correction(root, reviewed, expected_source, changed):
+    if not (set(changed) & D57_PATHS):
+        return
+    pins = D57_FIX
+    require(isinstance(pins, dict) and set(pins) == {'source', 'files'} and
+            isinstance(pins.get('source'), str) and re.fullmatch('[0-9a-f]{40}', pins['source']) and
+            isinstance(pins.get('files'), dict) and set(pins['files']) == D57_PATHS and all(
+                isinstance(value, dict) and set(value) == {'sha256', 'mode'} and
+                value['mode'] == '100644' and isinstance(value['sha256'], str) and
+                re.fullmatch('[0-9a-f]{64}', value['sha256']) for value in pins['files'].values()),
+            'D57_FIX_NOT_QUALIFIED')
+    qualified = pins['source']
+    for source in (D57_BASE_SOURCE, qualified):
+        kind = subprocess.run(['git', '-C', str(root), 'cat-file', '-t', source],
+                              stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+        require(kind.returncode == 0 and kind.stdout.strip() == b'commit',
+                'D57_REAL_COMMIT_REQUIRED')
+    for ancestor, descendant in ((reviewed, D57_BASE_SOURCE),
+                                 (D57_BASE_SOURCE, qualified), (qualified, expected_source)):
+        lineage = subprocess.run(['git', '-C', str(root), 'merge-base', '--is-ancestor', ancestor, descendant],
+                                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        require(lineage.returncode == 0, 'D57_QUALIFIED_SOURCE_LINEAGE_DIFFERS')
+    for source in (qualified, expected_source):
+        delta = subprocess.check_output(['git', '-C', str(root), 'diff', '--name-only', '--no-renames',
+                                         D57_BASE_SOURCE, source], text=True).splitlines()
+        require(set(delta) - D56_CHAIN_PATHS == D57_PATHS, 'D57_ONLY_EXACT_SNAPSHOT_PATHS_ALLOWED')
+        for path, value in pins['files'].items():
+            require(d56_visit_digest(root, source, path) == value['sha256'],
+                    'D57_ONLY_EXACT_QUALIFIED_BLOBS_ALLOWED')
 
 
 def verify_repository(root, expected_source, expected_ref, review, purpose=FINAL_PURPOSE):
@@ -384,7 +434,7 @@ def verify_repository(root, expected_source, expected_ref, review, purpose=FINAL
     changed = git("diff", "--name-only", "--no-renames", reviewed, expected_source).splitlines()
     if purpose == D56_PURPOSE:
         verify_d56_document(root)
-        require(set(changed) <= D56_CHAIN_PATHS | D56_RADIAL_PATHS | {D56_HEALTH_TEST} | D56_VISIT_PATHS,
+        require(set(changed) <= D56_CHAIN_PATHS | D56_RADIAL_PATHS | {D56_HEALTH_TEST} | D56_VISIT_PATHS | D57_PATHS,
                 "PRODUCT_CHANGED_AFTER_D56_REVIEW")
         if set(changed) & D56_VISIT_DOCUMENTS.keys():
             verify_d56_visit_documents(root, expected_source)
@@ -393,6 +443,7 @@ def verify_repository(root, expected_source, expected_ref, review, purpose=FINAL
                 require(d56_visit_digest(root, D57_DOCUMENT_COMMIT, path) == digest and
                         d56_visit_digest(root, expected_source, path) == digest,
                         'D57_ORIGINAL_DOCUMENT_BYTES_REQUIRED')
+        verify_d57_correction(root, reviewed, expected_source, changed)
         verify_d56_visit_correction(root, reviewed, expected_source, changed)
         verify_d56_radial_correction(root, reviewed, expected_source, changed)
         verify_d56_health_fixture(root, reviewed, expected_source, changed)

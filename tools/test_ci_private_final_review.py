@@ -440,6 +440,66 @@ class SourceBindingTest(unittest.TestCase):
                     self.assertRaisesRegex(ValueError, 'RADIAL_UNQUALIFIED'):
                 self.verify(purpose=gate.D56_PURPOSE)
 
+    def d57_fixture(self):
+        for path in gate.D57_PATHS:
+            target = self.root / path
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text('SYNTHETIC base ' + path + '\n')
+        self.commit()
+        base = self.git('rev-parse', 'HEAD')
+        files = {}
+        for path in gate.D57_PATHS:
+            target = self.root / path
+            target.write_text('SYNTHETIC qualified ' + path + '\n')
+            files[path] = {'mode': '100644', 'sha256': hashlib.sha256(target.read_bytes()).hexdigest()}
+        self.commit()
+        return base, {'source': self.git('rev-parse', 'HEAD'), 'files': files}
+
+    def d57_verify(self, base, pins):
+        with patch.object(gate, 'D57_BASE_SOURCE', base), patch.object(gate, 'D57_FIX', pins):
+            return gate.verify_d57_correction(self.root, self.reviewed,
+                self.git('rev-parse', 'HEAD'), list(gate.D57_PATHS))
+
+    def test_d57_admits_only_exact_qualified_ancestor_and_keeps_unqualified_closed(self):
+        base, pins = self.d57_fixture()
+        self.d57_verify(base, pins)
+        metadata = self.root / 'tools/verify_private_final_review.py'
+        metadata.parent.mkdir(parents=True, exist_ok=True)
+        metadata.write_text('SYNTHETIC metadata only\n')
+        self.commit()
+        self.d57_verify(base, pins)
+        for bad in (None, {}, {**pins, 'files': {}}):
+            with self.subTest(bad=bad), self.assertRaises(ValueError): self.d57_verify(base, bad)
+        with self.assertRaisesRegex(ValueError, 'SOURCE_CHANGED_AFTER_FINAL_VISA'):
+            with patch.object(gate, 'validate_received_review', return_value=self.reviewed): self.verify()
+
+    def test_d57_rejects_unknown_nonancestor_and_neighbor_paths(self):
+        base, pins = self.d57_fixture()
+        tree = self.git('rev-parse', 'HEAD^{tree}')
+        for source in ('f' * 40, tree, self.git('commit-tree', tree, '-p', base, '-m', 'sibling'),
+                       self.git('commit-tree', tree, '-m', 'orphan')):
+            with self.subTest(source=source), self.assertRaises(ValueError):
+                self.d57_verify(base, {**pins, 'source': source})
+        neighbor = self.root / 'app-ui/src/main/Unreviewed.kt'
+        neighbor.parent.mkdir(parents=True, exist_ok=True)
+        neighbor.write_text('SYNTHETIC unrelated production\n')
+        self.commit()
+        with self.assertRaisesRegex(ValueError, 'D57_ONLY_EXACT_SNAPSHOT_PATHS'): self.d57_verify(base, pins)
+
+    def test_d57_rejects_consumer_and_qualification_blob_or_mode_changes(self):
+        base, pins = self.d57_fixture()
+        for path in sorted(gate.D57_PATHS)[:1] + sorted(gate.D57_PATHS)[-1:]:
+            target = self.root / path
+            original = target.read_bytes()
+            for mutation in ('bytes', 'mode'):
+                if mutation == 'bytes': target.write_bytes(original + b'SYNTHETIC later edit\n')
+                else: target.chmod(0o755)
+                self.commit(); changed = self.git('rev-parse', 'HEAD')
+                with self.subTest(path=path, mutation=mutation), self.assertRaises(ValueError):
+                    self.d57_verify(base, pins)
+                target.write_bytes(original); target.chmod(0o644); self.commit()
+                with self.assertRaises(ValueError): self.d57_verify(base, {**pins, 'source': changed})
+
     def health_fixture(self, base_mode=0o644):
         path = self.root / 'app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthBackupAuthenticationJourneyTest.kt'
         path.parent.mkdir(parents=True, exist_ok=True)
