@@ -41,6 +41,31 @@ class DigitalBodyFirstUsefulStateTest {
         now=1_800_000_000_000L,zone=ZoneId.of("UTC"))
     private fun has(tag:String)=compose.onAllNodesWithTag(tag,useUnmergedTree=true).fetchSemanticsNodes().isNotEmpty()
 
+    @Test fun fixedWindowDoesNotScanJournalDatesAndAllHistoryReadsItsExactStartOffMain() {
+        val release=CountDownLatch(1);val calls=AtomicInteger();val main=AtomicBoolean(true)
+        val sample=world.copy(pains=listOf(Pain("history-start","genou","both",2,world.now-10*86_400_000L,"",emptySet())))
+        val actions=mutableListOf<AskAction>()
+        val reader:(SelfWorld)->java.time.LocalDate? = {w->
+            calls.incrementAndGet();main.set(Looper.myLooper()==Looper.getMainLooper())
+            check(release.await(10,TimeUnit.SECONDS));DigitalBody.firstDay(w)
+        }
+        try {
+            compose.setContent { MaterialTheme { Column(Modifier.verticalScroll(rememberScrollState())) {
+                DigitalBody2027(sample,null,{},actions::add,prepareFigure={null},readFirstDay=reader,openPlan={})
+            } } }
+            compose.awaitOrDump("sept jours lisibles sans parcours de dates") {has("body-empty")}
+            assertEquals(0,calls.get())
+            compose.onNodeWithTag("body-span-ALL").performSemanticsAction(SemanticsActions.OnClick) {it()}
+            compose.awaitOrDump("borne historique hors Main") {has("digital-body") && calls.get()==1}
+            assertFalse(main.get());assertFalse(has("body-empty"))
+            release.countDown()
+            compose.awaitOrDump("historique complet prêt") {has("body-empty")}
+            compose.onNodeWithTag("body-window-label").assertTextEquals("Depuis le début")
+            compose.onNodeWithTag("body-open-thread").performSemanticsAction(SemanticsActions.OnClick) {it()}
+            assertEquals(listOf(AskAction.OpenTimeline(sample.day(sample.pains.single().at))),actions)
+        } finally {release.countDown()}
+    }
+
     @Test fun periodHistoryIsReadOffMainWithoutReplacingKnownFactsWithAnEmptyJournal() {
         val release=CountDownLatch(1);val entered=AtomicBoolean();val main=AtomicBoolean(true)
         val sample=world.copy(pains=listOf(Pain("period-pain","genou","both",2,world.now,"",emptySet())))

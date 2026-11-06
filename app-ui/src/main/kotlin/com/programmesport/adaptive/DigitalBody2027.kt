@@ -64,6 +64,8 @@ import kotlinx.coroutines.launch
  */
 internal val LocalOpenDigitalBody = staticCompositionLocalOf<(() -> Unit)?> { null }
 
+private data class BodyJournalStart(val day: LocalDate?)
+
 private data class BodyFigureResult(val figure: NativeDrawOps?)
 
 private val Ink = Color(0xFF0C0810)
@@ -102,7 +104,8 @@ internal fun DigitalBody2027(world: SelfWorld?, region: String?, openRegion: (St
     openAmbition: (String) -> Unit = { act(AskAction.Open(SelfNode.Goal(it))) },
     readRegion: (SelfWorld, String) -> RegionStory? = DigitalBody::story,
     prepareFigure: (List<Highlight>) -> NativeDrawOps? = { compileHolo(it) },
-    readPeriods: (SelfWorld, VoyageUnit) -> List<VoyagePeriod> = BodyVoyage::periods, openPlan: (String) -> Unit) {
+    readPeriods: (SelfWorld, VoyageUnit) -> List<VoyagePeriod> = BodyVoyage::periods,
+    readFirstDay: (SelfWorld) -> LocalDate? = DigitalBody::firstDay, openPlan: (String) -> Unit) {
     if (world == null) {
         Box(Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) { Text("Lecture du corps…", Modifier.testTag("digital-body-loading")) }
         return
@@ -132,10 +135,18 @@ internal fun DigitalBody2027(world: SelfWorld?, region: String?, openRegion: (St
             ambitions, bodyNavigation.goalId, openAmbition) }
         return
     }
-    val first = remember(world) { DigitalBody.firstDay(world) }
+    // Fixed spans do not need a scan of every date in the journal.
+    val firstState = if (span == BodySpan.ALL) computed(world, readFirstDay) {
+        BodyJournalStart(readFirstDay(world))
+    } else Computed<BodyJournalStart>()
+    val first = firstState.value?.day
+    val windowReady = span != BodySpan.ALL || firstState.value != null || firstState.error != null
     // Journal vide : aucune période à parcourir, aucune comparaison possible. Les commandes de temps se taisent ;
     // deux gestes réels les remplacent (revue des états vides, 30/10).
-    val emptyJournal = first == null
+    val emptyJournal = remember(world) {
+        world.sessions.isEmpty() && world.pains.isEmpty() &&
+            world.activities.none(com.programmesport.ActivityFacts::isObserved)
+    }
     // Le voyage dans le temps : des périodes civiles réelles ; il ne choisit qu'une fenêtre pour le même moteur.
 
     val voyageUnit = voyageUnitName?.let(VoyageUnit::valueOf)
@@ -144,14 +155,19 @@ internal fun DigitalBody2027(world: SelfWorld?, region: String?, openRegion: (St
     val periods = periodState.value.orEmpty()
     val voyage = periods.firstOrNull { it.key == voyageKey }
         ?: if (voyageKey == null && voyageUnit != null) periods.lastOrNull() else null
-    val window = remember(world, span, untilDay, voyage) {
+    val window = remember(world, span, untilDay, voyage, first) {
         voyage?.window ?: run {
             val base = BodyWindow.ending(span, world.today, first)
             untilDay?.let { u -> span.days?.let { d -> val until = LocalDate.parse(u); BodyWindow(span, until, until.minusDays(d)) } } ?: base
         }
     }
     var readingState by remember(world, layer, window, compare) { mutableStateOf<BodySceneState>(BodySceneState.Reading) }
-    LaunchedEffect(world, layer, window, compare) {
+    LaunchedEffect(world, layer, window, compare, windowReady) {
+        if (!windowReady) return@LaunchedEffect
+        if (span == BodySpan.ALL && firstState.error != null) {
+            readingState = BodySceneState.Failed(requireNotNull(firstState.error))
+            return@LaunchedEffect
+        }
         withContext(Dispatchers.Main.immediate) {
             readingState = try {
                 // Publish exact journal readings before preparing the expensive two-view anatomy.
