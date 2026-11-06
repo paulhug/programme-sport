@@ -109,7 +109,7 @@ class NavigationRoutesTest {
         awaitText("Ce que tu suis, ce que tu peux commencer.")
     }
 
-    @Test fun `the product hub opens guided tests`() = assertDestinationOpens("tests", "Protocoles internes · repères datés, sans échéance obligatoire")
+    @Test fun `the product hub opens guided tests`() = assertDestinationOpens("tests", "Tes résultats dans le temps")
 
     @Test fun `the product hub opens routes`() {
         ready()
@@ -185,7 +185,7 @@ class NavigationRoutesTest {
     @Test fun `the quick access shortcut for tests opens the tests screen`() {
         ready()
         compose.openProductDestination("tests")
-        awaitText("Protocoles internes · repères datés, sans échéance obligatoire")
+        awaitText("Tes résultats dans le temps")
     }
 
     /**

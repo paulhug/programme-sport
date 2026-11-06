@@ -85,9 +85,9 @@ class OutdoorJournalUiTest {
             opened?.distanceM==80.0
         }
         runBlocking {app.repo.deleteWorkout(id)}
-        compose.waitUntil(20_000) {compose.onAllNodesWithText("Retirée du journal sportif. La trace est conservée.").fetchSemanticsNodes().isNotEmpty()}
+        compose.waitUntil(20_000) {compose.onAllNodesWithText("Retirée du journal sportif.").fetchSemanticsNodes().isNotEmpty()}
         compose.onNodeWithTag("recording-journal-receipt").performScrollTo()
-        atMostTwoLines("Retirée du journal sportif. La trace est conservée.")
+        atMostTwoLines("Retirée du journal sportif.")
         capture("03-recu-retiree-360dp-200")
         compose.onNodeWithTag("recording-journal-add").assertDoesNotExist()
         assertNotNull(r.store.metadata(corrected.sources.first {it.recordId?.startsWith("outdoor:")==true}.recordId!!.removePrefix("outdoor:")))

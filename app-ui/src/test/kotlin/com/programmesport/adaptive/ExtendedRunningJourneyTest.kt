@@ -172,7 +172,7 @@ class ExtendedRunningJourneyTest {
         )
         field("Dernier palier avec une navette réussie", "2")
         field("Dernière navette réussie dans ce palier", "9")
-        field("Durée du protocole réalisée · secondes", "170")
+        field("Durée réalisée · secondes", "170")
         click("Confirmer le résultat")
         compose
             .onNode(hasText("Indique le palier", substring = true))

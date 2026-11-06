@@ -137,7 +137,7 @@ internal fun AskSheet(stack: List<SelfNode>, world: SelfWorld?, handlers: AskHan
         modifier = Modifier.testTag("ask-sheet")) {
         androidx.activity.compose.BackHandler(stack.size > 1) { pop() }
         if (scene == null) {
-            Text("Lecture du journal…", Modifier.padding(24.dp).testTag("ask-loading"))
+            Text("Ouverture de tes données…", Modifier.padding(24.dp).testTag("ask-loading"))
             return@ModalBottomSheet
         }
         AskContent(scene, stack, world, handlers, push, pop, input)
@@ -158,6 +158,11 @@ private class AskInput {
 private fun AskContent(scene: AskScene, stack: List<SelfNode>, world: SelfWorld?, handlers: AskHandlers, push: (SelfNode) -> Unit, pop: () -> Unit, input: AskInput) {
     val open = if (input.intentChosen) input.selectedIntent else scene.intents.firstOrNull()?.id
     val colors = MaterialTheme.colorScheme
+    val calculationUnknown = when (scene.node) {
+        is SelfNode.Muscle, is SelfNode.Route -> scene.unknown
+        is SelfNode.HealthMetric -> if (world?.healthAllowed == true) scene.unknown else emptyList()
+        else -> emptyList()
+    }
     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 28.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)) {
         if (stack.size > 1) {
@@ -175,7 +180,7 @@ private fun AskContent(scene: AskScene, stack: List<SelfNode>, world: SelfWorld?
             scene.situationFr?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant, modifier = Modifier.testTag("ask-situation")) }
         }
         if (scene.known.isNotEmpty()) Column(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.testTag("ask-known")) {
-            Text("CE QUE L'APPLICATION SAIT", style = SportType.overline, color = colors.onSurfaceVariant)
+            Text("TES REPÈRES", style = SportType.overline, color = colors.onSurfaceVariant)
             scene.known.forEach { k ->
                 Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).then(if (k.ref != null && k.ref != scene.node) Modifier.askOpen { push(k.ref!!) } else Modifier)
                     .padding(vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -187,8 +192,8 @@ private fun AskContent(scene: AskScene, stack: List<SelfNode>, world: SelfWorld?
                 }
             }
         }
-        if (scene.unknown.isNotEmpty()) Column(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.testTag("ask-unknown")) {
-            Text("CE QU'ELLE NE SAIT PAS", style = SportType.overline, color = colors.onSurfaceVariant)
+        if (scene.unknown.isNotEmpty() && calculationUnknown.isEmpty()) Column(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.testTag("ask-unknown")) {
+            Text("À COMPLÉTER", style = SportType.overline, color = colors.onSurfaceVariant)
             scene.unknown.forEach { u ->
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     Box(Modifier.padding(top = 6.dp).size(8.dp).clip(CircleShape).drawBehind { drawCircle(colors.outline, style = Stroke(1.5.dp.toPx())) })
@@ -215,7 +220,7 @@ private fun AskContent(scene: AskScene, stack: List<SelfNode>, world: SelfWorld?
                     }
                     AnimatedVisibility(selected, enter = expandVertically(tween(220)) + fadeIn(), exit = shrinkVertically(tween(180)) + fadeOut()) {
                         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                            LiveCardView(intent.card, push, handlers.act)
+                            LiveCardView(intent.card, push, handlers.act, showCalculation = false)
                             TextButton({ handlers.copilot(scene, intent.copilotFr, intent.card) }, modifier = Modifier.testTag("ask-copilot-${intent.id}")) {
                                 Text("Poursuivre avec le Copilote")
                             }
@@ -238,8 +243,11 @@ private fun AskContent(scene: AskScene, stack: List<SelfNode>, world: SelfWorld?
             Button({ handlers.copilot(scene, scene.promptPrefixFr + input.free.trim(), null) }, enabled = input.free.isNotBlank(),
                 modifier = Modifier.testTag("ask-free-send")) { Text("Demander au Copilote") }
         }
-        Text("${AskComposer.NO_MODEL_FR} Le Copilote peut la commenter ; il ne recalcule aucun chiffre.",
-            style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
+        Disclosure("Comment c’est calculé", "ask-calculation") {
+            Text("${AskComposer.NO_MODEL_FR} Le Copilote peut commenter la réponse ; il ne recalcule aucun chiffre.")
+            scene.intents.mapNotNull { it.card.calculationNote() }.distinct().forEach { Text(it) }
+            calculationUnknown.forEach { Text(it) }
+        }
     }
 }
 
@@ -251,7 +259,7 @@ private val SHORT = DateTimeFormatter.ofPattern("d MMM", Locale.FRENCH)
 
 /** Une carte du moteur. Ses lignes mènent à leurs objets ; une carte « je ne sais pas » ne dessine rien de faux. */
 @Composable
-internal fun LiveCardView(card: LiveCard, open: (SelfNode) -> Unit, act: (AskAction) -> Unit, modifier: Modifier = Modifier) {
+internal fun LiveCardView(card: LiveCard, open: (SelfNode) -> Unit, act: (AskAction) -> Unit, modifier: Modifier = Modifier, showCalculation: Boolean = true) {
     val colors = MaterialTheme.colorScheme
     val tag = when (card) {
         is LiveCard.Figures -> "figures"; is LiveCard.Comparison -> "comparison"; is LiveCard.Trend -> "trend"; is LiveCard.Body -> "body"
@@ -266,7 +274,7 @@ internal fun LiveCardView(card: LiveCard, open: (SelfNode) -> Unit, act: (AskAct
                 style = Stroke(1.5.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(10f, 8f))))
         } else Modifier)
         .padding(16.dp).testTag("live-card-$tag"), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text(if (prepared) "PRÉPARÉ · RIEN N'EST ÉCRIT" else card.titleFr.uppercase(Locale.FRENCH), style = SportType.overline,
+        Text(if (prepared) "À CONFIRMER" else card.titleFr.uppercase(Locale.FRENCH), style = SportType.overline,
             color = if (prepared) EMBER else colors.onSurfaceVariant)
         when (card) {
             is LiveCard.Figures -> FlowRow(horizontalArrangement = Arrangement.spacedBy(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -308,11 +316,16 @@ internal fun LiveCardView(card: LiveCard, open: (SelfNode) -> Unit, act: (AskAct
                 }
             }
         }
-        val note = when (card) { is LiveCard.Figures -> card.noteFr; is LiveCard.Comparison -> card.noteFr; is LiveCard.Trend -> card.noteFr
-            is LiveCard.Body -> card.noteFr; is LiveCard.Profile -> card.noteFr; is LiveCard.Prepared -> card.noteFr; is LiveCard.Unknown -> null }
-        note?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant) }
-        card.sourceFr?.let { Text("Source · $it", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant, modifier = Modifier.testTag("live-card-source")) }
+        card.sourceFr?.let { Text(it, style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant, modifier = Modifier.testTag("live-card-source")) }
+        if (showCalculation) card.calculationNote()?.let { note ->
+            Disclosure("Comment c’est calculé", "live-card-calculation") { Text(note) }
+        }
     }
+}
+
+private fun LiveCard.calculationNote(): String? = when (this) {
+    is LiveCard.Figures -> noteFr; is LiveCard.Comparison -> noteFr; is LiveCard.Trend -> noteFr
+    is LiveCard.Body -> noteFr; is LiveCard.Profile -> noteFr; is LiveCard.Prepared -> noteFr; is LiveCard.Unknown -> null
 }
 
 @Composable
@@ -402,7 +415,7 @@ internal fun AssistantOriginBanner(origin: AssistantOrigin, showReturn: Boolean 
             Text(origin.titleFr, style = MaterialTheme.typography.titleMedium.readable(), modifier = Modifier.fillMaxWidth().testTag("assistant-origin-title"))
             origin.card?.let { card ->
                 TextButton({ expanded = !expanded }, modifier = Modifier.testTag("assistant-origin-card-toggle")) {
-                    Text(if (expanded) "Masquer la réponse du moteur" else "Voir la réponse du moteur : ${card.titleFr.lowercase(Locale.FRENCH)}")
+                    Text(if (expanded) "Masquer les détails" else "Voir les détails : ${card.titleFr.lowercase(Locale.FRENCH)}")
                 }
                 if (expanded) LiveCardView(card, {}, {})
             }

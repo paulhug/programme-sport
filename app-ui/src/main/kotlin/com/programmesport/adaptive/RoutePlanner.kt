@@ -108,7 +108,7 @@ internal fun RoutePlannerScreen(
         } catch (c: kotlinx.coroutines.CancellationException) { throw c }
           catch (t: Throwable) {
               if (com.programmesport.ScreenFailures.fatal(t)) throw t
-              recordingOpenError = "Cette sortie n'a pas pu être ouverte. Aucune trace n'a été remplacée ; ouvre l'historique pour la retrouver."
+              recordingOpenError = "Cette sortie ne peut pas être ouverte. Retrouve-la dans l’historique."
           }
     }
     val recordingOwnsPosition=recordingState.phase==OutdoorRecordingPhase.RECORDING
@@ -483,7 +483,7 @@ internal fun RoutePlannerScreen(
         catch(error:Exception) {
             atlasKey to com.programmesport.experience.outdoor.AtlasReading(route.name,route.distanceM,
                 com.programmesport.experience.outdoor.FollowVerdict.INSUFFICIENT,0.0,0.0,null,emptyList(),
-                listOf("Lecture Atlas indisponible ou hors des bornes du moteur. Aucun passage prouvé. Longueur annoncée par l'itinéraire reçu."),null)
+                listOf("Analyse du parcours indisponible. Distance annoncée par l’itinéraire."),null)
         }
     }
     val terrain=atlasTerrain?.takeIf {it.first==atlasKey}?.second
@@ -714,10 +714,6 @@ internal fun RoutePlannerScreen(
                     style = MaterialTheme.typography.titleMedium,
                     modifier = Modifier.testTag("retained-departure"),
                 )
-            Empty(
-                "Le GPX contient un tracé, pas le fond de carte. Import et consultation des traces fonctionnent hors ligne."
-            )
-            RouteOfflineCapabilities()
             OfflineZones2027(
                 com.programmesport.experience.outdoor.OutdoorPlanning.zones(
                     when {
@@ -750,13 +746,13 @@ internal fun RoutePlannerScreen(
             Text(when {
                 state.loading && state.requestActive -> "Nouveau tracé en cours de calcul."
                 state.currentRouteIds.isNotEmpty() -> "Nouveau parcours complet disponible."
-                state.segments.any { it.route != null } -> "Nouvelle proposition partielle : seuls les tronçons reçus sont consultables."
-                state.routes.any { RouteMath.valid(it) } -> "Aucun nouveau parcours complet. Un tracé conservé reste consultable."
-                else -> "Aucun parcours exploitable. Choisis un départ et des étapes."
+                state.segments.any { it.route != null } -> "Proposition partielle disponible."
+                state.routes.any { RouteMath.valid(it) } -> "Pas de nouveau parcours complet. Tes tracés restent disponibles."
+                else -> "Choisis un départ et des étapes pour tracer ton parcours."
             }, Modifier.testTag("route-request-status"))
             state.selected?.let { route -> Text(when (state.kind(route)) {
-                RouteProposalKind.RETAINED -> "Ancien tracé conservé : ${route.name}. Les actions concernent ce tracé, pas la nouvelle demande."
-                RouteProposalKind.PARTIAL -> "Tronçon sélectionné : ${route.name}. Il ne constitue pas le parcours complet."
+                RouteProposalKind.RETAINED -> "Tracé précédent sélectionné : ${route.name}."
+                RouteProposalKind.PARTIAL -> "Parcours partiel sélectionné : ${route.name}."
                 RouteProposalKind.CURRENT -> "Nouveau parcours complet sélectionné : ${route.name}."
                 RouteProposalKind.STORED -> "Parcours sélectionné : ${route.name}."
             }, Modifier.testTag("route-selection-identity")) }
@@ -782,7 +778,7 @@ internal fun RoutePlannerScreen(
                             retained -> "retenu · "
                             onMap && inSearch -> "✓ aperçu · "
                             onMap -> "✓ "
-                            inSearch -> "reçu · "
+                            inSearch -> "disponible · "
                             else -> ""
                         }
                         OutlinedButton(
@@ -797,14 +793,12 @@ internal fun RoutePlannerScreen(
                             atlasPublication?.selectedId!=null && atlasPublication?.finished==true && atlasPublication?.phase==AtlasRun.Phase.PUBLISHED ->
                                 "« retenu » est le choix de l'analyse. Le coche est le parcours de la carte et de la sortie."
                             atlasPublication!=null ->
-                                "Aperçu des parcours reçus. Tant qu'un parcours n'est pas retenu, il n'est pas un itinéraire complet. Le coche part avec la sortie."
+                                "Choisis le parcours à utiliser pour ta sortie. Les parcours partiels sont indiqués."
                             else -> "Touche un parcours pour l'afficher sur la carte et le prendre au départ."
                         },
                         style=MaterialTheme.typography.bodySmall,
                     )
-                    Empty(
-                        "${state.routes.size} parcours disponibles. Une boucle automatique essaie 5 orientations ; un parcours par étapes respecte leur ordre. Les tracés distincts des relances s’ajoutent à la liste. Ils restent proposés tant que les paramètres ne changent pas. Enregistre ceux à conserver après fermeture."
-                    )
+                    Text("${state.routes.size} parcours disponibles")
                     TextButton({ controller.invalidate() }) {
                         Text("Effacer les propositions")
                     }
@@ -833,13 +827,13 @@ internal fun RoutePlannerScreen(
                             retained && publication.selectedId==selectedId -> "Retenu par l'analyse et affiché sur la carte. La sortie utilisera cet itinéraire."
                             retained -> "L'analyse a retenu un autre itinéraire. L'affichage actuel est un aperçu, pas ce choix."
                             selectedId!=null && selectedId in ids -> "Aperçu coché pour la carte. Aucun choix automatique. La sortie utilisera ce parcours sans le déclarer complet."
-                            publication.routes.isEmpty() -> "Aucun itinéraire reçu. Rien n'est tracé à la place."
+                            publication.routes.isEmpty() -> "Aucun itinéraire pour l’instant."
                             else -> "Recherche Atlas. Le parcours affiché ne vient pas de cette demande."
                         })
                         when(publication.phase) {
-                            AtlasRun.Phase.CANCELLED -> Text("Recherche annulée. Les parcours déjà reçus restent proposés. Aucune suite n'est inventée.")
+                            AtlasRun.Phase.CANCELLED -> Text("Recherche annulée. Les parcours disponibles restent proposés.")
                             AtlasRun.Phase.INCOMPLETE -> Text("Réponse incomplète. Ce n'est pas un itinéraire complet.")
-                            AtlasRun.Phase.REFUSED -> Text("Aucun itinéraire reçu n'est retenu.")
+                            AtlasRun.Phase.REFUSED -> Text("Aucun itinéraire retenu.")
                             AtlasRun.Phase.SUPERSEDED -> Text("Cette demande a été remplacée.")
                             AtlasRun.Phase.SEARCHING -> Text("Recherche en cours. L'aperçu n'est pas un choix.")
                             else -> if(!publication.finished) Text("Recherche non terminée.")
@@ -847,25 +841,22 @@ internal fun RoutePlannerScreen(
                         publication.stopFr?.let { Text(it) }
                         publication.report?.linesFr?.forEach { Text(it) }
                         publication.experience?.let { reading ->
-                            (reading.refusals+reading.provenance+reading.estimates+reading.limits).distinct().forEach { Text(it) }
+                            reading.refusals.distinct().forEach { Text(it) }
                         }
-                        Text("Lecture des itinéraires reçus. Aucun parcours enregistré par cette analyse.")
+                        Text("Enregistre le parcours que tu souhaites garder.")
                     }
                 }
                 terrain?.let {TerrainRibbon2027(it)}
                 effortReading.value?.let { (effort, activityEffort) ->
                     Panel("Analyse Atlas · ${when(activityEffort.travel) { TravelMode.RUN -> "course"; TravelMode.WALK -> "marche"; TravelMode.BIKE -> "vélo" }}") {
-                        Text(activityEffort.duration.formulaFr)
-                        activityEffort.duration.value?.let { Text("Durée indicative : ${kotlin.math.round(it / 60).toInt()} min · ${activityEffort.duration.kind}") }
-                        activityEffort.relativeCostM.value?.let { Text("Coût relatif : ${kotlin.math.round(it).toInt()} mètres équivalents de planification") }
-                        Text(activityEffort.relativeCostM.formulaFr)
+                        activityEffort.duration.value?.let { Text("Durée indicative : ${kotlin.math.round(it / 60).toInt()} min · estimation") }
+                        activityEffort.relativeCostM.value?.let { Text("Effort estimé : ${kotlin.math.round(it).toInt()} mètres équivalents") }
                         Text("${effort.segments.size} tronçon(s). Touche le profil pour consulter le tronçon correspondant.")
                         val selectedEffort=cursor?.distanceM?.let { distance -> effort.segments.firstOrNull {distance>=it.fromM && distance<=it.toM} } ?: effort.segments.firstOrNull()
                         listOfNotNull(selectedEffort).forEach { segment ->
                             Text("Tronçon ${segment.index+1} · référence de marche uniquement : " + (segment.effortSeconds?.let { "${kotlin.math.round(it/60).toInt()} min estimées" } ?: "indisponible — ${segment.gapFr.orEmpty()}"))
                         }
                         if(effort.sources.isNotEmpty()) Text("Sources : ${effort.sources.joinToString()}")
-                        (effort.notes + activityEffort.notes).distinct().forEach { Text(it) }
                     }
                 }
                 val relief = readings.value?.first
@@ -990,7 +981,7 @@ internal fun RoutePlannerScreen(
             Panel(if(searchingArrival) "Chercher l’arrivée" else if(searchingStop!=null) "Chercher l’étape ${searchingStop!!+1}" else if (searchingVenue) "Chercher un terrain par son nom" else if(shape=="GENERATED_LOOP") "1 · Choisir le départ" else "Point de départ") {
                 Text(
                     if (startLabel.isBlank())
-                        "Choisis ton départ ; aucune adresse n’est présumée."
+                        "Choisis ton départ."
                     else startLabel
                 )
                 if (searchingVenue || searchingStop!=null) Secondary("Revenir au point de départ") {
@@ -1007,9 +998,7 @@ internal fun RoutePlannerScreen(
                     { query = it },
                     "Ex. : Lac Sainte-Anne, Ceillac",
                 )
-                Empty(
-                    "Recherche et calcul en ligne : l’adresse recherchée et les points du trajet sont envoyés à l’IGN à pied en France, à BRouter à vélo et à pied hors de France (OpenStreetMap). Le relief hors de France, ou en repli d’un trou IGN, interroge Copernicus GLO-30 sur AWS, puis les tuiles terrain AWS si la tuile manque. La recherche de lieux utiles, seulement si tu la lances, interroge Overpass (OpenStreetMap). Le fond choisi est fourni par l’IGN ou OpenStreetMap. Aucune donnée d’entraînement, note, photo ou trace enregistrée n’est envoyée."
-                )
+                Text("Recherche et calcul en ligne", style=MaterialTheme.typography.bodySmall)
                 Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween) {
                     Text("Suggestions en ligne pendant la saisie",Modifier.weight(1f))
                     Switch(suggestions,{suggestions=it})
@@ -1350,16 +1339,27 @@ internal fun RoutePlannerScreen(
                     if(savedOffset>0) Secondary("Parcours plus récents") {savedOffset=(savedOffset-10).coerceAtLeast(0)}
                     if(savedRoutes.size>10) Secondary("Parcours plus anciens") {savedOffset+=10}
                 }
-            Empty(
-                "Le GPX contient un tracé, pas le fond de carte. Import et consultation des traces fonctionnent hors ligne."
-            )
-            RouteOfflineCapabilities()
             Box(Modifier.onGloballyPositioned { offlineY = it.positionInParent().y.toInt() })
             OfflineMapPanel(offline,offlineController) { route->
                 lat=route.origin.lat.toString();lon=route.origin.lon.toString()
                 shape=route.shape.name;stopsJson=Codec.json.encodeToString(route.waypoints)
                 mode=route.mode.name;travel=route.travel.name;startLabel="Départ du parcours enregistré"
                 controller.showSaved(route);uiScope.launch { pageScroll.animateScrollTo(0) }
+            }
+            Disclosure("Comment c’est calculé", "route-planner-calculation") {
+                Text("Recherche et calcul en ligne : l’adresse recherchée et les points du trajet sont envoyés à l’IGN à pied en France, à BRouter à vélo et à pied hors de France (OpenStreetMap). Le relief hors de France, ou en repli d’un trou IGN, interroge Copernicus GLO-30 sur AWS, puis les tuiles terrain AWS si la tuile manque. La recherche de lieux utiles, seulement si tu la lances, interroge Overpass (OpenStreetMap). Le fond choisi est fourni par l’IGN ou OpenStreetMap. Aucune donnée d’entraînement, note, photo ou trace enregistrée n’est envoyée.")
+                Text("Le GPX contient un tracé, pas le fond de carte. Import et consultation des traces fonctionnent hors ligne.")
+                Text("Une boucle automatique essaie cinq orientations ; un parcours par étapes respecte leur ordre. Les tracés distincts s’ajoutent aux propositions jusqu’à un changement de paramètres. Enregistre ceux à garder après fermeture.")
+                Text("Le parcours coché est celui de la carte et de la sortie. Un parcours partiel n’est pas un itinéraire complet. Une recherche ou une analyse n’enregistre pas automatiquement de parcours.")
+                effortReading.value?.let { (effort, activityEffort) ->
+                    Text(activityEffort.duration.formulaFr)
+                    Text(activityEffort.relativeCostM.formulaFr)
+                    (effort.notes + activityEffort.notes).distinct().forEach { Text(it) }
+                }
+                atlasPublication?.experience?.let { reading ->
+                    (reading.provenance + reading.estimates + reading.limits).distinct().forEach { Text(it) }
+                }
+                RouteOfflineCapabilities()
             }
         }
         }
@@ -1570,7 +1570,7 @@ private fun PlaceConfirmation(
         when {
             confirmable -> "Confirme ce point pour l’utiliser. Un simple choix ne crée pas d’étape."
             admission.waterExtent(place) ->
-                "Ce lieu est un lac, un étang ou un cours d’eau. Le point reçu n’est pas une position exacte."
+                "Ce lieu est une étendue d’eau. Choisis un point de départ sur la rive."
             else -> "Ce résultat est imprécis. Il n’est pas retenu comme position exacte."
         },
         modifier = Modifier.testTag("place-admission"),
