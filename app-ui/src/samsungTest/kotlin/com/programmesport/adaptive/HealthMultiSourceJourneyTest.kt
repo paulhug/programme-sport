@@ -111,8 +111,8 @@ class HealthMultiSourceJourneyTest {
             }
             compose.onAllNodes(isDialog()).assertCountEquals(1)
             compose.onNodeWithText("TEST-SAMSUNG · 4,82 km").assertIsDisplayed()
-            click("Sources et audit · 3 records");click("Ouvrir le record source 1");waitFor("Données techniques brutes")
-            compose.onNodeWithText("Fermer").performClick();waitFor("Sources et audit · 3 records")
+            click("Enregistrements sources · 3");click("Ouvrir l’enregistrement 1");waitFor("Données techniques brutes")
+            compose.onNodeWithText("Fermer").performClick();waitFor("Enregistrements sources · 3")
             // Android removes the previous Dialog window asynchronously. Assert one surviving
             // window before the next touch; a persistent overlay still fails this bounded wait.
             compose.waitUntil(10000) { compose.onAllNodesWithText("Fermer").fetchSemanticsNodes().size==1 }

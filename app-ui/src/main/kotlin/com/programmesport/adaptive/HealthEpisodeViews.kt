@@ -38,17 +38,17 @@ internal fun confidenceLabel(confidence: ContextConfidence)=when(confidence) {
     ContextConfidence.UNKNOWN->"Contexte inconnu"
 }
 internal fun metricLabel(metric: String)=when(metric) {
-    "heart_rate"->"Fréquence cardiaque";"resting_heart_rate"->"FC au repos fournie"
-    "spo2"->"SpO₂";"hrv_rmssd"->"HRV RMSSD";"skin_temperature"->"Température cutanée"
+    "heart_rate"->"Fréquence cardiaque";"resting_heart_rate"->"Fréquence cardiaque au repos"
+    "spo2"->"Oxygène sanguin";"hrv_rmssd"->"Variabilité cardiaque";"skin_temperature"->"Température cutanée"
     "body_temperature"->"Température corporelle";"skin_temperature_delta"->"Écart de température cutanée"
     "respiratory_rate"->"Fréquence respiratoire";"speed"->"Vitesse";"cadence"->"Cadence"
     "power"->"Puissance";"altitude"->"Altitude";"distance"->"Distance";"elevation"->"Dénivelé / étages"
-    "calories"->"Énergie";"duration"->"Durée";"max_heart_rate"->"FC maximale";"max_speed"->"Vitesse maximale"
+    "calories"->"Énergie";"duration"->"Durée";"max_heart_rate"->"Fréquence cardiaque maximale";"max_speed"->"Vitesse maximale"
     "max_cadence"->"Cadence maximale";"max_power"->"Puissance maximale";"descent"->"Dénivelé négatif"
     "min_altitude"->"Altitude minimale";"max_altitude"->"Altitude maximale"
-    "steps"->"Pas";else->metric
+    "steps"->"Pas";else->"Mesure"
 }
-private fun phaseLabel(stage: String)=when(stage) { "AWAKE"->"Éveil";"REM"->"REM";"LIGHT"->"Léger";"DEEP"->"Profond";"SLEEPING"->"Sommeil non précisé";"OUT_OF_BED"->"Hors du lit";else->"Non interprété ($stage)" }
+private fun phaseLabel(stage: String)=when(stage) { "AWAKE"->"Éveil";"REM"->"Paradoxal";"LIGHT"->"Léger";"DEEP"->"Profond";"SLEEPING"->"Sommeil non précisé";"OUT_OF_BED"->"Hors du lit";else->"Phase non précisée" }
 private fun phaseColor(stage: String)=when(stage) {
     "AWAKE"->Color(0xFFEA7EAA);"REM"->Color(0xFFC9B5F8);"LIGHT"->Color(0xFF9279EE);"DEEP"->Color(0xFF5843AC);else->Color.Gray
 }
@@ -71,18 +71,17 @@ private fun phaseColor(stage: String)=when(stage) {
     val series=prepared?.series.orEmpty()
     FormDialog(episode.title,dismiss) {
         SignatureSurface(SignatureTone.CALM) {
-            Overline(if (episode.kind == HealthEpisodeKind.SLEEP) "Votre nuit" else "Événement observé")
-            Metric(TrustedHealthDisplay.duration(HealthEpisodes.seconds(episode.start,episode.end)), label = "Fenêtre source")
+            Overline(if (episode.kind == HealthEpisodeKind.SLEEP) "Ta nuit" else "Événement observé")
+            Metric(TrustedHealthDisplay.duration(HealthEpisodes.seconds(episode.start,episode.end)), label = "Du début à la fin")
             Text(confidenceLabel(episode.confidence),style=MaterialTheme.typography.labelLarge)
             Text(TrustedHealthDisplay.localTime(episode.start.toString(),zone))
             Text("Fin : ${TrustedHealthDisplay.localTime(episode.end.toString(),zone)}", style = MaterialTheme.typography.bodySmall)
         }
         navigation()
-        Text(episode.explanation,style=MaterialTheme.typography.bodySmall)
-        if(episode.sourceTimeIssues.isNotEmpty())Text("Dates source contradictoires entre l’enveloppe et les sessions. Date non corrigée automatiquement ; cet épisode est exclu des comparaisons temporelles. Ouvrez la source pour vérifier.",color=MaterialTheme.colorScheme.error)
+        if(episode.sourceTimeIssues.isNotEmpty())Text("Dates contradictoires : ouvre la source pour les vérifier. Cet épisode ne peut pas être comparé dans le temps.",color=MaterialTheme.colorScheme.error)
         if(episode.kind==HealthEpisodeKind.SLEEP) prepared?.sleep?.let { SleepEpisodeOverview(episode,it,source) }
         else {
-            Text("Fenêtre observée : ${TrustedHealthDisplay.duration(HealthEpisodes.seconds(episode.start,episode.end))} (temps écoulé, pauses comprises)")
+            Text("Durée totale : ${TrustedHealthDisplay.duration(HealthEpisodes.seconds(episode.start,episode.end))} (temps écoulé, pauses comprises)")
             episode.canonicalMetrics.forEach { metric->
                 val observation = metric.canonical
                 if (observation != null) Card(onClick = { source(observation.revision) }, modifier = Modifier.fillMaxWidth(),
@@ -91,8 +90,8 @@ private fun phaseColor(stage: String)=when(stage) {
                         Text("${metricLabel(metric.metric)} : ${observation.evidence.text}",style=MaterialTheme.typography.titleMedium)
                         Text("Ouvrir la mesure et sa source", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
                     }
-                } else Text("${metricLabel(metric.metric)} : valeurs concurrentes / non interprétées",style=MaterialTheme.typography.titleMedium)
-                if(metric.conflicting)Text("Divergence entre sources conservée",color=MaterialTheme.colorScheme.error)
+                } else Text("${metricLabel(metric.metric)} : valeurs à vérifier",style=MaterialTheme.typography.titleMedium)
+                if(metric.conflicting)Text("Valeurs différentes selon les sources",color=MaterialTheme.colorScheme.error)
             }
             if(episode.canonicalMetrics.any { it.alternatives.isNotEmpty() })TextButton(onClick={showAlternatives=!showAlternatives}) { Text("Comparer les valeurs des sources") }
             if(showAlternatives)episode.canonicalMetrics.forEach { metric->
@@ -104,14 +103,13 @@ private fun phaseColor(stage: String)=when(stage) {
                 }
             }
         }
-        if(episode.identityCandidates.isNotEmpty())Text("Rapprochement encore ambigu avec une autre observation : aucun total global fiable n’est annoncé pour ces candidats.")
+        if(episode.identityCandidates.isNotEmpty())Text("Plusieurs observations pourraient décrire le même épisode. Vérifie leurs sources.")
         if(correct!=null && (episode.seeds.isNotEmpty() || episode.corrections.isNotEmpty()))HealthEpisodeCorrections(episode,correct,corrections ?: rememberHealthCorrectionPanel(episode.id))
         prepared?.excluded?.takeIf { it.isNotEmpty() }?.let { excluded->
             var showExcluded by rememberSaveable(episode.id) { mutableStateOf(false) }
             var excludedPage by rememberSaveable(episode.id) { mutableIntStateOf(0) }
-            TextButton(onClick={showExcluded=!showExcluded}) { Text("Points exclus des calculs locaux · ${excluded.size}") }
+            TextButton(onClick={showExcluded=!showExcluded}) { Text("Mesures écartées · ${excluded.size}") }
             if(showExcluded) {
-                Text("Originaux conservés. Les graphiques et calculs locaux ci-dessous omettent ces points ; les résumés du fournisseur ne sont pas réécrits.",style=MaterialTheme.typography.bodySmall)
                 excluded.drop(excludedPage*20).take(20).forEach { point->
                     Text("${point.start.atZone(zone).toOffsetDateTime()} · ${point.evidence.text}")
                     TextButton(onClick={source(point.revision)}) { Text("Voir l’original exclu") }
@@ -121,21 +119,20 @@ private fun phaseColor(stage: String)=when(stage) {
                 if((excludedPage+1)*20<excluded.size)TextButton(onClick={excludedPage++}) { Text("Exclusions suivantes") }
             }
         }
-        EpisodeProgrammeContext(episode)
+        EpisodeProgrammeContext(episode, showCalculation=false)
         Text("Mesures réunies",style=MaterialTheme.typography.titleLarge)
-        if(preparationError)Text("Affichage des séries indisponible ; les sources restent conservées et consultables.")
-        else if(prepared==null) { LinearProgressIndicator(Modifier.fillMaxWidth());Text("Préparation des courbes et des valeurs…") }
-        else if(series.isEmpty())Text("Aucune série active interprétable pour cet épisode. Les points exclus et les records source restent consultables.")
+        if(preparationError)Text("Les courbes sont indisponibles. Tu peux consulter les sources.")
+        else if(prepared==null) { LinearProgressIndicator(Modifier.fillMaxWidth());Text("Ouverture des courbes…") }
+        else if(series.isEmpty())Text("Aucune courbe disponible pour cet épisode.")
         series.forEachIndexed { index,s ->
             HorizontalDivider()
             Text(metricLabel(s.metric),style=MaterialTheme.typography.titleMedium)
             Text("${s.points.size} observations · ${s.unit}")
             Text("Min ${TrustedHealthDisplay.decimal(s.minimum)} · moyenne ${TrustedHealthDisplay.decimal(s.mean)} · max ${TrustedHealthDisplay.decimal(s.maximum)} ${s.unit}")
-            Text("Calcul local : moyenne des observations reçues, non pondérée par le temps (arrondi à 6 décimales). Aucune valeur manquante remplacée.",style=MaterialTheme.typography.bodySmall)
-            if(s.points.size>=2)MetricTimeline(s,prepared!!.vertices[index],episode,index,selectedTime) { selectedTime=it } else { Text("Observation isolée ; courbe non disponible.",style=MaterialTheme.typography.bodySmall);if(correct!=null)HealthPointDecision(s.points.single(),correct) }
+            if(s.points.size>=2)MetricTimeline(s,prepared!!.vertices[index],episode,index,selectedTime) { selectedTime=it } else { Text("Une seule mesure disponible.",style=MaterialTheme.typography.bodySmall);if(correct!=null)HealthPointDecision(s.points.single(),correct) }
             selectedTime?.let { selected->
                 val point=nearestMetricPoint(s,selected)
-                if(Duration.between(point.start,selected).abs()>Duration.ofMinutes(5))Text("Aucun point à moins de 5 minutes de l’instant inspecté ; aucune interpolation.",style=MaterialTheme.typography.bodySmall)
+                if(Duration.between(point.start,selected).abs()>Duration.ofMinutes(5))Text("Aucune mesure à moins de cinq minutes.",style=MaterialTheme.typography.bodySmall)
                 else {
                     val local=point.start.atZone(zone)
                     Text("Point inspecté : ${local.toLocalDate()}\n${local.toLocalTime()}\nUTC${local.offset.id.replace("Z","+00:00")} · ${point.evidence.text}",Modifier.testTag("health-exact-point-$index"))
@@ -148,24 +145,32 @@ private fun phaseColor(stage: String)=when(stage) {
             TextButton(onClick={source(s.points.first().revision)}) { Text("Vérifier la source · ${metricLabel(s.metric)}") }
             HealthMetricTable(s,zone,source)
         }
-        if(series.size>1)Text("Les courbes partagent la même fenêtre temporelle pour comparer FC, allure/vitesse et autres signaux. Une concordance temporelle n’établit aucune causalité.",style=MaterialTheme.typography.bodySmall)
-        if(episode.attachments.any { it.candidates.size>1 })Text("Certaines mesures chevauchent plusieurs épisodes : attribution volontairement laissée inconnue.")
-        TextButton(onClick={showSources=!showSources}) { Text("Sources et audit · ${episode.sourceRevisions.size} records") }
+        if(episode.attachments.any { it.candidates.size>1 })Text("Certaines mesures correspondent à plusieurs épisodes.")
+        TextButton(onClick={showSources=!showSources}) { Text("Enregistrements sources · ${episode.sourceRevisions.size}") }
         if(showSources) {
-            Text("Sources séparées, valeurs originales et révisions conservées. Règle de contexte : ${episode.rule}.")
+            Text("Les valeurs originales de chaque source restent consultables.")
             episode.seeds.forEach { seed->val lineage=SourceLineage.of(seed.raw)
-                Text("Producteur / application : ${lineage.producer ?: "non fourni"} · canal ${lineage.channel} · appareil ${lineage.device ?: "non fourni"}",style=MaterialTheme.typography.bodySmall)
-            }
-            (episode.identity+episode.identityCandidates).forEach { decision->
-                Text("Identité : ${decision.kind} · note ${decision.score}/100 · ${decision.rule}",style=MaterialTheme.typography.bodySmall)
-                decision.factors.forEach { Text("${it.detail} (+${it.points})",style=MaterialTheme.typography.bodySmall) }
-                decision.contradictions.forEach { Text(it,color=MaterialTheme.colorScheme.error,style=MaterialTheme.typography.bodySmall) }
+                Text(lineage.producer?.let { HealthProducerLabels.known(it) ?: "Autre application" } ?: "Application non renseignée", style=MaterialTheme.typography.bodySmall)
+                Text("Appareil : ${seed.raw.provenance.model ?: "non renseigné"}",style=MaterialTheme.typography.bodySmall)
             }
             episode.sourceRevisions.drop(sourcesPage*20).take(20).forEachIndexed { i,id ->
-                OutlinedButton(onClick={source(id)},modifier=Modifier.fillMaxWidth()) { Text("Ouvrir le record source ${sourcesPage*20+i+1}") }
+                OutlinedButton(onClick={source(id)},modifier=Modifier.fillMaxWidth()) { Text("Ouvrir l’enregistrement ${sourcesPage*20+i+1}") }
             }
             if(sourcesPage>0)TextButton(onClick={sourcesPage--}) { Text("Sources précédentes") }
             if((sourcesPage+1)*20<episode.sourceRevisions.size)TextButton(onClick={sourcesPage++}) { Text("Sources suivantes") }
+        }
+        Disclosure("Comment c’est calculé", "health-episode-calculation") {
+            Text(episode.explanation,style=MaterialTheme.typography.bodySmall)
+            Text("Les graphiques et calculs locaux omettent les mesures écartées. Leurs originaux restent conservés et les résumés de la source ne sont pas réécrits.")
+            (episode.identity+episode.identityCandidates).forEach { decision->
+                Text("Rapprochement des observations : ${decision.score}/100",style=MaterialTheme.typography.bodySmall)
+                decision.factors.forEach { Text("${it.detail} (+${it.points})",style=MaterialTheme.typography.bodySmall) }
+                decision.contradictions.forEach { Text(it,color=MaterialTheme.colorScheme.error,style=MaterialTheme.typography.bodySmall) }
+            }
+            Text("Les éléments prévus, observés, estimés et confirmés des chronologies restent distincts. Une absence de clic ne signifie pas une absence d’effort. Si les données Santé sont indisponibles, le suivi de séance reste conservé. Aucun programme n’est associé sans donnée correspondante.")
+            Text("La durée totale inclut les pauses. Les moyennes locales utilisent les observations disponibles, sans pondération par le temps, et sont arrondies à six décimales. Les valeurs manquantes ne sont pas remplacées.")
+            Text("Les courbes partagent la même période et le même instant inspecté. Le temps va de gauche à droite ; l’axe vertical va du minimum au maximum. Une coupure marque plus de cinq minutes sans mesure. Quand la courbe est réduite, son enveloppe garde les minima et maxima ; les mesures originales restent conservées dans le tableau. Une concordance temporelle n’établit pas de causalité.")
+            Text("Les phases de sommeil et leurs proportions utilisent seulement les données disponibles. Les périodes sans phase restent inconnues ; les arrondis peuvent ne pas totaliser exactement 100 %. Les intervalles source restent distincts, même lorsqu’ils se chevauchent. Variabilité cardiaque, respiration et composants du score ne sont pas reconstitués.")
         }
     }
 }
@@ -177,18 +182,18 @@ private fun phaseColor(stage: String)=when(stage) {
     var inspectedGap by rememberSaveable(episode.id) { mutableStateOf(false) }
     val haptic=LocalHapticFeedback.current
     val allowHaptic=LocalSportHaptics.current
-    Text("Votre nuit",style=MaterialTheme.typography.headlineSmall)
-    Text("Fenêtre coucher–réveil : ${TrustedHealthDisplay.duration(sleep.windowSeconds)}")
+    Text("Ta nuit",style=MaterialTheme.typography.headlineSmall)
+    Text("Du coucher au réveil : ${TrustedHealthDisplay.duration(sleep.windowSeconds)}")
     episode.seeds.forEach { s ->
-        listOf("DURATION" to "Durée fournie par Samsung","SLEEP_SCORE" to "Score Samsung").forEach { (field,label) ->
+        listOf("DURATION" to "Durée de sommeil Samsung","SLEEP_SCORE" to "Score Samsung").forEach { (field,label) ->
             (s.raw.fields[field] as? JsonObject)?.let { raw -> TrustedHealthDisplay.quantity(s.raw,"fields.$field",raw)?.let { Text("$label : ${it.text}") } }
         }
     }
-    sleep.asleepSeconds?.let { Text("Sommeil dans les phases reçues : ${TrustedHealthDisplay.duration(it)} (calcul)") }
-    sleep.awakeSeconds?.let { Text("Éveil dans les phases reçues : ${TrustedHealthDisplay.duration(it)} (calcul)") }
-    sleep.awakenings?.let { Text("Passages du sommeil à l’éveil observés : $it (calcul)") }
+    sleep.asleepSeconds?.let { Text("Sommeil dans les phases : ${TrustedHealthDisplay.duration(it)}") }
+    sleep.awakeSeconds?.let { Text("Éveil dans les phases : ${TrustedHealthDisplay.duration(it)}") }
+    sleep.awakenings?.let { Text("Réveils observés : $it") }
     Text("Chronologie des phases",style=MaterialTheme.typography.titleMedium)
-    if(sleep.phases.isEmpty())Text("Aucune phase reçue. La durée source reste disponible sans stades inventés.")
+    if(sleep.phases.isEmpty())Text("Phases indisponibles pour cette nuit.")
     else {
         val names=(listOf("AWAKE","REM","LIGHT","DEEP")+sleep.phases.map { it.stage }).distinct()
         val chartHeight=(names.size*34).dp
@@ -214,7 +219,7 @@ private fun phaseColor(stage: String)=when(stage) {
                 }
             }
         }
-        if(inspectedGap)Text("Cet intervalle n’a pas de phase reçue dans la ligne touchée. Aucun stade n’est déduit.",style=MaterialTheme.typography.bodySmall)
+        if(inspectedGap)Text("Phase indisponible à cet instant.",style=MaterialTheme.typography.bodySmall)
         sleep.phases.firstOrNull { "${it.revision}:${it.path}"==selectedPhase }?.let { phase ->
             SignatureSurface(SignatureTone.CALM) {
                 Overline("Phase inspectée")
@@ -228,10 +233,9 @@ private fun phaseColor(stage: String)=when(stage) {
             val percentage=sleep.coveredSeconds?.takeIf { it.signum()>0 }?.let { duration.multiply(BigDecimal(100)).divide(it,1,RoundingMode.HALF_UP) }
             Text("${phaseLabel(stage)} : ${TrustedHealthDisplay.duration(duration)}${percentage?.let { " · ${TrustedHealthDisplay.decimal(it)} % du temps couvert" } ?: ""}")
         }
-        Text("Proportions calculées uniquement sur les phases reçues. Les trous restent inconnus ; les arrondis peuvent ne pas totaliser exactement 100 %.",style=MaterialTheme.typography.bodySmall)
         TextButton(onClick={showTable=!showTable}) { Text(if(showTable)"Masquer le tableau des phases" else "Tableau des phases · ${sleep.phases.size} intervalles") }
         if(showTable) {
-            Text("Début → fin, fuseau ${ZoneId.systemDefault()}. Les intervalles source restent distincts, y compris en cas de chevauchement.",style=MaterialTheme.typography.bodySmall)
+            Text("Début → fin · ${ZoneId.systemDefault()}",style=MaterialTheme.typography.bodySmall)
             sleep.phases.drop(phasePage*20).take(20).forEach { phase->
                 Text(phaseLabel(phase.stage),style=MaterialTheme.typography.titleSmall)
                 Text("${phase.start.atZone(ZoneId.systemDefault()).toOffsetDateTime()} → ${phase.end.atZone(ZoneId.systemDefault()).toOffsetDateTime()}",style=MaterialTheme.typography.bodySmall)
@@ -241,7 +245,6 @@ private fun phaseColor(stage: String)=when(stage) {
         }
     }
     sleep.warnings.forEach { Text(it,color=MaterialTheme.colorScheme.error) }
-    Text("FC nocturne, SpO₂, température et autres séries autorisées sont réunies ci-dessous lorsqu’elles sont reçues. HRV, respiration et composants du score ne sont pas fabriqués s’ils ne sont pas exposés.",style=MaterialTheme.typography.bodySmall)
 }
 
 /** Display-only min/max envelope, at most 400 vertices; original samples remain untouched. */
@@ -310,5 +313,5 @@ internal data class EpisodeDisplayData(val series:List<EpisodeMetricSeries>,val 
             }
         }
     }
-    Text("Touchez la courbe pour inspecter le point reçu le plus proche. Le repère temporel est partagé entre les courbes. Gauche : début · droite : fin de l’épisode. Axe vertical min–max ; coupure si plus de 5 min sans point.${if(points.size<series.points.size)" Courbe résumée par enveloppe min/max ; ${series.points.size} points conservés." else ""}",style=MaterialTheme.typography.bodySmall)
+    Text("Touche la courbe pour lire une mesure.",style=MaterialTheme.typography.bodySmall)
 }

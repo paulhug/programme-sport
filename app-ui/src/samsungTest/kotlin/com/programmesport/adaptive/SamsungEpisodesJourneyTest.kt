@@ -92,7 +92,7 @@ class SamsungEpisodesJourneyTest {
             compose.onAllNodesWithTag("samsung-episode-SLEEP").assertCountEquals(0)
             compose.onNodeWithTag("health-search").performTextClearance()
             compose.onNodeWithTag("samsung-episode-SLEEP").performScrollTo().performClick()
-            waitFor("Votre nuit");compose.onNodeWithText("Votre nuit").assertExists()
+            waitFor("Ta nuit");compose.onNodeWithText("Ta nuit").assertExists()
             compose.onNodeWithText("Score Samsung : 81 points Samsung").performScrollTo().assertIsDisplayed()
             compose.onNodeWithTag("samsung-sleep-timeline").performScrollTo().assertIsDisplayed();screenshot("$name-sleep")
             compose.onNodeWithText("Éveil : 30 min · 6,3 % du temps couvert").performScrollTo().assertIsDisplayed()
@@ -103,13 +103,13 @@ class SamsungEpisodesJourneyTest {
                 registry.handleLifecycleEvent(Lifecycle.Event.ON_PAUSE);registry.handleLifecycleEvent(Lifecycle.Event.ON_STOP)
                 registry.handleLifecycleEvent(Lifecycle.Event.ON_START);registry.handleLifecycleEvent(Lifecycle.Event.ON_RESUME)
             }
-            waitFor("Votre nuit");compose.onNodeWithText("Votre nuit").assertExists()
+            waitFor("Ta nuit");compose.onNodeWithText("Ta nuit").assertExists()
             compose.onNodeWithTag("samsung-metric-chart-0").assertIsDisplayed() // same dialog and scroll after app comparison
             compose.onNodeWithText("Fermer").performClick()
             compose.onNodeWithTag("samsung-episode-RUN").performScrollTo().performClick()
             waitFor("Distance : 10 km");compose.onNodeWithText("Distance : 10 km").performScrollTo().assertIsDisplayed()
             compose.onNodeWithTag("samsung-metric-chart-0").performScrollTo().assertIsDisplayed();screenshot("$name-run")
-            click("Sources et audit · 1 records");click("Ouvrir le record source 1")
+            click("Enregistrements sources · 1");click("Ouvrir l’enregistrement 1")
             waitFor("Données techniques brutes");click("Données techniques brutes")
             compose.awaitOrDump("la préparation asynchrone du JSON source") {
                 compose.onAllNodesWithTag("samsung-raw-json").fetchSemanticsNodes().isNotEmpty()

@@ -247,8 +247,8 @@ class SamsungUpgradeJourneyTest {
     @Test fun episodeSourceListAndPeriodSurviveBackgroundAndRecreation() {
         open();waitFor("Tes données sont organisées");period()
         compose.onAllNodesWithTag("samsung-episode-BIKE")[0].performScrollTo().performClick()
-        waitFor("Sources et audit · 1 records") // Detail loads on Dispatchers.IO, outside Compose idling.
-        click("Sources et audit · 1 records")
+        waitFor("Enregistrements sources · 1") // Detail loads on Dispatchers.IO, outside Compose idling.
+        click("Enregistrements sources · 1")
         compose.onNodeWithText("Ouvrir le record source 1").assertExists()
         backgroundAndUnlock()
         waitFor("Ouvrir le record source 1")

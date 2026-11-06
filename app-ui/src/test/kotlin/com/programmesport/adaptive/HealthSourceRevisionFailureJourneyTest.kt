@@ -59,8 +59,8 @@ class HealthSourceRevisionFailureJourneyTest {
             click("1 j")
             compose.awaitOrDump("current episode available") {compose.onAllNodesWithTag("hc-episode-RUN").fetchSemanticsNodes().isNotEmpty()}
             compose.onNodeWithTag("hc-episode-RUN").performScrollTo().performClick()
-            click("Sources et audit · 1 records")
-            click("Ouvrir le record source 1")
+            click("Enregistrements sources · 1")
+            click("Ouvrir l’enregistrement 1")
             compose.awaitOrDump("current source opened") {shown("Modèle : SYNTHETIC-current")}
             click("Historique des révisions source")
             val previous="Révision 2 · ${versions[1].take(12)}"
@@ -73,7 +73,7 @@ class HealthSourceRevisionFailureJourneyTest {
             unavailable.set(false)
             assertEquals(versions,data.historyRevisions(old.key))
             assertEquals(before,data.runs())
-            click("Ouvrir le record source 1")
+            click("Ouvrir l’enregistrement 1")
             compose.awaitOrDump("current source can reopen") {shown("Modèle : SYNTHETIC-current")}
             click("Historique des révisions source")
             click("Révision 1 · ${versions[0].take(12)}")

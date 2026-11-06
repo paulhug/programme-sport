@@ -47,7 +47,8 @@ class HealthCoverageJourneyTest {
             restore.setContent { MaterialTheme { HealthDataCoverageScreen({}, { archive = true }, { sources = true }, data, month) } }
             compose.waitUntil(20_000) { compose.onAllNodesWithTag("coverage-record-count").fetchSemanticsNodes().isNotEmpty() }
             compose.onNodeWithTag("coverage-days-present").assertTextEquals("1 / 31")
-            compose.onNodeWithTag("coverage-completeness").assertTextEquals("Exhaustivité de la source non vérifiable")
+            compose.onNodeWithText("Comment c’est calculé").performScrollTo().performClick()
+            compose.onNodeWithTag("coverage-completeness").assertTextEquals("Le bilan ne permet pas de vérifier que la source a transmis toutes ses données.")
             compose.onNodeWithTag("coverage-day-2024-03-12").performScrollTo().performClick()
             compose.onNodeWithTag("coverage-selected-day").performScrollTo().assertExists()
             compose.onNodeWithText("Explorer les enregistrements").performScrollTo().performClick()
@@ -91,7 +92,7 @@ class HealthCoverageJourneyTest {
             compose.onNodeWithTag("coverage-read-state").assertTextEquals(if (confirmLatest) "Fenêtre demandée parcourue" else "Lecture en cours")
             compose.onNodeWithTag("coverage-request-window").performScrollTo().assertTextContains("1 mars 2024", substring = true).assertTextContains("5 mars 2024", substring = true)
             if (confirmLatest) {
-                compose.onNodeWithTag("coverage-last-confirmed").performScrollTo().assertTextEquals("Fin des pages confirmées · ${coverageReadTime(next.finishedAt ?: next.startedAt, ZoneId.systemDefault())}. Ce n’est pas l’heure du geste de confirmation.")
+                compose.onNodeWithTag("coverage-last-confirmed").performScrollTo().assertTextEquals("Dernière lecture confirmée · ${coverageReadTime(next.finishedAt ?: next.startedAt, ZoneId.systemDefault())}")
             } else {
                 compose.onNodeWithTag("coverage-latest-attempt").performScrollTo().assertTextEquals("Dernier essai commencé · ${coverageReadTime(next.startedAt, ZoneId.systemDefault())}")
             }
@@ -145,7 +146,7 @@ class HealthCoverageJourneyTest {
             compose.waitForIdle()
             capture("calendar-dark")
             compose.onNodeWithTag("coverage-day-2024-03-14").performScrollTo().performClick()
-            compose.onNodeWithText("Aucun enregistrement reçu dans cette vue").performScrollTo().assertIsDisplayed()
+            compose.onNodeWithText("Aucun enregistrement dans cette vue").performScrollTo().assertIsDisplayed()
             compose.onNodeWithTag("coverage-day-2024-03-14").assertIsSelected()
         } finally { db.helper.close() }
     }
@@ -184,8 +185,9 @@ class HealthCoverageJourneyTest {
             compose.onNodeWithTag("coverage-days-present").performScrollTo().assertTextEquals("3 / 31")
             compose.onAllNodesWithText("com.strava",substring=true).assertCountEquals(0)
             compose.onNodeWithTag("coverage-producer-diagnostic-toggle").performScrollTo().performClick()
-            compose.onNodeWithTag("coverage-producer-diagnostic-application:com.strava").performScrollTo().assertTextEquals("Strava · com.strava")
-            compose.onNodeWithTag("coverage-completeness").assertTextEquals("Exhaustivité de la source non vérifiable")
+            compose.onNodeWithTag("coverage-producer-diagnostic-application:com.strava").performScrollTo().assertTextEquals("Strava")
+            compose.onNodeWithText("Comment c’est calculé").performScrollTo().performClick()
+            compose.onNodeWithTag("coverage-completeness").assertTextEquals("Le bilan ne permet pas de vérifier que la source a transmis toutes ses données.")
             assertArrayEquals(bytes,ArchiveCodec.encode(data.pendingPage(run.id,0)))
             assertEquals(records.associateBy { it.key },data.current(Instant.parse("2024-03-01T00:00:00Z"),Instant.parse("2024-04-01T00:00:00Z")).records.map { it.raw }.associateBy { it.key })
         } finally { db.helper.close() }

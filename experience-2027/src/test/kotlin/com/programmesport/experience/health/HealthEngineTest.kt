@@ -272,7 +272,7 @@ class HealthEngineTest {
     @Test fun emptyAndLimitedHomesAreHonest() {
         val empty = HealthHomeComposer(zone).compose(HealthHomeInputs(now, today.minusDays(34), emptyList()))
         assertNotNull(empty.emptyFr); assertTrue(empty.objects.isEmpty())
-        assertTrue(empty.headlineFr.startsWith("Aucune donnée de santé reçue"))
+        assertTrue(empty.headlineFr.startsWith("Pas de donnée Santé enregistrée"))
         val limited = HealthHomeComposer(zone).compose(HealthHomeInputs(now, today.minusDays(34), HealthDemo.everything(), limited = true))
         assertTrue(limited.objects.isEmpty()); assertEquals("Lecture limitée", limited.limitedFr)
         val read = HealthHomeComposer(zone).compose(HealthHomeInputs(now, today.minusDays(34), HealthDemo.resting(), readStatusFr = "Lecture partielle"))
@@ -341,7 +341,7 @@ class HealthEngineTest {
         assertFalse("sans aperçu, pas de suspension annoncée", headline(SourceRead(hc, SourceReadKind.PAUSED)).missing.first().textFr.contains("suspendues"))
         // Des mesures du jour : la tête les dit, aucune cause n'est plaquée dessus.
         val fresh = HealthHomeComposer(zone).compose(HealthHomeInputs(now, today.minusDays(34), HealthDemo.resting(40), reads = listOf(SourceRead(samsung, SourceReadKind.FAILED))))
-        assertTrue(fresh.headlineFr, fresh.headlineFr.startsWith("Aujourd'hui : FC au repos"))
+        assertTrue(fresh.headlineFr, fresh.headlineFr.startsWith("Aujourd'hui : Fréquence cardiaque au repos"))
     }
 
     /**
@@ -452,7 +452,7 @@ class HealthEngineTest {
             source = HealthDemo.WATCH_FR, key = HealthDemo.WATCH, revision = "samsung-oct15")
         val secondary = stopped.copy(sourceKey = HealthDemo.PHONE, source = HealthDemo.PHONE_FR, revision = "hc-oct5")
         val mixed = scene(listOf(secondary, samsung), listOf(SourceRead("Health Connect", SourceReadKind.SOURCE_EMPTY)))
-        assertTrue(mixed.headlineFr, mixed.headlineFr.startsWith("Aujourd'hui : FC au repos"))
+        assertTrue(mixed.headlineFr, mixed.headlineFr.startsWith("Aujourd'hui : Fréquence cardiaque au repos"))
         assertFalse(mixed.headlineFr.contains("octobre"))
         val line = mixed.objects.filterIsInstance<HomeObject.Heart>().single().resting!!
         assertEquals(HealthDemo.WATCH, line.key.sourceKey)
