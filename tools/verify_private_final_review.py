@@ -117,6 +117,8 @@ D57_DOCUMENT_COMMIT = '2460a1dc6b28782bdf804937f9c5d599d2c3e9fe'
 D57_DOCUMENTS = {
     'docs/sante/DECISION-CLAUDE-D57-SYNCHRO-SANTE-LISIBLE.md': '874382e5ec6e83dacde36e5485f6c2eb0c48bb9b38f8d5fb5d6102e8a794abfc',
 }
+D58_DOCUMENT_COMMIT = '9fe3556cf9cad2a25ac36fea068550fe53900243'
+D58_DOCUMENTS = {'docs/DECISION-CLAUDE-D58-TON-DE-LIVRAISON.md': '8916afec2008c558be30225b944113625bfaa09f2d8066f98d6f876a4aeebf4e'}
 D56_BODY_SHA256 = "67b7e2a253e2e8e0f601486cc8f96f24548ea2d5dc74f33001cc2357631a3041"
 D56_DOCUMENT = {
     "commit": "2c467e3856f2af9f02cef788576b7c7e9081fe21",
@@ -148,7 +150,7 @@ D56_CHAIN_PATHS = frozenset({
     "tools/v2/quality/gate.py", "tools/v2/quality/test_gate.py",
     "tools/audit_apk_security.py", "tools/test_merged_manifest.py",
     ".github/workflows/build-preview.yml",
-    *D56_VISIT_DOCUMENTS, *D57_DOCUMENTS,
+    *D56_VISIT_DOCUMENTS, *D57_DOCUMENTS, *D58_DOCUMENTS,
     *D51_TEST_IGNORES,
 })
 
@@ -443,6 +445,11 @@ def verify_repository(root, expected_source, expected_ref, review, purpose=FINAL
                 require(d56_visit_digest(root, D57_DOCUMENT_COMMIT, path) == digest and
                         d56_visit_digest(root, expected_source, path) == digest,
                         'D57_ORIGINAL_DOCUMENT_BYTES_REQUIRED')
+        if set(changed) & D58_DOCUMENTS.keys():
+            for path, digest in D58_DOCUMENTS.items():
+                require(d56_visit_digest(root, D58_DOCUMENT_COMMIT, path) == digest and
+                        d56_visit_digest(root, expected_source, path) == digest,
+                        'D58_ORIGINAL_DOCUMENT_BYTES_REQUIRED')
         verify_d57_correction(root, reviewed, expected_source, changed)
         verify_d56_visit_correction(root, reviewed, expected_source, changed)
         verify_d56_radial_correction(root, reviewed, expected_source, changed)
