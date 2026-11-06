@@ -1,7 +1,10 @@
 name: Construire la Bêta Révélation privée signée
-run-name: Samsung Galaxy — ${{ github.ref_name }} — ${{ github.sha }} — validation seule=${{ inputs.validation_only }} — diagnostic=${{ inputs.diagnostic }}
+run-name: Preview de recette D-56 — ${{ github.ref_name }} — ${{ github.sha }} — ${{ github.event_name }}
 
 on:
+  push:
+    branches: ['codex/convergence-experience-20261102']
+    paths: ['docs/evidence/private-final/claude-review.json']
   workflow_dispatch:
     inputs:
       source_ref:
@@ -46,14 +49,64 @@ jobs:
     name: Provenance, sécurité et SDK officiel
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    outputs:
+      source_ref: ${{ steps.request.outputs.source_ref }}
+      diagnostic: ${{ steps.request.outputs.diagnostic }}
+      validation_only: ${{ steps.request.outputs.validation_only }}
+      publish_release: ${{ steps.request.outputs.publish_release }}
+      sdk_blob: ${{ steps.request.outputs.sdk_blob }}
     steps:
+      - name: Normaliser la demande explicite de Preview de recette
+        id: request
+        shell: bash
+        env:
+          HEAD_COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
+          REQUEST_SOURCE_REF: ${{ inputs.source_ref }}
+          REQUEST_DIAGNOSTIC: ${{ inputs.diagnostic }}
+          REQUEST_VALIDATION_ONLY: ${{ inputs.validation_only }}
+          REQUEST_PUBLISH_RELEASE: ${{ inputs.publish_release }}
+          REQUEST_SDK_BLOB: ${{ inputs.samsung_sdk_blob_sha }}
+        run: |
+          set -euo pipefail
+          case "$GITHUB_EVENT_NAME" in
+            push)
+              test "$GITHUB_REF" = refs/heads/codex/convergence-experience-20261102 || exit 1
+              case "$HEAD_COMMIT_MESSAGE" in
+                *'[d56-preview-acceptance]'*) ;;
+                *) echo 'Push sans demande explicite de Preview D-56.' >&2; exit 1 ;;
+              esac
+              [[ "$GITHUB_SHA" =~ ^[0-9a-f]{40}$ ]] || exit 1
+              source_ref="$GITHUB_SHA"
+              diagnostic=none
+              validation_only=false
+              publish_release=false
+              sdk_blob=cc5663cca21cae8b2acf1f0558b98d3bb574bbb8
+              ;;
+            workflow_dispatch)
+              source_ref="$REQUEST_SOURCE_REF"
+              diagnostic="$REQUEST_DIAGNOSTIC"
+              validation_only="$REQUEST_VALIDATION_ONLY"
+              publish_release="$REQUEST_PUBLISH_RELEASE"
+              sdk_blob="$REQUEST_SDK_BLOB"
+              ;;
+            *) echo 'Événement non autorisé pour cette Preview.' >&2; exit 1 ;;
+          esac
+          test -n "$source_ref" || { echo 'source_ref obligatoire.' >&2; exit 1; }
+          case "$source_ref$diagnostic$validation_only$publish_release$sdk_blob" in
+            *$'\n'*|*$'\r'*) echo 'Entrée multiligne refusée.' >&2; exit 1 ;;
+          esac
+          case "$validation_only" in true|false) ;; *) exit 1 ;; esac
+          case "$publish_release" in true|false) ;; *) exit 1 ;; esac
+          printf 'source_ref=%s\ndiagnostic=%s\nvalidation_only=%s\npublish_release=%s\nsdk_blob=%s\n' \
+            "$source_ref" "$diagnostic" "$validation_only" "$publish_release" "$sdk_blob" >> "$GITHUB_OUTPUT"
+
       - name: Refuser toute release et tout autre arbre
         shell: bash
         env:
-          SOURCE_REF: ${{ inputs.source_ref }}
-          PUBLISH_RELEASE: ${{ inputs.publish_release }}
-          DIAGNOSTIC: ${{ inputs.diagnostic }}
-          VALIDATION_ONLY: ${{ inputs.validation_only }}
+          SOURCE_REF: ${{ steps.request.outputs.source_ref }}
+          PUBLISH_RELEASE: ${{ steps.request.outputs.publish_release }}
+          DIAGNOSTIC: ${{ steps.request.outputs.diagnostic }}
+          VALIDATION_ONLY: ${{ steps.request.outputs.validation_only }}
         run: |
           set -euo pipefail
           test "$PUBLISH_RELEASE" = false || { echo 'Release interdite pour la recette Samsung.' >&2; exit 1; }
@@ -80,7 +133,7 @@ jobs:
       - name: Identifier les sources réellement construites
         shell: bash
         env:
-          SOURCE_REF: ${{ inputs.source_ref }}
+          SOURCE_REF: ${{ steps.request.outputs.source_ref }}
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA" || {
@@ -124,7 +177,7 @@ jobs:
           python3 tools/check_repository.py --history --output build/beta/repository-history.json
 
       - name: Admettre uniquement la Preview de recette D-56, sans visa définitif
-        if: inputs.validation_only == false
+        if: steps.request.outputs.validation_only == 'false'
         shell: bash
         run: |
           set -euo pipefail
@@ -134,7 +187,7 @@ jobs:
         shell: bash
         env:
           SAMSUNG_HEALTH_SDK_AAR_URL: ${{ secrets.SAMSUNG_HEALTH_SDK_AAR_URL }}
-          SAMSUNG_HEALTH_SDK_BLOB_SHA: ${{ inputs.samsung_sdk_blob_sha }}
+          SAMSUNG_HEALTH_SDK_BLOB_SHA: ${{ steps.request.outputs.sdk_blob }}
           SAMSUNG_GITHUB_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
@@ -171,7 +224,7 @@ jobs:
   lint:
     name: Android Lint Preview
     needs: preflight
-    if: ${{ inputs.diagnostic == 'none' }}
+    if: ${{ needs.preflight.outputs.diagnostic == 'none' }}
     runs-on: ubuntu-latest
     timeout-minutes: 55
     steps:
@@ -185,7 +238,7 @@ jobs:
       - name: Identifier les sources réellement construites
         shell: bash
         env:
-          SOURCE_REF: ${{ inputs.source_ref }}
+          SOURCE_REF: ${{ needs.preflight.outputs.source_ref }}
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA" || {
@@ -232,7 +285,7 @@ jobs:
         shell: bash
         env:
           SAMSUNG_HEALTH_SDK_AAR_URL: ${{ secrets.SAMSUNG_HEALTH_SDK_AAR_URL }}
-          SAMSUNG_HEALTH_SDK_BLOB_SHA: ${{ inputs.samsung_sdk_blob_sha }}
+          SAMSUNG_HEALTH_SDK_BLOB_SHA: ${{ needs.preflight.outputs.sdk_blob }}
           SAMSUNG_GITHUB_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
@@ -278,9 +331,9 @@ jobs:
 
 
   tests:
-    name: Campagne complète Samsung (JVM et Robolectric)
+    name: Delta Samsung officiel après le Full local D-56
     needs: preflight
-    if: ${{ inputs.diagnostic == 'none' }}
+    if: ${{ needs.preflight.outputs.diagnostic == 'none' }}
     runs-on: ubuntu-latest
     timeout-minutes: 70
     outputs:
@@ -296,7 +349,7 @@ jobs:
       - name: Identifier les sources réellement construites
         shell: bash
         env:
-          SOURCE_REF: ${{ inputs.source_ref }}
+          SOURCE_REF: ${{ needs.preflight.outputs.source_ref }}
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA" || {
@@ -343,7 +396,7 @@ jobs:
         shell: bash
         env:
           SAMSUNG_HEALTH_SDK_AAR_URL: ${{ secrets.SAMSUNG_HEALTH_SDK_AAR_URL }}
-          SAMSUNG_HEALTH_SDK_BLOB_SHA: ${{ inputs.samsung_sdk_blob_sha }}
+          SAMSUNG_HEALTH_SDK_BLOB_SHA: ${{ needs.preflight.outputs.sdk_blob }}
           SAMSUNG_GITHUB_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
@@ -442,13 +495,13 @@ jobs:
   diagnostic:
     name: Diagnostic ${{ matrix.test_class }} (sans signature)
     needs: preflight
-    if: ${{ inputs.diagnostic != 'none' && inputs.validation_only == true && inputs.publish_release == false }}
+    if: ${{ github.event_name == 'workflow_dispatch' && needs.preflight.outputs.diagnostic != 'none' && needs.preflight.outputs.validation_only == 'true' && needs.preflight.outputs.publish_release == 'false' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
-        test_class: ${{ fromJSON(inputs.diagnostic == 'coach' && '["CoachJourneyTest"]' || inputs.diagnostic == 'editorial' && '["EditorialExportRelayTest"]' || '["CoachJourneyTest","EditorialExportRelayTest"]') }}
+        test_class: ${{ fromJSON(needs.preflight.outputs.diagnostic == 'coach' && '["CoachJourneyTest"]' || needs.preflight.outputs.diagnostic == 'editorial' && '["EditorialExportRelayTest"]' || '["CoachJourneyTest","EditorialExportRelayTest"]') }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -460,7 +513,7 @@ jobs:
       - name: Identifier les sources réellement construites
         shell: bash
         env:
-          SOURCE_REF: ${{ inputs.source_ref }}
+          SOURCE_REF: ${{ needs.preflight.outputs.source_ref }}
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA" || {
@@ -507,7 +560,7 @@ jobs:
         shell: bash
         env:
           SAMSUNG_HEALTH_SDK_AAR_URL: ${{ secrets.SAMSUNG_HEALTH_SDK_AAR_URL }}
-          SAMSUNG_HEALTH_SDK_BLOB_SHA: ${{ inputs.samsung_sdk_blob_sha }}
+          SAMSUNG_HEALTH_SDK_BLOB_SHA: ${{ needs.preflight.outputs.sdk_blob }}
           SAMSUNG_GITHUB_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
@@ -561,15 +614,15 @@ jobs:
   build-preview:
     name: Assembler, signer et vérifier la recette
     needs: [preflight, lint, tests]
-    if: ${{ success() && needs.preflight.result == 'success' && needs.lint.result == 'success' && needs.tests.result == 'success' && inputs.validation_only == false && inputs.publish_release == false && inputs.diagnostic == 'none' }}
+    if: ${{ success() && needs.preflight.result == 'success' && needs.lint.result == 'success' && needs.tests.result == 'success' && needs.preflight.outputs.validation_only == 'false' && needs.preflight.outputs.publish_release == 'false' && needs.preflight.outputs.diagnostic == 'none' }}
     runs-on: ubuntu-latest
     timeout-minutes: 55
     steps:
       - name: Refuser toute release et tout autre arbre
         shell: bash
         env:
-          SOURCE_REF: ${{ inputs.source_ref }}
-          PUBLISH_RELEASE: ${{ inputs.publish_release }}
+          SOURCE_REF: ${{ needs.preflight.outputs.source_ref }}
+          PUBLISH_RELEASE: ${{ needs.preflight.outputs.publish_release }}
         run: |
           set -euo pipefail
           test "$PUBLISH_RELEASE" = false || { echo 'Release interdite pour la recette Samsung.' >&2; exit 1; }
@@ -587,7 +640,7 @@ jobs:
       - name: Identifier les sources réellement construites
         shell: bash
         env:
-          SOURCE_REF: ${{ inputs.source_ref }}
+          SOURCE_REF: ${{ needs.preflight.outputs.source_ref }}
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA" || {
@@ -634,7 +687,7 @@ jobs:
         shell: bash
         env:
           SAMSUNG_HEALTH_SDK_AAR_URL: ${{ secrets.SAMSUNG_HEALTH_SDK_AAR_URL }}
-          SAMSUNG_HEALTH_SDK_BLOB_SHA: ${{ inputs.samsung_sdk_blob_sha }}
+          SAMSUNG_HEALTH_SDK_BLOB_SHA: ${{ needs.preflight.outputs.sdk_blob }}
           SAMSUNG_GITHUB_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
@@ -794,8 +847,8 @@ jobs:
           TESTS: ${{ needs.tests.result }}
           DELIVERY: ${{ needs.build-preview.result }}
           DIAGNOSTIC_RESULT: ${{ needs.diagnostic.result }}
-          DIAGNOSTIC_MODE: ${{ inputs.diagnostic }}
-          VALIDATION_ONLY: ${{ inputs.validation_only }}
+          DIAGNOSTIC_MODE: ${{ needs.preflight.outputs.diagnostic }}
+          VALIDATION_ONLY: ${{ needs.preflight.outputs.validation_only }}
         run: |
           {
             echo '| Contrôle | Résultat |'

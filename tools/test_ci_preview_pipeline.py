@@ -24,10 +24,24 @@ class PreviewPipelineTests(unittest.TestCase):
     def test_current_pipeline(self):
         self.assertEqual([], inspect(self.text))
 
+    def test_push_is_bound_to_one_branch_one_receipt_and_an_explicit_marker(self):
+        for old, new in (
+            ("branches: ['codex/convergence-experience-20261102']", "branches: ['main']"),
+            ("paths: ['docs/evidence/private-final/claude-review.json']", "paths: ['docs/**']"),
+            ("*'[d56-preview-acceptance]'*) ;;", "*) ;;"),
+            ('source_ref="$GITHUB_SHA"', 'source_ref=main'),
+            ('sdk_blob=cc5663cca21cae8b2acf1f0558b98d3bb574bbb8', 'sdk_blob=unverified'),
+            ("validation_only=false", "validation_only=true"),
+            ("publish_release=false", "publish_release=true"),
+            ("github.event_name == 'workflow_dispatch' &&", "true &&"),
+        ):
+            with self.subTest(old=old):
+                self.reject(old, new)
+
     def test_signature_cannot_ignore_any_gate_or_validation_only(self):
         for term in ("needs.preflight.result == 'success'", "needs.lint.result == 'success'",
-                     "needs.tests.result == 'success'", 'inputs.validation_only == false',
-                     'inputs.publish_release == false', "inputs.diagnostic == 'none'"):
+                     "needs.tests.result == 'success'", "needs.preflight.outputs.validation_only == 'false'",
+                     "needs.preflight.outputs.publish_release == 'false'", "needs.preflight.outputs.diagnostic == 'none'"):
             with self.subTest(term=term):
                 self.reject(term, 'true')
         self.reject(SIGN_IF, '${{ always() }}')
@@ -35,7 +49,7 @@ class PreviewPipelineTests(unittest.TestCase):
 
     def test_explicit_d56_construction_purpose_is_required_before_signing(self):
         self.reject('tools/verify_private_final_review.py --expected-sha "$GITHUB_SHA" --expected-ref "$GITHUB_REF" --purpose d56-preview-acceptance', 'echo no-visa')
-        self.reject('if: inputs.validation_only == false', 'if: false')
+        self.reject("if: steps.request.outputs.validation_only == 'false'", 'if: false')
 
     def test_tests_and_lint_remain_independent(self):
         self.reject('needs: preflight', 'needs: [preflight, lint]')

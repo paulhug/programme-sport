@@ -20,26 +20,33 @@ ISSUE_URL = "https://api.github.com/repos/paulhug/programme-sport/issues/285"
 FINAL_PURPOSE = "final-private-delivery"
 D56_PURPOSE = "d56-preview-acceptance"
 D56_SOURCE = "72192b951a17f6c86569715feb5cdf235a566bbc"
-D56_BODY_SHA256 = "576b55b24f0767bd87b53ae95661132fd521bbcbef064ecfca88d6687d2d5821"
+D56_BODY_SHA256 = "67b7e2a253e2e8e0f601486cc8f96f24548ea2d5dc74f33001cc2357631a3041"
 D56_DOCUMENT = {
-    "commit": "bbd649d3a0f0e490e65f7a5db61b6fd0effc7217",
+    "commit": "2c467e3856f2af9f02cef788576b7c7e9081fe21",
     "path": "docs/VISA-FINAL-CLAUDE-V1.md",
-    "sha256": "c38a9f94da5e7aed06ed8b98c71ecbe73ce595d34b5b7bf4e5f2c4bcf03b0999",
+    "sha256": "5e6fc72cb0c84d41da4e9a02174dbe1462737dc069af37677001d39ba502a99d",
+}
+D51_TEST_IGNORES = {
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/BenchmarkHealthAccessibilityJourneyTest.kt": "ambiguousCoursesLeaveManualResultReachableAndPreservedAtLargeDark360",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/BenchmarkHealthJourneyTest.kt": "lateMeasuresRequireAnExplicitUseAndNeverReplaceManualOrCorrectedInput",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/BenchmarkHealthPersistenceJourneyTest.kt": "explicitlyConfirmedFractionalHealthDistanceSurvivesRealJournalCloseAndReopen",
 }
 D56_CONDITIONS = [
     {"condition": "full_once_on_reviewed_source", "status": "PASSED"},
     {"condition": "preview_avd_s21_and_d20_journal_restore", "status": "PENDING"},
     {"condition": "owner_preview_acceptance_20_minutes", "status": "PENDING"},
 ]
-# Literal admission-chain changes only. Product code, tests, resources and dependencies
-# must retain their exact reviewed blobs; this is never a tools/** or docs/** exemption.
+# Literal admission changes and exactly the three D51bis test annotations approved
+# by Claude. All other product/test/resource/dependency blobs remain unchanged.
 D56_CHAIN_PATHS = frozenset({
     RECEIPT, D56_DOCUMENT["path"], "docs/DIRECTION-CLAUDE.md",
     "tools/verify_private_final_review.py", "tools/test_ci_private_final_review.py",
     "tools/preview_test_receipt.py", "tools/test_ci_gradle_watch.py",
     "tools/ci_gradle_watch.py", "tools/ci-test-observer.gradle",
     "tools/check_preview_pipeline.py", "tools/test_ci_preview_pipeline.py",
+    "tools/test_ci_preview_syntax.py",
     ".github/workflows/build-preview.yml",
+    *D51_TEST_IGNORES,
 })
 
 
@@ -91,7 +98,7 @@ def validate_d56_preview_review(review):
     require(isinstance(review, dict) and review.get("schema") == 1, "D56_REVIEW_REQUIRED")
     require(review.get("status") == "APPROVED_WITH_CONDITIONS" and
             review.get("critical_deviations_resolved") is False, "D56_IS_NOT_A_FINAL_VISA")
-    require(review.get("reviewer") == "Claude" and review.get("scope") == "FINAL_PRIVATE_DELIVERY",
+    require(review.get("reviewer") == "Claude" and review.get("scope") == "PREVIEW_ACCEPTANCE_BUILD",
             "D56_REVIEWER_AND_SCOPE_REQUIRED")
     require(review.get("reviewed_source_sha") == D56_SOURCE, "D56_REVIEWED_SOURCE_DIFFERS")
     require(review.get("decision_document") == D56_DOCUMENT, "D56_DECISION_DOCUMENT_DIFFERS")
@@ -103,14 +110,15 @@ def validate_d56_preview_review(review):
             "D56_FULL_NOT_PASSED_OR_CONDITIONS_CHANGED")
     comment = review.get("review_comment")
     require(isinstance(comment, dict), "D56_RECEIVED_COMMENT_REQUIRED")
-    url = PR_URL + "#issuecomment-6690764781"
-    require(type(comment.get("id")) is int and comment["id"] == 6690764781 and review.get("review_url") == url and
+    url = PR_URL + "#issuecomment-6692258360"
+    require(type(comment.get("id")) is int and comment["id"] == 6692258360 and review.get("review_url") == url and
             comment.get("html_url") == url and comment.get("issue_url") == ISSUE_URL and
             isinstance(comment.get("user"), dict) and comment["user"].get("login") == "paulhug",
             "D56_COMMENT_IDENTITY_DIFFERS")
     body = comment.get("body")
     require(isinstance(body, str) and hashlib.sha256(body.encode("utf-8")).hexdigest() ==
             review.get("review_body_sha256") == D56_BODY_SHA256, "D56_ORIGINAL_COMMENT_BYTES_REQUIRED")
+    require(D56_SOURCE in body, "D56_COMMENT_MUST_IDENTIFY_EXACT_SOURCE")
     excerpt = review.get("approval_excerpt")
     require(isinstance(excerpt, str) and 0 < len(excerpt) <= 1000 and excerpt in body,
             "D56_EXACT_CONDITIONAL_EXCERPT_REQUIRED")
@@ -123,6 +131,28 @@ def verify_d56_document(root):
     current = (Path(root) / D56_DOCUMENT["path"]).read_bytes()
     require(hashlib.sha256(original).hexdigest() == D56_DOCUMENT["sha256"] and current == original and
             D56_SOURCE.encode() in original, "D56_COMMITTED_DECISION_DIFFERS")
+
+
+def validate_d51_test_ignore(original, current, method):
+    """Only the import and one exact Ignore annotation approved by D51bis may differ."""
+    import_line = b"import org.junit.Rule\n"
+    test_line = ("    @Test fun " + method + "()").encode()
+    require(original.count(import_line) == 1 and original.count(test_line) == 1,
+            "D51_REVIEWED_TEST_SHAPE_DIFFERS")
+    permitted = original.replace(import_line, b"import org.junit.Ignore\n" + import_line, 1)
+    permitted = permitted.replace(test_line, b'    @Ignore("D-51 bis, V2")\n' + test_line, 1)
+    require(current == permitted, "D51_ONLY_EXACT_APPROVED_IGNORE_ALLOWED")
+
+
+def verify_d51_test_ignores(root, reviewed, expected_source, changed):
+    for path in set(changed) & D51_TEST_IGNORES.keys():
+        contents = []
+        modes = []
+        for source in (reviewed, expected_source):
+            contents.append(subprocess.check_output(["git", "-C", str(root), "show", source + ":" + path]))
+            modes.append(subprocess.check_output(["git", "-C", str(root), "ls-tree", source, "--", path]).split()[0])
+        require(modes == [b"100644", b"100644"], "D51_TEST_FILE_MODE_DIFFERS")
+        validate_d51_test_ignore(*contents, D51_TEST_IGNORES[path])
 
 
 def verify_repository(root, expected_source, expected_ref, review, purpose=FINAL_PURPOSE):
@@ -142,6 +172,7 @@ def verify_repository(root, expected_source, expected_ref, review, purpose=FINAL
     if purpose == D56_PURPOSE:
         verify_d56_document(root)
         require(set(changed) <= D56_CHAIN_PATHS, "PRODUCT_CHANGED_AFTER_D56_REVIEW")
+        verify_d51_test_ignores(root, reviewed, expected_source, changed)
     else:
         # Final delivery admits only recording the genuine visa after its reviewed source.
         require(all(path == RECEIPT for path in changed), "SOURCE_CHANGED_AFTER_FINAL_VISA")

@@ -6,7 +6,7 @@ Deliberately not a general Actions parser. YAML/schema validation is separate.
 from pathlib import Path
 import re
 
-SIGN_IF = "${{ success() && needs.preflight.result == 'success' && needs.lint.result == 'success' && needs.tests.result == 'success' && inputs.validation_only == false && inputs.publish_release == false && inputs.diagnostic == 'none' }}"
+SIGN_IF = "${{ success() && needs.preflight.result == 'success' && needs.lint.result == 'success' && needs.tests.result == 'success' && needs.preflight.outputs.validation_only == 'false' && needs.preflight.outputs.publish_release == 'false' && needs.preflight.outputs.diagnostic == 'none' }}"
 MODULE_TASKS = (':domain-model:test', ':engine-core:test', ':content:test',
                 ':experience-2027:test', ':exercise-visual-2027:test', ':editorial-2027:test',
                 ':connectors:testDebugUnitTest', ':data-local:testDebugUnitTest', ':app-ui:testDebugUnitTest')
@@ -30,10 +30,33 @@ def inspect(text):
         return errors
     head = text.split('\njobs:\n')[0]
     require('secrets.' not in head and 'SPORT_PREVIEW_' not in head, 'global-signing-secret')
+    push = re.search(r'(?ms)^  push:\n(.*?)(?=^  \w|\Z)', head)
+    require(push is not None and push[1] ==
+            "    branches: ['codex/convergence-experience-20261102']\n"
+            "    paths: ['docs/evidence/private-final/claude-review.json']\n", 'single-d56-receipt-push')
+    require('  workflow_dispatch:\n' in head, 'explicit-dispatch-preserved')
+    request = re.search(r'(?ms)^      - name: Normaliser la demande explicite de Preview de recette\n(.*?)(?=^      - |\Z)', j['preflight'])
+    request_body = request[1] if request else ''
+    for proof in ('        id: request\n', 'case "$GITHUB_EVENT_NAME" in',
+                  'test "$GITHUB_REF" = refs/heads/codex/convergence-experience-20261102 || exit 1',
+                  "*'[d56-preview-acceptance]'*) ;;",
+                  "*) echo 'Push sans demande explicite de Preview D-56.' >&2; exit 1 ;;",
+                  '[[ "$GITHUB_SHA" =~ ^[0-9a-f]{40}$ ]] || exit 1', 'source_ref="$GITHUB_SHA"',
+                  'diagnostic=none', 'validation_only=false', 'publish_release=false',
+                  'sdk_blob=cc5663cca21cae8b2acf1f0558b98d3bb574bbb8', 'workflow_dispatch)',
+                  'source_ref="$REQUEST_SOURCE_REF"', 'test -n "$source_ref"',
+                  'case "$validation_only" in true|false)', 'case "$publish_release" in true|false)',
+                  '>> "$GITHUB_OUTPUT"'):
+        require(proof in request_body, 'normalized-request:' + proof)
+    require('inputs.' not in text.replace(request[0], '') if request else False,
+            'raw-inputs-only-in-normalization')
+    for key in ('source_ref', 'diagnostic', 'validation_only', 'publish_release', 'sdk_blob'):
+        require('      ' + key + ': ${{ steps.request.outputs.' + key + ' }}\n' in j['preflight'],
+                'normalized-preflight-output:' + key)
     require('    if: ' + SIGN_IF + '\n' in j['build-preview'], 'signature-gate')
     require('    needs: [preflight, lint, tests]\n' in j['build-preview'], 'signature-needs')
     for name in ('lint', 'tests'):
-        require('    needs: preflight\n' in j[name] and "    if: ${{ inputs.diagnostic == 'none' }}\n" in j[name], 'parallel-' + name)
+        require('    needs: preflight\n' in j[name] and "    if: ${{ needs.preflight.outputs.diagnostic == 'none' }}\n" in j[name], 'parallel-' + name)
     for name, body in j.items():
         if name != 'build-preview':
             require('SPORT_PREVIEW_' not in body and 'preview.keystore' not in body, 'secret-in-' + name)
@@ -67,7 +90,7 @@ def inspect(text):
     require('tools/health_gate_report.py' not in delta and 'preview_test_receipt.py export' not in delta,
             'delta-cannot-relabel-local-full')
     diagnostic = j['diagnostic']
-    require("inputs.diagnostic != 'none' && inputs.validation_only == true && inputs.publish_release == false" in diagnostic, 'diagnostic-safe-condition')
+    require("github.event_name == 'workflow_dispatch' && needs.preflight.outputs.diagnostic != 'none' && needs.preflight.outputs.validation_only == 'true' && needs.preflight.outputs.publish_release == 'false'" in diagnostic, 'diagnostic-safe-condition')
     require('tools/preview_test_receipt.py' not in diagnostic and 'tools/health_gate_report.py' not in diagnostic and 'outputs:' not in diagnostic, 'diagnostic-cannot-attest')
     require('fail-fast: false' in diagnostic and 'timeout-minutes: 20' in diagnostic, 'diagnostic-budget')
     require('CoachJourneyTest' in diagnostic and 'EditorialExportRelayTest' in diagnostic, 'diagnostic-classes')
@@ -86,7 +109,7 @@ def inspect(text):
     preflight = j['preflight']
     visa = 'python3 tools/verify_private_final_review.py --expected-sha "$GITHUB_SHA" --expected-ref "$GITHUB_REF" --purpose d56-preview-acceptance'
     require(visa in preflight, 'final-claude-visa')
-    require("        if: inputs.validation_only == false\n        shell: bash\n        run: |\n          set -euo pipefail\n          " + visa in preflight, 'final-visa-cannot-be-skipped')
+    require("        if: steps.request.outputs.validation_only == 'false'\n        shell: bash\n        run: |\n          set -euo pipefail\n          " + visa in preflight, 'final-visa-cannot-be-skipped')
     require('continue-on-error:' not in preflight, 'preflight-must-fail')
     for proof in ('tools/audit_apk_security.py', 'tools/check_samsung_recipe_apk.py',
                   'tools/ci_artifact_provenance.py record', 'tools/ci_artifact_provenance.py select',
