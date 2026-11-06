@@ -41,7 +41,7 @@ object HealthBrief {
     private val STAMP = DateTimeFormatter.ofPattern("EEEE d MMMM, HH:mm", Locale.FRENCH)
     private val TIME = DateTimeFormatter.ofPattern("HH:mm", Locale.FRENCH)
     /** Phrase de l'accueil répétée à chaque écart : dite une fois, dans la base du brief. */
-    private const val UNUSUAL = " Inhabituel pour vous, sans autre conclusion."
+    private const val UNUSUAL = " Inhabituel pour toi, sans autre conclusion."
     const val BOUNDARY_FR = "Tes données ne constituent pas un avis médical. En cas de doute sur ta santé, parles-en à un professionnel."
 
     fun moment(now: ZonedDateTime): BriefMoment = when (now.hour) {
@@ -96,8 +96,8 @@ object HealthBrief {
         val nightChanged = home.changes.any { it.family == HealthFamily.SLEEP }
         val heartChanged = home.changes.any { it.family == HealthFamily.CARDIO || it.family == HealthFamily.RECOVERY }
         val suggestion = when {
-            nightChanged -> BriefSuggestion("Votre nuit sort de vos habitudes récentes.", "Voir vos nuits", BriefOpening.SLEEP)
-            heartChanged -> BriefSuggestion("Un signal de récupération sort de vos habitudes récentes, sans cause connue ici.", "Voir la récupération", BriefOpening.RECOVERY)
+            nightChanged -> BriefSuggestion("Ta nuit sort de tes habitudes récentes.", "Voir tes nuits", BriefOpening.SLEEP)
+            heartChanged -> BriefSuggestion("Un signal de récupération sort de tes habitudes récentes, sans cause connue ici.", "Voir la récupération", BriefOpening.RECOVERY)
             recent.isNotEmpty() && moment != BriefMoment.MORNING ->
                 BriefSuggestion("Après la séance, une mobilité douce est possible si l’envie est là.", "Ouvrir « Mobilité et contrôle »", BriefOpening.MOBILITY)
             else -> null
@@ -109,7 +109,7 @@ object HealthBrief {
         val core = (if (basis.isEmpty()) "Peu de données disponibles" else "D’après : ${basis.joinToString(", ")}") +
             if (quiet > 0) " · $quiet mesure${if (quiet > 1) "s" else ""} sans nouvelles, détaillée${if (quiet > 1) "s" else ""} plus bas." else "."
         // L'écart est dit une fois pour toutes, pas à chaque ligne.
-        val basisFr = core + if (home.changes.isNotEmpty()) " Les écarts sont comparés à vos propres mesures récentes, sans autre conclusion." else ""
+        val basisFr = core + if (home.changes.isNotEmpty()) " Les écarts sont comparés à tes propres mesures récentes, sans autre conclusion." else ""
         return HealthBriefScene(moment, moment.titleFr, STAMP.format(at), lines, suggestion, basisFr, BOUNDARY_FR)
     }
 }
