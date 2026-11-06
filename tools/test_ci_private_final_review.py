@@ -152,6 +152,12 @@ D56_REVIEW = json.loads('{"schema": 1, "status": "APPROVED_WITH_CONDITIONS", "re
 
 
 class D56PreviewAcceptanceTest(unittest.TestCase):
+    def test_delta_watcher_policy_paths_are_literal_and_product_paths_remain_excluded(self):
+        self.assertIn('tools/ci_gradle_watch.py', gate.D56_CHAIN_PATHS)
+        self.assertIn('tools/ci-test-observer.gradle', gate.D56_CHAIN_PATHS)
+        self.assertNotIn('app-ui/build.gradle.kts', gate.D56_CHAIN_PATHS)
+        self.assertNotIn('tools/unrelated.py', gate.D56_CHAIN_PATHS)
+
     def test_real_pinned_document_is_unchanged_and_identifies_full_source(self):
         root = Path(__file__).resolve().parents[1]
         gate.verify_d56_document(root)

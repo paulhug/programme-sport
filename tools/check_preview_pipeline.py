@@ -76,7 +76,7 @@ def inspect(text):
     for name in ('tests', 'diagnostic'):
         require('tools/ci-test-observer.gradle' in j[name] and 'tools/ci_gradle_watch.py' in j[name], name + ':bounded-observation')
         require('build/reports/ci/**' in j[name] and 'if: always()' in j[name], name + ':partial-evidence')
-    require("'tools/ci_gradle_watch.py', '--mode', 'full'" in j['tests'], 'samsung-delta-observation')
+    require("'tools/ci_gradle_watch.py', '--mode', 'samsung-delta'" in j['tests'], 'samsung-delta-observation')
     require('tools/ci_gradle_watch.py --mode diagnostic' in diagnostic, 'diagnostic-scope')
     sign = j['build-preview']
     require('tools/preview_test_receipt.py import-d56' in sign and sign.find('tools/preview_test_receipt.py import-d56') < sign.find('secrets.SPORT_PREVIEW_KEYSTORE_BASE64'), 'receipt-before-key')

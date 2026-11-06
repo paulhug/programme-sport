@@ -386,7 +386,7 @@ jobs:
                   selectors.append(package[1] + '.' + path.stem)
           if not selectors or len(selectors) != len(set(selectors)):
               raise ValueError('Missing or duplicate Samsung delta selection')
-          command = [sys.executable, 'tools/ci_gradle_watch.py', '--mode', 'full',
+          command = [sys.executable, 'tools/ci_gradle_watch.py', '--mode', 'samsung-delta',
                      '--output', 'build/reports/ci/samsung-delta', '--', './gradlew',
                      ':app-ui:testDebugUnitTest', '-I', 'tools/ci-test-observer.gradle',
                      '-PrequireSamsungSdk=true', '--continue', '--dependency-verification=strict',
@@ -777,8 +777,8 @@ jobs:
         shell: bash
         run: rm -f "$RUNNER_TEMP/preview.keystore" "$RUNNER_TEMP/samsung-health-data-api-1.1.0.aar"
 
-      - name: Confirmer la livraison vérifiée
-        run: echo 'APK Samsung signé et vérifié disponible dans les artefacts privés de ce run.' >> "$GITHUB_STEP_SUMMARY"
+      - name: Confirmer la disponibilité de la Preview de recette
+        run: echo 'Preview de recette D-56 signée et vérifiée disponible ; réception propriétaire en attente.' >> "$GITHUB_STEP_SUMMARY"
 
   summary:
     name: Résultat des contrôles
@@ -802,7 +802,7 @@ jobs:
             echo '|---|---|'
             printf '| Provenance / sécurité / SDK | %s |\n' "$PREFLIGHT"
             printf '| Lint Preview | %s |\n' "$LINT"
-            printf '| Tests complets | %s |\n' "$TESTS"
+            printf '| Preuve Full local + delta Samsung | %s |\n' "$TESTS"
             printf '| Livraison | %s |\n' "$DELIVERY"
             printf '| Diagnostic ciblé | %s |\n' "$DIAGNOSTIC_RESULT"
             if [ "$DIAGNOSTIC_MODE" != none ]; then

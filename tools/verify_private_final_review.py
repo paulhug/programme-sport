@@ -37,6 +37,7 @@ D56_CHAIN_PATHS = frozenset({
     RECEIPT, D56_DOCUMENT["path"], "docs/DIRECTION-CLAUDE.md",
     "tools/verify_private_final_review.py", "tools/test_ci_private_final_review.py",
     "tools/preview_test_receipt.py", "tools/test_ci_gradle_watch.py",
+    "tools/ci_gradle_watch.py", "tools/ci-test-observer.gradle",
     "tools/check_preview_pipeline.py", "tools/test_ci_preview_pipeline.py",
     ".github/workflows/build-preview.yml",
 })

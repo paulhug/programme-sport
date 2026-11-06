@@ -52,11 +52,18 @@ class PreviewPipelineTests(unittest.TestCase):
             with self.subTest(proof=proof):
                 self.reject(proof, 'removed-proof')
         self.reject("'--continue'", "'--fail-fast'")
-        self.reject("'tools/ci_gradle_watch.py', '--mode', 'full'", "'unbounded-command'")
+        self.reject("'tools/ci_gradle_watch.py', '--mode', 'samsung-delta'", "'unbounded-command'")
 
     def test_full_evidence_cannot_be_relabelled_as_current_ci(self):
         self.reject("scope='samsung-delta'", "scope='full'")
         self.reject('tools/preview_test_receipt.py import-d56', 'tools/preview_test_receipt.py import')
+
+    def test_samsung_delta_uses_its_explicit_observation_mode(self):
+        command = "'tools/ci_gradle_watch.py', '--mode', 'samsung-delta'"
+        self.assertIn(command, self.text)
+        for mode in ('full', 'diagnostic'):
+            with self.subTest(mode=mode):
+                self.reject(command, "'tools/ci_gradle_watch.py', '--mode', '" + mode + "'")
 
     def test_real_workflow_delta_script_selects_only_samsung_and_checks_every_suite(self):
         from check_ci_supply_chain import run_scripts
