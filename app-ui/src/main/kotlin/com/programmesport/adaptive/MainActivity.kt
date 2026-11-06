@@ -350,6 +350,7 @@ fun SportApp(
     var trainingRecapId by rememberSaveable { mutableStateOf<String?>(null) }
     val chosenPlan = chosenPlanJson?.let { Codec.json.decodeFromString<Plan>(it) }
     var detailId by rememberSaveable { mutableStateOf<String?>(null) }
+    var detailShowEnglishName by rememberSaveable { mutableStateOf(false) }
     var originTab by rememberSaveable { mutableIntStateOf(0) }
     var routeOpen by rememberSaveable { mutableStateOf(false) }
     var routeOutingVisible by remember { mutableStateOf(false) }
@@ -436,6 +437,7 @@ fun SportApp(
     }
     val showPlan: (Plan) -> Unit = { p -> chosenPlanJson = Codec.json.encodeToString(p) }
     val showExercise: (Exercise) -> Unit = {
+        detailShowEnglishName = false
         originTab = tab
         detailId = it.id
         tab = 2
@@ -1379,6 +1381,7 @@ fun SportApp(
                                 pack = vm.pack,
                                 sessionStep = (chosenPlan ?: state.live?.takeIf { liveOpen }?.plan)?.steps?.firstOrNull { it.exercise == exercise.id },
                                 activities = state.activities,
+                                showEnglishName = detailShowEnglishName,
                                 onBack = returnFromDetail,
                             )
                         }
@@ -1794,6 +1797,10 @@ fun SportApp(
                                 librarySection,
                                 { librarySection = it },
                                 { testsOpen = true },
+                                exerciseFromSearch = { exercise, query ->
+                                    showExercise(exercise)
+                                    detailShowEnglishName = exerciseEnglishNameFromSearch(exercise, query)
+                                },
                             ) }
                         // D-15 : un ancien état « onglet 4 » (profil) s'ouvre désormais sur les Paramètres.
                         4 -> LaunchedEffect(Unit) { tab = 0; settingsOpen = true }
@@ -1942,7 +1949,10 @@ fun SportApp(
             modal = null
             liveOpen = false
             when (target) {
-                is ObjectSearchTarget.ExerciseItem -> showExercise(target.value)
+                is ObjectSearchTarget.ExerciseItem -> {
+                    showExercise(target.value)
+                    detailShowEnglishName = exerciseEnglishNameFromSearch(target.value, vm.globalSearchContext.query)
+                }
                 is ObjectSearchTarget.EquipmentItem -> { equipment = target.value; modal = "equipment" }
                 is ObjectSearchTarget.Template -> showPlan(target.value)
                 is ObjectSearchTarget.Program -> { selectFeature("goal-projects"); assistantProgramId = target.value.id }
