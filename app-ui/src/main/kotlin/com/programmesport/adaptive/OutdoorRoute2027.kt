@@ -388,6 +388,7 @@ internal fun OutdoorOuting2027(
     onCommand: ((OutingCommand2027)->Unit)? = null,
     onRecord: (() -> Unit)? = null,
     hasPlannedRoute: Boolean = true,
+    onDeleteRecording: (() -> Unit)? = null,
     map: @Composable (Modifier) -> Unit,
 ) {
     var cursor by remember(scene.profile) { mutableStateOf<ProfileSample?>(null) }
@@ -396,6 +397,7 @@ internal fun OutdoorOuting2027(
         Surface(shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp), tonalElevation = 3.dp, modifier = Modifier.fillMaxWidth().then(if(recording!=null) Modifier.weight(1f,fill=false) else Modifier)) {
             Column(Modifier.heightIn(max = 480.dp).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 18.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                if(recording?.phase!=OutdoorRecordingPhase2027.FINISHED) {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Overline(scene.titleFr)
                     recording?.let { OutingRecordingLine2027(it) }
@@ -432,21 +434,23 @@ internal fun OutdoorOuting2027(
                 }
                 terrain?.let {TerrainRibbon2027(it)}
                 scene.warnings.forEach { StatusRow(it) }
+                }
                 recordingControls?.invoke()
                 if(recording==null) {
                     Text("Cette sortie n'est pas enregistrée.",Modifier.testTag("outing-not-recorded"))
                     onRecord?.let { Button(it,Modifier.fillMaxWidth().testTag("outing-record")) {Text("Enregistrer")} }
                 }
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                if(recording?.phase==OutdoorRecordingPhase2027.FINISHED) Button(onStop,Modifier.fillMaxWidth().testTag("outing-stop")) {Text("Fermer")}
+                else Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     Button(onStop, Modifier.weight(1f).heightIn(min = 48.dp).testTag("outing-stop")) { Text(if(recording?.phase==OutdoorRecordingPhase2027.FINISHED) "Fermer le bilan" else if(recording==null) "Arrêter le suivi" else "Ne plus suivre le tracé") }
                     OutlinedButton(onShowRoute, Modifier.weight(1f).heightIn(min = 48.dp).testTag("outing-route")) { Text(if(hasPlannedRoute) "Voir le parcours" else "Revenir à Outdoor") }
                 }
                 if(recording!=null && recording.phase!=OutdoorRecordingPhase2027.FINISHED)
                     Text("L’enregistrement continue.",Modifier.testTag("outing-stop-note"))
-                Text(scene.cautionFr, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if(recording==null) Text(scene.cautionFr, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
-        key(recordingId) { recording?.let { r -> onCommand?.let { OutingCommandBar2027(r.phase,it) } } }
+        key(recordingId) { recording?.let { r -> onCommand?.let { OutingCommandBar2027(r.phase,it,onDeleteRecording) } } }
     }
 }
 

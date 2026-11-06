@@ -19,6 +19,7 @@ import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.programmesport.*
 import com.programmesport.outing.MeasuredTrace
@@ -62,6 +63,10 @@ internal fun RoutePlannerScreen(
     openTraceRestore: Boolean = false,
 ) {
     val state by controller.state.collectAsStateWithLifecycle()
+    val screenOwner=remember(vm,state.selected?.id,consultedTraceId,openSavedRouteId,openSavedRouteRequest,openRecordingId,openRecordingRequest) {
+        java.util.concurrent.atomic.AtomicBoolean(true)
+    }
+    DisposableEffect(screenOwner) {onDispose {screenOwner.set(false)}}
     val atlasPublication by controller.atlasPublication.collectAsStateWithLifecycle()
     val usableSelection = state.selected?.takeIf { RouteMath.valid(it) && state.kind(it) != RouteProposalKind.PARTIAL }
     val selectedPlanReading by produceState<Pair<RunningRoute, com.programmesport.outing.OutdoorUse.Plan>?>(null, state.selected) {
@@ -125,6 +130,8 @@ internal fun RoutePlannerScreen(
     val recordingOpen=recordingState.metadata!=null && recordingState.phase!=OutdoorRecordingPhase.EMPTY
     val outingVisible = (trackingRoute || recordingOpen) && showingOuting
     var startRecordingRequest by remember {mutableLongStateOf(0L)}
+    var discardRecordingRequest by remember {mutableStateOf<Pair<String,Long>?>(null)}
+    var discardSequence by remember {mutableLongStateOf(0L)}
     LaunchedEffect(openRecordingId,openRecordingRequest,recordingState.metadata?.id,recordingState.phase,consultedTraceId) {
         if(consultedTraceId==null && openRecordingId!=null && recordingState.metadata?.id==openRecordingId && recordingState.phase!=OutdoorRecordingPhase.EMPTY)
             showingOuting=true
@@ -574,11 +581,12 @@ internal fun RoutePlannerScreen(
             outdoorRecordedScene(outdoorInputs,profileCalc.value,recordingState.metadata,line,recordingExperience.measuredM)
         }
         OutdoorOuting2027(scene,
-            onStop = { showingOuting = false; trackingRoute = false;  location.stop() },
+            onStop = { showingOuting = false; trackingRoute = false; plannerOpen=false; location.stop() },
             onShowRoute = { showingOuting = false },
             confidence = outdoorReadings.value?.second,
             terrain = terrain,
             recording=line,recordingId=recordingState.metadata?.id,onCommand=outingCommand,
+            onDeleteRecording={recordingState.metadata?.id?.let {id->discardSequence++;discardRecordingRequest=id to discardSequence}},
             hasPlannedRoute=state.selected!=null && (line==null || recordingState.metadata?.routeId==state.selected?.id),
             onRecord={showingOuting=false;plannerOpen=true;outdoorSheet=OutdoorSheet.FULL;startRecordingRequest++},
             recordingControls = if(recordingOpen) ({
@@ -587,7 +595,9 @@ internal fun RoutePlannerScreen(
                     guidanceVibration=snapshot.settings.guidanceVibration,onGuidanceVibration={ on -> vm.run { vm.repo.updateGuidanceSettings(vibration=on) } },
                     guidanceHost={ guidance, route, kind, fix -> OutdoorGuidanceControls2027(guidance,route,kind,fix,vm,snapshot.settings,recordingState.phase==OutdoorRecordingPhase.PAUSED,
                         onShowMap={trackingRoute=true;showingOuting=true;privateViewport=true}) },
-                    onOpenMeasuredTrace=openMeasured,compactOuting=true)
+                    onOpenMeasuredTrace=openMeasured,compactOuting=true,
+                    discardRequest=discardRecordingRequest,onDiscardRequestConsumed={discardRecordingRequest=null},
+                    deleteScope=vm.viewModelScope,onClose={if(screenOwner.get()) {showingOuting=false;trackingRoute=false;plannerOpen=false;location.stop()}})
             }) else null,
             map = { m ->
                 val guidance = recordingRuntime.guidance
@@ -618,7 +628,7 @@ internal fun RoutePlannerScreen(
                         onShowMap={trackingRoute=true;showingOuting=true;privateViewport=true}) },
                     onOpenMeasuredTrace=openMeasured,
                     following=trackingRoute,showEntry=false,
-                    startRequest=startRecordingRequest,onStartRequestConsumed={startRecordingRequest=0L},
+                    startRequest=startRecordingRequest,onStartRequestConsumed={startRecordingRequest=0L},deleteScope=vm.viewModelScope,onClose={if(screenOwner.get()) {showingOuting=false;trackingRoute=false;plannerOpen=false;location.stop()}},
                     onRecordStarted={showingOuting=true;trackingRoute=recordingRuntime.state.value.metadata?.routeId?.let {it==state.selected?.id}==true},
                     onReturnToOuting={showingOuting=true},
                     onFollowOnly={
