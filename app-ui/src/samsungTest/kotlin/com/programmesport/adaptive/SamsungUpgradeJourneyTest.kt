@@ -161,7 +161,7 @@ class SamsungUpgradeJourneyTest {
     @Test @Config(sdk=[36],qualifiers="fr-rFR-w411dp-h891dp")
     fun confirmedImportDetailSurvivesActualActivityBackgroundAndLock() {
         open();waitFor("Tes données sont organisées");period();click("Sources et imports")
-        click("Sources de cet import · 17 records");waitFor("Détail de l’import")
+        click("Sources de cet import · 17 enregistrements");waitFor("Détail de l’import")
         compose.onNodeWithTag("samsung-record-0").performScrollTo().performClick()
         waitFor("Données techniques brutes")
         backgroundAndUnlock()
@@ -172,7 +172,7 @@ class SamsungUpgradeJourneyTest {
     }
     @Test fun failedIndexOpeningCannotDisableRun44ReaderOrHide17Archives() {
         SamsungUpgradeFixture.failOpen=true
-        open();waitFor("HEALTH_LOCAL_OPEN")
+        open();waitFor("Les imports sont indisponibles. Réessaie ou consulte les données déjà enregistrées.")
         compose.onAllNodesWithText("0 épisodes",substring=true).assertCountEquals(0)
         compose.onNodeWithText("Importer / choisir la période").performScrollTo().assertIsDisplayed()
         screenshot("360x640-storage-failure-reader-available")
@@ -239,7 +239,7 @@ class SamsungUpgradeJourneyTest {
         compose.onNodeWithText("Importer et conserver").performScrollTo().assertIsEnabled()
         screenshot("360x640-pending-review-actions")
         compose.activityRule.scenario.recreate();waitFor("Import Samsung terminé");waitForLocalOperation()
-        click("Annuler cet import en attente");waitFor("Import en attente annulé");waitForLocalOperation()
+        click("Annuler cet import");waitFor("Import en attente annulé");waitForLocalOperation()
         click("Importer / choisir la période")
         compose.onNodeWithText("Lire toute la période").performScrollTo().assertIsEnabled()
         assertEquals(17,data.runs().single { it.status==HealthImportStatus.CONFIRMED }.records)

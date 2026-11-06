@@ -582,7 +582,7 @@ internal suspend fun requestSamsungSyncPermissions(activity: android.app.Activit
                             Checkbox(id in families,{ checked->
                                 families=if(checked)(families+id).distinct() else families-id
                                 if("RECORD:EXERCISE" !in families)route=false
-                            },enabled=!busy)
+                            },enabled=!busy,modifier=Modifier.testTag("samsung-import-family-$id"))
                             Text(label,Modifier.weight(1f).padding(top=12.dp))
                         }
                     }

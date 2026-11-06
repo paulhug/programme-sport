@@ -12,6 +12,7 @@ import com.programmesport.healtharchive.*
 import com.programmesport.healtharchive.samsung.*
 import com.samsung.android.sdk.health.data.error.*
 import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.jsonPrimitive
 import org.junit.*
 import org.junit.Assert.*
 import org.junit.runner.RunWith
@@ -46,19 +47,28 @@ class SamsungDiagnosticJourneyTest {
         val run=runBlocking { val i=SamsungDataImport(db.data,t);i.collect(i.begin(EpisodeFixtures.choice().copy(families=listOf("RECORD:EXERCISE"))).id) }
         assertTrue(run.partial);assertEquals(0,run.pages)
         open();waitFor("Import Samsung partiel")
-        compose.onNodeWithText("Période : 1 octobre 2026",substring=true).performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("1 octobre 2026",substring=true).performScrollTo().assertIsDisplayed()
         compose.onAllNodesWithText("SAMSUNG_REQUEST_ERROR",substring=true).assertCountEquals(0)
         compose.onNodeWithTag("health-pending-diagnostic").performScrollTo().performClick()
-        compose.onNodeWithText("0 enregistrements · 0 pages conservées").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("0 éléments · 0 pages conservées").performScrollTo().assertIsDisplayed()
         capture("360x640-first-page-count")
-        compose.onNodeWithText("SAMSUNG_REQUEST_ERROR · SDK_INVALID_INPUT · code SDK 1001").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Étape : lecture Samsung Health").performScrollTo().assertIsDisplayed()
+        val task=run.tasks.single()
+        val diagnostic=requireNotNull(task.diagnostic)
+        val fault=requireNotNull(diagnostic.fault)
+        assertEquals(task.id,run.firstTaskId)
+        assertEquals("RECORD:EXERCISE",task.spec.getValue("kind").jsonPrimitive.content)
+        assertEquals(HealthImportCode.SAMSUNG_REQUEST_ERROR,fault.code)
+        assertEquals(HealthFailureReason.SDK_INVALID_INPUT,fault.reason)
+        assertEquals(HealthImportStage.SDK_READ,fault.stage)
+        assertEquals(ErrorCode.ERR_INVALID_INPUT,fault.sdkCode)
         capture("360x640-first-page-stage")
-        assertTrue(compose.onAllNodesWithText("RECORD / readData",substring=true).fetchSemanticsNodes().isNotEmpty())
+        assertTrue(compose.onAllNodesWithText("Séances sportives · Mesures",substring=true).fetchSemanticsNodes().isNotEmpty())
         assertTrue(compose.onAllNodesWithText("2026-10-01 → 2026-10-02",substring=true).fetchSemanticsNodes().isNotEmpty())
         compose.onAllNodesWithText("SYNTHETIC PRIVATE PAYLOAD",substring=true).assertCountEquals(0)
         compose.onAllNodesWithText("Importer et conserver").assertCountEquals(0)
         compose.onAllNodesWithText("Conserver cet import partiel").assertCountEquals(0)
-        compose.onNodeWithText("Réessayer les tâches en échec").performScrollTo().assertIsEnabled()
+        compose.onNodeWithText("Réessayer les étapes incomplètes").performScrollTo().assertIsEnabled()
         capture("360x640-first-page-actions")
     }
 }
