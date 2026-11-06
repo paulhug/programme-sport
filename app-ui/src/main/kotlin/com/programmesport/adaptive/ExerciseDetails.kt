@@ -90,10 +90,15 @@ fun CountdownDisplay(title: String, remaining: Int, total: Int) {
     }
 }
 
+/** Keep the matched English name only when the existing search does not also match French. */
+internal fun exerciseEnglishNameFromSearch(e: Exercise, query: String): Boolean =
+    query.isNotBlank() && ContentSearch.matches(query, listOf(e.en)) && !ContentSearch.matches(query, listOf(e.fr))
+
 @Composable
 fun ExerciseDetailScreen(e: Exercise, returnLabel: String, tempo: String? = null,
                          /** Famille 12 : catalogue, étape de la séance d'où l'on vient (sa dose) et journal (étape d'apprentissage). */
-                         pack: Pack? = null, sessionStep: Step? = null, activities: List<Activity> = emptyList(), onBack: () -> Unit) {
+                         pack: Pack? = null, sessionStep: Step? = null, activities: List<Activity> = emptyList(),
+                         showEnglishName: Boolean = false, onBack: () -> Unit) {
     val readingScroll = rememberScrollState()
     var viewportTop by remember { mutableStateOf(0f) }
     val uri = LocalUriHandler.current
@@ -109,7 +114,8 @@ fun ExerciseDetailScreen(e: Exercise, returnLabel: String, tempo: String? = null
                 Column(Modifier.padding(horizontal = Spacing.pageMargin), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     FitText(e.fr, MaterialTheme.typography.headlineLarge, Modifier.askable(com.programmesport.experience.copilot.SelfNode.Exercise(e.id), e.fr)
                         .semantics { heading() }, color = u.onHero, fontWeight = FontWeight.Bold)
-                    Text(e.en, style = MaterialTheme.typography.bodyMedium, color = u.onHeroMuted)
+                    if (showEnglishName) Text(e.en, style = MaterialTheme.typography.bodyMedium, color = u.onHeroMuted,
+                        modifier = Modifier.testTag("exercise-english-name"))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(e.level, Modifier.clip(RoundedCornerShape(50)).background(u.onHero.copy(alpha = .16f)).padding(horizontal = 12.dp, vertical = 6.dp),
                             style = MaterialTheme.typography.labelLarge, color = u.onHero)

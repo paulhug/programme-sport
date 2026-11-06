@@ -280,6 +280,7 @@ fun LibraryScreen(
     requestedSection: String = "exercises",
     onSection: (String) -> Unit = {},
     tests: () -> Unit = {},
+    exerciseFromSearch: ((Exercise, String) -> Unit)? = null,
 ) {
     var section by rememberSaveable(requestedSection) { mutableStateOf(requestedSection) }
     Column(Modifier.fillMaxSize()) {
@@ -307,7 +308,7 @@ fun LibraryScreen(
             when (section) {
                 "glossary" -> GlossaryScreen(vm.pack, exercise)
                 "equipment" -> EquipmentScreen(vm, state, equipment)
-                else -> ExerciseCatalogueScreen(vm, state, exercise, plan, builder)
+                else -> ExerciseCatalogueScreen(vm, state, exercise, plan, builder, exerciseFromSearch)
             }
         }
     }
@@ -354,6 +355,7 @@ private fun ExerciseCatalogueScreen(
     exercise: (Exercise) -> Unit,
     plan: (Plan) -> Unit,
     builder: () -> Unit,
+    exerciseFromSearch: ((Exercise, String) -> Unit)? = null,
 ) {
     var query by rememberSaveable { mutableStateOf("") }
     var family by rememberSaveable { mutableStateOf("all") }
@@ -394,7 +396,7 @@ private fun ExerciseCatalogueScreen(
         filtered.take(visibleCount).chunked(perRow).forEach { row ->
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 row.forEach { e ->
-                    Surface(onClick = { exercise(e) }, shape = RoundedCornerShape(26.dp), color = MaterialTheme.colorScheme.surfaceContainerLow,
+                    Surface(onClick = { exerciseFromSearch?.invoke(e, query) ?: exercise(e) }, shape = RoundedCornerShape(26.dp), color = MaterialTheme.colorScheme.surfaceContainerLow,
                         modifier = Modifier.weight(1f).pressScale().testTag("exercise-catalogue-${e.id}")) {
                         Column {
                             Box(Modifier.fillMaxWidth().height(150.dp).background(u.tint), contentAlignment = Alignment.Center) {
