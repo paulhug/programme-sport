@@ -1,6 +1,8 @@
 package com.programmesport.adaptive
 
 import androidx.compose.ui.test.*
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.lifecycle.ViewModelProvider
 import androidx.room.Room
@@ -63,6 +65,11 @@ class StartupNavigationJourneyTest {
         }
         try {
             compose.openProductDestination(destination)
+            if (destination == "sync") {
+                val advanced = compose.onNodeWithTag("health-sync-advanced").performScrollTo()
+                if (advanced.fetchSemanticsNode().config[SemanticsProperties.ToggleableState] == ToggleableState.Off) advanced.performClick()
+                advanced.assertIsOn()
+            }
             try {
                 compose.onNodeWithText(entry).performScrollTo().assertIsDisplayed()
             } catch (failure: AssertionError) {

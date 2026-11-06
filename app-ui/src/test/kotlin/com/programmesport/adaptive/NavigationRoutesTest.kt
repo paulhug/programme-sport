@@ -1,6 +1,8 @@
 package com.programmesport.adaptive
 
 import androidx.compose.ui.test.*
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.state.ToggleableState
 import androidx.lifecycle.ViewModelProvider
 import androidx.sqlite.db.*
 import androidx.sqlite.db.framework.FrameworkSQLiteOpenHelperFactory
@@ -212,6 +214,9 @@ class NavigationRoutesTest {
 
     @Test fun `the sync hub actually opens Samsung Health`() {
         openSyncHub()
+        val advanced = compose.onNodeWithTag("health-sync-advanced").performScrollTo()
+        if (advanced.fetchSemanticsNode().config[SemanticsProperties.ToggleableState] == ToggleableState.Off) advanced.performClick()
+        advanced.assertIsOn()
         compose.onNodeWithText("Samsung Health").performScrollTo().performClick()
         if (BuildConfig.SAMSUNG_HEALTH_SDK) {
             // The normal entry now owns the import settings. In the JVM the native
