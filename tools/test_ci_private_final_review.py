@@ -790,6 +790,13 @@ class D56PreviewAcceptanceTest(unittest.TestCase):
         self.assertEqual(15, len(gate.D57_FIX['files']))
         gate.verify_d57_correction(root, gate.D56_SOURCE, consumer, list(gate.D57_PATHS))
 
+    def test_real_d58_authority_is_bound_to_the_received_jour_addendum(self):
+        root = Path(__file__).resolve().parents[1]
+        self.assertEqual('4131d7ea82c20b3a7901c0221cdf34015027f8b1', gate.D58_DOCUMENT_COMMIT)
+        self.assertEqual({'docs/DECISION-CLAUDE-D58-TON-DE-LIVRAISON.md'}, set(gate.D58_DOCUMENTS))
+        for path, digest in gate.D58_DOCUMENTS.items():
+            self.assertEqual(digest, gate.d56_visit_digest(root, gate.D58_DOCUMENT_COMMIT, path))
+
     def test_only_the_three_authorized_ignore_patches_are_admitted(self):
         for path, method in gate.D51_TEST_IGNORES.items():
             original = subprocess.check_output(['git', '-C', str(Path(__file__).resolve().parents[1]),
