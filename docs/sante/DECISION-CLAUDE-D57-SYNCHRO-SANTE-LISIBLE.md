@@ -51,3 +51,17 @@ Un test de texte par état de la carte (4), un test de la page (familles et date
 
 ## Précision sur le §4 (vérifiée dans le code)
 Le mode existe : `HealthSync.automaticConfirmationAllowed` (une lecture complète, avec le consentement de synchronisation à l'ouverture, entre dans le journal sans aperçu, `HealthConnectDataEntry.kt:208`). On l'utilise **là où il s'applique déjà**, et la carte le reflète : pas de « nouveautés à valider » pour ce qui est entré automatiquement. Les lectures d'arrière-plan gardent leur aperçu : on ne change pas leur garantie en V1. La carte affiche alors « N nouveautés à valider » et un bouton **Valider**.
+
+## Amendement du propriétaire (6 novembre, soir)
+« Jusqu'à quand » n'était qu'un exemple. La carte et la page doivent répondre d'un regard à trois questions :
+
+1. **Quand a eu lieu la dernière synchronisation ?** « Synchronisé il y a 12 min », ou « aujourd'hui, 8 h 12 ».
+2. **Est-ce que tout s'est bien passé ?** Un verdict clair :
+   - **« Tout est synchronisé »** : aucune famille en erreur, aucune lecture partielle.
+   - sinon **« Synchronisé, sauf : Sommeil »**, avec la raison en mots simples (« autorisation retirée », « Samsung Health n'a pas répondu », « lecture incomplète, reprise automatique ») et un bouton pour agir.
+   - Une erreur ne se cache jamais. Une lecture partielle ne s'affiche jamais comme réussie.
+3. **Jusqu'à quand vont mes données ?** La date de la donnée la plus récente, et, sur la page, la date de chaque famille.
+
+Sur la page, chaque famille porte une pastille : ✓ (synchronisée), ⚠ (en erreur, avec sa raison) ou « non autorisée ».
+
+**Toutes les données se synchronisent par défaut.** Toutes les familles que l'application sait lire sont activées d'office : séances, pas, sommeil, fréquence cardiaque au repos, VFC et poids pour les lectures automatiques, et toutes les familles de l'archive Samsung Health (sommeil, cardio, activité, corps, récupération, nutrition, autres mesures). La personne n'a rien à cocher : décocher une famille reste possible dans **Réglages avancés**. Si une autorisation Android manque, la page le dit et propose **Tout autoriser** en un geste. Aucune nouvelle famille n'est créée : on active tout ce qui existe.
