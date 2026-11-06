@@ -46,6 +46,9 @@ D56_CHAIN_PATHS = frozenset({
     "tools/check_preview_pipeline.py", "tools/test_ci_preview_pipeline.py",
     "tools/test_ci_preview_syntax.py",
     "tools/check_compose_imports.py", "tools/test_check_compose_imports.py",
+    "tools/check_sealed_when.py", "tools/test_check_sealed_when.py",
+    "tools/v2/quality/registry.json",
+    "tools/audit_apk_security.py", "tools/test_merged_manifest.py",
     ".github/workflows/build-preview.yml",
     *D51_TEST_IGNORES,
 })
