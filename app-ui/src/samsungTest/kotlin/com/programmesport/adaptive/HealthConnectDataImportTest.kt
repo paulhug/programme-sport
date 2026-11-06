@@ -36,6 +36,14 @@ class HealthConnectDataImportTest {
         }
     }
     private fun choice()=HealthConnectImportChoice("2026-10-01","2026-10-02","UTC",listOf("DistanceRecord"))
+    @Test fun theCompleteSupportedCatalogIsAcceptedButUnknownDuplicateAndEmptyTypesAreRejected() {
+        val catalog=AndroidHealthConnectArchiveTransport.types.keys.toList()
+        val complete=choice().copy(types=catalog)
+        assertEquals(catalog,complete.types)
+        assertThrows(IllegalArgumentException::class.java) { choice().copy(types=catalog.dropLast(1)+"SYNTHETIC_UNKNOWN_TYPE") }
+        assertThrows(IllegalArgumentException::class.java) { choice().copy(types=catalog.dropLast(1)+catalog.first()) }
+        assertThrows(IllegalArgumentException::class.java) { choice().copy(types=emptyList()) }
+    }
     @Test fun reservePrecedesSnapshotAndConfirmationCommitsTokenWithSources()=runBlocking {
         val db=SyntheticHealthDatabase();val fake=Fake(listOf(raw()));val importer=HealthConnectDataImport(db.data,fake)
         val run=importer.begin(choice());val read=importer.collect(run.id)

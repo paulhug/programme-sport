@@ -13,7 +13,7 @@ import kotlinx.serialization.json.*
     init {
         val a=LocalDate.parse(from);val b=LocalDate.parse(until)
         require(a<b && ChronoUnit.DAYS.between(a,b)<=3660);ZoneId.of(zone)
-        require(types.isNotEmpty() && types.size<=40 && types.distinct().size==types.size)
+        require(types.isNotEmpty() && types.size<=AndroidHealthConnectArchiveTransport.types.size && types.distinct().size==types.size)
         require(types.all { it in AndroidHealthConnectArchiveTransport.types })
         changesFrom?.let { require(LocalDate.parse(it)<=a && ChronoUnit.DAYS.between(LocalDate.parse(it),b)<=3660) }
     }
