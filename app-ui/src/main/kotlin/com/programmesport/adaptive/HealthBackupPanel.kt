@@ -72,6 +72,12 @@ internal fun healthBackupFailure(t:Throwable):String=when(t.message) {
         catch(t:Throwable) { if(com.programmesport.ScreenFailures.fatal(t))throw t;operationFailed=true;status=healthBackupFailure(t) }
         staged=null
     }
+    fun fileChoiceFailed() {
+        externalChoice=false
+        discard()
+        operationFailed=true
+        status="Le sélecteur de fichier n'a pas pu être ouvert. Relance l'opération ; aucune sauvegarde n'a été écrite ni restaurée."
+    }
     val authentication=rememberProtectedAction { message->awaitingAuthentication=false;externalChoice=false;discard();operationFailed=true;status=message }
     LaunchedEffect(Unit) {
         if(interruptedPreparation && password==null && staged==null && job==null && !externalChoice) {
@@ -204,7 +210,11 @@ internal fun healthBackupFailure(t:Throwable):String=when(t.message) {
             SectionHeader("Créer un fichier de récupération")
             Button(enabled=enabled && !busy,onClick={discard();operationFailed=false;interruptedPreparation=true;passwordDialog=true},modifier=Modifier.fillMaxWidth()) { Text("Créer une sauvegarde santé chiffrée") }
             SectionHeader("Retrouver une archive existante")
-            OutlinedButton(enabled=enabled && !busy,onClick={discard();operationFailed=false;externalChoice=true;openFile.launch(arrayOf("application/octet-stream","*/*"))},modifier=Modifier.fillMaxWidth()) { Text("Choisir une sauvegarde santé à vérifier") }
+            OutlinedButton(enabled=enabled && !busy,onClick={
+                discard();operationFailed=false;externalChoice=true
+                try { openFile.launch(arrayOf("application/octet-stream","*/*")) }
+                catch(_:RuntimeException) { fileChoiceFailed() }
+            },modifier=Modifier.fillMaxWidth()) { Text("Choisir une sauvegarde santé à vérifier") }
         }
         review?.let { displayedReview->
             val displayedFile=staged
@@ -235,7 +245,10 @@ internal fun healthBackupFailure(t:Throwable):String=when(t.message) {
     passwordDialog?.let { create->ScopedBackupPasswordDialog(create,busy,
         dismiss={discard()},submit={ chars->
             passwordDialog=null
-            if(create) { password?.fill('\u0000');password=chars;externalChoice=true;createFile.launch("Programme-Sport-Sante-${LocalDate.now()}.pshealth") }
-            else verify(chars)
+            if(create) {
+                password?.fill('\u0000');password=chars;externalChoice=true
+                try { createFile.launch("Programme-Sport-Sante-${LocalDate.now()}.pshealth") }
+                catch(_:RuntimeException) { fileChoiceFailed() }
+            } else verify(chars)
         },restoreExplanation="Saisis la phrase de cette archive santé. Toutes les parties et les ajouts seront vérifiés avant confirmation. Les données existantes seront conservées.") }
 }
