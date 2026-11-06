@@ -1,0 +1,5870 @@
+{
+  "contract": "cw081-native-targeted-captures-v1",
+  "profile": "lyon-chamonix-z15-z17-attribution-v1",
+  "source": "d81642f4d377e90b7abae32001f9b1dddea16717",
+  "run": "cw081-d816-1793976896",
+  "started_at_utc": "2026-11-06T14:55:02.620505Z",
+  "model": "SM-G996B",
+  "sdk": 35,
+  "synthetic_overlays": true,
+  "repository_modified": false,
+  "network_opt_in": true,
+  "claude_style_visa": false,
+  "expected_final_images": 8,
+  "expected_attribution_images": 2,
+  "expected_basemap_witness_images": 8,
+  "collection_complete": true,
+  "captures": [
+    {
+      "site": "lyon",
+      "latitude": 45.764,
+      "longitude": 4.8357,
+      "zoom": 15,
+      "theme": "light",
+      "source": "d81642f4d377e90b7abae32001f9b1dddea16717",
+      "started_at_utc": "2026-11-06T14:55:02.620802Z",
+      "collected": true,
+      "synthetic_route_distance_m": 491.1889421012472,
+      "synthetic_geometry_scale_degrees": 0.00274658203125,
+      "synthetic_position_accuracy_m": 20,
+      "stage": "captured_requires_claude_review",
+      "basemap_native_frame_witness": {
+        "full_frames_before_handshakes": 12,
+        "full_frames_after_handshakes": 17,
+        "serial_repaint_handshakes": 2
+      },
+      "basemap_pixel_witness": {
+        "sample_stride_px": 4,
+        "sampled_pixels": 162000,
+        "opaque_non_background_pixels": 156181,
+        "at_least_two_colors": true,
+        "no_product_overlays_in_witness": true,
+        "non_uniform_geographic_content": true
+      },
+      "basemap_witness_image": {
+        "file": "lyon-z15-light-basemap-witness.png",
+        "sha256": "c159db78701978016b4a12290f7b9adb62f789a2f9f73a9afa3e1a3553193866",
+        "bytes": 219325,
+        "width_px": 320,
+        "height_px": 711
+      },
+      "basemap_frame": {
+        "source": "experience-vector",
+        "rendered_features": 1223,
+        "cw081_loaded_footways": {
+          "source": "experience-vector",
+          "source_layer": "transportation",
+          "filter": [
+            "all",
+            [
+              "any",
+              [
+                "in",
+                [
+                  "get",
+                  "class"
+                ],
+                [
+                  "literal",
+                  [
+                    "footway",
+                    "pedestrian",
+                    "steps"
+                  ]
+                ]
+              ],
+              [
+                "in",
+                [
+                  "get",
+                  "subclass"
+                ],
+                [
+                  "literal",
+                  [
+                    "footway",
+                    "pedestrian",
+                    "steps"
+                  ]
+                ]
+              ]
+            ],
+            [
+              "!",
+              [
+                "any",
+                [
+                  "in",
+                  [
+                    "get",
+                    "class"
+                  ],
+                  [
+                    "literal",
+                    [
+                      "cycleway"
+                    ]
+                  ]
+                ],
+                [
+                  "in",
+                  [
+                    "get",
+                    "subclass"
+                  ],
+                  [
+                    "literal",
+                    [
+                      "cycleway"
+                    ]
+                  ]
+                ]
+              ]
+            ]
+          ],
+          "paint": {
+            "line-color": "#FFFDF7",
+            "line-width": [
+              "interpolate",
+              [
+                "linear"
+              ],
+              [
+                "zoom"
+              ],
+              5,
+              0.09,
+              15,
+              0.6,
+              17,
+              1
+            ],
+            "line-opacity": 0.5
+          },
+          "existing_basemap_query_class_subclass_counts": {
+            "absent\/absent": 43,
+            "other\/absent": 813,
+            "other\/other": 115,
+            "path\/cycleway": 29,
+            "path\/footway": 77,
+            "path\/other": 6,
+            "path\/path": 1,
+            "path\/pedestrian": 112,
+            "path\/steps": 27
+          }
+        },
+        "geographic_layer_ids": [
+          "basemap-urban",
+          "basemap-vegetation",
+          "basemap-grass",
+          "basemap-park",
+          "basemap-rock",
+          "basemap-snow",
+          "basemap-water",
+          "basemap-streams",
+          "basemap-rivers",
+          "basemap-buildings",
+          "basemap-footways",
+          "basemap-secondary-casing",
+          "basemap-road-casing",
+          "basemap-motorway-casing",
+          "basemap-secondary-roads",
+          "basemap-roads",
+          "basemap-motorways",
+          "basemap-rail-ties",
+          "basemap-rail",
+          "basemap-tracks",
+          "basemap-paths",
+          "basemap-cycleways",
+          "basemap-place-labels",
+          "basemap-peak-labels",
+          "basemap-water-labels",
+          "basemap-river-labels",
+          "basemap-path-labels",
+          "basemap-road-labels",
+          "basemap-outdoor-points",
+          "basemap-outdoor-labels"
+        ],
+        "style_sha256": "403d01d273c663320776aae67f0b4ae0fbf8f7a2673b07a5a29e28946e04b79b",
+        "background": "#F0EEE5",
+        "latitude": 45.763999999999996,
+        "longitude": 4.835700000000031,
+        "zoom": 15,
+        "bearing": -0,
+        "tilt": 0,
+        "width_px": 1080,
+        "height_px": 2400,
+        "capture_window_left_px": 0,
+        "capture_window_top_px": 0,
+        "capture_window_right_px": 1080,
+        "capture_window_bottom_px": 2400,
+        "pixelcopy_requested_monotonic_ns": 968617598502867
+      },
+      "basemap_frame_after": {
+        "source": "experience-vector",
+        "rendered_features": 1223,
+        "cw081_loaded_footways": {
+          "source": "experience-vector",
+          "source_layer": "transportation",
+          "filter": [
+            "all",
+            [
+              "any",
+              [
+                "in",
+                [
+                  "get",
+                  "class"
+                ],
+                [
+                  "literal",
+                  [
+                    "footway",
+                    "pedestrian",
+                    "steps"
+                  ]
+                ]
+              ],
+              [
+                "in",
+                [
+                  "get",
+                  "subclass"
+                ],
+                [
+                  "literal",
+                  [
+                    "footway",
+                    "pedestrian",
+                    "steps"
+                  ]
+                ]
+              ]
+            ],
+            [
+              "!",
+              [
+                "any",
+                [
+                  "in",
+                  [
+                    "get",
+                    "class"
+                  ],
+                  [
+                    "literal",
+                    [
+                      "cycleway"
+                    ]
+                  ]
+                ],
+                [
+                  "in",
+                  [
+                    "get",
+                    "subclass"
+                  ],
+                  [
+                    "literal",
+                    [
+                      "cycleway"
+                    ]
+                  ]
+                ]
+              ]
+            ]
+          ],
+          "paint": {
+            "line-color": "#FFFDF7",
+            "line-width": [
+              "interpolate",
+              [
+                "linear"
+              ],
+              [
+                "zoom"
+              ],
+              5,
+              0.09,
+              15,
+              0.6,
+              17,
+              1
+            ],
+            "line-opacity": 0.5
+          },
+          "existing_basemap_query_class_subclass_counts": {
+            "absent\/absent": 43,
+            "other\/absent": 813,
+            "other\/other": 115,
+            "path\/cycleway": 29,
+            "path\/footway": 77,
+            "path\/other": 6,
+            "path\/path": 1,
+            "path\/pedestrian": 112,
+            "path\/steps": 27
+          }
+        },
+        "geographic_layer_ids": [
+          "basemap-urban",
+          "basemap-vegetation",
+          "basemap-grass",
+          "basemap-park",
+          "basemap-rock",
+          "basemap-snow",
+          "basemap-water",
+          "basemap-streams",
+          "basemap-rivers",
+          "basemap-buildings",
+          "basemap-footways",
+          "basemap-secondary-casing",
+          "basemap-road-casing",
+          "basemap-motorway-casing",
+          "basemap-secondary-roads",
+          "basemap-roads",
+          "basemap-motorways",
+          "basemap-rail-ties",
+          "basemap-rail",
+          "basemap-tracks",
+          "basemap-paths",
+          "basemap-cycleways",
+          "basemap-place-labels",
+          "basemap-peak-labels",
+          "basemap-water-labels",
+          "basemap-river-labels",
+          "basemap-path-labels",
+          "basemap-road-labels",
+          "basemap-outdoor-points",
+          "basemap-outdoor-labels"
+        ],
+        "style_sha256": "403d01d273c663320776aae67f0b4ae0fbf8f7a2673b07a5a29e28946e04b79b",
+        "background": "#F0EEE5",
+        "latitude": 45.763999999999996,
+        "longitude": 4.835700000000031,
+        "zoom": 15,
+        "bearing": -0,
+        "tilt": 0,
+        "width_px": 1080,
+        "height_px": 2400,
+        "capture_window_left_px": 0,
+        "capture_window_top_px": 0,
+        "capture_window_right_px": 1080,
+        "capture_window_bottom_px": 2400,
+        "pixelcopy_finished_monotonic_ns": 968617921954597
+      },
+      "overlay_native_frame_witness": {
+        "full_frames_before_handshakes": 29,
+        "full_frames_after_handshakes": 31,
+        "serial_repaint_handshakes": 2
+      },
+      "route-line-rendered-features": 2,
+      "measured-line-rendered-features": 2,
+      "live-position-dot-rendered-features": 1,
+      "image": {
+        "file": "lyon-z15-light.png",
+        "sha256": "6e378626d808afadfc6ebd30c6c5e222c819ed7887e706e6e527420e36682559",
+        "bytes": 1139262,
+        "width_px": 1080,
+        "height_px": 2400
+      },
+      "frame_before": {
+        "source": "experience-vector",
+        "rendered_features": 1218,
+        "cw081_loaded_footways": {
+          "source": "experience-vector",
+          "source_layer": "transportation",
+          "filter": [
+            "all",
+            [
+              "any",
+              [
+                "in",
+                [
+                  "get",
+                  "class"
+                ],
+                [
+                  "literal",
+                  [
+                    "footway",
+                    "pedestrian",
+                    "steps"
+                  ]
+                ]
+              ],
+              [
+                "in",
+                [
+                  "get",
+                  "subclass"
+                ],
+                [
+                  "literal",
+                  [
+                    "footway",
+                    "pedestrian",
+                    "steps"
+                  ]
+                ]
+              ]
+            ],
+            [
+              "!",
+              [
+                "any",
+                [
+                  "in",
+                  [
+                    "get",
+                    "class"
+                  ],
+                  [
+                    "literal",
+                    [
+                      "cycleway"
+                    ]
+                  ]
+                ],
+                [
+                  "in",
+                  [
+                    "get",
+                    "subclass"
+                  ],
+                  [
+                    "literal",
+                    [
+                      "cycleway"
+                    ]
+                  ]
+                ]
+              ]
+            ]
+          ],
+          "paint": {
+            "line-color": "#FFFDF7",
+            "line-width": [
+              "interpolate",
+              [
+                "linear"
+              ],
+              [
+                "zoom"
+              ],
+              5,
+              0.09,
+              15,
+              0.6,
+              17,
+              1
+            ],
+            "line-opacity": 0.5
+          },
+          "existing_basemap_query_class_subclass_counts": {
+            "absent\/absent": 43,
+            "other\/absent": 808,
+            "other\/other": 115,
+            "path\/cycleway": 29,
+            "path\/footway": 77,
+            "path\/other": 6,
+            "path\/path": 1,
+            "path\/pedestrian": 112,
+            "path\/steps": 27
+          }
+        },
+        "geographic_layer_ids": [
+          "basemap-urban",
+          "basemap-vegetation",
+          "basemap-grass",
+          "basemap-park",
+          "basemap-rock",
+          "basemap-snow",
+          "basemap-water",
+          "basemap-streams",
+          "basemap-rivers",
+          "basemap-buildings",
+          "basemap-footways",
+          "basemap-secondary-casing",
+          "basemap-road-casing",
+          "basemap-motorway-casing",
+          "basemap-secondary-roads",
+          "basemap-roads",
+          "basemap-motorways",
+          "basemap-rail-ties",
+          "basemap-rail",
+          "basemap-tracks",
+          "basemap-paths",
+          "basemap-cycleways",
+          "basemap-place-labels",
+          "basemap-peak-labels",
+          "basemap-water-labels",
+          "basemap-river-labels",
+          "basemap-path-labels",
+          "basemap-road-labels",
+          "basemap-outdoor-points",
+          "basemap-outdoor-labels"
+        ],
+        "style_sha256": "0ac67cad50f1693b26940d6b24ceb98c14e8e8d6cd20166cd2162d3d8e831338",
+        "background": "#F0EEE5",
+        "latitude": 45.763999999999996,
+        "longitude": 4.835700000000031,
+        "zoom": 15,
+        "bearing": -0,
+        "tilt": 0,
+        "width_px": 1080,
+        "height_px": 2400,
+        "capture_window_left_px": 0,
+        "capture_window_top_px": 0,
+        "capture_window_right_px": 1080,
+        "capture_window_bottom_px": 2400,
+        "pixelcopy_requested_monotonic_ns": 968619110689673
+      },
+      "frame_after": {
+        "source": "experience-vector",
+        "rendered_features": 1218,
+        "cw081_loaded_footways": {
+          "source": "experience-vector",
+          "source_layer": "transportation",
+          "filter": [
+            "all",
+            [
+              "any",
+              [
+                "in",
+                [
+                  "get",
+                  "class"
+                ],
+                [
+                  "literal",
+                  [
+                    "footway",
+                    "pedestrian",
+                    "steps"
+                  ]
+                ]
+              ],
+              [
+                "in",
+                [
+                  "get",
+                  "subclass"
+                ],
+                [
+                  "literal",
+                  [
+                    "footway",
+                    "pedestrian",
+                    "steps"
+                  ]
+                ]
+              ]
+            ],
+            [
+              "!",
+              [
+                "any",
+                [
+                  "in",
+                  [
+                    "get",
+                    "class"
+                  ],
+                  [
+                    "literal",
+                    [
+                      "cycleway"
+                    ]
+                  ]
+                ],
+                [
+                  "in",
+                  [
+                    "get",
+                    "subclass"
+                  ],
+                  [
+                    "literal",
+                    [
+                      "cycleway"
+                    ]
+                  ]
+                ]
+              ]
+            ]
+          ],
+          "paint": {
+            "line-color": "#FFFDF7",
+            "line-width": [
+              "interpolate",
+              [
+                "linear"
+              ],
+              [
+                "zoom"
+              ],
+              5,
+              0.09,
+              15,
+              0.6,
+              17,
+              1
+            ],
+            "line-opacity": 0.5
+          },
+          "existing_basemap_query_class_subclass_counts": {
+            "absent\/absent": 43,
+            "other\/absent": 808,
+            "other\/other": 115,
+            "path\/cycleway": 29,
+            "path\/footway": 77,
+            "path\/other": 6,
+            "path\/path": 1,
+            "path\/pedestrian": 112,
+            "path\/steps": 27
+          }
+        },
+        "geographic_layer_ids": [
+          "basemap-urban",
+          "basemap-vegetation",
+          "basemap-grass",
+          "basemap-park",
+          "basemap-rock",
+          "basemap-snow",
+          "basemap-water",
+          "basemap-streams",
+          "basemap-rivers",
+          "basemap-buildings",
+          "basemap-footways",
+          "basemap-secondary-casing",
+          "basemap-road-casing",
+          "basemap-motorway-casing",
+          "basemap-secondary-roads",
+          "basemap-roads",
+          "basemap-motorways",
+          "basemap-rail-ties",
+          "basemap-rail",
+          "basemap-tracks",
+          "basemap-paths",
+          "basemap-cycleways",
+          "basemap-place-labels",
+          "basemap-peak-labels",
+          "basemap-water-labels",
+          "basemap-river-labels",
+          "basemap-path-labels",
+          "basemap-road-labels",
+          "basemap-outdoor-points",
+          "basemap-outdoor-labels"
+        ],
+        "style_sha256": "0ac67cad50f1693b26940d6b24ceb98c14e8e8d6cd20166cd2162d3d8e831338",
+        "background": "#F0EEE5",
+        "latitude": 45.763999999999996,
+        "longitude": 4.835700000000031,
+        "zoom": 15,
+        "bearing": -0,
+        "tilt": 0,
+        "width_px": 1080,
+        "height_px": 2400,
+        "capture_window_left_px": 0,
+        "capture_window_top_px": 0,
+        "capture_window_right_px": 1080,
+        "capture_window_bottom_px": 2400,
+        "pixelcopy_finished_monotonic_ns": 968619441890404
+      },
+      "activity_closed": true,
+      "finished_at_utc": "2026-11-06T14:55:07.271090Z"
+    },
+    {
+      "site": "lyon",
+      "latitude": 45.764,
+      "longitude": 4.8357,
+      "zoom": 15,
+      "theme": "dark",
+      "source": "d81642f4d377e90b7abae32001f9b1dddea16717",
+      "started_at_utc": "2026-11-06T14:55:07.274994Z",
+      "collected": true,
+      "synthetic_route_distance_m": 491.1889421012472,
+      "synthetic_geometry_scale_degrees": 0.00274658203125,
+      "synthetic_position_accuracy_m": 20,
+      "stage": "captured_requires_claude_review",
+      "basemap_native_frame_witness": {
+        "full_frames_before_handshakes": 10,
+        "full_frames_after_handshakes": 15,
+        "serial_repaint_handshakes": 2
+      },
+      "basemap_pixel_witness": {
+        "sample_stride_px": 4,
+        "sampled_pixels": 162000,
+        "opaque_non_background_pixels": 156235,
+        "at_least_two_colors": true,
+        "no_product_overlays_in_witness": true,
+        "non_uniform_geographic_content": true
+      },
+      "basemap_witness_image": {
+        "file": "lyon-z15-dark-basemap-witness.png",
+        "sha256": "196f084a74c0b3342fe31c5cee8a2fca98302c27164d2899e17e175d3173f256",
+        "bytes": 178919,
+        "width_px": 320,
+        "height_px": 711
+      },
+      "basemap_frame": {
+        "source": "experience-vector",
+        "rendered_features": 840,
+        "cw081_loaded_footways": {
+          "source": "experience-vector",
+          "source_layer": "transportation",
+          "filter": [
+            "all",
+            [
+              "any",
+              [
+                "in",
+                [
+                  "get",
+                  "class"
+                ],
+                [
+                  "literal",
+                  [
+                    "footway",
+                    "pedestrian",
+                    "steps"
+                  ]
+                ]
+              ],
+              [
+                "in",
+                [
+                  "get",
+                  "subclass"
+                ],
+                [
+                  "literal",
+                  [
+                    "footway",
+                    "pedestrian",
+                    "steps"
+                  ]
+                ]
+              ]
+            ],
+            [
+              "!",
+              [
+                "any",
+                [
+                  "in",
+                  [
+                    "get",
+                    "class"
+                  ],
+                  [
+                    "literal",
+                    [
+                      "cycleway"
+                    ]
+                  ]
+                ],
+                [
+                  "in",
+                  [
+                    "get",
+                    "subclass"
+                  ],
+                  [
+                    "literal",
+                    [
+                      "cycleway"
+                    ]
+                  ]
+                ]
+              ]
+            ]
+          ],
+          "paint": {
+            "line-color": "#3A3D3A",
+            "line-width": [
+              "interpolate",
+              [
+                "linear"
+              ],
+              [
+                "zoom"
+              ],
+              5,
+              0.09,
+              15,
+              0.6,
+              17,
+              1
+            ],
+            "line-opacity": 0.5
+          },
+          "existing_basemap_query_class_subclass_counts": {
+            "absent\/absent": 43,
+            "other\/absent": 430,
+            "other\/other": 115,
+            "path\/cycleway": 29,
+            "path\/footway": 77,
+            "path\/other": 6,
+            "path\/path": 1,
+            "path\/pedestrian": 112,
+            "path\/steps": 27
+          }
+        },
+        "geographic_layer_ids": [
+          "basemap-urban",
+          "basemap-vegetation",
+          "basemap-grass",
+          "basemap-park",
+          "basemap-rock",
+          "basemap-snow",
+          "basemap-water",
+          "basemap-streams",
+          "basemap-rivers",
+          "basemap-buildings",
+          "basemap-footways",
+          "basemap-secondary-roads",
+          "basemap-roads",
+          "basemap-motorways",
+          "basemap-rail-ties",
+          "basemap-rail",
+          "basemap-tracks",
+          "basemap-paths",
+          "basemap-cycleways",
+          "basemap-place-labels",
+          "basemap-peak-labels",
+          "basemap-water-labels",
+          "basemap-river-labels",
+          "basemap-path-labels",
+          "basemap-road-labels",
+          "basemap-outdoor-points",
+          "basemap-outdoor-labels"
+        ],
+        "style_sha256": "ceca72f34226a4d18c5c410d94fd0f226da0a65a0fc97f71fd8f29f95b16fe3d",
+        "background": "#1E211F",
+        "latitude": 45.763999999999996,
+        "longitude": 4.835700000000031,
+        "zoom": 15,
+        "bearing": -0,
+        "tilt": 0,
+        "width_px": 1080,
+        "height_px": 2400,
+        "capture_window_left_px": 0,
+        "capture_window_top_px": 0,
+        "capture_window_right_px": 1080,
+        "capture_window_bottom_px": 2400,
+        "pixelcopy_requested_monotonic_ns": 968621845442210
+      },
+      "basemap_frame_after": {
+        "source": "experience-vector",
+        "rendered_features": 840,
+        "cw081_loaded_footways": {
+          "source": "experience-vector",
+          "source_layer": "transportation",
+          "filter": [
+            "all",
+            [
+              "any",
+              [
+                "in",
+                [
+                  "get",
+                  "class"
+                ],
+                [
+                  "literal",
+                  [
+                    "footway",
+                    "pedestrian",
+                    "steps"
+                  ]
+                ]
+              ],
+              [
+                "in",
+                [
+                  "get",
+                  "subclass"
+                ],
+                [
+                  "literal",
+                  [
+                    "footway",
+                    "pedestrian",
+                    "steps"
+                  ]
+                ]
+              ]
+            ],
+            [
+              "!",
+              [
+                "any",
+                [
+                  "in",
+                  [
+                    "get",
+                    "class"
+                  ],
+                  [
+                    "literal",
+                    [
+                      "cycleway"
+                    ]
+                  ]
+                ],
+                [
+                  "in",
+                  [
+                    "get",
+                    "subclass"
+                  ],
+                  [
+                    "literal",
+                    [
+                      "cycleway"
+                    ]
+                  ]
+                ]
+              ]
+            ]
+          ],
+          "paint": {
+            "line-color": "#3A3D3A",
+            "line-width": [
+              "interpolate",
+              [
+                "linear"
+              ],
+              [
+                "zoom"
+              ],
+              5,
+              0.09,
+              15,
+              0.6,
+              17,
+              1
+            ],
+            "line-opacity": 0.5
+          },
+          "existing_basemap_query_class_subclass_counts": {
+            "absent\/absent": 43,
+            "other\/absent": 430,
+            "other\/other": 115,
+            "path\/cycleway": 29,
+            "path\/footway": 77,
+            "path\/other": 6,
+            "path\/path": 1,
+            "path\/pedestrian": 112,
+            "path\/steps": 27
+          }
+        },
+        "geographic_layer_ids": [
+          "basemap-urban",
+          "basemap-vegetation",
+          "basemap-grass",
+          "basemap-park",
+          "basemap-rock",
+          "basemap-snow",
+          "basemap-water",
+          "basemap-streams",
+          "basemap-rivers",
+          "basemap-buildings",
+          "basemap-footways",
+          "basemap-secondary-roads",
+          "basemap-roads",
+          "basemap-motorways",
+          "basemap-rail-ties",
+          "basemap-rail",
+          "basemap-tracks",
+          "basemap-paths",
+          "basemap-cycleways",
+          "basemap-place-labels",
+          "basemap-peak-labels",
+          "basemap-water-labels",
+          "basemap-river-labels",
+          "basemap-path-labels",
+          "basemap-road-labels",
+          "basemap-outdoor-points",
+          "basemap-outdoor-labels"
+        ],
+        "style_sha256": "ceca72f34226a4d18c5c410d94fd0f226da0a65a0fc97f71fd8f29f95b16fe3d",
+        "background": "#1E211F",
+        "latitude": 45.763999999999996,
+        "longitude": 4.835700000000031,
+        "zoom": 15,
+        "bearing": -0,
+        "tilt": 0,
+        "width_px": 1080,
+        "height_px": 2400,
+        "capture_window_left_px": 0,
+        "capture_window_top_px": 0,
+        "capture_window_right_px": 1080,
+        "capture_window_bottom_px": 2400,
+        "pixelcopy_finished_monotonic_ns": 968622162994556
+      },
+      "overlay_native_frame_witness": {
+        "full_frames_before_handshakes": 30,
+        "full_frames_after_handshakes": 33,
+        "serial_repaint_handshakes": 2
+      },
+      "route-line-rendered-features": 2,
+      "measured-line-rendered-features": 2,
+      "live-position-dot-rendered-features": 1,
+      "image": {
+        "file": "lyon-z15-dark.png",
+        "sha256": "08da941842d919b38a92075984540799614b26a97ecd3b18d29a325ef1a89be1",
+        "bytes": 994461,
+        "width_px": 1080,
+        "height_px": 2400
+      },
+      "frame_before": {
+        "source": "experience-vector",
+        "rendered_features": 835,
+        "cw081_loaded_footways": {
+          "source": "experience-vector",
+          "source_layer": "transportation",
+          "filter": [
+            "all",
+            [
+              "any",
+              [
+                "in",
+                [
+                  "get",
+                  "class"
+                ],
+                [
+                  "literal",
+                  [
+                    "footway",
+                    "pedestrian",
+                    "steps"
+                  ]
+                ]
+              ],
+              [
+                "in",
+                [
+                  "get",
+                  "subclass"
+                ],
+                [
+                  "literal",
+                  [
+                    "footway",
+                    "pedestrian",
+                    "steps"
+                  ]
+                ]
+              ]
+            ],
+            [
+              "!",
+              [
+                "any",
+                [
+                  "in",
+                  [
+                    "get",
+                    "class"
+                  ],
+                  [
+                    "literal",
+                    [
+                      "cycleway"
+                    ]
+                  ]
+                ],
+                [
+                  "in",
+                  [
+                    "get",
+                    "subclass"
+                  ],
+                  [
+                    "literal",
+                    [
+                      "cycleway"
+                    ]
+                  ]
+                ]
+              ]
+            ]
+          ],
+          "paint": {
+            "line-color": "#3A3D3A",
+            "line-width": [
+              "interpolate",
+              [
+                "linear"
+              ],
+              [
+                "zoom"
+              ],
+              5,
+              0.09,
+              15,
+              0.6,
+              17,
+              1
+            ],
+            "line-opacity": 0.5
+          },
+          "existing_basemap_query_class_subclass_counts": {
+            "absent\/absent": 43,
+            "other\/absent": 425,
+            "other\/other": 115,
+            "path\/cycleway": 29,
+            "path\/footway": 77,
+            "path\/other": 6,
+            "path\/path": 1,
+            "path\/pedestrian": 112,
+            "path\/steps": 27
+          }
+        },
+        "geographic_layer_ids": [
+          "basemap-urban",
+          "basemap-vegetation",
+          "basemap-grass",
+          "basemap-park",
+          "basemap-rock",
+          "basemap-snow",
+          "basemap-water",
+          "basemap-streams",
+          "basemap-rivers",
+          "basemap-buildings",
+          "basemap-footways",
+          "basemap-secondary-roads",
+          "basemap-roads",
+          "basemap-motorways",
+          "basemap-rail-ties",
+          "basemap-rail",
+          "basemap-tracks",
+          "basemap-paths",
+          "basemap-cycleways",
+          "basemap-place-labels",
+          "basemap-peak-labels",
+          "basemap-water-labels",
+          "basemap-river-labels",
+          "basemap-path-labels",
+          "basemap-road-labels",
+          "basemap-outdoor-points",
+          "basemap-outdoor-labels"
+        ],
+        "style_sha256": "ce28a1c9084f642ba6fcd22ecd512dea9651968c069b6204385effe9f5d42a71",
+        "background": "#1E211F",
+        "latitude": 45.763999999999996,
+        "longitude": 4.835700000000031,
+        "zoom": 15,
+        "bearing": -0,
+        "tilt": 0,
+        "width_px": 1080,
+        "height_px": 2400,
+        "capture_window_left_px": 0,
+        "capture_window_top_px": 0,
+        "capture_window_right_px": 1080,
+        "capture_window_bottom_px": 2400,
+        "pixelcopy_requested_monotonic_ns": 968623252827094
+      },
+      "frame_after": {
+        "source": "experience-vector",
+        "rendered_features": 835,
+        "cw081_loaded_footways": {
+          "source": "experience-vector",
+          "source_layer": "transportation",
+          "filter": [
+            "all",
+            [
+              "any",
+              [
+                "in",
+                [
+                  "get",
+                  "class"
+                ],
+                [
+                  "literal",
+                  [
+                    "footway",
+                    "pedestrian",
+                    "steps"
+                  ]
+                ]
+              ],
+              [
+                "in",
+                [
+                  "get",
+                  "subclass"
+                ],
+                [
+                  "literal",
+                  [
+                    "footway",
+                    "pedestrian",
+                    "steps"
+                  ]
+                ]
+              ]
+            ],
+            [
+              "!",
+              [
+                "any",
+                [
+                  "in",
+                  [
+                    "get",
+                    "class"
+                  ],
+                  [
+                    "literal",
+                    [
+                      "cycleway"
+                    ]
+                  ]
+                ],
+                [
+                  "in",
+                  [
+                    "get",
+                    "subclass"
+                  ],
+                  [
+                    "literal",
+                    [
+                      "cycleway"
+                    ]
+                  ]
+                ]
+              ]
+            ]
+          ],
+          "paint": {
+            "line-color": "#3A3D3A",
+            "line-width": [
+              "interpolate",
+              [
+                "linear"
+              ],
+              [
+                "zoom"
+              ],
+              5,
+              0.09,
+              15,
+              0.6,
+              17,
+              1
+            ],
+            "line-opacity": 0.5
+          },
+          "existing_basemap_query_class_subclass_counts": {
+            "absent\/absent": 43,
+            "other\/absent": 425,
+            "other\/other": 115,
+            "path\/cycleway": 29,
+            "path\/footway": 77,
+            "path\/other": 6,
+            "path\/path": 1,
+            "path\/pedestrian": 112,
+            "path\/steps": 27
+          }
+        },
+        "geographic_layer_ids": [
+          "basemap-urban",
+          "basemap-vegetation",
+          "basemap-grass",
+          "basemap-park",
+          "basemap-rock",
+          "basemap-snow",
+          "basemap-water",
+          "basemap-streams",
+          "basemap-rivers",
+          "basemap-buildings",
+          "basemap-footways",
+          "basemap-secondary-roads",
+          "basemap-roads",
+          "basemap-motorways",
+          "basemap-rail-ties",
+          "basemap-rail",
+          "basemap-tracks",
+          "basemap-paths",
+          "basemap-cycleways",
+          "basemap-place-labels",
+          "basemap-peak-labels",
+          "basemap-water-labels",
+          "basemap-river-labels",
+          "basemap-path-labels",
+          "basemap-road-labels",
+          "basemap-outdoor-points",
+          "basemap-outdoor-labels"
+        ],
+        "style_sha256": "ce28a1c9084f642ba6fcd22ecd512dea9651968c069b6204385effe9f5d42a71",
+        "background": "#1E211F",
+        "latitude": 45.763999999999996,
+        "longitude": 4.835700000000031,
+        "zoom": 15,
+        "bearing": -0,
+        "tilt": 0,
+        "width_px": 1080,
+        "height_px": 2400,
+        "capture_window_left_px": 0,
+        "capture_window_top_px": 0,
+        "capture_window_right_px": 1080,
+        "capture_window_bottom_px": 2400,
+        "pixelcopy_finished_monotonic_ns": 968623565166401
+      },
+      "activity_closed": true,
+      "finished_at_utc": "2026-11-06T14:55:11.417312Z"
+    },
+    {
+      "site": "lyon",
+      "latitude": 45.764,
+      "longitude": 4.8357,
+      "zoom": 17,
+      "theme": "light",
+      "source": "d81642f4d377e90b7abae32001f9b1dddea16717",
+      "started_at_utc": "2026-11-06T14:55:11.423134Z",
+      "collected": true,
+      "synthetic_route_distance_m": 122.79723553804004,
+      "synthetic_geometry_scale_degrees": 6.866455078125E-4,
+      "synthetic_position_accuracy_m": 20,
+      "stage": "captured_requires_claude_review",
+      "basemap_native_frame_witness": {
+        "full_frames_before_handshakes": 11,
+        "full_frames_after_handshakes": 20,
+        "serial_repaint_handshakes": 2
+      },
+      "basemap_pixel_witness": {
+        "sample_stride_px": 4,
+        "sampled_pixels": 162000,
+        "opaque_non_background_pixels": 159832,
+        "at_least_two_colors": true,
+        "no_product_overlays_in_witness": true,
+        "non_uniform_geographic_content": true
+      },
+      "basemap_witness_image": {
+        "file": "lyon-z17-light-basemap-witness.png",
+        "sha256": "6dfa4e3d45a0faf777ff04f9e0dc15af388a469142432e443e1194768d393adf",
+        "bytes": 74165,
+        "width_px": 320,
+        "height_px": 711
+      },
+      "basemap_frame": {
+        "source": "experience-vector",
+        "rendered_features": 85,
+        "cw081_loaded_footways": {
+          "source": "experience-vector",
+          "source_layer": "transportation",
+          "filter": [
+            "all",
+            [
+              "any",
+              [
+                "in",
+                [
+                  "get",
+                  "class"
+                ],
+                [
+                  "literal",
+                  [
+                    "footway",
+                    "pedestrian",
+                    "steps"
+                  ]
+                ]
+              ],
+              [
+                "in",
+                [
+                  "get",
+                  "subclass"
+                ],
+                [
+                  "literal",
+                  [
+                    "footway",
+                    "pedestrian",
+                    "steps"
+                  ]
+                ]
+              ]
+            ],
+            [
+              "!",
+              [
+                "any",
+                [
+                  "in",
+                  [
+                    "get",
+                    "class"
+                  ],
+                  [
+                    "literal",
+                    [
+                      "cycleway"
+                    ]
+                  ]
+                ],
+                [
+                  "in",
+                  [
+                    "get",
+                    "subclass"
+                  ],
+                  [
+                    "literal",
+                    [
+                      "cycleway"
+                    ]
+                  ]
+                ]
+              ]
+            ]
+          ],
+          "paint": {
+            "line-color": "#FFFDF7",
+            "line-width": [
+              "interpolate",
+              [
+                "linear"
+              ],
+              [
+                "zoom"
+              ],
+              5,
+              0.09,
+              15,
+              0.6,
+              17,
+              1
+            ],
+            "line-opacity": 0.5
+          },
+          "existing_basemap_query_class_subclass_counts": {
+            "absent\/absent": 5,
+            "other\/absent": 42,
+            "other\/other": 20,
+            "path\/footway": 2,
+            "path\/pedestrian": 14,
+            "path\/steps": 2
+          }
+        },
+        "geographic_layer_ids": [
+          "basemap-urban",
+          "basemap-vegetation",
+          "basemap-grass",
+          "basemap-park",
+          "basemap-rock",
+          "basemap-snow",
+          "basemap-water",
+          "basemap-streams",
+          "basemap-rivers",
+          "basemap-buildings",
+          "basemap-footways",
+          "basemap-secondary-casing",
+          "basemap-road-casing",
+          "basemap-motorway-casing",
+          "basemap-secondary-roads",
+          "basemap-roads",
+          "basemap-motorways",
+          "basemap-rail-ties",
+          "basemap-rail",
+          "basemap-tracks",
+          "basemap-paths",
+          "basemap-cycleways",
+          "basemap-place-labels",
+          "basemap-peak-labels",
+          "basemap-water-labels",
+          "basemap-river-labels",
+          "basemap-path-labels",
+          "basemap-road-labels",
+          "basemap-outdoor-points",
+          "basemap-outdoor-labels"
+        ],
+        "style_sha256": "474756654ae53ffe28ca2f78bf0f12f6e22d30fd0da6f7fd8d5533a1520bba46",
+        "background": "#F0EEE5",
+        "latitude": 45.763999999999996,
+        "longitude": 4.835700000000031,
+        "zoom": 17,
+        "bearing": -0,
+        "tilt": 0,
+        "width_px": 1080,
+        "height_px": 2400,
+        "capture_window_left_px": 0,
+        "capture_window_top_px": 0,
+        "capture_window_right_px": 1080,
+        "capture_window_bottom_px": 2400,
+        "pixelcopy_requested_monotonic_ns": 968625347707900
+      },
+      "basemap_frame_after": {
+        "source": "experience-vector",
+        "rendered_features": 85,
+        "cw081_loaded_footways": {
+          "source": "experience-vector",
+          "source_layer": "transportation",
+          "filter": [
+            "all",
+            [
+              "any",
+              [
+                "in",
+                [
+                  "get",
+                  "class"
+                ],
+                [
+                  "literal",
+                  [
+                    "footway",
+                    "pedestrian",
+                    "steps"
+                  ]
+                ]
+              ],
+              [
+                "in",
+                [
+                  "get",
+                  "subclass"
+                ],
+                [
+                  "literal",
+                  [
+                    "footway",
+                    "pedestrian",
+                    "steps"
+                  ]
+                ]
+              ]
+            ],
+            [
+              "!",
+              [
+                "any",
+                [
+                  "in",
+                  [
+                    "get",
+                    "class"
+                  ],
+                  [
+                    "literal",
+                    [
+                      "cycleway"
+                    ]
+                  ]
+                ],
+                [
+                  "in",
+                  [
+                    "get",
+                    "subclass"
+                  ],
+                  [
+                    "literal",
+                    [
+                      "cycleway"
+                    ]
+                  ]
+                ]
+              ]
+            ]
+          ],
+          "paint": {
+            "line-color": "#FFFDF7",
+            "line-width": [
+              "interpolate",
+              [
+                "linear"
+              ],
+              [
+                "zoom"
+              ],
+              5,
+              0.09,
+              15,
+              0.6,
+              17,
+              1
+            ],
+            "line-opacity": 0.5
+          },
+          "existing_basemap_query_class_subclass_counts": {
+            "absent\/absent": 5,
+            "other\/absent": 42,
+            "other\/other": 20,
+            "path\/footway": 2,
+            "path\/pedestrian": 14,
+            "path\/steps": 2
+          }
+        },
+        "geographic_layer_ids": [
+          "basemap-urban",
+          "basemap-vegetation",
+          "basemap-grass",
+          "basemap-park",
+          "basemap-rock",
+          "basemap-snow",
+          "basemap-water",
+          "basemap-streams",
+          "basemap-rivers",
+          "basemap-buildings",
+          "basemap-footways",
+          "basemap-secondary-casing",
+          "basemap-road-casing",
+          "basemap-motorway-casing",
+          "basemap-secondary-roads",
+          "basemap-roads",
+          "basemap-motorways",
+          "basemap-rail-ties",
+          "basemap-rail",
+          "basemap-tracks",
+          "basemap-paths",
+          "basemap-cycleways",
+          "basemap-place-labels",
+          "basemap-peak-labels",
+          "basemap-water-labels",
+          "basemap-river-labels",
+          "basemap-path-labels",
+          "basemap-road-labels",
+          "basemap-outdoor-points",
+          "basemap-outdoor-labels"
+        ],
+        "style_sha256": "474756654ae53ffe28ca2f78bf0f12f6e22d30fd0da6f7fd8d5533a1520bba46",
+        "background": "#F0EEE5",
+        "latitude": 45.763999999999996,
+        "longitude": 4.835700000000031,
+        "zoom": 17,
+        "bearing": -0,
+        "tilt": 0,
+        "width_px": 1080,
+        "height_px": 2400,
+        "capture_window_left_px": 0,
+        "capture_window_top_px": 0,
+        "capture_window_right_px": 1080,
+        "capture_window_bottom_px": 2400,
+        "pixelcopy_finished_monotonic_ns": 968625460517284
+      },
+      "overlay_native_frame_witness": {
+        "full_frames_before_handshakes": 43,
+        "full_frames_after_handshakes": 51,
+        "serial_repaint_handshakes": 2
+      },
+      "route-line-rendered-features": 1,
+      "measured-line-rendered-features": 1,
+      "live-position-dot-rendered-features": 1,
+      "image": {
+        "file": "lyon-z17-light.png",
+        "sha256": "888ace2a8dda080581370cf9bbd2267d2def914810cc715d2444fba5dd253d65",
+        "bytes": 400508,
+        "width_px": 1080,
+        "height_px": 2400
+      },
+      "frame_before": {
+        "source": "experience-vector",
+        "rendered_features": 85,
+        "cw081_loaded_footways": {
+          "source": "experience-vector",
+          "source_layer": "transportation",
+          "filter": [
+            "all",
+            [
+              "any",
+              [
+                "in",
+                [
+                  "get",
+                  "class"
+                ],
+                [
+                  "literal",
+                  [
+                    "footway",
+                    "pedestrian",
+                    "steps"
+                  ]
+                ]
+              ],
+              [
+                "in",
+                [
+                  "get",
+                  "subclass"
+                ],
+                [
+                  "literal",
+                  [
+                    "footway",
+                    "pedestrian",
+                    "steps"
+                  ]
+                ]
+              ]
+            ],
+            [
+              "!",
+              [
+                "any",
+                [
+                  "in",
+                  [
+                    "get",
+                    "class"
+                  ],
+                  [
+                    "literal",
+                    [
+                      "cycleway"
+                    ]
+                  ]
+                ],
+                [
+                  "in",
+                  [
+                    "get",
+                    "subclass"
+                  ],
+                  [
+                    "literal",
+                    [
+                      "cycleway"
+                    ]
+                  ]
+                ]
+              ]
+            ]
+          ],
+          "paint": {
+            "line-color": "#FFFDF7",
+            "line-width": [
+              "interpolate",
+              [
+                "linear"
+              ],
+              [
+                "zoom"
+              ],
+              5,
+              0.09,
+              15,
+              0.6,
+              17,
+              1
+            ],
+            "line-opacity": 0.5
+          },
+          "existing_basemap_query_class_subclass_counts": {
+            "absent\/absent": 5,
+            "other\/absent": 42,
+            "other\/other": 20,
+            "path\/footway": 2,
+            "path\/pedestrian": 14,
+            "path\/steps": 2
+          }
+        },
+        "geographic_layer_ids": [
+          "basemap-urban",
+          "basemap-vegetation",
+          "basemap-grass",
+          "basemap-park",
+          "basemap-rock",
+          "basemap-snow",
+          "basemap-water",
+          "basemap-streams",
+          "basemap-rivers",
+          "basemap-buildings",
+          "basemap-footways",
+          "basemap-secondary-casing",
+          "basemap-road-casing",
+          "basemap-motorway-casing",
+          "basemap-secondary-roads",
+          "basemap-roads",
+          "basemap-motorways",
+          "basemap-rail-ties",
+          "basemap-rail",
+          "basemap-tracks",
+          "basemap-paths",
+          "basemap-cycleways",
+          "basemap-place-labels",
+          "basemap-peak-labels",
+          "basemap-water-labels",
+          "basemap-river-labels",
+          "basemap-path-labels",
+          "basemap-road-labels",
+          "basemap-outdoor-points",
+          "basemap-outdoor-labels"
+        ],
+        "style_sha256": "6d48b32ef37e97246f9fda1f617ecb340c370941e41364789eca47db3cec455a",
+        "background": "#F0EEE5",
+        "latitude": 45.763999999999996,
+        "longitude": 4.835700000000031,
+        "zoom": 17,
+        "bearing": -0,
+        "tilt": 0,
+        "width_px": 1080,
+        "height_px": 2400,
+        "capture_window_left_px": 0,
+        "capture_window_top_px": 0,
+        "capture_window_right_px": 1080,
+        "capture_window_bottom_px": 2400,
+        "pixelcopy_requested_monotonic_ns": 968626027967553
+      },
+      "frame_after": {
+        "source": "experience-vector",
+        "rendered_features": 85,
+        "cw081_loaded_footways": {
+          "source": "experience-vector",
+          "source_layer": "transportation",
+          "filter": [
+            "all",
+            [
+              "any",
+              [
+                "in",
+                [
+                  "get",
+                  "class"
+                ],
+                [
+                  "literal",
+                  [
+                    "footway",
+                    "pedestrian",
+                    "steps"
+                  ]
+                ]
+              ],
+              [
+                "in",
+                [
+                  "get",
+                  "subclass"
+                ],
+                [
+                  "literal",
+                  [
+                    "footway",
+                    "pedestrian",
+                    "steps"
+                  ]
+                ]
+              ]
+            ],
+            [
+              "!",
+              [
+                "any",
+                [
+                  "in",
+                  [
+                    "get",
+                    "class"
+                  ],
+                  [
+                    "literal",
+                    [
+                      "cycleway"
+                    ]
+                  ]
+                ],
+                [
+                  "in",
+                  [
+                    "get",
+                    "subclass"
+                  ],
+                  [
+                    "literal",
+                    [
+                      "cycleway"
+                    ]
+                  ]
+                ]
+              ]
+            ]
+          ],
+          "paint": {
+            "line-color": "#FFFDF7",
+            "line-width": [
+              "interpolate",
+              [
+                "linear"
+              ],
+              [
+                "zoom"
+              ],
+              5,
+              0.09,
+              15,
+              0.6,
+              17,
+              1
+            ],
+            "line-opacity": 0.5
+          },
+          "existing_basemap_query_class_subclass_counts": {
+            "absent\/absent": 5,
+            "other\/absent": 42,
+            "other\/other": 20,
+            "path\/footway": 2,
+            "path\/pedestrian": 14,
+            "path\/steps": 2
+          }
+        },
+        "geographic_layer_ids": [
+          "basemap-urban",
+          "basemap-vegetation",
+          "basemap-grass",
+          "basemap-park",
+          "basemap-rock",
+          "basemap-snow",
+          "basemap-water",
+          "basemap-streams",
+          "basemap-rivers",
+          "basemap-buildings",
+          "basemap-footways",
+          "basemap-secondary-casing",
+          "basemap-road-casing",
+          "basemap-motorway-casing",
+          "basemap-secondary-roads",
+          "basemap-roads",
+          "basemap-motorways",
+          "basemap-rail-ties",
+          "basemap-rail",
+          "basemap-tracks",
+          "basemap-paths",
+          "basemap-cycleways",
+          "basemap-place-labels",
+          "basemap-peak-labels",
+          "basemap-water-labels",
+          "basemap-river-labels",
+          "basemap-path-labels",
+          "basemap-road-labels",
+          "basemap-outdoor-points",
+          "basemap-outdoor-labels"
+        ],
+        "style_sha256": "6d48b32ef37e97246f9fda1f617ecb340c370941e41364789eca47db3cec455a",
+        "background": "#F0EEE5",
+        "latitude": 45.763999999999996,
+        "longitude": 4.835700000000031,
+        "zoom": 17,
+        "bearing": -0,
+        "tilt": 0,
+        "width_px": 1080,
+        "height_px": 2400,
+        "capture_window_left_px": 0,
+        "capture_window_top_px": 0,
+        "capture_window_right_px": 1080,
+        "capture_window_bottom_px": 2400,
+        "pixelcopy_finished_monotonic_ns": 968626132418168
+      },
+      "activity_closed": true,
+      "finished_at_utc": "2026-11-06T14:55:14.335169Z"
+    },
+    {
+      "site": "lyon",
+      "latitude": 45.764,
+      "longitude": 4.8357,
+      "zoom": 17,
+      "theme": "dark",
+      "source": "d81642f4d377e90b7abae32001f9b1dddea16717",
+      "started_at_utc": "2026-11-06T14:55:14.344858Z",
+      "collected": true,
+      "synthetic_route_distance_m": 122.79723553804004,
+      "synthetic_geometry_scale_degrees": 6.866455078125E-4,
+      "synthetic_position_accuracy_m": 20,
+      "stage": "captured_requires_claude_review",
+      "basemap_native_frame_witness": {
+        "full_frames_before_handshakes": 20,
+        "full_frames_after_handshakes": 28,
+        "serial_repaint_handshakes": 2
+      },
+      "basemap_pixel_witness": {
+        "sample_stride_px": 4,
+        "sampled_pixels": 162000,
+        "opaque_non_background_pixels": 159840,
+        "at_least_two_colors": true,
+        "no_product_overlays_in_witness": true,
+        "non_uniform_geographic_content": true
+      },
+      "basemap_witness_image": {
+        "file": "lyon-z17-dark-basemap-witness.png",
+        "sha256": "7ed1ab2dbd965d1487e7ec58e745493fc6b6fb4b5157adcf6798442ae0949e31",
+        "bytes": 61104,
+        "width_px": 320,
+        "height_px": 711
+      },
+      "basemap_frame": {
+        "source": "experience-vector",
+        "rendered_features": 69,
+        "cw081_loaded_footways": {
+          "source": "experience-vector",
+          "source_layer": "transportation",
+          "filter": [
+            "all",
+            [
+              "any",
+              [
+                "in",
+                [
+                  "get",
+                  "class"
+                ],
+                [
+                  "literal",
+                  [
+                    "footway",
+                    "pedestrian",
+                    "steps"
+                  ]
+                ]
+              ],
+              [
+                "in",
+                [
+                  "get",
+                  "subclass"
+                ],
+                [
+                  "literal",
+                  [
+                    "footway",
+                    "pedestrian",
+                    "steps"
+                  ]
+                ]
+              ]
+            ],
+            [
+              "!",
+              [
+                "any",
+                [
+                  "in",
+                  [
+                    "get",
+                    "class"
+                  ],
+                  [
+                    "literal",
+                    [
+                      "cycleway"
+                    ]
+                  ]
+                ],
+                [
+                  "in",
+                  [
+                    "get",
+                    "subclass"
+                  ],
+                  [
+                    "literal",
+                    [
+                      "cycleway"
+                    ]
+                  ]
+                ]
+              ]
+            ]
+          ],
+          "paint": {
+            "line-color": "#3A3D3A",
+            "line-width": [
+              "interpolate",
+              [
+                "linear"
+              ],
+              [
+                "zoom"
+              ],
+              5,
+              0.09,
+              15,
+              0.6,
+              17,
+              1
+            ],
+            "line-opacity": 0.5
+          },
+          "existing_basemap_query_class_subclass_counts": {
+            "absent\/absent": 5,
+            "other\/absent": 26,
+            "other\/other": 20,
+            "path\/footway": 2,
+            "path\/pedestrian": 14,
+            "path\/steps": 2
+          }
+        },
+        "geographic_layer_ids": [
+          "basemap-urban",
+          "basemap-vegetation",
+          "basemap-grass",
+          "basemap-park",
+          "basemap-rock",
+          "basemap-snow",
+          "basemap-water",
+          "basemap-streams",
+          "basemap-rivers",
+          "basemap-buildings",
+          "basemap-footways",
+          "basemap-secondary-roads",
+          "basemap-roads",
+          "basemap-motorways",
+          "basemap-rail-ties",
+          "basemap-rail",
+          "basemap-tracks",
+          "basemap-paths",
+          "basemap-cycleways",
+          "basemap-place-labels",
+          "basemap-peak-labels",
+          "basemap-water-labels",
+          "basemap-river-labels",
+          "basemap-path-labels",
+          "basemap-road-labels",
+          "basemap-outdoor-points",
+          "basemap-outdoor-labels"
+        ],
+        "style_sha256": "3d0f1ad13990b289ca9ac91bb6962273492d6f6c4676386e5ce5785fa066458a",
+        "background": "#1E211F",
+        "latitude": 45.763999999999996,
+        "longitude": 4.835700000000031,
+        "zoom": 17,
+        "bearing": -0,
+        "tilt": 0,
+        "width_px": 1080,
+        "height_px": 2400,
+        "capture_window_left_px": 0,
+        "capture_window_top_px": 0,
+        "capture_window_right_px": 1080,
+        "capture_window_bottom_px": 2400,
+        "pixelcopy_requested_monotonic_ns": 968628305072321
+      },
+      "basemap_frame_after": {
+        "source": "experience-vector",
+        "rendered_features": 69,
+        "cw081_loaded_footways": {
+          "source": "experience-vector",
+          "source_layer": "transportation",
+          "filter": [
+            "all",
+            [
+              "any",
+              [
+                "in",
+                [
+                  "get",
+                  "class"
+                ],
+                [
+                  "literal",
+                  [
+                    "footway",
+                    "pedestrian",
+                    "steps"
+                  ]
+                ]
+              ],
+              [
+                "in",
+                [
+                  "get",
+                  "subclass"
+                ],
+                [
+                  "literal",
+                  [
+                    "footway",
+                    "pedestrian",
+                    "steps"
+                  ]
+                ]
+              ]
+            ],
+            [
+              "!",
+              [
+                "any",
+                [
+                  "in",
+                  [
+                    "get",
+                    "class"
+                  ],
+                  [
+                    "literal",
+                    [
+                      "cycleway"
+                    ]
+                  ]
+                ],
+                [
+                  "in",
+                  [
+                    "get",
+                    "subclass"
+                  ],
+                  [
+                    "literal",
+                    [
+                      "cycleway"
+                    ]
+                  ]
+                ]
+              ]
+            ]
+          ],
+          "paint": {
+            "line-color": "#3A3D3A",
+            "line-width": [
+              "interpolate",
+              [
+                "linear"
+              ],
+              [
+                "zoom"
+              ],
+              5,
+              0.09,
+              15,
+              0.6,
+              17,
+              1
+            ],
+            "line-opacity": 0.5
+          },
+          "existing_basemap_query_class_subclass_counts": {
+            "absent\/absent": 5,
+            "other\/absent": 26,
+            "other\/other": 20,
+            "path\/footway": 2,
+            "path\/pedestrian": 14,
+            "path\/steps": 2
+          }
+        },
+        "geographic_layer_ids": [
+          "basemap-urban",
+          "basemap-vegetation",
+          "basemap-grass",
+          "basemap-park",
+          "basemap-rock",
+          "basemap-snow",
+          "basemap-water",
+          "basemap-streams",
+          "basemap-rivers",
+          "basemap-buildings",
+          "basemap-footways",
+          "basemap-secondary-roads",
+          "basemap-roads",
+          "basemap-motorways",
+          "basemap-rail-ties",
+          "basemap-rail",
+          "basemap-tracks",
+          "basemap-paths",
+          "basemap-cycleways",
+          "basemap-place-labels",
+          "basemap-peak-labels",
+          "basemap-water-labels",
+          "basemap-river-labels",
+          "basemap-path-labels",
+          "basemap-road-labels",
+          "basemap-outdoor-points",
+          "basemap-outdoor-labels"
+        ],
+        "style_sha256": "3d0f1ad13990b289ca9ac91bb6962273492d6f6c4676386e5ce5785fa066458a",
+        "background": "#1E211F",
+        "latitude": 45.763999999999996,
+        "longitude": 4.835700000000031,
+        "zoom": 17,
+        "bearing": -0,
+        "tilt": 0,
+        "width_px": 1080,
+        "height_px": 2400,
+        "capture_window_left_px": 0,
+        "capture_window_top_px": 0,
+        "capture_window_right_px": 1080,
+        "capture_window_bottom_px": 2400,
+        "pixelcopy_finished_monotonic_ns": 968628411343090
+      },
+      "overlay_native_frame_witness": {
+        "full_frames_before_handshakes": 50,
+        "full_frames_after_handshakes": 57,
+        "serial_repaint_handshakes": 2
+      },
+      "route-line-rendered-features": 1,
+      "measured-line-rendered-features": 1,
+      "live-position-dot-rendered-features": 1,
+      "image": {
+        "file": "lyon-z17-dark.png",
+        "sha256": "b93746cef0cdfabfdfe0256be9368085a72c92420ce7a3e1ee7703c9417625be",
+        "bytes": 356049,
+        "width_px": 1080,
+        "height_px": 2400
+      },
+      "frame_before": {
+        "source": "experience-vector",
+        "rendered_features": 69,
+        "cw081_loaded_footways": {
+          "source": "experience-vector",
+          "source_layer": "transportation",
+          "filter": [
+            "all",
+            [
+              "any",
+              [
+                "in",
+                [
+                  "get",
+                  "class"
+                ],
+                [
+                  "literal",
+                  [
+                    "footway",
+                    "pedestrian",
+                    "steps"
+                  ]
+                ]
+              ],
+              [
+                "in",
+                [
+                  "get",
+                  "subclass"
+                ],
+                [
+                  "literal",
+                  [
+                    "footway",
+                    "pedestrian",
+                    "steps"
+                  ]
+                ]
+              ]
+            ],
+            [
+              "!",
+              [
+                "any",
+                [
+                  "in",
+                  [
+                    "get",
+                    "class"
+                  ],
+                  [
+                    "literal",
+                    [
+                      "cycleway"
+                    ]
+                  ]
+                ],
+                [
+                  "in",
+                  [
+                    "get",
+                    "subclass"
+                  ],
+                  [
+                    "literal",
+                    [
+                      "cycleway"
+                    ]
+                  ]
+                ]
+              ]
+            ]
+          ],
+          "paint": {
+            "line-color": "#3A3D3A",
+            "line-width": [
+              "interpolate",
+              [
+                "linear"
+              ],
+              [
+                "zoom"
+              ],
+              5,
+              0.09,
+              15,
+              0.6,
+              17,
+              1
+            ],
+            "line-opacity": 0.5
+          },
+          "existing_basemap_query_class_subclass_counts": {
+            "absent\/absent": 5,
+            "other\/absent": 26,
+            "other\/other": 20,
+            "path\/footway": 2,
+            "path\/pedestrian": 14,
+            "path\/steps": 2
+          }
+        },
+        "geographic_layer_ids": [
+          "basemap-urban",
+          "basemap-vegetation",
+          "basemap-grass",
+          "basemap-park",
+          "basemap-rock",
+          "basemap-snow",
+          "basemap-water",
+          "basemap-streams",
+          "basemap-rivers",
+          "basemap-buildings",
+          "basemap-footways",
+          "basemap-secondary-roads",
+          "basemap-roads",
+          "basemap-motorways",
+          "basemap-rail-ties",
+          "basemap-rail",
+          "basemap-tracks",
+          "basemap-paths",
+          "basemap-cycleways",
+          "basemap-place-labels",
+          "basemap-peak-labels",
+          "basemap-water-labels",
+          "basemap-river-labels",
+          "basemap-path-labels",
+          "basemap-road-labels",
+          "basemap-outdoor-points",
+          "basemap-outdoor-labels"
+        ],
+        "style_sha256": "66d7367bd1cca7dfaba63e6e18e7d94b713272b861326f19daef1448da8b1a01",
+        "background": "#1E211F",
+        "latitude": 45.763999999999996,
+        "longitude": 4.835700000000031,
+        "zoom": 17,
+        "bearing": -0,
+        "tilt": 0,
+        "width_px": 1080,
+        "height_px": 2400,
+        "capture_window_left_px": 0,
+        "capture_window_top_px": 0,
+        "capture_window_right_px": 1080,
+        "capture_window_bottom_px": 2400,
+        "pixelcopy_requested_monotonic_ns": 968628951013936
+      },
+      "frame_after": {
+        "source": "experience-vector",
+        "rendered_features": 69,
+        "cw081_loaded_footways": {
+          "source": "experience-vector",
+          "source_layer": "transportation",
+          "filter": [
+            "all",
+            [
+              "any",
+              [
+                "in",
+                [
+                  "get",
+                  "class"
+                ],
+                [
+                  "literal",
+                  [
+                    "footway",
+                    "pedestrian",
+                    "steps"
+                  ]
+                ]
+              ],
+              [
+                "in",
+                [
+                  "get",
+                  "subclass"
+                ],
+                [
+                  "literal",
+                  [
+                    "footway",
+                    "pedestrian",
+                    "steps"
+                  ]
+                ]
+              ]
+            ],
+            [
+              "!",
+              [
+                "any",
+                [
+                  "in",
+                  [
+                    "get",
+                    "class"
+                  ],
+                  [
+                    "literal",
+                    [
+                      "cycleway"
+                    ]
+                  ]
+                ],
+                [
+                  "in",
+                  [
+                    "get",
+                    "subclass"
+                  ],
+                  [
+                    "literal",
+                    [
+                      "cycleway"
+                    ]
+                  ]
+                ]
+              ]
+            ]
+          ],
+          "paint": {
+            "line-color": "#3A3D3A",
+            "line-width": [
+              "interpolate",
+              [
+                "linear"
+              ],
+              [
+                "zoom"
+              ],
+              5,
+              0.09,
+              15,
+              0.6,
+              17,
+              1
+            ],
+            "line-opacity": 0.5
+          },
+          "existing_basemap_query_class_subclass_counts": {
+            "absent\/absent": 5,
+            "other\/absent": 26,
+            "other\/other": 20,
+            "path\/footway": 2,
+            "path\/pedestrian": 14,
+            "path\/steps": 2
+          }
+        },
+        "geographic_layer_ids": [
+          "basemap-urban",
+          "basemap-vegetation",
+          "basemap-grass",
+          "basemap-park",
+          "basemap-rock",
+          "basemap-snow",
+          "basemap-water",
+          "basemap-streams",
+          "basemap-rivers",
+          "basemap-buildings",
+          "basemap-footways",
+          "basemap-secondary-roads",
+          "basemap-roads",
+          "basemap-motorways",
+          "basemap-rail-ties",
+          "basemap-rail",
+          "basemap-tracks",
+          "basemap-paths",
+          "basemap-cycleways",
+          "basemap-place-labels",
+          "basemap-peak-labels",
+          "basemap-water-labels",
+          "basemap-river-labels",
+          "basemap-path-labels",
+          "basemap-road-labels",
+          "basemap-outdoor-points",
+          "basemap-outdoor-labels"
+        ],
+        "style_sha256": "66d7367bd1cca7dfaba63e6e18e7d94b713272b861326f19daef1448da8b1a01",
+        "background": "#1E211F",
+        "latitude": 45.763999999999996,
+        "longitude": 4.835700000000031,
+        "zoom": 17,
+        "bearing": -0,
+        "tilt": 0,
+        "width_px": 1080,
+        "height_px": 2400,
+        "capture_window_left_px": 0,
+        "capture_window_top_px": 0,
+        "capture_window_right_px": 1080,
+        "capture_window_bottom_px": 2400,
+        "pixelcopy_finished_monotonic_ns": 968629048128205
+      },
+      "activity_closed": true,
+      "finished_at_utc": "2026-11-06T14:55:17.256088Z"
+    },
+    {
+      "site": "chamonix",
+      "latitude": 45.9237,
+      "longitude": 6.8694,
+      "zoom": 15,
+      "theme": "light",
+      "source": "d81642f4d377e90b7abae32001f9b1dddea16717",
+      "started_at_utc": "2026-11-06T14:55:17.269630Z",
+      "collected": true,
+      "synthetic_route_distance_m": 490.12968953018014,
+      "synthetic_geometry_scale_degrees": 0.00274658203125,
+      "synthetic_position_accuracy_m": 20,
+      "stage": "captured_requires_claude_review",
+      "basemap_native_frame_witness": {
+        "full_frames_before_handshakes": 23,
+        "full_frames_after_handshakes": 38,
+        "serial_repaint_handshakes": 2
+      },
+      "basemap_pixel_witness": {
+        "sample_stride_px": 4,
+        "sampled_pixels": 162000,
+        "opaque_non_background_pixels": 147984,
+        "at_least_two_colors": true,
+        "no_product_overlays_in_witness": true,
+        "non_uniform_geographic_content": true
+      },
+      "basemap_witness_image": {
+        "file": "chamonix-z15-light-basemap-witness.png",
+        "sha256": "c4f7e3e4d9c68f6a8c95ae21ee135b01da702936ba8fd9d0cb270afba1c0a025",
+        "bytes": 212025,
+        "width_px": 320,
+        "height_px": 711
+      },
+      "basemap_frame": {
+        "source": "experience-vector",
+        "rendered_features": 435,
+        "cw081_loaded_footways": {
+          "source": "experience-vector",
+          "source_layer": "transportation",
+          "filter": [
+            "all",
+            [
+              "any",
+              [
+                "in",
+                [
+                  "get",
+                  "class"
+                ],
+                [
+                  "literal",
+                  [
+                    "footway",
+                    "pedestrian",
+                    "steps"
+                  ]
+                ]
+              ],
+              [
+                "in",
+                [
+                  "get",
+                  "subclass"
+                ],
+                [
+                  "literal",
+                  [
+                    "footway",
+                    "pedestrian",
+                    "steps"
+                  ]
+                ]
+              ]
+            ],
+            [
+              "!",
+              [
+                "any",
+                [
+                  "in",
+                  [
+                    "get",
+                    "class"
+                  ],
+                  [
+                    "literal",
+                    [
+                      "cycleway"
+                    ]
+                  ]
+                ],
+                [
+                  "in",
+                  [
+                    "get",
+                    "subclass"
+                  ],
+                  [
+                    "literal",
+                    [
+                      "cycleway"
+                    ]
+                  ]
+                ]
+              ]
+            ]
+          ],
+          "paint": {
+            "line-color": "#FFFDF7",
+            "line-width": [
+              "interpolate",
+              [
+                "linear"
+              ],
+              [
+                "zoom"
+              ],
+              5,
+              0.09,
+              15,
+              0.6,
+              17,
+              1
+            ],
+            "line-opacity": 0.5
+          },
+          "existing_basemap_query_class_subclass_counts": {
+            "absent\/absent": 16,
+            "other\/absent": 279,
+            "other\/other": 63,
+            "path\/cycleway": 2,
+            "path\/footway": 21,
+            "path\/other": 2,
+            "path\/path": 2,
+            "path\/pedestrian": 41,
+            "path\/steps": 7,
+            "track\/absent": 2
+          }
+        },
+        "geographic_layer_ids": [
+          "basemap-urban",
+          "basemap-vegetation",
+          "basemap-grass",
+          "basemap-park",
+          "basemap-rock",
+          "basemap-snow",
+          "basemap-water",
+          "basemap-streams",
+          "basemap-rivers",
+          "basemap-buildings",
+          "basemap-footways",
+          "basemap-secondary-casing",
+          "basemap-road-casing",
+          "basemap-motorway-casing",
+          "basemap-secondary-roads",
+          "basemap-roads",
+          "basemap-motorways",
+          "basemap-rail-ties",
+          "basemap-rail",
+          "basemap-tracks",
+          "basemap-paths",
+          "basemap-cycleways",
+          "basemap-place-labels",
+          "basemap-peak-labels",
+          "basemap-water-labels",
+          "basemap-river-labels",
+          "basemap-path-labels",
+          "basemap-road-labels",
+          "basemap-outdoor-points",
+          "basemap-outdoor-labels"
+        ],
+        "style_sha256": "d288bcee3471ea54ac18e84d1c6d8286ddbb81fcd0d51f6bb37597c2fff847a3",
+        "background": "#F0EEE5",
+        "latitude": 45.92369999999997,
+        "longitude": 6.8694000000000415,
+        "zoom": 15,
+        "bearing": -0,
+        "tilt": 0,
+        "width_px": 1080,
+        "height_px": 2400,
+        "capture_window_left_px": 0,
+        "capture_window_top_px": 0,
+        "capture_window_right_px": 1080,
+        "capture_window_bottom_px": 2400,
+        "pixelcopy_requested_monotonic_ns": 968631105078588
+      },
+      "basemap_frame_after": {
+        "source": "experience-vector",
+        "rendered_features": 435,
+        "cw081_loaded_footways": {
+          "source": "experience-vector",
+          "source_layer": "transportation",
+          "filter": [
+            "all",
+            [
+              "any",
+              [
+                "in",
+                [
+                  "get",
+                  "class"
+                ],
+                [
+                  "literal",
+                  [
+                    "footway",
+                    "pedestrian",
+                    "steps"
+                  ]
+                ]
+              ],
+              [
+                "in",
+                [
+                  "get",
+                  "subclass"
+                ],
+                [
+                  "literal",
+                  [
+                    "footway",
+                    "pedestrian",
+                    "steps"
+                  ]
+                ]
+              ]
+            ],
+            [
+              "!",
+              [
+                "any",
+                [
+                  "in",
+                  [
+                    "get",
+                    "class"
+                  ],
+                  [
+                    "literal",
+                    [
+                      "cycleway"
+                    ]
+                  ]
+                ],
+                [
+                  "in",
+                  [
+                    "get",
+                    "subclass"
+                  ],
+                  [
+                    "literal",
+                    [
+                      "cycleway"
+                    ]
+                  ]
+                ]
+              ]
+            ]
+          ],
+          "paint": {
+            "line-color": "#FFFDF7",
+            "line-width": [
+              "interpolate",
+              [
+                "linear"
+              ],
+              [
+                "zoom"
+              ],
+              5,
+              0.09,
+              15,
+              0.6,
+              17,
+              1
+            ],
+            "line-opacity": 0.5
+          },
+          "existing_basemap_query_class_subclass_counts": {
+            "absent\/absent": 16,
+            "other\/absent": 279,
+            "other\/other": 63,
+            "path\/cycleway": 2,
+            "path\/footway": 21,
+            "path\/other": 2,
+            "path\/path": 2,
+            "path\/pedestrian": 41,
+            "path\/steps": 7,
+            "track\/absent": 2
+          }
+        },
+        "geographic_layer_ids": [
+          "basemap-urban",
+          "basemap-vegetation",
+          "basemap-grass",
+          "basemap-park",
+          "basemap-rock",
+          "basemap-snow",
+          "basemap-water",
+          "basemap-streams",
+          "basemap-rivers",
+          "basemap-buildings",
+          "basemap-footways",
+          "basemap-secondary-casing",
+          "basemap-road-casing",
+          "basemap-motorway-casing",
+          "basemap-secondary-roads",
+          "basemap-roads",
+          "basemap-motorways",
+          "basemap-rail-ties",
+          "basemap-rail",
+          "basemap-tracks",
+          "basemap-paths",
+          "basemap-cycleways",
+          "basemap-place-labels",
+          "basemap-peak-labels",
+          "basemap-water-labels",
+          "basemap-river-labels",
+          "basemap-path-labels",
+          "basemap-road-labels",
+          "basemap-outdoor-points",
+          "basemap-outdoor-labels"
+        ],
+        "style_sha256": "d288bcee3471ea54ac18e84d1c6d8286ddbb81fcd0d51f6bb37597c2fff847a3",
+        "background": "#F0EEE5",
+        "latitude": 45.92369999999997,
+        "longitude": 6.8694000000000415,
+        "zoom": 15,
+        "bearing": -0,
+        "tilt": 0,
+        "width_px": 1080,
+        "height_px": 2400,
+        "capture_window_left_px": 0,
+        "capture_window_top_px": 0,
+        "capture_window_right_px": 1080,
+        "capture_window_bottom_px": 2400,
+        "pixelcopy_finished_monotonic_ns": 968631219026011
+      },
+      "overlay_native_frame_witness": {
+        "full_frames_before_handshakes": 69,
+        "full_frames_after_handshakes": 76,
+        "serial_repaint_handshakes": 2
+      },
+      "route-line-rendered-features": 1,
+      "measured-line-rendered-features": 1,
+      "live-position-dot-rendered-features": 1,
+      "image": {
+        "file": "chamonix-z15-light.png",
+        "sha256": "1722bc573780e83fb6ac6fdbaf1cba6b20e3b1c43c9fa1d22b7ad5a35e35e7bd",
+        "bytes": 1177269,
+        "width_px": 1080,
+        "height_px": 2400
+      },
+      "frame_before": {
+        "source": "experience-vector",
+        "rendered_features": 433,
+        "cw081_loaded_footways": {
+          "source": "experience-vector",
+          "source_layer": "transportation",
+          "filter": [
+            "all",
+            [
+              "any",
+              [
+                "in",
+                [
+                  "get",
+                  "class"
+                ],
+                [
+                  "literal",
+                  [
+                    "footway",
+                    "pedestrian",
+                    "steps"
+                  ]
+                ]
+              ],
+              [
+                "in",
+                [
+                  "get",
+                  "subclass"
+                ],
+                [
+                  "literal",
+                  [
+                    "footway",
+                    "pedestrian",
+                    "steps"
+                  ]
+                ]
+              ]
+            ],
+            [
+              "!",
+              [
+                "any",
+                [
+                  "in",
+                  [
+                    "get",
+                    "class"
+                  ],
+                  [
+                    "literal",
+                    [
+                      "cycleway"
+                    ]
+                  ]
+                ],
+                [
+                  "in",
+                  [
+                    "get",
+                    "subclass"
+                  ],
+                  [
+                    "literal",
+                    [
+                      "cycleway"
+                    ]
+                  ]
+                ]
+              ]
+            ]
+          ],
+          "paint": {
+            "line-color": "#FFFDF7",
+            "line-width": [
+              "interpolate",
+              [
+                "linear"
+              ],
+              [
+                "zoom"
+              ],
+              5,
+              0.09,
+              15,
+              0.6,
+              17,
+              1
+            ],
+            "line-opacity": 0.5
+          },
+          "existing_basemap_query_class_subclass_counts": {
+            "absent\/absent": 16,
+            "other\/absent": 278,
+            "other\/other": 62,
+            "path\/cycleway": 2,
+            "path\/footway": 21,
+            "path\/other": 2,
+            "path\/path": 2,
+            "path\/pedestrian": 41,
+            "path\/steps": 7,
+            "track\/absent": 2
+          }
+        },
+        "geographic_layer_ids": [
+          "basemap-urban",
+          "basemap-vegetation",
+          "basemap-grass",
+          "basemap-park",
+          "basemap-rock",
+          "basemap-snow",
+          "basemap-water",
+          "basemap-streams",
+          "basemap-rivers",
+          "basemap-buildings",
+          "basemap-footways",
+          "basemap-secondary-casing",
+          "basemap-road-casing",
+          "basemap-motorway-casing",
+          "basemap-secondary-roads",
+          "basemap-roads",
+          "basemap-motorways",
+          "basemap-rail-ties",
+          "basemap-rail",
+          "basemap-tracks",
+          "basemap-paths",
+          "basemap-cycleways",
+          "basemap-place-labels",
+          "basemap-peak-labels",
+          "basemap-water-labels",
+          "basemap-river-labels",
+          "basemap-path-labels",
+          "basemap-road-labels",
+          "basemap-outdoor-points",
+          "basemap-outdoor-labels"
+        ],
+        "style_sha256": "e0a6378559094a919e31f06c0afed20ba76167be31f03372bb8d5c2c846e010e",
+        "background": "#F0EEE5",
+        "latitude": 45.92369999999997,
+        "longitude": 6.8694000000000415,
+        "zoom": 15,
+        "bearing": -0,
+        "tilt": 0,
+        "width_px": 1080,
+        "height_px": 2400,
+        "capture_window_left_px": 0,
+        "capture_window_top_px": 0,
+        "capture_window_right_px": 1080,
+        "capture_window_bottom_px": 2400,
+        "pixelcopy_requested_monotonic_ns": 968631739295011
+      },
+      "frame_after": {
+        "source": "experience-vector",
+        "rendered_features": 433,
+        "cw081_loaded_footways": {
+          "source": "experience-vector",
+          "source_layer": "transportation",
+          "filter": [
+            "all",
+            [
+              "any",
+              [
+                "in",
+                [
+                  "get",
+                  "class"
+                ],
+                [
+                  "literal",
+                  [
+                    "footway",
+                    "pedestrian",
+                    "steps"
+                  ]
+                ]
+              ],
+              [
+                "in",
+                [
+                  "get",
+                  "subclass"
+                ],
+                [
+                  "literal",
+                  [
+                    "footway",
+                    "pedestrian",
+                    "steps"
+                  ]
+                ]
+              ]
+            ],
+            [
+              "!",
+              [
+                "any",
+                [
+                  "in",
+                  [
+                    "get",
+                    "class"
+                  ],
+                  [
+                    "literal",
+                    [
+                      "cycleway"
+                    ]
+                  ]
+                ],
+                [
+                  "in",
+                  [
+                    "get",
+                    "subclass"
+                  ],
+                  [
+                    "literal",
+                    [
+                      "cycleway"
+                    ]
+                  ]
+                ]
+              ]
+            ]
+          ],
+          "paint": {
+            "line-color": "#FFFDF7",
+            "line-width": [
+              "interpolate",
+              [
+                "linear"
+              ],
+              [
+                "zoom"
+              ],
+              5,
+              0.09,
+              15,
+              0.6,
+              17,
+              1
+            ],
+            "line-opacity": 0.5
+          },
+          "existing_basemap_query_class_subclass_counts": {
+            "absent\/absent": 16,
+            "other\/absent": 278,
+            "other\/other": 62,
+            "path\/cycleway": 2,
+            "path\/footway": 21,
+            "path\/other": 2,
+            "path\/path": 2,
+            "path\/pedestrian": 41,
+            "path\/steps": 7,
+            "track\/absent": 2
+          }
+        },
+        "geographic_layer_ids": [
+          "basemap-urban",
+          "basemap-vegetation",
+          "basemap-grass",
+          "basemap-park",
+          "basemap-rock",
+          "basemap-snow",
+          "basemap-water",
+          "basemap-streams",
+          "basemap-rivers",
+          "basemap-buildings",
+          "basemap-footways",
+          "basemap-secondary-casing",
+          "basemap-road-casing",
+          "basemap-motorway-casing",
+          "basemap-secondary-roads",
+          "basemap-roads",
+          "basemap-motorways",
+          "basemap-rail-ties",
+          "basemap-rail",
+          "basemap-tracks",
+          "basemap-paths",
+          "basemap-cycleways",
+          "basemap-place-labels",
+          "basemap-peak-labels",
+          "basemap-water-labels",
+          "basemap-river-labels",
+          "basemap-path-labels",
+          "basemap-road-labels",
+          "basemap-outdoor-points",
+          "basemap-outdoor-labels"
+        ],
+        "style_sha256": "e0a6378559094a919e31f06c0afed20ba76167be31f03372bb8d5c2c846e010e",
+        "background": "#F0EEE5",
+        "latitude": 45.92369999999997,
+        "longitude": 6.8694000000000415,
+        "zoom": 15,
+        "bearing": -0,
+        "tilt": 0,
+        "width_px": 1080,
+        "height_px": 2400,
+        "capture_window_left_px": 0,
+        "capture_window_top_px": 0,
+        "capture_window_right_px": 1080,
+        "capture_window_bottom_px": 2400,
+        "pixelcopy_finished_monotonic_ns": 968631847050357
+      },
+      "activity_closed": true,
+      "finished_at_utc": "2026-11-06T14:55:19.594558Z"
+    },
+    {
+      "site": "chamonix",
+      "latitude": 45.9237,
+      "longitude": 6.8694,
+      "zoom": 15,
+      "theme": "dark",
+      "source": "d81642f4d377e90b7abae32001f9b1dddea16717",
+      "started_at_utc": "2026-11-06T14:55:19.610214Z",
+      "collected": true,
+      "synthetic_route_distance_m": 490.12968953018014,
+      "synthetic_geometry_scale_degrees": 0.00274658203125,
+      "synthetic_position_accuracy_m": 20,
+      "stage": "captured_requires_claude_review",
+      "basemap_native_frame_witness": {
+        "full_frames_before_handshakes": 9,
+        "full_frames_after_handshakes": 21,
+        "serial_repaint_handshakes": 2
+      },
+      "basemap_pixel_witness": {
+        "sample_stride_px": 4,
+        "sampled_pixels": 162000,
+        "opaque_non_background_pixels": 147283,
+        "at_least_two_colors": true,
+        "no_product_overlays_in_witness": true,
+        "non_uniform_geographic_content": true
+      },
+      "basemap_witness_image": {
+        "file": "chamonix-z15-dark-basemap-witness.png",
+        "sha256": "c2efc91be93aad511ef4164f01f5710b3fcf3d7d8af29dc11df56d0e2ffdfb92",
+        "bytes": 165686,
+        "width_px": 320,
+        "height_px": 711
+      },
+      "basemap_frame": {
+        "source": "experience-vector",
+        "rendered_features": 317,
+        "cw081_loaded_footways": {
+          "source": "experience-vector",
+          "source_layer": "transportation",
+          "filter": [
+            "all",
+            [
+              "any",
+              [
+                "in",
+                [
+                  "get",
+                  "class"
+                ],
+                [
+                  "literal",
+                  [
+                    "footway",
+                    "pedestrian",
+                    "steps"
+                  ]
+                ]
+              ],
+              [
+                "in",
+                [
+                  "get",
+                  "subclass"
+                ],
+                [
+                  "literal",
+                  [
+                    "footway",
+                    "pedestrian",
+                    "steps"
+                  ]
+                ]
+              ]
+            ],
+            [
+              "!",
+              [
+                "any",
+                [
+                  "in",
+                  [
+                    "get",
+                    "class"
+                  ],
+                  [
+                    "literal",
+                    [
+                      "cycleway"
+                    ]
+                  ]
+                ],
+                [
+                  "in",
+                  [
+                    "get",
+                    "subclass"
+                  ],
+                  [
+                    "literal",
+                    [
+                      "cycleway"
+                    ]
+                  ]
+                ]
+              ]
+            ]
+          ],
+          "paint": {
+            "line-color": "#3A3D3A",
+            "line-width": [
+              "interpolate",
+              [
+                "linear"
+              ],
+              [
+                "zoom"
+              ],
+              5,
+              0.09,
+              15,
+              0.6,
+              17,
+              1
+            ],
+            "line-opacity": 0.5
+          },
+          "existing_basemap_query_class_subclass_counts": {
+            "absent\/absent": 16,
+            "other\/absent": 161,
+            "other\/other": 63,
+            "path\/cycleway": 2,
+            "path\/footway": 21,
+            "path\/other": 2,
+            "path\/path": 2,
+            "path\/pedestrian": 41,
+            "path\/steps": 7,
+            "track\/absent": 2
+          }
+        },
+        "geographic_layer_ids": [
+          "basemap-urban",
+          "basemap-vegetation",
+          "basemap-grass",
+          "basemap-park",
+          "basemap-rock",
+          "basemap-snow",
+          "basemap-water",
+          "basemap-streams",
+          "basemap-rivers",
+          "basemap-buildings",
+          "basemap-footways",
+          "basemap-secondary-roads",
+          "basemap-roads",
+          "basemap-motorways",
+          "basemap-rail-ties",
+          "basemap-rail",
+          "basemap-tracks",
+          "basemap-paths",
+          "basemap-cycleways",
+          "basemap-place-labels",
+          "basemap-peak-labels",
+          "basemap-water-labels",
+          "basemap-river-labels",
+          "basemap-path-labels",
+          "basemap-road-labels",
+          "basemap-outdoor-points",
+          "basemap-outdoor-labels"
+        ],
+        "style_sha256": "f2d3f4cac22832f986e5539a1a79c3efee12e6b9f6b7c3df2eee931055038a81",
+        "background": "#1E211F",
+        "latitude": 45.92369999999997,
+        "longitude": 6.8694000000000415,
+        "zoom": 15,
+        "bearing": -0,
+        "tilt": 0,
+        "width_px": 1080,
+        "height_px": 2400,
+        "capture_window_left_px": 0,
+        "capture_window_top_px": 0,
+        "capture_window_right_px": 1080,
+        "capture_window_bottom_px": 2400,
+        "pixelcopy_requested_monotonic_ns": 968633546481317
+      },
+      "basemap_frame_after": {
+        "source": "experience-vector",
+        "rendered_features": 317,
+        "cw081_loaded_footways": {
+          "source": "experience-vector",
+          "source_layer": "transportation",
+          "filter": [
+            "all",
+            [
+              "any",
+              [
+                "in",
+                [
+                  "get",
+                  "class"
+                ],
+                [
+                  "literal",
+                  [
+                    "footway",
+                    "pedestrian",
+                    "steps"
+                  ]
+                ]
+              ],
+              [
+                "in",
+                [
+                  "get",
+                  "subclass"
+                ],
+                [
+                  "literal",
+                  [
+                    "footway",
+                    "pedestrian",
+                    "steps"
+                  ]
+                ]
+              ]
+            ],
+            [
+              "!",
+              [
+                "any",
+                [
+                  "in",
+                  [
+                    "get",
+                    "class"
+                  ],
+                  [
+                    "literal",
+                    [
+                      "cycleway"
+                    ]
+                  ]
+                ],
+                [
+                  "in",
+                  [
+                    "get",
+                    "subclass"
+                  ],
+                  [
+                    "literal",
+                    [
+                      "cycleway"
+                    ]
+                  ]
+                ]
+              ]
+            ]
+          ],
+          "paint": {
+            "line-color": "#3A3D3A",
+            "line-width": [
+              "interpolate",
+              [
+                "linear"
+              ],
+              [
+                "zoom"
+              ],
+              5,
+              0.09,
+              15,
+              0.6,
+              17,
+              1
+            ],
+            "line-opacity": 0.5
+          },
+          "existing_basemap_query_class_subclass_counts": {
+            "absent\/absent": 16,
+            "other\/absent": 161,
+            "other\/other": 63,
+            "path\/cycleway": 2,
+            "path\/footway": 21,
+            "path\/other": 2,
+            "path\/path": 2,
+            "path\/pedestrian": 41,
+            "path\/steps": 7,
+            "track\/absent": 2
+          }
+        },
+        "geographic_layer_ids": [
+          "basemap-urban",
+          "basemap-vegetation",
+          "basemap-grass",
+          "basemap-park",
+          "basemap-rock",
+          "basemap-snow",
+          "basemap-water",
+          "basemap-streams",
+          "basemap-rivers",
+          "basemap-buildings",
+          "basemap-footways",
+          "basemap-secondary-roads",
+          "basemap-roads",
+          "basemap-motorways",
+          "basemap-rail-ties",
+          "basemap-rail",
+          "basemap-tracks",
+          "basemap-paths",
+          "basemap-cycleways",
+          "basemap-place-labels",
+          "basemap-peak-labels",
+          "basemap-water-labels",
+          "basemap-river-labels",
+          "basemap-path-labels",
+          "basemap-road-labels",
+          "basemap-outdoor-points",
+          "basemap-outdoor-labels"
+        ],
+        "style_sha256": "f2d3f4cac22832f986e5539a1a79c3efee12e6b9f6b7c3df2eee931055038a81",
+        "background": "#1E211F",
+        "latitude": 45.92369999999997,
+        "longitude": 6.8694000000000415,
+        "zoom": 15,
+        "bearing": -0,
+        "tilt": 0,
+        "width_px": 1080,
+        "height_px": 2400,
+        "capture_window_left_px": 0,
+        "capture_window_top_px": 0,
+        "capture_window_right_px": 1080,
+        "capture_window_bottom_px": 2400,
+        "pixelcopy_finished_monotonic_ns": 968633656670855
+      },
+      "overlay_native_frame_witness": {
+        "full_frames_before_handshakes": 55,
+        "full_frames_after_handshakes": 66,
+        "serial_repaint_handshakes": 2
+      },
+      "route-line-rendered-features": 1,
+      "measured-line-rendered-features": 1,
+      "live-position-dot-rendered-features": 1,
+      "image": {
+        "file": "chamonix-z15-dark.png",
+        "sha256": "914d08437d80154aae35f92e3a51b4f9d0cd800f636cd07e43cc87bb0964abe8",
+        "bytes": 943033,
+        "width_px": 1080,
+        "height_px": 2400
+      },
+      "frame_before": {
+        "source": "experience-vector",
+        "rendered_features": 315,
+        "cw081_loaded_footways": {
+          "source": "experience-vector",
+          "source_layer": "transportation",
+          "filter": [
+            "all",
+            [
+              "any",
+              [
+                "in",
+                [
+                  "get",
+                  "class"
+                ],
+                [
+                  "literal",
+                  [
+                    "footway",
+                    "pedestrian",
+                    "steps"
+                  ]
+                ]
+              ],
+              [
+                "in",
+                [
+                  "get",
+                  "subclass"
+                ],
+                [
+                  "literal",
+                  [
+                    "footway",
+                    "pedestrian",
+                    "steps"
+                  ]
+                ]
+              ]
+            ],
+            [
+              "!",
+              [
+                "any",
+                [
+                  "in",
+                  [
+                    "get",
+                    "class"
+                  ],
+                  [
+                    "literal",
+                    [
+                      "cycleway"
+                    ]
+                  ]
+                ],
+                [
+                  "in",
+                  [
+                    "get",
+                    "subclass"
+                  ],
+                  [
+                    "literal",
+                    [
+                      "cycleway"
+                    ]
+                  ]
+                ]
+              ]
+            ]
+          ],
+          "paint": {
+            "line-color": "#3A3D3A",
+            "line-width": [
+              "interpolate",
+              [
+                "linear"
+              ],
+              [
+                "zoom"
+              ],
+              5,
+              0.09,
+              15,
+              0.6,
+              17,
+              1
+            ],
+            "line-opacity": 0.5
+          },
+          "existing_basemap_query_class_subclass_counts": {
+            "absent\/absent": 16,
+            "other\/absent": 160,
+            "other\/other": 62,
+            "path\/cycleway": 2,
+            "path\/footway": 21,
+            "path\/other": 2,
+            "path\/path": 2,
+            "path\/pedestrian": 41,
+            "path\/steps": 7,
+            "track\/absent": 2
+          }
+        },
+        "geographic_layer_ids": [
+          "basemap-urban",
+          "basemap-vegetation",
+          "basemap-grass",
+          "basemap-park",
+          "basemap-rock",
+          "basemap-snow",
+          "basemap-water",
+          "basemap-streams",
+          "basemap-rivers",
+          "basemap-buildings",
+          "basemap-footways",
+          "basemap-secondary-roads",
+          "basemap-roads",
+          "basemap-motorways",
+          "basemap-rail-ties",
+          "basemap-rail",
+          "basemap-tracks",
+          "basemap-paths",
+          "basemap-cycleways",
+          "basemap-place-labels",
+          "basemap-peak-labels",
+          "basemap-water-labels",
+          "basemap-river-labels",
+          "basemap-path-labels",
+          "basemap-road-labels",
+          "basemap-outdoor-points",
+          "basemap-outdoor-labels"
+        ],
+        "style_sha256": "de38c9154d984538546cb4adc381becfc1f12f5331dc4c5bf83415d29995a06f",
+        "background": "#1E211F",
+        "latitude": 45.92369999999997,
+        "longitude": 6.8694000000000415,
+        "zoom": 15,
+        "bearing": -0,
+        "tilt": 0,
+        "width_px": 1080,
+        "height_px": 2400,
+        "capture_window_left_px": 0,
+        "capture_window_top_px": 0,
+        "capture_window_right_px": 1080,
+        "capture_window_bottom_px": 2400,
+        "pixelcopy_requested_monotonic_ns": 968634190923047
+      },
+      "frame_after": {
+        "source": "experience-vector",
+        "rendered_features": 315,
+        "cw081_loaded_footways": {
+          "source": "experience-vector",
+          "source_layer": "transportation",
+          "filter": [
+            "all",
+            [
+              "any",
+              [
+                "in",
+                [
+                  "get",
+                  "class"
+                ],
+                [
+                  "literal",
+                  [
+                    "footway",
+                    "pedestrian",
+                    "steps"
+                  ]
+                ]
+              ],
+              [
+                "in",
+                [
+                  "get",
+                  "subclass"
+                ],
+                [
+                  "literal",
+                  [
+                    "footway",
+                    "pedestrian",
+                    "steps"
+                  ]
+                ]
+              ]
+            ],
+            [
+              "!",
+              [
+                "any",
+                [
+                  "in",
+                  [
+                    "get",
+                    "class"
+                  ],
+                  [
+                    "literal",
+                    [
+                      "cycleway"
+                    ]
+                  ]
+                ],
+                [
+                  "in",
+                  [
+                    "get",
+                    "subclass"
+                  ],
+                  [
+                    "literal",
+                    [
+                      "cycleway"
+                    ]
+                  ]
+                ]
+              ]
+            ]
+          ],
+          "paint": {
+            "line-color": "#3A3D3A",
+            "line-width": [
+              "interpolate",
+              [
+                "linear"
+              ],
+              [
+                "zoom"
+              ],
+              5,
+              0.09,
+              15,
+              0.6,
+              17,
+              1
+            ],
+            "line-opacity": 0.5
+          },
+          "existing_basemap_query_class_subclass_counts": {
+            "absent\/absent": 16,
+            "other\/absent": 160,
+            "other\/other": 62,
+            "path\/cycleway": 2,
+            "path\/footway": 21,
+            "path\/other": 2,
+            "path\/path": 2,
+            "path\/pedestrian": 41,
+            "path\/steps": 7,
+            "track\/absent": 2
+          }
+        },
+        "geographic_layer_ids": [
+          "basemap-urban",
+          "basemap-vegetation",
+          "basemap-grass",
+          "basemap-park",
+          "basemap-rock",
+          "basemap-snow",
+          "basemap-water",
+          "basemap-streams",
+          "basemap-rivers",
+          "basemap-buildings",
+          "basemap-footways",
+          "basemap-secondary-roads",
+          "basemap-roads",
+          "basemap-motorways",
+          "basemap-rail-ties",
+          "basemap-rail",
+          "basemap-tracks",
+          "basemap-paths",
+          "basemap-cycleways",
+          "basemap-place-labels",
+          "basemap-peak-labels",
+          "basemap-water-labels",
+          "basemap-river-labels",
+          "basemap-path-labels",
+          "basemap-road-labels",
+          "basemap-outdoor-points",
+          "basemap-outdoor-labels"
+        ],
+        "style_sha256": "de38c9154d984538546cb4adc381becfc1f12f5331dc4c5bf83415d29995a06f",
+        "background": "#1E211F",
+        "latitude": 45.92369999999997,
+        "longitude": 6.8694000000000415,
+        "zoom": 15,
+        "bearing": -0,
+        "tilt": 0,
+        "width_px": 1080,
+        "height_px": 2400,
+        "capture_window_left_px": 0,
+        "capture_window_top_px": 0,
+        "capture_window_right_px": 1080,
+        "capture_window_bottom_px": 2400,
+        "pixelcopy_finished_monotonic_ns": 968634291341201
+      },
+      "activity_closed": true,
+      "finished_at_utc": "2026-11-06T14:55:22.045998Z"
+    },
+    {
+      "site": "chamonix",
+      "latitude": 45.9237,
+      "longitude": 6.8694,
+      "zoom": 17,
+      "theme": "light",
+      "source": "d81642f4d377e90b7abae32001f9b1dddea16717",
+      "started_at_utc": "2026-11-06T14:55:22.065933Z",
+      "collected": true,
+      "synthetic_route_distance_m": 122.53242239528157,
+      "synthetic_geometry_scale_degrees": 6.866455078125E-4,
+      "synthetic_position_accuracy_m": 20,
+      "stage": "captured_requires_claude_review",
+      "basemap_native_frame_witness": {
+        "full_frames_before_handshakes": 21,
+        "full_frames_after_handshakes": 37,
+        "serial_repaint_handshakes": 2
+      },
+      "basemap_pixel_witness": {
+        "sample_stride_px": 4,
+        "sampled_pixels": 162000,
+        "opaque_non_background_pixels": 159220,
+        "at_least_two_colors": true,
+        "no_product_overlays_in_witness": true,
+        "non_uniform_geographic_content": true
+      },
+      "basemap_witness_image": {
+        "file": "chamonix-z17-light-basemap-witness.png",
+        "sha256": "0ac5b5310d4d5a4b5d68e23e1dc7faaf23dd359a3d1d9dc7a14d541597b390e7",
+        "bytes": 90610,
+        "width_px": 320,
+        "height_px": 711
+      },
+      "basemap_frame": {
+        "source": "experience-vector",
+        "rendered_features": 83,
+        "cw081_loaded_footways": {
+          "source": "experience-vector",
+          "source_layer": "transportation",
+          "filter": [
+            "all",
+            [
+              "any",
+              [
+                "in",
+                [
+                  "get",
+                  "class"
+                ],
+                [
+                  "literal",
+                  [
+                    "footway",
+                    "pedestrian",
+                    "steps"
+                  ]
+                ]
+              ],
+              [
+                "in",
+                [
+                  "get",
+                  "subclass"
+                ],
+                [
+                  "literal",
+                  [
+                    "footway",
+                    "pedestrian",
+                    "steps"
+                  ]
+                ]
+              ]
+            ],
+            [
+              "!",
+              [
+                "any",
+                [
+                  "in",
+                  [
+                    "get",
+                    "class"
+                  ],
+                  [
+                    "literal",
+                    [
+                      "cycleway"
+                    ]
+                  ]
+                ],
+                [
+                  "in",
+                  [
+                    "get",
+                    "subclass"
+                  ],
+                  [
+                    "literal",
+                    [
+                      "cycleway"
+                    ]
+                  ]
+                ]
+              ]
+            ]
+          ],
+          "paint": {
+            "line-color": "#FFFDF7",
+            "line-width": [
+              "interpolate",
+              [
+                "linear"
+              ],
+              [
+                "zoom"
+              ],
+              5,
+              0.09,
+              15,
+              0.6,
+              17,
+              1
+            ],
+            "line-opacity": 0.5
+          },
+          "existing_basemap_query_class_subclass_counts": {
+            "absent\/absent": 6,
+            "other\/absent": 31,
+            "other\/other": 11,
+            "path\/footway": 9,
+            "path\/other": 1,
+            "path\/pedestrian": 23,
+            "path\/steps": 2
+          }
+        },
+        "geographic_layer_ids": [
+          "basemap-urban",
+          "basemap-vegetation",
+          "basemap-grass",
+          "basemap-park",
+          "basemap-rock",
+          "basemap-snow",
+          "basemap-water",
+          "basemap-streams",
+          "basemap-rivers",
+          "basemap-buildings",
+          "basemap-footways",
+          "basemap-secondary-casing",
+          "basemap-road-casing",
+          "basemap-motorway-casing",
+          "basemap-secondary-roads",
+          "basemap-roads",
+          "basemap-motorways",
+          "basemap-rail-ties",
+          "basemap-rail",
+          "basemap-tracks",
+          "basemap-paths",
+          "basemap-cycleways",
+          "basemap-place-labels",
+          "basemap-peak-labels",
+          "basemap-water-labels",
+          "basemap-river-labels",
+          "basemap-path-labels",
+          "basemap-road-labels",
+          "basemap-outdoor-points",
+          "basemap-outdoor-labels"
+        ],
+        "style_sha256": "e0f9cac3378c2cec0ac0f584cdbb5ec99ae6ce49d886e306e59f8e0cee9a6eaf",
+        "background": "#F0EEE5",
+        "latitude": 45.92369999999997,
+        "longitude": 6.8694000000000415,
+        "zoom": 17,
+        "bearing": -0,
+        "tilt": 0,
+        "width_px": 1080,
+        "height_px": 2400,
+        "capture_window_left_px": 0,
+        "capture_window_top_px": 0,
+        "capture_window_right_px": 1080,
+        "capture_window_bottom_px": 2400,
+        "pixelcopy_requested_monotonic_ns": 968635861699738
+      },
+      "basemap_frame_after": {
+        "source": "experience-vector",
+        "rendered_features": 83,
+        "cw081_loaded_footways": {
+          "source": "experience-vector",
+          "source_layer": "transportation",
+          "filter": [
+            "all",
+            [
+              "any",
+              [
+                "in",
+                [
+                  "get",
+                  "class"
+                ],
+                [
+                  "literal",
+                  [
+                    "footway",
+                    "pedestrian",
+                    "steps"
+                  ]
+                ]
+              ],
+              [
+                "in",
+                [
+                  "get",
+                  "subclass"
+                ],
+                [
+                  "literal",
+                  [
+                    "footway",
+                    "pedestrian",
+                    "steps"
+                  ]
+                ]
+              ]
+            ],
+            [
+              "!",
+              [
+                "any",
+                [
+                  "in",
+                  [
+                    "get",
+                    "class"
+                  ],
+                  [
+                    "literal",
+                    [
+                      "cycleway"
+                    ]
+                  ]
+                ],
+                [
+                  "in",
+                  [
+                    "get",
+                    "subclass"
+                  ],
+                  [
+                    "literal",
+                    [
+                      "cycleway"
+                    ]
+                  ]
+                ]
+              ]
+            ]
+          ],
+          "paint": {
+            "line-color": "#FFFDF7",
+            "line-width": [
+              "interpolate",
+              [
+                "linear"
+              ],
+              [
+                "zoom"
+              ],
+              5,
+              0.09,
+              15,
+              0.6,
+              17,
+              1
+            ],
+            "line-opacity": 0.5
+          },
+          "existing_basemap_query_class_subclass_counts": {
+            "absent\/absent": 6,
+            "other\/absent": 31,
+            "other\/other": 11,
+            "path\/footway": 9,
+            "path\/other": 1,
+            "path\/pedestrian": 23,
+            "path\/steps": 2
+          }
+        },
+        "geographic_layer_ids": [
+          "basemap-urban",
+          "basemap-vegetation",
+          "basemap-grass",
+          "basemap-park",
+          "basemap-rock",
+          "basemap-snow",
+          "basemap-water",
+          "basemap-streams",
+          "basemap-rivers",
+          "basemap-buildings",
+          "basemap-footways",
+          "basemap-secondary-casing",
+          "basemap-road-casing",
+          "basemap-motorway-casing",
+          "basemap-secondary-roads",
+          "basemap-roads",
+          "basemap-motorways",
+          "basemap-rail-ties",
+          "basemap-rail",
+          "basemap-tracks",
+          "basemap-paths",
+          "basemap-cycleways",
+          "basemap-place-labels",
+          "basemap-peak-labels",
+          "basemap-water-labels",
+          "basemap-river-labels",
+          "basemap-path-labels",
+          "basemap-road-labels",
+          "basemap-outdoor-points",
+          "basemap-outdoor-labels"
+        ],
+        "style_sha256": "e0f9cac3378c2cec0ac0f584cdbb5ec99ae6ce49d886e306e59f8e0cee9a6eaf",
+        "background": "#F0EEE5",
+        "latitude": 45.92369999999997,
+        "longitude": 6.8694000000000415,
+        "zoom": 17,
+        "bearing": -0,
+        "tilt": 0,
+        "width_px": 1080,
+        "height_px": 2400,
+        "capture_window_left_px": 0,
+        "capture_window_top_px": 0,
+        "capture_window_right_px": 1080,
+        "capture_window_bottom_px": 2400,
+        "pixelcopy_finished_monotonic_ns": 968635933479315
+      },
+      "overlay_native_frame_witness": {
+        "full_frames_before_handshakes": 72,
+        "full_frames_after_handshakes": 84,
+        "serial_repaint_handshakes": 2
+      },
+      "route-line-rendered-features": 2,
+      "measured-line-rendered-features": 2,
+      "live-position-dot-rendered-features": 1,
+      "image": {
+        "file": "chamonix-z17-light.png",
+        "sha256": "96b21f64fbb8c4dc13e4c3007a21956198f2e199f95f468023c21f18b42ad9b4",
+        "bytes": 504459,
+        "width_px": 1080,
+        "height_px": 2400
+      },
+      "frame_before": {
+        "source": "experience-vector",
+        "rendered_features": 81,
+        "cw081_loaded_footways": {
+          "source": "experience-vector",
+          "source_layer": "transportation",
+          "filter": [
+            "all",
+            [
+              "any",
+              [
+                "in",
+                [
+                  "get",
+                  "class"
+                ],
+                [
+                  "literal",
+                  [
+                    "footway",
+                    "pedestrian",
+                    "steps"
+                  ]
+                ]
+              ],
+              [
+                "in",
+                [
+                  "get",
+                  "subclass"
+                ],
+                [
+                  "literal",
+                  [
+                    "footway",
+                    "pedestrian",
+                    "steps"
+                  ]
+                ]
+              ]
+            ],
+            [
+              "!",
+              [
+                "any",
+                [
+                  "in",
+                  [
+                    "get",
+                    "class"
+                  ],
+                  [
+                    "literal",
+                    [
+                      "cycleway"
+                    ]
+                  ]
+                ],
+                [
+                  "in",
+                  [
+                    "get",
+                    "subclass"
+                  ],
+                  [
+                    "literal",
+                    [
+                      "cycleway"
+                    ]
+                  ]
+                ]
+              ]
+            ]
+          ],
+          "paint": {
+            "line-color": "#FFFDF7",
+            "line-width": [
+              "interpolate",
+              [
+                "linear"
+              ],
+              [
+                "zoom"
+              ],
+              5,
+              0.09,
+              15,
+              0.6,
+              17,
+              1
+            ],
+            "line-opacity": 0.5
+          },
+          "existing_basemap_query_class_subclass_counts": {
+            "absent\/absent": 6,
+            "other\/absent": 30,
+            "other\/other": 11,
+            "path\/footway": 9,
+            "path\/other": 1,
+            "path\/pedestrian": 22,
+            "path\/steps": 2
+          }
+        },
+        "geographic_layer_ids": [
+          "basemap-urban",
+          "basemap-vegetation",
+          "basemap-grass",
+          "basemap-park",
+          "basemap-rock",
+          "basemap-snow",
+          "basemap-water",
+          "basemap-streams",
+          "basemap-rivers",
+          "basemap-buildings",
+          "basemap-footways",
+          "basemap-secondary-casing",
+          "basemap-road-casing",
+          "basemap-motorway-casing",
+          "basemap-secondary-roads",
+          "basemap-roads",
+          "basemap-motorways",
+          "basemap-rail-ties",
+          "basemap-rail",
+          "basemap-tracks",
+          "basemap-paths",
+          "basemap-cycleways",
+          "basemap-place-labels",
+          "basemap-peak-labels",
+          "basemap-water-labels",
+          "basemap-river-labels",
+          "basemap-path-labels",
+          "basemap-road-labels",
+          "basemap-outdoor-points",
+          "basemap-outdoor-labels"
+        ],
+        "style_sha256": "45592d56e5e637adcad08f4387dec55d0137ff4a66fc12d07cd2b81a78ebaef3",
+        "background": "#F0EEE5",
+        "latitude": 45.92369999999997,
+        "longitude": 6.8694000000000415,
+        "zoom": 17,
+        "bearing": -0,
+        "tilt": 0,
+        "width_px": 1080,
+        "height_px": 2400,
+        "capture_window_left_px": 0,
+        "capture_window_top_px": 0,
+        "capture_window_right_px": 1080,
+        "capture_window_bottom_px": 2400,
+        "pixelcopy_requested_monotonic_ns": 968636339131661
+      },
+      "frame_after": {
+        "source": "experience-vector",
+        "rendered_features": 81,
+        "cw081_loaded_footways": {
+          "source": "experience-vector",
+          "source_layer": "transportation",
+          "filter": [
+            "all",
+            [
+              "any",
+              [
+                "in",
+                [
+                  "get",
+                  "class"
+                ],
+                [
+                  "literal",
+                  [
+                    "footway",
+                    "pedestrian",
+                    "steps"
+                  ]
+                ]
+              ],
+              [
+                "in",
+                [
+                  "get",
+                  "subclass"
+                ],
+                [
+                  "literal",
+                  [
+                    "footway",
+                    "pedestrian",
+                    "steps"
+                  ]
+                ]
+              ]
+            ],
+            [
+              "!",
+              [
+                "any",
+                [
+                  "in",
+                  [
+                    "get",
+                    "class"
+                  ],
+                  [
+                    "literal",
+                    [
+                      "cycleway"
+                    ]
+                  ]
+                ],
+                [
+                  "in",
+                  [
+                    "get",
+                    "subclass"
+                  ],
+                  [
+                    "literal",
+                    [
+                      "cycleway"
+                    ]
+                  ]
+                ]
+              ]
+            ]
+          ],
+          "paint": {
+            "line-color": "#FFFDF7",
+            "line-width": [
+              "interpolate",
+              [
+                "linear"
+              ],
+              [
+                "zoom"
+              ],
+              5,
+              0.09,
+              15,
+              0.6,
+              17,
+              1
+            ],
+            "line-opacity": 0.5
+          },
+          "existing_basemap_query_class_subclass_counts": {
+            "absent\/absent": 6,
+            "other\/absent": 30,
+            "other\/other": 11,
+            "path\/footway": 9,
+            "path\/other": 1,
+            "path\/pedestrian": 22,
+            "path\/steps": 2
+          }
+        },
+        "geographic_layer_ids": [
+          "basemap-urban",
+          "basemap-vegetation",
+          "basemap-grass",
+          "basemap-park",
+          "basemap-rock",
+          "basemap-snow",
+          "basemap-water",
+          "basemap-streams",
+          "basemap-rivers",
+          "basemap-buildings",
+          "basemap-footways",
+          "basemap-secondary-casing",
+          "basemap-road-casing",
+          "basemap-motorway-casing",
+          "basemap-secondary-roads",
+          "basemap-roads",
+          "basemap-motorways",
+          "basemap-rail-ties",
+          "basemap-rail",
+          "basemap-tracks",
+          "basemap-paths",
+          "basemap-cycleways",
+          "basemap-place-labels",
+          "basemap-peak-labels",
+          "basemap-water-labels",
+          "basemap-river-labels",
+          "basemap-path-labels",
+          "basemap-road-labels",
+          "basemap-outdoor-points",
+          "basemap-outdoor-labels"
+        ],
+        "style_sha256": "45592d56e5e637adcad08f4387dec55d0137ff4a66fc12d07cd2b81a78ebaef3",
+        "background": "#F0EEE5",
+        "latitude": 45.92369999999997,
+        "longitude": 6.8694000000000415,
+        "zoom": 17,
+        "bearing": -0,
+        "tilt": 0,
+        "width_px": 1080,
+        "height_px": 2400,
+        "capture_window_left_px": 0,
+        "capture_window_top_px": 0,
+        "capture_window_right_px": 1080,
+        "capture_window_bottom_px": 2400,
+        "pixelcopy_finished_monotonic_ns": 968636409448623
+      },
+      "activity_closed": true,
+      "finished_at_utc": "2026-11-06T14:55:24.103251Z"
+    },
+    {
+      "site": "chamonix",
+      "latitude": 45.9237,
+      "longitude": 6.8694,
+      "zoom": 17,
+      "theme": "dark",
+      "source": "d81642f4d377e90b7abae32001f9b1dddea16717",
+      "started_at_utc": "2026-11-06T14:55:24.124376Z",
+      "collected": true,
+      "synthetic_route_distance_m": 122.53242239528157,
+      "synthetic_geometry_scale_degrees": 6.866455078125E-4,
+      "synthetic_position_accuracy_m": 20,
+      "stage": "captured_requires_claude_review",
+      "basemap_native_frame_witness": {
+        "full_frames_before_handshakes": 22,
+        "full_frames_after_handshakes": 37,
+        "serial_repaint_handshakes": 2
+      },
+      "basemap_pixel_witness": {
+        "sample_stride_px": 4,
+        "sampled_pixels": 162000,
+        "opaque_non_background_pixels": 159206,
+        "at_least_two_colors": true,
+        "no_product_overlays_in_witness": true,
+        "non_uniform_geographic_content": true
+      },
+      "basemap_witness_image": {
+        "file": "chamonix-z17-dark-basemap-witness.png",
+        "sha256": "dfde84565a63c2b9d31ec9f6fbfe8aec90b3394b3b795bd37f41837cb7f7b3eb",
+        "bytes": 78307,
+        "width_px": 320,
+        "height_px": 711
+      },
+      "basemap_frame": {
+        "source": "experience-vector",
+        "rendered_features": 74,
+        "cw081_loaded_footways": {
+          "source": "experience-vector",
+          "source_layer": "transportation",
+          "filter": [
+            "all",
+            [
+              "any",
+              [
+                "in",
+                [
+                  "get",
+                  "class"
+                ],
+                [
+                  "literal",
+                  [
+                    "footway",
+                    "pedestrian",
+                    "steps"
+                  ]
+                ]
+              ],
+              [
+                "in",
+                [
+                  "get",
+                  "subclass"
+                ],
+                [
+                  "literal",
+                  [
+                    "footway",
+                    "pedestrian",
+                    "steps"
+                  ]
+                ]
+              ]
+            ],
+            [
+              "!",
+              [
+                "any",
+                [
+                  "in",
+                  [
+                    "get",
+                    "class"
+                  ],
+                  [
+                    "literal",
+                    [
+                      "cycleway"
+                    ]
+                  ]
+                ],
+                [
+                  "in",
+                  [
+                    "get",
+                    "subclass"
+                  ],
+                  [
+                    "literal",
+                    [
+                      "cycleway"
+                    ]
+                  ]
+                ]
+              ]
+            ]
+          ],
+          "paint": {
+            "line-color": "#3A3D3A",
+            "line-width": [
+              "interpolate",
+              [
+                "linear"
+              ],
+              [
+                "zoom"
+              ],
+              5,
+              0.09,
+              15,
+              0.6,
+              17,
+              1
+            ],
+            "line-opacity": 0.5
+          },
+          "existing_basemap_query_class_subclass_counts": {
+            "absent\/absent": 6,
+            "other\/absent": 22,
+            "other\/other": 11,
+            "path\/footway": 9,
+            "path\/other": 1,
+            "path\/pedestrian": 23,
+            "path\/steps": 2
+          }
+        },
+        "geographic_layer_ids": [
+          "basemap-urban",
+          "basemap-vegetation",
+          "basemap-grass",
+          "basemap-park",
+          "basemap-rock",
+          "basemap-snow",
+          "basemap-water",
+          "basemap-streams",
+          "basemap-rivers",
+          "basemap-buildings",
+          "basemap-footways",
+          "basemap-secondary-roads",
+          "basemap-roads",
+          "basemap-motorways",
+          "basemap-rail-ties",
+          "basemap-rail",
+          "basemap-tracks",
+          "basemap-paths",
+          "basemap-cycleways",
+          "basemap-place-labels",
+          "basemap-peak-labels",
+          "basemap-water-labels",
+          "basemap-river-labels",
+          "basemap-path-labels",
+          "basemap-road-labels",
+          "basemap-outdoor-points",
+          "basemap-outdoor-labels"
+        ],
+        "style_sha256": "6994bedcf69abb7819608eb17382eb807ec824b33b0b11a998c4a98bf555dc93",
+        "background": "#1E211F",
+        "latitude": 45.92369999999997,
+        "longitude": 6.8694000000000415,
+        "zoom": 17,
+        "bearing": -0,
+        "tilt": 0,
+        "width_px": 1080,
+        "height_px": 2400,
+        "capture_window_left_px": 0,
+        "capture_window_top_px": 0,
+        "capture_window_right_px": 1080,
+        "capture_window_bottom_px": 2400,
+        "pixelcopy_requested_monotonic_ns": 968637873986006
+      },
+      "basemap_frame_after": {
+        "source": "experience-vector",
+        "rendered_features": 74,
+        "cw081_loaded_footways": {
+          "source": "experience-vector",
+          "source_layer": "transportation",
+          "filter": [
+            "all",
+            [
+              "any",
+              [
+                "in",
+                [
+                  "get",
+                  "class"
+                ],
+                [
+                  "literal",
+                  [
+                    "footway",
+                    "pedestrian",
+                    "steps"
+                  ]
+                ]
+              ],
+              [
+                "in",
+                [
+                  "get",
+                  "subclass"
+                ],
+                [
+                  "literal",
+                  [
+                    "footway",
+                    "pedestrian",
+                    "steps"
+                  ]
+                ]
+              ]
+            ],
+            [
+              "!",
+              [
+                "any",
+                [
+                  "in",
+                  [
+                    "get",
+                    "class"
+                  ],
+                  [
+                    "literal",
+                    [
+                      "cycleway"
+                    ]
+                  ]
+                ],
+                [
+                  "in",
+                  [
+                    "get",
+                    "subclass"
+                  ],
+                  [
+                    "literal",
+                    [
+                      "cycleway"
+                    ]
+                  ]
+                ]
+              ]
+            ]
+          ],
+          "paint": {
+            "line-color": "#3A3D3A",
+            "line-width": [
+              "interpolate",
+              [
+                "linear"
+              ],
+              [
+                "zoom"
+              ],
+              5,
+              0.09,
+              15,
+              0.6,
+              17,
+              1
+            ],
+            "line-opacity": 0.5
+          },
+          "existing_basemap_query_class_subclass_counts": {
+            "absent\/absent": 6,
+            "other\/absent": 22,
+            "other\/other": 11,
+            "path\/footway": 9,
+            "path\/other": 1,
+            "path\/pedestrian": 23,
+            "path\/steps": 2
+          }
+        },
+        "geographic_layer_ids": [
+          "basemap-urban",
+          "basemap-vegetation",
+          "basemap-grass",
+          "basemap-park",
+          "basemap-rock",
+          "basemap-snow",
+          "basemap-water",
+          "basemap-streams",
+          "basemap-rivers",
+          "basemap-buildings",
+          "basemap-footways",
+          "basemap-secondary-roads",
+          "basemap-roads",
+          "basemap-motorways",
+          "basemap-rail-ties",
+          "basemap-rail",
+          "basemap-tracks",
+          "basemap-paths",
+          "basemap-cycleways",
+          "basemap-place-labels",
+          "basemap-peak-labels",
+          "basemap-water-labels",
+          "basemap-river-labels",
+          "basemap-path-labels",
+          "basemap-road-labels",
+          "basemap-outdoor-points",
+          "basemap-outdoor-labels"
+        ],
+        "style_sha256": "6994bedcf69abb7819608eb17382eb807ec824b33b0b11a998c4a98bf555dc93",
+        "background": "#1E211F",
+        "latitude": 45.92369999999997,
+        "longitude": 6.8694000000000415,
+        "zoom": 17,
+        "bearing": -0,
+        "tilt": 0,
+        "width_px": 1080,
+        "height_px": 2400,
+        "capture_window_left_px": 0,
+        "capture_window_top_px": 0,
+        "capture_window_right_px": 1080,
+        "capture_window_bottom_px": 2400,
+        "pixelcopy_finished_monotonic_ns": 968637943156160
+      },
+      "overlay_native_frame_witness": {
+        "full_frames_before_handshakes": 70,
+        "full_frames_after_handshakes": 85,
+        "serial_repaint_handshakes": 2
+      },
+      "route-line-rendered-features": 2,
+      "measured-line-rendered-features": 2,
+      "live-position-dot-rendered-features": 1,
+      "image": {
+        "file": "chamonix-z17-dark.png",
+        "sha256": "7005ed6b64244ac101004d1addece7d0c896113b05e5456bcd791d112e4260a5",
+        "bytes": 448591,
+        "width_px": 1080,
+        "height_px": 2400
+      },
+      "frame_before": {
+        "source": "experience-vector",
+        "rendered_features": 72,
+        "cw081_loaded_footways": {
+          "source": "experience-vector",
+          "source_layer": "transportation",
+          "filter": [
+            "all",
+            [
+              "any",
+              [
+                "in",
+                [
+                  "get",
+                  "class"
+                ],
+                [
+                  "literal",
+                  [
+                    "footway",
+                    "pedestrian",
+                    "steps"
+                  ]
+                ]
+              ],
+              [
+                "in",
+                [
+                  "get",
+                  "subclass"
+                ],
+                [
+                  "literal",
+                  [
+                    "footway",
+                    "pedestrian",
+                    "steps"
+                  ]
+                ]
+              ]
+            ],
+            [
+              "!",
+              [
+                "any",
+                [
+                  "in",
+                  [
+                    "get",
+                    "class"
+                  ],
+                  [
+                    "literal",
+                    [
+                      "cycleway"
+                    ]
+                  ]
+                ],
+                [
+                  "in",
+                  [
+                    "get",
+                    "subclass"
+                  ],
+                  [
+                    "literal",
+                    [
+                      "cycleway"
+                    ]
+                  ]
+                ]
+              ]
+            ]
+          ],
+          "paint": {
+            "line-color": "#3A3D3A",
+            "line-width": [
+              "interpolate",
+              [
+                "linear"
+              ],
+              [
+                "zoom"
+              ],
+              5,
+              0.09,
+              15,
+              0.6,
+              17,
+              1
+            ],
+            "line-opacity": 0.5
+          },
+          "existing_basemap_query_class_subclass_counts": {
+            "absent\/absent": 6,
+            "other\/absent": 21,
+            "other\/other": 11,
+            "path\/footway": 9,
+            "path\/other": 1,
+            "path\/pedestrian": 22,
+            "path\/steps": 2
+          }
+        },
+        "geographic_layer_ids": [
+          "basemap-urban",
+          "basemap-vegetation",
+          "basemap-grass",
+          "basemap-park",
+          "basemap-rock",
+          "basemap-snow",
+          "basemap-water",
+          "basemap-streams",
+          "basemap-rivers",
+          "basemap-buildings",
+          "basemap-footways",
+          "basemap-secondary-roads",
+          "basemap-roads",
+          "basemap-motorways",
+          "basemap-rail-ties",
+          "basemap-rail",
+          "basemap-tracks",
+          "basemap-paths",
+          "basemap-cycleways",
+          "basemap-place-labels",
+          "basemap-peak-labels",
+          "basemap-water-labels",
+          "basemap-river-labels",
+          "basemap-path-labels",
+          "basemap-road-labels",
+          "basemap-outdoor-points",
+          "basemap-outdoor-labels"
+        ],
+        "style_sha256": "dddb033ef9d81e803fd80f099f152bd217f7b5b2494f29a61a6c88acaf645091",
+        "background": "#1E211F",
+        "latitude": 45.92369999999997,
+        "longitude": 6.8694000000000415,
+        "zoom": 17,
+        "bearing": -0,
+        "tilt": 0,
+        "width_px": 1080,
+        "height_px": 2400,
+        "capture_window_left_px": 0,
+        "capture_window_top_px": 0,
+        "capture_window_right_px": 1080,
+        "capture_window_bottom_px": 2400,
+        "pixelcopy_requested_monotonic_ns": 968638354152275
+      },
+      "frame_after": {
+        "source": "experience-vector",
+        "rendered_features": 72,
+        "cw081_loaded_footways": {
+          "source": "experience-vector",
+          "source_layer": "transportation",
+          "filter": [
+            "all",
+            [
+              "any",
+              [
+                "in",
+                [
+                  "get",
+                  "class"
+                ],
+                [
+                  "literal",
+                  [
+                    "footway",
+                    "pedestrian",
+                    "steps"
+                  ]
+                ]
+              ],
+              [
+                "in",
+                [
+                  "get",
+                  "subclass"
+                ],
+                [
+                  "literal",
+                  [
+                    "footway",
+                    "pedestrian",
+                    "steps"
+                  ]
+                ]
+              ]
+            ],
+            [
+              "!",
+              [
+                "any",
+                [
+                  "in",
+                  [
+                    "get",
+                    "class"
+                  ],
+                  [
+                    "literal",
+                    [
+                      "cycleway"
+                    ]
+                  ]
+                ],
+                [
+                  "in",
+                  [
+                    "get",
+                    "subclass"
+                  ],
+                  [
+                    "literal",
+                    [
+                      "cycleway"
+                    ]
+                  ]
+                ]
+              ]
+            ]
+          ],
+          "paint": {
+            "line-color": "#3A3D3A",
+            "line-width": [
+              "interpolate",
+              [
+                "linear"
+              ],
+              [
+                "zoom"
+              ],
+              5,
+              0.09,
+              15,
+              0.6,
+              17,
+              1
+            ],
+            "line-opacity": 0.5
+          },
+          "existing_basemap_query_class_subclass_counts": {
+            "absent\/absent": 6,
+            "other\/absent": 21,
+            "other\/other": 11,
+            "path\/footway": 9,
+            "path\/other": 1,
+            "path\/pedestrian": 22,
+            "path\/steps": 2
+          }
+        },
+        "geographic_layer_ids": [
+          "basemap-urban",
+          "basemap-vegetation",
+          "basemap-grass",
+          "basemap-park",
+          "basemap-rock",
+          "basemap-snow",
+          "basemap-water",
+          "basemap-streams",
+          "basemap-rivers",
+          "basemap-buildings",
+          "basemap-footways",
+          "basemap-secondary-roads",
+          "basemap-roads",
+          "basemap-motorways",
+          "basemap-rail-ties",
+          "basemap-rail",
+          "basemap-tracks",
+          "basemap-paths",
+          "basemap-cycleways",
+          "basemap-place-labels",
+          "basemap-peak-labels",
+          "basemap-water-labels",
+          "basemap-river-labels",
+          "basemap-path-labels",
+          "basemap-road-labels",
+          "basemap-outdoor-points",
+          "basemap-outdoor-labels"
+        ],
+        "style_sha256": "dddb033ef9d81e803fd80f099f152bd217f7b5b2494f29a61a6c88acaf645091",
+        "background": "#1E211F",
+        "latitude": 45.92369999999997,
+        "longitude": 6.8694000000000415,
+        "zoom": 17,
+        "bearing": -0,
+        "tilt": 0,
+        "width_px": 1080,
+        "height_px": 2400,
+        "capture_window_left_px": 0,
+        "capture_window_top_px": 0,
+        "capture_window_right_px": 1080,
+        "capture_window_bottom_px": 2400,
+        "pixelcopy_finished_monotonic_ns": 968638426784429
+      },
+      "activity_closed": true,
+      "finished_at_utc": "2026-11-06T14:55:26.138834Z"
+    }
+  ],
+  "attribution_captures": [
+    {
+      "site": "lyon",
+      "zoom": 17,
+      "theme": "light",
+      "source": "d81642f4d377e90b7abae32001f9b1dddea16717",
+      "parent_capture": "lyon-z17-light",
+      "component": "OutdoorAttribution2027",
+      "semantics_tag": "outdoor-attribution",
+      "text": "OpenFreeMap · © OpenMapTiles · © OpenStreetMap contributors",
+      "pixel_source": "android_window_pixelcopy_full_map_no_crop_no_redraw",
+      "image": {
+        "file": "attribution-lyon-z17-light.png",
+        "sha256": "888ace2a8dda080581370cf9bbd2267d2def914810cc715d2444fba5dd253d65",
+        "bytes": 400508,
+        "width_px": 1080,
+        "height_px": 2400
+      },
+      "bounds_in_image_px": {
+        "left": 90,
+        "top": 2208,
+        "right": 1080,
+        "bottom": 2265
+      },
+      "bounds_stable": true,
+      "navigation_bar_bottom_inset_px": 135,
+      "clears_navigation_bar": true,
+      "native_frame_witness": {
+        "full_frames_before_handshakes": 55,
+        "full_frames_after_handshakes": 58,
+        "serial_repaint_handshakes": 2
+      },
+      "frame_before": {
+        "source": "experience-vector",
+        "rendered_features": 85,
+        "cw081_loaded_footways": {
+          "source": "experience-vector",
+          "source_layer": "transportation",
+          "filter": [
+            "all",
+            [
+              "any",
+              [
+                "in",
+                [
+                  "get",
+                  "class"
+                ],
+                [
+                  "literal",
+                  [
+                    "footway",
+                    "pedestrian",
+                    "steps"
+                  ]
+                ]
+              ],
+              [
+                "in",
+                [
+                  "get",
+                  "subclass"
+                ],
+                [
+                  "literal",
+                  [
+                    "footway",
+                    "pedestrian",
+                    "steps"
+                  ]
+                ]
+              ]
+            ],
+            [
+              "!",
+              [
+                "any",
+                [
+                  "in",
+                  [
+                    "get",
+                    "class"
+                  ],
+                  [
+                    "literal",
+                    [
+                      "cycleway"
+                    ]
+                  ]
+                ],
+                [
+                  "in",
+                  [
+                    "get",
+                    "subclass"
+                  ],
+                  [
+                    "literal",
+                    [
+                      "cycleway"
+                    ]
+                  ]
+                ]
+              ]
+            ]
+          ],
+          "paint": {
+            "line-color": "#FFFDF7",
+            "line-width": [
+              "interpolate",
+              [
+                "linear"
+              ],
+              [
+                "zoom"
+              ],
+              5,
+              0.09,
+              15,
+              0.6,
+              17,
+              1
+            ],
+            "line-opacity": 0.5
+          },
+          "existing_basemap_query_class_subclass_counts": {
+            "absent\/absent": 5,
+            "other\/absent": 42,
+            "other\/other": 20,
+            "path\/footway": 2,
+            "path\/pedestrian": 14,
+            "path\/steps": 2
+          }
+        },
+        "geographic_layer_ids": [
+          "basemap-urban",
+          "basemap-vegetation",
+          "basemap-grass",
+          "basemap-park",
+          "basemap-rock",
+          "basemap-snow",
+          "basemap-water",
+          "basemap-streams",
+          "basemap-rivers",
+          "basemap-buildings",
+          "basemap-footways",
+          "basemap-secondary-casing",
+          "basemap-road-casing",
+          "basemap-motorway-casing",
+          "basemap-secondary-roads",
+          "basemap-roads",
+          "basemap-motorways",
+          "basemap-rail-ties",
+          "basemap-rail",
+          "basemap-tracks",
+          "basemap-paths",
+          "basemap-cycleways",
+          "basemap-place-labels",
+          "basemap-peak-labels",
+          "basemap-water-labels",
+          "basemap-river-labels",
+          "basemap-path-labels",
+          "basemap-road-labels",
+          "basemap-outdoor-points",
+          "basemap-outdoor-labels"
+        ],
+        "style_sha256": "6d48b32ef37e97246f9fda1f617ecb340c370941e41364789eca47db3cec455a",
+        "background": "#F0EEE5",
+        "latitude": 45.763999999999996,
+        "longitude": 4.835700000000031,
+        "zoom": 17,
+        "bearing": -0,
+        "tilt": 0,
+        "width_px": 1080,
+        "height_px": 2400,
+        "capture_window_left_px": 0,
+        "capture_window_top_px": 0,
+        "capture_window_right_px": 1080,
+        "capture_window_bottom_px": 2400,
+        "pixelcopy_requested_monotonic_ns": 968626576858283
+      },
+      "frame_after": {
+        "source": "experience-vector",
+        "rendered_features": 85,
+        "cw081_loaded_footways": {
+          "source": "experience-vector",
+          "source_layer": "transportation",
+          "filter": [
+            "all",
+            [
+              "any",
+              [
+                "in",
+                [
+                  "get",
+                  "class"
+                ],
+                [
+                  "literal",
+                  [
+                    "footway",
+                    "pedestrian",
+                    "steps"
+                  ]
+                ]
+              ],
+              [
+                "in",
+                [
+                  "get",
+                  "subclass"
+                ],
+                [
+                  "literal",
+                  [
+                    "footway",
+                    "pedestrian",
+                    "steps"
+                  ]
+                ]
+              ]
+            ],
+            [
+              "!",
+              [
+                "any",
+                [
+                  "in",
+                  [
+                    "get",
+                    "class"
+                  ],
+                  [
+                    "literal",
+                    [
+                      "cycleway"
+                    ]
+                  ]
+                ],
+                [
+                  "in",
+                  [
+                    "get",
+                    "subclass"
+                  ],
+                  [
+                    "literal",
+                    [
+                      "cycleway"
+                    ]
+                  ]
+                ]
+              ]
+            ]
+          ],
+          "paint": {
+            "line-color": "#FFFDF7",
+            "line-width": [
+              "interpolate",
+              [
+                "linear"
+              ],
+              [
+                "zoom"
+              ],
+              5,
+              0.09,
+              15,
+              0.6,
+              17,
+              1
+            ],
+            "line-opacity": 0.5
+          },
+          "existing_basemap_query_class_subclass_counts": {
+            "absent\/absent": 5,
+            "other\/absent": 42,
+            "other\/other": 20,
+            "path\/footway": 2,
+            "path\/pedestrian": 14,
+            "path\/steps": 2
+          }
+        },
+        "geographic_layer_ids": [
+          "basemap-urban",
+          "basemap-vegetation",
+          "basemap-grass",
+          "basemap-park",
+          "basemap-rock",
+          "basemap-snow",
+          "basemap-water",
+          "basemap-streams",
+          "basemap-rivers",
+          "basemap-buildings",
+          "basemap-footways",
+          "basemap-secondary-casing",
+          "basemap-road-casing",
+          "basemap-motorway-casing",
+          "basemap-secondary-roads",
+          "basemap-roads",
+          "basemap-motorways",
+          "basemap-rail-ties",
+          "basemap-rail",
+          "basemap-tracks",
+          "basemap-paths",
+          "basemap-cycleways",
+          "basemap-place-labels",
+          "basemap-peak-labels",
+          "basemap-water-labels",
+          "basemap-river-labels",
+          "basemap-path-labels",
+          "basemap-road-labels",
+          "basemap-outdoor-points",
+          "basemap-outdoor-labels"
+        ],
+        "style_sha256": "6d48b32ef37e97246f9fda1f617ecb340c370941e41364789eca47db3cec455a",
+        "background": "#F0EEE5",
+        "latitude": 45.763999999999996,
+        "longitude": 4.835700000000031,
+        "zoom": 17,
+        "bearing": -0,
+        "tilt": 0,
+        "width_px": 1080,
+        "height_px": 2400,
+        "capture_window_left_px": 0,
+        "capture_window_top_px": 0,
+        "capture_window_right_px": 1080,
+        "capture_window_bottom_px": 2400,
+        "pixelcopy_finished_monotonic_ns": 968626671684514
+      }
+    },
+    {
+      "site": "lyon",
+      "zoom": 17,
+      "theme": "dark",
+      "source": "d81642f4d377e90b7abae32001f9b1dddea16717",
+      "parent_capture": "lyon-z17-dark",
+      "component": "OutdoorAttribution2027",
+      "semantics_tag": "outdoor-attribution",
+      "text": "OpenFreeMap · © OpenMapTiles · © OpenStreetMap contributors",
+      "pixel_source": "android_window_pixelcopy_full_map_no_crop_no_redraw",
+      "image": {
+        "file": "attribution-lyon-z17-dark.png",
+        "sha256": "b93746cef0cdfabfdfe0256be9368085a72c92420ce7a3e1ee7703c9417625be",
+        "bytes": 356049,
+        "width_px": 1080,
+        "height_px": 2400
+      },
+      "bounds_in_image_px": {
+        "left": 90,
+        "top": 2208,
+        "right": 1080,
+        "bottom": 2265
+      },
+      "bounds_stable": true,
+      "navigation_bar_bottom_inset_px": 135,
+      "clears_navigation_bar": true,
+      "native_frame_witness": {
+        "full_frames_before_handshakes": 60,
+        "full_frames_after_handshakes": 63,
+        "serial_repaint_handshakes": 2
+      },
+      "frame_before": {
+        "source": "experience-vector",
+        "rendered_features": 69,
+        "cw081_loaded_footways": {
+          "source": "experience-vector",
+          "source_layer": "transportation",
+          "filter": [
+            "all",
+            [
+              "any",
+              [
+                "in",
+                [
+                  "get",
+                  "class"
+                ],
+                [
+                  "literal",
+                  [
+                    "footway",
+                    "pedestrian",
+                    "steps"
+                  ]
+                ]
+              ],
+              [
+                "in",
+                [
+                  "get",
+                  "subclass"
+                ],
+                [
+                  "literal",
+                  [
+                    "footway",
+                    "pedestrian",
+                    "steps"
+                  ]
+                ]
+              ]
+            ],
+            [
+              "!",
+              [
+                "any",
+                [
+                  "in",
+                  [
+                    "get",
+                    "class"
+                  ],
+                  [
+                    "literal",
+                    [
+                      "cycleway"
+                    ]
+                  ]
+                ],
+                [
+                  "in",
+                  [
+                    "get",
+                    "subclass"
+                  ],
+                  [
+                    "literal",
+                    [
+                      "cycleway"
+                    ]
+                  ]
+                ]
+              ]
+            ]
+          ],
+          "paint": {
+            "line-color": "#3A3D3A",
+            "line-width": [
+              "interpolate",
+              [
+                "linear"
+              ],
+              [
+                "zoom"
+              ],
+              5,
+              0.09,
+              15,
+              0.6,
+              17,
+              1
+            ],
+            "line-opacity": 0.5
+          },
+          "existing_basemap_query_class_subclass_counts": {
+            "absent\/absent": 5,
+            "other\/absent": 26,
+            "other\/other": 20,
+            "path\/footway": 2,
+            "path\/pedestrian": 14,
+            "path\/steps": 2
+          }
+        },
+        "geographic_layer_ids": [
+          "basemap-urban",
+          "basemap-vegetation",
+          "basemap-grass",
+          "basemap-park",
+          "basemap-rock",
+          "basemap-snow",
+          "basemap-water",
+          "basemap-streams",
+          "basemap-rivers",
+          "basemap-buildings",
+          "basemap-footways",
+          "basemap-secondary-roads",
+          "basemap-roads",
+          "basemap-motorways",
+          "basemap-rail-ties",
+          "basemap-rail",
+          "basemap-tracks",
+          "basemap-paths",
+          "basemap-cycleways",
+          "basemap-place-labels",
+          "basemap-peak-labels",
+          "basemap-water-labels",
+          "basemap-river-labels",
+          "basemap-path-labels",
+          "basemap-road-labels",
+          "basemap-outdoor-points",
+          "basemap-outdoor-labels"
+        ],
+        "style_sha256": "66d7367bd1cca7dfaba63e6e18e7d94b713272b861326f19daef1448da8b1a01",
+        "background": "#1E211F",
+        "latitude": 45.763999999999996,
+        "longitude": 4.835700000000031,
+        "zoom": 17,
+        "bearing": -0,
+        "tilt": 0,
+        "width_px": 1080,
+        "height_px": 2400,
+        "capture_window_left_px": 0,
+        "capture_window_top_px": 0,
+        "capture_window_right_px": 1080,
+        "capture_window_bottom_px": 2400,
+        "pixelcopy_requested_monotonic_ns": 968629485113012
+      },
+      "frame_after": {
+        "source": "experience-vector",
+        "rendered_features": 69,
+        "cw081_loaded_footways": {
+          "source": "experience-vector",
+          "source_layer": "transportation",
+          "filter": [
+            "all",
+            [
+              "any",
+              [
+                "in",
+                [
+                  "get",
+                  "class"
+                ],
+                [
+                  "literal",
+                  [
+                    "footway",
+                    "pedestrian",
+                    "steps"
+                  ]
+                ]
+              ],
+              [
+                "in",
+                [
+                  "get",
+                  "subclass"
+                ],
+                [
+                  "literal",
+                  [
+                    "footway",
+                    "pedestrian",
+                    "steps"
+                  ]
+                ]
+              ]
+            ],
+            [
+              "!",
+              [
+                "any",
+                [
+                  "in",
+                  [
+                    "get",
+                    "class"
+                  ],
+                  [
+                    "literal",
+                    [
+                      "cycleway"
+                    ]
+                  ]
+                ],
+                [
+                  "in",
+                  [
+                    "get",
+                    "subclass"
+                  ],
+                  [
+                    "literal",
+                    [
+                      "cycleway"
+                    ]
+                  ]
+                ]
+              ]
+            ]
+          ],
+          "paint": {
+            "line-color": "#3A3D3A",
+            "line-width": [
+              "interpolate",
+              [
+                "linear"
+              ],
+              [
+                "zoom"
+              ],
+              5,
+              0.09,
+              15,
+              0.6,
+              17,
+              1
+            ],
+            "line-opacity": 0.5
+          },
+          "existing_basemap_query_class_subclass_counts": {
+            "absent\/absent": 5,
+            "other\/absent": 26,
+            "other\/other": 20,
+            "path\/footway": 2,
+            "path\/pedestrian": 14,
+            "path\/steps": 2
+          }
+        },
+        "geographic_layer_ids": [
+          "basemap-urban",
+          "basemap-vegetation",
+          "basemap-grass",
+          "basemap-park",
+          "basemap-rock",
+          "basemap-snow",
+          "basemap-water",
+          "basemap-streams",
+          "basemap-rivers",
+          "basemap-buildings",
+          "basemap-footways",
+          "basemap-secondary-roads",
+          "basemap-roads",
+          "basemap-motorways",
+          "basemap-rail-ties",
+          "basemap-rail",
+          "basemap-tracks",
+          "basemap-paths",
+          "basemap-cycleways",
+          "basemap-place-labels",
+          "basemap-peak-labels",
+          "basemap-water-labels",
+          "basemap-river-labels",
+          "basemap-path-labels",
+          "basemap-road-labels",
+          "basemap-outdoor-points",
+          "basemap-outdoor-labels"
+        ],
+        "style_sha256": "66d7367bd1cca7dfaba63e6e18e7d94b713272b861326f19daef1448da8b1a01",
+        "background": "#1E211F",
+        "latitude": 45.763999999999996,
+        "longitude": 4.835700000000031,
+        "zoom": 17,
+        "bearing": -0,
+        "tilt": 0,
+        "width_px": 1080,
+        "height_px": 2400,
+        "capture_window_left_px": 0,
+        "capture_window_top_px": 0,
+        "capture_window_right_px": 1080,
+        "capture_window_bottom_px": 2400,
+        "pixelcopy_finished_monotonic_ns": 968629594159281
+      }
+    }
+  ],
+  "collected_final_images": 8,
+  "collected_attribution_images": 2,
+  "finished_at_utc": "2026-11-06T14:55:26.163028Z"
+}
