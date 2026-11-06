@@ -201,7 +201,9 @@ object HealthSync {
         }.distinct().joinToString(" ; ").takeIf { it.isNotEmpty() }
         val title = when (state) {
             SyncResultState.CURRENT -> "À jour · Tout est synchronisé"
-            SyncResultState.REVIEW -> "${maxOf(r.pending, f.pending, 1)} nouveautés à valider"
+            SyncResultState.REVIEW -> maxOf(r.pending, f.pending).let { count ->
+                if (count == 0) "Des données à valider" else "$count nouveauté${if (count > 1) "s" else ""} à valider"
+            }
             SyncResultState.STOPPED -> "Synchronisation arrêtée"
             SyncResultState.LATE -> if (f.readingNow || f.autoStatus == HealthAutoStatus.READING) "Synchronisation en cours"
                 else if (problems.isNotEmpty() && r.synchronizedAt != null) "Synchronisé, sauf : ${problems.joinToString(", ") { it.titleFr }}"
@@ -213,6 +215,7 @@ object HealthSync {
             SyncResultState.REVIEW -> SyncAction.REVIEW to "Valider"
             SyncResultState.STOPPED -> SyncAction.RESUME to "Reprendre"
             SyncResultState.LATE -> if (problems.any { it.authorized == false }) SyncAction.GRANT to "Tout autoriser"
+                else if (waiting) SyncAction.REVIEW to "Valider"
                 else SyncAction.READ_NOW to "Réessayer"
         }
         return SyncResult(state, when (state) {

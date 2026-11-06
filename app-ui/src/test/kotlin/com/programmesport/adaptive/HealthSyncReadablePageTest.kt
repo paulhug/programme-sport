@@ -23,8 +23,8 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "fr-rFR-w411dp-h891dp", application = TestSportApplication::class)
-@GraphicsMode(GraphicsMode.Mode.LEGACY)
+@Config(sdk = [34], qualifiers = "fr-rFR-w411dp-h891dp", application = TestSportApplication::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
 class HealthSyncReadablePageTest {
     @get:Rule val compose = createComposeRule()
 
@@ -40,10 +40,12 @@ class HealthSyncReadablePageTest {
         var dark by mutableStateOf(false)
         var cardOnly by mutableStateOf(false)
         compose.setContent { MaterialTheme(colorScheme = sportColors(dark), typography = SportTypography, shapes = SportShapes) {
-            if (cardOnly) Surface { Box(Modifier.width(411.dp).padding(16.dp)) {
-                HealthSyncGlance2027(HealthSync.scene(rendered).glance, {})
-            } } else Page("Synchronisation", "") {
-                HealthSyncOverview2027(HealthSync.scene(rendered), {}, {}, automatic = true)
+            Surface(color = MaterialTheme.colorScheme.background, modifier = Modifier.fillMaxSize()) {
+                if (cardOnly) Box(Modifier.width(411.dp).padding(16.dp)) {
+                    HealthSyncGlance2027(HealthSync.scene(rendered).glance, {})
+                } else Page("Synchronisation", "") {
+                    HealthSyncOverview2027(HealthSync.scene(rendered), {}, {}, automatic = true)
+                }
             }
         } }
         compose.onNodeWithText("Pas").assertExists()
@@ -78,7 +80,7 @@ class HealthSyncReadablePageTest {
                 capture("page-$theme", compose.onRoot())
                 states.forEach { (name, state) ->
                     compose.runOnIdle { rendered = state; cardOnly = true }
-                    capture("$name-$theme", compose.onRoot())
+                    capture("$name-$theme", compose.onNodeWithTag("health-sync-glance"))
                 }
             }
             compose.runOnIdle { rendered = facts; dark = false; cardOnly = false }

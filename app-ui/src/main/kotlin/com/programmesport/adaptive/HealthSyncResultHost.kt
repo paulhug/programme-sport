@@ -66,6 +66,7 @@ internal fun healthSyncResultFacts(data: HealthDataStore, snapshot: Snapshot, fa
     val openings = healthOpeningFacts(data)
     val rows = mutableListOf<SyncFamilyResult>()
     var pending = facts.pending
+    var reviewWaiting = facts.manualReview
     val successes = mutableListOf<Long>()
     val errors = mutableListOf<String>()
     var reading = facts.readingNow
@@ -86,7 +87,9 @@ internal fun healthSyncResultFacts(data: HealthDataStore, snapshot: Snapshot, fa
         if (queue.any { it.problem != null }) errors += "$name : état local indisponible"
         if (latest?.status in setOf(com.programmesport.healtharchive.HealthImportStatus.CANCELLED,
                 com.programmesport.healtharchive.HealthImportStatus.PAUSED)) errors += "$name : synchronisation interrompue"
-        pending += queue.mapNotNull { it.run }.filter { it.status == com.programmesport.healtharchive.HealthImportStatus.REVIEW }.sumOf { it.records }
+        val reviews = queue.mapNotNull { it.run }.filter { it.status == com.programmesport.healtharchive.HealthImportStatus.REVIEW }
+        reviewWaiting = reviewWaiting || reviews.isNotEmpty()
+        pending += reviews.sumOf { it.records + it.deletions }
         reading = reading || latest?.status == com.programmesport.healtharchive.HealthImportStatus.READING
         val tasks = latest?.tasks.orEmpty().groupBy(::syncTaskType)
         if (latest != null && latest.tasks.isNotEmpty() && latest.tasks.all { syncTaskReason(it) == null }) {
@@ -103,7 +106,9 @@ internal fun healthSyncResultFacts(data: HealthDataStore, snapshot: Snapshot, fa
                 ?: familyTasks.any { it.effectiveResult == HealthTaskResult.MISSING_PERMISSION }
             val complete = familyTasks.isNotEmpty() && familyTasks.all { syncTaskReason(it) == null } ||
                 (familyTasks.isEmpty() && access?.granted == true && facts.lastSuccess != null && facts.error == null && facts.autoStatus == HealthAutoStatus.NO_CHANGES)
-            val reason = if (permissionLost) "autorisation retirée" else familyTasks.mapNotNull(::syncTaskReason).distinct()
+            val reason = if (permissionLost) {
+                if (familyTasks.any { it.diagnostic?.fault?.reason == HealthFailureReason.PERMISSION_REVOKED }) "autorisation retirée" else "non autorisé"
+            } else familyTasks.mapNotNull(::syncTaskReason).distinct()
                 .joinToString(" ; ").replace("la source", name).takeIf { it.isNotEmpty() }
             rows += SyncFamilyResult("$provider:$type", syncFamilyName(type), sourceDates[provider to type],
                 if (permissionLost) false else access?.granted, complete, reason,
@@ -113,7 +118,7 @@ internal fun healthSyncResultFacts(data: HealthDataStore, snapshot: Snapshot, fa
     facts.lastSuccess?.let(successes::add)
     facts.error?.let(errors::add)
     return facts.copy(openingSync = openings.channels, samsungDirectActive = openings.samsungDirectActive,
-        readingNow = reading, result = SyncResultFacts(activeSources.distinct().joinToString(" · ").ifEmpty { "Health Connect" },
+        readingNow = reading, manualReview = reviewWaiting, result = SyncResultFacts(activeSources.distinct().joinToString(" · ").ifEmpty { "Health Connect" },
             dates.values.maxOrNull(), successes.maxOrNull(), rows, pending, errors.distinct().joinToString(" ; ").takeIf { it.isNotEmpty() },
             automatic = openings.channels.isNotEmpty()))
 }

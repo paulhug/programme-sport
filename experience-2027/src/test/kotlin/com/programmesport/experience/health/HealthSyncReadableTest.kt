@@ -34,6 +34,10 @@ class HealthSyncReadableTest {
         assertEquals(SyncResultState.CURRENT, state.state)
         assertEquals("À jour · Tout est synchronisé", state.titleFr)
         assertEquals("Données jusqu'au 2 novembre", state.dataFr)
+        val withoutReliableCount = HealthSync.result(facts(result(sleep)).copy(manualReview = true))
+        assertEquals(SyncResultState.REVIEW, withoutReliableCount.state)
+        assertEquals("Des données à valider", withoutReliableCount.titleFr)
+        assertEquals("Valider", withoutReliableCount.actionFr)
         assertEquals("Samsung Health · Synchronisé il y a 12 min", state.synchronizationFr)
         assertFalse(state.dataFr.contains("aujourd'hui"))
     }
