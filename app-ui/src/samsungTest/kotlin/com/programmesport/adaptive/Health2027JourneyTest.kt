@@ -16,7 +16,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.width
 import androidx.compose.ui.test.*
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.junit4.v2.createComposeRule
 import com.programmesport.healtharchive.*
 import java.time.*
 import java.time.format.DateTimeFormatter
@@ -43,6 +43,8 @@ import org.robolectric.annotation.GraphicsMode
 @Config(sdk = [34], qualifiers = "fr-rFR-w411dp-h891dp", application = TestSportApplication::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class Health2027JourneyTest {
+    // Archive reads resume from IO. The v1 frame interceptor can measure detached
+    // nodes on that worker; v2 queues composition and layout on the Android owner.
     @get:Rule val compose = createComposeRule()
     private val zone = ZoneId.systemDefault()
     private val today = LocalDate.now(zone)
