@@ -155,3 +155,45 @@ class ExtensionOnlyPackagesTest(unittest.TestCase):
     def test_compose_test_is_the_only_extension_only_package(self) -> None:
         """Elargir cet ensemble a un paquet contenant des membres produirait du bruit."""
         self.assertEqual(("androidx.compose.ui.test.",), checker.EXTENSION_ONLY_PREFIXES)
+
+
+class D56NativeMemberRegression(unittest.TestCase):
+    def context(self, imports):
+        return checker.member_import_context(imports)
+
+    def test_exact_source527_math_pow_member(self):
+        members, receivers, factories = self.context('')
+        code = 'val size=8192.0*Math.pow(2.0,zoom.toDouble())'
+        self.assertIsNone(find_import_requiring_use(code, 'pow', known_members=members))
+        self.assertIsNotNone(find_import_requiring_use('pow(2.0, zoom)', 'pow', known_members=members))
+        self.assertIsNotNone(find_import_requiring_use('Math.launch { work() }', 'launch', known_members=members))
+
+    def test_exact_source527_json_list_serializer_member(self):
+        members, receivers, factories = self.context('import kotlinx.serialization.json.*\nimport kotlinx.serialization.builtins.ListSerializer')
+        code = 'Json.encodeToString(ListSerializer(com.programmesport.Entry.serializer()),\n runBlocking { app.repo.backup().entries })'
+        self.assertIsNone(find_import_requiring_use(code, 'encodeToString', serializer_receivers=receivers, serializer_factories=factories))
+
+    def test_serializer_imports_aliases_and_missing_imports(self):
+        for imports, receiver, factory in (
+            ('import kotlinx.serialization.json.Json as Wire\nimport kotlinx.serialization.builtins.ListSerializer as Items', 'Wire', 'Items'),
+            ('import kotlinx.serialization.json.*', 'Json', 'kotlinx.serialization.builtins.ListSerializer'),
+        ):
+            with self.subTest(imports=imports):
+                _, receivers, factories = self.context(imports)
+                self.assertIsNone(find_import_requiring_use(f'{receiver}.encodeToString({factory}(Entry.serializer()), entries)', 'encodeToString', serializer_receivers=receivers, serializer_factories=factories))
+                self.assertIsNotNone(find_import_requiring_use(f'{receiver}.encodeToString(entries)', 'encodeToString', serializer_receivers=receivers, serializer_factories=factories))
+        for imports in ('', 'import kotlinx.serialization.json.*', 'import other.Json\nimport kotlinx.serialization.json.*\nimport kotlinx.serialization.builtins.ListSerializer'):
+            with self.subTest(missing=imports):
+                _, receivers, factories = self.context(imports)
+                self.assertIsNotNone(find_import_requiring_use('Json.encodeToString(ListSerializer(Entry.serializer()), entries)', 'encodeToString', serializer_receivers=receivers, serializer_factories=factories))
+        _, receivers, factories = self.context('import kotlinx.serialization.json.*\nimport kotlinx.serialization.builtins.ListSerializer')
+        for code in ('Json.encodeToString(ListSerializer(Entry.serializer()))', 'Json.encodeToString(ListSerializer(value), entries)', 'Json.encodeToString(OtherFactory(Entry.serializer()), entries)', 'encodeToString(ListSerializer(Entry.serializer()), entries)', 'Json.encodeToString(ListSerializer(Entry.serializer()), entries); Json.encodeToString(other)'):
+            with self.subTest(code=code):
+                self.assertIsNotNone(find_import_requiring_use(code, 'encodeToString', serializer_receivers=receivers, serializer_factories=factories))
+
+    def test_math_alias_is_exact_and_other_receivers_still_need_imports(self):
+        members, _, _ = self.context('import java.lang.Math as JavaMath')
+        self.assertIsNone(find_import_requiring_use('JavaMath.pow(2.0, 3.0)', 'pow', known_members=members))
+        self.assertIsNotNone(find_import_requiring_use('Other.pow(2.0, 3.0)', 'pow', known_members=members))
+        members, _, _ = self.context('import other.Math')
+        self.assertIsNotNone(find_import_requiring_use('Math.pow(2.0, 3.0)', 'pow', known_members=members))

@@ -136,6 +136,11 @@ class SourceBindingTest(unittest.TestCase):
         with patch.object(gate, 'validate_received_review', return_value=self.reviewed), \
                 patch.object(gate, 'verify_d56_document'):
             self.assertEqual(self.reviewed, self.verify(purpose='d56-preview-acceptance'))
+            for name in ('tools/check_compose_imports.py', 'tools/test_check_compose_imports.py'):
+                path = self.root / name
+                path.write_text('targeted preflight checker correction\n')
+                self.commit()
+                self.assertEqual(self.reviewed, self.verify(purpose='d56-preview-acceptance'))
             for name in ('app-ui/src/main/Example.kt', 'engine-core/src/test/Example.kt',
                          'app-ui/src/main/res/values/example.xml', 'gradle/libs.versions.toml',
                          'app-ui/build.gradle.kts', 'docs/unrelated.md', 'tools/unrelated.py'):

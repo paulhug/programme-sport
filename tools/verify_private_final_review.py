@@ -45,6 +45,7 @@ D56_CHAIN_PATHS = frozenset({
     "tools/ci_gradle_watch.py", "tools/ci-test-observer.gradle",
     "tools/check_preview_pipeline.py", "tools/test_ci_preview_pipeline.py",
     "tools/test_ci_preview_syntax.py",
+    "tools/check_compose_imports.py", "tools/test_check_compose_imports.py",
     ".github/workflows/build-preview.yml",
     *D51_TEST_IGNORES,
 })

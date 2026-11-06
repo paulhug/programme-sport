@@ -59,7 +59,7 @@ DEFAULT_STAR_PACKAGES = {"kotlin", "kotlin.annotation", "kotlin.collections", "k
 # extension such as CoroutineScope.launch or Modifier.padding.
 PLATFORM_MEMBERS = {
     "androidx.test.core.app.ActivityScenario": {"launch"},
-    "java.lang.Math": {"cos"},
+    "java.lang.Math": {"cos", "pow"},
 }
 
 # Paquets dont TOUS les symboles sont des fonctions d'extension ou de haut niveau, jamais des
@@ -150,7 +150,31 @@ def strip_comments_and_strings(source: str) -> str:
     return "".join(out)
 
 
-def find_import_requiring_use(code: str, name: str, extension_only: bool = False, known_members=frozenset(), serializer_receivers=frozenset()) -> int | None:
+def member_import_context(raw):
+    """Resolve only the exact platform classes/serializer factory used below."""
+    imports, stars = {}, set()
+    for line in raw.splitlines():
+        match = IMPORT_RE.match(line)
+        if match:
+            target, alias = match.groups()
+            if target.endswith(".*"):
+                stars.add(target[:-2])
+            else:
+                imports[alias or target.rsplit(".", 1)[-1]] = target
+    class_imports = {"Math": "java.lang.Math", **imports}
+    members = {(receiver, member) for receiver, target in class_imports.items()
+               for member in PLATFORM_MEMBERS.get(target, ())}
+    receivers = {receiver for receiver, target in imports.items()
+                 if target == "kotlinx.serialization.json.Json"}
+    if "kotlinx.serialization.json" in stars and "Json" not in imports:
+        receivers.add("Json")
+    factories = {receiver for receiver, target in imports.items()
+                 if target == "kotlinx.serialization.builtins.ListSerializer"}
+    factories.add("kotlinx.serialization.builtins.ListSerializer")
+    return members, receivers, factories
+
+
+def find_import_requiring_use(code: str, name: str, extension_only: bool = False, known_members=frozenset(), serializer_receivers=frozenset(), serializer_factories=frozenset()) -> int | None:
     """Position de la premiere utilisation de `name` qui exigerait un import.
 
     Trois formes seulement comptent, et le prefixe qualifie decide :
@@ -175,6 +199,14 @@ def find_import_requiring_use(code: str, name: str, extension_only: bool = False
         if (len(segments) == 1 and segments[0] in serializer_receivers and
                 name in {"decodeFromString", "encodeToString"} and
                 re.match(r"\s*[A-Za-z_][A-Za-z0-9_.]*\s*\.\s*serializer\s*\(\s*\)\s*,", code[match.end():])):
+            continue
+        # Only the verified ListSerializer factory with an explicit leaf
+        # serializer, and a second argument: never the one-argument extension.
+        if (len(segments) == 1 and segments[0] in serializer_receivers and
+                name in {"decodeFromString", "encodeToString"} and
+                any(re.match(r"\s*" + re.escape(factory) +
+                             r"\s*\(\s*[A-Za-z_][A-Za-z0-9_.]*\s*\.\s*serializer\s*\(\s*\)\s*\)\s*,",
+                             code[match.end():]) for factory in serializer_factories)):
             continue
         if len(segments) == 1 and (segments[0], name) in known_members:
             continue  # Verified platform class member, not an extension import.
@@ -347,12 +379,7 @@ def main() -> int:
 
     for path, (raw, _package, imports, aliases, stars) in sorted(parsed.items()):
         code = strip_comments_and_strings(raw)
-        # Do not confuse imported Java static members with Kotlin extensions.
-        class_imports = {"Math": "java.lang.Math", **imports}
-        known_members = {(receiver, member) for receiver, target in class_imports.items()
-                         for member in PLATFORM_MEMBERS.get(target, ())}
-        serializer_receivers = {receiver for receiver, target in imports.items()
-                                if target == "kotlinx.serialization.json.Json"}
+        known_members, serializer_receivers, serializer_factories = member_import_context(raw)
         local_declarations = {
             decl.group(1) for decl in (DECL_RE.match(line) for line in code.splitlines()) if decl
         }
@@ -364,7 +391,7 @@ def main() -> int:
             extension_only = bool(corpus[name]) and all(
                 target.startswith(EXTENSION_ONLY_PREFIXES) for target in corpus[name]
             )
-            hit = find_import_requiring_use(code, name, extension_only, known_members, serializer_receivers)
+            hit = find_import_requiring_use(code, name, extension_only, known_members, serializer_receivers, serializer_factories)
             if hit is None:
                 continue
             line_no = code[:hit].count("\n") + 1
