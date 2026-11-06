@@ -68,7 +68,7 @@ internal fun HealthSyncOverview2027(scene: SyncScene, onPrimary: (SyncAction) ->
                 if (family.authorized == false) TextButton({ onAuthorize?.invoke(family.key) ?: onPrimary(SyncAction.GRANT) }) { Text("Autoriser") }
             }
         }
-        if (result?.families.isNullOrEmpty()) Text("Aucune donnée importée sur ce téléphone.")
+        if (result?.families.isNullOrEmpty()) Text(result?.dataFr ?: "État des données indisponible.")
         automatic?.let { enabled ->
             SectionHeader("Automatique")
             HealthSyncAutomaticSwitch(enabled, onAutomatic, "health-sync-auto")

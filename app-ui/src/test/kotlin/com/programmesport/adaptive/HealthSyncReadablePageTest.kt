@@ -85,6 +85,13 @@ class HealthSyncReadablePageTest {
             }
             compose.runOnIdle { rendered = facts; dark = false; cardOnly = false }
         }
+        compose.runOnIdle {
+            rendered = facts.copy(result = facts.result!!.copy(families = emptyList(), latestAt = null,
+                problemFr = "État local indisponible", journalKnown = false))
+        }
+        compose.onAllNodesWithText("Aucune donnée importée").assertCountEquals(0)
+        compose.onNodeWithText("Date des données indisponible").assertExists()
+        compose.runOnIdle { rendered = facts }
         compose.onNodeWithTag("health-sync-advanced").performScrollTo().performClick()
         compose.onNodeWithText("Détails techniques").assertExists()
     }
