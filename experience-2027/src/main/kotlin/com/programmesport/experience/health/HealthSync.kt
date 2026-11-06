@@ -76,7 +76,7 @@ data class SyncFamilyResult(val key: String, val titleFr: String, val latestAt: 
     val authorized: Boolean?, val complete: Boolean, val reasonFr: String? = null, val wanted: Boolean = true)
 data class SyncResultFacts(val sourceFr: String, val latestAt: Long?, val synchronizedAt: Long?,
     val families: List<SyncFamilyResult>, val pending: Int = 0, val problemFr: String? = null,
-    val automatic: Boolean = false, val journalKnown: Boolean = true)
+    val automatic: Boolean = false, val journalKnown: Boolean = true, val reviewSource: String? = null)
 enum class SyncResultState { CURRENT, REVIEW, LATE, STOPPED }
 data class SyncResult(val state: SyncResultState, val tone: SyncTone, val titleFr: String,
     val dataFr: String, val synchronizationFr: String, val action: SyncAction?, val actionFr: String?,

@@ -67,6 +67,7 @@ internal fun healthSyncResultFacts(data: HealthDataStore, snapshot: Snapshot, fa
     val rows = mutableListOf<SyncFamilyResult>()
     var pending = facts.pending
     var reviewWaiting = facts.manualReview
+    var reviewSource = "health_connect_legacy".takeIf { facts.manualReview || facts.pending > 0 }
     val successes = mutableListOf<Long>()
     val errors = mutableListOf<String>()
     var reading = facts.readingNow
@@ -82,6 +83,7 @@ internal fun healthSyncResultFacts(data: HealthDataStore, snapshot: Snapshot, fa
         val sourceDates = dates.filterKeys { it.first == provider }
         if (latest == null && sourceDates.isEmpty() && provider == "samsung_direct" && BackfillChannel.SAMSUNG_DIRECT !in openings.channels) return@forEach
         if (latest == null && sourceDates.isEmpty() && provider == "health_connect" && samsungActive && !facts.autoEnabled &&
+            !facts.manualReview && facts.pending == 0 &&
             BackfillChannel.HEALTH_CONNECT !in openings.channels) return@forEach
         activeSources += name
         if (queue.any { it.problem != null }) errors += "$name : état local indisponible"
@@ -89,6 +91,7 @@ internal fun healthSyncResultFacts(data: HealthDataStore, snapshot: Snapshot, fa
                 com.programmesport.healtharchive.HealthImportStatus.PAUSED)) errors += "$name : synchronisation interrompue"
         val reviews = queue.mapNotNull { it.run }.filter { it.status == com.programmesport.healtharchive.HealthImportStatus.REVIEW }
         reviewWaiting = reviewWaiting || reviews.isNotEmpty()
+        if (reviewSource == null && reviews.isNotEmpty()) reviewSource = provider
         pending += reviews.sumOf { it.records + it.deletions }
         reading = reading || latest?.status == com.programmesport.healtharchive.HealthImportStatus.READING
         val tasks = latest?.tasks.orEmpty().groupBy(::syncTaskType)
@@ -120,7 +123,7 @@ internal fun healthSyncResultFacts(data: HealthDataStore, snapshot: Snapshot, fa
     return facts.copy(openingSync = openings.channels, samsungDirectActive = openings.samsungDirectActive,
         readingNow = reading, manualReview = reviewWaiting, result = SyncResultFacts(activeSources.distinct().joinToString(" · ").ifEmpty { "Health Connect" },
             dates.values.maxOrNull(), successes.maxOrNull(), rows, pending, errors.distinct().joinToString(" ; ").takeIf { it.isNotEmpty() },
-            automatic = openings.channels.isNotEmpty()))
+            automatic = openings.channels.isNotEmpty(), reviewSource = reviewSource))
 }
 
 @Composable internal fun rememberHealthSyncResult(vm: AppModel, snapshot: Snapshot, facts: SyncFacts,

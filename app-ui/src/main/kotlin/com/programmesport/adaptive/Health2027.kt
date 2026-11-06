@@ -726,7 +726,7 @@ private fun SanteHome(env: SanteEnv, openProgress: (() -> Unit)? = null) {
             val sync = HealthSync.scene(facts)
             HealthSyncGlance2027(sync.glance, {
                 if (sync.glance.result?.action == com.programmesport.experience.health.SyncAction.REVIEW &&
-                    facts.result?.sourceFr?.contains("Samsung Health") != true) env.review() else env.sources()
+                    facts.result?.reviewSource == "health_connect_legacy") env.review() else env.sources()
             })
         }
         // Brief daté, au rythme de la journée (WC-G46-HEALTH-01) : lu dans la scène d'accueil, rien de recalculé.

@@ -165,7 +165,13 @@ fun SyncHubScreen(
         }
     }
     val runSync: (com.programmesport.experience.health.SyncAction) -> Unit = { action ->
-        if (action == com.programmesport.experience.health.SyncAction.GRANT) authorizeSource(
+        if (action == com.programmesport.experience.health.SyncAction.REVIEW) when (syncFacts.result?.reviewSource) {
+            "health_connect_legacy" -> onOpenHealthConnect()
+            "health_connect" -> openHealthConnectArchive()
+            "samsung_direct" -> onOpenSamsungHealth?.invoke()
+            else -> onOpenHealthConnect()
+        }
+        else if (action == com.programmesport.experience.health.SyncAction.GRANT) authorizeSource(
             syncFacts.result?.families?.firstOrNull { it.authorized == false }?.key ?: "health_connect")
         else if (syncFacts.result?.sourceFr?.contains("Samsung Health") == true && onOpenSamsungHealth != null) onOpenSamsungHealth()
         else when (action) {
