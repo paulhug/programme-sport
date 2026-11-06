@@ -536,12 +536,21 @@ def _motion_guarded_read(src: KotlinSource, offset: int, tokens: set[str]) -> bo
         condition = re.search(r"\bif\s*\((.*)\)\s*$", header)
         if condition and _positive_motion(condition.group(1), tokens):
             return True
-    line_start, _ = src.line_span(offset)
+    line_start, line_end = src.line_span(offset)
+    prefix = src.code[line_start:offset]
+    if '->' in prefix and _positive_motion(prefix.split('->', 1)[0], tokens):
+        return True
+    previous_start = src.code.rfind('\n', 0, max(0, line_start - 1)) + 1
+    previous_if = re.fullmatch(r'\s*if\s*\((.*)\)\s*', src.code[previous_start:line_start])
+    if previous_if and ';' not in src.code[line_start:line_end] and _positive_motion(previous_if.group(1), tokens):
+        return True
     for condition in re.finditer(r"\bif\s*\(", src.code[line_start:offset]):
         opening = line_start + condition.end() - 1
         close = _matching(src.code, opening)
-        if close < 0 or close >= offset or not _positive_motion(src.code[opening + 1:close], tokens):
+        if close < 0 or not _positive_motion(src.code[opening + 1:close], tokens):
             continue
+        if offset <= close:
+            return True
         # Only the true branch qualifies. Skip balanced calls/lambdas while locating else.
         cursor = close + 1
         while cursor < len(src.code):
@@ -576,6 +585,116 @@ def _motion_owner(src: KotlinSource, offset: int, registry: dict) -> tuple[Funct
     return owner, _motion_tokens(local, registry)
 
 
+def _private_motion_flags(src: KotlinSource, owner: Function, registry: dict) -> set[str]:
+    """A private default-false flag is safe only when every local call gates it."""
+    line_start, _ = src.line_span(owner.decl)
+    if not re.search(r'\bprivate\s*$', src.code[line_start:owner.decl]):
+        return set()
+    if re.search(r'[<>(){}\[\]]', owner.params) or sum(f.name == owner.name for f in src.functions) != 1:
+        return set()  # Complex parameter positions and overloads need a real resolver.
+    parameters = owner.params.split(',')
+    flags = [(match.group(1), index) for index, parameter in enumerate(parameters)
+             for match in [re.search(r'\b(\w+)\s*:\s*Boolean\s*=\s*false\b', parameter)] if match]
+    references = list(re.finditer(r'\b' + re.escape(owner.name) + r'\b', src.code))
+    calls = []
+    for reference in references:
+        if owner.decl <= reference.start() < owner.body_start:
+            continue
+        opening = re.match(r'\s*\(', src.code[reference.end():])
+        if opening is None or (reference.start() > 0 and src.code[reference.start() - 1] in '.:'):
+            return set()  # Unresolved references/receivers can escape this file's proof.
+        call = parse_call(src, reference.start(), owner.name, reference.end() + opening.end() - 1)
+        caller, tokens = _motion_owner(src, reference.start(), registry)
+        if call is None or caller is None or caller.decl == owner.decl:
+            return set()
+        named = False
+        for value in call.args:
+            if value.name is not None:
+                named = True
+            elif named:
+                return set()  # Do not infer omitted defaults from reordered arguments.
+        calls.append((call, tokens))
+    if not calls:
+        return set()
+    return {name for name, index in flags if all(
+        (value := arg(call, name, index)) is None or value.value == 'false' or _positive_motion(value.value, tokens)
+        for call, tokens in calls)}
+
+
+def _frozen_scalar(src: KotlinSource, owner: Function, name: str, tokens: set[str], trail: frozenset[str]) -> bool:
+    """Bounded local scalar copies, never object aliases or arbitrary function results."""
+    if name in trail:
+        return True  # Still check all other leaves of this local clock-state cycle.
+    if len(trail) >= 8:
+        return False
+    body = src.code[owner.body_start:owner.body_end]
+    declarations = list(re.finditer(r'\b(?:val|var)\s+(' + re.escape(name) + r')\b', body))
+    if len(declarations) != 1:
+        return False
+    declared = owner.body_start + declarations[0].start(1)
+    reads = {owner.body_start + match.start() for match in re.finditer(r'\b' + re.escape(name) + r'\b', body)}
+    reads |= {owner.body_start + match.start() + 1 for match in re.finditer(r'\$' + re.escape(name) + r'\b', src.strs[owner.body_start:owner.body_end])}
+    for read in reads - {declared}:
+        if re.match(r'\s*=(?!=)', src.code[read + len(name):]):
+            continue
+        if _motion_guarded_read(src, read, tokens):
+            continue
+        if _safe_clock_effect_key(src, owner, read, tokens, trail | {name}):
+            continue
+        start, end = src.line_span(read)
+        line = src.code[start:end]
+        alias = re.match(r'\s*val\s+(\w+)\s*=\s*(.*)', line)
+        if alias:
+            expression = alias.group(2)
+            calls = re.findall(r'\b(\w+)\s*\(', expression)
+            if any(call not in {'if'} for call in calls) or any(c in expression for c in '{};'):
+                return False
+        else:
+            alias = re.match(r'\s*var\s+(\w+)\s+by\s+remember\([^\n]*\)\s*\{\s*mutableStateOf\(', line)
+            if alias is None:
+                alias = re.match(r'\s*(\w+)\s*=(?!=)\s*' + re.escape(name) + r'\s*$', line)
+        if alias is None or not _frozen_scalar(src, owner, alias.group(1), tokens, trail | {name}):
+            return False
+    return True
+
+
+def _safe_clock_effect_key(src: KotlinSource, owner: Function, offset: int, tokens: set[str], trail: frozenset[str]) -> bool:
+    for effect in re.finditer(r'\bLaunchedEffect\s*\(', src.code[owner.body_start:offset]):
+        start = owner.body_start + effect.start()
+        opening = owner.body_start + effect.end() - 1
+        close = _matching(src.code, opening)
+        if not opening < offset < close:
+            continue
+        call = parse_call(src, start, 'LaunchedEffect', opening)
+        if call is None or call.trailing is None:
+            return False
+        begin, end = call.trailing
+        body = src.code[begin + 1:end]
+        if re.search(r'\+\+|--|\+=|-=|\.[A-Za-z_]\w*\s*=|\b(?:return|throw|try)\b', body):
+            return False
+        for operation in re.finditer(r'(?<![\w.])(?:\w+\.)*(\w+)\s*\(', body):
+            if operation.group(1) != 'if' and not _motion_guarded_read(src, begin + 1 + operation.start(), tokens):
+                return False
+        for assignment in re.finditer(r'(?<![\w.])(\w+)\s*=(?!=)', body):
+            if not _frozen_scalar(src, owner, assignment.group(1), tokens, trail):
+                return False
+        return True
+    return False
+
+
+def _frozen_chained_output(src: KotlinSource, offset: int, owner: Function, registry: dict, tokens: set[str]) -> bool:
+    line_start, _ = src.line_span(offset)
+    binding = re.search(r'\bval\s+(\w+)\s+by\s*(?:\w+\.)*$', src.code[line_start:offset])
+    if binding is None:
+        return False
+    opening = src.code.find('(', offset)
+    close = _matching(src.code, opening)
+    if close < 0 or re.match(r'\s*\.animate(?:Float|Color|Value)\s*\(', src.code[close + 1:]) is None:
+        return False
+    tokens = tokens | _private_motion_flags(src, owner, registry)
+    return _frozen_scalar(src, owner, binding.group(1), tokens, frozenset())
+
+
 def _frozen_transition_children(src: KotlinSource, offset: int, registry: dict) -> bool:
     owner, tokens = _motion_owner(src, offset, registry)
     if owner is None:
@@ -583,7 +702,7 @@ def _frozen_transition_children(src: KotlinSource, offset: int, registry: dict) 
     line_start, _ = src.line_span(offset)
     binding = re.search(r"\bval\s+(\w+)\s*=\s*(?:[\w]+\.)*$", src.code[line_start:offset])
     if binding is None:
-        return False
+        return _frozen_chained_output(src, offset, owner, registry, tokens)
     manager = binding.group(1)
     references = list(re.finditer(r"\b" + re.escape(manager) + r"\b", src.code[offset:owner.body_end]))
     if not references:
@@ -619,7 +738,18 @@ def _frozen_animatable_value(src: KotlinSource, offset: int, registry: dict) -> 
     body = src.code[owner.body_start:owner.body_end]
     if re.search(r"\$" + re.escape(name) + r"\b", src.strs[owner.body_start:owner.body_end]):
         return False
-    if not re.search(r"\bval\s+" + re.escape(name) + r"\s*=\s*[^\n;]*\bAnimatable\s*\(", body):
+    declaration = re.search(r"\bval\s+(" + re.escape(name) + r")\s*=\s*[^\n;]*\bAnimatable\s*\(", body)
+    if declaration is None:
+        return False
+    for reference in re.finditer(r"\b" + re.escape(name) + r"\b", body):
+        if reference.start() == declaration.start(1):
+            continue
+        tail = body[reference.end():]
+        if re.match(r"\s*\.\s*(?:snapTo|animateTo|animateDecay)\s*\(", tail):
+            continue
+        if re.match(r"\s*\.\s*value\b", tail) and _motion_guarded_read(src, owner.body_start + reference.start(), tokens):
+            continue
+        # Aliases, arguments, returns and templates can display another unguarded value.
         return False
     reads = [owner.body_start + item.start() for item in re.finditer(r"\b" + re.escape(name) + r"\s*\.\s*value\b", body)]
     return bool(reads) and all(_motion_guarded_read(src, read, tokens) for read in reads)
@@ -662,7 +792,17 @@ def check_motion(sources: list[KotlinSource], registry: dict) -> list[Finding]:
                     why = ("non conditionnee a `rememberSportMotion()`. Compose applique deja l'echelle "
                            "systeme (« Supprimer les animations ») a cette primitive : l'ecart porte sur la "
                            "regle de Work « un seul interrupteur », pas sur un mouvement force")
-                found.append(finding("motion.ungated", severity, src, start, f"`{name}` {why}."))
+                item = finding("motion.ungated", severity, src, start, f"`{name}` {why}.")
+                if severity == WARNING:
+                    for deferred in registry.get('d56_v2_motion', []):
+                        if (src.path == deferred.get('path') and item.line == deferred.get('line')
+                                and name == deferred.get('primitive')
+                                and hashlib.sha256(src.text.encode('utf-8')).hexdigest() == deferred.get('source_sha256')
+                                and all(deferred.get(key) for key in ('reason', 'basis', 'review_url'))):
+                            item = dataclasses.replace(item, severity=INFO,
+                                message=item.message + ' REPORT : ' + deferred['reason'] + ' ' + deferred['review_url'])
+                            break
+                found.append(item)
     return found
 
 

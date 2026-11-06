@@ -12,6 +12,7 @@ dans tools/v2) : lancer `python3 tools/v2/quality/test_gate.py`.
 from __future__ import annotations
 
 import json
+import hashlib
 import pathlib
 import subprocess
 import sys
@@ -140,6 +141,83 @@ fun DrawScope.Map() {
 
 
 class Motion(unittest.TestCase):
+    def training_source(self):
+        return gate.Tree(gate.ROOT, '72192b95').read(ADAPTIVE + 'Training2027.kt')
+
+    def training_motion(self, text):
+        return gate.run(FakeTree({}), REGISTRY, rules=['motion'], sources=[gate.KotlinSource(ADAPTIVE + 'Training2027.kt', text)])
+
+    def test_private_chained_outputs_are_frozen_at_every_actual_caller_and_visible_leaf(self):
+        self.assertEqual(self.training_motion(self.training_source()), [])
+
+    def test_private_chained_output_rejects_unresolved_or_ungated_callers(self):
+        source = self.training_source()
+        for changed in [source.replace('breathe = breathe && motion', 'breathe = breathe'),
+                        source.replace('private fun TimeRing(', 'fun TimeRing('),
+                        source + '\nval escapedClock = ::TimeRing\n']:
+            found = self.training_motion(changed)
+            self.assertEqual([(f.rule, f.severity) for f in found], [('motion.ungated', 'warning')])
+
+    def test_ambiguous_generic_parameter_positions_cannot_prove_a_private_flag(self):
+        code = '@Composable private fun Clock(data: Map<String, Int>, breathe: Boolean = false) {\n    val pulse by rememberInfiniteTransition().animateFloat(0f, 1f)\n    Canvas { draw(if (breathe) pulse else 0f) }\n}\n@Composable fun Caller(data: Map<String, Int>) {\n    val motion = rememberSportMotion()\n    Clock(data, true)\n}'
+        self.assertEqual(rules_of(run(code, rules=['motion'])), [('motion.ungated', 'warning', 2)])
+
+    def test_an_unbraced_if_cannot_guard_a_second_statement_on_the_next_line(self):
+        code = '@Composable fun A(motion: Boolean) {\n    val progress = remember { Animatable(0f) }\n    LaunchedEffect(Unit) { progress.animateTo(1f) }\n    Canvas {\n        if (motion)\n            draw(0f); draw(progress.value)\n    }\n}'
+        self.assertEqual(rules_of(run(code, rules=['motion'])), [('motion.ungated', 'warning', 3)])
+
+    def test_private_clock_aliases_reject_visible_escapes_and_unknown_effects(self):
+        source = self.training_source()
+        for changed in [source.replace('val inhale = cycle < .4f', 'val inhale = cycle < .4f\n    Canvas { draw(cycle) }'),
+                        source.replace('val lung = if (inhale) cycle / .4f else 1f - (cycle - .4f) / .6f', 'val lung = arbitrary(cycle)'),
+                        source.replace('if (breathe && motion && hapticsOn && seconds != null && seconds > 0 && previousInhale != inhale)', 'if (previousInhale != inhale)'),
+                        source.replace('previousInhale = inhale\n    }', 'externalState = inhale\n    }')]:
+            found = self.training_motion(changed)
+            self.assertEqual([(f.rule, f.severity) for f in found], [('motion.ungated', 'warning')])
+
+    def deferred_sites(self):
+        registry = json.loads(json.dumps(REGISTRY))
+        sources = []
+        registry['d56_v2_motion'] = []
+        tree = gate.Tree(gate.ROOT, '72192b95')
+        for filename, line, primitive in [('Ask2027.kt', 216, 'AnimatedVisibility'), ('Brief2027.kt', 157, 'AnimatedVisibility'), ('Chapters2027.kt', 163, 'AnimatedContent'), ('Surfaces2027.kt', 105, 'AnimatedContent')]:
+            path = ADAPTIVE + filename
+            text = tree.read(path)
+            sources.append(gate.KotlinSource(path, text))
+            registry['d56_v2_motion'].append(dict(path=path, line=line, primitive=primitive,
+                source_sha256=hashlib.sha256(text.encode()).hexdigest(), reason='D-56, V2',
+                basis='Explicit reviewed fixture', review_url='https://github.com/paulhug/programme-sport/pull/285#issuecomment-6693216950'))
+        return registry, sources
+
+    def test_four_exact_reviewed_motion_sites_remain_visible_as_info(self):
+        registry, sources = self.deferred_sites()
+        found = gate.run(FakeTree({}), registry, rules=['motion'], sources=sources)
+        self.assertEqual(len(found), 4)
+        self.assertTrue(all(f.severity == gate.INFO and 'D-56, V2' in f.message and '6693216950' in f.message for f in found))
+
+    def test_motion_deferral_does_not_cover_other_bytes_path_line_or_primitive(self):
+        registry, sources = self.deferred_sites()
+        for index, source in enumerate(sources):
+            for mutation in ['bytes', 'path', 'line', 'primitive']:
+                changed = json.loads(json.dumps(registry))
+                text, path = source.text, source.path
+                if mutation == 'bytes': text += '\n'
+                if mutation == 'path': path += '.other.kt'
+                if mutation == 'line': changed['d56_v2_motion'][index]['line'] += 1
+                if mutation == 'primitive': changed['d56_v2_motion'][index]['primitive'] = 'Crossfade'
+                found = gate.run(FakeTree({}), changed, rules=['motion'], sources=[gate.KotlinSource(path, text)])
+                self.assertEqual(len(found), 1, (source.path, mutation))
+                self.assertEqual(found[0].severity, gate.WARNING, (source.path, mutation))
+
+    def test_native_motion_cannot_be_admitted_even_by_an_exact_motion_entry(self):
+        text = 'fun A(map: Map) { map.easeCamera(target, 300) }'
+        source = gate.KotlinSource(ADAPTIVE + 'Native.kt', text)
+        registry = json.loads(json.dumps(REGISTRY))
+        registry['d56_v2_motion'] = [dict(path=source.path, line=1, primitive='easeCamera',
+            source_sha256=hashlib.sha256(text.encode()).hexdigest(), reason='D-56, V2',
+            basis='Synthetic rejection', review_url='https://github.com/paulhug/programme-sport/pull/285#issuecomment-6693216950')]
+        self.assertEqual(rules_of(gate.run(FakeTree({}), registry, rules=['motion'], sources=[source])), [('motion.ungated', 'error', 1)])
+
     def test_inert_animatable_with_gated_operations_is_not_an_animation(self):
         code = """@Composable fun A() {
     val motion = rememberSportMotion()
@@ -172,6 +250,10 @@ class Motion(unittest.TestCase):
             self.assertEqual(rules_of(run(code, rules=["motion"])), [("motion.ungated", "warning", 2)])
         code = '@Composable fun A(motion: Boolean, other: Other) {\n    val progress = remember { Animatable(0f) }\n    LaunchedEffect(Unit) { other.progress.animateTo(1f) }\n    Canvas { draw(if (motion) progress.value else 0f) }\n}'
         self.assertEqual(rules_of(run(code, rules=["motion"])), [("motion.ungated", "warning", 3)])
+
+    def test_an_animatable_alias_escape_keeps_the_operation_warning(self):
+        code = '@Composable fun A(motion: Boolean) {\n    val progress = remember { Animatable(0f) }\n    val leaked = progress\n    LaunchedEffect(Unit) { progress.animateTo(1f) }\n    Canvas { draw(if (motion) progress.value else 0f); draw(leaked.value) }\n}'
+        self.assertEqual(rules_of(run(code, rules=["motion"])), [("motion.ungated", "warning", 4)])
 
     def test_ungated_compose_animation_is_a_warning(self):
         found = run("@Composable fun A(open: Boolean) {\n    AnimatedVisibility(open) { Text(\"x\") }\n}\n", rules=["motion"])
