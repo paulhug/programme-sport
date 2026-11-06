@@ -140,6 +140,39 @@ fun DrawScope.Map() {
 
 
 class Motion(unittest.TestCase):
+    def test_inert_animatable_with_gated_operations_is_not_an_animation(self):
+        code = """@Composable fun A() {
+    val motion = rememberSportMotion()
+    val opacity = remember { Animatable(0f) }
+    LaunchedEffect(motion) { if (motion) opacity.animateTo(1f) else opacity.snapTo(1f) }
+}"""
+        self.assertEqual(run(code, rules=["motion"]), [])
+
+    def test_transition_children_or_displayed_values_must_be_gated(self):
+        for child, use in [
+            ('val phase by if (motion) t.animateFloat(0f, 1f) else remember { mutableFloatStateOf(0f) }', 'Canvas { draw(phase) }'),
+            ('val phase by t.animateFloat(0f, 1f)', 'val shown = if (motion) phase else 0f\n    Canvas { draw(shown) }'),
+        ]:
+            code = '@Composable fun A(motion: Boolean) {\n    val t = rememberInfiniteTransition()\n    ' + child + '\n    ' + use + '\n}'
+            self.assertEqual(run(code, rules=["motion"]), [])
+
+    def test_an_unused_gate_or_animated_else_does_not_freeze_a_transition(self):
+        for use in ['Canvas { draw(phase) }', 'val shown = if (motion) 0f else phase\n    Canvas { draw(shown) }']:
+            code = '@Composable fun A() {\n    val motion = rememberSportMotion()\n    val t = rememberInfiniteTransition()\n    val phase by t.animateFloat(0f, 1f)\n    ' + use + '\n}'
+            self.assertEqual(rules_of(run(code, rules=["motion"])), [("motion.ungated", "warning", 3)])
+
+    def test_animation_clock_is_not_visual_motion_only_when_every_value_read_is_frozen(self):
+        for shown, expected in [('if (motion) progress.value else 0f', []), ('progress.value', [("motion.ungated", "warning", 4)])]:
+            code = '@Composable fun A() {\n    val motion = rememberForegroundMotion()\n    val progress = remember { Animatable(0f) }\n    LaunchedEffect(Unit) { progress.animateTo(1f); tick() }\n    Canvas { draw(' + shown + ') }\n}'
+            self.assertEqual(rules_of(run(code, rules=["motion"])), expected)
+
+    def test_other_receivers_and_unprotected_interpolation_or_transition_escape_still_warn(self):
+        for tail in ['Text("$phase")', 'register(t)']:
+            code = '@Composable fun A(motion: Boolean) {\n    val t = rememberInfiniteTransition()\n    val phase by t.animateFloat(0f, 1f)\n    val shown = if (motion) phase else 0f\n    Canvas { draw(shown) }\n    ' + tail + '\n}'
+            self.assertEqual(rules_of(run(code, rules=["motion"])), [("motion.ungated", "warning", 2)])
+        code = '@Composable fun A(motion: Boolean, other: Other) {\n    val progress = remember { Animatable(0f) }\n    LaunchedEffect(Unit) { other.progress.animateTo(1f) }\n    Canvas { draw(if (motion) progress.value else 0f) }\n}'
+        self.assertEqual(rules_of(run(code, rules=["motion"])), [("motion.ungated", "warning", 3)])
+
     def test_ungated_compose_animation_is_a_warning(self):
         found = run("@Composable fun A(open: Boolean) {\n    AnimatedVisibility(open) { Text(\"x\") }\n}\n", rules=["motion"])
         self.assertEqual(rules_of(found), [("motion.ungated", "warning", 2)])

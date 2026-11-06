@@ -510,7 +510,7 @@ def check_stick_figures(sources: list[KotlinSource], registry: dict) -> list[Fin
 
 COMPOSE_ANIMATIONS = re.compile(
     r"(?<![\w])(AnimatedVisibility|AnimatedContent|Crossfade|animate\w*AsState|rememberInfiniteTransition"
-    r"|updateTransition|Animatable)\s*\(|\.(animateContentSize|animateTo|animateDecay|animateItem)\s*\(")
+    r"|updateTransition)\s*\(|\.(animateContentSize|animateTo|animateDecay|animateItem)\s*\(")
 NATIVE_ANIMATIONS = re.compile(
     r"\.(easeCamera|animateCamera|flyTo)\s*\(|\b(ObjectAnimator|ValueAnimator|AnimatorSet)\.(?:of\w*)\s*\(|\.animate\(\)")
 
@@ -524,6 +524,105 @@ def _motion_tokens(src: KotlinSource, registry: dict) -> set[str]:
     for m in re.finditer(r"\b(" + registry["motion"]["parameter_pattern"] + r")\s*:\s*Boolean\b", src.code):
         tokens.add(m.group(1))
     return tokens
+
+
+def _positive_motion(condition: str, tokens: set[str]) -> bool:
+    # A gate in an OR, its negation, or an unrelated argument proves nothing.
+    return "||" not in condition and any(term.strip(" ()\t\n") in tokens for term in condition.split("&&"))
+
+
+def _motion_guarded_read(src: KotlinSource, offset: int, tokens: set[str]) -> bool:
+    for header in src.enclosing_block_headers(offset):
+        condition = re.search(r"\bif\s*\((.*)\)\s*$", header)
+        if condition and _positive_motion(condition.group(1), tokens):
+            return True
+    line_start, _ = src.line_span(offset)
+    for condition in re.finditer(r"\bif\s*\(", src.code[line_start:offset]):
+        opening = line_start + condition.end() - 1
+        close = _matching(src.code, opening)
+        if close < 0 or close >= offset or not _positive_motion(src.code[opening + 1:close], tokens):
+            continue
+        # Only the true branch qualifies. Skip balanced calls/lambdas while locating else.
+        cursor = close + 1
+        while cursor < len(src.code):
+            if re.match(r"else\b", src.code[cursor:]):
+                if offset < cursor:
+                    return True
+                break
+            if src.code[cursor] in "([{":
+                end = _matching(src.code, cursor)
+                if end < 0:
+                    break
+                cursor = end + 1
+                continue
+            if src.code[cursor] in ";\n":
+                following = cursor + 1
+                while following < len(src.code) and src.code[following].isspace():
+                    following += 1
+                if not re.match(r"else\b", src.code[following:]):
+                    break
+                cursor = following
+                continue
+            cursor += 1
+    return False
+
+
+def _motion_owner(src: KotlinSource, offset: int, registry: dict) -> tuple[Function | None, set[str]]:
+    owner = src.enclosing_function(offset)
+    if owner is None:
+        return None, set()
+    # A gate declared by another function must not bless this function's values.
+    local = KotlinSource(src.path, owner.params + src.code[owner.body_start:owner.body_end])
+    return owner, _motion_tokens(local, registry)
+
+
+def _frozen_transition_children(src: KotlinSource, offset: int, registry: dict) -> bool:
+    owner, tokens = _motion_owner(src, offset, registry)
+    if owner is None:
+        return False
+    line_start, _ = src.line_span(offset)
+    binding = re.search(r"\bval\s+(\w+)\s*=\s*(?:[\w]+\.)*$", src.code[line_start:offset])
+    if binding is None:
+        return False
+    manager = binding.group(1)
+    references = list(re.finditer(r"\b" + re.escape(manager) + r"\b", src.code[offset:owner.body_end]))
+    if not references:
+        return False
+    for reference in references:
+        use = offset + reference.start()
+        child = re.match(re.escape(manager) + r"\.animate(?:Float|Color|Value)\s*\(", src.code[use:])
+        if child is None:
+            return False
+        if _motion_guarded_read(src, use, tokens):
+            continue
+        start, _ = src.line_span(use)
+        value = re.search(r"\bval\s+(\w+)\s+by\s*$", src.code[start:use])
+        if value is None:
+            return False
+        name = value.group(1)
+        declaration = start + value.start(1)
+        reads = [owner.body_start + item.start() for item in re.finditer(r"\b" + re.escape(name) + r"\b", src.code[owner.body_start:owner.body_end])
+                 if owner.body_start + item.start() != declaration]
+        # Short Kotlin string templates are masked in code, but still display the value.
+        reads += [owner.body_start + item.start() + 1 for item in re.finditer(r"\$" + re.escape(name) + r"\b", src.strs[owner.body_start:owner.body_end])]
+        if not reads or any(not _motion_guarded_read(src, read, tokens) for read in reads):
+            return False
+    return True
+
+
+def _frozen_animatable_value(src: KotlinSource, offset: int, registry: dict) -> bool:
+    owner, tokens = _motion_owner(src, offset, registry)
+    receiver = re.search(r"(?<![\w.])(\w+)\s*$", src.code[:offset])
+    if owner is None or receiver is None:
+        return False
+    name = receiver.group(1)
+    body = src.code[owner.body_start:owner.body_end]
+    if re.search(r"\$" + re.escape(name) + r"\b", src.strs[owner.body_start:owner.body_end]):
+        return False
+    if not re.search(r"\bval\s+" + re.escape(name) + r"\s*=\s*[^\n;]*\bAnimatable\s*\(", body):
+        return False
+    reads = [owner.body_start + item.start() for item in re.finditer(r"\b" + re.escape(name) + r"\s*\.\s*value\b", body)]
+    return bool(reads) and all(_motion_guarded_read(src, read, tokens) for read in reads)
 
 
 def check_motion(sources: list[KotlinSource], registry: dict) -> list[Finding]:
@@ -548,6 +647,13 @@ def check_motion(sources: list[KotlinSource], registry: dict) -> list[Finding]:
                            for h in src.enclosing_block_headers(m.start())
                            for cond in [re.search(r"\bif\s*\((.*)\)\s*$", h)] if cond))
                 if gated:
+                    continue
+                # Constructing Animatable does not animate anything (only its operations do).
+                # A transition/clock is also not visual movement when every output is frozen.
+                if severity == WARNING and (
+                    name == "rememberInfiniteTransition" and _frozen_transition_children(src, m.start(), registry)
+                    or name in {"animateTo", "animateDecay"} and _frozen_animatable_value(src, m.start(), registry)
+                ):
                     continue
                 if severity == ERROR:
                     why = ("animation hors Compose : elle ignore l'echelle d'animation du systeme ; "
