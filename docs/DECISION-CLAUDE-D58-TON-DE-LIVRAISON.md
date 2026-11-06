@@ -56,3 +56,33 @@ Les écrans les plus touchés : Santé (`Health2027`, `HealthHome`, `HealthSync`
 | Nom de séance | « Full Body à la demande · prise de repères » | **« Full Body · premiers repères »**, partout. |
 
 Règle générale pour tout ce qui est une **carte d'accueil** (Jour, Demain, Corps, Santé) : **titre, une ou deux lignes, un bouton.** Le détail vit derrière le bouton. Une phrase identique ne se répète jamais sous plusieurs lignes.
+
+## 6. Outdoor : rideau de la carte, bandeaux, fin et bilan de sortie (captures du propriétaire)
+**Bloquant V1.** Tous ces textes sont toujours au HEAD. Fichiers : `NativeMap.kt` (rideau « Carte et position »), `MapLoadStatus.kt`, `OutdoorLocationControls.kt`, `OutdoorRecordingPanel.kt`, `OutdoorRecordingBinding.kt`, `OutdoorRecording.kt`, `OutdoorRoute.kt`, `Forms.kt:279`. La suppression réutilise l'existant `TraceDeletion` : aucune nouvelle capacité.
+
+### Le rideau de la carte
+| Aujourd'hui | Attendu |
+|---|---|
+| « Carte et position » | **« Carte »** |
+| « Région hors ligne · 0 prête(s) », « Importer une archive régionale », « 64 Mio par archive · 256 Mio et 20 zones partagés… » | Une ligne **« Cartes hors ligne · 2 »**, qui ouvre la gestion ; bouton **« Ajouter une carte hors ligne »**. Pas de tailles ni de quotas. |
+| Bloc « État du fond » (fournisseur, tuiles demandées, reçues, revalidations, file OSM, « ce relevé reste en mémoire ») | **Retiré de l'écran.** C'est un diagnostic, qui va dans Paramètres › Détails techniques. |
+| « Ma position · Localisation inactive » et quatre lignes d'explication | Un interrupteur **« Ma position »** et une ligne : « Utilisée seulement sur ce téléphone. » |
+| Puce « Fonds en ligne » | Retirée : le fond est actif par défaut (D-46), l'interrupteur vit dans Paramètres. |
+| « Couches facultatives » | **« Couches »** |
+| « Hors ligne : tracé et tuiles déjà consultées en cache… », « Point plein : départ / retour », « Fais glisser, pince pour zoomer… » | Retirés. La légende s'affiche sur la carte, en petites icônes, seulement quand un tracé est visible. |
+| « Topo 25 · ouvrir chez IGN ↗ », « Crédits IGN · Géoplateforme ↗ » | Une ligne en bas : **« À propos de la carte »** (crédits et liens). |
+
+### Les bandeaux sur la carte
+| Aujourd'hui | Attendu |
+|---|---|
+| « Fond de repli · réseau désactivé » | Une petite pastille **« Hors ligne »**, seulement quand on est vraiment hors ligne. |
+| « Fond en ligne suspendu : aucune tuile n'est demandée tant que la position peut être révélée… » et « Autoriser les fonds autour de ma position » | **Une seule fois**, une carte courte : « Afficher la carte autour de toi ? Elle se charge depuis internet. » avec **Autoriser** et **Plus tard**. Une fois acceptée, elle ne revient plus. La garantie de confidentialité (D-50) ne change pas. |
+
+### Terminer une sortie
+La boîte « Terminer la sortie ? » propose **trois choix** : **Continuer**, **Terminer** et **Supprimer**. « Supprimer » demande une seule confirmation : « Supprimer cette sortie ? Rien ne sera gardé. » Puis plus rien n'est enregistré et on revient à Explorer. On peut donc jeter un essai ou un départ par erreur sans passer par le journal.
+
+### Le bilan de sortie
+- **Sortie trop courte** (moins d'une minute, ou distance non mesurable) : titre **« Sortie trop courte pour être mesurée »**, la durée (« 41 s »), puis **Supprimer** en bouton principal et **Garder quand même** en secondaire.
+- **Sortie normale** : titre **« Marche · 3,2 km · 42 min »**, une grille de 3 à 4 chiffres (distance, durée, dénivelé, allure), puis **Garder dans mon journal** en bouton principal et **Supprimer** en secondaire. Un lien **Voir la trace**.
+- **Retirés** : « Aucun itinéraire prévu : seules les mesures réellement enregistrées sont conservées », « Temps en déplacement mesuré : intervalles GPS retenus… », « N échantillons exclus du calcul », les doublons « Sortie libre » et « Activité terminée », « Consulter la trace source » et « Trace GPS » (fusionnés dans **Voir la trace**), « Pas encore dans ton journal sportif », « Préparer une autre sortie », « Fermer le bilan » et « Revenir à Outdoor » (un seul **Fermer**).
+- L'avertissement « Vérifie accès, traversées et conditions sur place… » s'affiche **avant le départ**, au tracé d'un itinéraire, pas sur le bilan ni pendant l'enregistrement.
