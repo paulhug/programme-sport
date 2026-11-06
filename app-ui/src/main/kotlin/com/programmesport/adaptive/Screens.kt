@@ -514,18 +514,22 @@ fun Builder(vm: AppModel, state: Snapshot, dismiss: () -> Unit, course: () -> Un
         onDispose { lifecycle.removeObserver(observer) }
     }
     fun load(d: WorkoutDraft) {
-        // Block parameters belong to this open draft, never to its replacement.
-        blockDraftState.removeState("block-composer")
         if (templateId != d.templateId) { supervisedPool = false; indoorBike = false; autonomousSwimmer = false; nonContactCombat = false }
         templateId = d.templateId; templateRevision = d.templateRevision
         name = d.name; calibration = d.calibration; steps = d.steps; selected = d.selected
         search = d.search; sets = d.sets; reps = d.reps; seconds = d.seconds; rest = d.rest
         rir = d.rir; tempo = d.tempo; loadId = d.loadId; kg = d.kg; block = d.block.name; editing = d.editing
-        studioBlocks = d.blocks; grouping = emptyList()
+        studioBlocks = d.blocks
         guided = d.guided; guidedSport = d.guidedSport.name; guidedMinutes = d.guidedMinutes
         guidedRunKind = d.guidedRunKind; guidedEditing = d.guidedEditing
         swimFocus = d.swimFocus; poolLength = d.poolLength
         error = null; failedDraft = null; saveError = null
+    }
+    fun replaceDraft(d: WorkoutDraft) {
+        // Only an explicit replacement discards the unfinished block of the previous draft.
+        blockDraftState.removeState("block-composer")
+        grouping = emptyList()
+        load(d)
     }
     // Studio 2027 : trois lieux (la séance, l'ajout, les modèles), actions principales fixées en bas. Tout l'état
     // ci-dessus reste celui du brouillon canonique : changer de lieu ne remet aucun champ à zéro.
@@ -579,8 +583,8 @@ fun Builder(vm: AppModel, state: Snapshot, dismiss: () -> Unit, course: () -> Un
             OutlinedButton({
                 vm.saveWorkoutTemplate(draft, { error = it }) { saved ->
                     // Typing can continue during disk I/O. Only adopt the identity; never discard newer input.
-                    if (currentDraft() == draft) load(saved)
-                    else { templateId = saved.templateId; templateRevision = saved.templateRevision }
+                    if (currentDraft() == draft) { error = null; failedDraft = null; saveError = null }
+                    templateId = saved.templateId; templateRevision = saved.templateRevision
                     persisted = saved
                 }
             }, Modifier.heightIn(min = 48.dp).testTag("studio-save-model"), enabled = canFinish) { Text(if (templateId == null) "Enregistrer mon modèle" else "Mettre à jour mon modèle") }
@@ -874,7 +878,7 @@ fun Builder(vm: AppModel, state: Snapshot, dismiss: () -> Unit, course: () -> Un
                     Secondary("Nouveau modèle") { if (!busy) replacementDraft = WorkoutDraft() }
                     if (templateId != null || steps.isNotEmpty()) {
                         Secondary("Créer une copie indépendante") {
-                            if (!busy) { load(draft.copy(templateId = null, templateRevision = null, name = name.take(110) + " · copie")); tab = StudioTab.SESSION }
+                            if (!busy) { replaceDraft(draft.copy(templateId = null, templateRevision = null, name = name.take(110) + " · copie")); tab = StudioTab.SESSION }
                         }
                     }
                 }
@@ -885,7 +889,7 @@ fun Builder(vm: AppModel, state: Snapshot, dismiss: () -> Unit, course: () -> Un
         Confirm("Remplacer le brouillon ouvert ?",
             "Les modèles déjà enregistrés et les séances réalisées sont conservés. Les modifications de ce brouillon qui ne sont pas enregistrées dans un modèle seront remplacées.",
             "Remplacer le brouillon", { replacementDraft = null }) {
-            if (!busy) persist(next) { load(next); replacementDraft = null; tab = if (next.steps.isEmpty()) StudioTab.COMPOSE else StudioTab.SESSION }
+            if (!busy) persist(next) { replaceDraft(next); replacementDraft = null; tab = if (next.steps.isEmpty()) StudioTab.COMPOSE else StudioTab.SESSION }
         }
     }
 }

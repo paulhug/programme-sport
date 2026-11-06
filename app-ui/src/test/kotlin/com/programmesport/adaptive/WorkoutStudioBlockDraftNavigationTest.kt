@@ -27,7 +27,11 @@ class WorkoutStudioBlockDraftNavigationTest {
     private fun click(tag: String) = compose.onNodeWithTag(tag).performScrollTo().assertIsDisplayed().performClick()
     private fun field(label: String, value: String) = compose.onNodeWithText(label).performScrollTo().assertIsDisplayed().performTextReplacement(value)
 
-    @Test fun changingStudioTabsKeepsTheUnsubmittedSupersetParameters() {
+    @Test fun changingStudioTabsKeepsTheUnsubmittedSupersetParameters() = exerciseBlockDraftNavigation(false)
+
+    @Test fun savingTheModelKeepsTheUnsubmittedSupersetParametersAcrossTabs() = exerciseBlockDraftNavigation(true)
+
+    private fun exerciseBlockDraftNavigation(saveModel: Boolean) {
         val vm = AppModel(ApplicationProvider.getApplicationContext<Application>())
         models.put("studio-block", vm)
         val draft = WorkoutDraft(name = "SYNTHETIC bloc", steps = listOf(
@@ -51,6 +55,15 @@ class WorkoutStudioBlockDraftNavigationTest {
         field("Passages du superset", "4")
         field("Repos entre exercices du superset (secondes)", "15")
         field("Repos après chaque passage (secondes)", "75")
+        if (saveModel) {
+            val before = compose.repositoryFixture { vm.repo.backup().entries }.count { it.kind == WorkoutStudio.TEMPLATE }
+            compose.awaitOrDump("save command available") { !vm.busy.value }
+            click("studio-save-model")
+            compose.awaitOrDump("actual saved model acknowledged") {
+                !vm.busy.value && compose.repositoryFixture { vm.repo.backup().entries }
+                    .count { it.kind == WorkoutStudio.TEMPLATE } == before + 1
+            }
+        }
         click("studio-tab-MODELS")
         click("studio-tab-SESSION")
         compose.onNodeWithText("Nom du bloc").performScrollTo().assertTextContains("SYNTHETIC alternance")
