@@ -1873,7 +1873,7 @@ fun SportApp(
         "csv-export" ->
             Confirm(
                 "Exporter un CSV non chiffré ?",
-                "Le tableur pourra lire vos données personnelles et de santé sans mot de passe. Choisissez un emplacement privé. La sauvegarde chiffrée du journal exclut les points des traces Outdoor enregistrées ; sauvegardez volontairement chaque trace depuis Outdoor.",
+                "Le tableur pourra lire tes données personnelles et de santé sans mot de passe. Choisis un emplacement privé. La sauvegarde chiffrée du journal exclut les points des traces Outdoor enregistrées ; sauvegarde chaque trace depuis Outdoor.",
                 "Exporter le CSV lisible",
                 { modal = null },
             ) {

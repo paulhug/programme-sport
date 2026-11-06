@@ -28,8 +28,11 @@ private fun interruptionLabel(kind: SessionInterruptionKind)=when(kind) {
     TextButton(onClick={annotate=true},enabled=!busy) { Text("Noter une interruption (facultatif)") }
     TextButton(onClick={timeline=true}) { Text("Chronologie de cette séance") }
     if(annotate)FormDialog("Noter une interruption",{annotate=false}) {
-        Text("Facultatif : cette annotation empêche de confondre une interruption ordinaire avec une cause physiologique. Elle ne valide aucune série.")
+        Text("Choisis ce qui a interrompu ta séance, si tu le souhaites.")
         SessionInterruptionKind.entries.forEach { kind->OutlinedButton(onClick={vm.annotateInterruption(session.id,kind);annotate=false},enabled=!busy,modifier=Modifier.fillMaxWidth()) { Text(interruptionLabel(kind)) } }
+        Disclosure("Comment c’est calculé", "session-interruption-calculation") {
+            Text("Cette note distingue une interruption ordinaire d’une cause physiologique. Elle ne valide aucune série.")
+        }
     }
     if(timeline) {
         val window=LocalContext.current.healthActivity()?.window
@@ -58,30 +61,29 @@ private fun interruptionLabel(kind: SessionInterruptionKind)=when(kind) {
             catch(t: Throwable) {
                 if(ScreenFailures.fatal(t))throw t
                 ensureActive();reading=false
-                error="Sources santé indisponibles ou modifiées pendant la lecture ; le suivi de séance reste conservé dans le journal. Fermez puis rouvrez la chronologie pour réessayer."
+                error="Les données Santé sont indisponibles. Ferme puis rouvre la chronologie."
             }
         }
         FormDialog("Chronologie prévu / réalisé",{timeline=false}) {
-            if(reading) {LinearProgressIndicator(Modifier.fillMaxWidth());Text("Lecture des sources Santé de cette séance…")}
+            if(reading) {LinearProgressIndicator(Modifier.fillMaxWidth());Text("Ouverture de ta chronologie…")}
             error?.let { Text(it) }
             HealthTimelineContent(ActivityTimeline.build(context,observed,Instant.now()))
         }
     }
 }
-@Composable internal fun HealthTimelineContent(timeline: HealthTimeline) {
+@Composable internal fun HealthTimelineContent(timeline: HealthTimeline, showCalculation: Boolean = true) {
     var showPlan by rememberSaveable { mutableStateOf(false) }
     var page by rememberSaveable { mutableIntStateOf(0) }
     val zone=ZoneId.systemDefault()
     SignatureSurface(SignatureTone.CALM) {
         Overline("Chronologie personnelle")
-        Text("Le fil de votre séance", style = MaterialTheme.typography.headlineSmall)
+        Text("Le fil de ta séance", style = MaterialTheme.typography.headlineSmall)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             TimelineNature.entries.filter { nature -> timeline.items.any { it.nature == nature } }.forEach { nature ->
-                val label = when (nature) { TimelineNature.PLANNED -> "Prévu"; TimelineNature.OBSERVED -> "Observé"; TimelineNature.INFERRED -> "Inféré"; TimelineNature.CONFIRMED -> "Confirmé" }
+                val label = when (nature) { TimelineNature.PLANNED -> "Prévu"; TimelineNature.OBSERVED -> "Observé"; TimelineNature.INFERRED -> "Estimé"; TimelineNature.CONFIRMED -> "Confirmé" }
                 Text("$label · ${timeline.items.count { it.nature == nature }}", style = MaterialTheme.typography.labelLarge)
             }
         }
-        Text("Prévu ≠ observé ≠ inféré ≠ confirmé. Une absence de clic ne signifie pas une absence d’effort.",style=MaterialTheme.typography.bodySmall)
     }
     timeline.warnings.forEach { Text(it,style=MaterialTheme.typography.bodySmall) }
     TextButton(onClick={showPlan=!showPlan;page=0}) { Text(if(showPlan)"Voir les événements datés" else "Voir les prescriptions prévues") }
@@ -96,18 +98,26 @@ private fun interruptionLabel(kind: SessionInterruptionKind)=when(kind) {
         Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainer,
             modifier = Modifier.fillMaxWidth().border(1.dp, accent.copy(alpha = .22f), MaterialTheme.shapes.large)) {
             Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(when(row.nature) { TimelineNature.PLANNED->"Prévu";TimelineNature.OBSERVED->"Observé";TimelineNature.INFERRED->"Inféré · ${confidenceLabel(row.confidence)}";TimelineNature.CONFIRMED->"Confirmé par action utilisateur" },style=MaterialTheme.typography.labelLarge, color = accent)
+                Text(when(row.nature) { TimelineNature.PLANNED->"Prévu";TimelineNature.OBSERVED->"Observé";TimelineNature.INFERRED->"Estimé · ${confidenceLabel(row.confidence)}";TimelineNature.CONFIRMED->"Confirmé par toi" },style=MaterialTheme.typography.labelLarge, color = accent)
                 Text(row.label, style = MaterialTheme.typography.titleMedium)
                 row.at?.let { Text(TrustedHealthDisplay.localTime(it.toString(),zone),style=MaterialTheme.typography.bodySmall) }
                 row.end?.let { Text("Jusqu’à ${TrustedHealthDisplay.localTime(it.toString(),zone)}",style=MaterialTheme.typography.bodySmall) }
-        row.quantities.forEach { (metric,value)->Text("${when(metric) { "planned_rest"->"Repos prévu";"observed_interval"->"Intervalle observé";"rest"->"Repos";"sets"->"Séries";"repetitions"->"Répétitions";"load"->"Charge";"pace_low"->"Allure basse prévue";"pace_high"->"Allure haute prévue";"rpe"->"Effort ressenti";else->metricLabel(metric) }} : ${if(value.unit=="s")TrustedHealthDisplay.duration(value.value.toBigDecimal()) else if(value.unit=="s/km")TrustedHealthDisplay.duration(value.value.toBigDecimal())+" / km" else if(value.unit=="count")value.value.replace('.',',') else "${value.value.replace('.',',')} ${value.unit}"}") }
+        row.quantities.forEach { (metric,value)->Text("${when(metric) { "planned_rest"->"Repos prévu";"observed_interval"->"Durée observée";"rest"->"Repos";"sets"->"Séries";"repetitions"->"Répétitions";"load"->"Charge";"pace_low"->"Allure basse prévue";"pace_high"->"Allure haute prévue";"rpe"->"Effort ressenti";else->metricLabel(metric) }} : ${if(value.unit=="s")TrustedHealthDisplay.duration(value.value.toBigDecimal()) else if(value.unit=="s/km")TrustedHealthDisplay.duration(value.value.toBigDecimal())+" / km" else if(value.unit=="count")value.value.replace('.',',') else "${value.value.replace('.',',')} ${value.unit}"}") }
             }
         }
     }
     if(page>0)TextButton(onClick={page--}) { Text("Événements précédents") }
     if((page+1)*30<items.size)TextButton(onClick={page++}) { Text("Événements suivants") }
+    if(showCalculation) HealthTimelineCalculation()
 }
-@Composable internal fun EpisodeProgrammeContext(episode: HealthEpisode) {
+@Composable private fun HealthTimelineCalculation() {
+    Disclosure("Comment c’est calculé", "health-timeline-calculation") {
+        Text("Les éléments prévus, observés, estimés et confirmés restent distincts. Une absence de clic ne signifie pas une absence d’effort.")
+        Text("Si les données Santé sont indisponibles, le suivi de séance reste conservé dans ton journal. Aucun programme n’est associé sans donnée correspondante.")
+    }
+}
+
+@Composable internal fun EpisodeProgrammeContext(episode: HealthEpisode, showCalculation: Boolean = true) {
     val app=LocalContext.current.applicationContext as? SportApplication
     var timelines by remember(episode.id) { mutableStateOf<List<HealthTimeline>>(emptyList()) }
     var status by remember(episode.id) { mutableStateOf<String?>(null) }
@@ -122,11 +132,14 @@ private fun interruptionLabel(kind: SessionInterruptionKind)=when(kind) {
                     .map { ActivityTimeline.build(it,listOf(episode),Instant.now()) }
             }
         } catch(c: CancellationException) { throw c }
-        catch(t: Throwable) { if(ScreenFailures.fatal(t))throw t;status="Contexte du programme indisponible ; aucune association supposée." }
+        catch(t: Throwable) { if(ScreenFailures.fatal(t))throw t;status="La chronologie est indisponible." }
     }
     status?.let { Text(it) }
     if(timelines.isNotEmpty()) {
-        TextButton(onClick={open=!open}) { Text("Programme lié / chronologie · ${timelines.size} contexte(s)") }
-        if(open)timelines.forEach { timeline->HealthTimelineContent(timeline) }
+        TextButton(onClick={open=!open}) { Text("Chronologies de séances · ${timelines.size}") }
+        if(open) {
+            timelines.forEach { timeline->HealthTimelineContent(timeline, showCalculation=false) }
+            if(showCalculation) HealthTimelineCalculation()
+        }
     }
 }

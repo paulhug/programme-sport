@@ -73,7 +73,7 @@ class HealthBackupLaunchFailureTest {
         compose.onNodeWithText("Choisir le fichier").performClick()
     }
     private fun failure()=compose.onNodeWithTag("health-backup-status")
-        .assertTextContains("Le sélecteur de fichier n'a pas pu être ouvert.",substring=true)
+        .assertTextContains("Le fichier n’a pas pu être choisi. Réessaie.",substring=true)
 
     @Test fun unavailableImportPickerReportsFailureAndAllowsAnExplicitRetry() {
         val helper=database()
