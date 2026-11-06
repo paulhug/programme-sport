@@ -46,10 +46,11 @@ class OutdoorMapLocationTest {
         compose.onNodeWithTag("outdoor-live-network-paused").assertDoesNotExist()
         compose.onNodeWithTag("outdoor-layers-button").performClick()
         compose.onNodeWithTag("outdoor-location-activate").performScrollTo().performClick()
-        compose.onNodeWithTag("map-background-switch").performScrollTo().assertIsOn()
+        assertTrue(MapBackgroundPreference(application.getSharedPreferences(MapBackgroundPreference.FILE,android.content.Context.MODE_PRIVATE)).value)
         compose.onNodeWithTag("outdoor-location-stop").performScrollTo().performClick()
+        compose.onNodeWithTag("outdoor-location-detail").performScrollTo().performClick()
         compose.onNodeWithText("Localisation inactive").assertExists()
-        compose.onNodeWithTag("map-background-switch").performScrollTo().assertIsOn()
+        assertTrue(MapBackgroundPreference(application.getSharedPreferences(MapBackgroundPreference.FILE,android.content.Context.MODE_PRIVATE)).value)
         compose.onNodeWithText("Autoriser les fonds IGN / OSM autour de ma position").assertDoesNotExist()
         assertTrue(runBlocking {vm.repo.current()}.none {it.kind in setOf("route","activity","session")})
     }
@@ -75,7 +76,7 @@ class OutdoorMapLocationTest {
     }
 
     @Test fun onlinePreferenceIsIndependentFromGpsAndExternalCentreRequiresAnExplicitAction() {
-        assertTrue(outdoorOnlineAllowed(true,true,false))
+        assertFalse(outdoorOnlineAllowed(true,true,false))
         assertTrue(outdoorOnlineAllowed(true,true,true))
         assertTrue(outdoorOnlineAllowed(true,false,false))
         assertFalse(outdoorOnlineAllowed(false,true,true))
@@ -84,6 +85,7 @@ class OutdoorMapLocationTest {
             NativeRouteMap(point,null,null,false,location=OutdoorLocationState(OutdoorLocationStatus.ACTIVE,
                 OutdoorLocationPermission.APPROXIMATE,fix(accuracy=2000.0)),locationEnabled=enabled,privateViewport=true)
         }}}
+        compose.onNodeWithTag("map-about").performScrollTo().performClick()
         compose.onNodeWithTag("open-topo25").performScrollTo().performClick()
         compose.onNodeWithText("Ouvrir la zone chez IGN ?").assertIsDisplayed()
         compose.onNodeWithText("Rester sur l’appareil").performClick()

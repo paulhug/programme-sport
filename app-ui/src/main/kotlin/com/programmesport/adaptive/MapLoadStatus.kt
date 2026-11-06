@@ -9,25 +9,24 @@ import androidx.compose.ui.unit.dp
 
 /** Loading feedback never grants network access; consent remains owned by the map view. */
 @Composable internal fun MapLoadStatus(online: Boolean, loading: Boolean, failed: Boolean,
-    snapshot: MapLoadSnapshot, provider: TileProvider = TileProvider.IGN, useIgn: (() -> Unit)? = null, retry: () -> Unit) {
+    snapshot: MapLoadSnapshot, provider: TileProvider = TileProvider.IGN, useIgn: (() -> Unit)? = null,
+    networkAvailable:Boolean=true, retry: () -> Unit) {
     val alternativeProvider = provider == TileProvider.OSM || provider == TileProvider.OPEN_FREE_MAP
     val reason = when(snapshot.block) {
         MapTileBlock.RESEAU -> "Connexion au fond de carte impossible."
-        MapTileBlock.TROP_DE_DEMANDES -> "Le serveur limite les demandes (429). Réessaye dans un instant."
+        MapTileBlock.TROP_DE_DEMANDES -> "Le serveur limite les demandes. Réessaie dans un instant."
         MapTileBlock.REFUS_CLIENT -> if(alternativeProvider && snapshot.reason == "403") "Le fond ${provider.label} est refusé. Tu peux essayer le plan IGN."
-            else if(snapshot.reason == "tuile illisible") "Une tuile reçue est illisible."
-            else "Le serveur refuse les tuiles (${snapshot.reason ?: "4xx"})."
-        MapTileBlock.SERVICE -> "Le service cartographique est indisponible (${snapshot.reason ?: "serveur"})."
+            else if(snapshot.reason == "tuile illisible") "Le fond de carte ne peut pas être affiché."
+            else "Le serveur refuse le fond de carte."
+        MapTileBlock.SERVICE -> "Le service cartographique est indisponible."
         else -> null
     }
     val unavailable=failed || reason!=null
     Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {
-        Text(if(!online) "Fond de repli · réseau désactivé" else reason ?: if(unavailable) "Fond de carte indisponible"
+        Text(if(!networkAvailable) "Hors ligne" else if(!online) "Fond de carte désactivé" else reason ?: if(unavailable) "Fond de carte indisponible"
             else "Chargement des détails de la carte…",Modifier.testTag("map-loading-state"),style=MaterialTheme.typography.bodyMedium)
-        if(online && !unavailable && loading)LinearProgressIndicator(Modifier.fillMaxWidth())
-        if(online && snapshot.received>0)Text("${snapshot.received} tuiles reçues · ${snapshot.refused} refus",
-            style=MaterialTheme.typography.bodySmall)
-        if(online && unavailable) {
+        if(online && networkAvailable && !unavailable && loading)LinearProgressIndicator(Modifier.fillMaxWidth())
+        if(online && networkAvailable && unavailable) {
             Text("Le tracé et les éléments locaux restent disponibles.",style=MaterialTheme.typography.bodySmall)
             TextButton(retry,Modifier.testTag("map-retry")) {Text("Réessayer")}
             if (alternativeProvider && snapshot.block == MapTileBlock.REFUS_CLIENT && useIgn != null)

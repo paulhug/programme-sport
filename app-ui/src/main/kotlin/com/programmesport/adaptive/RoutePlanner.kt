@@ -133,7 +133,7 @@ internal fun RoutePlannerScreen(
     LaunchedEffect(outingVisible) { notifyOuting(outingVisible) }
     DisposableEffect(Unit) { onDispose { notifyOuting(false) } }
     androidx.activity.compose.BackHandler(outingVisible) { showingOuting = false }
-    var liveTilesConsent by remember { mutableStateOf(false) }
+    var liveTilesConsent by rememberMapLiveTilesConsent()
     // Stopping GPS doesn't make the retained camera centre public again.
     var privateViewport by remember { mutableStateOf(false) }
     var cameraReadRequest by remember { mutableIntStateOf(0) }
@@ -155,7 +155,7 @@ internal fun RoutePlannerScreen(
     val cameraProblem by vm.outdoorCamera.problem.collectAsStateWithLifecycle()
 
     LaunchedEffect(recordingState.phase) {
-        if(recordingState.phase in setOf(OutdoorRecordingPhase.RECORDING,OutdoorRecordingPhase.PAUSED,OutdoorRecordingPhase.INTERRUPTED)) {privateViewport=true;liveTilesConsent=false}
+        if(recordingState.phase in setOf(OutdoorRecordingPhase.RECORDING,OutdoorRecordingPhase.PAUSED,OutdoorRecordingPhase.INTERRUPTED)) {privateViewport=true}
     }
     var progress by remember(state.selected, visiblePosition, trackingRoute) { mutableStateOf<OutdoorRouteProgress?>(null) }
     LaunchedEffect(state.selected,visiblePosition,trackingRoute) {
@@ -180,7 +180,7 @@ internal fun RoutePlannerScreen(
     LaunchedEffect(state.selected?.id) { if (state.selected != null) pageScroll.animateScrollTo(0) }
     val uiScope = rememberCoroutineScope()
     val outingCommand=rememberOutingCommand(recordingRuntime,
-        onPrivate={privateViewport=true;liveTilesConsent=false;location.stop()},
+        onPrivate={privateViewport=true;location.stop()},
         onFailure={recordingOpenError=it})
     val outingActive=recordingState.phase in setOf(OutdoorRecordingPhase.RECORDING,OutdoorRecordingPhase.PAUSED,OutdoorRecordingPhase.INTERRUPTED)
     val startEntry=com.programmesport.experience.outdoor.OutdoorStart.entry(usableSelection!=null,outingActive || trackingRoute)
@@ -240,8 +240,6 @@ internal fun RoutePlannerScreen(
     val mapNetworkAvailable by rememberMapNetworkAvailability()
     var regionalDownloadOpen by rememberSaveable { mutableStateOf(false) }
     var backgroundCovered by remember { mutableStateOf(false) }
-    var backgroundWarned by rememberSaveable { mutableStateOf(false) }
-    var backgroundWarning by rememberSaveable { mutableStateOf(false) }
     val regionalState by vm.regionalMaps.state.collectAsState()
     val regionalImport = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> uri?.let(vm.regionalMaps::importDocument) }
     var mode by rememberSaveable { mutableStateOf("EASY") }
@@ -450,7 +448,7 @@ internal fun RoutePlannerScreen(
     var consultedTraceIdLocal by remember { mutableStateOf(consultedTraceId) }
     LaunchedEffect(consultedTraceId) {
         consultedTraceIdLocal = consultedTraceId
-        if (consultedTraceId != null) { privateViewport = true; liveTilesConsent = false;showingOuting=false;plannerOpen=false }
+        if (consultedTraceId != null) { privateViewport = true; showingOuting=false;plannerOpen=false }
     }
     var measuredReading by remember { mutableStateOf<MeasuredTrace.Reading?>(null) }
     val liveTraceId = recordingState.metadata?.id?.takeIf {
@@ -465,7 +463,6 @@ internal fun RoutePlannerScreen(
     }
     val openMeasured: (String) -> Unit = { id ->
         privateViewport = true
-        liveTilesConsent = false
         consultedTraceIdLocal = id
         showingOuting=false;plannerOpen=false
         onConsultTrace(id)
@@ -502,7 +499,7 @@ internal fun RoutePlannerScreen(
                     state.selected?.takeIf { it.imported }?.origin ?: origin,
                     state.selected,
                     if (special) venue else null,
-                    online,
+                    outdoorOnlineAllowed(online,retainedPrivateViewport,liveTilesConsent),
                     if (pickOnMap && !outingVisible)
                         { point ->
                             val pending = state.places.getOrNull(pendingIndex)
@@ -536,6 +533,8 @@ internal fun RoutePlannerScreen(
                     // controller cannot supply acquisition timings for another provider session.
                     acquisitionProbe=if(recordingOwnsPosition)null else location.acquisitionProbe,regionalMaps=vm.regionalMaps,
                     onAllowLiveTiles={ online = true },
+                    liveTilesConsentNeeded=online && retainedPrivateViewport && !liveTilesConsent,
+                    onConsentLiveTiles={ liveTilesConsent = true },
                     onDownloadRegion={ bounds ->
                         vm.regionalDownload.prepare(bounds.west, bounds.south, bounds.east, bounds.north)
                         regionalDownloadOpen = true; mapControls.options = true
@@ -552,19 +551,11 @@ internal fun RoutePlannerScreen(
                         recordingBadge?.let { badge -> OutdoorNotice2027(badge.noticeFr, badge.openFr, onAction = { showingOuting = true }) }
                         if(recordingState.phase==OutdoorRecordingPhase.RECORDING) Text("Position de l’enregistrement actif · commandes dans Enregistrement de la sortie.")
                         else OutdoorLocationControls(location.state,location.requested,
-                            onActivate={privateViewport=true;liveTilesConsent=false;location.activate()},
-                            onStop={trackingRoute=false;showingOuting=false;liveTilesConsent=false;location.stop()},
+                            onActivate={privateViewport=true;location.activate()},
+                            onStop={trackingRoute=false;showingOuting=false;location.stop()},
                             onRetry=location.retry,progress=progress,
                             onOpenAppSettings=location.openAppSettings,onOpenLocationSettings=location.openLocationSettings,
-                            settingsError=location.settingsError)
-                        Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                            Text("Fond de carte en ligne", Modifier.weight(1f))
-                            Switch(online, { enabled ->
-                                online = enabled
-                                if (!enabled && !backgroundCovered && !backgroundWarned) { backgroundWarning = true; backgroundWarned = true }
-                            }, Modifier.testTag("map-background-switch"))
-                        }
-                        if (backgroundWarning) Text("Aucune carte téléchargée ici : tu verras un fond vide sans réseau.", Modifier.testTag("map-background-warning"))
+                            settingsError=location.settingsError,compact=true)
                         if (regionalDownloadOpen) RegionalDownloadPanel(regionalState.plan, regionalState.busy,
                             regionalState.publishing, mapNetworkAvailable, vm.regionalDownload::startExplicit,
                             vm.regionalDownload::cancel, { regionalDownloadOpen = false })
@@ -583,7 +574,7 @@ internal fun RoutePlannerScreen(
             outdoorRecordedScene(outdoorInputs,profileCalc.value,recordingState.metadata,line,recordingExperience.measuredM)
         }
         OutdoorOuting2027(scene,
-            onStop = { showingOuting = false; trackingRoute = false; liveTilesConsent = false; location.stop() },
+            onStop = { showingOuting = false; trackingRoute = false;  location.stop() },
             onShowRoute = { showingOuting = false },
             confidence = outdoorReadings.value?.second,
             terrain = terrain,
@@ -592,10 +583,10 @@ internal fun RoutePlannerScreen(
             onRecord={showingOuting=false;plannerOpen=true;outdoorSheet=OutdoorSheet.FULL;startRecordingRequest++},
             recordingControls = if(recordingOpen) ({
                 recordingOpenError?.let { Text(it,Modifier.testTag("recording-command-error"),color=MaterialTheme.colorScheme.error) }
-                OutdoorRecordingPanel(recordingRuntime,state.selected,{privateViewport=true;liveTilesConsent=false;location.stop()},onOpenActivity,
+                OutdoorRecordingPanel(recordingRuntime,state.selected,{privateViewport=true;location.stop()},onOpenActivity,
                     guidanceVibration=snapshot.settings.guidanceVibration,onGuidanceVibration={ on -> vm.run { vm.repo.updateGuidanceSettings(vibration=on) } },
                     guidanceHost={ guidance, route, kind, fix -> OutdoorGuidanceControls2027(guidance,route,kind,fix,vm,snapshot.settings,recordingState.phase==OutdoorRecordingPhase.PAUSED,
-                        onShowMap={trackingRoute=true;showingOuting=true;privateViewport=true;liveTilesConsent=false}) },
+                        onShowMap={trackingRoute=true;showingOuting=true;privateViewport=true}) },
                     onOpenMeasuredTrace=openMeasured,compactOuting=true)
             }) else null,
             map = { m ->
@@ -621,17 +612,17 @@ internal fun RoutePlannerScreen(
                 recordingOpenError?.let { Text(it, Modifier.testTag("recording-open-error"), color = MaterialTheme.colorScheme.error) }
                 OutlinedButton({ universeOpen = true }, Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("outdoor-universe-open")) { Text("Expéditions et carnet") }
                 OutdoorRecordingPanel((androidx.compose.ui.platform.LocalContext.current.applicationContext as SportApplication).outdoorRecording, state.selected,
-                    onPrivateLocation={privateViewport=true;liveTilesConsent=false;location.stop()},onOpenActivity=onOpenActivity,
+                    onPrivateLocation={privateViewport=true;location.stop()},onOpenActivity=onOpenActivity,
                     guidanceVibration=snapshot.settings.guidanceVibration,onGuidanceVibration={ on -> vm.run { vm.repo.updateGuidanceSettings(vibration=on) } },
                     guidanceHost={ guidance, route, kind, fix -> OutdoorGuidanceControls2027(guidance,route,kind,fix,vm,snapshot.settings,recordingState.phase==OutdoorRecordingPhase.PAUSED,
-                        onShowMap={trackingRoute=true;showingOuting=true;privateViewport=true;liveTilesConsent=false}) },
+                        onShowMap={trackingRoute=true;showingOuting=true;privateViewport=true}) },
                     onOpenMeasuredTrace=openMeasured,
                     following=trackingRoute,showEntry=false,
                     startRequest=startRecordingRequest,onStartRequestConsumed={startRecordingRequest=0L},
                     onRecordStarted={showingOuting=true;trackingRoute=recordingRuntime.state.value.metadata?.routeId?.let {it==state.selected?.id}==true},
                     onReturnToOuting={showingOuting=true},
                     onFollowOnly={
-                        trackingRoute=true;showingOuting=true;privateViewport=true;liveTilesConsent=false
+                        trackingRoute=true;showingOuting=true;privateViewport=true
                         if(!location.requested && recordingState.phase!=OutdoorRecordingPhase.RECORDING) location.activate()
                     })
                 visibleMeasuredReading?.takeIf { consultedTraceIdLocal != null }?.let { reading ->
@@ -1379,7 +1370,7 @@ internal fun RoutePlannerScreen(
                 gps=gps,
                 onLocate={
                     if (recordingState.phase == OutdoorRecordingPhase.RECORDING) mapControls.locate()
-                    else if (!location.requested) {privateViewport=true;liveTilesConsent=false;location.activate()}
+                    else if (!location.requested) {privateViewport=true;location.activate()}
                     else mapControls.locate()
                 },
                 attributionFr=mapControls.attribution,
@@ -1666,7 +1657,7 @@ fun RouteSearchStatus(state: PlannerState, onCancel: () -> Unit, onRetry: () -> 
 
 /** D46: map background preference is independent from voluntary GPS activation. */
 internal fun outdoorOnlineAllowed(online:Boolean,privateViewport:Boolean,liveTilesConsent:Boolean):Boolean =
-    online
+    online && (!privateViewport || liveTilesConsent)
 
 /** The dashboard deliberately excludes route geometry. Read only this page and the open expedition. */
 internal suspend fun readOutdoorRoutes(repo: Repository, pageIds: List<String>, referencedIds: Set<String>): List<RunningRoute> =
