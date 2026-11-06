@@ -25,9 +25,9 @@ class SamsungHealthScreenTest {
     @Test fun defaultGpsRequiresExplicitChoiceAndCatalogContainsEnergyScore() {
         compose.setContent { MaterialTheme { SamsungHealthDiagnosticEntry {} } }
         compose.onNode(isToggleable()).performScrollTo().assertIsOff()
-        compose.onNodeWithText("Famille : Séances sportives").performScrollTo().performClick()
-        compose.onNodeWithText("Energy Score").performScrollTo().performClick()
-        compose.onNodeWithText("Famille : Energy Score").assertExists()
+        compose.onNodeWithText("Catégorie : Séances sportives").performScrollTo().performClick()
+        compose.onNodeWithText("Score d’énergie").performScrollTo().performClick()
+        compose.onNodeWithText("Catégorie : Score d’énergie").assertExists()
         compose.onAllNodes(isToggleable()).assertCountEquals(0)
     }
 }
