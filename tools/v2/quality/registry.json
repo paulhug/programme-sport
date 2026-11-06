@@ -1,26 +1,68 @@
 {
   "_comment": "Registre du controle de qualite visuelle V2 (chantier D). Tout ce qui est une DECISION de Work vit ici, pas dans le code du controle : interrupteur de mouvement, composants par generation, composants declares obsoletes, ecrans tenus aux trois etats. Les listes vides le sont volontairement : aucun composant obsolete ni contrat d'etat supplementaire n'est impose. Voir tools/v2/quality/README.md.",
   "work_head_observed": "347fe2cf1407f4879d05d7ddf954473282d6c9a8",
-  "source_roots": ["app-ui/src/main/kotlin"],
-  "asset_roots": ["app-ui/src/main/res", "app-ui/src/main/assets"],
+  "source_roots": [
+    "app-ui/src/main/kotlin"
+  ],
+  "asset_roots": [
+    "app-ui/src/main/res",
+    "app-ui/src/main/assets"
+  ],
   "motion": {
-    "gate_functions": ["rememberSportMotion", "rememberForegroundMotion", "areAnimatorsEnabled"],
+    "gate_functions": [
+      "rememberSportMotion",
+      "rememberForegroundMotion",
+      "areAnimatorsEnabled"
+    ],
     "parameter_pattern": "\\w*[Mm]otion\\w*"
   },
   "generations": {
-    "signature_v2": ["SignatureSurface", "SignatureNavigation", "TodaySignature"],
-    "product": ["ProductHero", "SummaryTile", "ProductChart", "ProductPeriods"],
-    "design_system": ["Overline", "Metric", "SectionHeader", "ListRow", "EmptyState", "GroupDivider"],
-    "containers": ["Panel"]
+    "signature_v2": [
+      "SignatureSurface",
+      "SignatureNavigation",
+      "TodaySignature"
+    ],
+    "product": [
+      "ProductHero",
+      "SummaryTile",
+      "ProductChart",
+      "ProductPeriods"
+    ],
+    "design_system": [
+      "Overline",
+      "Metric",
+      "SectionHeader",
+      "ListRow",
+      "EmptyState",
+      "GroupDivider"
+    ],
+    "containers": [
+      "Panel"
+    ]
   },
   "legacy_components": [],
   "metric_tiles": [
-    {"name": "SummaryTile", "value_param": "value", "value_position": 1, "click_param": "onClick"}
+    {
+      "name": "SummaryTile",
+      "value_param": "value",
+      "value_position": 1,
+      "click_param": "onClick"
+    }
   ],
   "state_evidence": {
-    "loading": ["\\bCircularProgressIndicator\\s*\\(", "\\bLinearProgressIndicator\\s*\\(", "testTag\\(\\s*\"[^\"]*-loading\"\\s*\\)"],
-    "empty": ["\\bEmptyState\\s*\\(", "testTag\\(\\s*\"[^\"]*-empty\"\\s*\\)"],
-    "error": ["testTag\\(\\s*\"[^\"]*-error\"\\s*\\)", "\\bErrorState\\s*\\("]
+    "loading": [
+      "\\bCircularProgressIndicator\\s*\\(",
+      "\\bLinearProgressIndicator\\s*\\(",
+      "testTag\\(\\s*\"[^\"]*-loading\"\\s*\\)"
+    ],
+    "empty": [
+      "\\bEmptyState\\s*\\(",
+      "testTag\\(\\s*\"[^\"]*-empty\"\\s*\\)"
+    ],
+    "error": [
+      "testTag\\(\\s*\"[^\"]*-error\"\\s*\\)",
+      "\\bErrorState\\s*\\("
+    ]
   },
   "screens_with_states": [],
   "beta_deferred_selected_source": {
@@ -29,5 +71,43 @@
     "line": 542,
     "reason": "Réserve accessibilité non bloquante reportée après la bêta : la pastille déjà sélectionnée annonce une action redondante sans effet. Les autres sources restent ouvrables. Aucun défaut produit corrigé par cette admission.",
     "basis": "Priorité propriétaire pré-bêta : conserver le code Experience approuvé et reporter le perfectionnement non bloquant. Décision technique Codex, pas un nouveau visa Claude."
-  }
+  },
+  "d56_v2_motion": [
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/Ask2027.kt",
+      "source_sha256": "08eaddb65b9f20e9c66f6a4ec5581051bac09ad1435216da76883e8770ca5723",
+      "line": 216,
+      "primitive": "AnimatedVisibility",
+      "reason": "D-56, V2 : transition Compose déjà soumise au réglage système ; seul l’appel explicite à l’interrupteur commun est différé.",
+      "basis": "Décision explicite de Claude : conserver la source 721 et nommer ces quatre exceptions, sans modifier le code de production.",
+      "review_url": "https://github.com/paulhug/programme-sport/pull/285#issuecomment-6693216950"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/Brief2027.kt",
+      "source_sha256": "c79a0ced5b7ef546f61d355f6ef14266bbc8b9b7605731ebaef73b1c40bd1d02",
+      "line": 157,
+      "primitive": "AnimatedVisibility",
+      "reason": "D-56, V2 : transition Compose déjà soumise au réglage système ; seul l’appel explicite à l’interrupteur commun est différé.",
+      "basis": "Décision explicite de Claude : conserver la source 721 et nommer ces quatre exceptions, sans modifier le code de production.",
+      "review_url": "https://github.com/paulhug/programme-sport/pull/285#issuecomment-6693216950"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/Chapters2027.kt",
+      "source_sha256": "eda919dea9550175aa2561fab6b5969c6c9cde95301bf4582612dfbed2ec066e",
+      "line": 163,
+      "primitive": "AnimatedContent",
+      "reason": "D-56, V2 : transition Compose déjà soumise au réglage système ; seul l’appel explicite à l’interrupteur commun est différé.",
+      "basis": "Décision explicite de Claude : conserver la source 721 et nommer ces quatre exceptions, sans modifier le code de production.",
+      "review_url": "https://github.com/paulhug/programme-sport/pull/285#issuecomment-6693216950"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/Surfaces2027.kt",
+      "source_sha256": "d17509bebbf9202fc6be7a0a0b35a26cb1baeabf32c38a816d3ea1bde56807ba",
+      "line": 105,
+      "primitive": "AnimatedContent",
+      "reason": "D-56, V2 : transition Compose déjà soumise au réglage système ; seul l’appel explicite à l’interrupteur commun est différé.",
+      "basis": "Décision explicite de Claude : conserver la source 721 et nommer ces quatre exceptions, sans modifier le code de production.",
+      "review_url": "https://github.com/paulhug/programme-sport/pull/285#issuecomment-6693216950"
+    }
+  ]
 }
