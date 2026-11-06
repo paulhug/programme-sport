@@ -66,16 +66,17 @@ class HealthAutoReader(
                         ),
                     )
             }
-            suspend fun check(): HealthAccess {
+            fun ensureGeneration() {
                 val current = store.load()
                 if (current.generation != generation || !current.config.enabled)
                     throw CancellationException("Consent changed")
+            }
+            suspend fun check(): HealthAccess {
+                ensureGeneration()
                 val access = gateway.access()
                 // Access inspection can suspend while consent/configuration changes.
                 // Revalidate its generation before this result may authorize a checkpoint write.
-                val afterAccess = store.load()
-                if (afterAccess.generation != generation || !afterAccess.config.enabled)
-                    throw CancellationException("Consent changed")
+                ensureGeneration()
                 if (access.availability != HealthAvailability.AVAILABLE)
                     throw HealthServiceUnavailable()
                 if (
@@ -178,7 +179,10 @@ class HealthAutoReader(
                 update(HealthAutoStatus.PERMISSION_REQUIRED)
                 // A revoked category's unconfirmed data is removed; confirmed history stays local.
                 try {
+                    ensureGeneration()
                     val access = gateway.access()
+                    // Recovery must not clear another configuration’s pending preview.
+                    ensureGeneration()
                     if (access.availability != HealthAvailability.AVAILABLE) {
                         update(HealthAutoStatus.UNAVAILABLE)
                         return HealthAutoResult.RETRY

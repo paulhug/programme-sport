@@ -94,6 +94,44 @@ class HealthAutoReaderTest {
         } finally { releaseAccess.complete(Unit); job.cancelAndJoin() }
     }
 
+    @Test
+    fun consentChangedDuringPermissionRecoveryCannotDeleteTheNewGenerationsPreview() = runBlocking {
+        val g = Gateway()
+        val a = AutoStore(config())
+        val p = Pending()
+        val gate = Mutex()
+        val r = reader(g, a, p, gate)
+        assertEquals(HealthAutoResult.DONE, r.run("enabled-1", false, now, "UTC"))
+        val preview = p.value
+        val recoveryEntered = CompletableDeferred<Unit>()
+        val releaseRecovery = CompletableDeferred<Unit>()
+        g.access = HealthAccess(HealthAvailability.AVAILABLE)
+        var calls = 0
+        g.onAccess = {
+            if (++calls == 2) {
+                recoveryEntered.complete(Unit)
+                releaseRecovery.await()
+            }
+        }
+        var cancelled = false
+        val job = launch {
+            try { r.run("enabled-1", false, now + 1000, "UTC") }
+            catch (_: CancellationException) { cancelled = true }
+        }
+        try {
+            withTimeout(5_000) { recoveryEntered.await() }
+            // Configuration can change while an automatic worker inspects Android permissions.
+            a.value = config().copy(generation = "enabled-2")
+            releaseRecovery.complete(Unit)
+            withTimeout(5_000) { job.join() }
+            assertEquals("The new generation keeps its unconfirmed preview", preview, p.value)
+            assertTrue("The retired permission recovery must propagate cancellation", cancelled)
+            assertEquals("enabled-2", a.value.generation)
+            assertFalse(gate.isLocked)
+            assertEquals(1, g.reads)
+        } finally { releaseRecovery.complete(Unit); job.cancelAndJoin() }
+    }
+
     private val now = Instant.parse("2026-09-16T12:00:00Z").toEpochMilli()
     private val category = HealthCategory.WEIGHT
     private val record =
