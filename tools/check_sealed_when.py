@@ -224,14 +224,36 @@ def enum_families(paths) -> dict[str, set[str]]:
     return collapse(families)
 
 
-BARE_LABEL_LINE_RE = re.compile(r"^\s*(?:[A-Za-z_][A-Za-z0-9_.]*\s*,\s*)+$")
+TYPE_PATH = r"[A-Za-z_][A-Za-z0-9_]*(?:\s*\.\s*[A-Za-z_][A-Za-z0-9_]*)*"
+LABEL_ATOM = rf"(?:is\s+)?{TYPE_PATH}(?:\s*<[^<>]*>)?"
+LABEL_SUFFIX_RE = re.compile(rf"(?<![A-Za-z0-9_.])(?:{LABEL_ATOM}\s*,\s*)*{LABEL_ATOM}\s*$")
+TYPE_LABEL_RE = re.compile(rf"(?:\bis\s+)?({TYPE_PATH})(?:\s*<[^<>]*>)?")
+
+
+def sealed_labels(conditions: str, families: dict[str, set[str]]) -> dict[str, set[str]]:
+    """Keep a qualified branch in its own family, including singleton objects."""
+    covered: dict[str, set[str]] = {}
+    for label in TYPE_LABEL_RE.findall(conditions):
+        parts = re.split(r"\s*\.\s*", label)
+        member = parts[-1]
+        if len(parts) > 1 and parts[-2] in families:
+            owner = parts[-2]
+            if member in families[owner]:
+                covered.setdefault(owner, set()).add(member)
+            continue
+        owners = [name for name, members in families.items() if member in members]
+        if len(owners) == 1:
+            covered.setdefault(owners[0], set()).add(member)
+        elif owners:
+            AMBIGUOUS.add(member)
+    return covered
 
 
 def label_lines(segment: str) -> str:
     """L'etiquette d'une branche, une ou plusieurs lignes.
 
-    La derniere ligne porte l'etiquette qui precede le `->`. Kotlin accepte aussi plusieurs
-    etiquettes pour un meme corps, plusieurs pouvant partager une ligne :
+    Le suffixe syntaxique precedant `->` porte les etiquettes ; le corps precedent peut
+    partager la meme ligne. Kotlin accepte aussi plusieurs etiquettes pour un meme corps :
 
         PlanEditKind.ADD, PlanEditKind.DELETE,
         PlanEditKind.REPLACE -> { ... }
@@ -239,13 +261,10 @@ def label_lines(segment: str) -> str:
     Ne lire que la derniere ligne faisait alors passer `ADD` pour manquante, et le controle
     signalait comme incomplet un `when` que le compilateur accepte.
     """
-    lines = segment.split("\n")
-    kept = [lines[-1]]
-    for line in reversed(lines[:-1]):
-        if not BARE_LABEL_LINE_RE.match(line):
-            break
-        kept.append(line)
-    return "\n".join(reversed(kept))
+    # A previous body can share this line ("A -> value; B -> value"). Only
+    # the trailing label grammar belongs to the arrow, never that body's types.
+    match = LABEL_SUFFIX_RE.search(segment)
+    return match.group(0) if match else ""
 
 
 def branch_conditions(block: str) -> str:
@@ -323,10 +342,11 @@ def main() -> int:
         with open(path, encoding="utf-8") as handle:
             code = strip_comments_and_strings(handle.read())
         for position, block in when_blocks(code):
-            if ELSE_RE.search(block):
+            conditions = branch_conditions(block)
+            if re.search(r"(?m)^\s*else\s*$", conditions):
                 continue
             enum_labels: dict[str, set[str]] = {}
-            for holder, value in ENUM_LABEL_RE.findall(branch_conditions(block)):
+            for holder, value in ENUM_LABEL_RE.findall(conditions):
                 enum_labels.setdefault(holder, set()).add(value)
             for family, values in enums.items():
                 covered = enum_labels.get(family, set()) & values
@@ -342,14 +362,12 @@ def main() -> int:
                             sorted(missing),
                         )
                     )
-            labels = set(IS_LABEL_RE.findall(block))
-            if not labels:
-                continue
+            labels = sealed_labels(conditions, families)
             for family, members in families.items():
-                covered = labels & members
+                covered = labels.get(family, set())
                 if len(covered) < 2:
                     continue
-                missing = members - labels
+                missing = members - covered
                 if missing:
                     findings.append(
                         (
