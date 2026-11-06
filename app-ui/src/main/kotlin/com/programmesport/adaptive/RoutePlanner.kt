@@ -1077,26 +1077,12 @@ internal fun RoutePlannerScreen(
                 }
                 if (origin != null) {
                     Secondary("Conserver ce départ sur l’appareil") {
-                        vm.save(
-                            "settings",
-                            "preferences",
-                            Codec.json.encodeToString(
-                                snapshot.settings.copy(
-                                    departure = origin,
-                                    departureLabel = startLabel,
-                                )
-                            ),
-                        )
+                        val label = startLabel
+                        vm.updateSettings { copy(departure = origin, departureLabel = label) }
                     }
                     if (snapshot.settings.departure != null)
                         TextButton({
-                            vm.save(
-                                "settings",
-                                "preferences",
-                                Codec.json.encodeToString(
-                                    snapshot.settings.copy(departure = null, departureLabel = null)
-                                ),
-                            )
+                            vm.updateSettings { copy(departure = null, departureLabel = null) }
                         }) {
                             Text("Oublier le départ mémorisé")
                         }

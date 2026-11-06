@@ -1976,7 +1976,14 @@ fun SportApp(
             }
         "settings" ->
             SettingsForm(state.settings, { modal = null }) { s ->
-                vm.save("settings", "preferences", Codec.json.encodeToString(s)) { modal = null }
+                vm.run {
+                    vm.repo.updateSettings { current ->
+                        current.copy(theme = s.theme, interfaceLevel = s.interfaceLevel,
+                            easyPace = s.easyPace, keepScreen = s.keepScreen, availability = s.availability)
+                    }
+                    vm.message.value = "Enregistré sur cet appareil"
+                    modal = null
+                }
             }
         "calibration" ->
             if (detailId == null && chosenPlan == null) {

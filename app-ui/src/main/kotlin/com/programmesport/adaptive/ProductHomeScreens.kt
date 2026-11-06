@@ -113,8 +113,9 @@ internal fun TrainingDestination(title: String, subtitle: String, icon: androidx
             val enabled = id in state.settings.homeSections
             Row {
                 Checkbox(enabled, { checked ->
-                    val sections = if (checked) (state.settings.homeSections + id).distinct() else state.settings.homeSections - id
-                    vm.save("settings", "preferences", Codec.json.encodeToString(state.settings.copy(homeSections = sections)))
+                    vm.updateSettings {
+                        copy(homeSections = if (checked) (homeSections + id).distinct() else homeSections - id)
+                    }
                 })
                 Text(label, Modifier.padding(top = 12.dp))
             }
