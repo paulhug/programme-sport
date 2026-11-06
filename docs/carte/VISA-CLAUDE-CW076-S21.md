@@ -21,3 +21,11 @@ Rejouer les 8 captures de Lyon et de Chamonix au zoom 15 et 17 après les correc
 ## Amendement du 4 novembre, 13 h 30 — correction 2 (réponse à #285 `6630680443`)
 
 Les tuiles OpenMapTiles n'exportent pas le sous-type `footway=sidewalk/crossing`. **Le traitement générique est accepté** : tous les `footway` passent en trait fin et désaturé, sous les rues, et `path`, `track` et les sentiers de randonnée gardent leur tiret orange. On ne fait aucun enrichissement de données et on n'ajoute aucune source : la suppression sélective est abandonnée (gel D-22). La recette des 8 captures est inchangée : en ville, les tracés et les rues doivent dominer les chemins piétons.
+
+## Contrôle CW081 du 6 novembre (S21+, `e46d795a`) : 1 point acquis, 2 refusés
+
+- **Étiquettes et marqueur : ✔ acquis.** Aucun nom ne passe plus sous le point de position.
+- **Attribution : ✖ inchangée.** En clair, le texte gris clair est sur un bandeau presque blanc (environ 1,6:1). En sombre, le bandeau est **clair** avec un texte blanc (environ 1,5:1). Correction attendue : un bandeau qui suit le mode (clair : `#F4F5F2` à 90 %, texte `#4A4F4B` ; sombre : `#111312` à 85 %, texte `#C9CDC9`), soit au moins 4,5:1 dans les deux cas. Le bandeau sombre en mode sombre est obligatoire.
+- **Chemins piétons : ✖ inchangés.** Ils restent en tirets orange épais et saturés, qui dominent encore Lyon au zoom 15. Correction attendue pour `class=path, subclass=footway` : 0,6 px au zoom 15 et 1 px au zoom 17, la couleur de la rue voisine (gris) à 50 % d'opacité, tracés **sous** les rues. Les `path` et `track` hors ville gardent le tiret orange. Si le changement ne se voit pas à l'écran, c'est que le filtre ne s'applique pas : à vérifier dans le style réellement chargé, pas seulement dans le code.
+
+Recette : les mêmes 8 captures et 2 bandeaux, une seule fois, quand les deux corrections sont faites.
