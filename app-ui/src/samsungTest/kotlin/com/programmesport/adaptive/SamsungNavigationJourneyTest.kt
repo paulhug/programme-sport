@@ -107,7 +107,7 @@ class SamsungNavigationJourneyTest {
         // before constructing the SDK transport or requesting any health data.
         reachable("Du (AAAA-MM-JJ)").performTextReplacement("invalid-test-date")
         reachable("Lire une page").performTouchInput { click() }
-        compose.onNodeWithText("Lecture ou archive indisponible.", substring = true).assertExists()
+        compose.onNodeWithText("Lecture indisponible. Vérifie les dates, les autorisations et Samsung Health.", substring = true).assertExists()
         reachable("Lire une page").assertIsEnabled()
         reachable("Retour").performClick()
         compose.waitUntil(10_000) { compose.onAllNodesWithText("Détail des imports").fetchSemanticsNodes().isNotEmpty() }
