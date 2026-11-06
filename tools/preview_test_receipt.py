@@ -25,6 +25,12 @@ D51_TESTS = (
 
 
 
+D51_RAW_SHA256 = {
+    'observation': '5ade81e281bb83af3caf87d33e8e641128f0babf833d9050561a85c9c689ceef',
+    'log': 'c308c61ad4ab7cf8a7013e8c61ff22eef23b6970e67adda2ce1bfe47c31824f5',
+}
+
+
 def validate(data, env):
     if data.get('scope') != 'full':
         raise ValueError('Diagnostic evidence cannot authorize signing')
@@ -122,8 +128,8 @@ def reuse_report(review, delta, env):
     helper validates the separate original Full, Samsung-only CI delta and consumer.
     No local report is exported through export_report or assigned CI run IDs.
     """
-    if not isinstance(review, dict) or review.get('status') != 'APPROVED_WITH_CONDITIONS' or review.get('scope') != 'FINAL_PRIVATE_DELIVERY':
-        raise ValueError('D56 conditional review required')
+    if not isinstance(review, dict) or review.get('status') != 'APPROVED_WITH_CONDITIONS' or review.get('scope') != 'PREVIEW_ACCEPTANCE_BUILD':
+        raise ValueError('D56 conditional recipe-build review required')
     conditions = review.get('delivery_conditions')
     if (not isinstance(conditions, list) or not conditions or not isinstance(conditions[0], dict) or
             conditions[0].get('condition') != 'full_once_on_reviewed_source' or conditions[0].get('status') != 'PASSED'):
@@ -143,6 +149,8 @@ def reuse_report(review, delta, env):
     required_hashes = ('observation','log') if cancelled_d51 else ('observation','summary')
     if not isinstance(hashes, dict) or set(hashes) != set(required_hashes) or any(not isinstance(hashes.get(k), str) or not re.fullmatch('[0-9a-f]{64}', hashes[k]) for k in required_hashes):
         raise ValueError('Original raw observation and summary/log hashes required')
+    if cancelled_d51 and hashes != D51_RAW_SHA256:
+        raise ValueError('Only the unique observed source721 failed Full is admissible')
     _reuse_counts(full, MODULES, cancelled_d51=cancelled_d51)
     if not cancelled_d51:
         _reuse_observation(full.get('observation'), source, None, None, ('full',), local=True)

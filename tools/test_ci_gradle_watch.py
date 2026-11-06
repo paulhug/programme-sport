@@ -182,7 +182,7 @@ class D56ReceiptReuseTests(unittest.TestCase):
                    'sdkMode':'withoutSamsung','runId':None,'runAttempt':None,'tests':9,
                    'modules':{m:dict(tests=1,failures=0,errors=0,skipped=0) for m in MODULES},
                    'observation':observed,'rawSha256':{'observation':'c'*64,'summary':'d'*64}}
-        self.review={'status':'APPROVED_WITH_CONDITIONS','scope':'FINAL_PRIVATE_DELIVERY',
+        self.review={'status':'APPROVED_WITH_CONDITIONS','scope':'PREVIEW_ACCEPTANCE_BUILD',
                      'reviewed_source_sha':'a'*40,'delivery_conditions':[
                          {'condition':'full_once_on_reviewed_source','status':'PASSED','evidence':self.full}]}
         self.delta={'origin':'github-actions','scope':'samsung-delta','sourceCommit':'b'*40,
@@ -266,8 +266,8 @@ class D56ReceiptReuseTests(unittest.TestCase):
         review['reviewed_source_sha']=source
         full=review['delivery_conditions'][0]['evidence']
         full['sourceCommit']=source
-        # Counts match the completed original nine-module XML aggregate; hashes/time
-        # remain synthetic, so this fixture is never a received operator attestation.
+        # Counts and checksum pins match the unique original run. Other fixture values
+        # remain synthetic; this is never a received operator attestation.
         totals={'domain-model':121,'engine-core':2606,'content':6,'experience-2027':634,
                 'exercise-visual-2027':178,'editorial-2027':40,'connectors':214,'data-local':46,'app-ui':2776}
         full['modules']={name:dict(tests=count,failures=3 if name=='app-ui' else 0,errors=0,skipped=0)
@@ -282,7 +282,8 @@ class D56ReceiptReuseTests(unittest.TestCase):
         full['observation'].update(gateComplete=False,cause='assertion-failure',exitCode=1,
             firstFailure={'kind':'end','test':full['nonblockingFailures'][0]['test'],'result':'FAILURE',
                           'exceptions':['java.lang.AssertionError'],'task':':app-ui:testDebugUnitTest','time':0})
-        full['rawSha256']={'observation':'c'*64,'log':'e'*64}
+        full['rawSha256']={'observation':'5ade81e281bb83af3caf87d33e8e641128f0babf833d9050561a85c9c689ceef',
+                          'log':'c308c61ad4ab7cf8a7013e8c61ff22eef23b6970e67adda2ce1bfe47c31824f5'}
         return review
 
     def test_exact_cancelled_d51_expectations_are_admitted_without_turning_the_raw_full_green(self):
@@ -336,6 +337,16 @@ class D56ReceiptReuseTests(unittest.TestCase):
             report=json.loads((root/'build/beta/test-summary.json').read_text())
             self.assertEqual(review['delivery_conditions'][0]['evidence'],report['fullLocal'])
             self.assertEqual(review,json.loads(path.read_text()))
+
+
+    def test_recipe_scope_never_accepts_a_final_delivery_review_or_another_full_run(self):
+        review=self.cancelled_d51_review()
+        review['scope']='FINAL_PRIVATE_DELIVERY'
+        with self.assertRaises(ValueError): receipts.reuse_report(review,self.delta,self.env)
+        for name in ('observation','log'):
+            review=self.cancelled_d51_review()
+            review['delivery_conditions'][0]['evidence']['rawSha256'][name]='f'*64
+            with self.subTest(hash=name),self.assertRaises(ValueError): receipts.reuse_report(review,self.delta,self.env)
 
 
 if __name__=='__main__': unittest.main()
