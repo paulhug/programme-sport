@@ -8,6 +8,9 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -468,71 +471,82 @@ private fun RegionStoryHost(world: SelfWorld, id: String, cache: MutableMap<Stri
         ambitions, ambitionId, openAmbition)
 }
 
-/** L'histoire d'une région, de ses muscles à la vie sportive. Chaque ligne s'ouvre ; le retour ramène ici. */
+/** L'histoire d'une région, composée seulement pour les lignes visibles. */
 @Composable
 private fun RegionSheet(story: RegionStory?, knownName: String, error: String?, dismiss: () -> Unit, act: (AskAction) -> Unit, openPlan: (String) -> Unit,
     ambitions: BodyAmbitionState, ambitionId: String?, openAmbition: (String) -> Unit) {
     val colors = MaterialTheme.colorScheme
-    val motion = rememberSportMotion()
-    val detailAlpha by animateFloatAsState(if (story == null) 0f else 1f,
-        animationSpec = tween(if (motion) 150 else 0), label = "body-region-detail-fade")
+    val ask = LocalAsk.current
     ModalBottomSheet(onDismissRequest = dismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), modifier = Modifier.testTag("region-sheet")) {
-        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 28.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            Column(Modifier.semantics(mergeDescendants = true) { heading() }) {
-                Text("RÉGION", style = SportType.overline, color = colors.onSurfaceVariant)
-                Text(story?.nameFr ?: knownName, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.testTag("region-title"))
-                if (story != null) Text(story.exposureFr, style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant, modifier = Modifier.testTag("region-exposure"))
+        LazyColumn(Modifier.fillMaxWidth().testTag("region-history"),
+            contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 28.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            item(key = "title") {
+                Column(Modifier.semantics(mergeDescendants = true) { heading() }) {
+                    Text("RÉGION", style = SportType.overline, color = colors.onSurfaceVariant)
+                    Text(story?.nameFr ?: knownName, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.testTag("region-title"))
+                    if (story != null) Text(story.exposureFr, style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant, modifier = Modifier.testTag("region-exposure"))
+                }
             }
-            if (story == null) Text(error ?: "Lecture de l’histoire de cette région…",
-                modifier = Modifier.testTag("region-reading"))
-            else Column(Modifier.graphicsLayer { alpha = detailAlpha }, verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            BodyAmbitionRegion(ambitions, story.id, ambitionId, openAmbition)
-            LocalAsk.current?.let { ask ->
-                story.exercises.firstOrNull()?.let { e -> TextButton({ ask(SelfNode.Exercise(e.id)) }) { Text("✦ Demander à propos de ${e.nameFr}") } }
-            }
-            Section("EXERCICES DU JOURNAL", story.exercises.isEmpty(), "Aucun exercice enregistré ne sollicite cette région.") {
-                story.exercises.forEach { e ->
-                    StoryRow(e.nameFr, listOfNotNull("${e.roleFr} · ${e.lastFr}", e.bestFr).joinToString("\n"), e.change?.let { "${it.symbolFr} ${it.labelFr}" }, "region-exercise-${e.id}") {
-                        act(AskAction.Open(SelfNode.Exercise(e.id)))
+            if (story == null) item(key = "reading") {
+                Text(error ?: "Lecture de l’histoire de cette région…", modifier = Modifier.testTag("region-reading"))
+            } else {
+                // Known facts are readable immediately; the sheet already supplies its opening motion.
+                item(key = "ambition") { BodyAmbitionRegion(ambitions, story.id, ambitionId, openAmbition) }
+                if (ask != null) story.exercises.firstOrNull()?.let { e ->
+                    item(key = "ask") { TextButton({ ask(SelfNode.Exercise(e.id)) }) { Text("✦ Demander à propos de ${e.nameFr}") } }
+                }
+                regionSection("EXERCICES DU JOURNAL", story.exercises.isEmpty(), "Aucun exercice enregistré ne sollicite cette région.") {
+                    items(story.exercises, key = { "exercise:${it.id}" }) { e ->
+                        StoryRow(e.nameFr, listOfNotNull("${e.roleFr} · ${e.lastFr}", e.bestFr).joinToString("\n"), e.change?.let { "${it.symbolFr} ${it.labelFr}" }, "region-exercise-${e.id}") {
+                            act(AskAction.Open(SelfNode.Exercise(e.id)))
+                        }
                     }
                 }
-            }
-            Section("SÉANCES", story.sessions.isEmpty(), "Aucune séance ne l'a sollicitée.") {
-                story.sessions.forEach { s ->
-                    StoryRow(s.titleFr, "${DAY.format(s.day)} · ${s.setsFr}", null, "region-session-${s.id}") { act(AskAction.Open(SelfNode.Session(s.id))) }
+                regionSection("SÉANCES", story.sessions.isEmpty(), "Aucune séance ne l'a sollicitée.") {
+                    items(story.sessions, key = { "session:${it.id}" }) { s ->
+                        StoryRow(s.titleFr, "${DAY.format(s.day)} · ${s.setsFr}", null, "region-session-${s.id}") { act(AskAction.Open(SelfNode.Session(s.id))) }
+                    }
+                    story.sessions.firstOrNull()?.let { s ->
+                        item(key = "thread") { TextButton({ act(AskAction.OpenTimeline(s.day)) }, modifier = Modifier.testTag("region-open-thread")) { Text("Situer dans le Fil") } }
+                    }
                 }
-                story.sessions.firstOrNull()?.let { s -> TextButton({ act(AskAction.OpenTimeline(s.day)) }, modifier = Modifier.testTag("region-open-thread")) { Text("Situer dans le Fil") } }
-            }
-            if (story.restrictions.isNotEmpty()) Section("DOULEURS ET RESTRICTIONS DÉCLARÉES", false, "") {
-                story.restrictions.forEach { Text(it, style = MaterialTheme.typography.bodyMedium) }
-            }
-            if (story.goals.isNotEmpty()) Section("OBJECTIFS QU'ELLE SERT", false, "") {
-                story.goals.forEach { (id, name) -> StoryRow(name, "objectif d'exercice", null, "region-goal-$id") { act(AskAction.Open(SelfNode.Goal(id))) } }
-            }
-            Section("À VENIR", story.upcoming.isEmpty(), "Aucune séance à venir connue ne la sollicite.") {
-                story.upcoming.forEach { u ->
-                    StoryRow(u.titleFr, "${DAY.format(u.day)} · ${u.whyFr}", null, "region-upcoming-${u.planId}") { u.planId?.let(openPlan) ?: act(AskAction.OpenPlanning) }
+                if (story.restrictions.isNotEmpty()) regionSection("DOULEURS ET RESTRICTIONS DÉCLARÉES", false, "") {
+                    items(story.restrictions) { Text(it, style = MaterialTheme.typography.bodyMedium) }
                 }
-            }
-            if (story.catalogExercises.isNotEmpty()) Section("À DÉCOUVRIR DANS LE CATALOGUE", false, "") {
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    story.catalogExercises.forEach { (id, name) -> AssistChip({ act(AskAction.Open(SelfNode.Exercise(id))) }, { Text(name) }, Modifier.testTag("region-catalog-$id")) }
+                if (story.goals.isNotEmpty()) regionSection("OBJECTIFS QU'ELLE SERT", false, "") {
+                    items(story.goals, key = { "goal:${it.first}" }) { (id, name) ->
+                        StoryRow(name, "objectif d'exercice", null, "region-goal-$id") { act(AskAction.Open(SelfNode.Goal(id))) }
+                    }
                 }
-            }
-            Section("CE QUI N'EST PAS MESURÉ", false, "") {
-                story.unknown.forEach { Text("○ $it", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant) }
-            }
+                regionSection("À VENIR", story.upcoming.isEmpty(), "Aucune séance à venir connue ne la sollicite.") {
+                    items(story.upcoming) { u ->
+                        StoryRow(u.titleFr, "${DAY.format(u.day)} · ${u.whyFr}", null, "region-upcoming-${u.planId}") { u.planId?.let(openPlan) ?: act(AskAction.OpenPlanning) }
+                    }
+                }
+                if (story.catalogExercises.isNotEmpty()) regionSection("À DÉCOUVRIR DANS LE CATALOGUE", false, "") {
+                    item(key = "catalog") {
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            story.catalogExercises.forEach { (id, name) -> AssistChip({ act(AskAction.Open(SelfNode.Exercise(id))) }, { Text(name) }, Modifier.testTag("region-catalog-$id")) }
+                        }
+                    }
+                }
+                regionSection("CE QUI N'EST PAS MESURÉ", false, "") {
+                    items(story.unknown) { Text("○ $it", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant) }
+                }
             }
         }
     }
 }
 
-@Composable
-private fun Section(title: String, empty: Boolean, emptyFr: String, content: @Composable ColumnScope.() -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(title, style = SportType.overline, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        if (empty) Text(emptyFr, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) else content()
+private fun LazyListScope.regionSection(title: String, empty: Boolean, emptyFr: String, content: LazyListScope.() -> Unit) {
+    item(key = "section:$title") {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(title, style = SportType.overline, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (empty) Text(emptyFr, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
     }
+    if (!empty) content()
 }
 
 @Composable

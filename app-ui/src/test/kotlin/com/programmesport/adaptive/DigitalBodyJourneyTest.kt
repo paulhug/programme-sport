@@ -49,6 +49,13 @@ class DigitalBodyJourneyTest {
     private fun click(tag: String) { await(tag); compose.onAllNodesWithTag(tag, useUnmergedTree = true).onFirst().performSemanticsAction(SemanticsActions.OnClick); compose.waitForIdle() }
     private fun firstTag(prefix: String) = compose.onAllNodes(SemanticsMatcher("tag $prefix") { it.config.getOrElseNullable(SemanticsProperties.TestTag) { null }?.startsWith(prefix) == true },
         useUnmergedTree = true).fetchSemanticsNodes().first().config[SemanticsProperties.TestTag]
+    private fun scrollToRegionTag(prefix: String): String {
+        val matcher = SemanticsMatcher("region row $prefix") {
+            it.config.getOrElseNullable(SemanticsProperties.TestTag) { null }?.startsWith(prefix) == true
+        }
+        compose.onNodeWithTag("region-history").performScrollToNode(matcher)
+        return firstTag(prefix)
+    }
     private fun customActions(tag: String) = compose.onAllNodesWithTag(tag, useUnmergedTree = true).fetchSemanticsNodes()
         .first { SemanticsActions.CustomActions in it.config }.config[SemanticsActions.CustomActions]
     private fun assertTouchableSemantics(tag: String) {
@@ -118,12 +125,12 @@ class DigitalBodyJourneyTest {
             .fetchSemanticsNodes().first().config[SemanticsProperties.TestTag]
         click(region); await("region-sheet"); await("region-title")
         capture("$prefix-region-histoire")
-        click(firstTag("region-exercise-"))
+        click(scrollToRegionTag("region-exercise-"))
         await("return-from-exercise")
         compose.activity.onBackPressedDispatcher.onBackPressed(); compose.waitForIdle()
         await("region-sheet")
         // Et une séance → son bilan → retour à la région.
-        click(firstTag("region-session-"))
+        click(scrollToRegionTag("region-session-"))
         await("training-recap")
         // Le bilan est une fenêtre de dialogue : on le ferme par son bouton, comme le ferait le retour du système.
         compose.onNodeWithText("Fermer").performScrollTo().performSemanticsAction(SemanticsActions.OnClick); compose.waitForIdle()
