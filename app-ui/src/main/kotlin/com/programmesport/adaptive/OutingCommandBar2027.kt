@@ -9,7 +9,7 @@ import androidx.compose.ui.unit.dp
 import com.programmesport.experience.outdoor.*
 
 @Composable
-internal fun OutingCommandBar2027(phase: OutdoorRecordingPhase2027, onCommand: (OutingCommand2027) -> Unit) {
+internal fun OutingCommandBar2027(phase: OutdoorRecordingPhase2027, onCommand: (OutingCommand2027) -> Unit, onDelete: (() -> Unit)? = null) {
     val buttons = OutingRecording.commands(phase)
     if (buttons.isEmpty()) return
     var asking by remember(phase) { mutableStateOf<OutingCommand2027?>(null) }
@@ -23,9 +23,22 @@ internal fun OutingCommandBar2027(phase: OutdoorRecordingPhase2027, onCommand: (
         }
     }
     asking?.let { c ->
+        if (c == OutingCommand2027.FINISH && onDelete!=null) {
+            OutdoorFinishDialog({asking=null},{asking=null;onCommand(c)},{asking=null;onDelete()})
+        } else {
         val q = if (c == OutingCommand2027.RESUME) OutingRecording.resumeConfirm() else OutingRecording.finishConfirm()
         AlertDialog(onDismissRequest = { asking = null }, title = { Text(q.titleFr) }, text = { Text(q.bodyFr) },
             confirmButton = { TextButton({ asking = null; onCommand(c) }, Modifier.testTag("outing-command-confirm")) { Text(q.confirmFr) } },
             dismissButton = { TextButton({ asking = null }, Modifier.testTag("outing-command-cancel")) { Text(q.cancelFr) } })
+        }
     }
+}
+
+@Composable
+internal fun OutdoorFinishDialog(onContinue:()->Unit,onFinish:()->Unit,onDelete:()->Unit,finishTag:String="outing-command-confirm") {
+    AlertDialog(onDismissRequest=onContinue,title={Text("Terminer la sortie ?")},
+        confirmButton={Column {
+            TextButton(onFinish,Modifier.testTag(finishTag)) {Text("Terminer")}
+            TextButton(onDelete,Modifier.testTag("outing-command-delete")) {Text("Supprimer")}
+        }},dismissButton={TextButton(onContinue,Modifier.testTag("outing-command-cancel")) {Text("Continuer")}})
 }

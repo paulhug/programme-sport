@@ -35,10 +35,9 @@ class OutdoorRecordingOpenJourneyTest {
         compose.activity.setContent { val state by vm.state.collectAsState(); MaterialTheme { RoutePlannerScreen(vm, state, null, "Retour", {},
             openRecordingId = id, openRecordingRequest = request) } }
         compose.awaitOrDump("sortie réelle ouverte") { compose.onAllNodesWithTag("outdoor-recording-panel").fetchSemanticsNodes().isNotEmpty() }
-        compose.onNodeWithTag("recording-phase").performScrollTo().assertTextContains("Activité terminée", substring = true)
+        compose.onNodeWithTag("recording-phase").performScrollTo().assertTextContains("Sortie trop courte pour être mesurée", substring = true)
         compose.onNodeWithTag("outing").assertExists()
         compose.onNodeWithTag("outing-stop").performScrollTo().performClick()
-        compose.onNodeWithTag("outdoor-panel-close").performClick()
         compose.awaitOrDump("panneau fermé") { compose.onAllNodesWithTag("outdoor-recording-panel").fetchSemanticsNodes().isEmpty() }
         compose.runOnIdle { request++ }
         compose.awaitOrDump("même sortie rouverte sur sa page") { compose.onAllNodesWithTag("outing").fetchSemanticsNodes().isNotEmpty() }

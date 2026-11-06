@@ -276,7 +276,7 @@ fun ActivityForm(
                 catch(_:Exception) {traceError=true}
             }
             when(available) {
-                true->openTrace?.let {open -> TextButton({open(id)}) {Text("Consulter la trace source")}}
+                true->openTrace?.let {open -> TextButton({open(id)}) {Text("Voir la trace")}}
                 false->Empty("trace indisponible sur cet appareil")
                 null->Empty(if(traceError)"Lecture de la trace GPS non confirmée." else "Vérification de la trace GPS…")
             }
