@@ -54,7 +54,7 @@ class HealthArchiveOverviewTest {
             compose.onNodeWithTag("health-archive-state-SAMSUNG_DIRECT").performScrollTo().assertTextContains("Import partiel",substring=true)
             val file=File("build/screenshots/samsung-run50-common-centre-130.png");file.parentFile!!.mkdirs()
             file.outputStream().use { compose.onRoot().captureToImage().asAndroidBitmap().compress(Bitmap.CompressFormat.PNG,100,it) }
-            compose.onNodeWithText("Samsung Health direct").performScrollTo().performClick()
+            compose.onNodeWithText("Samsung Health").performScrollTo().performClick()
             assertTrue(samsungOpened);assertFalse(hcOpened)
             compose.onNodeWithTag("health-archive-state-HEALTH_CONNECT").performScrollTo().assertTextContains("Données confirmées",substring=true)
             compose.onNodeWithText("Health Connect · archive multi-sources").performScrollTo().performClick()

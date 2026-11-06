@@ -195,7 +195,7 @@ class HealthEngineTest {
         val merged = scene.nights.single { it.id == "demo-night-1" }
         assertEquals("Vue par 2 sources, comptée comme une seule nuit.", merged.mergedFr)
         val noPhases = scene.nights.single { it.id == "demo-night-2" }
-        assertFalse(noPhases.hasPhases); assertTrue(noPhases.bands.isEmpty()); assertTrue(noPhases.descriptionFr.contains("aucune phase reçue"))
+        assertFalse(noPhases.hasPhases); assertTrue(noPhases.bands.isEmpty()); assertTrue(noPhases.descriptionFr.contains("phases indisponibles"))
         // Nuits absentes : emplacements vides dans la tendance et la régularité.
         assertNull(scene.trend!!.slots.single { it.wakeDay == today.minusDays(4) }.nightId)
         assertNull(scene.regularity!!.slots.single { it.wakeDay == today.minusDays(4) }.bedX)
@@ -247,10 +247,10 @@ class HealthEngineTest {
         assertEquals(listOf("Nuit", "Cœur", "Mouvement"), titles.take(3))
         assertTrue("Corps" in titles && "Récupération" in titles)
         val heart = scene.objects.filterIsInstance<HomeObject.Heart>().single()
-        assertEquals("FC au repos", heart.resting!!.labelFr)
+        assertEquals("Fréquence cardiaque au repos", heart.resting!!.labelFr)
         assertTrue(heart.others.any { it.labelFr == "Tension" && it.valueFr.contains("/") })
         // VFC du jour très au-dessus de ses 30 précédentes : changement compté, sans cause.
-        assertTrue(scene.changes.any { it.textFr.startsWith("VFC") && it.textFr.contains("sans autre conclusion") })
+        assertTrue(scene.changes.any { it.textFr.startsWith("Variabilité cardiaque") && it.textFr.contains("sans autre conclusion") })
         assertTrue(scene.headlineFr.startsWith("Aujourd'hui : "))
         assertFalse(scene.descriptionFr.contains("score de forme"))
         assertNull(scene.emptyFr)
@@ -262,7 +262,7 @@ class HealthEngineTest {
         val values = HealthDemo.resting(40).filter { it.at.atZone(zone).toLocalDate() < today.minusDays(5) }
         val scene = HealthHomeComposer(zone).compose(HealthHomeInputs(now, today.minusDays(34), values))
         val note = scene.missing.single { it.key?.metric == "resting_heart_rate" }
-        assertTrue(note.textFr.startsWith("FC au repos : aucune mesure depuis"))
+        assertTrue(note.textFr.startsWith("Fréquence cardiaque au repos : aucune mesure depuis"))
         // Pesées toutes les ~4 jours : 3 jours sans pesée n'est pas un manque.
         val weights = HealthDemo.weight().filter { it.at.atZone(zone).toLocalDate() <= today.minusDays(3) }
         val calm = HealthHomeComposer(zone).compose(HealthHomeInputs(now, today.minusDays(34), weights))

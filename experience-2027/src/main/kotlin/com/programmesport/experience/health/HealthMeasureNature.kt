@@ -9,7 +9,7 @@ package com.programmesport.experience.health
 enum class ValueNature(val labelFr: String) {
     OBSERVED("Mesure observée"),
     CALCULATED("Calcul"),
-    RECEIVED_UNVERIFIED("Somme reçue, non vérifiée"),
+    RECEIVED_UNVERIFIED("Total à vérifier"),
     PARTIAL("Partielle"),
     UNCOVERED("Sans mesure"),
 }
@@ -28,7 +28,7 @@ object HealthMeasureNature {
      * distance), c'est un intervalle, pas le total d'une journée.
      */
     fun lineCaptionFr(nature: MetricNature): String =
-        if (nature == MetricNature.INTERVAL_QUANTITY) "Dernier intervalle reçu" else "Dernière mesure"
+        if (nature == MetricNature.INTERVAL_QUANTITY) "Dernière période enregistrée" else "Dernière mesure"
 
     /** « 1 jour sur 30 avec une mesure » : la couverture d'une période de jours, absence jamais lue comme zéro. */
     fun coverageFr(daysWithValue: Int, totalDays: Int): String = when {

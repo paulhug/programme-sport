@@ -120,7 +120,7 @@ internal suspend fun requestSamsungSyncPermissions(activity: android.app.Activit
         } catch(t: Exception) {
             if(t is CancellationException)throw t
             pendingState=null;activeRun=null
-            pendingIssue="Impossible de vérifier les imports Samsung en attente. Réessaye ; aucune donnée n’a été effacée."
+            pendingIssue="Les imports en attente ne peuvent pas être vérifiés. Réessaie."
         }
     }
     fun action(block: suspend ()->Unit) {
@@ -261,7 +261,7 @@ internal suspend fun requestSamsungSyncPermissions(activity: android.app.Activit
         } catch(c: CancellationException) { throw c }
         catch(t: Throwable) {
             if(com.programmesport.ScreenFailures.fatal(t))throw t
-            localIssue="Stockage des imports indisponible (HEALTH_LOCAL_OPEN). Tes archives confirmées et le lecteur direct restent accessibles. Aucune donnée ni clé n’a été réinitialisée."
+            localIssue="Les imports sont indisponibles. Réessaie ou consulte les données déjà enregistrées."
             completionMessage="Utilise Importer / choisir la période pour ouvrir le lecteur direct."
             return
         }
@@ -327,7 +327,7 @@ internal suspend fun requestSamsungSyncPermissions(activity: android.app.Activit
         selectedRevision?.let { id -> data?.let { d ->
             try { raw=withContext(Dispatchers.IO) { d.source(id)?.raw } }
             catch(c: CancellationException) { throw c }
-            catch(t: Throwable) { if(com.programmesport.ScreenFailures.fatal(t))throw t;message="Source locale indisponible ; aucun remplacement supposé." }
+            catch(t: Throwable) { if(com.programmesport.ScreenFailures.fatal(t))throw t;message="Cette source est indisponible." }
         } }
     }
 
@@ -430,7 +430,7 @@ internal suspend fun requestSamsungSyncPermissions(activity: android.app.Activit
 
         if(data!=null && !manage) {
             Text(
-                "Lecture locale de tes données conservées. Cette vue ne relance aucun import.",
+                "Retrouve tes données enregistrées.",
                 style=MaterialTheme.typography.bodySmall,
             )
             archiveBounds?.let { bounds->
@@ -520,16 +520,11 @@ internal suspend fun requestSamsungSyncPermissions(activity: android.app.Activit
             if((page+1)*20<visible.size)TextButton(onClick={page++}) { Text("Résultats suivants") }
             if(!limited && viewFrom!=null && viewUntil!=null)HealthPeriodAnalysis(episodes,viewFrom!!,viewUntil!!)
             Text(
-                "Les détails techniques et les imports sont séparés dans « Sources et imports » pour garder cette vue lisible.",
+                "Gère les imports dans Sources et imports.",
                 style=MaterialTheme.typography.bodySmall,
             )
         } else {
-            Text(RecipeIdentity.label,style=MaterialTheme.typography.bodySmall)
-            Text(
-                "Gestion des sources. Les archives restent chiffrées sur cet appareil ; les captures et l’aperçu des applications récentes sont protégés sur cet écran.",
-                style=MaterialTheme.typography.bodySmall,
-            )
-            Text("La lecture Samsung s’arrête si tu quittes cet écran. Reste ici pendant la lecture ; les pages conservées permettent de reprendre. L’accord Health Connect en arrière-plan ne couvre pas cette source.")
+            Text("Reste sur cet écran pendant la lecture Samsung Health.")
             TextButton(enabled=!busy,onClick={healthConnect=true}) { Text("Ajouter les sources Health Connect") }
             pendingIssue?.let {
                 Text(it,color=MaterialTheme.colorScheme.error)
@@ -575,10 +570,10 @@ internal suspend fun requestSamsungSyncPermissions(activity: android.app.Activit
             if(form && data!=null) {
                 OutlinedTextField(from,{from=it},label={Text("Du (AAAA-MM-JJ)")},enabled=!busy,modifier=Modifier.fillMaxWidth())
                 OutlinedTextField(until,{until=it},label={Text("Jusqu’au (exclu, AAAA-MM-JJ)")},enabled=!busy,modifier=Modifier.fillMaxWidth())
-                Text("Heure locale ${ZoneId.systemDefault().id}. L’historique choisi est lu par fenêtres de 28 jours ; sa disponibilité dépend de Samsung.",style=MaterialTheme.typography.bodySmall)
+                Text("Heure locale · ${ZoneId.systemDefault().id}",style=MaterialTheme.typography.bodySmall)
                 TextButton(enabled=!busy,onClick={action {
                     browseDay=LocalDate.parse(from).toString();browseDays=28;browseOffset=null;page=0;refresh();manage=false
-                }}) { Text("Consulter depuis cette date (fenêtre de 28 j)") }
+                }}) { Text("Consulter les 28 jours depuis cette date") }
                 TextButton(enabled=!busy,onClick={chooseFamilies=!chooseFamilies}) { Text("Mesures à autoriser · ${families.size} familles") }
                 if(chooseFamilies) {
                     (SamsungRecordType.entries.map { "RECORD:${it.name}" to (samsungLabels[it.name] ?: it.name) }+
@@ -600,7 +595,6 @@ internal suspend fun requestSamsungSyncPermissions(activity: android.app.Activit
                     Checkbox(automatic,{automatic=it},enabled=!busy)
                     Text("Après confirmation, autoriser la synchronisation automatique de cette sélection à l’ouverture de cet écran (au plus toutes les 15 min).",Modifier.weight(1f))
                 }
-                Text("Les lectures intermédiaires sont conservées chiffrées pour reprendre. Elles restent séparées de tes données confirmées. Une seule confirmation à la fin.",style=MaterialTheme.typography.bodySmall)
                 Button(enabled=!busy && activity!=null,onClick={action {
                     val requested=choice().permissions()
                     val granted=sdk.value.requestPermissions(requested,requireNotNull(activity))
@@ -622,11 +616,10 @@ internal suspend fun requestSamsungSyncPermissions(activity: android.app.Activit
                 }
             }
             if(autoEnabled) {
-                Text("Synchronisation automatique autorisée à l’ouverture de cet écran. Aucun travail en arrière-plan lorsque l’application est fermée. Chaque ouverture lit une fenêtre d’au plus 28 jours ; les jours plus anciens suivent après confirmation de la fenêtre précédente.")
                 if(backfillFrom!=null) TextButton(
                     enabled=!busy && pendingState?.item==null && pendingIssue==null && localIssue==null,
                     onClick={action { launchAutomatic(true) }},
-                ) { Text("Lire la fenêtre de rattrapage") }
+                ) { Text("Compléter cette période") }
                 TextButton(enabled=!busy,onClick={action {
                     withContext(Dispatchers.IO) { requireNotNull(data).setting("auto_choice",null) }
                     autoEnabled=false;automatic=false;backfillPhrase=null;backfillFrom=null
@@ -636,16 +629,23 @@ internal suspend fun requestSamsungSyncPermissions(activity: android.app.Activit
                 HorizontalDivider()
                 Text("Imports confirmés",style=MaterialTheme.typography.titleMedium)
                 runs.filter { it.status==HealthImportStatus.CONFIRMED }.take(5).forEach {
-                    Text("${if(it.request["portableSnapshot"]?.jsonPrimitive?.intOrNull==1)"Restauration d’archive · " else if(it.partial)"Import partiel · " else ""}${it.records} records · ${it.pages} pages · ${TrustedHealthDisplay.localTime(it.startedAt,ZoneId.systemDefault())}",style=MaterialTheme.typography.bodySmall)
+                    Text("${if(it.request["portableSnapshot"]?.jsonPrimitive?.intOrNull==1)"Restauration d’archive · " else if(it.partial)"Import partiel · " else ""}${it.records} enregistrements · ${it.pages} pages · ${TrustedHealthDisplay.localTime(it.startedAt,ZoneId.systemDefault())}",style=MaterialTheme.typography.bodySmall)
                     HealthImportDiagnosticPanel(it) { value->samsungLabels[value.substringAfter(':')] ?: value.substringAfter(':').replace('_',' ') }
                     TextButton(enabled=!busy,onClick={action {
                         inspectedRunId=it.id;pendingIndex=0;pendingRecordIndex=-1
-                    }}) { Text("Sources de cet import · ${it.records} records") }
+                    }}) { Text("Sources de cet import · ${it.records} enregistrements") }
                 }
             }
-            TextButton(enabled=!busy,onClick={diagnostic=true}) { Text("Mode recette / diagnostic") }
+            TextButton(enabled=!busy,onClick={diagnostic=true}) { Text("Détail des imports") }
             data?.let { d->HealthBackupPanel(d,enabled=!busy,onBusyChange={backupBusy=it},onRestored={refresh()}) }
             TextButton(enabled=!busy && data!=null,onClick={deleting=true}) { Text("Effacer toutes les archives santé locales") }
+        }
+        Disclosure("Comment c’est calculé", "samsung-data-calculation") {
+            if (!manage) Text("Consulter les données enregistrées ne relance pas d’import.")
+            Text("Les données restent chiffrées sur cet appareil. Les captures et les applications récentes masquent les données Santé.")
+            Text("La lecture Samsung Health s’arrête quand tu quittes cet écran ; les pages conservées permettent de reprendre. L’accord Health Connect en arrière-plan ne couvre pas cette source.")
+            Text("La sélection automatique se lit à l’ouverture de cet écran, par périodes d’au plus 28 jours, sans travail écran fermé. Les périodes anciennes suivent la confirmation de la précédente. Leur disponibilité dépend de Samsung Health.")
+            Text("Les lectures intermédiaires restent chiffrées et séparées des données confirmées. Les pages se lisent à la suite, puis un seul bilan attend ta confirmation.")
         }
     }
     episodes.firstOrNull { it.id==selectedEpisode || selectedSeed!=null && it.seeds.any { seed->HealthEpisodes.stableId(seed.raw.key)==selectedSeed } }?.takeIf { selectedEpisode!=null && selectedRevision==null && inspectedRunId==null && raw==null && history==null }?.let { episode ->
@@ -656,7 +656,7 @@ internal suspend fun requestSamsungSyncPermissions(activity: android.app.Activit
         }
     }
     pendingPage?.takeIf { inspectedRunId!=null && pendingRecordIndex<0 && raw==null && history==null }?.let { batch -> FormDialog("Détail de l’import",{inspectedRunId=null;pendingPage=null;raw=null;pendingRecordIndex=-1}) {
-        Text("Page technique ${pendingIndex+1} / ${inspectedRun?.pages ?: 0}. ${if(inspectedRun?.status==HealthImportStatus.CONFIRMED)"Sources confirmées conservées pour audit." else "Données en attente de confirmation."}")
+        Text("Page ${pendingIndex+1} / ${inspectedRun?.pages ?: 0}. ${if(inspectedRun?.status==HealthImportStatus.CONFIRMED)"Sources confirmées conservées pour audit." else "Données en attente de confirmation."}")
         SamsungRecordList(batch.upserts) { selectedRevision=null;pendingRecordIndex=batch.upserts.indexOf(it);raw=it }
         if(pendingIndex>0)TextButton(onClick={action { pendingIndex--;pendingRecordIndex=-1 }}) { Text("Page source précédente") }
         if(pendingIndex+1<(inspectedRun?.pages ?: 0))TextButton(onClick={action { pendingIndex++;pendingRecordIndex=-1 }}) { Text("Page source suivante") }
@@ -665,9 +665,9 @@ internal suspend fun requestSamsungSyncPermissions(activity: android.app.Activit
         history=withContext(Dispatchers.IO) { requireNotNull(data).historyRevisions(record.key) }
     } } },dismiss={raw=null;selectedRevision=null;pendingRecordIndex=-1}) }
     history?.let { versions -> FormDialog("Révisions source conservées",{history=null}) {
-        Text("Les 100 révisions les plus récentes de cet identifiant fournisseur. Les versions divergentes ne remplacent jamais silencieusement la référence.")
+        Text("Les 100 versions les plus récentes. Les versions différentes restent conservées.")
         versions.forEachIndexed { i,version -> OutlinedButton(onClick={selectedRevision=version;history=null}) {
-            Text("Révision ${i+1} · ${version.take(12)}")
+            Text("Version ${i+1}")
         } }
     } }
     if(deleting)FormDialog("Effacer les archives santé locales ?",{deleting=false}) {

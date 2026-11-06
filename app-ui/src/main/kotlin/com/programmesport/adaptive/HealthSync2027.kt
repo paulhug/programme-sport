@@ -52,6 +52,7 @@ import com.programmesport.experience.health.wordFr
 internal fun HealthSyncOverview2027(scene: SyncScene, onPrimary: (SyncAction) -> Unit, onStop: (StopKind) -> Unit,
     showPrimary: Boolean = true, automatic: Boolean? = null, onAutomatic: (Boolean) -> Unit = {},
     onAuthorize: ((String) -> Unit)? = null,
+    showCalculation: Boolean = true,
     advanced: (@Composable ColumnScope.() -> Unit)? = null) {
     val result = scene.glance.result
     Column(Modifier.fillMaxWidth().testTag("health-sync"), verticalArrangement = Arrangement.spacedBy(18.dp)) {
@@ -75,20 +76,27 @@ internal fun HealthSyncOverview2027(scene: SyncScene, onPrimary: (SyncAction) ->
         }
         Disclosure("Réglages avancés", tag = "health-sync-advanced") {
             advanced?.invoke(this)
-            Disclosure("Détails techniques", tag = "health-sync-technical") {
-                Column(Modifier.testTag("health-sync-steps")) {
-                    scene.steps.forEachIndexed { i, step ->
-                        StepRow(step.titleFr, step.factFr, step.state, i == 0, i == scene.steps.lastIndex, "health-sync-step-${step.key}")
-                    }
-                }
-                scene.facts.forEach { (label, value) -> Text("$label : $value", style = MaterialTheme.typography.bodySmall) }
-                scene.neverFr.forEach { Text(it, style = MaterialTheme.typography.bodySmall) }
+            Disclosure("Détail des lectures", tag = "health-sync-details") {
+        Column(Modifier.testTag("health-sync-steps")) {
+            scene.steps.forEachIndexed { i, step ->
+                StepRow(step.titleFr, step.factFr, step.state, i == 0, i == scene.steps.lastIndex, "health-sync-step-${step.key}")
             }
         }
-        Text("Tes données de santé restent sur ce téléphone.", style = MaterialTheme.typography.bodyMedium)
+        scene.facts.forEach { (label, value) -> Text("$label : $value", style = MaterialTheme.typography.bodySmall) }
+            }
+        }
         var stopsOpen by rememberSaveable { mutableStateOf(false) }
         TextButton({ stopsOpen = !stopsOpen }, Modifier.testTag("health-sync-stop-open")) { Text("Arrêter ou déconnecter…") }
         if (stopsOpen) StopChooser(scene.stops, onStop)
+        if (showCalculation) HealthSyncCalculation(scene)
+    }
+}
+
+@Composable internal fun HealthSyncCalculation(scene: SyncScene, detail: @Composable ColumnScope.() -> Unit = {}) {
+    Disclosure("Comment c’est calculé", tag = "health-sync-technical") {
+        Text("Tes données de santé restent sur ce téléphone.")
+        scene.neverFr.forEach { Text(it, style = MaterialTheme.typography.bodySmall) }
+        detail()
     }
 }
 

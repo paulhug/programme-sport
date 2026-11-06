@@ -21,8 +21,8 @@ import java.util.Locale
 enum class DayValueKind(val captionFr: String) {
     OBSERVED("mesure du jour"),
     LATEST_OF_DAY("dernière mesure du jour"),
-    SUM_OF_INTERVALS("somme des intervalles reçus · calcul"),
-    RECEIVED_UNVERIFIED("somme des valeurs reçues · total non vérifié"),
+    SUM_OF_INTERVALS("Total des périodes enregistrées"),
+    RECEIVED_UNVERIFIED("Total à vérifier"),
     MEAN_OF_DAY("moyenne des mesures du jour · calcul"),
 }
 
@@ -167,8 +167,8 @@ class DailyComposer(private val zone: ZoneId) {
                     y = y(f.value), evidenceId = f.evidence.id, evidenceRevision = f.evidence.revision, quantity = f.quantity,
                     quantityNoteFr = if (f.kind != DayValueKind.RECEIVED_UNVERIFIED) null else
                         if (f.quantity?.issues?.any { it in setOf(HealthQuantityIssue.OVERLAP,HealthQuantityIssue.DUPLICATE_INTERVAL) } == true)
-                            "intervalles reçus qui se recouvrent : total non vérifié"
-                        else "Somme des valeurs reçues : total non vérifié.")
+                            "intervalles enregistrés qui se recouvrent : total non vérifié"
+                        else "Somme des valeurs enregistrées : total non vérifié.")
                 day > today -> DaySlot.Future(day, x0, x1)
                 historyStart != null && day < historyStart -> DaySlot.BeforeHistory(day, x0, x1)
                 else -> DaySlot.Absent(day, x0, x1, DAY.format(day))
@@ -192,10 +192,10 @@ class DailyComposer(private val zone: ZoneId) {
             Unusual.of(last.value, before, spec, if (spec.summable) "jours" else "mesures")?.let { it.copy(subjectFr = DAY.format(last.day)) }
         }
         val caption = when {
-            spec.summable -> "Chaque barre : ${if (days.values.any { it.kind == DayValueKind.RECEIVED_UNVERIFIED }) DayValueKind.RECEIVED_UNVERIFIED.captionFr else DayValueKind.SUM_OF_INTERVALS.captionFr}. Un jour vide n'a rien reçu ; ce n'est pas zéro." +
-                (if (days.values.any { it.kind == DayValueKind.RECEIVED_UNVERIFIED }) " Les sommes non vérifiées restent des valeurs reçues, exclues des comparaisons de totaux journaliers." else "")
+            spec.summable -> "Chaque barre : ${if (days.values.any { it.kind == DayValueKind.RECEIVED_UNVERIFIED }) DayValueKind.RECEIVED_UNVERIFIED.captionFr else DayValueKind.SUM_OF_INTERVALS.captionFr}. Un jour vide n'a rien enregistré ; ce n'est pas zéro." +
+                (if (days.values.any { it.kind == DayValueKind.RECEIVED_UNVERIFIED }) " Les sommes non vérifiées restent des valeurs enregistrées, exclues des comparaisons de totaux journaliers." else "")
             calculated -> "Chaque point : ${DayValueKind.MEAN_OF_DAY.captionFr}."
-            else -> "Chaque point : la dernière mesure reçue ce jour-là."
+            else -> "Chaque point : la dernière mesure enregistrée ce jour-là."
         } + (historyStart?.takeIf { it > from }?.let { " Avant le ${DAY.format(it)}, l'archive ne contient rien : ce n'est pas une absence." } ?: "")
         val absent = slots.count { it is DaySlot.Absent }
         val description = buildString {

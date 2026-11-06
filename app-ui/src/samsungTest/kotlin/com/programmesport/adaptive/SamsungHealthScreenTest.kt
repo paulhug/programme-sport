@@ -17,7 +17,7 @@ class SamsungHealthScreenTest {
     @get:Rule val compose=createComposeRule()
     @Test fun readPermissionAndArchiveActionsAreReachableWithoutContactingSamsung() {
         compose.setContent { MaterialTheme { SamsungHealthDiagnosticEntry {} } }
-        compose.onNodeWithText("Samsung Health direct").assertExists()
+        compose.onNodeWithText("Samsung Health").assertExists()
         compose.onNodeWithText("Autoriser cette famille").performScrollTo().assertIsEnabled()
         compose.onNodeWithText("Lire une page").performScrollTo().assertIsEnabled()
         compose.onNodeWithText("Archives confirmées (0)").performScrollTo().assertExists()

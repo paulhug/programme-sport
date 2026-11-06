@@ -115,8 +115,8 @@ class SeriesComposer(private val zone: ZoneId, private val budget: Int = 240) {
         if (all.isEmpty()) {
             return SeriesScene(key, spec, title, sourceFr, window, emptyList(), emptyList(), false, emptyList(), emptyList(), xTicks,
                 BigDecimal.ZERO, BigDecimal.ONE, nowX, null, null, null,
-                "$title : aucune mesure reçue de cette source entre ${HealthAxes.day(window.from, zone)} et ${HealthAxes.day(window.until.minusMillis(1), zone)}.",
-                "Aucune mesure reçue dans cette période.", 0)
+                "$title : aucune mesure enregistrée de cette source entre ${HealthAxes.day(window.from, zone)} et ${HealthAxes.day(window.until.minusMillis(1), zone)}.",
+                "Aucune mesure enregistrée dans cette période.", 0)
         }
         fun view(v: HealthDashboardValue) = ObservationView(v.id, v.revision, v.at, v.value,
             HealthCatalog.format(v.value, v.unit, spec), HealthAxes.instant(v.at, zone), v.source, v.revisionInfo?.providerRevised)

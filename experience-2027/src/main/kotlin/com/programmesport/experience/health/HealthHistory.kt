@@ -223,7 +223,7 @@ object HealthHistory {
         val resolutions = HistoryResolution.entries.map { res ->
             val n = periods(input.from, input.through, res)
             // Une échelle trop fine dit comment y arriver : ouvrir une colonne (année → mois → jours).
-            val how = if (res == HistoryResolution.DAY) "ouvrez un mois pour lire ses jours" else "ouvrez une année pour lire ses mois"
+            val how = if (res == HistoryResolution.DAY) "ouvre un mois pour lire ses jours" else "ouvre une année pour lire ses mois"
             ResolutionChoice(res, n <= MAX_COLUMNS, res == recommended(input.from, input.through),
                 if (n <= MAX_COLUMNS) null else "${grouped(n)} ${res.pluralFr} sur cette période : $how", selected = res == r)
         }
@@ -251,7 +251,7 @@ object HealthHistory {
                         Crumb(y.year.toString(), maxOf(y, input.from), input.through, HistoryResolution.MONTH) to "Ouvrir ${y.year}" }
                     else null
                 return empty("Trop de mesures sur cette période pour la lire en entier à cette échelle. Rien n'est montré à moitié." +
-                    (if (fallback == null) " Réessayez plus tard, ou ouvrez une période plus courte depuis l'historique." else ""), retry = fallback == null, fallback = fallback)
+                    (if (fallback == null) " Réessaie plus tard, ou ouvre une période plus courte depuis l'historique." else ""), retry = fallback == null, fallback = fallback)
             }
             is HistoryRead.Ready -> read.buckets.filter { it.series.metric == input.metric && it.series.unit == input.unit }
         }
@@ -273,9 +273,9 @@ object HealthHistory {
                     others + SourceChip(selected,input.sourceLabels[selected] ?: "Source choisie",0,true) else others
                 return scene.copy(sources=chips)
             }
-            if (spans.isEmpty()) return emptySelected(empty("Aucune mesure de cette donnée sur la période. Ce n'est pas une valeur nulle : rien n'a été reçu."))
+            if (spans.isEmpty()) return emptySelected(empty("Aucune mesure sur cette période."))
             val pending = spans.firstOrNull { it.kind == UnreadKind.PENDING }
-            return emptySelected(empty("Aucune mesure reçue pour l'instant : une partie de la période " +
+            return emptySelected(empty("Aucune mesure enregistrée pour l'instant : une partie de la période " +
                 (if (pending != null) "n'est pas encore relue." else "n'est pas lisible."), unread = spans.map(::unreadLineFr), catchUp = pending?.channel))
         }
         val bySource = buckets.groupBy { it.series.sourceKey }
@@ -333,7 +333,7 @@ object HealthHistory {
                 gap == UnreadKind.PENDING -> "${label(d, r, true)} : pas encore relu depuis ${HealthSync.channelFr(channel!!)} (rattrapage en cours)"
                 gap == UnreadKind.NOT_AUTHORIZED -> "${label(d, r, true)} : $NOT_AUTHORIZED_FR"
                 b == null -> "${label(d, r, true)} : aucune mesure de cette source"
-                interval && m == null -> "${label(d, r, true)} : ${grouped(b.count)} intervalles reçus ; total non vérifié à cette échelle — ouvrez la période pour les totaux journaliers"
+                interval && m == null -> "${label(d, r, true)} : ${grouped(b.count)} intervalles enregistrés ; total non vérifié à cette échelle — ouvre la période pour les totaux journaliers"
                 interval -> "${label(d, r, true)} : ${fmt(m!!, true)} par jour en moyenne sur ${b.verifiedDays} jour${if (b.verifiedDays!! > 1) "s" else ""} vérifiés, total ${fmt(b.verifiedTotal!!)}"
                 else -> "${label(d, r, true)} : moyenne des mesures ${fmt(m!!, true)}, de ${fmt(b.min)} à ${fmt(b.max)}, ${grouped(b.count)} mesure${if (b.count > 1) "s" else ""}"
             }.replaceFirstChar { it.uppercase() }
