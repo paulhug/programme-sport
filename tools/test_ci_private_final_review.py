@@ -404,6 +404,14 @@ D56_REVIEW = json.loads('{"schema": 1, "status": "APPROVED_WITH_CONDITIONS", "re
 
 
 class D56PreviewAcceptanceTest(unittest.TestCase):
+    def test_health_pins_match_the_real_qualified_git_blobs_and_consumer_lineage(self):
+        root = Path(__file__).resolve().parents[1]
+        # Real Git objects supplement the synthetic boundary cases above.
+        if not (root / '.git').exists():
+            self.skipTest('Git worktree required for real qualification objects')
+        consumer = subprocess.check_output(['git', '-C', str(root), 'rev-parse', 'HEAD'], text=True).strip()
+        gate.verify_d56_health_fixture(root, gate.D56_SOURCE, consumer, [gate.D56_HEALTH_TEST])
+
     def test_only_the_three_authorized_ignore_patches_are_admitted(self):
         for path, method in gate.D51_TEST_IGNORES.items():
             original = subprocess.check_output(['git', '-C', str(Path(__file__).resolve().parents[1]),

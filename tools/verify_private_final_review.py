@@ -30,8 +30,12 @@ D56_RADIAL_FIX = {
 D56_RADIAL_SHELL = "app-ui/src/main/kotlin/com/programmesport/adaptive/Shell2027.kt"
 D56_RADIAL_TEST = "app-ui/src/test/kotlin/com/programmesport/adaptive/RadialMenuFirstFrameTest.kt"
 D56_RADIAL_PATHS = frozenset({D56_RADIAL_SHELL, D56_RADIAL_TEST})
-# Closed until the actual Samsung fixture red/green and its exact commit are received.
-D56_HEALTH_FIX = None
+# Qualified with the official Samsung SDK; CI105 supplies the original red.
+# The focused local green does not relabel or rerun the Source S Full.
+D56_HEALTH_FIX = {
+    'source': '8e760c68260bde6bf54a18ec3634c9af7d3d7959',
+    'test_sha256': 'c03a7ac62bc22b02bcb8991affd3d095aea4cbe7abae031ff46c273c1df91ef5',
+}
 D56_HEALTH_TEST = "app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthBackupAuthenticationJourneyTest.kt"
 D56_HEALTH_BASE_SHA256 = "b87c7421e6e38456591a05a1a9565a7e1e339cb2dc1f2abd9056b9452e30c863"
 D56_BODY_SHA256 = "67b7e2a253e2e8e0f601486cc8f96f24548ea2d5dc74f33001cc2357631a3041"
