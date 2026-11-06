@@ -300,6 +300,105 @@ class SourceBindingTest(unittest.TestCase):
                 self.verify(purpose='d56-preview-acceptance')
 
 
+    def health_fixture(self, base_mode=0o644):
+        path = self.root / 'app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthBackupAuthenticationJourneyTest.kt'
+        path.parent.mkdir(parents=True, exist_ok=True)
+        original = b'// SYNTHETIC original v1 fixture\n'
+        path.write_bytes(original)
+        path.chmod(base_mode)
+        self.commit()
+        self.reviewed = self.git('rev-parse', 'HEAD')
+        path.write_bytes(b'// SYNTHETIC qualified v2 fixture\n')
+        path.chmod(0o644)
+        self.commit()
+        pins = {'source': self.git('rev-parse', 'HEAD'),
+                'test_sha256': hashlib.sha256(path.read_bytes()).hexdigest()}
+        return path, hashlib.sha256(original).hexdigest(), pins
+
+    def health_verify(self, base, pins, **arguments):
+        with patch.object(gate, 'validate_received_review', return_value=self.reviewed), \
+                patch.object(gate, 'verify_d56_document'), \
+                patch.object(gate, 'D56_SOURCE', self.reviewed), \
+                patch.object(gate, 'D56_HEALTH_BASE_SHA256', base, create=True), \
+                patch.object(gate, 'D56_HEALTH_FIX', pins, create=True):
+            return self.verify(purpose=gate.D56_PURPOSE, **arguments)
+
+    def test_health_fixture_admits_only_real_qualified_ancestor_and_never_final(self):
+        _, base, pins = self.health_fixture()
+        self.assertEqual(self.reviewed, self.health_verify(base, pins))
+        metadata = self.root / 'tools/verify_private_final_review.py'
+        metadata.parent.mkdir(parents=True, exist_ok=True)
+        metadata.write_text('# SYNTHETIC metadata consumer\n')
+        self.commit()
+        self.assertEqual(self.reviewed, self.health_verify(base, pins))
+        with self.assertRaisesRegex(ValueError, 'SOURCE_CHANGED_AFTER_FINAL_VISA'):
+            with patch.object(gate, 'validate_received_review', return_value=self.reviewed):
+                self.verify()
+
+    def test_health_fixture_unqualified_or_changed_base_refuses(self):
+        _, base, pins = self.health_fixture()
+        for invalid in (None, {}, {'source': None, 'test_sha256': pins['test_sha256']}):
+            with self.subTest(pins=invalid), self.assertRaises(ValueError):
+                self.health_verify(base, invalid)
+        with self.assertRaises(ValueError):
+            self.health_verify('0' * 64, pins)
+
+    def test_health_fixture_commit_lineage_and_qualified_blob_are_verified(self):
+        path, base, pins = self.health_fixture()
+        tree = self.git('rev-parse', 'HEAD^{tree}')
+        sources = ('f' * 40, self.git('rev-parse', 'HEAD^{tree}'),
+                   self.git('commit-tree', tree, '-p', self.reviewed, '-m', 'SYNTHETIC sibling'),
+                   self.git('commit-tree', tree, '-m', 'SYNTHETIC orphan'), self.reviewed)
+        for source in sources:
+            with self.subTest(source=source), self.assertRaises(ValueError):
+                self.health_verify(base, {**pins, 'source': source})
+        # Matching the consumer pin cannot conceal different bytes at qualification.
+        path.write_bytes(b'// SYNTHETIC later different bytes\n')
+        self.commit()
+        with self.assertRaises(ValueError):
+            self.health_verify(base, {**pins, 'test_sha256': hashlib.sha256(path.read_bytes()).hexdigest()})
+
+    def test_health_fixture_consumer_bytes_mode_and_neighbor_edits_refuse(self):
+        path, base, pins = self.health_fixture()
+        original = path.read_bytes()
+        path.write_bytes(original + b'// extra edit\n')
+        self.commit()
+        with self.assertRaises(ValueError):
+            self.health_verify(base, pins)
+        path.write_bytes(original)
+        path.chmod(0o755)
+        self.commit()
+        with self.assertRaises(ValueError):
+            self.health_verify(base, pins)
+        path.chmod(0o644)
+        neighbor = path.with_name('OtherHealthJourneyTest.kt')
+        neighbor.write_bytes(b'// SYNTHETIC unqualified neighbor\n')
+        self.commit()
+        with self.assertRaisesRegex(ValueError, 'PRODUCT_CHANGED_AFTER_D56'):
+            self.health_verify(base, pins)
+
+    def test_health_fixture_qualified_mode_and_wrong_ref_refuse(self):
+        path, base, pins = self.health_fixture()
+        path.chmod(0o755)
+        self.commit()
+        executable_source = self.git('rev-parse', 'HEAD')
+        path.chmod(0o644)
+        self.commit()
+        with self.assertRaises(ValueError):
+            self.health_verify(base, {**pins, 'source': executable_source})
+        with self.assertRaisesRegex(ValueError, 'SINGLE_CONVERGENCE'):
+            self.health_verify(base, pins, expected_ref='refs/heads/main')
+
+
+    def test_health_fixture_reviewed_mode_and_source_must_be_exact(self):
+        _, base, pins = self.health_fixture(base_mode=0o755)
+        with self.assertRaisesRegex(ValueError, 'D56_HEALTH_TEST_MODE_DIFFERS'):
+            self.health_verify(base, pins)
+        with patch.object(gate, 'D56_HEALTH_FIX', pins), \
+                self.assertRaisesRegex(ValueError, 'D56_HEALTH_REVIEWED_SOURCE_DIFFERS'):
+            gate.verify_d56_health_fixture(self.root, self.reviewed, pins['source'], [gate.D56_HEALTH_TEST])
+
+
 # The exact received D-56 comment is an input fixture, never a synthetic approval.
 D56_REVIEW = json.loads('{"schema": 1, "status": "APPROVED_WITH_CONDITIONS", "reviewer": "Claude", "scope": "PREVIEW_ACCEPTANCE_BUILD", "reviewed_source_sha": "72192b951a17f6c86569715feb5cdf235a566bbc", "critical_deviations_resolved": false, "review_url": "https://github.com/paulhug/programme-sport/pull/285#issuecomment-6692258360", "review_comment": {"id": 6692258360, "user": {"login": "paulhug"}, "issue_url": "https://api.github.com/repos/paulhug/programme-sport/issues/285", "html_url": "https://github.com/paulhug/programme-sport/pull/285#issuecomment-6692258360", "body": "Claude, r\\u00e9ponse \\u00e0 `6690893828` sur l\'admission de la Preview de recette (D-56, pr\\u00e9cisions). Fichier `docs/VISA-FINAL-CLAUDE-V1.md`, `ccr-e2418d86-xcakap` @ `2c467e3856f2af9f02cef788576b7c7e9081fe21`, documentation seule.\\n\\n**SHA complet vis\\u00e9 : `72192b951a17f6c86569715feb5cdf235a566bbc`.**\\n\\n1. **Construction et signature de la Preview de recette : autoris\\u00e9es** sur ce SHA, en priv\\u00e9, avec la signature historique Preview. C\'est un visa de **construction**. Le visa **d\\u00e9finitif de livraison** viendra apr\\u00e8s la recette du propri\\u00e9taire, sur ce SHA ou sur le SHA corrig\\u00e9.\\n2. **La suite compl\\u00e8te unique est acquise** (6 621 / 6 618). Les 3 \\u00e9checs `BenchmarkHealth*JourneyTest` attendent le panneau masqu\\u00e9 par D-51 bis : **non bloquants.** Les d\\u00e9sactiver en un commit, avec la mention \\u00ab D-51 bis, V2 \\u00bb, sans les supprimer. **Pas de seconde suite compl\\u00e8te** : le workflow Preview r\\u00e9utilise ce r\\u00e9sultat.\\n3. **Restauration D20 \\u2192 Preview** : le protocole de Root (#347 `6692109543`) est approuv\\u00e9. Un \\u00e9mulateur neuf s\\u00e9par\\u00e9, un code de test sur lui seul, des donn\\u00e9es synth\\u00e9tiques. Aucun appareil existant n\'est modifi\\u00e9.\\n\\nEnsuite : Preview sur l\'\\u00e9mulateur, puis sur le S21+, puis la recette de 20 min du propri\\u00e9taire.\\n\\n---\\n_Generated by [Claude Code](https://claude.ai/code)_"}, "review_body_sha256": "67b7e2a253e2e8e0f601486cc8f96f24548ea2d5dc74f33001cc2357631a3041", "approval_excerpt": "Construction et signature de la Preview de recette : autoris\\u00e9es", "decision_document": {"commit": "2c467e3856f2af9f02cef788576b7c7e9081fe21", "path": "docs/VISA-FINAL-CLAUDE-V1.md", "sha256": "5e6fc72cb0c84d41da4e9a02174dbe1462737dc069af37677001d39ba502a99d"}, "delivery_conditions": [{"condition": "full_once_on_reviewed_source", "status": "PASSED"}, {"condition": "preview_avd_s21_and_d20_journal_restore", "status": "PENDING"}, {"condition": "owner_preview_acceptance_20_minutes", "status": "PENDING"}]}')
 

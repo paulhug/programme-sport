@@ -30,6 +30,10 @@ D56_RADIAL_FIX = {
 D56_RADIAL_SHELL = "app-ui/src/main/kotlin/com/programmesport/adaptive/Shell2027.kt"
 D56_RADIAL_TEST = "app-ui/src/test/kotlin/com/programmesport/adaptive/RadialMenuFirstFrameTest.kt"
 D56_RADIAL_PATHS = frozenset({D56_RADIAL_SHELL, D56_RADIAL_TEST})
+# Closed until the actual Samsung fixture red/green and its exact commit are received.
+D56_HEALTH_FIX = None
+D56_HEALTH_TEST = "app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthBackupAuthenticationJourneyTest.kt"
+D56_HEALTH_BASE_SHA256 = "b87c7421e6e38456591a05a1a9565a7e1e339cb2dc1f2abd9056b9452e30c863"
 D56_BODY_SHA256 = "67b7e2a253e2e8e0f601486cc8f96f24548ea2d5dc74f33001cc2357631a3041"
 D56_DOCUMENT = {
     "commit": "2c467e3856f2af9f02cef788576b7c7e9081fe21",
@@ -214,6 +218,40 @@ def verify_d56_radial_correction(root, reviewed, expected_source, changed):
             "D56_RADIAL_ONLY_EXACT_QUALIFIED_BLOBS_ALLOWED")
 
 
+def verify_d56_health_fixture(root, reviewed, expected_source, changed):
+    """Admit one exact qualified Samsung test fixture, never a product change."""
+    if D56_HEALTH_TEST not in changed:
+        return
+    require(reviewed == D56_SOURCE, "D56_HEALTH_REVIEWED_SOURCE_DIFFERS")
+    pins = D56_HEALTH_FIX
+    require(isinstance(pins, dict) and set(pins) == {'source', 'test_sha256'} and
+            isinstance(pins.get('source'), str) and re.fullmatch('[0-9a-f]{40}', pins['source']) and
+            isinstance(pins.get('test_sha256'), str) and re.fullmatch('[0-9a-f]{64}', pins['test_sha256']),
+            "D56_HEALTH_FIX_NOT_QUALIFIED")
+    qualified = pins['source']
+    kind = subprocess.run(['git', '-C', str(root), 'cat-file', '-t', qualified],
+                          stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+    require(kind.returncode == 0 and kind.stdout.strip() == b'commit',
+            "D56_HEALTH_QUALIFIED_COMMIT_REQUIRED")
+    for ancestor, descendant in ((reviewed, qualified), (qualified, expected_source)):
+        lineage = subprocess.run(['git', '-C', str(root), 'merge-base', '--is-ancestor', ancestor, descendant],
+                                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        require(lineage.returncode == 0, "D56_HEALTH_QUALIFIED_SOURCE_LINEAGE_DIFFERS")
+
+    def digest(source):
+        row = subprocess.check_output(['git', '-C', str(root), 'ls-tree', source, '--', D56_HEALTH_TEST])
+        require(bool(row), "D56_HEALTH_TEST_MISSING")
+        require(row.split(b'\t', 1)[0].split()[:2] == [b'100644', b'blob'],
+                "D56_HEALTH_TEST_MODE_DIFFERS")
+        blob = subprocess.check_output(['git', '-C', str(root), 'show', source + ':' + D56_HEALTH_TEST])
+        return hashlib.sha256(blob).hexdigest()
+
+    require(digest(reviewed) == D56_HEALTH_BASE_SHA256, "D56_HEALTH_REVIEWED_BLOB_DIFFERS")
+    require(pins['test_sha256'] != D56_HEALTH_BASE_SHA256 and digest(qualified) == pins['test_sha256'],
+            "D56_HEALTH_QUALIFIED_BLOB_DIFFERS")
+    require(digest(expected_source) == pins['test_sha256'], "D56_HEALTH_ONLY_EXACT_QUALIFIED_BLOB_ALLOWED")
+
+
 def verify_repository(root, expected_source, expected_ref, review, purpose=FINAL_PURPOSE):
     require(expected_ref == BRANCH, "SINGLE_CONVERGENCE_BRANCH_REQUIRED")
     require(isinstance(expected_source, str) and re.fullmatch(r"[0-9a-f]{40}", expected_source),
@@ -230,8 +268,9 @@ def verify_repository(root, expected_source, expected_ref, review, purpose=FINAL
     changed = git("diff", "--name-only", "--no-renames", reviewed, expected_source).splitlines()
     if purpose == D56_PURPOSE:
         verify_d56_document(root)
-        require(set(changed) <= D56_CHAIN_PATHS | D56_RADIAL_PATHS, "PRODUCT_CHANGED_AFTER_D56_REVIEW")
+        require(set(changed) <= D56_CHAIN_PATHS | D56_RADIAL_PATHS | {D56_HEALTH_TEST}, "PRODUCT_CHANGED_AFTER_D56_REVIEW")
         verify_d56_radial_correction(root, reviewed, expected_source, changed)
+        verify_d56_health_fixture(root, reviewed, expected_source, changed)
         verify_d51_test_ignores(root, reviewed, expected_source, changed)
     else:
         # Final delivery admits only recording the genuine visa after its reviewed source.
