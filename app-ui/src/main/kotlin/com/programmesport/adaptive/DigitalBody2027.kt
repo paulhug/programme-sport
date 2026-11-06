@@ -513,7 +513,8 @@ private fun RegionSheet(story: RegionStory?, knownName: String, error: String?, 
     val colors = MaterialTheme.colorScheme
     val ask = LocalAsk.current
     ModalBottomSheet(onDismissRequest = dismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), modifier = Modifier.testTag("region-sheet")) {
-        LazyColumn(Modifier.fillMaxWidth().testTag("region-history"),
+        // Keep the opening anchor stable while background history arrives.
+        LazyColumn(Modifier.fillMaxWidth().fillMaxHeight().testTag("region-history"),
             contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 28.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)) {
             item(key = "title") {

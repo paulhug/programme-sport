@@ -41,6 +41,27 @@ class DigitalBodyFirstUsefulStateTest {
         now=1_800_000_000_000L,zone=ZoneId.of("UTC"))
     private fun has(tag:String)=compose.onAllNodesWithTag(tag,useUnmergedTree=true).fetchSemanticsNodes().isNotEmpty()
 
+    @Test fun regionKeepsItsViewportAndKnownTitlePositionWhenHistoryArrives() {
+        val id=world.anatomy!!.taxonomy.broadRegions.first().id.value
+        val release=CountDownLatch(1)
+        val reader:(SelfWorld,String)->RegionStory?={w,r->
+            check(release.await(10,TimeUnit.SECONDS));DigitalBody.story(w,r)
+        }
+        try {
+            compose.setContent { MaterialTheme { DigitalBody2027(world,id,{}, {},
+                readRegion=reader,prepareFigure={null},openPlan={}) } }
+            compose.awaitOrDump("nom connu avant histoire") {has("region-title") && !has("region-exposure")}
+            val before=compose.onNodeWithTag("region-sheet").getUnclippedBoundsInRoot()
+            val titleBefore=compose.onNodeWithTag("region-title",useUnmergedTree=true).getUnclippedBoundsInRoot()
+            release.countDown()
+            compose.awaitOrDump("histoire arrivée") {has("region-exposure")}
+            val after=compose.onNodeWithTag("region-sheet").getUnclippedBoundsInRoot()
+            val titleAfter=compose.onNodeWithTag("region-title",useUnmergedTree=true).getUnclippedBoundsInRoot()
+            assertEquals("Le calcul ne doit pas redimensionner la fiche déjà ouverte",before.bottom.value-before.top.value,after.bottom.value-after.top.value,.5f)
+            assertEquals("Le nom connu doit rester à sa place",titleBefore.top.value,titleAfter.top.value,.5f)
+        } finally {release.countDown()}
+    }
+
     @Test fun fixedWindowDoesNotScanJournalDatesAndAllHistoryReadsItsExactStartOffMain() {
         val release=CountDownLatch(1);val calls=AtomicInteger();val main=AtomicBoolean(true)
         val sample=world.copy(pains=listOf(Pain("history-start","genou","both",2,world.now-10*86_400_000L,"",emptySet())))
