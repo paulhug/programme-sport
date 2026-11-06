@@ -471,6 +471,17 @@ class RouteController(private val scope: CoroutineScope, private val service: Ro
         if (!state.value.loading && state.value.canRetry) retryAction?.invoke()
     }
 
+    /** Leaving a place lookup retires its destination, results and retry together,
+     * while keeping the route already selected by the user. */
+    fun dismissPlaces(): Unit = synchronized(publicationBoundary) {
+        if (mutableState.value.loading) cancel() else stop()
+        retryAction = null
+        mutate {
+            it.copy(places = emptyList(), error = null, failureCode = null,
+                notice = null, canRetry = false)
+        }
+    }
+
     fun cancel(): Unit = synchronized(publicationBoundary) {
         if (!state.value.loading) return
         val atlasId = mutableAtlas.value?.id

@@ -126,6 +126,33 @@ class RoutePlaceChainJourneyTest {
         }
     }
 
+    @Test fun dismissingPlacesPreservesTheSelectedGeometry() {
+        val owner = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
+        var calls = 0
+        val routeController = RouteController(owner, RouteService {
+            calls++
+            """{"features":[${feature("12 rue de la Gare", "Ceillac", 6.78, 44.66, "housenumber", "address", null)}]}"""
+        })
+        val origin = GeoPoint(44.668, 6.777)
+        val end = GeoPoint(44.669, 6.778)
+        val route = com.programmesport.RunningRoute("retained-route", "Synthetic selected route", origin,
+            listOf(origin, end), com.programmesport.RouteMath.distance(origin, end), null, null,
+            mode = com.programmesport.RunMode.EASY, computedAt = 1)
+        try {
+            routeController.showSaved(route)
+            routeController.search("12 rue de la Gare", false)
+            assertTrue(routeController.state.value.places.isNotEmpty())
+            assertTrue(routeController.state.value.canRetry)
+            routeController.dismissPlaces()
+            assertEquals(route, routeController.state.value.selected)
+            assertEquals(listOf(route), routeController.state.value.routes)
+            assertTrue(routeController.state.value.places.isEmpty())
+            assertTrue(!routeController.state.value.canRetry)
+            routeController.retry()
+            assertEquals(1, calls)
+        } finally { owner.cancel() }
+    }
+
     @Test fun aLakeIsNotTurnedIntoAnExactStageAndCancelCreatesNothing() {
         open { feature("Lac Sainte-Anne", "Ceillac", 6.8117, 44.6168, "poi", "poi", "lac") }
         compose.onNodeWithTag("route-shape-POINT_TO_POINT").performScrollTo().performClick()

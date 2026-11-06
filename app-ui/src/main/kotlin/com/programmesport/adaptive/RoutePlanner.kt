@@ -998,7 +998,8 @@ internal fun RoutePlannerScreen(
                     searchingVenue = false
                     query = ""
                     pendingIndex = -1
-                    controller.cancel()
+                    placeLookup = false
+                    controller.dismissPlaces()
                 }
                 Field(
                     if (searchingVenue) "Nom du terrain et commune" else "Commune, lac, sommet, refuge ou adresse",
