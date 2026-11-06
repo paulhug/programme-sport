@@ -156,7 +156,7 @@ internal fun DigitalBody2027(world: SelfWorld?, region: String?, openRegion: (St
         BodyJournalStart(readFirstDay(world))
     } else Computed<BodyJournalStart>()
     val first = firstState.value?.day
-    val windowReady = span != BodySpan.ALL || firstState.value != null || firstState.error != null
+    val firstDayReady = span != BodySpan.ALL || firstState.value != null || firstState.error != null
     // Journal vide : aucune période à parcourir, aucune comparaison possible. Les commandes de temps se taisent ;
     // deux gestes réels les remplacent (revue des états vides, 30/10).
     val emptyJournal = remember(world) {
@@ -171,6 +171,9 @@ internal fun DigitalBody2027(world: SelfWorld?, region: String?, openRegion: (St
     val periods = periodState.value.orEmpty()
     val voyage = periods.firstOrNull { it.key == voyageKey }
         ?: if (voyageKey == null && voyageUnit != null) periods.lastOrNull() else null
+    val periodError = periodState.error ?: if (voyageUnit != null && periodState.value != null && voyage == null)
+        "Cette période n'est plus disponible dans ton journal." else null
+    val windowReady = firstDayReady && (voyageUnit == null || voyage != null)
     val window = remember(world, span, untilDay, voyage, first) {
         voyage?.window ?: run {
             val base = BodyWindow.ending(span, world.today, first)
@@ -178,7 +181,11 @@ internal fun DigitalBody2027(world: SelfWorld?, region: String?, openRegion: (St
         }
     }
     var readingState by remember(world, layer, window, compare) { mutableStateOf<BodySceneState>(BodySceneState.Reading) }
-    LaunchedEffect(world, layer, window, compare, windowReady) {
+    LaunchedEffect(world, layer, window, compare, windowReady, periodError) {
+        if (periodError != null) {
+            readingState = BodySceneState.Failed(periodError)
+            return@LaunchedEffect
+        }
         if (!windowReady) return@LaunchedEffect
         if (span == BodySpan.ALL && firstState.error != null) {
             readingState = BodySceneState.Failed(requireNotNull(firstState.error))
@@ -194,7 +201,9 @@ internal fun DigitalBody2027(world: SelfWorld?, region: String?, openRegion: (St
               catch (_: Exception) { BodySceneState.Failed("Lecture du corps impossible. Tes données sont conservées ; reviens dans cette vue pour réessayer.") }
         }
     }
-    val reading: BodySceneState = readingState
+    // A pending first selection may still show the explicitly dated facts already read
+    // from this same world. A refreshed world owns a fresh Reading slot, never that scene.
+    val reading: BodySceneState = if (periodError != null) BodySceneState.Failed(periodError) else readingState
     val scene = (reading as? BodySceneState.Read)?.scene
     var figureSize by remember { mutableStateOf(IntSize.Zero) }
     val rasterSize = figureSize
@@ -226,15 +235,15 @@ internal fun DigitalBody2027(world: SelfWorld?, region: String?, openRegion: (St
     var details by remember(world, layer, window, compare, region) { mutableStateOf(false) }
     val detailsOpacity = remember(world, layer, window, compare, region) { Animatable(0f) }
     val imageObserver by rememberUpdatedState(onFirstImage)
-    DisposableEffect(details, viewportBookmark) {
-        val capturePositionOnExit = details
+    DisposableEffect(details, windowReady, viewportBookmark) {
+        val capturePositionOnExit = details && windowReady
         onDispose {
             // Capture before the minimal list can clamp its state to the first item.
             if (capturePositionOnExit) viewportBookmark.value = listOf(bodyListState.firstVisibleItemIndex, bodyListState.firstVisibleItemScrollOffset)
         }
     }
-    LaunchedEffect(details, viewportBookmark) {
-        if (details) {
+    LaunchedEffect(details, windowReady, viewportBookmark) {
+        if (details && windowReady) {
             val (index, offset) = viewportBookmark.value
             bodyListState.scrollToItem(index, offset)
         }
@@ -270,6 +279,8 @@ internal fun DigitalBody2027(world: SelfWorld?, region: String?, openRegion: (St
                         s.emptyFr?.let { Text(it, style = MaterialTheme.typography.bodyMedium,
                             color = Color.White.copy(alpha = .86f), modifier = Modifier.testTag("body-empty")) }
                     }
+                    if (!windowReady && s != null) Text(s.window.labelFr, style = MaterialTheme.typography.titleSmall,
+                        color = Color.White, modifier = Modifier.testTag("body-window-label"))
                     if (knownRegion != null) {
                         Text(knownRegion, style = MaterialTheme.typography.titleLarge, color = Color.White,
                             modifier = Modifier.testTag("body-region-first-title"))
@@ -283,7 +294,12 @@ internal fun DigitalBody2027(world: SelfWorld?, region: String?, openRegion: (St
                             imageObserver(image)
                         }
                     })
-                    if (details) {
+                    if (voyageUnit != null && !windowReady) BodyVoyageControls(periods, voyageUnit, voyage, motion,
+                        chooseUnit = { u -> voyageUnitName = u?.name; voyageKey = null },
+                        periodsPending = periodState.value == null && periodError == null,
+                        periodsError = periodError,
+                        select = { voyageKey = it.key })
+                    if (details && windowReady) {
                         detailsState.SaveableStateProvider("body-controls") {
                             Column(Modifier.testTag("body-details").graphicsLayer { alpha = detailsOpacity.value },
                                 verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -367,7 +383,7 @@ internal fun DigitalBody2027(world: SelfWorld?, region: String?, openRegion: (St
                 }
             }
         }
-        if (details && s != null) {
+        if (details && windowReady && s != null) {
             items(s.readings.take(12), key = { "reading:${it.id}" }) { r ->
                 Box(Modifier.graphicsLayer { alpha = detailsOpacity.value }) {
                     RegionRow(r, layer, r.id == region) { openRegion(r.id) }
@@ -377,8 +393,8 @@ internal fun DigitalBody2027(world: SelfWorld?, region: String?, openRegion: (St
             if (shareText != null) item(key = "share") { OutlinedButton({ sharing = true }, Modifier.heightIn(min = 48.dp).graphicsLayer { alpha = detailsOpacity.value }.testTag("body-share")) { Text("Montrer cette période") } }
         }
     }
-    if (details && sharing && shareText != null && figure != null) BodyShareSheet(shareText, figure, voyage!!.labelFr) { sharing = false }
-    if (details) region?.let { id ->
+    if (details && windowReady && sharing && shareText != null && figure != null) BodyShareSheet(shareText, figure, voyage!!.labelFr) { sharing = false }
+    if (details && windowReady) region?.let { id ->
         RegionStoryHost(world, id, regionStories, readRegion, { openRegion(null) }, act, openPlan,
             ambitions, bodyNavigation.goalId, openAmbition, opacity = { detailsOpacity.value })
     }
