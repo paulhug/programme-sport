@@ -87,14 +87,14 @@ data class SourcesHub(
 )
 
 object HealthSources2027 {
-    const val SAMSUNG_FR = "Samsung Health direct"
+    const val SAMSUNG_FR = "Samsung Health"
     const val HEALTH_CONNECT_FR = "Health Connect"
     const val FILES_FR = "Fichiers TCX et GPX"
     const val RULES_FR = "Une autorisation accordée ne prouve pas une lecture. Un fichier importé n’est pas une source " +
         "synchronisée : il n’est jamais relu ensuite."
 
     private fun short(key: SourceKey) = when (key) {
-        SourceKey.SAMSUNG_DIRECT -> "Samsung direct"
+        SourceKey.SAMSUNG_DIRECT -> "Samsung Health"
         SourceKey.HEALTH_CONNECT -> "Health Connect"
         SourceKey.FILES -> "Fichier"
     }

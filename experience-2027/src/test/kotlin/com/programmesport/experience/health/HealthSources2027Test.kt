@@ -37,8 +37,8 @@ class HealthSources2027Test {
     @Test fun aRecentCancelledAttemptNeverHidesTheOlderConfirmedRead() {
         val old = confirmed("2026-10-05T09:12:00")
         val h = hub(samsung = ArchiveChannelFacts(cancelled("2026-10-11T08:00:00"), old, null, 0))
-        assertEquals("Samsung direct · il y a 6 jours (lundi 5 octobre) · lecture confirmée", h.lastSuccessFr)
-        assertEquals("Samsung direct · aujourd’hui à 08:00 · annulé", h.lastAttemptFr)
+        assertEquals("Samsung Health · il y a 6 jours (lundi 5 octobre) · lecture confirmée", h.lastSuccessFr)
+        assertEquals("Samsung Health · aujourd’hui à 08:00 · annulé", h.lastAttemptFr)
         assertTrue(h.attemptAlert)
         val samsung = row(h, SourceKey.SAMSUNG_DIRECT)
         assertEquals("Données confirmées", samsung.stateFr)

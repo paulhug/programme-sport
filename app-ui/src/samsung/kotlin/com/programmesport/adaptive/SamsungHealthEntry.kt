@@ -27,33 +27,56 @@ internal fun Context.samsungActivity(): Activity? = when(this) {
     else -> null
 }
 internal val samsungLabels = mapOf(
-    "BLOOD_GLUCOSE" to "Glycémie", "BLOOD_OXYGEN" to "SpO₂", "BLOOD_PRESSURE" to "Tension",
+    "BLOOD_GLUCOSE" to "Glycémie", "BLOOD_OXYGEN" to "Oxygène sanguin", "BLOOD_PRESSURE" to "Tension",
     "BODY_COMPOSITION" to "Poids et composition", "BODY_TEMPERATURE" to "Température corporelle",
-    "ENERGY_SCORE" to "Energy Score", "EXERCISE" to "Séances sportives", "FLOORS_CLIMBED" to "Étages",
+    "ENERGY_SCORE" to "Score d’énergie", "EXERCISE" to "Séances sportives", "FLOORS_CLIMBED" to "Étages",
     "HEART_RATE" to "Fréquence cardiaque", "IRREGULAR_HEART_RHYTHM_NOTIFICATION" to "Rythme irrégulier",
     "NUTRITION" to "Nutrition", "SKIN_TEMPERATURE" to "Température cutanée", "SLEEP_APNEA" to "Apnée",
     "SLEEP" to "Sommeil et stades", "WATER_INTAKE" to "Hydratation")
 
+private fun samsungAggregateLabel(kind: SamsungAggregateKind): String = when(kind) {
+    SamsungAggregateKind.ACTIVE_CALORIES_BURNED_GOAL_LAST -> "Objectif d’énergie active"
+    SamsungAggregateKind.ACTIVE_TIME_GOAL_LAST -> "Objectif de temps actif"
+    SamsungAggregateKind.ACTIVITY_SUMMARY_TOTAL_ACTIVE_CALORIES_BURNED -> "Énergie active totale"
+    SamsungAggregateKind.ACTIVITY_SUMMARY_TOTAL_CALORIES_BURNED -> "Énergie totale"
+    SamsungAggregateKind.ACTIVITY_SUMMARY_TOTAL_ACTIVE_TIME -> "Temps actif total"
+    SamsungAggregateKind.ACTIVITY_SUMMARY_TOTAL_DISTANCE -> "Distance totale"
+    SamsungAggregateKind.EXERCISE_TOTAL_CALORIES -> "Énergie des activités"
+    SamsungAggregateKind.EXERCISE_TOTAL_DURATION -> "Durée totale des activités"
+    SamsungAggregateKind.FLOORS_CLIMBED_TOTAL -> "Étages montés"
+    SamsungAggregateKind.HEART_RATE_MIN -> "Fréquence cardiaque minimale"
+    SamsungAggregateKind.HEART_RATE_MAX -> "Fréquence cardiaque maximale"
+    SamsungAggregateKind.NUTRITION_GOAL_LAST_CALORIES -> "Objectif d’énergie alimentaire"
+    SamsungAggregateKind.NUTRITION_TOTAL_CALORIES -> "Énergie alimentaire totale"
+    SamsungAggregateKind.SLEEP_GOAL_LAST_BED_TIME -> "Objectif d’heure de coucher"
+    SamsungAggregateKind.SLEEP_GOAL_LAST_WAKE_UP_TIME -> "Objectif d’heure de réveil"
+    SamsungAggregateKind.SLEEP_TOTAL_DURATION -> "Durée totale de sommeil"
+    SamsungAggregateKind.STEPS_GOAL_LAST -> "Objectif de pas"
+    SamsungAggregateKind.STEPS_TOTAL -> "Total de pas"
+    SamsungAggregateKind.WATER_INTAKE_GOAL_LAST -> "Objectif d’hydratation"
+    SamsungAggregateKind.WATER_INTAKE_TOTAL -> "Hydratation totale"
+}
+
 /** No exception payload is logged or shown: an SDK message may contain health data. */
 internal fun samsungError(error: Throwable): String {
-    if(error is HealthImportFailure)return "${error.fault.code} · ${importStageLabel(error.fault.stage)} · ${error.fault.reason}. Consultez le diagnostic local de la tâche ; aucune donnée source n’a été tronquée."
+    if(error is HealthImportFailure)return "La lecture s’est arrêtée pendant : ${importStageLabel(error.fault.stage)}."
     val code=(error as? HealthDataException)?.errorCode
     val detail=when(code) {
-        ErrorCode.ERR_INVALID_CALLER,ErrorCode.ERR_ACCESS_CONTROL -> "Accès développeur ou enregistrement de l’application requis dans Samsung Health."
+        ErrorCode.ERR_INVALID_CALLER,ErrorCode.ERR_ACCESS_CONTROL -> "Samsung Health n’autorise pas cette version de l’application."
         ErrorCode.ERR_NO_USER_PERMISSION -> "Autorisation Samsung refusée ou retirée."
         ErrorCode.ERR_PLATFORM_NOT_INSTALLED -> "Samsung Health n’est pas installé."
-        ErrorCode.ERR_OLD_VERSION_PLATFORM -> "Mettez Samsung Health à jour (6.30.2 minimum)."
-        ErrorCode.ERR_PLATFORM_NOT_INITIALIZED -> "Ouvrez Samsung Health et terminez son initialisation."
-        ErrorCode.ERR_PLATFORM_DISABLED -> "Réactivez Samsung Health dans les réglages Android."
+        ErrorCode.ERR_OLD_VERSION_PLATFORM -> "Mets Samsung Health à jour (6.30.2 minimum)."
+        ErrorCode.ERR_PLATFORM_NOT_INITIALIZED -> "Ouvre Samsung Health et termine son initialisation."
+        ErrorCode.ERR_PLATFORM_DISABLED -> "Réactive Samsung Health dans les réglages Android."
         ErrorCode.ERR_OUT_OF_SPACE -> "Espace disponible insuffisant."
         else -> when(error.message) {
             "SAMSUNG_PERMISSION_REQUIRED","SAMSUNG_PERMISSION_REVOKED" -> "Autorisation absente ou retirée ; aperçu effacé."
-            "HEALTH_ARCHIVE_PAGE_LIMIT","HEALTH_ARCHIVE_RUN_LIMIT","HEALTH_ARCHIVE_STORAGE_LIMIT" -> "Limite de l’archive de validation atteinte. Aucun contenu n’a été tronqué."
+            "HEALTH_ARCHIVE_PAGE_LIMIT","HEALTH_ARCHIVE_RUN_LIMIT","HEALTH_ARCHIVE_STORAGE_LIMIT" -> "Cet historique est trop volumineux pour être ouvert ici."
             "SAMSUNG_ARCHIVE_KEY_MISSING" -> "Clé locale indisponible : archive conservée sans réinitialisation."
-            else -> "Lecture ou archive indisponible. Vérifiez les dates, les autorisations et Samsung Health ; aucune réussite n’est supposée."
+            else -> "Lecture indisponible. Vérifie les dates, les autorisations et Samsung Health."
         }
     }
-    return detail + (code?.let { " Code Samsung : $it." } ?: "")
+    return detail
 }
 
 @Composable
@@ -133,28 +156,26 @@ fun SamsungHealthDiagnosticEntry(archiveOverride: ReviewedHealthPages? = null, d
         lifecycle.addObserver(observer)
         onDispose { lifecycle.removeObserver(observer);session?.discardPreview();job?.cancel();releasePrivacy() }
     }
-    Page("Samsung Health direct", "Lecture réelle · validation sur votre Galaxy") {
+    Page("Samsung Health", "Retrouve tes données sur ton téléphone") {
         Secondary("Retour") { job?.cancel();dismiss() }
-        Text("Lecture seule, sans envoi à l’Assistant. Les pages restent en mémoire jusqu’à votre confirmation. Les séries fines et la provenance sont conservées.")
-        Text("Archives de validation chiffrées sur cet appareil, exclues des sauvegardes générales. Elles ne créent pas encore de séances dans le journal ni de fusion avec Health Connect.",style=MaterialTheme.typography.bodySmall)
         Text(message)
         if(busy) { LinearProgressIndicator(Modifier.fillMaxWidth());Secondary("Arrêter") { job?.cancel() } }
         if(resolution!=null && activity!=null) Button(enabled=!busy,onClick={action { resolution?.resolve(activity);resolution=null }}) { Text("Ouvrir la résolution Samsung") }
-        OutlinedButton(enabled=!busy,onClick={choose=!choose}) { Text("Famille : ${samsungLabels[kind.substringAfter(':')] ?: kind}") }
+        OutlinedButton(enabled=!busy,onClick={choose=!choose}) { Text("Catégorie : ${samsungLabels[kind.substringAfter(':')] ?: SamsungAggregateKind.entries.firstOrNull { it.name == kind.substringAfter(':') }?.let(::samsungAggregateLabel) ?: "Autres mesures"}") }
         if(choose && !busy) {
             Row(horizontalArrangement=Arrangement.spacedBy(4.dp)) {
                 listOf("RECORD" to "Mesures","TOTAL" to "Totaux","CHANGES" to "Changements").forEach { (key,label) ->
                     TextButton(onClick={mode=key}) { Text(label) }
                 }
             }
-            val choices=if(mode=="TOTAL") SamsungAggregateKind.entries.map { "TOTAL:${it.name}" to it.name.replace('_',' ') }
+            val choices=if(mode=="TOTAL") SamsungAggregateKind.entries.map { "TOTAL:${it.name}" to samsungAggregateLabel(it) }
                 else SamsungRecordType.entries.map { "$mode:${it.name}" to (samsungLabels[it.name] ?: it.name) }
             choices.forEach { (id,label) -> TextButton(onClick={kind=id;route=false;session=null;preview=null;choose=false}) { Text(label) } }
             TextButton(onClick={kind="PROFILE";route=false;session=null;preview=null;choose=false}) { Text("Profil Samsung") }
         }
         OutlinedTextField(from,{from=it;session=null;preview=null},enabled=!busy,label={Text("Du (AAAA-MM-JJ)")})
         OutlinedTextField(until,{until=it;session=null;preview=null},enabled=!busy,label={Text("Jusqu’au (exclu, AAAA-MM-JJ)")})
-        Text("Fenêtre de 1 à 28 jours. Une date ancienne peut être choisie ; la source décide de l’historique accessible.",style=MaterialTheme.typography.bodySmall)
+        Text("Choisis une période de 1 à 28 jours.",style=MaterialTheme.typography.bodySmall)
         if(kind.endsWith(":EXERCISE")) Row {
             Checkbox(route,{route=it;session=null;preview=null},enabled=!busy)
             Text("Inclure la localisation GPS (autorisation distincte)")
@@ -171,7 +192,7 @@ fun SamsungHealthDiagnosticEntry(archiveOverride: ReviewedHealthPages? = null, d
         if(session?.cursor?.complete==true) TextButton(enabled=!busy,onClick={session=null;preview=null;detail=null}) { Text("Nouvelle lecture") }
         preview?.let { page ->
             SamsungRecordList(page.upserts) { detail=it }
-            if(page.deletions.isNotEmpty()) Text("Suppressions source : conservées comme événements d’audit, sans effacer vos autres archives.")
+            if(page.deletions.isNotEmpty()) Text("Suppressions source : conservées comme événements d’audit, sans effacer tes autres archives.")
             Button(enabled=!busy,onClick={action {
                 val receipt=requireNotNull(session).confirm();preview=null;refreshArchives()
                 message="${receipt.records} enregistrement(s) source conservés chiffrés dans ${receipt.pages} page(s). ${if(receipt.cursor.complete)"Requête terminée." else "La lecture peut reprendre."}"
@@ -181,7 +202,7 @@ fun SamsungHealthDiagnosticEntry(archiveOverride: ReviewedHealthPages? = null, d
         Text("Archives confirmées (${receipts.size})",style=MaterialTheme.typography.titleMedium)
         receipts.forEach { receipt ->
             val saved=SamsungReadPlan.decode(receipt.context)
-            Text("${samsungLabels[saved.kind.substringAfter(':')] ?: saved.kind} · ${saved.from} → ${saved.until} · ${receipt.records} éléments / ${receipt.pages} page(s)")
+            Text("${samsungLabels[saved.kind.substringAfter(':')] ?: SamsungAggregateKind.entries.firstOrNull { it.name == saved.kind.substringAfter(':') }?.let(::samsungAggregateLabel) ?: "Autres mesures"} · ${saved.from} → ${saved.until} · ${receipt.records} éléments / ${receipt.pages} page(s)")
             TextButton(enabled=!busy,onClick={action {
                 val first=withContext(Dispatchers.IO) { requireNotNull(archive.page(receipt.id,0)) }
                 archivePageIndex=0;archivedPage=first;openedArchive=receipt;openedArchiveId=receipt.id;archivedRecordIndex=-1
@@ -192,6 +213,10 @@ fun SamsungHealthDiagnosticEntry(archiveOverride: ReviewedHealthPages? = null, d
                 message="Archive prête à reprendre la page suivante."
             }}) { Text("Reprendre la lecture") }
             TextButton(enabled=!busy,onClick={deleting=receipt.id}) { Text("Effacer cette archive") }
+        }
+        Disclosure("Comment c’est calculé", "samsung-legacy-calculation") {
+            Text("Cette lecture n’envoie rien à l’Assistant. Les pages restent en mémoire jusqu’à ta confirmation ; les mesures détaillées et leurs sources restent conservées.")
+            Text("Ces archives sont chiffrées sur cet appareil et exclues des sauvegardes générales. Elles ne créent pas de séance dans le journal et ne fusionnent pas avec Health Connect. Une date ancienne peut être choisie ; Samsung Health décide de l’historique accessible.")
         }
     }
     openedArchive?.let { receipt ->
