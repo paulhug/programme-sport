@@ -459,6 +459,7 @@ fun Builder(vm: AppModel, state: Snapshot, dismiss: () -> Unit, course: () -> Un
     var steps by rememberJsonDraft<List<Step>>(initial.steps)
     var studioBlocks by rememberJsonDraft<List<WorkoutBlock>>(initial.blocks)
     var grouping by rememberSaveable { mutableStateOf(emptyList<String>()) }
+    val blockDraftState = androidx.compose.runtime.saveable.rememberSaveableStateHolder()
     var guided by rememberJsonDraft<List<WorkoutGuidedPart>>(initial.guided)
     var guidedSport by rememberSaveable { mutableStateOf(initial.guidedSport.name) }
     var guidedMinutes by rememberSaveable { mutableStateOf(initial.guidedMinutes) }
@@ -513,6 +514,8 @@ fun Builder(vm: AppModel, state: Snapshot, dismiss: () -> Unit, course: () -> Un
         onDispose { lifecycle.removeObserver(observer) }
     }
     fun load(d: WorkoutDraft) {
+        // Block parameters belong to this open draft, never to its replacement.
+        blockDraftState.removeState("block-composer")
         if (templateId != d.templateId) { supervisedPool = false; indoorBike = false; autonomousSwimmer = false; nonContactCombat = false }
         templateId = d.templateId; templateRevision = d.templateRevision
         name = d.name; calibration = d.calibration; steps = d.steps; selected = d.selected
@@ -644,8 +647,11 @@ fun Builder(vm: AppModel, state: Snapshot, dismiss: () -> Unit, course: () -> Un
                         )
                     }
                 }
-                if (steps.size > 1 || studioBlocks.isNotEmpty()) WorkoutStudioBlocks(steps, studioBlocks, grouping, busy,
-                    { nextSteps, nextBlocks -> steps = nextSteps; studioBlocks = nextBlocks }, { grouping = it })
+                if (steps.size > 1 || studioBlocks.isNotEmpty()) blockDraftState.SaveableStateProvider("block-composer") {
+                    // Switching Studio tabs removes this form from composition; keep its unsubmitted input.
+                    WorkoutStudioBlocks(steps, studioBlocks, grouping, busy,
+                        { nextSteps, nextBlocks -> steps = nextSteps; studioBlocks = nextBlocks }, { grouping = it })
+                }
                 if (required.isNotEmpty() || planning != null) StudioSection("Avant de partir",
                     if (required.isNotEmpty()) "Ces confirmations valent pour aujourd’hui seulement ; le modèle ne les garde pas." else null) {
                     if (guided.any { it.sport == WorkoutGuidedSport.SWIM })
