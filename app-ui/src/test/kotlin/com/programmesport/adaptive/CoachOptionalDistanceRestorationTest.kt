@@ -65,7 +65,8 @@ class CoachOptionalDistanceRestorationTest {
         tap("training-finish-confirm")
         waitTag("training-recap")
         compose.awaitOrDump("journal canonique") { vm().state.value.activities.any { it.id == session.id } }
-        val current = compose.repositoryFixture { Snapshot(vm().repo.current(), true) }
+        val repository = vm().repo
+        val current = compose.repositoryFixture { Snapshot(repository.current(), true) }
         assertEquals(25.0, current.sessions.single { it.id == session.id }.actual.single().distanceM!!, 0.0)
         assertEquals(1, current.activities.count { it.id == session.id })
         assertEquals(25.0, current.activities.single { it.id == session.id }.sets.single().distanceM!!, 0.0)

@@ -293,7 +293,9 @@ private fun draftSaver(seed: SetDraft?) = listSaver<MutableState<SetDraft?>, Any
             var x = s
             (v[0] as Int?)?.let { x = x.withReps(it) }
             (v[1] as Int?)?.let { x = x.withSeconds(it) }
-            (v[2] as Double?)?.let { x = x.withDistance(it) }
+            // A blank optional swim distance is 0.0 until entered or removed. Restore it
+            // exactly: withDistance would turn this invalid draft into a fabricated metre.
+            x = x.copy(distanceM = v[2] as Double?)
             x = x.copy(load = x.load.copy(kg = v[3] as Double?))
             x.copy(rir = v[4] as Int?, rpe = v[5] as Double?, technique = v[6] as Boolean?, context = v[7] as String, realRest = v[8] as Int?)
         } ?: seed
