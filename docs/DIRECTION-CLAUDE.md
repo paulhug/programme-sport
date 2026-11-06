@@ -88,6 +88,7 @@ Ce document permet au projet d'avancer quand Claude n'est pas disponible, par ex
 | D-54 | 05/11/2026 | **Banc et rythme** ([DIRECTIVE-CLAUDE-D54](DIRECTIVE-CLAUDE-D54-BANC-ET-RYTHME.md)) : le banc est disponible ; une version testable vérifiée sur émulateur toutes les 3 h au plus ; personne n'attend un résultat physique, les résultats sont intégrés quand ils arrivent. |
 | D-55 | 06/11/2026 | **Seuils du Corps numérique** ([DECISION-CLAUDE-D55](corps/DECISION-CLAUDE-D55-SEUILS-C14.md)) : ouverture < 600 ms jusqu'à la première image utile, fiche de région < 250 ms, surlignage de la région < 100 ms ; remplace 150/100 ms de CW-UX27-007 (confusion entre une navigation et une réaction sur place). C14 acquis sur le S21+ (529 / 187 ms). |
 | D-56 | 06/11/2026 | **Visa final V1** ([VISA-FINAL-CLAUDE-V1](VISA-FINAL-CLAUDE-V1.md)) sur `72192b95` : accordé sous trois conditions, une fois chacune (une suite complète ; APK Preview sur émulateur et S21+, avec le chemin de sauvegarde D20 → Preview vérifié ; recette de 20 min du propriétaire). |
+| D-57 | 06/11/2026 | **Synchronisation Santé lisible, bloquante V1** ([DECISION-CLAUDE-D57](sante/DECISION-CLAUDE-D57-SYNCHRO-SANTE-LISIBLE.md)) : une carte d'état en trois lignes (« À jour », « Données jusqu'à… », source et dernière synchro) ; page réduite à l'essentiel (familles avec leur date la plus récente, un interrupteur automatique, réglages avancés repliés) ; mécanique interne dans « Détails techniques » ; aucune garantie modifiée. |
 
 ---
 
