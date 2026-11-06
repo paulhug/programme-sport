@@ -127,7 +127,7 @@ class DiagnosticPolicyTests(unittest.TestCase):
 
     def test_no_diagnostic_receipt_or_filtered_full_gate(self):
         for old,new in (('--mode diagnostic','--mode full'),
-                        ("inputs.diagnostic == 'none'",'true'),
+                        ("needs.preflight.outputs.diagnostic == 'none'",'true'),
                         ('-I tools/ci-test-observer.gradle',''),
                         ('      - name: Attester les tests', '      - run: ./gradlew :app-ui:testDebugUnitTest --tests anything\n      - name: Attester les tests')):
             with self.subTest(old=old): self.assertTrue(inspect(self.text.replace(old,new)))
