@@ -139,12 +139,21 @@ class SamsungEpisodesJourneyTest {
             } to "test"
         } }
         compose.setContent { MaterialTheme { SamsungHealthEntry(dataOverride=d,transportOverride=transport,importerOverride=factory) {} } }
-        waitFor("Tes données sont organisées");click("Importer / choisir la période");click("Lire toute la période")
+        waitFor("Tes données sont organisées");click("Importer / choisir la période")
+        val selected=setOf("RECORD:EXERCISE","RECORD:HEART_RATE","RECORD:SLEEP")
+        val all=SamsungRecordType.entries.map {"RECORD:${it.name}"}+SamsungAggregateKind.entries.map {"TOTAL:${it.name}"}
+        click("Mesures à autoriser · ${all.size} familles")
+        all.filterNot {it in selected}.forEach {id ->
+            compose.onNodeWithTag("samsung-import-family-$id").performScrollTo().assertIsOn().performClick().assertIsOff()
+        }
+        selected.forEach {id->compose.onNodeWithTag("samsung-import-family-$id").performScrollTo().assertIsOn()}
+        click("Mesures à autoriser · 3 familles")
+        click("Lire toute la période")
         waitFor("Importer et conserver")
         // Three selected families × three pages. Zero per-page confirmation.
         assertEquals(9,calls);assertTrue(d.current(EpisodeFixtures.t,Instant.now().plusSeconds(20)).records.isEmpty())
         compose.onAllNodesWithText("Confirmer et conserver cette page").assertCountEquals(0)
-        click("Voir le détail de l’import");waitFor("Page technique 1 / 9")
+        click("Voir le détail de l’import");waitFor("Page 1 / 9")
         compose.onNodeWithTag("samsung-record-0").performScrollTo().assertIsDisplayed();compose.onNodeWithText("Fermer").performClick()
         click("Importer et conserver");waitFor("Import conservé")
         assertEquals(3,d.current(EpisodeFixtures.t,Instant.now().plusSeconds(20)).records.size)

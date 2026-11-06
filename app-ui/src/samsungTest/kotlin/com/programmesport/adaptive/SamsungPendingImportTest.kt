@@ -91,10 +91,11 @@ class SamsungPendingImportTest {
     @Test fun oldPausedRunShowsPeriodFamiliesAndResumesExactCursor() {
         val run=page(beginSamsung(),false);d.pause(run.id)
         open();waitFor("Import Samsung en pause")
-        compose.onNodeWithText("Période : 1 octobre 2026",substring=true).assertExists()
+        compose.onNodeWithText("1 octobre 2026",substring=true).assertExists()
         compose.onNodeWithTag("health-pending-diagnostic").performScrollTo().performClick()
-        compose.onNodeWithText("Période (ISO) : 2026-10-01",substring=true).assertExists()
-        compose.onNodeWithText("1 enregistrements · 1 pages conservées").assertExists()
+        compose.onNodeWithText("La date de fin est exclue de la période. Fuseau : UTC.",substring=true).assertExists()
+        assertEquals("2026-10-01",run.request.getValue("from").jsonPrimitive.content)
+        compose.onNodeWithText("1 éléments · 1 pages conservées").assertExists()
         click("Reprendre toutes les pages restantes");waitFor("Import Samsung terminé");idle()
         assertEquals(listOf(1L),cursors);assertEquals(2,d.run(run.id)!!.pages)
         click("Importer et conserver");waitFor("Import conservé");idle()
@@ -104,7 +105,7 @@ class SamsungPendingImportTest {
         val confirmed=page(beginSamsung(),true);d.confirm(confirmed.id,true)
         val foreign=hc();val run=page(beginSamsung(),false)
         val before=d.current(EpisodeFixtures.t,EpisodeFixtures.t.plusSeconds(100)).records
-        open();waitFor("Import Samsung en pause");click("Annuler cet import en attente")
+        open();waitFor("Import Samsung en pause");click("Annuler cet import")
         waitFor("Import en attente annulé");idle();click("Importer / choisir la période")
         compose.onNodeWithText("Lire toute la période").performScrollTo().assertIsEnabled()
         assertEquals(HealthImportStatus.CANCELLED,d.run(run.id)!!.status)
@@ -113,7 +114,7 @@ class SamsungPendingImportTest {
     }
     @Test fun oldReviewRestoresSummaryAndConfirmationWithoutReadingAgain() {
         val run=page(beginSamsung(),true)
-        open();waitFor("Import Samsung terminé");compose.onNodeWithText("Bilan :",substring=true).assertExists()
+        open();waitFor("Import Samsung terminé");compose.onNodeWithText("1 nouveaux éléments · 0 mises à jour · 0 suppressions",substring=true).assertExists()
         compose.onAllNodesWithText("Reprendre toutes les pages restantes").assertCountEquals(0)
         background();foreground();idle();click("Importer et conserver");waitFor("Import conservé")
         assertTrue(cursors.isEmpty());assertEquals(HealthImportStatus.CONFIRMED,d.run(run.id)!!.status)
@@ -127,12 +128,15 @@ class SamsungPendingImportTest {
         assertEquals(listOf(0L,1L,1L),cursors);assertEquals(2,d.pendingRuns().single().pages)
     }
     @Test fun failedReadReloadsExplicitPartialResultAndRetriesOnlyFailedTask() {
-        beginSamsung();failAfterPage=true;open();click("Reprendre toutes les pages restantes")
+        val run=beginSamsung();failAfterPage=true;open();click("Reprendre toutes les pages restantes")
         waitFor("Import Samsung partiel");idle()
         compose.onNodeWithTag("health-pending-diagnostic").performScrollTo().performClick()
-        waitFor("SAMSUNG_SDK_READ_ERROR")
+        waitFor("Interruption pendant : lecture Samsung Health")
+        val fault=requireNotNull(d.run(run.id)!!.tasks.single().diagnostic?.fault)
+        assertEquals(HealthImportCode.SAMSUNG_SDK_READ_ERROR,fault.code)
+        assertEquals(HealthImportStage.SDK_READ,fault.stage)
         compose.onAllNodesWithText("Importer et conserver").assertCountEquals(0)
-        failAfterPage=false;click("Réessayer les tâches en échec");waitFor("Import Samsung terminé")
+        failAfterPage=false;click("Réessayer les étapes incomplètes");waitFor("Import Samsung terminé")
         assertEquals(listOf(0L,1L,1L),cursors)
     }
     @Test fun confirmedHealthConnectDoesNotDisableNewSamsungImport() {
@@ -165,26 +169,26 @@ class SamsungPendingImportTest {
         val payload=Json.encodeToJsonElement(HealthImportRun.serializer(),run).jsonObject.toMutableMap()
         payload["tasks"]=JsonPrimitive("SYNTHETIC-DAMAGED")
         db.helper.writableDatabase.execSQL("UPDATE imports SET payload=? WHERE id=?",arrayOf(JsonObject(payload).toString(),run.id))
-        open();waitFor("Import Samsung obsolète ou endommagé")
+        open();waitFor("Import Samsung à recommencer")
         compose.onAllNodesWithText("Reprendre toutes les pages restantes").assertCountEquals(0)
-        click("Annuler cet import en attente");waitFor("Import en attente annulé");idle()
+        click("Annuler cet import");waitFor("Import en attente annulé");idle()
         click("Importer / choisir la période");compose.onNodeWithText("Lire toute la période").performScrollTo().assertIsEnabled()
         assertTrue(d.pendingImports(HealthImportSource.SAMSUNG_DIRECT).isEmpty())
     }
     @Test fun corruptReviewPageStillShowsCancellationAndPreservesConfirmedHc() {
         val foreign=hc(true);val run=page(beginSamsung(),true)
         db.helper.writableDatabase.execSQL("UPDATE pages SET digest='SYNTHETIC-BROKEN' WHERE runId=?",arrayOf(run.id))
-        open();waitFor("Import Samsung obsolète ou endommagé")
+        open();waitFor("Import Samsung à recommencer")
         compose.onAllNodesWithText("Importer et conserver").assertCountEquals(0)
-        click("Annuler cet import en attente");waitFor("Import en attente annulé");idle()
+        click("Annuler cet import");waitFor("Import en attente annulé");idle()
         assertEquals(foreign,d.run(foreign.id))
     }
     @Test fun invalidTaskAndUnreadableForeignMetadataDoNotHideRecovery() {
         val run=d.begin(choice.json(),listOf(HealthImportTask("old",buildJsonObject { put("kind","REMOVED_TYPE") })))
         db.helper.writableDatabase.execSQL("INSERT INTO imports(id,payload,status) VALUES('SYNTHETIC-UNKNOWN','{','PAUSED')")
-        open();waitFor("Import Samsung obsolète ou endommagé")
-        compose.onNodeWithText("import(s) d’origine indéterminée",substring=true).assertExists()
-        click("Annuler cet import en attente");waitFor("Import en attente annulé");idle()
+        open();waitFor("Import Samsung à recommencer")
+        compose.onNodeWithText("import(s) à identifier",substring=true).assertExists()
+        click("Annuler cet import");waitFor("Import en attente annulé");idle()
         assertEquals(HealthImportStatus.CANCELLED,d.run(run.id)!!.status)
         assertEquals(1,d.pendingImports(HealthImportSource.UNKNOWN).size)
     }
