@@ -103,7 +103,11 @@ internal fun MorningBrief2027(motion: Boolean) {
             if (rest && brief.items.none { it.nature == BriefNature.PLANNED || it.nature == BriefNature.POSSIBLE })
                 Text("Jour de repos : rien au planning aujourd'hui.", style = MaterialTheme.typography.bodyMedium, color = universe(Universe.HEALTH).accent, modifier = Modifier.testTag("brief-rest"))
             tomorrow?.let { TomorrowCard(it, act) }
-            Text((if (narrated != null) MorningBriefFacts.NARRATED_FR else brief.composedByFr) + if (!brief.quiet) " Appui long sur une ligne pour la questionner." else "", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
+            if (tomorrow != null) Disclosure("Comment c’est calculé", "tomorrow-calculation") {
+                Text(tomorrow.sourceFr)
+                tomorrow.reservesFr.distinct().forEach { Text(it) }
+                tomorrow.loads.map { it.originFr }.distinct().forEach { Text(it) }
+            }
         }
     }
 }
@@ -115,20 +119,12 @@ private fun TomorrowCard(t: TomorrowPreview, act: (AskAction) -> Unit) {
     Surface(shape = RoundedCornerShape(22.dp), color = colors.surfaceContainerHigh,
         modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) { contentDescription = t.descriptionFr }.testTag("brief-tomorrow")) {
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text("DEMAIN · ${t.whenFr} · ${t.natureFr.uppercase(java.util.Locale.FRENCH)}", style = SportType.overline, color = SCAN)
-            Text(t.titleFr, style = MaterialTheme.typography.titleSmall)
-            if (t.exercisesFr.isNotEmpty()) Text(t.exercisesFr.joinToString(" · "), style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("brief-tomorrow-exercises"))
-            Text(if (t.equipmentFr.isEmpty()) "Aucun matériel indiqué" else "À préparer : ${t.equipmentFr.joinToString(", ")}",
-                style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant, modifier = Modifier.testTag("brief-tomorrow-equipment"))
-            t.loads.forEach { load ->
-                val kind=runCatching { com.programmesport.LoadKind.valueOf(load.loadKind) }.getOrNull()
-                val value=if(load.bodyweight) "poids du corps" else if(load.kilograms==null || kind==null) "charge non renseignée" else com.programmesport.Load(kind,load.kilograms).label()
-                Text("${load.reps?.let { "$it répétitions · " }.orEmpty()}$value",style=MaterialTheme.typography.bodyMedium,
-                    modifier=Modifier.testTag("brief-tomorrow-load-${load.stepId}"))
-                Text(load.originFr,style=MaterialTheme.typography.bodySmall,color=colors.onSurfaceVariant)
-            }
-            t.reservesFr.forEach { Text(it, style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant) }
-            Text(t.sourceFr, style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
+            Text("Demain · ${t.whenFr} · ${t.natureFr}", style = SportType.overline, color = SCAN, maxLines=1, overflow=androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+            Text(t.titleFr, style = MaterialTheme.typography.titleSmall, maxLines=1, overflow=androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+            if (t.exercisesFr.isNotEmpty()) Text(t.exercisesFr.joinToString(", "), style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("brief-tomorrow-exercises"), maxLines=1, overflow=androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+            val equipment = if (t.equipmentKnown && t.equipmentFr.isEmpty()) "Sans matériel" else t.equipmentFr.takeIf { it.isNotEmpty() }?.joinToString(", ")
+            val preparation = listOfNotNull(equipment, t.durationFr).joinToString(" · ")
+            if (preparation.isNotBlank()) Text(preparation, style=MaterialTheme.typography.bodySmall, color=colors.onSurfaceVariant, modifier=Modifier.testTag("brief-tomorrow-equipment"), maxLines=1, overflow=androidx.compose.ui.text.style.TextOverflow.Ellipsis)
             FilledTonalButton({ act(t.action) }, Modifier.heightIn(min = 48.dp).testTag("brief-tomorrow-open")) { Text(t.actionFr) }
         }
     }
@@ -206,15 +202,20 @@ internal object MorningBriefFacts {
 @Composable
 private fun DayWeatherLine(w: DayWeatherUi, host: DayWeatherHost) {
     val colors = MaterialTheme.colorScheme
+    var details by rememberSaveable(w.lineFr) { mutableStateOf(false) }
     val context = androidx.compose.ui.platform.LocalContext.current
     val located = remember { listOf(android.Manifest.permission.ACCESS_FINE_LOCATION, android.Manifest.permission.ACCESS_COARSE_LOCATION)
         .any { context.checkSelfPermission(it) == android.content.pm.PackageManager.PERMISSION_GRANTED } }
     when {
         !w.consent && located -> TextButton(host.enable, Modifier.heightIn(min = 48.dp).testTag("brief-weather-offer")) { Text("Afficher la météo d'ici") }
-        w.consent && w.lineFr != null -> Column(Modifier.testTag("brief-weather"), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(w.lineFr + (w.cautionFr?.let { " · $it" } ?: ""), style = MaterialTheme.typography.bodyMedium)
-            Text(com.programmesport.DayWeather.SOURCE_FR, style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
+        w.consent && w.lineFr != null -> TextButton({ details=true }, Modifier.testTag("brief-weather")) {
+            Text(com.programmesport.DayWeather.compactLineFr(w.lineFr) + (w.cautionFr?.let { " · $it" } ?: ""), style=MaterialTheme.typography.bodyMedium, maxLines=2, overflow=androidx.compose.ui.text.style.TextOverflow.Ellipsis)
         }
         w.consent && w.noteFr != null -> Text(w.noteFr, style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant, modifier = Modifier.testTag("brief-weather-note"))
+    }
+    if (details && w.consent && w.lineFr != null) FormDialog("Météo", { details=false }) {
+        Text(w.lineFr)
+        w.cautionFr?.let { Text(it) }
+        Text(com.programmesport.DayWeather.SOURCE_FR)
     }
 }

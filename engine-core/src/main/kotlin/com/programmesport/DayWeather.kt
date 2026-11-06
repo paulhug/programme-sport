@@ -28,6 +28,16 @@ data class DayWeather(val minC: Double, val maxC: Double, val rainMm: Double?, v
     companion object {
         const val SOURCE_FR = "Source : Open-Meteo, position arrondie à environ 10 km."
 
+        /** Compact view of our existing cached sentence; the full sentence remains the detail. */
+        fun compactLineFr(line: String): String {
+            val prefix = "Météo ici aujourd'hui : "
+            if (!line.startsWith(prefix)) return line
+            val parts = line.removePrefix(prefix).split(", ")
+            val temperature = parts.getOrNull(1)?.takeIf { it.endsWith("°C") } ?: return line
+            val wind = parts.firstOrNull { it.startsWith("vent jusqu'à ") }?.replace("vent jusqu'à ", "vent ")
+            return listOfNotNull(parts.first().replaceFirstChar { it.uppercase() }, temperature, wind).joinToString(" · ")
+        }
+
         fun url(at: GeoPoint): String {
             require(at.valid())
             fun r(v: Double) = "%.1f".format(java.util.Locale.ROOT, Math.round(v * 10) / 10.0)

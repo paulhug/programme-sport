@@ -242,7 +242,7 @@ internal fun Today2027(
                     .maxByOrNull { it.finished!! }
                     ?.let { closed ->
                         val next = NextAfterSessionBinding.of(selfHost.world, closed, { id -> names[id] ?: id }, zone, tick)
-                        DoneSessionCard(closed.id, closed.plan.name, next.changeFr, next.change)
+                        DoneSessionCard(closed.id, com.programmesport.SessionTitlePresentation.title(closed.plan.name), next.changeFr, next.change)
                     }
             }
         }
@@ -485,7 +485,7 @@ private fun TodayHeader(header: Header, openWeekTitle: () -> Unit) {
             // à la personne (revue des états vides, 30/10). Toujours sur deux lignes : côte à côte, le titre se coupait.
             Column(box, verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(title.textFr, style = MaterialTheme.typography.titleLarge.copy(fontFamily = FontFamily.Serif))
-                Text(listOf("titre de la semaine", title.attributionFr).filter { it.isNotBlank() }.joinToString(" · "),
+                Text(title.attributionFr,
                     style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
@@ -538,7 +538,7 @@ private fun TodayPageContent(page: DayPage.Today, actions: List<QuickAction>, ui
         page.epigraph?.let { EpigraphView(it, it.line.entryId in favorites, dispatch) }
         if (live != null) SignatureSurface(SignatureTone.CALM) {
             Overline("Séance en cours")
-            Text(live.nameFr, style = MaterialTheme.typography.headlineSmall)
+            Text(com.programmesport.SessionTitlePresentation.title(live.nameFr), style = MaterialTheme.typography.headlineSmall)
             Text(live.nowFr, style = MaterialTheme.typography.bodyMedium)
             Button(resumeLive, Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("today-open-session")) {
                 Text(DayActions.RESUME_FR)
@@ -687,12 +687,12 @@ private fun SessionHeroContent(hero: Hero.Session, ui: TodayUi, anatomy: TodayAn
         Row(Modifier.background(d.ink.copy(alpha = .10f), RoundedCornerShape(50)).padding(horizontal = 12.dp, vertical = 6.dp).testTag("today-hero-live"),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Box(Modifier.size(8.dp).background(d.ink, CircleShape))
-            Text("Séance en cours · ${live.nameFr} · ${live.nowFr}", style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
+            Text("Séance en cours · ${com.programmesport.SessionTitlePresentation.title(live.nameFr)} · ${live.nowFr}", style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
                 maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
     Text(hero.overlineFr.uppercase(Locale.FRENCH), style = SportType.overline, color = d.muted)
-    Text(hero.nameFr, style = MaterialTheme.typography.displaySmall.copy(fontWeight = FontWeight.ExtraBold, lineHeight = 38.sp))
+    Text(com.programmesport.SessionTitlePresentation.title(hero.nameFr), style = MaterialTheme.typography.displaySmall.copy(fontWeight = FontWeight.ExtraBold, lineHeight = 38.sp))
     FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(hero.durationFr, style = SportType.metric.copy(fontSize = 40.sp, lineHeight = 44.sp))
         Chip("Intensité ${hero.intensityFr}", d)

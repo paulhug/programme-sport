@@ -12,6 +12,7 @@ class DayWeatherTest {
     @Test fun theLineSaysOnlyWhatTheForecastSays() {
         val w = DayWeather.parse(reply(), today)!!
         assertEquals("Météo ici aujourd'hui : peu nuageux, 11 à 19 °C, risque de pluie 20 %, vent jusqu'à 24 km/h", w.lineFr())
+        assertEquals("Peu nuageux · 11 à 19 °C · vent 24 km/h", DayWeather.compactLineFr(w.lineFr()))
         assertNull(w.cautionFr())
     }
 

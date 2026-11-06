@@ -141,7 +141,7 @@ fun CoachScreen(vm: AppModel, state: Snapshot, back: () -> Unit, preview: (Plan)
                     else Text(calculation.error!!, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
                 }
                 report?.sessions.orEmpty().forEachIndexed { index,item ->
-                    CoachSessionSurface(index, "${index+1} · ${item.plan.name}") {
+                    CoachSessionSurface(index, "${index+1} · ${com.programmesport.SessionTitlePresentation.title(item.plan.name)}") {
                         Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
                             Text("Priorité ${item.priority.label}",style=MaterialTheme.typography.titleSmall,color=Tokens.priorityColor(item.priority))
                             IntensityBadge(item.intensity)
