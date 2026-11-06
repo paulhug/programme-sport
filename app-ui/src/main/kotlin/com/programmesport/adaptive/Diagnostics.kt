@@ -108,8 +108,8 @@ internal fun appDiagnostics(context: Context): AppDiagnostics {
                 HealthConnectClient.SDK_UNAVAILABLE_PROVIDER_UPDATE_REQUIRED -> "Mise à jour du fournisseur requise"
                 else -> "Indisponible"
             },
-            "Samsung Health direct" to if (BuildConfig.SAMSUNG_HEALTH_SDK)
-                "SDK 1.1.0 intégré — permissions et lecture à vérifier dans Samsung Health direct"
+            "Samsung Health" to if (BuildConfig.SAMSUNG_HEALTH_SDK)
+                "SDK 1.1.0 intégré — permissions et lecture à vérifier dans Samsung Health"
             else "SDK absent de cet APK — aucune connexion directe simulée",
             "Strava" to "Non configuré — aucun OAuth simulé",
             "Pack de contenu actif" to (pack?.let {"${it.id} ${it.version} · empreinte ${if(it.valid) "valide" else "invalide"}"} ?: unknown),
@@ -161,7 +161,7 @@ internal fun DiagnosticsContent(
         SignatureSurface(SignatureTone.CALM) {
             Text("Ton installation",style=MaterialTheme.typography.headlineSmall)
             Text("Les repères de cette version et des services disponibles sur ce téléphone.",style=MaterialTheme.typography.bodyMedium)
-            details?.rows?.filter {it.first in setOf("Version installée","Android","Health Connect sur cet appareil","Samsung Health direct","Pack de contenu actif")}?.forEach { (label,value)->
+            details?.rows?.filter {it.first in setOf("Version installée","Android","Health Connect sur cet appareil","Samsung Health","Pack de contenu actif")}?.forEach { (label,value)->
                 Column(verticalArrangement=Arrangement.spacedBy(4.dp)) {
                     Text(label,style=MaterialTheme.typography.labelMedium,color=MaterialTheme.colorScheme.onSurfaceVariant)
                     Text(if(label=="Android")value.substringBefore(" (API") else value,style=MaterialTheme.typography.bodyMedium)

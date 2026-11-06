@@ -167,7 +167,7 @@ class DigitalBodyJourneyTest {
     @Test fun anEmptyJournalLightsNothingAndSaysSo() {
         seed(years = false)
         await("body-empty")
-        compose.onNodeWithTag("body-empty", useUnmergedTree = true).assertTextContains("rien ne s'allume", substring = true)
+        compose.onNodeWithTag("body-empty", useUnmergedTree = true).assertTextContains("Ton corps s'allumera après ta première séance.", substring = true)
         click("body-layer-PAIN")
         compose.awaitOrDump("couche douleurs", 20_000) { compose.onAllNodesWithText("Aucune douleur déclarée", substring = true, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
         capture("clair-corps-vide")

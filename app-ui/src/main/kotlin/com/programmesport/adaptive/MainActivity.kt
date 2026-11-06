@@ -1245,11 +1245,6 @@ fun SportApp(
                     Icon(SportIcons.Search, "Rechercher", Modifier.size(22.dp))
                 }
             }
-            if (recipeCapture && BuildConfig.PRIVATE_RECIPE) Text(
-                "Captures autorisées sur cette version privée, y compris Santé. Le verrouillage les bloque.",
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp).testTag("recipe-capture-banner"),
-                style = MaterialTheme.typography.bodySmall,
-            )
             }
         } },
         bottomBar = { Column {

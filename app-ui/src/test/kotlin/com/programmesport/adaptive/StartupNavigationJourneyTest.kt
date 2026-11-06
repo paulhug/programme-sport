@@ -80,5 +80,5 @@ class StartupNavigationJourneyTest {
         openWhileJournalLoads("settings", "Ouvrir la gestion des données")
 
     @Test fun synchronizationWaitsForTheJournalBeforeSourceActions() =
-        openWhileJournalLoads("sync", "Samsung Health direct")
+        openWhileJournalLoads("sync", "Samsung Health")
 }

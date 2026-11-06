@@ -212,7 +212,7 @@ class NavigationRoutesTest {
 
     @Test fun `the sync hub actually opens Samsung Health`() {
         openSyncHub()
-        compose.onNodeWithText("Samsung Health direct").performScrollTo().performClick()
+        compose.onNodeWithText("Samsung Health").performScrollTo().performClick()
         if (BuildConfig.SAMSUNG_HEALTH_SDK) {
             // The normal entry now owns the import settings. In the JVM the native
             // SQLCipher boundary is unavailable: the proven reader must remain reachable.

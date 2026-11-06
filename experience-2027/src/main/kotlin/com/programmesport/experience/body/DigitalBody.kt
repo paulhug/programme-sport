@@ -177,7 +177,7 @@ object DigitalBody {
         val layer = if (mobilityOnly) BodyLayer.MOBILITY else BodyLayer.LOAD
         val empty = when {
             readings.isEmpty() && mobilityOnly -> "Aucun exercice de mobilité enregistré sur cette période. Cette couche montre la pratique de mobilité, pas les résultats des tests d'amplitude."
-            readings.isEmpty() -> "Aucune série avec fiche anatomique sur cette période : rien ne s'allume."
+            readings.isEmpty() -> "Ton corps s'allumera après ta première séance."
             else -> null
         }
         val highlights = muscles.mapKeys { it.key.value }.mapValues { (_, v) -> (.55 * (v / top) + .45 * (v / 12.0).coerceAtMost(1.0)).coerceIn(.2, 1.0).toFloat() }

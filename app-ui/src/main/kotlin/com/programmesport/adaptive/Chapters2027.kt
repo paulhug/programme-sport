@@ -690,7 +690,7 @@ private fun Glance2027(g: GlanceSnapshot) {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text("COUP D'ŒIL", style = SportType.overline, color = MaterialTheme.colorScheme.primary)
                 Text("Ton écran d'accueil, sans ouvrir l'application", style = MaterialTheme.typography.headlineSmall, modifier = Modifier.semantics { heading() })
-                Text("Aperçu exact du widget, calculé maintenant depuis ton journal. Sur l'écran d'accueil, il se met à jour avec le journal et au moins toutes les 30 minutes, sans réveiller le téléphone.",
+                Text("Le widget de ton écran d'accueil.",
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("glance-pending"))
             }
         }

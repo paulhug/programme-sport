@@ -365,7 +365,7 @@ object HealthSync {
                 f.nextWindow?.let {
                     append("Prochaine lecture souhaitée ${whenFr(it, f.now, f.zone)} ; Android peut la retarder pour la batterie. ")
                 }
-                append("Cette date est celle de la lecture automatique Health Connect. Elle ne date ni Samsung Health direct, ni une confirmation d’archive.")
+                append("Cette date est celle de la lecture automatique Health Connect. Elle ne date ni Samsung Health, ni une confirmation d’archive.")
             }
             SyncStage.INTERRUPTED -> f.error ?: "Le journal reste cohérent ; rien n’a été perdu."
             SyncStage.PERMISSION_LOST -> "Les données déjà importées restent dans ton journal."
@@ -556,7 +556,7 @@ object HealthSync {
      * Aucun n’est une validation médicale.
      */
     fun channelFr(channel: BackfillChannel): String = when (channel) {
-        BackfillChannel.SAMSUNG_DIRECT -> "Samsung Health direct"
+        BackfillChannel.SAMSUNG_DIRECT -> "Samsung Health"
         BackfillChannel.HEALTH_CONNECT -> "Health Connect"
     }
 
@@ -576,7 +576,7 @@ object HealthSync {
 
     /** Le bouton d'un canal dans « Données et sources » : il dit quand ce canal lit seul à l'ouverture. */
     fun channelEntryFr(channel: BackfillChannel, openingSync: Boolean): String = when (channel) {
-        BackfillChannel.SAMSUNG_DIRECT -> if (openingSync) "Samsung Health direct · synchronisation à l’ouverture activée" else "Samsung Health direct"
+        BackfillChannel.SAMSUNG_DIRECT -> if (openingSync) "Samsung Health · synchronisation à l’ouverture activée" else "Samsung Health"
         BackfillChannel.HEALTH_CONNECT -> if (openingSync) "Health Connect · imports et synchronisation à l’ouverture" else "Health Connect · archive multi-sources"
     }
 

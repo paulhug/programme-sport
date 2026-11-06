@@ -240,7 +240,7 @@ class NativeSamsungUpgradeUiTest {
         compose.waitUntil(30_000) { compose.onAllNodesWithTag("top-sync").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("top-sync").performClick()
         waitFor("Ton historique, relié à ses origines.")
-        click("Samsung Health direct"); waitFor("Tes données sont organisées"); waitForLocalOperation()
+        click("Samsung Health"); waitFor("Tes données sont organisées"); waitForLocalOperation()
         assertIndexedArchive()
     }
     private fun period() {
