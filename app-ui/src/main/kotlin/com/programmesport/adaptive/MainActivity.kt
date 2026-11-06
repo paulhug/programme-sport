@@ -1273,6 +1273,7 @@ fun SportApp(
                 routeOpen = true; tab = 3; modal = null; detailId = null
             }) }
             val primary = when {
+                settingsOpen -> -1
                 liveVisible -> 5
                 assistantOpen -> 7
                 routeOpen -> 3

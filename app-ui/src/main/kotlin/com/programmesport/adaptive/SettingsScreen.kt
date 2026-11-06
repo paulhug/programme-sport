@@ -47,7 +47,6 @@ fun SettingsScreen(
     var deletingPain by rememberSaveable { mutableStateOf<String?>(null) }
 
     Page("Paramètres", "Ton application, tes repères, tes données.") {
-        Secondary("Retour", dismiss)
         SettingsHero()
 
         SectionHeader("Ton entraînement")
