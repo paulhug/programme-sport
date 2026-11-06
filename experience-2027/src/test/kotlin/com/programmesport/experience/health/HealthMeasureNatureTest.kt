@@ -14,7 +14,7 @@ class HealthMeasureNatureTest {
     }
 
     @Test fun aQuantityLineNamesAnIntervalNotADayTotal() {
-        assertEquals("Dernier intervalle reçu", HealthMeasureNature.lineCaptionFr(MetricNature.INTERVAL_QUANTITY))
+        assertEquals("Dernière période enregistrée", HealthMeasureNature.lineCaptionFr(MetricNature.INTERVAL_QUANTITY))
         assertEquals("Dernière mesure", HealthMeasureNature.lineCaptionFr(MetricNature.SPOT))
     }
 

@@ -47,12 +47,12 @@ class SamsungNavigationJourneyTest {
     }
 
     private fun openSamsung() {
-        compose.onNodeWithText("Samsung Health direct").performScrollTo().performClick()
+        compose.onNodeWithText("Samsung Health").performScrollTo().performClick()
         compose.waitUntil(15_000) {
-            compose.onAllNodesWithText("Mode recette / diagnostic").fetchSemanticsNodes().isNotEmpty() &&
+            compose.onAllNodesWithText("Détail des imports").fetchSemanticsNodes().isNotEmpty() &&
                 compose.onAllNodesWithText("Mettre en pause").fetchSemanticsNodes().isEmpty()
         }
-        compose.onNodeWithText("Mode recette / diagnostic").performScrollTo().performClick()
+        compose.onNodeWithText("Détail des imports").performScrollTo().performClick()
         compose.waitUntil(15_000) {
             compose.onAllNodesWithText("Autoriser cette famille").fetchSemanticsNodes().isNotEmpty() &&
                 compose.onAllNodesWithText("Arrêter").fetchSemanticsNodes().isEmpty()
@@ -87,7 +87,7 @@ class SamsungNavigationJourneyTest {
         ready()
         openSync()
         openSamsung()
-        reachable("Samsung Health direct")
+        reachable("Samsung Health")
         screenshot("$name-top")
         reachable("Famille : Séances sportives").performClick()
         reachable("Energy Score").performClick()
@@ -109,7 +109,7 @@ class SamsungNavigationJourneyTest {
         compose.onNodeWithText("Lecture ou archive indisponible.", substring = true).assertExists()
         reachable("Lire une page").assertIsEnabled()
         reachable("Retour").performClick()
-        compose.waitUntil(10_000) { compose.onAllNodesWithText("Mode recette / diagnostic").fetchSemanticsNodes().isNotEmpty() }
+        compose.waitUntil(10_000) { compose.onAllNodesWithText("Détail des imports").fetchSemanticsNodes().isNotEmpty() }
         reachable("Retour").performClick()
         compose.onNodeWithText("Ton historique, relié à ses origines.", substring = true).assertExists()
         compose.onAllNodesWithText("Autoriser cette famille").assertCountEquals(0)

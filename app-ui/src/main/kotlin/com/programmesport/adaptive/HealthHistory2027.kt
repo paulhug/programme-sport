@@ -138,9 +138,7 @@ internal fun HealthHistory2027(
                     }
                 }
             }
-            Text(scene.legendFr + (if (scene.columns.any { it.partialFr != null }) ". Colonne pâle : période incomplète." else "") +
-                unreadLegend(scene),
-                style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant, modifier = Modifier.testTag("health-history-legend"))
+
         }
         scene.coverageFr?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant, modifier = Modifier.testTag("health-history-coverage")) }
         if (scene.columns.isNotEmpty()) UnreadLines(scene.unreadFr)
@@ -149,8 +147,13 @@ internal fun HealthHistory2027(
         if (scene.readingEvidenceFr != null && scene.unreadFr.isEmpty()) CatchUpButton(scene,onCatchUp)
         scene.summaryFr?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
         onExplain?.let { explain ->
-            Text("La source et la période affichées seront proposées à l’Assistant. Les mesures seront relues seulement à l’envoi, si l’accès aux archives est autorisé.", style = MaterialTheme.typography.bodySmall)
             OutlinedButton(explain, Modifier.testTag("health-history-explain")) { Text("Comprendre cette période avec l’Assistant") }
+        }
+        Disclosure("Comment c’est calculé", "health-history-calculation") {
+            Text(scene.legendFr + (if (scene.columns.any { it.partialFr != null }) ". Colonne pâle : période incomplète." else "") +
+                unreadLegend(scene),
+                style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant, modifier = Modifier.testTag("health-history-legend"))
+            Text("La source et la période affichées sont proposées à l’Assistant. Les mesures sont relues seulement à l’envoi, si l’accès aux archives est autorisé.")
         }
         Spacer(Modifier.height(24.dp))
     }

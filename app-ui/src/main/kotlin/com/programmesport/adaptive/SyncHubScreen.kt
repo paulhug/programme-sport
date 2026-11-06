@@ -198,7 +198,7 @@ fun SyncHubScreen(
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
 
-        HealthSyncOverview2027(syncScene, onPrimary = runSync,
+        HealthSyncOverview2027(syncScene, onPrimary = runSync, showCalculation=false,
             onAuthorize = authorizeSource,
             automatic = autoState.config.enabled || syncFacts.openingSync.isNotEmpty(),
             onAutomatic = { enabled ->
@@ -225,7 +225,7 @@ fun SyncHubScreen(
                 }
             },
             onOpenSamsung = onOpenSamsungHealth, onOpenHealthConnect = openHealthConnectArchive,
-            onOpenFileImport = onOpenFileImport, onOpenRoutes = onOpenRoutes)
+            onOpenFileImport = onOpenFileImport, onOpenRoutes = onOpenRoutes, showCalculation=false)
 
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             SectionHeader("Consulter et corriger")
@@ -236,8 +236,7 @@ fun SyncHubScreen(
                     modifier = Modifier.testTag("sources-library"), onClick = it)
             }
             QuietNote("Ton journal sportif : ${plural(state.activities.size, "activité", "activités")} · " +
-                "${plural(state.observations.size, "relevé", "relevés")} · ${plural(state.tests.size, "test", "tests")}. " +
-                "Il complète l’archive Santé ; le calendrier montre séparément ce que chaque canal a reçu.",
+                "${plural(state.observations.size, "relevé", "relevés")} · ${plural(state.tests.size, "test", "tests")}.",
                 Modifier.padding(horizontal = 12.dp).testTag("sources-journal"))
         }
 
@@ -251,6 +250,12 @@ fun SyncHubScreen(
             )
         }
             })
+        HealthSyncCalculation(syncScene) {
+            Text(HealthSources2027.RULES_FR)
+            HealthArchiveCalculation()
+            Text("Le journal sportif complète les données Santé. Le calendrier distingue les enregistrements de chaque source. L’origine de chaque entrée reste conservée ; une donnée inconnue ne devient pas une mesure connue.")
+            Text("Vérifier consulte les données disponibles ; rien n’entre dans le journal avant ta vérification.")
+        }
     }
 }
 
@@ -263,6 +268,7 @@ internal fun SourcesOverview2027(
     onOpenHealthConnect: () -> Unit,
     onOpenFileImport: () -> Unit,
     onOpenRoutes: () -> Unit,
+    showCalculation: Boolean = true,
 ) {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Spacing.pageGap)) {
         SourcesState(hub, onAction)
@@ -278,7 +284,9 @@ internal fun SourcesOverview2027(
                     }
                 }
             }
-            QuietNote(HealthSources2027.RULES_FR, Modifier.testTag("sources-rules"))
+            if (showCalculation) Disclosure("Comment c’est calculé", "sources-calculation") {
+                Text(HealthSources2027.RULES_FR, Modifier.testTag("sources-rules"))
+            }
         }
     }
 }
@@ -382,7 +390,7 @@ private fun ColumnScope.Diagnostics(
     onOpenHealthConnect: () -> Unit,
 ) {
     val scope = rememberCoroutineScope()
-    HealthSyncOverview2027(scene, onPrimary = runSync, showPrimary = showScenePrimary,
+    HealthSyncOverview2027(scene, onPrimary = runSync, showPrimary = showScenePrimary, showCalculation=false,
         onStop = { kind ->
             when (kind) {
                 com.programmesport.experience.health.StopKind.PAUSE -> scope.launchGuarded(vm, "la mise en pause") { vm.healthAuto.disable() }
@@ -397,7 +405,7 @@ private fun ColumnScope.Diagnostics(
     Overline("Bilans d’archive")
     when {
         archive.error -> {
-            HealthSourceState("État local indisponible", "Aucune absence de données déduite. Les sources n’ont pas été relues.", failure = true)
+            HealthSourceState("État local indisponible", "Réessaie pour voir le bilan de tes données.", failure = true)
             TextButton(onClick = archive.retry) { Text("Relire l’état local") }
         }
         archive.channels == null -> HealthSourceState("Lecture des derniers bilans locaux…", busy = true)
@@ -419,7 +427,7 @@ private fun ColumnScope.Diagnostics(
             if (isSyncing) CircularProgressIndicator(Modifier.size(22.dp))
         }
         WideButton(
-            if (isSyncing) "Vérification en cours…" else "Vérifier maintenant",
+            if (isSyncing) "Vérification…" else "Vérifier maintenant",
             enabled = !isSyncing,
         ) {
             // `launchGuarded` plutôt que `scope.launch` : c'est ici que la bêta 0.38
@@ -446,9 +454,6 @@ private fun ColumnScope.Diagnostics(
         if (healthRun?.outcome == SyncRunOutcome.NEEDS_REVIEW)
             Secondary("Relire les ${healthRun.itemsSeen} changement(s)", onOpenHealthConnect)
         else Secondary("Ouvrir Health Connect", onOpenHealthConnect)
-        Empty(
-            "Vérifier lit ce que la source expose ; rien n'entre au journal avant ta relecture."
-        )
         // « Un historique de synchro compréhensible », demandé par la recette. Une source
         // ne gardait que sa dernière tentative : une intégration qui échoue une fois sur
         // deux était donc indiscernable d'une intégration qui marche.
@@ -485,9 +490,6 @@ private fun ColumnScope.Diagnostics(
         Provenance("Health Connect", fromHealth)
         Provenance("Fichiers TCX importés", files)
         Provenance("Saisie manuelle", manual)
-        Empty(
-            "L'origine de chaque entrée est conservée. Une donnée inconnue n'est jamais transformée en mesure connue."
-        )
     }
 
     // Cycle 0.37, point 4. « Non configuré » était vrai et inutile : une source bloquée par

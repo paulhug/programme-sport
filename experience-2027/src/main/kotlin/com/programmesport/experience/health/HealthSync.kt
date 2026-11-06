@@ -244,7 +244,7 @@ object HealthSync {
                 family.authorized == false -> "non autorisé" + (family.latestAt?.let { " · ${untilFr(it, f.now, f.zone)}" } ?: "")
                 family.reasonFr != null || !family.complete -> "⚠ ${family.reasonFr ?: "à synchroniser"}" +
                     (family.latestAt?.let { " · ${untilFr(it, f.now, f.zone)}" } ?: "")
-                else -> "✓ " + (family.latestAt?.let { untilFr(it, f.now, f.zone) } ?: "aucune donnée reçue")
+                else -> "✓ " + (family.latestAt?.let { untilFr(it, f.now, f.zone) } ?: "aucune donnée enregistrée")
             } })
     }
 
@@ -940,9 +940,9 @@ object HealthSync {
         refusalFr: String?,
     ): String {
         val next = when (kind) {
-            BackfillKind.FRESHNESS -> "Prochaine lecture : fenêtre récente ${backfillSpan(request!!)}."
-            BackfillKind.OLDER -> "Prochaine tranche de rattrapage ${backfillSpan(request!!)}."
-            BackfillKind.RETRY -> "Reprise de la tranche non confirmée ${backfillSpan(request!!)}. Le curseur n’a pas avancé."
+            BackfillKind.FRESHNESS -> "Prochaine lecture : période récente ${backfillSpan(request!!)}."
+            BackfillKind.OLDER -> "Prochaine période à compléter : ${backfillSpan(request!!)}."
+            BackfillKind.RETRY -> "Reprise de la période à confirmer : ${backfillSpan(request!!)}."
             BackfillKind.BLOCKED -> "Aucune nouvelle lecture n’est lancée."
             BackfillKind.DONE -> "La sélection autorisée est couverte."
         }

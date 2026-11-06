@@ -23,9 +23,9 @@ fun healthAutoStatus(status: HealthAutoStatus): String =
         HealthAutoStatus.DISABLED -> "Lectures automatiques désactivées"
         HealthAutoStatus.READY -> "Prêt pour la prochaine lecture"
         HealthAutoStatus.READING -> "Lecture en cours"
-        HealthAutoStatus.PREVIEW_READY -> "Données récupérées · aperçu à vérifier"
+        HealthAutoStatus.PREVIEW_READY -> "Données à vérifier"
         HealthAutoStatus.NO_CHANGES -> "Lecture terminée · aucun nouvel élément"
-        HealthAutoStatus.NEEDS_REVIEW -> "Aperçu en attente de ta vérification"
+        HealthAutoStatus.NEEDS_REVIEW -> "Données en attente de ta vérification"
         HealthAutoStatus.PERMISSION_REQUIRED -> "Autorisation absente ou retirée"
         HealthAutoStatus.UNAVAILABLE -> "Service indisponible · reprise automatique ou manuelle"
         HealthAutoStatus.RETRY -> "Lecture interrompue · reprise progressive ou manuelle"
@@ -68,7 +68,7 @@ fun HealthAutoSettings(controller: HealthAutoController, dismiss: () -> Unit) {
                     // `Throwable`, pas `Exception` : voir HealthAutoController.guarded.
                     if (com.programmesport.ScreenFailures.fatal(e)) throw e
                     controller.error.value =
-                        "Réglages non appliqués. Réessaye ; ton journal est conservé."
+                        "Réglages non enregistrés. Réessaie."
                 }
             }
         },
@@ -116,7 +116,6 @@ fun HealthAutoContent(
                 save(state.config.copy(enabled = checked, categories = selected.map(HealthCategory::valueOf).toSet()))
             }, "auto-enabled")
         error?.let { HealthSourceState("La synchronisation n'a pas abouti", it, failure = true) }
-        Text("Tes données de santé restent sur ce téléphone.")
         Disclosure("Réglages avancés", tag = "auto-advanced") {
         SectionHeader("Les données à relire")
         HealthCategory.entries.forEach { category ->
@@ -153,7 +152,7 @@ fun HealthAutoContent(
                 Text("Autoriser la lecture en arrière-plan")
             }
         SectionHeader("Les moments de lecture")
-        Text("Fenêtres quotidiennes · heure locale", style = MaterialTheme.typography.bodyMedium)
+        Text("Horaires quotidiens · heure locale", style = MaterialTheme.typography.bodyMedium)
         OutlinedTextField(
             first,
             { first = it },
@@ -169,7 +168,7 @@ fun HealthAutoContent(
             modifier = Modifier.fillMaxWidth().testTag("auto-second"),
         )
         Empty(
-            "Exemples : 15:00 et 23:00. Efface un horaire pour désactiver cette fenêtre. Android peut retarder une lecture pour préserver la batterie. Pas d’alarme exacte."
+            "Exemples : 15:00 et 23:00. Efface un horaire pour le désactiver."
         )
         if (HealthAutoWork.allowed(state, access ?: HealthAccess(HealthAvailability.UNAVAILABLE))) {
             val now = System.currentTimeMillis()
@@ -177,12 +176,9 @@ fun HealthAutoContent(
                 .map { nextHealthWindow(it, now, ZoneId.systemDefault().id) }
                 .minOrNull()
                 ?.let {
-                    Empty("Prochaine fenêtre souhaitée : ${date(it)} · horaire approximatif")
+                    Empty("Prochaine lecture souhaitée : ${date(it)} · horaire approximatif")
                 }
         }
-        Empty(
-            "Avec ton accord : reprise à l’ouverture, après une séance et au retour du réseau lorsque l’application est ouverte. Health Connect peut être lu hors connexion ; les nouvelles données dépendent de leur arrivée depuis les applications sources."
-        )
         invalid?.let { HealthSourceState("Réglages à vérifier", it, failure = true) }
         Button(
             onClick = {
@@ -219,7 +215,11 @@ fun HealthAutoContent(
                 Text("Désactiver les lectures automatiques")
             }
         }
-        Disclosure("Détails techniques", tag = "auto-technical") {
+        }
+        TextButton(onClick = dismiss) { Text("Retour à Health Connect") }
+        Disclosure("Comment c’est calculé", tag = "auto-technical") {
+            Text("Tes données de santé restent sur ce téléphone. Android peut retarder une lecture pour préserver la batterie ; les horaires sont approximatifs, sans alarme exacte.")
+            Text("Avec ton accord, les lectures peuvent reprendre à l’ouverture, après une séance et au retour du réseau quand l’application est ouverte. Health Connect peut être lu hors connexion ; les nouvelles données dépendent des applications sources.")
             Text(healthAutoStatus(state.status), Modifier.testTag("health-auto-status"))
         state.lastAttempt?.let { Empty("Dernière tentative : ${date(it)}") }
         state.lastSuccess?.let {
@@ -232,10 +232,8 @@ fun HealthAutoContent(
             )
         error?.let { HealthSourceState("La dernière opération n’a pas abouti", it, failure = true) }
         Empty(
-            "Les lectures préparent un aperçu chiffré sur cet appareil. Elles ne valident pas l’import et ne changent pas la séance en cours. Aucun envoi de données de santé à un serveur."
+            "Les lectures préparent des données chiffrées sur cet appareil. Elles ne valident pas l’import et ne changent pas la séance en cours. Aucune donnée de santé n’est envoyée à un serveur."
         )
         }
-        }
-        TextButton(onClick = dismiss) { Text("Retour à Health Connect") }
     }
 }

@@ -43,7 +43,7 @@ class CardioComposer(private val zone: ZoneId) {
         val own = values.filter { SeriesKey.of(it) == key && window.contains(it.at) }.distinctBy { it.id }
         val spec = HealthCatalog.spec(key.metric)
         return HeartDayScene(series, context, distribution(own.map { it.value }, BigDecimal.TEN, key.unit, spec),
-            resting?.let { "FC au repos fournie : ${HealthCatalog.format(it.value, it.unit, HealthCatalog.spec(it.metric))} (${it.source}). Repos déclaré par la source, pas déduit de cette courbe." })
+            resting?.let { "Fréquence cardiaque au repos fournie : ${HealthCatalog.format(it.value, it.unit, HealthCatalog.spec(it.metric))} (${it.source}). Repos déclaré par la source, pas déduit de cette courbe." })
     }
 
     fun distribution(values: List<BigDecimal>, width: BigDecimal, unit: String, spec: MetricSpec): Distribution? {
@@ -57,8 +57,8 @@ class CardioComposer(private val zone: ZoneId) {
             DistributionBin(low, high, c, c.toFloat() / n, "${HealthCatalog.format(low, unit, spec).substringBefore(" ")} – ${HealthCatalog.format(high, unit, spec)} : $c mesure${if (c > 1) "s" else ""}")
         }
         val top = out.maxBy { it.count }
-        return Distribution(out, n, "Nombre de mesures reçues par tranche de ${width.toPlainString()} ${HealthCatalog.unitFr(unit) ?: ""}. Ce n'est pas un temps passé : la fréquence de mesure varie.".replace("  ", " "),
-            "Répartition des $n mesures : la tranche la plus fréquente est ${top.labelFr}.")
+        return Distribution(out, n, "Nombre de mesures enregistrées par plage de ${width.toPlainString()} ${HealthCatalog.unitFr(unit) ?: ""}. Ce n'est pas un temps passé : la fréquence de mesure varie.".replace("  ", " "),
+            "Répartition des $n mesures : la plage la plus fréquente est ${top.labelFr}.")
     }
 
     /** Tension : appariement strict par enregistrement (même révision, même instant). */

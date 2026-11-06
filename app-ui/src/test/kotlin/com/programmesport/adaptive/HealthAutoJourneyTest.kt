@@ -78,6 +78,7 @@ class HealthAutoJourneyTest {
             .performScrollTo()
             .performClick()
         assertEquals(1, permissionRequests)
+        compose.onNodeWithText("Comment c’est calculé").performScrollTo().performClick()
         compose.onNodeWithTag("health-auto-status").performScrollTo()
         capture("top")
         compose.onNodeWithTag("auto-save").performScrollTo()

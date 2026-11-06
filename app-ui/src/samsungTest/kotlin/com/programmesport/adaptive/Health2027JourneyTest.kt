@@ -218,7 +218,7 @@ class Health2027JourneyTest {
             tap("health-period-MONTH")
             waitText("moyenne des mesures du jour · calcul", "un mois de mesures fines devient des jours calculés, dits comme tels")
             tap("health-find-max")
-            readout().assertTextContains("100 bpm", substring = true).assertTextContains("2 mesures reçues", substring = true)
+            readout().assertTextContains("100 bpm", substring = true).assertTextContains("2 mesures enregistrées", substring = true)
             tap("health-open-day")
             waitTag("health-metric-chart")
             compose.onNodeWithTag("health-period-DAY").assertIsSelected()
@@ -435,7 +435,7 @@ class Health2027JourneyTest {
             val previous = chart.fetchSemanticsNode().config[SemanticsActions.CustomActions].first { it.label == "Nuit précédente" }
             compose.runOnIdle { previous.action() }
             waitTag("health-sleep-trend-readout", "la nuit choisie sans geste est lue")
-            compose.onNodeWithTag("health-sleep-trend-readout").assertTextContains("fenêtre 23:00 → 07:00 (8 h)", substring = true)
+            compose.onNodeWithTag("health-sleep-trend-readout").assertTextContains("coucher–réveil 23:00 → 07:00 (8 h)", substring = true)
             compose.onNodeWithTag("health-sleep-trend-readout").assertTextContains("aucune durée fournie", substring = true)
             waitTag("health-sleep-regularity-readout", "la même nuit est choisie dans la régularité")
             compose.onNodeWithTag("health-sleep-regularity-readout").assertTextContains("coucher 23:00 · réveil 07:00", substring = true)
@@ -554,7 +554,11 @@ class Health2027JourneyTest {
             val row = textOf("health-line-weight")
             assertFalse(row, row.contains("Samsung") || row.contains("Health Connect") || row.contains("autre"))
             // La courbe s'arrête à sa dernière pesée et le dit ; elle nomme sa source et celle de la valeur plus récente.
-            waitTag("health-home-trend-BODY")
+            tap("health-family-BODY")
+            waitTag("health-family-chart-weight")
+            tap("health-back")
+            waitHome()
+            compose.onNodeWithText("Comment c’est calculé").performScrollTo().performClick()
             val note = textOf("health-home-trend-note")
             assertTrue(note, note.startsWith("Courbe : ") && note.contains("Aucune pesée de cette source depuis le ") && note.contains("vient de "))
             // Une seule mention de la limite médicale, en bas de page.
@@ -594,6 +598,7 @@ class Health2027JourneyTest {
             // Chaque cible reste touchable (≥ 48 dp) et atteignable par défilement, la note de courbe comprise.
             val link = compose.onNodeWithTag("health-family-BODY").performScrollTo().assertIsDisplayed().fetchSemanticsNode()
             assertTrue("cible ${link.size.height} px", with(compose.density) { link.size.height.toDp() } >= 48.dp)
+            compose.onNodeWithText("Comment c’est calculé").performScrollTo().performClick()
             compose.onNodeWithTag("health-home-trend-note").performScrollTo().assertIsDisplayed()
             compose.onNodeWithTag("health-line-weight").performScrollTo().assertIsDisplayed().assertTextContains("80,5 kg", substring = true)
             compose.onNodeWithText("avis médical", substring = true).performScrollTo().assertIsDisplayed()
@@ -605,8 +610,8 @@ class Health2027JourneyTest {
         try {
             show(data)
             waitHome()
-            assertTrue(textOf("health-home-headline").startsWith("Aucune donnée de santé reçue depuis le "))
-            compose.onNodeWithText("tes mesures apparaîtront ici", substring = true).assertExists()
+            assertTrue(textOf("health-home-headline").startsWith("Pas de donnée Santé enregistrée depuis le "))
+            compose.onNodeWithText("Connecte Samsung Health ou Health Connect", substring = true).assertExists()
             compose.onAllNodesWithText("Tout voir").assertCountEquals(0)
             compose.onAllNodesWithText("Explorer").assertCountEquals(0)
             compose.onAllNodesWithTag("health-home-trend-note").assertCountEquals(0)

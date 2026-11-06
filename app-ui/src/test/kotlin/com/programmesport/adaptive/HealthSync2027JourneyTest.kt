@@ -91,8 +91,8 @@ class HealthSync2027JourneyTest {
 
     @Test fun theBriefIsDatedAndItsOpeningIsPassedOn() {
         val brief = HealthBriefScene(BriefMoment.MORNING, "Ce matin", "samedi 11 octobre, 09:30",
-            listOf(BriefLine("Cette nuit : 7 h 10 min de sommeil fournies.", HealthFamily.SLEEP)),
-            BriefSuggestion("Votre nuit sort de vos habitudes récentes.", "Voir vos nuits", BriefOpening.SLEEP), "Fondé sur : nuit.", HealthBrief.BOUNDARY_FR)
+            listOf(BriefLine("Cette nuit : 7 h 10 min de sommeil.", HealthFamily.SLEEP)),
+            BriefSuggestion("Ta nuit sort de tes habitudes récentes.", "Voir tes nuits", BriefOpening.SLEEP), "D’après : nuit.", HealthBrief.BOUNDARY_FR)
         var opened: BriefOpening? = null
         compose.setContent {
             MaterialTheme(colorScheme = sportColors(false), typography = SportTypography, shapes = SportShapes) { HealthBrief2027(brief) { opened = it } }
@@ -100,6 +100,7 @@ class HealthSync2027JourneyTest {
         compose.onNodeWithTag("health-brief-date").assertTextEquals("samedi 11 octobre, 09:30")
         compose.onNodeWithTag("health-brief-open").performClick()
         assertEquals(BriefOpening.SLEEP, opened)
+        compose.onNodeWithText("Comment c’est calculé").performClick()
         compose.onNodeWithText(HealthBrief.BOUNDARY_FR).assertExists()
     }
 }

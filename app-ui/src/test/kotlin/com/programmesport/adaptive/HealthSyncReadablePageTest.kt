@@ -56,7 +56,8 @@ class HealthSyncReadablePageTest {
         compose.onAllNodesWithText("Synchroniser maintenant").assertCountEquals(1)
         compose.onNodeWithTag("health-sync-auto").assertIsOn()
         compose.onNodeWithTag("health-sync-steps").assertDoesNotExist()
-        compose.onNodeWithText("Détails techniques").assertDoesNotExist()
+        compose.onNodeWithText("Détail des lectures").assertDoesNotExist()
+        compose.onNodeWithText("Comment c’est calculé").performScrollTo().performClick()
         compose.onNodeWithText("Tes données de santé restent sur ce téléphone.").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("Arrêter : trois choses différentes").assertDoesNotExist()
         // Requested visual recipe, SYNTHETIC JVM only. No device/permission or imported-data claim.
@@ -93,6 +94,6 @@ class HealthSyncReadablePageTest {
         compose.onNodeWithText("Date des données indisponible").assertExists()
         compose.runOnIdle { rendered = facts }
         compose.onNodeWithTag("health-sync-advanced").performScrollTo().performClick()
-        compose.onNodeWithText("Détails techniques").assertExists()
+        compose.onNodeWithText("Détail des lectures").assertExists()
     }
 }

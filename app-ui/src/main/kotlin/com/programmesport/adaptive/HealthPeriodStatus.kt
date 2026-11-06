@@ -43,13 +43,13 @@ internal fun healthPeriodState(run: HealthImportRun, task: HealthImportTask, bus
                 TextButton({opened=false}) {Text("Retour à la synchronisation")}
                 Text("État par période",style=MaterialTheme.typography.headlineMedium)
                 Text("Dernière synchronisation : ${date(confirmed?.finishedAt ?: confirmed?.startedAt)}")
-                Text(if(background) "Android poursuit la sélection autorisée écran fermé, une tranche à la fois. Chaque état ci-dessous vient des tâches enregistrées." else "La lecture s’arrête si vous quittez cet écran. Restez sur cet écran pour poursuivre ; les pages déjà lues sont conservées pour reprendre.")
-                if(current==null)Text("Aucune période demandée. Choisissez une période et une source pour commencer.")
+                Text(if(background) "Android poursuit la sélection autorisée écran fermé." else "Reste sur cet écran pour poursuivre la lecture.")
+                if(current==null)Text("Choisis une période et une source pour commencer.")
                 current?.let { run ->
                     // Same durable counts as HealthPendingImport, never an estimated percentage.
                     Text("${run.tasks.count { it.cursor?.complete==true }} / ${run.tasks.size} périodes et familles lues · ${run.pages} pages conservées")
                     if(!busy && run.status==HealthImportStatus.PAUSED)Button({opened=false;resume(run.id)},Modifier.fillMaxWidth().testTag("health-period-resume")) {Text("Reprendre")}
-                    Text("Périodes des ${visibleRuns.size} derniers imports conservés dans ce relevé. Aucun état n’est déduit du nombre de mesures.",style=MaterialTheme.typography.bodySmall)
+                    Text("Périodes des ${visibleRuns.size} derniers imports.",style=MaterialTheme.typography.bodySmall)
                     periods.take(limit).forEach { (periodRun,task) ->
                         Surface(color=MaterialTheme.colorScheme.surfaceContainerLow,shape=MaterialTheme.shapes.medium) {
                             Column(Modifier.fillMaxWidth().padding(12.dp),verticalArrangement=Arrangement.spacedBy(4.dp)) {
@@ -63,6 +63,9 @@ internal fun healthPeriodState(run: HealthImportRun, task: HealthImportTask, bus
                         }
                     }
                     if(periods.size>limit)TextButton({limit+=20}) {Text("Voir les périodes suivantes")}
+                }
+                Disclosure("Comment c’est calculé", "health-period-calculation") {
+                    Text("Chaque état vient des étapes enregistrées ; il n’est pas déduit du nombre de mesures. Les pages déjà lues sont conservées pour reprendre. La date de fin demandée est exclue de la période.")
                 }
             }
         }

@@ -109,7 +109,7 @@ class SamsungUpgradeJourneyTest {
     private fun click(text:String)=compose.onNodeWithText(text).performScrollTo().performClick()
     private fun navigate() {
         compose.awaitOrDump("Today 2027 ready",20000) { compose.todaySurfaceNodes().fetchSemanticsNodes().isNotEmpty() };compose.openProductDestination("sync")
-        click("Samsung Health direct")
+        click("Samsung Health")
     }
     private fun open() {
         navigate()
@@ -126,7 +126,7 @@ class SamsungUpgradeJourneyTest {
         click("Importer / choisir la période")
         compose.onNodeWithText("Du (AAAA-MM-JJ)").performScrollTo().performTextReplacement(fixtureLocalDay)
         compose.onNodeWithText("Jusqu’au (exclu, AAAA-MM-JJ)").performScrollTo().performTextReplacement(fixtureLocalUntil)
-        click("Consulter depuis cette date (fenêtre de 28 j)");waitForLocalOperation();waitFor("17 épisodes")
+        click("Consulter les 28 jours depuis cette date");waitForLocalOperation();waitFor("17 épisodes")
     }
     private fun backgroundAndUnlock() {
         val controller=ViewModelProvider(compose.activity)[AppLockModel::class.java].controller
@@ -186,7 +186,7 @@ class SamsungUpgradeJourneyTest {
         open();waitFor("HEALTH_LEGACY_COPY")
         click("Importer / choisir la période")
         compose.onNodeWithText("Lire toute la période").performScrollTo().assertIsEnabled()
-        click("Mode recette / diagnostic");waitFor("Archives confirmées (1)")
+        click("Détail des imports");waitFor("Archives confirmées (1)")
         click("Voir les 17 éléments");compose.onNodeWithTag("samsung-record-0").performScrollTo().performClick()
         waitFor("Élément 1 / 17")
     }
@@ -225,7 +225,7 @@ class SamsungUpgradeJourneyTest {
         click("Importer / choisir la période")
         compose.onNodeWithText("Lire toute la période").performScrollTo().assertIsEnabled()
         assertTrue(SamsungUpgradeFixture.database().runs().isEmpty())
-        click("Mode recette / diagnostic");waitFor("Archives confirmées (0)")
+        click("Détail des imports");waitFor("Archives confirmées (0)")
         compose.onNodeWithText("Lire une page").performScrollTo().assertIsEnabled()
     }
     @Test fun pendingReviewAndActionsSurviveActivityRecreationWithoutLosingConfirmedArchives() {
@@ -261,7 +261,7 @@ class SamsungUpgradeJourneyTest {
         compose.onNodeWithText("Du (AAAA-MM-JJ)").performScrollTo().assertTextContains(fixtureLocalDay)
     }
     @Test fun legacyArchiveAndPeriodSurviveActivityRecreation() {
-        open();waitFor("Tes données sont organisées");click("Sources et imports");click("Mode recette / diagnostic")
+        open();waitFor("Tes données sont organisées");click("Sources et imports");click("Détail des imports")
         waitFor("Archives confirmées (1)")
         compose.onNodeWithText("Du (AAAA-MM-JJ)").performScrollTo().performTextReplacement("2026-09-01")
         click("Voir les 17 éléments")
