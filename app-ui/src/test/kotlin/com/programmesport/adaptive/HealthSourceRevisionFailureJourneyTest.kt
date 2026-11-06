@@ -63,11 +63,11 @@ class HealthSourceRevisionFailureJourneyTest {
             click("Ouvrir l’enregistrement 1")
             compose.awaitOrDump("current source opened") {shown("Modèle : SYNTHETIC-current")}
             click("Historique des révisions source")
-            val previous="Révision 2 · ${versions[1].take(12)}"
+            val previous="Version 2"
             compose.awaitOrDump("revision choices shown") {shown(previous)}
             unavailable.set(true)
             click(previous)
-            compose.awaitOrDump("chosen source failure surfaced") {failedReads.get()>0 && shown("Source locale indisponible, sans remplacement supposé.")}
+            compose.awaitOrDump("chosen source failure surfaced") {failedReads.get()>0 && shown("Cette source est indisponible.")}
             compose.onNodeWithText("Modèle : SYNTHETIC-current").assertDoesNotExist()
             // The prior valid source remains stored, and a fresh explicit choice can recover.
             unavailable.set(false)
@@ -76,7 +76,7 @@ class HealthSourceRevisionFailureJourneyTest {
             click("Ouvrir l’enregistrement 1")
             compose.awaitOrDump("current source can reopen") {shown("Modèle : SYNTHETIC-current")}
             click("Historique des révisions source")
-            click("Révision 1 · ${versions[0].take(12)}")
+            click("Version 1")
             compose.awaitOrDump("choosing the already open revision keeps its valid record") {shown("Modèle : SYNTHETIC-current")}
             click("Historique des révisions source")
             click(previous)

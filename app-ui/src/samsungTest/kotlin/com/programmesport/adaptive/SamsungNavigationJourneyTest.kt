@@ -44,6 +44,7 @@ class SamsungNavigationJourneyTest {
     private fun openSync() {
         compose.openProductDestination("sync")
         compose.onNodeWithText("Ton historique, relié à ses origines.", substring = true).assertExists()
+        compose.onNodeWithText("Réglages avancés").performScrollTo().performClick()
     }
 
     private fun openSamsung() {
@@ -95,8 +96,8 @@ class SamsungNavigationJourneyTest {
         reachable("Séances sportives").performClick()
         reachable("Du (AAAA-MM-JJ)").performTextReplacement("2026-09-20")
         reachable("Jusqu’au (exclu, AAAA-MM-JJ)").performTextReplacement("2026-09-27")
-        compose.onNode(isToggleable()).performScrollTo().assertIsOff().performClick().assertIsOn()
-        compose.onNode(isToggleable()).performClick().assertIsOff()
+        compose.onNode(isToggleable() and hasAnySibling(hasText("Inclure la localisation GPS (autorisation distincte)"))).performScrollTo().assertIsOff().performClick().assertIsOn()
+        compose.onNode(isToggleable() and hasAnySibling(hasText("Inclure la localisation GPS (autorisation distincte)"))).performClick().assertIsOff()
         reachable("Autoriser cette famille").assertIsEnabled()
         reachable("Lire une page").assertIsEnabled()
         screenshot("$name-actions")

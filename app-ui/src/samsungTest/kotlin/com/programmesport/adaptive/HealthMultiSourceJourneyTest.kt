@@ -47,7 +47,7 @@ class HealthMultiSourceJourneyTest {
         }
         override suspend fun changes(type:String,token:String)=HealthConnectSourceChanges(emptyList(),token,false,false)
     }
-    private fun waitFor(label:String)=compose.waitUntil(20000) { compose.onAllNodesWithText(label,substring=true).fetchSemanticsNodes().isNotEmpty() }
+    private fun waitFor(label:String)=compose.awaitOrDump(label,20000) { compose.onAllNodesWithText(label,substring=true).fetchSemanticsNodes().isNotEmpty() }
     private fun click(label:String)=compose.onNodeWithText(label).performScrollTo().performClick()
     private fun screenshot(name:String) {
         val file=File("build/screenshots/health-multi-$name.png");file.parentFile!!.mkdirs()
@@ -78,9 +78,9 @@ class HealthMultiSourceJourneyTest {
             click("Lire toute la période")
             waitFor("Toutes les pages ont été lues")
             assertEquals(8,fake.snapshots) // 4 families × 2 windows; zero user page handling.
-            click("Diagnostic · pages de cet import");waitFor("Détail de l’import Health Connect")
-            compose.onNodeWithText("Page technique 1 /",substring=true).assertExists()
-            click("Page source suivante");waitFor("Page technique 2 /")
+            click("Voir le détail de l’import");waitFor("Détail de l’import Health Connect")
+            compose.onNodeWithText("Page 1 /",substring=true).assertExists()
+            click("Page source suivante");waitFor("Page 2 /")
             compose.onNodeWithText("Fermer").performClick()
             click("Importer et conserver Health Connect");waitFor("Import conservé")
             // Reading an old import does not move the person's separate browsing window.
