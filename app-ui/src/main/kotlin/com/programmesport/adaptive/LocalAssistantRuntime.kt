@@ -435,18 +435,21 @@ internal class LocalAssistantRuntime(private val context: Context) : LocalChatBa
      * Confirme l'empreinte constatée. C'est **vous** qui l'avez comparée à celle publiée par le
      * dépôt ; l'application se contente de l'épingler et de la revérifier ensuite.
      */
-    suspend fun confirmPendingDigest(): Boolean {
+    suspend fun confirmPendingDigest(expectedModelId: String = card.id, expectedDigest: String? = null): Boolean {
         val current = card
+        if (current.id != expectedModelId) return false
         val accepted = withModelPublicationLock(pendingRecord(current)) {
             val record = pendingRecord(current).takeIf { it.isFile }?.readText()?.trim()
                 ?: return@withModelPublicationLock false
             val digest = record.substringBefore(':')
+            if (expectedDigest != null && digest != expectedDigest) return@withModelPublicationLock false
             val bytes = record.substringAfter(':', "").toLongOrNull() ?: return@withModelPublicationLock false
             if (!digest.matches(Regex("[0-9a-f]{64}")) || bytes <= 0) return@withModelPublicationLock false
             if (current.sha256 != null && (digest != current.sha256 || bytes != current.approximateBytes))
                 return@withModelPublicationLock false
             val file = File(directory, "$digest.${extension(current)}")
             if (!verifyModelFile(file, bytes, digest)) return@withModelPublicationLock false
+            if (card.id != current.id) return@withModelPublicationLock false
             withContext(kotlinx.coroutines.NonCancellable) {
                 writeModelRecordAtomically(assistantReceiptFile(context, current), verifiedModelReceipt(digest, bytes, file))
                 pendingRecord(current).delete()

@@ -313,14 +313,17 @@ fun ModelManagerCard(
                     Text("Vérification du fichier avant activation…")
                     Secondary("Annuler la vérification") { confirmationJob?.cancel() }
                 }
+                // Confirmation owns the model and digest that were actually displayed.
+                val reviewedModel = model
+                val reviewedDigest = pendingDigest.orEmpty()
                 WideButton("L'empreinte correspond : activer ce modèle", enabled = !confirming && !busy) {
                     confirmationJob = scope.launchGuarded(vm, "l'activation du modèle") {
                         confirming = true
                         try {
-                            if (runtime.confirmPendingDigest()) {
+                            if (runtime.confirmPendingDigest(reviewedModel.id, reviewedDigest)) {
                                 onInstallChange(runtime.installed())
-                                vm.message.value = "${model.title} activé."
-                            } else vm.message.value = "Le fichier en attente est absent ou altéré. Vérifie ou reprends son installation."
+                                vm.message.value = "${reviewedModel.title} activé."
+                            } else vm.message.value = "Le modèle ou son fichier a changé, est absent ou altéré. Relis l'empreinte ou reprends l'installation."
                         } finally { confirming = false }
                     }
                 }
