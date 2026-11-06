@@ -118,7 +118,7 @@ def reuse_report(review, delta, env):
             any(delta.get(k) != v for k,v in consumer.items())):
         raise ValueError('Official Samsung delta provenance differs')
     _reuse_counts(delta, ('app-ui',))
-    _reuse_observation(delta.get('observation'), consumer['sourceCommit'], consumer['runId'],consumer['runAttempt'], ('diagnostic','full'))
+    _reuse_observation(delta.get('observation'), consumer['sourceCommit'], consumer['runId'],consumer['runAttempt'], ('samsung-delta',))
     return {'scope':'d56-preview-acceptance', 'fullLocal':copy.deepcopy(full),
             'samsungDelta':copy.deepcopy(delta), 'consumer':consumer}
 

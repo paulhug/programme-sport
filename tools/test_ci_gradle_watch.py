@@ -2,6 +2,7 @@ import copy
 import json
 import os
 from pathlib import Path
+from unittest.mock import patch
 import subprocess
 import sys
 import tempfile
@@ -102,6 +103,24 @@ class WatchTests(unittest.TestCase):
         self.assertEqual(2,sum(json.loads(line).get('result')=='FAILURE' for line in journal.splitlines()))
 
 
+    def test_samsung_delta_has_its_own_scope_and_collects_later_failures(self):
+        later=lambda line: line.replace('Synthetic#case','Synthetic#later')
+        _,report,journal,_=self.run_process([
+            event('start'),event('end',result='FAILURE',exceptions=['Exception']),
+            later(event('start')),later(event('end',result='FAILURE',exceptions=['Exception']))],
+            mode='samsung-delta',delay=0.1)
+        self.assertEqual('samsung-delta',report['scope'])
+        self.assertIsNone(report['interruption'])
+        self.assertEqual(4,len(journal.splitlines()))
+        import ci_gradle_watch
+        with patch.object(sys,'argv',['watch','--mode','samsung-delta','--output','SYNTHETIC','--','synthetic']), \
+                patch.object(ci_gradle_watch,'monitor',return_value=0) as monitored:
+            self.assertEqual(0,ci_gradle_watch.main())
+            self.assertEqual(3600,monitored.call_args.kwargs['budget'])
+            self.assertEqual(300,monitored.call_args.kwargs['stall'])
+        self.assertIn("'samsung-delta'",(ROOT/'tools/ci-test-observer.gradle').read_text())
+
+
 class DiagnosticPolicyTests(unittest.TestCase):
     def setUp(self):
         self.text=(ROOT/'.github/workflows/build-preview.yml').read_text()
@@ -169,7 +188,7 @@ class D56ReceiptReuseTests(unittest.TestCase):
         self.delta={'origin':'github-actions','scope':'samsung-delta','sourceCommit':'b'*40,
                     'sourceDirty':False,'sdkMode':'officialSamsung','runId':'123','runAttempt':'2','tests':2,
                     'modules':{'app-ui':dict(tests=2,failures=0,errors=0,skipped=0)},
-                    'observation':dict(observed,sourceCommit='b'*40,runId='123',runAttempt='2')}
+                    'observation':dict(observed,scope='samsung-delta',sourceCommit='b'*40,runId='123',runAttempt='2')}
 
     def test_original_local_full_is_not_relabelled_as_the_consumer_or_summed_with_delta(self):
         before=copy.deepcopy(self.review)
