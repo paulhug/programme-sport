@@ -75,6 +75,15 @@ class HealthMultiSourceJourneyTest {
             waitFor("Samsung et Health Connect partagent")
             compose.onNodeWithText("Du (AAAA-MM-JJ)").performScrollTo().performTextReplacement("2026-09-02")
             compose.onNodeWithText("Jusqu’au (exclu, AAAA-MM-JJ)").performScrollTo().performTextReplacement("2026-10-02")
+            // Select this fixture's four families through the real category controls.
+            // The default complete catalog is covered separately by HealthConnectDataImportTest.
+            val selected=setOf("ExerciseSessionRecord","DistanceRecord","HeartRateRecord","SleepSessionRecord")
+            click("Choisir les mesures · ${AndroidHealthConnectArchiveTransport.types.size} familles")
+            AndroidHealthConnectArchiveTransport.types.keys.filterNot { it in selected }.forEach { type ->
+                compose.onNode(isToggleable() and hasText(hcLabel(type))).performScrollTo()
+                    .assertIsOn().performClick().assertIsOff()
+            }
+            click("Choisir les mesures · 4 familles")
             click("Lire toute la période")
             waitFor("Toutes les pages ont été lues")
             assertEquals(8,fake.snapshots) // 4 families × 2 windows; zero user page handling.
