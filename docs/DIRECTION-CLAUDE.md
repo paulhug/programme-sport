@@ -87,6 +87,7 @@ Ce document permet au projet d'avancer quand Claude n'est pas disponible, par ex
 | D-51 bis | 05/11/2026 | **D-51 annulée** : le propriétaire n'a pas demandé le rattachement montre/test pour cette version ; tout ce qui touche à la montre (données en quasi temps réel, application Wear OS) est prévu pour la version 2028. Arrêt immédiat de tout travail sur le sujet ; le panneau Health Connect de `BenchmarkScreens` est masqué (un interrupteur à false, sans suppression ni nouveau test) ; la saisie manuelle reste comme avant. |
 | D-54 | 05/11/2026 | **Banc et rythme** ([DIRECTIVE-CLAUDE-D54](DIRECTIVE-CLAUDE-D54-BANC-ET-RYTHME.md)) : le banc est disponible ; une version testable vérifiée sur émulateur toutes les 3 h au plus ; personne n'attend un résultat physique, les résultats sont intégrés quand ils arrivent. |
 | D-55 | 06/11/2026 | **Seuils du Corps numérique** ([DECISION-CLAUDE-D55](corps/DECISION-CLAUDE-D55-SEUILS-C14.md)) : ouverture < 600 ms jusqu'à la première image utile, fiche de région < 250 ms, surlignage de la région < 100 ms ; remplace 150/100 ms de CW-UX27-007 (confusion entre une navigation et une réaction sur place). C14 acquis sur le S21+ (529 / 187 ms). |
+| D-56 | 06/11/2026 | **Visa final V1** ([VISA-FINAL-CLAUDE-V1](VISA-FINAL-CLAUDE-V1.md)) sur `72192b95` : accordé sous trois conditions, une fois chacune (une suite complète ; APK Preview sur émulateur et S21+, avec le chemin de sauvegarde D20 → Preview vérifié ; recette de 20 min du propriétaire). |
 
 ---
 
