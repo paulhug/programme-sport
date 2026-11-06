@@ -101,7 +101,8 @@ internal fun DigitalBody2027(world: SelfWorld?, region: String?, openRegion: (St
     ambitions: BodyAmbitionState = BodyAmbitionState.Unavailable, navigation: BodyAmbitionNavigation? = null,
     openAmbition: (String) -> Unit = { act(AskAction.Open(SelfNode.Goal(it))) },
     readRegion: (SelfWorld, String) -> RegionStory? = DigitalBody::story,
-    prepareFigure: (List<Highlight>) -> NativeDrawOps? = { compileHolo(it) }, openPlan: (String) -> Unit) {
+    prepareFigure: (List<Highlight>) -> NativeDrawOps? = { compileHolo(it) },
+    readPeriods: (SelfWorld, VoyageUnit) -> List<VoyagePeriod> = BodyVoyage::periods, openPlan: (String) -> Unit) {
     if (world == null) {
         Box(Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) { Text("Lecture du corps…", Modifier.testTag("digital-body-loading")) }
         return
@@ -138,8 +139,11 @@ internal fun DigitalBody2027(world: SelfWorld?, region: String?, openRegion: (St
     // Le voyage dans le temps : des périodes civiles réelles ; il ne choisit qu'une fenêtre pour le même moteur.
 
     val voyageUnit = voyageUnitName?.let(VoyageUnit::valueOf)
-    val periods = remember(world, voyageUnit) { voyageUnit?.let { BodyVoyage.periods(world, it) }.orEmpty() }
+    val periodState = if (voyageUnit == null) Computed(emptyList<VoyagePeriod>()) else
+        computed(world, voyageUnit, readPeriods) { readPeriods(world, voyageUnit) }
+    val periods = periodState.value.orEmpty()
     val voyage = periods.firstOrNull { it.key == voyageKey }
+        ?: if (voyageKey == null && voyageUnit != null) periods.lastOrNull() else null
     val window = remember(world, span, untilDay, voyage) {
         voyage?.window ?: run {
             val base = BodyWindow.ending(span, world.today, first)
@@ -247,7 +251,9 @@ internal fun DigitalBody2027(world: SelfWorld?, region: String?, openRegion: (St
                     }
                 }
                 if (!emptyJournal) BodyVoyageControls(periods, voyageUnit, voyage, motion,
-                    chooseUnit = { u -> voyageUnitName = u?.name; voyageKey = u?.let { BodyVoyage.periods(world, it).lastOrNull()?.key } },
+                    chooseUnit = { u -> voyageUnitName = u?.name; voyageKey = null },
+                    periodsPending = voyageUnit != null && periodState.value == null && periodState.error == null,
+                    periodsError = periodState.error,
                     select = { voyageKey = it.key })
                 if (voyage == null && !emptyJournal && layer != BodyLayer.PAIN && span != BodySpan.ALL) Row(
                     Modifier.fillMaxWidth().heightIn(min = 48.dp).toggleable(compare,
@@ -326,7 +332,7 @@ private fun BodyFigureView(figureState: Computed<BodyFigureResult?>, reading: Bo
  */
 @Composable
 private fun BodyVoyageControls(periods: List<VoyagePeriod>, unit: VoyageUnit?, current: VoyagePeriod?, motion: Boolean,
-    chooseUnit: (VoyageUnit?) -> Unit, select: (VoyagePeriod) -> Unit) {
+    chooseUnit: (VoyageUnit?) -> Unit, periodsPending: Boolean, periodsError: String?, select: (VoyagePeriod) -> Unit) {
     var playing by rememberSaveable { mutableStateOf(false) }
     val index = periods.indexOf(current)
     val latestIndex by rememberUpdatedState(index)
@@ -348,6 +354,11 @@ private fun BodyVoyageControls(periods: List<VoyagePeriod>, unit: VoyageUnit?, c
             VoyageUnit.entries.forEach { u -> FilterChip(unit == u, { chooseUnit(u) }, { Text(u.labelFr) }, Modifier.testTag("body-voyage-${u.name}"), colors = chip) }
         }
         if (unit == null) return@Column
+        if (periodsPending || periodsError != null) {
+            Text(periodsError ?: "Lecture des périodes…", style = MaterialTheme.typography.bodySmall,
+                color = Color.White.copy(alpha = .72f), modifier = Modifier.testTag("body-voyage-reading"))
+            return@Column
+        }
         if (periods.isEmpty()) { Text("Aucun fait dans le journal : aucune période à parcourir.", style = MaterialTheme.typography.bodySmall, color = Color.White.copy(alpha = .72f),
             modifier = Modifier.testTag("body-voyage-empty")); return@Column }
         val top = periods.maxOf { it.sets }.coerceAtLeast(1)

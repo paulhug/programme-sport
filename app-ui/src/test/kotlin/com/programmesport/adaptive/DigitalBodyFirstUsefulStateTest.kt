@@ -1,6 +1,11 @@
 package com.programmesport.adaptive
 
 import android.os.Looper
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.Column
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.*
@@ -35,6 +40,29 @@ class DigitalBodyFirstUsefulStateTest {
     private val world=SelfWorld(pack=ContentPack.load(),anatomy=AnatomyV2.default.exercises,
         now=1_800_000_000_000L,zone=ZoneId.of("UTC"))
     private fun has(tag:String)=compose.onAllNodesWithTag(tag,useUnmergedTree=true).fetchSemanticsNodes().isNotEmpty()
+
+    @Test fun periodHistoryIsReadOffMainWithoutReplacingKnownFactsWithAnEmptyJournal() {
+        val release=CountDownLatch(1);val entered=AtomicBoolean();val main=AtomicBoolean(true)
+        val sample=world.copy(pains=listOf(Pain("period-pain","genou","both",2,world.now,"",emptySet())))
+        val reader:(SelfWorld,com.programmesport.experience.body.VoyageUnit)->List<com.programmesport.experience.body.VoyagePeriod> = {w,u->
+            main.set(Looper.myLooper()==Looper.getMainLooper());entered.set(true)
+            check(release.await(10,TimeUnit.SECONDS));com.programmesport.experience.body.BodyVoyage.periods(w,u)
+        }
+        try {
+            compose.setContent { MaterialTheme { Column(Modifier.verticalScroll(rememberScrollState())) {
+                DigitalBody2027(sample,null,{}, {},prepareFigure={null},readPeriods=reader,openPlan={})
+            } } }
+            compose.awaitOrDump("lecture initiale") {has("body-empty") || has("body-summary")}
+            compose.onNodeWithTag("body-voyage-MONTH").performSemanticsAction(SemanticsActions.OnClick) { it() }
+            compose.awaitOrDump("lecture des périodes hors Main",10_000) {has("body-voyage-reading") && entered.get()}
+            assertFalse(main.get());assertFalse(has("body-voyage-empty"))
+            assertTrue(has("body-empty") || has("body-summary"))
+            release.countDown()
+            compose.awaitOrDump("périodes calculées") {has("body-voyage-label")}
+            compose.onNodeWithTag("body-voyage-label").assertTextEquals(
+                com.programmesport.experience.body.BodyVoyage.periods(sample,com.programmesport.experience.body.VoyageUnit.MONTH).last().labelFr)
+        } finally {release.countDown()}
+    }
 
     @Test fun longRegionHistoryOnlyComposesVisibleRowsAndKeepsTheLastExerciseReachable() {
         val id=world.anatomy!!.taxonomy.broadRegions.first().id.value
