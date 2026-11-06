@@ -103,9 +103,10 @@ internal fun DigitalBody2027(world: SelfWorld?, region: String?, openRegion: (St
     readRegion: (SelfWorld, String) -> RegionStory? = DigitalBody::story,
     prepareFigure: (List<Highlight>) -> NativeDrawOps? = { compileHolo(it) },
     readPeriods: (SelfWorld, VoyageUnit) -> List<VoyagePeriod> = BodyVoyage::periods,
-    readFirstDay: (SelfWorld) -> LocalDate? = DigitalBody::firstDay, openPlan: (String) -> Unit) {
+    readFirstDay: (SelfWorld) -> LocalDate? = DigitalBody::firstDay,
+    contentPadding: PaddingValues = PaddingValues(), openPlan: (String) -> Unit) {
     if (world == null) {
-        Box(Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) { Text("Lecture du corps…", Modifier.testTag("digital-body-loading")) }
+        Box(Modifier.fillMaxWidth().padding(contentPadding).padding(32.dp), contentAlignment = Alignment.Center) { Text("Lecture du corps…", Modifier.testTag("digital-body-loading")) }
         return
     }
     // Results belong to this exact immutable world and this composition only. No global journal cache.
@@ -113,6 +114,7 @@ internal fun DigitalBody2027(world: SelfWorld?, region: String?, openRegion: (St
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, RegionStory>?) = size > 12
     }) }
     val bodyNavigation = navigation ?: rememberBodyAmbitionNavigation()
+    val bodyListState = androidx.compose.foundation.lazy.rememberLazyListState()
     var layerName by bodyNavigation::layerName
     var spanName by rememberSaveable { mutableStateOf(BodySpan.WEEK.name) }
     var untilDay by rememberSaveable { mutableStateOf<String?>(null) }
@@ -121,7 +123,7 @@ internal fun DigitalBody2027(world: SelfWorld?, region: String?, openRegion: (St
     var voyageKey by rememberSaveable { mutableStateOf<String?>(null) }
     val layer = BodyLayer.valueOf(layerName); val span = BodySpan.valueOf(spanName)
     if (layer == BodyLayer.DEMANDS) {
-        Column(Modifier.fillMaxWidth().testTag("digital-body"), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(contentPadding).testTag("digital-body"), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 BodyLayer.entries.forEach { item -> FilterChip(item == layer, { layerName = item.name }, { Text(item.labelFr) }, Modifier.heightIn(min = 48.dp).testTag("body-layer-${item.name}")) }
             }
@@ -191,105 +193,107 @@ internal fun DigitalBody2027(world: SelfWorld?, region: String?, openRegion: (St
     val motion = rememberSportMotion()
     var sharing by rememberSaveable { mutableStateOf(false) }
     val s = scene?.takeIf { it.layer == layer && it.window == window }
-    Column(Modifier.fillMaxWidth().testTag("digital-body"), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        Surface(shape = RoundedCornerShape(32.dp), color = Ink, contentColor = Color.White, modifier = Modifier.fillMaxWidth()) {
-            Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                // La couche affichée est toujours nommée, même si sa puce sort de l'écran en grand texte.
-                Text("CORPS NUMÉRIQUE · ${layer.labelFr.uppercase(Locale.FRENCH)} · ${layer.natureFr.uppercase(Locale.FRENCH)}", style = SportType.overline,
-                    color = Color.White.copy(alpha = .72f), modifier = Modifier.testTag("body-layer-title"))
-                // The exact known reading is useful before the large figure and its controls.
-                // Keep one canonical text/tag, including an honest empty journal.
-                if (s != null) {
-                    if (s.summaryFr != s.emptyFr) Text(s.summaryFr, style = MaterialTheme.typography.bodyMedium,
-                        color = Color.White, modifier = Modifier.testTag("body-summary"))
-                    s.emptyFr?.let { Text(it, style = MaterialTheme.typography.bodyMedium,
-                        color = Color.White.copy(alpha = .86f), modifier = Modifier.testTag("body-empty")) }
-                }
-                // Les couches : chacune porte sa nature, pour que la couleur ne soit jamais la seule information.
-                Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    BodyLayer.entries.forEach { l ->
-                        val on = l == layer
-                        Surface(onClick = { layerName = l.name }, shape = RoundedCornerShape(18.dp),
-                            color = if (on) layerColor(l).copy(alpha = .22f) else Color.White.copy(alpha = .06f),
-                            modifier = Modifier.askable(
-                                SelfNode.Period(window.from, window.until),
-                                "${l.labelFr} · ${window.labelFr}",
-                                openAction = { layerName = l.name },
-                                askActionLabelFr = "Demander",
-                            ).semantics {
-                                role = androidx.compose.ui.semantics.Role.Button
-                                contentDescription = "${l.labelFr}, ${l.natureFr}. ${l.honestyFr}"
-                                stateDescription = if (on) "affichée" else "non affichée"
-                            }.testTag("body-layer-${l.name}")) {
-                            Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
-                                Text(l.labelFr, style = MaterialTheme.typography.labelLarge, fontWeight = if (on) FontWeight.Bold else FontWeight.Medium, color = Color.White)
-                                Text(l.natureFr.lowercase(Locale.FRENCH), style = MaterialTheme.typography.labelSmall, color = layerColor(l))
+    val shareText = s?.let { reading -> voyage?.let { BodyVoyage.shareFr(it, reading) } }
+    LazyColumn(Modifier.fillMaxSize().testTag("digital-body"), state = bodyListState, contentPadding = contentPadding, verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        item(key = "instrument") {
+            Surface(shape = RoundedCornerShape(32.dp), color = Ink, contentColor = Color.White, modifier = Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    // La couche affichée est toujours nommée, même si sa puce sort de l'écran en grand texte.
+                    Text("CORPS NUMÉRIQUE · ${layer.labelFr.uppercase(Locale.FRENCH)} · ${layer.natureFr.uppercase(Locale.FRENCH)}", style = SportType.overline,
+                        color = Color.White.copy(alpha = .72f), modifier = Modifier.testTag("body-layer-title"))
+                    // The exact known reading is useful before the large figure and its controls.
+                    // Keep one canonical text/tag, including an honest empty journal.
+                    if (s != null) {
+                        if (s.summaryFr != s.emptyFr) Text(s.summaryFr, style = MaterialTheme.typography.bodyMedium,
+                            color = Color.White, modifier = Modifier.testTag("body-summary"))
+                        s.emptyFr?.let { Text(it, style = MaterialTheme.typography.bodyMedium,
+                            color = Color.White.copy(alpha = .86f), modifier = Modifier.testTag("body-empty")) }
+                    }
+                    // Les couches : chacune porte sa nature, pour que la couleur ne soit jamais la seule information.
+                    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        BodyLayer.entries.forEach { l ->
+                            val on = l == layer
+                            Surface(onClick = { layerName = l.name }, shape = RoundedCornerShape(18.dp),
+                                color = if (on) layerColor(l).copy(alpha = .22f) else Color.White.copy(alpha = .06f),
+                                modifier = Modifier.askable(
+                                    SelfNode.Period(window.from, window.until),
+                                    "${l.labelFr} · ${window.labelFr}",
+                                    openAction = { layerName = l.name },
+                                    askActionLabelFr = "Demander",
+                                ).semantics {
+                                    role = androidx.compose.ui.semantics.Role.Button
+                                    contentDescription = "${l.labelFr}, ${l.natureFr}. ${l.honestyFr}"
+                                    stateDescription = if (on) "affichée" else "non affichée"
+                                }.testTag("body-layer-${l.name}")) {
+                                Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
+                                    Text(l.labelFr, style = MaterialTheme.typography.labelLarge, fontWeight = if (on) FontWeight.Bold else FontWeight.Medium, color = Color.White)
+                                    Text(l.natureFr.lowercase(Locale.FRENCH), style = MaterialTheme.typography.labelSmall, color = layerColor(l))
+                                }
                             }
                         }
                     }
-                }
-                BodyFigureView(figureState, reading, scene, layer, window)
-                if (emptyJournal) {
-                    Text("Ton corps s'allumera avec ta première séance enregistrée. Avant, rien n'est estimé.",
-                        style = MaterialTheme.typography.bodyMedium, color = Color.White, modifier = Modifier.testTag("body-first-time"))
-                    // Les deux gestes passent à la ligne : en défilement horizontal, le second était coupé à l'écran.
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        OutlinedButton({ act(AskAction.OpenTests) }, Modifier.heightIn(min = 48.dp).testTag("body-first-test")) {
-                            Text("Faire un test de repère", color = Color.White) }
-                        TextButton({ act(AskAction.NotePain(null)) }, Modifier.heightIn(min = 48.dp).testTag("body-first-pain")) {
-                            Text("Signaler une douleur", color = Color.White) }
+                    BodyFigureView(figureState, reading, scene, layer, window)
+                    if (emptyJournal) {
+                        Text("Ton corps s'allumera avec ta première séance enregistrée. Avant, rien n'est estimé.",
+                            style = MaterialTheme.typography.bodyMedium, color = Color.White, modifier = Modifier.testTag("body-first-time"))
+                        // Les deux gestes passent à la ligne : en défilement horizontal, le second était coupé à l'écran.
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            OutlinedButton({ act(AskAction.OpenTests) }, Modifier.heightIn(min = 48.dp).testTag("body-first-test")) {
+                                Text("Faire un test de repère", color = Color.White) }
+                            TextButton({ act(AskAction.NotePain(null)) }, Modifier.heightIn(min = 48.dp).testTag("body-first-pain")) {
+                                Text("Signaler une douleur", color = Color.White) }
+                        }
                     }
-                }
-                // Le temps : la durée, puis on glisse vers le passé ; « maintenant » ramène au présent.
-                if (!emptyJournal) Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    BodySpan.entries.forEach { s ->
-                        FilterChip(s == span, { spanName = s.name; untilDay = null }, { Text(s.labelFr) }, Modifier.testTag("body-span-${s.name}"),
-                            colors = FilterChipDefaults.filterChipColors(labelColor = Color.White.copy(alpha = .8f), selectedContainerColor = Color.White.copy(alpha = .18f), selectedLabelColor = Color.White))
+                    // Le temps : la durée, puis on glisse vers le passé ; « maintenant » ramène au présent.
+                    if (!emptyJournal) Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        BodySpan.entries.forEach { s ->
+                            FilterChip(s == span, { spanName = s.name; untilDay = null }, { Text(s.labelFr) }, Modifier.testTag("body-span-${s.name}"),
+                                colors = FilterChipDefaults.filterChipColors(labelColor = Color.White.copy(alpha = .8f), selectedContainerColor = Color.White.copy(alpha = .18f), selectedLabelColor = Color.White))
+                        }
                     }
-                }
-                if (voyage == null && !emptyJournal) {
-                    val prev = window.previous(); val next = window.next(world.today)
-                    val large = androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.3f
-                    val before: @Composable () -> Unit = { TextButton({ prev?.let { untilDay = it.until.toString() } }, enabled = prev != null, modifier = Modifier.heightIn(min = 48.dp).testTag("body-window-previous")) {
-                        Text("‹ Avant", color = if (prev != null) Color.White else Color.White.copy(alpha = .3f), maxLines = 1, softWrap = false) } }
-                    val after: @Composable () -> Unit = { TextButton({ next?.let { untilDay = if (!next.until.isBefore(world.today.plusDays(1))) null else next.until.toString() } }, enabled = next != null,
-                        modifier = Modifier.heightIn(min = 48.dp).testTag("body-window-next")) { Text("Après ›", color = if (next != null) Color.White else Color.White.copy(alpha = .3f), maxLines = 1, softWrap = false) } }
-                    // Grand texte : la période sur sa ligne, les deux gestes dessous (la rangée écrasait le libellé lettre par lettre).
-                    if (large) Column {
-                        Text(window.labelFr, style = MaterialTheme.typography.titleSmall, color = Color.White, modifier = Modifier.testTag("body-window-label"))
-                        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) { before(); after() }
-                    } else Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                        before()
-                        Text(window.labelFr, style = MaterialTheme.typography.titleSmall, color = Color.White, modifier = Modifier.weight(1f).testTag("body-window-label"))
-                        after()
+                    if (voyage == null && !emptyJournal) {
+                        val prev = window.previous(); val next = window.next(world.today)
+                        val large = androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.3f
+                        val before: @Composable () -> Unit = { TextButton({ prev?.let { untilDay = it.until.toString() } }, enabled = prev != null, modifier = Modifier.heightIn(min = 48.dp).testTag("body-window-previous")) {
+                            Text("‹ Avant", color = if (prev != null) Color.White else Color.White.copy(alpha = .3f), maxLines = 1, softWrap = false) } }
+                        val after: @Composable () -> Unit = { TextButton({ next?.let { untilDay = if (!next.until.isBefore(world.today.plusDays(1))) null else next.until.toString() } }, enabled = next != null,
+                            modifier = Modifier.heightIn(min = 48.dp).testTag("body-window-next")) { Text("Après ›", color = if (next != null) Color.White else Color.White.copy(alpha = .3f), maxLines = 1, softWrap = false) } }
+                        // Grand texte : la période sur sa ligne, les deux gestes dessous (la rangée écrasait le libellé lettre par lettre).
+                        if (large) Column {
+                            Text(window.labelFr, style = MaterialTheme.typography.titleSmall, color = Color.White, modifier = Modifier.testTag("body-window-label"))
+                            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) { before(); after() }
+                        } else Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                            before()
+                            Text(window.labelFr, style = MaterialTheme.typography.titleSmall, color = Color.White, modifier = Modifier.weight(1f).testTag("body-window-label"))
+                            after()
+                        }
                     }
-                }
-                if (!emptyJournal) BodyVoyageControls(periods, voyageUnit, voyage, motion,
-                    chooseUnit = { u -> voyageUnitName = u?.name; voyageKey = null },
-                    periodsPending = voyageUnit != null && periodState.value == null && periodState.error == null,
-                    periodsError = periodState.error,
-                    select = { voyageKey = it.key })
-                if (voyage == null && !emptyJournal && layer != BodyLayer.PAIN && span != BodySpan.ALL) Row(
-                    Modifier.fillMaxWidth().heightIn(min = 48.dp).toggleable(compare,
-                        role = androidx.compose.ui.semantics.Role.Switch, onValueChange = { compare = it }).testTag("body-compare"),
-                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Switch(compare, onCheckedChange = null)
-                    Text("Comparer à la période d'avant", style = MaterialTheme.typography.bodyMedium, color = Color.White.copy(alpha = .86f))
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.Top) {
-                    Box(Modifier.padding(top = 4.dp).size(10.dp).clip(CircleShape).background(layerColor(layer)))
-                    Text(layer.honestyFr, style = MaterialTheme.typography.bodySmall, color = Color.White.copy(alpha = .72f), modifier = Modifier.testTag("body-honesty"))
+                    if (!emptyJournal) BodyVoyageControls(periods, voyageUnit, voyage, motion,
+                        chooseUnit = { u -> voyageUnitName = u?.name; voyageKey = null },
+                        periodsPending = voyageUnit != null && periodState.value == null && periodState.error == null,
+                        periodsError = periodState.error,
+                        select = { voyageKey = it.key })
+                    if (voyage == null && !emptyJournal && layer != BodyLayer.PAIN && span != BodySpan.ALL) Row(
+                        Modifier.fillMaxWidth().heightIn(min = 48.dp).toggleable(compare,
+                            role = androidx.compose.ui.semantics.Role.Switch, onValueChange = { compare = it }).testTag("body-compare"),
+                        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Switch(compare, onCheckedChange = null)
+                        Text("Comparer à la période d'avant", style = MaterialTheme.typography.bodyMedium, color = Color.White.copy(alpha = .86f))
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.Top) {
+                        Box(Modifier.padding(top = 4.dp).size(10.dp).clip(CircleShape).background(layerColor(layer)))
+                        Text(layer.honestyFr, style = MaterialTheme.typography.bodySmall, color = Color.White.copy(alpha = .72f), modifier = Modifier.testTag("body-honesty"))
+                    }
                 }
             }
         }
         if (s != null) {
-            s.readings.take(12).forEach { r -> RegionRow(r, layer, r.id == region) { openRegion(r.id) } }
-            if (!emptyJournal) TextButton({ act(AskAction.OpenTimeline(window.from)) }, modifier = Modifier.testTag("body-open-thread")) { Text("Voir cette période dans le Fil") }
-            val shareText = voyage?.let { BodyVoyage.shareFr(it, s) }
-            if (shareText != null) OutlinedButton({ sharing = true }, Modifier.heightIn(min = 48.dp).testTag("body-share")) { Text("Montrer cette période") }
-            if (sharing && shareText != null && figure != null) BodyShareSheet(shareText, figure, voyage!!.labelFr) { sharing = false }
+            items(s.readings.take(12), key = { "reading:${it.id}" }) { r -> RegionRow(r, layer, r.id == region) { openRegion(r.id) } }
+            if (!emptyJournal) item(key = "thread") { TextButton({ act(AskAction.OpenTimeline(window.from)) }, modifier = Modifier.testTag("body-open-thread")) { Text("Voir cette période dans le Fil") } }
+            if (shareText != null) item(key = "share") { OutlinedButton({ sharing = true }, Modifier.heightIn(min = 48.dp).testTag("body-share")) { Text("Montrer cette période") } }
         }
     }
+    if (sharing && shareText != null && figure != null) BodyShareSheet(shareText, figure, voyage!!.labelFr) { sharing = false }
     region?.let { id ->
         RegionStoryHost(world, id, regionStories, readRegion, { openRegion(null) }, act, openPlan,
             ambitions, bodyNavigation.goalId, openAmbition)

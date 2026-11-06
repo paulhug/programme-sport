@@ -1,10 +1,7 @@
 package com.programmesport.adaptive
 
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
@@ -61,9 +58,7 @@ class DigitalBodyComparisonAccessibilityTest {
         restoration.setContent {
             MaterialTheme {
                 Box(Modifier.size(360.dp, 800.dp)) {
-                    Column(Modifier.verticalScroll(rememberScrollState())) {
-                        DigitalBody2027(world, null, {}, {}, openPlan = {})
-                    }
+                    DigitalBody2027(world, null, {}, {}, openPlan = {})
                 }
             }
         }
@@ -82,16 +77,16 @@ class DigitalBodyComparisonAccessibilityTest {
         }
         control.performSemanticsAction(SemanticsActions.OnClick)
         control.assertIsOn()
+        compose.revealFirstBodyReading()
         compose.awaitOrDump("comparison shown after the named accessible action", 20_000) {
             compose.onAllNodes(comparisonReading).fetchSemanticsNodes().isNotEmpty()
         }
+        compose.revealBodyTag("body-compare")
         restoration.emulateSavedInstanceStateRestore()
         control.performScrollTo().assertTextContains(label).assertIsOn()
         control.performSemanticsAction(SemanticsActions.OnClick)
         control.assertIsOff()
-        compose.awaitOrDump("comparison removed by the same accessible action", 20_000) {
-            compose.onAllNodes(comparisonReading).fetchSemanticsNodes().isEmpty()
-        }
+        compose.assertNoBodyNodes(comparisonReading)
         assertEquals(2, world.activities.size)
         assertEquals(2, world.sessions.size)
     }

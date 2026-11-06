@@ -44,12 +44,16 @@ class DigitalBodyJourneyTest {
             else compose.onAllNodes(isRoot()).onLast().captureToImage().asAndroidBitmap()
         File(out, "%02d-%s.png".format(++n, name)).outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
-    private fun await(tag: String, ms: Long = 30_000) = compose.awaitOrDump(tag, ms) { compose.onAllNodesWithTag(tag, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
+    private fun await(tag: String, ms: Long = 30_000) {
+        compose.revealBodyTag(tag)
+        compose.awaitOrDump(tag, ms) { compose.onAllNodesWithTag(tag, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
+    }
     private fun has(tag: String) = compose.onAllNodesWithTag(tag, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
     private fun click(tag: String) { await(tag); compose.onAllNodesWithTag(tag, useUnmergedTree = true).onFirst().performSemanticsAction(SemanticsActions.OnClick); compose.waitForIdle() }
     private fun firstTag(prefix: String) = compose.onAllNodes(SemanticsMatcher("tag $prefix") { it.config.getOrElseNullable(SemanticsProperties.TestTag) { null }?.startsWith(prefix) == true },
         useUnmergedTree = true).fetchSemanticsNodes().first().config[SemanticsProperties.TestTag]
     private fun scrollToRegionTag(prefix: String): String {
+        await("region-exposure")
         val matcher = SemanticsMatcher("region row $prefix") {
             it.config.getOrElseNullable(SemanticsProperties.TestTag) { null }?.startsWith(prefix) == true
         }
@@ -100,30 +104,37 @@ class DigitalBodyJourneyTest {
         capture("$prefix-corps-semaine")
         // Le temps : un mois, comparé au mois d'avant ; puis on remonte d'une période.
         click("body-span-MONTH"); click("body-compare")
+        compose.revealFirstBodyReading()
         compose.awaitOrDump("une évolution est dite", 20_000) { compose.onAllNodes(SemanticsMatcher("change") { it.config.getOrElseNullable(SemanticsProperties.TestTag) { null }?.startsWith("body-region-change-") == true }, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
+        compose.revealBodyTag("body-compare")
         capture("$prefix-corps-mois-compare")
         val label = compose.onNodeWithTag("body-window-label", useUnmergedTree = true).fetchSemanticsNode().config[SemanticsProperties.Text].first().text
         click("body-window-previous")
         assertNotEquals(label, compose.onNodeWithTag("body-window-label", useUnmergedTree = true).fetchSemanticsNode().config[SemanticsProperties.Text].first().text)
         click("body-span-ALL"); compose.onNodeWithTag("body-window-label", useUnmergedTree = true).assertTextEquals("Depuis le début")
-        compose.awaitOrDump("aucune flèche sur « Tout »", 20_000) { compose.onAllNodesWithText("nouveau", substring = true, useUnmergedTree = true).fetchSemanticsNodes().isEmpty() }
+        compose.assertNoBodyNodes(hasText("nouveau", substring = true))
         // Les couches : charges déclarées, mobilité jamais inventée, douleurs déclarées.
         click("body-layer-LOADS"); compose.onNodeWithTag("body-honesty", useUnmergedTree = true).assertTextContains("Pas une force mesurée", substring = true)
+        compose.revealFirstBodyReading()
         compose.awaitOrDump("couche charges", 20_000) { compose.onAllNodesWithText("exercice chargé", substring = true, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
+        compose.revealBodyTag("body-layer-LOADS")
         capture("$prefix-corps-charges")
         click("body-layer-MOBILITY")
         compose.awaitOrDump("couche mobilité", 20_000) { compose.onAllNodesWithText("pas les résultats des tests", substring = true, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
         click("body-layer-PAIN")
+        compose.revealFirstBodyReading()
         compose.awaitOrDump("couche douleurs", 20_000) { compose.onAllNodesWithText("douleur déclarée", substring = true, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
+        compose.revealBodyTag("body-layer-PAIN")
         capture("$prefix-corps-douleurs")
         // Une région → son histoire → une fiche exercice → retour à la région.
         click("body-layer-LOAD")
+        compose.revealFirstBodyReading()
         compose.awaitOrDump("régions de la sollicitation", 20_000) { compose.onAllNodes(SemanticsMatcher("région") { n -> n.config.getOrElseNullable(SemanticsProperties.TestTag) { null }
             ?.let { it.startsWith("body-region-") && !it.startsWith("body-region-change-") } == true }, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
         val region = compose.onAllNodes(SemanticsMatcher("région") { n -> n.config.getOrElseNullable(SemanticsProperties.TestTag) { null }
             ?.let { it.startsWith("body-region-") && !it.startsWith("body-region-change-") } == true }, useUnmergedTree = true)
             .fetchSemanticsNodes().first().config[SemanticsProperties.TestTag]
-        click(region); await("region-sheet"); await("region-title")
+        click(region); await("region-sheet"); await("region-title"); await("region-exposure")
         capture("$prefix-region-histoire")
         click(scrollToRegionTag("region-exercise-"))
         await("return-from-exercise")
@@ -157,6 +168,7 @@ class DigitalBodyJourneyTest {
         val layer = "body-layer-MOBILITY"
         assertTrue(customActions(layer).map { it.label }.containsAll(listOf("Ouvrir", "Demander")))
         assertTouchableSemantics(layer)
+        compose.revealFirstBodyReading()
         compose.awaitOrDump("régions calculées") { compose.onAllNodes(SemanticsMatcher("région") { it.config.getOrElseNullable(SemanticsProperties.TestTag) { null }?.startsWith("body-region-") == true }, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
         val region = firstTag("body-region-")
         assertTrue(customActions(region).map { it.label }.containsAll(listOf("Ouvrir", "Demander")))

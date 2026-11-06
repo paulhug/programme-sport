@@ -6,12 +6,8 @@ import android.os.SystemClock
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.test.core.app.ActivityScenario
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.*
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.test.*
@@ -86,9 +82,7 @@ class NativeDigitalBodyC14SceneRegionDeviceTest {
             measure("scene",150,{
                 scene.onActivity {activity->activity.setContent {MaterialTheme {
                     var region by remember {mutableStateOf<String?>(null)}
-                    Column(Modifier.verticalScroll(rememberScrollState())) {
-                        DigitalBody2027(world,region,{region=it},{},openPlan={})
-                    }
+                    DigitalBody2027(world,region,{region=it},{},openPlan={})
                 }}}
             },{ready()})
             // The fixture starts on LOAD. Never invoke LOADS or replay its acquired gesture.
@@ -100,7 +94,9 @@ class NativeDigitalBodyC14SceneRegionDeviceTest {
                 node.config.getOrElseNullable(SemanticsProperties.TestTag) {null} in canonicalRegionTags &&
                     node.config.getOrElseNullable(SemanticsProperties.Role) {null}==Role.Button
             } and hasClickAction()
-            compose.waitUntil(30_000) {ready() && compose.onAllNodes(matcher,useUnmergedTree=true).fetchSemanticsNodes(atLeastOneRootRequired=false).isNotEmpty()}
+            compose.waitUntil(30_000) { ready() }
+            // Real scrolling to the same canonical row remains outside the measured gesture.
+            compose.onNodeWithTag("digital-body").performScrollToNode(matcher)
             val region=compose.onAllNodes(matcher,useUnmergedTree=true).onFirst()
             region.performScrollTo()
             measure("region",100,{region.performTouchInput {click()}},{exists("region-sheet") && exists("region-title")})

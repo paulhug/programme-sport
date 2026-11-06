@@ -51,7 +51,10 @@ class ChaptersJourneyTest {
             else compose.onAllNodes(isRoot()).onLast().captureToImage().asAndroidBitmap()
         File(out, "%02d-%s.png".format(++n, name)).outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
-    private fun await(tag: String, ms: Long = 30_000) = compose.awaitOrDump(tag, ms) { has(tag) }
+    private fun await(tag: String, ms: Long = 30_000) {
+        compose.revealBodyTag(tag)
+        compose.awaitOrDump(tag, ms) { has(tag) }
+    }
     private fun has(tag: String) = compose.onAllNodesWithTag(tag, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
     private fun click(tag: String) { await(tag); compose.onAllNodesWithTag(tag, useUnmergedTree = true).onFirst().performSemanticsAction(SemanticsActions.OnClick); compose.waitForIdle() }
     private fun prefix(p: String) = SemanticsMatcher("tag $p") { it.config.getOrElseNullable(SemanticsProperties.TestTag) { null }?.startsWith(p) == true }
@@ -248,7 +251,7 @@ class ChaptersJourneyTest {
         click("body-share-cancel")
         compose.awaitOrDump("feuille refermée", 10_000) { !has("body-share-sheet") }
         click("body-voyage-YEAR")
-        compose.awaitOrDump("année en cours", 10_000) { label() == "${today.year}" }
+        compose.awaitOrDump("année en cours", 10_000) { has("body-voyage-label") && label() == "${today.year}" }
     }
 
     @Test fun anEmptyJournalWritesNothingAndSaysSo() {

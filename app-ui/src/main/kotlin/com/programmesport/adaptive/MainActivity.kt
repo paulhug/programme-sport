@@ -1733,7 +1733,7 @@ fun SportApp(
                             history = { history = true; tab = 1 }, activity = { modal = "activity" }, calibration = { modal = "calibration" },
                             resumeLive = resumeLive, openRecap = { trainingRecapId = it }, onSessionSwitchAction = dispatchSessionSwitch) }
                         6 -> Column(Modifier.fillMaxSize()) { SpaceTabs(Universe.HEALTH, listOf("digital" to "Corps", "health" to "Santé", "progress" to "Progrès"), bodyView) { key -> if (key == "progress") tab = 1 else bodyView = key }
-                        if (bodyView == "digital") Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 120.dp)) {
+                        if (bodyView == "digital") Column(Modifier.fillMaxSize()) {
                             val renderBody: @Composable (BodyAmbitionState) -> Unit = { ambitions ->
                                 DigitalBody2027(selfHost.world, bodyRegion, { bodyRegion = it }, { a ->
                                     // Ce qu'ouvre une région y ramène : la région est rouverte au retour.
@@ -1741,6 +1741,7 @@ fun SportApp(
                                     bodyRegion = null
                                     askAct(a)
                                 }, ambitions = ambitions, navigation = bodyAmbitionNavigation,
+                                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 120.dp),
                                     openAmbition = { id ->
                                         bodyRegionReturn = bodyRegion; bodyRegion = null; ambitionGoalId = id
                                     }) { id ->

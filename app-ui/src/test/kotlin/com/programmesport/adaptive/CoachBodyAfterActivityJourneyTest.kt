@@ -37,8 +37,10 @@ class CoachBodyAfterActivityJourneyTest {
     @get:Rule val compose = createAndroidComposeRule<MainActivity>()
 
     private fun vm() = ViewModelProvider(compose.activity)[AppModel::class.java]
-    private fun await(tag: String, ms: Long = 30_000) =
+    private fun await(tag: String, ms: Long = 30_000) {
+        compose.revealBodyTag(tag)
         compose.awaitOrDump(tag, ms) { compose.onAllNodesWithTag(tag, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
+    }
     private fun has(tag: String) = compose.onAllNodesWithTag(tag, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
     private fun click(tag: String) {
         await(tag)
@@ -122,6 +124,7 @@ class CoachBodyAfterActivityJourneyTest {
         await("digital-body")
         compose.awaitOrDump("la scène du corps", 30_000) { has("body-summary") || has("body-empty") }
         click("body-layer-LOAD")
+        compose.revealFirstBodyReading()
         compose.awaitOrDump("les régions", 30_000) {
             compose.onAllNodes(SemanticsMatcher("région") { n ->
                 n.config.getOrElseNullable(SemanticsProperties.TestTag) { null }
@@ -133,6 +136,7 @@ class CoachBodyAfterActivityJourneyTest {
         await("region-sheet")
         // Le retour système referme la région ; la région choisie doit rester sélectionnée.
         compose.activity.onBackPressedDispatcher.onBackPressed(); compose.waitForIdle()
+        compose.revealBodyTag("body-layer-LOAD")
         compose.awaitOrDump("le retour à la région", 20_000) { has("region-sheet") || has("body-layer-LOAD") }
         assertTrue("le Corps doit rester ouvert sur la région choisie", has("body-layer-LOAD"))
     }

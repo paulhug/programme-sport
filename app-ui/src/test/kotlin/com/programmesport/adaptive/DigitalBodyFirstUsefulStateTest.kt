@@ -1,9 +1,9 @@
 package com.programmesport.adaptive
 
 import android.os.Looper
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.material3.MaterialTheme
@@ -41,6 +41,30 @@ class DigitalBodyFirstUsefulStateTest {
         now=1_800_000_000_000L,zone=ZoneId.of("UTC"))
     private fun has(tag:String)=compose.onAllNodesWithTag(tag,useUnmergedTree=true).fetchSemanticsNodes().isNotEmpty()
 
+    @Test fun offscreenBodyReadingsAreDeferredAndRemainReachableByScrolling() {
+        val anatomy=requireNotNull(world.anatomy)
+        val exercise=requireNotNull(world.pack).exercises.first {anatomy[it.id]?.muscles?.containsValue(com.programmesport.anatomy.MuscleRole.PRIMARY)==true && !it.type.lowercase().contains("mobil") && it.families.none {family->family.lowercase().contains("mobil")}}
+        val at=world.now-86_400_000L
+        val sets=listOf(SetResult("lazy-set","step",exercise.id,Block.MAIN,1,at,Load(LoadKind.BODYWEIGHT),reps=8))
+        val sample=world.copy(
+            sessions=listOf(Session("lazy",Plan("lazy-plan","Synthétique","strength",emptyList()),at,null,
+                stage=Stage.COMPLETE,actual=sets,finished=at+600_000L)),
+            activities=listOf(Activity("lazy","strength",at,"UTC",duration=600,
+                sources=listOf(Source(Origin.MANUAL,"SYNTHÉTIQUE",at=at)),sets=sets)))
+        val target=DigitalBody.scene(sample,com.programmesport.experience.body.BodyLayer.LOAD,
+            com.programmesport.experience.body.BodyWindow.ending(com.programmesport.experience.body.BodySpan.WEEK,sample.today,null),false).readings.take(12).last()
+        val opened=mutableListOf<String?>()
+        compose.setContent {MaterialTheme {Box(Modifier.size(360.dp,480.dp)) {
+            DigitalBody2027(sample,null,opened::add,{},prepareFigure={null},openPlan={})
+        }}}
+        compose.awaitOrDump("lecture connue") {has("body-summary")}
+        val tag="body-region-${target.id}"
+        compose.onNodeWithTag(tag).assertDoesNotExist()
+        compose.onNodeWithTag("digital-body").performScrollToNode(hasTestTag(tag))
+        compose.onNodeWithTag(tag).assertIsDisplayed().performClick()
+        assertEquals(listOf(target.id),opened)
+    }
+
     @Test fun regionKeepsItsViewportAndKnownTitlePositionWhenHistoryArrives() {
         val id=world.anatomy!!.taxonomy.broadRegions.first().id.value
         val release=CountDownLatch(1)
@@ -71,9 +95,7 @@ class DigitalBodyFirstUsefulStateTest {
             check(release.await(10,TimeUnit.SECONDS));DigitalBody.firstDay(w)
         }
         try {
-            compose.setContent { MaterialTheme { Column(Modifier.verticalScroll(rememberScrollState())) {
-                DigitalBody2027(sample,null,{},actions::add,prepareFigure={null},readFirstDay=reader,openPlan={})
-            } } }
+            compose.setContent { MaterialTheme { DigitalBody2027(sample,null,{},actions::add,prepareFigure={null},readFirstDay=reader,openPlan={}) } }
             compose.awaitOrDump("sept jours lisibles sans parcours de dates") {has("body-empty")}
             assertEquals(0,calls.get())
             compose.onNodeWithTag("body-span-ALL").performSemanticsAction(SemanticsActions.OnClick) {it()}
@@ -82,6 +104,7 @@ class DigitalBodyFirstUsefulStateTest {
             release.countDown()
             compose.awaitOrDump("historique complet prêt") {has("body-empty")}
             compose.onNodeWithTag("body-window-label").assertTextEquals("Depuis le début")
+            compose.onNodeWithTag("digital-body").performScrollToNode(hasTestTag("body-open-thread"))
             compose.onNodeWithTag("body-open-thread").performSemanticsAction(SemanticsActions.OnClick) {it()}
             assertEquals(listOf(AskAction.OpenTimeline(sample.day(sample.pains.single().at))),actions)
         } finally {release.countDown()}
@@ -95,9 +118,7 @@ class DigitalBodyFirstUsefulStateTest {
             check(release.await(10,TimeUnit.SECONDS));com.programmesport.experience.body.BodyVoyage.periods(w,u)
         }
         try {
-            compose.setContent { MaterialTheme { Column(Modifier.verticalScroll(rememberScrollState())) {
-                DigitalBody2027(sample,null,{}, {},prepareFigure={null},readPeriods=reader,openPlan={})
-            } } }
+            compose.setContent { MaterialTheme { DigitalBody2027(sample,null,{}, {},prepareFigure={null},readPeriods=reader,openPlan={}) } }
             compose.awaitOrDump("lecture initiale") {has("body-empty") || has("body-summary")}
             compose.onNodeWithTag("body-voyage-MONTH").performSemanticsAction(SemanticsActions.OnClick) { it() }
             compose.awaitOrDump("lecture des périodes hors Main",10_000) {has("body-voyage-reading") && entered.get()}
