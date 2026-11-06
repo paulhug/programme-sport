@@ -138,7 +138,9 @@ class SourceBindingTest(unittest.TestCase):
             self.assertEqual(self.reviewed, self.verify(purpose='d56-preview-acceptance'))
             for name in ('tools/check_compose_imports.py', 'tools/test_check_compose_imports.py',
                          'tools/check_sealed_when.py', 'tools/test_check_sealed_when.py',
-                         'tools/v2/quality/registry.json', 'tools/audit_apk_security.py',
+                         'tools/v2/quality/registry.json',
+                         'tools/v2/quality/gate.py', 'tools/v2/quality/test_gate.py',
+                         'tools/audit_apk_security.py',
                          'tools/test_merged_manifest.py'):
                 path = self.root / name
                 path.parent.mkdir(parents=True, exist_ok=True)
@@ -148,7 +150,8 @@ class SourceBindingTest(unittest.TestCase):
             for name in ('app-ui/src/main/Example.kt', 'engine-core/src/test/Example.kt',
                          'app-ui/src/main/res/values/example.xml', 'gradle/libs.versions.toml',
                          'app-ui/build.gradle.kts', 'docs/unrelated.md', 'tools/unrelated.py',
-                         'tools/v2/quality/other.json', 'tools/test_check_sealed_when_extra.py'):
+                         'tools/v2/quality/other.json', 'tools/v2/quality/gate_extra.py',
+                         'tools/test_check_sealed_when_extra.py'):
                 path = self.root / name
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text('unreviewed change\n')
