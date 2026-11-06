@@ -38,6 +38,34 @@ D56_HEALTH_FIX = {
 }
 D56_HEALTH_TEST = "app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthBackupAuthenticationJourneyTest.kt"
 D56_HEALTH_BASE_SHA256 = "b87c7421e6e38456591a05a1a9565a7e1e339cb2dc1f2abd9056b9452e30c863"
+# Claude's six text/navigation corrections, separate from D-56's original Full.
+# Root must supply real qualification pins only after the focused tests on Q pass.
+D56_VISIT_BASE_SOURCE = "1976de8bf808932945b1608df54ca2495c1b3641"
+D56_VISIT_FIX = None
+D56_VISIT_PRODUCT_PATHS = frozenset({
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/SettingsScreen.kt",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/Shell2027.kt",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/DigitalBody2027.kt",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/Chapters2027.kt",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/ProductComponents.kt",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/Screens.kt",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/ExerciseDetails.kt",
+})
+D56_VISIT_TEST_PATHS = frozenset({
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/SettingsNavigationPresenceJourneyTest.kt",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/TrainingSpaceTabsTextTest.kt",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/DigitalBodyVisitTextTest.kt",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/ChaptersCopyTest.kt",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/ProductRowOverflowFadeTest.kt",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/ExerciseEnglishNameTextTest.kt",
+})
+D56_VISIT_PATHS = D56_VISIT_PRODUCT_PATHS | D56_VISIT_TEST_PATHS
+D56_VISIT_DOCUMENT_COMMIT = "da609aba20e8ee2046fea8f5b4b0f73de141c17a"
+D56_VISIT_DOCUMENTS = {
+    "docs/REVUE-CLAUDE-VISITE-V1.md": "a7517130ac2a21200e59a9acaa82ad0e03049bdf92f593ff50a0a4fe7d10504e",
+    "docs/BRIEF-SECURITE-INDEPENDANTE-V1.md": "b7c66435bd971083183ae224b041c3e9d6f6c0279bf51d3e65796dfa5fedd676",
+}
 D56_BODY_SHA256 = "67b7e2a253e2e8e0f601486cc8f96f24548ea2d5dc74f33001cc2357631a3041"
 D56_DOCUMENT = {
     "commit": "2c467e3856f2af9f02cef788576b7c7e9081fe21",
@@ -69,6 +97,7 @@ D56_CHAIN_PATHS = frozenset({
     "tools/v2/quality/gate.py", "tools/v2/quality/test_gate.py",
     "tools/audit_apk_security.py", "tools/test_merged_manifest.py",
     ".github/workflows/build-preview.yml",
+    *D56_VISIT_DOCUMENTS,
     *D51_TEST_IGNORES,
 })
 
@@ -256,6 +285,57 @@ def verify_d56_health_fixture(root, reviewed, expected_source, changed):
     require(digest(expected_source) == pins['test_sha256'], "D56_HEALTH_ONLY_EXACT_QUALIFIED_BLOB_ALLOWED")
 
 
+def d56_visit_digest(root, source, path):
+    row = subprocess.check_output(['git', '-C', str(root), 'ls-tree', source, '--', path])
+    require(bool(row), "D56_VISIT_FILE_MISSING")
+    require(row.split(b'\t', 1)[0].split()[:2] == [b'100644', b'blob'],
+            "D56_VISIT_FILE_MODE_DIFFERS")
+    blob = subprocess.check_output(['git', '-C', str(root), 'show', source + ':' + path])
+    return hashlib.sha256(blob).hexdigest()
+
+
+def verify_d56_visit_documents(root, source):
+    for path, digest in D56_VISIT_DOCUMENTS.items():
+        require(d56_visit_digest(root, D56_VISIT_DOCUMENT_COMMIT, path) == digest and
+                d56_visit_digest(root, source, path) == digest,
+                "D56_VISIT_ORIGINAL_DOCUMENT_BYTES_REQUIRED")
+
+
+def verify_d56_visit_correction(root, reviewed, expected_source, changed):
+    # The original radial correction remains independently guarded, including when
+    # Shell is also part of the later text snapshot. No qualification is inferred here.
+    if not (set(changed) & (D56_VISIT_PATHS - {D56_RADIAL_SHELL})):
+        return
+    pins = D56_VISIT_FIX
+    require(isinstance(pins, dict) and set(pins) == {'source', 'files'} and
+            isinstance(pins.get('source'), str) and re.fullmatch('[0-9a-f]{40}', pins['source']) and
+            isinstance(pins.get('files'), dict) and set(pins['files']) == D56_VISIT_PATHS and all(
+                isinstance(value, dict) and set(value) == {'sha256', 'mode'} and
+                value['mode'] == '100644' and isinstance(value['sha256'], str) and
+                re.fullmatch('[0-9a-f]{64}', value['sha256']) for value in pins['files'].values()),
+            "D56_VISIT_FIX_NOT_QUALIFIED")
+    qualified = pins['source']
+    for source in (D56_VISIT_BASE_SOURCE, qualified):
+        kind = subprocess.run(['git', '-C', str(root), 'cat-file', '-t', source],
+                              stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+        require(kind.returncode == 0 and kind.stdout.strip() == b'commit',
+                "D56_VISIT_REAL_COMMIT_REQUIRED")
+    for ancestor, descendant in ((reviewed, D56_VISIT_BASE_SOURCE),
+                                 (D56_VISIT_BASE_SOURCE, qualified), (qualified, expected_source)):
+        lineage = subprocess.run(['git', '-C', str(root), 'merge-base', '--is-ancestor', ancestor, descendant],
+                                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        require(lineage.returncode == 0, "D56_VISIT_QUALIFIED_SOURCE_LINEAGE_DIFFERS")
+    for source in (qualified, expected_source):
+        delta = subprocess.check_output(['git', '-C', str(root), 'diff', '--name-only', '--no-renames',
+                                         D56_VISIT_BASE_SOURCE, source], text=True).splitlines()
+        require(set(delta) - D56_CHAIN_PATHS == D56_VISIT_PATHS,
+                "D56_VISIT_ONLY_EXACT_SNAPSHOT_PATHS_ALLOWED")
+        verify_d56_visit_documents(root, source)
+        for path, value in pins['files'].items():
+            require(d56_visit_digest(root, source, path) == value['sha256'],
+                    "D56_VISIT_ONLY_EXACT_QUALIFIED_BLOBS_ALLOWED")
+
+
 def verify_repository(root, expected_source, expected_ref, review, purpose=FINAL_PURPOSE):
     require(expected_ref == BRANCH, "SINGLE_CONVERGENCE_BRANCH_REQUIRED")
     require(isinstance(expected_source, str) and re.fullmatch(r"[0-9a-f]{40}", expected_source),
@@ -272,7 +352,11 @@ def verify_repository(root, expected_source, expected_ref, review, purpose=FINAL
     changed = git("diff", "--name-only", "--no-renames", reviewed, expected_source).splitlines()
     if purpose == D56_PURPOSE:
         verify_d56_document(root)
-        require(set(changed) <= D56_CHAIN_PATHS | D56_RADIAL_PATHS | {D56_HEALTH_TEST}, "PRODUCT_CHANGED_AFTER_D56_REVIEW")
+        require(set(changed) <= D56_CHAIN_PATHS | D56_RADIAL_PATHS | {D56_HEALTH_TEST} | D56_VISIT_PATHS,
+                "PRODUCT_CHANGED_AFTER_D56_REVIEW")
+        if set(changed) & D56_VISIT_DOCUMENTS.keys():
+            verify_d56_visit_documents(root, expected_source)
+        verify_d56_visit_correction(root, reviewed, expected_source, changed)
         verify_d56_radial_correction(root, reviewed, expected_source, changed)
         verify_d56_health_fixture(root, reviewed, expected_source, changed)
         verify_d51_test_ignores(root, reviewed, expected_source, changed)

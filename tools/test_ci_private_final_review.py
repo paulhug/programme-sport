@@ -300,6 +300,146 @@ class SourceBindingTest(unittest.TestCase):
                 self.verify(purpose='d56-preview-acceptance')
 
 
+    def visit_fixture(self):
+        products = {'app-ui/src/main/kotlin/com/programmesport/adaptive/' + name + '.kt'
+                    for name in ('MainActivity', 'SettingsScreen', 'Shell2027', 'DigitalBody2027',
+                                 'Chapters2027', 'ProductComponents', 'Screens', 'ExerciseDetails')}
+        tests = {'app-ui/src/test/kotlin/com/programmesport/adaptive/' + name + '.kt'
+                 for name in ('SettingsNavigationPresenceJourneyTest', 'TrainingSpaceTabsTextTest',
+                              'DigitalBodyVisitTextTest', 'ChaptersCopyTest', 'ProductRowOverflowFadeTest',
+                              'ExerciseEnglishNameTextTest')}
+        documents = {}
+        for path in products | {'docs/REVUE-CLAUDE-VISITE-V1.md', 'docs/BRIEF-SECURITE-INDEPENDANTE-V1.md'}:
+            target = self.root / path
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(('SYNTHETIC reviewed base: ' + path + '\n').encode())
+            if path.startswith('docs/'):
+                documents[path] = hashlib.sha256(target.read_bytes()).hexdigest()
+        self.commit()
+        base = self.git('rev-parse', 'HEAD')
+        self.reviewed = base
+        for path in products | tests:
+            target = self.root / path
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(('SYNTHETIC qualified visit: ' + path + '\n').encode())
+        self.commit()
+        qualified = self.git('rev-parse', 'HEAD')
+        files = {path: {'mode': '100644', 'sha256': hashlib.sha256((self.root / path).read_bytes()).hexdigest()}
+                 for path in products | tests}
+        return base, documents, {'source': qualified, 'files': files}
+
+    def visit_verify(self, base, documents, pins, **arguments):
+        # Isolate this snapshot boundary; the existing radial counterexamples above
+        # independently require its qualified native correction in the real entry point.
+        with patch.object(gate, 'validate_received_review', return_value=self.reviewed), \
+                patch.object(gate, 'verify_d56_document'), \
+                patch.object(gate, 'verify_d56_radial_correction'), \
+                patch.object(gate, 'D56_VISIT_BASE_SOURCE', base, create=True), \
+                patch.object(gate, 'D56_VISIT_DOCUMENT_COMMIT', base, create=True), \
+                patch.object(gate, 'D56_VISIT_DOCUMENTS', documents, create=True), \
+                patch.object(gate, 'D56_VISIT_FIX', pins, create=True):
+            return self.verify(purpose=gate.D56_PURPOSE, **arguments)
+
+    def test_visit_qualification_admits_only_its_exact_snapshot_and_never_final(self):
+        base, documents, pins = self.visit_fixture()
+        self.assertEqual(self.reviewed, self.visit_verify(base, documents, pins))
+        metadata = self.root / 'tools/verify_private_final_review.py'
+        metadata.parent.mkdir(parents=True, exist_ok=True)
+        metadata.write_text('# SYNTHETIC metadata-only consumer\n')
+        self.commit()
+        self.assertEqual(self.reviewed, self.visit_verify(base, documents, pins))
+        with patch.object(gate, 'validate_received_review', return_value=self.reviewed), \
+                self.assertRaisesRegex(ValueError, 'SOURCE_CHANGED_AFTER_FINAL_VISA'):
+            self.verify()
+
+    def test_visit_missing_partial_or_widened_qualification_pins_refuse(self):
+        base, documents, pins = self.visit_fixture()
+        missing = copy.deepcopy(pins)
+        missing['files'].pop(next(iter(missing['files'])))
+        extra = copy.deepcopy(pins)
+        extra['files']['app-ui/src/main/Unreviewed.kt'] = {'mode': '100644', 'sha256': 'a' * 64}
+        mode = copy.deepcopy(pins)
+        mode['files'][next(iter(mode['files']))]['mode'] = '100755'
+        digest = copy.deepcopy(pins)
+        digest['files'][next(iter(digest['files']))]['sha256'] = None
+        for invalid in (None, {}, {'source': None, 'files': pins['files']}, missing, extra, mode, digest):
+            with self.subTest(pins=invalid), self.assertRaisesRegex(ValueError, 'VISIT_FIX_NOT_QUALIFIED'):
+                self.visit_verify(base, documents, invalid)
+
+    def test_visit_qualification_must_be_a_real_commit_on_the_base_consumer_lineage(self):
+        base, documents, pins = self.visit_fixture()
+        tree = self.git('rev-parse', 'HEAD^{tree}')
+        sibling = self.git('commit-tree', tree, '-p', base, '-m', 'SYNTHETIC unqualified sibling')
+        orphan = self.git('commit-tree', tree, '-m', 'SYNTHETIC unrelated qualification')
+        for source in ('f' * 40, tree, sibling, orphan, base):
+            with self.subTest(source=source), self.assertRaises(ValueError):
+                self.visit_verify(base, documents, {**pins, 'source': source})
+        with self.assertRaisesRegex(ValueError, 'VISIT_ONLY_EXACT_SNAPSHOT_PATHS'):
+            self.visit_verify(pins['source'], documents, pins)
+
+    def test_visit_snapshot_rejects_neighbor_files_even_if_the_consumer_restores_them(self):
+        base, documents, pins = self.visit_fixture()
+        for path in ('app-ui/src/main/Unreviewed.kt', 'app-ui/build.gradle.kts',
+                     'app-ui/src/main/res/values/unreviewed.xml',
+                     'app-ui/src/test/kotlin/com/programmesport/adaptive/OtherVisitTest.kt'):
+            target = self.root / path
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(b'SYNTHETIC unreviewed qualification neighbor\n')
+            self.commit()
+            changed_source = self.git('rev-parse', 'HEAD')
+            target.unlink()
+            self.commit()
+            with self.subTest(path=path), self.assertRaisesRegex(ValueError, 'VISIT_ONLY_EXACT_SNAPSHOT_PATHS'):
+                self.visit_verify(base, documents, {**pins, 'source': changed_source})
+
+    def test_visit_qualified_and_consumer_blobs_modes_and_complete_delta_are_bound(self):
+        base, documents, pins = self.visit_fixture()
+        paths = ('app-ui/src/main/kotlin/com/programmesport/adaptive/Screens.kt',
+                 'app-ui/src/test/kotlin/com/programmesport/adaptive/ExerciseEnglishNameTextTest.kt')
+        for path in paths:
+            target = self.root / path
+            original = target.read_bytes()
+            base_bytes = self.git('show', base + ':' + path).encode() + b'\n' if path in gate.D56_VISIT_PRODUCT_PATHS else None
+            for mutation in ('bytes', 'mode', 'missing-delta'):
+                if mutation == 'bytes': target.write_bytes(original + b'SYNTHETIC later edit\n')
+                elif mutation == 'mode': target.chmod(0o755)
+                elif base_bytes is None: target.unlink()
+                else: target.write_bytes(base_bytes)
+                self.commit()
+                changed = self.git('rev-parse', 'HEAD')
+                with self.subTest(path=path, mutation=mutation, actor='consumer'), self.assertRaises(ValueError):
+                    self.visit_verify(base, documents, pins)
+                target.write_bytes(original); target.chmod(0o644); self.commit()
+                with self.subTest(path=path, mutation=mutation, actor='qualification'), self.assertRaises(ValueError):
+                    self.visit_verify(base, documents, {**pins, 'source': changed})
+
+    def test_visit_both_claude_documents_remain_the_original_bytes_at_qualification_and_consumption(self):
+        base, documents, pins = self.visit_fixture()
+        for path in documents:
+            target = self.root / path
+            original = target.read_bytes()
+            target.write_bytes(original + b'SYNTHETIC changed directive\n')
+            self.commit()
+            changed = self.git('rev-parse', 'HEAD')
+            with self.subTest(path=path, actor='consumer'), self.assertRaisesRegex(ValueError, 'VISIT_ORIGINAL_DOCUMENT_BYTES'):
+                self.visit_verify(base, documents, pins)
+            target.write_bytes(original); self.commit()
+            with self.subTest(path=path, actor='qualification'), self.assertRaisesRegex(ValueError, 'VISIT_ORIGINAL_DOCUMENT_BYTES'):
+                self.visit_verify(base, documents, {**pins, 'source': changed})
+
+    def test_visit_whole_entry_point_keeps_the_independent_radial_guard(self):
+        base, documents, pins = self.visit_fixture()
+        with patch.object(gate, 'verify_d56_radial_correction', side_effect=ValueError('RADIAL_UNQUALIFIED')):
+            # visit_verify isolates that guard, so exercise the real repository entry here.
+            with patch.object(gate, 'validate_received_review', return_value=self.reviewed), \
+                    patch.object(gate, 'verify_d56_document'), \
+                    patch.object(gate, 'D56_VISIT_BASE_SOURCE', base), \
+                    patch.object(gate, 'D56_VISIT_DOCUMENT_COMMIT', base), \
+                    patch.object(gate, 'D56_VISIT_DOCUMENTS', documents), \
+                    patch.object(gate, 'D56_VISIT_FIX', pins), \
+                    self.assertRaisesRegex(ValueError, 'RADIAL_UNQUALIFIED'):
+                self.verify(purpose=gate.D56_PURPOSE)
+
     def health_fixture(self, base_mode=0o644):
         path = self.root / 'app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthBackupAuthenticationJourneyTest.kt'
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -411,6 +551,17 @@ class D56PreviewAcceptanceTest(unittest.TestCase):
             self.skipTest('Git worktree required for real qualification objects')
         consumer = subprocess.check_output(['git', '-C', str(root), 'rev-parse', 'HEAD'], text=True).strip()
         gate.verify_d56_health_fixture(root, gate.D56_SOURCE, consumer, [gate.D56_HEALTH_TEST])
+
+    def test_real_visit_documents_are_literal_received_bytes_without_a_new_final_visa(self):
+        root = Path(__file__).resolve().parents[1]
+        consumer = subprocess.check_output(['git', '-C', str(root), 'rev-parse', 'HEAD'], text=True).strip()
+        gate.verify_d56_visit_documents(root, consumer)
+        self.assertEqual(8, len(gate.D56_VISIT_PRODUCT_PATHS))
+        self.assertEqual(6, len(gate.D56_VISIT_TEST_PATHS))
+        self.assertNotIn('app-ui/build.gradle.kts', gate.D56_VISIT_PATHS)
+        self.assertEqual('72192b951a17f6c86569715feb5cdf235a566bbc', gate.D56_SOURCE)
+        with self.assertRaisesRegex(ValueError, 'FINAL_CLAUDE_VISA_NOT_RECEIVED'):
+            gate.validate_received_review(D56_REVIEW)
 
     def test_only_the_three_authorized_ignore_patches_are_admitted(self):
         for path, method in gate.D51_TEST_IGNORES.items():
