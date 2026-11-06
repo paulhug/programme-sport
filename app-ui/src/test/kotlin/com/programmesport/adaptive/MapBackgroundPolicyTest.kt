@@ -91,7 +91,7 @@ class MapBackgroundPolicyTest {
             }
             compose.onNodeWithText("Carte hors ligne").assertDoesNotExist()
             compose.onNodeWithText("Cette carte hors ligne est disponible à partir du zoom 12.").assertExists()
-            compose.onNodeWithTag("map-background-zoom-local").performClick()
+            compose.onNodeWithTag("map-background-zoom-local").performScrollTo().assertIsDisplayed().performClick()
             compose.awaitOrDump("explicit zoom action makes the local map usable") {
                 compose.onAllNodesWithText("Carte hors ligne").fetchSemanticsNodes().isNotEmpty()
             }
@@ -101,13 +101,13 @@ class MapBackgroundPolicyTest {
             compose.awaitOrDump("partial local coverage stays visible without HTTP") {
                 controls.layer == "Région hors ligne" && compose.onAllNodesWithText("Une partie de la vue est hors de la carte téléchargée.").fetchSemanticsNodes().isNotEmpty()
             }
-            compose.onNodeWithTag("map-background-download").performClick()
+            compose.onNodeWithTag("map-background-download").performScrollTo().assertIsDisplayed().performClick()
             assertEquals(1, downloads)
             assertTrue(requireNotNull(preparedBounds).valid())
             assertTrue(requireNotNull(preparedBounds).contains(partial))
             assertFalse("Preparing a region must not authorize live tiles", online)
             // The callback only prepares this viewport; transfer still needs the separate review confirmation.
-            compose.onNodeWithTag("map-background-enable").performClick()
+            compose.onNodeWithTag("map-background-enable").performScrollTo().assertIsDisplayed().performClick()
             compose.awaitOrDump("partial local coverage gives way to the explicitly selected IGN provider") { controls.layer == "Plan IGN" }
             compose.runOnIdle { point = outside }
             compose.awaitOrDump("the selected IGN provider resumes outside the local region") { controls.layer == "Plan IGN" }
