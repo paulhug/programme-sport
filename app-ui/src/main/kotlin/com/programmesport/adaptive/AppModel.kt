@@ -984,6 +984,11 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         onSaved()
     }
 
+    fun updateSettings(change: Settings.() -> Settings) = run {
+        repo.updateSettings { current -> current.change() }
+        message.value = "Enregistré sur cet appareil"
+    }
+
     fun confirmGoalDrafts(goals: List<Goal>, done: () -> Unit) = run {
         repo.createGoals(goals)
         message.value="${goals.size} objectif(s) enregistré(s) après confirmation"

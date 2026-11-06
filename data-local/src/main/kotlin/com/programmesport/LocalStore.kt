@@ -1845,13 +1845,16 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
         }
     }
 
-    /** Merge just the Coach fields into the latest preferences inside the same transaction. */
-    suspend fun updateCoach(transform: (Settings) -> Settings) = mutex.withLock {
+    /** Apply a field change to the latest canonical preferences in the same transaction. */
+    suspend fun updateSettings(transform: (Settings) -> Settings) = mutex.withLock {
         db.withTransaction {
             val old=dao.head("settings:preferences")?.takeUnless {it.deleted}?.let {Codec.json.decodeFromString<Settings>(it.payload)} ?: Settings()
             append("settings","preferences",Codec.json.encodeToString(transform(old)),clock.millis())
         }
     }
+
+    /** Existing Coach callers share the same canonical preference transaction. */
+    suspend fun updateCoach(transform: (Settings) -> Settings) = updateSettings(transform)
 
     /** Earliest raw identity witness, including tombstones. Never infer completeness from a history page. */
     suspend fun goalIdentityCreation(entity: String): Long? = mutex.withLock {

@@ -17,7 +17,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.programmesport.*
-import kotlinx.serialization.encodeToString
 
 /*
  * Paramètres (D-15, 30/10) : un seul endroit pour ce qui règle l'application et ce qui la rend personnelle.
@@ -39,7 +38,7 @@ fun SettingsScreen(
 ) {
     val settings = state.settings
     fun update(change: Settings.() -> Settings) {
-        vm.save("settings", "preferences", Codec.json.encodeToString(settings.change()))
+        vm.updateSettings(change)
     }
     var activityImportOpen by rememberSaveable { mutableStateOf(false) }
     if (activityImportOpen) { ActivityFileImportScreen(vm) { activityImportOpen = false }; return }
