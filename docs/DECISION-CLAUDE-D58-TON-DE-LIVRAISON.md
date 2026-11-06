@@ -41,3 +41,18 @@ Les écrans les plus touchés : Santé (`Health2027`, `HealthHome`, `HealthSync`
 - Un porteur, un contrôleur qui relit chaque fichier contre les règles du §1.
 - Les tests qui vérifient un ancien texte sont mis à jour par remplacement, sans changer ce qu'ils vérifient.
 - Puis les captures des écrans touchés, en clair et en sombre, pour la seconde passe de Claude, dans la même Preview que D-57, l'orbe et les six corrections de la visite.
+
+## 5. Jour (Aujourd'hui) — captures du propriétaire, APK du 1er novembre, textes toujours présents au HEAD
+**Bloquant V1.** Fichiers : `Today2027.kt`, `Brief2027.kt`, `experience/copilot/Tomorrow.kt`, `JournalNovelties.kt:358`, `AskComposer.kt:73`, `WeekReview2027.kt`, `DayWeather.kt`, `SportPlanner.kt:703`, `SessionOnDemand.kt:812`.
+
+| Élément | Aujourd'hui | Attendu |
+|---|---|---|
+| Titre de la semaine | « titre de la semaine · Obélix — Astérix » | **« Obélix — Astérix »** (la citation seule, avec son auteur) |
+| Météo | phrase et « Source : Open-Meteo, position arrondie à environ 10 km. » | **« Bruine · 3 à 8 °C · vent 9 km/h »**. La source va dans le détail, au toucher. |
+| Séance du jour | « POSSIBLE » puis « Possible aujourd'hui : Full Body à la demande · prise de repères » | **« Full Body · premiers repères »**, puis « 22 h – 22 h 26 · 26 min ». Un seul « possible ». |
+| Carte « Demain » | liste de chaque exercice, la même phrase « Charge lue sur la proposition du Coach ; elle n'est pas encore engagée » répétée sous chacun, « Et 8 autres exercices », « Proposée, pas engagée… », la raison du Coach, « Aucun matériel indiqué » | **Quatre lignes au plus** : « Demain · 15 h · proposé par le Coach » ; « Full Body · premiers repères » ; « Pompes au mur, squat, pont fessier, mollets… » (une ligne, coupée) ; « Sans matériel · 26 min » ; puis le bouton **Voir la séance**. Le détail des séries, la raison et le statut « proposée » vont dans la séance. |
+| Phrase sous la carte | « Réponse du moteur, sans modèle de langage. Appui long sur une ligne pour la questionner. » | **Retirée.** |
+| Bouton | « Revue de semaine · faits et propositions » | **« Ma semaine »** |
+| Nom de séance | « Full Body à la demande · prise de repères » | **« Full Body · premiers repères »**, partout. |
+
+Règle générale pour tout ce qui est une **carte d'accueil** (Jour, Demain, Corps, Santé) : **titre, une ou deux lignes, un bouton.** Le détail vit derrière le bouton. Une phrase identique ne se répète jamais sous plusieurs lignes.
