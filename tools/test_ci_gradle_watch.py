@@ -1,3 +1,4 @@
+import copy
 import json
 import os
 from pathlib import Path
@@ -8,6 +9,7 @@ import unittest
 from ci_gradle_watch import Evidence
 from check_preview_pipeline import inspect
 from preview_test_receipt import validate, export_report, MODULES
+import preview_test_receipt as receipts
 
 ROOT = Path(__file__).resolve().parents[1]
 WATCH = ROOT/'tools/ci_gradle_watch.py'
@@ -150,6 +152,93 @@ class DiagnosticPolicyTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             result=subprocess.run([sys.executable,str(ROOT/'tools/preview_test_receipt.py'),'export'],cwd=d,capture_output=True)
             self.assertNotEqual(0,result.returncode)
+
+
+class D56ReceiptReuseTests(unittest.TestCase):
+    def setUp(self):
+        self.env={'GITHUB_SHA':'b'*40,'GITHUB_RUN_ID':'123','GITHUB_RUN_ATTEMPT':'2'}
+        observed={'scope':'full','cause':'success','exitCode':0,'interruption':None,
+                  'unfinishedTests':[],'firstFailure':None,'sourceCommit':None,'runId':None,'runAttempt':None}
+        self.full={'origin':'local','scope':'full','sourceCommit':'a'*40,'sourceDirty':False,
+                   'sdkMode':'withoutSamsung','runId':None,'runAttempt':None,'tests':9,
+                   'modules':{m:dict(tests=1,failures=0,errors=0,skipped=0) for m in MODULES},
+                   'observation':observed,'rawSha256':{'observation':'c'*64,'summary':'d'*64}}
+        self.review={'status':'APPROVED_WITH_CONDITIONS','scope':'FINAL_PRIVATE_DELIVERY',
+                     'reviewed_source_sha':'a'*40,'delivery_conditions':[
+                         {'condition':'full_once_on_reviewed_source','status':'PASSED','evidence':self.full}]}
+        self.delta={'origin':'github-actions','scope':'samsung-delta','sourceCommit':'b'*40,
+                    'sourceDirty':False,'sdkMode':'officialSamsung','runId':'123','runAttempt':'2','tests':2,
+                    'modules':{'app-ui':dict(tests=2,failures=0,errors=0,skipped=0)},
+                    'observation':dict(observed,sourceCommit='b'*40,runId='123',runAttempt='2')}
+
+    def test_original_local_full_is_not_relabelled_as_the_consumer_or_summed_with_delta(self):
+        before=copy.deepcopy(self.review)
+        result=receipts.reuse_report(self.review,self.delta,self.env)
+        self.assertEqual(before,self.review)
+        self.assertEqual(self.full,result['fullLocal'])
+        self.assertEqual(self.delta,result['samsungDelta'])
+        self.assertEqual({'sourceCommit':'b'*40,'runId':'123','runAttempt':'2'},result['consumer'])
+        self.assertEqual('d56-preview-acceptance',result['scope'])
+        self.assertNotIn('tests',result)
+        self.assertIsNone(result['fullLocal']['runId'])
+        self.assertIsNone(result['fullLocal']['observation']['sourceCommit'])
+
+    def test_pending_wrong_source_sdk_or_forged_ci_origin_is_refused(self):
+        for key,value in [('origin','github-actions'),('scope','diagnostic'),('sourceCommit','b'*40),
+                          ('sourceDirty',True),('sdkMode','officialSamsung'),('runId','123'),('runAttempt','2')]:
+            review=copy.deepcopy(self.review);review['delivery_conditions'][0]['evidence'][key]=value
+            with self.subTest(key=key),self.assertRaises(ValueError): receipts.reuse_report(review,self.delta,self.env)
+        for key,value in [('status','RUNNING'),('condition','other')]:
+            review=copy.deepcopy(self.review);review['delivery_conditions'][0][key]=value
+            with self.subTest(key=key),self.assertRaises(ValueError): receipts.reuse_report(review,self.delta,self.env)
+        review=copy.deepcopy(self.review);review['delivery_conditions'][0]['evidence']['rawSha256']['summary']=''
+        with self.assertRaises(ValueError): receipts.reuse_report(review,self.delta,self.env)
+
+    def test_full_counts_observation_and_samsung_delta_are_independently_required(self):
+        for target in ['full','delta']:
+            for key,value in [('tests',0),('tests',True),('failures',1),('errors',1),('skipped',1)]:
+                review=copy.deepcopy(self.review);delta=copy.deepcopy(self.delta)
+                data=review['delivery_conditions'][0]['evidence'] if target=='full' else delta
+                data['modules']['app-ui'][key]=value
+                with self.subTest(target=target,key=key),self.assertRaises(ValueError): receipts.reuse_report(review,delta,self.env)
+            for key,value in [('cause','test-failure'),('exitCode',False),('interruption','timeout'),('unfinishedTests',[{}])]:
+                review=copy.deepcopy(self.review);delta=copy.deepcopy(self.delta)
+                data=review['delivery_conditions'][0]['evidence'] if target=='full' else delta
+                data['observation'][key]=value
+                with self.subTest(target=target,key=key),self.assertRaises(ValueError): receipts.reuse_report(review,delta,self.env)
+        for key,value in [('sourceCommit','a'*40),('sdkMode','withoutSamsung'),('runId',None),('runAttempt','1')]:
+            delta=copy.deepcopy(self.delta);delta[key]=value
+            with self.subTest(key=key),self.assertRaises(ValueError): receipts.reuse_report(self.review,delta,self.env)
+        delta=copy.deepcopy(self.delta);delta['modules']['connectors']=dict(tests=1,failures=0,errors=0,skipped=0)
+        with self.assertRaises(ValueError): receipts.reuse_report(self.review,delta,self.env)
+
+
+    def test_cli_consumes_the_existing_review_and_keeps_original_unknown_github_identity(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory)
+            review=root/'claude-review.json';review.write_text(json.dumps(self.review))
+            env={**os.environ,**self.env,'TEST_REPORT':json.dumps(self.delta)}
+            result=subprocess.run([sys.executable,str(ROOT/'tools/preview_test_receipt.py'),
+                                   'import-d56','--review',str(review)],cwd=root,env=env,capture_output=True)
+            self.assertEqual(0,result.returncode,result.stderr)
+            report=json.loads((root/'build/beta/test-summary.json').read_text())
+            self.assertEqual(self.full,report['fullLocal'])
+            self.assertEqual(self.delta,report['samsungDelta'])
+            self.assertEqual(self.review,json.loads(review.read_text()))
+            # The strict historical path must still refuse a local Full with null run IDs.
+            local=copy.deepcopy(self.full)
+            with self.assertRaises(ValueError): validate(local,self.env)
+
+    def test_forged_totals_missing_module_or_observation_source_are_refused(self):
+        for mode in ('total','module','observation'):
+            review=copy.deepcopy(self.review)
+            full=review['delivery_conditions'][0]['evidence']
+            if mode=='total': full['tests']+=1
+            elif mode=='module': del full['modules']['domain-model']
+            else: full['observation']['sourceCommit']='b'*40
+            with self.subTest(mode=mode),self.assertRaises(ValueError): receipts.reuse_report(review,self.delta,self.env)
+        delta=copy.deepcopy(self.delta);delta['observation']['runAttempt']='1'
+        with self.assertRaises(ValueError): receipts.reuse_report(self.review,delta,self.env)
 
 
 if __name__=='__main__': unittest.main()
