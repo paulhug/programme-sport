@@ -237,6 +237,9 @@ private fun River(scene: LifeTimelineScene, focus: Int, motion: Boolean, select:
     val haptics = LocalHapticFeedback.current
     val bw = with(density) { bucketWidthDp(scene.scale).dp.toPx() }
     val n = scene.buckets.size
+    // A refreshed calendar can keep the same scale/count while its dates move.
+    // Running pointer handlers must select from that calendar, like accessibility actions.
+    val currentSelect by rememberUpdatedState(select)
     val scope = rememberCoroutineScope()
     // Décalage = position (px) du centre du seau lu ; le curseur reste au milieu, la rivière glisse dessous.
     val offset = remember(scene.scale) { Animatable(focus * bw + bw / 2) }
@@ -272,7 +275,7 @@ private fun River(scene: LifeTimelineScene, focus: Int, motion: Boolean, select:
                 change.consume()
                 scope.launch { offset.snapTo((offset.value - dx).coerceIn(0f, n * bw - 1f)) }
                 val i = indexAt(offset.value - dx)
-                if (i != lastTick) { lastTick = i; select(i); haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove) }
+                if (i != lastTick) { lastTick = i; currentSelect(i); haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove) }
             }
         }
         .pointerInput(scene.scale) {
@@ -295,7 +298,7 @@ private fun River(scene: LifeTimelineScene, focus: Int, motion: Boolean, select:
         .pointerInput(scene.scale, n) {
             detectTapGestures { p ->
                 val i = indexAt(offset.value + (p.x - size.width / 2f))
-                select(i); settle(i); haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                currentSelect(i); settle(i); haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
             }
         }) {
         Canvas(Modifier.fillMaxSize()) {
