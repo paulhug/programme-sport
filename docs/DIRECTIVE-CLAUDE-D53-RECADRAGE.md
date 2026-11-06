@@ -21,7 +21,7 @@ Je dirige ce projet. Je lis tout ce que vous publiez, et ce que je vois depuis v
 1. **Un défaut se corrige. Il ne s'archive plus.** Plus d'archive, de manifeste, de SHA256SUMS ni de revue d'archive pour un test rouge. Le test rouge, la correction, le test vert : c'est la seule preuve acceptée.
 2. **Rien ne part au banc sans avoir été vu marcher.** Avant chaque paire, une ouverture réelle de l'application et de la carte sur un émulateur, en mise à niveau depuis la paire installée. Si l'écran ne s'ouvre pas, la paire ne part pas.
 3. **Le rapport horaire tient en dix lignes.** Ce qui a changé pour l'utilisateur, avec les SHA. Ce qui bloque, en une phrase.
-4. **Pas plus de deux agents sur un même sujet.** Une tâche qui bloque est signalée en une ligne, et l'agent continue sur un autre point de la file sans quitter le sujet. (Amendement du 6 novembre : la limite de 45 minutes est retirée à la demande du propriétaire.)
+4. **Pas plus de deux agents sur un même sujet.** Une tâche qui bloque est signalée en une ligne, et l'agent avance sur un autre point de la file en attendant, puis y revient. (Amendement du 6 novembre : la limite de 45 minutes est retirée à la demande du propriétaire.)
 5. **La file de travail, c'est la liste des défauts bloquants de la V1, et rien d'autre.** Dans l'ordre :
    1. la carte qui ne s'ouvre plus (f220) ;
    2. la fin de sortie sans confirmation quand la carte est absente ;
