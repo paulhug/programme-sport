@@ -14,7 +14,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.*
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.test.*
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.test.core.app.ApplicationProvider
 import com.programmesport.healtharchive.*
 import java.io.File
@@ -36,6 +36,8 @@ import org.robolectric.shadows.ShadowContentResolver
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @SQLiteMode(SQLiteMode.Mode.NATIVE)
 class HealthBackupAuthenticationJourneyTest {
+    // Real file/decryption work resumes from IO. The v1 rule can run recomposition on
+    // that worker; v2 queues it on the Android owner, as the other async journeys do.
     @get:Rule val compose=createComposeRule()
 
     private class Archive(private val file:File):ContentProvider() {
