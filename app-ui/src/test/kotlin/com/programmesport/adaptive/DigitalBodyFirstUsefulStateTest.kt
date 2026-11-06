@@ -10,7 +10,9 @@ import com.programmesport.anatomy.AnatomyV2
 import com.programmesport.anatomy.Highlight
 import com.programmesport.experience.body.DigitalBody
 import com.programmesport.experience.body.RegionStory
+import com.programmesport.experience.body.StoryExercise
 import com.programmesport.experience.copilot.SelfWorld
+import com.programmesport.experience.copilot.AskAction
 import java.time.ZoneId
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
@@ -33,6 +35,25 @@ class DigitalBodyFirstUsefulStateTest {
     private val world=SelfWorld(pack=ContentPack.load(),anatomy=AnatomyV2.default.exercises,
         now=1_800_000_000_000L,zone=ZoneId.of("UTC"))
     private fun has(tag:String)=compose.onAllNodesWithTag(tag,useUnmergedTree=true).fetchSemanticsNodes().isNotEmpty()
+
+    @Test fun longRegionHistoryOnlyComposesVisibleRowsAndKeepsTheLastExerciseReachable() {
+        val id=world.anatomy!!.taxonomy.broadRegions.first().id.value
+        val base=requireNotNull(DigitalBody.story(world,id))
+        val story=base.copy(exercises=(0 until 200).map {
+            StoryExercise("synthetic-$it","Exercice synthétique $it","principal","hier",null,null)
+        })
+        val opened=mutableListOf<AskAction>()
+        val reader:(SelfWorld,String)->RegionStory?={_,_->story}
+        val noFigure:(List<Highlight>)->NativeDrawOps?={null}
+        compose.setContent { MaterialTheme { DigitalBody2027(world,id,{},opened::add,
+            readRegion=reader,prepareFigure=noFigure,openPlan={}) } }
+        compose.awaitOrDump("histoire longue prête") {has("region-exposure")}
+        // A long history must not lay out all off-screen exercises before the first useful frame.
+        compose.onNodeWithTag("region-exercise-synthetic-199").assertDoesNotExist()
+        compose.onNodeWithTag("region-history").performScrollToNode(hasTestTag("region-exercise-synthetic-199"))
+        compose.onNodeWithTag("region-exercise-synthetic-199").assertIsDisplayed().performClick()
+        assertEquals(listOf(AskAction.Open(com.programmesport.experience.copilot.SelfNode.Exercise("synthetic-199"))),opened)
+    }
 
     @Test fun exactJournalAbsenceIsReadableWhileNativeFigurePreparationIsStillBlockedOffMain() {
         val release=CountDownLatch(1);val entered=AtomicBoolean();val main=AtomicBoolean(true)
