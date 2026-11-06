@@ -788,7 +788,12 @@ class D56PreviewAcceptanceTest(unittest.TestCase):
         consumer = subprocess.check_output(['git', '-C', str(root), 'rev-parse', 'HEAD'], text=True).strip()
         self.assertEqual('77836ecdb947c9275d987dce882a1e0007357110', gate.D57_FIX['source'])
         self.assertEqual(15, len(gate.D57_FIX['files']))
-        gate.verify_d57_correction(root, gate.D56_SOURCE, consumer, list(gate.D57_PATHS))
+        # Pin the original received qualification, not later D-58 consumer text.
+        # The repository entry point separately requires a qualified overlay for that text.
+        qualified = gate.D57_FIX['source']
+        gate.verify_d57_correction(root, gate.D56_SOURCE, qualified, list(gate.D57_PATHS))
+        self.assertEqual(0, subprocess.run(['git', '-C', str(root), 'merge-base', '--is-ancestor',
+                                            qualified, consumer], stdout=subprocess.DEVNULL).returncode)
 
     def test_real_d58_authority_is_bound_to_the_received_jour_addendum(self):
         root = Path(__file__).resolve().parents[1]
