@@ -199,10 +199,11 @@ object HealthSync {
             f.readingNow || f.autoStatus == HealthAutoStatus.READING || r.synchronizedAt == null -> SyncResultState.LATE
             else -> SyncResultState.CURRENT
         }
-        val reason = r.problemFr ?: problems.mapNotNull { family ->
+        val familyReason = problems.map { family ->
             (family.reasonFr ?: if (family.authorized == false) "non autorisé" else "à synchroniser")
                 .let { "${family.titleFr} : $it" }
-        }.distinct().joinToString(" ; ").takeIf { it.isNotEmpty() } ?: when {
+        }.distinct().joinToString(" ; ").takeIf { it.isNotEmpty() }
+        val globalReason = when {
             f.autoStatus == HealthAutoStatus.PERMISSION_REQUIRED -> "Autorisations Health Connect à vérifier"
             f.autoStatus == HealthAutoStatus.UNAVAILABLE -> "Health Connect ne répond pas"
             f.autoStatus in setOf(HealthAutoStatus.RETRY, HealthAutoStatus.INTERRUPTED) -> "Synchronisation Health Connect interrompue, réessaie"
@@ -210,6 +211,7 @@ object HealthSync {
             r.synchronizedAt != null && f.now - r.synchronizedAt > STALE_AFTER_MS -> "Dernière synchronisation ancienne, réessaie"
             else -> null
         }
+        val reason = listOfNotNull(r.problemFr, globalReason, familyReason).distinct().joinToString(" ; ").takeIf { it.isNotEmpty() }
         val title = when (state) {
             SyncResultState.CURRENT -> "À jour · Tout est synchronisé"
             SyncResultState.REVIEW -> maxOf(r.pending, f.pending).let { count ->
