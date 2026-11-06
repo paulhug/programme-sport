@@ -29,3 +29,8 @@ Les tuiles OpenMapTiles n'exportent pas le sous-type `footway=sidewalk/crossing`
 - **Chemins piétons : ✖ inchangés.** Ils restent en tirets orange épais et saturés, qui dominent encore Lyon au zoom 15. Correction attendue pour `class=path, subclass=footway` : 0,6 px au zoom 15 et 1 px au zoom 17, la couleur de la rue voisine (gris) à 50 % d'opacité, tracés **sous** les rues. Les `path` et `track` hors ville gardent le tiret orange. Si le changement ne se voit pas à l'écran, c'est que le filtre ne s'applique pas : à vérifier dans le style réellement chargé, pas seulement dans le code.
 
 Recette : les mêmes 8 captures et 2 bandeaux, une seule fois, quand les deux corrections sont faites.
+
+## Contrôle CW081 du 6 novembre après-midi (`0bb2a5df`)
+- **Attribution : ✔ acquise.** Le bandeau sombre en mode sombre et le texte foncé en mode clair sont lisibles.
+- **Étiquettes : ✔ acquises.**
+- **Chemins piétons : presque inchangés.** Les rues piétonnes de Lyon (Rue Mulet, Rue Neuve…) sont probablement `subclass=pedestrian`, pas `footway`, et échappent donc au filtre. **Dernier essai** : appliquer le même traitement, fin et gris, à `footway`, `pedestrian` et `steps`. **Si ce n'est toujours pas visible, CW081 est clos tel quel** : ce point ne bloque pas la V1, et on ne fait pas de nouvelle recette pour lui seul. On le vérifiera dans le prochain passage groupé au banc.
