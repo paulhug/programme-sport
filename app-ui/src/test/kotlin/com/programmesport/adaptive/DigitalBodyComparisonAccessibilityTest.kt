@@ -64,6 +64,7 @@ class DigitalBodyComparisonAccessibilityTest {
         }
         val label = "Comparer à la période d'avant"
         val control = compose.onNodeWithTag("body-compare")
+        compose.revealBodyTag("body-compare")
         control.performScrollTo().assertIsDisplayed().assertTextContains(label).assertIsOff()
         assertEquals(Role.Switch, control.fetchSemanticsNode().config[SemanticsProperties.Role])
         control.assertHeightIsAtLeast(48.dp)
@@ -76,6 +77,7 @@ class DigitalBodyComparisonAccessibilityTest {
                 it.config.getOrElseNullable(SemanticsProperties.ContentDescription) { null }.orEmpty().any { text -> text.contains(", avant ") }
         }
         control.performSemanticsAction(SemanticsActions.OnClick)
+        compose.revealBodyTag("body-compare")
         control.assertIsOn()
         compose.revealFirstBodyReading()
         compose.awaitOrDump("comparison shown after the named accessible action", 20_000) {
@@ -83,8 +85,10 @@ class DigitalBodyComparisonAccessibilityTest {
         }
         compose.revealBodyTag("body-compare")
         restoration.emulateSavedInstanceStateRestore()
+        compose.revealBodyTag("body-compare")
         control.performScrollTo().assertTextContains(label).assertIsOn()
         control.performSemanticsAction(SemanticsActions.OnClick)
+        compose.revealBodyTag("body-compare")
         control.assertIsOff()
         compose.assertNoBodyNodes(comparisonReading)
         assertEquals(2, world.activities.size)

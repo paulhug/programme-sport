@@ -4,6 +4,7 @@ import android.os.Looper
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.material3.MaterialTheme
@@ -41,6 +42,105 @@ class DigitalBodyFirstUsefulStateTest {
         now=1_800_000_000_000L,zone=ZoneId.of("UTC"))
     private fun has(tag:String)=compose.onAllNodesWithTag(tag,useUnmergedTree=true).fetchSemanticsNodes().isNotEmpty()
 
+    @Test fun firstSceneFrameContainsTheSilhouetteAndNoDetails() = minimalFrame(null)
+
+    @Test fun firstRegionFrameContainsTheSelectedSilhouetteAndTitleBeforeTheSheet() =
+        minimalFrame(world.anatomy!!.taxonomy.let { taxonomy ->
+            taxonomy.broadRegions.first { region -> taxonomy.structuresIn(region.id).any { it.id.value.startsWith("muscle:") } }.id.value
+        })
+
+    private fun minimalFrame(region: String?) {
+        val selected=AtomicBoolean()
+        val selection=mutableStateOf<String?>(null)
+        val auto=compose.mainClock.autoAdvance
+        compose.mainClock.autoAdvance=false
+        try {
+            compose.setContent {MaterialTheme {DigitalBody2027(world,selection.value,{selection.value=it}, {},
+                prepareFigure={highlights->
+                    selected.set(highlights.any {it.role==com.programmesport.anatomy.HighlightRole.SELECTED})
+                    compileHolo(highlights)
+                },openPlan={})}}
+            if (region != null) {
+                compose.mainClock.autoAdvance=true
+                compose.awaitOrDump("scène complète avant sélection") {has("body-details")}
+                compose.mainClock.autoAdvance=false
+                compose.runOnIdle {selection.value=region}
+            }
+            compose.waitUntil(30_000) {
+                compose.mainClock.advanceTimeByFrame()
+                compose.waitForIdle()
+                has("body-silhouette") && (region==null || selected.get())
+            }
+            compose.onNodeWithTag("digital-body-figure").assertIsDisplayed()
+            // Force an actual native Canvas drawing in the host, which normally skips traversals.
+            // Pixels prove the first image contains anatomy rather than a tagged empty container.
+            val image=compose.onNodeWithTag("digital-body-figure").captureToImage()
+            val pixels=image.toPixelMap()
+            var anatomyPixels=0
+            for(y in 0 until image.height step 3) for(x in 0 until image.width step 3) {
+                val pixel=pixels[x,y]
+                if(pixel.blue>.2f && pixel.red>.08f && pixel.alpha>.5f) anatomyPixels++
+            }
+            assertTrue("La première image doit contenir la silhouette dessinée",anatomyPixels>100)
+            compose.onNodeWithTag("body-empty").assertIsDisplayed()
+            compose.onNodeWithTag("body-details").assertDoesNotExist()
+            compose.onNodeWithTag("region-sheet").assertDoesNotExist()
+            if (region!=null) {
+                assertTrue("La silhouette doit contenir la sélection réelle",selected.get())
+                compose.onNodeWithTag("body-region-first-title").assertIsDisplayed()
+            }
+            compose.mainClock.autoAdvance=true
+            compose.awaitOrDump("détails après première image") {has("body-details")}
+            if(region!=null) compose.awaitOrDump("fiche après première image") {has("region-sheet")}
+        } finally {compose.mainClock.autoAdvance=auto}
+    }
+
+    @Test fun automaticVoyageKeepsPlayingAcrossTwoDeferredPeriodChanges() {
+        val sample=world.copy(pains=listOf(
+            Pain("voyage-old","genou","both",2,world.now-100*86_400_000L,"",emptySet()),
+            Pain("voyage-now","genou","both",2,world.now,"",emptySet())))
+        val periods=com.programmesport.experience.body.BodyVoyage.periods(sample,
+            com.programmesport.experience.body.VoyageUnit.MONTH)
+        assertTrue(periods.size>=4)
+        fun click(tag:String) {
+            compose.revealBodyTag(tag)
+            compose.onNodeWithTag(tag).performSemanticsAction(SemanticsActions.OnClick) {it()}
+        }
+        fun label()=compose.onAllNodesWithTag("body-voyage-label",useUnmergedTree=true).fetchSemanticsNodes()
+            .singleOrNull()?.config?.getOrElseNullable(androidx.compose.ui.semantics.SemanticsProperties.Text) {null}
+            ?.joinToString {it.text}
+        compose.setContent {MaterialTheme {DigitalBody2027(sample,null,{}, {},prepareFigure={null},openPlan={})}}
+        compose.awaitOrDump("commandes initiales") {has("body-details")}
+        click("body-voyage-MONTH")
+        compose.awaitOrDump("mois en cours") {label()==periods.last().labelFr}
+        for(index in periods.lastIndex-1 downTo 0) {
+            click("body-voyage-previous")
+            compose.awaitOrDump("mois précédent $index") {label()==periods[index].labelFr}
+        }
+        click("body-voyage-play")
+        compose.onNodeWithTag("body-voyage-play").assertTextEquals("Pause")
+        for(index in 1..2) {
+            compose.mainClock.advanceTimeBy(1_620L)
+            compose.awaitOrDump("lecture automatique $index") {label()==periods[index].labelFr}
+            compose.onNodeWithTag("body-voyage-play").assertTextEquals("Pause")
+        }
+        click("body-voyage-play")
+        compose.onNodeWithTag("body-voyage-play").assertTextEquals("Lire")
+    }
+
+    @Test fun nothingExceptKnownFactsIsComposedBeforeTheFirstSilhouette() {
+        val release=CountDownLatch(1);val entered=AtomicBoolean()
+        try {
+            compose.setContent {MaterialTheme {DigitalBody2027(world,null,{}, {},
+                prepareFigure={entered.set(true);check(release.await(10,TimeUnit.SECONDS));null},openPlan={})}}
+            compose.awaitOrDump("faits connus avant silhouette") {entered.get() && has("body-empty")}
+            compose.onNodeWithTag("body-layer-LOAD").assertDoesNotExist()
+            compose.onNodeWithTag("body-first-test").assertDoesNotExist()
+            compose.onNodeWithTag("body-honesty").assertDoesNotExist()
+            compose.onNodeWithTag("region-sheet").assertDoesNotExist()
+        } finally {release.countDown()}
+    }
+
     @Test fun offscreenBodyReadingsAreDeferredAndRemainReachableByScrolling() {
         val anatomy=requireNotNull(world.anatomy)
         val exercise=requireNotNull(world.pack).exercises.first {anatomy[it.id]?.muscles?.containsValue(com.programmesport.anatomy.MuscleRole.PRIMARY)==true && !it.type.lowercase().contains("mobil") && it.families.none {family->family.lowercase().contains("mobil")}}
@@ -57,7 +157,7 @@ class DigitalBodyFirstUsefulStateTest {
         compose.setContent {MaterialTheme {Box(Modifier.size(360.dp,480.dp)) {
             DigitalBody2027(sample,null,opened::add,{},prepareFigure={null},openPlan={})
         }}}
-        compose.awaitOrDump("lecture connue") {has("body-summary")}
+        compose.awaitOrDump("lecture connue et liste différée") {has("body-summary") && has("body-details")}
         val tag="body-region-${target.id}"
         compose.onNodeWithTag(tag).assertDoesNotExist()
         compose.onNodeWithTag("digital-body").performScrollToNode(hasTestTag(tag))
@@ -96,13 +196,13 @@ class DigitalBodyFirstUsefulStateTest {
         }
         try {
             compose.setContent { MaterialTheme { DigitalBody2027(sample,null,{},actions::add,prepareFigure={null},readFirstDay=reader,openPlan={}) } }
-            compose.awaitOrDump("sept jours lisibles sans parcours de dates") {has("body-empty")}
+            compose.awaitOrDump("sept jours lisibles sans parcours de dates") {has("body-empty") && has("body-details")}
             assertEquals(0,calls.get())
             compose.onNodeWithTag("body-span-ALL").performSemanticsAction(SemanticsActions.OnClick) {it()}
             compose.awaitOrDump("borne historique hors Main") {has("digital-body") && calls.get()==1}
             assertFalse(main.get());assertFalse(has("body-empty"))
             release.countDown()
-            compose.awaitOrDump("historique complet prêt") {has("body-empty")}
+            compose.awaitOrDump("historique complet prêt") {has("body-empty") && has("body-window-label")}
             compose.onNodeWithTag("body-window-label").assertTextEquals("Depuis le début")
             compose.onNodeWithTag("digital-body").performScrollToNode(hasTestTag("body-open-thread"))
             compose.onNodeWithTag("body-open-thread").performSemanticsAction(SemanticsActions.OnClick) {it()}
@@ -119,7 +219,7 @@ class DigitalBodyFirstUsefulStateTest {
         }
         try {
             compose.setContent { MaterialTheme { DigitalBody2027(sample,null,{}, {},prepareFigure={null},readPeriods=reader,openPlan={}) } }
-            compose.awaitOrDump("lecture initiale") {has("body-empty") || has("body-summary")}
+            compose.awaitOrDump("lecture initiale") {(has("body-empty") || has("body-summary")) && has("body-details")}
             compose.onNodeWithTag("body-voyage-MONTH").performSemanticsAction(SemanticsActions.OnClick) { it() }
             compose.awaitOrDump("lecture des périodes hors Main",10_000) {has("body-voyage-reading") && entered.get()}
             assertFalse(main.get());assertFalse(has("body-voyage-empty"))
@@ -190,7 +290,9 @@ class DigitalBodyFirstUsefulStateTest {
         try {
             compose.setContent { MaterialTheme { DigitalBody2027(snapshot.value,selected.value,{selected.value=it},{},
                 readRegion=reader,prepareFigure=noFigure,openPlan={}) } }
-            compose.waitUntil(10_000) {calls.get()==1 && has("region-title") && has("region-reading")}
+            compose.awaitOrDump("fiche différée avant lecture de l’histoire",10_000) {
+                has("region-title") && has("region-reading") && calls.get()==1
+            }
             compose.onNodeWithTag("region-title",useUnmergedTree=true).assertTextEquals(name)
             assertFalse(main.get());assertFalse(has("region-exposure"))
             release.countDown()

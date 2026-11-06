@@ -49,7 +49,13 @@ class DigitalBodyJourneyTest {
         compose.awaitOrDump(tag, ms) { compose.onAllNodesWithTag(tag, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
     }
     private fun has(tag: String) = compose.onAllNodesWithTag(tag, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
-    private fun click(tag: String) { await(tag); compose.onAllNodesWithTag(tag, useUnmergedTree = true).onFirst().performSemanticsAction(SemanticsActions.OnClick); compose.waitForIdle() }
+    private fun click(tag: String) {
+        await(tag)
+        compose.onAllNodesWithTag(tag, useUnmergedTree = true).onFirst().performSemanticsAction(SemanticsActions.OnClick)
+        compose.waitForIdle()
+        if (listOf("body-layer-", "body-span-", "body-window-", "body-voyage-").any(tag::startsWith))
+            compose.awaitOrDump("commandes après nouvelle première image") { has("body-details") }
+    }
     private fun firstTag(prefix: String) = compose.onAllNodes(SemanticsMatcher("tag $prefix") { it.config.getOrElseNullable(SemanticsProperties.TestTag) { null }?.startsWith(prefix) == true },
         useUnmergedTree = true).fetchSemanticsNodes().first().config[SemanticsProperties.TestTag]
     private fun scrollToRegionTag(prefix: String): String {
@@ -60,8 +66,11 @@ class DigitalBodyJourneyTest {
         compose.onNodeWithTag("region-history").performScrollToNode(matcher)
         return firstTag(prefix)
     }
-    private fun customActions(tag: String) = compose.onAllNodesWithTag(tag, useUnmergedTree = true).fetchSemanticsNodes()
-        .first { SemanticsActions.CustomActions in it.config }.config[SemanticsActions.CustomActions]
+    private fun customActions(tag: String): List<androidx.compose.ui.semantics.CustomAccessibilityAction> {
+        await(tag)
+        return compose.onAllNodesWithTag(tag, useUnmergedTree = true).fetchSemanticsNodes()
+            .first { SemanticsActions.CustomActions in it.config }.config[SemanticsActions.CustomActions]
+    }
     private fun assertTouchableSemantics(tag: String) {
         val node = compose.onAllNodesWithTag(tag, useUnmergedTree = true).fetchSemanticsNodes()
             .first { SemanticsActions.CustomActions in it.config }
@@ -100,6 +109,7 @@ class DigitalBodyJourneyTest {
     private fun journey(prefix: String) {
         seed(years = true, pain = true)
         assertTrue(has("space-tab-digital"))
+        await("body-honesty")
         compose.onNodeWithTag("body-honesty", useUnmergedTree = true).assertTextContains("Pas une fatigue", substring = true)
         capture("$prefix-corps-semaine")
         // Le temps : un mois, comparé au mois d'avant ; puis on remonte d'une période.

@@ -7,12 +7,15 @@ import androidx.compose.ui.test.junit4.ComposeContentTestRule
 
 private val bodyReading = SemanticsMatcher("canonical body reading") {
     val tag = it.config.getOrElseNullable(SemanticsProperties.TestTag) { null }
-    tag != null && tag.startsWith("body-region-") && !tag.startsWith("body-region-change-")
+    tag != null && tag.startsWith("body-region-") && !tag.startsWith("body-region-change-") &&
+        it.config.getOrElseNullable(SemanticsProperties.Role) { null } == androidx.compose.ui.semantics.Role.Button &&
+        SemanticsActions.OnClick in it.config
 }
 
-private fun ComposeContentTestRule.awaitBodyReading() = awaitOrDump("body reading before scrolling") {
-    onAllNodesWithTag("body-summary", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() ||
+private fun ComposeContentTestRule.awaitBodyReading() = awaitOrDump("body readings after the first drawn frame") {
+    val facts = onAllNodesWithTag("body-summary", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() ||
         onAllNodesWithTag("body-empty", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
+    facts && onAllNodesWithTag("body-details").fetchSemanticsNodes().isNotEmpty()
 }
 
 /** Reach the same controls and rows through their real scrolling container. */
@@ -24,6 +27,9 @@ internal fun ComposeContentTestRule.revealBodyTag(tag: String) {
     if (SemanticsActions.ScrollToIndex !in roots.single().config) return // The demands view uses a regular scroll column.
     val list = onNodeWithTag("digital-body")
     list.performScrollToIndex(0)
+    if (tag !in setOf("body-summary", "body-empty", "body-layer-title", "digital-body-figure", "digital-body-no-figure")) {
+        awaitOrDump("deferred body controls") {onAllNodesWithTag("body-details").fetchSemanticsNodes().isNotEmpty()}
+    }
     if (tag.startsWith("body-region-") || tag == "body-open-thread" || tag == "body-share") {
         awaitBodyReading()
         val row = if (tag.startsWith("body-region-change-")) tag.replaceFirst("body-region-change-", "body-region-") else tag

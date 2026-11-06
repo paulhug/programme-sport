@@ -232,11 +232,12 @@ class ChaptersJourneyTest {
         compose.onNodeWithTag("nav-health").performClick(); compose.waitForIdle()
         await("digital-body"); await("body-summary")
         click("body-voyage-MONTH"); await("body-voyage-strip")
-        val label = { compose.onNodeWithTag("body-voyage-label", useUnmergedTree = true).fetchSemanticsNode().config[SemanticsProperties.Text].joinToString { it.text } }
-        val current = label()
+        val label = { compose.onAllNodesWithTag("body-voyage-label", useUnmergedTree = true).fetchSemanticsNodes()
+            .singleOrNull()?.config?.getOrElseNullable(SemanticsProperties.Text) { null }?.joinToString { it.text } }
+        val current = requireNotNull(label())
         assertEquals(java.time.format.DateTimeFormatter.ofPattern("MMMM yyyy", java.util.Locale.FRENCH).format(today).replaceFirstChar { it.uppercase() }, current)
         click("body-voyage-previous")
-        compose.awaitOrDump("mois précédent", 10_000) { label() != current }
+        compose.awaitOrDump("mois précédent", 10_000) { label()?.let { it != current } == true }
         compose.awaitOrDump("figure du mois", 30_000) { has("body-summary") && !has("digital-body-reading") }
         capture("$prefix-corps-voyage")
         // La lecture avance puis se met en pause d'un geste.

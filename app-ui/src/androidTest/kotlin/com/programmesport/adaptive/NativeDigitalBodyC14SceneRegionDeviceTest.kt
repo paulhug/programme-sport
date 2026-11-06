@@ -21,10 +21,10 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** Unprofiled C14 scene + region receipt. Uses the original monotonic semantics-ready oracle,
- * including harness/idleness overhead, with no ART sampler, FrameMetrics observer or layer replay.
- * A physical S21+ receipt can assess the unchanged 150/100 ms upper bounds; it is not GPU timing,
- * a cold-process claim, an automatic device visa, or a paired comparison with the three-gesture run. */
+/** C14 first useful image, per Claude 06/11: actual silhouette drawing followed by
+ * Android's hardware frame commit, before composing the details. Same fixture/actions/clock,
+ * no ART sampler, warmup or layer replay. This boundary deliberately differs from the old
+ * full-semantics-ready receipts; it is swap-chain submission, not physical photon timing. */
 @RunWith(AndroidJUnit4::class)
 class NativeDigitalBodyC14SceneRegionDeviceTest {
     @get:Rule val compose=createEmptyComposeRule()
@@ -59,6 +59,8 @@ class NativeDigitalBodyC14SceneRegionDeviceTest {
         val sets=activities.sumOf {it.sets.size}
         check(activities.size==74 && sessions.size==74 && sets==220) {"BODY_C14_UNCHANGED_WORLD_REQUIRED"}
         val receipts=JSONArray()
+        val firstScene=java.util.concurrent.atomic.AtomicReference<BodyFirstImage?>()
+        val firstRegion=java.util.concurrent.atomic.AtomicReference<BodyFirstImage?>()
         var stage="scene"
         var measurementsComplete=false
         var cleanupComplete=false
@@ -69,22 +71,49 @@ class NativeDigitalBodyC14SceneRegionDeviceTest {
         val scene=ActivityScenario.launch(ComponentActivity::class.java)
         fun exists(tag:String)=compose.onAllNodesWithTag(tag,useUnmergedTree=true).fetchSemanticsNodes(atLeastOneRootRequired=false).isNotEmpty()
         fun ready()=!exists("digital-body-reading") && (exists("body-summary") || exists("body-empty")) && !exists("digital-body-error")
-        fun measure(kind:String,limitMs:Long,action:()->Unit,condition:()->Boolean) {
+        fun measure(kind:String,limitMs:Long,action:()->Unit) {
             stage=kind
+            val autoAdvance=compose.mainClock.autoAdvance
+            compose.mainClock.autoAdvance=false
             val started=SystemClock.elapsedRealtimeNanos()
-            action()
-            compose.waitUntil(timeoutMillis=30_000,condition=condition)
-            val elapsed=SystemClock.elapsedRealtimeNanos()-started
+            val first=if(kind=="scene") firstScene else firstRegion
+            try {
+                action()
+                // Observe each actual Android drawing pass. Advancing to global Compose
+                // idleness would skip the deliberately minimal intermediate image.
+                compose.waitUntil(timeoutMillis=30_000) {
+                    if(first.get()==null) {
+                        compose.mainClock.advanceTimeByFrame()
+                        compose.waitForIdle()
+                    }
+                    first.get()!=null
+                }
+            } finally { compose.mainClock.autoAdvance=autoAdvance }
+            val image=requireNotNull(first.get())
+            check(image.frame.hardwareCommitted && image.frame.silhouette && !image.detailsComposed) {
+                "BODY_C14_HARDWARE_COMMITTED_MINIMAL_SILHOUETTE_REQUIRED"
+            }
+            val elapsed=image.frame.committedElapsedNs-started
+            check(elapsed>=0 && image.frame.drawFinishedNs>=image.frame.drawStartedNs) {
+                "BODY_C14_STALE_OR_REVERSED_IMAGE_REQUIRED_REJECTED"
+            }
             receipts.put(JSONObject().put("stage",kind).put("elapsedNs",elapsed).put("targetMs",limitMs)
-                .put("belowTargetUpperBound",elapsed<limitMs*1_000_000L))
+                .put("belowTargetUpperBound",elapsed<limitMs*1_000_000L)
+                .put("hardwareFrameCommitted",true).put("silhouetteDrawn",true).put("detailsComposedAtImage",false)
+                .put("drawDurationNs",image.frame.drawFinishedNs-image.frame.drawStartedNs)
+                .put("selectedRegion",image.region ?: JSONObject.NULL))
         }
         try {
             measure("scene",150,{
                 scene.onActivity {activity->activity.setContent {MaterialTheme {
                     var region by remember {mutableStateOf<String?>(null)}
-                    DigitalBody2027(world,region,{region=it},{},openPlan={})
+                    DigitalBody2027(world,region,{region=it},{},onFirstImage={image->
+                        (if(image.region==null) firstScene else firstRegion).compareAndSet(null,image)
+                    },openPlan={})
                 }}}
-            },{ready()})
+            })
+            // Details are a separate functional check, outside the first-image timing.
+            compose.waitUntil(30_000) {exists("body-details") && ready()}
             // The fixture starts on LOAD. Never invoke LOADS or replay its acquired gesture.
             check(compose.onNodeWithTag("body-layer-LOAD",useUnmergedTree=true).fetchSemanticsNode()
                 .config.getOrElseNullable(SemanticsProperties.StateDescription) {null}=="affichée")
@@ -99,7 +128,8 @@ class NativeDigitalBodyC14SceneRegionDeviceTest {
             compose.onNodeWithTag("digital-body").performScrollToNode(matcher)
             val region=compose.onAllNodes(matcher,useUnmergedTree=true).onFirst()
             region.performScrollTo()
-            measure("region",100,{region.performTouchInput {click()}},{exists("region-sheet") && exists("region-title")})
+            measure("region",100,{region.performTouchInput {click()}})
+            compose.waitUntil(30_000) {exists("region-sheet") && exists("region-title")}
             measurementsComplete=true
         } catch(error:Throwable) {
             failure=error
@@ -118,7 +148,7 @@ class NativeDigitalBodyC14SceneRegionDeviceTest {
                     throw cleanup
                 }
             } finally {
-                val receipt=JSONObject().put("contract","c14-scene-region-unprofiled-v1").put("synthetic",true)
+                val receipt=JSONObject().put("contract","c14-first-useful-image-v2").put("synthetic",true)
                     .put("fixture",NativeDigitalBodyC14DeviceTest.VALUE)
                     .put("collectorProfilingEnabled",false).put("acceptanceTiming",true).put("layerMeasured",false)
                     .put("regionPreparation","initial_LOAD_no_layer_gesture_not_a_paired_comparison_with_previous_three_gesture_run")
@@ -127,7 +157,9 @@ class NativeDigitalBodyC14SceneRegionDeviceTest {
                     .put("completed",measurementsComplete && cleanupComplete).put("cleanupComplete",cleanupComplete).put("lastStage",stage)
                     .put("source",source).put("runId",runId).put("startedUtc",startedUtc).put("finishedUtc",Instant.now().toString())
                     .put("context",context)
-                    .put("clock","SystemClock.elapsedRealtimeNanos").put("boundary","action-call to Compose semantics-ready; harness overhead included")
+                    .put("clock","SystemClock.elapsedRealtimeNanos").put("boundary","action-call to hardware frame commit of minimal silhouette and known facts; details composed afterwards")
+                    .put("comparableWithFullSemanticsV1",false)
+                    .put("composeClock","one frame at a time until hardware commit; automatic for deferred details")
                     .put("activities",activities.size).put("sessions",sessions.size).put("sets",sets).put("sceneColdStart",false)
                     .put("devicePerformanceVisa",false).put("metrics",receipts)
                 instrumentation.sendStatus(0,Bundle().apply {putString("nativeBodyC14SceneRegionReceipt",receipt.toString())})
