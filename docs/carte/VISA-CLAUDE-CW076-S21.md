@@ -34,3 +34,6 @@ Recette : les mêmes 8 captures et 2 bandeaux, une seule fois, quand les deux co
 - **Attribution : ✔ acquise.** Le bandeau sombre en mode sombre et le texte foncé en mode clair sont lisibles.
 - **Étiquettes : ✔ acquises.**
 - **Chemins piétons : presque inchangés.** Les rues piétonnes de Lyon (Rue Mulet, Rue Neuve…) sont probablement `subclass=pedestrian`, pas `footway`, et échappent donc au filtre. **Dernier essai** : appliquer le même traitement, fin et gris, à `footway`, `pedestrian` et `steps`. **Si ce n'est toujours pas visible, CW081 est clos tel quel** : ce point ne bloque pas la V1, et on ne fait pas de nouvelle recette pour lui seul. On le vérifiera dans le prochain passage groupé au banc.
+
+## Contrôle CW081 final (`d81642f4`) : ✔ acquis
+Les chemins piétons et les rues piétonnes sont fins et pâles, et les tracés et les rues dominent. Avec l'attribution et les étiquettes déjà acquises, **CW081 est clos.**
