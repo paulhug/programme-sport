@@ -49,6 +49,11 @@ class HealthSyncReadableTest {
         assertEquals(SyncResultState.REVIEW, withoutReliableCount.state)
         assertEquals("Des données à valider", withoutReliableCount.titleFr)
         assertEquals("Valider", withoutReliableCount.actionFr)
+        listOf(HealthAutoStatus.PREVIEW_READY, HealthAutoStatus.NEEDS_REVIEW).forEach { status ->
+            val preview = HealthSync.result(facts(result(sleep)).copy(autoStatus = status))
+            assertEquals(SyncResultState.REVIEW, preview.state)
+            assertEquals("Des données à valider", preview.titleFr)
+        }
     }
 
     @Test fun incompleteSleepAndWithdrawnPermissionCanNeverBecomeAllSynchronized() {
@@ -63,6 +68,15 @@ class HealthSyncReadableTest {
         assertTrue(permission.families.single().second.contains("non autorisé"))
         val unknown = HealthSync.result(facts(result().copy(latestAt = null, journalKnown = false, problemFr = "État local indisponible")))
         assertEquals("Date des données indisponible", unknown.dataFr)
+        val retry = HealthSync.result(facts(result(sleep).copy(sourceFr = "Health Connect")).copy(autoStatus = HealthAutoStatus.RETRY))
+        assertEquals(SyncResultState.LATE, retry.state)
+        assertTrue(retry.synchronizationFr.contains("interrompue"))
+        val failedAttempt = HealthSync.result(facts(result(sleep)).copy(lastAttempt = now))
+        assertEquals(SyncResultState.LATE, failedAttempt.state)
+        assertTrue(failedAttempt.synchronizationFr.contains("n'a pas abouti"))
+        val running = HealthSync.result(facts(result(sleep), enabled = false).copy(readingNow = true))
+        assertEquals("Synchronisation en cours", running.titleFr)
+        assertEquals(SyncTone.BUSY, running.tone)
     }
 
     @Test fun stoppedKeepsTheRealImportedDateAndOffersResumeWithoutClaimingNewData() {
