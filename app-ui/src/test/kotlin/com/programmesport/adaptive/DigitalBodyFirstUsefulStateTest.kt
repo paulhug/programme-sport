@@ -110,7 +110,18 @@ class DigitalBodyFirstUsefulStateTest {
         } finally {release.countDown()}
     }
 
-    @Test fun longRegionHistoryOnlyComposesVisibleRowsAndKeepsTheLastExerciseReachable() {
+    @Test fun longRegionHistoryOnlyComposesVisibleRowsAndKeepsTheLastExerciseReachable() = longRegionHistoryJourney()
+
+    @Test fun longRegionHistoryRemainsReachableWithReducedMotion() {
+        val context=androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
+        val key=android.provider.Settings.Global.ANIMATOR_DURATION_SCALE
+        val original=android.provider.Settings.Global.getFloat(context.contentResolver,key,1f)
+        android.provider.Settings.Global.putFloat(context.contentResolver,key,0f)
+        try {longRegionHistoryJourney()}
+        finally {android.provider.Settings.Global.putFloat(context.contentResolver,key,original)}
+    }
+
+    private fun longRegionHistoryJourney() {
         val id=world.anatomy!!.taxonomy.broadRegions.first().id.value
         val base=requireNotNull(DigitalBody.story(world,id))
         val story=base.copy(exercises=(0 until 200).map {

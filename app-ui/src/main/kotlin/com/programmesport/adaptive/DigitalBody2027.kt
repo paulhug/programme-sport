@@ -2,8 +2,6 @@
 
 package com.programmesport.adaptive
 
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
@@ -230,7 +228,7 @@ internal fun DigitalBody2027(world: SelfWorld?, region: String?, openRegion: (St
                         }
                     }
                 }
-                BodyFigureView(figureState, reading, scene, layer, window, motion)
+                BodyFigureView(figureState, reading, scene, layer, window)
                 if (emptyJournal) {
                     Text("Ton corps s'allumera avec ta première séance enregistrée. Avant, rien n'est estimé.",
                         style = MaterialTheme.typography.bodyMedium, color = Color.White, modifier = Modifier.testTag("body-first-time"))
@@ -301,15 +299,13 @@ internal fun DigitalBody2027(world: SelfWorld?, region: String?, openRegion: (St
 // Size and raster completion invalidate only the figure, not every control and region row.
 @Composable
 private fun BodyFigureView(figureState: Computed<BodyFigureResult?>, reading: BodySceneState,
-    scene: BodyLayerScene?, layer: BodyLayer, window: BodyWindow, motion: Boolean) {
+    scene: BodyLayerScene?, layer: BodyLayer, window: BodyWindow) {
     val figure = figureState.value?.figure
     var figureSize by remember { mutableStateOf(IntSize.Zero) }
     val rasterSize = figureSize
     val raster = if (figure != null && rasterSize.width > 0 && rasterSize.height > 0) {
         computed(figure, rasterSize) { rasterBodyFigure(figure, rasterSize.width, rasterSize.height) }
     } else Computed<BodyFigureRaster>()
-    val figureAlpha by animateFloatAsState(if (figure == null) 0f else 1f,
-        animationSpec = tween(if (motion) 150 else 0), label = "body-detail-fade")
     Box(Modifier.fillMaxWidth().height(290.dp).onSizeChanged { figureSize = it }.semantics { contentDescription = scene?.summaryFr ?: (reading as? BodySceneState.Failed)?.reason ?: "Lecture du corps" }.testTag("digital-body-figure"),
         contentAlignment = Alignment.Center) {
         val ops = figure
@@ -318,7 +314,7 @@ private fun BodyFigureView(figureState: Computed<BodyFigureResult?>, reading: Bo
         if (stale) Text("Lecture…", style = MaterialTheme.typography.labelLarge, color = Color.White.copy(alpha = .8f),
             modifier = Modifier.align(Alignment.TopEnd).testTag("digital-body-reading"))
         val picture = raster.value
-        if (ops != null && picture != null) Canvas(Modifier.fillMaxSize().graphicsLayer { alpha = figureAlpha * if (stale) .35f else 1f }) {
+        if (ops != null && picture != null) Canvas(Modifier.fillMaxSize().then(if (stale) Modifier.graphicsLayer { alpha = .35f } else Modifier)) {
             drawIntoCanvas { canvas ->
                 val bitmap = picture.bitmap
                 if (bitmap != null) canvas.nativeCanvas.drawBitmap(bitmap, 0f, 0f, null)
