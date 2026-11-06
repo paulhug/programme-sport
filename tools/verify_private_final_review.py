@@ -95,7 +95,38 @@ D56_VISIT_DOCUMENTS = {
     "docs/BRIEF-SECURITE-INDEPENDANTE-V1.md": "b7c66435bd971083183ae224b041c3e9d6f6c0279bf51d3e65796dfa5fedd676",
 }
 D57_BASE_SOURCE = '4cb8b112c8f4f53aaa605d6100eb8e73a5bb6333'
-D57_FIX = None  # Closed until the actual focused D-57 qualification is received.
+# Root received the focused model/page/SQL qualification on this exact final D-57 source.
+D57_FIX = {'files': {'app-ui/src/main/kotlin/com/programmesport/adaptive/Health2027.kt': {'mode': '100644',
+                                                                                'sha256': '773cb0e41a6415d8f1181ab384a1f64b608e0f4c5b6daa1468864db02871785f'},
+           'app-ui/src/main/kotlin/com/programmesport/adaptive/HealthAutoSettings.kt': {'mode': '100644',
+                                                                                        'sha256': 'f6504d5f1779c4df29d1c939651bde80fb313f90cc6fcf3f4b01e919813627a7'},
+           'app-ui/src/main/kotlin/com/programmesport/adaptive/HealthConnectDataEntry.kt': {'mode': '100644',
+                                                                                            'sha256': '7458980c243bd42f3e9da6bf8b131bb6634e06b4c6e3ee4aba7f1cf3718729c3'},
+           'app-ui/src/main/kotlin/com/programmesport/adaptive/HealthConnectScreen.kt': {'mode': '100644',
+                                                                                         'sha256': '3644d8a0b182dc89a6011a3d99ad37480da4a4951824f0a8377541cf122321b4'},
+           'app-ui/src/main/kotlin/com/programmesport/adaptive/HealthSync2027.kt': {'mode': '100644',
+                                                                                    'sha256': '93249f15e563c49ef1d1ca24ea5a14dce8f0e2264f568ab10e552782aabaaec1'},
+           'app-ui/src/main/kotlin/com/programmesport/adaptive/HealthSyncResultHost.kt': {'mode': '100644',
+                                                                                          'sha256': 'cf8245ae39ae2d45efc12d847d924f0dde72b2049f1f89a143b31a3817aabb37'},
+           'app-ui/src/main/kotlin/com/programmesport/adaptive/SyncHubScreen.kt': {'mode': '100644',
+                                                                                   'sha256': 'e1f81fd5856f6921d021602509606fa8abab139c3deeb773e3c4576bd008359a'},
+           'app-ui/src/samsung/kotlin/com/programmesport/adaptive/SamsungHealthDataEntry.kt': {'mode': '100644',
+                                                                                               'sha256': '4ac0eb99a0c5f28779e1143df43dc0691618a5331fec247dbbc7d5b237e40f30'},
+           'app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthSyncJournalDatesTest.kt': {'mode': '100644',
+                                                                                                       'sha256': 'd64e5ca0cee4eab8b28b6e2679c3282d14b01d6b33ee76e40b360543eed808ba'},
+           'app-ui/src/test/kotlin/com/programmesport/adaptive/HealthSyncReadablePageTest.kt': {'mode': '100644',
+                                                                                                'sha256': '9e001ecf313b1b3988331d38c4848045a6c6d5ea2b0934ba35f206e30e48efd2'},
+           'app-ui/src/withoutSamsung/kotlin/com/programmesport/adaptive/SamsungHealthEntry.kt': {'mode': '100644',
+                                                                                                  'sha256': '3c30a5fabcba77ddab28d7da21fe9a1cca914f91c67df49da7f71a306113e9aa'},
+           'data-local/src/main/kotlin/com/programmesport/healtharchive/HealthDataStore.kt': {'mode': '100644',
+                                                                                              'sha256': 'cd6016c1b91470aadd02c3d4efc0f082ae8e919c221b40754370fd6756fd717a'},
+           'domain-model/src/main/kotlin/com/programmesport/HealthAutoModel.kt': {'mode': '100644',
+                                                                                  'sha256': '78ff388a2a7b56f3b54341a752cb17258d395664e0191ff50f57bf6a2ba1a58c'},
+           'experience-2027/src/main/kotlin/com/programmesport/experience/health/HealthSync.kt': {'mode': '100644',
+                                                                                                  'sha256': '6ddfa6feefe4c7782b024c0d445ec9c5cacd4143a03939ec5a104f66a1f53977'},
+           'experience-2027/src/test/kotlin/com/programmesport/experience/health/HealthSyncReadableTest.kt': {'mode': '100644',
+                                                                                                              'sha256': 'fa2f52f2d26ca9c5eaa2aef3841cdaf14265aba56f31f794895d1b30cd610d57'}},
+ 'source': '77836ecdb947c9275d987dce882a1e0007357110'}
 D57_PATHS = frozenset({
     'app-ui/src/main/kotlin/com/programmesport/adaptive/Health2027.kt',
     'app-ui/src/main/kotlin/com/programmesport/adaptive/HealthAutoSettings.kt',
@@ -117,6 +148,22 @@ D57_DOCUMENT_COMMIT = '2460a1dc6b28782bdf804937f9c5d599d2c3e9fe'
 D57_DOCUMENTS = {
     'docs/sante/DECISION-CLAUDE-D57-SYNCHRO-SANTE-LISIBLE.md': '874382e5ec6e83dacde36e5485f6c2eb0c48bb9b38f8d5fb5d6102e8a794abfc',
 }
+# Closed until the author supplies the final literal scope and Root receives its qualification.
+D58_BASE_SOURCE = 'fd20d8ac26cc9d35c2f5fa39f0e4876a84eb079b'
+D58_PATHS = frozenset()
+D58_FIX = None
+D57_CAPTURE_PATHS = frozenset({
+    'docs/evidence/d57-readable/synthetic-jvm-d57-current-light.png',
+    'docs/evidence/d57-readable/synthetic-jvm-d57-current-dark.png',
+    'docs/evidence/d57-readable/synthetic-jvm-d57-late-light.png',
+    'docs/evidence/d57-readable/synthetic-jvm-d57-late-dark.png',
+    'docs/evidence/d57-readable/synthetic-jvm-d57-review-light.png',
+    'docs/evidence/d57-readable/synthetic-jvm-d57-review-dark.png',
+    'docs/evidence/d57-readable/synthetic-jvm-d57-stopped-light.png',
+    'docs/evidence/d57-readable/synthetic-jvm-d57-stopped-dark.png',
+    'docs/evidence/d57-readable/synthetic-jvm-d57-page-light.png',
+    'docs/evidence/d57-readable/synthetic-jvm-d57-page-dark.png',
+})
 D58_DOCUMENT_COMMIT = '9fe3556cf9cad2a25ac36fea068550fe53900243'
 D58_DOCUMENTS = {'docs/DECISION-CLAUDE-D58-TON-DE-LIVRAISON.md': '8916afec2008c558be30225b944113625bfaa09f2d8066f98d6f876a4aeebf4e'}
 D56_BODY_SHA256 = "67b7e2a253e2e8e0f601486cc8f96f24548ea2d5dc74f33001cc2357631a3041"
@@ -150,7 +197,7 @@ D56_CHAIN_PATHS = frozenset({
     "tools/v2/quality/gate.py", "tools/v2/quality/test_gate.py",
     "tools/audit_apk_security.py", "tools/test_merged_manifest.py",
     ".github/workflows/build-preview.yml",
-    *D56_VISIT_DOCUMENTS, *D57_DOCUMENTS, *D58_DOCUMENTS,
+    *D56_VISIT_DOCUMENTS, *D57_DOCUMENTS, *D58_DOCUMENTS, *D57_CAPTURE_PATHS,
     *D51_TEST_IGNORES,
 })
 
@@ -260,7 +307,7 @@ def verify_d51_test_ignores(root, reviewed, expected_source, changed):
         validate_d51_test_ignore(*contents, D51_TEST_IGNORES[path])
 
 
-def verify_d56_radial_correction(root, reviewed, expected_source, changed):
+def verify_d56_radial_correction(root, reviewed, expected_source, changed, overlay=None):
     paths = set(changed) & D56_RADIAL_PATHS
     if not paths:
         return
@@ -299,12 +346,12 @@ def verify_d56_radial_correction(root, reviewed, expected_source, changed):
     require(digest(qualified, D56_RADIAL_SHELL) == pins['shell_sha256'] and
             digest(qualified, D56_RADIAL_TEST) == pins['test_sha256'],
             "D56_RADIAL_QUALIFIED_BLOBS_DIFFER")
-    require(digest(expected_source, D56_RADIAL_SHELL) == pins['shell_sha256'] and
-            digest(expected_source, D56_RADIAL_TEST) == pins['test_sha256'],
+    require(digest(expected_source, D56_RADIAL_SHELL) == d58_consumer_digest(overlay, D56_RADIAL_SHELL, pins['shell_sha256']) and
+            digest(expected_source, D56_RADIAL_TEST) == d58_consumer_digest(overlay, D56_RADIAL_TEST, pins['test_sha256']),
             "D56_RADIAL_ONLY_EXACT_QUALIFIED_BLOBS_ALLOWED")
 
 
-def verify_d56_health_fixture(root, reviewed, expected_source, changed):
+def verify_d56_health_fixture(root, reviewed, expected_source, changed, overlay=None):
     """Admit one exact qualified Samsung test fixture, never a product change."""
     if D56_HEALTH_TEST not in changed:
         return
@@ -335,7 +382,8 @@ def verify_d56_health_fixture(root, reviewed, expected_source, changed):
     require(digest(reviewed) == D56_HEALTH_BASE_SHA256, "D56_HEALTH_REVIEWED_BLOB_DIFFERS")
     require(pins['test_sha256'] != D56_HEALTH_BASE_SHA256 and digest(qualified) == pins['test_sha256'],
             "D56_HEALTH_QUALIFIED_BLOB_DIFFERS")
-    require(digest(expected_source) == pins['test_sha256'], "D56_HEALTH_ONLY_EXACT_QUALIFIED_BLOB_ALLOWED")
+    require(digest(expected_source) == d58_consumer_digest(overlay, D56_HEALTH_TEST, pins['test_sha256']),
+            "D56_HEALTH_ONLY_EXACT_QUALIFIED_BLOB_ALLOWED")
 
 
 def d56_visit_digest(root, source, path):
@@ -354,7 +402,7 @@ def verify_d56_visit_documents(root, source):
                 "D56_VISIT_ORIGINAL_DOCUMENT_BYTES_REQUIRED")
 
 
-def verify_d56_visit_correction(root, reviewed, expected_source, changed):
+def verify_d56_visit_correction(root, reviewed, expected_source, changed, overlay=None):
     # The original radial correction remains independently guarded, including when
     # Shell is also part of the later text snapshot. No qualification is inferred here.
     if not (set(changed) & (D56_VISIT_PATHS - {D56_RADIAL_SHELL})):
@@ -378,18 +426,21 @@ def verify_d56_visit_correction(root, reviewed, expected_source, changed):
         lineage = subprocess.run(['git', '-C', str(root), 'merge-base', '--is-ancestor', ancestor, descendant],
                                  stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         require(lineage.returncode == 0, "D56_VISIT_QUALIFIED_SOURCE_LINEAGE_DIFFERS")
-    for source in (qualified, expected_source):
+    for consumer, source in ((False, qualified), (True, expected_source)):
         delta = subprocess.check_output(['git', '-C', str(root), 'diff', '--name-only', '--no-renames',
                                          D56_VISIT_BASE_SOURCE, source], text=True).splitlines()
-        require(set(delta) - D56_CHAIN_PATHS - D57_PATHS == D56_VISIT_PATHS,
+        overlay_paths = set(overlay['files']) if overlay is not None and consumer else set()
+        other_paths = D57_PATHS if consumer else set()
+        require(set(delta) - D56_CHAIN_PATHS - other_paths - overlay_paths == D56_VISIT_PATHS - overlay_paths,
                 "D56_VISIT_ONLY_EXACT_SNAPSHOT_PATHS_ALLOWED")
         verify_d56_visit_documents(root, source)
         for path, value in pins['files'].items():
-            require(d56_visit_digest(root, source, path) == value['sha256'],
+            wanted = d58_consumer_digest(overlay, path, value['sha256']) if consumer else value['sha256']
+            require(d56_visit_digest(root, source, path) == wanted,
                     "D56_VISIT_ONLY_EXACT_QUALIFIED_BLOBS_ALLOWED")
 
 
-def verify_d57_correction(root, reviewed, expected_source, changed):
+def verify_d57_correction(root, reviewed, expected_source, changed, overlay=None):
     if not (set(changed) & D57_PATHS):
         return
     pins = D57_FIX
@@ -411,13 +462,62 @@ def verify_d57_correction(root, reviewed, expected_source, changed):
         lineage = subprocess.run(['git', '-C', str(root), 'merge-base', '--is-ancestor', ancestor, descendant],
                                  stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         require(lineage.returncode == 0, 'D57_QUALIFIED_SOURCE_LINEAGE_DIFFERS')
-    for source in (qualified, expected_source):
+    for consumer, source in ((False, qualified), (True, expected_source)):
         delta = subprocess.check_output(['git', '-C', str(root), 'diff', '--name-only', '--no-renames',
                                          D57_BASE_SOURCE, source], text=True).splitlines()
-        require(set(delta) - D56_CHAIN_PATHS == D57_PATHS, 'D57_ONLY_EXACT_SNAPSHOT_PATHS_ALLOWED')
+        overlay_paths = set(overlay['files']) if overlay is not None and consumer else set()
+        require(set(delta) - D56_CHAIN_PATHS - overlay_paths == D57_PATHS - overlay_paths,
+                'D57_ONLY_EXACT_SNAPSHOT_PATHS_ALLOWED')
+        for path, value in pins['files'].items():
+            wanted = d58_consumer_digest(overlay, path, value['sha256']) if consumer else value['sha256']
+            require(d56_visit_digest(root, source, path) == wanted,
+                    'D57_ONLY_EXACT_QUALIFIED_BLOBS_ALLOWED')
+
+
+def d58_consumer_digest(overlay, path, original):
+    """Only the repository entry point supplies a fully verified D-58 overlay."""
+    return overlay['files'][path]['sha256'] if overlay is not None and path in overlay['files'] else original
+
+
+def verify_d58_correction(root, reviewed, expected_source, changed):
+    if not (set(changed) & D58_PATHS):
+        return None
+    delta = subprocess.check_output(['git', '-C', str(root), 'diff', '--name-only', '--no-renames',
+                                    D58_BASE_SOURCE, expected_source], text=True).splitlines()
+    if not (set(delta) - D56_CHAIN_PATHS):
+        return None
+    pins = D58_FIX
+    require(bool(D58_PATHS) and isinstance(pins, dict) and set(pins) == {'source', 'files'} and
+            isinstance(pins.get('source'), str) and re.fullmatch('[0-9a-f]{40}', pins['source']) and
+            isinstance(pins.get('files'), dict) and set(pins['files']) == D58_PATHS and all(
+                isinstance(value, dict) and set(value) == {'sha256', 'mode'} and value['mode'] == '100644' and
+                isinstance(value['sha256'], str) and re.fullmatch('[0-9a-f]{64}', value['sha256'])
+                for value in pins['files'].values()), 'D58_FIX_NOT_QUALIFIED')
+    qualified = pins['source']
+    for source in (D58_BASE_SOURCE, qualified):
+        kind = subprocess.run(['git', '-C', str(root), 'cat-file', '-t', source],
+                              stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+        require(kind.returncode == 0 and kind.stdout.strip() == b'commit', 'D58_REAL_COMMIT_REQUIRED')
+    ancestors = [(reviewed, D58_BASE_SOURCE), (D58_BASE_SOURCE, qualified), (qualified, expected_source)]
+    for original in (D56_VISIT_FIX, D57_FIX):
+        require(isinstance(original, dict) and isinstance(original.get('source'), str),
+                'D58_ORIGINAL_QUALIFICATION_REQUIRED')
+        ancestors.append((original['source'], D58_BASE_SOURCE))
+    for ancestor, descendant in ancestors:
+        lineage = subprocess.run(['git', '-C', str(root), 'merge-base', '--is-ancestor', ancestor, descendant],
+                                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        require(lineage.returncode == 0, 'D58_QUALIFIED_SOURCE_LINEAGE_DIFFERS')
+    for source in (qualified, expected_source):
+        delta = subprocess.check_output(['git', '-C', str(root), 'diff', '--name-only', '--no-renames',
+                                        D58_BASE_SOURCE, source], text=True).splitlines()
+        require(set(delta) - D56_CHAIN_PATHS == D58_PATHS, 'D58_ONLY_EXACT_SNAPSHOT_PATHS_ALLOWED')
+        for path, digest in D58_DOCUMENTS.items():
+            require(d56_visit_digest(root, D58_DOCUMENT_COMMIT, path) == digest and
+                    d56_visit_digest(root, source, path) == digest, 'D58_ORIGINAL_DOCUMENT_BYTES_REQUIRED')
         for path, value in pins['files'].items():
             require(d56_visit_digest(root, source, path) == value['sha256'],
-                    'D57_ONLY_EXACT_QUALIFIED_BLOBS_ALLOWED')
+                    'D58_ONLY_EXACT_QUALIFIED_BLOBS_ALLOWED')
+    return pins
 
 
 def verify_repository(root, expected_source, expected_ref, review, purpose=FINAL_PURPOSE):
@@ -436,7 +536,7 @@ def verify_repository(root, expected_source, expected_ref, review, purpose=FINAL
     changed = git("diff", "--name-only", "--no-renames", reviewed, expected_source).splitlines()
     if purpose == D56_PURPOSE:
         verify_d56_document(root)
-        require(set(changed) <= D56_CHAIN_PATHS | D56_RADIAL_PATHS | {D56_HEALTH_TEST} | D56_VISIT_PATHS | D57_PATHS,
+        require(set(changed) <= D56_CHAIN_PATHS | D56_RADIAL_PATHS | {D56_HEALTH_TEST} | D56_VISIT_PATHS | D57_PATHS | D58_PATHS,
                 "PRODUCT_CHANGED_AFTER_D56_REVIEW")
         if set(changed) & D56_VISIT_DOCUMENTS.keys():
             verify_d56_visit_documents(root, expected_source)
@@ -450,10 +550,11 @@ def verify_repository(root, expected_source, expected_ref, review, purpose=FINAL
                 require(d56_visit_digest(root, D58_DOCUMENT_COMMIT, path) == digest and
                         d56_visit_digest(root, expected_source, path) == digest,
                         'D58_ORIGINAL_DOCUMENT_BYTES_REQUIRED')
-        verify_d57_correction(root, reviewed, expected_source, changed)
-        verify_d56_visit_correction(root, reviewed, expected_source, changed)
-        verify_d56_radial_correction(root, reviewed, expected_source, changed)
-        verify_d56_health_fixture(root, reviewed, expected_source, changed)
+        overlay = verify_d58_correction(root, reviewed, expected_source, changed)
+        verify_d57_correction(root, reviewed, expected_source, changed, overlay)
+        verify_d56_visit_correction(root, reviewed, expected_source, changed, overlay)
+        verify_d56_radial_correction(root, reviewed, expected_source, changed, overlay)
+        verify_d56_health_fixture(root, reviewed, expected_source, changed, overlay)
         verify_d51_test_ignores(root, reviewed, expected_source, changed)
     else:
         # Final delivery admits only recording the genuine visa after its reviewed source.

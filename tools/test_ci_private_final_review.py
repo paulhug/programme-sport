@@ -76,6 +76,9 @@ class SourceBindingTest(unittest.TestCase):
         self.directory = tempfile.TemporaryDirectory(prefix='preview-final-counterexample-')
         self.addCleanup(self.directory.cleanup)
         self.root = Path(self.directory.name)
+        historical_scope = patch.object(gate, 'D58_PATHS', frozenset())
+        historical_scope.start()
+        self.addCleanup(historical_scope.stop)
         self.git('init', '--quiet')
         self.git('config', 'user.name', 'Synthetic preview test')
         self.git('config', 'user.email', 'synthetic@example.invalid')
@@ -500,6 +503,163 @@ class SourceBindingTest(unittest.TestCase):
                 target.write_bytes(original); target.chmod(0o644); self.commit()
                 with self.assertRaises(ValueError): self.d57_verify(base, {**pins, 'source': changed})
 
+    def d58_fixture(self):
+        visit_base, visit_docs, visit_pins = self.visit_fixture()
+        d57_base, d57_pins = self.d57_fixture()
+        document = 'docs/DECISION-CLAUDE-D58-TON-DE-LIVRAISON.md'
+        target = self.root / document
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(b'SYNTHETIC original D58 directive\n')
+        self.commit()
+        base = self.git('rev-parse', 'HEAD')
+        scope = frozenset({
+            'app-ui/src/main/kotlin/com/programmesport/adaptive/Screens.kt',
+            'app-ui/src/main/kotlin/com/programmesport/adaptive/HealthSync2027.kt',
+            'app-ui/src/test/kotlin/com/programmesport/adaptive/HealthSyncReadablePageTest.kt',
+            'app-ui/src/main/kotlin/com/programmesport/adaptive/ToneEntry.kt',
+        })
+        for path in scope:
+            target = self.root / path
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes((target.read_bytes() if target.exists() else b'') + b'SYNTHETIC D58 tone\n')
+        self.commit()
+        pins = {'source': self.git('rev-parse', 'HEAD'), 'files': {
+            path: {'mode': '100644', 'sha256': hashlib.sha256((self.root / path).read_bytes()).hexdigest()}
+            for path in scope}}
+        return dict(visit_base=visit_base, visit_docs=visit_docs, visit_pins=visit_pins,
+                    d57_base=d57_base, d57_pins=d57_pins, base=base, scope=scope, pins=pins,
+                    documents={document: hashlib.sha256((self.root / document).read_bytes()).hexdigest()})
+
+    def d58_verify(self, fixture, pins='recorded', repository=False):
+        pins = fixture['pins'] if pins == 'recorded' else pins
+        with patch.object(gate, 'D56_VISIT_BASE_SOURCE', fixture['visit_base']), \
+                patch.object(gate, 'D56_VISIT_DOCUMENT_COMMIT', fixture['visit_base']), \
+                patch.object(gate, 'D56_VISIT_DOCUMENTS', fixture['visit_docs']), \
+                patch.object(gate, 'D56_VISIT_FIX', fixture['visit_pins']), \
+                patch.object(gate, 'D57_BASE_SOURCE', fixture['d57_base']), \
+                patch.object(gate, 'D57_FIX', fixture['d57_pins']), \
+                patch.object(gate, 'D58_BASE_SOURCE', fixture['base']), \
+                patch.object(gate, 'D58_DOCUMENT_COMMIT', fixture['base']), \
+                patch.object(gate, 'D58_DOCUMENTS', fixture['documents']), \
+                patch.object(gate, 'D58_PATHS', fixture['scope']), \
+                patch.object(gate, 'D58_FIX', pins):
+            consumer = self.git('rev-parse', 'HEAD')
+            changed = self.git('diff', '--name-only', '--no-renames', self.reviewed, consumer).splitlines()
+            if repository:
+                return self.verify(purpose=gate.D56_PURPOSE)
+            overlay = gate.verify_d58_correction(self.root, self.reviewed, consumer, changed)
+            gate.verify_d56_visit_correction(self.root, self.reviewed, consumer, changed, overlay)
+            gate.verify_d57_correction(self.root, self.reviewed, consumer, changed, overlay)
+            return overlay
+
+    def test_d58_overlay_requires_qualification_and_admits_exact_higher_consumer_only(self):
+        fixture = self.d58_fixture()
+        self.assertEqual(fixture['pins'], self.d58_verify(fixture))
+        metadata = self.root / 'tools/verify_private_final_review.py'
+        metadata.parent.mkdir(parents=True, exist_ok=True)
+        metadata.write_bytes(b'SYNTHETIC metadata consumer\n'); self.commit()
+        self.assertEqual(fixture['pins'], self.d58_verify(fixture))
+        for invalid in (None, {}, {**fixture['pins'], 'files': {}}):
+            with self.subTest(pins=invalid), self.assertRaisesRegex(ValueError, 'D58_FIX_NOT_QUALIFIED'):
+                self.d58_verify(fixture, invalid)
+        with patch.object(gate, 'validate_received_review', return_value=self.reviewed), \
+                self.assertRaisesRegex(ValueError, 'SOURCE_CHANGED_AFTER_FINAL_VISA'):
+            self.verify()
+
+    def test_d58_repository_entry_preserves_independent_radial_and_sdk_guards(self):
+        fixture = self.d58_fixture()
+        with patch.object(gate, 'validate_received_review', return_value=self.reviewed), \
+                patch.object(gate, 'verify_d56_document'), \
+                patch.object(gate, 'verify_d56_radial_correction') as radial, \
+                patch.object(gate, 'verify_d56_health_fixture') as sdk:
+            self.assertEqual(self.reviewed, self.d58_verify(fixture, repository=True))
+            self.assertEqual(fixture['pins'], radial.call_args.args[-1])
+            self.assertEqual(fixture['pins'], sdk.call_args.args[-1])
+            radial.side_effect = ValueError('RADIAL_NOT_QUALIFIED')
+            with self.assertRaisesRegex(ValueError, 'RADIAL_NOT_QUALIFIED'):
+                self.d58_verify(fixture, repository=True)
+            radial.side_effect = None
+            sdk.side_effect = ValueError('SDK_FIX_NOT_QUALIFIED')
+            with self.assertRaisesRegex(ValueError, 'SDK_FIX_NOT_QUALIFIED'):
+                self.d58_verify(fixture, repository=True)
+
+    def test_d58_cannot_relabel_original_visit_or_d57_qualification_blobs(self):
+        fixture = self.d58_fixture()
+        for key in ('visit_pins', 'd57_pins'):
+            pins = fixture[key]
+            path = sorted(set(pins['files']) & fixture['scope'])[0]
+            original = pins['files'][path]['sha256']
+            pins['files'][path]['sha256'] = fixture['pins']['files'][path]['sha256']
+            with self.subTest(original=key), self.assertRaises(ValueError):
+                self.d58_verify(fixture)
+            pins['files'][path]['sha256'] = original
+        # Matching bytes on another commit still cannot replace the received lineage.
+        tree = self.git('rev-parse', fixture['visit_pins']['source'] + '^{tree}')
+        sibling = self.git('commit-tree', tree, '-p', fixture['visit_base'], '-m', 'unqualified visit sibling')
+        fixture['visit_pins']['source'] = sibling
+        with self.assertRaisesRegex(ValueError, 'D58_QUALIFIED_SOURCE_LINEAGE_DIFFERS'):
+            self.d58_verify(fixture)
+
+    def test_d58_source_and_scope_cannot_admit_siblings_missing_commits_or_extra_paths(self):
+        fixture = self.d58_fixture()
+        tree = self.git('rev-parse', 'HEAD^{tree}')
+        for source in ('f' * 40, tree, self.git('commit-tree', tree, '-p', fixture['base'], '-m', 'sibling'),
+                       self.git('commit-tree', tree, '-m', 'orphan')):
+            with self.subTest(source=source), self.assertRaises(ValueError):
+                self.d58_verify(fixture, {**fixture['pins'], 'source': source})
+        extra = copy.deepcopy(fixture['pins'])
+        extra['files']['app-ui/src/main/Unreviewed.kt'] = {'mode': '100644', 'sha256': 'f' * 64}
+        with self.assertRaisesRegex(ValueError, 'D58_FIX_NOT_QUALIFIED'):
+            self.d58_verify(fixture, extra)
+        neighbor = self.root / 'app-ui/src/main/Unreviewed.kt'
+        neighbor.write_bytes(b'SYNTHETIC unexpected neighbor\n'); self.commit()
+        with self.assertRaisesRegex(ValueError, 'D58_ONLY_EXACT_SNAPSHOT_PATHS'):
+            self.d58_verify(fixture)
+        bad_qualification = self.git('rev-parse', 'HEAD')
+        neighbor.unlink(); self.commit()
+        with self.assertRaisesRegex(ValueError, 'D58_ONLY_EXACT_SNAPSHOT_PATHS'):
+            self.d58_verify(fixture, {**fixture['pins'], 'source': bad_qualification})
+
+    def test_d58_qualification_and_consumer_bytes_modes_and_literal_directive_are_bound(self):
+        fixture = self.d58_fixture()
+        for path in sorted(fixture['scope']):
+            target = self.root / path
+            original = target.read_bytes()
+            for mutation in ('bytes', 'mode'):
+                if mutation == 'bytes': target.write_bytes(original + b'SYNTHETIC extra edit\n')
+                else: target.chmod(0o755)
+                self.commit(); changed = self.git('rev-parse', 'HEAD')
+                with self.subTest(path=path, mutation=mutation, actor='consumer'), self.assertRaises(ValueError):
+                    self.d58_verify(fixture)
+                target.write_bytes(original); target.chmod(0o644); self.commit()
+                with self.subTest(path=path, mutation=mutation, actor='qualified'), self.assertRaises(ValueError):
+                    self.d58_verify(fixture, {**fixture['pins'], 'source': changed})
+        path = next(iter(fixture['documents']))
+        target = self.root / path
+        original = target.read_bytes()
+        target.write_bytes(original + b'altered directive\n'); self.commit()
+        with self.assertRaisesRegex(ValueError, 'D58_ORIGINAL_DOCUMENT_BYTES'):
+            self.d58_verify(fixture)
+        changed = self.git('rev-parse', 'HEAD')
+        target.write_bytes(original); self.commit()
+        with self.assertRaisesRegex(ValueError, 'D58_ORIGINAL_DOCUMENT_BYTES'):
+            self.d58_verify(fixture, {**fixture['pins'], 'source': changed})
+
+    def test_d57_synthetic_captures_are_ten_literal_metadata_paths_only(self):
+        expected = {'docs/evidence/d57-readable/synthetic-jvm-d57-' + state + '-' + theme + '.png'
+                    for state in ('current', 'late', 'review', 'stopped', 'page') for theme in ('light', 'dark')}
+        self.assertEqual(expected, gate.D57_CAPTURE_PATHS)
+        self.assertTrue(expected <= gate.D56_CHAIN_PATHS)
+        for path in ('docs/evidence/d57-readable/synthetic-jvm-d57-extra-light.png',
+                     'docs/evidence/d57-readable/synthetic-jvm-d57-page-native.png',
+                     'docs/evidence/d57-readable/manifest.json'):
+            self.assertNotIn(path, gate.D56_CHAIN_PATHS)
+        base, pins = self.d57_fixture()
+        target = self.root / sorted(expected)[0]
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(b'SYNTHETIC metadata boundary only, not image validation'); self.commit()
+        self.d57_verify(base, pins)
+
     def health_fixture(self, base_mode=0o644):
         path = self.root / 'app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthBackupAuthenticationJourneyTest.kt'
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -622,6 +782,13 @@ class D56PreviewAcceptanceTest(unittest.TestCase):
         self.assertEqual('72192b951a17f6c86569715feb5cdf235a566bbc', gate.D56_SOURCE)
         with self.assertRaisesRegex(ValueError, 'FINAL_CLAUDE_VISA_NOT_RECEIVED'):
             gate.validate_received_review(D56_REVIEW)
+
+    def test_real_d57_pins_bind_the_received_final_fifteen_blobs_and_current_lineage(self):
+        root = Path(__file__).resolve().parents[1]
+        consumer = subprocess.check_output(['git', '-C', str(root), 'rev-parse', 'HEAD'], text=True).strip()
+        self.assertEqual('77836ecdb947c9275d987dce882a1e0007357110', gate.D57_FIX['source'])
+        self.assertEqual(15, len(gate.D57_FIX['files']))
+        gate.verify_d57_correction(root, gate.D56_SOURCE, consumer, list(gate.D57_PATHS))
 
     def test_only_the_three_authorized_ignore_patches_are_admitted(self):
         for path, method in gate.D51_TEST_IGNORES.items():
