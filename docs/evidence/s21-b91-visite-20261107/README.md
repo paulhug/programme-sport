@@ -29,10 +29,13 @@ Le journal était vide au début de la visite et les sources de santé sont déc
 | Corps › Santé | [clair](clair-sante-verifie.png) | [sombre](sombre-sante-verifie.png) |
 | Corps › Progrès | [clair](clair-progres-verifie.png) | [sombre](sombre-progres-verifie.png) |
 | Assistant › Écran initial | [clair](clair-assistant.png) | [sombre](sombre-assistant.png) |
+| Assistant › Réponse du moteur local | [clair](clair-assistant-reponse.png) | [sombre](sombre-assistant-reponse.png) |
 | Paramètres | [clair](clair-parametres.png) | [sombre](sombre-parametres-entete.png) |
 | Recherche | [clair](clair-recherche-verifie.png) | [sombre](sombre-rechercher.png) |
 | Synchronisation | [clair](clair-synchronisation-verifie.png) | — |
 
-43 captures retenues.
+45 captures retenues.
 
-Les quatre vues de séance et Synchronisation sont documentées en clair. L’Assistant est montré dans son état initial. Le menu de l’orbe est absent du jeu, le crash de ce SHA a déjà été constaté sur l’AVD. Cette visite couvre les vues listées dans le tableau.
+Les quatre vues de séance et Synchronisation sont documentées en clair. L’Assistant répond à une question synthétique avec le calculateur local en mode « Application seule, sans IA ». Pour 5 km en 25 min, le résultat affiché est 5:00/km, soit 12,0 km/h.
+
+Menu de l’orbe bloqué sur ce SHA. Sur le S21+, un appui long de 850 ms depuis l’accueil provoque le même crash en clair et en sombre. Le premier dessin du halo appelle `RadialGradient` avec un rayon nul, ce qui lève `IllegalArgumentException: ending radius must be > 0` dans `RadialMenu` (`Shell2027.kt:248`). L’app a été rouverte et le thème initial Système rétabli.
