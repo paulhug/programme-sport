@@ -98,7 +98,7 @@ class OutdoorFreeRecordedPageJourneyTest {
             compose.onNodeWithTag("outing-command-FINISH").performClick()
             compose.onNodeWithText("Supprimer").assertExists()
             compose.onNodeWithText("Continuer").assertExists()
-            compose.onNodeWithText("Terminer").assertExists()
+            compose.onNodeWithTag("outing-command-confirm").assertTextEquals("Terminer")
             compose.onNodeWithTag("outing-command-cancel").performClick()
             assertNull(shadowOf(app).nextStartedService)
             assertEquals(id,runtime.state.value.metadata!!.id)
