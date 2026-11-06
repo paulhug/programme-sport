@@ -1,6 +1,5 @@
 package com.programmesport.adaptive
 
-import android.os.Build
 import android.os.SystemClock
 import androidx.compose.runtime.*
 import androidx.compose.ui.platform.LocalView
@@ -28,7 +27,7 @@ internal fun rememberBodyImageCommit(key: Any?, enabled: Boolean, silhouette: Bo
     val observer by rememberUpdatedState(committed)
     val detailsAtDraw by rememberUpdatedState(detailsComposed)
     val gate = remember(view, key, enabled, silhouette) { BodyImageCommit() }
-    val hardware = Build.VERSION.SDK_INT >= 29 && view.isHardwareAccelerated
+    val hardware = view.isHardwareAccelerated
     val callback = remember(gate, hardware) { Runnable {
         val draw = gate.drawing.get()
         if (gate.active.get() && draw != null && gate.delivered.compareAndSet(false, true))
@@ -37,11 +36,11 @@ internal fun rememberBodyImageCommit(key: Any?, enabled: Boolean, silhouette: Bo
     DisposableEffect(view, gate, enabled, hardware) {
         // Register before drawing: registering inside Canvas would miss the current frame.
         val tree = view.viewTreeObserver
-        if (enabled && hardware && Build.VERSION.SDK_INT >= 29) tree.registerFrameCommitCallback(callback)
+        if (enabled && hardware) tree.registerFrameCommitCallback(callback)
         onDispose {
             gate.active.set(false)
             view.removeCallbacks(callback)
-            if (enabled && hardware && Build.VERSION.SDK_INT >= 29 && tree.isAlive)
+            if (enabled && hardware && tree.isAlive)
                 tree.unregisterFrameCommitCallback(callback)
         }
     }

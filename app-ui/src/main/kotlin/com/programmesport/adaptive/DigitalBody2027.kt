@@ -112,14 +112,8 @@ internal fun DigitalBody2027(world: SelfWorld?, region: String?, openRegion: (St
     readPeriods: (SelfWorld, VoyageUnit) -> List<VoyagePeriod> = BodyVoyage::periods,
     readFirstDay: (SelfWorld) -> LocalDate? = DigitalBody::firstDay,
     contentPadding: PaddingValues = PaddingValues(), onFirstImage: (BodyFirstImage) -> Unit = {}, openPlan: (String) -> Unit) {
-    if (world == null) {
-        Box(Modifier.fillMaxWidth().padding(contentPadding).padding(32.dp), contentAlignment = Alignment.Center) { Text("Lecture du corps…", Modifier.testTag("digital-body-loading")) }
-        return
-    }
-    // Results belong to this exact immutable world and this composition only. No global journal cache.
-    val regionStories = remember(world, readRegion) { java.util.Collections.synchronizedMap(object : LinkedHashMap<String, RegionStory>() {
-        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, RegionStory>?) = size > 12
-    }) }
+    // The host intentionally exposes no old world during its minute/revision refresh.
+    // Keep only navigation/control state across that gap; readings remain snapshot-scoped.
     val bodyNavigation = navigation ?: rememberBodyAmbitionNavigation()
     val bodyListState = androidx.compose.foundation.lazy.rememberLazyListState()
     var layerName by bodyNavigation::layerName
@@ -128,6 +122,16 @@ internal fun DigitalBody2027(world: SelfWorld?, region: String?, openRegion: (St
     var compare by rememberSaveable { mutableStateOf(false) }
     var voyageUnitName by rememberSaveable { mutableStateOf<String?>(null) }
     var voyageKey by rememberSaveable { mutableStateOf<String?>(null) }
+    val detailsState = rememberSaveableStateHolder()
+    var sharing by rememberSaveable { mutableStateOf(false) }
+    if (world == null) {
+        Box(Modifier.fillMaxWidth().padding(contentPadding).padding(32.dp), contentAlignment = Alignment.Center) { Text("Lecture du corps…", Modifier.testTag("digital-body-loading")) }
+        return
+    }
+    // Results belong to this exact immutable world and this composition only. No global journal cache.
+    val regionStories = remember(world, readRegion) { java.util.Collections.synchronizedMap(object : LinkedHashMap<String, RegionStory>() {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, RegionStory>?) = size > 12
+    }) }
     val layer = BodyLayer.valueOf(layerName); val span = BodySpan.valueOf(spanName)
     if (layer == BodyLayer.DEMANDS) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(contentPadding).testTag("digital-body"), verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -198,7 +202,6 @@ internal fun DigitalBody2027(world: SelfWorld?, region: String?, openRegion: (St
     }
     val figure = figureState.value?.figure
     val motion = rememberSportMotion()
-    var sharing by rememberSaveable { mutableStateOf(false) }
     val s = scene?.takeIf { it.layer == layer && it.window == window }
     val shareText = s?.let { reading -> voyage?.let { BodyVoyage.shareFr(it, reading) } }
     // Each selection owns its first image. No sheet, history, selector or legend is
@@ -206,8 +209,6 @@ internal fun DigitalBody2027(world: SelfWorld?, region: String?, openRegion: (St
     var imagePrepared by remember(world, layer, window, compare, region) { mutableStateOf(false) }
     var imageWitnessed by remember(world, layer, window, compare, region) { mutableStateOf(false) }
     var details by remember(world, layer, window, compare, region) { mutableStateOf(false) }
-    // Preserve playback and control scroll positions while the next minimal image is shown.
-    val detailsState = rememberSaveableStateHolder()
     val detailsOpacity = remember(world, layer, window, compare, region) { Animatable(0f) }
     val imageObserver by rememberUpdatedState(onFirstImage)
     LaunchedEffect(imagePrepared) {

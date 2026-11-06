@@ -128,6 +128,25 @@ class DigitalBodyFirstUsefulStateTest {
         compose.onNodeWithTag("body-voyage-play").assertTextEquals("Lire")
     }
 
+    @Test fun minuteRefreshKeepsTheChosenPeriodAndComparisonThroughTheLoadingGap() {
+        val sample=world.copy(pains=listOf(Pain("refresh-pain","genou","both",2,world.now,"",emptySet())))
+        val snapshot=mutableStateOf<SelfWorld?>(sample)
+        compose.setContent {MaterialTheme {DigitalBody2027(snapshot.value,null,{}, {},prepareFigure={null},openPlan={})}}
+        compose.awaitOrDump("commandes initiales") {has("body-details")}
+        compose.onNodeWithTag("body-span-MONTH").performSemanticsAction(SemanticsActions.OnClick) {it()}
+        compose.revealBodyTag("body-compare")
+        compose.onNodeWithTag("body-compare").performSemanticsAction(SemanticsActions.OnClick) {it()}
+        compose.revealBodyTag("body-compare")
+        compose.onNodeWithTag("body-span-MONTH").assertIsSelected()
+        compose.onNodeWithTag("body-compare").assertIsOn()
+        compose.runOnIdle {snapshot.value=null}
+        compose.awaitOrDump("rafraîchissement de l’hôte") {has("digital-body-loading")}
+        compose.runOnIdle {snapshot.value=sample.copy(now=sample.now+60_000L)}
+        compose.awaitOrDump("nouveau monde lisible") {has("body-details")}
+        compose.onNodeWithTag("body-span-MONTH").assertIsSelected()
+        compose.onNodeWithTag("body-compare").assertIsOn()
+    }
+
     @Test fun nothingExceptKnownFactsIsComposedBeforeTheFirstSilhouette() {
         val release=CountDownLatch(1);val entered=AtomicBoolean()
         try {
