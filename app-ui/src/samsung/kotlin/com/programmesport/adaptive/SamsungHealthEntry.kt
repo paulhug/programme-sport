@@ -10,6 +10,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -177,7 +178,7 @@ fun SamsungHealthDiagnosticEntry(archiveOverride: ReviewedHealthPages? = null, d
         OutlinedTextField(until,{until=it;session=null;preview=null},enabled=!busy,label={Text("Jusqu’au (exclu, AAAA-MM-JJ)")})
         Text("Choisis une période de 1 à 28 jours.",style=MaterialTheme.typography.bodySmall)
         if(kind.endsWith(":EXERCISE")) Row {
-            Checkbox(route,{route=it;session=null;preview=null},enabled=!busy)
+            Checkbox(route,{route=it;session=null;preview=null},enabled=!busy,modifier=Modifier.testTag("samsung-gps-consent"))
             Text("Inclure la localisation GPS (autorisation distincte)")
         }
         Button(enabled=!busy && activity!=null,onClick={action {

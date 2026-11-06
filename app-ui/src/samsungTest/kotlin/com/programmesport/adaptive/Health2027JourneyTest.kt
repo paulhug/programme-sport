@@ -217,6 +217,7 @@ class Health2027JourneyTest {
             waitTag("health-fine-heart_rate"); tap("health-fine-heart_rate")
             waitTag("health-metric-chart")
             tap("health-period-MONTH")
+            waitTag("health-metric-calculation")
             tap("health-metric-calculation")
             waitText("moyenne des mesures du jour · calcul", "un mois de mesures fines devient des jours calculés, dits comme tels")
             tap("health-find-max")
