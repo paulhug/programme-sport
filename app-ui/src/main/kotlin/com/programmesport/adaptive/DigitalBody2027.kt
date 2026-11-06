@@ -268,8 +268,8 @@ internal fun DigitalBody2027(world: SelfWorld?, region: String?, openRegion: (St
         item(key = "instrument") {
             Surface(shape = RoundedCornerShape(32.dp), color = Ink, contentColor = Color.White, modifier = Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    // La couche affichée est toujours nommée, même si sa puce sort de l'écran en grand texte.
-                    Text("CORPS NUMÉRIQUE · ${layer.labelFr.uppercase(Locale.FRENCH)} · ${layer.natureFr.uppercase(Locale.FRENCH)}", style = SportType.overline,
+                    // La couche et sa provenance restent accessibles dans le détail.
+                    Text("Ton corps cette semaine", style = SportType.overline,
                         color = Color.White.copy(alpha = .72f), modifier = Modifier.testTag("body-layer-title"))
                     // The exact known reading is useful before the large figure and its controls.
                     // Keep one canonical text/tag, including an honest empty journal.
@@ -321,7 +321,7 @@ internal fun DigitalBody2027(world: SelfWorld?, region: String?, openRegion: (St
                                             }.testTag("body-layer-${l.name}")) {
                                             Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
                                                 Text(l.labelFr, style = MaterialTheme.typography.labelLarge, fontWeight = if (on) FontWeight.Bold else FontWeight.Medium, color = Color.White)
-                                                Text(l.natureFr.lowercase(Locale.FRENCH), style = MaterialTheme.typography.labelSmall, color = layerColor(l))
+                                                if (l == BodyLayer.DEMANDS) Text(l.natureFr.lowercase(Locale.FRENCH), style = MaterialTheme.typography.labelSmall, color = layerColor(l))
                                             }
                                         }
                                     }
