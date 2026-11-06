@@ -38,7 +38,8 @@ class OutdoorJournalUiTest {
     private fun atMostTwoLines(text:String) {
         val results=mutableListOf<TextLayoutResult>()
         compose.onNodeWithText(text).performSemanticsAction(SemanticsActions.GetTextLayoutResult) {it(results)}
-        assertTrue("Readable text at 200%",results.single().lineCount<=2 && !results.single().hasVisualOverflow)
+        val layout=results.single()
+        assertTrue("Readable text at 200%: text=$text, lines=${layout.lineCount}, overflow=${layout.hasVisualOverflow}, widthOverflow=${layout.didOverflowWidth}, heightOverflow=${layout.didOverflowHeight}, size=${layout.size}, constraints=${layout.layoutInput.constraints}",layout.lineCount<=2 && !layout.hasVisualOverflow)
     }
     @Test fun confirmationCreatesCanonicalActivityAndReopenedPanelOpensThatSameActivity() {
         val r=app.outdoorRecording
@@ -85,9 +86,9 @@ class OutdoorJournalUiTest {
             opened?.distanceM==80.0
         }
         runBlocking {app.repo.deleteWorkout(id)}
-        compose.waitUntil(20_000) {compose.onAllNodesWithText("Retirée du journal sportif.").fetchSemanticsNodes().isNotEmpty()}
+        compose.waitUntil(20_000) {compose.onAllNodesWithText("Retirée du journal.").fetchSemanticsNodes().isNotEmpty()}
         compose.onNodeWithTag("recording-journal-receipt").performScrollTo()
-        atMostTwoLines("Retirée du journal sportif.")
+        atMostTwoLines("Retirée du journal.")
         capture("03-recu-retiree-360dp-200")
         compose.onNodeWithTag("recording-journal-add").assertDoesNotExist()
         assertNotNull(r.store.metadata(corrected.sources.first {it.recordId?.startsWith("outdoor:")==true}.recordId!!.removePrefix("outdoor:")))

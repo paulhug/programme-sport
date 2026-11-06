@@ -295,7 +295,7 @@ internal fun OutdoorRecordingPanel(runtime:OutdoorRecordingRuntime,route:Running
                     when {
                         !receiptReady -> Text("Lecture du journal sportif…",style=MaterialTheme.typography.labelSmall)
                         receipt==null -> Text("Pas encore dans ton journal sportif.",style=MaterialTheme.typography.labelSmall,modifier=Modifier.testTag("recording-journal-receipt"))
-                        receipt.removed -> Text("Retirée du journal sportif.",style=MaterialTheme.typography.labelSmall,modifier=Modifier.testTag("recording-journal-receipt"))
+                        receipt.removed -> Text("Retirée du journal.",style=MaterialTheme.typography.labelSmall,modifier=Modifier.testTag("recording-journal-receipt"))
                         else -> {
                             TextButton({onOpenActivity(receipt.activity!!)},Modifier.fillMaxWidth().testTag("recording-journal-open")) {
                                 Text("Ajoutée au journal sportif · Voir l’activité",style=MaterialTheme.typography.labelSmall)
