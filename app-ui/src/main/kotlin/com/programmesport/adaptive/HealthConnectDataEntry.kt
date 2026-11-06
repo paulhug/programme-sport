@@ -69,7 +69,7 @@ internal fun hcLabel(type: String)=com.programmesport.healtharchive.presentation
     var limited by remember { mutableStateOf(false) }
     var from by rememberSaveable { mutableStateOf(LocalDate.now().minusDays(29).toString()) }
     var until by rememberSaveable { mutableStateOf(LocalDate.now().plusDays(1).toString()) }
-    var types by rememberSaveable { mutableStateOf(listOf("ExerciseSessionRecord","DistanceRecord","HeartRateRecord","SleepSessionRecord")) }
+    var types by rememberSaveable { mutableStateOf(AndroidHealthConnectArchiveTransport.types.keys.toList()) }
     var automatic by rememberSaveable { mutableStateOf(false) };var historyPermission by rememberSaveable { mutableStateOf(false) }
     var choicesOpen by rememberSaveable { mutableStateOf(false) };var form by rememberSaveable { mutableStateOf(true) }
     val episodeState=rememberSaveableStateHolder()
@@ -500,7 +500,7 @@ internal fun hcLabel(type: String)=com.programmesport.healtharchive.presentation
                     check(client.value.features.getFeatureStatus(HealthConnectFeatures.FEATURE_READ_HEALTH_DATA_HISTORY)==HealthConnectFeatures.FEATURE_STATUS_AVAILABLE) { "HEALTH_PERMISSION_REQUIRED" }
                     required.add(HealthPermission.PERMISSION_READ_HEALTH_DATA_HISTORY)
                 };permissions.launch(required)
-            }},modifier=Modifier.fillMaxWidth()) { Text("Autoriser la sélection Health Connect") }
+            }},modifier=Modifier.fillMaxWidth()) { Text(if (types.size == AndroidHealthConnectArchiveTransport.types.size) "Tout autoriser" else "Autoriser la sélection Health Connect") }
             Button(enabled=!busy && data!=null && pendingState!=null && pendingState?.item==null && pendingIssue==null && types.isNotEmpty(),onClick={action { val started=importer().begin(choice());run=started;collect(started.id) }},modifier=Modifier.fillMaxWidth()) { Text("Lire toute la période") }
             when {
                 busy -> Text("Une opération locale est en cours ; attends sa fin ou mets la lecture en pause.")

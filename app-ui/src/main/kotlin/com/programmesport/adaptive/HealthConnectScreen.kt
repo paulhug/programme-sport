@@ -200,13 +200,10 @@ fun HealthConnectContent(
     resetSync: () -> Unit = {},
     automaticSettings: (() -> Unit)? = null,
 ) {
-    var selected by rememberSaveable { mutableStateOf(listOf<String>()) }
+    var selected by rememberSaveable { mutableStateOf(HealthCategory.entries.map { it.name }) }
     var days by rememberSaveable { mutableStateOf("7") }
     var privacy by rememberSaveable { mutableStateOf(false) }
     var resetting by remember { mutableStateOf(false) }
-    LaunchedEffect(state.categories) {
-        if (selected.isEmpty()) selected = state.categories.map { it.name }
-    }
     val categories = selected.map { HealthCategory.valueOf(it) }.toSet()
     val granted = state.access?.granted.orEmpty()
     val allowed = categories.intersect(granted)
@@ -264,7 +261,7 @@ fun HealthConnectContent(
                 enabled = categories.isNotEmpty() && !state.busy,
                 modifier = Modifier.fillMaxWidth(),
             ) {
-                Text("Autoriser les catégories choisies")
+                Text(if (categories.size == HealthCategory.entries.size) "Tout autoriser" else "Autoriser les catégories choisies")
             }
             if (!state.busy)
                 Choose(

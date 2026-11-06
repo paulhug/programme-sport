@@ -24,6 +24,15 @@ import java.time.*
 import kotlinx.coroutines.*
 import kotlinx.serialization.json.*
 
+/** Explicit D-57 permission gesture only. No read, GPS or automatic-consent mutation. */
+internal suspend fun requestSamsungSyncPermissions(activity: android.app.Activity): Boolean = coroutineScope {
+    val today = LocalDate.now()
+    val families = SamsungRecordType.entries.map { "RECORD:${it.name}" } + SamsungAggregateKind.entries.map { "TOTAL:${it.name}" }
+    val requested = SamsungImportChoice(today.minusDays(1).toString(), today.plusDays(1).toString(),
+        ZoneId.systemDefault().id, families).permissions()
+    HealthDataService.getStore(activity.applicationContext, this).requestPermissions(requested, activity).containsAll(requested)
+}
+
 /** Normal entry: episodes, durable all-page import, one confirmation. The SDK recipe stays separate.
  * Overrides are exclusively test seams; production always opens SQLCipher and the official SDK. */
 @Composable fun SamsungHealthEntry(dataOverride: HealthDataStore? = null,
@@ -74,7 +83,7 @@ import kotlinx.serialization.json.*
     var archiveBounds by remember { mutableStateOf<Pair<String,String>?>(null) }
     var from by rememberSaveable { mutableStateOf(LocalDate.now().minusDays(27).toString()) }
     var until by rememberSaveable { mutableStateOf(LocalDate.now().plusDays(1).toString()) }
-    var families by rememberSaveable { mutableStateOf(listOf("RECORD:EXERCISE","RECORD:SLEEP","RECORD:HEART_RATE")) }
+    var families by rememberSaveable { mutableStateOf(SamsungRecordType.entries.map { "RECORD:${it.name}" } + SamsungAggregateKind.entries.map { "TOTAL:${it.name}" }) }
     var route by rememberSaveable { mutableStateOf(false) }
     var automatic by rememberSaveable { mutableStateOf(false) }
     var form by rememberSaveable { mutableStateOf(false) }
@@ -598,7 +607,7 @@ import kotlinx.serialization.json.*
                     completionMessage=if(granted.containsAll(requested))
                         "Sélection autorisée. Tu peux lire la période."
                     else "Autorisation partielle. Les familles autorisées pourront être lues ; les autres seront indiquées comme permission absente."
-                }}) { Text("Autoriser la sélection") }
+                }}) { Text("Tout autoriser") }
                 Button(
                     enabled=!busy && pendingState!=null && pendingState?.item==null && pendingIssue==null && families.isNotEmpty(),
                     onClick={action { val run=importer().begin(choice());activeRun=run;collect(run.id) }},
