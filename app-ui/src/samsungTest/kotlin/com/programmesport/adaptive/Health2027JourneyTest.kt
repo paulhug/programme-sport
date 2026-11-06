@@ -75,6 +75,10 @@ class Health2027JourneyTest {
         compose.awaitOrDump(what, 20_000) { compose.onAllNodesWithText(text, substring = true).fetchSemanticsNodes().isNotEmpty() }
     private fun tap(tag: String) = compose.onNodeWithTag(tag).performScrollTo().performClick()
     private fun readout() = compose.onNodeWithTag("health-readout")
+    private fun openFineHeart() {
+        waitTag("health-family-CARDIO"); tap("health-family-CARDIO")
+        waitTag("health-fine-heart_rate"); tap("health-fine-heart_rate")
+    }
 
     @Test fun fineHeartRateOpensItsDayAndEachRealExtremeLeadsToItsOriginalRecord() {
         val database = SyntheticHealthDatabase(); val data = database.data
@@ -82,8 +86,7 @@ class Health2027JourneyTest {
         data.confirm(EpisodeFixtures.put(data, listOf(raw)).id, true)
         try {
             show(data)
-            waitTag("health-home-fine-heart", "la fréquence cardiaque fine est proposée depuis l'accueil")
-            tap("health-home-fine-heart")
+            openFineHeart()
             waitTag("health-metric-chart", "la journée de mesures exactes est tracée")
             waitText("3 mesures")
             compose.onNodeWithTag("health-period-DAY").assertIsSelected()
@@ -104,7 +107,7 @@ class Health2027JourneyTest {
         data.confirm(EpisodeFixtures.put(data, listOf(heart(98, today.minusDays(3), 70), heart(99, today, 62, 84, 70))).id, true)
         try {
             show(data)
-            waitTag("health-home-fine-heart"); tap("health-home-fine-heart")
+            openFineHeart()
             waitTag("health-metric-chart")
             tap("health-previous")
             waitText("Aucune mesure ici", "la veille, sans mesure, le dit")
@@ -118,7 +121,7 @@ class Health2027JourneyTest {
         data.confirm(EpisodeFixtures.put(data, listOf(heart(99, today, 62, 84, 70))).id, true)
         try {
             show(data)
-            waitTag("health-home-fine-heart"); tap("health-home-fine-heart")
+            openFineHeart()
             waitTag("health-metric-chart")
             compose.awaitOrDump("les bornes de l'archive sont connues", 20_000) {
                 runCatching { compose.onNodeWithTag("health-previous").assertIsNotEnabled() }.isSuccess
@@ -195,7 +198,7 @@ class Health2027JourneyTest {
         data.confirm(EpisodeFixtures.put(data, listOf(heart(98, today.minusDays(40), 70, 72), heart(99, today, 62, 84, 70))).id, true)
         try {
             show(data)
-            waitTag("health-home-fine-heart"); tap("health-home-fine-heart")
+            openFineHeart()
             waitTag("health-metric-chart")
             tap("health-period-ALL")
             waitTag("health-metric-chart", "toute l'histoire est calculée jour par jour")
@@ -252,7 +255,7 @@ class Health2027JourneyTest {
             compose.awaitOrDump("les deux nuits de trois mois sont listées", 20_000) {
                 compose.onAllNodesWithTag("health-night-row").fetchSemanticsNodes().size == 2
             }
-            waitText("fenêtre seulement")
+            waitText("coucher–réveil seulement")
             compose.onAllNodesWithText("fournies", substring = true).assertCountEquals(0)
             assertEquals(originals.toSet(), data.current(today.minusDays(50).atStartOfDay(zone).toInstant(), today.plusDays(1).atStartOfDay(zone).toInstant()).records.map { it.raw }.toSet())
         } finally { database.helper.close() }
@@ -334,10 +337,11 @@ class Health2027JourneyTest {
         data.confirm(EpisodeFixtures.put(data, listOf(heart(99, today, 62, 84, 70))).id, true)
         try {
             show(data)
-            waitTag("health-home-fine-heart"); tap("health-home-fine-heart")
+            openFineHeart()
             waitTag("health-metric-chart")
             tap("health-pin")
             waitText("Épinglée à l'accueil Santé")
+            tap("health-back"); waitTag("health-family-title")
             tap("health-back")
             waitTag("health-pinned", "la métrique épinglée apparaît sur l'accueil")
             assertNotNull(data.setting("dashboard_favorites"))
@@ -350,7 +354,7 @@ class Health2027JourneyTest {
         data.confirm(EpisodeFixtures.put(data, listOf(heart(99, today, 62, 84, 70))).id, true)
         try {
             show(data)
-            waitTag("health-home-fine-heart"); tap("health-home-fine-heart")
+            openFineHeart()
             waitTag("health-metric-chart")
             val chart = compose.onNodeWithTag("health-metric-chart")
             chart.assert(SemanticsMatcher.keyIsDefined(SemanticsActions.CustomActions))
@@ -386,7 +390,7 @@ class Health2027JourneyTest {
             waitTag("health-night-title"); waitText(wake(0))
             compose.onNodeWithTag("health-next").assertIsNotEnabled()
             tap("health-previous")
-            waitText("Aucune nuit reçue", "une nuit non transmise est dite non reçue, jamais courte")
+            waitText("Pas de nuit enregistrée", "une nuit non transmise reste absente, jamais courte")
             waitText(wake(1))
             compose.onNodeWithTag("health-night-title").assertDoesNotExist()
             tap("health-previous")
@@ -413,7 +417,8 @@ class Health2027JourneyTest {
             compose.onNodeWithTag("health-session-title").assertTextContains("Vélo", substring = true)
             waitText("Cœur pendant la séance")
             waitText("3 mesures", "les mesures cardiaques reçues pendant la séance, ni plus ni moins")
-            waitText("aucune zone ni effort n'en est déduit")
+            waitTag("health-session-calculation"); tap("health-session-calculation")
+            waitText("elles ne déterminent ni une zone ni un effort")
             compose.onNodeWithTag("health-session-episode").performScrollTo().assertIsDisplayed()
             tap("health-back")
             waitTag("health-family-title")
@@ -458,7 +463,7 @@ class Health2027JourneyTest {
         var selected:com.programmesport.AssistantContextSelection?=null
         try {
             compose.setContent { MaterialTheme { Health2027({},{},{_,context -> selected=context},data,clock=noon) } }
-            waitTag("health-home-fine-heart");tap("health-home-fine-heart");waitTag("health-metric-chart")
+            openFineHeart();waitTag("health-metric-chart")
             waitText("1 mesure exclue par toi")
             tap("health-find-min");waitText("révisé par la source")
             readout().assertTextContains("62 bpm",substring=true)
@@ -477,13 +482,14 @@ class Health2027JourneyTest {
         val database=SyntheticHealthDatabase();val data=database.data
         data.confirm(EpisodeFixtures.put(data,listOf(heart(502,today,62,84,70),heart(503,today.minusDays(1),65,73))).id,true)
         try {
-            show(data);waitTag("health-home-fine-heart");tap("health-home-fine-heart");waitTag("health-metric-chart")
+            show(data);openFineHeart();waitTag("health-metric-chart")
             compose.onNodeWithTag("health-metric-chart").performScrollTo().performTouchInput { swipeLeft() }
             compose.onNodeWithTag("health-period-WEEK").performScrollTo().performClick()
             waitTag("health-metric-chart");compose.onNodeWithTag("health-period-WEEK").assertIsSelected()
             compose.onNodeWithTag("health-metric-chart").performScrollTo().performTouchInput { click(center) }
             waitTag("health-readout")
-            tap("health-back");waitTag("health-home-fine-heart")
+            tap("health-back");waitTag("health-family-title")
+            tap("health-back");waitTag("health-family-CARDIO")
         } finally { database.helper.close() }
     }
 

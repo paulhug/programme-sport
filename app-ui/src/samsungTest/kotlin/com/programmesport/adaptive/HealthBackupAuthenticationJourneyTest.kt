@@ -108,7 +108,7 @@ class HealthBackupAuthenticationJourneyTest {
             prepare()
             compose.runOnIdle { ShadowBiometricPrompt.authenticateCurrentSessionSuccessfully() }
             compose.waitForIdle()
-            compose.waitUntil(30_000) { !parentBusy && compose.onAllNodesWithText("Restauration enregistrée",substring=true).fetchSemanticsNodes().isNotEmpty() }
+            compose.waitUntil(30_000) { !parentBusy && compose.onAllNodesWithText("Restauration terminée",substring=true).fetchSemanticsNodes().isNotEmpty() }
             target.reopen()
             assertEquals(record,target.data.history(record.key).single().raw)
             compose.onNodeWithText("Dernière restauration validée",substring=true).performScrollTo().assertIsDisplayed()
