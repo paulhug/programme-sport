@@ -3,6 +3,8 @@ package com.programmesport.adaptive
 import android.graphics.Bitmap
 import android.view.ViewGroup
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.core.graphics.Insets
@@ -44,7 +46,9 @@ class SamsungNavigationJourneyTest {
     private fun openSync() {
         compose.openProductDestination("sync")
         compose.onNodeWithText("Ton historique, relié à ses origines.", substring = true).assertExists()
-        compose.onNodeWithText("Réglages avancés").performScrollTo().performClick()
+        val advanced=compose.onNodeWithTag("health-sync-advanced").performScrollTo()
+        if(advanced.fetchSemanticsNode().config[SemanticsProperties.ToggleableState]==ToggleableState.Off) advanced.performClick()
+        advanced.assertIsOn()
     }
 
     private fun openSamsung() {
