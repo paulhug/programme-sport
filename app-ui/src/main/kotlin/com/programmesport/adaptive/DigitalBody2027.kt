@@ -71,7 +71,7 @@ private data class BodyJournalStart(val day: LocalDate?)
 /** Emitted by the actual drawing pass, before the deferred content is composed. */
 internal data class BodyFirstImage(val region: String?, val frame: BodyImageFrame, val detailsComposed: Boolean)
 
-private data class BodyFigureResult(val figure: NativeDrawOps?)
+private data class BodyFigureResult(val figure: NativeDrawOps?, val raster: BodyFigureRaster?)
 
 private val Ink = Color(0xFF0C0810)
 private val Ember = Color(0xFFFF5A3F)
@@ -191,13 +191,23 @@ internal fun DigitalBody2027(world: SelfWorld?, region: String?, openRegion: (St
     }
     val reading: BodySceneState = readingState
     val scene = (reading as? BodySceneState.Read)?.scene
-    val figureState = computed(world, scene, region, prepareFigure) {
-        scene?.let { s ->
+    var figureSize by remember { mutableStateOf(IntSize.Zero) }
+    val rasterSize = figureSize
+    // Compile and rasterize in one worker continuation. Publishing an intermediate vector
+    // previously required another composition/frame before starting the bitmap work.
+    val figureState = computed(world, scene, region, prepareFigure, rasterSize) {
+        scene?.takeIf { rasterSize.width > 0 && rasterSize.height > 0 }?.let { s ->
             val role = when (s.layer) { BodyLayer.PAIN -> HighlightRole.SYMPTOM_ACTIVE; BodyLayer.LOADS -> HighlightRole.STABILIZER; else -> null }
             val highs = s.highlights.map { (id, v) -> Highlight(StructureId(id), role = if (s.layer == BodyLayer.PAIN && v < .5f) HighlightRole.SYMPTOM_HISTORY else role ?: when { v >= .6f -> HighlightRole.PRIMARY; v >= .3f -> HighlightRole.SECONDARY; else -> HighlightRole.STABILIZER }, intensity = v.coerceIn(.15f, 1f)) } +
                 region?.let { r -> world.anatomy?.taxonomy?.let { t -> runCatching { t.structuresIn(StructureId(r)) }.getOrDefault(emptyList()) }.orEmpty()
                     .filter { it.id.value.startsWith("muscle:") }.map { Highlight(it.id, role = HighlightRole.SELECTED, intensity = 1f) } }.orEmpty()
-            BodyFigureResult(prepareFigure(highs))
+            val prepared = prepareFigure(highs)
+            val picture = prepared?.let {
+                try { rasterBodyFigure(it, rasterSize.width, rasterSize.height) }
+                catch (cancelled: CancellationException) { throw cancelled }
+                catch (_: Exception) { null } // Keep the compiled figure available for sharing, as before.
+            }
+            BodyFigureResult(prepared, picture)
         }
     }
     val figure = figureState.value?.figure
@@ -246,7 +256,7 @@ internal fun DigitalBody2027(world: SelfWorld?, region: String?, openRegion: (St
                             modifier = Modifier.testTag("body-region-first-title"))
                         selectedReading?.let { Text(it.valueFr, color = Color.White, modifier = Modifier.testTag("body-region-first-value")) }
                     }
-                    BodyFigureView(figureState, reading, scene, layer, window,
+                    BodyFigureView(figureState, reading, scene, layer, window, onSizeChanged = { figureSize = it },
                         detailsComposed = details, onPrepared = { imagePrepared = true }, onDrawn = { frame ->
                         if (!imageWitnessed && (s != null || reading is BodySceneState.Failed)) {
                             val image = BodyFirstImage(region, frame, frame.detailsComposedAtDraw)
@@ -359,28 +369,23 @@ internal fun DigitalBody2027(world: SelfWorld?, region: String?, openRegion: (St
 @Composable
 private fun BodyFigureView(figureState: Computed<BodyFigureResult?>, reading: BodySceneState,
     scene: BodyLayerScene?, layer: BodyLayer, window: BodyWindow,
-    detailsComposed: Boolean, onPrepared: () -> Unit, onDrawn: (BodyImageFrame) -> Unit) {
+    onSizeChanged: (IntSize) -> Unit, detailsComposed: Boolean, onPrepared: () -> Unit, onDrawn: (BodyImageFrame) -> Unit) {
     val figure = figureState.value?.figure
-    var figureSize by remember { mutableStateOf(IntSize.Zero) }
-    val rasterSize = figureSize
-    val raster = if (figure != null && rasterSize.width > 0 && rasterSize.height > 0) {
-        computed(figure, rasterSize) { rasterBodyFigure(figure, rasterSize.width, rasterSize.height) }
-    } else Computed<BodyFigureRaster>()
+    val picture = figureState.value?.raster
     val staleFigure = scene?.let { it.layer != layer || it.window != window } ?: false
-    val hasSilhouette = figure != null && raster.value != null && !staleFigure
+    val hasSilhouette = figure != null && picture != null && !staleFigure
     val terminal = reading is BodySceneState.Failed || reading is BodySceneState.Read &&
-        (figureState.error != null || raster.error != null || figureState.value != null && figure == null)
-    val imageDrawn = rememberBodyImageCommit(Triple(figure, raster.value, reading), hasSilhouette || terminal,
+        (figureState.error != null || figureState.value != null && picture == null)
+    val imageDrawn = rememberBodyImageCommit(Triple(figure, picture, reading), hasSilhouette || terminal,
         hasSilhouette, detailsComposed, onDrawn)
     LaunchedEffect(hasSilhouette, terminal) { if (hasSilhouette || terminal) onPrepared() }
-    Box(Modifier.fillMaxWidth().height(290.dp).onSizeChanged { figureSize = it }.semantics { contentDescription = scene?.summaryFr ?: (reading as? BodySceneState.Failed)?.reason ?: "Lecture du corps" }.testTag("digital-body-figure"),
+    Box(Modifier.fillMaxWidth().height(290.dp).onSizeChanged(onSizeChanged).semantics { contentDescription = scene?.summaryFr ?: (reading as? BodySceneState.Failed)?.reason ?: "Lecture du corps" }.testTag("digital-body-figure"),
         contentAlignment = Alignment.Center) {
         val ops = figure
         // Pendant un recalcul, l'ancienne figure s'estompe et le dit : jamais une couche affichée sous le nom d'une autre.
         val stale = scene?.let { it.layer != layer || it.window != window } ?: false
         if (stale) Text("Lecture…", style = MaterialTheme.typography.labelLarge, color = Color.White.copy(alpha = .8f),
             modifier = Modifier.align(Alignment.TopEnd).testTag("digital-body-reading"))
-        val picture = raster.value
         if (ops != null && picture != null) Canvas(Modifier.fillMaxSize().testTag("body-silhouette").then(if (stale) Modifier.graphicsLayer { alpha = .35f } else Modifier)) {
             val drawStarted = System.nanoTime()
             drawIntoCanvas { canvas ->
@@ -396,13 +401,13 @@ private fun BodyFigureView(figureState: Computed<BodyFigureResult?>, reading: Bo
             if (!stale) imageDrawn(drawStarted, System.nanoTime())
         } else when (val state = reading) {
             // Les données restent vraies même sans figure : la figure absente est dite, elle ne tourne pas.
-            is BodySceneState.Read -> Text(if (figureState.error != null || raster.error != null || figureState.value != null && figure == null) "Figure indisponible — les lectures ci-dessous restent exactes." else "Préparation de la figure — les lectures ci-dessous restent exactes.",
+            is BodySceneState.Read -> Text(if (figureState.error != null || figureState.value != null && picture == null) "Figure indisponible — les lectures ci-dessous restent exactes." else "Préparation de la figure — les lectures ci-dessous restent exactes.",
                 style = MaterialTheme.typography.bodyMedium, color = Color.White.copy(alpha = .82f),
                 modifier = Modifier.testTag("digital-body-no-figure").drawWithContent {
                     val start = System.nanoTime()
                     drawContent()
                     // A terminal failure must not hide exact journal readings forever.
-                    if (figureState.error != null || raster.error != null || figureState.value != null && figure == null)
+                    if (figureState.error != null || figureState.value != null && picture == null)
                         imageDrawn(start, System.nanoTime())
                 })
             is BodySceneState.Failed -> Text(state.reason, style = MaterialTheme.typography.bodyMedium,

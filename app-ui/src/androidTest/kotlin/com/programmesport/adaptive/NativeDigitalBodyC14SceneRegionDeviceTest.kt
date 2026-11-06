@@ -77,14 +77,21 @@ class NativeDigitalBodyC14SceneRegionDeviceTest {
             compose.mainClock.autoAdvance=false
             val started=SystemClock.elapsedRealtimeNanos()
             val first=if(kind=="scene") firstScene else firstRegion
+            var actionReturnedAfterNs=0L
+            var observedFramePumps=0
+            var observationIdleWaitNs=0L
             try {
                 action()
+                actionReturnedAfterNs=SystemClock.elapsedRealtimeNanos()-started
                 // Observe each actual Android drawing pass. Advancing to global Compose
                 // idleness would skip the deliberately minimal intermediate image.
                 compose.waitUntil(timeoutMillis=30_000) {
                     if(first.get()==null) {
                         compose.mainClock.advanceTimeByFrame()
+                        observedFramePumps++
+                        val idleStarted=SystemClock.elapsedRealtimeNanos()
                         compose.waitForIdle()
+                        observationIdleWaitNs+=SystemClock.elapsedRealtimeNanos()-idleStarted
                     }
                     first.get()!=null
                 }
@@ -101,6 +108,11 @@ class NativeDigitalBodyC14SceneRegionDeviceTest {
                 .put("belowTargetUpperBound",elapsed<limitMs*1_000_000L)
                 .put("hardwareFrameCommitted",true).put("silhouetteDrawn",true).put("detailsComposedAtImage",false)
                 .put("drawDurationNs",image.frame.drawFinishedNs-image.frame.drawStartedNs)
+                // Diagnostic only. These can overlap the image interval (a hardware callback
+                // can precede action() returning); never subtract them from acceptance timing.
+                .put("harnessObservation",JSONObject().put("actionReturnedAfterNs",actionReturnedAfterNs)
+                    .put("framePumps",observedFramePumps).put("idleWaitNs",observationIdleWaitNs)
+                    .put("additiveWithImageTiming",false))
                 .put("selectedRegion",image.region ?: JSONObject.NULL))
         }
         try {
