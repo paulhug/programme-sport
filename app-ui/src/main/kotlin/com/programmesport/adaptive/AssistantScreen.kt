@@ -164,7 +164,6 @@ private fun AssistantScreenWithSwitch(
     var installed by remember { mutableStateOf(runtime.installed()) }
     LaunchedEffect(modelStage, selectedModel.id) { installed = runtime.installed() }
     val usable = installed && settings.localAssistantEnabled
-    val nanoAvailability by vm.nanoAssistant.availability.collectAsState()
 
     // SEC-O1 (AssistantDraftPolicy) : le brouillon vit dans le modèle de vue, jamais dans l'état sauvegardé.
     var text by vm::assistantDraft
@@ -342,9 +341,8 @@ private fun AssistantScreenWithSwitch(
 
     val navigation: @Composable (Boolean) -> Unit = { compact ->
         AssistantTopBar(
-            // Le sous-titre décrit le modèle du TÉLÉPHONE ; qui répond est dit par le sélecteur et sous chaque réponse.
-            subtitle = "Téléphone : " + nanoAvailability.textFr,
             onSubtitle = { readinessOpen = true },
+            responderPicker = { AssistantResponderPicker(vm, enabled = !generating) },
             dismiss = dismiss,
             onNewConversation = {
                 if (!generating) { vm.newAssistantConversation(); text = ""; vm.assistantFailed.value = null }
@@ -354,7 +352,6 @@ private fun AssistantScreenWithSwitch(
             alertCount = conflicts,
             onOpenAlerts = { showAlerts = true },
         )
-        AssistantResponderPicker(vm, enabled = !generating)
         // Returning to the source is navigation, not conversation content. Keep the
         // existing action available when a long answer disposes the lazy header.
         origin?.let { AssistantOriginBanner(it, showReturn = !compact) }
@@ -535,8 +532,8 @@ private fun assistantReadiness(vm: AppModel, settings: Settings, generating: Boo
 
 @Composable
 private fun AssistantTopBar(
-    subtitle: String,
     onSubtitle: () -> Unit = {},
+    responderPicker: @Composable () -> Unit,
     dismiss: () -> Unit,
     onNewConversation: () -> Unit,
     onOpenConversations: () -> Unit,
@@ -552,13 +549,14 @@ private fun AssistantTopBar(
         TextButton(dismiss, modifier = Modifier.testTag("assistant-back")) { Text("←") }
         Column(Modifier.weight(1f)) {
             Text("Assistant", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold, maxLines = 1)
-            Text(subtitle, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1, modifier = Modifier.clickable(onClickLabel = "Où en est le modèle", onClick = onSubtitle).testTag("assistant-status"))
         }
         TextButton(onNewConversation, modifier = Modifier.testTag("assistant-new")) { Text("Nouveau") }
         Box {
             TextButton({ menu = true }, modifier = Modifier.testTag("assistant-menu")) { Text("⋮") }
             DropdownMenu(menu, { menu = false }) {
+                responderPicker()
+                DropdownMenuItem(text={Text("Modèle sur ce téléphone")},
+                    onClick={menu=false;onSubtitle()},modifier=Modifier.testTag("assistant-status"))
                 DropdownMenuItem(
                     text = { Text("Fils de discussion") },
                     onClick = { menu = false; onOpenConversations() },
@@ -855,15 +853,11 @@ private fun AssistantBubble(
             ) {
                 Column(Modifier.padding(horizontal = 4.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(turn.answer, style = MaterialTheme.typography.bodyLarge)
-                    // D'où vient la réponse quand ce n'est pas le modèle (WC-G46-AI-01) : jamais un repli déguisé en conversation.
-                    com.programmesport.experience.assistant.AssistantReadiness.turnOriginFr(turn.engineReport.engine.name, turn.engineReport.reason.name)?.let { TurnOrigin(it) }
-                    // Qui a répondu, toujours (campagne S25+) : Mistral, Claude, Gemini Nano, Gemma ou l'application seule.
-                    Text(AssistantResponderChoice.responderFr(turn.engineReport.engine.name, turn.engineReport.modelId, turn.engineReport.backend),
-                        style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.testTag("assistant-responder"))
-                    if (turn.engineReport.engine.name == "DETERMINISTIC" && turn.engineReport.detail.contains(Regex("Mistral|Claude|IA en ligne|Nano")))
-                        Text(turn.engineReport.detail.take(240), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.testTag("assistant-responder-why"))
+                    AssistantResponderChoice.responderFr(turn.engineReport.engine.name, turn.engineReport.modelId, turn.engineReport.backend)
+                        .takeIf {it.isNotBlank()}?.let { label ->
+                            Text(label,style=MaterialTheme.typography.labelSmall,color=MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier=Modifier.testTag("assistant-responder"))
+                        }
                     // Ce que le tour a lu : l'archive Santé n'est jamais lue en silence (AssistantSources).
                     com.programmesport.experience.assistant.AssistantSources.lineFr(turn.engineFacts)?.let {
                         Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,

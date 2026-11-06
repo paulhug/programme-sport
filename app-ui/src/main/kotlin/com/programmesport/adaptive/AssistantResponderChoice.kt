@@ -15,24 +15,11 @@ internal object AssistantResponderChoice {
     )
     fun labelFr(id: String) = options.firstOrNull { it.id == id }?.labelFr ?: options.first().labelFr
 
-    /** L'IA qui a répondu, d'après l'identité rendue par le modèle ; jamais le modèle simplement installé. */
-    fun responderFr(engine: String, modelId: String?, backend: String?): String {
-        val m = modelId.orEmpty().lowercase()
-        val who = when {
-            engine != "LOCAL_MODEL" && engine != "CLOUD" -> "Application, sans IA"
-            m.startsWith("mistral-large") -> "Mistral Large"
-            m.startsWith("mistral-small") -> "Mistral Small"
-            m.startsWith("mistral") -> "Mistral"
-            m.contains("sonnet") -> "Claude Sonnet"
-            m.contains("haiku") -> "Claude Haiku"
-            m.contains("claude") -> "Claude"
-            m.contains("nano") || m.contains("aicore") || backend.orEmpty().contains("AICore") -> "Gemini Nano (téléphone)"
-            m.contains("gemma") -> "Gemma (téléphone)"
-            m.isBlank() -> "Modèle inconnu"
-            else -> "$modelId (téléphone)"
-        }
-        val fallback = backend?.takeIf { it.startsWith("repli : ") }?.removePrefix("repli : ")
-        return "Répondu par : $who" + (fallback?.let { " · en ligne indisponible ($it)" } ?: "")
+    /** Compact attribution from the recorded engine/backend, never the selected mode or a file name. */
+    fun responderFr(engine: String, modelId: String?, backend: String?): String = when {
+        engine == "DETERMINISTIC" -> "Calcul local"
+        engine in setOf("LOCAL_MODEL","CLOUD") && backend == "cloud:anthropic" && !modelId.isNullOrBlank() -> "Claude"
+        else -> ""
     }
 
     /** Ce qu'Auto a décidé, et pourquoi, en clair ; ou l'IA imposée et ce qui lui manque. */

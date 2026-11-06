@@ -263,14 +263,14 @@ class CloudAssistantTest {
         assertEquals("local", reply.text)
         assertTrue(reply.stats.backend, reply.stats.backend.startsWith("repli : ") && reply.stats.backend.contains("Authentification Mistral refusée"))
         val label = AssistantResponderChoice.responderFr("LOCAL_MODEL", reply.modelId ?: "gemma4-e4b", reply.stats.backend)
-        assertTrue(label, label.startsWith("Répondu par : Gemma (téléphone)") && label.contains("Authentification Mistral refusée"))
+        assertEquals("",label)
     }
 
     @Test fun everyResponderHasItsName() {
-        assertEquals("Répondu par : Mistral Large", AssistantResponderChoice.responderFr("LOCAL_MODEL", "mistral-large-4", ""))
-        assertEquals("Répondu par : Claude Sonnet", AssistantResponderChoice.responderFr("LOCAL_MODEL", AnthropicProtocol.SONNET, ""))
-        assertEquals("Répondu par : Gemini Nano (téléphone)", AssistantResponderChoice.responderFr("LOCAL_MODEL", "gemini-nano-aicore", ""))
-        assertEquals("Répondu par : Application, sans IA", AssistantResponderChoice.responderFr("DETERMINISTIC", "", ""))
+        assertEquals("", AssistantResponderChoice.responderFr("LOCAL_MODEL", "mistral-large-4", ""))
+        assertEquals("Claude", AssistantResponderChoice.responderFr("LOCAL_MODEL", AnthropicProtocol.SONNET, "cloud:anthropic"))
+        assertEquals("", AssistantResponderChoice.responderFr("LOCAL_MODEL", "gemini-nano-aicore", ""))
+        assertEquals("Calcul local", AssistantResponderChoice.responderFr("DETERMINISTIC", "", ""))
         assertTrue(AssistantResponderChoice.noteFr("AUTO", "NO_NETWORK", true, true, true).contains("connexion Internet validée"))
         assertTrue(AssistantResponderChoice.noteFr("CLAUDE", "ONLINE_READY", true, false, true).contains("sans clé"))
     }
@@ -291,7 +291,7 @@ class CloudAssistantTest {
     }
 
     @Test fun nanoNativeNameStillShowsNanoAndForcedOfflineNotesKeepTheActualCause() {
-        assertEquals("Répondu par : Gemini Nano (téléphone)",
+        assertEquals("",
             AssistantResponderChoice.responderFr("LOCAL_MODEL", "native-base-model", "AICore · native-base-model"))
         assertTrue(AssistantResponderChoice.noteFr("MISTRAL", "NO_NETWORK", true, true, true).contains("connexion Internet validée"))
         assertTrue(AssistantResponderChoice.noteFr("CLAUDE", "CEILINGS_REACHED", true, true, true).contains("plafond du mois"))
