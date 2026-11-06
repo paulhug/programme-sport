@@ -124,6 +124,11 @@ internal fun DigitalBody2027(world: SelfWorld?, region: String?, openRegion: (St
     var voyageKey by rememberSaveable { mutableStateOf<String?>(null) }
     val detailsState = rememberSaveableStateHolder()
     var sharing by rememberSaveable { mutableStateOf(false) }
+    // A refresh hides the old readings and temporarily removes the detailed list items.
+    // Retain only their UI position; an explicit selection still starts at the figure.
+    val viewportBookmark = rememberSaveable(layerName, spanName, untilDay, compare, voyageUnitName, voyageKey, region) {
+        mutableStateOf(listOf(0, 0))
+    }
     if (world == null) {
         Box(Modifier.fillMaxWidth().padding(contentPadding).padding(32.dp), contentAlignment = Alignment.Center) { Text("Lecture du corps…", Modifier.testTag("digital-body-loading")) }
         return
@@ -221,6 +226,19 @@ internal fun DigitalBody2027(world: SelfWorld?, region: String?, openRegion: (St
     var details by remember(world, layer, window, compare, region) { mutableStateOf(false) }
     val detailsOpacity = remember(world, layer, window, compare, region) { Animatable(0f) }
     val imageObserver by rememberUpdatedState(onFirstImage)
+    DisposableEffect(details, viewportBookmark) {
+        val capturePositionOnExit = details
+        onDispose {
+            // Capture before the minimal list can clamp its state to the first item.
+            if (capturePositionOnExit) viewportBookmark.value = listOf(bodyListState.firstVisibleItemIndex, bodyListState.firstVisibleItemScrollOffset)
+        }
+    }
+    LaunchedEffect(details, viewportBookmark) {
+        if (details) {
+            val (index, offset) = viewportBookmark.value
+            bodyListState.scrollToItem(index, offset)
+        }
+    }
     LaunchedEffect(imagePrepared) {
         if (imagePrepared) {
             // A complete minimal frame separates readiness from the next composition.
@@ -231,6 +249,7 @@ internal fun DigitalBody2027(world: SelfWorld?, region: String?, openRegion: (St
             detailsOpacity.animateTo(1f, tween(if (motion) 180 else 0))
         }
     }
+    // Keep the minimal figure in view; restore the user's reading position once fresh details return.
     LaunchedEffect(world, layer, window, compare, region) { bodyListState.scrollToItem(0) }
     val knownRegion = remember(world, region) {
         region?.let { world.anatomy?.taxonomy?.find(StructureId(it))?.let { node -> node.commonFr ?: node.labelFr } ?: it }

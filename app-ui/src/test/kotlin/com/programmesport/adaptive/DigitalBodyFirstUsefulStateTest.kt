@@ -42,6 +42,41 @@ class DigitalBodyFirstUsefulStateTest {
         now=1_800_000_000_000L,zone=ZoneId.of("UTC"))
     private fun has(tag:String)=compose.onAllNodesWithTag(tag,useUnmergedTree=true).fetchSemanticsNodes().isNotEmpty()
 
+    @Test fun minuteRefreshKeepsTheViewportOfTheCurrentBodySelection() {
+        val sample=world.copy(pains=listOf(Pain("viewport","genou","both",2,world.now,"",emptySet())))
+        val snapshot=mutableStateOf<SelfWorld?>(sample)
+        compose.setContent {MaterialTheme {Box(Modifier.size(360.dp,480.dp)) {
+            DigitalBody2027(snapshot.value,null,{}, {},prepareFigure={null},openPlan={})
+        }}}
+        compose.awaitOrDump("commandes avant défilement") {has("body-details")}
+        compose.revealBodyTag("body-open-thread")
+        compose.onNodeWithTag("body-open-thread").assertIsDisplayed()
+        fun position()=compose.onNodeWithTag("digital-body").fetchSemanticsNode()
+            .config[androidx.compose.ui.semantics.SemanticsProperties.VerticalScrollAxisRange].value()
+        val before=position()
+        assertTrue("Le parcours doit réellement quitter le début",before>0f)
+        for (minute in 1..2) {
+            compose.runOnIdle {snapshot.value=null}
+            compose.onNodeWithTag("digital-body-loading").assertIsDisplayed()
+            compose.runOnIdle {snapshot.value=sample.copy(now=sample.now+minute*60_000)}
+            compose.awaitOrDump("nouvelle lecture après rafraîchissement") {has("body-details")}
+            compose.waitForIdle()
+            // No reveal/scroll helper here: only the product can restore the reading position.
+            assertEquals("Le rafraîchissement minute ne doit pas ramener au début",before,position(),1f)
+            compose.onNodeWithTag("body-open-thread").assertIsDisplayed()
+        }
+        compose.revealBodyTag("body-layer-PAIN")
+        compose.onNodeWithTag("body-layer-PAIN").performScrollTo().performClick()
+        val selectedPain=hasTestTag("body-layer-PAIN") and SemanticsMatcher.expectValue(
+            androidx.compose.ui.semantics.SemanticsProperties.StateDescription,"affichée")
+        compose.awaitOrDump("première image de la couche choisie") {
+            has("body-details") && compose.onAllNodes(selectedPain,useUnmergedTree=true).fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithTag("body-layer-PAIN",useUnmergedTree=true).assert(SemanticsMatcher.expectValue(
+            androidx.compose.ui.semantics.SemanticsProperties.StateDescription,"affichée"))
+        assertEquals("Un changement volontaire repart de la figure",0f,position(),1f)
+    }
+
     @Test fun firstSceneFrameContainsTheSilhouetteAndNoDetails() = minimalFrame(null)
 
     @Test fun firstRegionFrameContainsTheSelectedSilhouetteAndTitleBeforeTheSheet() =
