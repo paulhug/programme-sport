@@ -56,6 +56,7 @@ class HealthAutoJourneyTest {
             }
         }
         compose.onNodeWithTag("auto-enabled").assertIsOff()
+        compose.onNodeWithTag("auto-advanced").performScrollTo().performClick()
         compose.onNodeWithTag("auto-background").performScrollTo().assertIsOff()
         assertEquals(0, permissionRequests)
         assertEquals(0, saves)

@@ -395,7 +395,7 @@ fun LiveSessionEditor(
             }
         } else {
             SignatureSurface(SignatureTone.WARM, Modifier.testTag("live-session-editor-v2")) {
-                Overline("Séance en cours · ${original.plan.name}")
+                Overline("Séance en cours · ${com.programmesport.SessionTitlePresentation.title(original.plan.name)}")
                 Text("Adapter la suite.", style = MaterialTheme.typography.headlineLarge)
                 Text("${original.actual.size} résultats enregistrés · ${targets.size} étapes de travail modifiables",
                     style = MaterialTheme.typography.titleMedium)

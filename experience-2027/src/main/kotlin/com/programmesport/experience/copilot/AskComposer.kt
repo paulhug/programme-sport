@@ -184,7 +184,7 @@ object AskComposer {
             listOf(
                 AskIntent("session-compare", AskKind.QUESTION, "Comparer avec la dernière fois", compare, "Compare ma séance « ${s.plan.name} » avec la précédente."),
                 AskIntent("session-body", AskKind.EXPLAIN, "Ce qu'elle a fait travailler", body, "Explique-moi ce que la séance « ${s.plan.name} » a fait travailler."),
-                AskIntent("session-redo", AskKind.ACTION, "Refaire cette séance", LiveCard.Prepared("Refaire « ${s.plan.name} »",
+                AskIntent("session-redo", AskKind.ACTION, "Refaire cette séance", LiveCard.Prepared("Refaire « ${com.programmesport.SessionTitlePresentation.title(s.plan.name)} »",
                     listOf("${s.plan.steps.size} étapes, $planned séries"), "Voir l'aperçu", AskAction.PreviewPlan(s.plan.id)), "Puis-je refaire la séance « ${s.plan.name} » bientôt ?"),
             ),
             s.actual.map { it.exercise }.distinct().take(4).map { Neighbour(w.exerciseFr(it), SelfNode.Exercise(it)) } +
@@ -321,7 +321,7 @@ object AskComposer {
                 AskIntent("set-fix", AskKind.ACTION, "Corriger cette série", LiveCard.Prepared("Corriger la série", listOf("Charge, répétitions ou temps"),
                     "Ouvrir le bilan", AskAction.Open(SelfNode.Session(s.id))), "Je crois que ma série de « $name » est mal saisie."),
             ),
-            listOf(Neighbour(name, SelfNode.Exercise(r.exercise)), Neighbour(s.plan.name, SelfNode.Session(s.id))), CopilotContext("activity", s.id))
+            listOf(Neighbour(name, SelfNode.Exercise(r.exercise)), Neighbour(com.programmesport.SessionTitlePresentation.title(s.plan.name), SelfNode.Session(s.id))), CopilotContext("activity", s.id))
     }
 
     // ── Activité, sortie ────────────────────────────────────────────────────────────────────────────────────────

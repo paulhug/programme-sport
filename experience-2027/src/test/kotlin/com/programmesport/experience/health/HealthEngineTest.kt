@@ -176,12 +176,12 @@ class HealthEngineTest {
         val prior = (1..30).map { BigDecimal(50 + it % 7) }
         val s = Unusual.of(BigDecimal(70), prior, spec)!!
         assertEquals(1, s.direction); assertEquals(30, s.beyond)
-        assertTrue(s.textFr.startsWith("Plus haute que vos 30 mesures précédentes"))
+        assertTrue(s.textFr.startsWith("Plus haute que tes 30 mesures précédentes"))
         assertTrue(s.textFr.contains("sans autre conclusion"))
         assertNull("une valeur ordinaire n'est pas signalée", Unusual.of(BigDecimal(53), prior, spec))
         assertNull("moins de dix mesures : rien à démontrer", Unusual.of(BigDecimal(90), prior.take(9), spec))
         val partial = Unusual.of(BigDecimal(55.5), (1..20).map { BigDecimal(if (it <= 19) 50 else 60) }, spec)!!
-        assertEquals("Plus haute que 19 de vos 20 mesures précédentes. Inhabituel pour vous, sans autre conclusion.", partial.textFr)
+        assertEquals("Plus haute que 19 de tes 20 mesures précédentes. Inhabituel pour toi, sans autre conclusion.", partial.textFr)
     }
 
     // ------------------------------------------------------------------ sommeil
@@ -199,10 +199,10 @@ class HealthEngineTest {
         // Nuits absentes : emplacements vides dans la tendance et la régularité.
         assertNull(scene.trend!!.slots.single { it.wakeDay == today.minusDays(4) }.nightId)
         assertNull(scene.regularity!!.slots.single { it.wakeDay == today.minusDays(4) }.bedX)
-        assertTrue(scene.limitsFr.first().contains("ne sont pas les mêmes grandeurs"))
+        assertTrue(scene.limitsFr.first().contains("ces durées restent distinctes"))
         assertNotNull(scene.regularity!!.bedSpreadFr)
         // Le score Samsung est attribué, jamais réinterprété.
-        assertTrue(scene.nights.mapNotNull { it.scoreFr }.all { it.contains("calculé par Samsung") })
+        assertTrue(scene.nights.mapNotNull { it.scoreFr }.all { it.contains("Score de sommeil Samsung") })
     }
 
     @Test fun noNightsIsAnHonestEmptyState() {

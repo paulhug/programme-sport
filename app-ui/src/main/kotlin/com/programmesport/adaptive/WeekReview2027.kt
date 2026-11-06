@@ -19,7 +19,7 @@ internal val LocalWeekReview = staticCompositionLocalOf<(() -> Unit)?> { null }
 
 @Composable internal fun WeekReviewEntry() {
     val open = LocalWeekReview.current ?: return
-    OutlinedButton(open, Modifier.fillMaxWidth().testTag("open-week-review")) { Text("Revue de semaine · faits et propositions") }
+    OutlinedButton(open, Modifier.fillMaxWidth().testTag("open-week-review")) { Text("Ma semaine") }
 }
 
 @Composable internal fun WeekReview2027(vm: AppModel, state: Snapshot, dismiss: () -> Unit,
@@ -34,7 +34,7 @@ internal val LocalWeekReview = staticCompositionLocalOf<(() -> Unit)?> { null }
             (it.value as CapabilityValue.WeekReview).report
         }
     }
-    FormDialog("Revue de semaine", dismiss) {
+    FormDialog("Ma semaine", dismiss) {
         val report = reading.value
         when {
             reading.error != null -> Text(requireNotNull(reading.error))
@@ -135,7 +135,7 @@ internal val LocalWeekReview = staticCompositionLocalOf<(() -> Unit)?> { null }
     report.facts.durationMissing?.let { Text("Durée absente pour $it activité(s).") }
     val sessions = state.sessions.filter { it.finished != null && it.started in report.facts.periodFrom until report.facts.periodUntil }
     sessions.forEach { session ->
-        Panel(session.plan.name) {
+        Panel(com.programmesport.SessionTitlePresentation.title(session.plan.name)) {
             Text("${state.activities.firstOrNull { it.id == session.id }?.let { weekActivityState(it.state) } ?: "Séance clôturée"} · ${date(requireNotNull(session.finished))}")
             if (session.actual.isEmpty()) Text("Aucune série réalisée enregistrée.")
             session.actual.forEach { actual ->

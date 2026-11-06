@@ -873,7 +873,7 @@ private fun SanteNightObject(env: SanteEnv, o: HomeObject.Night) {
         SanteOverline(HealthFamily.SLEEP.titleFr, HealthHues.of(HealthFamily.SLEEP))
         Text("${n.providedFr ?: "${n.windowDurationFr} · coucher–réveil"} · ${o.whenFr}", style = MaterialTheme.typography.titleLarge, maxLines=2, overflow=androidx.compose.ui.text.style.TextOverflow.Ellipsis)
         SanteNote(n.sourcesFr)
-        TextButton({ env.go(HealthNav.Place.Night(n.id, n.wakeDay)) }) { Text("Voir la nuit") }
+        TextButton({ env.go(HealthNav.Place.Family(HealthFamily.SLEEP)) }, Modifier.testTag("health-family-SLEEP")) { Text("Voir les nuits") }
     }
 }
 

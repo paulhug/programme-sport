@@ -272,7 +272,7 @@ internal suspend fun requestSamsungSyncPermissions(activity: android.app.Activit
         } catch(c: CancellationException) { throw c }
         catch(t: Throwable) {
             if(com.programmesport.ScreenFailures.fatal(t))throw t
-            localIssue="Copie des anciennes archives incomplète (HEALTH_LEGACY_COPY). Les originaux sont conservés et restent accessibles dans le lecteur direct."
+            localIssue="La copie des anciennes archives est incomplète. Consulte les originaux dans le détail des imports."
         }
         refresh()
         // Si l'archive existe mais que les 28 derniers jours sont vides, ouvrir directement

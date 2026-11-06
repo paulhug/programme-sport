@@ -52,7 +52,7 @@ fun SessionCorrections(vm: AppModel, session: Session, closed: Boolean = false) 
             SignatureSurface(SignatureTone.CALM) {
                 Overline("Ton réalisé")
                 Text("Corriger la séance", style = MaterialTheme.typography.headlineLarge)
-                Text(session.plan.name, style = MaterialTheme.typography.titleMedium)
+                Text(com.programmesport.SessionTitlePresentation.title(session.plan.name), style = MaterialTheme.typography.titleMedium)
                 Text("${session.actual.size} résultats enregistrés · ${session.corrections.size} corrections conservées",
                     style = MaterialTheme.typography.bodyMedium)
                 Text("Choisis la série à corriger. Son instant et ta position dans la séance restent conservés.",

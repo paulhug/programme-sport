@@ -109,6 +109,7 @@ class SamsungUpgradeJourneyTest {
     private fun click(text:String)=compose.onNodeWithText(text).performScrollTo().performClick()
     private fun navigate() {
         compose.awaitOrDump("Today 2027 ready",20000) { compose.todaySurfaceNodes().fetchSemanticsNodes().isNotEmpty() };compose.openProductDestination("sync")
+        click("Réglages avancés")
         click("Samsung Health")
     }
     private fun open() {
@@ -183,7 +184,7 @@ class SamsungUpgradeJourneyTest {
     }
     @Test fun failedLegacyCopyIsReportedButNewImportAndOriginalArchivesRemainAccessible() {
         SamsungUpgradeFixture.failMigration=true
-        open();waitFor("HEALTH_LEGACY_COPY")
+        open();waitFor("La copie des anciennes archives est incomplète.")
         click("Importer / choisir la période")
         compose.onNodeWithText("Lire toute la période").performScrollTo().assertIsEnabled()
         click("Détail des imports");waitFor("Archives confirmées (1)")
@@ -249,13 +250,13 @@ class SamsungUpgradeJourneyTest {
         compose.onAllNodesWithTag("samsung-episode-BIKE")[0].performScrollTo().performClick()
         waitFor("Enregistrements sources · 1") // Detail loads on Dispatchers.IO, outside Compose idling.
         click("Enregistrements sources · 1")
-        compose.onNodeWithText("Ouvrir le record source 1").assertExists()
+        compose.onNodeWithText("Ouvrir l’enregistrement 1").assertExists()
         backgroundAndUnlock()
-        waitFor("Ouvrir le record source 1")
+        waitFor("Ouvrir l’enregistrement 1")
         compose.activityRule.scenario.recreate()
         val controller=ViewModelProvider(compose.activity)[AppLockModel::class.java].controller
         compose.runOnIdle { controller.success(controller.begin(LockAction.UNLOCK)!!) }
-        waitFor("Ouvrir le record source 1")
+        waitFor("Ouvrir l’enregistrement 1")
         compose.onNodeWithText("Fermer").performClick()
         click("Sources et imports")
         compose.onNodeWithText("Du (AAAA-MM-JJ)").performScrollTo().assertTextContains(fixtureLocalDay)

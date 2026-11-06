@@ -213,9 +213,11 @@ class Health2027JourneyTest {
         data.confirm(EpisodeFixtures.put(data, originals).id, true)
         try {
             show(data)
-            waitTag("health-home-fine-heart"); tap("health-home-fine-heart")
+            waitTag("health-family-CARDIO"); tap("health-family-CARDIO")
+            waitTag("health-fine-heart_rate"); tap("health-fine-heart_rate")
             waitTag("health-metric-chart")
             tap("health-period-MONTH")
+            tap("health-metric-calculation")
             waitText("moyenne des mesures du jour · calcul", "un mois de mesures fines devient des jours calculés, dits comme tels")
             tap("health-find-max")
             readout().assertTextContains("100 bpm", substring = true).assertTextContains("2 mesures enregistrées", substring = true)
@@ -436,7 +438,7 @@ class Health2027JourneyTest {
             compose.runOnIdle { previous.action() }
             waitTag("health-sleep-trend-readout", "la nuit choisie sans geste est lue")
             compose.onNodeWithTag("health-sleep-trend-readout").assertTextContains("coucher–réveil 23:00 → 07:00 (8 h)", substring = true)
-            compose.onNodeWithTag("health-sleep-trend-readout").assertTextContains("aucune durée fournie", substring = true)
+            compose.onNodeWithTag("health-sleep-trend-readout").assertTextContains("durée de sommeil indisponible", substring = true)
             waitTag("health-sleep-regularity-readout", "la même nuit est choisie dans la régularité")
             compose.onNodeWithTag("health-sleep-regularity-readout").assertTextContains("coucher 23:00 · réveil 07:00", substring = true)
             compose.onNode(hasAnyAncestor(hasTestTag("health-sleep-trend-readout")) and hasText("Ouvrir")).performScrollTo().performClick()

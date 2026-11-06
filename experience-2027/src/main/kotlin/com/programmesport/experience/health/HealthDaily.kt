@@ -215,7 +215,7 @@ class DailyComposer(private val zone: ZoneId) {
 }
 
 /**
- * « Inhabituel pour vous » : seulement quand c'est démontrable par un comptage simple sur vos propres
+ * « Inhabituel pour toi » : seulement quand c'est démontrable par un comptage simple sur vos propres
  * mesures précédentes (au moins [MIN] valeurs, les [WINDOW] plus récentes). La phrase donne le compte ;
  * elle ne dit ni cause, ni gravité, ni norme.
  */
@@ -233,10 +233,10 @@ object Unusual {
         val above = recent.count { it > latest }
         val needed = kotlin.math.ceil(n * 0.9).toInt()
         return when {
-            below == n -> Statement(1, n, n, "${spec.higherWordFr.replaceFirstChar { it.uppercase() }} que vos $n $nounFr précédent${if (nounFr == "jours") "s" else "es"}. Inhabituel pour vous, sans autre conclusion.")
-            above == n -> Statement(-1, n, n, "${spec.lowerWordFr.replaceFirstChar { it.uppercase() }} que vos $n $nounFr précédent${if (nounFr == "jours") "s" else "es"}. Inhabituel pour vous, sans autre conclusion.")
-            below >= needed -> Statement(1, below, n, "${spec.higherWordFr.replaceFirstChar { it.uppercase() }} que $below de vos $n $nounFr précédent${if (nounFr == "jours") "s" else "es"}. Inhabituel pour vous, sans autre conclusion.")
-            above >= needed -> Statement(-1, above, n, "${spec.lowerWordFr.replaceFirstChar { it.uppercase() }} que $above de vos $n $nounFr précédent${if (nounFr == "jours") "s" else "es"}. Inhabituel pour vous, sans autre conclusion.")
+            below == n -> Statement(1, n, n, "${spec.higherWordFr.replaceFirstChar { it.uppercase() }} que tes $n $nounFr précédent${if (nounFr == "jours") "s" else "es"}. Inhabituel pour toi, sans autre conclusion.")
+            above == n -> Statement(-1, n, n, "${spec.lowerWordFr.replaceFirstChar { it.uppercase() }} que tes $n $nounFr précédent${if (nounFr == "jours") "s" else "es"}. Inhabituel pour toi, sans autre conclusion.")
+            below >= needed -> Statement(1, below, n, "${spec.higherWordFr.replaceFirstChar { it.uppercase() }} que $below de tes $n $nounFr précédent${if (nounFr == "jours") "s" else "es"}. Inhabituel pour toi, sans autre conclusion.")
+            above >= needed -> Statement(-1, above, n, "${spec.lowerWordFr.replaceFirstChar { it.uppercase() }} que $above de tes $n $nounFr précédent${if (nounFr == "jours") "s" else "es"}. Inhabituel pour toi, sans autre conclusion.")
             else -> null
         }
     }

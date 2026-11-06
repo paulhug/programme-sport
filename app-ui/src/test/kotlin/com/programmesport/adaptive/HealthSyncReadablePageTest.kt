@@ -60,6 +60,7 @@ class HealthSyncReadablePageTest {
         compose.onNodeWithText("Comment c’est calculé").performScrollTo().performClick()
         compose.onNodeWithText("Tes données de santé restent sur ce téléphone.").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("Arrêter : trois choses différentes").assertDoesNotExist()
+        compose.onNodeWithText("Comment c’est calculé").performScrollTo().performClick()
         // Requested visual recipe, SYNTHETIC JVM only. No device/permission or imported-data claim.
         System.getenv("D57_CAPTURES_DIR")?.takeIf { it.isNotBlank() }?.let { directory ->
             val out = File(directory).also { it.mkdirs() }

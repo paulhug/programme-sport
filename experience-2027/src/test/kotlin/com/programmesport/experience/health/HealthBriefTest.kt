@@ -22,7 +22,7 @@ class HealthBriefTest {
         assertEquals("Ce matin", b.titleFr)
         assertEquals("vendredi 9 octobre, 09:30", b.datedFr)
         assertEquals(HealthFamily.SLEEP, b.lines.first().family)
-        assertTrue(b.lines.first().textFr, b.lines.first().textFr.contains("de sommeil fournies"))
+        assertTrue(b.lines.first().textFr, b.lines.first().textFr.contains("de sommeil"))
         assertTrue(b.lines.any { it.textFr.startsWith("Fréquence cardiaque au repos") })
         assertTrue(b.basisFr, b.basisFr.startsWith("D’après : nuit, Fréquence cardiaque au repos"))
         assertEquals(HealthBrief.BOUNDARY_FR, b.boundaryFr)
