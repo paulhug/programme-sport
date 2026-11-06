@@ -23,6 +23,60 @@ import org.robolectric.annotation.Config
 class StoryRefreshChoiceTest {
     @get:Rule val compose=createComposeRule()
 
+    @Test fun recordsScrollAndOpenHistorySurviveRefreshWithFreshFactsButResetWhenLeavingRecords() {
+        val now=1_794_000_000_000L
+        val activities=listOf("run","walk","bike").flatMapIndexed { family,sport ->
+            (0..11).map { mark ->
+                val at=now-(family+11-mark)*86_400_000L
+                Activity("$sport-$mark",sport,at,"UTC",duration=3600,distanceM=(mark+1)*1000.0,
+                    sources=listOf(Source(Origin.MEASURED,"Synthetic",at=at)))
+            }
+        }
+        val previousTop=activities.single {it.id=="bike-11"}
+        val initial=SelfWorld(now=now,zone=ZoneId.of("UTC"),activities=activities)
+        val refreshed=initial.copy(now=now+60_000,activities=activities.filterNot {it.id==previousTop.id}+
+            previousTop.copy(id="fresh-bike-top",distanceM=14000.0))
+        val world=mutableStateOf<SelfWorld?>(initial)
+        val acted=mutableListOf<AskAction>()
+        compose.setContent { MaterialTheme(colorScheme=sportColors(false)) {
+            Story2027(world.value,emptyMap(),null,{ acted+=it },{})
+        } }
+        compose.onNodeWithTag("story-view-records").performClick()
+        fun wall()=compose.onNodeWithTag("records-wall")
+        fun awaitWall()=compose.waitUntil(10_000) {
+            compose.onAllNodesWithTag("records-wall").fetchSemanticsNodes().isNotEmpty()
+        }
+        fun position()=wall().fetchSemanticsNode().config[SemanticsProperties.VerticalScrollAxisRange].value()
+        fun reference()=compose.onNodeWithText("première référence",substring=true,useUnmergedTree=true)
+        awaitWall()
+        wall().performScrollToNode(hasTestTag("record-dist-BIKE"))
+        compose.onNodeWithTag("record-history-toggle-dist-BIKE",useUnmergedTree=true).performScrollTo().performClick()
+        reference().performScrollTo().assertIsDisplayed()
+        val beforePosition=position()
+        val beforeTop=reference().fetchSemanticsNode().boundsInRoot.top
+        assertTrue("A lower record must really have been scrolled to",beforePosition>1f)
+        compose.runOnIdle { world.value=null }
+        compose.onNodeWithTag("story-loading").assertExists()
+        wall().assertDoesNotExist()
+        compose.runOnIdle { world.value=refreshed }
+        awaitWall()
+        // No scrolling or reveal helper after refresh: this must be the preserved viewport.
+        assertEquals("Records viewport jumped during the refresh",beforePosition.toDouble(),position().toDouble(),2.0)
+        reference().assertIsDisplayed()
+        assertEquals(beforeTop.toDouble(),reference().fetchSemanticsNode().boundsInRoot.top.toDouble(),2.0)
+        val record=compose.onNodeWithTag("record-dist-BIKE",useUnmergedTree=true)
+        record.assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription,"Historique ouvert"))
+        compose.onNodeWithTag("record-value-dist-BIKE",useUnmergedTree=true).assertTextEquals("14")
+        val sourceAction=record.fetchSemanticsNode().config[SemanticsActions.CustomActions].single {it.label=="Ouvrir la source"}
+        compose.runOnIdle {assertTrue(sourceAction.action())}
+        assertEquals(listOf(AskAction.Open(SelfNode.Activity("fresh-bike-top"))),acted)
+        compose.onNodeWithTag("story-view-gallery").performClick()
+        compose.onNodeWithTag("story-view-records").performClick()
+        awaitWall()
+        assertEquals(0.0,position().toDouble(),0.0)
+        compose.onNodeWithTag("records-rule").assertIsDisplayed()
+    }
+
     @Test fun openRecordHistorySurvivesRefreshWithFreshValuesAndSourceButResetsOnLeavingRecords() {
         val now=1_794_000_000_000L
         fun run(id:String,at:Long,distance:Double)=Activity(id,"run",at,"UTC",duration=3600,distanceM=distance,

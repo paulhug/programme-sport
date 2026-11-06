@@ -25,6 +25,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -113,6 +114,7 @@ internal fun Story2027(world: SelfWorld?, exercises: Map<String, Exercise>, live
     var galleryOnlyRecords by rememberSaveable(view) { mutableStateOf(false) }
     // Retain only the opened IDs while readings change; leaving the view clears them.
     var recordHistoryIds by rememberSaveable(view) { mutableStateOf(emptyList<String>()) }
+    val recordsListState = rememberSaveable(view, saver = LazyListState.Saver) { LazyListState() }
     // Key the state slot with equality, without hashing the complete journal into a movable group.
     // A changed world owns a fresh empty slot immediately; cancelled work retains only its old slot.
     var data by remember(world, preparedBook, bookPreparedByHost) { mutableStateOf<StoryData?>(null) }
@@ -148,7 +150,7 @@ internal fun Story2027(world: SelfWorld?, exercises: Map<String, Exercise>, live
                 Text("Lecture de ton histoire…", Modifier.testTag("story-loading"))
             }
             view == "gallery" -> Gallery2027(d, openRecap, galleryOnlyRecords) { galleryOnlyRecords = it }
-            view == "records" -> RecordsWall2027(d, act, openRecap, recordHistoryIds) { id ->
+            view == "records" -> RecordsWall2027(d, act, openRecap, recordHistoryIds, recordsListState) { id ->
                 recordHistoryIds = if (id in recordHistoryIds) recordHistoryIds.filterNot { it == id } else recordHistoryIds + id
             }
             view == "glance" -> Glance2027(remember(world, live) { Glance.snapshot(world, live) })
@@ -525,9 +527,9 @@ private fun ShareSheet(c: Chapter, dismiss: () -> Unit) {
  */
 @Composable
 private fun RecordsWall2027(d: StoryData, act: (AskAction) -> Unit, openRecap: (String) -> Unit,
-    historyIds: List<String>, toggleHistory: (String) -> Unit) {
+    historyIds: List<String>, listState: LazyListState, toggleHistory: (String) -> Unit) {
     val wall = d.wall
-    LazyColumn(Modifier.fillMaxSize().testTag("records-wall"), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 120.dp),
+    LazyColumn(Modifier.fillMaxSize().testTag("records-wall"), state = listState, contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 120.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)) {
         item {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
