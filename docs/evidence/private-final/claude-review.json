@@ -17,7 +17,7 @@
   },
   "review_body_sha256": "576b55b24f0767bd87b53ae95661132fd521bbcbef064ecfca88d6687d2d5821",
   "approval_excerpt": "visa final V1 sur `72192b95` : accordé sous trois conditions",
-  "note": "D-56 reçu authentiquement : visa accordé sous trois conditions ordonnées. Aucune condition non observée n’est déclarée acquise ; le visa n’est pas encore définitif. Le commentaire original et le document Claude sont conservés sans réécriture. Le garde historique de signature continue de refuser ce statut conditionnel ; clarification technique demandée dans PR285/6690893828.",
+  "note": "D-56 authentique, admission de construction de Preview de recette seulement. La condition 1 est exécutée : Full local 6621 cas, 6618 PASS et trois FAIL bruts, sans erreur, skip, interruption ni inachevé. Ces trois seules attentes de panneau D51 sont annulées par D51bis (DIRECTION, d94701ea) ; elles ne sont pas des échecs fonctionnels V1 et ne sont pas transformées en PASS. Le parseur canonique refuse ce Full, aucun résumé vert n’existe. Les conditions Preview réelle/restauration du journal et recette propriétaire de 20 minutes restent PENDING ; aucun visa définitif n’est déclaré.",
   "decision_document": {
     "commit": "bbd649d3a0f0e490e65f7a5db61b6fd0effc7217",
     "path": "docs/VISA-FINAL-CLAUDE-V1.md",
@@ -26,7 +26,123 @@
   "delivery_conditions": [
     {
       "condition": "full_once_on_reviewed_source",
-      "status": "RUNNING"
+      "status": "PASSED",
+      "evidence": {
+        "origin": "local",
+        "scope": "full",
+        "sourceCommit": "72192b951a17f6c86569715feb5cdf235a566bbc",
+        "sourceDirty": false,
+        "sdkMode": "withoutSamsung",
+        "runId": null,
+        "runAttempt": null,
+        "tests": 6621,
+        "modules": {
+          "domain-model": {
+            "tests": 121,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "engine-core": {
+            "tests": 2606,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "content": {
+            "tests": 6,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "experience-2027": {
+            "tests": 634,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "exercise-visual-2027": {
+            "tests": 178,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "editorial-2027": {
+            "tests": 40,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "connectors": {
+            "tests": 214,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "data-local": {
+            "tests": 46,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "app-ui": {
+            "tests": 2776,
+            "failures": 3,
+            "errors": 0,
+            "skipped": 0
+          }
+        },
+        "observation": {
+          "scope": "full",
+          "gateComplete": false,
+          "sourceCommit": null,
+          "runId": null,
+          "runAttempt": null,
+          "elapsedSeconds": 3176.108,
+          "exitCode": 1,
+          "cause": "assertion-failure",
+          "interruption": null,
+          "lastTask": ":app-ui:testDebugUnitTest",
+          "firstFailure": {
+            "kind": "end",
+            "test": "com.programmesport.adaptive.BenchmarkHealthAccessibilityJourneyTest#ambiguousCoursesLeaveManualResultReachableAndPreservedAtLargeDark360",
+            "result": "FAILURE",
+            "exceptions": [
+              "java.lang.AssertionError"
+            ],
+            "task": ":app-ui:testDebugUnitTest",
+            "time": 1793986724663
+          },
+          "lastEvent": {
+            "kind": "end",
+            "test": "com.programmesport.adaptive.WorkoutTemplateRemovalJourneyTest#changedTemplateIsNotDeletedByAnOlderConfirmationAndFreshRemovalRemainsUndoable",
+            "result": "SUCCESS",
+            "exceptions": [],
+            "task": ":app-ui:testDebugUnitTest",
+            "time": 1793988593058
+          },
+          "unfinishedTests": [],
+          "note": "Partial observation only; existing JUnit files are not rewritten."
+        },
+        "rawSha256": {
+          "observation": "5ade81e281bb83af3caf87d33e8e641128f0babf833d9050561a85c9c689ceef",
+          "log": "c308c61ad4ab7cf8a7013e8c61ff22eef23b6970e67adda2ce1bfe47c31824f5"
+        },
+        "nonblockingFailures": [
+          {
+            "test": "com.programmesport.adaptive.BenchmarkHealthAccessibilityJourneyTest#ambiguousCoursesLeaveManualResultReachableAndPreservedAtLargeDark360",
+            "classification": "cancelled_D51_test_expectation"
+          },
+          {
+            "test": "com.programmesport.adaptive.BenchmarkHealthJourneyTest#lateMeasuresRequireAnExplicitUseAndNeverReplaceManualOrCorrectedInput",
+            "classification": "cancelled_D51_test_expectation"
+          },
+          {
+            "test": "com.programmesport.adaptive.BenchmarkHealthPersistenceJourneyTest#explicitlyConfirmedFractionalHealthDistanceSurvivesRealJournalCloseAndReopen",
+            "classification": "cancelled_D51_test_expectation"
+          }
+        ]
+      }
     },
     {
       "condition": "preview_avd_s21_and_d20_journal_restore",
