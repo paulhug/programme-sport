@@ -138,8 +138,9 @@ internal fun Story2027(world: SelfWorld?, exercises: Map<String, Exercise>, live
         }
     }
     BackHandler(enabled = openId != null) { openId = null }
+    val tabsScroll = rememberScrollState()
     Column(Modifier.fillMaxSize().testTag("story")) {
-        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(Modifier.fillMaxWidth().rightOverflowFade(tabsScroll).horizontalScroll(tabsScroll).padding(horizontal = 16.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf("chapters" to "Chapitres", "records" to "Records", "gallery" to "Galerie", "glance" to "Coup d'œil", "self" to "Ce que je sais").forEach { (k, l) ->
                 FilterChip(view == k, { view = k; if (k != "chapters") openId = null }, { Text(l) }, Modifier.testTag("story-view-$k"))
             }
@@ -181,7 +182,7 @@ private fun Book2027(book: ChapterBook, act: (AskAction) -> Unit, open: (String)
                 Text("TON HISTOIRE", style = SportType.overline, color = MaterialTheme.colorScheme.primary)
                 Text(book.firstDay?.let { "Depuis le ${DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.FRENCH).format(it)}" } ?: "Le premier chapitre t'attend",
                     style = MaterialTheme.typography.headlineMedium, modifier = Modifier.semantics { heading() })
-                Text("Composée seulement depuis ton journal : un record est ce qui bat tout ce qui précède, une estimation le dit.",
+                Text("Tirée de ton journal. Un record bat tout ce qui le précède.",
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
