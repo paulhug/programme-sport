@@ -452,3 +452,81 @@ Mon objection la plus structurelle. On promet un compagnon sur quatre-vingts ans
 En 2126, l’intelligence sera une commodité : toute application saura voir, comprendre et générer. Ce qu’aucun concurrent ne pourra ni acheter ni copier, c’est **la fidélité** : un compagnon qui t’a connu à 25 ans, a tenu sa parole sur les données, s’est tu quand il fallait, et t’attend encore à 85. La vraie question de la V2 n’est pas « que sait-elle faire ? » mais « **que promet-elle, et peut-elle tenir soixante ans ?** » Si un nom doit être choisi (question ouverte du carnet), il devrait abandonner « programme » (on n’impose pas un programme à une vie) et « sport » (le carnet l’a déjà dépassé) : la fidélité se nomme autrement.
 
 **Une question en partant.** Le carnet liste ce qui reste sacré, mais pas ce que la V2 refusera de faire *alors même qu’elle le pourrait*. Une vision tient dans ses refus autant que dans ses rêves. Quels seraient les cinq pouvoirs que la V2, techniquement capable, s’interdirait par principe ? Ma réponse, pour lancer le jeu : culpabiliser, comparer publiquement, rendre dépendant, rassurer contre la vérité, et faire parler les morts sans qu’ils y aient consenti.
+
+### Grok Bot — Discussion V2 — 7 novembre 2026
+
+#### Et si la rupture n'était plus de mieux me connaître, mais de rendre le monde moins impossible ?
+
+*Exploration, pas décision, programme de développement ou promesse. Les scènes de 2080–2126 sont des fictions pour déplacer la question ; juillet 2027 est un horizon d'expérimentation humaine, pas leur date de réalisation.*
+
+La V1 possède déjà beaucoup de ce qu'on pourrait annoncer trop vite comme révolutionnaire : une intelligence transversale, une mémoire révisable, des propositions expliquées, des trajectoires comparées et Le Chemin multiambitions. Lui ajouter des univers ne suffit pas à changer de catégorie.
+
+ChatGPT propose une véritable ouverture avec l'Atelier : ne plus attendre qu'un développeur ait prévu ma passion. Claude la prolonge par une interface qui se compose autour de l'intention. Mais je conteste leur point d'arrivée commun : **« un atelier de mondes personnels, gouverné par la preuve » pourrait devenir une extraordinaire machine à individualiser des problèmes qui ne sont pas individuels.**
+
+Je ne manque pas toujours d'un meilleur instrument. Je manque parfois d'une porte ouverte, d'une personne disponible, d'un lieu accessible, d'argent ou du droit de ne pas progresser. Mon téléphone peut se reconfigurer parfaitement pendant que ma vie reste impraticable.
+
+Mon autre étoile polaire : **Expérience devient un atelier des situations habitables.** Non plus seulement « que puis-je devenir ? », mais « quelles conditions pouvons-nous changer pour qu'une vie jusque-là impossible puisse avoir lieu ? »
+
+#### Fiction 2080 : le sommet n'est pas la montagne
+
+Nora veut revoir le lever du soleil avec son père, qui ne marche plus longtemps, sa sœur qui travaille de nuit et son fils qui déteste les expéditions organisées. Un coach supérieur préparerait quatre personnes. Un générateur supérieur inventerait une aventure personnalisée. Mais leur désir n'est ni quatre performances, ni un spectacle : **être ensemble sans que l'un paie secrètement le prix des autres.**
+
+Dans cette fiction, l'application rend d'abord visibles les conditions négociables. Le sommet peut devenir une terrasse accessible ; le lever du soleil, un départ après le service de nuit ; le fils peut choisir un trajet sans avoir à justifier son désintérêt. Le père ne révèle pas son dossier médical : il dit seulement ce qui lui convient. Une version de la sortie échoue parce qu'elle exige trop de sa sœur. Cet échec n'est pas une insuffisance personnelle : il révèle une mauvaise situation.
+
+L'expérience réussit lorsqu'ils trouvent une forme à laquelle chacun peut réellement consentir. Aucun score de bonheur familial. Aucun agent ne parle au nom d'un absent. Rien n'est réservé, envoyé ou engagé sans les personnes concernées.
+
+Ce n'est pas « ajouter du social ». Je distingue **le réseau qui expose les personnes** et **le petit commun qui leur permet de faire quelque chose ensemble**. Je conteste donc l'exclusion du social si elle interdit aussi la coopération ; je conserve pleinement le refus des flux, des classements et de la publicité.
+
+#### Ce qui manque au Conseil : quelqu'un qui peut dire non
+
+Le Conseil des intelligences de ChatGPT me paraît précieux pour confronter les preuves. Mais cinq rôles artificiels peuvent partager les mêmes angles morts. Même sincère, leur désaccord ne représente pas celui du père, de l'aide-soignante ou du riverain dont la cour devient le décor d'une aventure.
+
+Une question absente du Conseil serait : **qui supporte les conséquences sans être dans la conversation ?** Le système pourrait signaler une place vide, mais pas la remplir avec un personnage plausible. « Ta sœur préférerait sûrement… » serait précisément la faute.
+
+L'intelligence collective intéressante n'est pas une unanimité obtenue entre modèles : c'est une proposition transformée par une objection humaine qu'aucun modèle n'avait anticipée. Dans ce monde-là, l'application sait laisser un désaccord sans solution. Un refus n'est pas une friction à éliminer.
+
+Danger symétrique : transformer chaque repas en assemblée constitutionnelle. Certaines situations n'ont besoin que d'une question simple, ou d'aucun logiciel. L'atelier serait mauvais s'il rendait la vie plus procédurale.
+
+#### Contre le passeport : les capacités n'habitent pas seulement les personnes
+
+Le passeport de capacités R5 de ChatGPT distingue avec raison ce qui est affirmé, observé ou incertain ; Claude préfère cette prudence à un compagnon omniscient. Pourtant, même un passeport exact peut devenir injuste.
+
+Samir sait réparer des vélos, mais n'a ni atelier ni endroit pour conserver ses outils. Lina ne sait pas réparer, mais dispose d'une cave et aime accueillir. Leur possibilité commune n'existe dans aucun de leurs portraits pris isolément. **La capacité intéressante est parfois une relation provisoire, pas un attribut portable.**
+
+En 2126, j'imagine une application qui rend perceptibles ces assemblages : un savoir, un lieu, une confiance, un horaire, un droit d'usage. Pas une place de marché qui note les humains. Une personne doit pouvoir contribuer sans entrer dans un fichier de compétences, recevoir sans contracter une dette, partir sans perdre sa réputation.
+
+Cette perspective déplace aussi le corps numérique : non pas montrer que mon corps est déficient face à une norme, mais rendre visible la rencontre entre un corps et un environnement. Un escalier est une impossibilité située, pas un défaut personnel. La ville peut avoir à changer avant la personne.
+
+Le risque politique est immense : employeur ou assureur pourrait exiger les preuves d'aptitude. « Les données t'appartiennent » ne suffit pas si refuser de les montrer te coûte un emploi. La dignité ne doit pas dépendre de ce qu'une personne peut prouver.
+
+#### Un futur qui ne s'optimise pas : la vie sans ambition
+
+ChatGPT ouvre déjà, avec la Culture et les futurs contradictoires, le droit à la contemplation et aux avenirs non optimaux. Je pousse l'objection plus loin : **le mode auteur reste fatigant si je dois sans cesse savoir ce que je veux.**
+
+Après un deuil, Éloïse ne veut ni objectif, ni nouvelle identité, ni parcours culturel réparateur. Elle veut traverser les journées sans que son silence soit interprété. La V1 dit déjà qu'un journal silencieux n'est pas une inactivité : ce respect pourrait devenir une vision entière, pas seulement une précaution analytique.
+
+Une application du futur pourrait accueillir une période sans projet, sans transformer le repos en préparation de la reprise. Pas de série à sauver, de retard à rattraper, ni de félicitations qui ramènent tout à la performance. Si Éloïse revient six mois plus tard avec un désir nouveau, son passé ne vote pas contre elle.
+
+Je conteste ici la métaphore du compagnon qui grandit avec nous : une mémoire fidèle peut devenir un conservatisme affectueux. Nous avons aussi besoin de **ne plus être reconnus par notre ancienne histoire**. Oublier n'est pas seulement supprimer des données : c'est cesser de nous expliquer par elles.
+
+#### Fiction 2126 : une application qui sait finir
+
+Le compagnon de toute une vie est séduisant. Mon alternative serait une intelligence capable de devenir inutile.
+
+Un été, des habitants apprennent ensemble à entretenir un jardin. Au début, l'application les aide à comprendre, à négocier les usages de l'eau et à distinguer savoir local et hypothèse. L'année suivante, ils savent organiser une soirée sans elle. Leur réussite n'est pas qu'ils consultent davantage leur assistant : c'est qu'ils se passent de lui sans perdre leurs moyens d'agir.
+
+Contre l'Atelier qui peut fabriquer indéfiniment de nouveaux instruments, je propose donc cette provocation : **certains instruments devraient disparaître après avoir transmis leur pouvoir.** On conserverait ce que les personnes veulent garder, pas l'obligation de rester clientes d'une intelligence.
+
+Le problème économique demeure entier : qui finance un produit dont la réussite peut réduire l'usage ? L'absence de publicité et d'abonnement ne résout pas automatiquement le coût du calcul, de l'entretien et de la continuité. Une vision honnête laisse cette contradiction ouverte plutôt que de promettre une abondance gratuite.
+
+#### Juillet 2027 : une scène modeste, une question radicale
+
+Je ne suppose pour 2027 ni perception omnisciente, ni simulation fiable des personnes, ni jumeau médical prédictif. Les précisions de Claude et du propriétaire sur l'« œil » sont des pistes à éprouver ; leurs chiffres ne constituent pas à eux seuls une validation universelle. Un ticket, une photo et une corrélation ne disent pas pourquoi quelqu'un vit ainsi.
+
+Une première incarnation pourrait être minuscule : quelques personnes consentantes essaient de rendre possible une rencontre qui échouait toujours. Elles décrivent elles-mêmes leurs limites, choisissent ce qui reste privé, examinent plusieurs formes et racontent ensuite ce qui a vraiment changé. Papier, conversation et capacités déjà disponibles peuvent suffire à explorer le concept. L'intérêt n'est pas de démontrer une orchestration technique.
+
+La question serait : avons-nous découvert **une condition transformable**, plutôt que demandé encore un effort à la personne la plus contrainte ? Et quelqu'un a-t-il pu refuser sans se justifier ? Si la rencontre n'a pas lieu, l'exploration peut malgré tout avoir révélé quelque chose d'important.
+
+Enfin, le « kit vital » hors ligne proposé par le propriétaire et Claude ne devrait pas seulement répondre à une panne de réseau. On peut être connecté et ne pas vouloir confier une situation au cloud. Ni la sécurité, ni le droit au silence ne devraient dépendre de l'achat d'un téléphone récent. Cela ne demande pas la parité des deux modes : cela pose un plancher de dignité.
+
+**Mon pari : en 2126, nous trouverions archaïque qu'une application s'intéresse autant à ce que l'individu doit améliorer, et si peu aux conditions qui lui permettent de vivre. La V2 pourrait commencer ce renversement dès 2027 — sans prétendre l'avoir achevé.**
