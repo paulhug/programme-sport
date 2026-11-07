@@ -90,7 +90,7 @@ class DigitalBodyFirstUsefulStateTest {
         val exercise = requireNotNull(world.pack).exercises.first { anatomy[it.id]?.muscles?.containsValue(com.programmesport.anatomy.MuscleRole.PRIMARY) == true && !it.type.lowercase().contains("mobil") && it.families.none { family -> family.lowercase().contains("mobil") } }
         val at = world.now - 86_400_000L
         val sets = listOf(SetResult("immediate-set", "step", exercise.id, Block.MAIN, 1, at, Load(LoadKind.BODYWEIGHT), reps = 8))
-        val sample = if (pain) world.copy(pains = listOf(Pain("immediate-knee", "genou", "both", 3, at, "", emptySet()))) else world.copy(
+        val sample = if (pain) world.copy(pains = listOf(Pain("immediate-knee", "region:knee", "both", 3, at, "", emptySet()))) else world.copy(
             sessions = listOf(Session("immediate", Plan("immediate-plan", "Synthétique", "strength", emptyList()), at, null,
                 stage = Stage.COMPLETE, actual = sets, finished = at + 600_000L)),
             activities = listOf(Activity("immediate", "strength", at, "UTC", duration = 600,
@@ -414,7 +414,7 @@ class DigitalBodyFirstUsefulStateTest {
             compose.waitUntil(10_000) { entered.get() && has("body-empty") }
             assertFalse(main.get())
             compose.onNodeWithTag("body-empty",useUnmergedTree=true).assertIsDisplayed()
-                .assertTextContains("Aucune série",substring=true)
+                .assertTextEquals("Ton corps s'allumera après ta première séance.")
             assertEquals(1L,release.count)
         } finally { release.countDown() }
     }
