@@ -121,9 +121,12 @@ internal fun RoutePlannerScreen(
     val mapControls = remember { OutdoorMapControls() }
     var plannerOpen by rememberSaveable { mutableStateOf(false) }
     var searchOpen by rememberSaveable { mutableStateOf(false) }
+    // A searched place is a camera destination, never an implicitly retained departure.
+    var focusedSearchPlace by remember {mutableStateOf<PlaceResult?>(null)}
+    var searchCenterRequest by remember {mutableStateOf<Pair<Long,GeoPoint>?>(null)}
     var outdoorSheet by rememberSaveable { mutableStateOf(OutdoorSheet.HALF) }
     LaunchedEffect(state.selected?.id) {
-        if (state.selected != null) { plannerOpen=true; outdoorSheet=OutdoorSheet.PEEK }
+        if (state.selected != null) { focusedSearchPlace=null; plannerOpen=true; outdoorSheet=OutdoorSheet.PEEK }
     }
     var trackingRoute by remember(state.selected?.id) { mutableStateOf(false) }
     var showingOuting by remember(state.selected?.id) { mutableStateOf(false) }
@@ -364,6 +367,31 @@ internal fun RoutePlannerScreen(
         plannerOpen = true
         outdoorSheet = OutdoorSheet.HALF
         if (placingDeparture) uiScope.launch { pageScroll.animateScrollTo(0) }
+    }
+    fun useSearchedPlace(place:PlaceResult,arrival:Boolean=false,manual:Boolean=false) {
+        focusedSearchPlace=null
+        searchingVenue=false
+        searchingStop=if(arrival) stops.size else null
+        editingStopId=null
+        if(arrival) shape=if(stops.isEmpty()) "POINT_TO_POINT" else "ORDERED"
+        pendingIndex=state.places.indexOf(place)
+        suggestions=false
+        placeLookup=false
+        if(!manual && com.programmesport.experience.outdoor.PlaceAdmission.providerPointConfirmable(place)) {
+            choose(place.point,place.label)
+        } else {
+            // A city/extent can frame the map, but only a deliberate map point can
+            // become a precise departure or stage through the existing confirmation.
+            pickOnMap=true
+            plannerOpen=false
+        }
+    }
+    LaunchedEffect(searchCenterRequest,cameraRead.value) {
+        val request=searchCenterRequest ?: return@LaunchedEffect
+        if(cameraRead.value==null) return@LaunchedEffect
+        // NativeMap binds its controls during this frame; retain early selections until ready.
+        withFrameNanos { }
+        mapControls.centerOn(request.second)
     }
     LaunchedEffect(query,suggestions,searchAround,searchingStop,searchingVenue) {
         if(suggestions && query.trim().length in 3..200) {
@@ -1375,7 +1403,7 @@ internal fun RoutePlannerScreen(
             OutdoorMap2027(
                 map={m,padding -> retainedMap(m, true, padding)},
                 backLabelFr=returnLabel, onBack=onBack,
-                onSearch={searchOpen=true;placeLookup=true;suggestions=true},
+                onSearch={focusedSearchPlace=null;searchOpen=true;placeLookup=true;suggestions=true},
                 onLayers={mapControls.options=true},
                 gps=gps,
                 onLocate={
@@ -1388,14 +1416,28 @@ internal fun RoutePlannerScreen(
                 bearing=mapControls.bearing, onResetNorth={mapControls.resetNorth()},
                 onZoomIn={mapControls.zoomIn()}, onZoomOut={mapControls.zoomOut()},
                 tracking=mapControls.following,
-                onPrimary={if(usableSelection!=null || outingActive || trackingRoute) enterOuting() else {plannerOpen=true;outdoorSheet=OutdoorSheet.HALF}},
+                onPrimary={focusedSearchPlace=null;if(usableSelection!=null || outingActive || trackingRoute) enterOuting() else {plannerOpen=true;outdoorSheet=OutdoorSheet.HALF}},
                 primaryFr=if(pickOnMap) null else if(usableSelection!=null || outingActive || trackingRoute) startEntry.labelFr else "Tracer un parcours",
                 secondaryFr=if(pickOnMap) null else if(usableSelection!=null || outingActive || trackingRoute) "Tracer un parcours" else startEntry.labelFr,
-                onSecondary={if(usableSelection!=null || outingActive || trackingRoute) {plannerOpen=true;outdoorSheet=OutdoorSheet.HALF} else enterOuting()},
-                notice=if(pickOnMap) ({
-                    if(pickOnMap) OutdoorNotice2027("Touche la carte pour placer le point", "Annuler", {pickOnMap=false;pendingIndex=-1;searchingStop=null;editingStopId=null;searchingVenue=false;placeLookup=false;query="";plannerOpen=true})
-                    else OutdoorNotice2027("Fond de carte en ligne désactivé", "Réactiver", {online=true})
-                }) else null,
+                onSecondary={focusedSearchPlace=null;if(usableSelection!=null || outingActive || trackingRoute) {plannerOpen=true;outdoorSheet=OutdoorSheet.HALF} else enterOuting()},
+                notice=when {
+                    pickOnMap -> ({
+                        OutdoorNotice2027("Touche la carte pour placer le point", "Annuler", {pickOnMap=false;pendingIndex=-1;searchingStop=null;editingStopId=null;searchingVenue=false;placeLookup=false;query="";plannerOpen=true})
+                    })
+                    focusedSearchPlace!=null -> ({
+                        focusedSearchPlace?.let {place -> Card(Modifier.fillMaxWidth().testTag("outdoor-search-place")) {
+                            Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(4.dp)) {
+                                Text(place.label,style=MaterialTheme.typography.titleSmall)
+                                FlowRow(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                                    TextButton({useSearchedPlace(place,manual=true)},Modifier.testTag("outdoor-search-place-point")) {Text("Placer un point")}
+                                    TextButton({useSearchedPlace(place,arrival=true)},Modifier.testTag("outdoor-search-place-route")) {Text("Itinéraire jusqu’ici")}
+                                    TextButton({useSearchedPlace(place)},Modifier.testTag("outdoor-search-place-start")) {Text("Partir d’ici")}
+                                }
+                            }
+                        } }
+                    })
+                    else -> null
+                },
                 panel=if(plannerOpen) OutdoorPanel2027(outdoorSheet, {outdoorSheet=it},
                     header={OutdoorPanelTitle2027(state.selected?.name ?: "Tracer un parcours", {plannerOpen=false})},
                     body={PlannerBody()},
@@ -1405,12 +1447,19 @@ internal fun RoutePlannerScreen(
                     }},
                     onDismiss={plannerOpen=false}, scrollState=pageScroll,actionsWhenPeek=true) else null,
             )
-            if(searchOpen) OutdoorSearchOverlay2027(query, {query=it;pendingIndex=-1},
-                state.places.mapIndexed { i,p -> PlaceResult2027(i.toString(),p.label,null,null) },
-                onPick={hit -> pendingIndex=hit.id.toInt();searchOpen=false;plannerOpen=true;outdoorSheet=OutdoorSheet.FULL},
-                onClose={searchOpen=false},
-                statusFr=if(state.loading) "Recherche…" else state.error,
-            )
+            if(searchOpen) {
+                val searchPlaces=state.places.toList()
+                OutdoorSearchOverlay2027(query, {query=it;pendingIndex=-1},
+                    searchPlaces.mapIndexed { i,p -> PlaceResult2027(i.toString(),p.label,null,null) },
+                    onPick={hit -> searchPlaces.getOrNull(hit.id.toIntOrNull() ?: -1)?.let {place ->
+                        focusedSearchPlace=place
+                        searchCenterRequest=((searchCenterRequest?.first ?: 0L)+1L) to place.point
+                        pendingIndex=-1;searchOpen=false;plannerOpen=false;placeLookup=false;suggestions=false
+                    } },
+                    onClose={searchOpen=false},
+                    statusFr=if(state.loading) "Recherche…" else state.error,
+                )
+            }
             if (universeOpen) {
                 var routeOffset by rememberSaveable { mutableIntStateOf(0) }
                 var pinnedRouteIds by remember { mutableStateOf(emptySet<String>()) }

@@ -128,11 +128,31 @@ class OutdoorDepartureRetentionTest {
         // Read the real map camera through its existing external-viewer action. No
         // test camera/renderer or retained departure is substituted for the selected city.
         compose.onNodeWithTag("outdoor-layers-button").performClick()
+        compose.onNodeWithTag("map-about").performScrollTo().performClick()
         compose.onNodeWithText("Topo 25 · ouvrir chez IGN ↗").performScrollTo().performClick()
         compose.awaitOrDump("external viewer receives the searched map center") {externalMaps.isNotEmpty()}
         val center=android.net.Uri.parse(externalMaps.last()).getQueryParameter("c")!!.split(',').map(String::toDouble)
         assertEquals(5.3698,center[0],0.000001)
         assertEquals(43.2965,center[1],0.000001)
+    }
+
+    @Test fun usingASearchedCommuneAsDepartureStillRequiresAManualPoint() {
+        open(withPlanner=false) { """{"status":"OK","results":[{"x":5.3698,"y":43.2965,"fulltext":"Marseille","city":"Marseille","kind":"municipality","poiType":["commune"]}]}""" }
+        val before=compose.repositoryFixture {app.repo.backup().entries}
+        compose.onNodeWithTag("outdoor-search").performClick()
+        compose.onNodeWithTag("outdoor-search-field").performTextInput("Marseille")
+        val result=hasText("Marseille",substring=true) and hasClickAction() and hasAnyAncestor(hasTestTag("outdoor-search-results"))
+        compose.awaitOrDump("actual commune search result") {compose.onAllNodes(result).fetchSemanticsNodes().isNotEmpty()}
+        compose.onNode(result).performClick()
+        compose.onNodeWithTag("outdoor-search-place-start").performClick()
+        compose.onNodeWithText("Touche la carte pour placer le point").assertExists()
+        compose.onNodeWithTag("outdoor-sheet").assertDoesNotExist()
+        assertEquals(before,compose.repositoryFixture {app.repo.backup().entries})
+        compose.onNodeWithTag("map-gestures").performTouchInput {click(center)}
+        compose.onNodeWithText("Confirmer").performClick()
+        compose.onNodeWithTag("retained-departure").performScrollTo().assertTextContains("Marseille",substring=true)
+        assertTrue(controller!!.state.value.routes.isEmpty())
+        assertEquals(before,compose.repositoryFixture {app.repo.backup().entries})
     }
 
     @Test fun anImpreciseCommuneIsNotStoredAsTheDeparture() {
