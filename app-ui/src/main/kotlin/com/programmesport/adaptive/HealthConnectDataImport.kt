@@ -12,10 +12,10 @@ import kotlinx.serialization.json.*
     val types: List<String>,val automatic: Boolean=false,val changesFrom: String?=null) {
     init {
         val a=LocalDate.parse(from);val b=LocalDate.parse(until)
-        require(a<b && ChronoUnit.DAYS.between(a,b)<=3660);ZoneId.of(zone)
+        require(a<b && ChronoUnit.DAYS.between(a,b)<=36601);ZoneId.of(zone)
         require(types.isNotEmpty() && types.size<=AndroidHealthConnectArchiveTransport.types.size && types.distinct().size==types.size)
         require(types.all { it in AndroidHealthConnectArchiveTransport.types })
-        changesFrom?.let { require(LocalDate.parse(it)<=a && ChronoUnit.DAYS.between(LocalDate.parse(it),b)<=3660) }
+        changesFrom?.let { require(LocalDate.parse(it)<=a && ChronoUnit.DAYS.between(LocalDate.parse(it),b)<=36601) }
     }
     fun json()=Json.encodeToJsonElement(serializer(),this).jsonObject
     fun bounds()=LocalDate.parse(from).atStartOfDay(ZoneId.of(zone)).toInstant() to LocalDate.parse(until).atStartOfDay(ZoneId.of(zone)).toInstant()
