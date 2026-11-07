@@ -53,10 +53,11 @@ internal fun ScopedBackupPasswordDialog(
                         if(create)OutlinedTextField(confirmation,{if(it.length<=256)confirmation=it},modifier=Modifier.fillMaxWidth(),
                             label={Text("Confirmer le mot de passe")},enabled=!busy,singleLine=true,shape=RoundedCornerShape(18.dp),
                             visualTransformation=PasswordVisualTransformation(),keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Password))
-                        if(error!=null)Text(error,style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.error)
-                        else if(!valid)Text(if(password.length !in 12..256)"Saisis au moins 12 caractères." else "Les deux mots de passe doivent correspondre.",style=MaterialTheme.typography.bodySmall)
+                        if(error==null && !valid)Text(if(password.length !in 12..256)"Saisis au moins 12 caractères." else "Les deux mots de passe doivent correspondre.",style=MaterialTheme.typography.bodySmall)
                         if(busy)LinearProgressIndicator(Modifier.fillMaxWidth())
                     }
+                    // A refusal must remain visible even when the focused field scrolled the content.
+                    if(error!=null)Text(error,style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.error)
                     Button(enabled=valid && !busy,onClick={
                         // Keep the in-memory input for a refused attempt. Success or dismissal
                         // removes this dialog and its non-saveable state; the caller wipes chars.
