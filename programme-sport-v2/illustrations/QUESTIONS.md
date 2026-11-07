@@ -84,3 +84,37 @@ d'erreurs produits par le moteur (`MinimaxSheet`), rendues par le Chromium local
 Les textes de la réserve parlaient au « vous ». L'application s'adresse au « tu » (D-58) : les
 textes des guides que j'ai repris ont été mis au tutoiement, et les guides que j'ai écrits
 suivent la forme imperative courte des guides admis.
+
+
+## 10. Lot 3 : la cohorte de candidats s'allonge
+
+Les tests du module énumèrent **explicitement** la cohorte des candidats
+(`Lcl37GuideMotionsTest.candidatesAreRegisteredAndBlockedAreDocumented`,
+`Lcl46GuidesTest.allCandidatesRemainCandidatesWithJsonAndThumbChoice`). Pour livrer de nouveaux
+exercices, j'ai **ajouté** les nouveaux identifiants à ces deux listes — je n'ai ni relâché un seuil,
+ni désactivé un test, ni déplacé la frontière « reçu / candidat » : la propriété que ces tests
+protègent (un guide candidat n'est pas admis, il reste vérifié par les mêmes règles) est intacte.
+
+Pour le lot 3, la cohorte passe de 9 à 12 candidats : `squat`, `scap_pull`, `walk` entrent ;
+`wall_pushup` et `side_plank` sont **écrits mais non enregistrés** (cf. ETAT.md) : leurs
+ invariants 3D ne tiennent pas, et un candidat qui échoue aux invariants du moteur n'a rien à faire
+ dans la cohorte — le module le refuse.
+
+## 11. Pourquoi `wall_pushup` et `side_plank` ne sont pas livrés
+
+Les deux mouvements 2D sont corrects et lisibles sur la planche. Ce sont leurs **grillages 3D** qui
+ne tiennent pas :
+
+- `wall_pushup` : la plaque du corps force l'angle tronc–cuisse hors de sa plage (-30° pour un
+  minimum de -25°) ou, selon la version, la cheville sort de la sienne (74° pour un maximum de 45°) ;
+- `side_plank` : le contact de l'avant-bras n'est pas stable au millimètre près en 3D, et la cheville
+  descend sous la limite de dorsiflexion.
+
+Les seuils sont ceux du moteur et je ne les ai pas relâchés : ces deux exercices sont marqués
+« à revoir » avec la raison, et leurs mouvements restent dans le dépôt pour être repris.
+
+## 12. La symétrie 3D : `mirrored` liste les articulations symétriques
+
+Le paramètre `mirrored` d'un gréement 3D liste les articulations qui **doivent** être symétriques,
+pas celles qui ont le droit de ne pas l'être. La marche alterne les appuis : seules les hanches,
+la base du cou et la tête le restent (`mirrored = setOf(HIP, NECK, HEAD)`).

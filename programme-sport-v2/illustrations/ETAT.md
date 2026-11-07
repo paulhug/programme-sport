@@ -60,9 +60,31 @@ et les PNG sont livrés avec le compte rendu de la session. La commande de rendu
 | `sled_push` | « les trois étapes sont identiques : aucune foulée » | pas allongé de 38 à 58 unités, 4 étapes : les appuis s'inversent et le corps avance de 22 cm sur le cycle |
 | `sled_pull` | « corde illisible (deux lignes) et aucune progression » | la corde est une seule ligne lisible, les jambes alternent (34 unités), le traîneau se rapproche de 18 cm sur le cycle, 4 étapes |
 
+## Lot 3 — trois nouveaux exercices sans guide
+
+| Exercice | Lot | Statut | Grille | Tests | Commit |
+|---|---|---|---|---|---|
+| `squat` | 3 | fait | 6/6 | ✔ | `illustration - lot 3 : guides (squat, scap_pull, walk)` |
+| `scap_pull` | 3 | fait | 6/6 | ✔ | idem |
+| `walk` | 3 | fait | 6/6 | ✔ | idem |
+
+Nouveaux mouvements écrits pour ce lot : `Lcl48GuideMotions.kt` (2D) et `rig3d/Lcl48Motions3D.kt`
+(3D), sur le modèle du même type (squat au poids du corps, traction scapulaire, marche).
+
+### Exercices « à revoir » (un seul lot, sans guide livré)
+
+| Exercice | Lot | Statut | Raison (une ligne) |
+|---|---|---|---|
+| `wall_pushup` | 3 | à revoir | l'angle tronc–cuisse et la flexion de cheville ne tiennent pas ensemble en 3D : l'omoplate part en avant ou la cheville sort de sa plage ; la planche au mur est à reprendre sur un modèle de pompe inclinée. |
+| `side_plank` | 3 | à revoir | le gainage latéral ne tient pas les invariants 3D (contact de l'avant-bras instable, cheville hors plage) : il faut un modèle dédié, coude au sol et jambes tendues. |
+
+Leurs mouvements 2D sont écrit (`WallPushUp`, `SidePlank`) mais **ne sont pas enregistrés** comme
+candidats : un candidat doit passer les invariants 3D du module, on ne l'enregistre pas en knowing
+qu'il échoue.
+
 ## Suite
 
-- **Lots 3 et suivants** : ordre établi dans `ORDRE.md` (fréquence dans les modèles de séances du
+- **Lots 4 et suivants** : ordre établi dans `ORDRE.md` (fréquence dans les modèles de séances du
   pack de contenu), 5 exercices par lot.
 - **Seconde passe à froid** : après chaque série de 5 lots, les 25 derniers guides seront redessinés
   et repassés à la grille comme s'ils étaient inconnus. La date sera notée ici.
