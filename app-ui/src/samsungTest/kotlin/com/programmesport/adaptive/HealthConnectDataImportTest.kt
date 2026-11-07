@@ -65,7 +65,15 @@ class HealthConnectDataImportTest {
         } finally { db.helper.close() }
     }
 
-    @Test fun allFortyFamiliesOverThirtyDatesRetainTheirPendingRunWhenMindfulnessIsUnavailable() = runBlocking {
+    @Test fun allFortyFamiliesOverThirtyDatesRetainTheirPendingRunWhenMindfulnessIsUnavailable() = fortyFamilyRead(confirmRead = true)
+    @Test fun anUnavailableCapabilityDoesNotRemoveTheNeedToReviewTheManualImport() = fortyFamilyRead(confirmRead = false)
+
+    private fun manualSyncFacts() = SyncFacts(SyncAvailability.AVAILABLE,
+        HealthCategory.entries.map { SyncCategory(it.title, true, true) },
+        false, HealthAutoStatus.DISABLED, false, false, false, null, null,
+        0, false, false, null, null, Instant.now().toEpochMilli(), ZoneId.of("UTC"))
+
+    private fun fortyFamilyRead(confirmRead: Boolean) = runBlocking {
         val db = SyntheticHealthDatabase()
         val types = AndroidHealthConnectArchiveTransport.types.keys.toList()
         val granted = types.map(AndroidHealthConnectArchiveTransport::permission).toSet()
@@ -120,12 +128,16 @@ class HealthConnectDataImportTest {
             assertNull(db.data.pendingImports(HealthImportSource.HEALTH_CONNECT).single().problem)
             assertEquals(0, db.data.review(initial.id).newRecords)
             // First manual import: no automatic success or automatic consent is invented.
-            val facts = SyncFacts(SyncAvailability.AVAILABLE,
-                HealthCategory.entries.map { SyncCategory(it.title, true, true) },
-                false, HealthAutoStatus.DISABLED, false, false, false, null, null,
-                0, false, false, null, null, Instant.now().toEpochMilli(), ZoneId.of("UTC"))
+            val facts = manualSyncFacts()
+            val review = healthSyncResultFacts(db.data, Snapshot(), facts)
             assertNull("A partial preview is not a confirmed synchronization",
-                healthSyncResultFacts(db.data, Snapshot(), facts).result?.synchronizedAt)
+                review.result?.synchronizedAt)
+            if (!confirmRead) {
+                assertEquals(SyncResultState.REVIEW, HealthSync.result(review).state)
+                assertEquals(HealthImportStatus.REVIEW, db.data.run(initial.id)?.status)
+                assertNull(db.data.healthConnectCheckpoint("Vo2MaxRecord"))
+                return@runBlocking
+            }
             assertEquals(0, importer.confirm(initial.id).newRecords)
             assertEquals("SYNTHETIC-OPAQUE-NEXT", db.data.healthConnectCheckpoint("Vo2MaxRecord"))
             assertNull(db.data.healthConnectCheckpoint("MindfulnessSessionRecord"))
@@ -135,11 +147,12 @@ class HealthConnectDataImportTest {
             val projected = healthSyncResultFacts(db.data, Snapshot(), facts)
             val result = HealthSync.result(projected)
             val missing = requireNotNull(projected.result).families.single { it.key == "health_connect:MindfulnessSessionRecord" }
-            assertTrue(result.titleFr, result.titleFr.startsWith("Synchronisé, sauf :"))
-            assertTrue(result.titleFr.contains(missing.titleFr))
+            assertEquals("À jour · Tout est synchronisé", result.titleFr)
+            assertEquals(SyncResultState.CURRENT, result.state)
+            assertEquals(SyncTone.OK, result.tone)
             assertEquals("non disponible sur ce téléphone", missing.reasonFr)
-            assertTrue(result.synchronizationFr.contains(requireNotNull(missing.reasonFr)))
-            assertNotEquals(SyncResultState.CURRENT, result.state)
+            assertEquals("non disponible sur ce téléphone", result.families.single { it.first.key == missing.key }.second)
+            assertFalse(result.synchronizationFr.contains(requireNotNull(missing.reasonFr)))
             assertTrue(result.families.none { (_, label) -> label.startsWith("✓") })
             assertNotNull(projected.result?.synchronizedAt)
             assertNull(projected.lastSuccess)
@@ -353,6 +366,12 @@ class HealthConnectDataImportTest {
                 assertTrue(db.data.current(t, t.plusSeconds(3600)).records.isEmpty())
             }
             val report = importer.confirm(run.id)
+            if (!retry && stage == "changes") {
+                val facts = healthSyncResultFacts(db.data, Snapshot(), manualSyncFacts())
+                val failedFamily = requireNotNull(facts.result).families.single { it.key == "health_connect:$failed" }
+                assertEquals(true, failedFamily.authorized)
+                assertEquals(SyncResultState.LATE, HealthSync.result(facts).state)
+            }
             assertEquals(1, report.records)
             assertEquals(1, report.newRecords)
             assertEquals(listOf(raw().key), db.data.current(t, t.plusSeconds(3600)).records.map { it.raw.key })
