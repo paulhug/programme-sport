@@ -103,6 +103,8 @@ class EncryptedBackupIntegrationTest {
         idle(model)
         compose.onNode(hasText(EncryptedBackup.FAILURE) and hasAnyAncestor(isDialog()))
             .assertIsDisplayed()
+        compose.onNodeWithText("Mot de passe").assertTextContains("Un mot de passe incorrect")
+        compose.onAllNodesWithText("Saisis au moins 12 caractères.").assertCountEquals(0)
         assertNull(model.prepared.value)
         assertTrue(model.backupNeedsPassword.value)
         assertEquals(before.entries, compose.repositoryFixture { model.repo.backup() }.entries)

@@ -887,6 +887,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     val journalRecoveryError = MutableStateFlow<String?>(null)
     private var journalRecoveryGeneration = 0L
     val backupNeedsPassword = MutableStateFlow(false)
+    val backupImportError = MutableStateFlow<String?>(null)
     // Cache is excluded from Android backup. Dispose leftovers from a killed process.
     private val backupImportDirectory = SportBackupStaging.prepare(getApplication<Application>().cacheDir)
     @Volatile private var pendingEncryptedBackup: BackupImportFile? = null
@@ -1998,6 +1999,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         pendingEncryptedBackup?.close()
         pendingEncryptedBackup = null
         backupNeedsPassword.value = false
+        backupImportError.value = null
     }
 
     fun unlockBackup(password: CharArray) {
@@ -2006,7 +2008,8 @@ class AppModel(app: Application) : AndroidViewModel(app) {
             password.fill('\u0000')
             return
         }
-        run {
+        backupImportError.value = null
+        run(onError = { backupImportError.value = it }) {
             var checked: Backup? = null
             try {
                 withContext(Dispatchers.IO) {
@@ -2023,6 +2026,12 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                         }
                     }
                 }
+            } catch (error: Exception) {
+                if (error is CancellationException) throw error
+                // Only expose the codec's fixed public refusal, never parser payloads or IDs.
+                val refusal = if (error.message == EncryptedBackup.FAILURE) EncryptedBackup.FAILURE
+                    else "La sauvegarde n’a pas pu être vérifiée. Vérifie le fichier et réessaie."
+                throw PublicOperationRefusal(refusal, error)
             } finally {
                 (checked?.entries as? java.io.Closeable)?.close()
                 password.fill('\u0000')

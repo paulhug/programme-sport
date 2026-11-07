@@ -80,7 +80,7 @@ class HealthBackupJourneyTest {
         } finally { db.helper.close() }
     }
     @Test fun passwordDialogIsScrollableAndAcceptsInputOnASmallPhone() {
-        compose.setContent { MaterialTheme { BackupPasswordDialog(true,false,{}, {}) } }
+        compose.setContent { MaterialTheme { BackupPasswordDialog(true,false,{}, submit={}) } }
         compose.onNodeWithText("Mot de passe").performScrollTo().performTextInput("SYNTHETIC password text")
         compose.onNodeWithText("Confirmer le mot de passe").performScrollTo().performTextInput("SYNTHETIC password text")
         compose.onNodeWithText("Choisir le fichier").assertIsEnabled()

@@ -1066,6 +1066,7 @@ fun SportApp(
     val message by vm.message.collectAsStateWithLifecycle()
     val prepared by vm.prepared.collectAsStateWithLifecycle()
     val backupNeedsPassword by vm.backupNeedsPassword.collectAsStateWithLifecycle()
+    val backupImportError by vm.backupImportError.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     val actionDraft by vm.actionDraft.collectAsStateWithLifecycle()
     val actionView by vm.actionView.collectAsStateWithLifecycle()
@@ -1850,7 +1851,7 @@ fun SportApp(
         }
     }
     if (backupNeedsPassword)
-        BackupPasswordDialog(false, busy, vm::cancelBackupImport, vm::unlockBackup)
+        BackupPasswordDialog(false, busy, vm::cancelBackupImport, error = backupImportError, submit = vm::unlockBackup)
     when (modal) {
         "backup-password" ->
             BackupPasswordDialog(true, busy, { modal = null }) { password ->
