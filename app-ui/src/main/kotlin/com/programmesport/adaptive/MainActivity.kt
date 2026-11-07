@@ -1299,8 +1299,8 @@ fun SportApp(
                 QuickAction2027(if (live != null) "Reprendre" else "Séance du jour", SportIcons.Resume, "session") { startOrResume() },
                 QuickAction2027("Activité libre", SportIcons.Edit, "activity") { activity = null; modal = "activity" },
                 QuickAction2027("Douleur", SportIcons.Protection, "pain") { pain = null; modal = "pain" },
-                QuickAction2027("Revue de semaine", SportIcons.Today, "week-review") { weekReviewSource = false; weekReviewAssistant = false; weekReviewOpen = true },
-                QuickAction2027("Nouvelle ambition", SportIcons.Edit, "ambition") { ambitionOpen = true },
+                QuickAction2027("Ma semaine", SportIcons.Today, "week-review") { weekReviewSource = false; weekReviewAssistant = false; weekReviewOpen = true },
+                QuickAction2027("Ambition", SportIcons.Edit, "ambition") { ambitionOpen = true },
                 QuickAction2027("Assistant", SportIcons.Assistant, "assistant") { goToTab(7) },
             )
             // L'orbe incarné : l'intention vient du brief (calculé hors fil principal) ; sans lui, le geste de toujours.
