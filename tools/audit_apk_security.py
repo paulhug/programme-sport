@@ -99,6 +99,8 @@ def manifest_checks(manifest):
     allowed_permissions = {'android.permission.INTERNET', 'android.permission.USE_BIOMETRIC', own_permission,
         # Outdoor haptics: normal permission already present in the reviewed manifest.
         'android.permission.VIBRATE',
+        # Existing Gemini Nano client: genai-prompt:1.0.0-beta5 binds the on-device AICore service.
+        'com.google.android.apps.aicore.service.BIND_SERVICE',
         'android.permission.WAKE_LOCK', 'android.permission.ACCESS_NETWORK_STATE',
         'android.permission.RECEIVE_BOOT_COMPLETED',
         'android.permission.FOREGROUND_SERVICE', 'android.permission.FOREGROUND_SERVICE_SPECIAL_USE',

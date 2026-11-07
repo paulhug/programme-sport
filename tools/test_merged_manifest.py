@@ -30,7 +30,9 @@ class MergedManifestPolicyTest(unittest.TestCase):
                 self.node.remove(child)
         ET.SubElement(self.node, 'uses-sdk', {A+'minSdkVersion': '34', A+'targetSdkVersion': '37'})
         own = package + '.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'
-        for permission in ['android.permission.ACCESS_NETWORK_STATE', 'android.permission.WAKE_LOCK', 'android.permission.RECEIVE_BOOT_COMPLETED', own]:
+        for permission in ['android.permission.ACCESS_NETWORK_STATE', 'android.permission.WAKE_LOCK', 'android.permission.RECEIVE_BOOT_COMPLETED',
+                           # com.google.mlkit:genai-prompt:1.0.0-beta5/AndroidManifest.xml (existing Nano client).
+                           'com.google.android.apps.aicore.service.BIND_SERVICE', own]:
             ET.SubElement(self.node, 'uses-permission', {A+'name': permission})
         ET.SubElement(self.node, 'permission', {A+'name': own, A+'protectionLevel': 'signature'})
         app = self.node.find('application')
@@ -64,8 +66,16 @@ class MergedManifestPolicyTest(unittest.TestCase):
 
     def test_unexpected_transitive_permission_and_export_fail(self):
         original = copy.deepcopy(self.node)
-        ET.SubElement(self.node, 'uses-permission', {A+'name': 'android.permission.ACCESS_BACKGROUND_LOCATION'})
-        self.assertFalse(self.check()['passed'])
+        for permission in ['android.permission.ACCESS_BACKGROUND_LOCATION',
+                           'com.google.android.apps.aicore.service.BIND_SERVICE_EXTRA',
+                           'com.google.android.apps.aicore.service.UNREVIEWED_SERVICE',
+                           'synthetic.permission.UNKNOWN']:
+            with self.subTest(permission=permission):
+                self.node = copy.deepcopy(original)
+                ET.SubElement(self.node, 'uses-permission', {A+'name': permission})
+                report = self.check()
+                self.assertFalse(report['passed'])
+                self.assertFalse(next(c['passed'] for c in report['checks'] if c['check'] == 'permissions_allowlist'))
         self.node = original
         ET.SubElement(self.node.find('application'), 'provider', {A+'name': 'synthetic.Provider', A+'exported': 'true'})
         self.assertFalse(self.check()['passed'])
