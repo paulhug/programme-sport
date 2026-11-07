@@ -1,0 +1,471 @@
+{
+  "schema": 1,
+  "exerciseId": "bear_crawl",
+  "nameFr": "Bear crawl",
+  "summaryFr": "Locomotion quadrupédique : mains et pointes au sol, genoux décollés, alternance contralaterale, tronc stable. Poids du corps.",
+  "levelFr": "Débutant à intermédiaire",
+  "equipmentFr": [
+    "Sol ou tapis non glissant",
+    "Couloir dégagé",
+    "Poids du corps — lest uniquement si prescrit"
+  ],
+  "provenance": {
+    "kind": "SYNTHESIS_UNREVIEWED",
+    "noteFr": "Synthèse Programme Sport de repères d'entraînement usuels, non relue par un professionnel. La prescription de la séance (reps, tempo, charge) prime. Croquis candidat L-CL-44."
+  },
+  "setup": [
+    {
+      "id": "setup-quad",
+      "topic": "PLACEMENT",
+      "stages": [
+        "SETUP",
+        "START"
+      ],
+      "shortFr": "Quatre appuis",
+      "detailFr": "Mains sous les épaules, pointes au sol, genoux décollés, dos plat.",
+      "whyFr": "Base du bear.",
+      "anchor": "HAND",
+      "check": {
+        "kind": "HEIGHT_ABOVE",
+        "at": 0.0,
+        "a": "WRIST",
+        "b": "FLOOR",
+        "min": 10,
+        "max": 50
+      }
+    },
+    {
+      "id": "setup-knees",
+      "topic": "FEET",
+      "stages": [
+        "SETUP",
+        "ALL"
+      ],
+      "shortFr": "Genoux hors sol",
+      "detailFr": "Les genoux ne traînent pas.",
+      "whyFr": "Traîner annule le travail.",
+      "anchor": "KNEE",
+      "check": {
+        "kind": "HEIGHT_ABOVE",
+        "at": 0.0,
+        "a": "KNEE",
+        "b": "FLOOR",
+        "min": 40,
+        "max": 280
+      }
+    },
+    {
+      "id": "setup-space",
+      "topic": "PLACEMENT",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Couloir libre",
+      "detailFr": "Assez d'espace pour avancer.",
+      "whyFr": "C'est une locomotion.",
+      "anchor": "FLOOR"
+    }
+  ],
+  "cues": [
+    {
+      "id": "cue-alt",
+      "topic": "TRAJECTORY",
+      "stages": [
+        "ECCENTRIC",
+        "CONCENTRIC"
+      ],
+      "shortFr": "Alternance contralaterale",
+      "detailFr": "Main et pied opposés avancent ensemble — motif type marche farmer.",
+      "whyFr": "Sinon planche déguisée.",
+      "anchor": "HAND"
+    },
+    {
+      "id": "cue-trunk",
+      "topic": "BACK",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Tronc stable",
+      "detailFr": "Dos plat, bassin sans bascule latérale.",
+      "whyFr": "Protège le rachis.",
+      "anchor": "LOWER_BACK",
+      "check": {
+        "kind": "SEGMENT_FROM_VERTICAL",
+        "at": 0.5,
+        "a": "PELVIS",
+        "b": "SHOULDER",
+        "min": 70,
+        "max": 100
+      }
+    },
+    {
+      "id": "cue-gaze",
+      "topic": "GAZE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Regard vers le sol devant",
+      "detailFr": "Tête neutre.",
+      "whyFr": "Évite de casser la nuque.",
+      "anchor": "EYES"
+    },
+    {
+      "id": "cue-breath",
+      "topic": "BREATHING",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Respiration rythmée",
+      "detailFr": "Respirer librement sur les pas.",
+      "whyFr": "Pas d'apnée.",
+      "anchor": "ABDOMEN"
+    },
+    {
+      "id": "cue-amp",
+      "topic": "AMPLITUDE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Petits pas",
+      "detailFr": "Pas courts, segments à longueur réaliste.",
+      "whyFr": "Grands pas hors limites.",
+      "anchor": "FOOT"
+    },
+    {
+      "id": "cue-brace",
+      "topic": "BRACING",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Gainage",
+      "detailFr": "Ventre serré, côtes basses.",
+      "whyFr": "Tient la ligne.",
+      "anchor": "ABDOMEN"
+    },
+    {
+      "id": "cue-hands",
+      "topic": "HANDS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Mains sous les épaules",
+      "detailFr": "Appuis stables, doigts écartés.",
+      "whyFr": "Base du crawl.",
+      "anchor": "HAND"
+    },
+    {
+      "id": "cue-wrists",
+      "topic": "WRISTS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Poignets empilés",
+      "detailFr": "Poignets dans l'axe des avant-bras.",
+      "whyFr": "Réduit la contrainte.",
+      "anchor": "WRIST"
+    },
+    {
+      "id": "cue-elbows",
+      "topic": "ELBOWS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Coudes souples",
+      "detailFr": "Légère flexion, pas verrouillés durement.",
+      "whyFr": "Absorbe les pas.",
+      "anchor": "ELBOW"
+    },
+    {
+      "id": "cue-shoulders",
+      "topic": "SHOULDERS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Épaules au-dessus des mains",
+      "detailFr": "Pas d'affaissement.",
+      "whyFr": "Protège l'épaule.",
+      "anchor": "SHOULDER"
+    },
+    {
+      "id": "cue-pelvis",
+      "topic": "PELVIS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Bassin bas et stable",
+      "detailFr": "Ni trop haut (pike) ni trop bas (sag).",
+      "whyFr": "Définit le bear.",
+      "anchor": "PELVIS"
+    },
+    {
+      "id": "cue-scap",
+      "topic": "SCAPULAE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Omoplates stables",
+      "detailFr": "Épaules loin des oreilles.",
+      "whyFr": "Évite le haussement.",
+      "anchor": "SCAPULA"
+    },
+    {
+      "id": "cue-ecc",
+      "topic": "ECCENTRIC",
+      "stages": [
+        "ECCENTRIC"
+      ],
+      "shortFr": "Pas d'appui",
+      "detailFr": "Poser la main/pied avec contrôle.",
+      "whyFr": "Pas de claquement.",
+      "anchor": "HAND"
+    },
+    {
+      "id": "cue-con",
+      "topic": "CONCENTRIC",
+      "stages": [
+        "CONCENTRIC"
+      ],
+      "shortFr": "Avancer",
+      "detailFr": "Progression vers l'avant à chaque cycle.",
+      "whyFr": "Locomotion réelle.",
+      "anchor": "PELVIS"
+    },
+    {
+      "id": "cue-lock",
+      "topic": "LOCKOUT",
+      "stages": [
+        "LOCKOUT"
+      ],
+      "shortFr": "Fin de trajet",
+      "detailFr": "S'arrêter à quatre appuis stables.",
+      "whyFr": "Clôture propre.",
+      "anchor": "HAND"
+    },
+    {
+      "id": "cue-pause",
+      "topic": "PAUSE",
+      "stages": [
+        "BOTTOM"
+      ],
+      "shortFr": "Pas de « bas »",
+      "detailFr": "Le bear se dose en distance/temps.",
+      "whyFr": "Évite la confusion avec une pompe.",
+      "anchor": "PELVIS"
+    },
+    {
+      "id": "cue-grip",
+      "topic": "GRIP",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Paumes au sol",
+      "detailFr": "Prise au sol, doigts écartés.",
+      "whyFr": "Stabilité.",
+      "anchor": "HAND"
+    }
+  ],
+  "phases": [
+    {
+      "id": "ph-setup",
+      "stage": "SETUP",
+      "labelFr": "Installation",
+      "cueFr": "Sol dégagé, sur un tapis non glissant."
+    },
+    {
+      "id": "ph-start",
+      "stage": "START",
+      "rigAt": 0.0,
+      "labelFr": "Appui quatre points",
+      "cueFr": "Mains et pointes au sol, genoux décollés, dos plat.",
+      "breathing": "FREE"
+    },
+    {
+      "id": "ph-step1",
+      "stage": "ECCENTRIC",
+      "rigAt": 0.25,
+      "labelFr": "Main proche en avant",
+      "cueFr": "La main proche avance, le pied loin reste en appui : c'est la diagonale.",
+      "breathing": "FREE"
+    },
+    {
+      "id": "ph-step2",
+      "stage": "BOTTOM",
+      "rigAt": 0.5,
+      "labelFr": "Pas croisé",
+      "cueFr": "L'autre diagonale avance : la main loin et le pied proche.",
+      "breathing": "FREE"
+    },
+    {
+      "id": "ph-step3",
+      "stage": "CONCENTRIC",
+      "rigAt": 0.75,
+      "labelFr": "Transfert",
+      "cueFr": "Le poids passe sur les appuis qui viennent d'avancer.",
+      "breathing": "FREE"
+    },
+    {
+      "id": "ph-next",
+      "stage": "LOCKOUT",
+      "rigAt": 1.0,
+      "labelFr": "Appui suivant",
+      "cueFr": "Le corps a avancé d'un pas : de nouveaux appuis au sol.",
+      "breathing": "FREE"
+    },
+    {
+      "id": "ph-end",
+      "stage": "RACK",
+      "labelFr": "Fin",
+      "cueFr": "Poser les genoux puis les mains, sans brusquerie."
+    }
+  ],
+  "tempo": {
+    "eccentricS": [
+      0.0,
+      0.0
+    ],
+    "bottomPauseS": [
+      0.0,
+      0.0
+    ],
+    "concentricFr": "Pas réguliers, contrôlés",
+    "topPauseS": [
+      0.0,
+      0.0
+    ],
+    "noteFr": "Dose en distance ou temps selon la séance."
+  },
+  "errors": [
+    {
+      "id": "err-sag",
+      "titleFr": "Bassin qui tombe",
+      "region": "PELVIS",
+      "stages": [
+        "ALL"
+      ],
+      "seeFr": "Genoux et ventre vers le sol.",
+      "riskFr": "Stress lombaire.",
+      "fixFr": "Raccourcir les pas ; remonter le bassin.",
+      "severity": "CORRECT",
+      "fault": "SAGGING_HIPS"
+    },
+    {
+      "id": "err-pike",
+      "titleFr": "Bassin trop haut",
+      "region": "PELVIS",
+      "stages": [
+        "ALL"
+      ],
+      "seeFr": "Fesses au plafond.",
+      "riskFr": "Moins de core : perte de contrôle ou surcharge locale.",
+      "fixFr": "Rabaisser le bassin. Reprendre le contrôle avant d'augmenter la dose.",
+      "severity": "CORRECT",
+      "fault": "PIKED_HIPS"
+    },
+    {
+      "id": "err-static",
+      "titleFr": "Planche déguisée",
+      "region": "HAND",
+      "stages": [
+        "CONCENTRIC"
+      ],
+      "seeFr": "Mains bougent sans progression des pieds.",
+      "riskFr": "Plus de locomotion.",
+      "fixFr": "Exiger le pas contraléral.",
+      "severity": "CORRECT"
+    },
+    {
+      "id": "err-pain",
+      "titleFr": "Douleur vive",
+      "region": "WRIST",
+      "stages": [
+        "ALL"
+      ],
+      "severity": "STOP",
+      "seeFr": "Douleur nette (articulation, dos, prise) pendant le geste.",
+      "riskFr": "Forcer sur une douleur vive peut aggraver une lésion.",
+      "fixFr": "Arrêter la série, poser le matériel si besoin, et reprendre seulement sans douleur. Consulter si ça persiste."
+    }
+  ],
+  "sensations": {
+    "expectedFr": [
+      "Épaules et core en tension",
+      "Respiration soutenue"
+    ],
+    "mustNotHurtFr": [
+      "Douleur de poignet",
+      "Douleur d'épaule antérieure"
+    ]
+  },
+  "muscleRolesFr": {
+    "muscle:transversus_abdominis": "Gainage profond.",
+    "muscle:pectoralis_major_sternal": "Poussée en pompe.",
+    "muscle:triceps_brachii": "Extension du coude.",
+    "muscle:iliopsoas": "Flexion de hanche.",
+    "muscle:serratus_anterior": "Stabilise l'omoplate.",
+    "muscle:deltoid_anterior": "Épaule en appui.",
+    "muscle:rectus_abdominis": "Gainage anti-flexion.",
+    "muscle:quadriceps": "Extension du genou / montée."
+  },
+  "joints": [
+    {
+      "code": "shoulder",
+      "labelFr": "Épaule",
+      "attentionFr": "Stable, sans crispation inutile.",
+      "anchor": "SHOULDER"
+    },
+    {
+      "code": "wrist",
+      "labelFr": "Poignet",
+      "attentionFr": "Neutre, aligné.",
+      "anchor": "WRIST"
+    },
+    {
+      "code": "hip",
+      "labelFr": "Hanche",
+      "attentionFr": "Contrôlée dans l'amplitude.",
+      "anchor": "PELVIS"
+    },
+    {
+      "code": "knee",
+      "labelFr": "Genou",
+      "attentionFr": "Suivre l'axe du pied.",
+      "anchor": "KNEE"
+    }
+  ],
+  "safety": {
+    "setupFr": [
+      "Échauffer les poignets.",
+      "Sol non abrasif."
+    ],
+    "aloneFr": [
+      "Arrêter si douleur de poignet."
+    ],
+    "failureFr": [
+      "Passer en bear hold statique."
+    ]
+  },
+  "variants": [
+    {
+      "kind": "EASIER",
+      "nameFr": "Bear hold",
+      "whyFr": "Tenir sans avancer. Hors catalogue de l'application.",
+      "catalogId": null
+    },
+    {
+      "kind": "BODYWEIGHT",
+      "nameFr": "Bear crawl poids du corps",
+      "whyFr": "Variante illustrée.",
+      "catalogId": "bear_crawl"
+    },
+    {
+      "kind": "HARDER",
+      "nameFr": "Bear crawl lesté",
+      "whyFr": "Gilet selon prescription. Hors catalogue de l'application.",
+      "catalogId": null
+    }
+  ],
+  "notApplicable": {
+    "EQUIPMENT_VARIANTS": "Pas de machine.",
+    "STOP_SIGNAL": "Douleur = arrêt (safety)."
+  }
+}
