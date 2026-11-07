@@ -143,9 +143,10 @@ class HealthConnectDataImport(private val data: HealthDataStore,private val tran
                     if (run.request["recentSnapshotOnly"]?.jsonPrimitive?.booleanOrNull != true && run.tasks.none {
                             it.spec["type"]?.jsonPrimitive?.content == type && it.spec["mode"]?.jsonPrimitive?.content == "changes"
                         }) {
+                        val expectedBefore = withContext(Dispatchers.IO) { data.healthConnectCheckpoint(type) }
                         val reserved = source(type, HealthImportStage.REQUEST) { transport.reserve(type).also { require(it.isNotBlank()) } }
                         currentCoroutineContext().ensureActive()
-                        withContext(Dispatchers.IO) { data.reserveHealthConnectRetry(id, type, reserved) }
+                        withContext(Dispatchers.IO) { data.reserveHealthConnectRetry(id, type, expectedBefore, reserved) }
                     }
                     val batches=if(task.spec.getValue("mode").jsonPrimitive.content=="snapshot") {
                         val a=Instant.parse(task.spec.getValue("from").jsonPrimitive.content);val b=Instant.parse(task.spec.getValue("until").jsonPrimitive.content)

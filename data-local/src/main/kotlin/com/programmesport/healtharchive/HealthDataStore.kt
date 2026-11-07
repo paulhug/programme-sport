@@ -252,7 +252,7 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
     }
     /** A previously refused family has no source pages or reserved token. Admit its real
      * reservation and checkpoint together before its first snapshot, without touching others. */
-    fun reserveHealthConnectRetry(id: String, type: String, reserved: String): HealthImportRun = tx {
+    fun reserveHealthConnectRetry(id: String, type: String, expectedBefore: String?, reserved: String): HealthImportRun = tx {
         require(reserved.isNotBlank())
         val r = requireNotNull(run(id))
         check(r.status == HealthImportStatus.READING && HealthImportIdentity.source(r) == HealthImportSource.HEALTH_CONNECT)
@@ -264,6 +264,7 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
             (other.request["hcExpected"] as? JsonObject)?.isNotEmpty() == true || other.tasks.any { it.spec["mode"]?.jsonPrimitive?.content == "changes" }
         } == true }) { "HEALTH_IMPORT_ALREADY_PENDING" }
         val before = setting(hcCheckpointName(type))
+        check(before == expectedBefore) { "HEALTH_CHANGE_CHECKPOINT_CONFLICT" }
         val reset = r.request["historyGapAcknowledged"]?.jsonPrimitive?.booleanOrNull == true
         val task = HealthImportTask("hc.$type.changes", buildJsonObject {
             put("channel", "health_connect"); put("type", type); put("mode", "changes")

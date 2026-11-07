@@ -107,20 +107,58 @@ class HealthConnectDataImportTest {
             val importer = HealthConnectDataImport(db.data, isolated)
             val run = importer.begin(choice().copy(types = listOf("WeightRecord", "DistanceRecord")))
             assertTrue(importer.collect(run.id).partial)
-            val request = buildJsonObject { put("hcChoice", choice().json()); putJsonObject("hcExpected") { put("DistanceRecord", JsonNull) } }
             // A competing confirmed owner moves the real checkpoint after this preview.
-            val changes = HealthImportTask("SYNTHETIC_CHANGES", buildJsonObject {
-                put("channel", "health_connect"); put("type", "DistanceRecord"); put("mode", "changes"); put("token", "SYNTHETIC_BEFORE")
-            })
-            val other = db.data.begin(request, listOf(changes))
-            val cursor = ArchiveCursor("SYNTHETIC_CHANGES", other.id, null)
-            db.data.append(other.id, changes.id, ArchiveBatch(cursor, cursor.copy(page = 1, complete = true, token = "SYNTHETIC_COMPETING"), emptyList()))
-            db.data.confirm(other.id, true)
+            advanceCheckpoint(db.data, "DistanceRecord")
             val failure = assertThrows(IllegalStateException::class.java) { runBlocking { importer.confirm(run.id) } }
             assertEquals("HEALTH_CHANGE_CHECKPOINT_CONFLICT", failure.message)
             assertEquals("SYNTHETIC_COMPETING", db.data.healthConnectCheckpoint("DistanceRecord"))
             assertTrue(db.data.current(t, t.plusSeconds(3600)).records.isEmpty())
             assertEquals(HealthImportStatus.REVIEW, db.data.run(run.id)?.status)
+        } finally { db.helper.close() }
+    }
+
+    private fun advanceCheckpoint(data: HealthDataStore, type: String) {
+        val request = buildJsonObject {
+            put("hcChoice", choice().copy(types = listOf(type)).json())
+            putJsonObject("hcExpected") { put(type, data.healthConnectCheckpoint(type)?.let(::JsonPrimitive) ?: JsonNull) }
+        }
+        val changes = HealthImportTask("SYNTHETIC_CHANGES", buildJsonObject {
+            put("channel", "health_connect"); put("type", type); put("mode", "changes"); put("token", "SYNTHETIC_BEFORE")
+        })
+        val other = data.begin(request, listOf(changes))
+        val cursor = ArchiveCursor("SYNTHETIC_CHANGES", other.id, null)
+        data.append(other.id, changes.id, ArchiveBatch(cursor, cursor.copy(page = 1, complete = true, token = "SYNTHETIC_COMPETING"), emptyList(), requestContext = changes.spec))
+        data.confirm(other.id, true)
+    }
+
+    @Test fun retryReservationRefusesACheckpointAdvancedWhileTheProviderWasReserving() = runBlocking {
+        val db = SyntheticHealthDatabase()
+        val base = Fake(emptyList())
+        var refusing = true
+        var advanceDuringReserve = false
+        val transport = object : HealthConnectArchiveTransport by base {
+            override suspend fun reserve(type: String): String {
+                if (type == "WeightRecord" && refusing) throw IllegalStateException("SYNTHETIC_RESERVATION_FAILURE")
+                if (type == "WeightRecord" && advanceDuringReserve) advanceCheckpoint(db.data, type)
+                return base.reserve(type)
+            }
+        }
+        try {
+            val importer = HealthConnectDataImport(db.data, transport)
+            val initial = importer.begin(choice().copy(types = listOf("WeightRecord", "DistanceRecord")))
+            val partial = importer.collect(initial.id)
+            assertTrue(partial.partial)
+            refusing = false; advanceDuringReserve = true
+            val refusal = assertThrows(IllegalStateException::class.java) { runBlocking { importer.collect(initial.id) } }
+            assertEquals("HEALTH_CHANGE_CHECKPOINT_CONFLICT", refusal.message)
+            val unchanged = requireNotNull(db.data.run(initial.id))
+            assertEquals(HealthImportStatus.PAUSED, unchanged.status)
+            assertEquals(partial.pages, unchanged.pages)
+            assertEquals(1, base.calls.count { it == "snapshot" })
+            assertFalse(unchanged.tasks.any { it.spec["type"]?.jsonPrimitive?.content == "WeightRecord" && it.spec["mode"]?.jsonPrimitive?.content == "changes" })
+            assertFalse("WeightRecord" in unchanged.request.getValue("hcExpected").jsonObject)
+            assertEquals("SYNTHETIC_COMPETING", db.data.healthConnectCheckpoint("WeightRecord"))
+            assertTrue(db.data.current(t, t.plusSeconds(3600)).records.isEmpty())
         } finally { db.helper.close() }
     }
 
