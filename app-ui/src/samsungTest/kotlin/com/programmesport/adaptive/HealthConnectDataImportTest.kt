@@ -37,6 +37,27 @@ class HealthConnectDataImportTest {
         }
     }
 
+    @Test fun allFortyFamiliesOfFullHistoryCanBeSavedReopenedAndExplicitlyConfirmed()=runBlocking {
+        val db=SyntheticHealthDatabase()
+        val transport=Fake(emptyList())
+        val catalog=AndroidHealthConnectArchiveTransport.types.keys.toList()
+        try {
+            val initial=HealthConnectDataImport(db.data,transport).begin(
+                HealthConnectImportChoice("1970-01-01","2026-11-08","UTC",catalog))
+            assertEquals(catalog.toSet(),initial.tasks.map { it.spec.getValue("type").jsonPrimitive.content }.toSet())
+            assertEquals(catalog,HealthConnectImportChoice.decode(initial.request).types)
+            db.reopen()
+            val importer=HealthConnectDataImport(db.data,transport)
+            val read=importer.collect(initial.id)
+            assertEquals(HealthImportStatus.REVIEW,read.status)
+            assertFalse(read.partial)
+            assertNull(db.data.healthConnectCheckpoint("Vo2MaxRecord"))
+            assertEquals(0,importer.confirm(initial.id).records)
+            assertEquals(HealthImportStatus.CONFIRMED,db.data.run(initial.id)!!.status)
+            assertEquals("TEST-TOKEN-1",db.data.healthConnectCheckpoint("Vo2MaxRecord"))
+        } finally { db.helper.close() }
+    }
+
     @Test fun aCanonicalVo2CheckpointCanBeSaved() {
         val db = SyntheticHealthDatabase()
         try {
