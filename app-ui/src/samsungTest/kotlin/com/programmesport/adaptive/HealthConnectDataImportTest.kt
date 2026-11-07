@@ -24,6 +24,23 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk=[34],application=TestSportApplication::class)
 class HealthConnectDataImportTest {
+    @Test fun theSupportedVo2MaxRecordCanHaveACheckpoint() {
+        val db = SyntheticHealthDatabase()
+        try {
+            assertTrue("Vo2MaxRecord" in AndroidHealthConnectArchiveTransport.types)
+            assertNull(db.data.healthConnectCheckpoint("Vo2MaxRecord"))
+        } finally { db.helper.close() }
+    }
+
+    @Test fun malformedCheckpointTypeNamesRemainRejected() {
+        val db = SyntheticHealthDatabase()
+        try {
+            for (type in listOf("", "2Vo2MaxRecord", "Vo2 MaxRecord", "Vo2MaxRecord/../WeightRecord", "_Vo2MaxRecord", "Vo2MaxRecord\n", "PoidsÉ", "A".repeat(61))) {
+                assertThrows(IllegalArgumentException::class.java) { db.data.healthConnectCheckpoint(type) }
+            }
+        } finally { db.helper.close() }
+    }
+
     @Test fun allFortyFamiliesOverThirtyDatesRetainTheirPendingRunWhenMindfulnessIsUnavailable() = runBlocking {
         val db = SyntheticHealthDatabase()
         val types = AndroidHealthConnectArchiveTransport.types.keys.toList()
