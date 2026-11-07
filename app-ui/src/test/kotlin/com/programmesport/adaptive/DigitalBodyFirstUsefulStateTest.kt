@@ -79,6 +79,57 @@ class DigitalBodyFirstUsefulStateTest {
 
     @Test fun firstSceneFrameContainsTheSilhouetteAndNoDetails() = minimalFrame(null)
 
+    @Test fun touchingARegionPaintsItsHighlightBeforeSelectedFigureAndHistoryFinish() {
+        val anatomy = requireNotNull(world.anatomy)
+        val exercise = requireNotNull(world.pack).exercises.first { anatomy[it.id]?.muscles?.containsValue(com.programmesport.anatomy.MuscleRole.PRIMARY) == true }
+        val at = world.now - 86_400_000L
+        val sets = listOf(SetResult("immediate-set", "step", exercise.id, Block.MAIN, 1, at, Load(LoadKind.BODYWEIGHT), reps = 8))
+        val sample = world.copy(
+            sessions = listOf(Session("immediate", Plan("immediate-plan", "Synthétique", "strength", emptyList()), at, null,
+                stage = Stage.COMPLETE, actual = sets, finished = at + 600_000L)),
+            activities = listOf(Activity("immediate", "strength", at, "UTC", duration = 600,
+                sources = listOf(Source(Origin.MANUAL, "SYNTHÉTIQUE", at = at)), sets = sets)))
+        val target = DigitalBody.scene(sample, com.programmesport.experience.body.BodyLayer.LOAD,
+            com.programmesport.experience.body.BodyWindow.ending(com.programmesport.experience.body.BodySpan.WEEK, sample.today, null), false).readings.first().id
+        val selection = mutableStateOf<String?>(null)
+        val selectedFigureEntered = AtomicBoolean()
+        val releaseFigure = CountDownLatch(1)
+        val releaseHistory = CountDownLatch(1)
+        val wasAuto = compose.mainClock.autoAdvance
+        try {
+            compose.setContent { MaterialTheme { DigitalBody2027(sample, selection.value, { selection.value = it }, {},
+                prepareFigure = { highlights ->
+                    if (highlights.any { it.role == com.programmesport.anatomy.HighlightRole.SELECTED }) {
+                        selectedFigureEntered.set(true)
+                        check(releaseFigure.await(30, TimeUnit.SECONDS))
+                    }
+                    compileHolo(highlights)
+                }, readRegion = { w, r -> check(releaseHistory.await(30, TimeUnit.SECONDS)); DigitalBody.story(w, r) }, openPlan = {}) } }
+            compose.awaitOrDump("silhouette initiale avant toucher") { has("body-details") && has("body-silhouette") }
+            val before = compose.onNodeWithTag("digital-body-figure").captureToImage().toPixelMap()
+            val tag = "body-region-$target"
+            compose.onNodeWithTag("digital-body").performScrollToNode(hasTestTag(tag))
+            compose.onNodeWithTag(tag).performTouchInput { click() }
+            compose.awaitOrDump("calcul sélectionné bloqué") { selectedFigureEntered.get() }
+            compose.mainClock.autoAdvance = false
+            compose.mainClock.advanceTimeBy(48)
+            compose.waitForIdle()
+            // This is an ordering witness, not a physical-device latency measurement.
+            compose.onNodeWithTag("body-silhouette").assertIsDisplayed()
+            val after = compose.onNodeWithTag("digital-body-figure").captureToImage().toPixelMap()
+            var litPixels = 0
+            for (y in 0 until minOf(before.height, after.height)) for (x in 0 until minOf(before.width, after.width)) {
+                val a = after[x, y]; val b = before[x, y]
+                if (a.blue > b.blue + .08f && a.red > b.red + .03f) litPixels++
+            }
+            assertTrue("La région touchée doit réellement s'éclairer pendant que son calcul est bloqué", litPixels > 20)
+            assertEquals(1L, releaseFigure.count)
+            assertEquals(1L, releaseHistory.count)
+        } finally {
+            releaseFigure.countDown(); releaseHistory.countDown(); compose.mainClock.autoAdvance = wasAuto
+        }
+    }
+
     @Test fun firstRegionFrameContainsTheSelectedSilhouetteAndTitleBeforeTheSheet() =
         minimalFrame(world.anatomy!!.taxonomy.let { taxonomy ->
             taxonomy.broadRegions.first { region -> taxonomy.structuresIn(region.id).any { it.id.value.startsWith("muscle:") } }.id.value
