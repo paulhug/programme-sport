@@ -27,9 +27,9 @@ fail_on_error() {
 }
 echo "== test:physiology-v2 =="
 rm -rf $OUT/physiology-v2-test
-kc -cp "$TESTDEPS$OUT/domain-model:$OUT/physiology-v2" -d $OUT/physiology-v2-test -module-name physiology-v2 -Xfriend-paths=$OUT/physiology-v2 $SRC/physiology-v2/src/test/kotlin > $OUT/.log-physiology 2>&1
+kc -cp "$TESTDEPS$OUT/domain-model:$OUT/engine-core:$OUT/physiology-v2" -d $OUT/physiology-v2-test -module-name physiology-v2 -Xfriend-paths=$OUT/physiology-v2 $SRC/physiology-v2/src/test/kotlin > $OUT/.log-physiology 2>&1
 fail_on_error $OUT/.log-physiology
 [ -n "$(find "$OUT/physiology-v2-test" -name '*.class' -print -quit 2>/dev/null)" ] || { echo "Aucune classe dans $OUT/physiology-v2-test"; echo "BUILD FAILED"; exit 1; }
-CP="$TESTDEPS$OUT/domain-model:$OUT/physiology-v2:$OUT/physiology-v2-test"
+CP="$TESTDEPS$OUT/domain-model:$OUT/engine-core:$OUT/physiology-v2:$OUT/physiology-v2-test"
 CLASSES="$(cd $OUT/physiology-v2-test && find . -name '*Test.class' ! -name '*$*' | sed 's|^\./||;s|\.class$||;s|/|.|g')"
 java -Dstdout.encoding=UTF-8 -cp "$CP" org.junit.runner.JUnitCore $CLASSES 2>&1 | grep -v JAVA_TOOL_OPTIONS

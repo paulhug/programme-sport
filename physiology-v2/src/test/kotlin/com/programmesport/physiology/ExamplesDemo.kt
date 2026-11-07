@@ -48,7 +48,59 @@ object ExamplesDemo {
     /** Jour INCONNU : rien dans le journal. */
     fun unknown(): PhysiologyInputs = PhysiologyInputs()
 
-    private fun print(title: String, inputs: PhysiologyInputs) {
+    /**
+     * Journée calculée à partir d'un JOURNAL RÉEL DE TEST (entrées du journal V1,
+     * types de domain-model) : huit semaines de séances guidées (lun, mar, jeu, ven)
+     * de 60 min à l'effort 6, import Health Connect quotidien (FC au repos 54 bpm,
+     * VFC 48 ms, sommeil agrégé ignoré) ; ce matin : FC au repos 50, VFC 60.
+     */
+    fun realJournal(): JournalTranslation {
+        val paris = java.time.ZoneId.of("Europe/Paris")
+        fun at(d: LocalDate, hour: Int) = d.atTime(hour, 0).atZone(paris).toInstant().toEpochMilli()
+        val entries = mutableListOf<com.programmesport.Entry>()
+        var seq = 0
+        // Séances guidées passées : Activity terminées (SessionReducer.activity).
+        for (i in 1..56L) {
+            val d = day.minusDays(i)
+            if (d.dayOfWeek.value in setOf(1, 2, 4, 5)) {
+                val activity = com.programmesport.Activity(
+                    id = "seance-$d", sport = "musculation", at = at(d, 18), zone = paris.id,
+                    duration = 3600L, rpe = 6.0,
+                    sources = listOf(com.programmesport.Source(com.programmesport.Origin.MANUAL, "séance guidée", "seance-$d", at(d, 19))),
+                    state = com.programmesport.ActivityState.COMPLETED,
+                )
+                entries += com.programmesport.Entry(
+                    id = "e-a-${seq++}", entity = "seance-$d", kind = "activity",
+                    at = at(d, 18), recorded = at(d, 19), zone = paris.id,
+                    payload = com.programmesport.Codec.json.encodeToString(activity),
+                )
+            }
+        }
+        // Import Santé quotidien : FC au repos, VFC (instants de mesure), sommeil
+        // agrégé découpé à minuit (ignoré par l'adaptateur, listé).
+        for (i in 0..55L) {
+            val d = day.minusDays(i)
+            val rhr = if (i == 0L) 50.0 else 54.0
+            val hrv = if (i == 0L) 60.0 else 48.0
+            fun obs(metric: String, value: Double, unit: String, entity: String) =
+                com.programmesport.Observation(
+                    id = "o-$entity", metric = metric, value = value, unit = unit,
+                    at = at(d, 6), zone = paris.id,
+                    source = com.programmesport.Source(com.programmesport.Origin.IMPORTED, "Health Connect · samsung", "hc-$entity", at(d, 6)),
+                )
+            for ((metric, value, unit) in listOf(Triple("rhr", rhr, "bpm"), Triple("hrv", hrv, "ms"), Triple("sleep", 7.5, "h"))) {
+                val entity = "$metric-$d"
+                entries += com.programmesport.Entry(
+                    id = "e-o-${seq++}", entity = entity, kind = "observation",
+                    at = at(d, 6), recorded = at(d, 7), zone = paris.id,
+                    payload = com.programmesport.Codec.json.encodeToString(obs(metric, value, unit, entity)),
+                )
+            }
+        }
+        return JournalAdapter.fromJournal(entries, paris)
+    }
+
+    private fun print(title: String, inputs: PhysiologyInputs, extraMissing: List<String> = emptyList()) {
         val evaluation = PhysiologyTwin.evaluate(inputs, PhysiologyMoment(day))
         println("=== $title — samedi 7 novembre 2026 ===")
         println("État de récupération : " + evaluation.recovery.state.french + " (confiance " + when (evaluation.confidence.level) {
@@ -69,9 +121,9 @@ object ExamplesDemo {
             println("Données utilisées :")
             evaluation.used.forEach { println("  - $it") }
         }
-        if (evaluation.missing.isNotEmpty()) {
+        if (evaluation.missing.isNotEmpty() || extraMissing.isNotEmpty()) {
             println("Données manquantes :")
-            evaluation.missing.forEach { println("  - $it") }
+            (evaluation.missing + extraMissing).forEach { println("  - $it") }
         }
         println()
     }
@@ -81,5 +133,7 @@ object ExamplesDemo {
         print("JOUR FRAIS", fresh())
         print("JOUR FATIGUÉ", tired())
         print("JOUR INCONNU", unknown())
+        val real = realJournal()
+        print("JOURNÉE RÉELLE (journal de test)", real.inputs, real.ignored)
     }
 }

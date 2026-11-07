@@ -58,7 +58,7 @@ exercise-visual-2027|domain-model anatomy-v2|domain-model content anatomy-v2 exe
 route-safety-v2|domain-model map-v2|domain-model engine-core map-v2 route-safety-v2
 editorial-2027||editorial-2027
 experience-2027|domain-model engine-core anatomy-v2 editorial-2027 map-v2 route-safety-v2|domain-model engine-core content anatomy-v2 editorial-2027 map-v2 route-safety-v2 experience-2027
-physiology-v2|domain-model|domain-model physiology-v2
+physiology-v2|domain-model engine-core|domain-model engine-core physiology-v2
 "
 cp_of() { local c="$1"; shift; for d in "$@"; do c="$c$OUT/$d:"; done; echo "$c"; }
 v2_names() { echo "$V2_MODULES" | grep -v '^$' | cut -d'|' -f1; }

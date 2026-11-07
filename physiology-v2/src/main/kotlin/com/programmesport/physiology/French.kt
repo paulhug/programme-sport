@@ -14,6 +14,10 @@ object French {
         return text.replace('.', ',')
     }
 
+    /** Accord correct d'un compte : « 1 jour », « 2 jours », « 1 nuit », « 3 séances ». */
+    fun accord(count: Int, singular: String, plural: String = singular + "s"): String =
+        "$count " + (if (count <= 1) singular else plural)
+
     /**
      * Durée en « 5 h 40 », « 7 h 05 », « 45 min ». Arrondie à la minute la plus proche ;
      * l'arrondi est une mise en forme, le calcul garde toujours les secondes exactes.

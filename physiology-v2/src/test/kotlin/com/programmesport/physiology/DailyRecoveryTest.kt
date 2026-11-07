@@ -150,7 +150,7 @@ class DailyRecoveryTest {
         val recovery = DailyRecovery.evaluate(inputs, PhysiologyMoment(day))
         val rhr = recovery.signals.single { it.kind == SignalKind.RESTING_HEART_RATE }
         assertEquals(SignalOutcome.UNKNOWN, rhr.outcome)
-        assertTrue(rhr.reasons.single().contains("13 jour(s) sur 14"))
+        assertTrue(rhr.reasons.single().contains("13 jours sur 14"))
         assertTrue(recovery.missing.any { it.contains("pas assez d'historique (13 jours sur 14)") })
     }
 
