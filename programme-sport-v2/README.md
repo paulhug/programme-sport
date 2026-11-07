@@ -17,8 +17,9 @@ Il réunit **tout ce qui viendra après la V1** : les idées, les études, les i
 | Dossier | Contenu | Agent pressenti |
 |---|---|---|
 | [`illustrations/`](illustrations/README.md) | Guides animés des exercices manquants | MiniMax |
-| [`sante-montre/`](sante-montre/README.md) | Samsung Health en quasi temps réel, application montre, rattachement test et montre | GLM (étude), puis à décider |
+| [`sante-montre/`](sante-montre/README.md) | Samsung Health en quasi temps réel, application montre, rattachement test et montre | à confier (étude) |
+| [`jumeau/`](jumeau/PROMPT-GLM.md) | Jumeau physiologique : forme, fatigue, récupération (moteur) | GLM |
 | [`idees/`](idees/README.md) | Nouveautés proposées, recherches, comparaisons | Grok, GrokBot, Mistral |
 | [`reports-v1/`](reports-v1/README.md) | Ce que la V1 a reporté (liste fermée) | Claude |
 
-Le carnet d'ensemble est dans [`BACKLOG.md`](BACKLOG.md).
+La direction proposée est dans [`VISION-V2.md`](VISION-V2.md). Le carnet d'ensemble est dans [`BACKLOG.md`](BACKLOG.md).
