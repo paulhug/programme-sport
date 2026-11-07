@@ -5,9 +5,9 @@
 | Étape | Statut | Tests | Commit |
 |---|---|---|---|
 | 1. Correction des pluriels (`séance(s)`, `jour(s)`, `nuit(s)` → vrais accords) | faite | 69/69 verts (`run-tests.sh`) | `9a02e807` |
-| 2. Partie A — adaptateur lecture-seule du journal réel | faite | 84/84 verts (`run-tests.sh`) | ci-dessous |
-| 3. Partie B — atelier des futurs (simulation) | à faire | — | — |
-| 4. `FUTURS.md` et ligne de fin | à faire | — | — |
+| 2. Partie A — adaptateur lecture-seule du journal réel | faite | 84/84 verts (`run-tests.sh`) | `9ef067bc` |
+| 3. Partie B — atelier des futurs (simulation) | faite | 97/97 verts (`run-tests.sh`) | ci-dessous |
+| 4. `FUTURS.md` et ligne de fin | faite | verrous `FuturesLockTest` verts | ci-dessous |
 
 Décisions prudentes : `QUESTIONS.md`. Méthodes et sources : `METHODES.md`.
 Journées types : `EXEMPLES.md`. Comparaisons de futurs : `FUTURS.md`.
@@ -16,6 +16,9 @@ Exécution des tests : `tools/v2/harness.sh build` compile `main:physiology-v2` 
 échoue sur la compilation des tests de `experience-2027` (défaut préexistant de la
 branche, connu) ; `physiology-v2/run-tests.sh` exécute les tests de ce module avec les
 commandes exactes du banc.
+
+**Fin de la mission 2 : les quatre étapes sont faites, tous les tests sont verts
+(97/97), `FUTURS.md` et `EXEMPLES.md` sont verrouillés mot pour mot.**
 
 ## Mission 1 (terminée, fusionnée dans `v2/programme-sport-v2` par la PR #362)
 

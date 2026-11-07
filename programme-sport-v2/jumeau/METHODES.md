@@ -182,3 +182,43 @@ exploitables). La confiance d'ensemble est la plus basse des composantes publié
 
 **Purity.** Le moteur est déterministe et pur : mêmes entrées, mêmes sorties ; le
 moment du calcul est un paramètre ; aucun réseau, aucune horloge, aucune écriture.
+
+## 6. Atelier des futurs (simulation)
+
+**Principe.** Depuis l'équilibre actuel connu (EWMA aiguë et chronique à la veille,
+METHODES §2), le simulateur itère les mêmes EWMA jour par jour sur un plan
+hypothétique (4 à 16 semaines) et projette forme, fatigue et équilibre — rien
+d'autre. Interdits tenus : aucune performance prédite (temps, charge maximale),
+aucune blessure, aucune date, aucun « niveau » ; les textes comparent sans classer.
+
+**Deux versions par plan (la fourchette).**
+- *Optimiste* : toutes les séances du plan réalisées.
+- *Prudente* : trois séances sur quatre réalisées (une séance sur quatre sautée).
+  Règle du prototype, expliquée plutôt que sourcée : l'adhérence réelle à un plan
+  varie trop selon les personnes pour être prédite ; cette règle simple encadre
+  l'avenir avec la version complète, sans annoncer de probabilité (R6 du
+  brainstorm : « ni destin ni probabilité fabriquée »).
+
+**Paramètres (règles du prototype encadrant Murray 2017).**
+- Charge de chaque séance prévue : sRPE (durée × effort, METHODES §1).
+- Positions des séances dans la semaine du plan : répartition régulière (0–6 jours) ;
+  les EWMA lissent la semaine, la position exacte pèse peu.
+- Semaines du plan : constantes, avec semaine allégée toutes les N, ou avec arrêt
+  en tête ; au-delà de la dernière semaine définie, plus de charge.
+- Confiance : celle de l'équilibre de départ, moins un cran par tranche de quatre
+  semaines d'horizon au-delà de quatre, sans descendre sous « basse » ; horizon
+  hors 4–16 semaines : projection refusée.
+- Point de départ inconnu (équilibre inconnu) : aucune projection.
+
+**Limites.**
+- Le modèle EWMA est une simplification documentée (Murray 2017 ; Impellizzeri 2020
+  pour ses limites) : une projection à 16 semaines dit ce que le modèle *calculerait*
+  si le plan était suivi, pas ce qui arrivera.
+- L'adhérence réelle, la vie (maladie, motivation, contraintes) et l'état de
+  récupération futur ne sont pas simulés : la version prudente n'est qu'un encadrement.
+- Effet visible et assumé du modèle : après une semaine allégée, la reprise
+  rebondit au-dessus de l'habitude (l'aiguë remonte plus vite que la chronique ne
+  descend) — l'atelier montre les deux faces de chaque plan sans en choisir.
+- Les compteurs « semaines au-dessus de +50 % » reprennent le seuil de la
+  recommandation (METHODES §4) sans sa portée : ici c'est une comparaison entre
+  futurs, pas un conseil.

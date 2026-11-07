@@ -26,3 +26,11 @@
 19. Jour civil des activités : règle du journal, reprise telle quelle via `ActivityCivilTime` (sorties Outdoor historiques sans fuseau connu : fuseau d'affichage fourni par l'appelant).
 20. Deux activités du même effort (séance guidée + import Health Connect gardés séparés par choix) : les deux comptent — le journal visible est la vérité de l'utilisateur, l'adaptateur ne déduplique pas à sa place.
 21. Dépendance à `engine-core` ajoutée pour lire le journal (`Journal.visible`, `ActivityCivilTime`), lecture seule, autorisée par PROMPT-GLM §4.2.
+
+## Mission 2, partie B (atelier des futurs)
+
+22. Fourchette d'adhérence : optimiste = toutes les séances ; prudente = trois séances sur quatre (une sur quatre sautée) — règle du prototype expliquée, pas une probabilité sourcée.
+23. Horizon : 4 à 16 semaines ; hors bornes ou équilibre de départ inconnu, aucune projection.
+24. Confiance d'une projection : celle de l'équilibre de départ, −1 cran par tranche de 4 semaines au-delà de 4, plancher « basse ».
+25. Semaines « au-dessus de +50 % » comptées sur les jours (une semaine compte dès qu'un jour dépasse) : les points hebdomadaires tombent au creux de l'aiguë et sous-estimeraient les pics.
+26. Le rebond après semaine allégée (l'aiguë remonte plus vite que la chronique) est un comportement du modèle EWMA, montré tel quel, jamais corrigé pour raconter autre chose.
