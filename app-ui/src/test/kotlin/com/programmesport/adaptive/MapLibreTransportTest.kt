@@ -114,7 +114,7 @@ class MapLibreTransportTest {
                     status.set(code);done.countDown()
                 }
                 override fun handleFailure(type:Int,message:String) {done.countDown()}
-            },0,sdkUrl,"","","",false)
+            },0,sdkUrl,"","previous","",false)
             assertTrue("The same owner's SDK resource must finish",done.await(5,TimeUnit.SECONDS))
             return status.get()
         }
@@ -125,6 +125,7 @@ class MapLibreTransportTest {
                 assertEquals(0,response(refusedIdentity))
                 assertEquals(index,observed.size)
                 val ownerBefore=GuardedMapResources.resource(refusedIdentity)?.first
+                assertNotNull("The offline resource still belongs to the same live map",ownerBefore)
                 owner.setOnline(true)
                 val admittedIdentity=owner.tileUrl(canonical)
                 assertNotEquals("Consent must invalidate the SDK's refused tileset identity",refusedIdentity,admittedIdentity)
@@ -160,13 +161,13 @@ class MapLibreTransportTest {
             assertEquals(0,calls.get())
         }
         val canonical=MapLayer.IGN.url(8505,5831,14)
-        val routed=owner.tileUrl(canonical)
+        val routed=owner.tileUrl(canonical).substringBefore("&__ps_map_epoch=")
         val epoch="2".repeat(32)
         try {
             denied("$routed&__ps_map_epoch=$epoch")
             owner.setOnline(true)
-            denied(owner.tileUrl("https://example.invalid/tile.png")+"&__ps_map_epoch=$epoch")
-            denied(owner.tileUrl("$canonical?tracking=forbidden")+"&__ps_map_epoch=$epoch")
+            denied(owner.tileUrl("https://example.invalid/tile.png").substringBefore("&__ps_map_epoch=")+"&__ps_map_epoch=$epoch")
+            denied(owner.tileUrl("$canonical&tracking=forbidden").substringBefore("&__ps_map_epoch=")+"&__ps_map_epoch=$epoch")
             denied("$routed&__ps_map_epoch=not-an-epoch")
             denied("$routed&__ps_map_epoch=$epoch&extra=forbidden")
             owner.close()

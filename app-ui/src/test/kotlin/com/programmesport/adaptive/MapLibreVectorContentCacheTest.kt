@@ -63,14 +63,21 @@ class MapLibreVectorContentCacheTest {
         try {
             var previous=""
             GuardedMapResources.openView().use {first->
-                first.setOnline(true);previous=first.tileUrl(tile)+"&__ps_map_epoch="+"0".repeat(32)
+                first.setOnline(true);previous=first.tileUrl(tile)
                 assertArrayEquals(tileBody,request(previous,MapLibreRasterContentCache(root,nowMillis={1000L})))
+                first.setOnline(false)
+                first.setOnline(true)
+                val renewed=first.tileUrl(tile)
+                assertNotEquals("A new consent must replace the refused SDK identity",previous,renewed)
+                SeenTiles.clear()
+                assertArrayEquals(tileBody,request(renewed,MapLibreRasterContentCache(root,nowMillis={1000L})))
+                assertEquals("A fresh canonical disk entry survives the SDK identity change",1,calls.get())
             }
             SeenTiles.clear()
             GuardedMapResources.openView().use {second->
                 second.setOnline(false)
                 assertNotEquals(previous,second.tileUrl(tile))
-                assertArrayEquals(tileBody,request(second.tileUrl(tile)+"&__ps_map_epoch="+"1".repeat(32),MapLibreRasterContentCache(root,nowMillis={1000L})))
+                assertArrayEquals(tileBody,request(second.tileUrl(tile),MapLibreRasterContentCache(root,nowMillis={1000L})))
             }
             assertEquals(1,calls.get())
         } finally {GuardedMapResources.revokeAll();SeenTiles.clear();MapLoadCenter.resetForTest();root.deleteRecursively()}
