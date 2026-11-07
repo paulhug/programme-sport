@@ -24,6 +24,26 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk=[34],application=TestSportApplication::class)
 class HealthConnectDataImportTest {
+    @Test fun aCanonicalVo2CheckpointCanBeSaved() {
+        val db = SyntheticHealthDatabase()
+        try {
+            db.data.setting("hc_checkpoint.vo2maxrecord", "SYNTHETIC-OPAQUE-VO2")
+            assertEquals("SYNTHETIC-OPAQUE-VO2", db.data.setting("hc_checkpoint.vo2maxrecord"))
+            assertEquals("SYNTHETIC-OPAQUE-VO2", db.data.healthConnectCheckpoint("Vo2MaxRecord"))
+        } finally { db.helper.close() }
+    }
+
+    @Test fun malformedAndUnrelatedNumericSettingNamesRemainRejected() {
+        val db = SyntheticHealthDatabase()
+        try {
+            for (name in listOf("personal_corrections2", "arbitrary.2value", "hc_checkpoint.2vo2maxrecord", "hc_checkpoint.vo2_maxrecord",
+                "hc_checkpoint..vo2maxrecord", "hc_checkpoint.vo2maxrecord/../", "hc_checkpoint.vo2maxrecord\n", "hc_checkpoint.Vo2MaxRecord",
+                "hc_checkpoint." + "a".repeat(60) + "2", "x".repeat(81))) {
+                assertThrows(IllegalArgumentException::class.java) { db.data.setting(name, "SYNTHETIC") }
+            }
+        } finally { db.helper.close() }
+    }
+
     @Test fun theSupportedVo2MaxRecordCanHaveACheckpoint() {
         val db = SyntheticHealthDatabase()
         try {
@@ -95,6 +115,11 @@ class HealthConnectDataImportTest {
             assertTrue(collected.tasks.filterNot { it in unavailable }.all { it.cursor?.complete == true && !it.failed })
             assertNull(db.data.pendingImports(HealthImportSource.HEALTH_CONNECT).single().problem)
             assertEquals(0, db.data.review(initial.id).newRecords)
+            assertEquals(0, importer.confirm(initial.id).newRecords)
+            assertEquals("SYNTHETIC-OPAQUE-NEXT", db.data.healthConnectCheckpoint("Vo2MaxRecord"))
+            assertNull(db.data.healthConnectCheckpoint("MindfulnessSessionRecord"))
+            assertEquals(HealthImportStatus.CONFIRMED, db.data.run(initial.id)?.status)
+            assertTrue(requireNotNull(db.data.run(initial.id)).partial)
             assertTrue(db.data.current(Instant.parse("2026-10-09T00:00:00Z"), Instant.parse("2026-11-08T00:00:00Z")).records.isEmpty())
         } finally { db.helper.close() }
     }
