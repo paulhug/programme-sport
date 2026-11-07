@@ -392,6 +392,12 @@ internal fun OutdoorOuting2027(
     map: @Composable (Modifier) -> Unit,
 ) {
     var cursor by remember(scene.profile) { mutableStateOf<ProfileSample?>(null) }
+    val secondaryActions: @Composable (Modifier)->Unit = { modifier ->
+        Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Button(onStop, Modifier.weight(1f).heightIn(min = 48.dp).testTag("outing-stop")) { Text(if(recording==null) "Arrêter le suivi" else "Ne plus suivre le tracé") }
+            OutlinedButton(onShowRoute, Modifier.weight(1f).heightIn(min = 48.dp).testTag("outing-route")) { Text(if(hasPlannedRoute) "Voir le parcours" else "Revenir à Outdoor") }
+        }
+    }
     Column(Modifier.fillMaxSize().navigationBarsPadding().testTag("outing")) {
         Box(Modifier.weight(1f).fillMaxWidth().testTag("outing-map")) { map(Modifier.fillMaxSize()) }
         Surface(shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp), tonalElevation = 3.dp, modifier = Modifier.fillMaxWidth().then(if(recording!=null) Modifier.weight(1f,fill=false) else Modifier)) {
@@ -440,11 +446,13 @@ internal fun OutdoorOuting2027(
                     onRecord?.let { Button(it,Modifier.fillMaxWidth().testTag("outing-record")) {Text("Enregistrer")} }
                 }
                 if(recording?.phase==OutdoorRecordingPhase2027.FINISHED) Button(onStop,Modifier.fillMaxWidth().testTag("outing-stop")) {Text("Fermer")}
-                else Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Button(onStop, Modifier.weight(1f).heightIn(min = 48.dp).testTag("outing-stop")) { Text(if(recording?.phase==OutdoorRecordingPhase2027.FINISHED) "Fermer le bilan" else if(recording==null) "Arrêter le suivi" else "Ne plus suivre le tracé") }
-                    OutlinedButton(onShowRoute, Modifier.weight(1f).heightIn(min = 48.dp).testTag("outing-route")) { Text(if(hasPlannedRoute) "Voir le parcours" else "Revenir à Outdoor") }
-                }
+                else if(recording==null) secondaryActions(Modifier)
                 if(recording==null) Text(scene.cautionFr, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+        if(recording!=null && recording.phase!=OutdoorRecordingPhase2027.FINISHED) {
+            Surface(tonalElevation=3.dp,modifier=Modifier.fillMaxWidth()) {
+                secondaryActions(Modifier.padding(horizontal=20.dp,vertical=14.dp))
             }
         }
         key(recordingId) { recording?.let { r -> onCommand?.let { OutingCommandBar2027(r.phase,it,onDeleteRecording) } } }
