@@ -28,6 +28,15 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk=[34],application=TestSportApplication::class)
 class HealthConnectDataImportTest {
+    @Test fun allHealthHistoryCanStartAtTheEpochWithoutRemovingTheHardWindowLimit() {
+        val choice=HealthConnectImportChoice("1970-01-01","2026-11-08","UTC",listOf("WeightRecord"))
+        assertEquals(Instant.EPOCH,choice.bounds().first)
+        assertEquals(Instant.parse("2026-11-08T00:00:00Z"),choice.bounds().second)
+        assertThrows(IllegalArgumentException::class.java) {
+            HealthConnectImportChoice("1900-01-01","2026-11-08","UTC",listOf("WeightRecord"))
+        }
+    }
+
     @Test fun aCanonicalVo2CheckpointCanBeSaved() {
         val db = SyntheticHealthDatabase()
         try {
