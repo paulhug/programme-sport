@@ -300,6 +300,7 @@ D58_PATHS = frozenset(['app-ui/src/androidTest/kotlin/com/programmesport/adaptiv
  'app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorMapLocationTest.kt',
  'app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorRecordingJourneyTest.kt',
  'app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorRecordingOpenJourneyTest.kt',
+ 'app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorUserJourneyTest.kt',
  'app-ui/src/test/kotlin/com/programmesport/adaptive/PedagogyResources2027Test.kt',
  'app-ui/src/test/kotlin/com/programmesport/adaptive/PhantomSessionJourneyTest.kt',
  'app-ui/src/test/kotlin/com/programmesport/adaptive/ProductNavigation.kt',
@@ -505,7 +506,7 @@ D58_FIX = {'files': {'app-ui/src/androidTest/kotlin/com/programmesport/adaptive/
            'app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingPanel.kt': {'mode': '100644',
                                                                                            'sha256': '56f62c52136f4dd367af467d947c28f012d5dbfb218445deec9e3b6e15d7694f'},
            'app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRoute2027.kt': {'mode': '100644',
-                                                                                      'sha256': '876898d021adbeb371d706140ba5a7efe2474be85abce9f44e31df9b2b15b78d'},
+                                                                                      'sha256': '717ba5c9b8b23207073b5ead8bf9125e70606b4abaf8e5e4fee2620eeca6be02'},
            'app-ui/src/main/kotlin/com/programmesport/adaptive/OutingCommandBar2027.kt': {'mode': '100644',
                                                                                           'sha256': 'ff2180126d6047b0367996744a72600e41b9cbc44805a5853db4abe3027d7de7'},
            'app-ui/src/main/kotlin/com/programmesport/adaptive/Pedagogy2027.kt': {'mode': '100644',
@@ -648,6 +649,8 @@ D58_FIX = {'files': {'app-ui/src/androidTest/kotlin/com/programmesport/adaptive/
                                                                                                  'sha256': '699e5d2b4a8a695ea8c3978e26814bb1f5bff0b5f6c2ff3af00b0a949943895f'},
            'app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorRecordingOpenJourneyTest.kt': {'mode': '100644',
                                                                                                      'sha256': '9f33803351d3862132a03a78c92f136a7a563c58e88d5e022b476a9675fdc64e'},
+           'app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorUserJourneyTest.kt': {'mode': '100644',
+                                                                                            'sha256': '8cc34859946d3f7d9c57d441bce618fcde7e35ac74478fcd7b36d0cf6323a699'},
            'app-ui/src/test/kotlin/com/programmesport/adaptive/PedagogyResources2027Test.kt': {'mode': '100644',
                                                                                                'sha256': '35c9d2ca98491cf670682f4a63f6ab43aaf955694a5cd0b00245e5a585dabd4c'},
            'app-ui/src/test/kotlin/com/programmesport/adaptive/PhantomSessionJourneyTest.kt': {'mode': '100644',
@@ -836,7 +839,7 @@ D58_FIX = {'files': {'app-ui/src/androidTest/kotlin/com/programmesport/adaptive/
                                                                                          'sha256': '0d2a71cd2868d3850e87e105b97b4629acb65229a1a2e7cc2924e20ede5649f2'},
            'tools/test_pedagogy_packaging_reserve.py': {'mode': '100644',
                                                         'sha256': '157a810fa89c759091f80de84d6f79d53cb5875d4e1f9afc7c934da3fce408b9'}},
- 'source': '02a1185de835fc5f06a1cc7cec24dde3ad117790'}
+ 'source': '10a2c64d960e8c11c09cc2d767564d49197df150'}
 D57_CAPTURE_PATHS = frozenset({
     'docs/evidence/d57-readable/synthetic-jvm-d57-current-light.png',
     'docs/evidence/d57-readable/synthetic-jvm-d57-current-dark.png',
