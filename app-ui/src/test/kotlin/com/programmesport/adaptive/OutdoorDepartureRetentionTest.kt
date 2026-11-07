@@ -108,7 +108,7 @@ class OutdoorDepartureRetentionTest {
     @Test fun placeSearchCentersTheMapWithoutOpeningThePlannerOrChangingDeparture() {
         open(withPlanner=false) { url ->
             urls += url
-            if(url.contains("geocodage")) feature("Marseille", "Marseille", 5.3698, 43.2965, "municipality", "commune") else "{}"
+            if(url.contains("/geocodage/completion/")) """{"status":"OK","results":[{"x":5.3698,"y":43.2965,"fulltext":"Marseille","city":"Marseille","kind":"municipality","poiType":["commune"]}]}""" else "{}"
         }
         val before=compose.repositoryFixture {app.repo.backup().entries}
         compose.onNodeWithTag("outdoor-search").performClick()
