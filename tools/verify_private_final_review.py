@@ -149,6 +149,21 @@ D57_DOCUMENTS = {
     'docs/sante/DECISION-CLAUDE-D57-SYNCHRO-SANTE-LISIBLE.md': '874382e5ec6e83dacde36e5485f6c2eb0c48bb9b38f8d5fb5d6102e8a794abfc',
 }
 # Closed until the author supplies the final literal scope and Root receives its qualification.
+# Only these twelve byte-preserving guide moves may use a deleted snapshot entry.
+D58_GUIDE_MOVES = {
+    'proposals/pedagogy-packaging-reserve-20261102/guides/burpee.json': 'exercise-visual-2027/src/main/resources/guides/burpee.json',
+    'experience-2027/src/main/resources/pedagogy/burpee.json': 'proposals/pedagogy-packaging-reserve-20261102/pedagogy/burpee.json',
+    'proposals/pedagogy-packaging-reserve-20261102/guides/box_jump.json': 'exercise-visual-2027/src/main/resources/guides/box_jump.json',
+    'experience-2027/src/main/resources/pedagogy/box_jump.json': 'proposals/pedagogy-packaging-reserve-20261102/pedagogy/box_jump.json',
+    'proposals/pedagogy-packaging-reserve-20261102/guides/front_plank.json': 'exercise-visual-2027/src/main/resources/guides/front_plank.json',
+    'experience-2027/src/main/resources/pedagogy/front_plank.json': 'proposals/pedagogy-packaging-reserve-20261102/pedagogy/front_plank.json',
+    'proposals/pedagogy-packaging-reserve-20261102/guides/goblet_squat.json': 'exercise-visual-2027/src/main/resources/guides/goblet_squat.json',
+    'experience-2027/src/main/resources/pedagogy/goblet_squat.json': 'proposals/pedagogy-packaging-reserve-20261102/pedagogy/goblet_squat.json',
+    'proposals/pedagogy-packaging-reserve-20261102/guides/hip_thrust.json': 'exercise-visual-2027/src/main/resources/guides/hip_thrust.json',
+    'experience-2027/src/main/resources/pedagogy/hip_thrust.json': 'proposals/pedagogy-packaging-reserve-20261102/pedagogy/hip_thrust.json',
+    'proposals/pedagogy-packaging-reserve-20261102/guides/reverse_lunge.json': 'exercise-visual-2027/src/main/resources/guides/reverse_lunge.json',
+    'experience-2027/src/main/resources/pedagogy/reverse_lunge.json': 'proposals/pedagogy-packaging-reserve-20261102/pedagogy/reverse_lunge.json',
+}
 D58_BASE_SOURCE = 'fd20d8ac26cc9d35c2f5fa39f0e4876a84eb079b'
 D58_PATHS = frozenset(['app-ui/src/main/kotlin/com/programmesport/adaptive/ActivityFileImportScreen.kt',
  'app-ui/src/main/kotlin/com/programmesport/adaptive/AppLock.kt',
@@ -935,9 +950,10 @@ def verify_d58_correction(root, reviewed, expected_source, changed):
     require(bool(D58_PATHS) and isinstance(pins, dict) and set(pins) == {'source', 'files'} and
             isinstance(pins.get('source'), str) and re.fullmatch('[0-9a-f]{40}', pins['source']) and
             isinstance(pins.get('files'), dict) and set(pins['files']) == D58_PATHS and all(
-                isinstance(value, dict) and set(value) == {'sha256', 'mode'} and value['mode'] == '100644' and
+                isinstance(value, dict) and set(value) == {'sha256', 'mode'} and
+                (value['mode'] == '100644' or value['mode'] == 'deleted' and path in D58_GUIDE_MOVES) and
                 isinstance(value['sha256'], str) and re.fullmatch('[0-9a-f]{64}', value['sha256'])
-                for value in pins['files'].values()), 'D58_FIX_NOT_QUALIFIED')
+                for path, value in pins['files'].items()), 'D58_FIX_NOT_QUALIFIED')
     qualified = pins['source']
     for source in (D58_BASE_SOURCE, qualified):
         kind = subprocess.run(['git', '-C', str(root), 'cat-file', '-t', source],
@@ -960,8 +976,19 @@ def verify_d58_correction(root, reviewed, expected_source, changed):
             require(d56_visit_digest(root, D58_DOCUMENT_COMMIT, path) == digest and
                     d56_visit_digest(root, source, path) == digest, 'D58_ORIGINAL_DOCUMENT_BYTES_REQUIRED')
         for path, value in pins['files'].items():
-            require(d56_visit_digest(root, source, path) == value['sha256'],
-                    'D58_ONLY_EXACT_QUALIFIED_BLOBS_ALLOWED')
+            if value['mode'] == 'deleted':
+                destination = D58_GUIDE_MOVES[path]
+                require(pins['files'].get(destination) == {'mode': '100644', 'sha256': value['sha256']},
+                        'D58_GUIDE_EXACT_DESTINATION_REQUIRED')
+                require(d56_visit_digest(root, D58_BASE_SOURCE, path) == value['sha256'],
+                        'D58_GUIDE_ORIGINAL_BASE_BYTES_REQUIRED')
+                row = subprocess.check_output(['git', '-C', str(root), 'ls-tree', source, '--', path])
+                require(not row, 'D58_GUIDE_SOURCE_MUST_STAY_DELETED')
+                require(d56_visit_digest(root, source, destination) == value['sha256'],
+                        'D58_GUIDE_DESTINATION_BYTES_DIFFER')
+            else:
+                require(d56_visit_digest(root, source, path) == value['sha256'],
+                        'D58_ONLY_EXACT_QUALIFIED_BLOBS_ALLOWED')
     return pins
 
 

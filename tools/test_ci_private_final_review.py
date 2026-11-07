@@ -503,7 +503,11 @@ class SourceBindingTest(unittest.TestCase):
                 target.write_bytes(original); target.chmod(0o644); self.commit()
                 with self.assertRaises(ValueError): self.d57_verify(base, {**pins, 'source': changed})
 
-    def d58_fixture(self):
+    def d58_fixture(self, guide_moves=False, guide_base_mode=0o644):
+        if guide_moves:
+            neighbor = self.root / 'proposals/pedagogy-packaging-reserve-20261102/guides/neighbor.json'
+            neighbor.parent.mkdir(parents=True, exist_ok=True)
+            neighbor.write_bytes(b'SYNTHETIC neighbor must remain\n')
         visit_base, visit_docs, visit_pins = self.visit_fixture()
         d57_base, d57_pins = self.d57_fixture()
         document = 'docs/DECISION-CLAUDE-D58-TON-DE-LIVRAISON.md'
@@ -511,6 +515,13 @@ class SourceBindingTest(unittest.TestCase):
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(b'SYNTHETIC original D58 directive\n')
         self.commit()
+        if guide_moves:
+            for old in gate.D58_GUIDE_MOVES:
+                path = self.root / old
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(('SYNTHETIC original ' + old + '\n').encode())
+                path.chmod(guide_base_mode)
+            self.commit()
         base = self.git('rev-parse', 'HEAD')
         scope = frozenset({
             'app-ui/src/main/kotlin/com/programmesport/adaptive/Screens.kt',
@@ -522,9 +533,19 @@ class SourceBindingTest(unittest.TestCase):
             target = self.root / path
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes((target.read_bytes() if target.exists() else b'') + b'SYNTHETIC D58 tone\n')
+        deleted = {}
+        if guide_moves:
+            for old, new in gate.D58_GUIDE_MOVES.items():
+                origin, destination = self.root / old, self.root / new
+                deleted[old] = {'mode': 'deleted', 'sha256': hashlib.sha256(origin.read_bytes()).hexdigest()}
+                destination.parent.mkdir(parents=True, exist_ok=True)
+                origin.rename(destination)
+                destination.chmod(0o644)
+            scope |= gate.D58_GUIDE_MOVES.keys() | gate.D58_GUIDE_MOVES.values()
         self.commit()
         pins = {'source': self.git('rev-parse', 'HEAD'), 'files': {
-            path: {'mode': '100644', 'sha256': hashlib.sha256((self.root / path).read_bytes()).hexdigest()}
+            path: deleted[path] if path in deleted else
+            {'mode': '100644', 'sha256': hashlib.sha256((self.root / path).read_bytes()).hexdigest()}
             for path in scope}}
         return dict(visit_base=visit_base, visit_docs=visit_docs, visit_pins=visit_pins,
                     d57_base=d57_base, d57_pins=d57_pins, base=base, scope=scope, pins=pins,
@@ -551,6 +572,70 @@ class SourceBindingTest(unittest.TestCase):
             gate.verify_d56_visit_correction(self.root, self.reviewed, consumer, changed, overlay)
             gate.verify_d57_correction(self.root, self.reviewed, consumer, changed, overlay)
             return overlay
+
+    def test_d58_exact_twelve_guide_moves_are_accepted_and_final_stays_strict(self):
+        fixture = self.d58_fixture(guide_moves=True)
+        self.assertEqual(12, len(gate.D58_GUIDE_MOVES))
+        self.assertEqual(fixture['pins'], self.d58_verify(fixture))
+        with patch.object(gate, 'validate_received_review', return_value=self.reviewed), \
+                self.assertRaisesRegex(ValueError, 'SOURCE_CHANGED_AFTER_FINAL_VISA'):
+            self.verify()
+
+    def test_d58_guide_moves_reject_resurrection_destination_bytes_and_modes_at_each_source(self):
+        fixture = self.d58_fixture(guide_moves=True)
+        old, new = next(iter(gate.D58_GUIDE_MOVES.items()))
+        source, destination = self.root / old, self.root / new
+        original = destination.read_bytes()
+        for mutation in ('resurrect', 'bytes', 'mode'):
+            if mutation == 'resurrect': source.write_bytes(original)
+            elif mutation == 'bytes': destination.write_bytes(original + b'changed\n')
+            else: destination.chmod(0o755)
+            self.commit()
+            invalid = self.git('rev-parse', 'HEAD')
+            with self.subTest(mutation=mutation, actor='consumer'), self.assertRaises(ValueError):
+                self.d58_verify(fixture)
+            if source.exists(): source.unlink()
+            destination.write_bytes(original); destination.chmod(0o644); self.commit()
+            with self.subTest(mutation=mutation, actor='qualification'), self.assertRaises(ValueError):
+                self.d58_verify(fixture, {**fixture['pins'], 'source': invalid})
+
+    def test_d58_guide_moves_reject_false_base_hash_and_arbitrary_deleted_paths(self):
+        fixture = self.d58_fixture(guide_moves=True)
+        old, new = next(iter(gate.D58_GUIDE_MOVES.items()))
+        for path, mode in ((old, 'deleted'), (new, 'deleted')):
+            pins = copy.deepcopy(fixture['pins'])
+            pins['files'][path] = {'mode': mode, 'sha256': '0' * 64}
+            with self.subTest(path=path), self.assertRaises(ValueError):
+                self.d58_verify(fixture, pins)
+        # A neighbor deletion is not admitted even with a matching pinned hash.
+        neighbor = 'proposals/pedagogy-packaging-reserve-20261102/guides/neighbor.json'
+        target = self.root / neighbor
+        neighbor_hash = hashlib.sha256(target.read_bytes()).hexdigest()
+        target.unlink(); self.commit()
+        pins = copy.deepcopy(fixture['pins'])
+        pins['files'][neighbor] = {'mode': 'deleted', 'sha256': neighbor_hash}
+        fixture['scope'] |= {neighbor}
+        with self.assertRaises(ValueError):
+            self.d58_verify(fixture, pins)
+        # A destination cannot be omitted from the exact snapshot.
+        pins = copy.deepcopy(fixture['pins'])
+        del pins['files'][new]
+        fixture['scope'] -= {neighbor, new}
+        with self.assertRaises(ValueError):
+            self.d58_verify(fixture, pins)
+
+    def test_d58_guide_moves_require_regular_base_source_and_original_bytes(self):
+        fixture = self.d58_fixture(guide_moves=True, guide_base_mode=0o755)
+        with self.assertRaisesRegex(ValueError, 'FILE_MODE_DIFFERS'):
+            self.d58_verify(fixture)
+
+    def test_d58_guide_moves_require_original_base_bytes_even_when_both_pins_match(self):
+        fixture = self.d58_fixture(guide_moves=True)
+        old, new = next(iter(gate.D58_GUIDE_MOVES.items()))
+        pins = copy.deepcopy(fixture['pins'])
+        pins['files'][old]['sha256'] = pins['files'][new]['sha256'] = '0' * 64
+        with self.assertRaises(ValueError):
+            self.d58_verify(fixture, pins)
 
     def test_d58_overlay_requires_qualification_and_admits_exact_higher_consumer_only(self):
         fixture = self.d58_fixture()
