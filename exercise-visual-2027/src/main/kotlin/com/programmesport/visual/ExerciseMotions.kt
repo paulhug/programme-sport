@@ -84,6 +84,12 @@ interface ExerciseMotion {
 
     /** Posture fautive dans le plan, à comparer à la posture juste de même phase. */
     fun sagittalFault(kind: FaultKind, phase: Float): Pose? = null
+    /**
+     * Points à garder dans le cadre au-delà du corps (matériel qui dépasse : barre au-dessus de la
+     * tête). Vide par défaut : le cadrage des guides admis ne change pas.
+     */
+    fun extraBounds(): List<Vec> = emptyList()
+
     /** Posture fautive dessinée (projection du gréement 3D, mêmes contraintes que la posture juste). */
     fun faultPose(kind: FaultKind, phase: Float): Pose? = sagittalFault(kind, phase)?.let { com.programmesport.visual.rig3d.ProfileProjection.of(this, it, phase) }
     /** Point suivi de la posture fautive (la barre ne suit pas toujours le même chemin). */

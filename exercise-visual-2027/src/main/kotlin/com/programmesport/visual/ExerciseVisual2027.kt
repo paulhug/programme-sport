@@ -271,10 +271,12 @@ class ExerciseVisual2027(private val taxonomy: AnatomyTaxonomy, private val anat
     }
 
     private fun viewBox(motion: ExerciseMotion, split: Float? = null): Bounds {
-        val all = if (split == null) (0..8).map { BodyBounds.of(motion.pose(it / 8f)) }
+        val all = (if (split == null) (0..8).map { BodyBounds.of(motion.pose(it / 8f)) }
         else listOf(BodyBounds.of(motion.pose(0f)).let { Bounds(it.left + split, it.top, it.right + split, it.bottom + 70f) },
             // Fin, plus l'amplitude et son texte à droite.
-            BodyBounds.of(motion.pose(1f)).let { Bounds(it.left, it.top, it.right + 120f, it.bottom) })
+            BodyBounds.of(motion.pose(1f)).let { Bounds(it.left, it.top, it.right + 120f, it.bottom) })) +
+            // Matériel qui dépasse le corps (barre au-dessus de la tête) : il reste dans le cadre.
+            motion.extraBounds().map { Bounds(it.x - 130f, it.y - 130f, it.x + 130f, it.y + 130f) }
         var l = all.minOf { it.left }; var t = all.minOf { it.top }; var r = all.maxOf { it.right }; var b = all.maxOf { it.bottom }
         motion.floorY?.let { b = maxOf(b, it + 20f) }
         if (motion.exerciseId in setOf("bench", "back_squat", "deadlift")) { l -= 30f; r += 40f; t -= 40f }
