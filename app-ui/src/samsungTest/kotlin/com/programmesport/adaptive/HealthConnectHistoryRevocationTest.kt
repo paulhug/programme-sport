@@ -31,6 +31,7 @@ class HealthConnectHistoryRevocationTest {
             if(history)add(HealthPermission.PERMISSION_READ_HEALTH_DATA_HISTORY)
         }
         var revokeHistoryOnRead=false
+        var emptyResponse=false
         var reads=0
         private val record=DistanceRecord(at,null,at.plusSeconds(1800),null,Length.meters(5000.0),
             Metadata.manualEntryWithId("SYNTHETIC-HISTORY-RECORD"))
@@ -45,7 +46,7 @@ class HealthConnectHistoryRevocationTest {
                 "readRecords"->{
                     reads++
                     if(revokeHistoryOnRead)permissions.remove(HealthPermission.PERMISSION_READ_HEALTH_DATA_HISTORY)
-                    ReadRecordsResponse(listOf(record),null)
+                    ReadRecordsResponse(if(emptyResponse)emptyList() else listOf(record),null)
                 }
                 "getChanges"->ChangesResponse(emptyList(),"SYNTHETIC-NEXT",false,false)
                 else->error("Unexpected SDK operation: ${method.name}")
@@ -72,16 +73,60 @@ class HealthConnectHistoryRevocationTest {
             assertEquals(0,retained.deletions)
             assertNull(db.data.healthConnectCheckpoint("DistanceRecord"))
             assertTrue(db.data.current(old,old.plusSeconds(3600)).records.isEmpty())
+            assertThrows(IllegalStateException::class.java) { runBlocking { importer.confirm(run.id) } }
+            assertNotEquals(HealthImportStatus.CONFIRMED,db.data.run(run.id)?.status)
             db.reopen()
             val reopened=requireNotNull(db.data.run(run.id))
             assertEquals(0,reopened.pages)
             assertEquals(0,reopened.records)
             assertNull(db.data.healthConnectCheckpoint("DistanceRecord"))
             assertTrue(db.data.current(old,old.plusSeconds(3600)).records.isEmpty())
+            assertNotEquals(HealthImportStatus.CONFIRMED,reopened.status)
             assertTrue(reopened.tasks.all { it.result==HealthTaskResult.MISSING_PERMISSION })
             val fault=requireNotNull(reopened.diagnostic?.fault)
             assertEquals("HEALTH_CONNECT_HISTORY_PERMISSION_REQUIRED",fault.code.name)
             assertEquals(HealthFailureReason.PERMISSION_ABSENT,fault.reason)
+        } finally { db.helper.close() }
+    }
+
+    @Test fun historicalPreviewCannotPublishAfterHistoryPermissionIsWithdrawn()=runBlocking {
+        val db=SyntheticHealthDatabase()
+        try {
+            val source=Source(old)
+            val importer=HealthConnectDataImport(db.data,AndroidHealthConnectArchiveTransport(source.client) { now })
+            val run=importer.begin(choice(old))
+            val preview=importer.collect(run.id)
+            assertEquals(HealthImportStatus.REVIEW,preview.status)
+            assertFalse(preview.partial)
+            assertEquals(1,preview.records)
+            source.permissions.remove(HealthPermission.PERMISSION_READ_HEALTH_DATA_HISTORY)
+            val failure=assertThrows(IllegalStateException::class.java) { runBlocking { importer.confirm(run.id) } }
+            assertEquals("HEALTH_HISTORY_PERMISSION_REQUIRED",failure.message)
+            assertEquals(HealthImportStatus.REVIEW,db.data.run(run.id)?.status)
+            assertNull(db.data.healthConnectCheckpoint("DistanceRecord"))
+            assertTrue(db.data.current(old,old.plusSeconds(3600)).records.isEmpty())
+            db.reopen()
+            assertEquals(preview.pages,db.data.run(run.id)?.pages)
+            assertEquals(HealthImportStatus.REVIEW,db.data.run(run.id)?.status)
+            assertNull(db.data.healthConnectCheckpoint("DistanceRecord"))
+            assertTrue(db.data.current(old,old.plusSeconds(3600)).records.isEmpty())
+        } finally { db.helper.close() }
+    }
+
+    @Test fun aCompleteEmptyHistoricalReadCanStillBeConfirmed()=runBlocking {
+        val db=SyntheticHealthDatabase()
+        try {
+            val source=Source(old).apply { emptyResponse=true }
+            val importer=HealthConnectDataImport(db.data,AndroidHealthConnectArchiveTransport(source.client) { now })
+            val run=importer.begin(choice(old))
+            val preview=importer.collect(run.id)
+            assertEquals(HealthImportStatus.REVIEW,preview.status)
+            assertFalse(preview.partial)
+            assertEquals(0,preview.records)
+            assertEquals(0,importer.confirm(run.id).newRecords)
+            assertEquals(HealthImportStatus.CONFIRMED,db.data.run(run.id)?.status)
+            assertEquals("SYNTHETIC-NEXT",db.data.healthConnectCheckpoint("DistanceRecord"))
+            assertTrue(db.data.current(old,old.plusSeconds(3600)).records.isEmpty())
         } finally { db.helper.close() }
     }
 
