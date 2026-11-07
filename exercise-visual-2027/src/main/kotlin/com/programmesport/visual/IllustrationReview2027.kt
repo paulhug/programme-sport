@@ -131,7 +131,20 @@ object IllustrationReview2027 {
             e.show == IllustrationShow.GUIDE && e.reasonFr.isNotBlank() && e.reviewed.isNotBlank() &&
                 id in com.programmesport.visual.guide.Guides.IDS && com.programmesport.visual.rig3d.Motions3D.of(id) != null && GuideThumbnails.CHOICES.containsKey(id)
         }) { "L-CL-47 : admission sélective incomplète" }
-        accepted + received.entries + group.entries
+        val existing = accepted + received.entries + group.entries
+        // Claude, 7 novembre 2026 (#285/6699311926) : six guides visuellement admis, huit restent candidats.
+        val finalReceipt = requireNotNull(javaClass.getResourceAsStream("/illustration-guide-admissions-lcl47.json")).use { it.readBytes() }
+        val finalHash = java.security.MessageDigest.getInstance("SHA-256").digest(finalReceipt).joinToString("") { "%02x".format(it) }
+        val claude = json.decodeFromString(IllustrationAdmissions.serializer(),
+            requireNotNull(javaClass.getResourceAsStream("/illustration-guide-admissions-claude-20261107.json")).use { it.readBytes().decodeToString() })
+        require(claude.sourceSha == "b38b1cf892cbf44fbb204fde7743e9f0283a687c" && claude.historicalRegisterSha256 == finalHash)
+        require(claude.entries.keys == setOf("burpee", "box_jump", "front_plank", "goblet_squat", "hip_thrust", "reverse_lunge") && claude.entries.all { (id, entry) ->
+            entry.show == IllustrationShow.GUIDE && entry.reasonFr.isNotBlank() && entry.reviewed.isNotBlank() &&
+                existing[id]?.show == IllustrationShow.AUTHORED &&
+                id in com.programmesport.visual.guide.Guides.IDS && ExerciseMotions.of(id) != null &&
+                com.programmesport.visual.rig3d.Motions3D.of(id) != null && GuideThumbnails.CHOICES.containsKey(id)
+        }) { "Claude 2026-11-07 : admission sélective incomplète" }
+        existing + claude.entries
     }
 
     /** Lot C (5), deuxième lot (11), lot D1 (8), lot D2 (16) : dans l'ordre de la chaîne. */

@@ -337,6 +337,13 @@ private fun RepStrip(ex: ExerciseExplorer, state: ExplorerState, tempo: RepTimel
 
 private fun seconds(s: Float): String = String.format(Locale.FRENCH, "%.1f", s).removeSuffix(",0") + " s"
 
+/** Display only: the admitted guide resources retain their reviewed bytes. */
+private fun guideDeliveryText(text: String): String = text
+    .replace("Hauteur que vous recevez à deux pieds sans collapsus. La box du croquis est illustrative.",
+        "Une hauteur où tu peux atterrir sur les deux pieds sans t'effondrer. La boîte du croquis est illustrative.")
+    .replace("Vous pouvez lâcher la charge devant vous.", "Tu peux lâcher la charge devant toi.")
+    .replace("Neutre, sans collapsus.", "Garde un alignement neutre, sans t’affaisser.")
+
 @Composable
 private fun SelectionCard(card: InfoCard, selection: Selection, selectError: (String) -> Unit, close: () -> Unit) {
     val fault = selection is Selection.Error
@@ -351,7 +358,7 @@ private fun SelectionCard(card: InfoCard, selection: Selection, selectError: (St
                 TextButton(close) { Text("Fermer") }
             }
             card.lines.forEach { (label, text) ->
-                Column { Text(label, style = MaterialTheme.typography.labelLarge); Text(text, style = MaterialTheme.typography.bodyMedium) }
+                Column { Text(label, style = MaterialTheme.typography.labelLarge); Text(guideDeliveryText(text), style = MaterialTheme.typography.bodyMedium) }
             }
             if (fault) Text("En rouge sur la figure : la posture fautive, à comparer à la posture juste.", style = MaterialTheme.typography.bodySmall)
             card.errors.forEach { e ->
@@ -391,7 +398,7 @@ private fun GuideExtras(guide: ExerciseGuide2027) {
         val safety = guide.safety.setupFr + guide.safety.aloneFr + guide.safety.failureFr
         if (safety.isNotEmpty()) {
             Overline("Sécurité")
-            safety.forEach { Text("• $it", style = MaterialTheme.typography.bodyMedium) }
+            safety.forEach { Text("• ${guideDeliveryText(it)}", style = MaterialTheme.typography.bodyMedium) }
         }
         if (guide.variants.isNotEmpty()) {
             Overline("Variantes")
@@ -399,7 +406,12 @@ private fun GuideExtras(guide: ExerciseGuide2027) {
                 Column { Text("${v.kind.labelFr} · ${v.nameFr}", style = MaterialTheme.typography.titleSmall); Text(v.whyFr, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
             }
         }
-        Text(guide.provenance.noteFr, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (guide.exerciseId in setOf("burpee", "box_jump", "front_plank", "goblet_squat", "hip_thrust", "reverse_lunge")) {
+            Disclosure("Comment c'est calculé", tag = "exercise-guide-calculation") {
+                Text("Repères Programme Sport, non relus par un professionnel. Les indications de ta séance restent prioritaires.",
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        } else Text(guide.provenance.noteFr, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 

@@ -8,7 +8,6 @@ wall_slide
 dead_hang
 scap_pull
 dips
-front_plank
 side_plank
 squat
 bridge
@@ -17,7 +16,6 @@ hip90
 hip_stretch
 thoracic
 wall_pushup
-goblet_squat
 db_rdl
 db_bench
 low_row
@@ -52,7 +50,6 @@ db_hang_clean
 front_squat
 good_morning
 hack_squat
-hip_thrust
 incline_bar_bench
 incline_db_bench
 inverted_row
@@ -144,15 +141,12 @@ handstand
 wall_walk
 handstand_walk
 hspu
-box_jump
 broad_jump
-burpee
 burpee_box
 single_under
 double_under
 skierg
 # Lot 8 : poids du corps, gainage, cardio et mobilité — fin du catalogue.
-reverse_lunge
 split_squat
 walking_lunge
 lateral_lunge

@@ -697,15 +697,15 @@ object Deadlift : ExerciseMotion {
 
 object ExerciseMotions {
     /** Mouvements avec gréement 3D (parité [com.programmesport.visual.rig3d.Motions3D.ALL]). */
-    val ALL: List<ExerciseMotion> = listOf(BenchPress, PullUp, BackSquat, PushUp, Deadlift, BarRow, BarRdl, LegPress, LatPulldown, Farmer, DbStepUp)
+    val ALL: List<ExerciseMotion> = listOf(BenchPress, PullUp, BackSquat, PushUp, Deadlift, BarRow, BarRdl, LegPress, LatPulldown, Farmer, DbStepUp, ReverseLunge, HipThrust, FrontPlank, GobletSquat, Burpee, BoxJump)
 
     /**
      * Candidats L-CL-37 : 2D disponible, 3D insuffisante ; hors [guide.Guides.IDS].
      * Codex n'admet dans l'app qu'après contrôle des démos (voir NOTE-CODE-LCL37.md).
      */
     val CANDIDATES: List<ExerciseMotion> = listOf(
-        ReverseLunge, StrictPress, HipThrust, FrontPlank, Dips, GobletSquat,
-        DeadHang, BulgarianSplit, Burpee, BoxJump, BearCrawl, HangingKnee,
+        StrictPress, Dips,
+        DeadHang, BulgarianSplit, BearCrawl, HangingKnee,
         SledPush, SledPull,
     )
     /**
