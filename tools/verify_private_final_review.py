@@ -149,7 +149,7 @@ D57_DOCUMENTS = {
     'docs/sante/DECISION-CLAUDE-D57-SYNCHRO-SANTE-LISIBLE.md': '874382e5ec6e83dacde36e5485f6c2eb0c48bb9b38f8d5fb5d6102e8a794abfc',
 }
 # Closed until the author supplies the final literal scope and Root receives its qualification.
-# Only these twelve byte-preserving guide moves may use a deleted snapshot entry.
+# Only these twelve guide moves may use a deleted snapshot entry (one exact exception below).
 D58_GUIDE_MOVES = {
     'proposals/pedagogy-packaging-reserve-20261102/guides/burpee.json': 'exercise-visual-2027/src/main/resources/guides/burpee.json',
     'experience-2027/src/main/resources/pedagogy/burpee.json': 'proposals/pedagogy-packaging-reserve-20261102/pedagogy/burpee.json',
@@ -163,6 +163,14 @@ D58_GUIDE_MOVES = {
     'experience-2027/src/main/resources/pedagogy/hip_thrust.json': 'proposals/pedagogy-packaging-reserve-20261102/pedagogy/hip_thrust.json',
     'proposals/pedagogy-packaging-reserve-20261102/guides/reverse_lunge.json': 'exercise-visual-2027/src/main/resources/guides/reverse_lunge.json',
     'experience-2027/src/main/resources/pedagogy/reverse_lunge.json': 'proposals/pedagogy-packaging-reserve-20261102/pedagogy/reverse_lunge.json',
+}
+# Claude's sole byte-exact exception: setup-hands min 0 -> -40, max 80 unchanged.
+# https://github.com/paulhug/programme-sport/pull/285#issuecomment-6699635125
+D58_GUIDE_MOVE_EXCEPTION = {
+    'proposals/pedagogy-packaging-reserve-20261102/guides/front_plank.json': (
+        '552d0b772edac51c4742ed30556b4450380e4428e4ec1e48bb4f2de79f8d3367',
+        '5b6cd2f2e11b7034c5c9fb00ff8364460a935bb37a433f60f2551d96a551b64b',
+    ),
 }
 D58_BASE_SOURCE = 'fd20d8ac26cc9d35c2f5fa39f0e4876a84eb079b'
 D58_PATHS = frozenset(['app-ui/src/main/kotlin/com/programmesport/adaptive/ActivityFileImportScreen.kt',
@@ -978,13 +986,17 @@ def verify_d58_correction(root, reviewed, expected_source, changed):
         for path, value in pins['files'].items():
             if value['mode'] == 'deleted':
                 destination = D58_GUIDE_MOVES[path]
-                require(pins['files'].get(destination) == {'mode': '100644', 'sha256': value['sha256']},
+                destination_digest = value['sha256']
+                if path in D58_GUIDE_MOVE_EXCEPTION:
+                    original_digest, destination_digest = D58_GUIDE_MOVE_EXCEPTION[path]
+                    require(value['sha256'] == original_digest, 'D58_GUIDE_EXCEPTION_ORIGIN_DIFFERS')
+                require(pins['files'].get(destination) == {'mode': '100644', 'sha256': destination_digest},
                         'D58_GUIDE_EXACT_DESTINATION_REQUIRED')
                 require(d56_visit_digest(root, D58_BASE_SOURCE, path) == value['sha256'],
                         'D58_GUIDE_ORIGINAL_BASE_BYTES_REQUIRED')
                 row = subprocess.check_output(['git', '-C', str(root), 'ls-tree', source, '--', path])
                 require(not row, 'D58_GUIDE_SOURCE_MUST_STAY_DELETED')
-                require(d56_visit_digest(root, source, destination) == value['sha256'],
+                require(d56_visit_digest(root, source, destination) == destination_digest,
                         'D58_GUIDE_DESTINATION_BYTES_DIFFER')
             else:
                 require(d56_visit_digest(root, source, path) == value['sha256'],

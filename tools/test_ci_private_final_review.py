@@ -503,7 +503,7 @@ class SourceBindingTest(unittest.TestCase):
                 target.write_bytes(original); target.chmod(0o644); self.commit()
                 with self.assertRaises(ValueError): self.d57_verify(base, {**pins, 'source': changed})
 
-    def d58_fixture(self, guide_moves=False, guide_base_mode=0o644):
+    def d58_fixture(self, guide_moves=False, guide_base_mode=0o644, front_source_suffix=b''):
         if guide_moves:
             neighbor = self.root / 'proposals/pedagogy-packaging-reserve-20261102/guides/neighbor.json'
             neighbor.parent.mkdir(parents=True, exist_ok=True)
@@ -519,7 +519,11 @@ class SourceBindingTest(unittest.TestCase):
             for old in gate.D58_GUIDE_MOVES:
                 path = self.root / old
                 path.parent.mkdir(parents=True, exist_ok=True)
-                path.write_bytes(('SYNTHETIC original ' + old + '\n').encode())
+                original = ('SYNTHETIC original ' + old + '\n').encode()
+                if old == 'proposals/pedagogy-packaging-reserve-20261102/guides/front_plank.json':
+                    original = subprocess.check_output(['git', '-C', str(Path(__file__).resolve().parents[1]),
+                        'show', 'fd20d8ac26cc9d35c2f5fa39f0e4876a84eb079b:' + old]) + front_source_suffix
+                path.write_bytes(original)
                 path.chmod(guide_base_mode)
             self.commit()
         base = self.git('rev-parse', 'HEAD')
@@ -540,6 +544,11 @@ class SourceBindingTest(unittest.TestCase):
                 deleted[old] = {'mode': 'deleted', 'sha256': hashlib.sha256(origin.read_bytes()).hexdigest()}
                 destination.parent.mkdir(parents=True, exist_ok=True)
                 origin.rename(destination)
+                if old == 'proposals/pedagogy-packaging-reserve-20261102/guides/front_plank.json':
+                    raw = destination.read_bytes()
+                    before = b'        "min": 0,\n        "max": 80'
+                    self.assertEqual(1, raw.count(before))
+                    destination.write_bytes(raw.replace(before, b'        "min": -40,\n        "max": 80'))
                 destination.chmod(0o644)
             scope |= gate.D58_GUIDE_MOVES.keys() | gate.D58_GUIDE_MOVES.values()
         self.commit()
@@ -636,6 +645,46 @@ class SourceBindingTest(unittest.TestCase):
         pins['files'][old]['sha256'] = pins['files'][new]['sha256'] = '0' * 64
         with self.assertRaises(ValueError):
             self.d58_verify(fixture, pins)
+
+    def test_d58_front_plank_exception_is_the_only_literal_authorized_byte_pair(self):
+        old = 'proposals/pedagogy-packaging-reserve-20261102/guides/front_plank.json'
+        self.assertEqual({old: (
+            '552d0b772edac51c4742ed30556b4450380e4428e4ec1e48bb4f2de79f8d3367',
+            '5b6cd2f2e11b7034c5c9fb00ff8364460a935bb37a433f60f2551d96a551b64b',
+        )}, gate.D58_GUIDE_MOVE_EXCEPTION)
+        fixture = self.d58_fixture(guide_moves=True)
+        self.assertEqual(fixture['pins'], self.d58_verify(fixture))
+        self.assertEqual(gate.D58_GUIDE_MOVE_EXCEPTION[old][0], fixture['pins']['files'][old]['sha256'])
+        self.assertEqual(gate.D58_GUIDE_MOVE_EXCEPTION[old][1],
+                         fixture['pins']['files'][gate.D58_GUIDE_MOVES[old]]['sha256'])
+
+    def test_d58_front_plank_minus_eighty_other_field_and_neighbor_exception_refuse_even_repinned(self):
+        fixture = self.d58_fixture(guide_moves=True)
+        old = 'proposals/pedagogy-packaging-reserve-20261102/guides/front_plank.json'
+        destination = gate.D58_GUIDE_MOVES[old]
+        path = self.root / destination
+        original = path.read_bytes()
+        for changed in (original.replace(b'"min": -40', b'"min": -80'),
+                        original.replace(b'"max": 80', b'"max": 81')):
+            path.write_bytes(changed); self.commit()
+            pins = copy.deepcopy(fixture['pins'])
+            pins['source'] = self.git('rev-parse', 'HEAD')
+            pins['files'][destination]['sha256'] = hashlib.sha256(changed).hexdigest()
+            with self.assertRaises(ValueError):
+                self.d58_verify(fixture, pins)
+            path.write_bytes(original); self.commit()
+        neighbor = gate.D58_GUIDE_MOVES['proposals/pedagogy-packaging-reserve-20261102/guides/burpee.json']
+        path = self.root / neighbor
+        path.write_bytes(path.read_bytes() + b'exception for a neighbor\n'); self.commit()
+        pins = copy.deepcopy(fixture['pins']); pins['source'] = self.git('rev-parse', 'HEAD')
+        pins['files'][neighbor]['sha256'] = hashlib.sha256(path.read_bytes()).hexdigest()
+        with self.assertRaises(ValueError):
+            self.d58_verify(fixture, pins)
+
+    def test_d58_front_plank_exception_cannot_relabel_an_altered_origin(self):
+        fixture = self.d58_fixture(guide_moves=True, front_source_suffix=b'altered origin\n')
+        with self.assertRaises(ValueError):
+            self.d58_verify(fixture)
 
     def test_d58_overlay_requires_qualification_and_admits_exact_higher_consumer_only(self):
         fixture = self.d58_fixture()
