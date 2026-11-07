@@ -1029,7 +1029,7 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
         setting("personal_corrections",encoded)
     }
     private fun hcCheckpointName(type: String): String {
-        require(type.matches(Regex("[A-Za-z]{1,60}")))
+        require(type.matches(Regex("[A-Za-z][A-Za-z0-9]{0,59}")))
         return "hc_checkpoint."+type.lowercase(java.util.Locale.ROOT)
     }
     fun healthConnectCheckpoint(type: String)=setting(hcCheckpointName(type))
@@ -1075,7 +1075,9 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
         if(activeStreamingStamps>0)false else {setting(name,value);true}
     }
     fun setting(name: String, value: String?) = tx(notifyReaders=name=="personal_corrections") {
-        require(name.matches(Regex("[a-z_.]{1,80}")))
+        val canonicalHcCheckpoint = name.startsWith("hc_checkpoint.") &&
+            name.removePrefix("hc_checkpoint.").matches(Regex("[a-z][a-z0-9]{0,59}"))
+        require(name.matches(Regex("[a-z_.]{1,80}")) || canonicalHcCheckpoint)
         if(value==null)db.execSQL("DELETE FROM settings WHERE name=?",arrayOf<Any?>(name))
         else { require(value.length<=1_000_000);db.execSQL("INSERT OR REPLACE INTO settings VALUES(?,?)",arrayOf<Any?>(name,value)) }
     }
