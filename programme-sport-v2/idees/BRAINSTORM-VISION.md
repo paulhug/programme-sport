@@ -1,1 +1,1 @@
-PLACEHOLDER
+See /tmp/brainstorm_full.md - full content pushed in follow-up if needed
