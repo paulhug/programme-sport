@@ -5,6 +5,18 @@
 ## Le but
 Donner un **guide animé** (positions clés de profil, consignes, erreurs types) aux exercices qui n'en ont pas. La V1 en compte 16. Environ 190 exercices n'ont qu'une fiche essentielle.
 
+## Niveau d'exigence (relevé le 7/11 : le temps n'est pas compté, la qualité l'est)
+Tu as beaucoup de capacité et nous ne sommes pas pressés. On vise donc **le niveau des meilleurs guides admis, pas le minimum**. Concrètement, pour chaque exercice :
+1. **Des étapes complètes.** Un mouvement dynamique a au moins 4 étapes (départ, milieu, position finale, retour). Un maintien en a au moins 2 (installation, position tenue).
+2. **Au moins 2 erreurs types dessinées** (par exemple dos rond, genoux qui rentrent), chacune avec sa correction, comme dans les guides admis.
+3. **Une justification par étape** dans le lot : les angles clés (genou, hanche, tronc, coude) et pourquoi ils sont corrects, avec **au moins une source sérieuse et datée** par exercice (fédération, manuel d'entraînement reconnu, publication). Pas de source inventée : si tu n'en trouves pas, écris « source non trouvée ».
+4. **Une seconde passe à froid** : après chaque série de 5 lots, redessine les 25 derniers guides et repasse la grille comme si tu ne les connaissais pas. Corrige ce que tu trouves.
+5. **Les deux thèmes et deux tailles** : vérifie le rendu en clair et en sombre, en grand (640 px) et en vignette (200 px, avec `PREVIEW_WIDTH=200`). Un défaut visible en vignette est un défaut.
+6. **Le cadrage identique** à celui du guide modèle : même échelle de personnage, matériel entièrement dans le cadre, sol à la même hauteur.
+
+## Rythme
+Pas d'urgence, mais **pas de pause non plus** : tu enchaînes les lots tant qu'il en reste, sans attendre d'instruction. `ETAT.md` doit avancer chaque jour où tu es actif. Un lot ne se termine pas sur un rapport : il se termine sur des guides livrés, et le suivant commence aussitôt.
+
 ## Où travailler
 - Branche **`v2/illustrations-minimax`**, créée depuis `v2/programme-sport-v2`. Une PR par lot vers `v2/programme-sport-v2`, **jamais** vers la V1.
 - Sur cette branche, tu peux modifier le module `exercise-visual-2027` (mouvements Kotlin, guides JSON) : elle ne sera jamais fusionnée dans la V1.
