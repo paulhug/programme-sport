@@ -36,10 +36,10 @@ object Equipment2027 {
         Fill.Radial(c.x + fx * r, c.y + fy * r, r * 1.5f, listOf(0f to t.first, 0.5f to t.second, 1f to t.third))
 
     /** Barre vue de profil : disque proche, disque lointain légèrement décalé (profondeur), moyeu et manchon chromés. */
-    fun barbellFar(center: Vec, c: Colors, alpha: Float, ops: MutableList<DrawOp>) {
+    fun barbellFar(center: Vec, c: Colors, alpha: Float, ops: MutableList<DrawOp>, plateR: Float = PLATE_R) {
         val far = center + Vec(7f, -5f)
-        ops += DrawOp.FillPath(Smooth.circle(far, PLATE_R), radial(far, PLATE_R, c.plate), 0.16f * alpha)
-        ops += DrawOp.StrokePath(Smooth.circle(far, PLATE_R - 3f), c.rim, 1.4f, 0.35f * alpha)
+        ops += DrawOp.FillPath(Smooth.circle(far, plateR), radial(far, plateR, c.plate), 0.16f * alpha)
+        ops += DrawOp.StrokePath(Smooth.circle(far, plateR - 3f), c.rim, 1.4f, 0.35f * alpha)
     }
 
     /**

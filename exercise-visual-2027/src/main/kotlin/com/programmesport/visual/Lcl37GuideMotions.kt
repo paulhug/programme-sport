@@ -339,10 +339,17 @@ object StrictPress : ExerciseMotion {
     }
     override fun setting(c: Equipment2027.Colors, ops: MutableList<DrawOp>) =
         Equipment2027.floor(FLOOR, 160f, 860f, c, ops)
-    override fun equipmentBehind(pose: Pose, c: Equipment2027.Colors, alpha: Float, ops: MutableList<DrawOp>) =
-        Equipment2027.barbellFar(tracked(pose), c, alpha, ops)
+    /**
+     * De loin, on ne dessine que la **jante** du disque (r = 117) : le disque plein passait sur le
+     * visage au départ (rejet L-CL-44). La jante dit « barre lestée » sans masquer la tête.
+     */
+    override fun equipmentBehind(pose: Pose, c: Equipment2027.Colors, alpha: Float, ops: MutableList<DrawOp>) {
+        val far = tracked(pose) + Vec(7f, -5f)
+        ops += DrawOp.StrokePath(Smooth.circle(far, 117f), c.rim, 1.6f, 0.45f * alpha)
+        ops += DrawOp.StrokePath(Smooth.circle(far, 112f), c.plate.third, 6f, 0.3f * alpha)
+    }
     override fun equipmentFront(pose: Pose, c: Equipment2027.Colors, alpha: Float, ops: MutableList<DrawOp>) =
-        Equipment2027.barbellNear(tracked(pose), c, alpha * 0.55f, ops)
+        Equipment2027.barSection(tracked(pose) + Vec(0f, 18f), c, alpha, ops)
 }
 
 // ─── hip_thrust ──────────────────────────────────────────────────────────────
