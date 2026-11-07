@@ -19,6 +19,7 @@ import kotlinx.serialization.json.*
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test
@@ -39,19 +40,54 @@ class HealthMultiSourceJourneyTest {
         key=RecordKey("health_connect",type,id),time=MeasureTime(t.toString(),t.plusSeconds(1800).toString()),provenance=Provenance(app,deviceType=12,sdkVersion="SYNTHETIC"))
     private class Fake(val records:List<RawHealthRecord>):HealthConnectArchiveTransport {
         var snapshots=0
+        var failedChangesType: String? = null
         override suspend fun allowed(type:String)=true
         override suspend fun reserve(type:String)="SYNTHETIC-TOKEN-$type"
         override suspend fun snapshot(type:String,from:Instant,until:Instant,cursor:ArchiveCursor):ArchiveBatch {
             snapshots++
             return ArchiveBatch(cursor,cursor.copy(page=cursor.page+1,complete=true),records.filter { it.key.type==type && Instant.parse(it.time.start)>=from && Instant.parse(it.time.start)<until })
         }
-        override suspend fun changes(type:String,token:String)=HealthConnectSourceChanges(emptyList(),token,false,false)
+        override suspend fun changes(type:String,token:String): HealthConnectSourceChanges {
+            if (type == failedChangesType) throw IllegalStateException("SYNTHETIC_CHANGES_FAILURE")
+            return HealthConnectSourceChanges(emptyList(),token,false,false)
+        }
     }
     private fun waitFor(label:String)=compose.awaitOrDump(label,20000) { compose.onAllNodesWithText(label,substring=true).fetchSemanticsNodes().isNotEmpty() }
     private fun click(label:String)=compose.onNodeWithText(label).performScrollTo().performClick()
     private fun screenshot(name:String) {
         val file=File("build/screenshots/health-multi-$name.png");file.parentFile!!.mkdirs()
         file.outputStream().use { compose.onNode(isDialog()).captureToImage().asAndroidBitmap().compress(Bitmap.CompressFormat.PNG,100,it) }
+    }
+    @Test fun aPrivatePageOfAnExcludedFamilyNeverClaimsItsSourcesWereConfirmed() {
+        val db = SyntheticHealthDatabase()
+        val weight = source("SYNTHETIC-WEIGHT", "WeightRecord", "SYNTHETIC-PROVIDER", buildJsonObject { put("weight", q(70, "kg")) })
+            .copy(time = MeasureTime(t.toString()))
+        val distance = source("SYNTHETIC-DISTANCE", "DistanceRecord", "SYNTHETIC-PROVIDER", buildJsonObject { put("distance", q(5000, "m")) })
+        val transport = Fake(listOf(weight, distance)).apply { failedChangesType = "WeightRecord" }
+        try {
+            val day = t.atZone(ZoneOffset.UTC).toLocalDate()
+            val importer = HealthConnectDataImport(db.data, transport)
+            val confirmed = runBlocking {
+                val initial = importer.begin(HealthConnectImportChoice(day.toString(), day.plusDays(1).toString(), "UTC", listOf("WeightRecord", "DistanceRecord")))
+                assertTrue(importer.collect(initial.id).partial)
+                assertEquals(1, importer.confirm(initial.id).newRecords)
+                requireNotNull(db.data.run(initial.id))
+            }
+            assertEquals(HealthImportStatus.CONFIRMED, confirmed.status)
+            assertTrue(confirmed.partial)
+            compose.setContent { MaterialTheme { HealthConnectDataEntry(db.data, transport) {} } }
+            waitFor("Samsung et Health Connect partagent")
+            compose.onNodeWithText("Sources de l’import ·", substring = true).performScrollTo().performClick()
+            waitFor("Détail de l’import Health Connect")
+            compose.onNode(hasText("Famille non confirmée", substring = true) and hasAnyAncestor(isDialog())).assertIsDisplayed()
+            compose.onNode(hasText("Sources confirmées.", substring = true) and hasAnyAncestor(isDialog())).assertDoesNotExist()
+            click("Page source suivante")
+            compose.onNode(hasText("Sources confirmées.", substring = true) and hasAnyAncestor(isDialog())).assertIsDisplayed()
+            assertEquals(listOf(distance.key), db.data.current(t, t.plusSeconds(1801)).records.map { it.raw.key })
+            assertEquals(weight, db.data.pendingPage(confirmed.id, 0).upserts.single())
+        } finally {
+            try { compose.activityRule.scenario.close() } finally { db.helper.close() }
+        }
     }
     private fun journey(label:String,fontScale:Float=1f) {
         val db=SyntheticHealthDatabase();val data=db.data
