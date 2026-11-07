@@ -206,7 +206,7 @@ object Chapters {
         val p = Prepared(w, facts)
         val first = (p.days + w.tests.map { w.day(it.at) }).minOrNull()
             ?: return ChapterBook(emptyList(), emptyList(), emptyList(), null,
-                "Aucun chapitre encore : ils s'écrivent à partir de ta première activité enregistrée. Rien n'est inventé pour remplir la page.")
+                "Tes chapitres commenceront avec ta première activité enregistrée.")
         val periods = periodsFromDays(p.days)
         val moments = momentsPrepared(w, p, periods)
         val today = w.today

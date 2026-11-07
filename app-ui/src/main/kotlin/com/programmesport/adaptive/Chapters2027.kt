@@ -654,7 +654,8 @@ private fun Gallery2027(d: StoryData, openRecap: (String) -> Unit, onlyRecords: 
         item(span = { GridItemSpan(maxLineSpan) }) {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text("GALERIE DES SIGNATURES", style = SportType.overline, color = MaterialTheme.colorScheme.primary)
-                Text("${d.reports.size} œuvre${if (d.reports.size > 1) "s" else ""}, chacune dessinée par une séance réelle", style = MaterialTheme.typography.titleMedium,
+                Text(if (d.reports.isEmpty()) "Ta galerie se remplira avec tes séances."
+                    else "${d.reports.size} œuvre${if (d.reports.size > 1) "s" else ""}, chacune dessinée par une séance réelle", style = MaterialTheme.typography.titleMedium,
                     modifier = Modifier.semantics { heading() })
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     FilterChip(!onlyRecords, { chooseRecords(false) }, { Text("Toutes") }, Modifier.testTag("gallery-all"))

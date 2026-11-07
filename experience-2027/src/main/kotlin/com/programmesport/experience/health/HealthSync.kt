@@ -199,7 +199,7 @@ object HealthSync {
             f.readingNow || f.autoStatus == HealthAutoStatus.READING || r.synchronizedAt == null -> SyncResultState.LATE
             else -> SyncResultState.CURRENT
         }
-        val familyReason = problems.map { family ->
+        val familyReason = problems.filterNot { it.authorized == false }.map { family ->
             (family.reasonFr ?: if (family.authorized == false) "non autorisé" else "à synchroniser")
                 .let { "${family.titleFr} : $it" }
         }.distinct().joinToString(" ; ").takeIf { it.isNotEmpty() }
@@ -211,7 +211,8 @@ object HealthSync {
             r.synchronizedAt != null && f.now - r.synchronizedAt > STALE_AFTER_MS -> "Dernière synchronisation ancienne, réessaie"
             else -> null
         }
-        val reason = listOfNotNull(r.problemFr, globalReason, familyReason).distinct().joinToString(" ; ").takeIf { it.isNotEmpty() }
+        val permissionReason = "Autorisations manquantes".takeIf { problems.any { it.authorized == false } }
+        val reason = listOfNotNull(r.problemFr, globalReason, permissionReason, familyReason).distinct().joinToString(" ; ").takeIf { it.isNotEmpty() }
         val title = when (state) {
             SyncResultState.CURRENT -> "À jour · Tout est synchronisé"
             SyncResultState.REVIEW -> maxOf(r.pending, f.pending).let { count ->
@@ -244,7 +245,7 @@ object HealthSync {
                 family.authorized == false -> "non autorisé" + (family.latestAt?.let { " · ${untilFr(it, f.now, f.zone)}" } ?: "")
                 family.reasonFr != null || !family.complete -> "⚠ ${family.reasonFr ?: "à synchroniser"}" +
                     (family.latestAt?.let { " · ${untilFr(it, f.now, f.zone)}" } ?: "")
-                else -> "✓ " + (family.latestAt?.let { untilFr(it, f.now, f.zone) } ?: "aucune donnée enregistrée")
+                else -> family.latestAt?.let { "✓ " + untilFr(it, f.now, f.zone) } ?: "Pas de donnée pour l'instant"
             } })
     }
 

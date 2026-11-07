@@ -272,7 +272,7 @@ class HealthHomeComposer(private val zone: ZoneId) {
         val latestAt = (values.map { it.at } + input.nights.map { it.end } + input.activities.map { it.end }).filter { !it.isAfter(now.toInstant()) }.maxOrNull()
         val empty = objects.isEmpty() && families.isEmpty()
         val headline = when {
-            empty -> "Pas de donnée Santé enregistrée depuis le ${SHORT.format(input.from)}."
+            empty -> "Pas de donnée Santé enregistrée depuis le ${SHORT.format(input.from).trimEnd('.')}."
             else -> "Aujourd'hui : " + listOfNotNull(
                 objects.filterIsInstance<HomeObject.Night>().firstOrNull()?.let { n -> n.night.providedFr?.let { "$it de sommeil" } ?: "une nuit enregistrée" },
                 resting?.takeIf { it.whenFr.startsWith("aujourd") || it.whenFr.startsWith("il y a") }?.let { "Fréquence cardiaque au repos ${it.valueFr}" },

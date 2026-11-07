@@ -27,7 +27,7 @@ class ChaptersTest {
     @Test fun anEmptyJournalWritesNoChapterAndSaysWhy() {
         val b = Chapters.book(world(emptyList()))
         assertTrue(b.years.isEmpty()); assertTrue(b.memories.isEmpty())
-        assertTrue(b.emptyFr!!.contains("Rien n'est inventé"))
+        assertTrue(b.emptyFr!!.contains("première activité enregistrée"))
     }
 
     @Test fun monthsAndYearsCountOnlyTheJournalAndUnknownDurationsStayUnknown() {

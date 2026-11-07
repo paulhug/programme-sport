@@ -251,7 +251,7 @@ velocity=Vitesse
 """.trimIndent().lines().associate { canonical(it.substringBefore('=')) to it.substringAfter('=') }
     val healthConnectFamilies = mapOf(
     "ExerciseSessionRecord" to "Activités sportives","DistanceRecord" to "Distance","HeartRateRecord" to "Fréquence cardiaque",
-    "SleepSessionRecord" to "Sommeil et stades","StepsRecord" to "Pas","StepsCadenceRecord" to "Cadence des pas",
+    "SleepSessionRecord" to "Sommeil","StepsRecord" to "Pas","StepsCadenceRecord" to "Cadence des pas",
     "CyclingPedalingCadenceRecord" to "Cadence de pédalage","SpeedRecord" to "Vitesse","PowerRecord" to "Puissance",
     "ElevationGainedRecord" to "Dénivelé positif","FloorsClimbedRecord" to "Étages","WeightRecord" to "Poids",
     "BodyFatRecord" to "Masse grasse (%)","LeanBodyMassRecord" to "Masse maigre","BodyWaterMassRecord" to "Eau corporelle",

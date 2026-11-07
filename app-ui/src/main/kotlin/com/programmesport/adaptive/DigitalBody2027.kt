@@ -304,7 +304,8 @@ internal fun DigitalBody2027(world: SelfWorld?, region: String?, openRegion: (St
                             Column(Modifier.testTag("body-details").graphicsLayer { alpha = detailsOpacity.value },
                                 verticalArrangement = Arrangement.spacedBy(12.dp)) {
                                 // Les couches : chacune porte sa nature, pour que la couleur ne soit jamais la seule information.
-                                Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                val layerScroll = rememberScrollState()
+                                Row(Modifier.fillMaxWidth().rightOverflowFade(layerScroll).horizontalScroll(layerScroll), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     BodyLayer.entries.forEach { l ->
                                         val on = l == layer
                                         Surface(onClick = { layerName = l.name }, shape = RoundedCornerShape(18.dp),
@@ -327,8 +328,6 @@ internal fun DigitalBody2027(world: SelfWorld?, region: String?, openRegion: (St
                                     }
                                 }
                                 if (emptyJournal) {
-                                    Text("Ton corps s'allumera avec ta première séance enregistrée. Avant, rien n'est estimé.",
-                                        style = MaterialTheme.typography.bodyMedium, color = Color.White, modifier = Modifier.testTag("body-first-time"))
                                     // Les deux gestes passent à la ligne : en défilement horizontal, le second était coupé à l'écran.
                                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                         OutlinedButton({ act(AskAction.OpenTests) }, Modifier.heightIn(min = 48.dp).testTag("body-first-test")) {
