@@ -58,6 +58,35 @@ class HealthMultiSourceJourneyTest {
         val file=File("build/screenshots/health-multi-$name.png");file.parentFile!!.mkdirs()
         file.outputStream().use { compose.onNode(isDialog()).captureToImage().asAndroidBitmap().compress(Bitmap.CompressFormat.PNG,100,it) }
     }
+    @Test fun aSimplePeriodImportReadsEveryFamilyButStillRequiresConfirmation() {
+        val db = SyntheticHealthDatabase()
+        val transport = Fake(emptyList())
+        try {
+            compose.setContent { MaterialTheme { HealthConnectDataEntry(db.data, transport) {} } }
+            waitFor("Samsung et Health Connect partagent")
+            listOf("7 jours", "30 jours", "3 mois", "1 an", "Tout").forEach {
+                compose.onNodeWithText(it).assertExists()
+            }
+            compose.onNodeWithText("Du (AAAA-MM-JJ)").assertDoesNotExist()
+            compose.onNodeWithText("Choisir les mesures ·", substring = true).assertDoesNotExist()
+            click("7 jours")
+            click("Importer mes données Santé")
+            waitFor("Toutes les pages ont été lues")
+            val pending = db.data.pendingImports(HealthImportSource.HEALTH_CONNECT).single().run!!
+            val choice = HealthConnectImportChoice.decode(pending.request)
+            assertEquals(AndroidHealthConnectArchiveTransport.types.keys, choice.types.toSet())
+            assertEquals(7, java.time.temporal.ChronoUnit.DAYS.between(LocalDate.parse(choice.from), LocalDate.parse(choice.until)).toInt())
+            assertFalse(choice.automatic)
+            assertEquals(HealthImportStatus.REVIEW, pending.status)
+            assertNull(db.data.healthConnectCheckpoint("WeightRecord"))
+            assertEquals(0, db.data.current(Instant.EPOCH, Instant.now().plusSeconds(86400)).records.size)
+            compose.onNodeWithText("Poids : aucun élément sur cette période").assertExists()
+            assertNull(db.data.setting("hc_auto_choice"))
+            assertNull(db.data.setting("hc_auto_last"))
+        } finally {
+            try { compose.activityRule.scenario.close() } finally { db.helper.close() }
+        }
+    }
     @Test fun aPrivatePageOfAnExcludedFamilyNeverClaimsItsSourcesWereConfirmed() {
         val db = SyntheticHealthDatabase()
         val weight = source("SYNTHETIC-WEIGHT", "WeightRecord", "SYNTHETIC-PROVIDER", buildJsonObject { put("weight", q(70, "kg")) })
