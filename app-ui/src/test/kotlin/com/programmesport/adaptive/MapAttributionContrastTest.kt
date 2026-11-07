@@ -1,11 +1,15 @@
 package com.programmesport.adaptive
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.*
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.*
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
@@ -72,4 +76,56 @@ class MapAttributionContrastTest {
             } finally { bitmap.recycle() }
         }
     }
+
+    @Test @Config(qualifiers="fr-rFR-w411dp-h891dp")
+    fun creditsStayOnTheVisibleMapEdgeAndExpandWithoutCoveringMapActions() {
+        var fullCredit by mutableStateOf(VectorBasemapSource.ATTRIBUTION)
+        var dark by mutableStateOf(false)
+        var planner by mutableStateOf(false)
+        var scale by mutableStateOf(1f)
+        var chrome:OutdoorChromeLayout2027?=null
+        var density=1f
+        var leftInset=0
+        var bottomInset=0
+        compose.setContent {
+            val original=LocalDensity.current
+            CompositionLocalProvider(LocalDensity provides Density(original.density,scale)) {
+                val d=LocalDensity.current
+                density=d.density
+                leftInset=WindowInsets.safeDrawing.getLeft(d,LocalLayoutDirection.current)
+                bottomInset=WindowInsets.safeDrawing.getBottom(d)
+                MaterialTheme(colorScheme=sportColors(dark),typography=SportTypography) {
+                    OutdoorMap2027(map={modifier,_->Box(modifier.background(Color.Magenta))},
+                        backLabelFr="Jour",onBack={},onSearch={},onLayers={},
+                        gps=OutdoorGps2027(OutdoorGps2027.Kind.OFF),onLocate={},attributionFr=fullCredit,
+                        onPrimary={},panel=if(planner) OutdoorPanel2027(OutdoorSheet.HALF,{},header={ Text("Tracer un parcours") }) else null,
+                        onLayout={chrome=it})
+                }
+            }
+        }
+        for (credit in listOf(VectorBasemapSource.ATTRIBUTION,"© IGN · Géoplateforme"))
+            for (theme in listOf(false,true)) for (font in listOf(1f,2f)) for (open in listOf(false,true)) {
+                compose.runOnIdle {fullCredit=credit;dark=theme;scale=font;planner=open}
+                compose.waitForIdle()
+                val screen=compose.onNodeWithTag("outdoor-map-screen").fetchSemanticsNode().boundsInRoot
+                val attribution=compose.onNodeWithTag("outdoor-attribution").assertIsDisplayed().fetchSemanticsNode().boundsInRoot
+                val visibleBottom=chrome?.placed?.get("panel")?.top?.let {screen.top+it*density}
+                    ?: (screen.bottom-bottomInset)
+                assertEquals("Credits must touch the visible map's bottom, panel=$open dark=$theme font=$font",
+                    visibleBottom,attribution.bottom,1f)
+                assertEquals("Credits must touch the visible map's left edge",screen.left+leftInset,attribution.left,1f)
+                compose.onAllNodesWithTag("outdoor-primary").fetchSemanticsNodes().forEach { primary ->
+                    assertFalse("Credits must not cover the primary action",attribution.overlaps(primary.boundsInRoot))
+                }
+                val compact=if("OpenStreetMap" in credit) "© OpenStreetMap" else "© IGN · Géoplateforme"
+                val layouts=mutableListOf<TextLayoutResult>()
+                compose.onNodeWithText(compact,useUnmergedTree=true).performSemanticsAction(SemanticsActions.GetTextLayoutResult) {it(layouts)}
+                assertEquals("Compact credit stays on one line",1,layouts.single().lineCount)
+                assertFalse(layouts.single().hasVisualOverflow)
+                compose.onNodeWithContentDescription("Afficher les crédits de la carte").performClick()
+                compose.onNodeWithText(credit).assertIsDisplayed()
+                compose.onNodeWithText("Fermer").performClick()
+            }
+    }
+
 }
