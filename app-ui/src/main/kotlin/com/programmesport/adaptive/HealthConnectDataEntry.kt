@@ -42,7 +42,8 @@ internal fun healthConnectPageProvenance(run: HealthImportRun?, batch: ArchiveBa
     val type = (batch.requestContext?.get("type") as? JsonPrimitive)?.contentOrNull
     val family = if (type != null) run.tasks.filter { it.spec["type"]?.jsonPrimitive?.contentOrNull == type }
         else if (!run.partial) run.tasks else emptyList()
-    val confirmed = family.isNotEmpty() && family.all { it.cursor?.complete == true && !it.failed }
+    if (family.isEmpty()) return "Confirmation de cette famille non déterminée."
+    val confirmed = family.all { it.cursor?.complete == true && !it.failed }
     return if (confirmed) "Sources confirmées."
         else "Famille non confirmée. Ces sources ne sont pas ajoutées à tes données Santé."
 }
