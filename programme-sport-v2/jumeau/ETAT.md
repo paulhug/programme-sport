@@ -3,11 +3,14 @@
 | Étape | Statut | Tests | Commit |
 |---|---|---|---|
 | 1. Lecture du journal et des types (`domain-model`, `engine-core`) | faite | — | (aucun, lecture) |
-| 2. `METHODES.md` (méthodes sourcées avant de coder) | faite | — | `méthodes+jumeau:1` |
-| 3. Charge par séance | à faire | — | — |
-| 4. Forme, fatigue, équilibre | à faire | — | — |
-| 5. Récupération du jour | à faire | — | — |
-| 6. Recommandation et incertitude | à faire | — | — |
-| 7. Scénario 12 semaines et `EXEMPLES.md` | à faire | — | — |
+| 2. `METHODES.md` (méthodes sourcées avant de coder) | faite | — | `09070f38` |
+| 3. Charge par séance | faite | 12/12 verts (`run-tests.sh`) | ci-dessous |
+
+Exécution des tests : `tools/v2/harness.sh build` compile `main:physiology-v2` puis échoue
+sur la compilation des tests de `experience-2027` — défaut préexistant de la branche
+(`PedagogyTest.kt` référence `com.programmesport.visual`, absente des dépendances de banc
+de ce module), reproduit sans mes changements. `physiology-v2/run-tests.sh` reprend alors
+exactement les commandes du banc (`tests()` et `run_tests()`, mêmes jars et options) pour
+ce module seul, avec le `main` compilé par le banc officiel.
 
 Décisions prudentes : `QUESTIONS.md`. Méthodes et sources : `METHODES.md`.
