@@ -79,34 +79,50 @@ class DigitalBodyFirstUsefulStateTest {
 
     @Test fun firstSceneFrameContainsTheSilhouetteAndNoDetails() = minimalFrame(null)
 
-    @Test fun touchingARegionPaintsItsHighlightBeforeSelectedFigureAndHistoryFinish() {
+    @Test fun touchingARegionPaintsItsHighlightBeforeSelectedFigureAndHistoryFinish() = immediateRegionPaint(false)
+
+    @Test fun touchingTheKneePaintsItsKnownRegionBeforeSelectedFigureAndHistoryFinish() = immediateRegionPaint(true)
+
+    private fun immediateRegionPaint(pain: Boolean) {
         val anatomy = requireNotNull(world.anatomy)
         val exercise = requireNotNull(world.pack).exercises.first { anatomy[it.id]?.muscles?.containsValue(com.programmesport.anatomy.MuscleRole.PRIMARY) == true && !it.type.lowercase().contains("mobil") && it.families.none { family -> family.lowercase().contains("mobil") } }
         val at = world.now - 86_400_000L
         val sets = listOf(SetResult("immediate-set", "step", exercise.id, Block.MAIN, 1, at, Load(LoadKind.BODYWEIGHT), reps = 8))
-        val sample = world.copy(
+        val sample = if (pain) world.copy(pains = listOf(Pain("immediate-knee", "genou", "both", 3, at, "", emptySet()))) else world.copy(
             sessions = listOf(Session("immediate", Plan("immediate-plan", "Synthétique", "strength", emptyList()), at, null,
                 stage = Stage.COMPLETE, actual = sets, finished = at + 600_000L)),
             activities = listOf(Activity("immediate", "strength", at, "UTC", duration = 600,
                 sources = listOf(Source(Origin.MANUAL, "SYNTHÉTIQUE", at = at)), sets = sets)))
-        val target = DigitalBody.scene(sample, com.programmesport.experience.body.BodyLayer.LOAD,
+        val target = DigitalBody.scene(sample, if (pain) com.programmesport.experience.body.BodyLayer.PAIN else com.programmesport.experience.body.BodyLayer.LOAD,
             com.programmesport.experience.body.BodyWindow.ending(com.programmesport.experience.body.BodySpan.WEEK, sample.today, null), false).readings.first().id
         val selection = mutableStateOf<String?>(null)
         val selectedFigureEntered = AtomicBoolean()
+        val selectedRegionWithoutMuscles = AtomicBoolean()
         val releaseFigure = CountDownLatch(1)
         val releaseHistory = CountDownLatch(1)
         val wasAuto = compose.mainClock.autoAdvance
         val prepare: (List<Highlight>) -> NativeDrawOps? = { highlights ->
-            if (highlights.any { it.role == com.programmesport.anatomy.HighlightRole.SELECTED }) {
+            if (selectedRegionWithoutMuscles.get() || highlights.any { it.role == com.programmesport.anatomy.HighlightRole.SELECTED }) {
                 selectedFigureEntered.set(true)
                 check(releaseFigure.await(30, TimeUnit.SECONDS))
             }
             compileHolo(highlights)
         }
         try {
-            compose.setContent { MaterialTheme { DigitalBody2027(sample, selection.value, { selection.value = it }, {},
+            compose.setContent { MaterialTheme { DigitalBody2027(sample, selection.value, {
+                if (pain && it != null) selectedRegionWithoutMuscles.set(true)
+                selection.value = it
+            }, {},
                 prepareFigure = prepare, readRegion = { w, r -> check(releaseHistory.await(30, TimeUnit.SECONDS)); DigitalBody.story(w, r) }, openPlan = {}) } }
             compose.awaitOrDump("silhouette initiale avant toucher") { has("body-details") && has("body-silhouette") }
+            if (pain) {
+                compose.revealBodyTag("body-layer-PAIN")
+                compose.onNodeWithTag("body-layer-PAIN").performClick()
+                compose.awaitOrDump("couche douleurs avant toucher") { has("body-details") && has("body-silhouette") }
+                compose.revealBodyTag("body-region-$target")
+                compose.onNodeWithTag("body-region-$target").assertIsDisplayed()
+                compose.onNodeWithTag("digital-body").performScrollToIndex(0)
+            }
             val before = compose.onNodeWithTag("digital-body-figure").captureToImage().toPixelMap()
             val tag = "body-region-$target"
             compose.onNodeWithTag("digital-body").performScrollToNode(hasTestTag(tag))
