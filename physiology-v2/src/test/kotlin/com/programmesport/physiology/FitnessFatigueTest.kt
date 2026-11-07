@@ -84,7 +84,7 @@ class FitnessFatigueTest {
         assertNull(balance.relative)
         assertEquals(ConfidenceLevel.LOW, balance.confidence.level)
         assertTrue(balance.reasons.any { it.contains("Pas encore de niveau habituel") })
-        assertTrue(balance.missing.any { it.contains("1 séance(s) à charge connue") })
+        assertTrue(balance.missing.any { it.contains("Seulement 1 séance à charge connue") })
     }
 
     @Test
@@ -131,7 +131,7 @@ class FitnessFatigueTest {
         sessions += SessionLogInput("unk2", d2, 3600, null)
         val balance = evaluate(sessions, start.plusDays(42))
         assertEquals(ConfidenceLevel.MEDIUM, balance.confidence.level)
-        assertTrue(balance.confidence.reasons.any { it.contains("2 jour(s) avec séance à charge inconnue") })
+        assertTrue(balance.confidence.reasons.any { it.contains("2 jours avec séance à charge inconnue") })
     }
 
     @Test

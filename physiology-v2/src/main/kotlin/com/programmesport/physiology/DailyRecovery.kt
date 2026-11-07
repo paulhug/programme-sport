@@ -108,13 +108,13 @@ object DailyRecovery {
         }
         val weakestKnown = known.map { it.referenceDays }.filter { it in MIN_REFERENCE_DAYS..20 }.minOrNull()
         if (state != RecoveryLabel.UNKNOWN && weakestKnown != null) {
-            confidenceReasons.add("Référence courte : $weakestKnown jours sur $REFERENCE_DAYS pour une mesure.")
+            confidenceReasons.add("Référence courte : ${French.accord(weakestKnown, "jour")} sur $REFERENCE_DAYS pour une mesure.")
             level = down(level)
         }
 
-        if (rhr.outcome.isExploitable()) used.add("Fréquence au repos : référence de ${rhr.referenceDays} jours.")
-        if (hrv.outcome.isExploitable()) used.add("Variabilité cardiaque : référence de ${hrv.referenceDays} jours.")
-        if (sleep.outcome.isExploitable()) used.add("Sommeil : référence de ${sleep.referenceDays} nuits.")
+        if (rhr.outcome.isExploitable()) used.add("Fréquence au repos : référence de ${French.accord(rhr.referenceDays, "jour")}.")
+        if (hrv.outcome.isExploitable()) used.add("Variabilité cardiaque : référence de ${French.accord(hrv.referenceDays, "jour")}.")
+        if (sleep.outcome.isExploitable()) used.add("Sommeil : référence de ${French.accord(sleep.referenceDays, "nuit")}.")
         if (rhr.outcome == SignalOutcome.UNKNOWN) missing.add("Pas de fréquence au repos ce matin.")
         if (hrv.outcome == SignalOutcome.UNKNOWN) missing.add("Pas de variabilité cardiaque ce matin.")
         if (sleep.outcome == SignalOutcome.UNKNOWN) missing.add("Pas de sommeil enregistré pour cette nuit.")
@@ -124,8 +124,8 @@ object DailyRecovery {
         for (s in listOf("Fréquence au repos" to rhr, "Variabilité cardiaque" to hrv, "Sommeil" to sleep)) {
             val (label, signal) = s
             if (signal.referenceDays in 1 until MIN_REFERENCE_DAYS && signal.outcome != SignalOutcome.DISCARDED) {
-                val unit = if (signal.kind == SignalKind.SLEEP) "nuits" else "jours"
-                missing.add("$label : pas assez d'historique (${signal.referenceDays} $unit sur $MIN_REFERENCE_DAYS).")
+                val unit = French.accord(signal.referenceDays, if (signal.kind == SignalKind.SLEEP) "nuit" else "jour")
+                missing.add("$label : pas assez d'historique ($unit sur $MIN_REFERENCE_DAYS).")
             }
         }
 
@@ -163,7 +163,7 @@ object DailyRecovery {
         if (ref.size < MIN_REFERENCE_DAYS) {
             return SignalReading(
                 SignalKind.RESTING_HEART_RATE, SignalOutcome.UNKNOWN, ref.size,
-                listOf("Ta fréquence au repos : ${French.number(value)} bpm. Pas assez d'historique pour la comparer (${ref.size} jour(s) sur $MIN_REFERENCE_DAYS)."),
+                listOf("Ta fréquence au repos : ${French.number(value)} bpm. Pas assez d'historique pour la comparer (${French.accord(ref.size, "jour")} sur $MIN_REFERENCE_DAYS)."),
             )
         }
         val mean = ref.average()
@@ -198,7 +198,7 @@ object DailyRecovery {
         if (refLn.size < MIN_REFERENCE_DAYS) {
             return SignalReading(
                 SignalKind.HEART_RATE_VARIABILITY, SignalOutcome.UNKNOWN, refLn.size,
-                listOf("Ta variabilité cardiaque : ${French.number(value)} ms. Pas assez d'historique pour la comparer (${refLn.size} jour(s) sur $MIN_REFERENCE_DAYS)."),
+                listOf("Ta variabilité cardiaque : ${French.number(value)} ms. Pas assez d'historique pour la comparer (${French.accord(refLn.size, "jour")} sur $MIN_REFERENCE_DAYS)."),
             )
         }
         val mean = refLn.average()
@@ -237,7 +237,7 @@ object DailyRecovery {
         if (ref.size < MIN_REFERENCE_DAYS) {
             return SignalReading(
                 SignalKind.SLEEP, SignalOutcome.UNKNOWN, ref.size,
-                listOf("Ta nuit : ${French.hoursMinutes(seconds)}. Pas assez d'historique pour la comparer (${ref.size} nuit(s) sur $MIN_REFERENCE_DAYS)."),
+                listOf("Ta nuit : ${French.hoursMinutes(seconds)}. Pas assez d'historique pour la comparer (${French.accord(ref.size, "nuit")} sur $MIN_REFERENCE_DAYS)."),
             )
         }
         val mean = ref.average()

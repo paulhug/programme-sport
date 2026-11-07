@@ -32,7 +32,7 @@ class PhysiologyTwinTest {
         assertEquals(RecoveryLabel.NORMAL, evaluation.recovery.state)
         assertEquals(AdviceLabel.MAINTAIN, evaluation.advice.label)
         assertEquals(ConfidenceLevel.HIGH, evaluation.confidence.level)
-        assertTrue(evaluation.used.any { it.endsWith("séance(s) à charge connue sur 42 jours.") })
+        assertTrue(evaluation.used.any { it.endsWith("séances à charge connue sur 42 jours.") })
         assertTrue(evaluation.used.any { it.contains("Fréquence au repos : référence de 28 jours") })
         assertTrue(evaluation.missing.isEmpty())
     }

@@ -21,7 +21,7 @@ Raisons de l'état :
 Raisons de la recommandation :
   - Tu peux pousser aujourd'hui : ton état de récupération est frais et ta charge récente reste proche de ton niveau habituel (+13 %).
 Données utilisées :
-  - 24 séance(s) à charge connue sur 42 jours.
+  - 24 séances à charge connue sur 42 jours.
   - 54 jours d'historique de charge.
   - Fréquence au repos : référence de 28 jours.
   - Variabilité cardiaque : référence de 28 jours.
@@ -48,7 +48,7 @@ Raisons de la recommandation :
   - Ta variabilité cardiaque : 34 ms, contre 48 en moyenne sur tes 28 derniers jours : plus basse que d'habitude.
   - Ta nuit a été courte : 5 h 40, contre 7 h 30 en moyenne.
 Données utilisées :
-  - 24 séance(s) à charge connue sur 42 jours.
+  - 24 séances à charge connue sur 42 jours.
   - 54 jours d'historique de charge.
   - Fréquence au repos : référence de 28 jours.
   - Variabilité cardiaque : référence de 28 jours.

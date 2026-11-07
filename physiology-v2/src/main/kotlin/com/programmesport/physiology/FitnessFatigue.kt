@@ -96,11 +96,11 @@ object FitnessFatigue {
         var acuteKnown = freshEnough && knownSessions >= 1
         var chronicKnown = freshEnough && historyDays >= MIN_HISTORY_DAYS && knownSessions >= MIN_KNOWN_SESSIONS
 
-        if (!freshEnough) missing.add("Pas de séance réalisée depuis ${freshness} jours.")
+        if (!freshEnough) missing.add("Pas de séance réalisée depuis ${French.accord(freshness.toInt(), "jour")}.")
         if (freshEnough && knownSessions < MIN_KNOWN_SESSIONS)
-            missing.add("Seulement $knownSessions séance(s) à charge connue sur $CHRONIC_DAYS jours (${MIN_KNOWN_SESSIONS} attendues pour un niveau habituel).")
+            missing.add("Seulement ${French.accord(knownSessions, "séance")} à charge connue sur $CHRONIC_DAYS jours (${MIN_KNOWN_SESSIONS} attendues pour un niveau habituel).")
         if (freshEnough && historyDays < MIN_HISTORY_DAYS)
-            missing.add("Seulement $historyDays jours d'historique ($MIN_HISTORY_DAYS attendus pour un niveau habituel).")
+            missing.add("Seulement ${French.accord(historyDays.toInt(), "jour")} d'historique ($MIN_HISTORY_DAYS attendus pour un niveau habituel).")
 
         // — Confiance (METHODES.md §5) —
         var level = if (knownSessions >= 12) ConfidenceLevel.HIGH
@@ -108,21 +108,21 @@ object FitnessFatigue {
         else ConfidenceLevel.LOW
         val confidenceReasons = mutableListOf<String>()
         if (historyDays < CHRONIC_DAYS) {
-            confidenceReasons.add("Historique de $historyDays jours seulement ($CHRONIC_DAYS attendus).")
+            confidenceReasons.add("Historique de ${French.accord(historyDays.toInt(), "jour")} seulement ($CHRONIC_DAYS attendus).")
             if (level < ConfidenceLevel.MEDIUM) level = ConfidenceLevel.MEDIUM
         }
         if (unknownDays > 0) {
-            confidenceReasons.add("$unknownDays jour(s) avec séance à charge inconnue dans les $CHRONIC_DAYS jours.")
+            confidenceReasons.add("${French.accord(unknownDays, "jour")} avec séance à charge inconnue dans les $CHRONIC_DAYS jours.")
             level = lower(level)
         }
         if (gap != null && gap.lengthDays >= 7) {
-            confidenceReasons.add("Trou de ${gap.lengthDays} jours sans aucune donnée (du ${gap.from} au ${gap.until}).")
+            confidenceReasons.add("Trou de ${French.accord(gap.lengthDays.toInt(), "jour")} sans aucune donnée (du ${gap.from} au ${gap.until}).")
             level = lower(level)
         }
         when {
             freshness > STALE_DAYS -> level = ConfidenceLevel.INSUFFICIENT
-            freshness >= 14 -> { confidenceReasons.add("Dernière séance il y a $freshness jours."); level = lower(lower(level)) }
-            freshness >= 4 -> { confidenceReasons.add("Dernière séance il y a $freshness jours."); level = lower(level) }
+            freshness >= 14 -> { confidenceReasons.add("Dernière séance il y a ${French.accord(freshness.toInt(), "jour")}."); level = lower(lower(level)) }
+            freshness >= 4 -> { confidenceReasons.add("Dernière séance il y a ${French.accord(freshness.toInt(), "jour")}."); level = lower(level) }
         }
         // Une charge récente publiée sans niveau habituel reste au plus basse.
         if (!chronicKnown && acuteKnown && level < ConfidenceLevel.LOW) level = ConfidenceLevel.LOW
@@ -131,8 +131,8 @@ object FitnessFatigue {
             chronicKnown = false
         }
 
-        if (acuteKnown) used.add("$knownSessions séance(s) à charge connue sur $CHRONIC_DAYS jours.")
-        if (acuteKnown && chronicKnown) used.add("$historyDays jours d'historique de charge.")
+        if (acuteKnown) used.add("${French.accord(knownSessions, "séance")} à charge connue sur $CHRONIC_DAYS jours.")
+        if (acuteKnown && chronicKnown) used.add("${French.accord(historyDays.toInt(), "jour")} d'historique de charge.")
 
         val publishedAcute = if (acuteKnown) acute else null
         val publishedChronic = if (chronicKnown) chronic else null
@@ -159,7 +159,7 @@ object FitnessFatigue {
         } else {
             reasons.add("Charge inconnue : pas assez de données récentes.")
         }
-        if (!freshEnough) reasons.add("Charge inconnue : pas de séance réalisée depuis $freshness jours.")
+        if (!freshEnough) reasons.add("Charge inconnue : pas de séance réalisée depuis ${French.accord(freshness.toInt(), "jour")}.")
 
         return LoadBalance(
             moment.day, last, publishedAcute, publishedChronic, difference, relative,
