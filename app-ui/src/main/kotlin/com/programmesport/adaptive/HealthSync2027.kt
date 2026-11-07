@@ -29,6 +29,7 @@ import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.isSpecified
 import androidx.compose.ui.unit.times
@@ -213,9 +214,9 @@ private fun SyncTone.color(): Color = when (this) {
 internal fun HealthSyncGlance2027(glance: SyncGlance, onOpen: () -> Unit, modifier: Modifier = Modifier, compact: Boolean = false) {
     val result = glance.result
     val tone = (result?.tone ?: glance.tone).color()
-    val title = result?.titleFr ?: glance.titleFr
-    val lines = if (result != null) listOf(result.dataFr, result.synchronizationFr)
-        else glance.facts.take(2).map { "${it.labelFr} : ${it.valueFr}" }
+    val cardLines = result?.cardLines ?: (listOf(glance.titleFr) + glance.facts.take(2).map { "${it.labelFr} : ${it.valueFr}" })
+    val title = cardLines.first()
+    val lines = cardLines.drop(1)
     val action = result?.actionFr
     val spoken = (listOf(title) + lines).joinToString(". ")
     Surface(shape = RoundedCornerShape(if (compact) 16.dp else 24.dp),
@@ -229,10 +230,10 @@ internal fun HealthSyncGlance2027(glance: SyncGlance, onOpen: () -> Unit, modifi
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(10.dp).background(tone, CircleShape))
                 Text(title, Modifier.weight(1f).testTag("health-sync-glance-title"),
-                    style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                    style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
-            lines.forEach { Text(it, style = MaterialTheme.typography.bodyMedium) }
-            action?.let { TextButton(onOpen, Modifier.testTag("health-sync-glance-action")) { Text(it) } }
+            lines.forEach { Text(it, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis) }
         }
     }
 }

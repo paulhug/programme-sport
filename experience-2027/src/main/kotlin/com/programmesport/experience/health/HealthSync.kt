@@ -82,7 +82,8 @@ data class SyncResultFacts(val sourceFr: String, val latestAt: Long?, val synchr
 enum class SyncResultState { CURRENT, REVIEW, LATE, STOPPED }
 data class SyncResult(val state: SyncResultState, val tone: SyncTone, val titleFr: String,
     val dataFr: String, val synchronizationFr: String, val action: SyncAction?, val actionFr: String?,
-    val families: List<Pair<SyncFamilyResult, String>>)
+    val families: List<Pair<SyncFamilyResult, String>>,
+    val cardLines: List<String> = listOf(titleFr, dataFr, synchronizationFr))
 
 /**
  * [STALE] (L-CL-15, `edaed814`, reporté par CV-SANTE-6) : lectures automatiques actives, mais aucune lecture réussie
@@ -174,6 +175,13 @@ object HealthSync {
         }
     }
 
+    private fun cardDateFr(at: Long, now: Long, zone: ZoneId): String {
+        val date = Instant.ofEpochMilli(at).atZone(zone)
+        val year = Instant.ofEpochMilli(now).atZone(zone).year
+        val pattern = if (date.year == year) "d MMM H 'h' mm" else "d MMM yyyy H 'h' mm"
+        return DateTimeFormatter.ofPattern(pattern, Locale.FRANCE).format(date)
+    }
+
     private fun untilFr(at: Long, now: Long, zone: ZoneId): String {
         val date = dataDateFr(at, now, zone)
         return if (date.startsWith("le ")) "jusqu'au ${date.removePrefix("le ")}" else "jusqu'à $date"
@@ -237,6 +245,25 @@ object HealthSync {
                 else if (waiting) SyncAction.REVIEW to "Valider"
                 else SyncAction.READ_NOW to "Réessayer"
         }
+        val cardTitle = when {
+            state == SyncResultState.CURRENT -> "À jour"
+            state == SyncResultState.REVIEW -> maxOf(r.pending, f.pending).let { count ->
+                if (count > 0) "$count à valider" else "À valider"
+            }
+            state == SyncResultState.STOPPED -> "En pause"
+            problems.any { it.authorized == false } || f.autoStatus == HealthAutoStatus.PERMISSION_REQUIRED -> "Accès à autoriser"
+            running -> "Lecture en cours"
+            problems.isNotEmpty() || attemptIncomplete -> "Lecture incomplète"
+            f.autoStatus == HealthAutoStatus.UNAVAILABLE -> "Source indisponible"
+            f.autoStatus in setOf(HealthAutoStatus.RETRY, HealthAutoStatus.INTERRUPTED) -> "Lecture interrompue"
+            r.problemFr != null || f.error != null -> "Lecture à vérifier"
+            r.synchronizedAt == null -> "À synchroniser"
+            else -> "Pas à jour"
+        }
+        val cardLines = listOf(cardTitle,
+            r.latestAt?.let { "Mesures · ${cardDateFr(it, f.now, f.zone)}" }
+                ?: if (r.journalKnown) "Pas encore de données" else "Données indisponibles",
+            r.synchronizedAt?.let { "Synchronisé · ${cardDateFr(it, f.now, f.zone)}" } ?: "Date de synchronisation inconnue")
         return SyncResult(state, when (state) {
             SyncResultState.CURRENT -> SyncTone.OK
             SyncResultState.REVIEW -> SyncTone.ACTION
@@ -252,7 +279,7 @@ object HealthSync {
                 family.reasonFr != null || !family.complete -> "⚠ ${family.reasonFr ?: "à synchroniser"}" +
                     (family.latestAt?.let { " · ${untilFr(it, f.now, f.zone)}" } ?: "")
                 else -> family.latestAt?.let { "✓ " + untilFr(it, f.now, f.zone) } ?: "Pas de donnée pour l'instant"
-            } })
+            } }, cardLines)
     }
 
     /**
