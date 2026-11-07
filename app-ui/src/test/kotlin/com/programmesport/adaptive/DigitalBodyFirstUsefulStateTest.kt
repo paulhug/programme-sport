@@ -96,15 +96,16 @@ class DigitalBodyFirstUsefulStateTest {
         val releaseFigure = CountDownLatch(1)
         val releaseHistory = CountDownLatch(1)
         val wasAuto = compose.mainClock.autoAdvance
+        val prepare: (List<Highlight>) -> NativeDrawOps? = { highlights ->
+            if (highlights.any { it.role == com.programmesport.anatomy.HighlightRole.SELECTED }) {
+                selectedFigureEntered.set(true)
+                check(releaseFigure.await(30, TimeUnit.SECONDS))
+            }
+            compileHolo(highlights)
+        }
         try {
             compose.setContent { MaterialTheme { DigitalBody2027(sample, selection.value, { selection.value = it }, {},
-                prepareFigure = { highlights ->
-                    if (highlights.any { it.role == com.programmesport.anatomy.HighlightRole.SELECTED }) {
-                        selectedFigureEntered.set(true)
-                        check(releaseFigure.await(30, TimeUnit.SECONDS))
-                    }
-                    compileHolo(highlights)
-                }, readRegion = { w, r -> check(releaseHistory.await(30, TimeUnit.SECONDS)); DigitalBody.story(w, r) }, openPlan = {}) } }
+                prepareFigure = prepare, readRegion = { w, r -> check(releaseHistory.await(30, TimeUnit.SECONDS)); DigitalBody.story(w, r) }, openPlan = {}) } }
             compose.awaitOrDump("silhouette initiale avant toucher") { has("body-details") && has("body-silhouette") }
             val before = compose.onNodeWithTag("digital-body-figure").captureToImage().toPixelMap()
             val tag = "body-region-$target"

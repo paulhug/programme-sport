@@ -71,7 +71,8 @@ private data class BodyJournalStart(val day: LocalDate?)
 /** Emitted by the actual drawing pass, before the deferred content is composed. */
 internal data class BodyFirstImage(val region: String?, val frame: BodyImageFrame, val detailsComposed: Boolean)
 
-private data class BodyFigureResult(val figure: NativeDrawOps?, val raster: BodyFigureRaster?)
+private data class BodyFigureResult(val figure: NativeDrawOps?, val raster: BodyFigureRaster?,
+    val selections: Map<String, NativeDrawOps> = emptyMap())
 
 private val Ink = Color(0xFF0C0810)
 private val Ember = Color(0xFFFF5A3F)
@@ -207,9 +208,14 @@ internal fun DigitalBody2027(world: SelfWorld?, region: String?, openRegion: (St
     val scene = (reading as? BodySceneState.Read)?.scene
     var figureSize by remember { mutableStateOf(IntSize.Zero) }
     val rasterSize = figureSize
+    // Only the exact current scene may supply the immediate selection background. A new
+    // world, layer/window scene or size discards it; no previous journal reading is reused.
+    var knownFigure by remember(world, scene, prepareFigure, rasterSize) { mutableStateOf<BodyFigureResult?>(null) }
+    val readyFigure = knownFigure
     // Compile and rasterize in one worker continuation. Publishing an intermediate vector
     // previously required another composition/frame before starting the bitmap work.
     val figureState = computed(world, scene, region, prepareFigure, rasterSize) {
+        if (region == null && readyFigure != null) return@computed readyFigure
         scene?.takeIf { rasterSize.width > 0 && rasterSize.height > 0 }?.let { s ->
             val role = when (s.layer) { BodyLayer.PAIN -> HighlightRole.SYMPTOM_ACTIVE; BodyLayer.LOADS -> HighlightRole.STABILIZER; else -> null }
             val highs = s.highlights.map { (id, v) -> Highlight(StructureId(id), role = if (s.layer == BodyLayer.PAIN && v < .5f) HighlightRole.SYMPTOM_HISTORY else role ?: when { v >= .6f -> HighlightRole.PRIMARY; v >= .3f -> HighlightRole.SECONDARY; else -> HighlightRole.STABILIZER }, intensity = v.coerceIn(.15f, 1f)) } +
@@ -221,9 +227,17 @@ internal fun DigitalBody2027(world: SelfWorld?, region: String?, openRegion: (St
                 catch (cancelled: CancellationException) { throw cancelled }
                 catch (_: Exception) { null } // Keep the compiled figure available for sharing, as before.
             }
-            BodyFigureResult(prepared, picture)
+            BodyFigureResult(prepared, picture, if (region == null && prepared != null)
+                world.anatomy?.taxonomy?.let { compileBodySelectionOverlays(it, prepared.viewBox) }.orEmpty() else emptyMap())
         }
     }
+    SideEffect {
+        if (region == null && figureState.value?.raster != null) knownFigure = figureState.value
+    }
+    val immediateSelection = region?.let { readyFigure?.selections?.get(it) }
+        ?.takeIf { figureState.value == null }
+    val displayedFigure: Computed<BodyFigureResult?> = if (figureState.value == null && readyFigure != null && (region == null || immediateSelection != null))
+        Computed(readyFigure, figureState.error) else figureState
     val figure = figureState.value?.figure
     val motion = rememberSportMotion()
     val s = scene?.takeIf { it.layer == layer && it.window == window }
@@ -286,7 +300,7 @@ internal fun DigitalBody2027(world: SelfWorld?, region: String?, openRegion: (St
                             modifier = Modifier.testTag("body-region-first-title"))
                         selectedReading?.let { Text(it.valueFr, color = Color.White, modifier = Modifier.testTag("body-region-first-value")) }
                     }
-                    BodyFigureView(figureState, reading, scene, layer, window, onSizeChanged = { figureSize = it },
+                    BodyFigureView(displayedFigure, reading, scene, layer, window, selectionOverlay = immediateSelection, onSizeChanged = { figureSize = it },
                         detailsComposed = details, onPrepared = { imagePrepared = true }, onDrawn = { frame ->
                         if (!imageWitnessed && (s != null || reading is BodySceneState.Failed)) {
                             val image = BodyFirstImage(region, frame, frame.detailsComposedAtDraw)
@@ -403,6 +417,7 @@ internal fun DigitalBody2027(world: SelfWorld?, region: String?, openRegion: (St
 @Composable
 private fun BodyFigureView(figureState: Computed<BodyFigureResult?>, reading: BodySceneState,
     scene: BodyLayerScene?, layer: BodyLayer, window: BodyWindow,
+    selectionOverlay: NativeDrawOps?,
     onSizeChanged: (IntSize) -> Unit, detailsComposed: Boolean, onPrepared: () -> Unit, onDrawn: (BodyImageFrame) -> Unit) {
     val figure = figureState.value?.figure
     val picture = figureState.value?.raster
@@ -410,9 +425,9 @@ private fun BodyFigureView(figureState: Computed<BodyFigureResult?>, reading: Bo
     val hasSilhouette = figure != null && picture != null && !staleFigure
     val terminal = reading is BodySceneState.Failed || reading is BodySceneState.Read &&
         (figureState.error != null || figureState.value != null && picture == null)
-    val imageDrawn = rememberBodyImageCommit(Triple(figure, picture, reading), hasSilhouette || terminal,
+    val imageDrawn = rememberBodyImageCommit(listOf(figure, picture, reading, selectionOverlay), hasSilhouette || terminal,
         hasSilhouette, detailsComposed, onDrawn)
-    LaunchedEffect(hasSilhouette, terminal) { if (hasSilhouette || terminal) onPrepared() }
+    LaunchedEffect(figure, picture, selectionOverlay, hasSilhouette, terminal) { if (hasSilhouette || terminal) onPrepared() }
     Box(Modifier.fillMaxWidth().height(290.dp).onSizeChanged(onSizeChanged).semantics { contentDescription = scene?.summaryFr ?: (reading as? BodySceneState.Failed)?.reason ?: "Lecture du corps" }.testTag("digital-body-figure"),
         contentAlignment = Alignment.Center) {
         val ops = figure
@@ -426,6 +441,7 @@ private fun BodyFigureView(figureState: Computed<BodyFigureResult?>, reading: Bo
                 val bitmap = picture.bitmap
                 if (bitmap != null) canvas.nativeCanvas.drawBitmap(bitmap, 0f, 0f, null)
                 else ops.draw(canvas.nativeCanvas, size.width, size.height)
+                selectionOverlay?.draw(canvas.nativeCanvas, size.width, size.height)
             }
             // Une estimation est hachurée : elle ne se lit pas comme une mesure pleine.
             if (layer == BodyLayer.LOAD || layer == BodyLayer.MOBILITY) {
