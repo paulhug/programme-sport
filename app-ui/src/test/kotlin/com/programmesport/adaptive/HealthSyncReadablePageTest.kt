@@ -6,9 +6,14 @@ import androidx.compose.runtime.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.text.TextLayoutResult
 import com.programmesport.HealthAutoStatus
 import com.programmesport.experience.health.*
 import java.time.Instant
@@ -27,6 +32,59 @@ import org.robolectric.annotation.GraphicsMode
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class HealthSyncReadablePageTest {
     @get:Rule val compose = createComposeRule()
+
+    @Test fun glanceKeepsThreeLinesWithoutFamilyListsAndPreservesMeasurementAndSyncDates() {
+        val now = Instant.parse("2026-11-06T08:24:00Z").toEpochMilli()
+        val measured = Instant.parse("2026-11-02T23:40:00Z").toEpochMilli()
+        val names = listOf("Sommeil", "Poids", "Distance", "Hydratation", "Glycémie", "Respiration")
+        val complete = names.map { SyncFamilyResult("hc:$it", it, measured, true, true) }
+        val facts = SyncFacts(SyncAvailability.AVAILABLE, emptyList(), true, HealthAutoStatus.READY,
+            false, false, false, now, now, 0, false, false, null, null, now, ZoneId.of("UTC"),
+            result = SyncResultFacts("Health Connect", measured, now, complete))
+        var rendered by mutableStateOf(facts)
+        var opened = 0
+        var fontScale by mutableStateOf(1f)
+        compose.setContent {
+            val density = LocalDensity.current
+            CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale)) { MaterialTheme {
+                Box(Modifier.width(360.dp)) { HealthSyncGlance2027(HealthSync.scene(rendered).glance, { opened++ }) }
+            } }
+        }
+        val cases = listOf(
+            facts to "À jour",
+            facts.copy(result = facts.result!!.copy(families = complete.map {
+                it.copy(complete = false, reasonFr = "la source n'a pas terminé la lecture")
+            })) to "Lecture incomplète",
+            facts.copy(result = facts.result!!.copy(families = complete.map {
+                it.copy(authorized = false, complete = false, reasonFr = "autorisation retirée")
+            })) to "Accès à autoriser",
+            facts.copy(result = facts.result!!.copy(pending = 2)) to "2 à valider",
+        )
+        listOf(1f, 2f).forEach { scale -> cases.forEach { (state, title) ->
+            compose.runOnIdle { rendered = state; fontScale = scale }
+            compose.onNodeWithTag("health-sync-glance-title", useUnmergedTree = true).assertTextEquals(title)
+            val titleLayouts = mutableListOf<TextLayoutResult>()
+            compose.onNodeWithTag("health-sync-glance-title", useUnmergedTree = true)
+                .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(titleLayouts) }
+            org.junit.Assert.assertFalse("State truncated at font scale $scale", titleLayouts.single().hasVisualOverflow)
+            compose.onNodeWithText("Mesures · 2 nov. 23 h 40", useUnmergedTree = true).assertExists()
+            compose.onNodeWithText("Synchronisé · 6 nov. 8 h 24", useUnmergedTree = true).assertExists()
+            val descriptions = compose.onNodeWithTag("health-sync-glance").fetchSemanticsNode()
+                .config[SemanticsProperties.ContentDescription].joinToString(" ")
+            names.forEach { org.junit.Assert.assertFalse(descriptions, descriptions.contains(it)) }
+            val textNodes = compose.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.GetTextLayoutResult),
+                useUnmergedTree = true)
+            textNodes.assertCountEquals(3)
+            textNodes.fetchSemanticsNodes().indices.forEach { index ->
+                val layouts = mutableListOf<TextLayoutResult>()
+                textNodes[index].performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
+                org.junit.Assert.assertEquals(1, layouts.single().lineCount)
+            }
+            compose.onNodeWithTag("health-sync-glance").performClick()
+        }
+        }
+        org.junit.Assert.assertEquals(cases.size * 2, opened)
+    }
 
     @Test fun pageShowsFamiliesTheirOwnDatesOneAutomaticSwitchAndCollapsedTechnicalDetails() {
         val now = Instant.parse("2026-11-06T08:24:00Z").toEpochMilli()
