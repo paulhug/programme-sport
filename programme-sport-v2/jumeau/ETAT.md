@@ -4,8 +4,8 @@
 
 | Étape | Statut | Tests | Commit |
 |---|---|---|---|
-| 1. Correction des pluriels (`séance(s)`, `jour(s)`, `nuit(s)` → vrais accords) | faite | 69/69 verts (`run-tests.sh`) | ci-dessous |
-| 2. Partie A — adaptateur lecture-seule du journal réel | à faire | — | — |
+| 1. Correction des pluriels (`séance(s)`, `jour(s)`, `nuit(s)` → vrais accords) | faite | 69/69 verts (`run-tests.sh`) | `9a02e807` |
+| 2. Partie A — adaptateur lecture-seule du journal réel | faite | 84/84 verts (`run-tests.sh`) | ci-dessous |
 | 3. Partie B — atelier des futurs (simulation) | à faire | — | — |
 | 4. `FUTURS.md` et ligne de fin | à faire | — | — |
 

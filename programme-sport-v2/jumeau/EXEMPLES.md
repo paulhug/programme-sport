@@ -73,3 +73,29 @@ Données manquantes :
   - Pas de variabilité cardiaque ce matin.
   - Pas de sommeil enregistré pour cette nuit.
 ```
+
+## 4. Journée réelle (journal de test)
+
+Calculée à partir d'un journal réel de test : entrées du journal V1 construites avec
+les vrais types (`domain-model`), traduites par l'adaptateur lecture seule. Huit
+semaines de séances guidées de 60 min à l'effort 6, import Health Connect quotidien
+(FC au repos, VFC, sommeil agrégé). Ce matin : FC au repos 50 bpm, VFC 60 ms.
+
+```
+État de récupération : frais (confiance moyenne)
+Charge récente (7 jours) : 258 UA ; habituelle (42 jours) : 228 UA ; équilibre : 31 UA.
+Recommandation : possible de pousser
+Raisons de l'état :
+  - Ta fréquence au repos : 50 bpm, contre 54 en moyenne : plus basse que d'habitude.
+  - Ta variabilité cardiaque : 60 ms, contre 48 en moyenne : plus haute que d'habitude.
+Raisons de la recommandation :
+  - Tu peux pousser aujourd'hui : ton état de récupération est frais et ta charge récente reste proche de ton niveau habituel (+13 %).
+Données utilisées :
+  - 24 séances à charge connue sur 42 jours.
+  - 54 jours d'historique de charge.
+  - Fréquence au repos : référence de 28 jours.
+  - Variabilité cardiaque : référence de 28 jours.
+Données manquantes :
+  - Pas de sommeil enregistré pour cette nuit.
+  - Sommeil du journal : 56 agrégats quotidiens découpés à minuit ; une nuit complète n'est pas reconstruisible de façon sûre — ignorés, jamais devinés.
+```

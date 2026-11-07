@@ -18,3 +18,11 @@
 14. Plusieurs nuits le même jour de réveil : la plus longue est retenue (la nuit principale).
 15. Plusieurs mesures Santé le même matin : moyenne des valeurs valides du jour.
 16. Le verdict « alléger » sur la charge (équilibre > +50 %) exige que la charge habituelle dépasse 50 UA : à plus faible volume, seule la différence en UA est publiée (Impellizzeri 2020).
+
+## Mission 2
+
+17. Sommeil du journal V1 : agrégats journaliers découpés à minuit (`sleep`, heures) — une nuit complète indexée par son réveil n'en est pas reconstruisible de façon sûre (sieste, coucher après minuit) ; ignoré et listé, jamais reconstruit.
+18. Résultats de tests (`test`) : le score ne se traduit pas en charge (durée absente ; la séance de test enregistrée porte déjà la charge quand elle existe) ; ignorés et listés.
+19. Jour civil des activités : règle du journal, reprise telle quelle via `ActivityCivilTime` (sorties Outdoor historiques sans fuseau connu : fuseau d'affichage fourni par l'appelant).
+20. Deux activités du même effort (séance guidée + import Health Connect gardés séparés par choix) : les deux comptent — le journal visible est la vérité de l'utilisateur, l'adaptateur ne déduplique pas à sa place.
+21. Dépendance à `engine-core` ajoutée pour lire le journal (`Journal.visible`, `ActivityCivilTime`), lecture seule, autorisée par PROMPT-GLM §4.2.
