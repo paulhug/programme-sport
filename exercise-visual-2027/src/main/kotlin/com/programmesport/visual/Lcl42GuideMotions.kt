@@ -49,23 +49,22 @@ object DeadHang : ExerciseMotion {
     override val farOffset = Vec(9f, -5f)
     override val sideBySideDx = -420f
 
-    /** Barre fixe (même repère que PullUp, un peu plus haute pour laisser les genoux fléchis hors sol). */
-    internal val bar = Vec(520f, 100f)
+    /**
+     * Barre fixe à ≈ 2 m sous le sol du repère : le corps suspendu doit décoller les pieds du sol,
+     * sinon la figure se lit comme une position assise (défaut « suspension » du lot L-CL-44).
+     */
+    internal val bar = Vec(520f, -200f)
     override val levelGuide = bar.y to "hauteur de la barre"
-
-    /** Marche d'accès (poses2027 : box height 60) — installation / sortie, pas la répétition. */
-    internal val boxTop = FLOOR - 60f
-    internal val boxX0 = 400f
-    internal val boxX1 = 640f
 
     override val phases = listOf(
         Phase(0f, "Suspension", "Bras tendus, prise fermée, corps immobile sous la barre."),
-        Phase(0.5f, "Maintien", "Épaules actives (loin des oreilles), genoux fléchis hors du sol."),
+        Phase(0.5f, "Maintien", "Épaules actives (loin des oreilles), pieds hors sol."),
         Phase(1f, "Maintien", "Même ligne : isométrie, pas de balancement."),
     )
 
+    /** Pied relâché, pointe vers le bas et un peu vers l'avant (pas à l'horizontale). */
     private fun hangingFoot(knee: Vec, ankle: Vec) =
-        kotlin.math.atan2(ankle.y - knee.y, ankle.x - knee.x) - deg(90f) + deg(20f)
+        kotlin.math.atan2(ankle.y - knee.y, ankle.x - knee.x) - deg(90f) + deg(50f)
 
     /** Allonge sous la barre (prise largeur épaules ≈, bras tendus). */
     private val hangReach by lazy {
@@ -74,18 +73,20 @@ object DeadHang : ExerciseMotion {
         kotlin.math.sqrt((arm * arm - lateral * lateral).coerceAtLeast(1f))
     }
 
-    /** Suspension active : bras tendus, genoux fléchis, pieds clairement hors sol. */
+    /** Suspension active : bras tendus, jambes presque tendues, pieds nettement hors sol. */
     private fun hang(shoulderShrug: Float = 0f, swingDx: Float = 0f): Pose {
         val wrist = bar + Vec(0f, 18f)
         // Épaules sous les mains à l'allonge ; shrug > 0 = épaules passives remontées (faute).
-        val shoulder = Vec(bar.x + swingDx - 8f, wrist.y + hangReach - shoulderShrug)
+        // Corps un peu en retrait de la barre : la tête reste lisible de profil au lieu de
+        // disparaître derrière le bras levé.
+        val shoulder = Vec(bar.x + swingDx - 26f, wrist.y + hangReach - shoulderShrug)
         val trunk = deg(-90f)
         val hip = hipForShoulder(shoulder, trunk) + Vec(swingDx * 0.4f, 0f)
-        // Cuisses presque dans le prolongement du tronc (hanche dans [-25°, 140°] du gréement 3D) ;
-        // genoux fléchis pour garder les pieds hors sol (poses2027 ~ flexion).
-        val thigh = trunk + deg(95f)
+        // Suspendu : cuisses dans l'axe du tronc (hanche ≈ 0°, dans [-25°, 140°] du gréement 3D) et
+        // jambes presque tendues. Une cuisse horizontale dessinait une position assise (lot L-CL-44).
+        val thigh = trunk + deg(174f)
         val kneePt = hip + Vec.dir(thigh) * Bones.THIGH
-        var bend = 70f
+        var bend = 12f
         var ankle = kneePt + Vec.dir(thigh + deg(bend)) * Bones.SHANK
         while (ankle.y > FLOOR - 80f && bend < 140f) {
             bend += 2f
@@ -99,19 +100,8 @@ object DeadHang : ExerciseMotion {
         )
     }
 
-    /** Sortie / installation : pieds sur la marche, mains encore à la barre. */
-    override fun sagittalSetup(): Pose {
-        val wrist = bar + Vec(0f, 18f)
-        val ankle = Vec(520f, boxTop - Bones.ANKLE_HEIGHT)
-        val hip = Vec(ankle.x - 20f, ankle.y - STRAIGHT_LEG + 8f)
-        val trunk = deg(-90f)
-        return solvePose(
-            hip = hip, trunk = trunk, neck = trunk + deg(2f), head = trunk + deg(4f),
-            ankle = ankle, footAngle = 0f, knee = { -it.y },
-            wrist = wrist, handAngle = deg(-90f), elbow = { it.x },
-            farOffset = farOffset,
-        )
-    }
+    // Pas de marche d'accès dessinée : sous la barre, elle se lisait comme un appui des pieds
+    // (défaut « suspension » du lot L-CL-44). Le guide explique l'accès en une phrase.
 
     override fun sagittal(phase: Float): Pose = hang()
 
@@ -133,8 +123,6 @@ object DeadHang : ExerciseMotion {
     override fun setting(c: Equipment2027.Colors, ops: MutableList<DrawOp>) {
         Equipment2027.floor(FLOOR, 80f, 920f, c, ops)
         Equipment2027.pullUpBar(bar, c, ops)
-        val box = SupportPlacement("box", boxX0, boxX1, boxTop)
-        EquipmentKit2027.support(box, front = false, frameTop = 40f, c = c, ops = ops)
     }
 
     override fun equipmentTop(pose: Pose, c: Equipment2027.Colors, alpha: Float, ops: MutableList<DrawOp>) =
@@ -256,24 +244,26 @@ object BulgarianSplit : ExerciseMotion {
     /** Banc en travers (poses2027 : across). */
     internal val benchTop = FLOOR - Equipment2027.BENCH_TOP
     internal val benchX0 = 120f
-    internal val benchX1 = 320f
+    internal val benchX1 = 400f
     /**
      * Écart avant–banc ≈ 420 u (≈ 800 mm) : assez pour la pédagogie, assez court pour que la jambe
      * arrière atteigne le banc sans hyperextension (L-CL-43).
      */
     private val frontAnkleX = 540f
-    private val rearBallX = benchX1 + 40f // 360
+    /** Dessus du pied arrière posé SUR le banc (et non dans le vide derrière) : l'appui doit se lire. */
+    private val rearBallX = benchX1 - 40f
 
     override val phases = listOf(
-        Phase(0f, "Debout", "Pied avant au sol, dessus du pied arrière sur le banc, haltères le long du corps."),
-        Phase(0.5f, "Descente", "Descente sur la jambe avant, genou arrière vers le sol sans l'écraser."),
-        Phase(1f, "Bas", "Cuisse avant proche de l'horizontale, genou arrière au-dessus du sol, buste légèrement penché."),
+        Phase(0f, "Debout", "Pied avant à plat, dessus du pied arrière sur le banc, jambe avant presque droite."),
+        Phase(0.3f, "Descente", "Le buste s'incline, les hanches descendent, le genou avant reste au-dessus du pied."),
+        Phase(0.65f, "Basse", "Le genou avant passe sous l'horizontale, le genou arrière descend vers le sol."),
+        Phase(1f, "Bas", "Genou avant à angle droit, genou arrière vers le sol, buste penché."),
     )
 
     /** Pied arrière : dessus sur le banc (DORSUM), angle plantaire borné pour la cheville 3D. */
     private fun rearFoot(p: Float): Pair<Vec, Float> {
-        // Angle plantaire modéré : évite la dorsiflexion 3D > 45° sur jambe presque tendue.
-        val a = deg(lerp(-18f, -30f, p))
+        // Angle plantaire : le pied est à 90° du tibia (pied sur le dessus, cheville dans sa plage).
+        val a = deg(lerp(-51f, -63f, p))
         val ball = Vec(rearBallX + lerp(0f, 8f, p), benchTop)
         return ankleFromBall(ball, a) to a
     }
@@ -287,12 +277,14 @@ object BulgarianSplit : ExerciseMotion {
             val toe = frontFlat + Vec(100f, Bones.ANKLE_HEIGHT - 6f)
             toe - Vec(100f, Bones.ANKLE_HEIGHT - 6f).rot(a)
         } else frontFlat
-        // Bassin plus bas dès le haut → genou arrière fléchi, hanche arrière dans [-25°, …].
-        val standY = FLOOR - Bones.ANKLE_HEIGHT - STRAIGHT_LEG + 155f
-        val bottomY = FLOOR - Bones.ANKLE_HEIGHT - 195f
-        // Bassin un peu plus proche du banc → cuisse arrière moins en extension ; tronc légèrement penché.
+        // Bassin : jambe avant presque droite debout (genou ≈ 15°), puis genou avant ≈ 90–100° en bas
+        // (McKenzie : angle de genou mesuré ≈ 96°). L'ancien bassin Starting déjà bas rendait
+        // l'amplitude invisible d'une étape à l'autre (lot L-CL-44).
+        val standY = FLOOR - Bones.ANKLE_HEIGHT - STRAIGHT_LEG + 15f
+        val bottomY = FLOOR - Bones.ANKLE_HEIGHT - 243f
+        // Le bassin recule un peu pendant la descente (fesses qui rentrent) : le buste s'incline.
         val hip = Vec(
-            lerp(frontAnkleX - 115f, frontAnkleX - 150f, p),
+            lerp(frontAnkleX - 70f, frontAnkleX - 100f, p),
             lerp(standY, bottomY, p),
         )
         val trunk = deg(lerp(-82f, -70f, p) + trunkExtra)

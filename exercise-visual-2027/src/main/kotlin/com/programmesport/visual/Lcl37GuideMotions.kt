@@ -657,38 +657,48 @@ object Dips : ExerciseMotion {
     override val levelGuide = barY to "hauteur des barres"
     override val phases = listOf(
         Phase(0f, "Verrouillage", "Bras tendus, épaules basses, corps gainé entre les barres."),
-        Phase(0.5f, "Descente", "Coudes vers l'arrière, torse légèrement incliné."),
-        Phase(1f, "Bas", "Épaules au niveau des coudes ou juste au-dessus, sans douleur, puis poussée."),
+        Phase(0.3f, "Descente", "Coudes vers l'arrière, le torse s'incline vers l'avant."),
+        Phase(0.65f, "Descente basse", "Le corps descend entre les barres, les coudes fléchissent."),
+        Phase(1f, "Bas", "Épaules au niveau des coudes ou juste au-dessus, bassin sous les genoux."),
     )
 
     /**
-     * Pied pendant, relâché : perpendiculaire au tibia puis pointe tombée de 25° (flexion plantaire). Un angle de pied
-     * absolu (40°) suivait mal le tibia quand le buste s'incline : la cheville dépassait 60° de flexion dorsale en bas.
+     * Pied pendant, relâché : la pointe regarde vers le bas devant (flexion plantaire), comme sur les
+     * pointes. L'ancien angle déduit du tibia pivotait vers le haut en bas de répétition (pieds
+     * « projetés ») : le buste s'incline et le tibia change d'axe, l'angle absolu ne suivait pas.
      */
-    private fun hangingFoot(knee: Vec, ankle: Vec) = kotlin.math.atan2(ankle.y - knee.y, ankle.x - knee.x) - deg(90f) + deg(25f)
-
     private fun solve(phase: Float): Pose {
         val p = ease(phase)
         // Poignets ancrés sur les barres (cible IK constante, comme PullUp).
         val wrist = grip + Vec(0f, 18f)
         val arm = Bones.UPPER_ARM + Bones.FOREARM - Bones.STRAIGHT_SLACK
         // Verrouillage : épaules au-dessus des mains, bras presque tendus.
-        val topShoulder = Vec(wrist.x + 28f, wrist.y - arm * 0.88f)
-        // Bas : épaules plus basses et en avant, coudes fléchis.
+        val topShoulder = Vec(wrist.x + 26f, wrist.y - arm * 0.93f)
+        // Bas : le corps descend entre les barres, les coudes fléchissent vers l'arrière (McKenzie 2022 :
+        // flexion de coude ≈ 115° au point le plus bas).
+        // L'épaule descend entre les barres ; elle ne passe jamais à moins de 50 unités du poignet
+        // (portée minimale du bras), sinon la cinématique inverse n'atteint plus la barre.
         val bottomShoulder = Vec(wrist.x + 78f, wrist.y + 55f)
         val shoulder = lerp(topShoulder, bottomShoulder, p)
+        // Torse : ≈ 35° d'inclinaison vers l'avant au bas (McKenzie 2022), vertical au verrouillage.
         val trunk = deg(lerp(-92f, -55f, p))
         val hip = hipForShoulder(shoulder, trunk)
-        val thigh = trunk + deg(150f)
+        // Cuisses : de la verticale (haut) à la verticale légèrement en avant (bas).
+        val thigh = trunk + deg(lerp(150f, 142f, p))
         val kneePt = hip + Vec.dir(thigh) * Bones.THIGH
-        // Suspendu : le genou plie davantage tant que le pied (cheville + longueur du pied) descendrait à moins de
-        // FEET_CLEARANCE du sol. L'ancienne butée de cheville à 90 unités laissait l'avant-pied toucher le sol en bas.
-        var bend = 80f
-        var ankle = kneePt + Vec.dir(thigh + deg(bend)) * Bones.SHANK
-        while (ankle.y > FLOOR - FEET_CLEARANCE && bend < 150f) { bend += 1f; ankle = kneePt + Vec.dir(thigh + deg(bend)) * Bones.SHANK }
+        // Tibias : verticaux (haut) puis repliés vers l'arrière (bas), pour que l'avant-pied reste
+        // loin du sol. La boucle travaille en DEGRÉS.
+        var shinDeg = lerp(138f, 215f, p)
+        var ankle = kneePt + Vec.dir(deg(shinDeg)) * Bones.SHANK
+        while (ankle.y > FLOOR - 150f && shinDeg < 235f) {
+            shinDeg += 1f
+            ankle = kneePt + Vec.dir(deg(shinDeg)) * Bones.SHANK
+        }
         return solvePose(
             hip = hip, trunk = trunk, neck = trunk + deg(4f), head = trunk + deg(8f),
-            ankle = ankle, footAngle = hangingFoot(kneePt, ankle), knee = { it.x },
+            // Le pied est à 90° du tibia (pied relâché) : la cheville reste dans sa plage 3D et
+            // la pointe ne part plus vers le haut au bas de la répétition.
+            ankle = ankle, footAngle = deg(shinDeg) - deg(75f), knee = { it.x },
             wrist = wrist, handAngle = deg(-90f), elbow = { it.x },
             farOffset = farOffset,
         )
@@ -705,7 +715,7 @@ object Dips : ExerciseMotion {
             val ankle = kneePt + Vec.dir(thigh + deg(40f)) * Bones.SHANK
             solvePose(
                 hip = base.hip, trunk = base.trunk, neck = base.neck, head = base.head,
-                ankle = Vec(ankle.x, minOf(ankle.y, FLOOR - 90f)), footAngle = hangingFoot(kneePt, ankle), knee = { it.x },
+                ankle = Vec(ankle.x, minOf(ankle.y, FLOOR - 90f)), footAngle = deg(75f), knee = { it.x },
                 wrist = base.wrist(Near.NEAR), handAngle = deg(-90f), elbow = { it.x },
                 farOffset = farOffset,
             )
