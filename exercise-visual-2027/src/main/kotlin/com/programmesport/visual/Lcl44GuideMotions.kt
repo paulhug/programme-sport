@@ -4,6 +4,7 @@ import com.programmesport.anatomy.DrawOp
 import com.programmesport.visual.guide.Anchor
 import com.programmesport.visual.guide.FaultKind
 import kotlin.math.PI
+import kotlin.math.cos
 import kotlin.math.abs
 import kotlin.math.asin
 import kotlin.math.sin
@@ -386,13 +387,18 @@ object BearCrawl : ExerciseMotion {
     override val floorY = FLOOR
     override val farOffset = Vec(10f, -6f)
 
-    private const val STRIDE = 42f
-    private const val BASE_X = 460f
+    /** Avance du corps sur un cycle complet (deux pas) : la planche doit se déplacer, pas rester en place. */
+    private const val STRIDE = 78f
+    /** Amplitude d'un pas de main ou de pied (l'appui avance puis se pose). */
+    private const val STEP = 55f
+    private const val BASE_X = 430f
 
     override val phases = listOf(
         Phase(0f, "Appui quatre points", "Mains et pointes au sol, genoux décollés, dos plat."),
-        Phase(0.5f, "Pas croisé", "Main proche + pied loin avancent (contralatéral)."),
-        Phase(1f, "Appui suivant", "Double appui avancé — progression lisible."),
+        Phase(0.25f, "Main proche en avant", "La main proche avance, le pied loin reste en appui : diagonale."),
+        Phase(0.5f, "Pas croisé", "L'autre diagonale avance : la main loin et le pied proche."),
+        Phase(0.75f, "Transfert", "Le poids passe sur les appuis qui viennent d'avancer."),
+        Phase(1f, "Appui suivant", "Le corps a avancé d'un pas : de nouveaux appuis au sol."),
     )
 
     private fun solve(phase: Float, sagExtra: Float = 0f): Pose {
@@ -400,16 +406,21 @@ object BearCrawl : ExerciseMotion {
         val hipX = BASE_X + STRIDE * p
         // Bassin assez haut pour tendre les bras sous les épaules (évite la flexion de coude ~70°
         // mesurée L-CL-47) ; genoux restent décollés (~8–12 cm). Chevilles type pompe.
-        val hipY = FLOOR - 345f + sagExtra
+        // Bassin un peu plus haut : l'épaule tombe alors juste au-dessus du poignet, les bras
+        // quasi tendus (Welsh Athletics 2020 : « épaules au-dessus des mains »).
+        val hipY = FLOOR - 350f + sagExtra
         val hip = Vec(hipX, hipY)
         val trunk = deg(8f)
+        // Marche contralatérale (Welsh Athletics 2020 : main opposée + pied opposé) : la main proche
+        // et le pied loin avancent ensemble. Le sinus alterne le sens d'une phase à l'autre (cosinus :
+        // il valait zéro aux deux phases où l'alternance doit se voir) ; le corps avance en plus.
         val lead = sin((p * 2f * PI).toFloat())
         // Mains sous / légèrement devant les épaules (pas entre hanche et épaule).
-        val shoulderReach = 250f
-        val handNearX = hipX + shoulderReach + STRIDE * 0.40f * lead
-        val handFarX = hipX + shoulderReach - STRIDE * 0.40f * lead
-        val footNearX = hipX - 95f - STRIDE * 0.40f * lead
-        val footFarX = hipX - 95f + STRIDE * 0.40f * lead
+        val shoulderReach = 268f
+        val handNearX = hipX + shoulderReach + STEP * lead
+        val handFarX = hipX + shoulderReach - STEP * lead
+        val footNearX = hipX - 95f - STEP * lead
+        val footFarX = hipX - 95f + STEP * lead
         val ankleY = FLOOR - 100f
         fun toesAnkle(x: Float, swing: Float): Pair<Vec, Float> {
             val y = ankleY - 14f * swing
@@ -421,8 +432,8 @@ object BearCrawl : ExerciseMotion {
         val (ankleF, footF) = toesAnkle(footFarX, farSwing)
         val handNearSwing = if (lead > 0.35f) ((lead - 0.35f) / 0.65f).coerceIn(0f, 1f) else 0f
         val handFarSwing = if (lead < -0.35f) ((-lead - 0.35f) / 0.65f).coerceIn(0f, 1f) else 0f
-        val wNear = Vec(handNearX, FLOOR - 16f - 18f * handNearSwing)
-        val wFar = Vec(handFarX, FLOOR - 16f - 18f * handFarSwing) + FAR
+        val wNear = Vec(handNearX, FLOOR - 16f - 12f * handNearSwing)
+        val wFar = Vec(handFarX, FLOOR - 16f - 12f * handFarSwing) + FAR
         return solveSplitPose(
             hip = hip, trunk = trunk, neck = trunk + deg(4f), head = trunk + deg(6f),
             ankleNear = ankleN, ankleFar = ankleF + FAR,
@@ -472,17 +483,23 @@ object HangingKnee : ExerciseMotion {
     override val farOffset = Vec(9f, -5f)
     override val sideBySideDx = -420f
 
-    internal val bar = Vec(520f, 100f)
+    /**
+     * Barre fixe assez haute pour que le corps suspendu garde les pieds nettement au-dessus du sol
+     * (≈ 2 m sous la barre) : c'est la condition d'une vraie suspension, et ce que le guide montre.
+     */
+    internal val bar = Vec(520f, -200f)
     override val levelGuide = bar.y to "hauteur de la barre"
 
     override val phases = listOf(
         Phase(0f, "Suspension", "Bras tendus, pieds hors sol, corps calme."),
-        Phase(0.5f, "Montée", "Genoux vers la poitrine, bassin qui accompagne, sans élan."),
-        Phase(1f, "Haut", "Cuisses proches de l'horizontal, contrôle — pas une traction."),
+        Phase(0.35f, "Genoux montent", "Les genoux montent devant, le bassin accompagne, sans élan."),
+        Phase(0.7f, "Genoux devant", "Les genoux sont à la hauteur du bassin, la poitrine se plie."),
+        Phase(1f, "Haut", "Genoux vers la poitrine, bassin basculé en arrière."),
     )
 
+    /** Pied relâché, pointe vers le bas et un peu vers l'avant (pas à l'horizontale). */
     private fun hangingFoot(knee: Vec, ankle: Vec) =
-        kotlin.math.atan2(ankle.y - knee.y, ankle.x - knee.x) - deg(90f) + deg(20f)
+        kotlin.math.atan2(ankle.y - knee.y, ankle.x - knee.x) - deg(90f) + deg(50f)
 
     private val hangReach by lazy {
         val lateral = 8f
@@ -499,15 +516,19 @@ object HangingKnee : ExerciseMotion {
         val wrist = bar + Vec(0f, 18f)
         // Épaules ancrées sous la barre (bras tendus) — ne jamais les remonter vers la barre
         // quand les genoux montent (sinon le dessin devient une traction).
-        val shoulder = Vec(bar.x + swingDx - 8f, wrist.y + hangReach - shrug)
+        // Corps un peu en retrait de la barre : la tête reste lisible de profil.
+        val shoulder = Vec(bar.x + swingDx - 26f, wrist.y + hangReach - shrug)
         val trunk = deg(-90f)
         // Bassin qui accompagne : léger décalage avant, sans raccourcir l'allonge bras.
         val hip = hipForShoulder(shoulder, trunk) + Vec(swingDx * 0.35f + raise * 12f, 0f)
-        // raise=0 : cuisses quasi dans le prolongement du tronc (hang réel, hipFlex ~10–25°) ;
-        // raise=1 : cuisses remontées devant (vers l'horizontale), genoux pliés — pas une traction.
-        val thigh = trunk + deg(lerp(168f, 52f, raise))
+        // Suspendu : les cuisses pendent dans l'axe du tronc (hanche ≈ 0°), pas à l'horizontale — un
+        // cuisse horizontale fait lire une position assise, pas une suspension (faute du lot L-CL-44).
+        // raise=1 : les cuisses remontent devant, genoux pliés, pieds vers l'arrière — pas une traction.
+        // En haut, la cuisse remonte devant (flexion de hanche ≈ 120°, Escamilla 2006) : le genou
+        // passe au-dessus du bassin, sinon on ne voit qu'une suspension jambes tendues.
+        val thigh = trunk + deg(lerp(174f, 60f, raise))
         val kneePt = hip + Vec.dir(thigh) * Bones.THIGH
-        var bend = lerp(48f, 118f, raise)
+        var bend = lerp(12f, 90f, raise)
         var ankle = kneePt + Vec.dir(thigh + deg(bend)) * Bones.SHANK
         // Pied hors sol à toute amplitude (pas seulement au départ) — y down.
         while (ankle.y > FLOOR - 80f && bend < 150f) {
@@ -523,16 +544,19 @@ object HangingKnee : ExerciseMotion {
         )
     }
 
-    private fun solve(phase: Float, swing: Float = 0f, amp: Float = 1f): Pose {
-        val p = ease(phase.coerceIn(0f, 1f))
-        return hang(raise = p * amp, swingDx = swing * sin((p * PI).toFloat()))
+    /** La montée est continue : la phase 1 est le haut (le retour se fait à la descente de la série). */
+    private fun solve(phase: Float, swing: Float = 0f, raiseOverride: Float? = null): Pose {
+        val p = phase.coerceIn(0f, 1f)
+        val raise = raiseOverride ?: ease(p)
+        return hang(raise = raise, swingDx = swing * sin((p * PI).toFloat()))
     }
 
     override fun sagittal(phase: Float) = solve(phase)
 
     override fun sagittalFault(kind: FaultKind, phase: Float): Pose? = when (kind) {
         FaultKind.KIPPING -> solve(phase, swing = 55f)
-        FaultKind.HALF_REP_PULL -> solve(1f, amp = 0.35f)
+        // Amplitude coupée : les genoux ne montent qu'à mi-course.
+        FaultKind.HALF_REP_PULL -> solve(0.5f, raiseOverride = 0.45f)
         else -> null
     }
 
