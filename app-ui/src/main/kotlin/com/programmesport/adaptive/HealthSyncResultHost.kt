@@ -73,6 +73,7 @@ internal fun healthSyncResultFacts(data: HealthDataStore, snapshot: Snapshot, fa
     val successes = mutableListOf<Long>()
     val errors = mutableListOf<String>()
     var reading = facts.readingNow
+    var manualConfirmed = false
     val activeSources = mutableListOf<String>()
     val samsungActive = dates.keys.any { it.first == "samsung_direct" } ||
         milestones[com.programmesport.healtharchive.HealthImportSource.SAMSUNG_DIRECT].orEmpty().isNotEmpty() ||
@@ -103,6 +104,10 @@ internal fun healthSyncResultFacts(data: HealthDataStore, snapshot: Snapshot, fa
             (latest.tasks.all { syncTaskReason(it) == null } || hasConfirmedCompleteFamily)) {
             latest.finishedAt?.let { successes += Instant.parse(it).toEpochMilli() }
         }
+        if (hasConfirmedCompleteFamily && latest?.finishedAt != null) {
+            val selection = (latest.request["hcChoice"] as? JsonObject) ?: latest.request
+            if (selection["automatic"]?.jsonPrimitive?.booleanOrNull != true) manualConfirmed = true
+        }
         if (latest?.partial == true && tasks.isEmpty()) errors += "$name : lecture incomplète"
         val types = (sourceDates.keys.map { it.second } + tasks.keys).toMutableSet()
         if (provider == "health_connect") types += HealthCategory.entries.map { HealthPermissions.record(it).simpleName!! }
@@ -115,6 +120,9 @@ internal fun healthSyncResultFacts(data: HealthDataStore, snapshot: Snapshot, fa
                 ?.let { "historique étendu non autorisé lors de la lecture" }
             val permissionLost = access?.let { it.wanted && !it.granted }
                 ?: (historyReason == null && familyTasks.any { it.effectiveResult == HealthTaskResult.MISSING_PERMISSION })
+            val unsupported = !permissionLost && familyTasks.isNotEmpty() && familyTasks.all {
+                it.effectiveResult == HealthTaskResult.UNAVAILABLE && it.diagnostic?.fault?.reason == HealthFailureReason.SDK_UNSUPPORTED_OPERATION
+            }
             val complete = familyTasks.isNotEmpty() && familyTasks.all { syncTaskReason(it) == null } ||
                 (familyTasks.isEmpty() && access?.granted == true && facts.lastSuccess != null && facts.error == null && facts.autoStatus == HealthAutoStatus.NO_CHANGES)
             val permissionReason = if (permissionLost) {
@@ -125,7 +133,7 @@ internal fun healthSyncResultFacts(data: HealthDataStore, snapshot: Snapshot, fa
                 .joinToString(" ; ").replace("la source", name).takeIf { it.isNotEmpty() }
             rows += SyncFamilyResult("$provider:$type", syncFamilyName(type), sourceDates[provider to type],
                 if (permissionLost) false else access?.granted, complete, reason,
-                wanted = access?.wanted ?: (tasks.isEmpty() || type in tasks))
+                wanted = access?.wanted ?: (tasks.isEmpty() || type in tasks), unsupported = unsupported)
         }
     }
     facts.lastSuccess?.let(successes::add)
@@ -133,7 +141,7 @@ internal fun healthSyncResultFacts(data: HealthDataStore, snapshot: Snapshot, fa
     return facts.copy(openingSync = openings.channels, samsungDirectActive = openings.samsungDirectActive,
         readingNow = reading, manualReview = reviewWaiting, result = SyncResultFacts(activeSources.distinct().joinToString(" · ").ifEmpty { "Health Connect" },
             dates.values.maxOrNull(), successes.maxOrNull(), rows, pending, errors.distinct().joinToString(" ; ").takeIf { it.isNotEmpty() },
-            automatic = openings.channels.isNotEmpty(), reviewSource = reviewSource))
+            automatic = openings.channels.isNotEmpty(), reviewSource = reviewSource, manualConfirmed = manualConfirmed))
 }
 
 @Composable internal fun rememberHealthSyncResult(vm: AppModel, snapshot: Snapshot, facts: SyncFacts,

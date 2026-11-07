@@ -65,7 +65,8 @@ internal fun HealthSyncOverview2027(scene: SyncScene, onPrimary: (SyncAction) ->
             Column(Modifier.fillMaxWidth().testTag("health-sync-family-${family.key}"), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(family.titleFr, style = MaterialTheme.typography.titleSmall)
                 Text(status, style = MaterialTheme.typography.bodyMedium,
-                    color = if (family.reasonFr != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant)
+                    color = if (family.authorized == false || family.reasonFr != null && !family.unsupported)
+                        MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant)
                 if (family.authorized == false) TextButton({ onAuthorize?.invoke(family.key) ?: onPrimary(SyncAction.GRANT) }) { Text("Autoriser") }
             }
         }

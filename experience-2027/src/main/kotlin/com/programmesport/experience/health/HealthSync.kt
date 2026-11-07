@@ -73,10 +73,12 @@ data class SyncFacts(
 )
 
 data class SyncFamilyResult(val key: String, val titleFr: String, val latestAt: Long?,
-    val authorized: Boolean?, val complete: Boolean, val reasonFr: String? = null, val wanted: Boolean = true)
+    val authorized: Boolean?, val complete: Boolean, val reasonFr: String? = null, val wanted: Boolean = true,
+    val unsupported: Boolean = false)
 data class SyncResultFacts(val sourceFr: String, val latestAt: Long?, val synchronizedAt: Long?,
     val families: List<SyncFamilyResult>, val pending: Int = 0, val problemFr: String? = null,
-    val automatic: Boolean = false, val journalKnown: Boolean = true, val reviewSource: String? = null)
+    val automatic: Boolean = false, val journalKnown: Boolean = true, val reviewSource: String? = null,
+    val manualConfirmed: Boolean = false)
 enum class SyncResultState { CURRENT, REVIEW, LATE, STOPPED }
 data class SyncResult(val state: SyncResultState, val tone: SyncTone, val titleFr: String,
     val dataFr: String, val synchronizationFr: String, val action: SyncAction?, val actionFr: String?,
@@ -181,11 +183,14 @@ object HealthSync {
         val r = f.result ?: SyncResultFacts("Health Connect", null, f.lastSuccess,
             f.categories.map { SyncFamilyResult(it.titleFr, it.titleFr, null, it.granted, false) },
             pending = f.pending, problemFr = f.error, automatic = f.autoEnabled, journalKnown = false)
-        val problems = r.families.filter { it.wanted && (it.reasonFr != null || it.authorized == false || !it.complete) }
+        val problems = r.families.filter { it.wanted && (!it.unsupported || it.authorized == false) &&
+            (it.reasonFr != null || it.authorized == false || !it.complete) }
         val waiting = r.pending > 0 || f.pending > 0 || f.manualReview ||
             f.autoStatus in setOf(HealthAutoStatus.PREVIEW_READY, HealthAutoStatus.NEEDS_REVIEW)
         val running = f.readingNow || f.autoStatus == HealthAutoStatus.READING
-        val stopped = !f.autoEnabled && !r.automatic && f.openingSync.isEmpty() && !running
+        val confirmedManualRead = r.manualConfirmed && r.synchronizedAt != null &&
+            r.families.any { it.wanted && !it.unsupported && it.complete && it.authorized != false }
+        val stopped = !f.autoEnabled && !r.automatic && f.openingSync.isEmpty() && !running && !confirmedManualRead
         val attemptIncomplete = f.autoEnabled && !running && !waiting && f.lastAttempt != null &&
             (f.lastSuccess == null || f.lastAttempt - f.lastSuccess > 60_000)
         val bad = r.problemFr != null || problems.any { it.reasonFr != null } ||
@@ -243,6 +248,7 @@ object HealthSync {
             r.families.map { family -> family to when {
                 !family.wanted -> "désactivée dans les réglages avancés" + (family.latestAt?.let { " · ${untilFr(it, f.now, f.zone)}" } ?: "")
                 family.authorized == false -> "non autorisé" + (family.latestAt?.let { " · ${untilFr(it, f.now, f.zone)}" } ?: "")
+                family.unsupported -> family.reasonFr ?: "non disponible sur ce téléphone"
                 family.reasonFr != null || !family.complete -> "⚠ ${family.reasonFr ?: "à synchroniser"}" +
                     (family.latestAt?.let { " · ${untilFr(it, f.now, f.zone)}" } ?: "")
                 else -> family.latestAt?.let { "✓ " + untilFr(it, f.now, f.zone) } ?: "Pas de donnée pour l'instant"
