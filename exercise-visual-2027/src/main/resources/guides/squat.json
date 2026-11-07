@@ -1,0 +1,513 @@
+{
+  "schema": 1,
+  "exerciseId": "squat",
+  "nameFr": "Squat au poids du corps",
+  "summaryFr": "Squat au poids du corps : les hanches reculent, les genoux plient dans l'axe des pieds, le torse reste contrôlé. Un seul engin : le poids du corps.",
+  "levelFr": "Débutant",
+  "equipmentFr": [
+    "Sol stable",
+    "Poids du corps — aucun lest inventé",
+    "Pas de charge tenue : les bras servent d'équilibre"
+  ],
+  "provenance": {
+    "kind": "SYNTHESIS_UNREVIEWED",
+    "noteFr": "Synthèse Programme Sport de repères d'entraînement usuels, non relue par un professionnel. La prescription de la séance (répétitions, tempo, repos, réserve) prime."
+  },
+  "setup": [
+    {
+      "id": "setup-feet",
+      "topic": "FEET",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Pieds à largeur confortable",
+      "detailFr": "Écartement confortable, pointes légèrement ouvertes, appui sur tout le pied.",
+      "whyFr": "Un appui mal réparti fait rentrer un genou.",
+      "anchor": "FOOT",
+      "check": {
+        "kind": "HEIGHT_ABOVE",
+        "at": 0.5,
+        "a": "HEEL",
+        "b": "FLOOR",
+        "min": -5,
+        "max": 20
+      }
+    },
+    {
+      "id": "setup-space",
+      "topic": "PLACEMENT",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Espace libre",
+      "detailFr": "Dégage l'espace devant et derrière, sol non glissant.",
+      "whyFr": "Un sol glissant fait partir les appuis.",
+      "anchor": "FOOT"
+    },
+    {
+      "id": "setup-arms",
+      "topic": "HANDS",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Bras libres",
+      "detailFr": "Les bras partent devant pour l'équilibre, sans charge.",
+      "whyFr": "Les bras ne portent rien : ils EQUILIBRENT.",
+      "anchor": "HAND"
+    },
+    {
+      "id": "setup-grip",
+      "topic": "GRIP",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Mains relâchées",
+      "detailFr": "Mains ouvertes ou lightly fermées, sans crispation.",
+      "whyFr": "Une prise crispée tire sur les épaules.",
+      "anchor": "HAND"
+    }
+  ],
+  "cues": [
+    {
+      "id": "cue-knees",
+      "topic": "FEET",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Genoux dans l'axe",
+      "detailFr": "Les genoux suivent la direction des pointes de pieds, ils ne rentrent pas.",
+      "whyFr": "Un genou qui rentre se tord sous la charge.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "cue-back",
+      "topic": "BACK",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Dos neutre",
+      "detailFr": "Le dos reste plat, ni rond ni cambré.",
+      "whyFr": "Un dos qui s'arrondit reporte la charge sur la colonne.",
+      "anchor": "LOWER_BACK",
+      "check": {
+        "kind": "SEGMENT_FROM_VERTICAL",
+        "at": 0.5,
+        "a": "PELVIS",
+        "b": "SHOULDER",
+        "min": 8,
+        "max": 30
+      }
+    },
+    {
+      "id": "cue-depth",
+      "topic": "AMPLITUDE",
+      "stages": [
+        "BOTTOM"
+      ],
+      "shortFr": "Profondeur contrôlée",
+      "detailFr": "Tu descends tant que les pieds restent entièrement en appui et que le dos reste contrôlé.",
+      "whyFr": "Descendre plus bas que ton amplitude ne fait que charger le bas du dos.",
+      "anchor": "PELVIS",
+      "check": {
+        "kind": "HEIGHT_ABOVE",
+        "at": 0.5,
+        "a": "KNEE",
+        "b": "FLOOR",
+        "min": 300,
+        "max": 460
+      }
+    },
+    {
+      "id": "cue-hips",
+      "topic": "PELVIS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Hanches en arrière",
+      "detailFr": "Les hanches reculent pendant la descente, le buste s'incline un peu.",
+      "whyFr": "Des hanches qui avancent transforment le squat en flexion de hanche.",
+      "anchor": "PELVIS"
+    },
+    {
+      "id": "cue-brace",
+      "topic": "BRACING",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Ventre gainé",
+      "detailFr": "Serre modérément le ventre, respire à chaque répétition.",
+      "whyFr": "Le gainage tient le tronc pendant la descente.",
+      "anchor": "ABDOMEN"
+    },
+    {
+      "id": "cue-breath",
+      "topic": "BREATHING",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Respirer",
+      "detailFr": "Inspire sur la descente, souffle sur la remontée.",
+      "whyFr": "Pas d'apnée prolongée pendant l'effort.",
+      "anchor": "ABDOMEN"
+    },
+    {
+      "id": "cue-gaze",
+      "topic": "GAZE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Regard devant",
+      "detailFr": "Le regard reste devant, légèrement bas, sans fixer le sol.",
+      "whyFr": "Lever les yeux au fond du squat casse la ligne du cou.",
+      "anchor": "EYES"
+    },
+    {
+      "id": "cue-shoulders",
+      "topic": "SHOULDERS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Épaules basses",
+      "detailFr": "Les épaules restent loin des oreilles.",
+      "whyFr": "Des épaules haussées coûtent de la place au bas.",
+      "anchor": "SHOULDER"
+    },
+    {
+      "id": "cue-scap",
+      "topic": "SCAPULAE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Omoplates stables",
+      "detailFr": "Les omoplates ne s'ouvrent pas vers le plafond quand tu descends.",
+      "whyFr": "Le scapula qui part creuse le haut du dos.",
+      "anchor": "SCAPULA"
+    },
+    {
+      "id": "cue-elbows",
+      "topic": "ELBOWS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Coudes libérés",
+      "detailFr": "Les coudes restent dans l'axe, sans se coincer.",
+      "whyFr": "Un coude bloqué limite la profondeur utile.",
+      "anchor": "ELBOW"
+    },
+    {
+      "id": "cue-wrists",
+      "topic": "WRISTS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Poignets neutres",
+      "detailFr": "Les poignets restent dans l'axe des avant-bras.",
+      "whyFr": "Un poignet cassé fatigue le coude.",
+      "anchor": "WRIST"
+    },
+    {
+      "id": "cue-path",
+      "topic": "TRAJECTORY",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Même chemin montant et descendant",
+      "detailFr": "Tu remontes par le même chemin que tu as descendu.",
+      "whyFr": "Un chemin différent signale une perte de contrôle.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "cue-amp",
+      "topic": "AMPLITUDE",
+      "stages": [
+        "BOTTOM"
+      ],
+      "shortFr": "Même profondeur à chaque fois",
+      "detailFr": "La profondeur reste la même d'une répétition à l'autre.",
+      "whyFr": "Rend les séances comparables.",
+      "anchor": "PELVIS"
+    },
+    {
+      "id": "cue-ecc",
+      "topic": "ECCENTRIC",
+      "stages": [
+        "ECCENTRIC"
+      ],
+      "shortFr": "Descente maîtrisée",
+      "detailFr": "Tu descends sous contrôle, sans laisser tomber le poids du corps.",
+      "whyFr": "La phase descendante compte autant que la remontée.",
+      "anchor": "PELVIS"
+    },
+    {
+      "id": "cue-con",
+      "topic": "CONCENTRIC",
+      "stages": [
+        "CONCENTRIC"
+      ],
+      "shortFr": "Remontée franche",
+      "detailFr": "Pousse le sol avec tout le pied, hanches et épaules ensemble.",
+      "whyFr": "La remontée se fait avec les jambes, pas avec le dos.",
+      "anchor": "FOOT"
+    },
+    {
+      "id": "cue-lock",
+      "topic": "LOCKOUT",
+      "stages": [
+        "LOCKOUT"
+      ],
+      "shortFr": "Finir debout, sans cambrer",
+      "detailFr": "Tu termines debout, jambes à peu près tendues, sans te cambrer.",
+      "whyFr": "La cambrure de fin transfère la charge au bas du dos.",
+      "anchor": "PELVIS"
+    },
+    {
+      "id": "cue-pause",
+      "topic": "PAUSE",
+      "stages": [
+        "BOTTOM"
+      ],
+      "shortFr": "Pas de rebond",
+      "detailFr": "Tu ne rebondis pas en bas, tu repars de la position contrôlée.",
+      "whyFr": "Le rebond enlève du travail aux jambes.",
+      "anchor": "PELVIS"
+    },
+    {
+      "id": "cue-rhythm",
+      "topic": "RHYTHM",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Tempo régulier",
+      "detailFr": "Descente et remontée de même durée.",
+      "whyFr": "Un tempo propre garde la tension dans les jambes.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "cue-tempo",
+      "topic": "TEMPO",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Tempo d'apprentissage",
+      "detailFr": "Repère d'apprentissage : quand la séance prescrit un tempo, c'est lui qui s'applique.",
+      "whyFr": "La séance prime sur le repère générique.",
+      "anchor": "KNEE"
+    }
+  ],
+  "phases": [
+    {
+      "id": "ph-setup",
+      "stage": "SETUP",
+      "labelFr": "Installation",
+      "cueFr": "Pieds à largeur confortable, bras devant."
+    },
+    {
+      "id": "ph-start",
+      "stage": "START",
+      "labelFr": "Debout",
+      "cueFr": "Appui réparti sur tout le pied, ventre gainé.",
+      "rigAt": 0.0,
+      "breathing": "FREE"
+    },
+    {
+      "id": "ph-down",
+      "stage": "ECCENTRIC",
+      "labelFr": "Descente",
+      "cueFr": "Les hanches reculent, les genoux plient dans l'axe.",
+      "rigAt": 0.35,
+      "breathing": "INHALE",
+      "durationHintFr": "≈ 2 s"
+    },
+    {
+      "id": "ph-bottom",
+      "stage": "BOTTOM",
+      "labelFr": "Bas",
+      "cueFr": "Le torse reste contrôlé, les talons au sol, le genou à angle droit.",
+      "rigAt": 1.0,
+      "breathing": "EXHALE",
+      "durationHintFr": "0 à 1 s"
+    },
+    {
+      "id": "ph-up",
+      "stage": "CONCENTRIC",
+      "labelFr": "Remontée",
+      "cueFr": "Poussée dans le sol, hanches et épaules ensemble.",
+      "rigAt": 0.35,
+      "breathing": "EXHALE",
+      "durationHintFr": "≈ 1 s"
+    },
+    {
+      "id": "ph-lock",
+      "stage": "LOCKOUT",
+      "labelFr": "Verrouillage",
+      "cueFr": "Debout, jambes à peu près tendues, sans cambrure.",
+      "rigAt": 1.0,
+      "breathing": "FREE"
+    },
+    {
+      "id": "ph-end",
+      "stage": "RACK",
+      "labelFr": "Fin",
+      "cueFr": "Tu reprends ton souffle, tu recommences."
+    }
+  ],
+  "tempo": {
+    "eccentricS": [
+      2.0,
+      2.0
+    ],
+    "bottomPauseS": [
+      0.0,
+      0.5
+    ],
+    "concentricFr": "Remontée franche",
+    "topPauseS": [
+      0.0,
+      0.5
+    ],
+    "noteFr": "Repère d'apprentissage. Quand la séance prescrit un tempo, c'est lui qui s'applique."
+  },
+  "errors": [
+    {
+      "id": "err-heel",
+      "titleFr": "Talons qui décollent",
+      "region": "HEEL",
+      "stages": [
+        "BOTTOM"
+      ],
+      "seeFr": "Les talons quittent le sol en bas de répétition.",
+      "riskFr": "L'équilibre part vers l'avant et le genou prend plus de charge.",
+      "fixFr": "Reste sur tout le pied, ou remonte un peu plus haut.",
+      "severity": "CORRECT",
+      "fault": "HEELS_UP"
+    },
+    {
+      "id": "err-torso",
+      "titleFr": "Buste qui plonge",
+      "region": "CHEST",
+      "stages": [
+        "BOTTOM"
+      ],
+      "seeFr": "Le buste tombe vers l'avant, le dos s'arrondit.",
+      "riskFr": "La charge part sur le bas du dos.",
+      "fixFr": "Pousse le sol et garde le dos plat ; si ça revient, arrête et allège la profondeur.",
+      "severity": "CORRECT",
+      "fault": "TORSO_COLLAPSE"
+    },
+    {
+      "id": "err-knee",
+      "titleFr": "Genoux qui rentrent",
+      "region": "KNEE",
+      "stages": [
+        "ALL"
+      ],
+      "seeFr": "Les genoux se rapprochent vers l'intérieur.",
+      "riskFr": "Un genou qui rentre se tord sous la charge.",
+      "fixFr": "Pousse les genoux dans l'axe des pointes de pieds.",
+      "severity": "CORRECT"
+    },
+    {
+      "id": "err-depth",
+      "titleFr": "Descente trop profonde",
+      "region": "LOWER_BACK",
+      "stages": [
+        "BOTTOM"
+      ],
+      "seeFr": "Tu descends sous la hauteur de hanche, le bassin part en arrière.",
+      "riskFr": "La rétroversion du bassin reporte la charge sur le bas du dos.",
+      "fixFr": "Reste à la profondeur où le dos reste plat.",
+      "severity": "REDUCE_LOAD"
+    },
+    {
+      "id": "err-pain",
+      "titleFr": "Douleur vive",
+      "region": "KNEE",
+      "stages": [
+        "ALL"
+      ],
+      "seeFr": "Douleur nette au genou ou au bas du dos pendant la répétition.",
+      "riskFr": "Forcer sur une douleur vive peut aggraver une lésion.",
+      "fixFr": "Arrête la série. Consulter si la douleur persiste.",
+      "severity": "STOP"
+    }
+  ],
+  "sensations": {
+    "expectedFr": [
+      "Cuisses.",
+      "Fessiers.",
+      "Gainage avant."
+    ],
+    "mustNotHurtFr": [
+      "Genou.",
+      "Bas du dos."
+    ]
+  },
+  "muscleRolesFr": {
+    "muscle:quadriceps": "Moteur principal : extent le genou.",
+    "muscle:gluteus_maximus": "Moteur principal : étend la hanche et pousse le bassin en avant.",
+    "muscle:adductors": "Stabilisent les genoux dans l'axe.",
+    "muscle:hamstrings": "Stabilisent la hanche.",
+    "muscle:soleus": "Stabilisent la cheville.",
+    "muscle:erector_spinae": "Tiennent le dos neutre.",
+    "muscle:rectus_abdominis": "Gainage avant.",
+    "muscle:transversus_abdominis": "Gainage profond."
+  },
+  "joints": [
+    {
+      "code": "hip",
+      "labelFr": "Hanche",
+      "attentionFr": "Reculent, elles ne s'avancent pas.",
+      "anchor": "PELVIS"
+    },
+    {
+      "code": "knee",
+      "labelFr": "Genou",
+      "attentionFr": "Dans l'axe des pieds.",
+      "anchor": "KNEE"
+    },
+    {
+      "code": "ankle",
+      "labelFr": "Cheville",
+      "attentionFr": "Appui sur tout le pied.",
+      "anchor": "ANKLE"
+    }
+  ],
+  "safety": {
+    "setupFr": [
+      "Sol stable et dégagé.",
+      "Pas de charge tenue devant : les bras servent d'équilibre."
+    ],
+    "aloneFr": [
+      "Personne à passer derrière : tu peux reculer en cas de perte d'équilibre."
+    ],
+    "failureFr": [
+      "Reposte les talons au sol, reprends la position debout, puis recommence."
+    ]
+  },
+  "variants": [
+    {
+      "kind": "EASIER",
+      "nameFr": "Squat sur chaise",
+      "whyFr": "Tu te rassieds et tu te relèves, la profondeur s'adapte.",
+      "catalogId": "sit_stand"
+    },
+    {
+      "kind": "HARDER",
+      "nameFr": "Squat au poids du corps",
+      "whyFr": "La charge change l'intensité, pas la technique. Hors catalogue de l'application.",
+      "catalogId": null
+    },
+    {
+      "kind": "ALTERNATIVE",
+      "nameFr": "Squat avec charge devant",
+      "whyFr": "Charge antérieure : le buste reste plus vertical.",
+      "catalogId": "goblet_squat"
+    }
+  ],
+  "notApplicable": {
+    "EQUIPMENT_VARIANTS": "Pas de machine : le poids du corps suffit.",
+    "ECCENTRIC": "Le gainage latéral est un maintien : il n'y a pas de phase descendante de charge.",
+    "CONCENTRIC": "Le gainage latéral est un maintien : il n'y a pas de phase montante de charge.",
+    "LOCKOUT": "Pas de verrouillage de fin de répétition : le travail est le maintien de la ligne."
+  }
+}

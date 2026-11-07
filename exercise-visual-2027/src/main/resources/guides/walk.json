@@ -1,0 +1,573 @@
+{
+  "schema": 1,
+  "exerciseId": "walk",
+  "nameFr": "Marche facile",
+  "summaryFr": "Marche facile : un cycle de pas naturel, le bassin progressif, les bras libres qui accompagnent. L'échauffement qui tient debout.",
+  "levelFr": "Débutant",
+  "equipmentFr": [
+    "Chaussures stables",
+    "Sol plat et dégagé",
+    "Poids du corps — aucun lest inventé"
+  ],
+  "provenance": {
+    "kind": "SYNTHESIS_UNREVIEWED",
+    "noteFr": "Synthèse Programme Sport de repères d'entraînement usuels, non relue par un professionnel. La prescription de la séance (répétitions, tempo, repos, réserve) prime."
+  },
+  "setup": [
+    {
+      "id": "setup-shoes",
+      "topic": "FEET",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Chaussures et sol",
+      "detailFr": "Chaussures adhérentes, sol plat, trajectoire dégagée.",
+      "whyFr": "Un pied qui glisse est la seule vraie chute de la marche.",
+      "anchor": "FOOT"
+    },
+    {
+      "id": "setup-standing",
+      "topic": "PLACEMENT",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Debout, regard devant",
+      "detailFr": "Debout, pieds à largeur de bassin, regard vers l'avant.",
+      "whyFr": "Une position de départ relâchée fait traîner le bassin.",
+      "anchor": "EYES"
+    },
+    {
+      "id": "setup-arms",
+      "topic": "HANDS",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Bras libres",
+      "detailFr": "Bras relâchés le long du corps, épaules basses.",
+      "whyFr": "Des épaules tendues crispent le cou et le bassin.",
+      "anchor": "SHOULDER"
+    },
+    {
+      "id": "setup-grip",
+      "topic": "GRIP",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Mains relâchées",
+      "detailFr": "Mains légèrement fermées, sans crispation.",
+      "whyFr": "Poings serrés fatiguent les avant-bras.",
+      "anchor": "HAND"
+    }
+  ],
+  "cues": [
+    {
+      "id": "cue-steps",
+      "topic": "TRAJECTORY",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Pas petits et réguliers",
+      "detailFr": "Des pas courts et réguliers, le pied qui se pose presque sous le genou.",
+      "whyFr": "Une grande enjambée fait perdre la ligne du bassin.",
+      "anchor": "FOOT"
+    },
+    {
+      "id": "cue-hip",
+      "topic": "PELVIS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Bassin qui progresse",
+      "detailFr": "Le bassin avance à chaque pas, de gauche à droite.",
+      "whyFr": "Un bassin qui ne bouge pas, c'est un balancement de hanche.",
+      "anchor": "PELVIS"
+    },
+    {
+      "id": "cue-trunk",
+      "topic": "BACK",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Buste droit",
+      "detailFr": "Le buste reste droit, sans partir en avant.",
+      "whyFr": "Se pencher en avant transforme la marche en traînage.",
+      "anchor": "CHEST",
+      "check": {
+        "kind": "SEGMENT_FROM_VERTICAL",
+        "at": 0.0,
+        "a": "PELVIS",
+        "b": "SHOULDER",
+        "min": 0,
+        "max": 12
+      }
+    },
+    {
+      "id": "cue-knees",
+      "topic": "FEET",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Genou qui se déverrouille",
+      "detailFr": "Le genou de la jambe qui porte se verrouille à l'appui, puis se libère.",
+      "whyFr": "Un genou qui reste fléchi fait travailler le mollet en continu.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "cue-arms",
+      "topic": "HANDS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Bras qui accompagnent",
+      "detailFr": "Les bras bougent en opposition aux jambes, sans forcer.",
+      "whyFr": "Des bras crispés coûtent de l'énergie et的收入 de la posture.",
+      "anchor": "HAND"
+    },
+    {
+      "id": "cue-shoulders",
+      "topic": "SHOULDERS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Épaules basses",
+      "detailFr": "Les épaules restent loin des oreilles.",
+      "whyFr": "Des épaules haussées crispent le cou.",
+      "anchor": "SHOULDER"
+    },
+    {
+      "id": "cue-gaze",
+      "topic": "GAZE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Regard devant",
+      "detailFr": "Le regard reste devant, loin du sol.",
+      "whyFr": "Regarder ses pieds casse la ligne du cou.",
+      "anchor": "EYES"
+    },
+    {
+      "id": "cue-breath",
+      "topic": "BREATHING",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Respirer",
+      "detailFr": "Inspire et souffle au rythme des pas, par le nez si possible.",
+      "whyFr": "Respirer par la bouche fait monter la tension.",
+      "anchor": "ABDOMEN"
+    },
+    {
+      "id": "cue-brace",
+      "topic": "BRACING",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Ventre gainé",
+      "detailFr": "Le ventre reste légèrement serré pendant la marche.",
+      "whyFr": "Un ventre relâché fait creuser le bas du dos.",
+      "anchor": "ABDOMEN"
+    },
+    {
+      "id": "cue-scap",
+      "topic": "SCAPULAE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Omoplates mobiles",
+      "detailFr": "Les omoplates bougent avec les bras, sans se bomber.",
+      "whyFr": "Des omoplates tendues bloquent le mouvement du bras.",
+      "anchor": "SCAPULA"
+    },
+    {
+      "id": "cue-wrist",
+      "topic": "WRISTS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Poignets relâchés",
+      "detailFr": "Les poignets restent souples, mains lightly fermées.",
+      "whyFr": "Une main crispée fatigue l'avant-bras.",
+      "anchor": "WRIST"
+    },
+    {
+      "id": "cue-elbow",
+      "topic": "ELBOWS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Coudes souples",
+      "detailFr": "Les coudes restent légèrement fléchis, jamais bloqués.",
+      "whyFr": "Un coude raide transmits la secousse au poignet.",
+      "anchor": "ELBOW"
+    },
+    {
+      "id": "cue-leg-line",
+      "topic": "FEET",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Jambe qui se déverrouille",
+      "detailFr": "Le genou de la jambe qui porte se verrouille, puis se libère.",
+      "whyFr": "Un genou raide fait travailler le mollet en continu.",
+      "anchor": "KNEE",
+      "check": {
+        "kind": "COLLINEAR",
+        "at": 0.0,
+        "a": "PELVIS",
+        "b": "KNEE",
+        "c": "ANKLE",
+        "min": 0,
+        "max": 220
+      }
+    },
+    {
+      "id": "cue-foot-floor",
+      "topic": "FEET",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Pied posé à plat",
+      "detailFr": "Le pied qui se pose prend le poids à plat, le genou quasi droit.",
+      "whyFr": "Une réception sur le talon secoue le genou et le bas du dos.",
+      "anchor": "FOOT",
+      "check": {
+        "kind": "HEIGHT_ABOVE",
+        "at": 0.0,
+        "a": "HEEL",
+        "b": "FLOOR",
+        "min": -5,
+        "max": 20
+      }
+    },
+    {
+      "id": "cue-amp",
+      "topic": "AMPLITUDE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Même allure",
+      "detailFr": "L'allure reste la même pendant toute la marche.",
+      "whyFr": "Une allure qui s'effondre signifie que la durée était trop longue.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "cue-rhythm",
+      "topic": "RHYTHM",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Cadence régulière",
+      "detailFr": "Un rythme régulier, sans à-coups ni changements brusques.",
+      "whyFr": "Le rythme porte la qualité de l'échauffement.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "cue-tempo",
+      "topic": "TEMPO",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Tempo d'apprentissage",
+      "detailFr": "Repère d'apprentissage : quand la séance prescrit une allure ou une durée, c'est elle qui s'applique.",
+      "whyFr": "La séance prime.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "cue-ecc",
+      "topic": "ECCENTRIC",
+      "stages": [
+        "ECCENTRIC"
+      ],
+      "shortFr": "Réception douce",
+      "detailFr": "Le pied qui se pose prend le poids en douceur, le genou quasi droit.",
+      "whyFr": "Une réception sèche reporte la charge sur le genou.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "cue-con",
+      "topic": "CONCENTRIC",
+      "stages": [
+        "CONCENTRIC"
+      ],
+      "shortFr": "Poussée du sol",
+      "detailFr": "La jambe qui repousse est celle qui vient derrière.",
+      "whyFr": "La poussée se fait avec le sol, pas avec le bas du dos.",
+      "anchor": "FOOT"
+    },
+    {
+      "id": "cue-lock",
+      "topic": "LOCKOUT",
+      "stages": [
+        "LOCKOUT"
+      ],
+      "shortFr": "Position debout tenue",
+      "detailFr": "Tu reviens à une position debout stable entre deux efforts.",
+      "whyFr": "Une position instable fait travailler les chevilles.",
+      "anchor": "ANKLE"
+    },
+    {
+      "id": "cue-pause",
+      "topic": "PAUSE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Respire avant de repartir",
+      "detailFr": "Tu reprends ton souffle entre deux passages.",
+      "whyFr": "L'apnée fait couler la qualité de la marche.",
+      "anchor": "ABDOMEN"
+    },
+    {
+      "id": "cue-err",
+      "topic": "CORRECTIONS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Ralentis si la posture part",
+      "detailFr": "Si le buste part en avant, tu ralentis et tu redresses.",
+      "whyFr": "Allonger le pas pour « rattraper » la posture aggrave la fatigue.",
+      "anchor": "CHEST"
+    },
+    {
+      "id": "cue-stop",
+      "topic": "STOP_SIGNAL",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Arrêt si douleur",
+      "detailFr": "Tu arrêtes si une douleur vive apparaît.",
+      "whyFr": "Forcer sur une douleur vive peut aggraver une lésion.",
+      "anchor": "KNEE"
+    }
+  ],
+  "phases": [
+    {
+      "id": "ph-setup",
+      "stage": "SETUP",
+      "labelFr": "Installation",
+      "cueFr": "Chaussures adhérentes, sol dégagé, regard devant."
+    },
+    {
+      "id": "ph-start",
+      "stage": "START",
+      "labelFr": "Appui gauche",
+      "cueFr": "Un pied devant, l'autre derrière, le bassin commence son cycle.",
+      "rigAt": 0.0,
+      "breathing": "FREE"
+    },
+    {
+      "id": "ph-step",
+      "stage": "ECCENTRIC",
+      "labelFr": "Appui droit",
+      "cueFr": "Le pied proche avance, le bassin progresse.",
+      "rigAt": 0.3,
+      "breathing": "INHALE"
+    },
+    {
+      "id": "ph-mid",
+      "stage": "BOTTOM",
+      "labelFr": "Transfert",
+      "cueFr": "Le poids passe d'une jambe à l'autre.",
+      "rigAt": 0.5,
+      "breathing": "FREE"
+    },
+    {
+      "id": "ph-up",
+      "stage": "CONCENTRIC",
+      "labelFr": "Progression",
+      "cueFr": "La jambe qui repousse fait avancer le bassin.",
+      "rigAt": 0.75,
+      "breathing": "EXHALE"
+    },
+    {
+      "id": "ph-lock",
+      "stage": "LOCKOUT",
+      "labelFr": "Fin de cycle",
+      "cueFr": "Même appui qu'au départ, le corps a avancé.",
+      "rigAt": 1.0,
+      "breathing": "FREE"
+    },
+    {
+      "id": "ph-end",
+      "stage": "RACK",
+      "labelFr": "Fin",
+      "cueFr": "Tu ralentis, tu reprends ton souffle."
+    }
+  ],
+  "tempo": {
+    "eccentricS": [
+      0.5,
+      1.0
+    ],
+    "bottomPauseS": [
+      0.0,
+      0.0
+    ],
+    "concentricFr": "Allure régulière",
+    "topPauseS": [
+      0.0,
+      0.0
+    ],
+    "noteFr": "Repère d'apprentissage : quand la séance prescrit une allure ou une durée, c'est elle qui s'applique."
+  },
+  "errors": [
+    {
+      "id": "err-lean",
+      "titleFr": "Buste qui part en avant",
+      "region": "CHEST",
+      "stages": [
+        "ALL"
+      ],
+      "seeFr": "Le buste s'incline vers l'avant en marchant.",
+      "riskFr": "Le poids part sur les talons et le bas du dos fatigue.",
+      "fixFr": "Redresse le buste, regarde devant et allonge un peu moins le pas.",
+      "severity": "CORRECT",
+      "fault": "TORSO_COLLAPSE"
+    },
+    {
+      "id": "err-side",
+      "titleFr": "Bassin qui part sur le côté",
+      "region": "GLUTES",
+      "stages": [
+        "ALL"
+      ],
+      "seeFr": "Le bassin bascule d'un côté à l'autre.",
+      "riskFr": "Le pied qui se pose prend une charge en vrille.",
+      "fixFr": "Avance moins le pied du côté, reprends la ligne.",
+      "severity": "CORRECT"
+    },
+    {
+      "id": "err-big",
+      "titleFr": "Pas trop longs",
+      "region": "FOOT",
+      "stages": [
+        "ALL"
+      ],
+      "seeFr": "Le pied se pose très loin devant, la jambe se raidit.",
+      "riskFr": "L'appui se fait sur le talon, la secousse remonte au genou.",
+      "fixFr": "Raccourcis le pas : le pied se pose sous le genou.",
+      "severity": "CORRECT"
+    },
+    {
+      "id": "err-stiff",
+      "titleFr": "Genou qui ne se libère pas",
+      "region": "KNEE",
+      "stages": [
+        "ALL"
+      ],
+      "seeFr": "Le genou reste plié pendant toute la marche.",
+      "riskFr": "Le mollet travaille en continu et le genou s'use.",
+      "fixFr": "Laisse le genou se déverrouiller pendant la phase d'appui.",
+      "severity": "CORRECT"
+    },
+    {
+      "id": "err-fatigue",
+      "titleFr": "Allure qui s'effondre",
+      "region": "KNEE",
+      "stages": [
+        "ALL"
+      ],
+      "seeFr": "La cadence ralentit, le buste part.",
+      "riskFr": "La durée était trop longue pour cette allure.",
+      "fixFr": "Ralentis et reprends une allure tenue.",
+      "severity": "REDUCE_LOAD"
+    },
+    {
+      "id": "err-pain",
+      "titleFr": "Douleur vive",
+      "region": "KNEE",
+      "stages": [
+        "ALL"
+      ],
+      "seeFr": "Douleur nette au genou, à la cheville ou à la hanche pendant la marche.",
+      "riskFr": "Forcer sur une douleur vive peut aggraver une lésion.",
+      "fixFr": "Arrête la marche. Consulter si la douleur persiste.",
+      "severity": "STOP"
+    }
+  ],
+  "sensations": {
+    "expectedFr": [
+      "Jambes.",
+      "Mollets.",
+      "Épaules qui bougent avec les bras."
+    ],
+    "mustNotHurtFr": [
+      "Genou.",
+      "Cheville.",
+      "Bas du dos."
+    ]
+  },
+  "muscleRolesFr": {
+    "muscle:gastrocnemius": "Moteur principal : pousse sur la pointe.",
+    "muscle:soleus": "Moteur principal : stabilise la cheville.",
+    "muscle:gluteus_medius": "Moteur principal : stabilise le bassin de côté.",
+    "muscle:gluteus_maximus": "Porte le bassin en avant.",
+    "muscle:quadriceps": "Reprend le poids à l'appui.",
+    "muscle:hamstrings": "Poussent la jambe qui repousse.",
+    "muscle:iliopsoas": "Stabilisent la hanche.",
+    "muscle:tibialis_anterior": "Stabilisent la cheville.",
+    "muscle:rectus_abdominis": "Gainage avant.",
+    "muscle:external_oblique": "Gainage des flancs.",
+    "muscle:erector_spinae": "Tiennent le dos neutre."
+  },
+  "joints": [
+    {
+      "code": "hip",
+      "labelFr": "Hanche",
+      "attentionFr": "Bassin qui progresse.",
+      "anchor": "PELVIS"
+    },
+    {
+      "code": "knee",
+      "labelFr": "Genou",
+      "attentionFr": "Se déverrouille à l'appui.",
+      "anchor": "KNEE"
+    },
+    {
+      "code": "ankle",
+      "labelFr": "Cheville",
+      "attentionFr": "Appui souple, pied posé à plat.",
+      "anchor": "ANKLE"
+    },
+    {
+      "code": "foot",
+      "labelFr": "Pied",
+      "attentionFr": "Pose presque sous le genou.",
+      "anchor": "FOOT"
+    }
+  ],
+  "safety": {
+    "setupFr": [
+      "Chaussures adhérentes, sol plat.",
+      "Trajectoire dégagée, pas d'obstacle bas."
+    ],
+    "aloneFr": [
+      "Marche très rapide : le risque est la chute en fin de fatigue sur un sol irrégulier."
+    ],
+    "failureFr": [
+      "Ralentis, pose le pied à plat, reprends la ligne."
+    ]
+  },
+  "variants": [
+    {
+      "kind": "EASIER",
+      "nameFr": "Marche sur place",
+      "whyFr": "Le même balancement de bassin, sans déplacement. Hors catalogue de l'application.",
+      "catalogId": null
+    },
+    {
+      "kind": "BODYWEIGHT",
+      "nameFr": "Marche avec charge",
+      "whyFr": "La même technique, avec un sac chargé.",
+      "catalogId": "farmer"
+    },
+    {
+      "kind": "ALTERNATIVE",
+      "nameFr": "Marche rapide",
+      "whyFr": "Allure plus vive, mêmes appuis.",
+      "catalogId": "run"
+    }
+  ],
+  "notApplicable": {
+    "EQUIPMENT_VARIANTS": "Pas de machine : le poids du corps suffit."
+  }
+}

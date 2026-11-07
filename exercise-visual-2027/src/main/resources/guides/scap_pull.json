@@ -1,0 +1,564 @@
+{
+  "schema": 1,
+  "exerciseId": "scap_pull",
+  "nameFr": "Traction scapulaire",
+  "summaryFr": "Traction scapulaire : suspension à la barre, bras tendus, les épaules s'abaissent et remontent de quelques centimètres. Ce n'est pas une traction.",
+  "levelFr": "Débutant",
+  "equipmentFr": [
+    "Barre fixe confirmée",
+    "Élastique ou assistance pour l'accès si besoin",
+    "Poids du corps — aucun lest inventé"
+  ],
+  "provenance": {
+    "kind": "SYNTHESIS_UNREVIEWED",
+    "noteFr": "Synthèse Programme Sport de repères d'entraînement usuels, non relue par un professionnel. La prescription de la séance (répétitions, tempo, repos, réserve) prime."
+  },
+  "setup": [
+    {
+      "id": "setup-bar",
+      "topic": "PLACEMENT",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Barre confirmée",
+      "detailFr": "Barre stable, vérifiée, prise confortable à largeur d'épaules.",
+      "whyFr": "Une barre qui glisse est un accident.",
+      "anchor": "BAR"
+    },
+    {
+      "id": "setup-grip",
+      "topic": "GRIP",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Prise pronation",
+      "detailFr": "Paumes vers l'avant, mains écartées à largeur d'épaules, prise fermée.",
+      "whyFr": "La grande prise réduit la course de l'omoplate (22° au lieu de 10°).",
+      "anchor": "HAND"
+    },
+    {
+      "id": "setup-access",
+      "topic": "FEET",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Accès sans saut",
+      "detailFr": "Tu rejoins la barre depuis un marchepied ou un support, sans sauter.",
+      "whyFr": "Monter sur la barre en sautant blesse l'épaule.",
+      "anchor": "FOOT"
+    },
+    {
+      "id": "setup-arms",
+      "topic": "ELBOWS",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Bras allongés",
+      "detailFr": "Les coudes restent tendus, la prise est déjà posée.",
+      "whyFr": "Plier les coudes, ce serait une traction.",
+      "anchor": "ELBOW"
+    }
+  ],
+  "cues": [
+    {
+      "id": "cue-hands",
+      "topic": "HANDS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Mains qui ne lâchent pas",
+      "detailFr": "La prise reste fermée pendant toute la série, sans serrer les doigts.",
+      "whyFr": "Une main qui glisse fait chuter le corps.",
+      "anchor": "HAND"
+    },
+    {
+      "id": "cue-bassin",
+      "topic": "PELVIS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Corps qui pend droit",
+      "detailFr": "Le bassin reste sous la barre, le corps ne part ni en avant ni en arrière.",
+      "whyFr": "Un corps déporté fait travailler le cou et l'épaule.",
+      "anchor": "PELVIS"
+    },
+    {
+      "id": "cue-course",
+      "topic": "TRAJECTORY",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Trajectoire verticale",
+      "detailFr": "Le corps monte et descend à la verticale, sans arc.",
+      "whyFr": "Une trajectoire en arc transforme l'exercice en traction.",
+      "anchor": "PELVIS"
+    },
+    {
+      "id": "cue-down",
+      "topic": "SHOULDERS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Épaules loin des oreilles",
+      "detailFr": "Tu abaisses les épaules vers le sol, sans descendre la tête.",
+      "whyFr": "C'est le mouvement : les épaules s'éloignent des oreilles.",
+      "anchor": "SHOULDER"
+    },
+    {
+      "id": "cue-up",
+      "topic": "SCAPULAE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Épaules qui remontent",
+      "detailFr": "Tu relâches sous contrôle et les épaules remontent à leur place.",
+      "whyFr": "La remontée contrôlée garde l'articulation en position.",
+      "anchor": "SCAPULA"
+    },
+    {
+      "id": "cue-arms",
+      "topic": "ELBOWS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Coudes tendus",
+      "detailFr": "Les coudes ne plient pas, la tête ne monte pas.",
+      "whyFr": "Un coude qui plie transforme l'exercice en traction.",
+      "anchor": "ELBOW",
+      "check": {
+        "kind": "COLLINEAR",
+        "at": 0.0,
+        "a": "SHOULDER",
+        "b": "ELBOW",
+        "c": "WRIST",
+        "min": 0,
+        "max": 70
+      }
+    },
+    {
+      "id": "cue-hang-line",
+      "topic": "BACK",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Corps qui pend droit",
+      "detailFr": "Le corps descend à la verticale sous la barre, sans arc.",
+      "whyFr": "Un corps déporté fait travailler le cou et l'épaule.",
+      "anchor": "PELVIS",
+      "check": {
+        "kind": "COLLINEAR",
+        "at": 0.0,
+        "a": "SHOULDER",
+        "b": "PELVIS",
+        "c": "ANKLE",
+        "min": 0,
+        "max": 40
+      }
+    },
+    {
+      "id": "cue-feet-clear",
+      "topic": "FEET",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Pieds hors sol",
+      "detailFr": "Les pieds restent suspendus, ils ne touchent pas le sol.",
+      "whyFr": "Des pieds au sol transforment la suspension en appui.",
+      "anchor": "FOOT",
+      "check": {
+        "kind": "HEIGHT_ABOVE",
+        "at": 0.0,
+        "a": "HEEL",
+        "b": "FLOOR",
+        "min": 150,
+        "max": 400
+      }
+    },
+    {
+      "id": "cue-amp",
+      "topic": "AMPLITUDE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Petite amplitude",
+      "detailFr": "Le corps monte de quelques centimètres, pas plus.",
+      "whyFr": "Une grande amplitude devient une traction.",
+      "anchor": "SHOULDER"
+    },
+    {
+      "id": "cue-gaze",
+      "topic": "GAZE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Regard vers la barre",
+      "detailFr": "Tu regardes la barre, le menton légèrement rentré.",
+      "whyFr": "Lever le menton tend le cou.",
+      "anchor": "CHIN"
+    },
+    {
+      "id": "cue-wrist",
+      "topic": "WRISTS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Poignets dans l'axe",
+      "detailFr": "Les poignets restent droits, sans casser vers l'arrière.",
+      "whyFr": "Un poignet cassé lâche la prise.",
+      "anchor": "WRIST"
+    },
+    {
+      "id": "cue-scap",
+      "topic": "SCAPULAE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Omoplates qui bougent seules",
+      "detailFr": "Le mouvement vient des omoplates, pas des bras.",
+      "whyFr": "C'est le principe de l'exercice : l'omoplate travaille seule.",
+      "anchor": "SCAPULA"
+    },
+    {
+      "id": "cue-brace",
+      "topic": "BRACING",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Corps gainé",
+      "detailFr": "Le ventre reste serré pendant la suspension.",
+      "whyFr": "Un corps qui se balance fatigue le cou et l'épaule.",
+      "anchor": "ABDOMEN"
+    },
+    {
+      "id": "cue-breath",
+      "topic": "BREATHING",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Respirer",
+      "detailFr": "Tu respires normalement, sans apnée.",
+      "whyFr": "L'apnée fait monter la tension dans la nuque.",
+      "anchor": "ABDOMEN"
+    },
+    {
+      "id": "cue-rhythm",
+      "topic": "RHYTHM",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Descente et retour maîtrisés",
+      "detailFr": "Tu abaisses lentement les épaules et tu relâches tout aussi lentement.",
+      "whyFr": "Un mouvement sec fait sortir l'articulation de sa position.",
+      "anchor": "SHOULDER"
+    },
+    {
+      "id": "cue-tempo",
+      "topic": "TEMPO",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Tempo d'apprentissage",
+      "detailFr": "Repère d'apprentissage : quand la séance prescrit un tempo, c'est lui qui s'applique.",
+      "whyFr": "La séance prime.",
+      "anchor": "SHOULDER"
+    },
+    {
+      "id": "cue-hang",
+      "topic": "BACK",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Corps immobile",
+      "detailFr": "Le corps ne se balance pas d'avant en arrière.",
+      "whyFr": "Le balancement fatigue le cou et l'épaule.",
+      "anchor": "PELVIS"
+    },
+    {
+      "id": "cue-err",
+      "topic": "CORRECTIONS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Revenir à la position neutre",
+      "detailFr": "Si le corps se balance, tu reviens au neutre avant de recommencer.",
+      "whyFr": "Continuer en se balançant n'apprend rien.",
+      "anchor": "PELVIS"
+    },
+    {
+      "id": "cue-stop",
+      "topic": "STOP_SIGNAL",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Arrêt si douleur d'épaule",
+      "detailFr": "Tu arrêtes la série si l'épaule tire ou fait mal.",
+      "whyFr": "Forcer sur une douleur vive peut aggraver une lésion.",
+      "anchor": "SHOULDER"
+    },
+    {
+      "id": "cue-freq",
+      "topic": "AMPLITUDE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Peu de répétitions",
+      "detailFr": "Tu fais peu de répétitions, la charge est faible.",
+      "whyFr": "La suspension passive fatigue vite : mieux vaut peu et souvent.",
+      "anchor": "SHOULDER"
+    },
+    {
+      "id": "cue-ecc",
+      "topic": "ECCENTRIC",
+      "stages": [
+        "ECCENTRIC"
+      ],
+      "shortFr": "Descente lente des épaules",
+      "detailFr": "Les épaules descendent lentement, sans à-coup.",
+      "whyFr": "La phase descendante est la phase de travail.",
+      "anchor": "SHOULDER"
+    },
+    {
+      "id": "cue-con",
+      "topic": "CONCENTRIC",
+      "stages": [
+        "CONCENTRIC"
+      ],
+      "shortFr": "Remontée contrôlée",
+      "detailFr": "Les épaules remontent sous contrôle, sans se larguer.",
+      "whyFr": "La remontée sans contrôle fait perdre la position.",
+      "anchor": "SCAPULA"
+    },
+    {
+      "id": "cue-lock",
+      "topic": "LOCKOUT",
+      "stages": [
+        "LOCKOUT"
+      ],
+      "shortFr": "Position finale tenue",
+      "detailFr": "Tu reviens exactement à la position de départ.",
+      "whyFr": "La position de départ est la référence.",
+      "anchor": "SHOULDER"
+    },
+    {
+      "id": "cue-pause",
+      "topic": "PAUSE",
+      "stages": [
+        "BOTTOM"
+      ],
+      "shortFr": "Pas de chute",
+      "detailFr": "Tu ne laisses pas le corps retomber.",
+      "whyFr": "La chute annule le travail et charge l'épaule.",
+      "anchor": "SHOULDER"
+    }
+  ],
+  "phases": [
+    {
+      "id": "ph-setup",
+      "stage": "SETUP",
+      "labelFr": "Installation",
+      "cueFr": "Barre confirmée, prise à largeur d'épaules, accès sans saut."
+    },
+    {
+      "id": "ph-start",
+      "stage": "START",
+      "labelFr": "Suspension active",
+      "cueFr": "Bras tendus, épaules engagées, corps calme.",
+      "rigAt": 0.0,
+      "breathing": "FREE"
+    },
+    {
+      "id": "ph-down",
+      "stage": "ECCENTRIC",
+      "labelFr": "Épaules abaissées",
+      "cueFr": "Les épaules s'éloignent des oreilles, le corps monte de quelques centimètres.",
+      "rigAt": 0.35,
+      "breathing": "INHALE",
+      "durationHintFr": "≈ 1 s"
+    },
+    {
+      "id": "ph-top",
+      "stage": "BOTTOM",
+      "labelFr": "Bas",
+      "cueFr": "Omoplates basses, coudes toujours tendus.",
+      "rigAt": 0.7,
+      "breathing": "EXHALE",
+      "durationHintFr": "0 à 1 s"
+    },
+    {
+      "id": "ph-up",
+      "stage": "CONCENTRIC",
+      "labelFr": "Remontée",
+      "cueFr": "Les épaules remontent sous contrôle.",
+      "rigAt": 0.35,
+      "breathing": "EXHALE",
+      "durationHintFr": "≈ 1 s"
+    },
+    {
+      "id": "ph-lock",
+      "stage": "LOCKOUT",
+      "labelFr": "Retour",
+      "cueFr": "Position de départ retrouvée, épaules engagées.",
+      "rigAt": 1.0,
+      "breathing": "FREE"
+    },
+    {
+      "id": "ph-end",
+      "stage": "RACK",
+      "labelFr": "Fin de série",
+      "cueFr": "Tu descends en sécurité, sur un support."
+    }
+  ],
+  "tempo": {
+    "eccentricS": [
+      1.0,
+      2.0
+    ],
+    "bottomPauseS": [
+      0.0,
+      1.0
+    ],
+    "concentricFr": "Remontée contrôlée",
+    "topPauseS": [
+      0.0,
+      0.5
+    ],
+    "noteFr": "Repère d'apprentissage. Quand la séance prescrit un tempo, c'est lui qui s'applique."
+  },
+  "errors": [
+    {
+      "id": "err-pull",
+      "titleFr": "Cela devient une traction",
+      "region": "ELBOW",
+      "stages": [
+        "ALL"
+      ],
+      "seeFr": "Les coudes plient et le menton monte vers la barre.",
+      "riskFr": "Tu charges l'articulation comme une traction, avec le risque de l'épaule.",
+      "fixFr": "Garde les coudes tendus : ne cherche que le mouvement des épaules.",
+      "severity": "CORRECT"
+    },
+    {
+      "id": "err-passive",
+      "titleFr": "Suspension passive",
+      "region": "SHOULDER",
+      "stages": [
+        "ALL"
+      ],
+      "seeFr": "Les épaules restent collées sous la barre, sans aucun mouvement.",
+      "riskFr": "L'articulation travaille sans benefit, la fatigue vient pour rien.",
+      "fixFr": "Engage les épaules : abaisse-les lentement et relâche.",
+      "severity": "CORRECT",
+      "fault": "HEAD_DROPPED"
+    },
+    {
+      "id": "err-swing",
+      "titleFr": "Balancement du corps",
+      "region": "PELVIS",
+      "stages": [
+        "ALL"
+      ],
+      "seeFr": "Le corps oscille d'avant en arrière sous la barre.",
+      "riskFr": "Le balancement fatigue le cou et l'épaule.",
+      "fixFr": "Reste immobile, corrige la position avant de repartir.",
+      "severity": "CORRECT"
+    },
+    {
+      "id": "err-fatigue",
+      "titleFr": "Fatigue de la prise",
+      "region": "WRIST",
+      "stages": [
+        "ALL"
+      ],
+      "seeFr": "La prise lâche, les doigts glissent.",
+      "riskFr": "Une main qui lâche fait chuter le corps.",
+      "fixFr": "Arrête la série avant de perdre la prise.",
+      "severity": "REDUCE_LOAD"
+    },
+    {
+      "id": "err-pain",
+      "titleFr": "Douleur vive",
+      "region": "SHOULDER",
+      "stages": [
+        "ALL"
+      ],
+      "seeFr": "Douleur nette à l'épaule ou à la nuque pendant la suspension.",
+      "riskFr": "Forcer sur une douleur vive peut aggraver une lésion.",
+      "fixFr": "Arrête la série. Consulter si la douleur persiste.",
+      "severity": "STOP"
+    }
+  ],
+  "sensations": {
+    "expectedFr": [
+      "Omoplates.",
+      "Épaules.",
+      "Poignet et avant-bras."
+    ],
+    "mustNotHurtFr": [
+      "Épaule.",
+      "Nuque.",
+      "Poignet."
+    ]
+  },
+  "muscleRolesFr": {
+    "muscle:trapezius_lower": "Moteur principal : abaisse l'omoplate.",
+    "muscle:latissimus_dorsi": "Moteur principal : abaisse l'omoplate avec le trapèze.",
+    "muscle:rhomboids": "Mouvements l'omoplate vers le haut et l'arrière.",
+    "muscle:trapezius_middle": "Aident au mouvement de l'omoplate.",
+    "muscle:forearm_flexors": "Tiennent la prise."
+  },
+  "joints": [
+    {
+      "code": "shoulder",
+      "labelFr": "Épaule",
+      "attentionFr": "Basses, loin des oreilles.",
+      "anchor": "SHOULDER"
+    },
+    {
+      "code": "scapulothoracic",
+      "labelFr": "Omoplates",
+      "attentionFr": "Elles bougent seules.",
+      "anchor": "SCAPULA"
+    },
+    {
+      "code": "wrist",
+      "labelFr": "Poignet",
+      "attentionFr": "Droit, prise fermée.",
+      "anchor": "WRIST"
+    }
+  ],
+  "safety": {
+    "setupFr": [
+      "Barre fixe confirmée avant de monter.",
+      "Support pour rejoindre la barre sans sauter."
+    ],
+    "aloneFr": [
+      "Personne ne doit te pousser ni te rattraper sans Excellence : prévois l'accès et la descente."
+    ],
+    "failureFr": [
+      "Descends sur le support, garde la prise jusqu'au sol, puis lâche."
+    ]
+  },
+  "variants": [
+    {
+      "kind": "EASIER",
+      "nameFr": "Traction scapulaire assistée par un élastique",
+      "whyFr": "L'élastique prend une partie du poids : l'épaule travaille moins. Hors catalogue de l'application.",
+      "catalogId": null
+    },
+    {
+      "kind": "HARDER",
+      "nameFr": "Traction",
+      "whyFr": "Le même mouvement, mais le corps monte jusqu'à la barre.",
+      "catalogId": "pullup"
+    },
+    {
+      "kind": "ALTERNATIVE",
+      "nameFr": "Gainage sur avant-bras",
+      "whyFr": "Même position d'épaules sans suspension.",
+      "catalogId": "front_plank"
+    }
+  ],
+  "notApplicable": {
+    "EQUIPMENT_VARIANTS": "Pas de machine : une barre et un élastique suffisent."
+  }
+}
