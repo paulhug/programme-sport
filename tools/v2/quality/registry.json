@@ -93,7 +93,7 @@
     },
     {
       "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/Chapters2027.kt",
-      "source_sha256": "1f53d142ace0281f4a0f01009a48a3ba8aaa518873c4109b03c989860adaf26b",
+      "source_sha256": "a6de352842a18eb3594bae326d7981e3e885de8371a684ae3b8af4c115f9cc99",
       "line": 164,
       "primitive": "AnimatedContent",
       "reason": "D-56, V2 : transition Compose déjà soumise au réglage système ; seul l’appel explicite à l’interrupteur commun est différé.",
