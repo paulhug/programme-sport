@@ -36,6 +36,17 @@ import kotlinx.serialization.json.*
 internal fun Context.healthActivity(): Activity?=when(this) { is Activity->this;is ContextWrapper->baseContext.healthActivity();else->null }
 internal fun hcLabel(type: String)=com.programmesport.healtharchive.presentation.SamsungPresentation.healthConnectFamilies[type] ?: type
 
+/** A confirmed partial import still owns private pages excluded from the published data. */
+internal fun healthConnectPageProvenance(run: HealthImportRun?, batch: ArchiveBatch): String {
+    if (run?.status != HealthImportStatus.CONFIRMED) return "En attente de confirmation."
+    val type = (batch.requestContext?.get("type") as? JsonPrimitive)?.contentOrNull
+    val family = if (type != null) run.tasks.filter { it.spec["type"]?.jsonPrimitive?.contentOrNull == type }
+        else if (!run.partial) run.tasks else emptyList()
+    val confirmed = family.isNotEmpty() && family.all { it.cursor?.complete == true && !it.failed }
+    return if (confirmed) "Sources confirmées."
+        else "Famille non confirmée. Ces sources ne sont pas ajoutées à tes données Santé."
+}
+
 /** Same opaque route host and private store as Samsung. Only opaque references/filters are saved. */
 @Composable fun HealthConnectDataEntry(dataOverride: HealthDataStore?=null,
     transportOverride: HealthConnectArchiveTransport?=null,legacy: (() -> Unit)?=null,
@@ -562,7 +573,7 @@ internal fun hcLabel(type: String)=com.programmesport.healtharchive.presentation
         }) { selectedEpisode=null;selectedSeed=null }
     } }
     auditPage?.takeIf { inspectedId!=null && inspectedRecord<0 && raw==null && history==null }?.let { batch->FormDialog("Détail de l’import Health Connect",{inspectedId=null;auditPage=null;inspectedRecord=-1}) {
-        Text("Page ${inspectedPage+1} / ${auditRun?.pages ?: 0}. ${if(auditRun?.status==HealthImportStatus.CONFIRMED)"Sources confirmées." else "En attente de confirmation."}")
+        Text("Page ${inspectedPage+1} / ${auditRun?.pages ?: 0}. ${healthConnectPageProvenance(auditRun, batch)}")
         SamsungRecordList(batch.upserts) { selectedRevision=null;inspectedRecord=batch.upserts.indexOf(it);raw=it }
         batch.deletions.forEach { Text("Suppression source · ${it.key.type} · ${it.key.externalId}") }
         if(inspectedPage>0)TextButton(onClick={inspectedPage--;inspectedRecord=-1}) { Text("Page source précédente") }
