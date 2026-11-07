@@ -401,8 +401,10 @@ object HipThrust : ExerciseMotion {
     override fun sagittalFault(kind: FaultKind, phase: Float): Pose? = when (kind) {
         FaultKind.LOCKOUT_HYPEREXTENSION -> {
             val p = ease(phase)
-            val hip = hipAt(lerp(hipLowY, shoulderOnBench.y - 36f, p)) // trop haut / cambrure
-            val trunk = trunkTo(hip) + deg(-18f)
+            val raisedHip = hipAt(lerp(hipLowY, shoulderOnBench.y - 36f, p)) // trop haut / cambrure
+            val trunk = trunkTo(raisedHip) + deg(-18f)
+            // La cambrure fautive pivote autour de l'épaule posée ; elle ne décolle pas le dos du banc.
+            val hip = hipForShoulder(shoulderOnBench, trunk)
             val crease = hip + Vec.dir(trunk).rot(deg(90f)) * 8f
             solvePose(
                 hip = hip, trunk = trunk, neck = trunk + deg(lerp(-8f, 20f, p)), head = trunk + deg(lerp(-12f, 28f, p)),
