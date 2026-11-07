@@ -248,7 +248,7 @@ object HealthSync {
             r.families.map { family -> family to when {
                 !family.wanted -> "désactivée dans les réglages avancés" + (family.latestAt?.let { " · ${untilFr(it, f.now, f.zone)}" } ?: "")
                 family.authorized == false -> "non autorisé" + (family.latestAt?.let { " · ${untilFr(it, f.now, f.zone)}" } ?: "")
-                family.unsupported -> family.reasonFr ?: "non disponible sur ce téléphone"
+                family.unsupported -> (family.reasonFr ?: "non disponible sur ce téléphone") + (family.latestAt?.let { " · ${untilFr(it, f.now, f.zone)}" } ?: "")
                 family.reasonFr != null || !family.complete -> "⚠ ${family.reasonFr ?: "à synchroniser"}" +
                     (family.latestAt?.let { " · ${untilFr(it, f.now, f.zone)}" } ?: "")
                 else -> family.latestAt?.let { "✓ " + untilFr(it, f.now, f.zone) } ?: "Pas de donnée pour l'instant"
