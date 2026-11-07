@@ -1,0 +1,11 @@
+{
+  "wrong_secret_is_synthetic": true,
+  "wrong_secret_refusal_visible_without_scrolling": true,
+  "message": "Mot de passe incorrect ou sauvegarde endommagée. Le journal n’a pas été modifié.",
+  "secret_field_length_preserved_after_refusal": true,
+  "correct_secret_opens_verified_preview": true,
+  "verified_events": 5,
+  "schema": 18,
+  "final_action": "Annuler",
+  "canonical_journal_entries_after_cancel": 2
+}

@@ -1,0 +1,7 @@
+{
+  "previous_apk_sha256": "c387075155c3e0e6a590286c53e18d8b8707426aa85d36e87fcec788f9e331b5",
+  "apk_sha256": "0456714def72fd9aa8c459a4fd425a5a4565ad7464c2b20ee16d3683ea643070",
+  "uid_and_first_install_time_preserved": true,
+  "method": "adb install -r",
+  "avd": "D56_PREVIEW_TRANSFER_API35"
+}

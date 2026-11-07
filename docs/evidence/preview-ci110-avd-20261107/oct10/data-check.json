@@ -1,0 +1,30 @@
+{
+  "source_sha": "833e8abfc64538bfcb9b0b994363854d2faf6dc9",
+  "baseline_source_sha": "eaa99df1581ff53c330272ed6ce73743764cc882",
+  "after_cold_launch": true,
+  "activity": {
+    "sport": "Musculation",
+    "date_displayed": "7 nov. 2026 · 10:25",
+    "duration_seconds": 135,
+    "source": "séance guidée",
+    "note": "Arrêtée : seul le réalisé est compté.",
+    "count": 1
+  },
+  "session": {
+    "title": "Prise de repères",
+    "recorded_sets": 1,
+    "exercise": "Marche facile",
+    "set_type": "Échauffement",
+    "set_duration_seconds": 240,
+    "load": "poids du corps"
+  },
+  "manual_measurement": {
+    "value_kg": 72.4,
+    "date_displayed": "07 nov. 2026 · 10:24",
+    "context": "SYNTHETIQUE UPGRADE OCT10"
+  },
+  "app_opens": true,
+  "map_geography_visible": true,
+  "environment_observation": "System UI isn't responding appeared once after the first launch; Wait was selected and the UI recovered.",
+  "data_preserved": true
+}

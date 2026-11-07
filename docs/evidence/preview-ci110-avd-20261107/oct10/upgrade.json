@@ -1,0 +1,7 @@
+{
+  "previous_apk_sha256": "6b43b52d4cd62d9ebbd9e936db42f156d0bb3c964b67597f9a0ce20a40a707ea",
+  "apk_sha256": "0456714def72fd9aa8c459a4fd425a5a4565ad7464c2b20ee16d3683ea643070",
+  "uid_and_first_install_time_preserved": true,
+  "method": "adb install -r",
+  "avd": "PREVIEW_OCT10_UPGRADE_API35"
+}

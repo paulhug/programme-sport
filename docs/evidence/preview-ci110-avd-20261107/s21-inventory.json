@@ -1,0 +1,90 @@
+{
+  "model": "SM-G996B",
+  "android": "15",
+  "users": [
+    "0"
+  ],
+  "packages": [
+    {
+      "package": "com.programmesport.adaptive.d20",
+      "versionCode": "59",
+      "versionName": "0.48.1-cw029",
+      "user_state": [
+        {
+          "installed": "true",
+          "hidden": "false",
+          "suspended": "false",
+          "enabled": "0",
+          "user": "0"
+        }
+      ],
+      "apk_sha256": "1f3cb7714a0416c06183315de4f77cbf7e5145a1f5f2e1f7b2d8c307f7e2e206",
+      "certificate_sha256": "dd4472cb5af561c49d692145786e70a44af718ee8cbabae1740c7af00c7851bd"
+    },
+    {
+      "package": "com.programmesport.adaptive.d20.test",
+      "versionCode": "0",
+      "versionName": "null",
+      "user_state": [
+        {
+          "installed": "true",
+          "hidden": "false",
+          "suspended": "false",
+          "enabled": "0",
+          "user": "0"
+        }
+      ],
+      "apk_sha256": "1b72ee9f0ac5764c7ea86f36b7c02c02a6affe922f36ea446dbed5f3467a5674",
+      "certificate_sha256": "dd4472cb5af561c49d692145786e70a44af718ee8cbabae1740c7af00c7851bd"
+    },
+    {
+      "package": "com.programmesport.adaptive.debug",
+      "versionCode": "58",
+      "versionName": "0.48.0",
+      "user_state": [
+        {
+          "installed": "true",
+          "hidden": "false",
+          "suspended": "false",
+          "enabled": "0",
+          "user": "0"
+        }
+      ],
+      "apk_sha256": "b857ad89d79e37d5617e87e5a113e9fd686409b9007c1b3a3b07a42cd4165b46",
+      "certificate_sha256": "dd4472cb5af561c49d692145786e70a44af718ee8cbabae1740c7af00c7851bd"
+    },
+    {
+      "package": "com.programmesport.adaptive.debug.test",
+      "versionCode": "0",
+      "versionName": "null",
+      "user_state": [
+        {
+          "installed": "true",
+          "hidden": "false",
+          "suspended": "false",
+          "enabled": "0",
+          "user": "0"
+        }
+      ],
+      "apk_sha256": "bcb2b9cbd7d3ae2fc69a97ba95105a60202449812cb04fb8cb68ef40171db29f",
+      "certificate_sha256": "dd4472cb5af561c49d692145786e70a44af718ee8cbabae1740c7af00c7851bd"
+    },
+    {
+      "package": "com.programmesport.datalocal.test",
+      "versionCode": "0",
+      "versionName": "null",
+      "user_state": [
+        {
+          "installed": "true",
+          "hidden": "false",
+          "suspended": "false",
+          "enabled": "0",
+          "user": "0"
+        }
+      ],
+      "apk_sha256": "d65a1c1f51689d2632273fa5150701c9f40875ca0de8bdd4f95d295de6adb286",
+      "certificate_sha256": "dd4472cb5af561c49d692145786e70a44af718ee8cbabae1740c7af00c7851bd"
+    }
+  ],
+  "preview_present_any_user": false
+}
