@@ -1,4 +1,4 @@
-"""Byte preservation and unchanged production-resource gate; synthetic ZIP, never an APK claim."""
+"""Byte preservation and byte-exact production-resource gate; synthetic ZIP, never an APK claim."""
 import hashlib
 import json
 from pathlib import Path
@@ -10,6 +10,7 @@ import check_samsung_recipe_apk as gate
 
 ROOT = Path(__file__).resolve().parents[1]
 RESERVE = ROOT / "proposals/pedagogy-packaging-reserve-20261102"
+ADMITTED = {"burpee", "box_jump", "front_plank", "goblet_squat", "hip_thrust", "reverse_lunge"}
 
 
 class PedagogyPackagingReserveTest(unittest.TestCase):
@@ -18,8 +19,11 @@ class PedagogyPackagingReserveTest(unittest.TestCase):
         self.assertEqual(20, len(manifest["files"]))
         for row in manifest["files"]:
             with self.subTest(path=row["oldPath"]):
-                data = (ROOT / row["archivePath"]).read_bytes()
-                self.assertFalse((ROOT / row["oldPath"]).exists())
+                admitted = row["exerciseId"] in ADMITTED and "/guides/" in row["oldPath"]
+                location = row["oldPath"] if admitted else row["archivePath"]
+                absent = row["archivePath"] if admitted else row["oldPath"]
+                data = (ROOT / location).read_bytes()
+                self.assertFalse((ROOT / absent).exists())
                 self.assertEqual(row["bytes"], len(data))
                 self.assertEqual(row["sha256"], hashlib.sha256(data).hexdigest())
                 self.assertEqual(row["gitBlob"], hashlib.sha1(
@@ -47,7 +51,7 @@ class PedagogyPackagingReserveTest(unittest.TestCase):
                         z.writestr(extra.parent.name + "/" + extra.name, extra.read_bytes())
                 if extra is None:
                     result = gate.check_resources(archive, ROOT)
-                    self.assertEqual((203, 191, 11), (result["catalogueIds"], result["essentialSheets"], result["fullGuides"]))
+                    self.assertEqual((207, 189, 17), (result["catalogueIds"], result["essentialSheets"], result["fullGuides"]))
                 else:
                     with self.assertRaisesRegex(ValueError, "unexpected pedagogy/guide/editorial resources"):
                         gate.check_resources(archive, ROOT)
