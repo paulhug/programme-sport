@@ -81,7 +81,7 @@ class DigitalBodyFirstUsefulStateTest {
 
     @Test fun touchingARegionPaintsItsHighlightBeforeSelectedFigureAndHistoryFinish() {
         val anatomy = requireNotNull(world.anatomy)
-        val exercise = requireNotNull(world.pack).exercises.first { anatomy[it.id]?.muscles?.containsValue(com.programmesport.anatomy.MuscleRole.PRIMARY) == true }
+        val exercise = requireNotNull(world.pack).exercises.first { anatomy[it.id]?.muscles?.containsValue(com.programmesport.anatomy.MuscleRole.PRIMARY) == true && !it.type.lowercase().contains("mobil") && it.families.none { family -> family.lowercase().contains("mobil") } }
         val at = world.now - 86_400_000L
         val sets = listOf(SetResult("immediate-set", "step", exercise.id, Block.MAIN, 1, at, Load(LoadKind.BODYWEIGHT), reps = 8))
         val sample = world.copy(
@@ -122,7 +122,7 @@ class DigitalBodyFirstUsefulStateTest {
             var litPixels = 0
             for (y in 0 until minOf(before.height, after.height)) for (x in 0 until minOf(before.width, after.width)) {
                 val a = after[x, y]; val b = before[x, y]
-                if (a.blue > b.blue + .08f && a.red > b.red + .03f) litPixels++
+                if (a.blue > b.blue + .08f && a.blue - a.red > b.blue - b.red + .08f) litPixels++
             }
             assertTrue("La région touchée doit réellement s'éclairer pendant que son calcul est bloqué", litPixels > 20)
             assertEquals(1L, releaseFigure.count)
