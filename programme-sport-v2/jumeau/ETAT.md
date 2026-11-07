@@ -18,7 +18,9 @@ branche, connu) ; `physiology-v2/run-tests.sh` exécute les tests de ce module a
 commandes exactes du banc.
 
 **Fin de la mission 2 : les quatre étapes sont faites, tous les tests sont verts
-(97/97), `FUTURS.md` et `EXEMPLES.md` sont verrouillés mot pour mot.**
+(97/97), `FUTURS.md` et `EXEMPLES.md` sont verrouillés mot pour mot.
+PR de relecture : #363 (`v2/jumeau-2-glm` → `v2/programme-sport-v2`), ouverte et
+non fusionnée.**
 
 ## Mission 1 (terminée, fusionnée dans `v2/programme-sport-v2` par la PR #362)
 
