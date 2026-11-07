@@ -77,11 +77,13 @@ class HealthMultiSourceJourneyTest {
             assertTrue(confirmed.partial)
             compose.setContent { MaterialTheme { HealthConnectDataEntry(db.data, transport) {} } }
             waitFor("Samsung et Health Connect partagent")
+            click("Voir le détail des imports")
             compose.onNodeWithText("Sources de l’import ·", substring = true).performScrollTo().performClick()
             waitFor("Détail de l’import Health Connect")
             compose.onNode(hasText("Famille non confirmée", substring = true) and hasAnyAncestor(isDialog())).assertIsDisplayed()
             compose.onNode(hasText("Sources confirmées.", substring = true) and hasAnyAncestor(isDialog())).assertDoesNotExist()
             click("Page source suivante")
+            waitFor("Sources confirmées.")
             compose.onNode(hasText("Sources confirmées.", substring = true) and hasAnyAncestor(isDialog())).assertIsDisplayed()
             assertEquals(listOf(distance.key), db.data.current(t, t.plusSeconds(1801)).records.map { it.raw.key })
             assertEquals(weight, db.data.pendingPage(confirmed.id, 0).upserts.single())
