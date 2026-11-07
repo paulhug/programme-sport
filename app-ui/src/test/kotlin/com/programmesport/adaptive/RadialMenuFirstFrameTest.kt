@@ -47,7 +47,10 @@ class RadialMenuFirstFrameTest {
                 val density = LocalDensity.current
                 CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale)) {
                     MaterialTheme(colorScheme = sportColors(dark), typography = SportTypography) {
-                        key(dark, fontScale) { RadialMenu(actions, motion = true) { picked += it.tag } }
+                        key(dark, fontScale) { RadialMenu(actions, motion = true) {
+                            println("ORB_PICK tag=${it.tag} clock=${compose.mainClock.currentTime} uptime=${android.os.SystemClock.uptimeMillis()}")
+                            picked += it.tag
+                        } }
                     }
                 }
             }
@@ -81,8 +84,9 @@ class RadialMenuFirstFrameTest {
                     val node = target.fetchSemanticsNode()
                     val context = "tag=${action.tag}, dark=$theme scale=$scale, menu=$menu, " +
                         "root=${node.boundsInRoot}, window=${node.boundsInWindow}"
-                    println("ORB_TOUCH $context")
+                    println("ORB_TOUCH $context clock=${compose.mainClock.currentTime} uptime=${android.os.SystemClock.uptimeMillis()}")
                     target.performTouchInput { click(center) }
+                    println("ORB_TOUCH_END tag=${action.tag} clock=${compose.mainClock.currentTime} uptime=${android.os.SystemClock.uptimeMillis()}")
                     compose.runOnIdle {
                         assertEquals("Touch did not dispatch: $context", before + action.tag, picked)
                     }
