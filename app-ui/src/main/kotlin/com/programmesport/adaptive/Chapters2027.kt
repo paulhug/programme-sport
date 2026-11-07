@@ -11,6 +11,8 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.snap
@@ -109,6 +111,7 @@ private data class StoryData(val book: ChapterBook, val reports: Map<String, Ses
 /** Hôte : la vue (chapitres, galerie, coup d'œil) et le chapitre ouvert survivent au retour d'un bilan ou d'une activité. */
 @Composable
 internal fun Story2027(world: SelfWorld?, exercises: Map<String, Exercise>, live: Session?, act: (AskAction) -> Unit, openRecap: (String) -> Unit, preparedBook: ChapterBook? = null, bookPreparedByHost: Boolean = false) {
+    val motion = rememberSportMotion()
     var view by rememberSaveable { mutableStateOf("chapters") }
     var openId by rememberSaveable { mutableStateOf<String?>(null) }
     // Keep the gallery choice while its reading is refreshed; leaving the view still resets it.
@@ -162,7 +165,8 @@ internal fun Story2027(world: SelfWorld?, exercises: Map<String, Exercise>, live
                 act,
             )
             else -> AnimatedContent(openId?.let(d.book::month), transitionSpec = {
-                (fadeIn(tween(260)) + slideInVertically(tween(320)) { it / 12 }) togetherWith fadeOut(tween(160))
+                if (motion) (fadeIn(tween(260)) + slideInVertically(tween(320)) { it / 12 }) togetherWith fadeOut(tween(160))
+                else EnterTransition.None togetherWith ExitTransition.None
             }, label = "chapter") { opened ->
                 if (opened == null) Book2027(d.book, act) { openId = it }
                 else ChapterPage2027(world, d, opened, act, openRecap, { openId = it }, { view = "gallery" }) { openId = null }
