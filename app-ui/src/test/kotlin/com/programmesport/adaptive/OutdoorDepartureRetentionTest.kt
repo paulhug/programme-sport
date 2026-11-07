@@ -2,6 +2,9 @@ package com.programmesport.adaptive
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -36,6 +39,7 @@ class OutdoorDepartureRetentionTest {
     private var scope: CoroutineScope? = null
     private var controller: RouteController? = null
     private val urls = mutableListOf<String>()
+    private val externalMaps = mutableListOf<String>()
 
     @After fun close() {
         controller?.cancel()
@@ -101,6 +105,36 @@ class OutdoorDepartureRetentionTest {
         compose.onNodeWithTag("route-departure-line").assertTextContains("12 rue de la Gare", substring = true)
     }
 
+    @Test fun placeSearchCentersTheMapWithoutOpeningThePlannerOrChangingDeparture() {
+        open(withPlanner=false) { url ->
+            urls += url
+            if(url.contains("geocodage")) feature("Marseille", "Marseille", 5.3698, 43.2965, "municipality", "commune") else "{}"
+        }
+        val before=compose.repositoryFixture {app.repo.backup().entries}
+        compose.onNodeWithTag("outdoor-search").performClick()
+        compose.onNodeWithTag("outdoor-search-field").performTextInput("Marseille")
+        val result=hasText("Marseille",substring=true) and hasClickAction() and hasAnyAncestor(hasTestTag("outdoor-search-results"))
+        compose.awaitOrDump("actual place search result") {compose.onAllNodes(result).fetchSemanticsNodes().isNotEmpty()}
+        compose.onNode(result).performClick()
+        compose.onNodeWithTag("outdoor-search-overlay").assertDoesNotExist()
+        compose.onNodeWithTag("outdoor-sheet").assertDoesNotExist()
+        compose.onNodeWithTag("outing").assertDoesNotExist()
+        assertTrue(controller!!.state.value.routes.isEmpty())
+        org.junit.Assert.assertNull(controller!!.state.value.selected)
+        org.junit.Assert.assertNull(org.robolectric.Shadows.shadowOf(app.getApplication<android.app.Application>()).nextStartedService)
+        assertTrue(urls.none {it.contains("itineraire")})
+        assertEquals(before,compose.repositoryFixture {app.repo.backup().entries})
+
+        // Read the real map camera through its existing external-viewer action. No
+        // test camera/renderer or retained departure is substituted for the selected city.
+        compose.onNodeWithTag("outdoor-layers-button").performClick()
+        compose.onNodeWithText("Topo 25 · ouvrir chez IGN ↗").performScrollTo().performClick()
+        compose.awaitOrDump("external viewer receives the searched map center") {externalMaps.isNotEmpty()}
+        val center=android.net.Uri.parse(externalMaps.last()).getQueryParameter("c")!!.split(',').map(String::toDouble)
+        assertEquals(5.3698,center[0],0.000001)
+        assertEquals(43.2965,center[1],0.000001)
+    }
+
     @Test fun anImpreciseCommuneIsNotStoredAsTheDeparture() {
         open { feature("Annecy", "Annecy", 6.13, 45.9, "municipality", "commune") }
         search("Annecy", "Rechercher le départ")
@@ -117,8 +151,9 @@ class OutdoorDepartureRetentionTest {
         compose.onNodeWithText(action).performScrollTo().performClick()
     }
 
-    private fun open(body: (String) -> String) {
+    private fun open(withPlanner:Boolean=true,body: (String) -> String) {
         urls.clear()
+        externalMaps.clear()
         app = AppModel(ApplicationProvider.getApplicationContext())
         scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
         controller = RouteController(scope!!, RouteService(body))
@@ -128,8 +163,10 @@ class OutdoorDepartureRetentionTest {
             Snapshot(app.repo.current(), true)
         }
         val routeController = controller!!
-        compose.setContent { MaterialTheme { Surface { RoutePlannerScreen(app, snapshot, null, "Retour", {}, routeController) } } }
-        openOutdoorPlannerForTest(compose)
+        compose.setContent { CompositionLocalProvider(LocalUriHandler provides object:UriHandler {
+            override fun openUri(uri:String) {externalMaps += uri}
+        }) { MaterialTheme { Surface { RoutePlannerScreen(app, snapshot, null, "Retour", {}, routeController) } } } }
+        if(withPlanner) openOutdoorPlannerForTest(compose)
     }
 
     private fun feature(name: String, city: String, lon: Double, lat: Double, type: String, category: String?): String {
