@@ -11,9 +11,9 @@ class PedagogyResources2027Test {
         val ids = ContentPack.load().exercises.map { it.id }.toSet()
         val full = com.programmesport.visual.guide.Guides.IDS.toSet()
         val essentials = EssentialGuides.IDS
-        assertEquals(189, essentials.size)
+        assertEquals(190, essentials.size)
         assertTrue(essentials.containsAll(setOf("hamstring_stretch", "adductor_straddle_stretch", "couch_stretch", "downhill_walk")))
-        assertEquals(17, full.size)
+        assertEquals(16, full.size)
         assertEquals(essentials.size, essentials.toSet().size)
         assertTrue(full.intersect(essentials.toSet()).isEmpty())
         val catalogueOnly = setOf("swim_freestyle")

@@ -140,11 +140,15 @@ object IllustrationReview2027 {
         require(claude.sourceSha == "b38b1cf892cbf44fbb204fde7743e9f0283a687c" && claude.historicalRegisterSha256 == finalHash)
         require(claude.entries.keys == setOf("burpee", "box_jump", "front_plank", "goblet_squat", "hip_thrust", "reverse_lunge") && claude.entries.all { (id, entry) ->
             entry.show == IllustrationShow.GUIDE && entry.reasonFr.isNotBlank() && entry.reviewed.isNotBlank() &&
-                existing[id]?.show == IllustrationShow.AUTHORED &&
-                id in com.programmesport.visual.guide.Guides.IDS && ExerciseMotions.of(id) != null &&
+                existing[id]?.show == IllustrationShow.AUTHORED
+        }) { "Claude 2026-11-07 : admission historique inattendue" }
+        // Claude #285/6699635125 : goblet_squat retourne en réserve V2 ; le verdict historique reste intact.
+        val admitted = claude.entries - "goblet_squat"
+        require(admitted.all { (id, _) ->
+            id in com.programmesport.visual.guide.Guides.IDS && ExerciseMotions.of(id) != null &&
                 com.programmesport.visual.rig3d.Motions3D.of(id) != null && GuideThumbnails.CHOICES.containsKey(id)
         }) { "Claude 2026-11-07 : admission sélective incomplète" }
-        existing + claude.entries
+        existing + admitted
     }
 
     /** Lot C (5), deuxième lot (11), lot D1 (8), lot D2 (16) : dans l'ordre de la chaîne. */

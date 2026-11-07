@@ -5,7 +5,7 @@ import com.programmesport.visual.rig3d.Motions3D
 import org.junit.Assert.*
 
 /** Exact reception cohort; a registry addition cannot authorize itself. */
-internal val receivedLcl46 = setOf("leg_press", "lat_pulldown", "farmer", "db_step_up", "burpee", "box_jump", "front_plank", "goblet_squat", "hip_thrust", "reverse_lunge")
+internal val receivedLcl46 = setOf("leg_press", "lat_pulldown", "farmer", "db_step_up", "burpee", "box_jump", "front_plank", "hip_thrust", "reverse_lunge")
 internal fun receivedMotion(id: String) = ExerciseMotions.of(id) ?: ExerciseMotions.ofCandidate(id)
 internal fun receivedMotion3D(id: String) = Motions3D.of(id) ?: Motions3D.ofCandidate(id)
 internal fun assertReceivedGuideStatus(id: String) {

@@ -406,7 +406,7 @@ private fun GuideExtras(guide: ExerciseGuide2027) {
                 Column { Text("${v.kind.labelFr} · ${v.nameFr}", style = MaterialTheme.typography.titleSmall); Text(v.whyFr, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
             }
         }
-        if (guide.exerciseId in setOf("burpee", "box_jump", "front_plank", "goblet_squat", "hip_thrust", "reverse_lunge")) {
+        if (guide.exerciseId in setOf("burpee", "box_jump", "front_plank", "hip_thrust", "reverse_lunge")) {
             Disclosure("Comment c'est calculé", tag = "exercise-guide-calculation") {
                 Text("Repères Programme Sport, non relus par un professionnel. Les indications de ta séance restent prioritaires.",
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

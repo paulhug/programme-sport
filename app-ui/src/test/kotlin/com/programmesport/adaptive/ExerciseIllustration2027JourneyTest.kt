@@ -56,7 +56,7 @@ class ExerciseIllustration2027JourneyTest {
             assertEquals(IllustrationKind.AUTHORED, ExerciseIllustration2027.kind(e.id))
             assertTrue("${e.id} : la 3D ne doit pas contourner l'absence d'admission", !ExerciseIllustration2027.shows3D(e.id))
         }
-        assertEquals(mapOf(IllustrationShow.AUTHORED to 184, IllustrationShow.GUIDE to 17,
+        assertEquals(mapOf(IllustrationShow.AUTHORED to 185, IllustrationShow.GUIDE to 16,
             IllustrationShow.LEGACY to 1, IllustrationShow.NONE to 5),
             IllustrationReview2027.effectiveEntries.values.groupingBy { it.show }.eachCount())
         IllustrationReview2027.effectiveEntries.forEach { (id, entry) ->
