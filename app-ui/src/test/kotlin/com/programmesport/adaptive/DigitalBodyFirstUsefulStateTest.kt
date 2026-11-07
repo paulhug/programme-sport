@@ -109,11 +109,13 @@ class DigitalBodyFirstUsefulStateTest {
             val before = compose.onNodeWithTag("digital-body-figure").captureToImage().toPixelMap()
             val tag = "body-region-$target"
             compose.onNodeWithTag("digital-body").performScrollToNode(hasTestTag(tag))
-            compose.onNodeWithTag(tag).performTouchInput { click() }
-            compose.awaitOrDump("calcul sélectionné bloqué") { selectedFigureEntered.get() }
             compose.mainClock.autoAdvance = false
-            compose.mainClock.advanceTimeBy(48)
-            compose.waitForIdle()
+            compose.onNodeWithTag(tag).performTouchInput { click() }
+            compose.waitUntil(30_000) {
+                compose.mainClock.advanceTimeByFrame()
+                compose.waitForIdle()
+                selectedFigureEntered.get()
+            }
             // This is an ordering witness, not a physical-device latency measurement.
             compose.onNodeWithTag("body-silhouette").assertIsDisplayed()
             val after = compose.onNodeWithTag("digital-body-figure").captureToImage().toPixelMap()
