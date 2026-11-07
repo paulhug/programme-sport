@@ -1,9 +1,15 @@
+@file:OptIn(androidx.health.connect.client.feature.ExperimentalMindfulnessSessionApi::class)
+
 package com.programmesport.adaptive
 
 import com.programmesport.healtharchive.*
 import androidx.health.connect.client.HealthConnectClient
 import androidx.health.connect.client.HealthConnectFeatures
 import androidx.health.connect.client.PermissionController
+import androidx.health.connect.client.records.Record
+import androidx.health.connect.client.request.ReadRecordsRequest
+import androidx.health.connect.client.response.ReadRecordsResponse
+import androidx.health.connect.client.response.ChangesResponse
 import java.lang.reflect.Proxy
 import java.time.Instant
 import kotlinx.coroutines.*
@@ -18,6 +24,65 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk=[34],application=TestSportApplication::class)
 class HealthConnectDataImportTest {
+    @Test fun allFortyFamiliesOverThirtyDatesRetainTheirPendingRunWhenMindfulnessIsUnavailable() = runBlocking {
+        val db = SyntheticHealthDatabase()
+        val types = AndroidHealthConnectArchiveTransport.types.keys.toList()
+        val granted = types.map(AndroidHealthConnectArchiveTransport::permission).toSet()
+        val snapshots = mutableListOf<String>()
+        var reservations = 0
+        var changes = 0
+        val permissions = object : PermissionController {
+            override suspend fun getGrantedPermissions() = granted
+            override suspend fun revokeAllPermissions() = error("No permission is revoked by this fixture")
+        }
+        val features = object : HealthConnectFeatures {
+            override fun getFeatureStatus(feature: Int) = if (feature == HealthConnectFeatures.FEATURE_MINDFULNESS_SESSION)
+                HealthConnectFeatures.FEATURE_STATUS_UNAVAILABLE else HealthConnectFeatures.FEATURE_STATUS_AVAILABLE
+        }
+        val client = Proxy.newProxyInstance(HealthConnectClient::class.java.classLoader, arrayOf(HealthConnectClient::class.java)) { proxy, method, args ->
+            when (method.name) {
+                "getPermissionController" -> permissions
+                "getFeatures" -> features
+                "getChangesToken" -> "SYNTHETIC-OPAQUE-RESERVATION-${++reservations}"
+                "readRecords" -> {
+                    val request = requireNotNull(args?.firstOrNull() as? ReadRecordsRequest<*>)
+                    snapshots += requireNotNull(request.recordType.simpleName)
+                    ReadRecordsResponse(emptyList<Record>(), null)
+                }
+                "getChanges" -> { changes++; ChangesResponse(emptyList(), "SYNTHETIC-OPAQUE-NEXT", false, false) }
+                "equals" -> proxy === args?.firstOrNull()
+                "hashCode" -> System.identityHashCode(proxy)
+                "toString" -> "SyntheticFortyFamilyClient"
+                else -> error("Unexpected SDK operation: ${method.name}")
+            }
+        } as HealthConnectClient
+        try {
+            assertEquals(40, types.size)
+            assertEquals(38, granted.size)
+            val importer = HealthConnectDataImport(db.data, AndroidHealthConnectArchiveTransport(client) { Instant.parse("2026-11-07T12:00:00Z") })
+            // The actual default: today minus 29 dates through tomorrow, split at 28 days.
+            val initial = importer.begin(HealthConnectImportChoice("2026-10-09", "2026-11-08", "UTC", types))
+            assertEquals(119, initial.tasks.size) // 80 snapshots, 39 real Changes reservations.
+            assertTrue(initial.partial)
+            val pending = db.data.pendingImports(HealthImportSource.HEALTH_CONNECT).single()
+            assertNull(pending.problem)
+            assertEquals(initial.id, pending.run?.id)
+            val collected = importer.collect(initial.id)
+            assertEquals(HealthImportStatus.REVIEW, collected.status)
+            assertTrue(collected.partial)
+            assertEquals(39, reservations)
+            assertEquals(78, snapshots.size)
+            assertEquals(39, changes)
+            val unavailable = collected.tasks.filter { it.spec["type"]?.jsonPrimitive?.content == "MindfulnessSessionRecord" }
+            assertEquals(2, unavailable.size)
+            assertTrue(unavailable.all { it.result == HealthTaskResult.UNAVAILABLE && it.diagnostic?.fault?.reason == HealthFailureReason.SDK_UNSUPPORTED_OPERATION })
+            assertTrue(collected.tasks.filterNot { it in unavailable }.all { it.cursor?.complete == true && !it.failed })
+            assertNull(db.data.pendingImports(HealthImportSource.HEALTH_CONNECT).single().problem)
+            assertEquals(0, db.data.review(initial.id).newRecords)
+            assertTrue(db.data.current(Instant.parse("2026-10-09T00:00:00Z"), Instant.parse("2026-11-08T00:00:00Z")).records.isEmpty())
+        } finally { db.helper.close() }
+    }
+
     @Test fun aFamilyPermissionRefusalDoesNotPreventOtherFamiliesFromBeingRead() = isolatedFamilyFailure("permission")
     @Test fun aFamilyReservationFailureDoesNotPreventOtherFamiliesFromBeingRead() = isolatedFamilyFailure("reserve")
     @Test fun aFamilySnapshotFailureDoesNotPreventOtherFamiliesFromBeingRead() = isolatedFamilyFailure("snapshot")
