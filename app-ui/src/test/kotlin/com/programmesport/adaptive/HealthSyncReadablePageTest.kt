@@ -60,26 +60,35 @@ class HealthSyncReadablePageTest {
             })) to "Accès à autoriser",
             facts.copy(result = facts.result!!.copy(pending = 2)) to "2 à valider",
         )
-        listOf(1f, 2f).forEach { scale -> cases.forEach { (state, title) ->
-            compose.runOnIdle { rendered = state; fontScale = scale }
-            compose.onNodeWithTag("health-sync-glance-title", useUnmergedTree = true).assertTextEquals(title)
-            val titleLayouts = mutableListOf<TextLayoutResult>()
-            compose.onNodeWithTag("health-sync-glance-title", useUnmergedTree = true)
-                .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(titleLayouts) }
-            org.junit.Assert.assertFalse("State truncated at font scale $scale", titleLayouts.single().hasVisualOverflow)
-            compose.onNodeWithText("Mesures · 2 nov. 23 h 40", useUnmergedTree = true).assertExists()
-            compose.onNodeWithText("Synchronisé · 6 nov. 8 h 24", useUnmergedTree = true).assertExists()
+        fun assertThreePhysicalLines() {
+            val textNodes = compose.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.GetTextLayoutResult),
+                useUnmergedTree = true)
+            val layouts = textNodes.fetchSemanticsNodes().indices.flatMap { index ->
+                val results = mutableListOf<TextLayoutResult>()
+                textNodes[index].performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(results) }
+                results
+            }
+            val lineCount = layouts.sumOf { it.lineCount }
+            org.junit.Assert.assertTrue("Actual card has $lineCount text lines", lineCount <= 3)
+            textNodes.assertCountEquals(3)
+            layouts.forEach { org.junit.Assert.assertEquals(1, it.lineCount) }
             val descriptions = compose.onNodeWithTag("health-sync-glance").fetchSemanticsNode()
                 .config[SemanticsProperties.ContentDescription].joinToString(" ")
             names.forEach { org.junit.Assert.assertFalse(descriptions, descriptions.contains(it)) }
-            val textNodes = compose.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.GetTextLayoutResult),
-                useUnmergedTree = true)
-            textNodes.assertCountEquals(3)
-            textNodes.fetchSemanticsNodes().indices.forEach { index ->
-                val layouts = mutableListOf<TextLayoutResult>()
-                textNodes[index].performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
-                org.junit.Assert.assertEquals(1, layouts.single().lineCount)
-            }
+            val titleLayouts = mutableListOf<TextLayoutResult>()
+            compose.onNodeWithTag("health-sync-glance-title", useUnmergedTree = true)
+                .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(titleLayouts) }
+            org.junit.Assert.assertFalse("State truncated", titleLayouts.single().hasVisualOverflow)
+        }
+        // First prove the reported layout defect, before any new wording assertion.
+        compose.runOnIdle { rendered = cases[1].first; fontScale = 2f }
+        assertThreePhysicalLines()
+        listOf(1f, 2f).forEach { scale -> cases.forEach { (state, title) ->
+            compose.runOnIdle { rendered = state; fontScale = scale }
+            assertThreePhysicalLines()
+            compose.onNodeWithTag("health-sync-glance-title", useUnmergedTree = true).assertTextEquals(title)
+            compose.onNodeWithText("Mesures · 2 nov. 23 h 40", useUnmergedTree = true).assertExists()
+            compose.onNodeWithText("Synchronisé · 6 nov. 8 h 24", useUnmergedTree = true).assertExists()
             compose.onNodeWithTag("health-sync-glance").performClick()
         }
         }
