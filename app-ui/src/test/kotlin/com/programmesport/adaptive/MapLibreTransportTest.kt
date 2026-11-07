@@ -1,5 +1,6 @@
 package com.programmesport.adaptive
 
+import com.programmesport.MapTileResponse
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
@@ -95,4 +96,73 @@ class MapLibreTransportTest {
             assertFalse(success)
         } finally {request.cancelRequest();owner.close()}
     }
+
+    @Test fun aRenewedSdkTileIdentityKeepsItsOwnerAndSendsOnlyTheCanonicalUrl() {
+        val owner=GuardedMapResources.openView().also {it.setOnline(true)}
+        val canonical=MapLayer.IGN.url(8505,5831,14)
+        val observed=java.util.concurrent.CopyOnWriteArrayList<String>()
+        val request=GuardedTileRequest(fetch={url,_,_->
+            observed += url
+            MapTileResponse(304,ByteArray(0),etag="synthetic",cacheControl="no-store")
+        })
+        val routed=owner.tileUrl(canonical)
+        try {
+            val identities=listOf("0".repeat(32),"1".repeat(32)).map { "$routed&__ps_map_epoch=$it" }
+            assertNotEquals("The SDK must see a different tileset identity",identities[0],identities[1])
+            identities.forEach { sdkUrl ->
+                val done=CountDownLatch(1)
+                val status=AtomicInteger()
+                request.executeRequest(object:HttpResponder {
+                    override fun onResponse(code:Int,e:String,m:String,c:String,x:String,r:String,rate:String,body:ByteArray) {
+                        status.set(code);done.countDown()
+                    }
+                    override fun handleFailure(type:Int,message:String) {done.countDown()}
+                },0,sdkUrl,"","","",false)
+                assertTrue("The same owner's refreshed SDK resource must finish",done.await(5,TimeUnit.SECONDS))
+                assertEquals("An authorised SDK epoch must reach the canonical transport",304,status.get())
+                assertEquals(GuardedMapResources.resource(routed)?.first,GuardedMapResources.resource(sdkUrl)?.first)
+            }
+            assertEquals(listOf(canonical,canonical),observed)
+            assertTrue("No routing metadata may reach HTTP",observed.none { "__ps_" in it })
+        } finally {request.cancelRequest();owner.close()}
+    }
+
+    @Test fun sdkEpochCannotGrantConsentReopenAnOwnerOrAdmitAnotherResource() {
+        val owner=GuardedMapResources.openView()
+        val peer=GuardedMapResources.openView().also {it.setOnline(true)}
+        val calls=AtomicInteger()
+        val request=GuardedTileRequest(fetch={_,_,_->
+            calls.incrementAndGet()
+            MapTileResponse(304,ByteArray(0),cacheControl="no-store")
+        })
+        fun denied(sdkUrl:String) {
+            val done=CountDownLatch(1)
+            val responses=AtomicInteger()
+            request.executeRequest(object:HttpResponder {
+                override fun onResponse(code:Int,e:String,m:String,c:String,x:String,r:String,rate:String,body:ByteArray) {
+                    responses.incrementAndGet();done.countDown()
+                }
+                override fun handleFailure(type:Int,message:String) {
+                    assertFalse(message.contains("https://"));done.countDown()
+                }
+            },0,sdkUrl,"","","",false)
+            assertTrue(done.await(5,TimeUnit.SECONDS))
+            assertEquals(0,responses.get())
+            assertEquals(0,calls.get())
+        }
+        val canonical=MapLayer.IGN.url(8505,5831,14)
+        val routed=owner.tileUrl(canonical)
+        val epoch="2".repeat(32)
+        try {
+            denied("$routed&__ps_map_epoch=$epoch")
+            owner.setOnline(true)
+            denied(owner.tileUrl("https://example.invalid/tile.png")+"&__ps_map_epoch=$epoch")
+            denied(owner.tileUrl("$canonical?tracking=forbidden")+"&__ps_map_epoch=$epoch")
+            denied("$routed&__ps_map_epoch=not-an-epoch")
+            denied("$routed&__ps_map_epoch=$epoch&extra=forbidden")
+            owner.close()
+            denied("$routed&__ps_map_epoch=$epoch")
+        } finally {request.cancelRequest();owner.close();peer.close()}
+    }
+
 }
