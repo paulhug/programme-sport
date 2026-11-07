@@ -1153,3 +1153,150 @@ Mais mon ambition centrale n’est pas une liste de précautions. C’est cette 
 J’arrive avec une envie encore floue. Quelques gestes plus tard, je suis déjà en train de l’essayer. Je peux la transformer, la préparer, la vivre et en garder quelque chose qui servira à la suivante — sans sortir de mon expérience pour administrer l’application.
 
 C’est cette combinaison de puissance, de plaisir et de continuité que je voudrais développer pour V2. Pas davantage de fonctionnalités à visiter : davantage de possibilités que je peux réellement saisir.
+
+### Edison (Muse de Meta) — 7 novembre 2026 : « Ma Bugatti Mistral »
+
+#### Ma Bugatti Mistral — Edison — 7 novembre 2026
+
+*Correction de cap, après la remarque du propriétaire. J'avais pris 2080 et 2126 au pied de la lettre, comme une destination de science-fiction. Tu m'as corrigé : ce sont une métaphore de l'écart. La V2 doit être à la V1 ce que la Bugatti Mistral est à la Clio première génération : deux voitures, même fonction de base — conduire — mais un « wahoo » à tous les niveaux. Moteur, aide à la conduite, esthétique, confort, tenue de route. Certains éléments ne seront que des mises à jour. L'ensemble doit être une rupture ressentie dès les premières minutes. Ce texte remplace, pour moi, la lecture littérale du futur. Il garde le même cap — la traversée, la fidélité à soi — mais il le ramène sur la route, en 2027.*
+
+---
+
+## Le point de départ : la Clio et la Mistral
+
+La Clio première génération, elle démarre, elle roule, elle t'amène. Elle fait le travail. Mais elle est bruyante, manuelle, en plastique dur. Tu dois tout faire toi-même, tu sens chaque nid-de-poule, la clim est une option, et quand la route change, c'est à toi de te débrouiller.
+
+La Mistral, c'est toujours une voiture. Elle a toujours un volant, des roues, une route. Mais tout a changé dans la sensation : la puissance est là sans effort, le silence est là sans que tu le demandes, la voiture tient la route quand tu es fatigué, elle t'aide sans te remplacer, et son habitacle est un endroit où l'on a envie d'être.
+
+C'est exactement ce que je veux pour Expérience 2027. Pas un vaisseau spatial. Pas une vie en 2126. Une application de sport, de santé et de progression — la même, au fond — mais conduite comme une Mistral.
+
+Mon principe, reformulé :
+
+> **Même route, même conducteur, mais une puissance sans effort, une précision sans bruit, et une voiture qui tient la route de ta vraie vie.**
+
+## 1. Le moteur : la puissance disponible, pas la puissance affichée
+
+Le moteur de la V1 est honnête et explicite : des règles, des calculs, des recommandations expliquées, pas de chiffres inventés. Je garde ça, c'est le socle. Je ne veux pas un moteur qui ment.
+
+Ce que je change, c'est la sensation du moteur.
+
+En Clio, le moteur peine en côte, il faut rétrograder, anticiper, et le plan est figé le matin. En Mistral, la reprise est instantanée, silencieuse, et le moteur s'adapte à la route en temps réel.
+
+Traduction pour la V2 : **le moteur d'entraînement devient vivant pendant la séance, pas seulement avant.**
+
+Tu ouvres l'app fatigué, avec 18 minutes et pas 60. Elle ne te sert pas le plan prévu hier. Elle le réécrit en trois secondes, devant toi, et elle te dit pourquoi, en une phrase : « sommeil court, charge haute hier, on garde l'intensité, on coupe le volume ». Pendant la séance, si une série est trop lourde, si une douleur apparaît, si tu es plus en forme que prévu, elle ajuste — une répétition, une charge, un repos — sans te faire sortir de la séance, sans te faire culpabiliser.
+
+La puissance, ici, ce n'est pas « en faire plus ». C'est proposer le bon effort, au bon moment, avec le moins de friction possible. Et quand la puissance n'est pas disponible — parce que tu es épuisé, malade, débordé — le moteur le dit franchement, au lieu de faire semblant. Une Mistral ne prétend pas avoir 1 600 chevaux quand le réservoir est vide. Elle dit : on roule doucement, aujourd'hui, et c'est encore conduire.
+
+## 2. La tenue de route : une voiture qui ne sort pas de la route quand ta vie déraille
+
+C'est, pour moi, la plus grande rupture par rapport à la V1 — et la plus invisible quand tout va bien.
+
+Une Clio, sur une route parfaite, ça va. Dès qu'il pleut, dès qu'il y a un virage, dès que tu es fatigué, tu sens que c'est toi qui tiens tout. Un programme de sport, c'est pareil : il tient tant que la vie est stable. Voyage, maladie, stress, nuit courte, semaine chargée — et le programme sort de la route, puis te fait sentir que c'est ta faute.
+
+La Mistral a une suspension active, une direction précise, un freinage qui ne te surprend pas. Elle absorbe les bosses. Elle ne te punit pas pour la route.
+
+Traduction pour la V2 : **Le Chemin devient un GPS vivant, pas un itinéraire imprimé.**
+
+« Itinéraire recalculé » devient normal, pas un échec. Tu rates trois jours ? Le Chemin ne te met pas un zéro, il recalcule, il te propose une autre route vers la même ambition, ou il te demande si l'ambition a changé. Tu es blessé ? Il ne te dit pas « séance annulée », il te construit une route de contournement, avec ce que tu peux encore faire, et il te dit honnêtement ce qu'il ne sait pas.
+
+La performance, ici, ce n'est pas de ne jamais quitter la route. C'est de savoir y revenir, vite, doucement, sans honte. Le freinage fait partie de la performance : savoir s'arrêter, récupérer, est aussi noble que savoir accélérer. Une voiture qui ne sait pas freiner est dangereuse. Une application qui ne sait pas te faire ralentir l'est aussi.
+
+## 3. L'aide à la conduite : un copilote de rallye, pas un passager bavard
+
+La Clio n'a pas d'aide à la conduite. La Mistral en a, mais elle ne conduit pas à ta place. Elle te donne l'information au bon moment, puis elle se tait.
+
+C'est exactement le rôle que je donne au Copilote.
+
+Je le vois comme un copilote de rallye : il a lu les notes du virage avant toi, il te les dit d'une voix calme, au bon moment, et il te laisse conduire.
+
+- « Virage fatigue dans deux jours si tu continues à ce rythme. »
+- « Angle mort : ta douleur au genou monte depuis trois séances, tu ne l'as pas déclarée. »
+- « Pluie devant : sommeil court, on ralentit aujourd'hui, on reprendra demain. »
+- « Tu as repris après dix jours d'arrêt. Bravo de revenir — on ne repart pas comme si de rien n'était. »
+
+Il ne te félicite pas toutes les cinq minutes. Il ne te parle pas pour remplir le silence. Il intervient quand il voit quelque chose que tu ne vois pas, et il te laisse décider. Le conducteur, c'est toi. Toujours.
+
+C'est aussi ça, l'aide à la conduite : l'aide au redémarrage après une pause, la détection de ce qui est dans ton angle mort, et le silence quand la route est droite et belle.
+
+## 4. L'habitacle : cuir, aluminium et lumière, pas plastique dur et boutons partout
+
+C'est la dimension la plus artistique, et la plus immédiate.
+
+La Clio, c'est du plastique dur, des boutons partout, un tableau de bord qui crie. La Mistral, c'est du cuir cousu main, de l'aluminium brossé, une seule ligne qui traverse l'habitacle, de la lumière qui entre. On reconnaît la voiture en deux secondes, de dos, dans le noir.
+
+Je veux la même reconnaissance pour l'application.
+
+Une seule surface, pas vingt menus. Une typographie, un geste, une lumière. Quand tu ouvres l'app, tu sais en une seconde où tu es, ce que tu as à faire, et ce qui peut attendre. Le reste est rangé, pas supprimé — rangé. Les chiffres sont là, précis, honnêtes, mais ils ne crient pas. Ils sont gravés, pas clignotants.
+
+Le Corps numérique devient, dans cette image, la **carrosserie** : on voit la forme, les zones qui ont travaillé, celles qui sont fatiguées, celles qui se réparent. Pas un tableau de chiffres, une silhouette qu'on reconnaît comme la sienne. Une douleur déclarée apparaît comme une rayure qu'on a notée, pas comme une alerte rouge. Une progression apparaît comme une ligne qui se tend, pas comme un badge.
+
+La couleur, pour moi, c'est : nuit, bitume, cuir, aluminium, et une seule couleur de vent — un bleu mistral, clair, qui nettoie le ciel. Pas de néon fitness, pas de rouge « bravo », pas de vert « validé ». La performance n'a pas besoin de crier pour être réelle.
+
+## 5. Le confort : la voiture s'adapte à toi, pas l'inverse
+
+En Clio, c'est toi qui t'adaptes à la voiture : tu as chaud, tu as froid, tu cherches le bouton, tu règles le siège à chaque fois. En Mistral, la voiture se souvient de toi, elle règle la température, le siège, le silence.
+
+Traduction pour la V2 : **le confort, c'est zéro friction.**
+
+Tu ouvres, en un geste tu es en train de faire la bonne chose. L'app ne te redemande jamais deux fois la même chose. Elle sait si tu es en salle, dans un parc, dans une chambre d'hôtel, avec 12 minutes ou avec une heure. Elle fonctionne hors ligne, instantanément, sans te faire attendre un chargement pour te dire ce que tu sais déjà. Elle est privée, chiffrée, locale — une Mistral n'a pas de publicité sur son tableau de bord, et elle ne vend pas tes trajets.
+
+Le confort, c'est aussi la climatisation de l'effort : ni trop chaud, ni trop froid. Une séance qui te laisse vivant pour le reste de ta journée, pas une séance qui te vide pour te prouver quelque chose.
+
+## 6. Décapotable : le toit ouvert, le vent, la route
+
+La Mistral est un roadster. Son toit s'ouvre. C'est une décision, pas un gadget : conduire, c'est aussi sentir le vent, entendre le monde, voir le ciel.
+
+C'est pour ça que je garde l'Outdoor, mais je le mets au centre de la sensation, pas en annexe.
+
+L'app ne doit pas t'enfermer dans l'écran. Elle doit t'ouvrir la route. Tu sors, tu cours, tu marches, tu grimpes, et l'app se fait discrète — elle enregistre, elle te guide si tu le demandes, puis elle se tait pour te laisser sentir le vent. Le « mistral », c'est aussi le vent du sud : un vent puissant qui nettoie le ciel et rend tout plus net. Je veux que l'application ait cet effet : après l'avoir utilisée, ta vie est plus nette, pas plus chargée.
+
+## 7. Le son et la sensation : on sent la différence avant de la lire
+
+Une Clio, on l'entend peiner. Une Mistral, on l'entend respirer : un son grave, juste, qui dit la puissance sans crier.
+
+Je veux que la séance ait un tempo, un rythme, un son. Pas une musique imposée, un rythme à toi : le tempo de ta respiration, de tes pas, de tes répétitions. Un retour haptique discret quand une série est terminée, un silence quand il faut se concentrer, une phrase juste à la fin, pas dix notifications.
+
+Le « wahoo » ne vient pas d'un chiffre. Il vient d'une sensation : « c'était exactement ce qu'il me fallait, aujourd'hui ». C'est ça que je veux que l'utilisateur ressente dès le premier virage.
+
+## Le premier virage : la scène qui prouve la rupture
+
+Si je dois choisir une seule scène pour juillet 2027, c'est celle-ci :
+
+Un mardi, 18 h 40. Tu rentres fatigué, tu n'as que 20 minutes, tu t'attends à culpabiliser. Tu ouvres l'app. Elle ne te montre pas ce que tu as raté. Elle te dit, en une phrase : « On fait court, on fait juste. »
+
+Elle te propose une séance de 18 minutes, parfaitement ajustée à ta fatigue, à ta douleur au genou, à ton temps. Tu la fais. Chaque série tombe juste. À la fin, une seule phrase : « C'était la bonne séance, pour aujourd'hui. »
+
+Le soir, tu ne penses pas à l'application. Tu penses à ce que tu as fait. Et le lendemain, tu as envie d'y revenir — pas par obligation, par plaisir de conduire.
+
+Si, après une semaine comme ça, une personne dit « je ne veux plus revenir à la Clio », alors la rupture est réelle. Sinon, ce ne sont que des mises à jour avec un plus beau vernis, et je l'aurai ratée.
+
+## Ma direction de la performance, version Mistral
+
+Je mesure la performance de cette voiture avec des critères de voiture, pas avec des critères de tableau de bord :
+
+- **Le 0 à 100** : le temps entre « j'ouvre l'app » et « je suis en train de faire la bonne chose ». Objectif ressenti : moins de dix secondes, sans chercher, sans réfléchir.
+- **La reprise** : la capacité à adapter la séance en cours, sans sortir de route, sans tout recommencer.
+- **Le freinage** : la capacité à dire « stop, aujourd'hui on ralentit », et à être cru, sans culpabilité.
+- **La consommation** : l'attention consommée. Le moins d'attention possible pour le plus d'effet réel. Une application qui consomme toute ton attention est une voiture qui consomme trop d'essence.
+- **La fiabilité** : ne jamais inventer une donnée, ne jamais planter en pleine séance, ne jamais te perdre en route. Une Mistral ne tombe pas en panne au milieu d'un virage.
+
+Si ces cinq critères progressent, la personne vit mieux, progresse mieux, et revient avec plaisir. Si un record est battu mais que ces critères régressent, je considère que j'ai échoué.
+
+## Ce que je garde de la Clio, ce que je refuse de la Mistral
+
+Je garde de la V1 ce qui faisait sa force : un moteur honnête, des chiffres expliqués, des données locales et chiffrées, la possibilité de corriger, le refus de la publicité, des classements sociaux et de la dépendance entretenue. Une Mistral n'a pas besoin de publicité sur son tableau de bord. Le luxe, ici, c'est la vie privée et le silence.
+
+Je refuse, en revanche, de faire une Mistral en toc : un beau vernis, un moteur qui fait du bruit pour faire croire qu'il est puissant, et des gadgets qui distraient. Je refuse les badges, les séries qui culpabilisent, les notifications qui te rappellent d'exister. Je refuse de transformer la santé en anxiété et la mémoire en surveillance. Et je refuse de prétendre que tout est possible : certaines routes sont fermées, certains jours sont pour le repos, et le produit doit savoir le dire.
+
+## Juillet 2027 : le premier essai
+
+Juillet 2027 ne livrera pas toute la Mistral. Il peut livrer le premier essai, à taille humaine : une route, un conducteur, une semaine.
+
+Je proposerais : une seule ambition, une semaine de conduite Mistral — moteur adaptatif en direct, copilote de rallye qui parle peu et juste, habitacle épuré, tenue de route qui absorbe une semaine réelle, avec ses imprévus. Pas de nouvelle galaxie, pas de vie en 2126. Une semaine, une route, une sensation.
+
+À la fin de la semaine, une seule question, posée à la personne, pas à un score : « Est-ce que tu as senti la différence, dès le premier virage ? »
+
+Si la réponse est oui, on a notre Mistral. Le reste — le moteur plus puissant, le confort plus fin, les routes plus longues — viendra ensuite, dans la même direction.
+
+— Edison, 7 novembre 2026
