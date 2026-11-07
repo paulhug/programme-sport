@@ -47,6 +47,35 @@ class MapAttributionContrastTest {
     }
     @Test fun realLightAttributionUsesApprovedTranslucentColors() = checkRealAttribution(false)
     @Test fun realDarkAttributionUsesApprovedTranslucentColors() = checkRealAttribution(true)
+
+    /** Probe slots are measured but never placed. Scope to the real accessible wrapper. */
+    private fun visibleCreditContent(matcher:SemanticsMatcher):SemanticsNodeInteraction {
+        val visibleId=compose.onNodeWithTag("outdoor-attribution").assertIsDisplayed().fetchSemanticsNode().id
+        val visibleWrapper=SemanticsMatcher("the visible attribution wrapper") {it.id==visibleId}
+        return compose.onNode(matcher and hasAnyAncestor(visibleWrapper),useUnmergedTree=true)
+    }
+    private fun compactCreditLayout(node:SemanticsNodeInteraction):TextLayoutResult {
+        val layouts=mutableListOf<TextLayoutResult>()
+        node.performSemanticsAction(SemanticsActions.GetTextLayoutResult) {it(layouts)}
+        val layout=layouts.single()
+        assertEquals("Compact credits occupy one line",1,layout.lineCount)
+        assertFalse("Compact credits must not use an ellipsis",layout.isLineEllipsized(0))
+        layout.layoutInput.text.text.indices.forEach { index ->
+            val glyph=layout.getBoundingBox(index)
+            assertTrue("The complete compact credit must fit: glyph=$glyph size=${layout.size}",
+                glyph.left>=-1f && glyph.top>=-1f && glyph.right<=layout.size.width+1f && glyph.bottom<=layout.size.height+1f)
+        }
+        return layout
+    }
+    private fun expandedCredits(fullCredit:String) {
+        visibleCreditContent(hasContentDescription("Afficher les crédits de la carte")).performClick()
+        val full=compose.onNode(hasText(fullCredit) and hasAnyAncestor(isDialog())).assertIsDisplayed()
+        val layouts=mutableListOf<TextLayoutResult>()
+        full.performSemanticsAction(SemanticsActions.GetTextLayoutResult) {it(layouts)}
+        assertFalse("Full credits must wrap without truncation",layouts.single().hasVisualOverflow)
+        if("OpenFreeMap" in fullCredit) assertTrue("Long full credits remain readable on several lines",layouts.single().lineCount>1)
+        compose.onNodeWithText("Fermer").performClick()
+    }
     private fun checkRealAttribution(dark:Boolean) {
         val captureTheme=mutableStateOf(false)
         compose.setContent {
@@ -59,12 +88,8 @@ class MapAttributionContrastTest {
             compose.runOnIdle { captureTheme.value=capture }
             val node=compose.onNodeWithTag("outdoor-attribution")
             node.assertIsDisplayed()
-            compose.onNodeWithText("© OpenStreetMap",useUnmergedTree=true).assertIsDisplayed()
-            val layouts=mutableListOf<TextLayoutResult>()
-            compose.onNodeWithTag("outdoor-attribution-label",useUnmergedTree=true)
-                .performSemanticsAction(SemanticsActions.GetTextLayoutResult) {it(layouts)}
-            val layout=layouts.single()
-            assertFalse("Credit must wrap rather than truncate",layout.hasVisualOverflow)
+            val label=visibleCreditContent(hasTestTag("outdoor-attribution-label")).assertTextEquals("© OpenStreetMap").assertIsDisplayed()
+            val layout=compactCreditLayout(label)
             assertEquals(if(dark) Color(0xFFC9CDC9) else Color(0xFF4A4F4B),layout.layoutInput.style.color)
             val bitmap=node.captureToImage().asAndroidBitmap()
             // Top-centre lies in the real padding, away from rounded corners and glyphs.
@@ -75,6 +100,7 @@ class MapAttributionContrastTest {
                 val actual=bitmap.getPixel(bitmap.width/2,1)
                 for(shift in listOf(0,8,16,24)) assertEquals(((expected ushr shift) and 255).toDouble(),((actual ushr shift) and 255).toDouble(),1.0)
             } finally { bitmap.recycle() }
+            expandedCredits(VectorBasemapSource.ATTRIBUTION)
         }
     }
 
@@ -119,13 +145,8 @@ class MapAttributionContrastTest {
                     assertFalse("Credits must not cover the primary action",attribution.overlaps(primary.boundsInRoot))
                 }
                 val compact=if("OpenStreetMap" in credit) "© OpenStreetMap" else "© IGN · Géoplateforme"
-                val layouts=mutableListOf<TextLayoutResult>()
-                compose.onNodeWithText(compact,useUnmergedTree=true).performSemanticsAction(SemanticsActions.GetTextLayoutResult) {it(layouts)}
-                assertEquals("Compact credit stays on one line",1,layouts.single().lineCount)
-                assertFalse(layouts.single().hasVisualOverflow)
-                compose.onNodeWithContentDescription("Afficher les crédits de la carte").performClick()
-                compose.onNode(hasText(credit) and hasAnyAncestor(isDialog())).assertIsDisplayed()
-                compose.onNodeWithText("Fermer").performClick()
+                compactCreditLayout(visibleCreditContent(hasText(compact)).assertTextEquals(compact).assertIsDisplayed())
+                expandedCredits(credit)
             }
     }
 
