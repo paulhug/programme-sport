@@ -25,7 +25,7 @@ Les 16 guides admis, dans `exercise-visual-2027/src/main/resources/guides/`, ave
 ## L'ordre des exercices
 1. **Lot 1 — corriger les refusés**, avec leur défaut écrit dans `docs/evidence/guides-reserve-claude-20261107/VERDICT-CLAUDE.md` : `bear_crawl`, `hanging_knee`, `dead_hang`, `dips`, `bulgarian_split`.
 2. **Lot 2** : `sled_pull`, `sled_push`, `strict_press`, `goblet_squat` (talons décollés : pivot sur l'avant-pied, pas sur l'orteil).
-3. **Lots suivants** : les exercices les plus fréquents dans les séances proposées par l'application, 5 par lot. Claude te donne la liste de chaque lot.
+3. **Lots suivants** : choisis toi-même, 5 par lot, les exercices **les plus fréquents** dans les modèles de séances du pack de contenu (`content`). Note dans le lot comment tu les as choisis.
 
 ## Comment produire et vérifier (commandes exactes)
 ```bash
@@ -41,7 +41,10 @@ ONLY=exercise-visual-2027 tools/v2/harness.sh test   # tests d'admission, dont E
 2. Une **planche PNG** de toutes les étapes en clair, et une en sombre, dans `programme-sport-v2/illustrations/lot-N/<id>-clair.png` et `-sombre.png`.
 3. Les **tests d'admission verts**, avec la sortie de la commande.
 
-## Ce que Claude vérifie sur les images
+## Travail autonome : tu ne sollicites pas Claude
+Claude est réservé à la V1 jusqu'à sa livraison. **Tu travailles seul, lot après lot, sans demander de validation.** Tu te contrôles toi-même avec la grille ci-dessous, puis tu passes au lot suivant. Claude relira **en une seule fois**, plus tard, tout ce qui sera accumulé. Pose une question seulement si tu es **bloqué**, en une ligne, dans `programme-sport-v2/illustrations/QUESTIONS.md`, et continue sur un autre exercice en attendant.
+
+## Ta grille de contrôle (à appliquer à chaque exercice, c'est aussi celle de Claude)
 - La position est **anatomiquement juste** à chaque étape : appuis, angles, alignement.
 - Le mouvement **progresse** d'une étape à l'autre (pas trois images identiques, sauf pour un maintien).
 - Le matériel est le bon, à la bonne place, **dans le cadre**.
@@ -54,5 +57,13 @@ ONLY=exercise-visual-2027 tools/v2/harness.sh test   # tests d'admission, dont E
 - Inventer une variante, un matériel ou une charge.
 - Retoucher un guide déjà admis en V1.
 
-## Règle de refus
-Un guide refusé se corrige **une fois**. S'il est encore faux, il passe à la fin de la liste, et on continue.
+## Auto-contrôle avant de passer au suivant
+Pour chaque exercice, ajoute à la fin du lot une ligne `id · étapes · tests ✔ · grille ✔ (5/5)`. Si un critère de la grille échoue et que tu ne sais pas le corriger en deux essais, marque l'exercice **« à revoir »** avec la raison en une ligne, et passe au suivant. On n'insiste pas.
+
+Compare toujours ta planche à celle d'un **guide admis du même type** : même échelle, même cadrage, même style.
+
+## Suivi
+Tiens à jour `programme-sport-v2/illustrations/ETAT.md` : un tableau `exercice · lot · statut (fait / à revoir) · commit`. C'est le seul rapport demandé.
+
+## Relecture par Claude
+Plus tard, en un seul passage sur `ETAT.md` et les planches. Un guide refusé à ce moment se corrige **une fois** ; s'il est encore faux, il reste pour plus tard.
