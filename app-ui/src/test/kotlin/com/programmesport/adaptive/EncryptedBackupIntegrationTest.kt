@@ -101,8 +101,13 @@ class EncryptedBackupIntegrationTest {
         compose.onNodeWithText("Mot de passe").performTextReplacement("Un mot de passe incorrect")
         compose.onNodeWithText("Déchiffrer et vérifier").performClick()
         idle(model)
-        compose.onNode(hasText(EncryptedBackup.FAILURE) and hasAnyAncestor(isDialog()))
-            .assertIsDisplayed()
+        try {
+            compose.onNode(hasText(EncryptedBackup.FAILURE) and hasAnyAncestor(isDialog()))
+                .assertIsDisplayed()
+        } catch (failure: AssertionError) {
+            throw AssertionError("Restore refusal visibility: busy=${model.busy.value}, error=${model.backupImportError.value}\n" +
+                compose.onAllNodes(isRoot(), useUnmergedTree = true).printToString(maxDepth = 30), failure)
+        }
         compose.onNodeWithText("Mot de passe").assertTextContains("Un mot de passe incorrect")
         compose.onAllNodesWithText("Saisis au moins 12 caractères.").assertCountEquals(0)
         assertNull(model.prepared.value)
