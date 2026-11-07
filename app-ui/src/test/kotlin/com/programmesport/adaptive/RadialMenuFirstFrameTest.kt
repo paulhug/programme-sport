@@ -58,15 +58,21 @@ class RadialMenuFirstFrameTest {
             val firstFrame = compose.onNodeWithTag("orb-radial").captureToImage()
             assertTrue(firstFrame.width > 0 && firstFrame.height > 0)
             assertTrue(picked.isEmpty())
+            // Only the zero-radius frame needs a frozen clock. Later profiles must finish
+            // recomposition, layout and pointer-input attachment before receiving real touches.
+            compose.mainClock.autoAdvance = true
             for (theme in listOf(false, true)) for (scale in listOf(1f, 2f)) {
                 compose.runOnIdle { dark = theme; fontScale = scale }
-                compose.mainClock.advanceTimeBy(1_000)
+                compose.waitForIdle()
                 val menu = compose.onNodeWithTag("orb-radial").fetchSemanticsNode().boundsInRoot
                 val bounds = actions.map { action ->
                     val label = compose.onNodeWithText(action.labelFr, useUnmergedTree = true).assertIsDisplayed()
                     val layouts = mutableListOf<TextLayoutResult>()
                     label.performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
                     assertTrue("Missing text layout for ${action.tag}", layouts.isNotEmpty())
+                    layouts.forEach { layout ->
+                        assertEquals("Actual font scale for ${action.tag}, dark=$theme", scale, layout.layoutInput.density.fontScale, 0f)
+                    }
                     assertFalse("Truncated ${action.labelFr}, dark=$theme scale=$scale", layouts.any { it.hasVisualOverflow })
                     val rect = compose.onNodeWithTag("orb-quick-${action.tag}").assertIsDisplayed().fetchSemanticsNode().boundsInRoot
                     assertTrue("Action outside menu: ${action.tag}, dark=$theme scale=$scale",
