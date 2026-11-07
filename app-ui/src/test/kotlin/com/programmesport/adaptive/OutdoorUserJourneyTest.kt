@@ -6,8 +6,13 @@ import android.location.Location
 import android.location.LocationManager
 import android.os.Looper
 import android.os.SystemClock
+import android.view.ViewGroup
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.core.graphics.Insets
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
 import androidx.test.core.app.ApplicationProvider
@@ -53,6 +58,39 @@ class OutdoorUserJourneyTest {
             gps.getLocationUpdateListeners(LocationManager.GPS_PROVIDER).size +
             "; samples=${runtime.state.value.samples}; rejected=${runtime.state.value.rejected}; position=${runtime.position.value}", condition())
     }
+    /** Samsung's three-button navigation occupies real window space (physical RED on 1080×2400).
+     * Robolectric has no SystemUI overlay: dispatch the platform navigation-bar resource as an
+     * Android inset and verify the full control rectangles, not merely their semantic clicks.
+     */
+    private fun applyThreeButtonNavigationInsets(): Int {
+        val resources = compose.activity.resources
+        val navigationHeight = resources.getIdentifier("navigation_bar_height", "dimen", "android")
+        val bottom = resources.getDimensionPixelSize(navigationHeight)
+        assertTrue("The three-button navigation resource must occupy window space", bottom > 0)
+        compose.runOnIdle {
+            WindowCompat.setDecorFitsSystemWindows(compose.activity.window, false)
+            val content = compose.activity.findViewById<ViewGroup>(android.R.id.content)
+            val insets = WindowInsetsCompat.Builder()
+                .setInsets(WindowInsetsCompat.Type.navigationBars(), Insets.of(0, 0, 0, bottom))
+                .setVisible(WindowInsetsCompat.Type.navigationBars(), true)
+                .build()
+            ViewCompat.dispatchApplyWindowInsets(content.getChildAt(0), insets)
+        }
+        compose.waitForIdle()
+        return bottom
+    }
+
+    private fun commandAboveSystemNavigation(tag: String, navigationBottom: Int): SemanticsNodeInteraction {
+        val node = compose.onNodeWithTag(tag).assertIsDisplayed()
+        val bounds = node.getUnclippedBoundsInRoot()
+        val window = compose.onRoot().getUnclippedBoundsInRoot()
+        val safeBottom = window.bottom.value - navigationBottom / compose.activity.resources.displayMetrics.density
+        assertTrue("$tag overlaps system navigation: bounds=$bounds, window=$window, navigationBottomPx=$navigationBottom",
+            bounds.bottom.value <= safeBottom && bounds.top >= window.top &&
+                bounds.left >= window.left && bounds.right <= window.right)
+        return node
+    }
+
     private fun serviceIntent(action: String): Intent {
         val intent = requireNotNull(shadowOf(app).nextStartedService)
         assertEquals(OutdoorRecordingService::class.java.name, intent.component!!.className)
@@ -152,7 +190,10 @@ class OutdoorUserJourneyTest {
             tap("recording-start")
             await("outing")
             assertEquals(id, runtime.state.value.metadata!!.id)
-            tap("outing-command-PAUSE")
+            val navigationBottom = applyThreeButtonNavigationInsets()
+            commandAboveSystemNavigation("outing-command-FINISH", navigationBottom)
+            commandAboveSystemNavigation("outing-command-PAUSE", navigationBottom)
+                .performTouchInput { click(center) }
             service.onStartCommand(serviceIntent(OutdoorRecordingService.PAUSE), 0, 2)
             pump { runtime.state.value.phase == OutdoorRecordingPhase.PAUSED }
             assertTrue(gps.getLocationUpdateListeners(LocationManager.GPS_PROVIDER).isEmpty())
@@ -188,7 +229,9 @@ class OutdoorUserJourneyTest {
             assertEquals(id, runtime.state.value.metadata!!.id)
             emit(45.0004)
             val lastOwner = gps.getLocationUpdateListeners(LocationManager.GPS_PROVIDER).single()
-            tap("outing-command-FINISH"); tap("outing-command-confirm")
+            commandAboveSystemNavigation("outing-command-FINISH", navigationBottom)
+                .performTouchInput { click(center) }
+            tap("outing-command-confirm")
             service.onStartCommand(serviceIntent(OutdoorRecordingService.STOP), 0, 5)
             pump { runtime.state.value.phase == OutdoorRecordingPhase.FINISHED }
             assertFalse(app.outdoorGuidance.state.value.active)
