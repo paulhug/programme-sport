@@ -1,0 +1,184 @@
+# Méthodes du jumeau physiologique — `physiology-v2`
+
+*Chaque méthode est sourcée, avec ses paramètres et ses limites connues. Les règles
+marquées « règle du prototype » sont des choix prudents qui encadrent l'application des
+méthodes sourcées ; elles ne sont jamais présentées comme des publications.*
+
+## 1. Charge interne d'une séance — sRPE
+
+**Formule.** `charge (UA) = durée de la séance (minutes) × effort ressenti (RPE 0–10)`.
+
+- Durée retenue : la durée d'effort mesurée si la source l'atteste (`activeDuration`),
+  sinon la durée déclarée de la séance. Si aucune des deux n'existe : charge inconnue.
+- Effort ressenti : le RPE déclaré pour la séance (échelle 0–10 de l'application).
+  Si absent : charge inconnue. Jamais estimé depuis les RPE de séries.
+
+**Source.** Foster, C., et al. (2001). « A new approach to monitoring exercise
+training ». *Journal of Strength and Conditioning Research*, 15(1), 109–115. La méthode
+sRPE (durée × RPE) y est proposée comme mesure de charge interne ; elle est corrélée aux
+méthodes objectives (fréquence cardiaque, VO₂) quand celles-ci sont disponibles.
+
+**Limites connues.**
+- Subjective : le RPE varie avec l'humeur, la familiarité avec l'échelle. Foster
+  recommande un relevé ~30 minutes après la séance.
+- La validité suppose un RPE cohérent dans le temps pour une même personne.
+- Une séance sans RPE n'est jamais estimée : sa charge est inconnue, et l'incertitude
+  de la journée le mentionne.
+
+**Méthode écartée : TRIMP (Banister).** Le TRIMP
+(`durée × ΔFC × 0,64·e^(1,92·ΔFC)`, pondéré par le sexe) exige la fréquence cardiaque
+moyenne de la séance, la FC max et la FC de repos personnelles et le sexe. Le journal
+actuel ne contient ni FC max, ni FC de repos déclarées, ni sexe : le TRIMP serait
+toujours inconnu. Mélanger sRPE et TRIMP dans une même série rendrait en outre les
+valeurs non comparables. Source du modèle : Morton, R. H., Fitz-Clarke, J. R., &
+Banister, E. W. (1990). « Modeling human performance in running ». *Journal of Applied
+Physiology*, 69(3), 1171–1177.
+
+**Bornes d'admission (règle du prototype).** RPE ∈ [0, 10] ; durée ∈ ]0, 24 h]. Une
+valeur hors bornes est écartée (comptée comme « valeur écartée », jamais remplacée).
+Seules les séances réalisées comptent (terminées ou partielles) ; les séances planifiées,
+proposées, annulées ou abandonnées sont exclues de la charge.
+
+## 2. Forme, fatigue et équilibre — EWMA aiguë / chronique
+
+**Modèle.** Modèle impulsion-réponse : chaque journée de charge est une impulsion, la
+réponse décroît exponentiellement. Implémentation en moyenne mobile pondérée
+exponentiellement (EWMA), calculée jour par jour jusqu'à la veille du jour évalué :
+
+```
+ewma(jour) = λ · charge(jour) + (1 − λ) · ewma(veille)     ewma(premier jour) = charge(premier jour)
+λ_aigu    = 2 / (7 + 1)  = 0,25        (constante 7 jours)
+λ_chronique = 2 / (42 + 1) ≈ 0,0465    (constante 42 jours)
+```
+
+- **Forme** = EWMA chronique (42 jours), en UA. C'est le niveau habituel de charge.
+- **Fatigue** = EWMA aiguë (7 jours), en UA. C'est la charge récente.
+- **Équilibre** = fatigue − forme, en UA, et en relatif : `fatigue / forme − 1`.
+
+**Sources.**
+- Implémentation EWMA discrète et choix λ = 2/(N+1) : Murray, N. B., Gabbett, T. J.,
+  Townshend, A. D., & Blanch, P. (2017). « Calculating acute:chronic workload ratios
+  using exponentially weighted moving averages provides a more sensitive indicator of
+  injury likelihood than rolling averages ». *British Journal of Sports Medicine*,
+  51(9), 749–754.
+- Famille impulsion-réponse (fitness–fatigue) : Morton, Fitz-Clarke & Banister (1990),
+  op. cit.
+- Fenêtres aiguë/chronique et interprétation d'une montée rapide : Hulin, B. T., et al.
+  (2016). « Spikes in acute workload are associated with increased injury risk in elite
+  cricket fast bowlers ». *British Journal of Sports Medicine*, 50(16), 910–914 ;
+  Gabbett, T. J. (2016). « The training-injury prevention paradox: should athletes be
+  training smarter and harder? ». *British Journal of Sports Medicine*, 50(5), 273–280.
+- Présentation comme différence plutôt que comme ratio seul : Impellizzeri, F. M.,
+  Tenan, M. S., Kempton, T., & Novak, A. R. (2020). « Acute:chronic workload ratio:
+  conceptual issues and fundamental pitfalls ». *British Journal of Sports Medicine*,
+  54(15), 927–933.
+- Fenêtres 7 jours (aiguë) et 42 jours (chronique) : demandées par la mission
+  (PROMPT-GLM §5.2) ; la littérature citée utilise le plus souvent 7/28, l'EWMA à
+  constante 42 jours reste dans la même famille de modèles.
+
+**Limites connues.**
+- L'EWMA démarre biaisée vers la première valeur ; la forme n'est publiée que si la
+  première séance date d'au moins 28 jours et si au moins 5 séances à charge connue
+  existent dans la fenêtre des 42 jours (règle du prototype, alignée sur le minimum de
+  4 semaines d'historique recommandé par Gabbett 2016 avant d'interpréter un ratio).
+- Le ratio seul est trompeur à faible volume (Impellizzeri 2020) : l'équilibre relatif
+  n'est publié que si la forme dépasse 50 UA (règle du prototype).
+- Un jour sans séance compte comme charge 0 (repos au sens du journal). Une séance
+  présente mais à charge inconnue n'est ni 0 ni devinée : l'EWMA décroît ce jour-là
+  sans impulsion, et le jour est compté inconnu (confiance réduite).
+- Après plus de 28 jours sans aucune séance, la forme et la fatigue deviennent
+  inconnues : le signal de la dernière impulsion est éteint (demi-vie de l'EWMA 42
+  jours ≈ 29 jours). Entre 14 et 28 jours : confiance basse (règle du prototype).
+- Un trou de données (≥ 7 jours sans séance ni mesure Santé) dans la fenêtre des 42
+  jours ne bloque pas le calcul, mais dégrade la confiance et est cité dans les
+  raisons (règle du prototype : le moteur ne peut pas distinguer un repos réel de
+  données perdues).
+
+## 3. Récupération du jour — comparaison à la référence personnelle
+
+**Principe.** La fréquence cardiaque au repos (FCR) et la variabilité cardiaque
+(RMSSD) du matin sont comparées à la référence personnelle des 28 derniers jours
+(excluant le jour même), par score z ; le sommeil de la nuit (durée) est comparé à la
+référence des nuits des 28 derniers jours.
+
+**Sources.**
+- ln RMSSD et référence glissante (baseline roulante, idéalement ~4 semaines) :
+  Plews, D. J., Laursen, P. B., Stanley, J., Kilding, A. E., & Buchheit, M. (2013).
+  « Training adaptation and heart rate variability in elite endurance athletes:
+  opening the door to effective monitoring ». *Sports Medicine*, 43(9), 773–781.
+- Mesure matinale, régularité et effet des données manquantes : Plews, D. J.,
+  Laursen, P. B., Le Meur, Y., Hausswirth, C., Kilding, A. E., & Buchheit, M.
+  (2014). « Monitoring training with heart-rate-variability: how much compliance
+  is needed for valid assessment? ». *International Journal of Sports Physiology
+  and Performance*, 9(5), 783–790.
+- Durée de sommeil recommandée chez l'adulte (7 à 9 h) : Hirshkowitz, M., et al.
+  (2015). « National Sleep Foundation's sleep time duration recommendations:
+  methodology and results summary ». *Sleep Health*, 1(1), 40–43.
+
+**Paramètres (règles du prototype encadrant les sources).**
+- Référence : moyenne et écart-type des mesures des 28 jours précédant le jour
+  évalué ; exploitables à partir de 14 jours distincts de mesures, sinon inconnu.
+  (Plews 2013 recommande une moyenne glissante d'au moins une semaine, idéalement
+  quatre ; l'étude de compliance de Plews 2014 fixe la zone utile autour d'une
+  semaine de données.)
+- HRV transformée en ln(ms) avant la référence et le score z (Plews 2013).
+- Signaux : FCR z ≥ +1 défavorable, z ≤ −1 favorable ; RMSSD z ≤ −1 défavorable,
+  z ≥ +1 favorable ; |z| < 1 normal. Planchers de dispersion (anti division par
+  zéro) : 1 bpm pour la FCR, 0,1 en ln(ms) pour la RMSSD.
+- Sommeil : nuit défavorable si (durée < 7 h ET écart à la référence ≤ −30 min) ou
+  écart ≤ −60 min ; favorable si écart ≥ +45 min ; normale sinon. La borne de 7 h
+  vient de Hirshkowitz 2015 ; les écarts à la référence personnelle sont une règle du
+  prototype.
+- État du jour : *fatigué* si ≥ 2 signaux défavorables ; *frais* si ≥ 2 signaux
+  favorables et aucun défavorable ; *normal* si ≥ 2 signaux connus sans majorité ;
+  *inconnu* si moins de 2 signaux exploitables (une seule mesure ne suffit pas à un
+  état ; elle est citée dans les raisons sans conclure).
+
+**Bornes d'admission (règle du prototype).** FCR ∈ [30, 150] bpm ; RMSSD ∈ [5, 300] ms ;
+sommeil ∈ [10 min, 24 h]. Hors bornes : valeur écartée (citée comme telle), jamais
+utilisée ni remplacée. 0 ou 250 bpm pour une FCR « au repos » ne sont pas des valeurs
+de repos plausibles pour un adulte (plages usuelles de repos : ~30–100 bpm ; au-delà
+de ~150 bpm une mesure n'est plus un repos).
+
+**Limites connues.**
+- Le score z suppose une dispersion à peu près stable ; le ln de RMSSD réduit mais ne
+  supprime pas l'asymétrie (Plews 2013).
+- La FCR et la RMSSD d'un matin peuvent manquer (montre non portée) : le signal est
+  alors inconnu, jamais interpolé (Plews 2014, compliance).
+- Le sommeil seul ne donne jamais un état : au moins deux signaux sont requis.
+- Pas de diagnostic : les états décrivent une récupération, jamais une santé.
+
+## 4. Recommandation d'intensité
+
+**Règle (règle du prototype, fondée sur les sorties ci-dessus).**
+- *Inconnu* si l'état du jour est inconnu et que l'équilibre est inconnu.
+- *Alléger* si l'état du jour est *fatigué*, ou si l'équilibre relatif dépasse +0,5
+  (la charge des 7 derniers jours dépasse de plus de la moitié le niveau habituel ;
+  cohérent avec les « pics » de Hulin 2016, formulés sans langage médical).
+- *Possible de pousser* si l'état du jour est *frais* et que l'équilibre relatif est
+  ≤ +0,25.
+- *Maintenir* dans les autres cas.
+- Chaque recommandation cite ses raisons (état du jour, équilibre, signaux).
+
+**Limites.** La correspondance entre ces seuils et un résultat d'entraînement n'est pas
+établie individuellement ; c'est un encadrement prudent, révisable avec le recul de
+l'application. Aucun verdict médical : ni blessure, ni surentraînement.
+
+## 5. Incertitude et données utilisées
+
+**Règle (règle du prototype).** Chaque sortie porte :
+- un niveau de confiance : *haute*, *moyenne*, *basse* ou *insuffisante* (sortie
+  inconnue) ;
+- la liste des données utilisées (comptées : séances à charge connue, jours de FCR, de
+  RMSSD, nuits de référence) ;
+- la liste des données manquantes (séances sans RPE, mesures du jour absentes,
+  références trop courtes, valeurs écartées, trous).
+
+Facteurs : quantité (≥ 12 séances connues sur 42 jours : bon ; 5–11 : moyen ;
+< 5 : insuffisant pour la forme), historique (≥ 28 jours requis), fraîcheur (dernière
+séance ≤ 3 jours : bon ; ≤ 13 : moyen ; ≤ 28 : bas ; > 28 : insuffisant), séances à
+charge inconnue et valeurs écartées (dégradent), références santé (≥ 14 jours
+exploitables). La confiance d'ensemble est la plus basse des composantes publiées.
+
+**Purity.** Le moteur est déterministe et pur : mêmes entrées, mêmes sorties ; le
+moment du calcul est un paramètre ; aucun réseau, aucune horloge, aucune écriture.

@@ -1,0 +1,20 @@
+# Décisions prudentes (information manquante → choix le plus prudent)
+
+*Une ligne par décision, comme demandé par la mission (PROMPT-GLM §1).*
+
+1. TRIMP écarté : le journal n'a ni FC max, ni FC de repos déclarées, ni sexe — TRIMP serait toujours inconnu ; sRPE seule (METHODES §1).
+2. RPE de séance absent → charge inconnue ; pas de dérivation depuis les RPE/RIR de séries (méthode non sourcée).
+3. Durée de séance = durée d'effort mesurée si présente, sinon durée déclarée ; aucune des deux → charge inconnue.
+4. Séances comptées pour la charge : terminées et partielles ; planifiées, proposées, annulées, abandonnées et en cours exclues.
+5. Un jour sans séance compte comme charge 0 (hypothèse du journal complet) ; un jour avec séance à charge inconnue n'est ni 0 ni deviné : EWMA sans impulsion, jour marqué inconnu, confiance réduite.
+6. Fenêtres 7/42 jours demandées par la mission ; EWMA (Murray 2017) plutôt que moyenne fenêtrée ; forme publiée seulement avec ≥ 28 jours d'historique et ≥ 5 séances connues sur 42 jours.
+7. La veille du jour évalué est le dernier jour de charge (lecture du matin, avant la séance du jour).
+8. Équilibre relatif publié seulement si la forme dépasse 50 UA (Impellizzeri 2020 : ratio trompeur à faible volume).
+9. Références santé : 28 jours excluant le jour même, exploitables à partir de 14 jours distincts ; HRV en ln(ms).
+10. Une seule mesure santé le matin ne suffit pas pour un état du jour : il en faut au moins deux (une seule est citée sans conclure).
+11. Bornes d'admission : FCR 30–150 bpm, RMSSD 5–300 ms, sommeil 10 min–24 h, RPE 0–10, durée ≤ 24 h (hors bornes = écartée, jamais remplacée).
+12. La FC moyenne de séance est acceptée en entrée mais non utilisée par sRPE ; réservée à un futur TRIMP documenté.
+13. Pas d'adaptateur journal → moteur dans ce lot : le moteur définit ses entrées propres (branchement applicatif futur, PROMPT-GLM §3).
+14. Plusieurs nuits le même jour de réveil : la plus longue est retenue (la nuit principale).
+15. Plusieurs mesures Santé le même matin : moyenne des valeurs valides du jour.
+16. Le verdict « alléger » sur la charge (équilibre > +50 %) exige que la charge habituelle dépasse 50 UA : à plus faible volume, seule la différence en UA est publiée (Impellizzeri 2020).
