@@ -168,6 +168,7 @@ class HealthConnectDataImportTest {
     @Test fun aFamilyChangesFailureDoesNotPreventOtherFamiliesFromBeingRead() = isolatedFamilyFailure("changes")
     @Test fun anInvalidSourcePageDoesNotPreventOtherFamiliesFromBeingRead() = isolatedFamilyFailure("page")
     @Test fun anUnavailableFamilyIsDistinctFromAMissingPermissionAndDoesNotBlockOtherFamilies() = isolatedFamilyFailure("unavailable")
+    @Test fun aTransientUnavailableSourceStillNeedsAttention() = isolatedFamilyFailure("transient")
     @Test fun retryingAnUnreservedFamilyDoesNotReadSuccessfulFamiliesAgain() = isolatedFamilyFailure("reserve", retry = true)
     @Test fun retryingARefusedFamilyDoesNotReadSuccessfulFamiliesAgain() = isolatedFamilyFailure("permission", retry = true)
     @Test fun localAppendFailureStopsEveryFamilyWithoutPublishingOrAdvancingAnyCursor() = globalFailure("append")
@@ -314,8 +315,9 @@ class HealthConnectDataImportTest {
         var refusing = true
         val transport = object : HealthConnectArchiveTransport {
             override suspend fun allowed(type: String): Boolean {
-                if (refusing && type == failed && stage == "unavailable") throw HealthImportFailure(HealthImportFault(
-                    HealthImportCode.HEALTH_CONNECT_SOURCE_ERROR, HealthImportStage.PERMISSION, HealthFailureReason.SDK_UNSUPPORTED_OPERATION, HealthTaskResult.UNAVAILABLE))
+                if (refusing && type == failed && stage in setOf("unavailable", "transient")) throw HealthImportFailure(HealthImportFault(
+                    HealthImportCode.HEALTH_CONNECT_SOURCE_ERROR, HealthImportStage.PERMISSION,
+                    if (stage == "transient") HealthFailureReason.SDK_UNAVAILABLE else HealthFailureReason.SDK_UNSUPPORTED_OPERATION, HealthTaskResult.UNAVAILABLE))
                 return !(refusing && type == failed && stage == "permission")
             }
             override suspend fun reserve(type: String): String {
@@ -348,7 +350,7 @@ class HealthConnectDataImportTest {
             assertEquals(HealthImportStatus.REVIEW, read.status)
             assertTrue("A refused family must never appear fully synchronized", read.partial)
             assertTrue(read.tasks.filter { it.spec["type"]?.jsonPrimitive?.content == failed }.any { it.failed && it.diagnostic?.fault != null })
-            if (stage == "unavailable") assertTrue(read.tasks.filter { it.spec["type"]?.jsonPrimitive?.content == failed }.all { it.result == HealthTaskResult.UNAVAILABLE })
+            if (stage in setOf("unavailable", "transient")) assertTrue(read.tasks.filter { it.spec["type"]?.jsonPrimitive?.content == failed }.all { it.result == HealthTaskResult.UNAVAILABLE })
             assertTrue(read.tasks.filter { it.spec["type"]?.jsonPrimitive?.content == good }.all { it.cursor?.complete == true && !it.failed })
             assertTrue(calls.contains("snapshot:$good"))
             assertTrue(calls.contains("changes:$good"))
@@ -366,7 +368,7 @@ class HealthConnectDataImportTest {
                 assertTrue(db.data.current(t, t.plusSeconds(3600)).records.isEmpty())
             }
             val report = importer.confirm(run.id)
-            if (!retry && stage == "changes") {
+            if (!retry && stage in setOf("changes", "transient")) {
                 val facts = healthSyncResultFacts(db.data, Snapshot(), manualSyncFacts())
                 val failedFamily = requireNotNull(facts.result).families.single { it.key == "health_connect:$failed" }
                 assertEquals(true, failedFamily.authorized)
