@@ -77,8 +77,15 @@ class RadialMenuFirstFrameTest {
                 }
                 actions.forEach { action ->
                     val before = picked.toList()
-                    compose.onNodeWithContentDescription(action.labelFr).performTouchInput { click(center) }
-                    compose.runOnIdle { assertEquals(before + action.tag, picked) }
+                    val target = compose.onNodeWithContentDescription(action.labelFr).assertHasClickAction()
+                    val node = target.fetchSemanticsNode()
+                    val context = "tag=${action.tag}, dark=$theme scale=$scale, menu=$menu, " +
+                        "root=${node.boundsInRoot}, window=${node.boundsInWindow}"
+                    println("ORB_TOUCH $context")
+                    target.performTouchInput { click(center) }
+                    compose.runOnIdle {
+                        assertEquals("Touch did not dispatch: $context", before + action.tag, picked)
+                    }
                 }
             }
         } finally {
