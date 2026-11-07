@@ -61,7 +61,10 @@ object MuscleZones3D {
         "muscle:gastrocnemius" to listOf(Zone(Segment.SHANK, Face.POSTERIOR, .05f, .55f, .78f)),
         "muscle:iliopsoas" to listOf(Zone(Segment.TRUNK, Face.ANTERIOR, -.05f, .18f, .22f, .35f)),
         "muscle:rectus_femoris" to listOf(Zone(Segment.THIGH, Face.ANTERIOR, .1f, .7f, .55f)),
-    )
+    ).let { zones ->
+        // Projection schématique commune des obliques ; l'identité et le nom restent ceux du catalogue.
+        zones + ("muscle:internal_oblique" to zones.getValue("muscle:external_oblique"))
+    }
 
     /**
      * Une zone posée : un fuseau de [a] à [b] (sur la surface), de rayon [radius], dont la surface regarde
