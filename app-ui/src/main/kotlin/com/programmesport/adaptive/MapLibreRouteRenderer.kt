@@ -76,10 +76,23 @@ internal object GuardedMapResources {
     private const val OWNER="__ps_map_view="
     internal var httpAttempt: (() -> Unit)? = null
     class View internal constructor(internal val key:String):AutoCloseable {
-        fun setOnline(enabled:Boolean)=update(key,enabled,false)
-        fun tileUrl(url:String)=url+(if('?' in url) "&" else "?")+OWNER+key
-        override fun close()=update(key,false,true)
+        private val epochState=MutableStateFlow(newSdkEpoch())
+        internal val sdkEpoch=epochState.asStateFlow()
+        fun setOnline(enabled:Boolean) {
+            if(update(key,enabled,false) && enabled) epochState.value=newSdkEpoch()
+        }
+        /** SDK errors belong to its tileset identity, never to canonical HTTP/cache URLs. */
+        internal fun refreshSdkIdentity() {
+            if(synchronized(gate) {views[key]==true && !purgeState.value}) epochState.value=newSdkEpoch()
+        }
+        fun tileUrl(url:String)=tileUrl(url,epochState.value)
+        internal fun tileUrl(url:String,epoch:String):String {
+            require(epoch.length==32 && epoch.all {it in '0'..'9' || it in 'a'..'f'})
+            return url+(if('?' in url) "&" else "?")+OWNER+key+"&__ps_map_epoch="+epoch
+        }
+        override fun close() {update(key,false,true)}
     }
+    private fun newSdkEpoch()=java.util.UUID.randomUUID().toString().replace("-","")
     fun openView():View {
         val view=synchronized(gate) {
             val key=java.util.UUID.randomUUID().toString().replace("-","")
@@ -92,9 +105,11 @@ internal object GuardedMapResources {
         }
         return view
     }
-    private fun update(key:String,enabled:Boolean,remove:Boolean) {
+    private fun update(key:String,enabled:Boolean,remove:Boolean):Boolean {
+        var changed=false
         val retired=synchronized(gate) {
             if(key !in views)emptyList() else {
+                changed=views[key]!=enabled
                 if(remove)views.remove(key) else views[key]=enabled
                 online.set(views.values.any {it})
                 if(!enabled)requests.filterValues {it.view==key && (remove || !it.cacheOnly)}.map { (request,permit)->
@@ -105,6 +120,7 @@ internal object GuardedMapResources {
         // Never enter a responder/JNI lock while holding the resource registry lock.
         try {retired.forEach {(request,permit)->request.revokeConsent(permit)}}
         finally {syncSdkResourceAccess()}
+        return changed
     }
     fun permitted(permit:Permit?):Boolean=synchronized(gate) {
         !purgeState.value && permit!=null && !permit.cacheOnly && permit.active.get() && views[permit.view]==true
@@ -147,7 +163,7 @@ internal object GuardedMapResources {
     internal val activeRequests get()=synchronized(gate) {requests.size}
     internal val activeViews get()=synchronized(gate) {views.values.count {it}}
     internal fun resource(value:String):Pair<String,String>? {
-        val match=Regex("([?&])"+OWNER+"([0-9a-f]{32})$").find(value) ?: return null
+        val match=Regex("([?&])"+OWNER+"([0-9a-f]{32})(?:&__ps_map_epoch=([0-9a-f]{32}))?$").find(value) ?: return null
         return match.groupValues[2] to value.substring(0,match.range.first)
     }
     /** Isolated fixture cleanup only; normal disposal retires exactly its own view. */
@@ -599,6 +615,7 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
     val lifetime=remember(context,owner) {NativeMapLifecycle()}
     val cameraPresentation=remember(lifetime) {NativeMapCameraPresentation()}
     val resources=remember(lifetime) {GuardedMapResources.openView()}
+    val sdkEpoch by resources.sdkEpoch.collectAsState()
     val rasterOnline=online && !local && !regionalMode
     val currentRasterOnline=rememberUpdatedState(rasterOnline)
     var rasterResume by remember(lifetime) {mutableIntStateOf(0)}
@@ -838,12 +855,21 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
     val rasterTile = rasterStyleTileSize(density)
     val darkBasemap = MaterialTheme.colorScheme.background.luminance() < .2f
     val fundRetry by MapLoadCenter.retries.collectAsState()
-    val styleCalc = computed(layers, route, alternatives, showAll, origin, venue, local, offlineManifest, rasterTile, regionalMode, regionalFile?.path, regionalAttribution, resources, darkBasemap, motion) {
+    val reload=retryRequest to fundRetry
+    var previousReload by remember(resources) {mutableStateOf(reload)}
+    SideEffect {
+        if(previousReload!=reload) {
+            resources.refreshSdkIdentity()
+            previousReload=reload
+        }
+    }
+    val styleSdkEpoch=sdkEpoch
+    val styleCalc = computed(styleSdkEpoch,layers, route, alternatives, showAll, origin, venue, local, offlineManifest, rasterTile, regionalMode, regionalFile?.path, regionalAttribution, resources, darkBasemap, motion) {
         routeMapStyle(layers, route, if (showAll) alternatives else emptyList(), origin, venue,
             emptyList(),
             if (local) offlineManifest?.bounds else null, local, rasterTile, if(local)offlineManifest?.let(OfflineMapGeometry::coverage).orEmpty() else emptyList(),
             measured, measuredAnchors, if (regionalMode) regionalFile?.absolutePath else null, if (regionalMode) regionalAttribution else null,
-            emptyList(),regionalMode,resources::tileUrl,darkBasemap, motion=motion)
+            emptyList(),regionalMode,{url->resources.tileUrl(url,styleSdkEpoch)},darkBasemap, motion=motion)
     }
     val styleJson = styleCalc.value
     val latestStyle by rememberUpdatedState(styleJson)
