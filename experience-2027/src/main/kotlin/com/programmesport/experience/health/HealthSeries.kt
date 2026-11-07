@@ -160,7 +160,7 @@ class SeriesComposer(private val zone: ZoneId, private val budget: Int = 240) {
 
         val usual = usualValues?.let { (q1, q3) ->
             UsualRange(q1, q3, y(q3), y(q1), prior.size,
-                "Plage habituelle : ${HealthCatalog.format(q1, key.unit, spec)} à ${HealthCatalog.format(q3, key.unit, spec)} — les 50 % centraux de vos ${prior.size} mesures précédentes. Une référence personnelle, pas une norme médicale.")
+                "Plage habituelle : ${HealthCatalog.format(q1, key.unit, spec)} à ${HealthCatalog.format(q3, key.unit, spec)} — les 50 % centraux de tes ${prior.size} mesures précédentes. Une référence personnelle, pas une norme médicale.")
         }
         val interior = gaps.filter { !it.open }
         val gapSummary = TimeGaps.summaryFr(TimeGaps.of(times))

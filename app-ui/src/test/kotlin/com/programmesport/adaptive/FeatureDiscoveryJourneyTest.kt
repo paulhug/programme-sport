@@ -117,7 +117,7 @@ class FeatureDiscoveryJourneyTest {
     fun CourseSearchInBuilderNeverPresentsASquatAsTheResult() {
         val vm = ready()
         compose.onNodeWithTag("find-feature").performClick()
-        field("Que cherchez-vous ?", "composer")
+        field("Que cherches-tu ?", "composer")
         compose.awaitOrDump("fonction composer canonique") {compose.onAllNodesWithTag("global-search-hit-feature-builder").fetchSemanticsNodes().isNotEmpty()}
         compose.onNodeWithTag("global-search-hit-feature-builder").performScrollTo().performClick()
         field("Chercher un exercice", "course")
@@ -141,7 +141,7 @@ class FeatureDiscoveryJourneyTest {
         compose.repositoryFixture { vm.repo.put("equipment", pair.id, Codec.json.encodeToString(pair)) }
         compose.waitUntil(15000) { compose.onAllNodes(isRoot()).fetchSemanticsNodes(); vm.state.value.equipment.any { it.id == pair.id } }
         compose.onNodeWithTag("find-feature").performClick()
-        field("Que cherchez-vous ?", "poids")
+        field("Que cherches-tu ?", "poids")
         compose.awaitOrDump("fonction matériel canonique") {compose.onAllNodesWithTag("global-search-hit-feature-equipment").fetchSemanticsNodes().isNotEmpty()}
         compose.onNodeWithTag("global-search-hit-feature-equipment").performScrollTo().performClick()
         click(pair.name + " · confirmé")

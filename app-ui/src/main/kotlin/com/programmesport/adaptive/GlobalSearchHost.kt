@@ -53,7 +53,7 @@ internal fun catalogSearchItems(pack: Pack): List<SearchItem> {
 /** Projection personnelle déjà filtrée : séances terminées, activités observées hors santé, matériel confirmé. */
 internal fun personalSearchItems(state: Snapshot): List<SearchItem> {
     val equipment = state.equipment.filter { it.confirmed }.map { q ->
-        SearchItem(SearchKind.EQUIPMENT, q.id, q.name, "Dans votre matériel, confirmé")
+        SearchItem(SearchKind.EQUIPMENT, q.id, q.name, "Dans ton matériel, confirmé")
     }
     val goals = state.goals.map { g ->
         SearchItem(SearchKind.GOAL, g.id, g.name, "Objectif · " + when (g.status) {

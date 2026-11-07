@@ -184,10 +184,10 @@ class RecetteGalaxyRegressionTest {
     @Test fun theFinderStillListsEverySecondaryDestination() {
         ready()
         compose.onNodeWithTag("find-feature").performClick()
-        compose.waitUntil(15000) { compose.onAllNodesWithText("Que cherchez-vous ?").fetchSemanticsNodes().isNotEmpty() }
+        compose.waitUntil(15000) { compose.onAllNodesWithText("Que cherches-tu ?").fetchSemanticsNodes().isNotEmpty() }
         listOf("settings","exercises","programs","tests","routes","body","profile","sync").forEach { id ->
             val destination=AppDestinations.all.first { it.id==id }
-            compose.onNodeWithText("Que cherchez-vous ?").performTextReplacement(destination.title)
+            compose.onNodeWithText("Que cherches-tu ?").performTextReplacement(destination.title)
             compose.onAllNodesWithText(destination.title).onLast().assertExists()
         }
     }

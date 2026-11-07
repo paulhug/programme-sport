@@ -40,7 +40,7 @@ class WorkoutStudioAdvancedJourneyTest {
         node.performTextReplacement(value)
     }
     private fun open() {
-        tag("find-feature");field("Que cherchez-vous ?","composer")
+        tag("find-feature");field("Que cherches-tu ?","composer")
         tag("global-search-hit-feature-builder")
         waitFor("Studio ouvert"){compose.onAllNodesWithText("Nom de la séance").fetchSemanticsNodes().size==1}
     }

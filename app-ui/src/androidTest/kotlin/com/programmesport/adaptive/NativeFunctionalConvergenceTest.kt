@@ -193,7 +193,7 @@ class NativeFunctionalConvergenceTest {
     }
     private fun openStudio() {
         compose.onNodeWithTag("find-feature").performClick()
-        field("Que cherchez-vous ?", "composer")
+        field("Que cherches-tu ?", "composer")
         waitTag("global-search-hit-feature-builder")
         compose.onNodeWithTag("global-search-hit-feature-builder").performScrollTo().performClick()
         waitTag("studio")
@@ -274,7 +274,7 @@ class NativeFunctionalConvergenceTest {
         }
         fun feature(id: String, query: String) {
             tap("find-feature")
-            field("Que cherchez-vous ?", query)
+            field("Que cherches-tu ?", query)
             tap("global-search-hit-feature-$id")
             compose.waitForIdle()
         }
@@ -408,14 +408,14 @@ class NativeFunctionalConvergenceTest {
         for ((index, id) in listOf("leg_press", "wall_ball", "sled_push").withIndex()) {
             val exercise = model().pack.exercises.single { it.id == id }
             tap("find-feature")
-            field("Que cherchez-vous ?", exercise.fr)
+            field("Que cherches-tu ?", exercise.fr)
             tap("global-search-hit-exercise-$id"); waitTag("exercise-sheet")
             capture("${18 + index * 2}-pedagogy-$id")
             scrollCapture("${19 + index * 2}-pedagogy-cues-$id")
             back(); tap("global-search-close")
         }
         val received = model().pack.exercises.single { it.id == "lat_pulldown" }
-        tap("find-feature"); field("Que cherchez-vous ?", received.fr)
+        tap("find-feature"); field("Que cherches-tu ?", received.fr)
         tap("global-search-hit-exercise-${received.id}"); waitTag("exercise-sheet")
         waitTag("exercise-explorer")
         assertNotNull(com.programmesport.visual.guide.Guides.of(received.id))
@@ -742,7 +742,7 @@ class NativeFunctionalConvergenceTest {
         try {
             waitTag("today-2027")
             val vm=model();val exercise=vm.pack.exercises.single {it.id=="bench"}
-            tap("find-feature");field("Que cherchez-vous ?",exercise.fr)
+            tap("find-feature");field("Que cherches-tu ?",exercise.fr)
             tap("global-search-hit-exercise-${exercise.id}");waitTag("exercise-sheet")
             tap("exercise-ask");waitOriginTitle()
             val title=compose.onNodeWithTag("ask-title",useUnmergedTree=true).fetchSemanticsNode()
@@ -1477,7 +1477,7 @@ class NativeFunctionalConvergenceTest {
     @Test fun globalSearchKeyboardCanonicalExerciseReturnAndActivityRecreation() {
         waitTag("today-2027")
         compose.onNodeWithTag("find-feature").performClick();waitTag("global-search")
-        val field=compose.onNode(hasText("Que cherchez-vous ?") and hasSetTextAction())
+        val field=compose.onNode(hasText("Que cherches-tu ?") and hasSetTextAction())
         field.performTextReplacement("tractions");waitTag("global-search-hit-exercise-pullup")
         field.assertIsFocused()
         phase="search_opening_exercise"
@@ -1492,7 +1492,7 @@ class NativeFunctionalConvergenceTest {
         phase="search_recreated_assertions"
         assertNotSame(previous,compose.activity);assertEquals("tractions",model().globalSearchContext.query)
         assertFalse(model().globalSearchContext.personal)
-        compose.onNode(hasText("Que cherchez-vous ?") and hasSetTextAction()).performTextReplacement("développée coucher")
+        compose.onNode(hasText("Que cherches-tu ?") and hasSetTextAction()).performTextReplacement("développée coucher")
         waitTag("global-search-hit-exercise-bench")
     }
     @Test fun timelineP5ReadsCivilHistoryAndDeclaredFutureWithoutWritingTheJournal() {

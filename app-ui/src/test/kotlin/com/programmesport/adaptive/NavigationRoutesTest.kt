@@ -169,9 +169,9 @@ class NavigationRoutesTest {
         ready()
         compose.onNodeWithTag("find-feature").performClick()
         compose.waitUntil(15000) {
-            compose.onAllNodesWithText("Que cherchez-vous ?").fetchSemanticsNodes().isNotEmpty()
+            compose.onAllNodesWithText("Que cherches-tu ?").fetchSemanticsNodes().isNotEmpty()
         }
-        compose.onNodeWithText("Que cherchez-vous ?").performTextReplacement("corps")
+        compose.onNodeWithText("Que cherches-tu ?").performTextReplacement("corps")
         compose.waitUntil(15000) {
             compose.onAllNodesWithText("Carte corporelle").fetchSemanticsNodes().isNotEmpty()
         }

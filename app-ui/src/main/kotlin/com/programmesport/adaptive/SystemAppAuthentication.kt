@@ -53,7 +53,7 @@ internal class SystemAppAuthentication(
                         ) {
                             controller.error(
                                 id,
-                                "Vérification interrompue ou indisponible. Vous pouvez réessayer avec le verrouillage du téléphone.",
+                                "Vérification interrompue ou indisponible. Tu peux réessayer avec le verrouillage du téléphone.",
                             )
                         }
                         // A non-matching fingerprint does not authenticate or terminate Android's

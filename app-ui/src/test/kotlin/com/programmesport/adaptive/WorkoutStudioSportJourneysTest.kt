@@ -44,7 +44,7 @@ class WorkoutStudioSportJourneysTest {
         }
         waitFor("modèle durable"){vm().state.value.loaded && vm().state.value.values<WorkoutTemplate>(WorkoutStudio.TEMPLATE).size==1}
         tap("find-feature")
-        compose.onNodeWithText("Que cherchez-vous ?").performTextInput("composer")
+        compose.onNodeWithText("Que cherches-tu ?").performTextInput("composer")
         tap("global-search-hit-feature-builder")
         confirmations.forEach(::click)
         click("Vérifier la séance complète")
@@ -135,7 +135,7 @@ class WorkoutStudioSportJourneysTest {
             model.repo.saveWorkoutTemplate(WorkoutDraft(name="Piscine personnelle",steps=listOf(WorkoutStudio.anchor(part)),guided=listOf(part)))
         }
         waitFor("brouillon chargé"){vm().state.value.loaded && vm().state.value.values<WorkoutTemplate>(WorkoutStudio.TEMPLATE).size==1}
-        tap("find-feature");compose.onNodeWithText("Que cherchez-vous ?").performTextInput("composer")
+        tap("find-feature");compose.onNodeWithText("Que cherches-tu ?").performTextInput("composer")
         tap("global-search-hit-feature-builder");click("Prévoir un créneau dans mon planning")
         waitFor("formulaire du planning"){compose.onAllNodesWithTag("planning-form-name").fetchSemanticsNodes().isNotEmpty()}
         compose.onNodeWithTag("planning-form-name").assertTextContains("Piscine personnelle",substring=true)

@@ -23,7 +23,7 @@ class GoalNavigationApplicationJourneyTest {
     @get:Rule val compose = androidx.compose.ui.test.junit4.v2.createAndroidComposeRule<MainActivity>()
 
     private fun has(tag: String) = compose.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty()
-    private fun search(query: String) = compose.onNode(hasText("Que cherchez-vous ?") and hasSetTextAction())
+    private fun search(query: String) = compose.onNode(hasText("Que cherches-tu ?") and hasSetTextAction())
         .performTextReplacement(query)
     private fun back() = compose.runOnIdle { compose.activity.onBackPressedDispatcher.onBackPressed() }
 

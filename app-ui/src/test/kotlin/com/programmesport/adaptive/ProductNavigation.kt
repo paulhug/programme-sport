@@ -56,8 +56,8 @@ internal fun ComposeTestRule.openProductDestination(id:String) {
         }
         "profile" -> {
             onNodeWithTag("find-feature").performClick()
-            waitUntil(15000) { onAllNodesWithText("Que cherchez-vous ?").fetchSemanticsNodes().isNotEmpty() }
-            onNodeWithText("Que cherchez-vous ?").performTextReplacement("profil")
+            waitUntil(15000) { onAllNodesWithText("Que cherches-tu ?").fetchSemanticsNodes().isNotEmpty() }
+            onNodeWithText("Que cherches-tu ?").performTextReplacement("profil")
             // The adopted finder now reads/matches off Main; idle alone does not await it.
             awaitOrDump("le résultat canonique $id") {onAllNodesWithTag("global-search-hit-feature-$id").fetchSemanticsNodes().isNotEmpty()}
             onNodeWithTag("global-search-hit-feature-$id").performScrollTo().performClick()

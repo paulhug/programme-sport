@@ -184,7 +184,7 @@ class DailyComposer(private val zone: ZoneId) {
         }
         val usual = usualValues?.let { (q1, q3) ->
             UsualRange(q1, q3, y(q3), y(q1), prior.size,
-                "Plage habituelle : ${HealthCatalog.format(q1, unit, spec, calculated)} à ${HealthCatalog.format(q3, unit, spec, calculated)} — les 50 % centraux de vos ${prior.size} jours précédents. Une référence personnelle, pas une norme.")
+                "Plage habituelle : ${HealthCatalog.format(q1, unit, spec, calculated)} à ${HealthCatalog.format(q3, unit, spec, calculated)} — les 50 % centraux de tes ${prior.size} jours précédents. Une référence personnelle, pas une norme.")
         }
         val latestComplete = complete.lastOrNull()
         val unusual = latestComplete?.let { last ->

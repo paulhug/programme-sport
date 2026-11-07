@@ -108,7 +108,7 @@ internal fun TrainingDestination(title: String, subtitle: String, icon: androidx
     var open by rememberSaveable { mutableStateOf(false) }
     TextButton({ open = !open }, Modifier.testTag("home-personalize")) { Text("Personnaliser Aujourd’hui") }
     if (open) {
-        Text("La prochaine séance reste accessible. Choisissez vos autres repères.", style = MaterialTheme.typography.bodySmall)
+        Text("La prochaine séance reste accessible. Choisis tes autres repères.", style = MaterialTheme.typography.bodySmall)
         listOf("week" to "Ma semaine", "recent" to "Dernière activité", "trajectory" to "Mes objectifs").forEach { (id, label) ->
             val enabled = id in state.settings.homeSections
             Row {

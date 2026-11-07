@@ -26,7 +26,7 @@ class GlobalSearchIntegrationJourneyTest {
         compose.awaitOrDump("recherche globale") {compose.onAllNodesWithTag("global-search").fetchSemanticsNodes().isNotEmpty()}
         return vm
     }
-    private fun type(query:String)=compose.onNode(hasText("Que cherchez-vous ?") and hasSetTextAction()).performTextReplacement(query)
+    private fun type(query:String)=compose.onNode(hasText("Que cherches-tu ?") and hasSetTextAction()).performTextReplacement(query)
     @Test fun realExerciseOpensAndBackPreservesTheSearchAndItsFocusContext() {
         val vm=ready();assertFalse(vm.globalSearchContext.personal)
         type("tractions")

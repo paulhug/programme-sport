@@ -70,7 +70,7 @@ class HealthSources2027Test {
         val pending = ArchiveChannelFacts(ArchiveAttempt(inst("2026-10-11T09:00:00"), null, HealthImportStatus.REVIEW, false, 40), null, ArchivePending.REVIEW, 1)
         val h = hub(sync(enabled = true, lastSuccess = ms("2026-10-11T07:00:00"),
             categories = listOf(SyncCategory("Pas quotidiens", true, true))), hc = pending)
-        assertEquals("Un import Health Connect attend votre confirmation.", h.headlineFr)
+        assertEquals("Un import Health Connect attend ta confirmation.", h.headlineFr)
         assertEquals(HubAction.OPEN_HEALTH_CONNECT_ARCHIVE, h.action)
         assertEquals("Confirmation attendue", row(h, SourceKey.HEALTH_CONNECT).stateFr)
     }

@@ -222,7 +222,7 @@ internal fun ActivityCourseSummary(activity: Activity) {
             }
         }
         if(activity.reviewState==ReviewState.TO_REVIEW || activity.conflicts.isNotEmpty()) Text("Activité à relire : certaines données demandent une vérification.",color=MaterialTheme.colorScheme.tertiary)
-        activity.notes?.takeIf { it.isNotBlank() }?.let { SectionHeader("Votre note"); Text(it) }
+        activity.notes?.takeIf { it.isNotBlank() }?.let { SectionHeader("Ta note"); Text(it) }
         if (activity.sets.isNotEmpty()) {
             SectionHeader("${activity.sets.size} séries enregistrées")
             activity.sets.take(seriesLimit).forEach { set ->

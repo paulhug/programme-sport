@@ -106,7 +106,7 @@ internal val LocalWeekReview = staticCompositionLocalOf<(() -> Unit)?> { null }
                         report.proposal.excluded.forEach { Text("Écartée : ${it.whyFr}") }
                         report.proposal.withheldConclusions.forEach { Text("Conclusion non retenue · référence $it") }
                         WeekEvidence(report.proposal.figures, state, source)
-                        Text("L’aperçu recalcule les créneaux depuis le journal actuel. Seule votre confirmation enregistre des activités prévues, jamais des performances.")
+                        Text("Les créneaux sont calculés depuis ton journal actuel. Ta confirmation enregistre des activités prévues, jamais des performances.")
                         Button({ dismiss(); vm.prepareCapabilityAction(CapabilityRequest.AdoptWeek) },
                             Modifier.fillMaxWidth().testTag("week-review-prepare"), enabled = report.proposal.sessions.isNotEmpty()) {
                             Text("Aperçu des modifications")
