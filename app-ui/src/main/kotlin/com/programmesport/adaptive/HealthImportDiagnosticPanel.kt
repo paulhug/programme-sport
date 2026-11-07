@@ -11,6 +11,7 @@ import androidx.compose.ui.unit.dp
 import com.programmesport.healtharchive.*
 import kotlinx.serialization.json.*
 import java.time.*
+import kotlinx.coroutines.ensureActive
 
 internal fun taskResultLabel(result: HealthTaskResult)=when(result) {
     HealthTaskResult.PENDING -> "à reprendre"
@@ -107,4 +108,59 @@ internal fun samsungTaskContext(task: HealthImportTask,label: (String)->String):
         }
         if(page>0)TextButton(onClick={page--}) { Text("Étapes précédentes") }
         if((page+1)*20<run.tasks.size)TextButton(onClick={page++}) { Text("Étapes suivantes") }
+}
+
+/** Read-only summary of the actual archive pages; never substitutes the requested end date. */
+@Composable internal fun HealthConnectImportSummary(run: HealthImportRun,data: HealthDataStore) {
+    val families=run.tasks.groupBy { it.spec["type"]?.jsonPrimitive?.content.orEmpty() }
+    var latest by remember(run.id,run.pages) { mutableStateOf<Map<String,Instant>>(emptyMap()) }
+    var datesReady by remember(run.id,run.pages,run.status) { mutableStateOf(false) }
+    LaunchedEffect(run.id,run.pages,run.status) {
+        if(run.status in setOf(HealthImportStatus.REVIEW,HealthImportStatus.CONFIRMED,HealthImportStatus.PAUSED)) {
+            latest=try { kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                val dates=mutableMapOf<String,Instant>()
+                for(page in 0 until run.pages) {
+                    kotlinx.coroutines.currentCoroutineContext().ensureActive()
+                    data.pendingPage(run.id,page).upserts.forEach { record ->
+                        val date=Instant.parse(record.time.end ?: record.time.start)
+                        if(dates[record.key.type]?.let { date>it }!=false)dates[record.key.type]=date
+                    }
+                }
+                dates
+            } } catch(c:kotlinx.coroutines.CancellationException) { throw c }
+            catch(t:Throwable) {
+                if(t is ThreadDeath || com.programmesport.ScreenFailures.fatal(t))throw t
+                emptyMap()
+            }
+            datesReady=true
+        }
+    }
+    val finished=families.values.count { tasks -> tasks.all { it.settled } }
+    Text(if(run.status==HealthImportStatus.CONFIRMED)"Bilan de l’import confirmé" else "Bilan de la lecture",style=MaterialTheme.typography.titleMedium)
+    Text("$finished / ${families.size} familles vérifiées",modifier=Modifier.testTag("hc-family-progress"))
+    if(run.status!=HealthImportStatus.CONFIRMED)Text("Les éléments lus restent en attente de ta confirmation.",style=MaterialTheme.typography.bodySmall)
+    families.forEach { (type,tasks) ->
+        fun unsupported(task:HealthImportTask)=task.effectiveResult==HealthTaskResult.UNAVAILABLE && task.diagnostic?.fault?.reason==HealthFailureReason.SDK_UNSUPPORTED_OPERATION
+        val permanentlyUnavailable=tasks.isNotEmpty() && tasks.all(::unsupported)
+        val failure=tasks.firstOrNull { it.failed && !unsupported(it) } ?: tasks.firstOrNull { it.failed }
+        val complete=tasks.all { it.cursor?.complete==true && !it.failed }
+        val count=tasks.sumOf { it.records ?: 0 }
+        val detail=when {
+            failure?.diagnostic?.fault?.code==HealthImportCode.HEALTH_CONNECT_HISTORY_PERMISSION_REQUIRED -> "historique étendu non autorisé"
+            failure?.effectiveResult==HealthTaskResult.MISSING_PERMISSION -> "autorisation manquante"
+            permanentlyUnavailable -> "non disponible sur ce téléphone"
+            failure!=null && unsupported(failure) -> "lecture incomplète · à reprendre"
+            failure?.effectiveResult==HealthTaskResult.UNAVAILABLE -> "source indisponible · à réessayer"
+            failure!=null -> "lecture incomplète · à réessayer"
+            !complete -> if(run.status==HealthImportStatus.PAUSED)"lecture en pause" else "lecture en cours"
+            tasks.any { it.records==null } -> "comptage non disponible pour cet ancien import"
+            count==0 -> "aucune donnée sur cette période"
+            else -> (if(count==1)"1 donnée lue" else "$count données lues") + (latest[type]?.let {
+                " jusqu’au "+it.atZone(importDisplayZone(run.request["hcChoice"] as? JsonObject ?: run.request))
+                    .format(java.time.format.DateTimeFormatter.ofPattern("d MMMM yyyy",java.util.Locale.FRENCH))
+            } ?: if(datesReady)" · date non disponible" else " · vérification de la dernière date…")
+        }
+        Text("${hcLabel(type)} : $detail",style=MaterialTheme.typography.bodyMedium,
+            modifier=Modifier.testTag("hc-family-summary-$type"))
+    }
 }

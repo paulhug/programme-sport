@@ -69,6 +69,9 @@ class HealthMultiSourceJourneyTest {
             }
             compose.onNodeWithText("Du (AAAA-MM-JJ)").assertDoesNotExist()
             compose.onNodeWithText("Choisir les mesures ·", substring = true).assertDoesNotExist()
+            compose.awaitOrDump("period controls ready",20000) {
+                compose.onAllNodes(hasText("7 jours") and isEnabled()).fetchSemanticsNodes().isNotEmpty()
+            }
             click("7 jours")
             click("Importer mes données Santé")
             waitFor("Toutes les pages ont été lues")
@@ -80,7 +83,7 @@ class HealthMultiSourceJourneyTest {
             assertEquals(HealthImportStatus.REVIEW, pending.status)
             assertNull(db.data.healthConnectCheckpoint("WeightRecord"))
             assertEquals(0, db.data.current(Instant.EPOCH, Instant.now().plusSeconds(86400)).records.size)
-            compose.onNodeWithText("Poids : aucun élément sur cette période").assertExists()
+            compose.onNodeWithText("Poids : aucune donnée sur cette période").assertExists()
             assertNull(db.data.setting("hc_auto_choice"))
             assertNull(db.data.setting("hc_auto_last"))
         } finally {
@@ -140,6 +143,7 @@ class HealthMultiSourceJourneyTest {
                 }
             }
             waitFor("Samsung et Health Connect partagent")
+            click("Réglages avancés")
             compose.onNodeWithText("Du (AAAA-MM-JJ)").performScrollTo().performTextReplacement("2026-09-02")
             compose.onNodeWithText("Jusqu’au (exclu, AAAA-MM-JJ)").performScrollTo().performTextReplacement("2026-10-02")
             // Select this fixture's four families through the real category controls.
@@ -154,6 +158,11 @@ class HealthMultiSourceJourneyTest {
             click("Lire toute la période")
             waitFor("Toutes les pages ont été lues")
             assertEquals(8,fake.snapshots) // 4 families × 2 windows; zero user page handling.
+            val lastMeasure=t.plusSeconds(1800).atZone(ZoneId.systemDefault()).format(java.time.format.DateTimeFormatter.ofPattern("d MMMM yyyy",java.util.Locale.FRENCH))
+            val distanceSummary="${hcLabel("DistanceRecord")} : 1 donnée lue jusqu’au $lastMeasure"
+            waitFor(distanceSummary)
+            compose.onNodeWithTag("hc-family-summary-DistanceRecord").assertTextEquals(distanceSummary)
+
             click("Voir le détail de l’import");waitFor("Détail de l’import Health Connect")
             compose.onNodeWithText("Page 1 /",substring=true).assertExists()
             click("Page source suivante");waitFor("Page 2 /")

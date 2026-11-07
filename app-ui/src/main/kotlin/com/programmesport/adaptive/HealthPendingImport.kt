@@ -59,12 +59,22 @@ internal suspend fun loadPendingImport(data: HealthDataStore,source: HealthImpor
     Text(title,Modifier.testTag("health-pending-state"),style=MaterialTheme.typography.titleLarge)
     Text("${importDisplayDate(text("from"),zone)} → ${importDisplayDate(text("until"),zone)}",style=MaterialTheme.typography.bodyMedium)
     val families=(request["families"] ?: request["types"]) as? JsonArray
-    Text("Catégories : "+(families?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull }?.joinToString(transform=familyLabel) ?: "indisponibles"),style=MaterialTheme.typography.bodyMedium)
-    Text("${run?.records?.toString() ?: "—"} éléments",style=MaterialTheme.typography.headlineSmall)
+    if(item.source!=HealthImportSource.HEALTH_CONNECT)
+        Text("Catégories : "+(families?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull }?.joinToString(transform=familyLabel) ?: "indisponibles"),style=MaterialTheme.typography.bodyMedium)
+    val recordLabel=if(item.source==HealthImportSource.HEALTH_CONNECT) { if(run?.records==1)"donnée lue" else "données lues" } else "éléments"
+    Text("${run?.records?.toString() ?: "—"} $recordLabel",style=MaterialTheme.typography.headlineSmall)
     run?.let { current ->
-        val complete=current.tasks.count { it.cursor?.complete == true }
-        Text("$complete / ${current.tasks.size} étapes terminées",
-            modifier=Modifier.testTag("health-import-progress"))
+        if(item.source==HealthImportSource.HEALTH_CONNECT) {
+            val grouped=current.tasks.groupBy { it.spec["type"]?.jsonPrimitive?.content.orEmpty() }
+            Text("${grouped.values.count { tasks -> tasks.all { it.settled } }} / ${grouped.size} familles vérifiées",
+                modifier=Modifier.testTag("health-import-progress"))
+            current.tasks.firstOrNull { !it.settled }?.let { task ->
+                Text("Lecture : ${familyLabel(task.spec["type"]?.jsonPrimitive?.content.orEmpty())}",style=MaterialTheme.typography.bodySmall)
+            }
+        } else {
+            val complete=current.tasks.count { it.cursor?.complete == true }
+            Text("$complete / ${current.tasks.size} étapes terminées",modifier=Modifier.testTag("health-import-progress"))
+        }
         if(current.status==HealthImportStatus.PAUSED)Text("Tu peux reprendre cet import.")
     }
     if(reading) {

@@ -83,7 +83,7 @@ internal fun healthConnectPageProvenance(run: HealthImportRun?, batch: ArchiveBa
     var until by rememberSaveable { mutableStateOf(LocalDate.now().plusDays(1).toString()) }
     var types by rememberSaveable { mutableStateOf(AndroidHealthConnectArchiveTransport.types.keys.toList()) }
     var automatic by rememberSaveable { mutableStateOf(false) };var historyPermission by rememberSaveable { mutableStateOf(false) }
-    var choicesOpen by rememberSaveable { mutableStateOf(false) };var form by rememberSaveable { mutableStateOf(true) }
+    var choicesOpen by rememberSaveable { mutableStateOf(false) };var advanced by rememberSaveable { mutableStateOf(false) };var period by rememberSaveable { mutableStateOf("30 jours") };var form by rememberSaveable { mutableStateOf(true) }
     val episodeState=rememberSaveableStateHolder()
     var selectedEpisode by rememberSaveable { mutableStateOf<String?>(null) }
     var selectedSeed by rememberSaveable { mutableStateOf<String?>(null) }
@@ -304,8 +304,18 @@ internal fun healthConnectPageProvenance(run: HealthImportRun?, batch: ArchiveBa
             }
         }
     }
+    var requestedImport by remember { mutableStateOf<HealthConnectImportChoice?>(null) }
+    var permissionReturned by remember { mutableStateOf(false) }
+    LaunchedEffect(permissionReturned,busy) {
+        val selected=requestedImport
+        if(permissionReturned && !busy && selected!=null) {
+            requestedImport=null;permissionReturned=false
+            action { status="Préparation de la lecture…";val started=withContext(Dispatchers.IO) { importer().begin(selected) };run=started;collect(started.id) }
+        }
+    }
     val permissions=rememberLauncherForActivityResult(PermissionController.createRequestPermissionResultContract()) { granted->
         status="${granted.size} autorisation(s) accordée(s). La lecture vérifiera chaque famille sélectionnée."
+        if(requestedImport!=null)permissionReturned=true
         tick++
     }
     DisposableEffect(lifecycle,activity) {
@@ -395,7 +405,7 @@ internal fun healthConnectPageProvenance(run: HealthImportRun?, batch: ArchiveBa
         if(!browseOnly) {
             Text(if(backgroundAllowed && autoEnabled) "Ta sélection confirmée peut continuer écran fermé."
                 else "Reste sur cet écran pendant la lecture.", Modifier.testTag("health-background-explanation"))
-            autoController?.let { TextButton({backgroundSettings=true},Modifier.testTag("health-background-settings")) {Text("Réglages de synchronisation en arrière-plan")} }
+            if(advanced)autoController?.let { TextButton({backgroundSettings=true},Modifier.testTag("health-background-settings")) {Text("Réglages de synchronisation en arrière-plan")} }
             backgroundTicket?.let { ticket ->
                 Text(when(ticket.state) {"QUEUED"->"Lecture programmée avec Android.";"READING"->"Lecture en arrière-plan en cours ; tu peux fermer cet écran.";"DONE"->ticket.message ?: "Périodes demandées confirmées.";else->ticket.message ?: "Rattrapage en pause."},Modifier.testTag("health-background-status"))
                 if(!ticket.active && ticket.state!="DONE")TextButton(enabled=!busy,onClick={action {delegateHistory()}}) {Text("Reprendre le rattrapage en arrière-plan")}
@@ -469,12 +479,12 @@ internal fun healthConnectPageProvenance(run: HealthImportRun?, batch: ArchiveBa
                 refresh();completionStatus="Archive locale relue ; sources et dates conservées."
             }}) else null,modifier=Modifier.testTag("hc-data-status"))
         if(!browseOnly) {
-        HealthDataCoverageEntry({coverageOpen=true},dataOverride=data)
+        if(advanced)HealthDataCoverageEntry({coverageOpen=true},dataOverride=data)
         if(job!=null) { LinearProgressIndicator(Modifier.fillMaxWidth());TextButton(onClick={job?.cancel()}) { Text("Mettre en pause") } }
         pendingIssue?.let { HealthSourceState("Import en attente à vérifier",it,failure=true)
             TextButton(enabled=!busy,onClick={action { refreshPending() }}) { Text("Réessayer les imports en attente") }
         }
-        HealthPeriodStatus(imports,run,busy,background=backgroundActive,resume={ id -> action { if(backgroundTicket?.runId!=id || !delegateHistory())collect(id) } })
+        if(advanced)HealthPeriodStatus(imports,run,busy,background=backgroundActive,resume={ id -> action { if(backgroundTicket?.runId!=id || !delegateHistory())collect(id) } })
         HealthPendingImportPanel(pendingState,run,busy,"Health Connect","Reprendre l’import Health Connect","Importer et conserver Health Connect",
             resume={ id->action { if(backgroundTicket?.runId!=id || !delegateHistory())collect(id) } },
             confirm={ pending->action {
@@ -497,11 +507,63 @@ internal fun healthConnectPageProvenance(run: HealthImportRun?, batch: ArchiveBa
                 inspectedId=null;auditPage=null;raw=null;inspectedRecord=-1
                 refreshPending();completionStatus="Import en attente annulé ; archives confirmées conservées.";refresh()
             } },details={ id->inspectedId=id;inspectedPage=0;inspectedRecord=-1 },background=backgroundActive)
-        OutlinedButton(enabled=!busy,onClick={form=!form}) { Text(if(form)"Masquer les réglages d’import" else "Importer / choisir la période") }
+        val summaryRun=run ?: imports.filter { it.status==HealthImportStatus.CONFIRMED }.maxByOrNull { it.finishedAt ?: it.startedAt }
+        if(summaryRun!=null && (run!=null || !form) && summaryRun.status!=HealthImportStatus.READING && data!=null)HealthConnectImportSummary(summaryRun,requireNotNull(data))
+        if(!form)OutlinedButton(enabled=!busy,onClick={form=true}) { Text("Importer / choisir la période") }
         if(form) {
+            SectionHeader("La période à importer")
+            Text(if(types.size==AndroidHealthConnectArchiveTransport.types.size)"Choisis la période. Toutes les familles disponibles seront vérifiées ; tu confirmeras ensuite le bilan." else "Choisis la période. Les ${types.size} familles choisies dans les réglages avancés seront vérifiées ; tu confirmeras ensuite le bilan.")
+            Text("Les mises à jour et suppressions de mesures déjà connues peuvent concerner des dates plus anciennes.",style=MaterialTheme.typography.bodySmall)
+            Text(if(automatic)"Après confirmation, cette sélection sera synchronisée automatiquement selon ton choix avancé." else "Ce bouton n’active pas la synchronisation automatique.",style=MaterialTheme.typography.bodySmall)
+            Row(Modifier.horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                listOf("7 jours","30 jours","3 mois","1 an","Tout").forEach { label ->
+                    FilterChip(period==label,onClick={
+                        period=label
+                        val today=LocalDate.now()
+                        from=when(label) {
+                            "7 jours" -> today.minusDays(6)
+                            "30 jours" -> today.minusDays(29)
+                            "3 mois" -> today.plusDays(1).minusMonths(3)
+                            "1 an" -> today.plusDays(1).minusYears(1)
+                            else -> LocalDate.of(1970,1,1)
+                        }.toString()
+                        until=today.plusDays(1).toString()
+                        historyPermission=label in listOf("3 mois","1 an","Tout")
+                    },enabled=!busy,label={Text(label)})
+                }
+            }
+            Text("${importDisplayDate(from,ZoneId.systemDefault())} → ${importDisplayDate(until,ZoneId.systemDefault())} (fin exclue)",style=MaterialTheme.typography.bodySmall)
+            if(historyPermission)Text("Cette période demande l’autorisation distincte d’historique étendu. Un refus restera indiqué dans le bilan ; aucune donnée ne sera ajoutée sans ta confirmation.",style=MaterialTheme.typography.bodySmall)
+            Button(enabled=!busy && data!=null && pendingState!=null && pendingState?.item==null && pendingIssue==null && types.isNotEmpty(),onClick={action {
+                val selected=choice();val wantsHistory=historyPermission;status="Préparation de la lecture…"
+                if(transportOverride!=null) {
+                    val started=withContext(Dispatchers.IO) { importer().begin(selected) };run=started;collect(started.id)
+                } else {
+                    val required=withContext(Dispatchers.IO) {
+                        selected.types.filter { type ->
+                            try { transport.value.allowed(type);true }
+                            catch(failure:HealthImportFailure) {
+                                if(!failure.fault.stopImport && failure.fault.result==HealthTaskResult.UNAVAILABLE && failure.fault.reason==HealthFailureReason.SDK_UNSUPPORTED_OPERATION)false
+                                else throw failure
+                            }
+                        }.map(AndroidHealthConnectArchiveTransport::permission).toMutableSet()
+                    }
+                    if(wantsHistory && client.value.features.getFeatureStatus(HealthConnectFeatures.FEATURE_READ_HEALTH_DATA_HISTORY)==HealthConnectFeatures.FEATURE_STATUS_AVAILABLE)
+                        required.add(HealthPermission.PERMISSION_READ_HEALTH_DATA_HISTORY)
+                    if(client.value.permissionController.getGrantedPermissions().containsAll(required)) {
+                        val started=withContext(Dispatchers.IO) { importer().begin(selected) };run=started;collect(started.id)
+                    } else {
+                        requestedImport=selected
+                        try { permissions.launch(required) }
+                        catch(t:Throwable) { requestedImport=null;permissionReturned=false;throw t }
+                    }
+                }
+            }},modifier=Modifier.fillMaxWidth()) { Text("Importer mes données Santé") }
+            TextButton(onClick={advanced=!advanced},enabled=!busy) { Text(if(advanced)"Masquer les réglages avancés" else "Réglages avancés") }
+            if(advanced) {
             SectionHeader("1 · La période à lire")
-            OutlinedTextField(from,{from=it},label={Text("Du (AAAA-MM-JJ)")},enabled=!busy,modifier=Modifier.fillMaxWidth())
-            OutlinedTextField(until,{until=it},label={Text("Jusqu’au (exclu, AAAA-MM-JJ)")},enabled=!busy,modifier=Modifier.fillMaxWidth())
+            OutlinedTextField(from,{from=it;period="Personnalisée"},label={Text("Du (AAAA-MM-JJ)")},enabled=!busy,modifier=Modifier.fillMaxWidth())
+            OutlinedTextField(until,{until=it;period="Personnalisée"},label={Text("Jusqu’au (exclu, AAAA-MM-JJ)")},enabled=!busy,modifier=Modifier.fillMaxWidth())
             Text("Heure locale · ${ZoneId.systemDefault().id}")
             TextButton(enabled=!busy && data!=null,onClick={action { browseDay=LocalDate.parse(from).toString();browseDays=28;browseOffset=null;page=0;refresh() }}) { Text("Consulter les 28 jours depuis cette date") }
             SectionHeader("2 · Les données choisies")
@@ -512,15 +574,8 @@ internal fun healthConnectPageProvenance(run: HealthImportRun?, batch: ArchiveBa
             }
             HealthSourceChoice("Demander l’historique au-delà de 30 jours (autorisation distincte, si disponible)",checked=historyPermission,change={historyPermission=it},enabled=!busy)
             HealthSourceChoice("Après confirmation, synchroniser cette sélection à l’ouverture de cet écran, au plus toutes les 15 min",checked=automatic,change={automatic=it},enabled=!busy)
-            SectionHeader("3 · Autoriser puis préparer l’import")
-            Button(enabled=!busy && types.isNotEmpty(),onClick={action {
-                val required=types.map(AndroidHealthConnectArchiveTransport::permission).toMutableSet()
-                if(historyPermission) {
-                    check(client.value.features.getFeatureStatus(HealthConnectFeatures.FEATURE_READ_HEALTH_DATA_HISTORY)==HealthConnectFeatures.FEATURE_STATUS_AVAILABLE) { "HEALTH_PERMISSION_REQUIRED" }
-                    required.add(HealthPermission.PERMISSION_READ_HEALTH_DATA_HISTORY)
-                };permissions.launch(required)
-            }},modifier=Modifier.fillMaxWidth()) { Text(if (types.size == AndroidHealthConnectArchiveTransport.types.size) "Tout autoriser" else "Autoriser la sélection Health Connect") }
-            Button(enabled=!busy && data!=null && pendingState!=null && pendingState?.item==null && pendingIssue==null && types.isNotEmpty(),onClick={action { val started=importer().begin(choice());run=started;collect(started.id) }},modifier=Modifier.fillMaxWidth()) { Text("Lire toute la période") }
+            Button(enabled=!busy && data!=null && pendingState?.item==null && pendingIssue==null && types.isNotEmpty(),onClick={action { val selected=choice();val started=withContext(Dispatchers.IO) { importer().begin(selected) };run=started;collect(started.id) }}) { Text("Lire toute la période") }
+            }
             when {
                 busy -> Text("Une opération locale est en cours ; attends sa fin ou mets la lecture en pause.")
                 data==null || pendingIssue!=null -> Text("Stockage ou imports en attente indisponibles. Réessaye avant de lire la période.")
@@ -529,8 +584,10 @@ internal fun healthConnectPageProvenance(run: HealthImportRun?, batch: ArchiveBa
                 types.isEmpty() -> Text("Choisis au moins une famille de mesures avant de lire la période.")
                 else -> Text("Aucun import Health Connect en attente. Tu peux lire toute la période.")
             }
-            TextButton(enabled=!busy && data!=null && pendingState!=null && pendingState?.item==null && pendingIssue==null && types.isNotEmpty(),onClick={action { val started=importer().begin(choice(),true);run=started;collect(started.id) }}) { Text("Relire après expiration du suivi") }
+            if(advanced) {
+            TextButton(enabled=!busy && data!=null && pendingState!=null && pendingState?.item==null && pendingIssue==null && types.isNotEmpty(),onClick={action { val selected=choice();status="Préparation de la lecture…";val started=withContext(Dispatchers.IO) { importer().begin(selected,true) };run=started;collect(started.id) }}) { Text("Relire après expiration du suivi") }
             Text("Cette relecture réserve un suivi neuf, conserve les anciennes données et signale une lacune possible dans les suppressions passées. Elle ne réinitialise pas la base.",style=MaterialTheme.typography.bodySmall)
+            }
         }
         if(autoEnabled) {
             if(backfillFrom!=null) TextButton(
@@ -569,7 +626,7 @@ internal fun healthConnectPageProvenance(run: HealthImportRun?, batch: ArchiveBa
             Text("Imports Health Connect parmi les 100 derniers imports locaux. Les pages sont conservées pour audit, même après confirmation.")
             imports.forEach { saved->if(saved.pages>0 && saved.status!=HealthImportStatus.CANCELLED)TextButton(onClick={inspectedId=saved.id;inspectedPage=0;inspectedRecord=-1}) { Text("Sources de l’import · ${saved.startedAt} · ${saved.records} enregistrements") } }
         }
-        legacy?.let { TextButton(onClick=it) { Text("Ancien import simplifié vers le journal") } }
+        if(advanced)legacy?.let { TextButton(onClick=it) { Text("Ancien import simplifié vers le journal") } }
         Disclosure("Comment c’est calculé", "health-connect-data-calculation") {
             Text("Les données sont chiffrées sur cet appareil. La sauvegarde Santé est distincte du journal sportif. L’Assistant local peut expliquer les résumés utiles à tes questions. Les captures et les applications récentes masquent les données Santé.")
             Text("Une nouvelle sélection manuelle demande de rester ici jusqu’à sa vérification et sa confirmation. Les pages enregistrées permettent de reprendre une lecture interrompue. La synchronisation d’une sélection déjà confirmée suit les accords que tu as donnés.")

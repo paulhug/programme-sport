@@ -91,6 +91,10 @@ class HealthConnectDataImport(private val data: HealthDataStore,private val tran
         val expected=mutableMapOf<String,String?>();val tasks=mutableListOf<HealthImportTask>()
         val failures = mutableMapOf<String, HealthImportFault>()
         val (from,until)=choice.bounds()
+        // HC paginates a temporal query in bounded 250-record responses. A complete history
+        // must not materialise tens of thousands of task specs before its first response.
+        val windows=if(ChronoUnit.DAYS.between(LocalDate.parse(choice.from),LocalDate.parse(choice.until))>3660)
+            sequenceOf(from to until) else HistoryWindows.split(from,until,null,28)
         for(type in choice.types) {
             currentCoroutineContext().ensureActive()
             val before=if (snapshotsOnly) null else withContext(Dispatchers.IO) { data.healthConnectCheckpoint(type) }
@@ -99,7 +103,7 @@ class HealthConnectDataImport(private val data: HealthDataStore,private val tran
                 if (snapshotsOnly) null else source(type, HealthImportStage.REQUEST) { transport.reserve(type).also { require(it.isNotBlank()) } }
             } catch (failure: FamilyFailure) { failures[type] = failure.fault; null }
             if (!snapshotsOnly && type !in failures) expected[type]=before
-            HistoryWindows.split(from,until,null,28).forEachIndexed { i,(a,b)->
+            windows.forEachIndexed { i,(a,b)->
                 tasks.add(HealthImportTask("hc.$type.$i",buildJsonObject {
                     put("channel","health_connect");put("type",type);put("mode","snapshot");put("from",a.toString());put("until",b.toString())
                 }))
