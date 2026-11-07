@@ -83,7 +83,9 @@ class DigitalBodyFirstUsefulStateTest {
 
     @Test fun touchingTheKneePaintsItsKnownRegionBeforeSelectedFigureAndHistoryFinish() = immediateRegionPaint(true)
 
-    private fun immediateRegionPaint(pain: Boolean) {
+    @Test fun changingARestoredRegionPaintsTheNextSelectionBeforeItsFigureAndHistoryFinish() = immediateRegionPaint(false, restored = true)
+
+    private fun immediateRegionPaint(pain: Boolean, restored: Boolean = false) {
         val anatomy = requireNotNull(world.anatomy)
         val exercise = requireNotNull(world.pack).exercises.first { anatomy[it.id]?.muscles?.containsValue(com.programmesport.anatomy.MuscleRole.PRIMARY) == true && !it.type.lowercase().contains("mobil") && it.families.none { family -> family.lowercase().contains("mobil") } }
         val at = world.now - 86_400_000L
@@ -95,26 +97,36 @@ class DigitalBodyFirstUsefulStateTest {
                 sources = listOf(Source(Origin.MANUAL, "SYNTHÉTIQUE", at = at)), sets = sets)))
         val target = DigitalBody.scene(sample, if (pain) com.programmesport.experience.body.BodyLayer.PAIN else com.programmesport.experience.body.BodyLayer.LOAD,
             com.programmesport.experience.body.BodyWindow.ending(com.programmesport.experience.body.BodySpan.WEEK, sample.today, null), false).readings.first().id
-        val selection = mutableStateOf<String?>(null)
+        val initialRegion = if (restored) anatomy.taxonomy.broadRegions.first { region ->
+            region.id.value != target && anatomy.taxonomy.structuresIn(region.id).any { it.id.value.startsWith("muscle:") }
+        }.id.value else null
+        val selection = mutableStateOf(initialRegion)
         val selectedFigureEntered = AtomicBoolean()
         val selectedRegionWithoutMuscles = AtomicBoolean()
+        val blockSelectedFigure = AtomicBoolean(!restored)
         val releaseFigure = CountDownLatch(1)
         val releaseHistory = CountDownLatch(1)
         val wasAuto = compose.mainClock.autoAdvance
         val prepare: (List<Highlight>) -> NativeDrawOps? = { highlights ->
-            if (selectedRegionWithoutMuscles.get() || highlights.any { it.role == com.programmesport.anatomy.HighlightRole.SELECTED }) {
+            if (blockSelectedFigure.get() && (selectedRegionWithoutMuscles.get() || highlights.any { it.role == com.programmesport.anatomy.HighlightRole.SELECTED })) {
                 selectedFigureEntered.set(true)
                 check(releaseFigure.await(30, TimeUnit.SECONDS))
             }
             compileHolo(highlights)
         }
         try {
+            if (restored) compose.mainClock.autoAdvance = false
             compose.setContent { MaterialTheme { DigitalBody2027(sample, selection.value, {
                 if (pain && it != null) selectedRegionWithoutMuscles.set(true)
                 selection.value = it
             }, {},
                 prepareFigure = prepare, readRegion = { w, r -> check(releaseHistory.await(30, TimeUnit.SECONDS)); DigitalBody.story(w, r) }, openPlan = {}) } }
-            compose.awaitOrDump("silhouette initiale avant toucher") { has("body-details") && has("body-silhouette") }
+            if (restored) {
+                compose.waitUntil(30_000) {
+                    compose.mainClock.advanceTimeByFrame(); compose.waitForIdle(); has("body-silhouette")
+                }
+                compose.onNodeWithTag("region-sheet").assertDoesNotExist()
+            } else compose.awaitOrDump("silhouette initiale avant toucher") { has("body-details") && has("body-silhouette") }
             if (pain) {
                 compose.revealBodyTag("body-layer-PAIN")
                 compose.onNodeWithTag("body-layer-PAIN").performClick()
@@ -124,10 +136,16 @@ class DigitalBodyFirstUsefulStateTest {
                 compose.onNodeWithTag("digital-body").performScrollToIndex(0)
             }
             val before = compose.onNodeWithTag("digital-body-figure").captureToImage().toPixelMap()
-            val tag = "body-region-$target"
-            compose.onNodeWithTag("digital-body").performScrollToNode(hasTestTag(tag))
-            compose.mainClock.autoAdvance = false
-            compose.onNodeWithTag(tag).performTouchInput { click() }
+            if (restored) {
+                // Existing host/navigation state, before the restored sheet opens. Physical
+                // row taps are exercised separately; no interaction is invented behind a modal.
+                compose.runOnIdle { blockSelectedFigure.set(true); selection.value = target }
+            } else {
+                val tag = "body-region-$target"
+                compose.onNodeWithTag("digital-body").performScrollToNode(hasTestTag(tag))
+                compose.mainClock.autoAdvance = false
+                compose.onNodeWithTag(tag).performTouchInput { click() }
+            }
             compose.waitUntil(30_000) {
                 compose.mainClock.advanceTimeByFrame()
                 compose.waitForIdle()
