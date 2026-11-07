@@ -1,0 +1,491 @@
+{
+  "schema": 1,
+  "exerciseId": "goblet_squat",
+  "nameFr": "Squat gobelet",
+  "summaryFr": "Squat en tenant une charge contre la poitrine : cuisses et fessiers, buste plus vertical. Un seul engin (KB/haltère) : kg de la pièce, pas « par main ».",
+  "levelFr": "Débutant à intermédiaire",
+  "equipmentFr": [
+    "Kettlebell ou haltère — charge = kg de la pièce tenue à deux mains (selon prescription)",
+    "Sol stable, espace libre devant"
+  ],
+  "provenance": {
+    "kind": "SYNTHESIS_UNREVIEWED",
+    "noteFr": "Synthèse Programme Sport de repères d'entraînement usuels, non relue par un professionnel. La prescription de la séance (répétitions, tempo, repos, réserve) prime."
+  },
+  "setup": [
+    {
+      "id": "setup-place",
+      "topic": "PLACEMENT",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Placement stable",
+      "detailFr": "Installez pieds, appuis et charge avant la première répétition.",
+      "whyFr": "Un départ bancal se répète.",
+      "anchor": "FOOT"
+    },
+    {
+      "id": "setup-feet",
+      "topic": "FEET",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Appuis au sol",
+      "detailFr": "Pieds ancrés, répartition confortable.",
+      "whyFr": "Base de tout le mouvement.",
+      "anchor": "FOOT",
+      "check": {
+        "kind": "HEIGHT_ABOVE",
+        "at": 0.0,
+        "a": "HEEL",
+        "b": "FLOOR",
+        "min": -5,
+        "max": 5
+      }
+    },
+    {
+      "id": "setup-hands",
+      "topic": "HANDS",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Prise ou appuis des mains",
+      "detailFr": "Mains placées selon l'exercice.",
+      "whyFr": "La prise guide la trajectoire.",
+      "anchor": "HAND"
+    },
+    {
+      "id": "setup-grip",
+      "topic": "GRIP",
+      "stages": [
+        "SETUP",
+        "ALL"
+      ],
+      "shortFr": "Prise adaptée",
+      "detailFr": "Ferme sans crispation inutile.",
+      "whyFr": "Une prise qui lâche coupe la série.",
+      "anchor": "HAND"
+    }
+  ],
+  "cues": [
+    {
+      "id": "cue-gaze",
+      "topic": "GAZE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Regard stable",
+      "detailFr": "Tête dans l'axe, regard fixe sur un point neutre.",
+      "whyFr": "Évite les compensations de nuque.",
+      "anchor": "EYES",
+      "check": {
+        "kind": "HEIGHT_ABOVE",
+        "at": 1.0,
+        "a": "KNEE",
+        "b": "PELVIS",
+        "min": -320,
+        "max": -150
+      }
+    },
+    {
+      "id": "cue-brace",
+      "topic": "BRACING",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Ventre gainé",
+      "detailFr": "Serrez modérément le ventre.",
+      "whyFr": "Rigidifie le tronc.",
+      "anchor": "ABDOMEN",
+      "check": {
+        "kind": "SEGMENT_FROM_VERTICAL",
+        "at": 1.0,
+        "a": "PELVIS",
+        "b": "SHOULDER",
+        "min": 20,
+        "max": 50
+      }
+    },
+    {
+      "id": "cue-breath",
+      "topic": "BREATHING",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Respirer à chaque répétition",
+      "detailFr": "Inspirez sur la phase facile, soufflez sur l'effort.",
+      "whyFr": "Pas d'apnée prolongée.",
+      "anchor": "ABDOMEN"
+    },
+    {
+      "id": "cue-scap",
+      "topic": "SCAPULAE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Omoplates contrôlées",
+      "detailFr": "Épaules loin des oreilles.",
+      "whyFr": "Les épaules hausées fatiguent sans gain.",
+      "anchor": "SCAPULA"
+    },
+    {
+      "id": "cue-wrists",
+      "topic": "WRISTS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Poignets neutres",
+      "detailFr": "Poignets dans l'axe des avant-bras quand il y a une prise.",
+      "whyFr": "Poignet cassé fatigue la prise.",
+      "anchor": "WRIST"
+    },
+    {
+      "id": "cue-elbows",
+      "topic": "ELBOWS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Coudes guidés",
+      "detailFr": "Les coudes suivent la trajectoire prévue, sans écart excessif.",
+      "whyFr": "Protège l'épaule.",
+      "anchor": "ELBOW"
+    },
+    {
+      "id": "cue-shoulders",
+      "topic": "SHOULDERS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Épaules stables",
+      "detailFr": "Pas de haussement ni d'enroulement avant.",
+      "whyFr": "Garde l'épaule centrée.",
+      "anchor": "SHOULDER"
+    },
+    {
+      "id": "cue-pelvis",
+      "topic": "PELVIS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Bassin stable",
+      "detailFr": "Le bassin ne bascule pas à chaque répétition.",
+      "whyFr": "Évite de charger le dos.",
+      "anchor": "PELVIS"
+    },
+    {
+      "id": "cue-back",
+      "topic": "BACK",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Dos neutre",
+      "detailFr": "Courbure naturelle tenue.",
+      "whyFr": "Dos rond ou creusé excessif = compensation.",
+      "anchor": "LOWER_BACK"
+    },
+    {
+      "id": "cue-pause",
+      "topic": "PAUSE",
+      "stages": [
+        "BOTTOM"
+      ],
+      "shortFr": "Pause optionnelle",
+      "detailFr": "Une brève pause retire l'élan.",
+      "whyFr": "Vérifie le contrôle.",
+      "anchor": "PELVIS"
+    },
+    {
+      "id": "cue-amp",
+      "topic": "AMPLITUDE",
+      "stages": [
+        "BOTTOM"
+      ],
+      "shortFr": "Amplitude constante",
+      "detailFr": "Même profondeur ou hauteur à chaque répétition.",
+      "whyFr": "Rend les séances comparables.",
+      "anchor": "PELVIS"
+    },
+    {
+      "id": "cue-path",
+      "topic": "TRAJECTORY",
+      "stages": [
+        "ECCENTRIC",
+        "CONCENTRIC"
+      ],
+      "shortFr": "Trajectoire régulière",
+      "detailFr": "Même chemin montant et descendant.",
+      "whyFr": "Les écarts signalent une perte de contrôle.",
+      "anchor": "PELVIS"
+    },
+    {
+      "id": "cue-ecc",
+      "topic": "ECCENTRIC",
+      "stages": [
+        "ECCENTRIC"
+      ],
+      "shortFr": "Descente contrôlée",
+      "detailFr": "Ne pas laisser tomber la charge ou le corps.",
+      "whyFr": "L'excentrique compte autant.",
+      "anchor": "PELVIS"
+    },
+    {
+      "id": "cue-con",
+      "topic": "CONCENTRIC",
+      "stages": [
+        "CONCENTRIC"
+      ],
+      "shortFr": "Montée franche",
+      "detailFr": "Pousser ou tirer sans compenser.",
+      "whyFr": "Finition propre.",
+      "anchor": "PELVIS"
+    },
+    {
+      "id": "cue-lock",
+      "topic": "LOCKOUT",
+      "stages": [
+        "LOCKOUT"
+      ],
+      "shortFr": "Finir sans claquer",
+      "detailFr": "Verrouillage contrôlé, pas de secousse.",
+      "whyFr": "Protège les articulations.",
+      "anchor": "ELBOW"
+    }
+  ],
+  "phases": [
+    {
+      "id": "ph-setup",
+      "stage": "SETUP",
+      "labelFr": "Installation",
+      "cueFr": "Préparer la position avant la première répétition."
+    },
+    {
+      "id": "ph-start",
+      "stage": "START",
+      "labelFr": "Départ",
+      "cueFr": "Position de départ stable.",
+      "rigAt": 0.0,
+      "breathing": "FREE"
+    },
+    {
+      "id": "ph-down",
+      "stage": "ECCENTRIC",
+      "labelFr": "Descente",
+      "cueFr": "Phase excentrique sous contrôle.",
+      "rigAt": 0.5,
+      "breathing": "INHALE",
+      "durationHintFr": "≈ 2 s"
+    },
+    {
+      "id": "ph-bottom",
+      "stage": "BOTTOM",
+      "labelFr": "Bas",
+      "cueFr": "Position basse contrôlée.",
+      "rigAt": 1.0,
+      "breathing": "HOLD",
+      "durationHintFr": "0 à 1 s"
+    },
+    {
+      "id": "ph-up",
+      "stage": "CONCENTRIC",
+      "labelFr": "Montée",
+      "cueFr": "Phase concentrique.",
+      "rigAt": 0.5,
+      "breathing": "EXHALE",
+      "durationHintFr": "≈ 1 s"
+    },
+    {
+      "id": "ph-lock",
+      "stage": "LOCKOUT",
+      "labelFr": "Verrouillage",
+      "cueFr": "Fin de répétition contrôlée.",
+      "rigAt": 0.0,
+      "breathing": "FREE"
+    },
+    {
+      "id": "ph-end",
+      "stage": "RACK",
+      "labelFr": "Fin de série",
+      "cueFr": "Terminer en sécurité."
+    }
+  ],
+  "tempo": {
+    "eccentricS": [
+      2.0,
+      2.0
+    ],
+    "bottomPauseS": [
+      0.0,
+      1.0
+    ],
+    "concentricFr": "Contrôlée",
+    "topPauseS": [
+      0.0,
+      1.0
+    ],
+    "noteFr": "Repère d'apprentissage. Quand la séance prescrit un tempo, c'est lui qui s'applique."
+  },
+  "errors": [
+    {
+      "id": "err-heels",
+      "titleFr": "Talons qui décollent",
+      "region": "HEEL",
+      "stages": [
+        "BOTTOM"
+      ],
+      "seeFr": "Talons qui se lèvent.",
+      "riskFr": "Équilibre vers l'avant.",
+      "fixFr": "Réduire la profondeur.",
+      "severity": "CORRECT",
+      "fault": "HEELS_UP"
+    },
+    {
+      "id": "err-chest",
+      "titleFr": "Charge qui tire en avant",
+      "region": "CHEST",
+      "stages": [
+        "ECCENTRIC"
+      ],
+      "seeFr": "Coudes qui s'ouvrent, charge en avant.",
+      "riskFr": "Le dos s'arrondit.",
+      "fixFr": "Coller la charge ; coudes bas.",
+      "severity": "CORRECT"
+    },
+    {
+      "id": "err-knees",
+      "titleFr": "Genoux qui rentrent",
+      "region": "KNEE",
+      "stages": [
+        "BOTTOM",
+        "CONCENTRIC"
+      ],
+      "seeFr": "Genoux vers l'intérieur.",
+      "riskFr": "Charge de travers.",
+      "fixFr": "Pousser les genoux vers l'extérieur des pieds.",
+      "severity": "CORRECT"
+    },
+    {
+      "id": "err-fatigue",
+      "titleFr": "Dos qui s'arrondit",
+      "region": "LOWER_BACK",
+      "stages": [
+        "BOTTOM"
+      ],
+      "seeFr": "Dos qui s'enroule en bas.",
+      "riskFr": "Fin de qualité — à corriger avant d'augmenter la charge.",
+      "fixFr": "Arrêter ; alléger ; réduire la charge ou l'amplitude si le défaut revient.",
+      "severity": "STOP",
+      "fault": "ROUNDED_BACK"
+    },
+    {
+      "id": "err-pain",
+      "titleFr": "Douleur vive",
+      "region": "KNEE",
+      "stages": [
+        "ALL"
+      ],
+      "seeFr": "Douleur nette, soudaine ou qui force à compenser.",
+      "riskFr": "Signal possible de blessure ; continuer peut l'aggraver.",
+      "fixFr": "Arrêter la série. Consulter si la douleur persiste.",
+      "severity": "STOP"
+    }
+  ],
+  "sensations": {
+    "expectedFr": [
+      "Quadriceps.",
+      "Fessiers.",
+      "Gainage avant."
+    ],
+    "mustNotHurtFr": [
+      "Genou.",
+      "Bas du dos.",
+      "Épaule ou poignet sous la charge."
+    ]
+  },
+  "muscleRolesFr": {
+    "muscle:quadriceps": "Moteur principal : tendent les genoux.",
+    "muscle:gluteus_maximus": "Moteur principal : tend la hanche.",
+    "muscle:adductors": "Aident et stabilisent les genoux.",
+    "muscle:hamstrings": "Stabilisent.",
+    "muscle:erector_spinae": "Tiennent le dos.",
+    "muscle:rectus_abdominis": "Gainage avant.",
+    "muscle:transversus_abdominis": "Gainage profond.",
+    "muscle:trapezius_upper": "Aident à porter la charge haute.",
+    "muscle:forearm_flexors": "Tiennent la charge.",
+    "muscle:biceps_brachii": "Aident à coller la charge à la poitrine."
+  },
+  "joints": [
+    {
+      "code": "hip",
+      "labelFr": "Hanche",
+      "attentionFr": "Descente entre les genoux.",
+      "anchor": "PELVIS"
+    },
+    {
+      "code": "knee",
+      "labelFr": "Genou",
+      "attentionFr": "Dans l'axe des pieds.",
+      "anchor": "KNEE"
+    },
+    {
+      "code": "ankle",
+      "labelFr": "Cheville",
+      "attentionFr": "Talons au sol.",
+      "anchor": "ANKLE"
+    },
+    {
+      "code": "lumbar_spine",
+      "labelFr": "Bas du dos",
+      "attentionFr": "Neutre.",
+      "anchor": "LOWER_BACK"
+    }
+  ],
+  "safety": {
+    "setupFr": [
+      "Charge confirmée ; espace libre."
+    ],
+    "aloneFr": [
+      "Vous pouvez lâcher la charge devant vous."
+    ],
+    "failureFr": [
+      "Lâcher la charge devant, pas derrière."
+    ]
+  },
+  "variants": [
+    {
+      "kind": "EASIER",
+      "nameFr": "Squat sans charge",
+      "whyFr": "Apprentissage.",
+      "catalogId": "squat"
+    },
+    {
+      "kind": "EASIER",
+      "nameFr": "Assis-debout",
+      "whyFr": "Vers un banc.",
+      "catalogId": "sit_stand"
+    },
+    {
+      "kind": "HARDER",
+      "nameFr": "Squat arrière",
+      "whyFr": "Barre libre.",
+      "catalogId": "back_squat"
+    },
+    {
+      "kind": "MACHINE",
+      "nameFr": "Presse à cuisses",
+      "whyFr": "Guidée.",
+      "catalogId": "leg_press"
+    },
+    {
+      "kind": "ALTERNATIVE",
+      "nameFr": "Fente arrière",
+      "whyFr": "Unilatéral.",
+      "catalogId": "reverse_lunge"
+    },
+    {
+      "kind": "BAND",
+      "nameFr": "Squat élastique",
+      "whyFr": "Hors catalogue de l'application.",
+      "catalogId": null
+    }
+  ]
+}

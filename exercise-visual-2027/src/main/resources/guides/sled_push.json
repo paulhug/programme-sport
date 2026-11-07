@@ -1,0 +1,484 @@
+{
+  "schema": 1,
+  "exerciseId": "sled_push",
+  "nameFr": "Poussée de traîneau",
+  "summaryFr": "Pousser un traîneau sur montants : tronc incliné d'un bloc, mains aux poignées, pas courts alternés. Charge = kg de disques sur le traîneau selon prescription — jamais inventés.",
+  "levelFr": "Intermédiaire",
+  "equipmentFr": [
+    "Traîneau à montants (push sled)",
+    "Disques selon la prescription (kg)",
+    "Couloir / piste adaptée, sol non glissant"
+  ],
+  "provenance": {
+    "kind": "SYNTHESIS_UNREVIEWED",
+    "noteFr": "Synthèse Programme Sport de repères d'entraînement usuels, non relue par un professionnel. La prescription (kg, distance, repos) prime. Croquis candidat L-CL-45 — distinct d'une machine guidée."
+  },
+  "setup": [
+    {
+      "id": "setup-lane",
+      "topic": "PLACEMENT",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Couloir libre",
+      "detailFr": "Vérifier la longueur libre et que la surface convient au traîneau.",
+      "whyFr": "Obstacle ou surface inadaptée = arrêt brutal.",
+      "anchor": "FLOOR"
+    },
+    {
+      "id": "setup-load",
+      "topic": "HANDS",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Charge prescrite (kg)",
+      "detailFr": "Disques notés selon la séance — jamais inventés dans le croquis. Surface notée : à charge égale, une autre surface change l'effort.",
+      "whyFr": "La dose est la prescription.",
+      "anchor": "HAND"
+    },
+    {
+      "id": "setup-handles",
+      "topic": "GRIP",
+      "stages": [
+        "SETUP",
+        "START"
+      ],
+      "shortFr": "Mains aux montants",
+      "detailFr": "Prise haute sur les montants, bras presque tendus, épaules sous la ligne des mains.",
+      "whyFr": "Bras au-dessus de la tête = autre geste (rejeté L-CL-44).",
+      "anchor": "HAND",
+      "check": {
+        "kind": "HEIGHT_ABOVE",
+        "at": 0.0,
+        "a": "HAND",
+        "b": "FLOOR",
+        "min": 700,
+        "max": 1200
+      }
+    },
+    {
+      "id": "setup-lean",
+      "topic": "PLACEMENT",
+      "stages": [
+        "SETUP",
+        "START"
+      ],
+      "shortFr": "Tronc incliné d'un bloc",
+      "detailFr": "Inclinaison ≈ 35–60° depuis la verticale, dos neutre — pas de cassure lombaire.",
+      "whyFr": "L'inclinaison aligne la poussée ; le dos rond est une faute.",
+      "anchor": "PELVIS",
+      "check": {
+        "kind": "SEGMENT_FROM_VERTICAL",
+        "at": 0.0,
+        "a": "PELVIS",
+        "b": "SHOULDER",
+        "min": 30,
+        "max": 70
+      }
+    }
+  ],
+  "cues": [
+    {
+      "id": "cue-gaze",
+      "topic": "GAZE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Regard devant le traîneau",
+      "detailFr": "Tête dans le prolongement du tronc, regard vers l'avant — pas vers les pieds.",
+      "whyFr": "Regarder les pieds fait arrondir.",
+      "anchor": "EYES"
+    },
+    {
+      "id": "cue-brace",
+      "topic": "BRACING",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Tronc gainé",
+      "detailFr": "Gainage modéré, côtes basses, respiration courte sans apnée totale.",
+      "whyFr": "Rigidifie la chaîne de poussée.",
+      "anchor": "ABDOMEN"
+    },
+    {
+      "id": "cue-breath",
+      "topic": "BREATHING",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Respiration courte et régulière",
+      "detailFr": "Ne pas bloquer l'air pendant toute la poussée.",
+      "whyFr": "L'apnée longue fatigue trop tôt.",
+      "anchor": "ABDOMEN"
+    },
+    {
+      "id": "cue-arms",
+      "topic": "ELBOWS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Bras tendus vers les montants",
+      "detailFr": "Coudes presque tendus, mains collées aux poignées — pas de bras levés au plafond.",
+      "whyFr": "Les montants transmettent la force des jambes.",
+      "anchor": "ELBOW",
+      "check": {
+        "kind": "COLLINEAR",
+        "at": 0.5,
+        "a": "SHOULDER",
+        "b": "ELBOW",
+        "c": "WRIST",
+        "min": 0,
+        "max": 90
+      }
+    },
+    {
+      "id": "cue-lean",
+      "topic": "BACK",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Inclinaison stable",
+      "detailFr": "Le tronc reste incliné d'un bloc pendant les pas.",
+      "whyFr": "Se redresser coupe la poussée ; s'effondrer charge le dos.",
+      "anchor": "LOWER_BACK",
+      "check": {
+        "kind": "SEGMENT_FROM_VERTICAL",
+        "at": 0.5,
+        "a": "PELVIS",
+        "b": "SHOULDER",
+        "min": 30,
+        "max": 70
+      }
+    },
+    {
+      "id": "cue-steps",
+      "topic": "TRAJECTORY",
+      "stages": [
+        "ECCENTRIC",
+        "CONCENTRIC"
+      ],
+      "shortFr": "Pas courts et rapides",
+      "detailFr": "Avant-pied qui pousse le sol ; pas de grands bonds. Le traîneau avance avec toi.",
+      "whyFr": "Grands pas font sautiller et perdent l'appui.",
+      "anchor": "FOOT"
+    },
+    {
+      "id": "cue-feet",
+      "topic": "FEET",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Pieds qui poussent le sol",
+      "detailFr": "Chaque appui pousse derrière soi ; le talon arrière peut se relever brièvement.",
+      "whyFr": "Sans poussée sol, le traîneau ne part pas.",
+      "anchor": "HEEL",
+      "check": {
+        "kind": "HEIGHT_ABOVE",
+        "at": 0.0,
+        "a": "HEEL",
+        "b": "FLOOR",
+        "min": -20,
+        "max": 80
+      }
+    },
+    {
+      "id": "cue-sled",
+      "topic": "AMPLITUDE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Traîneau qui avance",
+      "detailFr": "Le matériel progresse avec le corps — pas une marche derrière un objet immobile.",
+      "whyFr": "Sinon ce n'est plus une poussée.",
+      "anchor": "HAND"
+    },
+    {
+      "id": "cue-amp",
+      "topic": "AMPLITUDE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Distance prescrite",
+      "detailFr": "Aller jusqu'à la distance (ou le temps) de la séance, charge = kg prescrits.",
+      "whyFr": "La dose est la prescription.",
+      "anchor": "PELVIS"
+    },
+    {
+      "id": "cue-stop",
+      "topic": "LOCKOUT",
+      "stages": [
+        "LOCKOUT"
+      ],
+      "shortFr": "Ralentir puis immobiliser",
+      "detailFr": "En fin de couloir : ralentir, immobiliser le traîneau, relâcher les poignées.",
+      "whyFr": "Évite de tirer/reculer (consigne catalogue).",
+      "anchor": "HAND"
+    },
+    {
+      "id": "cue-wrists",
+      "topic": "WRISTS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Poignets dans l'axe",
+      "detailFr": "Les poignets restent droits sur les poignées, sans se casser.",
+      "whyFr": "Un poignet cassé lâche le montant et fait glisser le corps.",
+      "anchor": "WRIST"
+    },
+    {
+      "id": "cue-shoulders",
+      "topic": "SHOULDERS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Épaules basses",
+      "detailFr": "Les épaules restent sous les mains, sans se hausser vers les oreilles.",
+      "whyFr": "Des épaules haussées enlèvent de la force aux jambes.",
+      "anchor": "SHOULDER"
+    },
+    {
+      "id": "cue-scap",
+      "topic": "SCAPULAE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Omoplates tenues",
+      "detailFr": "Les omoplates restent en place, le buste ne s'affaisse pas entre les bras.",
+      "whyFr": "Le scapula qui part vers l'avant creuse le haut du dos.",
+      "anchor": "SCAPULA"
+    },
+    {
+      "id": "cue-pelvis",
+      "topic": "PELVIS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Bassin dans l'axe",
+      "detailFr": "Le bassin reste à la hauteur de la ligne des épaules, sans creuser le bas du dos.",
+      "whyFr": "Un bassin creusé reporte la charge sur le bas du dos.",
+      "anchor": "PELVIS"
+    }
+  ],
+  "phases": [
+    {
+      "id": "ph-setup",
+      "stage": "SETUP",
+      "labelFr": "Installation",
+      "cueFr": "Couloir libre, disques (kg prescrits) sur le plateau, montants à hauteur."
+    },
+    {
+      "id": "ph-start",
+      "stage": "START",
+      "rigAt": 0.0,
+      "labelFr": "Appui gauche",
+      "cueFr": "Mains aux montants, tronc incliné, pied gauche devant."
+    },
+    {
+      "id": "ph-drive",
+      "stage": "ECCENTRIC",
+      "rigAt": 0.5,
+      "labelFr": "Poussée",
+      "cueFr": "Pas court : avant-pied qui pousse, traîneau engagé."
+    },
+    {
+      "id": "ph-mid",
+      "stage": "BOTTOM",
+      "rigAt": 0.75,
+      "labelFr": "Appui droit",
+      "cueFr": "Pied droit devant ; le traîneau a avancé avec le corps."
+    },
+    {
+      "id": "ph-con",
+      "stage": "CONCENTRIC",
+      "rigAt": 0.5,
+      "labelFr": "Cycle",
+      "cueFr": "Alternance continue, inclinaison stable."
+    },
+    {
+      "id": "ph-lock",
+      "stage": "LOCKOUT",
+      "rigAt": 1.0,
+      "labelFr": "Appui gauche (cycle)",
+      "cueFr": "Même appui qu'au départ, progression nette."
+    },
+    {
+      "id": "ph-end",
+      "stage": "RACK",
+      "labelFr": "Fin",
+      "cueFr": "Immobiliser le traîneau, relâcher les poignées."
+    }
+  ],
+  "tempo": {
+    "eccentricS": [
+      0.0,
+      0.0
+    ],
+    "bottomPauseS": [
+      0.0,
+      0.0
+    ],
+    "concentricFr": "Pas courts continus",
+    "topPauseS": [
+      0.0,
+      1.0
+    ],
+    "noteFr": "Dose = distance ou temps × kg de la séance. Respiration courte ; pas d'apnée sur tout le trajet."
+  },
+  "errors": [
+    {
+      "id": "err-round",
+      "titleFr": "Dos arrondi en poussant",
+      "region": "LOWER_BACK",
+      "stages": [
+        "CONCENTRIC"
+      ],
+      "seeFr": "Le bas du dos s'arrondit sous la charge.",
+      "riskFr": "Charge lombaire inutile.",
+      "fixFr": "Retirer des disques (kg prescrits) ; regagner le tronc d'un bloc.",
+      "severity": "REDUCE_LOAD",
+      "fault": "ROUNDED_BACK"
+    },
+    {
+      "id": "err-collapse",
+      "titleFr": "Tronc qui s'effondre",
+      "region": "UPPER_BACK",
+      "stages": [
+        "CONCENTRIC"
+      ],
+      "seeFr": "L'inclinaison devient un effondrement ; les hanches montent mal.",
+      "riskFr": "Perte de poussée et dos exposé.",
+      "fixFr": "Raccourcir le trajet ; gainage ; alléger si besoin.",
+      "fault": "TORSO_COLLAPSE",
+      "severity": "CORRECT"
+    },
+    {
+      "id": "err-big-steps",
+      "titleFr": "Grands pas / sautillements",
+      "region": "FOOT",
+      "stages": [
+        "ALL"
+      ],
+      "seeFr": "Pas trop longs, rythme irrégulier.",
+      "riskFr": "Perte d'appui et de contrôle du traîneau.",
+      "fixFr": "Raccourcir le pas ; pousser le sol derrière soi.",
+      "fault": null,
+      "severity": "CORRECT"
+    },
+    {
+      "id": "err-pain",
+      "titleFr": "Douleur vive",
+      "region": "LOWER_BACK",
+      "stages": [
+        "ALL"
+      ],
+      "severity": "STOP",
+      "seeFr": "Douleur nette (articulation, dos, prise) pendant le geste.",
+      "riskFr": "Forcer sur une douleur vive peut aggraver une lésion.",
+      "fixFr": "Arrêter la série, poser le matériel si besoin, et reprendre seulement sans douleur. Consulter si ça persiste."
+    }
+  ],
+  "sensations": {
+    "expectedFr": [
+      "Travail intense cuisses, fessiers, mollets",
+      "Souffle qui s'accélère vite",
+      "Prise et tronc sollicités en isométrie"
+    ],
+    "mustNotHurtFr": [
+      "Douleur lombaire vive",
+      "Douleur de genou unilatérale",
+      "Vertige ou essoufflement inhabituel"
+    ]
+  },
+  "muscleRolesFr": {
+    "muscle:quadriceps": "Extension des genoux à chaque pas de poussée.",
+    "muscle:gluteus_maximus": "Extension de hanche qui avance le corps et le traîneau.",
+    "muscle:gastrocnemius": "Poussée sur l'avant-pied.",
+    "muscle:erector_spinae": "Maintien du tronc incliné d'un bloc.",
+    "muscle:hamstrings": "Stabilisent le bassin.",
+    "muscle:soleus": "Stabilisent la cheville.",
+    "muscle:pectoralis_major_sternal": "Stabilisent l'épaule sur le montant.",
+    "muscle:triceps_brachii": "Tiennent les bras presque tendus.",
+    "muscle:deltoid_anterior": "Maintiennent l'épaule sur le montant.",
+    "muscle:rectus_abdominis": "Gainage avant.",
+    "muscle:transversus_abdominis": "Gainage profond."
+  },
+  "joints": [
+    {
+      "code": "hip",
+      "labelFr": "Hanche",
+      "attentionFr": "Dans l'axe, sans creuser le bas du dos.",
+      "anchor": "PELVIS"
+    },
+    {
+      "code": "knee",
+      "labelFr": "Genou",
+      "attentionFr": "Fléchis puis tendus à chaque pas.",
+      "anchor": "KNEE"
+    },
+    {
+      "code": "ankle",
+      "labelFr": "Cheville",
+      "attentionFr": "Sur la pointe, talon levé.",
+      "anchor": "ANKLE"
+    },
+    {
+      "code": "lumbar_spine",
+      "labelFr": "Bas du dos",
+      "attentionFr": "Neutre.",
+      "anchor": "LOWER_BACK"
+    },
+    {
+      "code": "shoulder",
+      "labelFr": "Épaule",
+      "attentionFr": "Stable sur le montant.",
+      "anchor": "SHOULDER"
+    },
+    {
+      "code": "elbow",
+      "labelFr": "Coude",
+      "attentionFr": "Bras presque tendus.",
+      "anchor": "ELBOW"
+    }
+  ],
+  "safety": {
+    "setupFr": [
+      "Couloir entièrement libre avant de charger.",
+      "Disques bien calés sur le plateau.",
+      "Surface adaptée au traîneau (pas de sol fragile)."
+    ],
+    "aloneFr": [
+      "Prévoir une zone d'arrêt claire en fin de couloir.",
+      "Ne pas pousser jusqu'à l'épuisement total sans marge."
+    ],
+    "failureFr": [
+      "Ralentir, immobiliser, relâcher les montants.",
+      "Ne pas tirer le traîneau en arrière en urgence si quelqu'un est derrière."
+    ]
+  },
+  "variants": [
+    {
+      "kind": "EASIER",
+      "nameFr": "Charge réduite / trajet court",
+      "whyFr": "Retirer des disques (kg prescrits) et raccourcir le couloir. Hors catalogue de l'application."
+    },
+    {
+      "kind": "HARDER",
+      "nameFr": "Même charge, trajet plus long",
+      "whyFr": "Garder les kg de la séance, allonger peu à peu la distance. Hors catalogue de l'application."
+    },
+    {
+      "kind": "ALTERNATIVE",
+      "nameFr": "Poignées basses",
+      "whyFr": "Certaines salles ont des poignées basses : même logique d'appui, inclinaison souvent plus marquée — ne pas confondre avec la traction à la corde. Hors catalogue de l'application."
+    },
+    {
+      "kind": "BODYWEIGHT",
+      "nameFr": "Traîneau à vide",
+      "whyFr": "Poids du corps + masse du traîneau à vide : nommer explicitement « à vide » si la séance le prescrit. Hors catalogue de l'application."
+    }
+  ],
+  "notApplicable": {
+    "STOP_SIGNAL": "Pas d'erreur listée en STOP : douleur ou perte de contrôle = arrêt (safety).",
+    "EQUIPMENT_VARIANTS": "Variantes matérielles (poignées basses) listées ; ne pas confondre avec la traction à la corde."
+  }
+}

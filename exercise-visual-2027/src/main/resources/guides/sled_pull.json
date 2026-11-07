@@ -1,0 +1,474 @@
+{
+  "schema": 1,
+  "exerciseId": "sled_pull",
+  "nameFr": "Traction de traîneau à la corde",
+  "summaryFr": "Ramener un traîneau vers soi à la corde, hand-over-hand, genoux souples, corde hors des pieds. Charge = kg de disques sur le traîneau selon prescription — jamais inventés.",
+  "levelFr": "Intermédiaire",
+  "equipmentFr": [
+    "Traîneau avec attache basse",
+    "Corde de traction",
+    "Disques selon la prescription (kg)",
+    "Couloir dégagé devant et derrière"
+  ],
+  "provenance": {
+    "kind": "SYNTHESIS_UNREVIEWED",
+    "noteFr": "Synthèse Programme Sport, non relue par un professionnel. Variante enseignée = traction à la corde (poses2027 + pédagogie). Croquis candidat L-CL-45."
+  },
+  "setup": [
+    {
+      "id": "setup-lane",
+      "topic": "PLACEMENT",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Trajectoire libre",
+      "detailFr": "Personne ni obstacle sur la trajectoire du traîneau ni derrière toi (mou).",
+      "whyFr": "Le traîneau avance vers toi ; le mou tombe derrière.",
+      "anchor": "FLOOR"
+    },
+    {
+      "id": "setup-rope",
+      "topic": "GRIP",
+      "stages": [
+        "SETUP",
+        "START"
+      ],
+      "shortFr": "Corde sans nœud",
+      "detailFr": "Dérouler la corde sans boucle autour du corps, des pieds ou des mains.",
+      "whyFr": "Une corde enroulée autour de la main empêche de lâcher.",
+      "anchor": "HAND"
+    },
+    {
+      "id": "setup-stance",
+      "topic": "PLACEMENT",
+      "stages": [
+        "SETUP",
+        "START"
+      ],
+      "shortFr": "Debout, genoux souples",
+      "detailFr": "Pieds stables, genoux légèrement fléchis, tronc vertical gainé — face au traîneau.",
+      "whyFr": "Genoux verrouillés = faute catalogue.",
+      "anchor": "KNEE",
+      "check": {
+        "kind": "HEIGHT_ABOVE",
+        "at": 0.0,
+        "a": "KNEE",
+        "b": "FLOOR",
+        "min": 300,
+        "max": 700
+      }
+    },
+    {
+      "id": "setup-trunk",
+      "topic": "BACK",
+      "stages": [
+        "SETUP",
+        "START"
+      ],
+      "shortFr": "Tronc vertical gainé",
+      "detailFr": "Pas de bascule arrière excessive pour « tirer de tout son poids ».",
+      "whyFr": "La faute fréquente est de se pencher en arrière.",
+      "anchor": "PELVIS",
+      "check": {
+        "kind": "SEGMENT_FROM_VERTICAL",
+        "at": 0.0,
+        "a": "PELVIS",
+        "b": "SHOULDER",
+        "min": 0,
+        "max": 18
+      }
+    }
+  ],
+  "cues": [
+    {
+      "id": "cue-hands",
+      "topic": "HANDS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Hand-over-hand",
+      "detailFr": "Une main avance sur la corde, l'autre ramène près du flanc ; puis échange.",
+      "whyFr": "Sinon ce n'est plus la variante catalogue.",
+      "anchor": "HAND"
+    },
+    {
+      "id": "cue-slack",
+      "topic": "TRAJECTORY",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Mou derrière, hors des pieds",
+      "detailFr": "La corde tirée tombe derrière ou à côté — jamais entre toi et le traîneau, jamais autour d'un membre.",
+      "whyFr": "Mou devant = risque de marcher dedans (rejet revue).",
+      "anchor": "FLOOR"
+    },
+    {
+      "id": "cue-breath",
+      "topic": "BREATHING",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Respirer au rythme des tractions",
+      "detailFr": "Sans bloquer l'air sur toute la série.",
+      "whyFr": "L'apnée crispée fait basculer le tronc.",
+      "anchor": "ABDOMEN"
+    },
+    {
+      "id": "cue-brace",
+      "topic": "BRACING",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Dos neutre, tronc gainé",
+      "detailFr": "Chaque traction part des bras et du dos, pas d'un balancement arrière.",
+      "whyFr": "Se pencher en arrière est la faute typique.",
+      "anchor": "LOWER_BACK",
+      "check": {
+        "kind": "SEGMENT_FROM_VERTICAL",
+        "at": 0.5,
+        "a": "PELVIS",
+        "b": "SHOULDER",
+        "min": 0,
+        "max": 20
+      }
+    },
+    {
+      "id": "cue-knees",
+      "topic": "FEET",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Genoux souples",
+      "detailFr": "Appuis stables, genoux légèrement fléchis pendant tout le geste.",
+      "whyFr": "Genoux verrouillés = revue MISLEADING.",
+      "anchor": "KNEE",
+      "check": {
+        "kind": "HEIGHT_ABOVE",
+        "at": 0.5,
+        "a": "KNEE",
+        "b": "FLOOR",
+        "min": 300,
+        "max": 700
+      }
+    },
+    {
+      "id": "cue-rope-len",
+      "topic": "AMPLITUDE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Corde cohérente",
+      "detailFr": "La corde relie attache → mains → mou ; elle ne traverse pas le tronc et ne change pas de longueur arbitrairement.",
+      "whyFr": "Lisibilité pédagogique.",
+      "anchor": "HAND"
+    },
+    {
+      "id": "cue-stop",
+      "topic": "LOCKOUT",
+      "stages": [
+        "LOCKOUT"
+      ],
+      "shortFr": "Arrêt aux pieds",
+      "detailFr": "Stopper quand le traîneau arrive à tes pieds ; ne pas enjamber la corde.",
+      "whyFr": "Sécurité de fin de trajet.",
+      "anchor": "FOOT"
+    },
+    {
+      "id": "cue-grip",
+      "topic": "GRIP",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Main fermée, lâcher possible",
+      "detailFr": "Ne jamais enrouler la corde autour de la main.",
+      "whyFr": "Pouvoir lâcher à tout moment.",
+      "anchor": "HAND"
+    },
+    {
+      "id": "cue-gaze",
+      "topic": "GAZE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Regard devant",
+      "detailFr": "Les yeux restent devant et légèrement bas, sur la ligne du couloir.",
+      "whyFr": "Regarder les pieds casse la ligne du buste.",
+      "anchor": "EYES"
+    },
+    {
+      "id": "cue-shoulders",
+      "topic": "SHOULDERS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Épaules basses",
+      "detailFr": "Les épaules restent loin des oreilles, le sternum ouvert.",
+      "whyFr": "Des épaules haussées coûtent de la place à la prise.",
+      "anchor": "SHOULDER"
+    },
+    {
+      "id": "cue-scap",
+      "topic": "SCAPULAE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Omoplates stables",
+      "detailFr": "Les omoplates ne se creusent pas vers le bas pendant la traction.",
+      "whyFr": "Une omoplate qui s'ouvre fatigue l'épaule sans tirer plus fort.",
+      "anchor": "SCAPULA"
+    },
+    {
+      "id": "cue-elbows",
+      "topic": "ELBOWS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Bras tendus",
+      "detailFr": "Les bras restent presque tendus, les coudes ne se plient pas vers le sol.",
+      "whyFr": "Plier les coudes transforme le tirage en traction verticale.",
+      "anchor": "ELBOW"
+    },
+    {
+      "id": "cue-wrists",
+      "topic": "WRISTS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Poignets dans l'axe",
+      "detailFr": "Les poignets restent droits, sans se casser vers l'arrière.",
+      "whyFr": "Un poignet cassé lâche la corde avant les bras.",
+      "anchor": "WRIST"
+    },
+    {
+      "id": "cue-pelvis",
+      "topic": "PELVIS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Bassin stable",
+      "detailFr": "Le bassin reste à la même hauteur, il ne s'affaisse pas vers l'avant.",
+      "whyFr": "Un bassin qui tombe reporte la charge sur le bas du dos.",
+      "anchor": "PELVIS"
+    }
+  ],
+  "phases": [
+    {
+      "id": "ph-setup",
+      "stage": "SETUP",
+      "labelFr": "Installation",
+      "cueFr": "Corde déroulée, traîneau chargé (kg prescrits), couloir libre."
+    },
+    {
+      "id": "ph-start",
+      "stage": "START",
+      "rigAt": 0.0,
+      "labelFr": "Main avant",
+      "cueFr": "Main proche avancée, main loin ramenée ; genoux souples."
+    },
+    {
+      "id": "ph-pull",
+      "stage": "ECCENTRIC",
+      "rigAt": 0.3,
+      "labelFr": "Traction",
+      "cueFr": "Ramener la main avancée ; le mou tombe derrière."
+    },
+    {
+      "id": "ph-swap",
+      "stage": "BOTTOM",
+      "rigAt": 0.65,
+      "labelFr": "Échange",
+      "cueFr": "La main loin avance, la proche ramène."
+    },
+    {
+      "id": "ph-con",
+      "stage": "CONCENTRIC",
+      "rigAt": 0.3,
+      "labelFr": "Cycle",
+      "cueFr": "Hand-over-hand continu ; le traîneau se rapproche."
+    },
+    {
+      "id": "ph-lock",
+      "stage": "LOCKOUT",
+      "rigAt": 1.0,
+      "labelFr": "Main avant (cycle)",
+      "cueFr": "Retour du motif ; distance réduite."
+    },
+    {
+      "id": "ph-end",
+      "stage": "RACK",
+      "labelFr": "Fin",
+      "cueFr": "Traîneau aux pieds ; ranger la corde hors des passages."
+    }
+  ],
+  "tempo": {
+    "eccentricS": [
+      0.0,
+      0.0
+    ],
+    "bottomPauseS": [
+      0.0,
+      0.0
+    ],
+    "concentricFr": "Hand-over-hand régulier",
+    "topPauseS": [
+      0.0,
+      1.0
+    ],
+    "noteFr": "Dose = distance ou kg de la séance. Variante = corde ; ne pas mélanger avec marche arrière aux poignées."
+  },
+  "errors": [
+    {
+      "id": "err-lean-back",
+      "titleFr": "Se pencher en arrière",
+      "region": "UPPER_BACK",
+      "stages": [
+        "CONCENTRIC"
+      ],
+      "seeFr": "Le tronc bascule en arrière pour tirer de tout son poids.",
+      "riskFr": "Perte d'équilibre ; dos en hyperextension.",
+      "fixFr": "Rester gainé ; tirer avec bras et dos ; alléger (kg prescrits) si besoin.",
+      "fault": "TORSO_COLLAPSE",
+      "severity": "CORRECT"
+    },
+    {
+      "id": "err-round",
+      "titleFr": "Dos arrondi",
+      "region": "LOWER_BACK",
+      "stages": [
+        "ALL"
+      ],
+      "seeFr": "Le dos s'arrondit à chaque traction.",
+      "riskFr": "Charge lombaire.",
+      "fixFr": "Gainage ; réduire la charge prescrite.",
+      "fault": "ROUNDED_BACK",
+      "severity": "REDUCE_LOAD"
+    },
+    {
+      "id": "err-wrap",
+      "titleFr": "Corde enroulée autour de la main",
+      "region": "HAND",
+      "stages": [
+        "ALL"
+      ],
+      "seeFr": "La corde fait un tour autour de la main pour « mieux tenir ».",
+      "riskFr": "Impossible de lâcher vite.",
+      "fixFr": "Main fermée seulement, pouce libre de relâcher.",
+      "fault": null,
+      "severity": "CORRECT"
+    },
+    {
+      "id": "err-pain",
+      "titleFr": "Douleur vive",
+      "region": "LOWER_BACK",
+      "stages": [
+        "ALL"
+      ],
+      "severity": "STOP",
+      "seeFr": "Douleur nette (articulation, dos, prise) pendant le geste.",
+      "riskFr": "Forcer sur une douleur vive peut aggraver une lésion.",
+      "fixFr": "Arrêter la série, poser le matériel si besoin, et reprendre seulement sans douleur. Consulter si ça persiste."
+    }
+  ],
+  "sensations": {
+    "expectedFr": [
+      "Travail dos, bras, avant-bras et prise",
+      "Genoux et tronc en maintien"
+    ],
+    "mustNotHurtFr": [
+      "Douleur lombaire vive",
+      "Douleur de main ou de poignet vive",
+      "Corde qui s'emmêle autour d'un membre"
+    ]
+  },
+  "muscleRolesFr": {
+    "muscle:latissimus_dorsi": "Traction horizontale de la corde.",
+    "muscle:biceps_brachii": "Flexion du coude hand-over-hand.",
+    "muscle:forearm_flexors": "Prise sur la corde.",
+    "muscle:erector_spinae": "Maintien du tronc vertical gainé.",
+    "muscle:rectus_abdominis": "Gainage anti-bascule arrière.",
+    "muscle:rhomboids": "Moteur principal : ramènent les omoplates.",
+    "muscle:deltoid_posterior": "Tirent le bras en arrière.",
+    "muscle:brachialis": "Aident à fléchir le coude.",
+    "muscle:gluteus_maximus": "Poussent dans le sol pour avancer.",
+    "muscle:hamstrings": "Stabilisent le bassin."
+  },
+  "joints": [
+    {
+      "code": "shoulder",
+      "labelFr": "Épaule",
+      "attentionFr": "Basse et stable.",
+      "anchor": "SHOULDER"
+    },
+    {
+      "code": "scapulothoracic",
+      "labelFr": "Omoplates",
+      "attentionFr": "Stables, pas creusées.",
+      "anchor": "SCAPULA"
+    },
+    {
+      "code": "elbow",
+      "labelFr": "Coude",
+      "attentionFr": "Bras presque tendus.",
+      "anchor": "ELBOW"
+    },
+    {
+      "code": "wrist",
+      "labelFr": "Poignet",
+      "attentionFr": "Dans l'axe de l'avant-bras.",
+      "anchor": "WRIST"
+    },
+    {
+      "code": "lumbar_spine",
+      "labelFr": "Bas du dos",
+      "attentionFr": "Neutre, buste ferme.",
+      "anchor": "LOWER_BACK"
+    },
+    {
+      "code": "hip",
+      "labelFr": "Hanche",
+      "attentionFr": "Bassine stable.",
+      "anchor": "PELVIS"
+    }
+  ],
+  "safety": {
+    "setupFr": [
+      "Personne sur la trajectoire du traîneau.",
+      "Corde inspectée (pas de toron coupé).",
+      "Espace libre derrière pour le mou."
+    ],
+    "aloneFr": [
+      "Pouvoir lâcher la corde immédiatement.",
+      "Ne jamais s'attacher à la corde."
+    ],
+    "failureFr": [
+      "Lâcher la corde, laisser le traîneau s'arrêter.",
+      "Dégager le mou des pieds avant de reculer."
+    ]
+  },
+  "variants": [
+    {
+      "kind": "EASIER",
+      "nameFr": "Charge réduite",
+      "whyFr": "Moins de kg prescrits ; corde plus courte de travail. Hors catalogue de l'application."
+    },
+    {
+      "kind": "HARDER",
+      "nameFr": "Charge ou distance",
+      "whyFr": "Augmenter kg ou longueur selon la séance. Hors catalogue de l'application."
+    },
+    {
+      "kind": "ALTERNATIVE",
+      "nameFr": "Marche arrière aux poignées",
+      "whyFr": "Autre variante matérielle : ne pas mélanger consignes ni postures avec la corde. Hors catalogue de l'application."
+    },
+    {
+      "kind": "BODYWEIGHT",
+      "nameFr": "Traîneau à vide",
+      "whyFr": "Nommer « à vide » si la séance le prescrit — masse du traîneau seule. Hors catalogue de l'application."
+    }
+  ],
+  "notApplicable": {
+    "STOP_SIGNAL": "Pas d'erreur listée en STOP : lâcher la corde et s'arrêter (safety).",
+    "EQUIPMENT_VARIANTS": "Marche arrière aux poignées = autre variante ; consignes non mélangées."
+  }
+}
