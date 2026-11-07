@@ -1,0 +1,485 @@
+{
+  "schema": 1,
+  "exerciseId": "hanging_knee",
+  "nameFr": "Relevé de genoux suspendu",
+  "summaryFr": "Suspendu à la barre, bras tendus : monter les genoux devant soi avec contrôle. Ce n'est pas une traction. Version contrôlée (sans balancement excessif).",
+  "levelFr": "Intermédiaire",
+  "equipmentFr": [
+    "Barre fixe solide",
+    "Marche pour monter/descendre si besoin",
+    "Poids du corps — lest uniquement si prescrit"
+  ],
+  "provenance": {
+    "kind": "SYNTHESIS_UNREVIEWED",
+    "noteFr": "Synthèse Programme Sport de repères d'entraînement usuels, non relue par un professionnel. La prescription de la séance (reps, tempo, charge) prime. Croquis candidat L-CL-44."
+  },
+  "setup": [
+    {
+      "id": "setup-bar",
+      "topic": "PLACEMENT",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Barre vérifiée",
+      "detailFr": "Barre fixe sans jeu ; monter par une marche si besoin.",
+      "whyFr": "Évite les chutes.",
+      "anchor": "BAR"
+    },
+    {
+      "id": "setup-grip",
+      "topic": "GRIP",
+      "stages": [
+        "SETUP",
+        "ALL"
+      ],
+      "shortFr": "Prise fermée, bras tendus",
+      "detailFr": "Paumes avant, pouce fermé, coudes verrouillés.",
+      "whyFr": "≠ traction.",
+      "anchor": "HAND",
+      "check": {
+        "kind": "COLLINEAR",
+        "at": 0.0,
+        "a": "SHOULDER",
+        "b": "ELBOW",
+        "c": "WRIST",
+        "min": 0,
+        "max": 25
+      }
+    },
+    {
+      "id": "setup-hang",
+      "topic": "SHOULDERS",
+      "stages": [
+        "SETUP",
+        "START"
+      ],
+      "shortFr": "Suspension active",
+      "detailFr": "Épaules abaissées, pieds hors sol.",
+      "whyFr": "Pieds au sol = plus de suspension.",
+      "anchor": "SHOULDER",
+      "check": {
+        "kind": "HEIGHT_ABOVE",
+        "at": 0.0,
+        "a": "HEEL",
+        "b": "FLOOR",
+        "min": 5,
+        "max": 1200
+      }
+    }
+  ],
+  "cues": [
+    {
+      "id": "cue-raise",
+      "topic": "PELVIS",
+      "stages": [
+        "CONCENTRIC",
+        "TOP_PAUSE"
+      ],
+      "shortFr": "Genoux devant, bassin qui accompagne",
+      "detailFr": "Les genoux montent devant la poitrine et le bassin bascule en arrière.",
+      "whyFr": "Sans flexion de hanche, les genoux ne montent pas.",
+      "anchor": "KNEE",
+      "check": {
+        "kind": "HEIGHT_ABOVE",
+        "at": 1.0,
+        "a": "KNEE",
+        "b": "PELVIS",
+        "min": 100,
+        "max": 400
+      }
+    },
+    {
+      "id": "cue-no-pull",
+      "topic": "ELBOWS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Pas de traction",
+      "detailFr": "Coudes restent tendus.",
+      "whyFr": "Sinon c'est un pull-up.",
+      "anchor": "ELBOW",
+      "check": {
+        "kind": "COLLINEAR",
+        "at": 1.0,
+        "a": "SHOULDER",
+        "b": "ELBOW",
+        "c": "WRIST",
+        "min": 0,
+        "max": 90
+      }
+    },
+    {
+      "id": "cue-control",
+      "topic": "BRACING",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Sans balancement excessif",
+      "detailFr": "Version contrôlée ; balancement large = faute KIPPING.",
+      "whyFr": "L'élan change le travail.",
+      "anchor": "PELVIS",
+      "check": {
+        "kind": "SEGMENT_FROM_VERTICAL",
+        "at": 1.0,
+        "a": "PELVIS",
+        "b": "SHOULDER",
+        "min": 0,
+        "max": 18
+      }
+    },
+    {
+      "id": "cue-breath",
+      "topic": "BREATHING",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Expirer en montant",
+      "detailFr": "Expiration sur la montée, inspiration en descente.",
+      "whyFr": "Aide le gainage.",
+      "anchor": "ABDOMEN"
+    },
+    {
+      "id": "cue-down",
+      "topic": "ECCENTRIC",
+      "stages": [
+        "ECCENTRIC"
+      ],
+      "shortFr": "Descente contrôlée",
+      "detailFr": "Revenir sans lâcher les jambes d'un coup.",
+      "whyFr": "Protège épaules et grip.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "cue-con",
+      "topic": "CONCENTRIC",
+      "stages": [
+        "CONCENTRIC"
+      ],
+      "shortFr": "Montée des genoux",
+      "detailFr": "Hanches qui fléchissent, genoux qui montent.",
+      "whyFr": "Cœur du geste.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "cue-lock",
+      "topic": "LOCKOUT",
+      "stages": [
+        "LOCKOUT"
+      ],
+      "shortFr": "Retour suspension",
+      "detailFr": "Bras toujours tendus en fin de répétition.",
+      "whyFr": "Marque la fin.",
+      "anchor": "SHOULDER"
+    },
+    {
+      "id": "cue-pause",
+      "topic": "PAUSE",
+      "stages": [
+        "TOP_PAUSE"
+      ],
+      "shortFr": "Pause haute optionnelle",
+      "detailFr": "Courte pause genoux hauts si la séance le demande.",
+      "whyFr": "Contrôle l'élan.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "cue-gaze",
+      "topic": "GAZE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Regard devant",
+      "detailFr": "Tête dans l'axe.",
+      "whyFr": "Évite de crisper la nuque.",
+      "anchor": "EYES"
+    },
+    {
+      "id": "cue-hands",
+      "topic": "HANDS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Mains fixes",
+      "detailFr": "Prise ferme, mains ne glissent pas sur la barre.",
+      "whyFr": "Sécurité.",
+      "anchor": "HAND"
+    },
+    {
+      "id": "cue-wrists",
+      "topic": "WRISTS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Poignets neutres",
+      "detailFr": "Poignets dans l'axe.",
+      "whyFr": "Réduit la contrainte.",
+      "anchor": "WRIST"
+    },
+    {
+      "id": "cue-feet",
+      "topic": "FEET",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Pieds hors sol",
+      "detailFr": "Jamais d'appui au sol pendant la série.",
+      "whyFr": "Sinon plus de suspension.",
+      "anchor": "FOOT"
+    },
+    {
+      "id": "cue-back",
+      "topic": "BACK",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Dos neutre",
+      "detailFr": "Légère bascule contrôlée du bassin, pas de balancement.",
+      "whyFr": "Version contrôlée.",
+      "anchor": "LOWER_BACK"
+    },
+    {
+      "id": "cue-scap",
+      "topic": "SCAPULAE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Épaules actives",
+      "detailFr": "Épaules loin des oreilles.",
+      "whyFr": "Suspension active.",
+      "anchor": "SCAPULA"
+    },
+    {
+      "id": "cue-amp",
+      "topic": "AMPLITUDE",
+      "stages": [
+        "TOP_PAUSE"
+      ],
+      "shortFr": "Genoux au moins à l'horizontale",
+      "detailFr": "Si possible sans douleur ni élan.",
+      "whyFr": "Dose le travail.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "cue-traj",
+      "topic": "TRAJECTORY",
+      "stages": [
+        "CONCENTRIC"
+      ],
+      "shortFr": "Genoux devant le corps",
+      "detailFr": "Trajectoire avant, pas latérale.",
+      "whyFr": "Cible les abdominaux.",
+      "anchor": "KNEE"
+    }
+  ],
+  "phases": [
+    {
+      "id": "ph-setup",
+      "stage": "SETUP",
+      "labelFr": "Installation",
+      "cueFr": "Barre stable à portée : les pieds ne touchent pas le sol."
+    },
+    {
+      "id": "ph-start",
+      "stage": "START",
+      "rigAt": 0.0,
+      "labelFr": "Suspension",
+      "cueFr": "Bras tendus, pieds hors sol, corps calme.",
+      "breathing": "FREE"
+    },
+    {
+      "id": "ph-up",
+      "stage": "ECCENTRIC",
+      "rigAt": 0.35,
+      "labelFr": "Montée",
+      "cueFr": "Les genoux montent devant, sans élan.",
+      "breathing": "INHALE",
+      "durationHintFr": "≈ 1 s"
+    },
+    {
+      "id": "ph-top",
+      "stage": "BOTTOM",
+      "rigAt": 0.7,
+      "labelFr": "Haut",
+      "cueFr": "Genoux vers la poitrine, bassin basculé en arrière.",
+      "breathing": "EXHALE",
+      "durationHintFr": "0 à 1 s"
+    },
+    {
+      "id": "ph-down",
+      "stage": "CONCENTRIC",
+      "rigAt": 1.0,
+      "labelFr": "Retour",
+      "cueFr": "Descente contrôlée jusqu'à la suspension, les pieds restent hors sol.",
+      "breathing": "INHALE"
+    },
+    {
+      "id": "ph-lock",
+      "stage": "LOCKOUT",
+      "rigAt": 0.0,
+      "labelFr": "Fin de série",
+      "cueFr": "Reprendre la barre puis descendre sans lâcher dans le vide.",
+      "breathing": "FREE"
+    },
+    {
+      "id": "ph-end",
+      "stage": "RACK",
+      "labelFr": "Fin",
+      "cueFr": "Sortir de la barre en se plaçant sur un support."
+    }
+  ],
+  "tempo": {
+    "eccentricS": [
+      1.5,
+      2.5
+    ],
+    "bottomPauseS": [
+      0.0,
+      0.5
+    ],
+    "concentricFr": "Contrôlée, sans élan",
+    "topPauseS": [
+      0.0,
+      1.0
+    ],
+    "noteFr": "Repère d'apprentissage. La séance prime."
+  },
+  "errors": [
+    {
+      "id": "err-kip",
+      "titleFr": "Balancement excessif",
+      "region": "PELVIS",
+      "stages": [
+        "CONCENTRIC"
+      ],
+      "seeFr": "Corps en balançoire.",
+      "riskFr": "Perte de contrôle.",
+      "fixFr": "Réduire l'amplitude ; immobiliser le tronc.",
+      "severity": "CORRECT",
+      "fault": "KIPPING"
+    },
+    {
+      "id": "err-half",
+      "titleFr": "Amplitude coupée",
+      "region": "KNEE",
+      "stages": [
+        "BOTTOM"
+      ],
+      "seeFr": "Genoux s'arrêtent bas.",
+      "riskFr": "Sous-dose : perte de contrôle ou surcharge locale.",
+      "fixFr": "Monter davantage sans élan.",
+      "severity": "CORRECT",
+      "fault": "HALF_REP_PULL"
+    },
+    {
+      "id": "err-pull",
+      "titleFr": "Traction déguisée",
+      "region": "ELBOW",
+      "stages": [
+        "CONCENTRIC"
+      ],
+      "seeFr": "Coudes qui fléchissent.",
+      "riskFr": "Ce n'est plus un relevé de genoux.",
+      "fixFr": "Verrouiller les coudes.",
+      "severity": "CORRECT"
+    },
+    {
+      "id": "err-pain",
+      "titleFr": "Douleur vive",
+      "region": "SHOULDER",
+      "stages": [
+        "ALL"
+      ],
+      "severity": "STOP",
+      "seeFr": "Douleur nette (articulation, dos, prise) pendant le geste.",
+      "riskFr": "Forcer sur une douleur vive peut aggraver une lésion.",
+      "fixFr": "Arrêter la série, poser le matériel si besoin, et reprendre seulement sans douleur. Consulter si ça persiste."
+    }
+  ],
+  "sensations": {
+    "expectedFr": [
+      "Abdominaux et fléchisseurs de hanche",
+      "Prise qui fatigue"
+    ],
+    "mustNotHurtFr": [
+      "Douleur d'épaule",
+      "Douleur aiguë du coude"
+    ]
+  },
+  "muscleRolesFr": {
+    "muscle:forearm_flexors": "Tiennent la prise.",
+    "muscle:latissimus_dorsi": "Stabilise sous la barre.",
+    "muscle:teres_major": "Aide le dorsal.",
+    "muscle:external_oblique": "Anti-inclinaison / gainage.",
+    "muscle:rectus_femoris": "Flexion de hanche / genou.",
+    "muscle:iliopsoas": "Flexion de hanche.",
+    "muscle:rectus_abdominis": "Gainage anti-flexion."
+  },
+  "joints": [
+    {
+      "code": "hip",
+      "labelFr": "Hanche",
+      "attentionFr": "Contrôlée dans l'amplitude.",
+      "anchor": "PELVIS"
+    },
+    {
+      "code": "lumbar_spine",
+      "labelFr": "Bas du dos",
+      "attentionFr": "Neutre, sans collapsus.",
+      "anchor": "LOWER_BACK"
+    },
+    {
+      "code": "shoulder",
+      "labelFr": "Épaule",
+      "attentionFr": "Stable, sans crispation inutile.",
+      "anchor": "SHOULDER"
+    },
+    {
+      "code": "wrist",
+      "labelFr": "Poignet",
+      "attentionFr": "Neutre, aligné.",
+      "anchor": "WRIST"
+    },
+    {
+      "code": "hand",
+      "labelFr": "Main",
+      "attentionFr": "Prise ferme sans écraser.",
+      "anchor": "HAND"
+    }
+  ],
+  "safety": {
+    "setupFr": [
+      "Barre solide.",
+      "Marche pour sortir."
+    ],
+    "aloneFr": [
+      "Arrêter si la prise lâche."
+    ],
+    "failureFr": [
+      "Pieds sur la marche avant de lâcher."
+    ]
+  },
+  "variants": [
+    {
+      "kind": "EASIER",
+      "nameFr": "Dead bug",
+      "whyFr": "Sans suspension.",
+      "catalogId": "dead_bug"
+    },
+    {
+      "kind": "BODYWEIGHT",
+      "nameFr": "Relevé de genoux",
+      "whyFr": "Variante illustrée.",
+      "catalogId": "hanging_knee"
+    },
+    {
+      "kind": "ALTERNATIVE",
+      "nameFr": "Dead hang",
+      "whyFr": "Isométrie de prise.",
+      "catalogId": "dead_hang"
+    }
+  ],
+  "notApplicable": {
+    "EQUIPMENT_VARIANTS": "Pas de machine dédiée.",
+    "STOP_SIGNAL": "Douleur = arrêt (safety)."
+  }
+}
