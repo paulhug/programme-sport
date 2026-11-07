@@ -219,3 +219,18 @@ Pour que R1 reste sûr et fiable, chaque instrument fabriqué doit être écrit 
 4. **Mouvements** : suivi du squelette en direct sur le téléphone ; comptage fiable ; angles corrects si le téléphone est bien placé (l'application guide) ; correction en direct pour les erreurs nettes.
 - **Ce qui ferait la différence** : le croisement des sources (ticket, photo et code-barres), l'apprentissage des habitudes, la confiance affichée, et le lien avec le jumeau (alimentation, sommeil, récupération).
 - **Ordre proposé** : codes-barres et tickets d'abord ; prototypes de l'assiette et des mouvements tôt, pour mesurer leur fiabilité réelle.
+
+### Propriétaire et Claude — 7 novembre 2026 : le hors ligne comme « kit vital »
+
+**Le pragmatisme du propriétaire.** En France et en Europe, on capte presque partout, et le Wi-Fi est partout. Une zone sans réseau dure au plus quelques heures, quelques jours dans les cas extrêmes. Le mode hors ligne n'a donc pas à tout faire : il fournit le **vital**.
+
+**Le kit vital hors ligne (première liste, à compléter) :**
+- **Cartes et itinéraires téléchargés**, avec le guidage et l'enregistrement GPS de la sortie.
+- **Fiches de sécurité** : numéros d'urgence du pays, premiers secours, conduite à tenir (orage, chute, froid, chaleur), signes qui imposent d'appeler les secours.
+- **Fiches de voyage** : informations utiles du lieu, adresses (hébergement, pharmacie, hôpital), météo prévue téléchargée avant le départ.
+- **Une IA embarquée performante** pour discuter, expliquer et aider à décider sur place, avec le modèle local du téléphone, qui progressera d'ici 2027.
+- **La séance en cours et le journal**, jamais perdus ; tout se synchronise au retour du réseau.
+- **Les documents essentiels** choisis par la personne (ordonnance, informations médicales d'urgence, assurance), consultables même téléphone verrouillé pour les secours, si elle le souhaite.
+- **Le jumeau de base** et les données déjà importées, consultables.
+
+**Idée de Claude : l'application anticipe la coupure.** Quand une sortie, un trek ou un voyage est prévu dans une zone mal couverte (d'après la carte de couverture, l'altitude et l'éloignement), elle prépare d'elle-même le kit avant le départ : cartes, fiches, météo, documents, modèle d'IA à jour. Elle l'annonce par une ligne : « Ta rando passe par une zone sans réseau : j'ai tout téléchargé. »
