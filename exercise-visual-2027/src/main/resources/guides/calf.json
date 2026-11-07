@@ -1,0 +1,542 @@
+{
+  "schema": 1,
+  "exerciseId": "calf",
+  "nameFr": "Élévation du mollet",
+  "summaryFr": "Élévation du mollet : appui sur l'avant-pied, le talon se décolle et le corps monte de quelques centimètres, buste vertical. Le mollet travaille en charge, la cheville en flexion plantaire.",
+  "levelFr": "Débutant",
+  "equipmentFr": [
+    "Sol plat",
+    "Appui stable nearby si besoin",
+    "Poids du corps — aucun lest inventé"
+  ],
+  "provenance": {
+    "kind": "SYNTHESIS_UNREVIEWED",
+    "noteFr": "Synthèse Programme Sport de repères d'entraînement usuels, non relue par un professionnel. La prescription de la séance (répétitions, tempo, repos, réserve) prime."
+  },
+  "setup": [
+    {
+      "id": "setup-stance",
+      "topic": "PLACEMENT",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Pied à plat",
+      "detailFr": "Un pied à plat sur le sol, le poids réparti sur tout le pied.",
+      "whyFr": "Un appui en dehors de la cheville force la cheville à s'enrouler.",
+      "anchor": "FOOT",
+      "check": {
+        "kind": "HEIGHT_ABOVE",
+        "at": 0.0,
+        "a": "HEEL",
+        "b": "FLOOR",
+        "min": -5,
+        "max": 25
+      }
+    },
+    {
+      "id": "setup-support",
+      "topic": "HANDS",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Un appui à portée",
+      "detailFr": "Un support stable à portée de main pour l'équilibre.",
+      "whyFr": "Tu n'as pas besoin de tenir l'appui pour monter sur pointes, mais il évite une perte d'équilibre.",
+      "anchor": "HAND"
+    },
+    {
+      "id": "setup-weight",
+      "topic": "FEET",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Poids réparti",
+      "detailFr": "Le poids reste sur les deux pieds, pas sur un seul.",
+      "whyFr": "Une charge sur un seul pied, c'est un autre exercice.",
+      "anchor": "FOOT"
+    },
+    {
+      "id": "setup-grip",
+      "topic": "GRIP",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Mains libres",
+      "detailFr": "Les mains restent relâchées, elles ne serrent rien.",
+      "whyFr": "Une prise crispée tire sur les épaules.",
+      "anchor": "HAND"
+    }
+  ],
+  "cues": [
+    {
+      "id": "cue-trunk",
+      "topic": "BACK",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Buste vertical",
+      "detailFr": "Le buste reste vertical, tu ne te penches pas en avant.",
+      "whyFr": "Un buste qui part en avant transforme la montée en charge de dos.",
+      "anchor": "CHEST",
+      "check": {
+        "kind": "SEGMENT_FROM_VERTICAL",
+        "at": 0.0,
+        "a": "PELVIS",
+        "b": "SHOULDER",
+        "min": 0,
+        "max": 12
+      }
+    },
+    {
+      "id": "cue-push",
+      "topic": "FEET",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Pousse dans l'avant-pied",
+      "detailFr": "Tu pousses dans l'avant-pied, le talon se décolle à peine.",
+      "whyFr": "C'est l'avant-pied qui porte : le talon ne doit pas décoller de plus de 7 cm.",
+      "anchor": "TOES",
+      "check": {
+        "kind": "HEIGHT_ABOVE",
+        "at": 0.0,
+        "a": "TOES",
+        "b": "FLOOR",
+        "min": -5,
+        "max": 25
+      }
+    },
+    {
+      "id": "cue-heel",
+      "topic": "AMPLITUDE",
+      "stages": [
+        "BOTTOM"
+      ],
+      "shortFr": "Talon décollé",
+      "detailFr": "Le talon monte jusqu'à la hauteur que tu peux tenir sans forcer.",
+      "whyFr": "Une amplitude courte et propre vaut mieux qu'une amplitude forcée.",
+      "anchor": "HEEL",
+      "check": {
+        "kind": "HEIGHT_ABOVE",
+        "at": 0.7,
+        "a": "HEEL",
+        "b": "FLOOR",
+        "min": 40,
+        "max": 220
+      }
+    },
+    {
+      "id": "cue-path",
+      "topic": "TRAJECTORY",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Montée à l'aplomb",
+      "detailFr": "Le corps monte à l'aplomb du pied, sans se décaler vers l'avant.",
+      "whyFr": "Un corps qui avance pendant la montée transforme l'appui en charge de dos.",
+      "anchor": "CHEST"
+    },
+    {
+      "id": "cue-ankle",
+      "topic": "FEET",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Cheville droite",
+      "detailFr": "La cheville reste dans l'axe : elle ne s'enroule pas vers l'extérieur.",
+      "whyFr": "Une cheville qui part sur le côté travaille de travers.",
+      "anchor": "ANKLE"
+    },
+    {
+      "id": "cue-knee",
+      "topic": "BACK",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Genou presque droit",
+      "detailFr": "Les genoux restent presque tendus pendant la montée.",
+      "whyFr": "Un genou fléchi cache un mollet qui ne travaille pas.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "cue-hips",
+      "topic": "PELVIS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Bassin stable",
+      "detailFr": "Le bassin ne part ni en avant ni en arrière.",
+      "whyFr": "Un bassin instable enlève du travail au mollet.",
+      "anchor": "PELVIS"
+    },
+    {
+      "id": "cue-brace",
+      "topic": "BRACING",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Ventre gainé",
+      "detailFr": "Le ventre reste serré pendant toute la montée.",
+      "whyFr": "Le gainage tient le buste droit.",
+      "anchor": "ABDOMEN"
+    },
+    {
+      "id": "cue-breath",
+      "topic": "BREATHING",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Respirer",
+      "detailFr": "Tu souffles en poussant, tu inspires en redescendant.",
+      "whyFr": "Pas d'apnée pendant l'effort.",
+      "anchor": "ABDOMEN"
+    },
+    {
+      "id": "cue-shoulder",
+      "topic": "SHOULDERS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Épaules basses",
+      "detailFr": "Les épaules restent loin des oreilles.",
+      "whyFr": "Des épaules haussées couvrent la montée.",
+      "anchor": "SHOULDER"
+    },
+    {
+      "id": "cue-elbow",
+      "topic": "ELBOWS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Coudes relâchés",
+      "detailFr": "Les coudes restent mous, rien à tenir.",
+      "whyFr": "Les bras n'ont rien à faire dans cet exercice.",
+      "anchor": "ELBOW"
+    },
+    {
+      "id": "cue-wrist",
+      "topic": "WRISTS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Poignets neutres",
+      "detailFr": "Les poignets restent dans l'axe des avant-bras.",
+      "whyFr": "Un poignet cassé fatigue la main.",
+      "anchor": "WRIST"
+    },
+    {
+      "id": "cue-scap",
+      "topic": "SCAPULAE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Omoplates stables",
+      "detailFr": "Les omoplates ne se lèvent pas vers le plafond.",
+      "whyFr": "Le scapula qui monte enlève de la place au mollet.",
+      "anchor": "SCAPULA"
+    },
+    {
+      "id": "cue-gaze",
+      "topic": "GAZE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Regard devant",
+      "detailFr": "Tu regardes devant, le menton légèrement rentré.",
+      "whyFr": "Lever le menton tend la nuque.",
+      "anchor": "EYES"
+    },
+    {
+      "id": "cue-amp",
+      "topic": "AMPLITUDE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Même amplitude",
+      "detailFr": "Le talon monte à la même hauteur à chaque répétition.",
+      "whyFr": "Une amplitude qui diminue annonce la fatigue.",
+      "anchor": "HEEL"
+    },
+    {
+      "id": "cue-rhythm",
+      "topic": "RHYTHM",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Montée puis retour maîtrisés",
+      "detailFr": "La montée est rapide, la descente est lente.",
+      "whyFr": "Descendre vite enlève la charge au mollet.",
+      "anchor": "TOES"
+    },
+    {
+      "id": "cue-tempo",
+      "topic": "TEMPO",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Tempo d'apprentissage",
+      "detailFr": "Repère d'apprentissage : quand la séance prescrit un tempo, c'est lui qui s'applique.",
+      "whyFr": "La séance prime.",
+      "anchor": "HEEL"
+    },
+    {
+      "id": "cue-ecc",
+      "topic": "ECCENTRIC",
+      "stages": [
+        "ECCENTRIC"
+      ],
+      "shortFr": "Retour contrôlé",
+      "detailFr": "Le talon redescend doucement, il ne se lâche pas.",
+      "whyFr": "La phase descendante compte autant que la montée.",
+      "anchor": "HEEL"
+    },
+    {
+      "id": "cue-con",
+      "topic": "CONCENTRIC",
+      "stages": [
+        "CONCENTRIC"
+      ],
+      "shortFr": "Montée franche",
+      "detailFr": "Tu pousses franchement dans l'avant-pied.",
+      "whyFr": "Une montée molle ne sollicite pas le mollet.",
+      "anchor": "TOES"
+    },
+    {
+      "id": "cue-lock",
+      "topic": "LOCKOUT",
+      "stages": [
+        "LOCKOUT"
+      ],
+      "shortFr": "Haut tenu sans trembler",
+      "detailFr": "Tu tiens le haut de la montée une seconde, sans trembler.",
+      "whyFr": "Le verrouillage brief suffit, inutile d'attendre.",
+      "anchor": "HEEL"
+    },
+    {
+      "id": "cue-pause",
+      "topic": "PAUSE",
+      "stages": [
+        "BOTTOM"
+      ],
+      "shortFr": "Pas de rebond",
+      "detailFr": "Tu ne rebonds pas en bas, tu reposes le talon.",
+      "whyFr": "Le rebond enlève du travail au mollet.",
+      "anchor": "HEEL"
+    },
+    {
+      "id": "cue-err",
+      "topic": "CORRECTIONS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Ralentis si l'équilibre part",
+      "detailFr": "Si tu perds l'équilibre, tu descends et tu reprends.",
+      "whyFr": "Forcer l'équilibre blesse la cheville.",
+      "anchor": "ANKLE"
+    },
+    {
+      "id": "cue-stop",
+      "topic": "STOP_SIGNAL",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Arrêt si douleur",
+      "detailFr": "Tu arrêtes la série si la cheville ou le mollet tire.",
+      "whyFr": "Forcer sur une douleur vive peut aggraver une lésion.",
+      "anchor": "ANKLE"
+    }
+  ],
+  "phases": [
+    {
+      "id": "ph-setup",
+      "stage": "SETUP",
+      "labelFr": "Installation",
+      "cueFr": "Un pied à plat, un appui à portée de main."
+    },
+    {
+      "id": "ph-start",
+      "stage": "START",
+      "labelFr": "Appuis à plat",
+      "cueFr": "Pied au sol, buste vertical.",
+      "rigAt": 0.0,
+      "breathing": "FREE"
+    },
+    {
+      "id": "ph-up",
+      "stage": "ECCENTRIC",
+      "labelFr": "Montée",
+      "cueFr": "Pousse dans l'avant-pied, le talon se décolle.",
+      "rigAt": 0.35,
+      "breathing": "INHALE",
+      "durationHintFr": "≈ 1 s"
+    },
+    {
+      "id": "ph-top",
+      "stage": "BOTTOM",
+      "labelFr": "Haut",
+      "cueFr": "Le talon est au plus haut, la cheville en flexion plantaire.",
+      "rigAt": 0.7,
+      "breathing": "EXHALE",
+      "durationHintFr": "0 à 1 s"
+    },
+    {
+      "id": "ph-down",
+      "stage": "CONCENTRIC",
+      "labelFr": "Retour",
+      "cueFr": "Le talon redescend doucement jusqu'au sol.",
+      "rigAt": 0.35,
+      "breathing": "INHALE",
+      "durationHintFr": "≈ 2 s"
+    },
+    {
+      "id": "ph-lock",
+      "stage": "LOCKOUT",
+      "labelFr": "Fin de répétition",
+      "cueFr": "Pied à plat, talon posé.",
+      "rigAt": 1.0,
+      "breathing": "FREE"
+    },
+    {
+      "id": "ph-end",
+      "stage": "RACK",
+      "labelFr": "Fin",
+      "cueFr": "Tu masses la zone, tu reprends tes appuis."
+    }
+  ],
+  "tempo": {
+    "eccentricS": [
+      2.0,
+      2.0
+    ],
+    "bottomPauseS": [
+      0.0,
+      1.0
+    ],
+    "concentricFr": "Montée franche",
+    "topPauseS": [
+      0.0,
+      0.5
+    ],
+    "noteFr": "Repère d'apprentissage. Quand la séance prescrit un tempo, c'est lui qui s'applique."
+  },
+  "errors": [
+    {
+      "id": "err-roll",
+      "titleFr": "Cheville qui s'enroule",
+      "region": "ANKLE",
+      "stages": [
+        "ALL"
+      ],
+      "seeFr": "Le pied part sur le côté en poussant.",
+      "riskFr": "La cheville travaille de travers, l'avant-pied aussi.",
+      "fixFr": "Pousse droit dans le gros orteil, sans laisser le pied partir sur le côté.",
+      "severity": "CORRECT",
+      "fault": "FEET_UNSTABLE"
+    },
+    {
+      "id": "err-lean",
+      "titleFr": "Buste qui part en avant",
+      "region": "CHEST",
+      "stages": [
+        "ALL"
+      ],
+      "seeFr": "Le buste s'incline en poussant.",
+      "riskFr": "Le poids passe sur l'avant-pied et le bas du dos fatigue.",
+      "fixFr": "Reste vertical, regarde devant.",
+      "severity": "CORRECT",
+      "fault": "TORSO_COLLAPSE"
+    },
+    {
+      "id": "err-bounce",
+      "titleFr": "Rebond en bas",
+      "region": "HEEL",
+      "stages": [
+        "ALL"
+      ],
+      "seeFr": "Le talon retombe d'un coup et rebondit.",
+      "riskFr": "Le rebond enlève la charge au mollet et secoue la cheville.",
+      "fixFr": "Descends lentement, le talon touche le sol sans rebondir.",
+      "severity": "CORRECT"
+    },
+    {
+      "id": "err-pain",
+      "titleFr": "Douleur vive",
+      "region": "ANKLE",
+      "stages": [
+        "ALL"
+      ],
+      "seeFr": "Douleur nette à la cheville ou au mollet pendant la montée.",
+      "riskFr": "Forcer sur une douleur vive peut aggraver une lésion.",
+      "fixFr": "Arrête la série. Consulter si la douleur persiste.",
+      "severity": "STOP"
+    }
+  ],
+  "sensations": {
+    "expectedFr": [
+      "Mollet.",
+      "Jambes.",
+      "Équilibre."
+    ],
+    "mustNotHurtFr": [
+      "Cheville.",
+      "Mollet.",
+      "Bas du dos."
+    ]
+  },
+  "muscleRolesFr": {
+    "muscle:gastrocnemius": "Moteur principal : pousse sur la pointe.",
+    "muscle:soleus": "Moteur principal : stabilise la cheville et pousse l'avant-pied.",
+    "muscle:fibularis": "Stabilise la cheville de côté.",
+    "muscle:tibialis_posterior": "Stabilise la cheville.",
+    "muscle:foot_intrinsics": "Maintiennent la voûte plantaire."
+  },
+  "joints": [
+    {
+      "code": "ankle",
+      "labelFr": "Cheville",
+      "attentionFr": "Flexion plantaire, dans l'axe.",
+      "anchor": "ANKLE"
+    },
+    {
+      "code": "foot",
+      "labelFr": "Pied",
+      "attentionFr": "Appui sur l'avant-pied.",
+      "anchor": "FOOT"
+    }
+  ],
+  "safety": {
+    "setupFr": [
+      "Sol plat, non glissant.",
+      "Un appui stable à portée de main pour l'équilibre."
+    ],
+    "aloneFr": [
+      "Peu de risque d'accident isolé ; le seul vrai risque est de perdre l'équilibre et de glisser."
+    ],
+    "failureFr": [
+      "Tu poses le talon, tu reprends l'appui, tu relances la série."
+    ]
+  },
+  "variants": [
+    {
+      "kind": "EASIER",
+      "nameFr": "Élévation sur une jambe",
+      "whyFr": "Moins de stabilité, plus de travail du mollet. Hors catalogue de l'application.",
+      "catalogId": null
+    },
+    {
+      "kind": "BODYWEIGHT",
+      "nameFr": "Montée sur pointes au mur",
+      "whyFr": "La main au mur sécurise l'équilibre. Hors catalogue de l'application.",
+      "catalogId": null
+    },
+    {
+      "kind": "ALTERNATIVE",
+      "nameFr": "Gainage sur la pointe des pieds",
+      "whyFr": "Même musculature, en appui. Hors catalogue de l'application.",
+      "catalogId": null
+    }
+  ],
+  "notApplicable": {
+    "EQUIPMENT_VARIANTS": "Pas de machine : une barre de maintien suffit."
+  }
+}

@@ -82,6 +82,9 @@ object GuideThumbnails {
             "Suspendu, épaules basses et bras tendus : la traction scapulaire se reconnaît."),
         "walk" to Choice(0.5f, "Appui droit",
             "Marche : un pied avance, l'autre repousse, le bassin progresse."),
+        "calf" to Choice(0.7f, "Haut",
+            "Talon décollé, corps monté : la montée sur pointes se reconnaît."),        "diamond_pushup" to Choice(0.7f, "Bas",
+            "Mains serrées sous la poitrine, coudes le long du corps."),
         "goblet_squat" to Choice(1f, "Bas",
             "Squat bas, kettlebell contre la poitrine : charge frontale et profondeur se lisent ensemble."),
     )

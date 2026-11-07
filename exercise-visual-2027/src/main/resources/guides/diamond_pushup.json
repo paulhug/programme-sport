@@ -1,0 +1,541 @@
+{
+  "schema": 1,
+  "exerciseId": "diamond_pushup",
+  "nameFr": "Pompe mains serrées",
+  "summaryFr": "Pompe mains serrées (diamond) : les mains au niveau du sternum, les coudes le long du corps, le dos plat de la tête aux talons. Triceps et poitrine.",
+  "levelFr": "Intermédiaire",
+  "equipmentFr": [
+    "Sol ou tapis non glissant",
+    "Espace libre devant et derrière",
+    "Poids du corps — aucun lest inventé"
+  ],
+  "provenance": {
+    "kind": "SYNTHESIS_UNREVIEWED",
+    "noteFr": "Synthèse Programme Sport de repères d'entraînement usuels, non relue par un professionnel. La prescription de la séance (répétitions, tempo, repos, réserve) prime."
+  },
+  "setup": [
+    {
+      "id": "setup-hands",
+      "topic": "HANDS",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Mains serrées sous la poitrine",
+      "detailFr": "Les mains se touchent, doigts en triangle, au niveau du sternum.",
+      "whyFr": "Les mains écartées, ce n'est plus la variante diamond.",
+      "anchor": "HAND",
+      "check": {
+        "kind": "HEIGHT_ABOVE",
+        "at": 0.0,
+        "a": "WRIST",
+        "b": "FLOOR",
+        "min": 0,
+        "max": 45
+      }
+    },
+    {
+      "id": "setup-feet",
+      "topic": "FEET",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Pieds joints ou écartés",
+      "detailFr": "Pieds écartés de la largeur des hanches, les orteils repliés.",
+      "whyFr": "Un appui sur le plat du pied fait glisser le corps.",
+      "anchor": "FOOT"
+    },
+    {
+      "id": "setup-body",
+      "topic": "PLACEMENT",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Corps aligné",
+      "detailFr": "De la tête aux talons, le corps est une plaque.",
+      "whyFr": "C'est la plaque qui fait la pompe.",
+      "anchor": "PELVIS"
+    },
+    {
+      "id": "setup-grip",
+      "topic": "GRIP",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Paumes à plat",
+      "detailFr": "Les paumes restent à plat, les poignets droits.",
+      "whyFr": "Un poignet cassé fatigue la main.",
+      "anchor": "HAND"
+    }
+  ],
+  "cues": [
+    {
+      "id": "cue-elbows",
+      "topic": "ELBOWS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Coudes le long du corps",
+      "detailFr": "Les coudes restent près des côtes, ils ne s'écartent pas sur le côté.",
+      "whyFr": "Des coudes ouverts font travailler l'épaule au lieu du triceps.",
+      "anchor": "ELBOW",
+      "check": {
+        "kind": "HORIZONTAL_OFFSET",
+        "at": 0.0,
+        "a": "SHOULDER",
+        "b": "ELBOW",
+        "min": -260,
+        "max": 140
+      }
+    },
+    {
+      "id": "cue-line",
+      "topic": "BACK",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Plaque du corps",
+      "detailFr": "Le corps reste aligné de la tête aux talons pendant toute la poussée.",
+      "whyFr": "Un bassin creusé transforme l'exercice en extension du dos.",
+      "anchor": "PELVIS",
+      "check": {
+        "kind": "COLLINEAR",
+        "at": 0.0,
+        "a": "SHOULDER",
+        "b": "PELVIS",
+        "c": "ANKLE",
+        "min": 0,
+        "max": 70
+      }
+    },
+    {
+      "id": "cue-depth",
+      "topic": "AMPLITUDE",
+      "stages": [
+        "BOTTOM"
+      ],
+      "shortFr": "Poitrine proche du sol",
+      "detailFr": "Tu descends jusqu'à ce que la poitrine soit à une main du sol.",
+      "whyFr": "Descendre plus bas n'apporte rien et fatigue l'épaule.",
+      "anchor": "CHEST"
+    },
+    {
+      "id": "cue-head",
+      "topic": "GAZE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Tête dans l'axe",
+      "detailFr": "La tête suit le buste, elle ne part pas seule vers le sol.",
+      "whyFr": "Une tête qui tombe met la cervicale en charge.",
+      "anchor": "HEAD"
+    },
+    {
+      "id": "cue-push",
+      "topic": "CONCENTRIC",
+      "stages": [
+        "CONCENTRIC"
+      ],
+      "shortFr": "Poussée franche",
+      "detailFr": "Tu repousses dans les mains, le corps se redresse d'un bloc.",
+      "whyFr": "La poussée se fait avec les bras, pas avec le dos.",
+      "anchor": "HAND"
+    },
+    {
+      "id": "cue-path",
+      "topic": "TRAJECTORY",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Le corps se redresse d'un bloc",
+      "detailFr": "À la remontée, le corps revient sur une seule ligne, sans casser à la taille.",
+      "whyFr": "Un chemin irrégulier fait travailler l'équilibre au lieu de la poitrine.",
+      "anchor": "PELVIS"
+    },
+    {
+      "id": "cue-hip",
+      "topic": "PELVIS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Bassin immobile",
+      "detailFr": "Le bassin ne monte ni ne descend pendant la répétition.",
+      "whyFr": "Un bassin qui bouge transforme la pompe en gainage.",
+      "anchor": "PELVIS"
+    },
+    {
+      "id": "dp-gaze",
+      "topic": "GAZE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Regard stable",
+      "detailFr": "Le regard reste devant, loin du sol.",
+      "whyFr": "Lever le menton tend la nuque.",
+      "anchor": "EYES"
+    },
+    {
+      "id": "dp-breathing",
+      "topic": "BREATHING",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Respirer",
+      "detailFr": "Inspire et souffle sans bloquer.",
+      "whyFr": "Pas d'apnée pendant l'effort.",
+      "anchor": "ABDOMEN"
+    },
+    {
+      "id": "dp-bracing",
+      "topic": "BRACING",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Ventre gainé",
+      "detailFr": "Le ventre reste serré pendant la répétition.",
+      "whyFr": "Le gainage tient le tronc.",
+      "anchor": "ABDOMEN"
+    },
+    {
+      "id": "dp-shoulders",
+      "topic": "SHOULDERS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Épaules basses",
+      "detailFr": "Les épaules restent loin des oreilles.",
+      "whyFr": "Des épaules haussées enlèvent de la place aux bras.",
+      "anchor": "SHOULDER"
+    },
+    {
+      "id": "dp-scapulae",
+      "topic": "SCAPULAE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Omoplates stables",
+      "detailFr": "Les omoplates ne s'ouvrent pas vers le plafond.",
+      "whyFr": "Le scapula qui part creuse le haut du dos.",
+      "anchor": "SCAPULA"
+    },
+    {
+      "id": "dp-wrists",
+      "topic": "WRISTS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Poignets dans l'axe",
+      "detailFr": "Les poignets restent droits, dans l'axe des avant-bras.",
+      "whyFr": "Un poignet cassé fatigue la main.",
+      "anchor": "WRIST"
+    },
+    {
+      "id": "dp-elbows",
+      "topic": "ELBOWS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Coudes guidés",
+      "detailFr": "Les coudes suivent la trajectoire prévue, sans écart excessif.",
+      "whyFr": "Protège l'articulation.",
+      "anchor": "ELBOW"
+    },
+    {
+      "id": "dp-amplitude",
+      "topic": "AMPLITUDE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Amplitude constante",
+      "detailFr": "La même amplitude à chaque répétition.",
+      "whyFr": "Rend les séances comparables.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "dp-rhythm",
+      "topic": "RHYTHM",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Tempo régulier",
+      "detailFr": "Descente et remontée de même durée, sans à-coup.",
+      "whyFr": "Un tempo propre garde la tension.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "dp-tempo",
+      "topic": "TEMPO",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Tempo d'apprentissage",
+      "detailFr": "Repère d'apprentissage : quand la séance prescrit un tempo, c'est lui qui s'applique.",
+      "whyFr": "La séance prime.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "dp-eccentric",
+      "topic": "ECCENTRIC",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Phase descendante contrôlée",
+      "detailFr": "La descente est maîtrisée, on ne laisse rien tomber.",
+      "whyFr": "La phase descendante compte autant que la remontée.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "dp-concentric",
+      "topic": "CONCENTRIC",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Remontée franche",
+      "detailFr": "La remontée se fait sans rebondir ni compenser.",
+      "whyFr": "Finition propre.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "dp-lockout",
+      "topic": "LOCKOUT",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Fin de répétition propre",
+      "detailFr": "La position de fin est tenue une seconde, sans secousse.",
+      "whyFr": "Le verrouillage protège l'articulation.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "dp-pause",
+      "topic": "PAUSE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Pas de rebond",
+      "detailFr": "On ne rebondit pas en fin de répétition.",
+      "whyFr": "Le rebond enlève du travail.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "dp-corrections",
+      "topic": "CORRECTIONS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Corriger avant de continuer",
+      "detailFr": "Si la posture part, tu arrêtes la répétition et tu reprends.",
+      "whyFr": "Continuer sur une position cassée n'apprend rien.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "dp-stop_signal",
+      "topic": "STOP_SIGNAL",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Arrêt si douleur",
+      "detailFr": "Tu arrêtes la série si une douleur vive apparaît.",
+      "whyFr": "Forcer sur une douleur vive peut aggraver une lésion.",
+      "anchor": "KNEE"
+    }
+  ],
+  "phases": [
+    {
+      "id": "ph-setup",
+      "stage": "SETUP",
+      "labelFr": "Installation",
+      "cueFr": "Mains serrées sous la poitrine, corps en plaque."
+    },
+    {
+      "id": "ph-start",
+      "stage": "START",
+      "labelFr": "Haut",
+      "cueFr": "Bras tendus, corps aligné.",
+      "rigAt": 0.0,
+      "breathing": "FREE"
+    },
+    {
+      "id": "ph-down",
+      "stage": "ECCENTRIC",
+      "labelFr": "Descente",
+      "cueFr": "Les coudes plient, la poitrine descend.",
+      "rigAt": 0.35,
+      "breathing": "INHALE",
+      "durationHintFr": "≈ 2 s"
+    },
+    {
+      "id": "ph-bottom",
+      "stage": "BOTTOM",
+      "labelFr": "Bas",
+      "cueFr": "Poitrine proche du sol, mains toujours serrées.",
+      "rigAt": 0.7,
+      "breathing": "EXHALE",
+      "durationHintFr": "0 à 1 s"
+    },
+    {
+      "id": "ph-up",
+      "stage": "CONCENTRIC",
+      "labelFr": "Remontée",
+      "cueFr": "Les bras repoussent, la plaque se reforme.",
+      "rigAt": 0.35,
+      "breathing": "EXHALE",
+      "durationHintFr": "≈ 1 s"
+    },
+    {
+      "id": "ph-lock",
+      "stage": "LOCKOUT",
+      "labelFr": "Verrouillage",
+      "cueFr": "Bras tendus, corps aligné.",
+      "rigAt": 1.0,
+      "breathing": "FREE"
+    },
+    {
+      "id": "ph-end",
+      "stage": "RACK",
+      "labelFr": "Fin",
+      "cueFr": "Tu poses les genoux, tu souffles."
+    }
+  ],
+  "tempo": {
+    "eccentricS": [
+      2.0,
+      2.0
+    ],
+    "bottomPauseS": [
+      0.0,
+      0.5
+    ],
+    "concentricFr": "Remontée contrôlée",
+    "topPauseS": [
+      0.0,
+      0.5
+    ],
+    "noteFr": "Repère d'apprentissage. Quand la séance prescrit un tempo, c'est lui qui s'applique."
+  },
+  "errors": [
+    {
+      "id": "err-sag",
+      "titleFr": "Bassin qui s'affaisse",
+      "region": "PELVIS",
+      "stages": [
+        "ALL"
+      ],
+      "seeFr": "Le creux part de la hanche en descendant.",
+      "riskFr": "Le bas du dos encaisse à la place des bras.",
+      "fixFr": "Garde le bassin dans la ligne, pousse dans les mains.",
+      "severity": "CORRECT",
+      "fault": "SAGGING_HIPS"
+    },
+    {
+      "id": "err-head",
+      "titleFr": "Tête qui tombe",
+      "region": "HEAD",
+      "stages": [
+        "ALL"
+      ],
+      "seeFr": "La tête descend seule pendant que le buste reste.",
+      "riskFr": "La cervicale prend la charge.",
+      "fixFr": "Regarde entre les mains, laisse la tête suivre le buste.",
+      "severity": "CORRECT",
+      "fault": "HEAD_DROPPED"
+    },
+    {
+      "id": "err-flare",
+      "titleFr": "Coudes qui s'écartent",
+      "region": "ELBOW",
+      "stages": [
+        "ALL"
+      ],
+      "seeFr": "Les coudes partent sur le côté, la poitrine touche le sol de biais.",
+      "riskFr": "L'épaule travaille en abduction et le triceps moins.",
+      "fixFr": "Rapproche les coudes du corps, les mains restent serrées.",
+      "severity": "CORRECT"
+    },
+    {
+      "id": "err-pain",
+      "titleFr": "Douleur vive",
+      "region": "SHOULDER",
+      "stages": [
+        "ALL"
+      ],
+      "seeFr": "Douleur nette à l'épaule, au poignet ou au bas du dos.",
+      "riskFr": "Forcer sur une douleur vive peut aggraver une lésion.",
+      "fixFr": "Arrête la série. Consulter si la douleur persiste.",
+      "severity": "STOP"
+    }
+  ],
+  "sensations": {
+    "expectedFr": [
+      "Poitrine.",
+      "Triceps.",
+      "Épaules."
+    ],
+    "mustNotHurtFr": [
+      "Épaule.",
+      "Poignet.",
+      "Bas du dos."
+    ]
+  },
+  "muscleRolesFr": {
+    "muscle:triceps_brachii": "Moteur principal : étend le coude, c'est le geste des mains serrées.",
+    "muscle:pectoralis_major_sternal": "Moteur principal : pousse la poitrine vers le sol.",
+    "muscle:deltoid_anterior": "Stabilise l'épaule dans la poussée.",
+    "muscle:rectus_abdominis": "Gainage avant : tient le bassin dans la ligne.",
+    "muscle:transversus_abdominis": "Gainage profond."
+  },
+  "joints": [
+    {
+      "code": "shoulder",
+      "labelFr": "Épaule",
+      "attentionFr": "Stable, pas d'élévation.",
+      "anchor": "SHOULDER"
+    },
+    {
+      "code": "elbow",
+      "labelFr": "Coude",
+      "attentionFr": "Le long du corps.",
+      "anchor": "ELBOW"
+    },
+    {
+      "code": "wrist",
+      "labelFr": "Poignet",
+      "attentionFr": "Droit, paumes à plat.",
+      "anchor": "WRIST"
+    }
+  ],
+  "safety": {
+    "setupFr": [
+      "Sol ou tapis non glissant.",
+      "Espace libre devant et derrière."
+    ],
+    "aloneFr": [
+      "Aucun risque d'accident isolé : c'est un mouvement au sol, sans charge."
+    ],
+    "failureFr": [
+      "Tu poses les genoux, tu souffles, tu reprends la position."
+    ]
+  },
+  "variants": [
+    {
+      "kind": "EASIER",
+      "nameFr": "Pompe au sol mains écartées",
+      "whyFr": "Moins de charge sur les triceps. Hors catalogue de l'application.",
+      "catalogId": null
+    },
+    {
+      "kind": "BODYWEIGHT",
+      "nameFr": "Pompe au sol",
+      "whyFr": "La même pompe, mains écartées.",
+      "catalogId": "pushup"
+    },
+    {
+      "kind": "ALTERNATIVE",
+      "nameFr": "Dips",
+      "whyFr": "Même groupement des bras, en appui sur des barres.",
+      "catalogId": "dips"
+    }
+  ],
+  "notApplicable": {
+    "EQUIPMENT_VARIANTS": "Pas de machine : le poids du corps suffit."
+  }
+}

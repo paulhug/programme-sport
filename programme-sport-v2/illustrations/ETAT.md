@@ -88,3 +88,42 @@ qu'il échoue.
   pack de contenu), 5 exercices par lot.
 - **Seconde passe à froid** : après chaque série de 5 lots, les 25 derniers guides seront redessinés
   et repassés à la grille comme s'ils étaient inconnus. La date sera notée ici.
+
+## Lot 4 (L-CL-49) — état au 2026-02-14
+
+Lot ouvert sur cinq exercices sans guide : `calf`, `arnold_press`, `bird_dog`, `db_lunge`,
+`diamond_pushup`. **Deux sont livrés**, deux sont retirés du lot (voir plus bas), le lot est
+donc **2/5** et les deux exercices retirés passent en tête du lot 5.
+
+### Livrés (candidats enregistrés, tests verts)
+
+| Exercice | Guide JSON | Cinématique 2D / 3D | Vignette |
+|---|---|---|---|
+| `calf` | `guides/calf.json` | `Lcl49GuideMotions.Calf` / `rig3d.Lcl49Motions3D.Calf3D` | 0,7 « Haut » |
+| `diamond_pushup` | `guides/diamond_pushup.json` | `Lcl49GuideMotions.DiamondPushUp` / `rig3d.Lcl49Motions3D.DiamondPushUp3D` | 0,7 « Bas » |
+
+Les les deux restent des **candidats** : rien n'entre dans `ExerciseMotions.ALL` ni dans `Guides.IDS`.
+Les cohortes de tests ont été allongées (12 candidats déclarés) sans qu'aucun seuil soit relâché.
+
+### Retirés du lot (à revoir)
+
+- **`arnold_press`** — le moteur 3D refuse la posture : la flexion du coude atteint **152°** pour
+  une borne de 150°, la main devant l'épaule imposant un coude trop plié. L'exercice a par
+  ailleurs déjà une posture rédigée (`poses2027/arnold_press.json`, cohorte de réception) :
+  un nouveau guide aurait fait doublon. Le code (`ArnoldPress`, `ArnoldPress3D`) reste écrit
+  dans `Lcl49GuideMotions.kt` / `Lcl49Motions3D.kt`, non enregistré, et le travail sera repris
+  contre la posture existante.
+- **`db_lunge`** — la cinématique 3D refuse la fente : la hanche arriere sort des bornes
+  (`angle tronc/cuisse` a -42,6 degres pour une borne de -25). Le profil 2D est juste et la
+  consigne « genou arriere en avant » a ete ajoutee, mais le solveur 3D reconstruit la jambe
+  arriere sans le genou replie. Il faut une pose 3D qui replie le genou arriere.
+- **`bird_dog`** — l_extension croisée rend la pose 3D asymétrique de **2,7 mm**, ce que la
+  symmetrical check refuse. Le profil 2D est correct ; il faut une pose 3D symétrique
+  (extension dans la profondeur). Code conservé, non enregistré.
+
+### Conséquences
+
+- Les planches du lot 4 ne sont pas encore produites : elles demandent un rendu du moteur
+  puis une composition SVG/PNG, et le connecteur GitHub utilisé ici n'écrit que du texte
+  UTF-8 (cf. `QUESTIONS.md` § 8). Elles seront rendues au lot suivant et livrées avec le
+  compte rendu de session.

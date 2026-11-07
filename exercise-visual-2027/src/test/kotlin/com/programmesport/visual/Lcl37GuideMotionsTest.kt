@@ -42,6 +42,8 @@ class Lcl37GuideMotionsTest {
                 "sled_push", "sled_pull",
                 // Lot L-CL-48 : trois exercices sans guide, choisis par fréquence dans les modèles de séances.
                 "squat", "scap_pull", "walk",
+                // Lot L-CL-49 : cinq exercices sans guide, choisis par fréquence puis par ordre alphabétique.
+                "calf", "diamond_pushup",
             ).filterNot { it in receivedLcl46 },
             ExerciseMotions.CANDIDATE_IDS,
         )
