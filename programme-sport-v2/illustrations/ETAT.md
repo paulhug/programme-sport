@@ -1,0 +1,56 @@
+# Suivi des guides animés — illustrations V2
+
+*Un tableau mis à jour à chaque exercice. Les colonnes : exercice, lot, statut, grille, tests, commit.*
+
+## Lot 1 — les cinq exercices refusés au lot L-CL-44
+
+| Exercice | Lot | Statut | Grille | Tests | Commit |
+|---|---|---|---|---|---|
+| `bear_crawl` | 1 | fait | 6/6 | ✔ | `illustration — bear_crawl : marche de l'ours` |
+| `hanging_knee` | 1 | fait | 6/6 | ✔ | `illustration — hanging_knee : relevé de genoux suspendu` |
+| `dead_hang` | 1 | fait | 6/6 | ✔ | `illustration — dead_hang : suspension à la barre` |
+| `dips` | 1 | fait | 6/6 | ✔ | `illustration — dips : dips aux barres parallèles` |
+| `bulgarian_split` | 1 | fait | 6/6 | ✔ | `illustration — bulgarian_split : squat bulgare` |
+
+**Défauts repris et corrigés (verdict `docs/evidence/guides-reserve-claude-20261107/VERDICT-CLAUDE.md`) :**
+
+| Exercice | Défaut relevé au refus | Correction faite |
+|---|---|---|
+| `bear_crawl` | « les genoux sont posés au sol […] et les trois étapes sont identiques : aucun déplacement » | le facteur de foulée était un sinus, nul aux trois phases dessinées : il est devenu un sinus déphasé, la diagonale alterne d'une phase à l'autre et le corps avance de 15 cm sur le cycle ; les genoux sont à 250 mm du sol |
+| `hanging_knee` | « au départ, les pieds touchent le sol » | barre remontée à ≈ 2 m : les pieds restent à 225 mm du sol et les genoux montent au-dessus du bassin (flexion de hanche ≈ 120°) |
+| `dead_hang` | « les genoux sont pliés et les pieds posés sur un plot » | vraie suspension : jambes tendues (genou 168°), barre à ≈ 2 m, marche d'accès retirée du décor |
+| `dips` | « la position basse est déformée (buste replié, jambes projetées) » | bas reconstruit sur McKenzie 2022 : torse à 34,6° de la verticale, bassin bas, pieds à 10 cm du sol, barre dans le cadre en haut et visage dégagé |
+| `bulgarian_split` | « amplitude presque nulle […] et un appui du pied arrière ambigu » | le dessus du pied arrière est posé **sur** le banc (le banc est allongé) et l'amplitude est réelle : le genou avant passe de 156° à 76° |
+
+## Tests
+
+```
+$ ONLY=exercise-visual-2027 tools/v2/harness.sh test
+OK (163 tests)
+```
+
+Avant le lot 1, la suite était à **17 échecs** (les guides candidats n'existaient pas encore, ou
+ne tenaient pas leurs propres consignes). Elle est verte après le lot 1.
+
+## Planches
+
+`lot-1/` contient, pour chaque exercice : `<id>-clair.svg`, `<id>-sombre.svg` (la planche : toutes
+les étapes et toutes les erreurs, en clair et en sombre), `<id>-vignette.png` (la dernière étape en
+200 px) et `<id>.md` (source, angles par étape, grille, tests).
+
+Les PNG sont produits par le moteur puis rendus par le Chromium local ; **le connecteur GitHub
+n'écrit que du texte UTF-8**, les PNG ne peuvent donc pas être poussés octet pour octet sur la
+branche. Ce sont les **SVG sources** (une planche = un SVG, plus le PNG rendu) qui sont versionnés,
+et les PNG sont livrés avec le compte rendu de la session. La commande de rendu est rappelée dans
+`lot-1/RENDU.md`.
+
+## Suite
+
+- **Lot 2** (en cours) : `sled_pull`, `sled_push`, `strict_press`, `goblet_squat` — les quatre
+  autres brouillons refusés (`corde illisible et aucune progression`, « les trois étapes sont
+  identiques : aucune foulée », « la barre sort du cadre en haut et masque le visage en bas »,
+  charge et profondeur).
+- **Lots 3 et suivants** : ordre établi dans `ORDRE.md` (fréquence dans les modèles de séances du
+  pack de contenu), 5 exercices par lot.
+- **Seconde passe à froid** : après chaque série de 5 lots, les 25 derniers guides seront redessinés
+  et repassés à la grille comme s'ils étaient inconnus. La date sera notée ici.
