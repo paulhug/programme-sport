@@ -20,4 +20,5 @@ de ce module), reproduit sans mes changements. `physiology-v2/run-tests.sh` repr
 exactement les commandes du banc (`tests()` et `run_tests()`, mêmes jars et options) pour
 ce module seul, avec le `main` compilé par le banc officiel.
 
-**Fin : les sept étapes sont faites, tous les tests sont verts (66/66).**
+**Fin : les sept étapes sont faites, tous les tests sont verts (66/66).
+PR de relecture : #362 (`v2/jumeau-glm` → `v2/programme-sport-v2`), ouverte et non fusionnée.**
