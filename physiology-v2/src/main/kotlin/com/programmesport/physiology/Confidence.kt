@@ -12,7 +12,7 @@ data class Confidence(val level: ConfidenceLevel, val reasons: List<String>) {
 
         /** La confiance d'ensemble est la plus basse des composantes publiées. */
         fun lowest(parts: List<Confidence>): Confidence =
-            parts.minByOrNull { it.level.ordinal } ?: INSUFFICIENT
+            parts.maxByOrNull { it.level.ordinal } ?: INSUFFICIENT
 
         fun down(base: Confidence, reason: String): Confidence =
             when (base.level) {
