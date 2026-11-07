@@ -20,6 +20,21 @@ class HealthSyncReadableTest {
         false, false, false, synchronized, synchronized, 0, false, false, null, null, now, ZoneId.of("UTC"), result = result)
     private fun result(vararg rows: SyncFamilyResult) = SyncResultFacts("Samsung Health", measured, synchronized, rows.toList())
 
+    @Test fun anUnsupportedPhoneCapabilityKeepsTheDateOfItsPreviouslyImportedMeasurement() {
+        val unavailable = SyncFamilyResult("health_connect:MindfulnessSessionRecord", "Pleine conscience", measured,
+            true, false, "non disponible sur ce téléphone", unsupported = true)
+        val supported = sleep.copy(key = "health_connect:SleepSessionRecord")
+        val state = HealthSync.result(facts(result(supported, unavailable).copy(sourceFr = "Health Connect")))
+        assertEquals(SyncResultState.CURRENT, state.state)
+        assertEquals("À jour · Tout est synchronisé", state.titleFr)
+        val detail = state.families.single { it.first.key == unavailable.key }.second
+        assertTrue(detail, detail.contains("non disponible sur ce téléphone"))
+        assertTrue(detail, detail.contains("jusqu'au 2 novembre"))
+        assertFalse(detail.contains("⚠"))
+        assertFalse(detail.contains("✓"))
+        assertEquals(measured, state.families.single { it.first.key == unavailable.key }.first.latestAt)
+    }
+
     @Test fun currentNamesTheSourceAndShowsMeasurementDateInsteadOfTheRecentSynchronization() {
         val defaults = HealthAutoConfig()
         assertEquals(HealthCategory.entries.toSet(), defaults.categories)
