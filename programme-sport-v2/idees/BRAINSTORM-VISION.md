@@ -197,3 +197,25 @@ Ce qui deviendra si naturel qu'on se demandera comment une application pouvait n
 Pour que R1 reste sûr et fiable, chaque instrument fabriqué doit être écrit dans une **grammaire déclarative commune** : ce qu'il mesure, ce qu'il affiche, ses règles, ses preuves, ses permissions, sa durée de vie. Ce n'est pas du code libre. Une grammaire permet de vérifier un instrument avant de l'activer, de le partager, de le corriger, et de le faire juger par le Conseil (R4). La V1 en contient déjà les germes : le Chemin et ses registres de capacités (C0 à C7), les scènes déclarées de l'Experience Layer.
 
 **Proposition de fil conducteur, à discuter :** la V2 devient **un atelier de mondes personnels, gouverné par la preuve.** Les quatre expériences-témoins de ChatGPT me paraissent le bon test de juillet 2027.
+
+### Propriétaire et Claude — 7 novembre 2026 : précisions et un principe de fond
+
+**Principe proposé par le propriétaire : deux applications en une, connectée et hors ligne.**
+- On **cesse de viser la parité** entre le mode connecté et le mode hors ligne (c'était une contrainte forte de la V1).
+- **Le mode connecté a toute la puissance** : IA dans le cloud, grandes bases de données, création de vidéo et de 3D, recherche, Conseil des intelligences.
+- **Le mode hors ligne fait l'essentiel**, de façon fiable et assumée, même s'il est moins riche : journal, séance en cours, sortie GPS avec cartes téléchargées, données toujours en sécurité, jumeau de base sur le téléphone.
+- **Le mode connecté est sécurisé au maximum** sans dégrader l'expérience. Pistes de Claude : ne transmettre que le minimum nécessaire ; un accord clair par type d'usage ; chiffrement de bout en bout quand c'est possible ; données de santé anonymisées ou résumées avant envoi ; fournisseurs choisis pour leurs garanties (pas d'entraînement sur nos données, pas de revente) ; plafond de dépense ; journal visible de tout ce qui a été envoyé.
+- **Le passage de l'un à l'autre est clair** : quand le réseau disparaît, l'application dit ce qui n'est plus disponible, met en attente ce qui peut l'être, et ne perd jamais rien.
+- Le propriétaire accepte que ce chantier prenne du temps, au-delà de juillet si besoin.
+
+**L'Atelier, version « Lego ».** L'application ne génère pas de code libre : elle **assemble des briques sûres et testées** (chronomètre, compteur, calcul, carte, graphique, jumeau, questionnaire, appareil photo, rappel…) pour composer un outil nouveau, décrit dans la grammaire déclarative. Les moteurs restent donc indispensables : ce sont les briques, et chaque nouvelle brique multiplie les possibilités. Plus tard, quand un espace isolé et sûr sera disponible, on pourra laisser l'IA créer de vraies nouvelles briques.
+
+**Le jumeau qui observe tout ce qu'on lui montre.** Repas, boissons, tickets de caisse, ordonnances, analyses, sommeil, humeur : il en tire un arbre des possibilités. Exemple : « C'est ta 5ᵉ Monster ce mois-ci : environ 270 g de sucre et 800 mg de caféine. Les jours où tu en bois, tu t'endors 40 min plus tard. Repère OMS : moins de 50 g de sucres ajoutés par jour. » Des faits mesurés, des repères officiels sourcés, l'effet observé chez la personne, et quand consulter. **Jamais de diagnostic d'organe** (« attention à ton foie ») : l'application ne peut pas le savoir sans examen.
+
+**L'« œil » : une caméra, quatre modes** (du plus sûr au plus difficile).
+1. **Codes-barres** : lecture fiable sans réseau ; la qualité dépend de la base (Open Food Facts et autres sources croisées, cache hors ligne, corrections mémorisées).
+2. **Tickets de caisse** : lecture du texte sur le téléphone ; l'IA traduit les abréviations, demande en cas de doute, puis apprend les produits habituels.
+3. **Assiette** : bonne reconnaissance des aliments ; les quantités restent le point faible (20 à 40 % d'erreur sur une photo), à réduire par deux angles, un objet de référence, les plats habituels et une confirmation ; la marge d'erreur est toujours affichée.
+4. **Mouvements** : suivi du squelette en direct sur le téléphone ; comptage fiable ; angles corrects si le téléphone est bien placé (l'application guide) ; correction en direct pour les erreurs nettes.
+- **Ce qui ferait la différence** : le croisement des sources (ticket, photo et code-barres), l'apprentissage des habitudes, la confiance affichée, et le lien avec le jumeau (alimentation, sommeil, récupération).
+- **Ordre proposé** : codes-barres et tickets d'abord ; prototypes de l'assiette et des mouvements tôt, pour mesurer leur fiabilité réelle.
