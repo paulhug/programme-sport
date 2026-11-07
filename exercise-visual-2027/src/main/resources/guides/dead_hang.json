@@ -1,0 +1,497 @@
+{
+  "schema": 1,
+  "exerciseId": "dead_hang",
+  "nameFr": "Suspension à la barre",
+  "summaryFr": "Rester suspendu bras tendus à une barre fixe : prise, épaules actives (légère dépression), alignement. Poids du corps sauf prescription lestée (kg au total).",
+  "levelFr": "Débutant à intermédiaire",
+  "equipmentFr": [
+    "Barre fixe solide, sans jeu",
+    "Marche ou banc stable pour monter et descendre",
+    "Lesté uniquement si la séance le prescrit (kg au total, pas inventés ici)"
+  ],
+  "provenance": {
+    "kind": "SYNTHESIS_UNREVIEWED",
+    "noteFr": "Synthèse Programme Sport de repères d'entraînement usuels, non relue par un professionnel. La prescription de la séance (durée, lest, repos, réserve) prime."
+  },
+  "setup": [
+    {
+      "id": "setup-bar",
+      "topic": "PLACEMENT",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Barre vérifiée, marche pour monter",
+      "detailFr": "Vérifiez que la barre supporte votre poids. Montez par une marche stable pour saisir, sans sauter.",
+      "whyFr": "Évite les chutes à la prise et à la sortie.",
+      "anchor": "BAR"
+    },
+    {
+      "id": "setup-grip",
+      "topic": "GRIP",
+      "stages": [
+        "SETUP",
+        "ALL"
+      ],
+      "shortFr": "Prise fermée, largeur d'épaules",
+      "detailFr": "Paumes vers l'avant (ou neutre si barre le permet), pouce fermé, mains à peu près largeur d'épaules.",
+      "whyFr": "Une prise qui lâche coupe la série ; trop large fatigue l'épaule.",
+      "anchor": "HAND"
+    },
+    {
+      "id": "setup-hang",
+      "topic": "SHOULDERS",
+      "stages": [
+        "SETUP",
+        "START"
+      ],
+      "shortFr": "Suspension active",
+      "detailFr": "Bras tendus, épaules légèrement abaissées loin des oreilles, sans plier les coudes.",
+      "whyFr": "Suspension passive = épaules hausées, structures étirées sans contrôle.",
+      "anchor": "SHOULDER",
+      "check": {
+        "kind": "COLLINEAR",
+        "at": 0.0,
+        "a": "SHOULDER",
+        "b": "ELBOW",
+        "c": "WRIST",
+        "min": 0,
+        "max": 25
+      }
+    },
+    {
+      "id": "setup-feet",
+      "topic": "FEET",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Pieds hors sol (ou sur la marche à la sortie)",
+      "detailFr": "En suspension, genoux fléchis pour garder les pieds clairement au-dessus du sol. Pour sortir : pieds sur la marche, mains encore à la barre, puis lâcher.",
+      "whyFr": "Les pieds qui touchent le sol annulent la suspension ; sauter pour descendre risque la chute.",
+      "anchor": "FOOT",
+      "check": {
+        "kind": "HEIGHT_ABOVE",
+        "at": 0.0,
+        "a": "HEEL",
+        "b": "FLOOR",
+        "min": 80,
+        "max": 1200
+      }
+    }
+  ],
+  "cues": [
+    {
+      "id": "cue-gaze",
+      "topic": "GAZE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Regard devant",
+      "detailFr": "Tête dans l'axe, regard horizontal.",
+      "whyFr": "Évite de crisper la nuque.",
+      "anchor": "EYES"
+    },
+    {
+      "id": "cue-brace",
+      "topic": "BRACING",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Corps gainé, immobile",
+      "detailFr": "Ventre et fessiers serrés, pas de balancement.",
+      "whyFr": "Le balancement transforme la suspension en élan.",
+      "anchor": "ABDOMEN",
+      "check": {
+        "kind": "SEGMENT_FROM_VERTICAL",
+        "at": 0.0,
+        "a": "PELVIS",
+        "b": "SHOULDER",
+        "min": 0,
+        "max": 8
+      }
+    },
+    {
+      "id": "cue-breath",
+      "topic": "BREATHING",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Respirer calmement",
+      "detailFr": "Respiration libre, régulière ; pas d'apnée forcée.",
+      "whyFr": "La durée se tient mieux en respirant.",
+      "anchor": "ABDOMEN"
+    },
+    {
+      "id": "cue-scap",
+      "topic": "SCAPULAE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Omoplates bas et stables",
+      "detailFr": "Garder l'engagement initial : épaules loin des oreilles pendant toute la durée.",
+      "whyFr": "Les épaules qui remontent signalent la fatigue ou la passivité.",
+      "anchor": "SCAPULA"
+    },
+    {
+      "id": "cue-wrists",
+      "topic": "WRISTS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Poignets dans l'axe",
+      "detailFr": "Poignets qui prolongent les avant-bras, sans se casser.",
+      "whyFr": "Le poignet transmet la charge.",
+      "anchor": "WRIST"
+    },
+    {
+      "id": "cue-elbows",
+      "topic": "ELBOWS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Coudes tendus",
+      "detailFr": "Bras allongés ; on ne « tire » pas : on tient.",
+      "whyFr": "Plier les coudes en fait une traction partielle.",
+      "anchor": "ELBOW",
+      "check": {
+        "kind": "COLLINEAR",
+        "at": 0.5,
+        "a": "SHOULDER",
+        "b": "ELBOW",
+        "c": "WRIST",
+        "min": 0,
+        "max": 25
+      }
+    },
+    {
+      "id": "cue-shoulders",
+      "topic": "SHOULDERS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Épaules actives",
+      "detailFr": "Pas de haussement ; la tête ne s'enfonce pas entre les épaules.",
+      "whyFr": "Marque la différence suspension active / passive.",
+      "anchor": "SHOULDER"
+    },
+    {
+      "id": "cue-pelvis",
+      "topic": "PELVIS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Bassin neutre",
+      "detailFr": "Pas de cambrure ni de bascule excessive.",
+      "whyFr": "Le bassin calme empêche le balancement.",
+      "anchor": "PELVIS"
+    },
+    {
+      "id": "cue-back",
+      "topic": "BACK",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Dos long",
+      "detailFr": "Colonne allongée sous la barre, sans s'effondrer.",
+      "whyFr": "Un dos rond tire sur les épaules.",
+      "anchor": "LOWER_BACK"
+    },
+    {
+      "id": "cue-amp",
+      "topic": "AMPLITUDE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Durée prescrite",
+      "detailFr": "Tenir le temps (ou les secondes) de la séance ; sortir sur la marche, pas en lâchant dans le vide.",
+      "whyFr": "La prescription fixe la dose ; la sortie sécurise.",
+      "anchor": "HAND"
+    },
+    {
+      "id": "cue-path",
+      "topic": "TRAJECTORY",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Corps sous la barre",
+      "detailFr": "Rester à l'aplomb de la prise, sans se balancer d'avant en arrière.",
+      "whyFr": "Le balancement est une faute, pas une variante.",
+      "anchor": "PELVIS",
+      "check": {
+        "kind": "COLLINEAR",
+        "at": 0.0,
+        "a": "SHOULDER",
+        "b": "PELVIS",
+        "c": "ANKLE",
+        "min": 0,
+        "max": 180
+      }
+    },
+    {
+      "id": "cue-ecc",
+      "topic": "ECCENTRIC",
+      "stages": [
+        "ECCENTRIC"
+      ],
+      "shortFr": "Pas d'excentrique ici",
+      "detailFr": "La suspension est isométrique ; on ne descend pas en pliant les bras.",
+      "whyFr": "Évite de confondre avec une traction.",
+      "anchor": "ELBOW"
+    },
+    {
+      "id": "cue-con",
+      "topic": "CONCENTRIC",
+      "stages": [
+        "CONCENTRIC"
+      ],
+      "shortFr": "Pas de tirage",
+      "detailFr": "On maintient, on ne tire pas le menton vers la barre.",
+      "whyFr": "Sinon ce n'est plus une suspension.",
+      "anchor": "SHOULDER"
+    },
+    {
+      "id": "cue-lock",
+      "topic": "LOCKOUT",
+      "stages": [
+        "LOCKOUT"
+      ],
+      "shortFr": "Finir sur la marche",
+      "detailFr": "En fin de durée : pieds sur la marche, puis lâcher la barre.",
+      "whyFr": "Sortie contrôlée.",
+      "anchor": "FOOT",
+      "check": {
+        "kind": "HEIGHT_ABOVE",
+        "at": 0.0,
+        "a": "HEEL",
+        "b": "FLOOR",
+        "min": 80,
+        "max": 1200
+      }
+    },
+    {
+      "id": "cue-pause",
+      "topic": "PAUSE",
+      "stages": [
+        "BOTTOM"
+      ],
+      "shortFr": "Le maintien est la pause",
+      "detailFr": "Toute la durée est un maintien contrôlé.",
+      "whyFr": "Pas de « bas » distinct : c'est isométrique.",
+      "anchor": "PELVIS"
+    },
+    {
+      "id": "cue-hands",
+      "topic": "HANDS",
+      "stages": [
+        "SETUP",
+        "ALL"
+      ],
+      "shortFr": "Mains fermées sur la barre",
+      "detailFr": "Paumes vers l'avant, doigts autour de la barre, une main par côté.",
+      "whyFr": "Une main glissée sur la barre met tout le corps en porte-à-faux.",
+      "anchor": "HAND"
+    }
+  ],
+  "phases": [
+    {
+      "id": "ph-setup",
+      "stage": "SETUP",
+      "labelFr": "Installation",
+      "cueFr": "Marche sous la barre, prise fermée, pieds encore sur la box."
+    },
+    {
+      "id": "ph-start",
+      "stage": "START",
+      "rigAt": 0.0,
+      "labelFr": "Suspension",
+      "cueFr": "Bras tendus, corps immobile sous la barre, pieds hors sol."
+    },
+    {
+      "id": "ph-hold",
+      "stage": "TOP_PAUSE",
+      "rigAt": 0.5,
+      "labelFr": "Maintien",
+      "cueFr": "Épaules actives, genoux fléchis, pas de balancement. Exercice au poids du corps."
+    },
+    {
+      "id": "ph-end",
+      "stage": "RACK",
+      "labelFr": "Sortie",
+      "cueFr": "Remonter sur la marche, relâcher une main puis l'autre."
+    }
+  ],
+  "tempo": {
+    "eccentricS": [
+      0.0,
+      0.0
+    ],
+    "bottomPauseS": [
+      20.0,
+      60.0
+    ],
+    "concentricFr": "Isométrie",
+    "topPauseS": [
+      0.0,
+      0.0
+    ],
+    "noteFr": "Repère d'apprentissage. Quand la séance prescrit une durée ou un lest, c'est elle qui s'applique. Poids du corps si non lesté."
+  },
+  "errors": [
+    {
+      "id": "err-passive",
+      "titleFr": "Épaules passives",
+      "region": "SHOULDER",
+      "stages": [
+        "TOP_PAUSE"
+      ],
+      "seeFr": "Épaules hausées, tête enfoncée entre les bras.",
+      "riskFr": "Étire les structures sans contrôle.",
+      "fixFr": "Abaisser légèrement les épaules sans plier les coudes ; raccourcir la durée si besoin.",
+      "severity": "CORRECT",
+      "fault": "HEAD_DROPPED"
+    },
+    {
+      "id": "err-swing",
+      "titleFr": "Balancement",
+      "region": "PELVIS",
+      "stages": [
+        "TOP_PAUSE"
+      ],
+      "seeFr": "Le corps oscille d'avant en arrière sous la barre.",
+      "riskFr": "Transforme la suspension en élan ; charge l'épaule en torsion.",
+      "fixFr": "Gainer, croiser les chevilles si besoin, réduire la durée.",
+      "severity": "CORRECT",
+      "fault": "KIPPING"
+    },
+    {
+      "id": "err-bend",
+      "titleFr": "Coudes qui plient",
+      "region": "ELBOW",
+      "stages": [
+        "TOP_PAUSE"
+      ],
+      "seeFr": "On tire un peu pour « tenir ».",
+      "riskFr": "Ce n'est plus une suspension stricte.",
+      "fixFr": "Allonger les bras ; descendre plus tôt si la prise lâche.",
+      "severity": "CORRECT"
+    },
+    {
+      "id": "err-drop",
+      "titleFr": "Lâcher dans le vide",
+      "region": "HAND",
+      "stages": [
+        "RACK"
+      ],
+      "seeFr": "On lâche sans appui sous les pieds.",
+      "riskFr": "Chute : chute ou surcharge de l'épaule.",
+      "fixFr": "Toujours sortir via la marche.",
+      "severity": "STOP"
+    },
+    {
+      "id": "err-pain",
+      "titleFr": "Douleur vive",
+      "region": "SHOULDER",
+      "stages": [
+        "ALL"
+      ],
+      "seeFr": "Douleur nette à l'épaule, au coude ou à la prise.",
+      "riskFr": "Signal possible de blessure.",
+      "fixFr": "Sortir sur la marche et arrêter. Consulter si ça persiste.",
+      "severity": "STOP"
+    }
+  ],
+  "sensations": {
+    "expectedFr": [
+      "Prise et avant-bras.",
+      "Épaules et haut du dos.",
+      "Gainage calme."
+    ],
+    "mustNotHurtFr": [
+      "Épaule aiguë.",
+      "Coude.",
+      "Poignet pincé."
+    ]
+  },
+  "muscleRolesFr": {
+    "muscle:latissimus_dorsi": "Stabilise la suspension.",
+    "muscle:forearm_flexors": "Tiennent la prise.",
+    "muscle:rotator_cuff": "Centre l'épaule.",
+    "muscle:teres_major": "Aident à tenir l'épaule basse.",
+    "muscle:hand_intrinsics": "Referment la main sur la barre."
+  },
+  "joints": [
+    {
+      "code": "shoulder",
+      "labelFr": "Épaule",
+      "attentionFr": "Active, pas hausée.",
+      "anchor": "SHOULDER"
+    },
+    {
+      "code": "elbow",
+      "labelFr": "Coude",
+      "attentionFr": "Tendu.",
+      "anchor": "ELBOW"
+    },
+    {
+      "code": "wrist",
+      "labelFr": "Poignet",
+      "attentionFr": "Dans l'axe.",
+      "anchor": "WRIST"
+    },
+    {
+      "code": "hand",
+      "labelFr": "Main",
+      "attentionFr": "Poignée fermée.",
+      "anchor": "HAND"
+    }
+  ],
+  "safety": {
+    "setupFr": [
+      "Barre solide.",
+      "Marche stable pour monter et sortir."
+    ],
+    "aloneFr": [
+      "Ne jamais lâcher sans appui sous les pieds."
+    ],
+    "failureFr": [
+      "Chercher la marche avec les pieds, puis lâcher."
+    ]
+  },
+  "variants": [
+    {
+      "kind": "EASIER",
+      "nameFr": "Suspension pieds au sol (prise seulement)",
+      "whyFr": "Apprentissage de la prise. Hors catalogue de l'application.",
+      "catalogId": null
+    },
+    {
+      "kind": "HARDER",
+      "nameFr": "Traction",
+      "whyFr": "Ajoute le tirage.",
+      "catalogId": "pullup"
+    },
+    {
+      "kind": "HARDER",
+      "nameFr": "Suspension lestée",
+      "whyFr": "Seulement si la séance prescrit un lest (kg). Hors catalogue de l'application.",
+      "catalogId": null
+    },
+    {
+      "kind": "ALTERNATIVE",
+      "nameFr": "Suspension aux anneaux",
+      "whyFr": "Instabilité latérale. Hors catalogue de l'application.",
+      "catalogId": null
+    },
+    {
+      "kind": "BODYWEIGHT",
+      "nameFr": "Planche",
+      "whyFr": "Gainage sans traction sur l'épaule.",
+      "catalogId": "front_plank"
+    },
+    {
+      "kind": "BAND",
+      "nameFr": "Aide élastique",
+      "whyFr": "Hors catalogue de l'application.",
+      "catalogId": null
+    }
+  ]
+}
