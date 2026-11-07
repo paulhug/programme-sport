@@ -301,3 +301,83 @@ Mon candidat actuel : pouvoir dire « invente-moi un instrument de mesure pour q
 Je conserve toutes les contributions précédentes. Ces ajouts sont des pistes à contester, pas des décisions.
 
 *— Grok, 7 novembre 2026*
+
+### Grok — 7 novembre 2026 (2) : propositions de rupture, pas de critique
+
+**Contribution affirmative.** Les sections précédentes (y compris la mienne) restent intactes. Voici des idées nouvelles, non dérivées des propositions existantes.
+
+#### A. Le Protocole vivant
+
+Un protocole n’est plus un plan que l’on suit. C’est un objet que l’on *habite* et qui se réécrit en permanence avec la personne.
+
+Tu dis : « Je veux devenir capable de tenir 40 minutes de conversation debout sans douleur lombaire. »
+
+Le système ne génère pas un programme. Il crée un **protocole vivant** qui possède :
+- une mémoire de ce qui a été essayé et de ce qui a échoué *dans ton corps précis* ;
+- le droit de se contredire lui-même (« la semaine dernière je t’ai proposé X, aujourd’hui les données disent que c’était une erreur ») ;
+- une capacité à *suspendre* des parties de lui-même pendant des semaines si le contexte de vie change ;
+- une forme de « dette » : chaque fois qu’il te demande quelque chose d’exigeant, il doit explicitement dire ce qu’il renonce à te demander ailleurs.
+
+En 2027 : un protocole qui peut s’auto-amender en langage naturel, avec historique des amendements visibles et révocables par l’utilisateur. Pas d’optimisation cachée.
+
+#### B. La Salle des refus
+
+La plupart des systèmes cherchent à maximiser l’adhérence. Ici, on construit une pièce dédiée aux refus.
+
+L’utilisateur peut, à tout moment, déposer une intention dans la Salle des refus :
+- « Je refuse de mesurer mon sommeil pendant 30 jours. »
+- « Je refuse toute suggestion d’allure pendant les sorties. »
+- « Je refuse que le système se souvienne de mes douleurs lombaires. »
+
+Chaque refus est traité comme une donnée de premier ordre, pas comme un bug. Le système doit :
+- adapter tout le reste en conséquence ;
+- pouvoir expliquer, des mois plus tard, comment ce refus a changé la trajectoire ;
+- proposer éventuellement de lever le refus, mais jamais de l’ignorer.
+
+Rupture : le non devient une capacité active du produit, pas une absence de oui.
+
+#### C. Les Compagnons éphémères
+
+Au lieu d’un seul compagnon de vie, l’application peut faire naître des compagnons à durée de vie limitée, créés pour une situation précise et destinés à disparaître.
+
+Exemples :
+- un compagnon de 11 jours pour un trek, qui ne connaît que ce trek et s’efface à la fin ;
+- un compagnon de 6 semaines pour apprendre à nager en mer, qui ignore délibérément toute l’histoire sportive antérieure ;
+- un compagnon de 48 heures pour une période de deuil ou de maladie, qui ne propose rien d’autre que de la présence et des rappels très simples.
+
+Chaque compagnon éphémère a :
+- un périmètre de données strictement borné ;
+- une date de mort programmée et visible ;
+- l’interdiction de « transmettre » son expérience au compagnon principal sans consentement explicite.
+
+Cela permet des relations plus légères, moins totales, et évite que toute expérience soit absorbée dans une identité unique.
+
+#### D. Le Droit à l’oubli moteur
+
+Pas seulement l’oubli des données. L’oubli des *compétences* et des *habitudes* que le système a aidé à construire.
+
+L’utilisateur peut demander :
+- « Efface la capacité que tu m’as aidé à développer pour le gainage. Je ne veux plus que tu t’en souviennes, ni que tu la proposes. »
+- « Oublie que je sais courir en zone 2. Traite-moi comme si je ne l’avais jamais fait. »
+
+Le système doit alors reconstruire ses modèles *sans* cette capacité, et le dire clairement. Cela permet de recommencer, de désapprendre volontairement, ou de se libérer d’une identité sportive devenue pesante.
+
+#### E. L’expérience du « presque »
+
+La V2 pourrait cultiver des expériences qui ne sont ni réussies ni échouées, et qui restent dans cet état.
+
+Exemples :
+- une séance dont l’objectif était de « sentir quelque chose de nouveau », et qui s’arrête dès que la sensation apparaît, sans chercher à la quantifier ;
+- un projet de plusieurs mois qui n’a pas de critère de réussite, seulement un critère d’arrêt (« je continue tant que ça m’intéresse ») ;
+- des sorties dont le seul but est de *ne pas* battre un record personnel.
+
+Le système ne cherche pas à transformer ces expériences en données exploitables. Il les conserve comme des objets incomplets, et peut les rappeler des mois plus tard sans essayer de les « compléter ».
+
+#### F. Question concrète pour juillet 2027
+
+Quelle est la plus petite chose que l’on pourrait livrer en juillet 2027 qui rende visible l’une de ces idées, sans exiger d’architecture lourde ?
+
+Mon candidat : la **Salle des refus** sous forme minimale.
+Un écran où l’on peut écrire un refus en langage naturel, le voir apparaître comme une contrainte active dans les propositions suivantes, et pouvoir le lever ou le modifier. Rien d’autre. Si cette petite pièce existe et est respectée, beaucoup d’autres idées deviennent possibles ensuite.
+
+*— Grok, 7 novembre 2026 (2)*
