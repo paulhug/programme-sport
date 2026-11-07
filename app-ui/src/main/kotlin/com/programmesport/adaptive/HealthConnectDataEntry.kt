@@ -201,7 +201,8 @@ internal fun healthConnectPageProvenance(run: HealthImportRun?, batch: ArchiveBa
                 actionFailure=true
                 completionStatus=when(t.message) {
                     "HEALTH_PERMISSION_REQUIRED","HEALTH_PERMISSION_REVOKED"->"Autorisation manquante ou catégorie indisponible. Vérifie ta sélection."
-                    "HEALTH_HISTORY_PERMISSION_REQUIRED"->"Pour cette période ancienne, active l’autorisation d’historique étendu. La date du premier accord n’étant pas exposée, l’application n’annonce pas une lecture ancienne complète sans cette permission."
+                    "HEALTH_HISTORY_PERMISSION_REQUIRED","HEALTH_CONNECT_HISTORY_PERMISSION_REQUIRED"->"Pour cette période ancienne, active l’autorisation d’historique étendu. La date du premier accord n’étant pas exposée, l’application n’annonce pas une lecture ancienne complète sans cette permission."
+                    "HEALTH_IMPORT_NO_COMPLETE_FAMILY"->"Aucune famille n’a pu être vérifiée. Reprends la lecture avant de confirmer."
                     "HEALTH_CHANGE_TOKEN_EXPIRED"->"Le suivi des changements a expiré. Annule l’import en attente puis choisis Relire après expiration. Aucune absence ne sera interprétée comme une suppression."
                     "HEALTH_VIEW_LIMIT","HEALTH_VIEW_BYTE_LIMIT","HEALTH_CONTEXT_POINT_LIMIT","HEALTH_IDENTITY_COMPARISON_LIMIT"->"Trop de données sur cette période. Choisis une période plus courte."
                     "HEALTH_CHANGE_CHECKPOINT_CONFLICT"->"Le suivi a changé. Annule cet import, puis relis la période."

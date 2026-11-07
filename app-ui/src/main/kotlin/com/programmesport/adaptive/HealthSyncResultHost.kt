@@ -36,7 +36,8 @@ private fun syncTaskType(task: HealthImportTask): String = task.spec["type"]?.js
         if (kind.startsWith("TOTAL:")) "ProviderAggregate" else samsungSyncTypes[kind.substringAfter(':')] ?: kind
     } ?: "Autres mesures"
 private fun syncTaskReason(task: HealthImportTask): String? = when (task.effectiveResult) {
-    HealthTaskResult.MISSING_PERMISSION -> "autorisation retirée"
+    HealthTaskResult.MISSING_PERMISSION -> if (task.diagnostic?.fault?.code == HealthImportCode.HEALTH_CONNECT_HISTORY_PERMISSION_REQUIRED)
+        "historique étendu non autorisé lors de la lecture" else "autorisation retirée"
     HealthTaskResult.UNAVAILABLE -> "non disponible sur ce téléphone"
     HealthTaskResult.SOURCE_ERROR -> "la source n'a pas terminé la lecture"
     HealthTaskResult.LOCAL_ERROR -> "enregistrement interrompu, réessaie"
@@ -106,13 +107,18 @@ internal fun healthSyncResultFacts(data: HealthDataStore, snapshot: Snapshot, fa
             val familyTasks = tasks[type].orEmpty()
             val category = HealthCategory.entries.firstOrNull { HealthPermissions.record(it).simpleName == type }
             val access = category?.let { c -> facts.categories.firstOrNull { it.titleFr == c.title } }
+            val historyReason = familyTasks.firstOrNull { it.effectiveResult == HealthTaskResult.MISSING_PERMISSION &&
+                it.diagnostic?.fault?.code == HealthImportCode.HEALTH_CONNECT_HISTORY_PERMISSION_REQUIRED }
+                ?.let { "historique étendu non autorisé lors de la lecture" }
             val permissionLost = access?.let { it.wanted && !it.granted }
-                ?: familyTasks.any { it.effectiveResult == HealthTaskResult.MISSING_PERMISSION }
+                ?: (historyReason == null && familyTasks.any { it.effectiveResult == HealthTaskResult.MISSING_PERMISSION })
             val complete = familyTasks.isNotEmpty() && familyTasks.all { syncTaskReason(it) == null } ||
                 (familyTasks.isEmpty() && access?.granted == true && facts.lastSuccess != null && facts.error == null && facts.autoStatus == HealthAutoStatus.NO_CHANGES)
-            val reason = if (permissionLost) {
+            val permissionReason = if (permissionLost) {
                 if (familyTasks.any { it.diagnostic?.fault?.reason == HealthFailureReason.PERMISSION_REVOKED }) "autorisation retirée" else "non autorisé"
-            } else familyTasks.mapNotNull(::syncTaskReason).distinct()
+            } else null
+            val reason = if (historyReason != null) listOfNotNull(permissionReason, historyReason).joinToString(" ; ")
+                else if (permissionReason != null) permissionReason else familyTasks.mapNotNull(::syncTaskReason).distinct()
                 .joinToString(" ; ").replace("la source", name).takeIf { it.isNotEmpty() }
             rows += SyncFamilyResult("$provider:$type", syncFamilyName(type), sourceDates[provider to type],
                 if (permissionLost) false else access?.granted, complete, reason,

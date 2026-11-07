@@ -33,7 +33,8 @@ class HealthConnectDataImport(private val data: HealthDataStore,private val tran
         catch (t: Throwable) {
             if (t is CancellationException || t is ThreadDeath || com.programmesport.ScreenFailures.fatal(t) ||
                 t is HealthImportFailure && (t.fault.stopImport || t.fault.result == HealthTaskResult.LOCAL_ERROR)) throw t
-            val permission = t.message in setOf("HEALTH_PERMISSION_REQUIRED", "HEALTH_PERMISSION_REVOKED")
+            val historyPermission = t.message == "HEALTH_HISTORY_PERMISSION_REQUIRED"
+            val permission = historyPermission || t.message in setOf("HEALTH_PERMISSION_REQUIRED", "HEALTH_PERMISSION_REVOKED")
             val expired = t.message == "HEALTH_CHANGE_TOKEN_EXPIRED"
             val reason = when {
                 permission -> HealthFailureReason.PERMISSION_ABSENT
@@ -43,7 +44,8 @@ class HealthConnectDataImport(private val data: HealthDataStore,private val tran
                 t is java.io.IOException -> HealthFailureReason.SDK_CONNECTION
                 else -> HealthFailureReason.SDK_OTHER
             }
-            val fault = (t as? HealthImportFailure)?.fault ?: HealthImportFault(if (permission) HealthImportCode.HEALTH_CONNECT_PERMISSION_REQUIRED
+            val fault = (t as? HealthImportFailure)?.fault ?: HealthImportFault(if (historyPermission) HealthImportCode.HEALTH_CONNECT_HISTORY_PERMISSION_REQUIRED
+                else if (permission) HealthImportCode.HEALTH_CONNECT_PERMISSION_REQUIRED
                 else if (expired) HealthImportCode.CHANGE_TOKEN_EXPIRED else HealthImportCode.HEALTH_CONNECT_SOURCE_ERROR,
                 stage, reason, if (permission) HealthTaskResult.MISSING_PERMISSION else HealthTaskResult.SOURCE_ERROR)
             // Closed type/stage/code plus exception class only: never provider messages or data.
@@ -220,7 +222,13 @@ class HealthConnectDataImport(private val data: HealthDataStore,private val tran
         validate(run)
         val eligible = run.tasks.groupBy { it.spec.getValue("type").jsonPrimitive.content }
             .filterValues { tasks -> tasks.all { it.cursor?.complete == true && !it.failed } }.keys
+        check(eligible.isNotEmpty()) { "HEALTH_IMPORT_NO_COMPLETE_FAMILY" }
         requireAllowed(eligible.toList())
+        val choice = HealthConnectImportChoice.decode(run.request)
+        val from = choice.bounds().first
+        val changesFrom = choice.changesFrom?.let { LocalDate.parse(it).atStartOfDay(ZoneId.of(choice.zone)).toInstant() }
+        transport.requireHistoryAccess(if (changesFrom != null && changesFrom < from) changesFrom else from)
+        currentCoroutineContext().ensureActive()
         return withContext(Dispatchers.IO) { data.confirm(id,true) }
     }
 }

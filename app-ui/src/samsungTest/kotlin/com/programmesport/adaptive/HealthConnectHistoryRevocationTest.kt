@@ -174,6 +174,10 @@ class HealthConnectHistoryRevocationTest {
             assertEquals(HealthImportStatus.REVIEW,db.data.run(run.id)?.status)
             assertNull(db.data.healthConnectCheckpoint("DistanceRecord"))
             assertTrue(db.data.current(old,old.plusSeconds(3600)).records.isEmpty())
+            source.permissions.add(HealthPermission.PERMISSION_READ_HEALTH_DATA_HISTORY)
+            val resumed=HealthConnectDataImport(db.data,AndroidHealthConnectArchiveTransport(source.client) { now })
+            assertEquals(1,resumed.confirm(run.id).newRecords)
+            assertEquals(1,source.reads)
         } finally { db.helper.close() }
     }
 

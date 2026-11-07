@@ -23,6 +23,8 @@ data class HealthConnectSourceChanges(val changes: List<HealthConnectSourceChang
 }
 interface HealthConnectArchiveTransport {
     suspend fun allowed(type: String): Boolean
+    /** Rechecked at publication as well as before/after a historical provider response. */
+    suspend fun requireHistoryAccess(from: Instant) {}
     suspend fun reserve(type: String): String
     suspend fun snapshot(type: String,from: Instant,until: Instant,cursor: ArchiveCursor): ArchiveBatch
     suspend fun changes(type: String,token: String): HealthConnectSourceChanges
@@ -53,18 +55,19 @@ class AndroidHealthConnectArchiveTransport(private val client: HealthConnectClie
         check(allowed(type)) { "HEALTH_PERMISSION_REQUIRED" }
         return client.getChangesToken(ChangesTokenRequest(setOf(requireNotNull(types[type]))))
     }
+    override suspend fun requireHistoryAccess(from: Instant) {
+        if (from < now().minus(java.time.Duration.ofDays(30))) check(
+            HealthPermission.PERMISSION_READ_HEALTH_DATA_HISTORY in client.permissionController.getGrantedPermissions()
+        ) { "HEALTH_HISTORY_PERMISSION_REQUIRED" }
+    }
     override suspend fun snapshot(type: String,from: Instant,until: Instant,cursor: ArchiveCursor): ArchiveBatch {
         // The original grant date is not exposed here. For an older request require explicit
         // extended-history access instead of presenting a permission-filtered empty result as full.
-        val requiresHistory=from<now().minus(java.time.Duration.ofDays(30))
-        suspend fun requireHistoryAccess() {
-            if(requiresHistory)check(HealthPermission.PERMISSION_READ_HEALTH_DATA_HISTORY in client.permissionController.getGrantedPermissions()) { "HEALTH_HISTORY_PERMISSION_REQUIRED" }
-        }
-        requireHistoryAccess()
+        requireHistoryAccess(from)
         val page=HealthConnectArchiveReader(client,requireNotNull(types[type]),from,until,now).page(cursor)
         // Revoking extended history need not revoke the record-family permission. Recheck
         // after IPC so a filtered/in-flight historical page cannot advance local coverage.
-        requireHistoryAccess()
+        requireHistoryAccess(from)
         return page
     }
     override suspend fun changes(type: String,token: String): HealthConnectSourceChanges {

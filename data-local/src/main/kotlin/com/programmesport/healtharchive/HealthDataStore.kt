@@ -468,6 +468,7 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
         val hcExpected=r.request["hcExpected"] as? JsonObject
         val hcEligibleTypes = if (hcExpected == null) null else r.tasks.groupBy { it.spec["type"]?.jsonPrimitive?.content }
             .filterValues { tasks -> tasks.all { it.cursor?.complete == true && !it.failed } }.keys
+        if (commit && hcEligibleTypes != null) check(hcEligibleTypes.isNotEmpty()) { "HEALTH_IMPORT_NO_COMPLETE_FAMILY" }
         if(hcExpected!=null) {
             check(r.tasks.all { it.spec["channel"]?.jsonPrimitive?.content=="health_connect" })
             hcExpected.forEach { (type,expected)->check(setting(hcCheckpointName(type))==(expected as? JsonPrimitive)?.contentOrNull) { "HEALTH_CHANGE_CHECKPOINT_CONFLICT" } }
