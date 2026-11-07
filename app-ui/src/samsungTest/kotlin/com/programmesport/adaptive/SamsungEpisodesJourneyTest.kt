@@ -8,7 +8,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.*
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleRegistry
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -31,6 +31,7 @@ import org.robolectric.annotation.GraphicsMode
 @Config(sdk=[36],qualifiers="fr-rFR-w411dp-h891dp",application=TestSportApplication::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class SamsungEpisodesJourneyTest {
+    // Archive reads resume from IO; v2 applies composition on the Android owner thread.
     @get:Rule val compose=createComposeRule()
     private fun q(v:Number,u:String)=buildJsonObject { put("value",v);put("unit",u) }
     private fun at(second:Long)=EpisodeFixtures.t.plusSeconds(second).toString()
