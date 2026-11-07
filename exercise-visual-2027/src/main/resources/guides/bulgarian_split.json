@@ -1,0 +1,510 @@
+{
+  "schema": 1,
+  "exerciseId": "bulgarian_split",
+  "nameFr": "Squat bulgare",
+  "summaryFr": "Fente avec pied arrière sur un banc : jambe avant travaille, équilibre et trajectoire du genou. Charge en kg par main si la séance le prescrit.",
+  "levelFr": "Intermédiaire",
+  "equipmentFr": [
+    "Banc stable (vu en travers) ou support bas",
+    "Sol non glissant",
+    "Haltères optionnels : kg par main selon la prescription"
+  ],
+  "provenance": {
+    "kind": "SYNTHESIS_UNREVIEWED",
+    "noteFr": "Synthèse Programme Sport de repères d'entraînement usuels, non relue par un professionnel. La prescription (répétitions, kg/main, tempo) prime."
+  },
+  "setup": [
+    {
+      "id": "setup-bench",
+      "topic": "PLACEMENT",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Banc derrière, stable",
+      "detailFr": "Banc bas et stable, dans le sens de la largeur. Espace devant pour le pied d'appui.",
+      "whyFr": "Un support qui glisse ou bascule est dangereux en fente.",
+      "anchor": "BENCH"
+    },
+    {
+      "id": "setup-feet",
+      "topic": "FEET",
+      "stages": [
+        "SETUP",
+        "START"
+      ],
+      "shortFr": "Pied avant loin, pied arrière sur le banc",
+      "detailFr": "Dessus du pied arrière posé sur le banc (pas le dessous, pas dans le banc). Pied avant assez loin pour descendre sans écraser le genou arrière au sol.",
+      "whyFr": "Trop près du banc : genou avant saturé ; trop loin : perte d'équilibre.",
+      "anchor": "FOOT",
+      "check": {
+        "kind": "HORIZONTAL_OFFSET",
+        "at": 0.0,
+        "a": "FOOT",
+        "b": "BENCH",
+        "min": 400,
+        "max": 1400
+      }
+    },
+    {
+      "id": "setup-hands",
+      "topic": "HANDS",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Haltères le long du corps (kg/main)",
+      "detailFr": "Sans charge, mains libres ou sur les hanches. Avec charge : un haltère par main, kg prescrits, bras le long du corps.",
+      "whyFr": "La charge bilatérale se dose en kg/main.",
+      "anchor": "HAND"
+    },
+    {
+      "id": "setup-grip",
+      "topic": "GRIP",
+      "stages": [
+        "SETUP",
+        "ALL"
+      ],
+      "shortFr": "Prise neutre si chargée",
+      "detailFr": "Prise ferme sans crispation ; pouce fermé.",
+      "whyFr": "Une prise qui lâche coupe la série.",
+      "anchor": "HAND"
+    }
+  ],
+  "cues": [
+    {
+      "id": "cue-gaze",
+      "topic": "GAZE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Regard devant",
+      "detailFr": "Tête dans l'axe, point fixe devant.",
+      "whyFr": "Regarder les pieds fait pencher le buste.",
+      "anchor": "EYES"
+    },
+    {
+      "id": "cue-brace",
+      "topic": "BRACING",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Ventre gainé",
+      "detailFr": "Gainage modéré pendant toute la répétition.",
+      "whyFr": "Stabilise le bassin sur un seul appui.",
+      "anchor": "ABDOMEN"
+    },
+    {
+      "id": "cue-breath",
+      "topic": "BREATHING",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Inspirer en descendant, souffler en montant",
+      "detailFr": "Respiration liée à la répétition, sans apnée longue.",
+      "whyFr": "Aide le contrôle en bas.",
+      "anchor": "ABDOMEN"
+    },
+    {
+      "id": "cue-scap",
+      "topic": "SCAPULAE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Épaules basses",
+      "detailFr": "Épaules loin des oreilles, surtout avec haltères.",
+      "whyFr": "Évite le shrug compensateur.",
+      "anchor": "SCAPULA"
+    },
+    {
+      "id": "cue-wrists",
+      "topic": "WRISTS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Poignets neutres",
+      "detailFr": "Poignets dans l'axe si charges en main.",
+      "whyFr": "Poignet cassé fatigue la prise.",
+      "anchor": "WRIST"
+    },
+    {
+      "id": "cue-elbows",
+      "topic": "ELBOWS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Bras le long du corps",
+      "detailFr": "Haltères qui pendent ; on ne balance pas les bras.",
+      "whyFr": "Le travail vient de la jambe avant.",
+      "anchor": "ELBOW"
+    },
+    {
+      "id": "cue-shoulders",
+      "topic": "SHOULDERS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Épaules stables",
+      "detailFr": "Pas de torsion du buste vers le pied arrière.",
+      "whyFr": "Garde le genou avant dans l'axe.",
+      "anchor": "SHOULDER"
+    },
+    {
+      "id": "cue-pelvis",
+      "topic": "PELVIS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Bassin face avant",
+      "detailFr": "Le bassin reste face au pied avant, sans ouvrir vers le côté.",
+      "whyFr": "Une rotation charge la hanche et le genou.",
+      "anchor": "PELVIS"
+    },
+    {
+      "id": "cue-back",
+      "topic": "BACK",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Buste légèrement penché, dos neutre",
+      "detailFr": "Légère inclinaison avant autorisée ; pas d'effondrement sur la cuisse.",
+      "whyFr": "Trop penché = compensation ; trop droit = genou saturé.",
+      "anchor": "LOWER_BACK",
+      "check": {
+        "kind": "SEGMENT_FROM_VERTICAL",
+        "at": 1.0,
+        "a": "PELVIS",
+        "b": "SHOULDER",
+        "min": 8,
+        "max": 28
+      }
+    },
+    {
+      "id": "cue-knee",
+      "topic": "TRAJECTORY",
+      "stages": [
+        "ECCENTRIC",
+        "BOTTOM"
+      ],
+      "shortFr": "Genou avant dans l'axe des orteils",
+      "detailFr": "Le genou suit le pied ; il ne rentre pas vers l'intérieur.",
+      "whyFr": "Genou en dedans = charge de travers.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "cue-amp",
+      "topic": "AMPLITUDE",
+      "stages": [
+        "BOTTOM"
+      ],
+      "shortFr": "Descendre sans poser le genou arrière",
+      "detailFr": "Cuisse avant proche de l'horizontale ; genou arrière proche du sol mais au-dessus.",
+      "whyFr": "Amplitude comparable d'une répétition à l'autre.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "cue-heel",
+      "topic": "FEET",
+      "stages": [
+        "BOTTOM",
+        "ALL"
+      ],
+      "shortFr": "Talon avant au sol",
+      "detailFr": "Le talon du pied d'appui reste ancré.",
+      "whyFr": "Talon qui décolle signale une amplitude ou une charge trop grande.",
+      "anchor": "HEEL",
+      "check": {
+        "kind": "HEIGHT_ABOVE",
+        "at": 1.0,
+        "a": "HEEL",
+        "b": "FLOOR",
+        "min": -5,
+        "max": 15
+      }
+    },
+    {
+      "id": "cue-ecc",
+      "topic": "ECCENTRIC",
+      "stages": [
+        "ECCENTRIC"
+      ],
+      "shortFr": "Descente contrôlée",
+      "detailFr": "Descendre sur la jambe avant sans lâcher le bassin.",
+      "whyFr": "L'excentrique construit le contrôle.",
+      "anchor": "PELVIS"
+    },
+    {
+      "id": "cue-con",
+      "topic": "CONCENTRIC",
+      "stages": [
+        "CONCENTRIC"
+      ],
+      "shortFr": "Pousser dans le pied avant",
+      "detailFr": "Remonter en poussant le sol avec le pied avant ; le pied arrière guide sans porter tout le poids.",
+      "whyFr": "Le moteur est la jambe avant.",
+      "anchor": "FOOT",
+      "check": {
+        "kind": "HORIZONTAL_OFFSET",
+        "at": 0.0,
+        "a": "FOOT",
+        "b": "BENCH",
+        "min": 400,
+        "max": 1400
+      }
+    },
+    {
+      "id": "cue-lock",
+      "topic": "LOCKOUT",
+      "stages": [
+        "LOCKOUT"
+      ],
+      "shortFr": "Finir sans claquer le genou",
+      "detailFr": "Genou avant presque tendu, contrôlé.",
+      "whyFr": "Évite le verrouillage brutal.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "cue-pause",
+      "topic": "PAUSE",
+      "stages": [
+        "BOTTOM"
+      ],
+      "shortFr": "Pause optionnelle en bas",
+      "detailFr": "Une brève pause retire l'élan.",
+      "whyFr": "Vérifie l'équilibre.",
+      "anchor": "PELVIS"
+    }
+  ],
+  "phases": [
+    {
+      "id": "ph-setup",
+      "stage": "SETUP",
+      "labelFr": "Installation",
+      "cueFr": "Dégager le trajet, stabiliser le banc, répartir les appuis."
+    },
+    {
+      "id": "ph-start",
+      "stage": "START",
+      "rigAt": 0.0,
+      "labelFr": "Debout",
+      "cueFr": "Pied avant à plat, dessus du pied arrière sur le banc, jambe avant presque droite.",
+      "breathing": "FREE"
+    },
+    {
+      "id": "ph-down",
+      "stage": "ECCENTRIC",
+      "rigAt": 0.3,
+      "labelFr": "Descente",
+      "cueFr": "Le buste s'incline, les hanches descendent, le genou avant reste au-dessus du pied.",
+      "breathing": "INHALE",
+      "durationHintFr": "≈ 2 s"
+    },
+    {
+      "id": "ph-bottom",
+      "stage": "BOTTOM",
+      "rigAt": 1.0,
+      "labelFr": "Bas",
+      "cueFr": "Genou avant à angle droit, genou arrière vers le sol, buste penché.",
+      "breathing": "EXHALE",
+      "durationHintFr": "0 à 1 s"
+    },
+    {
+      "id": "ph-up",
+      "stage": "CONCENTRIC",
+      "rigAt": 0.3,
+      "labelFr": "Remontée",
+      "cueFr": "Poussée dans le pied avant, le corps se redresse sans rebondir.",
+      "breathing": "EXHALE",
+      "durationHintFr": "≈ 1 s"
+    },
+    {
+      "id": "ph-lock",
+      "stage": "LOCKOUT",
+      "rigAt": 0.0,
+      "labelFr": "Verrouillage",
+      "cueFr": "Debout, jambe avant tendue, appui du pied arrière inchangé.",
+      "breathing": "FREE"
+    },
+    {
+      "id": "ph-end",
+      "stage": "RACK",
+      "labelFr": "Fin",
+      "cueFr": "Ranger le banc et les charges après la série."
+    }
+  ],
+  "tempo": {
+    "eccentricS": [
+      2.0,
+      2.0
+    ],
+    "bottomPauseS": [
+      0.0,
+      1.0
+    ],
+    "concentricFr": "Contrôlée",
+    "topPauseS": [
+      0.0,
+      1.0
+    ],
+    "noteFr": "Repère d'apprentissage. Tempo et kg/main de la séance priment."
+  },
+  "errors": [
+    {
+      "id": "err-torso",
+      "titleFr": "Buste effondré",
+      "region": "UPPER_BACK",
+      "stages": [
+        "BOTTOM"
+      ],
+      "seeFr": "Buste qui s'écroule sur la cuisse avant.",
+      "riskFr": "Le dos et le genou encaissent.",
+      "fixFr": "Réduire l'amplitude ou la charge (kg/main) ; buste un peu plus vertical.",
+      "severity": "REDUCE_LOAD",
+      "fault": "TORSO_COLLAPSE"
+    },
+    {
+      "id": "err-heel",
+      "titleFr": "Talon avant décollé",
+      "region": "FOOT",
+      "stages": [
+        "BOTTOM"
+      ],
+      "seeFr": "Le talon du pied d'appui quitte le sol.",
+      "riskFr": "Genou et mollet surchargés.",
+      "fixFr": "Rapprocher un peu le pied du banc ou alléger.",
+      "severity": "CORRECT",
+      "fault": "HEELS_UP"
+    },
+    {
+      "id": "err-knee",
+      "titleFr": "Genou qui rentre",
+      "region": "KNEE",
+      "stages": [
+        "BOTTOM"
+      ],
+      "seeFr": "Genou avant vers l'intérieur.",
+      "riskFr": "Charge le genou de travers.",
+      "fixFr": "Pousser le genou vers les orteils.",
+      "severity": "CORRECT"
+    },
+    {
+      "id": "err-rear",
+      "titleFr": "Pied arrière mal posé",
+      "region": "FOOT",
+      "stages": [
+        "SETUP"
+      ],
+      "seeFr": "Dessous du pied ou pied enfoncé dans le banc ; appui écrasant.",
+      "riskFr": "Douleur du cou-de-pied, perte d'équilibre.",
+      "fixFr": "Dessus du pied sur le bord du banc, sans forcer.",
+      "severity": "CORRECT"
+    },
+    {
+      "id": "err-pain",
+      "titleFr": "Douleur vive",
+      "region": "KNEE",
+      "stages": [
+        "ALL"
+      ],
+      "severity": "STOP",
+      "seeFr": "Douleur nette (articulation, dos, prise) pendant le geste.",
+      "riskFr": "Forcer sur une douleur vive peut aggraver une lésion.",
+      "fixFr": "Arrêter la série, poser le matériel si besoin, et reprendre seulement sans douleur. Consulter si ça persiste."
+    }
+  ],
+  "sensations": {
+    "expectedFr": [
+      "Cuisse avant.",
+      "Fessier avant.",
+      "Équilibre du pied avant."
+    ],
+    "mustNotHurtFr": [
+      "Genou aigu.",
+      "Cou-de-pied écrasé.",
+      "Bas du dos."
+    ]
+  },
+  "muscleRolesFr": {
+    "muscle:soleus": "Appui et cheville.",
+    "muscle:forearm_flexors": "Tiennent la prise.",
+    "muscle:adductors": "Stabilisent la cuisse.",
+    "muscle:hamstrings": "Contrôle de la hanche / genou.",
+    "muscle:gluteus_medius": "Stabilise le bassin au pas.",
+    "muscle:quadriceps": "Extension du genou / montée.",
+    "muscle:gluteus_maximus": "Extension de hanche."
+  },
+  "joints": [
+    {
+      "code": "hip",
+      "labelFr": "Hanche",
+      "attentionFr": "Contrôlée dans l'amplitude.",
+      "anchor": "PELVIS"
+    },
+    {
+      "code": "knee",
+      "labelFr": "Genou",
+      "attentionFr": "Suivre l'axe du pied.",
+      "anchor": "KNEE"
+    },
+    {
+      "code": "ankle",
+      "labelFr": "Cheville",
+      "attentionFr": "Appui stable.",
+      "anchor": "ANKLE"
+    },
+    {
+      "code": "lumbar_spine",
+      "labelFr": "Bas du dos",
+      "attentionFr": "Neutre, sans collapsus.",
+      "anchor": "LOWER_BACK"
+    }
+  ],
+  "safety": {
+    "setupFr": [
+      "Banc stable.",
+      "Pied arrière posé par le dessus."
+    ],
+    "aloneFr": [
+      "Réduire la charge si l'équilibre part."
+    ],
+    "failureFr": [
+      "Reposer le pied arrière au sol et se relever."
+    ]
+  },
+  "variants": [
+    {
+      "kind": "EASIER",
+      "nameFr": "Fente arrière",
+      "whyFr": "Sans banc, moins d'exigences d'équilibre.",
+      "catalogId": "reverse_lunge"
+    },
+    {
+      "kind": "EASIER",
+      "nameFr": "Squat bulgare sans charge",
+      "whyFr": "Apprentissage de l'appui. Hors catalogue de l'application.",
+      "catalogId": null
+    },
+    {
+      "kind": "DUMBBELLS",
+      "nameFr": "Avec haltères (kg/main)",
+      "whyFr": "Charge bilatérale prescrite.",
+      "catalogId": "bulgarian_split"
+    },
+    {
+      "kind": "HARDER",
+      "nameFr": "Step-up haltères",
+      "whyFr": "Montée sur box.",
+      "catalogId": "db_step_up"
+    },
+    {
+      "kind": "ALTERNATIVE",
+      "nameFr": "Squat gobelet",
+      "whyFr": "Deux pieds, charge devant.",
+      "catalogId": "goblet_squat"
+    },
+    {
+      "kind": "BAND",
+      "nameFr": "Élastique",
+      "whyFr": "Hors catalogue de l'application.",
+      "catalogId": null
+    }
+  ]
+}
