@@ -1,0 +1,16 @@
+{
+  "ACCESS_FINE_LOCATION": false,
+  "ACCESS_COARSE_LOCATION": false,
+  "POST_NOTIFICATIONS": false,
+  "preview_running": false,
+  "health_connect_permissions_granted": 0,
+  "health_connect_permissions_inspected": 38,
+  "screen_density": "Physical density: 450",
+  "navigation_bar_geometry": [
+    "InsetsSource id=5e370001 type=navigationBars frame=[0,2265][1080,2400] visible=true flags= sideHint=BOTTOM boundingRects=null",
+    "mSource=InsetsSource id=5e370001 type=navigationBars frame=[0,2265][1080,2400] visible=true flags= sideHint=BOTTOM boundingRects=null"
+  ],
+  "last_settings_dump_capture_protection": [
+    "Captures d'écran protégées"
+  ]
+}

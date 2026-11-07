@@ -1,0 +1,11 @@
+{
+  "previous_package_count": 5,
+  "apk_hashes_unchanged": true,
+  "packages": [
+    "com.programmesport.adaptive.d20",
+    "com.programmesport.adaptive.d20.test",
+    "com.programmesport.adaptive.debug",
+    "com.programmesport.adaptive.debug.test",
+    "com.programmesport.datalocal.test"
+  ]
+}
