@@ -12,10 +12,11 @@ les planches des guides admis), puis rendues par le Chromium local.
 | `<id>-vignette.png` | la dernière étape en 200 px |
 | `<id>.md` | la source, les angles clés par étape, la grille (6/6) et le résultat des tests |
 
-Les **PNG** correspondants (`<id>-clair.png`, `<id>-sombre.png`) sont le rendu bitmap des SVG
-ci-dessus : ils sont livrés avec le compte rendu de la session, pas dans la branche — le
-connecteur GitHub utilisé ici n'écrit que du texte UTF-8, un PNG ne peut donc pas y être poussé
-octet pour octet. Les SVG, eux, sont versionnés et suffisent à régénérer les PNG à l'identique.
+Les **PNG** (`<id>-clair.png`, `<id>-sombre.png`, `<id>-vignette.png`) sont livrés avec le compte
+rendu de la session, pas dans la branche : le connecteur GitHub utilisé ici n'écrit que du texte
+UTF-8, un PNG ne peut donc pas y être poussé octet pour octet — et une planche SVG complète
+(poids des muscles et fibres inclus) dépasse la taille de requête que ce connecteur accepte.
+`planche.py` régénère la planche SVG à l'identique à partir des rendus d'étapes et d'erreurs.
 
 ## Régénérer les planches
 
@@ -24,7 +25,7 @@ octet pour octet. Les SVG, eux, sont versionnés et suffisent à régénérer le
 tools/v2/harness.sh run com.programmesport.visual.MinimaxSheet <sortie> <id…>
 
 # 2. la planche SVG + son PNG (640 px de cellule)
-python3 tools/v2/illust/planche.py <sortie> programme-sport-v2/illustrations/lot-1 <id…>
+python3 programme-sport-v2/illustrations/planche.py <sortie> programme-sport-v2/illustrations/lot-1 <id…>
 
 # 3. la vignette 200 px
 node tools/v2/render_svg.js <sortie>/<id>/vignette-light.svg <id>-vignette.png 200 200
