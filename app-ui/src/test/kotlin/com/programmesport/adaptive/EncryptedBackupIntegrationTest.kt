@@ -95,10 +95,19 @@ class EncryptedBackupIntegrationTest {
         compose.runOnIdle { model.unlockBackup(wrong) }
         idle(model)
         assertTrue(wrong.all { it == '\u0000' })
+        // Exercise the real dialog callback as well as the VM's secret cleanup.
+        // A failed decryption must explain the refusal inside the active dialog;
+        // a snackbar behind its separate window cannot guide a safe retry.
+        compose.onNodeWithText("Mot de passe").performTextReplacement("Un mot de passe incorrect")
+        compose.onNodeWithText("Déchiffrer et vérifier").performClick()
+        idle(model)
+        compose.onNode(hasText(EncryptedBackup.FAILURE) and hasAnyAncestor(isDialog()))
+            .assertIsDisplayed()
         assertNull(model.prepared.value)
         assertTrue(model.backupNeedsPassword.value)
         assertEquals(before.entries, compose.repositoryFixture { model.repo.backup() }.entries)
-        compose.runOnIdle { model.unlockBackup("Une longue phrase de test".toCharArray()) }
+        compose.onNodeWithText("Mot de passe").performTextReplacement("Une longue phrase de test")
+        compose.onNodeWithText("Déchiffrer et vérifier").performClick()
         idle(model)
         assertFalse(model.backupNeedsPassword.value)
         assertEquals(before.entries, model.prepared.value?.entries)
