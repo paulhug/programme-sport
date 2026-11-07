@@ -33,7 +33,7 @@ object SledPush : ExerciseMotion {
     override val floorY = FLOOR
 
     /** Longueur d'un pas (cheville) — courts et rapides (pédagogie). */
-    private const val STRIDE = 38f
+    private const val STRIDE = 58f
     private const val BASE_X = 420f
     /** Inclinaison du tronc depuis la verticale (poses2027 ≈ 48°). */
     private const val LEAN_DEG = 48f
@@ -43,7 +43,8 @@ object SledPush : ExerciseMotion {
     override val phases = listOf(
         Phase(0f, "Appui gauche", "Mains aux montants, tronc incliné, pied gauche (loin) devant ; le traîneau est déjà engagé."),
         Phase(0.5f, "Appui droit", "Pied droit (proche) pousse ; le traîneau avance avec le corps."),
-        Phase(1f, "Appui gauche", "Cycle : même appui qu'au départ, progression nette vers l'avant."),
+        Phase(0.75f, "Transfert", "Le poids passe sur le pied qui vient de pousser."),
+        Phase(1f, "Appui gauche", "Cycle : même appui qu'au départ, le corps et le traîneau ont avancé."),
     )
 
     /** Nez du châssis (avant) — dérivé des poignées (= poignets), avance avec la phase. */
@@ -169,12 +170,13 @@ object SledPull : ExerciseMotion {
     /** Nez du châssis (extrémité +X, loin du pratiquant). Hitch = côté pratiquant.
      *  Assez loin pour que le plateau (CHASSIS_LEN) ne chevauche pas le corps. */
     private const val SLED_X0 = 1020f
-    private const val SLED_TRAVEL = 45f
+    private const val SLED_TRAVEL = 95f
 
     override val phases = listOf(
         Phase(0f, "Main avant", "Main proche avancée sur la corde, main loin ramenée près du flanc ; genoux souples."),
-        Phase(0.5f, "Échange", "La main loin avance, la main proche ramène ; le mou tombe derrière, hors des pieds."),
-        Phase(1f, "Main avant", "Retour du cycle hand-over-hand ; le traîneau s'est rapproché un peu."),
+        Phase(0.3f, "Échange", "La main loin avance, la main proche ramène ; le mou tombe derrière, hors des pieds."),
+        Phase(0.65f, "Pas suivant", "Les jambes alternent, le traîneau continue de se rapprocher."),
+        Phase(1f, "Main avant", "Retour du cycle hand-over-hand ; le traîneau s'est rapproché d'un bon pas."),
     )
 
     internal fun noseX(phase: Float): Float {
@@ -193,8 +195,10 @@ object SledPull : ExerciseMotion {
         // Genoux souples (pédagogie) — pas verrouillés.
         val standY = FLOOR - Bones.ANKLE_HEIGHT - STRAIGHT_LEG + 48f
         val hip = Vec(HIP_X, standY)
-        val nearAnkle = ankleOnFlat(HIP_X - 18f, FLOOR)
-        val farAnkle = ankleOnFlat(HIP_X + 22f, FLOOR) + FAR
+        // Les jambes alternent comme à la marche : sinon les trois images se ressemblent.
+        val step = sin((p * 2f * Math.PI).toFloat()) * 34f
+        val nearAnkle = ankleOnFlat(HIP_X - 18f + step, FLOOR)
+        val farAnkle = ankleOnFlat(HIP_X + 22f - step, FLOOR) + FAR
 
         // Hand-over-hand : à p=0 main proche tendue vers le traîneau, main loin fléchie ;
         // à p=0.5 inversé.
