@@ -660,6 +660,8 @@ object Motions3D {
         StrictPress3D, Dips3D, GobletSquat3D,
         DeadHang3D, BulgarianSplit3D, BearCrawl3D, HangingKnee3D,
         SledPush3D, SledPull3D,
+        // Lot L-CL-48 : trois exercices sans guide, choisis par fréquence dans les modèles de séances.
+        BodySquat3D, ScapPull3D, Walk3D,
     )
     /**
      * Ancien parking L-CL-42 « études » : vide depuis L-CL-43 (bulgarian_split / db_step_up

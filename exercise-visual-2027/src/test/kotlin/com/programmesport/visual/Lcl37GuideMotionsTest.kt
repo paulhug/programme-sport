@@ -40,6 +40,8 @@ class Lcl37GuideMotionsTest {
                 "bulgarian_split", "db_step_up",
                 "burpee", "box_jump", "bear_crawl", "hanging_knee",
                 "sled_push", "sled_pull",
+                // Lot L-CL-48 : trois exercices sans guide, choisis par fréquence dans les modèles de séances.
+                "squat", "scap_pull", "walk",
             ).filterNot { it in receivedLcl46 },
             ExerciseMotions.CANDIDATE_IDS,
         )

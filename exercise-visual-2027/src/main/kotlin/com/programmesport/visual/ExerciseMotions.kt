@@ -713,6 +713,9 @@ object ExerciseMotions {
         StrictPress, Dips, GobletSquat,
         DeadHang, BulgarianSplit, BearCrawl, HangingKnee,
         SledPush, SledPull,
+        // Lot L-CL-48 : trois exercices sans guide, choisis par fréquence dans les modèles de séances.
+        // (`wall_pushup` et `side_plank` restent « à revoir » : cf. ETAT.md.)
+        BodySquat, ScapPull, Walk,
     )
     /**
      * Ancien parking L-CL-42 « 2D only » : vide depuis L-CL-43 (bulgarian_split / db_step_up

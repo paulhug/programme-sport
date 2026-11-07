@@ -76,6 +76,12 @@ object GuideThumbnails {
             "Traction à la corde : main avancée, mou derrière, genoux souples."),
         "bulgarian_split" to Choice(1f, "Bas",
             "Pied avant au sol, dessus du pied arrière sur le banc, cuisse avant proche de l'horizontale."),
+        "squat" to Choice(1f, "Bas",
+            "Squat bas au poids du corps : cuisse et depth ensemble."),
+        "scap_pull" to Choice(0.5f, "Épaules abaissées",
+            "Suspendu, épaules basses et bras tendus : la traction scapulaire se reconnaît."),
+        "walk" to Choice(0.5f, "Appui droit",
+            "Marche : un pied avance, l'autre repousse, le bassin progresse."),
         "goblet_squat" to Choice(1f, "Bas",
             "Squat bas, kettlebell contre la poitrine : charge frontale et profondeur se lisent ensemble."),
     )

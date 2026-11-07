@@ -24,6 +24,8 @@ class Lcl46GuidesTest {
         "dead_hang", "farmer", "bulgarian_split", "db_step_up",
         "burpee", "box_jump", "bear_crawl", "hanging_knee",
         "sled_push", "sled_pull",
+        // Lot L-CL-48 : trois exercices sans guide, choisis par fréquence dans les modèles de séances.
+        "squat", "scap_pull", "walk",
     )
 
     private fun loadGuide(id: String): ExerciseGuide2027 {
