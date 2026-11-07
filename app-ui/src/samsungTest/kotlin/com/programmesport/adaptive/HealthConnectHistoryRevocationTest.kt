@@ -62,17 +62,26 @@ class HealthConnectHistoryRevocationTest {
             val source=Source(old).apply { revokeHistoryOnRead=true }
             val importer=HealthConnectDataImport(db.data,AndroidHealthConnectArchiveTransport(source.client) { now })
             val run=importer.begin(choice(old))
-            val failure=assertThrows(IllegalStateException::class.java) { runBlocking { importer.collect(run.id) } }
-            assertEquals("HEALTH_HISTORY_PERMISSION_REQUIRED",failure.message)
+            val retained=importer.collect(run.id)
             assertEquals(1,source.reads)
             assertTrue(HealthPermission.getReadPermission(DistanceRecord::class) in source.permissions)
-            val retained=requireNotNull(db.data.run(run.id))
-            assertEquals(HealthImportStatus.PAUSED,retained.status)
+            assertEquals(HealthImportStatus.REVIEW,retained.status)
+            assertTrue(retained.partial)
             assertEquals(0,retained.pages)
+            assertEquals(0,retained.records)
+            assertEquals(0,retained.deletions)
             assertNull(db.data.healthConnectCheckpoint("DistanceRecord"))
             assertTrue(db.data.current(old,old.plusSeconds(3600)).records.isEmpty())
             db.reopen()
-            assertEquals(0,requireNotNull(db.data.run(run.id)).pages)
+            val reopened=requireNotNull(db.data.run(run.id))
+            assertEquals(0,reopened.pages)
+            assertEquals(0,reopened.records)
+            assertNull(db.data.healthConnectCheckpoint("DistanceRecord"))
+            assertTrue(db.data.current(old,old.plusSeconds(3600)).records.isEmpty())
+            assertTrue(reopened.tasks.all { it.result==HealthTaskResult.MISSING_PERMISSION })
+            val fault=requireNotNull(reopened.diagnostic?.fault)
+            assertEquals("HEALTH_CONNECT_HISTORY_PERMISSION_REQUIRED",fault.code.name)
+            assertEquals(HealthFailureReason.PERMISSION_ABSENT,fault.reason)
         } finally { db.helper.close() }
     }
 
