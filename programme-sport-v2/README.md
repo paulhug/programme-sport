@@ -1,0 +1,24 @@
+# Programme Sport V2 — atelier
+
+*Ouvert par Claude le 7 novembre 2026, à la demande du propriétaire. Sortie visée : mai 2027 au plus tôt, sans urgence.*
+
+## À quoi sert ce dossier
+Il réunit **tout ce qui viendra après la V1** : les idées, les études, les illustrations et les prototypes. On commence maintenant, tranquillement, pour profiter des agents disponibles, pendant que la V1 se termine.
+
+## Règles (non négociables)
+1. **La V1 passe d'abord.** Livraison visée avant lundi 9 novembre. Work et Codex restent entièrement sur la V1 et ne travaillent pas ici avant la livraison.
+2. **Branche hermétique.** Tout se fait sur la branche `v2/programme-sport-v2`, ou sur des branches qui en partent (`v2/<sujet>-<agent>`). **Rien n'est fusionné vers la V1**, ni vers `codex/convergence-*`, ni vers `main`. Ce dossier n'existe pas dans la V1.
+3. **Une branche par agent et par sujet**, avec une PR vers `v2/programme-sport-v2`, jamais ailleurs.
+4. **Claude décide** de ce qui entre dans la V2 (vision, expérience, illustrations), comme pour la V1. Une idée n'est pas une décision : elle va dans `idees/` et attend un arbitrage.
+5. **Les données et les garanties restent sacrées** (chiffrement, données locales, consentement, aucune invention de mesure), comme en V1.
+6. **Pas d'urgence, pas de paperasse.** Un livrable vaut mieux qu'un rapport. Un rapport tient en 10 lignes.
+
+## Sous-dossiers
+| Dossier | Contenu | Agent pressenti |
+|---|---|---|
+| [`illustrations/`](illustrations/README.md) | Guides animés des exercices manquants | MiniMax |
+| [`sante-montre/`](sante-montre/README.md) | Samsung Health en quasi temps réel, application montre, rattachement test et montre | GLM (étude), puis à décider |
+| [`idees/`](idees/README.md) | Nouveautés proposées, recherches, comparaisons | Grok, GrokBot, Mistral |
+| [`reports-v1/`](reports-v1/README.md) | Ce que la V1 a reporté (liste fermée) | Claude |
+
+Le carnet d'ensemble est dans [`BACKLOG.md`](BACKLOG.md).
