@@ -14,6 +14,57 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk=[34],application=TestSportApplication::class)
 class HealthConnectDataImportTest {
+    @Test fun aFamilyPermissionRefusalDoesNotPreventOtherFamiliesFromBeingRead() = isolatedFamilyFailure("permission")
+    @Test fun aFamilyReservationFailureDoesNotPreventOtherFamiliesFromBeingRead() = isolatedFamilyFailure("reserve")
+    @Test fun aFamilySnapshotFailureDoesNotPreventOtherFamiliesFromBeingRead() = isolatedFamilyFailure("snapshot")
+    @Test fun aFamilyChangesFailureDoesNotPreventOtherFamiliesFromBeingRead() = isolatedFamilyFailure("changes")
+
+    private fun isolatedFamilyFailure(stage: String) = runBlocking {
+        val db = SyntheticHealthDatabase()
+        val calls = mutableListOf<String>()
+        val failed = "WeightRecord"
+        val good = "DistanceRecord"
+        val transport = object : HealthConnectArchiveTransport {
+            override suspend fun allowed(type: String) = !(type == failed && stage == "permission")
+            override suspend fun reserve(type: String): String {
+                calls += "reserve:$type"
+                if (type == failed && stage == "reserve") throw IllegalStateException("SYNTHETIC_RESERVATION_FAILURE")
+                return "SYNTHETIC_RESERVED_$type"
+            }
+            override suspend fun snapshot(type: String, from: Instant, until: Instant, cursor: ArchiveCursor): ArchiveBatch {
+                calls += "snapshot:$type"
+                if (type == failed && stage == "snapshot") throw IllegalStateException("SYNTHETIC_SNAPSHOT_FAILURE")
+                return ArchiveBatch(cursor, cursor.copy(page = cursor.page + 1, complete = true), if (type == good) listOf(raw()) else emptyList())
+            }
+            override suspend fun changes(type: String, token: String): HealthConnectSourceChanges {
+                calls += "changes:$type"
+                if (type == failed && stage == "changes") throw IllegalStateException("SYNTHETIC_CHANGES_FAILURE")
+                return HealthConnectSourceChanges(emptyList(), "SYNTHETIC_NEXT_$type", false, false)
+            }
+        }
+        try {
+            val importer = HealthConnectDataImport(db.data, transport)
+            // Refused family comes first: the other family's success cannot precede the failure.
+            val run = importer.begin(choice().copy(types = listOf(failed, good)))
+            val read = importer.collect(run.id)
+            assertEquals(HealthImportStatus.REVIEW, read.status)
+            assertTrue("A refused family must never appear fully synchronized", read.partial)
+            assertTrue(read.tasks.filter { it.spec["type"]?.jsonPrimitive?.content == failed }.any { it.failed && it.diagnostic?.fault != null })
+            assertTrue(read.tasks.filter { it.spec["type"]?.jsonPrimitive?.content == good }.all { it.cursor?.complete == true && !it.failed })
+            assertTrue(calls.contains("snapshot:$good"))
+            assertTrue(calls.contains("changes:$good"))
+            assertTrue("Reading only stages data", db.data.current(t, t.plusSeconds(3600)).records.isEmpty())
+            assertNull(db.data.healthConnectCheckpoint(good))
+            assertNull(db.data.healthConnectCheckpoint(failed))
+            val report = importer.confirm(run.id)
+            assertEquals(1, report.newRecords)
+            assertEquals(listOf(raw().key), db.data.current(t, t.plusSeconds(3600)).records.map { it.raw.key })
+            assertEquals("SYNTHETIC_NEXT_$good", db.data.healthConnectCheckpoint(good))
+            assertNull("A failed family must not advance its checkpoint", db.data.healthConnectCheckpoint(failed))
+            assertTrue(requireNotNull(db.data.run(run.id)).partial)
+        } finally { db.helper.close() }
+    }
+
     private val t=Instant.parse("2026-10-01T12:00:00Z")
     private fun raw(id: String="TEST-HC",value: Int=5000,version: Long=1)=RawHealthRecord(
         RecordKey("health_connect","DistanceRecord",id),MeasureTime(t.toString(),t.plusSeconds(1800).toString()),
