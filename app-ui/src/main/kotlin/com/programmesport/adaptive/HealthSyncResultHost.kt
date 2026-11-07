@@ -97,7 +97,10 @@ internal fun healthSyncResultFacts(data: HealthDataStore, snapshot: Snapshot, fa
         pending += reviews.sumOf { it.records + it.deletions }
         reading = reading || latest?.status == com.programmesport.healtharchive.HealthImportStatus.READING
         val tasks = latest?.tasks.orEmpty().groupBy(::syncTaskType)
-        if (latest != null && latest.tasks.isNotEmpty() && latest.tasks.all { syncTaskReason(it) == null }) {
+        val hasConfirmedCompleteFamily = latest?.status == com.programmesport.healtharchive.HealthImportStatus.CONFIRMED &&
+            tasks.values.any { family -> family.all { syncTaskReason(it) == null } }
+        if (latest != null && latest.tasks.isNotEmpty() &&
+            (latest.tasks.all { syncTaskReason(it) == null } || hasConfirmedCompleteFamily)) {
             latest.finishedAt?.let { successes += Instant.parse(it).toEpochMilli() }
         }
         if (latest?.partial == true && tasks.isEmpty()) errors += "$name : lecture incomplète"

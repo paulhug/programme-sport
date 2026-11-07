@@ -119,17 +119,19 @@ class HealthConnectDataImportTest {
             assertTrue(collected.tasks.filterNot { it in unavailable }.all { it.cursor?.complete == true && !it.failed })
             assertNull(db.data.pendingImports(HealthImportSource.HEALTH_CONNECT).single().problem)
             assertEquals(0, db.data.review(initial.id).newRecords)
+            // First manual import: no automatic success or automatic consent is invented.
+            val facts = SyncFacts(SyncAvailability.AVAILABLE,
+                HealthCategory.entries.map { SyncCategory(it.title, true, true) },
+                false, HealthAutoStatus.DISABLED, false, false, false, null, null,
+                0, false, false, null, null, Instant.now().toEpochMilli(), ZoneId.of("UTC"))
+            assertNull("A partial preview is not a confirmed synchronization",
+                healthSyncResultFacts(db.data, Snapshot(), facts).result?.synchronizedAt)
             assertEquals(0, importer.confirm(initial.id).newRecords)
             assertEquals("SYNTHETIC-OPAQUE-NEXT", db.data.healthConnectCheckpoint("Vo2MaxRecord"))
             assertNull(db.data.healthConnectCheckpoint("MindfulnessSessionRecord"))
             assertEquals(HealthImportStatus.CONFIRMED, db.data.run(initial.id)?.status)
             assertTrue(requireNotNull(db.data.run(initial.id)).partial)
             assertTrue(db.data.current(Instant.parse("2026-10-09T00:00:00Z"), Instant.parse("2026-11-08T00:00:00Z")).records.isEmpty())
-            // First manual import: no automatic success or automatic consent is invented.
-            val facts = SyncFacts(SyncAvailability.AVAILABLE,
-                HealthCategory.entries.map { SyncCategory(it.title, true, true) },
-                false, HealthAutoStatus.DISABLED, false, false, false, null, null,
-                0, false, false, null, null, Instant.now().toEpochMilli(), ZoneId.of("UTC"))
             val projected = healthSyncResultFacts(db.data, Snapshot(), facts)
             val result = HealthSync.result(projected)
             val missing = requireNotNull(projected.result).families.single { it.key == "health_connect:MindfulnessSessionRecord" }
