@@ -16,6 +16,7 @@ hip90
 hip_stretch
 thoracic
 wall_pushup
+goblet_squat
 db_rdl
 db_bench
 low_row

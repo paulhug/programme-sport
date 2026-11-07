@@ -47,8 +47,6 @@ object GuideThumbnails {
             "Deux pieds sur la box, genoux souples : distinct du step-up."),
         "front_plank" to Choice(0.5f, "Maintien",
             "Ligne talons–tête sur avant-bras : le gainage isométrique, sans fausse amplitude."),
-        "goblet_squat" to Choice(1f, "Bas",
-            "Squat bas, kettlebell contre la poitrine : charge frontale et profondeur se lisent ensemble."),
         "hip_thrust" to Choice(1f, "Haut",
             "Bassin haut, dos sur le banc : l'alignement épaules–bassin–genoux nomme le geste."),
         "reverse_lunge" to Choice(1f, "Bas",
@@ -78,6 +76,8 @@ object GuideThumbnails {
             "Traction à la corde : main avancée, mou derrière, genoux souples."),
         "bulgarian_split" to Choice(1f, "Bas",
             "Pied avant au sol, dessus du pied arrière sur le banc, cuisse avant proche de l'horizontale."),
+        "goblet_squat" to Choice(1f, "Bas",
+            "Squat bas, kettlebell contre la poitrine : charge frontale et profondeur se lisent ensemble."),
     )
 
     /** Rendu léger, carré, sans texte : ce que la liste montre. */
