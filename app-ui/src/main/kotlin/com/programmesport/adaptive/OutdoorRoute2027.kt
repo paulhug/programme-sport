@@ -398,9 +398,8 @@ internal fun OutdoorOuting2027(
             Column(Modifier.heightIn(max = 480.dp).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 18.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 if(recording?.phase!=OutdoorRecordingPhase2027.FINISHED) {
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Overline(scene.titleFr)
-                    recording?.let { OutingRecordingLine2027(it) }
+                if(recording==null || hasPlannedRoute) Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    if(recording==null) Overline(scene.titleFr)
                     Text(scene.headlineFr, style = if (scene.reliable) MaterialTheme.typography.displaySmall else MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold, modifier = Modifier.semantics { heading(); liveRegion = LiveRegionMode.Polite }.testTag("outing-headline"))
                     scene.detailFr?.let { Text(it, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("outing-detail")) }
@@ -411,7 +410,7 @@ internal fun OutdoorOuting2027(
                         Box(Modifier.fillMaxWidth(f.toFloat()).fillMaxHeight().background(MaterialTheme.colorScheme.primary))
                     }
                 }
-                if (scene.metrics.isNotEmpty()) FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(24.dp),
+                if (recording==null && scene.metrics.isNotEmpty()) FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(24.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     scene.metrics.forEach { m ->
                         Column(Modifier.semantics(mergeDescendants = true) { }) {
@@ -445,8 +444,6 @@ internal fun OutdoorOuting2027(
                     Button(onStop, Modifier.weight(1f).heightIn(min = 48.dp).testTag("outing-stop")) { Text(if(recording?.phase==OutdoorRecordingPhase2027.FINISHED) "Fermer le bilan" else if(recording==null) "Arrêter le suivi" else "Ne plus suivre le tracé") }
                     OutlinedButton(onShowRoute, Modifier.weight(1f).heightIn(min = 48.dp).testTag("outing-route")) { Text(if(hasPlannedRoute) "Voir le parcours" else "Revenir à Outdoor") }
                 }
-                if(recording!=null && recording.phase!=OutdoorRecordingPhase2027.FINISHED)
-                    Text("L’enregistrement continue.",Modifier.testTag("outing-stop-note"))
                 if(recording==null) Text(scene.cautionFr, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }

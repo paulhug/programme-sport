@@ -297,7 +297,7 @@ internal fun OutdoorRecordingPanel(runtime:OutdoorRecordingRuntime,route:Running
     Card(Modifier.fillMaxWidth().testTag("outdoor-recording-panel")) {
         Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
             if(deleting) Text("Suppression…",Modifier.testTag("recording-delete-progress"))
-            if(!compactOuting) {
+            if(!compactOuting && view.phase !in setOf(OutdoorRecordingPhase.RECORDING,OutdoorRecordingPhase.PAUSED,OutdoorRecordingPhase.INTERRUPTED)) {
                 Text("Enregistrement de la sortie",style=MaterialTheme.typography.titleMedium)
             }
             val active=view.phase in setOf(OutdoorRecordingPhase.RECORDING,OutdoorRecordingPhase.PAUSED,OutdoorRecordingPhase.INTERRUPTED)
@@ -309,24 +309,29 @@ internal fun OutdoorRecordingPanel(runtime:OutdoorRecordingRuntime,route:Running
                 Button({ if(entry.opensSheet) { kind=null;dialog="start" } else onReturnToOuting?.invoke() },
                     enabled=!pending,modifier=Modifier.testTag("recording-start")) {Text(entry.labelFr)}
             }
-            if(!compactOuting && view.phase!=OutdoorRecordingPhase.FINISHED) recordingLine?.let { line -> OutingRecordingLine2027(line, Modifier.testTag("recording-experience"),
-                onAction = { context.startActivity(android.content.Intent(android.provider.Settings.ACTION_LOCATION_SOURCE_SETTINGS)) }) }
             if(view.metadata!=null) {
                 val finished=view.phase==OutdoorRecordingPhase.FINISHED
                 val shortOuting=view.report?.elapsedMs?.let {it<60_000}==true || recordingFacts.measuredM==null
                 if (!finished) {
-                Text(view.metadata!!.title)
-                Text(when(view.phase) {OutdoorRecordingPhase.RECORDING->"Enregistrement en cours";OutdoorRecordingPhase.PAUSED->"En pause";OutdoorRecordingPhase.INTERRUPTED->"Sortie interrompue · touche Reprendre";OutdoorRecordingPhase.FINISHED->"Activité terminée";else->"Aucun enregistrement"},Modifier.testTag("recording-phase"))
-                val report=view.report
-                Text(recordingFacts.measuredM?.let { "Distance mesurée : ${OutdoorPresentation.distance(it)}" } ?: "Distance indisponible",Modifier.testTag("recording-distance"))
-                Text(if(view.samples<2 || report==null || report.movingMs==0L) "Temps en déplacement indisponible" else "Temps en déplacement mesuré : ${com.programmesport.HumanDuration.seconds(report.movingMs/1000)}")
-                if(view.phase in setOf(OutdoorRecordingPhase.RECORDING,OutdoorRecordingPhase.PAUSED)) clockElapsed?.let {
-                    Text("Écoulé : ${com.programmesport.HumanDuration.seconds(it/1000)} · pauses comprises")
-                }
-                report?.elapsedMs?.let {Text("Durée totale : ${com.programmesport.HumanDuration.seconds(it/1000)} · du départ à l’arrêt, pauses comprises")}
-                view.metadata!!.plannedM?.let {Text("Parcours prévu : ${OutdoorPresentation.distance(it)}")}
-                if(view.incomplete) Text("Trace incomplète.")
-                if(view.rejected>0) Text("${view.rejected} positions écartées")
+                    Text(clockElapsed?.let { HumanDuration.seconds(it/1000) } ?: "Durée indisponible",
+                        Modifier.testTag("recording-clock"),style=MaterialTheme.typography.displayLarge)
+                    val signalLost=recordingFacts.notice==OutingNoticeKind2027.SIGNAL_LOST
+                    Text(recordingFacts.measuredM?.let(OutdoorPresentation::distance)
+                        ?: if(view.phase==OutdoorRecordingPhase.RECORDING && !signalLost) "Recherche du GPS…" else "Distance indisponible",
+                        Modifier.testTag("recording-distance"),style=MaterialTheme.typography.headlineMedium)
+                    Text(view.report?.paceSecondsPerKm?.let { "Allure · ${com.programmesport.outing.TraceCommentary.pace(it)}" }
+                        ?: "Allure indisponible",Modifier.testTag("recording-pace"))
+                    val status=when(view.phase) {
+                        OutdoorRecordingPhase.PAUSED -> "En pause"
+                        OutdoorRecordingPhase.INTERRUPTED -> if(recordingFacts.notice==OutingNoticeKind2027.PERMISSION_REVOKED)
+                            OutingRecording.PERMISSION_INTERRUPTED_FR else "Sortie interrompue · touche Reprendre"
+                        else -> if(signalLost) "GPS perdu · la distance reprendra avec le signal" else recordingLine?.signalFr
+                    }
+                    status?.let {Text(it,Modifier.testTag("recording-phase"))}
+                    recordingLine?.actionFr?.let { action ->
+                        OutlinedButton({context.startActivity(android.content.Intent(android.provider.Settings.ACTION_LOCATION_SOURCE_SETTINGS))},
+                            Modifier.testTag("outing-recording-action")) {Text(action)}
+                    }
                 }
                 if(!compactOuting) FlowRow(horizontalArrangement=Arrangement.spacedBy(6.dp)) {
                     if(view.phase==OutdoorRecordingPhase.RECORDING) OutlinedButton({command(OutdoorRecordingService.PAUSE)},enabled=!pending && !deleting,modifier=Modifier.testTag("recording-pause")) {Text("Pause")}

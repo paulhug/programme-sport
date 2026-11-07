@@ -55,7 +55,7 @@ class OutdoorRecordingJourneyTest {
         try {
             service.onStartCommand(started,0,1);waitFor {app.outdoorRecording.state.value.phase==OutdoorRecordingPhase.RECORDING}
             assertEquals("planned-15km",app.outdoorRecording.state.value.metadata!!.routeId)
-            compose.onNodeWithTag("recording-distance").assertTextContains("Distance indisponible",substring=true)
+            compose.onNodeWithTag("recording-distance").assertTextContains("Recherche du GPS…",substring=true)
             compose.onNodeWithTag("recording-pause").performScrollTo().performClick();service.onStartCommand(nextIntent(),0,2)
             waitFor {app.outdoorRecording.state.value.phase==OutdoorRecordingPhase.PAUSED}
             compose.runOnIdle {shown=false};compose.waitForIdle();compose.runOnIdle {shown=true};compose.waitForIdle()

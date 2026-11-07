@@ -113,12 +113,12 @@ class OutdoorRecordingWithoutNativeMapJourneyTest {
             assertTrue(runtime.serviceAttached)
             val id = requireNotNull(runtime.state.value.metadata).id
             val initialElapsed = requireNotNull(runtime.elapsedNow())
-            fun elapsedLabel(): String? = compose.onAllNodesWithText("Écoulé :", substring = true)
+            fun elapsedLabel(): String? = compose.onAllNodesWithTag("recording-clock")
                 .fetchSemanticsNodes().singleOrNull()?.let { node ->
                     node.config[SemanticsProperties.Text].joinToString { it.text }
                 }
             compose.awaitOrDump("actual recorder clock appears") { !elapsedLabel().isNullOrBlank() }
-            compose.onNodeWithText("Écoulé :", substring = true).performScrollTo().assertIsDisplayed()
+            compose.onNodeWithTag("recording-clock").performScrollTo().assertIsDisplayed()
             val initialClockLabel = requireNotNull(elapsedLabel())
             fun emit(latitude: Double) {
                 gps.simulateLocation(LocationManager.GPS_PROVIDER, Location("gps").apply {
@@ -151,14 +151,14 @@ class OutdoorRecordingWithoutNativeMapJourneyTest {
             compose.awaitOrDump("actual visible recorder clock advances without a native map") {
                 elapsedLabel()?.let { it.isNotBlank() && it != initialClockLabel } == true
             }
-            compose.onNodeWithText("Écoulé :", substring = true).performScrollTo().assertIsDisplayed()
+            compose.onNodeWithTag("recording-clock").performScrollTo().assertIsDisplayed()
             assertFalse(nativeMapSupported(app))
             assertEquals(createdBefore, NativeMapDiagnostics.created.get())
             assertEquals(1, gps.getLocationUpdateListeners(LocationManager.GPS_PROVIDER).size)
             assertSame(serviceListener(), gps.getLocationUpdateListeners(LocationManager.GPS_PROVIDER).single())
             inspectProvider("AFTER_THIRD_FIX")
             assertEquals(3, compose.repositoryFixture { runtime.store.loadRecording(id)!!.samples.size })
-            compose.onNodeWithTag("recording-distance").performScrollTo().assertTextContains("Distance mesurée : ${OutdoorPresentation.distance(measured.distanceM)}")
+            compose.onNodeWithTag("recording-distance").performScrollTo().assertTextContains(OutdoorPresentation.distance(measured.distanceM))
             assertEquals(journalBefore, compose.repositoryFixture { vm.repo.backup().entries })
             compose.onNodeWithTag("recording-stop").performScrollTo().performClick()
             compose.onNodeWithTag("recording-confirm").performClick()
