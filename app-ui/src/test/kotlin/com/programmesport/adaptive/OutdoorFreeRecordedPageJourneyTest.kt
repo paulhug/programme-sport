@@ -152,6 +152,14 @@ class OutdoorFreeRecordedPageJourneyTest {
             service.onStartCommand(stop,0,2);phase(OutdoorRecordingPhase.FINISHED)
             assertTrue(runtime.serviceAttached)
             assertNotNull(compose.repositoryFixture {runtime.store.metadata(id)})
+            if(leaveDuringStop) {
+                // Android can acknowledge destruction after the first UI wait expires.
+                // The original confirmation must keep waiting, never erase an attached producer,
+                // and finish automatically once that real owner finally detaches.
+                shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofSeconds(11))
+                assertTrue("The real producer is still attached before framework destruction",runtime.serviceAttached)
+                assertNotNull("The trace must survive the entire late acknowledgement",compose.repositoryFixture {runtime.store.metadata(id)})
+            }
             controller.destroy();destroyed=true
             compose.awaitOrDump("deleted outing returns the actual host to Explorer",20000) {
                 // The existing VM/Main dispatcher polls the producer's volatile detach flag.
