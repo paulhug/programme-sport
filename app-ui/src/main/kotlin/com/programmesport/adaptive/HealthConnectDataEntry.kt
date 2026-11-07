@@ -198,6 +198,11 @@ internal fun healthConnectPageProvenance(run: HealthImportRun?, batch: ArchiveBa
             catch(c: CancellationException) { completionStatus="Lecture en pause. Tu peux la reprendre.";throw c }
             catch(t: Throwable) {
                 if(com.programmesport.ScreenFailures.fatal(t))throw t
+                val fault=(t as? HealthImportFailure)?.fault
+                val site=t.stackTrace.firstOrNull { it.className.startsWith("com.programmesport.") }
+                    ?.let { "${it.className}.${it.methodName}:${it.lineNumber}" } ?: "external"
+                // No throwable/message: provider payloads and Health values must stay private.
+                android.util.Log.w("HealthConnectImport", "stage=${fault?.stage ?: HealthImportStage.PREPARATION} code=${fault?.code ?: HealthImportCode.HEALTH_IMPORT_UI_ERROR} exception=${t.javaClass.name} site=$site")
                 actionFailure=true
                 completionStatus=when(t.message) {
                     "HEALTH_PERMISSION_REQUIRED","HEALTH_PERMISSION_REVOKED"->"Autorisation manquante ou catégorie indisponible. Vérifie ta sélection."
