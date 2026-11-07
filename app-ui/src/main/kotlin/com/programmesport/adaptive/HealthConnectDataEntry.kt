@@ -236,7 +236,9 @@ internal fun healthConnectPageProvenance(run: HealthImportRun?, batch: ArchiveBa
             showBackfill(false)
             completionStatus=if(completed.partial) "Lecture partielle : ${completed.records} enregistrements conservés en attente. Aucune confirmation automatique." else "Lecture conservée en attente : l’autorisation automatique a changé. Confirme cet import explicitement."
         }
-        else completionStatus="Toutes les pages ont été lues. Vérifie le bilan puis confirme une seule fois."
+        else completionStatus=if(completed.partial)
+            "Lecture partielle. Vérifie les familles indisponibles dans le bilan avant de confirmer les autres."
+        else "Toutes les pages ont été lues. Vérifie le bilan puis confirme une seule fois."
     }
     suspend fun delegateHistory(): Boolean {
         if(dataOverride!=null || transportOverride!=null)return false
