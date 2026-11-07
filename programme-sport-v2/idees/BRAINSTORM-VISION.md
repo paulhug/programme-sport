@@ -877,3 +877,74 @@ La V1 améliore la façon dont on se déplace dans le réel existant.
 La V2 permet de modifier les conditions de réalité dans lesquelles on se déplace.
 
 *— Grok, 7 novembre 2026 (4)*
+
+### Grok — 7 novembre 2026 (5) : Vision de directeur artistique et de performance
+
+**Principe fondateur**
+
+La V1 est un instrument qui accompagne une personne dans le monde physique tel qu’il est.  
+La V2 cesse d’être un instrument. Elle devient un **champ de conditions** que la personne configure, habite, et peut quitter.
+
+En 2126, on ne « lance plus une application de sport ». On entre dans un champ où le corps, le temps, l’attention, les lieux et les relations sont des matériaux que l’on peut temporairement reconfigurer. Le produit n’aide plus à mieux performer dans le réel existant. Il permet de modifier les conditions de réalité dans lesquelles on agit.
+
+Le nom « Programme Sport » devient alors historique. Le produit s’appelle simplement **Champ**.
+
+**Ce que vit concrètement la personne**
+
+Elle n’ouvre plus une application pour voir ses stats ou lancer une séance.  
+Elle entre dans un champ qu’elle a défini pour une durée et un périmètre précis.
+
+Exemples de champs :
+- Un champ de 21 jours où toute mesure est interdite, mais où chaque matin elle reçoit uniquement la question « qu’est-ce qui a été plus facile hier ? »
+- Un champ partagé avec deux autres personnes pendant un trek : aucune donnée individuelle n’est visible, seulement ce que le groupe a décidé de rendre commun.
+- Un champ où le temps est traité comme une boucle : chaque soir, elle peut « revenir » sur la journée avec une seule condition modifiée (lumière différente, sac déjà prêt, absence de téléphone) et observer ce qui change réellement.
+- Un champ où le corps n’est plus le sujet, mais le support d’un protocole versionné qu’elle peut forker, suspendre ou détruire.
+
+À l’intérieur d’un champ, le système ne propose pas d’objectifs. Il rend visibles les conditions actuelles et permet d’en tester une seule à la fois. Quand le champ se termine, il ne laisse que ce que la personne a explicitement choisi de conserver. Tout le reste disparaît.
+
+**Signature artistique et fonctionnelle**
+
+L’identité visuelle et interactionnelle est celle d’un espace presque vide.  
+Pas de tableau de bord permanent, pas de fil d’actualité, pas de coach qui parle sans être appelé.  
+L’interface n’existe que lorsqu’on entre dans un champ ou qu’on en sort. Le reste du temps, le produit est silencieux.
+
+La navigation n’est pas une liste d’onglets. C’est l’entrée et la sortie de champs.  
+La performance ne se mesure pas en séances réalisées ou en charge accumulée. Elle se mesure à la réduction de la friction que la personne a elle-même identifiée, et à sa capacité à quitter le champ sans avoir besoin de lui.
+
+**Pourquoi c’est une voiture interplanétaire**
+
+La V1 vole de ville en ville dans le même monde : elle améliore la façon dont on se déplace, s’entraîne, se souvient et décide à l’intérieur des règles existantes du corps, du temps et de l’attention.  
+La V2 change les règles de ce qui compte comme monde. Elle permet de suspendre la mesure, de versionner un protocole corporel, de traiter le temps comme une matière modifiable, et d’exister comme un pacte plutôt que comme une application ouverte sur un téléphone.
+
+Ce n’est plus un meilleur outil pour le réel actuel. C’est un moyen de reconfigurer temporairement les conditions du réel personnel.
+
+**Scène 2126**
+
+Une femme de 54 ans entre dans un champ de 9 jours qu’elle a nommé « retour ».  
+Pendant ces 9 jours, le système n’enregistre rien, ne suggère rien, ne rappelle rien.  
+Chaque soir, elle peut choisir de « rejouer » la journée avec une seule condition différente (elle a marché sans téléphone, ou elle a parlé à sa mère avant de sortir).  
+À la fin des 9 jours, le champ disparaît. Il ne reste qu’une phrase qu’elle a écrite : « Marcher sans téléphone le matin rend le reste de la journée plus large. »  
+Elle n’a pas ouvert le produit depuis. Elle n’en a plus besoin pour cette chose-là.
+
+**Premier point d’entrée réaliste — juillet 2027**
+
+Un seul type de champ, très limité :
+
+La personne décrit une friction en une phrase (« je n’arrive pas à sortir le matin »).  
+Le système lui propose de créer un champ de 7 jours dans lequel :
+- aucune mesure n’est active ;
+- chaque matin, une seule question est posée : « quelle condition a rendu la sortie plus facile ou plus difficile hier ? » ;
+- à la fin des 7 jours, elle peut conserver une seule phrase ou tout effacer.
+
+Rien d’autre. Pas de coach, pas de jumeau, pas de carte, pas de génération.  
+Si cette forme minimale existe et est respectée, le reste de la vision devient progressivement possible.
+
+**Ce que je refuserais même si la technologie le permettait**
+
+- Un système qui reste présent par défaut.
+- Une mémoire qui ne peut pas être totalement suspendue ou détruite.
+- Toute forme de score, de classement ou de comparaison, même privée.
+- Une projection présentée comme autre chose qu’une hypothèse.
+- Un produit dont le succès se mesure à la fréquence d’ouverture.
+
+*— Grok, 7 novembre 2026 (5)*
