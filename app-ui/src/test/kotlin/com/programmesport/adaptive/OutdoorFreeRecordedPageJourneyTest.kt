@@ -1,6 +1,7 @@
 package com.programmesport.adaptive
 
 import android.Manifest
+import android.app.NotificationManager
 import android.content.Intent
 import android.location.LocationManager
 import android.os.Looper
@@ -35,6 +36,7 @@ class OutdoorFreeRecordedPageJourneyTest {
     }
     @Test fun aFreeDepartureOpensThePageAndKeepsFixedControlsAndTheTerminalJournalAction() {
         shadowOf(app).grantPermissions(Manifest.permission.ACCESS_FINE_LOCATION,Manifest.permission.ACCESS_COARSE_LOCATION,Manifest.permission.POST_NOTIFICATIONS)
+        shadowOf(app.getSystemService(NotificationManager::class.java)).setNotificationsEnabled(false)
         val gps=shadowOf(app.getSystemService(LocationManager::class.java));gps.setLocationEnabled(true);gps.setProviderEnabled(LocationManager.GPS_PROVIDER,true)
         val vm=AppModel(app)
         val snapshot=compose.repositoryFixture {Snapshot(app.repo.current(),true)}
@@ -48,6 +50,32 @@ class OutdoorFreeRecordedPageJourneyTest {
         try {
             service.onStartCommand(started,0,1);phase(OutdoorRecordingPhase.RECORDING)
             compose.awaitOrDump("page de sortie libre après accusé du runtime",20000) {compose.onAllNodesWithTag("outing").fetchSemanticsNodes().isNotEmpty()}
+            compose.onNodeWithText(com.programmesport.outing.OutingNotification.TEXT_NOTIFICATIONS_OFF).assertExists()
+            val id=requireNotNull(app.outdoorRecording.state.value.metadata).id
+            fun secondaryAction(tag:String):SemanticsNodeInteraction {
+                val node=compose.onNodeWithTag(tag).assertIsDisplayed()
+                val bounds=node.getUnclippedBoundsInRoot()
+                val footer=compose.onNodeWithTag("outing-commands").getUnclippedBoundsInRoot()
+                val page=compose.onNodeWithTag("outing").getUnclippedBoundsInRoot()
+                assertTrue("$tag must be fully above the fixed footer: action=$bounds footer=$footer",
+                    bounds.top>=page.top && bounds.bottom<=footer.top && bounds.left>=page.left && bounds.right<=page.right)
+                val visible=node.fetchSemanticsNode().boundsInRoot
+                val density=app.resources.displayMetrics.density
+                assertEquals("$tag must not be clipped by the scroll viewport", (bounds.bottom.value-bounds.top.value)*density, visible.height, 1f)
+                return node
+            }
+            // Neither navigation action may be only partially visible behind the command bar.
+            secondaryAction("outing-stop")
+            secondaryAction("outing-route")
+            listOf("outing-stop","outing-route").forEach { tag ->
+                secondaryAction(tag).performTouchInput {click(center)}
+                compose.onNodeWithTag("outing").assertDoesNotExist()
+                assertEquals(OutdoorRecordingPhase.RECORDING,app.outdoorRecording.state.value.phase)
+                assertEquals(id,app.outdoorRecording.state.value.metadata!!.id)
+                assertNull(shadowOf(app).nextStartedService)
+                compose.onNodeWithTag("outdoor-primary").performClick()
+                compose.awaitOrDump("same recorded outing reopened after $tag",20000) {compose.onAllNodesWithTag("outing").fetchSemanticsNodes().isNotEmpty()}
+            }
             compose.onNodeWithTag("outing-command-PAUSE").assertIsDisplayed().performClick()
             service.onStartCommand(serviceIntent(),0,2);phase(OutdoorRecordingPhase.PAUSED)
             compose.onNodeWithTag("outing-command-RESUME").assertIsDisplayed().performClick()
