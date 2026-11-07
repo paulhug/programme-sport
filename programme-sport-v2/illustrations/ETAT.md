@@ -44,12 +44,24 @@ branche. Ce sont les **SVG sources** (une planche = un SVG, plus le PNG rendu) q
 et les PNG sont livrés avec le compte rendu de la session. La commande de rendu est rappelée dans
 `lot-1/RENDU.md`.
 
+## Lot 2 — les quatre autres brouillons refusés
+
+| Exercice | Lot | Statut | Grille | Tests | Commit |
+|---|---|---|---|---|---|
+| `strict_press` | 2 | fait | 6/6 | ✔ | `illustration - strict_press lot 2 (barre qui masque le visage)` |
+| `goblet_squat` | 2 | fait | 6/6 | ✔ | `illustration - lot 2 : guides (goblet_squat, sled_push, sled_pull) et fiches` |
+| `sled_push` | 2 | fait | 6/6 | ✔ | idem |
+| `sled_pull` | 2 | fait | 6/6 | ✔ | idem |
+
+| Exercice | Défaut relevé au refus | Correction faite |
+|---|---|---|
+| `strict_press` | « la barre sort du cadre en haut et masque le visage en bas » | de profil, le disque plein de la barre passait sur le visage : il n'est plus dessiné que sa **jante**, et la manchon proche remplace le disque proche ; le cadre garde désormais la barre entière au-dessus de la tête (crochet `extraBounds`, sans effet sur les guides admis) ; 4 étapes |
+| `goblet_squat` | admis au lot L-CL-46, guide manquant côté V2 | guide livré (charge contre la poitrine, descente progressive, torse plus vertical qu'au squat arrière), ton au tutoiement |
+| `sled_push` | « les trois étapes sont identiques : aucune foulée » | pas allongé de 38 à 58 unités, 4 étapes : les appuis s'inversent et le corps avance de 22 cm sur le cycle |
+| `sled_pull` | « corde illisible (deux lignes) et aucune progression » | la corde est une seule ligne lisible, les jambes alternent (34 unités), le traîneau se rapproche de 18 cm sur le cycle, 4 étapes |
+
 ## Suite
 
-- **Lot 2** (en cours) : `sled_pull`, `sled_push`, `strict_press`, `goblet_squat` — les quatre
-  autres brouillons refusés (`corde illisible et aucune progression`, « les trois étapes sont
-  identiques : aucune foulée », « la barre sort du cadre en haut et masque le visage en bas »,
-  charge et profondeur).
 - **Lots 3 et suivants** : ordre établi dans `ORDRE.md` (fréquence dans les modèles de séances du
   pack de contenu), 5 exercices par lot.
 - **Seconde passe à froid** : après chaque série de 5 lots, les 25 derniers guides seront redessinés
