@@ -31,6 +31,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.SubcomposeLayout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.font.FontWeight
@@ -189,12 +190,20 @@ internal fun OutdoorMap2027(
             }
             val locateRect = place("locate", loose, { p -> IntRect(IntOffset(freeRight - p.width, baseline - p.height), androidx.compose.ui.unit.IntSize(p.width, p.height)) }) {
                 OutdoorLocateFab2027(gps, tracking, onLocate) }
-            // 4. En bas à gauche : l'action principale (carte seule), les crédits au-dessus — ou à côté de « Ma position ».
-            var leftBase = baseline
+            // Credits stay on the actual visible map edge; controls reserve their space above.
+            val creditLeft=if(landscape && panelRect!=null) panelRect.right else left
+            val creditBottom=if(!landscape && panelRect!=null) panelRect.top else h-bottom
+            val creditC=Constraints(maxWidth=((locateRect?.left ?: freeRight)-gap-creditLeft).coerceAtLeast(0),
+                maxHeight=(creditBottom-topBlock).coerceAtLeast(0))
+            val credit=probe("attribution",creditC) {OutdoorAttribution2027(attributionFr)}
+            val creditRect=IntRect(IntOffset(creditLeft,creditBottom-credit.height),androidx.compose.ui.unit.IntSize(credit.width,credit.height))
+            placed["attribution"]=one("attribution",creditC) {OutdoorAttribution2027(attributionFr)}!! to creditRect
+            val primaryBase=minOf(baseline,creditRect.top-gap)
+            // 4. The primary action sits above the credits, never the other way around.
             if (panel == null && onPrimary != null && primaryFr != null) {
                 val avail = (locateRect?.left ?: freeRight) - gap - freeLeft
                 place("primary", Constraints(maxWidth = avail.coerceAtLeast(0)), { p ->
-                    IntRect(IntOffset(freeLeft, baseline - p.height), androidx.compose.ui.unit.IntSize(p.width, p.height)) }) {
+                    IntRect(IntOffset(freeLeft, primaryBase - p.height), androidx.compose.ui.unit.IntSize(p.width, p.height)) }) {
                     Column(verticalArrangement=Arrangement.spacedBy(8.dp)) {
                         OutdoorPrimary2027(primaryFr,onPrimary)
                         if(secondaryFr!=null && onSecondary!=null) Surface(
@@ -204,7 +213,7 @@ internal fun OutdoorMap2027(
                                     contentColor=MaterialTheme.colorScheme.onSurface)) {Text(secondaryFr)}
                         }
                     }
-                }?.let { leftBase = it.top - gap }
+                }
             }
             // La précision du GPS au-dessus de « Ma position » ; si l'action principale y passe (texte agrandi), plus haut.
             gps.chipFr?.let { chip ->
@@ -214,21 +223,6 @@ internal fun OutdoorMap2027(
                 placed["primary"]?.second?.let { pr -> if (r.overlaps(pr)) r = r.translate(0, pr.top - gap - r.bottom) }
                 if (fits(r)) placed["gps"] = one("gps", c) { OutdoorGpsChip2027(gps, chip) }!! to r else hidden += "gps"
             }
-            val creditC = Constraints(maxWidth = (freeRight - freeLeft).coerceAtLeast(0))
-            val credit = probe("attribution", creditC) { OutdoorAttribution2027(attributionFr) }
-            var cr = IntRect(IntOffset(freeLeft, leftBase - credit.height), androidx.compose.ui.unit.IntSize(credit.width, credit.height))
-            // Les crédits ne passent jamais sous une commande : s'ils toucheraient la puce GPS, ils montent au-dessus, sans
-            // dépasser le milieu de la bande libre ; sinon ils vont en haut à gauche, sous la rangée (la boussole et le zoom
-            // sont à droite). Dès que la carte est visible, ses crédits le sont.
-            val middle = topBlock + (leftBase - topBlock) / 2
-            while (overlaps(cr) && cr.top > middle) cr = cr.translate(0, -(gap + 2.dp.roundToPx()))
-            if (!fits(cr)) {
-                val narrow = Constraints(maxWidth = (freeRight - 56.dp.roundToPx() - gap - freeLeft).coerceAtLeast(0))
-                val c2 = probe("attribution-top", narrow) { OutdoorAttribution2027(attributionFr) }
-                cr = IntRect(IntOffset(freeLeft, topBlock), androidx.compose.ui.unit.IntSize(c2.width, c2.height))
-                if (fits(cr)) placed["attribution"] = one("attribution", narrow) { OutdoorAttribution2027(attributionFr) }!! to cr else hidden += "attribution"
-            } else placed["attribution"] = one("attribution", creditC) { OutdoorAttribution2027(attributionFr) }!! to cr
-
             // 5. À droite, sous la rangée du haut : la boussole quand la carte tourne.
             var rightTop = topBlock
             if (compassShown) place("compass", loose, { p -> IntRect(IntOffset(freeRight - p.width, rightTop), androidx.compose.ui.unit.IntSize(p.width, p.height)) }) {
@@ -401,18 +395,39 @@ internal fun OutdoorPrimary2027(labelFr: String, onClick: () -> Unit) {
 @Composable
 internal fun OutdoorAttribution2027(textFr: String) {
     val d = LocalDensity.current
-    CompositionLocalProvider(LocalDensity provides androidx.compose.ui.unit.Density(d.density, minOf(d.fontScale, 1.3f))) { AttributionText(textFr) }
+    CompositionLocalProvider(LocalDensity provides androidx.compose.ui.unit.Density(d.density, minOf(d.fontScale, 1.3f))) { AttributionText(textFr,d) }
 }
 
 @Composable
-private fun AttributionText(textFr: String) {
-    // Follow the same mode as the map renderer, including the native capture theme.
+private fun AttributionText(textFr: String, fullDensity: androidx.compose.ui.unit.Density) {
     val dark = MaterialTheme.colorScheme.background.luminance() < .2f
     val background = if (dark) Color(0xFF111312).copy(alpha = .85f) else Color(0xFFF4F5F2).copy(alpha = .9f)
     val foreground = if (dark) Color(0xFFC9CDC9) else Color(0xFF4A4F4B)
-    Text(textFr, Modifier.clip(RoundedCornerShape(6.dp)).background(background)
-        .padding(horizontal = 6.dp, vertical = 2.dp).testTag("outdoor-attribution"),
-        style = MaterialTheme.typography.labelSmall, color = foreground)
+    val compact=when {
+        "OpenStreetMap" in textFr -> "© OpenStreetMap"
+        "IGN" in textFr -> "© IGN · Géoplateforme"
+        else -> textFr
+    }
+    var creditsOpen by remember {mutableStateOf(false)}
+    val uri=LocalUriHandler.current
+    Row(Modifier.clip(RoundedCornerShape(6.dp)).background(background).testTag("outdoor-attribution"),
+        verticalAlignment=Alignment.CenterVertically) {
+        Text(compact,Modifier.weight(1f,fill=false).padding(horizontal=6.dp,vertical=2.dp).testTag("outdoor-attribution-label"),
+            style=MaterialTheme.typography.labelSmall,color=foreground,maxLines=1,softWrap=false)
+        TextButton({creditsOpen=true},Modifier.sizeIn(minWidth=48.dp,minHeight=48.dp)
+            .semantics {contentDescription="Afficher les crédits de la carte"}.testTag("outdoor-attribution-info"),
+            contentPadding=PaddingValues(0.dp)) {Text("ⓘ",color=foreground)}
+    }
+    if(creditsOpen) CompositionLocalProvider(LocalDensity provides fullDensity) {
+        AlertDialog(onDismissRequest={creditsOpen=false},title={Text("À propos de la carte")},
+        text={Column {
+            Text(textFr)
+            if("OpenStreetMap" in textFr) TextButton({uri.openUri("https://www.openstreetmap.org/copyright")}) {Text("OpenStreetMap ↗")}
+            if("OpenFreeMap" in textFr) TextButton({uri.openUri("https://openfreemap.org/")}) {Text("OpenFreeMap ↗")}
+            if("OpenMapTiles" in textFr) TextButton({uri.openUri("https://www.openmaptiles.org/")}) {Text("OpenMapTiles ↗")}
+            if("IGN" in textFr) TextButton({uri.openUri("https://cartes.gouv.fr")}) {Text("IGN · Géoplateforme ↗")}
+        }},confirmButton={TextButton({creditsOpen=false}) {Text("Fermer")}})
+    }
 }
 
 /**

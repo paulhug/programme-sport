@@ -58,10 +58,11 @@ class MapAttributionContrastTest {
         for(capture in listOf(false,true)) {
             compose.runOnIdle { captureTheme.value=capture }
             val node=compose.onNodeWithTag("outdoor-attribution")
-            node.assertIsDisplayed().assertTextContains("OpenStreetMap",substring=true)
-                .assertTextContains("OpenMapTiles",substring=true).assertTextContains("OpenFreeMap",substring=true)
+            node.assertIsDisplayed()
+            compose.onNodeWithText("© OpenStreetMap",useUnmergedTree=true).assertIsDisplayed()
             val layouts=mutableListOf<TextLayoutResult>()
-            node.performSemanticsAction(SemanticsActions.GetTextLayoutResult) {it(layouts)}
+            compose.onNodeWithTag("outdoor-attribution-label",useUnmergedTree=true)
+                .performSemanticsAction(SemanticsActions.GetTextLayoutResult) {it(layouts)}
             val layout=layouts.single()
             assertFalse("Credit must wrap rather than truncate",layout.hasVisualOverflow)
             assertEquals(if(dark) Color(0xFFC9CDC9) else Color(0xFF4A4F4B),layout.layoutInput.style.color)
@@ -123,7 +124,7 @@ class MapAttributionContrastTest {
                 assertEquals("Compact credit stays on one line",1,layouts.single().lineCount)
                 assertFalse(layouts.single().hasVisualOverflow)
                 compose.onNodeWithContentDescription("Afficher les crédits de la carte").performClick()
-                compose.onNodeWithText(credit).assertIsDisplayed()
+                compose.onNode(hasText(credit) and hasAnyAncestor(isDialog())).assertIsDisplayed()
                 compose.onNodeWithText("Fermer").performClick()
             }
     }

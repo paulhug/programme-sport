@@ -189,6 +189,7 @@ internal class OutdoorMapControls {
     var zoomOut: () -> Unit = {}
     var locate: () -> Unit = {}
     var resetNorth: () -> Unit = {}
+    var centerOn: (GeoPoint) -> Unit = {}
     var downloadAvailable by mutableStateOf(false)
     var prepareDownload: () -> Unit = {}
 }
@@ -837,10 +838,18 @@ internal fun NativeRouteMap(
             c.zoomOut = { freeCamera(); zoom=(zoom-1).coerceAtLeast(3.0) }
             c.locate = { toggleFollowing() }
             c.resetNorth = { restoreAwaitingAck=false; northReset++ }
+            c.centerOn = { point -> if(point.valid()) {
+                pendingFit=false
+                frameDeparture=false
+                freeCamera()
+                val requestedZoom=zoom.coerceAtLeast(13.0)
+                cameraTarget.recenter(point,requestedZoom)
+                zoom=requestedZoom
+            } }
         }
     }
     DisposableEffect(controls) {
-        onDispose { controls?.let { it.zoomIn={}; it.zoomOut={}; it.locate={}; it.resetNorth={};it.prepareDownload={};it.downloadAvailable=false } }
+        onDispose { controls?.let { it.zoomIn={}; it.zoomOut={}; it.locate={}; it.resetNorth={};it.centerOn={};it.prepareDownload={};it.downloadAvailable=false } }
     }
     if (bare && controls?.options == true) {
         ModalBottomSheet(onDismissRequest = { controls.options=false }, sheetState=rememberModalBottomSheetState(skipPartiallyExpanded=true)) {
@@ -1122,28 +1131,13 @@ internal fun NativeRouteMap(
                     Text("−")
                 }
             }
-            Surface(
-                Modifier.align(Alignment.BottomStart).onSizeChanged {attributionHeight=it.height}.testTag("map-inline-attribution"),
-                color = MaterialTheme.colorScheme.surface,
-            ) {
-                TextButton({
-                    uri.openUri(
-                        if (regionalOn) "https://www.openstreetmap.org/copyright"
-                        else if (!local && layer == MapLayer.OSM) "https://openfreemap.org/" else "https://cartes.gouv.fr"
-                    )
-                }) {
-                    Text(
-                        if(regionalOn) (regionalAttribution ?: "© contributeurs OpenStreetMap · ODbL")
-                        else if(local) "IGN · Licence Ouverte 2.0"
-                        else if (layer == MapLayer.OSM)
-                            com.programmesport.map.VectorBasemapSource.ATTRIBUTION +
-                                (if (relief || contours || slopes || winter) " · IGN" else "") +
-                                (if (winter) " · Petzl" else "")
-                        else "© IGN · Géoplateforme" + (if (winter) " · Petzl" else ""),
-                        fontSize = 11.sp,
-                        color = MaterialTheme.colorScheme.onSurface,
-                    )
-                }
+            Box(Modifier.align(Alignment.BottomStart).onSizeChanged {attributionHeight=it.height}.testTag("map-inline-attribution")) {
+                OutdoorAttribution2027(
+                    if(regionalOn) (regionalAttribution ?: "© contributeurs OpenStreetMap · ODbL")
+                    else if(local) "IGN · Licence Ouverte 2.0"
+                    else if(layer==MapLayer.OSM) com.programmesport.map.VectorBasemapSource.ATTRIBUTION +
+                        (if(relief || contours || slopes || winter) " · IGN" else "") + (if(winter) " · Petzl" else "")
+                    else "© IGN · Géoplateforme" + (if(winter) " · Petzl" else ""))
             }
             }
         }
