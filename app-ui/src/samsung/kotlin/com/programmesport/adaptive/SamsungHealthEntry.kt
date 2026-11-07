@@ -33,7 +33,7 @@ internal val samsungLabels = mapOf(
     "ENERGY_SCORE" to "Score d’énergie", "EXERCISE" to "Séances sportives", "FLOORS_CLIMBED" to "Étages",
     "HEART_RATE" to "Fréquence cardiaque", "IRREGULAR_HEART_RHYTHM_NOTIFICATION" to "Rythme irrégulier",
     "NUTRITION" to "Nutrition", "SKIN_TEMPERATURE" to "Température cutanée", "SLEEP_APNEA" to "Apnée",
-    "SLEEP" to "Sommeil et stades", "WATER_INTAKE" to "Hydratation")
+    "SLEEP" to "Sommeil", "WATER_INTAKE" to "Hydratation")
 
 private fun samsungAggregateLabel(kind: SamsungAggregateKind): String = when(kind) {
     SamsungAggregateKind.ACTIVE_CALORIES_BURNED_GOAL_LAST -> "Objectif d’énergie active"
