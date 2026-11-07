@@ -9,13 +9,17 @@ import java.time.Instant
 import java.time.ZoneId
 import java.util.UUID
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 enum class OutdoorRecordingPhase { EMPTY, RECORDING, PAUSED, INTERRUPTED, FINISHED }
+internal data class OutdoorDiscardProgress(val id:String,val slow:Boolean=false)
 data class OutdoorRecordedView(
     val metadata: OutingMetadata? = null,
     val phase: OutdoorRecordingPhase = OutdoorRecordingPhase.EMPTY,
@@ -36,6 +40,11 @@ class OutdoorRecordingRuntime(val store: OutingStore, private val now: () -> Ins
     private var incomplete=false
     private val mutable=MutableStateFlow(OutdoorRecordedView())
     val state=mutable.asStateFlow()
+    private val discardMutable=MutableStateFlow<OutdoorDiscardProgress?>(null)
+    internal val discardProgress=discardMutable.asStateFlow()
+    internal fun claimDiscard(id:String)=discardMutable.compareAndSet(null,OutdoorDiscardProgress(id))
+    internal fun slowDiscard(id:String) {discardMutable.update {if(it!=null && it.id==id) it.copy(slow=true) else it}}
+    internal fun endDiscard(id:String) {discardMutable.update {if(it?.id==id) null else it}}
     private val positionMutable=MutableStateFlow(OutdoorLocationState())
     val position=positionMutable.asStateFlow()
     fun position(fix:OutdoorLocationFix?, precise:Boolean, status:OutdoorLocationStatus=OutdoorLocationStatus.INACTIVE) {
@@ -257,6 +266,26 @@ class OutdoorRecordingRuntime(val store: OutingStore, private val now: () -> Ins
     }
     suspend fun delete(id: String) = io {
         check(!serviceAttached || metadata?.id!=id) { "Termine le suivi avant sa suppression." }
+        deleteLocked(id)
+    }
+    /** Same lock order as restore: runtime, journal transaction, then private-file mutation. */
+    internal suspend fun deleteConfirmed(id:String,expected:OutdoorRecordedView,ticket:String,
+        repository:com.programmesport.Repository,association:com.programmesport.OutdoorJournalReceipt?) = withContext(Dispatchers.IO) {
+        val context=currentCoroutineContext()
+        lock.withLock {
+            fun requireUnchanged() {
+                check(currentTicket(ticket) && metadata?.id==id && mutable.value===expected &&
+                    expected.phase==OutdoorRecordingPhase.FINISHED && !serviceAttached) {"OUTDOOR_DISCARD_CHANGED"}
+            }
+            requireUnchanged()
+            repository.deleteOutdoorTraceIfUnchanged(id,association) {
+                context.ensureActive()
+                requireUnchanged()
+                deleteLocked(id)
+            }
+        }
+    }
+    private fun deleteLocked(id:String) {
         store.deleteRecording(id)
         if(metadata?.id==id) {metadata=null;session=null;departureZone=null;lastSampleUse=null;noticeMutable.value=null;mutable.value=OutdoorRecordedView()}
         historyMutable.value=historyMutable.value.filterNot {it.id==id}

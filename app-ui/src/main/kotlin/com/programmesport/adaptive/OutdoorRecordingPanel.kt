@@ -77,17 +77,21 @@ internal fun OutdoorRecordingPanel(runtime:OutdoorRecordingRuntime,route:Running
     })
     var deletionTarget by rememberSaveable { mutableStateOf<String?>(null) }
     var deletionChoice by remember { mutableStateOf<TraceDeletion2027?>(null) }
-    val canDelete = receiptReady && deletionChoice != null && deletionChoice == deletion && deletionTarget == view.metadata?.id
+    var deletionAssociation by remember {mutableStateOf<OutdoorJournalReceipt?>(null)}
+    val canDelete = receiptReady && deletionChoice != null && deletionChoice == deletion &&
+        deletionAssociation==journalReceipt && deletionTarget == view.metadata?.id
 
     val clockElapsed by produceState<Long?>(null,view.metadata?.id,view.phase) {
         do {value=runtime.elapsedNow();if(view.phase !in setOf(OutdoorRecordingPhase.RECORDING,OutdoorRecordingPhase.PAUSED)) break;delay(1000)} while(isActive)
     }
     var dialog by rememberSaveable {mutableStateOf<String?>(null)}
-    var deleting by remember {mutableStateOf(false)}
+    val discardProgress by runtime.discardProgress.collectAsStateWithLifecycle()
+    val deleting=discardProgress!=null && discardProgress?.id==view.metadata?.id
     fun requestDelete() {
         if (!receiptReady || journalBusy || deleting) return
         deletionTarget=view.metadata?.id
         deletionChoice=deletion
+        deletionAssociation=journalReceipt
         dialog="delete"
     }
     LaunchedEffect(discardRequest,receiptReady,journalBusy) {
@@ -265,38 +269,42 @@ internal fun OutdoorRecordingPanel(runtime:OutdoorRecordingRuntime,route:Running
     fun discard() {
         if (!canDelete || journalBusy || deleting) return
         val id=deletionTarget ?: return
-        val admitted=deletionChoice ?: return
-        deleting=true
-        (deleteScope ?: documents.viewModelScope).launch {
+        val admittedAssociation=deletionAssociation
+        val ticket=runtime.commandTicket() ?: return
+        if(!runtime.claimDiscard(id)) return
+        val task=(deleteScope ?: documents.viewModelScope).launch {
             try {
                 val current=runtime.state.value
                 val metadata=requireNotNull(current.metadata)
-                check(metadata.id==id)
+                check(metadata.id==id && runtime.commandTicket()==ticket)
                 if (current.phase in setOf(OutdoorRecordingPhase.RECORDING,OutdoorRecordingPhase.PAUSED,OutdoorRecordingPhase.INTERRUPTED)) {
                     OutdoorRecordingService.command(context,OutdoorRecordingService.STOP,metadata.kind,metadata.title,metadata.plannedM,metadata.routeId)
                 }
-                withTimeout(10_000) {
-                    while (true) {
-                        val stopped=runtime.state.value
-                        check(stopped.metadata?.id==id)
-                        if (stopped.phase==OutdoorRecordingPhase.FINISHED && !runtime.serviceAttached) break
+                val started=android.os.SystemClock.elapsedRealtime()
+                var terminal:OutdoorRecordedView?=null
+                while(terminal==null) {
+                    currentCoroutineContext().ensureActive()
+                    val stopped=runtime.state.value
+                    check(stopped.metadata?.id==id && runtime.commandTicket()==ticket)
+                    if(stopped.phase==OutdoorRecordingPhase.FINISHED && !runtime.serviceAttached) terminal=stopped
+                    else {
+                        if(android.os.SystemClock.elapsedRealtime()-started>=10_000) runtime.slowDiscard(id)
+                        // Detachment does not emit a new recorded view. Continue polling the real owner.
                         delay(25)
                     }
                 }
-                val linked=repository.outdoorAssociation(id).first()
-                val now=TraceDeletion.of(when { linked==null->JournalLink2027.NOT_IN_JOURNAL;linked.removed->JournalLink2027.REMOVED;else->JournalLink2027.IN_JOURNAL })
-                check(now==admitted)
-                runtime.delete(id)
+                runtime.deleteConfirmed(id,requireNotNull(terminal),ticket,repository,admittedAssociation)
                 if(runtime.state.value.metadata==null) onClose?.invoke()
-            } catch(_:TimeoutCancellationException) {hint="L’arrêt n’est pas confirmé. Vérifie ta sortie avant de réessayer."}
-            catch(cancelled:CancellationException) {throw cancelled}
+            } catch(cancelled:CancellationException) {throw cancelled}
             catch(_:Exception) {hint="Suppression non effectuée. Vérifie la sortie avant de réessayer."}
-            finally {deleting=false}
         }
+        // One release only, including cancellation before the owning scope could launch.
+        task.invokeOnCompletion {runtime.endDiscard(id)}
     }
     Card(Modifier.fillMaxWidth().testTag("outdoor-recording-panel")) {
         Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
-            if(deleting) Text("Suppression…",Modifier.testTag("recording-delete-progress"))
+            if(deleting) Text(if(discardProgress?.slow==true) "L’arrêt prend plus de temps. La suppression attend sa confirmation." else "Suppression…",
+                Modifier.testTag("recording-delete-progress"))
             if(!compactOuting && view.phase !in setOf(OutdoorRecordingPhase.RECORDING,OutdoorRecordingPhase.PAUSED,OutdoorRecordingPhase.INTERRUPTED)) {
                 Text("Enregistrement de la sortie",style=MaterialTheme.typography.titleMedium)
             }

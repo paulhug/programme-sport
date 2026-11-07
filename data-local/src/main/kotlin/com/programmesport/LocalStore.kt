@@ -1502,6 +1502,18 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
             }
         }.distinctUntilChanged()
 
+    /** Keep the confirmed association stable until the private trace is removed; no journal write. */
+    suspend fun deleteOutdoorTraceIfUnchanged(id:String,expected:OutdoorJournalReceipt?,delete:()->Unit) = mutex.withLock {
+        db.withTransaction {
+            val link=dao.head("outdoor_activity_link:$id")?.takeUnless {it.deleted}
+                ?.let {Codec.json.decodeFromString<OutdoorActivityLink>(it.payload)}
+            val activity=link?.let {dao.head("activity:${it.activityId}")}?.takeUnless {it.deleted}
+                ?.let {Codec.json.decodeFromString<Activity>(it.payload)}
+            check(link?.let {OutdoorJournalReceipt(it,activity)}==expected) {"OUTDOOR_ASSOCIATION_CHANGED"}
+            delete()
+        }
+    }
+
     private suspend fun outdoorReview(publication: OutdoorPublication): OutdoorJournalReview {
         val link=dao.head("outdoor_activity_link:${publication.recordingId}")?.takeUnless {it.deleted}
             ?.let {Codec.json.decodeFromString<OutdoorActivityLink>(it.payload)}
