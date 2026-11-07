@@ -303,7 +303,7 @@ internal fun OutdoorRecordingPanel(runtime:OutdoorRecordingRuntime,route:Running
     }
     Card(Modifier.fillMaxWidth().testTag("outdoor-recording-panel")) {
         Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
-            if(deleting) Text(if(discardProgress?.slow==true) "L’arrêt prend plus de temps. La suppression attend sa confirmation." else "Suppression…",
+            if(deleting) Text(if(discardProgress?.slow==true) "Suppression… L’arrêt prend plus de temps." else "Suppression…",
                 Modifier.testTag("recording-delete-progress"))
             if(!compactOuting && view.phase !in setOf(OutdoorRecordingPhase.RECORDING,OutdoorRecordingPhase.PAUSED,OutdoorRecordingPhase.INTERRUPTED)) {
                 Text("Enregistrement de la sortie",style=MaterialTheme.typography.titleMedium)
