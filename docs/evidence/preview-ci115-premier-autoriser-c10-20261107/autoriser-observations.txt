@@ -1,0 +1,7 @@
+Autoriser bounds=[179,644][409,770] centre=294,707, commande_terminee_apres=0.799s
+capture_1s_fin_reelle=4.302s
+capture_5s_fin_reelle=8.194s
+capture_10s_fin_reelle=13.593s
+Invite_Autoriser_apres10s=False
+Reessayer_visible_apres10s=False
+video_exit=0
