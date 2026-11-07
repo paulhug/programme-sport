@@ -392,7 +392,7 @@ internal fun OutdoorOuting2027(
     map: @Composable (Modifier) -> Unit,
 ) {
     var cursor by remember(scene.profile) { mutableStateOf<ProfileSample?>(null) }
-    Column(Modifier.fillMaxSize().testTag("outing")) {
+    Column(Modifier.fillMaxSize().navigationBarsPadding().testTag("outing")) {
         Box(Modifier.weight(1f).fillMaxWidth().testTag("outing-map")) { map(Modifier.fillMaxSize()) }
         Surface(shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp), tonalElevation = 3.dp, modifier = Modifier.fillMaxWidth().then(if(recording!=null) Modifier.weight(1f,fill=false) else Modifier)) {
             Column(Modifier.heightIn(max = 480.dp).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 18.dp),
