@@ -1,6 +1,10 @@
 package com.programmesport.adaptive
 
 import com.programmesport.healtharchive.*
+import androidx.health.connect.client.HealthConnectClient
+import androidx.health.connect.client.HealthConnectFeatures
+import androidx.health.connect.client.PermissionController
+import java.lang.reflect.Proxy
 import java.time.Instant
 import kotlinx.coroutines.*
 import kotlinx.serialization.json.*
@@ -18,8 +22,107 @@ class HealthConnectDataImportTest {
     @Test fun aFamilyReservationFailureDoesNotPreventOtherFamiliesFromBeingRead() = isolatedFamilyFailure("reserve")
     @Test fun aFamilySnapshotFailureDoesNotPreventOtherFamiliesFromBeingRead() = isolatedFamilyFailure("snapshot")
     @Test fun aFamilyChangesFailureDoesNotPreventOtherFamiliesFromBeingRead() = isolatedFamilyFailure("changes")
+    @Test fun anInvalidSourcePageDoesNotPreventOtherFamiliesFromBeingRead() = isolatedFamilyFailure("page")
+    @Test fun anUnavailableFamilyIsDistinctFromAMissingPermissionAndDoesNotBlockOtherFamilies() = isolatedFamilyFailure("unavailable")
     @Test fun retryingAnUnreservedFamilyDoesNotReadSuccessfulFamiliesAgain() = isolatedFamilyFailure("reserve", retry = true)
     @Test fun retryingARefusedFamilyDoesNotReadSuccessfulFamiliesAgain() = isolatedFamilyFailure("permission", retry = true)
+    @Test fun localAppendFailureStopsEveryFamilyWithoutPublishingOrAdvancingAnyCursor() = globalFailure("append")
+    @Test fun localQuotaFailureStopsEveryFamilyWithoutBeingClassifiedAsASourceFailure() = globalFailure("quota")
+    @Test fun cancellationStopsEveryFamilyWithoutBeingClassifiedAsASourceFailure() = globalFailure("cancel")
+    @Test fun anOwnershipMismatchStopsEveryFamilyWithoutBeingClassifiedAsASourceFailure() = globalFailure("owner")
+
+    @Test fun unavailableProviderFeaturesRemainDistinctFromMissingPermissionsEvenWhenEveryReadPermissionIsGranted() = runBlocking {
+        val types = listOf("SkinTemperatureRecord", "MindfulnessSessionRecord")
+        val granted = types.map(AndroidHealthConnectArchiveTransport::permission).toMutableSet()
+        var available = false
+        val permissions = object : PermissionController {
+            override suspend fun getGrantedPermissions() = granted.toSet()
+            override suspend fun revokeAllPermissions() { granted.clear() }
+        }
+        val features = object : HealthConnectFeatures {
+            override fun getFeatureStatus(feature: Int) = if (available) HealthConnectFeatures.FEATURE_STATUS_AVAILABLE else HealthConnectFeatures.FEATURE_STATUS_UNAVAILABLE
+        }
+        val client = Proxy.newProxyInstance(HealthConnectClient::class.java.classLoader, arrayOf(HealthConnectClient::class.java)) { proxy, method, args ->
+            when (method.name) {
+                "getPermissionController" -> permissions
+                "getFeatures" -> features
+                "equals" -> proxy === args?.firstOrNull()
+                "hashCode" -> System.identityHashCode(proxy)
+                "toString" -> "SyntheticFeatureClient"
+                else -> error("No provider read expected: ${method.name}")
+            }
+        } as HealthConnectClient
+        val transport = AndroidHealthConnectArchiveTransport(client)
+        for (type in types) {
+            val refused = assertThrows(HealthImportFailure::class.java) { runBlocking { transport.allowed(type) } }
+            assertEquals(HealthTaskResult.UNAVAILABLE, refused.fault.result)
+            assertEquals(HealthFailureReason.SDK_UNSUPPORTED_OPERATION, refused.fault.reason)
+        }
+        available = true
+        for (type in types) assertTrue(transport.allowed(type))
+        granted.clear()
+        for (type in types) assertFalse(transport.allowed(type))
+    }
+
+    private fun globalFailure(stage: String) = runBlocking {
+        val db = SyntheticHealthDatabase()
+        val transport = Fake(listOf(raw()))
+        try {
+            val importer = HealthConnectDataImport(db.data, transport)
+            val run = importer.begin(choice().copy(types = listOf("DistanceRecord", "WeightRecord")))
+            when (stage) {
+                "append" -> db.helper.writableDatabase.execSQL("CREATE TRIGGER SYNTHETIC_fail BEFORE INSERT ON chunks BEGIN SELECT RAISE(ABORT,'SYNTHETIC PRIVATE PAYLOAD'); END")
+                "quota" -> db.data.setting("raw_bytes", HealthDataStore.MAX_BYTES.toString())
+                "cancel" -> transport.readFailure = CancellationException("SYNTHETIC_CANCEL")
+                "owner" -> transport.wrongOwner = true
+            }
+            if (stage == "cancel") assertThrows(CancellationException::class.java) { runBlocking { importer.collect(run.id) } }
+            else {
+                val failure = assertThrows(HealthImportFailure::class.java) { runBlocking { importer.collect(run.id) } }
+                assertTrue(failure.fault.stopImport)
+                assertEquals(HealthTaskResult.LOCAL_ERROR, failure.fault.result)
+            }
+            val stopped = requireNotNull(db.data.run(run.id))
+            assertEquals(HealthImportStatus.PAUSED, stopped.status)
+            assertEquals(0, stopped.pages)
+            assertEquals(1, transport.calls.count { it == "snapshot" })
+            assertTrue(stopped.tasks.all { it.cursor == null })
+            assertTrue(db.data.current(t, t.plusSeconds(3600)).records.isEmpty())
+            assertNull(db.data.healthConnectCheckpoint("DistanceRecord"))
+            assertNull(db.data.healthConnectCheckpoint("WeightRecord"))
+            assertEquals(if (stage == "quota") HealthDataStore.MAX_BYTES.toString() else "0", db.data.setting("raw_bytes"))
+            for (table in listOf("pages", "chunks", "pending_keys")) db.helper.writableDatabase.query("SELECT COUNT(*) FROM $table").use {
+                assertTrue(it.moveToFirst()); assertEquals(0, it.getInt(0))
+            }
+        } finally { db.helper.close() }
+    }
+
+    @Test fun partialConfirmationStillRefusesAChangedCheckpointAtomically() = runBlocking {
+        val db = SyntheticHealthDatabase()
+        val transport = Fake(listOf(raw()))
+        try {
+            val isolated = object : HealthConnectArchiveTransport by transport {
+                override suspend fun allowed(type: String) = type != "WeightRecord"
+            }
+            val importer = HealthConnectDataImport(db.data, isolated)
+            val run = importer.begin(choice().copy(types = listOf("WeightRecord", "DistanceRecord")))
+            assertTrue(importer.collect(run.id).partial)
+            val request = buildJsonObject { put("hcChoice", choice().json()); putJsonObject("hcExpected") { put("DistanceRecord", JsonNull) } }
+            // A competing confirmed owner moves the real checkpoint after this preview.
+            val changes = HealthImportTask("SYNTHETIC_CHANGES", buildJsonObject {
+                put("channel", "health_connect"); put("type", "DistanceRecord"); put("mode", "changes"); put("token", "SYNTHETIC_BEFORE")
+            })
+            val other = db.data.begin(request, listOf(changes))
+            val cursor = ArchiveCursor("SYNTHETIC_CHANGES", other.id, null)
+            db.data.append(other.id, changes.id, ArchiveBatch(cursor, cursor.copy(page = 1, complete = true, token = "SYNTHETIC_COMPETING"), emptyList()))
+            db.data.confirm(other.id, true)
+            val failure = assertThrows(IllegalStateException::class.java) { runBlocking { importer.confirm(run.id) } }
+            assertEquals("HEALTH_CHANGE_CHECKPOINT_CONFLICT", failure.message)
+            assertEquals("SYNTHETIC_COMPETING", db.data.healthConnectCheckpoint("DistanceRecord"))
+            assertTrue(db.data.current(t, t.plusSeconds(3600)).records.isEmpty())
+            assertEquals(HealthImportStatus.REVIEW, db.data.run(run.id)?.status)
+        } finally { db.helper.close() }
+    }
 
     private fun isolatedFamilyFailure(stage: String, retry: Boolean = false) = runBlocking {
         val db = SyntheticHealthDatabase()
@@ -28,7 +131,11 @@ class HealthConnectDataImportTest {
         val good = "DistanceRecord"
         var refusing = true
         val transport = object : HealthConnectArchiveTransport {
-            override suspend fun allowed(type: String) = !(refusing && type == failed && stage == "permission")
+            override suspend fun allowed(type: String): Boolean {
+                if (refusing && type == failed && stage == "unavailable") throw HealthImportFailure(HealthImportFault(
+                    HealthImportCode.HEALTH_CONNECT_SOURCE_ERROR, HealthImportStage.PERMISSION, HealthFailureReason.SDK_UNSUPPORTED_OPERATION, HealthTaskResult.UNAVAILABLE))
+                return !(refusing && type == failed && stage == "permission")
+            }
             override suspend fun reserve(type: String): String {
                 calls += "reserve:$type"
                 if (refusing && type == failed && stage == "reserve") throw IllegalStateException("SYNTHETIC_RESERVATION_FAILURE")
@@ -37,7 +144,13 @@ class HealthConnectDataImportTest {
             override suspend fun snapshot(type: String, from: Instant, until: Instant, cursor: ArchiveCursor): ArchiveBatch {
                 calls += "snapshot:$type"
                 if (refusing && type == failed && stage == "snapshot") throw IllegalStateException("SYNTHETIC_SNAPSHOT_FAILURE")
-                return ArchiveBatch(cursor, cursor.copy(page = cursor.page + 1, complete = true), if (type == good) listOf(raw()) else emptyList())
+                val records = when {
+                    type == good -> listOf(raw())
+                    stage == "changes" -> listOf(raw("SYNTHETIC_WEIGHT").copy(key = RecordKey("health_connect", failed, "SYNTHETIC_WEIGHT"),
+                        time = MeasureTime(t.toString()), fields = buildJsonObject { putJsonObject("weight") { put("value", 70); put("unit", "kg") } }))
+                    else -> emptyList()
+                }
+                return ArchiveBatch(cursor, cursor.copy(page = cursor.page + if (type == failed && stage == "page") 2 else 1, complete = true), records)
             }
             override suspend fun changes(type: String, token: String): HealthConnectSourceChanges {
                 calls += "changes:$type"
@@ -53,9 +166,11 @@ class HealthConnectDataImportTest {
             assertEquals(HealthImportStatus.REVIEW, read.status)
             assertTrue("A refused family must never appear fully synchronized", read.partial)
             assertTrue(read.tasks.filter { it.spec["type"]?.jsonPrimitive?.content == failed }.any { it.failed && it.diagnostic?.fault != null })
+            if (stage == "unavailable") assertTrue(read.tasks.filter { it.spec["type"]?.jsonPrimitive?.content == failed }.all { it.result == HealthTaskResult.UNAVAILABLE })
             assertTrue(read.tasks.filter { it.spec["type"]?.jsonPrimitive?.content == good }.all { it.cursor?.complete == true && !it.failed })
             assertTrue(calls.contains("snapshot:$good"))
             assertTrue(calls.contains("changes:$good"))
+            if (stage == "changes") assertEquals(2, read.records)
             assertTrue("Reading only stages data", db.data.current(t, t.plusSeconds(3600)).records.isEmpty())
             assertNull(db.data.healthConnectCheckpoint(good))
             assertNull(db.data.healthConnectCheckpoint(failed))
@@ -69,6 +184,7 @@ class HealthConnectDataImportTest {
                 assertTrue(db.data.current(t, t.plusSeconds(3600)).records.isEmpty())
             }
             val report = importer.confirm(run.id)
+            assertEquals(1, report.records)
             assertEquals(1, report.newRecords)
             assertEquals(listOf(raw().key), db.data.current(t, t.plusSeconds(3600)).records.map { it.raw.key })
             assertEquals("SYNTHETIC_NEXT_$good", db.data.healthConnectCheckpoint(good))
@@ -124,13 +240,16 @@ class HealthConnectDataImportTest {
         buildJsonObject { putJsonObject("distance") { put("value",value);put("unit","m") } })
     private class Fake(private val records: List<RawHealthRecord>): HealthConnectArchiveTransport {
         var permitted=true;var expire=false;var failChanges=false;var revokeAfterRead=false
+        var readFailure: Throwable? = null
+        var wrongOwner = false
         var modifications=emptyList<HealthConnectSourceChange>();var token="TEST-TOKEN-1"
         val calls=mutableListOf<String>()
         override suspend fun allowed(type: String)=permitted
         override suspend fun reserve(type: String): String { calls.add("reserve");return "TEST-RESERVED" }
         override suspend fun snapshot(type: String,from: Instant,until: Instant,cursor: ArchiveCursor): ArchiveBatch {
-            calls.add("snapshot");if(revokeAfterRead)permitted=false
-            return ArchiveBatch(cursor,cursor.copy(page=cursor.page+1,complete=true),records)
+            calls.add("snapshot");readFailure?.let { throw it };if(revokeAfterRead)permitted=false
+            val before = if (wrongOwner) cursor.copy(generation = "SYNTHETIC_WRONG_OWNER") else cursor
+            return ArchiveBatch(before,before.copy(page=before.page+1,complete=true),records)
         }
         override suspend fun changes(type: String,token: String): HealthConnectSourceChanges {
             calls.add("changes");if(failChanges)throw IllegalStateException("TEST-FAIL")
@@ -161,8 +280,8 @@ class HealthConnectDataImportTest {
     @Test fun interruptedImportReopensAndResumesAtChangesWithoutRepeatingSnapshot()=runBlocking {
         val db=SyntheticHealthDatabase();val fake=Fake(listOf(raw()));fake.failChanges=true
         val importer=HealthConnectDataImport(db.data,fake);val run=importer.begin(choice())
-        assertThrows(IllegalStateException::class.java) { runBlocking { importer.collect(run.id) } }
-        assertEquals(HealthImportStatus.PAUSED,db.data.run(run.id)!!.status);db.reopen();fake.failChanges=false
+        assertTrue(importer.collect(run.id).partial)
+        assertEquals(HealthImportStatus.REVIEW,db.data.run(run.id)!!.status);db.reopen();fake.failChanges=false
         val resumed=HealthConnectDataImport(db.data,fake);resumed.collect(run.id);resumed.confirm(run.id)
         assertEquals(1,fake.calls.count { it=="snapshot" });assertEquals(1,db.data.current(t,t.plusSeconds(3600)).records.size)
         db.helper.close()
@@ -199,7 +318,7 @@ class HealthConnectDataImportTest {
     @Test fun revokedPermissionDoesNotPersistItsResponseOrAdvanceToken()=runBlocking {
         val db=SyntheticHealthDatabase();val fake=Fake(listOf(raw()));val importer=HealthConnectDataImport(db.data,fake)
         val run=importer.begin(choice());fake.revokeAfterRead=true
-        assertThrows(IllegalStateException::class.java) { runBlocking { importer.collect(run.id) } }
+        assertTrue(importer.collect(run.id).partial)
         assertEquals(0,db.data.run(run.id)!!.pages);assertNull(db.data.healthConnectCheckpoint("DistanceRecord"))
         assertTrue(db.data.current(t,t.plusSeconds(3600)).records.isEmpty());db.helper.close()
     }
@@ -207,7 +326,7 @@ class HealthConnectDataImportTest {
         val db=SyntheticHealthDatabase();val fake=Fake(listOf(raw()));val importer=HealthConnectDataImport(db.data,fake)
         val first=importer.begin(choice());importer.collect(first.id);importer.confirm(first.id)
         fake.expire=true;val expired=importer.begin(choice())
-        assertThrows(IllegalStateException::class.java) { runBlocking { importer.collect(expired.id) } }
+        assertTrue(importer.collect(expired.id).partial)
         assertTrue("CHANGE_TOKEN_EXPIRED" in db.data.run(expired.id)!!.errorCodes)
         db.data.cancel(expired.id,true);fake.expire=false
         val rebootstrap=importer.begin(choice(),true);importer.collect(rebootstrap.id);importer.confirm(rebootstrap.id)

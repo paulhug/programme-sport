@@ -24,8 +24,44 @@ import kotlinx.serialization.json.*
 
 /** Foreground, all-page import. Uses the same encrypted raw store as Samsung, not the legacy
  * simplified journal importer. Source Changes tokens are reserved BEFORE snapshot and advanced
- * atomically with confirmation. A revoked permission stops before persisting the response. */
+ * atomically with confirmation. A revoked permission rejects that family's response; other
+ * families continue. Local storage, ownership and cancellation failures still stop the import. */
 class HealthConnectDataImport(private val data: HealthDataStore,private val transport: HealthConnectArchiveTransport) {
+    private class FamilyFailure(val fault: HealthImportFault) : Exception()
+    private suspend fun <T> source(type: String, stage: HealthImportStage, block: suspend () -> T): T {
+        try { return block() }
+        catch (t: Throwable) {
+            if (t is CancellationException || t is ThreadDeath || com.programmesport.ScreenFailures.fatal(t) ||
+                t is HealthImportFailure && (t.fault.stopImport || t.fault.result == HealthTaskResult.LOCAL_ERROR)) throw t
+            val permission = t.message in setOf("HEALTH_PERMISSION_REQUIRED", "HEALTH_PERMISSION_REVOKED")
+            val expired = t.message == "HEALTH_CHANGE_TOKEN_EXPIRED"
+            val reason = when {
+                permission -> HealthFailureReason.PERMISSION_ABSENT
+                t is SecurityException -> HealthFailureReason.SDK_ACCESS_CONTROL
+                t is UnsupportedOperationException -> HealthFailureReason.SDK_UNSUPPORTED_OPERATION
+                t is IllegalArgumentException -> HealthFailureReason.SDK_INVALID_INPUT
+                t is java.io.IOException -> HealthFailureReason.SDK_CONNECTION
+                else -> HealthFailureReason.SDK_OTHER
+            }
+            val fault = (t as? HealthImportFailure)?.fault ?: HealthImportFault(if (permission) HealthImportCode.HEALTH_CONNECT_PERMISSION_REQUIRED
+                else if (expired) HealthImportCode.CHANGE_TOKEN_EXPIRED else HealthImportCode.HEALTH_CONNECT_SOURCE_ERROR,
+                stage, reason, if (permission) HealthTaskResult.MISSING_PERMISSION else HealthTaskResult.SOURCE_ERROR)
+            // Closed type/stage/code plus exception class only: never provider messages or data.
+            android.util.Log.w("HealthConnectImport", "type=$type stage=${stage.name} code=${fault.code.name} exception=${t.javaClass.name}")
+            throw FamilyFailure(fault)
+        }
+    }
+    private suspend fun allowed(type: String) = source(type, HealthImportStage.PERMISSION) {
+        check(transport.allowed(type)) { "HEALTH_PERMISSION_REQUIRED" }
+    }
+    private suspend fun failFamily(id: String, type: String, fault: HealthImportFault, failedTask: String? = null): HealthImportRun = withContext(Dispatchers.IO) {
+        var run = requireNotNull(data.run(id))
+        run.tasks.filter { it.spec["type"]?.jsonPrimitive?.content == type && !it.settled }.forEach { task ->
+            run = data.failTask(id, HealthTaskDiagnostic(task.id, (task.cursor?.page ?: 0) + 1, fault.stage,
+                requestStarted = task.id == failedTask && fault.stage != HealthImportStage.PERMISSION, fault = fault))
+        }
+        run
+    }
     companion object {
         internal fun validate(run: HealthImportRun) {
             check(HealthImportIdentity.source(run)==HealthImportSource.HEALTH_CONNECT) { "HEALTH_IMPORT_SOURCE_MISMATCH" }
@@ -43,7 +79,6 @@ class HealthConnectDataImport(private val data: HealthDataStore,private val tran
         }
     }
     suspend fun begin(choice: HealthConnectImportChoice, resetExpired: Boolean=false, recentRefresh: Boolean=false, backfillSlice: Boolean=false): HealthImportRun {
-        requireAllowed(choice.types)
         val pendingRuns=withContext(Dispatchers.IO) { data.pendingImports(HealthImportSource.HEALTH_CONNECT) }
         val pending=pendingRuns.isNotEmpty()
         check(!pending || recentRefresh) { "HEALTH_IMPORT_ALREADY_PENDING" }
@@ -52,29 +87,35 @@ class HealthConnectDataImport(private val data: HealthDataStore,private val tran
         } == true }
         val snapshotsOnly = if (recentRefresh) tokensInUse else backfillSlice
         val expected=mutableMapOf<String,String?>();val tasks=mutableListOf<HealthImportTask>()
+        val failures = mutableMapOf<String, HealthImportFault>()
         val (from,until)=choice.bounds()
         for(type in choice.types) {
             currentCoroutineContext().ensureActive()
             val before=if (snapshotsOnly) null else withContext(Dispatchers.IO) { data.healthConnectCheckpoint(type) }
-            val reserved=if (snapshotsOnly) null else transport.reserve(type)
-            if (!snapshotsOnly) expected[type]=before
+            val reserved = try {
+                allowed(type)
+                if (snapshotsOnly) null else source(type, HealthImportStage.REQUEST) { transport.reserve(type).also { require(it.isNotBlank()) } }
+            } catch (failure: FamilyFailure) { failures[type] = failure.fault; null }
+            if (!snapshotsOnly && type !in failures) expected[type]=before
             HistoryWindows.split(from,until,null,28).forEachIndexed { i,(a,b)->
                 tasks.add(HealthImportTask("hc.$type.$i",buildJsonObject {
                     put("channel","health_connect");put("type",type);put("mode","snapshot");put("from",a.toString());put("until",b.toString())
                 }))
             }
-            if (!snapshotsOnly) tasks.add(HealthImportTask("hc.$type.changes",buildJsonObject {
+            if (!snapshotsOnly && type !in failures) tasks.add(HealthImportTask("hc.$type.changes",buildJsonObject {
                 put("channel","health_connect");put("type",type);put("mode","changes");put("token",if(resetExpired)reserved else before ?: reserved)
             }))
         }
-        requireAllowed(choice.types)
         val request=buildJsonObject {
             put("hcChoice",choice.json());put("hcExpected",JsonObject(expected.mapValues { it.value?.let(::JsonPrimitive) ?: JsonNull }))
             put("historyGapAcknowledged",resetExpired)
             if (recentRefresh || backfillSlice) put("backfillSlice",true)
             if (snapshotsOnly) put("recentSnapshotOnly",true)
         }
-        return withContext(Dispatchers.IO) { data.begin(request,tasks,source=HealthImportSource.HEALTH_CONNECT, recentRefresh=recentRefresh) }
+        currentCoroutineContext().ensureActive()
+        var run = withContext(Dispatchers.IO) { data.begin(request,tasks,source=HealthImportSource.HEALTH_CONNECT, recentRefresh=recentRefresh) }
+        failures.forEach { (type, fault) -> run = failFamily(run.id, type, fault) }
+        return run
     }
     private suspend fun requireAllowed(types: List<String>) { types.forEach { check(transport.allowed(it)) { "HEALTH_PERMISSION_REQUIRED" } } }
     suspend fun collect(id: String,progress: (HealthImportRun)->Unit = {}): HealthImportRun = HealthArchiveReads.gate.withLock {
@@ -87,61 +128,82 @@ class HealthConnectDataImport(private val data: HealthDataStore,private val tran
     private suspend fun collectOwned(id: String,progress: (HealthImportRun)->Unit): HealthImportRun {
         withContext(Dispatchers.IO) { validate(requireNotNull(data.run(id))) }
         try {
-            progress(withContext(Dispatchers.IO) { data.resume(id);requireNotNull(data.run(id)) })
+            progress(withContext(Dispatchers.IO) { data.resume(id, retryFailed = true);requireNotNull(data.run(id)) })
             while(true) {
                 currentCoroutineContext().ensureActive()
                 val run=withContext(Dispatchers.IO) { requireNotNull(data.run(id)) }
                 if(run.status==HealthImportStatus.REVIEW)return run
                 check(run.status==HealthImportStatus.READING)
                 val choice=HealthConnectImportChoice.decode(run.request)
-                val task=run.tasks.first { it.cursor?.complete!=true }
+                val task=run.tasks.first { !it.settled }
                 val type=task.spec.getValue("type").jsonPrimitive.content
                 progress(withContext(Dispatchers.IO) { data.startTask(id,task.id) })
-                requireAllowed(listOf(type))
-                val batches=if(task.spec.getValue("mode").jsonPrimitive.content=="snapshot") {
-                    val a=Instant.parse(task.spec.getValue("from").jsonPrimitive.content);val b=Instant.parse(task.spec.getValue("until").jsonPrimitive.content)
-                    val before=task.cursor ?: ArchiveCursor(AndroidHealthConnectArchiveTransport.snapshotStream(type,a,b),id,null)
-                    withContext(Dispatchers.Default) { listOf(transport.snapshot(type,a,b,before).copy(requestContext=task.spec)) }
-                } else {
-                    val before=task.cursor ?: ArchiveCursor("hc.changes.$type",id,null)
-                    val token=before.token ?: task.spec.getValue("token").jsonPrimitive.content
-                    val response=withContext(Dispatchers.Default) { transport.changes(type,token) }
-                    check(!response.expired) { "HEALTH_CHANGE_TOKEN_EXPIRED" }
-                    check(response.changes.size<=10_000) { "HEALTH_CHANGE_RESPONSE_LIMIT" }
-                    val (windowStart,end)=choice.bounds()
-                    val start=choice.changesFrom?.let { LocalDate.parse(it).atStartOfDay(ZoneId.of(choice.zone)).toInstant() } ?: windowStart
-                    val accepted=withContext(Dispatchers.IO) { response.changes.filter { item->
-                        item.record?.let { r->
-                            val at=Instant.parse(r.time.start)
-                            val until=Instant.parse(r.time.end ?: r.time.start)
-                            // Intervals are half-open; an instantaneous measure at start remains in scope.
-                            (at<end && if(until==at)at>=start else until>start) || data.knows(r.key) || data.knowsPending(id,r.key)
-                        } ?: (item.deletion!=null)
-                    } }
-                    // Preserve repeated-ID order. The response's complete group commits in one tx.
-                    val groups=mutableListOf<MutableList<HealthConnectSourceChange>>(mutableListOf())
-                    var keys=mutableSetOf<RecordKey>()
-                    accepted.forEach { item->
-                        val key=item.record?.key ?: requireNotNull(item.deletion).key
-                        if(key in keys || groups.last().size==ArchiveLimits.MAX_RECORDS) { groups.add(mutableListOf());keys=mutableSetOf() }
-                        groups.last().add(item);keys.add(key)
+                try {
+                    allowed(type)
+                    if (run.request["recentSnapshotOnly"]?.jsonPrimitive?.booleanOrNull != true && run.tasks.none {
+                            it.spec["type"]?.jsonPrimitive?.content == type && it.spec["mode"]?.jsonPrimitive?.content == "changes"
+                        }) {
+                        val reserved = source(type, HealthImportStage.REQUEST) { transport.reserve(type).also { require(it.isNotBlank()) } }
+                        currentCoroutineContext().ensureActive()
+                        withContext(Dispatchers.IO) { data.reserveHealthConnectRetry(id, type, reserved) }
                     }
-                    var cursor=before
-                    groups.mapIndexed { i,changes->
-                        val last=i==groups.lastIndex
-                        val next=cursor.copy(page=cursor.page+1,complete=last && !response.hasMore,
-                            token=if(last)response.nextToken else "staged:$id:${cursor.page+1}")
-                        ArchiveBatch(cursor,next,changes.mapNotNull { it.record },changes.mapNotNull { it.deletion },ImportMode.ORDERED_CHANGES,requestContext=task.spec).also { cursor=next }
+                    val batches=if(task.spec.getValue("mode").jsonPrimitive.content=="snapshot") {
+                        val a=Instant.parse(task.spec.getValue("from").jsonPrimitive.content);val b=Instant.parse(task.spec.getValue("until").jsonPrimitive.content)
+                        val before=task.cursor ?: ArchiveCursor(AndroidHealthConnectArchiveTransport.snapshotStream(type,a,b),id,null)
+                        source(type, HealthImportStage.SDK_READ) { withContext(Dispatchers.Default) { listOf(transport.snapshot(type,a,b,before).copy(requestContext=task.spec)) } }
+                    } else {
+                        val before=task.cursor ?: ArchiveCursor("hc.changes.$type",id,null)
+                        val token=before.token ?: task.spec.getValue("token").jsonPrimitive.content
+                        val response=source(type, HealthImportStage.SDK_READ) {
+                            withContext(Dispatchers.Default) { transport.changes(type,token) }.also {
+                                check(!it.expired) { "HEALTH_CHANGE_TOKEN_EXPIRED" }
+                                check(it.changes.size<=10_000) { "HEALTH_CHANGE_RESPONSE_LIMIT" }
+                            }
+                        }
+                        val (windowStart,end)=choice.bounds()
+                        val start=choice.changesFrom?.let { LocalDate.parse(it).atStartOfDay(ZoneId.of(choice.zone)).toInstant() } ?: windowStart
+                        val accepted=withContext(Dispatchers.IO) { response.changes.filter { item->
+                            item.record?.let { r->
+                                val inWindow = source(type, HealthImportStage.MAPPING) {
+                                    val at=Instant.parse(r.time.start)
+                                    val until=Instant.parse(r.time.end ?: r.time.start)
+                                    // Intervals are half-open; an instantaneous measure at start remains in scope.
+                                    at<end && if(until==at)at>=start else until>start
+                                }
+                                inWindow || data.knows(r.key) || data.knowsPending(id,r.key)
+                            } ?: (item.deletion!=null)
+                        } }
+                        // Preserve repeated-ID order. The response's complete group commits in one tx.
+                        val groups=mutableListOf<MutableList<HealthConnectSourceChange>>(mutableListOf())
+                        var keys=mutableSetOf<RecordKey>()
+                        accepted.forEach { item->
+                            val key=item.record?.key ?: requireNotNull(item.deletion).key
+                            if(key in keys || groups.last().size==ArchiveLimits.MAX_RECORDS) { groups.add(mutableListOf());keys=mutableSetOf() }
+                            groups.last().add(item);keys.add(key)
+                        }
+                        var cursor=before
+                        groups.mapIndexed { i,changes->
+                            val last=i==groups.lastIndex
+                            val next=cursor.copy(page=cursor.page+1,complete=last && !response.hasMore,
+                                token=if(last)response.nextToken else "staged:$id:${cursor.page+1}")
+                            ArchiveBatch(cursor,next,changes.mapNotNull { it.record },changes.mapNotNull { it.deletion },ImportMode.ORDERED_CHANGES,requestContext=task.spec).also { cursor=next }
+                        }
                     }
+                    allowed(type);currentCoroutineContext().ensureActive()
+                    val next=withContext(Dispatchers.IO) { data.appendGroup(id,task.id,batches) }
+                    progress(next);yield()
+                } catch (failure: FamilyFailure) { progress(failFamily(id, type, failure.fault, task.id)); yield() }
+                catch (failure: HealthImportFailure) {
+                    val fault = failure.fault
+                    if (fault.stopImport || fault.result != HealthTaskResult.SOURCE_ERROR || fault.code !in setOf(
+                            HealthImportCode.HEALTH_PAGE_VALIDATION_ERROR, HealthImportCode.HEALTH_PAGE_ENCODING_ERROR)) throw failure
+                    progress(failFamily(id, type, fault, task.id)); yield()
                 }
-                requireAllowed(listOf(type));currentCoroutineContext().ensureActive()
-                val next=withContext(Dispatchers.IO) { data.appendGroup(id,task.id,batches) }
-                progress(next);yield()
             }
         } catch(c: CancellationException) {
             withContext(NonCancellable+Dispatchers.IO) { data.pause(id) };throw c
         } catch(t: Throwable) {
-            if(com.programmesport.ScreenFailures.fatal(t))throw t
+            if(t is ThreadDeath || com.programmesport.ScreenFailures.fatal(t))throw t
             val code=if(t is HealthImportFailure)t.fault.code.name else when(t.message) {
                 "HEALTH_PERMISSION_REQUIRED","HEALTH_PERMISSION_REVOKED"->"PERMISSION_REQUIRED"
                 "HEALTH_CHANGE_TOKEN_EXPIRED"->"CHANGE_TOKEN_EXPIRED"
@@ -155,7 +217,9 @@ class HealthConnectDataImport(private val data: HealthDataStore,private val tran
     suspend fun confirm(id: String): HealthImportReport {
         val run=withContext(Dispatchers.IO) { requireNotNull(data.run(id)) }
         validate(run)
-        requireAllowed(HealthConnectImportChoice.decode(run.request).types)
+        val eligible = run.tasks.groupBy { it.spec.getValue("type").jsonPrimitive.content }
+            .filterValues { tasks -> tasks.all { it.cursor?.complete == true && !it.failed } }.keys
+        requireAllowed(eligible.toList())
         return withContext(Dispatchers.IO) { data.confirm(id,true) }
     }
 }

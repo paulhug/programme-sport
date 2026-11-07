@@ -37,7 +37,8 @@ private fun syncTaskType(task: HealthImportTask): String = task.spec["type"]?.js
     } ?: "Autres mesures"
 private fun syncTaskReason(task: HealthImportTask): String? = when (task.effectiveResult) {
     HealthTaskResult.MISSING_PERMISSION -> "autorisation retirée"
-    HealthTaskResult.UNAVAILABLE, HealthTaskResult.SOURCE_ERROR -> "la source n'a pas répondu"
+    HealthTaskResult.UNAVAILABLE -> "non disponible sur ce téléphone"
+    HealthTaskResult.SOURCE_ERROR -> "la source n'a pas terminé la lecture"
     HealthTaskResult.LOCAL_ERROR -> "enregistrement interrompu, réessaie"
     HealthTaskResult.PENDING -> "lecture incomplète, reprise automatique"
     HealthTaskResult.SUCCESS, HealthTaskResult.EMPTY -> if (task.cursor?.complete != true) "lecture incomplète, reprise automatique" else null

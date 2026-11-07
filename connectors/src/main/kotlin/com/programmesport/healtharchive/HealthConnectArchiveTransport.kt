@@ -2,10 +2,13 @@
 package com.programmesport.healtharchive
 
 import androidx.health.connect.client.HealthConnectClient
+import androidx.health.connect.client.HealthConnectFeatures
 import androidx.health.connect.client.changes.DeletionChange
 import androidx.health.connect.client.changes.UpsertionChange
 import androidx.health.connect.client.permission.HealthPermission
 import androidx.health.connect.client.records.Record
+import androidx.health.connect.client.records.SkinTemperatureRecord
+import androidx.health.connect.client.records.MindfulnessSessionRecord
 import androidx.health.connect.client.request.ChangesTokenRequest
 import java.time.Instant
 import kotlin.reflect.KClass
@@ -35,6 +38,14 @@ class AndroidHealthConnectArchiveTransport(private val client: HealthConnectClie
             .digest("snapshot-v1|${requireNotNull(types[type]).qualifiedName}|$from|$until|route=false".toByteArray()).take(16).joinToString("") { "%02x".format(it) }
     }
     override suspend fun allowed(type: String): Boolean {
+        val feature = when (types[type]) {
+            SkinTemperatureRecord::class -> HealthConnectFeatures.FEATURE_SKIN_TEMPERATURE
+            MindfulnessSessionRecord::class -> HealthConnectFeatures.FEATURE_MINDFULNESS_SESSION
+            else -> null
+        }
+        if (feature != null && client.features.getFeatureStatus(feature) != HealthConnectFeatures.FEATURE_STATUS_AVAILABLE)
+            throw HealthImportFailure(HealthImportFault(HealthImportCode.HEALTH_CONNECT_SOURCE_ERROR,
+                HealthImportStage.PERMISSION, HealthFailureReason.SDK_UNSUPPORTED_OPERATION, HealthTaskResult.UNAVAILABLE))
         val reader=HealthConnectArchiveReader(client,requireNotNull(types[type]),Instant.EPOCH,Instant.EPOCH.plusSeconds(1),now)
         return reader.canRead(reader.stream)
     }

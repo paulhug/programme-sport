@@ -250,6 +250,28 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
             save(r.copy(status=HealthImportStatus.PAUSED,errorCodes=(r.errorCodes + listOfNotNull(code)).takeLast(100)))
         }
     }
+    /** A previously refused family has no source pages or reserved token. Admit its real
+     * reservation and checkpoint together before its first snapshot, without touching others. */
+    fun reserveHealthConnectRetry(id: String, type: String, reserved: String): HealthImportRun = tx {
+        require(reserved.isNotBlank())
+        val r = requireNotNull(run(id))
+        check(r.status == HealthImportStatus.READING && HealthImportIdentity.source(r) == HealthImportSource.HEALTH_CONNECT)
+        val family = r.tasks.filter { it.spec["type"]?.jsonPrimitive?.content == type }
+        check(family.isNotEmpty() && family.all { it.cursor == null && it.result == HealthTaskResult.PENDING && it.spec["mode"]?.jsonPrimitive?.content == "snapshot" })
+        val expected = requireNotNull(r.request["hcExpected"] as? JsonObject)
+        check(type !in expected && r.tasks.size < 50_000)
+        check(pendingImports(HealthImportSource.HEALTH_CONNECT).filter { it.id != id }.none { item -> item.run?.let { other ->
+            (other.request["hcExpected"] as? JsonObject)?.isNotEmpty() == true || other.tasks.any { it.spec["mode"]?.jsonPrimitive?.content == "changes" }
+        } == true }) { "HEALTH_IMPORT_ALREADY_PENDING" }
+        val before = setting(hcCheckpointName(type))
+        val reset = r.request["historyGapAcknowledged"]?.jsonPrimitive?.booleanOrNull == true
+        val task = HealthImportTask("hc.$type.changes", buildJsonObject {
+            put("channel", "health_connect"); put("type", type); put("mode", "changes")
+            put("token", if (reset) reserved else before ?: reserved)
+        }, records = 0, deletions = 0)
+        r.copy(request = JsonObject(r.request + ("hcExpected" to JsonObject(expected + (type to (before?.let(::JsonPrimitive) ?: JsonNull))))),
+            tasks = r.tasks + task).also(::save)
+    }
     fun resume(id: String,retryFailed: Boolean=false) = tx {
         val r=requireNotNull(run(id));require(r.status in setOf(HealthImportStatus.READING,HealthImportStatus.PAUSED,HealthImportStatus.REVIEW))
         require(r.tasks.isNotEmpty()) { "HEALTH_IMPORT_INVALID" }
@@ -286,8 +308,10 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
         val task=r.tasks.single { it.id==taskId }
         check(!task.settled)
         stage=HealthImportStage.PAGE_VALIDATION
-        require(batch.before.generation==id && batch.requestContext==task.spec)
-        if(task.cursor==null) require(batch.before.page==0L && batch.before.token==null) else require(batch.before==task.cursor)
+        val ownsCursor = batch.before.generation==id && batch.requestContext==task.spec &&
+            if(task.cursor==null) batch.before.page==0L && batch.before.token==null else batch.before==task.cursor
+        if (!ownsCursor) throw HealthImportFailure(HealthImportFault(HealthImportCode.HEALTH_IMPORT_STATE_ERROR,
+            stage, HealthFailureReason.INVALID_ARGUMENT, HealthTaskResult.LOCAL_ERROR, stopImport = true))
         stage=HealthImportStage.PAGE_VALIDATION;ArchiveLimits.batch(batch)
         stage=HealthImportStage.PAGE_ENCODING
         val bytes=ArchiveCodec.encode(batch)
@@ -441,11 +465,14 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
         val r=requireNotNull(run(id));check(r.status==HealthImportStatus.REVIEW || r.status==HealthImportStatus.CONFIRMED)
         if(r.status==HealthImportStatus.CONFIRMED)return@tx requireNotNull(r.report)
         val hcExpected=r.request["hcExpected"] as? JsonObject
+        val hcEligibleTypes = if (hcExpected == null) null else r.tasks.groupBy { it.spec["type"]?.jsonPrimitive?.content }
+            .filterValues { tasks -> tasks.all { it.cursor?.complete == true && !it.failed } }.keys
         if(hcExpected!=null) {
             check(r.tasks.all { it.spec["channel"]?.jsonPrimitive?.content=="health_connect" })
             hcExpected.forEach { (type,expected)->check(setting(hcCheckpointName(type))==(expected as? JsonPrimitive)?.contentOrNull) { "HEALTH_CHANGE_CHECKPOINT_CONFLICT" } }
         }
         var fresh=0;var known=0;var updated=0;var conflict=0;var stale=0;var deleted=0
+        var seen = if (hcExpected == null) r.records else 0
         var cachedPageId: String?=null;var cachedPage: ArchiveBatch?=null
         fun oldSource(id: String): RawHealthRecord? = sql("SELECT pageId,item FROM revisions WHERE id=?",id).use { c ->
             if(!c.moveToFirst())null else {
@@ -456,6 +483,12 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
         }
         for(n in 0 until r.pages) {
             val pageId="$id:$n";val batch=page(pageId)
+            val taskId=sql("SELECT task FROM pages WHERE id=?",pageId).use { it.moveToFirst();it.getString(0) }
+            if (hcEligibleTypes != null) {
+                val family = r.tasks.single { it.id == taskId }.spec["type"]?.jsonPrimitive?.content
+                if (family !in hcEligibleTypes) continue
+                seen += batch.upserts.size
+            }
             val hcOrdered=hcExpected!=null && batch.mode==ImportMode.ORDERED_CHANGES && batch.requestContext?.get("mode")?.jsonPrimitive?.content=="changes"
             if(hcOrdered)check((batch.upserts.map { it.key }+batch.deletions.map { it.key }).all {
                 it.provider=="health_connect" && it.type==batch.requestContext?.get("type")?.jsonPrimitive?.content && it.type in hcExpected!!
@@ -500,14 +533,13 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
                     db.execSQL("INSERT OR REPLACE INTO heads VALUES(?,?,1,?)",arrayOf<Any?>(k,old?.revision,deletion.sourceDeletedAt));deleted++
                 }
             }
-            val taskId=sql("SELECT task FROM pages WHERE id=?",pageId).use { it.moveToFirst();it.getString(0) }
             r.tasks.single { it.id==taskId }.parent?.let { parent -> batch.upserts.forEach { child ->
                 db.execSQL("INSERT OR IGNORE INTO links VALUES(?,?,?)",arrayOf<Any?>(key(parent),key(child.key),"samsung-associated-v1"))
             } }
         }
-        val report=HealthImportReport(r.records,fresh,known,updated,conflict,stale,deleted)
+        val report=HealthImportReport(seen,fresh,known,updated,conflict,stale,deleted)
         if(commit) {
-            if(hcExpected!=null)hcExpected.keys.forEach { type->
+            if(hcExpected!=null)hcExpected.keys.filter { it in requireNotNull(hcEligibleTypes) }.forEach { type->
                 val task=r.tasks.single { it.spec["type"]?.jsonPrimitive?.content==type && it.spec["mode"]?.jsonPrimitive?.content=="changes" }
                 check(task.cursor?.complete==true)
                 setting(hcCheckpointName(type),requireNotNull(task.cursor?.token))
