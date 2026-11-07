@@ -3,6 +3,9 @@
 package com.programmesport.adaptive
 
 import com.programmesport.healtharchive.*
+import com.programmesport.HealthAutoStatus
+import com.programmesport.HealthCategory
+import com.programmesport.experience.health.*
 import androidx.health.connect.client.HealthConnectClient
 import androidx.health.connect.client.HealthConnectFeatures
 import androidx.health.connect.client.PermissionController
@@ -12,6 +15,7 @@ import androidx.health.connect.client.response.ReadRecordsResponse
 import androidx.health.connect.client.response.ChangesResponse
 import java.lang.reflect.Proxy
 import java.time.Instant
+import java.time.ZoneId
 import kotlinx.coroutines.*
 import kotlinx.serialization.json.*
 import org.junit.Assert.*
@@ -121,6 +125,25 @@ class HealthConnectDataImportTest {
             assertEquals(HealthImportStatus.CONFIRMED, db.data.run(initial.id)?.status)
             assertTrue(requireNotNull(db.data.run(initial.id)).partial)
             assertTrue(db.data.current(Instant.parse("2026-10-09T00:00:00Z"), Instant.parse("2026-11-08T00:00:00Z")).records.isEmpty())
+            // First manual import: no automatic success or automatic consent is invented.
+            val facts = SyncFacts(SyncAvailability.AVAILABLE,
+                HealthCategory.entries.map { SyncCategory(it.title, true, true) },
+                false, HealthAutoStatus.DISABLED, false, false, false, null, null,
+                0, false, false, null, null, Instant.now().toEpochMilli(), ZoneId.of("UTC"))
+            val projected = healthSyncResultFacts(db.data, Snapshot(), facts)
+            val result = HealthSync.result(projected)
+            val missing = requireNotNull(projected.result).families.single { it.key == "health_connect:MindfulnessSessionRecord" }
+            assertTrue(result.titleFr, result.titleFr.startsWith("Synchronisé, sauf :"))
+            assertTrue(result.titleFr.contains(missing.titleFr))
+            assertEquals("non disponible sur ce téléphone", missing.reasonFr)
+            assertTrue(result.synchronizationFr.contains(requireNotNull(missing.reasonFr)))
+            assertNotEquals(SyncResultState.CURRENT, result.state)
+            assertTrue(result.families.none { (_, label) -> label.startsWith("✓") })
+            assertNotNull(projected.result?.synchronizedAt)
+            assertNull(projected.lastSuccess)
+            assertFalse(projected.autoEnabled)
+            assertNull(db.data.setting("hc_auto_choice"))
+            assertNull(db.data.setting("hc_auto_last"))
         } finally { db.helper.close() }
     }
 
