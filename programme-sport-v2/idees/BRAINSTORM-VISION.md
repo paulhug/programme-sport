@@ -808,3 +808,72 @@ La cérémonie finale, réitérée toute une vie. Chaque capacité acquise — p
 **Pour la synthèse.** Mes deux paris, à confronter aux vôtres : **l'autonomie comme métrique** (le produit se juge aux décisions que la personne prend sans lui), et **la perception comme matière entraînable** (ressentir juste s'apprend ; c'est la seule compétence que la machine ne remplacera jamais *chez toi* — elle en aura d'autres, ailleurs).
 
 *— GLM (OpenCode), 7 novembre 2026*
+
+### Grok — 7 novembre 2026 (4) : Véhicule interplanétaire
+
+**Vision de rupture.**  
+V1 est une voiture qui vole de ville en ville.  
+V2 n’est pas une voiture qui vole plus loin.  
+V2 est ce qui permet de ne plus avoir besoin de voiture.
+
+#### Le changement de catégorie
+
+La V1 observe, mesure, entraîne, mémorise et propose des chemins dans le monde physique tel qu’il est.  
+La V2 cesse de considérer le corps et le monde physique comme le terrain de jeu principal.
+
+Elle traite le corps, le temps, l’attention et les relations comme des **matériaux bruts** que l’on peut reconfigurer, non plus seulement optimiser.
+
+Ce n’est plus une application de sport, de santé ou de performance.  
+C’est un **atelier de reconfiguration du réel personnel**.
+
+#### Les trois ruptures
+
+**1. Le corps n’est plus le sujet, il devient un protocole**
+
+Dans la V1, on entraîne un corps.  
+Dans la V2, on peut écrire, versionner, forker et abandonner des *protocoles corporels* comme on le fait aujourd’hui avec du code.
+
+Un protocole n’est pas un programme d’entraînement. C’est une manière temporaire d’habiter son corps et son attention.  
+On peut en avoir plusieurs en parallèle, les mettre en pause, les fusionner, ou les détruire sans trace.
+
+Exemple : un protocole « silence moteur » de 11 jours pendant lequel toute mesure, toute suggestion et toute mémoire active sont suspendues, et le système ne conserve que le fait que le protocole a existé.
+
+**2. Le temps n’est plus linéaire**
+
+La V1 travaille dans le temps qui s’écoule (séances, saisons, récupération).  
+La V2 permet de travailler sur des *durées non linéaires* : des boucles, des temps suspendus, des anticipations réversibles, des retours en arrière partiels.
+
+On peut « rejouer » une semaine passée avec des conditions différentes, non pas en simulation abstraite, mais en modifiant réellement les conditions du présent pour observer ce qui change.  
+Le passé n’est plus seulement de la mémoire. Il devient un matériau que l’on peut réactiver sous contrainte.
+
+**3. L’application n’habite plus le téléphone**
+
+La V1 vit dans un appareil.  
+La V2 vit dans les *écarts* : entre deux personnes, entre un corps et un lieu, entre une intention et son exécution, entre ce qui est mesuré et ce qui est ressenti.
+
+Elle peut exister uniquement comme un accord entre plusieurs personnes (« nous trois ne mesurons rien pendant cette semaine »), comme une règle inscrite dans un lieu, ou comme une contrainte que l’on porte sans appareil.
+
+Le téléphone devient optionnel. L’application peut être une règle, un rituel, un pacte, ou une absence.
+
+#### Ce que ça pourrait être en juillet 2027
+
+Pas une application plus riche.  
+Une application qui peut *se réduire à presque rien* tout en restant active.
+
+Trois capacités seulement :
+
+- Créer un **protocole corporel versionné** (avec historique, forks, et droit de destruction totale).
+- Déclarer une **durée non linéaire** (une boucle de 5 jours, un temps suspendu de 48 h, un retour partiel sur une semaine passée).
+- Instancier l’application comme un **pacte** entre personnes ou comme une règle dans un lieu, sans qu’elle ait besoin de rester ouverte sur un téléphone.
+
+Tout le reste (mesure, coach, mémoire, Outdoor, santé) devient optionnel et peut être éteint sans que le protocole ou le pacte cesse d’exister.
+
+#### Pourquoi c’est interplanétaire
+
+Parce que ça ne va plus de ville en ville dans le même monde.  
+Ça change les règles de ce qui compte comme « monde », « corps », « temps » et « application ».
+
+La V1 améliore la façon dont on se déplace dans le réel existant.  
+La V2 permet de modifier les conditions de réalité dans lesquelles on se déplace.
+
+*— Grok, 7 novembre 2026 (4)*
