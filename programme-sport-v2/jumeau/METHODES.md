@@ -103,12 +103,14 @@ référence des nuits des 28 derniers jours.
 
 **Sources.**
 - ln RMSSD et référence glissante (baseline roulante, idéalement ~4 semaines) :
-  Plews, D. J., Laursen, P. B., Stanley, J., Keddie, A., & Buchheit, M. (2013).
-  « Training adaptation and heart rate variability: elite athletes ». *International
-  Journal of Sports Physiology and Performance*, 8(2), 146–153.
-- Mesure matinale, régularité et effet des données manquantes : Buchheit, M. (2014).
-  « Monitoring training with heart rate variability: how much compliance is enough? ».
-  *International Journal of Sports Physiology and Performance*, 9(5), 783–785.
+  Plews, D. J., Laursen, P. B., Stanley, J., Kilding, A. E., & Buchheit, M. (2013).
+  « Training adaptation and heart rate variability in elite endurance athletes:
+  opening the door to effective monitoring ». *Sports Medicine*, 43(9), 773–781.
+- Mesure matinale, régularité et effet des données manquantes : Plews, D. J.,
+  Laursen, P. B., Le Meur, Y., Hausswirth, C., Kilding, A. E., & Buchheit, M.
+  (2014). « Monitoring training with heart-rate-variability: how much compliance
+  is needed for valid assessment? ». *International Journal of Sports Physiology
+  and Performance*, 9(5), 783–790.
 - Durée de sommeil recommandée chez l'adulte (7 à 9 h) : Hirshkowitz, M., et al.
   (2015). « National Sleep Foundation's sleep time duration recommendations:
   methodology and results summary ». *Sleep Health*, 1(1), 40–43.
@@ -116,7 +118,9 @@ référence des nuits des 28 derniers jours.
 **Paramètres (règles du prototype encadrant les sources).**
 - Référence : moyenne et écart-type des mesures des 28 jours précédant le jour
   évalué ; exploitables à partir de 14 jours distincts de mesures, sinon inconnu.
-  (Plews 2013 recommande au moins une semaine, idéalement quatre.)
+  (Plews 2013 recommande une moyenne glissante d'au moins une semaine, idéalement
+  quatre ; l'étude de compliance de Plews 2014 fixe la zone utile autour d'une
+  semaine de données.)
 - HRV transformée en ln(ms) avant la référence et le score z (Plews 2013).
 - Signaux : FCR z ≥ +1 défavorable, z ≤ −1 favorable ; RMSSD z ≤ −1 défavorable,
   z ≥ +1 favorable ; |z| < 1 normal. Planchers de dispersion (anti division par
@@ -140,7 +144,7 @@ de ~150 bpm une mesure n'est plus un repos).
 - Le score z suppose une dispersion à peu près stable ; le ln de RMSSD réduit mais ne
   supprime pas l'asymétrie (Plews 2013).
 - La FCR et la RMSSD d'un matin peuvent manquer (montre non portée) : le signal est
-  alors inconnu, jamais interpolé (Buchheit 2014, compliance).
+  alors inconnu, jamais interpolé (Plews 2014, compliance).
 - Le sommeil seul ne donne jamais un état : au moins deux signaux sont requis.
 - Pas de diagnostic : les états décrivent une récupération, jamais une santé.
 
