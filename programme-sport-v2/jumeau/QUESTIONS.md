@@ -14,3 +14,7 @@
 10. Une seule mesure santé le matin ne suffit pas pour un état du jour : il en faut au moins deux (une seule est citée sans conclure).
 11. Bornes d'admission : FCR 30–150 bpm, RMSSD 5–300 ms, sommeil 10 min–24 h, RPE 0–10, durée ≤ 24 h (hors bornes = écartée, jamais remplacée).
 12. La FC moyenne de séance est acceptée en entrée mais non utilisée par sRPE ; réservée à un futur TRIMP documenté.
+13. Pas d'adaptateur journal → moteur dans ce lot : le moteur définit ses entrées propres (branchement applicatif futur, PROMPT-GLM §3).
+14. Plusieurs nuits le même jour de réveil : la plus longue est retenue (la nuit principale).
+15. Plusieurs mesures Santé le même matin : moyenne des valeurs valides du jour.
+16. Le verdict « alléger » sur la charge (équilibre > +50 %) exige que la charge habituelle dépasse 50 UA : à plus faible volume, seule la différence en UA est publiée (Impellizzeri 2020).
