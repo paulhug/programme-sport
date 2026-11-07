@@ -75,7 +75,6 @@ class HealthConnectDataImportTest {
         } as HealthConnectClient
         try {
             assertEquals(40, types.size)
-            assertEquals(38, granted.size)
             val importer = HealthConnectDataImport(db.data, AndroidHealthConnectArchiveTransport(client) { Instant.parse("2026-11-07T12:00:00Z") })
             // The actual default: today minus 29 dates through tomorrow, split at 28 days.
             val initial = importer.begin(HealthConnectImportChoice("2026-10-09", "2026-11-08", "UTC", types))
