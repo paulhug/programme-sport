@@ -108,7 +108,7 @@ class OutdoorDepartureRetentionTest {
     @Test fun placeSearchCentersTheMapWithoutOpeningThePlannerOrChangingDeparture() {
         open(withPlanner=false) { url ->
             urls += url
-            if(url.contains("/geocodage/completion/")) """{"status":"OK","results":[{"x":5.3698,"y":43.2965,"fulltext":"Marseille","city":"Marseille","kind":"municipality","poiType":["commune"]}]}""" else "{}"
+            if(url.contains("/geocodage/completion/")) """{"status":"OK","results":[{"x":5.3698,"y":43.2965,"fulltext":"Marseille","city":"Marseille","country":"PositionOfInterest","kind":"commune","poiType":["commune"]}]}""" else "{}"
         }
         val before=compose.repositoryFixture {app.repo.backup().entries}
         compose.onNodeWithTag("outdoor-search").performClick()
@@ -137,7 +137,7 @@ class OutdoorDepartureRetentionTest {
     }
 
     @Test fun usingASearchedCommuneAsDepartureStillRequiresAManualPoint() {
-        open(withPlanner=false) { """{"status":"OK","results":[{"x":5.3698,"y":43.2965,"fulltext":"Marseille","city":"Marseille","kind":"municipality","poiType":["commune"]}]}""" }
+        open(withPlanner=false) { """{"status":"OK","results":[{"x":5.3698,"y":43.2965,"fulltext":"Marseille","city":"Marseille","country":"PositionOfInterest","kind":"commune","poiType":["commune"]}]}""" }
         val before=compose.repositoryFixture {app.repo.backup().entries}
         compose.onNodeWithTag("outdoor-search").performClick()
         compose.onNodeWithTag("outdoor-search-field").performTextInput("Marseille")
