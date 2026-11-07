@@ -1,6 +1,6 @@
 # Illustrations V2 — guides animés des exercices
 
-*Brief de Claude pour MiniMax (ou tout agent d'illustration). À suivre à la lettre.*
+*Brief de Claude pour MiniMax (ou tout agent d'illustration). **La mission complète et autonome est dans [`PROMPT-MINIMAX.md`](PROMPT-MINIMAX.md) : c'est elle qui fait foi.** Ce fichier en est le résumé.*
 
 ## Le but
 Donner un **guide animé** (positions clés de profil, consignes, erreurs types) aux exercices qui n'en ont pas. La V1 en compte 16. Environ 190 exercices n'ont qu'une fiche essentielle.
