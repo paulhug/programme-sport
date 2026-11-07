@@ -98,31 +98,40 @@ class MapLibreTransportTest {
     }
 
     @Test fun aRenewedSdkTileIdentityKeepsItsOwnerAndSendsOnlyTheCanonicalUrl() {
-        val owner=GuardedMapResources.openView().also {it.setOnline(true)}
-        val canonical=MapLayer.IGN.url(8505,5831,14)
+        val owner=GuardedMapResources.openView()
+        val canonicalUrls=listOf(MapLayer.IGN.url(8505,5831,14),
+            "https://tiles.openfreemap.org/planet/latest/4/8/5.pbf")
         val observed=java.util.concurrent.CopyOnWriteArrayList<String>()
         val request=GuardedTileRequest(fetch={url,_,_->
             observed += url
             MapTileResponse(304,ByteArray(0),etag="synthetic",cacheControl="no-store")
         })
-        val routed=owner.tileUrl(canonical)
+        fun response(sdkUrl:String):Int {
+            val done=CountDownLatch(1)
+            val status=AtomicInteger()
+            request.executeRequest(object:HttpResponder {
+                override fun onResponse(code:Int,e:String,m:String,c:String,x:String,r:String,rate:String,body:ByteArray) {
+                    status.set(code);done.countDown()
+                }
+                override fun handleFailure(type:Int,message:String) {done.countDown()}
+            },0,sdkUrl,"","","",false)
+            assertTrue("The same owner's SDK resource must finish",done.await(5,TimeUnit.SECONDS))
+            return status.get()
+        }
         try {
-            val identities=listOf("0".repeat(32),"1".repeat(32)).map { "$routed&__ps_map_epoch=$it" }
-            assertNotEquals("The SDK must see a different tileset identity",identities[0],identities[1])
-            identities.forEach { sdkUrl ->
-                val done=CountDownLatch(1)
-                val status=AtomicInteger()
-                request.executeRequest(object:HttpResponder {
-                    override fun onResponse(code:Int,e:String,m:String,c:String,x:String,r:String,rate:String,body:ByteArray) {
-                        status.set(code);done.countDown()
-                    }
-                    override fun handleFailure(type:Int,message:String) {done.countDown()}
-                },0,sdkUrl,"","","",false)
-                assertTrue("The same owner's refreshed SDK resource must finish",done.await(5,TimeUnit.SECONDS))
-                assertEquals("An authorised SDK epoch must reach the canonical transport",304,status.get())
-                assertEquals(GuardedMapResources.resource(routed)?.first,GuardedMapResources.resource(sdkUrl)?.first)
+            canonicalUrls.forEachIndexed { index, canonical ->
+                owner.setOnline(false)
+                val refusedIdentity=owner.tileUrl(canonical)
+                assertEquals(0,response(refusedIdentity))
+                assertEquals(index,observed.size)
+                val ownerBefore=GuardedMapResources.resource(refusedIdentity)?.first
+                owner.setOnline(true)
+                val admittedIdentity=owner.tileUrl(canonical)
+                assertNotEquals("Consent must invalidate the SDK's refused tileset identity",refusedIdentity,admittedIdentity)
+                assertEquals("The map owner must remain the same",ownerBefore,GuardedMapResources.resource(admittedIdentity)?.first)
+                assertEquals("The renewed identity must reach canonical transport",304,response(admittedIdentity))
             }
-            assertEquals(listOf(canonical,canonical),observed)
+            assertEquals(canonicalUrls,observed)
             assertTrue("No routing metadata may reach HTTP",observed.none { "__ps_" in it })
         } finally {request.cancelRequest();owner.close()}
     }
