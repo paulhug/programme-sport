@@ -353,8 +353,7 @@ internal class HealthDashboardProjectionStore(private val db:SupportSQLiteDataba
             e.seeds.map {HealthMetricExplorer.sourceLabel(it.raw)}.distinct(),e.seeds.map {it.raw.key}.distinct().size,
             e.canonicalMetrics.filter {it.conflicting}.map {it.metric},e.confidence==ContextConfidence.PERSONAL_DECISION,e.sourceRevisions.firstOrNull(),e.identityReference,
             own.firstOrNull {it.metric=="sleep_duration" && it.unit=="s"}?.value,own.firstOrNull {it.metric=="sleep_duration"}?.source,
-            own.firstOrNull {it.metric=="sleep_score"}?.value,if(sleep)HealthSleepSummaries.episode(e) else null,
-            e.seeds.map {it.raw.key.provider}.toSet())
+            own.firstOrNull {it.metric=="sleep_score"}?.value,if(sleep)HealthSleepSummaries.episode(e) else null)
     }
     private fun refusedRecord(record:VersionedHealthRecord,failure:RuntimeException):ByteArray {
         if(failure is java.util.concurrent.CancellationException)throw failure

@@ -68,6 +68,14 @@ internal object HealthReading2027 {
         return known?.takeIf { withContext(Dispatchers.IO) {data.dashboardProjectionGeneration()}==it.generation }
     }
 
+    /** Independent of raw projection readiness: no archive decode or SDK access on entry. */
+    suspend fun dailyTotals(data:HealthDataStore,from:LocalDate,through:LocalDate,zone:ZoneId):HealthConnectDailyRead = withContext(Dispatchers.IO) {
+        require(java.time.temporal.ChronoUnit.DAYS.between(from,through) in 0 until HOME_DAYS)
+        val totals=data.healthConnectDailyTotals(from,through.plusDays(1),zone)
+        HealthConnectDailyRead(totals,totals.isNotEmpty() || data.sourceBounds(HealthImportSource.HEALTH_CONNECT)!=null ||
+            data.pendingImports(HealthImportSource.HEALTH_CONNECT).isNotEmpty())
+    }
+
     /** The first home image may contain complete published days while another day is
      * unavailable. Strict getters and their refusals remain unchanged; no archive is opened. */
     private suspend fun publishedHomeProjection(data:HealthDataStore,from:LocalDate,through:LocalDate,zone:ZoneId):HealthDashboardProjection? {
@@ -130,8 +138,8 @@ internal object HealthReading2027 {
                 HealthEpisode(event.id,event.kind,event.title,event.start,event.end,ContextConfidence.UNKNOWN,
                     emptyList(),emptyList(),listOfNotNull(event.evidenceRevision),"")
             }
-            HealthUniverseRead(from,through,known.values,overviews,nights,activities,fine,!known.complete,
-                known.intervalObservations,if(known.complete)HealthMetricRange(from.atStartOfDay(zone).toInstant(),through.plusDays(1).atStartOfDay(zone).toInstant()) else null,known.exclusions)
+            HealthUniverseRead(from,through,known.values.filterNot(HealthConnectDailyPresentation::rawCumulative),overviews,nights,activities,fine,!known.complete,
+                known.intervalObservations.filterNot(HealthConnectDailyPresentation::rawCumulative),if(known.complete)HealthMetricRange(from.atStartOfDay(zone).toInstant(),through.plusDays(1).atStartOfDay(zone).toInstant()) else null,known.exclusions)
         }
     }
 
@@ -456,4 +464,38 @@ internal data class HealthSearchRead(val series:List<HealthSearchSeries>,val des
 internal data class FamilySeriesDoor(val key: SeriesKey, val sourceFr: String, val scalarCount: Long?,
     val latestAt: Instant?, val latestValue: BigDecimal?, val latestUnit: String?, val excluded: Int?) {
     override fun toString() = "FamilySeriesDoor(REDACTED)"
+}
+
+/** Persisted provider aggregates are display facts, never fabricated original revisions. */
+internal data class HealthConnectDailyRead(val totals:List<HealthConnectDailyTotal>,val knownSource:Boolean) {
+    override fun toString()="HealthConnectDailyRead(REDACTED)"
+}
+internal object HealthConnectDailyPresentation {
+    val types=listOf("StepsRecord","DistanceRecord","ActiveCaloriesBurnedRecord","TotalCaloriesBurnedRecord")
+    private val rawMetrics=setOf("steps","distance","active_energy","total_energy")
+    fun rawCumulative(value:HealthDashboardValue):Boolean {
+        if(value.metric !in rawMetrics)return false
+        return value.recordKey?.let {it.provider=="health_connect" && it.type in types} ?: run {
+            val source=try {kotlinx.serialization.json.Json.parseToJsonElement(value.sourceKey) as? kotlinx.serialization.json.JsonArray}
+                catch(_:IllegalArgumentException) {null}
+            (source?.firstOrNull() as? kotlinx.serialization.json.JsonPrimitive)?.content=="health_connect"
+        }
+    }
+    fun labels(totals:List<HealthConnectDailyTotal>,day:LocalDate,zone:ZoneId):List<Pair<String,String>> {
+        val own=totals.filter {it.day==day.toString() && it.zone==zone.id}.groupBy {it.type}
+        return types.map {type->
+            val row=own[type]?.maxByOrNull {Instant.parse(it.readAt)}
+            val value=row?.value?.takeIf {it.isFinite() && it>=0}
+            val label=when(type) {"StepsRecord"->"Pas";"DistanceRecord"->"Distance";"ActiveCaloriesBurnedRecord"->"Énergie active";else->"Énergie totale"}
+            val expected=when(type) {"StepsRecord"->"count";"DistanceRecord"->"m";else->"kcal"}
+            val text=if(value==null || row?.unit!=expected)"Non reçu" else {
+                val number=java.text.NumberFormat.getNumberInstance(java.util.Locale.FRENCH).apply {
+                    maximumFractionDigits=if(type=="DistanceRecord")2 else 0
+                    minimumFractionDigits=0
+                }.format(if(type=="DistanceRecord")value/1000.0 else value)
+                number+when(type) {"StepsRecord"->" pas";"DistanceRecord"->" km";else->" kcal"}
+            }
+            label to text
+        }
+    }
 }

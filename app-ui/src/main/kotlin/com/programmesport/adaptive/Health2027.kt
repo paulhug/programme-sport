@@ -814,6 +814,7 @@ private fun SanteHome(env: SanteEnv, openProgress: (() -> Unit)? = null) {
             })
         }
         SanteRefreshStatus(state)
+        SanteHcDailyTotals(env,from,env.today)
         // Brief daté, au rythme de la journée (WC-G46-HEALTH-01) : lu dans la scène d'accueil, rien de recalculé.
         val brief = remember(s, env.now.hour, env.training) {
             s?.let { com.programmesport.experience.health.HealthBrief.scene(it, env.training, env.now, env.zone) }
@@ -1105,6 +1106,45 @@ private fun SanteSearch(env: SanteEnv, query: String) {
 
 private val SANTE_FAMILY_PERIODS = listOf(HealthPeriod.WEEK, HealthPeriod.MONTH, HealthPeriod.QUARTER)
 
+
+/** The provider's local-day aggregate has no raw record/revision or correction gesture. */
+@Composable
+private fun SanteHcDailyTotals(env:SanteEnv,from:LocalDate,through:LocalDate) {
+    var known by remember(env.data,env.presentationEpoch,from,through,env.zone) {mutableStateOf<HealthConnectDailyRead?>(null)}
+    var failed by remember(env.data,env.presentationEpoch,from,through,env.zone) {mutableStateOf(false)}
+    var selected by rememberSaveable(from.toString(),through.toString()) {mutableStateOf(through.toString())}
+    LaunchedEffect(env.data,env.presentationEpoch,from,through,env.zone,env.refresh) {
+        try {known=HealthReading2027.dailyTotals(env.data,from,through,env.zone);failed=false}
+        catch(cancelled:CancellationException) {throw cancelled}
+        catch(error:Throwable) {if(ScreenFailures.fatal(error))throw error;failed=true}
+    }
+    val read=known ?: return
+    if(!read.knownSource)return
+    val day=LocalDate.parse(selected).coerceIn(from,through)
+    val labels=remember(read,day,env.zone) {HealthConnectDailyPresentation.labels(read.totals,day,env.zone)}
+    val readAt=read.totals.filter {it.day==day.toString() && it.zone==env.zone.id}.maxOfOrNull {Instant.parse(it.readAt)}
+    Surface(Modifier.fillMaxWidth().testTag("health-hc-daily-totals"),shape=MaterialTheme.shapes.medium,tonalElevation=1.dp) {
+        Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {
+            Text("Totaux Health Connect",style=MaterialTheme.typography.titleSmall)
+            Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.SpaceBetween) {
+                TextButton({selected=day.minusDays(1).toString()},enabled=day>from,modifier=Modifier.testTag("health-hc-total-previous")) {Text("Précédent")}
+                Text(SANTE_DAY.format(day),Modifier.testTag("health-hc-total-day"))
+                TextButton({selected=day.plusDays(1).toString()},enabled=day<through,modifier=Modifier.testTag("health-hc-total-next")) {Text("Suivant")}
+            }
+            labels.forEachIndexed {index,(label,value)->
+                Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween) {
+                    Text(label,Modifier.weight(1f))
+                    Text(value,Modifier.testTag("health-hc-total-${HealthConnectDailyPresentation.types[index]}"),style=santeMono())
+                }
+            }
+            if(day==env.today)Text("Journée en cours · mise à jour à la prochaine synchronisation.",style=MaterialTheme.typography.bodySmall)
+            readAt?.let {Text("Lu le "+it.atZone(env.zone).format(DateTimeFormatter.ofPattern("d MMM à HH:mm",Locale.FRENCH)),style=MaterialTheme.typography.bodySmall)}
+            if(failed)Text("Lecture actuelle indisponible. Les totaux enregistrés sont conservés.",style=MaterialTheme.typography.bodySmall)
+            if(labels.all {it.second=="Non reçu"})Text("Total journalier non reçu pour cette date.",style=MaterialTheme.typography.bodySmall)
+        }
+    }
+}
+
 @Composable
 private fun SanteFamily(env: SanteEnv, place: HealthNav.Place.Family) {
     val period = place.period.takeIf { it in SANTE_FAMILY_PERIODS } ?: HealthPeriod.MONTH
@@ -1136,6 +1176,7 @@ private fun SanteFamily(env: SanteEnv, place: HealthNav.Place.Family) {
             { env.swap(place.copy(period = period, through = period.move(through, -1))) },
             { env.swap(place.copy(period = period, through = period.move(through, 1).takeIf { it < env.today })) })
         SanteRefreshStatus(state)
+        if(place.family==HealthFamily.ACTIVITY)SanteHcDailyTotals(env,maxOf(from,through.minusDays(HealthReading2027.HOME_DAYS-1)),through)
         when (state) {
             is SanteLoad.Pending -> SanteLoading(state.progressFr ?: "Lecture de la période…")
             SanteLoad.TooDense -> SanteFamilyDense(env, place.family, from, through, period) {

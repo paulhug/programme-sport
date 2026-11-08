@@ -17,12 +17,17 @@ internal data class HealthManualImportState(val phase:HealthManualImportPhase,va
 @Serializable private data class ManualHealthTicket(val token:String,val choice:HealthConnectImportChoice,
     val phase:HealthManualImportPhase,val step:Int=0,val runId:String?=null,
     val attempts:Map<String,Int> = emptyMap(),val selected:Set<String> = emptySet(),val reserved:Boolean=false,
-    val failedTypes:Set<String> = emptySet(),val finishedAt:String?=null,val retryAt:Long?=null) {
+    val failedTypes:Set<String> = emptySet(),val finishedAt:String?=null,val retryAt:Long?=null,
+    val dailyUntil:Map<String,String> = emptyMap(),val dailyFaults:Map<String,HealthImportFault> = emptyMap()) {
     val active get()=phase in setOf(HealthManualImportPhase.RUNNING,HealthManualImportPhase.RETRYING,HealthManualImportPhase.WAITING_FOREGROUND)
     init {
         require(token.matches(Regex("[a-f0-9]{32}")) && step>=0 && !choice.automatic)
         require(attempts.all {it.key in choice.types && it.value in 0..3})
         require(selected.all {it in choice.types} && failedTypes.all {it in choice.types})
+        require(dailyUntil.all {(type,day)->type in choice.types &&
+            java.time.LocalDate.parse(day)>=java.time.LocalDate.parse(choice.from) &&
+            java.time.LocalDate.parse(day)<=java.time.LocalDate.parse(choice.until)})
+        require(dailyFaults.keys.all {it in choice.types})
     }
 }
 
@@ -143,8 +148,13 @@ internal class HealthConnectDurableImport(private val data:HealthDataStore,
         if(owned.second.retryAt?.let {it>now().toEpochMilli()}==true) {
             schedule(token,step,owned.second.retryAt!!-now().toEpochMilli());return@withLock
         }
-        suspend fun runnable() {
+        val executingJob=currentCoroutineContext()[Job]
+        fun active() {
+            executingJob?.ensureActive()
             current(token,step)
+        }
+        suspend fun runnable() {
+            active()
             when(access(owned.second.choice.types.toSet())) {
                 HealthManualAccess.AVAILABLE->Unit
                 HealthManualAccess.FOREGROUND_ONLY->throw Waiting()
@@ -152,6 +162,10 @@ internal class HealthConnectDurableImport(private val data:HealthDataStore,
             }
         }
         val guarded=object:HealthConnectArchiveTransport by transport {
+            override suspend fun dailyTotals(type:String,from:java.time.LocalDate,until:java.time.LocalDate,
+                zone:java.time.ZoneId):List<HealthConnectDailyTotal> {
+                runnable();return transport.dailyTotals(type,from,until,zone).also {runnable()}
+            }
             override suspend fun allowed(type:String):Boolean {runnable();return transport.allowed(type)}
             override suspend fun reserve(type:String):String {runnable();return transport.reserve(type).also {runnable()}}
             override suspend fun requireHistoryAccess(from:Instant) {runnable();transport.requireHistoryAccess(from);runnable()}
@@ -189,6 +203,46 @@ internal class HealthConnectDurableImport(private val data:HealthDataStore,
             }
             val activeRun=requireNotNull(run)
             val completed=withTimeoutOrNull(sliceMillis) {
+                // Start with the newest local day for all four selected families,
+                // then walk backwards in bounded windows. The exclusive upper day is
+                // checkpointed only after upsert, so crash replay never adds a total.
+                val dailyTypes=HealthConnectDailyAggregateReader.types.filter {
+                    it in owned.second.choice.types && it in owned.second.selected}
+                val failedThisPass=mutableSetOf<String>()
+                if(guarded.supportsDailyTotals)while(true) {
+                    var progressed=false
+                    for(type in dailyTypes.filterNot {it in failedThisPass}) {
+                        try {
+                            val first=java.time.LocalDate.parse(owned.second.choice.from)
+                            val until=java.time.LocalDate.parse(owned.second.dailyUntil[type] ?: owned.second.choice.until)
+                            if(until<=first)continue
+                            val from=maxOf(first,until.minusDays(if(type in owned.second.dailyUntil)28 else 1))
+                            val zone=java.time.ZoneId.of(owned.second.choice.zone)
+                            runnable()
+                            val rows=guarded.dailyTotals(type,from,until,zone)
+                            runnable()
+                            require(rows.size==java.time.temporal.ChronoUnit.DAYS.between(from,until).toInt() &&
+                                rows.map {it.day}.distinct().size==rows.size && rows.all {
+                                    it.type==type && it.zone==zone.id && java.time.LocalDate.parse(it.day)>=from && java.time.LocalDate.parse(it.day)<until
+                                }) {"HEALTH_DAILY_RESPONSE_MISMATCH"}
+                            if(!guarded.allowed(type))throw HealthImportFailure(HealthImportFault(
+                                HealthImportCode.HEALTH_CONNECT_PERMISSION_REQUIRED,HealthImportStage.PERMISSION,
+                                HealthFailureReason.PERMISSION_ABSENT,HealthTaskResult.MISSING_PERMISSION))
+                            guarded.requireHistoryAccess(from.atStartOfDay(zone).toInstant())
+                            val owner=currentCoroutineContext()
+                            owner.ensureActive()
+                            withContext(Dispatchers.IO) {data.putHealthConnectDailyTotals(rows,owned.first,checkActive=::active)}
+                            owned=change(owned,owned.second.copy(dailyUntil=owned.second.dailyUntil+(type to from.toString()),
+                                dailyFaults=owned.second.dailyFaults-type))
+                            progressed=true
+                        } catch(error:HealthImportFailure) {
+                            if(error.fault.stopImport || error.fault.result==HealthTaskResult.LOCAL_ERROR)throw error
+                            owned=change(owned,owned.second.copy(dailyFaults=owned.second.dailyFaults+(type to error.fault)))
+                            failedThisPass.add(type)
+                        }
+                    }
+                    if(!progressed)break
+                }
                 // Compact only untouched legacy descriptors under the import gate and ticket CAS.
                 val prepared=importer.compactLegacyPending(activeRun.id,owned.first)
                 // Adoption and commits share the same bounded worker slice as SDK collection.
@@ -205,18 +259,27 @@ internal class HealthConnectDurableImport(private val data:HealthDataStore,
             }
             val failures=completed.tasks.filter {it.failed}.groupBy {it.spec["type"]?.jsonPrimitive?.content}
                 .filterKeys {it!=null}.mapKeys {requireNotNull(it.key)}
-            val retry=failures.filter { (type,tasks)->
+            val aggregateFailures=owned.second.dailyFaults
+            val retryRaw=failures.filter { (type,tasks)->
                 (owned.second.attempts[type] ?: 0)<3 && tasks.any {it.result==HealthTaskResult.SOURCE_ERROR &&
                     it.diagnostic?.fault?.stage in setOf(HealthImportStage.SDK_READ,HealthImportStage.REQUEST) && it.diagnostic?.fault?.reason !in
                     setOf(HealthFailureReason.SDK_UNSUPPORTED_OPERATION,HealthFailureReason.SDK_UNAVAILABLE,HealthFailureReason.INVALID_ARGUMENT)}
             }.keys
+            val retryDaily=aggregateFailures.filter {(type,fault)->
+                (owned.second.attempts[type] ?: 0)<3 && fault.result==HealthTaskResult.SOURCE_ERROR &&
+                    fault.stage in setOf(HealthImportStage.SDK_READ,HealthImportStage.REQUEST) && fault.reason !in
+                    setOf(HealthFailureReason.SDK_UNSUPPORTED_OPERATION,HealthFailureReason.SDK_UNAVAILABLE,HealthFailureReason.INVALID_ARGUMENT,
+                        HealthFailureReason.SDK_ACCESS_CONTROL,HealthFailureReason.PERMISSION_ABSENT,HealthFailureReason.PERMISSION_REVOKED)
+            }.keys
+            val retry=retryRaw+retryDaily
+            val failedTypes=failures.keys+aggregateFailures.keys
             if(retry.isNotEmpty()) {
                 val delay=if(retry.maxOf {owned.second.attempts[it] ?: 0}<=1)30_000L else 60_000L
                 owned=change(owned,owned.second.copy(step=step+1,phase=HealthManualImportPhase.RETRYING,
-                    selected=retry,reserved=false,failedTypes=failures.keys,retryAt=now().toEpochMilli()+delay))
+                    selected=retry,reserved=false,failedTypes=failedTypes,retryAt=now().toEpochMilli()+delay))
                 schedule(token,owned.second.step,delay)
-            } else change(owned,owned.second.copy(phase=if(failures.isEmpty())HealthManualImportPhase.SUCCEEDED else HealthManualImportPhase.FAILED,
-                failedTypes=failures.keys,finishedAt=now().toString(),reserved=false,retryAt=null))
+            } else change(owned,owned.second.copy(phase=if(failedTypes.isEmpty())HealthManualImportPhase.SUCCEEDED else HealthManualImportPhase.FAILED,
+                failedTypes=failedTypes,finishedAt=now().toString(),reserved=false,retryAt=null))
         } catch(_:Retired) {Unit}
         catch(_:Waiting) {
             try {change(owned,owned.second.copy(phase=HealthManualImportPhase.WAITING_FOREGROUND,retryAt=null))} catch(_:Retired) {}

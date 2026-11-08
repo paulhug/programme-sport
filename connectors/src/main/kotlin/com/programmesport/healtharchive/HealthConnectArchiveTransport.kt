@@ -22,6 +22,10 @@ data class HealthConnectSourceChanges(val changes: List<HealthConnectSourceChang
     override fun toString()="HealthConnectSourceChanges(REDACTED)"
 }
 interface HealthConnectArchiveTransport {
+    val supportsDailyTotals:Boolean get()=false
+    suspend fun dailyTotals(type:String,from:java.time.LocalDate,until:java.time.LocalDate,
+        zone:java.time.ZoneId):List<HealthConnectDailyTotal> = throw UnsupportedOperationException()
+
     suspend fun allowed(type: String): Boolean
     /** Rechecked at publication as well as before/after a historical provider response. */
     suspend fun requireHistoryAccess(from: Instant) {}
@@ -33,6 +37,9 @@ interface HealthConnectArchiveTransport {
 /** READ only. No route requested, no writes, no LLM, no hidden network client. */
 class AndroidHealthConnectArchiveTransport(private val client: HealthConnectClient,
     private val now: ()->Instant = Instant::now): HealthConnectArchiveTransport {
+    override val supportsDailyTotals:Boolean get()=true
+    override suspend fun dailyTotals(type:String,from:java.time.LocalDate,until:java.time.LocalDate,
+        zone:java.time.ZoneId):List<HealthConnectDailyTotal> = HealthConnectDailyAggregateReader(client,now).read(type,from,until,zone)
     companion object {
         val types: Map<String,KClass<out Record>> = HealthConnectArchiveMapping.supported.associateBy { requireNotNull(it.simpleName) }
         fun permission(type: String)=HealthPermission.getReadPermission(requireNotNull(types[type]))
