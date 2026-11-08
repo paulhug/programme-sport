@@ -17,11 +17,13 @@ PACKAGE = 'com.programmesport.adaptive.preview'
 CERT = 'df0def04a5dc26aa71382b314f60616964ee7f9a99f2d58a799b13f6e0b4f74f'
 EAA = 'eaa99df1581ff53c330272ed6ce73743764cc882'
 LEGACY_SUBSTITUTE = '3db6a509198ddea989389c81756fdb3413b28d0f'
-SEED = Path('/tmp/ProgrammeSport-SYNTHETIC-HEALTH-v1.pshealth')
+SEED = Path(__file__).resolve().parent/'fixtures/SYNTHETIC-HEALTH-v1.pshealth'
+SEED_SHA256 = '6209c6f2901b6f9821de0d024847e42f14f2dab0f1073ba4fa4074a316a9e6a7'
 PHRASE = 'SYNTHETIC health recovery phrase'
 PIN = '246813'  # Disposable CI AVD only; never supplied by a phone owner.
 JOURNAL = 'ProgrammeSport-SYNTHETIC-OLD-JOURNAL.psbackup'
 HEALTH = 'ProgrammeSport-SYNTHETIC-OLD-HEALTH.pshealth'
+CURRENT = 'ProgrammeSport-SYNTHETIC-CURRENT.psbackup'
 DOWNLOAD = '/sdcard/Download/'
 
 
@@ -218,7 +220,7 @@ class PreviewBackupCompat:
         self._guard()
         if old_source not in (EAA, LEGACY_SUBSTITUTE):
             raise ValueError('explicit admitted old-source text profile required')
-        if SEED.is_symlink() or not SEED.is_file() or not 60 < SEED.stat().st_size < 2_000_000:
+        if SEED.is_symlink() or not SEED.is_file() or SEED.stat().st_size != 1466 or _hash(SEED) != SEED_SHA256:
             raise ValueError('qualified single-record synthetic seed required')
         with SEED.open('rb') as stream:
             if stream.read(9) != b'PSHPARTS\x01':
@@ -285,6 +287,20 @@ class PreviewBackupCompat:
             self._pattern('Restauration terminée')
             if self.device('shell', 'sha256sum', DOWNLOAD+name).split()[0] != before:
                 raise ValueError('restoration changed the selected synthetic backup')
-        self._restart()  # Persistence, not a duplicate import or a destructive reset.
+        self._restart()
+        # Export the current stores after a real restart, then inspect without committing.
+        # Reopening only the two old files would not prove persistence or absence of duplicates.
+        self.device('shell', 'test', '!', '-e', DOWNLOAD+CURRENT)
+        self._tap('Paramètres', desc=True, scroll=False)
+        self._tap('Sauvegarde et restauration')
+        self._tap('Créer une sauvegarde')  # Default BOTH; never the advanced separate exports.
+        self._password(True); self._save(CURRENT); self._authenticate()
+        self._pattern('Sauvegarde créée et vérifiée')
+        self._pull(CURRENT, b'PSBUNDLE\x01')
+        self._tap('Restaurer une sauvegarde'); self._pick(CURRENT); self._password(False)
+        self._pattern('Cette sauvegarde contient le journal et les données Santé')
+        self._pattern(rf'Journal\s*:\s*{self.old["journal_entries"]} événement')
+        self._pattern(r'Santé\s*:\s*1 versions?')
+        self._tap('Annuler la préparation')  # No third restoration and no new native proof.
         return {'legacy_files_restored_through_one_entry': 2, 'source_files_unchanged': True,
                 'historical_identity': self.old['historical_identity']}
