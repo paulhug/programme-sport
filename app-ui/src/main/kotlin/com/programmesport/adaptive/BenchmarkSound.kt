@@ -117,7 +117,7 @@ fun BenchmarkSoundOption(enabled: Boolean, change: (Boolean) -> Unit) {
     )
     if (enabled) {
         Text(
-            "Volume multimédia du téléphone. Vérifiez l’écoute avant de partir ; les sons nécessitent cet écran ouvert et s’arrêtent en arrière-plan. Ce ne sont pas des signaux officiels de navette."
+            "Volume multimédia du téléphone. Vérifie l’écoute avant de partir ; les sons nécessitent cet écran ouvert et s’arrêtent en arrière-plan. Ce ne sont pas des signaux officiels de navette."
         )
         Secondary("Essayer le son") { unavailable = !player.play(end = true) }
         Text(

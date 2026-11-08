@@ -56,7 +56,7 @@ internal fun healthViewLimit(t:Throwable)=t.message in setOf("HEALTH_VIEW_LIMIT"
         TextButton(enabled=!busy,onClick={change(window.move(-1,zone))}) { Text("Période précédente") }
         TextButton(enabled=!busy,onClick={change(window.move(1,zone))}) { Text("Période suivante") }
     }
-    if(limited)Text("Cette fenêtre dépasse la capacité d’affichage. Choisissez 1 h ou 15 min, puis avancez dans la journée. Aucun total partiel n’est présenté ; toutes les sources restent conservées.",color=MaterialTheme.colorScheme.error)
+    if(limited)Text("Cette fenêtre dépasse la capacité d’affichage. Choisis 1 h ou 15 min, puis avance dans la journée. Aucun total partiel n’est présenté ; toutes les sources restent conservées.",color=MaterialTheme.colorScheme.error)
 }
 
 /** The dialog remains navigable when a detail window exceeds its budget. */

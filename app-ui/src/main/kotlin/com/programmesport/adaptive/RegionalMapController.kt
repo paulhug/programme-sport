@@ -28,14 +28,14 @@ internal object RegionalMapFiles {
             // Android SELinux refuses hard links even within app data. Rename the sole
             // verified payload; the store resolves its digest through the existing manifest.
             if(opened.file!=target) {
-                require(RegionalMapStore.sha256(opened.file)==opened.card.sha256) {"L’archive a changé pendant son ouverture. Réessayez."}
+                require(RegionalMapStore.sha256(opened.file)==opened.card.sha256) {"L’archive a changé pendant son ouverture. Réessaie."}
                 try {
                     Files.move(opened.file.toPath(),target.toPath(),java.nio.file.StandardCopyOption.ATOMIC_MOVE)
                 } catch(_:java.nio.file.AtomicMoveNotSupportedException) {
                     check(opened.file.renameTo(target)) {"La région n’a pas pu être ouverte ; son archive est conservée."}
                 }
             }
-            require(RegionalMapStore.sha256(target)==opened.card.sha256) {"L’archive a changé pendant son ouverture. Réessayez."}
+            require(RegionalMapStore.sha256(target)==opened.card.sha256) {"L’archive a changé pendant son ouverture. Réessaie."}
             directory.listFiles().orEmpty().filter {it.name.startsWith(".render-") && it!=target}.forEach {it.delete()}
             File(context.cacheDir,"regional-render").deleteRecursively()
         }
@@ -80,7 +80,7 @@ private object RegionalMapPublicFailure {
     )
 
     fun message(failure:Throwable):String = when(failure) {
-        is SecurityException -> "Accès au document refusé. Choisissez-le à nouveau."
+        is SecurityException -> "Accès au document refusé. Choisis-le à nouveau."
         is java.io.IOException -> "Lecture interrompue ; l'ancienne archive reste disponible."
         is IllegalArgumentException, is IllegalStateException ->
             failure.message?.takeIf {it.length<=220 && it in approvedBusinessMessages} ?: fallback
@@ -122,7 +122,7 @@ internal class RegionalMapController(context:Context,private val scope:Coroutine
             val (rows,opened)=withContext(Dispatchers.IO) {store.summaries() to selected?.let(store::open)?.let {RegionalMapFiles.renderCopy(context,it)}}
             if(mutable.value.selected==selected)mutable.value=mutable.value.copy(regions=rows,opened=opened,revision=mutable.value.revision+1)
         } catch(c:CancellationException) {throw c}
-          catch(t:Throwable) {if(ScreenFailures.fatal(t))throw t;mutable.value=mutable.value.copy(error="Les archives n’ont pas pu être vérifiées. Réessayez ; aucune région n’est déclarée prête.",message=null,opened=null)}
+          catch(t:Throwable) {if(ScreenFailures.fatal(t))throw t;mutable.value=mutable.value.copy(error="Les archives n’ont pas pu être vérifiées. Réessaie ; aucune région n’est déclarée prête.",message=null,opened=null)}
     }
     fun cancel() {if(!mutable.value.publishing)task?.cancel()}
     suspend fun stopAndJoin() {

@@ -74,11 +74,11 @@ fun TempoFields(exercise: String, value: String, change: (String) -> Unit) {
                     { text -> change(parts.toMutableList().apply { set(selected, text) }.joinToString(" / ")) },
                     keyboardType = KeyboardType.Decimal,
                 )
-                Text("Touchez une phase pour la modifier. Les autres valeurs restent conservées.", style = MaterialTheme.typography.bodySmall)
+                Text("Touche une phase pour la modifier. Les autres valeurs restent conservées.", style = MaterialTheme.typography.bodySmall)
             }
         }
         Empty(
-            "Renseignez les secondes de chaque phase. 0 = aucune pause. Ces durées ne sont pas le repos entre les séries."
+            "Indique les secondes de chaque phase. 0 = aucune pause. Ces durées ne sont pas le repos entre les séries."
         )
         Secondary("Utiliser une consigne de rythme") { change("Contrôlé") }
     } else {

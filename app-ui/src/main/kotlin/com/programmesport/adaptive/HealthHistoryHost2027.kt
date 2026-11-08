@@ -121,7 +121,7 @@ internal fun HealthHistoryHost2027(data: HealthDataStore, key: SeriesKey, bounds
         val evidence=try { withContext(Dispatchers.IO) { readHistoryReadingBinding(data,key,bounds,zone,clock()) } }
             catch(c:CancellationException) { throw c }
             catch(t:Throwable) { if(ScreenFailures.fatal(t))throw t
-                HealthHistoryReadingBinding(failureFr="La provenance du rattrapage n’a pas pu être lue. Réessayez ; aucune période n’est déclarée couverte.") }
+                HealthHistoryReadingBinding(failureFr="La provenance du rattrapage n’a pas pu être lue. Réessaie ; aucune période n’est déclarée couverte.") }
         withContext(Dispatchers.Main.immediate) { ensureActive();binding=evidence }
     }
     val displayedRead=if(read is HistoryRead.Reading) HistoryRead.Reading(scanned) else read

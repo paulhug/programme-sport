@@ -9,7 +9,7 @@ internal object WeeklyBudgetPersistence {
         data class Saved(val write: WeeklyBudgets.Write) : Outcome
         data class Refused(val reason: String) : Outcome
     }
-    const val FAILED = "Enregistrement impossible : les temps disponibles n'ont pas été confirmés. Réessayez."
+    const val FAILED = "Enregistrement impossible : les temps disponibles n'ont pas été confirmés. Réessaie."
     const val CHANGED_AGAIN = "Les réglages ont changé pendant l'enregistrement. Relisez les temps disponibles."
 
     suspend fun confirm(expected: WeeklyBudgets.State, minutes: Map<Int, Int>?,

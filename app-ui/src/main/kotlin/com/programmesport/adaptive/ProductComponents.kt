@@ -111,7 +111,7 @@ internal data class ProductChartPoint(val id: String, val label: String, val val
         Text("Min ${number(actual.minOf { it.value!! })}", style = MaterialTheme.typography.labelSmall)
         Text("Max ${number(high)} $unit", style = MaterialTheme.typography.labelSmall)
     }
-    Text(inspected?.let { "${it.label} · ${it.exact}" } ?: "Touchez un point pour sa valeur exacte · $unit",
+    Text(inspected?.let { "${it.label} · ${it.exact}" } ?: "Touche un point pour sa valeur exacte · $unit",
         style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("$tag-inspected"))
     Canvas(Modifier.fillMaxWidth().height(152.dp).testTag(tag)
         .semantics { contentDescription = "Graphique de ${actual.size} observations en $unit. ${TimeGaps.summaryFr(gaps)?.let { "$it " } ?: ""}Valeurs exactes dans le tableau." }

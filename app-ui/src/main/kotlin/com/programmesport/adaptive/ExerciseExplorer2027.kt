@@ -272,7 +272,7 @@ private fun ExplorerHost(kit: ExplorerKit) {
                 FilterChip(role in state.roles, { dispatch(ExplorerEvent.ToggleRole(role)) }, label = { Text(label) })
             }
         }
-        Text("Touchez une pastille, une articulation ou un muscle ; pincez pour zoomer, touchez deux fois pour revenir.",
+        Text("Touche une pastille, une articulation ou un muscle ; pince pour zoomer, touche deux fois pour revenir.",
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         // Légende des pastilles : mêmes cibles qu'au doigt, lisible en grands caractères et au lecteur d'écran.
         frame.value?.prepared?.scene?.markers?.takeIf { it.isNotEmpty() }?.let { markers ->
@@ -339,9 +339,9 @@ private fun seconds(s: Float): String = String.format(Locale.FRENCH, "%.1f", s).
 
 /** Display only: the admitted guide resources retain their reviewed bytes. */
 private fun guideDeliveryText(text: String): String = text
-    .replace("Hauteur que vous recevez à deux pieds sans collapsus. La box du croquis est illustrative.",
+    .replace("Hauteur où tu te réceptionnes à deux pieds sans t'affaisser. La box du croquis est illustrative.",
         "Une hauteur où tu peux atterrir sur les deux pieds sans t'effondrer. La boîte du croquis est illustrative.")
-    .replace("Vous pouvez lâcher la charge devant vous.", "Tu peux lâcher la charge devant toi.")
+    .replace("Tu peux lâcher la charge devant toi.", "Tu peux lâcher la charge devant toi.")
     .replace("Neutre, sans collapsus.", "Garde un alignement neutre, sans t’affaisser.")
 
 @Composable

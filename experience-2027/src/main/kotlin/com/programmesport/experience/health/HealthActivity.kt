@@ -104,7 +104,7 @@ class ActivityComposer(private val zone: ZoneId) {
             pace, e.calories?.let { "${it.setScale(0, RoundingMode.HALF_UP)} kcal" },
             e.sourcesFr.distinct().joinToString(" · ").ifEmpty { "Source non précisée" },
             when {
-                e.personal -> "Rapprochement confirmé par vous : ${e.observations} observations, une seule séance."
+                e.personal -> "Rapprochement confirmé par toi : ${e.observations} observations, une seule séance."
                 e.observations > 1 -> "Vue par ${e.observations} sources, comptée une fois."
                 else -> null
             }.let { merged ->

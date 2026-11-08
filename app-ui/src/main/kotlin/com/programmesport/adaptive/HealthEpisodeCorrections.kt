@@ -149,7 +149,7 @@ import kotlinx.coroutines.Dispatchers
         } }
     }
     val points=sorted
-    Text("Heure locale ($zone), valeur et unité lisibles (conversion exacte si nécessaire). Touchez une valeur pour vérifier son original. 25 observations par page ; aucun point retiré de l’archive.",style=MaterialTheme.typography.bodySmall)
+    Text("Heure locale ($zone), valeur et unité lisibles (conversion exacte si nécessaire). Touche une valeur pour vérifier son original. 25 observations par page ; aucun point retiré de l’archive.",style=MaterialTheme.typography.bodySmall)
     Row(Modifier.fillMaxWidth()) {
         TextButton(onClick={sort=if(sort=="TIME_ASC")"TIME_DESC" else "TIME_ASC";page=0},modifier=Modifier.weight(1f)) { Text("Heure ${if(sort=="TIME_ASC")"↑" else if(sort=="TIME_DESC")"↓" else ""}") }
         TextButton(onClick={sort=if(sort=="VALUE_ASC")"VALUE_DESC" else "VALUE_ASC";page=0},modifier=Modifier.weight(1f)) { Text("Valeur ${if(sort=="VALUE_ASC")"↑" else if(sort=="VALUE_DESC")"↓" else ""}") }

@@ -103,7 +103,7 @@ internal fun EditorialLibraryDialog(editorial: TodayEditorial, favorites: Set<St
 private fun emptyText(scope: LibraryScope, query: String) = when {
     query.isNotBlank() -> "Aucune phrase ne correspond à cette recherche."
     scope == LibraryScope.HISTORY -> "Les phrases montrées dans Aujourd'hui apparaîtront ici, avec leur date."
-    scope == LibraryScope.FAVORITES -> "Aucun favori pour l'instant. Touchez longuement une phrase, ou utilisez l'étoile de sa fiche."
+    scope == LibraryScope.FAVORITES -> "Aucun favori pour l'instant. Appuie longuement sur une phrase, ou utilise l'étoile de sa fiche."
     else -> "La bibliothèque est vide."
 }
 

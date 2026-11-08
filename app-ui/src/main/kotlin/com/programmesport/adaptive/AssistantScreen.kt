@@ -298,7 +298,7 @@ private fun AssistantScreenWithSwitch(
             AssistantActions.ASK -> send(action.target ?: action.label)
             AssistantActions.OPEN_ON_DEMAND -> {
                 val latest = history.lastOrNull { item -> item.actions.any { it.kind == AssistantActions.OPEN_ON_DEMAND } }
-                if (latest?.id != turn.id) vm.message.value = "Cette demande a été remplacée. Ouvrez la proposition la plus récente."
+                if (latest?.id != turn.id) vm.message.value = "Cette demande a été remplacée. Ouvre la proposition la plus récente."
                 else {
                     val decoded = AssistantOnDemand.decode(action.target)
                     if (decoded == null) vm.closeAssistantOnDemand()
@@ -1112,7 +1112,7 @@ private fun AlertsSheet(vm: AppModel, state: Snapshot, dismiss: () -> Unit, onCo
 private fun AssistantAlerts(vm: AppModel, state: Snapshot, onComplete: (Activity) -> Unit) {
     val conflicts = state.activities.filter { it.reviewState == ReviewState.TO_REVIEW }
     if (conflicts.isNotEmpty()) Panel("Conflits à arbitrer") {
-        Empty("Les valeurs ne sont jamais moyennées. Choisissez la mesure à conserver ; les observations brutes et leurs provenances restent enregistrées.")
+        Empty("Les valeurs ne sont jamais moyennées. Choisis la mesure à conserver ; les observations brutes et leurs provenances restent enregistrées.")
         conflicts.forEach { activity ->
             Text("${assistantSportLabel(activity.sport)} · ${date(activity.at)}", style = MaterialTheme.typography.titleSmall)
             for ((field, values) in activity.conflicts) {

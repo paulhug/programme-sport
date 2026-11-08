@@ -665,7 +665,7 @@ internal fun completeSketches(base: Map<String, ExerciseSketch>): Map<String, Ex
             flyTop,
             flyOpen,
             "Allongé au banc, bras rapprochés au-dessus du sternum.",
-            "Écarter les bras en arc, coudes souples ; ne pas descendre plus bas que votre contrôle.",
+            "Écarter les bras en arc, coudes souples ; ne pas descendre plus bas que ton contrôle.",
             "topbench|db",
             "Vue du dessus · bras vers le plafond raccourcis par la perspective",
         ),
@@ -719,7 +719,7 @@ internal fun completeSketches(base: Map<String, ExerciseSketch>): Map<String, Ex
                 otherElbow = p(68, 16),
                 otherHand = p(71, 3),
             ),
-            "Assis : paumes vers vous, haltères devant les épaules.",
+            "Assis : paumes vers toi, haltères devant les épaules.",
             "Ouvrir les bras en poussant ; rotation progressive, jamais forcée.",
             "frontseat|db",
             "Vue de face",
@@ -764,7 +764,7 @@ internal fun completeSketches(base: Map<String, ExerciseSketch>): Map<String, Ex
                 otherHand = p(89, 33),
             ),
             "Petites charges devant les cuisses.",
-            "Lever les bras devant vous, sans donner d’élan du dos.",
+            "Lever les bras devant toi, sans donner d’élan du dos.",
             "db",
         ),
     )
@@ -852,7 +852,7 @@ internal fun completeSketches(base: Map<String, ExerciseSketch>): Map<String, Ex
         drawings
             .getValue("chinup")
             .copy(
-                startText = "Paumes vers vous (supination), prise confortable.",
+                startText = "Paumes vers toi (supination), prise confortable.",
                 backdrop = "pullbar|supination",
             )
     drawings["neutral_pullup"] =
@@ -965,7 +965,7 @@ internal fun completeSketches(base: Map<String, ExerciseSketch>): Map<String, Ex
             dipTop,
             dipLow,
             "Appui bras allongés, épaules contrôlées.",
-            "Fléchir les coudes dans votre amplitude confortable.",
+            "Fléchir les coudes dans ton amplitude confortable.",
             "dipbars",
             "Vue de face",
         ),
@@ -1517,7 +1517,7 @@ internal fun completeSketches(base: Map<String, ExerciseSketch>): Map<String, Ex
             "Corde face au visage, appuis stables.",
             "Séparer les mains en tirant vers le haut du visage ; ne pas avancer la tête.",
             "facecable",
-            "Vue de face · poulie devant vous",
+            "Vue de face · poulie devant toi",
         ),
     )
     // Cardio sequences show pedal or handle position and not a generic standing person.

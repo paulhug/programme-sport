@@ -148,7 +148,7 @@ internal fun activityNeedsReview(activity: Activity) =
             }
         }
     }
-    Text("Touchez un sport pour son détail. La répartition compte les activités enregistrées, indépendamment de leur durée et de leur intensité.", style = MaterialTheme.typography.bodySmall)
+    Text("Touche un sport pour son détail. La répartition compte les activités enregistrées, indépendamment de leur durée et de leur intensité.", style = MaterialTheme.typography.bodySmall)
 }
 
 

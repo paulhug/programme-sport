@@ -1153,7 +1153,7 @@ fun SportApp(
     LaunchedEffect(staleAction) {
         if (staleAction) {
             vm.dismissActionDraft()
-            vm.message.value = "Le journal a changé. Ouvrez un nouvel aperçu avant de confirmer."
+            vm.message.value = "Le journal a changé. Ouvre un nouvel aperçu avant de confirmer."
         }
     }
     actionView?.takeUnless { staleAction }?.let { view ->
@@ -1935,7 +1935,7 @@ fun SportApp(
                     jsonExport.launch("programme-sport-${LocalDate.now()}.psbackup")
                 } catch (_: Exception) {
                     vm.cancelBackupExport()
-                    vm.message.value = "Le sélecteur de fichier n’a pas pu être ouvert. Réessayez."
+                    vm.message.value = "Le sélecteur de fichier n’a pas pu être ouvert. Réessaie."
                 } finally {
                     password.fill('\u0000')
                 }
@@ -2303,7 +2303,7 @@ fun ActualForm(
             )
         } catch (_: Exception) {
             error =
-                "Vérifiez le réalisé et les valeurs facultatives. Aucun champ vide n’est remplacé par une estimation."
+                "Vérifie le réalisé et les valeurs facultatives. Aucun champ vide n’est remplacé par une estimation."
         }
     }
 }
