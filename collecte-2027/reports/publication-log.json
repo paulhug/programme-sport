@@ -1,0 +1,8 @@
+{
+ "branche": "minimax/editorial-citations-5000-20261108",
+ "base": "paulhug/programme-sport @ claude/v1-tutoiement-20261108 (459ffc985761d785d5f8c2e920a87d899103316e)",
+ "fichiers_publies": 162,
+ "limite_envoi_connecteur": "~450 Ko par envoi ; les fichiers de provenance sont découpés en deux moitiés par lot",
+ "incident_connu": "Les pushes concurrents sur la même branche se sont écrasés (17 fichiers perdus) : la reprise s'est faite en série, puis l'arbre a été relu et chaque empreinte blob comparée au fichier local.",
+ "verification": "tools/verify_publication.py : relecture de l'arbre distant + comparaison SHA-1 blob"
+}
