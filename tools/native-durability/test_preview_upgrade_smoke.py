@@ -66,14 +66,31 @@ class UpgradeRequestTest(unittest.TestCase):
         subprocess = Mock()
         subprocess.Popen.return_value = process
         with tempfile.TemporaryDirectory() as directory:
-            sdk, out = Path('/synthetic/sdk'), Path(directory)
-            namespace = dict(subprocess=subprocess, sdk=sdk, out=out, env=shared_environment)
+            sdk, out = Path(directory) / 'sdk', Path(directory)
+            private = out / 'private'
+            avd_home = private / 'avd'
+            avd_home.mkdir(parents=True)
+            shared_environment['ANDROID_AVD_HOME'] = str(avd_home)
+            image = sdk / 'system-images/android-35/google_apis/x86_64/userdata.img'
+            image.parent.mkdir(parents=True)
+            image.write_bytes(b'synthetic source')
+            def create_avd(command, **kwargs):
+                name = command[command.index('-n') + 1]
+                fresh = avd_home / (name + '.avd')
+                fresh.mkdir()
+                (fresh / 'config.ini').write_text('disk.dataPartition.size=6G\n')
+            subprocess.run.side_effect = create_avd
+            namespace = dict(subprocess=subprocess, sdk=sdk, out=out, env=shared_environment,
+                             private=private, Path=Path,
+                             configure_fresh_avd=getattr(module, 'configure_fresh_avd', None))
             exec(compile(ast.Module(body=[boot], type_ignores=[]), module.__file__, 'exec'), namespace)
             for name, port in [('preview-upgrade', 5580), ('preview-first-consent', 5582),
                                ('preview-outdoor', 5584), ('preview-assistant', 5586)]:
                 actual, handle = namespace['boot'](name, port)
                 try:
                     self.assertIs(process, actual)
+                    self.assertEqual('disk.dataPartition.size=2G\n',
+                                     (avd_home / (name + '.avd/config.ini')).read_text())
                     args, kwargs = subprocess.Popen.call_args
                     self.assertEqual([str(sdk / 'emulator/emulator'), '-avd', name, '-port', str(port),
                                       '-no-window', '-no-audio', '-no-snapshot', '-no-boot-anim',
@@ -85,7 +102,70 @@ class UpgradeRequestTest(unittest.TestCase):
                     self.assertEqual('pixel_6', subprocess.run.call_args.args[0][-1])
                 finally:
                     handle.close()
+                prior_creates = subprocess.run.call_count
+                prior_launches = subprocess.Popen.call_count
+                with self.assertRaises(ValueError):
+                    namespace['boot'](name, port)
+                self.assertEqual(prior_creates, subprocess.run.call_count)
+                self.assertEqual(prior_launches, subprocess.Popen.call_count)
         self.assertEqual(300, inspect.signature(module.wait_for_authenticated_boot).parameters['seconds'].default)
+
+    def test_capacity_changes_only_a_fresh_private_avd_unique_setting(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            sdk, private = root / 'sdk', root / 'private'
+            image = sdk / 'system-images/android-35/google_apis/x86_64/userdata.img'
+            image.parent.mkdir(parents=True)
+            image.write_bytes(b'synthetic raw image')
+            avd = private / 'avd/preview-upgrade.avd'
+            avd.mkdir(parents=True)
+            config = avd / 'config.ini'
+            original = 'hw.ramSize=2048\ndisk.dataPartition.size=6G\nhw.gpu.enabled=yes\n'
+            config.write_text(original)
+            env = {'ANDROID_AVD_HOME': str(private / 'avd')}
+            module.configure_fresh_avd(sdk, private, env, 'preview-upgrade')
+            self.assertEqual(original.replace('size=6G', 'size=2G'), config.read_text())
+            for bad in ['hw.ramSize=2048\n', original + 'disk.dataPartition.size=8G\n']:
+                config.write_text(bad)
+                with self.assertRaises(ValueError):
+                    module.configure_fresh_avd(sdk, private, env, 'preview-upgrade')
+                self.assertEqual(bad, config.read_text())
+            config.write_text(original)
+            (avd / 'userdata-qemu.img').write_bytes(b'existing data')
+            with self.assertRaises(ValueError):
+                module.configure_fresh_avd(sdk, private, env, 'preview-upgrade')
+            self.assertEqual(original, config.read_text())
+            with self.assertRaises(ValueError):
+                module.configure_fresh_avd(sdk, private, {'ANDROID_AVD_HOME': str(root)}, 'preview-upgrade')
+            with self.assertRaises(ValueError):
+                module.configure_fresh_avd(sdk, private, env, '../outside')
+
+    def test_capacity_refuses_symlink_and_oversized_sparse_userdata(self):
+        import tempfile
+        import struct
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            sdk, private = root / 'sdk', root / 'private'
+            image = sdk / 'system-images/android-35/google_apis/x86_64/userdata.img'
+            image.parent.mkdir(parents=True)
+            # Android sparse header: logical size 3 GiB although the file is tiny.
+            image.write_bytes(struct.pack('<IHHHHIIII', 0xed26ff3a, 1, 0, 28, 12, 4096, 786432, 0, 0))
+            avd = private / 'avd/preview-upgrade.avd'
+            avd.mkdir(parents=True)
+            config = avd / 'config.ini'
+            config.write_text('disk.dataPartition.size=6G\n')
+            env = {'ANDROID_AVD_HOME': str(private / 'avd')}
+            with self.assertRaises(ValueError):
+                module.configure_fresh_avd(sdk, private, env, 'preview-upgrade')
+            image.write_bytes(b'valid raw source')
+            config.unlink()
+            target = root / 'untouched.ini'
+            target.write_text('disk.dataPartition.size=6G\n')
+            config.symlink_to(target)
+            with self.assertRaises(ValueError):
+                module.configure_fresh_avd(sdk, private, env, 'preview-upgrade')
+            self.assertEqual('disk.dataPartition.size=6G\n', target.read_text())
 
     def test_device_closure_accepts_consumers_explicit_timeouts(self):
         tree = ast.parse(Path(module.__file__).read_text())

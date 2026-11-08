@@ -246,6 +246,37 @@ def prepare_adb(sdk, private, run=None):
     return env
 
 
+def configure_fresh_avd(sdk, private, env, name):
+    """Bound only a newly created private CI profile, before any userdata exists."""
+    if name not in {'preview-upgrade', 'preview-first-consent', 'preview-outdoor', 'preview-assistant'}:
+        raise ValueError('known isolated CI AVD required')
+    home = private / 'avd'
+    if home.is_symlink() or home.resolve(strict=True) != Path(env['ANDROID_AVD_HOME']).resolve(strict=True):
+        raise ValueError('private AVD home required')
+    profile = home / (name + '.avd')
+    config = profile / 'config.ini'
+    if profile.is_symlink() or config.is_symlink() or not config.is_file():
+        raise ValueError('fresh private AVD configuration required')
+    if profile.resolve(strict=True).parent != home.resolve(strict=True) or any(profile.glob('userdata*')):
+        raise ValueError('existing userdata must never be resized')
+    image = sdk / 'system-images/android-35/google_apis/x86_64/userdata.img'
+    size = image.stat().st_size
+    with image.open('rb') as source:
+        header = source.read(28)
+    if header[:4] == bytes.fromhex('3aff26ed'):
+        if len(header) != 28 or int.from_bytes(header[4:6], 'little') != 1:
+            raise ValueError('unsupported sparse userdata image')
+        size = int.from_bytes(header[12:16], 'little') * int.from_bytes(header[16:20], 'little')
+    if not 0 < size <= 2 * 1024 ** 3:
+        raise ValueError('SDK userdata image exceeds the fresh 2 GiB partition')
+    text = config.read_text()
+    pattern = r'(?m)^disk\.dataPartition\.size\s*=[^\r\n]*$'
+    if len(re.findall(pattern, text)) != 1:
+        raise ValueError('one data partition size setting required')
+    # Android's own CI AVD templates use disk.dataPartition.size=2G.
+    config.write_text(re.sub(pattern, 'disk.dataPartition.size=2G', text))
+
+
 def wait_for_authenticated_boot(process, device, seconds=300, clock=None, pause=None):
     clock, pause = clock or time.monotonic, pause or time.sleep
     deadline = clock() + seconds
@@ -356,7 +387,11 @@ def main():
     report['d60_applicable'] = d60_applicable
     env = prepare_adb(sdk, private)
     def boot(name, port):
+        profile = Path(env['ANDROID_AVD_HOME']) / (name + '.avd')
+        if profile.exists() or profile.is_symlink() or profile.with_suffix('.ini').exists() or profile.with_suffix('.ini').is_symlink():
+            raise ValueError('refusing to recreate an existing AVD')
         subprocess.run([str(sdk / 'cmdline-tools/latest/bin/avdmanager'), 'create', 'avd', '-n', name, '-k', 'system-images;android-35;google_apis;x86_64', '-d', 'pixel_6'], input='no\n', text=True, check=True, env=env, capture_output=True)
+        configure_fresh_avd(sdk, private, env, name)
         handle = (out / (name + '-emulator.log')).open('wb')
         try:
             process = subprocess.Popen([str(sdk / 'emulator/emulator'), '-avd', name, '-port', str(port), '-no-window', '-no-audio', '-no-snapshot', '-no-boot-anim', '-cores', '2', '-gpu', 'swiftshader_indirect', '-feature', 'Vulkan', '-accel', 'on'], env=env, stdout=handle, stderr=subprocess.STDOUT)
