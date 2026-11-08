@@ -65,11 +65,12 @@ class NanoPreparationJourneyTest {
         compose.runOnIdle { assertEquals(0, downloads); wifi.value = true }
         compose.onNodeWithTag("nano-prepare").performClick()
         compose.onNodeWithTag("nano-progress").assertExists()
+        compose.onNodeWithTag("nano-availability").assertTextEquals("Installation en cours")
         compose.onNodeWithText("2 / 4 Mo reçus").assertExists()
         compose.runOnIdle { assertEquals(1, downloads); finish.complete(Unit) }
         compose.onNodeWithTag("nano-progress").assertDoesNotExist()
         compose.onNodeWithTag("nano-prepare").assertDoesNotExist()
-        compose.onNodeWithTag("nano-availability").assertTextEquals(NanoAssistant.Availability.AVAILABLE.textFr)
+        compose.onNodeWithTag("nano-availability").assertTextEquals("Disponible")
         compose.runOnIdle { assertEquals(0, generateCalls) }
     }
 }

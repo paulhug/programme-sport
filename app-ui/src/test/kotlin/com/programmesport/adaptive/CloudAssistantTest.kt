@@ -271,6 +271,8 @@ class CloudAssistantTest {
         assertEquals("Claude", AssistantResponderChoice.responderFr("LOCAL_MODEL", AnthropicProtocol.SONNET, "cloud:anthropic"))
         assertEquals("", AssistantResponderChoice.responderFr("LOCAL_MODEL", "gemini-nano-aicore", ""))
         assertEquals("Calcul local", AssistantResponderChoice.responderFr("DETERMINISTIC", "", ""))
+        assertEquals("Mistral", AssistantResponderChoice.responderFr("LOCAL_MODEL", "mistral-large-4", "cloud:mistral"))
+        assertEquals("Gemma 4", AssistantResponderChoice.responderFr("LOCAL_MODEL", "gemma4-e4b", "CPU"))
         assertTrue(AssistantResponderChoice.noteFr("AUTO", "NO_NETWORK", true, true, true).contains("connexion Internet validée"))
         assertTrue(AssistantResponderChoice.noteFr("CLAUDE", "ONLINE_READY", true, false, true).contains("sans clé"))
     }
@@ -291,8 +293,12 @@ class CloudAssistantTest {
     }
 
     @Test fun nanoNativeNameStillShowsNanoAndForcedOfflineNotesKeepTheActualCause() {
-        assertEquals("",
+        assertEquals("Gemini Nano",
             AssistantResponderChoice.responderFr("LOCAL_MODEL", "native-base-model", "AICore · native-base-model"))
+        assertEquals("Gemini Nano",
+            AssistantResponderChoice.responderFr("LOCAL_MODEL", "gemma4-e4b", "AICore · native-base-model"))
+        assertEquals("Gemini Nano",
+            AssistantResponderChoice.responderFr("LOCAL_MODEL", "native-base-model", "repli : réseau absent · AICore · native-base-model"))
         assertTrue(AssistantResponderChoice.noteFr("MISTRAL", "NO_NETWORK", true, true, true).contains("connexion Internet validée"))
         assertTrue(AssistantResponderChoice.noteFr("CLAUDE", "CEILINGS_REACHED", true, true, true).contains("plafond du mois"))
         assertTrue(AssistantResponderChoice.noteFr("PHONE", "OFF_SWITCH", true, true, true).contains("aucun repli vers Gemma"))
