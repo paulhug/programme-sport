@@ -68,6 +68,32 @@ class CoachJourneyTest {
             compose.onAllNodesWithText("Voir la séance complète").fetchSemanticsNodes().isNotEmpty()
         }
     }
+    @Test fun GoalSummaryKeepsTechnicalDetailsFoldedEvenForTheExpertInterface() {
+        setup()
+        val model=vm()
+        compose.repositoryFixture {model.repo.put("settings","preferences",Codec.json.encodeToString(model.state.value.settings.copy(interfaceLevel="expert")))}
+        settled {model.state.value.settings.interfaceLevel=="expert"}
+        val goals=model.state.value.goals
+        val activities=model.state.value.activities
+        compose.onNodeWithText("Traçabilité de l’analyse").assertDoesNotExist()
+        compose.onNodeWithText("Ce qui a changé depuis la dernière décision").assertDoesNotExist()
+        compose.onNodeWithTag("coach-goal-summary-run").assertTextContains("Mon 5 km",substring=true)
+            .assertTextContains("Cible",substring=true)
+        compose.awaitOrDump("the existing comparable-series reader has finished") {
+            compose.onAllNodesWithText("Repère non établi",substring=true).fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithTag("coach-details").performScrollTo().performClick()
+        compose.onNodeWithText("Traçabilité de l’analyse").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithTag("coach-goal-manage-run").assertExists()
+        compose.onNodeWithTag("coach-roadmap-run").assertExists()
+        compose.onNodeWithText("Ce qui a changé depuis la dernière décision").assertExists()
+        compose.onNodeWithTag("coach-details").performScrollTo().performClick()
+        compose.onNodeWithText("Traçabilité de l’analyse").assertDoesNotExist()
+        compose.onNodeWithText("Ce qui a changé depuis la dernière décision").assertDoesNotExist()
+        assertEquals(goals,model.state.value.goals)
+        assertEquals(activities,model.state.value.activities)
+    }
+
     @Test fun ExplicitPriorityChoiceOverridesTheProgramEvenWhenEqualToTheOldStoredValue() {
         setup();val vm=vm();val now=System.currentTimeMillis()
         val goal=vm.state.value.goals.single()
