@@ -2,7 +2,9 @@
 
 Branche exclusive : `minimax/editorial-citations-5000-20261108`
 Base : `paulhug/programme-sport`, `claude/v1-tutoiement-20261108` (SHA `459ffc985761d785d5f8c2e920a87d899103316e`)
-Journal de publication : `reports/publication-log.json`
+**SHA final de la branche : `3638a4e6223ac41f9554faba8c6e0dd1269c38a1`**
+Vérification : 163 fichiers sur la branche, 0 manquant, 0 en trop, **163/163 empreintes
+blob identiques aux fichiers locaux** (`tools/verify_publication.py`).
 
 ---
 
@@ -180,6 +182,22 @@ leur ingestion reste la décision d'un agent habilité.
   dialogue. Le vocabulaire du corpus sert à distinguer un nom propre d'un mot commun.
 - Droits : `PUBLIC_DOMAIN` seulement si l'auteur est mort depuis plus de 70 ans au
   1er janvier 2026 (912 sources sur 981) ; sinon `SHORT_EXCERPT` (≤ 45 mots).
+
+## 6 bis. Publication
+
+- Branche : `minimax/editorial-citations-5000-20261108`, créée depuis
+  `claude/v1-tutoiement-20261108` (`459ffc985761d785d5f8c2e920a87d899103316e`).
+- 163 fichiers, 36 Mo, un commit par envoi.
+- **Limite du connecteur mesurée : ~500 Ko par envoi** (500 Ko passe, 550 Ko échoue). Les
+  fichiers de provenance dépassant cette limite sont publiés en deux moitiés
+  (`lot-NNN.candidates.1.jsonl` / `.2.jsonl`) ; les outils les relisent par motif.
+- **Piège rencontré : les envois concurrents sur une même branche s'écrasent.** Trois
+  workers en parallèle ont perdu 17 fichiers (chaque `push_files` relit la branche et
+  repart de sa tête : le dernier commit écrase les autres). La reprise s'est faite en
+  série, puis l'arbre a été relu et chaque empreinte blob comparée au local.
+- La branche contient aussi des fichiers de calibrage (`collecte-2027/.calibrage-*.txt`)
+  et des morceaux d'index périmés issus de la première passe : ils ont été supprimés.
+- Aucune fusion, aucun force-push, aucun fichier hors `collecte-2027/` touché.
 
 ## 7. Reprise immédiate
 
