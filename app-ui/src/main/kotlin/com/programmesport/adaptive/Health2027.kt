@@ -607,7 +607,13 @@ private fun SanteNature(nature: ValueNature) {
 private fun SanteSourceSwitch(current: String?, others: List<Triple<SeriesKey, String, Int>>, open: (SeriesKey) -> Unit) {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            current?.let { FilterChip(true, {}, label = { Text(it) }, modifier = Modifier.semantics { contentDescription = "Source montrée : $it" }) }
+            current?.let { source ->
+                Surface(shape=MaterialTheme.shapes.small,color=MaterialTheme.colorScheme.secondaryContainer,
+                    contentColor=MaterialTheme.colorScheme.onSecondaryContainer,
+                    modifier=Modifier.semantics {contentDescription="Source montrée : $source"}) {
+                    Text(source,Modifier.padding(horizontal=8.dp,vertical=6.dp),style=MaterialTheme.typography.labelLarge)
+                }
+            }
             others.forEach { (k, source, count) ->
                 FilterChip(false, { open(k) }, label = { Text(source) }, modifier = Modifier.testTag("health-other-source")
                     .semantics { contentDescription = "Voir la même mesure chez $source, $count mesure${if (count > 1) "s" else ""} lues" })
