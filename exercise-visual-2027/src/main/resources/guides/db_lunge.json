@@ -1,0 +1,553 @@
+{
+  "schema": 1,
+  "exerciseId": "db_lunge",
+  "nameFr": "Fente arrière aux haltères",
+  "summaryFr": "Fente arrière aux haltères : un pas arrière, une descente verticale, le genou avant dans l'axe du pied, le buste presque droit. Cuisses et fessiers.",
+  "levelFr": "Intermédiaire",
+  "equipmentFr": [
+    "Deux haltères",
+    "Espace libre derrière et devant",
+    "Poids du corps — aucun lest inventé"
+  ],
+  "provenance": {
+    "kind": "SYNTHESIS_UNREVIEWED",
+    "noteFr": "Synthèse Programme Sport de repères d'entraînement usuels, non relue par un professionnel. La prescription de la séance (répétitions, tempo, repos, réserve) prime."
+  },
+  "setup": [
+    {
+      "id": "setup-step",
+      "topic": "PLACEMENT",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Un pas d'écart",
+      "detailFr": "Un pied devant, l'autre derrière, l'écart est celui d'une fente.",
+      "whyFr": "Trop court, la jambe avant ne travaille pas ; trop long, la balance est perdue.",
+      "anchor": "FOOT"
+    },
+    {
+      "id": "setup-feet",
+      "topic": "FEET",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Pied avant à plat",
+      "detailFr": "Tout le poids est réparti sur le pied avant, l'autre est sur la pointe.",
+      "whyFr": "Un appui sur le talon du pied arrière, c'est plus une fente.",
+      "anchor": "FOOT",
+      "check": {
+        "kind": "HEIGHT_ABOVE",
+        "at": 0.0,
+        "a": "HEEL",
+        "b": "FLOOR",
+        "min": -5,
+        "max": 45
+      }
+    },
+    {
+      "id": "setup-arms",
+      "topic": "HANDS",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Haltères le long du corps",
+      "detailFr": "Un haltère dans chaque main, bras le long du corps.",
+      "whyFr": "Des bras qui partent en avant soulagent la charge des jambes.",
+      "anchor": "HAND"
+    },
+    {
+      "id": "setup-grip",
+      "topic": "GRIP",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Poignets droits",
+      "detailFr": "Poignets dans l'axe, mains fermées.",
+      "whyFr": "Un poignet cassé fatigue l'avant-bras.",
+      "anchor": "WRIST"
+    }
+  ],
+  "cues": [
+    {
+      "id": "cue-knee",
+      "topic": "FEET",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Genou avant dans l'axe",
+      "detailFr": "Le genou avant reste au-dessus du pied, il ne part pas vers l'intérieur.",
+      "whyFr": "Un genou qui rentre se tord sous la charge.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "cue-trunk",
+      "topic": "BACK",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Buste presque droit",
+      "detailFr": "Le buste reste presque vertical, les hanches reculent.",
+      "whyFr": "Un buste qui plonge reporte la charge sur le bas du dos.",
+      "anchor": "PELVIS",
+      "check": {
+        "kind": "SEGMENT_FROM_VERTICAL",
+        "at": 0.7,
+        "a": "PELVIS",
+        "b": "SHOULDER",
+        "min": 0,
+        "max": 16
+      }
+    },
+    {
+      "id": "cue-heel",
+      "topic": "FEET",
+      "stages": [
+        "BOTTOM"
+      ],
+      "shortFr": "Talon arrière levé",
+      "detailFr": "Le pied arrière est sur la pointe, le talon décollé.",
+      "whyFr": "Le talon arrière au sol verrouille la fente et la rend impossible.",
+      "anchor": "HEEL"
+    },
+    {
+      "id": "cue-depth",
+      "topic": "AMPLITUDE",
+      "stages": [
+        "BOTTOM"
+      ],
+      "shortFr": "Cuisse avant à l'horizontale",
+      "detailFr": "Tu descends jusqu'à ce que la cuisse avant soit presque à l'horizontale.",
+      "whyFr": "Descendre au-delà de ton amplitude charge le genou et le bas du dos.",
+      "anchor": "KNEE",
+      "check": {
+        "kind": "HEIGHT_ABOVE",
+        "at": 0.7,
+        "a": "KNEE",
+        "b": "FLOOR",
+        "min": 180,
+        "max": 460
+      }
+    },
+    {
+      "id": "cue-push",
+      "topic": "CONCENTRIC",
+      "stages": [
+        "CONCENTRIC"
+      ],
+      "shortFr": "Poussée dans le pied avant",
+      "detailFr": "Tu repousses dans le pied avant, la jambe arrière aide à revenir.",
+      "whyFr": "La remontée se fait dans le pied avant, pas en se jetant en arrière.",
+      "anchor": "FOOT"
+    },
+    {
+      "id": "cue-path",
+      "topic": "TRAJECTORY",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Descente verticale",
+      "detailFr": "Le corps descend à la verticale, le pied avant reste immobile au sol.",
+      "whyFr": "Un corps qui avance pendant la descente transforme la fente en charge de dos.",
+      "anchor": "CHEST"
+    },
+    {
+      "id": "cue-balance",
+      "topic": "PELVIS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Bassin d'aplomb",
+      "detailFr": "Le bassin reste à la verticale du pied avant.",
+      "whyFr": "Un bassin qui part de côté, c'est une perte d'équilibre.",
+      "anchor": "PELVIS"
+    },
+    {
+      "id": "dl-gaze",
+      "topic": "GAZE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Regard stable",
+      "detailFr": "Le regard reste devant, loin du sol.",
+      "whyFr": "Lever le menton tend la nuque.",
+      "anchor": "EYES"
+    },
+    {
+      "id": "dl-breathing",
+      "topic": "BREATHING",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Respirer",
+      "detailFr": "Inspire et souffle sans bloquer.",
+      "whyFr": "Pas d'apnée pendant l'effort.",
+      "anchor": "ABDOMEN"
+    },
+    {
+      "id": "dl-bracing",
+      "topic": "BRACING",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Ventre gainé",
+      "detailFr": "Le ventre reste serré pendant la répétition.",
+      "whyFr": "Le gainage tient le tronc.",
+      "anchor": "ABDOMEN"
+    },
+    {
+      "id": "dl-shoulders",
+      "topic": "SHOULDERS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Épaules basses",
+      "detailFr": "Les épaules restent loin des oreilles.",
+      "whyFr": "Des épaules haussées enlèvent de la place aux bras.",
+      "anchor": "SHOULDER"
+    },
+    {
+      "id": "dl-scapulae",
+      "topic": "SCAPULAE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Omoplates stables",
+      "detailFr": "Les omoplates ne s'ouvrent pas vers le plafond.",
+      "whyFr": "Le scapula qui part creuse le haut du dos.",
+      "anchor": "SCAPULA"
+    },
+    {
+      "id": "dl-wrists",
+      "topic": "WRISTS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Poignets dans l'axe",
+      "detailFr": "Les poignets restent droits, dans l'axe des avant-bras.",
+      "whyFr": "Un poignet cassé fatigue la main.",
+      "anchor": "WRIST"
+    },
+    {
+      "id": "dl-elbows",
+      "topic": "ELBOWS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Coudes guidés",
+      "detailFr": "Les coudes suivent la trajectoire prévue, sans écart excessif.",
+      "whyFr": "Protège l'articulation.",
+      "anchor": "ELBOW"
+    },
+    {
+      "id": "dl-amplitude",
+      "topic": "AMPLITUDE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Amplitude constante",
+      "detailFr": "La même amplitude à chaque répétition.",
+      "whyFr": "Rend les séances comparables.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "dl-rhythm",
+      "topic": "RHYTHM",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Tempo régulier",
+      "detailFr": "Descente et remontée de même durée, sans à-coup.",
+      "whyFr": "Un tempo propre garde la tension.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "dl-tempo",
+      "topic": "TEMPO",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Tempo d'apprentissage",
+      "detailFr": "Repère d'apprentissage : quand la séance prescrit un tempo, c'est lui qui s'applique.",
+      "whyFr": "La séance prime.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "dl-eccentric",
+      "topic": "ECCENTRIC",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Phase descendante contrôlée",
+      "detailFr": "La descente est maîtrisée, on ne laisse rien tomber.",
+      "whyFr": "La phase descendante compte autant que la remontée.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "dl-concentric",
+      "topic": "CONCENTRIC",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Remontée franche",
+      "detailFr": "La remontée se fait sans rebondir ni compenser.",
+      "whyFr": "Finition propre.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "dl-lockout",
+      "topic": "LOCKOUT",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Fin de répétition propre",
+      "detailFr": "La position de fin est tenue une seconde, sans secousse.",
+      "whyFr": "Le verrouillage protège l'articulation.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "dl-pause",
+      "topic": "PAUSE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Pas de rebond",
+      "detailFr": "On ne rebondit pas en fin de répétition.",
+      "whyFr": "Le rebond enlève du travail.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "dl-corrections",
+      "topic": "CORRECTIONS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Corriger avant de continuer",
+      "detailFr": "Si la posture part, tu arrêtes la répétition et tu reprends.",
+      "whyFr": "Continuer sur une position cassée n'apprend rien.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "dl-stop_signal",
+      "topic": "STOP_SIGNAL",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Arrêt si douleur",
+      "detailFr": "Tu arrêtes la série si une douleur vive apparaît.",
+      "whyFr": "Forcer sur une douleur vive peut aggraver une lésion.",
+      "anchor": "KNEE"
+    }
+  ],
+  "phases": [
+    {
+      "id": "ph-setup",
+      "stage": "SETUP",
+      "labelFr": "Installation",
+      "cueFr": "Un pas d'écart, haltères le long du corps."
+    },
+    {
+      "id": "ph-start",
+      "stage": "START",
+      "labelFr": "Départ",
+      "cueFr": "Debout, gainage, poids réparti.",
+      "rigAt": 0.0,
+      "breathing": "FREE"
+    },
+    {
+      "id": "ph-down",
+      "stage": "ECCENTRIC",
+      "labelFr": "Descente",
+      "cueFr": "Un pas arrière, la hanche descend à la verticale.",
+      "rigAt": 0.35,
+      "breathing": "INHALE",
+      "durationHintFr": "≈ 2 s"
+    },
+    {
+      "id": "ph-bottom",
+      "stage": "BOTTOM",
+      "labelFr": "Bas",
+      "cueFr": "Cuisse avant à l'horizontale, genou arrière vers le sol.",
+      "rigAt": 0.7,
+      "breathing": "EXHALE",
+      "durationHintFr": "0 à 1 s"
+    },
+    {
+      "id": "ph-up",
+      "stage": "CONCENTRIC",
+      "labelFr": "Remontée",
+      "cueFr": "Poussée dans le pied avant, le buste se redresse.",
+      "rigAt": 0.35,
+      "breathing": "EXHALE",
+      "durationHintFr": "≈ 1 s"
+    },
+    {
+      "id": "ph-lock",
+      "stage": "LOCKOUT",
+      "labelFr": "Verrouillage",
+      "cueFr": "Debout, jambe avant tendue.",
+      "rigAt": 1.0,
+      "breathing": "FREE"
+    },
+    {
+      "id": "ph-end",
+      "stage": "RACK",
+      "labelFr": "Fin",
+      "cueFr": "Tu poses les haltères, tu ramènes le pied arrière."
+    }
+  ],
+  "tempo": {
+    "eccentricS": [
+      2.0,
+      2.0
+    ],
+    "bottomPauseS": [
+      0.0,
+      0.5
+    ],
+    "concentricFr": "Remontée franche",
+    "topPauseS": [
+      0.0,
+      0.5
+    ],
+    "noteFr": "Repère d'apprentissage. Quand la séance prescrit un tempo, c'est lui qui s'applique."
+  },
+  "errors": [
+    {
+      "id": "err-torso",
+      "titleFr": "Buste qui plonge",
+      "region": "CHEST",
+      "stages": [
+        "BOTTOM"
+      ],
+      "seeFr": "Le buste tombe vers l'avant pendant la descente.",
+      "riskFr": "La charge part sur le bas du dos et le genou avant encaisse.",
+      "fixFr": "Reste vertical, pousse dans le pied avant.",
+      "severity": "CORRECT",
+      "fault": "TORSO_COLLAPSE"
+    },
+    {
+      "id": "err-knee",
+      "titleFr": "Genou avant qui rentre",
+      "region": "KNEE",
+      "stages": [
+        "ALL"
+      ],
+      "seeFr": "Le genou avant se tourne vers l'intérieur.",
+      "riskFr": "Un genou qui rentre se tord sous la charge.",
+      "fixFr": "Pousse le genou dans l'axe du pied.",
+      "severity": "CORRECT"
+    },
+    {
+      "id": "err-short",
+      "titleFr": "Pas trop court",
+      "region": "FOOT",
+      "stages": [
+        "ALL"
+      ],
+      "seeFr": "La jambe avant reste pliée, le buste se couche.",
+      "riskFr": "Le genou avant ne travaille plus en extension.",
+      "fixFr": "Recule le pas jusqu'à sentir la fente.",
+      "severity": "REDUCE_LOAD"
+    },
+    {
+      "id": "err-pain",
+      "titleFr": "Douleur vive",
+      "region": "KNEE",
+      "stages": [
+        "ALL"
+      ],
+      "seeFr": "Douleur nette au genou ou au bas du dos pendant la fente.",
+      "riskFr": "Forcer sur une douleur vive peut aggraver une lésion.",
+      "fixFr": "Arrête la série. Consulter si la douleur persiste.",
+      "severity": "STOP"
+    }
+  ],
+  "sensations": {
+    "expectedFr": [
+      "Cuisses.",
+      "Fessiers.",
+      "Équilibre."
+    ],
+    "mustNotHurtFr": [
+      "Genou.",
+      "Bas du dos."
+    ]
+  },
+  "muscleRolesFr": {
+    "muscle:quadriceps": "Moteur principal : étend le genou de la jambe avant.",
+    "muscle:gluteus_maximus": "Moteur principal : étend la hanche et pousse le bassin en avant.",
+    "muscle:adductors": "Stabilisent le bassin de côté.",
+    "muscle:hamstrings": "Stabilisent la hanche et\tDescription le genou.",
+    "muscle:gluteus_medius": "Stabilise le bassin de côté.",
+    "muscle:soleus": "Stabilise la cheville du pied arrière.",
+    "muscle:forearm_flexors": "Tiennent les haltères.",
+    "muscle:trapezius_upper": "Soutiennent la position des épaules."
+  },
+  "joints": [
+    {
+      "code": "hip",
+      "labelFr": "Hanche",
+      "attentionFr": "Reculent, elles ne s'avancent pas.",
+      "anchor": "PELVIS"
+    },
+    {
+      "code": "knee",
+      "labelFr": "Genou",
+      "attentionFr": "Avant dans l'axe du pied.",
+      "anchor": "KNEE"
+    },
+    {
+      "code": "ankle",
+      "labelFr": "Cheville",
+      "attentionFr": "Pied arrière sur la pointe.",
+      "anchor": "ANKLE"
+    },
+    {
+      "code": "lumbar_spine",
+      "labelFr": "Bas du dos",
+      "attentionFr": "Neutre, buste presque droit.",
+      "anchor": "LOWER_BACK"
+    },
+    {
+      "code": "wrist",
+      "labelFr": "Poignet",
+      "attentionFr": "Droit.",
+      "anchor": "WRIST"
+    }
+  ],
+  "safety": {
+    "setupFr": [
+      "Deux haltères selon la prescription.",
+      "Espace libre derrière et devant pour le pas."
+    ],
+    "aloneFr": [
+      "Personne derrière toi : le pas arrière doit être dégagé."
+    ],
+    "failureFr": [
+      "Tu ramènes le pied arrière, tu poses les haltères, tu reprends la position."
+    ]
+  },
+  "variants": [
+    {
+      "kind": "EASIER",
+      "nameFr": "Fente arrière au poids du corps",
+      "whyFr": "Même mouvement, sans haltères. Hors catalogue de l'application.",
+      "catalogId": null
+    },
+    {
+      "kind": "BODYWEIGHT",
+      "nameFr": "Fente arrière sur banc",
+      "whyFr": "Le pied arrière est surélevé : l'équilibre est plus simple.",
+      "catalogId": "bulgarian_split"
+    },
+    {
+      "kind": "ALTERNATIVE",
+      "nameFr": "Fente avant",
+      "whyFr": "Même cuisses, pas vers l'avant.",
+      "catalogId": "reverse_lunge"
+    }
+  ],
+  "notApplicable": {
+    "EQUIPMENT_VARIANTS": "Pas de machine : des haltères suffisent."
+  }
+}

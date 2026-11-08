@@ -172,12 +172,13 @@ Suite complète : **OK (163 tests)**.
 
 ## Lot 6 (L-CL-51) — état au 2026-11-08
 
-Quatre exercices **livrés** : `bird_dog` (reprise du lot 4), `db_press`, `good_morning`,
-`triceps_pushdown`. Suite complète : **OK (163 tests)**.
+Cinq exercices **livrés** : `bird_dog` (reprise du lot 4), `db_lunge` (reprise du lot 4),
+`db_press`, `good_morning`, `triceps_pushdown`. Suite complète : **OK (163 tests)**.
 
 | Exercice | Cinématique 2D / 3D | Vignette |
 |---|---|---|
 | `bird_dog` | `Lcl49GuideMotions.BirdDog` / `rig3d.Lcl49Motions3D.BirdDog3D` | 0,5 « Extension croisée » |
+| `db_lunge` | `Lcl49GuideMotions.DbLunge` / `rig3d.Lcl49Motions3D.DbLunge3D` | 0,7 « Bas » |
 | `db_press` | `Lcl51GuideMotions.DbPress` / `rig3d.Lcl51Motions3D.DbPress3D` | 0,7 « Au-dessus » |
 | `good_morning` | `Lcl51GuideMotions.GoodMorning` / `rig3d.Lcl51Motions3D.GoodMorning3D` | 0,75 « Incliné » |
 | `triceps_pushdown` | `Lcl51GuideMotions.TricepsPushdown` / `rig3d.Lcl51Motions3D.TricepsPushdown3D` | 0,7 « Bas » |
@@ -191,8 +192,8 @@ Quatre exercices **livrés** : `bird_dog` (reprise du lot 4), `db_press`, `good_
   ramene la dorsiflexion et la flexion de hanche dans leurs bornes.
 - **`db_lunge`** — la cuisse arriere sortait a -42,6°. Cause : le pied arriere etait **fixe** en
   profil, donc deja tendu de 396 unites derriere la hanche des le depart. Le pied arriere
-  recule maintenant pendant la descente (comme la fente avant, qui passe les tests). **Il
-  reste a revalider** : la reprise n'a pas ete poussee dans ce lot.
+  recule maintenant pendant la descente (comme la fente avant, qui passe les tests). La reprise
+  est **livree dans ce lot** (`db_lunge`).
 - **`arnold_press`** — la flexion de coude plafonnait a 152°, parce que la cible du verrouillage
   etait calculee sur la hanche et non sur l'epaule. L'exercice a de plus une posture de
   reception (assise, vue de face) : la decision reste ouverte (`QUESTIONS.md` section 12).
