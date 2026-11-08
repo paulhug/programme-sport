@@ -3,6 +3,8 @@ import ast
 import json
 from pathlib import Path
 import unittest
+from unittest.mock import patch
+from subprocess import TimeoutExpired
 
 spec = importlib.util.spec_from_file_location('preview_upgrade_smoke', Path(__file__).with_name('preview_upgrade_smoke.py'))
 module = importlib.util.module_from_spec(spec)
@@ -67,6 +69,64 @@ class UpgradeRequestTest(unittest.TestCase):
         namespace['device']('shell', 'getprop', 'sys.boot_completed')
         self.assertEqual([20, 10, 120], [timeout for _, timeout in calls])
         self.assertEqual(['adb', '-s', 'emulator-5580', 'shell', 'uiautomator', 'dump', '/sdcard/test.xml'], calls[0][0])
+
+    def test_functional_red_does_not_skip_other_profiles_or_produce_green(self):
+        report = {'phase_results': {}}
+        attempted, captured = [], []
+        def action(name):
+            attempted.append(name)
+            if name == 'backup_old':
+                raise module.UiPhaseFailure('synthetic UI refusal')
+            return {'complete': True}
+        for name in ('backup_old', 'first_consent', 'outdoor', 'assistant'):
+            module.attempt_phase(report, name, lambda name=name: action(name), captured.append, lambda: None)
+        self.assertEqual(['backup_old', 'first_consent', 'outdoor', 'assistant'], attempted)
+        self.assertEqual(['backup_old_failure'], captured)
+        with self.assertRaises(module.UiPhaseFailure):
+            module.require_all_phases(report)
+        self.assertEqual('FAILED_PHASES_VISUAL_REVIEW_REQUIRED', report['status'])
+
+    def test_artifact_identity_failure_is_never_caught_as_a_ui_red(self):
+        report = {'phase_results': {}}
+        captured = []
+        def bad_identity():
+            raise ValueError('candidate certificate differs')
+        with self.assertRaises(ValueError):
+            module.attempt_phase(report, 'assistant', bad_identity, captured.append, lambda: None)
+        self.assertEqual({}, report['phase_results'])
+        self.assertEqual([], captured)
+
+    def test_only_known_old_map_baseline_red_is_nonblocking_and_never_pass(self):
+        for phase in ('old_map', 'new_first_consent'):
+            report = {'phase_results': {}}
+            module.attempt_phase(report, phase, lambda: {'complete': False, 'status': 'KNOWN_BASELINE_RED'}, lambda name: None, lambda: None)
+            if phase == 'old_map':
+                module.require_all_phases(report)
+                self.assertEqual('KNOWN_BASELINE_RED', report['phase_results'][phase]['status'])
+            else:
+                with self.assertRaises(module.UiPhaseFailure):
+                    module.require_all_phases(report)
+            self.assertFalse(report['phase_results'][phase]['complete'])
+
+    def test_completed_assistant_with_wrong_answers_still_fails_aggregate(self):
+        report = {'phase_results': {}}
+        module.attempt_phase(report, 'assistant', lambda: {'complete': True, 'status': 'FAIL'}, lambda name: None, lambda: None)
+        with self.assertRaises(module.UiPhaseFailure):
+            module.require_all_phases(report)
+
+    def test_backup_unreadable_admission_is_a_stop_not_a_functional_red(self):
+        import preview_backup_compat as backup
+        driver = object.__new__(backup.PreviewBackupCompat)
+        driver.avd, driver.package, driver.certificate = 'preview-upgrade', backup.PACKAGE, backup.CERT
+        def unreadable(*args):
+            raise TimeoutExpired('synthetic guard read', 1)
+        driver.device = unreadable
+        environment = dict(GITHUB_ACTIONS='true', GITHUB_REPOSITORY='paulhug/programme-sport',
+                           PUBLISH_RELEASE='false', VALIDATION_ONLY='true', DIAGNOSTIC='none')
+        with patch.dict(backup.os.environ, environment), self.assertRaises(ValueError) as refused:
+            driver._guard()
+        self.assertIsInstance(refused.exception.__cause__, TimeoutExpired)
+        self.assertNotIsInstance(refused.exception, backup.UiIncomplete)
 
     def test_smoke_graph_excludes_all_normal_producer_jobs(self):
         workflow = Path(__file__).resolve().parents[2] / '.github/workflows/build-preview.yml'

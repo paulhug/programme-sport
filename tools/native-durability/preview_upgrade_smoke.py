@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Signed Preview upgrade on a disposable CI AVD. UI smoke, never UI12/render qualification."""
+"""Four isolated signed Preview UI campaigns. Never a blanket UI12 or render qualification."""
 import hashlib
 import base64
 import io
@@ -24,9 +24,39 @@ CONSENT_PROMPT = 'Afficher la carte autour de toi ? Elle se charge depuis intern
 KNOWN_OLD_MAP_RED = '3db6a509198ddea989389c81756fdb3413b28d0f'
 
 
-class MapOpeningRefused(RuntimeError):
+class UiPhaseFailure(RuntimeError):
+    """An observed UI refusal never relaxes artifact or device admission."""
+
+
+class MapOpeningRefused(UiPhaseFailure):
     pass
 
+
+
+
+def attempt_phase(report, name, action, capture, save, *, ui_errors=(UiPhaseFailure,)):
+    """Run only already-admitted UI work; security/provenance exceptions propagate."""
+    try:
+        result = action()
+    except ui_errors as error:
+        report['phase_results'][name] = {'complete': False, 'status': 'FAILED', 'exception': type(error).__name__}
+        capture(name + '_failure')
+        save()
+        return False
+    report[name] = result
+    baseline_red = name == 'old_map' and isinstance(result, dict) and result.get('status') == 'KNOWN_BASELINE_RED'
+    complete = not isinstance(result, dict) or (result.get('complete', True) is True and result.get('status') not in ('FAIL', 'FAILED', 'INCOMPLETE'))
+    report['phase_results'][name] = {'complete': complete, 'status': 'KNOWN_BASELINE_RED' if baseline_red else 'COMPLETE' if complete else 'FAILED', 'blocking': not baseline_red}
+    if not complete and not baseline_red:
+        capture(name + '_failure')
+    save()
+    return complete
+
+
+def require_all_phases(report):
+    if not report['phase_results'] or any(not phase['complete'] and phase.get('blocking', True) for phase in report['phase_results'].values()):
+        report['status'] = 'FAILED_PHASES_VISUAL_REVIEW_REQUIRED'
+        raise UiPhaseFailure('one or more independent UI phases failed; inspect every phase result')
 
 
 def resumed_identity(pid_output, activity_output):
@@ -145,7 +175,7 @@ def main():
     out.mkdir(parents=True, exist_ok=False)
     private = Path(os.environ['RUNNER_TEMP']) / 'preview-upgrade-private'
     private.mkdir(exist_ok=False)
-    report = {'status': 'INCOMPLETE', 'scope': 'signed Preview app/map UI smoke only; not UI12 or full renderer qualification', 'inputs': wanted}
+    report = {'phase_results': {}, 'status': 'INCOMPLETE', 'scope': 'four synthetic AVD UI campaigns: upgrade/backup, first map consent/D60, Outdoor, Assistant; visual review required, not blanket UI12 or renderer qualification', 'inputs': wanted}
     def save():
         (out / 'result.json').write_text(json.dumps(report, indent=2) + '\n')
     save()
@@ -254,7 +284,7 @@ def main():
         if 'Carte Outdoor.' not in xml:
             nodes = [node for node in ET.fromstring(xml).iter('node') if node.get('text') == 'Explorer' or node.get('content-desc') == 'Explorer']
             if len(nodes) != 1:
-                raise ValueError('unique Explorer entry required')
+                raise UiPhaseFailure('unique Explorer entry required')
             x1, y1, x2, y2 = map(int, re.findall(r'\d+', nodes[0].get('bounds', '')))
             device('shell', 'input', 'tap', str((x1+x2)//2), str((y1+y2)//2))
         entered = time.monotonic()
@@ -271,10 +301,13 @@ def main():
             unchanged()
             value = dump()
             unchanged()
-            point = consent_point(value)
+            try:
+                point = consent_point(value)
+            except ValueError as error:
+                raise UiPhaseFailure(str(error)) from error
             if point is not None:
                 if consented:
-                    raise ValueError('map consent did not close after explicit opt-in')
+                    raise UiPhaseFailure('map consent did not close after explicit opt-in')
                 # This AVD is freshly created by this CI job, contains synthetic data,
                 # and has no phone connection or system permission manipulation.
                 if first_consent:
@@ -294,7 +327,7 @@ def main():
         try:
             xml = wait(visible)
         except (ValueError, RuntimeError, subprocess.CalledProcessError) as error:
-            failure = error
+            failure = UiPhaseFailure(str(error)) if type(error) is ValueError and str(error) == 'bounded smoke condition not reached' else error
             xml = dump()
         (out / (role + '-map.xml')).write_text(xml)
         if failure is None:
@@ -311,67 +344,82 @@ def main():
                     consented and isinstance(failure, MapOpeningRefused)):
                 report['old_result'] = 'OLD_KNOWN_RED_AFTER_EXPLICIT_MAP_CONSENT'
                 save()
-                return
+                return {'complete': False, 'status': 'KNOWN_BASELINE_RED'}
             report[role + '_result'] = 'INCOMPLETE_OR_REFUSED'
             raise failure
         report[role + '_result'] = 'MAP_OPEN_VISUAL_REVIEW_REQUIRED'
         save()
+    def launch():
+        device('shell', 'monkey', '-p', PACKAGE, '-c', 'android.intent.category.LAUNCHER', '1')
+        try:
+            wait(lambda: 'Explorer' in dump())
+        except ValueError as error:
+            if str(error) != 'bounded smoke condition not reached':
+                raise
+            raise UiPhaseFailure(str(error)) from error
+    def fresh_candidate(name, port):
+        nonlocal emulator, log, adb
+        stop(emulator, log)
+        emulator = None
+        emulator, log = boot(name, port)
+        adb = [sdk / 'platform-tools/adb', '-s', 'emulator-' + str(port)]
+        ready(name)
+        if 'package:' + PACKAGE + '\n' in device('shell', 'pm', 'list', 'packages', PACKAGE):
+            raise ValueError('new synthetic AVD must start without the application')
+        device('install', str(apks[1]))
+        installed_matches(wanted['new_apk_sha256'])
+    ui_errors = (UiPhaseFailure, subprocess.SubprocessError, OSError, ET.ParseError)
+    def phase(name, action, extra=()):
+        return attempt_phase(report, name, action, capture_failed_phase, save, ui_errors=ui_errors + extra)
     try:
         ready('upgrade')
         device('install', str(apks[0]))
         installed_matches(wanted['old_apk_sha256'])
-        device('shell', 'monkey', '-p', PACKAGE, '-c', 'android.intent.category.LAUNCHER', '1')
-        wait(lambda: PACKAGE in device('shell', 'dumpsys', 'activity', 'activities') and 'Explorer' in dump())
-        map_capture('old')
-        # This module is part of the same admitted source checkout; it only uses
-        # this runner's fresh synthetic AVD and the validated encrypted fixture.
-        from preview_backup_compat import PreviewBackupCompat
+        phase('old_open', launch)
+        phase('old_map', lambda: map_capture('old'))
+        from preview_backup_compat import PreviewBackupCompat, UiIncomplete as BackupUiIncomplete
+        # Constructor and guards remain outside the functional UI catch.
         compatibility = PreviewBackupCompat(device, call, 'preview-upgrade',
             package=PACKAGE, certificate=CERT, output=out)
-        try:
-            report['backup_old'] = compatibility.prepare_old(wanted['old_source'])
-        except (ValueError, subprocess.SubprocessError, OSError):
-            capture_failed_phase('backup_old_failure')
-            raise
-        save()
+        old_backup = phase('backup_old', lambda: compatibility.prepare_old(wanted['old_source']), (BackupUiIncomplete,))
         before = device('shell', 'cmd', 'package', 'list', 'packages', '-U', PACKAGE).strip()
         device('install', '-r', str(apks[1]))
         installed_matches(wanted['new_apk_sha256'])
         if device('shell', 'cmd', 'package', 'list', 'packages', '-U', PACKAGE).strip() != before:
             raise ValueError('UID changed during upgrade')
-        device('shell', 'monkey', '-p', PACKAGE, '-c', 'android.intent.category.LAUNCHER', '1')
-        xml = wait(lambda: (value if 'Explorer' in value else None) if (value := dump()) else None)
-        (out / 'app.xml').write_text(xml)
-        (out / 'app.png').write_bytes(subprocess.check_output([str(arg) for arg in [*adb, 'exec-out', 'screencap', '-p']]))
-        map_capture('new')
-        try:
-            report['backup_upgrade'] = compatibility.restore_upgraded()
-        except (ValueError, subprocess.SubprocessError, OSError):
-            capture_failed_phase('backup_upgrade_failure')
-            raise
-        save()
-        # Keep the upgraded AVD's userdata intact. A distinct new profile is needed
-        # to exercise the candidate's first opt-in, without revoking prior consent.
-        stop(emulator, log)
-        emulator = None
-        emulator, log = boot('preview-first-consent', 5582)
-        adb = [sdk / 'platform-tools/adb', '-s', 'emulator-5582']
-        ready('new-first-consent')
-        if 'package:' + PACKAGE + '\n' in device('shell', 'pm', 'list', 'packages', PACKAGE):
-            raise ValueError('first-consent AVD must start without the application')
-        device('install', str(apks[1]))
-        installed_matches(wanted['new_apk_sha256'])
-        device('shell', 'monkey', '-p', PACKAGE, '-c', 'android.intent.category.LAUNCHER', '1')
-        wait(lambda: 'Explorer' in dump())
-        map_capture('new_first_consent', first_consent=True)
+        phase('new_open', launch)
+        phase('new_map', lambda: map_capture('new'))
+        if old_backup:
+            phase('backup_upgrade', compatibility.restore_upgraded, (BackupUiIncomplete,))
+        else:
+            report['phase_results']['backup_upgrade'] = {'complete': False, 'status': 'BLOCKED_BY_OLD_EXPORT'}
+            save()
+        # Each following phase has its own untouched profile. No wipe, revoke,
+        # or cleanup of prior profiles/traces is allowed after a functional red.
+        fresh_candidate('preview-first-consent', 5582)
+        phase('first_consent_open', launch)
+        phase('new_first_consent', lambda: map_capture('new_first_consent', first_consent=True))
         from d60_itinerary_ui import drive
-        report['d60'] = drive(device, out / 'd60', PACKAGE)
-        save()
-        if report['d60'].get('complete') is not True:
-            capture_failed_phase('d60_failure')
-            raise ValueError('D60 native UI sequence incomplete; inspect its current-state report')
-        emit_synthetic_png((out / 'd60' / 'photo.png').read_bytes(), 'd60_photo')
-        report.update(status='UI_SMOKE_COMPLETED_VISUAL_REVIEW_REQUIRED', uid_preserved=True, versions=versions, certificate=CERT, app_open=True, map_accessible=True)
+        phase('d60', lambda: drive(device, out / 'd60', PACKAGE))
+        photo = out / 'd60' / 'photo.png'
+        if photo.is_file():
+            emit_synthetic_png(photo.read_bytes(), 'd60_photo')
+        fresh_candidate('preview-outdoor', 5584)
+        phase('outdoor_open', launch)
+        from preview_outdoor_ui import PreviewOutdoorUi
+        outdoor = PreviewOutdoorUi(device, call, 'preview-outdoor', package=PACKAGE,
+            certificate=CERT, output=out / 'outdoor')
+        # This fresh profile has never clicked map consent.
+        phase('outdoor', outdoor.run)
+        fresh_candidate('preview-assistant', 5586)
+        phase('assistant_open', launch)
+        from preview_assistant_ui import drive as assistant_drive
+        phase('assistant', lambda: assistant_drive(device, call, 'preview-assistant', avd_owned=True,
+            package=PACKAGE, certificate=CERT, source=wanted['new_source'],
+            apk_sha256=wanted['new_apk_sha256'], output=out / 'assistant'))
+        require_all_phases(report)
+        report.update(status='UI_SMOKE_COMPLETED_VISUAL_REVIEW_REQUIRED', uid_preserved=True,
+            versions=versions, certificate=CERT, app_open=True)
     finally:
         save()
         stop(emulator, log)

@@ -54,27 +54,35 @@ class AssistantUiOwnership(unittest.TestCase):
 
     def test_an_unowned_device_is_never_contacted(self):
         calls = []
-        result = ui.drive(lambda *args: calls.append(args), lambda *args: None, ui.AVD,
-            avd_owned=False, package=ui.PACKAGE, certificate=ui.CERT, source='1'*40,
-            apk_sha256='2'*64, output='not-created')
+        with self.assertRaises(ui.AdmissionError):
+            ui.drive(lambda *args: calls.append(args), lambda *args: None, ui.AVD,
+                avd_owned=False, package=ui.PACKAGE, certificate=ui.CERT, source='1'*40,
+                apk_sha256='2'*64, output='not-created')
         self.assertEqual([], calls)
-        self.assertEqual('INCOMPLETE', result['status'])
-        self.assertEqual(6, len(result['results']))
-        self.assertTrue(all(r['status']=='INCOMPLETE' for r in result['results']))
 
-    def test_an_adb_timeout_still_returns_six_incomplete_results(self):
+    def test_an_admission_timeout_stops_before_any_question(self):
         environment={'GITHUB_ACTIONS':'true','GITHUB_REPOSITORY':'paulhug/programme-sport',
             'PUBLISH_RELEASE':'false','VALIDATION_ONLY':'true','DIAGNOSTIC':'none'}
         def unavailable(*args):
-            raise TimeoutExpired('synthetic device observation',1)
-        with patch.dict(ui.os.environ,environment):
-            result=ui.drive(unavailable,lambda *args:None,ui.AVD,avd_owned=True,
+            raise TimeoutExpired('synthetic device admission',1)
+        with patch.dict(ui.os.environ,environment), self.assertRaises(ui.AdmissionError) as refused:
+            ui.drive(unavailable,lambda *args:None,ui.AVD,avd_owned=True,
                 package=ui.PACKAGE,certificate=ui.CERT,source='1'*40,apk_sha256='2'*64,
                 output=Path.cwd()/'build/reports/preview-upgrade-smoke/not-created')
-        self.assertEqual('INCOMPLETE',result['status'])
-        self.assertEqual('TimeoutExpired',result['reason'])
-        self.assertEqual(6,len(result['results']))
-        self.assertTrue(all(r['status']=='INCOMPLETE' for r in result['results']))
+        self.assertIsInstance(refused.exception.__cause__, TimeoutExpired)
+
+    def test_old_shared_profile_is_rejected_without_ui_mutation(self):
+        environment={'GITHUB_ACTIONS':'true','GITHUB_REPOSITORY':'paulhug/programme-sport',
+            'PUBLISH_RELEASE':'false','VALIDATION_ONLY':'true','DIAGNOSTIC':'none'}
+        commands = []
+        def wrong_profile(*args):
+            commands.append(args)
+            return '1' if args == ('shell', 'getprop', 'ro.kernel.qemu') else 'preview-first-consent\nOK\n'
+        with patch.dict(ui.os.environ,environment), self.assertRaises(ui.AdmissionError):
+            ui.drive(wrong_profile,lambda *args:None,ui.AVD,avd_owned=True,
+                package=ui.PACKAGE,certificate=ui.CERT,source='1'*40,apk_sha256='2'*64,
+                output=Path.cwd()/'build/reports/preview-upgrade-smoke/not-created')
+        self.assertEqual([('shell', 'getprop', 'ro.kernel.qemu'), ('emu', 'avd', 'name')], commands)
 
     def test_nano_status_is_scoped_to_its_actual_panel(self):
         panel = node('', cls='android.view.View')

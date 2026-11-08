@@ -888,10 +888,10 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
   upgrade-smoke:
-    name: Preview signée — mise à niveau et ouverture application/carte uniquement
+    name: Preview signée — quatre campagnes natives synthétiques
     if: ${{ github.event_name == 'workflow_dispatch' && inputs.upgrade_smoke != '' }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 45
     permissions:
       contents: read
       actions: read

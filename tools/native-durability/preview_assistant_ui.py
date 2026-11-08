@@ -18,7 +18,7 @@ import xml.etree.ElementTree as ET
 
 PACKAGE = 'com.programmesport.adaptive.preview'
 CERT = 'df0def04a5dc26aa71382b314f60616964ee7f9a99f2d58a799b13f6e0b4f74f'
-AVD = 'preview-first-consent'
+AVD = 'preview-assistant'
 FALLBACK = 'Je ne peux pas répondre à ça sans connexion.'
 ENGINES = {'Calcul local', 'Gemini Nano', 'Mistral', 'Claude', 'Gemma 4'}
 NANO_STATES = {'Disponible', 'Installation en cours', 'À installer',
@@ -36,6 +36,10 @@ QUESTIONS = (
 
 class Incomplete(RuntimeError):
     pass
+
+
+class AdmissionError(ValueError):
+    """No UI phase may continue after an unadmitted device or artifact."""
 
 
 class UiFailure(Incomplete):
@@ -357,10 +361,12 @@ def drive(device, call, avd, *, avd_owned, package, certificate, source, apk_sha
               'semantic_review_required': True, 'physical_phone_qualified': False,
               'time_scope': 'host elapsed includes ADB/UIAutomator; not native or S21+ latency',
               'results': [dict(kind=kind, question=question, status='INCOMPLETE') for kind, question in QUESTIONS]}
-    module = None
     try:
         module = PreviewAssistantUi(device, call, avd, avd_owned=avd_owned, package=package,
             certificate=certificate, source=source, apk_sha256=apk_sha256, output=output, timeout=timeout)
+    except (Incomplete, CalledProcessError, TimeoutExpired, ET.ParseError, OSError) as error:
+        raise AdmissionError('Assistant device/artifact admission failed: ' + type(error).__name__) from error
+    try:
         module.run(report)
     except (Incomplete, CalledProcessError, TimeoutExpired, ET.ParseError, OSError) as error:
         report['reason'] = str(error)[:240] if isinstance(error, Incomplete) else type(error).__name__

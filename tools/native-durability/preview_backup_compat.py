@@ -9,7 +9,7 @@ import hashlib
 import os
 from pathlib import Path
 import re
-from subprocess import CalledProcessError
+from subprocess import CalledProcessError, TimeoutExpired
 import time
 import xml.etree.ElementTree as ET
 
@@ -25,6 +25,10 @@ JOURNAL = 'ProgrammeSport-SYNTHETIC-OLD-JOURNAL.psbackup'
 HEALTH = 'ProgrammeSport-SYNTHETIC-OLD-HEALTH.pshealth'
 CURRENT = 'ProgrammeSport-SYNTHETIC-CURRENT.psbackup'
 DOWNLOAD = '/sdcard/Download/'
+
+
+class UiIncomplete(RuntimeError):
+    """UI evidence failed; admission and source integrity remain ValueError stops."""
 
 
 def _hash(path):
@@ -46,18 +50,23 @@ class PreviewBackupCompat:
             raise ValueError('owned smoke report directory required')
 
     def _guard(self):
+        def observe(*args):
+            try:
+                return self.device(*args)
+            except (CalledProcessError, TimeoutExpired, OSError) as error:
+                raise ValueError('backup device admission unavailable') from error
         expected = {'GITHUB_ACTIONS': 'true', 'GITHUB_REPOSITORY': 'paulhug/programme-sport',
                     'PUBLISH_RELEASE': 'false', 'VALIDATION_ONLY': 'true', 'DIAGNOSTIC': 'none'}
         if any(os.environ.get(key) != value for key, value in expected.items()):
             raise ValueError('repository validation CI only')
         if self.avd != 'preview-upgrade' or self.package != PACKAGE or self.certificate != CERT:
             raise ValueError('runner-admitted Preview and AVD required')
-        if self.device('shell', 'getprop', 'ro.kernel.qemu').strip() != '1':
+        if observe('shell', 'getprop', 'ro.kernel.qemu').strip() != '1':
             raise ValueError('emulator only; phones prohibited')
-        name = [line.strip() for line in self.device('emu', 'avd', 'name').splitlines() if line.strip() not in ('', 'OK')]
+        name = [line.strip() for line in observe('emu', 'avd', 'name').splitlines() if line.strip() not in ('', 'OK')]
         if name != ['preview-upgrade']:
             raise ValueError('runner-owned preview-upgrade AVD required')
-        installed = self.device('shell', 'pm', 'path', PACKAGE).strip().splitlines()
+        installed = observe('shell', 'pm', 'path', PACKAGE).strip().splitlines()
         if len(installed) != 1 or not installed[0].startswith('package:/data/app/'):
             raise ValueError('installed runner-admitted Preview required')
 
@@ -69,10 +78,10 @@ class PreviewBackupCompat:
     def _point(node):
         match = re.fullmatch(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', node.get('bounds', ''))
         if not match:
-            raise ValueError('visible bounds required')
+            raise UiIncomplete('visible bounds required')
         x1, y1, x2, y2 = map(int, match.groups())
         if x2 <= x1 or y2 <= y1:
-            raise ValueError('nonempty visible bounds required')
+            raise UiIncomplete('nonempty visible bounds required')
         return (x1+x2)//2, (y1+y2)//2
 
     def _tap_node(self, node):
@@ -88,7 +97,7 @@ class PreviewBackupCompat:
             if value:
                 return value
             time.sleep(.4)
-        raise ValueError('synthetic backup UI condition not reached')
+        raise UiIncomplete('synthetic backup UI condition not reached')
 
     def _text(self):
         return '\n'.join(node.get('text', '') for node in self._nodes())
@@ -113,10 +122,10 @@ class PreviewBackupCompat:
             if len(found) == 1:
                 self._tap_node(found[0]); return
             if len(found) > 1:
-                raise ValueError('ambiguous synthetic UI action')
+                raise UiIncomplete('ambiguous synthetic UI action')
             if scroll:
                 self.device('shell', 'input', 'swipe', '200', '700', '200', '240', '350')
-        raise ValueError('expected synthetic UI action absent')
+        raise UiIncomplete('expected synthetic UI action absent')
 
     def _edit(self, label, value, *, index, count):
         nodes = self._nodes()
@@ -128,7 +137,7 @@ class PreviewBackupCompat:
         elif len(edits) == count:
             target = edits[index]  # Exact field order/count from the admitted source form.
         else:
-            raise ValueError('exact synthetic form fields required')
+            raise UiIncomplete('exact synthetic form fields required')
         if not re.fullmatch(r'[A-Za-z0-9 ._-]+', value):
             raise ValueError('fixed ASCII synthetic input required')
         self._tap_node(target)
@@ -152,7 +161,7 @@ class PreviewBackupCompat:
     def _downloads(self):
         nodes = self._nodes()
         if not any('documentsui' in node.get('package', '') for node in nodes):
-            raise ValueError('actual Android document picker required')
+            raise UiIncomplete('actual Android document picker required')
         self._tap('Show roots', 'Afficher les racines', 'Afficher la liste des racines',
                   'Open navigation drawer', desc=True, scroll=False)
         self._tap('Downloads', 'Téléchargements')
@@ -191,7 +200,7 @@ class PreviewBackupCompat:
             elif seen and not system:
                 return
             time.sleep(.4)
-        raise ValueError('fresh native device-credential authentication required')
+        raise UiIncomplete('fresh native device-credential authentication required')
 
     def _restart(self):
         self.device('shell', 'am', 'force-stop', PACKAGE)
@@ -213,7 +222,7 @@ class PreviewBackupCompat:
         self.device('pull', DOWNLOAD+name, str(target))
         with target.open('rb') as stream:
             if stream.read(len(header)) != header or target.stat().st_size <= len(header):
-                raise ValueError('complete legacy encrypted backup required')
+                raise UiIncomplete('complete legacy encrypted backup required')
         return {'sha256': _hash(target), 'bytes': target.stat().st_size}
 
     def prepare_old(self, old_source):
@@ -225,12 +234,15 @@ class PreviewBackupCompat:
         with SEED.open('rb') as stream:
             if stream.read(9) != b'PSHPARTS\x01':
                 raise ValueError('portable health version one seed required')
-        for name in (SEED.name, JOURNAL, HEALTH):
-            self.device('shell', 'test', '!', '-e', DOWNLOAD+name)
-        self.device('push', str(SEED), DOWNLOAD+SEED.name)
-        if self.device('shell', 'sha256sum', DOWNLOAD+SEED.name).split()[0] != _hash(SEED):
-            raise ValueError('synthetic seed transport mismatch')
-        self.device('shell', 'locksettings', 'set-pin', PIN)
+        try:
+            for name in (SEED.name, JOURNAL, HEALTH):
+                self.device('shell', 'test', '!', '-e', DOWNLOAD+name)
+            self.device('push', str(SEED), DOWNLOAD+SEED.name)
+            if self.device('shell', 'sha256sum', DOWNLOAD+SEED.name).split()[0] != _hash(SEED):
+                raise ValueError('synthetic seed transport mismatch')
+            self.device('shell', 'locksettings', 'set-pin', PIN)
+        except (CalledProcessError, TimeoutExpired, OSError) as error:
+            raise ValueError('synthetic seed transport or device credential admission failed') from error
         # eaa's measure entry is on the real Profile page; 3db merged it into Settings.
         self._restart()
         if old_source == EAA:
