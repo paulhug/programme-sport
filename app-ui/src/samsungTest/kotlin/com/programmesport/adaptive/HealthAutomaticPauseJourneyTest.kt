@@ -21,6 +21,7 @@ import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.flow.first
 import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test
@@ -38,6 +39,70 @@ import org.robolectric.annotation.SQLiteMode
 class HealthAutomaticPauseJourneyTest {
     @get:Rule(order=0) val owner=RestoreBackupOwnerRule()
     @get:Rule(order=1) val compose=createComposeRule()
+
+    @Test
+    @Config(application=ManualSyncHealthApplication::class)
+    fun automaticOffIgnoresSessionCompletionButTheRealManualSyncButtonStillReads() {
+        val app=ApplicationProvider.getApplicationContext<TestSportApplication>()
+        app.getSharedPreferences("health-auto-v1",Context.MODE_PRIVATE).edit().clear().commit()
+        WorkManagerTestInitHelper.initializeTestWorkManager(app,
+            Configuration.Builder().setExecutor(SynchronousExecutor()).build())
+        TestHealthGateway.reset()
+        TestHealthGateway.respond={HealthAccess(HealthAvailability.AVAILABLE,setOf(HealthCategory.WEIGHT))}
+        val vm=AppModel(app)
+        val models=ViewModelStore().apply {put("SYNTHETIC-manual-sync-automatic-off",vm)}
+        val db=SyntheticHealthDatabase()
+        val controller=vm.healthAuto
+        val settings=HealthAutoState(generation="SYNTHETIC-manual-only",
+            config=HealthAutoConfig(false,false,setOf(HealthCategory.WEIGHT)))
+        assertTrue(controller.preferences.save(controller.preferences.load().generation,settings))
+        // Established JVM crypto fixture: keep the application's actual encrypted staging store.
+        val delegate=SportApplication::class.java.getDeclaredField("healthStore\$delegate")
+            .apply {isAccessible=true}.get(app) as Lazy<*>
+        val staging=delegate.value as EncryptedHealthSyncStore
+        val key=javax.crypto.KeyGenerator.getInstance("AES").apply {init(256)}.generateKey()
+        EncryptedHealthSyncStore::class.java.getDeclaredField("cipher").apply {isAccessible=true}
+            .set(staging,HealthSyncCipher {key})
+        var shown by mutableStateOf(true)
+        try {
+            val before=compose.repositoryFixture {vm.repo.backup().entries}
+            owner.attach(app.fixtureJournalDatabase)
+            val initialCheckpoint=compose.repositoryFixture {staging.load()}
+            compose.setContent {MaterialTheme {
+                val snapshot by vm.state.collectAsState()
+                if(shown)SyncHubScreen(vm,snapshot,{},{},{},{},archiveOverride=db.data)
+            }}
+            compose.awaitOrDump("manual sync hub is ready with automatic OFF",20000) {
+                controller.access.value!=null && runCatching {
+                    compose.onNodeWithTag("health-sync-auto").assertIsOff();true
+                }.getOrDefault(false)
+            }
+            val completed=controller.reader.completed.value
+            compose.runOnIdle {controller.onVisible();controller.afterSession()}
+            kotlinx.coroutines.runBlocking {
+                kotlinx.coroutines.withTimeoutOrNull(1000) {controller.reader.completed.first {it>completed}}
+            }
+            assertNull("Ending a session must not read with automatic OFF",controller.preferences.load().lastSuccess)
+            assertEquals(initialCheckpoint,compose.repositoryFixture {staging.load()})
+            compose.onNodeWithTag("health-sync-primary").performScrollTo().assertIsDisplayed().performClick()
+            compose.awaitOrDump("real manual button completes the foreground reader",20000) {
+                controller.preferences.load().lastSuccess!=null
+            }
+            val after=controller.preferences.load()
+            assertEquals(HealthAutoStatus.NO_CHANGES,after.status)
+            assertEquals(settings.config,after.config)
+            assertEquals(settings.generation,after.generation)
+            val checkpoint=compose.repositoryFixture {staging.load()}
+            assertNotEquals(initialCheckpoint.revision,checkpoint.revision)
+            assertNotNull(checkpoint.state.checkedAt)
+            assertTrue(checkpoint.state.records.isEmpty())
+            assertEquals(before,compose.repositoryFixture {vm.repo.backup().entries})
+            compose.onNodeWithTag("health-sync-auto").assertIsOff()
+        } finally {
+            compose.runOnIdle {controller.onHidden();shown=false;models.clear()}
+            compose.waitForIdle();db.helper.close();TestHealthGateway.reset()
+        }
+    }
 
     @Test fun pauseSurvivesReopeningAndExplicitSamsungResumeRestoresBothExactSelectionsWithoutConfirmingManualImport() =
         pauseRoundTrip(background=false)
@@ -306,5 +371,14 @@ class HealthAutomaticPauseJourneyTest {
             compose.runOnIdle {page="home";models.clear()}
             db.helper.close();TestHealthGateway.reset()
         }
+    }
+}
+
+/** Complete synthetic provider through the application's existing gateway factory. */
+class ManualSyncHealthApplication:TestSportApplication() {
+    override fun createHealthGateway():HealthGateway=object:HealthGateway by TestHealthGateway {
+        override suspend fun changesToken(category:HealthCategory)="SYNTHETIC-manual-token"
+        override suspend fun changes(category:HealthCategory,token:String,window:HealthWindow,
+            knownSources:Set<String>)=HealthChangesPage(emptyList(),"SYNTHETIC-manual-next",false)
     }
 }

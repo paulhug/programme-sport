@@ -239,6 +239,7 @@ class HealthAutoController(
     }
 
     fun afterSession() {
+        if (!preferences.load().config.enabled) return
         if (visible) readNow() else scope.launch { guarded { work.trigger(gateway.access()) } }
     }
 }

@@ -41,8 +41,10 @@ class HealthAutoReader(
         try {
             val initial = store.load()
             val config = initial.config
+            // A deliberate foreground read is independent from scheduling consent.
+            val explicitForeground = force && !background
             if (
-                !config.enabled ||
+                (!config.enabled && !explicitForeground) ||
                     initial.generation != generation ||
                     (background && !config.background)
             )
@@ -68,7 +70,7 @@ class HealthAutoReader(
             }
             fun ensureGeneration() {
                 val current = store.load()
-                if (current.generation != generation || !current.config.enabled)
+                if (current.generation != generation || (!current.config.enabled && !explicitForeground))
                     throw CancellationException("Consent changed")
             }
             suspend fun check(): HealthAccess {
