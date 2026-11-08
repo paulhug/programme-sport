@@ -159,7 +159,7 @@ class RoutePlaceChainJourneyTest {
         compose.onNodeWithText("Ajouter l’arrivée").performScrollTo().performClick()
         searchStep("Lac Sainte-Anne")
         compose.onNodeWithTag("outdoor-place-place-0").performScrollTo().performClick()
-        compose.onNodeWithText("n’est pas une position exacte", substring = true).assertExists()
+        compose.onNodeWithText("Ce lieu est une étendue d’eau. Choisis un point de départ sur la rive.").assertExists()
         compose.onNodeWithTag("place-confirm").assertDoesNotExist()
         compose.onNodeWithText("1. Lac Sainte-Anne", substring = true).assertDoesNotExist()
         compose.onNodeWithTag("place-on-map").performScrollTo().performClick()

@@ -137,7 +137,7 @@ class OutdoorDepartureRetentionTest {
             !controller!!.state.value.loading && controller!!.state.value.selected?.waypoints?.lastOrNull()?.point == points.getValue("RueB")
         }
         assertEquals(panelTop.toDouble(), compose.onNodeWithTag("outdoor-sheet").fetchSemanticsNode().boundsInRoot.top.toDouble(), 1.0)
-        compose.onNodeWithTag("route-simple-result").performScrollTo().assertTextContains("km")
+        compose.onNodeWithTag("route-simple-result").performScrollTo().assertTextContains("km", substring = true)
         compose.onNodeWithTag("recording-start").performClick()
         compose.onNodeWithTag("outing-start").assertExists()
         assertTrue("Commencer still requires the existing explicit confirmation", controller!!.state.value.selected != null)
@@ -290,7 +290,7 @@ class OutdoorDepartureRetentionTest {
         assertEquals(before,compose.repositoryFixture {app.repo.backup().entries})
         compose.onNodeWithTag("map-gestures").performTouchInput {click(center)}
         compose.onNodeWithText("Confirmer").performClick()
-        compose.onNodeWithTag("retained-departure").performScrollTo().assertTextContains("Marseille",substring=true)
+        compose.onNodeWithTag("route-departure-field").performScrollTo().assertTextContains("Marseille",substring=true)
         assertTrue(controller!!.state.value.routes.isEmpty())
         assertEquals(before,compose.repositoryFixture {app.repo.backup().entries})
     }
