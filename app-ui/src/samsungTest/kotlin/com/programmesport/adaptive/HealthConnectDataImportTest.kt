@@ -646,6 +646,56 @@ class HealthConnectDataImportTest {
         } finally {db.helper.close()}
     }
 
+    @Test fun eightYearsAcrossFortyFamiliesKeepCompletedEmptyTaskMetadataPersistable()=runBlocking {
+        val db=SyntheticHealthDatabase()
+        try {
+            val selection=HealthConnectImportChoice("2018-11-08","2026-11-09","UTC",
+                AndroidHealthConnectArchiveTransport.types.keys.toList())
+            val started=HealthConnectDataImport(db.data,Fake(emptyList())).begin(selection)
+            assertTrue(started.tasks.size<=50_000)
+            // Exercise the actual metadata save guard without executing thousands of empty
+            // pages. The synthetic complete envelope is rolled back, never published.
+            val completed=started.copy(status=HealthImportStatus.REVIEW,pages=started.tasks.size,
+                tasks=started.tasks.map {task->
+                    val type=task.spec.getValue("type").jsonPrimitive.content
+                    val snapshot=task.spec.getValue("mode").jsonPrimitive.content=="snapshot"
+                    val stream=if(snapshot)AndroidHealthConnectArchiveTransport.snapshotStream(type,
+                        Instant.parse(task.spec.getValue("from").jsonPrimitive.content),
+                        Instant.parse(task.spec.getValue("until").jsonPrimitive.content)) else "hc.changes.$type"
+                    task.copy(cursor=ArchiveCursor(stream,started.id,
+                        if(snapshot)null else "SYNTHETIC-next-$type",page=1,complete=true),
+                        result=HealthTaskResult.EMPTY,records=0,deletions=0)
+                })
+            val save=HealthDataStore::class.java.getDeclaredMethod("save",HealthImportRun::class.java)
+                .apply {isAccessible=true}
+            val sql=db.helper.writableDatabase
+            sql.beginTransaction()
+            try {
+                try {save.invoke(db.data,completed)}
+                catch(error:java.lang.reflect.InvocationTargetException) {throw error.targetException}
+            } finally {sql.endTransaction()}
+            assertEquals(0,db.data.run(started.id)!!.pages)
+            assertTrue(db.data.current(Instant.parse("2018-11-08T00:00:00Z"),Instant.parse("2026-11-09T00:00:00Z")).records.isEmpty())
+        } finally {db.helper.close()}
+        val year=SyntheticHealthDatabase()
+        try {
+            val selection=HealthConnectImportChoice("2025-11-08","2026-11-08","UTC",
+                AndroidHealthConnectArchiveTransport.types.keys.toList())
+            val run=HealthConnectDataImport(year.data,Fake(emptyList())).begin(selection)
+            val snapshots=run.tasks.filter {it.spec["mode"]?.jsonPrimitive?.content=="snapshot"}
+            assertTrue(snapshots.isNotEmpty())
+            snapshots.groupBy {it.spec.getValue("type").jsonPrimitive.content}.forEach { (_,tasks)->
+                assertEquals(selection.bounds().first,Instant.parse(tasks.first().spec.getValue("from").jsonPrimitive.content))
+                assertEquals(selection.bounds().second,Instant.parse(tasks.last().spec.getValue("until").jsonPrimitive.content))
+                assertTrue(tasks.all {task->
+                    val from=Instant.parse(task.spec.getValue("from").jsonPrimitive.content)
+                    val until=Instant.parse(task.spec.getValue("until").jsonPrimitive.content)
+                    java.time.Duration.between(from,until)<=java.time.Duration.ofDays(28)
+                })
+            }
+        } finally {year.helper.close()}
+    }
+
     @Test fun sourceExceptionClassSurvivesReopenWithoutItsPrivateMessageOrCause()=runBlocking {
         val db=SyntheticHealthDatabase()
         val marker="SYNTHETIC_PRIVATE_SDK_MESSAGE_73451"
