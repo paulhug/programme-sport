@@ -1,0 +1,309 @@
+[
+ {
+  "kind": "app",
+  "path": "data/official-index.jsonl",
+  "corpus": "official-index",
+  "branch": "main",
+  "sha": "48d1b28a6c2dee5b72ff9e619f9199cbcd33b930"
+ },
+ {
+  "kind": "app",
+  "path": "data/lots/lot-001.app.jsonl",
+  "corpus": "lots-minimax",
+  "branch": "minimax/editorial-citations-5000-20261108"
+ },
+ {
+  "kind": "app",
+  "path": "data/lots/lot-002.app.jsonl",
+  "corpus": "lots-minimax",
+  "branch": "minimax/editorial-citations-5000-20261108"
+ },
+ {
+  "kind": "app",
+  "path": "data/lots/lot-003.app.jsonl",
+  "corpus": "lots-minimax",
+  "branch": "minimax/editorial-citations-5000-20261108"
+ },
+ {
+  "kind": "app",
+  "path": "data/lots/lot-004.app.jsonl",
+  "corpus": "lots-minimax",
+  "branch": "minimax/editorial-citations-5000-20261108"
+ },
+ {
+  "kind": "app",
+  "path": "data/lots/lot-005.app.jsonl",
+  "corpus": "lots-minimax",
+  "branch": "minimax/editorial-citations-5000-20261108"
+ },
+ {
+  "kind": "app",
+  "path": "data/lots/lot-006.app.jsonl",
+  "corpus": "lots-minimax",
+  "branch": "minimax/editorial-citations-5000-20261108"
+ },
+ {
+  "kind": "app",
+  "path": "data/lots/lot-007.app.jsonl",
+  "corpus": "lots-minimax",
+  "branch": "minimax/editorial-citations-5000-20261108"
+ },
+ {
+  "kind": "app",
+  "path": "data/lots/lot-008.app.jsonl",
+  "corpus": "lots-minimax",
+  "branch": "minimax/editorial-citations-5000-20261108"
+ },
+ {
+  "kind": "app",
+  "path": "data/lots/lot-009.app.jsonl",
+  "corpus": "lots-minimax",
+  "branch": "minimax/editorial-citations-5000-20261108"
+ },
+ {
+  "kind": "app",
+  "path": "data/lots/lot-010.app.jsonl",
+  "corpus": "lots-minimax",
+  "branch": "minimax/editorial-citations-5000-20261108"
+ },
+ {
+  "kind": "app",
+  "path": "data/lots/lot-011.app.jsonl",
+  "corpus": "lots-minimax",
+  "branch": "minimax/editorial-citations-5000-20261108"
+ },
+ {
+  "kind": "app",
+  "path": "data/lots/lot-012.app.jsonl",
+  "corpus": "lots-minimax",
+  "branch": "minimax/editorial-citations-5000-20261108"
+ },
+ {
+  "kind": "app",
+  "path": "data/lots/lot-013.app.jsonl",
+  "corpus": "lots-minimax",
+  "branch": "minimax/editorial-citations-5000-20261108"
+ },
+ {
+  "kind": "app",
+  "path": "data/lots/lot-014.app.jsonl",
+  "corpus": "lots-minimax",
+  "branch": "minimax/editorial-citations-5000-20261108"
+ },
+ {
+  "kind": "app",
+  "path": "data/lots/lot-015.app.jsonl",
+  "corpus": "lots-minimax",
+  "branch": "minimax/editorial-citations-5000-20261108"
+ },
+ {
+  "kind": "app",
+  "path": "data/lots/lot-016.app.jsonl",
+  "corpus": "lots-minimax",
+  "branch": "minimax/editorial-citations-5000-20261108"
+ },
+ {
+  "kind": "app",
+  "path": "data/lots/lot-017.app.jsonl",
+  "corpus": "lots-minimax",
+  "branch": "minimax/editorial-citations-5000-20261108"
+ },
+ {
+  "kind": "app",
+  "path": "data/lots/lot-018.app.jsonl",
+  "corpus": "lots-minimax",
+  "branch": "minimax/editorial-citations-5000-20261108"
+ },
+ {
+  "kind": "app",
+  "path": "data/lots/lot-019.app.jsonl",
+  "corpus": "lots-minimax",
+  "branch": "minimax/editorial-citations-5000-20261108"
+ },
+ {
+  "kind": "app",
+  "path": "data/lots/lot-020.app.jsonl",
+  "corpus": "lots-minimax",
+  "branch": "minimax/editorial-citations-5000-20261108"
+ },
+ {
+  "kind": "app",
+  "path": "data/lots/lot-021.app.jsonl",
+  "corpus": "lots-minimax",
+  "branch": "minimax/editorial-citations-5000-20261108"
+ },
+ {
+  "kind": "app",
+  "path": "data/lots/lot-022.app.jsonl",
+  "corpus": "lots-minimax",
+  "branch": "minimax/editorial-citations-5000-20261108"
+ },
+ {
+  "kind": "app",
+  "path": "data/lots/lot-023.app.jsonl",
+  "corpus": "lots-minimax",
+  "branch": "minimax/editorial-citations-5000-20261108"
+ },
+ {
+  "kind": "app",
+  "path": "data/lots/lot-024.app.jsonl",
+  "corpus": "lots-minimax",
+  "branch": "minimax/editorial-citations-5000-20261108"
+ },
+ {
+  "kind": "app",
+  "path": "data/lots/lot-025.app.jsonl",
+  "corpus": "lots-minimax",
+  "branch": "minimax/editorial-citations-5000-20261108"
+ },
+ {
+  "kind": "app",
+  "path": "data/lots/lot-026.app.jsonl",
+  "corpus": "lots-minimax",
+  "branch": "minimax/editorial-citations-5000-20261108"
+ },
+ {
+  "kind": "app",
+  "path": "data/lots/lot-027.app.jsonl",
+  "corpus": "lots-minimax",
+  "branch": "minimax/editorial-citations-5000-20261108"
+ },
+ {
+  "kind": "app",
+  "path": "data/lots/lot-028.app.jsonl",
+  "corpus": "lots-minimax",
+  "branch": "minimax/editorial-citations-5000-20261108"
+ },
+ {
+  "kind": "app",
+  "path": "data/lots/lot-029.app.jsonl",
+  "corpus": "lots-minimax",
+  "branch": "minimax/editorial-citations-5000-20261108"
+ },
+ {
+  "kind": "app",
+  "path": "data/lots/lot-030.app.jsonl",
+  "corpus": "lots-minimax",
+  "branch": "minimax/editorial-citations-5000-20261108"
+ },
+ {
+  "kind": "app",
+  "path": "data/lots/lot-031.app.jsonl",
+  "corpus": "lots-minimax",
+  "branch": "minimax/editorial-citations-5000-20261108"
+ },
+ {
+  "kind": "app",
+  "path": "data/lots/lot-032.app.jsonl",
+  "corpus": "lots-minimax",
+  "branch": "minimax/editorial-citations-5000-20261108"
+ },
+ {
+  "kind": "app",
+  "path": "data/lots/lot-033.app.jsonl",
+  "corpus": "lots-minimax",
+  "branch": "minimax/editorial-citations-5000-20261108"
+ },
+ {
+  "kind": "app",
+  "path": "data/lots/lot-034.app.jsonl",
+  "corpus": "lots-minimax",
+  "branch": "minimax/editorial-citations-5000-20261108"
+ },
+ {
+  "kind": "app",
+  "path": "data/lots/lot-035.app.jsonl",
+  "corpus": "lots-minimax",
+  "branch": "minimax/editorial-citations-5000-20261108"
+ },
+ {
+  "kind": "app",
+  "path": "data/lots/lot-036.app.jsonl",
+  "corpus": "lots-minimax",
+  "branch": "minimax/editorial-citations-5000-20261108"
+ },
+ {
+  "kind": "app",
+  "path": "data/lots/lot-037.app.jsonl",
+  "corpus": "lots-minimax",
+  "branch": "minimax/editorial-citations-5000-20261108"
+ },
+ {
+  "kind": "app",
+  "path": "data/lots/lot-038.app.jsonl",
+  "corpus": "lots-minimax",
+  "branch": "minimax/editorial-citations-5000-20261108"
+ },
+ {
+  "kind": "app",
+  "path": "data/lots/lot-039.app.jsonl",
+  "corpus": "lots-minimax",
+  "branch": "minimax/editorial-citations-5000-20261108"
+ },
+ {
+  "kind": "app",
+  "path": "data/lots/lot-040.app.jsonl",
+  "corpus": "lots-minimax",
+  "branch": "minimax/editorial-citations-5000-20261108"
+ },
+ {
+  "kind": "app",
+  "path": "data/lots/lot-041.app.jsonl",
+  "corpus": "lots-minimax",
+  "branch": "minimax/editorial-citations-5000-20261108"
+ },
+ {
+  "kind": "app",
+  "path": "data/lots/lot-042.app.jsonl",
+  "corpus": "lots-minimax",
+  "branch": "minimax/editorial-citations-5000-20261108"
+ },
+ {
+  "kind": "app",
+  "path": "data/lots/lot-043.app.jsonl",
+  "corpus": "lots-minimax",
+  "branch": "minimax/editorial-citations-5000-20261108"
+ },
+ {
+  "kind": "app",
+  "path": "data/lots/lot-044.app.jsonl",
+  "corpus": "lots-minimax",
+  "branch": "minimax/editorial-citations-5000-20261108"
+ },
+ {
+  "kind": "app",
+  "path": "data/lots/lot-045.app.jsonl",
+  "corpus": "lots-minimax",
+  "branch": "minimax/editorial-citations-5000-20261108"
+ },
+ {
+  "kind": "app",
+  "path": "data/lots/lot-046.app.jsonl",
+  "corpus": "lots-minimax",
+  "branch": "minimax/editorial-citations-5000-20261108"
+ },
+ {
+  "kind": "app",
+  "path": "data/lots/lot-047.app.jsonl",
+  "corpus": "lots-minimax",
+  "branch": "minimax/editorial-citations-5000-20261108"
+ },
+ {
+  "kind": "app",
+  "path": "data/lots/lot-048.app.jsonl",
+  "corpus": "lots-minimax",
+  "branch": "minimax/editorial-citations-5000-20261108"
+ },
+ {
+  "kind": "app",
+  "path": "data/lots/lot-049.app.jsonl",
+  "corpus": "lots-minimax",
+  "branch": "minimax/editorial-citations-5000-20261108"
+ },
+ {
+  "kind": "app",
+  "path": "data/lots/lot-050.app.jsonl",
+  "corpus": "lots-minimax",
+  "branch": "minimax/editorial-citations-5000-20261108"
+ }
+]
