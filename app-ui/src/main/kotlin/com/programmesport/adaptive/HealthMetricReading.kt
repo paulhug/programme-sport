@@ -88,7 +88,7 @@ internal data class HealthMetricAggregationRead(val days: List<HealthMetricDayAg
     override fun toString() = "HealthMetricAggregationRead(REDACTED)"
 }
 
-private fun metricRecordTypes(metric: String): Set<String> = when (metric) {
+internal fun metricRecordTypes(metric: String): Set<String> = when (metric) {
     "heart_rate" -> setOf("HeartRateType", "HeartRateRecord", "ExerciseType")
     "skin_temperature" -> setOf("SkinTemperatureType", "SkinTemperatureRecord", "ExerciseType")
     "skin_temperature_delta" -> setOf("SkinTemperatureRecord")

@@ -79,7 +79,7 @@ internal object HealthReading2027 {
             }
             val activities=known.events.filter {it.kind!=HealthEpisodeKind.SLEEP && it.kind!=HealthEpisodeKind.UNASSIGNED}.map { event ->
                 ActivityEventInput(event.id,event.title,event.start,event.end,event.declaredSeconds,event.distanceMeters,
-                    event.calories,event.sourcesFr,event.observations,event.conflictsFr,event.personal,event.evidenceRevision,event.identity)
+                    event.calories,event.sourcesFr,event.observations,event.conflictsFr.map {metricLabel(it).lowercase()},event.personal,event.evidenceRevision,event.identity)
             }
             // These bounds are used only to open the existing bounded detail reader after a
             // Sources/corrections gesture. No raw event or chronology is loaded on entry.
@@ -270,6 +270,22 @@ internal object HealthReading2027 {
             }
             val known=committedProjection(data,from,through,zone)
             if(known==null || !known.complete)return@withContext MetricRead.Limited
+            val admittedTypes=metricRecordTypes(key.metric)
+            fun refusesTime(facts:HealthDashboardProjection,from:Instant,until:Instant):Boolean {
+                // The legacy default scans all dashboard types. A known scalar witness can
+                // narrow that default without inventing a second metric/type catalogue.
+                val witnessed=if(admittedTypes==HealthBrowseProjection.dashboardTypes)
+                    (facts.values.asSequence()+facts.days.asSequence().map {it.latest})
+                        .filter {SeriesKey.of(it)==key}.mapNotNull {it.recordKey?.type}.toSet() else emptySet()
+                val types=if(witnessed.isEmpty())admittedTypes else admittedTypes.intersect(witnessed)
+                return facts.timeIssues.any { issue ->
+                    val a=minOf(issue.from,issue.until)
+                    val b=maxOf(issue.from,issue.until)
+                    issue.sourceKey==key.sourceKey && issue.recordType in types &&
+                        a<until && (if(a==b)a>=from else b>from)
+                }
+            }
+            if(refusesTime(known,range.from,range.until))return@withContext MetricRead.Limited
             val sampled=fine || known.descriptors.any {it.fine && SeriesKey(it.metric,it.unit,it.sourceKey)==key}
             if(sampled || period in setOf(HealthPeriod.QUARTER,HealthPeriod.YEAR,HealthPeriod.ALL)) {
                 // Scalar-header exclusions cannot certify a complete fine-point count.
@@ -278,7 +294,7 @@ internal object HealthReading2027 {
             }
             val previousFrom=period.days?.let {period.from(through.minusDays(it),first)} ?: from
             val comparison=if(previousFrom<from)committedProjection(data,previousFrom,through,zone) else known
-            val facts=comparison?.takeIf {it.complete} ?: known
+            val facts=comparison?.takeIf {it.complete && !refusesTime(it,it.from.atStartOfDay(zone).toInstant(),it.through.plusDays(1).atStartOfDay(zone).toInstant())} ?: known
             val values=facts.values.filter {SeriesKey.of(it)==key}
             val overviews=facts.events.map {event ->
                 HealthEpisode(event.id,event.kind,event.title,event.start,event.end,ContextConfidence.UNKNOWN,
