@@ -22,12 +22,19 @@ class HealthSearchCompletionTest {
         }).copy(time=MeasureTime(day.atStartOfDay(zone).toInstant().plusSeconds(id.toLong()%86400).toString()))
 
     @Test fun denseSearchReturnsExactCountAndOriginalLastValueInsteadOfRejectingWholeArchive()=runBlocking {
+        val phaseStart=System.nanoTime()
+        fun phase(name:String) { println("HEALTH_DENSE_PHASE $name elapsed_ms=${(System.nanoTime()-phaseStart)/1_000_000}") }
+        phase("startfixture")
         val db=SyntheticHealthDatabase();val data=db.data
         val raws=(0 until 20160).map {record(it)}+record(30000,last,99)
-        data.confirm(EpisodeFixtures.put(data,raws).id,true)
+        val staged=EpisodeFixtures.put(data,raws)
+        phase("putdone")
+        data.confirm(staged.id,true)
+        phase("confirmdone")
         try {
             val started=System.nanoTime()
             val read=HealthReading2027.search(data,"saturation",first to last,zone)
+            phase("searchdone")
             assertFalse(read.limited);assertEquals(1,read.series.size)
             val row=read.series.single()
             assertEquals(20161L,row.count);assertEquals(first,row.first.at.atZone(zone).toLocalDate())
@@ -39,7 +46,9 @@ class HealthSearchCompletionTest {
                 """{"level":"Robolectric API34 Framework SQLite, not SQLCipher ART/Galaxy","observations":20161,"retained_series":1,"elapsed_ms":$ms}""")}
             // Existing whole-overview safety remains: this result is a search projection, not 20161 UI points.
             assertTrue(readDashboard(data,first,first,zone).limited)
+            phase("dashboarddone")
             val dated=HealthReading2027.search(data,"saturation 2026",first to last,zone)
+            phase("dateddone")
             assertFalse(dated.limited);assertEquals(1L,dated.series.single().count)
         } finally {db.helper.close()}
     }
