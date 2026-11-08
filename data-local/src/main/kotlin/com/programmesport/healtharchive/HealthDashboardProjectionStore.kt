@@ -13,7 +13,7 @@ import kotlinx.serialization.json.*
 internal class HealthDashboardProjectionStore(private val db:SupportSQLiteDatabase,
     private val source:(String)->VersionedHealthRecord?,private val corrections:()->HealthCorrections) {
     companion object {
-        val RULE="health-home-days-2/${HealthBrowseProjection.VERSION}/${HealthDashboard.VERSION}/${HealthEpisodes.VERSION}/${HealthTimeAudit.VERSION}/${com.programmesport.healtharchive.presentation.TrustedHealthDisplay.VERSION}/${EventIdentityResolver.VERSION}/${HealthSleepSummaries.FIELD}/received-intervals-1"
+        val RULE="health-home-days-3/${HealthBrowseProjection.VERSION}/${HealthDashboard.VERSION}/${HealthEpisodes.VERSION}/${HealthTimeAudit.VERSION}/${com.programmesport.healtharchive.presentation.TrustedHealthDisplay.VERSION}/${EventIdentityResolver.VERSION}/${HealthSleepSummaries.FIELD}/received-intervals-1"
         private const val MAX_PLAIN=12*1024*1024
         private const val MAX_ENCODED=768*1024
     }
@@ -224,8 +224,8 @@ internal class HealthDashboardProjectionStore(private val db:SupportSQLiteDataba
                 if(v!=null && decision!=HealthPointDecision.EXCLUDED)accumulator(v.metric,v.unit,v.sourceKey,v.at).addObservation(v)
             }
         }
-        val compact=HealthBrowseProjection.compact(raw)
-        return HealthDashboardRecordProjection(record.copy(raw=compact,navigationSummary=true),headers,HealthMetricExplorer.descriptors(record),accumulators.values.mapNotNull {it.build()})
+        val compact=record.copy(raw=HealthBrowseProjection.compact(raw),navigationSummary=true)
+        return HealthDashboardRecordProjection(compact,headers,HealthMetricExplorer.descriptors(compact),accumulators.values.mapNotNull {it.build()})
     }
     private fun event(e:HealthEpisode,values:List<HealthDashboardValue>):HealthDashboardEvent {
         fun canonical(metric:String,unit:String)=e.canonicalMetrics.firstOrNull {it.metric==metric}?.canonical?.evidence?.takeIf {it.normalizedUnit==unit}?.normalizedValue
