@@ -226,6 +226,29 @@ def main():
         device('shell', 'input', 'keyevent', '82')
     def activity_identity():
         return resumed_identity(device('shell', 'pidof', PACKAGE), device('shell', 'dumpsys', 'activity', 'activities'))
+    def emit_synthetic_png(png, role):
+        try:
+            from PIL import Image
+            image = Image.open(io.BytesIO(png))
+            image.thumbnail((640, 1600))
+            mini = io.BytesIO()
+            image.save(mini, format='PNG')
+            png = mini.getvalue()
+        except ImportError:
+            pass
+        print('BEGIN_SYNTHETIC_AVD_MAP_PNG_BASE64_' + role.upper(), flush=True)
+        print(base64.b64encode(png).decode('ascii'), flush=True)
+        print('END_SYNTHETIC_AVD_MAP_PNG_BASE64_' + role.upper(), flush=True)
+    def capture_failed_phase(role):
+        report['failure_stage'] = role
+        try:
+            (out / (role + '.xml')).write_text(dump())
+            png = subprocess.check_output([str(arg) for arg in [*adb, 'exec-out', 'screencap', '-p']])
+            (out / (role + '.png')).write_bytes(png)
+            emit_synthetic_png(png, role)
+        except (subprocess.SubprocessError, OSError, ValueError):
+            report['failure_capture'] = 'UNAVAILABLE'
+        save()
     def map_capture(role, first_consent=False):
         xml = dump()
         if 'Carte Outdoor.' not in xml:
@@ -282,18 +305,7 @@ def main():
             unchanged()
             if first_consent:
                 report[role + '_identity_after_capture'] = activity_identity()
-        try:
-            from PIL import Image
-            image = Image.open(io.BytesIO(png))
-            image.thumbnail((320, 1200))
-            mini = io.BytesIO()
-            image.save(mini, format='PNG')
-            png = mini.getvalue()
-        except ImportError:
-            pass  # Full screenshot is the explicitly allowed dependency-free fallback.
-        print('BEGIN_SYNTHETIC_AVD_MAP_PNG_BASE64_' + role.upper(), flush=True)
-        print(base64.b64encode(png).decode('ascii'), flush=True)
-        print('END_SYNTHETIC_AVD_MAP_PNG_BASE64_' + role.upper(), flush=True)
+        emit_synthetic_png(png, role)
         if failure is not None:
             if (role == 'old' and wanted['old_source'] == KNOWN_OLD_MAP_RED and
                     consented and isinstance(failure, MapOpeningRefused)):
@@ -311,6 +323,17 @@ def main():
         device('shell', 'monkey', '-p', PACKAGE, '-c', 'android.intent.category.LAUNCHER', '1')
         wait(lambda: PACKAGE in device('shell', 'dumpsys', 'activity', 'activities') and 'Explorer' in dump())
         map_capture('old')
+        # This module is part of the same admitted source checkout; it only uses
+        # this runner's fresh synthetic AVD and the validated encrypted fixture.
+        from preview_backup_compat import PreviewBackupCompat
+        compatibility = PreviewBackupCompat(device, call, 'preview-upgrade',
+            package=PACKAGE, certificate=CERT, output=out)
+        try:
+            report['backup_old'] = compatibility.prepare_old(wanted['old_source'])
+        except (ValueError, subprocess.SubprocessError, OSError):
+            capture_failed_phase('backup_old_failure')
+            raise
+        save()
         before = device('shell', 'cmd', 'package', 'list', 'packages', '-U', PACKAGE).strip()
         device('install', '-r', str(apks[1]))
         installed_matches(wanted['new_apk_sha256'])
@@ -321,6 +344,12 @@ def main():
         (out / 'app.xml').write_text(xml)
         (out / 'app.png').write_bytes(subprocess.check_output([str(arg) for arg in [*adb, 'exec-out', 'screencap', '-p']]))
         map_capture('new')
+        try:
+            report['backup_upgrade'] = compatibility.restore_upgraded()
+        except (ValueError, subprocess.SubprocessError, OSError):
+            capture_failed_phase('backup_upgrade_failure')
+            raise
+        save()
         # Keep the upgraded AVD's userdata intact. A distinct new profile is needed
         # to exercise the candidate's first opt-in, without revoking prior consent.
         stop(emulator, log)
@@ -335,6 +364,13 @@ def main():
         device('shell', 'monkey', '-p', PACKAGE, '-c', 'android.intent.category.LAUNCHER', '1')
         wait(lambda: 'Explorer' in dump())
         map_capture('new_first_consent', first_consent=True)
+        from d60_itinerary_ui import drive
+        report['d60'] = drive(device, out / 'd60', PACKAGE)
+        save()
+        if report['d60'].get('complete') is not True:
+            capture_failed_phase('d60_failure')
+            raise ValueError('D60 native UI sequence incomplete; inspect its current-state report')
+        emit_synthetic_png((out / 'd60' / 'photo.png').read_bytes(), 'd60_photo')
         report.update(status='UI_SMOKE_COMPLETED_VISUAL_REVIEW_REQUIRED', uid_preserved=True, versions=versions, certificate=CERT, app_open=True, map_accessible=True)
     finally:
         save()
