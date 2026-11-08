@@ -68,7 +68,7 @@ class UnifiedBackupLifecycleJourneyTest {
         val uri=Uri.parse("content://$name/export.psbackup")
         var writes=0
         fun install() {
-            attachInfo(ApplicationProvider.getApplicationContext(),android.content.pm.ProviderInfo().apply {authority=name})
+            attachInfo(ApplicationProvider.getApplicationContext(),android.content.pm.ProviderInfo().apply {authority=this@Destination.name})
             ShadowContentResolver.registerProviderInternal(name,this)
         }
         override fun onCreate()=true

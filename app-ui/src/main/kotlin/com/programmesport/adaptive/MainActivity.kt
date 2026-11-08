@@ -105,6 +105,7 @@ class MainActivity : ComponentActivity() {
 
     internal fun backupAuthorizationGeneration()=appLock.controller.authorizationGeneration
     internal fun requestUnifiedBackupAuthentication()=backupAuthentication.request()
+    internal fun invalidateUnifiedBackupAuthentication()=backupAuthentication.cancel()
     internal fun cancelUnifiedBackup() {
         backupAuthentication.cancel()
         cameraModel.unifiedBackupHandoff.close()
