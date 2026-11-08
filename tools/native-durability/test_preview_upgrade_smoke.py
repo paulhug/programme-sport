@@ -54,6 +54,39 @@ class UpgradeRequestTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 module.resumed_identity(pid, activity)
 
+    def test_all_campaigns_disable_only_boot_animation_and_use_two_virtual_cores(self):
+        import inspect
+        import tempfile
+        from unittest.mock import Mock
+        tree = ast.parse(Path(module.__file__).read_text())
+        main = next(node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name == 'main')
+        boot = next(node for node in main.body if isinstance(node, ast.FunctionDef) and node.name == 'boot')
+        shared_environment = {'SYNTHETIC_ADB_ENV': 'same-client-and-emulator'}
+        process = object()
+        subprocess = Mock()
+        subprocess.Popen.return_value = process
+        with tempfile.TemporaryDirectory() as directory:
+            sdk, out = Path('/synthetic/sdk'), Path(directory)
+            namespace = dict(subprocess=subprocess, sdk=sdk, out=out, env=shared_environment)
+            exec(compile(ast.Module(body=[boot], type_ignores=[]), module.__file__, 'exec'), namespace)
+            for name, port in [('preview-upgrade', 5580), ('preview-first-consent', 5582),
+                               ('preview-outdoor', 5584), ('preview-assistant', 5586)]:
+                actual, handle = namespace['boot'](name, port)
+                try:
+                    self.assertIs(process, actual)
+                    args, kwargs = subprocess.Popen.call_args
+                    self.assertEqual([str(sdk / 'emulator/emulator'), '-avd', name, '-port', str(port),
+                                      '-no-window', '-no-audio', '-no-snapshot', '-no-boot-anim',
+                                      '-cores', '2', '-gpu', 'swiftshader_indirect', '-feature',
+                                      'Vulkan', '-accel', 'on'], args[0])
+                    self.assertIs(shared_environment, kwargs['env'])
+                    self.assertIs(handle, kwargs['stdout'])
+                    self.assertIs(shared_environment, subprocess.run.call_args.kwargs['env'])
+                    self.assertEqual('pixel_6', subprocess.run.call_args.args[0][-1])
+                finally:
+                    handle.close()
+        self.assertEqual(300, inspect.signature(module.wait_for_authenticated_boot).parameters['seconds'].default)
+
     def test_device_closure_accepts_consumers_explicit_timeouts(self):
         tree = ast.parse(Path(module.__file__).read_text())
         main = next(node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name == 'main')
