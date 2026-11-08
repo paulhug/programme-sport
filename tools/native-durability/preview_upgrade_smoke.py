@@ -195,8 +195,8 @@ def main():
             handle.close()
     emulator, log = boot('preview-upgrade', 5580)
     adb = [sdk / 'platform-tools/adb', '-s', 'emulator-5580']
-    def device(*args):
-        return call([*adb, *args])
+    def device(*args, timeout=120):
+        return call([*adb, *args], timeout=timeout)
     def installed_matches(expected):
         paths = device('shell', 'pm', 'path', PACKAGE).strip().splitlines()
         if len(paths) != 1 or not paths[0].startswith('package:/data/app/'):

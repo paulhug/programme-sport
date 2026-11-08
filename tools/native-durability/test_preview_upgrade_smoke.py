@@ -1,4 +1,5 @@
 import importlib.util
+import ast
 import json
 from pathlib import Path
 import unittest
@@ -50,6 +51,22 @@ class UpgradeRequestTest(unittest.TestCase):
                               ('1234', before + '\n' + before.replace('mResumedActivity', 'topResumedActivity').replace(module.PACKAGE, 'foreign.package'))]:
             with self.assertRaises(ValueError):
                 module.resumed_identity(pid, activity)
+
+    def test_device_closure_accepts_consumers_explicit_timeouts(self):
+        tree = ast.parse(Path(module.__file__).read_text())
+        main = next(node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name == 'main')
+        device = next(node for node in main.body if isinstance(node, ast.FunctionDef) and node.name == 'device')
+        calls = []
+        def fake_call(arguments, timeout=120):
+            calls.append((arguments, timeout))
+            return 'synthetic adb response'
+        namespace = dict(adb=['adb', '-s', 'emulator-5580'], call=fake_call)
+        exec(compile(ast.Module(body=[device], type_ignores=[]), module.__file__, 'exec'), namespace)
+        self.assertEqual('synthetic adb response', namespace['device']('shell', 'uiautomator', 'dump', '/sdcard/test.xml', timeout=20))
+        namespace['device']('shell', 'cat', '/sdcard/test.xml', timeout=10)
+        namespace['device']('shell', 'getprop', 'sys.boot_completed')
+        self.assertEqual([20, 10, 120], [timeout for _, timeout in calls])
+        self.assertEqual(['adb', '-s', 'emulator-5580', 'shell', 'uiautomator', 'dump', '/sdcard/test.xml'], calls[0][0])
 
     def test_smoke_graph_excludes_all_normal_producer_jobs(self):
         workflow = Path(__file__).resolve().parents[2] / '.github/workflows/build-preview.yml'
