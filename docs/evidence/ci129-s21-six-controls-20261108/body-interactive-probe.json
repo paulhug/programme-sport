@@ -1,0 +1,11 @@
+{
+  "label": "Épaule · Gauche · Avant",
+  "host_tap_window_from_record_start_seconds": [
+    1.0110775000066496,
+    1.1790747000050033
+  ],
+  "video_bytes": 20442668,
+  "threshold_under_100ms_not_yet_established": true,
+  "collection_finished_seconds_after_tap": 8.429419699998107,
+  "timing_limit": "Host ADB command window only; no renderer latency or sub-100ms proof"
+}

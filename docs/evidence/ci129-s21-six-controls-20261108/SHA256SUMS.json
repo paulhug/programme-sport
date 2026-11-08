@@ -1,0 +1,47 @@
+[
+  {
+    "file": "REPORT.md",
+    "sha256": "a79cc37a714310572a5660dc0e07014b143e812f82ed7e468df9c01e53819858",
+    "bytes": 6296
+  },
+  {
+    "file": "assistant-last-question.png",
+    "sha256": "f02b459801d10dbb06247a67e40fe4c98f93fbef95dce83601d13f0fd8a195e0",
+    "bytes": 254538
+  },
+  {
+    "file": "body-interactive-after-probe.png",
+    "sha256": "29ca53717ab91b8798a51d3e7aa45649d349144d89f0fc43738fca9a154d1252",
+    "bytes": 643165
+  },
+  {
+    "file": "body-interactive-probe.json",
+    "sha256": "575b8da747aaf12b1e3bb095f5fa3c4a32d82ed2a89e43acad668596907ab267",
+    "bytes": 377
+  },
+  {
+    "file": "body-interactive-probe.mp4",
+    "sha256": "a324dff101b8b576c80e70ec38fe72e1562a1c5c391ea07e66cbe3a43c370f2f",
+    "bytes": 20442668
+  },
+  {
+    "file": "identity-and-cleanup.json",
+    "sha256": "c8c56d171a01224bf5cf86950123eb5bd1b3c144a52626b0519e031ac8eae8b4",
+    "bytes": 665
+  },
+  {
+    "file": "map-after-first-consent.png",
+    "sha256": "1ec85463f286e45ba52b94f5b0d7ef93f49e5b8dafa9dff43697affea1a57a5e",
+    "bytes": 678038
+  },
+  {
+    "file": "map-airplane-reopened.png",
+    "sha256": "5a47237dbf35a464c8c7297c157e7346dcc0259336b6b23bd6fb4f57809c5da3",
+    "bytes": 673019
+  },
+  {
+    "file": "map-search-marseille.png",
+    "sha256": "c74c319ad2e4d1bda909197e86c91453cb096b4a75235f2905ba36cd5d8fca93",
+    "bytes": 575989
+  }
+]

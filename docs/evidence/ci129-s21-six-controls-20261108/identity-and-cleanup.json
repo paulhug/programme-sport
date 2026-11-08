@@ -1,0 +1,20 @@
+{
+  "device_model": "SM-G996B",
+  "android": "15",
+  "api": 35,
+  "source": "ff86876e168f68e101294b6e4d07743055ae34f4",
+  "apk_sha256": "9e88dc285942c0c708069a77a80cc69669f9f291b30700fb52315b9df9333901",
+  "certificate_sha256": "df0def04a5dc26aa71382b314f60616964ee7f9a99f2d58a799b13f6e0b4f74f",
+  "version_name": "0.48.1-cw029",
+  "version_code": 59,
+  "embedded_recipe_run": "121",
+  "relay_ci_designation": "CI129",
+  "artifact_id": 13607197028,
+  "uid_preserved": true,
+  "first_installation_preserved": true,
+  "data_cleared": false,
+  "s25_touched": false,
+  "temporary_pin_removed": true,
+  "airplane_restored_off": true,
+  "outdoor_service_stopped": true
+}
