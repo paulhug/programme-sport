@@ -171,16 +171,25 @@ class OutdoorDepartureRetentionTest {
         }
         val retained = controller!!.state.value.selected!!
         compose.onNodeWithTag("outdoor-save").performClick()
-        compose.awaitOrDump("the real route is saved") { runBlocking(Dispatchers.IO) { app.repo.route(retained.id) } != null }
-        compose.onNodeWithContentDescription("Effacer arrivée").performScrollTo().performClick()
-        compose.onNodeWithText("Supprimer ce parcours enregistré ?", useUnmergedTree = true).assertExists()
+        compose.awaitOrDump("the real route save has committed and its operation has finished") {
+            !app.busy.value && runBlocking(Dispatchers.IO) { app.repo.route(retained.id) } != null
+        }
+        fun askToClearSavedRoute() {
+            compose.onNodeWithContentDescription("Effacer arrivée").performScrollTo().assertIsEnabled().performClick()
+            compose.awaitOrDump("the actual saved-route read offers its confirmation") {
+                assertEquals("The saved route must remain selected until confirmation", retained, controller!!.state.value.selected)
+                compose.onAllNodesWithText("Supprimer ce parcours enregistré ?", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
+            }
+            compose.onNodeWithText("Supprimer ce parcours enregistré ?", useUnmergedTree = true).assertExists()
+        }
+        askToClearSavedRoute()
         assertEquals(retained, controller!!.state.value.selected)
         compose.onNodeWithText("Annuler").performClick()
         assertEquals(retained, controller!!.state.value.selected)
-        compose.onNodeWithContentDescription("Effacer arrivée").performScrollTo().performClick()
-        compose.onNodeWithText("Supprimer", substring = false).performClick()
+        askToClearSavedRoute()
+        compose.onNodeWithText("Supprimer", substring = false).assertIsEnabled().performClick()
         compose.awaitOrDump("one confirmation clears the saved itinerary") {
-            controller!!.state.value.selected == null && runBlocking(Dispatchers.IO) { app.repo.route(retained.id) } == null
+            !app.busy.value && controller!!.state.value.selected == null && runBlocking(Dispatchers.IO) { app.repo.route(retained.id) } == null
         }
         assertEquals("", compose.onNodeWithTag("route-arrival-field").performScrollTo().fetchSemanticsNode().config[androidx.compose.ui.semantics.SemanticsProperties.EditableText].text)
         assertTrue(runBlocking(Dispatchers.IO) { app.repo.current() }.none { it.kind in setOf("activity", "session") })
