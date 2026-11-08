@@ -151,14 +151,14 @@ class OutdoorEditedRouteJourneyTest {
             }
             compose.waitUntil(15_000) { !controller.state.value.loading && controller.state.value.error!=null }
             compose.waitForIdle();openOutdoorPlannerForTest(compose)
-            compose.onNodeWithTag("route-selection-identity").performScrollTo().assertTextContains("Ancien tracé conservé",substring=true)
+            compose.onNodeWithTag("route-selection-identity").performScrollTo().assertTextEquals("Tracé précédent sélectionné : ${previous.name}.")
             compose.onNodeWithTag("outdoor-action-target").performScrollTo().assertTextContains("ancien tracé conservé",substring=true)
             compose.onNodeWithTag("outdoor-save").assertExists()
             compose.onNodeWithTag("outdoor-export").assertExists()
             compose.onNodeWithTag("outdoor-legs").assertDoesNotExist()
             compose.onNode(hasClickAction() and hasText("tronçon uniquement",substring=true)).performScrollTo().performClick()
             compose.waitForIdle();openOutdoorPlannerForTest(compose)
-            compose.onNodeWithTag("route-selection-identity").performScrollTo().assertTextContains("Tronçon sélectionné",substring=true)
+            compose.onNodeWithTag("route-selection-identity").performScrollTo().assertTextEquals("Parcours partiel sélectionné : ${controller.state.value.selected!!.name}.")
             compose.onNodeWithTag("outdoor-save").assertDoesNotExist()
             compose.onNodeWithTag("outdoor-export").assertDoesNotExist()
             compose.onNodeWithTag("recording-start").assertIsNotEnabled()

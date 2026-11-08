@@ -151,7 +151,7 @@ class OutdoorDepartureRetentionTest {
         }
         compose.onNodeWithContentDescription("Effacer arrivée").performScrollTo().performClick()
         compose.awaitOrDump("the unsaved itinerary clears with one gesture") { controller!!.state.value.selected == null }
-        compose.onNodeWithText("Supprimer ce parcours enregistré ?").assertDoesNotExist()
+        compose.onNodeWithText("Supprimer ce parcours enregistré ?", useUnmergedTree = true).assertDoesNotExist()
         choose("route-arrival-field", "RueA")
         compose.awaitOrDump("the arrival can be entered again") { !controller!!.state.value.loading && controller!!.state.value.selected != null }
         compose.onNodeWithText("+ Ajouter une étape").performScrollTo().performClick()
@@ -173,7 +173,7 @@ class OutdoorDepartureRetentionTest {
         compose.onNodeWithTag("outdoor-save").performClick()
         compose.awaitOrDump("the real route is saved") { runBlocking(Dispatchers.IO) { app.repo.route(retained.id) } != null }
         compose.onNodeWithContentDescription("Effacer arrivée").performScrollTo().performClick()
-        compose.onNodeWithText("Supprimer ce parcours enregistré ?").assertExists()
+        compose.onNodeWithText("Supprimer ce parcours enregistré ?", useUnmergedTree = true).assertExists()
         assertEquals(retained, controller!!.state.value.selected)
         compose.onNodeWithText("Annuler").performClick()
         assertEquals(retained, controller!!.state.value.selected)
