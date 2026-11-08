@@ -72,7 +72,7 @@ private data class BodyJournalStart(val day: LocalDate?)
 internal data class BodyFirstImage(val region: String?, val frame: BodyImageFrame, val detailsComposed: Boolean)
 
 private data class BodyFigureResult(val figure: NativeDrawOps?, val raster: BodyFigureRaster?,
-    val selections: Map<String, NativeDrawOps> = emptyMap())
+    val selections: Map<String, BodySelectionOverlay> = emptyMap())
 
 private val Ink = Color(0xFF0C0810)
 private val Ember = Color(0xFFFF5A3F)
@@ -208,18 +208,11 @@ internal fun DigitalBody2027(world: SelfWorld?, region: String?, openRegion: (St
     val scene = (reading as? BodySceneState.Read)?.scene
     var figureSize by remember { mutableStateOf(IntSize.Zero) }
     val rasterSize = figureSize
-    // Only the exact current scene may supply the immediate selection background. A new
-    // world, layer/window scene or size discards it; no previous journal reading is reused.
-    var knownFigure by remember(world, scene, prepareFigure, rasterSize) { mutableStateOf<BodyFigureResult?>(null) }
-    val readyFigure = knownFigure
-    // Compile and rasterize in one worker continuation. Publishing an intermediate vector
-    // previously required another composition/frame before starting the bitmap work.
-    val figureState = computed(world, scene, region, prepareFigure, rasterSize) {
-        if (region == null && readyFigure != null) return@computed readyFigure
+    fun preparePicture(selection: String?): BodyFigureResult? =
         scene?.takeIf { rasterSize.width > 0 && rasterSize.height > 0 }?.let { s ->
             val role = when (s.layer) { BodyLayer.PAIN -> HighlightRole.SYMPTOM_ACTIVE; BodyLayer.LOADS -> HighlightRole.STABILIZER; else -> null }
             val highs = s.highlights.map { (id, v) -> Highlight(StructureId(id), role = if (s.layer == BodyLayer.PAIN && v < .5f) HighlightRole.SYMPTOM_HISTORY else role ?: when { v >= .6f -> HighlightRole.PRIMARY; v >= .3f -> HighlightRole.SECONDARY; else -> HighlightRole.STABILIZER }, intensity = v.coerceIn(.15f, 1f)) } +
-                region?.let { r -> world.anatomy?.taxonomy?.let { t -> runCatching { t.structuresIn(StructureId(r)) }.getOrDefault(emptyList()) }.orEmpty()
+                selection?.let { r -> world.anatomy?.taxonomy?.let { t -> runCatching { t.structuresIn(StructureId(r)) }.getOrDefault(emptyList()) }.orEmpty()
                     .filter { it.id.value.startsWith("muscle:") }.map { Highlight(it.id, role = HighlightRole.SELECTED, intensity = 1f) } }.orEmpty()
             val prepared = prepareFigure(highs)
             val picture = prepared?.let {
@@ -227,15 +220,18 @@ internal fun DigitalBody2027(world: SelfWorld?, region: String?, openRegion: (St
                 catch (cancelled: CancellationException) { throw cancelled }
                 catch (_: Exception) { null } // Keep the compiled figure available for sharing, as before.
             }
-            BodyFigureResult(prepared, picture, if (region == null && prepared != null)
+            BodyFigureResult(prepared, picture, if (selection == null && prepared != null)
                 world.anatomy?.taxonomy?.let { compileBodySelectionOverlays(it, prepared.viewBox) }.orEmpty() else emptyMap())
         }
-    }
-    SideEffect {
-        if (region == null && figureState.value?.raster != null) knownFigure = figureState.value
-    }
+    // The exact unselected scene is always prepared, including when navigation restores an
+    // open region. Its immutable raster never contains the previously selected highlight.
+    val baseFigureState = computed(world, scene, prepareFigure, rasterSize) { preparePicture(null) }
+    val readyFigure = baseFigureState.value
+    val figureState = if (region == null || readyFigure == null) baseFigureState else
+        computed(world, scene, region, prepareFigure, rasterSize) { preparePicture(region) }
     val immediateSelection = region?.let { readyFigure?.selections?.get(it) }
-        ?.takeIf { figureState.value == null }
+        // A skin/zone selection is absent from the muscle renderer, even when it finishes.
+        ?.takeIf { figureState.value == null || it.regionSurface }?.figure
     val displayedFigure: Computed<BodyFigureResult?> = if (figureState.value == null && readyFigure != null && (region == null || immediateSelection != null))
         Computed(readyFigure, figureState.error) else figureState
     val figure = figureState.value?.figure
