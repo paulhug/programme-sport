@@ -463,6 +463,8 @@ jobs:
               raise ValueError('Missing Samsung delta selection')
           # One post-Full UI case publishes the requested, explicitly synthetic D-57 views.
           selectors.append('com.programmesport.adaptive.HealthSyncReadablePageTest')
+          # Direct silhouette touch is a V1 regression found after the acquired Full.
+          selectors.append('com.programmesport.adaptive.DigitalBodySilhouetteTouchJourneyTest')
           if not selectors or len(selectors) != len(set(selectors)):
               raise ValueError('Missing or duplicate Samsung delta selection')
           command = [sys.executable, 'tools/ci_gradle_watch.py', '--mode', 'samsung-delta',
