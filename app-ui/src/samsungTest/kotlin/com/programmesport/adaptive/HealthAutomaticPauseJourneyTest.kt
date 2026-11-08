@@ -349,14 +349,14 @@ class HealthAutomaticPauseJourneyTest {
             // Recreate both the SQLite handle and the real composition while paused.
             show("home");db.reopen();data=db.data
             show("hub");await("reopened hub remains paused",::off)
-            show("samsung");await("Samsung pending manual import reopened") {exists("Import Samsung en pause")}
+            show("samsung");await("Samsung pending manual import reopened") {exists("Lecture à reprendre")}
             assertEquals(pending,data.run(manual.id));assertEquals(0,samsungReads.get())
             show("hc");await("Health Connect manual route reopened") {exists("Samsung et Health Connect partagent")}
             assertEquals(0,hcReads.get());assertTrue(data.pendingImports(HealthImportSource.HEALTH_CONNECT).isEmpty())
             show("hub");await("pause persists until explicit resume",::off)
             assertEquals(0,samsungReads.get());assertEquals(0,hcReads.get())
             toggleAutomatic()
-            await("explicit resume follows the existing Samsung branch") {samsungResumes==1 && exists("Import Samsung en pause")}
+            await("explicit resume follows the existing Samsung branch") {samsungResumes==1 && exists("Lecture à reprendre")}
             // Public invariant: resume recovers BOTH exact selections, wherever they
             // were stored during the pause. Active-key retention is not prescribed.
             assertEquals("Pause must preserve the original Samsung selection for resume",samsung,data.setting("auto_choice"))
