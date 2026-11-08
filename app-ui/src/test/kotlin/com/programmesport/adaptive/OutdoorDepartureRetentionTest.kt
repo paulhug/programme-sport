@@ -38,6 +38,7 @@ class OutdoorDepartureRetentionTest {
     @get:Rule val compose = createComposeRule()
     private var scope: CoroutineScope? = null
     private var controller: RouteController? = null
+    private lateinit var back: androidx.activity.OnBackPressedDispatcher
     private val urls = mutableListOf<String>()
     private val externalMaps = mutableListOf<String>()
 
@@ -437,6 +438,68 @@ class OutdoorDepartureRetentionTest {
         assertEquals(43.2965,center[1],0.000001)
     }
 
+    @Test fun aSearchedPlaceClosesFourWaysAndReopensFromItsRetainedMarker() {
+        open(withPlanner = false) { url ->
+            urls += url
+            if (url.contains("/geocodage/completion/"))
+                """{"status":"OK","results":[{"x":4.8357,"y":45.764,"fulltext":"Lyon","city":"Lyon","country":"PositionOfInterest","kind":"commune","poiType":["commune"]}]}"""
+            else "{}"
+        }
+        val before = compose.repositoryFixture { app.repo.backup().entries }
+        fun chooseLyon() {
+            compose.onNodeWithTag("outdoor-search").performClick()
+            compose.onNodeWithTag("outdoor-search-field").performTextInput("Lyon")
+            val result = hasText("Lyon", substring = true) and hasClickAction() and
+                hasAnyAncestor(hasTestTag("outdoor-search-results"))
+            compose.awaitOrDump("the searched city is selectable") {
+                compose.onAllNodes(result).fetchSemanticsNodes().isNotEmpty()
+            }
+            compose.onNode(result).performClick()
+            compose.onNodeWithTag("outdoor-search-place").assertIsDisplayed()
+        }
+        fun reopenFromTheMarker() {
+            compose.onNodeWithTag("outdoor-search-place").assertDoesNotExist()
+            compose.onNodeWithTag("outdoor-search-marker").assertIsDisplayed()
+                .performTouchInput { click(center) }
+            compose.onNodeWithTag("outdoor-search-place").assertIsDisplayed()
+        }
+        chooseLyon()
+        val card = compose.onNodeWithTag("outdoor-search-place").fetchSemanticsNode().boundsInRoot
+        val map = compose.onNodeWithTag("map-gestures").fetchSemanticsNode().boundsInRoot
+        val primary = compose.onNodeWithTag("outdoor-primary").fetchSemanticsNode().boundsInRoot
+        assertTrue("The place notice sits at the bottom of the map", card.top > map.center.y)
+        assertTrue("The place notice does not cover the route action", card.bottom <= primary.top)
+        val route = compose.onNodeWithTag("outdoor-search-place-route").assertIsDisplayed().fetchSemanticsNode().boundsInRoot
+        val start = compose.onNodeWithTag("outdoor-search-place-start").assertIsDisplayed().fetchSemanticsNode().boundsInRoot
+        assertTrue("The two actions share a single row", kotlin.math.abs(route.top-start.top) < 2f)
+        compose.onNodeWithTag("outdoor-search-place-point").assertDoesNotExist()
+        compose.onNodeWithTag("map-gestures").performTouchInput {
+            click(Offset(width*.1f, height*.35f))
+        }
+        reopenFromTheMarker()
+        compose.onNodeWithTag("map-gestures").performTouchInput {
+            swipe(Offset(width*.2f, height*.35f), Offset(width*.4f, height*.35f), durationMillis=300)
+        }
+        reopenFromTheMarker()
+        compose.runOnIdle { back.onBackPressed() }
+        reopenFromTheMarker()
+        compose.onNodeWithTag("outdoor-search-place-dismiss").performClick()
+        reopenFromTheMarker()
+        compose.onNodeWithTag("outdoor-search-place").performTouchInput {
+            swipeUp(startY=height-8f, endY=0f, durationMillis=300)
+        }
+        reopenFromTheMarker()
+        chooseLyon()
+        compose.onNodeWithTag("outdoor-search-place-dismiss").performClick()
+        compose.onNodeWithTag("outdoor-search-place").assertDoesNotExist()
+        compose.onNodeWithTag("outdoor-sheet").assertDoesNotExist()
+        compose.onNodeWithTag("outing").assertDoesNotExist()
+        assertTrue(controller!!.state.value.routes.isEmpty())
+        org.junit.Assert.assertNull(controller!!.state.value.selected)
+        assertTrue(urls.none { it.contains("itineraire") })
+        assertEquals(before, compose.repositoryFixture { app.repo.backup().entries })
+    }
+
     @Test fun usingASearchedCommuneAsDepartureStillRequiresAManualPoint() {
         open(withPlanner=false) { """{"status":"OK","results":[{"x":5.3698,"y":43.2965,"fulltext":"Marseille","city":"Marseille","country":"PositionOfInterest","kind":"commune","poiType":["commune"]}]}""" }
         val before=compose.repositoryFixture {app.repo.backup().entries}
@@ -520,7 +583,9 @@ class OutdoorDepartureRetentionTest {
         val routeController = controller!!
         compose.setContent { CompositionLocalProvider(LocalUriHandler provides object:UriHandler {
             override fun openUri(uri:String) {externalMaps += uri}
-        }) { MaterialTheme { Surface { RoutePlannerScreen(app, snapshot, null, "Retour", {}, routeController) } } } }
+        }) {
+            back = androidx.activity.compose.LocalOnBackPressedDispatcherOwner.current!!.onBackPressedDispatcher
+            MaterialTheme { Surface { RoutePlannerScreen(app, snapshot, null, "Retour", {}, routeController) } } } }
         if(withPlanner) openOutdoorPlannerForTest(compose)
     }
 

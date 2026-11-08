@@ -2,6 +2,8 @@ package com.programmesport.adaptive
 
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -237,6 +239,10 @@ internal fun NativeRouteMap(
     creationProbe: NativeMapCreationProbe? = null,
     onLongPress: ((GeoPoint) -> Unit)? = null,
     onCameraSettled: (com.programmesport.experience.outdoor.OutdoorCameraPose) -> Unit = {},
+    searchPlacePoint: GeoPoint? = null,
+    searchPlaceLabelFr: String = "",
+    onSearchPlaceTap: () -> Unit = {},
+    onMapInteraction: () -> Unit = {},
 ) {
     val context = LocalContext.current
     // The Canvas/raster fallback still uses light paper: match D48's light trace variants.
@@ -274,6 +280,7 @@ internal fun NativeRouteMap(
     var retryRequest by remember { mutableIntStateOf(0) }
     var tilesLoading by remember { mutableStateOf(true) }
     var openingUnavailable by remember { mutableStateOf(false) }
+    val mapInteraction = rememberUpdatedState(onMapInteraction)
     val inspectCallback = rememberUpdatedState(onInspectPoint)
     // Camera coordinates can contain a live fix; never put them in saved instance state.
     require(restoredCamera==null || restoredCamera.valid()) { "Caméra Outdoor restaurée invalide." }
@@ -350,6 +357,7 @@ internal fun NativeRouteMap(
         if(haptics)haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
     }
     fun inspect(point: GeoPoint) {
+        mapInteraction.value()
         val places=offlineView?.features.orEmpty().filter {it.layer in offlinePoiLayers && it.geometry.contains("Point")}
         val place=places.minByOrNull {RouteMath.distance(point,it.paths.first().first())}
         val tolerance=156543.0*cos(Math.toRadians(point.lat))/2.0.pow(zoom)*40*density
@@ -880,7 +888,8 @@ internal fun NativeRouteMap(
                 onViewport=onOfflineViewport,onPick=onPick,onInspect=::inspect,onLongPress=onLongPress,
                 pickTarget=pickTarget,editableWaypoints=editableWaypoints,onMoveWaypoint=onMoveWaypoint,
                 modifier=Modifier.fillMaxSize().onSizeChanged {pixels=it},
-                liveFix=liveFix,locationEnabled=locationEnabled,following=following,onUserGesture=::freeCamera,positionProbe=positionProbe,
+                liveFix=liveFix,locationEnabled=locationEnabled,following=following,onUserGesture={mapInteraction.value();freeCamera()},positionProbe=positionProbe,
+                searchPlacePoint=searchPlacePoint,searchPlaceLabelFr=searchPlaceLabelFr,onSearchPlaceTap=onSearchPlaceTap,
                 cameraPadding=inset, externalChrome=bare, northReset=northReset, onBearing={ controls?.bearing=it }, cameraRequest=cameraTarget.request,
                 measured=measured, measuredAnchors=measuredAnchors,
                 regionalMode=regionalOn, regionalFile=regionalPath?.let(::File), regionalAttribution=regionalAttribution,
@@ -920,6 +929,7 @@ internal fun NativeRouteMap(
                     }
                     .pointerInput(density, inset.left, inset.top, inset.right, inset.bottom) {
                         detectTransformGestures(panZoomLock = true) { centroid, pan, factor, _ ->
+                            mapInteraction.value()
                             freeCamera()
                             // Keep the geographic point under the fingers fixed while zooming.
                             // Stable keys prevent cancelling an ongoing two-finger gesture.
@@ -942,6 +952,7 @@ internal fun NativeRouteMap(
                     .pointerInput(density, inset.left, inset.top, inset.right, inset.bottom) {
                         detectTapGestures(
                             onLongPress = { off ->
+                                mapInteraction.value()
                                 if (selected.value == null) {
                                     val w = world(GeoPoint(lat, lon))
                                     val scale = 256 * density * 2.0.pow(zoom)
@@ -1084,6 +1095,24 @@ internal fun NativeRouteMap(
                         }
                         drawCircle(Color(0xFF267BC4).copy(alpha=.18f),11*density,at)
                         drawCircle(Color.White,8*density,at);drawCircle(Color(0xFF267BC4),6*density,at)
+                    }
+                }
+            }
+            // The fallback uses the same geographic projection as its map, never a fixed screen pin.
+            if (!native) searchPlacePoint?.takeIf { it.valid() }?.let { point ->
+                val world = world(point)
+                val x = (world.first * scale - sx).toFloat()
+                val y = (world.second * scale - sy).toFloat()
+                val touchRadius = 24 * density
+                if (x in 0f..pixels.width.toFloat() && y in 0f..pixels.height.toFloat()) {
+                    Box(Modifier.offset { IntOffset((x-touchRadius).roundToInt(), (y-touchRadius).roundToInt()) }
+                        .size(48.dp).testTag("outdoor-search-marker")
+                        .semantics { contentDescription = "Afficher la fiche de $searchPlaceLabelFr" }
+                        .clickable(onClick=onSearchPlaceTap), contentAlignment=Alignment.Center) {
+                        Canvas(Modifier.size(20.dp)) {
+                            drawCircle(Color.White)
+                            drawCircle(Color(0xFF7051CA), radius=size.minDimension*.35f)
+                        }
                     }
                 }
             }

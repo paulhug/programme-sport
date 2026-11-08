@@ -128,6 +128,7 @@ internal fun OutdoorMap2027(
     onSecondary: (() -> Unit)? = null,
     /** Pour les tests et la caméra de l'hôte : appelé à chaque mesure ; n'y écrire aucun état Compose. */
     onLayout: (OutdoorChromeLayout2027) -> Unit = {},
+    bottomNotice: (@Composable () -> Unit)? = null,
 ) {
     val density = LocalDensity.current
     val direction = LocalLayoutDirection.current
@@ -188,8 +189,21 @@ internal fun OutdoorMap2027(
                 val r = rectOf(probe(id, c, content))
                 return if (fits(r)) { placed[id] = one(id, c, content)!! to r; r } else { hidden += id; null }
             }
-            val locateRect = place("locate", loose, { p -> IntRect(IntOffset(freeRight - p.width, baseline - p.height), androidx.compose.ui.unit.IntSize(p.width, p.height)) }) {
-                OutdoorLocateFab2027(gps, tracking, onLocate) }
+            val locateContent: @Composable () -> Unit = { OutdoorLocateFab2027(gps, tracking, onLocate) }
+            // When a place is selected, defer mounting optional location chrome until
+            // the notice has its space. An unplaced real button must not leave semantics.
+            var locateRect = if (bottomNotice == null) place("locate", loose, { p ->
+                IntRect(IntOffset(freeRight - p.width, baseline - p.height), androidx.compose.ui.unit.IntSize(p.width, p.height))
+            }, locateContent) else {
+                val p = probe("locate", loose, locateContent)
+                IntRect(IntOffset(freeRight - p.width, baseline - p.height), androidx.compose.ui.unit.IntSize(p.width, p.height))
+                    .takeIf { fits(it) }.also { if (it == null) hidden += "locate" }
+            }
+            val bottomNoticeC = Constraints(maxWidth = (freeRight - freeLeft).coerceAtLeast(0), maxHeight = h)
+            val bottomNoticeSize = bottomNotice?.let { probe("bottom-notice", bottomNoticeC, it) }
+            fun noticeAbove(edge: Int) = bottomNoticeSize?.let { p ->
+                IntRect(IntOffset(freeLeft, edge - gap - p.height), androidx.compose.ui.unit.IntSize(p.width, p.height))
+            }
             // Credits stay on the actual visible map edge; controls reserve their space above.
             val creditLeft=if(landscape && panelRect!=null) panelRect.right else left
             val creditBottom=if(!landscape && panelRect!=null) panelRect.top else h-bottom
@@ -202,8 +216,8 @@ internal fun OutdoorMap2027(
             // 4. The primary action sits above the credits, never the other way around.
             if (panel == null && onPrimary != null && primaryFr != null) {
                 val avail = (locateRect?.left ?: freeRight) - gap - freeLeft
-                place("primary", Constraints(maxWidth = avail.coerceAtLeast(0)), { p ->
-                    IntRect(IntOffset(freeLeft, primaryBase - p.height), androidx.compose.ui.unit.IntSize(p.width, p.height)) }) {
+                val primaryC = Constraints(maxWidth = avail.coerceAtLeast(0))
+                val primaryContent: @Composable () -> Unit = {
                     Column(verticalArrangement=Arrangement.spacedBy(8.dp)) {
                         OutdoorPrimary2027(primaryFr,onPrimary)
                         if(secondaryFr!=null && onSecondary!=null) Surface(
@@ -214,6 +228,24 @@ internal fun OutdoorMap2027(
                         }
                     }
                 }
+                val p = probe("primary", primaryC, primaryContent)
+                val r = IntRect(IntOffset(freeLeft, primaryBase - p.height), androidx.compose.ui.unit.IntSize(p.width, p.height))
+                val selectedPlaceFits = noticeAbove(minOf(r.top, locateRect?.top ?: baseline))?.let { fits(it) } ?: true
+                if (fits(r) && selectedPlaceFits) placed["primary"] = one("primary", primaryC, primaryContent)!! to r
+                else hidden += "primary"
+            }
+            // The selected place belongs just above the bottom action block.
+            // Reserve its measured rectangle before optional GPS/zoom controls.
+            bottomNotice?.let { content ->
+                var r = noticeAbove(minOf(placed["primary"]?.second?.top ?: primaryBase, locateRect?.top ?: baseline))!!
+                if (!fits(r) && locateRect != null) {
+                    locateRect = null
+                    hidden += "locate"
+                    r = noticeAbove(placed["primary"]?.second?.top ?: primaryBase)!!
+                }
+                if (fits(r)) placed["bottom-notice"] = one("bottom-notice", bottomNoticeC, content)!! to r
+                else hidden += "bottom-notice"
+                locateRect?.let { r -> placed["locate"] = one("locate", loose, locateContent)!! to r }
             }
             // La précision du GPS au-dessus de « Ma position » ; si l'action principale y passe (texte agrandi), plus haut.
             gps.chipFr?.let { chip ->
@@ -235,7 +267,10 @@ internal fun OutdoorMap2027(
                     else IntRect(IntOffset(freeRight - z.width, rightTop + (band - z.height) / 2), androidx.compose.ui.unit.IntSize(z.width, z.height)) }) {
                     OutdoorZoom2027(onZoomIn, onZoomOut) }
             }
-        } else hidden += listOf("locate", "gps", "primary", "attribution", "compass", "zoom")
+        } else {
+            hidden += listOf("locate", "gps", "primary", "attribution", "compass", "zoom")
+            if (bottomNotice != null) hidden += "bottom-notice"
+        }
 
         // 7. La carte en dernier, avec la marge de caméra : ce que les commandes et le panneau ne couvrent pas.
         val endUsed = placed.filterKeys { it in setOf("locate", "zoom", "compass", "gps") }.values.minOfOrNull { it.second.left }
@@ -243,7 +278,8 @@ internal fun OutdoorMap2027(
             PaddingValues(
                 start = (freeLeft).toDp(), top = topBlock.toDp(),
                 end = (w - (endUsed ?: freeRight) + gap).toDp(),
-                bottom = (h - minOf(baseline, placed.values.minOfOrNull { it.second.top }?.takeIf { panel == null } ?: baseline)).toDp())
+                bottom = (h - minOf(baseline, placed["bottom-notice"]?.second?.top ?: baseline,
+                    placed.values.minOfOrNull { it.second.top }?.takeIf { panel == null } ?: baseline)).toDp())
         }
         val mapP = subcompose("map") {
             Box(Modifier.fillMaxSize().semantics {

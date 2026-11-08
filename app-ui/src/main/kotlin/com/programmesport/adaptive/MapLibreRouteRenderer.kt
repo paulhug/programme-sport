@@ -37,6 +37,8 @@ import org.maplibre.android.ModuleProvider
 import org.maplibre.android.ModuleProviderImpl
 import org.maplibre.android.camera.CameraPosition
 import org.maplibre.android.camera.CameraUpdateFactory
+import org.maplibre.android.annotations.Marker
+import org.maplibre.android.annotations.MarkerOptions
 import org.maplibre.android.geometry.LatLng
 import org.maplibre.android.http.HttpRequest
 import org.maplibre.android.http.HttpResponder
@@ -586,6 +588,9 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
     onOpeningUnavailable: (Boolean) -> Unit = {},
     onLongPress: ((GeoPoint) -> Unit)? = null,
     onCameraSnapshot: ((com.programmesport.experience.outdoor.OutdoorCameraPose) -> Unit)? = null,
+    searchPlacePoint: GeoPoint? = null,
+    searchPlaceLabelFr: String = "",
+    onSearchPlaceTap: () -> Unit = {},
 ) {
     // SDK ambient clearing owns the renderer admission until its real callback.
     val cachePurging by GuardedMapResources.cachePurge.collectAsState()
@@ -600,6 +605,7 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
     val owner = LocalLifecycleOwner.current
     val density = LocalDensity.current.density
     val motion = rememberSportMotion()
+    val searchPlaceTap = rememberUpdatedState(onSearchPlaceTap)
     val longPress = rememberUpdatedState(onLongPress)
     val pick = rememberUpdatedState(onPick)
     val target = rememberUpdatedState(pickTarget)
@@ -622,6 +628,7 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
     val currentRasterOnline=rememberUpdatedState(rasterOnline)
     var rasterResume by remember(lifetime) {mutableIntStateOf(0)}
     var map by remember(lifetime) { mutableStateOf<MapLibreMap?>(null) }
+    var searchMarker by remember(lifetime) { mutableStateOf<Marker?>(null) }
     var loaded by remember(lifetime) { mutableStateOf(false) }
     var navigationReadiness by remember(lifetime) {mutableStateOf(MapNavigationReadiness())}
     var renderedPosition by remember(lifetime) {mutableStateOf<GeoPoint?>(null)}
@@ -714,6 +721,14 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
                         val area = MapBounds(bounds.longitudeWest, bounds.latitudeSouth,
                             bounds.longitudeEast, bounds.latitudeNorth)
                         if (area.valid()) viewport.value(area)
+                    }
+                }
+                ready.setOnMarkerClickListener { marker ->
+                    if (marker.id != searchMarker?.id) false
+                    else {
+                        if (lifetime.alive && gestureHost.tapAllowed &&
+                            owner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) searchPlaceTap.value()
+                        true
                     }
                 }
                 ready.addOnMapClickListener { at ->
@@ -989,6 +1004,15 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
     LaunchedEffect(map, loaded, editableWaypoints) {
         if (loaded && onMoveWaypoint != null) map?.style?.getSourceAs<GeoJsonSource>("waypoints")?.setGeoJson(mapPointsJson(editableWaypoints.map { it.point }))
     }
+    LaunchedEffect(map, loaded, searchPlacePoint, searchPlaceLabelFr) {
+        val current = map
+        searchMarker?.let { current?.removeMarker(it) }
+        searchMarker = null
+        if (lifetime.alive && loaded && current != null && searchPlacePoint?.valid() == true) {
+            searchMarker = current.addMarker(MarkerOptions()
+                .position(LatLng(searchPlacePoint.lat, searchPlacePoint.lon)).title(searchPlaceLabelFr))
+        }
+    }
     LaunchedEffect(map, loaded, inspected, pointDraft) {
         if (loaded) map?.style?.getSourceAs<GeoJsonSource>("inspection")?.setGeoJson(mapPointsJson(listOfNotNull(pointDraft ?: inspected)))
     }
@@ -1024,7 +1048,7 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
         contentDescription = "Carte Outdoor. ${route?.name ?: "Choisis un point de départ"}. ${if(showAll && alternatives.isNotEmpty()) alternatives.size else if(route!=null)1 else 0} parcours affichés." +
             (if (measured.any { it.size >= 2 }) " Trace mesurée." else "") +
             (if (onPick != null || onMoveWaypoint != null) " Maintiens un point puis déplace-le ; confirme ou annule avant de l’utiliser." else "")
-        customActions = (if (onPick != null) listOf(CustomAccessibilityAction("Choisir le centre de la carte") {
+        customActions = ((if (onPick != null) listOf(CustomAccessibilityAction("Choisir le centre de la carte") {
                 val at = map?.cameraPosition?.target
                 val point = at?.let { GeoPoint(it.latitude, it.longitude) }?.takeIf { it.valid() }
                 if (!lifetime.alive || !owner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) ||
@@ -1038,7 +1062,11 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
                     if (!lifetime.alive || !owner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) || point == null) false
                     else { draftOwner = MapPointOwner(target.value, stop); pointDraft = point; confirmPoint = true; true }
                 }
-            } else emptyList()
+            } else emptyList()) + if (searchPlacePoint != null) listOf(
+            CustomAccessibilityAction("Afficher la fiche de $searchPlaceLabelFr") {
+                if (!lifetime.alive || !owner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) false
+                else { searchPlaceTap.value(); true }
+            }) else emptyList()
         stateDescription = "Zoom %.2f".format(java.util.Locale.ROOT, zoom) +
             if (locationEnabled) " · ${if(liveFix==null) "Position indisponible" else if(loaded && renderedPosition==liveFix.point) "Position transmise à la carte" else "Position reçue · repère en attente"} · ${if(following) "Caméra en suivi" else "Carte libre"}" else " · Localisation inactive"
     })}}

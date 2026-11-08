@@ -129,6 +129,7 @@ internal fun RoutePlannerScreen(
     var searchOpen by rememberSaveable { mutableStateOf(false) }
     // A searched place is a camera destination, never an implicitly retained departure.
     var focusedSearchPlace by remember {mutableStateOf<PlaceResult?>(null)}
+    var searchPlaceNoticeVisible by remember {mutableStateOf(false)}
     var searchCenterRequest by remember {mutableStateOf<Pair<Long,GeoPoint>?>(null)}
     var outdoorSheet by rememberSaveable { mutableStateOf(OutdoorSheet.HALF) }
     LaunchedEffect(state.selected?.id) {
@@ -613,6 +614,10 @@ internal fun RoutePlannerScreen(
                     onOfflineViewport = offlineController::viewport,
                     inspectedPoint = inspectedRoutePoint,
                     onInspectPoint = { inspectedRoutePoint=it },
+                    searchPlacePoint = focusedSearchPlace?.point,
+                    searchPlaceLabelFr = focusedSearchPlace?.label.orEmpty(),
+                    onSearchPlaceTap = { searchPlaceNoticeVisible=true },
+                    onMapInteraction = { searchPlaceNoticeVisible=false },
                     location=visiblePosition,locationEnabled=location.requested || recordingState.phase==OutdoorRecordingPhase.RECORDING,diagnosticsEnabled=snapshot.settings.developerDiagnosticsEnabled,privateViewport=retainedPrivateViewport,modifier=mapModifier,compact=compact,
                     // The foreground recording owns this fix; the stopped consultation
                     // controller cannot supply acquisition timings for another provider session.
@@ -687,9 +692,11 @@ internal fun RoutePlannerScreen(
             })
     } else {
         LaunchedEffect(pickOnMap) { if (pickOnMap) plannerOpen=false }
-        androidx.activity.compose.BackHandler(searchOpen || plannerOpen && openSavedRouteId == null) {
+        androidx.activity.compose.BackHandler(searchOpen || plannerOpen && openSavedRouteId == null ||
+            focusedSearchPlace != null && searchPlaceNoticeVisible && !pickOnMap) {
             when {
                 searchOpen -> searchOpen=false
+                !plannerOpen && searchPlaceNoticeVisible -> searchPlaceNoticeVisible=false
                 outdoorSheet == OutdoorSheet.FULL -> outdoorSheet=OutdoorSheet.HALF
                 outdoorSheet == OutdoorSheet.HALF -> outdoorSheet=OutdoorSheet.PEEK
                 else -> plannerOpen=false
@@ -1599,19 +1606,13 @@ internal fun RoutePlannerScreen(
                     pickOnMap -> ({
                         OutdoorNotice2027("Touche la carte pour placer le point", "Annuler", {pickOnMap=false;pendingIndex=-1;searchingStop=null;editingStopId=null;searchingVenue=false;placeLookup=false;query="";plannerOpen=true})
                     })
-                    focusedSearchPlace!=null -> ({
-                        focusedSearchPlace?.let {place -> Card(Modifier.fillMaxWidth().testTag("outdoor-search-place")) {
-                            Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(4.dp)) {
-                                Text(place.label,style=MaterialTheme.typography.titleSmall)
-                                FlowRow(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-                                    TextButton({useSearchedPlace(place,manual=true)},Modifier.testTag("outdoor-search-place-point")) {Text("Placer un point")}
-                                    TextButton({useSearchedPlace(place,arrival=true)},Modifier.testTag("outdoor-search-place-route")) {Text("Itinéraire jusqu’ici")}
-                                    TextButton({useSearchedPlace(place)},Modifier.testTag("outdoor-search-place-start")) {Text("Partir d’ici")}
-                                }
-                            }
-                        } }
-                    })
                     else -> null
+                },
+                bottomNotice=focusedSearchPlace?.takeIf { searchPlaceNoticeVisible && !plannerOpen && !pickOnMap }?.let { place ->
+                    { OutdoorSearchPlaceNotice2027(place.label,
+                        onRouteTo={useSearchedPlace(place,arrival=true)},
+                        onStartFrom={useSearchedPlace(place)},
+                        onDismiss={searchPlaceNoticeVisible=false}) }
                 },
                 panel=if(plannerOpen) OutdoorPanel2027(outdoorSheet, {outdoorSheet=it},
                     header={
@@ -1656,7 +1657,7 @@ internal fun RoutePlannerScreen(
                             pendingIndex = state.places.indexOf(place)
                             searchOpen = false; suggestions = false; plannerOpen = true
                         } else {
-                        focusedSearchPlace=place
+                        focusedSearchPlace=place;searchPlaceNoticeVisible=true
                         pendingIndex=-1;searchOpen=false;plannerOpen=false;placeLookup=false;suggestions=false
                         }
                     } },
