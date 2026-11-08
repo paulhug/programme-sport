@@ -115,6 +115,72 @@ class HealthAutomaticPauseJourneyTest {
     @Test fun aPauseWriteFailureThenRetryStillRestoresTheOriginalLegacyOptIn() =
         pauseRoundTrip(background=false,failPauseOnce=true)
 
+    @Test fun resumeUsesRestoredSamsungChoiceBeforeItsDisplayProjectionFinishes() {
+        val app=ApplicationProvider.getApplicationContext<TestSportApplication>()
+        app.getSharedPreferences("health-auto-v1",Context.MODE_PRIVATE).edit().clear().commit()
+        WorkManagerTestInitHelper.initializeTestWorkManager(app,
+            Configuration.Builder().setExecutor(SynchronousExecutor()).build())
+        TestHealthGateway.reset()
+        TestHealthGateway.respond={HealthAccess(HealthAvailability.AVAILABLE,setOf(HealthCategory.WEIGHT))}
+        val vm=AppModel(app)
+        val models=ViewModelStore().apply {put("SYNTHETIC-resume-before-projection",vm)}
+        val db=SyntheticHealthDatabase()
+        val data=db.data
+        val samsung=EpisodeFixtures.choice().copy(automatic=true).json().toString()
+        val hc=HealthConnectImportChoice("2026-09-01","2026-10-02","Europe/Paris",
+            listOf("DistanceRecord","ActiveCaloriesBurnedRecord"),automatic=true).json().toString()
+        data.setting("auto_choice",samsung);data.setting("hc_auto_choice",hc)
+        val manual=data.begin(EpisodeFixtures.choice().json(),EpisodeFixtures.choice().tasks())
+        data.pause(manual.id)
+        val pending=requireNotNull(data.run(manual.id))
+        data.pauseHealthOpeningChoices(legacyEnabled=true)
+        val projectionEntered=CountDownLatch(1);val releaseProjection=CountDownLatch(1)
+        // Retain only the display projection's journal iteration. Its initial archive
+        // query has already returned: no SQLite transaction or HealthDataStore gate
+        // is held, so the real resume transaction remains independently executable.
+        val entries=object:List<Entry> by emptyList() {
+            override fun iterator():Iterator<Entry> {
+                if(android.os.Looper.myLooper()!=android.os.Looper.getMainLooper() &&
+                    Thread.currentThread().stackTrace.any {
+                        it.className=="com.programmesport.adaptive.HealthSyncResultHostKt" &&
+                            it.methodName=="healthSyncResultFacts"
+                    }) {
+                    projectionEntered.countDown()
+                    releaseProjection.await() // Owned by finally, never released by a timeout.
+                }
+                return emptyList<Entry>().iterator()
+            }
+        }
+        val snapshot=Snapshot(entries,loaded=true)
+        var shown by mutableStateOf(true)
+        val samsungResumes=AtomicInteger();val hcResumes=AtomicInteger()
+        try {
+            compose.repositoryFixture {vm.repo.backup()};owner.attach(app.fixtureJournalDatabase)
+            compose.setContent {MaterialTheme {
+                if(shown)SyncHubScreen(vm,snapshot,{}, {hcResumes.incrementAndGet()},{},{},
+                    onOpenSamsungHealth={samsungResumes.incrementAndGet()},archiveOverride=data)
+                else Text("SYNTHETIC closed hub")
+            }}
+            compose.awaitOrDump("display projection held outside database locks",20000) {projectionEntered.count==0L}
+            compose.onNodeWithTag("health-sync-auto").assertIsOff()
+                .performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
+            compose.awaitOrDump("resume transaction completed while the display projection is held",20000) {
+                data.setting("auto_choice")==samsung && data.setting("hc_auto_choice")==hc
+            }
+            compose.awaitOrDump("restored Samsung selection owns resume before display facts are ready",20000) {
+                samsungResumes.get()==1
+            }
+            compose.runOnIdle {assertEquals(0,hcResumes.get())}
+            assertEquals("Display projection remains held until the assertions finish",1L,releaseProjection.count)
+            assertEquals(pending,data.run(manual.id))
+            assertTrue(data.runs().none {it.status==HealthImportStatus.CONFIRMED})
+        } finally {
+            releaseProjection.countDown()
+            compose.runOnIdle {shown=false;models.clear()};compose.waitForIdle()
+            db.helper.close();TestHealthGateway.reset()
+        }
+    }
+
     private fun pauseRoundTrip(background:Boolean,legacyEnabled:Boolean=true,failPauseOnce:Boolean=false) {
         val app=ApplicationProvider.getApplicationContext<TestSportApplication>()
         app.getSharedPreferences("health-auto-v1",Context.MODE_PRIVATE).edit().clear().commit()
