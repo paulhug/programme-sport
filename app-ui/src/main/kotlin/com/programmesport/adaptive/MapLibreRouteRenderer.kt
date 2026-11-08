@@ -1010,7 +1010,7 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
     key(lifetime) {MapOpeningPresentation(initialized=map!=null,modifier=modifier,
         onUnavailableChanged={unavailable->if(lifetime.alive)onOpeningUnavailable(unavailable)}) {
         AndroidView(factory = { gestureHost.apply { addView(view, android.widget.FrameLayout.LayoutParams(-1, -1)) } }, modifier = Modifier.fillMaxSize().testTag("map-gestures").semantics {
-        contentDescription = "Carte Outdoor. ${route?.name ?: "Choisissez un point de départ"}. ${if(showAll && alternatives.isNotEmpty()) alternatives.size else if(route!=null)1 else 0} parcours affichés." +
+        contentDescription = "Carte Outdoor. ${route?.name ?: "Choisis un point de départ"}. ${if(showAll && alternatives.isNotEmpty()) alternatives.size else if(route!=null)1 else 0} parcours affichés." +
             (if (measured.any { it.size >= 2 }) " Trace mesurée." else "") +
             (if (onPick != null || onMoveWaypoint != null) " Maintiens un point puis déplace-le ; confirme ou annule avant de l’utiliser." else "")
         customActions = (if (onPick != null) listOf(CustomAccessibilityAction("Choisir le centre de la carte") {

@@ -81,7 +81,7 @@ internal class AssistantHealthArchive(private val permitted:suspend ()->Boolean=
     catch(t:Throwable) {
         if(ScreenFailures.fatal(t))throw t
         AssistantHealthAnalysis.unavailable(if(healthViewLimit(t))"La vue demandée est trop dense ; choisissez un mois précis dans la question."
-            else "La lecture locale n’a pas abouti ; les archives sont conservées. Réessayez depuis Santé.")
+            else "La lecture locale n’a pas abouti ; les archives sont conservées. Réessaie depuis Santé.")
     }
 
     private suspend fun readMetric(data:HealthDataStore,scope:AssistantHealthScope):AssistantHealthAnswer {

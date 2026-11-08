@@ -37,10 +37,10 @@ internal fun FirstPullupAssessment(vm: AppModel, state: Snapshot, initiallyOpen:
                 modifier = Modifier.testTag("first-pullup-momentum"))
             Field("Largeur en centimètres · facultatif", centimeters, { centimeters = it; preview = false },
                 keyboardType = androidx.compose.ui.text.input.KeyboardType.Decimal,
-                help = "La catégorie de prise suffit. Indiquez seulement une mesure réellement connue.")
+                help = "La catégorie de prise suffit. Indique seulement une mesure réellement connue.")
             val cm = if (centimeters.isBlank()) null else decimal(centimeters)
             val validCm = centimeters.isBlank() || cm != null && cm.isFinite() && cm > 0
-            if (!validCm) Text("Vérifiez la mesure facultative ou laissez-la vide.", color = MaterialTheme.colorScheme.error)
+            if (!validCm) Text("Vérifie la mesure facultative ou laisse-la vide.", color = MaterialTheme.colorScheme.error)
             val grip = gripName?.let { FirstAssessment.GripWidth(FirstAssessment.GripCategory.valueOf(it), cm) }
             val technique = strict?.let { FirstAssessment.DeclaredTechnique(strict = it, kipping = !it) }
             if (grip != null && bar && technique != null && validCm) {

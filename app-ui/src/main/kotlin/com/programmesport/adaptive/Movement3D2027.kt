@@ -356,7 +356,7 @@ internal fun Movement3D2027(motion: Motion3D, reducedMotion: Boolean, painter: S
             motion.settings.forEach { s ->
                 Text("${s.labelFr} : ${s.valueFr}. ${s.sourceFr}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            Text("Positions et angles du gréement de démonstration, pas une mesure de vous. Les angles hors du plan attendent une relecture professionnelle.",
+            Text("Positions et angles du gréement de démonstration, pas une mesure de toi. Les angles hors du plan attendent une relecture professionnelle.",
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("m3d-boundary"))
         }
     }

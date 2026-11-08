@@ -79,7 +79,7 @@ private fun weekHeadline(week: List<Activity>): String {
         val goals = state.goals.filter(Coach::active)
         SectionHeader("Votre cap")
         ListRow("", goals.firstOrNull()?.name ?: "Construire ma trajectoire",
-            if (goals.isEmpty()) "Des objectifs adaptés à votre point de départ" else "${goals.size} objectifs suivis ensemble",
+            if (goals.isEmpty()) "Des objectifs adaptés à ton point de départ" else "${goals.size} objectifs suivis ensemble",
             icon = SportIcons.Goals) { navigate("coach") }
     }
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {

@@ -95,7 +95,7 @@ internal class TrajectorySimulationController(
 
     fun submit(hypotheses:List<TrajectoryHypothesis>,horizon:Int=400) {
         if(hypotheses.size !in 1..3 || horizon !in 1..3650) {
-            invalidate("Choisissez une à trois hypothèses et un horizon de 1 à 3 650 jours.");return
+            invalidate("Choisis une à trois hypothèses et un horizon de 1 à 3 650 jours.");return
         }
         val copied=try {hypotheses.map {detach(it,0)}} catch(_:IllegalArgumentException) {
             invalidate("Hypothèse trop complexe : aucune simulation lancée.");return

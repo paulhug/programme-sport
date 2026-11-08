@@ -906,7 +906,7 @@ internal fun NativeRouteMap(
                     .onSizeChanged { pixels = it }
                     .semantics {
                         contentDescription =
-                            "Carte Outdoor. ${route?.name ?: "Choisissez un point de départ"}. ${if (showAll && alternatives.isNotEmpty()) alternatives.size else if (route != null) 1 else 0} parcours affichés." +
+                            "Carte Outdoor. ${route?.name ?: "Choisis un point de départ"}. ${if (showAll && alternatives.isNotEmpty()) alternatives.size else if (route != null) 1 else 0} parcours affichés." +
                                 if (measured.any { it.size >= 2 }) " Trace mesurée." else ""
                         customActions = if (onPick == null && onMoveWaypoint != null) editableWaypoints.map { stop ->
                             CustomAccessibilityAction("Déplacer ${stop.label} au centre de la carte") {

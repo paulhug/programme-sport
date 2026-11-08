@@ -125,7 +125,7 @@ internal fun RouteWaypointsEditor(shape:String,stops:List<RouteWaypoint>,startLa
             }
             if(onUndo!=null) TextButton(onUndo,Modifier.testTag("route-undo-waypoints")) { Text("Annuler la dernière modification") }
             if(onReverse!=null && stops.isNotEmpty()) TextButton(onReverse,Modifier.testTag("route-reverse")) { Text("Inverser départ et arrivée") }
-            if(shape=="POINT_TO_POINT" && stops.size>1) Text("Plusieurs étapes sont conservées. Choisissez Trek, ou retirez les étapes intermédiaires pour A → B.")
+            if(shape=="POINT_TO_POINT" && stops.size>1) Text("Plusieurs étapes sont conservées. Choisis Trek, ou retire les étapes intermédiaires pour A → B.")
             if(shape=="CIRCUIT")Text("Retour au départ après la dernière étape. Pour un autre retour, ajoutez ses étapes dans l’ordre voulu.")
             if(shape=="OUT_AND_BACK")Text("Retour par les mêmes étapes dans l’ordre inverse. Un demi-tour à la destination est volontaire.")
             if(shape=="ORDERED")Text("La dernière étape est l’arrivée. Chaque tronçon est contrôlé séparément.")

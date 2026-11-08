@@ -106,7 +106,7 @@ internal fun SportPlanningScreen(vm: AppModel, back: () -> Unit, preview: (Plan)
         budgetScope.launch {
             try { budgetEdit = vm.repo.weeklyBudgetState() }
             catch (cancelled: CancellationException) { throw cancelled }
-            catch (_: Exception) { budgetError = "Lecture des temps disponibles impossible. Réessayez." }
+            catch (_: Exception) { budgetError = "Lecture des temps disponibles impossible. Réessaie." }
             finally { budgetSaving = false }
         }
     }
@@ -162,7 +162,7 @@ internal fun SportPlanningScreen(vm: AppModel, back: () -> Unit, preview: (Plan)
             SignatureSurface(SignatureTone.CALM) {
                 Text("Horaire à préciser", style = MaterialTheme.typography.titleMedium)
                 Text(issue.reason, Modifier.testTag("planning-unresolved-reason"))
-                Text("Aucun instant n'a été choisi. Corrigez l'heure déclarée ; le reste du planning est conservé.")
+                Text("Aucun instant n'a été choisi. Corrige l'heure déclarée ; le reste du planning est conservé.")
                 TextButton({
                     temporalError = null; attempted = false
                     if (issue.subject == SportPlanner.UnresolvedOccurrence.Subject.MOVE_TARGET && issue.resolvedOriginStartAt != null) {

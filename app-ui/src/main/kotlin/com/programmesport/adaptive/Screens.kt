@@ -87,7 +87,7 @@ fun OverviewProgressScreen(
         }
         ObservationProgressPanel(state.observations,editMeasure,deleteMeasure)
         SectionHeader("Objectifs")
-        if(state.goals.isEmpty()) EmptyState(SportIcons.Goals,"Un prochain cap à choisir","Ajoutez un objectif mesurable ou une intention d’entretien.")
+        if(state.goals.isEmpty()) EmptyState(SportIcons.Goals,"Un prochain cap à choisir","Ajoute un objectif mesurable ou une intention d’entretien.")
         state.goals.sortedByDescending {it.modified}.forEach { goal ->
             Card(onClick={opened=goal.id},modifier=Modifier.fillMaxWidth().testTag("progress-goal-${goal.id}"),shape=RoundedCornerShape(26.dp),
                 colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.surfaceContainerLow)) {

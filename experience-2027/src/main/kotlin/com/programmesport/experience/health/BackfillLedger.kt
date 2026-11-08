@@ -134,7 +134,7 @@ object BackfillLedger {
         val refusalFr = when {
             floor != null && horizon < floor -> "Historique ancien non autorisé avant le $floor."
             c.refusal != null -> c.refusal
-            c.failures.any { it.attempts >= 2 } -> "Deux essais en échec sur une période. Réessayez explicitement."
+            c.failures.any { it.attempts >= 2 } -> "Deux essais en échec sur une période. Réessaie explicitement."
             else -> null
         }
         return BackfillPlan(working, request, kind, all.firstOrNull()?.from, all.firstOrNull()?.untilExclusive?.minusDays(1),

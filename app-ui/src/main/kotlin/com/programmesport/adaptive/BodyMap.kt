@@ -62,7 +62,7 @@ fun BodyMap(zone: String, side: String, initialView: String?, formFields: Boolea
             }
         }
         Text(if (formFields) "Touche une zone, puis vérifie ton côté dans les champs. La liste permet de préciser toute autre localisation."
-            else "Touchez une zone pour la sélectionner. Les côtés indiqués sont les vôtres.",
+            else "Touche une zone pour la sélectionner. Les côtés indiqués sont les tiens.",
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         val colors = MaterialTheme.colorScheme
         val dark = colors.surface.luminance() < .2f

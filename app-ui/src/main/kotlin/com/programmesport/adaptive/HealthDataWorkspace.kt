@@ -17,13 +17,13 @@ object HealthDataWorkspace {
         val days=withContext(Dispatchers.IO) { data.measurementDays(from,until,zone,episodes.map { it.start to it.end }) }
         days.forEach { (day,count)->episodes.add(HealthEpisode("day:$day:${zone.id}",HealthEpisodeKind.UNASSIGNED,"Mesures du jour · $count sources",
             day.atStartOfDay(zone).toInstant(),day.plusDays(1).atStartOfDay(zone).toInstant(),ContextConfidence.UNKNOWN,emptyList(),emptyList(),emptyList(),
-            "Ouvrez cette journée pour les mesures et leur contexte. Les séries fines sont chargées à la demande, sans réduire les données archivées.")) }
+            "Ouvre cette journée pour les mesures et leur contexte. Les séries fines sont chargées à la demande, sans réduire les données archivées.")) }
         try { withContext(Dispatchers.IO) { audit(data,episodes.filter { it.seeds.isNotEmpty() }) } }
         catch(c: CancellationException) { throw c }
         catch(t: Throwable) {
             if(com.programmesport.ScreenFailures.fatal(t))throw t
             // A derived audit failure must never disable the proven raw reading/archive path.
-            for(i in episodes.indices)episodes[i]=episodes[i].copy(explanation=episodes[i].explanation+" Audit de reconstruction non enregistré ; les sources restent conservées. Réessayez l’ouverture.")
+            for(i in episodes.indices)episodes[i]=episodes[i].copy(explanation=episodes[i].explanation+" Audit de reconstruction non enregistré ; les sources restent conservées. Réessaie l’ouverture.")
         }
         episodes.sortedWith(compareByDescending<HealthEpisode> { it.start }.thenBy { it.id })
     }

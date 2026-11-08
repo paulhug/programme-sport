@@ -28,7 +28,7 @@ fun EquipmentLoadField(
             KeyboardType.Decimal,
             "Charge précise · ${equipment.rangeLabel() ?: "bornes à vérifier"}" +
                 (ceiling?.let { " · échauffement au plus ${number(it)} kg" } ?: "") +
-                ". Choisissez une graduation réellement disponible.",
+                ". Choisis une graduation réellement disponible.",
             value.isNotBlank() && !valid,
         )
     } else {
