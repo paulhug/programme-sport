@@ -159,7 +159,11 @@ import java.time.LocalDate
             })
             checked.journalEntries?.let { Text("Journal : $it événement(s).") }
             checked.health?.let { Text("Santé : ${it.inventory.revisions} versions, ${it.inventory.corrections} corrections.") }
-            Text("Tes données locales plus récentes sont conservées. Les autorisations et la synchronisation automatique ne sont pas réactivées.")
+            if (checked.scope != UnifiedBackupScope.HEALTH)
+                Text("Le journal reprend l’état du fichier ; son état actuel est gardé dans un point de retour.")
+            if (checked.scope != UnifiedBackupScope.JOURNAL)
+                Text("Les données Santé locales restent prioritaires.")
+            Text("Les autorisations et la synchronisation automatique ne sont pas réactivées.")
             Button(enabled = !busy, onClick = {
                 authenticating = true
                 authentication.request("Restaurer la sauvegarde vérifiée") {
