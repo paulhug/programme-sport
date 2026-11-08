@@ -37,6 +37,10 @@ Preuves : 329/329 Samsung, Lint, audit 28/28 ; prévol D-53 (mise à niveau AVD 
 
 Réserve levée : le seuil C14 < 100 ms n'est pas mesuré. Selon la règle de tri du propriétaire (bloquent seulement la perte de données, la sécurité, le plantage et une fonction promise qui ne marche pas), une latence non mesurée n'est pas bloquante : l'éclairage se voit avant la fiche. La mesure passe en V1.1.
 
-Citations MiniMax (`minimax/editorial-citations-5000-20261108`) : **hors de cette APK.** Ce sont des extraits bruts de littérature, non branchés dans l'application et non triés pour le sport (exemple : « Vous voilà donc seule à présent… »). Les intégrer demanderait du code, une nouvelle construction et une nouvelle recette. Ce sera la V1.1 : une sélection courte sur l'effort et la persévérance, versée dans le module éditorial existant avec ses tests d'admission.
+Citations MiniMax (`minimax/editorial-citations-5000-20261108`) : **hors de cette APK.** Elles ne sont pas encore branchées dans l'application, et leur contrôle complet n'est pas terminé. Le registre voulu par le propriétaire est large (humour, drame, séries, culture pop, pas seulement le sport) ; la collecte actuelle ne couvre que des œuvres du domaine public. Les intégrer demanderait du code, une nouvelle construction et une nouvelle recette. Ce sera la V1.1 : une sélection qualifiée dans tous les registres voulus, versée dans le module éditorial existant avec ses tests d'admission.
 
 Remise : le propriétaire fait sa sauvegarde chiffrée, puis installe cette APK sur le S25+ par-dessus sa version actuelle.
+
+## Réouverture — 8 novembre 2026, 17 h 40
+
+Recette du propriétaire sur le S25+ : la synchro Santé et la fiche de lieu de la carte rendent l’application inutilisable. Lot V1.0.1 ouvert (#285, commentaire 6724458217). Le visa reste valable pour tout le reste ; le visa de la V1.0.1 suivra sa recette sur le S21+ puis le S25+.
