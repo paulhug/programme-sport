@@ -776,7 +776,7 @@ D58_FIX = {'files': {'app-ui/src/androidTest/kotlin/com/programmesport/adaptive/
            'app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/SamsungNavigationJourneyTest.kt': {'mode': '100644',
                                                                                                          'sha256': '2aba36bc1feeea0ee0a7105e5fcd5325f944e88d4c59fcaa070bba08b2394a07'},
            'app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/SamsungPendingImportTest.kt': {'mode': '100644',
-                                                                                                     'sha256': '2d9a18a0fa346da50a6732b3c3275f335a5e1825672c61e37ca3b1cfbade0836'},
+                                                                                                     'sha256': 'a029198ecd303a898118fcb2040e21852cd0b7e865da8a6cf02d003f4ab0a914'},
            'app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/SamsungUpgradeJourneyTest.kt': {'mode': '100644',
                                                                                                       'sha256': '7404b4c70812b4b88e7be6b49525c0392409f63a45cbe3043faaba39242e3c4c'},
            'app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/UnifiedBackupServiceTest.kt': {'mode': '100644',
@@ -1187,7 +1187,7 @@ D58_FIX = {'files': {'app-ui/src/androidTest/kotlin/com/programmesport/adaptive/
                                              'sha256': 'cce03fa5dc197304df1b2fd73973081f13f54595632302df245551277ecd58fc'},
            'tools/test_pedagogy_packaging_reserve.py': {'mode': '100644',
                                                         'sha256': '157a810fa89c759091f80de84d6f79d53cb5875d4e1f9afc7c934da3fce408b9'}},
- 'source': '399ca30070efc8839a91ba44a26d27f662b8be78'}
+ 'source': '12c10c11e76aab8545af93aab374b54b3368bfa6'}
 D57_CAPTURE_PATHS = frozenset({
     'docs/evidence/d57-readable/synthetic-jvm-d57-current-light.png',
     'docs/evidence/d57-readable/synthetic-jvm-d57-current-dark.png',
