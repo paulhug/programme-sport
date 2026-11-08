@@ -197,3 +197,31 @@ class D56NativeMemberRegression(unittest.TestCase):
         self.assertIsNotNone(find_import_requiring_use('Other.pow(2.0, 3.0)', 'pow', known_members=members))
         members, _, _ = self.context('import other.Math')
         self.assertIsNotNone(find_import_requiring_use('Math.pow(2.0, 3.0)', 'pow', known_members=members))
+
+
+class YieldOverloadRegression(unittest.TestCase):
+    def test_java_thread_member_and_alias_need_no_coroutine_import(self):
+        for imports, receiver in (("", "Thread"), ("import java.lang.Thread as JvmThread", "JvmThread")):
+            with self.subTest(receiver=receiver):
+                members, _, _ = checker.member_import_context(imports)
+                self.assertIsNone(find_import_requiring_use(f"{receiver}.yield()", "yield", known_members=members))
+        members, _, _ = checker.member_import_context("import other.Thread")
+        self.assertIsNotNone(find_import_requiring_use("Thread.yield()", "yield", known_members=members))
+
+    def test_sequence_value_overload_needs_no_coroutine_import(self):
+        code = "sequence { yield(BackfillPhase.RECENT); repeat(3660) { yield(BackfillPhase.HISTORY) } }"
+        self.assertIsNone(find_import_requiring_use(code, "yield"))
+        self.assertIsNone(find_import_requiring_use("sequence { yield { work() } }", "yield"))
+        for value in ('"text"', '""', "'x'", "null", "buildValue()"):
+            self.assertIsNone(find_import_requiring_use(strip_comments_and_strings(f"sequence {{ yield({value}) }}"), "yield"))
+
+    def test_zero_argument_coroutine_still_requires_its_import(self):
+        members, _, _ = checker.member_import_context("")
+        for raw in ("yield()", "yield /* gap */ (\n)", "Thread.yield(); yield()",
+                    "sequence { yield(value) }; yield()", "Thread.yield(); sequence { yield(value) }; yield()"):
+            with self.subTest(code=raw):
+                code = strip_comments_and_strings(raw)
+                self.assertIsNotNone(find_import_requiring_use(code, "yield", known_members=members))
+
+    def test_sequence_overload_does_not_excuse_other_coroutine_names(self):
+        self.assertIsNotNone(find_import_requiring_use("sequence { launch(value) }", "launch"))

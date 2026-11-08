@@ -60,6 +60,7 @@ DEFAULT_STAR_PACKAGES = {"kotlin", "kotlin.annotation", "kotlin.collections", "k
 PLATFORM_MEMBERS = {
     "androidx.test.core.app.ActivityScenario": {"launch"},
     "java.lang.Math": {"cos", "pow"},
+    "java.lang.Thread": {"yield"},
 }
 
 # Paquets dont TOUS les symboles sont des fonctions d'extension ou de haut niveau, jamais des
@@ -161,7 +162,7 @@ def member_import_context(raw):
                 stars.add(target[:-2])
             else:
                 imports[alias or target.rsplit(".", 1)[-1]] = target
-    class_imports = {"Math": "java.lang.Math", **imports}
+    class_imports = {"Math": "java.lang.Math", "Thread": "java.lang.Thread", **imports}
     members = {(receiver, member) for receiver, target in class_imports.items()
                for member in PLATFORM_MEMBERS.get(target, ())}
     receivers = {receiver for receiver, target in imports.items()
@@ -194,6 +195,11 @@ def find_import_requiring_use(code: str, name: str, extension_only: bool = False
     )
     for match in pattern.finditer(code):
         segments = [part.strip() for part in match.group(1).split(".") if part.strip()]
+        # Coroutine yield has no arguments. SequenceScope.yield(value), including
+        # a lambda value, is a stdlib receiver member and needs no coroutine import.
+        if name == "yield" and not segments and (
+                code[match.end() - 1] == "{" or not re.match(r"\s*\)", code[match.end():])):
+            continue
         # Explicit-serializer overloads are Json members. Its one-argument
         # reified extensions still require an import: no blanket Json exemption.
         if (len(segments) == 1 and segments[0] in serializer_receivers and
