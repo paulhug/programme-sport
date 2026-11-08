@@ -2,6 +2,16 @@ package com.programmesport.adaptive
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.sqlite.db.SupportSQLiteDatabase
+import androidx.sqlite.db.SupportSQLiteQuery
+import android.database.Cursor
+import com.programmesport.healtharchive.HealthDataStore
+import java.time.LocalDate
+import java.time.ZoneOffset
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -37,6 +47,71 @@ class HealthHistorySelectionRefreshJourneyTest {
         compose.mainClock.advanceTimeBy(400)
     }
     private fun detail(text:String)=compose.onNode(hasAnyAncestor(hasTestTag("health-history-detail")) and hasText(text,substring=true))
+
+    @Test fun reopeningHealthKeepsKnownHomeAndGraphWhileArchiveRefreshIsBlocked() {
+        HealthFactDatabase().use { fixture ->
+            val today=LocalDate.of(2026,10,19)
+            val now=today.atTime(12,0).toInstant(ZoneOffset.UTC)
+            val received=(0..365).map { day ->
+                HealthFactFixture.record(id="SYNTHETIC-known-$day",a=today.minusDays(day.toLong()).atTime(8,0).toInstant(ZoneOffset.UTC),
+                    b=null,type="WeightRecord",v=70+day%3)
+            }
+            HealthFactFixture.put(fixture.data,received)
+            val visible=mutableStateOf(true)
+            val store=mutableStateOf(fixture.data)
+            compose.setContent {MaterialTheme {
+                if(visible.value)Health2027({}, {}, {_,_->},dataOverride=store.value,clock={now})
+            }}
+            fun homeReady()=compose.awaitOrDump("dernière mesure connue de l'accueil",30000) {
+                compose.onAllNodesWithTag("health-line-weight").fetchSemanticsNodes().isNotEmpty()
+            }
+            homeReady()
+            val knownWeight=compose.onNodeWithTag("health-line-weight").fetchSemanticsNode()
+                .config[SemanticsProperties.Text].joinToString {it.text}
+            compose.onNodeWithTag("health-family-BODY").assertExists()
+            compose.onNodeWithTag("health-line-weight").performScrollTo().performClick()
+            compose.awaitOrDump("graphe réel avant fermeture",30000) {
+                compose.onAllNodesWithTag("health-metric-chart").fetchSemanticsNodes().isNotEmpty()
+            }
+            val knownGraph=compose.onNodeWithTag("health-metric-chart").fetchSemanticsNode()
+                .config[SemanticsProperties.ContentDescription].single()
+            compose.onNodeWithTag("health-back").performScrollTo().performClick()
+            homeReady()
+            compose.runOnIdle {visible.value=false}
+            compose.waitForIdle()
+            // Reopen the actual fixture database and a new Store. Neither SanteReads nor
+            // HealthReadCache's owner-scoped RAM can supply this second composition.
+            fixture.helper.close()
+            val reopened=fixture.helper.writableDatabase
+            val release=CountDownLatch(1)
+            val guarded=object:SupportSQLiteDatabase by reopened {
+                override fun query(query:SupportSQLiteQuery):Cursor {
+                    if("browse_records" in query.sql || "FROM chunks" in query.sql) {
+                        check(release.await(40,TimeUnit.SECONDS)) {"Synthetic refresh barrier was not released"}
+                    }
+                    return reopened.query(query)
+                }
+            }
+            try {
+                compose.runOnIdle {store.value=HealthDataStore(guarded);visible.value=true}
+                homeReady()
+                compose.onNodeWithTag("health-line-weight").assertTextEquals(knownWeight)
+                compose.onNodeWithTag("health-family-BODY").assertExists()
+                compose.onAllNodesWithTag("health-loading").assertCountEquals(0)
+                compose.onNodeWithTag("health-line-weight").performScrollTo().performClick()
+                compose.awaitOrDump("graphe connu avant la fin du rafraîchissement",30000) {
+                    compose.onAllNodesWithTag("health-metric-chart").fetchSemanticsNodes().isNotEmpty()
+                }
+                compose.onNodeWithTag("health-metric-chart").assertContentDescriptionEquals(knownGraph)
+                compose.onAllNodesWithTag("health-loading").assertCountEquals(0)
+                assertEquals("Known data must be usable while physical archive reads remain blocked",1L,release.count)
+            } finally {
+                release.countDown()
+                compose.runOnIdle {visible.value=false}
+                compose.waitForIdle()
+            }
+        }
+    }
 
     @Test fun anOlderImportKeepsTheSelectedYearThenItsDayOriginalAndReturn() {
         HealthFactDatabase().use { db ->
