@@ -79,6 +79,34 @@ class HealthHistoryPlatform2027Test {
         } finally {db.close()}
     }
 
+    @Test fun anIncoherentFineClockDoesNotPoisonHealthyWeightFromTheSameSource()=runBlocking {
+        HealthFactDatabase().use {fixture ->
+            val t=HealthFactFixture.t
+            val zone=ZoneId.of("UTC")
+            val day=t.atZone(zone).toLocalDate()
+            val bad=HealthFactFixture.record(id="SYNTHETIC-bad-fine-clock",a=t,b=t.plusSeconds(3600),type="ExerciseType",fields=buildJsonObject {
+                put("EXERCISE_TYPE","TREADMILL")
+                putJsonArray("SESSIONS") {add(buildJsonObject {
+                    put("startTime",t.plusSeconds(7200).toString());put("endTime",t.plusSeconds(10800).toString())
+                    putJsonArray("log") {add(buildJsonObject {
+                        put("timestamp",t.plusSeconds(7300).toString())
+                        put("heartRate",buildJsonObject {put("value",123);put("unit","bpm")})
+                    })}
+                })}
+            })
+            val healthy=HealthFactFixture.record(id="SYNTHETIC-healthy-weight",a=t,b=t,v=70,type="WeightRecord")
+            val source=HealthMetricExplorer.sourceKey(healthy)
+            assertEquals("Both metrics really share the same producer/device scope",source,HealthMetricExplorer.sourceKey(bad))
+            assertTrue(HealthTimeAudit.inspect(bad).issues.contains("SESSION_OUTSIDE_SOURCE_INTERVAL"))
+            HealthFactFixture.put(fixture.data,listOf(bad,healthy))
+            val weight=HealthReading2027.metric(fixture.data,SeriesKey("weight","kg",source),false,HealthPeriod.MONTH,day,null,zone)
+            assertTrue("Healthy weight remains readable",weight is HealthReading2027.MetricRead.Values)
+            assertEquals(listOf("70"),(weight as HealthReading2027.MetricRead.Values).values.filter {it.metric=="weight"}.map {it.value.toPlainString()})
+            assertSame("An incompatible fine clock must stay unknown, never an empty healthy graph",HealthReading2027.MetricRead.Limited,
+                HealthReading2027.metric(fixture.data,SeriesKey("heart_rate","bpm",source),true,HealthPeriod.MONTH,day,null,zone))
+        }
+    }
+
     private val zone=ZoneId.of("Europe/Paris")
     private fun database()=FrameworkSQLiteOpenHelperFactory().create(SupportSQLiteOpenHelper.Configuration
         .builder(ApplicationProvider.getApplicationContext()).name("h-${databaseIds.incrementAndGet()}.db")
