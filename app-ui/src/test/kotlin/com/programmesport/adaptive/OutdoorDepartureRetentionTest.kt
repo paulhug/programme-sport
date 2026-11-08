@@ -295,6 +295,29 @@ class OutdoorDepartureRetentionTest {
         assertEquals(before,compose.repositoryFixture {app.repo.backup().entries})
     }
 
+    @Test fun choosingACommuneInADepartureFieldFramesItsManualPointAtThatCommune() {
+        open(withPlanner = false) { """{"status":"OK","results":[{"x":5.3698,"y":43.2965,"fulltext":"Marseille","city":"Marseille","country":"PositionOfInterest","kind":"commune","poiType":["commune"]}]}""" }
+        val before = compose.repositoryFixture { app.repo.backup().entries }
+        compose.onNodeWithTag("outdoor-primary").performClick()
+        compose.onNodeWithTag("route-departure-field").performTextReplacement("Marseille")
+        val result = hasText("Marseille", substring = true) and hasClickAction() and hasAnyAncestor(hasTestTag("outdoor-search-results"))
+        compose.awaitOrDump("the field receives the real commune result") { compose.onAllNodes(result).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNode(result).performClick()
+        compose.onNodeWithTag("place-confirm").assertDoesNotExist()
+        compose.onNodeWithTag("place-on-map").performScrollTo().performClick()
+        compose.onNodeWithText("Touche la carte pour placer le point").assertExists()
+        // Read the actual camera, without admitting the imprecise provider point or substituting a test renderer.
+        compose.onNodeWithTag("outdoor-layers-button").performClick()
+        compose.onNodeWithTag("map-about").performScrollTo().performClick()
+        compose.onNodeWithText("Topo 25 · ouvrir chez IGN ↗").performScrollTo().performClick()
+        compose.awaitOrDump("the field choice frames the manual placement camera") { externalMaps.isNotEmpty() }
+        val center = android.net.Uri.parse(externalMaps.last()).getQueryParameter("c")!!.split(',').map(String::toDouble)
+        assertEquals(5.3698, center[0], 0.000001)
+        assertEquals(43.2965, center[1], 0.000001)
+        assertTrue(controller!!.state.value.routes.isEmpty())
+        assertEquals(before, compose.repositoryFixture { app.repo.backup().entries })
+    }
+
     @Test fun anImpreciseCommuneIsNotStoredAsTheDeparture() {
         open { feature("Annecy", "Annecy", 6.13, 45.9, "municipality", "commune") }
         search("Annecy", "Rechercher le départ")
