@@ -220,13 +220,25 @@ internal class HealthDashboardProjectionStore(private val db:SupportSQLiteDataba
         if(!exists())return null
         return sql("SELECT generation FROM health_home_meta WHERE id=0").use {if(it.moveToFirst())it.getLong(0) else null}
     }
+    /** A pending record in another civil window cannot hide already committed days.
+     * Unknown source metadata still fails closed, as does any dirty day inside this window. */
+    private fun pendingWindow(from:LocalDate,through:LocalDate,zone:ZoneId,z:String):Boolean {
+        val start=from.atStartOfDay(zone).toEpochSecond()
+        val until=through.plusDays(1).atStartOfDay(zone).toEpochSecond()
+        val pending=sql("SELECT 1 FROM health_home_pending p LEFT JOIN heads h ON h.recordKey=p.recordKey "+
+            "LEFT JOIN revisions r ON r.id=h.revision WHERE p.zone=? AND "+
+            "(h.recordKey IS NULL OR (h.deleted=0 AND (r.id IS NULL OR (r.startSecond<? AND r.endSecond>=?)))) LIMIT 1",
+            z,until,start).use {it.moveToFirst()}
+        return pending || sql("SELECT 1 FROM health_home_days WHERE zone=? AND rule=? AND day>=? AND day<=? LIMIT 1",
+            z,PENDING_RULE,from.toString(),through.toString()).use {it.moveToFirst()}
+    }
+
     fun read(from:LocalDate,through:LocalDate,zone:ZoneId):HealthDashboardProjection? {
         require(from<=through)
         if(!exists())return null
         val z=zoneKey(zone)
         if(!sql("SELECT 1 FROM health_home_zones WHERE zone=? AND rule=?",z,RULE).use {it.moveToFirst()})return null
-        if(sql("SELECT 1 FROM health_home_pending WHERE zone=? LIMIT 1",z).use {it.moveToFirst()})return null
-        if(sql("SELECT 1 FROM health_home_days WHERE zone=? AND rule=? LIMIT 1",z,PENDING_RULE).use {it.moveToFirst()})return null
+        if(pendingWindow(from,through,zone,z))return null
         val generation=sql("SELECT generation FROM health_home_meta WHERE id=0").use {if(it.moveToFirst())it.getLong(0) else return null}
         var headerCount=0
         val days=sql("SELECT payload FROM health_home_days WHERE zone=? AND day>=? AND day<=? AND rule=? ORDER BY day DESC",z,from.toString(),through.toString(),RULE).use {c->
@@ -259,8 +271,7 @@ internal class HealthDashboardProjectionStore(private val db:SupportSQLiteDataba
         if(!exists())return null
         val z=zoneKey(zone)
         if(!sql("SELECT 1 FROM health_home_zones WHERE zone=? AND rule=?",z,RULE).use {it.moveToFirst()})return null
-        if(sql("SELECT 1 FROM health_home_pending WHERE zone=? LIMIT 1",z).use {it.moveToFirst()})return null
-        if(sql("SELECT 1 FROM health_home_days WHERE zone=? AND rule=? LIMIT 1",z,PENDING_RULE).use {it.moveToFirst()})return null
+        if(pendingWindow(from,through,zone,z))return null
         val generation=generation() ?: return null
         val aggregates=mutableListOf<HealthMetricDayAggregate>()
         val descriptors=linkedMapOf<String,HealthMetricDescriptor>()

@@ -12,6 +12,44 @@ import androidx.health.connect.client.request.ReadRecordsRequest
 import androidx.health.connect.client.time.TimeRangeFilter
 import java.time.Instant
 import kotlin.reflect.KClass
+import kotlinx.coroutines.CancellationException
+
+/** Local SDK call site only; these categories never attribute a fault to the provider. */
+@PublishedApi
+internal fun healthConnectSdkReadSite(error: Throwable): String {
+    val frames = error.stackTrace
+    val constructors = setOf("StepsRecord", "DistanceRecord", "ActiveCaloriesBurnedRecord", "RestingHeartRateRecord")
+        .map { "androidx.health.connect.client.records.$it" }.toSet()
+    return when {
+        frames.any { it.className == "androidx.health.connect.client.impl.platform.records.RecordConvertersKt" &&
+            it.methodName == "toSdkRecord" || it.className in constructors && it.methodName == "<init>" } -> "RECORD_CONVERSION"
+        frames.any { it.className == "android.health.connect.HealthConnectManager" &&
+            it.methodName == "readRecords" } -> "PLATFORM_CALL"
+        else -> "SDK_CALL_UNKNOWN"
+    }
+}
+
+/** Closed attribution at the actual boundary; never retain SDK messages or causes. */
+internal inline fun <T> healthConnectReadBoundary(stage: HealthImportStage,
+    reason: HealthFailureReason? = null, block: () -> T): T {
+    try { return block() }
+    catch (error: Throwable) {
+        if (error is CancellationException || error is ThreadDeath ||
+            com.programmesport.ScreenFailures.fatal(error) || error is HealthImportFailure) throw error
+        if (stage == HealthImportStage.SDK_READ) android.util.Log.w("HealthConnectRead",
+            "stage=SDK_READ site=${healthConnectSdkReadSite(error)} exception=${healthExceptionClass(error).className}")
+        val classified = reason ?: when (error) {
+            is IllegalArgumentException -> if (stage == HealthImportStage.SDK_READ)
+                HealthFailureReason.SDK_INVALID_INPUT else HealthFailureReason.INVALID_ARGUMENT
+            is SecurityException -> HealthFailureReason.SDK_ACCESS_CONTROL
+            is UnsupportedOperationException -> HealthFailureReason.SDK_UNSUPPORTED_OPERATION
+            is java.io.IOException -> HealthFailureReason.SDK_CONNECTION
+            else -> HealthFailureReason.SDK_OTHER
+        }
+        throw HealthImportFailure(HealthImportFault(HealthImportCode.HEALTH_CONNECT_SOURCE_ERROR,
+            stage, classified, exceptionClass = healthExceptionClass(error)))
+    }
+}
 
 /** Foreground snapshot reader. Registration/UI and changes adapter remain integration tasks. */
 class HealthConnectArchiveReader<T : Record>(
@@ -24,7 +62,9 @@ class HealthConnectArchiveReader<T : Record>(
     val stream: String = "hc.${recordType.simpleName}." + java.security.MessageDigest.getInstance("SHA-256")
         .digest("snapshot-v1|${recordType.qualifiedName}|$from|$until|route=false".toByteArray())
         .take(16).joinToString("") { "%02x".format(it) }
-    init { require(recordType in HealthConnectArchiveMapping.supported && from < until) }
+    init { healthConnectReadBoundary(HealthImportStage.REQUEST) {
+        require(recordType in HealthConnectArchiveMapping.supported && from < until)
+    } }
 
     override suspend fun canRead(stream: String): Boolean {
         require(stream == this.stream)
@@ -38,13 +78,19 @@ class HealthConnectArchiveReader<T : Record>(
     }
 
     override suspend fun page(cursor: ArchiveCursor): ArchiveBatch {
-        require(cursor.stream == stream && !cursor.complete)
+        healthConnectReadBoundary(HealthImportStage.PAGE_VALIDATION, HealthFailureReason.ASSOCIATION_MISMATCH) {
+            require(cursor.stream == stream && !cursor.complete)
+        }
         check(canRead(stream)) { "HEALTH_PERMISSION_REQUIRED" }
-        val response = client.readRecords(ReadRecordsRequest(recordType,
-            TimeRangeFilter.between(from, until), pageSize = ArchiveLimits.MAX_RECORDS,
-            pageToken = cursor.token))
-        val importedAt = now()
-        val records = response.records.map { HealthConnectArchiveMapping.map(it, importedAt) }
+        val request = healthConnectReadBoundary(HealthImportStage.REQUEST) {
+            ReadRecordsRequest(recordType, TimeRangeFilter.between(from, until),
+                pageSize = ArchiveLimits.MAX_RECORDS, pageToken = cursor.token)
+        }
+        val response = healthConnectReadBoundary(HealthImportStage.SDK_READ) { client.readRecords(request) }
+        val records = healthConnectReadBoundary(HealthImportStage.MAPPING) {
+            val importedAt = now()
+            response.records.map { HealthConnectArchiveMapping.map(it, importedAt) }
+        }
         val token = response.pageToken?.takeIf { it.isNotEmpty() }
         return ArchiveBatch(cursor, cursor.copy(token = token, page = cursor.page + 1,
             complete = token == null), records)

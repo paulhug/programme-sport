@@ -58,7 +58,7 @@ class HealthMultiSourceJourneyTest {
         val file=File("build/screenshots/health-multi-$name.png");file.parentFile!!.mkdirs()
         file.outputStream().use { compose.onNode(isDialog()).captureToImage().asAndroidBitmap().compress(Bitmap.CompressFormat.PNG,100,it) }
     }
-    @Test fun aSimplePeriodImportReadsEveryFamilyButStillRequiresConfirmation() {
+    @Test fun aSimplePeriodImportReadsEveryFamilyAndCommitsWithoutEnablingAutomaticSync() {
         val db = SyntheticHealthDatabase()
         val transport = Fake(emptyList())
         try {
@@ -74,16 +74,18 @@ class HealthMultiSourceJourneyTest {
             }
             click("7 jours")
             click("Importer mes données Santé")
-            waitFor("Toutes les pages ont été lues")
-            val pending = db.data.pendingImports(HealthImportSource.HEALTH_CONNECT).single().run!!
-            val choice = HealthConnectImportChoice.decode(pending.request)
+            waitFor("À jour")
+            assertTrue(db.data.pendingImports(HealthImportSource.HEALTH_CONNECT).isEmpty())
+            val completed = db.data.runs().single()
+            val choice = HealthConnectImportChoice.decode(completed.request)
             assertEquals(AndroidHealthConnectArchiveTransport.types.keys, choice.types.toSet())
             assertEquals(7, java.time.temporal.ChronoUnit.DAYS.between(LocalDate.parse(choice.from), LocalDate.parse(choice.until)).toInt())
             assertFalse(choice.automatic)
-            assertEquals(HealthImportStatus.REVIEW, pending.status)
-            assertNull(db.data.healthConnectCheckpoint("WeightRecord"))
+            assertEquals(HealthImportStatus.CONFIRMED, completed.status)
+            assertNotNull(db.data.healthConnectCheckpoint("WeightRecord"))
             assertEquals(0, db.data.current(Instant.EPOCH, Instant.now().plusSeconds(86400)).records.size)
-            compose.onNodeWithText("Poids : aucune donnée sur cette période").assertExists()
+            compose.onNodeWithText("Poids : aucune donnée sur cette période").assertDoesNotExist()
+            compose.onNodeWithText("Importer et conserver Health Connect").assertDoesNotExist()
             assertNull(db.data.setting("hc_auto_choice"))
             assertNull(db.data.setting("hc_auto_last"))
         } finally {
@@ -111,45 +113,41 @@ class HealthMultiSourceJourneyTest {
             assertEquals(HealthImportStatus.REVIEW, reviewed.status)
             compose.setContent { MaterialTheme { HealthConnectDataEntry(db.data, transport) {} } }
             waitFor("Samsung et Health Connect partagent")
-            compose.awaitOrDump("partial import ready to retry",20000) {
-                compose.onAllNodes(hasText("Réessayer les étapes incomplètes") and isEnabled()).fetchSemanticsNodes().isNotEmpty()
+            compose.awaitOrDump("partial import ready to resume",20000) {
+                compose.onAllNodes(hasText("Reprendre la synchronisation") and isEnabled()).fetchSemanticsNodes().isNotEmpty()
             }
-            click("Réessayer les étapes incomplètes")
-            val honestStatus="Lecture incomplète. Vérifie le bilan avant de confirmer les familles lues."
-            val previousStatus="Lecture partielle. Vérifie les familles indisponibles dans le bilan avant de confirmer les autres."
-            compose.awaitOrDump("partial reread completed",20000) {
-                compose.onAllNodes(hasText("Conserver cet import partiel") and isEnabled()).fetchSemanticsNodes().isNotEmpty() &&
-                    (compose.onAllNodesWithText(honestStatus).fetchSemanticsNodes().isNotEmpty() ||
-                    compose.onAllNodesWithText(previousStatus).fetchSemanticsNodes().isNotEmpty())
+            assertTrue(db.data.current(t,t.plusSeconds(1801)).records.isEmpty())
+            click("Reprendre la synchronisation")
+            compose.awaitOrDump("complete family committed while the other remains failed",20000) {
+                compose.onAllNodesWithTag("hc-data-status").fetchSemanticsNodes()
+                db.data.current(t,t.plusSeconds(1801)).records.map {it.raw.key}==listOf(distance.key) &&
+                    HealthConnectDurableImport.latestManual(db.data)?.phase in setOf(HealthManualImportPhase.RETRYING,HealthManualImportPhase.FAILED)
             }
             val retried=requireNotNull(db.data.run(reviewed.id))
             assertEquals(HealthImportStatus.REVIEW,retried.status)
             assertEquals(HealthTaskResult.SOURCE_ERROR,retried.tasks.single {
                 it.spec["type"]?.jsonPrimitive?.content=="WeightRecord" && it.spec["mode"]?.jsonPrimitive?.content=="changes"
             }.effectiveResult)
-            compose.onNodeWithTag("hc-data-status").assertTextContains(honestStatus)
-            compose.onNodeWithText(previousStatus).assertDoesNotExist()
-            assertTrue(db.data.current(t,t.plusSeconds(1801)).records.isEmpty())
+            compose.onNodeWithText("Conserver cet import partiel").assertDoesNotExist()
+            compose.onNodeWithText("Importer et conserver Health Connect").assertDoesNotExist()
             assertNull(db.data.healthConnectCheckpoint("WeightRecord"))
-            assertNull(db.data.healthConnectCheckpoint("DistanceRecord"))
+            assertNotNull(db.data.healthConnectCheckpoint("DistanceRecord"))
             assertNull(db.data.setting("hc_auto_choice"))
             assertNull(db.data.setting("hc_auto_last"))
-            click("Conserver cet import partiel")
-            waitFor("Import conservé")
-            val confirmed=requireNotNull(db.data.run(reviewed.id))
-            assertEquals(1,requireNotNull(confirmed.report).newRecords)
-            assertEquals(HealthImportStatus.CONFIRMED, confirmed.status)
-            assertTrue(confirmed.partial)
-            click("Voir le détail des imports")
-            compose.onNodeWithText("Sources de l’import ·", substring = true).performScrollTo().performClick()
-            waitFor("Détail de l’import Health Connect")
-            compose.onNode(hasText("Famille non confirmée", substring = true) and hasAnyAncestor(isDialog())).assertIsDisplayed()
-            compose.onNode(hasText("Sources confirmées.", substring = true) and hasAnyAncestor(isDialog())).assertDoesNotExist()
-            click("Page source suivante")
-            waitFor("Sources confirmées.")
-            compose.onNode(hasText("Sources confirmées.", substring = true) and hasAnyAncestor(isDialog())).assertIsDisplayed()
-            assertEquals(listOf(distance.key), db.data.current(t, t.plusSeconds(1801)).records.map { it.raw.key })
-            assertEquals(weight, db.data.pendingPage(confirmed.id, 0).upserts.single())
+            val receipts=requireNotNull(retried.request["hcCommittedFamilies"] as? JsonObject)
+            assertEquals(setOf("DistanceRecord"),receipts.keys)
+            val receipt=com.programmesport.Codec.json.decodeFromJsonElement(HealthImportReport.serializer(),receipts.getValue("DistanceRecord"))
+            assertEquals(1,receipt.newRecords)
+            assertTrue(retried.partial)
+            assertEquals(listOf(distance.key),db.data.current(t,t.plusSeconds(1801)).records.map {it.raw.key})
+            assertEquals(weight,db.data.pendingPage(retried.id,0).upserts.single())
+            // Stop a scheduled retry without deleting the successful family or private source.
+            if(HealthConnectDurableImport.latestManual(db.data)?.phase==HealthManualImportPhase.RETRYING) {
+                click("Arrêter la synchronisation")
+                waitFor("Synchronisation arrêtée")
+            }
+            assertEquals(listOf(distance.key),db.data.current(t,t.plusSeconds(1801)).records.map {it.raw.key})
+            assertEquals(weight,db.data.pendingPage(retried.id,0).upserts.single())
         } finally {
             try { compose.activityRule.scenario.close() } finally { db.helper.close() }
         }
@@ -180,25 +178,22 @@ class HealthMultiSourceJourneyTest {
             // Select this fixture's four families through the real category controls.
             // The default complete catalog is covered separately by HealthConnectDataImportTest.
             val selected=setOf("ExerciseSessionRecord","DistanceRecord","HeartRateRecord","SleepSessionRecord")
-            click("Choisir les mesures · ${AndroidHealthConnectArchiveTransport.types.size} familles")
+            click("Choisir les mesures")
             AndroidHealthConnectArchiveTransport.types.keys.filterNot { it in selected }.forEach { type ->
                 compose.onNode(isToggleable() and hasText(hcLabel(type))).performScrollTo()
                     .assertIsOn().performClick().assertIsOff()
             }
-            click("Choisir les mesures · 4 familles")
+            click("Choisir les mesures")
             click("Lire toute la période")
-            waitFor("Toutes les pages ont été lues")
+            waitFor("À jour")
             assertEquals(8,fake.snapshots) // 4 families × 2 windows; zero user page handling.
-            val lastMeasure=t.plusSeconds(1800).atZone(ZoneId.systemDefault()).format(java.time.format.DateTimeFormatter.ofPattern("d MMMM yyyy",java.util.Locale.FRENCH))
-            val distanceSummary="${hcLabel("DistanceRecord")} : 1 donnée lue jusqu’au $lastMeasure"
-            waitFor(distanceSummary)
-            compose.onNodeWithTag("hc-family-summary-DistanceRecord").assertTextEquals(distanceSummary)
+            assertTrue(data.pendingImports(HealthImportSource.HEALTH_CONNECT).isEmpty())
+            assertEquals(HealthImportStatus.CONFIRMED,data.runs().first {HealthImportIdentity.source(it)==HealthImportSource.HEALTH_CONNECT}.status)
+            compose.onNodeWithText("Voir le détail de l’import").assertDoesNotExist()
+            compose.onNodeWithText("Importer et conserver Health Connect").assertDoesNotExist()
+            assertEquals(listOf(machine.key,distance.key).toSet(),
+                data.current(t,t.plusSeconds(1801)).records.map {it.raw.key}.filter {it.provider=="health_connect"}.toSet())
 
-            click("Voir le détail de l’import");waitFor("Détail de l’import Health Connect")
-            compose.onNodeWithText("Page 1 /",substring=true).assertExists()
-            click("Page source suivante");waitFor("Page 2 /")
-            compose.onNodeWithText("Fermer").performClick()
-            click("Importer et conserver Health Connect");waitFor("Import conservé")
             // Reading an old import does not move the person's separate browsing window.
             // Open the fixture's historical day through the real local date controls.
             compose.onNodeWithTag("health-browse-date").performScrollTo()
@@ -235,8 +230,15 @@ class HealthMultiSourceJourneyTest {
             compose.onAllNodes(isDialog()).assertCountEquals(1)
             compose.onNodeWithText("Fermer").performClick();click("Importer / choisir la période")
             compose.onNodeWithText("Du (AAAA-MM-JJ)").performScrollTo().assertTextContains("2026-09-02")
-            click("Lire toute la période");waitFor("Toutes les pages ont été lues")
-            click("Importer et conserver Health Connect");waitFor("Import conservé")
+            val previousManual=data.setting(HealthConnectDurableImport.SETTING)
+            click("Lire toute la période")
+            compose.awaitOrDump("new explicit synchronization completed",20000) {
+                compose.onAllNodesWithTag("hc-data-status").fetchSemanticsNodes()
+                data.setting(HealthConnectDurableImport.SETTING)!=previousManual &&
+                    HealthConnectDurableImport.latestManual(data)?.phase==HealthManualImportPhase.SUCCEEDED
+            }
+            waitFor("À jour")
+            assertTrue(data.pendingImports(HealthImportSource.HEALTH_CONNECT).isEmpty())
             assertEquals(3,data.current(t,t.plusSeconds(1801)).records.size)
             assertEquals(samsung,data.history(samsung.key).single().raw)
         } finally {

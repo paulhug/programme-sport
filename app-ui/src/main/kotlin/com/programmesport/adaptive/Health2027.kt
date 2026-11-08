@@ -764,13 +764,24 @@ private fun SanteHome(env: SanteEnv, openProgress: (() -> Unit)? = null) {
     val viewKey="home|${env.today}|${env.zone}"
     val key="$viewKey|${env.refresh}"
     val state = rememberSanteRead<SanteHomeRead>(env.reads,key,{it.universe.episodes},
-        knownIdentity=Triple(env.data,env.presentationEpoch,viewKey),usable={!it.universe.limited}) { progress ->
-        val universe = HealthReading2027.universe(env.data, from, env.today, env.zone) { progress("Lecture de tes dernières semaines · ${SANTE_SHORT.format(it)}") }
+        knownIdentity=Triple(env.data,env.presentationEpoch,viewKey),usable={!it.universe.limited || it.universe.values.isNotEmpty() || it.universe.nights.isNotEmpty() || it.universe.activities.isNotEmpty() || it.universe.fine.isNotEmpty()}) { progress ->
+        val universe = HealthReading2027.universe(env.data, from, env.today, env.zone, prepareMissing=false) { progress("Lecture de tes dernières semaines · ${SANTE_SHORT.format(it)}") }
         // The home shows duration/date/source only. Detailed phases are read on the
         // existing night-detail gesture, never before this known first image.
         SanteHomeRead(universe,santeSoftly {HealthReading2027.readStatus(env.data,env.today,env.zone)}.orEmpty())
     }
+    // Persisted facts get their first frame independently of legacy cache migration.
+    LaunchedEffect(env.data,env.presentationEpoch,viewKey,env.refresh) {
+        try {
+            if(HealthReading2027.prepareHomeWindow(env.data,from,env.today,env.zone))env.retry()
+        } catch(c:CancellationException) {throw c}
+        catch(t:Throwable) {
+            if(com.programmesport.ScreenFailures.fatal(t))throw t
+            // The limited/error state stays visible; retry remains explicit.
+        }
+    }
     val ready = (state as? SanteLoad.Done)?.value
+    val partialKnown=ready?.universe?.let {it.limited && (it.values.isNotEmpty() || it.nights.isNotEmpty() || it.activities.isNotEmpty() || it.fine.isNotEmpty())}==true
     val syncMark = env.syncFacts?.let { HealthSync.scene(it).let { s -> "${s.stage}|${HealthSync.permissionReads(it).joinToString { r -> r.kind.name }}" } }
     val scene = rememberSanteScene(ready?.let {viewKey},Triple(env.now,syncMark,ready),env.presentationEpoch) {
         val r = ready!!
@@ -790,7 +801,7 @@ private fun SanteHome(env: SanteEnv, openProgress: (() -> Unit)? = null) {
         val s = scene?.getOrNull()
         Column(Modifier.fillMaxWidth().testTag("health-2027-home"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             SanteOverline(s?.dateFr ?: "Santé")
-            Text(s?.headlineFr ?: "Santé", Modifier.semantics { heading() }.testTag("health-home-headline"),
+            Text(if(partialKnown) "Tes données enregistrées" else s?.headlineFr ?: "Santé", Modifier.semantics { heading() }.testTag("health-home-headline"),
                 style = MaterialTheme.typography.headlineSmall.copy(fontFamily = FontFamily.Serif, fontStyle = FontStyle.Italic))
             s?.lastMeasureFr?.let { SanteNote(it) }
         }
@@ -808,7 +819,7 @@ private fun SanteHome(env: SanteEnv, openProgress: (() -> Unit)? = null) {
             s?.let { com.programmesport.experience.health.HealthBrief.scene(it, env.training, env.now, env.zone) }
                 ?.let { b -> if (b.suggestion?.opening == com.programmesport.experience.health.BriefOpening.MOBILITY && env.mobility == null) b.copy(suggestion = null) else b }
         }
-        if (settled.isEmpty()) brief?.let { b ->
+        if (settled.isEmpty() && ready?.universe?.limited!=true) brief?.let { b ->
             // La mention « pas un avis médical » est dite une fois, en bas de page (bêta 0.46 : deux fois).
             HealthBrief2027(b, showBoundary = false) { opening ->
                 when (opening) {
@@ -841,6 +852,36 @@ private fun SanteHome(env: SanteEnv, openProgress: (() -> Unit)? = null) {
 @Composable
 private fun SanteHomeContent(env: SanteEnv, scene: HealthHomeScene, read: SanteHomeRead, briefBasis: String? = null) {
     val u = read.universe
+    if(u.limited && (u.values.isNotEmpty() || u.nights.isNotEmpty() || u.activities.isNotEmpty() || u.fine.isNotEmpty())) {
+        // Only published facts: no trend, absence or comparison across a still missing day.
+        SanteNote("Tes données enregistrées sont disponibles. La vue est encore incomplète.")
+        val published=u.values.filter {!it.at.isAfter(env.now.toInstant())}
+        val sourceCounts=published.groupBy {it.metric}.mapValues {(_,values)->values.map {it.sourceKey}.distinct().size}
+        val lines=published.groupBy {SeriesKey.of(it)}.map {(_,values)->
+            val v=values.maxWith(compareBy<com.programmesport.healtharchive.HealthDashboardValue> {it.at}.thenBy {it.id})
+            val spec=HealthCatalog.spec(v.metric,v.family,v.label)
+            MetricLine(SeriesKey.of(v),spec.family,spec.shortFr,HealthCatalog.format(v.value,v.unit,spec),
+                SANTE_SHORT.format(v.at.atZone(env.zone)),v.source,
+                sourceCounts.getValue(v.metric)-1,v.id,v.revision)
+        }.groupBy {it.family}
+        lines.forEach { (family,known)->
+            SanteGroupHeader(env,family,family.titleFr,santeSourcesFr(known))
+            known.forEach {SanteLineRow(env,it)}
+        }
+        val eventFamilies=buildSet {
+            if(u.nights.isNotEmpty())add(HealthFamily.SLEEP)
+            if(u.activities.isNotEmpty())add(HealthFamily.ACTIVITY)
+            u.fine.forEach {add(HealthCatalog.spec(it.key.metric,it.familyName).family)}
+        }
+        eventFamilies.filterNot {it in lines}.forEach {family->
+            SanteGroupHeader(env,family,family.titleFr,null)
+        }
+        Disclosure("Comment c’est calculé",tag="health-home-calculation") {
+            Text("Cette vue utilise uniquement les journées déjà vérifiées. Les autres journées restent indisponibles pendant leur actualisation.")
+            Text(SANTE_BOUNDARY_FR)
+        }
+        return
+    }
     fun nightDay(id: String) = u.nights.firstOrNull { it.id == id }?.end?.atZone(env.zone)?.toLocalDate()
     scene.emptyFr?.let { EmptyState(SportIcons.Body, "Pas encore de données Santé", it, "Connecter une source", env.sources) }
     scene.limitedFr?.let { title ->
@@ -885,8 +926,7 @@ private fun SanteHomeContent(env: SanteEnv, scene: HealthHomeScene, read: SanteH
     }
     // Les familles déjà montrées s'ouvrent par « Tout voir » ; Explorer ne garde que les autres (aucune répétition).
     val shownFamilies = scene.objects.map { it.family }.toSet()
-    val families = if (scene.limitedFr != null) HealthFamily.entries.filter { it != HealthFamily.OTHER }.map { FamilyEntry(it, it.intentFr) }
-        else scene.families.filter { it.family !in shownFamilies }
+    val families = scene.families.filter { it.family !in shownFamilies }
     if (families.isNotEmpty()) SanteSectionTitle(if (shownFamilies.isEmpty()) "Explorer" else "Autres familles")
     Column(Modifier.fillMaxWidth()) { families.forEach { f ->
         Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable(onClickLabel = "Ouvrir ${f.family.titleFr}") { env.go(HealthNav.Place.Family(f.family)) }

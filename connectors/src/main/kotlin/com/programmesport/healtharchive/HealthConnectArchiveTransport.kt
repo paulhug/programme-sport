@@ -64,7 +64,10 @@ class AndroidHealthConnectArchiveTransport(private val client: HealthConnectClie
         // The original grant date is not exposed here. For an older request require explicit
         // extended-history access instead of presenting a permission-filtered empty result as full.
         requireHistoryAccess(from)
-        val page=HealthConnectArchiveReader(client,requireNotNull(types[type]),from,until,now).page(cursor)
+        val reader=healthConnectReadBoundary(HealthImportStage.REQUEST) {
+            HealthConnectArchiveReader(client,requireNotNull(types[type]),from,until,now)
+        }
+        val page=reader.page(cursor)
         // Revoking extended history need not revoke the record-family permission. Recheck
         // after IPC so a filtered/in-flight historical page cannot advance local coverage.
         requireHistoryAccess(from)

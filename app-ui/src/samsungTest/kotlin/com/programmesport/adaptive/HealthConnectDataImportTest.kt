@@ -171,20 +171,23 @@ class HealthConnectDataImportTest {
             assertEquals(0, importer.confirm(initial.id).newRecords)
             assertEquals("SYNTHETIC-OPAQUE-NEXT", db.data.healthConnectCheckpoint("Vo2MaxRecord"))
             assertNull(db.data.healthConnectCheckpoint("MindfulnessSessionRecord"))
-            assertEquals(HealthImportStatus.CONFIRMED, db.data.run(initial.id)?.status)
+            assertEquals("The unavailable family stays resumable after the complete families commit",
+                HealthImportStatus.REVIEW, db.data.run(initial.id)?.status)
             assertTrue(requireNotNull(db.data.run(initial.id)).partial)
             assertTrue(db.data.current(Instant.parse("2026-10-09T00:00:00Z"), Instant.parse("2026-11-08T00:00:00Z")).records.isEmpty())
             val projected = healthSyncResultFacts(db.data, Snapshot(), facts)
             val result = HealthSync.result(projected)
             val missing = requireNotNull(projected.result).families.single { it.key == "health_connect:MindfulnessSessionRecord" }
-            assertEquals("À jour · Tout est synchronisé", result.titleFr)
-            assertEquals(SyncResultState.CURRENT, result.state)
-            assertEquals(SyncTone.OK, result.tone)
+            assertEquals("Pas à jour", result.titleFr)
+            assertEquals(SyncResultState.LATE, result.state)
+            assertEquals(SyncTone.PROBLEM, result.tone)
+            assertEquals(SyncAction.READ_NOW,result.action)
             assertEquals("non disponible sur ce téléphone", missing.reasonFr)
             assertEquals("non disponible sur ce téléphone", result.families.single { it.first.key == missing.key }.second)
-            assertFalse(result.synchronizationFr.contains(requireNotNull(missing.reasonFr)))
+            assertTrue(result.synchronizationFr.contains(requireNotNull(missing.reasonFr)))
+            assertTrue(result.cardLines.single().contains(requireNotNull(missing.reasonFr)))
             assertTrue(result.families.none { (_, label) -> label.startsWith("✓") })
-            assertNotNull(projected.result?.synchronizedAt)
+            assertNull(projected.result?.synchronizedAt)
             assertNull(projected.lastSuccess)
             assertFalse(projected.autoEnabled)
             assertNull(db.data.setting("hc_auto_choice"))
@@ -497,6 +500,152 @@ class HealthConnectDataImportTest {
         db.reopen();assertEquals(raw().fields,db.data.current(t,t.plusSeconds(3600)).records.single().raw.fields)
         assertEquals(1,db.data.review(run.id).newRecords);db.helper.close()
     }
+    private fun boundaryClient(reads: java.util.concurrent.atomic.AtomicInteger,
+        response: (ReadRecordsRequest<*>) -> ReadRecordsResponse<Record>): HealthConnectClient {
+        val permissions=object:PermissionController {
+            override suspend fun getGrantedPermissions()=AndroidHealthConnectArchiveTransport.types.keys
+                .map(AndroidHealthConnectArchiveTransport::permission).toSet()+
+                androidx.health.connect.client.permission.HealthPermission.PERMISSION_READ_HEALTH_DATA_HISTORY
+            override suspend fun revokeAllPermissions()=error("Fixture never revokes a permission")
+        }
+        return Proxy.newProxyInstance(HealthConnectClient::class.java.classLoader,
+            arrayOf(HealthConnectClient::class.java)) { proxy,method,args->when(method.name) {
+            "getPermissionController"->permissions
+            "getChangesToken"->"SYNTHETIC-boundary-token"
+            "readRecords"->{reads.incrementAndGet();response(args!!.first() as ReadRecordsRequest<*>)}
+            "equals"->proxy===args?.firstOrNull()
+            "hashCode"->System.identityHashCode(proxy)
+            "toString"->"SYNTHETIC-boundary-client"
+            else->error("Unexpected fixture SDK operation")
+        }} as HealthConnectClient
+    }
+
+    @Test fun aRejectedSnapshotCursorIsClassifiedBeforeAnySdkCall()=runBlocking {
+        val reads=java.util.concurrent.atomic.AtomicInteger()
+        val client=boundaryClient(reads) {error("Cursor rejection must precede SDK access")}
+        val reader=HealthConnectArchiveReader(client,androidx.health.connect.client.records.DistanceRecord::class,
+            t,t.plusSeconds(3600)) {t.plusSeconds(7200)}
+        for(cursor in listOf(ArchiveCursor("SYNTHETIC-stale-stream","SYNTHETIC",null),
+            ArchiveCursor(reader.stream,"SYNTHETIC",null,complete=true))) {
+            val failure=assertThrows(HealthImportFailure::class.java) {runBlocking {reader.page(cursor)}}
+            assertEquals(HealthImportStage.PAGE_VALIDATION,failure.fault.stage)
+            assertEquals(HealthFailureReason.ASSOCIATION_MISMATCH,failure.fault.reason)
+            assertEquals(HealthExceptionClass.ILLEGAL_ARGUMENT,failure.fault.exceptionClass)
+            assertNull(failure.cause)
+        }
+        assertEquals(0,reads.get())
+    }
+
+    @Test fun invalidSnapshotBoundsAreClassifiedAsRequestConstructionBeforeSdkAccess()=runBlocking {
+        val reads=java.util.concurrent.atomic.AtomicInteger()
+        val transport=AndroidHealthConnectArchiveTransport(boundaryClient(reads) {
+            error("Invalid request must never reach SDK")
+        }) {t.plusSeconds(7200)}
+        val failure=assertThrows(HealthImportFailure::class.java) {runBlocking {
+            transport.snapshot("DistanceRecord",t,t,ArchiveCursor("SYNTHETIC","SYNTHETIC",null))
+        }}
+        assertEquals(HealthImportStage.REQUEST,failure.fault.stage)
+        assertEquals(HealthExceptionClass.ILLEGAL_ARGUMENT,failure.fault.exceptionClass)
+        assertEquals(0,reads.get())
+    }
+
+    @Test fun sdkSnapshotRejectionPreservesOnlyItsClosedPhaseAndExceptionClass()=runBlocking {
+        val reads=java.util.concurrent.atomic.AtomicInteger()
+        val marker="SYNTHETIC_PRIVATE_BOUNDARY_MESSAGE_93642"
+        val client=boundaryClient(reads) {request->
+            assertEquals(250,request.pageSize)
+            throw IllegalArgumentException(marker)
+        }
+        val reader=HealthConnectArchiveReader(client,androidx.health.connect.client.records.DistanceRecord::class,
+            t,t.plusSeconds(3600)) {t.plusSeconds(7200)}
+        val failure=assertThrows(HealthImportFailure::class.java) {runBlocking {
+            reader.page(ArchiveCursor(reader.stream,"SYNTHETIC",null))
+        }}
+        assertEquals(HealthImportStage.SDK_READ,failure.fault.stage)
+        assertEquals(HealthExceptionClass.ILLEGAL_ARGUMENT,failure.fault.exceptionClass)
+        assertEquals(1,reads.get())
+        assertNull(failure.cause)
+        assertFalse(failure.toString().contains(marker))
+        assertFalse(Json.encodeToString(HealthImportFault.serializer(),failure.fault).contains(marker))
+    }
+
+    @Test fun actualMappingRejectionsKeepTheirPhaseAcrossStorageAndClosedLogging()=runBlocking {
+        val reads=java.util.concurrent.atomic.AtomicInteger()
+        val metadata=androidx.health.connect.client.records.metadata.Metadata.manualEntry()
+        // The SDK accepts these unsaved synthetic models; the archive correctly rejects
+        // their absent provider IDs. This tests attribution, not a claimed S25 root cause.
+        val records=listOf<Record>(
+            androidx.health.connect.client.records.DistanceRecord(t,null,t.plusSeconds(60),null,
+                androidx.health.connect.client.units.Length.meters(1.0),metadata),
+            androidx.health.connect.client.records.StepsRecord(t,null,t.plusSeconds(60),null,1L,metadata),
+            androidx.health.connect.client.records.ActiveCaloriesBurnedRecord(t,null,t.plusSeconds(60),null,
+                androidx.health.connect.client.units.Energy.kilocalories(1.0),metadata))
+        val byType=records.associateBy {it::class}
+        val client=boundaryClient(reads) {request->
+            ReadRecordsResponse(listOf(requireNotNull(byType[request.recordType])),null)
+        }
+        val db=SyntheticHealthDatabase()
+        org.robolectric.shadows.ShadowLog.clear()
+        try {
+            val importer=HealthConnectDataImport(db.data,AndroidHealthConnectArchiveTransport(client) {t.plusSeconds(7200)})
+            val run=importer.begin(choice().copy(types=records.map {requireNotNull(it::class.simpleName)}))
+            val failed=importer.collect(run.id)
+            assertTrue(failed.partial)
+            assertEquals(0,failed.pages)
+            assertEquals(3,reads.get())
+            db.reopen()
+            val faults=requireNotNull(db.data.run(run.id)).tasks.mapNotNull {it.diagnostic?.fault}
+            assertTrue(faults.isNotEmpty())
+            assertTrue(faults.all {it.stage==HealthImportStage.MAPPING &&
+                it.exceptionClass==HealthExceptionClass.ILLEGAL_ARGUMENT})
+            val logs=org.robolectric.shadows.ShadowLog.getLogsForTag("HealthConnectImport")
+            assertTrue(logs.isNotEmpty())
+            assertTrue(logs.all {it.msg.contains("stage=MAPPING") &&
+                it.msg.contains("exception=java.lang.IllegalArgumentException") && it.throwable==null})
+            assertNull(db.data.healthConnectCheckpoint("DistanceRecord"))
+            assertEquals(0,db.data.review(run.id).newRecords)
+        } finally {db.helper.close()}
+    }
+
+    @Test fun committingTheReadableFamilyKeepsTheFailedFamilyResumableWithoutRecommittingKnownPages()=runBlocking {
+        val db=SyntheticHealthDatabase()
+        var failing=true
+        val calls=mutableListOf<String>()
+        val weight=raw().copy(key=raw().key.copy(type="WeightRecord",externalId="SYNTHETIC-good-weight"),
+            fields=buildJsonObject {putJsonObject("weight") {put("value",70);put("unit","kg")}})
+        val transport=object:HealthConnectArchiveTransport {
+            override suspend fun allowed(type:String)=true
+            override suspend fun reserve(type:String)="SYNTHETIC-reserved-$type"
+            override suspend fun changes(type:String,token:String)=HealthConnectSourceChanges(emptyList(),"SYNTHETIC-next-$type",false,false)
+            override suspend fun snapshot(type:String,from:Instant,until:Instant,cursor:ArchiveCursor):ArchiveBatch {
+                calls+=type
+                if(type=="DistanceRecord" && failing)throw java.io.IOException("SYNTHETIC transient failure")
+                return ArchiveBatch(cursor,cursor.copy(page=cursor.page+1,complete=true),
+                    listOf(if(type=="WeightRecord")weight else raw()))
+            }
+        }
+        try {
+            var importer=HealthConnectDataImport(db.data,transport)
+            val run=importer.begin(choice().copy(types=listOf("WeightRecord","DistanceRecord")))
+            assertTrue(importer.collect(run.id).partial)
+            val first=importer.confirm(run.id)
+            assertEquals(1,first.newRecords)
+            assertEquals(listOf(weight.key),db.data.current(t,t.plusSeconds(3600)).records.map {it.raw.key})
+            assertEquals("A successful family cannot retire the failed family's durable cursor",
+                HealthImportStatus.REVIEW,db.data.run(run.id)!!.status)
+            db.reopen();failing=false
+            importer=HealthConnectDataImport(db.data,transport)
+            assertFalse(importer.collect(run.id).partial)
+            val final=importer.confirm(run.id)
+            assertEquals(2,final.newRecords)
+            assertEquals(2,final.records)
+            assertEquals(1,calls.count {it=="WeightRecord"})
+            assertEquals(2,calls.count {it=="DistanceRecord"})
+            assertEquals(HealthImportStatus.CONFIRMED,db.data.run(run.id)!!.status)
+            assertEquals(setOf(weight.key,raw().key),db.data.current(t,t.plusSeconds(3600)).records.map {it.raw.key}.toSet())
+        } finally {db.helper.close()}
+    }
+
     @Test fun sourceExceptionClassSurvivesReopenWithoutItsPrivateMessageOrCause()=runBlocking {
         val db=SyntheticHealthDatabase()
         val marker="SYNTHETIC_PRIVATE_SDK_MESSAGE_73451"

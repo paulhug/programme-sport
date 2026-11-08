@@ -317,11 +317,11 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
         r.copy(request = JsonObject(r.request + ("hcExpected" to JsonObject(expected + (type to (before?.let(::JsonPrimitive) ?: JsonNull))))),
             tasks = r.tasks + task).also(::save)
     }
-    fun resume(id: String,retryFailed: Boolean=false) = tx {
+    fun resume(id: String,retryFailed: Boolean=false,retryTypes: Set<String>?=null) = tx {
         val r=requireNotNull(run(id));require(r.status in setOf(HealthImportStatus.READING,HealthImportStatus.PAUSED,HealthImportStatus.REVIEW))
         require(r.tasks.isNotEmpty()) { "HEALTH_IMPORT_INVALID" }
         require(r.status!=HealthImportStatus.REVIEW || r.tasks.all { it.settled }) { "HEALTH_IMPORT_INVALID" }
-        val tasks=if(retryFailed)r.tasks.map { if(it.failed)it.copy(result=HealthTaskResult.PENDING) else it } else r.tasks
+        val tasks=if(retryFailed)r.tasks.map { if(it.failed && (retryTypes==null || it.spec["type"]?.jsonPrimitive?.content in retryTypes))it.copy(result=HealthTaskResult.PENDING) else it } else r.tasks
         save(r.copy(tasks=tasks,status=if(tasks.all { it.settled })HealthImportStatus.REVIEW else HealthImportStatus.READING,
             finishedAt=if(tasks.all { it.settled })r.finishedAt else null))
     }
@@ -506,16 +506,45 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
     fun confirm(id: String, userConfirmed: Boolean): HealthImportReport {
         require(userConfirmed) { "HEALTH_CONFIRMATION_REQUIRED" };return apply(id,true)
     }
-    private fun apply(id: String, commit: Boolean): HealthImportReport = tx(commit, notifyReaders=commit) {
-        val r=requireNotNull(run(id));check(r.status==HealthImportStatus.REVIEW || r.status==HealthImportStatus.CONFIRMED)
+    /** Same transaction as admission, including the durable caller's current ownership. */
+    fun confirmHealthConnectFamily(id:String,type:String,expectedTicket:String,checkActive:()->Unit={}):HealthImportReport =
+        apply(id,true,setOf(type),expectedTicket,checkActive)
+    fun compareManualImportTicket(expected:String?,replacement:String?):Boolean = tx(notifyReaders=true) {
+        if(setting("hc_manual_import_job")!=expected)return@tx false
+        setting("hc_manual_import_job",replacement)
+        true
+    }
+    private fun apply(id: String, commit: Boolean, families:Set<String>?=null, expectedTicket:String?=null, checkActive:()->Unit={}): HealthImportReport = tx(commit, notifyReaders=commit) {
+        checkActive()
+        if(expectedTicket!=null) {
+            check(setting("hc_manual_import_job")==expectedTicket) { "HEALTH_MANUAL_IMPORT_RETIRED" }
+            val owner=json.parseToJsonElement(expectedTicket).jsonObject
+            check(owner["token"]?.jsonPrimitive?.content?.matches(Regex("[a-f0-9]{32}"))==true &&
+                owner["runId"]?.jsonPrimitive?.content==id && owner["phase"]?.jsonPrimitive?.content=="RUNNING") { "HEALTH_MANUAL_IMPORT_RETIRED" }
+        }
+        val r=requireNotNull(run(id))
+        check(r.status==HealthImportStatus.REVIEW || r.status==HealthImportStatus.CONFIRMED || families!=null && r.status==HealthImportStatus.READING)
+        val receipts=r.request["hcCommittedFamilies"] as? JsonObject ?: JsonObject(emptyMap())
+        if(families!=null) {
+            check(HealthImportIdentity.source(r)==HealthImportSource.HEALTH_CONNECT && r.request["hcExpected"] is JsonObject)
+            check(families.size==1)
+            val family=r.tasks.filter {it.spec["type"]?.jsonPrimitive?.content in families}
+            check(family.isNotEmpty() && (families.single() in receipts || family.all {it.cursor?.complete==true && !it.failed})) { "HEALTH_IMPORT_NO_COMPLETE_FAMILY" }
+        }
+        if(families?.size==1 && families.single() in receipts)
+            return@tx json.decodeFromJsonElement(HealthImportReport.serializer(),receipts.getValue(families.single()))
         if(r.status==HealthImportStatus.CONFIRMED)return@tx requireNotNull(r.report)
         val hcExpected=r.request["hcExpected"] as? JsonObject
         val hcEligibleTypes = if (hcExpected == null) null else r.tasks.groupBy { it.spec["type"]?.jsonPrimitive?.content }
-            .filterValues { tasks -> tasks.all { it.cursor?.complete == true && !it.failed } }.keys
-        if (commit && hcEligibleTypes != null) check(hcEligibleTypes.isNotEmpty()) { "HEALTH_IMPORT_NO_COMPLETE_FAMILY" }
+            .filterValues { tasks -> tasks.all { it.cursor?.complete == true && !it.failed } }.keys.filterNotNull()
+            .filter {it !in receipts && (families==null || it in families)}.toSet()
+        if (commit && hcEligibleTypes != null && hcEligibleTypes.isEmpty()) {
+            check(families==null && receipts.isNotEmpty()) { "HEALTH_IMPORT_NO_COMPLETE_FAMILY" }
+            return@tx requireNotNull(r.report)
+        }
         if(hcExpected!=null) {
             check(r.tasks.all { it.spec["channel"]?.jsonPrimitive?.content=="health_connect" })
-            hcExpected.forEach { (type,expected)->check(setting(hcCheckpointName(type))==(expected as? JsonPrimitive)?.contentOrNull) { "HEALTH_CHANGE_CHECKPOINT_CONFLICT" } }
+            hcExpected.filterKeys {it in requireNotNull(hcEligibleTypes)}.forEach { (type,expected)->check(setting(hcCheckpointName(type))==(expected as? JsonPrimitive)?.contentOrNull) { "HEALTH_CHANGE_CHECKPOINT_CONFLICT" } }
         }
         if(commit) browseProjectionWrite {dashboardProjectionStore.ensure()}
         var fresh=0;var known=0;var updated=0;var conflict=0;var stale=0;var deleted=0
@@ -528,14 +557,18 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
                 requireNotNull(cachedPage).upserts[c.getInt(1)]
             }
         }
-        for(n in 0 until r.pages) {
-            val pageId="$id:$n";val batch=page(pageId)
-            val taskId=sql("SELECT task FROM pages WHERE id=?",pageId).use { it.moveToFirst();it.getString(0) }
-            if (hcEligibleTypes != null) {
-                val family = r.tasks.single { it.id == taskId }.spec["type"]?.jsonPrimitive?.content
-                if (family !in hcEligibleTypes) continue
-                seen += batch.upserts.size
-            }
+        val taskTypes=r.tasks.associate {it.id to it.spec["type"]?.jsonPrimitive?.content}
+        val perFamily=mutableMapOf<String,IntArray>()
+        val pageRows=sql("SELECT id,task FROM pages WHERE runId=? ORDER BY ordinal",id).use {c->buildList {
+            while(c.moveToNext())add(c.getString(0) to c.getString(1))
+        }}
+        for((pageId,taskId) in pageRows) {
+            val family=taskTypes[taskId]
+            if(hcEligibleTypes!=null && family !in hcEligibleTypes)continue
+            checkActive()
+            val before=intArrayOf(seen,fresh,known,updated,conflict,stale,deleted)
+            val batch=page(pageId)
+            if(hcEligibleTypes!=null)seen+=batch.upserts.size
             val hcOrdered=hcExpected!=null && batch.mode==ImportMode.ORDERED_CHANGES && batch.requestContext?.get("mode")?.jsonPrimitive?.content=="changes"
             if(hcOrdered)check((batch.upserts.map { it.key }+batch.deletions.map { it.key }).all {
                 it.provider=="health_connect" && it.type==batch.requestContext?.get("type")?.jsonPrimitive?.content && it.type in hcExpected!!
@@ -602,20 +635,39 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
             r.tasks.single { it.id==taskId }.parent?.let { parent -> batch.upserts.forEach { child ->
                 db.execSQL("INSERT OR IGNORE INTO links VALUES(?,?,?)",arrayOf<Any?>(key(parent),key(child.key),"samsung-associated-v1"))
             } }
+            if(hcEligibleTypes!=null && family!=null) {
+                val after=intArrayOf(seen,fresh,known,updated,conflict,stale,deleted)
+                val counts=perFamily.getOrPut(family) {IntArray(7)}
+                for(i in counts.indices)counts[i]+=after[i]-before[i]
+            }
         }
-        val report=HealthImportReport(seen,fresh,known,updated,conflict,stale,deleted)
+        val delta=HealthImportReport(seen,fresh,known,updated,conflict,stale,deleted)
+        fun sum(a:HealthImportReport,b:HealthImportReport)=HealthImportReport(a.records+b.records,
+            a.newRecords+b.newRecords,a.alreadyKnown+b.alreadyKnown,a.updates+b.updates,
+            a.conflicts+b.conflicts,a.stale+b.stale,a.deletions+b.deletions)
+        val report=if(hcExpected!=null)r.report?.let {sum(it,delta)} ?: delta else delta
         if(commit) {
             if(hcExpected!=null)hcExpected.keys.filter { it in requireNotNull(hcEligibleTypes) }.forEach { type->
                 val task=r.tasks.single { it.spec["type"]?.jsonPrimitive?.content==type && it.spec["mode"]?.jsonPrimitive?.content=="changes" }
                 check(task.cursor?.complete==true)
                 setting(hcCheckpointName(type),requireNotNull(task.cursor?.token))
             }
-            save(r.copy(status=HealthImportStatus.CONFIRMED,report=report))
+            val combined=if(hcEligibleTypes==null)receipts else JsonObject(receipts+hcEligibleTypes.associateWith {type->
+                val c=perFamily[type] ?: IntArray(7)
+                json.encodeToJsonElement(HealthImportReport.serializer(),HealthImportReport(c[0],c[1],c[2],c[3],c[4],c[5],c[6]))
+            })
+            val complete=hcEligibleTypes==null || taskTypes.values.filterNotNull().all {it in combined}
+            checkActive()
+            val request=if(hcEligibleTypes==null)r.request else JsonObject(r.request+("hcCommittedFamilies" to combined))
+            save(r.copy(request=request,status=if(complete)HealthImportStatus.CONFIRMED else r.status,report=report))
             enqueueBrowse(id)
-            db.execSQL("DELETE FROM pending_keys WHERE runId=?",arrayOf<Any?>(id))
+            if(complete)db.execSQL("DELETE FROM pending_keys WHERE runId=?",arrayOf<Any?>(id))
             finishDashboardProjectionChanges()
         }
-        report
+        if(families?.size==1 && commit) {
+            val c=perFamily[families.single()] ?: IntArray(7)
+            HealthImportReport(c[0],c[1],c[2],c[3],c[4],c[5],c[6])
+        } else report
     }
     /** Indexed overlap lookup; the precise Instant comparison is done by the contextualizer. */
     fun current(from: Instant, until: Instant, limit: Int = 10_000, types: Set<String>?=null,detailWindow:Boolean=false,

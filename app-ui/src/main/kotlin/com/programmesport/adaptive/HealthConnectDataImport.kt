@@ -50,7 +50,7 @@ class HealthConnectDataImport(private val data: HealthDataStore,private val tran
                 stage, reason, if (permission) HealthTaskResult.MISSING_PERMISSION else HealthTaskResult.SOURCE_ERROR)
             val fault=original.copy(exceptionClass=original.exceptionClass ?: healthExceptionClass(t))
             // Closed type/stage/code plus exception class only: never provider messages or data.
-            android.util.Log.w("HealthConnectImport", "type=$type stage=${stage.name} code=${fault.code.name} exception=${t.javaClass.name}")
+            android.util.Log.w("HealthConnectImport", "type=$type stage=${fault.stage.name} code=${fault.code.name} reason=${fault.reason.name} exception=${(fault.exceptionClass ?: healthExceptionClass(t)).className}")
             throw FamilyFailure(fault)
         }
     }
@@ -81,7 +81,7 @@ class HealthConnectDataImport(private val data: HealthDataStore,private val tran
             }
         }
     }
-    suspend fun begin(choice: HealthConnectImportChoice, resetExpired: Boolean=false, recentRefresh: Boolean=false, backfillSlice: Boolean=false): HealthImportRun {
+    suspend fun begin(choice: HealthConnectImportChoice, resetExpired: Boolean=false, recentRefresh: Boolean=false, backfillSlice: Boolean=false,deferReservation:Boolean=false): HealthImportRun {
         val pendingRuns=withContext(Dispatchers.IO) { data.pendingImports(HealthImportSource.HEALTH_CONNECT) }
         val pending=pendingRuns.isNotEmpty()
         check(!pending || recentRefresh) { "HEALTH_IMPORT_ALREADY_PENDING" }
@@ -100,16 +100,16 @@ class HealthConnectDataImport(private val data: HealthDataStore,private val tran
             currentCoroutineContext().ensureActive()
             val before=if (snapshotsOnly) null else withContext(Dispatchers.IO) { data.healthConnectCheckpoint(type) }
             val reserved = try {
-                allowed(type)
-                if (snapshotsOnly) null else source(type, HealthImportStage.REQUEST) { transport.reserve(type).also { require(it.isNotBlank()) } }
+                if(!deferReservation)allowed(type)
+                if (snapshotsOnly || deferReservation) null else source(type, HealthImportStage.REQUEST) { transport.reserve(type).also { require(it.isNotBlank()) } }
             } catch (failure: FamilyFailure) { failures[type] = failure.fault; null }
-            if (!snapshotsOnly && type !in failures) expected[type]=before
+            if (!snapshotsOnly && !deferReservation && type !in failures) expected[type]=before
             windows.forEachIndexed { i,(a,b)->
                 tasks.add(HealthImportTask("hc.$type.$i",buildJsonObject {
                     put("channel","health_connect");put("type",type);put("mode","snapshot");put("from",a.toString());put("until",b.toString())
                 }))
             }
-            if (!snapshotsOnly && type !in failures) tasks.add(HealthImportTask("hc.$type.changes",buildJsonObject {
+            if (!snapshotsOnly && !deferReservation && type !in failures) tasks.add(HealthImportTask("hc.$type.changes",buildJsonObject {
                 put("channel","health_connect");put("type",type);put("mode","changes");put("token",if(resetExpired)reserved else before ?: reserved)
             }))
         }
@@ -125,24 +125,29 @@ class HealthConnectDataImport(private val data: HealthDataStore,private val tran
         return run
     }
     private suspend fun requireAllowed(types: List<String>) { types.forEach { check(transport.allowed(it)) { "HEALTH_PERMISSION_REQUIRED" } } }
-    suspend fun collect(id: String,progress: (HealthImportRun)->Unit = {}): HealthImportRun = HealthArchiveReads.gate.withLock {
+    suspend fun collect(id: String,retryTypes:Set<String>?=null,
+        onFamilyComplete:suspend (HealthImportRun,String)->Unit={_,_->},
+        progress: (HealthImportRun)->Unit = {}): HealthImportRun = HealthArchiveReads.gate.withLock {
         val existing=withContext(Dispatchers.IO) { requireNotNull(data.run(id)) }
         validate(existing)
         if(existing.status==HealthImportStatus.CONFIRMED)return@withLock existing
         HealthArchiveReads.active.value=id
-        try { collectOwned(id,progress) } finally { HealthArchiveReads.active.value=null }
+        try { collectOwned(id,retryTypes,onFamilyComplete,progress) } finally { HealthArchiveReads.active.value=null }
     }
-    private suspend fun collectOwned(id: String,progress: (HealthImportRun)->Unit): HealthImportRun {
+    private suspend fun collectOwned(id: String,retryTypes:Set<String>?,onFamilyComplete:suspend (HealthImportRun,String)->Unit,progress: (HealthImportRun)->Unit): HealthImportRun {
         withContext(Dispatchers.IO) { validate(requireNotNull(data.run(id))) }
         try {
-            progress(withContext(Dispatchers.IO) { data.resume(id, retryFailed = true);requireNotNull(data.run(id)) })
+            progress(withContext(Dispatchers.IO) { data.resume(id, retryFailed = true,retryTypes=retryTypes);requireNotNull(data.run(id)) })
             while(true) {
                 currentCoroutineContext().ensureActive()
                 val run=withContext(Dispatchers.IO) { requireNotNull(data.run(id)) }
-                if(run.status==HealthImportStatus.REVIEW)return run
+                if(run.status in setOf(HealthImportStatus.REVIEW,HealthImportStatus.CONFIRMED))return run
                 check(run.status==HealthImportStatus.READING)
                 val choice=HealthConnectImportChoice.decode(run.request)
-                val task=run.tasks.first { !it.settled }
+                // A lazily reserved changes task is appended after the other snapshots.
+                // Finish its family before starting another, so complete data can commit now.
+                val task=run.tasks.groupBy {it.spec["type"]?.jsonPrimitive?.content}.values
+                    .first {family->family.any {!it.settled}}.first {!it.settled}
                 val type=task.spec.getValue("type").jsonPrimitive.content
                 progress(withContext(Dispatchers.IO) { data.startTask(id,task.id) })
                 try {
@@ -199,7 +204,9 @@ class HealthConnectDataImport(private val data: HealthDataStore,private val tran
                     }
                     allowed(type);currentCoroutineContext().ensureActive()
                     val next=withContext(Dispatchers.IO) { data.appendGroup(id,task.id,batches) }
-                    progress(next);yield()
+                    if(next.tasks.filter {it.spec["type"]?.jsonPrimitive?.content==type}.all {it.cursor?.complete==true && !it.failed})
+                        onFamilyComplete(next,type)
+                    progress(withContext(Dispatchers.IO) {requireNotNull(data.run(id))});yield()
                 } catch (failure: FamilyFailure) { progress(failFamily(id, type, failure.fault, task.id)); yield() }
                 catch (failure: HealthImportFailure) {
                     val fault = failure.fault
@@ -221,6 +228,21 @@ class HealthConnectDataImport(private val data: HealthDataStore,private val tran
             }
             withContext(Dispatchers.IO) { data.pause(id,code) };throw t
         }
+    }
+    /** Caller ownership and source grants remain necessary for every automatic family commit. */
+    suspend fun confirmFamily(id:String,type:String,expectedTicket:String):HealthImportReport {
+        val run=withContext(Dispatchers.IO) {requireNotNull(data.run(id))}
+        validate(run)
+        val family=run.tasks.filter {it.spec["type"]?.jsonPrimitive?.content==type}
+        check(family.isNotEmpty() && family.all {it.cursor?.complete==true && !it.failed}) {"HEALTH_IMPORT_NO_COMPLETE_FAMILY"}
+        requireAllowed(listOf(type))
+        val choice=HealthConnectImportChoice.decode(run.request)
+        val from=choice.bounds().first
+        val changesFrom=choice.changesFrom?.let {LocalDate.parse(it).atStartOfDay(ZoneId.of(choice.zone)).toInstant()}
+        transport.requireHistoryAccess(if(changesFrom!=null && changesFrom<from)changesFrom else from)
+        val owner=currentCoroutineContext()
+        owner.ensureActive()
+        return withContext(Dispatchers.IO) {data.confirmHealthConnectFamily(id,type,expectedTicket) {owner.ensureActive()}}
     }
     suspend fun confirm(id: String): HealthImportReport {
         val run=withContext(Dispatchers.IO) { requireNotNull(data.run(id)) }

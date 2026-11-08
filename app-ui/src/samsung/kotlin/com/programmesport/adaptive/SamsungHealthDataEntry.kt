@@ -443,7 +443,6 @@ internal suspend fun requestSamsungSyncPermissions(activity: android.app.Activit
                     com.programmesport.experience.health.HealthSync.closureMoments(last.startedAt, last.finishedAt, autoAnchor, now, zone).forEach { line ->
                         Text(line, style=MaterialTheme.typography.bodySmall, modifier=Modifier.testTag("samsung-sync-moment"))
                     }
-                    Text("${last.records} éléments source dans cette lecture.", style=MaterialTheme.typography.bodySmall)
                 }
             HorizontalDivider()
             Text("Mes données",style=MaterialTheme.typography.headlineSmall)
@@ -530,8 +529,6 @@ internal suspend fun requestSamsungSyncPermissions(activity: android.app.Activit
                 Text(it,color=MaterialTheme.colorScheme.error)
                 TextButton(enabled=!busy,onClick={action { refreshPending() }}) { Text("Réessayer les imports en attente") }
             }
-            HealthPeriodStatus(runs,activeRun,busy,resume={ id -> action { collect(id) } },
-                familyLabel={ value -> samsungLabels[value.substringAfter(':')] ?: value.substringAfter(':').replace('_',' ') })
             HealthPendingImportPanel(
                 pendingState,activeRun,busy,"Samsung","Reprendre toutes les pages restantes","Importer et conserver",
                 resume={ id->action { collect(id) } },
@@ -561,7 +558,7 @@ internal suspend fun requestSamsungSyncPermissions(activity: android.app.Activit
                     refreshPending();completionMessage="Import en attente annulé. Données confirmées conservées."
                     refresh()
                 } },
-                details={ id->inspectedRunId=id;pendingIndex=0;pendingRecordIndex=-1 },
+                details={ id->inspectedRunId=id;pendingIndex=0;pendingRecordIndex=-1 },showDetails=false,
                 familyLabel={ value->samsungLabels[value.substringAfter(':')] ?: value.substringAfter(':').replace('_',' ') },
             )
             OutlinedButton(enabled=!busy,onClick={if(data==null)diagnostic=true else form=!form}) {
@@ -625,18 +622,6 @@ internal suspend fun requestSamsungSyncPermissions(activity: android.app.Activit
                     autoEnabled=false;automatic=false;backfillPhrase=null;backfillFrom=null
                 }}) { Text("Désactiver la synchronisation automatique") }
             }
-            if(runs.any { it.status==HealthImportStatus.CONFIRMED }) {
-                HorizontalDivider()
-                Text("Imports confirmés",style=MaterialTheme.typography.titleMedium)
-                runs.filter { it.status==HealthImportStatus.CONFIRMED }.take(5).forEach {
-                    Text("${if(it.request["portableSnapshot"]?.jsonPrimitive?.intOrNull==1)"Restauration d’archive · " else if(it.partial)"Import partiel · " else ""}${it.records} enregistrements · ${it.pages} pages · ${TrustedHealthDisplay.localTime(it.startedAt,ZoneId.systemDefault())}",style=MaterialTheme.typography.bodySmall)
-                    HealthImportDiagnosticPanel(it) { value->samsungLabels[value.substringAfter(':')] ?: value.substringAfter(':').replace('_',' ') }
-                    TextButton(enabled=!busy,onClick={action {
-                        inspectedRunId=it.id;pendingIndex=0;pendingRecordIndex=-1
-                    }}) { Text("Sources de cet import · ${it.records} enregistrements") }
-                }
-            }
-            TextButton(enabled=!busy,onClick={diagnostic=true}) { Text("Détail des imports") }
             data?.let { d->HealthBackupPanel(d,enabled=!busy,onBusyChange={backupBusy=it},onRestored={refresh()}) }
             TextButton(enabled=!busy && data!=null,onClick={deleting=true}) { Text("Effacer toutes les archives santé locales") }
         }

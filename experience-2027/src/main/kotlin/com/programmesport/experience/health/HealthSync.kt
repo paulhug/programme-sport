@@ -74,11 +74,15 @@ data class SyncFacts(
 
 data class SyncFamilyResult(val key: String, val titleFr: String, val latestAt: Long?,
     val authorized: Boolean?, val complete: Boolean, val reasonFr: String? = null, val wanted: Boolean = true,
-    val unsupported: Boolean = false)
+    val unsupported: Boolean = false,
+    /** Presence of committed records; null means unknown, never an empty family. */
+    val hasData: Boolean? = null)
 data class SyncResultFacts(val sourceFr: String, val latestAt: Long?, val synchronizedAt: Long?,
     val families: List<SyncFamilyResult>, val pending: Int = 0, val problemFr: String? = null,
     val automatic: Boolean = false, val journalKnown: Boolean = true, val reviewSource: String? = null,
-    val manualConfirmed: Boolean = false)
+    val manualConfirmed: Boolean = false,
+    /** Optional concise status of the explicitly selected durable import. */
+    val summaryFr:String? = null)
 enum class SyncResultState { CURRENT, REVIEW, LATE, STOPPED }
 data class SyncResult(val state: SyncResultState, val tone: SyncTone, val titleFr: String,
     val dataFr: String, val synchronizationFr: String, val action: SyncAction?, val actionFr: String?,
@@ -260,7 +264,7 @@ object HealthSync {
             r.synchronizedAt == null -> "À synchroniser"
             else -> "Pas à jour"
         }
-        val cardLines = listOf(cardTitle,
+        val cardLines = r.summaryFr?.let {listOf(it)} ?: listOf(cardTitle,
             r.latestAt?.let { "Mesures · ${cardDateFr(it, f.now, f.zone)}" }
                 ?: if (r.journalKnown) "Pas encore de données" else "Données indisponibles",
             r.synchronizedAt?.let { "Synchronisé · ${cardDateFr(it, f.now, f.zone)}" } ?: "Date de synchronisation inconnue")

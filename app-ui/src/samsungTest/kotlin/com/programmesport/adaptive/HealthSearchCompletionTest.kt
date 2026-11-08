@@ -52,6 +52,90 @@ class HealthSearchCompletionTest {
             assertFalse(dated.limited);assertEquals(1L,dated.series.single().count)
         } finally {db.helper.close()}
     }
+    @Test fun aPublishedWindowIsReadableBeforeUnrelatedZoneMigrationFinishes() {
+        val db=SyntheticHealthDatabase()
+        val migrationZone=if(ZoneId.systemDefault().normalized()==zone.normalized()) ZoneId.of("UTC") else zone
+        val day=LocalDate.of(2026,9,1)
+        val raws=(0 until 8).map { i->record(i,day.plusDays(i/4L)).copy(
+            time=MeasureTime(day.plusDays(i/4L).atStartOfDay(migrationZone).toInstant().plusSeconds(i%4L).toString())) }
+        try {
+            db.data.confirm(EpisodeFixtures.put(db.data,raws).id,true)
+            assertTrue("A second civil day still needs its own migration",db.data.prepareDashboardProjection(migrationZone,maxRecords=4))
+            val actual=db.helper.writableDatabase
+            var archiveReads=0
+            val reader=HealthDataStore(object:androidx.sqlite.db.SupportSQLiteDatabase by actual {
+                override fun query(query:androidx.sqlite.db.SupportSQLiteQuery):android.database.Cursor {
+                    if(query.sql.contains("FROM pages")) {
+                        archiveReads++
+                        error("A published window must not open raw archive pages")
+                    }
+                    return actual.query(query)
+                }
+            })
+            assertNull("Never present the other pending day as complete",reader.dashboardProjection(day,day.plusDays(1),migrationZone))
+            val known=requireNotNull(reader.dashboardProjection(day,day,migrationZone)) {
+                "The persisted first day must stay available while another day is still migrating"
+            }
+            assertTrue(known.complete)
+            assertEquals(4,known.values.size)
+            assertEquals(4L,known.days.sumOf {it.count})
+            // Oxygen saturation is a scalar header, not a fine-series descriptor.
+            val series=known.values.map(HealthSeriesId::of).distinct().single()
+            assertEquals("oxygen",series.metric)
+            val aggregate=requireNotNull(reader.dashboardAggregateProjection(day,day,migrationZone,series))
+            assertTrue(aggregate.complete)
+            assertEquals(4L,aggregate.days.sumOf {it.count})
+            assertEquals(0,archiveReads)
+            assertNull("Reading the first day did not consume the pending migration",reader.dashboardProjection(day,day.plusDays(1),migrationZone))
+        } finally {db.helper.close()}
+    }
+
+    @Test fun aHomeKeepsPublishedDaysWhileOneDayIsStillMigrating()=runBlocking {
+        val db=SyntheticHealthDatabase()
+        val migrationZone=if(ZoneId.systemDefault().normalized()==zone.normalized())ZoneId.of("UTC") else zone
+        val day=LocalDate.of(2026,9,1)
+        val through=day.plusDays(34)
+        val raws=(0 until 140).map {i->record(i,day.plusDays(i/4L)).copy(
+            time=MeasureTime(day.plusDays(i/4L).atStartOfDay(migrationZone).toInstant().plusSeconds(i%4L).toString()))}
+        try {
+            db.data.confirm(EpisodeFixtures.put(db.data,raws).id,true)
+            repeat(17) {assertTrue(db.data.prepareDashboardProjection(migrationZone,maxRecords=8))}
+            val actual=db.helper.writableDatabase
+            // Migration batches are ordered by opaque recordKey, not by measurement date.
+            // Derive the unavailable day from the actual pending identities, independently
+            // of the published-day getters and of the home merge under test.
+            val pendingKeys=actual.query(androidx.sqlite.db.SimpleSQLiteQuery(
+                "SELECT recordKey FROM health_home_pending WHERE zone=?",arrayOf(migrationZone.normalized().id))).use { cursor ->
+                buildSet {while(cursor.moveToNext())add(Json.decodeFromString(RecordKey.serializer(),cursor.getString(0)))}
+            }
+            assertEquals(4,pendingKeys.size)
+            val dirtyDays=raws.filter {it.key in pendingKeys}.map {Instant.parse(it.time.start).atZone(migrationZone).toLocalDate()}.toSet()
+            val publishedRaws=raws.filterNot {it.key in pendingKeys}
+            val publishedDays=publishedRaws.map {Instant.parse(it.time.start).atZone(migrationZone).toLocalDate()}.toSet()
+            assertEquals(1,dirtyDays.size)
+            assertEquals(34,publishedDays.size)
+            assertTrue(publishedDays.intersect(dirtyDays).isEmpty())
+            var archiveReads=0
+            val reader=HealthDataStore(object:androidx.sqlite.db.SupportSQLiteDatabase by actual {
+                override fun query(query:androidx.sqlite.db.SupportSQLiteQuery):android.database.Cursor {
+                    if(query.sql.contains("FROM pages")) {archiveReads++;error("The home must use published facts without archive I/O")}
+                    return actual.query(query)
+                }
+            })
+            assertNull(reader.dashboardProjection(day,through,migrationZone))
+            val home=HealthReading2027.universe(reader,day,through,migrationZone,prepareMissing=false)
+            assertEquals("All 34 published days must be visible while one day is still migrating",136,home.values.size)
+            assertTrue("The missing day must never be presented as complete",home.limited)
+            assertEquals(publishedDays,home.values.map {it.at.atZone(migrationZone).toLocalDate()}.toSet())
+            assertEquals(publishedRaws.map {it.key}.toSet(),home.values.map {it.recordKey}.toSet())
+            assertTrue(home.values.none {it.at.atZone(migrationZone).toLocalDate() in dirtyDays})
+            val series=home.values.map(HealthSeriesId::of).distinct().single()
+            assertNull(reader.dashboardAggregateProjection(day,through,migrationZone,series))
+            dirtyDays.forEach {dirty->assertNull(reader.dashboardProjection(dirty,dirty,migrationZone))}
+            assertEquals(0,archiveReads)
+        } finally {db.helper.close()}
+    }
+
     @Test fun zoneMigrationPublishesEachCompleteDayOnceAcrossReopenWithoutPartialFacts() {
         val db=SyntheticHealthDatabase()
         val migrationZone=if(ZoneId.systemDefault().normalized()==zone.normalized()) ZoneId.of("UTC") else zone

@@ -50,26 +50,66 @@ internal object HealthReading2027 {
     /** The imported projection owns its rule, zone and generation. Legacy preparation is
      * bounded and cancellable on IO; a visit never rebuilds an already projected universe. */
     private suspend fun committedProjection(data: HealthDataStore, from: LocalDate, through: LocalDate,
-                                            zone: ZoneId, series:HealthSeriesId?=null): HealthDashboardProjection? {
+                                            zone: ZoneId, series:HealthSeriesId?=null, prepareMissing:Boolean=true): HealthDashboardProjection? {
         val owner=currentCoroutineContext()
         suspend fun read()=withContext(Dispatchers.IO) {
             if(series==null)data.dashboardProjection(from,through,zone)
             else data.dashboardAggregateProjection(from,through,zone,series,checkActive={owner.ensureActive()})
         }
         var known=read()
-        if(known==null) {
-            while(withContext(Dispatchers.IO) {data.prepareDashboardProjection(zone,checkActive={owner.ensureActive()})}) {
-                owner.ensureActive();yield()
+        if(known==null && prepareMissing) {
+            // A visit needs its own window, not completion of unrelated historical days.
+            while(known==null && withContext(Dispatchers.IO) {data.prepareDashboardProjection(zone,checkActive={owner.ensureActive()})}) {
+                owner.ensureActive();yield();known=read()
             }
-            known=read()
+            if(known==null)known=read()
         }
         owner.ensureActive()
         return known?.takeIf { withContext(Dispatchers.IO) {data.dashboardProjectionGeneration()}==it.generation }
     }
 
-    suspend fun universe(data: HealthDataStore, from: LocalDate, through: LocalDate, zone: ZoneId, progress: (LocalDate) -> Unit = {}): HealthUniverseRead {
-        val known=committedProjection(data,from,through,zone)
-        if(known==null || !known.complete)
+    /** The first home image may contain complete published days while another day is
+     * unavailable. Strict getters and their refusals remain unchanged; no archive is opened. */
+    private suspend fun publishedHomeProjection(data:HealthDataStore,from:LocalDate,through:LocalDate,zone:ZoneId):HealthDashboardProjection? {
+        if(java.time.temporal.ChronoUnit.DAYS.between(from,through) !in 0 until HOME_DAYS)return null
+        val owner=currentCoroutineContext()
+        return withContext(Dispatchers.IO) {
+            val epoch=data.presentationEpoch.value
+            val generation=data.dashboardProjectionGeneration() ?: return@withContext null
+            val published=ArrayList<HealthDashboardProjection>()
+            var headerCount=0
+            var day=from
+            while(day<=through) {
+                owner.ensureActive()
+                data.dashboardProjection(day,day,zone)?.takeIf {it.complete}?.let { part ->
+                    if(part.generation!=generation)return@withContext null
+                    // Preserve the whole-window scalar budget, including excluded headers.
+                    val count=part.values.size+(part.exclusions.excluded ?: 0)
+                    if(count>20_000-headerCount)return@withContext null
+                    headerCount+=count
+                    published+=part
+                }
+                day=day.plusDays(1)
+            }
+            owner.ensureActive()
+            if(data.presentationEpoch.value!=epoch || data.dashboardProjectionGeneration()!=generation)return@withContext null
+            val first=published.firstOrNull() ?: return@withContext null
+            first.copy(from=from,through=through,complete=false,
+                values=published.flatMap {it.values}.distinctBy {it.id},
+                descriptors=published.flatMap {it.descriptors}.groupBy {it.key}.map {(_,values)->values.maxBy {it.at}},
+                days=published.flatMap {it.days},
+                events=published.flatMap {it.events}.distinctBy {it.id}.sortedByDescending {it.start},
+                intervalObservations=published.flatMap {it.intervalObservations}.distinctBy {it.id},
+                exclusions=HealthExclusionCounts(emptyList(),false,HealthObservationScope.SCALAR_HEADERS),
+                exclusionsByDay=published.flatMap {it.exclusionsByDay.entries}.associate {it.key to it.value},
+                timeIssues=published.flatMap {it.timeIssues}.distinctBy {it.revision})
+        }
+    }
+
+    suspend fun universe(data: HealthDataStore, from: LocalDate, through: LocalDate, zone: ZoneId, prepareMissing:Boolean=true, progress: (LocalDate) -> Unit = {}): HealthUniverseRead {
+        val known=committedProjection(data,from,through,zone,prepareMissing=prepareMissing)
+            ?: if(!prepareMissing)publishedHomeProjection(data,from,through,zone) else null
+        if(known==null || !known.complete && prepareMissing)
             return HealthUniverseRead(from,through,emptyList(),emptyList(),emptyList(),emptyList(),emptyList(),true)
         return withContext(Dispatchers.Default) {
             val fine=known.descriptors.filter {it.fine}.map {
@@ -90,8 +130,27 @@ internal object HealthReading2027 {
                 HealthEpisode(event.id,event.kind,event.title,event.start,event.end,ContextConfidence.UNKNOWN,
                     emptyList(),emptyList(),listOfNotNull(event.evidenceRevision),"")
             }
-            HealthUniverseRead(from,through,known.values,overviews,nights,activities,fine,false,
-                known.intervalObservations,HealthMetricRange(from.atStartOfDay(zone).toInstant(),through.plusDays(1).atStartOfDay(zone).toInstant()),known.exclusions)
+            HealthUniverseRead(from,through,known.values,overviews,nights,activities,fine,!known.complete,
+                known.intervalObservations,if(known.complete)HealthMetricRange(from.atStartOfDay(zone).toInstant(),through.plusDays(1).atStartOfDay(zone).toInstant()) else null,known.exclusions)
+        }
+    }
+
+    /** Legacy preparation runs beside the first home image, never inside its persisted read.
+     * Stop as soon as this window is usable; every batch remains cancellable and bounded. */
+    suspend fun prepareHomeWindow(data:HealthDataStore,from:LocalDate,through:LocalDate,zone:ZoneId):Boolean {
+        val owner=currentCoroutineContext()
+        val before=withContext(Dispatchers.IO) {data.dashboardProjectionGeneration()}
+        var changed=false
+        while(withContext(Dispatchers.IO) {data.dashboardProjection(from,through,zone)}==null) {
+            owner.ensureActive()
+            val more=withContext(Dispatchers.IO) {data.prepareDashboardProjection(zone,checkActive={owner.ensureActive()})}
+            // The final batch may publish facts while returning false (no work remains).
+            changed=true
+            if(!more)break
+            yield()
+        }
+        return changed && withContext(Dispatchers.IO) {
+            data.dashboardProjectionGeneration()!=before || data.dashboardProjection(from,through,zone)!=null
         }
     }
 
@@ -215,7 +274,20 @@ internal object HealthReading2027 {
             val confirmed = attempts.firstOrNull { it.status == HealthImportStatus.CONFIRMED }
             val problem = pending.any { it.id == latest?.id && it.problem != null }
             if (latest == null && confirmed == null) return@mapNotNull null
-            val state = HealthCoverage.readState(latest, confirmed, problem)
+            val ordinary = HealthCoverage.readState(latest, confirmed, problem)
+            // REVIEW retains unpublished private pages; an adopted durable run is not
+            // awaiting the manual confirmation that this flow no longer offers.
+            val state = if(latest?.let {HealthConnectDurableImport.ownsRun(data,it.id)}==true && !problem) {
+                when(HealthConnectDurableImport.latestManual(data)?.phase) {
+                    HealthManualImportPhase.RUNNING,HealthManualImportPhase.RETRYING -> HealthCoverageReadState.READING
+                    HealthManualImportPhase.WAITING_FOREGROUND -> HealthCoverageReadState.PAUSED
+                    HealthManualImportPhase.FAILED -> HealthCoverageReadState.PARTIAL
+                    HealthManualImportPhase.CANCELLED -> HealthCoverageReadState.CANCELLED
+                    else -> ordinary
+                }
+            } else if(latest!=null && ordinary==HealthCoverageReadState.REVIEW && healthConnectHasPublishedFamilies(latest)) {
+                HealthCoverageReadState.PARTIAL
+            } else ordinary
             when (state) {
                 HealthCoverageReadState.FAILED, HealthCoverageReadState.PARTIAL, HealthCoverageReadState.PAUSED,
                 HealthCoverageReadState.READING, HealthCoverageReadState.REVIEW, HealthCoverageReadState.CANCELLED ->

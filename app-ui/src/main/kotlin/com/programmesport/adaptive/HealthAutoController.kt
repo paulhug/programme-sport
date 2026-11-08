@@ -29,6 +29,7 @@ class HealthAutoController(
     private val edits = Mutex()
     @Volatile private var foregroundRead: Job? = null
     @Volatile private var visible = false
+    internal val foregroundVisible:Boolean get()=visible
     private val accessRefreshGate = Any()
     private var accessRefresh = 0L
     private val mutableAccess = MutableStateFlow<HealthAccess?>(null)
@@ -55,6 +56,31 @@ class HealthAutoController(
             catch(c: CancellationException) {throw c}
             catch(_: Exception) {null}
         }, {token, gen -> work.archive(token,gen)})
+    }
+
+    suspend fun startManual(choice:HealthConnectImportChoice):String =
+        HealthManualImportWork.start(context,choice)
+    suspend fun resumeManual() = HealthManualImportWork.resume(context)
+    suspend fun cancelManual() = HealthManualImportWork.cancel(context)
+
+    /** Existing test overrides keep the same state machine and application-owned lifetime. */
+    internal fun manualImport(data:com.programmesport.healtharchive.HealthDataStore,
+        transport:HealthConnectArchiveTransport,
+        access:suspend(Set<String>)->HealthManualAccess):HealthConnectDurableImport {
+        lateinit var machine:HealthConnectDurableImport
+        val scheduled=mutableMapOf<String,MutableSet<Job>>()
+        machine=HealthConnectDurableImport(data,transport,access,enqueue={token,step,wait->
+            val task=scope.launch(start=CoroutineStart.LAZY) {delay(wait);machine.execute(token,step)}
+            synchronized(scheduled) {scheduled.getOrPut(token) {mutableSetOf()}.add(task)}
+            task.invokeOnCompletion {synchronized(scheduled) {scheduled[token]?.remove(task)}}
+            task.start()
+            Unit
+        },cancelScheduled={token,caller->
+            val tasks=synchronized(scheduled) {scheduled.remove(token)?.toList().orEmpty()}.filter {it!==caller}
+            tasks.forEach {it.cancel()}
+            tasks.forEach {it.join()}
+        })
+        return machine
     }
 
     private var networkCallback: ConnectivityManager.NetworkCallback? = null
@@ -199,6 +225,7 @@ class HealthAutoController(
     @Synchronized
     fun onVisible() {
         visible = true
+        scope.launch {guarded {resumeManual()}}
         if (!preferences.load().config.enabled) return
         scope.launch {
             refresh()

@@ -61,17 +61,19 @@ internal fun HealthSyncOverview2027(scene: SyncScene, onPrimary: (SyncAction) ->
         if (showPrimary) Button({ onPrimary(SyncAction.READ_NOW) }, Modifier.fillMaxWidth().testTag("health-sync-primary")) {
             Text("Synchroniser maintenant")
         }
-        SectionHeader("Ce qui est importé")
-        result?.families?.forEach { (family, status) ->
+        val recordedFamilies = result?.families.orEmpty().filter { (family, _) -> family.hasData != false }
+        if (recordedFamilies.isNotEmpty()) SectionHeader("Tes données")
+        recordedFamilies.forEach { (family, status) ->
             Column(Modifier.fillMaxWidth().testTag("health-sync-family-${family.key}"), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(family.titleFr, style = MaterialTheme.typography.titleSmall)
-                Text(status, style = MaterialTheme.typography.bodyMedium,
+                // An unknown date disappears; it never turns recorded/unknown data into an empty family.
+                val visibleStatus = if (family.latestAt != null) status else family.reasonFr
+                visibleStatus?.let { Text(it, style = MaterialTheme.typography.bodyMedium,
                     color = if (family.authorized == false || family.reasonFr != null && !family.unsupported)
-                        MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant)
+                        MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant) }
                 if (family.authorized == false) TextButton({ onAuthorize?.invoke(family.key) ?: onPrimary(SyncAction.GRANT) }) { Text("Autoriser") }
             }
         }
-        if (result?.families.isNullOrEmpty()) Text(result?.dataFr ?: "État des données indisponible.")
         automatic?.let { enabled ->
             SectionHeader("Automatique")
             HealthSyncAutomaticSwitch(enabled, onAutomatic, "health-sync-auto")
