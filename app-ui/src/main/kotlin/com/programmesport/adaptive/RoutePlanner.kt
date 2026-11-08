@@ -263,6 +263,14 @@ internal fun RoutePlannerScreen(
     var originFromGps by rememberSaveable { mutableStateOf(false) }
     var departureManuallyCleared by rememberSaveable { mutableStateOf(false) }
     var originWaypointId by rememberSaveable { mutableStateOf(java.util.UUID.randomUUID().toString()) }
+    // Provenance follows a point through reversal and undo, not the current field.
+    // This remains local form state; no GPS origin is promoted to a public search bias.
+    var gpsWaypointsJson by rememberSaveable { mutableStateOf("[]") }
+    val gpsWaypoints=remember(gpsWaypointsJson) {Codec.json.decodeFromString<List<RouteWaypoint>>(gpsWaypointsJson)}
+    fun wasGpsWaypoint(id:String,point:GeoPoint)=gpsWaypoints.any {it.id==id && it.point==point}
+    fun retainGpsWaypoint(id:String,point:GeoPoint) {
+        if(!wasGpsWaypoint(id,point))gpsWaypointsJson=Codec.json.encodeToString(gpsWaypoints+RouteWaypoint(id,"",point))
+    }
     var suggestions by rememberSaveable { mutableStateOf(false) }
     var searchAround by rememberSaveable { mutableStateOf(true) }
     var pickOnMap by rememberSaveable { mutableStateOf(false) }
@@ -347,6 +355,7 @@ internal fun RoutePlannerScreen(
         if (origin == null && !departureManuallyCleared && location.requested && visiblePosition.status == OutdoorLocationStatus.ACTIVE &&
             fix?.fresh(android.os.SystemClock.elapsedRealtimeNanos()) == true) {
             lat = fix.point.lat.toString(); lon = fix.point.lon.toString(); startLabel = "Ma position"; originFromGps = true
+            retainGpsWaypoint(originWaypointId,fix.point)
         }
     }
     fun invalidate() {
@@ -815,6 +824,8 @@ internal fun RoutePlannerScreen(
                         val last = stops.lastOrNull()
                         if (origin != null && last != null) {
                             val reversed = stops.dropLast(1).reversed() + RouteWaypoint(originWaypointId, startLabel.ifBlank { "Départ initial" }, origin)
+                            if(originFromGps)retainGpsWaypoint(originWaypointId,origin)
+                            originFromGps=wasGpsWaypoint(last.id,last.point)
                             lat = last.point.lat.toString(); lon = last.point.lon.toString(); startLabel = last.label; originWaypointId = last.id
                             stopsJson = Codec.json.encodeToString(reversed); invalidate(); calculateRevision++
                         }
@@ -1227,6 +1238,8 @@ internal fun RoutePlannerScreen(
                     {
                         val last=stops.last()
                         val reversed=stops.dropLast(1).reversed()+RouteWaypoint(originWaypointId,startLabel.ifBlank { "Départ initial" },origin)
+                        if(originFromGps)retainGpsWaypoint(originWaypointId,origin)
+                        originFromGps=wasGpsWaypoint(last.id,last.point)
                         lat=last.point.lat.toString();lon=last.point.lon.toString();startLabel=last.label;originWaypointId=last.id;undoStopsJson=null;editingStopId=null
                         stopsJson=Codec.json.encodeToString(reversed);searchingStop=null;invalidate()
                     }
