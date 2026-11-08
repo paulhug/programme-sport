@@ -584,6 +584,7 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
     initialCamera: com.programmesport.experience.outdoor.OutdoorCameraPose? = null,
     creationProbe: NativeMapCreationProbe? = null,
     onOpeningUnavailable: (Boolean) -> Unit = {},
+    onLongPress: ((GeoPoint) -> Unit)? = null,
     onCameraSnapshot: ((com.programmesport.experience.outdoor.OutdoorCameraPose) -> Unit)? = null,
 ) {
     // SDK ambient clearing owns the renderer admission until its real callback.
@@ -599,6 +600,7 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
     val owner = LocalLifecycleOwner.current
     val density = LocalDensity.current.density
     val motion = rememberSportMotion()
+    val longPress = rememberUpdatedState(onLongPress)
     val pick = rememberUpdatedState(onPick)
     val target = rememberUpdatedState(pickTarget)
     val editable = rememberUpdatedState(editableWaypoints)
@@ -734,8 +736,17 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
                     val waypoint = hits.firstOrNull()?.takeIf { first ->
                         hits.getOrNull(1)?.let { it.second - first.second > 8 * density } != false
                     }?.first
+                    val point = GeoPoint(at.latitude, at.longitude).takeIf { it.valid() }
                     if (!lifetime.alive || !owner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) ||
-                        (pick.value == null && waypoint == null) || confirmPoint || !gestureHost.beginSelection()) false
+                        confirmPoint || point == null) false
+                    else if (pick.value == null && waypoint == null) {
+                        val callback = longPress.value
+                        if (callback == null || hits.isNotEmpty()) false else {
+                            gesture.value()
+                            callback(point)
+                            true
+                        }
+                    } else if (!gestureHost.beginSelection()) false
                     else {
                         draftOwner = MapPointOwner(target.value, waypoint)
                         pointDraft = GeoPoint(at.latitude, at.longitude).takeIf { it.valid() }

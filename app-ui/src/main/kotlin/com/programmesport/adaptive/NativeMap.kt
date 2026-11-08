@@ -235,6 +235,7 @@ internal fun NativeRouteMap(
     onMoveWaypoint: ((String, GeoPoint) -> Unit)? = null,
     restoredCamera: com.programmesport.experience.outdoor.OutdoorCameraPose? = null,
     creationProbe: NativeMapCreationProbe? = null,
+    onLongPress: ((GeoPoint) -> Unit)? = null,
     onCameraSettled: (com.programmesport.experience.outdoor.OutdoorCameraPose) -> Unit = {},
 ) {
     val context = LocalContext.current
@@ -445,6 +446,7 @@ internal fun NativeRouteMap(
             (if (slopes) listOf(MapLayer.SLOPES) else emptyList()) +
             (if (winter) listOf(MapLayer.WINTER) else emptyList())
     var failed by remember { mutableStateOf(false) }
+    val longPress = rememberUpdatedState(onLongPress)
     val selected = rememberUpdatedState(onPick)
     val targetKey = rememberUpdatedState(pickTarget)
     val editTargets = rememberUpdatedState(editableWaypoints)
@@ -833,7 +835,7 @@ internal fun NativeRouteMap(
             c.layer = if(regionalOn) "Région hors ligne" else if (local) "Zone téléchargée" else layer.title
             c.attribution = if(regionalOn) (regionalAttribution ?: "© contributeurs OpenStreetMap · ODbL") else if (local) "IGN · Licence Ouverte 2.0"
                 else if (layer == MapLayer.OSM) com.programmesport.map.VectorBasemapSource.ATTRIBUTION + (if (relief || contours || slopes || winter) " · IGN" else "") + (if (winter) " · Petzl" else "")
-                else "© IGN · Géoplateforme" + (if (winter) " · Petzl" else "")
+                else "© IGN · Géoplateforme" + (if (layer == MapLayer.PHOTO) " · " + com.programmesport.map.VectorBasemapSource.ATTRIBUTION else "") + (if (winter) " · Petzl" else "")
             c.zoomIn = { freeCamera(); zoom=(zoom+1).coerceAtMost(18.0) }
             c.zoomOut = { freeCamera(); zoom=(zoom-1).coerceAtLeast(3.0) }
             c.locate = { toggleFollowing() }
@@ -875,7 +877,7 @@ internal fun NativeRouteMap(
                     // would rewind it and restart the animation. Gestures free the camera first.
                     cameraTarget.rendererIdle(at,z,following && liveFix != null) { zoom=it }
                 },
-                onViewport=onOfflineViewport,onPick=onPick,onInspect=::inspect,
+                onViewport=onOfflineViewport,onPick=onPick,onInspect=::inspect,onLongPress=onLongPress,
                 pickTarget=pickTarget,editableWaypoints=editableWaypoints,onMoveWaypoint=onMoveWaypoint,
                 modifier=Modifier.fillMaxSize().onSizeChanged {pixels=it},
                 liveFix=liveFix,locationEnabled=locationEnabled,following=following,onUserGesture=::freeCamera,positionProbe=positionProbe,
@@ -939,6 +941,15 @@ internal fun NativeRouteMap(
                     }
                     .pointerInput(density, inset.left, inset.top, inset.right, inset.bottom) {
                         detectTapGestures(
+                            onLongPress = { off ->
+                                if (selected.value == null) {
+                                    val w = world(GeoPoint(lat, lon))
+                                    val scale = 256 * density * 2.0.pow(zoom)
+                                    val point = geographic(w.first + (off.x - inset.focalX(pixels.width)) / scale,
+                                        w.second + (off.y - inset.focalY(pixels.height)) / scale)
+                                    if (point.valid()) longPress.value?.invoke(point)
+                                }
+                            },
                             onTap = { off ->
                                 val pick=selected.value
                                 run {
