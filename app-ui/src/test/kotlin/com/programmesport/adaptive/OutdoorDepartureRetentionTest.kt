@@ -99,6 +99,95 @@ class OutdoorDepartureRetentionTest {
         assertTrue(urls.none { it.contains("itineraire") })
     }
 
+    @Test fun reopeningAKnownGpsRouteAfterAManualDepartureDoesNotSendGpsToAutocomplete() {
+        val application=ApplicationProvider.getApplicationContext<TestSportApplication>()
+        org.robolectric.Shadows.shadowOf(application).grantPermissions(android.Manifest.permission.ACCESS_FINE_LOCATION,
+            android.Manifest.permission.ACCESS_COARSE_LOCATION)
+        val providers=org.robolectric.Shadows.shadowOf(application.getSystemService(android.location.LocationManager::class.java))
+        providers.setLocationEnabled(true)
+        providers.setProviderEnabled(android.location.LocationManager.GPS_PROVIDER,true)
+        org.robolectric.shadows.ShadowSystemClock.advanceBy(java.time.Duration.ofSeconds(1))
+        val gps=com.programmesport.GeoPoint(45.0,6.0)
+        val manual=com.programmesport.GeoPoint(45.004,6.002)
+        val edited=com.programmesport.GeoPoint(45.008,6.004)
+        open(withPlanner=false) {url->
+            urls+=url
+            val decoded=java.net.URLDecoder.decode(url,"UTF-8")
+            when {
+                "geocodage" in url -> {
+                    val name=if("RueC" in decoded)"RueC" else "RueB"
+                    val point=if(name=="RueC")edited else manual
+                    """{"status":"OK","results":[{"x":${point.lon},"y":${point.lat},"fulltext":"$name","city":"Ceillac","type":"housenumber","kind":"adresse"}]}"""
+                }
+                "altimetrie" in url -> throw java.io.IOException("SYNTHETIC optional relief absent")
+                else -> {
+                    fun point(key:String):com.programmesport.GeoPoint {
+                        val pair=Regex("[?&]$key=([^&]+)").find(decoded)!!.groupValues[1].split(',').map(String::toDouble)
+                        return com.programmesport.GeoPoint(pair[1],pair[0])
+                    }
+                    val a=point("start");val b=point("end")
+                    """{"profile":"pedestrian","distance":${com.programmesport.RouteMath.distance(a,b)},"geometry":{"type":"LineString","coordinates":[[${a.lon},${a.lat}],[${b.lon},${b.lat}]]}}"""
+                }
+            }
+        }
+        compose.onNodeWithTag("outdoor-locate").performClick()
+        compose.awaitOrDump("the real location session is subscribed") {providers.requestLocationUpdateListeners.isNotEmpty()}
+        compose.runOnIdle {providers.simulateLocation(android.location.LocationManager.GPS_PROVIDER,
+            android.location.Location(android.location.LocationManager.GPS_PROVIDER).apply {
+                latitude=gps.lat;longitude=gps.lon;accuracy=5f;time=System.currentTimeMillis()
+                elapsedRealtimeNanos=android.os.SystemClock.elapsedRealtimeNanos()
+            })}
+        compose.onNodeWithTag("outdoor-primary").performClick()
+        compose.awaitOrDump("a real fresh GPS fix populates the departure") {
+            compose.onAllNodes(hasTestTag("route-departure-field") and hasText("Ma position",substring=true)).fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithTag("route-arrival-field").performScrollTo().performTextReplacement("RueB")
+        val result=hasClickAction() and hasText("RueB") and hasAnyAncestor(hasTestTag("outdoor-search-results"))
+        compose.awaitOrDump("the real public address completion is available") {compose.onAllNodes(result).fetchSemanticsNodes().isNotEmpty()}
+        compose.onNode(result).performClick()
+        compose.onNodeWithTag("place-confirm").performScrollTo().performClick()
+        fun awaitRoute(origin:com.programmesport.GeoPoint) {
+            compose.awaitOrDump("the actual itinerary has the expected departure") {
+                val selected=controller!!.state.value.selected
+                !controller!!.state.value.loading && selected!=null && selected.origin==origin && selected.waypoints.lastOrNull()?.point==manual
+            }
+        }
+        awaitRoute(gps)
+        val saved=controller!!.state.value.selected!!
+        compose.onNodeWithTag("outdoor-save").assertIsDisplayed().performClick()
+        compose.awaitOrDump("the GPS-origin itinerary is committed") {
+            !app.busy.value && runBlocking(Dispatchers.IO) {app.repo.route(saved.id)}!=null
+        }
+        compose.onNodeWithTag("route-departure-field").performScrollTo().performTextReplacement("RueC")
+        val editedResult=hasClickAction() and hasText("RueC") and hasAnyAncestor(hasTestTag("outdoor-search-results"))
+        compose.awaitOrDump("the new departure is a real public address") {compose.onAllNodes(editedResult).fetchSemanticsNodes().isNotEmpty()}
+        compose.onNode(editedResult).performClick()
+        compose.onNodeWithTag("place-confirm").performScrollTo().performClick()
+        awaitRoute(edited)
+        compose.onNodeWithContentDescription("Plus d’options d’itinéraire").performClick()
+        compose.onNodeWithText("Circuit ou aller-retour").performClick()
+        compose.onNodeWithText("${saved.name} · ${com.programmesport.number(saved.distanceM/1000)} km").performScrollTo().performClick()
+        awaitRoute(gps)
+        compose.onNode(hasSetTextAction() and hasText("Commune, lac, sommet, refuge ou adresse"))
+            .performScrollTo().performTextReplacement("ProbeSavedGps")
+        // Selecting a public result closes its overlay and disables suggestions.
+        // Opt in again through the advanced editor's actual Switch, not its text label.
+        val suggestionLabel=compose.onNodeWithText("Suggestions en ligne pendant la saisie")
+            .performScrollTo().assertIsDisplayed().fetchSemanticsNode().boundsInRoot
+        val suggestionSwitch=isToggleable() and SemanticsMatcher("switch beside the suggestions label") {node->
+            val bounds=node.boundsInRoot
+            bounds.top<suggestionLabel.bottom && bounds.bottom>suggestionLabel.top
+        }
+        compose.onNode(suggestionSwitch).assertIsOff().performClick()
+        compose.onNode(suggestionSwitch).assertIsOn()
+        compose.awaitOrDump("the actual post-reopen autocomplete request") {
+            urls.any {"text=ProbeSavedGps" in java.net.URLDecoder.decode(it,"UTF-8")}
+        }
+        val request=urls.last {"text=ProbeSavedGps" in java.net.URLDecoder.decode(it,"UTF-8")}
+        assertTrue("Reopening a known GPS-origin route must not publish its coordinates as autocomplete bias",
+            !java.net.URLDecoder.decode(request,"UTF-8").contains("lonlat="))
+    }
+
     @Test fun reversingAGpsDepartureUsesTheManualBiasAndDoubleReverseStillProtectsGps() {
         val application=ApplicationProvider.getApplicationContext<TestSportApplication>()
         org.robolectric.Shadows.shadowOf(application).grantPermissions(android.Manifest.permission.ACCESS_FINE_LOCATION,
