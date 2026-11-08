@@ -171,7 +171,13 @@ class HealthPlatformStoreTest {
             assertEquals("72",revised.values.single {it.at==t}.value.toPlainString())
             assertArrayEquals("Unchanged day must not be recalculated",unchanged,oldPayload())
             val source=d.data.current(t,t.plusSeconds(1)).records.single()
-            d.data.correct(HealthCorrection.exclude(HealthEpisodes.points(source).single()))
+            // Scalar weights use the same source evidence as HealthDashboard.values,
+            // rather than the event/fine-series point visitor (which has no weight point).
+            val value=HealthDashboard.values(source).single()
+            val evidence=requireNotNull(com.programmesport.healtharchive.presentation.TrustedHealthDisplay.quantity(
+                source.raw,value.path,source.raw.fields.getValue("weight").jsonObject))
+            val point=EpisodeMetricPoint(source.revision,source.raw.key,value.path,value.metric,value.at,value.until ?: value.at,evidence)
+            d.data.correct(HealthCorrection.exclude(point))
             val corrected=requireNotNull(d.data.dashboardProjection(yesterday,today,zone))
             assertTrue(corrected.complete)
             assertTrue(corrected.generation>revised.generation)
