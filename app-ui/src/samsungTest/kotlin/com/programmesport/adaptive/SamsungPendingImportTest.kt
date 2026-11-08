@@ -77,7 +77,8 @@ class SamsungPendingImportTest {
         override suspend fun snapshot(type:String,from:Instant,until:Instant,cursor:ArchiveCursor)=ArchiveBatch(cursor,cursor.copy(page=cursor.page+1,complete=true),emptyList())
         override suspend fun changes(type:String,token:String)=HealthConnectSourceChanges(emptyList(),token,false,false)
     }
-    private fun hc(confirmed:Boolean=false):HealthImportRun=runBlocking {
+    // A previous foreground read may still need Main to release its import gate.
+    private fun hc(confirmed:Boolean=false):HealthImportRun=compose.repositoryFixture {
         val importer=HealthConnectDataImport(d,EmptyHc())
         val run=importer.begin(HealthConnectImportChoice("2026-10-01","2026-10-02","UTC",listOf("DistanceRecord")))
         if(confirmed) { importer.collect(run.id);importer.confirm(run.id) } else d.pause(run.id)
