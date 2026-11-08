@@ -29,6 +29,17 @@ internal fun healthConnectSdkReadSite(error: Throwable): String {
     }
 }
 
+/** A single SDK 1.1.0 invariant, not a provider diagnosis or an interval repair. */
+@PublishedApi
+internal fun healthConnectSdkValidation(error:Throwable):String {
+    if(error.javaClass!=IllegalArgumentException::class.java)return "UNKNOWN"
+    val constructors=setOf("StepsRecord","DistanceRecord","ActiveCaloriesBurnedRecord")
+        .map {"androidx.health.connect.client.records.$it"}.toSet()
+    if(error.stackTrace.none {it.className in constructors && it.methodName=="<init>"})return "UNKNOWN"
+    // Exact comparison only: quantity/range errors contain source values and remain unknown.
+    return if(error.message=="startTime must be before endTime.")"INVALID_INTERVAL" else "UNKNOWN"
+}
+
 /** Closed attribution at the actual boundary; never retain SDK messages or causes. */
 internal inline fun <T> healthConnectReadBoundary(stage: HealthImportStage,
     reason: HealthFailureReason? = null, block: () -> T): T {
@@ -37,7 +48,7 @@ internal inline fun <T> healthConnectReadBoundary(stage: HealthImportStage,
         if (error is CancellationException || error is ThreadDeath ||
             com.programmesport.ScreenFailures.fatal(error) || error is HealthImportFailure) throw error
         if (stage == HealthImportStage.SDK_READ) android.util.Log.w("HealthConnectRead",
-            "stage=SDK_READ site=${healthConnectSdkReadSite(error)} exception=${healthExceptionClass(error).className}")
+            "stage=SDK_READ site=${healthConnectSdkReadSite(error)} validation=${healthConnectSdkValidation(error)} exception=${healthExceptionClass(error).className}")
         val classified = reason ?: when (error) {
             is IllegalArgumentException -> if (stage == HealthImportStage.SDK_READ)
                 HealthFailureReason.SDK_INVALID_INPUT else HealthFailureReason.INVALID_ARGUMENT
