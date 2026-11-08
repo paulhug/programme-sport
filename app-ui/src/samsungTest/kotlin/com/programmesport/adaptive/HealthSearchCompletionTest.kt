@@ -136,6 +136,43 @@ class HealthSearchCompletionTest {
         } finally {db.helper.close()}
     }
 
+    @Test fun interleavedZoneMigrationChecksOnlyDaysTouchedByEachBatch() {
+        fun migrate(dayCount:Int):Pair<Int,Int> {
+            val db=SyntheticHealthDatabase()
+            val migrationZone=if(ZoneId.systemDefault().normalized()==zone.normalized()) ZoneId.of("UTC") else zone
+            val day=LocalDate.of(2026,9,1)
+            val raws=(0 until dayCount*2).map {i->record(i,day).let {raw->raw.copy(
+                key=raw.key.copy(externalId="INTERLEAVED-${i.toString().padStart(3,'0')}"),
+                time=MeasureTime(day.plusDays((i%dayCount).toLong()).atStartOfDay(migrationZone).toInstant()
+                    .plusSeconds((i/dayCount).toLong()).toString()))}}
+            val initial=db.data
+            initial.confirm(EpisodeFixtures.put(initial,raws).id,true)
+            var checks=0;var recoveries=0
+            val actual=db.helper.writableDatabase
+            val data=HealthDataStore(object:androidx.sqlite.db.SupportSQLiteDatabase by actual {
+                override fun query(query:androidx.sqlite.db.SupportSQLiteQuery):android.database.Cursor {
+                    if(query.sql.startsWith("SELECT 1 FROM health_home_pending p JOIN heads"))checks++
+                    if(query.sql.startsWith("SELECT zone,day FROM health_home_days"))recoveries++
+                    return actual.query(query)
+                }
+            })
+            try {
+                while(data.prepareDashboardProjection(migrationZone,maxRecords=2)) {
+                    assertTrue("Each bounded batch must consume pending sources",checks<=1000)
+                }
+                val known=requireNotNull(data.dashboardProjection(day,day.plusDays(dayCount-1L),migrationZone))
+                assertTrue(known.complete);assertEquals(raws.size,known.values.size)
+                assertEquals(List(dayCount) {2L},known.days.sortedBy {it.day}.map {it.count})
+                return checks to recoveries
+            } finally {db.helper.close()}
+        }
+        val four=migrate(4);val eight=migrate(8)
+        assertTrue("At most one overlap check per admitted point: D4=$four, D8=$eight",
+            four.first<=8 && eight.first<=16)
+        assertEquals("Persisted dirty days are reconciled once after all batches",1,four.second)
+        assertEquals("Doubling the history must not rescan the durable queue per batch",1,eight.second)
+    }
+
     @Test fun correctionAndProviderRevisionRefreshCountsAndOriginalsWithoutMergingSources()=runBlocking {
         val db=SyntheticHealthDatabase();val data=db.data
         val a=record(1,last,0);val b=record(2,last,95).copy(provenance=a.provenance.copy(application="OTHER_SYNTHETIC"))
