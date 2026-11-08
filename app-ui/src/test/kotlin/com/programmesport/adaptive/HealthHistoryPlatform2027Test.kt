@@ -49,6 +49,36 @@ class HealthHistoryPlatform2027Test {
         } finally {db.close()}
     }
 
+    @Test fun aPersistedOverviewRequiresAUniqueCompatibleImmutableWitness()=runBlocking {
+        val db=database()
+        try {
+            val data=HealthDataStore(db.writableDatabase)
+            val day=LocalDate.of(2026,10,9)
+            val first=record("SYNTHETIC-first-event",day,"ExerciseSessionRecord",buildJsonObject {put("exerciseType",56)})
+            val a=Instant.parse(first.time.start)
+            val second=first.copy(key=first.key.copy(externalId="SYNTHETIC-second-event"),
+                time=MeasureTime(a.plusSeconds(3600).toString(),a.plusSeconds(3603).toString()))
+            put(data,listOf(first,second))
+            val actual=HealthEpisodes.build(data.current(a,a.plusSeconds(7200)).records,zone=zone).sortedBy {it.start}
+            assertEquals(2,actual.size)
+            val target=actual.first()
+            val known=target.copy(id="SYNTHETIC-persisted-overview",seeds=emptyList(),attachments=emptyList())
+            assertEquals(target.id,HealthDataWorkspace.detail(data,known,zone).id)
+            assertEquals("HEALTH_EVENT_CHANGED",runCatching {
+                HealthDataWorkspace.detail(data,known.copy(kind=HealthEpisodeKind.SLEEP),zone)
+            }.exceptionOrNull()?.message)
+            assertEquals("HEALTH_EVENT_CHANGED",runCatching {
+                HealthDataWorkspace.detail(data,known.copy(start=a.plusSeconds(1800),end=a.plusSeconds(1803)),zone)
+            }.exceptionOrNull()?.message)
+            val ambiguous=known.copy(start=a,end=a.plusSeconds(7200),sourceRevisions=actual.flatMap {it.sourceRevisions})
+            assertEquals("HEALTH_EVENT_CHANGED",runCatching {
+                HealthDataWorkspace.detail(data,ambiguous,zone)
+            }.exceptionOrNull()?.message)
+            // An exact current resolver ID takes precedence over broad fallback evidence.
+            assertEquals(target.id,HealthDataWorkspace.detail(data,ambiguous.copy(id=target.id),zone).id)
+        } finally {db.close()}
+    }
+
     private val zone=ZoneId.of("Europe/Paris")
     private fun database()=FrameworkSQLiteOpenHelperFactory().create(SupportSQLiteOpenHelper.Configuration
         .builder(ApplicationProvider.getApplicationContext()).name("h-${databaseIds.incrementAndGet()}.db")
