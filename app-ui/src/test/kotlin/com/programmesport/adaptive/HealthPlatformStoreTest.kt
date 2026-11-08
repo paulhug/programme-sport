@@ -106,6 +106,56 @@ class HealthPlatformStoreTest {
             assertEquals("A known graph must use its persisted encrypted projection, not reread the archive",0,archiveReads)
         }
     }
+    @Test fun confirmedClearCannotResurrectKnownHealthAfterReopenAndLaterImport() = runBlocking {
+        HealthFactDatabase().use {d ->
+            val zone=ZoneId.of("UTC");val day=t.atZone(zone).toLocalDate()
+            val old=HealthFactFixture.record(id="before-clear",a=t,b=t,v=71,type="WeightRecord")
+            HealthFactFixture.put(d.data,listOf(old))
+            val before=readDashboard(d.data,day,day,zone)
+            assertEquals(listOf("71"),before.values.map {it.value.toPlainString()})
+            d.data.clear(userConfirmed=true) // Only this explicitly synthetic fixture is cleared.
+            d.helper.close()
+            val reopened=HealthDataStore(d.helper.writableDatabase)
+            val empty=readDashboard(reopened,day,day,zone)
+            assertFalse(empty.limited)
+            assertTrue("Confirmed clear must also remove persisted derived values",empty.values.isEmpty())
+            assertTrue(empty.descriptors.isEmpty())
+            assertTrue(empty.episodes.isEmpty())
+            HealthFactFixture.put(reopened,listOf(HealthFactFixture.record(id="after-clear",a=t,b=t,v=73,type="WeightRecord")))
+            val after=readDashboard(reopened,day,day,zone)
+            assertEquals(listOf("73"),after.values.map {it.value.toPlainString()})
+            assertTrue(after.values.none {it.revision in before.values.map {v->v.revision}})
+        }
+    }
+    @Test fun anIncoherentSessionCannotPublishAFineGraphRejectedByTheExistingTimeAudit() = runBlocking {
+        HealthFactDatabase().use {d ->
+            val zone=ZoneId.of("UTC");val day=t.atZone(zone).toLocalDate()
+            val raw=HealthFactFixture.record(id="bad-session-clock",a=t,b=t.plusSeconds(3600),type="ExerciseType",fields=buildJsonObject {
+                put("EXERCISE_TYPE","TREADMILL")
+                putJsonArray("SESSIONS") {add(buildJsonObject {
+                    put("startTime",t.plusSeconds(7200).toString());put("endTime",t.plusSeconds(10800).toString())
+                    putJsonArray("log") {add(buildJsonObject {
+                        put("timestamp",t.plusSeconds(7300).toString())
+                        put("heartRate",buildJsonObject {put("value",123);put("unit","bpm")})
+                    })}
+                })}
+            })
+            val issues=HealthTimeAudit.inspect(raw).issues
+            assertTrue(issues.contains("SESSION_OUTSIDE_SOURCE_INTERVAL"))
+            assertEquals(issues,HealthTimeAudit.inspect(HealthBrowseProjection.compact(raw)).issues)
+            HealthFactFixture.put(d.data,listOf(raw))
+            val stored=d.data.current(t,t.plusSeconds(86400)).records.single()
+            val points=HealthEpisodes.points(stored).filter {it.metric=="heart_rate"}
+            assertEquals(1,points.size)
+            assertEquals(day,points.single().start.atZone(zone).toLocalDate()) // Same day: grouping cannot hide it.
+            val existing=readHealthMetricAggregation(d.data,"heart_rate","bpm",HealthMetricExplorer.sourceKey(raw),
+                HealthMetricRange(t,t.plusSeconds(86400)),zone)
+            assertTrue("The existing reader must refuse these contradictory clocks",existing.limited)
+            val projection=requireNotNull(d.data.dashboardProjection(day,day,zone))
+            assertTrue("Persisted graphs must keep the existing time refusal",projection.days.none {it.latest.metric=="heart_rate"})
+            assertEquals(raw,d.data.source(stored.revision)!!.raw)
+        }
+    }
     @Test fun importedUpdatesAndPersonalCorrectionsRebuildOnlyTheirKnownDay() {
         HealthFactDatabase().use {d ->
             val zone=ZoneId.of("UTC");val today=t.atZone(zone).toLocalDate();val yesterday=today.minusDays(1)
