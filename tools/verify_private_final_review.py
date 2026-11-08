@@ -1262,7 +1262,7 @@ D58_FIX = {'files': {'app-ui/src/androidTest/kotlin/com/programmesport/adaptive/
            'tools/native-durability/preview_push_smoke.py': {'mode': '100644',
                                                              'sha256': '80dcba4dee85dabe64b37174fcff38b575d86204f40c0480a84600eb0d1855d5'},
            'tools/native-durability/preview_upgrade_smoke.py': {'mode': '100644',
-                                                                'sha256': 'ec6111e171a42d738434ca37af4a8f9f7a45cfdf53b31054b2b8c682f6642809'},
+                                                                'sha256': 'c3bca31384618894a17554b65f29d25ded0bc4c02c68fb2410cd41faf6c5a3a2'},
            'tools/native-durability/test_d60_itinerary_ui.py': {'mode': '100644',
                                                                 'sha256': '079c67f3ce4edf42bc47104d7c67e857dde22db3c4b8bb1d0a13a4e0d7fb25d8'},
            'tools/native-durability/test_preview_assistant_ui.py': {'mode': '100644',
@@ -1272,12 +1272,12 @@ D58_FIX = {'files': {'app-ui/src/androidTest/kotlin/com/programmesport/adaptive/
            'tools/native-durability/test_preview_push_smoke.py': {'mode': '100644',
                                                                   'sha256': '23592e74ae93ce62fc1b13ba3b7a8f73bebfea1e5ea6d625f2a9b523c3908c83'},
            'tools/native-durability/test_preview_upgrade_smoke.py': {'mode': '100644',
-                                                                     'sha256': '1610a891fa137505d67844eb4f67bab99603ef4f673d081d62494298a1143691'},
+                                                                     'sha256': '121d72b80d93c8b219b9126f265b129cb2e0ec22a8497e76afd625c6acee2547'},
            'tools/test_ci_supply_chain.py': {'mode': '100644',
                                              'sha256': 'cce03fa5dc197304df1b2fd73973081f13f54595632302df245551277ecd58fc'},
            'tools/test_pedagogy_packaging_reserve.py': {'mode': '100644',
                                                         'sha256': '157a810fa89c759091f80de84d6f79d53cb5875d4e1f9afc7c934da3fce408b9'}},
- 'source': '4ca2bbba0d6baba92ebbfd047c92a9d652ce0ae0'}
+ 'source': 'ddf705998724bd91b1b4b901d83fc6e8db14d16c'}
 D57_CAPTURE_PATHS = frozenset({
     'docs/evidence/d57-readable/synthetic-jvm-d57-current-light.png',
     'docs/evidence/d57-readable/synthetic-jvm-d57-current-dark.png',
