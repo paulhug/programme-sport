@@ -15,7 +15,14 @@ object RouteGeography {
                 val name=(obj["names"] as? JsonArray)?.firstOrNull()?.jsonPrimitive?.contentOrNull?.take(240) ?: str("street") ?: str("fulltext") ?: error("name")
                 val city=str("city");val postal=str("zipcode")
                 val context=listOfNotNull(city,postal,"France").distinct().joinToString(", ")
-                PlaceResult("$name — $context",p,city,str("kind"))
+                PlaceResult("$name — $context",p,city,str("kind"),
+                    categories=when(val categories=obj["poiType"]) {
+                        is JsonArray -> categories.mapNotNull { (it as? JsonPrimitive)?.contentOrNull?.trim()?.take(80)?.takeIf { name -> name.isNotEmpty() } }.take(12)
+                        is JsonPrimitive -> listOfNotNull(categories.contentOrNull?.trim()?.take(80)?.takeIf { it.isNotEmpty() })
+                        else -> emptyList()
+                    },
+                    ignType=str("type"),
+                )
             }.getOrNull()
         }.distinctBy { it.label to it.point }
     }
