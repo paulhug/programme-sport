@@ -152,6 +152,35 @@ class UnifiedBackupLifecycleJourneyTest {
     @Test fun legacyPlainBiometricWithoutStopRebuildsItsReviewAndRestoresWithoutAPhrase() = restoreReturn(plain=true,stop=false)
     @Test fun legacyPlainCredentialStopRecapturesTheSameFileWithoutKeepingRawSourceInTheHandoff() = restoreReturn(plain=true,stop=true)
 
+    @Test fun cancellingALegacyPlainPreviewUnlinksItsRawStagingWithoutTouchingTheChosenFile() {
+        val item=Observation("SYNTHETIC-cancel-plain","weight",72.5,"kg",1000,"UTC",Source(Origin.MANUAL,"SYNTHETIC",at=1000))
+        val entry=Entry(UUID.randomUUID().toString(),item.id,"observation",1000,1000,"UTC",Codec.json.encodeToString(item))
+        val bytes=Codec.json.encodeToString(Backup(Versions.DB,1000,listOf(entry))).toByteArray()
+        val input=File.createTempFile("synthetic-plain-cancel-",".psbackup").apply {writeBytes(bytes)}
+        try {
+            val provider=Destination(input).also {it.install()}
+            val vm=openBackupEntry()
+            val staging=File(compose.activity.applicationContext.noBackupFilesDir,"unified-backup-staging")
+            compose.onNodeWithTag("unified-backup-restore").performScrollTo().performClick()
+            compose.awaitOrDump("sélecteur de la sauvegarde JSON") {
+                shadowOf(compose.activity).nextStartedActivityForResult?.let {pendingRequest=it;true} ?: false
+            }
+            val request=requireNotNull(pendingRequest);pendingRequest=null
+            compose.runOnIdle {assertTrue(compose.activity.activityResultRegistry.dispatchResult(request.requestCode,Activity.RESULT_OK,Intent().setData(provider.uri)))}
+            compose.awaitOrDump("aperçu réel du JSON privé",30_000) {
+                compose.onAllNodesWithTag("unified-backup-confirm").fetchSemanticsNodes().isNotEmpty()
+            }
+            assertTrue("The real preview owns private staging before cancellation",staging.listFiles().orEmpty().any {it.isFile})
+            compose.onNodeWithText("Annuler la préparation").performScrollTo().performClick()
+            compose.runOnIdle {
+                assertNull(vm.unifiedBackupHandoff.state.value)
+                assertTrue("Cancellation must unlink the private plaintext source as well as the review",staging.listFiles().orEmpty().none {it.isFile})
+            }
+            assertEquals(0,provider.writes)
+            assertArrayEquals(bytes,input.readBytes())
+            assertFalse(vm.state.value.observations.any {it.id==item.id})
+        } finally {bytes.fill(0);input.delete()}
+    }
     private fun restoreReturn(plain:Boolean,stop:Boolean) {
         val item=Observation("SYNTHETIC-restore-$plain-$stop","weight",72.5,"kg",1000,"UTC",Source(Origin.MANUAL,"SYNTHETIC",at=1000))
         val entry=Entry(UUID.randomUUID().toString(),item.id,"observation",1000,1000,"UTC",Codec.json.encodeToString(item))
