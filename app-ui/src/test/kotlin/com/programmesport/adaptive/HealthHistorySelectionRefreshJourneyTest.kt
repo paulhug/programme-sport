@@ -12,6 +12,7 @@ import java.time.LocalDate
 import java.time.ZoneOffset
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
+import kotlinx.serialization.json.*
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -56,7 +57,20 @@ class HealthHistorySelectionRefreshJourneyTest {
                 HealthFactFixture.record(id="SYNTHETIC-known-$day",a=today.minusDays(day.toLong()).atTime(8,0).toInstant(ZoneOffset.UTC),
                     b=null,type="WeightRecord",v=70+day%3)
             }
-            HealthFactFixture.put(fixture.data,received)
+            val events=(0..29).flatMap { day ->
+                val wake=today.minusDays(day.toLong()).atTime(7,0).toInstant(ZoneOffset.UTC)
+                val start=wake.minusSeconds(8*3600)
+                val sport=wake.minusSeconds(15*3600)
+                listOf(
+                    HealthFactFixture.record(id="SYNTHETIC-known-night-$day",a=start,b=wake,type="SleepSessionRecord",fields=buildJsonObject {
+                        putJsonArray("stages") {add(buildJsonObject {put("stage",4);put("startTime",start.toString());put("endTime",wake.toString())})}
+                    }),
+                    HealthFactFixture.record(id="SYNTHETIC-known-activity-$day",a=sport,b=sport.plusSeconds(2700),type="ExerciseSessionRecord",fields=buildJsonObject {
+                        put("exerciseType",8);put("title","SYNTHETIC-known-run")
+                    }),
+                )
+            }
+            HealthFactFixture.put(fixture.data,received+events)
             val visible=mutableStateOf(true)
             val store=mutableStateOf(fixture.data)
             compose.setContent {MaterialTheme {
@@ -65,6 +79,20 @@ class HealthHistorySelectionRefreshJourneyTest {
             fun homeReady()=compose.awaitOrDump("dernière mesure connue de l'accueil",30000) {
                 compose.onAllNodesWithTag("health-line-weight").fetchSemanticsNodes().isNotEmpty()
             }
+            fun visibleTexts(tag:String)=compose.onAllNodes(hasAnyAncestor(hasTestTag(tag)) and
+                SemanticsMatcher.keyIsDefined(SemanticsProperties.Text),useUnmergedTree=true).fetchSemanticsNodes()
+                .flatMap {it.config[SemanticsProperties.Text]}.map {it.text}
+            fun sleepGraphReady()=compose.awaitOrDump("courbe des nuits déjà connues",30000) {
+                compose.onAllNodesWithTag("health-sleep-trend").fetchSemanticsNodes().isNotEmpty()
+            }
+            homeReady()
+            val knownNight=visibleTexts("health-object-SLEEP").also {assertTrue(it.isNotEmpty())}
+            val knownActivity=visibleTexts("health-object-ACTIVITY").also {assertTrue(it.isNotEmpty())}
+            compose.onNodeWithTag("health-family-SLEEP").performScrollTo().performClick()
+            sleepGraphReady()
+            val knownSleepGraph=compose.onNodeWithTag("health-sleep-trend").fetchSemanticsNode()
+                .config[SemanticsProperties.ContentDescription].single()
+            compose.onNodeWithTag("health-back").performScrollTo().performClick()
             homeReady()
             val knownWeight=compose.onNodeWithTag("health-line-weight").fetchSemanticsNode()
                 .config[SemanticsProperties.Text].joinToString {it.text}
@@ -97,7 +125,14 @@ class HealthHistorySelectionRefreshJourneyTest {
                 homeReady()
                 compose.onNodeWithTag("health-line-weight").assertTextEquals(knownWeight)
                 compose.onNodeWithTag("health-family-BODY").assertExists()
+                assertEquals("Known nights and their dates must survive reopening",knownNight,visibleTexts("health-object-SLEEP"))
+                assertEquals("Known activities must survive reopening",knownActivity,visibleTexts("health-object-ACTIVITY"))
                 compose.onAllNodesWithTag("health-loading").assertCountEquals(0)
+                compose.onNodeWithTag("health-family-SLEEP").performScrollTo().performClick()
+                sleepGraphReady()
+                compose.onNodeWithTag("health-sleep-trend").assertContentDescriptionEquals(knownSleepGraph)
+                compose.onNodeWithTag("health-back").performScrollTo().performClick()
+                homeReady()
                 compose.onNodeWithTag("health-line-weight").performScrollTo().performClick()
                 compose.awaitOrDump("graphe connu avant la fin du rafraîchissement",30000) {
                     compose.onAllNodesWithTag("health-metric-chart").fetchSemanticsNodes().isNotEmpty()
