@@ -50,8 +50,11 @@ internal inline fun <T> healthConnectReadBoundary(stage: HealthImportStage,
         if (stage == HealthImportStage.SDK_READ) android.util.Log.w("HealthConnectRead",
             "stage=SDK_READ site=${healthConnectSdkReadSite(error)} validation=${healthConnectSdkValidation(error)} exception=${healthExceptionClass(error).className}")
         val classified = reason ?: when (error) {
-            is IllegalArgumentException -> if (stage == HealthImportStage.SDK_READ)
-                HealthFailureReason.SDK_INVALID_INPUT else HealthFailureReason.INVALID_ARGUMENT
+            is IllegalArgumentException -> when {
+                stage != HealthImportStage.SDK_READ -> HealthFailureReason.INVALID_ARGUMENT
+                healthConnectSdkValidation(error) == "INVALID_INTERVAL" -> HealthFailureReason.SDK_RECORD_INVALID_INTERVAL
+                else -> HealthFailureReason.SDK_INVALID_INPUT
+            }
             is SecurityException -> HealthFailureReason.SDK_ACCESS_CONTROL
             is UnsupportedOperationException -> HealthFailureReason.SDK_UNSUPPORTED_OPERATION
             is java.io.IOException -> HealthFailureReason.SDK_CONNECTION

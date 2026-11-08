@@ -107,6 +107,8 @@ class HealthConnectReadBoundaryTest {
         }}
         assertEquals(1,calls)
         assertEquals(HealthImportStage.SDK_READ,failure.fault.stage)
+        // The owner must retain this exact closed SDK invariant after the log has gone.
+        assertEquals("SDK_RECORD_INVALID_INTERVAL",failure.fault.reason.name)
         assertEquals(HealthExceptionClass.ILLEGAL_ARGUMENT,failure.fault.exceptionClass)
         assertNull(failure.cause)
         val logs=ShadowLog.getLogsForTag("HealthConnectRead")
