@@ -14,6 +14,8 @@ import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
 import androidx.test.core.app.ApplicationProvider
+import com.programmesport.*
+import kotlinx.serialization.encodeToString
 import java.io.File
 import java.time.Duration
 import java.util.UUID
@@ -36,17 +38,22 @@ import org.robolectric.util.ReflectionHelpers
 @Config(sdk=[34],qualifiers="fr-rFR-w411dp-h891dp",application=TestSportApplication::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class UnifiedBackupLifecycleJourneyTest {
-    @get:Rule val compose=createAndroidComposeRule<MainActivity>()
+    @get:Rule(order=0) val restoreOwner=RestoreBackupOwnerRule()
+    @get:Rule(order=1) val compose=createAndroidComposeRule<MainActivity>()
     @Before fun before()=releaseDeviceLock()
     @After fun after()=releaseDeviceLock()
     private val phrase="SYNTHETIC unified backup phrase"
 
-    private fun openJournalExport():AppModel {
+    private fun openBackupEntry():AppModel {
         val vm=ViewModelProvider(compose.activity)[AppModel::class.java]
         compose.repositoryFixture {vm.repo.reset()}
         compose.awaitOrDump("application prête") {vm.state.value.loaded && compose.todaySurfaceNodes().fetchSemanticsNodes().isNotEmpty()}
         compose.onNodeWithTag("top-settings").performClick()
         compose.onNodeWithText("Sauvegarde et restauration").performScrollTo().performClick()
+        return vm
+    }
+    private fun openJournalExport():AppModel {
+        val vm=openBackupEntry()
         compose.onNodeWithTag("unified-backup-more").performScrollTo().performClick()
         compose.onNodeWithText("Journal uniquement").performScrollTo().performClick()
         return vm
@@ -140,6 +147,72 @@ class UnifiedBackupLifecycleJourneyTest {
             compose.awaitOrDump("copie après preuve fraîche et retour visible",30_000) {destination.writes==1 && output.length()>0}
             assertFalse(returnedLock.state.value.locked)
         } finally {output.delete()}
+    }
+    @Test fun encryptedBiometricWithoutStopRequiresThePhraseAgainThenRestoresOnExplicitConfirmation() = restoreReturn(plain=false,stop=false)
+    @Test fun legacyPlainBiometricWithoutStopRebuildsItsReviewAndRestoresWithoutAPhrase() = restoreReturn(plain=true,stop=false)
+    @Test fun legacyPlainCredentialStopRecapturesTheSameFileWithoutKeepingRawSourceInTheHandoff() = restoreReturn(plain=true,stop=true)
+
+    private fun restoreReturn(plain:Boolean,stop:Boolean) {
+        val item=Observation("SYNTHETIC-restore-$plain-$stop","weight",72.5,"kg",1000,"UTC",Source(Origin.MANUAL,"SYNTHETIC",at=1000))
+        val entry=Entry(UUID.randomUUID().toString(),item.id,"observation",1000,1000,"UTC",Codec.json.encodeToString(item))
+        val json=Codec.json.encodeToString(Backup(Versions.DB,1000,listOf(entry))).toByteArray()
+        val original=if(plain)json.copyOf() else {
+            val chars=phrase.toCharArray()
+            try {EncryptedBackup.encrypt(json,chars)} finally {chars.fill('\u0000')}
+        }
+        json.fill(0)
+        val input=File.createTempFile("synthetic-unified-restore-",".psbackup").apply {writeBytes(original)}
+        try {
+            val provider=Destination(input).also {it.install()}
+            val vm=openBackupEntry()
+            restoreOwner.attach(ApplicationProvider.getApplicationContext<TestSportApplication>().fixtureJournalDatabase)
+            compose.runOnIdle {shadowOf(compose.activity.getSystemService(KeyguardManager::class.java)).setIsDeviceSecure(true)}
+            compose.onNodeWithTag("unified-backup-restore").performScrollTo().performClick()
+            compose.awaitOrDump("sélecteur de restauration") {
+                shadowOf(compose.activity).nextStartedActivityForResult?.let {pendingRequest=it;true} ?: false
+            }
+            val request=requireNotNull(pendingRequest);pendingRequest=null
+            assertEquals(Intent.ACTION_OPEN_DOCUMENT,request.intent.action)
+            compose.runOnIdle {assertTrue(compose.activity.activityResultRegistry.dispatchResult(request.requestCode,Activity.RESULT_OK,Intent().setData(provider.uri)))}
+            fun decrypt() {
+                compose.awaitOrDump("phrase de la sauvegarde",30_000) {
+                    compose.onAllNodesWithText("Déchiffrer et vérifier").fetchSemanticsNodes().isNotEmpty()
+                }
+                compose.onNodeWithText("Mot de passe").performTextReplacement(phrase)
+                compose.onNodeWithText("Déchiffrer et vérifier").performClick()
+            }
+            if(!plain)decrypt()
+            compose.awaitOrDump("aperçu initial avant toute mutation",30_000) {
+                compose.onAllNodesWithTag("unified-backup-confirm").fetchSemanticsNodes().isNotEmpty()
+            }
+            assertFalse(vm.state.value.observations.any {it.id==item.id})
+            val lock=ViewModelProvider(compose.activity)[AppLockModel::class.java].controller
+            if(stop)compose.runOnIdle {lock.success(requireNotNull(lock.begin(LockAction.ENABLE)))}
+            compose.onNodeWithTag("unified-backup-confirm").performScrollTo().performClick()
+            compose.awaitOrDump("confirmation biométrique native") {ShadowBiometricPrompt.getCurrentPrompt()!=null}
+            if(stop) {
+                compose.activityRule.scenario.moveToState(Lifecycle.State.CREATED)
+                assertNull("Plaintext must never be the ViewModel handoff",vm.unifiedBackupHandoff.state.value?.source)
+                assertNotNull(vm.unifiedBackupHandoff.state.value?.sourceDigest)
+                compose.runOnUiThread {ShadowBiometricPrompt.authenticateCurrentSessionSuccessfully()}
+                assertFalse(vm.state.value.observations.any {it.id==item.id})
+                compose.activityRule.scenario.moveToState(Lifecycle.State.RESUMED)
+            } else compose.runOnIdle {ShadowBiometricPrompt.authenticateCurrentSessionSuccessfully()}
+            assertFalse("Native authentication alone cannot restore automatically",vm.state.value.observations.any {it.id==item.id})
+            if(!plain)decrypt()
+            else compose.onNodeWithText("Mot de passe").assertDoesNotExist()
+            compose.awaitOrDump("aperçu reconstruit après la preuve native",30_000) {
+                compose.onAllNodesWithTag("unified-backup-confirm").fetchSemanticsNodes().isNotEmpty()
+            }
+            compose.onNodeWithTag("unified-backup-confirm").performScrollTo().performClick()
+            compose.awaitOrDump("confirmation explicite restaure l’observation exacte",30_000) {
+                vm.state.value.observations.any {it==item}
+            }
+            assertEquals(item,compose.repositoryFixture {Snapshot(vm.repo.current(),true).observations.single {it.id==item.id}})
+            assertEquals("Restoring never writes the chosen source",0,provider.writes)
+            assertArrayEquals(original,input.readBytes())
+            assertNull("One fresh proof is sufficient and cannot autostart another prompt",ShadowBiometricPrompt.getCurrentPrompt())
+        } finally {original.fill(0);input.delete()}
     }
     private var pendingRequest:org.robolectric.shadows.ShadowActivity.IntentForResult?=null
 }
