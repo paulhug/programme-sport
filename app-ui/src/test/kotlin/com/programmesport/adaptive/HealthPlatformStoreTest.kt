@@ -75,6 +75,37 @@ internal object HealthFactFixture {
 @SQLiteMode(SQLiteMode.Mode.NATIVE)
 class HealthPlatformStoreTest {
     private val t=HealthFactFixture.t
+    @Test fun aReopenedYearOfHealthShowsKnownRecentGraphsWithoutReadingArchiveHeadsOrChunks() {
+        HealthFactDatabase().use { fixture ->
+            val zone=ZoneId.of("UTC")
+            val through=t.atZone(zone).toLocalDate()
+            val from=through.minusDays(34)
+            val records=(0L..365L).map { offset ->
+                val at=t.minusSeconds(offset*86400)
+                HealthFactFixture.record(id="year-weight-$offset",a=at,b=at,v=60+(offset%20).toInt(),type="WeightRecord")
+            }
+            HealthFactFixture.put(fixture.data,records)
+            val first=runBlocking {readDashboard(fixture.data,from,through,zone)}
+            assertFalse(first.limited)
+            assertEquals(35,first.values.size)
+            val known=first.values.map {it.id to it.value}
+            // Close the actual SQLite connection as well as discarding the Store/cache owner.
+            fixture.helper.close()
+            val reopenedDatabase=fixture.helper.writableDatabase
+            var archiveReads=0
+            val measured=object:SupportSQLiteDatabase by reopenedDatabase {
+                override fun query(query:SupportSQLiteQuery):Cursor {
+                    if(Regex("""\b(heads|revisions|chunks|browse_records)\b""").containsMatchIn(query.sql)) archiveReads++
+                    return reopenedDatabase.query(query)
+                }
+            }
+            val reopened=HealthDataStore(measured)
+            val again=runBlocking {readDashboard(reopened,from,through,zone)}
+            assertFalse(again.limited)
+            assertEquals(known,again.values.map {it.id to it.value})
+            assertEquals("A known graph must use its persisted encrypted projection, not reread the archive",0,archiveReads)
+        }
+    }
     @Test fun derivedRangeIndexIsAdditiveRetryableAndReconstructibleWithoutSourceChanges() {
         HealthFactDatabase().use {d ->
             val raw=HealthFactFixture.record();HealthFactFixture.put(d.data,listOf(raw))
