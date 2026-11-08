@@ -59,6 +59,17 @@ internal class HealthDashboardProjectionStore(private val db:SupportSQLiteDataba
         return generateSequence(first) {it.plusDays(1)}.takeWhile {it<=last}.toList()
     }
     private fun mark(a:Instant,b:Instant) {zones().forEach {z->occupied(a,b,ZoneId.of(z)).forEach {dirty.add(z to it)}}}
+    /** Only a proven current contribution in every registered zone can skip a repeated head. */
+    fun containsHead(key:RecordKey,revision:String):Boolean {
+        if(!exists())return false
+        val encoded=Json.encodeToString(RecordKey.serializer(),key)
+        return sql("SELECT 1 FROM health_home_records r WHERE r.recordKey=? AND r.revision=? AND r.active=1 "+
+            "AND EXISTS(SELECT 1 FROM health_home_zones WHERE rule=?) "+
+            "AND NOT EXISTS(SELECT 1 FROM health_home_pending WHERE recordKey=r.recordKey) "+
+            "AND NOT EXISTS(SELECT 1 FROM health_home_zones z WHERE z.rule=? AND NOT EXISTS("+
+            "SELECT 1 FROM health_home_contributions c WHERE c.recordKey=r.recordKey AND c.zone=z.zone AND c.rule=?))",
+            encoded,revision,RULE,RULE,RULE).use {it.moveToFirst()}
+    }
     fun head(key:RecordKey,revision:String?,deleted:Boolean,provided:VersionedHealthRecord?=null) {
         ensure()
         val encoded=Json.encodeToString(RecordKey.serializer(),key)
@@ -90,13 +101,22 @@ internal class HealthDashboardProjectionStore(private val db:SupportSQLiteDataba
         }
         keys.forEach {(key,revision)->head(Json.decodeFromString(RecordKey.serializer(),key),revision,false)}
     }
-    fun backfill(zone:ZoneId,maxRecords:Int,checkActive:()->Unit):Boolean {
+    fun backfill(zone:ZoneId,maxRecords:Int,checkActive:()->Unit,load:(String)->VersionedHealthRecord?=source):Boolean {
         ensure();register(zone)
         val z=zoneKey(zone)
-        val keys=sql("SELECT p.recordKey,h.revision,h.deleted FROM health_home_pending p LEFT JOIN heads h ON h.recordKey=p.recordKey WHERE p.zone=? ORDER BY p.recordKey LIMIT ?",z,maxRecords).use {c->
-            buildList {while(c.moveToNext())add(Triple(c.getString(0),if(c.isNull(1))null else c.getString(1),c.isNull(2)||c.getInt(2)!=0))}
+        val keys=sql("SELECT recordKey FROM health_home_pending WHERE zone=? ORDER BY recordKey LIMIT ?",z,maxRecords).use {c->
+            buildList {while(c.moveToNext())add(c.getString(0))}
         }
-        for((key,revision,deleted) in keys) {checkActive();head(Json.decodeFromString(RecordKey.serializer(),key),revision,deleted)}
+        for(key in keys) {
+            checkActive()
+            // Recheck after the cancellation boundary; an admitted replacement never gets
+            // overwritten with a stale batch identity, even by a reentrant caller.
+            val current=sql("SELECT revision,deleted FROM heads WHERE recordKey=?",key).use {
+                if(it.moveToFirst())(if(it.isNull(0))null else it.getString(0)) to (it.getInt(1)!=0) else null to true
+            }
+            head(Json.decodeFromString(RecordKey.serializer(),key),current.first,current.second,
+                if(!current.second)current.first?.let(load) else null)
+        }
         finish();return keys.isNotEmpty()
     }
     fun finish() {
