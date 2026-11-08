@@ -18,7 +18,10 @@ internal object AssistantResponderChoice {
     /** Compact attribution from the recorded engine/backend, never the selected mode or a file name. */
     fun responderFr(engine: String, modelId: String?, backend: String?): String = when {
         engine == "DETERMINISTIC" -> "Calcul local"
-        engine in setOf("LOCAL_MODEL","CLOUD") && backend == "cloud:anthropic" && !modelId.isNullOrBlank() -> "Claude"
+        engine in setOf("LOCAL_MODEL", "CLOUD") && backend == "cloud:anthropic" && !modelId.isNullOrBlank() -> "Claude"
+        engine in setOf("LOCAL_MODEL", "CLOUD") && backend == "cloud:mistral" && !modelId.isNullOrBlank() -> "Mistral"
+        engine == "LOCAL_MODEL" && backend?.split(" · ")?.contains("AICore") == true -> "Gemini Nano"
+        engine == "LOCAL_MODEL" && backend in setOf("CPU", "GPU") && modelId?.startsWith("gemma4-") == true -> "Gemma 4"
         else -> ""
     }
 

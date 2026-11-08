@@ -3,6 +3,9 @@
 package com.programmesport.adaptive
 
 import androidx.compose.foundation.gestures.scrollBy
+import com.programmesport.experience.assistant.ReadinessAction
+import com.programmesport.experience.assistant.ReadinessPhase
+import com.programmesport.experience.assistant.ReadinessScene
 import androidx.compose.foundation.interaction.collectIsDraggedAsState
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -496,38 +499,43 @@ private fun AssistantScreenWithSwitch(
     }
 }
 
-/**
- * Faits de disponibilité connus sur cette branche : activation, installation, téléchargement, préparation,
- * écriture ; une réponse du modèle **dans ce processus** prouve l'inférence ; le dernier échec du modèle
- * vient de la dernière réponse de repli. À la convergence, `AssistantRuntimeEvidence` (Work) remplit
- * vérification, moteur, modèle chargé et inférence sans changer l'écran (relais CW-ASSISTANT-007).
- */
+/** The conversation reports the same Nano service state as Assistant / IA, not an imported file. */
 @Composable
 private fun assistantReadiness(vm: AppModel, settings: Settings, generating: Boolean):
-    com.programmesport.experience.assistant.ReadinessScene {
-    val runtime = vm.localAssistant
-    val preparing by runtime.preparing.collectAsState()
-    val model by runtime.selected.collectAsState()
-    val stage by runtime.downloadStage.collectAsState()
-    val received by runtime.downloadBytes.collectAsState()
-    val target = remember(stage) { runtime.requiredBytes() }
-    val downloading = stage == "downloading" || stage == "verifying" || stage == "resolving"
-    val observed by runtime.runtimeEvidence.collectAsState()
-    val evidence = observed.takeIf { it.modelId == model.id } ?: AssistantRuntimeEvidence(model.id)
-    return com.programmesport.experience.assistant.AssistantReadiness.scene(com.programmesport.experience.assistant.ReadinessFacts(
-        enabled = settings.localAssistantEnabled,
-        modelTitle = model.title,
-        downloadPercent = if (downloading) (if (target > 0) ((received * 100) / target).toInt().coerceIn(0, 100) else 0) else null,
-        awaitingConfirmation = stage == "awaiting-confirmation",
-        filePresent = evidence.filePresent,
-        installationVerified = evidence.installationVerified,
-        engineAvailable = evidence.engineAvailable,
-        modelLoaded = evidence.modelLoaded,
-        preparing = preparing,
-        inferenceOperational = evidence.inferenceOperational,
-        generating = generating,
-        failure = evidence.failure?.name,
-    ))
+    ReadinessScene {
+    val availability by vm.nanoAssistant.availability.collectAsState()
+    val preparation by vm.nanoAssistant.preparation.collectAsState()
+    val status = nanoAvailabilityFr(availability, preparation.active)
+    val enabled = settings.localAssistantEnabled
+    val installing = preparation.active || availability == NanoAssistant.Availability.DOWNLOADING
+    val available = availability == NanoAssistant.Availability.AVAILABLE
+    val phase = when {
+        !enabled -> ReadinessPhase.DISABLED
+        generating -> ReadinessPhase.WRITING
+        installing -> ReadinessPhase.INSTALLING
+        available -> ReadinessPhase.READY_UNPROVEN
+        availability == NanoAssistant.Availability.DOWNLOADABLE -> ReadinessPhase.NOT_INSTALLED
+        availability == NanoAssistant.Availability.UNKNOWN -> ReadinessPhase.VERIFY
+        else -> ReadinessPhase.FAILED
+    }
+    return ReadinessScene(
+        phase = phase,
+        chipFr = if (!enabled) "IA locale désactivée" else if (generating) "Réponse en cours" else "Gemini Nano · $status",
+        headlineFr = if (!enabled) "IA locale désactivée" else if (generating) "Réponse en cours" else "Gemini Nano · $status",
+        bodyFr = when {
+            !enabled -> "Aucun modèle du téléphone ne répond tant que l’IA locale est désactivée."
+            generating -> "Ton message est en cours de traitement."
+            installing -> "La préparation est en cours sur ce téléphone."
+            available -> "Le service signale Gemini Nano disponible sur ce téléphone."
+            else -> "Vérifie la disponibilité dans les réglages de l’Assistant. Aucun téléchargement ne démarre sans ton accord."
+        },
+        meanwhileFr = "L’application peut toujours calculer et consulter les fiches terrain sans modèle.",
+        steps = emptyList(),
+        actionFr = if (enabled && (available || installing || generating)) null else "Réglages",
+        action = if (enabled && (available || installing || generating)) ReadinessAction.NONE
+            else ReadinessAction.OPEN_SETTINGS,
+        banner = !enabled || (!available && !generating),
+    )
 }
 
 @Composable

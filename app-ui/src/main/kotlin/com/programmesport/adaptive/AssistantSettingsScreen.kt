@@ -34,7 +34,6 @@ internal fun AssistantSettingsScreen(
     back: () -> Unit,
     openRawModelSmokeTest: () -> Unit,
 ) {
-    val scope = rememberCoroutineScope()
     val settings = state.settings
     fun update(change: Settings.() -> Settings) {
         vm.updateSettings(change)
@@ -49,37 +48,12 @@ internal fun AssistantSettingsScreen(
     val importing = stage in setOf("downloading", "verifying", "resolving")
     val activeBackend by runtime.activeBackend.collectAsState()
     val backendNote by runtime.backendNote.collectAsState()
-    val selectedModel by runtime.selected.collectAsState()
-    val evidence by runtime.runtimeEvidence.collectAsState()
 
     Page(
         "Assistant / IA",
         "Ta conversation, sur ton téléphone.",
     ) {
-        Secondary("Retour", back)
         NanoSettingsPanel(vm.nanoAssistant, nanoPreparationWifi(LocalContext.current))
-
-
-        SignatureSurface(SignatureTone.AURORA, Modifier.testTag("assistant-settings-summary-v2")) {
-            Icon(SportIcons.Assistant, null, Modifier.size(32.dp), MaterialTheme.colorScheme.primary)
-            Text(
-                when {
-                    !settings.localAssistantEnabled -> "Le moteur seul"
-                    importing -> "Installation en cours"
-                    evidence.inferenceOperational -> "Dernière inférence réussie"
-                    evidence.modelLoaded -> "Modèle chargé"
-                    installed -> "Fichier du modèle présent"
-                    stage == "downloading" || stage == "verifying" || stage == "resolving" -> "Le modèle se prépare"
-                    else -> "Le modèle reste à installer"
-                },
-                style = MaterialTheme.typography.headlineMedium,
-            )
-            Text(
-                if (installed) selectedModel.title else "Un modèle local permet de discuter, expliquer et comparer. Le moteur garde les calculs exacts.",
-                style = MaterialTheme.typography.bodyLarge,
-            )
-            Text("Lecture et analyse libres · toute écriture reste à confirmer", style = MaterialTheme.typography.labelLarge)
-        }
 
         SignatureSurface(SignatureTone.CALM) {
             Text("Conversation et accès", style = MaterialTheme.typography.titleLarge)
@@ -111,46 +85,48 @@ internal fun AssistantSettingsScreen(
             Empty("Uniquement à ta demande : période et familles utiles, calculées sur ce téléphone. Le modèle reçoit un résumé et ses références, jamais la base brute, les coordonnées GPS ou les commentaires source. Aucun envoi distant.")
         }
 
-        ModelManagerCard(
-            vm = vm, installed = installed, analysing = importing,
-            onInstallChange = { installed = it },
-            onImportRequest = { importModel.launch(arrayOf("application/octet-stream", "*/*")) },
-        )
-
-        Panel("Performance sur cet appareil") {
-            Text("Ajuster la fluidité", style=MaterialTheme.typography.headlineSmall)
-            Text("Le choix automatique garde un repli CPU si le GPU ne répond pas correctement. Ces réglages ne changent pas tes données.", style=MaterialTheme.typography.bodyMedium, color=MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-        Panel("Processeur", elevated=true) {
-            Choose(
-                "Processeur du modèle",
-                settings.assistantBackend,
-                linkedMapOf(
-                    NativeInferenceEngine.BACKEND_AUTO to "Automatique (recommandé)",
-                    NativeInferenceEngine.BACKEND_GPU to "Processeur graphique (GPU)",
-                    NativeInferenceEngine.BACKEND_CPU to "Processeur central (CPU)",
-                ),
-            ) { choice -> update { copy(assistantBackend = choice) } }
-            Empty(
-                "Automatique essaie le GPU et le vérifie par une vraie réponse avant de s'en servir ; " +
-                    "s'il échoue, le processeur central prend le relais, et ce GPU n'est plus retenté " +
-                    "sur cet appareil tant que tu ne le demandes pas."
+        Disclosure("Modèles importés (facultatif)", "assistant-imported-models") {
+            ModelManagerCard(
+                vm = vm, installed = installed, analysing = importing,
+                onInstallChange = { installed = it },
+                onImportRequest = { importModel.launch(arrayOf("application/octet-stream", "*/*")) },
             )
-            if (activeBackend.isNotBlank()) Empty("Dernière réponse servie par : $activeBackend")
-            if (backendNote.isNotBlank()) Empty(backendNote)
-            Secondary("Réessayer le GPU") {
-                runtime.resetGpu()
-                vm.message.value = "Le GPU sera essayé à nouveau au prochain message."
-            }
-        }
 
-        Panel("Mémoire", elevated=true) {
-            Choose(
-                "Profil mémoire du modèle",
-                settings.inferenceBudgetId,
-                InferenceBudgets.all.associate { it.id to it.title },
-            ) { choice -> update { copy(inferenceBudgetId = choice) } }
-            Empty(InferenceBudgets.byId(settings.inferenceBudgetId).description)
+            Panel("Performance sur cet appareil") {
+                Text("Ajuster la fluidité", style=MaterialTheme.typography.headlineSmall)
+                Text("Le choix automatique garde un repli CPU si le GPU ne répond pas correctement. Ces réglages ne changent pas tes données.", style=MaterialTheme.typography.bodyMedium, color=MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            Panel("Processeur", elevated=true) {
+                Choose(
+                    "Processeur du modèle",
+                    settings.assistantBackend,
+                    linkedMapOf(
+                        NativeInferenceEngine.BACKEND_AUTO to "Automatique (recommandé)",
+                        NativeInferenceEngine.BACKEND_GPU to "Processeur graphique (GPU)",
+                        NativeInferenceEngine.BACKEND_CPU to "Processeur central (CPU)",
+                    ),
+                ) { choice -> update { copy(assistantBackend = choice) } }
+                Empty(
+                    "Automatique essaie le GPU et le vérifie par une vraie réponse avant de s'en servir ; " +
+                        "s'il échoue, le processeur central prend le relais, et ce GPU n'est plus retenté " +
+                        "sur cet appareil tant que tu ne le demandes pas."
+                )
+                if (activeBackend.isNotBlank()) Empty("Dernière réponse servie par : $activeBackend")
+                if (backendNote.isNotBlank()) Empty(backendNote)
+                Secondary("Réessayer le GPU") {
+                    runtime.resetGpu()
+                    vm.message.value = "Le GPU sera essayé à nouveau au prochain message."
+                }
+            }
+
+            Panel("Mémoire", elevated=true) {
+                Choose(
+                    "Profil mémoire du modèle",
+                    settings.inferenceBudgetId,
+                    InferenceBudgets.all.associate { it.id to it.title },
+                ) { choice -> update { copy(inferenceBudgetId = choice) } }
+                Empty(InferenceBudgets.byId(settings.inferenceBudgetId).description)
+            }
         }
 
         CloudAssistantPanel(vm)
@@ -194,7 +170,7 @@ fun ModelManagerCard(
         // modèle. Ce que la 0.39 oubliait, et que ce cycle ajoute : dire lequel est SUR
         // L'APPAREIL. Un sélecteur muet là-dessus transforme un choix en repli silencieux.
         SignatureSurface(SignatureTone.CALM, Modifier.testTag("model-selected-summary-v2")) {
-            Overline("Modèle utilisé")
+            Overline("Modèle importé sélectionné")
             Text(model.title, style=MaterialTheme.typography.headlineSmall)
             Text(model.rationale, style=MaterialTheme.typography.bodyMedium)
             Text(
@@ -624,8 +600,9 @@ internal fun NanoSettingsPanel(backend: NanoAssistant, wifi: kotlinx.coroutines.
         var checkingNano by remember { mutableStateOf(false) }
         SignatureSurface(SignatureTone.CALM) {
             Text("Gemini Nano sur cet appareil", style = MaterialTheme.typography.titleMedium)
-            Text(nano.textFr, Modifier.testTag("nano-availability"))
+            Text(nanoAvailabilityFr(nano, nanoPreparation.active), Modifier.testTag("nano-availability"))
             Text("Le moteur et les fiches terrain restent disponibles sans modèle. Aucun téléchargement n'est lancé par cette vérification.")
+            Text("Lecture et analyse libres · toute écriture reste à confirmer", style = MaterialTheme.typography.labelLarge)
             OutlinedButton(onClick = { scope.launch {
                 checkingNano = true
                 try { backend.refresh() } finally { checkingNano = false }
@@ -647,4 +624,14 @@ internal fun NanoSettingsPanel(backend: NanoAssistant, wifi: kotlinx.coroutines.
             }
             nanoPreparation.error?.let { Text(it, Modifier.testTag("nano-preparation-error")) }
         }
+}
+
+/** Only facts reported by the Nano service; imported model files have a separate lifecycle. */
+internal fun nanoAvailabilityFr(availability: NanoAssistant.Availability, preparing: Boolean): String = when {
+    preparing || availability == NanoAssistant.Availability.DOWNLOADING -> "Installation en cours"
+    availability == NanoAssistant.Availability.AVAILABLE -> "Disponible"
+    availability == NanoAssistant.Availability.DOWNLOADABLE -> "À installer"
+    availability == NanoAssistant.Availability.UNKNOWN -> "Disponibilité à vérifier"
+    availability == NanoAssistant.Availability.ERROR -> "Vérification indisponible"
+    else -> "Indisponible"
 }
