@@ -99,16 +99,47 @@ class HealthMultiSourceJourneyTest {
         try {
             val day = t.atZone(ZoneOffset.UTC).toLocalDate()
             val importer = HealthConnectDataImport(db.data, transport)
-            val confirmed = runBlocking {
+            val reviewed = runBlocking {
                 val initial = importer.begin(HealthConnectImportChoice(day.toString(), day.plusDays(1).toString(), "UTC", listOf("WeightRecord", "DistanceRecord")))
-                assertTrue(importer.collect(initial.id).partial)
-                assertEquals(1, importer.confirm(initial.id).newRecords)
+                val read=importer.collect(initial.id)
+                assertTrue(read.partial)
+                assertEquals(HealthTaskResult.SOURCE_ERROR,read.tasks.single {
+                    it.spec["type"]?.jsonPrimitive?.content=="WeightRecord" && it.spec["mode"]?.jsonPrimitive?.content=="changes"
+                }.effectiveResult)
                 requireNotNull(db.data.run(initial.id))
             }
-            assertEquals(HealthImportStatus.CONFIRMED, confirmed.status)
-            assertTrue(confirmed.partial)
+            assertEquals(HealthImportStatus.REVIEW, reviewed.status)
             compose.setContent { MaterialTheme { HealthConnectDataEntry(db.data, transport) {} } }
             waitFor("Samsung et Health Connect partagent")
+            compose.awaitOrDump("partial import ready to retry",20000) {
+                compose.onAllNodes(hasText("Réessayer les étapes incomplètes") and isEnabled()).fetchSemanticsNodes().isNotEmpty()
+            }
+            click("Réessayer les étapes incomplètes")
+            val honestStatus="Lecture incomplète. Vérifie le bilan avant de confirmer les familles lues."
+            val previousStatus="Lecture partielle. Vérifie les familles indisponibles dans le bilan avant de confirmer les autres."
+            compose.awaitOrDump("partial reread completed",20000) {
+                compose.onAllNodes(hasText("Conserver cet import partiel") and isEnabled()).fetchSemanticsNodes().isNotEmpty() &&
+                    (compose.onAllNodesWithText(honestStatus).fetchSemanticsNodes().isNotEmpty() ||
+                    compose.onAllNodesWithText(previousStatus).fetchSemanticsNodes().isNotEmpty())
+            }
+            val retried=requireNotNull(db.data.run(reviewed.id))
+            assertEquals(HealthImportStatus.REVIEW,retried.status)
+            assertEquals(HealthTaskResult.SOURCE_ERROR,retried.tasks.single {
+                it.spec["type"]?.jsonPrimitive?.content=="WeightRecord" && it.spec["mode"]?.jsonPrimitive?.content=="changes"
+            }.effectiveResult)
+            compose.onNodeWithTag("hc-data-status").assertTextContains(honestStatus)
+            compose.onNodeWithText(previousStatus).assertDoesNotExist()
+            assertTrue(db.data.current(t,t.plusSeconds(1801)).records.isEmpty())
+            assertNull(db.data.healthConnectCheckpoint("WeightRecord"))
+            assertNull(db.data.healthConnectCheckpoint("DistanceRecord"))
+            assertNull(db.data.setting("hc_auto_choice"))
+            assertNull(db.data.setting("hc_auto_last"))
+            click("Conserver cet import partiel")
+            waitFor("Import conservé")
+            val confirmed=requireNotNull(db.data.run(reviewed.id))
+            assertEquals(1,requireNotNull(confirmed.report).newRecords)
+            assertEquals(HealthImportStatus.CONFIRMED, confirmed.status)
+            assertTrue(confirmed.partial)
             click("Voir le détail des imports")
             compose.onNodeWithText("Sources de l’import ·", substring = true).performScrollTo().performClick()
             waitFor("Détail de l’import Health Connect")
