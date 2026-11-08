@@ -82,7 +82,9 @@ data class SyncResultFacts(val sourceFr: String, val latestAt: Long?, val synchr
     val automatic: Boolean = false, val journalKnown: Boolean = true, val reviewSource: String? = null,
     val manualConfirmed: Boolean = false,
     /** Optional concise status of the explicitly selected durable import. */
-    val summaryFr:String? = null)
+    val summaryFr:String? = null,
+    /** Set from the owning job's enum; a global success also requires CURRENT. */
+    val summaryIsSuccess:Boolean = false)
 enum class SyncResultState { CURRENT, REVIEW, LATE, STOPPED }
 data class SyncResult(val state: SyncResultState, val tone: SyncTone, val titleFr: String,
     val dataFr: String, val synchronizationFr: String, val action: SyncAction?, val actionFr: String?,
@@ -264,7 +266,8 @@ object HealthSync {
             r.synchronizedAt == null -> "À synchroniser"
             else -> "Pas à jour"
         }
-        val cardLines = r.summaryFr?.let {listOf(it)} ?: listOf(cardTitle,
+        val summary=r.summaryFr?.takeUnless {r.summaryIsSuccess && state!=SyncResultState.CURRENT}
+        val cardLines = summary?.let {listOf(it)} ?: listOf(cardTitle,
             r.latestAt?.let { "Mesures · ${cardDateFr(it, f.now, f.zone)}" }
                 ?: if (r.journalKnown) "Pas encore de données" else "Données indisponibles",
             r.synchronizedAt?.let { "Synchronisé · ${cardDateFr(it, f.now, f.zone)}" } ?: "Date de synchronisation inconnue")

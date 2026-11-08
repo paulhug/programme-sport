@@ -105,6 +105,9 @@ internal fun healthSyncResultFacts(data: HealthDataStore, snapshot: Snapshot, fa
     var manualConfirmed = false
     val activeSources = mutableListOf<String>()
     var manualSummary:String?=samsungManual?.takeIf {samsungRunning}?.let(::samsungManualStatusFr)
+    // Global card: active work > terminal failure > historical success/stop.
+    var manualSummaryPriority=if(samsungRunning)2 else -1
+    var manualSummaryIsSuccess=false
     val samsungActive = dates.keys.any { it.first == "samsung_direct" } ||
         milestones[com.programmesport.healtharchive.HealthImportSource.SAMSUNG_DIRECT].orEmpty().isNotEmpty() ||
         BackfillChannel.SAMSUNG_DIRECT in openings.channels
@@ -116,11 +119,29 @@ internal fun healthSyncResultFacts(data: HealthDataStore, snapshot: Snapshot, fa
         val sourceDates = dates.filterKeys { it.first == provider }
         if(latest?.let {HealthConnectDurableImport.ownsRun(data,it.id)}==true) {
             val manual=HealthConnectDurableImport.latestManual(data)
-            if(manualSummary==null || manual?.phase in setOf(HealthManualImportPhase.RUNNING, HealthManualImportPhase.RETRYING, HealthManualImportPhase.WAITING_FOREGROUND))
-                manualSummary=manual?.let(::healthManualStatusFr)
+            if(manual!=null) {
+                val priority=when(manual.phase) {
+                    HealthManualImportPhase.RUNNING, HealthManualImportPhase.RETRYING, HealthManualImportPhase.WAITING_FOREGROUND -> 2
+                    HealthManualImportPhase.FAILED -> 1
+                    else -> 0
+                }
+                if(manualSummary==null || priority>manualSummaryPriority || priority==2) {
+                    manualSummary=healthManualStatusFr(manual);manualSummaryPriority=priority
+                    manualSummaryIsSuccess=manual.phase==HealthManualImportPhase.SUCCEEDED
+                }
+            }
         }
-        if(provider=="samsung_direct" && latest?.let {SamsungManualImports.ownsRun(data,it.id)}==true && (manualSummary==null || samsungRunning))
-            manualSummary=samsungManual?.let(::samsungManualStatusFr)
+        if(provider=="samsung_direct" && latest?.let {SamsungManualImports.ownsRun(data,it.id)}==true && samsungManual!=null) {
+            val priority=when(samsungManual.phase) {
+                SamsungManualImportPhase.RUNNING, SamsungManualImportPhase.RETRYING -> 2
+                SamsungManualImportPhase.FAILED -> 1
+                else -> 0
+            }
+            if(manualSummary==null || priority>manualSummaryPriority || priority==2) {
+                manualSummary=samsungManualStatusFr(samsungManual);manualSummaryPriority=priority
+                manualSummaryIsSuccess=samsungManual.phase==SamsungManualImportPhase.SUCCEEDED
+            }
+        }
         if (latest == null && sourceDates.isEmpty() && provider == "samsung_direct" && BackfillChannel.SAMSUNG_DIRECT !in openings.channels && !samsungRunning) return@forEach
         if (latest == null && sourceDates.isEmpty() && provider == "health_connect" && samsungActive && !facts.autoEnabled &&
             !facts.manualReview && facts.pending == 0 &&
@@ -205,7 +226,7 @@ internal fun healthSyncResultFacts(data: HealthDataStore, snapshot: Snapshot, fa
     return facts.copy(openingSync = openings.channels, samsungDirectActive = openings.samsungDirectActive,
         readingNow = reading, manualReview = reviewWaiting, result = SyncResultFacts(activeSources.distinct().joinToString(" · ").ifEmpty { "Health Connect" },
             dates.values.maxOrNull(), successes.maxOrNull(), rows, pending, errors.distinct().joinToString(" ; ").takeIf { it.isNotEmpty() },
-            automatic = openings.channels.isNotEmpty(), reviewSource = reviewSource, manualConfirmed = manualConfirmed, summaryFr=manualSummary))
+            automatic = openings.channels.isNotEmpty(), reviewSource = reviewSource, manualConfirmed = manualConfirmed, summaryFr=manualSummary, summaryIsSuccess=manualSummaryIsSuccess))
 }
 
 @Composable internal fun rememberHealthSyncResult(vm: AppModel, snapshot: Snapshot, facts: SyncFacts,
