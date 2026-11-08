@@ -13,6 +13,21 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
     private val mutableChanges = kotlinx.coroutines.flow.MutableStateFlow(0L)
     /** Committed source/correction/restore changes only; derived cache writes do not invalidate readers. */
     val changes: kotlinx.coroutines.flow.StateFlow<Long> = mutableChanges
+    private var dashboardProjectionPreview=false
+    private val dashboardProjectionStore by lazy {HealthDashboardProjectionStore(db,::source,::corrections)}
+    /** A compact committed SQLCipher view; this getter never opens archive pages or heads. */
+    fun dashboardProjection(from:java.time.LocalDate,through:java.time.LocalDate,zone:java.time.ZoneId):HealthDashboardProjection? =
+        synchronized(gate) {dashboardProjectionStore.read(from,through,zone)}
+    fun dashboardProjectionGeneration():Long? = synchronized(gate) {dashboardProjectionStore.generation()}
+    /** One bounded legacy/rule/zone migration batch, explicitly run by a background reader. */
+    fun prepareDashboardProjection(zone:java.time.ZoneId,maxRecords:Int=16,checkActive:()->Unit={}):Boolean = tx {
+        require(maxRecords in 1..32)
+        browseProjectionWrite {dashboardProjectionStore.backfill(zone,maxRecords,checkActive)}
+    }
+    /** Portable restore calls these only for heads it actually admitted, in its existing transaction. */
+    internal fun portableHeadAdded(key:RecordKey,revision:String?,deleted:Boolean) =
+        browseProjectionWrite {dashboardProjectionStore.head(key,revision,deleted)}
+    internal fun finishDashboardProjectionChanges() = browseProjectionWrite {dashboardProjectionStore.finish()}
     private var dashboardPrepared = false
     private var windowIndexPrepared = false
     private var correctionStampCache: Pair<String,Map<String,ByteArray>>? = null
@@ -135,7 +150,10 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
     private fun <T> importTx(stage: HealthImportStage,block: ()->T): T =
         try { tx(block=block) } catch(t: Throwable) { throw healthStorageFailure(t,stage) }
     /** Portable restore validation and merge use the same encrypted transaction as imports. */
-    internal fun <T> portableTransaction(commit:Boolean,block:(SupportSQLiteDatabase)->T):T = tx(commit, notifyReaders=true) { block(db) }
+    internal fun <T> portableTransaction(commit:Boolean,block:(SupportSQLiteDatabase)->T):T = tx(commit, notifyReaders=true) {
+        val before=dashboardProjectionPreview;dashboardProjectionPreview=before || !commit
+        try {block(db)} finally {dashboardProjectionPreview=before}
+    }
     internal fun portablePage(id:String):ArchiveBatch = page(id)
     internal fun finishPortableRun(id:String) {
         val run=requireNotNull(run(id));check(run.status==HealthImportStatus.REVIEW)
@@ -473,6 +491,7 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
             check(r.tasks.all { it.spec["channel"]?.jsonPrimitive?.content=="health_connect" })
             hcExpected.forEach { (type,expected)->check(setting(hcCheckpointName(type))==(expected as? JsonPrimitive)?.contentOrNull) { "HEALTH_CHANGE_CHECKPOINT_CONFLICT" } }
         }
+        if(commit) browseProjectionWrite {dashboardProjectionStore.ensure()}
         var fresh=0;var known=0;var updated=0;var conflict=0;var stale=0;var deleted=0
         var seen = if (hcExpected == null) r.records else 0
         var cachedPageId: String?=null;var cachedPage: ArchiveBatch?=null
@@ -520,6 +539,14 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
                     RevisionDecision.STALE -> stale++
                     RevisionDecision.CONFLICT,RevisionDecision.BLOCKED_BY_TOMBSTONE -> conflict++
                 }
+                if(commit) {
+                    val admitted=head(k)
+                    if(admitted?.revision!=null) {
+                        val selectedRaw=if(admitted.revision==revision)incoming else previous
+                        val selected=selectedRaw?.let {withRevisionInfo(listOf(VersionedHealthRecord(admitted.revision,it))).single()}
+                        browseProjectionWrite {dashboardProjectionStore.head(incoming.key,admitted.revision,admitted.deleted,selected)}
+                    }
+                }
             }
             batch.deletions.forEach { deletion ->
                 val k=key(deletion.key);val old=head(k)
@@ -534,6 +561,7 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
                 else {
                     db.execSQL("INSERT OR REPLACE INTO heads VALUES(?,?,1,?)",arrayOf<Any?>(k,old?.revision,deletion.sourceDeletedAt));deleted++
                 }
+                if(commit && head(k)?.deleted==true) browseProjectionWrite {dashboardProjectionStore.head(deletion.key,old?.revision,true)}
             }
             r.tasks.single { it.id==taskId }.parent?.let { parent -> batch.upserts.forEach { child ->
                 db.execSQL("INSERT OR IGNORE INTO links VALUES(?,?,?)",arrayOf<Any?>(key(parent),key(child.key),"samsung-associated-v1"))
@@ -549,6 +577,7 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
             save(r.copy(status=HealthImportStatus.CONFIRMED,report=report))
             enqueueBrowse(id)
             db.execSQL("DELETE FROM pending_keys WHERE runId=?",arrayOf<Any?>(id))
+            finishDashboardProjectionChanges()
         }
         report
     }
@@ -1075,11 +1104,20 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
         if(activeStreamingStamps>0)false else {setting(name,value);true}
     }
     fun setting(name: String, value: String?) = tx(notifyReaders=name=="personal_corrections") {
+        val previousCommands=if(name=="personal_corrections" && !dashboardProjectionPreview)corrections().history else emptyList()
         val canonicalHcCheckpoint = name.startsWith("hc_checkpoint.") &&
             name.removePrefix("hc_checkpoint.").matches(Regex("[a-z][a-z0-9]{0,59}"))
         require(name.matches(Regex("[a-z_.]{1,80}")) || canonicalHcCheckpoint)
         if(value==null)db.execSQL("DELETE FROM settings WHERE name=?",arrayOf<Any?>(name))
         else { require(value.length<=1_000_000);db.execSQL("INSERT OR REPLACE INTO settings VALUES(?,?)",arrayOf<Any?>(name,value)) }
+        if(name=="personal_corrections" && !dashboardProjectionPreview) {
+            val nextCommands=corrections().history
+            val changed=(previousCommands.filter {it !in nextCommands}+nextCommands.filter {it !in previousCommands}).distinctBy {it.id}
+            if(changed.isNotEmpty())browseProjectionWrite {
+                changed.forEach {dashboardProjectionStore.correction(it)}
+                dashboardProjectionStore.finish()
+            }
+        }
     }
     fun cancel(id: String, userConfirmed: Boolean, source: HealthImportSource? = null) = tx {
         require(userConfirmed)

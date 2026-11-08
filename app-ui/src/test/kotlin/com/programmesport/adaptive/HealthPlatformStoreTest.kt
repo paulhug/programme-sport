@@ -106,6 +106,33 @@ class HealthPlatformStoreTest {
             assertEquals("A known graph must use its persisted encrypted projection, not reread the archive",0,archiveReads)
         }
     }
+    @Test fun importedUpdatesAndPersonalCorrectionsRebuildOnlyTheirKnownDay() {
+        HealthFactDatabase().use {d ->
+            val zone=ZoneId.of("UTC");val today=t.atZone(zone).toLocalDate();val yesterday=today.minusDays(1)
+            val old=HealthFactFixture.record(id="old-weight",a=t.minusSeconds(86400),b=t.minusSeconds(86400),v=70,type="WeightRecord")
+            val recent=HealthFactFixture.record(id="recent-weight",a=t,b=t,v=71,type="WeightRecord")
+            HealthFactFixture.put(d.data,listOf(old,recent))
+            fun oldPayload()=d.db.query(SimpleSQLiteQuery("SELECT payload FROM health_home_days WHERE day=?",arrayOf(yesterday.toString()))).use {it.moveToFirst();it.getBlob(0)}
+            val unchanged=oldPayload()
+            val initial=requireNotNull(d.data.dashboardProjection(yesterday,today,zone))
+            HealthFactFixture.put(d.data,listOf(HealthFactFixture.record(id="recent-weight",a=t,b=t,v=72,version=2,type="WeightRecord")))
+            val revised=requireNotNull(d.data.dashboardProjection(yesterday,today,zone))
+            assertTrue(revised.generation>initial.generation)
+            assertEquals("72",revised.values.single {it.at==t}.value.toPlainString())
+            assertArrayEquals("Unchanged day must not be recalculated",unchanged,oldPayload())
+            val source=d.data.current(t,t.plusSeconds(1)).records.single()
+            d.data.correct(HealthCorrection.exclude(HealthEpisodes.points(source).single()))
+            val corrected=requireNotNull(d.data.dashboardProjection(yesterday,today,zone))
+            assertTrue(corrected.complete)
+            assertTrue(corrected.generation>revised.generation)
+            assertEquals(listOf("70"),corrected.values.map {it.value.toPlainString()})
+            assertEquals(1,corrected.exclusions.series.sumOf {it.excluded})
+            assertArrayEquals(unchanged,oldPayload())
+            // Import-status/backup ledgers do not change the facts or invalidate their receipt.
+            d.data.setting("synthetic_restore_receipt","SYNTHETIC")
+            assertEquals(corrected.generation,requireNotNull(HealthDataStore(d.db).dashboardProjection(yesterday,today,zone)).generation)
+        }
+    }
     @Test fun derivedRangeIndexIsAdditiveRetryableAndReconstructibleWithoutSourceChanges() {
         HealthFactDatabase().use {d ->
             val raw=HealthFactFixture.record();HealthFactFixture.put(d.data,listOf(raw))

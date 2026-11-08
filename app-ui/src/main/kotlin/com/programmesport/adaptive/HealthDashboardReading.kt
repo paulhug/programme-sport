@@ -32,15 +32,37 @@ internal suspend fun readDashboard(data: HealthDataStore, from: LocalDate, throu
     query: String = "", progress: (LocalDate) -> Unit = {}): DashboardRead = withContext(Dispatchers.Default) {
     if (java.time.temporal.ChronoUnit.DAYS.between(from, through) > 36_600)
         return@withContext DashboardRead(emptyList(), emptyList(), true)
+    val start = from.atStartOfDay(zone).toInstant()
+    val until = through.plusDays(1).atStartOfDay(zone).toInstant()
+    if (start >= until) return@withContext DashboardRead(emptyList(), emptyList(), false)
+    suspend fun committedScalars():DashboardRead? {
+        if(query.isNotBlank())return null
+        val known=withContext(Dispatchers.IO) {data.dashboardProjection(from,through,zone)} ?: return null
+        // Mixed homes consume typed persisted event facts in HealthReading2027. Other
+        // callers of this full-episode API retain its original bounded event reader.
+        if(!known.complete || known.events.isNotEmpty())return null
+        var day=through
+        while(day>=from) {ensureActive();progress(day);day=day.minusDays(1)}
+        ensureActive()
+        if(withContext(Dispatchers.IO) {data.dashboardProjectionGeneration()}!=known.generation)
+            return DashboardRead(emptyList(),emptyList(),true)
+        ensureActive()
+        return DashboardRead(known.values,emptyList(),false,known.descriptors,known.exclusions,
+            known.intervalObservations,emptyList(),HealthMetricRange(start,until),known.exclusionsByDay)
+    }
+    committedScalars()?.let {return@withContext it}
+    // Existing archives/rules/zones migrate once, in bounded background transactions.
+    // The UI keeps its last known projection while this explicit worker runs.
+    if(query.isBlank()) {
+        while(withContext(Dispatchers.IO) {data.prepareDashboardProjection(zone,checkActive={ensureActive()})}) {ensureActive();yield()}
+        committedScalars()?.let {return@withContext it}
+    }
     withContext(Dispatchers.IO) { data.prepareDashboardIndex() }
     val values = linkedMapOf<String, HealthDashboardValue>()
     val allValues = linkedMapOf<String, HealthDashboardValue>()
     val intervalValues = linkedMapOf<String, HealthDashboardValue>()
     val episodes = linkedMapOf<String, HealthEpisode>()
     val descriptors = linkedMapOf<String, HealthMetricDescriptor>()
-    val start = from.atStartOfDay(zone).toInstant()
-    val until = through.plusDays(1).atStartOfDay(zone).toInstant()
-    if (start >= until) return@withContext DashboardRead(emptyList(), emptyList(), false)
     val readingContext=currentCoroutineContext()
     suspend fun stamp()=withContext(Dispatchers.IO) {data.streamingProjectionStamp(start,until,HealthBrowseProjection.dashboardTypes) {readingContext.ensureActive()}}
     val receipt=stamp()
