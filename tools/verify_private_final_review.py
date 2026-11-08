@@ -825,7 +825,7 @@ D58_FIX = {'files': {'app-ui/src/androidTest/kotlin/com/programmesport/adaptive/
            'app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthArchiveOverviewTest.kt': {'mode': '100644',
                                                                                                       'sha256': '89db48f88994358aecba9e0926027ccec54b1878308b065db813c4382210c2f6'},
            'app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthAutomaticPauseJourneyTest.kt': {'mode': '100644',
-                                                                                                            'sha256': '6c28764b853352c0f6564ecf6cddc0c779ed9a1c83f0d6f62e1671b894b0e92c'},
+                                                                                                            'sha256': '6277d9e96251306a206cd5281fe7bd821fa5095a3cc33ee132eac736c4f1fc7b'},
            'app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthBackupAuthenticationJourneyTest.kt': {'mode': '100644',
                                                                                                                   'sha256': '511ea511b2ce0fdf3e039f4233e3d2d9fde457792879dd1423dbeb296fb73793'},
            'app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthBackupJourneyTest.kt': {'mode': '100644',
@@ -1346,7 +1346,7 @@ D58_FIX = {'files': {'app-ui/src/androidTest/kotlin/com/programmesport/adaptive/
                                              'sha256': 'cce03fa5dc197304df1b2fd73973081f13f54595632302df245551277ecd58fc'},
            'tools/test_pedagogy_packaging_reserve.py': {'mode': '100644',
                                                         'sha256': '157a810fa89c759091f80de84d6f79d53cb5875d4e1f9afc7c934da3fce408b9'}},
- 'source': 'da1f29b5ecb56360f3f1b9ead9a2ed77a0766905'}
+ 'source': 'd4fc38233c86b763ca20d6a081acc2fe46102282'}
 D57_CAPTURE_PATHS = frozenset({
     'docs/evidence/d57-readable/synthetic-jvm-d57-current-light.png',
     'docs/evidence/d57-readable/synthetic-jvm-d57-current-dark.png',
