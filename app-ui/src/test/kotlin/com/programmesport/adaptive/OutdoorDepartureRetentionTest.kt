@@ -46,6 +46,53 @@ class OutdoorDepartureRetentionTest {
         scope?.cancel()
     }
 
+    @Test fun theMainItineraryPanelStartsWithTwoFieldsInsteadOfTheAdvancedTools() {
+        open(withPlanner = false) { "{}" }
+        compose.onNodeWithTag("outdoor-primary").performClick()
+        // Exercise the real default panel, without the compatibility helper for advanced journeys.
+        compose.onNodeWithText("Expéditions et carnet").assertDoesNotExist()
+        compose.onNodeWithText("Importer un fichier GPX").assertDoesNotExist()
+        compose.onNode(hasSetTextAction() and hasText("Départ")).assertIsDisplayed()
+        compose.onNode(hasSetTextAction() and hasText("Arrivée")).assertIsDisplayed()
+        compose.onNodeWithText("+ Ajouter une étape").assertExists()
+        compose.onNodeWithText("À pied").assertExists()
+        compose.onNodeWithText("Commencer").assertExists()
+        compose.onNodeWithText("Enregistrer").assertExists()
+        compose.onNodeWithContentDescription("Plus d’options d’itinéraire").performClick()
+        compose.onNodeWithText("Circuit ou aller-retour").assertExists()
+        compose.onNodeWithText("Préparer la carte sans réseau").assertExists()
+        compose.onNodeWithText("Importer un parcours").assertExists()
+    }
+
+    @Test fun placeSearchShowsAtMostFiveRealPlacesWithOneGuillestreBeforeStreets() {
+        val completions = listOf(
+            "rue des Écoles, Guillestre" to 6.648,
+            "Guillestre, 05600 Guillestre — Guillestre, 05600, France" to 6.649,
+            "Guillestre, Hautes-Alpes, France" to 6.64901,
+            "Guillestre" to 6.64902,
+            "Ceillac" to 6.77,
+            "Embrun" to 6.50,
+            "Briançon" to 6.64,
+            "Gap" to 6.08,
+        ).mapIndexed { i, (name, x) ->
+            val city = if (i < 4) "Guillestre" else name
+            val kind = if (i == 0) "rue" else "commune"
+            """{"x":$x,"y":44.66,"fulltext":"$name","city":"$city","country":"PositionOfInterest","kind":"$kind","poiType":["$kind"]}"""
+        }.joinToString(",")
+        open(withPlanner = false) { """{"status":"OK","results":[$completions]}""" }
+        compose.onNodeWithTag("outdoor-search").performClick()
+        compose.onNodeWithTag("outdoor-search-field").performTextInput("guillestre")
+        compose.awaitOrDump("the actual provider results have reached the host") { controller!!.state.value.places.size >= 6 }
+        val rows = hasClickAction() and hasAnyAncestor(hasTestTag("outdoor-search-results"))
+        val actual = compose.onAllNodes(rows).fetchSemanticsNodes()
+        assertTrue("Five real places at most, not ${actual.size} duplicated provider rows", actual.size <= 5)
+        compose.onAllNodes(rows and hasText("Guillestre", substring = false)).assertCountEquals(1)
+        compose.onNode(rows and hasText("Guillestre", substring = false)).performClick()
+        compose.onNodeWithTag("outdoor-sheet").assertDoesNotExist()
+        assertTrue(controller!!.state.value.routes.isEmpty())
+        assertTrue(urls.none { it.contains("itineraire") })
+    }
+
     @Test fun confirmedAddressStaysVisibleAndTheLoopRequestUsesIt() {
         open { url ->
             urls += url
