@@ -16,6 +16,8 @@ ALLOWED_PATHS = frozenset({
     'tools/test_ci_preview_pipeline.py',
     'tools/native-durability/preview_upgrade_smoke.py',
     'tools/native-durability/test_preview_upgrade_smoke.py',
+    'tools/native-durability/preview_backup_compat.py',
+    'tools/native-durability/test_preview_backup_compat.py',
     'tools/native-durability/preview_push_smoke.py',
     'tools/native-durability/test_preview_push_smoke.py',
 })

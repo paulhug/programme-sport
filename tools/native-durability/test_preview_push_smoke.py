@@ -63,6 +63,15 @@ class PushSmokeTest(unittest.TestCase):
             with self.subTest(paths=paths), self.assertRaises(ValueError):
                 module.push_request(self.event, self.sha, paths)
 
+    def test_existing_backup_driver_and_tests_remain_artifact_only_scoped_paths(self):
+        paths = self.paths + ['tools/native-durability/preview_backup_compat.py',
+                              'tools/native-durability/test_preview_backup_compat.py']
+        self.assertEqual(self.wanted, module.push_request(self.event, self.sha, paths))
+        for other in ['tools/native-durability/unrelated.py', 'app-ui/src/main/App.kt',
+                      'app-ui/build.gradle.kts', '.github/workflows/release.yml']:
+            with self.subTest(other=other), self.assertRaises(ValueError):
+                module.push_request(self.event, self.sha, paths + [other])
+
     def test_cli_scopes_only_final_commit_and_outputs_validated_source(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

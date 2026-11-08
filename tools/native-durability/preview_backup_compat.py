@@ -127,23 +127,37 @@ class PreviewBackupCompat:
                 self.device('shell', 'input', 'swipe', '200', '700', '200', '240', '350')
         raise UiIncomplete('expected synthetic UI action absent')
 
-    def _edit(self, label, value, *, index, count):
-        nodes = self._nodes()
-        edits = [node for node in nodes if node.get('class') == 'android.widget.EditText' and node.get('enabled') == 'true']
+    def _editor(self, label, *, index, count, focused=False):
+        edits = [node for node in self._nodes() if node.get('class') == 'android.widget.EditText' and node.get('enabled') == 'true']
         matched = [node for node in edits if label in (node.get('text', ''), node.get('content-desc', '')) or
                    any(child.get('text') == label for child in node.iter('node'))]
+        if len(matched) > 1:
+            raise UiIncomplete('ambiguous synthetic form field')
         if len(matched) == 1:
             target = matched[0]
         elif len(edits) == count:
             target = edits[index]  # Exact field order/count from the admitted source form.
         else:
-            raise UiIncomplete('exact synthetic form fields required')
+            return []  # Dialog publication/IME layout is not an input-ready form yet.
+        return [target] if not focused or target.get('focused') == 'true' else []
+
+    def _edit(self, label, value, *, index, count):
         if not re.fullmatch(r'[A-Za-z0-9 ._-]+', value):
             raise ValueError('fixed ASCII synthetic input required')
+        # ADB tap completion does not await Compose dialog publication or field focus.
+        target = self._wait(lambda: self._editor(label, index=index, count=count))[0]
         self._tap_node(target)
+        self._wait(lambda: self._editor(label, index=index, count=count, focused=True))
         self.device('shell', 'input', 'keycombination', '113', '29')  # Ctrl+A, API35.
         self.device('shell', 'input', 'keyevent', '67')
         self.device('shell', 'input', 'text', value.replace(' ', '%s'))
+
+    def _expect_edit(self, label, value, *, index, count):
+        # Only explicitly public synthetic seed fields use this readback, never passwords.
+        def exact():
+            fields = self._editor(label, index=index, count=count)
+            return bool(fields) and fields[0].get('text') == value
+        self._wait(exact)
 
     def _hide_ime(self):
         state = self.device('shell', 'dumpsys', 'input_method')
@@ -257,6 +271,8 @@ class PreviewBackupCompat:
         self._hide_ime()
         self._edit('Appareil ou contexte · facultatif', 'SYNTHETIC_PREVIEW_BACKUP', index=2, count=3)
         self._hide_ime()
+        self._expect_edit('Valeur en kg', '72.4', index=0, count=3)
+        self._expect_edit('Appareil ou contexte · facultatif', 'SYNTHETIC_PREVIEW_BACKUP', index=2, count=3)
         self._tap('Enregistrer la mesure')
         self._wait(lambda: 'Enregistrer la mesure' not in self._text())
         self._legacy_health(); self._tap('Choisir une sauvegarde santé à vérifier'); self._pick(SEED.name)

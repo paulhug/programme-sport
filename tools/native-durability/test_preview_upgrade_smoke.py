@@ -40,6 +40,38 @@ class UpgradeRequestTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 module.consent_point('<hierarchy>' + changed + '</hierarchy>')
 
+    def test_map_navigation_resolves_duplicate_labels_to_one_real_click_target(self):
+        # Shape/bounds from the OLD/NEW native receipt: description and text
+        # are siblings beneath one clickable dock item, not two controls.
+        tree = ast.parse(Path(module.__file__).read_text())
+        main = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == 'main')
+        capture = next(n for n in main.body if isinstance(n, ast.FunctionDef) and n.name == 'map_capture')
+        attrs = f'package="{module.PACKAGE}" enabled="true"'
+        item = (f'<node {attrs} clickable="true" bounds="[634,2158][833,2305]">'
+                f'<node {attrs} content-desc="Explorer" clickable="false" bounds="[634,2158][833,2305]"/>'
+                f'<node {attrs} text="Explorer" clickable="false" bounds="[639,2249][828,2283]"/>'
+                '</node>')
+        class TapReached(Exception):
+            pass
+        calls = []
+        def device(*args):
+            calls.append(args)
+            raise TapReached()
+        namespace = dict(module.__dict__, dump=lambda: '<hierarchy>' + item + '</hierarchy>', device=device)
+        exec(compile(ast.Module(body=[capture], type_ignores=[]), module.__file__, 'exec'), namespace)
+        with self.assertRaises(TapReached):
+            namespace['map_capture']('old')
+        self.assertEqual([('shell', 'input', 'tap', '733', '2231')], calls)
+        for invalid in (item + item, item.replace('enabled="true"', 'enabled="false"'),
+                        item.replace(module.PACKAGE, 'foreign.package'),
+                        item.replace('[634,2158][833,2305]', '[634,2158][634,2305]'),
+                        item.replace('clickable="true"', 'clickable="false"')):
+            calls.clear()
+            namespace['dump'] = lambda value=invalid: '<hierarchy>' + value + '</hierarchy>'
+            with self.subTest(xml=invalid), self.assertRaises(module.UiPhaseFailure):
+                namespace['map_capture']('old')
+            self.assertEqual([], calls)
+
     def test_activity_identity_detects_same_process_activity_recreation(self):
         component = module.PACKAGE + '/.MainActivity'
         before = 'mResumedActivity: ActivityRecord{abc123 u0 ' + component + ' t12}'

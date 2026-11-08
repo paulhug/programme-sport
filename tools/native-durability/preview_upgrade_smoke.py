@@ -472,10 +472,29 @@ def main():
     def map_capture(role, first_consent=False):
         xml = dump()
         if 'Carte Outdoor.' not in xml:
-            nodes = [node for node in ET.fromstring(xml).iter('node') if node.get('text') == 'Explorer' or node.get('content-desc') == 'Explorer']
-            if len(nodes) != 1:
-                raise UiPhaseFailure('unique Explorer entry required')
-            x1, y1, x2, y2 = map(int, re.findall(r'\d+', nodes[0].get('bounds', '')))
+            root = ET.fromstring(xml)
+            parents = {child: parent for parent in root.iter() for child in parent}
+            targets = set()
+            for node in root.iter('node'):
+                if (node.get('package') != PACKAGE or node.get('enabled') != 'true' or
+                        not (node.get('text') == 'Explorer' or node.get('content-desc') == 'Explorer')):
+                    continue
+                # Compose exposes the description and label separately beneath
+                # the same clickable dock item. Resolve both to that real control.
+                target = node
+                while target is not None and target.get('clickable') != 'true':
+                    target = parents.get(target)
+                if target is not None and target.get('package') == PACKAGE and target.get('enabled') == 'true':
+                    targets.add(target)
+            if len(targets) != 1:
+                raise UiPhaseFailure('unique enabled Explorer click target required')
+            target = next(iter(targets))
+            bounds = re.fullmatch(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', target.get('bounds', ''))
+            if not bounds:
+                raise UiPhaseFailure('Explorer click target bounds unavailable')
+            x1, y1, x2, y2 = map(int, bounds.groups())
+            if x2 <= x1 or y2 <= y1:
+                raise UiPhaseFailure('empty Explorer click target bounds')
             device('shell', 'input', 'tap', str((x1+x2)//2), str((y1+y2)//2))
         entered = time.monotonic()
         consented = False
