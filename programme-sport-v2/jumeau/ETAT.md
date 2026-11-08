@@ -28,7 +28,9 @@ consécutives et sur les trois ans).
 
 **Fin de la mission 3 : les quatre parties sont faites, tous les tests sont verts
 (149/149), les quatre documents (`EXEMPLES.md` complété, `CALIBRATION.md`,
-`PROPOSITIONS.md`, `FUTURS.md`) sont verrouillés mot pour mot.**
+`PROPOSITIONS.md`, `FUTURS.md`) sont verrouillés mot pour mot.
+PR de relecture : #364 (`v2/jumeau-3-glm` → `v2/programme-sport-v2`), ouverte et
+non fusionnée.**
 
 Décisions prudentes : `QUESTIONS.md`. Méthodes et sources : `METHODES.md`.
 Journées types : `EXEMPLES.md`. Comparaisons de futurs : `FUTURS.md`.
