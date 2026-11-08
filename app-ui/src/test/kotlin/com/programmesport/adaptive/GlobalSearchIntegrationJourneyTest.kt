@@ -27,6 +27,27 @@ class GlobalSearchIntegrationJourneyTest {
         return vm
     }
     private fun type(query:String)=compose.onNode(hasText("Que cherches-tu ?") and hasSetTextAction()).performTextReplacement(query)
+    @Test fun backupSearchOpensTheCombinedEntryAndKeepsSeparateExportsFolded() {
+        val vm=ready()
+        type("sauvegarde")
+        compose.awaitOrDump("entrée unique de sauvegarde trouvée") {
+            compose.onAllNodesWithTag("global-search-hit-feature-backup").fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithTag("global-search-hit-feature-backup").performScrollTo().performClick()
+        compose.onNodeWithText("Journal et Santé réunis").assertIsDisplayed()
+        compose.onNodeWithTag("unified-backup-create").assertIsDisplayed()
+        compose.onNodeWithTag("unified-backup-restore").assertIsDisplayed()
+        compose.onNodeWithText("Journal uniquement").assertDoesNotExist()
+        compose.onNodeWithText("Santé uniquement").assertDoesNotExist()
+        compose.onNodeWithTag("unified-backup-more").performScrollTo().performClick()
+        compose.onNodeWithText("Journal uniquement").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Santé uniquement").performScrollTo().assertIsDisplayed()
+        compose.runOnIdle {compose.activity.onBackPressedDispatcher.onBackPressed()}
+        compose.awaitOrDump("retour à la recherche sauvegarde") {
+            compose.onAllNodesWithTag("global-search-hit-feature-backup").fetchSemanticsNodes().isNotEmpty()
+        }
+        assertEquals("sauvegarde",vm.globalSearchContext.query)
+    }
     @Test fun realExerciseOpensAndBackPreservesTheSearchAndItsFocusContext() {
         val vm=ready();assertFalse(vm.globalSearchContext.personal)
         type("tractions")
