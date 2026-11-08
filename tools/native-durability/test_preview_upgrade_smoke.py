@@ -275,12 +275,25 @@ class AdbBootstrapTest(unittest.TestCase):
         self.assertEqual(2,len(queries));self.assertTrue(all(0<options['timeout']<=10 for _,options in queries))
         module.wait_for_authenticated_boot(SimpleNamespace(poll=lambda:None),lambda *a,**k:'1')
 
+    def test_emulator_sending_public_key_is_redacted_without_hiding_handshake_state(self):
+        public='U1lOVEhFVElDX1BVQkxJQ19LRVk='*30
+        text='INFO | Sending adb public key ['+public+' runner@unknown]\nFailed to read rsa key'
+        cleaned=module.safe_boot_text(text)
+        self.assertNotIn(public,cleaned)
+        self.assertNotIn('runner@unknown',cleaned)
+        self.assertIn('Sending adb public key [REDACTED]',cleaned)
+        self.assertIn('Failed to read rsa key',cleaned)
+
     def test_boot_failure_prints_bounded_adb_state_and_stderr_without_key_material(self):
         import contextlib,io,tempfile
         from types import SimpleNamespace
         calls=[]
         def device(*args,**options):
             calls.append((args,options))
+            if args[0]=='shell' and 'for p in' in args[1]:
+                raise CalledProcessError(1,args,output='init.svc.zygote=running\nsystem_server.pid=\n',stderr='SYNTHETIC missing PID')
+            if args[0]=='shell' and 'dmesg' in args[1]:
+                raise CalledProcessError(1,args,stderr='dmesg: Permission denied')
             return 'SYNTHETIC state line\n'*2000
         with tempfile.TemporaryDirectory(prefix='SYNTHETIC-boot-') as directory:
             log=Path(directory)/'emulator.log'
@@ -294,5 +307,31 @@ class AdbBootstrapTest(unittest.TestCase):
             self.assertNotIn('SYNTHETIC_KEY_MATERIAL',text)
             self.assertNotIn('SYNTHETIC discarded beginning',text)
             self.assertLess(len(text),20000)
-            self.assertEqual([('get-state',),('devices','-l')],[args for args,_ in calls])
+            commands=[args for args,_ in calls]
+            self.assertEqual([('get-state',),('devices','-l')],commands[:2])
+            self.assertEqual(6,len(commands))
+            for prop in ('sys.boot_completed','init.svc.surfaceflinger','init.svc.zygote','init.svc.bootanim','init.svc.system_server'):
+                self.assertIn(prop,commands[2][1])
+            self.assertIn('pidof system_server',commands[2][1])
+            self.assertEqual(('logcat','-b','crash','-d','-t','80'),commands[3])
+            self.assertEqual(('logcat','-b','system','-d','-t','120'),commands[4])
+            self.assertIn('init.svc.zygote=running',text)
+            self.assertIn('dmesg: Permission denied',text)
+            self.assertFalse(any(arg in ('root','su','remount','reboot','setprop','-c') for command in commands for arg in command))
             self.assertTrue(all(options['timeout']==5 for _,options in calls))
+
+    def test_guest_diagnostics_stop_at_their_deadline_without_delaying_shutdown(self):
+        import contextlib,io,tempfile
+        from types import SimpleNamespace
+        tick=[0];calls=[]
+        def device(*args,**options):
+            calls.append((args,options));tick[0]+=options['timeout']
+            raise TimeoutExpired('SYNTHETIC unavailable guest',options['timeout'])
+        with tempfile.TemporaryDirectory(prefix='SYNTHETIC-guest-') as directory:
+            log=Path(directory)/'emulator.log';log.write_text('SYNTHETIC emulator still alive')
+            output=io.StringIO()
+            with contextlib.redirect_stdout(output):
+                module.emit_boot_diagnostics(SimpleNamespace(poll=lambda:None),device,log,clock=lambda:tick[0],budget=5)
+            self.assertEqual(1,len(calls));self.assertEqual(5,tick[0])
+            self.assertIn('budget exhausted',output.getvalue())
+            self.assertIn('SYNTHETIC emulator still alive',output.getvalue())

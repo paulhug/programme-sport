@@ -202,6 +202,7 @@ def fetch(role, wanted, out, token):
 def safe_boot_text(value, limit=8192):
     text = value.decode(errors='replace') if isinstance(value, bytes) else str(value or '')
     text = re.sub(r'-----BEGIN [^-]*PRIVATE KEY-----.*?-----END [^-]*PRIVATE KEY-----', '[ADB KEY REDACTED]', text, flags=re.S)
+    text = re.sub(r'(?is)(Sending adb public key\s*)\[[^\]]*\]', r'\1[REDACTED]', text)
     text = re.sub(r'(?im)^\s*[A-Za-z0-9+/]{64,}={0,2}\s*$', '[KEY MATERIAL REDACTED]', text)
     text = re.sub(r'(?i)((?:adbkey|rsa[_ -]*key|pub(?:lic)?key)\s*[:=])[^\n]*', r'\1[REDACTED]', text)
     text = re.sub(r'(?:github_pat_|gh[pousr]_)[A-Za-z0-9_]+', '[REDACTED]', text)
@@ -263,20 +264,43 @@ def wait_for_authenticated_boot(process, device, seconds=300, clock=None, pause=
     raise ValueError('bounded authenticated emulator boot not reached')
 
 
-def emit_boot_diagnostics(process, device, log_path):
+def emit_boot_diagnostics(process, device, log_path, clock=None, budget=25):
     import uuid
+    clock = clock or time.monotonic
+    deadline = clock() + budget
+    properties = ('sys.boot_completed', 'dev.bootcomplete', 'ro.boot.bootreason',
+                  'init.svc.surfaceflinger', 'init.svc.zygote', 'init.svc.zygote_secondary',
+                  'init.svc.bootanim', 'init.svc.system_server')
+    # Fixed property names only: no environment dump, APK or Health data.
+    boot_state = ('for p in ' + ' '.join(properties) +
+                  "; do printf '%s=' \"$p\"; getprop \"$p\"; done; "
+                  "printf 'system_server.pid='; pidof system_server; "
+                  "printf 'surfaceflinger.pid='; pidof surfaceflinger")
+    commands = (
+        ('get-state', ('get-state',), 256),
+        ('devices -l', ('devices', '-l'), 512),
+        ('boot properties and system PIDs', ('shell', boot_state), 2048),
+        ('crash logcat (last 80 lines)', ('logcat', '-b', 'crash', '-d', '-t', '80'), 3072),
+        ('system logcat (last 120 lines)', ('logcat', '-b', 'system', '-d', '-t', '120'), 3072),
+        ('kernel tail if accessible', ('shell', 'dmesg 2>&1 | tail -n 80'), 1024),
+    )
     stop = 'boot-diagnostic-' + uuid.uuid4().hex
     print('::stop-commands::' + stop, flush=True)
     try:
         print('BOOT FAILED: no application or map qualification; emulator exit=' + str(process.poll()), flush=True)
-        for args in (('get-state',), ('devices', '-l')):
+        for label, args, limit in commands:
+            remaining = deadline - clock()
+            if remaining <= 0:
+                print('Guest diagnostic time budget exhausted; remaining reads skipped.', flush=True)
+                break
             try:
-                result = device(*args, timeout=5)
+                result = device(*args, timeout=min(5, remaining))
             except (subprocess.CalledProcessError, subprocess.TimeoutExpired) as error:
-                result = getattr(error, 'stderr', '') or type(error).__name__
+                result = (type(error).__name__ + ': ' + safe_boot_text(getattr(error, 'stdout', ''), limit) +
+                          '\n' + safe_boot_text(getattr(error, 'stderr', ''), limit))
             except Exception as error:
                 result = type(error).__name__
-            print('ADB ' + ' '.join(args) + ': ' + safe_boot_text(result, 4096), flush=True)
+            print('ADB ' + label + ': ' + safe_boot_text(result, limit), flush=True)
         try:
             with Path(log_path).open('rb') as log:
                 log.seek(0, 2)
