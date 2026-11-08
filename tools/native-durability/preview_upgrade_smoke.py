@@ -220,8 +220,9 @@ def prepare_adb(sdk, private, run=None):
     avd = root / 'avd'
     avd.mkdir(mode=0o700)
     env = os.environ.copy()
+    # ADB autostart recognizes literal localhost as local; numeric loopback is remote.
     env.update(ANDROID_USER_HOME=str(user), ANDROID_EMULATOR_HOME=str(user), ANDROID_AVD_HOME=str(avd),
-               ADB_VENDOR_KEYS=str(user / 'adbkey'), ADB_SERVER_SOCKET='tcp:127.0.0.1:5037', ANDROID_ADB_SERVER_PORT='5037')
+               ADB_VENDOR_KEYS=str(user / 'adbkey'), ADB_SERVER_SOCKET='tcp:localhost:5037', ANDROID_ADB_SERVER_PORT='5037')
     invoke = run or subprocess.run
     adb = str(sdk / 'platform-tools/adb')
     try:

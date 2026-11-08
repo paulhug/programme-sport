@@ -225,7 +225,40 @@ class AdbBootstrapTest(unittest.TestCase):
             self.assertEqual(str(private/'android-user'/'adbkey'),env['ADB_VENDOR_KEYS'])
             self.assertEqual(str(private/'avd'),env['ANDROID_AVD_HOME'])
             self.assertEqual(0o600,(private/'android-user'/'adbkey').stat().st_mode & 0o777)
-            self.assertEqual('tcp:127.0.0.1:5037',env['ADB_SERVER_SOCKET'])
+            self.assertEqual('tcp:localhost:5037',env['ADB_SERVER_SOCKET'])
+
+    def test_canonical_local_socket_allows_adb_server_autostart(self):
+        import tempfile
+        from subprocess import CompletedProcess
+        with tempfile.TemporaryDirectory(prefix='SYNTHETIC-adb-socket-') as directory:
+            root=Path(directory);private=root/'private';private.mkdir()
+            calls=[];attached=False
+            def protocol(command,**options):
+                calls.append(command[1])
+                self.assertNotIn('-a',command)
+                if command[1]=='keygen':
+                    Path(command[2]).write_text('SYNTHETIC_AUTH_NOT_A_REAL_KEY')
+                    Path(command[2]+'.pub').write_text('SYNTHETIC_PUBLIC_AUTH')
+                # AOSP tcp_host_is_local permits empty host or literal localhost;
+                # adb_client refuses autostart for any other host (real run 42460046474).
+                socket=options['env']['ADB_SERVER_SOCKET'].split(':')
+                self.assertEqual('tcp',socket[0])
+                host=socket[1] if len(socket)==3 else ''
+                self.assertEqual(options['env']['ANDROID_ADB_SERVER_PORT'],socket[-1])
+                if command[1]=='start-server' and host not in ('','localhost'):
+                    raise CalledProcessError(255,command,stderr='* cannot start server on remote host')
+                devices='List of devices attached\n'+('SYNTHETIC-existing device\n' if attached else '')
+                return CompletedProcess(command,0,devices if command[1]=='devices' else '', '')
+            environment=dict(GITHUB_ACTIONS='true',GITHUB_REPOSITORY='paulhug/programme-sport',RUNNER_TEMP=directory)
+            with patch.dict(module.os.environ,environment):
+                env=module.prepare_adb(root/'sdk',private,run=protocol)
+            self.assertEqual('tcp:localhost:5037',env['ADB_SERVER_SOCKET'])
+            self.assertEqual('5037',env['ANDROID_ADB_SERVER_PORT'])
+            self.assertEqual(['keygen','kill-server','start-server','devices'],calls)
+            attached=True
+            other=root/'refused';other.mkdir()
+            with patch.dict(module.os.environ,environment), self.assertRaisesRegex(ValueError,'without attached devices'):
+                module.prepare_adb(root/'sdk',other,run=protocol)
 
     def test_dead_process_stops_before_adb_and_unauthenticated_transport_never_counts_as_boot(self):
         from types import SimpleNamespace
