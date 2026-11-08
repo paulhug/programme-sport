@@ -8,14 +8,14 @@ Journal de publication : `reports/publication-log.json`
 
 ## 1. Ce qui a été fait
 
-**24 428 citations nouvelles** admises, sourcées et vérifiées, réparties en 50 lots
+**17 952 citations nouvelles** admises, sourcées et vérifiées, réparties en 37 lots
 (`data/lots/lot-001..050.app.jsonl`), à partir de **981 œuvres du domaine public**
-(501 auteurs, 929 œuvres) téléchargées et archivées avec leur empreinte SHA-256.
+(347 auteurs, 690 œuvres) téléchargées et archivées avec leur empreinte SHA-256.
 
-L'objectif de 5 000 est **atteint et dépassé d'un facteur 4,9**. Deux campagnes :
+L'objectif de 5 000 est **atteint et dépassé d'un facteur 3,6**. Deux campagnes :
 
 - **campagne 1** (lots 001-015) : littérature et théâtre français du domaine public ;
-- **campagne 2** (lots 016-050) : 690 sources supplémentaires, dominées par les
+- **campagne 2** (lots 016-037) : 690 sources supplémentaires, dominées par les
   classiques étrangers traduits en français (Byron, Shakespeare, Goethe, Homère,
   Tagore, Wilde, Tolstoy, Kipling, Sterne, Dickens, Poe, Twain…) et par les genres
   à fort rendement (maximes, proverbes, essais, lettres, poésie, théâtre).
@@ -24,31 +24,39 @@ L'objectif de 5 000 est **atteint et dépassé d'un facteur 4,9**. Deux campagne
 
 | | Campagne 1 | Campagne 2 | Total |
 |---|---|---|---|
-| Candidats extraits des sources | 12 174 | 23 812 | 35 986 |
-| Retenus par le filtre de qualité | 8 695 | 18 299 | 26 994 |
-| **NEW** (aucune antériorité établie) | **8 241** | **17 532** | **25 773** |
-| DUPLICATE (rejetés du compteur) | 146 | 261 | 407 |
-| REVIEW_REQUIRED (à arbitrer) | 302 | 463 | 765 |
-| DOCUMENTARY_IMPROVEMENT | 6 | 11 | 17 |
-| Écartées par les plafonds de diversité | 1 055 | 253 | 1 308 |
-| **Publiées après preuve documentaire** | **7 164** | **17 264** | **24 428** |
-| Retirées : texte non retrouvé dans la source | 22 | 126 | 148 |
+| Candidats extraits des sources | 12 174 | 15 332 | 27 506 |
+| Retenus par le filtre de qualité | 8 695 | 11 399 | 20 094 |
+| **NEW** (aucune antériorité établie) | **8 241** | **10 974** | **19 215** |
+| DUPLICATE (rejetés du compteur) | 146 | 106 | 252 |
+| REVIEW_REQUIRED (à arbitrer) | 302 | 314 | 616 |
+| DOCUMENTARY_IMPROVEMENT | 6 | 5 | 11 |
+| **Publiées après preuve documentaire** | **7 164** | **10 788** | **17 952** |
+| Retirées : texte non retrouvé dans la source | 22 | 68 | 90 |
+| Retirées : texte déjà publié dans un lot antérieur | 0 | 9 | 9 |
 | Problèmes de validation (règles de l'application) | **0** | **0** | **0** |
 
 Jalons : 500 (lot 001) · 1 000 (lot 002) · 2 500 (lot 005) · 5 000 (lot 010) ·
-10 000 (lot 018) · 15 000 (lot 026) · 20 000 (lot 035) · **24 428 (lot 050)**.
+10 000 (lot 020) · 15 000 (lot 029) · **17 952 (lot 037)**.
+
+En campagne 2, un second passage de filtre a été nécessaire : la première extraction
+laissait passer des définitions de dictionnaire, des vers recoupés par Gutenberg et
+des textes en orthographe du XVe siècle. Ces sources sont désormais écartées en amont
+(`tools/extract.py`) et le filtre de qualité refuse la narration (`-t-il`), les
+orthographes anciennes et les références suspendues. Le volume a reculé d'un quart,
+la qualité a monté d'un cran visible : on ne compte plus de définition de dictionnaire,
+ni fragment de vers, ni phrase en orthographe du XVe siècle.
 
 ### Diversité
 
-- 501 auteurs, 929 œuvres, 981 sources.
+- 347 auteurs, 690 œuvres, 981 sources.
 - Plafonds à la découpe : 120 citations par auteur, 45 par œuvre — aucun auteur ne
   dépasse 2 % du corpus.
-- Supports : 22 345 livres, 2 083 pièces de théâtre ; 24 290 citations, 138 répliques
+- Supports : 15 945 livres, 2 016 pièces de théâtre ; 17 822 citations, 139 répliques
   de théâtre avec personnage et acte.
-- Catégories : littérature 20 715, philosophie 1 416, histoire 718, noir 612,
-  politique 424, militaire 333, humour 214, sciences 211.
-- Tons : culturel 13 343, philosophique 9 509, tendre 964, mélancolique 608, sombre 512.
-- **24 428 identifiants uniques, 24 428 textes distincts.**
+- Catégories : littérature 15 179, philosophie 1 070, histoire 581, noir 408,
+  politique 357, militaire 229, humour 154, sciences 153.
+- Tons : culturel 9 665, philosophique 7 270, tendre 618, mélancolique 377, sombre 348.
+- **17 952 identifiants uniques, 17 952 textes distincts.**
 
 ## 2. Index anti-doublons global
 
@@ -138,7 +146,7 @@ leur ingestion reste la décision d'un agent habilité.
    `SHORT_EXCERPT`.
 2. **Retrouver ou recréer le dépôt éditorial** — sans lui, les 8 443 fiches consolidées
    restent hors du périmètre de dédoublonnage. Si l'accès est rétabli, rejouer
-   `tools/dedup.py build` sur le catalogue consolidé puis re-vérifier les 24 428 entrées
+   `tools/dedup.py build` sur le catalogue consolidé puis re-vérifier les 17 952 entrées
    admises : c'est le seul contrôle qui manque.
 3. **Références personnelles** (§ 3.4) : obtenir les scénarios/transcriptions, produire
    des fiches `SOURCED` avec localisateur précis.
@@ -148,11 +156,11 @@ leur ingestion reste la décision d'un agent habilité.
    une traduction française signalée (`o` renseigné).
 5. **Année des œuvres** : `w.year` est laissé vide. Project Gutenberg ne donne que la
    date de son propre tirage, pas la première édition ; une table de dates curée pour
-   les 929 œuvres permettrait de le renseigner sans approximation.
+   les 690 œuvres permettrait de le renseigner sans approximation.
 6. **Poésie** : l'extraction de vers a été abandonnée (les textes de Gutenberg sont
    recoupés à 70 signes, ce qui casse les vers). Il faut un détecteur de strophes avant
    de pouvoir traiter les recueils de poésie.
-7. **Les 765 `REVIEW_REQUIRED`** sont dans `reports/dedup-non-new.jsonl` (campagne 1) et
+7. **Les 616 `REVIEW_REQUIRED`** sont dans `reports/dedup-non-new.jsonl` (campagne 1) et
    `reports/dedup-non-new-c2.jsonl` (campagne 2) : ils attendent un arbitrage humain,
    pas une admission automatique.
 
@@ -192,8 +200,8 @@ python3 collecte-2027/tools/collect.py sources --candidates collecte-2027/data/l
 python3 collecte-2027/tools/collect.py test
 ```
 
-**Prochain numéro de lot : `lot-051`** (campagne écran / séries / films, à créer avec
-`tools/make_lots.py --first-lot 51`). Les identifiants de provenance restent uniques
+**Prochain numéro de lot : `lot-038`** (campagne écran / séries / films, à créer avec
+`tools/make_lots.py --first-lot 38`). Les identifiants de provenance restent uniques
 globalement : `lot<NNN>-<auteur>-<empreinte8>`.
 
 ## 8. Fichiers de référence
@@ -202,7 +210,7 @@ globalement : `lot<NNN>-<auteur>-<empreinte8>`.
 |---|---|
 | `data/lots/manifest.json` | répartition par lot + compteurs + plafonds |
 | `reports/validation.txt` | validation application (vide = aucun problème) |
-| `reports/source-proof.txt` | citations non retrouvées (148) |
+| `reports/source-proof.txt` | citations non retrouvées (90) |
 | `reports/dedup-summary.json` | compteurs de dédoublonnage |
 | `reports/dedup-non-new.jsonl` | décisions non-NEW motivées (campagne 1) |
 | `reports/dedup-non-new-c2.jsonl` | décisions non-NEW motivées (campagne 2) |
