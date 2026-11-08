@@ -381,7 +381,7 @@ object AssistantTurnPlanner {
             if (AssistantSignals.aboutSport(text)) "Pour une question de fond comme celle-ci, il me faut le modèle local, indisponible pour l'instant. " +
                 "Sans lui, je peux calculer une allure, te donner ta séance du jour ou adapter une séance."
             // D-24 : une question hors sport n'est pas ramenée à l'entraînement.
-            else "Le modèle d'IA est indisponible pour l'instant : je ne peux pas répondre à cette question sans lui.",
+            else "Je ne peux pas répondre à ça sans connexion.",
         )
 
         // 10. Ce que l'analyse déterministe a reconnu d'autre : séance réalisée, mesure, objectif.
@@ -405,7 +405,7 @@ object AssistantTurnPlanner {
             AssistantTopic.OTHER, proposal, emptyList(), emptyList(),
             if (AssistantSignals.aboutSport(text)) "Sans le modèle local, je ne sais pas répondre à ça. Je peux te donner ta séance du jour, " +
                 "adapter une séance, préparer un plan ou calculer une allure."
-            else "Le modèle d'IA est indisponible pour l'instant : je ne peux pas répondre à ça sans lui.",
+            else "Je ne peux pas répondre à ça sans connexion.",
         )
     }
 
@@ -475,8 +475,8 @@ object AssistantTurnPlanner {
         "benchmark", "chipper", "jerk", "snatch", "sled", "tare", "cluster", "wod")
 
     /**
-     * Les termes du glossaire nommés dans le message ; s'il est court et n'en nomme aucun
-     * (« quelle différence entre les deux ? »), ceux des deux messages précédents. Au plus trois.
+     * Les termes nommés dans le message ; une relance explicite (« quelle différence entre les
+     * deux ? ») peut reprendre ceux des deux derniers tours du même sujet. Au plus trois.
      */
     internal fun glossary(text: String, pack: Pack, previous: List<AssistantTurn>): List<GlossaryTerm> {
         fun found(t: String): List<GlossaryTerm> {
@@ -486,9 +486,15 @@ object AssistantTurnPlanner {
                     .any { key -> key.length >= 3 && key !in AMBIGUOUS_TERMS && flat.contains(" $key ") }
             }
         }
+        fun refersBack(t: String): Boolean = AssistantBrevity.isContinuation(t) || Regex(
+            """\b(ca|cela|ceci|celui|celle|ceux|celles|les deux|entre eux|l un et l autre)\b|^et\s+(pour|sur|avec|sans|en|si)\b"""
+        ).containsMatchIn(AssistantSignals.flatten(t))
         val here = found(text)
-        val words = text.trim().split(Regex("\\s+")).size
-        val terms = if (here.isNotEmpty() || words > 8) here else previous.takeLast(2).flatMap { found(it.userText) }
+        // A new question has its own notes. Only an explicit follow-up can inherit
+        // definitions, and never across an intervening unrelated topic.
+        val terms = if (here.isNotEmpty() || !refersBack(text)) here else previous.takeLast(2)
+            .takeLastWhile { found(it.userText).isNotEmpty() || AssistantSignals.aboutSport(it.userText) || refersBack(it.userText) }
+            .flatMap { found(it.userText) }
         return terms.distinctBy { it.id }.take(3)
     }
 
