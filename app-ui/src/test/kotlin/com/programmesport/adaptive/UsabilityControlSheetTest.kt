@@ -156,12 +156,14 @@ class UsabilityControlSheetTest {
 
     @Test fun managingAGoalIsReachableFromTheDefaultTrajectory() {
         trajectoryWithBothGoals()
+        compose.onNodeWithTag("coach-details").performScrollTo().performClick()
         compose.onNodeWithTag("coach-goal-manage-pullups").performScrollTo().performClick()
         compose.onNodeWithTag("goal-action-delete").assertExists()
     }
 
     @Test fun theRequestedGoalOpensInsteadOfTheHighestPriority() {
         trajectoryWithBothGoals()
+        compose.onNodeWithTag("coach-details").performScrollTo().performClick()
         compose.onNodeWithTag("coach-roadmap-km21").assertExists()
         compose.onNodeWithTag("coach-roadmap-pullups").performScrollTo().performClick()
         compose.waitUntil(20_000) {

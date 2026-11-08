@@ -110,9 +110,9 @@ class CoachCycleJourneyTest {
         val grip=Goal("grip","Grip durable","grip","general_grip",null,"qualité",1.0,null,GoalStatus.ACTIVE,now,now)
         compose.repositoryFixture {model.repo.createGoals(listOf(pull,grip))}
         settled {model.state.value.goals.size==2}
-        compose.onNodeWithText("Exercice · Tractions").performScrollTo().assertExists().performClick()
+        compose.onNodeWithTag("coach-goal-summary-pull").performScrollTo().assertExists().performClick()
         settled {model.state.value.settings.coachGoalIds==setOf("grip")}
-        compose.onNodeWithText("Exercice · Tractions").performClick()
+        compose.onNodeWithTag("coach-goal-summary-pull").performClick()
         settled {model.state.value.settings.coachGoalIds==setOf("pull","grip")}
         compose.activityRule.scenario.recreate()
         settled {vm().state.value.settings.coachGoalIds==setOf("pull","grip")}
@@ -127,7 +127,7 @@ class CoachCycleJourneyTest {
         settled {model.state.value.goals.size==1}
         val heading=compose.onNodeWithText("Coach multisport").fetchSemanticsNode()
         assertTrue(heading.config.contains(SemanticsProperties.Heading))
-        val chip=compose.onNodeWithText("Qualité · Grip durable").fetchSemanticsNode()
+        val chip=compose.onNodeWithTag("coach-goal-summary-grip").fetchSemanticsNode()
         assertEquals("Objectif suivi",chip.config[SemanticsProperties.StateDescription])
     }
     @Test fun AnalysisSourceChoiceSeparatesManualMeasurementsAndShowsObservedGap() {

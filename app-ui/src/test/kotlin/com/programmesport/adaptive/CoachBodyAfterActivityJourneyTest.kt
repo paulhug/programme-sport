@@ -97,6 +97,8 @@ class CoachBodyAfterActivityJourneyTest {
 
         // L3 — le Coach compare les données actuelles à la décision précédente.
         compose.openProductDestination("coach")
+        compose.awaitOrDump("le contrôle Détails du Coach",30_000) {compose.onAllNodesWithTag("coach-details").fetchSemanticsNodes().isNotEmpty()}
+        compose.onNodeWithTag("coach-details").performScrollTo().performClick()
         compose.awaitOrDump("le Coach", 30_000) { texts("Ce qui a changé depuis la dernière décision").isNotEmpty() }
         compose.onNodeWithText("Ce qui a changé depuis la dernière décision").assertExists()
         // L(activity) : une seule activité est nouvelle depuis la décision (celle enregistrée il y a trois jours).
@@ -146,6 +148,8 @@ class CoachBodyAfterActivityJourneyTest {
     fun theBodyAndTheCoachStayReadableAtTwoHundredPercentOnASmallScreen() {
         seedRecordedSession()
         compose.openProductDestination("coach")
+        compose.awaitOrDump("le contrôle Détails du Coach",30_000) {compose.onAllNodesWithTag("coach-details").fetchSemanticsNodes().isNotEmpty()}
+        compose.onNodeWithTag("coach-details").performScrollTo().performClick()
         compose.awaitOrDump("le Coach", 30_000) { texts("Ce qui a changé depuis la dernière décision").isNotEmpty() }
         assertTrue("le Coach doit rester lisible", texts("Ce qui a changé depuis la dernière décision").isNotEmpty())
         compose.onNodeWithTag("nav-health").performClick(); compose.waitForIdle()
