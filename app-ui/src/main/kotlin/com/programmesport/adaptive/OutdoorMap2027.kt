@@ -404,6 +404,7 @@ private fun AttributionText(textFr: String, fullDensity: androidx.compose.ui.uni
     val background = if (dark) Color(0xFF111312).copy(alpha = .85f) else Color(0xFFF4F5F2).copy(alpha = .9f)
     val foreground = if (dark) Color(0xFFC9CDC9) else Color(0xFF4A4F4B)
     val compact=when {
+        "IGN" in textFr && "OpenStreetMap" in textFr -> "© IGN · © OSM"
         "OpenStreetMap" in textFr -> "© OpenStreetMap"
         "IGN" in textFr -> "© IGN · Géoplateforme"
         else -> textFr
@@ -559,7 +560,7 @@ internal fun OutdoorPlanBody2027(mode: RouteMode2027?, onMode: (RouteMode2027) -
 }
 
 /** Un lieu trouvé par la recherche de l'hôte. */
-data class PlaceResult2027(val id: String, val nameFr: String, val detailFr: String?, val distanceFr: String?)
+data class PlaceResult2027(val id: String, val nameFr: String, val detailFr: String?, val distanceFr: String?, val icon: androidx.compose.ui.graphics.vector.ImageVector? = null)
 
 /**
  * La recherche, au-dessus de la carte (plein écran) : le champ en haut, les résultats de l'hôte dessous. Elle se ferme
@@ -583,7 +584,7 @@ internal fun OutdoorSearchOverlay2027(query: String, onQuery: (String) -> Unit, 
                 modifier = Modifier.padding(horizontal = 8.dp).semantics { liveRegion = LiveRegionMode.Polite }) }
             LazyColumn(Modifier.fillMaxWidth().testTag("outdoor-search-results")) {
                 items(results, key = { it.id }) { r ->
-                    ListRow("", r.nameFr, listOfNotNull(r.detailFr, r.distanceFr).joinToString(" · ").ifEmpty { null }, onClick = { onPick(r) })
+                    ListRow("", r.nameFr, listOfNotNull(r.detailFr, r.distanceFr).joinToString(" · ").ifEmpty { null }, icon = r.icon, onClick = { onPick(r) })
                 }
             }
         }

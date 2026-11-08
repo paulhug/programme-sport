@@ -19,7 +19,7 @@ import com.programmesport.experience.outdoor.LongRouteScene
  * Monter et Descendre sont l'alternative au glisser.
  */
 @Composable
-internal fun LongRoutes2027(scene: LongRouteScene, onMoveUp: (String) -> Unit, onMoveDown: (String) -> Unit) {
+internal fun LongRoutes2027(scene: LongRouteScene, onMoveUp: (String) -> Unit, onMoveDown: (String) -> Unit, showReorderControls: Boolean = true) {
     Column(Modifier.fillMaxWidth().testTag("outdoor-long-route"), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         PlanningHeader(scene.headlineFr, scene.detailFr, "outdoor-long-route-title")
         scene.totalFr?.let {
@@ -29,7 +29,7 @@ internal fun LongRoutes2027(scene: LongRouteScene, onMoveUp: (String) -> Unit, o
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(line.titleFr, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.testTag("outdoor-stage-${line.id}"))
                 Text(line.subtitleFr, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                ActionPair(
+                if (showReorderControls) ActionPair(
                     start = {
                         OutlinedButton({ onMoveUp(line.id) }, Modifier.heightIn(min = 48.dp).testTag("outdoor-stage-up-${line.id}"), line.canMoveUp) { Text("Monter") }
                     },

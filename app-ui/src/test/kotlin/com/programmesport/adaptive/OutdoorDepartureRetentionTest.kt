@@ -87,10 +87,103 @@ class OutdoorDepartureRetentionTest {
         val actual = compose.onAllNodes(rows).fetchSemanticsNodes()
         assertTrue("Five real places at most, not ${actual.size} duplicated provider rows", actual.size <= 5)
         compose.onAllNodes(rows and hasText("Guillestre", substring = false)).assertCountEquals(1)
-        compose.onNode(rows and hasText("Guillestre", substring = false)).performClick()
+        val first = actual.minByOrNull { it.boundsInRoot.top }!!
+        assertTrue("The commune leads the real displayed list", first.config[androidx.compose.ui.semantics.SemanticsProperties.Text].any { it.text == "Guillestre" })
+        compose.onNode(rows and hasText("Ceillac", substring = false)).performClick()
         compose.onNodeWithTag("outdoor-sheet").assertDoesNotExist()
+        compose.onNodeWithTag("outdoor-search").performClick()
+        val recent = compose.onAllNodes(rows).fetchSemanticsNodes().minByOrNull { it.boundsInRoot.top }!!
+        assertTrue("The last chosen place leads the next list", recent.config[androidx.compose.ui.semantics.SemanticsProperties.Text].any { it.text == "Ceillac" })
+        compose.onNodeWithTag("outdoor-search-close").performClick()
         assertTrue(controller!!.state.value.routes.isEmpty())
         assertTrue(urls.none { it.contains("itineraire") })
+    }
+
+    @Test fun simpleItineraryCanBeEnteredReversedEditedAndClearedWithoutMovingTheSheet() {
+        val points = mapOf("RueA" to com.programmesport.GeoPoint(45.0, 6.0),
+            "RueB" to com.programmesport.GeoPoint(45.004, 6.002), "RueC" to com.programmesport.GeoPoint(45.008, 6.004))
+        val requests = mutableListOf<Pair<com.programmesport.GeoPoint, com.programmesport.GeoPoint>>()
+        open(withPlanner = false) { url ->
+            val decoded = java.net.URLDecoder.decode(url, "UTF-8")
+            when {
+                "geocodage" in url -> {
+                    val name = points.keys.first { it in decoded }; val point = points.getValue(name)
+                    """{"status":"OK","results":[{"x":${point.lon},"y":${point.lat},"fulltext":"$name","city":"Ceillac","type":"housenumber","kind":"adresse"}]}"""
+                }
+                "altimetrie" in url -> throw java.io.IOException("SYNTHETIC optional relief absent")
+                else -> {
+                    fun point(key: String): com.programmesport.GeoPoint {
+                        val pair = Regex("[?&]$key=([^&]+)").find(decoded)!!.groupValues[1].split(',').map(String::toDouble)
+                        return com.programmesport.GeoPoint(pair[1], pair[0])
+                    }
+                    val from = point("start"); val to = point("end"); requests += from to to
+                    """{"profile":"pedestrian","distance":${com.programmesport.RouteMath.distance(from,to)},"geometry":{"type":"LineString","coordinates":[[${from.lon},${from.lat}],[${to.lon},${to.lat}]]}}"""
+                }
+            }
+        }
+        compose.onNodeWithTag("outdoor-primary").performClick()
+        fun choose(field: String, name: String) {
+            compose.onNodeWithTag(field).performScrollTo().performTextReplacement(name)
+            val hit = hasClickAction() and hasText(name) and hasAnyAncestor(hasTestTag("outdoor-search-results"))
+            compose.awaitOrDump("real address completion $name") { compose.onAllNodes(hit).fetchSemanticsNodes().isNotEmpty() }
+            compose.onNode(hit).performClick()
+            compose.onNodeWithTag("place-confirm").performScrollTo().performClick()
+        }
+        choose("route-departure-field", "RueA")
+        assertTrue("A departure alone never calculates a route", requests.isEmpty())
+        val panelTop = compose.onNodeWithTag("outdoor-sheet").fetchSemanticsNode().boundsInRoot.top
+        choose("route-arrival-field", "RueB")
+        compose.awaitOrDump("the explicit two-address itinerary is complete") {
+            !controller!!.state.value.loading && controller!!.state.value.selected?.waypoints?.lastOrNull()?.point == points.getValue("RueB")
+        }
+        assertEquals(panelTop.toDouble(), compose.onNodeWithTag("outdoor-sheet").fetchSemanticsNode().boundsInRoot.top.toDouble(), 1.0)
+        compose.onNodeWithTag("route-simple-result").performScrollTo().assertTextContains("km")
+        compose.onNodeWithTag("recording-start").performClick()
+        compose.onNodeWithTag("outing-start").assertExists()
+        assertTrue("Commencer still requires the existing explicit confirmation", controller!!.state.value.selected != null)
+        compose.onNodeWithTag("outing-start-cancel").performScrollTo().performClick()
+        compose.onNodeWithTag("outing-start").assertDoesNotExist()
+        assertEquals(panelTop.toDouble(), compose.onNodeWithTag("outdoor-sheet").fetchSemanticsNode().boundsInRoot.top.toDouble(), 1.0)
+        compose.onNodeWithTag("route-reverse").performScrollTo().performClick()
+        compose.awaitOrDump("the reversed route uses the displayed endpoints") {
+            val route = controller!!.state.value.selected
+            !controller!!.state.value.loading && route != null && route.origin == points.getValue("RueB") && route.waypoints.lastOrNull()?.point == points.getValue("RueA")
+        }
+        compose.onNodeWithContentDescription("Effacer arrivée").performScrollTo().performClick()
+        compose.awaitOrDump("the unsaved itinerary clears with one gesture") { controller!!.state.value.selected == null }
+        compose.onNodeWithText("Supprimer ce parcours enregistré ?").assertDoesNotExist()
+        choose("route-arrival-field", "RueA")
+        compose.awaitOrDump("the arrival can be entered again") { !controller!!.state.value.loading && controller!!.state.value.selected != null }
+        compose.onNodeWithText("+ Ajouter une étape").performScrollTo().performClick()
+        compose.onNodeWithTag("outdoor-search-field").performTextReplacement("RueC")
+        val stage = hasClickAction() and hasText("RueC") and hasAnyAncestor(hasTestTag("outdoor-search-results"))
+        compose.awaitOrDump("the intermediate address is received") { compose.onAllNodes(stage).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNode(stage).performClick()
+        compose.onNodeWithTag("place-confirm").performScrollTo().performClick()
+        compose.awaitOrDump("the intermediate stage precedes the retained arrival") {
+            !controller!!.state.value.loading && controller!!.state.value.selected?.waypoints?.map { it.point } == listOf(points.getValue("RueC"), points.getValue("RueA"))
+        }
+        compose.onAllNodesWithText("Monter").assertCountEquals(0)
+        compose.onAllNodesWithText("Descendre").assertCountEquals(0)
+        compose.onNodeWithContentDescription("Supprimer l’étape 1").performScrollTo().performClick()
+        compose.awaitOrDump("removing a stage retains the actual arrival") {
+            !controller!!.state.value.loading && controller!!.state.value.selected?.waypoints?.map { it.point } == listOf(points.getValue("RueA"))
+        }
+        val retained = controller!!.state.value.selected!!
+        compose.onNodeWithTag("outdoor-save").performClick()
+        compose.awaitOrDump("the real route is saved") { runBlocking(Dispatchers.IO) { app.repo.route(retained.id) } != null }
+        compose.onNodeWithContentDescription("Effacer arrivée").performScrollTo().performClick()
+        compose.onNodeWithText("Supprimer ce parcours enregistré ?").assertExists()
+        assertEquals(retained, controller!!.state.value.selected)
+        compose.onNodeWithText("Annuler").performClick()
+        assertEquals(retained, controller!!.state.value.selected)
+        compose.onNodeWithContentDescription("Effacer arrivée").performScrollTo().performClick()
+        compose.onNodeWithText("Supprimer", substring = false).performClick()
+        compose.awaitOrDump("one confirmation clears the saved itinerary") {
+            controller!!.state.value.selected == null && runBlocking(Dispatchers.IO) { app.repo.route(retained.id) } == null
+        }
+        assertEquals("", compose.onNodeWithTag("route-arrival-field").performScrollTo().fetchSemanticsNode().config[androidx.compose.ui.semantics.SemanticsProperties.EditableText].text)
+        assertTrue(runBlocking(Dispatchers.IO) { app.repo.current() }.none { it.kind in setOf("activity", "session") })
     }
 
     @Test fun confirmedAddressStaysVisibleAndTheLoopRequestUsesIt() {

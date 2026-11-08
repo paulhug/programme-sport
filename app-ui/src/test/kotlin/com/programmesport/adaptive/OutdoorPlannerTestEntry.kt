@@ -10,4 +10,9 @@ internal fun openOutdoorPlannerForTest(rule: ComposeContentTestRule) {
     else if (rule.onAllNodesWithTag("outdoor-primary").fetchSemanticsNodes().isNotEmpty())
         rule.onNodeWithTag("outdoor-primary").performClick()
     else rule.onNodeWithTag("outdoor-sheet-handle").performClick()
+    // These existing journeys exercise the retained advanced form, not the new A → B default.
+    if (rule.onAllNodesWithText("Préparer un parcours").fetchSemanticsNodes().isEmpty()) {
+        rule.onNodeWithContentDescription("Plus d’options d’itinéraire").performClick()
+        rule.onNodeWithText("Circuit ou aller-retour").performClick()
+    }
 }

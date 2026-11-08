@@ -97,7 +97,13 @@ internal fun RouteWaypointsEditor(shape:String,stops:List<RouteWaypoint>,startLa
                 Surface(shape=RoundedCornerShape(22.dp),color=MaterialTheme.colorScheme.surface,shadowElevation=if(drag!=0f)6.dp else 0.dp,modifier=Modifier.fillMaxWidth().graphicsLayer {translationY=drag}.zIndex(if(drag!=0f)1f else 0f).testTag("waypoint-${stop.id}").onGloballyPositioned {centers[stop.id]=it.positionInRoot().y+it.size.height/2f}) {
                     Column(Modifier.padding(12.dp)) {
                         Row(Modifier.fillMaxWidth()) {
-                            Text("↕",Modifier.padding(12.dp).semantics { contentDescription="Maintenir puis glisser l’étape ${index+1}" }
+                            Text("↕",Modifier.padding(12.dp).semantics {
+                                    contentDescription="Maintenir puis glisser l’étape ${index+1}"
+                                    customActions=listOfNotNull(
+                                        if(index>0) CustomAccessibilityAction("Déplacer avant") {move(stop.id,-1);true} else null,
+                                        if(index<stops.lastIndex) CustomAccessibilityAction("Déplacer après") {move(stop.id,1);true} else null,
+                                    )
+                                }
                                 .pointerInput(stop.id,stops) {
                                     detectDragGesturesAfterLongPress(onDragStart={drag=0f;dragCenters=centers.toMap();dragStart=dragCenters[stop.id] ?: 0f;if(haptics)feedback.performHapticFeedback(HapticFeedbackType.LongPress)},onDragCancel={drag=0f},
                                         onDragEnd={
@@ -111,8 +117,6 @@ internal fun RouteWaypointsEditor(shape:String,stops:List<RouteWaypoint>,startLa
                         }
                         FlowRow {
                             if(onEdit!=null) TextButton({onEdit(stop.id)},modifier=Modifier.semantics { contentDescription="Modifier l’étape ${index+1}" }) { Text("Modifier") }
-                            TextButton({move(stop.id,-1)},enabled=index>0,modifier=Modifier.semantics { contentDescription="Monter l’étape ${index+1}" }) { Text("Monter") }
-                            TextButton({move(stop.id,1)},enabled=index<stops.lastIndex,modifier=Modifier.semantics { contentDescription="Descendre l’étape ${index+1}" }) { Text("Descendre") }
                             TextButton({onStops(RouteWaypointEdits.remove(stops,stop.id).after)},modifier=Modifier.semantics { contentDescription="Supprimer l’étape ${index+1}" }) { Text("Retirer") }
                         }
                         if(shape!="POINT_TO_POINT") TextButton({onAdd(index+1,false)}) { Text("Insérer après l’étape ${index+1}") }
@@ -125,11 +129,11 @@ internal fun RouteWaypointsEditor(shape:String,stops:List<RouteWaypoint>,startLa
             }
             if(onUndo!=null) TextButton(onUndo,Modifier.testTag("route-undo-waypoints")) { Text("Annuler la dernière modification") }
             if(onReverse!=null && stops.isNotEmpty()) TextButton(onReverse,Modifier.testTag("route-reverse")) { Text("Inverser départ et arrivée") }
-            if(shape=="POINT_TO_POINT" && stops.size>1) Text("Plusieurs étapes sont conservées. Choisis Trek, ou retire les étapes intermédiaires pour A → B.")
-            if(shape=="CIRCUIT")Text("Retour au départ après la dernière étape. Pour un autre retour, ajoutez ses étapes dans l’ordre voulu.")
+            if(shape=="POINT_TO_POINT" && stops.size>1) Text("Plusieurs étapes sont conservées. Choisis le mode multiétapes ou retire les étapes intermédiaires pour A → B.")
+            if(shape=="CIRCUIT")Text("Retour au départ après la dernière étape. Pour un autre retour, ajoute ses étapes dans l’ordre voulu.")
             if(shape=="OUT_AND_BACK")Text("Retour par les mêmes étapes dans l’ordre inverse. Un demi-tour à la destination est volontaire.")
             if(shape=="ORDERED")Text("La dernière étape est l’arrivée. Chaque tronçon est contrôlé séparément.")
-            if(stops.size>1) Text("Maintenez ↕ pour déplacer une étape, ou utilisez Monter / Descendre.",style=MaterialTheme.typography.bodySmall)
+            if(stops.size>1) Text("Maintiens ↕ pour déplacer une étape.",style=MaterialTheme.typography.bodySmall)
         }
     }
 }

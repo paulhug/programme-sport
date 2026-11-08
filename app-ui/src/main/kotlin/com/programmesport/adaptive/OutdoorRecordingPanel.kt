@@ -42,6 +42,7 @@ internal fun OutdoorRecordingPanel(runtime:OutdoorRecordingRuntime,route:Running
     following: Boolean = false,
     compactOuting: Boolean = false,
     showEntry: Boolean = true,
+    showDetails: Boolean = true,
     onRecordStarted: (() -> Unit)? = null,
     startRequest: Long = 0L,
     onStartRequestConsumed: () -> Unit = {},
@@ -301,7 +302,7 @@ internal fun OutdoorRecordingPanel(runtime:OutdoorRecordingRuntime,route:Running
         // One release only, including cancellation before the owning scope could launch.
         task.invokeOnCompletion {runtime.endDiscard(id)}
     }
-    Card(Modifier.fillMaxWidth().testTag("outdoor-recording-panel")) {
+    if (showDetails) Card(Modifier.fillMaxWidth().testTag("outdoor-recording-panel")) {
         Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
             if(deleting) Text(if(discardProgress?.slow==true) "Suppression… L’arrêt prend plus de temps." else "Suppression…",
                 Modifier.testTag("recording-delete-progress"))
