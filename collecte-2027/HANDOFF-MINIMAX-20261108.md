@@ -2,7 +2,9 @@
 
 Branche exclusive : `minimax/editorial-citations-5000-20261108`
 Base : `paulhug/programme-sport`, `claude/v1-tutoiement-20261108` (SHA `459ffc985761d785d5f8c2e920a87d899103316e`)
-**SHA final de la branche : `3638a4e6223ac41f9554faba8c6e0dd1269c38a1`**
+**SHA de publication : `d3a9b8cac3bde90553456489ef25d3eb1c84b693`**
+(le commit qui porte ce document est le suivant : lire la tête de branche avec
+`list_commits --sha minimax/editorial-citations-5000-20261108 --perPage 1`).
 Vérification : 163 fichiers sur la branche, 0 manquant, 0 en trop, **163/163 empreintes
 blob identiques aux fichiers locaux** (`tools/verify_publication.py`).
 
