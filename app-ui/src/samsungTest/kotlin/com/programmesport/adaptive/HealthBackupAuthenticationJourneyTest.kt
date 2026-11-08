@@ -112,6 +112,10 @@ class HealthBackupAuthenticationJourneyTest {
             target.reopen()
             assertEquals(record,target.data.history(record.key).single().raw)
             compose.onNodeWithText("Dernière restauration validée",substring=true).performScrollTo().assertIsDisplayed()
+            val syntheticExport=System.getenv("PS_HEALTH_SYNTHETIC_EXPORT")
+            if(syntheticExport=="/tmp/ProgrammeSport-SYNTHETIC-HEALTH-v1.pshealth") {
+                archive.copyTo(File(syntheticExport),overwrite=false)
+            }
         } finally { archive.delete();spool.delete();source.helper.close();target.helper.close() }
     }
 }
