@@ -5,6 +5,8 @@ package com.programmesport.adaptive
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
@@ -42,6 +44,9 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.programmesport.anatomy.AnatomyTaxonomy
+import com.programmesport.anatomy.BodySide
+import com.programmesport.anatomy.BodySite
 import com.programmesport.anatomy.Highlight
 import com.programmesport.anatomy.HighlightRole
 import com.programmesport.anatomy.StructureId
@@ -67,12 +72,13 @@ import kotlinx.coroutines.launch
 internal val LocalOpenDigitalBody = staticCompositionLocalOf<(() -> Unit)?> { null }
 
 private data class BodyJournalStart(val day: LocalDate?)
+private data class BodyTouchContext(val taxonomy: AnatomyTaxonomy?, val layer: BodyLayer, val window: BodyWindow)
 
 /** Emitted by the actual drawing pass, before the deferred content is composed. */
 internal data class BodyFirstImage(val region: String?, val frame: BodyImageFrame, val detailsComposed: Boolean)
 
 private data class BodyFigureResult(val figure: NativeDrawOps?, val raster: BodyFigureRaster?,
-    val selections: Map<String, BodySelectionOverlay> = emptyMap())
+    val selections: Map<String, BodySelectionOverlay> = emptyMap(), val touches: BodyFigureTouches? = null)
 
 private val Ink = Color(0xFF0C0810)
 private val Ember = Color(0xFFFF5A3F)
@@ -130,6 +136,9 @@ internal fun DigitalBody2027(world: SelfWorld?, region: String?, openRegion: (St
     val viewportBookmark = rememberSaveable(layerName, spanName, untilDay, compare, voyageUnitName, voyageKey, region) {
         mutableStateOf(listOf(0, 0))
     }
+    // Keep the visual gesture through the host's brief null-world minute refresh.
+    var touchedSite by remember { mutableStateOf<BodySite?>(null) }
+    var touchContext by remember { mutableStateOf<BodyTouchContext?>(null) }
     if (world == null) {
         Box(Modifier.fillMaxWidth().padding(contentPadding).padding(32.dp), contentAlignment = Alignment.Center) { Text("Lecture du corps…", Modifier.testTag("digital-body-loading")) }
         return
@@ -140,6 +149,7 @@ internal fun DigitalBody2027(world: SelfWorld?, region: String?, openRegion: (St
     }) }
     val layer = BodyLayer.valueOf(layerName); val span = BodySpan.valueOf(spanName)
     if (layer == BodyLayer.DEMANDS) {
+        LaunchedEffect(Unit) { touchedSite = null; touchContext = null }
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(contentPadding).testTag("digital-body"), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 BodyLayer.entries.forEach { item -> FilterChip(item == layer, { layerName = item.name }, { Text(item.labelFr) }, Modifier.heightIn(min = 48.dp).testTag("body-layer-${item.name}")) }
@@ -181,6 +191,14 @@ internal fun DigitalBody2027(world: SelfWorld?, region: String?, openRegion: (St
             untilDay?.let { u -> span.days?.let { d -> val until = LocalDate.parse(u); BodyWindow(span, until, until.minusDays(d)) } } ?: base
         }
     }
+    // The canonical history remains region-based; only this transient visual gesture carries a side.
+    val currentTouchContext = BodyTouchContext(world.anatomy?.taxonomy, layer, window)
+    LaunchedEffect(currentTouchContext, region) {
+        if (touchContext != currentTouchContext || touchedSite?.structure?.value != region) touchedSite = null
+        touchContext = currentTouchContext
+    }
+    val selectedSite = touchedSite?.takeIf { touchContext == currentTouchContext && it.structure.value == region }
+    val selectedSide = selectedSite?.side
     var readingState by remember(world, layer, window, compare) { mutableStateOf<BodySceneState>(BodySceneState.Reading) }
     LaunchedEffect(world, layer, window, compare, windowReady, periodError) {
         if (periodError != null) {
@@ -208,28 +226,33 @@ internal fun DigitalBody2027(world: SelfWorld?, region: String?, openRegion: (St
     val scene = (reading as? BodySceneState.Read)?.scene
     var figureSize by remember { mutableStateOf(IntSize.Zero) }
     val rasterSize = figureSize
-    fun preparePicture(selection: String?): BodyFigureResult? =
+    fun preparePicture(selection: String?, side: BodySide? = null): BodyFigureResult? =
         scene?.takeIf { rasterSize.width > 0 && rasterSize.height > 0 }?.let { s ->
             val role = when (s.layer) { BodyLayer.PAIN -> HighlightRole.SYMPTOM_ACTIVE; BodyLayer.LOADS -> HighlightRole.STABILIZER; else -> null }
             val highs = s.highlights.map { (id, v) -> Highlight(StructureId(id), role = if (s.layer == BodyLayer.PAIN && v < .5f) HighlightRole.SYMPTOM_HISTORY else role ?: when { v >= .6f -> HighlightRole.PRIMARY; v >= .3f -> HighlightRole.SECONDARY; else -> HighlightRole.STABILIZER }, intensity = v.coerceIn(.15f, 1f)) } +
                 selection?.let { r -> world.anatomy?.taxonomy?.let { t -> runCatching { t.structuresIn(StructureId(r)) }.getOrDefault(emptyList()) }.orEmpty()
-                    .filter { it.id.value.startsWith("muscle:") }.map { Highlight(it.id, role = HighlightRole.SELECTED, intensity = 1f) } }.orEmpty()
+                    .filter { it.id.value.startsWith("muscle:") }.map { Highlight(it.id, sides = side?.takeIf { it != BodySide.MIDLINE }?.let { setOf(it) }.orEmpty(), role = HighlightRole.SELECTED, intensity = 1f) } }.orEmpty()
             val prepared = prepareFigure(highs)
             val picture = prepared?.let {
                 try { rasterBodyFigure(it, rasterSize.width, rasterSize.height) }
                 catch (cancelled: CancellationException) { throw cancelled }
                 catch (_: Exception) { null } // Keep the compiled figure available for sharing, as before.
             }
-            BodyFigureResult(prepared, picture, if (selection == null && prepared != null)
-                world.anatomy?.taxonomy?.let { compileBodySelectionOverlays(it, prepared.viewBox) }.orEmpty() else emptyMap())
+            val taxonomy = world.anatomy?.taxonomy?.takeIf { selection == null && prepared != null }
+            val selections = taxonomy?.let { compileBodySelectionOverlays(it, requireNotNull(prepared).viewBox) }.orEmpty()
+            BodyFigureResult(prepared, picture, selections,
+                taxonomy?.let { BodyFigureTouches.compile(it, requireNotNull(prepared).viewBox, selections) })
         }
     // The exact unselected scene is always prepared, including when navigation restores an
     // open region. Its immutable raster never contains the previously selected highlight.
     val baseFigureState = computed(world, scene, prepareFigure, rasterSize) { preparePicture(null) }
     val readyFigure = baseFigureState.value
     val figureState = if (region == null || readyFigure == null) baseFigureState else
-        computed(world, scene, region, prepareFigure, rasterSize) { preparePicture(region) }
-    val immediateSelection = region?.let { readyFigure?.selections?.get(it) }
+        computed(world, scene, region, selectedSide, prepareFigure, rasterSize) { preparePicture(region, selectedSide) }
+    val immediateSelection = region?.let { id ->
+        selectedSite?.takeIf { it.structure.value == id }?.let { readyFigure?.touches?.selection(it) }
+            ?: readyFigure?.selections?.get(id)
+    }
         // A skin/zone selection is absent from the muscle renderer, even when it finishes.
         ?.takeIf { figureState.value == null || it.regionSurface }?.figure
     val displayedFigure: Computed<BodyFigureResult?> = if (figureState.value == null && readyFigure != null && (region == null || immediateSelection != null))
@@ -296,7 +319,11 @@ internal fun DigitalBody2027(world: SelfWorld?, region: String?, openRegion: (St
                             modifier = Modifier.testTag("body-region-first-title"))
                         selectedReading?.let { Text(it.valueFr, color = Color.White, modifier = Modifier.testTag("body-region-first-value")) }
                     }
-                    BodyFigureView(displayedFigure, reading, scene, layer, window, selectionOverlay = immediateSelection, onSizeChanged = { figureSize = it },
+                    BodyFigureView(displayedFigure, reading, scene, layer, window, selectionOverlay = immediateSelection, touches = readyFigure?.touches, onTouch = { site ->
+                        touchContext = currentTouchContext
+                        touchedSite = site
+                        openRegion(site.structure.value)
+                    }, onSizeChanged = { figureSize = it },
                         detailsComposed = details, onPrepared = { imagePrepared = true }, onDrawn = { frame ->
                         if (!imageWitnessed && (s != null || reading is BodySceneState.Failed)) {
                             val image = BodyFirstImage(region, frame, frame.detailsComposedAtDraw)
@@ -395,7 +422,7 @@ internal fun DigitalBody2027(world: SelfWorld?, region: String?, openRegion: (St
         if (details && windowReady && s != null) {
             items(s.readings.take(12), key = { "reading:${it.id}" }) { r ->
                 Box(Modifier.graphicsLayer { alpha = detailsOpacity.value }) {
-                    RegionRow(r, layer, r.id == region) { openRegion(r.id) }
+                    RegionRow(r, layer, r.id == region) { touchedSite = null; openRegion(r.id) }
                 }
             }
             if (!emptyJournal) item(key = "thread") { TextButton({ act(AskAction.OpenTimeline(window.from)) }, modifier = Modifier.graphicsLayer { alpha = detailsOpacity.value }.testTag("body-open-thread")) { Text("Voir cette période dans le Fil") } }
@@ -413,10 +440,11 @@ internal fun DigitalBody2027(world: SelfWorld?, region: String?, openRegion: (St
 @Composable
 private fun BodyFigureView(figureState: Computed<BodyFigureResult?>, reading: BodySceneState,
     scene: BodyLayerScene?, layer: BodyLayer, window: BodyWindow,
-    selectionOverlay: NativeDrawOps?,
+    selectionOverlay: NativeDrawOps?, touches: BodyFigureTouches?, onTouch: (BodySite) -> Unit,
     onSizeChanged: (IntSize) -> Unit, detailsComposed: Boolean, onPrepared: () -> Unit, onDrawn: (BodyImageFrame) -> Unit) {
     val figure = figureState.value?.figure
     val picture = figureState.value?.raster
+    val currentTouch by rememberUpdatedState(onTouch)
     val staleFigure = scene?.let { it.layer != layer || it.window != window } ?: false
     val hasSilhouette = figure != null && picture != null && !staleFigure
     val terminal = reading is BodySceneState.Failed || reading is BodySceneState.Read &&
@@ -431,7 +459,12 @@ private fun BodyFigureView(figureState: Computed<BodyFigureResult?>, reading: Bo
         val stale = scene?.let { it.layer != layer || it.window != window } ?: false
         if (stale) Text("Lecture…", style = MaterialTheme.typography.labelLarge, color = Color.White.copy(alpha = .8f),
             modifier = Modifier.align(Alignment.TopEnd).testTag("digital-body-reading"))
-        if (ops != null && picture != null) Canvas(Modifier.fillMaxSize().testTag("body-silhouette").then(if (stale) Modifier.graphicsLayer { alpha = .35f } else Modifier)) {
+        if (ops != null && picture != null) Canvas(Modifier.fillMaxSize().testTag("body-silhouette")
+            .pointerInput(touches, hasSilhouette) {
+                if (hasSilhouette && touches != null) detectTapGestures { point ->
+                    touches.hit(point.x, point.y, size.width.toFloat(), size.height.toFloat())?.let(currentTouch)
+                }
+            }.then(if (stale) Modifier.graphicsLayer { alpha = .35f } else Modifier)) {
             val drawStarted = System.nanoTime()
             drawIntoCanvas { canvas ->
                 val bitmap = picture.bitmap
