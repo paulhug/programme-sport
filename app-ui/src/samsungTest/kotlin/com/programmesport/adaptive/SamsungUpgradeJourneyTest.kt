@@ -3,6 +3,7 @@ package com.programmesport.adaptive
 import android.content.Context
 import android.graphics.Bitmap
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.semantics.SemanticsActions
 import java.io.File
 import androidx.compose.ui.test.*
 import androidx.test.core.app.ActivityScenario.launch as launchActivityScenario
@@ -109,8 +110,12 @@ class SamsungUpgradeJourneyTest {
     private fun click(text:String)=compose.onNodeWithText(text).performScrollTo().performClick()
     private fun navigate() {
         compose.awaitOrDump("Today 2027 ready",20000) { compose.todaySurfaceNodes().fetchSemanticsNodes().isNotEmpty() };compose.openProductDestination("sync")
-        click("Réglages avancés")
-        click("Samsung Health")
+        // The hub's local projection can move this row while its IO completes.
+        compose.onNodeWithText("Réglages avancés").performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
+        compose.awaitOrDump("Samsung Health source card is composed",20000) {
+            compose.onAllNodesWithTag("source-samsung_direct").fetchSemanticsNodes().size==1
+        }
+        compose.onNodeWithTag("source-samsung_direct").performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
     }
     private fun open() {
         navigate()

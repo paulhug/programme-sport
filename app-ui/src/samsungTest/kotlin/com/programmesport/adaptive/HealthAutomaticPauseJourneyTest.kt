@@ -239,6 +239,10 @@ class HealthAutomaticPauseJourneyTest {
         var samsungResumes=0
         fun exists(text:String)=compose.onAllNodesWithText(text,substring=true).fetchSemanticsNodes().isNotEmpty()
         fun off()=runCatching {compose.onNodeWithTag("health-sync-auto").assertIsOff();true}.getOrDefault(false)
+        // This journey verifies the real switch callback. Display facts may finish
+        // during scrolling and move its bounds before a coordinate-based tap.
+        fun toggleAutomatic()=compose.onNodeWithTag("health-sync-auto")
+            .performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
         fun await(label:String,condition:()->Boolean)=compose.awaitOrDump(label,20000,condition)
         fun show(target:String) {compose.runOnIdle {page=target;mount++};compose.waitForIdle()}
         try {
@@ -261,7 +265,7 @@ class HealthAutomaticPauseJourneyTest {
             }
             if(failPauseOnce) {
                 compose.runOnIdle {vm.message.value=null}
-                compose.onNodeWithTag("health-sync-auto").performScrollTo().performClick()
+                toggleAutomatic()
                 await("the one-shot SQL pause failure is reported") {
                     failedWrites.get()==1 && vm.message.value?.contains("la mise en pause Santé")==true
                 }
@@ -272,7 +276,7 @@ class HealthAutomaticPauseJourneyTest {
                 // not an automatic restart of the reader after the failed attempt.
                 compose.onNodeWithTag("health-sync-auto").assertIsOn()
             }
-            compose.onNodeWithTag("health-sync-auto").performScrollTo().performClick()
+            toggleAutomatic()
             await("pause has completed in the actual hub") {!vm.healthAuto.preferences.load().config.enabled && off()}
             assertEquals("Pause preserves the existing background choice",background,vm.healthAuto.preferences.load().config.background)
             assertTrue(healthOpeningFacts(data).channels.isEmpty())
@@ -286,7 +290,7 @@ class HealthAutomaticPauseJourneyTest {
             assertEquals(0,hcReads.get());assertTrue(data.pendingImports(HealthImportSource.HEALTH_CONNECT).isEmpty())
             show("hub");await("pause persists until explicit resume",::off)
             assertEquals(0,samsungReads.get());assertEquals(0,hcReads.get())
-            compose.onNodeWithTag("health-sync-auto").performScrollTo().performClick()
+            toggleAutomatic()
             await("explicit resume follows the existing Samsung branch") {samsungResumes==1 && exists("Import Samsung en pause")}
             // Public invariant: resume recovers BOTH exact selections, wherever they
             // were stored during the pause. Active-key retention is not prescribed.
