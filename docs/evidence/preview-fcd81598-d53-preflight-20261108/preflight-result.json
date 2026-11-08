@@ -1,0 +1,17 @@
+{
+  "source": "fcd8159878bd6d65fa31a23efea317c04be87ec1",
+  "apk_sha256": "af608923bf186237589b1bef7fced34858ab86bb5c070b58195e1e79de8d8e90",
+  "certificate_sha256": "df0def04a5dc26aa71382b314f60616964ee7f9a99f2d58a799b13f6e0b4f74f",
+  "avd": "D20_D53_API35_FB68_20261105",
+  "android_api": 35,
+  "upgrade_from_source": "eaa99df1581ff53c330272ed6ce73743764cc882",
+  "uid_preserved": true,
+  "first_installation_preserved": true,
+  "synthetic_export_preserved": true,
+  "fixture_pin_preserved": true,
+  "home_rendered": true,
+  "public_map_rendered": true,
+  "phone_touched": false,
+  "data_cleared": false,
+  "new_backup_created": false
+}
