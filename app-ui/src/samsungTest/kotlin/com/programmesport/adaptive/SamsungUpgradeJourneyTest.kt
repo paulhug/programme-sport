@@ -7,7 +7,7 @@ import androidx.compose.ui.semantics.SemanticsActions
 import java.io.File
 import androidx.compose.ui.test.*
 import androidx.test.core.app.ActivityScenario.launch as launchActivityScenario
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
 import com.programmesport.healtharchive.*
