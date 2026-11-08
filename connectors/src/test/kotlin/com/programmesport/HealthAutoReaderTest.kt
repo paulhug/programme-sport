@@ -240,6 +240,35 @@ class HealthAutoReaderTest {
     }
 
     @Test
+    fun explicitForegroundReadWorksWithAutomaticOffWithoutEnablingScheduledReads() = runBlocking {
+        val g = Gateway()
+        val disabled = config().copy(
+            config = HealthAutoConfig(false, false, setOf(category)),
+            status = HealthAutoStatus.DISABLED,
+        )
+        val a = AutoStore(disabled)
+        val p = Pending()
+        val r = reader(g, a, p)
+
+        // SyncHub READ_NOW -> controller.readNow() uses this exact foreground/force call.
+        assertEquals(HealthAutoResult.DONE, r.run(disabled.generation, false, now, "UTC", force = true))
+        assertEquals(1, g.reads)
+        assertEquals(listOf(record), p.value.state.records)
+        assertEquals(disabled.config, a.value.config)
+        assertEquals(disabled.generation, a.value.generation)
+        assertFalse(a.value.config.enabled)
+        assertFalse(a.value.config.background)
+        assertEquals(now, a.value.lastSuccess)
+        val staged = p.value
+
+        assertEquals(HealthAutoResult.DISABLED, r.run(disabled.generation, true, now, "UTC", force = true))
+        assertEquals(HealthAutoResult.DISABLED, r.run(disabled.generation, false, now, "UTC"))
+        assertEquals(HealthAutoResult.DISABLED, r.run("retired-generation", false, now, "UTC", force = true))
+        assertEquals(1, g.reads)
+        assertEquals(staged, p.value)
+    }
+
+    @Test
     fun backgroundNeedsBothSeparateConsentsAndEveryChosenCategory() = runBlocking {
         for (access in
             listOf(
