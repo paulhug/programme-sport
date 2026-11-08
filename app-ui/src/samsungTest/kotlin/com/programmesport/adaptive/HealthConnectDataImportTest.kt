@@ -497,6 +497,26 @@ class HealthConnectDataImportTest {
         db.reopen();assertEquals(raw().fields,db.data.current(t,t.plusSeconds(3600)).records.single().raw.fields)
         assertEquals(1,db.data.review(run.id).newRecords);db.helper.close()
     }
+    @Test fun sourceExceptionClassSurvivesReopenWithoutItsPrivateMessageOrCause()=runBlocking {
+        val db=SyntheticHealthDatabase()
+        val marker="SYNTHETIC_PRIVATE_SDK_MESSAGE_73451"
+        val fake=Fake(emptyList()).apply {readFailure=IllegalArgumentException(marker)}
+        try {
+            val importer=HealthConnectDataImport(db.data,fake)
+            val initial=importer.begin(choice())
+            val failed=importer.collect(initial.id)
+            assertEquals(0,failed.pages)
+            assertEquals(HealthImportStatus.REVIEW,failed.status)
+            db.reopen()
+            val stored=requireNotNull(db.data.run(initial.id))
+            val faults=stored.tasks.mapNotNull {it.diagnostic?.fault}
+            assertTrue(faults.isNotEmpty())
+            assertTrue(faults.all {it.code==HealthImportCode.HEALTH_CONNECT_SOURCE_ERROR &&
+                it.stage==HealthImportStage.SDK_READ && it.exceptionClass==HealthExceptionClass.ILLEGAL_ARGUMENT})
+            assertFalse(Json.encodeToString(HealthImportRun.serializer(),stored).contains(marker))
+            assertNull(db.data.healthConnectCheckpoint("DistanceRecord"))
+        } finally {db.helper.close()}
+    }
     @Test fun interruptedImportReopensAndResumesAtChangesWithoutRepeatingSnapshot()=runBlocking {
         val db=SyntheticHealthDatabase();val fake=Fake(listOf(raw()));fake.failChanges=true
         val importer=HealthConnectDataImport(db.data,fake);val run=importer.begin(choice())

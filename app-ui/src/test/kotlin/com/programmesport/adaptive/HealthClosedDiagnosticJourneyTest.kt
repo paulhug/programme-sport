@@ -61,4 +61,20 @@ class HealthClosedDiagnosticJourneyTest {
         compose.onAllNodesWithText("2026-01-01",substring=true).assertCountEquals(0)
     }
 
+    @Test fun aPersistedClosedExceptionClassIsVisibleWithoutAnyFreeExceptionText() {
+        val task=failed("DistanceRecord",HealthImportStage.SDK_READ).let {original ->
+            val diagnostic=requireNotNull(original.diagnostic)
+            original.copy(diagnostic=diagnostic.copy(fault=requireNotNull(diagnostic.fault).copy(exceptionClass=HealthExceptionClass.ILLEGAL_ARGUMENT)))
+        }
+        val run=HealthImportRun("PRIVATE-CLASS-73451",buildJsonObject {put("hcChoice",buildJsonObject {})},listOf(task),
+            "2026-01-01T01:23:45Z",status=HealthImportStatus.REVIEW,source=HealthImportSource.HEALTH_CONNECT)
+        compose.setContent {MaterialTheme {Page("SYNTHETIC diagnostic","Import fermé") {
+            HealthImportDiagnosticContent(run) {"Distance"}
+        }}}
+        compose.onNodeWithText("java.lang.IllegalArgumentException",substring=true).assertExists()
+        compose.onAllNodesWithText(privateText,substring=true).assertCountEquals(0)
+        compose.onAllNodesWithText("73451",substring=true).assertCountEquals(0)
+        compose.onAllNodesWithText("2026-01-01",substring=true).assertCountEquals(0)
+    }
+
 }

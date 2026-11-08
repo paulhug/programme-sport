@@ -618,6 +618,7 @@ internal fun healthConnectPageProvenance(run: HealthImportRun?, batch: ArchiveBa
         }
         TextButton(onClick={diagnostic=!diagnostic}) { Text(if(diagnostic)"Masquer le détail des imports" else "Voir le détail des imports") }
         if(diagnostic) {
+            HealthClosedImportDiagnostics(imports,::hcLabel)
             Text("Imports Health Connect parmi les 100 derniers imports locaux. Les pages sont conservées pour audit, même après confirmation.")
             imports.forEach { saved->if(saved.pages>0 && saved.status!=HealthImportStatus.CANCELLED)TextButton(onClick={inspectedId=saved.id;inspectedPage=0;inspectedRecord=-1}) { Text("Sources de l’import · ${saved.startedAt} · ${saved.records} enregistrements") } }
         }

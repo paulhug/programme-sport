@@ -58,10 +58,11 @@ internal fun samsungTaskContext(task: HealthImportTask,label: (String)->String):
 
 /** Local, protected screen. Only validated task context and the closed diagnostic vocabulary. */
 @Composable internal fun HealthImportDiagnosticPanel(run: HealthImportRun,familyLabel: (String)->String) {
-    if(HealthImportIdentity.source(run)!=HealthImportSource.SAMSUNG_DIRECT)return
+    val source=HealthImportIdentity.source(run)
+    if(source !in setOf(HealthImportSource.SAMSUNG_DIRECT,HealthImportSource.HEALTH_CONNECT))return
     var expanded by rememberSaveable(run.id) { mutableStateOf(false) }
     val failures=run.tasks.count {it.failed}
-    if(run.partial)Text("Import partiel · $failures étape(s) à reprendre.",style=MaterialTheme.typography.bodyMedium)
+    if(source==HealthImportSource.SAMSUNG_DIRECT && run.partial)Text("Import partiel · $failures étape(s) à reprendre.",style=MaterialTheme.typography.bodyMedium)
     TextButton(onClick={expanded=!expanded},modifier=Modifier.testTag("health-import-diagnostic")) {
         Text(if(expanded)"Masquer le détail" else "Détail de cet import${if(run.partial)" partiel" else ""}")
     }
@@ -70,6 +71,10 @@ internal fun samsungTaskContext(task: HealthImportTask,label: (String)->String):
 
 /** Kept behind Sources and diagnostic, including when embedded in pending-import recovery. */
 @Composable internal fun HealthImportDiagnosticContent(run:HealthImportRun,familyLabel:(String)->String) {
+    if(HealthImportIdentity.source(run)==HealthImportSource.HEALTH_CONNECT) {
+        HealthConnectTechnicalFaults(run,familyLabel)
+        return
+    }
     if(HealthImportIdentity.source(run)!=HealthImportSource.SAMSUNG_DIRECT)return
     var page by rememberSaveable(run.id) { mutableIntStateOf(0) }
     Text("Bilan de l’import",style=MaterialTheme.typography.titleMedium)
@@ -108,6 +113,26 @@ internal fun samsungTaskContext(task: HealthImportTask,label: (String)->String):
         }
         if(page>0)TextButton(onClick={page--}) { Text("Étapes précédentes") }
         if((page+1)*20<run.tasks.size)TextButton(onClick={page++}) { Text("Étapes suivantes") }
+}
+
+/** No request context or raw exception is rendered, even for closed imports with no pages. */
+@Composable private fun HealthConnectTechnicalFaults(run:HealthImportRun,familyLabel:(String)->String) {
+    Text("Diagnostic technique Health Connect",style=MaterialTheme.typography.titleMedium)
+    val faults=run.tasks.mapNotNull { task -> task.diagnostic?.fault?.let { fault ->
+        val type=(task.spec["type"] as? JsonPrimitive)?.contentOrNull
+            ?.takeIf {it in AndroidHealthConnectArchiveTransport.types}
+        listOf(type,fault.stage.name,fault.code.name,fault.reason.name,fault.exceptionClass?.className)
+    } }.distinct()
+    if(faults.isEmpty())Text("Aucune cause technique conservée pour cet import.")
+    faults.forEach { row ->
+        Column(Modifier.padding(vertical=8.dp),verticalArrangement=Arrangement.spacedBy(4.dp)) {
+            Text(row[0]?.let(familyLabel) ?: "Famille Health Connect",style=MaterialTheme.typography.titleSmall)
+            Text("Étape : ${row[1]}",style=MaterialTheme.typography.bodySmall)
+            Text("Code : ${row[2]}",style=MaterialTheme.typography.bodySmall)
+            Text("Raison : ${row[3]}",style=MaterialTheme.typography.bodySmall)
+            Text("Exception : ${row[4] ?: "non conservée pour cet ancien import"}",style=MaterialTheme.typography.bodySmall)
+        }
+    }
 }
 
 /** Read-only summary of the actual archive pages; never substitutes the requested end date. */
