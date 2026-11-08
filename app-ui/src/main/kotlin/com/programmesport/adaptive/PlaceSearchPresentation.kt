@@ -29,9 +29,11 @@ internal object PlaceSearchPresentation {
     private fun normalized(text: String) = Normalizer.normalize(text, Normalizer.Form.NFD)
         .replace(Regex("\\p{M}+"), "").lowercase(Locale.ROOT).replace(Regex("[^a-z0-9]+"), " ").trim()
     fun name(place: PlaceResult) = place.label.substringBefore(" — ").substringBefore(',').trim()
-    private fun town(place: PlaceResult) = place.ignType == "municipality" ||
-        place.categories.any { it in setOf("commune", "ville", "village") } || place.kind in setOf("commune", "municipality", "ville", "village")
-    private fun street(place: PlaceResult) = place.ignType in setOf("street", "housenumber") || place.kind in setOf("rue", "street", "adresse")
+    private val TOWNS = setOf("commune", "municipality", "ville", "city", "town", "village")
+    private fun town(place: PlaceResult) = place.ignType?.lowercase(Locale.ROOT) in TOWNS ||
+        place.categories.any { it.lowercase(Locale.ROOT) in TOWNS } || place.kind?.lowercase(Locale.ROOT) in TOWNS
+    private fun street(place: PlaceResult) = place.ignType?.lowercase(Locale.ROOT) in setOf("street", "housenumber") ||
+        place.kind?.lowercase(Locale.ROOT) in setOf("rue", "street", "adresse")
     fun icon(place: PlaceResult): ImageVector = when {
         town(place) -> PlaceTypeIcons.Town
         street(place) -> PlaceTypeIcons.Street

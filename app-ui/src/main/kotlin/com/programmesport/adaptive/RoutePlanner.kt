@@ -1613,9 +1613,9 @@ internal fun RoutePlannerScreen(
                         }
                     },
                     body={when (advancedSection) { null -> SimplePlannerBody(); "Circuit ou aller-retour" -> PlannerBody(); else -> OverflowBody() }},
-                    actions={if (advancedSection == null) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Button({ enterOuting() }, Modifier.weight(1f).heightIn(min = 48.dp).testTag("recording-start"), enabled = !operationBusy && (usableSelection != null || outingActive || trackingRoute)) { Text("Commencer") }
-                        OutlinedButton({ usableSelection?.let { vm.save("route", it.id, Codec.json.encodeToString(it), it.computedAt) } },
+                    actions={if (advancedSection == null || advancedSection == "Circuit ou aller-retour") Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Button({ enterOuting() }, Modifier.weight(1f).heightIn(min = 48.dp).testTag("recording-start"), enabled = !operationBusy && (usableSelection != null || outingActive || trackingRoute)) { Text(if (outingActive || trackingRoute) startEntry.labelFr else "Commencer") }
+                        if (advancedSection == null) OutlinedButton({ usableSelection?.let { vm.save("route", it.id, Codec.json.encodeToString(it), it.computedAt) } },
                             Modifier.weight(1f).heightIn(min = 48.dp).testTag("outdoor-save"), enabled = !operationBusy && usableSelection != null) { Text("Enregistrer") }
                     }},
                     onDismiss={plannerOpen=false}, scrollState=pageScroll,actionsWhenPeek=true) else null,

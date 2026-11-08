@@ -54,7 +54,7 @@ class RoutePlaceChainJourneyTest {
         }
         search("Annecy")
         compose.onNodeWithTag("place-homonyms").assertExists()
-        compose.onNodeWithText("Annecy, France").performScrollTo().performClick()
+        compose.onNodeWithTag("outdoor-place-place-0").assertTextContains("Annecy").performScrollTo().performClick()
         compose.onNodeWithTag("place-confirm").assertDoesNotExist()
         compose.onNodeWithText("Ce résultat est imprécis.", substring = true).assertExists()
         compose.onNodeWithText("1. Annecy", substring = true).assertDoesNotExist()
