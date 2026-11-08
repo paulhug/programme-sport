@@ -1627,13 +1627,13 @@ internal fun RoutePlannerScreen(
                     onPick={hit -> searchPlaces.getOrNull(hit.id.toIntOrNull() ?: -1)?.let {place ->
                         rememberPlace(place)
                         focusManager.clearFocus(); keyboard?.hide()
+                        searchCenterRequest=((searchCenterRequest?.first ?: 0L)+1L) to place.point
                         if (fieldSearchTarget != null) {
                             fieldPendingPlace = place
                             pendingIndex = state.places.indexOf(place)
                             searchOpen = false; suggestions = false; plannerOpen = true
                         } else {
                         focusedSearchPlace=place
-                        searchCenterRequest=((searchCenterRequest?.first ?: 0L)+1L) to place.point
                         pendingIndex=-1;searchOpen=false;plannerOpen=false;placeLookup=false;suggestions=false
                         }
                     } },
