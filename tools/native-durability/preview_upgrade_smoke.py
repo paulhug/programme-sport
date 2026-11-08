@@ -259,10 +259,20 @@ def configure_fresh_avd(sdk, private, env, name):
         raise ValueError('fresh private AVD configuration required')
     if profile.resolve(strict=True).parent != home.resolve(strict=True) or any(profile.glob('userdata*')):
         raise ValueError('existing userdata must never be resized')
-    image = sdk / 'system-images/android-35/google_apis/x86_64/userdata.img'
-    size = image.stat().st_size
-    with image.open('rb') as source:
-        header = source.read(28)
+    image_root = sdk / 'system-images/android-35/google_apis/x86_64'
+    marker = image_root / 'data/empty_data_disk'
+    empty_data = marker.exists() or marker.is_symlink()
+    image = marker if empty_data else image_root / 'userdata.img'
+    if (not image.is_file() or image.is_symlink() or
+            not image.resolve().is_relative_to(image_root.resolve()) or
+            not image_root.resolve().is_relative_to(sdk.resolve()) or image.stat().st_size == 0):
+        raise ValueError('SDK userdata initialization source missing or outside the image directory')
+    # API35's marker requests a new empty ext4 at the configured size; it is not an image.
+    size, header = 2 * 1024 ** 3, b''
+    if not empty_data:
+        size = image.stat().st_size
+        with image.open('rb') as source:
+            header = source.read(28)
     if header[:4] == bytes.fromhex('3aff26ed'):
         if len(header) != 28 or int.from_bytes(header[4:6], 'little') != 1:
             raise ValueError('unsupported sparse userdata image')

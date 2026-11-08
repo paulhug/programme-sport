@@ -173,6 +173,41 @@ class UpgradeRequestTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 module.configure_fresh_avd(sdk, private, env, '../outside')
 
+    def test_capacity_accepts_official_empty_data_layout_and_refuses_missing_or_escaped_source(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            sdk, private = root / 'sdk', root / 'private'
+            image_root = sdk / 'system-images/android-35/google_apis/x86_64'
+            marker = image_root / 'data/empty_data_disk'
+            marker.parent.mkdir(parents=True)
+            marker.write_text('This special file tells the host side to keep the data partition empty.\n')
+            avd = private / 'avd/preview-upgrade.avd'
+            avd.mkdir(parents=True)
+            config = avd / 'config.ini'
+            original = 'disk.dataPartition.size=6G\nhw.gpu.enabled=yes\n'
+            config.write_text(original)
+            env = {'ANDROID_AVD_HOME': str(private / 'avd')}
+            module.configure_fresh_avd(sdk, private, env, 'preview-upgrade')
+            self.assertEqual(original.replace('size=6G', 'size=2G'), config.read_text())
+            self.assertTrue(marker.is_file())
+            self.assertFalse((image_root / 'userdata.img').exists())
+            marker.unlink()
+            config.write_text(original)
+            with self.assertRaisesRegex(ValueError, 'SDK userdata initialization source'):
+                module.configure_fresh_avd(sdk, private, env, 'preview-upgrade')
+            outside = root / 'outside'
+            outside.write_text('not an SDK image')
+            marker.symlink_to(outside)
+            with self.assertRaises(ValueError):
+                module.configure_fresh_avd(sdk, private, env, 'preview-upgrade')
+            self.assertEqual(original, config.read_text())
+            marker.unlink()
+            (image_root / 'userdata.img').symlink_to(outside)
+            with self.assertRaises(ValueError):
+                module.configure_fresh_avd(sdk, private, env, 'preview-upgrade')
+            self.assertEqual(original, config.read_text())
+
     def test_capacity_refuses_symlink_and_oversized_sparse_userdata(self):
         import tempfile
         import struct
