@@ -1,0 +1,194 @@
+#!/usr/bin/env python3
+"""Signed Preview upgrade on a disposable CI AVD. UI smoke, never UI12/render qualification."""
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import time
+import urllib.request
+import urllib.error
+import xml.etree.ElementTree as ET
+import zipfile
+
+CERT = 'df0def04a5dc26aa71382b314f60616964ee7f9a99f2d58a799b13f6e0b4f74f'
+PACKAGE = 'com.programmesport.adaptive.preview'
+FIELDS = {'old_artifact_id', 'new_artifact_id', 'old_apk_sha256', 'new_apk_sha256', 'old_source', 'new_source'}
+
+
+def request(raw):
+    def unique(pairs):
+        result = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError('duplicate input')
+            result[key] = value
+        return result
+    value = json.loads(raw, object_pairs_hook=unique)
+    if not isinstance(value, dict) or set(value) != FIELDS:
+        raise ValueError('exact six input fields required')
+    for name, item in value.items():
+        pattern = r'[1-9][0-9]{0,19}' if name.endswith('_id') else r'[0-9a-f]{64}' if name.endswith('sha256') else r'[0-9a-f]{40}'
+        if not isinstance(item, str) or not re.fullmatch(pattern, item):
+            raise ValueError('invalid input ' + name)
+    if value['old_artifact_id'] == value['new_artifact_id'] or value['old_source'] == value['new_source']:
+        raise ValueError('different old/new artifacts and sources required')
+    return value
+
+
+def digest(path):
+    with path.open('rb') as stream:
+        return hashlib.file_digest(stream, 'sha256').hexdigest()
+
+
+def api(path, token, binary=False):
+    req = urllib.request.Request('https://api.github.com/repos/paulhug/programme-sport/' + path,
+        headers={'Authorization': 'Bearer ' + token, 'Accept': 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28'})
+    # Never forward the GitHub credential to the signed object-storage redirect.
+    class NoRedirect(urllib.request.HTTPRedirectHandler):
+        def redirect_request(self, *args, **kwargs):
+            return None
+    try:
+        response = urllib.request.build_opener(NoRedirect).open(req, timeout=90)
+    except urllib.error.HTTPError as error:
+        if not binary or error.code != 302:
+            raise
+        target = error.headers['Location']
+        if not target.startswith('https://'):
+            raise ValueError('non TLS artifact redirect')
+        response = urllib.request.urlopen(target, timeout=90)
+    return response if binary else json.load(response)
+
+
+def fetch(role, wanted, out, token):
+    artifact = api('actions/artifacts/' + wanted[role + '_artifact_id'], token)
+    if artifact.get('expired') is not False or artifact.get('workflow_run', {}).get('head_sha') != wanted[role + '_source']:
+        raise ValueError('expired artifact or source mismatch')
+    run = api('actions/runs/' + str(artifact['workflow_run']['id']), token)
+    if run.get('path') != '.github/workflows/build-preview.yml' or run.get('head_sha') != wanted[role + '_source'] or run.get('conclusion') != 'success':
+        raise ValueError('successful Preview producer required')
+    if not 0 < artifact.get('size_in_bytes', 0) <= 1_500_000_000:
+        raise ValueError('bounded artifact required')
+    archive = out / (role + '.zip')
+    with api('actions/artifacts/' + wanted[role + '_artifact_id'] + '/zip', token, True) as src, archive.open('wb') as dst:
+        while block := src.read(65536):
+            dst.write(block)
+    destination = out / (role + '.apk')
+    with zipfile.ZipFile(archive) as source:
+        members = [entry for entry in source.infolist() if entry.filename.endswith('.apk')]
+        if len(members) != 1 or members[0].file_size > 1_500_000_000:
+            raise ValueError('one bounded APK required')
+        with source.open(members[0]) as src, destination.open('wb') as dst:
+            while block := src.read(65536):
+                dst.write(block)
+    if digest(destination) != wanted[role + '_apk_sha256']:
+        raise ValueError('APK digest mismatch')
+    return destination
+
+
+def main():
+    wanted = request(os.environ['UPGRADE_SMOKE'])
+    if os.environ.get('GITHUB_ACTIONS') != 'true' or os.environ.get('GITHUB_REPOSITORY') != 'paulhug/programme-sport':
+        raise ValueError('disposable repository CI only')
+    if os.environ.get('PUBLISH_RELEASE') != 'false' or os.environ.get('VALIDATION_ONLY') != 'true' or os.environ.get('DIAGNOSTIC') != 'none':
+        raise ValueError('smoke requires validation_only=true, publish_release=false, diagnostic=none')
+    if os.environ.get('SOURCE_REF') != wanted['new_source']:
+        raise ValueError('source_ref must be exact new source')
+    out = Path('build/reports/preview-upgrade-smoke')
+    out.mkdir(parents=True, exist_ok=False)
+    private = Path(os.environ['RUNNER_TEMP']) / 'preview-upgrade-private'
+    private.mkdir(exist_ok=False)
+    report = {'status': 'INCOMPLETE', 'scope': 'signed Preview app/map UI smoke only; not UI12 or full renderer qualification', 'inputs': wanted}
+    def save():
+        (out / 'result.json').write_text(json.dumps(report, indent=2) + '\n')
+    save()
+    sdk = Path(os.environ['ANDROID_HOME'])
+    tools = sdk / 'build-tools/36.0.0'
+    def call(args, timeout=120):
+        result = subprocess.run([str(arg) for arg in args], capture_output=True, timeout=timeout, check=True)
+        return result.stdout.decode(errors='replace')
+    apks = [fetch(role, wanted, private, os.environ['GH_TOKEN']) for role in ('old', 'new')]
+    versions = []
+    import sys
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    from ci_dex_provenance import verify_apk
+    for role, apk in zip(('old', 'new'), apks):
+        certs = call([tools / 'apksigner', 'verify', '--print-certs', apk])
+        found = re.findall(r'Signer #\d+ certificate SHA-256 digest: ([0-9a-fA-F]+)', certs)
+        if found != [CERT]:
+            raise ValueError('Preview certificate mismatch')
+        badging = call([tools / 'aapt', 'dump', 'badging', apk])
+        match = re.search(r"package: name='([^']+)' versionCode='([0-9]+)'", badging)
+        if not match or match[1] != PACKAGE:
+            raise ValueError('Preview package mismatch')
+        versions.append(int(match[2]))
+        verify_apk(apk, {'SOURCE_REVISION': wanted[role + '_source'], 'APPLICATION_ID': PACKAGE})
+    if versions[1] < versions[0]:
+        raise ValueError('downgrade prohibited')
+    env = os.environ.copy()
+    env['ANDROID_AVD_HOME'] = str(private / 'avd')
+    Path(env['ANDROID_AVD_HOME']).mkdir()
+    subprocess.run([str(sdk / 'cmdline-tools/latest/bin/avdmanager'), 'create', 'avd', '-n', 'preview-upgrade', '-k', 'system-images;android-35;google_apis;x86_64', '-d', 'pixel_6'], input='no\n', text=True, check=True, env=env, capture_output=True)
+    log = (out / 'emulator.log').open('wb')
+    emulator = subprocess.Popen([str(sdk / 'emulator/emulator'), '-avd', 'preview-upgrade', '-port', '5580', '-no-window', '-no-audio', '-no-snapshot', '-gpu', 'swiftshader_indirect'], env=env, stdout=log, stderr=subprocess.STDOUT)
+    adb = [sdk / 'platform-tools/adb', '-s', 'emulator-5580']
+    def device(*args):
+        return call([*adb, *args])
+    def installed_matches(expected):
+        paths = device('shell', 'pm', 'path', PACKAGE).strip().splitlines()
+        if len(paths) != 1 or not paths[0].startswith('package:/data/app/'):
+            raise ValueError('single installed Preview APK required')
+        if device('shell', 'sha256sum', paths[0][8:]).split()[0] != expected:
+            raise ValueError('installed APK digest mismatch')
+    def dump():
+        device('shell', 'uiautomator', 'dump', '/sdcard/preview-smoke.xml')
+        return device('shell', 'cat', '/sdcard/preview-smoke.xml')
+    def wait(predicate, seconds=90):
+        deadline = time.monotonic() + seconds
+        while time.monotonic() < deadline:
+            try:
+                value = predicate()
+                if value:
+                    return value
+            except (subprocess.CalledProcessError, ET.ParseError):
+                pass
+            time.sleep(2)
+        raise ValueError('bounded smoke condition not reached')
+    try:
+        wait(lambda: device('shell', 'getprop', 'sys.boot_completed').strip() == '1', 300)
+        device('shell', 'input', 'keyevent', '82')
+        device('install', str(apks[0]))
+        installed_matches(wanted['old_apk_sha256'])
+        device('shell', 'monkey', '-p', PACKAGE, '-c', 'android.intent.category.LAUNCHER', '1')
+        wait(lambda: PACKAGE in device('shell', 'dumpsys', 'activity', 'activities') and 'Explorer' in dump())
+        before = device('shell', 'cmd', 'package', 'list', 'packages', '-U', PACKAGE).strip()
+        device('install', '-r', str(apks[1]))
+        installed_matches(wanted['new_apk_sha256'])
+        if device('shell', 'cmd', 'package', 'list', 'packages', '-U', PACKAGE).strip() != before:
+            raise ValueError('UID changed during upgrade')
+        device('shell', 'monkey', '-p', PACKAGE, '-c', 'android.intent.category.LAUNCHER', '1')
+        xml = wait(lambda: (value if 'Explorer' in value else None) if (value := dump()) else None)
+        (out / 'app.xml').write_text(xml)
+        (out / 'app.png').write_bytes(subprocess.check_output([str(arg) for arg in [*adb, 'exec-out', 'screencap', '-p']]))
+        nodes = [node for node in ET.fromstring(xml).iter('node') if node.get('text') == 'Explorer' or node.get('content-desc') == 'Explorer']
+        if len(nodes) != 1:
+            raise ValueError('unique Explorer entry required')
+        x1, y1, x2, y2 = map(int, re.findall(r'\d+', nodes[0].get('bounds', '')))
+        device('shell', 'input', 'tap', str((x1+x2)//2), str((y1+y2)//2))
+        xml = wait(lambda: (value if 'Carte Outdoor.' in value and 'Carte indisponible' not in value else None) if (value := dump()) else None)
+        (out / 'map.xml').write_text(xml)
+        (out / 'map.png').write_bytes(subprocess.check_output([str(arg) for arg in [*adb, 'exec-out', 'screencap', '-p']]))
+        report.update(status='PASS', uid_preserved=True, versions=versions, certificate=CERT, app_open=True, map_accessible=True)
+    finally:
+        save()
+        emulator.terminate()
+        try:
+            emulator.wait(timeout=15)
+        except subprocess.TimeoutExpired:
+            emulator.kill()
+        log.close()
+
+
+if __name__ == '__main__':
+    main()
