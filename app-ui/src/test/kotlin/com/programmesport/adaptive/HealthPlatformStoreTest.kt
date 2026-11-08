@@ -75,6 +75,50 @@ internal object HealthFactFixture {
 @SQLiteMode(SQLiteMode.Mode.NATIVE)
 class HealthPlatformStoreTest {
     private val t=HealthFactFixture.t
+    private fun removeOnlySyntheticDerivedProjection(database:SupportSQLiteDatabase) {
+        // Simulate a pre-projection installation; canonical archive tables/bytes are untouched.
+        listOf("health_home_contributions","health_home_records","health_home_pending","health_home_days","health_home_zones","health_home_meta")
+            .forEach {database.execSQL("DROP TABLE $it")}
+    }
+    @Test fun oneLegacyProjectionBatchDoesNotDecodeTheSameArchivePageForEveryHead() {
+        HealthFactDatabase().use {d ->
+            val zone=ZoneId.of("UTC");val day=t.atZone(zone).toLocalDate()
+            val records=(0 until 16).map {i->HealthFactFixture.record(id="legacy-$i",a=t.plusSeconds(i.toLong()),b=t.plusSeconds(i.toLong()),v=70+i,type="WeightRecord")}
+            HealthFactFixture.put(d.data,records)
+            assertEquals(1,d.db.query("SELECT COUNT(*) FROM pages").use {it.moveToFirst();it.getInt(0)})
+            removeOnlySyntheticDerivedProjection(d.db)
+            val legacy=HealthDataStore(d.db)
+            d.reset()
+            assertTrue(legacy.prepareDashboardProjection(zone,maxRecords=16))
+            assertEquals("A bounded migration batch must reuse its one authenticated archive page",1,d.rawReads)
+            val known=requireNotNull(legacy.dashboardProjection(day,day,zone))
+            assertTrue(known.complete)
+            assertEquals(16,known.values.size)
+            assertFalse(legacy.prepareDashboardProjection(zone,maxRecords=16))
+        }
+    }
+    @Test fun unchangedHeadsKeepTheirProjectionButUncachedLegacyHeadsStillBuild() {
+        HealthFactDatabase().use {d ->
+            val zone=ZoneId.of("UTC");val day=t.atZone(zone).toLocalDate()
+            val raw=HealthFactFixture.record(id="same-head",a=t,b=t,v=71,type="WeightRecord")
+            HealthFactFixture.put(d.data,listOf(raw))
+            val revision=d.data.current(t,t.plusSeconds(1)).records.single().revision
+            removeOnlySyntheticDerivedProjection(d.db)
+            val legacy=HealthDataStore(d.db)
+            HealthFactFixture.put(legacy,listOf(raw.copy(importedAt=t.plusSeconds(200_000).toString())))
+            val prepared=requireNotNull(legacy.dashboardProjection(day,day,zone))
+            assertTrue("An unchanged head still needs its missing legacy projection",prepared.complete)
+            assertEquals(listOf("71"),prepared.values.map {it.value.toPlainString()})
+            fun dayGeneration()=d.db.query(SimpleSQLiteQuery("SELECT generation FROM health_home_days WHERE day=?",arrayOf(day.toString()))).use {it.moveToFirst();it.getLong(0)}
+            val generation=prepared.generation;val unchangedDay=dayGeneration()
+            HealthFactFixture.put(legacy,listOf(raw.copy(importedAt=t.plusSeconds(300_000).toString())))
+            val repeated=requireNotNull(legacy.dashboardProjection(day,day,zone))
+            assertEquals("A repeated source head must not recompute committed aggregates",generation,repeated.generation)
+            assertEquals(unchangedDay,dayGeneration())
+            assertEquals(prepared.values,repeated.values)
+            assertEquals(raw,legacy.source(revision)!!.raw)
+        }
+    }
     @Test fun aReopenedYearOfHealthShowsKnownRecentGraphsWithoutReadingArchiveHeadsOrChunks() {
         HealthFactDatabase().use { fixture ->
             val zone=ZoneId.of("UTC")
