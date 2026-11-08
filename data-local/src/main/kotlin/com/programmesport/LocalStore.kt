@@ -3012,11 +3012,22 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
     }
 
     /** CW068: exactly the admitted snapshot or an explicit refusal; never an implicit merge. */
-    suspend fun restore(b: Backup): JournalRestoreReceipt {
-        return mutex.withLock {
-            assistantCommitGate.invalidating {
-                committingJournalRestore { checkActive -> restoreLocked(b, checkActive) }
-            }
+    suspend fun restore(b: Backup): JournalRestoreReceipt = restoreWithCompletion(b,null)
+
+    /** Ciphertext identity only. This marker commits with the exact admitted journal snapshot.
+     * Ordinary edits keep it; another explicit restoration/reset replaces its lineage. */
+    suspend fun hasUnifiedJournalRestored(digest:String):Boolean = mutex.withLock {withContext(Dispatchers.IO) {
+        require(digest.matches(Regex("[0-9a-f]{64}")))
+        val exists=db.query("SELECT 1 FROM sqlite_master WHERE type='table' AND name='unified_restore_journal'",emptyArray()).use {it.moveToFirst()}
+        exists && db.query("SELECT 1 FROM unified_restore_journal WHERE digest=?",arrayOf(digest)).use {it.moveToFirst()}
+    }}
+    suspend fun restoreWithUnifiedCompletion(b:Backup,digest:String):JournalRestoreReceipt {
+        require(digest.matches(Regex("[0-9a-f]{64}")))
+        return restoreWithCompletion(b,digest)
+    }
+    private suspend fun restoreWithCompletion(b:Backup,digest:String?):JournalRestoreReceipt = mutex.withLock {
+        assistantCommitGate.invalidating {
+            committingJournalRestore {checkActive->restoreLocked(b,checkActive,digest)}
         }
     }
 
@@ -3062,7 +3073,7 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
         }
     }
 
-    private suspend fun restoreLocked(b: Backup, checkActive: () -> Unit): JournalRestoreReceipt = withContext(Dispatchers.IO) {
+    private suspend fun restoreLocked(b: Backup, checkActive: () -> Unit, completionDigest:String?=null): JournalRestoreReceipt = withContext(Dispatchers.IO) {
         checkActive()
         (b.entries as? PreparedAutomaticJournalEntries)?.let { prepared ->
             requireNotNull(db.automaticRestoreBackups) { "AUTOMATIC_BACKUP_OWNER_UNAVAILABLE" }.validatePrepared(prepared)
@@ -3136,6 +3147,11 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
                     dao.head(Head("${e.kind}:${e.entity}", e.id))
                 }
                 checkActive()
+                // Failure to save completion rolls back the journal itself. A later Health
+                // failure can therefore never make an explicit retry replay this journal.
+                db.openHelper.writableDatabase.execSQL("CREATE TABLE IF NOT EXISTS unified_restore_journal(digest TEXT NOT NULL PRIMARY KEY)")
+                db.openHelper.writableDatabase.execSQL("DELETE FROM unified_restore_journal")
+                if(completionDigest!=null)db.openHelper.writableDatabase.execSQL("INSERT INTO unified_restore_journal(digest) VALUES(?)",arrayOf(completionDigest))
                 JournalRestoreReceipt(previous, b.entries.size)
             }
         }
@@ -3148,6 +3164,8 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
             dao.clearHeads()
             dao.clearEvents()
             invalidateHealthCheckpoint()
+            val completion=db.query("SELECT 1 FROM sqlite_master WHERE type='table' AND name='unified_restore_journal'",emptyArray()).use {it.moveToFirst()}
+            if(completion)db.openHelper.writableDatabase.execSQL("DELETE FROM unified_restore_journal")
         }
     } }
 

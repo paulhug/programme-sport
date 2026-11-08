@@ -2288,6 +2288,29 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    /** The unified entry borrows the existing validator and protected repository transaction. */
+    internal fun validateUnifiedJournal(backup:Backup):Backup = checkedBackup(backup)
+    internal suspend fun commitUnifiedJournal(backup:Backup,completionDigest:String?=null):JournalRestoreReceipt {
+        checkedBackup(backup)
+        return if(completionDigest==null)repo.restore(backup) else repo.restoreWithUnifiedCompletion(backup,completionDigest)
+    }
+    private var unifiedRestoreAutoStopFailed=false
+    internal suspend fun noteUnifiedJournalCommitted() {
+        journalRecoveryGeneration++;journalRecoveryPoints.value=null;journalRecoveryError.value=null
+        invalidateAssistantPresentation();discardBackupPreview();health.discardPreview()
+        routeController.invalidate();closeShuttleAudio();globalSearchContext=GlobalSearchContext()
+        try {healthAuto.disable();unifiedRestoreAutoStopFailed=false}catch(t:Exception) {
+            unifiedRestoreAutoStopFailed=true
+            message.value="Le journal est restauré. Vérifie les réglages de synchronisation automatique."
+        }
+    }
+    internal fun finishUnifiedRestore() {
+        message.value="Restauration terminée. Les données du fichier ont été vérifiées."+
+            if(unifiedRestoreAutoStopFailed)" Vérifie les réglages de synchronisation automatique." else ""
+        unifiedRestoreAutoStopFailed=false
+        dataEpoch.value++
+    }
+
     fun restore() = restore(prepared.value)
 
     fun restore(expected: Backup?) = run {
