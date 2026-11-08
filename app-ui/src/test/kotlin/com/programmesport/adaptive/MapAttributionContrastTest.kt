@@ -67,12 +67,18 @@ class MapAttributionContrastTest {
         }
         return layout
     }
-    private fun expandedCredits(fullCredit:String) {
+    private fun expandedCredits(fullCredit:String, case:String="standalone") {
         visibleCreditContent(hasContentDescription("Afficher les crédits de la carte")).performClick()
         val full=compose.onNode(hasText(fullCredit) and hasAnyAncestor(isDialog())).assertIsDisplayed()
         val layouts=mutableListOf<TextLayoutResult>()
         full.performSemanticsAction(SemanticsActions.GetTextLayoutResult) {it(layouts)}
-        assertFalse("Full credits must wrap without truncation",layouts.single().hasVisualOverflow)
+        val layout=layouts.single()
+        assertFalse("Full credits must wrap without truncation: case=$case credit=$fullCredit " +
+            "size=${layout.size} constraints=${layout.layoutInput.constraints} lines=${layout.lineCount} " +
+            "widthOverflow=${layout.didOverflowWidth} heightOverflow=${layout.didOverflowHeight} " +
+            "maxLines=${layout.layoutInput.maxLines} fontScale=${layout.layoutInput.density.fontScale} " +
+            "style=${layout.layoutInput.style} lineWidths=${(0 until layout.lineCount).map { layout.getLineRight(it)-layout.getLineLeft(it) }}",
+            layout.hasVisualOverflow)
         if("OpenFreeMap" in fullCredit) assertTrue("Long full credits remain readable on several lines",layouts.single().lineCount>1)
         compose.onNodeWithText("Fermer").performClick()
     }
@@ -146,7 +152,7 @@ class MapAttributionContrastTest {
                 }
                 val compact=if("OpenStreetMap" in credit) "© OpenStreetMap" else "© IGN · Géoplateforme"
                 compactCreditLayout(visibleCreditContent(hasText(compact)).assertTextEquals(compact).assertIsDisplayed())
-                expandedCredits(credit)
+                expandedCredits(credit,"dark=$theme font=$font panel=$open")
             }
     }
 
