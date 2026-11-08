@@ -26,7 +26,21 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
     /** One bounded legacy/rule/zone migration batch, explicitly run by a background reader. */
     fun prepareDashboardProjection(zone:java.time.ZoneId,maxRecords:Int=16,checkActive:()->Unit={}):Boolean = tx {
         require(maxRecords in 1..32)
-        browseProjectionWrite {dashboardProjectionStore.backfill(zone,maxRecords,checkActive)}
+        // Like the import comparator, retain only the currently authenticated page for
+        // this bounded batch. No global plaintext cache or larger page/record quota.
+        data class CurrentPage(val id:String,val bytes:Int,val digest:String,val batch:ArchiveBatch)
+        var currentPage:CurrentPage?=null
+        fun load(revision:String):VersionedHealthRecord? = sql("SELECT pageId,item FROM revisions WHERE id=?",revision).use {row->
+            if(!row.moveToFirst())null else {
+                val id=row.getString(0);val item=row.getInt(1)
+                val expected=sql("SELECT byteCount,digest FROM pages WHERE id=?",id).use {it.moveToFirst();it.getInt(0) to it.getString(1)}
+                val retained=currentPage?.takeIf {it.id==id && it.bytes==expected.first && it.digest==expected.second}
+                    ?: CurrentPage(id,expected.first,expected.second,page(id)).also {currentPage=it}
+                withRevisionInfo(listOf(VersionedHealthRecord(revision,retained.batch.upserts[item]))).single()
+            }
+        }
+        try {browseProjectionWrite {dashboardProjectionStore.backfill(zone,maxRecords,checkActive,::load)}}
+        finally {currentPage=null}
     }
     /** Portable restore calls these only for heads it actually admitted, in its existing transaction. */
     internal fun portableHeadAdded(key:RecordKey,revision:String?,deleted:Boolean) =
@@ -551,8 +565,13 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
                     val admitted=head(k)
                     if(old!=null && !old.deleted && admitted?.revision!=old.revision)
                         browseProjectionWrite {dashboardProjectionStore.invalidatePresentation()}
-                    if(admitted?.revision!=null) {
-                        val selectedRaw=if(admitted.revision==revision)incoming else previous
+                    val alreadyProjected=admitted!=null && admitted.revision!=null && old!=null &&
+                        decision==RevisionDecision.UNCHANGED && revision==admitted.revision && admitted.revision==old.revision && admitted.deleted==old.deleted &&
+                        dashboardProjectionStore.containsHead(incoming.key,admitted.revision)
+                    if(admitted?.revision!=null && !alreadyProjected) {
+                        // An unchanged revision still points at its first immutable source
+                        // page, not the later retrieval timestamp of an identical import.
+                        val selectedRaw=if(admitted.revision==old?.revision)previous else incoming
                         val selected=selectedRaw?.let {withRevisionInfo(listOf(VersionedHealthRecord(admitted.revision,it))).single()}
                         browseProjectionWrite {dashboardProjectionStore.head(incoming.key,admitted.revision,admitted.deleted,selected)}
                     }
