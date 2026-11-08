@@ -20,6 +20,7 @@ import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.junit.rules.ExternalResource
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
@@ -31,73 +32,75 @@ import org.robolectric.annotation.SQLiteMode
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @SQLiteMode(SQLiteMode.Mode.NATIVE)
 class HealthConnectPermissionReturnJourneyTest {
-    @get:Rule val compose=createComposeRule()
+    private var fixtureDatabase:SyntheticHealthDatabase?=null
+    @get:Rule(order=0) val databaseOwner=object:ExternalResource() {
+        override fun after() { fixtureDatabase?.helper?.close() }
+    }
+    @get:Rule(order=1) val compose=createComposeRule()
 
     @Test fun returningAfterHistoryGrantAndRevocationRefreshesThePlanWithoutStartingAnImport() {
-        val db=SyntheticHealthDatabase()
-        try {
-            val today=LocalDate.now()
-            val choice=HealthConnectImportChoice(today.minusYears(2).toString(),today.plusDays(1).toString(),
-                ZoneId.systemDefault().id,listOf("DistanceRecord"),automatic=true)
-            db.data.setting("hc_auto_choice",choice.json().toString())
-            val before=db.data.runs()
-            val granted=mutableSetOf(AndroidHealthConnectArchiveTransport.permission("DistanceRecord"))
-            val permissions=object:PermissionController {
-                override suspend fun getGrantedPermissions()=granted.toSet()
-                override suspend fun revokeAllPermissions() { granted.clear() }
+        val db=SyntheticHealthDatabase().also { fixtureDatabase=it }
+        val today=LocalDate.now()
+        val choice=HealthConnectImportChoice(today.minusYears(2).toString(),today.plusDays(1).toString(),
+            ZoneId.systemDefault().id,listOf("DistanceRecord"),automatic=true)
+        db.data.setting("hc_auto_choice",choice.json().toString())
+        val before=db.data.runs()
+        val granted=mutableSetOf(AndroidHealthConnectArchiveTransport.permission("DistanceRecord"))
+        val permissions=object:PermissionController {
+            override suspend fun getGrantedPermissions()=granted.toSet()
+            override suspend fun revokeAllPermissions() { granted.clear() }
+        }
+        val features=object:HealthConnectFeatures {
+            override fun getFeatureStatus(feature:Int)=HealthConnectFeatures.FEATURE_STATUS_AVAILABLE
+        }
+        val client=Proxy.newProxyInstance(HealthConnectClient::class.java.classLoader,
+            arrayOf(HealthConnectClient::class.java)) { proxy,method,args -> when(method.name) {
+                "getPermissionController"->permissions
+                "getFeatures"->features
+                "equals"->proxy===args?.firstOrNull()
+                "hashCode"->System.identityHashCode(proxy)
+                "toString"->"SyntheticPermissionClient"
+                else->error("No provider read is authorized by returning to this screen: ${method.name}")
             }
-            val features=object:HealthConnectFeatures {
-                override fun getFeatureStatus(feature:Int)=HealthConnectFeatures.FEATURE_STATUS_AVAILABLE
+        } as HealthConnectClient
+        var transportCalls=0
+        val transport=object:HealthConnectArchiveTransport {
+            override suspend fun allowed(type:String):Boolean { transportCalls++;error("No implicit read") }
+            override suspend fun reserve(type:String):String { transportCalls++;error("No implicit cursor") }
+            override suspend fun snapshot(type:String,from:Instant,until:Instant,cursor:ArchiveCursor):ArchiveBatch { transportCalls++;error("No implicit import") }
+            override suspend fun changes(type:String,token:String):HealthConnectSourceChanges { transportCalls++;error("No implicit changes") }
+        }
+        lateinit var lifecycle:LifecycleRegistry
+        compose.setContent {
+            val owner=LocalLifecycleOwner.current
+            SideEffect { lifecycle=owner.lifecycle as LifecycleRegistry }
+            MaterialTheme { HealthConnectDataEntry(dataOverride=db.data,transportOverride=transport,
+                historyCatchUpOnly=true,clientOverride=client) {} }
+        }
+        compose.awaitOrDump("history permission missing",30000) {
+            compose.onAllNodesWithTag("catchup-allow-history").fetchSemanticsNodes().isNotEmpty()
+        }
+        fun returnWithHistory(allowed:Boolean) {
+            compose.runOnIdle {
+                lifecycle.handleLifecycleEvent(Lifecycle.Event.ON_PAUSE)
+                lifecycle.handleLifecycleEvent(Lifecycle.Event.ON_STOP)
+                if(allowed)granted.add(HealthPermission.PERMISSION_READ_HEALTH_DATA_HISTORY)
+                else granted.remove(HealthPermission.PERMISSION_READ_HEALTH_DATA_HISTORY)
+                lifecycle.handleLifecycleEvent(Lifecycle.Event.ON_START)
+                lifecycle.handleLifecycleEvent(Lifecycle.Event.ON_RESUME)
             }
-            val client=Proxy.newProxyInstance(HealthConnectClient::class.java.classLoader,
-                arrayOf(HealthConnectClient::class.java)) { proxy,method,args -> when(method.name) {
-                    "getPermissionController"->permissions
-                    "getFeatures"->features
-                    "equals"->proxy===args?.firstOrNull()
-                    "hashCode"->System.identityHashCode(proxy)
-                    "toString"->"SyntheticPermissionClient"
-                    else->error("No provider read is authorized by returning to this screen: ${method.name}")
-                }
-            } as HealthConnectClient
-            var transportCalls=0
-            val transport=object:HealthConnectArchiveTransport {
-                override suspend fun allowed(type:String):Boolean { transportCalls++;error("No implicit read") }
-                override suspend fun reserve(type:String):String { transportCalls++;error("No implicit cursor") }
-                override suspend fun snapshot(type:String,from:Instant,until:Instant,cursor:ArchiveCursor):ArchiveBatch { transportCalls++;error("No implicit import") }
-                override suspend fun changes(type:String,token:String):HealthConnectSourceChanges { transportCalls++;error("No implicit changes") }
-            }
-            lateinit var lifecycle:LifecycleRegistry
-            compose.setContent {
-                val owner=LocalLifecycleOwner.current
-                SideEffect { lifecycle=owner.lifecycle as LifecycleRegistry }
-                MaterialTheme { HealthConnectDataEntry(dataOverride=db.data,transportOverride=transport,
-                    historyCatchUpOnly=true,clientOverride=client) {} }
-            }
-            compose.awaitOrDump("history permission missing",30000) {
-                compose.onAllNodesWithTag("catchup-allow-history").fetchSemanticsNodes().isNotEmpty()
-            }
-            fun returnWithHistory(allowed:Boolean) {
-                compose.runOnIdle {
-                    lifecycle.handleLifecycleEvent(Lifecycle.Event.ON_PAUSE)
-                    lifecycle.handleLifecycleEvent(Lifecycle.Event.ON_STOP)
-                    if(allowed)granted.add(HealthPermission.PERMISSION_READ_HEALTH_DATA_HISTORY)
-                    else granted.remove(HealthPermission.PERMISSION_READ_HEALTH_DATA_HISTORY)
-                    lifecycle.handleLifecycleEvent(Lifecycle.Event.ON_START)
-                    lifecycle.handleLifecycleEvent(Lifecycle.Event.ON_RESUME)
-                }
-            }
-            returnWithHistory(true)
-            compose.awaitOrDump("newly granted history access reflected on the same screen",10000) {
-                compose.onAllNodesWithTag("catchup").fetchSemanticsNodes().isNotEmpty() &&
-                    compose.onAllNodesWithTag("catchup-allow-history").fetchSemanticsNodes().isEmpty()
-            }
-            compose.onNodeWithTag("catchup-history").assertDoesNotExist()
-            returnWithHistory(false)
-            compose.awaitOrDump("revoked history access reflected on return",10000) {
-                compose.onAllNodesWithTag("catchup-allow-history").fetchSemanticsNodes().isNotEmpty()
-            }
-            assertEquals(0,transportCalls)
-            assertEquals(before,db.data.runs())
-        } finally { db.helper.close() }
+        }
+        returnWithHistory(true)
+        compose.awaitOrDump("newly granted history access reflected on the same screen",10000) {
+            compose.onAllNodesWithTag("catchup").fetchSemanticsNodes().isNotEmpty() &&
+                compose.onAllNodesWithTag("catchup-allow-history").fetchSemanticsNodes().isEmpty()
+        }
+        compose.onNodeWithTag("catchup-history").assertDoesNotExist()
+        returnWithHistory(false)
+        compose.awaitOrDump("revoked history access reflected on return",10000) {
+            compose.onAllNodesWithTag("catchup-allow-history").fetchSemanticsNodes().isNotEmpty()
+        }
+        assertEquals(0,transportCalls)
+        assertEquals(before,db.data.runs())
     }
 }
