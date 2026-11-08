@@ -127,11 +127,13 @@ internal class HealthDashboardProjectionStore(private val db:SupportSQLiteDataba
             head(Json.decodeFromString(RecordKey.serializer(),key),current.first,current.second,
                 if(!current.second)current.first?.let(load) else null,projectionZone=zone)
         }
-        finish();return keys.isNotEmpty()
+        // Ordinary batches visit only days touched by this batch. A final empty
+        // batch reconciles durable receipts left by a previous process/transaction.
+        finish(recoverPersisted=keys.isEmpty());return keys.isNotEmpty()
     }
-    fun finish() {
+    fun finish(recoverPersisted:Boolean=true) {
         if(!exists())return
-        sql("SELECT zone,day FROM health_home_days WHERE rule=?",PENDING_RULE).use {c->
+        if(recoverPersisted)sql("SELECT zone,day FROM health_home_days WHERE rule=?",PENDING_RULE).use {c->
             while(c.moveToNext())dirty.add(c.getString(0) to LocalDate.parse(c.getString(1)))
         }
         if(dirty.isEmpty())return
@@ -157,6 +159,9 @@ internal class HealthDashboardProjectionStore(private val db:SupportSQLiteDataba
             dirty.remove(z to day);published=true
         }
         if(published)db.execSQL("UPDATE health_home_meta SET generation=? WHERE id=0",arrayOf<Any?>(generation))
+        // Unfinished days remain in SQLCipher, rather than accumulating in every
+        // subsequent batch's metadata work. On rollback those receipts roll back too.
+        dirty.clear()
     }
     private fun buildDay(z:String,day:LocalDate,decisions:HealthCorrections):HealthDashboardDayProjection {
             val zone=ZoneId.of(z);val a=day.atStartOfDay(zone).toInstant();val b=day.plusDays(1).atStartOfDay(zone).toInstant()
