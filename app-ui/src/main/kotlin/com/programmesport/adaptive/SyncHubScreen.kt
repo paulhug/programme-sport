@@ -157,11 +157,11 @@ fun SyncHubScreen(
     val pauseSync: () -> Unit = {
         scope.launchGuarded(vm, "la mise en pause Santé") {
             val pausedConfig = autoState.config
-            vm.healthAuto.configure(pausedConfig.copy(enabled = false))
             withContext(Dispatchers.IO) {
                 val store = archiveOverride ?: com.programmesport.healtharchive.HealthDataFiles.open(context)
                 store.pauseHealthOpeningChoices(pausedConfig.enabled)
             }
+            vm.healthAuto.configure(pausedConfig.copy(enabled = false))
             syncRevision++
         }
     }

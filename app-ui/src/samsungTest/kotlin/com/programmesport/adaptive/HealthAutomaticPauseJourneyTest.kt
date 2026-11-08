@@ -112,7 +112,10 @@ class HealthAutomaticPauseJourneyTest {
         }
     }
 
-    private fun pauseRoundTrip(background:Boolean,legacyEnabled:Boolean=true) {
+    @Test fun aPauseWriteFailureThenRetryStillRestoresTheOriginalLegacyOptIn() =
+        pauseRoundTrip(background=false,failPauseOnce=true)
+
+    private fun pauseRoundTrip(background:Boolean,legacyEnabled:Boolean=true,failPauseOnce:Boolean=false) {
         val app=ApplicationProvider.getApplicationContext<TestSportApplication>()
         app.getSharedPreferences("health-auto-v1",Context.MODE_PRIVATE).edit().clear().commit()
         WorkManagerTestInitHelper.initializeTestWorkManager(app,
@@ -121,7 +124,20 @@ class HealthAutomaticPauseJourneyTest {
         TestHealthGateway.respond={HealthAccess(HealthAvailability.AVAILABLE,setOf(HealthCategory.WEIGHT))}
         val vm=AppModel(app)
         val models=ViewModelStore().apply {put("SYNTHETIC-health-pause",vm)}
-        val db=SyntheticHealthDatabase();var data=db.data
+        val db=SyntheticHealthDatabase()
+        val failNextPauseWrite=AtomicBoolean(failPauseOnce)
+        val failedWrites=AtomicInteger()
+        val actual=db.helper.writableDatabase
+        var data=HealthDataStore(object:androidx.sqlite.db.SupportSQLiteDatabase by actual {
+            override fun execSQL(sql:String,bindArgs:Array<out Any?>) {
+                if(sql=="DELETE FROM settings WHERE name=?" && bindArgs.singleOrNull()=="hc_auto_choice" &&
+                    failNextPauseWrite.compareAndSet(true,false)) {
+                    failedWrites.incrementAndGet()
+                    error("SYNTHETIC-one-shot-pause-write-failure")
+                }
+                actual.execSQL(sql,bindArgs)
+            }
+        })
         val samsung=EpisodeFixtures.choice().copy(automatic=true).json().toString()
         val hc=HealthConnectImportChoice("2026-09-01","2026-10-02","Europe/Paris",
             listOf("DistanceRecord","ActiveCaloriesBurnedRecord"),automatic=true).json().toString()
@@ -177,6 +193,19 @@ class HealthAutomaticPauseJourneyTest {
                 healthOpeningFacts(data).channels==setOf(BackfillChannel.SAMSUNG_DIRECT,BackfillChannel.HEALTH_CONNECT) &&
                     runCatching {compose.onNodeWithTag("health-sync-auto").assertIsOn();true}.getOrDefault(false)
             }
+            if(failPauseOnce) {
+                compose.runOnIdle {vm.message.value=null}
+                compose.onNodeWithTag("health-sync-auto").performScrollTo().performClick()
+                await("the one-shot SQL pause failure is reported") {
+                    failedWrites.get()==1 && vm.message.value?.contains("la mise en pause Santé")==true
+                }
+                assertFalse(failNextPauseWrite.get())
+                assertEquals(samsung,data.setting("auto_choice"));assertEquals(hc,data.setting("hc_auto_choice"))
+                assertEquals(pending,data.run(manual.id))
+                // Retry the same real pause. The contract is final conservation,
+                // not an automatic restart of the reader after the failed attempt.
+                compose.onNodeWithTag("health-sync-auto").assertIsOn()
+            }
             compose.onNodeWithTag("health-sync-auto").performScrollTo().performClick()
             await("pause has completed in the actual hub") {!vm.healthAuto.preferences.load().config.enabled && off()}
             assertEquals("Pause preserves the existing background choice",background,vm.healthAuto.preferences.load().config.background)
@@ -198,7 +227,8 @@ class HealthAutomaticPauseJourneyTest {
             assertEquals("Pause must preserve the original Samsung selection for resume",samsung,data.setting("auto_choice"))
             assertEquals("Pause must preserve the original HC selection for resume",hc,data.setting("hc_auto_choice"))
             assertEquals(setOf(BackfillChannel.SAMSUNG_DIRECT,BackfillChannel.HEALTH_CONNECT),healthOpeningFacts(data).channels)
-            assertEquals("Resume restores only the legacy opt-in that existed before pause",legacyEnabled,vm.healthAuto.preferences.load().config.enabled)
+            assertEquals(if(failPauseOnce) "A successful retry still remembers the legacy opt-in before the failed pause"
+                else "Resume restores only the legacy opt-in that existed before pause",legacyEnabled,vm.healthAuto.preferences.load().config.enabled)
             assertEquals(background,vm.healthAuto.preferences.load().config.background)
             assertEquals(pending,data.run(manual.id));assertTrue(data.runs().none {it.status==HealthImportStatus.CONFIRMED})
             assertEquals(0,samsungReads.get());assertEquals(0,hcReads.get())
