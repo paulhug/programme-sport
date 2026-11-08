@@ -193,7 +193,8 @@ import kotlinx.coroutines.*
             Button(enabled=!busy,onClick={failed=false;status=null;activity?.requestUnifiedBackupAuthentication()},modifier=Modifier.fillMaxWidth()) {Text("Confirmer l’export")}
         }
         if(current?.sourceDigest!=null && review==null && !busy) {
-            Text("Le fichier est conservé chiffré. Saisis à nouveau son mot de passe pour reprendre la vérification.")
+            Text(if(current?.needsPassword==true) "Le fichier est conservé chiffré. Saisis à nouveau son mot de passe pour reprendre la vérification."
+                else "Le fichier est sélectionné. Vérifie son contenu pour reprendre.")
             TextButton(onClick={failed=false;status=null;if(current?.needsPassword==true)passwordDialog=false else preview(null)}) {Text("Vérifier le contenu")}
         }
         review?.let {checked ->
