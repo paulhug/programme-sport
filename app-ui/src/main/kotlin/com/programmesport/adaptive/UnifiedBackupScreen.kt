@@ -136,8 +136,9 @@ import kotlinx.coroutines.*
             }
             else -> Unit
         }
-        if(selected.sourceDigest!=null && selected.proof!=null && review==null && selected.needsPassword) {
-            if(selected.needsPassword)passwordDialog=false else preview(null)
+        if(selected.sourceDigest!=null && selected.proof!=null && review==null) {
+            if(selected.needsPassword)passwordDialog=false
+            else if(plainSource!=null)preview(null)
         }
     }
     fun beginExport(selected:UnifiedBackupScope) {
@@ -153,6 +154,7 @@ import kotlinx.coroutines.*
             handoff.consumeProof(activity?.backupAuthorizationGeneration() ?: -1) else null
         if(permitted==null) {
             erasePassword()
+            closeReview()
             handoff.reviewed(operation)
             activity?.requestUnifiedBackupAuthentication()
             return
