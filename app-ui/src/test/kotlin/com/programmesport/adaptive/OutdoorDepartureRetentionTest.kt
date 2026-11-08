@@ -99,6 +99,69 @@ class OutdoorDepartureRetentionTest {
         assertTrue(urls.none { it.contains("itineraire") })
     }
 
+    @Test fun reversingAGpsDepartureUsesTheManualBiasAndDoubleReverseStillProtectsGps() {
+        val application=ApplicationProvider.getApplicationContext<TestSportApplication>()
+        org.robolectric.Shadows.shadowOf(application).grantPermissions(android.Manifest.permission.ACCESS_FINE_LOCATION,
+            android.Manifest.permission.ACCESS_COARSE_LOCATION)
+        val providers=org.robolectric.Shadows.shadowOf(application.getSystemService(android.location.LocationManager::class.java))
+        providers.setLocationEnabled(true)
+        providers.setProviderEnabled(android.location.LocationManager.GPS_PROVIDER,true)
+        org.robolectric.shadows.ShadowSystemClock.advanceBy(java.time.Duration.ofSeconds(1))
+        val gps=com.programmesport.GeoPoint(45.0,6.0)
+        val manual=com.programmesport.GeoPoint(45.004,6.002)
+        open(withPlanner=false) {url->
+            urls+=url
+            val decoded=java.net.URLDecoder.decode(url,"UTF-8")
+            when {
+                "geocodage" in url -> """{"status":"OK","results":[{"x":${manual.lon},"y":${manual.lat},"fulltext":"RueB","city":"Ceillac","type":"housenumber","kind":"adresse"}]}"""
+                "altimetrie" in url -> throw java.io.IOException("SYNTHETIC optional relief absent")
+                else -> {
+                    fun point(key:String):com.programmesport.GeoPoint {
+                        val pair=Regex("[?&]$key=([^&]+)").find(decoded)!!.groupValues[1].split(',').map(String::toDouble)
+                        return com.programmesport.GeoPoint(pair[1],pair[0])
+                    }
+                    val a=point("start");val b=point("end")
+                    """{"profile":"pedestrian","distance":${com.programmesport.RouteMath.distance(a,b)},"geometry":{"type":"LineString","coordinates":[[${a.lon},${a.lat}],[${b.lon},${b.lat}]]}}"""
+                }
+            }
+        }
+        compose.onNodeWithTag("outdoor-locate").performClick()
+        compose.awaitOrDump("the real location session is subscribed") {providers.requestLocationUpdateListeners.isNotEmpty()}
+        compose.runOnIdle {providers.simulateLocation(android.location.LocationManager.GPS_PROVIDER,
+            android.location.Location(android.location.LocationManager.GPS_PROVIDER).apply {
+                latitude=gps.lat;longitude=gps.lon;accuracy=5f;time=System.currentTimeMillis()
+                elapsedRealtimeNanos=android.os.SystemClock.elapsedRealtimeNanos()
+            })}
+        compose.onNodeWithTag("outdoor-primary").performClick()
+        compose.awaitOrDump("a real fresh GPS fix populates the departure") {
+            compose.onAllNodes(hasTestTag("route-departure-field") and hasText("Ma position",substring=true)).fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithTag("route-arrival-field").performScrollTo().performTextReplacement("RueB")
+        val result=hasClickAction() and hasText("RueB") and hasAnyAncestor(hasTestTag("outdoor-search-results"))
+        compose.awaitOrDump("the real public address completion is available") {compose.onAllNodes(result).fetchSemanticsNodes().isNotEmpty()}
+        compose.onNode(result).performClick()
+        compose.onNodeWithTag("place-confirm").performScrollTo().performClick()
+        fun awaitRoute(a:com.programmesport.GeoPoint,b:com.programmesport.GeoPoint) {
+            compose.awaitOrDump("the route has the actual displayed endpoints") {
+                val selected=controller!!.state.value.selected
+                !controller!!.state.value.loading && selected?.origin==a && selected.waypoints.lastOrNull()?.point==b
+            }
+        }
+        fun completion(query:String):String {
+            compose.onNodeWithTag("route-departure-field").performScrollTo().performTextReplacement(query)
+            compose.awaitOrDump("actual autocomplete request $query") {urls.any {"text=$query" in java.net.URLDecoder.decode(it,"UTF-8")}}
+            return urls.last {"text=$query" in java.net.URLDecoder.decode(it,"UTF-8")}.let {java.net.URLDecoder.decode(it,"UTF-8")}
+        }
+        awaitRoute(gps,manual)
+        compose.onNodeWithTag("route-reverse").performScrollTo().performClick()
+        awaitRoute(manual,gps)
+        assertTrue("The manually selected new departure must bias autocomplete",completion("ProbeOne").contains("lonlat=${manual.lon},${manual.lat}"))
+        compose.onNodeWithTag("outdoor-search-close").performClick()
+        compose.onNodeWithTag("route-reverse").performScrollTo().performClick()
+        awaitRoute(gps,manual)
+        assertTrue("A double inversion must not send the original GPS point as search bias",!completion("ProbeTwo").contains("lonlat="))
+    }
+
     @Test fun simpleItineraryCanBeEnteredReversedEditedAndClearedWithoutMovingTheSheet() {
         val points = mapOf("RueA" to com.programmesport.GeoPoint(45.0, 6.0),
             "RueB" to com.programmesport.GeoPoint(45.004, 6.002), "RueC" to com.programmesport.GeoPoint(45.008, 6.004))
