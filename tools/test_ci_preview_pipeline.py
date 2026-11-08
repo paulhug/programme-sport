@@ -21,6 +21,13 @@ class PreviewPipelineTests(unittest.TestCase):
         self.assertIn(old, self.text)
         self.assertTrue(inspect(self.text.replace(old, new)))
 
+    def test_native_push_and_apk_build_have_distinct_non_cancelling_lanes(self):
+        group=next(line.strip() for line in self.text.splitlines() if line.strip().startswith('group: preview-'))
+        push="github.event_name == 'push' && github.ref == 'refs/heads/codex/convergence-experience-20261102' && contains(github.event.head_commit.message, '[d56-avd-smoke]')"
+        expected="group: preview-${{ github.ref }}-${{ (inputs.upgrade_smoke != '' || ("+push+")) && 'upgrade' || 'build' }}"
+        self.assertEqual(expected,group,'A native marker push must not queue behind the APK build lane')
+        self.assertIn('cancel-in-progress: false',self.text.split('concurrency:',1)[1].split('jobs:',1)[0])
+
     def test_upgrade_smoke_cannot_enter_build_or_write_scope(self):
         self.reject("if: ${{ " + NORMAL_IF + " }}", "if: ${{ always() }}")
         self.reject('      actions: read', '      actions: write')

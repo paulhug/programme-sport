@@ -53,7 +53,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: preview-${{ github.ref }}-${{ inputs.upgrade_smoke != '' && 'upgrade' || 'build' }}
+  group: preview-${{ github.ref }}-${{ (inputs.upgrade_smoke != '' || (github.event_name == 'push' && github.ref == 'refs/heads/codex/convergence-experience-20261102' && contains(github.event.head_commit.message, '[d56-avd-smoke]'))) && 'upgrade' || 'build' }}
   cancel-in-progress: false
 
 jobs:
