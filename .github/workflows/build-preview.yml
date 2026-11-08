@@ -900,6 +900,16 @@ jobs:
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
+          fetch-depth: 0
+          fetch-tags: true
+      - name: Contrôler la source et les protections avant téléchargement
+        run: |
+          set -euo pipefail
+          python3 tools/check_ci_supply_chain.py
+          python3 tools/check_workflow_refs.py
+          python3 tools/check_workflow_self_trigger.py
+          python3 tools/verify_ci_checkout.py --expected-sha "$GITHUB_SHA" --output "$RUNNER_TEMP/upgrade-checkout.json"
+          python3 tools/check_repository.py --history --output "$RUNNER_TEMP/upgrade-history.json"
       - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
         with:
           distribution: temurin

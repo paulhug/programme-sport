@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Signed Preview upgrade on a disposable CI AVD. UI smoke, never UI12/render qualification."""
 import hashlib
+import base64
+import io
 import json
 import os
 from pathlib import Path
@@ -155,6 +157,38 @@ def main():
                 pass
             time.sleep(2)
         raise ValueError('bounded smoke condition not reached')
+    def map_capture(role):
+        xml = dump()
+        if 'Carte Outdoor.' not in xml:
+            nodes = [node for node in ET.fromstring(xml).iter('node') if node.get('text') == 'Explorer' or node.get('content-desc') == 'Explorer']
+            if len(nodes) != 1:
+                raise ValueError('unique Explorer entry required')
+            x1, y1, x2, y2 = map(int, re.findall(r'\d+', nodes[0].get('bounds', '')))
+            device('shell', 'input', 'tap', str((x1+x2)//2), str((y1+y2)//2))
+        entered = time.monotonic()
+        # The map exposes semantics before its five-second failure overlay; never
+        # accept that early node alone. Human inspection of both captures is required.
+        def visible():
+            value = dump()
+            if "La carte ne s'affiche pas." in value:
+                raise RuntimeError('map opening refused')
+            return value if time.monotonic()-entered >= 8 and 'Carte Outdoor.' in value else None
+        xml = wait(visible)
+        (out / (role + '-map.xml')).write_text(xml)
+        png = subprocess.check_output([str(arg) for arg in [*adb, 'exec-out', 'screencap', '-p']])
+        (out / (role + '-map.png')).write_bytes(png)
+        try:
+            from PIL import Image
+            image = Image.open(io.BytesIO(png))
+            image.thumbnail((320, 1200))
+            mini = io.BytesIO()
+            image.save(mini, format='PNG')
+            png = mini.getvalue()
+        except ImportError:
+            pass  # Full screenshot is the explicitly allowed dependency-free fallback.
+        print('BEGIN_SYNTHETIC_AVD_MAP_PNG_BASE64_' + role.upper(), flush=True)
+        print(base64.b64encode(png).decode('ascii'), flush=True)
+        print('END_SYNTHETIC_AVD_MAP_PNG_BASE64_' + role.upper(), flush=True)
     try:
         wait(lambda: device('shell', 'getprop', 'sys.boot_completed').strip() == '1', 300)
         device('shell', 'input', 'keyevent', '82')
@@ -162,6 +196,7 @@ def main():
         installed_matches(wanted['old_apk_sha256'])
         device('shell', 'monkey', '-p', PACKAGE, '-c', 'android.intent.category.LAUNCHER', '1')
         wait(lambda: PACKAGE in device('shell', 'dumpsys', 'activity', 'activities') and 'Explorer' in dump())
+        map_capture('old')
         before = device('shell', 'cmd', 'package', 'list', 'packages', '-U', PACKAGE).strip()
         device('install', '-r', str(apks[1]))
         installed_matches(wanted['new_apk_sha256'])
@@ -171,15 +206,8 @@ def main():
         xml = wait(lambda: (value if 'Explorer' in value else None) if (value := dump()) else None)
         (out / 'app.xml').write_text(xml)
         (out / 'app.png').write_bytes(subprocess.check_output([str(arg) for arg in [*adb, 'exec-out', 'screencap', '-p']]))
-        nodes = [node for node in ET.fromstring(xml).iter('node') if node.get('text') == 'Explorer' or node.get('content-desc') == 'Explorer']
-        if len(nodes) != 1:
-            raise ValueError('unique Explorer entry required')
-        x1, y1, x2, y2 = map(int, re.findall(r'\d+', nodes[0].get('bounds', '')))
-        device('shell', 'input', 'tap', str((x1+x2)//2), str((y1+y2)//2))
-        xml = wait(lambda: (value if 'Carte Outdoor.' in value and 'Carte indisponible' not in value else None) if (value := dump()) else None)
-        (out / 'map.xml').write_text(xml)
-        (out / 'map.png').write_bytes(subprocess.check_output([str(arg) for arg in [*adb, 'exec-out', 'screencap', '-p']]))
-        report.update(status='PASS', uid_preserved=True, versions=versions, certificate=CERT, app_open=True, map_accessible=True)
+        map_capture('new')
+        report.update(status='UI_SMOKE_COMPLETED_VISUAL_REVIEW_REQUIRED', uid_preserved=True, versions=versions, certificate=CERT, app_open=True, map_accessible=True)
     finally:
         save()
         emulator.terminate()
