@@ -300,6 +300,7 @@ D58_PATHS = frozenset(['app-ui/src/androidTest/kotlin/com/programmesport/adaptiv
  'app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthMultiSourceJourneyTest.kt',
  'app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthPointCorrectionJourneyTest.kt',
  'app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthPortableStoreTest.kt',
+ 'app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthSearchCompletionTest.kt',
  'app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/SamsungDiagnosticJourneyTest.kt',
  'app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/SamsungEpisodesJourneyTest.kt',
  'app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/SamsungHealthScreenTest.kt',
@@ -764,6 +765,8 @@ D58_FIX = {'files': {'app-ui/src/androidTest/kotlin/com/programmesport/adaptive/
                                                                                                              'sha256': '0f5e121ba863bb6136428928899407ad62f900256248f4f9c60b0ac5d51a3bcf'},
            'app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthPortableStoreTest.kt': {'mode': '100644',
                                                                                                     'sha256': '29b5e807bdc93428ea06e0cc64d4a97bbf37d5473ed4be365a4da6b109232522'},
+           'app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthSearchCompletionTest.kt': {'mode': '100644',
+                                                                                                       'sha256': '869328a939fe76109c215f764c0367eb5381f50e38e7591967c1cbb6970845e3'},
            'app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/SamsungDiagnosticJourneyTest.kt': {'mode': '100644',
                                                                                                          'sha256': '1cabe1e2779ae3f7b81f0d7bb0157df219e75678129d0b74e96841400cb91bc2'},
            'app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/SamsungEpisodesJourneyTest.kt': {'mode': '100644',
@@ -925,7 +928,7 @@ D58_FIX = {'files': {'app-ui/src/androidTest/kotlin/com/programmesport/adaptive/
            'data-local/src/main/kotlin/com/programmesport/healtharchive/HealthDashboardProjection.kt': {'mode': '100644',
                                                                                                         'sha256': '106b095325da3128c65f3ed87388b99f2128ef3963241d30dab506e6e2474609'},
            'data-local/src/main/kotlin/com/programmesport/healtharchive/HealthDashboardProjectionStore.kt': {'mode': '100644',
-                                                                                                             'sha256': '00110fd2a173b09c6711271abcf5e560a752d0fcb0f677eca83753a7e9ad8995'},
+                                                                                                             'sha256': 'a92171c7369b1737b3da75c2db6752fde336629e4c783eed3d03466236d483c0'},
            'data-local/src/main/kotlin/com/programmesport/healtharchive/HealthDataStore.kt': {'mode': '100644',
                                                                                               'sha256': '7015c0bfb293e839fd039de4483e529cd14d23a2492ad19d86475ef126901c23'},
            'data-local/src/main/kotlin/com/programmesport/healtharchive/HealthPortableStore.kt': {'mode': '100644',
@@ -1184,7 +1187,7 @@ D58_FIX = {'files': {'app-ui/src/androidTest/kotlin/com/programmesport/adaptive/
                                              'sha256': 'cce03fa5dc197304df1b2fd73973081f13f54595632302df245551277ecd58fc'},
            'tools/test_pedagogy_packaging_reserve.py': {'mode': '100644',
                                                         'sha256': '157a810fa89c759091f80de84d6f79d53cb5875d4e1f9afc7c934da3fce408b9'}},
- 'source': 'c5c4c2a4cbefb05658ed381dfd4ff02b03bb74a0'}
+ 'source': '399ca30070efc8839a91ba44a26d27f662b8be78'}
 D57_CAPTURE_PATHS = frozenset({
     'docs/evidence/d57-readable/synthetic-jvm-d57-current-light.png',
     'docs/evidence/d57-readable/synthetic-jvm-d57-current-dark.png',
