@@ -820,7 +820,7 @@ D58_FIX = {'files': {'app-ui/src/androidTest/kotlin/com/programmesport/adaptive/
            'app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/SamsungNavigationJourneyTest.kt': {'mode': '100644',
                                                                                                          'sha256': '2aba36bc1feeea0ee0a7105e5fcd5325f944e88d4c59fcaa070bba08b2394a07'},
            'app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/SamsungPendingImportTest.kt': {'mode': '100644',
-                                                                                                     'sha256': 'a029198ecd303a898118fcb2040e21852cd0b7e865da8a6cf02d003f4ab0a914'},
+                                                                                                     'sha256': '8c68a3ebab900573c7bad7a443edb30aefa69fe7d995ff1f5bf689d7a69b996b'},
            'app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/SamsungUpgradeJourneyTest.kt': {'mode': '100644',
                                                                                                       'sha256': '7404b4c70812b4b88e7be6b49525c0392409f63a45cbe3043faaba39242e3c4c'},
            'app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/UnifiedBackupServiceTest.kt': {'mode': '100644',
@@ -1262,7 +1262,7 @@ D58_FIX = {'files': {'app-ui/src/androidTest/kotlin/com/programmesport/adaptive/
            'tools/native-durability/preview_push_smoke.py': {'mode': '100644',
                                                              'sha256': '80dcba4dee85dabe64b37174fcff38b575d86204f40c0480a84600eb0d1855d5'},
            'tools/native-durability/preview_upgrade_smoke.py': {'mode': '100644',
-                                                                'sha256': 'c3bca31384618894a17554b65f29d25ded0bc4c02c68fb2410cd41faf6c5a3a2'},
+                                                                'sha256': '3e7be3b2e1221520f5f395a79cd394c6d64f749b456445e5da510c65dd31346a'},
            'tools/native-durability/test_d60_itinerary_ui.py': {'mode': '100644',
                                                                 'sha256': '079c67f3ce4edf42bc47104d7c67e857dde22db3c4b8bb1d0a13a4e0d7fb25d8'},
            'tools/native-durability/test_preview_assistant_ui.py': {'mode': '100644',
@@ -1272,12 +1272,12 @@ D58_FIX = {'files': {'app-ui/src/androidTest/kotlin/com/programmesport/adaptive/
            'tools/native-durability/test_preview_push_smoke.py': {'mode': '100644',
                                                                   'sha256': '23592e74ae93ce62fc1b13ba3b7a8f73bebfea1e5ea6d625f2a9b523c3908c83'},
            'tools/native-durability/test_preview_upgrade_smoke.py': {'mode': '100644',
-                                                                     'sha256': '121d72b80d93c8b219b9126f265b129cb2e0ec22a8497e76afd625c6acee2547'},
+                                                                     'sha256': 'f6ed1f4dc16209b0ad4141ac2ecf873fc445cb2a55e2866edb11fa144b1c6db8'},
            'tools/test_ci_supply_chain.py': {'mode': '100644',
                                              'sha256': 'cce03fa5dc197304df1b2fd73973081f13f54595632302df245551277ecd58fc'},
            'tools/test_pedagogy_packaging_reserve.py': {'mode': '100644',
                                                         'sha256': '157a810fa89c759091f80de84d6f79d53cb5875d4e1f9afc7c934da3fce408b9'}},
- 'source': 'ddf705998724bd91b1b4b901d83fc6e8db14d16c'}
+ 'source': '91c47867527db03c97e7cef745924ca7e11930f6'}
 D57_CAPTURE_PATHS = frozenset({
     'docs/evidence/d57-readable/synthetic-jvm-d57-current-light.png',
     'docs/evidence/d57-readable/synthetic-jvm-d57-current-dark.png',
