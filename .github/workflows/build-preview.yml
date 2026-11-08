@@ -465,6 +465,10 @@ jobs:
           selectors.append('com.programmesport.adaptive.HealthSyncReadablePageTest')
           # Direct silhouette touch is a V1 regression found after the acquired Full.
           selectors.append('com.programmesport.adaptive.DigitalBodySilhouetteTouchJourneyTest')
+          # V1.0.1 changes place-card gestures/layout and visible Health families after the Full.
+          selectors.extend(['com.programmesport.adaptive.OutdoorDepartureRetentionTest',
+                            'com.programmesport.adaptive.OutdoorMap2027JourneyTest',
+                            'com.programmesport.adaptive.HealthSyncVisibleFamiliesTest'])
           if not selectors or len(selectors) != len(set(selectors)):
               raise ValueError('Missing or duplicate Samsung delta selection')
           command = [sys.executable, 'tools/ci_gradle_watch.py', '--mode', 'samsung-delta',
