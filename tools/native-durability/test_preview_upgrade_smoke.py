@@ -199,3 +199,67 @@ class UpgradeRequestTest(unittest.TestCase):
         self.assertNotIn('gradlew', smoke)
         self.assertNotIn('secrets.', smoke)
         self.assertIn('actions: read', smoke)
+
+
+class AdbBootstrapTest(unittest.TestCase):
+    def test_ephemeral_auth_and_server_are_ready_in_one_private_environment(self):
+        import tempfile
+        from subprocess import CompletedProcess
+        with tempfile.TemporaryDirectory(prefix='SYNTHETIC-adb-') as directory:
+            root=Path(directory);private=root/'private';private.mkdir()
+            calls=[]
+            def fake_run(command,**options):
+                calls.append((command,options))
+                if command[1]=='keygen':
+                    Path(command[2]).write_text('SYNTHETIC_AUTH_NOT_A_REAL_KEY')
+                    Path(command[2]+'.pub').write_text('SYNTHETIC_PUBLIC_AUTH')
+                return CompletedProcess(command,0,'List of devices attached\n' if command[1]=='devices' else '', '')
+            environment=dict(GITHUB_ACTIONS='true',GITHUB_REPOSITORY='paulhug/programme-sport',RUNNER_TEMP=directory)
+            with patch.dict(module.os.environ,environment):
+                original_home=module.os.environ.get('HOME')
+                env=module.prepare_adb(root/'sdk',private,run=fake_run)
+            self.assertEqual(['keygen','kill-server','start-server','devices'],[command[1] for command,_ in calls])
+            self.assertTrue(all(options['env'] is env for _,options in calls))
+            self.assertEqual(original_home,env.get('HOME'))
+            self.assertEqual(env['ANDROID_USER_HOME'],env['ANDROID_EMULATOR_HOME'])
+            self.assertEqual(str(private/'android-user'/'adbkey'),env['ADB_VENDOR_KEYS'])
+            self.assertEqual(str(private/'avd'),env['ANDROID_AVD_HOME'])
+            self.assertEqual(0o600,(private/'android-user'/'adbkey').stat().st_mode & 0o777)
+            self.assertEqual('tcp:127.0.0.1:5037',env['ADB_SERVER_SOCKET'])
+
+    def test_dead_process_stops_before_adb_and_unauthenticated_transport_never_counts_as_boot(self):
+        from types import SimpleNamespace
+        dead=SimpleNamespace(poll=lambda:9)
+        with self.assertRaisesRegex(ValueError,'process exited'):
+            module.wait_for_authenticated_boot(dead,lambda *a,**k:self.fail('dead emulator must not be queried'))
+        tick=[0];queries=[]
+        def unavailable(*args,**kwargs):
+            queries.append((args,kwargs))
+            raise TimeoutExpired('SYNTHETIC adb',kwargs['timeout'])
+        with self.assertRaisesRegex(ValueError,'authenticated emulator boot'):
+            module.wait_for_authenticated_boot(SimpleNamespace(poll=lambda:None),unavailable,seconds=4,
+                clock=lambda:tick[0],pause=lambda amount:tick.__setitem__(0,tick[0]+amount))
+        self.assertEqual(2,len(queries));self.assertTrue(all(0<options['timeout']<=10 for _,options in queries))
+        module.wait_for_authenticated_boot(SimpleNamespace(poll=lambda:None),lambda *a,**k:'1')
+
+    def test_boot_failure_prints_bounded_adb_state_and_stderr_without_key_material(self):
+        import contextlib,io,tempfile
+        from types import SimpleNamespace
+        calls=[]
+        def device(*args,**options):
+            calls.append((args,options))
+            return 'SYNTHETIC state line\n'*2000
+        with tempfile.TemporaryDirectory(prefix='SYNTHETIC-boot-') as directory:
+            log=Path(directory)/'emulator.log'
+            log.write_text('SYNTHETIC discarded beginning\n'+'stderr filler\n'*3000+
+                'Failed to read rsa key\nandroidboot.qemu.adb.pubkey=SYNTHETIC_KEY_MATERIAL\n')
+            output=io.StringIO()
+            with contextlib.redirect_stdout(output):
+                module.emit_boot_diagnostics(SimpleNamespace(poll=lambda:None),device,log)
+            text=output.getvalue()
+            self.assertIn('Failed to read rsa key',text)
+            self.assertNotIn('SYNTHETIC_KEY_MATERIAL',text)
+            self.assertNotIn('SYNTHETIC discarded beginning',text)
+            self.assertLess(len(text),20000)
+            self.assertEqual([('get-state',),('devices','-l')],[args for args,_ in calls])
+            self.assertTrue(all(options['timeout']==5 for _,options in calls))

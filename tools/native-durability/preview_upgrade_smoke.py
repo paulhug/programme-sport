@@ -199,6 +199,94 @@ def fetch(role, wanted, out, token):
     return destination
 
 
+def safe_boot_text(value, limit=8192):
+    text = value.decode(errors='replace') if isinstance(value, bytes) else str(value or '')
+    text = re.sub(r'-----BEGIN [^-]*PRIVATE KEY-----.*?-----END [^-]*PRIVATE KEY-----', '[ADB KEY REDACTED]', text, flags=re.S)
+    text = re.sub(r'(?im)^\s*[A-Za-z0-9+/]{64,}={0,2}\s*$', '[KEY MATERIAL REDACTED]', text)
+    text = re.sub(r'(?i)((?:adbkey|rsa[_ -]*key|pub(?:lic)?key)\s*[:=])[^\n]*', r'\1[REDACTED]', text)
+    text = re.sub(r'(?:github_pat_|gh[pousr]_)[A-Za-z0-9_]+', '[REDACTED]', text)
+    return text[-limit:]
+
+
+def prepare_adb(sdk, private, run=None):
+    """Only ephemeral CI ADB authentication; no APK-signing material or HOME changes."""
+    if os.environ.get('GITHUB_ACTIONS') != 'true' or os.environ.get('GITHUB_REPOSITORY') != 'paulhug/programme-sport':
+        raise ValueError('private repository CI ADB bootstrap only')
+    root = private.resolve(strict=True)
+    if not root.is_relative_to(Path(os.environ['RUNNER_TEMP']).resolve(strict=True)):
+        raise ValueError('owned runner temporary directory required')
+    user = root / 'android-user'
+    user.mkdir(mode=0o700)
+    avd = root / 'avd'
+    avd.mkdir(mode=0o700)
+    env = os.environ.copy()
+    env.update(ANDROID_USER_HOME=str(user), ANDROID_EMULATOR_HOME=str(user), ANDROID_AVD_HOME=str(avd),
+               ADB_VENDOR_KEYS=str(user / 'adbkey'), ADB_SERVER_SOCKET='tcp:127.0.0.1:5037', ANDROID_ADB_SERVER_PORT='5037')
+    invoke = run or subprocess.run
+    adb = str(sdk / 'platform-tools/adb')
+    try:
+        invoke([adb, 'keygen', str(user / 'adbkey')], check=True, capture_output=True, text=True, env=env, timeout=20)
+        for name in ('adbkey', 'adbkey.pub'):
+            key = user / name
+            if key.is_symlink() or not key.is_file() or not key.stat().st_size:
+                raise ValueError('ephemeral ADB authentication is not ready')
+        (user / 'adbkey').chmod(0o600)
+        # Restart only this disposable hosted CI server, before any AVD exists.
+        invoke([adb, 'kill-server'], check=False, capture_output=True, text=True, env=env, timeout=10)
+        invoke([adb, 'start-server'], check=True, capture_output=True, text=True, env=env, timeout=20)
+        state = invoke([adb, 'devices', '-l'], check=True, capture_output=True, text=True, env=env, timeout=10)
+        if state.stdout.strip() != 'List of devices attached':
+            raise ValueError('fresh local ADB server without attached devices required')
+    except (subprocess.CalledProcessError, subprocess.TimeoutExpired) as error:
+        print('ADB bootstrap failed: ' + safe_boot_text(getattr(error, 'stderr', ''), 4096), flush=True)
+        raise
+    print('Private ephemeral CI ADB authentication and local server ready.', flush=True)
+    return env
+
+
+def wait_for_authenticated_boot(process, device, seconds=300, clock=None, pause=None):
+    clock, pause = clock or time.monotonic, pause or time.sleep
+    deadline = clock() + seconds
+    while True:
+        remaining = deadline - clock()
+        if remaining <= 0:
+            break
+        if process.poll() is not None:
+            raise ValueError('emulator process exited before authenticated boot')
+        try:
+            if device('shell', 'getprop', 'sys.boot_completed', timeout=min(10, remaining)).strip() == '1':
+                return
+        except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
+            pass
+        pause(min(2, max(0, deadline - clock())))
+    raise ValueError('bounded authenticated emulator boot not reached')
+
+
+def emit_boot_diagnostics(process, device, log_path):
+    import uuid
+    stop = 'boot-diagnostic-' + uuid.uuid4().hex
+    print('::stop-commands::' + stop, flush=True)
+    try:
+        print('BOOT FAILED: no application or map qualification; emulator exit=' + str(process.poll()), flush=True)
+        for args in (('get-state',), ('devices', '-l')):
+            try:
+                result = device(*args, timeout=5)
+            except (subprocess.CalledProcessError, subprocess.TimeoutExpired) as error:
+                result = getattr(error, 'stderr', '') or type(error).__name__
+            except Exception as error:
+                result = type(error).__name__
+            print('ADB ' + ' '.join(args) + ': ' + safe_boot_text(result, 4096), flush=True)
+        try:
+            with Path(log_path).open('rb') as log:
+                log.seek(0, 2)
+                log.seek(max(0, log.tell() - 8192))
+                print('Emulator stderr tail:\n' + safe_boot_text(log.read()), flush=True)
+        except OSError:
+            print('Emulator stderr unavailable.', flush=True)
+    finally:
+        print('::' + stop + '::', flush=True)
+
+
 def main():
     wanted = request(os.environ['UPGRADE_SMOKE'])
     if os.environ.get('GITHUB_ACTIONS') != 'true' or os.environ.get('GITHUB_REPOSITORY') != 'paulhug/programme-sport':
@@ -217,8 +305,9 @@ def main():
     save()
     sdk = Path(os.environ['ANDROID_HOME'])
     tools = sdk / 'build-tools/36.0.0'
+    env = os.environ.copy()
     def call(args, timeout=120):
-        result = subprocess.run([str(arg) for arg in args], capture_output=True, timeout=timeout, check=True)
+        result = subprocess.run([str(arg) for arg in args], capture_output=True, timeout=timeout, check=True, env=env)
         return result.stdout.decode(errors='replace')
     apks = [fetch(role, wanted, private, os.environ['GH_TOKEN']) for role in ('old', 'new')]
     versions = []
@@ -240,9 +329,7 @@ def main():
         raise ValueError('downgrade prohibited')
     d60_applicable = candidate_has_d60(wanted['new_source'], call)
     report['d60_applicable'] = d60_applicable
-    env = os.environ.copy()
-    env['ANDROID_AVD_HOME'] = str(private / 'avd')
-    Path(env['ANDROID_AVD_HOME']).mkdir()
+    env = prepare_adb(sdk, private)
     def boot(name, port):
         subprocess.run([str(sdk / 'cmdline-tools/latest/bin/avdmanager'), 'create', 'avd', '-n', name, '-k', 'system-images;android-35;google_apis;x86_64', '-d', 'pixel_6'], input='no\n', text=True, check=True, env=env, capture_output=True)
         handle = (out / (name + '-emulator.log')).open('wb')
@@ -286,7 +373,12 @@ def main():
             time.sleep(2)
         raise ValueError('bounded smoke condition not reached')
     def ready(role):
-        wait(lambda: device('shell', 'getprop', 'sys.boot_completed').strip() == '1', 300)
+        try:
+            wait_for_authenticated_boot(emulator, device)
+        except Exception:
+            log.flush()
+            emit_boot_diagnostics(emulator, device, log.name)
+            raise
         features = device('shell', 'pm', 'list', 'features')
         (out / (role + '-emulator-features.txt')).write_text(features)
         if 'android.hardware.vulkan.version=' not in features:
