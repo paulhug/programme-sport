@@ -14,7 +14,7 @@ décision séparée, prise par un agent habilité.
 | Chemin | Contenu |
 |---|---|
 | `data/lots/lot-NNN.app.jsonl` | entrées au schéma de l'application (ingestion directe) |
-| `data/lots/lot-NNN.candidates.jsonl` | les mêmes entrées + provenance complète (`_p`) |
+| `data/lots/lot-NNN.candidates.1.jsonl` et `.2.jsonl` | les mêmes entrées + provenance complète (`_p`) |
 | `data/lots/manifest.json` | répartition par lot, plafonds appliqués, compteurs |
 | `data/official-index.json` | index officiel déjà intégré à l'application (664 fiches) |
 | `data/dedup-index.json` + `data/dedup-index/` | index global de dédoublonnage |
