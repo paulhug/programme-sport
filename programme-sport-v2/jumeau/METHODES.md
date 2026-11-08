@@ -309,3 +309,38 @@ autre raison, la calibration le voit comme une discrimination. Les séances
 abandonnées entrent dans la réalité mais rarement dans les moyennes (pas d'effort
 ressenti) : elles se comptent à part. L'ajustement reste borné : même un signal
 très discriminant ne dépasse jamais le double de son poids par défaut.
+
+## 9. Propositions de séance (mission 3, partie C)
+
+**Principe.** Pour la prochaine séance prévue, le jumeau propose **une seule**
+option : garder, raccourcir d'un tiers, baisser l'intensité, échanger avec une
+séance plus douce de la semaine, ou décaler d'un jour. La personne décide
+toujours : jamais « tu dois », aucun mot médical, aucun classement de futurs.
+
+**Règles (ordre d'évaluation, une option par séance).**
+- Confiance insuffisante ou fusion inconnue : **aucune proposition**, le jumeau
+  dit ce qui lui manque.
+- Récupération fatiguée avec trois jours ou plus de mesures hors zone :
+  **décaler d'un jour** (sauf semaine clé → raccourcir).
+- Récupération fatiguée dominée par la charge (équilibre > +50 %) : **baisser
+  l'intensité**.
+- Récupération fatiguée par les signaux du matin (sommeil court, cœur haut) :
+  **raccourcir d'un tiers**.
+- Récupération normale avec charge nettement au-dessus de l'habitude : **baisser
+  un peu l'intensité**.
+- Récupération normale tirée vers le bas (score < −0,15) avec une séance plus
+  douce prévue plus tard dans la semaine : **échanger**.
+- Sinon : **garder telle quelle**.
+- **Objectif proche** (séance à moins de deux semaines d'une échéance déclarée) :
+  échanger et décaler sont interdits — remplacés par raccourcir ou baisser — et
+  le jumeau le dit explicitement (« semaine clé »).
+- **Message prudent** : au moins trois jours consécutifs de mesures hors zone
+  donnent exactement : « Tes mesures sont inhabituelles depuis trois jours. Si tu
+  ne te sens pas bien, parles-en à un professionnel de santé. » — une information,
+  jamais un diagnostic ; il accompagne n'importe quelle option.
+
+**Limites.** Les seuils (tiers de séance, +50 % de charge, −0,15 de score, deux
+semaines avant l'échéance) sont des règles du prototype lisibles et bornées, pas
+des optima : elles disent ce que le jumeau voit, pas ce qui est bon. Le jumeau ne
+connaît ni l'humeur, ni la motivation, ni le reste de la vie : la proposition
+regarde les signaux mesurés, rien d'autre.

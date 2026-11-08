@@ -14,8 +14,8 @@
 | Étape | Statut | Tests | Commit |
 |---|---|---|---|
 | A. Signaux du corps (lignes de base, qualité, fusion) | faite | 118/118 verts (`run-tests.sh`) | `a16006aa` |
-| B. Calibration et `CALIBRATION.md` | faite | 128/128 verts (`run-tests.sh`) | ci-dessous |
-| C. Propositions et `PROPOSITIONS.md` | à faire | — | — |
+| B. Calibration et `CALIBRATION.md` | faite | 128/128 verts (`run-tests.sh`) | `c929e02d` |
+| C. Propositions et `PROPOSITIONS.md` | faite | 139/139 verts (`run-tests.sh`) | ci-dessous |
 | D. Robustesse | à faire | — | — |
 
 Décisions prudentes : `QUESTIONS.md`. Méthodes et sources : `METHODES.md`.

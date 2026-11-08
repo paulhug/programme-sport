@@ -47,3 +47,6 @@
 34. Calibration, seuils : ≥ 84 jours d'historique, ≥ 24 séances à charge connue, ≥ 30 matins évaluables ; en dessous, défauts gardés et dits.
 35. Discrimination d'un signal : effort vécu après les matins « contre » vs tous les autres (≥ 5 de chaque côté) ; 1 point d'écart = +25 % de poids, bornes [0,5 ; 2]× défaut, renormalisation à total constant.
 36. La réalité du rejeu inclut les séances abandonnées (terminée/écourtée/abandonnée) ; l'annonce, elle, ne compte que les séances réalisées.
+37. Propositions : une seule option par séance ; en semaine clé (≤ 14 jours avant une échéance déclarée), échanger et décaler sont interdits et remplacés par raccourcir/baisser, avec mention explicite.
+38. Message prudent exact du prompt dès 3 jours consécutifs hors zone ; il accompagne toute option sans en changer le sens.
+39. « Raccourcir » = raccourcir d'un tiers ; « baisser l'intensité » ne quantifie pas l'effort (le jumeau ne connaît pas toujours le RPE prévu).
