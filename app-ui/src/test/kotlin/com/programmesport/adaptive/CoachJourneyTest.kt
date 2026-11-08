@@ -94,6 +94,33 @@ class CoachJourneyTest {
         assertEquals(activities,model.state.value.activities)
     }
 
+    @Test fun ADisciplineDurationIsNotPresentedAsTheReferenceForAGlobalDistanceTarget() {
+        setup();val model=vm();val now=System.currentTimeMillis()
+        val goal=Goal("multi","Objectif multisport","hybrid","general_hybrid",40.0,"km",1.0,null,GoalStatus.ACTIVE,now,now)
+        // Same measured mono-discipline fixture used by ActiveConsumersTest.
+        val ride=Activity("bike-reference","bike",now-3_600_000,"UTC",duration=1000,distanceM=25000.0,
+            sources=listOf(Source(Origin.MEASURED,"SYNTHETIC GPS",at=now-3_600_000)),activeDuration=800,
+            effortContinuity=EffortContinuity.PAUSES_DECLARED)
+        compose.repositoryFixture {
+            model.repo.put("goal",goal.id,Codec.json.encodeToString(goal))
+            model.repo.put("activity",ride.id,Codec.json.encodeToString(ride))
+        }
+        settled {model.state.value.goals.size==2 && model.state.value.activities.size==1}
+        val actual=GoalProgress.series(model.pack,goal,model.state.value.input(model.pack),model.state.value.tests,
+            model.state.value.observations,now).first()
+        assertEquals("s",actual.review.valueUnit);assertEquals(800.0,actual.review.latest!!.value,0.0)
+        val summary=compose.onNodeWithTag("coach-goal-summary-multi")
+        compose.awaitOrDump("the actual discipline reference is resolved") {
+            summary.fetchSemanticsNode().config[androidx.compose.ui.semantics.SemanticsProperties.Text]
+                .any {"800" in it.text || "par discipline" in it.text}
+        }
+        summary.assertTextContains("Cible 40 km",substring=true)
+            .assertTextContains("Repère par discipline dans les détails",substring=true)
+        assertFalse(summary.fetchSemanticsNode().config[androidx.compose.ui.semantics.SemanticsProperties.Text].any {"800" in it.text})
+        compose.onNodeWithTag("coach-details").performScrollTo().performClick()
+        compose.onNode(hasText("Discipline bike",substring=true) and hasText("800 s",substring=true)).assertExists()
+    }
+
     @Test fun ExplicitPriorityChoiceOverridesTheProgramEvenWhenEqualToTheOldStoredValue() {
         setup();val vm=vm();val now=System.currentTimeMillis()
         val goal=vm.state.value.goals.single()
