@@ -26,6 +26,17 @@ class UpgradeRequestTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             module.request('{"old_source":"a","old_source":"b"}')
 
+    def test_consent_click_stays_inside_actual_map_card(self):
+        card = '<node><node text="' + module.CONSENT_PROMPT + '"/><node><node text="Autoriser" enabled="true" bounds="[20,40][100,80]"/></node></node>'
+        xml = '<hierarchy><node text="Autoriser" enabled="true" bounds="[0,0][10,10]"/>' + card + '</hierarchy>'
+        self.assertEqual((60, 60), module.consent_point(xml))
+        self.assertIsNone(module.consent_point('<hierarchy><node text="Autoriser"/></hierarchy>'))
+        for changed in (card.replace('enabled="true"', 'enabled="false"'),
+                        card.replace('[20,40][100,80]', '[20,40][20,80]'),
+                        card.replace('</node></node>', '<node text="Autoriser"/></node></node>')):
+            with self.assertRaises(ValueError):
+                module.consent_point('<hierarchy>' + changed + '</hierarchy>')
+
     def test_smoke_graph_excludes_all_normal_producer_jobs(self):
         workflow = Path(__file__).resolve().parents[2] / '.github/workflows/build-preview.yml'
         text = workflow.read_text()

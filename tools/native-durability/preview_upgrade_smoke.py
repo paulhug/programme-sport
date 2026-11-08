@@ -19,6 +19,38 @@ PACKAGE = 'com.programmesport.adaptive.preview'
 FIELDS = {'old_artifact_id', 'new_artifact_id', 'old_apk_sha256', 'new_apk_sha256', 'old_source', 'new_source'}
 
 
+
+CONSENT_PROMPT = 'Afficher la carte autour de toi ? Elle se charge depuis internet.'
+KNOWN_OLD_MAP_RED = '3db6a509198ddea989389c81756fdb3413b28d0f'
+
+
+class MapOpeningRefused(RuntimeError):
+    pass
+
+
+def consent_point(xml):
+    """Scope the explicit opt-in to its actual card, never another Authorize button."""
+    root = ET.fromstring(xml)
+    if not any(node.get('text') == CONSENT_PROMPT for node in root.iter('node')):
+        return None
+    for container in reversed(list(root.iter())):
+        if not any(node.get('text') == CONSENT_PROMPT for node in container.iter('node')):
+            continue
+        buttons = [node for node in container.iter('node') if node.get('text') == 'Autoriser']
+        if not buttons:
+            continue
+        if len(buttons) != 1 or buttons[0].get('enabled') != 'true':
+            raise ValueError('unique enabled map consent required')
+        bounds = re.fullmatch(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', buttons[0].get('bounds', ''))
+        if not bounds:
+            raise ValueError('map consent bounds unavailable')
+        x1, y1, x2, y2 = map(int, bounds.groups())
+        if x2 <= x1 or y2 <= y1:
+            raise ValueError('empty map consent bounds')
+        return (x1+x2)//2, (y1+y2)//2
+    raise ValueError('map consent action absent')
+
+
 def request(raw):
     def unique(pairs):
         result = {}
@@ -166,13 +198,28 @@ def main():
             x1, y1, x2, y2 = map(int, re.findall(r'\d+', nodes[0].get('bounds', '')))
             device('shell', 'input', 'tap', str((x1+x2)//2), str((y1+y2)//2))
         entered = time.monotonic()
+        consented = False
+        report[role + '_consent_applied'] = False
         # The map exposes semantics before its five-second failure overlay; never
         # accept that early node alone. Human inspection of both captures is required.
         def visible():
+            nonlocal entered, consented
             value = dump()
+            point = consent_point(value)
+            if point is not None:
+                if consented:
+                    raise ValueError('map consent did not close after explicit opt-in')
+                # This AVD is freshly created by this CI job, contains synthetic data,
+                # and has no phone connection or system permission manipulation.
+                device('shell', 'input', 'tap', str(point[0]), str(point[1]))
+                consented = True
+                report[role + '_consent_applied'] = True
+                entered = time.monotonic()
+                return None
             if "La carte ne s'affiche pas." in value:
-                raise RuntimeError('map opening refused')
-            return value if time.monotonic()-entered >= 8 and 'Carte Outdoor.' in value else None
+                raise MapOpeningRefused('map opening refused')
+            consent_known = consented or report.get('old_consent_applied') is True
+            return value if consent_known and time.monotonic()-entered >= 8 and 'Carte Outdoor.' in value else None
         failure = None
         try:
             xml = wait(visible)
@@ -195,7 +242,15 @@ def main():
         print(base64.b64encode(png).decode('ascii'), flush=True)
         print('END_SYNTHETIC_AVD_MAP_PNG_BASE64_' + role.upper(), flush=True)
         if failure is not None:
+            if (role == 'old' and wanted['old_source'] == KNOWN_OLD_MAP_RED and
+                    consented and isinstance(failure, MapOpeningRefused)):
+                report['old_result'] = 'OLD_KNOWN_RED_AFTER_EXPLICIT_MAP_CONSENT'
+                save()
+                return
+            report[role + '_result'] = 'INCOMPLETE_OR_REFUSED'
             raise failure
+        report[role + '_result'] = 'MAP_OPEN_VISUAL_REVIEW_REQUIRED'
+        save()
     try:
         wait(lambda: device('shell', 'getprop', 'sys.boot_completed').strip() == '1', 300)
         features = device('shell', 'pm', 'list', 'features')
