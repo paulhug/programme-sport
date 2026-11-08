@@ -198,8 +198,20 @@ internal class HealthDashboardProjectionStore(private val db:SupportSQLiteDataba
         if(!sql("SELECT 1 FROM health_home_zones WHERE zone=? AND rule=?",z,RULE).use {it.moveToFirst()})return null
         if(sql("SELECT 1 FROM health_home_pending WHERE zone=? LIMIT 1",z).use {it.moveToFirst()})return null
         val generation=sql("SELECT generation FROM health_home_meta WHERE id=0").use {if(it.moveToFirst())it.getLong(0) else return null}
+        var headerCount=0
         val days=sql("SELECT payload FROM health_home_days WHERE zone=? AND day>=? AND day<=? AND rule=? ORDER BY day DESC",z,from.toString(),through.toString(),RULE).use {c->
-            buildList {while(c.moveToNext())add(HealthDashboardProjectionCodec.day(unpack(c.getBlob(0))))}
+            buildList {
+                while(c.moveToNext()) {
+                    val day=HealthDashboardProjectionCodec.day(unpack(c.getBlob(0)))
+                    // Refuse the whole scalar window before retaining more than the
+                    // existing fact budget. Broad graphs have their streaming reader.
+                    if(day.values.size>20_000-headerCount)
+                        return HealthDashboardProjection(from,through,zone,generation,RULE,false,
+                            emptyList(),emptyList(),emptyList(),emptyList())
+                    headerCount+=day.values.size
+                    add(day)
+                }
+            }
         }
         val observations=days.flatMap {it.values}.distinctBy {it.id}
         val complete=days.all {it.complete}
