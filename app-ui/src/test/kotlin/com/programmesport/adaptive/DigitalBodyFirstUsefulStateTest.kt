@@ -129,7 +129,7 @@ class DigitalBodyFirstUsefulStateTest {
             } else compose.awaitOrDump("silhouette initiale avant toucher") { has("body-details") && has("body-silhouette") }
             if (pain) {
                 compose.revealBodyTag("body-layer-PAIN")
-                compose.onNodeWithTag("body-layer-PAIN").performClick()
+                compose.onNodeWithTag("body-layer-PAIN").performScrollTo().performClick()
                 compose.awaitOrDump("couche douleurs avant toucher") { has("body-details") && has("body-silhouette") }
                 compose.revealBodyTag("body-region-$target")
                 compose.onNodeWithTag("body-region-$target").assertIsDisplayed()
