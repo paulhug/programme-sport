@@ -4,7 +4,8 @@
  "note": "Index unifié de dédoublonnage. Les entrées « official-index » proviennent du corpus déjà intégré à l'application ; les autres sont les citations admises par la collecte MiniMax. Recharger avec tools/dedup.py build.",
  "counts": {
   "official-index": 664,
-  "lot": 25773
+  "lots-minimax": 5171,
+  "lot": 10974
  },
  "entries": [
   {
