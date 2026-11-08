@@ -8,12 +8,15 @@ format attendu par l'application (`module editorial-2027`).
 | Fichier | Format | Usage |
 |---|---|---|
 | `data/lots/lot-NNN.app.jsonl` | schéma de l'application, clés courtes | ingestion directe dans `editorial-2027/src/main/resources/editorial/` |
-| `data/lots/lot-NNN.candidates.jsonl` | schéma de l'application **+** clé `_p` (provenance) | traçabilité, audit, dédoublonnage |
+| `data/lots/lot-NNN.candidates.1.jsonl` et `.2.jsonl` | schéma de l'application **+** clé `_p` (provenance) | traçabilité, audit, dédoublonnage |
 | `data/lots/lot-NNN.proofs.jsonl` | preuve documentaire | contrôle « texte ouvert » |
 
 Le descripteur JSONL du module `editorial-2027` est strict (`ignoreUnknownKeys = false`) :
 les lignes `*.app.jsonl` sont les seules directement ingestibles. Les fichiers
-`*.candidates.jsonl` portent une clé `_p` supplémentaire, à retirer à l'ingestion.
+`*.candidates.*.jsonl` portent une clé `_p` supplémentaire, à retirer à l'ingestion.
+Ils sont découpés en deux moitiés par lot : le connecteur GitHub refuse un envoi de
+plus de ~450 Ko. Les outils relisent les deux moitiés par motif
+(`data/lots/lot-*.candidates.*.jsonl`).
 
 ## 2. Schéma d'une entrée (`*.app.jsonl`)
 
