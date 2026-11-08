@@ -428,11 +428,35 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
             return try {Instant.parse(spec.getValue("from").jsonPrimitive.content)<Instant.parse(spec.getValue("until").jsonPrimitive.content)}
             catch(_:java.time.DateTimeException) {false}
         }
-        val compact=ArrayList<HealthImportTask>(run.tasks.size)
-        for(task in run.tasks) {
+        val shortWindowTypes=setOf("StepsRecord","DistanceRecord","ActiveCaloriesBurnedRecord")
+        val existingIds=run.tasks.map {it.id}.toSet()
+        val expanded=run.tasks.flatMap {task->
+            if(!untouched(task) || task.spec["type"]?.jsonPrimitive?.content !in shortWindowTypes) listOf(task)
+            else {
+                val a=Instant.parse(task.spec.getValue("from").jsonPrimitive.content)
+                val b=Instant.parse(task.spec.getValue("until").jsonPrimitive.content)
+                if(java.time.Duration.between(a,b)<=java.time.Duration.ofDays(28)) listOf(task)
+                else buildList {
+                    var start=a
+                    var index=0
+                    while(start<b) {
+                        checkActive()
+                        val end=minOf(start.plus(java.time.Duration.ofDays(28)),b)
+                        val splitId=if(index==0)task.id else "${task.id}.window.$index"
+                        check(index==0 || splitId !in existingIds) {"HEALTH_IMPORT_TASK_CONFLICT"}
+                        add(task.copy(id=splitId,spec=JsonObject(task.spec+mapOf(
+                            "from" to JsonPrimitive(start.toString()),"until" to JsonPrimitive(end.toString())))))
+                        start=end;index++
+                    }
+                }
+            }
+        }
+        val compact=ArrayList<HealthImportTask>(expanded.size)
+        for(task in expanded) {
             checkActive()
             val previous=compact.lastOrNull()
-            val adjacent=previous!=null && untouched(previous) && untouched(task) &&
+            val adjacent=task.spec["type"]?.jsonPrimitive?.content !in shortWindowTypes &&
+                previous!=null && untouched(previous) && untouched(task) &&
                 JsonObject(previous.spec-setOf("from","until"))==JsonObject(task.spec-setOf("from","until")) &&
                 Instant.parse(previous.spec.getValue("until").jsonPrimitive.content)==Instant.parse(task.spec.getValue("from").jsonPrimitive.content)
             if(adjacent) {

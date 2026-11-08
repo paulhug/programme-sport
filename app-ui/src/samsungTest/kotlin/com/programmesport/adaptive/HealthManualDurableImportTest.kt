@@ -385,14 +385,19 @@ class HealthManualDurableImportTest {
             assertEquals(old.request,adopted.request)
             assertEquals(0,adopted.pages)
             assertEquals(0,adopted.records)
-            assertTrue("Unstarted old snapshots must be coalesced before provider IPC",adopted.tasks.size<=choice.types.size*2)
+            assertTrue("Unstarted low-volume snapshots must still be coalesced before provider IPC",adopted.tasks.size<old.tasks.size)
             assertEquals(old.tasks.filter {it.spec["mode"]?.jsonPrimitive?.content=="changes"},
                 adopted.tasks.filter {it.spec["mode"]?.jsonPrimitive?.content=="changes"})
             for(type in choice.types) {
                 val snapshots=adopted.tasks.filter {it.spec["type"]?.jsonPrimitive?.content==type && it.spec["mode"]?.jsonPrimitive?.content=="snapshot"}
-                assertEquals(1,snapshots.size)
-                assertEquals(choice.bounds().first.toString(),snapshots.single().spec["from"]?.jsonPrimitive?.content)
-                assertEquals(choice.bounds().second.toString(),snapshots.single().spec["until"]?.jsonPrimitive?.content)
+                assertEquals(choice.bounds().first.toString(),snapshots.first().spec["from"]?.jsonPrimitive?.content)
+                assertEquals(choice.bounds().second.toString(),snapshots.last().spec["until"]?.jsonPrimitive?.content)
+                if(type in setOf("StepsRecord","DistanceRecord","ActiveCaloriesBurnedRecord")) {
+                    assertTrue(snapshots.all {java.time.Duration.between(
+                        Instant.parse(it.spec.getValue("from").jsonPrimitive.content),
+                        Instant.parse(it.spec.getValue("until").jsonPrimitive.content))<=java.time.Duration.ofDays(28)})
+                    snapshots.zipWithNext().forEach {(left,right)->assertEquals(left.spec["until"],right.spec["from"])}
+                } else assertEquals(1,snapshots.size)
             }
             assertTrue(db.data.current(choice.bounds().first,choice.bounds().second).records.isEmpty())
         } finally {db.helper.close()}
@@ -517,4 +522,81 @@ class HealthManualDurableImportTest {
             assertEquals(before,f.db.data.current(longChoice.bounds().first,longChoice.bounds().second))
         }
     }
+    @Test fun aFailedAlreadyPagedLongVolumeQueryKeepsItsBoundsAndTokenWhileUnreadPeersBecomeShort()=runBlocking {
+        Fixture().use {f->
+            val choice=HealthConnectImportChoice("2018-11-08","2026-11-09","UTC",
+                listOf("DistanceRecord","StepsRecord","ActiveCaloriesBurnedRecord"))
+            val (from,until)=choice.bounds()
+            val tasks=choice.types.flatMap {type->
+                listOf(HealthImportTask("hc.$type.0",buildJsonObject {
+                    put("channel","health_connect");put("type",type);put("mode","snapshot")
+                    put("from",from.toString());put("until",until.toString())
+                }),HealthImportTask("hc.$type.changes",buildJsonObject {
+                    put("channel","health_connect");put("type",type);put("mode","changes")
+                    put("token","SYNTHETIC-reserved-$type")
+                }))
+            }
+            val request=buildJsonObject {
+                put("hcChoice",choice.json());putJsonObject("hcExpected") {choice.types.forEach {put(it,JsonNull)}}
+            }
+            val initial=f.db.data.begin(request,tasks,source=HealthImportSource.HEALTH_CONNECT)
+            val task=tasks.first {it.spec["type"]?.jsonPrimitive?.content=="DistanceRecord"}
+            val first=ArchiveCursor(AndroidHealthConnectArchiveTransport.snapshotStream("DistanceRecord",from,until),initial.id,null)
+            val saved=first.copy(page=1,token="SYNTHETIC-retained-long-query-page")
+            val record0=f.record("DistanceRecord",from,0)
+            f.db.data.append(initial.id,task.id,ArchiveBatch(first,saved,listOf(record0),requestContext=task.spec))
+            val fault=HealthImportFault(HealthImportCode.HEALTH_CONNECT_SOURCE_ERROR,
+                HealthImportStage.SDK_READ,HealthFailureReason.SDK_CONNECTION,HealthTaskResult.SOURCE_ERROR)
+            f.db.data.failTask(initial.id,HealthTaskDiagnostic(task.id,2,HealthImportStage.SDK_READ,fault=fault))
+            val originalPage=f.db.data.pendingPage(initial.id,0)
+            val originalTask=f.db.data.run(initial.id)!!.tasks.single {it.id==task.id}
+            assertTrue(originalTask.failed);assertEquals(saved,originalTask.cursor)
+            f.db.reopen()
+            val calls=mutableMapOf<String,MutableList<Pair<Instant,Instant>>>()
+            val cursors=mutableListOf<ArchiveCursor>()
+            val transport=object:HealthConnectArchiveTransport {
+                override suspend fun allowed(type:String)=type in choice.types
+                override suspend fun reserve(type:String):String=error("Legacy reserved changes token must not be replaced")
+                override suspend fun snapshot(type:String,a:Instant,b:Instant,cursor:ArchiveCursor):ArchiveBatch {
+                    calls.getOrPut(type) {mutableListOf()}.add(a to b)
+                    val records=if(type=="DistanceRecord") {
+                        // A paged legacy request is an explicit compatibility exception:
+                        // changing its bounds would invalidate the already issued token.
+                        assertEquals(from,a);assertEquals(until,b);assertEquals(saved,cursor)
+                        assertTrue(java.time.Duration.between(a,b)>java.time.Duration.ofDays(28))
+                        assertEquals(originalTask.spec,f.db.data.run(initial.id)!!.tasks.single {it.id==task.id}.spec)
+                        cursors+=cursor
+                        listOf(f.record(type,from,1))
+                    } else {
+                        assertTrue(java.time.Duration.between(a,b)<=java.time.Duration.ofDays(28))
+                        emptyList()
+                    }
+                    return ArchiveBatch(cursor,cursor.copy(page=cursor.page+1,token=null,complete=true),records)
+                }
+                override suspend fun changes(type:String,token:String):HealthConnectSourceChanges {
+                    assertEquals("SYNTHETIC-reserved-$type",token)
+                    return HealthConnectSourceChanges(emptyList(),"SYNTHETIC-next-$type",false,false)
+                }
+            }
+            val queued=mutableListOf<Pair<String,Int>>()
+            val machine=HealthConnectDurableImport(f.db.data,transport,{_->HealthManualAccess.AVAILABLE},
+                {token,step,_->queued+=token to step})
+            machine.startManual(choice)
+            val work=queued.single();machine.execute(work.first,work.second)
+            assertEquals(HealthManualImportPhase.SUCCEEDED,HealthConnectDurableImport.latestManual(f.db.data)!!.phase)
+            assertEquals(listOf(saved),cursors)
+            assertEquals(choice.types.toSet(),calls.keys)
+            for(type in choice.types.filterNot {it=="DistanceRecord"}) {
+                val windows=calls.getValue(type)
+                assertEquals(from,windows.first().first);assertEquals(until,windows.last().second)
+                windows.zipWithNext().forEach {(left,right)->assertEquals(left.second,right.first)}
+            }
+            assertEquals(originalPage,f.db.data.pendingPage(initial.id,0))
+            assertEquals(setOf(record0.key,f.record("DistanceRecord",from,1).key),
+                f.db.data.current(from,until).records.map {it.raw.key}.toSet())
+            choice.types.forEach {assertEquals("SYNTHETIC-next-$it",f.db.data.healthConnectCheckpoint(it))}
+            assertNull(f.db.data.setting("hc_auto_choice"));assertNull(f.db.data.setting("hc_auto_last"))
+        }
+    }
+
 }

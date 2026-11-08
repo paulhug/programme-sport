@@ -94,9 +94,11 @@ class HealthConnectDataImport(private val data: HealthDataStore,private val tran
         val (from,until)=choice.bounds()
         // HC paginates a temporal query in bounded 250-record responses. A complete history
         // must not materialise tens of thousands of task specs before its first response.
-        val windows=if(ChronoUnit.DAYS.between(LocalDate.parse(choice.from),LocalDate.parse(choice.until))>366)
-            sequenceOf(from to until) else HistoryWindows.split(from,until,null,28)
+        val shortWindowTypes=setOf("StepsRecord","DistanceRecord","ActiveCaloriesBurnedRecord")
         for(type in choice.types) {
+            val windows=if(type !in shortWindowTypes &&
+                ChronoUnit.DAYS.between(LocalDate.parse(choice.from),LocalDate.parse(choice.until))>366)
+                sequenceOf(from to until) else HistoryWindows.split(from,until,null,28)
             currentCoroutineContext().ensureActive()
             val before=if (snapshotsOnly) null else withContext(Dispatchers.IO) { data.healthConnectCheckpoint(type) }
             val reserved = try {

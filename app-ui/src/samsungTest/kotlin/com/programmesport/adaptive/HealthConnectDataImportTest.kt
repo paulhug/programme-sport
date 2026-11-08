@@ -646,6 +646,104 @@ class HealthConnectDataImportTest {
         } finally {db.helper.close()}
     }
 
+    @Test fun eightYearsKeepHighVolumeFamiliesInShortResumableWindowsWithoutExceedingRunMetadata()=runBlocking {
+        val db=SyntheticHealthDatabase()
+        try {
+            val shortTypes=setOf("StepsRecord","DistanceRecord","ActiveCaloriesBurnedRecord")
+            val selection=HealthConnectImportChoice("2018-11-08","2026-11-09","UTC",
+                AndroidHealthConnectArchiveTransport.types.keys.sorted())
+            val calls=mutableMapOf<String,MutableList<Pair<Instant,Instant>>>()
+            var continued=false
+            val transport=object:HealthConnectArchiveTransport {
+                override suspend fun allowed(type:String)=true
+                override suspend fun reserve(type:String)="SYNTHETIC-reserved-$type"
+                override suspend fun changes(type:String,token:String)=HealthConnectSourceChanges(
+                    emptyList(),"SYNTHETIC-next-$type",false,false)
+                override suspend fun snapshot(type:String,from:Instant,until:Instant,cursor:ArchiveCursor):ArchiveBatch {
+                    if(type in shortTypes) require(java.time.Duration.between(from,until)<=java.time.Duration.ofDays(30)) {
+                        "SYNTHETIC provider refuses this long temporal request"
+                    }
+                    calls.getOrPut(type) {mutableListOf()}.add(from to until)
+                    val twoPages=type=="StepsRecord" && from==selection.bounds().first
+                    val after=if(twoPages && cursor.token==null)cursor.copy(token="SYNTHETIC-page-2",page=cursor.page+1)
+                        else cursor.copy(token=null,page=cursor.page+1,complete=true)
+                    if(twoPages && cursor.token!=null) {
+                        assertEquals("SYNTHETIC-page-2",cursor.token);assertEquals(1L,cursor.page);continued=true
+                    }
+                    return ArchiveBatch(cursor,after,emptyList())
+                }
+            }
+            val importer=HealthConnectDataImport(db.data,transport)
+            val started=importer.begin(selection)
+            val finished=importer.collect(started.id)
+            assertTrue("Every family must finish; a long request must not become a partial import",finished.tasks.all {it.settled && !it.failed})
+            assertTrue(continued)
+            assertEquals(selection.types.toSet(),calls.keys)
+            shortTypes.forEach {type->
+                val windows=calls.getValue(type).distinct()
+                assertEquals(selection.bounds().first,windows.first().first)
+                assertEquals(selection.bounds().second,windows.last().second)
+                windows.zipWithNext().forEach {(left,right)->assertEquals(left.second,right.first)}
+            }
+            // The other 37 families retain the compact long-history path.
+            (selection.types-shortTypes).forEach {type->assertEquals(listOf(selection.bounds()),calls.getValue(type))}
+            importer.confirm(started.id)
+            db.reopen()
+            assertEquals(HealthImportStatus.CONFIRMED,db.data.run(started.id)!!.status)
+            assertEquals(finished.pages,db.data.run(started.id)!!.pages)
+        } finally {db.helper.close()}
+    }
+
+    @Test fun legacyLongHighVolumeWindowsSplitOnlyBeforeTheirFirstPageAndNeverMergeAgain()=runBlocking {
+        val db=SyntheticHealthDatabase()
+        try {
+            val selection=HealthConnectImportChoice("2018-11-08","2026-11-09","UTC",
+                AndroidHealthConnectArchiveTransport.types.keys.sorted())
+            val (from,until)=selection.bounds()
+            fun snapshot(type:String,id:String,a:Instant,b:Instant)=HealthImportTask(id,buildJsonObject {
+                put("channel","health_connect");put("type",type);put("mode","snapshot")
+                put("from",a.toString());put("until",b.toString())
+            })
+            val firstEnd=from.plus(java.time.Duration.ofDays(28))
+            val tasks=selection.types.flatMap {type->
+                val snapshots=if(type=="StepsRecord")listOf(snapshot(type,"hc.$type.0",from,firstEnd),snapshot(type,"hc.$type.1",firstEnd,until))
+                    else listOf(snapshot(type,"hc.$type.0",from,until))
+                snapshots+HealthImportTask("hc.$type.changes",buildJsonObject {
+                    put("channel","health_connect");put("type",type);put("mode","changes");put("token","SYNTHETIC-reserved-$type")
+                })
+            }
+            val request=buildJsonObject {
+                put("hcChoice",selection.json());putJsonObject("hcExpected") {selection.types.forEach {put(it,JsonNull)}}
+            }
+            val initial=db.data.begin(request,tasks,source=HealthImportSource.HEALTH_CONNECT)
+            // One normal short cursor and one old long cursor have already been issued:
+            // neither can be moved to a query with different bounds.
+            listOf("StepsRecord","ActiveCaloriesBurnedRecord").forEach {type->
+                val task=initial.tasks.first {it.spec["type"]?.jsonPrimitive?.content==type}
+                val a=Instant.parse(task.spec.getValue("from").jsonPrimitive.content)
+                val b=Instant.parse(task.spec.getValue("until").jsonPrimitive.content)
+                val before=ArchiveCursor(AndroidHealthConnectArchiveTransport.snapshotStream(type,a,b),initial.id,null)
+                db.data.append(initial.id,task.id,ArchiveBatch(before,before.copy(token="SYNTHETIC-retained-$type",page=1),emptyList(),requestContext=task.spec))
+            }
+            val owner=buildJsonObject {put("token","a".repeat(32));put("runId",initial.id);put("phase","RUNNING")}.toString()
+            db.data.setting(HealthConnectDurableImport.SETTING,owner)
+            val before=db.data.run(initial.id)!!
+            val protected=before.tasks.filter {it.cursor!=null || it.spec["mode"]?.jsonPrimitive?.content=="changes"}
+            val pages=(0 until before.pages).map {db.data.pendingPage(initial.id,it)}
+            val reduced=HealthConnectDataImport(db.data,Fake(emptyList())).compactLegacyPending(initial.id,owner)
+            protected.forEach {task->assertEquals(task,reduced.tasks.single {it.id==task.id})}
+            val untouched=reduced.tasks.filter {it.cursor==null && it.spec["type"]?.jsonPrimitive?.content in setOf("StepsRecord","DistanceRecord","ActiveCaloriesBurnedRecord") && it.spec["mode"]?.jsonPrimitive?.content=="snapshot"}
+            assertTrue(untouched.isNotEmpty())
+            assertTrue("Unread high-volume windows must be split, not coalesced",untouched.all {
+                java.time.Duration.between(Instant.parse(it.spec.getValue("from").jsonPrimitive.content),Instant.parse(it.spec.getValue("until").jsonPrimitive.content))<=java.time.Duration.ofDays(28)
+            })
+            assertEquals(before.pages,reduced.pages);assertEquals(before.request,reduced.request)
+            assertEquals(pages,(0 until reduced.pages).map {db.data.pendingPage(initial.id,it)})
+            assertEquals(reduced,db.data.compactUnstartedHealthConnectSnapshots(initial.id,owner))
+            db.reopen();assertEquals(reduced,db.data.run(initial.id))
+        } finally {db.helper.close()}
+    }
+
     @Test fun eightYearsAcrossFortyFamiliesKeepCompletedEmptyTaskMetadataPersistable()=runBlocking {
         val db=SyntheticHealthDatabase()
         try {
