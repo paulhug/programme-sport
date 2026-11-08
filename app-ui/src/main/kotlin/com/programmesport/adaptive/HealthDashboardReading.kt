@@ -41,14 +41,17 @@ internal suspend fun readDashboard(data: HealthDataStore, from: LocalDate, throu
         // Mixed homes consume typed persisted event facts in HealthReading2027. Other
         // callers of this full-episode API retain its original bounded event reader.
         if(!known.complete || known.events.isNotEmpty())return null
+        val cacheKey="dashboard:committed:${known.rule}:${known.generation}:$from:$through:${zone.id}"
+        val cached=HealthReadCache.get(data,cacheKey) as? DashboardRead
         var day=through
         while(day>=from) {ensureActive();progress(day);day=day.minusDays(1)}
         ensureActive()
         if(withContext(Dispatchers.IO) {data.dashboardProjectionGeneration()}!=known.generation)
             return DashboardRead(emptyList(),emptyList(),true)
         ensureActive()
-        return DashboardRead(known.values,emptyList(),false,known.descriptors,known.exclusions,
+        return cached ?: DashboardRead(known.values,emptyList(),false,known.descriptors,known.exclusions,
             known.intervalObservations,emptyList(),HealthMetricRange(start,until),known.exclusionsByDay)
+            .also {HealthReadCache.put(data,cacheKey,it)}
     }
     committedScalars()?.let {return@withContext it}
     // Existing archives/rules/zones migrate once, in bounded background transactions.
