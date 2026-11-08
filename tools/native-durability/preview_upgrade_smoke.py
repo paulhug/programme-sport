@@ -359,7 +359,7 @@ def main():
         subprocess.run([str(sdk / 'cmdline-tools/latest/bin/avdmanager'), 'create', 'avd', '-n', name, '-k', 'system-images;android-35;google_apis;x86_64', '-d', 'pixel_6'], input='no\n', text=True, check=True, env=env, capture_output=True)
         handle = (out / (name + '-emulator.log')).open('wb')
         try:
-            process = subprocess.Popen([str(sdk / 'emulator/emulator'), '-avd', name, '-port', str(port), '-no-window', '-no-audio', '-no-snapshot', '-gpu', 'swiftshader_indirect', '-feature', 'Vulkan', '-accel', 'on'], env=env, stdout=handle, stderr=subprocess.STDOUT)
+            process = subprocess.Popen([str(sdk / 'emulator/emulator'), '-avd', name, '-port', str(port), '-no-window', '-no-audio', '-no-snapshot', '-no-boot-anim', '-cores', '2', '-gpu', 'swiftshader_indirect', '-feature', 'Vulkan', '-accel', 'on'], env=env, stdout=handle, stderr=subprocess.STDOUT)
         except BaseException:
             handle.close()
             raise
