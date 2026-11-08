@@ -214,7 +214,7 @@ import kotlinx.coroutines.*
             Button(enabled=!busy,onClick=::confirm,modifier=Modifier.fillMaxWidth().testTag("unified-backup-confirm")) {Text("Confirmer la restauration")}
         }
         if(current!=null && !busy)TextButton(onClick={
-            activity?.cancelUnifiedBackup();erasePassword();closeReview()
+            activity?.cancelUnifiedBackup();scrub()
             if(!failed)status="Préparation fermée."
         }) {Text("Annuler la préparation")}
         TextButton(onClick={options=!options},modifier=Modifier.testTag("unified-backup-more")) {Text(if(options)"Moins d’options" else "Plus d’options")}
