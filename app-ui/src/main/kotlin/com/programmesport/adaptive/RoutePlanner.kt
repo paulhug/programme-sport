@@ -271,6 +271,11 @@ internal fun RoutePlannerScreen(
     fun retainGpsWaypoint(id:String,point:GeoPoint) {
         if(!wasGpsWaypoint(id,point))gpsWaypointsJson=Codec.json.encodeToString(gpsWaypoints+RouteWaypoint(id,"",point))
     }
+    fun restoreOriginProvenance(point:GeoPoint) {
+        val known=gpsWaypoints.firstOrNull {it.point==point}
+        originFromGps=known!=null
+        if(known!=null)originWaypointId=known.id
+    }
     var suggestions by rememberSaveable { mutableStateOf(false) }
     var searchAround by rememberSaveable { mutableStateOf(true) }
     var pickOnMap by rememberSaveable { mutableStateOf(false) }
@@ -291,6 +296,7 @@ internal fun RoutePlannerScreen(
         read = {requireNotNull(vm.repo.route(id)) {"Ce parcours n’est plus disponible."}},
         loaded = { route ->
         if (populateForm) {
+            restoreOriginProvenance(route.origin)
             lat = route.origin.lat.toString()
             lon = route.origin.lon.toString()
             shape=route.shape.name
@@ -896,6 +902,7 @@ internal fun RoutePlannerScreen(
                             (state.selected?.origin ?: origin)?.let { point -> it.card?.covers(point) } == true },
                         mapNetworkAvailable, { regionalImport.launch(arrayOf("*/*")) })
                     OfflineMapPanel(offline, offlineController) { route ->
+                        restoreOriginProvenance(route.origin)
                         lat = route.origin.lat.toString(); lon = route.origin.lon.toString()
                         shape = route.shape.name; stopsJson = Codec.json.encodeToString(route.waypoints)
                         mode = route.mode.name; travel = route.travel.name; startLabel = "Départ du parcours enregistré"
@@ -1004,6 +1011,7 @@ internal fun RoutePlannerScreen(
                 ),
                 onOpen = { id ->
                     offlineController.openSaved(id) { route ->
+                        restoreOriginProvenance(route.origin)
                         lat=route.origin.lat.toString();lon=route.origin.lon.toString()
                         shape=route.shape.name;stopsJson=Codec.json.encodeToString(route.waypoints)
                         mode=route.mode.name;travel=route.travel.name;startLabel="Départ du parcours enregistré"
@@ -1013,6 +1021,7 @@ internal fun RoutePlannerScreen(
                 onRetry = { offlineController.refresh() },
             )
             OfflineMapPanel(offline,offlineController) { route->
+                restoreOriginProvenance(route.origin)
                 lat=route.origin.lat.toString();lon=route.origin.lon.toString()
                 shape=route.shape.name;stopsJson=Codec.json.encodeToString(route.waypoints)
                 mode=route.mode.name;travel=route.travel.name;startLabel="Départ du parcours enregistré"
@@ -1548,6 +1557,7 @@ internal fun RoutePlannerScreen(
                 }
             Box(Modifier.onGloballyPositioned { offlineY = it.positionInParent().y.toInt() })
             OfflineMapPanel(offline,offlineController) { route->
+                restoreOriginProvenance(route.origin)
                 lat=route.origin.lat.toString();lon=route.origin.lon.toString()
                 shape=route.shape.name;stopsJson=Codec.json.encodeToString(route.waypoints)
                 mode=route.mode.name;travel=route.travel.name;startLabel="Départ du parcours enregistré"
