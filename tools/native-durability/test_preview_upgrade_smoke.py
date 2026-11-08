@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 import unittest
 from unittest.mock import patch
-from subprocess import TimeoutExpired
+from subprocess import TimeoutExpired, CalledProcessError
 
 spec = importlib.util.spec_from_file_location('preview_upgrade_smoke', Path(__file__).with_name('preview_upgrade_smoke.py'))
 module = importlib.util.module_from_spec(spec)
@@ -127,6 +127,23 @@ class UpgradeRequestTest(unittest.TestCase):
             driver._guard()
         self.assertIsInstance(refused.exception.__cause__, TimeoutExpired)
         self.assertNotIsInstance(refused.exception, backup.UiIncomplete)
+
+    def test_d60_requires_product_ancestry_and_git_failure_never_means_not_applicable(self):
+        commands = []
+        def exists(command):
+            commands.append(command)
+            return ''
+        self.assertTrue(module.candidate_has_d60('a'*40, exists))
+        self.assertEqual(['git', 'merge-base', '--is-ancestor', module.D60_SOURCE, 'a'*40], commands[0])
+        def older(command):
+            raise CalledProcessError(1, command)
+        self.assertFalse(module.candidate_has_d60('b'*40, older))
+        def unknown(command):
+            raise CalledProcessError(128, command)
+        with self.assertRaises(CalledProcessError):
+            module.candidate_has_d60('c'*40, unknown)
+        with self.assertRaises(ValueError):
+            module.candidate_has_d60('HEAD', exists)
 
     def test_smoke_graph_excludes_all_normal_producer_jobs(self):
         workflow = Path(__file__).resolve().parents[2] / '.github/workflows/build-preview.yml'

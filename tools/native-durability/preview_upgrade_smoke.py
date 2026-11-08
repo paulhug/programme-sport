@@ -22,6 +22,7 @@ FIELDS = {'old_artifact_id', 'new_artifact_id', 'old_apk_sha256', 'new_apk_sha25
 
 CONSENT_PROMPT = 'Afficher la carte autour de toi ? Elle se charge depuis internet.'
 KNOWN_OLD_MAP_RED = '3db6a509198ddea989389c81756fdb3413b28d0f'
+D60_SOURCE = 'f8094cdb50cebca2fde9888836db6f995ff0279d'
 
 
 class UiPhaseFailure(RuntimeError):
@@ -51,6 +52,19 @@ def attempt_phase(report, name, action, capture, save, *, ui_errors=(UiPhaseFail
         capture(name + '_failure')
     save()
     return complete
+
+
+
+def candidate_has_d60(source, call):
+    if not re.fullmatch(r'[0-9a-f]{40}', source):
+        raise ValueError('exact candidate source required for D60 admission')
+    try:
+        call(['git', 'merge-base', '--is-ancestor', D60_SOURCE, source])
+    except subprocess.CalledProcessError as error:
+        if error.returncode == 1:
+            return False
+        raise  # Missing object or Git failure cannot masquerade as an older candidate.
+    return True
 
 
 def require_all_phases(report):
@@ -202,6 +216,8 @@ def main():
         verify_apk(apk, {'SOURCE_REVISION': wanted[role + '_source'], 'APPLICATION_ID': PACKAGE})
     if versions[1] < versions[0]:
         raise ValueError('downgrade prohibited')
+    d60_applicable = candidate_has_d60(wanted['new_source'], call)
+    report['d60_applicable'] = d60_applicable
     env = os.environ.copy()
     env['ANDROID_AVD_HOME'] = str(private / 'avd')
     Path(env['ANDROID_AVD_HOME']).mkdir()
@@ -399,11 +415,16 @@ def main():
         fresh_candidate('preview-first-consent', 5582)
         phase('first_consent_open', launch)
         phase('new_first_consent', lambda: map_capture('new_first_consent', first_consent=True))
-        from d60_itinerary_ui import drive
-        phase('d60', lambda: drive(device, out / 'd60', PACKAGE))
-        photo = out / 'd60' / 'photo.png'
-        if photo.is_file():
-            emit_synthetic_png(photo.read_bytes(), 'd60_photo')
+        if d60_applicable:
+            from d60_itinerary_ui import drive
+            phase('d60', lambda: drive(device, out / 'd60', PACKAGE))
+            photo = out / 'd60' / 'photo.png'
+            if photo.is_file():
+                emit_synthetic_png(photo.read_bytes(), 'd60_photo')
+        else:
+            report['d60'] = {'complete': False, 'status': 'NOT_APPLICABLE_DATA_BEFORE_D60', 'required_product_commit': D60_SOURCE}
+            report['phase_results']['d60'] = {**report['d60'], 'blocking': False}
+            save()
         fresh_candidate('preview-outdoor', 5584)
         phase('outdoor_open', launch)
         from preview_outdoor_ui import PreviewOutdoorUi
