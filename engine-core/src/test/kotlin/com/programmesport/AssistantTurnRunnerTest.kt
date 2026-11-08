@@ -45,6 +45,40 @@ class AssistantTurnRunnerTest {
                 onChunk = { chunks?.add(it) })
         }
 
+    @Test fun sixSuccessiveQuestionsSendTheLatestMessageAndKeepGeneralKnowledgeOffSportNotes() {
+        val questions=listOf(
+            "Combien de temps pour 15 km à 4:33/km ?",
+            "Explique l'allure pour un semi-marathon.",
+            "Quelle est la capitale du Sierra Leone ?",
+            "Qui es-tu ?",
+            "Et pour un 10 km ?",
+            "Les nuages mangent-ils des chaussettes ?",
+        )
+        val replies=listOf("", "Le semi-marathon se court à une allure adaptée.", "Freetown.",
+            "Je suis l'assistant de Programme Sport.", "L'allure dépend de la distance demandée.",
+            "Je ne peux pas répondre à ça sans connexion.")
+        val previous=mutableListOf<AssistantTurn>()
+        for((index,text) in questions.withIndex()) {
+            val fake=Fake {_,_->ChatReply(replies[index])}
+            val outcome=run(text,fake,previous)
+            if(index==0) {
+                assertEquals(AssistantEngine.DETERMINISTIC,outcome.report.engine)
+                assertTrue(outcome.answer.contains("1 h 08 min 15 s"))
+                assertEquals(null,fake.seenMessage)
+            } else {
+                val message=requireNotNull(fake.seenMessage)
+                assertTrue("Latest question missing: $message",message.contains(text))
+                if(index in setOf(2,3,5)) {
+                    assertFalse("Old sport reference leaked into current notes: $message",message.contains("Référence — Allure"))
+                    assertTrue(outcome.plan.facts.isEmpty())
+                }
+                assertEquals(text,replies[index],outcome.answer)
+            }
+            assertTrue(text,outcome.plan.proposal.intents.isEmpty())
+            previous+=profile.turn(text,outcome.answer).copy(engineFacts=outcome.plan.facts,actions=outcome.plan.actions,engineReport=outcome.report)
+        }
+    }
+
     @Test fun replyProvenanceDoesNotFollowALaterModelSelection() {
         val backend=object:LocalChatBackend {
             override var modelId="SYNTHETIC-requested"
