@@ -133,7 +133,7 @@ def main():
     Path(env['ANDROID_AVD_HOME']).mkdir()
     subprocess.run([str(sdk / 'cmdline-tools/latest/bin/avdmanager'), 'create', 'avd', '-n', 'preview-upgrade', '-k', 'system-images;android-35;google_apis;x86_64', '-d', 'pixel_6'], input='no\n', text=True, check=True, env=env, capture_output=True)
     log = (out / 'emulator.log').open('wb')
-    emulator = subprocess.Popen([str(sdk / 'emulator/emulator'), '-avd', 'preview-upgrade', '-port', '5580', '-no-window', '-no-audio', '-no-snapshot', '-gpu', 'swiftshader_indirect'], env=env, stdout=log, stderr=subprocess.STDOUT)
+    emulator = subprocess.Popen([str(sdk / 'emulator/emulator'), '-avd', 'preview-upgrade', '-port', '5580', '-no-window', '-no-audio', '-no-snapshot', '-gpu', 'swiftshader_indirect', '-feature', 'Vulkan', '-accel', 'on'], env=env, stdout=log, stderr=subprocess.STDOUT)
     adb = [sdk / 'platform-tools/adb', '-s', 'emulator-5580']
     def device(*args):
         return call([*adb, *args])
@@ -198,6 +198,10 @@ def main():
             raise failure
     try:
         wait(lambda: device('shell', 'getprop', 'sys.boot_completed').strip() == '1', 300)
+        features = device('shell', 'pm', 'list', 'features')
+        (out / 'emulator-features.txt').write_text(features)
+        if 'android.hardware.vulkan.version=' not in features:
+            raise ValueError('API35 profile lacks declared Vulkan support')
         device('shell', 'input', 'keyevent', '82')
         device('install', str(apks[0]))
         installed_matches(wanted['old_apk_sha256'])
