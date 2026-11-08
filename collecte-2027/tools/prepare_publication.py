@@ -59,8 +59,10 @@ def main() -> None:
           % (len(official), len(admitted), (len(admitted) + chunk - 1) // chunk))
 
     # --- lots : on allège la provenance (le reste est dans sources/manifest.json)
-    KEEP = ("lot", "source_slug", "source_sha256", "locator", "offset", "verification",
-            "documentary_grade", "personal_use_status")
+    # Provenance minimale : la taille de l'envoi est plafonnée par le connecteur.
+    # L'empreinte SHA-256 de la source reste accessible par slug dans
+    # sources/manifest-0N.jsonl ; le niveau de preuve est porté par « verification ».
+    KEEP = ("lot", "source_slug", "locator", "offset", "verification")
     manifest = json.loads((ROOT / "data" / "lots" / "manifest.json").read_text(encoding="utf-8"))
     for lot in manifest["lots"]:
         src = ROOT / lot["app_file"]
@@ -68,14 +70,19 @@ def main() -> None:
             shutil.copy2(src, PUB / lot["app_file"])
         cand = ROOT / lot["candidates_file"]
         if cand.exists():
-            with (PUB / lot["candidates_file"]).open("w", encoding="utf-8") as fh:
-                for line in cand.read_text(encoding="utf-8").splitlines():
-                    if not line.strip():
-                        continue
-                    r = json.loads(line)
-                    prov = r.get("_p", {})
-                    r["_p"] = {k: prov[k] for k in KEEP if k in prov}
-                    fh.write(json.dumps(r, ensure_ascii=False) + "\n")
+            # Le connecteur refuse un envoi de plus de ~450 Ko : le fichier de provenance
+            # est donc découpé en deux moitiés, que les outils relisent par motif.
+            lines = [l for l in cand.read_text(encoding="utf-8").splitlines() if l.strip()]
+            stem = Path(lot["candidates_file"]).stem.replace(".candidates", "")
+            half = (len(lines) + 1) // 2
+            for part, chunk in enumerate((lines[:half], lines[half:]), 1):
+                name = "data/lots/%s.candidates.%d.jsonl" % (stem, part)
+                with (PUB / name).open("w", encoding="utf-8") as fh:
+                    for line in chunk:
+                        r = json.loads(line)
+                        prov = r.get("_p", {})
+                        r["_p"] = {k: prov[k] for k in KEEP if k in prov}
+                        fh.write(json.dumps(r, ensure_ascii=False) + "\n")
         # Les preuves (offset, empreinte, contexte) restent locales : tools/verify_sources.py
         # les régénère à partir des sources, et la provenance équivalente est dans `_p`.
     (PUB / "data" / "lots" / "manifest.json").write_text(
