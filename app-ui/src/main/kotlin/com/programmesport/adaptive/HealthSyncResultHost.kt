@@ -51,6 +51,27 @@ internal fun healthConnectHasPublishedFamilies(run:HealthImportRun):Boolean =
     HealthImportIdentity.source(run)==HealthImportSource.HEALTH_CONNECT &&
         (run.request["hcCommittedFamilies"] as? JsonObject)?.isNotEmpty()==true
 
+internal fun samsungManualStatusFr(state:SamsungManualImportState):String {
+    val families=state.failedFamilies.sorted().take(3).map { key->
+        if(key.startsWith("TOTAL:"))"Totaux Samsung Health"
+        else samsungSyncTypes[key.substringAfter(':')]?.let(::syncFamilyName) ?: "Données Samsung Health"
+    }.distinct().joinToString(", ").ifEmpty {"La lecture"}
+    return when(state.phase) {
+        SamsungManualImportPhase.RUNNING -> "Synchronisation en cours."
+        SamsungManualImportPhase.RETRYING -> "$families : nouvel essai automatique."
+        SamsungManualImportPhase.FAILED -> "$families : lecture non terminée. Réessaie."
+        SamsungManualImportPhase.CANCELLED -> "Synchronisation arrêtée."
+        SamsungManualImportPhase.SUCCEEDED -> "À jour"+(state.finishedAt?.let { value->
+            runCatching {Instant.parse(value).atZone(java.time.ZoneId.systemDefault()).format(
+                java.time.format.DateTimeFormatter.ofPattern("d MMM · HH 'h' mm",java.util.Locale.FRENCH))}.getOrNull()
+        }?.let {" · $it"} ?: "")
+    }
+}
+
+internal fun samsungHasPublishedFamilies(run:HealthImportRun):Boolean =
+    HealthImportIdentity.source(run)==HealthImportSource.SAMSUNG_DIRECT &&
+        (run.request["samsungCommittedFamilies"] as? JsonObject)?.isNotEmpty()==true
+
 /** Metadata and committed journal heads only. No SDK call, permission request or import. */
 internal fun healthSyncResultFacts(data: HealthDataStore, snapshot: Snapshot, facts: SyncFacts): SyncFacts {
     val dates = data.latestJournalMeasurements().mapValues { it.value.toEpochMilli() }.toMutableMap()
@@ -78,10 +99,12 @@ internal fun healthSyncResultFacts(data: HealthDataStore, snapshot: Snapshot, fa
     var reviewSource = "health_connect_legacy".takeIf { facts.manualReview || facts.pending > 0 }
     val successes = mutableListOf<Long>()
     val errors = mutableListOf<String>()
-    var reading = facts.readingNow
+    val samsungManual=SamsungManualImports.latest(data)
+    val samsungRunning=samsungManual?.phase in setOf(SamsungManualImportPhase.RUNNING, SamsungManualImportPhase.RETRYING)
+    var reading = facts.readingNow || samsungRunning
     var manualConfirmed = false
     val activeSources = mutableListOf<String>()
-    var manualSummary:String?=null
+    var manualSummary:String?=samsungManual?.takeIf {samsungRunning}?.let(::samsungManualStatusFr)
     val samsungActive = dates.keys.any { it.first == "samsung_direct" } ||
         milestones[com.programmesport.healtharchive.HealthImportSource.SAMSUNG_DIRECT].orEmpty().isNotEmpty() ||
         BackfillChannel.SAMSUNG_DIRECT in openings.channels
@@ -91,9 +114,14 @@ internal fun healthSyncResultFacts(data: HealthDataStore, snapshot: Snapshot, fa
         val queue = data.pendingImports(source)
         val latest = HealthCoverage.latestAttempt(milestones[source].orEmpty() + queue.mapNotNull { it.run })
         val sourceDates = dates.filterKeys { it.first == provider }
-        if(latest?.let {HealthConnectDurableImport.ownsRun(data,it.id)}==true)
-            manualSummary=HealthConnectDurableImport.latestManual(data)?.let(::healthManualStatusFr)
-        if (latest == null && sourceDates.isEmpty() && provider == "samsung_direct" && BackfillChannel.SAMSUNG_DIRECT !in openings.channels) return@forEach
+        if(latest?.let {HealthConnectDurableImport.ownsRun(data,it.id)}==true) {
+            val manual=HealthConnectDurableImport.latestManual(data)
+            if(manualSummary==null || manual?.phase in setOf(HealthManualImportPhase.RUNNING, HealthManualImportPhase.RETRYING, HealthManualImportPhase.WAITING_FOREGROUND))
+                manualSummary=manual?.let(::healthManualStatusFr)
+        }
+        if(provider=="samsung_direct" && latest?.let {SamsungManualImports.ownsRun(data,it.id)}==true && (manualSummary==null || samsungRunning))
+            manualSummary=samsungManual?.let(::samsungManualStatusFr)
+        if (latest == null && sourceDates.isEmpty() && provider == "samsung_direct" && BackfillChannel.SAMSUNG_DIRECT !in openings.channels && !samsungRunning) return@forEach
         if (latest == null && sourceDates.isEmpty() && provider == "health_connect" && samsungActive && !facts.autoEnabled &&
             !facts.manualReview && facts.pending == 0 &&
             BackfillChannel.HEALTH_CONNECT !in openings.channels) return@forEach
@@ -103,14 +131,17 @@ internal fun healthSyncResultFacts(data: HealthDataStore, snapshot: Snapshot, fa
                 com.programmesport.healtharchive.HealthImportStatus.PAUSED)) errors += "$name : synchronisation interrompue"
         val reviews = queue.mapNotNull { it.run }.filter {
             it.status == com.programmesport.healtharchive.HealthImportStatus.REVIEW &&
-                !HealthConnectDurableImport.ownsRun(data,it.id) && !healthConnectHasPublishedFamilies(it)
+                !HealthConnectDurableImport.ownsRun(data,it.id) && !healthConnectHasPublishedFamilies(it) &&
+                !(provider=="samsung_direct" && SamsungManualImports.ownsRun(data,it.id)) && !samsungHasPublishedFamilies(it)
         }
         reviewWaiting = reviewWaiting || reviews.isNotEmpty()
         if (reviewSource == null && reviews.isNotEmpty()) reviewSource = provider
         pending += reviews.sumOf { it.records + it.deletions }
         reading = reading || latest?.status == com.programmesport.healtharchive.HealthImportStatus.READING ||
             (latest?.let {HealthConnectDurableImport.ownsRun(data,it.id)}==true &&
-                HealthConnectDurableImport.latestManual(data)?.phase in setOf(HealthManualImportPhase.RUNNING,HealthManualImportPhase.RETRYING))
+                HealthConnectDurableImport.latestManual(data)?.phase in setOf(HealthManualImportPhase.RUNNING,HealthManualImportPhase.RETRYING)) ||
+            (provider=="samsung_direct" && latest?.let {SamsungManualImports.ownsRun(data,it.id)}==true &&
+                SamsungManualImports.latest(data)?.phase in setOf(SamsungManualImportPhase.RUNNING, SamsungManualImportPhase.RETRYING))
         val tasks = latest?.tasks.orEmpty().groupBy(::syncTaskType)
         if(latest!=null && latest.status==HealthImportStatus.REVIEW && healthConnectHasPublishedFamilies(latest)) {
             val failed=tasks.mapNotNull { (type,family)->
@@ -119,6 +150,15 @@ internal fun healthSyncResultFacts(data: HealthDataStore, snapshot: Snapshot, fa
                 }
             }
             errors+=failed.ifEmpty {listOf("Health Connect : lecture incomplète")}
+            if(manualSummary==null)manualSummary=(failed.firstOrNull() ?: "Lecture incomplète")+". Reprends la synchronisation."
+        }
+        if(latest!=null && latest.status==HealthImportStatus.REVIEW && samsungHasPublishedFamilies(latest)) {
+            val failed=tasks.mapNotNull { (type,family)->
+                family.mapNotNull(::syncTaskReason).distinct().takeIf {it.isNotEmpty()}?.let {
+                    "${syncFamilyName(type)} : ${it.joinToString(" ; ")}"
+                }
+            }
+            errors+=failed.ifEmpty {listOf("Samsung Health : lecture incomplète")}
             if(manualSummary==null)manualSummary=(failed.firstOrNull() ?: "Lecture incomplète")+". Reprends la synchronisation."
         }
         val hasConfirmedCompleteFamily = latest?.status == com.programmesport.healtharchive.HealthImportStatus.CONFIRMED &&

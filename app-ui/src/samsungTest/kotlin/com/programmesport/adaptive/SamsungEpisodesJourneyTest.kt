@@ -126,7 +126,7 @@ class SamsungEpisodesJourneyTest {
         org.robolectric.RuntimeEnvironment.setFontScale(1.3f)
         try { journey("360x640-font130") } finally { org.robolectric.RuntimeEnvironment.setFontScale(1f) }
     }
-    @Test fun normalImportConsumesAllPagesThenOffersSingleConfirmation() {
+    @Test fun normalImportCommitsAllPagesWithoutAnyConfirmation() {
         val db=SyntheticHealthDatabase();val d=db.data;val transport=SyntheticSamsungTransport()
         var calls=0
         val factory:(HealthDataStore,SamsungReadTransport)->SamsungDataImport={data,t-> SamsungDataImport(data,t) { task,_ ->
@@ -150,14 +150,40 @@ class SamsungEpisodesJourneyTest {
         selected.forEach {id->compose.onNodeWithTag("samsung-import-family-$id").performScrollTo().assertIsOn()}
         click("Mesures à autoriser · 3 familles")
         click("Lire toute la période")
-        waitFor("Importer et conserver")
-        // Three selected families × three pages. Zero per-page confirmation.
-        assertEquals(9,calls);assertTrue(d.current(EpisodeFixtures.t,Instant.now().plusSeconds(20)).records.isEmpty())
+        compose.awaitOrDump("the three-family import reaches its visible result",20_000) {
+            calls==9 && (compose.onAllNodesWithText("Importer et conserver").fetchSemanticsNodes().isNotEmpty() ||
+                compose.onAllNodesWithText("À jour",substring=true).fetchSemanticsNodes().isNotEmpty())
+        }
+        // Three selected families × three pages; neither per-page nor final confirmation.
+        assertEquals(9,calls)
         compose.onAllNodesWithText("Confirmer et conserver cette page").assertCountEquals(0)
-        click("Voir le détail de l’import");waitFor("Page 1 / 9")
-        compose.onNodeWithTag("samsung-record-0").performScrollTo().assertIsDisplayed();compose.onNodeWithText("Fermer").performClick()
-        click("Importer et conserver");waitFor("Import conservé")
+        compose.onAllNodesWithText("Importer et conserver").assertCountEquals(0)
+        compose.onAllNodesWithText("Conserver cet import partiel").assertCountEquals(0)
+        compose.onAllNodesWithText("Voir le détail de l’import").assertCountEquals(0)
+        waitFor("À jour")
+        assertEquals(9,d.runs().single().pages)
+        assertFalse(SamsungImportChoice.decode(d.runs().single().request).automatic)
+        assertNull(d.setting("auto_choice"));assertNull(d.setting("auto_last"))
         assertEquals(3,d.current(EpisodeFixtures.t,Instant.now().plusSeconds(20)).records.size)
-        assertEquals(HealthImportStatus.CONFIRMED,d.runs().single().status);db.helper.close()
+        assertEquals(HealthImportStatus.CONFIRMED,d.runs().single().status)
+        // Automatic consent is its own existing control, never a side effect of reading.
+        click("Sources et imports");click("Importer / choisir la période")
+        compose.onNodeWithTag("samsung-auto-choice").performScrollTo().assertIsOff().performClick()
+        compose.awaitOrDump("the explicit automatic consent is saved",20_000) {
+            compose.onAllNodes(hasTestTag("samsung-auto-choice") and isEnabled()).fetchSemanticsNodes().isNotEmpty() &&
+                d.setting("auto_choice")!=null
+        }
+        val automatic=SamsungImportChoice.decode(Json.parseToJsonElement(requireNotNull(d.setting("auto_choice"))).jsonObject)
+        assertTrue(automatic.automatic);assertEquals(selected,automatic.families.toSet())
+        assertEquals(9,calls)
+        compose.onNodeWithTag("samsung-auto-choice").performScrollTo().assertIsDisplayed().assertIsOn().performClick()
+        compose.awaitOrDump("the explicit automatic consent can be revoked",20_000) {
+            compose.onAllNodes(hasTestTag("samsung-auto-choice") and isEnabled()).fetchSemanticsNodes().isNotEmpty() &&
+                d.setting("auto_choice")==null
+        }
+        compose.onNodeWithTag("samsung-auto-choice").assertIsOff()
+        assertNull(d.setting("auto_last"));assertEquals(9,calls)
+        assertEquals(3,d.current(EpisodeFixtures.t,Instant.now().plusSeconds(20)).records.size)
+        db.helper.close()
     }
 }

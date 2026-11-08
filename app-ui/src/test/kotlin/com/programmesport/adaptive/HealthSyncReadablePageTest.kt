@@ -159,7 +159,7 @@ class HealthSyncReadablePageTest {
                 problemFr = "État local indisponible", journalKnown = false))
         }
         compose.onAllNodesWithText("Aucune donnée importée").assertCountEquals(0)
-        compose.onNodeWithText("Date des données indisponible").assertExists()
+        compose.onNodeWithTag("health-sync-glance").assertContentDescriptionContains("Données indisponibles",substring=true)
         compose.runOnIdle { rendered = facts }
         compose.onNodeWithTag("health-sync-advanced").performScrollTo().performClick()
         compose.onNodeWithText("Détail des lectures").assertExists()

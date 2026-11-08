@@ -6,12 +6,14 @@ import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.test.*
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.core.graphics.Insets
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import java.io.File
 import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.After
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -23,10 +25,18 @@ import org.robolectric.annotation.GraphicsMode
  * Uses the real Activity/navigation and native rendering, not a standalone Samsung page.
  * Samsung Health is absent: this proves the UI journey, never a real Samsung data read. */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "fr-rFR-w411dp-h891dp", application = TestSportApplication::class)
+@Config(sdk = [36], qualifiers = "fr-rFR-w411dp-h891dp", application = TestSportApplication::class,
+    shadows=[ShadowUpgradeHealthDataFiles::class, ShadowUpgradeArchiveFiles::class])
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class SamsungNavigationJourneyTest {
     @get:Rule val compose = createAndroidComposeRule<MainActivity>()
+    // The normal Samsung surface now opens its real archive index before the form.
+    // Reuse the existing synthetic SQLite/archive seams; SQLCipher JNI is not a JVM service.
+    @Before fun emptyHealthArchives() {SamsungUpgradeFixture.reset();SamsungUpgradeFixture.count=0}
+    @After fun closeHealthArchives() {
+        try {compose.activityRule.scenario.close()} finally {SamsungUpgradeFixture.reset()}
+    }
+
 
     private fun ready() {
         // Observe the Activity's rendered state. A separately requested ViewModel can be
@@ -54,13 +64,14 @@ class SamsungNavigationJourneyTest {
     private fun openSamsung() {
         compose.onNodeWithText("Samsung Health").performScrollTo().performClick()
         compose.waitUntil(15_000) {
-            compose.onAllNodesWithText("Détail des imports").fetchSemanticsNodes().isNotEmpty() &&
+            compose.onAllNodes(hasText("Importer / choisir la période") and isEnabled()).fetchSemanticsNodes().isNotEmpty() &&
                 compose.onAllNodesWithText("Mettre en pause").fetchSemanticsNodes().isEmpty()
         }
-        compose.onNodeWithText("Détail des imports").performScrollTo().performClick()
-        compose.waitUntil(15_000) {
-            compose.onAllNodesWithText("Autoriser cette famille").fetchSemanticsNodes().isNotEmpty() &&
-                compose.onAllNodesWithText("Arrêter").fetchSemanticsNodes().isEmpty()
+        if(compose.onAllNodesWithText("Du (AAAA-MM-JJ)").fetchSemanticsNodes().isEmpty())
+            compose.onNodeWithText("Importer / choisir la période").performScrollTo().performClick()
+        compose.awaitOrDump("the real Samsung period and permission controls are ready",15_000) {
+            compose.onAllNodes(hasText("Tout autoriser") and isEnabled()).fetchSemanticsNodes().isNotEmpty() &&
+                compose.onAllNodesWithText("Arrêter la synchronisation").fetchSemanticsNodes().isEmpty()
         }
         compose.todaySurfaceNodes().assertCountEquals(0)
         compose.onAllNodesWithText("Voir la séance complète").assertCountEquals(0)
@@ -92,32 +103,35 @@ class SamsungNavigationJourneyTest {
         ready()
         openSync()
         openSamsung()
-        reachable("Samsung Health")
+        reachable("Données Samsung Health")
         screenshot("$name-top")
-        reachable("Catégorie : Séances sportives").performClick()
-        reachable("Score d’énergie").performClick()
-        reachable("Catégorie : Score d’énergie").performClick()
-        reachable("Séances sportives").performClick()
+        val familyChoice=compose.onNodeWithText("Mesures à autoriser · 35 familles").performScrollTo()
+        familyChoice.performClick()
+        compose.onNodeWithTag("samsung-import-family-RECORD:ENERGY_SCORE").performScrollTo().assertIsOn().performClick().assertIsOff()
+        compose.onNodeWithTag("samsung-import-family-RECORD:ENERGY_SCORE").assertIsOff().performClick().assertIsOn()
+        compose.onNodeWithText("Mesures à autoriser · 35 familles").performScrollTo().performClick()
         reachable("Du (AAAA-MM-JJ)").performTextReplacement("2026-09-20")
         reachable("Jusqu’au (exclu, AAAA-MM-JJ)").performTextReplacement("2026-09-27")
-        compose.onNodeWithTag("samsung-gps-consent").performScrollTo().assertIsOff().performClick().assertIsOn()
-        compose.onNodeWithTag("samsung-gps-consent").performClick().assertIsOff()
-        reachable("Autoriser cette famille").assertIsEnabled()
-        reachable("Lire une page").assertIsEnabled()
+        compose.onNodeWithTag("samsung-import-gps").performScrollTo().assertIsOff().performClick().assertIsOn()
+        compose.onNodeWithTag("samsung-import-gps").performClick().assertIsOff()
+        reachable("Tout autoriser").assertIsEnabled()
+        reachable("Lire toute la période").assertIsEnabled()
         screenshot("$name-actions")
-        reachable("Archives confirmées (0)")
+        reachable("Mes données").performClick()
+        reachable("0 épisodes sur la période · 0 activités · 0 sommeils")
         screenshot("$name-bottom")
+        reachable("Sources et imports").performClick()
+        reachable("Importer / choisir la période").performClick()
         // A real touch reaches the read action. Invalid fixture dates stop locally,
         // before constructing the SDK transport or requesting any health data.
         reachable("Du (AAAA-MM-JJ)").performTextReplacement("invalid-test-date")
-        reachable("Lire une page").performTouchInput { click() }
+        reachable("Lire toute la période").performTouchInput { click() }
         compose.onNodeWithText("Lecture indisponible. Vérifie les dates, les autorisations et Samsung Health.", substring = true).assertExists()
-        reachable("Lire une page").assertIsEnabled()
+        reachable("Lire toute la période").assertIsEnabled()
         reachable("Retour").performClick()
-        compose.waitUntil(10_000) { compose.onAllNodesWithText("Détail des imports").fetchSemanticsNodes().isNotEmpty() }
-        reachable("Retour").performClick()
+        compose.waitUntil(10_000) { compose.onAllNodesWithText("Ton historique, relié à ses origines.",substring=true).fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithText("Ton historique, relié à ses origines.", substring = true).assertExists()
-        compose.onAllNodesWithText("Autoriser cette famille").assertCountEquals(0)
+        compose.onAllNodesWithText("Tout autoriser").assertCountEquals(0)
         openSamsung()
         compose.runOnIdle { compose.activity.onBackPressedDispatcher.onBackPressed() }
         compose.onNodeWithText("Ton historique, relié à ses origines.", substring = true).assertExists()
@@ -130,7 +144,7 @@ class SamsungNavigationJourneyTest {
         openSamsung()
         compose.onNodeWithTag("nav-today").performClick()
         compose.onNodeWithTag("today-2027").assertExists()
-        compose.onAllNodesWithText("Autoriser cette famille").assertCountEquals(0)
+        compose.onAllNodesWithText("Tout autoriser").assertCountEquals(0)
         openSync()
         openSamsung()
     }
@@ -167,7 +181,7 @@ class SamsungNavigationJourneyTest {
         // Explicit synthetic IME inset: Robolectric has no physical keyboard/service UI.
         applyInsets(360)
         reachable("Du (AAAA-MM-JJ)").performTextReplacement("2026-09-20")
-        reachable("Lire une page").assertIsEnabled()
+        reachable("Lire toute la période").assertIsEnabled()
         val after = compose.onNodeWithTag("sync-page").fetchSemanticsNode().boundsInRoot
         assertTrue("IME must reduce the usable page height", after.height < before.height)
         assertTrue("Page must stop above the IME", after.bottom <= compose.onRoot().fetchSemanticsNode().boundsInRoot.bottom - 360)

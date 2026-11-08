@@ -14,6 +14,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.programmesport.healtharchive.*
 import com.programmesport.healtharchive.presentation.*
@@ -22,6 +23,7 @@ import com.samsung.android.sdk.health.data.HealthDataService
 import com.samsung.android.sdk.health.data.error.ResolvablePlatformException
 import java.time.*
 import kotlinx.coroutines.*
+import kotlinx.coroutines.flow.collect
 import kotlinx.serialization.json.*
 
 /** Explicit D-57 permission gesture only. No read, GPS or automatic-consent mutation. */
@@ -33,7 +35,7 @@ internal suspend fun requestSamsungSyncPermissions(activity: android.app.Activit
     HealthDataService.getStore(activity.applicationContext, this).requestPermissions(requested, activity).containsAll(requested)
 }
 
-/** Normal entry: episodes, durable all-page import, one confirmation. The SDK recipe stays separate.
+/** Normal entry: episodes, durable all-page import, automatic family admission. The SDK recipe stays separate.
  * Overrides are exclusively test seams; production always opens SQLCipher and the official SDK. */
 @Composable fun SamsungHealthEntry(dataOverride: HealthDataStore? = null,
     transportOverride: SamsungReadTransport? = null, legacyOverride: ReviewedHealthPages? = null,
@@ -64,6 +66,7 @@ internal suspend fun requestSamsungSyncPermissions(activity: android.app.Activit
     var pendingIssue by remember { mutableStateOf<String?>(null) }
     var limited by remember { mutableStateOf(false) }
     var autoEnabled by remember { mutableStateOf(false) }
+    var automaticSelection by remember {mutableStateOf<SamsungImportChoice?>(null)}
     var autoAnchor by remember { mutableStateOf<String?>(null) }
     var catchUpChoice by remember { mutableStateOf<String?>(null) }
     var catchUpCursor by remember { mutableStateOf<String?>(null) }
@@ -106,17 +109,58 @@ internal suspend fun requestSamsungSyncPermissions(activity: android.app.Activit
     var pendingPage by remember { mutableStateOf<ArchiveBatch?>(null) }
     var pendingIndex by rememberSaveable { mutableIntStateOf(0) }
     var diagnostic by rememberSaveable { mutableStateOf(false) }
+    var archivesOnly by rememberSaveable {mutableStateOf(false)}
     var healthConnect by rememberSaveable { mutableStateOf(false) }
     var deleting by remember { mutableStateOf(false) }
     var backupBusy by remember { mutableStateOf(false) }
-    val busy=job!=null || backupBusy
+    var manualState by remember(data) {mutableStateOf<SamsungManualImportState?>(null)}
+    var manualError by remember(data) {mutableStateOf<String?>(null)}
+    val manualOverride=remember(data,transportOverride,importerOverride) {
+        data?.takeIf {dataOverride!=null || transportOverride!=null || importerOverride!=null}?.let {store->
+            SamsungManualImportWork.machine(context,store,transport.value,importerOverride)
+        }
+    }
+    val manualActive=manualState?.phase in setOf(SamsungManualImportPhase.RUNNING, SamsungManualImportPhase.RETRYING)
+    val busy=job!=null || backupBusy || manualActive
+    suspend fun startManual(selected:SamsungImportChoice) {
+        manualError=null
+        withContext(Dispatchers.IO) {
+            if(manualOverride!=null)manualOverride.startManual(selected.copy(automatic=false))
+            else SamsungManualImportWork.start(context,selected.copy(automatic=false))
+        }
+        manualState=withContext(Dispatchers.IO) {data?.let(SamsungDurableImport::latestManual)}
+    }
+    suspend fun resumeManual(retryTerminal:Boolean=false)=withContext(Dispatchers.IO) {
+        if(manualOverride!=null)manualOverride.resumeManual(retryTerminal) else SamsungManualImportWork.resume(context,retryTerminal)
+    }
+    suspend fun cancelManual()=withContext(Dispatchers.IO) {
+        if(manualOverride!=null)manualOverride.cancelManual() else SamsungManualImportWork.cancel(context)
+    }
+    suspend fun manualControl(block:suspend()->Unit) {
+        try {block();manualError=null}
+        catch(c:CancellationException) {throw c}
+        catch(t:Throwable) {
+            if(com.programmesport.ScreenFailures.fatal(t))throw t
+            manualError="Lecture indisponible. Réessaie ou vérifie les autorisations Samsung Health."
+        }
+    }
     fun importer()=(importerOverride ?: { d,t -> SamsungDataImport(d,t) })(requireNotNull(data),transport.value)
-    fun choice()=SamsungImportChoice(from,until,ZoneId.systemDefault().id,families,route,automatic)
+    fun choice()=SamsungImportChoice(from,until,ZoneId.systemDefault().id,families,route,automatic=false)
     suspend fun refreshPending() {
         val d=data ?: return
         try {
-            val loaded=loadPendingImport(d,HealthImportSource.SAMSUNG_DIRECT,SamsungDataImport::validate)
-            pendingState=loaded;activeRun=loaded.item?.run;pendingIssue=null
+            // This screen no longer computes a page-by-page preview or pauses a worker.
+            val loaded=withContext(Dispatchers.IO) {
+                val pending=d.pendingImports(HealthImportSource.SAMSUNG_DIRECT)
+                val item=pending.firstOrNull()
+                var problem=item?.problem
+                if(item!=null && problem==null)try {SamsungDataImport.validate(requireNotNull(item.run))}
+                catch(t:Exception) {if(t is CancellationException)throw t;problem="INVALID_PENDING_IMPORT"}
+                HealthPendingState(item,problem=problem,otherPending=(pending.size-1).coerceAtLeast(0),
+                    unknownPending=d.pendingImports(HealthImportSource.UNKNOWN).size)
+            }
+            pendingState=loaded;activeRun=loaded.item?.run
+            pendingIssue=loaded.problem?.let {"Cet import est indisponible. Annule-le puis recommence."}
         } catch(t: Exception) {
             if(t is CancellationException)throw t
             pendingState=null;activeRun=null
@@ -125,7 +169,7 @@ internal suspend fun requestSamsungSyncPermissions(activity: android.app.Activit
     }
     fun action(block: suspend ()->Unit) {
         if(busy)return
-        completionMessage=null
+        completionMessage=null;manualError=null
         val task=scope.launch(start=CoroutineStart.LAZY) {
             try { block() }
             catch(c: CancellationException) { completionMessage="Lecture en pause. Les pages et le point de reprise sont conservés chiffrés.";throw c }
@@ -138,6 +182,7 @@ internal suspend fun requestSamsungSyncPermissions(activity: android.app.Activit
                     "SAMSUNG_PERMISSION_REQUIRED","SAMSUNG_PERMISSION_REVOKED"->"Autorisation absente ou retirée. Import en pause ; données déjà conservées inchangées."
                     else->samsungError(t)
                 }
+                manualError=completionMessage
             } finally {
                 withContext(NonCancellable) { refreshPending() }
                 completionMessage?.let { message=it };completionMessage=null
@@ -180,23 +225,25 @@ internal suspend fun requestSamsungSyncPermissions(activity: android.app.Activit
         catch(t:Exception) { if(t is CancellationException || !healthViewLimit(t))throw t;episodes=emptyList();limited=true }
         viewFrom=start.atZone(zone).toString();viewUntil=end.atZone(zone).toString()
         runs=withContext(Dispatchers.IO) { d.runs().filter { HealthImportIdentity.source(it) in setOf(HealthImportSource.SAMSUNG_DIRECT,HealthImportSource.LEGACY_ARCHIVE) } }
-        autoEnabled=withContext(Dispatchers.IO) { d.setting("auto_choice")!=null }
+        val encodedAutomatic=withContext(Dispatchers.IO) {d.setting("auto_choice")}
+        autoEnabled=encodedAutomatic!=null
+        automaticSelection=try {encodedAutomatic?.let {SamsungImportChoice.decode(Json.parseToJsonElement(it).jsonObject)}}
+            catch(_:Exception) {null}
         autoAnchor=withContext(Dispatchers.IO) { d.setting("auto_last") }
         showBackfill(false)
     }
     suspend fun finish(run: HealthImportRun, automaticConfirmation: Boolean) {
         activeRun=run
-        completionMessage=if(run.partial)"Lecture partielle : ${run.records} enregistrements et ${run.pages} pages conservées. Consulte les tâches en échec ; aucune confirmation automatique."
-            else "${run.records} enregistrements · ${run.pages} pages conservées. Une confirmation pour l’ensemble."
+        completionMessage=if(run.partial)"Lecture incomplète. Reprends la synchronisation." else "Lecture terminée."
         if(automaticConfirmation && com.programmesport.experience.health.HealthSync.automaticConfirmationAllowed(run.partial) && requireNotNull(data).backfillConsentCurrent(com.programmesport.experience.health.BackfillChannel.SAMSUNG_DIRECT,run.request)) {
-            val receipt=importer().confirm(run.id)
+            importer().confirm(run.id)
             val saved=SamsungImportChoice.decode(run.request)
             withContext(Dispatchers.IO) {
                 val store=requireNotNull(data)
                 val covered=store.confirmBackfillRead(com.programmesport.experience.health.BackfillChannel.SAMSUNG_DIRECT, run, LocalDate.parse(saved.from), LocalDate.parse(saved.until), "${saved.zone}|${saved.families.sorted().joinToString(",")}" + "|${saved.route}", ZoneId.of(saved.zone), automaticSlice = true)
                 if (covered && LocalDate.parse(saved.until) > LocalDate.now(ZoneId.of(saved.zone)) && run.request["recentSnapshotOnly"]?.jsonPrimitive?.booleanOrNull != true) store.setting("auto_last", com.programmesport.experience.health.HealthSync.confirmedAnchor())
             }
-            refresh();completionMessage="Synchronisation autorisée terminée : ${receipt.newRecords} nouveaux, ${receipt.updates} mises à jour, ${receipt.alreadyKnown} déjà connus, ${receipt.conflicts} conflits conservés."
+            refresh();completionMessage="Synchronisation terminée."
         } else showBackfill(false)
     }
     suspend fun collect(id: String, auto: Boolean = false) {
@@ -272,7 +319,7 @@ internal suspend fun requestSamsungSyncPermissions(activity: android.app.Activit
         } catch(c: CancellationException) { throw c }
         catch(t: Throwable) {
             if(com.programmesport.ScreenFailures.fatal(t))throw t
-            localIssue="La copie des anciennes archives est incomplète. Consulte les originaux dans le détail des imports."
+            localIssue="La copie des anciennes archives est incomplète. Consulte les originaux dans Anciennes archives."
         }
         refresh()
         // Si l'archive existe mais que les 28 derniers jours sont vides, ouvrir directement
@@ -319,10 +366,33 @@ internal suspend fun requestSamsungSyncPermissions(activity: android.app.Activit
     }
     LaunchedEffect(resumeTick,data,initialized,busy) {
         val d=data ?: return@LaunchedEffect
-        if(historyCatchUpOnly || job!=null || diagnostic || healthConnect || !initialized || autoAttempt==resumeTick || !lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED))return@LaunchedEffect
+        if(historyCatchUpOnly || manualActive || job!=null || diagnostic || healthConnect || !initialized || autoAttempt==resumeTick || !lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED))return@LaunchedEffect
         autoAttempt=resumeTick
         action { launchAutomatic(false) }
     }
+    LaunchedEffect(data,lifecycle,resumeTick) {
+        val store=data ?: return@LaunchedEffect
+        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+          manualControl {
+            val saved=withContext(Dispatchers.IO) {SamsungDurableImport.latestManual(store)}
+            if(saved?.phase in setOf(SamsungManualImportPhase.RUNNING, SamsungManualImportPhase.RETRYING))resumeManual()
+            manualError=null
+            var previous:SamsungManualImportPhase?=null
+            store.changes.collect {
+                val state=withContext(Dispatchers.IO) {SamsungDurableImport.latestManual(store)}
+                manualState=state
+                if(state?.phase!=previous && state?.phase in setOf(SamsungManualImportPhase.SUCCEEDED, SamsungManualImportPhase.FAILED, SamsungManualImportPhase.CANCELLED)) {
+                    // Change the result surface before IO. A delayed refresh must never
+                    // send a later user gesture back out of Sources and imports.
+                    if(state?.phase==SamsungManualImportPhase.SUCCEEDED) {form=false;manage=false}
+                    refresh()
+                }
+                previous=state?.phase
+            }
+          }
+        }
+    }
+
     LaunchedEffect(selectedRevision,data) {
         selectedRevision?.let { id -> data?.let { d ->
             try { raw=withContext(Dispatchers.IO) { d.source(id)?.raw } }
@@ -346,7 +416,7 @@ internal suspend fun requestSamsungSyncPermissions(activity: android.app.Activit
         }
     }
     if(diagnostic) {
-        SamsungHealthDiagnosticEntry(legacyOverride) { diagnostic=false;action { initialize() } }
+        SamsungHealthDiagnosticEntry(legacyOverride,archivesOnly=archivesOnly) { diagnostic=false;action { initialize() } }
         return
     }
     if(healthConnect) {
@@ -363,7 +433,7 @@ internal suspend fun requestSamsungSyncPermissions(activity: android.app.Activit
             }
         }
 
-            Text(message,Modifier.testTag("samsung-data-status"))
+            Text(manualError ?: manualState?.let(::samsungManualStatusFr) ?: message,Modifier.testTag("samsung-data-status"))
             if (autoEnabled && displayedCatchUpZone != null) catchUpPlan?.let { plan ->
                 val zone=displayedCatchUpZone
                 val scene=com.programmesport.experience.health.HealthSync.catchUp(com.programmesport.experience.health.CatchUpFacts(
@@ -390,7 +460,7 @@ internal suspend fun requestSamsungSyncPermissions(activity: android.app.Activit
                             val end=plan.remainingUntilInclusive ?: return@action
                             val raw=withContext(Dispatchers.IO) { confirmedStore.setting("auto_choice") } ?: return@action
                             val selection=SamsungImportChoice.decode(Json.parseToJsonElement(raw).jsonObject)
-                            val started=importer().begin(selection.copy(from=begin.toString(),until=end.plusDays(1).toString(),automatic=false));activeRun=started;collect(started.id)
+                            startManual(selection.copy(from=begin.toString(),until=end.plusDays(1).toString(),automatic=false))
                         }
                         com.programmesport.experience.health.CatchUpAction.ALLOW_HISTORY -> { error("L’autorisation d’historique n’est pas proposée par ce canal.") }
                         com.programmesport.experience.health.CatchUpAction.STOP_HERE -> { val store=requireNotNull(data);val raw=withContext(Dispatchers.IO) { store.setting("auto_choice") } ?: return@action
@@ -523,51 +593,41 @@ internal suspend fun requestSamsungSyncPermissions(activity: android.app.Activit
                 style=MaterialTheme.typography.bodySmall,
             )
         } else {
-            Text("Reste sur cet écran pendant la lecture Samsung Health.")
+            Text("Tu peux quitter cet écran : la synchronisation continue.")
             TextButton(enabled=!busy,onClick={healthConnect=true}) { Text("Ajouter les sources Health Connect") }
             pendingIssue?.let {
+                Text("Import Samsung à recommencer",style=MaterialTheme.typography.titleSmall)
                 Text(it,color=MaterialTheme.colorScheme.error)
                 TextButton(enabled=!busy,onClick={action { refreshPending() }}) { Text("Réessayer les imports en attente") }
             }
-            HealthPendingImportPanel(
-                pendingState,activeRun,busy,"Samsung","Reprendre toutes les pages restantes","Importer et conserver",
-                resume={ id->action { collect(id) } },
-                confirm={ run->action {
-                    val saved=SamsungImportChoice.decode(run.request)
-                    val receipt=importer().confirm(run.id)
-                    withContext(Dispatchers.IO) {
-                        val store=requireNotNull(data)
-                        if(saved.automatic && run.request["backfillSlice"]?.jsonPrimitive?.booleanOrNull != true)
-                            store.setting("auto_choice",saved.json().toString())
-                        if(!run.partial) {
-                                val covered=store.confirmBackfillRead(com.programmesport.experience.health.BackfillChannel.SAMSUNG_DIRECT, run,
-                                LocalDate.parse(saved.from), LocalDate.parse(saved.until), "${saved.zone}|${saved.families.sorted().joinToString(",")}|${saved.route}",
-                                ZoneId.of(saved.zone), automaticSlice = false)
-                            if(covered && saved.automatic && LocalDate.parse(saved.until) > LocalDate.now(ZoneId.of(saved.zone)) && run.request["recentSnapshotOnly"]?.jsonPrimitive?.booleanOrNull != true) store.setting("auto_last", com.programmesport.experience.health.HealthSync.confirmedAnchor())
-                        }
-                    }
-                    refreshPending();form=false
-                    completionMessage=if(run.partial)
-                        "Import partiel conservé : ${receipt.newRecords} nouveaux enregistrements. Certaines tâches ont échoué ; la sélection n’est pas complète."
-                    else "Import conservé : ${receipt.newRecords} nouveaux enregistrements. Épisodes recalculés depuis les sources."
-                    refresh();manage=false
-                } },
-                cancel={ id->action {
-                    withContext(Dispatchers.IO) { requireNotNull(data).cancel(id,true,HealthImportSource.SAMSUNG_DIRECT) }
+            if(manualActive)TextButton(enabled=job==null,onClick={scope.launch {manualControl {cancelManual()};resumeTick++}}) {Text("Arrêter la synchronisation")}
+            if(manualError!=null)TextButton(enabled=job==null,onClick={scope.launch {manualControl {resumeManual(true)};resumeTick++}}) {Text("Réessayer")}
+            if(manualState?.phase in setOf(SamsungManualImportPhase.FAILED, SamsungManualImportPhase.CANCELLED))
+                TextButton(enabled=job==null,onClick={scope.launch {manualControl {resumeManual(true)};resumeTick++}}) {Text("Reprendre la synchronisation")}
+            else if(!manualActive)pendingState?.item?.run?.takeIf {pendingIssue==null}?.let {pending->
+                val previous=SamsungImportChoice.decode(pending.request)
+                Text("Lecture à reprendre")
+                Text("${importDisplayDate(previous.from,ZoneId.of(previous.zone))} → ${importDisplayDate(previous.until,ZoneId.of(previous.zone))}")
+                Text(previous.families.map {key->samsungLabels[key.substringAfter(':')] ?: if(key.startsWith("TOTAL:"))"Totaux Samsung Health" else "Données Samsung Health"}.distinct().joinToString(" · "))
+                TextButton(enabled=job==null,onClick={action {startManual(SamsungImportChoice.decode(pending.request).copy(automatic=false))}}) {Text("Reprendre la synchronisation")}
+            }
+            pendingState?.item?.takeIf {item->
+                !SamsungManualImports.ownsRun(requireNotNull(data),item.id) &&
+                    (item.request["samsungCommittedFamilies"] as? JsonObject)?.isNotEmpty()!=true
+            }?.let {item->
+                TextButton(enabled=!busy,onClick={action {
+                    withContext(Dispatchers.IO) {requireNotNull(data).cancel(item.id,true,HealthImportSource.SAMSUNG_DIRECT)}
                     pendingPage=null;inspectedRunId=null;inspectedRun=null;raw=null;pendingRecordIndex=-1
-                    refreshPending();completionMessage="Import en attente annulé. Données confirmées conservées."
-                    refresh()
-                } },
-                details={ id->inspectedRunId=id;pendingIndex=0;pendingRecordIndex=-1 },showDetails=false,
-                familyLabel={ value->samsungLabels[value.substringAfter(':')] ?: value.substringAfter(':').replace('_',' ') },
-            )
-            OutlinedButton(enabled=!busy,onClick={if(data==null)diagnostic=true else form=!form}) {
+                    refresh();completionMessage="Import en attente annulé. Données déjà enregistrées conservées."
+                }}) {Text("Annuler cet import")}
+            }
+            if((pendingState?.unknownPending ?: 0)>0)Text("${pendingState!!.unknownPending} import(s) à identifier.")
+            OutlinedButton(enabled=!busy,onClick={if(data==null) {archivesOnly=false;diagnostic=true} else form=!form}) {
                 Text(if(form)"Fermer les réglages d’import" else "Importer / choisir la période")
             }
             if(form && data!=null) {
                 OutlinedTextField(from,{from=it},label={Text("Du (AAAA-MM-JJ)")},enabled=!busy,modifier=Modifier.fillMaxWidth())
                 OutlinedTextField(until,{until=it},label={Text("Jusqu’au (exclu, AAAA-MM-JJ)")},enabled=!busy,modifier=Modifier.fillMaxWidth())
-                Text("Heure locale · ${ZoneId.systemDefault().id}",style=MaterialTheme.typography.bodySmall)
                 TextButton(enabled=!busy,onClick={action {
                     browseDay=LocalDate.parse(from).toString();browseDays=28;browseOffset=null;page=0;refresh();manage=false
                 }}) { Text("Consulter les 28 jours depuis cette date") }
@@ -585,12 +645,23 @@ internal suspend fun requestSamsungSyncPermissions(activity: android.app.Activit
                     }
                 }
                 if("RECORD:EXERCISE" in families)Row {
-                    Checkbox(route,{route=it},enabled=!busy)
+                    Checkbox(route,{route=it},enabled=!busy,modifier=Modifier.testTag("samsung-import-gps"))
                     Text("Inclure la localisation GPS (autorisation distincte)",Modifier.weight(1f))
                 }
+                Text("Cette lecture n’active pas la synchronisation automatique.",style=MaterialTheme.typography.bodySmall)
+                val thisSelectionAutomatic=automaticSelection?.let {saved->
+                    saved.from==from && saved.until==until && ZoneId.of(saved.zone).normalized()==ZoneId.systemDefault().normalized() &&
+                        saved.families.toSet()==families.toSet() && saved.route==route
+                }==true
+                if(autoEnabled && !thisSelectionAutomatic)Text("Une autre sélection est déjà synchronisée automatiquement.",style=MaterialTheme.typography.bodySmall)
                 Row {
-                    Checkbox(automatic,{automatic=it},enabled=!busy)
-                    Text("Après confirmation, autoriser la synchronisation automatique de cette sélection à l’ouverture de cet écran (au plus toutes les 15 min).",Modifier.weight(1f))
+                    Checkbox(thisSelectionAutomatic,{ enabled->action {
+                        val selected=if(enabled)choice().copy(automatic=true).json().toString() else null
+                        withContext(Dispatchers.IO) {requireNotNull(data).setting("auto_choice",selected)}
+                        autoEnabled=enabled
+                        refresh()
+                    }},enabled=!busy && data!=null && families.isNotEmpty(),modifier=Modifier.testTag("samsung-auto-choice"))
+                    Text("Autoriser la synchronisation automatique de cette sélection à l’ouverture de cet écran (au plus toutes les 15 min).",Modifier.weight(1f))
                 }
                 Button(enabled=!busy && activity!=null,onClick={action {
                     val requested=choice().permissions()
@@ -601,13 +672,14 @@ internal suspend fun requestSamsungSyncPermissions(activity: android.app.Activit
                 }}) { Text("Tout autoriser") }
                 Button(
                     enabled=!busy && pendingState!=null && pendingState?.item==null && pendingIssue==null && families.isNotEmpty(),
-                    onClick={action { val run=importer().begin(choice());activeRun=run;collect(run.id) }},
+                    onClick={action {startManual(choice())}},
                 ) { Text("Lire toute la période") }
                 when {
-                    busy->Text("Une opération locale est en cours ; attends sa fin ou mets la lecture en pause.")
+                    manualActive->Unit
+                    busy->Text("Une opération locale est en cours.")
                     pendingIssue!=null->Text("La lecture attend la vérification des imports en attente : utilise Réessayer ci-dessus.")
                     pendingState==null->Text("Vérification des imports Samsung en attente…")
-                    pendingState?.item!=null->Text("Un import Samsung est en attente : son état et les actions Reprendre, Confirmer ou Annuler sont affichés au-dessus.")
+                    pendingState?.item!=null->Text("Une synchronisation Samsung Health peut être reprise au-dessus.")
                     families.isEmpty()->Text("Choisis au moins une famille de mesures avant de lire la période.")
                     else->Text("Aucun import Samsung en attente. Tu peux lire toute la période.")
                 }
@@ -622,15 +694,16 @@ internal suspend fun requestSamsungSyncPermissions(activity: android.app.Activit
                     autoEnabled=false;automatic=false;backfillPhrase=null;backfillFrom=null
                 }}) { Text("Désactiver la synchronisation automatique") }
             }
+            TextButton(enabled=!busy,onClick={archivesOnly=true;diagnostic=true}) {Text("Anciennes archives")}
             data?.let { d->HealthBackupPanel(d,enabled=!busy,onBusyChange={backupBusy=it},onRestored={refresh()}) }
             TextButton(enabled=!busy && data!=null,onClick={deleting=true}) { Text("Effacer toutes les archives santé locales") }
         }
         Disclosure("Comment c’est calculé", "samsung-data-calculation") {
             if (!manage) Text("Consulter les données enregistrées ne relance pas d’import.")
             Text("Les données restent chiffrées sur cet appareil. Les captures et les applications récentes masquent les données Santé.")
-            Text("La lecture Samsung Health s’arrête quand tu quittes cet écran ; les pages conservées permettent de reprendre. L’accord Health Connect en arrière-plan ne couvre pas cette source.")
-            Text("La sélection automatique se lit à l’ouverture de cet écran, par périodes d’au plus 28 jours, sans travail écran fermé. Les périodes anciennes suivent la confirmation de la précédente. Leur disponibilité dépend de Samsung Health.")
-            Text("Les lectures intermédiaires restent chiffrées et séparées des données confirmées. Les pages se lisent à la suite, puis un seul bilan attend ta confirmation.")
+            Text("La lecture Samsung Health peut continuer écran fermé. Une interruption conserve la progression ; la reprise vérifie les autorisations propres à Samsung Health.")
+            Text("Les réglages de lecture automatique restent distincts de la période que tu lances ici. Leur disponibilité dépend de Samsung Health.")
+            Text("Les familles lues sont enregistrées séparément, sans confirmation supplémentaire. Les pages encore incomplètes restent chiffrées et ne sont pas présentées comme des données complètes.")
         }
     }
     episodes.firstOrNull { it.id==selectedEpisode || selectedSeed!=null && it.seeds.any { seed->HealthEpisodes.stableId(seed.raw.key)==selectedSeed } }?.takeIf { selectedEpisode!=null && selectedRevision==null && inspectedRunId==null && raw==null && history==null }?.let { episode ->
@@ -640,12 +713,6 @@ internal suspend fun requestSamsungSyncPermissions(activity: android.app.Activit
             }) { selectedEpisode=null;selectedSeed=null }
         }
     }
-    pendingPage?.takeIf { inspectedRunId!=null && pendingRecordIndex<0 && raw==null && history==null }?.let { batch -> FormDialog("Détail de l’import",{inspectedRunId=null;pendingPage=null;raw=null;pendingRecordIndex=-1}) {
-        Text("Page ${pendingIndex+1} / ${inspectedRun?.pages ?: 0}. ${if(inspectedRun?.status==HealthImportStatus.CONFIRMED)"Sources confirmées conservées pour audit." else "Données en attente de confirmation."}")
-        SamsungRecordList(batch.upserts) { selectedRevision=null;pendingRecordIndex=batch.upserts.indexOf(it);raw=it }
-        if(pendingIndex>0)TextButton(onClick={action { pendingIndex--;pendingRecordIndex=-1 }}) { Text("Page source précédente") }
-        if(pendingIndex+1<(inspectedRun?.pages ?: 0))TextButton(onClick={action { pendingIndex++;pendingRecordIndex=-1 }}) { Text("Page source suivante") }
-    } }
     raw?.takeIf { history==null && (selectedRevision!=null || pendingRecordIndex>=0) }?.let { record -> SamsungRecordDetail(record,revisions=if(selectedRevision==null)null else { { action {
         history=withContext(Dispatchers.IO) { requireNotNull(data).historyRevisions(record.key) }
     } } },dismiss={raw=null;selectedRevision=null;pendingRecordIndex=-1}) }

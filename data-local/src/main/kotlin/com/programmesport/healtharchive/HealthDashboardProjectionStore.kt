@@ -225,7 +225,8 @@ internal class HealthDashboardProjectionStore(private val db:SupportSQLiteDataba
     private fun pendingWindow(from:LocalDate,through:LocalDate,zone:ZoneId,z:String):Boolean {
         val start=from.atStartOfDay(zone).toEpochSecond()
         val until=through.plusDays(1).atStartOfDay(zone).toEpochSecond()
-        val pending=sql("SELECT 1 FROM health_home_pending p LEFT JOIN heads h ON h.recordKey=p.recordKey "+
+        val hasPending=sql("SELECT 1 FROM health_home_pending WHERE zone=? LIMIT 1",z).use {it.moveToFirst()}
+        val pending=hasPending && sql("SELECT 1 FROM health_home_pending p LEFT JOIN heads h ON h.recordKey=p.recordKey "+
             "LEFT JOIN revisions r ON r.id=h.revision WHERE p.zone=? AND "+
             "(h.recordKey IS NULL OR (h.deleted=0 AND (r.id IS NULL OR (r.startSecond<? AND r.endSecond>=?)))) LIMIT 1",
             z,until,start).use {it.moveToFirst()}

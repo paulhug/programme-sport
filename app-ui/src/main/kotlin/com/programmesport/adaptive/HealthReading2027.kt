@@ -285,6 +285,15 @@ internal object HealthReading2027 {
                     HealthManualImportPhase.CANCELLED -> HealthCoverageReadState.CANCELLED
                     else -> ordinary
                 }
+            } else if(source==HealthImportSource.SAMSUNG_DIRECT && latest?.let {SamsungManualImports.ownsRun(data,it.id)}==true && !problem) {
+                when(SamsungManualImports.latest(data)?.phase) {
+                    SamsungManualImportPhase.RUNNING, SamsungManualImportPhase.RETRYING -> HealthCoverageReadState.READING
+                    SamsungManualImportPhase.FAILED -> HealthCoverageReadState.PARTIAL
+                    SamsungManualImportPhase.CANCELLED -> HealthCoverageReadState.CANCELLED
+                    else -> ordinary
+                }
+            } else if(latest!=null && ordinary==HealthCoverageReadState.REVIEW && samsungHasPublishedFamilies(latest)) {
+                HealthCoverageReadState.PARTIAL
             } else if(latest!=null && ordinary==HealthCoverageReadState.REVIEW && healthConnectHasPublishedFamilies(latest)) {
                 HealthCoverageReadState.PARTIAL
             } else ordinary

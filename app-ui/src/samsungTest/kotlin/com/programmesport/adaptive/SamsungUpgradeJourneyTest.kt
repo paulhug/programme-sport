@@ -165,15 +165,17 @@ class SamsungUpgradeJourneyTest {
     }
     @Test @Config(sdk=[36],qualifiers="fr-rFR-w411dp-h891dp")
     fun confirmedImportDetailSurvivesActualActivityBackgroundAndLock() {
-        open();waitFor("Tes données sont organisées");period();click("Sources et imports")
-        click("Sources de cet import · 17 enregistrements");waitFor("Détail de l’import")
-        compose.onNodeWithTag("samsung-record-0").performScrollTo().performClick()
-        waitFor("Données techniques brutes")
+        open();waitFor("Tes données sont organisées");period()
+        assertEquals(17,SamsungUpgradeFixture.database().runs().single().records)
+        compose.onAllNodesWithTag("samsung-episode-BIKE")[0].performScrollTo().performClick()
+        waitFor("Enregistrements sources · 1");click("Enregistrements sources · 1")
+        click("Ouvrir l’enregistrement 1");waitFor("Données techniques brutes")
         backgroundAndUnlock()
         waitFor("Données techniques brutes")
         screenshot("411x891-confirmed-detail-restored",true)
         compose.onNodeWithText("Fermer").performClick()
-        compose.onNodeWithText("Détail de l’import").assertExists()
+        compose.onNodeWithText("Ouvrir l’enregistrement 1").assertExists()
+        assertEquals(17,SamsungUpgradeFixture.database().runs().single().records)
     }
     @Test fun failedIndexOpeningCannotDisableRun44ReaderOrHide17Archives() {
         SamsungUpgradeFixture.failOpen=true
@@ -192,7 +194,7 @@ class SamsungUpgradeJourneyTest {
         open();waitFor("La copie des anciennes archives est incomplète.")
         click("Importer / choisir la période")
         compose.onNodeWithText("Lire toute la période").performScrollTo().assertIsEnabled()
-        click("Détail des imports");waitFor("Archives confirmées (1)")
+        click("Anciennes archives");waitFor("Archives confirmées (1)")
         click("Voir les 17 éléments");compose.onNodeWithTag("samsung-record-0").performScrollTo().performClick()
         waitFor("Élément 1 / 17")
     }
@@ -231,8 +233,9 @@ class SamsungUpgradeJourneyTest {
         click("Importer / choisir la période")
         compose.onNodeWithText("Lire toute la période").performScrollTo().assertIsEnabled()
         assertTrue(SamsungUpgradeFixture.database().runs().isEmpty())
-        click("Détail des imports");waitFor("Archives confirmées (0)")
-        compose.onNodeWithText("Lire une page").performScrollTo().assertIsEnabled()
+        click("Anciennes archives");waitFor("Archives confirmées (0)")
+        compose.onAllNodesWithText("Lire une page").assertCountEquals(0)
+        compose.onAllNodesWithText("Confirmer et conserver cette page").assertCountEquals(0)
     }
     @Test fun pendingReviewAndActionsSurviveActivityRecreationWithoutLosingConfirmedArchives() {
         open();waitFor("Tes données sont organisées")
@@ -240,10 +243,11 @@ class SamsungUpgradeJourneyTest {
         val pending=data.begin(choice.json(),choice.tasks())
         val task=pending.tasks.single();val cursor=ArchiveCursor("test",pending.id,null)
         data.append(pending.id,task.id,ArchiveBatch(cursor,cursor.copy(page=1,complete=true),listOf(EpisodeFixtures.record(1001)),requestContext=task.spec))
-        compose.activityRule.scenario.recreate();waitFor("Import Samsung terminé");waitForLocalOperation()
-        compose.onNodeWithText("Importer et conserver").performScrollTo().assertIsEnabled()
+        compose.activityRule.scenario.recreate();waitFor("Lecture à reprendre");waitForLocalOperation()
+        compose.onNodeWithText("Reprendre la synchronisation").performScrollTo().assertIsEnabled()
+        compose.onAllNodesWithText("Importer et conserver").assertCountEquals(0)
         screenshot("360x640-pending-review-actions")
-        compose.activityRule.scenario.recreate();waitFor("Import Samsung terminé");waitForLocalOperation()
+        compose.activityRule.scenario.recreate();waitFor("Lecture à reprendre");waitForLocalOperation()
         click("Annuler cet import");waitFor("Import en attente annulé");waitForLocalOperation()
         click("Importer / choisir la période")
         compose.onNodeWithText("Lire toute la période").performScrollTo().assertIsEnabled()
@@ -267,9 +271,10 @@ class SamsungUpgradeJourneyTest {
         compose.onNodeWithText("Du (AAAA-MM-JJ)").performScrollTo().assertTextContains(fixtureLocalDay)
     }
     @Test fun legacyArchiveAndPeriodSurviveActivityRecreation() {
-        open();waitFor("Tes données sont organisées");click("Sources et imports");click("Détail des imports")
-        waitFor("Archives confirmées (1)")
+        open();waitFor("Tes données sont organisées");click("Sources et imports");click("Importer / choisir la période")
         compose.onNodeWithText("Du (AAAA-MM-JJ)").performScrollTo().performTextReplacement("2026-09-01")
+        click("Anciennes archives");waitFor("Archives confirmées (1)")
+        compose.onAllNodesWithText("Lire une page").assertCountEquals(0)
         click("Voir les 17 éléments")
         compose.onNodeWithTag("samsung-record-0").performScrollTo().performClick()
         waitFor("Élément 1 / 17")
@@ -277,6 +282,7 @@ class SamsungUpgradeJourneyTest {
         waitFor("Élément 1 / 17")
         compose.onNodeWithText("Fermer").performClick();compose.onNodeWithText("Archive · 17 éléments").assertExists()
         compose.onNodeWithText("Fermer").performClick()
+        click("Retour")
         compose.onNodeWithText("Du (AAAA-MM-JJ)").performScrollTo().assertTextContains("2026-09-01")
     }
 }

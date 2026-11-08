@@ -81,7 +81,7 @@ internal fun samsungError(error: Throwable): String {
 }
 
 @Composable
-fun SamsungHealthDiagnosticEntry(archiveOverride: ReviewedHealthPages? = null, dismiss: () -> Unit) {
+fun SamsungHealthDiagnosticEntry(archiveOverride: ReviewedHealthPages? = null, archivesOnly:Boolean=false, dismiss: () -> Unit) {
     val context=LocalContext.current
     val activity=context.samsungActivity()
     val scope=rememberCoroutineScope()
@@ -157,10 +157,11 @@ fun SamsungHealthDiagnosticEntry(archiveOverride: ReviewedHealthPages? = null, d
         lifecycle.addObserver(observer)
         onDispose { lifecycle.removeObserver(observer);session?.discardPreview();job?.cancel();releasePrivacy() }
     }
-    Page("Samsung Health", "Retrouve tes données sur ton téléphone") {
+    Page(if(archivesOnly)"Anciennes archives" else "Samsung Health", "Retrouve tes données sur ton téléphone") {
         Secondary("Retour") { job?.cancel();dismiss() }
         Text(message)
         if(busy) { LinearProgressIndicator(Modifier.fillMaxWidth());Secondary("Arrêter") { job?.cancel() } }
+        if(!archivesOnly) {
         if(resolution!=null && activity!=null) Button(enabled=!busy,onClick={action { resolution?.resolve(activity);resolution=null }}) { Text("Ouvrir la résolution Samsung") }
         OutlinedButton(enabled=!busy,onClick={choose=!choose}) { Text("Catégorie : ${samsungLabels[kind.substringAfter(':')] ?: SamsungAggregateKind.entries.firstOrNull { it.name == kind.substringAfter(':') }?.let(::samsungAggregateLabel) ?: "Autres mesures"}") }
         if(choose && !busy) {
@@ -200,6 +201,7 @@ fun SamsungHealthDiagnosticEntry(archiveOverride: ReviewedHealthPages? = null, d
             }}) { Text("Confirmer et conserver cette page") }
             TextButton(enabled=!busy,onClick={session?.discardPreview();preview=null;detail=null;message="Page écartée ; aucune écriture."}) { Text("Écarter l’aperçu") }
         }
+        }
         Text("Archives confirmées (${receipts.size})",style=MaterialTheme.typography.titleMedium)
         receipts.forEach { receipt ->
             val saved=SamsungReadPlan.decode(receipt.context)
@@ -208,7 +210,7 @@ fun SamsungHealthDiagnosticEntry(archiveOverride: ReviewedHealthPages? = null, d
                 val first=withContext(Dispatchers.IO) { requireNotNull(archive.page(receipt.id,0)) }
                 archivePageIndex=0;archivedPage=first;openedArchive=receipt;openedArchiveId=receipt.id;archivedRecordIndex=-1
             }}) { Text("Voir les ${receipt.records} éléments") }
-            if(!receipt.cursor.complete) TextButton(enabled=!busy,onClick={action {
+            if(!archivesOnly && !receipt.cursor.complete) TextButton(enabled=!busy,onClick={action {
                 kind=saved.kind;from=saved.from;until=saved.until;route=saved.route
                 session=SamsungReadSession(saved,transport.value,archive,receipt.id,receipt);preview=null
                 message="Archive prête à reprendre la page suivante."
@@ -216,7 +218,8 @@ fun SamsungHealthDiagnosticEntry(archiveOverride: ReviewedHealthPages? = null, d
             TextButton(enabled=!busy,onClick={deleting=receipt.id}) { Text("Effacer cette archive") }
         }
         Disclosure("Comment c’est calculé", "samsung-legacy-calculation") {
-            Text("Cette lecture n’envoie rien à l’Assistant. Les pages restent en mémoire jusqu’à ta confirmation ; les mesures détaillées et leurs sources restent conservées.")
+            Text(if(archivesOnly)"Ces archives sont consultées sur ce téléphone, sans nouvelle lecture Samsung Health ni envoi à l’Assistant. Leurs données et sources restent conservées."
+                else "Cette lecture n’envoie rien à l’Assistant. Les pages restent en mémoire jusqu’à ta confirmation ; les mesures détaillées et leurs sources restent conservées.")
             Text("Ces archives sont chiffrées sur cet appareil et exclues des sauvegardes générales. Elles ne créent pas de séance dans le journal et ne fusionnent pas avec Health Connect. Une date ancienne peut être choisie ; Samsung Health décide de l’historique accessible.")
         }
     }
