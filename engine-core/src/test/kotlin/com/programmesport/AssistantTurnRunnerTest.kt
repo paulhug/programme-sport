@@ -61,9 +61,10 @@ class AssistantTurnRunnerTest {
         for((index,text) in questions.withIndex()) {
             val fake=Fake {_,_->ChatReply(replies[index])}
             val outcome=run(text,fake,previous)
-            if(index==0) {
+            if(index==0 || index==3) {
                 assertEquals(AssistantEngine.DETERMINISTIC,outcome.report.engine)
-                assertTrue(outcome.answer.contains("1 h 08 min 15 s"))
+                if(index==0) assertTrue(outcome.answer.contains("1 h 08 min 15 s"))
+                else assertTrue(outcome.answer,outcome.answer.contains("Programme Sport"))
                 assertEquals(null,fake.seenMessage)
             } else {
                 val message=requireNotNull(fake.seenMessage)
@@ -76,6 +77,27 @@ class AssistantTurnRunnerTest {
             }
             assertTrue(text,outcome.plan.proposal.intents.isEmpty())
             previous+=profile.turn(text,outcome.answer).copy(engineFacts=outcome.plan.facts,actions=outcome.plan.actions,engineReport=outcome.report)
+        }
+    }
+
+    @Test fun explicitIdentityQuestionsDoNotAskAModelToInventItsIdentity() {
+        val previous=listOf(profile.turn("Explique l'allure pour un semi-marathon.","Une allure adaptée au semi."))
+        for(text in listOf("Qui es-tu ?", "Gemma ? ou local N", "Tu utilises quel modèle ?", "Quel moteur répond ?")) {
+            val fake=Fake {_,_->ChatReply("Je suis Gemma 4, pas un modèle de langage.",modelId="gemini-nano-aicore")}
+            val outcome=run(text,fake,previous)
+            assertEquals(text,null,fake.seenMessage)
+            assertEquals(text,AssistantEngine.DETERMINISTIC,outcome.report.engine)
+            assertTrue(text,outcome.report.modelId.isBlank())
+            assertTrue(outcome.answer,outcome.answer.contains("Programme Sport"))
+            assertFalse(outcome.answer,outcome.answer.contains("Gemma"))
+            assertTrue(text,outcome.plan.actions.isEmpty())
+            assertTrue(text,outcome.plan.proposal.intents.isEmpty())
+        }
+        // Asking about installation or training remains a normal conversation.
+        for(text in listOf("Comment installer Gemma ?", "Explique l'allure pour un semi-marathon.")) {
+            val fake=Fake {_,_->ChatReply("Je peux expliquer cette demande.")}
+            run(text,fake,previous)
+            assertTrue(text,fake.seenMessage?.contains(text)==true)
         }
     }
 
