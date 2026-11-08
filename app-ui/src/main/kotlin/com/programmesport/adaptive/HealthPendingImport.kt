@@ -44,9 +44,13 @@ internal suspend fun loadPendingImport(data: HealthDataStore,source: HealthImpor
     val run=progress?.takeIf { it.id==item.id } ?: item.run
     val problem=state?.problem ?: item.problem
     val reading=busy && run?.status==HealthImportStatus.READING && problem==null
+    val completeFamily=item.source!=HealthImportSource.HEALTH_CONNECT || run?.tasks.orEmpty()
+        .groupBy { (it.spec["type"] as? JsonPrimitive)?.contentOrNull }
+        .any { (type,tasks) -> !type.isNullOrBlank() && tasks.all { it.cursor?.complete==true && !it.failed } }
     val title=when {
         problem!=null -> "Import $sourceLabel à recommencer"
         reading -> "Import $sourceLabel en cours"
+        run?.status==HealthImportStatus.REVIEW && !completeFamily -> "Import $sourceLabel incomplet · à reprendre"
         run?.status==HealthImportStatus.REVIEW && run.partial -> "Import $sourceLabel partiel · à confirmer"
         run?.status==HealthImportStatus.REVIEW -> "Import $sourceLabel terminé · à confirmer"
         else -> "Import $sourceLabel en pause"
@@ -86,9 +90,10 @@ internal suspend fun loadPendingImport(data: HealthDataStore,source: HealthImpor
     if(problem==null && run?.status==HealthImportStatus.REVIEW && run.partial)Button(enabled=!busy,onClick={resume(item.id)}) { Text("Réessayer les étapes incomplètes") }
     state?.report?.takeIf { problem==null && run?.status==HealthImportStatus.REVIEW }?.let { r->
         Text("${r.newRecords} nouveaux éléments · ${r.updates} mises à jour · ${r.deletions} suppressions")
-        Text("Vérifie ce bilan avant de confirmer.",style=MaterialTheme.typography.bodySmall)
+        if(completeFamily)Text("Vérifie ce bilan avant de confirmer.",style=MaterialTheme.typography.bodySmall)
         val reviewRun=requireNotNull(run)
-        if(reviewRun.pages>0)Button(enabled=!busy,onClick={confirm(reviewRun)}) { Text(if(reviewRun.partial)"Conserver cet import partiel" else confirmLabel) }
+        if(!completeFamily)Text("Aucune famille n’a terminé sa lecture. Réessaie les étapes incomplètes avant de confirmer.")
+        else if(reviewRun.pages>0)Button(enabled=!busy,onClick={confirm(reviewRun)}) { Text(if(reviewRun.partial)"Conserver cet import partiel" else confirmLabel) }
         else Text("Aucun élément importé. Réessaie ou annule.")
     }
     if(item.pages>0 && problem==null)TextButton(enabled=!busy,onClick={details(item.id)}) { Text(if(sourceLabel=="Samsung")"Voir le détail de l’import" else "Voir le détail de l’import") }
