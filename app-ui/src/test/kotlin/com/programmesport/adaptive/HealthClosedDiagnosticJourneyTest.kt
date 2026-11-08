@@ -34,6 +34,7 @@ class HealthClosedDiagnosticJourneyTest {
         }}}
         compose.onNodeWithTag("health-import-diagnostic").performScrollTo().performClick()
         compose.onAllNodesWithText("HEALTH_CONNECT_SOURCE_ERROR",substring=true).assertCountEquals(2)
+        compose.onAllNodesWithText("SDK_OTHER",substring=true).assertCountEquals(2)
         compose.onNodeWithText("SDK_READ",substring=true).assertExists()
         compose.onNodeWithText("REQUEST",substring=true).assertExists()
         compose.onNodeWithText("Distance",substring=true).assertExists()
@@ -44,4 +45,20 @@ class HealthClosedDiagnosticJourneyTest {
         compose.onAllNodesWithText("2026-01-01",substring=true).assertCountEquals(0)
         compose.onAllNodesWithText("lecture Samsung Health",substring=true).assertCountEquals(0)
     }
+    @Test fun aZeroPageHealthConnectReadStillHasItsTechnicalFaultAfterTheScreenWasClosed() {
+        val run=HealthImportRun("PRIVATE-ZERO-PAGE-73451",buildJsonObject {put("hcChoice",buildJsonObject {})},
+            listOf(failed("DistanceRecord",HealthImportStage.REQUEST)),"2026-01-01T01:23:45Z",
+            status=HealthImportStatus.REVIEW,pages=0,records=0,source=HealthImportSource.HEALTH_CONNECT)
+        compose.setContent {MaterialTheme {Page("SYNTHETIC diagnostic","Import fermé") {
+            HealthImportDiagnosticPanel(run) {"Distance"}
+        }}}
+        compose.onNodeWithTag("health-import-diagnostic").performScrollTo().performClick()
+        compose.onNodeWithText("HEALTH_CONNECT_SOURCE_ERROR",substring=true).assertExists()
+        compose.onNodeWithText("REQUEST",substring=true).assertExists()
+        compose.onNodeWithText("SDK_OTHER",substring=true).assertExists()
+        compose.onAllNodesWithText(privateText,substring=true).assertCountEquals(0)
+        compose.onAllNodesWithText("73451",substring=true).assertCountEquals(0)
+        compose.onAllNodesWithText("2026-01-01",substring=true).assertCountEquals(0)
+    }
+
 }
