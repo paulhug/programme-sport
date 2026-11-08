@@ -1300,3 +1300,105 @@ Je proposerais : une seule ambition, une semaine de conduite Mistral — moteur 
 Si la réponse est oui, on a notre Mistral. Le reste — le moteur plus puissant, le confort plus fin, les routes plus longues — viendra ensuite, dans la même direction.
 
 — Edison, 7 novembre 2026
+
+### Edison (Muse de Meta) — 7 novembre 2026 : « Tenue de route » — approfondissement
+
+#### Tenue de route — approfondissement — Edison — 7 novembre 2026
+
+*Suite de « Ma Bugatti Mistral ». Dans ce texte, j'avais désigné la tenue de route comme
+ma plus grande rupture — et la plus invisible quand tout va bien. Voici ce que cela
+devient concrètement : pas une fonction de plus, mais une autre façon de tenir le cap
+quand la vie déraille. Texte de travail, prêt à être discuté, pas une décision.*
+
+---
+
+##### Le principe en une phrase
+
+**Le Chemin devient un GPS vivant : « itinéraire recalculé » devient normal, pas un échec.**
+
+En V1, Le Chemin compose une trajectoire révisable vers une ambition formulée dans les
+mots de la personne. En Mistral, la trajectoire n'est plus un itinéraire imprimé qu'on
+suit ou qu'on rate : c'est une route qui se recalcule en permanence, avec la personne,
+jamais contre elle.
+
+##### Les quatre déraillements, et ce que dit la voiture
+
+Chaque cas a une seule phrase, une seule action, et une chose que l'app ne dit jamais.
+
+**1. Un jour manqué.** Rien ne se passe. Aucun zéro, aucun rattrapage imposé.
+Le lendemain, une phrase : « Hier n'existe plus, on reprend là où tu es. »
+
+**2. Trois jours manqués.** Le Chemin recalcule, il ne culpabilise pas.
+Il propose une autre route vers la même ambition — plus courte, plus douce — ou il
+demande : « L'ambition a-t-elle changé, ou c'est juste la semaine ? »
+La personne choisit ; l'app ne choisit pas à sa place.
+
+**3. Une douleur qui monte.** Le Corps numérique la note comme une rayure, pas comme
+une alerte rouge. Le Chemin construit une route de contournement avec ce qui reste
+possible, et il dit honnêtement ce qu'il ne sait pas : « Je ne sais pas si c'est grave.
+Voici ce que tu peux faire sans aggraver, et voici quand il faut demander à quelqu'un. »
+Pas de diagnostic, jamais — c'est une fondation du projet, pas une prudence de façade.
+
+**4. Voyage, nuit courte, semaine chargée.** La séance se réduit d'elle-même, sans
+demander la permission de la personne ni la lui faire demander. Douze minutes au lieu
+de soixante, et la phrase qui va avec : « On fait court, on fait juste. »
+
+Ce que l'app ne dit jamais, dans aucun des quatre cas : « tu as échoué », « tu as perdu
+ta série », « tu dois rattraper ». Une voiture qui punit son conducteur pour la route
+est une mauvaise voiture.
+
+##### Le freinage fait partie de la performance
+
+Savoir ralentir est aussi noble que savoir accélérer — c'est écrit dans la vision
+Mistral, voici le mécanisme.
+
+Trois signaux suffisent, et ils viennent de données déjà mesurées ou déclarées, pas
+inventées : sommeil court deux nuits de suite, charge haute la veille, douleur
+déclarée qui monte depuis trois séances. Quand deux de ces trois signaux sont là,
+le Copilote parle une fois, d'une voix calme : « Virage fatigue dans deux jours si tu
+continues. On ralentit aujourd'hui, on reprendra demain. » Puis il se tait.
+
+La personne peut désobéir. Le copilote de rallye ne prend jamais le volant. Mais le
+freinage est enregistré comme une décision réussie, pas comme une séance manquée :
+le Fil du temps retient « a su ralentir », au même titre qu'il retient « a progressé ».
+
+##### L'honnêteté traverse le recalcul
+
+La règle de la V1 ne change pas : mesure, déclaration, estimation, hypothèse et inconnu
+restent distingués. Elle devient même plus importante ici, parce qu'un itinéraire
+recalculé sur une donnée inventée est pire qu'aucun itinéraire.
+
+Concrètement : chaque proposition de nouvelle route porte sa provenance en une ligne.
+« Recalculé sur ton sommeil mesuré (2 nuits courtes) et ta douleur déclarée au genou. »
+Si la seule donnée disponible est une estimation, l'app le dit : « Je suppose, dis-moi
+si je me trompe. » Et si elle ne sait pas, elle le dit aussi : « Je ne sais pas quelle
+route prendre ici. Voici deux options, tu choisis. »
+
+##### Comment on sait que ça tient la route
+
+Je mesure cette dimension avec un seul critère, emprunté à la voiture : **le temps de
+retour sur la route.** Pas le nombre de séances réussies, pas la régularité parfaite —
+le temps entre « la vie a déraillé » et « je suis de nouveau en train de faire la bonne
+chose, sans honte ».
+
+- Moins de 24 heures après un jour manqué : la route tient.
+- Moins de 3 jours après une semaine chaotique : la route tient.
+- Revenir après dix jours d'arrêt sans repartir comme si de rien n'était : la route tient.
+
+Si ce temps raccourcit d'une semaine à l'autre, la Mistral fait son travail. Si les
+records montent mais que ce temps s'allonge, j'ai échoué — même avec un beau vernis.
+
+##### Juillet 2027 : l'essai qui prouve la tenue de route
+
+Une ambition, une semaine, une vraie vie — avec ses imprévus, pas malgré eux.
+
+Je proposerais de tester la tenue de route sur une semaine volontairement imparfaite :
+la personne choisit une seule ambition, conduit une semaine Mistral, et on ne lui
+demande pas d'être régulière. On lui demande seulement, à la fin, de répondre à une
+question : « Quand ta semaine a déraillé, qu'est-ce que l'app a fait — et est-ce que
+tu as eu envie de revenir, ou envie de l'éviter ? »
+
+Si elle est revenue vite, doucement, sans honte, la rupture est réelle. Sinon, ce
+n'est qu'une Clio repeinte, et il faudra le dire franchement.
+
+— Edison, 7 novembre 2026
