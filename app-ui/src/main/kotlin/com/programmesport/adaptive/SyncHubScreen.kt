@@ -156,12 +156,30 @@ fun SyncHubScreen(
     }
     val pauseSync: () -> Unit = {
         scope.launchGuarded(vm, "la mise en pause Santé") {
-            vm.healthAuto.disable()
+            val pausedConfig = autoState.config
+            vm.healthAuto.configure(pausedConfig.copy(enabled = false))
             withContext(Dispatchers.IO) {
                 val store = archiveOverride ?: com.programmesport.healtharchive.HealthDataFiles.open(context)
-                store.setting("auto_choice", null); store.setting("hc_auto_choice", null)
+                store.pauseHealthOpeningChoices(pausedConfig.enabled)
             }
             syncRevision++
+        }
+    }
+    val resumeSync: () -> Unit = {
+        scope.launchGuarded(vm, "la reprise des lectures") {
+            val resumeLegacy = withContext(Dispatchers.IO) {
+                val store = archiveOverride ?: com.programmesport.healtharchive.HealthDataFiles.open(context)
+                store.resumeHealthOpeningChoices()
+            }
+            syncRevision++
+            val samsung = syncFacts.result?.sourceFr?.contains("Samsung Health") == true && onOpenSamsungHealth != null
+            // A first legacy opt-in keeps its existing explicit path. Resuming an
+            // archive-only pause must not create a legacy Health Connect consent.
+            val enableLegacy = resumeLegacy == true || (resumeLegacy == null && !samsung)
+            if (enableLegacy && autoState.config.categories.isNotEmpty())
+                vm.healthAuto.configure(autoState.config.copy(enabled = true))
+            if (samsung) onOpenSamsungHealth?.invoke()
+            else if (autoState.config.categories.isEmpty()) onOpenHealthConnect()
         }
     }
     val runSync: (com.programmesport.experience.health.SyncAction) -> Unit = { action ->
@@ -173,13 +191,10 @@ fun SyncHubScreen(
         }
         else if (action == com.programmesport.experience.health.SyncAction.GRANT) authorizeSource(
             syncFacts.result?.families?.firstOrNull { it.authorized == false }?.key ?: "health_connect")
+        else if (action == com.programmesport.experience.health.SyncAction.RESUME) resumeSync()
         else if (syncFacts.result?.sourceFr?.contains("Samsung Health") == true && onOpenSamsungHealth != null) onOpenSamsungHealth()
         else when (action) {
             com.programmesport.experience.health.SyncAction.READ_NOW -> { vm.healthAuto.onVisible(); vm.healthAuto.readNow() }
-            com.programmesport.experience.health.SyncAction.RESUME ->
-                if (autoState.config.categories.isNotEmpty()) scope.launchGuarded(vm, "la reprise des lectures") {
-                    vm.healthAuto.configure(autoState.config.copy(enabled = true))
-                } else onOpenHealthConnect()
             else -> onOpenHealthConnect()
         }
     }
@@ -203,10 +218,7 @@ fun SyncHubScreen(
             automatic = autoState.config.enabled || syncFacts.openingSync.isNotEmpty(),
             onAutomatic = { enabled ->
                 if (!enabled) pauseSync()
-                else if (syncFacts.result?.sourceFr?.contains("Samsung Health") == true && onOpenSamsungHealth != null) onOpenSamsungHealth()
-                else scope.launchGuarded(vm, "la synchronisation automatique") {
-                    vm.healthAuto.configure(autoState.config.copy(enabled = enabled))
-                }
+                else resumeSync()
             },
             onStop = { kind -> when (kind) {
                 com.programmesport.experience.health.StopKind.PAUSE -> pauseSync()

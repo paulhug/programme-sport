@@ -61,6 +61,9 @@ class HealthPortableStoreTest {
             original.data.confirm(EpisodeFixtures.put(original.data,emptyList(),ImportMode.ORDERED_CHANGES,listOf(deletion)).id,true)
             original.data.setting("auto_choice","SYNTHETIC-SHOULD-NOT-TRAVEL")
             original.data.setting("hc_auto_choice","SYNTHETIC-SHOULD-NOT-TRAVEL")
+            original.data.setting("auto_choice_paused","SYNTHETIC-PAUSED-SHOULD-NOT-TRAVEL")
+            original.data.setting("hc_auto_choice_paused","SYNTHETIC-PAUSED-SHOULD-NOT-TRAVEL")
+            original.data.setting("auto_pause_legacy_enabled","true")
             val pending=EpisodeFixtures.put(original.data,listOf(EpisodeFixtures.record(999)))
             val bytes=export(original.data)
             val preview=restore(fresh.data,bytes,false)
@@ -71,6 +74,8 @@ class HealthPortableStoreTest {
             assertEquals(2,fresh.data.history(b.key).size)
             assertEquals(original.data.corrections().history,fresh.data.corrections().history)
             assertNull(fresh.data.setting("auto_choice"));assertNull(fresh.data.setting("hc_auto_choice"))
+            assertNull(fresh.data.setting("auto_choice_paused"));assertNull(fresh.data.setting("hc_auto_choice_paused"))
+            assertNull(fresh.data.setting("auto_pause_legacy_enabled"))
             assertEquals(0,fresh.data.pendingRuns().size)
             val metric=CorrectionFixtures.view(fresh.data).canonicalMetrics.single { it.metric=="distance" }
             assertEquals("8100",metric.canonical!!.evidence.normalizedValue!!.toPlainString())
