@@ -48,7 +48,7 @@ class AssistantTurnRunnerTest {
     @Test fun sixSuccessiveQuestionsSendTheLatestMessageAndKeepGeneralKnowledgeOffSportNotes() {
         val questions=listOf(
             "Combien de temps pour 15 km à 4:33/km ?",
-            "Explique l'allure pour un semi-marathon.",
+            "Explique la VMA pour un semi-marathon.",
             "Quelle est la capitale du Sierra Leone ?",
             "Qui es-tu ?",
             "Et pour un 10 km ?",
@@ -70,7 +70,7 @@ class AssistantTurnRunnerTest {
                 val message=requireNotNull(fake.seenMessage)
                 assertTrue("Latest question missing: $message",message.contains(text))
                 if(index in setOf(2,3,5)) {
-                    assertFalse("Old sport reference leaked into current notes: $message",message.contains("Référence — Allure"))
+                    assertFalse("Old sport reference leaked into current notes: $message",message.contains("Référence — VMA"))
                     assertTrue(outcome.plan.facts.isEmpty())
                 }
                 assertEquals(text,replies[index],outcome.answer)
@@ -81,7 +81,7 @@ class AssistantTurnRunnerTest {
     }
 
     @Test fun explicitIdentityQuestionsDoNotAskAModelToInventItsIdentity() {
-        val previous=listOf(profile.turn("Explique l'allure pour un semi-marathon.","Une allure adaptée au semi."))
+        val previous=listOf(profile.turn("Explique la VMA pour un semi-marathon.","Une allure adaptée au semi."))
         for(text in listOf("Qui es-tu ?", "Gemma ? ou local N", "Tu utilises quel modèle ?", "Quel moteur répond ?")) {
             val fake=Fake {_,_->ChatReply("Je suis Gemma 4, pas un modèle de langage.",modelId="gemini-nano-aicore")}
             val outcome=run(text,fake,previous)
@@ -94,7 +94,7 @@ class AssistantTurnRunnerTest {
             assertTrue(text,outcome.plan.proposal.intents.isEmpty())
         }
         // Asking about installation or training remains a normal conversation.
-        for(text in listOf("Comment installer Gemma ?", "Explique l'allure pour un semi-marathon.")) {
+        for(text in listOf("Comment installer Gemma ?", "Explique la VMA pour un semi-marathon.")) {
             val fake=Fake {_,_->ChatReply("Je peux expliquer cette demande.")}
             run(text,fake,previous)
             assertTrue(text,fake.seenMessage?.contains(text)==true)

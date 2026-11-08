@@ -20,8 +20,8 @@ class AssistantTurnPlannerTest {
     private fun facts(p: AssistantTurnPlan) = p.facts.joinToString("\n")
 
     @Test fun aNewShortQuestionDoesNotInheritThePreviousSportGlossary() {
-        val previous=listOf(profile.turn("Explique l'allure pour un semi-marathon.", "Une allure adaptée au semi."))
-        assertTrue(plan(previous.single().userText).facts.any {it.startsWith("Référence — Allure")})
+        val previous=listOf(profile.turn("Explique la VMA pour un semi-marathon.", "Une allure adaptée au semi."))
+        assertTrue(plan(previous.single().userText).facts.any {it.startsWith("Référence — VMA")})
         for(text in listOf("Capitale du Sierra Leone ?", "Gemma ? ou local N", "Les nuages mangent-ils des chaussettes ?")) {
             val current=plan(text,previous)
             assertTrue("$text : ${current.facts}",current.facts.none {it.startsWith("Référence —")})
@@ -30,15 +30,15 @@ class AssistantTurnPlannerTest {
         }
     }
 
-    @Test fun aReferentialRunningFollowUpKeepsThePreviousAllureDefinition() {
-        val previous=listOf(profile.turn("Explique l'allure pour un semi-marathon.", "Une allure adaptée au semi."))
+    @Test fun aReferentialRunningFollowUpKeepsThePreviousVmaDefinition() {
+        val previous=listOf(profile.turn("Explique la VMA pour un semi-marathon.", "Une allure adaptée au semi."))
         val current=plan("Et pour un 10 km ?",previous)
-        assertTrue(current.facts.toString(),current.facts.any {it.startsWith("Référence — Allure")})
+        assertTrue(current.facts.toString(),current.facts.any {it.startsWith("Référence — VMA")})
         assertTrue(current.proposal.intents.isEmpty())
     }
 
     @Test fun anUnavailableModelAnswersAnUnrelatedQuestionHonestly() {
-        val previous=listOf(profile.turn("Explique l'allure pour un semi-marathon.", "Une allure adaptée au semi."))
+        val previous=listOf(profile.turn("Explique la VMA pour un semi-marathon.", "Une allure adaptée au semi."))
         for(text in listOf("Capitale du Sierra Leone ?", "Les nuages mangent-ils des chaussettes ?"))
             assertEquals(text,"Je ne peux pas répondre à ça sans connexion.",plan(text,previous).fallback)
     }
