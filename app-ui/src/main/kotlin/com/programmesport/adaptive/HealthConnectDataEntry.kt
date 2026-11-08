@@ -52,7 +52,7 @@ internal fun healthConnectPageProvenance(run: HealthImportRun?, batch: ArchiveBa
 @Composable fun HealthConnectDataEntry(dataOverride: HealthDataStore?=null,
     transportOverride: HealthConnectArchiveTransport?=null,legacy: (() -> Unit)?=null,
     browseOnly:Boolean=false,onSources:(()->Unit)?=null,onAssistant:(()->Unit)?=null,historyCatchUpOnly:Boolean=false,
-    clientOverride:HealthConnectClient?=null,dismiss: ()->Unit) {
+    clientOverride:HealthConnectClient?=null,onBackup:(()->Unit)?=null,dismiss: ()->Unit) {
     val catchUpTarget=remember { BringIntoViewRequester() }
     var catchUpFocused by rememberSaveable { mutableStateOf(false) }
     val context=LocalContext.current;val activity=context.healthActivity();val scope=rememberCoroutineScope()
@@ -72,7 +72,6 @@ internal fun healthConnectPageProvenance(run: HealthImportRun?, batch: ArchiveBa
     var actionFailure by remember { mutableStateOf(false) }
     var coverageOpen by rememberSaveable { mutableStateOf(false) }
     var tick by remember { mutableIntStateOf(0) };var tried by remember { mutableIntStateOf(-1) }
-    var autoAttempt by remember { mutableIntStateOf(-1) }
     var browseDay by rememberSaveable { mutableStateOf(LocalDate.now().minusDays(27).toString()) }
     var browseDays by rememberSaveable { mutableIntStateOf(28) }
     var browseOffset by rememberSaveable { mutableStateOf<Int?>(null) }
@@ -117,8 +116,7 @@ internal fun healthConnectPageProvenance(run: HealthImportRun?, batch: ArchiveBa
     var auditPage by remember { mutableStateOf<ArchiveBatch?>(null) }
     var auditRun by remember { mutableStateOf<HealthImportRun?>(null) }
     var history by remember { mutableStateOf<List<String>?>(null) }
-    var backupBusy by remember { mutableStateOf(false) }
-    val busy=job!=null || backupBusy || backgroundActive
+    val busy=job!=null || backgroundActive
     fun importer()=HealthConnectDataImport(requireNotNull(data),transport.value)
     fun choice()=HealthConnectImportChoice(from,until,ZoneId.systemDefault().id,types,automatic)
     suspend fun refreshPending() {
@@ -187,7 +185,8 @@ internal fun healthConnectPageProvenance(run: HealthImportRun?, batch: ArchiveBa
         autoEnabled=withContext(Dispatchers.IO) { d.setting("hc_auto_choice")!=null }
         autoAnchor=withContext(Dispatchers.IO) { d.setting("hc_auto_last") }
         imports=withContext(Dispatchers.IO) { d.runs().filter { HealthImportIdentity.source(it)==HealthImportSource.HEALTH_CONNECT } }
-        showBackfill(false)
+        // Opening the manual form must not resume the previously confirmed selection.
+        if(historyCatchUpOnly)showBackfill(false)
     }
     fun action(block: suspend ()->Unit) {
         if(busy)return
@@ -335,13 +334,6 @@ internal fun healthConnectPageProvenance(run: HealthImportRun?, batch: ArchiveBa
             }
         }
     }
-    LaunchedEffect(data,tick,busy,browseOnly) {
-        if(browseOnly || historyCatchUpOnly)return@LaunchedEffect
-        val d=data ?: return@LaunchedEffect
-        if(busy || autoAttempt==tick || !lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED))return@LaunchedEffect
-        autoAttempt=tick
-        action { launchAutomatic(false) }
-    }
     LaunchedEffect(inspectedId,inspectedPage,inspectedRecord,data,tick) {
         val id=inspectedId ?: return@LaunchedEffect
         val d=data ?: return@LaunchedEffect
@@ -368,7 +360,8 @@ internal fun healthConnectPageProvenance(run: HealthImportRun?, batch: ArchiveBa
 
     LaunchedEffect(data,tick) {
         val store=data ?: return@LaunchedEffect
-        if(browseOnly)return@LaunchedEffect
+        // Ticket restoration belongs to the explicitly opened history catch-up route.
+        if(browseOnly || !historyCatchUpOnly)return@LaunchedEffect
         while(isActive && lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) {
             if(job==null) {
                 backgroundAllowed=try {autoController?.let { HealthAutoWork.allowed(it.preferences.load(),it.inspectAccess()) }==true}
@@ -620,7 +613,9 @@ internal fun healthConnectPageProvenance(run: HealthImportRun?, batch: ArchiveBa
         if(!limited && viewFrom!=null && viewUntil!=null)HealthPeriodAnalysis(episodes,viewFrom!!,viewUntil!!)
         if(page>0)TextButton(onClick={page--}) { Text("Épisodes précédents") }
         if((page+1)*20<visible.size)TextButton(onClick={page++}) { Text("Épisodes suivants") }
-        if(!browseOnly)data?.let { d->HealthBackupPanel(d,enabled=!busy,onBusyChange={backupBusy=it},onRestored={refresh()}) }
+        if(!browseOnly && data!=null)onBackup?.let { openBackup ->
+            TextButton(enabled=!busy,onClick=openBackup) { Text("Sauvegarde et restauration") }
+        }
         TextButton(onClick={diagnostic=!diagnostic}) { Text(if(diagnostic)"Masquer le détail des imports" else "Voir le détail des imports") }
         if(diagnostic) {
             Text("Imports Health Connect parmi les 100 derniers imports locaux. Les pages sont conservées pour audit, même après confirmation.")
