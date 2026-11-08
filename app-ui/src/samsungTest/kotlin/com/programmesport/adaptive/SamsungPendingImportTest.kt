@@ -160,9 +160,25 @@ class SamsungPendingImportTest {
     }
     @Test fun pendingSamsungDoesNotDisableHealthConnectAndCannotBeCancelledAsHc() {
         val run=beginSamsung();d.pause(run.id)
-        open(hc=true);compose.onNodeWithText("Lire toute la période").performScrollTo().assertIsEnabled()
+        open(hc=true)
+        val today=java.time.LocalDate.now()
+        click("7 jours")
+        compose.waitUntil(20000) {
+            compose.onAllNodes(hasText("Importer mes données Santé") and isEnabled()).fetchSemanticsNodes().size==1
+        }
+        compose.onNodeWithText("Importer mes données Santé").performScrollTo().assertIsEnabled().performClick()
+        compose.waitUntil(20000) {
+            d.pendingImports(HealthImportSource.HEALTH_CONNECT).singleOrNull()?.run?.status==HealthImportStatus.REVIEW
+        }
+        val hcRun=requireNotNull(d.pendingImports(HealthImportSource.HEALTH_CONNECT).single().run)
+        val selected=HealthConnectImportChoice.decode(hcRun.request)
+        assertEquals(today.minusDays(6).toString(),selected.from)
+        assertEquals(today.plusDays(1).toString(),selected.until)
+        assertFalse(selected.automatic)
+        assertEquals(run.id,d.pendingImports(HealthImportSource.SAMSUNG_DIRECT).single().id)
         assertThrows(IllegalStateException::class.java) { d.cancel(run.id,true,HealthImportSource.HEALTH_CONNECT) }
         assertEquals(HealthImportStatus.PAUSED,d.run(run.id)!!.status)
+        assertEquals(HealthImportStatus.REVIEW,d.run(hcRun.id)!!.status)
     }
     @Test fun malformedKnownSamsungRunOffersOnlySafeCancellation() {
         val run=beginSamsung()
