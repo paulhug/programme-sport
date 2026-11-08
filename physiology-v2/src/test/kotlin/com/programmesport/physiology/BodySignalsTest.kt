@@ -247,8 +247,9 @@ class RecoveryFusionTest {
 
     @Test
     fun steepLoadImbalanceVotesAgainst() {
-        // Équilibre à +60 % au-dessus de l'habitude : la charge vote −1 ; les
-        // signaux du matin neutres → score −0,25, normal mais tiré vers le bas.
+        // Équilibre à +60 % au-dessus de l'habitude : la charge vote à −0,6 (vote
+        // plein à ±100 %) ; signaux du matin neutres → score −0,15, normal mais
+        // tiré vers le bas.
         val fusion = RecoveryFusion.combine(
             recovery(
                 SignalKind.SLEEP to SignalOutcome.NORMAL,
@@ -257,7 +258,7 @@ class RecoveryFusionTest {
             ),
             balance(0.6),
         )
-        assertEquals(-0.25, fusion.score!!, 1e-9)
+        assertEquals(-0.15, fusion.score!!, 1e-9)
         assertTrue(fusion.contributions.any { it.contains("Ta charge récente pèse contre") })
     }
 

@@ -58,8 +58,12 @@ object RecoveryFusion {
     const val TIRED_BELOW = -0.35
     const val FRESH_ABOVE = 0.35
 
-    /** Seuil de surcharge relative au-delà duquel la charge pèse défavorable. */
-    const val LOAD_PESSIMISM = 0.5
+    /**
+     * Pente du vote de charge : l'équilibre relatif quotidien oscille au rythme
+     * des séances (une veille de séance est souvent bien au-dessus de l'habitude) ;
+     * un écart plein — 100 % au-dessus ou en dessous — donne seul un vote plein.
+     */
+    const val LOAD_VOTE_SPAN = 1.0
 
     fun combine(recovery: RecoverySnapshot, balance: LoadBalance, weights: FusionWeights = FusionWeights.DEFAULT): FusedRecovery {
         val day = recovery.day
@@ -90,9 +94,9 @@ object RecoveryFusion {
             }
         }
         // La charge vote par son équilibre relatif (fitness − fatigue, Morton 1990) :
-        // +50 % au-dessus de l'habitude = vote −1 ; symétrique en dessous.
+        // +100 % au-dessus de l'habitude = vote −1 ; symétrique en dessous.
         if (balance.relative != null) {
-            val vote = (-(balance.relative ?: 0.0) / LOAD_PESSIMISM).coerceIn(-1.0, 1.0)
+            val vote = (-(balance.relative ?: 0.0) / LOAD_VOTE_SPAN).coerceIn(-1.0, 1.0)
             parts += Triple("charge récente", weights.load, vote)
         } else {
             missing.add("charge")

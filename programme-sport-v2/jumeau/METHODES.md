@@ -276,3 +276,36 @@ normale : la zone est une habitude, pas une borne ; les séries de jours hors zo
 (unusualDaysStreak) comptent les jours consécutifs hors zone en remontant depuis
 le jour évalué. La fusion est une lecture mécanique explicite de signaux, pas un
 modèle entraîné : elle ne dit que ce que ses votes disent.
+
+## 8. Calibration personnelle (mission 3, partie B)
+
+**Principe.** Le jumeau rejoue l'historique jour par jour **sans regarder le
+futur** (chaque évaluation n'utilise, par construction, que les données
+antérieures ou du matin même), puis compare ses annonces à la réalité : effort
+ressenti de la première séance vécue dans les 7 jours suivants (terminée,
+ écourtée ou abandonnée), séance terminée ou non, nuit du lendemain.
+
+**Mesures d'accord (simples, expliquées).** Par état annoncé : nombre de matins,
+effort ressenti moyen de la séance suivante, séances suivantes non terminées.
+Aucun score global, aucune métrique composite : des différences moyennes avec
+leurs tailles d'échantillon, en clair.
+
+**Ajustement prudent des poids de fusion.**
+- Seuils, écrits : au moins 84 jours d'historique (12 semaines pleines), 24
+  séances à charge connue, 30 matins évaluables ; en dessous, les poids par
+  défaut restent et le jumeau le dit.
+- Discrimination d'un signal : écart d'effort vécu entre les matins où il pesait
+  contre (vote ≤ −0,5) et tous les autres matins avec séance ; mesurable à partir
+  de 5 matins « contre » et 5 autres. Cette comparaison unilatérale est la seule
+  qu'un journal réel alimente assez souvent (les matins tout-favorables sont rares).
+- Poids ajusté = défaut × (1 + discrimination × 0,25) — un point d'écart de RPE
+  annoncé vaut 25 % de poids en plus — borné à [0,5 ; 2] fois le défaut, puis
+  renormalisé (total constant). Règle du prototype, expliquée : elle suit ce que
+  chaque signal annonçait vraiment, sans jamais le laisser dominer.
+
+**Limites.** Le rejeu mesure des corrélations locales, pas une causalité : si la
+personne s'entraîne plus dur les jours qui suivent une mauvaise nuit pour toute
+autre raison, la calibration le voit comme une discrimination. Les séances
+abandonnées entrent dans la réalité mais rarement dans les moyennes (pas d'effort
+ressenti) : elles se comptent à part. L'ajustement reste borné : même un signal
+très discriminant ne dépasse jamais le double de son poids par défaut.

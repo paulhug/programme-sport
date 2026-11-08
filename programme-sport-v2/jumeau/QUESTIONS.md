@@ -43,3 +43,7 @@
 30. Heure de mesure inhabituelle : > 3 h de l'heure habituelle (médiane des heures de référence) → mesure écartée et listée ; heure inconnue acceptée.
 31. VFC : moyenne 7 jours de ln(RMSSD), exigence ≥ 5 jours mesurés sur 7 (Plews 2014), contre zone 28 jours (dans la fourchette 28–60).
 32. Fusion : poids égaux par défaut (25 % chacun), vote de la charge = équilibre relatif borné (fitness − fatigue, Morton 1990), seuils d'état ±0,35 ; ajustement personnel borné [0,5 ; 2]× par la calibration.
+33. Vote de charge à pente large (vote plein à ±100 % d'écart, pas ±50 %) : l'équilibre quotidien oscille au rythme des séances et une veille de séance n'est pas de la fatigue.
+34. Calibration, seuils : ≥ 84 jours d'historique, ≥ 24 séances à charge connue, ≥ 30 matins évaluables ; en dessous, défauts gardés et dits.
+35. Discrimination d'un signal : effort vécu après les matins « contre » vs tous les autres (≥ 5 de chaque côté) ; 1 point d'écart = +25 % de poids, bornes [0,5 ; 2]× défaut, renormalisation à total constant.
+36. La réalité du rejeu inclut les séances abandonnées (terminée/écourtée/abandonnée) ; l'annonce, elle, ne compte que les séances réalisées.
