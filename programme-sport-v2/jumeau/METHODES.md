@@ -222,3 +222,57 @@ aucune blessure, aucune date, aucun « niveau » ; les textes comparent sans cla
 - Les compteurs « semaines au-dessus de +50 % » reprennent le seuil de la
   recommandation (METHODES §4) sans sa portée : ici c'est une comparaison entre
   futurs, pas un conseil.
+
+## 7. Signaux du corps : lignes de base personnelles, qualité, fusion (mission 3)
+
+**Principe.** Chaque signal du corps est comparé à la **zone habituelle de la
+personne** — moyenne glissante et dispersion de ses propres mesures — jamais à une
+norme de population. Sans référence exploitable, tout est inconnu.
+
+**Fenêtres (sources et règles du prototype).**
+- Sommeil : la nuit du jour contre les 28 nuits précédentes (une nuit principale
+  par réveil, la plus longue), zone = moyenne ± 1 écart-type (plancher 15 min).
+- Fréquence au repos : la mesure du matin contre les 28 jours précédents, zone =
+  moyenne ± 1 écart-type (plancher 1 bpm, METHODES §3).
+- Variabilité cardiaque : la **moyenne des 7 derniers jours** de ln(RMSSD) — au
+  moins 5 jours mesurés sur 7 (compliance, Plews et al. 2014) — contre la zone des
+  28 jours précédents (dans la fourchette 28–60 jours de la littérature, Plews et
+  al. 2013). La moyenne hebdomadaire lisse le bruit quotidien de la VFC.
+- Pas : la journée contre les 28 jours précédents (plancher 500 pas). Les pas
+  mesurent l'activité quotidienne globale, pas la récupération : ils sont un
+  **contexte**, hors de la fusion (règle du prototype).
+- Température et saturation : absentes du journal V1 (aucun writer), non intégrées.
+
+**Qualité de la donnée (règles écrites ; au doute, la donnée est écartée et listée,
+jamais remplacée).**
+- Plusieurs mesures de la même nuit (montre et téléphone) : la plus longue fait
+  foi ; deux mesures à moins de 30 % d'écart sont dites comme un probable doublon
+  de sources.
+- Segments d'un même réveil : un segment de moins de 3 h est nommé sieste et
+  écarté de la nuit principale ; un autre segment long est écarté, la nuit
+  principale fait foi.
+- Heure de mesure inhabituelle : une mesure du matin à plus de 3 h de l'heure
+  habituelle (médiane des heures de référence) est écartée et listée — la mesure
+  au réveil se compare à des mesures au réveil (Plews et al. 2013). Une heure
+  inconnue est acceptée.
+- Fuseaux horaires : chaque mesure appartient au jour civil de son propre fuseau,
+  calculé par l'adaptateur ; le moteur ne manipule que des jours civils.
+- Montre oubliée : jour sans mesure → signal inconnu ce jour-là ; la moyenne VFC
+  sur 7 jours exige 5 jours mesurés, sinon inconnue.
+
+**Fusion (PROMPT-GLM-3 §2.A.4).** La récupération fusionnée combine sommeil,
+fréquence au repos et variabilité du matin (METHODES §3) et l'équilibre de charge
+(METHODES §2). Chaque signal connu vote −1, 0 ou +1 ; un signal inconnu est exclu,
+jamais deviné ; au moins deux signaux connus sont requis. Poids par défaut :
+**égaux (25 % chacun)** — le plus explicable ; la charge vote par son équilibre
+relatif (fitness − fatigue, Morton 1990), +50 % d'écart donnant un vote plein.
+Score pondéré dans [−1 ; +1] : ≤ −0,35 fatigué, ≥ +0,35 frais, sinon normal —
+entre « un signal défavorable » (−0,25 à poids égaux) et « deux » (−0,5). Les poids
+peuvent être ajustés par la calibration personnelle (METHODES §8), chacun borné à
+[0,5 ; 2] fois sa valeur par défaut, puis renormalisés.
+
+**Limites.** Les zones à ± 1 écart-type laissent dehors ~1 jour sur 3 en loi
+normale : la zone est une habitude, pas une borne ; les séries de jours hors zone
+(unusualDaysStreak) comptent les jours consécutifs hors zone en remontant depuis
+le jour évalué. La fusion est une lecture mécanique explicite de signaux, pas un
+modèle entraîné : elle ne dit que ce que ses votes disent.

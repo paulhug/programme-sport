@@ -1,13 +1,22 @@
 # État du jumeau physiologique — avancement
 
-## Mission 2 (PROMPT-GLM-2.md) — brancher le jumeau sur le vrai journal, puis simuler des futurs
+## Mission 2 (terminée, fusionnée par la PR #363)
 
 | Étape | Statut | Tests | Commit |
 |---|---|---|---|
-| 1. Correction des pluriels (`séance(s)`, `jour(s)`, `nuit(s)` → vrais accords) | faite | 69/69 verts (`run-tests.sh`) | `9a02e807` |
-| 2. Partie A — adaptateur lecture-seule du journal réel | faite | 84/84 verts (`run-tests.sh`) | `9ef067bc` |
-| 3. Partie B — atelier des futurs (simulation) | faite | 97/97 verts (`run-tests.sh`) | ci-dessous |
-| 4. `FUTURS.md` et ligne de fin | faite | verrous `FuturesLockTest` verts | ci-dessous |
+| 1. Correction des pluriels | faite | 69/69 verts | `9a02e807` |
+| 2. Partie A — adaptateur lecture-seule du journal réel | faite | 84/84 verts | `9ef067bc` |
+| 3. Partie B — atelier des futurs (simulation) | faite | 97/97 verts | `5ea16fac` |
+| 4. `FUTURS.md` et ligne de fin | faite | verrous verts | `39166b1c` |
+
+## Mission 3 (PROMPT-GLM-3.md) — signaux du corps, calibration, propositions
+
+| Étape | Statut | Tests | Commit |
+|---|---|---|---|
+| A. Signaux du corps (lignes de base, qualité, fusion) | faite | 118/118 verts (`run-tests.sh`) | ci-dessous |
+| B. Calibration et `CALIBRATION.md` | à faire | — | — |
+| C. Propositions et `PROPOSITIONS.md` | à faire | — | — |
+| D. Robustesse | à faire | — | — |
 
 Décisions prudentes : `QUESTIONS.md`. Méthodes et sources : `METHODES.md`.
 Journées types : `EXEMPLES.md`. Comparaisons de futurs : `FUTURS.md`.

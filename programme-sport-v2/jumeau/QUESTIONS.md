@@ -34,3 +34,12 @@
 24. Confiance d'une projection : celle de l'équilibre de départ, −1 cran par tranche de 4 semaines au-delà de 4, plancher « basse ».
 25. Semaines « au-dessus de +50 % » comptées sur les jours (une semaine compte dès qu'un jour dépasse) : les points hebdomadaires tombent au creux de l'aiguë et sous-estimeraient les pics.
 26. Le rebond après semaine allégée (l'aiguë remonte plus vite que la chronique) est un comportement du modèle EWMA, montré tel quel, jamais corrigé pour raconter autre chose.
+
+## Mission 3
+
+27. Température et saturation : aucun writer du journal V1 ne les produit (sleep/rhr/hrv/steps/weight seulement) → non intégrées, notées ici.
+28. Pas : mesurés avec zone habituelle personnelle, mais hors de la fusion — ils mesurent l'activité quotidienne globale, pas la récupération ; ils contextualisent.
+29. Nuits multiples pour le même réveil : la plus longue est la nuit principale ; segment < 3 h = sieste écartée ; deux mesures à < 30 % d'écart = probable doublon de sources (montre/téléphone), la plus longue fait foi.
+30. Heure de mesure inhabituelle : > 3 h de l'heure habituelle (médiane des heures de référence) → mesure écartée et listée ; heure inconnue acceptée.
+31. VFC : moyenne 7 jours de ln(RMSSD), exigence ≥ 5 jours mesurés sur 7 (Plews 2014), contre zone 28 jours (dans la fourchette 28–60).
+32. Fusion : poids égaux par défaut (25 % chacun), vote de la charge = équilibre relatif borné (fitness − fatigue, Morton 1990), seuils d'état ±0,35 ; ajustement personnel borné [0,5 ; 2]× par la calibration.
