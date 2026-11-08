@@ -118,12 +118,22 @@ class UnifiedBackupLifecycleJourneyTest {
                 ShadowBiometricPrompt.getCurrentPrompt()?.let {it!==oldPrompt}==true
             }
             assertEquals("No public copy can reuse the proof from before the long picker",0,destination.writes)
+            val preRotationPrompt=ShadowBiometricPrompt.getCurrentPrompt()
+            compose.activityRule.scenario.recreate()
+            compose.runOnUiThread {ShadowBiometricPrompt.authenticateCurrentSessionSuccessfully()}
+            assertEquals("The old Activity callback cannot copy after rotation",0,destination.writes)
+            val returnedLock=ViewModelProvider(compose.activity)[AppLockModel::class.java].controller
+            compose.runOnIdle {returnedLock.success(requireNotNull(returnedLock.begin(LockAction.UNLOCK)))}
+            compose.onNodeWithText("Confirmer l’export").performScrollTo().performClick()
+            compose.awaitOrDump("nouvelle preuve après rotation") {
+                ShadowBiometricPrompt.getCurrentPrompt()?.let {it!==preRotationPrompt}==true
+            }
             compose.activityRule.scenario.moveToState(Lifecycle.State.CREATED)
             compose.runOnUiThread {ShadowBiometricPrompt.authenticateCurrentSessionSuccessfully()}
             assertEquals("Credential proof cannot copy while the activity is hidden",0,destination.writes)
             compose.activityRule.scenario.moveToState(Lifecycle.State.RESUMED)
             compose.awaitOrDump("copie après preuve fraîche et retour visible",30_000) {destination.writes==1 && output.length()>0}
-            assertFalse(lock.state.value.locked)
+            assertFalse(returnedLock.state.value.locked)
         } finally {output.delete()}
     }
     private var pendingRequest:org.robolectric.shadows.ShadowActivity.IntentForResult?=null
