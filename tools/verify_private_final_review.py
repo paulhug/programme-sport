@@ -1172,7 +1172,7 @@ D58_FIX = {'files': {'app-ui/src/androidTest/kotlin/com/programmesport/adaptive/
                                              'sha256': 'cce03fa5dc197304df1b2fd73973081f13f54595632302df245551277ecd58fc'},
            'tools/test_pedagogy_packaging_reserve.py': {'mode': '100644',
                                                         'sha256': '157a810fa89c759091f80de84d6f79d53cb5875d4e1f9afc7c934da3fce408b9'}},
- 'source': 'ee66501f3012bf7cec6a39a265714510f623083f'}
+ 'source': '22140924eeb3e281a5d5eb1a16f61664218a760c'}
 D57_CAPTURE_PATHS = frozenset({
     'docs/evidence/d57-readable/synthetic-jvm-d57-current-light.png',
     'docs/evidence/d57-readable/synthetic-jvm-d57-current-dark.png',
