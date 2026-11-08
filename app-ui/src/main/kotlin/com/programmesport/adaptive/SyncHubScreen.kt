@@ -29,6 +29,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.programmesport.*
 import com.programmesport.experience.health.ArchiveRead
+import com.programmesport.experience.health.BackfillChannel
 import com.programmesport.experience.health.HealthSources2027
 import com.programmesport.experience.health.HubAction
 import com.programmesport.experience.health.SourceKey
@@ -167,12 +168,19 @@ fun SyncHubScreen(
     }
     val resumeSync: () -> Unit = {
         scope.launchGuarded(vm, "la reprise des lectures") {
-            val resumeLegacy = withContext(Dispatchers.IO) {
+            val (resumeLegacy, samsungKnown) = withContext(Dispatchers.IO) {
                 val store = archiveOverride ?: com.programmesport.healtharchive.HealthDataFiles.open(context)
-                store.resumeHealthOpeningChoices()
+                val legacy = store.resumeHealthOpeningChoices()
+                val opening = healthOpeningFacts(store)
+                // Navigation owns local facts, including a choice just restored by
+                // this action; the display projection may still be loading.
+                val samsung = BackfillChannel.SAMSUNG_DIRECT in opening.channels || opening.samsungDirectActive ||
+                    store.importMilestones()[HealthImportSource.SAMSUNG_DIRECT].orEmpty().isNotEmpty() ||
+                    store.pendingImports(HealthImportSource.SAMSUNG_DIRECT).isNotEmpty()
+                legacy to samsung
             }
             syncRevision++
-            val samsung = syncFacts.result?.sourceFr?.contains("Samsung Health") == true && onOpenSamsungHealth != null
+            val samsung = samsungKnown && onOpenSamsungHealth != null
             // A first legacy opt-in keeps its existing explicit path. Resuming an
             // archive-only pause must not create a legacy Health Connect consent.
             val enableLegacy = resumeLegacy == true || (resumeLegacy == null && !samsung)
