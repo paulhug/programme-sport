@@ -29,6 +29,27 @@ import org.robolectric.shadows.ShadowBiometricPrompt
 class AmbitionDeclarationCreationApplicationJourneyTest {
     @get:Rule val compose = androidx.compose.ui.test.junit4.v2.createAndroidComposeRule<MainActivity>()
 
+    @Test fun creationKeepsThePhraseAndProposedPathAheadOfOptionalEvidenceAndSources() {
+        val vm = ViewModelProvider(compose.activity)[AppModel::class.java]
+        compose.awaitOrDump("product ready", 20_000) {
+            vm.state.value.loaded && compose.onAllNodesWithTag("nav-today").fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.openProductDestination("programs")
+        compose.onNodeWithTag("ambition-new").performScrollTo().performClick()
+        compose.onNodeWithTag("ambition-phrase").assertExists()
+        compose.onNodeWithTag("ambition-phrase").performScrollTo().performTextReplacement("Courir un marathon en 3 h 15")
+        compose.onNodeWithTag("ambition-confirm-understanding").performScrollTo().performClick()
+        compose.awaitOrDump("proposed path composed", 20_000) { !vm.ambitionAtelier.busy.value }
+        compose.onNodeWithTag("ambition-demand-source").assertDoesNotExist()
+        compose.onNodeWithTag("ambition-path-summary").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithTag("ambition-creation-details").performScrollTo().performClick()
+        compose.onNodeWithTag("ambition-declarations-toggle").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithTag("ambition-step-demands").performScrollTo().performClick()
+        compose.onNodeWithTag("ambition-demand-source").performScrollTo().assertIsDisplayed()
+        assertTrue(vm.state.value.goals.isEmpty())
+        assertNull(vm.ambitionAtelier.action.value)
+    }
+
     @Test fun theFirstDeclarationIsCreatedEditedDeletedUndoneThenExplicitlyChosenAndAdoptedWithoutAProfileGoal() {
         val vm = ViewModelProvider(compose.activity)[AppModel::class.java]
         val now = System.currentTimeMillis()
