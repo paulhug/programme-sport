@@ -140,6 +140,18 @@ class HealthHistorySelectionRefreshJourneyTest {
                 compose.onNodeWithTag("health-metric-chart").assertContentDescriptionEquals(knownGraph)
                 compose.onAllNodesWithTag("health-loading").assertCountEquals(0)
                 assertEquals("Known data must be usable while physical archive reads remain blocked",1L,release.count)
+                // A confirmed clear is not an ordinary refresh: no retained read may
+                // resurrect its health values, nights or activities on the next screen.
+                release.countDown()
+                compose.repositoryFixture {store.value.clear(true)}
+                compose.onNodeWithTag("health-back").performScrollTo().performClick()
+                compose.awaitOrDump("archive vidée sans ancienne vue conservée",30000) {
+                    compose.onAllNodesWithText("Pas encore de données Santé").fetchSemanticsNodes().isNotEmpty()
+                }
+                compose.onAllNodesWithTag("health-line-weight").assertCountEquals(0)
+                compose.onAllNodesWithTag("health-object-SLEEP").assertCountEquals(0)
+                compose.onAllNodesWithTag("health-object-ACTIVITY").assertCountEquals(0)
+                compose.onAllNodesWithTag("health-metric-chart").assertCountEquals(0)
             } finally {
                 release.countDown()
                 compose.runOnIdle {visible.value=false}
