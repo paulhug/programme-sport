@@ -15,6 +15,10 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
     val changes: kotlinx.coroutines.flow.StateFlow<Long> = mutableChanges
     private var dashboardProjectionPreview=false
     private val dashboardProjectionStore by lazy {HealthDashboardProjectionStore(db,::source,::corrections)}
+    private val mutablePresentationEpoch=kotlinx.coroutines.flow.MutableStateFlow(synchronized(gate) {dashboardProjectionStore.presentationEpoch()})
+    /** Destructive committed changes invalidate retained UI facts before ordinary refreshes. */
+    val presentationEpoch:kotlinx.coroutines.flow.StateFlow<Long> = mutablePresentationEpoch
+    fun projectionBounds():Pair<Instant,Instant>? = synchronized(gate) {dashboardProjectionStore.bounds()}
     /** A compact committed SQLCipher view; this getter never opens archive pages or heads. */
     fun dashboardProjection(from:java.time.LocalDate,through:java.time.LocalDate,zone:java.time.ZoneId):HealthDashboardProjection? =
         synchronized(gate) {dashboardProjectionStore.read(from,through,zone)}
@@ -145,14 +149,18 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
     private fun <T> tx(commit: Boolean = true, notifyReaders: Boolean = false, block: () -> T): T = synchronized(gate) {
         db.beginTransaction()
         try { block().also { if(commit) db.setTransactionSuccessful() } } finally { db.endTransaction() }
-            .also { if(commit && notifyReaders && !db.inTransaction()) mutableChanges.value += 1 }
+            .also { if(commit && !db.inTransaction()) {
+                mutablePresentationEpoch.value=dashboardProjectionStore.presentationEpoch()
+                if(notifyReaders)mutableChanges.value += 1
+            } }
     }
     private fun <T> importTx(stage: HealthImportStage,block: ()->T): T =
         try { tx(block=block) } catch(t: Throwable) { throw healthStorageFailure(t,stage) }
     /** Portable restore validation and merge use the same encrypted transaction as imports. */
     internal fun <T> portableTransaction(commit:Boolean,block:(SupportSQLiteDatabase)->T):T = tx(commit, notifyReaders=true) {
         val before=dashboardProjectionPreview;dashboardProjectionPreview=before || !commit
-        try {block(db)} finally {dashboardProjectionPreview=before}
+        try {block(db).also {if(commit)browseProjectionWrite {dashboardProjectionStore.invalidatePresentation()}}}
+        finally {dashboardProjectionPreview=before}
     }
     internal fun portablePage(id:String):ArchiveBatch = page(id)
     internal fun finishPortableRun(id:String) {
@@ -541,6 +549,8 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
                 }
                 if(commit) {
                     val admitted=head(k)
+                    if(old!=null && !old.deleted && admitted?.revision!=old.revision)
+                        browseProjectionWrite {dashboardProjectionStore.invalidatePresentation()}
                     if(admitted?.revision!=null) {
                         val selectedRaw=if(admitted.revision==revision)incoming else previous
                         val selected=selectedRaw?.let {withRevisionInfo(listOf(VersionedHealthRecord(admitted.revision,it))).single()}
@@ -561,7 +571,10 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
                 else {
                     db.execSQL("INSERT OR REPLACE INTO heads VALUES(?,?,1,?)",arrayOf<Any?>(k,old?.revision,deletion.sourceDeletedAt));deleted++
                 }
-                if(commit && head(k)?.deleted==true) browseProjectionWrite {dashboardProjectionStore.head(deletion.key,old?.revision,true)}
+                if(commit && head(k)?.deleted==true) browseProjectionWrite {
+                    if(old!=null && !old.deleted)dashboardProjectionStore.invalidatePresentation()
+                    dashboardProjectionStore.head(deletion.key,old?.revision,true)
+                }
             }
             r.tasks.single { it.id==taskId }.parent?.let { parent -> batch.upserts.forEach { child ->
                 db.execSQL("INSERT OR IGNORE INTO links VALUES(?,?,?)",arrayOf<Any?>(key(parent),key(child.key),"samsung-associated-v1"))
@@ -1116,6 +1129,7 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
             if(changed.isNotEmpty())browseProjectionWrite {
                 changed.forEach {dashboardProjectionStore.correction(it)}
                 dashboardProjectionStore.finish()
+                dashboardProjectionStore.invalidatePresentation()
             }
         }
     }
@@ -1142,6 +1156,7 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
     fun clear(userConfirmed: Boolean) = tx(notifyReaders=true) {
         require(userConfirmed)
         (listOfNotNull(if(hasCoverageIndex)"coverage_producers" else null) + listOf("browse_records","browse_pages","browse_pending","heads","revisions","links","chunks","pages","imports","pending_keys","derivations","settings")).forEach { db.execSQL("DELETE FROM $it") }
+        browseProjectionWrite {dashboardProjectionStore.clear()}
         setting("raw_bytes","0")
         fineSessions.keys.toList().forEach {it.close()};fineSessions.clear()
         correctionStampCache=null

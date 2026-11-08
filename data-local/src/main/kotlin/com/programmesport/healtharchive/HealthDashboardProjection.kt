@@ -15,7 +15,14 @@ data class HealthDashboardProjection(
     val intervalObservations:List<HealthDashboardValue> = emptyList(),
     val exclusions:HealthExclusionCounts = HealthExclusionCounts(emptyList(),false,HealthObservationScope.SCALAR_HEADERS),
     val exclusionsByDay:Map<LocalDate,HealthExclusionCounts> = emptyMap(),
+    val timeIssues:List<HealthDashboardTimeIssue> = emptyList(),
 ) { override fun toString()="HealthDashboardProjection(REDACTED)" }
+
+/** Existing time-audit refusals, scoped to their actual source and parent interval. */
+data class HealthDashboardTimeIssue(val recordType:String,val sourceKey:String,val revision:String,
+    val from:Instant,val until:Instant,val issues:Set<String>) {
+    override fun toString()="HealthDashboardTimeIssue(REDACTED)"
+}
 
 /** Source-derived event facts. Detailed phases, GPS and sample arrays are never copied here. */
 data class HealthDashboardEvent(
@@ -31,10 +38,12 @@ internal data class HealthDashboardDayProjection(
     val values:List<HealthDashboardValue>,val descriptors:List<HealthMetricDescriptor>,
     val days:List<HealthMetricDayAggregate>,val events:List<HealthDashboardEvent>,val complete:Boolean=true,
     val intervalObservations:List<HealthDashboardValue> = emptyList(),
+    val timeIssues:List<HealthDashboardTimeIssue> = emptyList(),
 )
 internal data class HealthDashboardRecordProjection(val record:VersionedHealthRecord,
     val values:List<HealthDashboardValue>,val descriptors:List<HealthMetricDescriptor>,
-    val days:List<HealthMetricDayAggregate>,val complete:Boolean=true)
+    val days:List<HealthMetricDayAggregate>,val complete:Boolean=true,
+    val timeIssues:List<HealthDashboardTimeIssue> = emptyList())
 
 /** Explicit wire types retain original witnesses and evidence; no reflection or UI object is persisted. */
 internal object HealthDashboardProjectionCodec {
@@ -95,21 +104,26 @@ internal object HealthDashboardProjectionCodec {
             distance?.let(::BigDecimal),calories?.let(::BigDecimal),sources,observations,conflicts,personal,revision,identity?.restore(),
             sleepSeconds?.let(::BigDecimal),sleepSource,score?.let(::BigDecimal),sleep?.restore())
     }
+    @Serializable private data class TimeIssue(val recordType:String,val sourceKey:String,val revision:String,
+        val from:String,val until:String,val issues:Set<String>) {
+        constructor(v:HealthDashboardTimeIssue):this(v.recordType,v.sourceKey,v.revision,v.from.toString(),v.until.toString(),v.issues)
+        fun restore()=HealthDashboardTimeIssue(recordType,sourceKey,revision,Instant.parse(from),Instant.parse(until),issues)
+    }
     @Serializable private data class SavedDay(val values:List<Value>,val descriptors:List<Descriptor>,val days:List<Day>,
-        val events:List<Event>,val complete:Boolean,val intervals:List<Value>)
+        val events:List<Event>,val complete:Boolean,val intervals:List<Value>,val timeIssues:List<TimeIssue>)
     @Serializable private data class SavedRecord(val revision:String,val raw:RawHealthRecord,val problem:String?,val current:Boolean?,val revised:Boolean?,
-        val values:List<Value>,val descriptors:List<Descriptor>,val days:List<Day>,val complete:Boolean)
-    fun day(value:HealthDashboardDayProjection):String=json.encodeToString(SavedDay(value.values.map(::Value),value.descriptors.map(::Descriptor),value.days.map(::Day),value.events.map(::Event),value.complete,value.intervalObservations.map(::Value)))
+        val values:List<Value>,val descriptors:List<Descriptor>,val days:List<Day>,val complete:Boolean,val timeIssues:List<TimeIssue>)
+    fun day(value:HealthDashboardDayProjection):String=json.encodeToString(SavedDay(value.values.map(::Value),value.descriptors.map(::Descriptor),value.days.map(::Day),value.events.map(::Event),value.complete,value.intervalObservations.map(::Value),value.timeIssues.map(::TimeIssue)))
     fun day(text:String):HealthDashboardDayProjection=json.decodeFromString<SavedDay>(text).let {d->
-        HealthDashboardDayProjection(d.values.map {it.restore()},d.descriptors.map {it.restore()},d.days.map {it.restore()},d.events.map {it.restore()},d.complete,d.intervals.map {it.restore()})
+        HealthDashboardDayProjection(d.values.map {it.restore()},d.descriptors.map {it.restore()},d.days.map {it.restore()},d.events.map {it.restore()},d.complete,d.intervals.map {it.restore()},d.timeIssues.map {it.restore()})
     }
     fun record(value:HealthDashboardRecordProjection):String {
         val r=value.record
         return json.encodeToString(SavedRecord(r.revision,r.raw,r.navigationIssue,r.revisionInfo?.current,r.revisionInfo?.providerRevised,
-            value.values.map(::Value),value.descriptors.map(::Descriptor),value.days.map(::Day),value.complete))
+            value.values.map(::Value),value.descriptors.map(::Descriptor),value.days.map(::Day),value.complete,value.timeIssues.map(::TimeIssue)))
     }
     fun record(text:String):HealthDashboardRecordProjection=json.decodeFromString<SavedRecord>(text).let {r->
         HealthDashboardRecordProjection(VersionedHealthRecord(r.revision,r.raw,navigationSummary=true,navigationIssue=r.problem,
-            revisionInfo=r.current?.let {HealthRevisionInfo(it,r.revised)}),r.values.map {it.restore()},r.descriptors.map {it.restore()},r.days.map {it.restore()},r.complete)
+            revisionInfo=r.current?.let {HealthRevisionInfo(it,r.revised)}),r.values.map {it.restore()},r.descriptors.map {it.restore()},r.days.map {it.restore()},r.complete,r.timeIssues.map {it.restore()})
     }
 }

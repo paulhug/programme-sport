@@ -113,9 +113,14 @@ class HealthPlatformStoreTest {
             HealthFactFixture.put(d.data,listOf(old))
             val before=readDashboard(d.data,day,day,zone)
             assertEquals(listOf("71"),before.values.map {it.value.toPlainString()})
+            val oldEpoch=d.data.presentationEpoch.value
             d.data.clear(userConfirmed=true) // Only this explicitly synthetic fixture is cleared.
+            val clearEpoch=d.data.presentationEpoch.value
+            assertTrue(clearEpoch>oldEpoch)
+            assertNull(d.data.projectionBounds())
             d.helper.close()
             val reopened=HealthDataStore(d.helper.writableDatabase)
+            assertEquals(clearEpoch,reopened.presentationEpoch.value)
             val empty=readDashboard(reopened,day,day,zone)
             assertFalse(empty.limited)
             assertTrue("Confirmed clear must also remove persisted derived values",empty.values.isEmpty())
@@ -143,8 +148,9 @@ class HealthPlatformStoreTest {
             val issues=HealthTimeAudit.inspect(raw).issues
             assertTrue(issues.contains("SESSION_OUTSIDE_SOURCE_INTERVAL"))
             assertEquals(issues,HealthTimeAudit.inspect(HealthBrowseProjection.compact(raw)).issues)
-            HealthFactFixture.put(d.data,listOf(raw))
-            val stored=d.data.current(t,t.plusSeconds(86400)).records.single()
+            val healthy=HealthFactFixture.record(id="healthy-weight",a=t,b=t,v=70,type="WeightRecord")
+            HealthFactFixture.put(d.data,listOf(raw,healthy))
+            val stored=d.data.current(t,t.plusSeconds(86400)).records.single {it.raw.key==raw.key}
             val points=HealthEpisodes.points(stored).filter {it.metric=="heart_rate"}
             assertEquals(1,points.size)
             assertEquals(day,points.single().start.atZone(zone).toLocalDate()) // Same day: grouping cannot hide it.
@@ -153,6 +159,13 @@ class HealthPlatformStoreTest {
             assertTrue("The existing reader must refuse these contradictory clocks",existing.limited)
             val projection=requireNotNull(d.data.dashboardProjection(day,day,zone))
             assertTrue("Persisted graphs must keep the existing time refusal",projection.days.none {it.latest.metric=="heart_rate"})
+            assertTrue("Known local heads are covered even when one source clock is contradictory",projection.complete)
+            assertEquals(listOf("70"),projection.values.filter {it.metric=="weight"}.map {it.value.toPlainString()})
+            val refusal=projection.timeIssues.single()
+            assertEquals(raw.key.type,refusal.recordType)
+            assertEquals(HealthMetricExplorer.sourceKey(raw),refusal.sourceKey)
+            assertEquals(t,refusal.from);assertEquals(t.plusSeconds(3600),refusal.until)
+            assertEquals(issues,refusal.issues)
             assertEquals(raw,d.data.source(stored.revision)!!.raw)
         }
     }
@@ -178,6 +191,40 @@ class HealthPlatformStoreTest {
             assertEquals(stored.revision,descriptor.revision)
             assertEquals(t.plusSeconds(30),descriptor.at)
             assertEquals(raw,reopened.source(stored.revision)!!.raw)
+        }
+    }
+    @Test fun aRolledBackClearKeepsItsFactsAndDoesNotPublishAPresentationEpoch() = runBlocking {
+        HealthFactDatabase().use {d ->
+            val zone=ZoneId.of("UTC");val day=t.atZone(zone).toLocalDate()
+            HealthFactFixture.put(d.data,listOf(HealthFactFixture.record(a=t,b=t,v=71,type="WeightRecord")))
+            val before=readDashboard(d.data,day,day,zone)
+            val epoch=d.data.presentationEpoch.value
+            val generation=d.data.dashboardProjectionGeneration()
+            d.db.execSQL("CREATE TRIGGER refuse_clear_receipt BEFORE INSERT ON settings WHEN NEW.name='raw_bytes' BEGIN SELECT RAISE(ABORT,'SYNTHETIC_CLEAR_NOT_COMMITTED'); END")
+            try {
+                try {d.data.clear(true);fail("The synthetic failure must roll back the whole clear")}
+                catch(failure:RuntimeException) {assertTrue(failure.toString(),failure.toString().contains("SYNTHETIC_CLEAR_NOT_COMMITTED"))}
+                assertEquals(epoch,d.data.presentationEpoch.value)
+                assertEquals(generation,d.data.dashboardProjectionGeneration())
+                assertEquals(before.values,readDashboard(d.data,day,day,zone).values)
+            } finally {d.db.execSQL("DROP TRIGGER refuse_clear_receipt")}
+        }
+    }
+    @Test fun projectionBoundsUseExactIndexedSourceInstantsWithoutAnArchiveScan() {
+        HealthFactDatabase().use {d ->
+            val early=t.plusNanos(100_000_000);val late=t.plusNanos(900_000_000)
+            HealthFactFixture.put(d.data,listOf(
+                HealthFactFixture.record(id="late",a=late,b=late,type="WeightRecord"),
+                HealthFactFixture.record(id="early",a=early,b=early,type="WeightRecord")))
+            var archiveReads=0
+            val measured=object:SupportSQLiteDatabase by d.db {
+                override fun query(query:SupportSQLiteQuery):Cursor {
+                    if(Regex("""\b(heads|revisions|chunks|browse_records)\b""").containsMatchIn(query.sql))archiveReads++
+                    return d.db.query(query)
+                }
+            }
+            assertEquals(early to late,HealthDataStore(measured).projectionBounds())
+            assertEquals(0,archiveReads)
         }
     }
     @Test fun importedUpdatesAndPersonalCorrectionsRebuildOnlyTheirKnownDay() {

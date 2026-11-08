@@ -13,7 +13,7 @@ import kotlinx.serialization.json.*
 internal class HealthDashboardProjectionStore(private val db:SupportSQLiteDatabase,
     private val source:(String)->VersionedHealthRecord?,private val corrections:()->HealthCorrections) {
     companion object {
-        val RULE="health-home-days-1/${HealthBrowseProjection.VERSION}/${HealthDashboard.VERSION}/${HealthEpisodes.VERSION}/${HealthTimeAudit.VERSION}/${com.programmesport.healtharchive.presentation.TrustedHealthDisplay.VERSION}/${EventIdentityResolver.VERSION}/${HealthSleepSummaries.FIELD}/received-intervals-1"
+        val RULE="health-home-days-2/${HealthBrowseProjection.VERSION}/${HealthDashboard.VERSION}/${HealthEpisodes.VERSION}/${HealthTimeAudit.VERSION}/${com.programmesport.healtharchive.presentation.TrustedHealthDisplay.VERSION}/${EventIdentityResolver.VERSION}/${HealthSleepSummaries.FIELD}/received-intervals-1"
         private const val MAX_PLAIN=12*1024*1024
         private const val MAX_ENCODED=768*1024
     }
@@ -23,19 +23,26 @@ internal class HealthDashboardProjectionStore(private val db:SupportSQLiteDataba
     private fun exists()=sql("SELECT 1 FROM sqlite_master WHERE type='table' AND name='health_home_zones'").use {it.moveToFirst()}
     private fun zones()=sql("SELECT zone FROM health_home_zones WHERE rule=?",RULE).use {c->buildList {while(c.moveToNext())add(c.getString(0))}}
     fun ensure() {
-        if(exists()) {register(ZoneId.systemDefault());return}
+        if(exists()) {
+            db.execSQL("CREATE INDEX IF NOT EXISTS health_home_records_end ON health_home_records(active,endSecond,startSecond)")
+            db.execSQL("INSERT OR IGNORE INTO health_home_meta VALUES(0,0)")
+            db.execSQL("INSERT OR IGNORE INTO health_home_meta VALUES(1,0)")
+            register(ZoneId.systemDefault());return
+        }
         listOf(
             "CREATE TABLE IF NOT EXISTS health_home_zones(zone TEXT PRIMARY KEY NOT NULL,rule TEXT NOT NULL)",
             "CREATE TABLE IF NOT EXISTS health_home_meta(id INTEGER PRIMARY KEY NOT NULL,generation INTEGER NOT NULL)",
             "CREATE TABLE IF NOT EXISTS health_home_records(recordKey TEXT PRIMARY KEY NOT NULL,revision TEXT,active INTEGER NOT NULL,startSecond INTEGER NOT NULL,endSecond INTEGER NOT NULL,anchor TEXT NOT NULL,startInstant TEXT NOT NULL,endInstant TEXT NOT NULL)",
             "CREATE INDEX IF NOT EXISTS health_home_records_time ON health_home_records(active,startSecond,endSecond)",
             "CREATE INDEX IF NOT EXISTS health_home_records_anchor ON health_home_records(anchor)",
+            "CREATE INDEX IF NOT EXISTS health_home_records_end ON health_home_records(active,endSecond,startSecond)",
             "CREATE TABLE IF NOT EXISTS health_home_contributions(recordKey TEXT NOT NULL,zone TEXT NOT NULL,rule TEXT NOT NULL,payload BLOB NOT NULL,PRIMARY KEY(recordKey,zone))",
             "CREATE TABLE IF NOT EXISTS health_home_pending(recordKey TEXT NOT NULL,zone TEXT NOT NULL,PRIMARY KEY(recordKey,zone))",
             "CREATE INDEX IF NOT EXISTS health_home_pending_zone ON health_home_pending(zone,recordKey)",
             "CREATE TABLE IF NOT EXISTS health_home_days(zone TEXT NOT NULL,day TEXT NOT NULL,rule TEXT NOT NULL,generation INTEGER NOT NULL,payload BLOB NOT NULL,PRIMARY KEY(zone,day))",
         ).forEach(db::execSQL)
         db.execSQL("INSERT OR IGNORE INTO health_home_meta VALUES(0,0)")
+        db.execSQL("INSERT OR IGNORE INTO health_home_meta VALUES(1,0)")
         register(ZoneId.systemDefault())
     }
     fun register(zone:ZoneId) {
@@ -125,12 +132,40 @@ internal class HealthDashboardProjectionStore(private val db:SupportSQLiteDataba
             val eventRecords=records.map {it.record}.filter {it.raw.key.type in HealthBrowseProjection.eventTypes}
             val episodes=HealthEpisodes.build(eventRecords,zone=zone,corrections=decisions).filter {it.kind!=HealthEpisodeKind.UNASSIGNED}
             val events=episodes.map {e->event(e,headers)}
-            return HealthDashboardDayProjection(values,descriptors,aggregates,events,records.all {it.complete},headers.filter {it.metric in HealthIntervalTotals.metrics})
+            return HealthDashboardDayProjection(values,descriptors,aggregates,events,records.all {it.complete},headers.filter {it.metric in HealthIntervalTotals.metrics},records.flatMap {it.timeIssues}.distinctBy {it.revision})
     }
     private fun refusedDay(failure:RuntimeException):HealthDashboardDayProjection {
         if(failure is java.util.concurrent.CancellationException)throw failure
         if(failure.message!=null && failure.message?.startsWith("HEALTH_")!=true && failure.message?.startsWith("EVENT_")!=true)throw failure
         return HealthDashboardDayProjection(emptyList(),emptyList(),emptyList(),emptyList(),complete=false)
+    }
+    fun presentationEpoch():Long {
+        if(!exists())return 0L
+        return sql("SELECT generation FROM health_home_meta WHERE id=1").use {if(it.moveToFirst())it.getLong(0) else 0L}
+    }
+    fun invalidatePresentation() {
+        ensure()
+        db.execSQL("UPDATE health_home_meta SET generation=? WHERE id=1",arrayOf<Any?>(Math.addExact(presentationEpoch(),1L)))
+    }
+    fun clear() {
+        val next=Math.addExact(generation() ?: 0L,1L)
+        val nextPresentation=Math.addExact(presentationEpoch(),1L)
+        ensure()
+        listOf("health_home_contributions","health_home_records","health_home_pending","health_home_days","health_home_zones","health_home_meta")
+            .forEach {db.execSQL("DELETE FROM $it")}
+        db.execSQL("INSERT INTO health_home_meta VALUES(0,?)",arrayOf<Any?>(next))
+        db.execSQL("INSERT INTO health_home_meta VALUES(1,?)",arrayOf<Any?>(nextPresentation))
+        dirty.clear()
+    }
+    fun bounds():Pair<Instant,Instant>? {
+        if(!exists() || sql("SELECT 1 FROM health_home_pending LIMIT 1").use {it.moveToFirst()})return null
+        // Numeric-second indexes locate the extremes. Preserve fractional instants among
+        // tied seconds instead of treating differently formatted ISO strings as ordered.
+        val first=sql("SELECT startInstant FROM health_home_records WHERE active=1 AND startSecond=(SELECT MIN(startSecond) FROM health_home_records WHERE active=1)").use {c->
+            var value:Instant?=null;while(c.moveToNext()) {val at=Instant.parse(c.getString(0));if(value==null || at<value)value=at};value}
+        val last=sql("SELECT endInstant FROM health_home_records WHERE active=1 AND endSecond=(SELECT MAX(endSecond) FROM health_home_records WHERE active=1)").use {c->
+            var value:Instant?=null;while(c.moveToNext()) {val at=Instant.parse(c.getString(0));if(value==null || at>value)value=at};value}
+        return if(first==null || last==null)null else first to last
     }
     fun generation():Long? {
         if(!exists())return null
@@ -152,12 +187,20 @@ internal class HealthDashboardProjectionStore(private val db:SupportSQLiteDataba
             observations.filter {it.personalDecision!=HealthPointDecision.EXCLUDED},days.flatMap {it.descriptors}.groupBy {it.key}.map {(_,v)->v.maxBy {it.at}},
             days.flatMap {it.days},days.flatMap {it.events}.distinctBy {it.id}.sortedByDescending {it.start},
             days.flatMap {it.intervalObservations}.distinctBy {it.id},HealthExclusionCounts.from(observations,complete,HealthObservationScope.SCALAR_HEADERS),
-            observations.groupBy {it.at.atZone(zone).toLocalDate()}.mapValues {(_,v)->HealthExclusionCounts.from(v,complete,HealthObservationScope.SCALAR_HEADERS)})
+            observations.groupBy {it.at.atZone(zone).toLocalDate()}.mapValues {(_,v)->HealthExclusionCounts.from(v,complete,HealthObservationScope.SCALAR_HEADERS)},
+            days.flatMap {it.timeIssues}.distinctBy {it.revision})
     }
     private fun fold(record:VersionedHealthRecord,zone:ZoneId,decisions:HealthCorrections):HealthDashboardRecordProjection {
         val raw=record.raw
         if(raw.key.type !in HealthBrowseProjection.summaryTypes)return HealthDashboardRecordProjection(
             record.copy(raw=raw.copy(fields=JsonObject(emptyMap())),navigationSummary=true),emptyList(),emptyList(),emptyList())
+        val audit=HealthTimeAudit.inspect(raw)
+        if(!audit.coherent) {
+            val compact=HealthBrowseProjection.compact(raw)
+            return HealthDashboardRecordProjection(record.copy(raw=compact,navigationSummary=true),emptyList(),emptyList(),emptyList(),
+                timeIssues=listOf(HealthDashboardTimeIssue(raw.key.type,HealthMetricExplorer.sourceKey(raw),record.revision,
+                    Instant.parse(raw.time.start),Instant.parse(raw.time.end ?: raw.time.start),audit.issues)))
+        }
         val headers=HealthDashboard.values(record,decisions,includeExcluded=true)
         val accumulators=linkedMapOf<Pair<LocalDate,HealthSeriesId>,HealthMetricDayAccumulator>()
         val seen=hashSetOf<String>()
