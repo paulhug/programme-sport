@@ -7,6 +7,12 @@ from pathlib import Path
 import re
 
 SIGN_IF = "${{ success() && needs.preflight.result == 'success' && needs.lint.result == 'success' && needs.tests.result == 'success' && needs.preflight.outputs.validation_only == 'false' && needs.preflight.outputs.publish_release == 'false' && needs.preflight.outputs.diagnostic == 'none' }}"
+NORMAL_IF = "inputs.upgrade_smoke == '' && !(github.event_name == 'push' && contains(github.event.head_commit.message, '[d56-avd-smoke]'))"
+SMOKE_IF = "${{ (github.event_name == 'workflow_dispatch' && inputs.upgrade_smoke != '') || (github.event_name == 'push' && github.ref == 'refs/heads/codex/convergence-experience-20261102' && contains(github.event.head_commit.message, '[d56-avd-smoke]')) }}"
+PUSH_PATHS = ('docs/evidence/private-final/claude-review.json', '.github/workflows/build-preview.yml',
+              'tools/check_preview_pipeline.py', 'tools/test_ci_preview_pipeline.py',
+              'tools/native-durability/preview_upgrade_smoke.py', 'tools/native-durability/test_preview_upgrade_smoke.py',
+              'tools/native-durability/preview_push_smoke.py', 'tools/native-durability/test_preview_push_smoke.py')
 MODULE_TASKS = (':domain-model:test', ':engine-core:test', ':content:test',
                 ':experience-2027:test', ':exercise-visual-2027:test', ':editorial-2027:test',
                 ':connectors:testDebugUnitTest', ':data-local:testDebugUnitTest', ':app-ui:testDebugUnitTest')
@@ -29,22 +35,30 @@ def inspect(text):
     if errors:
         return errors
     smoke = j['upgrade-smoke']
-    require("    if: ${{ inputs.upgrade_smoke == '' }}" in j['preflight'], 'smoke-excludes-normal-preflight')
-    require("always() && inputs.upgrade_smoke == ''" in j['summary'], 'smoke-excludes-normal-summary')
-    require("github.event_name == 'workflow_dispatch' && inputs.upgrade_smoke != ''" in smoke, 'smoke-explicit-dispatch')
+    require("    if: ${{ " + NORMAL_IF + " }}\n" in j['preflight'], 'smoke-excludes-normal-preflight')
+    require("    if: ${{ always() && " + NORMAL_IF + " }}\n" in j['summary'], 'smoke-excludes-normal-summary')
+    require("    if: " + SMOKE_IF + "\n" in smoke, 'smoke-explicit-dispatch')
     require('actions: read' in smoke and 'contents: read' in smoke and ': write' not in smoke, 'smoke-read-only')
     require('gradlew' not in smoke and 'secrets.' not in smoke and 'needs:' not in smoke, 'smoke-no-build-sign-or-full')
     for proof in ('ref: ${{ github.sha }}', 'fetch-depth: 0', 'fetch-tags: true', 'persist-credentials: false',
                   'tools/verify_ci_checkout.py --expected-sha "$GITHUB_SHA"', 'tools/check_repository.py --history',
-                  'tools/check_ci_supply_chain.py', 'UPGRADE_SMOKE: ${{ inputs.upgrade_smoke }}',
+                  'tools/check_ci_supply_chain.py', 'UPGRADE_SMOKE: ${{ steps.push-request.outputs.request || inputs.upgrade_smoke }}',
                   'python3 tools/native-durability/preview_upgrade_smoke.py'):
         require(proof in smoke, 'smoke-missing:' + proof)
+    for proof in ("        id: push-request\n        if: github.event_name == 'push'\n        run: python3 tools/native-durability/preview_push_smoke.py",
+                  'SOURCE_REF: ${{ steps.push-request.outputs.source || inputs.source_ref }}',
+                  "PUBLISH_RELEASE: ${{ github.event_name == 'push' && 'false' || inputs.publish_release }}",
+                  "VALIDATION_ONLY: ${{ github.event_name == 'push' && 'true' || inputs.validation_only }}",
+                  "DIAGNOSTIC: ${{ github.event_name == 'push' && 'none' || inputs.diagnostic }}"):
+        require(proof in smoke, 'smoke-push-guard:' + proof)
+    require(smoke.find('run: python3 tools/native-durability/preview_push_smoke.py') < smoke.find('sdkmanager'), 'smoke-push-before-sdk')
+    require('${{ github.event.head_commit.message }}' not in smoke, 'smoke-no-message-shell-interpolation')
     head = text.split('\njobs:\n')[0]
     require('secrets.' not in head and 'SPORT_PREVIEW_' not in head, 'global-signing-secret')
     push = re.search(r'(?ms)^  push:\n(.*?)(?=^  \w|\Z)', head)
     require(push is not None and push[1] ==
             "    branches: ['codex/convergence-experience-20261102']\n"
-            "    paths: ['docs/evidence/private-final/claude-review.json']\n", 'single-d56-receipt-push')
+            '    paths:\n' + ''.join("      - '" + path + "'\n" for path in PUSH_PATHS), 'bounded-d56-receipt-or-avd-push')
     require('  workflow_dispatch:\n' in head, 'explicit-dispatch-preserved')
     request = re.search(r'(?ms)^      - name: Normaliser la demande explicite de Preview de recette\n(.*?)(?=^      - |\Z)', j['preflight'])
     request_body = request[1] if request else ''

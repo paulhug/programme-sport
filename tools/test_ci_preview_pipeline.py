@@ -7,7 +7,7 @@ import tempfile
 import textwrap
 import unittest
 from unittest.mock import patch
-from check_preview_pipeline import inspect, jobs, SIGN_IF, MODULE_TASKS
+from check_preview_pipeline import inspect, jobs, SIGN_IF, MODULE_TASKS, NORMAL_IF, SMOKE_IF
 from preview_test_receipt import validate, export_report, MODULES
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -22,7 +22,7 @@ class PreviewPipelineTests(unittest.TestCase):
         self.assertTrue(inspect(self.text.replace(old, new)))
 
     def test_upgrade_smoke_cannot_enter_build_or_write_scope(self):
-        self.reject("if: ${{ inputs.upgrade_smoke == '' }}", "if: ${{ always() }}")
+        self.reject("if: ${{ " + NORMAL_IF + " }}", "if: ${{ always() }}")
         self.reject('      actions: read', '      actions: write')
         self.reject('run: python3 tools/native-durability/preview_upgrade_smoke.py',
                     'run: ./gradlew :app-ui:assemblePreview')
@@ -33,13 +33,28 @@ class PreviewPipelineTests(unittest.TestCase):
     def test_push_is_bound_to_one_branch_one_receipt_and_an_explicit_marker(self):
         for old, new in (
             ("branches: ['codex/convergence-experience-20261102']", "branches: ['main']"),
-            ("paths: ['docs/evidence/private-final/claude-review.json']", "paths: ['docs/**']"),
+            ("      - 'docs/evidence/private-final/claude-review.json'", "      - 'docs/**'"),
             ("*'[d56-preview-acceptance]'*) ;;", "*) ;;"),
             ('source_ref="$GITHUB_SHA"', 'source_ref=main'),
             ('sdk_blob=cc5663cca21cae8b2acf1f0558b98d3bb574bbb8', 'sdk_blob=unverified'),
             ("validation_only=false", "validation_only=true"),
             ("publish_release=false", "publish_release=true"),
             ("github.event_name == 'workflow_dispatch' &&", "true &&"),
+        ):
+            with self.subTest(old=old):
+                self.reject(old, new)
+
+    def test_push_smoke_cannot_bypass_parser_scope_or_reach_producers(self):
+        for old, new in (
+            (NORMAL_IF, "inputs.upgrade_smoke == ''"),
+            (SMOKE_IF, "${{ always() }}"),
+            ('run: python3 tools/native-durability/preview_push_smoke.py', 'run: echo unvalidated'),
+            ('SOURCE_REF: ${{ steps.push-request.outputs.source || inputs.source_ref }}', 'SOURCE_REF: ${{ github.sha }}'),
+            ('UPGRADE_SMOKE: ${{ steps.push-request.outputs.request || inputs.upgrade_smoke }}', 'UPGRADE_SMOKE: ${{ github.event.head_commit.message }}'),
+            ("PUBLISH_RELEASE: ${{ github.event_name == 'push' && 'false' || inputs.publish_release }}", 'PUBLISH_RELEASE: true'),
+            ("VALIDATION_ONLY: ${{ github.event_name == 'push' && 'true' || inputs.validation_only }}", 'VALIDATION_ONLY: false'),
+            ("DIAGNOSTIC: ${{ github.event_name == 'push' && 'none' || inputs.diagnostic }}", 'DIAGNOSTIC: coach'),
+            ("      - 'tools/native-durability/preview_push_smoke.py'", "      - 'tools/**'"),
         ):
             with self.subTest(old=old):
                 self.reject(old, new)

@@ -55,6 +55,28 @@ def attempt_phase(report, name, action, capture, save, *, ui_errors=(UiPhaseFail
 
 
 
+
+OUTDOOR_PERMISSIONS = ('android.permission.ACCESS_COARSE_LOCATION',
+                       'android.permission.ACCESS_FINE_LOCATION',
+                       'android.permission.POST_NOTIFICATIONS')
+
+
+def prepare_outdoor_permissions(device, serial):
+    """Only the fresh, hash-checked Outdoor CI fixture may receive these grants."""
+    expected = {'GITHUB_ACTIONS': 'true', 'GITHUB_REPOSITORY': 'paulhug/programme-sport',
+                'PUBLISH_RELEASE': 'false', 'VALIDATION_ONLY': 'true', 'DIAGNOSTIC': 'none'}
+    if serial != 'emulator-5584' or any(os.environ.get(key) != value for key, value in expected.items()):
+        raise ValueError('Outdoor permissions require the owned validation CI serial')
+    if device('shell', 'getprop', 'ro.kernel.qemu').strip() != '1':
+        raise ValueError('Outdoor permission grants prohibit phones')
+    names = [line.strip() for line in device('emu', 'avd', 'name').splitlines() if line.strip() not in ('', 'OK')]
+    if names != ['preview-outdoor']:
+        raise ValueError('Outdoor permission grants require the dedicated profile')
+    for permission in OUTDOOR_PERMISSIONS:
+        device('shell', 'pm', 'grant', PACKAGE, permission)
+    return list(OUTDOOR_PERMISSIONS)
+
+
 def candidate_has_d60(source, call):
     if not re.fullmatch(r'[0-9a-f]{40}', source):
         raise ValueError('exact candidate source required for D60 admission')
@@ -426,6 +448,8 @@ def main():
             report['phase_results']['d60'] = {**report['d60'], 'blocking': False}
             save()
         fresh_candidate('preview-outdoor', 5584)
+        report['outdoor_fixture'] = {'permissions_granted': prepare_outdoor_permissions(device, adb[-1]), 'gps_fixes': []}
+        save()
         phase('outdoor_open', launch)
         from preview_outdoor_ui import PreviewOutdoorUi
         outdoor = PreviewOutdoorUi(device, call, 'preview-outdoor', package=PACKAGE,

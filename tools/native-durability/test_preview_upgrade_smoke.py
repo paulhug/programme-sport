@@ -145,11 +145,56 @@ class UpgradeRequestTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             module.candidate_has_d60('HEAD', exists)
 
+    def test_outdoor_fixture_permissions_refuse_phone_other_profile_and_other_serial(self):
+        environment = dict(GITHUB_ACTIONS='true', GITHUB_REPOSITORY='paulhug/programme-sport',
+                           PUBLISH_RELEASE='false', VALIDATION_ONLY='true', DIAGNOSTIC='none')
+        for qemu, avd, serial in [('0', 'preview-outdoor', 'emulator-5584'),
+                                  ('1', 'preview-upgrade', 'emulator-5584'),
+                                  ('1', 'preview-first-consent', 'emulator-5584'),
+                                  ('1', 'preview-assistant', 'emulator-5584'),
+                                  ('1', 'preview-outdoor', 'emulator-5582')]:
+            commands = []
+            def device(*args):
+                commands.append(args)
+                if args == ('shell', 'getprop', 'ro.kernel.qemu'):
+                    return qemu
+                if args == ('emu', 'avd', 'name'):
+                    return avd + '\nOK\n'
+                raise AssertionError('No grant is permitted on a refused fixture')
+            with self.subTest(qemu=qemu, avd=avd, serial=serial), patch.dict(module.os.environ, environment), self.assertRaises(ValueError):
+                module.prepare_outdoor_permissions(device, serial)
+            self.assertFalse(any('grant' in command for command in commands))
+
+    def test_outdoor_fixture_grants_exactly_coarse_fine_notifications_after_admission(self):
+        commands = []
+        def device(*args):
+            commands.append(args)
+            if args == ('shell', 'getprop', 'ro.kernel.qemu'):
+                return '1'
+            if args == ('emu', 'avd', 'name'):
+                return 'preview-outdoor\nOK\n'
+            return ''
+        environment = dict(GITHUB_ACTIONS='true', GITHUB_REPOSITORY='paulhug/programme-sport',
+                           PUBLISH_RELEASE='false', VALIDATION_ONLY='true', DIAGNOSTIC='none')
+        with patch.dict(module.os.environ, environment):
+            granted = module.prepare_outdoor_permissions(device, 'emulator-5584')
+        expected = ['android.permission.ACCESS_COARSE_LOCATION', 'android.permission.ACCESS_FINE_LOCATION', 'android.permission.POST_NOTIFICATIONS']
+        self.assertEqual(expected, granted)
+        self.assertEqual([('shell', 'getprop', 'ro.kernel.qemu'), ('emu', 'avd', 'name')] +
+                         [('shell', 'pm', 'grant', module.PACKAGE, permission) for permission in expected], commands)
+        commands.clear()
+        with patch.dict(module.os.environ, {**environment, 'GITHUB_ACTIONS': 'false'}), self.assertRaises(ValueError):
+            module.prepare_outdoor_permissions(device, 'emulator-5584')
+        self.assertEqual([], commands)
+
     def test_smoke_graph_excludes_all_normal_producer_jobs(self):
         workflow = Path(__file__).resolve().parents[2] / '.github/workflows/build-preview.yml'
         text = workflow.read_text()
-        self.assertIn("preflight:\n    if: ${{ inputs.upgrade_smoke == '' }}", text)
-        self.assertIn("always() && inputs.upgrade_smoke == ''", text)
+        normal = "inputs.upgrade_smoke == '' && !(github.event_name == 'push' && contains(github.event.head_commit.message, '[d56-avd-smoke]'))"
+        self.assertIn("preflight:\n    if: ${{ " + normal + " }}", text)
+        self.assertIn("always() && " + normal, text)
+        self.assertIn("needs.preflight.result == 'success'", text)
+        self.assertIn("needs: [preflight, lint, tests]", text)
         smoke = text.split('\n  upgrade-smoke:', 1)[1]
         self.assertNotIn('gradlew', smoke)
         self.assertNotIn('secrets.', smoke)
