@@ -326,4 +326,195 @@ class HealthManualDurableImportTest {
             assertTrue(f.records().all {it.raw.fields.containsKey("beatsPerMinute")})
         }
     }
+
+    /** Rebuild the PRE-optimization 28-day descriptor envelope, not begin()'s new fast path. */
+    private fun legacyEightYearRun(data:HealthDataStore):Pair<HealthConnectImportChoice,HealthImportRun> {
+        val choice=HealthConnectImportChoice("2018-11-08","2026-11-09","UTC",
+            AndroidHealthConnectArchiveTransport.types.keys.sorted())
+        val (from,until)=choice.bounds()
+        val tasks=choice.types.flatMap {type->
+            HistoryWindows.split(from,until,null,28).mapIndexed {i,(a,b)->
+                HealthImportTask("hc.$type.$i",buildJsonObject {
+                    put("channel","health_connect");put("type",type);put("mode","snapshot")
+                    put("from",a.toString());put("until",b.toString())
+                })
+            }.toList()+HealthImportTask("hc.$type.changes",buildJsonObject {
+                put("channel","health_connect");put("type",type);put("mode","changes")
+                put("token","SYNTHETIC-reserved-$type")
+            })
+        }
+        val request=buildJsonObject {
+            put("hcChoice",choice.json())
+            putJsonObject("hcExpected") {choice.types.forEach {put(it,JsonNull)}}
+            put("historyGapAcknowledged",false)
+        }
+        return choice to data.begin(request,tasks,source=HealthImportSource.HEALTH_CONNECT)
+    }
+    private suspend fun adoptLegacyUntilFirstSnapshot(data:HealthDataStore,choice:HealthConnectImportChoice):HealthImportRun {
+        var calls=0
+        var captured:HealthImportRun?=null
+        val queued=mutableListOf<Pair<String,Int>>()
+        val transport=object:HealthConnectArchiveTransport {
+            override suspend fun allowed(type:String)=true
+            override suspend fun reserve(type:String):String=error("The old reserved changes task must be retained")
+            override suspend fun changes(type:String,token:String):HealthConnectSourceChanges=error("First snapshot must be reached first")
+            override suspend fun snapshot(type:String,from:Instant,until:Instant,cursor:ArchiveCursor):ArchiveBatch {
+                calls++
+                captured=data.pendingRuns().single()
+                throw CancellationException("SYNTHETIC stop at the first SDK snapshot")
+            }
+        }
+        val machine=HealthConnectDurableImport(data,transport,{HealthManualAccess.AVAILABLE},
+            {token,step,_->queued+=token to step})
+        machine.startManual(choice)
+        val work=queued.single()
+        try {machine.execute(work.first,work.second);fail("The synthetic SDK interruption must propagate")}
+        catch(_:CancellationException) {}
+        assertEquals(1,calls)
+        return requireNotNull(captured)
+    }
+
+    @Test fun anOldEightYearFortyFamilyRunCoalescesOnlyItsUnreadSnapshotDescriptorsBeforeTheFirstSdkCall()=runBlocking {
+        val db=SyntheticHealthDatabase()
+        try {
+            val (choice,old)=legacyEightYearRun(db.data)
+            assertTrue("Fixture must retain the actual old thousands-of-tasks layout",old.tasks.size>4000)
+            db.reopen()
+            val adopted=adoptLegacyUntilFirstSnapshot(db.data,choice)
+            assertEquals(old.id,adopted.id)
+            assertEquals(old.request,adopted.request)
+            assertEquals(0,adopted.pages)
+            assertEquals(0,adopted.records)
+            assertTrue("Unstarted old snapshots must be coalesced before provider IPC",adopted.tasks.size<=choice.types.size*2)
+            assertEquals(old.tasks.filter {it.spec["mode"]?.jsonPrimitive?.content=="changes"},
+                adopted.tasks.filter {it.spec["mode"]?.jsonPrimitive?.content=="changes"})
+            for(type in choice.types) {
+                val snapshots=adopted.tasks.filter {it.spec["type"]?.jsonPrimitive?.content==type && it.spec["mode"]?.jsonPrimitive?.content=="snapshot"}
+                assertEquals(1,snapshots.size)
+                assertEquals(choice.bounds().first.toString(),snapshots.single().spec["from"]?.jsonPrimitive?.content)
+                assertEquals(choice.bounds().second.toString(),snapshots.single().spec["until"]?.jsonPrimitive?.content)
+            }
+            assertTrue(db.data.current(choice.bounds().first,choice.bounds().second).records.isEmpty())
+        } finally {db.helper.close()}
+    }
+
+    @Test fun anAdoptedOldEightYearRunStillFitsTheExistingMetadataLimitAfterEveryTaskCompletes()=runBlocking {
+        val db=SyntheticHealthDatabase()
+        try {
+            val (choice,old)=legacyEightYearRun(db.data)
+            val adopted=adoptLegacyUntilFirstSnapshot(db.data,choice)
+            val complete=adopted.copy(status=HealthImportStatus.REVIEW,pages=adopted.tasks.size,
+                tasks=adopted.tasks.map {task->
+                    val type=task.spec.getValue("type").jsonPrimitive.content
+                    val snapshot=task.spec.getValue("mode").jsonPrimitive.content=="snapshot"
+                    val stream=if(snapshot)AndroidHealthConnectArchiveTransport.snapshotStream(type,
+                        Instant.parse(task.spec.getValue("from").jsonPrimitive.content),
+                        Instant.parse(task.spec.getValue("until").jsonPrimitive.content)) else "hc.changes.$type"
+                    task.copy(cursor=ArchiveCursor(stream,old.id,if(snapshot)null else "SYNTHETIC-next-$type",page=1,complete=true),
+                        result=HealthTaskResult.EMPTY,records=0,deletions=0)
+                })
+            val save=HealthDataStore::class.java.getDeclaredMethod("save",HealthImportRun::class.java).apply {isAccessible=true}
+            val sql=db.helper.writableDatabase
+            sql.beginTransaction()
+            try {
+                try {save.invoke(db.data,complete)}
+                catch(error:java.lang.reflect.InvocationTargetException) {throw error.targetException}
+            } finally {sql.endTransaction()}
+            assertEquals(0,db.data.run(old.id)!!.pages)
+            assertTrue(db.data.current(choice.bounds().first,choice.bounds().second).records.isEmpty())
+        } finally {db.helper.close()}
+    }
+
+    private fun legacyOwner(data:HealthDataStore,id:String):String=buildJsonObject {
+        put("token","a".repeat(32));put("runId",id);put("phase","RUNNING")
+    }.toString().also {data.setting(HealthConnectDurableImport.SETTING,it)}
+
+    @Test fun compactingLegacyDescriptorsPreservesPagesActiveCursorsFailedTasksAndAnAlreadyAdmittedFamily() {
+        Fixture().use {f->
+            val (choice,original)=legacyEightYearRun(f.db.data)
+            fun append(task:HealthImportTask,complete:Boolean,records:List<RawHealthRecord> = emptyList()) {
+                val type=task.spec.getValue("type").jsonPrimitive.content
+                val snapshot=task.spec.getValue("mode").jsonPrimitive.content=="snapshot"
+                val stream=if(snapshot)AndroidHealthConnectArchiveTransport.snapshotStream(type,
+                    Instant.parse(task.spec.getValue("from").jsonPrimitive.content),
+                    Instant.parse(task.spec.getValue("until").jsonPrimitive.content)) else "hc.changes.$type"
+                val before=ArchiveCursor(stream,original.id,null)
+                val after=before.copy(page=1,complete=complete,token=if(snapshot) {
+                    if(complete)null else "SYNTHETIC-active-page"
+                } else "SYNTHETIC-admitted-checkpoint")
+                f.db.data.append(original.id,task.id,ArchiveBatch(before,after,records,mode=if(snapshot)ImportMode.SNAPSHOT else ImportMode.ORDERED_CHANGES,requestContext=task.spec))
+            }
+            val firstType=choice.types.first()
+            val first=original.tasks.filter {it.spec["type"]?.jsonPrimitive?.content==firstType && it.spec["mode"]?.jsonPrimitive?.content=="snapshot"}
+            append(first[0],true)
+            append(first[1],false)
+            val failed=HealthImportFault(HealthImportCode.HEALTH_CONNECT_SOURCE_ERROR,
+                HealthImportStage.SDK_READ,HealthFailureReason.SDK_CONNECTION,HealthTaskResult.SOURCE_ERROR)
+            f.db.data.failTask(original.id,HealthTaskDiagnostic(first[2].id,1,HealthImportStage.SDK_READ,fault=failed))
+            val weightTasks=original.tasks.filter {it.spec["type"]?.jsonPrimitive?.content=="WeightRecord"}
+            val record=f.record("WeightRecord",choice.bounds().first,0)
+            weightTasks.forEachIndexed {i,task->append(task,true,if(i==0)listOf(record) else emptyList())}
+            val owner=legacyOwner(f.db.data,original.id)
+            f.db.data.confirmHealthConnectFamily(original.id,"WeightRecord",owner)
+            val before=f.db.data.run(original.id)!!
+            val pages=(0 until before.pages).map {f.db.data.pendingPage(original.id,it)}
+            val protected=before.tasks.filter {it.id in first.take(3).map {t->t.id} ||
+                it.spec["type"]?.jsonPrimitive?.content=="WeightRecord" || it.spec["mode"]?.jsonPrimitive?.content=="changes"}
+            val checkpoint=f.db.data.healthConnectCheckpoint("WeightRecord")
+            val reduced=f.db.data.compactUnstartedHealthConnectSnapshots(original.id,owner)
+            assertTrue(reduced.tasks.size<before.tasks.size)
+            assertEquals(before.request,reduced.request)
+            assertEquals(before.report,reduced.report)
+            assertEquals(before.pages,reduced.pages)
+            assertEquals(before.records,reduced.records)
+            assertEquals(before.status,reduced.status)
+            for(task in protected)assertEquals(task,reduced.tasks.single {it.id==task.id})
+            assertEquals(pages,(0 until reduced.pages).map {f.db.data.pendingPage(original.id,it)})
+            assertEquals(checkpoint,f.db.data.healthConnectCheckpoint("WeightRecord"))
+            assertEquals(listOf(record.key),f.db.data.current(choice.bounds().first,choice.bounds().second).records.map {it.raw.key})
+            assertEquals(reduced,f.db.data.compactUnstartedHealthConnectSnapshots(original.id,owner))
+        }
+    }
+
+    @Test fun aRetiredTicketAndAForeignImportCannotCompactAnyTaskOrTouchSourcePages() {
+        val db=SyntheticHealthDatabase()
+        try {
+            val (_,run)=legacyEightYearRun(db.data)
+            val owner=legacyOwner(db.data,run.id)
+            db.data.setting(HealthConnectDurableImport.SETTING,owner.replace("RUNNING","CANCELLED"))
+            assertThrows(IllegalStateException::class.java) {db.data.compactUnstartedHealthConnectSnapshots(run.id,owner)}
+            assertEquals(run,db.data.run(run.id))
+            db.data.clear(true)
+            val spec=buildJsonObject {put("kind","RECORD:WEIGHT");put("from","2026-10-01T00:00:00Z");put("until","2026-10-02T00:00:00Z")}
+            val request=buildJsonObject {put("from","2026-10-01");put("until","2026-10-02");put("zone","UTC");putJsonArray("families") {add("WEIGHT")}}
+            val foreign=db.data.begin(request,listOf(HealthImportTask("samsung-unread",spec)),source=HealthImportSource.SAMSUNG_DIRECT)
+            val foreignOwner=legacyOwner(db.data,foreign.id)
+            assertThrows(IllegalStateException::class.java) {db.data.compactUnstartedHealthConnectSnapshots(foreign.id,foreignOwner)}
+            assertEquals(foreign,db.data.run(foreign.id))
+            assertEquals(foreignOwner,db.data.setting(HealthConnectDurableImport.SETTING))
+            assertTrue(db.data.current(Instant.parse("2026-10-01T00:00:00Z"),Instant.parse("2026-10-03T00:00:00Z")).records.isEmpty())
+        } finally {db.helper.close()}
+    }
+
+    @Test fun aNormalYearAndAnAlreadyConfirmedReplayKeepTheirExactDescriptorsAndReceipt()=runBlocking {
+        Fixture().use {f->
+            val yearChoice=f.choice.copy(from="2025-10-02",types=listOf("WeightRecord"))
+            val year=HealthConnectDataImport(f.db.data,f.transport).begin(yearChoice)
+            assertTrue(year.tasks.size>2)
+            val yearOwner=legacyOwner(f.db.data,year.id)
+            assertEquals(year,f.db.data.compactUnstartedHealthConnectSnapshots(year.id,yearOwner))
+            f.db.data.clear(true)
+            val longChoice=f.choice.copy(from="2018-11-08",until="2026-11-09",types=listOf("WeightRecord"))
+            f.machine().startManual(longChoice);f.drain()
+            assertEquals(HealthManualImportPhase.SUCCEEDED,f.phase())
+            val ticket=Json.parseToJsonElement(f.db.data.setting(HealthConnectDurableImport.SETTING)!!).jsonObject
+            val id=ticket.getValue("runId").jsonPrimitive.content
+            val complete=f.db.data.run(id)!!
+            assertEquals(HealthImportStatus.CONFIRMED,complete.status)
+            val before=f.db.data.current(longChoice.bounds().first,longChoice.bounds().second)
+            val replayOwner=legacyOwner(f.db.data,id)
+            assertEquals(complete,f.db.data.compactUnstartedHealthConnectSnapshots(id,replayOwner))
+            assertEquals(before,f.db.data.current(longChoice.bounds().first,longChoice.bounds().second))
+        }
+    }
 }

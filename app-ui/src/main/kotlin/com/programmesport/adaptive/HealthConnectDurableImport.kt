@@ -189,8 +189,10 @@ internal class HealthConnectDurableImport(private val data:HealthDataStore,
             }
             val activeRun=requireNotNull(run)
             val completed=withTimeoutOrNull(sliceMillis) {
+                // Compact only untouched legacy descriptors under the import gate and ticket CAS.
+                val prepared=importer.compactLegacyPending(activeRun.id,owned.first)
                 // Adoption and commits share the same bounded worker slice as SDK collection.
-                activeRun.tasks.groupBy {it.spec["type"]?.jsonPrimitive?.content}.forEach { (type,tasks)->
+                prepared.tasks.groupBy {it.spec["type"]?.jsonPrimitive?.content}.forEach { (type,tasks)->
                     if(type!=null && tasks.all {it.cursor?.complete==true && !it.failed})commitComplete(requireNotNull(data.run(activeRun.id)),type)
                 }
                 importer.collect(activeRun.id,retryTypes=if(firstAttempt)owned.second.selected else emptySet(),

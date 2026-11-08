@@ -272,13 +272,93 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
             buildList { while(c.moveToNext())add(json.decodeFromString(HealthImportRun.serializer(),c.getString(0))) }.also { check(it.size<=100) { "HEALTH_PENDING_IMPORT_LIMIT" } }
         }
     }
-    fun begin(request: JsonObject, tasks: List<HealthImportTask>, now: Instant = Instant.now(), source: HealthImportSource = HealthImportSource.UNKNOWN, recentRefresh: Boolean = false): HealthImportRun = tx {
+    /** Dedicated Samsung ownership; a Health Connect ticket never authorizes this channel. */
+    fun compareSamsungManualTicket(expected:String?, replacement:String?):Boolean = tx(notifyReaders=true) {
+        if(setting("samsung_manual_import_job")!=expected)return@tx false
+        setting("samsung_manual_import_job",replacement);true
+    }
+    private fun samsungOwner(expected:String,runId:String?=null):JsonObject {
+        check(setting("samsung_manual_import_job")==expected) { "HEALTH_MANUAL_IMPORT_RETIRED" }
+        val owner=json.parseToJsonElement(expected).jsonObject
+        check(owner["version"]?.jsonPrimitive?.intOrNull==1 && owner["source"]?.jsonPrimitive?.content=="SAMSUNG_DIRECT")
+        check(owner["token"]?.jsonPrimitive?.content?.matches(Regex("[a-f0-9]{32}"))==true &&
+            owner["phase"]?.jsonPrimitive?.content=="RUNNING" &&
+            (runId==null || owner["runId"]?.jsonPrimitive?.content==runId)) { "HEALTH_MANUAL_IMPORT_RETIRED" }
+        return owner
+    }
+    fun reviveSamsungManualRun(id:String,expected:String) = tx(notifyReaders=true) {
+        val owner=samsungOwner(expected,id)
+        check(id in owner.getValue("runIds").jsonArray.map {it.jsonPrimitive.content})
+        val value=requireNotNull(run(id))
+        check(value.status==HealthImportStatus.CANCELLED && value.tasks.isNotEmpty() &&
+            HealthImportIdentity.source(value)==HealthImportSource.SAMSUNG_DIRECT)
+        save(value.copy(status=HealthImportStatus.PAUSED))
+    }
+    /** Recovery must find an owned window even after more than 100 earlier failed windows. */
+    fun samsungManualWindow(token:String,from:String,until:String):HealthImportRun? = synchronized(gate) {
+        require(token.matches(Regex("[a-f0-9]{32}")))
+        var found:HealthImportRun?=null
+        sql("SELECT payload FROM imports WHERE status NOT IN ('CONFIRMED','CANCELLED')").use {c->while(c.moveToNext()) {
+            val value=json.decodeFromString(HealthImportRun.serializer(),c.getString(0))
+            if(HealthImportIdentity.source(value)==HealthImportSource.SAMSUNG_DIRECT &&
+                value.request["samsungManualToken"]?.jsonPrimitive?.content==token &&
+                value.request["from"]?.jsonPrimitive?.content==from && value.request["until"]?.jsonPrimitive?.content==until) {
+                check(found==null) { "HEALTH_IMPORT_ALREADY_PENDING" };found=value
+            }
+        }}
+        found
+    }
+    fun samsungTaskFamily(task:HealthImportTask):String {
+        val kind=task.spec["kind"]?.jsonPrimitive?.content.orEmpty()
+        val parent=task.parent
+        if(parent!=null) {
+            check(parent.provider=="samsung_direct" && parent.type=="SleepType" && kind=="ASSOCIATED_SLEEP" &&
+                task.spec["child"]?.jsonPrimitive?.content in setOf("BLOOD_OXYGEN","SKIN_TEMPERATURE")) { "HEALTH_IMPORT_SOURCE_MISMATCH" }
+            return "RECORD:SLEEP"
+        }
+        check(kind.matches(Regex("(RECORD|CHANGES|TOTAL):[A-Z0-9_]+"))) { "HEALTH_IMPORT_SOURCE_MISMATCH" }
+        return if(kind.startsWith("CHANGES:"))"RECORD:"+kind.substringAfter(':') else kind
+    }
+    /** Retiring scheduling preserves all source pages and every already-admitted revision. */
+    fun retireSamsungManualRuns(expected:String) = tx(notifyReaders=true) {
+        check(setting("samsung_manual_import_job")==expected) { "HEALTH_MANUAL_IMPORT_RETIRED" }
+        val owner=json.parseToJsonElement(expected).jsonObject
+        check(owner["phase"]?.jsonPrimitive?.content in setOf("CANCELLED","FAILED","SUCCEEDED"))
+        val token=owner.getValue("token").jsonPrimitive.content
+        val ids=(owner["runIds"] as? JsonArray).orEmpty().map {it.jsonPrimitive.content}.toSet()
+        val rows=sql("SELECT id FROM imports WHERE status NOT IN ('CONFIRMED','CANCELLED')").use {c->buildList {
+            while(c.moveToNext())add(c.getString(0))
+        }}
+        rows.forEach {id->
+            val value=requireNotNull(run(id))
+            if(HealthImportIdentity.source(value)==HealthImportSource.SAMSUNG_DIRECT &&
+                (id in ids || value.request["samsungManualToken"]?.jsonPrimitive?.content==token))
+                save(value.copy(status=HealthImportStatus.CANCELLED))
+        }
+    }
+    fun begin(request: JsonObject, tasks: List<HealthImportTask>, now: Instant = Instant.now(), source: HealthImportSource = HealthImportSource.UNKNOWN, recentRefresh: Boolean = false, samsungTicket:String?=null): HealthImportRun = tx {
         require(tasks.isNotEmpty() && tasks.size <= 50_000 && tasks.map { it.id }.distinct().size == tasks.size)
         require(tasks.all { it.cursor == null && it.result==HealthTaskResult.PENDING })
         if(source!=HealthImportSource.UNKNOWN) {
             require(HealthImportIdentity.source(request,source,tasks.map { it.spec })==source) { "HEALTH_IMPORT_SOURCE_MISMATCH" }
             val pending = pendingImports(source)
-            check(pending.isEmpty() || recentRefresh && pending.all { it.run?.let { run -> HealthRecentRead.allowed(run, request, now) } == true }) { "HEALTH_IMPORT_ALREADY_PENDING" }
+            val samsungOwned=if(samsungTicket==null)false else {
+                check(source==HealthImportSource.SAMSUNG_DIRECT)
+                val owner=samsungOwner(samsungTicket)
+                val selection=owner.getValue("choice").jsonObject
+                val token=owner.getValue("token").jsonPrimitive.content
+                check(request["samsungManualToken"]?.jsonPrimitive?.content==token &&
+                    request["automatic"]?.jsonPrimitive?.booleanOrNull==false && request["zone"]==selection["zone"] &&
+                    request["route"]==selection["route"] && request["families"]==selection["families"])
+                val first=java.time.LocalDate.parse(request.getValue("from").jsonPrimitive.content)
+                val last=java.time.LocalDate.parse(request.getValue("until").jsonPrimitive.content)
+                check(first>=java.time.LocalDate.parse(selection.getValue("from").jsonPrimitive.content) &&
+                    last<=java.time.LocalDate.parse(selection.getValue("until").jsonPrimitive.content) &&
+                    java.time.temporal.ChronoUnit.DAYS.between(first,last) in 1..28)
+                val ids=(owner["runIds"] as? JsonArray).orEmpty().map {it.jsonPrimitive.content}.toSet()
+                pending.all {it.run?.let {r->r.id in ids || r.request["samsungManualToken"]?.jsonPrimitive?.content==token}==true}
+            }
+            check(pending.isEmpty() || samsungOwned || recentRefresh && pending.all { it.run?.let { run -> HealthRecentRead.allowed(run, request, now) } == true }) { "HEALTH_IMPORT_ALREADY_PENDING" }
             val tokensInUse = source == HealthImportSource.HEALTH_CONNECT && pending.any { item -> item.run?.let { run ->
                 (run.request["hcExpected"] as? JsonObject)?.isNotEmpty() == true || run.tasks.any { it.spec["mode"]?.jsonPrimitive?.content == "changes" }
             } == true }
@@ -317,11 +397,58 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
         r.copy(request = JsonObject(r.request + ("hcExpected" to JsonObject(expected + (type to (before?.let(::JsonPrimitive) ?: JsonNull))))),
             tasks = r.tasks + task).also(::save)
     }
-    fun resume(id: String,retryFailed: Boolean=false,retryTypes: Set<String>?=null) = tx {
+    /** Old HC plans can contain thousands of untouched 28-day descriptors. Collapse only
+     * their contiguous unread queries; immutable source pages and started task identities win. */
+    fun compactUnstartedHealthConnectSnapshots(id:String,expectedTicket:String,checkActive:()->Unit={}):HealthImportRun = tx {
+        checkActive()
+        check(setting("hc_manual_import_job")==expectedTicket) {"HEALTH_MANUAL_IMPORT_RETIRED"}
+        val owner=json.parseToJsonElement(expectedTicket).jsonObject
+        check(owner["runId"]?.jsonPrimitive?.content==id && owner["phase"]?.jsonPrimitive?.content=="RUNNING") {"HEALTH_MANUAL_IMPORT_RETIRED"}
+        val run=requireNotNull(run(id))
+        check(HealthImportIdentity.source(run)==HealthImportSource.HEALTH_CONNECT && run.request["hcExpected"] is JsonObject) {"HEALTH_IMPORT_SOURCE_MISMATCH"}
+        check(run.status in setOf(HealthImportStatus.READING,HealthImportStatus.PAUSED,HealthImportStatus.REVIEW,HealthImportStatus.CONFIRMED)) {"HEALTH_IMPORT_NOT_PENDING"}
+        if(run.status==HealthImportStatus.CONFIRMED)return@tx run
+        val choice=run.request.getValue("hcChoice").jsonObject
+        val from=java.time.LocalDate.parse(choice.getValue("from").jsonPrimitive.content)
+        val until=java.time.LocalDate.parse(choice.getValue("until").jsonPrimitive.content)
+        if(java.time.temporal.ChronoUnit.DAYS.between(from,until)<=366)return@tx run
+        val types=choice.getValue("types").jsonArray.map {it.jsonPrimitive.content}.toSet()
+        val admitted=(run.request["hcCommittedFamilies"] as? JsonObject)?.keys.orEmpty()
+        val retained=sql("SELECT DISTINCT task FROM pages WHERE runId=?",id).use {c->buildSet {
+            while(c.moveToNext())add(c.getString(0))
+        }} + listOfNotNull(run.firstTaskId,run.diagnostic?.taskId)
+        fun untouched(task:HealthImportTask):Boolean {
+            if(task.result!=HealthTaskResult.PENDING || task.cursor!=null || task.parent!=null || task.id in retained ||
+                task.requests!=0 || task.responses!=0 || task.diagnostic!=null ||
+                task.records?.let {it!=0}==true || task.deletions?.let {it!=0}==true)return false
+            val spec=task.spec
+            val type=spec["type"]?.jsonPrimitive?.content
+            if(spec["channel"]?.jsonPrimitive?.content!="health_connect" || spec["mode"]?.jsonPrimitive?.content!="snapshot" ||
+                type !in types || type in admitted)return false
+            return try {Instant.parse(spec.getValue("from").jsonPrimitive.content)<Instant.parse(spec.getValue("until").jsonPrimitive.content)}
+            catch(_:java.time.DateTimeException) {false}
+        }
+        val compact=ArrayList<HealthImportTask>(run.tasks.size)
+        for(task in run.tasks) {
+            checkActive()
+            val previous=compact.lastOrNull()
+            val adjacent=previous!=null && untouched(previous) && untouched(task) &&
+                JsonObject(previous.spec-setOf("from","until"))==JsonObject(task.spec-setOf("from","until")) &&
+                Instant.parse(previous.spec.getValue("until").jsonPrimitive.content)==Instant.parse(task.spec.getValue("from").jsonPrimitive.content)
+            if(adjacent) {
+                val first=requireNotNull(previous)
+                compact[compact.lastIndex]=first.copy(spec=JsonObject(first.spec+("until" to task.spec.getValue("until"))))
+            } else compact.add(task)
+        }
+        checkActive()
+        check(setting("hc_manual_import_job")==expectedTicket) {"HEALTH_MANUAL_IMPORT_RETIRED"}
+        if(compact==run.tasks)run else run.copy(tasks=compact).also(::save)
+    }
+    fun resume(id: String,retryFailed: Boolean=false,retryTypes: Set<String>?=null,retryTaskIds:Set<String>?=null) = tx {
         val r=requireNotNull(run(id));require(r.status in setOf(HealthImportStatus.READING,HealthImportStatus.PAUSED,HealthImportStatus.REVIEW))
         require(r.tasks.isNotEmpty()) { "HEALTH_IMPORT_INVALID" }
         require(r.status!=HealthImportStatus.REVIEW || r.tasks.all { it.settled }) { "HEALTH_IMPORT_INVALID" }
-        val tasks=if(retryFailed)r.tasks.map { if(it.failed && (retryTypes==null || it.spec["type"]?.jsonPrimitive?.content in retryTypes))it.copy(result=HealthTaskResult.PENDING) else it } else r.tasks
+        val tasks=if(retryFailed)r.tasks.map { if(it.failed && (if(retryTaskIds!=null)it.id in retryTaskIds else retryTypes==null || it.spec["type"]?.jsonPrimitive?.content in retryTypes))it.copy(result=HealthTaskResult.PENDING) else it } else r.tasks
         save(r.copy(tasks=tasks,status=if(tasks.all { it.settled })HealthImportStatus.REVIEW else HealthImportStatus.READING,
             finishedAt=if(tasks.all { it.settled })r.finishedAt else null))
     }
@@ -514,8 +641,14 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
         setting("hc_manual_import_job",replacement)
         true
     }
-    private fun apply(id: String, commit: Boolean, families:Set<String>?=null, expectedTicket:String?=null, checkActive:()->Unit={}): HealthImportReport = tx(commit, notifyReaders=commit) {
+    fun confirmSamsungFamily(id:String,family:String,expectedTicket:String,checkActive:()->Unit={}):HealthImportReport =
+        apply(id,true,checkActive=checkActive,samsungFamily=family,samsungTicket=expectedTicket)
+    private fun apply(id: String, commit: Boolean, families:Set<String>?=null, expectedTicket:String?=null, checkActive:()->Unit={},
+        samsungFamily:String?=null,samsungTicket:String?=null): HealthImportReport = tx(commit, notifyReaders=commit) {
         checkActive()
+        val selectedFamilies=families ?: samsungFamily?.let {setOf(it)}
+        val samsung=samsungFamily!=null
+        if(samsung)samsungOwner(requireNotNull(samsungTicket),id)
         if(expectedTicket!=null) {
             check(setting("hc_manual_import_job")==expectedTicket) { "HEALTH_MANUAL_IMPORT_RETIRED" }
             val owner=json.parseToJsonElement(expectedTicket).jsonObject
@@ -523,23 +656,38 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
                 owner["runId"]?.jsonPrimitive?.content==id && owner["phase"]?.jsonPrimitive?.content=="RUNNING") { "HEALTH_MANUAL_IMPORT_RETIRED" }
         }
         val r=requireNotNull(run(id))
-        check(r.status==HealthImportStatus.REVIEW || r.status==HealthImportStatus.CONFIRMED || families!=null && r.status==HealthImportStatus.READING)
-        val receipts=r.request["hcCommittedFamilies"] as? JsonObject ?: JsonObject(emptyMap())
-        if(families!=null) {
-            check(HealthImportIdentity.source(r)==HealthImportSource.HEALTH_CONNECT && r.request["hcExpected"] is JsonObject)
-            check(families.size==1)
-            val family=r.tasks.filter {it.spec["type"]?.jsonPrimitive?.content in families}
-            check(family.isNotEmpty() && (families.single() in receipts || family.all {it.cursor?.complete==true && !it.failed})) { "HEALTH_IMPORT_NO_COMPLETE_FAMILY" }
+        check(r.status==HealthImportStatus.REVIEW || r.status==HealthImportStatus.CONFIRMED || selectedFamilies!=null && r.status==HealthImportStatus.READING)
+        check(!commit || samsungTicket!=null || "samsungManualToken" !in r.request) { "HEALTH_MANUAL_IMPORT_RETIRED" }
+        val receiptKey=if(samsung)"samsungCommittedFamilies" else "hcCommittedFamilies"
+        val receipts=r.request[receiptKey] as? JsonObject ?: JsonObject(emptyMap())
+        if(selectedFamilies!=null) {
+            if(samsung) {
+                check(HealthImportIdentity.source(r)==HealthImportSource.SAMSUNG_DIRECT)
+                val owner=samsungOwner(requireNotNull(samsungTicket),id)
+                val selection=owner.getValue("choice").jsonObject
+                check(id in owner.getValue("runIds").jsonArray.map {it.jsonPrimitive.content})
+                check(r.request.getValue("zone")==selection.getValue("zone") &&
+                    (r.request["route"]?.jsonPrimitive?.booleanOrNull ?: false)==selection.getValue("route").jsonPrimitive.boolean &&
+                    r.request.getValue("families").jsonArray.map {it.jsonPrimitive.content}.toSet()==selection.getValue("families").jsonArray.map {it.jsonPrimitive.content}.toSet())
+                val first=java.time.LocalDate.parse(r.request.getValue("from").jsonPrimitive.content)
+                val last=java.time.LocalDate.parse(r.request.getValue("until").jsonPrimitive.content)
+                check(first>=java.time.LocalDate.parse(selection.getValue("from").jsonPrimitive.content) &&
+                    last<=java.time.LocalDate.parse(selection.getValue("until").jsonPrimitive.content))
+                check(samsungFamily in r.request.getValue("families").jsonArray.map {it.jsonPrimitive.content})
+            } else check(HealthImportIdentity.source(r)==HealthImportSource.HEALTH_CONNECT && r.request["hcExpected"] is JsonObject)
+            check(selectedFamilies.size==1)
+            val family=r.tasks.filter {if(samsung)samsungTaskFamily(it) in selectedFamilies else it.spec["type"]?.jsonPrimitive?.content in selectedFamilies}
+            check(family.isNotEmpty() && (selectedFamilies.single() in receipts || family.all {it.cursor?.complete==true && !it.failed})) { "HEALTH_IMPORT_NO_COMPLETE_FAMILY" }
         }
-        if(families?.size==1 && families.single() in receipts)
-            return@tx json.decodeFromJsonElement(HealthImportReport.serializer(),receipts.getValue(families.single()))
+        if(selectedFamilies?.size==1 && selectedFamilies.single() in receipts)
+            return@tx json.decodeFromJsonElement(HealthImportReport.serializer(),receipts.getValue(selectedFamilies.single()))
         if(r.status==HealthImportStatus.CONFIRMED)return@tx requireNotNull(r.report)
         val hcExpected=r.request["hcExpected"] as? JsonObject
-        val hcEligibleTypes = if (hcExpected == null) null else r.tasks.groupBy { it.spec["type"]?.jsonPrimitive?.content }
+        val hcEligibleTypes = if(samsung)selectedFamilies else if (hcExpected == null) null else r.tasks.groupBy { it.spec["type"]?.jsonPrimitive?.content }
             .filterValues { tasks -> tasks.all { it.cursor?.complete == true && !it.failed } }.keys.filterNotNull()
-            .filter {it !in receipts && (families==null || it in families)}.toSet()
+            .filter {it !in receipts && (selectedFamilies==null || it in selectedFamilies)}.toSet()
         if (commit && hcEligibleTypes != null && hcEligibleTypes.isEmpty()) {
-            check(families==null && receipts.isNotEmpty()) { "HEALTH_IMPORT_NO_COMPLETE_FAMILY" }
+            check(selectedFamilies==null && receipts.isNotEmpty()) { "HEALTH_IMPORT_NO_COMPLETE_FAMILY" }
             return@tx requireNotNull(r.report)
         }
         if(hcExpected!=null) {
@@ -548,7 +696,7 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
         }
         if(commit) browseProjectionWrite {dashboardProjectionStore.ensure()}
         var fresh=0;var known=0;var updated=0;var conflict=0;var stale=0;var deleted=0
-        var seen = if (hcExpected == null) r.records else 0
+        var seen = if (hcEligibleTypes == null) r.records else 0
         var cachedPageId: String?=null;var cachedPage: ArchiveBatch?=null
         fun oldSource(id: String): RawHealthRecord? = sql("SELECT pageId,item FROM revisions WHERE id=?",id).use { c ->
             if(!c.moveToFirst())null else {
@@ -557,7 +705,7 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
                 requireNotNull(cachedPage).upserts[c.getInt(1)]
             }
         }
-        val taskTypes=r.tasks.associate {it.id to it.spec["type"]?.jsonPrimitive?.content}
+        val taskTypes=r.tasks.associate {it.id to if(samsung)samsungTaskFamily(it) else it.spec["type"]?.jsonPrimitive?.content}
         val perFamily=mutableMapOf<String,IntArray>()
         val pageRows=sql("SELECT id,task FROM pages WHERE runId=? ORDER BY ordinal",id).use {c->buildList {
             while(c.moveToNext())add(c.getString(0) to c.getString(1))
@@ -573,6 +721,7 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
             if(hcOrdered)check((batch.upserts.map { it.key }+batch.deletions.map { it.key }).all {
                 it.provider=="health_connect" && it.type==batch.requestContext?.get("type")?.jsonPrimitive?.content && it.type in hcExpected!!
             })
+            if(samsung)check((batch.upserts.map {it.key}+batch.deletions.map {it.key}).all {it.provider=="samsung_direct"}) { "HEALTH_IMPORT_SOURCE_MISMATCH" }
             batch.upserts.forEachIndexed { index, incoming ->
                 val k=key(incoming.key);val old=head(k)
                 val fingerprint=ArchiveCodec.sourceFingerprint(incoming)
@@ -645,7 +794,7 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
         fun sum(a:HealthImportReport,b:HealthImportReport)=HealthImportReport(a.records+b.records,
             a.newRecords+b.newRecords,a.alreadyKnown+b.alreadyKnown,a.updates+b.updates,
             a.conflicts+b.conflicts,a.stale+b.stale,a.deletions+b.deletions)
-        val report=if(hcExpected!=null)r.report?.let {sum(it,delta)} ?: delta else delta
+        val report=if(hcEligibleTypes!=null)r.report?.let {sum(it,delta)} ?: delta else delta
         if(commit) {
             if(hcExpected!=null)hcExpected.keys.filter { it in requireNotNull(hcEligibleTypes) }.forEach { type->
                 val task=r.tasks.single { it.spec["type"]?.jsonPrimitive?.content==type && it.spec["mode"]?.jsonPrimitive?.content=="changes" }
@@ -658,14 +807,14 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
             })
             val complete=hcEligibleTypes==null || taskTypes.values.filterNotNull().all {it in combined}
             checkActive()
-            val request=if(hcEligibleTypes==null)r.request else JsonObject(r.request+("hcCommittedFamilies" to combined))
+            val request=if(hcEligibleTypes==null)r.request else JsonObject(r.request+(receiptKey to combined))
             save(r.copy(request=request,status=if(complete)HealthImportStatus.CONFIRMED else r.status,report=report))
             enqueueBrowse(id)
             if(complete)db.execSQL("DELETE FROM pending_keys WHERE runId=?",arrayOf<Any?>(id))
             finishDashboardProjectionChanges()
         }
-        if(families?.size==1 && commit) {
-            val c=perFamily[families.single()] ?: IntArray(7)
+        if(selectedFamilies?.size==1 && commit) {
+            val c=perFamily[selectedFamilies.single()] ?: IntArray(7)
             HealthImportReport(c[0],c[1],c[2],c[3],c[4],c[5],c[6])
         } else report
     }

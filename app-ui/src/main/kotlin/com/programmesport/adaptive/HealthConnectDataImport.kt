@@ -124,6 +124,15 @@ class HealthConnectDataImport(private val data: HealthDataStore,private val tran
         failures.forEach { (type, fault) -> run = failFamily(run.id, type, fault) }
         return run
     }
+    /** Preparation uses the same read owner gate as collect, before any source query. */
+    internal suspend fun compactLegacyPending(id:String,expectedTicket:String):HealthImportRun = HealthArchiveReads.gate.withLock {
+        val owner=currentCoroutineContext()
+        owner.ensureActive()
+        withContext(Dispatchers.IO) {
+            validate(requireNotNull(data.run(id)))
+            data.compactUnstartedHealthConnectSnapshots(id,expectedTicket) {owner.ensureActive()}
+        }
+    }
     private suspend fun requireAllowed(types: List<String>) { types.forEach { check(transport.allowed(it)) { "HEALTH_PERMISSION_REQUIRED" } } }
     suspend fun collect(id: String,retryTypes:Set<String>?=null,
         onFamilyComplete:suspend (HealthImportRun,String)->Unit={_,_->},
