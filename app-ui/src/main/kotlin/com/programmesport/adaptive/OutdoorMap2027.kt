@@ -421,7 +421,7 @@ private fun AttributionText(textFr: String, fullDensity: androidx.compose.ui.uni
     if(creditsOpen) CompositionLocalProvider(LocalDensity provides fullDensity) {
         AlertDialog(onDismissRequest={creditsOpen=false},title={Text("À propos de la carte")},
         text={Column(Modifier.verticalScroll(rememberScrollState())) {
-            Text(textFr)
+            Text(textFr,Modifier.fillMaxWidth())
             if("OpenStreetMap" in textFr) TextButton({uri.openUri("https://www.openstreetmap.org/copyright")}) {Text("OpenStreetMap ↗")}
             if("OpenFreeMap" in textFr) TextButton({uri.openUri("https://openfreemap.org/")}) {Text("OpenFreeMap ↗")}
             if("OpenMapTiles" in textFr) TextButton({uri.openUri("https://www.openmaptiles.org/")}) {Text("OpenMapTiles ↗")}
