@@ -1195,9 +1195,18 @@ internal fun routeMapStyle(layers: List<MapLayer>, route: RunningRoute?, alterna
         "line-color" to literal(color),"line-width" to JsonPrimitive(width),"line-opacity" to JsonPrimitive(opacity))) }
     layer("warm-ground","background",paint=paint("background-color" to literal(com.programmesport.map.VectorBasemapStyle.palette(dark).ground)))
     if (!local && !regionalMode && regionalPath == null) {
-        if(MapLayer.OSM in layers) {
-            val vector=com.programmesport.map.VectorBasemapStyle.fragments(dark,tileResource)
-            sources.putAll(vector.sources);rendered.addAll(vector.layers);glyphs=vector.glyphs
+        // Keep text above opaque raster overlays. Photo IGN shares the already
+        // admitted vector provider for names, without covering the image in fills.
+        val vector = if (MapLayer.OSM in layers || MapLayer.PHOTO in layers)
+            com.programmesport.map.VectorBasemapStyle.fragments(dark,tileResource) else null
+        val vectorLabels = vector?.layers?.filter {
+            it.jsonObject["type"]?.jsonPrimitive?.content == "symbol"
+        }.orEmpty()
+        if (vector != null) {
+            sources.putAll(vector.sources);glyphs=vector.glyphs
+            if (MapLayer.OSM in layers) rendered.addAll(vector.layers.filter {
+                it.jsonObject["type"]?.jsonPrimitive?.content != "symbol"
+            })
         }
         layers.filter {it!=MapLayer.OSM}.distinct().forEach { choice ->
         val id="tiles-${choice.name}"
@@ -1208,6 +1217,7 @@ internal fun routeMapStyle(layers: List<MapLayer>, route: RunningRoute?, alterna
             "raster-saturation" to JsonPrimitive(if(choice==MapLayer.IGN)-.12f else 0f),
             "raster-contrast" to JsonPrimitive(if(choice==MapLayer.IGN)-.06f else 0f),"raster-fade-duration" to JsonPrimitive(if(motion)150 else 0)))
         }
+        rendered.addAll(vectorLabels)
     }
     if (local) {
         sources["offline"]=JsonObject(mapOf("type" to literal("geojson"),"data" to offlineFeatureJson(features)))
