@@ -31,7 +31,6 @@ class SettingsPreferenceSnapshotContinuityTest {
     private fun preferenceSnapshotJourney(assistant: Boolean) {
         val vm = AppModel(ApplicationProvider.getApplicationContext<TestSportApplication>())
         val models = ViewModelStore().apply { put("SYNTHETIC-settings-owner", vm) }
-        if (assistant) vm.nanoAssistant.availability.value = NanoAssistant.Availability.AVAILABLE
         var rendered: Settings? = null
         try {
             compose.repositoryFixture {
@@ -52,6 +51,10 @@ class SettingsPreferenceSnapshotContinuityTest {
                 vm.state.value.loaded && rendered?.assistantHealthAccess == true
             }
             if (assistant) {
+                compose.awaitOrDump("initial Nano service probe has completed") {
+                    vm.nanoAssistant.availability.value != NanoAssistant.Availability.UNKNOWN
+                }
+                compose.runOnIdle { vm.nanoAssistant.availability.value = NanoAssistant.Availability.AVAILABLE }
                 // An available Nano must not share the main screen with an uninstalled Gemma state.
                 compose.onAllNodesWithText("Le modèle reste à installer").assertCountEquals(0)
                 compose.onAllNodesWithText("Installation nécessaire").assertCountEquals(0)
