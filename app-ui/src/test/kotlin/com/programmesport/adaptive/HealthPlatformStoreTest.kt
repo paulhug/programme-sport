@@ -156,6 +156,30 @@ class HealthPlatformStoreTest {
             assertEquals(raw,d.data.source(stored.revision)!!.raw)
         }
     }
+    @Test fun committedFineSamplesRetainTheirDiscoverableMetricSourceAndDateAfterReopen() {
+        HealthFactDatabase().use {d ->
+            val zone=ZoneId.of("UTC");val day=t.atZone(zone).toLocalDate()
+            val raw=HealthFactFixture.record(id="known-heart",a=t,b=t.plusSeconds(60),type="HeartRateRecord",fields=buildJsonObject {
+                putJsonArray("samples") {for(i in 1..3)add(buildJsonObject {
+                    put("time",t.plusSeconds(i*10L).toString())
+                    put("beatsPerMinute",buildJsonObject {put("value",69+i);put("unit","bpm")})
+                })}
+            })
+            HealthFactFixture.put(d.data,listOf(raw))
+            val stored=d.data.current(t,t.plusSeconds(60)).records.single()
+            d.helper.close()
+            val reopened=HealthDataStore(d.helper.writableDatabase)
+            val known=requireNotNull(reopened.dashboardProjection(day,day,zone))
+            assertTrue(known.complete)
+            assertEquals(3L,known.days.sumOf {it.count})
+            val descriptor=known.descriptors.single {it.metric=="heart_rate" && it.fine}
+            assertEquals("bpm",descriptor.unit)
+            assertEquals(HealthMetricExplorer.sourceKey(raw),descriptor.sourceKey)
+            assertEquals(stored.revision,descriptor.revision)
+            assertEquals(t.plusSeconds(30),descriptor.at)
+            assertEquals(raw,reopened.source(stored.revision)!!.raw)
+        }
+    }
     @Test fun importedUpdatesAndPersonalCorrectionsRebuildOnlyTheirKnownDay() {
         HealthFactDatabase().use {d ->
             val zone=ZoneId.of("UTC");val today=t.atZone(zone).toLocalDate();val yesterday=today.minusDays(1)
@@ -282,12 +306,29 @@ class HealthPlatformStoreTest {
             assertTrue(readHealthMetricWindow(d.data,range,zone,includeEpisodes=false).values.all {it.revisionInfo!!.providerRevised==true})
         }
     }
-    @Test fun incompleteWindowDoesNotReturnZeroExclusionsOrAQuantityTotal()=runBlocking {
+    @Test fun completePersistedIntervalsAndBoundedRawSearchKeepDifferentCompletenessProofs()=runBlocking {
         HealthFactDatabase().use {d ->
             HealthFactFixture.put(d.data,(0..2000).map {HealthFactFixture.record("$it",a=t.plusSeconds(it.toLong()),b=t.plusSeconds(it+1L))})
-            val read=readDashboard(d.data,LocalDate.of(2026,10,9),LocalDate.of(2026,10,9),ZoneId.of("UTC"))
+            val day=LocalDate.of(2026,10,9);val zone=ZoneId.of("UTC")
+            d.reset()
+            val known=readDashboard(HealthDataStore(d.db),day,day,zone)
+            assertFalse(known.limited)
+            assertEquals(2001,known.values.map {it.id}.distinct().size)
+            assertEquals(0,d.rawReads)
+            assertEquals(0,d.revisionReads)
+            assertTrue(known.exclusions.complete)
+            assertEquals(HealthObservationScope.SCALAR_HEADERS,known.exclusions.scope)
+            assertEquals(0,known.exclusions.excluded)
+            val quantity=known.quantityDay(day,zone)
+            assertTrue(quantity.complete)
+            assertEquals(2001,quantity.totals.single().observations)
+            assertEquals(java.math.BigDecimal("20010"),quantity.totals.single().verifiedTotal)
+            assertFalse("Received intervals are not proof of an entire provider day",quantity.totals.single().receivedIntervalsCoverWindow)
+            // An explicit search still uses the existing bounded raw-header path. Its
+            // refused 2001-row window must never turn into a reassuring zero or total.
+            val read=readDashboard(d.data,day,day,zone,query="pas")
             assertTrue(read.limited);assertTrue(read.values.isEmpty());assertNull(read.exclusions.excluded)
-            assertFalse(read.quantityDay(LocalDate.of(2026,10,9),ZoneId.of("UTC")).complete)
+            assertFalse(read.quantityDay(day,zone).complete)
         }
     }
     @Test fun oldCompactSleepIsRebuiltOnceAndWarmReadUsesNoRawChunks()=runBlocking {
