@@ -296,8 +296,19 @@ class OutdoorDepartureRetentionTest {
     }
 
     @Test fun choosingACommuneInADepartureFieldFramesItsManualPointAtThatCommune() {
-        open(withPlanner = false) { """{"status":"OK","results":[{"x":5.3698,"y":43.2965,"fulltext":"Marseille","city":"Marseille","country":"PositionOfInterest","kind":"commune","poiType":["commune"]}]}""" }
+        open(withPlanner = false) { url ->
+            val lyon = "Lyon" in java.net.URLDecoder.decode(url, "UTF-8")
+            val name = if (lyon) "Lyon" else "Marseille"
+            val x = if (lyon) 4.8357 else 5.3698; val y = if (lyon) 45.764 else 43.2965
+            """{"status":"OK","results":[{"x":$x,"y":$y,"fulltext":"$name","city":"$name","country":"PositionOfInterest","kind":"commune","poiType":["commune"]}]}"""
+        }
         val before = compose.repositoryFixture { app.repo.backup().entries }
+        // An earlier native journey may have retained Marseille. Establish another real camera first.
+        compose.onNodeWithTag("outdoor-search").performClick()
+        compose.onNodeWithTag("outdoor-search-field").performTextInput("Lyon")
+        val lyon = hasText("Lyon", substring = true) and hasClickAction() and hasAnyAncestor(hasTestTag("outdoor-search-results"))
+        compose.awaitOrDump("the initial distinct camera destination is received") { compose.onAllNodes(lyon).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNode(lyon).performClick()
         compose.onNodeWithTag("outdoor-primary").performClick()
         compose.onNodeWithTag("route-departure-field").performTextReplacement("Marseille")
         val result = hasText("Marseille", substring = true) and hasClickAction() and hasAnyAncestor(hasTestTag("outdoor-search-results"))
