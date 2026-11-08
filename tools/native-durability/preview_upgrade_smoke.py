@@ -173,7 +173,12 @@ def main():
             if "La carte ne s'affiche pas." in value:
                 raise RuntimeError('map opening refused')
             return value if time.monotonic()-entered >= 8 and 'Carte Outdoor.' in value else None
-        xml = wait(visible)
+        failure = None
+        try:
+            xml = wait(visible)
+        except (ValueError, RuntimeError, subprocess.CalledProcessError) as error:
+            failure = error
+            xml = dump()
         (out / (role + '-map.xml')).write_text(xml)
         png = subprocess.check_output([str(arg) for arg in [*adb, 'exec-out', 'screencap', '-p']])
         (out / (role + '-map.png')).write_bytes(png)
@@ -189,6 +194,8 @@ def main():
         print('BEGIN_SYNTHETIC_AVD_MAP_PNG_BASE64_' + role.upper(), flush=True)
         print(base64.b64encode(png).decode('ascii'), flush=True)
         print('END_SYNTHETIC_AVD_MAP_PNG_BASE64_' + role.upper(), flush=True)
+        if failure is not None:
+            raise failure
     try:
         wait(lambda: device('shell', 'getprop', 'sys.boot_completed').strip() == '1', 300)
         device('shell', 'input', 'keyevent', '82')
