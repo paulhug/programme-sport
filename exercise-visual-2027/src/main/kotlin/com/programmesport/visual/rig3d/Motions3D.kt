@@ -666,6 +666,10 @@ object Motions3D {
         Calf3D, DiamondPushUp3D,
         // Lot L-CL-50 : lot 5, reprises et nouveaux exercices.
         BarCurl3D, BicepsCurl3D, BoxSquat3D, FrontRaise3D, HipHinge3D,
+        // Reprises du lot 5 : bird_dog et db_lunge, corrigees sur le moteur 3D.
+        BirdDog3D, DbLunge3D,
+        // Lot L-CL-51 : trois nouveaux exercices sans guide.
+        DbPress3D, GoodMorning3D, TricepsPushdown3D,
     )
     /**
      * Ancien parking L-CL-42 « études » : vide depuis L-CL-43 (bulgarian_split / db_step_up

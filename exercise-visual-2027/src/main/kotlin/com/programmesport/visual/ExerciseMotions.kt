@@ -720,6 +720,10 @@ object ExerciseMotions {
         Calf, DiamondPushUp,
         // Lot L-CL-50 : lot 5, reprises et nouveaux exercices.
         BarCurl, BicepsCurl, BoxSquat, FrontRaise, HipHinge,
+        // Reprises du lot 5 : bird_dog et db_lunge, corrigees sur le moteur 3D.
+        BirdDog, DbLunge,
+        // Lot L-CL-51 : trois nouveaux exercices sans guide.
+        DbPress, GoodMorning, TricepsPushdown,
     )
     /**
      * Ancien parking L-CL-42 « 2D only » : vide depuis L-CL-43 (bulgarian_split / db_step_up

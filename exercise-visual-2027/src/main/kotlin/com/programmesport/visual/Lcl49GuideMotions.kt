@@ -220,7 +220,7 @@ object BirdDog : ExerciseMotion {
         return solveSplitPose(
             hip = hip, trunk = trunk, neck = trunk + deg(4f), head = trunk + deg(8f),
             ankleNear = ankleNear, ankleFar = ankleFar + FAR,
-            footNear = deg(40f), footFar = deg(40f),
+            footNear = deg(100f), footFar = deg(100f),
             knee = { it.y },
             wristNear = wrist, wristFar = wrist - Vec(95f * ext, 0f) + FAR,
             handNear = 0f, handFar = 0f,
@@ -274,13 +274,18 @@ object DbLunge : ExerciseMotion {
     )
 
     private fun backFoot(p: Float): Pair<Vec, Float> {
+        // Le pied arriere recule pendant la descente : un pied fixe etait stretched derriere la
+        // hanche, ce qui mettait la cuisse arriere hors des bornes du greement.
+        val ballX = lerp(frontAnkle.x - 40f, 149f, p)
         val a = deg(BACK_HEEL_RISE_DEG * p)
-        val ball = Vec(149f + 72f, L49_FLOOR)
+        val ball = Vec(ballX + 72f, L49_FLOOR)
         return ankleFromBall(ball, a) to a
     }
 
     private fun solve(phase: Float, trunkExtra: Float = 0f): Pose {
-        val p = ease(phase.coerceIn(0f, 1f))
+        val phase0 = phase.coerceIn(0f, 1f)
+        // Le bas est a 0.7 ; la phase 1 ramene debout.
+        val p = if (phase0 <= 0.7f) ease(phase0 / 0.7f) else ease((1f - phase0) / 0.3f)
         val (backAnkle, backFootAng) = backFoot(p)
         val standY = L49_FLOOR - Bones.ANKLE_HEIGHT - STRAIGHT_LEG
         val bottomY = L49_FLOOR - Bones.ANKLE_HEIGHT - BOTTOM_HIP_DROP

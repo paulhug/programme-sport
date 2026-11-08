@@ -1,0 +1,531 @@
+{
+  "schema": 1,
+  "exerciseId": "good_morning",
+  "nameFr": "Inclinaison du buste à la barre",
+  "summaryFr": "Inclinaison du buste avec la barre sur les épaules : le bassin recule, le buste descend devant, le dos reste plat, les genoux restent souples.",
+  "levelFr": "Intermédiaire",
+  "equipmentFr": [
+    "Barre sur les épaules",
+    "Sols solides",
+    "Poids du corps — aucun lest inventé"
+  ],
+  "provenance": {
+    "kind": "SYNTHESIS_UNREVIEWED",
+    "noteFr": "Synthèse Programme Sport de repères d'entraînement usuels, non relue par un professionnel. La prescription de la séance (répétitions, tempo, repos, réserve) prime."
+  },
+  "setup": [
+    {
+      "id": "setup-bar",
+      "topic": "GRIP",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Barre sur les trapèzes",
+      "detailFr": "La barre repose sur les trapèzes, jamais sur la nuque, les mains de part et d'autre des épaules.",
+      "whyFr": "Une barre sur la nuque comprime la colonne cervicale.",
+      "anchor": "BAR"
+    },
+    {
+      "id": "setup-feet",
+      "topic": "FEET",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Pieds à largeur de hanches",
+      "detailFr": "Pieds écartés de la largeur de hanches, orteils vers l'avant.",
+      "whyFr": "Un appui trop étroit ou trop large change la charge sur le dos.",
+      "anchor": "FOOT",
+      "check": {
+        "kind": "HEIGHT_ABOVE",
+        "at": 0.0,
+        "a": "HEEL",
+        "b": "FLOOR",
+        "min": -5,
+        "max": 25
+      }
+    },
+    {
+      "id": "setup-knee",
+      "topic": "PLACEMENT",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Genoux souples",
+      "detailFr": "Les genoux restent légèrement pliés, la charge est prise dans les mains.",
+      "whyFr": "Des genoux raides reportent la tension sur les ischio-jambiers.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "setup-grip",
+      "topic": "HANDS",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Prise stable de la barre",
+      "detailFr": "Les doigts serrent la barre, les poignets dans l'axe.",
+      "whyFr": "Une prise desserrée fait glisser la barre.",
+      "anchor": "HAND"
+    }
+  ],
+  "cues": [
+    {
+      "id": "cue-hip",
+      "topic": "PELVIS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Bassins en arrière",
+      "detailFr": "Les hanches reculent pendant que le buste descend : c'est la hanche qui pivote.",
+      "whyFr": "Si le buste descend sans que les hanches reculent, c'est le bas du dos qui encaisse.",
+      "anchor": "PELVIS",
+      "check": {
+        "kind": "HORIZONTAL_OFFSET",
+        "at": 0.6,
+        "a": "ANKLE",
+        "b": "PELVIS",
+        "min": 0,
+        "max": 260
+      }
+    },
+    {
+      "id": "cue-trunk",
+      "topic": "BACK",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Dos plat",
+      "detailFr": "Le dos ne s'arrondit pas pendant la descente.",
+      "whyFr": "Un dos arrondi transforme l'inclinaison en charge de colonne.",
+      "anchor": "LOWER_BACK",
+      "check": {
+        "kind": "SEGMENT_FROM_VERTICAL",
+        "at": 0.6,
+        "a": "PELVIS",
+        "b": "SHOULDER",
+        "min": 20,
+        "max": 62
+      }
+    },
+    {
+      "id": "cue-knee",
+      "topic": "FEET",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Genoux souples",
+      "detailFr": "Les genoux gardent un slight pli, ils ne se verrouillent pas.",
+      "whyFr": "Des genoux raides tirent sur les ischio-jambiers sur toute la course.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "cue-neck",
+      "topic": "GAZE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Tête dans l'axe",
+      "detailFr": "La tête suit le buste, le regard reste devant.",
+      "whyFr": "Lever le menton creuse le haut du dos.",
+      "anchor": "CHIN"
+    },
+    {
+      "id": "cue-path",
+      "topic": "TRAJECTORY",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Le buste descend en ligne droite",
+      "detailFr": "Le buste descend vers l'avant, les hanches reculent sur la même ligne.",
+      "whyFr": "Un buste qui descend en boucle est une flexion de dos déguisée.",
+      "anchor": "CHEST"
+    },
+    {
+      "id": "cue-shoulder",
+      "topic": "SHOULDERS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Épaules basses",
+      "detailFr": "Les épaules ne montent pas vers les oreilles.",
+      "whyFr": "Des épaules haussées tendent le trapèze et la nuque.",
+      "anchor": "SHOULDER"
+    },
+    {
+      "id": "gm-gaze",
+      "topic": "GAZE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Regard stable",
+      "detailFr": "Le regard reste devant, loin du sol.",
+      "whyFr": "Lever le menton tend la nuque.",
+      "anchor": "EYES"
+    },
+    {
+      "id": "gm-breathing",
+      "topic": "BREATHING",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Respirer",
+      "detailFr": "Inspire et souffle sans bloquer.",
+      "whyFr": "Pas d'apnée pendant l'effort.",
+      "anchor": "ABDOMEN"
+    },
+    {
+      "id": "gm-bracing",
+      "topic": "BRACING",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Ventre gainé",
+      "detailFr": "Le ventre reste serré pendant la répétition.",
+      "whyFr": "Le gainage tient le tronc.",
+      "anchor": "ABDOMEN"
+    },
+    {
+      "id": "gm-shoulders",
+      "topic": "SHOULDERS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Épaules basses",
+      "detailFr": "Les épaules restent loin des oreilles.",
+      "whyFr": "Des épaules haussées enlèvent de la place aux bras.",
+      "anchor": "SHOULDER"
+    },
+    {
+      "id": "gm-scapulae",
+      "topic": "SCAPULAE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Omoplates stables",
+      "detailFr": "Les omoplates ne s'ouvrent pas vers le plafond.",
+      "whyFr": "Le scapula qui part creuse le haut du dos.",
+      "anchor": "SCAPULA"
+    },
+    {
+      "id": "gm-wrists",
+      "topic": "WRISTS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Poignets dans l'axe",
+      "detailFr": "Les poignets restent droits, dans l'axe des avant-bras.",
+      "whyFr": "Un poignet cassé fatigue la main.",
+      "anchor": "WRIST"
+    },
+    {
+      "id": "gm-elbows",
+      "topic": "ELBOWS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Coudes guidés",
+      "detailFr": "Les coudes suivent la trajectoire prévue, sans écart excessif.",
+      "whyFr": "Protège l'articulation.",
+      "anchor": "ELBOW"
+    },
+    {
+      "id": "gm-amplitude",
+      "topic": "AMPLITUDE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Amplitude constante",
+      "detailFr": "La même amplitude à chaque répétition.",
+      "whyFr": "Rend les séances comparables.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "gm-rhythm",
+      "topic": "RHYTHM",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Tempo régulier",
+      "detailFr": "Descente et remontée de même durée, sans à-coup.",
+      "whyFr": "Un tempo propre garde la tension.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "gm-tempo",
+      "topic": "TEMPO",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Tempo d'apprentissage",
+      "detailFr": "Repère d'apprentissage : quand la séance prescrit un tempo, c'est lui qui s'applique.",
+      "whyFr": "La séance prime.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "gm-eccentric",
+      "topic": "ECCENTRIC",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Phase descendante contrôlée",
+      "detailFr": "La descente est maîtrisée, on ne laisse rien tomber.",
+      "whyFr": "La phase descendante compte autant que la remontée.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "gm-concentric",
+      "topic": "CONCENTRIC",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Remontée franche",
+      "detailFr": "La remontée se fait sans rebondir ni compenser.",
+      "whyFr": "Finition propre.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "gm-lockout",
+      "topic": "LOCKOUT",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Fin de répétition propre",
+      "detailFr": "La position de fin est tenue une seconde, sans secousse.",
+      "whyFr": "Le verrouillage protège l'articulation.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "gm-pause",
+      "topic": "PAUSE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Pas de rebond",
+      "detailFr": "On ne rebondit pas en fin de répétition.",
+      "whyFr": "Le rebond enlève du travail.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "gm-corrections",
+      "topic": "CORRECTIONS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Corriger avant de continuer",
+      "detailFr": "Si la posture part, tu arrêtes la répétition et tu reprends.",
+      "whyFr": "Continuer sur une position cassée n'apprend rien.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "gm-stop_signal",
+      "topic": "STOP_SIGNAL",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Arrêt si douleur",
+      "detailFr": "Tu arrêtes la série si une douleur vive apparaît.",
+      "whyFr": "Forcer sur une douleur vive peut aggraver une lésion.",
+      "anchor": "KNEE"
+    }
+  ],
+  "phases": [
+    {
+      "id": "ph-setup",
+      "stage": "SETUP",
+      "labelFr": "Installation",
+      "cueFr": "Barre sur les épaules, pieds stables, genoux souples."
+    },
+    {
+      "id": "ph-start",
+      "stage": "START",
+      "labelFr": "Départ",
+      "cueFr": "Buste vertical, charge proche du corps.",
+      "rigAt": 0.0,
+      "breathing": "FREE"
+    },
+    {
+      "id": "ph-down",
+      "stage": "ECCENTRIC",
+      "labelFr": "Descente",
+      "cueFr": "Le bassin recule, le buste descend devant.",
+      "rigAt": 0.45,
+      "breathing": "INHALE",
+      "durationHintFr": "≈ 2 s"
+    },
+    {
+      "id": "ph-bottom",
+      "stage": "BOTTOM",
+      "labelFr": "Incliné",
+      "cueFr": "Le tronc est incliné, le dos plat, la barre au niveau des genoux.",
+      "rigAt": 0.75,
+      "breathing": "EXHALE",
+      "durationHintFr": "0 à 1 s"
+    },
+    {
+      "id": "ph-up",
+      "stage": "CONCENTRIC",
+      "labelFr": "Remontée",
+      "cueFr": "Les hanches repoussent le buste à la verticale.",
+      "rigAt": 0.45,
+      "breathing": "EXHALE",
+      "durationHintFr": "≈ 1 s"
+    },
+    {
+      "id": "ph-lock",
+      "stage": "LOCKOUT",
+      "labelFr": "Verrouillage",
+      "cueFr": "Debout, buste droit, barre stable.",
+      "rigAt": 1.0,
+      "breathing": "FREE"
+    },
+    {
+      "id": "ph-end",
+      "stage": "RACK",
+      "labelFr": "Fin",
+      "cueFr": "Tu poses la barre au rack, tu souffles."
+    }
+  ],
+  "tempo": {
+    "eccentricS": [
+      2.0,
+      3.0
+    ],
+    "bottomPauseS": [
+      0.0,
+      0.5
+    ],
+    "concentricFr": "Remontée contrôlée",
+    "topPauseS": [
+      0.0,
+      0.5
+    ],
+    "noteFr": "Repère d'apprentissage. Quand la séance prescrit un tempo, c'est lui qui s'applique."
+  },
+  "errors": [
+    {
+      "id": "err-round",
+      "titleFr": "Dos qui s'arrondit",
+      "region": "LOWER_BACK",
+      "stages": [
+        "ALL"
+      ],
+      "seeFr": "Le bas du dos s'arrondit pendant la descente.",
+      "riskFr": "La charnière se fait à la place de la hanche.",
+      "fixFr": "Pousse les hanches en arrière, garde le dos plat.",
+      "severity": "CORRECT",
+      "fault": "ROUNDED_BACK"
+    },
+    {
+      "id": "err-hip",
+      "titleFr": "Hanches qui n'avancent pas",
+      "region": "PELVIS",
+      "stages": [
+        "ALL"
+      ],
+      "seeFr": "Le buste descend tout droit, les hanches restent en place.",
+      "riskFr": "La charge part sur le bas du dos et les ischio-jambiers.",
+      "fixFr": "Recule les hanches autant que le buste descend.",
+      "severity": "CORRECT",
+      "fault": "TORSO_COLLAPSE"
+    },
+    {
+      "id": "err-lock",
+      "titleFr": "Genoux verrouillés",
+      "region": "KNEE",
+      "stages": [
+        "ALL"
+      ],
+      "seeFr": "Les genoux se tendent complètement au bas du mouvement.",
+      "riskFr": "Les ischio-jambiers tirent sur toute la course.",
+      "fixFr": "Garde un slight pli dans les genoux.",
+      "severity": "CORRECT"
+    },
+    {
+      "id": "err-pain",
+      "titleFr": "Douleur vive",
+      "region": "LOWER_BACK",
+      "stages": [
+        "ALL"
+      ],
+      "seeFr": "Douleur nette au bas du dos, aux ischio-jambiers ou au genou.",
+      "riskFr": "Forcer sur une douleur vive peut aggraver une lésion.",
+      "fixFr": "Arrête la série. Consulter si la douleur persiste.",
+      "severity": "STOP"
+    }
+  ],
+  "sensations": {
+    "expectedFr": [
+      "Ischio-jambiers.",
+      "Fessiers.",
+      "Dos."
+    ],
+    "mustNotHurtFr": [
+      "Bas du dos.",
+      "Ischio-jambiers.",
+      "Genou."
+    ]
+  },
+  "muscleRolesFr": {
+    "muscle:adductors": "Aident le mouvement : adductors.",
+    "muscle:erector_spinae": "Moteur principal : erector spinae.",
+    "muscle:gluteus_maximus": "Moteur principal : gluteus maximus.",
+    "muscle:hamstrings": "Moteur principal : hamstrings.",
+    "muscle:rectus_abdominis": "Stabilise : rectus abdominis.",
+    "muscle:transversus_abdominis": "Stabilise : transversus abdominis.",
+    "muscle:trapezius_upper": "Stabilise : trapezius upper."
+  },
+  "joints": [
+    {
+      "code": "hip",
+      "labelFr": "Hanche",
+      "attentionFr": "Pivote, recule.",
+      "anchor": "PELVIS"
+    },
+    {
+      "code": "knee",
+      "labelFr": "Genou",
+      "attentionFr": "Souple, jamais verrouillé.",
+      "anchor": "KNEE"
+    },
+    {
+      "code": "lumbar_spine",
+      "labelFr": "Bas du dos",
+      "attentionFr": "Plat.",
+      "anchor": "LOWER_BACK"
+    }
+  ],
+  "safety": {
+    "setupFr": [
+      "Barre et poids selon la prescription.",
+      "Sol stable, espace devant pour le buste."
+    ],
+    "aloneFr": [
+      "Personne derrière toi : le buste part vers l'avant."
+    ],
+    "failureFr": [
+      "Tu poses la barre, tu reviens debout, tu souffles."
+    ]
+  },
+  "variants": [
+    {
+      "kind": "EASIER",
+      "nameFr": "Inclinaison sans charge",
+      "whyFr": "Même mouvement, sans barre. Hors catalogue de l'application.",
+      "catalogId": null
+    },
+    {
+      "kind": "BODYWEIGHT",
+      "nameFr": "Charnière de hanche",
+      "whyFr": "La version sans charge de la référence.",
+      "catalogId": "hip_hinge"
+    },
+    {
+      "kind": "ALTERNATIVE",
+      "nameFr": "Soulevé de terre roumain",
+      "whyFr": "Même charnière, un peu plus verticale.",
+      "catalogId": "bar_rdl"
+    }
+  ],
+  "notApplicable": {
+    "EQUIPMENT_VARIANTS": "Pas de machine : une barre suffit."
+  }
+}

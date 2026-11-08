@@ -46,6 +46,10 @@ class Lcl37GuideMotionsTest {
                 "calf", "diamond_pushup",
                 // Lot L-CL-50 : lot 5 (reprise de bird_dog ; nouveaux bar_curl, biceps_curl, box_squat, front_raise).
                 "bar_curl", "biceps_curl", "box_squat", "front_raise", "hip_hinge",
+        // Reprises du lot 5 : bird_dog et db_lunge, corrigees sur le moteur 3D.
+        "bird_dog", "db_lunge",
+        // Lot L-CL-51 : trois nouveaux exercices sans guide.
+        "db_press", "good_morning", "triceps_pushdown",
             ).filterNot { it in receivedLcl46 },
             ExerciseMotions.CANDIDATE_IDS,
         )
