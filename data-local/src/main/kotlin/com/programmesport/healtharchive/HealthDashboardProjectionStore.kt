@@ -14,6 +14,7 @@ internal class HealthDashboardProjectionStore(private val db:SupportSQLiteDataba
     private val source:(String)->VersionedHealthRecord?,private val corrections:()->HealthCorrections) {
     companion object {
         val RULE="health-home-days-3/${HealthBrowseProjection.VERSION}/${HealthDashboard.VERSION}/${HealthEpisodes.VERSION}/${HealthTimeAudit.VERSION}/${com.programmesport.healtharchive.presentation.TrustedHealthDisplay.VERSION}/${EventIdentityResolver.VERSION}/${HealthSleepSummaries.FIELD}/received-intervals-1"
+        private val PENDING_RULE="$RULE/pending"
         private const val MAX_PLAIN=12*1024*1024
         private const val MAX_ENCODED=768*1024
     }
@@ -58,7 +59,15 @@ internal class HealthDashboardProjectionStore(private val db:SupportSQLiteDataba
         require(java.time.temporal.ChronoUnit.DAYS.between(first,last)<=36_600) {"HEALTH_HOME_INTERVAL_LIMIT"}
         return generateSequence(first) {it.plusDays(1)}.takeWhile {it<=last}.toList()
     }
-    private fun mark(a:Instant,b:Instant) {zones().forEach {z->occupied(a,b,ZoneId.of(z)).forEach {dirty.add(z to it)}}}
+    private fun mark(a:Instant,b:Instant,affectedZones:List<String> = zones()) {
+        affectedZones.forEach {z->occupied(a,b,ZoneId.of(z)).forEach {day->
+            dirty.add(z to day)
+            // This derived receipt survives a process death between migration batches.
+            // It is never decoded or presented as an empty/complete day.
+            db.execSQL("INSERT OR REPLACE INTO health_home_days VALUES(?,?,?,?,?)",
+                arrayOf<Any?>(z,day.toString(),PENDING_RULE,0L,byteArrayOf()))
+        }}
+    }
     /** Only a proven current contribution in every registered zone can skip a repeated head. */
     fun containsHead(key:RecordKey,revision:String):Boolean {
         if(!exists())return false
@@ -70,11 +79,12 @@ internal class HealthDashboardProjectionStore(private val db:SupportSQLiteDataba
             "SELECT 1 FROM health_home_contributions c WHERE c.recordKey=r.recordKey AND c.zone=z.zone AND c.rule=?))",
             encoded,revision,RULE,RULE,RULE).use {it.moveToFirst()}
     }
-    fun head(key:RecordKey,revision:String?,deleted:Boolean,provided:VersionedHealthRecord?=null) {
+    fun head(key:RecordKey,revision:String?,deleted:Boolean,provided:VersionedHealthRecord?=null,projectionZone:ZoneId?=null) {
         ensure()
+        val affectedZones=projectionZone?.let {listOf(zoneKey(it))} ?: zones()
         val encoded=Json.encodeToString(RecordKey.serializer(),key)
         sql("SELECT startInstant,endInstant FROM health_home_records WHERE recordKey=? AND active=1",encoded).use {c->
-            if(c.moveToFirst())mark(Instant.parse(c.getString(0)),Instant.parse(c.getString(1)))
+            if(c.moveToFirst())mark(Instant.parse(c.getString(0)),Instant.parse(c.getString(1)),affectedZones)
         }
         if(deleted || revision==null) {
             db.execSQL("UPDATE health_home_records SET active=0 WHERE recordKey=?",arrayOf<Any?>(encoded))
@@ -85,14 +95,14 @@ internal class HealthDashboardProjectionStore(private val db:SupportSQLiteDataba
         val a=Instant.parse(record.raw.time.start);val b=Instant.parse(record.raw.time.end ?: record.raw.time.start)
         db.execSQL("INSERT OR REPLACE INTO health_home_records VALUES(?,?,1,?,?,?,?,?)",arrayOf<Any?>(encoded,revision,a.epochSecond,b.epochSecond,HealthEpisodes.stableId(key),a.toString(),b.toString()))
         val decisions=corrections()
-        for(z in zones()) {
+        for(z in affectedZones) {
             val payload=try {pack(HealthDashboardProjectionCodec.record(fold(record,ZoneId.of(z),decisions)))}
                 catch(e:IllegalArgumentException) {refusedRecord(record,e)}
                 catch(e:IllegalStateException) {refusedRecord(record,e)}
             db.execSQL("INSERT OR REPLACE INTO health_home_contributions VALUES(?,?,?,?)",arrayOf<Any?>(encoded,z,RULE,payload))
             db.execSQL("DELETE FROM health_home_pending WHERE recordKey=? AND zone=?",arrayOf<Any?>(encoded,z))
         }
-        mark(a,b)
+        mark(a,b,affectedZones)
     }
     fun correction(command:HealthCorrection) {
         ensure()
@@ -115,24 +125,38 @@ internal class HealthDashboardProjectionStore(private val db:SupportSQLiteDataba
                 if(it.moveToFirst())(if(it.isNull(0))null else it.getString(0)) to (it.getInt(1)!=0) else null to true
             }
             head(Json.decodeFromString(RecordKey.serializer(),key),current.first,current.second,
-                if(!current.second)current.first?.let(load) else null)
+                if(!current.second)current.first?.let(load) else null,projectionZone=zone)
         }
         finish();return keys.isNotEmpty()
     }
     fun finish() {
+        if(!exists())return
+        sql("SELECT zone,day FROM health_home_days WHERE rule=?",PENDING_RULE).use {c->
+            while(c.moveToNext())dirty.add(c.getString(0) to LocalDate.parse(c.getString(1)))
+        }
         if(dirty.isEmpty())return
         val generation=sql("SELECT generation FROM health_home_meta WHERE id=0").use {it.moveToFirst();Math.addExact(it.getLong(0),1L)}
         val decisions=corrections()
+        var published=false
         for((z,day) in dirty.toList()) {
+            val zone=ZoneId.of(z)
+            val a=day.atStartOfDay(zone).toInstant();val b=day.plusDays(1).atStartOfDay(zone).toInstant()
+            // Current-head metadata includes legacy sources not yet represented in
+            // health_home_records. Conservative second bounds may defer an adjacent
+            // boundary record, but never publish a partial civil day.
+            val pending=sql("SELECT 1 FROM health_home_pending p JOIN heads h ON h.recordKey=p.recordKey "+
+                "JOIN revisions r ON r.id=h.revision WHERE p.zone=? AND h.deleted=0 AND r.startSecond<? AND r.endSecond>=? LIMIT 1",
+                z,b.epochSecond,a.epochSecond).use {it.moveToFirst()}
+            if(pending)continue
             val result=try {buildDay(z,day,decisions)}
                 catch(e:IllegalArgumentException) {refusedDay(e)}
                 catch(e:IllegalStateException) {refusedDay(e)}
             val payload=try {pack(HealthDashboardProjectionCodec.day(result))}
                 catch(e:IllegalStateException) {pack(HealthDashboardProjectionCodec.day(refusedDay(e)))}
             db.execSQL("INSERT OR REPLACE INTO health_home_days VALUES(?,?,?,?,?)",arrayOf<Any?>(z,day.toString(),RULE,generation,payload))
+            dirty.remove(z to day);published=true
         }
-        db.execSQL("UPDATE health_home_meta SET generation=? WHERE id=0",arrayOf<Any?>(generation))
-        dirty.clear()
+        if(published)db.execSQL("UPDATE health_home_meta SET generation=? WHERE id=0",arrayOf<Any?>(generation))
     }
     private fun buildDay(z:String,day:LocalDate,decisions:HealthCorrections):HealthDashboardDayProjection {
             val zone=ZoneId.of(z);val a=day.atStartOfDay(zone).toInstant();val b=day.plusDays(1).atStartOfDay(zone).toInstant()
@@ -197,6 +221,7 @@ internal class HealthDashboardProjectionStore(private val db:SupportSQLiteDataba
         val z=zoneKey(zone)
         if(!sql("SELECT 1 FROM health_home_zones WHERE zone=? AND rule=?",z,RULE).use {it.moveToFirst()})return null
         if(sql("SELECT 1 FROM health_home_pending WHERE zone=? LIMIT 1",z).use {it.moveToFirst()})return null
+        if(sql("SELECT 1 FROM health_home_days WHERE zone=? AND rule=? LIMIT 1",z,PENDING_RULE).use {it.moveToFirst()})return null
         val generation=sql("SELECT generation FROM health_home_meta WHERE id=0").use {if(it.moveToFirst())it.getLong(0) else return null}
         var headerCount=0
         val days=sql("SELECT payload FROM health_home_days WHERE zone=? AND day>=? AND day<=? AND rule=? ORDER BY day DESC",z,from.toString(),through.toString(),RULE).use {c->
@@ -230,6 +255,7 @@ internal class HealthDashboardProjectionStore(private val db:SupportSQLiteDataba
         val z=zoneKey(zone)
         if(!sql("SELECT 1 FROM health_home_zones WHERE zone=? AND rule=?",z,RULE).use {it.moveToFirst()})return null
         if(sql("SELECT 1 FROM health_home_pending WHERE zone=? LIMIT 1",z).use {it.moveToFirst()})return null
+        if(sql("SELECT 1 FROM health_home_days WHERE zone=? AND rule=? LIMIT 1",z,PENDING_RULE).use {it.moveToFirst()})return null
         val generation=generation() ?: return null
         val aggregates=mutableListOf<HealthMetricDayAggregate>()
         val descriptors=linkedMapOf<String,HealthMetricDescriptor>()
