@@ -49,6 +49,11 @@ fun SettingsScreen(
     Page("Paramètres", "Ton application, tes repères, tes données.") {
         SettingsHero()
 
+        SettingsGroup {
+            ListRow("", "Sauvegarde et restauration", "Journal et Santé réunis, avec un seul mot de passe",
+                icon = SportIcons.Archive, modifier = Modifier.testTag("settings-backup"), onClick = openBackup)
+        }
+
         SectionHeader("Ton entraînement")
         SettingsGroup {
             ListRow("", "Préférences et disponibilités", "Jours, durées, allure facile et niveau de détail des propositions",

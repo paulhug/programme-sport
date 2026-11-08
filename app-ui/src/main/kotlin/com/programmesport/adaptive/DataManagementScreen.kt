@@ -73,19 +73,11 @@ internal fun DataManagementScreen(
             Text("entrées actuelles du journal", style = MaterialTheme.typography.titleMedium)
             Text("Tes réglages, intégrations et préférences ne sont jamais effacés par catégorie.", style = MaterialTheme.typography.bodyMedium)
         }
-        SectionHeader("Sauvegarder et restaurer")
-        Text("Deux archives complémentaires : le journal sportif et les sources santé avec leurs corrections.",
+        SectionHeader("Sauvegarde et restauration")
+        Text("Le journal sportif et les sources Santé peuvent être sauvegardés ensemble, avec un seul mot de passe.",
             style = MaterialTheme.typography.bodyLarge)
-        Surface(shape = RoundedCornerShape(28.dp), color = MaterialTheme.colorScheme.surfaceContainerLow, modifier = Modifier.fillMaxWidth()) {
-            Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text("Journal sportif", style = MaterialTheme.typography.titleLarge)
-                Text("Programmes, objectifs, parcours et préférences enregistrées. Les boutons du journal ne sauvegardent pas l’archive santé.",
-                    style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                WideButton("Créer une sauvegarde chiffrée", onClick = openBackup)
-                Secondary("Vérifier et restaurer une sauvegarde", openRestore)
-                Secondary("Exporter un CSV non chiffré", openCsvExport)
-            }
-        }
+        WideButton("Sauvegarde et restauration", onClick = openBackup)
+        Secondary("Exporter un CSV non chiffré", openCsvExport)
         AutomaticJournalRecoveryPanel(
             points = recoveryPoints?.map { JournalRecoveryPointView(it.id, date(it.at), "${it.entryCount} événement(s)") },
             busy = busy,
@@ -93,13 +85,6 @@ internal fun DataManagementScreen(
             onLoad = vm::loadJournalRecovery,
             onInspect = vm::inspectJournalRecovery,
         )
-        Surface(shape = RoundedCornerShape(28.dp), color = MaterialTheme.colorScheme.surfaceContainerLow, modifier = Modifier.fillMaxWidth()) {
-            Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text("Sources santé", style = MaterialTheme.typography.titleLarge)
-                Text("Les données originales et tes corrections, dans leur propre sauvegarde.", style = MaterialTheme.typography.bodyMedium)
-                WideButton("Sauvegarde des sources santé et corrections", onClick = openHealthBackup)
-            }
-        }
         SectionHeader("Effacer par catégorie")
         Text("Un effacement demande une authentification et ne peut pas être annulé depuis l'application. Les états précédents conservés sur cet appareil sont aussi effacés. Un fichier de sauvegarde exporté reste restaurable.",
             style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)

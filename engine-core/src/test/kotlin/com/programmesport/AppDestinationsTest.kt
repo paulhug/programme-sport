@@ -12,7 +12,7 @@ class AppDestinationsTest {
             setOf(
                 "coach", "assistant", "tests", "body", "sync", "goal-projects", "programs",
                 "running-program", "equipment", "roadmap", "builder", "routes", "fiches", "progress",
-                "profile", "settings", "assistant-settings", "health", "training", "exercises",
+                "profile", "settings", "assistant-settings", "health", "training", "exercises", "backup",
             ),
             AppDestinations.ids,
         )

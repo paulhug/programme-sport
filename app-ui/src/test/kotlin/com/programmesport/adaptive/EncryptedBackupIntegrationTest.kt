@@ -241,7 +241,8 @@ class EncryptedBackupIntegrationTest {
         compose.onNodeWithText("Exporter un CSV non chiffré").performScrollTo().performClick()
         compose.onNodeWithText("Exporter un CSV non chiffré ?").assertExists()
         compose.onNodeWithText("Annuler").performClick()
-        compose.onNodeWithText("Créer une sauvegarde chiffrée").performScrollTo().performClick()
+        compose.onNodeWithText("Sauvegarde et restauration").performScrollTo().performClick()
+        compose.onNodeWithText("Créer une sauvegarde").performScrollTo().performClick()
         compose.onNodeWithText("Choisir le fichier").assertIsNotEnabled()
         compose.onNodeWithText("Mot de passe").performTextReplacement("Une phrase longue de test")
         compose

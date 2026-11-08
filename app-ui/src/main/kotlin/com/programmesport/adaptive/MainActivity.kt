@@ -849,6 +849,7 @@ fun SportApp(
             // D-15 : l'ancien profil et les paramètres ne font plus qu'un écran, les Paramètres.
             "profile" -> settingsOpen = true
             "settings" -> settingsOpen = true
+            "backup" -> syncPage = SyncPage.HEALTH_BACKUP
             "assistant-settings" -> { settingsOpen = true; assistantSettingsOpen = true }
             // Sans cette branche, un identifiant inconnu — une destination renommée d'un côté
             // et pas de l'autre — fermait toutes les surfaces ouvertes et n'en ouvrait aucune,
@@ -1486,9 +1487,10 @@ fun SportApp(
                         }
                         SyncPage.HEALTH_LIBRARY -> HealthConnectDataEntry(browseOnly=true,onSources={selectFeature("sync")},onAssistant={selectFeature("assistant")}) {syncPage=null;leaveSearchIfClear()}
                         SyncPage.HEALTH_CONNECT -> HealthConnectDataEntry(legacy={syncPage=null;modal="health-connect"},
-                            historyCatchUpOnly=historyCatchUpChannel == "HEALTH_CONNECT") { syncPage=null;historyCatchUpChannel=null;leaveSearchIfClear() }
+                            historyCatchUpOnly=historyCatchUpChannel == "HEALTH_CONNECT",
+                            onBackup={syncPage=SyncPage.HEALTH_BACKUP;historyCatchUpChannel=null}) { syncPage=null;historyCatchUpChannel=null;leaveSearchIfClear() }
                         SyncPage.FILE_IMPORT -> ActivityFileImportScreen(vm) { syncPage = null; leaveSearchIfClear() }
-                        SyncPage.HEALTH_BACKUP -> HealthBackupScreen { syncPage = null; leaveSearchIfClear() }
+                        SyncPage.HEALTH_BACKUP -> UnifiedBackupScreen(vm) { syncPage = null; leaveSearchIfClear() }
                         null -> Unit
                     }
                 }
@@ -1529,11 +1531,9 @@ fun SportApp(
                         DataManagementScreen(
                             vm, state, protectedAction,
                             back = { dataManagementOpen = false },
-                            openBackup = { modal = "backup-password" },
+                            openBackup = { syncPage = SyncPage.HEALTH_BACKUP },
                             openCsvExport = { modal = "csv-export" },
-                            openRestore = {
-                                import.launch(arrayOf("application/json", "text/plain", "application/octet-stream"))
-                            },
+                            openRestore = { syncPage = SyncPage.HEALTH_BACKUP },
                             openReset = { modal = "reset" },
                             openHealthBackup = { syncPage = SyncPage.HEALTH_BACKUP },
                         )
@@ -1549,11 +1549,9 @@ fun SportApp(
                             openSync = { selectFeature("sync") },
                             openDiagnostics = { diagnosticsOpen = true },
                             openAdvancedPreferences = { modal = "settings" },
-                            openBackup = { modal = "backup-password" },
+                            openBackup = { syncPage = SyncPage.HEALTH_BACKUP },
                             openCsvExport = { modal = "csv-export" },
-                            openRestore = {
-                                import.launch(arrayOf("application/json", "text/plain", "application/octet-stream"))
-                            },
+                            openRestore = { syncPage = SyncPage.HEALTH_BACKUP },
                             openReset = { modal = "reset" },
                             openDataManagement = { dataManagementOpen = true },
                             openBody = { modal = "body" },

@@ -88,6 +88,9 @@ object AppDestinations {
         Destination("settings", "Paramètres",
             "Entraînement, corps, Assistant, confidentialité, données et diagnostics",
             keywords = "parametres reglages preferences profil gestion des donnees effacer reinitialiser verrouillage"),
+        Destination("backup", "Sauvegarde et restauration",
+            "Journal sportif et Santé réunis · créer une sauvegarde ou restaurer un ancien fichier",
+            keywords = "sauvegarde sauvegardes sauvegarder restauration restaurer backup fichier mot de passe"),
     )
 
     val ids: Set<String> = all.map { it.id }.toSet()
