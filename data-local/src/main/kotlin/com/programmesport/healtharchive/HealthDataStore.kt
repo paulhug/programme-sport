@@ -22,6 +22,10 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
     /** A compact committed SQLCipher view; this getter never opens archive pages or heads. */
     fun dashboardProjection(from:java.time.LocalDate,through:java.time.LocalDate,zone:java.time.ZoneId):HealthDashboardProjection? =
         synchronized(gate) {dashboardProjectionStore.read(from,through,zone)}
+    /** Broad graphs stream committed days without collecting their scalar observations. */
+    fun dashboardAggregateProjection(from:java.time.LocalDate,through:java.time.LocalDate,zone:java.time.ZoneId,
+        series:HealthSeriesId,checkActive:()->Unit = {}):HealthDashboardProjection? =
+        synchronized(gate) {dashboardProjectionStore.readAggregate(from,through,zone,series,checkActive)}
     fun dashboardProjectionGeneration():Long? = synchronized(gate) {dashboardProjectionStore.generation()}
     /** One bounded legacy/rule/zone migration batch, explicitly run by a background reader. */
     fun prepareDashboardProjection(zone:java.time.ZoneId,maxRecords:Int=16,checkActive:()->Unit={}):Boolean = tx {

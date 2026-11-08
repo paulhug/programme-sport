@@ -205,10 +205,53 @@ internal class HealthDashboardProjectionStore(private val db:SupportSQLiteDataba
         val complete=days.all {it.complete}
         return HealthDashboardProjection(from,through,zone,generation,RULE,complete,
             observations.filter {it.personalDecision!=HealthPointDecision.EXCLUDED},days.flatMap {it.descriptors}.groupBy {it.key}.map {(_,v)->v.maxBy {it.at}},
-            days.flatMap {it.days},days.flatMap {it.events}.distinctBy {it.id}.sortedByDescending {it.start},
+            days.flatMap {it.days}.sortedBy {it.day},days.flatMap {it.events}.distinctBy {it.id}.sortedByDescending {it.start},
             days.flatMap {it.intervalObservations}.distinctBy {it.id},HealthExclusionCounts.from(observations,complete,HealthObservationScope.SCALAR_HEADERS),
             observations.groupBy {it.at.atZone(zone).toLocalDate()}.mapValues {(_,v)->HealthExclusionCounts.from(v,complete,HealthObservationScope.SCALAR_HEADERS)},
             days.flatMap {it.timeIssues}.distinctBy {it.revision})
+    }
+    /** One decoded day at a time; graph observations stay in their persisted accumulators. */
+    fun readAggregate(from:LocalDate,through:LocalDate,zone:ZoneId,series:HealthSeriesId,
+        checkActive:()->Unit):HealthDashboardProjection? {
+        require(from<=through)
+        if(!exists())return null
+        val z=zoneKey(zone)
+        if(!sql("SELECT 1 FROM health_home_zones WHERE zone=? AND rule=?",z,RULE).use {it.moveToFirst()})return null
+        if(sql("SELECT 1 FROM health_home_pending WHERE zone=? LIMIT 1",z).use {it.moveToFirst()})return null
+        val generation=generation() ?: return null
+        val aggregates=mutableListOf<HealthMetricDayAggregate>()
+        val descriptors=linkedMapOf<String,HealthMetricDescriptor>()
+        val issues=linkedMapOf<String,HealthDashboardTimeIssue>()
+        var complete=true
+        var countsKnown=true
+        var excluded=0
+        var restored=0
+        sql("SELECT payload FROM health_home_days WHERE zone=? AND day>=? AND day<=? AND rule=? ORDER BY day ASC",
+            z,from.toString(),through.toString(),RULE).use {cursor->
+            while(cursor.moveToNext()) {
+                checkActive()
+                val day=HealthDashboardProjectionCodec.day(unpack(cursor.getBlob(0)))
+                complete=complete && day.complete
+                val headers=day.values.filter {HealthSeriesId.of(it)==series}
+                if(headers.size>20_000)countsKnown=false
+                else {
+                    val counts=HealthExclusionCounts.from(headers,day.complete,HealthObservationScope.SCALAR_HEADERS)
+                    countsKnown=countsKnown && counts.complete
+                    excluded+=counts.excluded ?: 0
+                    restored+=counts.restored ?: 0
+                }
+                aggregates.addAll(day.days.filter {HealthSeriesId.of(it.latest)==series})
+                day.descriptors.filter {it.metric==series.metric && it.unit==series.unit && it.sourceKey==series.sourceKey}.forEach {d->
+                    if(descriptors[d.key]?.at?.let {it>=d.at}!=true)descriptors[d.key]=d
+                }
+                day.timeIssues.filter {it.sourceKey==series.sourceKey}.forEach {issues[it.revision]=it}
+            }
+        }
+        checkActive()
+        return HealthDashboardProjection(from,through,zone,generation,RULE,complete,emptyList(),descriptors.values.toList(),
+            aggregates,emptyList(),
+            exclusions=HealthExclusionCounts(if(countsKnown && complete)listOf(HealthSeriesExclusions(series,excluded,restored)) else emptyList(),
+                countsKnown && complete,HealthObservationScope.SCALAR_HEADERS),timeIssues=issues.values.toList())
     }
     private fun fold(record:VersionedHealthRecord,zone:ZoneId,decisions:HealthCorrections):HealthDashboardRecordProjection {
         val raw=record.raw
