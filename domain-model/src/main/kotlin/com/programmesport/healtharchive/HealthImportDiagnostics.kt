@@ -1,5 +1,8 @@
+@file:OptIn(kotlinx.serialization.ExperimentalSerializationApi::class)
+
 package com.programmesport.healtharchive
 
+import kotlinx.serialization.EncodeDefault
 import kotlinx.serialization.Serializable
 
 /** Closed vocabulary only. Neither exception messages nor source IDs/tokens belong here. */
@@ -29,10 +32,31 @@ import kotlinx.serialization.Serializable
 @Serializable enum class HealthTaskResult {
     PENDING, SUCCESS, EMPTY, MISSING_PERMISSION, UNAVAILABLE, SOURCE_ERROR, LOCAL_ERROR
 }
+/** Constant class names only. Unknown SDK classes are OTHER, never arbitrary source text. */
+@Serializable enum class HealthExceptionClass(val className:String) {
+    ILLEGAL_ARGUMENT("java.lang.IllegalArgumentException"), ILLEGAL_STATE("java.lang.IllegalStateException"),
+    RUNTIME("java.lang.RuntimeException"), NULL_POINTER("java.lang.NullPointerException"),
+    ARITHMETIC("java.lang.ArithmeticException"), CLASS_CAST("java.lang.ClassCastException"),
+    NUMBER_FORMAT("java.lang.NumberFormatException"), NO_SUCH_ELEMENT("java.util.NoSuchElementException"),
+    NOT_IMPLEMENTED("kotlin.NotImplementedError"),
+    SECURITY("java.lang.SecurityException"), UNSUPPORTED_OPERATION("java.lang.UnsupportedOperationException"),
+    IO("java.io.IOException"), FILE_NOT_FOUND("java.io.FileNotFoundException"),
+    REMOTE("android.os.RemoteException"), DEAD_OBJECT("android.os.DeadObjectException"),
+    TRANSACTION_TOO_LARGE("android.os.TransactionTooLargeException"), BAD_PARCELABLE("android.os.BadParcelableException"),
+    SERVICE_SPECIFIC("android.os.ServiceSpecificException"),
+    HEALTH_CONNECT("android.health.connect.HealthConnectException"),
+    SQLITE("android.database.sqlite.SQLiteException"), SQLITE_FULL("android.database.sqlite.SQLiteFullException"),
+    SQLITE_IO("android.database.sqlite.SQLiteDiskIOException"), TIMEOUT("java.util.concurrent.TimeoutException"),
+    HEALTH_IMPORT("com.programmesport.healtharchive.HealthImportFailure"), OTHER("OTHER")
+}
+fun healthExceptionClass(error:Throwable):HealthExceptionClass =
+    HealthExceptionClass.entries.firstOrNull {it.className==error.javaClass.name} ?: HealthExceptionClass.OTHER
+
 @Serializable data class HealthImportFault(val code: HealthImportCode, val stage: HealthImportStage,
     val reason: HealthFailureReason = HealthFailureReason.UNKNOWN,
     val result: HealthTaskResult = HealthTaskResult.SOURCE_ERROR,
-    val stopImport: Boolean = false, val sdkCode: Int? = null) {
+    val stopImport: Boolean = false, val sdkCode: Int? = null,
+    @EncodeDefault(EncodeDefault.Mode.NEVER) val exceptionClass:HealthExceptionClass? = null) {
     init { require(result !in setOf(HealthTaskResult.PENDING,HealthTaskResult.SUCCESS,HealthTaskResult.EMPTY)) }
 }
 

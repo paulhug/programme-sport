@@ -44,10 +44,11 @@ class HealthConnectDataImport(private val data: HealthDataStore,private val tran
                 t is java.io.IOException -> HealthFailureReason.SDK_CONNECTION
                 else -> HealthFailureReason.SDK_OTHER
             }
-            val fault = (t as? HealthImportFailure)?.fault ?: HealthImportFault(if (historyPermission) HealthImportCode.HEALTH_CONNECT_HISTORY_PERMISSION_REQUIRED
+            val original = (t as? HealthImportFailure)?.fault ?: HealthImportFault(if (historyPermission) HealthImportCode.HEALTH_CONNECT_HISTORY_PERMISSION_REQUIRED
                 else if (permission) HealthImportCode.HEALTH_CONNECT_PERMISSION_REQUIRED
                 else if (expired) HealthImportCode.CHANGE_TOKEN_EXPIRED else HealthImportCode.HEALTH_CONNECT_SOURCE_ERROR,
                 stage, reason, if (permission) HealthTaskResult.MISSING_PERMISSION else HealthTaskResult.SOURCE_ERROR)
+            val fault=original.copy(exceptionClass=original.exceptionClass ?: healthExceptionClass(t))
             // Closed type/stage/code plus exception class only: never provider messages or data.
             android.util.Log.w("HealthConnectImport", "type=$type stage=${stage.name} code=${fault.code.name} exception=${t.javaClass.name}")
             throw FamilyFailure(fault)
