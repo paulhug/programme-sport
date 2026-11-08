@@ -40,7 +40,9 @@ class HealthAutomaticPauseJourneyTest {
     @get:Rule(order=0) val owner=RestoreBackupOwnerRule()
     @get:Rule(order=1) val compose=createComposeRule()
 
-    @Test fun automaticOffIgnoresSessionCompletionButTheRealManualSyncButtonStillReads() {
+    @Test
+    @Config(application=ManualSyncHealthApplication::class)
+    fun automaticOffIgnoresSessionCompletionButTheRealManualSyncButtonStillReads() {
         val app=ApplicationProvider.getApplicationContext<TestSportApplication>()
         app.getSharedPreferences("health-auto-v1",Context.MODE_PRIVATE).edit().clear().commit()
         WorkManagerTestInitHelper.initializeTestWorkManager(app,
@@ -369,5 +371,14 @@ class HealthAutomaticPauseJourneyTest {
             compose.runOnIdle {page="home";models.clear()}
             db.helper.close();TestHealthGateway.reset()
         }
+    }
+}
+
+/** Complete synthetic provider through the application's existing gateway factory. */
+class ManualSyncHealthApplication:TestSportApplication() {
+    override fun createHealthGateway():HealthGateway=object:HealthGateway by TestHealthGateway {
+        override suspend fun changesToken(category:HealthCategory)="SYNTHETIC-manual-token"
+        override suspend fun changes(category:HealthCategory,token:String,window:HealthWindow,
+            knownSources:Set<String>)=HealthChangesPage(emptyList(),"SYNTHETIC-manual-next",false)
     }
 }
