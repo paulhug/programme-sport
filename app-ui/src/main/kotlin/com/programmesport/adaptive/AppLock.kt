@@ -56,6 +56,10 @@ internal class AppLockController(
 
     private var challenge: Challenge? = null
 
+    internal val authorizationGeneration: Long get() = serial
+    internal fun ownsChallenge(id: Long): Boolean =
+        challenge?.let { it.id == id && now() - it.at in 0..120_000 } == true
+
     fun visible() {
         visible = true
         val request = challenge

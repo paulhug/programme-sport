@@ -6,6 +6,7 @@ import android.content.ContentProvider
 import android.content.ContentValues
 import android.content.Intent
 import android.database.Cursor
+import android.hardware.biometrics.BiometricPrompt
 import android.net.Uri
 import android.os.ParcelFileDescriptor
 import androidx.compose.ui.test.*
@@ -29,6 +30,7 @@ import org.robolectric.annotation.GraphicsMode
 import org.robolectric.shadows.ShadowBiometricPrompt
 import org.robolectric.shadows.ShadowContentResolver
 import org.robolectric.shadows.ShadowSystemClock
+import org.robolectric.util.ReflectionHelpers
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk=[34],qualifiers="fr-rFR-w411dp-h891dp",application=TestSportApplication::class)
@@ -119,8 +121,11 @@ class UnifiedBackupLifecycleJourneyTest {
             }
             assertEquals("No public copy can reuse the proof from before the long picker",0,destination.writes)
             val preRotationPrompt=ShadowBiometricPrompt.getCurrentPrompt()
+            val oldSession=ReflectionHelpers.getStaticField<Any>(ShadowBiometricPrompt::class.java,"currentAuthenticateSession")
+            val oldCallback=ReflectionHelpers.getField<BiometricPrompt.AuthenticationCallback>(oldSession,"callback")
+            val oldResult=ReflectionHelpers.callInstanceMethod<BiometricPrompt.AuthenticationResult>(oldSession,"getAuthenticationResult")
             compose.activityRule.scenario.recreate()
-            compose.runOnUiThread {ShadowBiometricPrompt.authenticateCurrentSessionSuccessfully()}
+            compose.runOnUiThread {oldCallback.onAuthenticationSucceeded(oldResult)}
             assertEquals("The old Activity callback cannot copy after rotation",0,destination.writes)
             val returnedLock=ViewModelProvider(compose.activity)[AppLockModel::class.java].controller
             compose.runOnIdle {returnedLock.success(requireNotNull(returnedLock.begin(LockAction.UNLOCK)))}

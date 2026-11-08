@@ -2,8 +2,10 @@ package com.programmesport.adaptive
 
 import android.app.Activity
 import android.app.KeyguardManager
+import android.hardware.biometrics.BiometricPrompt
 import android.net.Uri
 import android.os.SystemClock
+import android.os.Looper
 import com.programmesport.EncryptedBackup
 import java.io.File
 import java.security.MessageDigest
@@ -17,6 +19,7 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowBiometricPrompt
 import org.robolectric.shadows.ShadowSystemClock
+import org.robolectric.util.ReflectionHelpers
 
 /** Native challenge ownership, with real ciphertext; archive format/merge tests live in the service suite. */
 @RunWith(RobolectricTestRunner::class)
@@ -41,6 +44,16 @@ class UnifiedBackupAuthenticationOwnershipTest {
             block(handoff,lock,host)
         } finally {host.cancel();handoff.close();activity.pause().stop().destroy()}
     }
+    private fun nativeSuccess() {
+        ShadowBiometricPrompt.authenticateCurrentSessionSuccessfully()
+        shadowOf(Looper.getMainLooper()).idle()
+    }
+    private fun captureNativeSuccess():()->Unit {
+        val session=ReflectionHelpers.getStaticField<Any>(ShadowBiometricPrompt::class.java,"currentAuthenticateSession")
+        val callback=ReflectionHelpers.getField<BiometricPrompt.AuthenticationCallback>(session,"callback")
+        val result=ReflectionHelpers.callInstanceMethod<BiometricPrompt.AuthenticationResult>(session,"getAuthenticationResult")
+        return {callback.onAuthenticationSucceeded(result)}
+    }
     private fun export(handoff:UnifiedBackupHandoff) {
         val (file,digest)=cipher()
         handoff.prepared(UnifiedPreparedExport(file,digest,UnifiedBackupScope.JOURNAL))
@@ -51,14 +64,14 @@ class UnifiedBackupAuthenticationOwnershipTest {
     @Test fun replacingTheCipherAndDestinationWhileNativeAuthenticationIsPendingRejectsItsOldCallback()=withHost {handoff,lock,host ->
         export(handoff);assertTrue(host.request())
         export(handoff)
-        ShadowBiometricPrompt.authenticateCurrentSessionSuccessfully()
+        nativeSuccess()
         assertNull(handoff.state.value?.proof)
         assertNull(handoff.consumeProof(lock.authorizationGeneration))
         assertTrue("An unrelated preparation cannot unlock through the old challenge",lock.state.value.locked)
     }
     @Test fun cancellationRejectsTheOldNativeCallbackEvenWhenItsCipherStillExists()=withHost {handoff,lock,host ->
-        export(handoff);assertTrue(host.request());host.cancel()
-        ShadowBiometricPrompt.authenticateCurrentSessionSuccessfully()
+        export(handoff);assertTrue(host.request());val lateSuccess=captureNativeSuccess();host.cancel()
+        lateSuccess()
         assertNull(handoff.state.value?.proof)
         assertNull(handoff.consumeProof(lock.authorizationGeneration))
     }
@@ -67,13 +80,13 @@ class UnifiedBackupAuthenticationOwnershipTest {
         lock.cancel()
         lock.success(requireNotNull(lock.begin(LockAction.UNLOCK)))
         assertFalse(lock.state.value.locked)
-        ShadowBiometricPrompt.authenticateCurrentSessionSuccessfully()
+        nativeSuccess()
         assertNull(handoff.state.value?.proof)
         assertNull(handoff.consumeProof(lock.authorizationGeneration))
     }
     @Test fun aFreshNativeExportProofIsConsumedExactlyOnce()=withHost {handoff,lock,host ->
         export(handoff);assertTrue(host.request())
-        ShadowBiometricPrompt.authenticateCurrentSessionSuccessfully()
+        nativeSuccess()
         assertFalse(lock.state.value.locked)
         assertNotNull(handoff.consumeProof(lock.authorizationGeneration))
         assertNull(handoff.consumeProof(lock.authorizationGeneration))
@@ -84,12 +97,12 @@ class UnifiedBackupAuthenticationOwnershipTest {
         assertTrue(handoff.pickedRestore(operation,Uri.parse("content://synthetic.restore/source")))
         assertTrue(handoff.captured(operation,UnifiedBackupSource(file,UnifiedArchiveKind.JOURNAL,digest)))
         assertTrue(handoff.reviewed(operation));assertTrue(host.request())
-        ShadowBiometricPrompt.authenticateCurrentSessionSuccessfully()
+        nativeSuccess()
         ShadowSystemClock.advanceBy(Duration.ofSeconds(30))
         assertTrue(handoff.hasProof(lock.authorizationGeneration))
         ShadowSystemClock.advanceBy(Duration.ofSeconds(31))
         assertNull(handoff.consumeProof(lock.authorizationGeneration))
-        assertTrue(host.request());ShadowBiometricPrompt.authenticateCurrentSessionSuccessfully()
+        assertTrue(host.request());nativeSuccess()
         assertTrue(handoff.hasProof(lock.authorizationGeneration))
         handoff.stopped()
         assertNull(handoff.consumeProof(lock.authorizationGeneration))

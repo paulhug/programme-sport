@@ -176,6 +176,7 @@ internal data class AmbitionPathFeedReadState(val headIds: List<String> = emptyL
 
 @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 class AppModel(app: Application) : AndroidViewModel(app) {
+    internal val unifiedBackupHandoff = UnifiedBackupHandoff()
     internal val assistantViewports = AssistantViewportStore(app.applicationContext)
     // One installation mutex/native connection per application, including when Android replaces
     // the Activity's ViewModel. A retired ViewModel must not race another writer on install.tmp.
@@ -1281,6 +1282,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     }
 
     override fun onCleared() {
+        unifiedBackupHandoff.close()
         if (ambitionDeclarationOwner.isInitialized()) ambitionDeclarationOwner.value.dispose()
         ambitionPathFeedJob?.cancel()
         if (ambitionPlacementOwner.isInitialized()) ambitionPlacementOwner.value.dispose()

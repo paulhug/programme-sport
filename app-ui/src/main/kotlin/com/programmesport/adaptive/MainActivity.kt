@@ -97,8 +97,81 @@ class MainActivity : ComponentActivity() {
     private val appLock: AppLockModel by viewModels()
     private val cameraModel: AppModel by viewModels()
     private val authenticator by lazy { SystemAppAuthentication(this, appLock.controller) }
+    private val backupAuthentication by lazy {
+        UnifiedBackupAuthentication(this, appLock.controller, cameraModel.unifiedBackupHandoff) { cameraModel.message.value=it }
+    }
+    private val backupExportPickers=mutableMapOf<String,androidx.activity.result.ActivityResultLauncher<String>>()
+    private val backupRestorePickers=mutableMapOf<String,androidx.activity.result.ActivityResultLauncher<Array<String>>>()
+
+    internal fun backupAuthorizationGeneration()=appLock.controller.authorizationGeneration
+    internal fun requestUnifiedBackupAuthentication()=backupAuthentication.request()
+    internal fun cancelUnifiedBackup() {
+        backupAuthentication.cancel()
+        cameraModel.unifiedBackupHandoff.close()
+    }
+    private fun registerBackupExportPicker(operation:String):androidx.activity.result.ActivityResultLauncher<String> {
+        backupExportPickers[operation]?.let {return it}
+        val launcher=activityResultRegistry.register("unified-backup-export-$operation",ActivityResultContracts.CreateDocument("application/octet-stream")) {uri ->
+            if(uri==null)cameraModel.unifiedBackupHandoff.clearIf(operation)
+            else cameraModel.unifiedBackupHandoff.exportDestination(operation,uri)
+            backupExportPickers.remove(operation)?.unregister()
+        }
+        if(cameraModel.unifiedBackupHandoff.state.value?.let {it.operation==operation && it.step==UnifiedBackupHandoff.Step.EXPORT_CHOOSING}==true)
+            backupExportPickers[operation]=launcher
+        else launcher.unregister()
+        return launcher
+    }
+    private fun registerBackupRestorePicker(operation:String):androidx.activity.result.ActivityResultLauncher<Array<String>> {
+        backupRestorePickers[operation]?.let {return it}
+        val launcher=activityResultRegistry.register("unified-backup-restore-$operation",ActivityResultContracts.OpenDocument()) {uri ->
+            if(uri==null)cameraModel.unifiedBackupHandoff.clearIf(operation)
+            else cameraModel.unifiedBackupHandoff.pickedRestore(operation,uri)
+            backupRestorePickers.remove(operation)?.unregister()
+        }
+        if(cameraModel.unifiedBackupHandoff.state.value?.let {it.operation==operation && it.step==UnifiedBackupHandoff.Step.RESTORE_CHOOSING}==true)
+            backupRestorePickers[operation]=launcher
+        else launcher.unregister()
+        return launcher
+    }
+    internal fun launchUnifiedBackupExportPicker(operation:String) {
+        val handoff=cameraModel.unifiedBackupHandoff
+        if(!handoff.exportChoosing(operation))return
+        val prepared=handoff.state.value?.prepared ?: return
+        val filename=when(prepared.scope) {
+            UnifiedBackupScope.BOTH -> "Programme-Sport-${LocalDate.now()}.psbackup"
+            UnifiedBackupScope.JOURNAL -> "Programme-Sport-Journal-${LocalDate.now()}.psbackup"
+            UnifiedBackupScope.HEALTH -> "Programme-Sport-Sante-${LocalDate.now()}.pshealth"
+        }
+        try {registerBackupExportPicker(operation).launch(filename)}
+        catch(t:RuntimeException) {handoff.clearIf(operation);cameraModel.message.value="Le fichier n’a pas pu être choisi. Réessaie."}
+    }
+    internal fun launchUnifiedBackupRestorePicker() {
+        val operation=cameraModel.unifiedBackupHandoff.beginRestorePicker()
+        try {registerBackupRestorePicker(operation).launch(arrayOf("*/*"))}
+        catch(t:RuntimeException) {cameraModel.unifiedBackupHandoff.clearIf(operation);cameraModel.message.value="Le fichier n’a pas pu être choisi. Réessaie."}
+    }
+    private fun registerPendingBackupPicker() {
+        cameraModel.unifiedBackupHandoff.state.value?.let {current ->
+            when(current.step) {
+                UnifiedBackupHandoff.Step.EXPORT_CHOOSING -> registerBackupExportPicker(current.operation)
+                UnifiedBackupHandoff.Step.RESTORE_CHOOSING -> registerBackupRestorePicker(current.operation)
+                else -> Unit
+            }
+        }
+    }
+    override fun onResume() {
+        super.onResume()
+        backupAuthentication.visible()
+    }
+    override fun onPause() {
+        backupAuthentication.hidden()
+        super.onPause()
+    }
 
     override fun onDestroy() {
+        backupAuthentication.cancel()
+        backupExportPickers.values.toList().forEach {it.unregister()};backupExportPickers.clear()
+        backupRestorePickers.values.toList().forEach {it.unregister()};backupRestorePickers.clear()
         authenticator.cancel()
         super.onDestroy()
     }
@@ -110,6 +183,7 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onStop() {
+        cameraModel.unifiedBackupHandoff.stopped()
         appLock.controller.hidden()
         (application as SportApplication).healthAuto.onHidden()
         super.onStop()
@@ -117,6 +191,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        registerPendingBackupPicker()
         if (savedInstanceState == null && intent?.action == ActiveSessionNotification.OPEN_SESSION) openLiveRequest++
         if (savedInstanceState == null && intent?.action == HomeWidgets.OPEN_TODAY) openTodayRequest++
         if (savedInstanceState == null) takeOutingIntent(intent)
