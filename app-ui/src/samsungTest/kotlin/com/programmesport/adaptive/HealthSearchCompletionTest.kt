@@ -99,7 +99,40 @@ class HealthSearchCompletionTest {
             val corrected=requireNotNull(data.dashboardProjection(day,day.plusDays(1),migrationZone))
             assertTrue(corrected.complete);assertTrue(corrected.generation>known.generation)
             assertEquals(7L,corrected.days.sumOf {it.count})
+            val originalZone=requireNotNull(data.dashboardProjection(day.minusDays(1),day.plusDays(2),ZoneId.systemDefault()))
+            assertTrue(originalZone.complete);assertEquals(7L,originalZone.days.sumOf {it.count})
             assertEquals(original.raw,requireNotNull(data.source(firstValue.revision)).raw)
+        } finally {db.helper.close()}
+    }
+
+    @Test fun legacyMigrationDirtyDaySurvivesReopenWhenRemainingHeadsAreDeleted() {
+        val db=SyntheticHealthDatabase()
+        val migrationZone=if(ZoneId.systemDefault().normalized()==zone.normalized()) ZoneId.of("UTC") else zone
+        val day=LocalDate.of(2026,9,1)
+        val raws=(0 until 4).map {i->record(i,day).copy(
+            time=MeasureTime(day.atStartOfDay(migrationZone).toInstant().plusSeconds(i.toLong()).toString()))}
+        val initial=db.data
+        initial.confirm(EpisodeFixtures.put(initial,raws).id,true)
+        // Synthetic legacy database: retain every original page/head, remove only
+        // the rebuildable home projection which did not exist in that version.
+        listOf("health_home_days","health_home_pending","health_home_contributions",
+            "health_home_records","health_home_zones","health_home_meta").forEach {
+            db.helper.writableDatabase.execSQL("DROP TABLE $it")
+        }
+        try {
+            var data=db.data
+            assertTrue(data.prepareDashboardProjection(migrationZone,maxRecords=2))
+            assertNull(data.dashboardProjection(day,day,migrationZone))
+            db.reopen();data=db.data
+            val deletions=raws.drop(2).map {RawDeletion(it.key,"2026-10-02T00:00:00Z","2026-10-02T00:00:00Z")}
+            data.confirm(EpisodeFixtures.put(data,emptyList(),ImportMode.ORDERED_CHANGES,deletions).id,true)
+            assertFalse(data.prepareDashboardProjection(migrationZone,maxRecords=2))
+            db.reopen();data=db.data
+            val known=requireNotNull(data.dashboardProjection(day,day,migrationZone))
+            assertTrue(known.complete);assertEquals(2,known.values.size)
+            assertEquals(2L,known.days.sumOf {it.count})
+            assertEquals(raws.take(2).toSet(),known.values.map {requireNotNull(data.source(it.revision)).raw}.toSet())
+            assertEquals(raws.last(),requireNotNull(data.source(data.historyRevisions(raws.last().key).single())).raw)
         } finally {db.helper.close()}
     }
 
