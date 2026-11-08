@@ -42,6 +42,32 @@ class HealthLongHistoryRecipeTest {
         } finally { database.helper.close() }
     }
 
+    @Test fun anOverBudgetScalarWindowRefusesWithoutThrowingOrRescanningItsArchive() = runBlocking {
+        val database=SyntheticHealthDatabase();val data=database.data
+        val first=last.minusDays(89)
+        val raws=(0 until 20160).map {i->record(i,first.plusDays(i/224L).atStartOfDay(zone).toInstant().plusSeconds(i%224L))}
+        data.confirm(EpisodeFixtures.put(data,raws).id,true)
+        try {
+            var archiveReads=0
+            val measured=object:androidx.sqlite.db.SupportSQLiteDatabase by database.helper.writableDatabase {
+                override fun query(query:androidx.sqlite.db.SupportSQLiteQuery):android.database.Cursor {
+                    if(Regex("""\b(heads|revisions|chunks|browse_records)\b""").containsMatchIn(query.sql))archiveReads++
+                    return database.helper.writableDatabase.query(query)
+                }
+            }
+            val reopened=HealthDataStore(measured)
+            val known=requireNotNull(reopened.dashboardProjection(first,last,zone))
+            assertFalse("An over-budget scalar window is explicitly incomplete",known.complete)
+            assertTrue(known.values.isEmpty());assertTrue(known.events.isEmpty())
+            assertFalse(known.exclusions.complete);assertNull(known.exclusions.excluded);assertNull(known.exclusions.restored)
+            val dashboard=readDashboard(reopened,first,last,zone)
+            assertTrue(dashboard.limited);assertTrue(dashboard.values.isEmpty());assertTrue(dashboard.episodes.isEmpty())
+            assertFalse(dashboard.exclusions.complete);assertNull(dashboard.exclusions.excluded)
+            assertFalse(dashboard.quantityDay(first,zone).complete)
+            assertEquals("A known refusal must not retry raw archive readers",0,archiveReads)
+        } finally {database.helper.close()}
+    }
+
     @Test fun twelveYearSparseHistoryHasMissingDaysRatherThanZeros() = runBlocking {
         val database = SyntheticHealthDatabase(); val data = database.data
         val first = last.minusYears(12)
