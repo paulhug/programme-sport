@@ -11,6 +11,12 @@ import com.programmesport.experience.health.*
 import com.programmesport.healtharchive.*
 import java.time.*
 import kotlinx.serialization.json.*
+import androidx.health.connect.client.HealthConnectClient
+import androidx.health.connect.client.PermissionController
+import androidx.health.connect.client.permission.HealthPermission
+import java.lang.reflect.Proxy
+import java.util.Collections
+import java.util.concurrent.atomic.AtomicInteger
 import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test
@@ -42,6 +48,91 @@ class HealthHistoryCatchUpJourneyTest {
         compose.repositoryFixture {data.prepareBackfill(BackfillChannel.HEALTH_CONNECT,first,zone,null,null,true,null,false,
             "Europe/Paris|WeightRecord",BackfillPhase.HISTORY,now)}
         return SeriesKey("weight","kg",HealthMetricExplorer.sourceKey(raw))
+    }
+    @Test fun manualPreparationNeverReplaysTheOldAutomaticChoiceOrActiveTicket() {
+        HealthFactDatabase().use { db ->
+            val today=LocalDate.now()
+            val oldChoice=HealthConnectImportChoice(today.minusDays(20).toString(),today.plusDays(1).toString(),
+                ZoneId.systemDefault().id,listOf("WeightRecord"),automatic=true).json().toString()
+            val oldTicket=HealthArchiveTicket("manual-isolation-token","manual-isolation-generation",oldChoice,
+                today.minusDays(20).toString(),today.plusDays(1).toString())
+            val encodedTicket=Json.encodeToString(HealthArchiveTicket.serializer(),oldTicket)
+            db.data.setting("hc_auto_choice",oldChoice)
+            db.data.setting("auto_choice","synthetic-samsung-selection-unchanged")
+            db.data.setting(HealthArchiveBackfill.SETTING,encodedTicket)
+            val oldRuns=db.data.runs()
+            val providerCalls=AtomicInteger()
+            val snapshots=Collections.synchronizedList(mutableListOf<Triple<String,Instant,Instant>>())
+            val transport=object:HealthConnectArchiveTransport {
+                override suspend fun allowed(type:String):Boolean {providerCalls.incrementAndGet();return true}
+                override suspend fun reserve(type:String):String {providerCalls.incrementAndGet();return "synthetic-manual-token-$type"}
+                override suspend fun snapshot(type:String,from:Instant,until:Instant,cursor:ArchiveCursor):ArchiveBatch {
+                    providerCalls.incrementAndGet();snapshots+=Triple(type,from,until)
+                    return ArchiveBatch(cursor,cursor.copy(page=cursor.page+1,complete=true),emptyList())
+                }
+                override suspend fun changes(type:String,token:String):HealthConnectSourceChanges {
+                    providerCalls.incrementAndGet();return HealthConnectSourceChanges(emptyList(),"synthetic-next",false,false)
+                }
+            }
+            val unused=Proxy.newProxyInstance(HealthConnectClient::class.java.classLoader,arrayOf(HealthConnectClient::class.java)) {_,method,_->
+                error("Unexpected provider call: ${method.name}")
+            } as HealthConnectClient
+            val client=object:HealthConnectClient by unused {
+                override val permissionController=object:PermissionController {
+                    override suspend fun getGrantedPermissions():Set<String> {
+                        return setOf(HealthPermission.PERMISSION_READ_HEALTH_DATA_HISTORY)
+                    }
+                    override suspend fun revokeAllPermissions()=error("No permission revocation")
+                }
+            }
+            val restoration=StateRestorationTester(compose)
+            restoration.setContent {MaterialTheme {
+                HealthConnectDataEntry(dataOverride=db.data,transportOverride=transport,clientOverride=client) {}
+            }}
+            fun ready()=compose.awaitOrDump("préparation manuelle prête",30000) {
+                compose.onAllNodes(hasText("Importer mes données Santé") and isEnabled()).fetchSemanticsNodes().isNotEmpty()
+            }
+            ready()
+            restoration.emulateSavedInstanceStateRestore()
+            ready()
+            compose.runOnIdle {
+                assertEquals("Opening/restoring a manual form must not contact Health Connect",0,providerCalls.get())
+                assertEquals(oldRuns,db.data.runs())
+                assertEquals(oldChoice,db.data.setting("hc_auto_choice"))
+                assertEquals("synthetic-samsung-selection-unchanged",db.data.setting("auto_choice"))
+                assertEquals(encodedTicket,db.data.setting(HealthArchiveBackfill.SETTING))
+                assertTrue(HealthArchiveBackfill.ticket(db.data)!!.active)
+            }
+            compose.onNodeWithText("Réglages avancés").performScrollTo().performClick()
+            compose.onNodeWithText("Choisir les mesures · ${AndroidHealthConnectArchiveTransport.types.size} familles").performScrollTo().performClick()
+            val wanted=setOf("DistanceRecord","ActiveCaloriesBurnedRecord")
+            AndroidHealthConnectArchiveTransport.types.keys.filter {it !in wanted}.forEach { type ->
+                compose.onNode(hasText(hcLabel(type)) and isToggleable()).performScrollTo().performClick()
+            }
+            compose.onNode(hasText("Du (AAAA-MM-JJ)") and hasSetTextAction()).performScrollTo().performTextReplacement(today.minusDays(2).toString())
+            compose.onNode(hasText("Jusqu’au (exclu, AAAA-MM-JJ)") and hasSetTextAction()).performScrollTo().performTextReplacement(today.toString())
+            compose.onNodeWithText("Importer mes données Santé").performScrollTo().performClick()
+            compose.awaitOrDump("deux familles manuelles lues sans confirmation",30000) {
+                snapshots.size==2 && compose.onAllNodes(hasText("Importer mes données Santé") and isEnabled()).fetchSemanticsNodes().isEmpty() &&
+                    db.data.runs().any {it.tasks.size==2 && it.tasks.all { task->task.cursor?.complete==true }}
+            }
+            compose.runOnIdle {
+                assertEquals(wanted,snapshots.map {it.first}.toSet())
+                val expectedFrom=today.minusDays(2).atStartOfDay(ZoneId.systemDefault()).toInstant()
+                val expectedUntil=today.atStartOfDay(ZoneId.systemDefault()).toInstant()
+                assertTrue(snapshots.all {it.second==expectedFrom && it.third==expectedUntil})
+                val created=db.data.runs().filter {it.id !in oldRuns.map {old->old.id}}
+                assertEquals(1,created.size)
+                val selected=HealthConnectImportChoice.decode(created.single().request)
+                assertFalse(selected.automatic)
+                assertEquals(wanted,selected.types.toSet())
+                assertNotEquals(HealthImportStatus.CONFIRMED,created.single().status)
+                assertEquals(oldChoice,db.data.setting("hc_auto_choice"))
+                assertEquals(encodedTicket,db.data.setting(HealthArchiveBackfill.SETTING))
+                assertEquals("synthetic-samsung-selection-unchanged",db.data.setting("auto_choice"))
+                assertTrue(db.data.current(expectedFrom,expectedUntil).records.isEmpty())
+            }
+        }
     }
     @Test fun realArchiveShowsUnreadPeriodsAndOpensTheActualChannelWithoutLaunchingAnImport() {
         HealthFactDatabase().use { db ->
