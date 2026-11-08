@@ -1,0 +1,10 @@
+{
+ "candidats_examines": 8695,
+ "par_verdict": {
+  "NEW": 8241,
+  "REVIEW_REQUIRED": 302,
+  "DUPLICATE": 146,
+  "DOCUMENTARY_IMPROVEMENT": 6
+ },
+ "note": "Le rapport complet (tous les candidats) n'est pas versionné : il fait 1,9 Mo. Les décisions non-NEW sont conservées ici, les NEW se reconstruisent par tools/dedup.py check."
+}
