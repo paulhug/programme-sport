@@ -300,6 +300,7 @@ D58_PATHS = frozenset(['app-ui/src/androidTest/kotlin/com/programmesport/adaptiv
  'app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthBackupJourneyTest.kt',
  'app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthConnectDataImportTest.kt',
  'app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthConnectHistoryRevocationTest.kt',
+ 'app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthConnectPermissionReturnJourneyTest.kt',
  'app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthConvergenceReadingTest.kt',
  'app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthCoverageJourneyTest.kt',
  'app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthFreshnessCatchUpTest.kt',
@@ -802,6 +803,8 @@ D58_FIX = {'files': {'app-ui/src/androidTest/kotlin/com/programmesport/adaptive/
                                                                                                         'sha256': '87244aab94b4b6c5d7a7e09017f8e982cfe46453f3aa8608adf9baf1142f1916'},
            'app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthConnectHistoryRevocationTest.kt': {'mode': '100644',
                                                                                                                'sha256': 'e9cc956e1079c907f5e5a19c37f84c38157a6fc7e2be46f72735086465ac1a04'},
+           'app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthConnectPermissionReturnJourneyTest.kt': {'mode': '100644',
+                                                                                                                     'sha256': 'e7f9ee64d971707e0bbe0e78bcb85048802f40311b9e060958a0cca91a0e58e0'},
            'app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthConvergenceReadingTest.kt': {'mode': '100644',
                                                                                                          'sha256': 'b66e590e06043324827268c732e293d6480bd3b8b2028937e91fa298a497911c'},
            'app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthCoverageJourneyTest.kt': {'mode': '100644',
@@ -1298,7 +1301,7 @@ D58_FIX = {'files': {'app-ui/src/androidTest/kotlin/com/programmesport/adaptive/
                                              'sha256': 'cce03fa5dc197304df1b2fd73973081f13f54595632302df245551277ecd58fc'},
            'tools/test_pedagogy_packaging_reserve.py': {'mode': '100644',
                                                         'sha256': '157a810fa89c759091f80de84d6f79d53cb5875d4e1f9afc7c934da3fce408b9'}},
- 'source': '10af7202d1c27d174ba4a4031fd7208aa5d9339d'}
+ 'source': 'bd0d441c49246bb20244f31d68e0f69f22c8994d'}
 D57_CAPTURE_PATHS = frozenset({
     'docs/evidence/d57-readable/synthetic-jvm-d57-current-light.png',
     'docs/evidence/d57-readable/synthetic-jvm-d57-current-dark.png',
