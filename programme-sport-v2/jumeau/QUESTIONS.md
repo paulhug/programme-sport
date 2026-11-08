@@ -50,3 +50,5 @@
 37. Propositions : une seule option par séance ; en semaine clé (≤ 14 jours avant une échéance déclarée), échanger et décaler sont interdits et remplacés par raccourcir/baisser, avec mention explicite.
 38. Message prudent exact du prompt dès 3 jours consécutifs hors zone ; il accompagne toute option sans en changer le sens.
 39. « Raccourcir » = raccourcir d'un tiers ; « baisser l'intensité » ne quantifie pas l'effort (le jumeau ne connaît pas toujours le RPE prévu).
+40. Une donnée du jour écartée par la qualité (heure inhabituelle) ne vote pas dans la fusion, même si la lecture du matin (mission 1) aurait pu l'utiliser.
+41. Seuils de robustesse mesurés sur le banc JVM (voir ETAT.md) : évaluation complète d'une journée sur trois ans ≈ 6–8 ms ; calibration complète (rejeu d'un an) ≈ 7 s. Le moteur lui-même reste sans horloge : la mesure vit dans les tests.

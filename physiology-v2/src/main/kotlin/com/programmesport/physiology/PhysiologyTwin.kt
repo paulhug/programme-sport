@@ -52,7 +52,7 @@ object PhysiologyTwin {
         val loads = dailyLoads.values.filter { !it.day.isBefore(windowStart) }
 
         val signals = BodySignals.evaluate(inputs, moment)
-        val fusion = RecoveryFusion.combine(recovery, balance)
+        val fusion = RecoveryFusion.combine(recovery, balance, FusionWeights.DEFAULT, signals)
 
         return PhysiologyEvaluation(moment.day, balance, recovery, advice, overall, used, missing, loads, signals, fusion)
     }

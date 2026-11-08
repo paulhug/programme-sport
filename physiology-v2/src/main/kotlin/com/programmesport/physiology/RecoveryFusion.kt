@@ -65,7 +65,12 @@ object RecoveryFusion {
      */
     const val LOAD_VOTE_SPAN = 1.0
 
-    fun combine(recovery: RecoverySnapshot, balance: LoadBalance, weights: FusionWeights = FusionWeights.DEFAULT): FusedRecovery {
+    fun combine(
+        recovery: RecoverySnapshot,
+        balance: LoadBalance,
+        weights: FusionWeights = FusionWeights.DEFAULT,
+        signals: BodySignalsResult? = null,
+    ): FusedRecovery {
         val day = recovery.day
         val parts = mutableListOf<Triple<String, Double, Double>>() // libellé, poids, vote
         val contributions = mutableListOf<String>()
@@ -77,19 +82,28 @@ object RecoveryFusion {
             else -> 0.0
         }
 
+        // Une donnée du jour écartée par la qualité (heure inhabituelle) ne vote
+        // pas, même si la lecture du matin (mission 1) aurait pu l'utiliser.
+        fun discarded(kind: SignalKind): Boolean =
+            signals != null && signals.signal(when (kind) {
+                SignalKind.SLEEP -> BodySignalKind.SLEEP
+                SignalKind.RESTING_HEART_RATE -> BodySignalKind.RESTING_HEART_RATE
+                SignalKind.HEART_RATE_VARIABILITY -> BodySignalKind.HEART_RATE_VARIABILITY
+            }).dayDataDiscarded
+
         for (signal in recovery.signals) {
             when (signal.kind) {
                 SignalKind.SLEEP -> {
-                    if (signal.outcome.isCounted()) parts += Triple("sommeil", weights.sleep, voteOf(signal.outcome))
-                    else if (signal.outcome == SignalOutcome.UNKNOWN || signal.outcome == SignalOutcome.DISCARDED) missing.add("sommeil")
+                    if (signal.outcome.isCounted() && !discarded(signal.kind)) parts += Triple("sommeil", weights.sleep, voteOf(signal.outcome))
+                    else if (signal.outcome == SignalOutcome.UNKNOWN || signal.outcome == SignalOutcome.DISCARDED || discarded(signal.kind)) missing.add("sommeil")
                 }
                 SignalKind.RESTING_HEART_RATE -> {
-                    if (signal.outcome.isCounted()) parts += Triple("cœur au repos", weights.restingHeartRate, voteOf(signal.outcome))
-                    else if (signal.outcome == SignalOutcome.UNKNOWN || signal.outcome == SignalOutcome.DISCARDED) missing.add("cœur au repos")
+                    if (signal.outcome.isCounted() && !discarded(signal.kind)) parts += Triple("cœur au repos", weights.restingHeartRate, voteOf(signal.outcome))
+                    else if (signal.outcome == SignalOutcome.UNKNOWN || signal.outcome == SignalOutcome.DISCARDED || discarded(signal.kind)) missing.add("cœur au repos")
                 }
                 SignalKind.HEART_RATE_VARIABILITY -> {
-                    if (signal.outcome.isCounted()) parts += Triple("variabilité cardiaque", weights.heartRateVariability, voteOf(signal.outcome))
-                    else if (signal.outcome == SignalOutcome.UNKNOWN || signal.outcome == SignalOutcome.DISCARDED) missing.add("variabilité cardiaque")
+                    if (signal.outcome.isCounted() && !discarded(signal.kind)) parts += Triple("variabilité cardiaque", weights.heartRateVariability, voteOf(signal.outcome))
+                    else if (signal.outcome == SignalOutcome.UNKNOWN || signal.outcome == SignalOutcome.DISCARDED || discarded(signal.kind)) missing.add("variabilité cardiaque")
                 }
             }
         }

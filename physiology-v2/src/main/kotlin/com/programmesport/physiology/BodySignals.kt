@@ -30,6 +30,8 @@ data class SignalZone(
     /** Jours consécutifs hors zone jusqu'au jour évalué (0 si dans la zone). */
     val unusualDaysStreak: Int,
     val reasons: List<String>,
+    /** La donnée du jour a été écartée par la qualité (ex. heure inhabituelle) : elle ne vote pas. */
+    val dayDataDiscarded: Boolean = false,
 )
 
 /**
@@ -171,7 +173,8 @@ object BodySignals {
         }
         if (kept.isEmpty()) {
             missing.add(if (today.isEmpty()) "Pas de fréquence au repos aujourd'hui." else "Fréquence au repos d'aujourd'hui écartée (heure inhabituelle).")
-            return unknown(BodySignalKind.RESTING_HEART_RATE, "la mesure du matin", countRef(values, refDays, valid, usable))
+            return SignalZone(BodySignalKind.RESTING_HEART_RATE, null, "la mesure du matin", countRef(values, refDays, valid, usable), null, null, ZonePosition.UNKNOWN, 0,
+                emptyList(), dayDataDiscarded = today.isNotEmpty())
         }
         val value = kept.map { it.bpm }.average()
         val ref = refDays.mapNotNull { d -> values.filter { it.day == d && valid(it.bpm) }.filter(usable).map { it.bpm }.takeIf { it.isNotEmpty() }?.average() }
@@ -220,15 +223,18 @@ object BodySignals {
         val shortDays = (0..HRV_SHORT_DAYS - 1L).map { day.minusDays(it) }
         val shortLn = shortDays.mapNotNull { d -> values.filter { it.day == d && valid(it.rmssdMs) }.filter(usable).map { ln(it.rmssdMs) }.takeIf { it.isNotEmpty() }?.average() }
         val refLn = refDays.mapNotNull { d -> values.filter { it.day == d && valid(it.rmssdMs) }.filter(usable).map { ln(it.rmssdMs) }.takeIf { it.isNotEmpty() }?.average() }
+        // Une mesure du jour écartée pour heure inhabituelle ne vote pas, même si
+        // la moyenne 7 jours pourrait vivre sans elle (cohérence des couches).
+        val discardedToday = kept.isEmpty() && today.isNotEmpty()
         if (shortLn.size < HRV_SHORT_MIN_DAYS) {
             missing.add("Variabilité cardiaque : seulement ${French.accord(shortLn.size, "jour")} de mesure sur les $HRV_SHORT_DAYS derniers ($HRV_SHORT_MIN_DAYS attendus).")
             return SignalZone(BodySignalKind.HEART_RATE_VARIABILITY, null, "la moyenne de tes $HRV_SHORT_DAYS derniers jours", refLn.size, null, null, ZonePosition.UNKNOWN, 0,
-                listOf("Ta variabilité cardiaque : ${French.accord(shortLn.size, "jour")} de mesure sur les $HRV_SHORT_DAYS derniers, trop peu pour la moyenne hebdomadaire."))
+                listOf("Ta variabilité cardiaque : ${French.accord(shortLn.size, "jour")} de mesure sur les $HRV_SHORT_DAYS derniers, trop peu pour la moyenne hebdomadaire."), discardedToday)
         }
         if (refLn.size < MIN_REFERENCE_DAYS) {
             missing.add("Variabilité cardiaque : pas assez de jours de référence (${French.accord(refLn.size, "jour")} sur $MIN_REFERENCE_DAYS).")
             return SignalZone(BodySignalKind.HEART_RATE_VARIABILITY, shortLn.average(), "la moyenne de tes $HRV_SHORT_DAYS derniers jours", refLn.size, null, null, ZonePosition.UNKNOWN, 0,
-                listOf("Ta variabilité cardiaque des $HRV_SHORT_DAYS derniers jours : environ ${French.number(kotlin.math.exp(shortLn.average()))} ms. Pas encore de zone habituelle (${French.accord(refLn.size, "jour")} sur $MIN_REFERENCE_DAYS)."))
+                listOf("Ta variabilité cardiaque des $HRV_SHORT_DAYS derniers jours : environ ${French.number(kotlin.math.exp(shortLn.average()))} ms. Pas encore de zone habituelle (${French.accord(refLn.size, "jour")} sur $MIN_REFERENCE_DAYS)."), discardedToday)
         }
         val mean = refLn.average()
         val sd = maxOf(sdOf(refLn), DailyRecovery.HRV_SD_FLOOR_LN)
@@ -247,7 +253,7 @@ object BodySignals {
             ZonePosition.UNKNOWN -> "Ta variabilité cardiaque des $HRV_SHORT_DAYS derniers jours : environ ${French.number(display)} ms."
         }
         return SignalZone(BodySignalKind.HEART_RATE_VARIABILITY, value, "la moyenne de tes $HRV_SHORT_DAYS derniers jours", refLn.size,
-            mean - sd, mean + sd, position, if (position == ZonePosition.BELOW) 1 else 0, listOf(phrase))
+            mean - sd, mean + sd, position, if (position == ZonePosition.BELOW) 1 else 0, listOf(phrase), discardedToday)
     }
 
     // — Pas (contexte) —

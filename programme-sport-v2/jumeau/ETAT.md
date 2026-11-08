@@ -15,8 +15,20 @@
 |---|---|---|---|
 | A. Signaux du corps (lignes de base, qualité, fusion) | faite | 118/118 verts (`run-tests.sh`) | `a16006aa` |
 | B. Calibration et `CALIBRATION.md` | faite | 128/128 verts (`run-tests.sh`) | `c929e02d` |
-| C. Propositions et `PROPOSITIONS.md` | faite | 139/139 verts (`run-tests.sh`) | ci-dessous |
-| D. Robustesse | à faire | — | — |
+| C. Propositions et `PROPOSITIONS.md` | faite | 139/139 verts (`run-tests.sh`) | `2f54b3e3` |
+| D. Robustesse | faite | 149/149 verts (`run-tests.sh`) | ci-dessous |
+
+Seuils de robustesse mesurés sur le banc JVM (PROMPT-GLM-3 §5.D.1), test
+`RobustnessTest` : évaluation complète d'une journée sur un journal de trois ans
+(~6 600 mesures, ~624 séances) : **6 à 8 ms**, borne du test 1 500 ms ; calibration
+complète (rejeu d'environ un an de matins) : **≈ 7 s**, borne 120 s. Aucun plantage
+sur journal vide, séance unique, six mois de silence, retour de données, valeurs
+aberrantes ; mêmes entrées, mêmes sorties (testé jusqu'à trois exécutions
+consécutives et sur les trois ans).
+
+**Fin de la mission 3 : les quatre parties sont faites, tous les tests sont verts
+(149/149), les quatre documents (`EXEMPLES.md` complété, `CALIBRATION.md`,
+`PROPOSITIONS.md`, `FUTURS.md`) sont verrouillés mot pour mot.**
 
 Décisions prudentes : `QUESTIONS.md`. Méthodes et sources : `METHODES.md`.
 Journées types : `EXEMPLES.md`. Comparaisons de futurs : `FUTURS.md`.

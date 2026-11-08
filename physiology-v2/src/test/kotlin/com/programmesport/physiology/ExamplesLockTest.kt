@@ -67,4 +67,31 @@ class ExamplesLockTest {
         assertTrue(translation.ignored.single().startsWith("Sommeil du journal : 56 agrégats quotidiens découpés à minuit"))
         assertTrue(evaluation.used.any { it.endsWith("séances à charge connue sur 42 jours.") })
     }
+
+    @Test
+    fun bodySignalsLowDayIsWordForWord() {
+        val evaluation = PhysiologyTwin.evaluate(ExamplesDemo.bodySignalsLow(), PhysiologyMoment(ExamplesDemo.day))
+        assertEquals(RecoveryLabel.TIRED, evaluation.fusion.state)
+        assertEquals(-0.77, evaluation.fusion.score!!, 0.005)
+        assertTrue(evaluation.signals.signal(BodySignalKind.SLEEP).reasons.single().startsWith("Ta nuit : 5 h 20, sous ta zone habituelle"))
+        assertTrue(evaluation.signals.signal(BodySignalKind.HEART_RATE_VARIABILITY).reasons.single().contains("environ 34 ms, sous ta zone habituelle"))
+        assertTrue(evaluation.signals.signal(BodySignalKind.STEPS).reasons.single().contains("3200 pas, sous ta zone habituelle"))
+        assertEquals(4, evaluation.fusion.contributions.size)
+        val proposition = SessionProposition.propose(evaluation, PlannedSession(ExamplesDemo.day, 60, 5.0), listOf(PlannedSession(ExamplesDemo.day, 60, 5.0)), null)
+        assertEquals(PropositionOption.SHORTEN, proposition.option)
+    }
+
+    @Test
+    fun bodySignalsQualityDayIsWordForWord() {
+        val evaluation = PhysiologyTwin.evaluate(ExamplesDemo.bodySignalsQuality(), PhysiologyMoment(ExamplesDemo.day))
+        assertEquals(RecoveryLabel.NORMAL, evaluation.fusion.state)
+        // La mesure de cœur au repos à 22 h est écartée : elle ne vote pas.
+        assertTrue(evaluation.signals.signal(BodySignalKind.RESTING_HEART_RATE).dayDataDiscarded)
+        assertEquals(3, evaluation.fusion.contributions.size)
+        assertTrue(evaluation.fusion.contributions.none { it.contains("cœur au repos") })
+        assertEquals(3, evaluation.signals.qualityNotes.size)
+        assertTrue(evaluation.signals.qualityNotes.any { it.contains("deux mesures proches de la même nuit") })
+        assertTrue(evaluation.signals.qualityNotes.any { it.contains("une sieste de 40 min") })
+        assertTrue(evaluation.signals.qualityNotes.any { it.contains("mesurée à 22 h") })
+    }
 }

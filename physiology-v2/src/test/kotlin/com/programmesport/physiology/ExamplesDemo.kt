@@ -49,6 +49,42 @@ object ExamplesDemo {
     fun unknown(): PhysiologyInputs = PhysiologyInputs()
 
     /**
+     * Journée « signaux du corps à la baisse » : nuit courte, cœur au repos haut,
+     * VFC des 7 derniers jours en baisse, pas bien en dessous de la zone — mais
+     * tout le reste de la santé est régulier depuis huit semaines.
+     */
+    fun bodySignalsLow(): PhysiologyInputs {
+        val days = 8L * 7
+        val sessions = (1..days).mapNotNull { i ->
+            val d = day.minusDays(i)
+            if (d.dayOfWeek.value in setOf(1, 3, 5)) SessionLogInput("s-$d", d, 3600, 6.0) else null
+        }
+        val nights = (0..days).map { i -> SleepNightInput(day.minusDays(i), if (i == 0L) 5L * 3600 + 20 * 60 else 7L * 3600 + 20 * 60) }
+        val rhr = (0..days).map { i -> RestingHrInput(day.minusDays(i), if (i == 0L) 60.0 else 54.0, 6) }
+        val hrv = (0..days).map { i -> HrvInput(day.minusDays(i), if (i < 7L) 34.0 else 48.0, 6) }
+        val steps = (0..days).map { i -> StepsInput(day.minusDays(i), if (i == 0L) 3200.0 else 9000.0) }
+        return PhysiologyInputs(sessions, nights, rhr, hrv, steps)
+    }
+
+    /**
+     * Journée « tout dans la zone, mais la qualité de donnée travaille » : une
+     * sieste et un doublon de source sur la même nuit, une mesure de cœur au repos
+     * prise à 22 h (écartée), le reste régulier.
+     */
+    fun bodySignalsQuality(): PhysiologyInputs {
+        val days = 8L * 7
+        val sessions = (1..days).mapNotNull { i ->
+            val d = day.minusDays(i)
+            if (d.dayOfWeek.value in setOf(1, 3, 5)) SessionLogInput("s-$d", d, 3600, 6.0) else null
+        }
+        val nights = (1..days).map { SleepNightInput(day.minusDays(it), 7L * 3600 + 20 * 60) } +
+            SleepNightInput(day, 7L * 3600 + 30 * 60) + SleepNightInput(day, 7L * 3600 + 15 * 60) + SleepNightInput(day, 40 * 60)
+        val rhr = (1..days).map { RestingHrInput(day.minusDays(it), 54.0, 6) } + RestingHrInput(day, 54.0, 22)
+        val hrv = (0..days).map { HrvInput(day.minusDays(it), 48.0, 6) }
+        return PhysiologyInputs(sessions, nights, rhr, hrv)
+    }
+
+    /**
      * Journée calculée à partir d'un JOURNAL RÉEL DE TEST (entrées du journal V1,
      * types de domain-model) : huit semaines de séances guidées (lun, mar, jeu, ven)
      * de 60 min à l'effort 6, import Health Connect quotidien (FC au repos 54 bpm,
@@ -135,5 +171,26 @@ object ExamplesDemo {
         print("JOUR INCONNU", unknown())
         val real = realJournal()
         print("JOURNÉE RÉELLE (journal de test)", real.inputs, real.ignored)
+        printSignals("SIGNALS DU CORPS À LA BAISSE", bodySignalsLow())
+        printSignals("SIGNALS DU CORPS, QUALITÉ DE DONNÉE", bodySignalsQuality())
+    }
+
+    private fun printSignals(title: String, inputs: PhysiologyInputs) {
+        val evaluation = PhysiologyTwin.evaluate(inputs, PhysiologyMoment(day))
+        println("=== $title — samedi 7 novembre 2026 ===")
+        println("État de récupération (fusion) : ${evaluation.fusion.state.french}" +
+            (evaluation.fusion.score?.let { " (score ${French.number(it, 2)} sur −1 à +1)" } ?: "") + ".")
+        evaluation.signals.signals.forEach { s -> s.reasons.forEach { println("  $it") } }
+        if (evaluation.signals.qualityNotes.isNotEmpty()) {
+            println("Qualité de la donnée :")
+            evaluation.signals.qualityNotes.forEach { println("  - $it") }
+        }
+        println("Fusion :")
+        evaluation.fusion.contributions.forEach { println("  - $it") }
+        val proposition = SessionProposition.propose(evaluation, PlannedSession(day, 60, 5.0), listOf(PlannedSession(day, 60, 5.0)), null)
+        println("Proposition : ${proposition.option.french}")
+        proposition.reasons.forEach { println("  - $it") }
+        proposition.careNotice?.let { println("  - $it") }
+        println()
     }
 }

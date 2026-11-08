@@ -99,3 +99,50 @@ Données manquantes :
   - Pas de sommeil enregistré pour cette nuit.
   - Sommeil du journal : 56 agrégats quotidiens découpés à minuit ; une nuit complète n'est pas reconstruisible de façon sûre — ignorés, jamais devinés.
 ```
+
+## 5. Signaux du corps à la baisse
+
+Huit semaines régulières ; ce matin : nuit de 5 h 20 (habitude 7 h 05 à 7 h 35),
+cœur au repos à 60 bpm (zone 53 à 55), VFC des 7 derniers jours autour de 34 ms
+(habitude ~45 ms), 3 200 pas (zone 8 500 à 9 500). La fusion pèse chaque signal,
+les pas restent un contexte.
+
+```
+État de récupération (fusion) : fatigué (score -0,77 sur -1 à +1).
+Ta nuit : 5 h 20, sous ta zone habituelle (7 h 05 à 7 h 35).
+Ton cœur au repos : 60 bpm, au-dessus de ta zone habituelle (53 à 55 bpm).
+Ta variabilité cardiaque des 7 derniers jours : environ 34 ms, sous ta zone habituelle (autour de 45 ms).
+Ton total de pas : 3200 pas, sous ta zone habituelle (8500 à 9500 pas).
+Fusion :
+- Ton cœur au repos pèse contre (poids 25 %).
+- Ta variabilité cardiaque pèse contre (poids 25 %).
+- Ton sommeil pèse contre (poids 25 %).
+- Ta charge récente reste neutre (poids 25 %, vote -0,10).
+Proposition : raccourcir d'un tiers
+- Garde ta séance, mais raccourcis-la d'un tiers.
+- Ta nuit : 5 h 20, sous ta zone habituelle (7 h 05 à 7 h 35).
+- Ton cœur au repos : 60 bpm, au-dessus de ta zone habituelle (53 à 55 bpm).
+```
+
+## 6. Tout dans la zone, mais la qualité de donnée travaille
+
+Même historique régulier. Ce matin : deux mesures de la même nuit (montre et
+téléphone, 15 min d'écart), une sieste de 40 min, et une mesure de cœur au repos
+prise à 22 h — très loin de l'heure habituelle (6 h). Chaque règle s'affiche, la
+mesure tardive ne vote pas.
+
+```
+État de récupération (fusion) : normal (score -0,03 sur -1 à +1).
+Ta nuit : 7 h 30, dans ta zone habituelle (7 h 05 à 7 h 35).
+Ta variabilité cardiaque des 7 derniers jours : environ 48 ms, dans ta zone habituelle (autour de 48 ms).
+Qualité de la donnée :
+- Sommeil du 2026-11-07 : deux mesures proches de la même nuit (montre et téléphone ?), la plus longue fait foi.
+- Sommeil du 2026-11-07 : une sieste de 40 min n'entre pas dans la nuit principale.
+- Fréquence au repos du 2026-11-07 mesurée à 22 h, très loin de ton heure habituelle (6 h) : mesure écartée.
+Fusion :
+- Ta variabilité cardiaque reste neutre (poids 25 %).
+- Ton sommeil reste neutre (poids 25 %).
+- Ta charge récente reste neutre (poids 25 %, vote -0,10).
+Proposition : garder telle quelle
+- Garde ta séance telle quelle : tes signaux du matin sont dans ta zone habituelle.
+```

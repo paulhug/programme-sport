@@ -131,8 +131,22 @@ class BodySignalsTest {
         val result = BodySignals.evaluate(inputs, PhysiologyMoment(day))
         val rhrSignal = result.signal(BodySignalKind.RESTING_HEART_RATE)
         assertEquals(ZonePosition.UNKNOWN, rhrSignal.position)
+        assertTrue(rhrSignal.dayDataDiscarded)
         assertTrue(result.qualityNotes.single().contains("mesurée à 22 h"))
         assertTrue(result.missing.any { it.contains("écartée (heure inhabituelle)") })
+
+        // Cohérence des couches : la donnée écartée ne vote pas dans la fusion,
+        // même si la lecture du matin (mission 1) aurait pu l'utiliser.
+        val evaluation = PhysiologyTwin.evaluate(
+            PhysiologyInputs(
+                restingHeartRates = base + RestingHrInput(day, 60.0, 22), // anormale ET tardive
+                hrv = hrv(29, 48.0, from = 0),
+                nights = nights(28, 7, 30) + SleepNightInput(day, 7L * 3600 + 30 * 60),
+            ),
+            PhysiologyMoment(day),
+        )
+        assertTrue(evaluation.fusion.contributions.none { it.contains("cœur au repos") })
+        assertEquals(RecoveryLabel.NORMAL, evaluation.fusion.state) // sans le vote du cœur, tout reste normal
     }
 
     @Test
