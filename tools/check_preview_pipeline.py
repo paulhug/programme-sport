@@ -25,9 +25,20 @@ def inspect(text):
         if not ok:
             errors.append(label)
     j = jobs(text)
-    require(set(j) == {'preflight', 'lint', 'tests', 'build-preview', 'summary', 'diagnostic'}, 'unexpected-jobs')
+    require(set(j) == {'preflight', 'lint', 'tests', 'build-preview', 'summary', 'diagnostic', 'upgrade-smoke'}, 'unexpected-jobs')
     if errors:
         return errors
+    smoke = j['upgrade-smoke']
+    require("    if: ${{ inputs.upgrade_smoke == '' }}" in j['preflight'], 'smoke-excludes-normal-preflight')
+    require("always() && inputs.upgrade_smoke == ''" in j['summary'], 'smoke-excludes-normal-summary')
+    require("github.event_name == 'workflow_dispatch' && inputs.upgrade_smoke != ''" in smoke, 'smoke-explicit-dispatch')
+    require('actions: read' in smoke and 'contents: read' in smoke and ': write' not in smoke, 'smoke-read-only')
+    require('gradlew' not in smoke and 'secrets.' not in smoke and 'needs:' not in smoke, 'smoke-no-build-sign-or-full')
+    for proof in ('ref: ${{ github.sha }}', 'fetch-depth: 0', 'fetch-tags: true', 'persist-credentials: false',
+                  'tools/verify_ci_checkout.py --expected-sha "$GITHUB_SHA"', 'tools/check_repository.py --history',
+                  'tools/check_ci_supply_chain.py', 'UPGRADE_SMOKE: ${{ inputs.upgrade_smoke }}',
+                  'python3 tools/native-durability/preview_upgrade_smoke.py'):
+        require(proof in smoke, 'smoke-missing:' + proof)
     head = text.split('\njobs:\n')[0]
     require('secrets.' not in head and 'SPORT_PREVIEW_' not in head, 'global-signing-secret')
     push = re.search(r'(?ms)^  push:\n(.*?)(?=^  \w|\Z)', head)
@@ -48,7 +59,7 @@ def inspect(text):
                   'case "$validation_only" in true|false)', 'case "$publish_release" in true|false)',
                   '>> "$GITHUB_OUTPUT"'):
         require(proof in request_body, 'normalized-request:' + proof)
-    require('inputs.' not in text.replace(request[0], '') if request else False,
+    require('inputs.' not in text.replace(smoke, '').replace(request[0], '').replace('inputs.upgrade_smoke', 'mode') if request else False,
             'raw-inputs-only-in-normalization')
     for key in ('source_ref', 'diagnostic', 'validation_only', 'publish_release', 'sdk_blob'):
         require('      ' + key + ': ${{ steps.request.outputs.' + key + ' }}\n' in j['preflight'],
@@ -61,7 +72,7 @@ def inspect(text):
         if name != 'build-preview':
             require('SPORT_PREVIEW_' not in body and 'preview.keystore' not in body, 'secret-in-' + name)
             require(':assemblePreview' not in body and 'apksigner' not in body, 'signing-in-' + name)
-        if name != 'summary':
+        if name not in ('summary', 'upgrade-smoke'):
             for proof in ('ref: ${{ github.sha }}', 'fetch-depth: 0', 'fetch-tags: true',
                           'persist-credentials: false', 'test "$WORKFLOW_SHA" = "$GITHUB_SHA"',
                           'test "$resolved" = "$GITHUB_SHA"',

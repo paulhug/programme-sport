@@ -21,6 +21,12 @@ class PreviewPipelineTests(unittest.TestCase):
         self.assertIn(old, self.text)
         self.assertTrue(inspect(self.text.replace(old, new)))
 
+    def test_upgrade_smoke_cannot_enter_build_or_write_scope(self):
+        self.reject("if: ${{ inputs.upgrade_smoke == '' }}", "if: ${{ always() }}")
+        self.reject('      actions: read', '      actions: write')
+        self.reject('run: python3 tools/native-durability/preview_upgrade_smoke.py',
+                    'run: ./gradlew :app-ui:assemblePreview')
+
     def test_current_pipeline(self):
         self.assertEqual([], inspect(self.text))
 
