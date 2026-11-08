@@ -32,6 +32,8 @@ data class HealthDashboardEvent(
     val evidenceRevision:String?,val identity:HealthEpisodeIdentity?,
     val providedSleepSeconds:BigDecimal?,val providedSourceFr:String?,val scoreSamsung:BigDecimal?,
     val sleepSummary:HealthSleepSummary?,
+    /** Machine channel IDs from original seeds; empty means unknown in a legacy cache. */
+    val providers:Set<String> = emptySet(),
 ) { override fun toString()="HealthDashboardEvent(REDACTED)" }
 
 internal data class HealthDashboardDayProjection(
@@ -96,13 +98,13 @@ internal object HealthDashboardProjectionCodec {
     @Serializable private data class Event(val id:String,val kind:String,val title:String,val start:String,val end:String,
         val seconds:String?,val distance:String?,val calories:String?,val sources:List<String>,val observations:Int,
         val conflicts:List<String>,val personal:Boolean,val revision:String?,val identity:Identity?,
-        val sleepSeconds:String?,val sleepSource:String?,val score:String?,val sleep:Sleep?) {
+        val sleepSeconds:String?,val sleepSource:String?,val score:String?,val sleep:Sleep?,val providers:Set<String> = emptySet()) {
         constructor(e:HealthDashboardEvent):this(e.id,e.kind.name,e.title,e.start.toString(),e.end.toString(),e.declaredSeconds?.toString(),
             e.distanceMeters?.toString(),e.calories?.toString(),e.sourcesFr,e.observations,e.conflictsFr,e.personal,e.evidenceRevision,e.identity?.let(::Identity),
-            e.providedSleepSeconds?.toString(),e.providedSourceFr,e.scoreSamsung?.toString(),e.sleepSummary?.let(::Sleep))
+            e.providedSleepSeconds?.toString(),e.providedSourceFr,e.scoreSamsung?.toString(),e.sleepSummary?.let(::Sleep),e.providers)
         fun restore()=HealthDashboardEvent(id,HealthEpisodeKind.valueOf(kind),title,Instant.parse(start),Instant.parse(end),seconds?.let(::BigDecimal),
             distance?.let(::BigDecimal),calories?.let(::BigDecimal),sources,observations,conflicts,personal,revision,identity?.restore(),
-            sleepSeconds?.let(::BigDecimal),sleepSource,score?.let(::BigDecimal),sleep?.restore())
+            sleepSeconds?.let(::BigDecimal),sleepSource,score?.let(::BigDecimal),sleep?.restore(),providers)
     }
     @Serializable private data class TimeIssue(val recordType:String,val sourceKey:String,val revision:String,
         val from:String,val until:String,val issues:Set<String>) {

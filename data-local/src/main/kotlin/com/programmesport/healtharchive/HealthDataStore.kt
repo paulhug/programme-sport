@@ -177,7 +177,10 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
     /** Portable restore validation and merge use the same encrypted transaction as imports. */
     internal fun <T> portableTransaction(commit:Boolean,block:(SupportSQLiteDatabase)->T):T = tx(commit, notifyReaders=true) {
         val before=dashboardProjectionPreview;dashboardProjectionPreview=before || !commit
-        try {block(db).also {if(commit)browseProjectionWrite {dashboardProjectionStore.invalidatePresentation()}}}
+        try {block(db).also {if(commit) {
+            invalidateHealthConnectDailyTotals()
+            browseProjectionWrite {dashboardProjectionStore.invalidatePresentation()}
+        }}}
         finally {dashboardProjectionPreview=before}
     }
     internal fun portablePage(id:String):ArchiveBatch = page(id)
@@ -569,6 +572,19 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
         sql("SELECT 1 FROM pending_keys WHERE runId=? AND recordKey=?",id,key(k)).use { it.moveToFirst() }
     }
     fun fineReadSession(profile:HealthReadProfile? = null) = synchronized(gate) {HealthFineReadSession(this,profile).also {fineSessions[it]=Unit}}
+    /** Page metadata only: callers may read just selected aggregate tasks after confirmation. */
+    fun pendingPageOrdinals(id:String,taskIds:Set<String>):List<Int> = synchronized(gate) {
+        require(taskIds.size<=50_000)
+        val ordinals=mutableListOf<Int>()
+        taskIds.chunked(400).forEach {tasks->
+            sql("SELECT ordinal FROM pages WHERE runId=? AND task IN (${tasks.joinToString { "?" }}) ORDER BY ordinal LIMIT 20001",
+                *(listOf<Any?>(id)+tasks).toTypedArray()).use {c->while(c.moveToNext()) {
+                check(ordinals.size<20_000) {"HEALTH_VIEW_LIMIT"}
+                ordinals.add(c.getInt(0))
+            }}
+        }
+        ordinals.sorted()
+    }
     private fun page(id: String, session: HealthFineReadSession? = null): ArchiveBatch {
         val expected=session?.profile.measure(HealthReadProfile.Phase.PAGE_METADATA) {
             sql("SELECT byteCount,digest FROM pages WHERE id=?",id).use { check(it.moveToFirst());it.getInt(0) to it.getString(1) }
@@ -1159,6 +1175,76 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
         checkActive()
         days.toList()
     }
+    /** Actual committed Samsung families in this civil-date window, expressed as HC record
+     * types. Null means absence cannot be established within the read budget. Catalogues,
+     * permissions, successful empty SDK calls and null aggregate values prove no presence.
+     * Only BodyComposition needs scalar source decoding; other types use existing indexes. */
+    fun samsungProvidedHealthConnectTypes(from:java.time.LocalDate,until:java.time.LocalDate,
+        zone:java.time.ZoneId):Set<String>? = synchronized(gate) {
+        require(java.time.temporal.ChronoUnit.DAYS.between(from,until) in 1..36_601) {"HEALTH_DAILY_TOTAL_WINDOW_LIMIT"}
+        val begin=from.atStartOfDay(zone).toInstant().epochSecond
+        val end=until.atStartOfDay(zone).toInstant().epochSecond
+        val prefix="{\"provider\":\"samsung_direct\","
+        // Source START dates match coverageWindow. Deleted and superseded revisions do not
+        // supply a family, and a foreign provider with an identical type cannot occupy it.
+        val predicate="h.deleted=0 AND r.startSecond>=? AND r.startSecond<? AND substr(r.recordKey,1,length(?))=?"
+        val mapping=mapOf("BloodGlucoseType" to "BloodGlucoseRecord","BloodOxygenType" to "OxygenSaturationRecord",
+            "BloodPressureType" to "BloodPressureRecord","BodyTemperatureType" to "BodyTemperatureRecord",
+            "ExerciseType" to "ExerciseSessionRecord","FloorsClimbedType" to "FloorsClimbedRecord",
+            "HeartRateType" to "HeartRateRecord","NutritionType" to "NutritionRecord",
+            "SkinTemperatureType" to "SkinTemperatureRecord","SleepType" to "SleepSessionRecord",
+            "StepsType" to "StepsRecord","WaterIntakeType" to "HydrationRecord")
+        val provided=mutableSetOf<String>()
+        for((samsung,hc) in mapping) {
+            if(sql("SELECT 1 FROM revisions r JOIN heads h ON h.recordKey=r.recordKey AND h.revision=r.id WHERE r.type=? AND $predicate LIMIT 1",
+                samsung,begin,end,prefix,prefix).use {it.moveToFirst()})provided.add(hc)
+        }
+        // Keep the provider cache query bounded independently of any raw HR/sample volume.
+        try {
+            readProviderDailyTotals("samsung_direct",from,until,zone).filter {it.value!=null}.forEach {provided.add(it.type)}
+        } catch(t:IllegalStateException) {
+            if(t is CancellationException)throw t
+            return@synchronized null
+        } catch(t:IllegalArgumentException) {
+            return@synchronized null
+        }
+        val bodyFields=mapOf("WEIGHT" to ("WeightRecord" to "kg"),"HEIGHT" to ("HeightRecord" to "cm"),
+            "BODY_FAT" to ("BodyFatRecord" to "%"),"BASAL_METABOLIC_RATE" to ("BasalMetabolicRateRecord" to "kcal/day"),
+            "FAT_FREE_MASS" to ("LeanBodyMassRecord" to "kg"))
+        // Samsung TOTAL_BODY_WATER is litres; it is not evidence of HC body-water mass kg.
+        // No muscle/bone mass, BMI or resting-rate equivalence is inferred from another field.
+        var count=0;var decodedBytes=0L
+        var retainedId:String?=null;var retained:ArchiveBatch?=null
+        sql("SELECT r.recordKey,r.pageId,r.item,p.byteCount FROM revisions r JOIN heads h ON h.recordKey=r.recordKey AND h.revision=r.id JOIN pages p ON p.id=r.pageId WHERE r.type='BodyCompositionType' AND $predicate ORDER BY r.pageId,r.item LIMIT 2001",
+            begin,end,prefix,prefix).use {c->while(c.moveToNext()) {
+            if(++count>2_000)return@synchronized null
+            val pageId=c.getString(1)
+            if(pageId!=retainedId) {
+                val bytes=c.getInt(3)
+                if(bytes !in 1..ArchiveLimits.MAX_PAGE_BYTES || decodedBytes+bytes>ArchiveLimits.MAX_PAGE_BYTES)return@synchronized null
+                decodedBytes+=bytes
+                retained=try {page(pageId)} catch(t:IllegalStateException) {
+                    if(t is CancellationException)throw t
+                    return@synchronized null
+                }
+                    catch(t:IllegalArgumentException) {return@synchronized null}
+                retainedId=pageId
+            }
+            val raw=retained?.upserts?.getOrNull(c.getInt(2)) ?: return@synchronized null
+            if(key(raw.key)!=c.getString(0) || raw.key.provider!="samsung_direct" || raw.key.type!="BodyCompositionType")return@synchronized null
+            for((field,spec) in bodyFields) {
+                val value=raw.fields[field]
+                if(value==null || value is JsonNull)continue
+                val quantity=value as? JsonObject ?: return@synchronized null
+                val number=(quantity["value"] as? JsonPrimitive)?.doubleOrNull
+                if(number!=null && number.isFinite() && number>=0 && (quantity["unit"] as? JsonPrimitive)?.content==spec.second)
+                    provided.add(spec.first)
+            }
+            if(bodyFields.values.all {it.first in provided})break
+        }}
+        provided
+    }
+
     /** Same measurement bounds as [bounds], limited to one import channel. Index only. */
     fun sourceBounds(source: HealthImportSource): Pair<Instant, Instant>? = synchronized(gate) {
         val provider = when (source) {
@@ -1322,6 +1408,142 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
         require(type.matches(Regex("[A-Za-z][A-Za-z0-9]{0,59}")))
         return "hc_checkpoint."+type.lowercase(java.util.Locale.ROOT)
     }
+    // Rebuildable provider cache in the existing encrypted derivation table. Provenance
+    // lives in the provider-specific scope; payloads contain the six daily-value fields.
+    // Private scopes use created as an indexed civil-day sort key, not an audit timestamp.
+    private fun providerDailyPrefix(source:String)=when(source) {
+        "health_connect" -> "hc_daily_total_v1|"
+        "samsung_direct" -> "samsung_daily_total_v1|"
+        else -> error("HEALTH_DAILY_TOTAL_SOURCE")
+    }
+    private fun providerDailyScope(source:String,zone:java.time.ZoneId)=providerDailyPrefix(source)+zone.normalized().id
+    private fun hcDailyDay(day:java.time.LocalDate)=
+        (day.toEpochDay()-java.time.LocalDate.MIN.toEpochDay()).toString().padStart(12,'0')
+    private fun providerDailyId(row:HealthProviderDailyTotal)=ArchiveCodec.sha256(
+        JsonArray(listOf(providerDailyScope(row.source,java.time.ZoneId.of(row.zone)),row.day,row.type).map(::JsonPrimitive)).toString().toByteArray())
+
+    /** Compatibility API: callers and portable HC cache payloads keep their six-field shape. */
+    fun putHealthConnectDailyTotals(rows:List<HealthConnectDailyTotal>,expectedTicket:String?=null,
+        checkActive:()->Unit={}) = putHealthProviderDailyTotals(rows.map {it.withSource("health_connect")},expectedTicket,checkActive)
+
+    /** Atomic replacement within a provider only. A timestamp never chooses between providers.
+     * Samsung writes require its existing manual ticket; no raw record or HC origin is invented. */
+    fun putHealthProviderDailyTotals(rows:List<HealthProviderDailyTotal>,expectedTicket:String?=null,
+        checkActive:()->Unit={}) = tx(notifyReaders=true) {
+        require(rows.size<=112) {"HEALTH_DAILY_TOTAL_BATCH_LIMIT"}
+        require(rows.map {it.source}.distinct().size<=1) {"HEALTH_DAILY_TOTAL_SOURCE"}
+        checkActive()
+        val source=rows.firstOrNull()?.source ?: if(expectedTicket!=null &&
+            setting("samsung_manual_import_job")==expectedTicket)"samsung_direct" else "health_connect"
+        val ticketSetting=if(source=="samsung_direct")"samsung_manual_import_job" else "hc_manual_import_job"
+        check(source!="samsung_direct" || expectedTicket!=null) {"HEALTH_MANUAL_IMPORT_RETIRED"}
+        if(expectedTicket!=null) {
+            check(setting(ticketSetting)==expectedTicket) {"HEALTH_MANUAL_IMPORT_RETIRED"}
+            val valid=try {
+                val owner=if(source=="samsung_direct")samsungOwner(expectedTicket) else json.parseToJsonElement(expectedTicket).jsonObject
+                val choice=owner.getValue("choice").jsonObject
+                val selected=choice.getValue(if(source=="samsung_direct")"families" else "types").jsonArray.map {it.jsonPrimitive.content}.toSet()
+                val zone=java.time.ZoneId.of(choice.getValue("zone").jsonPrimitive.content).normalized()
+                val from=java.time.LocalDate.parse(choice.getValue("from").jsonPrimitive.content)
+                val until=java.time.LocalDate.parse(choice.getValue("until").jsonPrimitive.content)
+                owner["phase"]?.jsonPrimitive?.content=="RUNNING" &&
+                    choice["automatic"]?.jsonPrimitive?.booleanOrNull!=true &&
+                    owner["token"]?.jsonPrimitive?.content?.matches(Regex("[a-f0-9]{32}"))==true &&
+                    rows.all { (if(source=="samsung_direct")samsungDailyFamily(it.type) else it.type) in selected &&
+                        java.time.ZoneId.of(it.zone).normalized()==zone &&
+                        java.time.LocalDate.parse(it.day)>=from && java.time.LocalDate.parse(it.day)<until}
+            } catch(_:Exception) {false}
+            check(valid) {"HEALTH_MANUAL_IMPORT_RETIRED"}
+        }
+        var used=setting("derivation_bytes")?.toLong() ?: sql(
+            "SELECT COALESCE(SUM(length(CAST(payload AS BLOB))),0) FROM derivations").use {it.moveToFirst();it.getLong(0)}
+        var changed=false
+        rows.forEach {row->
+            checkActive()
+            val id=providerDailyId(row)
+            val scope=providerDailyScope(row.source,java.time.ZoneId.of(row.zone))
+            val previous=sql("SELECT scope,payload FROM derivations WHERE id=?",id).use {
+                if(!it.moveToFirst())null else {
+                    check(it.getString(0)==scope) {"HEALTH_DAILY_TOTAL_CACHE_CONFLICT"}
+                    it.getString(1)
+                }
+            }
+            if(previous!=null) {
+                val known=json.decodeFromString(HealthConnectDailyTotal.serializer(),previous).withSource(source)
+                check(providerDailyId(known)==id) {"HEALTH_DAILY_TOTAL_CACHE_CONFLICT"}
+                if(Instant.parse(row.readAt)<=Instant.parse(known.readAt))return@forEach
+            }
+            val payload=json.encodeToString(HealthConnectDailyTotal.serializer(),row.withoutSource())
+            val next=used-(previous?.toByteArray()?.size ?: 0)+payload.toByteArray().size
+            check(next in 0..64L*1024*1024) {"HEALTH_DERIVATION_BUDGET"}
+            checkActive()
+            db.execSQL("INSERT OR REPLACE INTO derivations(id,scope,created,payload) VALUES(?,?,?,?)",
+                arrayOf<Any?>(id,scope,hcDailyDay(java.time.LocalDate.parse(row.day)),payload))
+            used=next;changed=true
+        }
+        if(changed) {
+            setting("derivation_bytes",used.toString())
+            browseProjectionWrite {dashboardProjectionStore.invalidatePresentation()}
+        }
+        checkActive()
+        if(expectedTicket!=null)check(setting(ticketSetting)==expectedTicket) {"HEALTH_MANUAL_IMPORT_RETIRED"}
+    }
+
+    private fun samsungDailyFamily(type:String)=when(type) {
+        "StepsRecord" -> "TOTAL:STEPS_TOTAL"
+        "DistanceRecord" -> "TOTAL:ACTIVITY_SUMMARY_TOTAL_DISTANCE"
+        "ActiveCaloriesBurnedRecord" -> "TOTAL:ACTIVITY_SUMMARY_TOTAL_ACTIVE_CALORIES_BURNED"
+        "TotalCaloriesBurnedRecord" -> "TOTAL:ACTIVITY_SUMMARY_TOTAL_CALORIES_BURNED"
+        else -> error("HEALTH_DAILY_TOTAL_UNIT")
+    }
+    private fun HealthConnectDailyTotal.withSource(source:String)=
+        HealthProviderDailyTotal(source,type,day,zone,value,unit,readAt)
+    private fun HealthProviderDailyTotal.withoutSource()=HealthConnectDailyTotal(type,day,zone,value,unit,readAt)
+
+    fun healthConnectDailyTotals(from:java.time.LocalDate,until:java.time.LocalDate,zone:java.time.ZoneId):List<HealthConnectDailyTotal> =
+        readProviderDailyTotals("health_connect",from,until,zone).map {it.withoutSource()}
+
+    /** Both sources retain their own rows; selection belongs to the consumer, never addition.
+     * A combined read shares the existing 20k-row budget instead of doubling it per source. */
+    fun healthProviderDailyTotals(from:java.time.LocalDate,until:java.time.LocalDate,zone:java.time.ZoneId):List<HealthProviderDailyTotal> = synchronized(gate) {
+        val hc=readProviderDailyTotals("health_connect",from,until,zone)
+        val samsung=readProviderDailyTotals("samsung_direct",from,until,zone,20_000-hc.size)
+        hc+samsung
+    }
+    private fun readProviderDailyTotals(source:String,from:java.time.LocalDate,until:java.time.LocalDate,
+        zone:java.time.ZoneId,limit:Int=20_000):List<HealthProviderDailyTotal> = synchronized(gate) {
+        require(java.time.temporal.ChronoUnit.DAYS.between(from,until) in 1..36_601) {"HEALTH_DAILY_TOTAL_WINDOW_LIMIT"}
+        val scope=providerDailyScope(source,zone)
+        sql("SELECT id,payload FROM derivations WHERE scope=? AND created>=? AND created<? ORDER BY created,id LIMIT ?",
+            scope,hcDailyDay(from),hcDailyDay(until),limit+1).use {cursor->
+            buildList {
+                while(cursor.moveToNext()) {
+                    check(size<limit) {"HEALTH_VIEW_LIMIT"}
+                    val row=json.decodeFromString(HealthConnectDailyTotal.serializer(),cursor.getString(1)).withSource(source)
+                    val day=java.time.LocalDate.parse(row.day)
+                    check(providerDailyId(row)==cursor.getString(0) && providerDailyScope(row.source,java.time.ZoneId.of(row.zone))==scope &&
+                        day>=from && day<until) {"HEALTH_DAILY_TOTAL_CACHE_CONFLICT"}
+                    add(row.copy(zone=zone.id))
+                }
+            }
+        }
+    }
+
+    /** Portable format intentionally excludes every rebuildable provider cache. */
+    private fun invalidateHealthConnectDailyTotals() {
+        val sources=listOf("health_connect","samsung_direct")
+        if(sources.none {source->
+            val prefix=providerDailyPrefix(source)
+            sql("SELECT 1 FROM derivations WHERE scope>=? AND scope<? LIMIT 1",prefix,prefix.dropLast(1)+"}").use {it.moveToFirst()}
+        })return
+        for(source in sources) {
+            val prefix=providerDailyPrefix(source)
+            db.execSQL("DELETE FROM derivations WHERE scope>=? AND scope<?",arrayOf<Any?>(prefix,prefix.dropLast(1)+"}"))
+        }
+        val used=sql("SELECT COALESCE(SUM(length(CAST(payload AS BLOB))),0) FROM derivations").use {it.moveToFirst();it.getLong(0)}
+        setting("derivation_bytes",used.toString())
+    }
+
     fun healthConnectCheckpoint(type: String)=setting(hcCheckpointName(type))
     /** Only small reference/rule projections belong here; all payloads remain under SQLCipher.
      * Identical rebuilds are idempotent. Changed associations append an audit revision. */
