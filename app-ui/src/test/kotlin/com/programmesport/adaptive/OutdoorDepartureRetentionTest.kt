@@ -79,7 +79,7 @@ class OutdoorDepartureRetentionTest {
             val kind = if (i == 0) "rue" else "commune"
             """{"x":$x,"y":44.66,"fulltext":"$name","city":"$city","country":"PositionOfInterest","kind":"$kind","poiType":["$kind"]}"""
         }.joinToString(",")
-        open(withPlanner = false) { """{"status":"OK","results":[$completions]}""" }
+        open(withPlanner = false) { url -> urls += url; """{"status":"OK","results":[$completions]}""" }
         compose.onNodeWithTag("outdoor-search").performClick()
         compose.onNodeWithTag("outdoor-search-field").performTextInput("guillestre")
         compose.awaitOrDump("the actual provider results have reached the host") { controller!!.state.value.places.size >= 6 }

@@ -70,6 +70,8 @@ class MapAttributionContrastTest {
     private fun expandedCredits(fullCredit:String, case:String="standalone") {
         visibleCreditContent(hasContentDescription("Afficher les crédits de la carte")).performClick()
         val full=compose.onNode(hasText(fullCredit) and hasAnyAncestor(isDialog())).assertIsDisplayed()
+        if ("IGN" in fullCredit) compose.onNodeWithText("IGN · Géoplateforme ↗").assertExists()
+        if ("OpenStreetMap" in fullCredit) compose.onNodeWithText("OpenStreetMap ↗").assertExists()
         val layouts=mutableListOf<TextLayoutResult>()
         full.performSemanticsAction(SemanticsActions.GetTextLayoutResult) {it(layouts)}
         val layout=layouts.single()
@@ -136,7 +138,7 @@ class MapAttributionContrastTest {
                 }
             }
         }
-        for (credit in listOf(VectorBasemapSource.ATTRIBUTION,"© IGN · Géoplateforme"))
+        for (credit in listOf("© IGN · Géoplateforme · " + VectorBasemapSource.ATTRIBUTION, VectorBasemapSource.ATTRIBUTION,"© IGN · Géoplateforme"))
             for (theme in listOf(false,true)) for (font in listOf(1f,2f)) for (open in listOf(false,true)) {
                 compose.runOnIdle {fullCredit=credit;dark=theme;scale=font;planner=open}
                 compose.waitForIdle()
@@ -150,7 +152,11 @@ class MapAttributionContrastTest {
                 compose.onAllNodesWithTag("outdoor-primary").fetchSemanticsNodes().forEach { primary ->
                     assertFalse("Credits must not cover the primary action",attribution.overlaps(primary.boundsInRoot))
                 }
-                val compact=if("OpenStreetMap" in credit) "© OpenStreetMap" else "© IGN · Géoplateforme"
+                val compact=when {
+                    "IGN" in credit && "OpenStreetMap" in credit -> "© IGN · © OSM"
+                    "OpenStreetMap" in credit -> "© OpenStreetMap"
+                    else -> "© IGN · Géoplateforme"
+                }
                 compactCreditLayout(visibleCreditContent(hasText(compact)).assertTextEquals(compact).assertIsDisplayed())
                 expandedCredits(credit,"dark=$theme font=$font panel=$open")
             }
