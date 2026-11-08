@@ -327,6 +327,7 @@ D58_PATHS = frozenset(['app-ui/src/androidTest/kotlin/com/programmesport/adaptiv
  'app-ui/src/test/kotlin/com/programmesport/adaptive/DiagnosticsSurfaceTest.kt',
  'app-ui/src/test/kotlin/com/programmesport/adaptive/DigitalBodyFirstUsefulStateTest.kt',
  'app-ui/src/test/kotlin/com/programmesport/adaptive/DigitalBodyJourneyTest.kt',
+ 'app-ui/src/test/kotlin/com/programmesport/adaptive/DigitalBodySilhouetteTouchJourneyTest.kt',
  'app-ui/src/test/kotlin/com/programmesport/adaptive/EncryptedBackupIntegrationTest.kt',
  'app-ui/src/test/kotlin/com/programmesport/adaptive/EquipmentRangeJourneyTest.kt',
  'app-ui/src/test/kotlin/com/programmesport/adaptive/ExerciseIllustration2027JourneyTest.kt',
@@ -575,7 +576,7 @@ D58_FIX = {'files': {'app-ui/src/androidTest/kotlin/com/programmesport/adaptive/
            'app-ui/src/main/kotlin/com/programmesport/adaptive/BenchmarkSound.kt': {'mode': '100644',
                                                                                     'sha256': '64cee77481da2bfb83e61131076c398b80d2cf18d67ef6a408bc814aed322639'},
            'app-ui/src/main/kotlin/com/programmesport/adaptive/BodyFigureRaster.kt': {'mode': '100644',
-                                                                                      'sha256': '51f67f898f35c89f0917e01807724040925e89261096f4f0215b7dcf668fc092'},
+                                                                                      'sha256': '5e6820ba6c829fa32c959767c702013c7fe1bf92587e77441e6321f12c92e505'},
            'app-ui/src/main/kotlin/com/programmesport/adaptive/BodyMap.kt': {'mode': '100644',
                                                                              'sha256': '1014bdb749f1172b24e350cd5a9f184fb681390ac8d554e13e020691aadf7eec'},
            'app-ui/src/main/kotlin/com/programmesport/adaptive/Brief2027.kt': {'mode': '100644',
@@ -595,7 +596,7 @@ D58_FIX = {'files': {'app-ui/src/androidTest/kotlin/com/programmesport/adaptive/
            'app-ui/src/main/kotlin/com/programmesport/adaptive/Diagnostics.kt': {'mode': '100644',
                                                                                  'sha256': '41c376ffe63dd4801fa3305b4887f2c15e7aad3eabb09d580667cec2e6aacbbf'},
            'app-ui/src/main/kotlin/com/programmesport/adaptive/DigitalBody2027.kt': {'mode': '100644',
-                                                                                     'sha256': 'a2cd35b9a671a72d77d9612df06ef1da1292ed9b1c6213e053578c016b98bb5d'},
+                                                                                     'sha256': 'fee52edeb17359485c458d49e114d4d210a4a610fc707cfc7b80b50c2c155fcb'},
            'app-ui/src/main/kotlin/com/programmesport/adaptive/EditorialLibrary2027.kt': {'mode': '100644',
                                                                                           'sha256': 'a47cd62dbaf529f178dc095ebab0826cfdac1116ecb0b32a280fee6cfa31a3f7'},
            'app-ui/src/main/kotlin/com/programmesport/adaptive/EffortFields.kt': {'mode': '100644',
@@ -852,6 +853,8 @@ D58_FIX = {'files': {'app-ui/src/androidTest/kotlin/com/programmesport/adaptive/
                                                                                                      'sha256': '4d65c923c95e5ccb3554c5f9ce4bea8ed2a2f423f51eeb33ea7d3cd94871fcc5'},
            'app-ui/src/test/kotlin/com/programmesport/adaptive/DigitalBodyJourneyTest.kt': {'mode': '100644',
                                                                                             'sha256': '18356b2ecf9349202393f710f32718893715a61e2772060eecd835dbb6e3f1e3'},
+           'app-ui/src/test/kotlin/com/programmesport/adaptive/DigitalBodySilhouetteTouchJourneyTest.kt': {'mode': '100644',
+                                                                                                           'sha256': '19b0b360d9a3f3cb5f6ecfe8e795d31061b0ab7b7bd36ff485a32c6e21760e5d'},
            'app-ui/src/test/kotlin/com/programmesport/adaptive/EncryptedBackupIntegrationTest.kt': {'mode': '100644',
                                                                                                     'sha256': 'a64655df3fdab3af15a2c4218354f8676f576c78dac342e64279c2991187c9c8'},
            'app-ui/src/test/kotlin/com/programmesport/adaptive/EquipmentRangeJourneyTest.kt': {'mode': '100644',
@@ -1286,7 +1289,7 @@ D58_FIX = {'files': {'app-ui/src/androidTest/kotlin/com/programmesport/adaptive/
                                              'sha256': 'cce03fa5dc197304df1b2fd73973081f13f54595632302df245551277ecd58fc'},
            'tools/test_pedagogy_packaging_reserve.py': {'mode': '100644',
                                                         'sha256': '157a810fa89c759091f80de84d6f79d53cb5875d4e1f9afc7c934da3fce408b9'}},
- 'source': 'a183aba3e0ff2955b1425e80c2a5c55f174795d5'}
+ 'source': 'aae29056e0181c80946bde30730f7fbb872d8b77'}
 D57_CAPTURE_PATHS = frozenset({
     'docs/evidence/d57-readable/synthetic-jvm-d57-current-light.png',
     'docs/evidence/d57-readable/synthetic-jvm-d57-current-dark.png',
