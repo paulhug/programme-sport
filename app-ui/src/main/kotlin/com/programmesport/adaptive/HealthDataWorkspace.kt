@@ -41,8 +41,12 @@ object HealthDataWorkspace {
             overview.copy(attachments=rebuilt.flatMap { it.attachments },sourceRevisions=window.records.map { it.revision },
                 corrections=rebuilt.flatMap { it.corrections }.distinctBy { it.id },
                 explanation="Mesures de cette journée, sources distinctes. Les activités et nuits restent des événements séparés ; aucun cumul de leurs séries.")
-        } else rebuilt.firstOrNull { it.id==overview.id || it.seeds.any { r->overview.seeds.any { s->s.raw.key==r.raw.key } } }
-            ?: error("HEALTH_EVENT_CHANGED")
+        } else rebuilt.firstOrNull {it.id==overview.id}
+            ?: rebuilt.filter { candidate ->
+                candidate.kind==overview.kind && candidate.start<overview.end && overview.start<candidate.end &&
+                    (candidate.sourceRevisions.any {it in overview.sourceRevisions} ||
+                        candidate.seeds.any {r->overview.seeds.any {s->s.raw.key==r.raw.key}})
+            }.singleOrNull() ?: error("HEALTH_EVENT_CHANGED")
     }
     suspend fun sessionObservations(data: HealthDataStore,from: Instant,until: Instant,zone: ZoneId): List<HealthEpisode> = withContext(Dispatchers.Default) {
         require(from<until && Duration.between(from,until)<=Duration.ofDays(2)) { "HEALTH_SESSION_WINDOW_LIMIT" }

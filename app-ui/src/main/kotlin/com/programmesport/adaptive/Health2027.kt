@@ -64,6 +64,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.flow.collect
 import kotlinx.serialization.json.*
 
 /**
@@ -112,10 +113,14 @@ internal fun Health2027(
         val release = HealthWindowPrivacy.acquire(context.healthActivity()?.window)
         onDispose { release() }
     }
-    val reads = remember { SanteReads() }
     var data by remember { mutableStateOf<HealthDataStore?>(null) }
-    var bounds by remember { mutableStateOf<Pair<LocalDate, LocalDate>?>(null) }
-    var boundsKnown by remember { mutableStateOf(false) }
+    val presentationEpoch=data?.presentationEpoch?.collectAsState()?.value ?: 0L
+    // Destructive/correction/restore commits discard every old presentation slot before
+    // an ordinary refresh can retain it. No old masked or cleared value may reappear.
+    val reads=remember(data,presentationEpoch) {SanteReads()}
+    var bounds by remember(data,presentationEpoch) {mutableStateOf<Pair<LocalDate,LocalDate>?>(null)}
+    var boundsKnown by remember(data,presentationEpoch) {mutableStateOf(false)}
+    var boundsBusy by remember(data,presentationEpoch) {mutableStateOf(false)}
     var favorites by remember { mutableStateOf<List<String>>(emptyList()) }
     var openFailed by remember { mutableStateOf(false) }
     /** Aucune archive sur l'appareil : rien n'a encore été connecté. D-16 : ce n'est pas une erreur. */
@@ -145,7 +150,7 @@ internal fun Health2027(
 
     // Retour dans l'app après une absence : une source a pu importer entre-temps ; on relit, sans rien garder de périmé.
     // Archive absente : la vérification est légère (existence du fichier), elle se fait à chaque retour.
-    DisposableEffect(lifecycle) {
+    DisposableEffect(lifecycle,reads) {
         var pausedAt = 0L
         val observer = LifecycleEventObserver { _, event ->
             when (event) {
@@ -156,6 +161,26 @@ internal fun Health2027(
         }
         lifecycle.addObserver(observer)
         onDispose { lifecycle.removeObserver(observer) }
+    }
+
+    LaunchedEffect(data,lifecycle) {
+        val store=data ?: return@LaunchedEffect
+        var observed=store.changes.value
+        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            store.changes.collect { version ->
+                if(version!=observed) {observed=version;refresh++}
+            }
+        }
+    }
+
+    LaunchedEffect(data,presentationEpoch,refresh) {
+        val store=data ?: return@LaunchedEffect
+        try {
+            val known=withContext(Dispatchers.IO) {store.projectionBounds()}
+            bounds=known?.let {it.first.atZone(zone).toLocalDate() to it.second.atZone(zone).toLocalDate()}
+            boundsKnown=known!=null
+        } catch(c:CancellationException) {throw c}
+        catch(t:Throwable) {if(ScreenFailures.fatal(t))throw t}
     }
 
     LaunchedEffect(refresh) {
@@ -173,8 +198,6 @@ internal fun Health2027(
             favorites = withContext(Dispatchers.IO) { d.setting(SANTE_FAVORITES) }?.let { text ->
                 runCatching { (Json.parseToJsonElement(text) as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull } }.getOrNull()
             }.orEmpty().filter { HealthReading2027.parseKey(it) != null }.distinct().take(SANTE_MAX_PINNED)
-            bounds = withContext(Dispatchers.IO) { d.bounds() }?.let { it.first.atZone(zone).toLocalDate() to it.second.atZone(zone).toLocalDate() }
-            boundsKnown = true
         } catch (c: CancellationException) { throw c }
         catch (t: Throwable) { if (ScreenFailures.fatal(t)) throw t; if (data == null) openFailed = true }
     }
@@ -226,7 +249,9 @@ internal fun Health2027(
     var episodeId by rememberSaveable { mutableStateOf<String?>(null) }
     BackHandler(enabled = coverage || stack.size > 1) { if (coverage) coverage = false else back() }
     if (coverage) {
-        HealthDataCoverageScreen({ coverage = false }, archive, sources, data)
+        androidx.compose.runtime.key(presentationEpoch) {
+            HealthDataCoverageScreen({coverage=false},archive,sources,data)
+        }
         return
     }
 
@@ -248,9 +273,30 @@ internal fun Health2027(
         return
     }
 
+    fun requestBounds() {
+        if(boundsKnown || boundsBusy)return
+        boundsBusy=true
+        scope.launch {
+            try {
+                val found=withContext(Dispatchers.IO) {d.projectionBounds() ?: d.bounds()}
+                bounds=found?.let {it.first.atZone(zone).toLocalDate() to it.second.atZone(zone).toLocalDate()}
+                boundsKnown=true
+            } catch(c:CancellationException) {throw c}
+            catch(t:Throwable) {if(ScreenFailures.fatal(t))throw t;notice="L’historique est indisponible. Réessaie."}
+            finally {boundsBusy=false}
+        }
+    }
     val historyKey = HealthReading2027.parseKey(historyKeyText.orEmpty())
+    LaunchedEffect(historyVisible,historyKey,presentationEpoch) {
+        if(historyVisible && historyKey!=null && !boundsKnown)requestBounds()
+    }
+    if(historyVisible && historyKey!=null && !boundsKnown) {
+        BackHandler {historyVisible=false}
+        Page("") {SanteLoading("Recherche du début de ton historique…")}
+        return
+    }
     if (historyVisible && historyKey != null && bounds != null) {
-        holder.SaveableStateProvider("history:${HealthReading2027.keyText(historyKey)}") {
+        holder.SaveableStateProvider("history:${HealthReading2027.keyText(historyKey)}:$presentationEpoch") {
             HealthHistoryHost2027(d, historyKey, bounds!!, zone, now.toLocalDate(), refresh,
                 onDay = { dayKey, day ->
                     val dayPage = HealthNav.Place.Metric(dayKey, HealthPeriod.DAY, day)
@@ -264,7 +310,7 @@ internal fun Health2027(
     }
     fun history(key: SeriesKey) {
         if (openHistory != null) openHistory(key)
-        else if (boundsKnown && bounds != null) { historyKeyText = HealthReading2027.keyText(key); historyVisible = true }
+        else {historyKeyText=HealthReading2027.keyText(key);historyVisible=true;requestBounds()}
     }
 
     fun pin(key: SeriesKey) {
@@ -289,7 +335,8 @@ internal fun Health2027(
         go = ::go, swap = ::swap, back = ::back,
         episode = { episodeId = it }, coverage = { coverage = true }, archive = archive, sources = sources,
         assistant = assistant, pin = ::pin, retry = { reads.clear(); refresh++ }, dismissNotice = { notice = null }, history = ::history,
-        training = training, mobility = openMobility, syncFacts = actualSyncFacts, review = review)
+        training = training, mobility = openMobility, syncFacts = actualSyncFacts, review = review,
+        presentationEpoch=presentationEpoch,requestBounds=::requestBounds)
 
     // Le mouvement dit la profondeur : un lieu plus précis entre par la droite, le retour par la gauche.
     // Une autre période ou la nuit voisine garde la même page (même clé) : rien ne glisse. Mouvement réduit : rien.
@@ -380,6 +427,8 @@ private class SanteEnv(
     val mobility: (() -> Unit)? = null,
     val syncFacts: SyncFacts? = null,
     val review: () -> Unit = sources,
+    val presentationEpoch:Long=0L,
+    val requestBounds:()->Unit={},
 ) {
     val today: LocalDate get() = now.toLocalDate()
     fun age(at: Instant) = HealthHomeComposer(zone).age(at, now)
@@ -430,7 +479,7 @@ private class SanteHomeRead(val universe: HealthUniverseRead, val reads: List<So
 
 private sealed interface SanteLoad<out T> {
     data class Pending(val progressFr: String?) : SanteLoad<Nothing>
-    class Done<T>(val value: T) : SanteLoad<T> { override fun toString() = "Done(REDACTED)" }
+    class Done<T>(val value: T, val updating: Boolean = false, val updateFailed: Boolean = false) : SanteLoad<T> { override fun toString() = "Done(REDACTED)" }
     data object TooDense : SanteLoad<Nothing>
     data object Unavailable : SanteLoad<Nothing>
 }
@@ -438,17 +487,36 @@ private sealed interface SanteLoad<out T> {
 /** Une lecture Work identifiée par sa clé ; `null` = trop dense (refusée en bloc, jamais partielle). */
 @Composable
 private fun <T : Any> rememberSanteRead(reads: SanteReads, key: String, episodes: (T) -> List<HealthEpisode> = { emptyList() },
+                                        knownIdentity: Any = key, usable: (T) -> Boolean = {true},
                                         read: suspend (progress: (String) -> Unit) -> T?): SanteLoad<T> {
-    var state by remember(key) { mutableStateOf<SanteLoad<T>>(reads.get<T>(key)?.let { SanteLoad.Done(it) } ?: SanteLoad.Pending(null)) }
-    LaunchedEffect(key) {
-        if (state is SanteLoad.Done) return@LaunchedEffect
+    // Only a generation change within this exact archive/view/zone/period may retain a
+    // known read. Changing place or archive creates a fresh slot, never another view's facts.
+    var state by remember(reads,knownIdentity) { mutableStateOf<SanteLoad<T>>(reads.get<T>(key)?.let { SanteLoad.Done(it) } ?: SanteLoad.Pending(null)) }
+    LaunchedEffect(reads,key,knownIdentity) {
+        reads.get<T>(key)?.let {state=SanteLoad.Done(it);return@LaunchedEffect}
+        val previous=state as? SanteLoad.Done<T>
+        if(previous!=null)state=SanteLoad.Done(previous.value,updating=true)
         try {
-            val value = read { state = SanteLoad.Pending(it) }
-            state = if (value == null) SanteLoad.TooDense else { reads.put(key, value, episodes(value)); SanteLoad.Done(value) }
-        } catch (c: CancellationException) { throw c }
-        catch (t: Throwable) { if (ScreenFailures.fatal(t)) throw t; state = if (healthViewLimit(t)) SanteLoad.TooDense else SanteLoad.Unavailable }
+            val value=read {if(state !is SanteLoad.Done)state=SanteLoad.Pending(it)}
+            state=if(value==null) previous?.let {SanteLoad.Done(it.value,updateFailed=true)} ?: SanteLoad.TooDense
+                else if(previous!=null && !usable(value))SanteLoad.Done(previous.value,updateFailed=true)
+                else {reads.put(key,value,episodes(value));SanteLoad.Done(value)}
+        } catch(c:CancellationException) {throw c}
+        catch(t:Throwable) {
+            if(ScreenFailures.fatal(t))throw t
+            state=previous?.let {SanteLoad.Done(it.value,updateFailed=true)}
+                ?: if(healthViewLimit(t))SanteLoad.TooDense else SanteLoad.Unavailable
+        }
     }
     return state
+}
+
+@Composable
+private fun SanteRefreshStatus(state:SanteLoad<*>) {
+    val known=state as? SanteLoad.Done ?: return
+    if(known.updating || known.updateFailed) Text(
+        if(known.updating) "Mise à jour…" else "Actualisation indisponible. Dernière vue conservée.",
+        Modifier.testTag("health-refresh-state"),style=MaterialTheme.typography.bodySmall,color=santeMuted())
 }
 
 /**
@@ -456,9 +524,9 @@ private fun <T : Any> rememberSanteRead(reads: SanteReads, key: String, episodes
  * que rafraîchir (l'horloge) : l'ancienne scène reste affichée pendant son recalcul, jamais celle d'un autre lieu.
  */
 @Composable
-private fun <T> rememberSanteScene(identity: String?, soft: Any?, compute: () -> T): Result<T>? {
-    val state = remember { mutableStateOf<Pair<String, Result<T>>?>(null) }
-    LaunchedEffect(identity, soft) {
+private fun <T> rememberSanteScene(identity: String?, soft: Any?, presentationEpoch:Long=0L, compute: () -> T): Result<T>? {
+    val state = remember(presentationEpoch) { mutableStateOf<Pair<String, Result<T>>?>(null) }
+    LaunchedEffect(presentationEpoch,identity,soft) {
         if (identity == null) return@LaunchedEffect
         val result = withContext(Dispatchers.Default) {
             try { Result.success(compute()) }
@@ -687,18 +755,18 @@ private fun SanteSessionRow(env: SanteEnv, s: SessionView) {
 @Composable
 private fun SanteHome(env: SanteEnv, openProgress: (() -> Unit)? = null) {
     val from = env.today.minusDays(HealthReading2027.HOME_DAYS - 1)
-    val key = "home|${env.today}|${env.refresh}"
-    val state = rememberSanteRead<SanteHomeRead>(env.reads, key, { it.universe.episodes }) { progress ->
+    val viewKey="home|${env.today}|${env.zone}"
+    val key="$viewKey|${env.refresh}"
+    val state = rememberSanteRead<SanteHomeRead>(env.reads,key,{it.universe.episodes},
+        knownIdentity=Triple(env.data,env.presentationEpoch,viewKey),usable={!it.universe.limited}) { progress ->
         val universe = HealthReading2027.universe(env.data, from, env.today, env.zone) { progress("Lecture de tes dernières semaines · ${SANTE_SHORT.format(it)}") }
-        // La dernière nuit montre ses phases : une seule lecture détaillée, bornée à cette nuit.
-        val latest = universe.nights.maxByOrNull { it.end }?.takeIf { ChronoUnit.DAYS.between(it.end.atZone(env.zone).toLocalDate(), env.today) <= 1 }
-        val group = listOfNotNull(latest) // One resolved event; probable candidates stay separate.
-        val detailed = group.takeIf { it.isNotEmpty() }?.let { g -> santeSoftly { HealthReading2027.withPhases(env.data, g, env.zone) } }.orEmpty().associateBy { it.id }
-        SanteHomeRead(universe.copy(nights = universe.nights.map { detailed[it.id] ?: it }), santeSoftly { HealthReading2027.readStatus(env.data, env.today, env.zone) }.orEmpty())
+        // The home shows duration/date/source only. Detailed phases are read on the
+        // existing night-detail gesture, never before this known first image.
+        SanteHomeRead(universe,santeSoftly {HealthReading2027.readStatus(env.data,env.today,env.zone)}.orEmpty())
     }
     val ready = (state as? SanteLoad.Done)?.value
     val syncMark = env.syncFacts?.let { HealthSync.scene(it).let { s -> "${s.stage}|${HealthSync.permissionReads(it).joinToString { r -> r.kind.name }}" } }
-    val scene = rememberSanteScene(ready?.let { key }, env.now to syncMark) {
+    val scene = rememberSanteScene(ready?.let {viewKey},Triple(env.now,syncMark,ready),env.presentationEpoch) {
         val r = ready!!
         val permission = env.syncFacts?.let { HealthSync.permissionReads(it) }.orEmpty()
         HealthHomeComposer(env.zone).compose(HealthHomeInputs(env.now, from, r.universe.values, r.universe.nights, r.universe.activities,
@@ -728,6 +796,7 @@ private fun SanteHome(env: SanteEnv, openProgress: (() -> Unit)? = null) {
                     facts.result?.reviewSource == "health_connect_legacy") env.review() else env.sources()
             })
         }
+        SanteRefreshStatus(state)
         // Brief daté, au rythme de la journée (WC-G46-HEALTH-01) : lu dans la scène d'accueil, rien de recalculé.
         val brief = remember(s, env.now.hour, env.training) {
             s?.let { com.programmesport.experience.health.HealthBrief.scene(it, env.training, env.now, env.zone) }
@@ -919,6 +988,7 @@ private fun SanteLinesObject(env: SanteEnv, o: HomeObject.Lines) {
 
 @Composable
 private fun SanteSearch(env: SanteEnv, query: String) {
+    LaunchedEffect(query,env.boundsKnown) {if(query.isNotBlank() && !env.boundsKnown)env.requestBounds()}
     val key = "search|$query|${env.bounds}|${env.refresh}"
     val state: SanteLoad<HealthSearchRead> = if (!env.boundsKnown) SanteLoad.Pending("Ouverture de ton historique…")
     else rememberSanteRead(env.reads, key, { it.episodes }) {
@@ -996,12 +1066,14 @@ private fun SanteFamily(env: SanteEnv, place: HealthNav.Place.Family) {
     val from = period.from(through, null)
     // La période et, avant elle, assez de jours pour situer la plage habituelle (référence personnelle).
     val readFrom = from.minusDays(maxOf(60L, period.days ?: 60L))
-    val readKey = "universe|$readFrom|$through|${env.refresh}"
-    val state = rememberSanteRead<HealthUniverseRead>(env.reads, readKey, { it.episodes }) { progress ->
+    val viewKey="universe|$readFrom|$through|${env.zone}|${place.family}"
+    val readKey="$viewKey|${env.refresh}"
+    val state = rememberSanteRead<HealthUniverseRead>(env.reads,readKey,{it.episodes},
+        knownIdentity=Triple(env.data,env.presentationEpoch,viewKey)) { progress ->
         HealthReading2027.universe(env.data, readFrom, through, env.zone) { progress("Lecture · ${SANTE_SHORT.format(it)}") }.takeUnless { it.limited }
     }
     val ready = (state as? SanteLoad.Done)?.value
-    val scene = rememberSanteScene(ready?.let { "$readKey|${place.family}|$period" }, env.now) {
+    val scene = rememberSanteScene(ready?.let {"$viewKey|$period"},env.now to ready,env.presentationEpoch) {
         val r = ready!!
         FamilyComposer(env.zone).compose(place.family, r.values, from, through, env.now.toInstant(), r.nights, r.activities, r.fine, previous = r.values,
             intervalObservations = r.intervalObservations, factWindow = r.factWindow)
@@ -1017,6 +1089,7 @@ private fun SanteFamily(env: SanteEnv, place: HealthNav.Place.Family) {
         SanteMove("${SANTE_DAY.format(from)} → ${SANTE_DAY.format(through)}", true, through < env.today,
             { env.swap(place.copy(period = period, through = period.move(through, -1))) },
             { env.swap(place.copy(period = period, through = period.move(through, 1).takeIf { it < env.today })) })
+        SanteRefreshStatus(state)
         when (state) {
             is SanteLoad.Pending -> SanteLoading(state.progressFr ?: "Lecture de la période…")
             SanteLoad.TooDense -> SanteFamilyDense(env, place.family, from, through, period) {
@@ -1259,11 +1332,14 @@ private fun SanteMetric(env: SanteEnv, place: HealthNav.Place.Metric) {
     val hue = HealthHues.of(spec.family)
     val through = minOf(place.through ?: env.today, env.today)
     val period = place.period
+    LaunchedEffect(period,env.boundsKnown) {if(period==HealthPeriod.ALL && !env.boundsKnown)env.requestBounds()}
     val first = env.bounds?.first
     val fine = spec.nature == MetricNature.SAMPLES || key in env.reads.fineKeys()
-    val readKey = "metric|${HealthReading2027.keyText(key)}|$period|$through|${if (period == HealthPeriod.ALL) first else ""}|${env.refresh}"
+    val viewKey="metric|${HealthReading2027.keyText(key)}|$period|$through|${if(period==HealthPeriod.ALL)first else ""}|${env.zone}"
+    val readKey="$viewKey|${env.refresh}"
     val state: SanteLoad<HealthReading2027.MetricRead> = if (period == HealthPeriod.ALL && !env.boundsKnown) SanteLoad.Pending("Recherche du début de ton historique…")
-    else rememberSanteRead(env.reads, readKey, { (it as? HealthReading2027.MetricRead.Values)?.episodes.orEmpty() }) {
+    else rememberSanteRead(env.reads,readKey,{(it as? HealthReading2027.MetricRead.Values)?.episodes.orEmpty()},
+        knownIdentity=Triple(env.data,env.presentationEpoch,viewKey)) {
         var read = HealthReading2027.metric(env.data, key, fine, period, through, first, env.zone)
         // Une mesure fine inconnue de cette visite (reprise, recherche) : les jours sont relus par agrégats plutôt qu'affichés vides.
         if (!fine && period != HealthPeriod.DAY && read is HealthReading2027.MetricRead.Values && read.values.none { SeriesKey.of(it) == key })
@@ -1292,11 +1368,11 @@ private fun SanteMetric(env: SanteEnv, place: HealthNav.Place.Metric) {
     val ready = (state as? SanteLoad.Done)?.value
     val sliceReady = (slice as? SanteLoad.Done)?.value
     val identity = when {
-        ready != null -> "$readKey|${sliceWindow?.from}|${sliceWindow?.until}"
+        ready != null -> "$viewKey|${sliceWindow?.from}|${sliceWindow?.until}"
         sliceReady != null -> "$sliceKey"
         else -> null
     }
-    val view = rememberSanteScene(identity, env.now) {
+    val view = rememberSanteScene(identity,Triple(env.now,ready,sliceReady),env.presentationEpoch) {
         val now = env.now.toInstant()
         val composer = MetricDetailComposer(env.zone)
         val day = TimeWindow(dayStart, dayEnd)
@@ -1325,12 +1401,13 @@ private fun SanteMetric(env: SanteEnv, place: HealthNav.Place.Metric) {
 
     // Lot B : pendant la lecture d'une autre période, le titre et la source restent ceux déjà lus (même mesure, même
     // source) ; le reste de l'en-tête n'est montré qu'avec la période qu'il décrit.
-    var lastHeader by remember { mutableStateOf<Pair<String, String>?>(null) }
+    var lastHeader by remember(env.data,env.presentationEpoch,key) {mutableStateOf<Pair<String,String>?>(null)}
     v?.detail?.let { lastHeader = it.titleFr to it.sourceFr }
     val others = env.reads.otherSources(key)
 
     Page("") {
         SanteTop(env)
+        SanteRefreshStatus(state)
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             // Bêta 0.46 : la source en surtitre rouge capitales. La famille dans sa couleur ; la source, neutre, sous le titre.
             SanteOverline(spec.family.titleFr, hue)
@@ -1586,7 +1663,7 @@ private fun SanteNight(env: SanteEnv, place: HealthNav.Place.Night) {
     }
     val ready = (state as? SanteLoad.Done)?.value
     val input = ready?.let { target(it.nights) }
-    val scene = rememberSanteScene(ready?.let { "$readKey|${place.id}" }, env.now) {
+    val scene = rememberSanteScene(ready?.let { "$readKey|${place.id}" },env.now,env.presentationEpoch) {
         SleepComposer(env.zone).compose(ready!!.nights, place.wakeDay.minusDays(1), place.wakeDay, env.now.toInstant(), input?.id)
     }
     val night = scene?.getOrNull()?.nights?.firstOrNull { it.id == input?.id }
@@ -1664,7 +1741,7 @@ private fun SanteEpisodeHeart(env: SanteEnv, id: String, start: Instant, end: In
     val readKey = "episodeheart|$id|${env.refresh}"
     val state = rememberSanteRead<HealthMetricRead>(env.reads, readKey) { HealthReading2027.episodeHeart(env.data, start, end, env.zone) }
     val ready = (state as? SanteLoad.Done)?.value
-    val scene = rememberSanteScene(ready?.let { readKey }, env.now) {
+    val scene = rememberSanteScene(ready?.let { readKey },env.now,env.presentationEpoch) {
         SeriesComposer(env.zone).compose(key, ready!!.values, TimeWindow(start, end), env.now.toInstant(), titleFr = titleFr)
     }?.getOrNull()
     var selected by rememberSaveable(id) { mutableStateOf<String?>(null) }
@@ -1700,7 +1777,7 @@ private fun SanteSession(env: SanteEnv, place: HealthNav.Place.Session) {
     }
     val ready = (state as? SanteLoad.Done)?.value
     val input = ready?.activities?.firstOrNull { it.id == place.id }
-    val view = rememberSanteScene(ready?.let { "$readKey|${place.id}" }, null) {
+    val view = rememberSanteScene(ready?.let { "$readKey|${place.id}" },null,env.presentationEpoch) {
         ActivityComposer(env.zone).compose(listOfNotNull(input), place.day, place.day).sessions.firstOrNull()
     }?.getOrNull()
     val heartKey = ready?.fine?.filter { it.key.metric == "heart_rate" }?.maxByOrNull { it.lastAt }?.key
@@ -1751,14 +1828,14 @@ private fun SanteSession(env: SanteEnv, place: HealthNav.Place.Session) {
 
 @Composable
 private fun SanteSource(env: SanteEnv, revision: String) {
-    var record by remember(revision) { mutableStateOf<RawHealthRecord?>(null) }
-    var failed by remember(revision) { mutableStateOf(false) }
-    LaunchedEffect(revision, env.refresh) {
+    var record by remember(env.data,env.presentationEpoch,revision) {mutableStateOf<RawHealthRecord?>(null)}
+    var failed by remember(env.data,env.presentationEpoch,revision) {mutableStateOf(false)}
+    LaunchedEffect(env.data,env.presentationEpoch,revision,env.refresh) {
         try {
             record = withContext(Dispatchers.IO) { env.data.source(revision)?.raw }
             failed = record == null
         } catch (c: CancellationException) { throw c }
-        catch (t: Throwable) { if (ScreenFailures.fatal(t)) throw t; failed = true }
+        catch (t: Throwable) {if(ScreenFailures.fatal(t))throw t;record=null;failed=true}
     }
     val r = record
     if (r != null) SamsungRecordDetail(r, dismiss = env.back)

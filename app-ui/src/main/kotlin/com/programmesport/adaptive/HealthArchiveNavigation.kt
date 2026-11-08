@@ -97,7 +97,9 @@ internal fun healthViewLimit(t:Throwable)=t.message in setOf("HEALTH_VIEW_LIMIT"
         navigation()
         if(failure!=null) {
             Text(failure!!,color=MaterialTheme.colorScheme.error)
-            overview.seeds.forEach { seed->TextButton(onClick={source(seed.revision)}) { Text("Vérifier les dates et la source") } }
+            (overview.sourceRevisions+overview.seeds.map {it.revision}).distinct().forEach { revision ->
+                TextButton(onClick={source(revision)}) {Text("Vérifier les dates et la source")}
+            }
         } else { LinearProgressIndicator(Modifier.fillMaxWidth());Text("Chargement du détail…") }
     }
 }
