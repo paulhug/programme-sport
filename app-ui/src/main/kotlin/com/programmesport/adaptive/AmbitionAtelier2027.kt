@@ -80,6 +80,7 @@ internal fun AmbitionAtelier2027(
     closeLabelFr: String = "Garder le brouillon et fermer",
     onInspectSource: ((ProofSource) -> Unit)? = null,
     sourceManagement: (@Composable () -> Unit)? = null,
+    compactCreation: Boolean = false,
 ) {
     BackHandler(onBack = onClose)
     val scroll = rememberScrollState()
@@ -101,6 +102,8 @@ internal fun AmbitionAtelier2027(
         savedConditionKeys.clear()
         savedConditionKeys.putAll(currentConditionKeys)
     }
+    var creationDetails by rememberSaveable(scene.phrase) { mutableStateOf(false) }
+    val showDetails = !compactCreation || creationDetails
     var editingConfiguration by rememberSaveable(scene.phrase) { mutableStateOf<String?>(null) }
     val editingQuestion = (clarification?.editableQuestions.orEmpty() + clarification?.selections.orEmpty())
         .distinctBy { it.requirementId }.singleOrNull { it.requirementId == editingConfiguration }
@@ -108,20 +111,14 @@ internal fun AmbitionAtelier2027(
         (listOfNotNull(editingQuestion) + clarification?.questions.orEmpty()
             .filterNot { it.requirementId == editingQuestion?.requirementId }).take(3) else emptyList()
     fun editPhrase() { if (!phraseEditable) return; scope.launch { scroll.scrollTo(0); phraseFocus.requestFocus() } }
-    Column(modifier.fillMaxSize().verticalScroll(scroll).padding(16.dp).testTag("ambition-atelier"),
-        verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        FitText("L'Atelier", MaterialTheme.typography.headlineMedium)
-        TextButton(onClose, Modifier.heightIn(min = 48.dp).testTag("ambition-close")) { Text(closeLabelFr) }
-        if (phraseEditable) Text("Une phrase pour commencer. Tu peux corriger ce que j'ai compris.", style = MaterialTheme.typography.bodyLarge)
-        noticeFr?.let { Text(it, Modifier.testTag("ambition-notice").semantics { liveRegion = LiveRegionMode.Polite }) }
-        OutlinedTextField(scene.phrase, onPhrase, Modifier.fillMaxWidth().focusRequester(phraseFocus).testTag("ambition-phrase"),
-            label = { Text("Ton ambition") }, placeholder = { Text("Ce que tu aimerais accomplir…") }, minLines = 2, readOnly = !phraseEditable,
-            )
-        sourceManagement?.invoke()
+    @Composable fun Steps() {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp),
             modifier = Modifier.testTag("ambition-steps")) {
             scene.steps.forEach { step ->
-                FilterChip(scene.currentStep == step, { onStage(step) }, { Text(step.labelFr) },
+                FilterChip(scene.currentStep == step, {
+                    if (compactCreation && step in listOf(AtelierStep.DEMANDS, AtelierStep.KNOWN)) creationDetails = true
+                    onStage(step)
+                }, { Text(step.labelFr) },
                     Modifier.heightIn(min = 48.dp).testTag("ambition-step-${step.name.lowercase()}").semantics {
                         stateDescription = when {
                             step == scene.currentStep -> "Temps ouvert"
@@ -133,6 +130,18 @@ internal fun AmbitionAtelier2027(
                     colors = FilterChipDefaults.filterChipColors(selectedContainerColor = AmbitionGold, selectedLabelColor = AmbitionInstrument))
             }
         }
+    }
+    Column(modifier.fillMaxSize().verticalScroll(scroll).padding(16.dp).testTag("ambition-atelier"),
+        verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        FitText("L'Atelier", MaterialTheme.typography.headlineMedium)
+        TextButton(onClose, Modifier.heightIn(min = 48.dp).testTag("ambition-close")) { Text(closeLabelFr) }
+        if (phraseEditable) Text("Une phrase pour commencer. Tu peux corriger ce que j'ai compris.", style = MaterialTheme.typography.bodyLarge)
+        noticeFr?.let { Text(it, Modifier.testTag("ambition-notice").semantics { liveRegion = LiveRegionMode.Polite }) }
+        OutlinedTextField(scene.phrase, onPhrase, Modifier.fillMaxWidth().focusRequester(phraseFocus).testTag("ambition-phrase"),
+            label = { Text("Ton ambition") }, placeholder = { Text("Ce que tu aimerais accomplir…") }, minLines = 2, readOnly = !phraseEditable,
+            )
+        if (!compactCreation) sourceManagement?.invoke()
+        if (!compactCreation) Steps()
         scene.refusal?.let { refusal ->
             AmbitionBlock("ambition-refusal") {
                 Text(refusal.titleFr, style = MaterialTheme.typography.titleLarge)
@@ -142,8 +151,9 @@ internal fun AmbitionAtelier2027(
                 Text(refusal.sourceFr, style = MaterialTheme.typography.bodySmall)
             }
         }
-        scene.steps.forEach { step ->
-            val open = scene.currentStep == step
+        scene.steps.filter { showDetails || it == AtelierStep.UNDERSTOOD || it == AtelierStep.PATH }.forEach { step ->
+            val open = if (compactCreation && (step == AtelierStep.UNDERSTOOD || step == AtelierStep.PATH)) true
+                else scene.currentStep == step
             val summary = when (step) {
                 AtelierStep.UNDERSTOOD -> scene.understanding.titleFr
                 AtelierStep.DEMANDS -> "Les capacités demandées par cette ambition"
@@ -290,15 +300,17 @@ internal fun AmbitionAtelier2027(
                         AtelierGuarantee()
                     }
                     AtelierStep.PATH -> {
-                        CoverageSeal2027(scene.path.seal, scene.path.sealExplanationFr)
-                        scene.path.sealProvenanceFr?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+                        Box(Modifier.testTag("ambition-path-summary")) {
+                            CoverageSeal2027(scene.path.seal, scene.path.sealExplanationFr)
+                        }
+                        if (showDetails) scene.path.sealProvenanceFr?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
                         scene.path.waitingFr?.takeUnless { it == scene.path.sealExplanationFr }?.let { Text(it, Modifier.testTag("ambition-path-waiting")) }
-                        scene.path.coverage.forEach { coverage ->
+                        if (showDetails) scene.path.coverage.forEach { coverage ->
                             Text("${coverage.labelFr} · ${coverage.seal.labelFr}", style = MaterialTheme.typography.titleSmall)
                             coverage.reasonsFr.forEach { Text(it) }
                         }
-                        if (scene.path.chapters.isNotEmpty()) Text("Les chapitres conditionnels", style = MaterialTheme.typography.titleMedium)
-                        scene.path.chapters.forEach { chapter ->
+                        if (showDetails && scene.path.chapters.isNotEmpty()) Text("Les chapitres conditionnels", style = MaterialTheme.typography.titleMedium)
+                        if (showDetails) scene.path.chapters.forEach { chapter ->
                             AmbitionBlock("ambition-chapter-${chapter.id}") {
                                 Text(chapter.titleFr, style = MaterialTheme.typography.titleMedium)
                                 if (chapter.conditional) Text("Étape proposée, sans durée annoncée.", style = MaterialTheme.typography.labelMedium)
@@ -306,7 +318,7 @@ internal fun AmbitionAtelier2027(
                                 chapter.exitCriteriaFr.forEach { Text("Pour passer ce chapitre · $it") }
                             }
                         }
-                        scene.path.milestones.forEach { milestone ->
+                        if (showDetails) scene.path.milestones.forEach { milestone ->
                             Text(milestone.criterionFr, Modifier.testTag("ambition-milestone-${milestone.id}")); ProofSources(milestone.sources, onInspectSource)
                         }
                         if (scene.path.sessions.isNotEmpty()) {
@@ -322,14 +334,14 @@ internal fun AmbitionAtelier2027(
                                     Text("Ouvrir l'aperçu de séance", style = MaterialTheme.typography.labelMedium)
                                 }
                             }
-                            ProofSources(session.sources, onInspectSource)
+                            if (showDetails) ProofSources(session.sources, onInspectSource)
                         }
                         if (onOpenThread != null) TextButton(onOpenThread, Modifier.heightIn(min = 48.dp).testTag("ambition-open-thread")) { Text("Ouvrir le Fil du temps") }
                         if (scene.path.notPreparedFr.isNotEmpty()) Text("Ce que le chemin ne prépare pas", style = MaterialTheme.typography.titleMedium)
                         scene.path.notPreparedFr.forEach { Text(it) }
-                        scene.path.reasonsFr.forEach { Text(it) }
-                        if (scene.path.unknownsFr.isNotEmpty()) Text("Ce que je ne sais pas", style = MaterialTheme.typography.titleMedium)
-                        scene.path.unknownsFr.forEach { Text(it) }
+                        if (showDetails || !scene.path.canRequestAdoption) scene.path.reasonsFr.forEach { Text(it) }
+                        if (showDetails && scene.path.unknownsFr.isNotEmpty()) Text("Ce que je ne sais pas", style = MaterialTheme.typography.titleMedium)
+                        if (showDetails) scene.path.unknownsFr.forEach { Text(it) }
                         scene.path.limitsFr.forEach { Text(it, style = MaterialTheme.typography.bodySmall) }
                         if (action != null) {
                             Box(Modifier.testTag("ambition-adoption-action")) {
@@ -345,6 +357,11 @@ internal fun AmbitionAtelier2027(
                 HorizontalDivider()
             }
         }
+        if (compactCreation) TextButton({ creationDetails = !creationDetails },
+            Modifier.heightIn(min = 48.dp).testTag("ambition-creation-details")) {
+            Text(if (creationDetails) "Replier les détails" else "Exigences, preuves et détails")
+        }
+        if (compactCreation) { Steps(); sourceManagement?.invoke() }
         Spacer(Modifier.height(16.dp))
     }
 }

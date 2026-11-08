@@ -1069,6 +1069,7 @@ fun SportApp(
                         ambitionController.dismissReview(); proofInspector.open(source)
                     }
                 },
+                compactCreation = ambitionEditingGoalId == null,
                 phraseEditable = ambitionEditingGoalId == null,
                 prepareLabelFr = if (ambitionEditingGoalId == null) "Préparer l'adoption de cette ambition" else "Revoir les conditions de cette ambition",
                 noticeFr = ambitionNotice,
