@@ -7,6 +7,10 @@ on:
     paths: ['docs/evidence/private-final/claude-review.json']
   workflow_dispatch:
     inputs:
+      upgrade_smoke:
+        description: JSON optionnel pour le smoke AVD de deux artefacts Preview existants ; aucun build ni signature.
+        required: false
+        default: ''
       source_ref:
         # Meme raison que dans validate-cycle.yml : pas de valeur par defaut, pour qu'un
         # dispatch sans reference echoue au lieu de construire un autre arbre.
@@ -46,6 +50,7 @@ concurrency:
 
 jobs:
   preflight:
+    if: ${{ inputs.upgrade_smoke == '' }}
     name: Provenance, sécurité et SDK officiel
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -849,7 +854,7 @@ jobs:
   summary:
     name: Résultat des contrôles
     needs: [preflight, lint, tests, diagnostic, build-preview]
-    if: ${{ always() }}
+    if: ${{ always() && inputs.upgrade_smoke == '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -881,3 +886,46 @@ jobs:
               echo 'Aucune livraison validée. Ouvrir le premier job en échec et son étape rouge.'
             fi
           } >> "$GITHUB_STEP_SUMMARY"
+
+  upgrade-smoke:
+    name: Preview signée — mise à niveau et ouverture application/carte uniquement
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.upgrade_smoke != '' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: SDK officiel et AVD API35 jetable ; aucune compilation
+        run: |
+          set -euo pipefail
+          test -c /dev/kvm
+          if ! test -r /dev/kvm || ! test -w /dev/kvm; then
+            sudo setfacl -m "u:$(id -un):rw" /dev/kvm
+          fi
+          test -r /dev/kvm && test -w /dev/kvm
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'build-tools;36.0.0' 'emulator' 'system-images;android-35;google_apis;x86_64' 'platform-tools'
+      - name: Vérifier les deux artefacts puis éprouver leur mise à niveau
+        env:
+          GH_TOKEN: ${{ github.token }}
+          UPGRADE_SMOKE: ${{ inputs.upgrade_smoke }}
+          SOURCE_REF: ${{ inputs.source_ref }}
+          PUBLISH_RELEASE: ${{ inputs.publish_release }}
+          VALIDATION_ONLY: ${{ inputs.validation_only }}
+          DIAGNOSTIC: ${{ inputs.diagnostic }}
+        run: python3 tools/native-durability/preview_upgrade_smoke.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: preview-upgrade-smoke-${{ github.run_id }}-${{ github.run_attempt }}
+          retention-days: 3
+          if-no-files-found: error
+          path: build/reports/preview-upgrade-smoke/
