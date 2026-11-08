@@ -37,6 +37,20 @@ class UpgradeRequestTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 module.consent_point('<hierarchy>' + changed + '</hierarchy>')
 
+    def test_activity_identity_detects_same_process_activity_recreation(self):
+        component = module.PACKAGE + '/.MainActivity'
+        before = 'mResumedActivity: ActivityRecord{abc123 u0 ' + component + ' t12}'
+        identity = module.resumed_identity('1234\n', before)
+        duplicate = before + '\n topResumedActivity: ActivityRecord{abc123 u0 ' + component + ' t12}'
+        self.assertEqual(identity, module.resumed_identity('1234', duplicate))
+        self.assertNotEqual(identity, module.resumed_identity('1234', before.replace('abc123', 'def456')))
+        self.assertNotEqual(identity, module.resumed_identity('1235', before))
+        for pid, activity in [('1234 1235', before), ('', before), ('1234', before.replace(module.PACKAGE, 'other.package')),
+                              ('1234', before + '\n' + before.replace('abc123', 'def456')),
+                              ('1234', before + '\n' + before.replace('mResumedActivity', 'topResumedActivity').replace(module.PACKAGE, 'foreign.package'))]:
+            with self.assertRaises(ValueError):
+                module.resumed_identity(pid, activity)
+
     def test_smoke_graph_excludes_all_normal_producer_jobs(self):
         workflow = Path(__file__).resolve().parents[2] / '.github/workflows/build-preview.yml'
         text = workflow.read_text()

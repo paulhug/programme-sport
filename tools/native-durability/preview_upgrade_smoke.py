@@ -28,6 +28,18 @@ class MapOpeningRefused(RuntimeError):
     pass
 
 
+
+def resumed_identity(pid_output, activity_output):
+    """Include ActivityRecord identity: a recreated Activity in the same PID differs."""
+    pid = pid_output.strip()
+    if not re.fullmatch(r'[1-9][0-9]*', pid):
+        raise ValueError('one live Preview PID required')
+    matches = re.findall(r'(?:mResumedActivity|topResumedActivity|ResumedActivity):\s*ActivityRecord\{([0-9a-f]+)\s+u[0-9]+\s+([^\s}]+)', activity_output)
+    if not matches or len(set(matches)) != 1 or any(not component.startswith(PACKAGE + '/') for _, component in matches):
+        raise ValueError('one resumed Preview activity required')
+    return (pid, *matches[0])
+
+
 def consent_point(xml):
     """Scope the explicit opt-in to its actual card, never another Authorize button."""
     root = ET.fromstring(xml)
@@ -163,9 +175,25 @@ def main():
     env = os.environ.copy()
     env['ANDROID_AVD_HOME'] = str(private / 'avd')
     Path(env['ANDROID_AVD_HOME']).mkdir()
-    subprocess.run([str(sdk / 'cmdline-tools/latest/bin/avdmanager'), 'create', 'avd', '-n', 'preview-upgrade', '-k', 'system-images;android-35;google_apis;x86_64', '-d', 'pixel_6'], input='no\n', text=True, check=True, env=env, capture_output=True)
-    log = (out / 'emulator.log').open('wb')
-    emulator = subprocess.Popen([str(sdk / 'emulator/emulator'), '-avd', 'preview-upgrade', '-port', '5580', '-no-window', '-no-audio', '-no-snapshot', '-gpu', 'swiftshader_indirect', '-feature', 'Vulkan', '-accel', 'on'], env=env, stdout=log, stderr=subprocess.STDOUT)
+    def boot(name, port):
+        subprocess.run([str(sdk / 'cmdline-tools/latest/bin/avdmanager'), 'create', 'avd', '-n', name, '-k', 'system-images;android-35;google_apis;x86_64', '-d', 'pixel_6'], input='no\n', text=True, check=True, env=env, capture_output=True)
+        handle = (out / (name + '-emulator.log')).open('wb')
+        try:
+            process = subprocess.Popen([str(sdk / 'emulator/emulator'), '-avd', name, '-port', str(port), '-no-window', '-no-audio', '-no-snapshot', '-gpu', 'swiftshader_indirect', '-feature', 'Vulkan', '-accel', 'on'], env=env, stdout=handle, stderr=subprocess.STDOUT)
+        except BaseException:
+            handle.close()
+            raise
+        return process, handle
+    def stop(process, handle):
+        if process is not None:
+            process.terminate()
+            try:
+                process.wait(timeout=15)
+            except subprocess.TimeoutExpired:
+                process.kill()
+                process.wait(timeout=15)
+            handle.close()
+    emulator, log = boot('preview-upgrade', 5580)
     adb = [sdk / 'platform-tools/adb', '-s', 'emulator-5580']
     def device(*args):
         return call([*adb, *args])
@@ -189,7 +217,16 @@ def main():
                 pass
             time.sleep(2)
         raise ValueError('bounded smoke condition not reached')
-    def map_capture(role):
+    def ready(role):
+        wait(lambda: device('shell', 'getprop', 'sys.boot_completed').strip() == '1', 300)
+        features = device('shell', 'pm', 'list', 'features')
+        (out / (role + '-emulator-features.txt')).write_text(features)
+        if 'android.hardware.vulkan.version=' not in features:
+            raise ValueError('API35 profile lacks declared Vulkan support')
+        device('shell', 'input', 'keyevent', '82')
+    def activity_identity():
+        return resumed_identity(device('shell', 'pidof', PACKAGE), device('shell', 'dumpsys', 'activity', 'activities'))
+    def map_capture(role, first_consent=False):
         xml = dump()
         if 'Carte Outdoor.' not in xml:
             nodes = [node for node in ET.fromstring(xml).iter('node') if node.get('text') == 'Explorer' or node.get('content-desc') == 'Explorer']
@@ -199,26 +236,36 @@ def main():
             device('shell', 'input', 'tap', str((x1+x2)//2), str((y1+y2)//2))
         entered = time.monotonic()
         consented = False
+        original_identity = None
+        def unchanged():
+            if first_consent and original_identity is not None and activity_identity() != original_identity:
+                raise ValueError('Preview process or ActivityRecord changed after consent')
         report[role + '_consent_applied'] = False
         # The map exposes semantics before its five-second failure overlay; never
         # accept that early node alone. Human inspection of both captures is required.
         def visible():
-            nonlocal entered, consented
+            nonlocal entered, consented, original_identity
+            unchanged()
             value = dump()
+            unchanged()
             point = consent_point(value)
             if point is not None:
                 if consented:
                     raise ValueError('map consent did not close after explicit opt-in')
                 # This AVD is freshly created by this CI job, contains synthetic data,
                 # and has no phone connection or system permission manipulation.
+                if first_consent:
+                    original_identity = activity_identity()
+                    report[role + '_identity_before_consent'] = original_identity
                 device('shell', 'input', 'tap', str(point[0]), str(point[1]))
+                unchanged()
                 consented = True
                 report[role + '_consent_applied'] = True
                 entered = time.monotonic()
                 return None
             if "La carte ne s'affiche pas." in value:
                 raise MapOpeningRefused('map opening refused')
-            consent_known = consented or report.get('old_consent_applied') is True
+            consent_known = consented or (not first_consent and report.get('old_consent_applied') is True)
             return value if consent_known and time.monotonic()-entered >= 8 and 'Carte Outdoor.' in value else None
         failure = None
         try:
@@ -227,8 +274,14 @@ def main():
             failure = error
             xml = dump()
         (out / (role + '-map.xml')).write_text(xml)
+        if failure is None:
+            unchanged()
         png = subprocess.check_output([str(arg) for arg in [*adb, 'exec-out', 'screencap', '-p']])
         (out / (role + '-map.png')).write_bytes(png)
+        if failure is None:
+            unchanged()
+            if first_consent:
+                report[role + '_identity_after_capture'] = activity_identity()
         try:
             from PIL import Image
             image = Image.open(io.BytesIO(png))
@@ -252,12 +305,7 @@ def main():
         report[role + '_result'] = 'MAP_OPEN_VISUAL_REVIEW_REQUIRED'
         save()
     try:
-        wait(lambda: device('shell', 'getprop', 'sys.boot_completed').strip() == '1', 300)
-        features = device('shell', 'pm', 'list', 'features')
-        (out / 'emulator-features.txt').write_text(features)
-        if 'android.hardware.vulkan.version=' not in features:
-            raise ValueError('API35 profile lacks declared Vulkan support')
-        device('shell', 'input', 'keyevent', '82')
+        ready('upgrade')
         device('install', str(apks[0]))
         installed_matches(wanted['old_apk_sha256'])
         device('shell', 'monkey', '-p', PACKAGE, '-c', 'android.intent.category.LAUNCHER', '1')
@@ -273,15 +321,24 @@ def main():
         (out / 'app.xml').write_text(xml)
         (out / 'app.png').write_bytes(subprocess.check_output([str(arg) for arg in [*adb, 'exec-out', 'screencap', '-p']]))
         map_capture('new')
+        # Keep the upgraded AVD's userdata intact. A distinct new profile is needed
+        # to exercise the candidate's first opt-in, without revoking prior consent.
+        stop(emulator, log)
+        emulator = None
+        emulator, log = boot('preview-first-consent', 5582)
+        adb = [sdk / 'platform-tools/adb', '-s', 'emulator-5582']
+        ready('new-first-consent')
+        if 'package:' + PACKAGE + '\n' in device('shell', 'pm', 'list', 'packages', PACKAGE):
+            raise ValueError('first-consent AVD must start without the application')
+        device('install', str(apks[1]))
+        installed_matches(wanted['new_apk_sha256'])
+        device('shell', 'monkey', '-p', PACKAGE, '-c', 'android.intent.category.LAUNCHER', '1')
+        wait(lambda: 'Explorer' in dump())
+        map_capture('new_first_consent', first_consent=True)
         report.update(status='UI_SMOKE_COMPLETED_VISUAL_REVIEW_REQUIRED', uid_preserved=True, versions=versions, certificate=CERT, app_open=True, map_accessible=True)
     finally:
         save()
-        emulator.terminate()
-        try:
-            emulator.wait(timeout=15)
-        except subprocess.TimeoutExpired:
-            emulator.kill()
-        log.close()
+        stop(emulator, log)
 
 
 if __name__ == '__main__':
