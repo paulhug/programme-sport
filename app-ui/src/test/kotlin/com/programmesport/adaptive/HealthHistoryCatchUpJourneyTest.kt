@@ -113,8 +113,12 @@ class HealthHistoryCatchUpJourneyTest {
             compose.onNode(hasText("Jusqu’au (exclu, AAAA-MM-JJ)") and hasSetTextAction()).performScrollTo().performTextReplacement(today.toString())
             compose.onNodeWithText("Importer mes données Santé").performScrollTo().performClick()
             compose.awaitOrDump("deux familles manuelles lues sans confirmation",30000) {
-                snapshots.size==2 && compose.onAllNodes(hasText("Importer mes données Santé") and isEnabled()).fetchSemanticsNodes().isEmpty() &&
-                    db.data.runs().any {it.tasks.size==2 && it.tasks.all { task->task.cursor?.complete==true }}
+                snapshots.size==2 && db.data.runs().any { pending ->
+                    pending.status==HealthImportStatus.REVIEW &&
+                        pending.tasks.mapNotNull {it.spec["type"]?.jsonPrimitive?.contentOrNull}.toSet()==wanted &&
+                        wanted.all { type -> pending.tasks.filter {it.spec["type"]?.jsonPrimitive?.contentOrNull==type}
+                            .let { family -> family.isNotEmpty() && family.all {it.cursor?.complete==true && !it.failed} } }
+                }
             }
             compose.runOnIdle {
                 assertEquals(wanted,snapshots.map {it.first}.toSet())
