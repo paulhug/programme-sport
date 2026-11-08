@@ -50,9 +50,12 @@ internal object HealthReading2027 {
     /** The imported projection owns its rule, zone and generation. Legacy preparation is
      * bounded and cancellable on IO; a visit never rebuilds an already projected universe. */
     private suspend fun committedProjection(data: HealthDataStore, from: LocalDate, through: LocalDate,
-                                            zone: ZoneId): HealthDashboardProjection? {
+                                            zone: ZoneId, series:HealthSeriesId?=null): HealthDashboardProjection? {
         val owner=currentCoroutineContext()
-        suspend fun read()=withContext(Dispatchers.IO) {data.dashboardProjection(from,through,zone)}
+        suspend fun read()=withContext(Dispatchers.IO) {
+            if(series==null)data.dashboardProjection(from,through,zone)
+            else data.dashboardAggregateProjection(from,through,zone,series,checkActive={owner.ensureActive()})
+        }
         var known=read()
         if(known==null) {
             while(withContext(Dispatchers.IO) {data.prepareDashboardProjection(zone,checkActive={owner.ensureActive()})}) {
@@ -268,7 +271,9 @@ internal object HealthReading2027 {
                 val read=readHealthMetricWindow(data,range,zone,includeSourceSummaries=false)
                 return@withContext if(read.limited)MetricRead.Limited else MetricRead.Values(read.values,emptyList(),read.episodes,read.intervalObservations,range,read.exclusions)
             }
-            val known=committedProjection(data,from,through,zone)
+            val aggregateSeries=if(fine || period in setOf(HealthPeriod.QUARTER,HealthPeriod.YEAR,HealthPeriod.ALL))
+                HealthSeriesId(key.metric,key.unit,key.sourceKey) else null
+            val known=committedProjection(data,from,through,zone,aggregateSeries)
             if(known==null || !known.complete)return@withContext MetricRead.Limited
             val admittedTypes=metricRecordTypes(key.metric)
             fun refusesTime(facts:HealthDashboardProjection,from:Instant,until:Instant):Boolean {
