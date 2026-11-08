@@ -47,4 +47,23 @@ class MapLibreVectorRendererTest {
         assertFalse(ignOnly.getValue("sources").jsonObject.containsKey(VectorBasemapSource.SOURCE_ID))
         assertFalse(ignOnly.containsKey("glyphs"))
     }
+    @Test fun photoKeepsRealPlaceLabelsAboveTheImageAndBelowThePrivateRoute() {
+        val rewritten = mutableListOf<String>()
+        val document = style(listOf(MapLayer.PHOTO), resource = { rewritten += it; "$it?__ps_map_view=SYNTHETIC" })
+        assertTrue(document.getValue("sources").jsonObject.containsKey(VectorBasemapSource.SOURCE_ID))
+        assertTrue(rewritten.contains(VectorBasemapSource.TILES))
+        assertTrue(rewritten.contains(VectorBasemapSource.GLYPHS))
+        val layers = document.getValue("layers").jsonArray.map { it.jsonObject }
+        fun index(id: String) = layers.indexOfFirst { it["id"]?.jsonPrimitive?.content == id }
+        assertTrue(index("basemap-place-labels") > index("tiles-PHOTO"))
+        assertTrue(index("basemap-place-labels") < index("route-line"))
+        assertFalse(layers.first { it["id"]?.jsonPrimitive?.content == "basemap-place-labels" }.containsKey("maxzoom"))
+        assertFalse("photo must remain visible", layers.any { it["type"]?.jsonPrimitive?.content == "fill" && it["source"]?.jsonPrimitive?.content == VectorBasemapSource.SOURCE_ID })
+    }
+    @Test fun rasterOverlaysDoNotCoverThePlaceNames() {
+        val layers = style(listOf(MapLayer.OSM, MapLayer.IGN, MapLayer.RELIEF)).getValue("layers").jsonArray.map { it.jsonObject }
+        val names = layers.indexOfFirst { it["id"]?.jsonPrimitive?.content == "basemap-place-labels" }
+        assertTrue(names > layers.indexOfLast { it["type"]?.jsonPrimitive?.content == "raster" })
+    }
+
 }
