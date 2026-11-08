@@ -52,6 +52,57 @@ class HealthSearchCompletionTest {
             assertFalse(dated.limited);assertEquals(1L,dated.series.single().count)
         } finally {db.helper.close()}
     }
+    @Test fun zoneMigrationPublishesEachCompleteDayOnceAcrossReopenWithoutPartialFacts() {
+        val db=SyntheticHealthDatabase()
+        val migrationZone=if(ZoneId.systemDefault().normalized()==zone.normalized()) ZoneId.of("UTC") else zone
+        val day=LocalDate.of(2026,9,1)
+        val raws=(0 until 8).map {i->record(i,day.plusDays(i/4L)).copy(
+            time=MeasureTime(day.plusDays(i/4L).atStartOfDay(migrationZone).toInstant().plusSeconds(i%4L).toString()))}
+        val initial=db.data
+        initial.confirm(EpisodeFixtures.put(initial,raws).id,true)
+        var builds=0;var decodedContributions=0
+        fun measured():HealthDataStore {
+            val actual=db.helper.writableDatabase
+            return HealthDataStore(object:androidx.sqlite.db.SupportSQLiteDatabase by actual {
+                override fun query(query:androidx.sqlite.db.SupportSQLiteQuery):android.database.Cursor {
+                    val cursor=actual.query(query)
+                    if(query.sql.startsWith("SELECT c.payload FROM health_home_records")) {
+                        builds++;decodedContributions+=cursor.count
+                    }
+                    return cursor
+                }
+            })
+        }
+        try {
+            var data=measured()
+            assertTrue(data.prepareDashboardProjection(migrationZone,maxRecords=2))
+            assertNull("Pending zone never publishes a partial home",data.dashboardProjection(day,day.plusDays(1),migrationZone))
+            assertEquals("Do not rebuild a day while more of its records are pending",0,builds)
+            db.reopen();data=measured()
+            assertTrue(data.prepareDashboardProjection(migrationZone,maxRecords=2))
+            assertEquals("The first complete day is published once",1,builds)
+            assertNull(data.dashboardProjection(day,day.plusDays(1),migrationZone))
+            assertTrue(data.prepareDashboardProjection(migrationZone,maxRecords=2))
+            assertEquals("The second day is still pending",1,builds)
+            db.reopen();data=measured()
+            assertTrue(data.prepareDashboardProjection(migrationZone,maxRecords=2))
+            assertFalse(data.prepareDashboardProjection(migrationZone,maxRecords=2))
+            assertEquals("Two days require exactly two folds, including across process recreation",2,builds)
+            assertEquals("Each immutable contribution is decoded once, not once per growing batch",8,decodedContributions)
+            val known=requireNotNull(data.dashboardProjection(day,day.plusDays(1),migrationZone))
+            assertTrue(known.complete);assertEquals(8,known.values.size)
+            assertEquals(listOf(4L,4L),known.days.sortedBy {it.day}.map {it.count})
+            val firstValue=known.values.first()
+            val original=requireNotNull(data.source(firstValue.revision))
+            data.correct(HealthCorrection.exclude(HealthEpisodes.points(original).single()))
+            db.reopen();data=measured()
+            val corrected=requireNotNull(data.dashboardProjection(day,day.plusDays(1),migrationZone))
+            assertTrue(corrected.complete);assertTrue(corrected.generation>known.generation)
+            assertEquals(7L,corrected.days.sumOf {it.count})
+            assertEquals(original.raw,requireNotNull(data.source(firstValue.revision)).raw)
+        } finally {db.helper.close()}
+    }
+
     @Test fun correctionAndProviderRevisionRefreshCountsAndOriginalsWithoutMergingSources()=runBlocking {
         val db=SyntheticHealthDatabase();val data=db.data
         val a=record(1,last,0);val b=record(2,last,95).copy(provenance=a.provenance.copy(application="OTHER_SYNTHETIC"))
