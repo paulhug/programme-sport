@@ -718,6 +718,8 @@ object ExerciseMotions {
         BodySquat, ScapPull, Walk,
         // Lot L-CL-49 : cinq exercices sans guide, choisis par fréquence puis par ordre alphabétique.
         Calf, DiamondPushUp,
+        // Lot L-CL-50 : lot 5, reprises et nouveaux exercices.
+        BarCurl, BicepsCurl, BoxSquat, FrontRaise, HipHinge,
     )
     /**
      * Ancien parking L-CL-42 « 2D only » : vide depuis L-CL-43 (bulgarian_split / db_step_up

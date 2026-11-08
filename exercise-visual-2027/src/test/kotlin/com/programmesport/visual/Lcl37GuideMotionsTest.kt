@@ -44,6 +44,8 @@ class Lcl37GuideMotionsTest {
                 "squat", "scap_pull", "walk",
                 // Lot L-CL-49 : cinq exercices sans guide, choisis par fréquence puis par ordre alphabétique.
                 "calf", "diamond_pushup",
+                // Lot L-CL-50 : lot 5 (reprise de bird_dog ; nouveaux bar_curl, biceps_curl, box_squat, front_raise).
+                "bar_curl", "biceps_curl", "box_squat", "front_raise", "hip_hinge",
             ).filterNot { it in receivedLcl46 },
             ExerciseMotions.CANDIDATE_IDS,
         )

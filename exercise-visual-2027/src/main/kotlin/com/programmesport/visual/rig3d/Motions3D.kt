@@ -664,6 +664,8 @@ object Motions3D {
         BodySquat3D, ScapPull3D, Walk3D,
         // Lot L-CL-49 : cinq exercices sans guide, choisis par fréquence puis par ordre alphabétique.
         Calf3D, DiamondPushUp3D,
+        // Lot L-CL-50 : lot 5, reprises et nouveaux exercices.
+        BarCurl3D, BicepsCurl3D, BoxSquat3D, FrontRaise3D, HipHinge3D,
     )
     /**
      * Ancien parking L-CL-42 « études » : vide depuis L-CL-43 (bulgarian_split / db_step_up

@@ -1,0 +1,563 @@
+{
+  "schema": 1,
+  "exerciseId": "bar_curl",
+  "nameFr": "Curl biceps à la barre",
+  "summaryFr": "Curl à la barre debout : la barre reste devant les cuisses, les coudes collés au buste, la montée se fait en fléchissant les coudes sans envoyer les épaules en avant.",
+  "levelFr": "Débutant",
+  "equipmentFr": [
+    "Barre",
+    "Poids du corps — aucun lest inventé",
+    "Disque ou butée à hauteur de hanche pour s'installer"
+  ],
+  "provenance": {
+    "kind": "SYNTHESIS_UNREVIEWED",
+    "noteFr": "Synthèse Programme Sport de repères d'entraînement usuels, non relue par un professionnel. La prescription de la séance (répétitions, tempo, repos, réserve) prime."
+  },
+  "setup": [
+    {
+      "id": "setup-bar",
+      "topic": "GRIP",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Barre devant les cuisses",
+      "detailFr": "La barre est devant les cuisses, mains en pronation, écart de main légèrement supérieur à la largeur d'épaules.",
+      "whyFr": "Une barre trop haute fatigue le dos avant même de commencer.",
+      "anchor": "BAR"
+    },
+    {
+      "id": "setup-feet",
+      "topic": "FEET",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Pieds à largeur de hanches",
+      "detailFr": "Pieds écartés de la largeur de hanches, appuis fermes.",
+      "whyFr": "Un appui instable fait travailler le bas du dos.",
+      "anchor": "FOOT",
+      "check": {
+        "kind": "HEIGHT_ABOVE",
+        "at": 0.0,
+        "a": "HEEL",
+        "b": "FLOOR",
+        "min": -5,
+        "max": 25
+      }
+    },
+    {
+      "id": "setup-arm",
+      "topic": "PLACEMENT",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Bras le long du corps",
+      "detailFr": "Les bras sont tendus, les coudes juste devant les hanches.",
+      "whyFr": "Épaules basses, coudes au corps : c'est la position de départ du curl.",
+      "anchor": "ELBOW"
+    },
+    {
+      "id": "setup-wrist",
+      "topic": "WRISTS",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Poignets droits",
+      "detailFr": "Les poignets sont neutres, la barre repose dans les paumes.",
+      "whyFr": "Un poignet cassé transfère la charge sur les avant-bras.",
+      "anchor": "WRIST"
+    }
+  ],
+  "cues": [
+    {
+      "id": "cue-elbow",
+      "topic": "ELBOWS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Coudes sous les épaules",
+      "detailFr": "Les coudes restent en place, à la verticale des épaules, pendant que les avant-bras montent.",
+      "whyFr": "Si les coudes avancent, c'est la poitrine qui pousse la barre.",
+      "anchor": "ELBOW",
+      "check": {
+        "kind": "HORIZONTAL_OFFSET",
+        "at": 0.5,
+        "a": "SHOULDER",
+        "b": "ELBOW",
+        "min": -60,
+        "max": 60
+      }
+    },
+    {
+      "id": "cue-wrist",
+      "topic": "WRISTS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Poignets dans l'axe",
+      "detailFr": "Les poignets restent dans l'axe de l'avant-bras pendant toute la montée.",
+      "whyFr": "Un poignet cassé fatigue la main et raccourcit le mouvement.",
+      "anchor": "WRIST",
+      "check": {
+        "kind": "COLLINEAR",
+        "at": 0.5,
+        "a": "ELBOW",
+        "b": "WRIST",
+        "c": "HAND",
+        "min": 0,
+        "max": 30
+      }
+    },
+    {
+      "id": "cue-trunk",
+      "topic": "BACK",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Buste droit",
+      "detailFr": "Le buste reste vertical, le bassin ne part pas en arrière.",
+      "whyFr": "Un buste qui part en arrière transforme le curl en traction.",
+      "anchor": "PELVIS",
+      "check": {
+        "kind": "SEGMENT_FROM_VERTICAL",
+        "at": 0.5,
+        "a": "PELVIS",
+        "b": "SHOULDER",
+        "min": 0,
+        "max": 12
+      }
+    },
+    {
+      "id": "cue-bar",
+      "topic": "TRAJECTORY",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "La barre monte devant",
+      "detailFr": "La barre décrit un arc vertical devant le corps, sans s'éloigner des cuisses.",
+      "whyFr": "La trajectoire de la barre doit rester verticale et proche du corps.",
+      "anchor": "BAR",
+      "check": {
+        "kind": "HEIGHT_ABOVE",
+        "at": 0.5,
+        "a": "BAR",
+        "b": "FLOOR",
+        "min": 700,
+        "max": 1500
+      }
+    },
+    {
+      "id": "cue-hands",
+      "topic": "HANDS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Mains sur la barre",
+      "detailFr": "Les mains restent sur la barre, à la même largeur du début à la fin.",
+      "whyFr": "Une main qui glisse sur la barre fausse le mouvement.",
+      "anchor": "HAND"
+    },
+    {
+      "id": "cue-hips",
+      "topic": "PELVIS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Bassin fixe",
+      "detailFr": "Le bassin ne part ni en avant ni en arrière pendant la montée.",
+      "whyFr": "Un bassin qui boure transforme le curl en haltérophilie.",
+      "anchor": "PELVIS"
+    },
+    {
+      "id": "cue-arm",
+      "topic": "SHOULDERS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Épaules basses",
+      "detailFr": "Les épaules restent basses, loin des oreilles.",
+      "whyFr": "Des épaules haussées prennent le relais des biceps.",
+      "anchor": "SHOULDER"
+    },
+    {
+      "id": "cue-grip",
+      "topic": "GRIP",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Prise ferme, sans serrer les poignets",
+      "detailFr": "Les doigts serrent la barre, les avant-bras restent détendus.",
+      "whyFr": "Serrer les poignets fatigue la main et raccourcit le mouvement.",
+      "anchor": "HAND"
+    },
+    {
+      "id": "bc-gaze",
+      "topic": "GAZE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Regard stable",
+      "detailFr": "Le regard reste devant, loin du sol.",
+      "whyFr": "Lever le menton tend la nuque.",
+      "anchor": "EYES"
+    },
+    {
+      "id": "bc-breathing",
+      "topic": "BREATHING",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Respirer",
+      "detailFr": "Inspire et souffle sans bloquer.",
+      "whyFr": "Pas d'apnée pendant l'effort.",
+      "anchor": "ABDOMEN"
+    },
+    {
+      "id": "bc-bracing",
+      "topic": "BRACING",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Ventre gainé",
+      "detailFr": "Le ventre reste serré pendant la répétition.",
+      "whyFr": "Le gainage tient le tronc.",
+      "anchor": "ABDOMEN"
+    },
+    {
+      "id": "bc-shoulders",
+      "topic": "SHOULDERS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Épaules basses",
+      "detailFr": "Les épaules restent loin des oreilles.",
+      "whyFr": "Des épaules haussées enlèvent de la place aux bras.",
+      "anchor": "SHOULDER"
+    },
+    {
+      "id": "bc-scapulae",
+      "topic": "SCAPULAE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Omoplates stables",
+      "detailFr": "Les omoplates ne s'ouvrent pas vers le plafond.",
+      "whyFr": "Le scapula qui part creuse le haut du dos.",
+      "anchor": "SCAPULA"
+    },
+    {
+      "id": "bc-wrists",
+      "topic": "WRISTS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Poignets dans l'axe",
+      "detailFr": "Les poignets restent droits, dans l'axe des avant-bras.",
+      "whyFr": "Un poignet cassé fatigue la main.",
+      "anchor": "WRIST"
+    },
+    {
+      "id": "bc-elbows",
+      "topic": "ELBOWS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Coudes guidés",
+      "detailFr": "Les coudes suivent la trajectoire prévue, sans écart excessif.",
+      "whyFr": "Protège l'articulation.",
+      "anchor": "ELBOW"
+    },
+    {
+      "id": "bc-amplitude",
+      "topic": "AMPLITUDE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Amplitude constante",
+      "detailFr": "La même amplitude à chaque répétition.",
+      "whyFr": "Rend les séances comparables.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "bc-rhythm",
+      "topic": "RHYTHM",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Tempo régulier",
+      "detailFr": "Descente et remontée de même durée, sans à-coup.",
+      "whyFr": "Un tempo propre garde la tension.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "bc-tempo",
+      "topic": "TEMPO",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Tempo d'apprentissage",
+      "detailFr": "Repère d'apprentissage : quand la séance prescrit un tempo, c'est lui qui s'applique.",
+      "whyFr": "La séance prime.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "bc-eccentric",
+      "topic": "ECCENTRIC",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Phase descendante contrôlée",
+      "detailFr": "La descente est maîtrisée, on ne laisse rien tomber.",
+      "whyFr": "La phase descendante compte autant que la remontée.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "bc-concentric",
+      "topic": "CONCENTRIC",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Remontée franche",
+      "detailFr": "La remontée se fait sans rebondir ni compenser.",
+      "whyFr": "Finition propre.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "bc-lockout",
+      "topic": "LOCKOUT",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Fin de répétition propre",
+      "detailFr": "La position de fin est tenue une seconde, sans secousse.",
+      "whyFr": "Le verrouillage protège l'articulation.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "bc-pause",
+      "topic": "PAUSE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Pas de rebond",
+      "detailFr": "On ne rebondit pas en fin de répétition.",
+      "whyFr": "Le rebond enlève du travail.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "bc-corrections",
+      "topic": "CORRECTIONS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Corriger avant de continuer",
+      "detailFr": "Si la posture part, tu arrêtes la répétition et tu reprends.",
+      "whyFr": "Continuer sur une position cassée n'apprend rien.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "bc-stop_signal",
+      "topic": "STOP_SIGNAL",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Arrêt si douleur",
+      "detailFr": "Tu arrêtes la série si une douleur vive apparaît.",
+      "whyFr": "Forcer sur une douleur vive peut aggraver une lésion.",
+      "anchor": "KNEE"
+    }
+  ],
+  "phases": [
+    {
+      "id": "ph-setup",
+      "stage": "SETUP",
+      "labelFr": "Installation",
+      "cueFr": "Barre devant les cuisses, coudes au corps, pieds stables."
+    },
+    {
+      "id": "ph-start",
+      "stage": "START",
+      "labelFr": "Départ",
+      "cueFr": "Bras tendus, buste vertical.",
+      "rigAt": 0.0,
+      "breathing": "FREE"
+    },
+    {
+      "id": "ph-up",
+      "stage": "CONCENTRIC",
+      "labelFr": "Montée",
+      "cueFr": "Les coudes plient, la barre monte devant le corps.",
+      "rigAt": 0.45,
+      "breathing": "EXHALE",
+      "durationHintFr": "≈ 1 s"
+    },
+    {
+      "id": "ph-top",
+      "stage": "BOTTOM",
+      "labelFr": "Haut",
+      "cueFr": "Les avant-bras sont presque verticaux, la barre devant les épaules.",
+      "rigAt": 0.7,
+      "breathing": "FREE",
+      "durationHintFr": "0 à 1 s"
+    },
+    {
+      "id": "ph-down",
+      "stage": "ECCENTRIC",
+      "labelFr": "Descente",
+      "cueFr": "La barre redescend lentement devant les cuisses.",
+      "rigAt": 0.25,
+      "breathing": "INHALE",
+      "durationHintFr": "≈ 2 s"
+    },
+    {
+      "id": "ph-lock",
+      "stage": "LOCKOUT",
+      "labelFr": "Retour",
+      "cueFr": "Bras tendus, barre à sa position de départ.",
+      "rigAt": 0.0,
+      "breathing": "FREE"
+    },
+    {
+      "id": "ph-end",
+      "stage": "RACK",
+      "labelFr": "Fin",
+      "cueFr": "Tu poses la barre ou tu la bloques à hauteur de hanche."
+    }
+  ],
+  "tempo": {
+    "eccentricS": [
+      2.0,
+      3.0
+    ],
+    "bottomPauseS": [
+      0.0,
+      0.5
+    ],
+    "concentricFr": "Montée franche",
+    "topPauseS": [
+      0.0,
+      0.5
+    ],
+    "noteFr": "Repère d'apprentissage. Quand la séance prescrit un tempo, c'est lui qui s'applique."
+  },
+  "errors": [
+    {
+      "id": "err-elbows",
+      "titleFr": "Coudes qui partent en avant",
+      "region": "ELBOW",
+      "stages": [
+        "ALL"
+      ],
+      "seeFr": "Les coudes avancent devant le buste pendant la montée.",
+      "riskFr": "La poitrine pousse la barre et le bas du dos encaisse.",
+      "fixFr": "Garde les coudes à la verticale des épaules.",
+      "severity": "CORRECT",
+      "fault": "BAR_AWAY_FROM_LEGS"
+    },
+    {
+      "id": "err-lean",
+      "titleFr": "Buste qui part en arrière",
+      "region": "CHEST",
+      "stages": [
+        "ALL"
+      ],
+      "seeFr": "Le haut du corps s'incline en arrière pour aider la montée.",
+      "riskFr": "Le bas du dos prend la charge et la position se raccourcit.",
+      "fixFr": "Reste vertical, monte en fléchissant les coudes.",
+      "severity": "CORRECT",
+      "fault": "TORSO_COLLAPSE"
+    },
+    {
+      "id": "err-half",
+      "titleFr": "Demi-répétition",
+      "region": "ELBOW",
+      "stages": [
+        "ALL"
+      ],
+      "seeFr": "La barre s'arrête à mi-hauteur et redescend.",
+      "riskFr": "Une demi-répétition ne sollicite pas la position haute.",
+      "fixFr": "Monte jusqu'aux avant-bras verticaux, sans à-coup.",
+      "severity": "CORRECT",
+      "fault": "HALF_REP_PULL"
+    },
+    {
+      "id": "err-pain",
+      "titleFr": "Douleur vive",
+      "region": "WRIST",
+      "stages": [
+        "ALL"
+      ],
+      "seeFr": "Douleur nette au poignet, au coude ou au bas du dos.",
+      "riskFr": "Forcer sur une douleur vive peut aggraver une lésion.",
+      "fixFr": "Arrête la série. Consulter si la douleur persiste.",
+      "severity": "STOP"
+    }
+  ],
+  "sensations": {
+    "expectedFr": [
+      "Biceps.",
+      "Avant-bras.",
+      "Épaules."
+    ],
+    "mustNotHurtFr": [
+      "Poignet.",
+      "Coude.",
+      "Bas du dos."
+    ]
+  },
+  "muscleRolesFr": {
+    "muscle:biceps_brachii": "Moteur principal : fléchit le coude et tourne la paume vers le haut.",
+    "muscle:brachialis": "Moteur principal : fléchit le coude.",
+    "muscle:brachioradialis": "Aide à fléchir le coude.",
+    "muscle:deltoid_anterior": "Stabilise l'épaule.",
+    "muscle:forearm_flexors": "Tiennent la barre et stabilisent le poignet."
+  },
+  "joints": [
+    {
+      "code": "elbow",
+      "labelFr": "Coude",
+      "attentionFr": "Fléchit, reste au corps.",
+      "anchor": "ELBOW"
+    },
+    {
+      "code": "wrist",
+      "labelFr": "Poignet",
+      "attentionFr": "Droit.",
+      "anchor": "WRIST"
+    }
+  ],
+  "safety": {
+    "setupFr": [
+      "Barre de curl, poids selon la prescription.",
+      "Butée ou disque à hauteur de hanche pour妥善 poser la barre."
+    ],
+    "aloneFr": [
+      "Personne ne doit te lancer la barre : tu la poses ou tu la bloques à hauteur de hanche."
+    ],
+    "failureFr": [
+      "Tu bloques la barre, tu souffles, tu reprends la prise."
+    ]
+  },
+  "variants": [
+    {
+      "kind": "DUMBBELLS",
+      "nameFr": "Curl aux haltères",
+      "whyFr": "Même geste, charge divisée en deux.",
+      "catalogId": "biceps_curl"
+    },
+    {
+      "kind": "BAND",
+      "nameFr": "Curl à l'élastique",
+      "whyFr": "Charge continue sur toute la course. Hors catalogue de l'application.",
+      "catalogId": null
+    },
+    {
+      "kind": "EASIER",
+      "nameFr": "Curl en position assise",
+      "whyFr": "L'assise enlève la fatigue du bas du dos. Hors catalogue de l'application.",
+      "catalogId": null
+    }
+  ],
+  "notApplicable": {
+    "EQUIPMENT_VARIANTS": "Pas de machine : une barre suffit."
+  }
+}

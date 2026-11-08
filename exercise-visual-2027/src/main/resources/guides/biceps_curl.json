@@ -1,0 +1,555 @@
+{
+  "schema": 1,
+  "exerciseId": "biceps_curl",
+  "nameFr": "Flexion des coudes avec haltères",
+  "summaryFr": "Curl aux haltères debout : les haltères remontent devant le corps en fléchissant les coudes, les coudes collés au buste, les poignets droits.",
+  "levelFr": "Débutant",
+  "equipmentFr": [
+    "Deux haltères",
+    "Sol dégagé",
+    "Poids du corps — aucun lest inventé"
+  ],
+  "provenance": {
+    "kind": "SYNTHESIS_UNREVIEWED",
+    "noteFr": "Synthèse Programme Sport de repères d'entraînement usuels, non relue par un professionnel. La prescription de la séance (répétitions, tempo, repos, réserve) prime."
+  },
+  "setup": [
+    {
+      "id": "setup-arms",
+      "topic": "PLACEMENT",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Haltères le long du corps",
+      "detailFr": "Un haltère dans chaque main, bras tendus le long du corps, paumes vers l'avant.",
+      "whyFr": "Des bras qui partent en avant font travailler le dos au lieu des biceps.",
+      "anchor": "HAND"
+    },
+    {
+      "id": "setup-feet",
+      "topic": "FEET",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Pieds à largeur de hanches",
+      "detailFr": "Pieds écartés de la largeur de hanches, appuis fermes.",
+      "whyFr": "Un appui instable fait compenser le haut du corps.",
+      "anchor": "FOOT",
+      "check": {
+        "kind": "HEIGHT_ABOVE",
+        "at": 0.0,
+        "a": "HEEL",
+        "b": "FLOOR",
+        "min": -5,
+        "max": 25
+      }
+    },
+    {
+      "id": "setup-elbow",
+      "topic": "ELBOWS",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Coudes au corps",
+      "detailFr": "Les coudes sont juste devant les hanches, immobiles.",
+      "whyFr": "Le coude est l'axe du mouvement : s'il avance, le biceps ne travaille plus seul.",
+      "anchor": "ELBOW"
+    },
+    {
+      "id": "setup-wrist",
+      "topic": "WRISTS",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Poignets droits",
+      "detailFr": "Les poignets sont dans l'axe de l'avant-bras, les paumes vers l'avant.",
+      "whyFr": "Un poignet cassé fatigue la main.",
+      "anchor": "WRIST"
+    },
+    {
+      "id": "setup-grip",
+      "topic": "GRIP",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Prise ferme, sans écraser",
+      "detailFr": "La main enlace l'haltère, le poignet reste droit.",
+      "whyFr": "Écraser la prise fait respirer les avant-bras et fatigue le poignet.",
+      "anchor": "HAND"
+    }
+  ],
+  "cues": [
+    {
+      "id": "cue-elbow",
+      "topic": "ELBOWS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Coudes immobiles",
+      "detailFr": "Les coudes ne bougent pas pendant la montée, seuls les avant-bras montent.",
+      "whyFr": "Si les coudes avancent, c'est la poitrine qui pousse les haltères.",
+      "anchor": "ELBOW",
+      "check": {
+        "kind": "HORIZONTAL_OFFSET",
+        "at": 0.5,
+        "a": "SHOULDER",
+        "b": "ELBOW",
+        "min": -60,
+        "max": 60
+      }
+    },
+    {
+      "id": "cue-wrist",
+      "topic": "WRISTS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Poignets dans l'axe",
+      "detailFr": "Les poignets restent dans l'axe de l'avant-bras pendant toute la montée.",
+      "whyFr": "Un poignet cassé raccourcit le mouvement et fatigue la main.",
+      "anchor": "WRIST",
+      "check": {
+        "kind": "COLLINEAR",
+        "at": 0.5,
+        "a": "ELBOW",
+        "b": "WRIST",
+        "c": "HAND",
+        "min": 0,
+        "max": 30
+      }
+    },
+    {
+      "id": "cue-trunk",
+      "topic": "BACK",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Buste droit",
+      "detailFr": "Le buste reste vertical, les épaules ne partent pas en avant.",
+      "whyFr": "Un buste qui s'incline transforme le curl en mouvement de dos.",
+      "anchor": "PELVIS",
+      "check": {
+        "kind": "SEGMENT_FROM_VERTICAL",
+        "at": 0.5,
+        "a": "PELVIS",
+        "b": "SHOULDER",
+        "min": 0,
+        "max": 12
+      }
+    },
+    {
+      "id": "cue-path",
+      "topic": "TRAJECTORY",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Les haltères montent devant",
+      "detailFr": "Les haltères montent droit devant le corps, sans eloigner les coudes.",
+      "whyFr": "La trajectoire doit rester verticale et près du corps.",
+      "anchor": "HAND"
+    },
+    {
+      "id": "cue-shoulder",
+      "topic": "SHOULDERS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Épaules basses",
+      "detailFr": "Les épaules restent basses, loin des oreilles.",
+      "whyFr": "Des épaules haussées prennent le relais des bras.",
+      "anchor": "SHOULDER"
+    },
+    {
+      "id": "cue-hips",
+      "topic": "PELVIS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Bassin d'aplomb",
+      "detailFr": "Le bassin reste au-dessus des pieds, il ne part ni en avant ni en arrière.",
+      "whyFr": "Un bassin qui part transforme le curl en mouvement de bas du dos.",
+      "anchor": "PELVIS"
+    },
+    {
+      "id": "cue-hands",
+      "topic": "HANDS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Haltères qui ne bougent pas de main",
+      "detailFr": "Les haltères restent dans la paume, la main ne se décale pas vers l'avant.",
+      "whyFr": "Une main qui glisse change l'angle du poignet.",
+      "anchor": "HAND"
+    },
+    {
+      "id": "bc2-gaze",
+      "topic": "GAZE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Regard stable",
+      "detailFr": "Le regard reste devant, loin du sol.",
+      "whyFr": "Lever le menton tend la nuque.",
+      "anchor": "EYES"
+    },
+    {
+      "id": "bc2-breathing",
+      "topic": "BREATHING",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Respirer",
+      "detailFr": "Inspire et souffle sans bloquer.",
+      "whyFr": "Pas d'apnée pendant l'effort.",
+      "anchor": "ABDOMEN"
+    },
+    {
+      "id": "bc2-bracing",
+      "topic": "BRACING",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Ventre gainé",
+      "detailFr": "Le ventre reste serré pendant la répétition.",
+      "whyFr": "Le gainage tient le tronc.",
+      "anchor": "ABDOMEN"
+    },
+    {
+      "id": "bc2-shoulders",
+      "topic": "SHOULDERS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Épaules basses",
+      "detailFr": "Les épaules restent loin des oreilles.",
+      "whyFr": "Des épaules haussées enlèvent de la place aux bras.",
+      "anchor": "SHOULDER"
+    },
+    {
+      "id": "bc2-scapulae",
+      "topic": "SCAPULAE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Omoplates stables",
+      "detailFr": "Les omoplates ne s'ouvrent pas vers le plafond.",
+      "whyFr": "Le scapula qui part creuse le haut du dos.",
+      "anchor": "SCAPULA"
+    },
+    {
+      "id": "bc2-wrists",
+      "topic": "WRISTS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Poignets dans l'axe",
+      "detailFr": "Les poignets restent droits, dans l'axe des avant-bras.",
+      "whyFr": "Un poignet cassé fatigue la main.",
+      "anchor": "WRIST"
+    },
+    {
+      "id": "bc2-elbows",
+      "topic": "ELBOWS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Coudes guidés",
+      "detailFr": "Les coudes suivent la trajectoire prévue, sans écart excessif.",
+      "whyFr": "Protège l'articulation.",
+      "anchor": "ELBOW"
+    },
+    {
+      "id": "bc2-amplitude",
+      "topic": "AMPLITUDE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Amplitude constante",
+      "detailFr": "La même amplitude à chaque répétition.",
+      "whyFr": "Rend les séances comparables.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "bc2-rhythm",
+      "topic": "RHYTHM",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Tempo régulier",
+      "detailFr": "Descente et remontée de même durée, sans à-coup.",
+      "whyFr": "Un tempo propre garde la tension.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "bc2-tempo",
+      "topic": "TEMPO",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Tempo d'apprentissage",
+      "detailFr": "Repère d'apprentissage : quand la séance prescrit un tempo, c'est lui qui s'applique.",
+      "whyFr": "La séance prime.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "bc2-eccentric",
+      "topic": "ECCENTRIC",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Phase descendante contrôlée",
+      "detailFr": "La descente est maîtrisée, on ne laisse rien tomber.",
+      "whyFr": "La phase descendante compte autant que la remontée.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "bc2-concentric",
+      "topic": "CONCENTRIC",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Remontée franche",
+      "detailFr": "La remontée se fait sans rebondir ni compenser.",
+      "whyFr": "Finition propre.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "bc2-lockout",
+      "topic": "LOCKOUT",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Fin de répétition propre",
+      "detailFr": "La position de fin est tenue une seconde, sans secousse.",
+      "whyFr": "Le verrouillage protège l'articulation.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "bc2-pause",
+      "topic": "PAUSE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Pas de rebond",
+      "detailFr": "On ne rebondit pas en fin de répétition.",
+      "whyFr": "Le rebond enlève du travail.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "bc2-corrections",
+      "topic": "CORRECTIONS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Corriger avant de continuer",
+      "detailFr": "Si la posture part, tu arrêtes la répétition et tu reprends.",
+      "whyFr": "Continuer sur une position cassée n'apprend rien.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "bc2-stop_signal",
+      "topic": "STOP_SIGNAL",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Arrêt si douleur",
+      "detailFr": "Tu arrêtes la série si une douleur vive apparaît.",
+      "whyFr": "Forcer sur une douleur vive peut aggraver une lésion.",
+      "anchor": "KNEE"
+    }
+  ],
+  "phases": [
+    {
+      "id": "ph-setup",
+      "stage": "SETUP",
+      "labelFr": "Installation",
+      "cueFr": "Haltères le long du corps, coudes au buste, pieds stables."
+    },
+    {
+      "id": "ph-start",
+      "stage": "START",
+      "labelFr": "Départ",
+      "cueFr": "Bras tendus, gainage, regard devant.",
+      "rigAt": 0.0,
+      "breathing": "FREE"
+    },
+    {
+      "id": "ph-up",
+      "stage": "CONCENTRIC",
+      "labelFr": "Montée",
+      "cueFr": "Les coudes plient, les haltères montent devant.",
+      "rigAt": 0.45,
+      "breathing": "EXHALE",
+      "durationHintFr": "≈ 1 s"
+    },
+    {
+      "id": "ph-top",
+      "stage": "BOTTOM",
+      "labelFr": "Haut",
+      "cueFr": "Les avant-bras sont presque verticaux, les haltères devant les épaules.",
+      "rigAt": 0.7,
+      "breathing": "FREE",
+      "durationHintFr": "0 à 1 s"
+    },
+    {
+      "id": "ph-down",
+      "stage": "ECCENTRIC",
+      "labelFr": "Descente",
+      "cueFr": "Les haltères redescendent lentement le long du corps.",
+      "rigAt": 0.25,
+      "breathing": "INHALE",
+      "durationHintFr": "≈ 2 s"
+    },
+    {
+      "id": "ph-lock",
+      "stage": "LOCKOUT",
+      "labelFr": "Retour",
+      "cueFr": "Bras tendus, haltères à leur place.",
+      "rigAt": 0.0,
+      "breathing": "FREE"
+    },
+    {
+      "id": "ph-end",
+      "stage": "RACK",
+      "labelFr": "Fin",
+      "cueFr": "Tu poses les haltères au sol, sans les faire rouler."
+    }
+  ],
+  "tempo": {
+    "eccentricS": [
+      2.0,
+      3.0
+    ],
+    "bottomPauseS": [
+      0.0,
+      0.5
+    ],
+    "concentricFr": "Montée franche",
+    "topPauseS": [
+      0.0,
+      0.5
+    ],
+    "noteFr": "Repère d'apprentissage. Quand la séance prescrit un tempo, c'est lui qui s'applique."
+  },
+  "errors": [
+    {
+      "id": "err-elbows",
+      "titleFr": "Coudes qui partent en avant",
+      "region": "ELBOW",
+      "stages": [
+        "ALL"
+      ],
+      "seeFr": "Les coudes avancent devant le buste pendant la montée.",
+      "riskFr": "La poitrine pousse les haltères et le bas du dos encaisse.",
+      "fixFr": "Garde les coudes à la verticale des épaules.",
+      "severity": "CORRECT",
+      "fault": "BAR_AWAY_FROM_LEGS"
+    },
+    {
+      "id": "err-lean",
+      "titleFr": "Buste qui part en arrière",
+      "region": "CHEST",
+      "stages": [
+        "ALL"
+      ],
+      "seeFr": "Le haut du corps s'incline en arrière pour aider la montée.",
+      "riskFr": "Le bas du dos prend la charge et la position se raccourcit.",
+      "fixFr": "Reste vertical, monte en fléchissant les coudes.",
+      "severity": "CORRECT",
+      "fault": "TORSO_COLLAPSE"
+    },
+    {
+      "id": "err-half",
+      "titleFr": "Demi-répétition",
+      "region": "ELBOW",
+      "stages": [
+        "ALL"
+      ],
+      "seeFr": "Les haltères s'arrêtent à mi-hauteur et redescendent.",
+      "riskFr": "Une demi-répétition ne sollicite pas la position haute.",
+      "fixFr": "Monte jusqu'aux avant-bras verticaux, sans à-coup.",
+      "severity": "CORRECT",
+      "fault": "HALF_REP_PULL"
+    },
+    {
+      "id": "err-pain",
+      "titleFr": "Douleur vive",
+      "region": "WRIST",
+      "stages": [
+        "ALL"
+      ],
+      "seeFr": "Douleur nette au poignet, au coude ou au bas du dos.",
+      "riskFr": "Forcer sur une douleur vive peut aggraver une lésion.",
+      "fixFr": "Arrête la série. Consulter si la douleur persiste.",
+      "severity": "STOP"
+    }
+  ],
+  "sensations": {
+    "expectedFr": [
+      "Biceps.",
+      "Avant-bras.",
+      "Épaules."
+    ],
+    "mustNotHurtFr": [
+      "Poignet.",
+      "Coude.",
+      "Bas du dos."
+    ]
+  },
+  "muscleRolesFr": {
+    "muscle:biceps_brachii": "Moteur principal : fléchit le coude et tourne la paume vers le haut.",
+    "muscle:brachialis": "Moteur principal : fléchit le coude.",
+    "muscle:brachioradialis": "Aide à fléchir le coude.",
+    "muscle:deltoid_anterior": "Stabilise l'épaule.",
+    "muscle:forearm_flexors": "Tiennent les haltères et stabilisent le poignet."
+  },
+  "joints": [
+    {
+      "code": "elbow",
+      "labelFr": "Coude",
+      "attentionFr": "Fléchit, reste au corps.",
+      "anchor": "ELBOW"
+    },
+    {
+      "code": "wrist",
+      "labelFr": "Poignet",
+      "attentionFr": "Droit.",
+      "anchor": "WRIST"
+    }
+  ],
+  "safety": {
+    "setupFr": [
+      "Deux haltères selon la prescription.",
+      "Sol dégagé, pas de place à traverser."
+    ],
+    "aloneFr": [
+      "Personne ne doit te lancer les haltères : tu les poses toi-même."
+    ],
+    "failureFr": [
+      "Tu poses les haltères au sol, tu souffles, tu reprends la prise."
+    ]
+  },
+  "variants": [
+    {
+      "kind": "EASIER",
+      "nameFr": "Curl assis au banc",
+      "whyFr": "L'assise enlève la fatigue du bas du dos. Hors catalogue de l'application.",
+      "catalogId": null
+    },
+    {
+      "kind": "BODYWEIGHT",
+      "nameFr": "Curl à la barre",
+      "whyFr": "Même geste, avec une barre au lieu des haltères.",
+      "catalogId": "bar_curl"
+    },
+    {
+      "kind": "ALTERNATIVE",
+      "nameFr": "Développé coude",
+      "whyFr": "Le même groupe musculaire, dans l'autre sens.",
+      "catalogId": "triceps_pushdown"
+    }
+  ],
+  "notApplicable": {
+    "EQUIPMENT_VARIANTS": "Pas de machine : deux haltères suffisent."
+  }
+}

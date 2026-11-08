@@ -85,6 +85,17 @@ object GuideThumbnails {
         "calf" to Choice(0.7f, "Haut",
             "Talon décollé, corps monté : la montée sur pointes se reconnaît."),        "diamond_pushup" to Choice(0.7f, "Bas",
             "Mains serrées sous la poitrine, coudes le long du corps."),
+        // Lot L-CL-50 : lot 5.
+        "hip_hinge" to Choice(0.75f, "Bas",
+            "Buste incliné, dos plat, hanches en arrière : la charnière se reconnaît."),
+        "bar_curl" to Choice(0.7f, "Haut",
+            "Coudes au corps, barre devant les épaules : le curl se reconnaît."),
+        "biceps_curl" to Choice(0.7f, "Haut",
+            "Coudes au buste, haltères devant les épaules : le curl se reconnaît."),
+        "box_squat" to Choice(0.75f, "Sur la boîte",
+            "Bassins au niveau de la boîte, buste droit : le squat sur boîte se reconnaît."),
+        "front_raise" to Choice(0.7f, "Horizontale",
+            "Bras à l'horizontale devant, épaules basses : l'élévation frontale se reconnaît."),
         "goblet_squat" to Choice(1f, "Bas",
             "Squat bas, kettlebell contre la poitrine : charge frontale et profondeur se lisent ensemble."),
     )

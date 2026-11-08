@@ -127,3 +127,45 @@ Les cohortes de tests ont été allongées (12 candidats déclarés) sans qu'auc
   puis une composition SVG/PNG, et le connecteur GitHub utilisé ici n'écrit que du texte
   UTF-8 (cf. `QUESTIONS.md` § 8). Elles seront rendues au lot suivant et livrées avec le
   compte rendu de session.
+
+## Lot 5 (L-CL-50) — état au 2026-11-08
+
+Cinq exercices **livrés** : `bar_curl`, `biceps_curl`, `box_squat`, `front_raise`, `hip_hinge`.
+Les cinq restent des **candidats** (hors `ExerciseMotions.ALL` et `Guides.IDS`) ; les cohortes
+de tests ont été allongées (15 candidats déclarés) sans qu'aucun seuil soit relâché.
+Suite complète : **OK (163 tests)**.
+
+| Exercice | Cinématique 2D / 3D | Vignette |
+|---|---|---|
+| `bar_curl` | `Lcl50GuideMotions.BarCurl` / `rig3d.Lcl50Motions3D.BarCurl3D` | 0,7 « Haut » |
+| `biceps_curl` | `Lcl50GuideMotions.BicepsCurl` / `rig3d.Lcl50Motions3D.BicepsCurl3D` | 0,7 « Haut » |
+| `box_squat` | `Lcl50GuideMotions.BoxSquat` / `rig3d.Lcl50Motions3D.BoxSquat3D` | 0,75 « Sur la boîte » |
+| `front_raise` | `Lcl50GuideMotions.FrontRaise` / `rig3d.Lcl50Motions3D.FrontRaise3D` | 0,7 « Horizontale » |
+| `hip_hinge` | `Lcl50GuideMotions.HipHinge` / `rig3d.Lcl50Motions3D.HipHinge3D` | 0,75 « Bas » |
+
+### Ce que le lot a appris sur le moteur (utile pour les lots suivants)
+
+- Le repère du rig est **y inversé** : le sol est à y = 930, la tête vers y = 100. Un bras qui
+  pend est donc `épaule + (0, +longueur)`, et un buste debout a un angle de tronc de **-90°**.
+- `Invariants3.symmetryErrorMm` compare **tous** les joints gauche/droit : la propriété
+  `mirrored` duMotion3D n'est pas prise en compte par le test, elle ne sert qu'au rendu.
+- Les jambes 3D sont reconstruites par IK hanche→cheville : la position du genou du profil 2D
+  ne sert que de pôle. Une fente arrière au sol place donc la cuisse arrière hors des bornes
+  de hanche, quelle que soit la géométrie 2D.
+- `COLLINEAR` est une **distance en millimètres** au point `b` de la droite (a, c), pas un angle.
+- Les appuis au sol (`Solve3.feetOnFloor`) sont à 1 mm près seulement : au-delà de 1 mm de
+  décalage, on ne déclare pas de contact plutôt que d'en déclarer un faux.
+
+### Restent à faire
+
+- `bird_dog` : la pose 3D est asymétrique de 2,7 mm (extension croisée). La correction
+  demande une extension faite dans la profondeur, pas dans le profil — à reprendre au lot 6.
+- `db_lunge` : la hanche arrière sort des bornes (`-42,6°` pour `-25°`) ; la fente arrière au
+  sol est incompatible avec le gréement actuel. À revoir, éventuellement sous forme de
+  fente surélevée.
+- `arnold_press` : déjà illustré par une posture rédigée (`poses2027/arnold_press.json`,
+  assise, vue de face, cohorte de réception). Un candidat profil serait en doublon : il
+  faut animer la posture existante, pas en créer une seconde.
+- 45 exercices du catalogue restent bloqués par des **codes anatomiques erronés** (un nom
+  d'articulation à la place d'un muscle : `ankle`, `foot`, `lumbar_spine`, `thoracic_spine`,
+  `shoulder`, `hip`, `knee`…). Proposition de correction dans `QUESTIONS.md` § 11.

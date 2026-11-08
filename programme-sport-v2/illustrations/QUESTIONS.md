@@ -118,3 +118,53 @@ Les seuils sont ceux du moteur et je ne les ai pas relâchés : ces deux exercic
 Le paramètre `mirrored` d'un gréement 3D liste les articulations qui **doivent** être symétriques,
 pas celles qui ont le droit de ne pas l'être. La marche alterne les appuis : seules les hanches,
 la base du cou et la tête le restent (`mirrored = setOf(HIP, NECK, HEAD)`).
+
+## 11. Les 45 exercices bloqués par l'anatomie — proposition de correction
+
+`anatomy-v2/.../ExerciseAnatomy.kt` déclare pour chaque exercice des muscles, un muscle
+secondaire et un stabilisateur, avec des **codes courts**. Sur 45 exercices, une partie de ces
+codes désigne en réalité une **articulation** et non un muscle :
+
+| Exemple | Code actuel | Ce que le moteur tente de résoudre |
+|---|---|---|
+| `cat_cow` | `thoracic_spine`, `lumbar_spine` | une articulation comme muscle |
+| `ankle` | `ankle`, `foot` | idem |
+| `wall_slide` | `shoulder`, `scapulothoracic` | idem |
+| `hip90`, `hip_stretch` | `hip` | idem |
+| `arm_circle` | `shoulder`, `scapulothoracic` | idem |
+| `broad_jump` | `hip`, `knee`, `ankle` | idem |
+
+Résultat : ces 45 exercices ne peuvent pas être animés ni affichés, et le moteur lève une
+exception quand on lui demande de résoudre leurs muscles.
+
+**Proposition** (à valider, hors périmètre des guides) : remplacer ces codes par les muscles
+qui rendent réellement le service, en s'appuyant sur le catalogue `AnatomyCatalogV2` :
+
+- `cat_cow` → `erector_spinae`, `multifidus`, `rectus_abdominis`, `external_oblique`,
+  `internal_oblique` ;
+- `ankle` → `tibialis_anterior`, `fibularis`, `soleus`, `gastrocnemius`, `foot_intrinsics` ;
+- `wall_slide` → `serratus_anterior`, `trapezius_lower`, `trapezius_upper`, `rotator_cuff` ;
+- `hip90`, `hip_stretch` → `gluteus_maximus`, `hamstrings`, `adductors`, `iliopsoas` ;
+- `arm_circle` → `deltoid_anterior`, `deltoid_lateral`, `serratus_anterior`, `trapezius_upper` ;
+- `broad_jump` → `quadriceps`, `gluteus_maximus`, `gastrocnemius`, `soleus`.
+
+Les articulations concernées restent déclarées dans le champ `j =` de la même ligne, qui est
+lui correct. La correction est une modification du catalogue partagé : elle n'a pas été faite
+dans ce lot, elle est proposée ici pour décision.
+
+## 12. `arnold_press` : animer la posture existante ou créer un guide ?
+
+`arnold_press` fait partie de la cohorte de réception (7 exercices) : il a déjà une posture
+rédigée (`poses2027/arnold_press.json`), **assise sur un banc, vue de face**, avec trois
+images et une rotation d'avant-bras. Les six autres de la cohorte sont dans le même cas.
+
+Deux voies possibles, pas compatibles :
+
+1. **animer les postures rédigées** (une cinématique 2D + 3D par exercice, cohérente avec la
+   posture de face) — c'est la voie que prennent les guides de réception ;
+2. **créer un second guide** `arnold_press` de profil, comme cela a été tenté au lot 4 — mais
+   il fait doublon avec la posture existante, et le profil ne peut pas montrer la rotation
+   d'avant-bras qui fait l'intérêt de l'exercice.
+
+Dans ce lot, aucune des deux voies n'a été engagée : `arnold_press` a été retiré du lot et
+aucun candidat n'a été enregistré sous son identifiant. La décision revient ici.
