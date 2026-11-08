@@ -1,0 +1,97 @@
+[
+  {
+    "file": "fcd-weekly-dos-0.png",
+    "bytes": 776556,
+    "sha256": "00b9d976a1d38494432808875bee7aff7c8067bac43f7ef6c05d3c1bedc47b18"
+  },
+  {
+    "file": "fcd-weekly-dos-1.png",
+    "bytes": 196009,
+    "sha256": "fbe964f8b1d001740c94b93570bc3280b4520f0e6b450c2934c9997db44f8064"
+  },
+  {
+    "file": "fcd-weekly-dos-2.png",
+    "bytes": 195975,
+    "sha256": "c49fa9049449542a83d5203368909cdf66ef3548f85df86adc0f1e9267750fca"
+  },
+  {
+    "file": "fcd-weekly-dos.json",
+    "bytes": 768,
+    "sha256": "94b7a3238dff97a614390cb6e4efb81f9da41440308e92db325233ccb3767a66"
+  },
+  {
+    "file": "fcd-weekly-dos.mp4",
+    "bytes": 16676768,
+    "sha256": "baf28caadd02b99cb7f7f389ce513f7c1f432f3cae9e45036f4537c177b39e10"
+  },
+  {
+    "file": "fcd-weekly-face-0.png",
+    "bytes": 677787,
+    "sha256": "fd789e4b3388335f0039eca7057433e04795008405ed9f274f36e07089981a58"
+  },
+  {
+    "file": "fcd-weekly-face-1.png",
+    "bytes": 183675,
+    "sha256": "aaf4059a0b84609db0752e69f7f1ce773485c61651c34f84506b8637b3b0bac4"
+  },
+  {
+    "file": "fcd-weekly-face-2.png",
+    "bytes": 183771,
+    "sha256": "739060d35b256a1d47d591a4c5a44e07700b16cfd8ac794a32fc977baaae54c8"
+  },
+  {
+    "file": "fcd-weekly-face.json",
+    "bytes": 767,
+    "sha256": "e9743f94e0312c7f443b6395b175db4554f013709a59781dfed219b2e5984139"
+  },
+  {
+    "file": "fcd-weekly-face.mp4",
+    "bytes": 15263758,
+    "sha256": "b34bf455abc67cba1cd3f9fe3b700327a001c61643dd3b00f4ecccc8163e727f"
+  },
+  {
+    "file": "health-after-read.json",
+    "bytes": 286,
+    "sha256": "15d8540ac1068d3e7a9a35c2d2cf43869c5d7fc640fc1b85fac2607221322a9c"
+  },
+  {
+    "file": "health-auto-off-observations.json",
+    "bytes": 156,
+    "sha256": "764359d6b3b7c986b4905bf9067206318d4964ca52fe80f4db47ba2c2ac77cac"
+  },
+  {
+    "file": "health-before-read.json",
+    "bytes": 287,
+    "sha256": "e463bb72d9cfa3fe2585f7ecc73590ee90c7e0faa0322d55eabbbc77eb7822a7"
+  },
+  {
+    "file": "health-permissions-before.json",
+    "bytes": 15,
+    "sha256": "d5f9094f207ef9000376ef2f34f3faaa1437859383ada261eba432cfc03c420b"
+  },
+  {
+    "file": "health-permissions-final.json",
+    "bytes": 41,
+    "sha256": "fd28ce241c4c851b51f8d3af17438b48b6172f602e4be557ed10789ac565447d"
+  },
+  {
+    "file": "REPORT.md",
+    "bytes": 4588,
+    "sha256": "06d469ad5d5f2e5334f8ae57999db3831304f6307bb171f646aba6daf72d38ae"
+  },
+  {
+    "file": "upgrade.json",
+    "bytes": 516,
+    "sha256": "8f828b3fd1c8959ef6292faccf5a819b4e2b4d25c28f6833a43ecebb8df08d64"
+  },
+  {
+    "file": "weekly-before-dos.png",
+    "bytes": 809946,
+    "sha256": "4b37b09848ad37f424b9c7d66664f2b0809e298a761e7e9601ac2a989a8ebaa0"
+  },
+  {
+    "file": "weekly-before-face.png",
+    "bytes": 806418,
+    "sha256": "544d42c58782617c020f5f2967deae024839d755626d2e90cb8cba25daca71c8"
+  }
+]

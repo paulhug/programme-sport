@@ -1,0 +1,33 @@
+{
+  "pose": "dos",
+  "point": [
+    709,
+    872
+  ],
+  "weekly_figure_bounds": [
+    96,
+    644,
+    984,
+    1460
+  ],
+  "tap_command_device_ms": 99.738499,
+  "frames": [
+    {
+      "index": 0,
+      "capture_begin_ms_after_tap_command_begin": 120.936807,
+      "capture_end_ms_after_tap_command_end": 598.031385
+    },
+    {
+      "index": 1,
+      "capture_begin_ms_after_tap_command_begin": 724.105922,
+      "capture_end_ms_after_tap_command_end": 930.397615
+    },
+    {
+      "index": 2,
+      "capture_begin_ms_after_tap_command_begin": 1073.060114,
+      "capture_end_ms_after_tap_command_end": 1333.511884
+    }
+  ],
+  "video_bytes": 16676768,
+  "latency_limit": "Screencap intervals include encoding; no sub-100ms assertion without visible-frame proof"
+}

@@ -1,0 +1,17 @@
+{
+  "stage": "before-read",
+  "sync_cards": [
+    {
+      "states": [
+        "Pas encore de données",
+        "À jour",
+        "Synchronisé"
+      ],
+      "technical_sync_clocks": [
+        "13 h 34"
+      ]
+    }
+  ],
+  "technical_phrases": [],
+  "host_time": 1794147543.8866541
+}

@@ -1,0 +1,22 @@
+{
+  "source": "fcd8159878bd6d65fa31a23efea317c04be87ec1",
+  "before": {
+    "uid": 10345,
+    "firstInstallTime": [
+      "2026-11-07 12:53:45"
+    ],
+    "sha256": "9e88dc285942c0c708069a77a80cc69669f9f291b30700fb52315b9df9333901",
+    "android": "15",
+    "api": "35"
+  },
+  "after": {
+    "uid": 10345,
+    "firstInstallTime": [
+      "2026-11-07 12:53:45"
+    ],
+    "sha256": "af608923bf186237589b1bef7fced34858ab86bb5c070b58195e1e79de8d8e90",
+    "android": "15",
+    "api": "35"
+  },
+  "data_cleared": false
+}
