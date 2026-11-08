@@ -123,6 +123,7 @@ fun CoachScreen(vm: AppModel, state: Snapshot, back: () -> Unit, preview: (Plan)
                         val reference=when {
                             comparable.value==null -> if(comparable.error==null) "Lecture du repère…" else "Repère indisponible"
                             latest==null -> "Repère non établi"
+                            review?.valueUnit!=null -> "Repère par discipline dans les détails"
                             else -> "Repère ${number(latest.value)} $unit"
                         }
                         FilterChip(
