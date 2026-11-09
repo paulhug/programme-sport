@@ -1,0 +1,18 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.programmesport.s21hcfixture" android:versionCode="1" android:versionName="1-test">
+ <uses-sdk android:minSdkVersion="34" android:targetSdkVersion="34"/>
+ <uses-permission android:name="android.permission.health.WRITE_STEPS"/>
+ <uses-permission android:name="android.permission.health.WRITE_DISTANCE"/>
+ <uses-permission android:name="android.permission.health.WRITE_ACTIVE_CALORIES_BURNED"/>
+ <uses-permission android:name="android.permission.health.WRITE_HEART_RATE"/>
+ <uses-permission android:name="android.permission.health.WRITE_WEIGHT"/>
+ <application android:label="S21 — données fictives HC" android:theme="@android:style/Theme.Material.Light.NoActionBar" android:allowBackup="false" android:debuggable="false" android:hasCode="true" android:supportsRtl="true">
+  <activity android:name=".MainActivity" android:exported="true"/>
+  <activity android:name=".PolicyActivity" android:exported="true"/>
+  <activity-alias android:name=".HealthPermissionUsage" android:exported="true" android:targetActivity=".PolicyActivity" android:permission="android.permission.START_VIEW_PERMISSION_USAGE">
+   <intent-filter>
+    <action android:name="android.intent.action.VIEW_PERMISSION_USAGE"/>
+    <category android:name="android.intent.category.HEALTH_PERMISSIONS"/>
+   </intent-filter>
+  </activity-alias>
+ </application>
+</manifest>
