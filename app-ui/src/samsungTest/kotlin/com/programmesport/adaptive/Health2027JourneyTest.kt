@@ -543,10 +543,15 @@ class Health2027JourneyTest {
         data.confirm(EpisodeFixtures.put(data, listOf(weight(201, 30, 82.0), weight(202, 28, 82.4), weight(203, 26, 82.2), newest)).id, true)
         return newest
     }
-    /** L'en-tête existe avant la scène (« Santé ») : on attend la phrase composée. */
+    /** These small fixtures must finish the initial index read and scene composition.
+     * A limited/known first frame is valid UI, but is not the final empty/full scene. */
     private fun waitHome() {
         waitTag("health-home-headline")
-        compose.awaitOrDump("la phrase de tête est composée", 20_000) { textOf("health-home-headline") != "Santé" }
+        compose.awaitOrDump("la lecture et la scène d’accueil sont terminées", 20_000) {
+            textOf("health-home-headline") !in setOf("Santé", "Tes données enregistrées", "Ouvre une catégorie pour voir tes données.") &&
+                compose.onAllNodesWithTag("health-loading").fetchSemanticsNodes().isEmpty() &&
+                compose.onAllNodesWithTag("health-refresh-state").fetchSemanticsNodes().isEmpty()
+        }
     }
     private fun textOf(tag: String) = compose.onNodeWithTag(tag, useUnmergedTree = false).fetchSemanticsNode().config
         .getOrElse(SemanticsProperties.Text) { emptyList() }.joinToString(" ") { it.text }
@@ -621,7 +626,8 @@ class Health2027JourneyTest {
         try {
             show(data)
             waitHome()
-            assertTrue(textOf("health-home-headline").startsWith("Pas de donnée Santé enregistrée depuis le "))
+            val headline=textOf("health-home-headline")
+            assertTrue(headline,headline.startsWith("Pas de donnée Santé enregistrée depuis le "))
             compose.onNodeWithText("Connecte Samsung Health ou Health Connect", substring = true).assertExists()
             compose.onAllNodesWithText("Tout voir").assertCountEquals(0)
             compose.onAllNodesWithText("Explorer").assertCountEquals(0)
