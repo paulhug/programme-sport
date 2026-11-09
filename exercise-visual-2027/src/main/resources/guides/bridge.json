@@ -1,0 +1,550 @@
+{
+ "schema": 1,
+ "exerciseId": "bridge",
+ "nameFr": "Pont fessier",
+ "summaryFr": "Pont fessier : allongé sur le dos, genoux fléchis et pieds à plat, on pousse dans les talons pour lever le bassin jusqu'à aligner cuisses et tronc, puis on redescend.",
+ "levelFr": "Débutant",
+ "equipmentFr": [
+  "Un tapis",
+  "Sol ferme",
+  "Poids du corps — aucun lest inventé"
+ ],
+ "provenance": {
+  "kind": "SYNTHESIS_UNREVIEWED",
+  "noteFr": "Synthèse Programme Sport de repères d'entraînement usuels, non relue par un professionnel. La prescription de la séance (répétitions, tempo, repos, réserve) prime."
+ },
+ "setup": [
+  {
+   "id": "setup-place",
+   "topic": "PLACEMENT",
+   "stages": [
+    "SETUP"
+   ],
+   "shortFr": "Sur le dos, genoux fléchis",
+   "detailFr": "Allongé sur le dos, pieds à plat et proches des fesses, bras le long du corps.",
+   "whyFr": "Des pieds trop loin des fesses chargent les ischio-jambiers.",
+   "anchor": "FOOT"
+  },
+  {
+   "id": "setup-foot",
+   "topic": "FEET",
+   "stages": [
+    "SETUP"
+   ],
+   "shortFr": "Pieds à plat, proches des fesses",
+   "detailFr": "Les pieds sont à plat, à une longueur de jambe des fesses.",
+   "whyFr": "L'angle de genou change tout : pieds trop loin, le pont se fait dans les cuisses.",
+   "anchor": "FOOT",
+   "check": {
+    "kind": "HEIGHT_ABOVE",
+    "at": 0.0,
+    "a": "HEEL",
+    "b": "FLOOR",
+    "min": 180,
+    "max": 300
+   }
+  },
+  {
+   "id": "setup-arm",
+   "topic": "HANDS",
+   "stages": [
+    "SETUP"
+   ],
+   "shortFr": "Bras le long du corps",
+   "detailFr": "Les bras sont posés le long du corps, paumes vers le bas.",
+   "whyFr": "Des bras qui poussent sur le sol déchargent les fessiers.",
+   "anchor": "HAND"
+  },
+  {
+   "id": "setup-breath",
+   "topic": "BREATHING",
+   "stages": [
+    "SETUP"
+   ],
+   "shortFr": "Respiration bloquée pendant la poussée",
+   "detailFr": "On expire avant de pousser, puis on bloque la respiration le temps de la répétition.",
+   "whyFr": "Pousser en apnée fait monter la tension.",
+   "anchor": "ABDOMEN"
+  }
+ ],
+ "cues": [
+  {
+   "id": "cue-hip",
+   "topic": "PELVIS",
+   "stages": [
+    "CONCENTRIC"
+   ],
+   "shortFr": "Le bassin monte",
+   "detailFr": "Le bassin se soulève jusqu'à ce que les cuisses soient alignées avec le tronc.",
+   "whyFr": "C'est l'extension de hanche qui pousse, pas le dos.",
+   "anchor": "PELVIS",
+   "check": {
+    "kind": "HEIGHT_ABOVE",
+    "at": 0.75,
+    "a": "PELVIS",
+    "b": "FLOOR",
+    "min": 150,
+    "max": 420
+   }
+  },
+  {
+   "id": "cue-knee",
+   "topic": "FEET",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "Genoux immobiles",
+   "detailFr": "Les genoux gardent le même angle pendant toute la montée.",
+   "whyFr": "Des genoux qui s'ouvrent signalent une poussée par les ischio-jambiers.",
+   "anchor": "KNEE",
+   "check": {
+    "kind": "SEGMENT_FROM_VERTICAL",
+    "at": 0.75,
+    "a": "PELVIS",
+    "b": "KNEE",
+    "min": 60,
+    "max": 130
+   }
+  },
+  {
+   "id": "cue-trunk",
+   "topic": "BACK",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "Tronc aligné",
+   "detailFr": "Du genou à l'épaule, la ligne est droite au sommet.",
+   "whyFr": "Un tronc qui s'arrondit fait lever le bassin avec le dos.",
+   "anchor": "LOWER_BACK",
+   "check": {
+    "kind": "SEGMENT_FROM_VERTICAL",
+    "at": 0.75,
+    "a": "PELVIS",
+    "b": "SHOULDER",
+    "min": 0,
+    "max": 130
+   }
+  },
+  {
+   "id": "cue-heel",
+   "topic": "FEET",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "Talons au sol",
+   "detailFr": "Les talons ne décollent pas du sol pendant la montée.",
+   "whyFr": "Des talons qui décollent reviennent sur les ischio-jambiers.",
+   "anchor": "HEEL",
+   "check": {
+    "kind": "HEIGHT_ABOVE",
+    "at": 0.0,
+    "a": "HEEL",
+    "b": "FLOOR",
+    "min": 180,
+    "max": 300
+   }
+  },
+  {
+   "id": "cue-shoulder",
+   "topic": "SHOULDERS",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "Épaules au sol",
+   "detailFr": "Les épaules et la tête restent au sol.",
+   "whyFr": "Des épaules qui décollent font grimper le haut du dos avec le bassin.",
+   "anchor": "SHOULDER"
+  },
+  {
+   "id": "cue-grip",
+   "topic": "GRIP",
+   "stages": [
+    "SETUP"
+   ],
+   "shortFr": "Mains posées, paumes vers le bas",
+   "detailFr": "Les paumes sont posées à plat le long du corps, sans pousser.",
+   "whyFr": "Pousser sur les bras décharge les fessiers.",
+   "anchor": "HAND"
+  },
+  {
+   "id": "cue-path",
+   "topic": "TRAJECTORY",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "Le bassin monte à la verticale",
+   "detailFr": "Le bassin monte droit, sans glisser vers les épaules.",
+   "whyFr": "Un bassin qui glisse change la position de la colonne.",
+   "anchor": "PELVIS"
+  },
+  {
+   "id": "br2-gaze",
+   "topic": "GAZE",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "Regard stable",
+   "detailFr": "Le regard reste devant, loin du sol.",
+   "whyFr": "Lever le menton tend la nuque.",
+   "anchor": "EYES"
+  },
+  {
+   "id": "br2-breathing",
+   "topic": "BREATHING",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "Respirer",
+   "detailFr": "Inspire et souffle sans bloquer.",
+   "whyFr": "Pas d'apnée pendant l'effort.",
+   "anchor": "ABDOMEN"
+  },
+  {
+   "id": "br2-bracing",
+   "topic": "BRACING",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "Ventre gainé",
+   "detailFr": "Le ventre reste serré pendant la répétition.",
+   "whyFr": "Le gainage tient le tronc.",
+   "anchor": "ABDOMEN"
+  },
+  {
+   "id": "br2-shoulders",
+   "topic": "SHOULDERS",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "Épaules basses",
+   "detailFr": "Les épaules restent loin des oreilles.",
+   "whyFr": "Des épaules haussées enlèvent de la place aux bras.",
+   "anchor": "SHOULDER"
+  },
+  {
+   "id": "br2-scapulae",
+   "topic": "SCAPULAE",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "Omoplates stables",
+   "detailFr": "Les omoplates ne s'ouvrent pas vers le plafond.",
+   "whyFr": "Le scapula qui part creuse le haut du dos.",
+   "anchor": "SCAPULA"
+  },
+  {
+   "id": "br2-wrists",
+   "topic": "WRISTS",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "Poignets dans l'axe",
+   "detailFr": "Les poignets restent droits, dans l'axe des avant-bras.",
+   "whyFr": "Un poignet cassé fatigue la main.",
+   "anchor": "WRIST"
+  },
+  {
+   "id": "br2-elbows",
+   "topic": "ELBOWS",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "Coudes guidés",
+   "detailFr": "Les coudes suivent la trajectoire prévue, sans écart excessif.",
+   "whyFr": "Protège l'articulation.",
+   "anchor": "ELBOW"
+  },
+  {
+   "id": "br2-amplitude",
+   "topic": "AMPLITUDE",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "Amplitude constante",
+   "detailFr": "La même amplitude à chaque répétition.",
+   "whyFr": "Rend les séances comparables.",
+   "anchor": "KNEE"
+  },
+  {
+   "id": "br2-rhythm",
+   "topic": "RHYTHM",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "Tempo régulier",
+   "detailFr": "Descente et remontée de même durée, sans à-coup.",
+   "whyFr": "Un tempo propre garde la tension.",
+   "anchor": "KNEE"
+  },
+  {
+   "id": "br2-tempo",
+   "topic": "TEMPO",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "Tempo d'apprentissage",
+   "detailFr": "Repère d'apprentissage : quand la séance prescrit un tempo, c'est lui qui s'applique.",
+   "whyFr": "La séance prime.",
+   "anchor": "KNEE"
+  },
+  {
+   "id": "br2-eccentric",
+   "topic": "ECCENTRIC",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "Phase descendante contrôlée",
+   "detailFr": "La descente est maîtrisée, on ne laisse rien tomber.",
+   "whyFr": "La phase descendante compte autant que la remontée.",
+   "anchor": "KNEE"
+  },
+  {
+   "id": "br2-concentric",
+   "topic": "CONCENTRIC",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "Remontée franche",
+   "detailFr": "La remontée se fait sans rebondir ni compenser.",
+   "whyFr": "Finition propre.",
+   "anchor": "KNEE"
+  },
+  {
+   "id": "br2-lockout",
+   "topic": "LOCKOUT",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "Fin de répétition propre",
+   "detailFr": "La position de fin est tenue une seconde, sans secousse.",
+   "whyFr": "Le verrouillage protège l'articulation.",
+   "anchor": "KNEE"
+  },
+  {
+   "id": "br2-pause",
+   "topic": "PAUSE",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "Pas de rebond",
+   "detailFr": "On ne rebondit pas en fin de répétition.",
+   "whyFr": "Le rebond enlève du travail.",
+   "anchor": "KNEE"
+  },
+  {
+   "id": "br2-corrections",
+   "topic": "CORRECTIONS",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "Corriger avant de continuer",
+   "detailFr": "Si la posture part, tu arrêtes la répétition et tu reprends.",
+   "whyFr": "Continuer sur une position cassée n'apprend rien.",
+   "anchor": "KNEE"
+  },
+  {
+   "id": "br2-stop_signal",
+   "topic": "STOP_SIGNAL",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "Arrêt si douleur",
+   "detailFr": "Tu arrêtes la série si une douleur vive apparaît.",
+   "whyFr": "Forcer sur une douleur vive peut aggraver une lésion.",
+   "anchor": "KNEE"
+  }
+ ],
+ "phases": [
+  {
+   "id": "ph-setup",
+   "stage": "SETUP",
+   "labelFr": "Installation",
+   "cueFr": "Sur le dos au tapis, pieds à plat près des fesses."
+  },
+  {
+   "id": "ph-start",
+   "stage": "START",
+   "labelFr": "Départ",
+   "cueFr": "Bassin au sol, genoux fléchis."
+  },
+  {
+   "id": "ph-up",
+   "stage": "CONCENTRIC",
+   "labelFr": "Montée",
+   "cueFr": "Poussée dans les talons, le bassin monte.",
+   "rigAt": 0.45,
+   "breathing": "EXHALE",
+   "durationHintFr": "≈ 1 s"
+  },
+  {
+   "id": "ph-top",
+   "stage": "BOTTOM",
+   "labelFr": "Haut",
+   "cueFr": "Cuisses alignées avec le tronc, épaules au sol.",
+   "rigAt": 0.75,
+   "breathing": "FREE",
+   "durationHintFr": "0 à 1 s"
+  },
+  {
+   "id": "ph-down",
+   "stage": "ECCENTRIC",
+   "labelFr": "Descente",
+   "cueFr": "Le bassin redescend lentement, dos au sol.",
+   "rigAt": 0.25,
+   "breathing": "INHALE",
+   "durationHintFr": "≈ 2 s"
+  },
+  {
+   "id": "ph-lock",
+   "stage": "LOCKOUT",
+   "labelFr": "Retour",
+   "cueFr": "Bassin au sol, respiration normale.",
+   "rigAt": 0.0,
+   "breathing": "FREE"
+  },
+  {
+   "id": "ph-end",
+   "stage": "RACK",
+   "labelFr": "Fin",
+   "cueFr": "Tu relaxes les jambes, tu souffles."
+  }
+ ],
+ "tempo": {
+  "eccentricS": [
+   2.0,
+   3.0
+  ],
+  "bottomPauseS": [
+   0.0,
+   1.0
+  ],
+  "concentricFr": "Montée franche",
+  "topPauseS": [
+   0.0,
+   0.0
+  ],
+  "noteFr": "Repère d'apprentissage. Quand la séance prescrit un tempo, c'est lui qui s'applique."
+ },
+ "errors": [
+  {
+   "id": "err-lift",
+   "titleFr": "Bas du dos qui se décolle",
+   "region": "LOWER_BACK",
+   "stages": [
+    "ALL"
+   ],
+   "seeFr": "Le dos se soulève avant le bassin.",
+   "riskFr": "Le mouvement devient une extension de colonne.",
+   "fixFr": "Pousse dans les talons, pas dans le dos.",
+   "severity": "CORRECT",
+   "fault": "HIPS_SHOOT_UP"
+  },
+  {
+   "id": "err-heels",
+   "titleFr": "Talons qui décollent",
+   "region": "ANKLE",
+   "stages": [
+    "ALL"
+   ],
+   "seeFr": "Les talons quittent le sol pendant la montée.",
+   "riskFr": "La charge part sur les ischio-jambiers et la cheville.",
+   "fixFr": "Pousse dans les talons, pieds à plat.",
+   "severity": "CORRECT",
+   "fault": "HEELS_UP"
+  },
+  {
+   "id": "err-arch",
+   "titleFr": "Bas du dos qui s'arrondit",
+   "region": "LOWER_BACK",
+   "stages": [
+    "ALL"
+   ],
+   "seeFr": "Le tronc s'arrondit au sommet de la montée.",
+   "riskFr": "La charge passe sur la colonne au lieu des fessiers.",
+   "fixFr": "Pousse fort dans les talons, aligne cuisses et tronc.",
+   "severity": "CORRECT",
+   "fault": "ROUNDED_BACK"
+  },
+  {
+   "id": "err-pain",
+   "titleFr": "Douleur vive",
+   "region": "PELVIS",
+   "stages": [
+    "ALL"
+   ],
+   "seeFr": "Douleur nette à la hanche, au genou ou au bas du dos.",
+   "riskFr": "Forcer sur une douleur vive peut aggraver une lésion.",
+   "fixFr": "Arrête la série. Consulter si la douleur persiste.",
+   "severity": "STOP"
+  }
+ ],
+ "sensations": {
+  "expectedFr": [
+   "Fessiers.",
+   "Ischio-jambiers.",
+   "Dos au sol."
+  ],
+  "mustNotHurtFr": [
+   "Hanche.",
+   "Genou.",
+   "Bas du dos."
+  ]
+ },
+ "muscleRolesFr": {
+  "muscle:gluteus_maximus": "Moteur principal : gluteus maximus.",
+  "muscle:hamstrings": "Moteur principal : hamstrings.",
+  "muscle:erector_spinae": "Aident le mouvement : erector spinae.",
+  "muscle:adductors": "Aident le mouvement : adductors.",
+  "muscle:rectus_abdominis": "Stabilise : rectus abdominis.",
+  "muscle:transversus_abdominis": "Stabilise : transversus abdominis."
+ },
+ "joints": [
+  {
+   "code": "hip",
+   "labelFr": "Hanche",
+   "attentionFr": "S'étend, bassin parallèle au sol.",
+   "anchor": "PELVIS"
+  },
+  {
+   "code": "lumbar_spine",
+   "labelFr": "Bas du dos",
+   "attentionFr": "Reste plaqué au sol.",
+   "anchor": "LOWER_BACK"
+  }
+ ],
+ "safety": {
+  "setupFr": [
+   "Un tapis sur un sol ferme.",
+   "Espace libre derrière pour pousser les talons."
+  ],
+  "aloneFr": [
+   "Aucun risque d'accident isolé : c'est un gainage au sol, sans charge."
+  ],
+  "failureFr": [
+   "Tu redescends le bassin, tu relaxes, tu reprends plus doucement."
+  ]
+ },
+ "variants": [
+  {
+   "kind": "EASIER",
+   "nameFr": "Pont sur une jambe",
+   "whyFr": "Une jambe au sol, l'autre tendue. Hors catalogue de l'application.",
+   "catalogId": null
+  },
+  {
+   "kind": "BODYWEIGHT",
+   "nameFr": "Extension de hanche sur banc",
+   "whyFr": "La charge est posée sur le bassin.",
+   "catalogId": "hip_thrust"
+  },
+  {
+   "kind": "ALTERNATIVE",
+   "nameFr": "Insecte mort alterné",
+   "whyFr": "Le même gainage, sur le dos.",
+   "catalogId": "dead_bug"
+  }
+ ],
+ "notApplicable": {
+  "EQUIPMENT_VARIANTS": "Pas de machine : un tapis suffit."
+ }
+}
