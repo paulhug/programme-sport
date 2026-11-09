@@ -34,6 +34,10 @@ class Lcl46GuidesTest {
         "bird_dog", "db_lunge",
         // Lot L-CL-51 : trois nouveaux exercices sans guide.
         "db_press", "good_morning", "triceps_pushdown",
+        // Lot L-CL-52 : lot 7, cinq mobilités sans guide.
+        "ankle", "breathing", "wall_slide", "leg_swing", "cat_cow",
+        // Lot L-CL-53 : lot 8, cinq exercices sans guide.
+        "hip_stretch", "dead_bug", "bridge", "sit_stand", "kb_swing",
     )
 
     private fun loadGuide(id: String): ExerciseGuide2027 {

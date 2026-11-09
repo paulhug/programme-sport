@@ -127,6 +127,8 @@ internal fun solvePose(
     wrist: Vec, handAngle: Float?, elbow: (Vec) -> Float,
     grip: Pose.Grip = Pose.Grip.FIST, tucked: Boolean = false,
     farOffset: Vec = FAR, armScale: Float = 1f,
+    /** +1 : la personne regarde vers la droite de l'ecran ; -1 : vers la gauche. */
+    facing: Int = 1,
 ): Pose {
     val axis = Vec.dir(trunk)
     val shoulder = hip + axis * Bones.SHOULDER.y + axis.rot(deg(90f)) * Bones.SHOULDER.x
@@ -142,6 +144,7 @@ internal fun solvePose(
         upperArm = arms.mapValues { it.value.first }, forearm = arms.mapValues { it.value.second },
         hand = arms.mapValues { handAngle ?: it.value.second },
         grip = grip, tucked = tucked, upperArmScale = Near.entries.associateWith { armScale }, farShift = farOffset,
+        facing = facing,
     )
 }
 
@@ -724,6 +727,14 @@ object ExerciseMotions {
         BirdDog, DbLunge,
         // Lot L-CL-51 : trois nouveaux exercices sans guide.
         DbPress, GoodMorning, TricepsPushdown,
+        // Lot L-CL-52 : lot 7, cinq mobilités sans guide.
+        // (`hip90` — rotations de hanche assises — sort du lot : le geste est dans le plan frontal,
+        //  illisible de profil ; cf. QUESTIONS.md §13.)
+        Ankle, Breathing, WallSlide, LegSwing, CatCow,
+        // Lot L-CL-53 : lot 8, cinq exercices sans guide.
+        // (`thoracic` — rotation couchée sur le côté — et `chest_press` — développé à la machine —
+        //  sortent du lot : plan transverse et machine assise, hors profil ; cf. QUESTIONS.md §13.)
+        HipStretch, DeadBug, Bridge, SitStand, KbSwing,
     )
     /**
      * Ancien parking L-CL-42 « 2D only » : vide depuis L-CL-43 (bulgarian_split / db_step_up

@@ -1,0 +1,550 @@
+{
+  "schema": 1,
+  "exerciseId": "ankle",
+  "nameFr": "Mobilité de cheville",
+  "summaryFr": "Mobilité de cheville : une fente courte face au mur, le pied d'avant bien à plat, on avance le genou au-dessus du pied sans lever le talon, puis on revient.",
+  "levelFr": "Débutant",
+  "equipmentFr": [
+    "Un mur",
+    "Tapis",
+    "Poids du corps — aucun lest inventé"
+  ],
+  "provenance": {
+    "kind": "SYNTHESIS_UNREVIEWED",
+    "noteFr": "Synthèse Programme Sport de repères d'entraînement usuels, non relue par un professionnel. La prescription de la séance (répétitions, tempo, repos, réserve) prime."
+  },
+  "setup": [
+    {
+      "id": "setup-stance",
+      "topic": "FEET",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Fente courte face au mur",
+      "detailFr": "Le pied d'avant est à plat, à une longueur de pied du mur, le pied d'arrière est plus loin, le talon au sol.",
+      "whyFr": "Une fente trop longue met la cheville d'arrière en tension et fausse le mouvement.",
+      "anchor": "FOOT",
+      "check": {
+        "kind": "HEIGHT_ABOVE",
+        "at": 0.0,
+        "a": "HEEL",
+        "b": "FLOOR",
+        "min": -5,
+        "max": 25
+      }
+    },
+    {
+      "id": "setup-toe",
+      "topic": "PLACEMENT",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Pied d'avant à plat",
+      "detailFr": "Tout le bord externe du pied d'avant reste au sol, les orteils vers le mur.",
+      "whyFr": "Un pied qui roule sur le bord interne annule la mobilité demandée.",
+      "anchor": "TOES"
+    },
+    {
+      "id": "setup-hand",
+      "topic": "HANDS",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Main au mur pour l'équilibre",
+      "detailFr": "La main du côté du mur effleure le mur, elle ne porte pas le poids.",
+      "whyFr": "S'appuyer sur le mur enlève la tension de la cheville.",
+      "anchor": "HAND"
+    },
+    {
+      "id": "setup-knee",
+      "topic": "FEET",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Genou d'avant fléchi",
+      "detailFr": "Le genou d'avant est fléchi vers l'avant, la cuisse au-dessus du pied.",
+      "whyFr": "Un genou qui dépasse les orteils appuie sur la voûte plantaire.",
+      "anchor": "KNEE"
+    }
+  ],
+  "cues": [
+    {
+      "id": "cue-knee",
+      "topic": "FEET",
+      "stages": [
+        "CONCENTRIC"
+      ],
+      "shortFr": "Le genou avance au-dessus du pied",
+      "detailFr": "Le genou d'avant avance vers le mur, au-dessus des orteils, le talon reste au sol.",
+      "whyFr": "C'est la cheville qui bouge : le genou avance, le talon ne se lève pas.",
+      "anchor": "KNEE",
+      "check": {
+        "kind": "HORIZONTAL_OFFSET",
+        "at": 0.6,
+        "a": "ANKLE",
+        "b": "KNEE",
+        "min": 0,
+        "max": 190
+      }
+    },
+    {
+      "id": "cue-heel",
+      "topic": "FEET",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Le talon reste au sol",
+      "detailFr": "Le talon d'avant ne décolle pas pendant tout le mouvement.",
+      "whyFr": "Un talon qui se lève transforme l'exercice en flexion de cheville.",
+      "anchor": "HEEL",
+      "check": {
+        "kind": "HEIGHT_ABOVE",
+        "at": 0.6,
+        "a": "HEEL",
+        "b": "FLOOR",
+        "min": -5,
+        "max": 30
+      }
+    },
+    {
+      "id": "cue-foot",
+      "topic": "FEET",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Pied à plat, orteils vers l'avant",
+      "detailFr": "Le pied reste dans l'axe, il ne se roule pas vers l'intérieur.",
+      "whyFr": "Un pied qui s'enroule sollicite la cheville dans le mauvais axe.",
+      "anchor": "FOOT"
+    },
+    {
+      "id": "cue-trunk",
+      "topic": "BACK",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Buste droit",
+      "detailFr": "Le buste reste vertical, le poids ne part pas sur le mur.",
+      "whyFr": "Un buste qui tombe vers le mur enlève la tension de la cheville.",
+      "anchor": "PELVIS",
+      "check": {
+        "kind": "SEGMENT_FROM_VERTICAL",
+        "at": 0.6,
+        "a": "PELVIS",
+        "b": "SHOULDER",
+        "min": 0,
+        "max": 20
+      }
+    },
+    {
+      "id": "cue-grip",
+      "topic": "GRIP",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Appui léger au mur",
+      "detailFr": "La main effleure le mur, elle ne porte pas le poids du corps.",
+      "whyFr": "Un appui porteur enlève la tension de la cheville d'avant.",
+      "anchor": "HAND"
+    },
+    {
+      "id": "cue-pelvis",
+      "topic": "PELVIS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Bassin au-dessus du pied d'avant",
+      "detailFr": "Le bassin reste au-dessus du pied d'avant, il ne s'affaisse pas vers le mur.",
+      "whyFr": "Un bassin qui part en avant transforme l'exercice en fente de fessiers.",
+      "anchor": "PELVIS"
+    },
+    {
+      "id": "cue-path",
+      "topic": "TRAJECTORY",
+      "stages": [
+        "CONCENTRIC"
+      ],
+      "shortFr": "Le genou avance en ligne droite",
+      "detailFr": "Le genou avance vers le mur en ligne droite devant la cheville.",
+      "whyFr": "Un genou qui part sur le côté travaille la cheville dans le mauvais axe.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "cue-knee-back",
+      "topic": "FEET",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Genou d'arrière tendu",
+      "detailFr": "Le genou d'arrière reste tendu, il ne fléchit pas.",
+      "whyFr": "Un genou d'arrière fléchi met la charge sur la fente avant.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "an-gaze",
+      "topic": "GAZE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Regard stable",
+      "detailFr": "Le regard reste devant, loin du sol.",
+      "whyFr": "Lever le menton tend la nuque.",
+      "anchor": "EYES"
+    },
+    {
+      "id": "an-breathing",
+      "topic": "BREATHING",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Respirer",
+      "detailFr": "Inspire et souffle sans bloquer.",
+      "whyFr": "Pas d'apnée pendant l'effort.",
+      "anchor": "ABDOMEN"
+    },
+    {
+      "id": "an-bracing",
+      "topic": "BRACING",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Ventre gainé",
+      "detailFr": "Le ventre reste serré pendant la répétition.",
+      "whyFr": "Le gainage tient le tronc.",
+      "anchor": "ABDOMEN"
+    },
+    {
+      "id": "an-shoulders",
+      "topic": "SHOULDERS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Épaules basses",
+      "detailFr": "Les épaules restent loin des oreilles.",
+      "whyFr": "Des épaules haussées enlèvent de la place aux bras.",
+      "anchor": "SHOULDER"
+    },
+    {
+      "id": "an-scapulae",
+      "topic": "SCAPULAE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Omoplates stables",
+      "detailFr": "Les omoplates ne s'ouvrent pas vers le plafond.",
+      "whyFr": "Le scapula qui part creuse le haut du dos.",
+      "anchor": "SCAPULA"
+    },
+    {
+      "id": "an-wrists",
+      "topic": "WRISTS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Poignets dans l'axe",
+      "detailFr": "Les poignets restent droits, dans l'axe des avant-bras.",
+      "whyFr": "Un poignet cassé fatigue la main.",
+      "anchor": "WRIST"
+    },
+    {
+      "id": "an-elbows",
+      "topic": "ELBOWS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Coudes guidés",
+      "detailFr": "Les coudes suivent la trajectoire prévue, sans écart excessif.",
+      "whyFr": "Protège l'articulation.",
+      "anchor": "ELBOW"
+    },
+    {
+      "id": "an-amplitude",
+      "topic": "AMPLITUDE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Amplitude constante",
+      "detailFr": "La même amplitude à chaque répétition.",
+      "whyFr": "Rend les séances comparables.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "an-rhythm",
+      "topic": "RHYTHM",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Tempo régulier",
+      "detailFr": "Descente et remontée de même durée, sans à-coup.",
+      "whyFr": "Un tempo propre garde la tension.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "an-tempo",
+      "topic": "TEMPO",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Tempo d'apprentissage",
+      "detailFr": "Repère d'apprentissage : quand la séance prescrit un tempo, c'est lui qui s'applique.",
+      "whyFr": "La séance prime.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "an-eccentric",
+      "topic": "ECCENTRIC",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Phase descendante contrôlée",
+      "detailFr": "La descente est maîtrisée, on ne laisse rien tomber.",
+      "whyFr": "La phase descendante compte autant que la remontée.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "an-concentric",
+      "topic": "CONCENTRIC",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Remontée franche",
+      "detailFr": "La remontée se fait sans rebondir ni compenser.",
+      "whyFr": "Finition propre.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "an-lockout",
+      "topic": "LOCKOUT",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Fin de répétition propre",
+      "detailFr": "La position de fin est tenue une seconde, sans secousse.",
+      "whyFr": "Le verrouillage protège l'articulation.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "an-pause",
+      "topic": "PAUSE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Pas de rebond",
+      "detailFr": "On ne rebondit pas en fin de répétition.",
+      "whyFr": "Le rebond enlève du travail.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "an-corrections",
+      "topic": "CORRECTIONS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Corriger avant de continuer",
+      "detailFr": "Si la posture part, tu arrêtes la répétition et tu reprends.",
+      "whyFr": "Continuer sur une position cassée n'apprend rien.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "an-stop_signal",
+      "topic": "STOP_SIGNAL",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Arrêt si douleur",
+      "detailFr": "Tu arrêtes la série si une douleur vive apparaît.",
+      "whyFr": "Forcer sur une douleur vive peut aggraver une lésion.",
+      "anchor": "KNEE"
+    }
+  ],
+  "phases": [
+    {
+      "id": "ph-setup",
+      "stage": "SETUP",
+      "labelFr": "Installation",
+      "cueFr": "Fente courte face au mur, pied d'avant à plat, main au mur."
+    },
+    {
+      "id": "ph-start",
+      "stage": "START",
+      "labelFr": "Départ",
+      "cueFr": "Genou d'avant fléchi, talon au sol."
+    },
+    {
+      "id": "ph-in",
+      "stage": "CONCENTRIC",
+      "labelFr": "Avance",
+      "cueFr": "Le genou avance vers le mur, la cheville s'ouvre.",
+      "rigAt": 0.45,
+      "breathing": "INHALE",
+      "durationHintFr": "≈ 2 s"
+    },
+    {
+      "id": "ph-end",
+      "stage": "BOTTOM",
+      "labelFr": "Limite",
+      "cueFr": "Le genou est au-dessus des orteils, le talon au sol.",
+      "rigAt": 0.75,
+      "breathing": "FREE",
+      "durationHintFr": "0 à 1 s"
+    },
+    {
+      "id": "ph-out",
+      "stage": "ECCENTRIC",
+      "labelFr": "Retour",
+      "cueFr": "Le genou revient en arrière lentement.",
+      "rigAt": 0.25,
+      "breathing": "EXHALE",
+      "durationHintFr": "≈ 2 s"
+    },
+    {
+      "id": "ph-end2",
+      "stage": "LOCKOUT",
+      "labelFr": "Retour",
+      "cueFr": "Position de départ, cheville souple.",
+      "rigAt": 0.0,
+      "breathing": "FREE"
+    },
+    {
+      "id": "ph-end3",
+      "stage": "RACK",
+      "labelFr": "Fin",
+      "cueFr": "Tu reviens face au mur, tu souffles."
+    }
+  ],
+  "tempo": {
+    "eccentricS": [
+      2.0,
+      3.0
+    ],
+    "bottomPauseS": [
+      0.5,
+      2.0
+    ],
+    "concentricFr": "Avance contrôlée",
+    "topPauseS": [
+      0.0,
+      0.0
+    ],
+    "noteFr": "Repère d'apprentissage. Quand la séance prescrit une durée, c'est elle qui s'applique."
+  },
+  "errors": [
+    {
+      "id": "err-heel",
+      "titleFr": "Talon qui se lève",
+      "region": "ANKLE",
+      "stages": [
+        "ALL"
+      ],
+      "seeFr": "Le talon d'avant décolle du sol pendant l'avance.",
+      "riskFr": "La charge part sur l'avant-pied et la cheville se bloque.",
+      "fixFr": "Garde le talon au sol, avance le genou.",
+      "severity": "CORRECT",
+      "fault": "HEELS_UP"
+    },
+    {
+      "id": "err-roll",
+      "titleFr": "Pied qui se roule",
+      "region": "FOOT",
+      "stages": [
+        "ALL"
+      ],
+      "seeFr": "Le bord interne du pied quitte le sol.",
+      "riskFr": "La cheville travaille dans le mauvais axe et le genou part en dedans.",
+      "fixFr": "Colle le pied au sol, regarde les orteils.",
+      "severity": "CORRECT"
+    },
+    {
+      "id": "err-body",
+      "titleFr": "Buste qui tombe",
+      "region": "CHEST",
+      "stages": [
+        "ALL"
+      ],
+      "seeFr": "Le buste s'appuie sur le mur pendant le mouvement.",
+      "riskFr": "La tension disparaît de la cheville et le mouvement ne sert plus à rien.",
+      "fixFr": "Garde le buste vertical, la main effleure seulement.",
+      "severity": "CORRECT",
+      "fault": "TORSO_COLLAPSE"
+    },
+    {
+      "id": "err-pain",
+      "titleFr": "Douleur vive",
+      "region": "ANKLE",
+      "stages": [
+        "ALL"
+      ],
+      "seeFr": "Douleur nette à la cheville, au genou ou au bas du dos.",
+      "riskFr": "Forcer sur une douleur vive peut aggraver une lésion.",
+      "fixFr": "Arrête la série. Consulter si la douleur persiste.",
+      "severity": "STOP"
+    }
+  ],
+  "sensations": {
+    "expectedFr": [
+      "Cheville.",
+      "Mollet.",
+      "Sensibilité du pied."
+    ],
+    "mustNotHurtFr": [
+      "Cheville.",
+      "Genou.",
+      "Bas du dos."
+    ]
+  },
+  "muscleRolesFr": {
+    "muscle:soleus": "Moteur principal : soleus.",
+    "muscle:gastrocnemius": "Moteur principal : gastrocnemius.",
+    "muscle:tibialis_anterior": "Aident le mouvement : tibialis anterior."
+  },
+  "joints": [
+    {
+      "code": "ankle",
+      "labelFr": "Cheville",
+      "attentionFr": "S'ouvre, le talon reste au sol.",
+      "anchor": "ANKLE"
+    },
+    {
+      "code": "foot",
+      "labelFr": "Pied",
+      "attentionFr": "À plat, orteils vers l'avant.",
+      "anchor": "FOOT"
+    }
+  ],
+  "safety": {
+    "setupFr": [
+      "Un mur ou un espalier.",
+      "Tapis si le sol est dur.",
+      "Espace dégagé devant le mur."
+    ],
+    "aloneFr": [
+      "La main au mur est pour l'équilibre seul : elle ne doit pas porter le poids."
+    ],
+    "failureFr": [
+      "Tu reviens en position de départ, tu souffles, tu recommences."
+    ]
+  },
+  "variants": [
+    {
+      "kind": "EASIER",
+      "nameFr": "Mobilité sans mur",
+      "whyFr": "L'appui se fait sur une chaise, sans mur. Hors catalogue de l'application.",
+      "catalogId": null
+    },
+    {
+      "kind": "BODYWEIGHT",
+      "nameFr": "Mobilité de hanche à 90°",
+      "whyFr": "La même idée, sur la hanche.",
+      "catalogId": "hip90"
+    },
+    {
+      "kind": "ALTERNATIVE",
+      "nameFr": "Étirement de hanche debout",
+      "whyFr": "Le même principe, sur la hanche.",
+      "catalogId": "hip_stretch"
+    }
+  ],
+  "notApplicable": {
+    "EQUIPMENT_VARIANTS": "Pas de machine : un mur suffit."
+  }
+}

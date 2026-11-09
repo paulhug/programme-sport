@@ -670,6 +670,10 @@ object Motions3D {
         BirdDog3D, DbLunge3D,
         // Lot L-CL-51 : trois nouveaux exercices sans guide.
         DbPress3D, GoodMorning3D, TricepsPushdown3D,
+        // Lot L-CL-52 : lot 7, cinq mobilités sans guide.
+        Ankle3D, Breathing3D, WallSlide3D, LegSwing3D, CatCow3D,
+        // Lot L-CL-53 : lot 8, cinq exercices sans guide.
+        KbSwing3D, HipStretch3D, DeadBug3D, Bridge3D, SitStand3D,
     )
     /**
      * Ancien parking L-CL-42 « études » : vide depuis L-CL-43 (bulgarian_split / db_step_up
