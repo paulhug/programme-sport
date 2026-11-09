@@ -1,0 +1,528 @@
+{
+ "schema": 1,
+ "exerciseId": "sit_stand",
+ "nameFr": "Assis-debout sur banc",
+ "summaryFr": "Assis-debout sur banc : assis au bord du banc, on penche le buste depuis les hanches, on pousse dans les pieds pour se lever sans élan, puis on recule les hanches pour se rasseoir.",
+ "levelFr": "Intermédiaire",
+ "equipmentFr": [
+  "Un banc stable",
+  "Espace devant",
+  "Poids du corps — aucun lest inventé"
+ ],
+ "provenance": {
+  "kind": "SYNTHESIS_UNREVIEWED",
+  "noteFr": "Synthèse Programme Sport de repères d'entraînement usuels, non relue par un professionnel. La prescription de la séance (répétitions, tempo, repos, réserve) prime."
+ },
+ "setup": [
+  {
+   "id": "setup-bench",
+   "topic": "PLACEMENT",
+   "stages": [
+    "SETUP"
+   ],
+   "shortFr": "Assis au bord du banc",
+   "detailFr": "Assis au bord du banc, les pieds à plat sous ou légèrement derrière les genoux.",
+   "whyFr": "Des pieds trop loin devant le banc obligent à se pencher à l'excès.",
+   "anchor": "BENCH"
+  },
+  {
+   "id": "setup-foot",
+   "topic": "FEET",
+   "stages": [
+    "SETUP"
+   ],
+   "shortFr": "Pieds à plat",
+   "detailFr": "Les deux pieds sont à plat au sol, à largeur de bassin.",
+   "whyFr": "Un pied sur la pointe fait perdre la poussée.",
+   "anchor": "FOOT",
+   "check": {
+    "kind": "HEIGHT_ABOVE",
+    "at": 0.0,
+    "a": "HEEL",
+    "b": "FLOOR",
+    "min": -5,
+    "max": 25
+   }
+  },
+  {
+   "id": "setup-hand",
+   "topic": "HANDS",
+   "stages": [
+    "SETUP"
+   ],
+   "shortFr": "Mains libres ou croisées",
+   "detailFr": "Les mains sont croisées sur la poitrine ou posées sur les cuisses.",
+   "whyFr": "S'aider des mains avec le buste enlève le travail des jambes.",
+   "anchor": "HAND"
+  },
+  {
+   "id": "setup-grip",
+   "topic": "GRIP",
+   "stages": [
+    "SETUP"
+   ],
+   "shortFr": "Prise souple",
+   "detailFr": "Les doigts restent souples, rien n'est serré.",
+   "whyFr": "Une prise crispée traverse l'épaule et le dos.",
+   "anchor": "HAND"
+  }
+ ],
+ "cues": [
+  {
+   "id": "cue-path",
+   "topic": "TRAJECTORY",
+   "stages": [
+    "CONCENTRIC"
+   ],
+   "shortFr": "Les hanches avancent puis reviennent",
+   "detailFr": "Les hanches passent au-dessus des pieds en poussant, puis reviennent au bord du banc.",
+   "whyFr": "Des hanches qui reculent trop loin en arrière font perdre la poussée.",
+   "anchor": "PELVIS"
+  },
+  {
+   "id": "cue-hip",
+   "topic": "PELVIS",
+   "stages": [
+    "CONCENTRIC"
+   ],
+   "shortFr": "Les hanches se déplacent vers l'avant",
+   "detailFr": "Les hanches avancent au-dessus des pieds avant de pousser.",
+   "whyFr": "C'est le coup de fessier qui fait lever, pas le dos.",
+   "anchor": "PELVIS",
+   "check": {
+    "kind": "HEIGHT_ABOVE",
+    "at": 0.5,
+    "a": "PELVIS",
+    "b": "FLOOR",
+    "min": 700,
+    "max": 900
+   }
+  },
+  {
+   "id": "cue-knee",
+   "topic": "FEET",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "Genoux qui s'étendent",
+   "detailFr": "Les genoux se déploient jusqu'à être presque tendus, sans claquer.",
+   "whyFr": "Tendre violemment les genoux met le ligament à l'épreuve.",
+   "anchor": "KNEE"
+  },
+  {
+   "id": "cue-trunk",
+   "topic": "BACK",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "Buste qui se redresse",
+   "detailFr": "Le buste remonte à la verticale en fin de poussée.",
+   "whyFr": "Un buste qui reste plié, c'est un squat à moitié.",
+   "anchor": "LOWER_BACK",
+   "check": {
+    "kind": "SEGMENT_FROM_VERTICAL",
+    "at": 0.75,
+    "a": "PELVIS",
+    "b": "SHOULDER",
+    "min": 0,
+    "max": 20
+   }
+  },
+  {
+   "id": "cue-no-momentum",
+   "topic": "AMPLITUDE",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "Sans élan",
+   "detailFr": "On se lève sans se balancer ni rebondir sur les pieds.",
+   "whyFr": "L'élan enlève le travail des jambes et fatigue les genoux.",
+   "anchor": "PELVIS"
+  },
+  {
+   "id": "cue-shoulder",
+   "topic": "SHOULDERS",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "Épaules basses",
+   "detailFr": "Les épaules ne montent pas vers les oreilles.",
+   "whyFr": "Des épaules haussées raidissent le haut du dos.",
+   "anchor": "SHOULDER"
+  },
+  {
+   "id": "ss-gaze",
+   "topic": "GAZE",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "Regard stable",
+   "detailFr": "Le regard reste devant, loin du sol.",
+   "whyFr": "Lever le menton tend la nuque.",
+   "anchor": "EYES"
+  },
+  {
+   "id": "ss-breathing",
+   "topic": "BREATHING",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "Respirer",
+   "detailFr": "Inspire et souffle sans bloquer.",
+   "whyFr": "Pas d'apnée pendant l'effort.",
+   "anchor": "ABDOMEN"
+  },
+  {
+   "id": "ss-bracing",
+   "topic": "BRACING",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "Ventre gainé",
+   "detailFr": "Le ventre reste serré pendant la répétition.",
+   "whyFr": "Le gainage tient le tronc.",
+   "anchor": "ABDOMEN"
+  },
+  {
+   "id": "ss-shoulders",
+   "topic": "SHOULDERS",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "Épaules basses",
+   "detailFr": "Les épaules restent loin des oreilles.",
+   "whyFr": "Des épaules haussées enlèvent de la place aux bras.",
+   "anchor": "SHOULDER"
+  },
+  {
+   "id": "ss-scapulae",
+   "topic": "SCAPULAE",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "Omoplates stables",
+   "detailFr": "Les omoplates ne s'ouvrent pas vers le plafond.",
+   "whyFr": "Le scapula qui part creuse le haut du dos.",
+   "anchor": "SCAPULA"
+  },
+  {
+   "id": "ss-wrists",
+   "topic": "WRISTS",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "Poignets dans l'axe",
+   "detailFr": "Les poignets restent droits, dans l'axe des avant-bras.",
+   "whyFr": "Un poignet cassé fatigue la main.",
+   "anchor": "WRIST"
+  },
+  {
+   "id": "ss-elbows",
+   "topic": "ELBOWS",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "Coudes guidés",
+   "detailFr": "Les coudes suivent la trajectoire prévue, sans écart excessif.",
+   "whyFr": "Protège l'articulation.",
+   "anchor": "ELBOW"
+  },
+  {
+   "id": "ss-amplitude",
+   "topic": "AMPLITUDE",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "Amplitude constante",
+   "detailFr": "La même amplitude à chaque répétition.",
+   "whyFr": "Rend les séances comparables.",
+   "anchor": "KNEE"
+  },
+  {
+   "id": "ss-rhythm",
+   "topic": "RHYTHM",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "Tempo régulier",
+   "detailFr": "Descente et remontée de même durée, sans à-coup.",
+   "whyFr": "Un tempo propre garde la tension.",
+   "anchor": "KNEE"
+  },
+  {
+   "id": "ss-tempo",
+   "topic": "TEMPO",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "Tempo d'apprentissage",
+   "detailFr": "Repère d'apprentissage : quand la séance prescrit un tempo, c'est lui qui s'applique.",
+   "whyFr": "La séance prime.",
+   "anchor": "KNEE"
+  },
+  {
+   "id": "ss-eccentric",
+   "topic": "ECCENTRIC",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "Phase descendante contrôlée",
+   "detailFr": "La descente est maîtrisée, on ne laisse rien tomber.",
+   "whyFr": "La phase descendante compte autant que la remontée.",
+   "anchor": "KNEE"
+  },
+  {
+   "id": "ss-concentric",
+   "topic": "CONCENTRIC",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "Remontée franche",
+   "detailFr": "La remontée se fait sans rebondir ni compenser.",
+   "whyFr": "Finition propre.",
+   "anchor": "KNEE"
+  },
+  {
+   "id": "ss-lockout",
+   "topic": "LOCKOUT",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "Fin de répétition propre",
+   "detailFr": "La position de fin est tenue une seconde, sans secousse.",
+   "whyFr": "Le verrouillage protège l'articulation.",
+   "anchor": "KNEE"
+  },
+  {
+   "id": "ss-pause",
+   "topic": "PAUSE",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "Pas de rebond",
+   "detailFr": "On ne rebondit pas en fin de répétition.",
+   "whyFr": "Le rebond enlève du travail.",
+   "anchor": "KNEE"
+  },
+  {
+   "id": "ss-corrections",
+   "topic": "CORRECTIONS",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "Corriger avant de continuer",
+   "detailFr": "Si la posture part, tu arrêtes la répétition et tu reprends.",
+   "whyFr": "Continuer sur une position cassée n'apprend rien.",
+   "anchor": "KNEE"
+  },
+  {
+   "id": "ss-stop_signal",
+   "topic": "STOP_SIGNAL",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "Arrêt si douleur",
+   "detailFr": "Tu arrêtes la série si une douleur vive apparaît.",
+   "whyFr": "Forcer sur une douleur vive peut aggraver une lésion.",
+   "anchor": "KNEE"
+  }
+ ],
+ "phases": [
+  {
+   "id": "ph-setup",
+   "stage": "SETUP",
+   "labelFr": "Installation",
+   "cueFr": "Assis au bord du banc, pieds à plat, mains libres."
+  },
+  {
+   "id": "ph-start",
+   "stage": "START",
+   "labelFr": "Départ",
+   "cueFr": "Assis, buste légèrement incliné."
+  },
+  {
+   "id": "ph-up",
+   "stage": "CONCENTRIC",
+   "labelFr": "Levée",
+   "cueFr": "Le buste part des hanches, les hanches avancent, on pousse.",
+   "rigAt": 0.45,
+   "breathing": "EXHALE",
+   "durationHintFr": "≈ 1 s"
+  },
+  {
+   "id": "ph-top",
+   "stage": "BOTTOM",
+   "labelFr": "Debout",
+   "cueFr": "Debout, genoux presque tendus, buste vertical.",
+   "rigAt": 0.75,
+   "breathing": "FREE",
+   "durationHintFr": "0 à 1 s"
+  },
+  {
+   "id": "ph-down",
+   "stage": "ECCENTRIC",
+   "labelFr": "Rassise",
+   "cueFr": "On recule les hanches pour se rasseoir doucement.",
+   "rigAt": 0.25,
+   "breathing": "INHALE",
+   "durationHintFr": "≈ 2 s"
+  },
+  {
+   "id": "ph-lock",
+   "stage": "LOCKOUT",
+   "labelFr": "Assis",
+   "cueFr": "Assis au bord du banc, contrôle retrouvé.",
+   "rigAt": 0.0,
+   "breathing": "FREE"
+  },
+  {
+   "id": "ph-end",
+   "stage": "RACK",
+   "labelFr": "Fin",
+   "cueFr": "Tu souffles, tu recommences."
+  }
+ ],
+ "tempo": {
+  "eccentricS": [
+   2.0,
+   3.0
+  ],
+  "bottomPauseS": [
+   0.0,
+   0.5
+  ],
+  "concentricFr": "Levée franche",
+  "topPauseS": [
+   0.0,
+   0.0
+  ],
+  "noteFr": "Repère d'apprentissage. Quand la séance prescrit un tempo, c'est lui qui s'applique."
+ },
+ "errors": [
+  {
+   "id": "err-momentum",
+   "titleFr": "Élan",
+   "region": "PELVIS",
+   "stages": [
+    "ALL"
+   ],
+   "seeFr": "On se relève en se balançant en arrière.",
+   "riskFr": "L'élan enlève le travail des jambes et sollicite le genou.",
+   "fixFr": "Pousse dans les pieds, sans te balancez.",
+   "severity": "CORRECT",
+   "fault": "KIPPING"
+  },
+  {
+   "id": "err-lean",
+   "titleFr": "Buste qui reste plié",
+   "region": "CHEST",
+   "stages": [
+    "ALL"
+   ],
+   "seeFr": "En haut, le buste est encore incliné.",
+   "riskFr": "On n'a pas fini de se lever, la charge reste sur le dos.",
+   "fixFr": "Redresse le buste en fin de poussée.",
+   "severity": "CORRECT",
+   "fault": "ROUNDED_BACK"
+  },
+  {
+   "id": "err-collapse",
+   "titleFr": "Se rasseoir en tombant",
+   "region": "PELVIS",
+   "stages": [
+    "ALL"
+   ],
+   "seeFr": "On lâche sur le banc au lieu de reculer les hanches.",
+   "riskFr": "La chute sur le banc tire les genoux et le bas du dos.",
+   "fixFr": "Recule les hanches, contrôle le retour.",
+   "severity": "CORRECT"
+  },
+  {
+   "id": "err-pain",
+   "titleFr": "Douleur vive",
+   "region": "KNEE",
+   "stages": [
+    "ALL"
+   ],
+   "seeFr": "Douleur nette au genou, à la hanche ou au bas du dos.",
+   "riskFr": "Forcer sur une douleur vive peut aggraver une lésion.",
+   "fixFr": "Arrête la série. Consulter si la douleur persiste.",
+   "severity": "STOP"
+  }
+ ],
+ "sensations": {
+  "expectedFr": [
+   "Cuisses.",
+   "Fessiers.",
+   "Débout."
+  ],
+  "mustNotHurtFr": [
+   "Genou.",
+   "Hanche.",
+   "Bas du dos."
+  ]
+ },
+ "muscleRolesFr": {
+  "muscle:quadriceps": "Moteur principal : quadriceps.",
+  "muscle:gluteus_maximus": "Moteur principal : gluteus maximus.",
+  "muscle:hamstrings": "Aident le mouvement : hamstrings.",
+  "muscle:adductors": "Aident le mouvement : adductors.",
+  "muscle:rectus_abdominis": "Stabilise : rectus abdominis.",
+  "muscle:erector_spinae": "Stabilise : erector spinae."
+ },
+ "joints": [
+  {
+   "code": "hip",
+   "labelFr": "Hanche",
+   "attentionFr": "Avance puis recule.",
+   "anchor": "PELVIS"
+  },
+  {
+   "code": "knee",
+   "labelFr": "Genou",
+   "attentionFr": "Se déploie sans claquer.",
+   "anchor": "KNEE"
+  },
+  {
+   "code": "ankle",
+   "labelFr": "Cheville",
+   "attentionFr": "Pied à plat.",
+   "anchor": "ANKLE"
+  }
+ ],
+ "safety": {
+  "setupFr": [
+   "Un banc stable, à hauteur de mollet.",
+   "Espace dégagé devant pour se lever."
+  ],
+  "aloneFr": [
+   "Personne ne te tire pour te relever : la poussée vient des jambes."
+  ],
+  "failureFr": [
+   "Tu te rassieds doucement, tu souffles, tu reprends."
+  ]
+ },
+ "variants": [
+  {
+   "kind": "EASIER",
+   "nameFr": "Assis-debout sans banc",
+   "whyFr": "S'asseoir sur une chaise plus haute ou s'adosser à un mur. Hors catalogue de l'application.",
+   "catalogId": null
+  },
+  {
+   "kind": "BODYWEIGHT",
+   "nameFr": "Squate au poids du corps",
+   "whyFr": "Le même mouvement, sans se lever d'un banc.",
+   "catalogId": "squat"
+  },
+  {
+   "kind": "ALTERNATIVE",
+   "nameFr": "Squate sur boîte",
+   "whyFr": "La profondeur est cadrée par la boîte.",
+   "catalogId": "box_squat"
+  }
+ ],
+ "notApplicable": {
+  "EQUIPMENT_VARIANTS": "Pas de machine : un banc suffit."
+ }
+}
