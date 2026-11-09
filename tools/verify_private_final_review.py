@@ -435,6 +435,7 @@ D58_PATHS = frozenset(['app-ui/src/androidTest/kotlin/com/programmesport/adaptiv
  'data-local/src/main/kotlin/com/programmesport/healtharchive/HealthDashboardProjectionStore.kt',
  'data-local/src/main/kotlin/com/programmesport/healtharchive/HealthDataStore.kt',
  'data-local/src/main/kotlin/com/programmesport/healtharchive/HealthPortableStore.kt',
+ 'docs/RECETTE-NON-REGRESSION.md',
  'docs/RECETTE-PROPRIETAIRE-V1.md',
  'docs/REVUE-CLAUDE-NUIT-20261108.md',
  'docs/REVUE-CLAUDE-VISITE-FINALE-CI110.md',
@@ -1100,6 +1101,8 @@ D58_FIX = {'files': {'app-ui/src/androidTest/kotlin/com/programmesport/adaptive/
                                                                                               'sha256': 'add9796876f41538aa48387b94a1697bb1b7453e76c51d027801564238c17314'},
            'data-local/src/main/kotlin/com/programmesport/healtharchive/HealthPortableStore.kt': {'mode': '100644',
                                                                                                   'sha256': 'c8f82e50405a37ebc48d631bf29fb3faa22473f5aa51dbc1a51787db7dd3c61c'},
+           'docs/RECETTE-NON-REGRESSION.md': {'mode': '100644',
+                                              'sha256': '00e8ca542e7b619b6c2e7303d041515718735a14ab920658e54fe687f546eb39'},
            'docs/RECETTE-PROPRIETAIRE-V1.md': {'mode': '100644',
                                                'sha256': 'c81ef9fb1e84aaf7066519cc50dba3c73c1449ee169e5b0309e520684d5ee9ad'},
            'docs/REVUE-CLAUDE-NUIT-20261108.md': {'mode': '100644',
@@ -1382,7 +1385,7 @@ D58_FIX = {'files': {'app-ui/src/androidTest/kotlin/com/programmesport/adaptive/
                                              'sha256': 'cce03fa5dc197304df1b2fd73973081f13f54595632302df245551277ecd58fc'},
            'tools/test_pedagogy_packaging_reserve.py': {'mode': '100644',
                                                         'sha256': '157a810fa89c759091f80de84d6f79d53cb5875d4e1f9afc7c934da3fce408b9'}},
- 'source': '101db2c5012437befd58fed115cd54811ab24247'}
+ 'source': '2fa8aebf5904b2db03a6af5fd5fa1370da1fbc93'}
 D57_CAPTURE_PATHS = frozenset({
     'docs/evidence/d57-readable/synthetic-jvm-d57-current-light.png',
     'docs/evidence/d57-readable/synthetic-jvm-d57-current-dark.png',
