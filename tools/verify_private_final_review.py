@@ -827,7 +827,7 @@ D58_FIX = {'files': {'app-ui/src/androidTest/kotlin/com/programmesport/adaptive/
            'app-ui/src/samsungAndroidTest/kotlin/com/programmesport/adaptive/NativeSamsungUpgradeUiTest.kt': {'mode': '100644',
                                                                                                               'sha256': 'a15be618650ca77b5d37df5d9cd56aee5fafde638401031c8331503cf61cd43d'},
            'app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/Health2027JourneyTest.kt': {'mode': '100644',
-                                                                                                  'sha256': '063cd64d771c3292679cf188969150f36b894cce0696bcb4ed418620cff37fe2'},
+                                                                                                  'sha256': '13db1b5b3616653e974df05f5f67ece248c08c030987a3cfd9b958768c7ad02a'},
            'app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthArchiveOverviewTest.kt': {'mode': '100644',
                                                                                                       'sha256': '89db48f88994358aecba9e0926027ccec54b1878308b065db813c4382210c2f6'},
            'app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthAutomaticPauseJourneyTest.kt': {'mode': '100644',
@@ -1364,7 +1364,7 @@ D58_FIX = {'files': {'app-ui/src/androidTest/kotlin/com/programmesport/adaptive/
                                              'sha256': 'cce03fa5dc197304df1b2fd73973081f13f54595632302df245551277ecd58fc'},
            'tools/test_pedagogy_packaging_reserve.py': {'mode': '100644',
                                                         'sha256': '157a810fa89c759091f80de84d6f79d53cb5875d4e1f9afc7c934da3fce408b9'}},
- 'source': '6e029913368f0206e3119a0c00e890e388e23988'}
+ 'source': 'fafed84b951a116d82f4ae38c610177efca4d09a'}
 D57_CAPTURE_PATHS = frozenset({
     'docs/evidence/d57-readable/synthetic-jvm-d57-current-light.png',
     'docs/evidence/d57-readable/synthetic-jvm-d57-current-dark.png',
