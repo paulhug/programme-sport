@@ -1,0 +1,561 @@
+{
+ "schema": 1,
+ "exerciseId": "wall_slide",
+ "nameFr": "Glissement des bras au mur",
+ "summaryFr": "Glissement des bras au mur : debout, dos près du mur, les avant-bras glissent le long du mur du bas vers le haut, sans creuser les lombaires, puis on redescend.",
+ "levelFr": "Débutant",
+ "equipmentFr": [
+  "Un mur",
+  "Gants ou chaussettes antidérapantes",
+  "Poids du corps — aucun lest inventé"
+ ],
+ "provenance": {
+  "kind": "SYNTHESIS_UNREVIEWED",
+  "noteFr": "Synthèse Programme Sport de repères d'entraînement usuels, non relue par un professionnel. La prescription de la séance (répétitions, tempo, repos, réserve) prime."
+ },
+ "setup": [
+  {
+   "id": "setup-wall",
+   "topic": "PLACEMENT",
+   "stages": [
+    "SETUP"
+   ],
+   "shortFr": "Dos au mur",
+   "detailFr": "Le dos et la tête sont contre le mur, les pieds à une longueur de bras.",
+   "whyFr": "Trop loin du mur, le dos s'arrondit pour atteindre.",
+   "anchor": "CHEST"
+  },
+  {
+   "id": "setup-elbow",
+   "topic": "ELBOWS",
+   "stages": [
+    "SETUP"
+   ],
+   "shortFr": "Coudes à hauteur d'épaules",
+   "detailFr": "Les coudes sont pliés à 90°, à hauteur d'épaules, les avant-bras contre le mur.",
+   "whyFr": "Des coudes trop bas obligent à lever les épaules.",
+   "anchor": "ELBOW"
+  },
+  {
+   "id": "setup-neck",
+   "topic": "GAZE",
+   "stages": [
+    "SETUP"
+   ],
+   "shortFr": "Regard devant",
+   "detailFr": "La tête reste contre le mur, le menton légèrement rentré.",
+   "whyFr": "Lever le menton pour regarder le haut creuse la nuque.",
+   "anchor": "CHIN"
+  },
+  {
+   "id": "setup-grip",
+   "topic": "GRIP",
+   "stages": [
+    "SETUP"
+   ],
+   "shortFr": "Paumes contre le mur",
+   "detailFr": "Les paumes ou les avant-bras sont en contact avec le mur, sans forcer.",
+   "whyFr": "Appuyer fort sur le mur verrouille la position.",
+   "anchor": "HAND"
+  }
+ ],
+ "cues": [
+  {
+   "id": "cue-elbow",
+   "topic": "ELBOWS",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "Coudes à hauteur d'épaules",
+   "detailFr": "Les coudes gardent la même hauteur pendant que les mains montent.",
+   "whyFr": "Des coudes qui descendent indicate un travail de trapèze.",
+   "anchor": "ELBOW",
+   "check": {
+    "kind": "HEIGHT_ABOVE",
+    "at": 0.6,
+    "a": "ELBOW",
+    "b": "FLOOR",
+    "min": 1000,
+    "max": 1900
+   }
+  },
+  {
+   "id": "cue-lumbar",
+   "topic": "BACK",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "Lombaires creusées",
+   "detailFr": "Le bas du dos reste neutre, il ne s'arrondit pas vers le mur.",
+   "whyFr": "Un dos qui s'arrondit transforme l'exercice en étirement dorsal.",
+   "anchor": "LOWER_BACK",
+   "check": {
+    "kind": "SEGMENT_FROM_VERTICAL",
+    "at": 0.6,
+    "a": "PELVIS",
+    "b": "SHOULDER",
+    "min": 0,
+    "max": 15
+   }
+  },
+  {
+   "id": "cue-neck",
+   "topic": "GAZE",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "Nuque neutre",
+   "detailFr": "La tête suit le mouvement, sans se lover en arrière.",
+   "whyFr": "Une nuque qui part en arrière annule la création d'espace entre les omoplates.",
+   "anchor": "CHIN"
+  },
+  {
+   "id": "cue-arm",
+   "topic": "SHOULDERS",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "Épaules basses",
+   "detailFr": "Les épaules ne se lèvent pas vers les oreilles.",
+   "whyFr": "Des épaules haussées indicates une charge trop élevée.",
+   "anchor": "SHOULDER"
+  },
+  {
+   "id": "cue-feet",
+   "topic": "FEET",
+   "stages": [
+    "SETUP"
+   ],
+   "shortFr": "Pieds à une longueur de bras",
+   "detailFr": "Les pieds sont à une longueur de bras du mur, le bassin ne s'en éloigne pas.",
+   "whyFr": "Reculer les pieds du mur fait perdre l'adhérence des mains.",
+   "anchor": "FOOT"
+  },
+  {
+   "id": "cue-hand",
+   "topic": "HANDS",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "Mains qui glissent à plat",
+   "detailFr": "Les mains restent en contact avec le mur pendant toute la montée.",
+   "whyFr": "Des mains qui décollent font travailler le haut du dos en charge.",
+   "anchor": "HAND"
+  },
+  {
+   "id": "cue-pelvis",
+   "topic": "PELVIS",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "Bassin contre le mur",
+   "detailFr": "Le bassin reste proche du mur, il ne s'éloigne pas en arrière.",
+   "whyFr": "Un bassin qui recule permet d'atteindre le haut en arrondissant le dos.",
+   "anchor": "PELVIS"
+  },
+  {
+   "id": "cue-path",
+   "topic": "TRAJECTORY",
+   "stages": [
+    "CONCENTRIC"
+   ],
+   "shortFr": "Les mains montent en ligne droite",
+   "detailFr": "Les mains montent verticalement le long du mur, sans arc vers l'extérieur.",
+   "whyFr": "Un arc vers l'extérieur met le trapèze en tension.",
+   "anchor": "HAND"
+  },
+  {
+   "id": "cue-range",
+   "topic": "AMPLITUDE",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "Descente contrôlée",
+   "detailFr": "Les mains redescendent aussi lentement qu'elles sont montées.",
+   "whyFr": "Une descente rapide annule le travail des muscles fins du dos.",
+   "anchor": "HAND",
+   "check": {
+    "kind": "HEIGHT_ABOVE",
+    "at": 0.6,
+    "a": "WRIST",
+    "b": "FLOOR",
+    "min": 700,
+    "max": 1700
+   }
+  },
+  {
+   "id": "ws-gaze",
+   "topic": "GAZE",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "Regard stable",
+   "detailFr": "Le regard reste devant, loin du sol.",
+   "whyFr": "Lever le menton tend la nuque.",
+   "anchor": "EYES"
+  },
+  {
+   "id": "ws-breathing",
+   "topic": "BREATHING",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "Respirer",
+   "detailFr": "Inspire et souffle sans bloquer.",
+   "whyFr": "Pas d'apnée pendant l'effort.",
+   "anchor": "ABDOMEN"
+  },
+  {
+   "id": "ws-bracing",
+   "topic": "BRACING",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "Ventre gainé",
+   "detailFr": "Le ventre reste serré pendant la répétition.",
+   "whyFr": "Le gainage tient le tronc.",
+   "anchor": "ABDOMEN"
+  },
+  {
+   "id": "ws-shoulders",
+   "topic": "SHOULDERS",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "Épaules basses",
+   "detailFr": "Les épaules restent loin des oreilles.",
+   "whyFr": "Des épaules haussées enlèvent de la place aux bras.",
+   "anchor": "SHOULDER"
+  },
+  {
+   "id": "ws-scapulae",
+   "topic": "SCAPULAE",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "Omoplates stables",
+   "detailFr": "Les omoplates ne s'ouvrent pas vers le plafond.",
+   "whyFr": "Le scapula qui part creuse le haut du dos.",
+   "anchor": "SCAPULA"
+  },
+  {
+   "id": "ws-wrists",
+   "topic": "WRISTS",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "Poignets dans l'axe",
+   "detailFr": "Les poignets restent droits, dans l'axe des avant-bras.",
+   "whyFr": "Un poignet cassé fatigue la main.",
+   "anchor": "WRIST"
+  },
+  {
+   "id": "ws-elbows",
+   "topic": "ELBOWS",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "Coudes guidés",
+   "detailFr": "Les coudes suivent la trajectoire prévue, sans écart excessif.",
+   "whyFr": "Protège l'articulation.",
+   "anchor": "ELBOW"
+  },
+  {
+   "id": "ws-amplitude",
+   "topic": "AMPLITUDE",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "Amplitude constante",
+   "detailFr": "La même amplitude à chaque répétition.",
+   "whyFr": "Rend les séances comparables.",
+   "anchor": "KNEE"
+  },
+  {
+   "id": "ws-rhythm",
+   "topic": "RHYTHM",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "Tempo régulier",
+   "detailFr": "Descente et remontée de même durée, sans à-coup.",
+   "whyFr": "Un tempo propre garde la tension.",
+   "anchor": "KNEE"
+  },
+  {
+   "id": "ws-tempo",
+   "topic": "TEMPO",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "Tempo d'apprentissage",
+   "detailFr": "Repère d'apprentissage : quand la séance prescrit un tempo, c'est lui qui s'applique.",
+   "whyFr": "La séance prime.",
+   "anchor": "KNEE"
+  },
+  {
+   "id": "ws-eccentric",
+   "topic": "ECCENTRIC",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "Phase descendante contrôlée",
+   "detailFr": "La descente est maîtrisée, on ne laisse rien tomber.",
+   "whyFr": "La phase descendante compte autant que la remontée.",
+   "anchor": "KNEE"
+  },
+  {
+   "id": "ws-concentric",
+   "topic": "CONCENTRIC",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "Remontée franche",
+   "detailFr": "La remontée se fait sans rebondir ni compenser.",
+   "whyFr": "Finition propre.",
+   "anchor": "KNEE"
+  },
+  {
+   "id": "ws-lockout",
+   "topic": "LOCKOUT",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "Fin de répétition propre",
+   "detailFr": "La position de fin est tenue une seconde, sans secousse.",
+   "whyFr": "Le verrouillage protège l'articulation.",
+   "anchor": "KNEE"
+  },
+  {
+   "id": "ws-pause",
+   "topic": "PAUSE",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "Pas de rebond",
+   "detailFr": "On ne rebondit pas en fin de répétition.",
+   "whyFr": "Le rebond enlève du travail.",
+   "anchor": "KNEE"
+  },
+  {
+   "id": "ws-corrections",
+   "topic": "CORRECTIONS",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "Corriger avant de continuer",
+   "detailFr": "Si la posture part, tu arrêtes la répétition et tu reprends.",
+   "whyFr": "Continuer sur une position cassée n'apprend rien.",
+   "anchor": "KNEE"
+  },
+  {
+   "id": "ws-stop_signal",
+   "topic": "STOP_SIGNAL",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "Arrêt si douleur",
+   "detailFr": "Tu arrêtes la série si une douleur vive apparaît.",
+   "whyFr": "Forcer sur une douleur vive peut aggraver une lésion.",
+   "anchor": "KNEE"
+  }
+ ],
+ "phases": [
+  {
+   "id": "ph-setup",
+   "stage": "SETUP",
+   "labelFr": "Installation",
+   "cueFr": "Dos au mur, coudes à 90°, mains au mur."
+  },
+  {
+   "id": "ph-start",
+   "stage": "START",
+   "labelFr": "Départ",
+   "cueFr": "Bras bas, coudes à hauteur d'épaules."
+  },
+  {
+   "id": "ph-up",
+   "stage": "CONCENTRIC",
+   "labelFr": "Montée",
+   "cueFr": "Les mains remontent le long du mur, coudes fixes.",
+   "rigAt": 0.45,
+   "breathing": "INHALE",
+   "durationHintFr": "≈ 2 s"
+  },
+  {
+   "id": "ph-top",
+   "stage": "BOTTOM",
+   "labelFr": "Haut",
+   "cueFr": "Les bras sont presque tendus le long du mur.",
+   "rigAt": 0.75,
+   "breathing": "FREE",
+   "durationHintFr": "0 à 1 s"
+  },
+  {
+   "id": "ph-down",
+   "stage": "ECCENTRIC",
+   "labelFr": "Descente",
+   "cueFr": "Les mains redescendent lentement.",
+   "rigAt": 0.25,
+   "breathing": "EXHALE",
+   "durationHintFr": "≈ 2 s"
+  },
+  {
+   "id": "ph-lock",
+   "stage": "LOCKOUT",
+   "labelFr": "Retour",
+   "cueFr": "Bras bas, épaules basses, dos neutre.",
+   "rigAt": 0.0,
+   "breathing": "FREE"
+  },
+  {
+   "id": "ph-end",
+   "stage": "RACK",
+   "labelFr": "Fin",
+   "cueFr": "Tu t'écartes du mur, tu souffles."
+  }
+ ],
+ "tempo": {
+  "eccentricS": [
+   2.0,
+   3.0
+  ],
+  "bottomPauseS": [
+   0.0,
+   1.0
+  ],
+  "concentricFr": "Montée contrôlée",
+  "topPauseS": [
+   0.0,
+   0.0
+  ],
+  "noteFr": "Repère d'apprentissage. Quand la séance prescrit un tempo, c'est lui qui s'applique."
+ },
+ "errors": [
+  {
+   "id": "err-lumbar",
+   "titleFr": "Bas du dos creusé",
+   "region": "LOWER_BACK",
+   "stages": [
+    "ALL"
+   ],
+   "seeFr": "Le ventre et le bas du dos s'archent pour atteindre le haut.",
+   "riskFr": "C'est une extension lombaire, pas un glissement d'épaules.",
+   "fixFr": "Rapproche les pieds du mur, garde le buste droit.",
+   "severity": "CORRECT",
+   "fault": "TORSO_COLLAPSE"
+  },
+  {
+   "id": "err-shrug",
+   "titleFr": "Épaules qui haussent",
+   "region": "SHOULDER",
+   "stages": [
+    "ALL"
+   ],
+   "seeFr": "Les épaules montent vers les oreilles pendant la montée.",
+   "riskFr": "Le trapèze prend le relais et l'omoplate ne glisse plus.",
+   "fixFr": "Coudes fixes, épaules basses.",
+   "severity": "CORRECT",
+   "fault": "HEAD_LIFTED"
+  },
+  {
+   "id": "err-neck",
+   "titleFr": "Tête qui part en arrière",
+   "region": "HEAD",
+   "stages": [
+    "ALL"
+   ],
+   "seeFr": "La nuque s'étire vers le plafond.",
+   "riskFr": "La tête tire sur la colonne et annule le mouvement des omoplates.",
+   "fixFr": "Regard devant, menton rentré.",
+   "severity": "CORRECT",
+   "fault": "HEAD_FORWARD_CHIN"
+  },
+  {
+   "id": "err-pain",
+   "titleFr": "Douleur vive",
+   "region": "SHOULDER",
+   "stages": [
+    "ALL"
+   ],
+   "seeFr": "Douleur nette à l'épaule, au cou ou au poignet.",
+   "riskFr": "Forcer sur une douleur vive peut aggraver une lésion.",
+   "fixFr": "Arrête la série. Consulter si la douleur persiste.",
+   "severity": "STOP"
+  }
+ ],
+ "sensations": {
+  "expectedFr": [
+   "Omoplates.",
+   "Épaules.",
+   "Dos."
+  ],
+  "mustNotHurtFr": [
+   "Épaule.",
+   "Cou.",
+   "Poignet."
+  ]
+ },
+ "muscleRolesFr": {
+  "muscle:serratus_anterior": "Moteur principal : serratus anterior.",
+  "muscle:trapezius_lower": "Moteur principal : trapezius lower.",
+  "muscle:trapezius_middle": "Aident le mouvement : trapezius middle.",
+  "muscle:rotator_cuff": "Aident le mouvement : rotator cuff.",
+  "muscle:deltoid_anterior": "Aident le mouvement : deltoid anterior."
+ },
+ "joints": [
+  {
+   "code": "shoulder",
+   "labelFr": "Épaule",
+   "attentionFr": "Basse, l'omoplate glisse.",
+   "anchor": "SHOULDER"
+  },
+  {
+   "code": "scapulothoracic",
+   "labelFr": "Omoplates",
+   "attentionFr": "Se décollent du mur.",
+   "anchor": "SCAPULA"
+  },
+  {
+   "code": "thoracic_spine",
+   "labelFr": "Haut du dos",
+   "attentionFr": "S'ouvre en respirant.",
+   "anchor": "UPPER_BACK"
+  }
+ ],
+ "safety": {
+  "setupFr": [
+   "Un mur dégagé sur au moins deux mètres de haut.",
+   "Des pieds à une longueur de bras du mur."
+  ],
+  "aloneFr": [
+   "Personne ne te pousse contre le mur : l'amplitude se trouve dans tes bras."
+  ],
+  "failureFr": [
+   "Tu redescends les bras, tu t'écartes du mur, tu souffles."
+  ]
+ },
+ "variants": [
+  {
+   "kind": "EASIER",
+   "nameFr": "Glissement à une main",
+   "whyFr": "Une main à la fois, l'autre bras aide. Hors catalogue de l'application.",
+   "catalogId": null
+  },
+  {
+   "kind": "BODYWEIGHT",
+   "nameFr": "Mobilité de chat-vache",
+   "whyFr": "Le même travail du dos, sans mur.",
+   "catalogId": "cat_cow"
+  },
+  {
+   "kind": "ALTERNATIVE",
+   "nameFr": "Élévation latérale",
+   "whyFr": "Le même travail des épaules.",
+   "catalogId": "lateral_raise"
+  }
+ ],
+ "notApplicable": {
+  "EQUIPMENT_VARIANTS": "Pas de machine : un mur suffit."
+ }
+}
