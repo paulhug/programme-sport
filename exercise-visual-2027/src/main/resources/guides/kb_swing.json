@@ -1,0 +1,549 @@
+{
+ "schema": 1,
+ "exerciseId": "kb_swing",
+ "nameFr": "Balancement de kettlebell",
+ "summaryFr": "Balancement de kettlebell : la charge est tenue à deux mains devant le corps, on incline le buste depuis les hanches en rapprochant la charge des cuisses, puis on redresse les hanches rapidement pour faire flotter la charge jusqu'à hauteur de poitrine.",
+ "levelFr": "Intermédiaire",
+ "equipmentFr": [
+  "Une kettlebell",
+  "Espace dégagé devant",
+  "Poids du corps — aucun lest inventé"
+ ],
+ "provenance": {
+  "kind": "SYNTHESIS_UNREVIEWED",
+  "noteFr": "Synthèse Programme Sport de repères d'entraînement usuels, non relue par un professionnel. La prescription de la séance (répétitions, tempo, repos, réserve) prime."
+ },
+ "setup": [
+  {
+   "id": "setup-hold",
+   "topic": "GRIP",
+   "stages": [
+    "SETUP"
+   ],
+   "shortFr": "Prise à deux mains",
+   "detailFr": "Les deux mains tiennent la poignée, la charge est devant les cuisses.",
+   "whyFr": "Une prise à une main déporte la charge et force le dos.",
+   "anchor": "HAND"
+  },
+  {
+   "id": "setup-stance",
+   "topic": "FEET",
+   "stages": [
+    "SETUP"
+   ],
+   "shortFr": "Pieds à largeur d'épaules",
+   "detailFr": "Pieds écartés de la largeur d'épaules, les orteils légèrement ouverts.",
+   "whyFr": "Des pieds trop serrés font heurter la charge contre les jambes.",
+   "anchor": "FOOT",
+   "check": {
+    "kind": "HEIGHT_ABOVE",
+    "at": 0.0,
+    "a": "HEEL",
+    "b": "FLOOR",
+    "min": -5,
+    "max": 25
+   }
+  },
+  {
+   "id": "setup-brace",
+   "topic": "BRACING",
+   "stages": [
+    "SETUP"
+   ],
+   "shortFr": "Ventre gainé",
+   "detailFr": "Le ventre est gainé, la respiration est courte.",
+   "whyFr": "Un ventre relâché laisse la charge partir dans le bas du dos.",
+   "anchor": "ABDOMEN"
+  },
+  {
+   "id": "setup-hand",
+   "topic": "HANDS",
+   "stages": [
+    "SETUP"
+   ],
+   "shortFr": "Deux mains sur la poignée",
+   "detailFr": "Les deux mains prennent la poignée, la charge reste devant les cuisses.",
+   "whyFr": "Une main seule déporte la charge et force le bas du dos.",
+   "anchor": "HAND"
+  },
+  {
+   "id": "setup-space",
+   "topic": "PLACEMENT",
+   "stages": [
+    "SETUP"
+   ],
+   "shortFr": "Espace devant",
+   "detailFr": "Un espace dégagé devant, la charge ne doit rien rencontrer.",
+   "whyFr": "La charge qui part devant doit avoir la place.",
+   "anchor": "CHEST"
+  }
+ ],
+ "cues": [
+  {
+   "id": "cue-back",
+   "topic": "BACK",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "Dos qui reste plat",
+   "detailFr": "Le bas du dos ne s'arrondit pas quand le buste s'incline.",
+   "whyFr": "Un dos arrondi envoie la charge dans les lombaires.",
+   "anchor": "LOWER_BACK"
+  },
+  {
+   "id": "cue-hip",
+   "topic": "PELVIS",
+   "stages": [
+    "CONCENTRIC"
+   ],
+   "shortFr": "Les hanches se redressent",
+   "detailFr": "On incline le buste, puis on redresse les hanches en poussant la charge vers l'avant.",
+   "whyFr": "C'est le coup de fessier qui fait monter la charge.",
+   "anchor": "PELVIS",
+   "check": {
+    "kind": "SEGMENT_FROM_VERTICAL",
+    "at": 0.75,
+    "a": "PELVIS",
+    "b": "SHOULDER",
+    "min": 0,
+    "max": 15
+   }
+  },
+  {
+   "id": "cue-arm",
+   "topic": "SHOULDERS",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "Bras tendus",
+   "detailFr": "Les bras restent tendus, la charge monte avec les hanches.",
+   "whyFr": "Des bras fléchis font monter la charge avec les biceps.",
+   "anchor": "ELBOW",
+   "check": {
+    "kind": "COLLINEAR",
+    "at": 0.75,
+    "a": "SHOULDER",
+    "b": "ELBOW",
+    "c": "WRIST",
+    "min": 0,
+    "max": 70
+   }
+  },
+  {
+   "id": "cue-load",
+   "topic": "TRAJECTORY",
+   "stages": [
+    "CONCENTRIC"
+   ],
+   "shortFr": "La charge reste près du corps",
+   "detailFr": "La charge descend entre les cuisses et remonte devant, jamais loin du corps.",
+   "whyFr": "Une charge qui s'éloigne du corps travaille le dos en extension.",
+   "anchor": "BAR"
+  },
+  {
+   "id": "cue-neck",
+   "topic": "GAZE",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "Regard devant",
+   "detailFr": "Le regard reste devant, la tête ne part pas en arrière.",
+   "whyFr": "Lever le menton tire sur la nuque.",
+   "anchor": "CHIN"
+  },
+  {
+   "id": "cue-shoulder",
+   "topic": "SHOULDERS",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "Épaules basses",
+   "detailFr": "Les épaules ne haussent pas, la montée vient des hanches.",
+   "whyFr": "Des épaules haussées bloquent le passage de la charge.",
+   "anchor": "SHOULDER"
+  },
+  {
+   "id": "kb-gaze",
+   "topic": "GAZE",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "Regard stable",
+   "detailFr": "Le regard reste devant, loin du sol.",
+   "whyFr": "Lever le menton tend la nuque.",
+   "anchor": "EYES"
+  },
+  {
+   "id": "kb-breathing",
+   "topic": "BREATHING",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "Respirer",
+   "detailFr": "Inspire et souffle sans bloquer.",
+   "whyFr": "Pas d'apnée pendant l'effort.",
+   "anchor": "ABDOMEN"
+  },
+  {
+   "id": "kb-bracing",
+   "topic": "BRACING",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "Ventre gainé",
+   "detailFr": "Le ventre reste serré pendant la répétition.",
+   "whyFr": "Le gainage tient le tronc.",
+   "anchor": "ABDOMEN"
+  },
+  {
+   "id": "kb-shoulders",
+   "topic": "SHOULDERS",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "Épaules basses",
+   "detailFr": "Les épaules restent loin des oreilles.",
+   "whyFr": "Des épaules haussées enlèvent de la place aux bras.",
+   "anchor": "SHOULDER"
+  },
+  {
+   "id": "kb-scapulae",
+   "topic": "SCAPULAE",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "Omoplates stables",
+   "detailFr": "Les omoplates ne s'ouvrent pas vers le plafond.",
+   "whyFr": "Le scapula qui part creuse le haut du dos.",
+   "anchor": "SCAPULA"
+  },
+  {
+   "id": "kb-wrists",
+   "topic": "WRISTS",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "Poignets dans l'axe",
+   "detailFr": "Les poignets restent droits, dans l'axe des avant-bras.",
+   "whyFr": "Un poignet cassé fatigue la main.",
+   "anchor": "WRIST"
+  },
+  {
+   "id": "kb-elbows",
+   "topic": "ELBOWS",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "Coudes guidés",
+   "detailFr": "Les coudes suivent la trajectoire prévue, sans écart excessif.",
+   "whyFr": "Protège l'articulation.",
+   "anchor": "ELBOW"
+  },
+  {
+   "id": "kb-amplitude",
+   "topic": "AMPLITUDE",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "Amplitude constante",
+   "detailFr": "La même amplitude à chaque répétition.",
+   "whyFr": "Rend les séances comparables.",
+   "anchor": "KNEE"
+  },
+  {
+   "id": "kb-rhythm",
+   "topic": "RHYTHM",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "Tempo régulier",
+   "detailFr": "Descente et remontée de même durée, sans à-coup.",
+   "whyFr": "Un tempo propre garde la tension.",
+   "anchor": "KNEE"
+  },
+  {
+   "id": "kb-tempo",
+   "topic": "TEMPO",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "Tempo d'apprentissage",
+   "detailFr": "Repère d'apprentissage : quand la séance prescrit un tempo, c'est lui qui s'applique.",
+   "whyFr": "La séance prime.",
+   "anchor": "KNEE"
+  },
+  {
+   "id": "kb-eccentric",
+   "topic": "ECCENTRIC",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "Phase descendante contrôlée",
+   "detailFr": "La descente est maîtrisée, on ne laisse rien tomber.",
+   "whyFr": "La phase descendante compte autant que la remontée.",
+   "anchor": "KNEE"
+  },
+  {
+   "id": "kb-concentric",
+   "topic": "CONCENTRIC",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "Remontée franche",
+   "detailFr": "La remontée se fait sans rebondir ni compenser.",
+   "whyFr": "Finition propre.",
+   "anchor": "KNEE"
+  },
+  {
+   "id": "kb-lockout",
+   "topic": "LOCKOUT",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "Fin de répétition propre",
+   "detailFr": "La position de fin est tenue une seconde, sans secousse.",
+   "whyFr": "Le verrouillage protège l'articulation.",
+   "anchor": "KNEE"
+  },
+  {
+   "id": "kb-pause",
+   "topic": "PAUSE",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "Pas de rebond",
+   "detailFr": "On ne rebondit pas en fin de répétition.",
+   "whyFr": "Le rebond enlève du travail.",
+   "anchor": "KNEE"
+  },
+  {
+   "id": "kb-corrections",
+   "topic": "CORRECTIONS",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "Corriger avant de continuer",
+   "detailFr": "Si la posture part, tu arrêtes la répétition et tu reprends.",
+   "whyFr": "Continuer sur une position cassée n'apprend rien.",
+   "anchor": "KNEE"
+  },
+  {
+   "id": "kb-stop_signal",
+   "topic": "STOP_SIGNAL",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "Arrêt si douleur",
+   "detailFr": "Tu arrêtes la série si une douleur vive apparaît.",
+   "whyFr": "Forcer sur une douleur vive peut aggraver une lésion.",
+   "anchor": "KNEE"
+  }
+ ],
+ "phases": [
+  {
+   "id": "ph-setup",
+   "stage": "SETUP",
+   "labelFr": "Installation",
+   "cueFr": "Charge à deux mains devant les cuisses, gainage."
+  },
+  {
+   "id": "ph-start",
+   "stage": "START",
+   "labelFr": "Départ",
+   "cueFr": "Buste légèrement incliné, charge basse."
+  },
+  {
+   "id": "ph-swing",
+   "stage": "CONCENTRIC",
+   "labelFr": "Balancement",
+   "cueFr": "Les hanches se redressent, la charge monte devant.",
+   "rigAt": 0.45,
+   "breathing": "EXHALE",
+   "durationHintFr": "≈ 1 s"
+  },
+  {
+   "id": "ph-top",
+   "stage": "BOTTOM",
+   "labelFr": "Haut",
+   "cueFr": "La charge est à hauteur de poitrine, bras tendus.",
+   "rigAt": 0.75,
+   "breathing": "FREE",
+   "durationHintFr": "0 à 1 s"
+  },
+  {
+   "id": "ph-down",
+   "stage": "ECCENTRIC",
+   "labelFr": "Retour",
+   "cueFr": "On incline le buste, la charge redescend entre les cuisses.",
+   "rigAt": 0.25,
+   "breathing": "INHALE",
+   "durationHintFr": "≈ 1 s"
+  },
+  {
+   "id": "ph-lock",
+   "stage": "LOCKOUT",
+   "labelFr": "Bas",
+   "cueFr": "Charge basse, contrôle retrouvé.",
+   "rigAt": 0.0,
+   "breathing": "FREE"
+  },
+  {
+   "id": "ph-end",
+   "stage": "RACK",
+   "labelFr": "Fin",
+   "cueFr": "Tu poses la charge devant toi, tu souffles."
+  }
+ ],
+ "tempo": {
+  "eccentricS": [
+   1.0,
+   2.0
+  ],
+  "bottomPauseS": [
+   0.0,
+   0.0
+  ],
+  "concentricFr": "Balancement explosif",
+  "topPauseS": [
+   0.0,
+   0.0
+  ],
+  "noteFr": "Repère d'apprentissage : le mouvement part des hanches, pas des bras."
+ },
+ "errors": [
+  {
+   "id": "err-back",
+   "titleFr": "Dos qui s'arrondit",
+   "region": "LOWER_BACK",
+   "stages": [
+    "ALL"
+   ],
+   "seeFr": "Le buste s'arrondit au lieu de s'incliner depuis les hanches.",
+   "riskFr": "La charge part dans le bas du dos au lieu des fessiers.",
+   "fixFr": "Incline depuis les hanches, dos plat.",
+   "severity": "CORRECT",
+   "fault": "ROUNDED_BACK"
+  },
+  {
+   "id": "err-arms",
+   "titleFr": "Bras qui se plient",
+   "region": "ELBOW",
+   "stages": [
+    "ALL"
+   ],
+   "seeFr": "Les coudes plient pour Monteiro la charge.",
+   "riskFr": "La montée se fait alors avec les biceps et pas avec les hanches.",
+   "fixFr": "Garde les bras tendus.",
+   "severity": "CORRECT"
+  },
+  {
+   "id": "err-high",
+   "titleFr": "Charge lancée trop haut",
+   "region": "SHOULDER",
+   "stages": [
+    "ALL"
+   ],
+   "seeFr": "La charge dépasse la hauteur de poitrine.",
+   "riskFr": "Au-dessus, le passage devient impossible à contrôler.",
+   "fixFr": "Arrête la charge à hauteur de poitrine.",
+   "severity": "CORRECT",
+   "fault": "BAR_TOO_HIGH"
+  },
+  {
+   "id": "err-pain",
+   "titleFr": "Douleur vive",
+   "region": "LOWER_BACK",
+   "stages": [
+    "ALL"
+   ],
+   "seeFr": "Douleur nette au bas du dos, aux épaules ou aux poignets.",
+   "riskFr": "Forcer sur une douleur vive peut aggraver une lésion.",
+   "fixFr": "Arrête la série. Consulter si la douleur persiste.",
+   "severity": "STOP"
+  }
+ ],
+ "sensations": {
+  "expectedFr": [
+   "Fessiers.",
+   "Charge fluide.",
+   "Dos qui tient."
+  ],
+  "mustNotHurtFr": [
+   "Bas du dos.",
+   "Épaule.",
+   "Poignet."
+  ]
+ },
+ "muscleRolesFr": {
+  "muscle:gluteus_maximus": "Moteur principal : gluteus maximus.",
+  "muscle:hamstrings": "Moteur principal : hamstrings.",
+  "muscle:erector_spinae": "Aident le mouvement : erector spinae.",
+  "muscle:adductors": "Aident le mouvement : adductors.",
+  "muscle:deltoid_anterior": "Aident le mouvement : deltoid anterior.",
+  "muscle:rectus_abdominis": "Stabilise : rectus abdominis.",
+  "muscle:transversus_abdominis": "Stabilise : transversus abdominis.",
+  "muscle:forearm_flexors": "Stabilise : forearm flexors.",
+  "muscle:latissimus_dorsi": "Stabilise : latissimus dorsi."
+ },
+ "joints": [
+  {
+   "code": "hip",
+   "labelFr": "Hanche",
+   "attentionFr": "S'incline puis se redresse.",
+   "anchor": "PELVIS"
+  },
+  {
+   "code": "lumbar_spine",
+   "labelFr": "Bas du dos",
+   "attentionFr": "Plat pendant toute laSwing.",
+   "anchor": "LOWER_BACK"
+  },
+  {
+   "code": "shoulder",
+   "labelFr": "Épaule",
+   "attentionFr": "Basse, bras tendus.",
+   "anchor": "SHOULDER"
+  },
+  {
+   "code": "wrist",
+   "labelFr": "Poignet",
+   "attentionFr": "Neutre sur la poignée.",
+   "anchor": "WRIST"
+  }
+ ],
+ "safety": {
+  "setupFr": [
+   "Une kettlebell, poids selon la prescription.",
+   "Espace dégagé devant, rien à portée de la charge."
+  ],
+  "aloneFr": [
+   "Personne ne te passe la charge : tu la poses et tu la reprends toi-même."
+  ],
+  "failureFr": [
+   "Tu inclines le buste, tu laisses la charge revenir entre tes cuisses, tu souffles."
+  ]
+ },
+ "variants": [
+  {
+   "kind": "EASIER",
+   "nameFr": "Balancement à une main",
+   "whyFr": "Charge divisée, amplitude plus facile. Hors catalogue de l'application.",
+   "catalogId": null
+  },
+  {
+   "kind": "BODYWEIGHT",
+   "nameFr": "Charnière de hanche",
+   "whyFr": "La charnière sans charge, à l'entrée de l'exercice.",
+   "catalogId": "hip_hinge"
+  },
+  {
+   "kind": "ALTERNATIVE",
+   "nameFr": "Soulevé de terre roumain",
+   "whyFr": "La même flexion de hanche, avec une barre.",
+   "catalogId": "bar_rdl"
+  }
+ ],
+ "notApplicable": {
+  "EQUIPMENT_VARIANTS": "Pas de machine : une kettlebell suffit."
+ }
+}
