@@ -831,7 +831,7 @@ D58_FIX = {'files': {'app-ui/src/androidTest/kotlin/com/programmesport/adaptive/
            'app-ui/src/samsung/kotlin/com/programmesport/adaptive/SamsungManualChoice.kt': {'mode': '100644',
                                                                                             'sha256': '4ad5b7268b1785424a21c2a0891ada7cb42db102a23c8d2d51eabdf2724f7d66'},
            'app-ui/src/samsung/kotlin/com/programmesport/adaptive/SamsungManualImportWork.kt': {'mode': '100644',
-                                                                                                'sha256': '14a6cba84a4416eba8e7c4d3fc81a4600d9773b0db0bfe057cec6136edd08ebc'},
+                                                                                                'sha256': '09a195d4a23dcfbbbdad271d6eb06b313a29dd7913f87c55ac7d954d4273ee21'},
            'app-ui/src/samsungAndroidTest/kotlin/com/programmesport/adaptive/NativeSamsungUpgradeUiTest.kt': {'mode': '100644',
                                                                                                               'sha256': 'a15be618650ca77b5d37df5d9cd56aee5fafde638401031c8331503cf61cd43d'},
            'app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/Health2027JourneyTest.kt': {'mode': '100644',
@@ -895,7 +895,7 @@ D58_FIX = {'files': {'app-ui/src/androidTest/kotlin/com/programmesport/adaptive/
            'app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/SamsungNavigationJourneyTest.kt': {'mode': '100644',
                                                                                                          'sha256': '28c6b304f499374f881b3fd1b11d6106df74c303c26dbd5d5b012f715a5f7cb3'},
            'app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/SamsungPendingImportTest.kt': {'mode': '100644',
-                                                                                                     'sha256': '465d2da5d4e316691e2d45a1ebfed8ec818a8b55d016275dee1438ad4081f2c9'},
+                                                                                                     'sha256': '0f17e9616e33ae95d714b592ad3b0a896de41b147f358179be63465d0c447210'},
            'app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/SamsungTestHealthConnectDailyTotalsTest.kt': {'mode': '100644',
                                                                                                                     'sha256': '15ebcf49bbfa40d005fea07a2200000d123ce37c0c5f589e8e06846e673b25e9'},
            'app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/SamsungUpgradeJourneyTest.kt': {'mode': '100644',
@@ -1382,7 +1382,7 @@ D58_FIX = {'files': {'app-ui/src/androidTest/kotlin/com/programmesport/adaptive/
                                              'sha256': 'cce03fa5dc197304df1b2fd73973081f13f54595632302df245551277ecd58fc'},
            'tools/test_pedagogy_packaging_reserve.py': {'mode': '100644',
                                                         'sha256': '157a810fa89c759091f80de84d6f79d53cb5875d4e1f9afc7c934da3fce408b9'}},
- 'source': '8b08b2f50688a3449b3bbfbbe2383654337a7e98'}
+ 'source': 'e57e4c98aaa338c118f7ea7d5edba8d3bd23eb3d'}
 D57_CAPTURE_PATHS = frozenset({
     'docs/evidence/d57-readable/synthetic-jvm-d57-current-light.png',
     'docs/evidence/d57-readable/synthetic-jvm-d57-current-dark.png',
