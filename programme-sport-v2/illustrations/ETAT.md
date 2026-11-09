@@ -208,3 +208,69 @@ Cinq exercices **livrés** : `bird_dog` (reprise du lot 4), `db_lunge` (reprise 
 - La phase de reference est declaree par les `Phase` de la motion ; la conversion
   phase → temps doit faire le cycle complet (0 → sommet a 0,7 → retour a 1), sinon la planche
   montre l'exercice a moitie.
+
+## Lot 7 (L-CL-52) — état au 2026-11-09
+
+Cinq exercices **livrés** : `ankle`, `breathing`, `wall_slide`, `leg_swing`, `cat_cow`.
+Suite complète : **OK (123 tests)**.
+
+| Exercice | Cinématique 2D / 3D | Vignette |
+|---|---|---|
+| `ankle` | `Lcl52GuideMotions.Ankle` / `rig3d.Lcl52Motions3D.Ankle3D` | 0,75 « Limite » |
+| `breathing` | `Lcl52GuideMotions.Breathing` / `rig3d.Lcl52Motions3D.Breathing3D` | 0,45 « Inspiration » |
+| `wall_slide` | `Lcl52GuideMotions.WallSlide` / `rig3d.Lcl52Motions3D.WallSlide3D` | 0,75 « Haut » |
+| `leg_swing` | `Lcl52GuideMotions.LegSwing` / `rig3d.Lcl52Motions3D.LegSwing3D` | 0,75 « Retour » |
+| `cat_cow` | `Lcl52GuideMotions.CatCow` / `rig3d.Lcl52Motions3D.CatCow3D` | 0,3 « Arrondi » |
+
+### Ce que le lot a corrigé
+
+- **`wall_slide` — le dos au mur** (`QUESTIONS.md` § 16). Le premier rendu montrait la personne
+  **face** au mur, alors que le catalogue et la source ACE demandent le dos contre le mur. Le
+  personnage regarde maintenant à droite, son dos est contre le panneau dessiné derrière lui, et
+  les avant-bras montent le long du mur.
+- **`hip90` — sorti du lot** (`QUESTIONS.md` § 15). Le catalogue décrit des « rotations de hanche
+  assises » : le geste est dans le plan frontal, illisible de profil. Il est remplacé par
+  `leg_swing`, dont la description correspond exactement au mouvement dessiné.
+
+## Lot 8 (L-CL-53) — état au 2026-11-09
+
+Cinq exercices **livrés** : `hip_stretch`, `dead_bug`, `bridge`, `sit_stand`, `kb_swing`.
+Suite complète : **OK (123 tests)**.
+
+| Exercice | Cinématique 2D / 3D | Vignette |
+|---|---|---|
+| `hip_stretch` | `Lcl53GuideMotions.HipStretch` / `rig3d.Lcl53Motions3D.HipStretch3D` | 0,75 « Maintien » |
+| `dead_bug` | `Lcl53GuideMotions.DeadBug` / `rig3d.Lcl53Motions3D.DeadBug3D` | 0,75 « Étendu » |
+| `bridge` | `Lcl53GuideMotions.Bridge` / `rig3d.Lcl53Motions3D.Bridge3D` | 0,75 « Haut » |
+| `sit_stand` | `Lcl53GuideMotions.SitStand` / `rig3d.Lcl53Motions3D.SitStand3D` | 0,75 « Debout » |
+| `kb_swing` | `Lcl53GuideMotions.KbSwing` / `rig3d.Lcl53Motions3D.KbSwing3D` | 0,75 « Haut » |
+
+### Ce que le lot a corrigé
+
+- **`thoracic` et `chest_press` — sortis du lot** (`QUESTIONS.md` § 15). `thoracic` est une rotation
+  **couchée sur le côté** (plan transverse, illisible de profil) et `chest_press` est un développé
+  **à la machine** au catalogue — pas un développé couché, qui est l'exercice `bench` (déjà admis).
+  Ils sont remplacés par `sit_stand` et `kb_swing`.
+- **Les postures allongées (`dead_bug`, `bridge`) sont refaites** selon la convention du développé
+  couché admis : allongé sur le dos, tronc à 180°, tête à gauche, pieds à droite du bassin,
+  ventral vers le plafond. Le premier brouillon avait la tête du mauvais côté du tronc (angle
+  tronc–cuisse à -178°) : la géométrie est refaite et le pôle de genou 3D est repris du profil
+  (sinon le genou sort du plan et la flexion dorsale de cheville est faussée).
+
+### Ce que le lot confirme sur le moteur
+
+- `pick()` retient le score **maximal** : pour un genou qui doit rester **au-dessus** du bassin
+  (allongé sur le dos), le score est `-y`, pas `y`.
+- L'angle de cheville 3D dépend du **pôle de genou** : le pôle par défaut (direction du pied,
+  décalée en profondeur) sort le genou du plan et fausse la flexion dorsale. `kneeFromProfile`
+  le ramène dans le plan.
+- Les consignes mesurables sont en **millimètres** (`HEIGHT_ABOVE`, `COLLINEAR`) ou en **degrés**
+  (`SEGMENT_FROM_VERTICAL`) : les bornes des guides se calibrent sur ces valeurs, mesurées sur le
+  rendu réel et non sur l'intention.
+
+## Suite de tests
+
+```
+$ ONLY=exercise-visual-2027 tools/v2/harness.sh test
+OK (163 tests)
+```

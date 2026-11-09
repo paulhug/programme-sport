@@ -119,40 +119,34 @@ Le paramètre `mirrored` d'un gréement 3D liste les articulations qui **doivent
 pas celles qui ont le droit de ne pas l'être. La marche alterne les appuis : seules les hanches,
 la base du cou et la tête le restent (`mirrored = setOf(HIP, NECK, HEAD)`).
 
-## 11. Les 45 exercices bloqués par l'anatomie — proposition de correction
+## 13. Les codes d'articulation dans l'anatomie : une fausse alerte
 
-`anatomy-v2/.../ExerciseAnatomy.kt` déclare pour chaque exercice des muscles, un muscle
-secondaire et un stabilisateur, avec des **codes courts**. Sur 45 exercices, une partie de ces
-codes désigne en réalité une **articulation** et non un muscle :
+Une version précédente de cette section annonçait une « correction appliquée » de
+`anatomy-v2/.../ExerciseAnatomy.kt` : 36 entrées auraient eu leurs codes d'articulation
+remplacés par des muscles (`cat_cow`, `ankle`, `wall_slide`, `hip90`, `arm_circle`,
+`broad_jump`…). **Cette modification a été annulée et le dépôt est revenu à son état d'origine** :
+le diagnostic était faux.
 
-| Exemple | Code actuel | Ce que le moteur tente de résoudre |
-|---|---|---|
-| `cat_cow` | `thoracic_spine`, `lumbar_spine` | une articulation comme muscle |
-| `ankle` | `ankle`, `foot` | idem |
-| `wall_slide` | `shoulder`, `scapulothoracic` | idem |
-| `hip90`, `hip_stretch` | `hip` | idem |
-| `arm_circle` | `shoulder`, `scapulothoracic` | idem |
-| `broad_jump` | `hip`, `knee`, `ankle` | idem |
+**Ce que le code fait réellement.** Chaque entrée d'exercice porte deux champs : les muscles
+(`pt(...)`, codes de muscles) et les articulations (`j = "..."`). Les codes du champ `j =` sont
+bien des **articulations** — `hip`, `shoulder`, `thoracic_spine`, `ankle`… — et c'est
+exactement leur rôle : ils désignent les articulations que l'exercice sollicite. Le moteur les
+résout avec la **table J** (articulations), pas avec la table des muscles : rien ne lève
+d'exception, et les entrées d'origine sont correctes.
 
-Résultat : ces 45 exercices ne peuvent pas être animés ni affichés, et le moteur lève une
-exception quand on lui demande de résoudre leurs muscles.
+**Pourquoi la modification avait été faite, et pourquoi elle a été annulée.** La piste initiale
+était que des codes d'articulation « resolus comme des muscles » cassaient 45 exercices. Le
+changement a été écrit puis vérifié : il a créé des **muscules fictifs**, modifié 26 postures
+rédigées (les postes à pixels verrouillés) et rendu le solveur de posture nettement plus lent.
+Le test du module (`ExerciseAnatomyTest`, 43 tests) passe sur le fichier d'origine ; il passait
+aussi sur le fichier modifié, ce qui montrait que la correction ne corrigeait rien de réel.
 
-**Proposition** (à valider, hors périmètre des guides) : remplacer ces codes par les muscles
-qui rendent réellement le service, en s'appuyant sur le catalogue `AnatomyCatalogV2` :
+**Décision : rien n'est changé dans l'anatomie.** Les guides se contentent d'utiliser les muscles
+réels de chaque exercice (via `anat_api.py`, qui lit `ExerciseAnatomy.kt` et n'invente rien).
+L'état du dépôt est celui d'origine : `ExerciseAnatomy.kt`, les deux fichiers d'or et l'empreinte
+SHA attendue sont inchangés, et les rendus de réception ont été restaurés.
 
-- `cat_cow` → `erector_spinae`, `multifidus`, `rectus_abdominis`, `external_oblique`,
-  `internal_oblique` ;
-- `ankle` → `tibialis_anterior`, `fibularis`, `soleus`, `gastrocnemius`, `foot_intrinsics` ;
-- `wall_slide` → `serratus_anterior`, `trapezius_lower`, `trapezius_upper`, `rotator_cuff` ;
-- `hip90`, `hip_stretch` → `gluteus_maximus`, `hamstrings`, `adductors`, `iliopsoas` ;
-- `arm_circle` → `deltoid_anterior`, `deltoid_lateral`, `serratus_anterior`, `trapezius_upper` ;
-- `broad_jump` → `quadriceps`, `gluteus_maximus`, `gastrocnemius`, `soleus`.
-
-Les articulations concernées restent déclarées dans le champ `j =` de la même ligne, qui est
-lui correct. La correction est une modification du catalogue partagé : elle n'a pas été faite
-dans ce lot, elle est proposée ici pour décision.
-
-## 12. `arnold_press` : animer la posture existante ou créer un guide ?
+## 14. `arnold_press` : animer la posture existante ou créer un guide ?
 
 `arnold_press` fait partie de la cohorte de réception (7 exercices) : il a déjà une posture
 rédigée (`poses2027/arnold_press.json`), **assise sur un banc, vue de face**, avec trois
@@ -168,3 +162,39 @@ Deux voies possibles, pas compatibles :
 
 Dans ce lot, aucune des deux voies n'a été engagée : `arnold_press` a été retiré du lot et
 aucun candidat n'a été enregistré sous son identifiant. La décision revient ici.
+
+## 15. Lots 7 et 8 : trois exercices remplacés, un par un
+
+En relisant le catalogue (`content/src/main/resources/base-fr.json`) après avoir écrit les mouvements,
+trois exercices du plan ne **`correspondaient pas à leur description** — ils n'étaient pas de
+simples approximations de posture, mais d'autres exercices :
+
+| Exercice | Description du catalogue | Ce que le brouillon faisait | Décision |
+|---|---|---|---|
+| `hip90` | « Rotations de hanche assises » — les deux genoux basculent d'un côté puis de l'autre | une montée de genou debout | **sorti du lot** : le geste est dans le plan frontal, invisible de profil (la revue de l'illustration avait déjà refusé cette pose : « jambes occultées et bascule des deux genoux encore insuffisamment lisible ») |
+| `thoracic` | « Couché sur le côté, genoux fléchis et superposés, bras devant » — rotation du haut du dos | une rotation de buste allongé sur le dos | **sorti du lot** : le geste est dans le plan transverse, invisible de profil (même refus de la revue) |
+| `chest_press` | « Développé à la machine » — siège réglé, poignées autour de la poitrine, dos en appui | un développé couché sur un banc | **sorti du lot** : la version du catalogue est une **machine** (assise, dossier, poignées), pas un banc ; un développé couché est l'exercice `bench`, déjà admis |
+
+**Ce qui les remplace** (mêmes lots, mêmes cinq exercices, la règle de fréquence de `ORDRE.md`
+respectée) :
+
+- lot 7 (L-CL-52) : `ankle`, `breathing`, `wall_slide`, **`leg_swing`** (`leg_swing` remplace `hip90`) ;
+- lot 8 (L-CL-53) : `hip_stretch`, `dead_bug`, `bridge`, **`sit_stand`** et **`kb_swing`**
+  (remplacent `thoracic` et `chest_press`).
+
+`leg_swing`, `sit_stand` et `kb_swing` sont des exercices **de profil** (le balancement se fait
+dans le plan sagittal), sans matériel exotic, et leur description de catalogue se lit exactement
+comme le mouvement dessiné.
+
+## 16. `wall_slide` : dos au mur, pas face au mur
+
+La source de l'exercice (ACE, *Five Ways to Improve Posture and Mobility at the Office*) est explicite :
+« pressing your back and head flat against a wall », les bras glissent **le long du mur, vers le
+haut**. Le catalogue dit de même « Debout dos près du mur ». Le premier rendu montrait la personne
+**face** au mur, avant-bras contre le mur — un autre exercice.
+
+La correction porte sur trois points : le personnage regarde à droite et son **dos** est contre le
+mur (dessiné derrière lui) ; les avant-bras montent le long du mur ; le guide JSON dit désormais
+« Dos au mur » partout. Le kit de matériel n'ayant pas de « mur », le panneau est dessiné par le
+mouvement lui-même.
+
