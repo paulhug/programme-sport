@@ -47,8 +47,8 @@ class SamsungPendingImportTest {
             }
         } to "test"
     }
-    @Before fun setup() { db=SyntheticHealthDatabase() }
-    @After fun cleanup() { db.helper.close() }
+    @Before fun setup() { SamsungManualImportWork.drainLocalJobsForTests();db=SyntheticHealthDatabase() }
+    @After fun cleanup() { SamsungManualImportWork.drainLocalJobsForTests();db.helper.close() }
     private fun waitFor(text:String)=compose.awaitOrDump("The expected import state is visible: $text",20000) {
         compose.onAllNodesWithText(text,substring=true).fetchSemanticsNodes().isNotEmpty()
     }

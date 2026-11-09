@@ -17,6 +17,12 @@ internal object SamsungManualImportWork {
     const val TAG="samsung-manual-import"
     private val appScope=CoroutineScope(SupervisorJob()+Dispatchers.Default)
     private val localJobs=ConcurrentHashMap<String,Job>()
+    /** Test isolation: local executions share the global execution lock of SamsungDurableImport.
+     *  A job left by a previous test (on a closed database) must not hold it for the next one. */
+    internal fun drainLocalJobsForTests() {
+        runBlocking {withTimeoutOrNull(10_000) {localJobs.values.toList().forEach {it.cancelAndJoin()}}}
+        localJobs.clear()
+    }
     private fun source(context:Context,scope:CoroutineScope):SamsungReadTransport = object:SamsungReadTransport {
         private val delegate by lazy {SdkSamsungReadTransport(HealthDataService.getStore(context.applicationContext,scope))}
         override fun observed(trace:SamsungReadTrace)=delegate.observed(trace)
