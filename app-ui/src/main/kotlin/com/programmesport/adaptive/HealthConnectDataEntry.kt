@@ -50,7 +50,7 @@ internal fun healthManualStatusFr(state:HealthManualImportState):String {
         HealthManualImportPhase.SUCCEEDED -> "À jour" + (state.finishedAt?.let { raw ->
             runCatching { Instant.parse(raw).atZone(ZoneId.systemDefault()).format(DateTimeFormatter.ofPattern("d MMM · HH 'h' mm",Locale.FRENCH)) }.getOrNull()
         }?.let { " · $it" } ?: "")
-        HealthManualImportPhase.FAILED -> "$failed : lecture non terminée. Réessaie."
+        HealthManualImportPhase.FAILED -> "$failed : lecture non terminée. Réessaie."+(state.faultCode?.let { " (code : $it)" } ?: "")
         HealthManualImportPhase.CANCELLED -> "Synchronisation arrêtée."
     }
 }

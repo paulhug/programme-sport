@@ -12,13 +12,15 @@ import kotlinx.serialization.json.*
 @Serializable internal enum class HealthManualImportPhase { RUNNING, RETRYING, WAITING_FOREGROUND, SUCCEEDED, FAILED, CANCELLED }
 internal class HealthManualSchedulingFailure:Exception()
 internal enum class HealthManualAccess { AVAILABLE, FOREGROUND_ONLY, DENIED }
-internal data class HealthManualImportState(val phase:HealthManualImportPhase,val failedTypes:Set<String>,val finishedAt:String?)
+internal data class HealthManualImportState(val phase:HealthManualImportPhase,val failedTypes:Set<String>,val finishedAt:String?,
+    val faultCode:String?=null)
 
 @Serializable private data class ManualHealthTicket(val token:String,val choice:HealthConnectImportChoice,
     val phase:HealthManualImportPhase,val step:Int=0,val runId:String?=null,
     val attempts:Map<String,Int> = emptyMap(),val selected:Set<String> = emptySet(),val reserved:Boolean=false,
     val failedTypes:Set<String> = emptySet(),val finishedAt:String?=null,val retryAt:Long?=null,
-    val dailyUntil:Map<String,String> = emptyMap(),val dailyFaults:Map<String,HealthImportFault> = emptyMap()) {
+    val dailyUntil:Map<String,String> = emptyMap(),val dailyFaults:Map<String,HealthImportFault> = emptyMap(),
+    val faultCode:String?=null) {
     val active get()=phase in setOf(HealthManualImportPhase.RUNNING,HealthManualImportPhase.RETRYING,HealthManualImportPhase.WAITING_FOREGROUND)
     init {
         require(token.matches(Regex("[a-f0-9]{32}")) && step>=0 && !choice.automatic)
@@ -47,7 +49,7 @@ internal class HealthConnectDurableImport(private val data:HealthDataStore,
             raw?.let {Json.decodeFromString(ManualHealthTicket.serializer(),it)}
         } catch(_:Exception) {null}
         fun latestManual(data:HealthDataStore):HealthManualImportState?=decode(data.setting(SETTING))?.let {
-            HealthManualImportState(it.phase,it.failedTypes,it.finishedAt)
+            HealthManualImportState(it.phase,it.failedTypes,it.finishedAt,it.faultCode)
         }
         fun acceptsWork(data:HealthDataStore,token:String):Boolean=decode(data.setting(SETTING))?.let {it.token==token && it.active}==true
         fun ownsRun(data:HealthDataStore,id:String):Boolean=decode(data.setting(SETTING))?.runId==id
@@ -294,13 +296,17 @@ internal class HealthConnectDurableImport(private val data:HealthDataStore,
             }.keys
             val retry=retryRaw+retryDaily
             val failedTypes=failures.keys+aggregateFailures.keys
+            // Closed, non-personal code shown to the owner: screenshots of Health screens are blocked.
+            val faultCode=(aggregateFailures.values.map {"T:${it.stage}/${it.reason}"}+failures.values.flatten().map {task->
+                task.diagnostic?.fault?.let {"R:${it.stage}/${it.reason}"} ?: "R:${task.result}"
+            }).distinct().take(2).joinToString(" ").ifEmpty {null}
             if(retry.isNotEmpty()) {
                 val delay=if(retry.maxOf {owned.second.attempts[it] ?: 0}<=1)30_000L else 60_000L
                 owned=change(owned,owned.second.copy(step=step+1,phase=HealthManualImportPhase.RETRYING,
-                    selected=retry,reserved=false,failedTypes=failedTypes,retryAt=now().toEpochMilli()+delay))
+                    selected=retry,reserved=false,failedTypes=failedTypes,faultCode=faultCode,retryAt=now().toEpochMilli()+delay))
                 schedule(token,owned.second.step,delay)
             } else change(owned,owned.second.copy(phase=if(failedTypes.isEmpty())HealthManualImportPhase.SUCCEEDED else HealthManualImportPhase.FAILED,
-                failedTypes=failedTypes,finishedAt=now().toString(),reserved=false,retryAt=null))
+                failedTypes=failedTypes,faultCode=faultCode,finishedAt=now().toString(),reserved=false,retryAt=null))
         } catch(_:Retired) {Unit}
         catch(_:Waiting) {
             try {change(owned,owned.second.copy(phase=HealthManualImportPhase.WAITING_FOREGROUND,retryAt=null))} catch(_:Retired) {}
@@ -309,7 +315,9 @@ internal class HealthConnectDurableImport(private val data:HealthDataStore,
         } catch(cancelled:CancellationException) {throw cancelled}
         catch(error:Throwable) {
             if(com.programmesport.ScreenFailures.fatal(error) || error is HealthManualSchedulingFailure)throw error
-            try {change(owned,owned.second.copy(phase=HealthManualImportPhase.FAILED,finishedAt=now().toString()))} catch(_:Retired) {}
+            val code="X:"+(error::class.simpleName ?: "Error")+(error.message?.takeIf {it.matches(Regex("[A-Z_]{3,60}"))}?.let {"/$it"} ?: "")+
+                ((error as? HealthImportFailure)?.fault?.let {"/${it.stage}/${it.reason}"} ?: "")
+            try {change(owned,owned.second.copy(phase=HealthManualImportPhase.FAILED,faultCode=code,finishedAt=now().toString()))} catch(_:Retired) {}
         }
     }
 }
