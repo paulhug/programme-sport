@@ -3,6 +3,7 @@ package com.programmesport.adaptive
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.*
 import androidx.compose.ui.test.*
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleRegistry
@@ -48,9 +49,22 @@ class SamsungPendingImportTest {
     }
     @Before fun setup() { db=SyntheticHealthDatabase() }
     @After fun cleanup() { db.helper.close() }
-    private fun waitFor(text:String)=compose.waitUntil(20000) { compose.onAllNodesWithText(text,substring=true).fetchSemanticsNodes().isNotEmpty() }
-    private fun idle()=compose.waitUntil(20000) { compose.onAllNodesWithText("Mettre en pause").fetchSemanticsNodes().isEmpty() }
-    private fun click(text:String)=compose.onNodeWithText(text).performScrollTo().performClick()
+    private fun waitFor(text:String)=compose.awaitOrDump("The expected import state is visible: $text",20000) {
+        compose.onAllNodesWithText(text,substring=true).fetchSemanticsNodes().isNotEmpty()
+    }
+    private fun idle()=compose.awaitOrDump("The foreground opening operation is finished",20000) {
+        compose.onAllNodesWithText("Mettre en pause").fetchSemanticsNodes().isEmpty() &&
+            compose.onAllNodesWithText("Ouverture de tes données locales…").fetchSemanticsNodes().isEmpty()
+    }
+    private fun click(text:String) {
+        // An existing paused status is visible before its opening IO releases the button.
+        // Wait for the actual enabled action, then avoid a moving layout's stale position.
+        compose.awaitOrDump("The import action is enabled: $text",20000) {
+            compose.onAllNodes(hasText(text) and isEnabled()).fetchSemanticsNodes().size==1
+        }
+        compose.onNodeWithText(text).performScrollTo().assertIsEnabled()
+            .performSemanticsAction(SemanticsActions.OnClick)
+    }
     private fun open(hc:Boolean=false) {
         compose.setContent { MaterialTheme {
             lifecycle=LocalLifecycleOwner.current.lifecycle
