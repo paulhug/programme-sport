@@ -669,11 +669,11 @@ D58_FIX = {'files': {'app-ui/src/androidTest/kotlin/com/programmesport/adaptive/
            'app-ui/src/main/kotlin/com/programmesport/adaptive/HealthClosedImportDiagnostics.kt': {'mode': '100644',
                                                                                                    'sha256': '5765debe928ebebe989a7cc66e185de511baf8e199fd324c931d51b67f7cb32e'},
            'app-ui/src/main/kotlin/com/programmesport/adaptive/HealthConnectDataEntry.kt': {'mode': '100644',
-                                                                                            'sha256': '93c7b6f040be01b5b337b8307f6aeeeb3d3a86e95eaa56b9784849d6c85aeb86'},
+                                                                                            'sha256': '770a2c49f0858a05d364a4477cd7b12bbea5820e5030f091eeeb17780c071c7d'},
            'app-ui/src/main/kotlin/com/programmesport/adaptive/HealthConnectDataImport.kt': {'mode': '100644',
                                                                                              'sha256': 'a5cd92a89dda3d3e94a12f9a1849cb0890c666fb6f6df5db157bab9ba8f9c15a'},
            'app-ui/src/main/kotlin/com/programmesport/adaptive/HealthConnectDurableImport.kt': {'mode': '100644',
-                                                                                                'sha256': '712dba2110f692dea4beece359a3ca922e5952f78662902eef5786f35e46693a'},
+                                                                                                'sha256': 'c7c28dd15f7b078fdddabcf13f627ee3a65d0f93add2e38da07aef64053951b5'},
            'app-ui/src/main/kotlin/com/programmesport/adaptive/HealthConnectScreen.kt': {'mode': '100644',
                                                                                          'sha256': '310d1a8cd9e07b2b38922168100d8cc9174c376e7272c2ec945cdc05faded2e2'},
            'app-ui/src/main/kotlin/com/programmesport/adaptive/HealthDashboardReading.kt': {'mode': '100644',
@@ -721,7 +721,7 @@ D58_FIX = {'files': {'app-ui/src/androidTest/kotlin/com/programmesport/adaptive/
            'app-ui/src/main/kotlin/com/programmesport/adaptive/MapBackgroundPreference.kt': {'mode': '100644',
                                                                                              'sha256': 'aa5b75f4b247d3943cf961b4025fc74af44f61f9de66f2b48d2f7d64625e34eb'},
            'app-ui/src/main/kotlin/com/programmesport/adaptive/MapLibreRouteRenderer.kt': {'mode': '100644',
-                                                                                           'sha256': '8cfc4b9b1886b745d3070b6473981cb6843c5d877dbf1bd7a2b42577c5da3e3d'},
+                                                                                           'sha256': 'dd20fb20df950eb864be42166390646501285076085cdf16a69d0b9cd71830c6'},
            'app-ui/src/main/kotlin/com/programmesport/adaptive/MapLoadStatus.kt': {'mode': '100644',
                                                                                    'sha256': 'c3c9f0f697f6c075836d95df5c4699e5b0c35cc43c78e11a36fb715e9a5de6bd'},
            'app-ui/src/main/kotlin/com/programmesport/adaptive/Movement3D2027.kt': {'mode': '100644',
@@ -1364,7 +1364,7 @@ D58_FIX = {'files': {'app-ui/src/androidTest/kotlin/com/programmesport/adaptive/
                                              'sha256': 'cce03fa5dc197304df1b2fd73973081f13f54595632302df245551277ecd58fc'},
            'tools/test_pedagogy_packaging_reserve.py': {'mode': '100644',
                                                         'sha256': '157a810fa89c759091f80de84d6f79d53cb5875d4e1f9afc7c934da3fce408b9'}},
- 'source': 'c247250af59b09d529cfebc81988da3fddda1b07'}
+ 'source': 'bb2106b9f2b19b53805610fed743f947aa164d2b'}
 D57_CAPTURE_PATHS = frozenset({
     'docs/evidence/d57-readable/synthetic-jvm-d57-current-light.png',
     'docs/evidence/d57-readable/synthetic-jvm-d57-current-dark.png',
