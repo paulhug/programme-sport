@@ -20,7 +20,7 @@ import java.util.*;
 public final class MainActivity extends Activity {
     static final String ACTION="com.programmesport.s21hcfixture.TEST_S21";
     static final String[] RIGHTS={HealthPermissions.WRITE_STEPS,HealthPermissions.WRITE_DISTANCE,
-        HealthPermissions.WRITE_ACTIVE_CALORIES_BURNED,HealthPermissions.WRITE_HEART_RATE,HealthPermissions.WRITE_WEIGHT};
+        HealthPermissions.WRITE_ACTIVE_CALORIES_BURNED,HealthPermissions.WRITE_TOTAL_CALORIES_BURNED,HealthPermissions.WRITE_HEART_RATE,HealthPermissions.WRITE_WEIGHT};
     private TextView status;
     private boolean admitted;
     private boolean fullYear;
@@ -47,7 +47,7 @@ public final class MainActivity extends Activity {
         Button pause=new Button(this);pause.setText("Suspendre après le lot en cours");layout.addView(pause);
         pause.setOnClickListener(v->{Engine.pause();show("PAUSE_DEMANDEE");});
         permissions.setEnabled(admitted);start.setEnabled(admitted);pause.setEnabled(admitted);
-        show(admitted ? "PRET — autoriser uniquement les cinq écritures de cet outil" : "APPAREIL_REFUSE");
+        show(admitted ? "PRET — autoriser uniquement les six écritures de cet outil" : "APPAREIL_REFUSE");
     }
     @Override protected void onStart(){super.onStart();if(admitted){Engine.view=this;Engine.render();}}
     @Override protected void onStop(){Engine.pause();if(Engine.view==this)Engine.view=null;super.onStop();}
@@ -62,7 +62,7 @@ public final class MainActivity extends Activity {
     static boolean rights(android.content.Context context){for(String p:RIGHTS)if(context.checkSelfPermission(p)!=PackageManager.PERMISSION_GRANTED)return false;return true;}
 
     static final class Engine {
-        static final long INTERVALS=365L*24*12, TOTAL=INTERVALS*4+53, PILOT=53L+4*4*288;
+        static final long INTERVALS=365L*24*12, TOTAL=INTERVALS*5+53, PILOT=53L+4*5*288;
         static final int BATCH=500;
         static final Handler MAIN=new Handler(Looper.getMainLooper());
         static MainActivity view;
@@ -78,6 +78,7 @@ public final class MainActivity extends Activity {
         static int rateFailures;
         static void render(){if(view!=null)view.show(code+"\nMode : "+(fullYear?"365 jours":"pilote quatre jours")+
             "\nBorne fictive UTC : "+(end==0?"non créée":Instant.ofEpochSecond(end).toString())+
+            "\nAncre --end-epoch : "+end+" ; zone : "+(zone==null?"non créée":zone.getId())+
             "\nProgression du mode : "+Math.min(next,limit)+" / "+limit+"\nValidés dans le jeu : "+next+" / "+TOTAL); }
         static void stop(String value){running=false;code=value;render();}
         static void pause(){running=false;if(inFlight)code="PAUSE_APRES_LOT";else code="SUSPENDU";render();}
@@ -94,17 +95,20 @@ public final class MainActivity extends Activity {
                 if(!state.contains("end")) {
                     if(state.getAll().size()!=0){stop("CHECKPOINT_INVALIDE");return;}
                     long anchor=Instant.now().getEpochSecond()/300*300;
-                    if(!state.edit().putLong("end",anchor).putLong("next",0).putString("zone",ZoneId.systemDefault().getId()).putInt("schema",2).putString("order","weights-recent-v2").commit()){
+                    if(!state.edit().putLong("end",anchor).putLong("next",0).putString("zone",ZoneId.systemDefault().getId()).putInt("schema",3).putString("order","weights-recent-v3").commit()){
                         stop("CHECKPOINT_ECRITURE_ECHOUEE");return;}
                 }
                 end=state.getLong("end",0);next=state.getLong("next",-1);zone=ZoneId.of(state.getString("zone",""));
-                if(state.getInt("schema",0)==1) {
-                    if(next!=0){stop("CHECKPOINT_ORDRE_INCOMPATIBLE");return;}
-                    if(!state.edit().putInt("schema",2).putString("order","weights-recent-v2").commit()){
+                if(end<=365L*86400 || end%300!=0 || end>Instant.now().getEpochSecond()){
+                    stop("HORLOGE_OU_CHECKPOINT_INVALIDE");return;}
+                int schema=state.getInt("schema",0);
+                if(schema==2 && "weights-recent-v2".equals(state.getString("order","")) && next>=0 && next<=INTERVALS*4+53) {
+                    // Add the sixth family by replaying known IDs/version1; no clearing or new anchor.
+                    if(!state.edit().putInt("schema",3).putString("order","weights-recent-v3").putLong("next",0).commit()){
                         stop("CHECKPOINT_ECRITURE_ECHOUEE");return;}
-                }
-                if(state.getInt("schema",0)!=2 || !"weights-recent-v2".equals(state.getString("order","")) || end<=365L*86400 || end%300!=0 || next<0 || next>TOTAL){stop("CHECKPOINT_INVALIDE");return;}
-                if(end>Instant.now().getEpochSecond()){stop("HORLOGE_INCOHERENTE");return;}
+                    next=0;
+                } else if(schema!=3 || !"weights-recent-v3".equals(state.getString("order","")) || next<0 || next>TOTAL){
+                    stop("CHECKPOINT_INVALIDE");return;}
             } catch(RuntimeException e){stop("CHECKPOINT_INVALIDE");return;}
             running=true;rateFailures=0;code="ECRITURE_EN_COURS";render();send();
         }
@@ -122,13 +126,15 @@ public final class MainActivity extends Activity {
                     .setZoneOffset(zone.getRules().getOffset(at)).build();
             }
             long intervalOrdinal=ordinal-53;
-            long slot=INTERVALS-1-intervalOrdinal/4;int kind=(int)(intervalOrdinal%4);
+            long slot=INTERVALS-1-intervalOrdinal/5;int kind=(int)(intervalOrdinal%5);
             Instant a=Instant.ofEpochSecond(beginning+slot*300),b=a.plusSeconds(300);
             ZoneOffset za=zone.getRules().getOffset(a),zb=zone.getRules().getOffset(b);
             int hour=a.atZone(zone).getHour();long steps=hour>=7 && hour<23 ? 15+slot%35 : 0;
             if(kind==0)return new StepsRecord.Builder(metadata("steps",a.getEpochSecond()),a,b,steps).setStartZoneOffset(za).setEndZoneOffset(zb).build();
             if(kind==1)return new DistanceRecord.Builder(metadata("distance",a.getEpochSecond()),a,b,Length.fromMeters(steps*0.72)).setStartZoneOffset(za).setEndZoneOffset(zb).build();
             if(kind==2)return new ActiveCaloriesBurnedRecord.Builder(metadata("active-calories",a.getEpochSecond()),a,b,Energy.fromCalories(steps*45.0)).setStartZoneOffset(za).setEndZoneOffset(zb).build();
+            if(kind==3)return new TotalCaloriesBurnedRecord.Builder(metadata("total-calories",a.getEpochSecond()),a,b,
+                Energy.fromCalories(steps*45.0+5200.0)).setStartZoneOffset(za).setEndZoneOffset(zb).build();
             List<HeartRateRecord.HeartRateSample> samples=new ArrayList<>();
             for(int minute=0;minute<5;minute++)samples.add(new HeartRateRecord.HeartRateSample(58+(slot+minute)%13+(steps>35?12:0),a.plusSeconds(minute*60L)));
             return new HeartRateRecord.Builder(metadata("heart-rate",a.getEpochSecond()),a,b,samples).setStartZoneOffset(za).setEndZoneOffset(zb).build();
