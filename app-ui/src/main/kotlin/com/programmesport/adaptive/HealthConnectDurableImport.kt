@@ -85,6 +85,11 @@ internal class HealthConnectDurableImport(private val data:HealthDataStore,
             throw HealthManualSchedulingFailure()
         }
     }
+    private suspend fun historyGranted(transport:HealthConnectArchiveTransport,from:Instant):Boolean=try {
+        transport.requireHistoryAccess(from);true
+    } catch(error:IllegalStateException) {
+        if(error !is CancellationException && error.message=="HEALTH_HISTORY_PERMISSION_REQUIRED")false else throw error
+    }
     private fun encoded(item:ManualHealthTicket)=Json.encodeToString(ManualHealthTicket.serializer(),item)
     private fun canonical(choice:HealthConnectImportChoice)=choice.copy(types=choice.types.sorted(),automatic=false)
     private fun load()=data.setting(SETTING)?.let {raw->decode(raw)?.let {raw to it}}
@@ -216,8 +221,16 @@ internal class HealthConnectDurableImport(private val data:HealthDataStore,
                             val first=java.time.LocalDate.parse(owned.second.choice.from)
                             val until=java.time.LocalDate.parse(owned.second.dailyUntil[type] ?: owned.second.choice.until)
                             if(until<=first)continue
-                            val from=maxOf(first,until.minusDays(if(type in owned.second.dailyUntil)28 else 1))
+                            var from=maxOf(first,until.minusDays(if(type in owned.second.dailyUntil)28 else 1))
                             val zone=java.time.ZoneId.of(owned.second.choice.zone)
+                            // Without extended history, Health Connect only serves the last 30 days.
+                            // Import those days instead of failing the whole family; older days stay
+                            // absent (never zero) until the history permission is granted.
+                            val recentFloor=java.time.LocalDate.ofInstant(now().minus(java.time.Duration.ofDays(29)),zone).plusDays(1)
+                            if(from<recentFloor && !historyGranted(guarded,from.atStartOfDay(zone).toInstant())) {
+                                if(recentFloor>=until)continue
+                                from=recentFloor
+                            }
                             runnable()
                             val rows=guarded.dailyTotals(type,from,until,zone)
                             runnable()
@@ -238,6 +251,14 @@ internal class HealthConnectDurableImport(private val data:HealthDataStore,
                         } catch(error:HealthImportFailure) {
                             if(error.fault.stopImport || error.fault.result==HealthTaskResult.LOCAL_ERROR)throw error
                             owned=change(owned,owned.second.copy(dailyFaults=owned.second.dailyFaults+(type to error.fault)))
+                            failedThisPass.add(type)
+                        } catch(error:IllegalStateException) {
+                            if(error is CancellationException)throw error
+                            // A plain history check failure must stay a per-family fault, not abort every family.
+                            if(error.message!="HEALTH_HISTORY_PERMISSION_REQUIRED")throw error
+                            owned=change(owned,owned.second.copy(dailyFaults=owned.second.dailyFaults+(type to HealthImportFault(
+                                HealthImportCode.HEALTH_CONNECT_HISTORY_PERMISSION_REQUIRED,HealthImportStage.PERMISSION,
+                                HealthFailureReason.PERMISSION_ABSENT,HealthTaskResult.MISSING_PERMISSION))))
                             failedThisPass.add(type)
                         }
                     }

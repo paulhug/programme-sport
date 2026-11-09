@@ -629,6 +629,7 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
     var rasterResume by remember(lifetime) {mutableIntStateOf(0)}
     var map by remember(lifetime) { mutableStateOf<MapLibreMap?>(null) }
     var searchMarker by remember(lifetime) { mutableStateOf<Marker?>(null) }
+    var pendingCameraTarget by remember(lifetime) { mutableStateOf<Pair<GeoPoint, Double>?>(null) }
     var loaded by remember(lifetime) { mutableStateOf(false) }
     var navigationReadiness by remember(lifetime) {mutableStateOf(MapNavigationReadiness())}
     var renderedPosition by remember(lifetime) {mutableStateOf<GeoPoint?>(null)}
@@ -988,7 +989,19 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
             abs(target.longitude-center.lon)<1e-7 && abs(at.zoom-zoom)<1e-4) return@LaunchedEffect
         val update = CameraUpdateFactory.newCameraPosition(CameraPosition.Builder()
             .target(LatLng(center.lat, center.lon)).zoom(zoom).bearing(at.bearing).tilt(at.tilt).build())
-        if (cameraPresentation.animate(motion)) current.easeCamera(update, 280) else current.moveCamera(update)
+        if (cameraPresentation.animate(motion)) {
+            // Remember the destination: a padding change (place card appearing) issued while
+            // this ease runs cancels it natively and must re-land on the same target.
+            val requested = center to zoom
+            pendingCameraTarget = requested
+            current.easeCamera(update, 280, object : MapLibreMap.CancelableCallback {
+                override fun onFinish() { if (pendingCameraTarget == requested) pendingCameraTarget = null }
+                override fun onCancel() {}
+            })
+        } else {
+            pendingCameraTarget = null
+            current.moveCamera(update)
+        }
     }
     // Zero padding must not call the SDK: a padding array of zeros is not the same as an
     // omitted one. Non-zero padding only shifts the focal point of the same target and zoom.
@@ -996,7 +1009,18 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
     LaunchedEffect(map, cameraPadding) {
         val current = map ?: return@LaunchedEffect
         if (cameraPadding.isZero && !paddingApplied) return@LaunchedEffect
-        current.moveCamera(CameraUpdateFactory.paddingTo(
+        val pending = pendingCameraTarget
+        if (pending != null) {
+            // A search/recenter ease is still running: applying padding alone would cancel it
+            // and leave the map on the previous place. Land on the requested target with padding.
+            pendingCameraTarget = null
+            val at = current.cameraPosition
+            current.moveCamera(CameraUpdateFactory.newCameraPosition(CameraPosition.Builder()
+                .target(LatLng(pending.first.lat, pending.first.lon)).zoom(pending.second)
+                .bearing(at.bearing).tilt(at.tilt)
+                .padding(cameraPadding.left.toDouble(), cameraPadding.top.toDouble(),
+                    cameraPadding.right.toDouble(), cameraPadding.bottom.toDouble()).build()))
+        } else current.moveCamera(CameraUpdateFactory.paddingTo(
             cameraPadding.left.toDouble(), cameraPadding.top.toDouble(),
             cameraPadding.right.toDouble(), cameraPadding.bottom.toDouble()))
         paddingApplied = !cameraPadding.isZero
