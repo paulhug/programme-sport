@@ -265,7 +265,7 @@ fréquence au repos et variabilité du matin (METHODES §3) et l'équilibre de c
 (METHODES §2). Chaque signal connu vote −1, 0 ou +1 ; un signal inconnu est exclu,
 jamais deviné ; au moins deux signaux connus sont requis. Poids par défaut :
 **égaux (25 % chacun)** — le plus explicable ; la charge vote par son équilibre
-relatif (fitness − fatigue, Morton 1990), +50 % d'écart donnant un vote plein.
+relatif (fitness − fatigue, Morton 1990), +100 % d'écart donnant un vote plein (QUESTIONS 33).
 Score pondéré dans [−1 ; +1] : ≤ −0,35 fatigué, ≥ +0,35 frais, sinon normal —
 entre « un signal défavorable » (−0,25 à poids égaux) et « deux » (−0,5). Les poids
 peuvent être ajustés par la calibration personnelle (METHODES §8), chacun borné à

@@ -50,7 +50,7 @@ Ta nuit : 6 h 30, sous ta zone habituelle (7 h 15 à 7 h 45).
 
 ```
 Proposition : aucune proposition
-Je ne sais pas assez aujourd'hui pour te proposer quoi que ce soit (Aucune séance réalisée dans le journal. ; Pas de fréquence au repos ce matin.).
+Je ne sais pas assez aujourd'hui pour te proposer quoi que ce soit (aucune séance réalisée dans le journal ; pas de fréquence au repos ce matin).
 ```
 
 ## 7. Trois jours inhabituels, mais semaine clé avant le « semi de printemps » → raccourcir, pas décaler
@@ -83,6 +83,6 @@ Baisse un peu l'intensité de ta séance : ta charge récente est nettement au-d
 
 ```
 Proposition : garder telle quelle
-Garde ta séance telle quelle : tes signaux du matin sont dans ta zone habituelle.
+Garde ta séance telle quelle : dans l'ensemble, tes signaux du matin ne demandent pas de la changer.
 Tes mesures sont inhabituelles depuis trois jours. Si tu ne te sens pas bien, parles-en à un professionnel de santé.
 ```

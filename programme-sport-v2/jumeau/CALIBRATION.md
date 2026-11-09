@@ -23,9 +23,9 @@ mercredi abandonnées la dernière semaine.
 ## Mesures d'accord
 
 ```
-Quand le jumeau disait « fatigué » (7 matins avec séance dans la semaine), l'effort ressenti de la séance suivante était en moyenne de 7,5 sur 10 ; quand il disait « normal » (49 matins), 6,2. Écart : 1,3 point(s).
-Après 52 matins « normal », 2 séances suivante(s) non terminée(s).
-Après 9 matins « fatigué », 2 séances suivante(s) non terminée(s).
+Quand le jumeau disait « fatigué » (7 matins avec séance dans la semaine), l'effort ressenti de la séance suivante était en moyenne de 7,5 sur 10 ; quand il disait « normal » (49 matins), 6,2. Écart : 1,3 point.
+Après 52 matins « normal », 2 séances suivantes non terminées.
+Après 9 matins « fatigué », 2 séances suivantes non terminées.
 ```
 
 ## Ajustement
@@ -40,8 +40,8 @@ Poids ajustés : sommeil 28 %, cœur au repos 28 %, variabilité 22 %, charge 22
 
 ```
 Ce que le jumeau apprend de toi, sur 61 matins rejoués :
-— Sommeil : quand il pesait contre, l'effort de la séance suivante était en moyenne 1,3 point(s) plus haut que le reste de tes séances.
-— Cœur au repos : quand il pesait contre, l'effort de la séance suivante était en moyenne 1,3 point(s) plus haut que le reste de tes séances.
+— Sommeil : quand il pesait contre, l'effort de la séance suivante était en moyenne 1,3 point plus haut que le reste de tes séances.
+— Cœur au repos : quand il pesait contre, l'effort de la séance suivante était en moyenne 1,3 point plus haut que le reste de tes séances.
 — Variabilité cardiaque : pas assez de matins tranchés pour le juger, son poids ne change pas.
 — Charge récente : pas assez de matins tranchés pour le juger, son poids ne change pas.
 Poids ajustés dans les bornes (0,5 à 2 fois la valeur par défaut), puis renormalisés : sommeil 28 %, cœur au repos 28 %, variabilité 22 %, charge 22 %.

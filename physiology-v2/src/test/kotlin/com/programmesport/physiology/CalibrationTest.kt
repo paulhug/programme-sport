@@ -121,7 +121,7 @@ class CalibrationTest {
             },
         )
         val report = Calibration.report(patched, day)
-        assertTrue(report.lines.any { it.contains("non terminée(s)") || it.contains("séance suivante(s) non terminée(s)") } || report.agreement.any { it.unfinishedSessions > 0 })
+        assertTrue(report.lines.any { it.contains("non terminée") } && report.lines.none { it.contains("(s)") })
     }
 
     @Test

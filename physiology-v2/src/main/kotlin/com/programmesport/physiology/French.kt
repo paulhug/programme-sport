@@ -19,6 +19,13 @@ object French {
     fun accord(count: Int, singular: String, plural: String = singular + "s"): String =
         "$count " + (if (count <= 1) singular else plural)
 
+    /** « 1,3 point », « 2 points » : en français, le pluriel commence à 2. */
+    fun points(value: Double, decimals: Int = 1): String {
+        val text = number(value, decimals)
+        val rounded = Math.abs(Math.round(value * Math.pow(10.0, decimals.toDouble())) / Math.pow(10.0, decimals.toDouble()))
+        return text + if (rounded >= 2.0) " points" else " point"
+    }
+
     /** Date en mots : « mardi 17 novembre ». */
     fun dateWords(day: LocalDate): String {
         val weekday = when (day.dayOfWeek) {

@@ -1,5 +1,16 @@
 # État du jumeau physiologique — avancement
 
+## Revue de Claude, mission 3 (9 novembre 2026) : admise, avec cinq corrections
+
+Le fond est admis : lignes de base personnelles, qualité de donnée écrite, fusion explicable,
+calibration bornée et rejouée sans regarder le futur, une seule proposition, jamais de mot médical.
+Corrections faites par Claude, tests verrouillés mis à jour (149/149 verts) :
+1. « point(s) » → « 1,3 point » (pluriel à partir de 2).
+2. « séance(s) suivante(s) non terminée(s) » → vrai accord.
+3. Garder avec trois jours hors zone : le texte ne dit plus « dans ta zone habituelle ».
+4. « Je ne sais pas » : raisons jointes sans points ni majuscules parasites.
+5. METHODES §7 alignée sur le code : vote de charge plein à +100 % (QUESTIONS 33), pas +50 %.
+
 ## Mission 2 (terminée, fusionnée par la PR #363)
 
 | Étape | Statut | Tests | Commit |

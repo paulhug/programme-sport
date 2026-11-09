@@ -137,7 +137,7 @@ object Calibration {
                     add(
                         "Quand le jumeau disait « ${a.state.french} » (${French.accord(a.withNextSession, "matin")} avec séance dans la semaine), l'effort ressenti de la séance suivante était en moyenne de ${French.number(a.meanNextRpe, 1)} sur 10 ; " +
                             "quand il disait « ${other.state.french} » (${French.accord(other.withNextSession, "matin")}), ${French.number(other.meanNextRpe, 1)}. " +
-                            "Écart : ${French.number(gap, 1)} point(s).",
+                            "Écart : ${French.points(gap)}.",
                     )
                 }
             }
@@ -148,7 +148,7 @@ object Calibration {
             for (a in agreement) {
                 if (a.mornings >= MIN_GROUP_DAYS && a.unfinishedSessions > 0) {
                     add(
-                        "Après ${French.accord(a.mornings, "matin")} « ${a.state.french} », ${French.accord(a.unfinishedSessions, "séance")} suivante(s) non terminée(s).",
+                        "Après ${French.accord(a.mornings, "matin")} « ${a.state.french} », ${French.accord(a.unfinishedSessions, "séance suivante non terminée", "séances suivantes non terminées")}.",
                     )
                 }
             }
@@ -161,7 +161,7 @@ object Calibration {
             val why = mutableListOf<String>()
             if (historyDays < MIN_HISTORY_DAYS) why.add("${French.accord(historyDays.toInt(), "jour")} d'historique ($MIN_HISTORY_DAYS attendus)")
             if (knownSessions < MIN_SESSIONS) why.add("${French.accord(knownSessions, "séance")} à charge connue ($MIN_SESSIONS attendues)")
-            if (evaluatedWithSession < MIN_EVALUATIONS) why.add("${French.accord(evaluatedWithSession, "matin")} évaluable(s) ($MIN_EVALUATIONS attendus)")
+            if (evaluatedWithSession < MIN_EVALUATIONS) why.add("${French.accord(evaluatedWithSession, "matin")} ${if (evaluatedWithSession > 1) "évaluables" else "évaluable"} ($MIN_EVALUATIONS attendus)")
             return CalibrationReport(
                 days.size, agreement, lines, FusionWeights.DEFAULT, FusionWeights.DEFAULT,
                 "Poids par défaut conservés : pas assez d'historique (${why.joinToString(", ")}).",
@@ -200,7 +200,7 @@ object Calibration {
             if (delta == null) {
                 learned.add("— $label : pas assez de matins tranchés pour le juger, son poids ne change pas.")
             } else {
-                learned.add("— $label : quand il pesait contre, l'effort de la séance suivante était en moyenne ${French.number(delta, 1)} point(s) plus haut que le reste de tes séances.")
+                learned.add("— $label : quand il pesait contre, l'effort de la séance suivante était en moyenne ${French.points(delta)} plus haut que le reste de tes séances.")
             }
         }
         learnedLine("Sommeil", dSleep)

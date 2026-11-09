@@ -59,7 +59,7 @@ class PropositionsLockTest {
     fun emptyJournalSaysItDoesNotKnow() {
         val p = SessionProposition.propose(PhysiologyTwin.evaluate(PhysiologyInputs(), PhysiologyMoment(demo.day)), demo.planned(), listOf(demo.planned()), null)
         assertEquals(PropositionOption.NONE, p.option)
-        assertTrue(p.reasons.single().startsWith("Je ne sais pas assez aujourd'hui pour te proposer quoi que ce soit"))
+        assertEquals("Je ne sais pas assez aujourd'hui pour te proposer quoi que ce soit (aucune séance réalisée dans le journal ; pas de fréquence au repos ce matin).", p.reasons.single())
     }
 
     @Test
@@ -88,6 +88,8 @@ class PropositionsLockTest {
     fun careNoticeAloneDoesNotChangeAKeep() {
         val p = SessionProposition.propose(evaluate(PropositionsDemo.Morning(nightSeconds = 8L * 3600, rhr = 60.0, streakNights = 3)), demo.planned(), demo.week(), null)
         assertEquals(PropositionOption.KEEP, p.option)
+        // Revue Claude : on ne dit pas « dans ta zone habituelle » quand trois jours sont hors zone.
+        assertEquals("Garde ta séance telle quelle : dans l'ensemble, tes signaux du matin ne demandent pas de la changer.", p.reasons.single())
         assertEquals("Tes mesures sont inhabituelles depuis trois jours. Si tu ne te sens pas bien, parles-en à un professionnel de santé.", p.careNotice)
     }
 

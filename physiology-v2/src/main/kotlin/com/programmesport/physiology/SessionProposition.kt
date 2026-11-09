@@ -61,7 +61,7 @@ object SessionProposition {
         // — Le jumeau ne sait pas : il le dit, sans proposer. —
         if (evaluation.confidence.level == ConfidenceLevel.INSUFFICIENT || fusion.state == RecoveryLabel.UNKNOWN) {
             val missing = evaluation.missing + signals.missing
-            val why = if (missing.isNotEmpty()) missing.take(2).joinToString(" ; ") else "pas assez de mesures"
+            val why = if (missing.isNotEmpty()) missing.take(2).joinToString(" ; ") { it.trimEnd('.', ' ').replaceFirstChar(Char::lowercaseChar) } else "pas assez de mesures"
             return Proposition(
                 PropositionOption.NONE,
                 listOf("Je ne sais pas assez aujourd'hui pour te proposer quoi que ce soit ($why)."),
@@ -103,7 +103,15 @@ object SessionProposition {
                 )
             }
             else ->
-                Proposition(PropositionOption.KEEP, listOfNotNull("Garde ta séance telle quelle : tes signaux du matin sont dans ta zone habituelle.", keyNote), careNotice)
+                Proposition(
+                    PropositionOption.KEEP,
+                    listOfNotNull(
+                        if (careNotice == null) "Garde ta séance telle quelle : tes signaux du matin sont dans ta zone habituelle."
+                        else "Garde ta séance telle quelle : dans l'ensemble, tes signaux du matin ne demandent pas de la changer.",
+                        keyNote,
+                    ),
+                    careNotice,
+                )
         }
     }
 

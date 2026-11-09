@@ -22,8 +22,8 @@ class CalibrationLockTest {
                 "Quand le jumeau disait « fatigué » (7 matins avec séance dans la semaine), l'effort ressenti de la séance suivante était en moyenne de 7,5 sur 10",
             ),
         )
-        assertTrue(report.lines.first().contains("Écart : 1,3 point(s)"))
-        assertTrue(report.lines.any { it.contains("séances suivante(s) non terminée(s)") })
+        assertTrue(report.lines.first().contains("Écart : 1,3 point."))
+        assertTrue(report.lines.any { it.contains("2 séances suivantes non terminées.") })
     }
 
     @Test
@@ -31,7 +31,7 @@ class CalibrationLockTest {
         val report = Calibration.report(CalibrationDemo.history(), CalibrationDemo.day)
         assertTrue(report.adjustmentReason.startsWith("Historique suffisant (90 jours, 37 séances, 56 matins évaluables)"))
         assertTrue(report.learned.first() == "Ce que le jumeau apprend de toi, sur 61 matins rejoués :")
-        assertTrue(report.learned.any { it.startsWith("— Sommeil : quand il pesait contre, l'effort de la séance suivante était en moyenne 1,3 point(s) plus haut") })
+        assertTrue(report.learned.any { it.startsWith("— Sommeil : quand il pesait contre, l'effort de la séance suivante était en moyenne 1,3 point plus haut") })
         assertTrue(report.learned.any { it.startsWith("— Variabilité cardiaque : pas assez de matins tranchés") })
         assertTrue(report.learned.last().startsWith("Poids ajustés dans les bornes (0,5 à 2 fois la valeur par défaut), puis renormalisés : sommeil 28 %, cœur au repos 28 %, variabilité 22 %, charge 22 %"))
     }
