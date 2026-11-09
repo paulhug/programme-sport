@@ -1,0 +1,565 @@
+{
+ "schema": 1,
+ "exerciseId": "dead_bug",
+ "nameFr": "Insecte mort alterné",
+ "summaryFr": "Insecte mort alterné : allongé sur le dos, on allonge un bras et la jambe opposés vers le plafond, le bas du dos reste plaqué au sol, puis on revient.",
+ "levelFr": "Intermédiaire",
+ "equipmentFr": [
+  "Un tapis",
+  "Sol dégagé",
+  "Poids du corps — aucun lest inventé"
+ ],
+ "provenance": {
+  "kind": "SYNTHESIS_UNREVIEWED",
+  "noteFr": "Synthèse Programme Sport de repères d'entraînement usuels, non relue par un professionnel. La prescription de la séance (répétitions, tempo, repos, réserve) prime."
+ },
+ "setup": [
+  {
+   "id": "setup-place",
+   "topic": "PLACEMENT",
+   "stages": [
+    "SETUP"
+   ],
+   "shortFr": "Sur le dos",
+   "detailFr": "Allongé sur le dos, genoux fléchis, pieds à plat, bras vers le plafond.",
+   "whyFr": "Un bassin qui se décolle du sol annule le gainage.",
+   "anchor": "PELVIS"
+  },
+  {
+   "id": "setup-arm",
+   "topic": "HANDS",
+   "stages": [
+    "SETUP"
+   ],
+   "shortFr": "Bras vers le plafond",
+   "detailFr": "Les deux bras sont verticaux, les poignets relâchés.",
+   "whyFr": "Des poignets crispés fatiguent l'avant-bras.",
+   "anchor": "HAND"
+  },
+  {
+   "id": "setup-knee",
+   "topic": "FEET",
+   "stages": [
+    "SETUP"
+   ],
+   "shortFr": "Genoux fléchis, pieds à plat",
+   "detailFr": "Les genoux sont pliés à 90°, les pieds à plat au sol.",
+   "whyFr": "Des pieds en l'air retirent l'appui du bassin.",
+   "anchor": "KNEE"
+  },
+  {
+   "id": "setup-breath",
+   "topic": "BREATHING",
+   "stages": [
+    "SETUP"
+   ],
+   "shortFr": "Respiration libre",
+   "detailFr": "On expire pendant l'allongement des membres.",
+   "whyFr": "Bloquer la respiration raidit le tronc.",
+   "anchor": "ABDOMEN"
+  }
+ ],
+ "cues": [
+  {
+   "id": "cue-lumbar",
+   "topic": "BACK",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "Bas du dos au sol",
+   "detailFr": "Le bas du dos reste plaqué au sol pendant tout le mouvement.",
+   "whyFr": "Si le dos se décolle, le mouvement n'est plus un gainage.",
+   "anchor": "LOWER_BACK",
+   "check": {
+    "kind": "HEIGHT_ABOVE",
+    "at": 0.5,
+    "a": "PELVIS",
+    "b": "FLOOR",
+    "min": 0,
+    "max": 90
+   }
+  },
+  {
+   "id": "cue-knee",
+   "topic": "FEET",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "Le genou descend vers le sol",
+   "detailFr": "À l'extension, le genou de la jambe libre descend vers le sol, à hauteur de cheville.",
+   "whyFr": "Un genou qui reste en l'air, ce n'est pas l'insecte mort : la jambe ne descend pas.",
+   "anchor": "KNEE",
+   "check": {
+    "kind": "HEIGHT_ABOVE",
+    "at": 0.75,
+    "a": "KNEE",
+    "b": "FLOOR",
+    "min": 250,
+    "max": 560
+   }
+  },
+  {
+   "id": "cue-arm",
+   "topic": "HANDS",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "Le bras monte vers le plafond",
+   "detailFr": "Le bras qui s'allonge monte vers le plafond, à l'opposé de la jambe qui descend.",
+   "whyFr": "Bras et jambe du même côté : le bassin porte la charge au lieu du dos.",
+   "anchor": "WRIST",
+   "check": {
+    "kind": "HEIGHT_ABOVE",
+    "at": 0.5,
+    "a": "WRIST",
+    "b": "FLOOR",
+    "min": 560,
+    "max": 760
+   }
+  },
+  {
+   "id": "cue-opposite",
+   "topic": "TRAJECTORY",
+   "stages": [
+    "CONCENTRIC"
+   ],
+   "shortFr": "Bras et jambe opposés",
+   "detailFr": "Le bras et la jambe qui montent sont du côté opposé.",
+   "whyFr": "C'est l'alternance qui fait le gainage anti-extension.",
+   "anchor": "HAND"
+  },
+  {
+   "id": "cue-brace",
+   "topic": "BRACING",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "Gainage maintenu",
+   "detailFr": "Le ventre reste gainé pendant l'extension.",
+   "whyFr": "Un ventre qui lâche laisse le dos s'archer.",
+   "anchor": "ABDOMEN"
+  },
+  {
+   "id": "cue-slow",
+   "topic": "AMPLITUDE",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "Extension contrôlée",
+   "detailFr": "Les membres montent lentement, sans à-coup.",
+   "whyFr": "Une extension rapide fait décoller le bas du dos.",
+   "anchor": "HAND"
+  },
+  {
+   "id": "cue-neck",
+   "topic": "GAZE",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "Regard au plafond",
+   "detailFr": "La tête reste au sol, le regard vers le plafond.",
+   "whyFr": "Lever la tête tend la nuque et le couloir du cou.",
+   "anchor": "HEAD"
+  },
+  {
+   "id": "cue-feet",
+   "topic": "FEET",
+   "stages": [
+    "SETUP"
+   ],
+   "shortFr": "Pieds à plat au sol",
+   "detailFr": "Les deux pieds sont à plat, les genoux fléchis vers le plafond.",
+   "whyFr": "Des pieds qui décollent enlèvent l'appui du bassin.",
+   "anchor": "FOOT"
+  },
+  {
+   "id": "cue-grip",
+   "topic": "GRIP",
+   "stages": [
+    "SETUP"
+   ],
+   "shortFr": "Poignets relâchés",
+   "detailFr": "Les poignets restent souples, les doigts ne serrent pas.",
+   "whyFr": "Poigner ferme au-dessus fatigue l'avant-bras.",
+   "anchor": "HAND"
+  },
+  {
+   "id": "cue-hips",
+   "topic": "PELVIS",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "Bassin au sol",
+   "detailFr": "Le bassin reste plaqué au sol pendant l'extension.",
+   "whyFr": "Un bassin qui monte transforme l'exercice en extension de hanche.",
+   "anchor": "PELVIS"
+  },
+  {
+   "id": "db2-gaze",
+   "topic": "GAZE",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "Regard stable",
+   "detailFr": "Le regard reste devant, loin du sol.",
+   "whyFr": "Lever le menton tend la nuque.",
+   "anchor": "EYES"
+  },
+  {
+   "id": "db2-breathing",
+   "topic": "BREATHING",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "Respirer",
+   "detailFr": "Inspire et souffle sans bloquer.",
+   "whyFr": "Pas d'apnée pendant l'effort.",
+   "anchor": "ABDOMEN"
+  },
+  {
+   "id": "db2-bracing",
+   "topic": "BRACING",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "Ventre gainé",
+   "detailFr": "Le ventre reste serré pendant la répétition.",
+   "whyFr": "Le gainage tient le tronc.",
+   "anchor": "ABDOMEN"
+  },
+  {
+   "id": "db2-shoulders",
+   "topic": "SHOULDERS",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "Épaules basses",
+   "detailFr": "Les épaules restent loin des oreilles.",
+   "whyFr": "Des épaules haussées enlèvent de la place aux bras.",
+   "anchor": "SHOULDER"
+  },
+  {
+   "id": "db2-scapulae",
+   "topic": "SCAPULAE",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "Omoplates stables",
+   "detailFr": "Les omoplates ne s'ouvrent pas vers le plafond.",
+   "whyFr": "Le scapula qui part creuse le haut du dos.",
+   "anchor": "SCAPULA"
+  },
+  {
+   "id": "db2-wrists",
+   "topic": "WRISTS",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "Poignets dans l'axe",
+   "detailFr": "Les poignets restent droits, dans l'axe des avant-bras.",
+   "whyFr": "Un poignet cassé fatigue la main.",
+   "anchor": "WRIST"
+  },
+  {
+   "id": "db2-elbows",
+   "topic": "ELBOWS",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "Coudes guidés",
+   "detailFr": "Les coudes suivent la trajectoire prévue, sans écart excessif.",
+   "whyFr": "Protège l'articulation.",
+   "anchor": "ELBOW"
+  },
+  {
+   "id": "db2-amplitude",
+   "topic": "AMPLITUDE",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "Amplitude constante",
+   "detailFr": "La même amplitude à chaque répétition.",
+   "whyFr": "Rend les séances comparables.",
+   "anchor": "KNEE"
+  },
+  {
+   "id": "db2-rhythm",
+   "topic": "RHYTHM",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "Tempo régulier",
+   "detailFr": "Descente et remontée de même durée, sans à-coup.",
+   "whyFr": "Un tempo propre garde la tension.",
+   "anchor": "KNEE"
+  },
+  {
+   "id": "db2-tempo",
+   "topic": "TEMPO",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "Tempo d'apprentissage",
+   "detailFr": "Repère d'apprentissage : quand la séance prescrit un tempo, c'est lui qui s'applique.",
+   "whyFr": "La séance prime.",
+   "anchor": "KNEE"
+  },
+  {
+   "id": "db2-eccentric",
+   "topic": "ECCENTRIC",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "Phase descendante contrôlée",
+   "detailFr": "La descente est maîtrisée, on ne laisse rien tomber.",
+   "whyFr": "La phase descendante compte autant que la remontée.",
+   "anchor": "KNEE"
+  },
+  {
+   "id": "db2-concentric",
+   "topic": "CONCENTRIC",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "Remontée franche",
+   "detailFr": "La remontée se fait sans rebondir ni compenser.",
+   "whyFr": "Finition propre.",
+   "anchor": "KNEE"
+  },
+  {
+   "id": "db2-lockout",
+   "topic": "LOCKOUT",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "Fin de répétition propre",
+   "detailFr": "La position de fin est tenue une seconde, sans secousse.",
+   "whyFr": "Le verrouillage protège l'articulation.",
+   "anchor": "KNEE"
+  },
+  {
+   "id": "db2-pause",
+   "topic": "PAUSE",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "Pas de rebond",
+   "detailFr": "On ne rebondit pas en fin de répétition.",
+   "whyFr": "Le rebond enlève du travail.",
+   "anchor": "KNEE"
+  },
+  {
+   "id": "db2-corrections",
+   "topic": "CORRECTIONS",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "Corriger avant de continuer",
+   "detailFr": "Si la posture part, tu arrêtes la répétition et tu reprends.",
+   "whyFr": "Continuer sur une position cassée n'apprend rien.",
+   "anchor": "KNEE"
+  },
+  {
+   "id": "db2-stop_signal",
+   "topic": "STOP_SIGNAL",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "Arrêt si douleur",
+   "detailFr": "Tu arrêtes la série si une douleur vive apparaît.",
+   "whyFr": "Forcer sur une douleur vive peut aggraver une lésion.",
+   "anchor": "KNEE"
+  }
+ ],
+ "phases": [
+  {
+   "id": "ph-setup",
+   "stage": "SETUP",
+   "labelFr": "Installation",
+   "cueFr": "Sur le dos au tapis, bras verticaux, pieds à plat."
+  },
+  {
+   "id": "ph-start",
+   "stage": "START",
+   "labelFr": "Départ",
+   "cueFr": "Genoux fléchis, dos plaqué au sol."
+  },
+  {
+   "id": "ph-ext",
+   "stage": "CONCENTRIC",
+   "labelFr": "Extension",
+   "cueFr": "Le bras et la jambe opposés montent vers le plafond.",
+   "rigAt": 0.45,
+   "breathing": "EXHALE",
+   "durationHintFr": "≈ 3 s"
+  },
+  {
+   "id": "ph-hold",
+   "stage": "BOTTOM",
+   "labelFr": "Haut",
+   "cueFr": "Les membres sont tendus vers le plafond, dos au sol.",
+   "rigAt": 0.75,
+   "breathing": "FREE",
+   "durationHintFr": "0 à 1 s"
+  },
+  {
+   "id": "ph-ret",
+   "stage": "ECCENTRIC",
+   "labelFr": "Retour",
+   "cueFr": "Les membres redescendent lentement.",
+   "rigAt": 0.25,
+   "breathing": "INHALE",
+   "durationHintFr": "≈ 3 s"
+  },
+  {
+   "id": "ph-lock",
+   "stage": "LOCKOUT",
+   "labelFr": "Retour",
+   "cueFr": "Genoux fléchis, bras verticaux.",
+   "rigAt": 0.0,
+   "breathing": "FREE"
+  },
+  {
+   "id": "ph-end",
+   "stage": "RACK",
+   "labelFr": "Fin",
+   "cueFr": "Tu te relaxes, tu changes de côté au tour suivant."
+  }
+ ],
+ "tempo": {
+  "eccentricS": [
+   3.0,
+   4.0
+  ],
+  "bottomPauseS": [
+   0.0,
+   0.0
+  ],
+  "concentricFr": "Extension lente",
+  "topPauseS": [
+   0.0,
+   0.0
+  ],
+  "noteFr": "Repère d'apprentissage. Quand la séance prescrit une durée, c'est elle qui s'applique."
+ },
+ "errors": [
+  {
+   "id": "err-lift",
+   "titleFr": "Bas du dos qui se décolle",
+   "region": "LOWER_BACK",
+   "stages": [
+    "ALL"
+   ],
+   "seeFr": "Le bassin se soulève du sol pendant l'extension.",
+   "riskFr": "Le mouvement devient une extension de hanche, pas un gainage.",
+   "fixFr": "Réduis l'amplitude, garde le dos au sol.",
+   "severity": "CORRECT",
+   "fault": "HIPS_SHOOT_UP"
+  },
+  {
+   "id": "err-same",
+   "titleFr": "Bras et jambe du même côté",
+   "region": "HAND",
+   "stages": [
+    "ALL"
+   ],
+   "seeFr": "Le bras et la jambe qui montent sont du même côté.",
+   "riskFr": "L'alternance disparaît, le tronc vrille.",
+   "fixFr": "Alterne le côté à chaque répétition.",
+   "severity": "CORRECT"
+  },
+  {
+   "id": "err-fast",
+   "titleFr": "Extension trop rapide",
+   "region": "LOWER_BACK",
+   "stages": [
+    "ALL"
+   ],
+   "seeFr": "Les membres montent d'un coup et retombent.",
+   "riskFr": "Le contrôle se perd et le dos décolle.",
+   "fixFr": "3 à 5 répétitions lentes par côté.",
+   "severity": "CORRECT"
+  },
+  {
+   "id": "err-pain",
+   "titleFr": "Douleur vive",
+   "region": "LOWER_BACK",
+   "stages": [
+    "ALL"
+   ],
+   "seeFr": "Douleur nette au bas du dos ou aux épaules.",
+   "riskFr": "Forcer sur une douleur vive peut aggraver une lésion.",
+   "fixFr": "Arrête la série. Consulter si la douleur persiste.",
+   "severity": "STOP"
+  }
+ ],
+ "sensations": {
+  "expectedFr": [
+   "Gainage du tronc.",
+   "Bas du dos plaqué au sol.",
+   "Respiration."
+  ],
+  "mustNotHurtFr": [
+   "Bas du dos.",
+   "Épaules.",
+   "Cou."
+  ]
+ },
+ "muscleRolesFr": {
+  "muscle:rectus_abdominis": "Moteur principal : rectus abdominis.",
+  "muscle:transversus_abdominis": "Moteur principal : transversus abdominis.",
+  "muscle:external_oblique": "Aident le mouvement : external oblique.",
+  "muscle:internal_oblique": "Aident le mouvement : internal oblique.",
+  "muscle:iliopsoas": "Aident le mouvement : iliopsoas.",
+  "muscle:diaphragm": "Stabilise : diaphragm."
+ },
+ "joints": [
+  {
+   "code": "lumbar_spine",
+   "labelFr": "Bas du dos",
+   "attentionFr": "Reste plaqué au sol.",
+   "anchor": "LOWER_BACK"
+  },
+  {
+   "code": "hip",
+   "labelFr": "Hanche",
+   "attentionFr": "Ne se soulève pas.",
+   "anchor": "PELVIS"
+  }
+ ],
+ "safety": {
+  "setupFr": [
+   "Un tapis sur un sol ferme.",
+   "Espace libre au-dessus du corps pour les membres."
+  ],
+  "aloneFr": [
+   "Aucun risque d'accident isolé : c'est un gainage au sol, sans charge."
+  ],
+  "failureFr": [
+   "Tu redescends les membres, tu relaxes, tu reprends plus doucement."
+  ]
+ },
+ "variants": [
+  {
+   "kind": "EASIER",
+   "nameFr": "Jambe seule",
+   "whyFr": "On allonge une jambe à la fois. Hors catalogue de l'application.",
+   "catalogId": null
+  },
+  {
+   "kind": "BODYWEIGHT",
+   "nameFr": "Gainage quadrupédique",
+   "whyFr": "Le même gainage, à quatre pattes.",
+   "catalogId": "bear_crawl"
+  },
+  {
+   "kind": "ALTERNATIVE",
+   "nameFr": "Mobilité du dos à quatre pattes",
+   "whyFr": "La mobilité du dos, au sol.",
+   "catalogId": "cat_cow"
+  }
+ ],
+ "notApplicable": {
+  "EQUIPMENT_VARIANTS": "Pas de machine : un tapis suffit."
+ }
+}
