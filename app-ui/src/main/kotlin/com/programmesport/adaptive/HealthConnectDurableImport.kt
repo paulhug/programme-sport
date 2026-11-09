@@ -13,7 +13,9 @@ import kotlinx.serialization.json.*
 internal class HealthManualSchedulingFailure:Exception()
 internal enum class HealthManualAccess { AVAILABLE, FOREGROUND_ONLY, DENIED }
 internal data class HealthManualImportState(val phase:HealthManualImportPhase,val failedTypes:Set<String>,val finishedAt:String?,
-    val faultCode:String?=null)
+    val runId:String?=null,val dailyFaults:Map<String,HealthImportFault> = emptyMap(),val faultCode:String?=null) {
+    override fun toString()="HealthManualImportState(REDACTED)"
+}
 
 @Serializable private data class ManualHealthTicket(val token:String,val choice:HealthConnectImportChoice,
     val phase:HealthManualImportPhase,val step:Int=0,val runId:String?=null,
@@ -49,7 +51,7 @@ internal class HealthConnectDurableImport(private val data:HealthDataStore,
             raw?.let {Json.decodeFromString(ManualHealthTicket.serializer(),it)}
         } catch(_:Exception) {null}
         fun latestManual(data:HealthDataStore):HealthManualImportState?=decode(data.setting(SETTING))?.let {
-            HealthManualImportState(it.phase,it.failedTypes,it.finishedAt,it.faultCode)
+            HealthManualImportState(it.phase,it.failedTypes,it.finishedAt,it.runId,it.dailyFaults,it.faultCode)
         }
         fun acceptsWork(data:HealthDataStore,token:String):Boolean=decode(data.setting(SETTING))?.let {it.token==token && it.active}==true
         fun ownsRun(data:HealthDataStore,id:String):Boolean=decode(data.setting(SETTING))?.runId==id
@@ -115,8 +117,15 @@ internal class HealthConnectDurableImport(private val data:HealthDataStore,
                     runCatching {canonical(HealthConnectImportChoice.decode(it.request))==selected}.getOrDefault(false)
                 }
                 check(pending.size<=1) {"HEALTH_IMPORT_ALREADY_PENDING"}
+                val adopted=pending.singleOrNull()
+                // An explicit retry of this failed ticket keeps the same run/pages and
+                // admits only its failed families. Ordinary onVisible/resume stays inert.
+                val failed=old?.second?.takeIf {it.phase==HealthManualImportPhase.FAILED &&
+                    canonical(it.choice)==selected && it.runId==adopted?.id && it.failedTypes.isNotEmpty()}
+                val retry=failed?.failedTypes ?: selected.types.toSet()
                 val ticket=ManualHealthTicket(UUID.randomUUID().toString().replace("-",""),selected,
-                    HealthManualImportPhase.RUNNING,runId=pending.singleOrNull()?.id,selected=selected.types.toSet())
+                    HealthManualImportPhase.RUNNING,runId=adopted?.id,selected=retry,
+                    dailyUntil=failed?.dailyUntil.orEmpty())
                 val before=data.setting(SETTING)
                 check(data.compareManualImportTicket(before,encoded(ticket))) {"HEALTH_MANUAL_IMPORT_RETIRED"}
                 ticket
@@ -228,11 +237,12 @@ internal class HealthConnectDurableImport(private val data:HealthDataStore,
                             // Without extended history, Health Connect only serves the last 30 days.
                             // Import those days instead of failing the whole family; older days stay
                             // absent (never zero) until the history permission is granted.
-                            val recentFloor=java.time.LocalDate.ofInstant(now().minus(java.time.Duration.ofDays(29)),zone).plusDays(1)
-                            if(from<recentFloor && !historyGranted(guarded,from.atStartOfDay(zone).toInstant())) {
-                                if(recentFloor>=until)continue
-                                from=recentFloor
-                            }
+                            val recentFloor=com.programmesport.experience.health.HealthSync.historyPermissionFloor(now(),zone)
+                            if(until>recentFloor)from=maxOf(from,recentFloor)
+                            if(from<recentFloor && !historyGranted(guarded,from.atStartOfDay(zone).toInstant()))
+                                throw HealthImportFailure(HealthImportFault(
+                                    HealthImportCode.HEALTH_CONNECT_HISTORY_PERMISSION_REQUIRED,HealthImportStage.PERMISSION,
+                                    HealthFailureReason.PERMISSION_ABSENT,HealthTaskResult.MISSING_PERMISSION))
                             runnable()
                             val rows=guarded.dailyTotals(type,from,until,zone)
                             runnable()
@@ -315,7 +325,7 @@ internal class HealthConnectDurableImport(private val data:HealthDataStore,
         } catch(cancelled:CancellationException) {throw cancelled}
         catch(error:Throwable) {
             if(com.programmesport.ScreenFailures.fatal(error) || error is HealthManualSchedulingFailure)throw error
-            val code="X:"+(error::class.simpleName ?: "Error")+(error.message?.takeIf {it.matches(Regex("[A-Z_]{3,60}"))}?.let {"/$it"} ?: "")+
+            val code="X:"+healthExceptionClass(error).className+
                 ((error as? HealthImportFailure)?.fault?.let {"/${it.stage}/${it.reason}"} ?: "")
             try {change(owned,owned.second.copy(phase=HealthManualImportPhase.FAILED,faultCode=code,finishedAt=now().toString()))} catch(_:Retired) {}
         }

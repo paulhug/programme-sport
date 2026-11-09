@@ -468,7 +468,11 @@ jobs:
           # V1.0.1 changes place-card gestures/layout and visible Health families after the Full.
           selectors.extend(['com.programmesport.adaptive.OutdoorDepartureRetentionTest',
                             'com.programmesport.adaptive.OutdoorMap2027JourneyTest',
-                            'com.programmesport.adaptive.HealthSyncVisibleFamiliesTest'])
+                            'com.programmesport.adaptive.HealthSyncVisibleFamiliesTest',
+                            'com.programmesport.adaptive.MapLibreSearchCameraUpdatesTest',
+                            'com.programmesport.adaptive.OutdoorCameraTargetTest',
+                            'com.programmesport.adaptive.NativeMapCameraPresentationTest',
+                            'com.programmesport.adaptive.HealthClosedDiagnosticJourneyTest'])
           if not selectors or len(selectors) != len(set(selectors)):
               raise ValueError('Missing or duplicate Samsung delta selection')
           command = [sys.executable, 'tools/ci_gradle_watch.py', '--mode', 'samsung-delta',

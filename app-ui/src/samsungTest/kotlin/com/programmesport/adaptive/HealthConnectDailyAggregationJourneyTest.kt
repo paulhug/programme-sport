@@ -16,6 +16,7 @@ import androidx.health.connect.client.response.ReadRecordsResponse
 import androidx.health.connect.client.time.TimeRangeFilter
 import java.lang.reflect.Proxy
 import java.time.*
+import kotlinx.serialization.json.*
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.CancellationException
 import org.junit.Assert.*
@@ -40,8 +41,10 @@ class HealthConnectDailyAggregationJourneyTest {
         val aggregateCalls=mutableListOf<Pair<String,Pair<LocalDateTime,LocalDateTime>>>()
         val rawCalls=mutableMapOf<String,Int>()
         var aggregateError:String?=null
+        var aggregateErrorBefore:LocalDateTime?=null
         var rawError:String?=null
         var interruptAtAggregateCall:Int?=null
+        var historyGranted=true
         var revoked=false
         var revokeAfterAggregate=false
         var cancelAfterAggregate=false
@@ -54,7 +57,8 @@ class HealthConnectDailyAggregationJourneyTest {
         private fun member(value:Any,prefix:String):Any=value.javaClass.methods.single {it.name.startsWith(prefix)}.invoke(value)
         val permission=object:PermissionController {
             override suspend fun getGrantedPermissions():Set<String> = if(revoked)emptySet() else
-                selected.map {AndroidHealthConnectArchiveTransport.permission(it)}.toSet()+HealthPermission.PERMISSION_READ_HEALTH_DATA_HISTORY
+                selected.map {AndroidHealthConnectArchiveTransport.permission(it)}.toSet()+
+                    if(historyGranted)setOf(HealthPermission.PERMISSION_READ_HEALTH_DATA_HISTORY) else emptySet()
             override suspend fun revokeAllPermissions() {error("No permission mutation is permitted")}
         }
         val client=Proxy.newProxyInstance(HealthConnectClient::class.java.classLoader,arrayOf(HealthConnectClient::class.java)) {_,method,args->
@@ -84,7 +88,7 @@ class HealthConnectDailyAggregationJourneyTest {
                     assertTrue(start<end && Duration.between(start,end)<=Duration.ofDays(28))
                     aggregateCalls+=type to (start to end)
                     if(interruptAtAggregateCall==aggregateCalls.size)throw CancellationException("SYNTHETIC interruption")
-                    if(aggregateError==type)throw IllegalArgumentException(marker)
+                    if(aggregateError==type && (aggregateErrorBefore?.let {start<it} ?: true))throw IllegalArgumentException(marker)
                     if(revokeAfterAggregate)revoked=true
                     if(cancelAfterAggregate)runBlocking {HealthConnectDurableImport.cancelManual(db.data,now)}
                     generateSequence(start) {it.plusDays(1)}.takeWhile {it<end}.mapNotNull {day->
@@ -154,6 +158,52 @@ class HealthConnectDailyAggregationJourneyTest {
             val rows=f.db.data.healthConnectDailyTotals(LocalDate.parse(f.choice.from),LocalDate.parse(f.choice.until),f.zone)
             assertEquals(4*89,rows.size)
             assertEquals(rows.size,rows.map {Triple(it.type,it.day,it.zone)}.distinct().size)
+        }
+    }
+
+    @Test fun aDeniedOldHistoryWindowCannotPreventTheThirtiethRecentCivilDayFromBeingPersisted()=runBlocking {
+        val selected=listOf("StepsRecord","DistanceRecord","ActiveCaloriesBurnedRecord")
+        Fixture(selected,"2026-01-01","2026-03-31").use {f->
+            f.historyGranted=false
+            f.start();f.drain()
+            val floor=com.programmesport.experience.health.HealthSync.historyPermissionFloor(f.now,f.zone)
+            val until=LocalDate.parse(f.choice.until)
+            val expected=generateSequence(floor) {it.plusDays(1)}.takeWhile {it<until}.map {it.toString()}.toSet()
+            assertEquals(30,expected.size)
+            val rows=f.db.data.healthConnectDailyTotals(floor,until,f.zone)
+            for(type in selected)assertEquals("All recent days must commit before a denied historical request: $type",expected,
+                rows.filter {it.type==type}.map {it.day}.toSet())
+            assertEquals(30*selected.size,rows.size)
+            // The real HC permission boundary rejects older history before provider IPC.
+            assertTrue(f.aggregateCalls.all {it.second.first.toLocalDate()>=floor})
+            assertTrue(f.aggregateCalls.any {it.second.first.toLocalDate()==floor})
+            val status=HealthConnectDurableImport.latestManual(f.db.data)!!
+            assertEquals(HealthManualImportPhase.FAILED,status.phase)
+            assertEquals(selected.toSet(),status.failedTypes)
+            val ticket=Json.parseToJsonElement(f.db.data.setting(HealthConnectDurableImport.SETTING)!!).jsonObject
+            val faults=ticket.getValue("dailyFaults").jsonObject
+            for(type in selected)assertEquals("HEALTH_CONNECT_HISTORY_PERMISSION_REQUIRED",faults.getValue(type).jsonObject.getValue("code").jsonPrimitive.content)
+            assertNull(f.db.data.setting("hc_auto_choice"))
+        }
+    }
+
+    @Test fun explicitRetryKeepsEveryAlreadyPublishedDayOfAPartiallyFailedFamily()=runBlocking {
+        Fixture(listOf("StepsRecord"),"2026-03-01","2026-03-31").use {f->
+            f.aggregateError="StepsRecord";f.aggregateErrorBefore=LocalDateTime.parse("2026-03-30T00:00")
+            // Keep an actual pending raw failure as well, isolating checkpoint retention
+            // from the separate case where all raw records have already been confirmed.
+            f.rawError="StepsRecord"
+            f.start();f.drain()
+            assertEquals(HealthManualImportPhase.FAILED,HealthConnectDurableImport.latestManual(f.db.data)!!.phase)
+            val newest=f.db.data.healthConnectDailyTotals(LocalDate.parse("2026-03-30"),LocalDate.parse("2026-03-31"),f.zone).single()
+            assertEquals(1,f.aggregateCalls.count {it.second.first==LocalDateTime.parse("2026-03-30T00:00")})
+            assertTrue(f.db.data.pendingImports(HealthImportSource.HEALTH_CONNECT).isNotEmpty())
+            f.db.reopen();f.aggregateError=null;f.rawError=null
+            f.start();f.drain()
+            assertEquals(HealthManualImportPhase.SUCCEEDED,HealthConnectDurableImport.latestManual(f.db.data)!!.phase)
+            assertEquals("An explicit resume starts at the failed window, never replays a committed day",1,
+                f.aggregateCalls.count {it.second.first==LocalDateTime.parse("2026-03-30T00:00")})
+            assertEquals(newest,f.db.data.healthConnectDailyTotals(LocalDate.parse("2026-03-30"),LocalDate.parse("2026-03-31"),f.zone).single())
         }
     }
 

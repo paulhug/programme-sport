@@ -57,7 +57,10 @@ internal fun samsungTaskContext(task: HealthImportTask,label: (String)->String):
 }
 
 /** Local, protected screen. Only validated task context and the closed diagnostic vocabulary. */
-@Composable internal fun HealthImportDiagnosticPanel(run: HealthImportRun,familyLabel: (String)->String) {
+@Composable internal fun HealthImportDiagnosticPanel(run: HealthImportRun,familyLabel: (String)->String) =
+    HealthImportDiagnosticPanel(run,emptyMap(),familyLabel)
+
+@Composable internal fun HealthImportDiagnosticPanel(run:HealthImportRun,dailyFaults:Map<String,HealthImportFault>,familyLabel:(String)->String) {
     val source=HealthImportIdentity.source(run)
     if(source !in setOf(HealthImportSource.SAMSUNG_DIRECT,HealthImportSource.HEALTH_CONNECT))return
     var expanded by rememberSaveable(run.id) { mutableStateOf(false) }
@@ -66,13 +69,16 @@ internal fun samsungTaskContext(task: HealthImportTask,label: (String)->String):
     TextButton(onClick={expanded=!expanded},modifier=Modifier.testTag("health-import-diagnostic")) {
         Text(if(expanded)"Masquer le détail" else "Détail de cet import${if(run.partial)" partiel" else ""}")
     }
-    if(expanded)SignatureSurface(SignatureTone.CALM) {HealthImportDiagnosticContent(run,familyLabel)}
+    if(expanded)SignatureSurface(SignatureTone.CALM) {HealthImportDiagnosticContent(run,dailyFaults,familyLabel)}
 }
 
 /** Kept behind Sources and diagnostic, including when embedded in pending-import recovery. */
-@Composable internal fun HealthImportDiagnosticContent(run:HealthImportRun,familyLabel:(String)->String) {
+@Composable internal fun HealthImportDiagnosticContent(run:HealthImportRun,familyLabel:(String)->String) =
+    HealthImportDiagnosticContent(run,emptyMap(),familyLabel)
+
+@Composable internal fun HealthImportDiagnosticContent(run:HealthImportRun,dailyFaults:Map<String,HealthImportFault>,familyLabel:(String)->String) {
     if(HealthImportIdentity.source(run)==HealthImportSource.HEALTH_CONNECT) {
-        HealthConnectTechnicalFaults(run,familyLabel)
+        HealthConnectTechnicalFaults(run,familyLabel,dailyFaults)
         return
     }
     if(HealthImportIdentity.source(run)!=HealthImportSource.SAMSUNG_DIRECT)return
@@ -116,17 +122,20 @@ internal fun samsungTaskContext(task: HealthImportTask,label: (String)->String):
 }
 
 /** No request context or raw exception is rendered, even for closed imports with no pages. */
-@Composable private fun HealthConnectTechnicalFaults(run:HealthImportRun,familyLabel:(String)->String) {
+@Composable private fun HealthConnectTechnicalFaults(run:HealthImportRun,familyLabel:(String)->String,dailyFaults:Map<String,HealthImportFault>) {
     Text("Diagnostic technique Health Connect",style=MaterialTheme.typography.titleMedium)
     val faults=run.tasks.mapNotNull { task -> task.diagnostic?.fault?.let { fault ->
         val type=(task.spec["type"] as? JsonPrimitive)?.contentOrNull
             ?.takeIf {it in AndroidHealthConnectArchiveTransport.types}
-        listOf(type,fault.stage.name,fault.code.name,fault.reason.name,fault.exceptionClass?.className)
-    } }.distinct()
+        listOf(type,fault.stage.name,fault.code.name,fault.reason.name,fault.exceptionClass?.className,"Enregistrements")
+    } }.plus(dailyFaults.filterKeys {it in HealthConnectDailyAggregateReader.types}.toSortedMap().map { (type,fault)->
+        listOf(type,fault.stage.name,fault.code.name,fault.reason.name,fault.exceptionClass?.className,"Totaux journaliers")
+    }).distinct()
     if(faults.isEmpty())Text("Aucune cause technique conservée pour cet import.")
     faults.forEach { row ->
         Column(Modifier.padding(vertical=8.dp),verticalArrangement=Arrangement.spacedBy(4.dp)) {
             Text(row[0]?.let(familyLabel) ?: "Famille Health Connect",style=MaterialTheme.typography.titleSmall)
+            Text("Lecture : ${row[5]}",style=MaterialTheme.typography.bodySmall)
             Text("Étape : ${row[1]}",style=MaterialTheme.typography.bodySmall)
             Text("Code : ${row[2]}",style=MaterialTheme.typography.bodySmall)
             Text("Raison : ${row[3]}",style=MaterialTheme.typography.bodySmall)

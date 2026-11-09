@@ -135,7 +135,11 @@ class PreviewPipelineTests(unittest.TestCase):
                                       'com.programmesport.adaptive.DigitalBodySilhouetteTouchJourneyTest',
                                       'com.programmesport.adaptive.OutdoorDepartureRetentionTest',
                                       'com.programmesport.adaptive.OutdoorMap2027JourneyTest',
-                                      'com.programmesport.adaptive.HealthSyncVisibleFamiliesTest'], selected)
+                                      'com.programmesport.adaptive.HealthSyncVisibleFamiliesTest',
+                                      'com.programmesport.adaptive.MapLibreSearchCameraUpdatesTest',
+                                      'com.programmesport.adaptive.OutdoorCameraTargetTest',
+                                      'com.programmesport.adaptive.NativeMapCameraPresentationTest',
+                                      'com.programmesport.adaptive.HealthClosedDiagnosticJourneyTest'], selected)
                     xml = root/'app-ui/build/test-results/testDebugUnitTest'
                     xml.mkdir(parents=True)
                     for name in selected[:1] if omit_suite else selected:
@@ -168,7 +172,7 @@ class PreviewPipelineTests(unittest.TestCase):
                             report = json.loads(output.removeprefix('report='))
                             self.assertEqual('samsung-delta', report['scope'])
                             self.assertEqual('officialSamsung', report['sdkMode'])
-                            self.assertEqual(7, report['modules']['app-ui']['tests'])
+                            self.assertEqual(11, report['modules']['app-ui']['tests'])
                             self.assertEqual('a'*40, report['sourceCommit'])
                 finally:
                     os.chdir(previous)

@@ -137,6 +137,12 @@ internal fun healthConnectPageProvenance(run: HealthImportRun?, batch: ArchiveBa
     var auditRun by remember { mutableStateOf<HealthImportRun?>(null) }
     var history by remember { mutableStateOf<List<String>?>(null) }
     var manualState by remember(data) { mutableStateOf<HealthManualImportState?>(null) }
+    var manualDiagnosticRun by remember(data) {mutableStateOf<HealthImportRun?>(null)}
+    LaunchedEffect(data,manualState) {
+        val store=data
+        val id=manualState?.runId
+        manualDiagnosticRun=if(store!=null && id!=null)withContext(Dispatchers.IO) {store.run(id)} else null
+    }
     val manualOverride=remember(data,transportOverride,autoController) {
         data?.takeIf { !browseOnly && (dataOverride!=null || transportOverride!=null) }?.let { store ->
             requireNotNull(autoController).manualImport(store,transport.value) { _ -> HealthManualAccess.AVAILABLE }
@@ -544,6 +550,10 @@ internal fun healthConnectPageProvenance(run: HealthImportRun?, batch: ArchiveBa
         if(job!=null) { LinearProgressIndicator(Modifier.fillMaxWidth());TextButton(onClick={job?.cancel()}) { Text("Mettre en pause") } }
         pendingIssue?.let { HealthSourceState("Import en attente à vérifier",it,failure=true)
             TextButton(enabled=!busy,onClick={action { refreshPending() }}) { Text("Réessayer les imports en attente") }
+        }
+        if(manualState?.phase==HealthManualImportPhase.FAILED)manualDiagnosticRun?.let {failedRun->
+            HealthImportDiagnosticPanel(failedRun,familyLabel={type->com.programmesport.healtharchive.presentation.SamsungPresentation.healthConnectFamilies[type] ?: "Famille Health Connect"},
+                dailyFaults=manualState?.takeIf {it.runId==failedRun.id}?.dailyFaults.orEmpty())
         }
         if(manualActive) TextButton(enabled=job==null,onClick={scope.launch {manualControl {cancelManual()};tick++}}) {Text("Arrêter la synchronisation")}
         if(manualState?.phase==HealthManualImportPhase.WAITING_FOREGROUND)
