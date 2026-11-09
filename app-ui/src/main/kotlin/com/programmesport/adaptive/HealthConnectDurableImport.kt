@@ -290,13 +290,24 @@ internal class HealthConnectDurableImport(private val data:HealthDataStore,
                 owned=change(owned,owned.second.copy(step=step+1,phase=HealthManualImportPhase.RUNNING,retryAt=null))
                 schedule(token,owned.second.step,0);return@withLock
             }
+            val aggregateFailures=owned.second.dailyFaults
+            // Samsung Health writes some steps/distance/active-calorie records with an empty interval
+            // (start == end). The Jetpack SDK rejects them while converting a readRecords page, so the
+            // raw page can never be read. Health Connect's own daily aggregate is unaffected: when the
+            // daily totals of that family are complete for the whole period, the family is imported.
+            val coveredByTotals:(String,List<HealthImportTask>)->Boolean={type,tasks->
+                type in HealthConnectDailyAggregateReader.types && type !in aggregateFailures &&
+                    owned.second.dailyUntil[type]==owned.second.choice.from && tasks.all {
+                        it.diagnostic?.fault?.reason==HealthFailureReason.SDK_RECORD_INVALID_INTERVAL}
+            }
             val failures=completed.tasks.filter {it.failed}.groupBy {it.spec["type"]?.jsonPrimitive?.content}
                 .filterKeys {it!=null}.mapKeys {requireNotNull(it.key)}
-            val aggregateFailures=owned.second.dailyFaults
+                .filterNot {(type,tasks)->coveredByTotals(type,tasks)}
             val retryRaw=failures.filter { (type,tasks)->
                 (owned.second.attempts[type] ?: 0)<3 && tasks.any {it.result==HealthTaskResult.SOURCE_ERROR &&
                     it.diagnostic?.fault?.stage in setOf(HealthImportStage.SDK_READ,HealthImportStage.REQUEST) && it.diagnostic?.fault?.reason !in
-                    setOf(HealthFailureReason.SDK_UNSUPPORTED_OPERATION,HealthFailureReason.SDK_UNAVAILABLE,HealthFailureReason.INVALID_ARGUMENT)}
+                    setOf(HealthFailureReason.SDK_UNSUPPORTED_OPERATION,HealthFailureReason.SDK_UNAVAILABLE,HealthFailureReason.INVALID_ARGUMENT,
+                        HealthFailureReason.SDK_RECORD_INVALID_INTERVAL)}
             }.keys
             val retryDaily=aggregateFailures.filter {(type,fault)->
                 (owned.second.attempts[type] ?: 0)<3 && fault.result==HealthTaskResult.SOURCE_ERROR &&
