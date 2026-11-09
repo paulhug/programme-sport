@@ -1,0 +1,541 @@
+{
+ "schema": 1,
+ "exerciseId": "hip_stretch",
+ "nameFr": "Étirement doux des fléchisseurs de hanche",
+ "summaryFr": "Étirement des fléchisseurs de hanche : un genou posé sur un support confortable, l'autre pied devant, on rentre légèrement le bassin et on avance très peu jusqu'à une tension douce.",
+ "levelFr": "Débutant",
+ "equipmentFr": [
+  "Un tapis ou un coussin",
+  "Sol dégagé",
+  "Poids du corps — aucun lest inventé"
+ ],
+ "provenance": {
+  "kind": "SYNTHESIS_UNREVIEWED",
+  "noteFr": "Synthèse Programme Sport de repères d'entraînement usuels, non relue par un professionnel. La prescription de la séance (répétitions, tempo, repos, réserve) prime."
+ },
+ "setup": [
+  {
+   "id": "setup-knee",
+   "topic": "FEET",
+   "stages": [
+    "SETUP"
+   ],
+   "shortFr": "Un genou au sol",
+   "detailFr": "Un genou est posé sur un coussin, l'autre pied est devant, la cheville à plat.",
+   "whyFr": "Un genou posé à même le solRecommandé : un coussin ménage l'articulation.",
+   "anchor": "KNEE"
+  },
+  {
+   "id": "setup-foot",
+   "topic": "FEET",
+   "stages": [
+    "SETUP"
+   ],
+   "shortFr": "Autre pied devant",
+   "detailFr": "Le pied d'avant est à plat, à environ une longueur de jambe du genou posé.",
+   "whyFr": "Un pied trop près ne laisse pas de place à l'avancée du bassin.",
+   "anchor": "FOOT",
+   "check": {
+    "kind": "HEIGHT_ABOVE",
+    "at": 0.0,
+    "a": "HEEL",
+    "b": "FLOOR",
+    "min": -5,
+    "max": 25
+   }
+  },
+  {
+   "id": "setup-hip",
+   "topic": "PLACEMENT",
+   "stages": [
+    "SETUP"
+   ],
+   "shortFr": "Bassin de profil",
+   "detailFr": "Le bassin regarde le côté, les épaules au-dessus des hanches.",
+   "whyFr": "Un bassin de trois quarts fait porter la tension ailleurs.",
+   "anchor": "PELVIS"
+  },
+  {
+   "id": "setup-torso",
+   "topic": "BACK",
+   "stages": [
+    "SETUP"
+   ],
+   "shortFr": "Buste droit",
+   "detailFr": "Le buste reste vertical, on ne s'affaisse pas sur la cuisse d'avant.",
+   "whyFr": "Se coucher sur la cuisse enlève la tension du quadriceps.",
+   "anchor": "CHEST"
+  }
+ ],
+ "cues": [
+  {
+   "id": "cue-hips",
+   "topic": "PELVIS",
+   "stages": [
+    "CONCENTRIC"
+   ],
+   "shortFr": "Le bassin rentre légèrement",
+   "detailFr": "On rentre doucement le bassin vers la cuisse d'avant, jusqu'à une tension douce.",
+   "whyFr": "C'est le bassin qui rentre, pas le buste qui se couche.",
+   "anchor": "PELVIS",
+   "check": {
+    "kind": "HORIZONTAL_OFFSET",
+    "at": 0.6,
+    "a": "KNEE",
+    "b": "PELVIS",
+    "min": 0,
+    "max": 520
+   }
+  },
+  {
+   "id": "cue-torso",
+   "topic": "BACK",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "Buste droit",
+   "detailFr": "Le buste reste droit, on ne s'affaisse pas sur la cuisse d'avant.",
+   "whyFr": "Un buste affaissé transforme l'étirement en étirement du dos.",
+   "anchor": "LOWER_BACK",
+   "check": {
+    "kind": "SEGMENT_FROM_VERTICAL",
+    "at": 0.6,
+    "a": "PELVIS",
+    "b": "SHOULDER",
+    "min": 0,
+    "max": 30
+   }
+  },
+  {
+   "id": "cue-knee",
+   "topic": "FEET",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "Genou posé immobile",
+   "detailFr": "Le genou au sol ne bouge pas, il reste le point d'appui.",
+   "whyFr": "Un genou qui glisse enlève la stabilité de la posture.",
+   "anchor": "KNEE"
+  },
+  {
+   "id": "cue-neck",
+   "topic": "GAZE",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "Regard devant",
+   "detailFr": "La tête reste dans l'axe, le menton rentré.",
+   "whyFr": "Lever le menton tend la nuque.",
+   "anchor": "CHIN"
+  },
+  {
+   "id": "cue-grip",
+   "topic": "GRIP",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "Mains relâchées",
+   "detailFr": "Les mains sont posées sur la cuisse d'avant, sans appui.",
+   "whyFr": "S'appuyer sur la cuisse enlève la tension du quadriceps.",
+   "anchor": "HAND"
+  },
+  {
+   "id": "cue-hands",
+   "topic": "HANDS",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "Mains en appui léger",
+   "detailFr": "Les mains restent posées, le poids du corps reste sur le genou et le pied d'avant.",
+   "whyFr": "Un transfert de poids sur les mains annule l'étirement.",
+   "anchor": "HAND"
+  },
+  {
+   "id": "cue-path",
+   "topic": "TRAJECTORY",
+   "stages": [
+    "CONCENTRIC"
+   ],
+   "shortFr": "Le bassin rentre en arrière",
+   "detailFr": "Le bassin recule légèrement vers la cuisse d'avant, sur une courte distance.",
+   "whyFr": "Un bassin qui avance loin de la cuisse annule la tension.",
+   "anchor": "PELVIS"
+  },
+  {
+   "id": "cue-soft",
+   "topic": "AMPLITUDE",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "Tension douce",
+   "detailFr": "On avance très peu : on cherche une tension douce, pas une douleur.",
+   "whyFr": "Aller trop loin transforme l'étirement en blessure.",
+   "anchor": "PELVIS"
+  },
+  {
+   "id": "hs3-gaze",
+   "topic": "GAZE",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "Regard stable",
+   "detailFr": "Le regard reste devant, loin du sol.",
+   "whyFr": "Lever le menton tend la nuque.",
+   "anchor": "EYES"
+  },
+  {
+   "id": "hs3-breathing",
+   "topic": "BREATHING",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "Respirer",
+   "detailFr": "Inspire et souffle sans bloquer.",
+   "whyFr": "Pas d'apnée pendant l'effort.",
+   "anchor": "ABDOMEN"
+  },
+  {
+   "id": "hs3-bracing",
+   "topic": "BRACING",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "Ventre gainé",
+   "detailFr": "Le ventre reste serré pendant la répétition.",
+   "whyFr": "Le gainage tient le tronc.",
+   "anchor": "ABDOMEN"
+  },
+  {
+   "id": "hs3-shoulders",
+   "topic": "SHOULDERS",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "Épaules basses",
+   "detailFr": "Les épaules restent loin des oreilles.",
+   "whyFr": "Des épaules haussées enlèvent de la place aux bras.",
+   "anchor": "SHOULDER"
+  },
+  {
+   "id": "hs3-scapulae",
+   "topic": "SCAPULAE",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "Omoplates stables",
+   "detailFr": "Les omoplates ne s'ouvrent pas vers le plafond.",
+   "whyFr": "Le scapula qui part creuse le haut du dos.",
+   "anchor": "SCAPULA"
+  },
+  {
+   "id": "hs3-wrists",
+   "topic": "WRISTS",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "Poignets dans l'axe",
+   "detailFr": "Les poignets restent droits, dans l'axe des avant-bras.",
+   "whyFr": "Un poignet cassé fatigue la main.",
+   "anchor": "WRIST"
+  },
+  {
+   "id": "hs3-elbows",
+   "topic": "ELBOWS",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "Coudes guidés",
+   "detailFr": "Les coudes suivent la trajectoire prévue, sans écart excessif.",
+   "whyFr": "Protège l'articulation.",
+   "anchor": "ELBOW"
+  },
+  {
+   "id": "hs3-amplitude",
+   "topic": "AMPLITUDE",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "Amplitude constante",
+   "detailFr": "La même amplitude à chaque répétition.",
+   "whyFr": "Rend les séances comparables.",
+   "anchor": "KNEE"
+  },
+  {
+   "id": "hs3-rhythm",
+   "topic": "RHYTHM",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "Tempo régulier",
+   "detailFr": "Descente et remontée de même durée, sans à-coup.",
+   "whyFr": "Un tempo propre garde la tension.",
+   "anchor": "KNEE"
+  },
+  {
+   "id": "hs3-tempo",
+   "topic": "TEMPO",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "Tempo d'apprentissage",
+   "detailFr": "Repère d'apprentissage : quand la séance prescrit un tempo, c'est lui qui s'applique.",
+   "whyFr": "La séance prime.",
+   "anchor": "KNEE"
+  },
+  {
+   "id": "hs3-eccentric",
+   "topic": "ECCENTRIC",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "Phase descendante contrôlée",
+   "detailFr": "La descente est maîtrisée, on ne laisse rien tomber.",
+   "whyFr": "La phase descendante compte autant que la remontée.",
+   "anchor": "KNEE"
+  },
+  {
+   "id": "hs3-concentric",
+   "topic": "CONCENTRIC",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "Remontée franche",
+   "detailFr": "La remontée se fait sans rebondir ni compenser.",
+   "whyFr": "Finition propre.",
+   "anchor": "KNEE"
+  },
+  {
+   "id": "hs3-lockout",
+   "topic": "LOCKOUT",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "Fin de répétition propre",
+   "detailFr": "La position de fin est tenue une seconde, sans secousse.",
+   "whyFr": "Le verrouillage protège l'articulation.",
+   "anchor": "KNEE"
+  },
+  {
+   "id": "hs3-pause",
+   "topic": "PAUSE",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "Pas de rebond",
+   "detailFr": "On ne rebondit pas en fin de répétition.",
+   "whyFr": "Le rebond enlève du travail.",
+   "anchor": "KNEE"
+  },
+  {
+   "id": "hs3-corrections",
+   "topic": "CORRECTIONS",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "Corriger avant de continuer",
+   "detailFr": "Si la posture part, tu arrêtes la répétition et tu reprends.",
+   "whyFr": "Continuer sur une position cassée n'apprend rien.",
+   "anchor": "KNEE"
+  },
+  {
+   "id": "hs3-stop_signal",
+   "topic": "STOP_SIGNAL",
+   "stages": [
+    "ALL"
+   ],
+   "shortFr": "Arrêt si douleur",
+   "detailFr": "Tu arrêtes la série si une douleur vive apparaît.",
+   "whyFr": "Forcer sur une douleur vive peut aggraver une lésion.",
+   "anchor": "KNEE"
+  }
+ ],
+ "phases": [
+  {
+   "id": "ph-setup",
+   "stage": "SETUP",
+   "labelFr": "Installation",
+   "cueFr": "Un genou sur coussin, l'autre pied devant, buste droit."
+  },
+  {
+   "id": "ph-start",
+   "stage": "START",
+   "labelFr": "Départ",
+   "cueFr": "Bassin neutre, tension nulle."
+  },
+  {
+   "id": "ph-in",
+   "stage": "CONCENTRIC",
+   "labelFr": "Rentrée",
+   "cueFr": "Le bassin rentre doucement, la tension se fait.",
+   "rigAt": 0.45,
+   "breathing": "EXHALE",
+   "durationHintFr": "≈ 4 s"
+  },
+  {
+   "id": "ph-hold",
+   "stage": "BOTTOM",
+   "labelFr": "Tension",
+   "cueFr": "On tient la tension douce, on respire.",
+   "rigAt": 0.75,
+   "breathing": "FREE",
+   "durationHintFr": "15 à 30 s"
+  },
+  {
+   "id": "ph-out",
+   "stage": "ECCENTRIC",
+   "labelFr": "Retour",
+   "cueFr": "Le bassin repart doucement.",
+   "rigAt": 0.25,
+   "breathing": "INHALE",
+   "durationHintFr": "≈ 4 s"
+  },
+  {
+   "id": "ph-lock",
+   "stage": "LOCKOUT",
+   "labelFr": "Retour",
+   "cueFr": "Bassin neutre, aucune tension.",
+   "rigAt": 0.0,
+   "breathing": "FREE"
+  },
+  {
+   "id": "ph-end",
+   "stage": "RACK",
+   "labelFr": "Fin",
+   "cueFr": "Tu changes de côté, tu souffles."
+  }
+ ],
+ "tempo": {
+  "eccentricS": [
+   4.0,
+   5.0
+  ],
+  "bottomPauseS": [
+   15.0,
+   30.0
+  ],
+  "concentricFr": "Rentrée du bassin",
+  "topPauseS": [
+   0.0,
+   0.0
+  ],
+  "noteFr": "Repère d'apprentissage : cet étirement se tient, il ne se compte pas en répétitions rapides."
+ },
+ "errors": [
+  {
+   "id": "err-fold",
+   "titleFr": "Buste qui s'affaisse",
+   "region": "CHEST",
+   "stages": [
+    "ALL"
+   ],
+   "seeFr": "Le buste se couche sur la cuisse d'avant.",
+   "riskFr": "La tension quitte le quadriceps et part dans le dos.",
+   "fixFr": "Reste droit, rentre le bassin.",
+   "severity": "CORRECT",
+   "fault": "TORSO_COLLAPSE"
+  },
+  {
+   "id": "err-push",
+   "titleFr": "Bassin qui part trop loin",
+   "region": "PELVIS",
+   "stages": [
+    "ALL"
+   ],
+   "seeFr": "On avance jusqu'à sentir une douleur vive.",
+   "riskFr": "Une tension trop forte transforme l'étirement en blessure.",
+   "fixFr": "Avance très peu, la tension doit rester douce.",
+   "severity": "CORRECT"
+  },
+  {
+   "id": "err-knee",
+   "titleFr": "Genou qui glisse",
+   "region": "KNEE",
+   "stages": [
+    "ALL"
+   ],
+   "seeFr": "Le genou au sol glisse vers l'avant.",
+   "riskFr": "La posture perd son appui et la tension change de place.",
+   "fixFr": "Cale le genou sur le coussin.",
+   "severity": "CORRECT",
+   "fault": "FEET_UNSTABLE"
+  },
+  {
+   "id": "err-pain",
+   "titleFr": "Douleur vive",
+   "region": "PELVIS",
+   "stages": [
+    "ALL"
+   ],
+   "seeFr": "Douleur nette à l'avant de la cuisse ou au genou.",
+   "riskFr": "Forcer sur une douleur vive peut aggraver une lésion.",
+   "fixFr": "Arrête l'étirement. Consulter si la douleur persiste.",
+   "severity": "STOP"
+  }
+ ],
+ "sensations": {
+  "expectedFr": [
+   "Tension douce à l'avant de la cuisse.",
+   "Souffle régulier.",
+   "Confort."
+  ],
+  "mustNotHurtFr": [
+   "Cuisse.",
+   "Genou.",
+   "Bas du dos."
+  ]
+ },
+ "muscleRolesFr": {
+  "muscle:iliopsoas": "Moteur principal : iliopsoas.",
+  "muscle:rectus_femoris": "Moteur principal : rectus femoris.",
+  "muscle:tensor_fasciae_latae": "Aident le mouvement : tensor fasciae latae."
+ },
+ "joints": [
+  {
+   "code": "hip",
+   "labelFr": "Hanche",
+   "attentionFr": "Rentre légèrement vers l'avant.",
+   "anchor": "PELVIS"
+  },
+  {
+   "code": "knee",
+   "labelFr": "Genou",
+   "attentionFr": "Posé au sol, immobile.",
+   "anchor": "KNEE"
+  }
+ ],
+ "safety": {
+  "setupFr": [
+   "Un tapis et un coussin pour le genou.",
+   "Espace dégagé devant pour l'avance du bassin."
+  ],
+  "aloneFr": [
+   "Aucun risque d'accident isolé : c'est un étirement au sol, sans charge."
+  ],
+  "failureFr": [
+   "Tu relâches le bassin, tu changes de côté, tu souffles."
+  ]
+ },
+ "variants": [
+  {
+   "kind": "EASIER",
+   "nameFr": "Étirement allongé sur le dos",
+   "whyFr": "La jambe est tirée vers soi, sans charge. Hors catalogue de l'application.",
+   "catalogId": null
+  },
+  {
+   "kind": "BODYWEIGHT",
+   "nameFr": "Mobilité de hanche à 90°",
+   "whyFr": "La mobilité de hanche, au sol.",
+   "catalogId": "hip90"
+  },
+  {
+   "kind": "ALTERNATIVE",
+   "nameFr": "Charnière de hanche",
+   "whyFr": "La même articulation, en mouvement.",
+   "catalogId": "hip_hinge"
+  }
+ ],
+ "notApplicable": {
+  "EQUIPMENT_VARIANTS": "Pas de machine : un coussin suffit."
+ }
+}
