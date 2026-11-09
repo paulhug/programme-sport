@@ -108,6 +108,19 @@ class SamsungUpgradeJourneyTest {
         }
     }
     private fun click(text:String)=compose.onNodeWithText(text).performScrollTo().performClick()
+    private fun openFirstArchivedRecord() {
+        compose.awaitOrDump("The existing archive is ready to open",20000) {
+            compose.onAllNodes(hasText("Voir les 17 éléments") and isEnabled()).fetchSemanticsNodes().size==1
+        }
+        compose.onNodeWithText("Voir les 17 éléments").performScrollTo()
+            .assertIsEnabled().performSemanticsAction(SemanticsActions.OnClick)
+        // Reading the encrypted page uses Dispatchers.IO, outside Compose idling.
+        // Wait for the actual record, without weakening the archive or restoration checks.
+        compose.awaitOrDump("The first of the 17 archived records is ready",20000) {
+            compose.onAllNodesWithTag("samsung-record-0").fetchSemanticsNodes().size==1
+        }
+        compose.onNodeWithTag("samsung-record-0").performScrollTo().performClick()
+    }
     private fun navigate() {
         compose.awaitOrDump("Today 2027 ready",20000) { compose.todaySurfaceNodes().fetchSemanticsNodes().isNotEmpty() };compose.openProductDestination("sync")
         // The hub's local projection can move this row while its IO completes.
@@ -186,7 +199,7 @@ class SamsungUpgradeJourneyTest {
         compose.onNodeWithText("Importer / choisir la période").performScrollTo().assertIsEnabled().performClick()
         waitFor("Archives confirmées (1)")
         compose.onNodeWithText("Lire une page").performScrollTo().assertIsEnabled()
-        click("Voir les 17 éléments");compose.onNodeWithTag("samsung-record-0").performScrollTo().performClick()
+        openFirstArchivedRecord()
         waitFor("Élément 1 / 17")
     }
     @Test fun failedLegacyCopyIsReportedButNewImportAndOriginalArchivesRemainAccessible() {
@@ -195,7 +208,7 @@ class SamsungUpgradeJourneyTest {
         click("Importer / choisir la période")
         compose.onNodeWithText("Lire toute la période").performScrollTo().assertIsEnabled()
         click("Anciennes archives");waitFor("Archives confirmées (1)")
-        click("Voir les 17 éléments");compose.onNodeWithTag("samsung-record-0").performScrollTo().performClick()
+        openFirstArchivedRecord()
         waitFor("Élément 1 / 17")
     }
     @Test fun backgroundDuringFirstOpeningRetriesOnReturn() {
@@ -275,8 +288,7 @@ class SamsungUpgradeJourneyTest {
         compose.onNodeWithText("Du (AAAA-MM-JJ)").performScrollTo().performTextReplacement("2026-09-01")
         click("Anciennes archives");waitFor("Archives confirmées (1)")
         compose.onAllNodesWithText("Lire une page").assertCountEquals(0)
-        click("Voir les 17 éléments")
-        compose.onNodeWithTag("samsung-record-0").performScrollTo().performClick()
+        openFirstArchivedRecord()
         waitFor("Élément 1 / 17")
         compose.activityRule.scenario.recreate()
         waitFor("Élément 1 / 17")
