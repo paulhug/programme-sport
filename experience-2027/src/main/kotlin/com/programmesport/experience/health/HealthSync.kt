@@ -194,9 +194,13 @@ object HealthSync {
     }
 
     fun result(f: SyncFacts): SyncResult {
-        val r = f.result ?: SyncResultFacts("Health Connect", null, f.lastSuccess,
+        val raw = f.result ?: SyncResultFacts("Health Connect", null, f.lastSuccess,
             f.categories.map { SyncFamilyResult(it.titleFr, it.titleFr, null, it.granted, false) },
             pending = f.pending, problemFr = f.error, automatic = f.autoEnabled, journalKnown = false)
+        // A covered period ends at the exclusive midnight after today: never present that bound
+        // as a measurement date in the future ("Mesures · 10 nov. 0 h 00" on the 9th).
+        val r = raw.copy(latestAt = raw.latestAt?.coerceAtMost(f.now),
+            families = raw.families.map { it.copy(latestAt = it.latestAt?.coerceAtMost(f.now)) })
         val problems = r.families.filter { it.wanted && (!it.unsupported || it.authorized == false) &&
             (it.reasonFr != null || it.authorized == false || !it.complete) }
         val waiting = r.pending > 0 || f.pending > 0 || f.manualReview ||

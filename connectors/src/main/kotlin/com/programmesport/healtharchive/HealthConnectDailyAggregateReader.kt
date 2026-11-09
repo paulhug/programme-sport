@@ -16,6 +16,8 @@ class HealthConnectDailyAggregateReader(private val client:HealthConnectClient,
     private val now:()->Instant=Instant::now) {
     companion object {
         val types=setOf("StepsRecord","DistanceRecord","ActiveCaloriesBurnedRecord","TotalCaloriesBurnedRecord")
+        /** Package names that contributed to each family's totals in this process (diagnostic only). */
+        val lastOrigins=java.util.concurrent.ConcurrentHashMap<String,Set<String>>()
     }
     suspend fun read(type:String,from:LocalDate,until:LocalDate,zone:ZoneId):List<HealthConnectDailyTotal> {
         val request=healthConnectReadBoundary(HealthImportStage.REQUEST) {
@@ -42,6 +44,10 @@ class HealthConnectDailyAggregateReader(private val client:HealthConnectClient,
         currentCoroutineContext().ensureActive();grants()
         val readAt=now().toString()
         val result=healthConnectReadBoundary(HealthImportStage.SDK_READ) {client.aggregateGroupByPeriod(request)}
+        runCatching {
+            val origins=result.flatMap {row->row.result.dataOrigins.map {it.packageName}}.toSet()
+            if(origins.isNotEmpty())lastOrigins.merge(type,origins) {old,new->old+new}
+        }
         currentCoroutineContext().ensureActive();grants()
         return healthConnectReadBoundary(HealthImportStage.MAPPING) {
             val byDay=result.associateBy {row->

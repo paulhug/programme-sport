@@ -43,7 +43,10 @@ internal fun healthManualStatusFr(state:HealthManualImportState):String {
         com.programmesport.healtharchive.presentation.SamsungPresentation.healthConnectFamilies[it] ?: "données Santé"
     }.distinct().take(3).joinToString(", ")
     val failed=if(families.isEmpty())"La lecture" else families
-    return when(state.phase) {
+    // Which apps feed the step totals: two origins (or one app writing phone + watch) explain a doubled count.
+    val stepOrigins=com.programmesport.healtharchive.HealthConnectDailyAggregateReader.lastOrigins["StepsRecord"]
+        ?.sorted()?.takeIf {it.isNotEmpty()}?.let {" · Sources des pas : ${it.joinToString(", ")}"} ?: ""
+    return stepOrigins.let {origins->when(state.phase) {
         HealthManualImportPhase.RUNNING -> "Synchronisation en cours."
         HealthManualImportPhase.RETRYING -> "$failed : nouvel essai automatique."
         HealthManualImportPhase.WAITING_FOREGROUND -> "Lecture en pause : rouvre cet écran ou autorise la lecture en arrière-plan."
@@ -52,7 +55,7 @@ internal fun healthManualStatusFr(state:HealthManualImportState):String {
         }?.let { " · $it" } ?: "")
         HealthManualImportPhase.FAILED -> "$failed : lecture non terminée. Réessaie."+(state.faultCode?.let { " (code : $it)" } ?: "")
         HealthManualImportPhase.CANCELLED -> "Synchronisation arrêtée."
-    }
+    }.let {text->if(state.phase==HealthManualImportPhase.SUCCEEDED || state.phase==HealthManualImportPhase.FAILED)text+origins else text}}
 }
 
 /** A confirmed partial import still owns private pages excluded from the published data. */
