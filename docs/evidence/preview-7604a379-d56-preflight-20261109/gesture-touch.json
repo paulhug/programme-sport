@@ -1,0 +1,17 @@
+{
+  "method": "touch",
+  "native_marker_tap_observed_from_image": [
+    734,
+    1008
+  ],
+  "native_map_view": true,
+  "initial_lyon_card": true,
+  "route_or_outing_created": false,
+  "outside_map_touch": [
+    540,
+    850
+  ],
+  "card_closed": true,
+  "reopened_by_native_marker": true,
+  "result": "PASS"
+}

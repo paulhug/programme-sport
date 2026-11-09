@@ -1,0 +1,31 @@
+{
+  "source": "7604a37988b16d715c2140afe635384e70d563c3",
+  "apk_sha256": "3c1d0be313e9f0ae03d12eae6faead44b3775e595215f87a9d68279d21a86899",
+  "avd": "D56_PREVIEW_TRANSFER_API35",
+  "api": 35,
+  "abi": "x86_64",
+  "uid_preserved": true,
+  "first_install_preserved": true,
+  "export_preserved": true,
+  "android_PIN_preserved": true,
+  "application_lock": "OFF",
+  "journal_entry_count": 2,
+  "musculation_preserved": true,
+  "synthetic_D56_goal_preserved": true,
+  "jour_opened": true,
+  "sante_opened_empty_state": true,
+  "sante_screencap": "black; protected view, semantic evidence retained; no privacy override",
+  "native_map_rendered": true,
+  "lyon_card_opened": true,
+  "closure_and_native_reopen": {
+    "back": "PASS",
+    "touch": "PASS",
+    "cross": "PASS",
+    "swipe": "PASS"
+  },
+  "new_route_or_outing_created": false,
+  "health_sync_or_permission_changed": false,
+  "phone_touched": false,
+  "D53_preserved_offline": true,
+  "verdict": "PASS within the targeted AVD preflight scope"
+}

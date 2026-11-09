@@ -1,0 +1,70 @@
+{
+  "source": "7604a37988b16d715c2140afe635384e70d563c3",
+  "root_go": 6732973957,
+  "before": {
+    "avd": "D56_PREVIEW_TRANSFER_API35",
+    "api": 35,
+    "abi": "x86_64",
+    "user_state": [
+      "RUNNING_UNLOCKED"
+    ],
+    "android_credential_type": [
+      "PIN"
+    ],
+    "package": "com.programmesport.adaptive.preview",
+    "versionName": [
+      "0.48.1-cw029"
+    ],
+    "versionCode": [
+      "59"
+    ],
+    "uid": 10210,
+    "firstInstallTime": [
+      "2026-11-07 09:52:39"
+    ],
+    "apk_sha256": "0456714def72fd9aa8c459a4fd425a5a4565ad7464c2b20ee16d3683ea643070",
+    "exports": [
+      {
+        "file": "programme-sport-2026-11-06.psbackup",
+        "sha256": "0603776275f0967c634c18d9b41004571c1dedd9b95634c3c5c27058a52cf9dd",
+        "bytes": 4127
+      }
+    ],
+    "new_apk_installed": false,
+    "phone_touched": false
+  },
+  "after": {
+    "avd": "D56_PREVIEW_TRANSFER_API35",
+    "api": 35,
+    "abi": "x86_64",
+    "user_state": [
+      "RUNNING_UNLOCKED"
+    ],
+    "android_credential_type": [
+      "PIN"
+    ],
+    "package": "com.programmesport.adaptive.preview",
+    "versionName": [
+      "0.48.1-cw029"
+    ],
+    "versionCode": [
+      "59"
+    ],
+    "uid": 10210,
+    "firstInstallTime": [
+      "2026-11-07 09:52:39"
+    ],
+    "apk_sha256": "3c1d0be313e9f0ae03d12eae6faead44b3775e595215f87a9d68279d21a86899",
+    "exports": [
+      {
+        "file": "programme-sport-2026-11-06.psbackup",
+        "sha256": "0603776275f0967c634c18d9b41004571c1dedd9b95634c3c5c27058a52cf9dd",
+        "bytes": 4127
+      }
+    ],
+    "new_apk_installed": true,
+    "phone_touched": false
+  },
+  "data_clear": false,
+  "phone_touched": false
+}

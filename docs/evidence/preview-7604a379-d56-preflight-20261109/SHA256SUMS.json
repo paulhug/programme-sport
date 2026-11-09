@@ -1,0 +1,127 @@
+[
+  {
+    "file": "after-app-lock.png",
+    "bytes": 784618,
+    "sha256": "740daaacf05dc62264babbf5c3b17c77188fcaf7cdb7046757681eaba025f2b0"
+  },
+  {
+    "file": "after-jour.png",
+    "bytes": 1184930,
+    "sha256": "27469b6b879f7ed0bf9deb9a41980bf50a1601fa23eceacd4c5f2113f7176a5a"
+  },
+  {
+    "file": "after-journal-count.png",
+    "bytes": 806423,
+    "sha256": "41df678903e7b713b8c96d3a8d2a34b00734f3602ae57e3225b3507e30ec361d"
+  },
+  {
+    "file": "after-map.png",
+    "bytes": 750529,
+    "sha256": "810bbf9b523c4086525216de632382d30ea0a9e3333c2b5c491bc1f95b284755"
+  },
+  {
+    "file": "after-objectifs.png",
+    "bytes": 928914,
+    "sha256": "8e4e972d43fdd6dda4518c2e05d0207b9f3e39ccc7421f462a07a10aa6fca773"
+  },
+  {
+    "file": "apk-identity.json",
+    "bytes": 697,
+    "sha256": "46fbcd0cb6783f79c8a25c5f5136d914cfa28974d9cdf65530ca572e354a0c63"
+  },
+  {
+    "file": "before-jour.png",
+    "bytes": 1235710,
+    "sha256": "8f5bf7e8cd418eb3c46d985aa34ea31a2cac5e33d4dc8803558e0478be794d51"
+  },
+  {
+    "file": "before-journal-count.png",
+    "bytes": 811642,
+    "sha256": "8c0ea47e376e1f08698d801be8123bad5c6e161ac11f04fcd4764d7b0e7eab64"
+  },
+  {
+    "file": "before-objectifs.png",
+    "bytes": 939529,
+    "sha256": "9b0f1688a678ff718ce9344a9086fd1bde748ac15c4625b1bc20bf4c921fedf0"
+  },
+  {
+    "file": "final-preservation.json",
+    "bytes": 1004,
+    "sha256": "5fe9f2c07ef54c0a5dbb4a0484e9e308a7c8e959fbb29554650854f3e653af64"
+  },
+  {
+    "file": "gesture-back.json",
+    "bytes": 263,
+    "sha256": "bba45539eb8c2d2e3f5bb1d7cfeb7ee9839000c8b4bf6488140c671bf2f7b3e0"
+  },
+  {
+    "file": "gesture-cross.json",
+    "bytes": 264,
+    "sha256": "1879eb9fdbcf15c60ad8035f4abc790b01bd6345d5b5a868e4c0cdc8ede88732"
+  },
+  {
+    "file": "gesture-swipe.json",
+    "bytes": 333,
+    "sha256": "976846356b3879037ecc02dbfa72541c2975a18bb020cd403993380413b44ae9"
+  },
+  {
+    "file": "gesture-touch.json",
+    "bytes": 311,
+    "sha256": "23e08d0d46fea2c93486ef840f3affb27a6c1559bd6a5c9ea3c3d4d36ea85fbb"
+  },
+  {
+    "file": "lyon-closed-back.png",
+    "bytes": 753359,
+    "sha256": "2cc6f501471447ccad99ffbde0441d57dc3ebbddbed71360c0a439fe1503878f"
+  },
+  {
+    "file": "lyon-closed-cross.png",
+    "bytes": 753604,
+    "sha256": "f29df4db7d52ba9e34b5527487a7d778e7019e51d54d0956f70666149311e242"
+  },
+  {
+    "file": "lyon-closed-swipe.png",
+    "bytes": 747545,
+    "sha256": "652361591b8863e73abf13a0d7c6611a7952ed7574d6efc3dd2fb6fc28bb6c40"
+  },
+  {
+    "file": "lyon-closed-touch.png",
+    "bytes": 750530,
+    "sha256": "86f65c94ca6b2f0ff2912118f7cf633acf0902a6e91a99ac8a7fdb05f6b4d5af"
+  },
+  {
+    "file": "lyon-open-initial.png",
+    "bytes": 688324,
+    "sha256": "06921079940c8a43fe1f7d9c252008cdf90d12b9d203fe1d077cae70525bb6a2"
+  },
+  {
+    "file": "lyon-reopened-back.png",
+    "bytes": 682264,
+    "sha256": "156c39aff06029d2c54849411bad57e5b1d622463ed7fdf22fb3b9b660d8429f"
+  },
+  {
+    "file": "lyon-reopened-cross.png",
+    "bytes": 685080,
+    "sha256": "6a790ad2ade594fec574e581935e0e1c54583338c9306b71b407bde4d1e36737"
+  },
+  {
+    "file": "lyon-reopened-swipe.png",
+    "bytes": 682186,
+    "sha256": "0f04e1d05b3996ba478d626595f38163c0017a6736021b50e3a21bc36c96d07f"
+  },
+  {
+    "file": "lyon-reopened-touch.png",
+    "bytes": 686796,
+    "sha256": "b29984740e4c3bdc80d3c6dfc83340f8c81792d378a057555e3d9d6cd4bf0d40"
+  },
+  {
+    "file": "REPORT.md",
+    "bytes": 3908,
+    "sha256": "c3c5a50189e72d9adbaecbfa56e435351b0f13496a1ed05c67f9e9c063135898"
+  },
+  {
+    "file": "upgrade.json",
+    "bytes": 1669,
+    "sha256": "378fde2426b64f3032289d82bde9b2531ef456faa4f2efd0d919cb8eb9c67eea"
+  }
+]
