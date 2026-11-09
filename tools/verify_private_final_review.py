@@ -1085,7 +1085,7 @@ D58_FIX = {'files': {'app-ui/src/androidTest/kotlin/com/programmesport/adaptive/
            'connectors/src/main/kotlin/com/programmesport/healtharchive/HealthConnectArchiveTransport.kt': {'mode': '100644',
                                                                                                             'sha256': 'a8a703bbdc77b5c38ffbe909e304d21ffa9c88265646fe4bc4c33e97b78a91bd'},
            'connectors/src/main/kotlin/com/programmesport/healtharchive/HealthConnectDailyAggregateReader.kt': {'mode': '100644',
-                                                                                                                'sha256': '9bb8ff2a0cd574017ebdd592e532688b7fea56b247f563142fd553eb0da62be2'},
+                                                                                                                'sha256': 'cdd830e672b96c944261d32f698b46cf7266e40fe840177a3eda6ba234b3dde2'},
            'connectors/src/test/kotlin/com/programmesport/HealthAutoReaderTest.kt': {'mode': '100644',
                                                                                      'sha256': 'c54b46bd7dab95f3250b6c2a92daa93c53a520108e8c9f62df4896baa6df77fc'},
            'content/src/main/resources/assistant-chat-fr.txt': {'mode': '100644',
@@ -1382,7 +1382,7 @@ D58_FIX = {'files': {'app-ui/src/androidTest/kotlin/com/programmesport/adaptive/
                                              'sha256': 'cce03fa5dc197304df1b2fd73973081f13f54595632302df245551277ecd58fc'},
            'tools/test_pedagogy_packaging_reserve.py': {'mode': '100644',
                                                         'sha256': '157a810fa89c759091f80de84d6f79d53cb5875d4e1f9afc7c934da3fce408b9'}},
- 'source': 'fcd4c7d8bd8b770ae35f9b59a2dd43345f4aee77'}
+ 'source': '8b08b2f50688a3449b3bbfbbe2383654337a7e98'}
 D57_CAPTURE_PATHS = frozenset({
     'docs/evidence/d57-readable/synthetic-jvm-d57-current-light.png',
     'docs/evidence/d57-readable/synthetic-jvm-d57-current-dark.png',
