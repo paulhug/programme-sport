@@ -679,7 +679,7 @@ D58_FIX = {'files': {'app-ui/src/androidTest/kotlin/com/programmesport/adaptive/
            'app-ui/src/main/kotlin/com/programmesport/adaptive/HealthConnectDataImport.kt': {'mode': '100644',
                                                                                              'sha256': 'a5cd92a89dda3d3e94a12f9a1849cb0890c666fb6f6df5db157bab9ba8f9c15a'},
            'app-ui/src/main/kotlin/com/programmesport/adaptive/HealthConnectDurableImport.kt': {'mode': '100644',
-                                                                                                'sha256': '9f19b3d9594f604e7115a2fbd0dc9685fd9c77d92d624457f488b304bd38d652'},
+                                                                                                'sha256': '2f57158b1d94c1b81d70f46b5cfb966ac584f909a5d57514afc2cee9fa715781'},
            'app-ui/src/main/kotlin/com/programmesport/adaptive/HealthConnectScreen.kt': {'mode': '100644',
                                                                                          'sha256': '310d1a8cd9e07b2b38922168100d8cc9174c376e7272c2ec945cdc05faded2e2'},
            'app-ui/src/main/kotlin/com/programmesport/adaptive/HealthDashboardReading.kt': {'mode': '100644',
@@ -847,7 +847,7 @@ D58_FIX = {'files': {'app-ui/src/androidTest/kotlin/com/programmesport/adaptive/
            'app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthConnectDailyAggregationJourneyTest.kt': {'mode': '100644',
                                                                                                                      'sha256': '63dd6fe5b8fa6512a2e3a261d561f53ce8c95a50993f9963e5767a1756adb653'},
            'app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthConnectDailyFaultDiagnosticJourneyTest.kt': {'mode': '100644',
-                                                                                                                         'sha256': '5775fc3677cbec65b441c61fa2207fd3d79e88411a2be78b5bd6d07d06e43ffe'},
+                                                                                                                         'sha256': '126d88b7cf3821c29b8d3782e2e3e6becc7c2ed7348b479b0233e69f04d6ad6c'},
            'app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthConnectDailyTotalsPresentationTest.kt': {'mode': '100644',
                                                                                                                      'sha256': '8d6075b48aca57a7ca237bb44960bdb4d6ef188a4c55b6a2061cbb41bc76a5de'},
            'app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthConnectDataImportTest.kt': {'mode': '100644',
@@ -1382,7 +1382,7 @@ D58_FIX = {'files': {'app-ui/src/androidTest/kotlin/com/programmesport/adaptive/
                                              'sha256': 'cce03fa5dc197304df1b2fd73973081f13f54595632302df245551277ecd58fc'},
            'tools/test_pedagogy_packaging_reserve.py': {'mode': '100644',
                                                         'sha256': '157a810fa89c759091f80de84d6f79d53cb5875d4e1f9afc7c934da3fce408b9'}},
- 'source': '273364ab514b9496820acf7904b58c8bf520074d'}
+ 'source': '997158588d9f54af43c4149f147d3e834e45c4df'}
 D57_CAPTURE_PATHS = frozenset({
     'docs/evidence/d57-readable/synthetic-jvm-d57-current-light.png',
     'docs/evidence/d57-readable/synthetic-jvm-d57-current-dark.png',
