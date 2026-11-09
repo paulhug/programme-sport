@@ -113,11 +113,23 @@ internal class HealthConnectDurableImport(private val data:HealthDataStore,
                 check(canonical(old.second.choice)==selected) {"HEALTH_IMPORT_ALREADY_PENDING"}
                 old.second
             } else {
-                val pending=data.pendingImports(HealthImportSource.HEALTH_CONNECT).mapNotNull {it.run}.filter {
+                val allPending=data.pendingImports(HealthImportSource.HEALTH_CONNECT)
+                val pending=allPending.mapNotNull {it.run}.filter {
                     runCatching {canonical(HealthConnectImportChoice.decode(it.request))==selected}.getOrDefault(false)
                 }
                 check(pending.size<=1) {"HEALTH_IMPORT_ALREADY_PENDING"}
-                val adopted=pending.singleOrNull()
+                val dailyOnly=old?.second?.takeIf {it.phase==HealthManualImportPhase.FAILED &&
+                    canonical(it.choice)==selected && it.failedTypes.isNotEmpty() &&
+                    it.failedTypes==it.dailyFaults.keys && it.failedTypes.all {type->type in HealthConnectDailyAggregateReader.types}}
+                // A confirmed archive is reusable only for the same failed daily ticket.
+                // Never adopt another source, a partial raw import or a competing draft.
+                val confirmed=if(allPending.isEmpty())dailyOnly?.runId?.let {id->data.run(id)?.takeIf {run->
+                    run.id==id && run.status==HealthImportStatus.CONFIRMED && !run.partial &&
+                        run.tasks.all {it.cursor?.complete==true && it.validResult} &&
+                        runCatching {HealthConnectDataImport.validate(run)
+                            canonical(HealthConnectImportChoice.decode(run.request))==selected}.getOrDefault(false)
+                }} else null
+                val adopted=pending.singleOrNull() ?: confirmed
                 // An explicit retry of this failed ticket keeps the same run/pages and
                 // admits only its failed families. Ordinary onVisible/resume stays inert.
                 val failed=old?.second?.takeIf {it.phase==HealthManualImportPhase.FAILED &&
@@ -276,6 +288,8 @@ internal class HealthConnectDurableImport(private val data:HealthDataStore,
                     }
                     if(!progressed)break
                 }
+                // Daily-only repair never mutates, recompacts or recollects a confirmed raw run.
+                if(activeRun.status==HealthImportStatus.CONFIRMED)activeRun else {
                 // Compact only untouched legacy descriptors under the import gate and ticket CAS.
                 val prepared=importer.compactLegacyPending(activeRun.id,owned.first)
                 // Adoption and commits share the same bounded worker slice as SDK collection.
@@ -284,6 +298,7 @@ internal class HealthConnectDurableImport(private val data:HealthDataStore,
                 }
                 importer.collect(activeRun.id,retryTypes=if(firstAttempt)owned.second.selected else emptySet(),
                     onFamilyComplete={value,type->commitComplete(value,type)})
+                }
             }
             currentCoroutineContext().ensureActive()
             if(completed==null) {
