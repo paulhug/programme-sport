@@ -1,0 +1,532 @@
+{
+  "schema": 1,
+  "exerciseId": "cat_cow",
+  "nameFr": "Mobilité du dos à quatre pattes",
+  "summaryFr": "Mobilité du dos à quatre pattes : on expire en arrondissant le dos, on inspire en creusant légèrement le dos et en ouvrant le thorax, sans casser la nuque.",
+  "levelFr": "Débutant",
+  "equipmentFr": [
+    "Un tapis",
+    "Sol non glissant",
+    "Poids du corps — aucun lest inventé"
+  ],
+  "provenance": {
+    "kind": "SYNTHESIS_UNREVIEWED",
+    "noteFr": "Synthèse Programme Sport de repères d'entraînement usuels, non relue par un professionnel. La prescription de la séance (répétitions, tempo, repos, réserve) prime."
+  },
+  "setup": [
+    {
+      "id": "setup-place",
+      "topic": "PLACEMENT",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Quatre appuis",
+      "detailFr": "Mains sous les épaules, genoux sous les hanches, le dos dans l'axe.",
+      "whyFr": "Une position de départ bancale fait tout le reste du mouvement bancal.",
+      "anchor": "HAND"
+    },
+    {
+      "id": "setup-mat",
+      "topic": "HANDS",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Tapis sous les mains et les genoux",
+      "detailFr": "Un tapis protège les poignets et les genoux.",
+      "whyFr": "L'appui se fait sur les mains : elles doivent être protégées.",
+      "anchor": "WRIST"
+    },
+    {
+      "id": "setup-neck",
+      "topic": "GAZE",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Nuque dans l'axe",
+      "detailFr": "La tête regarde entre les mains, la nuque reste longue.",
+      "whyFr": "Lever la tête casse la courbure cervicale.",
+      "anchor": "CHIN"
+    },
+    {
+      "id": "setup-space",
+      "topic": "FEET",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Espace devant et derrière",
+      "detailFr": "De la place pour le dos qui s'arrondit et se creuse.",
+      "whyFr": "Un dos qui touche le mur, c'est une amplitude bloquée.",
+      "anchor": "FOOT"
+    }
+  ],
+  "cues": [
+    {
+      "id": "cue-round",
+      "topic": "BACK",
+      "stages": [
+        "ECCENTRIC"
+      ],
+      "shortFr": "Le dos s'arrondit",
+      "detailFr": "En expirant, le dos s'arrondit doucement, comme un chat qui se gratte.",
+      "whyFr": "L'arrondi se fait lent, on ne force pas la fin de course.",
+      "anchor": "LOWER_BACK",
+      "check": {
+        "kind": "SEGMENT_FROM_VERTICAL",
+        "at": 0.3,
+        "a": "PELVIS",
+        "b": "SHOULDER",
+        "min": 60,
+        "max": 110
+      }
+    },
+    {
+      "id": "cue-arch",
+      "topic": "BACK",
+      "stages": [
+        "CONCENTRIC"
+      ],
+      "shortFr": "Le dos se creuse",
+      "detailFr": "En inspirant, le dos se creuse légèrement et le thorax s'ouvre.",
+      "whyFr": "On ne cherche pas à creuser au maximum : c'est une amplitude douce.",
+      "anchor": "LOWER_BACK",
+      "check": {
+        "kind": "SEGMENT_FROM_VERTICAL",
+        "at": 0.7,
+        "a": "PELVIS",
+        "b": "SHOULDER",
+        "min": 0,
+        "max": 95
+      }
+    },
+    {
+      "id": "cue-neck",
+      "topic": "GAZE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Regard entre les mains",
+      "detailFr": "La tête ne monte pas avec l'inspiration, elle reste basse.",
+      "whyFr": "Lever la tête en même temps que le dos annule le mouvement.",
+      "anchor": "CHIN"
+    },
+    {
+      "id": "cue-brace",
+      "topic": "BRACING",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Ventre qui se relâche à l'expiration",
+      "detailFr": "Le ventre se relâche en expirant, il ne se gonfle pas.",
+      "whyFr": "Gonfler le ventre par à-coups n'est pas une respiration diaphragmatique.",
+      "anchor": "ABDOMEN"
+    },
+    {
+      "id": "cue-grip",
+      "topic": "GRIP",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Mains qui restent à plat",
+      "detailFr": "Les doigts sont écartés, la paume à plat, la pression est constante.",
+      "whyFr": "Une prise sur les doigts fait glisser les mains en arrière.",
+      "anchor": "HAND"
+    },
+    {
+      "id": "cue-pelvis",
+      "topic": "PELVIS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Bassin immobile",
+      "detailFr": "Le bassin ne monte ni ne descend pendant que le dos se courbe.",
+      "whyFr": "Un bassin qui bouge transforme le mouvement en torsion du dos.",
+      "anchor": "PELVIS"
+    },
+    {
+      "id": "cue-path",
+      "topic": "TRAJECTORY",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Le dos suit une courbe continue",
+      "detailFr": "L'arrondi et le creusement s'enchaînent en une seule courbe lente.",
+      "whyFr": "Un dos qui change de direction brutalement perd le contrôle.",
+      "anchor": "LOWER_BACK"
+    },
+    {
+      "id": "cue-hand",
+      "topic": "HANDS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Mains au sol",
+      "detailFr": "Les mains restent à plat, les épaules ne se décollent pas.",
+      "whyFr": "Des épaules qui se décollent font monter le haut du dos sans controle.",
+      "anchor": "HAND",
+      "check": {
+        "kind": "HEIGHT_ABOVE",
+        "at": 0.5,
+        "a": "HAND",
+        "b": "FLOOR",
+        "min": -5,
+        "max": 60
+      }
+    },
+    {
+      "id": "cc-gaze",
+      "topic": "GAZE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Regard stable",
+      "detailFr": "Le regard reste devant, loin du sol.",
+      "whyFr": "Lever le menton tend la nuque.",
+      "anchor": "EYES"
+    },
+    {
+      "id": "cc-breathing",
+      "topic": "BREATHING",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Respirer",
+      "detailFr": "Inspire et souffle sans bloquer.",
+      "whyFr": "Pas d'apnée pendant l'effort.",
+      "anchor": "ABDOMEN"
+    },
+    {
+      "id": "cc-bracing",
+      "topic": "BRACING",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Ventre gainé",
+      "detailFr": "Le ventre reste serré pendant la répétition.",
+      "whyFr": "Le gainage tient le tronc.",
+      "anchor": "ABDOMEN"
+    },
+    {
+      "id": "cc-shoulders",
+      "topic": "SHOULDERS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Épaules basses",
+      "detailFr": "Les épaules restent loin des oreilles.",
+      "whyFr": "Des épaules haussées enlèvent de la place aux bras.",
+      "anchor": "SHOULDER"
+    },
+    {
+      "id": "cc-scapulae",
+      "topic": "SCAPULAE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Omoplates stables",
+      "detailFr": "Les omoplates ne s'ouvrent pas vers le plafond.",
+      "whyFr": "Le scapula qui part creuse le haut du dos.",
+      "anchor": "SCAPULA"
+    },
+    {
+      "id": "cc-wrists",
+      "topic": "WRISTS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Poignets dans l'axe",
+      "detailFr": "Les poignets restent droits, dans l'axe des avant-bras.",
+      "whyFr": "Un poignet cassé fatigue la main.",
+      "anchor": "WRIST"
+    },
+    {
+      "id": "cc-elbows",
+      "topic": "ELBOWS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Coudes guidés",
+      "detailFr": "Les coudes suivent la trajectoire prévue, sans écart excessif.",
+      "whyFr": "Protège l'articulation.",
+      "anchor": "ELBOW"
+    },
+    {
+      "id": "cc-amplitude",
+      "topic": "AMPLITUDE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Amplitude constante",
+      "detailFr": "La même amplitude à chaque répétition.",
+      "whyFr": "Rend les séances comparables.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "cc-rhythm",
+      "topic": "RHYTHM",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Tempo régulier",
+      "detailFr": "Descente et remontée de même durée, sans à-coup.",
+      "whyFr": "Un tempo propre garde la tension.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "cc-tempo",
+      "topic": "TEMPO",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Tempo d'apprentissage",
+      "detailFr": "Repère d'apprentissage : quand la séance prescrit un tempo, c'est lui qui s'applique.",
+      "whyFr": "La séance prime.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "cc-eccentric",
+      "topic": "ECCENTRIC",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Phase descendante contrôlée",
+      "detailFr": "La descente est maîtrisée, on ne laisse rien tomber.",
+      "whyFr": "La phase descendante compte autant que la remontée.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "cc-concentric",
+      "topic": "CONCENTRIC",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Remontée franche",
+      "detailFr": "La remontée se fait sans rebondir ni compenser.",
+      "whyFr": "Finition propre.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "cc-lockout",
+      "topic": "LOCKOUT",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Fin de répétition propre",
+      "detailFr": "La position de fin est tenue une seconde, sans secousse.",
+      "whyFr": "Le verrouillage protège l'articulation.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "cc-pause",
+      "topic": "PAUSE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Pas de rebond",
+      "detailFr": "On ne rebondit pas en fin de répétition.",
+      "whyFr": "Le rebond enlève du travail.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "cc-corrections",
+      "topic": "CORRECTIONS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Corriger avant de continuer",
+      "detailFr": "Si la posture part, tu arrêtes la répétition et tu reprends.",
+      "whyFr": "Continuer sur une position cassée n'apprend rien.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "cc-stop_signal",
+      "topic": "STOP_SIGNAL",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Arrêt si douleur",
+      "detailFr": "Tu arrêtes la série si une douleur vive apparaît.",
+      "whyFr": "Forcer sur une douleur vive peut aggraver une lésion.",
+      "anchor": "KNEE"
+    }
+  ],
+  "phases": [
+    {
+      "id": "ph-setup",
+      "stage": "SETUP",
+      "labelFr": "Installation",
+      "cueFr": "Quatre appuis sur tapis, dos dans l'axe, nuque longue."
+    },
+    {
+      "id": "ph-start",
+      "stage": "START",
+      "labelFr": "Départ",
+      "cueFr": "Dos neutre, regard entre les mains."
+    },
+    {
+      "id": "ph-round",
+      "stage": "ECCENTRIC",
+      "labelFr": "Arrondi",
+      "cueFr": "On expire, le dos s'arrondit doucement.",
+      "rigAt": 0.3,
+      "breathing": "EXHALE",
+      "durationHintFr": "≈ 3 s"
+    },
+    {
+      "id": "ph-arch",
+      "stage": "CONCENTRIC",
+      "labelFr": "Creusement",
+      "cueFr": "On inspire, le dos se creuse, le thorax s'ouvre.",
+      "rigAt": 0.7,
+      "breathing": "INHALE",
+      "durationHintFr": "≈ 3 s"
+    },
+    {
+      "id": "ph-back",
+      "stage": "RACK",
+      "labelFr": "Retour",
+      "cueFr": "On revient au dos neutre, on recommence lentement.",
+      "rigAt": 0.0,
+      "breathing": "FREE",
+      "durationHintFr": "8 à 12 cycles"
+    },
+    {
+      "id": "ph-end",
+      "stage": "RACK",
+      "labelFr": "Fin",
+      "cueFr": "Tu t'assois sur les talons, tu souffles."
+    }
+  ],
+  "tempo": {
+    "eccentricS": [
+      3.0,
+      4.0
+    ],
+    "bottomPauseS": [
+      0.0,
+      0.0
+    ],
+    "concentricFr": "Arrondi et creusement lents",
+    "topPauseS": [
+      0.0,
+      0.0
+    ],
+    "noteFr": "Repère d'apprentissage : on ne cherche pas la butée, on reste dans une amplitude confortable."
+  },
+  "errors": [
+    {
+      "id": "err-neck",
+      "titleFr": "Tête qui part",
+      "region": "HEAD",
+      "stages": [
+        "ALL"
+      ],
+      "seeFr": "La tête se lève et la nuque s'étire.",
+      "riskFr": "La cervicale compense et le dos ne travaille plus en segment.",
+      "fixFr": "Garde le regard entre les mains.",
+      "severity": "CORRECT",
+      "fault": "HEAD_LIFTED"
+    },
+    {
+      "id": "err-force",
+      "titleFr": "Amplitude forcée",
+      "region": "LOWER_BACK",
+      "stages": [
+        "ALL"
+      ],
+      "seeFr": "On pousse jusqu'à la butée, dos ou cou.",
+      "riskFr": "Une amplitude excessive tire sur les ligaments et fait perdre le contrôle.",
+      "fixFr": "Reste dans une amplitude facile.",
+      "severity": "CORRECT"
+    },
+    {
+      "id": "err-fast",
+      "titleFr": "Mouvements rapides",
+      "region": "LOWER_BACK",
+      "stages": [
+        "ALL"
+      ],
+      "seeFr": "Le dos s'arrondit et se creuse en rythme rapide.",
+      "riskFr": "Le contrôle est perdu et le mouvement devient une secousse.",
+      "fixFr": "Reste sur 8 à 12 cycles lents, la qualité prime sur la quantité.",
+      "severity": "CORRECT"
+    },
+    {
+      "id": "err-pain",
+      "titleFr": "Douleur vive",
+      "region": "LOWER_BACK",
+      "stages": [
+        "ALL"
+      ],
+      "seeFr": "Douleur nette au dos, à la nuque ou aux poignets.",
+      "riskFr": "Forcer sur une douleur vive peut aggraver une lésion.",
+      "fixFr": "Arrête la série. Consulter si la douleur persiste.",
+      "severity": "STOP"
+    }
+  ],
+  "sensations": {
+    "expectedFr": [
+      "Mobilité du dos.",
+      "Souffle.",
+      "Confort."
+    ],
+    "mustNotHurtFr": [
+      "Dos.",
+      "Nuque.",
+      "Poignets."
+    ]
+  },
+  "muscleRolesFr": {
+    "muscle:erector_spinae": "Moteur principal : erector spinae.",
+    "muscle:rectus_abdominis": "Moteur principal : rectus abdominis.",
+    "muscle:multifidus": "Aident le mouvement : multifidus."
+  },
+  "joints": [
+    {
+      "code": "lumbar_spine",
+      "labelFr": "Bas du dos",
+      "attentionFr": "S'arrondit puis se creuse doucement.",
+      "anchor": "LOWER_BACK"
+    },
+    {
+      "code": "thoracic_spine",
+      "labelFr": "Haut du dos",
+      "attentionFr": "S'ouvre à l'inspiration.",
+      "anchor": "UPPER_BACK"
+    }
+  ],
+  "safety": {
+    "setupFr": [
+      "Un tapis épais pour les mains et les genoux.",
+      "Espace dégagé devant et derrière."
+    ],
+    "aloneFr": [
+      "Aucun risque d'accident isolé : c'est une mobilité au sol, sans charge."
+    ],
+    "failureFr": [
+      "Tu reviens sur les talons, tu souffles, tu reprends plus doucement."
+    ]
+  },
+  "variants": [
+    {
+      "kind": "EASIER",
+      "nameFr": "Mobilité assis",
+      "whyFr": "La même chose assis sur une chaise. Hors catalogue de l'application.",
+      "catalogId": null
+    },
+    {
+      "kind": "BODYWEIGHT",
+      "nameFr": "Gainage quadrupédique",
+      "whyFr": "Le même appui, sans mouvement.",
+      "catalogId": "bear_crawl"
+    },
+    {
+      "kind": "ALTERNATIVE",
+      "nameFr": "Oiseau-chien",
+      "whyFr": "La mobilité de dos sur quatre pattes, avec l'extension des membres.",
+      "catalogId": "bird_dog"
+    }
+  ],
+  "notApplicable": {
+    "EQUIPMENT_VARIANTS": "Pas de machine : un tapis suffit."
+  }
+}
