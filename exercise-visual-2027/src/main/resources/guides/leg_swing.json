@@ -1,0 +1,525 @@
+{
+  "schema": 1,
+  "exerciseId": "leg_swing",
+  "nameFr": "Balancements de jambe contrôlés",
+  "summaryFr": "Balancements de jambe : debout de côté, une main à un appui fixe, le bassin stable, l'autre jambe avance doucement puis revient légèrement derrière, sans cambrer.",
+  "levelFr": "Débutant",
+  "equipmentFr": [
+    "Un appui fixe (chaise, mur)",
+    "Sol dégagé",
+    "Poids du corps — aucun lest inventé"
+  ],
+  "provenance": {
+    "kind": "SYNTHESIS_UNREVIEWED",
+    "noteFr": "Synthèse Programme Sport de repères d'entraînement usuels, non relue par un professionnel. La prescription de la séance (répétitions, tempo, repos, réserve) prime."
+  },
+  "setup": [
+    {
+      "id": "setup-support",
+      "topic": "HANDS",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Une main à l'appui",
+      "detailFr": "Une main prend un appui fixe, l'autre reste le long du corps.",
+      "whyFr": "Sans appui, l'équilibre se fait sur le bassin et la cuisse travaille en compensation.",
+      "anchor": "HAND"
+    },
+    {
+      "id": "setup-foot",
+      "topic": "FEET",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Pied d'appui à plat",
+      "detailFr": "Le pied d'appui est à plat, le genou quasi droit, le bassin d'aplomb.",
+      "whyFr": "Un appui sur la pointe déstabilise tout le mouvement.",
+      "anchor": "FOOT",
+      "check": {
+        "kind": "HEIGHT_ABOVE",
+        "at": 0.0,
+        "a": "HEEL",
+        "b": "FLOOR",
+        "min": -5,
+        "max": 25
+      }
+    },
+    {
+      "id": "setup-trunk",
+      "topic": "BACK",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Buste droit",
+      "detailFr": "Le buste reste vertical, le regard devant.",
+      "whyFr": "Un buste qui cambre change tout le mouvement de hanche.",
+      "anchor": "CHEST"
+    },
+    {
+      "id": "setup-grip",
+      "topic": "GRIP",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Main souple sur l'appui",
+      "detailFr": "La main qui tient l'appui reste souple, rien n'est serré.",
+      "whyFr": "Une prise crispée tire sur l'épaule et le cou.",
+      "anchor": "HAND"
+    },
+    {
+      "id": "setup-free",
+      "topic": "PLACEMENT",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Jambe libre au sol",
+      "detailFr": "La jambe libre est au sol, légèrement devant, prête à partir.",
+      "whyFr": "Une jambe libre déjà tendue ne peut plus balayer.",
+      "anchor": "KNEE"
+    }
+  ],
+  "cues": [
+    {
+      "id": "cue-path",
+      "topic": "TRAJECTORY",
+      "stages": [
+        "CONCENTRIC"
+      ],
+      "shortFr": "Le trajet de la jambe",
+      "detailFr": "La jambe libre décrit un arc devant puis derrière, sans à-coups.",
+      "whyFr": "Un balancement heurté se transforme en coup de hanche.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "cue-hip",
+      "topic": "PELVIS",
+      "stages": [
+        "CONCENTRIC"
+      ],
+      "shortFr": "La jambe avance puis revient",
+      "detailFr": "La jambe libre avance devant puis passe sous le corps et revient légèrement derrière.",
+      "whyFr": "C'est la hanche qui fait le mouvement, la jambe ne tremble pas.",
+      "anchor": "KNEE",
+      "check": {
+        "kind": "HEIGHT_ABOVE",
+        "at": 0.5,
+        "a": "KNEE",
+        "b": "FLOOR",
+        "min": 0,
+        "max": 560
+      }
+    },
+    {
+      "id": "cue-hips",
+      "topic": "PELVIS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Bassin immobile",
+      "detailFr": "Le bassin reste à la même hauteur et ne tourne pas.",
+      "whyFr": "Un bassin qui balance fait travailler le dos au lieu de la hanche.",
+      "anchor": "PELVIS",
+      "check": {
+        "kind": "HEIGHT_ABOVE",
+        "at": 0.5,
+        "a": "PELVIS",
+        "b": "FLOOR",
+        "min": 700,
+        "max": 1100
+      }
+    },
+    {
+      "id": "cue-trunk",
+      "topic": "BACK",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Sans cambrure",
+      "detailFr": "Le buste ne part pas en arrière quand la jambe va derrière.",
+      "whyFr": "Cambrer pour aller plus loin, c'estcharger le bas du dos.",
+      "anchor": "LOWER_BACK",
+      "check": {
+        "kind": "SEGMENT_FROM_VERTICAL",
+        "at": 0.5,
+        "a": "PELVIS",
+        "b": "SHOULDER",
+        "min": 0,
+        "max": 15
+      }
+    },
+    {
+      "id": "cue-knee",
+      "topic": "FEET",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Genou de la jambe libre presque tendu",
+      "detailFr": "Le genou de la jambe libre reste déverrouillé, il ne fléchit pas.",
+      "whyFr": "Un genou fléchi transforme le balancement en fente.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "cue-slow",
+      "topic": "AMPLITUDE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Balancement régulier",
+      "detailFr": "Le mouvement est lent et régulier, on ne cherche pas l'amplitude maximale.",
+      "whyFr": "Un balancement rapide fait perdre le contrôle et tire sur la hanche.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "ls-gaze",
+      "topic": "GAZE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Regard stable",
+      "detailFr": "Le regard reste devant, loin du sol.",
+      "whyFr": "Lever le menton tend la nuque.",
+      "anchor": "EYES"
+    },
+    {
+      "id": "ls-breathing",
+      "topic": "BREATHING",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Respirer",
+      "detailFr": "Inspire et souffle sans bloquer.",
+      "whyFr": "Pas d'apnée pendant l'effort.",
+      "anchor": "ABDOMEN"
+    },
+    {
+      "id": "ls-bracing",
+      "topic": "BRACING",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Ventre gainé",
+      "detailFr": "Le ventre reste serré pendant la répétition.",
+      "whyFr": "Le gainage tient le tronc.",
+      "anchor": "ABDOMEN"
+    },
+    {
+      "id": "ls-shoulders",
+      "topic": "SHOULDERS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Épaules basses",
+      "detailFr": "Les épaules restent loin des oreilles.",
+      "whyFr": "Des épaules haussées enlèvent de la place aux bras.",
+      "anchor": "SHOULDER"
+    },
+    {
+      "id": "ls-scapulae",
+      "topic": "SCAPULAE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Omoplates stables",
+      "detailFr": "Les omoplates ne s'ouvrent pas vers le plafond.",
+      "whyFr": "Le scapula qui part creuse le haut du dos.",
+      "anchor": "SCAPULA"
+    },
+    {
+      "id": "ls-wrists",
+      "topic": "WRISTS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Poignets dans l'axe",
+      "detailFr": "Les poignets restent droits, dans l'axe des avant-bras.",
+      "whyFr": "Un poignet cassé fatigue la main.",
+      "anchor": "WRIST"
+    },
+    {
+      "id": "ls-elbows",
+      "topic": "ELBOWS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Coudes guidés",
+      "detailFr": "Les coudes suivent la trajectoire prévue, sans écart excessif.",
+      "whyFr": "Protège l'articulation.",
+      "anchor": "ELBOW"
+    },
+    {
+      "id": "ls-amplitude",
+      "topic": "AMPLITUDE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Amplitude constante",
+      "detailFr": "La même amplitude à chaque répétition.",
+      "whyFr": "Rend les séances comparables.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "ls-rhythm",
+      "topic": "RHYTHM",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Tempo régulier",
+      "detailFr": "Descente et remontée de même durée, sans à-coup.",
+      "whyFr": "Un tempo propre garde la tension.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "ls-tempo",
+      "topic": "TEMPO",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Tempo d'apprentissage",
+      "detailFr": "Repère d'apprentissage : quand la séance prescrit un tempo, c'est lui qui s'applique.",
+      "whyFr": "La séance prime.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "ls-eccentric",
+      "topic": "ECCENTRIC",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Phase descendante contrôlée",
+      "detailFr": "La descente est maîtrisée, on ne laisse rien tomber.",
+      "whyFr": "La phase descendante compte autant que la remontée.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "ls-concentric",
+      "topic": "CONCENTRIC",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Remontée franche",
+      "detailFr": "La remontée se fait sans rebondir ni compenser.",
+      "whyFr": "Finition propre.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "ls-lockout",
+      "topic": "LOCKOUT",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Fin de répétition propre",
+      "detailFr": "La position de fin est tenue une seconde, sans secousse.",
+      "whyFr": "Le verrouillage protège l'articulation.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "ls-pause",
+      "topic": "PAUSE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Pas de rebond",
+      "detailFr": "On ne rebondit pas en fin de répétition.",
+      "whyFr": "Le rebond enlève du travail.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "ls-corrections",
+      "topic": "CORRECTIONS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Corriger avant de continuer",
+      "detailFr": "Si la posture part, tu arrêtes la répétition et tu reprends.",
+      "whyFr": "Continuer sur une position cassée n'apprend rien.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "ls-stop_signal",
+      "topic": "STOP_SIGNAL",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Arrêt si douleur",
+      "detailFr": "Tu arrêtes la série si une douleur vive apparaît.",
+      "whyFr": "Forcer sur une douleur vive peut aggraver une lésion.",
+      "anchor": "KNEE"
+    }
+  ],
+  "phases": [
+    {
+      "id": "ph-setup",
+      "stage": "SETUP",
+      "labelFr": "Installation",
+      "cueFr": "Main à l'appui, pied d'appui à plat, jambe libre au sol."
+    },
+    {
+      "id": "ph-start",
+      "stage": "START",
+      "labelFr": "Départ",
+      "cueFr": "Bassin d'aplomb, jambe libre devant."
+    },
+    {
+      "id": "ph-fwd",
+      "stage": "CONCENTRIC",
+      "labelFr": "Avance",
+      "cueFr": "La jambe libre monte devant, genou tendu.",
+      "rigAt": 0.45,
+      "breathing": "EXHALE",
+      "durationHintFr": "≈ 2 s"
+    },
+    {
+      "id": "ph-back",
+      "stage": "BOTTOM",
+      "labelFr": "Retour",
+      "cueFr": "La jambe passe sous le corps et va légèrement derrière.",
+      "rigAt": 0.75,
+      "breathing": "INHALE",
+      "durationHintFr": "≈ 2 s"
+    },
+    {
+      "id": "ph-lock",
+      "stage": "LOCKOUT",
+      "labelFr": "Repassé",
+      "cueFr": "La jambe revient devant, le bassin n'a pas bougé.",
+      "rigAt": 0.0,
+      "breathing": "FREE"
+    },
+    {
+      "id": "ph-end",
+      "stage": "RACK",
+      "labelFr": "Fin",
+      "cueFr": "Tu poses la jambe, tu changes de côté, tu souffles."
+    }
+  ],
+  "tempo": {
+    "eccentricS": [
+      2.0,
+      3.0
+    ],
+    "bottomPauseS": [
+      0.0,
+      0.0
+    ],
+    "concentricFr": "Balancement lent",
+    "topPauseS": [
+      0.0,
+      0.0
+    ],
+    "noteFr": "Repère d'apprentissage : 10 à 15 balancements par côté, en rythme régulier."
+  },
+  "errors": [
+    {
+      "id": "err-sway",
+      "titleFr": "Bassin qui balance",
+      "region": "PELVIS",
+      "stages": [
+        "ALL"
+      ],
+      "seeFr": "Le bassin part sur le côté à chaque balancement.",
+      "riskFr": "Le mouvement se fait à la hanche, pas dans le tronc.",
+      "fixFr": "Garde le bassin fixe, utilise l'appui.",
+      "severity": "CORRECT",
+      "fault": "TORSO_COLLAPSE"
+    },
+    {
+      "id": "err-arch",
+      "titleFr": "Buste qui cambre",
+      "region": "LOWER_BACK",
+      "stages": [
+        "ALL"
+      ],
+      "seeFr": "Le buste part en arrière pour faire passer la jambe plus loin.",
+      "riskFr": "La cambrure charge le bas du dos et gêne la hanche.",
+      "fixFr": "Buste droit, amplitude confortable.",
+      "severity": "CORRECT",
+      "fault": "LOCKOUT_HYPEREXTENSION"
+    },
+    {
+      "id": "err-bent",
+      "titleFr": "Genou qui fléchit",
+      "region": "KNEE",
+      "stages": [
+        "ALL"
+      ],
+      "seeFr": "La jambe libre se replie au lieu de rester tendue.",
+      "riskFr": "Le mouvement devient une fente, plus un balancement.",
+      "fixFr": "Garde le genou presque tendu.",
+      "severity": "CORRECT"
+    },
+    {
+      "id": "err-pain",
+      "titleFr": "Douleur vive",
+      "region": "KNEE",
+      "stages": [
+        "ALL"
+      ],
+      "seeFr": "Douleur nette à la hanche, au genou ou au bas du dos.",
+      "riskFr": "Forcer sur une douleur vive peut aggraver une lésion.",
+      "fixFr": "Arrête la série. Consulter si la douleur persiste.",
+      "severity": "STOP"
+    }
+  ],
+  "sensations": {
+    "expectedFr": [
+      "Mobilité de hanche.",
+      "Équilibre.",
+      "Confort."
+    ],
+    "mustNotHurtFr": [
+      "Hanche.",
+      "Genou.",
+      "Bas du dos."
+    ]
+  },
+  "muscleRolesFr": {
+    "muscle:iliopsoas": "Moteur principal : iliopsoas.",
+    "muscle:hamstrings": "Moteur principal : hamstrings.",
+    "muscle:gluteus_maximus": "Aident le mouvement : gluteus maximus.",
+    "muscle:adductors": "Aident le mouvement : adductors.",
+    "muscle:gluteus_medius": "Aident le mouvement : gluteus medius."
+  },
+  "joints": [
+    {
+      "code": "hip",
+      "labelFr": "Hanche",
+      "attentionFr": "Balance avant-arrière, bassin fixe.",
+      "anchor": "PELVIS"
+    }
+  ],
+  "safety": {
+    "setupFr": [
+      "Une chaise ou un mur à portée de main.",
+      "Espace dégagé devant et derrière pour la jambe."
+    ],
+    "aloneFr": [
+      "La main à l'appui est un point d'équilibre : elle ne porte pas la charge du mouvement."
+    ],
+    "failureFr": [
+      "Tu poses la jambe, tu souffles, tu changes de côté."
+    ]
+  },
+  "variants": [
+    {
+      "kind": "EASIER",
+      "nameFr": "Balancements sans appui",
+      "whyFr": "Sans appui, l'équilibre se fait sur la jambe d'appui. Hors catalogue de l'application.",
+      "catalogId": null
+    },
+    {
+      "kind": "BODYWEIGHT",
+      "nameFr": "Charnière de hanche",
+      "whyFr": "La même mobilité, dans l'autre sens.",
+      "catalogId": "hip_hinge"
+    },
+    {
+      "kind": "ALTERNATIVE",
+      "nameFr": "Marche du fermier",
+      "whyFr": "La charge tenue à la main stabilise le bassin.",
+      "catalogId": "farmer"
+    }
+  ],
+  "notApplicable": {
+    "EQUIPMENT_VARIANTS": "Pas de machine : une chaise suffit."
+  }
+}
