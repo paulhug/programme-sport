@@ -16,3 +16,4 @@
 | Barre du haut : icônes ⇄ et réglages peu lisibles | Revue visite V1 | décidé | `reports-v1/` |
 | Ouverture du Corps numérique plus rapide (transition d'écran) | D-55 | étude | `reports-v1/` |
 | Fiche d'exercice : phrase « Schéma de positions clés… » trop lourde | Revue visite V1 | décidé | `reports-v1/` |
+| Dessins animés dans Corps : mouvement continu, flèche, version fixe accessible, pilote de 6 exercices, choix du style | Propriétaire, note V1.0.1 du 10/11 | décidé | `illustrations/CORPS-ANIMATIONS.md` |

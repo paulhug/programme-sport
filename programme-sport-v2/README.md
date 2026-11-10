@@ -16,7 +16,7 @@ Il réunit **tout ce qui viendra après la V1** : les idées, les études, les i
 ## Sous-dossiers
 | Dossier | Contenu | Agent pressenti |
 |---|---|---|
-| [`illustrations/`](illustrations/README.md) | Guides animés des exercices manquants | MiniMax |
+| [`illustrations/`](illustrations/README.md) | Guides animés des exercices manquants ; dessins animés dans Corps ([note](illustrations/CORPS-ANIMATIONS.md)) | MiniMax, Claude |
 | [`sante-montre/`](sante-montre/README.md) | Samsung Health en quasi temps réel, application montre, rattachement test et montre | à confier (étude) |
 | [`jumeau/`](jumeau/PROMPT-GLM.md) | Jumeau physiologique : forme, fatigue, récupération (moteur) | GLM |
 | [`idees/`](idees/README.md) | Nouveautés proposées, recherches, comparaisons | Grok, GrokBot, Mistral |
