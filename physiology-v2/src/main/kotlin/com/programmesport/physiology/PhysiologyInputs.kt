@@ -31,11 +31,21 @@ data class SessionLogInput(
 /** Une nuit, indexée par le jour du réveil ; `asleepSeconds` est le temps de sommeil. */
 data class SleepNightInput(val wakeDay: LocalDate, val asleepSeconds: Long)
 
-/** Fréquence cardiaque au repos mesurée ce jour-là (bpm). */
-data class RestingHrInput(val day: LocalDate, val bpm: Double)
+/**
+ * Fréquence cardiaque au repos mesurée ce jour-là (bpm). `hour` est l'heure locale
+ * de la mesure quand elle est connue (adaptateur) : une mesure à une heure très
+ * inhabituelle est écartée par la qualité de donnée (METHODES.md §7).
+ */
+data class RestingHrInput(val day: LocalDate, val bpm: Double, val hour: Int? = null)
 
-/** Variabilité cardiaque RMSSD mesurée ce jour-là (ms), le matin. */
-data class HrvInput(val day: LocalDate, val rmssdMs: Double)
+/**
+ * Variabilité cardiaque RMSSD mesurée ce jour-là (ms), le matin. `hour` : heure
+ * locale de la mesure quand elle est connue.
+ */
+data class HrvInput(val day: LocalDate, val rmssdMs: Double, val hour: Int? = null)
+
+/** Pas comptés dans la journée (activité quotidienne globale, contexte). */
+data class StepsInput(val day: LocalDate, val count: Double)
 
 /** Entrées brutes du jumeau : journal d'entraînement + mesures Santé. */
 data class PhysiologyInputs(
@@ -43,4 +53,5 @@ data class PhysiologyInputs(
     val nights: List<SleepNightInput> = emptyList(),
     val restingHeartRates: List<RestingHrInput> = emptyList(),
     val hrv: List<HrvInput> = emptyList(),
+    val steps: List<StepsInput> = emptyList(),
 )

@@ -34,3 +34,21 @@
 24. Confiance d'une projection : celle de l'équilibre de départ, −1 cran par tranche de 4 semaines au-delà de 4, plancher « basse ».
 25. Semaines « au-dessus de +50 % » comptées sur les jours (une semaine compte dès qu'un jour dépasse) : les points hebdomadaires tombent au creux de l'aiguë et sous-estimeraient les pics.
 26. Le rebond après semaine allégée (l'aiguë remonte plus vite que la chronique) est un comportement du modèle EWMA, montré tel quel, jamais corrigé pour raconter autre chose.
+
+## Mission 3
+
+27. Température et saturation : aucun writer du journal V1 ne les produit (sleep/rhr/hrv/steps/weight seulement) → non intégrées, notées ici.
+28. Pas : mesurés avec zone habituelle personnelle, mais hors de la fusion — ils mesurent l'activité quotidienne globale, pas la récupération ; ils contextualisent.
+29. Nuits multiples pour le même réveil : la plus longue est la nuit principale ; segment < 3 h = sieste écartée ; deux mesures à < 30 % d'écart = probable doublon de sources (montre/téléphone), la plus longue fait foi.
+30. Heure de mesure inhabituelle : > 3 h de l'heure habituelle (médiane des heures de référence) → mesure écartée et listée ; heure inconnue acceptée.
+31. VFC : moyenne 7 jours de ln(RMSSD), exigence ≥ 5 jours mesurés sur 7 (Plews 2014), contre zone 28 jours (dans la fourchette 28–60).
+32. Fusion : poids égaux par défaut (25 % chacun), vote de la charge = équilibre relatif borné (fitness − fatigue, Morton 1990), seuils d'état ±0,35 ; ajustement personnel borné [0,5 ; 2]× par la calibration.
+33. Vote de charge à pente large (vote plein à ±100 % d'écart, pas ±50 %) : l'équilibre quotidien oscille au rythme des séances et une veille de séance n'est pas de la fatigue.
+34. Calibration, seuils : ≥ 84 jours d'historique, ≥ 24 séances à charge connue, ≥ 30 matins évaluables ; en dessous, défauts gardés et dits.
+35. Discrimination d'un signal : effort vécu après les matins « contre » vs tous les autres (≥ 5 de chaque côté) ; 1 point d'écart = +25 % de poids, bornes [0,5 ; 2]× défaut, renormalisation à total constant.
+36. La réalité du rejeu inclut les séances abandonnées (terminée/écourtée/abandonnée) ; l'annonce, elle, ne compte que les séances réalisées.
+37. Propositions : une seule option par séance ; en semaine clé (≤ 14 jours avant une échéance déclarée), échanger et décaler sont interdits et remplacés par raccourcir/baisser, avec mention explicite.
+38. Message prudent exact du prompt dès 3 jours consécutifs hors zone ; il accompagne toute option sans en changer le sens.
+39. « Raccourcir » = raccourcir d'un tiers ; « baisser l'intensité » ne quantifie pas l'effort (le jumeau ne connaît pas toujours le RPE prévu).
+40. Une donnée du jour écartée par la qualité (heure inhabituelle) ne vote pas dans la fusion, même si la lecture du matin (mission 1) aurait pu l'utiliser.
+41. Seuils de robustesse mesurés sur le banc JVM (voir ETAT.md) : évaluation complète d'une journée sur trois ans ≈ 6–8 ms ; calibration complète (rejeu d'un an) ≈ 7 s. Le moteur lui-même reste sans horloge : la mesure vit dans les tests.

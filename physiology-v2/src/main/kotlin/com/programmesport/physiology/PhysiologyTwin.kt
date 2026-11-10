@@ -1,4 +1,4 @@
-﻿package com.programmesport.physiology
+package com.programmesport.physiology
 
 import java.time.LocalDate
 
@@ -20,6 +20,10 @@ data class PhysiologyEvaluation(
     val missing: List<String>,
     /** Charges par jour de la fenêtre chronique (42 jours), les plus récentes en dernier. */
     val loads: List<DayLoad>,
+    /** Lignes de base personnelles des signaux du corps (mission 3, partie A). */
+    val signals: BodySignalsResult,
+    /** Récupération fusionnée : signaux du matin + charge, poids explicables. */
+    val fusion: FusedRecovery,
 )
 
 object PhysiologyTwin {
@@ -47,6 +51,9 @@ object PhysiologyTwin {
         val windowStart = moment.day.minusDays(FitnessFatigue.CHRONIC_DAYS.toLong())
         val loads = dailyLoads.values.filter { !it.day.isBefore(windowStart) }
 
-        return PhysiologyEvaluation(moment.day, balance, recovery, advice, overall, used, missing, loads)
+        val signals = BodySignals.evaluate(inputs, moment)
+        val fusion = RecoveryFusion.combine(recovery, balance, FusionWeights.DEFAULT, signals)
+
+        return PhysiologyEvaluation(moment.day, balance, recovery, advice, overall, used, missing, loads, signals, fusion)
     }
 }

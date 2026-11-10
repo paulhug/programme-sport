@@ -55,30 +55,35 @@ object JournalAdapter {
             }
 
     /**
-     * Mesures Santé du journal V1 déjà décodées → FC au repos et VFC du jumeau.
+     * Mesures Santé du journal V1 déjà décodées → FC au repos, VFC et pas du jumeau.
      * Les mesures d'un même matin tombent le même jour civil : le moteur en fait
      * la moyenne. Le sommeil agrégé (`sleep`, h) n'est pas traduit : voir le
-     * commentaire de classe.
+     * commentaire de classe. L'heure locale de mesure est conservée quand
+     * l'instant la donne (qualité de donnée, METHODES.md §7).
      */
     fun fromObservations(observations: List<Observation>): JournalHealth {
         val resting = mutableListOf<RestingHrInput>()
         val hrv = mutableListOf<HrvInput>()
+        val steps = mutableListOf<StepsInput>()
         var sleepAggregates = 0
         for (o in observations.sortedWith(compareBy({ it.at }, { it.id }))) {
-            val day = java.time.Instant.ofEpochMilli(o.at).atZone(ZoneId.of(o.zone)).toLocalDate()
+            val zoned = java.time.Instant.ofEpochMilli(o.at).atZone(ZoneId.of(o.zone))
+            val day = zoned.toLocalDate()
             when (o.metric) {
-                "rhr" -> if (o.unit == "bpm") resting += RestingHrInput(day, o.value)
-                "hrv" -> if (o.unit == "ms") hrv += HrvInput(day, o.value)
+                "rhr" -> if (o.unit == "bpm") resting += RestingHrInput(day, o.value, zoned.hour)
+                "hrv" -> if (o.unit == "ms") hrv += HrvInput(day, o.value, zoned.hour)
+                "steps" -> if (o.unit == "count") steps += StepsInput(day, o.value)
                 "sleep" -> if (o.unit == "h") sleepAggregates++
             }
         }
-        return JournalHealth(resting, hrv, sleepAggregates)
+        return JournalHealth(resting, hrv, steps, sleepAggregates)
     }
 
     /** Traduction des seules mesures Santé exploitables du journal V1. */
     data class JournalHealth(
         val restingHeartRates: List<RestingHrInput>,
         val hrv: List<HrvInput>,
+        val steps: List<StepsInput>,
         /** Nombre d'agrégats de sommeil ignorés (découpe à minuit, nuit non reconstruisible). */
         val ignoredSleepAggregates: Int,
     )
@@ -92,6 +97,7 @@ object JournalAdapter {
         val sessions = mutableListOf<SessionLogInput>()
         val resting = mutableListOf<RestingHrInput>()
         val hrv = mutableListOf<HrvInput>()
+        val steps = mutableListOf<StepsInput>()
         var sleepAggregates = 0
         var tests = 0
         val unreadable = mutableListOf<String>()
@@ -105,6 +111,7 @@ object JournalAdapter {
                     val health = fromObservations(listOf(Codec.json.decodeFromString<Observation>(payload)))
                     resting += health.restingHeartRates
                     hrv += health.hrv
+                    steps += health.steps
                     sleepAggregates += health.ignoredSleepAggregates
                 }
                 "test" -> decode(entry, unreadable) { tests++ }
@@ -127,7 +134,7 @@ object JournalAdapter {
             }
             unreadable.forEach { add(it) }
         }
-        return JournalTranslation(PhysiologyInputs(sessions, emptyList(), resting, hrv), ignored)
+        return JournalTranslation(PhysiologyInputs(sessions, emptyList(), resting, hrv, steps), ignored)
     }
 
     private inline fun decode(entry: Entry, unreadable: MutableList<String>, block: (String) -> Unit) {

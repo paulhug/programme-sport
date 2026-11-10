@@ -1,13 +1,47 @@
 # État du jumeau physiologique — avancement
 
-## Mission 2 (PROMPT-GLM-2.md) — brancher le jumeau sur le vrai journal, puis simuler des futurs
+## Revue de Claude, mission 3 (9 novembre 2026) : admise, avec cinq corrections
+
+Le fond est admis : lignes de base personnelles, qualité de donnée écrite, fusion explicable,
+calibration bornée et rejouée sans regarder le futur, une seule proposition, jamais de mot médical.
+Corrections faites par Claude, tests verrouillés mis à jour (149/149 verts) :
+1. « point(s) » → « 1,3 point » (pluriel à partir de 2).
+2. « séance(s) suivante(s) non terminée(s) » → vrai accord.
+3. Garder avec trois jours hors zone : le texte ne dit plus « dans ta zone habituelle ».
+4. « Je ne sais pas » : raisons jointes sans points ni majuscules parasites.
+5. METHODES §7 alignée sur le code : vote de charge plein à +100 % (QUESTIONS 33), pas +50 %.
+
+## Mission 2 (terminée, fusionnée par la PR #363)
 
 | Étape | Statut | Tests | Commit |
 |---|---|---|---|
-| 1. Correction des pluriels (`séance(s)`, `jour(s)`, `nuit(s)` → vrais accords) | faite | 69/69 verts (`run-tests.sh`) | `9a02e807` |
-| 2. Partie A — adaptateur lecture-seule du journal réel | faite | 84/84 verts (`run-tests.sh`) | `9ef067bc` |
-| 3. Partie B — atelier des futurs (simulation) | faite | 97/97 verts (`run-tests.sh`) | ci-dessous |
-| 4. `FUTURS.md` et ligne de fin | faite | verrous `FuturesLockTest` verts | ci-dessous |
+| 1. Correction des pluriels | faite | 69/69 verts | `9a02e807` |
+| 2. Partie A — adaptateur lecture-seule du journal réel | faite | 84/84 verts | `9ef067bc` |
+| 3. Partie B — atelier des futurs (simulation) | faite | 97/97 verts | `5ea16fac` |
+| 4. `FUTURS.md` et ligne de fin | faite | verrous verts | `39166b1c` |
+
+## Mission 3 (PROMPT-GLM-3.md) — signaux du corps, calibration, propositions
+
+| Étape | Statut | Tests | Commit |
+|---|---|---|---|
+| A. Signaux du corps (lignes de base, qualité, fusion) | faite | 118/118 verts (`run-tests.sh`) | `a16006aa` |
+| B. Calibration et `CALIBRATION.md` | faite | 128/128 verts (`run-tests.sh`) | `c929e02d` |
+| C. Propositions et `PROPOSITIONS.md` | faite | 139/139 verts (`run-tests.sh`) | `2f54b3e3` |
+| D. Robustesse | faite | 149/149 verts (`run-tests.sh`) | ci-dessous |
+
+Seuils de robustesse mesurés sur le banc JVM (PROMPT-GLM-3 §5.D.1), test
+`RobustnessTest` : évaluation complète d'une journée sur un journal de trois ans
+(~6 600 mesures, ~624 séances) : **6 à 8 ms**, borne du test 1 500 ms ; calibration
+complète (rejeu d'environ un an de matins) : **≈ 7 s**, borne 120 s. Aucun plantage
+sur journal vide, séance unique, six mois de silence, retour de données, valeurs
+aberrantes ; mêmes entrées, mêmes sorties (testé jusqu'à trois exécutions
+consécutives et sur les trois ans).
+
+**Fin de la mission 3 : les quatre parties sont faites, tous les tests sont verts
+(149/149), les quatre documents (`EXEMPLES.md` complété, `CALIBRATION.md`,
+`PROPOSITIONS.md`, `FUTURS.md`) sont verrouillés mot pour mot.
+PR de relecture : #364 (`v2/jumeau-3-glm` → `v2/programme-sport-v2`), ouverte et
+non fusionnée.**
 
 Décisions prudentes : `QUESTIONS.md`. Méthodes et sources : `METHODES.md`.
 Journées types : `EXEMPLES.md`. Comparaisons de futurs : `FUTURS.md`.
