@@ -1,5 +1,7 @@
 # Programme Sport V2 — atelier
 
+> **DÉPLACÉ le 10 novembre 2026.** La V2 vit désormais dans le dépôt **`paulhug/programme-sport-v2`** (branche `main`). Cette branche est **figée en lecture seule** : n'y poussez plus rien et n'y ouvrez plus de PR. Les branches de travail (`v2/illustrations-minimax`, etc.) ont été reprises là-bas.
+
 *Ouvert par Claude le 7 novembre 2026, à la demande du propriétaire. Sortie visée : mai 2027 au plus tôt, sans urgence.*
 
 ## À quoi sert ce dossier
