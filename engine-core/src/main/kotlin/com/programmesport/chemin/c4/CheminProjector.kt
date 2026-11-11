@@ -64,8 +64,11 @@ object CheminProjector {
                 when (capacity) {
                     "energy.aerobic_base" -> magnitude.kind in setOf(Magnitude.Kind.TIME, Magnitude.Kind.DURATION)
                     "muscle.grip_endurance" -> magnitude.kind == Magnitude.Kind.DURATION
-                    "muscle.pull_strength", "muscle.relative_strength", "muscle.strength_endurance" -> magnitude.kind == Magnitude.Kind.REPS
-                    else -> false
+                    "muscle.pull_strength", "muscle.relative_strength", "muscle.strength_endurance" ->
+                        magnitude.kind == Magnitude.Kind.REPS || selection.scopeId?.startsWith("${com.programmesport.chemin.c5.V11GeneralMethods.SCOPE}:lift:") == true && magnitude.kind == Magnitude.Kind.LOAD
+                    // V1.1 : une cible en kg sert la force avec charge de la préparation générale.
+                    else -> selection.scopeId?.startsWith("${com.programmesport.chemin.c5.V11GeneralMethods.SCOPE}:lift:") == true &&
+                        capacity.startsWith("muscle.") && magnitude.kind == Magnitude.Kind.LOAD
                 }
             }
             val split = Regex("\\bgrands?\\s+ecarts?\\b").containsMatchIn(AmbitionText.fold(spec.phrase)) &&
@@ -137,7 +140,8 @@ object CheminProjector {
     }
 
     private fun defaultSelection(capacity: String, facets: Map<String, String>, spec: AmbitionSpec, pack: Pack): CapacitySelection {
-        if (capacity != "energy.aerobic_base" || facets["modality"] != "run") return CapacitySelection(capacity, facets)
+        if (capacity != "energy.aerobic_base" || facets["modality"] != "run")
+            return com.programmesport.chemin.c5.V11GeneralMethods.defaultSelection(capacity, facets, spec) ?: CapacitySelection(capacity, facets)
         // C2 alone resolves both named and numeric distances. An unresolved quantity must
         // stay unresolved here, including a named event followed by an unsupported unit.
         val resolvedDistances = spec.magnitudes.filter { it.kind == Magnitude.Kind.DISTANCE }.map { d ->
