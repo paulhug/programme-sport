@@ -392,6 +392,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     /** Compteurs quotidiens seulement (aucun texte) ; les récits des versions précédentes y sont effacés au démarrage. */
     private val narrationPrefs = app.getSharedPreferences("assistant-narration", 0).also { NarrationLegacy.purge(it) }
     private val narrationLock = kotlinx.coroutines.sync.Mutex()
+    internal companion object { const val ONLINE_NARRATION_KEY = "online-enabled" }
     /** Les récits : en mémoire vive seulement, jamais écrits sur le disque. */
     private val narrationMemory = NarrationMemory()
     /** La politique de narration du moment, lue directement (les accords comme ils sont, pas comme ils étaient). */
@@ -405,6 +406,9 @@ class AppModel(app: Application) : AndroidViewModel(app) {
      * l'appel ET au retour de la réponse. null = le texte du moteur reste.
      */
     internal suspend fun narrate(scene: FactNarrator.Scene, facts: List<String>, lead: String): String? {
+        // V1.1 lot 2 : ces reformulations coûtaient jusqu'à 30 appels en ligne par jour sans geste de la personne.
+        // Elles restent coupées tant que la personne ne les active pas ; le texte du moteur reste affiché.
+        if (!narrationPrefs.getBoolean(ONLINE_NARRATION_KEY, false)) return null
         if (facts.isEmpty() || !currentNarrationPolicy().allows(scene)) return null
         val key = FactNarrator.key(scene, facts, lead)
         narrationMemory.get(key, currentNarrationPolicy())?.let { return it }
@@ -506,14 +510,19 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                 localAssistant.budget = InferenceBudgets.byId(state.settings.inferenceBudgetId)
                 localAssistant.backendPreference = state.settings.assistantBackend
                 val forced = cloudPreferences.forced
-                // Status only: bounded, no preparation, generation or download. Nano is the sole automatic phone backend.
-                if (state.settings.localAssistantEnabled && (nanoAssistant.availability.value == NanoAssistant.Availability.UNKNOWN || forced == "PHONE" || !cloudUsable())) nanoAssistant.refresh()
-                val phone = if (state.settings.localAssistantEnabled && nanoAssistant.availability.value == NanoAssistant.Availability.AVAILABLE) nanoAssistant else null
+                // V1.1 lot 2 : Gemma installé et vérifié répond d'abord, Gemini Nano ensuite. Statut seulement : aucune
+                // préparation, génération ni téléchargement n'est lancé ici.
+                val gemma = if (state.settings.localAssistantEnabled && runCatching { localAssistant.installed() }.getOrDefault(false)) localAssistant else null
+                if (state.settings.localAssistantEnabled && (nanoAssistant.availability.value == NanoAssistant.Availability.UNKNOWN || forced == "PHONE" || forced == "AUTO" || !cloudUsable())) nanoAssistant.refresh()
+                val nano = if (state.settings.localAssistantEnabled && nanoAssistant.availability.value == NanoAssistant.Availability.AVAILABLE) nanoAssistant else null
+                val phone: LocalChatBackend? = gemma?.let { LocalChain(it, nano) } ?: nano
                 val routing = assistantRouting(phone != null)
                 assistantResponder = routing.responder
-                assistantRoutingNote.value = AssistantResponderChoice.noteFr(forced, routing.why.name, mistralOn(), claudeOn(), phone != null)
+                assistantRoutingNote.value = AssistantResponderChoice.noteFr(forced, routing.why.name, mistralOn(), claudeOn(), phone != null,
+                    if (gemma != null) "Gemma 4" else "Gemini Nano")
                 val cloud = routing.responder == AssistantRouting.Responder.ONLINE
-                localAssistant.releaseEngine()
+                // Gemma reste chargé quand c'est lui qui répond ; il est libéré pour l'IA en ligne, Nano ou l'application seule.
+                if (!(routing.responder == AssistantRouting.Responder.PHONE && gemma != null)) localAssistant.releaseEngine()
                 val before = repo.conversation(conversation, 2)
                 if (generation != assistantGeneration) return@launch
                 val backend = when {

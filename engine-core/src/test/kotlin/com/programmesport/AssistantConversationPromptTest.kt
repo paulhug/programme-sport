@@ -104,9 +104,19 @@ class AssistantConversationPromptTest {
         }
         val replay = AssistantConversationPrompt.replay(turns)
         assertEquals(AssistantConversationPrompt.REPLAYED_TURNS, replay.size)
-        assertTrue(replay.first().first.startsWith("message 3\n"))
-        assertTrue(replay.first().first.contains("Échange du"))
+        // V1.1 lot 3 : six échanges, et les notes du moteur seulement sous le dernier.
+        assertEquals("message 1", replay.first().first)
+        assertTrue(replay.last().first.startsWith("message 6\n"))
+        assertTrue(replay.last().first.contains("Échange du"))
         assertTrue(replay.last().first.contains("NOTES DU COACH"))
+    }
+
+    @Test
+    fun `detaille sert ce que la reponse courte a retire`() {
+        val full = "Un. Deux. Trois. Quatre. Cinq."
+        assertEquals("Un. Deux. Trois. " + AssistantBrevity.MORE_HINT, AssistantBrevity.limit(full, false))
+        assertEquals("Quatre. Cinq.", AssistantBrevity.rest(full))
+        assertEquals(null, AssistantBrevity.rest("Un. Deux."))
     }
 
     @Test

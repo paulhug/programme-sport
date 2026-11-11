@@ -74,6 +74,14 @@ object AssistantBrevity {
         return kept.joinToString(if (lists) "\n" else " ") { it.text } + (if (lists) "\n" else " ") + MORE_HINT
     }
 
+    /** V1.1 lot 3 : ce que [limit] a retiré de [text], dans l'ordre ; null s'il n'a rien retiré. */
+    fun rest(text: String): String? {
+        val units = units(text.replace(MORE_HINT, ""))
+        if (units.size <= MAX_ITEMS) return null
+        val left = units.drop(MAX_ITEMS)
+        return left.joinToString(if (left.any { it.list }) "\n" else " ") { it.text }
+    }
+
     /** Nombre d'unités de [text] (phrases ou éléments de liste), hors [MORE_HINT]. */
     fun count(text: String): Int = units(text.replace(MORE_HINT, "")).size
 

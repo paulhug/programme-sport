@@ -7,7 +7,7 @@ package com.programmesport.adaptive
 internal object AssistantResponderChoice {
     data class Option(val id: String, val labelFr: String)
     val options = listOf(
-        Option("AUTO", "Auto (Mistral, Claude, puis le téléphone)"),
+        Option("AUTO", "Auto (le téléphone d'abord, gratuit ; en ligne s'il n'y a pas de modèle local)"),
         Option("MISTRAL", "Mistral seul"),
         Option("CLAUDE", "Claude seul"),
         Option("PHONE", "Modèle du téléphone seul"),
@@ -26,7 +26,7 @@ internal object AssistantResponderChoice {
     }
 
     /** Ce qu'Auto a décidé, et pourquoi, en clair ; ou l'IA imposée et ce qui lui manque. */
-    fun noteFr(forced: String, why: String, mistral: Boolean, claude: Boolean, phone: Boolean): String {
+    fun noteFr(forced: String, why: String, mistral: Boolean, claude: Boolean, phone: Boolean, phoneName: String = "Gemini Nano"): String {
         val selectedOn = when (forced) { "MISTRAL" -> mistral; "CLAUDE" -> claude; else -> true }
         val cause = when (if (!selectedOn && why == "ONLINE_READY") "NO_KEY" else why) {
             "OFF_SWITCH" -> "« Assistant en ligne » est désactivé"
@@ -41,12 +41,14 @@ internal object AssistantResponderChoice {
                 if (why == "ONLINE_READY" && selectedOn) "$provider seul : aucun repli vers un autre fournisseur ou le téléphone"
                 else "$provider seul, sans réponse : $cause. L'application répond seule."
             }
-            "PHONE" -> if (phone) "Gemini Nano seul : aucun repli vers Gemma"
-                else "Gemini Nano non disponible : l'application répond seule, sans lancer Gemma"
+            "PHONE" -> if (phone) "$phoneName seul, sur le téléphone : aucun appel en ligne"
+                else "Aucun modèle du téléphone disponible (ni Gemma installé, ni Gemini Nano) : l'application répond seule"
             "ENGINE" -> "Application seule, sans IA"
-            else -> if (why == "ONLINE_READY") "En ligne : Mistral pour le courant, Claude pour l'exigeant ; repli Gemini Nano s'il est disponible"
-                else "Hors ligne : $cause. " + if (phone) "Gemini Nano répond ; aucun repli vers Gemma."
-                    else "Gemini Nano non disponible : l'application répond seule, sans lancer Gemma."
+            else -> when {
+                why == "LOCAL_FIRST" -> "$phoneName répond, sur le téléphone : gratuit, sans appel en ligne. Choisis Mistral ou Claude pour répondre en ligne."
+                why == "ONLINE_READY" -> "En ligne : aucun modèle du téléphone n'est installé. Mistral pour le courant, Claude pour l'exigeant"
+                else -> "Hors ligne : $cause. Aucun modèle du téléphone disponible : l'application répond seule."
+            }
         }
     }
 }

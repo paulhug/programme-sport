@@ -301,6 +301,6 @@ class CloudAssistantTest {
             AssistantResponderChoice.responderFr("LOCAL_MODEL", "native-base-model", "repli : réseau absent · AICore · native-base-model"))
         assertTrue(AssistantResponderChoice.noteFr("MISTRAL", "NO_NETWORK", true, true, true).contains("connexion Internet validée"))
         assertTrue(AssistantResponderChoice.noteFr("CLAUDE", "CEILINGS_REACHED", true, true, true).contains("plafond du mois"))
-        assertTrue(AssistantResponderChoice.noteFr("PHONE", "OFF_SWITCH", true, true, true).contains("aucun repli vers Gemma"))
+        assertTrue(AssistantResponderChoice.noteFr("PHONE", "OFF_SWITCH", true, true, true).contains("aucun appel en ligne"))
     }
 }

@@ -240,6 +240,22 @@ object AssistantTurnRunner {
         )
         // « détaille », « continue », « et ensuite ? » : la suite de l'échange, jamais le catalogue de capacités (campagne S25+, 01/11).
         val continuation = permittedPrevious.isNotEmpty() && AssistantBrevity.isContinuation(text)
+        // V1.1 lot 3 : « détaille » après une réponse raccourcie sert la suite déjà écrite et contrôlée,
+        // sans nouvel appel au modèle (la suite n'arrivait pas : le modèle recommençait).
+        val shortened = permittedPrevious.lastOrNull()?.takeIf { continuation && it.answer.trimEnd().endsWith(AssistantBrevity.MORE_HINT) &&
+            it.engineReport.engine == AssistantEngine.LOCAL_MODEL && it.engineReport.rawOutput.isNotBlank() }
+        if (shortened != null) {
+            val earlier = permittedPrevious.dropLast(1)
+            val lastPlan = AssistantTurnPlan(plan.topic, plan.proposal, shortened.engineFacts, shortened.actions, plan.fallback)
+            val grounding = AssistantConversationPrompt.grounding(preface, earlier, shortened.userText, lastPlan)
+            val review = AssistantReplyGuard.review(shortened.engineReport.rawOutput, grounding, false, shortened.actions.map { it.label },
+                false, plan.topic in COACHING_TOPICS)
+            val rest = if (review.usable) AssistantBrevity.rest(review.text) else null
+            if (rest != null) return Outcome(rest, plan.copy(actions = shortened.actions), AssistantEngineReport(
+                engine = AssistantEngine.LOCAL_MODEL, modelId = shortened.engineReport.modelId, reason = AssistantFallbackReason.NONE,
+                detail = "Suite de la réponse précédente, déjà contrôlée ; aucun nouvel appel au modèle.", intent = intent,
+                backend = shortened.engineReport.backend, rawOutput = shortened.engineReport.rawOutput, checks = review.checks))
+        }
         val capabilityMode=plan.topic==AssistantTopic.OTHER && plan.proposal.intents.isEmpty() && permittedHealthAnswer==null && selectedContext==null && !continuation && !cheminAsked
         val capabilityPrompt=if(capabilityMode) try {
             "\n\n"+CapabilityCatalog.modelInstruction()+"\n"+
@@ -253,6 +269,8 @@ object AssistantTurnRunner {
                 "La sélection de capacité ne tient pas dans le contexte local ; aucune demande tronquée ni action exécutée.",0)
         } else ""
         val head = capabilityPrompt + AssistantConversationPrompt.turn(text, plan) + (resumeNote?.let { "\n\nReprise temporelle : $it" } ?: "")
+            // V1.1 lot 3 : « Salut » à chaque message. Après le premier échange, on ne salue plus.
+            .let { if (permittedPrevious.any { it.answer.isNotBlank() }) "$it\n\nConversation déjà engagée : ne salue pas, réponds directement." else it }
         // D-30 : le modèle du téléphone n'a pas d'outils ; sur un sujet de terrain, il reçoit la fiche vérifiée et s'appuie dessus.
         val offlineGuide = if (permittedHealthAnswer == null) FieldGuides.forOfflineQuestion(text)?.let { FieldGuides.excerptFr(it) } else null
         val guideNote = offlineGuide?.let { "\n\n$it\nAppuie-toi sur cette fiche plutôt que sur ta mémoire, et dis qu'elle est dans Fiches terrain." }.orEmpty()
