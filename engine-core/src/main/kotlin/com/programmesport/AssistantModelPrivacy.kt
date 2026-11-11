@@ -8,7 +8,9 @@ package com.programmesport
  */
 object AssistantModelPrivacy {
     fun sources(sources: AthleteSources): AthleteSources =
-        if (sources.settings.assistantHealthAccess) sources else sources.copy(observations = emptyList(), activities = sources.activities.filter(::outsideHealth))
+        if (sources.settings.assistantHealthAccess) sources
+        // V1.1 lot 0 : les douleurs déclarées sont une donnée de santé ; accès coupé, elles ne partent pas au modèle.
+        else sources.copy(observations = emptyList(), pain = emptyList(), activities = sources.activities.filter(::outsideHealth))
 
     fun world(world: AssistantWorld): AssistantWorld =
         if (world.settings.assistantHealthAccess) world else world.copy(observations = emptyList(), activities = world.activities.filter(::outsideHealth),
