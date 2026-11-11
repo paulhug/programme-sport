@@ -1547,6 +1547,8 @@ fun SportApp(
                                 ?: run { vm.message.value="Cette mesure a été supprimée ou n’est plus disponible." }
                             "pain" -> navigationState.pain.firstOrNull { it.id==destination.id }?.let { pain=it;modal="pain" }
                                 ?: run { vm.message.value="Cette déclaration a été supprimée ou n’est plus disponible." }
+                            // V1.1 : « Préparer ce programme » ouvre l'atelier Ambition sur la phrase de la personne.
+                            "ambition" -> { assistantOpen = false; ambitionOpen = true; destination.id?.takeIf { it.isNotBlank() }?.let(ambitionController::edit) }
                             else -> selectFeature(destination.kind)
                         }
                     }

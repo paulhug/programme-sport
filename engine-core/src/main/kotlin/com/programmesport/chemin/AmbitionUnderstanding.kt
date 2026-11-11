@@ -55,7 +55,7 @@ object AmbitionUnderstanding {
     private val ARCHETYPES = listOf(
         Arch("ironman", listOf("""ironman""", """70\.3""")),
         Arch("triathlon", listOf("""triathlon""", """duathlon""", """aquathlon""", """\bbrick\b""", """velo \d+ ?km puis""")),
-        Arch("body_recomp", listOf("""recomposition""", """\bgras\b""", """graisse""", """mon poids""", """maigrir""", """perdre \d+ ?kg""", """prise de masse""", """tour de taille""", """plus leger""")),
+        Arch("body_recomp", listOf("""recomposition""", """\bgras\b""", """graisse""", """mon poids""", """du poids""", """maigrir""", """mincir""", """perdre \d+ ?kg""", """prise de masse""", """\bseche\b""", """tour de taille""", """plus leger""")),
         Arch("apnea_supervised", listOf("""apnee""")),
         Arch("ski_mountaineering", listOf("""ski (de )?rando""", """ski[- ]alpinisme""", """skimo""", """ski alpin""")),
         Arch("ultra_trail_mountain", listOf("""\bultra""", """diagonale""", """utmb""", """\braid\b""", """\btrek""", """\b(80|100|110|160) ?km""", """nuit sous tente""",
@@ -76,7 +76,7 @@ object AmbitionUnderstanding {
         Arch("rom_target", listOf("""grand ecart""", """souplesse""", """mobilite""", """amplitude""", """etirement""", """\byoga\b""", """pigeon""", """hip flexor""",
             """equilibre""", """ouvrir mes epaules""", """poignets""", """thoracic""", """toucher mes pieds""", """chevilles""", """lombaire""", """proprioception""",
             """squat grenouille""", """pied intrinseque""", """ischio""")),
-        Arch("strength_general", listOf("""squat""", """developpe""", """traction""", """pompes?\b""", """souleve""", """deadlift""", """hip thrust""", """\bpress\b""",
+        Arch("strength_general", listOf("""musculation""", """\bmuscu\b""", """salle de (sport|muscu)""", """\bfitness\b""", """squat""", """developpe""", """traction""", """pompes?\b""", """souleve""", """deadlift""", """hip thrust""", """\bpress\b""",
             """\brenfo""", """renforce""", """\bforce\b""", """gainage""", """l-sit""", """handstand""", """dead hang""", """\bgrip\b""", """pistol""", """fente""",
             """omoplate""", """scapula""", """porter""", """porte de sac""", """extension de hanche""", """mollets""", """muscle-up""", """farmer""", """planche""",
             """box jumps?""", """kettlebell""", """zercher""", """\bclean\b""", """overhead carry""")),

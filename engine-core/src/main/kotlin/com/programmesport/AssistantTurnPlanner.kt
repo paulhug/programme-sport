@@ -92,13 +92,16 @@ object AssistantActions {
     const val CONFIGURE = "configure"
     /** D-25 (IA-4) : ouvre Explorer sur les parcours que l'IA vient de faire calculer par le planificateur. */
     const val OPEN_ROUTES = "open_routes"
+    /** V1.1 : ouvre l'atelier Ambition sur la phrase donnée en [AssistantAction.target]. */
+    const val OPEN_AMBITION = "open_ambition"
     val savedDestinations = setOf(OPEN_PROGRAM,OPEN_ACTIVITY,OPEN_GOAL,OPEN_OBSERVATION,OPEN_PAIN)
-    val kinds = setOf(OPEN_WEEKLY_BUDGET, REVIEW, OPEN_GOAL, OPEN_COACH, OPEN_ON_DEMAND, OPEN_PROGRAM, OPEN_ACTIVITY, OPEN_OBSERVATION, OPEN_PAIN, ASK, CONFIGURE, OPEN_ROUTES)
+    val kinds = setOf(OPEN_WEEKLY_BUDGET, REVIEW, OPEN_GOAL, OPEN_COACH, OPEN_ON_DEMAND, OPEN_PROGRAM, OPEN_ACTIVITY, OPEN_OBSERVATION, OPEN_PAIN, ASK, CONFIGURE, OPEN_ROUTES, OPEN_AMBITION)
 
     fun review(label: String) = AssistantAction(REVIEW, label)
     fun ask(label: String, message: String) = AssistantAction(ASK, label, message)
     fun openCoach(label: String = "Voir la séance") = AssistantAction(OPEN_COACH, label)
     fun openGoal(goal: Goal) = AssistantAction(OPEN_GOAL, "Voir l'objectif", goal.id)
+    fun openAmbition(phrase: String) = AssistantAction(OPEN_AMBITION, "Préparer ce programme", phrase.trim().take(300))
 }
 
 /** Une séance du moteur dite en une ligne : blocs, exercices, allures, charges. */
@@ -303,6 +306,9 @@ object AssistantTurnPlanner {
         // 7. Un plan, pour l'objectif dont on vient de parler.
         if (AssistantSignals.asksForPlan(text)) {
             val target = resolvePlanTarget(world, previous)
+            // V1.1 : un programme qui n'est pas de la course (musculation, perte de poids, cardio) part au Chemin,
+            // au lieu de « quelle distance, en combien de temps ? ».
+            if (target == null) otherProgram(text, proposal)?.let { return it }
             return when (target) {
                 null -> AssistantTurnPlan(
                     AssistantTopic.PLAN_REQUEST, proposal,
@@ -596,6 +602,21 @@ object AssistantTurnPlanner {
     // ------------------------------------------------------------------------------------------
     // Réponses à une proposition
     // ------------------------------------------------------------------------------------------
+
+    private fun otherProgram(text: String, proposal: AssistantProposal): AssistantTurnPlan? {
+        val spec = com.programmesport.chemin.AmbitionUnderstanding.understand(text)
+        val running = spec.archetypes.any { it.startsWith("road_") || it.startsWith("trail") || it.startsWith("ultra") }
+        if (running || spec.archetypes.isEmpty() && spec.capacities.isEmpty()) return null
+        val q = spec.qualification
+        if (!q.proceeds) return AssistantTurnPlan(AssistantTopic.PLAN_REQUEST, proposal,
+            listOf("La garde du Chemin ne construit pas ce programme : ${q.reasonFr} Dis-le simplement, avec ce que la personne peut faire à la place."),
+            emptyList(), q.reasonFr ?: "Je ne peux pas construire ce programme tel quel.")
+        return AssistantTurnPlan(AssistantTopic.PLAN_REQUEST, proposal,
+            listOf("La demande n'est pas un programme de course : l'atelier Ambition (Le Chemin) peut le préparer à partir de la phrase de la personne. " +
+                "Ne demande ni distance ni chrono. Propose d'ouvrir l'atelier ; sans niveau connu, la première séance situe le niveau."),
+            listOf(AssistantActions.openAmbition(text)),
+            "Je peux te préparer ce programme : ouvre l'atelier, je pars de ta phrase. Si ton niveau n'est pas encore connu, la première séance servira à le situer.")
+    }
 
     private fun confirm(last: AssistantTurn, proposal: AssistantProposal): AssistantTurnPlan {
         val action = last.actions.first()
