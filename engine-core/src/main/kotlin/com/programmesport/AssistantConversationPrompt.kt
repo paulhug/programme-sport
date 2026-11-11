@@ -38,7 +38,7 @@ object AssistantConversationPrompt {
     /** Stable for one local day; current personal facts belong to the requesting turn. */
     fun preface(instructions: String, sources: AthleteSources, now: Long, zone: java.time.ZoneId): String {
         val day = java.time.Instant.ofEpochMilli(now).atZone(zone).toLocalDate()
-        val consent = if (sources.settings.assistantHealthAccess) "Données santé locales : accès activé." else "Données santé locales : accès désactivé, aucune mesure locale transmise."
+        val consent = if (sources.settings.assistantHealthAccess) "Données santé locales : accès activé." else "Données santé locales : accès désactivé, aucune mesure ni douleur transmise."
         return "$instructions\n$consent\nDate actuelle : $day ($zone). Les faits des échanges anciens décrivent leur date, pas nécessairement la situation actuelle."
     }
 
