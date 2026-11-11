@@ -58,6 +58,28 @@ class HealthAutoController(
         }, {token, gen -> work.archive(token,gen)})
     }
 
+    /**
+     * V1.1 lot 5 : seul l'import manuel écrivait les totaux journaliers ; la synchro automatique
+     * relit désormais aujourd'hui et la veille (pas, distance, calories…), Samsung Health d'abord.
+     * Remplacement atomique par jour, jamais une addition. Une famille refusée reste inchangée.
+     */
+    internal suspend fun refreshRecentDailyTotals() = withContext(Dispatchers.IO) {
+        try {
+            val data = com.programmesport.healtharchive.HealthDataFiles.open(context)
+            val transport = AndroidHealthConnectArchiveTransport(androidx.health.connect.client.HealthConnectClient.getOrCreate(context))
+            val zone = ZoneId.systemDefault()
+            val today = java.time.LocalDate.now(zone)
+            for (type in com.programmesport.healtharchive.HealthConnectDailyAggregateReader.types) {
+                ensureActive()
+                val rows = try {
+                    if (!transport.allowed(type)) continue
+                    transport.dailyTotals(type, today.minusDays(1), today.plusDays(1), zone)
+                } catch (c: CancellationException) { throw c } catch (_: Exception) { continue }
+                if (rows.isNotEmpty()) data.putHealthConnectDailyTotals(rows)
+            }
+        } catch (c: CancellationException) { throw c } catch (t: Throwable) { if (ScreenFailures.fatal(t)) throw t }
+    }
+
     suspend fun startManual(choice:HealthConnectImportChoice):String =
         HealthManualImportWork.start(context,choice)
     suspend fun resumeManual() = HealthManualImportWork.resume(context)
@@ -214,6 +236,7 @@ class HealthAutoController(
                         ZoneId.systemDefault().id,
                         force,
                     )
+                refreshRecentDailyTotals()
                 if (result in setOf(HealthAutoResult.RETRY, HealthAutoResult.BUSY)) {
                     val access = gateway.access()
                     work.trigger(access)

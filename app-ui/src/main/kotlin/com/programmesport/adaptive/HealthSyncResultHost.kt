@@ -35,7 +35,12 @@ private fun syncTaskType(task: HealthImportTask): String = task.spec["type"]?.js
     ?: task.spec["kind"]?.jsonPrimitive?.contentOrNull?.let { kind ->
         if (kind.startsWith("TOTAL:")) "ProviderAggregate" else samsungSyncTypes[kind.substringAfter(':')] ?: kind
     } ?: "Autres mesures"
-private fun syncTaskReason(task: HealthImportTask): String? = when (task.effectiveResult) {
+private fun syncTaskReason(task: HealthImportTask): String? =
+    // V1.1 lot 5 : une page brute refusée pour un intervalle vide (Samsung) est couverte par les totaux journaliers
+    // de la même famille : ce n'est pas une « lecture incomplète ».
+    if (task.diagnostic?.fault?.reason == HealthFailureReason.SDK_RECORD_INVALID_INTERVAL &&
+        syncTaskType(task) in com.programmesport.healtharchive.HealthConnectDailyAggregateReader.types) null
+    else when (task.effectiveResult) {
     HealthTaskResult.MISSING_PERMISSION -> if (task.diagnostic?.fault?.code == HealthImportCode.HEALTH_CONNECT_HISTORY_PERMISSION_REQUIRED)
         "historique étendu non autorisé lors de la lecture" else "autorisation retirée"
     HealthTaskResult.UNAVAILABLE -> "non disponible sur ce téléphone"
