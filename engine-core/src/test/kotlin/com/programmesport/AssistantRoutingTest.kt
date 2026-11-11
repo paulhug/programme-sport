@@ -14,29 +14,35 @@ class AssistantRoutingTest {
                       mb: CloudRouting.Budget = open, cb: CloudRouting.Budget = open, phone: Boolean = true) =
         Facts(enabled, mistral, claude, network, mb, cb, phone)
 
-    @Test fun onlineReadyMeansTheCloudAnswersAndThePhoneStaysCold() {
+    /** V1.1 lot 2 : en Auto, le téléphone d'abord — gratuit, hors ligne — même quand l'IA en ligne est prête. */
+    @Test fun autoPrefersTheInstalledPhoneModelEvenWhenOnlineIsReady() {
         val d = AssistantRouting.decide(facts())
-        assertEquals(Responder.ONLINE, d.responder); assertFalse(d.prewarmPhone); assertTrue(d.phoneAsSafetyNet)
+        assertEquals(Responder.PHONE, d.responder); assertEquals(Why.LOCAL_FIRST, d.why); assertTrue(d.prewarmPhone); assertFalse(d.phoneAsSafetyNet)
     }
 
-    @Test fun eachMissingConditionHandsTheTurnToThePhoneAtOnce() {
+    @Test fun withoutPhoneModelOnlineReadyAnswersAndThePhoneStaysCold() {
+        val d = AssistantRouting.decide(facts(phone = false))
+        assertEquals(Responder.ONLINE, d.responder); assertFalse(d.prewarmPhone); assertFalse(d.phoneAsSafetyNet)
+    }
+
+    @Test fun eachMissingConditionWithoutPhoneModelLeavesTheEngineAlone() {
         val cases = mapOf(
-            facts(enabled = false) to Why.OFF_SWITCH,
-            facts(mistral = false, claude = false) to Why.NO_KEY,
-            facts(network = false) to Why.NO_NETWORK,
-            facts(mb = full, cb = full) to Why.CEILINGS_REACHED,
+            facts(enabled = false, phone = false) to Why.OFF_SWITCH,
+            facts(mistral = false, claude = false, phone = false) to Why.NO_KEY,
+            facts(network = false, phone = false) to Why.NO_NETWORK,
+            facts(mb = full, cb = full, phone = false) to Why.CEILINGS_REACHED,
         )
         for ((f, why) in cases) {
             val d = AssistantRouting.decide(f)
-            assertEquals(why.name, Responder.PHONE, d.responder); assertEquals(why, d.why); assertTrue(d.prewarmPhone)
+            assertEquals(why.name, Responder.ENGINE_ONLY, d.responder); assertEquals(why, d.why); assertFalse(d.prewarmPhone)
         }
     }
 
     @Test fun oneProviderWithMarginIsEnough() {
-        assertEquals(Responder.ONLINE, AssistantRouting.decide(facts(mb = full)).responder)
-        assertEquals(Responder.ONLINE, AssistantRouting.decide(facts(claude = false, cb = full)).responder)
-        assertEquals("un plafond ouvert sans clé ne compte pas", Responder.PHONE,
-            AssistantRouting.decide(facts(mistral = false, mb = open, cb = full)).responder)
+        assertEquals(Responder.ONLINE, AssistantRouting.decide(facts(mb = full, phone = false)).responder)
+        assertEquals(Responder.ONLINE, AssistantRouting.decide(facts(claude = false, cb = full, phone = false)).responder)
+        assertEquals("un plafond ouvert sans clé ne compte pas", Responder.ENGINE_ONLY,
+            AssistantRouting.decide(facts(mistral = false, mb = open, cb = full, phone = false)).responder)
     }
 
     @Test fun withoutAnyModelTheEngineAnswersAloneAndNothingIsPrewarmed() {

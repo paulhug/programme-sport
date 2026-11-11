@@ -7,7 +7,7 @@ package com.programmesport
 object AssistantRouting {
     enum class Responder { ONLINE, PHONE, ENGINE_ONLY }
     enum class Choice { AUTO, MISTRAL, CLAUDE, PHONE, ENGINE }
-    enum class Why { ONLINE_READY, OFF_SWITCH, NO_KEY, NO_NETWORK, CEILINGS_REACHED, NO_MODEL_AT_ALL, APPLICATION_ONLY }
+    enum class Why { ONLINE_READY, OFF_SWITCH, NO_KEY, NO_NETWORK, CEILINGS_REACHED, NO_MODEL_AT_ALL, APPLICATION_ONLY, LOCAL_FIRST }
 
     data class Facts(
         val onlineEnabled: Boolean,
@@ -30,6 +30,9 @@ object AssistantRouting {
         if (f.choice == Choice.ENGINE) return Decision(Responder.ENGINE_ONLY, Why.APPLICATION_ONLY, false, false)
         if (f.choice == Choice.PHONE) return Decision(if (f.phoneModelInstalled) Responder.PHONE else Responder.ENGINE_ONLY,
             if (f.phoneModelInstalled) Why.OFF_SWITCH else Why.NO_MODEL_AT_ALL, false, false)
+        // V1.1 lot 2 : en Auto, le modèle du téléphone répond d'abord (gratuit, hors ligne). L'IA en ligne répond
+        // quand aucun modèle local n'est installé, ou quand la personne choisit Mistral ou Claude.
+        if (f.choice == Choice.AUTO && f.phoneModelInstalled) return Decision(Responder.PHONE, Why.LOCAL_FIRST, prewarmPhone = true, phoneAsSafetyNet = false)
         val mistral = f.mistralKey && f.choice != Choice.CLAUDE
         val claude = f.claudeKey && f.choice != Choice.MISTRAL
         val why = when {

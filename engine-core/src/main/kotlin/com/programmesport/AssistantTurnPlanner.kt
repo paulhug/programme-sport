@@ -766,7 +766,9 @@ object AssistantTurnPlanner {
         if (offset > 0) facts += "La personne demande pour $day, pas pour aujourd'hui : réponds pour $day."
         var hasSession = false
         runCatching {
-            val at = world.now + offset * 86_400_000L
+            // V1.1 lot 3 : jour civil, pas « maintenant + 24 h » (faux au changement d'heure). Même heure locale le jour demandé.
+            val at = if (offset == 0) world.now else java.time.Instant.ofEpochMilli(world.now).atZone(world.zone)
+                .plusDays(offset.toLong()).toInstant().toEpochMilli()
             val trajectory = Coach.build(world.pack, world.input, world.tests, at)
             val first = trajectory.sessions.firstOrNull()
             if (first != null) {
