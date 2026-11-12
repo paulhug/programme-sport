@@ -180,6 +180,20 @@ internal fun AmbitionAtelier2027(
                             Text(sheet.summaryFr().lineSequence().first(), style = MaterialTheme.typography.titleMedium)
                             sheet.goals.forEach { goal -> Text("• " + com.programmesport.programme.ProgramSheet.lineFr(goal), style = MaterialTheme.typography.bodyLarge) }
                         }
+                        // V1.1 : quelques questions légères pour personnaliser ; chaque réponse complète la phrase, visible et modifiable.
+                        val questions = remember(scene.phrase, sheet) { com.programmesport.programme.ProgramReferences.questions(scene.phrase, sheet) }
+                        if (phraseEditable && questions.isNotEmpty()) Column(Modifier.fillMaxWidth().testTag("ambition-questions"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Text("Pour personnaliser (facultatif)", style = MaterialTheme.typography.titleSmall)
+                            questions.forEach { q ->
+                                Text(q.textFr, style = MaterialTheme.typography.bodyMedium)
+                                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    q.answers.forEach { (label, sentence) ->
+                                        OutlinedButton({ onPhrase(scene.phrase.trimEnd() + "\n" + sentence) }, Modifier.heightIn(min = 48.dp)) { Text(label) }
+                                    }
+                                    if (q.id != "experience") TextButton({ editPhrase() }, Modifier.heightIn(min = 48.dp)) { Text("Je l'indique") }
+                                }
+                            }
+                        }
                         if (sheet.goals.isEmpty()) FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             listOf("Résultat" to scene.understanding.outcomeFr, "Échéance" to scene.understanding.horizonFr,
                                 "Cible" to (scene.understanding.targetFr ?: "À préciser si utile")).forEach { (label, value) ->
