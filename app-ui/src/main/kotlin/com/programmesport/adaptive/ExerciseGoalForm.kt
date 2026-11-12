@@ -114,7 +114,7 @@ fun ExerciseGoalForm(old:Goal?,seed:ExerciseGoalSpec?,pack:Pack,inventory:List<E
                 if(kind!=LoadKind.BODYWEIGHT) {
                     val choices=inventory.filter {it.kind==kind}
                     Choose("Matériel de référence",gear,mapOf("" to "Choisir le matériel")+choices.associate {it.id to it.name}) {gear=it}
-                    Field(if(selectedMeasure==GoalMeasure.LOAD) "Charge de comparaison · kg" else "Charge fixe de l’objectif · kg",kg,{kg=it},keyboardType=KeyboardType.Decimal)
+                    Field(if(selectedMeasure==GoalMeasure.LOAD) "Charge actuelle, point de départ · kg (la cible est au-dessus)" else "Charge fixe de l’objectif · kg",kg,{kg=it},keyboardType=KeyboardType.Decimal)
                     Empty("Une charge cible peut dépasser le matériel actuel ; elle ne devient jamais une prescription. La convention et le matériel restent distincts.")
                 }
                 if(selectedMeasure==GoalMeasure.LOAD) Field("Nombre de répétitions à cette charge",reps,{reps=it},keyboardType=KeyboardType.Number)
