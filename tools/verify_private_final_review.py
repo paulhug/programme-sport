@@ -173,7 +173,9 @@ D58_GUIDE_MOVE_EXCEPTION = {
     ),
 }
 D58_BASE_SOURCE = 'fd20d8ac26cc9d35c2f5fa39f0e4876a84eb079b'
-D58_PATHS = frozenset(['app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativeFunctionalConvergenceTest.kt',
+D58_PATHS = frozenset(['app-ui/build.gradle.kts',
+ 'app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativeFunctionalConvergenceTest.kt',
+ 'app-ui/src/main/AndroidManifest.xml',
  'app-ui/src/main/kotlin/com/programmesport/adaptive/ActivityFileImportScreen.kt',
  'app-ui/src/main/kotlin/com/programmesport/adaptive/AmbitionAtelier2027.kt',
  'app-ui/src/main/kotlin/com/programmesport/adaptive/AmbitionAtelierController.kt',
@@ -631,8 +633,12 @@ D58_PATHS = frozenset(['app-ui/src/androidTest/kotlin/com/programmesport/adaptiv
  'tools/test_bootstrap_gradle_distribution.py',
  'tools/test_ci_supply_chain.py',
  'tools/test_pedagogy_packaging_reserve.py'])
-D58_FIX = {'files': {'app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativeFunctionalConvergenceTest.kt': {'mode': '100644',
+D58_FIX = {'files': {'app-ui/build.gradle.kts': {'mode': '100644',
+                                       'sha256': 'b4713ebd6a59aa9f1357bdf5e3c1e561ba6a03ec256bb1a07d1ee1f6856fa80d'},
+           'app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativeFunctionalConvergenceTest.kt': {'mode': '100644',
                                                                                                             'sha256': '5c03c89c9f2c795a04b119260582e1662d589c564b7cb766db1cc62c1d2b931c'},
+           'app-ui/src/main/AndroidManifest.xml': {'mode': '100644',
+                                                   'sha256': 'f7097eec0cfc0b82ae2ba50abcecd6384086902bff9351a99ab06f8fb496a6ef'},
            'app-ui/src/main/kotlin/com/programmesport/adaptive/ActivityFileImportScreen.kt': {'mode': '100644',
                                                                                               'sha256': 'cf09931640b0e6903a092a694c812cf4fde44cf280ae201b5016aca6312404df'},
            'app-ui/src/main/kotlin/com/programmesport/adaptive/AmbitionAtelier2027.kt': {'mode': '100644',
@@ -1547,7 +1553,7 @@ D58_FIX = {'files': {'app-ui/src/androidTest/kotlin/com/programmesport/adaptive/
                                              'sha256': 'cce03fa5dc197304df1b2fd73973081f13f54595632302df245551277ecd58fc'},
            'tools/test_pedagogy_packaging_reserve.py': {'mode': '100644',
                                                         'sha256': '157a810fa89c759091f80de84d6f79d53cb5875d4e1f9afc7c934da3fce408b9'}},
- 'source': '61e31f94fc6834a1d014b7de9b88176f9bce700e'}
+ 'source': '673887917b54499cac46cf5ebdb817ae845f49a7'}
 D57_CAPTURE_PATHS = frozenset({
     'docs/evidence/d57-readable/synthetic-jvm-d57-current-light.png',
     'docs/evidence/d57-readable/synthetic-jvm-d57-current-dark.png',
