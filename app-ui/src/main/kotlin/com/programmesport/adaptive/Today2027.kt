@@ -352,6 +352,21 @@ internal fun Today2027(
                 when (val page = scene.pages[index]) {
                     is DayPage.Today -> Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(18.dp)) {
                         batteryLine?.let { Text(it, Modifier.testTag("today-battery-line"), style = MaterialTheme.typography.bodyMedium) }
+                        // V1.1 : le programme en cours, en une ligne par objectif avec le repère à jour.
+                        val programCard = remember(state.goals, state.activities, state.tests, state.observations) {
+                            state.goals.firstOrNull { com.programmesport.chemin.c6.AmbitionAdoption.isAmbition(it) && Coach.active(it) }?.let { g ->
+                                val sheet = com.programmesport.programme.ProgramSheet.parse(g.name, java.time.LocalDate.now(), vm.pack.exercises)
+                                com.programmesport.programme.ProgramReferences.read(sheet, state.input(vm.pack), state.tests, System.currentTimeMillis(), state.observations)
+                                    .take(4).map(com.programmesport.programme.ProgramReferences::lineFr)
+                            }.orEmpty()
+                        }
+                        if (programCard.isNotEmpty()) Card(onClick = { navigate("programs") }, shape = RoundedCornerShape(20.dp),
+                            modifier = Modifier.fillMaxWidth().testTag("today-program")) {
+                            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Text("TON PROGRAMME", style = MaterialTheme.typography.labelMedium)
+                                programCard.forEach { Text("• $it", style = MaterialTheme.typography.bodyMedium) }
+                            }
+                        }
                         TodayPageContent(page, scene.actions, ui, favorites, anatomy, busy, motion, live, resumeLive, ::dispatch) {
                         demandGear = withoutEquipment
                         sessionChangeOpen = true
