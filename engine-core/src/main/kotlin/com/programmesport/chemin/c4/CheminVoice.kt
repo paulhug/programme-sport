@@ -15,7 +15,7 @@ object CheminVoice {
         PathSeal.ADAPTED -> "J'ai composé un chemin, avec des ajustements pour que tes ambitions tiennent ensemble. Les changements sont marqués."
         PathSeal.ACCOMPANIED -> "Je peux t'accompagner : une partie demande un encadrement (${reason ?: "la pratique"}). Je prépare le reste." +
             (firstTest?.let { " Il manque une mesure : commence par $it." } ?: "")
-        PathSeal.OUT_OF_SCOPE -> "Ça dépasse ce que l'app sait encadrer sans risque. Je te dis pourquoi, sans inventer de plan."
+        PathSeal.OUT_OF_SCOPE -> "Je n'ai pas encore de séances pour cette partie : je te dis pourquoi et ce qui manque, sans inventer de plan."
         PathSeal.REFUSED -> reason?.let { "Je ne compose pas ce chemin : ${it.trimEnd('.')}." } ?: "Je ne compose pas ce chemin."
     }
 

@@ -13,7 +13,7 @@ enum class AtelierStep(val labelFr: String) {
 }
 
 enum class CoverageSeal(val labelFr: String) {
-    BUILT("Construit"), ADAPTED("Adapté"), ACCOMPANIED("Accompagné"), OUT_OF_SCOPE("Hors champ"), REFUSED("Refus motivé")
+    BUILT("Séances prêtes"), ADAPTED("Adapté"), ACCOMPANIED("Accompagné"), OUT_OF_SCOPE("Pas encore de séances"), REFUSED("Refus motivé")
 }
 
 data class UnderstandingScene(val titleFr: String, val outcomeFr: String, val horizonFr: String,
