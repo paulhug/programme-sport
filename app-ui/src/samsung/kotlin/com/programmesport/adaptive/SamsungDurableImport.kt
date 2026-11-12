@@ -31,7 +31,9 @@ internal class SamsungDurableImport(private val data:HealthDataStore,private val
     companion object {
         const val SETTING=SamsungManualImports.SETTING
         private val edits=Mutex()
-        private val executions=Mutex()
+        /** V1.1 lot 7 : un verrou par base Santé, plus un verrou global partagé par toutes (tests isolés, même effet en production). */
+        private val executionLocks=java.util.Collections.synchronizedMap(java.util.WeakHashMap<HealthDataStore,Mutex>())
+        private fun executionsFor(data:HealthDataStore):Mutex=synchronized(executionLocks) {executionLocks.getOrPut(data) {Mutex()}}
         private val codec=Json {encodeDefaults=true}
         fun latestManual(data:HealthDataStore)=SamsungManualImports.latest(data)
         fun ownsRun(data:HealthDataStore,id:String)=SamsungManualImports.ownsRun(data,id)
@@ -124,7 +126,7 @@ internal class SamsungDurableImport(private val data:HealthDataStore,private val
         if(token!=null)withContext(NonCancellable) {cancelScheduled(token,caller)}
         token
     }
-    suspend fun execute(token:String,step:Int):Unit=withContext(Dispatchers.IO) {executions.withLock {
+    suspend fun execute(token:String,step:Int):Unit=withContext(Dispatchers.IO) {executionsFor(data).withLock {
         var owned=load()?.takeIf {it.second.token==token && it.second.phase in setOf(SamsungManualImportPhase.RUNNING, SamsungManualImportPhase.RETRYING)} ?: return@withLock
         if(owned.second.step!=step || owned.second.retryAt?.let {it>now().toEpochMilli()}==true) {schedule(owned.second);return@withLock}
         val job=currentCoroutineContext()[Job]
