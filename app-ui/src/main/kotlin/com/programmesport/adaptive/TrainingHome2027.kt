@@ -62,11 +62,24 @@ internal fun TrainingHome2027(
     retry: () -> Unit,
     chooseSession: () -> Unit = {},
     aquatic: (() -> Unit)? = null,
+    /** V1.1 : tes programmes en cours, en clair (nom court et premiers objectifs). */
+    programs: List<Pair<String, List<String>>> = emptyList(),
 ) {
     var why by rememberSaveable { mutableStateOf(false) }
     Page("Entraînement") {
         Text(scene.weekFr, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.testTag("training-home-week"))
+        programs.forEach { (title, lines) ->
+            Surface(shape = RoundedCornerShape(Spacing.panelCorner), color = MaterialTheme.colorScheme.secondaryContainer,
+                onClick = { navigate("programs") }, modifier = Modifier.fillMaxWidth().testTag("training-home-program")) {
+                Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Overline("Ton programme")
+                    Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, maxLines = 2)
+                    lines.forEach { Text("• $it", style = MaterialTheme.typography.bodyMedium) }
+                    Text("Ouvrir pour voir et placer les séances de la semaine", style = MaterialTheme.typography.labelMedium)
+                }
+            }
+        }
         scene.live?.let { live ->
             Surface(shape = RoundedCornerShape(Spacing.panelCorner), color = MaterialTheme.colorScheme.primaryContainer,
                 onClick = resumeLive, modifier = Modifier.fillMaxWidth().testTag("training-home-live")) {

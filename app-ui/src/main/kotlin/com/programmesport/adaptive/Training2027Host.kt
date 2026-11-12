@@ -321,7 +321,14 @@ internal fun TrainingHomeHost(
         preview = { id -> sessions.firstOrNull { it.plan.id == id }?.plan?.let(preview) },
         openRecap = openRecap, history = history, navigate = navigate, activity = activity, calibration = calibration,
         retry = { tick = System.currentTimeMillis() + 60_000 },
-        chooseSession = { demandGear = false; sessionChangeOpen = true }, aquatic = { aquaticOpen = true })
+        chooseSession = { demandGear = false; sessionChangeOpen = true }, aquatic = { aquaticOpen = true },
+        programs = remember(state.goals, vm.pack) {
+            state.goals.filter { com.programmesport.chemin.c6.AmbitionAdoption.isAmbition(it) && Coach.active(it) }.take(2).map { g ->
+                val sheet = com.programmesport.programme.ProgramSheet.parse(g.name, java.time.LocalDate.now(), vm.pack.exercises)
+                val title = g.name.lineSequence().firstOrNull { it.isNotBlank() }?.trim()?.take(80) ?: "Ambition"
+                title to sheet.goals.take(3).map { com.programmesport.programme.ProgramSheet.lineFr(it).substringBefore(" — ") }
+            }
+        })
     if (aquaticOpen) AquaticLearningScreen(vm, state) { aquaticOpen = false }
     if (sessionChangeOpen) ModalBottomSheet(onDismissRequest = {
         vm.sessionSwitchRetention.clear()
