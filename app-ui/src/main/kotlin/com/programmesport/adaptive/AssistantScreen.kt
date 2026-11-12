@@ -318,6 +318,7 @@ private fun AssistantScreenWithSwitch(
             AssistantActions.CONFIGURE -> navigate(AssistantNavigation("assistant-settings"))
             AssistantActions.OPEN_ROUTES -> navigate(AssistantNavigation("routes"))
             AssistantActions.OPEN_AMBITION -> navigate(AssistantNavigation("ambition", action.target))
+            AssistantActions.REST_TODAY -> vm.declineToday(true)
         }
     }
 
