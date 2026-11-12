@@ -1,0 +1,172 @@
+package com.programmesport.programme
+
+import java.text.Normalizer
+import java.time.LocalDate
+import java.time.temporal.ChronoUnit
+
+/**
+ * V1.1 — la fiche de programme : ce que la personne a demandé, en clair, objectif par objectif.
+ *
+ * « Perdre du poids (84 kg à 78 kg puis 72 kg), améliorer mon cardio, 25 tractions (actuellement 5),
+ * 140 au développé couché (60-70 actuellement, pointe à 80 kg), améliorer mon grip, passer de 5:55/km
+ * à 5:10-5:05/km, échéance au 30/03/2027 ».
+ *
+ * Lecture déterministe (hors ligne, sans IA) des formes fréquentes ; chaque objectif garde son point de
+ * départ déclaré, sa cible et un avis de réalisme chiffré. Rien n'est inventé : une valeur absente reste absente.
+ */
+object ProgramSheet {
+
+    enum class Kind { BODY_WEIGHT, LIFT, REPS, PACE, GRIP, CARDIO }
+    enum class Realism { REALISTIC, AMBITIOUS, UNLIKELY, UNKNOWN }
+
+    data class Goal(val kind: Kind, val labelFr: String, val start: Double? = null, val peak: Double? = null,
+        val targets: List<Double> = emptyList(), val unit: String = "", val exercise: String? = null,
+        val realism: Realism = Realism.UNKNOWN, val realismFr: String? = null, val milestoneFr: String? = null)
+
+    data class Sheet(val goals: List<Goal>, val deadline: LocalDate?, val weeks: Int?) {
+        fun summaryFr(): String = buildString {
+            append("Ton programme")
+            deadline?.let { append(" jusqu'au ${it.dayOfMonth.toString().padStart(2, '0')}/${it.monthValue.toString().padStart(2, '0')}/${it.year}") }
+            weeks?.let { append(" ($it semaines)") }
+            append(" :")
+            goals.forEach { g -> append("\n• ").append(lineFr(g)) }
+        }
+    }
+
+    fun lineFr(g: Goal): String {
+        fun n(v: Double) = if (v % 1.0 == 0.0) v.toInt().toString() else String.format(java.util.Locale.FRANCE, "%.1f", v)
+        fun pace(s: Double) = "${s.toInt() / 60}:${(s.toInt() % 60).toString().padStart(2, '0')}/km"
+        val fmt: (Double) -> String = if (g.kind == Kind.PACE) ::pace else { v -> n(v) + if (g.unit.isNotEmpty()) " ${g.unit}" else "" }
+        val from = g.start?.let(fmt)
+        val to = g.targets.joinToString(" puis ", transform = fmt)
+        val base = when {
+            from != null && to.isNotEmpty() -> "${g.labelFr} : $from → $to"
+            to.isNotEmpty() -> "${g.labelFr} : objectif $to"
+            from != null -> "${g.labelFr} : départ $from, à améliorer"
+            else -> "${g.labelFr} : à améliorer"
+        } + (g.peak?.let { " (pointe ${fmt(it)})" } ?: "")
+        return base + (g.realismFr?.let { " — $it" } ?: "")
+    }
+
+    private fun fold(s: String) = Normalizer.normalize(s.lowercase(), Normalizer.Form.NFD).replace(Regex("\\p{M}+"), "")
+        .replace('’', '\'')
+    private fun num(s: String) = s.replace(',', '.').toDoubleOrNull()
+
+    private val DATE = Regex("""(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})""")
+    private val PACE = Regex("""(\d{1,2})[:,.h'](\d{2})\s*(?:/|min/|min\s*/|par\s*)?\s*km""")
+
+    fun parse(phrase: String, today: LocalDate): Sheet {
+        val f = fold(phrase)
+        val deadline = DATE.findAll(f).mapNotNull { m -> runCatching {
+            LocalDate.of(m.groupValues[3].toInt(), m.groupValues[2].toInt(), m.groupValues[1].toInt()) }.getOrNull() }
+            .firstOrNull { it.isAfter(today) }
+        val weeks = deadline?.let { ChronoUnit.DAYS.between(today, it).toInt() / 7 }
+        val clauses = f.split(Regex("""[;\n]|\.(?!\d)|,(?=\s*(?:ameliorer|faire|passer|perdre|soulever|courir|atteindre|gagner|\d+\s*tractions))"""))
+            .map { it.trim() }.filter { it.isNotEmpty() }
+        val goals = mutableListOf<Goal>()
+        for (c in clauses) {
+            // Une proposition peut porter plusieurs objectifs (« améliorer mon grip et passer de 5:55 à 5:05/km »).
+            run {
+                if (Regex("""perdre du poids|maigrir|\bpoids\b|perdre \d+ ?kg|stabiliser""").containsMatchIn(c) && !Regex("""couch|squat|souleve""").containsMatchIn(c)) {
+                    val kgs = Regex("""(\d{2,3}(?:[.,]\d)?)\s*kg""").findAll(c).mapNotNull { num(it.groupValues[1]) }.filter { it in 30.0..300.0 }.toList()
+                    if (kgs.isNotEmpty()) goals += weight(kgs.first(), kgs.drop(1), weeks)
+                    else goals += Goal(Kind.BODY_WEIGHT, "Poids", unit = "kg")
+                }
+                if (Regex("""developpe\w* couch|\bbench\b|souleve\w* de terre|deadlift|\bsquat\b|developpe\w* militaire""").containsMatchIn(c)) {
+                    val (exercise, label) = when {
+                        "couch" in c || "bench" in c -> "bench" to "Développé couché"
+                        "terre" in c || "deadlift" in c -> "deadlift" to "Soulevé de terre"
+                        "militaire" in c -> "strict_press" to "Développé militaire"
+                        else -> "back_squat" to "Squat"
+                    }
+                    goals += lift(exercise, label, c, weeks)
+                }
+                if (Regex("""tractions?|pompes?|dips""").containsMatchIn(c)) {
+                    val (exercise, label) = when {
+                        Regex("traction").containsMatchIn(c) -> "pullup" to "Tractions"
+                        Regex("pompe").containsMatchIn(c) -> "pushup" to "Pompes"
+                        else -> "dips" to "Dips"
+                    }
+                    val target = Regex("""(\d{1,3})\s*(?:tractions?|pompes?|dips)""").find(c)?.groupValues?.get(1)?.let(::num)
+                    val current = Regex("""(?:actuellement|actuel|aujourd'hui|en ce moment|j'en (?:suis|fais)|je suis)\D{0,20}(\d{1,3})""").find(c)?.groupValues?.get(1)?.let(::num)
+                    goals += reps(exercise, label, current, target, weeks)
+                }
+                if (Regex("""\bgrip\b|prehension|poigne""").containsMatchIn(c)) goals += Goal(Kind.GRIP, "Grip (préhension)", exercise = "dead_hang")
+                // « 5:10-5:05/km » : la première borne d'un intervalle porte aussi « /km ».
+                val cp = c.replace(Regex("""(\d{1,2}[:,.h']\d{2})\s*-\s*(\d{1,2}[:,.h']\d{2})\s*(/\s*km|min\s*/\s*km)"""), "$1/km - $2/km")
+                if (PACE.containsMatchIn(cp)) {
+                    val paces = PACE.findAll(cp).map { it.groupValues[1].toInt() * 60.0 + it.groupValues[2].toInt() }.filter { it in 150.0..900.0 }.toList()
+                    if (paces.isNotEmpty()) goals += pace(paces.first(), paces.drop(1), weeks)
+                }
+                if (Regex("""cardio|endurance|souffle""").containsMatchIn(c)) goals += Goal(Kind.CARDIO, "Cardio")
+            }
+        }
+        return Sheet(goals.distinctBy { it.kind to it.exercise }, deadline, weeks)
+    }
+
+    private fun weight(start: Double, targets: List<Double>, weeks: Int?): Goal {
+        val first = targets.firstOrNull()
+        val (realism, text) = if (first == null || weeks == null || weeks <= 0) Realism.UNKNOWN to null else {
+            val rate = (start - first) / weeks
+            when {
+                rate <= 0.0 -> Realism.UNKNOWN to null
+                rate <= 0.75 -> Realism.REALISTIC to "rythme sain (${"%.1f".format(java.util.Locale.FRANCE, rate)} kg/semaine)"
+                rate <= 1.0 -> Realism.AMBITIOUS to "rythme soutenu (${"%.1f".format(java.util.Locale.FRANCE, rate)} kg/semaine), à surveiller"
+                else -> Realism.UNLIKELY to "trop rapide pour l'échéance ; vise plutôt ${"%.0f".format(start - 0.75 * weeks)} kg à cette date"
+            }
+        }
+        val second = targets.getOrNull(1)?.let { t -> if (weeks != null && first != null && (start - t) / weeks > 0.75)
+            " ; ${t.toInt()} kg viendra après l'échéance, en continuant au même rythme" else null }
+        return Goal(Kind.BODY_WEIGHT, "Poids", start, null, targets, "kg", realism = realism, realismFr = listOfNotNull(text, second?.trim(' ', ';')).joinToString(" ; ").ifEmpty { null })
+    }
+
+    private fun lift(exercise: String, label: String, clause: String, weeks: Int?): Goal {
+        val kgs = Regex("""(\d{2,3}(?:[.,]\d)?)(?:\s*-\s*(\d{2,3}))?\s*(?:kg|kilos?)?""").findAll(clause).toList()
+        val currentMatch = Regex("""(\d{2,3})(?:\s*-\s*(\d{2,3}))?\s*(?:kg)?\s*(?:actuellement|actuel)|(?:actuellement|actuel|aujourd'hui)\D{0,15}(\d{2,3})(?:\s*-\s*(\d{2,3}))?""").find(clause)
+        val current = currentMatch?.groupValues?.drop(1)?.filter { it.isNotEmpty() }?.mapNotNull(::num)?.maxOrNull()
+        val peak = Regex("""(?:pointe|record|max(?:imum)?|pic)\D{0,10}(\d{2,3})""").find(clause)?.groupValues?.get(1)?.let(::num)
+        val used = setOfNotNull(currentMatch?.range, Regex("""(?:pointe|record|max(?:imum)?|pic)\D{0,10}(\d{2,3})""").find(clause)?.range)
+        val target = kgs.firstOrNull { m -> used.none { r -> m.range.first in r } }?.groupValues?.get(1)?.let(::num)
+        val reference = peak ?: current
+        var realism = Realism.UNKNOWN; var text: String? = null; var milestone: String? = null
+        if (reference != null && target != null && weeks != null && weeks > 0) {
+            // Repère prudent : environ +1,5 % par semaine pour un pratiquant intermédiaire, borné.
+            val reachable = (reference * (1 + 0.015 * weeks)).coerceAtMost(reference * 1.4)
+            val step = (Math.floor(reachable / 5.0) * 5.0)
+            when {
+                target <= reachable -> { realism = Realism.REALISTIC; text = "atteignable" }
+                target <= reachable * 1.15 -> { realism = Realism.AMBITIOUS; text = "ambitieux" }
+                else -> { realism = Realism.UNLIKELY; text = "très peu probable d'ici l'échéance ; palier réaliste vers ${step.toInt()} kg, ${target.toInt()} kg reste le cap"
+                    milestone = "${step.toInt()} kg à l'échéance" }
+            }
+        }
+        return Goal(Kind.LIFT, label, current, peak, listOfNotNull(target), "kg", exercise, realism, text, milestone)
+    }
+
+    private fun reps(exercise: String, label: String, current: Double?, target: Double?, weeks: Int?): Goal {
+        var realism = Realism.UNKNOWN; var text: String? = null
+        if (current != null && target != null && weeks != null && weeks > 0) {
+            val reachable = current + weeks * 0.75 // environ 3 répétitions par mois
+            when {
+                target <= reachable -> { realism = Realism.REALISTIC; text = "atteignable" }
+                target <= reachable * 1.3 -> { realism = Realism.AMBITIOUS; text = "ambitieux" }
+                else -> { realism = Realism.UNLIKELY; text = "très ambitieux ; palier réaliste vers ${reachable.toInt()} d'ici l'échéance" }
+            }
+        }
+        return Goal(Kind.REPS, label, current, null, listOfNotNull(target), "", exercise, realism, text)
+    }
+
+    private fun pace(start: Double, targets: List<Double>, weeks: Int?): Goal {
+        val best = targets.minOrNull()
+        var realism = Realism.UNKNOWN; var text: String? = null
+        if (best != null && weeks != null && weeks > 0 && start > best) {
+            val gainPerWeek = (start - best) / weeks
+            when {
+                gainPerWeek <= 2.5 -> { realism = Realism.REALISTIC; text = "atteignable avec de la régularité" }
+                gainPerWeek <= 4.0 -> { realism = Realism.AMBITIOUS; text = "ambitieux" }
+                else -> { realism = Realism.UNLIKELY; text = "très ambitieux pour l'échéance" }
+            }
+        }
+        return Goal(Kind.PACE, "Allure de course", start, null, targets.sortedDescending(), "", "run", realism, text)
+    }
+}
