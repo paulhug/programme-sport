@@ -127,17 +127,25 @@ object ProgramSheet {
         val peak = Regex("""(?:pointe|record|max(?:imum)?|pic)\D{0,10}(\d{2,3})""").find(clause)?.groupValues?.get(1)?.let(::num)
         val used = setOfNotNull(currentMatch?.range, Regex("""(?:pointe|record|max(?:imum)?|pic)\D{0,10}(\d{2,3})""").find(clause)?.range)
         val target = kgs.firstOrNull { m -> used.none { r -> m.range.first in r } }?.groupValues?.get(1)?.let(::num)
-        val reference = peak ?: current
+        // Une charge déjà soulevée (« j'ai fait 3 × 100 ») est un acquis : elle revient plus vite qu'une force nouvelle.
+        val past = Regex("""(?:deja|fait|passe|souleve|reussi|tenu)\D{0,20}(?:\d\s*(?:x|fois|×|reps?|repetitions?)\s*(?:a\s*)?)?(\d{2,3})\s*(?:kg)?""").findAll(clause)
+            .mapNotNull { num(it.groupValues[1]) }.filter { it != target }.maxOrNull()
+        val known = listOfNotNull(peak, past).maxOrNull()
+        val reference = known ?: current
         var realism = Realism.UNKNOWN; var text: String? = null; var milestone: String? = null
         if (reference != null && target != null && weeks != null && weeks > 0) {
-            // Repère prudent : environ +1,5 % par semaine pour un pratiquant intermédiaire, borné.
-            val reachable = (reference * (1 + 0.015 * weeks)).coerceAtMost(reference * 1.4)
-            val step = (Math.floor(reachable / 5.0) * 5.0)
+            fun five(v: Double) = (Math.floor(v / 5.0) * 5.0).toInt()
+            // Retour vers l'acquis : environ 6 semaines depuis la charge de reprise ; puis ~1,5 %/semaine, borné.
+            val regain = if (known != null && current != null && current < known) minOf(weeks, 6) else 0
+            val reachable = (reference * (1 + 0.015 * (weeks - regain))).coerceAtMost(reference * 1.4)
+            val steps = listOfNotNull(known?.takeIf { regain > 0 }?.let { "${five(it)} kg vers la semaine $regain" },
+                "${five(reachable)} kg à l'échéance si la progression tient").joinToString(", ")
             when {
-                target <= reachable -> { realism = Realism.REALISTIC; text = "atteignable" }
-                target <= reachable * 1.15 -> { realism = Realism.AMBITIOUS; text = "ambitieux" }
-                else -> { realism = Realism.UNLIKELY; text = "très peu probable d'ici l'échéance ; palier réaliste vers ${step.toInt()} kg, ${target.toInt()} kg reste le cap"
-                    milestone = "${step.toInt()} kg à l'échéance" }
+                target <= reachable -> { realism = Realism.REALISTIC; text = "atteignable : $steps" }
+                target <= reachable * 1.15 -> { realism = Realism.AMBITIOUS; text = "ambitieux : $steps" }
+                else -> { realism = Realism.AMBITIOUS; text = "très ambitieux pour cette échéance, possible plus tard avec de la régularité. Paliers : $steps ; " +
+                    "le rythme réel de tes séances ajustera la suite vers ${target.toInt()} kg"
+                    milestone = "${five(reachable)} kg à l'échéance" }
             }
         }
         return Goal(Kind.LIFT, label, current, peak, listOfNotNull(target), "kg", exercise, realism, text, milestone)
