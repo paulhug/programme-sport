@@ -919,6 +919,8 @@ fun SportApp(
             "body" -> modal = "body"
             "equipment" -> { librarySection = "equipment"; tab = 2 }
             "builder" -> modal = "builder"
+            // V1.1 : « Créer » → un programme avec un objectif s'ouvre sur l'atelier, phrase vide.
+            "ambition-new" -> { ambitionController.closeEditor(); ambitionController.edit(""); ambitionOpen = true }
             "routes" -> showRoutes(null)
             "fiches" -> modal = "fiches"
             "progress" -> tab = 1

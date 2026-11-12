@@ -69,6 +69,19 @@ internal fun TrainingHome2027(
     Page("Entraînement") {
         Text(scene.weekFr, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.testTag("training-home-week"))
+        // V1.1 : une seule entrée pour créer, trois choix clairs.
+        var createOpen by rememberSaveable { mutableStateOf(false) }
+        Button({ createOpen = !createOpen }, Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("training-home-create")) {
+            Icon(SportIcons.Edit, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text("Créer")
+        }
+        if (createOpen) Column(Modifier.fillMaxWidth().testTag("training-home-create-choices"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedButton({ createOpen = false; navigate("ambition-new") }, Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+                Column(Modifier.fillMaxWidth()) { Text("Un programme pour un objectif"); Text("Ex. : perdre du poids, 25 tractions, un 10 km en 50 min…", style = MaterialTheme.typography.bodySmall) } }
+            OutlinedButton({ createOpen = false; chooseSession() }, Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+                Column(Modifier.fillMaxWidth()) { Text("Une séance maintenant"); Text("Selon ton temps, ton matériel et ton envie.", style = MaterialTheme.typography.bodySmall) } }
+            OutlinedButton({ createOpen = false; navigate("builder") }, Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+                Column(Modifier.fillMaxWidth()) { Text("Composer une séance à la main"); Text("Le Studio : exercices, séries et charges au choix.", style = MaterialTheme.typography.bodySmall) } }
+        }
         programs.forEach { (title, lines) ->
             Surface(shape = RoundedCornerShape(Spacing.panelCorner), color = MaterialTheme.colorScheme.secondaryContainer,
                 onClick = { navigate("programs") }, modifier = Modifier.fillMaxWidth().testTag("training-home-program")) {
