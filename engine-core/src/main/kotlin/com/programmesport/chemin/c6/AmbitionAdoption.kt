@@ -8,7 +8,8 @@ import kotlinx.serialization.encodeToString
 
 /** Native P4 adoption of one freely expressed goal. This is not a planning tool. */
 object AmbitionAdoption {
-    const val REVIEW_MILLIS = 60_000L
+    /** V1.1 lot 9 : 60 s ne laissaient pas le temps de lire un programme ; la revue reste bornée (journal relu au-delà). */
+    const val REVIEW_MILLIS = 15 * 60_000L
     const val NOTES_PREFIX = "Le Chemin · ambition confirmée"
     fun isAmbition(goal: Goal): Boolean = goal.id.matches(Regex("ambition-[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}"))
 

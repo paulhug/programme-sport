@@ -156,7 +156,7 @@ class AmbitionConfigurationTest {
         val gateway = AssistantGateway(clock)
         refuse { repo.confirmAmbitionConfiguration(cancelled, gateway, gateway.approveReviewed(cancelled.request, false), pack) }
         val expired = repo.prepareAmbitionConfiguration(goal.id, config("supination"), pack)
-        now += 60_000
+        now += com.programmesport.chemin.c6.AmbitionAdoption.REVIEW_MILLIS + 1 // V1.1 : délai de revue porté à 15 min
         refuse { repo.confirmAmbitionConfiguration(expired, gateway, gateway.approveReviewed(expired.request, false), pack) }
         val review = repo.prepareAmbitionConfiguration(goal.id, config("supination"), pack)
         @Suppress("UNCHECKED_CAST")

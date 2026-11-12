@@ -393,6 +393,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     private val narrationPrefs = app.getSharedPreferences("assistant-narration", 0).also { NarrationLegacy.purge(it) }
     private val narrationLock = kotlinx.coroutines.sync.Mutex()
     internal companion object { const val ONLINE_NARRATION_KEY = "online-enabled" }
+    @Volatile private var idleRelease: Job? = null
     /** Les récits : en mémoire vive seulement, jamais écrits sur le disque. */
     private val narrationMemory = NarrationMemory()
     /** La politique de narration du moment, lue directement (les accords comme ils sont, pas comme ils étaient). */
@@ -523,6 +524,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                 val cloud = routing.responder == AssistantRouting.Responder.ONLINE
                 // Gemma reste chargé quand c'est lui qui répond ; il est libéré pour l'IA en ligne, Nano ou l'application seule.
                 if (!(routing.responder == AssistantRouting.Responder.PHONE && gemma != null)) localAssistant.releaseEngine()
+                idleRelease?.cancel()
                 val before = repo.conversation(conversation, 2)
                 if (generation != assistantGeneration) return@launch
                 val backend = when {
@@ -592,6 +594,9 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                     assistantResumeNote = assistantResumeNote ?: resumeNote
                 }
             } finally {
+                // V1.1 lot 9 : Gemma reste chargé pour enchaîner les messages, puis libère la mémoire après 5 min sans tour.
+                idleRelease?.cancel()
+                idleRelease = viewModelScope.launch { delay(5 * 60_000L); localAssistant.releaseEngine() }
                 repo.closeAssistantCommit(lease)
                 if (assistantLease === lease) assistantLease = null
                 if (generation == assistantGeneration) {

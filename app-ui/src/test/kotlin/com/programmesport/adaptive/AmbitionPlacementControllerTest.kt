@@ -152,7 +152,7 @@ class AmbitionPlacementControllerTest {
             assertNull(controller.confirm()); assertEquals(before, repo.current())
             controller.close()
             controller.open(goal.id)!!.join(); choose(controller)
-            now += 60_000
+            now += com.programmesport.chemin.c6.AmbitionAdoption.REVIEW_MILLIS + 1 // V1.1 : délai de revue porté à 15 min
             controller.confirm()!!.join()
             assertFalse(controller.state.value.reviewCurrent)
             assertEquals(ActionPhase.REFUSED, controller.state.value.action!!.phase)
