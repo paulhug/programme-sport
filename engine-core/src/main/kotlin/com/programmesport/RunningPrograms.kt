@@ -253,6 +253,7 @@ object RunningPrograms {
         val main=Step("$id-main","run",Block.MAIN,sets,seconds=seconds,distanceM=distance,rest=rest,paceLow=pace,paceHigh=pace+20,instruction=if(p.guided!!.mode==BenchmarkMode.SHUTTLE) "Mesurer 20 m, faire un aller-retour contrôlé puis récupérer. Aucun bip officiel ni score de test." else "Répéter à l’allure issue du dernier test, sans chercher la cible future.",purpose="Travail spécifique fondé sur le résultat standardisé du ${dayLabel(r.at)}.",hard=pace<easy)
         return Plan(id,"Spécifique ${p.name} · $label","run",commonPrefix(id,easy)+main+commonSuffix(id,easy),listOf("Allure calculée uniquement depuis le test standardisé daté du ${dayLabel(r.at)}.","La cible de l’objectif ne sert pas à inventer une allure actuelle."))
     }
-    private fun dayLabel(at: Long) = java.time.Instant.ofEpochMilli(at).atZone(java.time.ZoneOffset.UTC).toLocalDate().toString()
+    // V1.1 lot 8 : jour civil local ; en UTC, une séance à 0 h 30 en France apparaissait la veille.
+    private fun dayLabel(at: Long) = java.time.Instant.ofEpochMilli(at).atZone(java.time.ZoneId.systemDefault()).toLocalDate().toString()
     private data class Specific(val sets:Int,val seconds:Int?,val distance:Double?,val rest:Int,val label:String)
 }
