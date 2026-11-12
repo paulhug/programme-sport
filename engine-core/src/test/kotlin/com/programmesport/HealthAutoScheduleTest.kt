@@ -20,7 +20,8 @@ class HealthAutoScheduleTest {
             config.copy(windows = listOf(bad)).validate()
         }
         assertThrows(IllegalArgumentException::class.java) {
-            config.copy(enabled = true).validate()
+            // Les catégories sont toutes cochées par défaut ; activer sans aucune catégorie reste refusé.
+            config.copy(enabled = true, categories = emptySet()).validate()
         }
         assertThrows(IllegalArgumentException::class.java) {
             config.copy(windows = listOf("15:00", "15:00")).validate()
