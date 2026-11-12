@@ -987,7 +987,8 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     private class PublicOperationRefusal(val publicSentence: String, cause: Exception) : Exception(cause)
 
     fun run(onError: ((String) -> Unit)? = null, task: suspend () -> Unit) {
-        if (busy.value) return
+        // V1.1 lot 7 : un geste pendant une opération en cours n'est plus perdu en silence.
+        if (busy.value) { message.value = "Une opération est en cours : réessaie dans un instant."; return }
         busy.value = true
         viewModelScope.launch {
             try {
