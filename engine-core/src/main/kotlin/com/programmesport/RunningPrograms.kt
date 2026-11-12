@@ -121,7 +121,7 @@ object RunningPrograms {
         if (input.declined) blockers += "Repos choisi. Aucune séance à rattraper."
         if (input.live) blockers += "Termine ou interromps explicitement la séance en cours avant d’en préparer une autre."
         if (input.settings.availability["run"]?.let { it != "active" } == true) blockers += "La course est en pause ou indisponible dans tes préférences."
-        if (input.settings.easyPace == null) blockers += "Renseigne une allure facile actuelle dans Paramètres → Préférences et disponibilités."
+        if (input.settings.easyPace == null) blockers += "Ton allure facile n’est pas encore connue : fais une sortie de 20 min à une allure où tu peux parler, puis note-la dans Paramètres → Préférences et disponibilités (ou dis-la dans ton ambition, « je cours à 6:00/km »)."
         val activePain = input.pain.filter { it.status != "resolved" && (it.until == null || it.until!! > now) }
         if (activePain.any { it.redFlag }) blockers += "Un signal d’alerte actif interdit toute proposition d’effort."
         if (activePain.any { "no_run" in it.rules || "no_impact" in it.rules || "zone" in it.rules && BodyLocation.affects(it.zone, setOf("hanche", "genou", "cheville")) })
