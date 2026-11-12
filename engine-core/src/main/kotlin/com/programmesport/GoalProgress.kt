@@ -47,7 +47,9 @@ object GoalProgress {
                 if (review.facts.isNotEmpty()) result += GoalSeries("realized:run", "Courses réalisées · ${realized.size}", review)
             }
         }
-        if(goal.exerciseTarget == null) observations.filter { it.metric == goal.metric && it.unit == goal.unit && it.at <= now && it.source.origin != Origin.ESTIMATED }
+        if(goal.exerciseTarget == null) observations.filter { it.metric == goal.metric && it.unit == goal.unit && it.at <= now && (it.source.origin != Origin.ESTIMATED ||
+            // V1.1 lot 1 : la masse grasse d'une balance est toujours une estimation ; elle suit l'objectif, dite « estimée ».
+            goal.metric in setOf("fat", "fat_pct", "body_fat")) }
             .map { "${it.source.origin.name}:${it.source.name}" }.distinct().sorted().forEach { key ->
                 val review = analyze(pack,goal,input,emptyList(),observations,now,GoalChannel.OBSERVATIONS,key)
                 if(review.facts.isNotEmpty()) result += GoalSeries("observation:$key", key.substringAfter(':') + " · " + if(key.startsWith("MANUAL:")) "saisie" else "import", review)
