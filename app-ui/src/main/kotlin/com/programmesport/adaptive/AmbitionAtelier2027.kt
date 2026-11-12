@@ -174,7 +174,13 @@ internal fun AmbitionAtelier2027(
                 if (open) when (step) {
                     AtelierStep.UNDERSTOOD -> {
                         Text("Voici ce que j'ai compris.", style = MaterialTheme.typography.bodyLarge)
-                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        // V1.1 : la fiche lisible — chaque objectif, son départ, sa cible et un avis de réalisme.
+                        val sheet = remember(scene.phrase) { com.programmesport.programme.ProgramSheet.parse(scene.phrase, java.time.LocalDate.now()) }
+                        if (sheet.goals.isNotEmpty()) Column(Modifier.fillMaxWidth().testTag("ambition-program-sheet"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Text(sheet.summaryFr().lineSequence().first(), style = MaterialTheme.typography.titleMedium)
+                            sheet.goals.forEach { goal -> Text("• " + com.programmesport.programme.ProgramSheet.lineFr(goal), style = MaterialTheme.typography.bodyLarge) }
+                        }
+                        if (sheet.goals.isEmpty()) FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             listOf("Résultat" to scene.understanding.outcomeFr, "Échéance" to scene.understanding.horizonFr,
                                 "Cible" to (scene.understanding.targetFr ?: "À préciser si utile")).forEach { (label, value) ->
                                 OutlinedButton({ editPhrase() }, enabled = phraseEditable, modifier = Modifier.heightIn(min = 48.dp).semantics {
@@ -183,7 +189,7 @@ internal fun AmbitionAtelier2027(
                             }
                         }
                         scene.understanding.toClarifyFr.forEach { Text("À préciser · $it", modifier = Modifier.testTag("ambition-clarification")) }
-                        if (scene.understanding.magnitudesFr.isNotEmpty()) {
+                        if (sheet.goals.isEmpty() && scene.understanding.magnitudesFr.isNotEmpty()) {
                             Text("Les grandeurs que tu as dites", style = MaterialTheme.typography.titleSmall)
                             scene.understanding.magnitudesFr.forEach { Text(it, style = SportType.metric) }
                         }

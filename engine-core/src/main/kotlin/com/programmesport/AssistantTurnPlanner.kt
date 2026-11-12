@@ -308,7 +308,7 @@ object AssistantTurnPlanner {
             val target = resolvePlanTarget(world, previous)
             // V1.1 : un programme qui n'est pas de la course (musculation, perte de poids, cardio) part au Chemin,
             // au lieu de « quelle distance, en combien de temps ? ».
-            if (target == null) otherProgram(text, proposal)?.let { return it }
+            if (target == null) otherProgram(text, world, proposal)?.let { return it }
             return when (target) {
                 null -> AssistantTurnPlan(
                     AssistantTopic.PLAN_REQUEST, proposal,
@@ -603,7 +603,7 @@ object AssistantTurnPlanner {
     // Réponses à une proposition
     // ------------------------------------------------------------------------------------------
 
-    private fun otherProgram(text: String, proposal: AssistantProposal): AssistantTurnPlan? {
+    private fun otherProgram(text: String, world: AssistantWorld, proposal: AssistantProposal): AssistantTurnPlan? {
         val spec = com.programmesport.chemin.AmbitionUnderstanding.understand(text)
         val running = spec.archetypes.any { it.startsWith("road_") || it.startsWith("trail") || it.startsWith("ultra") }
         if (running || spec.archetypes.isEmpty() && spec.capacities.isEmpty()) return null
@@ -611,9 +611,11 @@ object AssistantTurnPlanner {
         if (!q.proceeds) return AssistantTurnPlan(AssistantTopic.PLAN_REQUEST, proposal,
             listOf("La garde du Chemin ne construit pas ce programme : ${q.reasonFr} Dis-le simplement, avec ce que la personne peut faire à la place."),
             emptyList(), q.reasonFr ?: "Je ne peux pas construire ce programme tel quel.")
+        val sheet = com.programmesport.programme.ProgramSheet.parse(text, java.time.Instant.ofEpochMilli(world.now).atZone(world.zone).toLocalDate())
         return AssistantTurnPlan(AssistantTopic.PLAN_REQUEST, proposal,
             listOf("La demande n'est pas un programme de course : l'atelier Ambition (Le Chemin) peut le préparer à partir de la phrase de la personne. " +
-                "Ne demande ni distance ni chrono. Propose d'ouvrir l'atelier ; sans niveau connu, la première séance situe le niveau."),
+                "Ne demande ni distance ni chrono. Propose d'ouvrir l'atelier ; sans niveau connu, la première séance situe le niveau.") +
+                (if (sheet.goals.isEmpty()) emptyList() else listOf("Fiche lue dans la phrase (reprends-la objectif par objectif, avec l'avis de réalisme, sans inventer d'autre chiffre) :\n" + sheet.summaryFr())),
             listOf(AssistantActions.openAmbition(text)),
             "Je peux te préparer ce programme : ouvre l'atelier, je pars de ta phrase. Si ton niveau n'est pas encore connu, la première séance servira à le situer.")
     }
