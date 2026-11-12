@@ -49,7 +49,17 @@ object AssistantConversationPrompt {
                 AssistantTopic.GOAL_FOLLOW_UP, AssistantTopic.RUNNING_GOAL, AssistantTopic.COMEBACK)) return plan
         val profile = AthleteContext.compose(text, AssistantModelPrivacy.sources(world.sources), PROFILE_CHARACTERS, world.now, world.zone)
         val date = java.time.Instant.ofEpochMilli(world.now).atZone(world.zone).toLocalDate()
-        return if (profile.isBlank()) plan else plan.copy(facts = plan.facts + "Contexte personnel au $date (${world.zone}) :\n$profile")
+        // V1.1 : l'IA connaît les programmes en cours et les repères à jour (déclarés, puis battus en séance).
+        val programs = world.goals.filter { com.programmesport.chemin.c6.AmbitionAdoption.isAmbition(it) && Coach.active(it) }.take(2).mapNotNull { g ->
+            val sheet = com.programmesport.programme.ProgramSheet.parse(g.name, date, world.pack.exercises)
+            if (sheet.goals.isEmpty()) return@mapNotNull null
+            val refs = com.programmesport.programme.ProgramReferences.read(sheet, world.input, world.tests, world.now)
+            "Programme en cours" + (sheet.deadline?.let { " (échéance $it)" } ?: "") + " :\n" +
+                sheet.goals.joinToString("\n") { "- " + com.programmesport.programme.ProgramSheet.lineFr(it) } +
+                (if (refs.isEmpty()) "" else "\nRepères actuels :\n" + refs.joinToString("\n") { "- " + com.programmesport.programme.ProgramReferences.lineFr(it) })
+        }
+        val withPrograms = if (programs.isEmpty()) plan else plan.copy(facts = plan.facts + programs)
+        return if (profile.isBlank()) withPrograms else withPrograms.copy(facts = withPrograms.facts + "Contexte personnel au $date (${world.zone}) :\n$profile")
     }
 
     /** Le message d'un tour : la phrase de la personne, puis les notes du moteur s'il y en a. */

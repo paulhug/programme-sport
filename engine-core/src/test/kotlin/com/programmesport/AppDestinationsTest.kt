@@ -13,6 +13,7 @@ class AppDestinationsTest {
                 "coach", "assistant", "tests", "body", "sync", "goal-projects", "programs",
                 "running-program", "equipment", "roadmap", "builder", "routes", "fiches", "progress",
                 "profile", "settings", "assistant-settings", "health", "training", "exercises", "backup",
+                "ambition-new", // V1.1 : « Créer un programme », routé par MainActivity
             ),
             AppDestinations.ids,
         )
