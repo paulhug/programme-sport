@@ -45,7 +45,19 @@ internal val LocalWeekReview = staticCompositionLocalOf<(() -> Unit)?> { null }
                     Text("Du ${report.facts.civilFrom} au ${report.facts.civilUntilExclusive} (fin exclue)", style = MaterialTheme.typography.titleLarge)
                     Text("Les faits sont enregistrés. Les propositions restent à confirmer. Une période non renseignée ne signifie pas une inactivité.")
                 }
-                WeekStory(report)
+                // V1.1 : la semaine se lit aussi à l'aune des programmes en cours et de leurs repères.
+                val programLines = remember(state.goals, state.activities, state.tests) {
+                    val now = System.currentTimeMillis()
+                    state.goals.filter { com.programmesport.chemin.c6.AmbitionAdoption.isAmbition(it) && Coach.active(it) }.take(2).flatMap { g ->
+                        val sheet = com.programmesport.programme.ProgramSheet.parse(g.name, java.time.LocalDate.now(), vm.pack.exercises)
+                        com.programmesport.programme.ProgramReferences.read(sheet, state.input(vm.pack), state.tests, now)
+                            .map { "Repère du programme : " + com.programmesport.programme.ProgramReferences.lineFr(it) }
+                    }.distinct()
+                }
+                if (programLines.isNotEmpty()) Panel("Tes repères cette semaine") {
+                    programLines.forEach { Text("• " + it.removePrefix("Repère du programme : "), modifier = Modifier.testTag("week-review-reference")) }
+                }
+                WeekStory(report, programLines)
                 val sections = listOf("Faits", "Ce que l’application a appris", "Proposition")
                 // Vertical controls retain full labels at 200 %, with ordinary TalkBack click actions.
                 sections.forEachIndexed { index, label ->
@@ -260,9 +272,9 @@ private fun weekLoad(load: PrescribedLoad): String {
 }
 
 /** IA-6 — le récit de la semaine, rédigé par l'IA à partir des lectures du moteur ; rien sans elle. */
-@Composable private fun WeekStory(report: SundayChapterReport) {
-    val facts = remember(report) {
-        (report.week.readings.map { it.proseFr } + report.learned.map { it.proseFr }).filter { it.isNotBlank() }.take(10)
+@Composable private fun WeekStory(report: SundayChapterReport, programLines: List<String> = emptyList()) {
+    val facts = remember(report, programLines) {
+        (report.week.readings.map { it.proseFr } + report.learned.map { it.proseFr }).filter { it.isNotBlank() }.take(10) + programLines.take(4)
     }
     if (facts.isEmpty()) return
     val lead = "Semaine du ${report.facts.civilFrom} au ${report.facts.civilUntilExclusive}"
