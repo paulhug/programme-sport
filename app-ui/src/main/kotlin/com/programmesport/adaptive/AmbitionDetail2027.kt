@@ -79,14 +79,23 @@ internal fun AmbitionDetail2027(
             SectionHeader("Ton programme")
             Column(Modifier.fillMaxWidth().testTag("ambition-detail-sheet"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 sheet.goals.forEach { goal -> Text("• " + com.programmesport.programme.ProgramSheet.lineFr(goal), style = MaterialTheme.typography.bodyLarge) }
-                if (scene.isCurrent) scene.cap.nextSession?.let { session ->
-                    Text("Ta prochaine séance", style = MaterialTheme.typography.titleMedium)
-                    Button({ onSession(session.candidate) }, Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("ambition-detail-sheet-next")) {
-                        Text(session.titleFr)
+                if (scene.isCurrent && scene.path.sessions.isNotEmpty()) {
+                    // V1.1 : la semaine proposée, une séance un jour sur deux à partir de demain ; chacune se place d'un geste.
+                    Text("Ta semaine proposée", style = MaterialTheme.typography.titleMedium)
+                    val start = java.time.LocalDate.now().plusDays(1)
+                    val dayFormat = java.time.format.DateTimeFormatter.ofPattern("EEEE d MMMM", Locale.FRENCH)
+                    scene.path.sessions.take(5).forEachIndexed { index, session ->
+                        val day = start.plusDays(index * 2L).format(dayFormat).replaceFirstChar { it.uppercase(Locale.FRENCH) }
+                        Column(Modifier.fillMaxWidth().testTag("ambition-detail-week-$index"), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text(day, style = MaterialTheme.typography.labelLarge)
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                OutlinedButton({ onSession(session.candidate) }, Modifier.weight(1f).heightIn(min = 48.dp)) { Text(session.titleFr) }
+                                onPlaceSession?.let { place -> Button({ place(session.candidate) }, Modifier.heightIn(min = 48.dp)) { Text("Placer") } }
+                            }
+                        }
                     }
-                    onPlaceSession?.let { place -> OutlinedButton({ place(session.candidate) }, Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
-                        Text("La placer dans mon planning") } }
-                } ?: Text("Les séances apparaissent ici dès que ton chemin est calculé ; touche « Relire » plus bas si besoin.",
+                    Text("Ce sont des suggestions : tu choisis le jour et l'heure en plaçant chaque séance.", style = MaterialTheme.typography.bodySmall)
+                } else Text("Les séances apparaissent ici dès que ton chemin est calculé ; touche « Relire » plus bas si besoin.",
                     style = MaterialTheme.typography.bodyMedium)
             }
         }
