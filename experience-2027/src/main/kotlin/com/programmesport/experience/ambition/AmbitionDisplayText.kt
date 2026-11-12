@@ -18,7 +18,7 @@ object AmbitionDisplayText {
         "run_half_marathon_21097p5" to "le test du semi-marathon officiel",
         "run_marathon_42195" to "le test du marathon officiel", "run_10k" to "le test de 10 km",
         "running-flat" to "préparation de course sur terrain plat", "grip-dead-hang" to "préparation de la suspension",
-        "OUT_OF_SCOPE" to "Hors champ", "BUILT" to "Construit", "ADAPTED" to "Adapté",
+        "OUT_OF_SCOPE" to "Pas encore de séances", "BUILT" to "Séances prêtes", "ADAPTED" to "Adapté",
         "ACCOMPANIED" to "Accompagné", "REFUSED" to "Refus motivé")
 
     /** Quoted user words are retained verbatim, even when they happen to look like a code. */
