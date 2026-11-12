@@ -64,4 +64,23 @@ object ProgramSheetAi {
         }
         return base.copy(goals = goals.distinctBy { it.kind to it.exercise })
     }
+
+    /**
+     * Les objectifs trouvés par le modèle et absents de la lecture déterministe, rédigés pour que les règles
+     * les relisent (« Tractions : actuellement 5, objectif 25 »). Ajoutés à la phrase seulement par la personne.
+     */
+    fun additions(rules: ProgramSheet.Sheet, merged: ProgramSheet.Sheet): List<String> {
+        fun n(v: Double) = if (v % 1.0 == 0.0) v.toInt().toString() else v.toString().replace('.', ',')
+        fun unit(g: ProgramSheet.Goal, v: Double) = when (g.kind) {
+            ProgramSheet.Kind.LIFT, ProgramSheet.Kind.BODY_WEIGHT -> "${n(v)} kg"
+            ProgramSheet.Kind.TIME -> "${n(v)} s"; ProgramSheet.Kind.DISTANCE -> "${n(v)} m"
+            ProgramSheet.Kind.PACE -> "${v.toInt() / 60}:${(v.toInt() % 60).toString().padStart(2, '0')}/km"
+            else -> n(v)
+        }
+        return merged.goals.filter { m -> rules.goals.none { it.kind == m.kind && it.exercise == m.exercise &&
+                it.start == m.start && it.targets == m.targets && it.peak == m.peak } }.map { g ->
+            listOfNotNull(g.labelFr + " :", g.start?.let { "actuellement ${unit(g, it)}" }, g.peak?.let { "record ${unit(g, it)}" },
+                g.targets.firstOrNull()?.let { "objectif ${unit(g, it)}" }).joinToString(" ").replace(" : actuellement", " : actuellement")
+        }
+    }
 }

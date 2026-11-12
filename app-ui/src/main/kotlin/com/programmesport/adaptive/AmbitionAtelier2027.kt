@@ -181,10 +181,14 @@ internal fun AmbitionAtelier2027(
                     AtelierStep.UNDERSTOOD -> {
                         Text("Voici ce que j'ai compris.", style = MaterialTheme.typography.bodyLarge)
                         // V1.1 : la fiche lisible — chaque objectif, son départ, sa cible et un avis de réalisme.
+                        val rulesSheet = remember(scene.phrase) { com.programmesport.programme.ProgramSheet.parse(scene.phrase, java.time.LocalDate.now(), programCatalog) }
                         val sheet = remember(scene.phrase, modelReading) {
-                            val rules = com.programmesport.programme.ProgramSheet.parse(scene.phrase, java.time.LocalDate.now(), programCatalog)
-                            modelReading?.takeIf { it.first == scene.phrase }?.let { com.programmesport.programme.ProgramSheetAi.merge(scene.phrase, it.second, rules, programCatalog) } ?: rules
+                            modelReading?.takeIf { it.first == scene.phrase }?.let { com.programmesport.programme.ProgramSheetAi.merge(scene.phrase, it.second, rulesSheet, programCatalog) } ?: rulesSheet
                         }
+                        // V1.1 : ce que l'IA a compris en plus rejoint la phrase sur un geste, pour que les séances en tiennent compte.
+                        val aiAdditions = remember(rulesSheet, sheet) { com.programmesport.programme.ProgramSheetAi.additions(rulesSheet, sheet) }
+                        if (phraseEditable && aiAdditions.isNotEmpty()) OutlinedButton({ onPhrase(scene.phrase.trimEnd() + "\n" + aiAdditions.joinToString(" ; ")) },
+                            Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("ambition-ai-additions")) { Text("Ajouter à ma phrase ce que l'IA a compris") }
                         if (sheet.goals.isNotEmpty()) Column(Modifier.fillMaxWidth().testTag("ambition-program-sheet"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             Text(sheet.summaryFr().lineSequence().first(), style = MaterialTheme.typography.titleMedium)
                             sheet.goals.forEach { goal -> Text("• " + com.programmesport.programme.ProgramSheet.lineFr(goal), style = MaterialTheme.typography.bodyLarge) }
