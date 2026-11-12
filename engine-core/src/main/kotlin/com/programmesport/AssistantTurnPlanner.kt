@@ -615,7 +615,10 @@ object AssistantTurnPlanner {
         return AssistantTurnPlan(AssistantTopic.PLAN_REQUEST, proposal,
             listOf("La demande n'est pas un programme de course : l'atelier Ambition (Le Chemin) peut le préparer à partir de la phrase de la personne. " +
                 "Ne demande ni distance ni chrono. Propose d'ouvrir l'atelier ; sans niveau connu, la première séance situe le niveau.") +
-                (if (sheet.goals.isEmpty()) emptyList() else listOf("Fiche lue dans la phrase (reprends-la objectif par objectif, avec l'avis de réalisme, sans inventer d'autre chiffre) :\n" + sheet.summaryFr())),
+                (if (sheet.goals.isEmpty()) emptyList() else listOf("Fiche lue dans la phrase (reprends-la objectif par objectif, avec l'avis de réalisme, sans inventer d'autre chiffre) :\n" + sheet.summaryFr())) +
+                com.programmesport.programme.ProgramReferences.questions(text, sheet).takeIf { it.isNotEmpty() }?.let { q ->
+                    listOf("Pour personnaliser, pose en une seule fois ces questions courtes (« je ne sais pas » est une bonne réponse : " +
+                        "les premières séances mesureront le niveau) : " + q.joinToString(" ; ") { it.textFr }) }.orEmpty(),
             listOf(AssistantActions.openAmbition(text)),
             "Je peux te préparer ce programme : ouvre l'atelier, je pars de ta phrase. Si ton niveau n'est pas encore connu, la première séance servira à le situer.")
     }
