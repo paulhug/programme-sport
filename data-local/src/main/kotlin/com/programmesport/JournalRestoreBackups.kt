@@ -217,6 +217,8 @@ internal class JournalRestoreBackups(private val context: Context) {
         }
     }
 
+    private val inventoryCache = HashMap<Triple<String, Long, Long>, AutomaticJournalBackup>()
+
     fun inventory(staging: File, checkActive: () -> Unit): List<AutomaticJournalBackup> = synchronized(gate) {
         val folder = directory(false) ?: return@synchronized emptyList()
         val files = requireNotNull(folder.listFiles()).filter { it.name.endsWith(".psbackup") }
@@ -225,9 +227,14 @@ internal class JournalRestoreBackups(private val context: Context) {
             files.map { candidate ->
                 checkActive()
                 val id = candidate.name.removeSuffix(".psbackup")
-                val checked = readFile(file(id), staging, password, checkActive)
-                try { AutomaticJournalBackup(id, checked.at, checked.entries.size) }
-                finally { (checked.entries as? Closeable)?.close() }
+                // V1.1 lot 9 : un fichier inchangé (même taille, même date, même empreinte de nom) n'est pas redéchiffré
+                // à chaque affichage de la liste ; toute modification force une nouvelle lecture vérifiée.
+                val stamp = Triple(id, candidate.length(), candidate.lastModified())
+                inventoryCache[stamp] ?: run {
+                    val checked = readFile(file(id), staging, password, checkActive)
+                    try { AutomaticJournalBackup(id, checked.at, checked.entries.size) }
+                    finally { (checked.entries as? Closeable)?.close() }
+                }.also { inventoryCache[stamp] = it }
             }.sortedWith(compareByDescending<AutomaticJournalBackup> { it.at }.thenBy { it.id })
         }
     }
