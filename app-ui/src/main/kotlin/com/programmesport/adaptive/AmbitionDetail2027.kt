@@ -53,6 +53,8 @@ internal fun AmbitionDetail2027(
     onPlaceSession: ((PathSessionCandidate) -> Unit)? = null,
     /** V1.1 : jours disponibles (1 = lundi … 7 = dimanche) ; vide = un jour sur deux. */
     availableDays: Set<Int> = emptySet(),
+    /** V1.1 : repères à jour de ce programme (déclaré, mesuré, battu). */
+    referenceLines: List<String> = emptyList(),
 ) {
     BackHandler(onBack = onBack)
     var tab by rememberSaveable(scene.goalId) { mutableStateOf("chemin") }
@@ -89,6 +91,10 @@ internal fun AmbitionDetail2027(
                     Text(it, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.testTag("ambition-detail-ai-summary"))
                 }
                 sheet.goals.forEach { goal -> Text("• " + com.programmesport.programme.ProgramSheet.lineFr(goal), style = MaterialTheme.typography.bodyLarge) }
+                if (referenceLines.isNotEmpty()) {
+                    Text("Tes repères", style = MaterialTheme.typography.titleMedium)
+                    referenceLines.forEach { Text("• $it", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("ambition-detail-reference")) }
+                }
                 if (scene.isCurrent && scene.path.sessions.isNotEmpty()) {
                     // V1.1 : la semaine proposée, une séance un jour sur deux à partir de demain ; chacune se place d'un geste.
                     Text("Ta semaine proposée", style = MaterialTheme.typography.titleMedium)
