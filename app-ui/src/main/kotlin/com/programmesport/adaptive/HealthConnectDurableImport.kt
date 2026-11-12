@@ -46,7 +46,9 @@ internal class HealthConnectDurableImport(private val data:HealthDataStore,
     companion object {
         const val SETTING="hc_manual_import_job"
         private val edits=Mutex()
-        private val executions=Mutex()
+        /** V1.1 lot 7 : un verrou par base Santé, plus un verrou global partagé par toutes (tests isolés, même effet en production). */
+        private val executionLocks=java.util.Collections.synchronizedMap(java.util.WeakHashMap<HealthDataStore,Mutex>())
+        private fun executionsFor(data:HealthDataStore):Mutex=synchronized(executionLocks) {executionLocks.getOrPut(data) {Mutex()}}
         private fun decode(raw:String?):ManualHealthTicket? = try {
             raw?.let {Json.decodeFromString(ManualHealthTicket.serializer(),it)}
         } catch(_:Exception) {null}
@@ -155,7 +157,7 @@ internal class HealthConnectDurableImport(private val data:HealthDataStore,
         if(token!=null)withContext(NonCancellable) {cancelScheduled(token,caller)}
         return token
     }
-    suspend fun execute(token:String,step:Int):Unit=executions.withLock {
+    suspend fun execute(token:String,step:Int):Unit=executionsFor(data).withLock {
         var owned=load()?.takeIf {it.second.token==token && it.second.active} ?: return@withLock
         if(owned.second.step!=step) {
             schedule(token,owned.second.step,((owned.second.retryAt ?: 0)-now().toEpochMilli()).coerceAtLeast(0))
