@@ -139,7 +139,7 @@ object AssistantIntake {
      */
     const val NOTHING_RECOGNISED = "Aucune donnée structurée suffisamment fiable n’a été reconnue."
 
-    fun parse(text: String, now: Long, zone: ZoneId = ZoneId.systemDefault(), goals: List<Goal> = emptyList()): AssistantProposal {
+    fun parse(text: String, now: Long, zone: ZoneId = ZoneId.systemDefault(), goals: List<Goal> = emptyList(), pack: Pack? = null): AssistantProposal {
         require(text.length in 1..4000)
         val intents = mutableListOf<AssistantIntent>()
         val issues = mutableListOf<String>()
@@ -203,7 +203,10 @@ object AssistantIntake {
         // ensemble créaient deux objectifs à la confirmation (« 10 km en 35 minutes »), ou la
         // faisaient échouer quand la déclaration libre ne se lisait pas (« c'est 10 km en 35 min »).
         if (runningGoal == null)
-            objective.find(text)?.groupValues?.get(1)?.trim()?.takeIf {it.isNotBlank()}?.let {intents += AssistantIntent.GoalStatement(it)}
+            objective.find(text)?.groupValues?.get(1)?.trim()?.takeIf {it.isNotBlank()}
+                // V1.1 lot 1 : un objectif que le formulaire ne saurait pas enregistrer n'est plus proposé (puis refusé après le « oui »).
+                ?.takeIf { statement -> pack == null || runCatching { GoalDrafts.parse(pack, statement, now).singleOrNull() != null }.getOrDefault(false) }
+                ?.let {intents += AssistantIntent.GoalStatement(it)}
         goalStatus.find(text)?.let {m ->
             val status=when {
                 m.groupValues[2].contains("pause",true) -> GoalStatus.PAUSED
