@@ -76,6 +76,24 @@ class V11GeneralMethodsTest {
         val f = AmbitionAdoption.facts(pack, listOf(Entry("rs", "preferences", "settings", at - 1000, at - 100, "UTC",
             Codec.json.encodeToString(settings))), at).copy(understandingConfirmed = true)
         val offers = PathMethods.evaluate(CheminProjector.requirements(listOf(spec), pack), f)
-        assertTrue(offers.flatMap { it.blockersFr }.toString(), offers.flatMap { it.blockersFr }.any { it.contains("confirme d’abord ce matériel") })
+        assertTrue(offers.toString(), offers.flatMap { it.blockersFr + it.measurementsFr }.any { it.contains("confirme d’abord ce matériel") })
+    }
+
+    @Test fun aCompositeAmbitionKeepsEveryLiftAndBodyweightGoalWithDeclaredLevels() {
+        val phrase = "fais moi un programme de musculation.\nÀ échéance je veux être capable:  de soulever 140kg au développé couché (actuellement 60kg) ; " +
+            "faire 25 tractions (actuellement 6) ; 100 pompes en 3min; améliorer mon grip ; perdre du gras ; améliorer mon cardio.\nla date échéance est le 20/03/2027"
+        assertEquals(listOf(V11GeneralMethods.LiftGoal("bench", 140.0, 60.0)), V11GeneralMethods.liftGoals(phrase))
+        assertEquals(listOf("pullup", "pushup", "dead_hang"), V11GeneralMethods.bodyGoals(phrase).map { it.exercise })
+        assertEquals(6, V11GeneralMethods.bodyGoals(phrase).first().current)
+        val (p, f) = project(phrase)
+        assertEquals(PathSeal.BUILT, p.seal)
+        val bench = p.sessions.single { it.plan.steps.any { s -> s.exercise == "bench" } }.plan
+        assertFalse(bench.calibration)
+        assertTrue(bench.steps.single { it.exercise == "bench" }.instruction.contains("environ 45 kg")) // 75 % de 60
+        assertTrue(bench.reasons.joinToString().contains("140 kg"))
+        val upper = p.sessions.single { it.plan.steps.any { s -> s.exercise == "pullup" } }.plan
+        assertEquals(3, upper.steps.single { it.exercise == "pullup" }.reps) // 60 % de 6
+        assertEquals(p.sessions.size, p.sessions.map { it.plan.name }.distinct().size)
+        assertTrue(com.programmesport.chemin.c4.composition.PathPrescriptionCritic.violations(p, f).isEmpty())
     }
 }

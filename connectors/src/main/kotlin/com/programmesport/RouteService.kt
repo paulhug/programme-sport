@@ -270,7 +270,8 @@ class RouteService(private val get: suspend (String) -> String) {
         if(autocomplete) {
             val params=linkedMapOf("text" to query.trim(),"type" to if(placesOnly)"PositionOfInterest" else "PositionOfInterest,StreetAddress","maximumResponses" to "15")
             around?.let { params["lonlat"]="${it.lon},${it.lat}" }
-            return RouteGeography.completion(get("https://data.geopf.fr/geocodage/completion/?"+RouteMath.query(params)))
+            val french=RouteGeography.completion(get("https://data.geopf.fr/geocodage/completion/?"+RouteMath.query(params)))
+            return french.ifEmpty { worldwide(query, around) }
         }
         val params =
             linkedMapOf(
@@ -280,9 +281,44 @@ class RouteService(private val get: suspend (String) -> String) {
                 "autocomplete" to "0",
             )
         around?.let { params["lat"]=it.lat.toString();params["lon"]=it.lon.toString() }
-        return RouteGeography.disambiguate(RouteMath.parsePlaces(
+        val french=RouteGeography.disambiguate(RouteMath.parsePlaces(
             get("https://data.geopf.fr/geocodage/search?" + RouteMath.query(params))
         ))
+        return french.ifEmpty { worldwide(query, around) }
+    }
+
+    /**
+     * V1.1 : le géocodeur IGN ne couvre que la France. Hors de France, Photon (OpenStreetMap,
+     * sans clé) répond. Une panne du repli rend une liste vide, jamais une erreur de plus.
+     */
+    private suspend fun worldwide(query: String, around: GeoPoint?): List<PlaceResult> = try {
+        val params=linkedMapOf("q" to query.trim(),"limit" to "10","lang" to "fr")
+        around?.let { params["lat"]=it.lat.toString();params["lon"]=it.lon.toString() }
+        parsePhoton(get("https://photon.komoot.io/api/?"+RouteMath.query(params)))
+    } catch (c: CancellationException) { throw c } catch (_: Exception) { emptyList() }
+
+    internal fun parsePhoton(raw: String): List<PlaceResult> {
+        val root = kotlinx.serialization.json.Json.parseToJsonElement(raw) as? kotlinx.serialization.json.JsonObject ?: return emptyList()
+        val features = root["features"] as? kotlinx.serialization.json.JsonArray ?: return emptyList()
+        fun str(o: kotlinx.serialization.json.JsonObject, k: String) = (o[k] as? kotlinx.serialization.json.JsonPrimitive)?.takeIf { it.isString }?.content
+        return features.mapNotNull { f ->
+            val obj = f as? kotlinx.serialization.json.JsonObject ?: return@mapNotNull null
+            val props = obj["properties"] as? kotlinx.serialization.json.JsonObject ?: return@mapNotNull null
+            val coords = ((obj["geometry"] as? kotlinx.serialization.json.JsonObject)?.get("coordinates") as? kotlinx.serialization.json.JsonArray)
+                ?.mapNotNull { (it as? kotlinx.serialization.json.JsonPrimitive)?.content?.toDoubleOrNull() } ?: return@mapNotNull null
+            if (coords.size < 2) return@mapNotNull null
+            val point = GeoPoint(coords[1], coords[0]).takeIf { it.valid() } ?: return@mapNotNull null
+            val name = str(props, "name") ?: listOfNotNull(str(props, "street"), str(props, "housenumber")).joinToString(" ").ifBlank { null } ?: return@mapNotNull null
+            val city = str(props, "city") ?: str(props, "county")
+            val country = str(props, "country")
+            val type = when (str(props, "type")) {
+                "house" -> "housenumber"; "street" -> "street"
+                "city", "district", "locality", "county", "state", "country" -> "municipality"
+                else -> null
+            }
+            val label = listOfNotNull(name, city?.takeIf { it != name }, country).joinToString(", ")
+            PlaceResult(label.take(200), point, city, str(props, "osm_value"), emptyList(), type)
+        }.distinctBy { it.label to it.point }
     }
 
     /** Nearby named sports facilities, never a certified or measured shuttle track. */
