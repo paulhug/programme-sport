@@ -397,22 +397,47 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     /** Les récits : en mémoire vive seulement, jamais écrits sur le disque. */
     private val narrationMemory = NarrationMemory()
     /** La politique de narration du moment, lue directement (les accords comme ils sont, pas comme ils étaient). */
-    internal fun currentNarrationPolicy(): NarrationPolicy = NarrationPolicy(
-        online = cloudPreferences.enabled,
-        health = cloudPreferences.enabled && cloudPreferences.healthConsent && state.value.settings.assistantHealthAccess)
+    internal fun currentNarrationPolicy(): NarrationPolicy {
+        // V1.1 : l'IA rédige partout, d'abord sur le téléphone (rien ne sort, rien n'est facturé).
+        val local = state.value.settings.localAssistantEnabled
+        return NarrationPolicy(
+            online = local || cloudPreferences.enabled,
+            health = state.value.settings.assistantHealthAccess && (local || cloudPreferences.enabled && cloudPreferences.healthConsent))
+    }
+    /** Gemma s'il est installé, sinon Gemini Nano ; null sans modèle du téléphone. */
+    private fun phoneBackend(): LocalChatBackend? {
+        if (!state.value.settings.localAssistantEnabled) return null
+        val gemma = if (runCatching { localAssistant.installed() }.getOrDefault(false)) localAssistant else null
+        val nano = if (nanoAssistant.availability.value == NanoAssistant.Availability.AVAILABLE) nanoAssistant else null
+        return gemma?.let { LocalChain(it, nano) } ?: nano
+    }
     /**
      * IA-5 — une phrase d'ouverture rédigée par l'IA en ligne à partir des faits du moteur (brief, bilan, Santé, récits).
      * Même faits = aucun nouvel appel (mémoire vive, 40 phrases) ; plafond par scène et 30 appels par jour au plus ;
-     * jamais le modèle du téléphone. Rien ne part, et rien n'est rendu, si la politique ne le permet pas au moment de
+     * V1.1 : le modèle du téléphone d'abord. Rien ne part, et rien n'est rendu, si la politique ne le permet pas au moment de
      * l'appel ET au retour de la réponse. null = le texte du moteur reste.
      */
     internal suspend fun narrate(scene: FactNarrator.Scene, facts: List<String>, lead: String): String? {
-        // V1.1 lot 2 : ces reformulations coûtaient jusqu'à 30 appels en ligne par jour sans geste de la personne.
-        // Elles restent coupées tant que la personne ne les active pas ; le texte du moteur reste affiché.
-        if (!narrationPrefs.getBoolean(ONLINE_NARRATION_KEY, false)) return null
         if (facts.isEmpty() || !currentNarrationPolicy().allows(scene)) return null
         val key = FactNarrator.key(scene, facts, lead)
         narrationMemory.get(key, currentNarrationPolicy())?.let { return it }
+        // V1.1 : le modèle du téléphone rédige d'abord, sans plafond d'appels ni coût. Les faits restent sur l'appareil.
+        phoneBackend()?.let { phone ->
+            return narrationLock.withLock {
+                narrationMemory.get(key, currentNarrationPolicy())?.let { return@withLock it }
+                val conversation = ChatConversation("narration-$key", FactNarrator.system(scene), emptyList(), 0,
+                    outputTokens = FactNarrator.OUTPUT_TOKENS, demanding = scene.demanding)
+                val reply = try { kotlinx.coroutines.withTimeout(45_000) { phone.chat(conversation, FactNarrator.message(facts, lead)) {} } }
+                    catch (e: kotlinx.coroutines.TimeoutCancellationException) { null }
+                    catch (e: CancellationException) { throw e }
+                    catch (e: Exception) { null } ?: return@withLock null
+                if (!currentNarrationPolicy().allows(scene)) return@withLock null
+                FactNarrator.accept(reply.text, facts, lead, scene)?.also { narrationMemory.put(key, scene, it) }
+            }
+        }
+        // Sans modèle du téléphone : l'IA en ligne seulement si la personne l'a activée pour ces textes (coût).
+        if (!narrationPrefs.getBoolean(ONLINE_NARRATION_KEY, false)) return null
+        if (scene.health && !(cloudPreferences.healthConsent && cloudPreferences.enabled)) return null
         if (!cloudUsable()) return null
         return narrationLock.withLock {
             narrationMemory.get(key, currentNarrationPolicy())?.let { return@withLock it }
