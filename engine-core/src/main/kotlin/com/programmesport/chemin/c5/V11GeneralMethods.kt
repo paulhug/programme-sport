@@ -138,13 +138,16 @@ object V11GeneralMethods {
         val lifts = if (kind == "aerobic") emptyList() else liftGoals(spec.phrase, catalog)
         val body = if (kind == "aerobic") emptyList() else bodyGoals(spec.phrase, catalog)
         // L'allure déclarée (« je cours à 5:55/km ») donne l'allure facile quand les réglages n'en ont pas.
-        val pace = if (kind != "aerobic") null else com.programmesport.programme.ProgramSheet.parse(spec.phrase, java.time.LocalDate.now())
-            .goals.firstOrNull { it.kind == com.programmesport.programme.ProgramSheet.Kind.PACE }?.start?.toInt()
+        val paceGoal = if (kind != "aerobic") null else com.programmesport.programme.ProgramSheet.parse(spec.phrase, java.time.LocalDate.now())
+            .goals.firstOrNull { it.kind == com.programmesport.programme.ProgramSheet.Kind.PACE }
+        val pace = paceGoal?.start?.toInt()
+        val paceTarget = paceGoal?.targets?.minOrNull()?.toInt()?.takeIf { pace != null && it < pace }
         val level = com.programmesport.programme.ProgramReferences.experience(spec.phrase)
             .takeIf { it in setOf(com.programmesport.programme.ProgramReferences.Experience.BEGINNER, com.programmesport.programme.ProgramReferences.Experience.LONG_BREAK) }
         return CapacitySelection(capacity, facets, "$SCOPE:$kind", null, mapOf("kind" to kind) +
             (if (level == null || kind == "aerobic") emptyMap() else mapOf("level" to level.name)) +
             (if (pace == null) emptyMap() else mapOf("pace" to pace.toString())) +
+            (if (paceTarget == null) emptyMap() else mapOf("paceTarget" to paceTarget.toString())) +
             (if (lifts.isEmpty()) emptyMap() else mapOf("lifts" to encode(lifts))) +
             (if (body.isEmpty() || kind == "aerobic") emptyMap() else mapOf("upper" to encodeBody(body))))
     }
@@ -154,10 +157,11 @@ object V11GeneralMethods {
     fun descriptor(s: CapacitySelection): PathMethod? {
         if (!handles(s) || s.capacityId !in CAPACITIES || s.metric != null) return null
         val kind = s.conditions["kind"] ?: return null
-        if ("kind" !in s.conditions || !setOf("kind", "lifts", "upper", "pace", "level").containsAll(s.conditions.keys) || s.scopeId != "$SCOPE:$kind") return null
+        if ("kind" !in s.conditions || !setOf("kind", "lifts", "upper", "pace", "paceTarget", "level").containsAll(s.conditions.keys) || s.scopeId != "$SCOPE:$kind") return null
         if ("lifts" in s.conditions && decode(s.conditions["lifts"]).isNullOrEmpty()) return null
         if ("upper" in s.conditions && decodeBody(s.conditions["upper"]).isNullOrEmpty()) return null
         if (s.conditions["level"]?.let { it !in setOf("BEGINNER", "LONG_BREAK") } == true) return null
+        if ("paceTarget" in s.conditions && s.conditions["paceTarget"]?.toIntOrNull()?.takeIf { it in 150..900 } == null) return null
         if ("pace" in s.conditions && s.conditions["pace"]?.toIntOrNull()?.takeIf { it in 150..900 } == null) return null
         val lift = kind.removePrefix("lift:").takeIf { kind.startsWith("lift:") }?.let { id -> if (ID.matches(id)) id else return null }
         if (lift == null && kind !in setOf("body", "aerobic", "strength")) return null
@@ -316,7 +320,25 @@ object V11GeneralMethods {
         }
             .map { it.copy(id = "${method.id}-${it.id}", reasons = it.reasons + method.limitsFr.first()) }
         val upper = decodeBody(r.selection.conditions["upper"])?.let { upperPlan(it, f, method.id) }
-        val plans = built.mapNotNull { it.plan } + listOfNotNull(upper?.first) + templatePlans
+        // V1.1 : objectif d'allure — une séance d'allure spécifique, au-dessus de l'allure actuelle sans viser la cible d'emblée.
+        val tempo = run {
+            val now = r.selection.conditions["pace"]?.toIntOrNull(); val goal = r.selection.conditions["paceTarget"]?.toIntOrNull()
+            val run = template(f.pack, "easy_run")
+            if (now == null || goal == null || run == null) null else {
+                val work = maxOf(goal, now - 15)
+                val warm = run.steps.filter { it.block == Block.WARMUP }; val cool = run.steps.filter { it.block == Block.COOLDOWN }
+                val easy = now + 45
+                Plan("${method.id}-allure", "Course · allure spécifique", "run",
+                    warm.map { st -> if (st.exercise == "run") st.copy(paceLow = easy, paceHigh = easy + 30) else st } +
+                    Step("v11-allure", "run", Block.MAIN, 4, seconds = 360, rest = 120, paceLow = work, paceHigh = work + 10,
+                        instruction = "4 × 6 min à ${work / 60}:${(work % 60).toString().padStart(2, '0')}/km environ, 2 min de trot entre les blocs. " +
+                            "L'allure progressera vers ${goal / 60}:${(goal % 60).toString().padStart(2, '0')}/km au fil des semaines.",
+                        purpose = "Rapprocher l'allure confortable de l'allure visée.") +
+                    cool.map { st -> if (st.exercise == "run") st.copy(paceLow = easy, paceHigh = easy + 30) else st },
+                    listOf("Séance d'allure : 15 s/km plus vite que l'allure actuelle, jamais directement à la cible."))
+            }
+        }
+        val plans = built.mapNotNull { it.plan } + listOfNotNull(upper?.first, tempo) + templatePlans
         if (plans.isEmpty()) return offer(blockers.ifEmpty { listOf("Aucun gabarit de séance disponible dans le catalogue.") })
         // Un matériel non confirmé est dit en mesure, sans bloquer les autres séances.
         val measures = built.flatMap { it.measures } + blockers + upper?.second.orEmpty() +
