@@ -110,7 +110,8 @@ android {
    isDebuggable=false
    isJniDebuggable=false
    applicationIdSuffix=".preview"
-   signingConfig=signingConfigs.getByName("preview")
+   // V1.1 lot 8 : signé par apksigner hors de Gradle ; une clé fournie localement reste utilisable.
+   if (providers.environmentVariable("SPORT_PREVIEW_KEYSTORE").isPresent) signingConfig=signingConfigs.getByName("preview")
    matchingFallbacks += listOf("debug")
   }
   release { isMinifyEnabled=true; isShrinkResources=true; proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt")) } }

@@ -778,12 +778,9 @@ jobs:
           test -s "$RUNNER_TEMP/preview.keystore"
 
       - name: Assembler la Preview après validation
+        # V1.1 lot 8 : Gradle et ses plugins ne voient plus aucun secret ; l'APK est assemblé sans signature
+        # puis signé par apksigner seul, à l'étape suivante.
         shell: bash
-        env:
-          SPORT_PREVIEW_KEYSTORE: ${{ runner.temp }}/preview.keystore
-          SPORT_PREVIEW_STORE_PASSWORD: ${{ secrets.SPORT_PREVIEW_STORE_PASSWORD }}
-          SPORT_PREVIEW_KEY_ALIAS: ${{ secrets.SPORT_PREVIEW_KEY_ALIAS }}
-          SPORT_PREVIEW_KEY_PASSWORD: ${{ secrets.SPORT_PREVIEW_KEY_PASSWORD }}
         run: |
           set -euo pipefail
           ./gradlew :app-ui:assemblePreview toolingInventory \
