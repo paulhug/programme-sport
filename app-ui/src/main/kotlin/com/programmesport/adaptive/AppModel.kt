@@ -76,6 +76,8 @@ open class SportApplication : Application() {
 
     private val assistantHolder=lazy { LocalAssistantRuntime(this) }
     internal val assistantRuntime: LocalAssistantRuntime get()=assistantHolder.value
+    /** V1.1 : une sortie GPS démarre ; le modèle local rend sa mémoire (il se recharge à la prochaine demande). */
+    internal fun releaseLocalModel() { if (assistantHolder.isInitialized()) runCatching { assistantHolder.value.releaseEngine() } }
 
     override fun onCreate() {
         super.onCreate()
