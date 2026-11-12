@@ -279,8 +279,6 @@ internal fun RoutePlannerScreen(
         if(known!=null)originWaypointId=known.id
     }
     var suggestions by rememberSaveable { mutableStateOf(false) }
-    // V1.1 lot 6 : le choix « Suggestions en ligne » est gardé ; une recherche terminée ne le désactive plus.
-    var suggestionsPreferred by rememberSaveable { mutableStateOf(true) }
     var searchAround by rememberSaveable { mutableStateOf(true) }
     var pickOnMap by rememberSaveable { mutableStateOf(false) }
     var online by rememberMapBackgroundPreference()
@@ -795,7 +793,7 @@ internal fun RoutePlannerScreen(
             query = text
             pendingIndex = -1
             placeLookup = true
-            suggestions = suggestionsPreferred
+            suggestions = true
             searchOpen = true
         }
         fun clearDraft(target: String) {
@@ -1300,7 +1298,7 @@ internal fun RoutePlannerScreen(
                 Text("Recherche et calcul en ligne", style=MaterialTheme.typography.bodySmall)
                 Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween) {
                     Text("Suggestions en ligne pendant la saisie",Modifier.weight(1f))
-                    Switch(suggestionsPreferred,{suggestionsPreferred=it;suggestions=it})
+                    Switch(suggestions,{suggestions=it})
                 }
                 if(origin!=null) Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween) {
                     Text("Privilégier les lieux près du départ",Modifier.weight(1f))
@@ -1591,7 +1589,7 @@ internal fun RoutePlannerScreen(
             OutdoorMap2027(
                 map={m,padding -> retainedMap(m, true, padding)},
                 backLabelFr=returnLabel, onBack=onBack,
-                onSearch={focusedSearchPlace=null;fieldSearchTarget=null;fieldPendingPlace=null;query="";searchOpen=true;placeLookup=true;suggestions=suggestionsPreferred},
+                onSearch={focusedSearchPlace=null;fieldSearchTarget=null;fieldPendingPlace=null;query="";searchOpen=true;placeLookup=true;suggestions=true},
                 onLayers={mapControls.options=true},
                 gps=gps,
                 onLocate={

@@ -974,7 +974,10 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         val last = exportReminder.getLong("last-export", 0L)
         val reminded = exportReminder.getLong("last-reminder", 0L)
         val hasData = state.value.activities.isNotEmpty() || state.value.goals.isNotEmpty()
-        if (!hasData || now - last < 30 * day || now - reminded < 7 * day) return
+        val installed = runCatching { getApplication<Application>().packageManager
+            .getPackageInfo(getApplication<Application>().packageName, 0).firstInstallTime }.getOrDefault(now)
+        // Pas de rappel la première semaine : le journal vient d'être créé.
+        if (!hasData || now - installed < 7 * day || now - last < 30 * day || now - reminded < 7 * day) return
         exportReminder.edit().putLong("last-reminder", now).apply()
         message.value = if (last == 0L) "Pense à exporter une sauvegarde chiffrée (écran « Sauvegarde et restauration ») : sans elle, un changement de téléphone efface ton journal."
             else "Ta dernière sauvegarde chiffrée date de plus d’un mois : pense à en exporter une nouvelle (écran « Sauvegarde et restauration »)."
