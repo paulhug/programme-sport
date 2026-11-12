@@ -127,7 +127,7 @@ import kotlinx.coroutines.*
                         try {
                             service.exportPrepared(requireNotNull(permitted.prepared),requireNotNull(permitted.uri))
                             handoff.completed(permitted.operation)
-                            status="Sauvegarde créée et vérifiée."
+                            context.getSharedPreferences("export-reminder",0).edit().putLong("last-export",System.currentTimeMillis()).apply();status="Sauvegarde créée et vérifiée."
                         } finally {
                             if(handoff.state.value?.operation!=permitted.operation)permitted.prepared?.close()
                         }
