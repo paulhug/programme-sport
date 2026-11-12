@@ -24,6 +24,8 @@ object FactNarrator {
         /** Chapitres : le récit d'un mois ou d'une année, sur les chiffres et moments du chapitre. */
         /** Le Fil : le récit d'un jour, d'une semaine ou d'un mois passé, sur les faits affichés. */
         PERIOD("le récit d'une période passée du Fil (un jour, une semaine ou un mois), en une ou deux phrases, affiché au-dessus de ses faits", dailyCalls = 8),
+        /** V1.1 : le résumé d'un programme personnalisé, en tête de la page d'une ambition. */
+        PROGRAM("le résumé d'un programme d'entraînement personnalisé, en deux ou trois phrases : les objectifs, le point de départ et ce que les séances de la semaine vont travailler, sur un ton de coach", maxChars = 420, dailyCalls = 0), // téléphone seulement : aucun appel en ligne pour ce texte
         CHAPTER("le récit d'un chapitre (un mois ou une année) d'un journal d'entraînement, en deux ou trois phrases, affiché sous son titre", maxChars = 400, dailyCalls = 5),
     }
 
