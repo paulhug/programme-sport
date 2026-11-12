@@ -284,7 +284,27 @@ class RouteService(private val get: suspend (String) -> String) {
         val french=RouteGeography.disambiguate(RouteMath.parsePlaces(
             get("https://data.geopf.fr/geocodage/search?" + RouteMath.query(params))
         ))
-        return french.ifEmpty { worldwide(query, around) }
+        return french.ifEmpty { worldwide(query, around) }.let { villageCentres(it) }
+    }
+
+    /**
+     * V1.1 : l'IGN place une commune au centre de son territoire. En montagne (Ceillac), ce point tombe
+     * dans une vallée, loin du village. Le lieu habité d'OpenStreetMap du même nom, à moins de 20 km,
+     * donne le centre du village. Sans réponse, le point IGN reste.
+     */
+    private suspend fun villageCentres(places: List<PlaceResult>): List<PlaceResult> {
+        var asked = 0
+        return places.map { place ->
+            if (place.ignType != "municipality" || asked >= 2) return@map place
+            asked++
+            val name = place.label.substringBefore(" — ").substringBefore(",").trim()
+            val village = worldwide(name, place.point).firstOrNull { candidate ->
+                candidate.kind in setOf("city", "town", "village", "hamlet", "suburb") &&
+                    candidate.label.substringBefore(",").trim().equals(name, ignoreCase = true) &&
+                    RouteMath.distance(place.point, candidate.point) <= 20_000.0
+            }
+            if (village == null) place else place.copy(point = village.point)
+        }
     }
 
     /**
