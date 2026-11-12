@@ -22,7 +22,22 @@ internal class AmbitionAtelierController(
     private val drafts: AmbitionDraftPersistence,
     private val onReceipt: (ActionReceipt) -> Unit,
     private val onError: (String) -> Unit,
+    /** V1.1 : lecture de la phrase par le modèle du téléphone (gratuit, hors ligne) ; null = pas de modèle. */
+    private val readWithModel: (suspend (String) -> String?)? = null,
 ) {
+    /** Dernière lecture du modèle : la phrase lue et sa réponse brute, fusionnée à l'écran par [com.programmesport.programme.ProgramSheetAi]. */
+    val modelReading = MutableStateFlow<Pair<String, String>?>(null)
+    private var modelJob: Job? = null
+    private fun readLater(text: String) {
+        modelJob?.cancel()
+        val reader = readWithModel ?: return
+        if (text.isBlank()) { modelReading.value = null; return }
+        modelJob = ownerScope.launch {
+            delay(1_500)
+            val reply = runCatching { withTimeoutOrNull(45_000) { reader(text) } }.getOrNull()
+            if (reply != null && phrase == text) modelReading.value = text to reply
+        }
+    }
     // Own all asynchronous draft work so reset can drain it before erasing the journal/store.
     private fun newOwnerScope() = CoroutineScope(scope.coroutineContext + SupervisorJob(scope.coroutineContext[Job]))
     private var ownerScope = newOwnerScope()
@@ -85,7 +100,7 @@ internal class AmbitionAtelierController(
         phrase = text; configuration.value = null; notice.value = null
         confirmed = false; step = AtelierStep.UNDERSTOOD; project = null; questions = emptyList()
         review = null; action.value = null; adoptedGoalId.value = null
-        publish(); persist()
+        publish(); persist(); readLater(text)
     }
 
     fun confirmUnderstanding() {

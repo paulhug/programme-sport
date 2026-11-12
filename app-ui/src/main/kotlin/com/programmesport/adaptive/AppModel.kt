@@ -686,9 +686,21 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     private val ambitionAtelierOwner = lazy {
         AmbitionAtelierController(viewModelScope, repo, pack, (app as SportApplication).createAmbitionDraftPersistence(),
             onReceipt = { receipt -> offerUndo(receipt.undo); message.value = receipt.message },
-            onError = { reason -> message.value = reason })
+            onError = { reason -> message.value = reason },
+            readWithModel = { text -> readAmbitionWithPhoneModel(text) })
     }
     internal val ambitionAtelier by ambitionAtelierOwner
+
+    /** Gemma s'il est installé, sinon Gemini Nano ; jamais l'IA en ligne pour cette lecture d'arrière-plan. */
+    private suspend fun readAmbitionWithPhoneModel(text: String): String? {
+        if (!state.value.settings.localAssistantEnabled) return null
+        val gemma = if (runCatching { localAssistant.installed() }.getOrDefault(false)) localAssistant else null
+        val nano = if (nanoAssistant.availability.value == NanoAssistant.Availability.AVAILABLE) nanoAssistant else null
+        val backend: LocalChatBackend = gemma?.let { LocalChain(it, nano) } ?: nano ?: return null
+        val conversation = ChatConversation("ambition-sheet-${text.hashCode()}", com.programmesport.programme.ProgramSheetAi.SYSTEM,
+            emptyList(), 0, outputTokens = 400)
+        return backend.chat(conversation, com.programmesport.programme.ProgramSheetAi.message(text)) {}.text
+    }
     private val ambitionDeclarationOwner = lazy {
         AmbitionDeclarationController(viewModelScope, repo, pack,
             onReceipt = { receipt -> offerUndo(receipt.undo); message.value = receipt.message; ambitionAtelier.refresh() },

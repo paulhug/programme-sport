@@ -1,0 +1,67 @@
+package com.programmesport.programme
+
+import com.programmesport.Exercise
+import kotlinx.serialization.json.*
+
+/**
+ * V1.1 — l'IA lit la phrase, les règles gardent le dernier mot.
+ *
+ * Le modèle (Gemma ou Nano sur le téléphone, ou le fournisseur choisi) rend une liste JSON d'objectifs.
+ * Chaque nombre qu'il propose doit apparaître tel quel dans la phrase de la personne : un « 255 » absent
+ * de la phrase est rejeté. Le modèle ne fait que compléter ce que la lecture déterministe n'a pas trouvé.
+ */
+object ProgramSheetAi {
+    const val SYSTEM = "Tu extrais les objectifs sportifs d'une phrase. Réponds UNIQUEMENT par un tableau JSON, sans texte autour. " +
+        "Chaque élément : {\"exercice\": nom tel qu'écrit ou null, \"type\": \"charge\"|\"repetitions\"|\"duree\"|\"distance\"|\"allure\"|\"poids\"|\"cardio\"|\"grip\", " +
+        "\"depart\": nombre ou null, \"pointe\": nombre ou null, \"cible\": [nombres]}. Durées en secondes, distances en mètres, allures en secondes par km, " +
+        "charges et poids en kg. N'invente aucun nombre : recopie seulement ceux de la phrase."
+
+    fun message(phrase: String) = "Phrase : « ${phrase.trim().take(1500)} »"
+
+    private fun kind(type: String?) = when (type?.lowercase()) {
+        "charge" -> ProgramSheet.Kind.LIFT; "repetitions" -> ProgramSheet.Kind.REPS; "duree" -> ProgramSheet.Kind.TIME
+        "distance" -> ProgramSheet.Kind.DISTANCE; "allure" -> ProgramSheet.Kind.PACE; "poids" -> ProgramSheet.Kind.BODY_WEIGHT
+        "cardio" -> ProgramSheet.Kind.CARDIO; "grip" -> ProgramSheet.Kind.GRIP; else -> null
+    }
+
+    /** Les nombres présents dans la phrase, sous toutes leurs formes utiles (5:55 → 355 s/km ; 3 min → 180 s ; 2 km → 2000 m). */
+    fun phraseNumbers(phrase: String): Set<Double> {
+        val f = CatalogMatch.fold(phrase)
+        val out = mutableSetOf<Double>()
+        Regex("""\d+(?:[.,]\d+)?""").findAll(f).forEach { m -> m.value.replace(',', '.').toDoubleOrNull()?.let { v ->
+            out += v; out += v * 60; out += v * 3600; out += v * 1000 } }
+        Regex("""(\d{1,2})[:,.h'](\d{2})""").findAll(f).forEach { m -> out += m.groupValues[1].toDouble() * 60 + m.groupValues[2].toDouble() }
+        return out
+    }
+
+    fun merge(phrase: String, modelText: String, base: ProgramSheet.Sheet, catalog: List<Exercise>): ProgramSheet.Sheet {
+        val start = modelText.indexOf('['); val end = modelText.lastIndexOf(']')
+        if (start < 0 || end <= start) return base
+        val items = runCatching { Json.parseToJsonElement(modelText.substring(start, end + 1)).jsonArray }.getOrNull() ?: return base
+        val allowed = phraseNumbers(phrase)
+        fun ok(v: Double?) = v != null && v.isFinite() && allowed.any { kotlin.math.abs(it - v) < 0.01 }
+        fun d(e: JsonElement?) = (e as? JsonPrimitive)?.doubleOrNull
+        val goals = base.goals.toMutableList()
+        for (item in items.take(12)) {
+            val o = item as? JsonObject ?: continue
+            val k = kind((o["type"] as? JsonPrimitive)?.contentOrNull) ?: continue
+            val exerciseText = (o["exercice"] as? JsonPrimitive)?.contentOrNull
+            val exercise = exerciseText?.let { CatalogMatch.find(it, catalog) }
+            if (k in setOf(ProgramSheet.Kind.LIFT, ProgramSheet.Kind.REPS, ProgramSheet.Kind.TIME, ProgramSheet.Kind.DISTANCE) && exercise == null) continue
+            val depart = d(o["depart"]).takeIf(::ok)
+            val pointe = d(o["pointe"]).takeIf(::ok)
+            val cibles = (o["cible"] as? JsonArray)?.mapNotNull { d(it) }?.filter(::ok).orEmpty()
+            val label = exercise?.let { CatalogMatch.shortName(it) } ?: when (k) {
+                ProgramSheet.Kind.PACE -> "Allure de course"; ProgramSheet.Kind.BODY_WEIGHT -> "Poids"; ProgramSheet.Kind.GRIP -> "Grip (préhension)"; else -> "Cardio" }
+            val unit = when (k) { ProgramSheet.Kind.LIFT, ProgramSheet.Kind.BODY_WEIGHT -> "kg"; ProgramSheet.Kind.TIME -> "s"; ProgramSheet.Kind.DISTANCE -> "m"; else -> "" }
+            val index = goals.indexOfFirst { it.kind == k && (exercise == null || it.exercise == exercise.id) }
+            if (index < 0) goals += ProgramSheet.Goal(k, label, depart, pointe, cibles, unit, exercise?.id ?: if (k == ProgramSheet.Kind.PACE) "run" else null)
+            else {
+                // Les règles gardent ce qu'elles ont lu ; le modèle ne comble que les trous.
+                val g = goals[index]
+                goals[index] = g.copy(start = g.start ?: depart, peak = g.peak ?: pointe, targets = g.targets.ifEmpty { cibles })
+            }
+        }
+        return base.copy(goals = goals.distinctBy { it.kind to it.exercise })
+    }
+}

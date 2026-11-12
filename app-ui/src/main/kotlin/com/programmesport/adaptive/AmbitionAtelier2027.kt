@@ -84,6 +84,9 @@ internal fun AmbitionAtelier2027(
     onInspectSource: ((ProofSource) -> Unit)? = null,
     sourceManagement: (@Composable () -> Unit)? = null,
     compactCreation: Boolean = false,
+
+    /** V1.1 : lecture du modèle du téléphone pour cette phrase (phrase lue, réponse brute) ; complète la fiche. */
+    modelReading: Pair<String, String>? = null,
 ) {
     BackHandler(onBack = onClose)
     val scroll = rememberScrollState()
@@ -178,7 +181,10 @@ internal fun AmbitionAtelier2027(
                     AtelierStep.UNDERSTOOD -> {
                         Text("Voici ce que j'ai compris.", style = MaterialTheme.typography.bodyLarge)
                         // V1.1 : la fiche lisible — chaque objectif, son départ, sa cible et un avis de réalisme.
-                        val sheet = remember(scene.phrase) { com.programmesport.programme.ProgramSheet.parse(scene.phrase, java.time.LocalDate.now(), programCatalog) }
+                        val sheet = remember(scene.phrase, modelReading) {
+                            val rules = com.programmesport.programme.ProgramSheet.parse(scene.phrase, java.time.LocalDate.now(), programCatalog)
+                            modelReading?.takeIf { it.first == scene.phrase }?.let { com.programmesport.programme.ProgramSheetAi.merge(scene.phrase, it.second, rules, programCatalog) } ?: rules
+                        }
                         if (sheet.goals.isNotEmpty()) Column(Modifier.fillMaxWidth().testTag("ambition-program-sheet"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             Text(sheet.summaryFr().lineSequence().first(), style = MaterialTheme.typography.titleMedium)
                             sheet.goals.forEach { goal -> Text("• " + com.programmesport.programme.ProgramSheet.lineFr(goal), style = MaterialTheme.typography.bodyLarge) }
