@@ -115,7 +115,11 @@ object V11GeneralMethods {
         val lifts = if (kind == "aerobic") emptyList() else liftGoals(spec.phrase)
         val body = if (kind == "aerobic" || kind.startsWith("lift:") && spec.archetypes == listOf("strength_general") && liftGoals(spec.phrase).size <= 1 &&
             bodyGoals(spec.phrase).isEmpty()) emptyList() else bodyGoals(spec.phrase)
+        // L'allure déclarée (« je cours à 5:55/km ») donne l'allure facile quand les réglages n'en ont pas.
+        val pace = if (kind != "aerobic") null else com.programmesport.programme.ProgramSheet.parse(spec.phrase, java.time.LocalDate.now())
+            .goals.firstOrNull { it.kind == com.programmesport.programme.ProgramSheet.Kind.PACE }?.start?.toInt()
         return CapacitySelection(capacity, facets, "$SCOPE:$kind", null, mapOf("kind" to kind) +
+            (if (pace == null) emptyMap() else mapOf("pace" to pace.toString())) +
             (if (lifts.isEmpty()) emptyMap() else mapOf("lifts" to encode(lifts))) +
             (if (body.isEmpty() || kind == "aerobic") emptyMap() else mapOf("upper" to encodeBody(body))))
     }
@@ -125,9 +129,10 @@ object V11GeneralMethods {
     fun descriptor(s: CapacitySelection): PathMethod? {
         if (!handles(s) || s.capacityId !in CAPACITIES || s.metric != null) return null
         val kind = s.conditions["kind"] ?: return null
-        if ("kind" !in s.conditions || !setOf("kind", "lifts", "upper").containsAll(s.conditions.keys) || s.scopeId != "$SCOPE:$kind") return null
+        if ("kind" !in s.conditions || !setOf("kind", "lifts", "upper", "pace").containsAll(s.conditions.keys) || s.scopeId != "$SCOPE:$kind") return null
         if ("lifts" in s.conditions && decode(s.conditions["lifts"]).isNullOrEmpty()) return null
         if ("upper" in s.conditions && decodeBody(s.conditions["upper"]).isNullOrEmpty()) return null
+        if ("pace" in s.conditions && s.conditions["pace"]?.toIntOrNull()?.takeIf { it in 150..900 } == null) return null
         val lift = kind.removePrefix("lift:").takeIf { kind.startsWith("lift:") }?.let { id -> LIFTS.map { it.second }.firstOrNull { it.exercise == id } ?: return null }
         if (lift == null && kind !in setOf("body", "aerobic", "strength")) return null
         return PathMethod("v11-general-${kind.replace(':', '-')}", VERSION, if (lift != null) "V11GeneralMethods.lift" else "Engine.templates", s,
@@ -269,14 +274,20 @@ object V11GeneralMethods {
             "strength" -> listOf("foundation", "legs", "mobility")
             "aerobic" -> listOf("easy_run", "mobility")
             else -> listOf("foundation")
-        }.mapNotNull { template(f.pack, it) }.filter { plan -> plan.id != "easy_run" || input.settings.easyPace != null }
+        }.mapNotNull { template(f.pack, it) }.mapNotNull { plan ->
+            if (plan.id != "easy_run" || input.settings.easyPace != null) return@mapNotNull plan
+            val declared = r.selection.conditions["pace"]?.toIntOrNull() ?: return@mapNotNull null
+            // Endurance facile : 45 à 75 s plus lent que l'allure déclarée, pour parler en courant.
+            plan.copy(steps = plan.steps.map { st -> if (st.exercise == "run") st.copy(paceLow = declared + 45, paceHigh = declared + 75,
+                instruction = st.instruction + " Allure facile tirée de ton allure déclarée : tu dois pouvoir parler en courant.") else st })
+        }
             .map { it.copy(id = "${method.id}-${it.id}", reasons = it.reasons + method.limitsFr.first()) }
         val upper = decodeBody(r.selection.conditions["upper"])?.let { upperPlan(it, f, method.id) }
         val plans = built.mapNotNull { it.plan } + listOfNotNull(upper?.first) + templatePlans
         if (plans.isEmpty()) return offer(blockers.ifEmpty { listOf("Aucun gabarit de séance disponible dans le catalogue.") })
         // Un matériel non confirmé est dit en mesure, sans bloquer les autres séances.
         val measures = built.flatMap { it.measures } + blockers + upper?.second.orEmpty() +
-            if (kind == "aerobic" && input.settings.easyPace == null) listOf("Déclare ton allure facile dans les réglages pour recevoir aussi les sorties d’endurance.") else emptyList()
+            if (kind == "aerobic" && input.settings.easyPace == null && r.selection.conditions["pace"] == null) listOf("Déclare ton allure facile dans les réglages pour recevoir aussi les sorties d’endurance.") else emptyList()
         return offer(emptyList(), plans, listOf(methodSource) + built.flatMap { it.sources }, measures.distinct())
     }
 }

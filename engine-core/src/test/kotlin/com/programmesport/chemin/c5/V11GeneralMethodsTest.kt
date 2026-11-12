@@ -17,15 +17,15 @@ class V11GeneralMethodsTest {
     private val day = 86_400_000L
     private val settings = Settings(easyPace = 390, timeZoneId = "UTC", coachMaxMinutes = 90,
         weeklyMinutes = (1..7).associateWith { 60 }, windows = listOf("06:00", "23:00"))
-    private fun heads(extra: List<Entry> = emptyList()) = listOf(Entry("rs", "preferences", "settings", at - 1000, at - 100, "UTC",
-        Codec.json.encodeToString(settings))) + pack.equipment.map { Entry("r-${it.id}", it.id, "equipment", at - 1000, at - 100, "UTC",
+    private fun heads(extra: List<Entry> = emptyList(), s: Settings = settings) = listOf(Entry("rs", "preferences", "settings", at - 1000, at - 100, "UTC",
+        Codec.json.encodeToString(s))) + pack.equipment.map { Entry("r-${it.id}", it.id, "equipment", at - 1000, at - 100, "UTC",
         Codec.json.encodeToString(it.copy(confirmed = true))) } + extra
 
-    private fun project(phrase: String, extra: List<Entry> = emptyList()): Pair<PathProject, PathFacts> {
+    private fun project(phrase: String, extra: List<Entry> = emptyList(), s: Settings = settings): Pair<PathProject, PathFacts> {
         val spec = AmbitionUnderstanding.understand(phrase)
         val g = Goal("ambition-123e4567-e89b-12d3-a456-426614174020", phrase, null, "free", null, "", 1.0, at + 60 * day,
             GoalStatus.ACTIVE, at - 1000, at - 1000, ambitionConfiguration = AmbitionProtocols.configure(phrase, pack, emptyList()))
-        val f = AmbitionAdoption.facts(pack, heads(extra) + Entry("rg", g.id, "goal", g.created, at - 100, "UTC", Codec.json.encodeToString(g)), at)
+        val f = AmbitionAdoption.facts(pack, heads(extra, s) + Entry("rg", g.id, "goal", g.created, at - 100, "UTC", Codec.json.encodeToString(g)), at)
         return CheminProjector.project(spec, f, AmbitionProtocols.selections(g, f)) to f
     }
 
@@ -95,5 +95,12 @@ class V11GeneralMethodsTest {
         assertEquals(3, upper.steps.single { it.exercise == "pullup" }.reps) // 60 % de 6
         assertEquals(p.sessions.size, p.sessions.map { it.plan.name }.distinct().size)
         assertTrue(com.programmesport.chemin.c4.composition.PathPrescriptionCritic.violations(p, f).isEmpty())
+    }
+
+    @Test fun aDeclaredPaceGivesEasyRunsWithoutTheSettingsPace() {
+        val (p, _) = project("améliorer mon cardio et passer de 5:55/km à 5:05/km", s = settings.copy(easyPace = null))
+        val run = p.sessions.firstOrNull { s -> s.plan.steps.any { it.exercise == "run" } }?.plan
+        assertNotNull(p.sessions.map { it.plan.name }.toString(), run)
+        assertEquals(355 + 45, run!!.steps.first { it.exercise == "run" }.paceLow)
     }
 }
