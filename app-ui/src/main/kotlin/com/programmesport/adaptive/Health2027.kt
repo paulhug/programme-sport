@@ -947,7 +947,7 @@ private fun SanteHomeContent(env: SanteEnv, scene: HealthHomeScene, read: SanteH
     Disclosure("Comment c’est calculé", "health-home-calculation") {
         Text(SANTE_BOUNDARY_FR)
         briefBasis?.let { Text(it, Modifier.testTag("health-brief-basis")) }
-        Text("Si une lecture est rédigée par l’IA en ligne, elle utilise les lignes affichées et ne constitue pas un diagnostic.")
+        Text("Si une lecture est rédigée par l’IA, elle utilise les lignes affichées et ne constitue pas un diagnostic.")
         Text("Les sources restent distinctes. Les pas d’aujourd’hui additionnent les périodes disponibles ; la journée est encore en cours. Les absences récentes peuvent venir d’une lecture incomplète, pas de tes journées.")
         scene.objects.filterIsInstance<HomeObject.Movement>().forEach { movement ->
             movement.days?.let { Text(it.captionFr) }
