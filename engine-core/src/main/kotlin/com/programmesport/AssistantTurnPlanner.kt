@@ -330,6 +330,13 @@ object AssistantTurnPlanner {
             }
         }
 
+        // 7 bis. V1.1 : un objectif chiffré dit sans le mot « programme » (« je veux passer de 5 tractions à 25 »)
+        // est une ambition à préparer, pas une question hors sujet.
+        if (Regex("(?i)\\b(je veux|je voudrais|j'aimerais|objectif|passer de|atteindre|arriver a|arriver à)\\b").containsMatchIn(text) &&
+            com.programmesport.programme.ProgramSheet.parse(text, java.time.Instant.ofEpochMilli(world.now).atZone(world.zone).toLocalDate(), world.pack.exercises)
+                .goals.any { it.targets.isNotEmpty() })
+            otherProgram(text, world, proposal)?.let { return it }
+
         // 8. La séance du jour — ou de demain, quand c'est demain qui est demandé.
         if (AssistantSignals.asksForToday(text)) return today(world, proposal, AssistantSignals.dayOffset(text))
 
