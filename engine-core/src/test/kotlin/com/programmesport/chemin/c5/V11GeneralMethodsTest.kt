@@ -119,4 +119,12 @@ class V11GeneralMethodsTest {
         }
         assertTrue(misses.joinToString("\n"), misses.isEmpty())
     }
+
+    @Test fun aPaceGoalAddsASpecificPaceSession() {
+        val (p, _) = project("améliorer mon cardio et passer de 5:55/km à 5:05/km", s = settings.copy(easyPace = null))
+        val tempo = p.sessions.map { it.plan }.firstOrNull { it.name.contains("allure spécifique") }
+        assertNotNull(p.sessions.map { it.plan.name }.toString(), tempo)
+        assertEquals(340, tempo!!.steps.single { it.block == Block.MAIN }.paceLow) // 5:55 − 15 s
+        assertFalse(tempo.steps.any { it.hard })
+    }
 }
