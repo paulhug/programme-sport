@@ -299,7 +299,7 @@ private fun FreeGoalForm(old: Goal?, dismiss: () -> Unit, save: (Goal) -> Unit) 
         error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
         WideButton(if (old == null) "Ajouter au brouillon" else "Mettre à jour le brouillon") {
             val value = target.replace(',', '.').toDoubleOrNull()
-            if (name.isBlank() || target.isNotBlank() && (value == null || !value.isFinite() || value < 0 || unit.isBlank())) {
+            if (name.isBlank() || target.isNotBlank() && (value == null || !value.isFinite() || value <= 0 || unit.isBlank())) { // V1.1 : une cible nulle n'est pas une cible
                 error = "Indique un nom et, pour une cible chiffrée, une valeur positive et son unité."
             } else {
                 val now = System.currentTimeMillis()
