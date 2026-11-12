@@ -604,7 +604,7 @@ internal class CloudArbiter(
  * jamais la position de la personne. Prévision quotidienne, 1 à 7 jours, en mots et en chiffres sourcés.
  */
 internal class WeatherTool(private val get: (URL) -> String = { u -> (u.openConnection() as HttpURLConnection).run {
-    connectTimeout = 5_000; readTimeout = 8_000; inputStream.bufferedReader().readText() } }) : com.programmesport.ExternalTool {
+    connectTimeout = 5_000; readTimeout = 8_000; boundedText(inputStream) } }) : com.programmesport.ExternalTool {
     override val spec = com.programmesport.ToolSpec("meteo",
         "Prévisions météo d'un lieu nommé (ville, sommet, région) pour 1 à 7 jours : températures, pluie, vent. Source : Open-Meteo.",
         kotlinx.serialization.json.buildJsonObject {
@@ -918,10 +918,24 @@ internal suspend fun currentPosition(context: Context): com.programmesport.GeoPo
 internal suspend fun openMeteoGeocode(place: String): Pair<String, com.programmesport.GeoPoint>? = withContext(Dispatchers.IO) {
     runCatching {
         val raw = (URL("https://geocoding-api.open-meteo.com/v1/search?count=1&language=fr&name=" + java.net.URLEncoder.encode(place, "UTF-8"))
-            .openConnection() as HttpURLConnection).run { connectTimeout = 5_000; readTimeout = 8_000; inputStream.bufferedReader().readText() }
+            .openConnection() as HttpURLConnection).run { connectTimeout = 5_000; readTimeout = 8_000; boundedText(inputStream) }
         val hit = ((kotlinx.serialization.json.Json.parseToJsonElement(raw) as kotlinx.serialization.json.JsonObject)["results"] as? kotlinx.serialization.json.JsonArray)
             ?.firstOrNull() as? kotlinx.serialization.json.JsonObject ?: return@runCatching null
         fun p(k: String) = (hit[k] as? kotlinx.serialization.json.JsonPrimitive)?.content
         listOfNotNull(p("name"), p("admin1")).joinToString(", ") to com.programmesport.GeoPoint(p("latitude")!!.toDouble(), p("longitude")!!.toDouble())
     }.getOrNull()
+}
+
+
+/** V1.1 lot 8 : une réponse d'outil est lue au plus jusqu'à 1 Mo ; au-delà, elle est refusée au lieu de remplir la mémoire. */
+internal fun boundedText(input: java.io.InputStream, limit: Int = 1_000_000): String = input.use { stream ->
+    val out = java.io.ByteArrayOutputStream()
+    val buffer = ByteArray(8192)
+    while (true) {
+        val n = stream.read(buffer)
+        if (n < 0) break
+        if (out.size() + n > limit) throw java.io.IOException("Réponse trop volumineuse")
+        out.write(buffer, 0, n)
+    }
+    out.toString(Charsets.UTF_8.name())
 }

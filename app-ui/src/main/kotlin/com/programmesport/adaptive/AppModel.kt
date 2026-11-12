@@ -553,7 +553,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                             water = { box -> osmSearch.lookup(box, OsmPlaces.Category.WATER, java.time.LocalDate.now(java.time.ZoneOffset.UTC).toString()) },
                             get = { url -> kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { runCatching {
                                 (java.net.URL(url).openConnection() as java.net.HttpURLConnection).run {
-                                    connectTimeout = 5_000; readTimeout = 8_000; try { inputStream.bufferedReader().readText() } finally { disconnect() } }
+                                    connectTimeout = 5_000; readTimeout = 8_000; try { boundedText(inputStream) } finally { disconnect() } }
                             }.getOrNull() } }),
                         // Santé : seulement avec l'accès Santé de l'Assistant ET le consentement Santé en ligne.
                         if (!forbidHealth && state.settings.assistantHealthAccess) HealthTool(AssistantHealthArchive.forApplication(getApplication()) { this@AppModel.state.value.settings.assistantHealthAccess && cloudPreferences.healthConsent && cloudPreferences.enabled }) else null,

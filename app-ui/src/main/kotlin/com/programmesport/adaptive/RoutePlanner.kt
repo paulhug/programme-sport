@@ -131,6 +131,7 @@ internal fun RoutePlannerScreen(
     var focusedSearchPlace by remember {mutableStateOf<PlaceResult?>(null)}
     var searchPlaceNoticeVisible by remember {mutableStateOf(false)}
     var searchCenterRequest by remember {mutableStateOf<Pair<Long,GeoPoint>?>(null)}
+    var searchCenterZoom by remember {mutableStateOf<Double?>(null)}
     var outdoorSheet by rememberSaveable { mutableStateOf(OutdoorSheet.HALF) }
     LaunchedEffect(state.selected?.id) {
         if (state.selected != null) { focusedSearchPlace=null; plannerOpen=true }
@@ -441,7 +442,10 @@ internal fun RoutePlannerScreen(
         if(cameraRead.value==null) return@LaunchedEffect
         // NativeMap binds its controls during this frame; retain early selections until ready.
         withFrameNanos { }
+        mapControls.nextCenterZoom=searchCenterZoom
         mapControls.centerOn(request.second)
+        // Traité : un retour sur l'écran ne recentre plus la carte sur un ancien lieu.
+        searchCenterRequest=null; searchCenterZoom=null
     }
     LaunchedEffect(query,suggestions,searchAround,searchingStop,searchingVenue) {
         if(suggestions && query.trim().length in 3..200) {
@@ -1651,6 +1655,9 @@ internal fun RoutePlannerScreen(
                     onPick={hit -> searchPlaces.getOrNull(hit.id.toIntOrNull() ?: -1)?.let {place ->
                         rememberPlace(place)
                         focusManager.clearFocus(); keyboard?.hide()
+                        // V1.1 lot 6 : le zoom suit le type de lieu.
+                        searchCenterZoom=when (place.ignType) { "municipality" -> 12.0; "street" -> 15.5; "housenumber" -> 16.5
+                            else -> if (place.kind?.contains("sommet", true) == true || place.kind == "peak") 14.5 else 15.0 }
                         searchCenterRequest=((searchCenterRequest?.first ?: 0L)+1L) to place.point
                         if (fieldSearchTarget != null) {
                             fieldPendingPlace = place

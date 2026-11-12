@@ -192,6 +192,8 @@ internal class OutdoorMapControls {
     var locate: () -> Unit = {}
     var resetNorth: () -> Unit = {}
     var centerOn: (GeoPoint) -> Unit = {}
+    /** V1.1 lot 6 : zoom voulu pour le prochain centrage (commune, sommet, rue, adresse) ; null = zoom courant, au moins 13. */
+    var nextCenterZoom: Double? = null
     var downloadAvailable by mutableStateOf(false)
     var prepareDownload: () -> Unit = {}
 }
@@ -852,7 +854,7 @@ internal fun NativeRouteMap(
                 pendingFit=false
                 frameDeparture=false
                 freeCamera()
-                val requestedZoom=zoom.coerceAtLeast(13.0)
+                val requestedZoom=c.nextCenterZoom?.also { c.nextCenterZoom=null } ?: zoom.coerceAtLeast(13.0)
                 cameraTarget.recenter(point,requestedZoom)
                 zoom=requestedZoom
             } }
