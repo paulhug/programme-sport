@@ -41,4 +41,14 @@ class ProgramReferencesTest {
         assertTrue(asked.size <= 4)
         assertEquals(ProgramReferences.Experience.LONG_BREAK, ProgramReferences.experience("je reprends après une longue pause"))
     }
+
+    @Test fun theLatestWeighInIsTheWeightReference() {
+        val sheet = ProgramSheet.parse("perdre du poids (84kg à 78kg)", today)
+        val empty = Input(emptyList(), emptyList(), emptyList(), emptyList(), Settings())
+        val obs = listOf(Observation("w1", "weight", 83.2, "kg", now - 86_400_000L, "UTC", Source(Origin.MANUAL, "balance", at = now)),
+            Observation("w0", "weight", 84.5, "kg", now - 5 * 86_400_000L, "UTC", Source(Origin.MANUAL, "balance", at = now)))
+        val ref = ProgramReferences.read(sheet, empty, emptyList(), now, obs).single { it.goal.kind == ProgramSheet.Kind.BODY_WEIGHT }
+        assertEquals(83.2, ref.current)
+        assertTrue(ref.improved)
+    }
 }
