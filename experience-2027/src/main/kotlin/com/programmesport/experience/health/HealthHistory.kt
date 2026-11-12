@@ -240,7 +240,7 @@ object HealthHistory {
         val buckets = when (val read = input.read) {
             is HistoryRead.Reading -> return empty("Lecture de l'archive : ${grouped(read.scanned)} enregistrements parcourus…")
             HistoryRead.Refused -> return empty("Lecture interrompue : l'archive a changé pendant la lecture (une synchronisation ou une correction). " +
-                "Rien n'est perdu ; réessayez.", retry = true)
+                "Rien n'est perdu ; réessaie.", retry = true)
             // CV-SANTE-11 : une panne n'est pas « l'archive a changé ».
             HistoryRead.Failed -> return empty("Lecture impossible : l'archive locale n'a pas pu être lue. Rien n'a été effacé.", retry = true)
             HistoryRead.TooDense -> {
@@ -273,7 +273,7 @@ object HealthHistory {
                     others + SourceChip(selected,input.sourceLabels[selected] ?: "Source choisie",0,true) else others
                 return scene.copy(sources=chips)
             }
-            if (spans.isEmpty()) return emptySelected(empty("Aucune mesure sur cette période."))
+            if (spans.isEmpty()) return emptySelected(empty("Aucune mesure sur cette période. Ce n'est pas une valeur nulle : rien n'a été reçu."))
             val pending = spans.firstOrNull { it.kind == UnreadKind.PENDING }
             return emptySelected(empty("Aucune mesure enregistrée pour l'instant : une partie de la période " +
                 (if (pending != null) "n'est pas encore relue." else "n'est pas lisible."), unread = spans.map(::unreadLineFr), catchUp = pending?.channel))
