@@ -57,7 +57,17 @@ internal val LocalWeekReview = staticCompositionLocalOf<(() -> Unit)?> { null }
                 if (programLines.isNotEmpty()) Panel("Tes repères cette semaine") {
                     programLines.forEach { Text("• " + it.removePrefix("Repère du programme : "), modifier = Modifier.testTag("week-review-reference")) }
                 }
-                WeekStory(report, programLines)
+                // V1.1 : la semaine suivante proposée, calculée par le moteur (récupération, repères, budget) ; l'IA la reprend.
+                val nextWeek = remember(state.activities, state.goals, state.tests, state.settings) {
+                    runCatching { Coach.build(vm.pack, state.input(vm.pack), state.tests, System.currentTimeMillis()).sessions.take(5)
+                        .map { "${it.plan.name} · environ ${it.estimatedMinutes} min · ${it.intensity.lowercase()}" } }.getOrDefault(emptyList())
+                }
+                if (nextWeek.isNotEmpty()) Panel("Ta semaine prochaine") {
+                    nextWeek.forEachIndexed { i, line -> Text("${i + 1}. $line", modifier = Modifier.testTag("week-review-next-$i")) }
+                    Text("Proposée par l'application à partir de ta récupération, de tes repères et de ton temps disponible ; elle se recalcule après chaque séance.",
+                        style = MaterialTheme.typography.bodySmall)
+                }
+                WeekStory(report, programLines + nextWeek.map { "Semaine prochaine : $it" })
                 val sections = listOf("Faits", "Ce que l’application a appris", "Proposition")
                 // Vertical controls retain full labels at 200 %, with ordinary TalkBack click actions.
                 sections.forEachIndexed { index, label ->
