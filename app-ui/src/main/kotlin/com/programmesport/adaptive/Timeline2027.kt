@@ -430,7 +430,7 @@ private fun Lens(scene: LifeTimelineScene, b: Bucket, planningReadable: Boolean,
                     TextButton({ ask(com.programmesport.experience.copilot.SelfNode.Period(b.start, b.end)) }, modifier = Modifier.testTag("timeline-lens-ask")) { Text("Demander") }
                 }
             }
-            // IA-6 : le récit d'une période passée, rédigé par l'IA en ligne sur les faits ci-dessous (aucune intention, aucun futur).
+            // IA-6 : le récit d'une période passée, rédigé par l'IA sur les faits ci-dessous (aucune intention, aucun futur).
             if (b.temporal == Temporal.PAST && !b.isEmpty) PeriodStory(b)
             val figures = LifeTimeline.lensFiguresFr(b)
             if (figures.isNotEmpty()) FlowRow(horizontalArrangement = Arrangement.spacedBy(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -594,7 +594,7 @@ private fun PeriodStory(b: Bucket) {
     told?.let {
         Column(Modifier.testTag("timeline-lens-story"), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(it, style = MaterialTheme.typography.bodyLarge)
-            Text("Récit rédigé par l'IA en ligne à partir des faits ci-dessous.", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text("Récit rédigé par l'IA à partir des faits ci-dessous.", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }

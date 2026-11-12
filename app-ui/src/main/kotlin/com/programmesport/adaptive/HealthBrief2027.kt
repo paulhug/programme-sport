@@ -41,7 +41,7 @@ internal fun HealthBrief2027(scene: HealthBriefScene, showBoundary: Boolean = tr
                 Text(scene.datedFr, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.align(androidx.compose.ui.Alignment.Bottom).padding(bottom = 3.dp).testTag("health-brief-date"))
             }
-            // IA-6 : une lecture rédigée par l'IA en ligne à partir des lignes, avec le consentement Santé en ligne (vérifié par l'hôte).
+            // IA-6 : une lecture rédigée par l'IA à partir des lignes, avec le consentement Santé en ligne (vérifié par l'hôte).
             val facts = remember(scene) { scene.lines.map { it.textFr } + scene.basisFr }
             val narrated = rememberNarration(com.programmesport.FactNarrator.Scene.HEALTH, facts, scene.titleFr, enabled = scene.lines.isNotEmpty())
             narrated?.let { text ->

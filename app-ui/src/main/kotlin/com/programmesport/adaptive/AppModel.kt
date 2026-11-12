@@ -412,7 +412,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         return gemma?.let { LocalChain(it, nano) } ?: nano
     }
     /**
-     * IA-5 — une phrase d'ouverture rédigée par l'IA en ligne à partir des faits du moteur (brief, bilan, Santé, récits).
+     * IA-5 — une phrase d'ouverture rédigée par l'IA à partir des faits du moteur (brief, bilan, Santé, récits).
      * Même faits = aucun nouvel appel (mémoire vive, 40 phrases) ; plafond par scène et 30 appels par jour au plus ;
      * V1.1 : le modèle du téléphone d'abord. Rien ne part, et rien n'est rendu, si la politique ne le permet pas au moment de
      * l'appel ET au retour de la réponse. null = le texte du moteur reste.

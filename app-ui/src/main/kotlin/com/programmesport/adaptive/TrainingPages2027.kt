@@ -333,7 +333,7 @@ private fun RecapNext(next: com.programmesport.experience.training.NextAfterSess
             val summary = rememberNarration(com.programmesport.FactNarrator.Scene.SESSION_REVIEW, reviewFacts, next.changeFr)
             summary?.let {
                 Text(it, style = MaterialTheme.typography.titleSmall, modifier = Modifier.testTag("training-recap-summary"))
-                Text("Synthèse rédigée par l'IA en ligne à partir des lignes ci-dessous.", style = MaterialTheme.typography.labelSmall,
+                Text("Synthèse rédigée par l'IA à partir des lignes ci-dessous.", style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             val title = next.nextTitleFr
