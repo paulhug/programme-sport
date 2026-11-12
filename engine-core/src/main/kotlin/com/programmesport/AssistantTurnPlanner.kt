@@ -298,8 +298,10 @@ object AssistantTurnPlanner {
                     "Rappelle ensuite en une phrase ce dont tu as parlé, et propose " +
                     "de le faire pour l'instant de façon libre (par exemple en fin d'échauffement), sans chiffrer de séries ni de charges.",
             ),
-            emptyList(),
-            "Je ne sais pas encore ajouter ce travail à ton programme : rien n'a été modifié. Tu peux l'intégrer librement en fin d'échauffement en attendant.",
+            // V1.1 : au lieu d'un refus sec, une séance ciblée tout de suite, préparée par le moteur sportif.
+            listOf(AssistantActions.ask("Séance ciblée de 15 min", "Fais-moi une séance de renforcement de 15 minutes pour ${
+                com.programmesport.programme.CatalogMatch.find(text, world.pack.exercises)?.let { com.programmesport.programme.CatalogMatch.shortName(it).lowercase() } ?: "ce travail"}")),
+            "Je ne sais pas encore l'ajouter durablement à ton programme : rien n'a été modifié. Je peux te préparer une séance ciblée de 15 minutes maintenant.",
         )
 
         // 6 bis. Une reprise annoncée : ni départ de zéro, ni retour au dernier palier.
