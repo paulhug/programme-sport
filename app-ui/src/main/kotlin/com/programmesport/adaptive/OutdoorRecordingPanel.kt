@@ -137,7 +137,8 @@ internal fun OutdoorRecordingPanel(runtime:OutdoorRecordingRuntime,route:Running
             if(action == OutdoorRecordingService.START && start == null) return
             val selected = if(action == OutdoorRecordingService.START) start?.second else route
             val activityKind = start?.first ?: view.metadata?.kind ?: return
-            if(action==OutdoorRecordingService.START) {startBaselineId=view.metadata?.id;awaitingStart=true}
+            if(action==OutdoorRecordingService.START) {startBaselineId=view.metadata?.id;awaitingStart=true
+                (context.applicationContext as? SportApplication)?.releaseLocalModel()}
             OutdoorRecordingService.command(context,action,activityKind,selected?.name ?: "Sortie libre",selected?.distanceM,selected?.id)
             pending=true;hint=null
         } catch(_:RuntimeException) {pending=false;hint="Android a refusé le démarrage. Garde l’application visible et vérifie la localisation."}
