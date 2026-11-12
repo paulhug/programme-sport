@@ -946,7 +946,25 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         done()
     }
 
+    /**
+     * V1.1 lot 8 : sans sauvegarde Android et avec une clé liée à l'appareil, un changement de téléphone
+     * efface tout si aucun export n'a été fait. Rappel discret, au plus une fois par semaine, sans toucher
+     * au chiffrement : jamais d'export depuis 30 jours (ou jamais) alors que le journal contient des données.
+     */
+    private val exportReminder = app.getSharedPreferences("export-reminder", 0)
+    private fun remindExportIfDue() {
+        val now = System.currentTimeMillis(); val day = 86_400_000L
+        val last = exportReminder.getLong("last-export", 0L)
+        val reminded = exportReminder.getLong("last-reminder", 0L)
+        val hasData = state.value.activities.isNotEmpty() || state.value.goals.isNotEmpty()
+        if (!hasData || now - last < 30 * day || now - reminded < 7 * day) return
+        exportReminder.edit().putLong("last-reminder", now).apply()
+        message.value = if (last == 0L) "Pense à exporter une sauvegarde chiffrée (écran « Sauvegarde et restauration ») : sans elle, un changement de téléphone efface ton journal."
+            else "Ta dernière sauvegarde chiffrée date de plus d’un mois : pense à en exporter une nouvelle (écran « Sauvegarde et restauration »)."
+    }
+
     init {
+        viewModelScope.launch { delay(15_000); runCatching { remindExportIfDue() } }
         viewModelScope.launch { nanoAssistant.refresh() }
         // Revocation also releases the cached native conversation and any pending old generation.
         viewModelScope.launch {
@@ -1970,6 +1988,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                         file.fill(0)
                     }
                 }
+                exportReminder.edit().putLong("last-export", System.currentTimeMillis()).apply()
                 message.value =
                     "Sauvegarde chiffrée exportée. Conserve son mot de passe séparément."
             } finally {
