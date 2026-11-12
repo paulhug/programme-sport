@@ -270,7 +270,7 @@ private fun weekLoad(load: PrescribedLoad): String {
     story?.let { text ->
         Panel("Récit de la semaine") {
             Text(text, modifier = Modifier.testTag("week-review-story"))
-            Text("Rédigé par l'IA en ligne à partir des lectures ci-dessous ; les faits et les chiffres viennent de l'application.",
+            Text("Rédigé par l'IA à partir des lectures ci-dessous ; les faits et les chiffres viennent de l'application.",
                 style = MaterialTheme.typography.bodySmall)
         }
     }

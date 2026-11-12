@@ -59,7 +59,7 @@ internal fun HealthBrief2027(scene: HealthBriefScene, showBoundary: Boolean = tr
             if (showBoundary) Disclosure("Comment c’est calculé", "health-brief-calculation") {
                 Text(scene.basisFr, Modifier.testTag("health-brief-basis"))
                 Text(scene.boundaryFr)
-                if (narrated != null) Text("Cette lecture est rédigée par l’IA en ligne à partir des lignes affichées ; elle ne constitue pas un diagnostic.")
+                if (narrated != null) Text("Cette lecture est rédigée par l’IA à partir des lignes affichées ; elle ne constitue pas un diagnostic.")
             }
         }
     }
