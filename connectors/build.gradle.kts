@@ -5,8 +5,8 @@ dependencies { api(project(":domain-model")); implementation(project(":engine-co
 // Health Connect's transitive Guava must not reintroduce the vulnerable 31.x releases.
 dependencies {
  constraints {
-  api("com.google.guava:guava:33.7.1-android") {
-   because("Fix CVE-2020-8908 and CVE-2023-2976; retain the Android artifact")
+  api("com.google.guava:guava:33.7.2-android") {
+   because("Fix CVE-2020-8908 and CVE-2023-2976 (33.7.2 : correctif de sécurité de la 33.7.1, audit V1.1) ; retain the Android artifact")
   }
  }
 }
