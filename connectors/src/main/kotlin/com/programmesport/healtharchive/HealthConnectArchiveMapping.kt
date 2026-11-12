@@ -52,6 +52,16 @@ object HealthConnectArchiveMapping {
         WheelchairPushesRecord::class,
     )
 
+    /**
+     * V1.1 lot 8 (décision du propriétaire, 12/11/2026) : seules les familles utiles au sport et au suivi de santé
+     * sportif sont demandées. Les familles du cycle féminin, l'activité sexuelle, la glycémie et les fauteuils
+     * roulants ne sont plus lues. Une archive ancienne qui en contient reste décodable ; rien n'est effacé.
+     */
+    val notRequested: Set<KClass<out Record>> = setOf(BasalBodyTemperatureRecord::class, CervicalMucusRecord::class,
+        IntermenstrualBleedingRecord::class, MenstruationFlowRecord::class, MenstruationPeriodRecord::class,
+        OvulationTestRecord::class, SexualActivityRecord::class, BloodGlucoseRecord::class, WheelchairPushesRecord::class)
+    val requested: List<KClass<out Record>> get() = supported.filter { it !in notRequested }
+
     fun map(r: Record, importedAt: Instant, includeRoute: Boolean = false): RawHealthRecord {
         require(r::class in supported) { "UNSUPPORTED_HEALTH_RECORD" }
         require(r.metadata.id.isNotBlank()) { "HEALTH_RECORD_WITHOUT_PROVIDER_ID" }

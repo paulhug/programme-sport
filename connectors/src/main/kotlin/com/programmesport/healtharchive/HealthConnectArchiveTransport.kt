@@ -41,7 +41,7 @@ class AndroidHealthConnectArchiveTransport(private val client: HealthConnectClie
     override suspend fun dailyTotals(type:String,from:java.time.LocalDate,until:java.time.LocalDate,
         zone:java.time.ZoneId):List<HealthConnectDailyTotal> = HealthConnectDailyAggregateReader(client,now).read(type,from,until,zone)
     companion object {
-        val types: Map<String,KClass<out Record>> = HealthConnectArchiveMapping.supported.associateBy { requireNotNull(it.simpleName) }
+        val types: Map<String,KClass<out Record>> = HealthConnectArchiveMapping.requested.associateBy { requireNotNull(it.simpleName) }
         fun permission(type: String)=HealthPermission.getReadPermission(requireNotNull(types[type]))
         fun snapshotStream(type: String,from: Instant,until: Instant)="hc.$type."+java.security.MessageDigest.getInstance("SHA-256")
             .digest("snapshot-v1|${requireNotNull(types[type]).qualifiedName}|$from|$until|route=false".toByteArray()).take(16).joinToString("") { "%02x".format(it) }

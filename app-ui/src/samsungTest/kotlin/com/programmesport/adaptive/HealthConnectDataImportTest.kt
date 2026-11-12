@@ -136,11 +136,11 @@ class HealthConnectDataImportTest {
             }
         } as HealthConnectClient
         try {
-            assertEquals(40, types.size)
+            assertEquals(31, types.size) // V1.1 : familles hors sport et cycle féminin retirées (décision du 12/11)
             val importer = HealthConnectDataImport(db.data, AndroidHealthConnectArchiveTransport(client) { Instant.parse("2026-11-07T12:00:00Z") })
             // The actual default: today minus 29 dates through tomorrow, split at 28 days.
             val initial = importer.begin(HealthConnectImportChoice("2026-10-09", "2026-11-08", "UTC", types))
-            assertEquals(119, initial.tasks.size) // 80 snapshots, 39 real Changes reservations.
+            assertEquals(92, initial.tasks.size) // 62 snapshots, 30 real Changes reservations.
             assertTrue(initial.partial)
             val pending = db.data.pendingImports(HealthImportSource.HEALTH_CONNECT).single()
             assertNull(pending.problem)
@@ -148,9 +148,9 @@ class HealthConnectDataImportTest {
             val collected = importer.collect(initial.id)
             assertEquals(HealthImportStatus.REVIEW, collected.status)
             assertTrue(collected.partial)
-            assertEquals(39, reservations)
-            assertEquals(78, snapshots.size)
-            assertEquals(39, changes)
+            assertEquals(30, reservations)
+            assertEquals(60, snapshots.size)
+            assertEquals(30, changes)
             val unavailable = collected.tasks.filter { it.spec["type"]?.jsonPrimitive?.content == "MindfulnessSessionRecord" }
             assertEquals(2, unavailable.size)
             assertTrue(unavailable.all { it.result == HealthTaskResult.UNAVAILABLE && it.diagnostic?.fault?.reason == HealthFailureReason.SDK_UNSUPPORTED_OPERATION })
