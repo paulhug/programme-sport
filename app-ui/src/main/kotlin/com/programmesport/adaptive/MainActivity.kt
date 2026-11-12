@@ -1488,7 +1488,7 @@ fun SportApp(
                     TextButton({ ambitionGoalId = null }) { Text("Retour aux ambitions") }
                     Text(if (ambitionPageReading) "Lecture des faits de ton ambition…" else "Cette ambition ne peut pas être affichée. Aucun fait n'est inventé.")
                 } else screenStates.SaveableStateProvider("ambition:${page.goalId}") {
-                AmbitionDetail2027(page,
+                AmbitionDetail2027(page, availableDays = state.settings.weeklyMinutes.orEmpty().filterValues { it > 0 }.keys,
                     onBack = { ambitionGoalId = null },
                     onRefresh = { ambitionGoalId?.let(vm::readAmbitionPage) },
                     onClarifyConditions = { ambitionController.openGoal(page.goalId); ambitionOpen = true },

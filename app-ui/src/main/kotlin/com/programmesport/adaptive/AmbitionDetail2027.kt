@@ -51,6 +51,8 @@ internal fun AmbitionDetail2027(
     onReviewPath: (() -> Unit)? = null,
     onPrepareDeadline: ((com.programmesport.Goal, Long?) -> Unit)? = null,
     onPlaceSession: ((PathSessionCandidate) -> Unit)? = null,
+    /** V1.1 : jours disponibles (1 = lundi … 7 = dimanche) ; vide = un jour sur deux. */
+    availableDays: Set<Int> = emptySet(),
 ) {
     BackHandler(onBack = onBack)
     var tab by rememberSaveable(scene.goalId) { mutableStateOf("chemin") }
@@ -92,8 +94,11 @@ internal fun AmbitionDetail2027(
                     Text("Ta semaine proposée", style = MaterialTheme.typography.titleMedium)
                     val start = java.time.LocalDate.now().plusDays(1)
                     val dayFormat = java.time.format.DateTimeFormatter.ofPattern("EEEE d MMMM", Locale.FRENCH)
-                    scene.path.sessions.take(5).forEachIndexed { index, session ->
-                        val day = start.plusDays(index * 2L).format(dayFormat).replaceFirstChar { it.uppercase(Locale.FRENCH) }
+                    // Les jours disponibles de la personne d'abord ; sinon un jour sur deux.
+                    val days = if (availableDays.isEmpty()) (0 until 5).map { start.plusDays(it * 2L) }
+                        else generateSequence(start) { it.plusDays(1) }.take(21).filter { it.dayOfWeek.value in availableDays }.take(5).toList()
+                    scene.path.sessions.take(days.size).forEachIndexed { index, session ->
+                        val day = days[index].format(dayFormat).replaceFirstChar { it.uppercase(Locale.FRENCH) }
                         Column(Modifier.fillMaxWidth().testTag("ambition-detail-week-$index"), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             Text(day, style = MaterialTheme.typography.labelLarge)
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -102,7 +107,7 @@ internal fun AmbitionDetail2027(
                             }
                         }
                     }
-                    Text("Ce sont des suggestions : tu choisis le jour et l'heure en plaçant chaque séance.", style = MaterialTheme.typography.bodySmall)
+                    Text(if (availableDays.isEmpty()) "Ce sont des suggestions : règle tes jours disponibles pour qu'elles les suivent." else "Placées sur tes jours disponibles ; tu choisis l'heure en plaçant chaque séance.", style = MaterialTheme.typography.bodySmall)
                 } else Text("Les séances apparaissent ici dès que ton chemin est calculé ; touche « Relire » plus bas si besoin.",
                     style = MaterialTheme.typography.bodyMedium)
             }
