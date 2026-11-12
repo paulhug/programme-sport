@@ -279,6 +279,8 @@ internal fun RoutePlannerScreen(
         if(known!=null)originWaypointId=known.id
     }
     var suggestions by rememberSaveable { mutableStateOf(false) }
+    // V1.1 lot 6 : le choix « Suggestions en ligne » est gardé ; une recherche terminée ne le désactive plus.
+    var suggestionsPreferred by rememberSaveable { mutableStateOf(true) }
     var searchAround by rememberSaveable { mutableStateOf(true) }
     var pickOnMap by rememberSaveable { mutableStateOf(false) }
     var online by rememberMapBackgroundPreference()
@@ -793,7 +795,7 @@ internal fun RoutePlannerScreen(
             query = text
             pendingIndex = -1
             placeLookup = true
-            suggestions = true
+            suggestions = suggestionsPreferred
             searchOpen = true
         }
         fun clearDraft(target: String) {
@@ -1298,7 +1300,7 @@ internal fun RoutePlannerScreen(
                 Text("Recherche et calcul en ligne", style=MaterialTheme.typography.bodySmall)
                 Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween) {
                     Text("Suggestions en ligne pendant la saisie",Modifier.weight(1f))
-                    Switch(suggestions,{suggestions=it})
+                    Switch(suggestionsPreferred,{suggestionsPreferred=it;suggestions=it})
                 }
                 if(origin!=null) Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween) {
                     Text("Privilégier les lieux près du départ",Modifier.weight(1f))
@@ -1589,7 +1591,7 @@ internal fun RoutePlannerScreen(
             OutdoorMap2027(
                 map={m,padding -> retainedMap(m, true, padding)},
                 backLabelFr=returnLabel, onBack=onBack,
-                onSearch={focusedSearchPlace=null;fieldSearchTarget=null;fieldPendingPlace=null;query="";searchOpen=true;placeLookup=true;suggestions=true},
+                onSearch={focusedSearchPlace=null;fieldSearchTarget=null;fieldPendingPlace=null;query="";searchOpen=true;placeLookup=true;suggestions=suggestionsPreferred},
                 onLayers={mapControls.options=true},
                 gps=gps,
                 onLocate={
@@ -1636,16 +1638,20 @@ internal fun RoutePlannerScreen(
                                     }
                                 }
                             }
-                            IconButton({ if (advancedSection == null) requestClear("all") else { advancedSection = null; plannerOpen = false } },
+                            IconButton({ if (advancedSection == null) requestClear("all") else { advancedSection = null } } /* V1.1 : « Fermer » ne ferme que la section */,
                                 Modifier.testTag("outdoor-panel-close").semantics { contentDescription = if (advancedSection == null) "Effacer l’itinéraire" else "Fermer" }) { Icon(SportIcons.Close, null) }
                         }
                     },
                     body={when (advancedSection) { null -> SimplePlannerBody(); "Circuit ou aller-retour" -> PlannerBody(); else -> OverflowBody() }},
-                    actions={if (advancedSection == null || advancedSection == "Circuit ou aller-retour") Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    actions={if (advancedSection == null || advancedSection == "Circuit ou aller-retour") Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    // V1.1 : un bouton grisé dit pourquoi.
+                    if (!operationBusy && usableSelection == null && !outingActive && !trackingRoute)
+                        Text("Choisis ou calcule un parcours pour pouvoir commencer.", style = MaterialTheme.typography.bodySmall)
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Button({ enterOuting() }, Modifier.weight(1f).heightIn(min = 48.dp).testTag("recording-start"), enabled = !operationBusy && (usableSelection != null || outingActive || trackingRoute)) { Text(if (outingActive || trackingRoute) startEntry.labelFr else "Commencer") }
                         if (advancedSection == null) OutlinedButton({ usableSelection?.let { vm.save("route", it.id, Codec.json.encodeToString(it), it.computedAt) } },
                             Modifier.weight(1f).heightIn(min = 48.dp).testTag("outdoor-save"), enabled = !operationBusy && usableSelection != null) { Text("Enregistrer") }
-                    }},
+                    } }},
                     onDismiss={plannerOpen=false}, scrollState=pageScroll,actionsWhenPeek=true) else null,
             )
             if(searchOpen) {

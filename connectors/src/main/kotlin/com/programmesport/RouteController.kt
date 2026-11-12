@@ -318,7 +318,7 @@ class RouteController(private val scope: CoroutineScope, private val service: Ro
             } catch (e: CancellationException) {
                 throw e
             } catch (e: IllegalArgumentException) {
-                if (e.message?.startsWith("Précisez") == true) throw e
+                if (e.message?.startsWith("Précise") == true) throw e
                 PlaceGate.admit(query, offlineIndexPresent = false, onlineResponseReceived = false, emptyList<PlaceResult>()) { false }
             } catch (_: Exception) {
                 PlaceGate.admit(query, offlineIndexPresent = false, onlineResponseReceived = false, emptyList<PlaceResult>()) { false }

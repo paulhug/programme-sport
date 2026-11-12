@@ -613,7 +613,7 @@ internal fun OutdoorSearchOverlay2027(query: String, onQuery: (String) -> Unit, 
                 RoundMapButton(SportIcons.Back, "Fermer la recherche", onClose, Modifier.testTag("outdoor-search-close"))
                 OutlinedTextField(query, { onQuery(it.take(120)) }, Modifier.weight(1f).focusRequester(focus).testTag("outdoor-search-field"),
                     singleLine = true, placeholder = { Text(hintFr) }, leadingIcon = { Icon(SportIcons.Search, null) },
-                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search), keyboardActions = KeyboardActions(onSearch = { }),
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search), keyboardActions = KeyboardActions(onSearch = { results.firstOrNull()?.let(onPick) }), // V1.1 : « Rechercher » prend le premier lieu proposé.
                     shape = RoundedCornerShape(28.dp))
             }
             statusFr?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,

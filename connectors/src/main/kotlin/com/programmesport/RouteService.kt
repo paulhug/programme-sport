@@ -139,7 +139,7 @@ class MapHttp(
                     when (status) {
                         200, 206 -> Unit
                         404, 403 -> return@runCatching ReliefBlob(status, ByteArray(0), headers["Last-Modified"], headers["x-amz-meta-x-imagery-sources"])
-                        429 -> throw MapServiceUnavailable("$service a répondu 429 : trop de demandes. Réessayez plus tard.", 429)
+                        429 -> throw MapServiceUnavailable("$service a répondu 429 : trop de demandes. Réessaie plus tard.", 429)
                         in 500..599, 408 -> throw MapServiceUnavailable("$service a répondu $status. Le service est temporairement indisponible.", status)
                         else -> throw MapRequestRejected("$service n’a pas pu répondre ($status).", status)
                     }
@@ -189,14 +189,14 @@ class MapHttp(
                         200 -> Unit
                         429 ->
                             throw MapServiceUnavailable(
-                                "$service a répondu 429 : trop de demandes. Réessayez plus tard.",
+                                "$service a répondu 429 : trop de demandes. Réessaie plus tard.",
                                 429,
                             )
                         in 500..599,
                         408 ->
                             throw MapServiceUnavailable(
                                 "$service a répondu $status. Le service est temporairement indisponible. " +
-                                    "La connexion a abouti : ce n’est ni un délai local, ni une adresse refusée, ni une redirection. Réessayez plus tard.",
+                                    "La connexion a abouti : ce n’est ni un délai local, ni une adresse refusée, ni une redirection. Réessaie plus tard.",
                                 status,
                             )
                         else -> {
@@ -228,7 +228,7 @@ class MapHttp(
                                     detail.contains("operation killed")
                             )
                                 throw MapCandidateInterrupted(
-                                    "Le service vélo a interrompu cette tentative de calcul. Réessayez plus tard si aucune autre boucle n’aboutit."
+                                    "Le service vélo a interrompu cette tentative de calcul. Réessaie plus tard si aucune autre boucle n’aboutit."
                                 )
                             throw MapRequestRejected("$service n’a pas pu calculer cette demande ($status).", status)
                         }
@@ -265,7 +265,7 @@ class RouteService(private val get: suspend (String) -> String) {
     private val legs = linkedMapOf<RouteRequest, CachedLeg>()
 
     suspend fun search(query: String, placesOnly: Boolean = false,around:GeoPoint?=null,autocomplete:Boolean=false): List<PlaceResult> {
-        require(query.trim().length in 3..200) { "Précisez une adresse ou un lieu et sa commune" }
+        require(query.trim().length in 3..200) { "Précise une adresse ou un lieu et sa commune" }
         require(around==null || around.valid())
         if(autocomplete) {
             val params=linkedMapOf("text" to query.trim(),"type" to if(placesOnly)"PositionOfInterest" else "PositionOfInterest,StreetAddress","maximumResponses" to "15")
@@ -343,7 +343,7 @@ class RouteService(private val get: suspend (String) -> String) {
 
     /** Nearby named sports facilities, never a certified or measured shuttle track. */
     suspend fun nearbyVenues(origin: GeoPoint, publish: (List<PlaceResult>) -> Unit = {}): List<PlaceResult> {
-        require(origin.valid()) { "Choisissez un départ valide" }
+        require(origin.valid()) { "Choisis un départ valide" }
         val found = mutableListOf<PlaceResult>()
         for ((query, category) in listOf("stade" to "stade", "sport" to "complexe sportif couvert")) {
             val params = linkedMapOf("q" to query, "index" to "poi", "category" to category,
@@ -364,7 +364,7 @@ class RouteService(private val get: suspend (String) -> String) {
         onAttempt: (RouteAttempt) -> Unit = {},
         onSegments: (List<RouteSegmentResult>) -> Unit = {},
     ): List<RunningRoute> {
-        require(request.origin.valid()) { "Choisissez le point de départ" }
+        require(request.origin.valid()) { "Choisis le point de départ" }
         if (!onlineAllowed) {
             throw RouteFailure(
                 RouteFailureCode.CONSENTEMENT_ABSENT,
@@ -382,7 +382,7 @@ class RouteService(private val get: suspend (String) -> String) {
         if (venue != null) {
             onAttempt(RouteAttempt(0, RouteAttemptStatus.RUNNING))
             require(venue.valid() && RouteMath.distance(request.origin, venue) in 50.0..20000.0) {
-                "Choisissez un terrain situé entre 50 m et 20 km du départ"
+                "Choisis un terrain situé entre 50 m et 20 km du départ"
             }
             progress("Calcul de l’accès piéton au terrain…")
             val venueLeg = listOf(request.origin, venue, request.origin)

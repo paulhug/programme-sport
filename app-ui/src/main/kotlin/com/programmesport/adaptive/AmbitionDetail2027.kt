@@ -27,6 +27,8 @@ import java.util.Locale
 /** A canonical ambition and a freshly qualified read. The host owns recalculation, navigation and P4.
  * Saved adoption notes stay a document: they are never decoded as today's proof or prescription.
  */
+private val detailCatalog: List<com.programmesport.Exercise> by lazy { com.programmesport.ContentPack.load().exercises }
+
 @Composable
 internal fun AmbitionDetail2027(
     scene: AmbitionPageScene,
@@ -69,6 +71,23 @@ internal fun AmbitionDetail2027(
                         modifier = Modifier.testTag("ambition-detail-destination"))
                     scene.targetFr?.let { Text(it, style = MaterialTheme.typography.bodyLarge, color = palette.onHero) }
                 }
+            }
+        }
+        // V1.1 : d'abord ce que la personne a demandé, en clair, puis sa prochaine séance. Le détail technique vient après.
+        val sheet = remember(scene.titleFr) { com.programmesport.programme.ProgramSheet.parse(scene.titleFr, java.time.LocalDate.now(), detailCatalog) }
+        if (sheet.goals.isNotEmpty()) {
+            SectionHeader("Ton programme")
+            Column(Modifier.fillMaxWidth().testTag("ambition-detail-sheet"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                sheet.goals.forEach { goal -> Text("• " + com.programmesport.programme.ProgramSheet.lineFr(goal), style = MaterialTheme.typography.bodyLarge) }
+                if (scene.isCurrent) scene.cap.nextSession?.let { session ->
+                    Text("Ta prochaine séance", style = MaterialTheme.typography.titleMedium)
+                    Button({ onSession(session.candidate) }, Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("ambition-detail-sheet-next")) {
+                        Text(session.titleFr)
+                    }
+                    onPlaceSession?.let { place -> OutlinedButton({ place(session.candidate) }, Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+                        Text("La placer dans mon planning") } }
+                } ?: Text("Les séances apparaissent ici dès que ton chemin est calculé ; touche « Relire » plus bas si besoin.",
+                    style = MaterialTheme.typography.bodyMedium)
             }
         }
         SectionHeader("Le cap")
