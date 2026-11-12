@@ -23,4 +23,13 @@ class PhotonFallbackTest {
         val service = RouteService { url -> if ("photon" in url) error("réseau") else """{"features":[]}""" }
         assertTrue(service.search("Londres").isEmpty())
     }
+
+    @Test fun aMountainCommuneIsPlacedOnItsVillageNotTheMiddleOfItsTerritory() = runBlocking {
+        val ign = """{"features":[{"geometry":{"type":"Point","coordinates":[6.80,44.62]},"properties":{"label":"Ceillac","name":"Ceillac","postcode":"05600","city":"Ceillac","type":"municipality"}}]}"""
+        val village = """{"features":[{"geometry":{"coordinates":[6.7790,44.6680]},"properties":{"name":"Ceillac","country":"France","type":"city","osm_value":"village"}}]}"""
+        val service = RouteService { url -> if ("photon" in url) village else ign }
+        val found = service.search("Ceillac").first()
+        assertEquals(44.6680, found.point.lat, 1e-9)
+        assertEquals(6.7790, found.point.lon, 1e-9)
+    }
 }
