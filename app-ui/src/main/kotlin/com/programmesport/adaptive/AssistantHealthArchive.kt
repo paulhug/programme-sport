@@ -71,8 +71,16 @@ internal class AssistantHealthArchive(private val permitted:suspend ()->Boolean=
                     day=next
                 }
             }
-            if(earliest>=latest)AssistantHealthAnalysis.answer(scope,emptyList())
+            val computed=if(earliest>=latest)AssistantHealthAnalysis.answer(scope,emptyList())
             else AssistantHealthAnalysis.answer(scope.copy(from=earliest,until=latest),if(limited)emptyList() else episodes.values.toList(),limited)
+            // V1.1 lot 4 : Samsung n'écrit pas de FC au repos. Sans elle, le flux cardiaque continu donne un
+            // « rythme habituel », dit comme tel, jamais présenté comme une FC au repos.
+            if(scope.need==AssistantHealthNeed.RESTING_TREND && computed.text.startsWith("Je peux suivre l'évolution de ta FC au repos. Aucune mesure"))
+                heartRateHabit(data,scope)?.let { rows -> AssistantHealthAnswer(
+                    "Ta source n'enregistre pas de FC au repos. Voici ton rythme cardiaque habituel, lu sur le flux continu de la période :\n"+
+                        rows.joinToString("\n")+"\nCe n'est pas une FC au repos mesurée ; calcul descriptif, aucune conclusion médicale.",
+                    computed.facts+rows+listOf("Méthode — moyenne et valeur basse de chaque jour, puis médiane sur la période, source par source.")) } ?: computed
+            else computed
         }
         // Revocation during a long bounded read also prevents delivering the just-read facts.
         if(permitted())answer else denied()
@@ -82,6 +90,22 @@ internal class AssistantHealthArchive(private val permitted:suspend ()->Boolean=
         if(ScreenFailures.fatal(t))throw t
         AssistantHealthAnalysis.unavailable(if(healthViewLimit(t))"La vue demandée est trop dense ; choisissez un mois précis dans la question."
             else "La lecture locale n’a pas abouti ; les archives sont conservées. Réessaie depuis Santé.")
+    }
+
+    /** Rythme habituel par source : médiane des moyennes quotidiennes et des valeurs basses quotidiennes. */
+    private suspend fun heartRateHabit(data:HealthDataStore,scope:AssistantHealthScope):List<String>? {
+        var sources:Map<String,HealthMetricAggregationRead>?=null
+        val read=readHealthMetricAggregation(data,"heart_rate","bpm","assistant-all-sources",HealthMetricRange(scope.from,scope.until),scope.zone,
+            onSources={ sources=it })
+        if(read.limited)return null
+        fun median(v:List<java.math.BigDecimal>)=v.sorted().let { s-> if(s.size%2==1)s[s.size/2] else (s[s.size/2-1]+s[s.size/2]).divide(java.math.BigDecimal(2)) }
+        fun n(v:java.math.BigDecimal)=v.setScale(0,java.math.RoundingMode.HALF_UP).toPlainString()
+        val rows=sources.orEmpty().values.filter { !it.limited && it.days.distinctBy { d->d.day }.size>=3 }.take(4).mapIndexed { i,src->
+            val days=src.days.distinctBy { it.day }
+            "Source ${i+1} : moyenne quotidienne habituelle ${n(median(days.map { it.mean }))} bpm, valeur basse quotidienne habituelle "+
+                "${n(median(days.map { it.minimum.value }))} bpm, sur ${days.size} jours."
+        }
+        return rows.ifEmpty { null }
     }
 
     private suspend fun readMetric(data:HealthDataStore,scope:AssistantHealthScope):AssistantHealthAnswer {
