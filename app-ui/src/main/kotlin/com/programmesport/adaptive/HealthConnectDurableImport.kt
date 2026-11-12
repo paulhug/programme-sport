@@ -300,10 +300,8 @@ internal class HealthConnectDurableImport(private val data:HealthDataStore,
             val coveredByTotals:(String,List<HealthImportTask>)->Boolean={type,tasks->
                 type in HealthConnectDailyAggregateReader.types && type !in aggregateFailures &&
                     owned.second.dailyUntil[type]==owned.second.choice.from && tasks.all {
-                        // V1.1 lot 5 : une page brute refusée par le fournisseur (intervalle vide, erreur de lecture) ne fait plus
-                        // échouer une famille dont les totaux du jour sont complets ; une autorisation absente reste un échec.
-                        it.diagnostic?.fault?.reason==HealthFailureReason.SDK_RECORD_INVALID_INTERVAL ||
-                            it.result==HealthTaskResult.SOURCE_ERROR && it.diagnostic?.fault?.stage==HealthImportStage.SDK_READ}
+                        // Seul l'intervalle vide refusé par le SDK est couvert par les totaux ; une autre erreur de lecture brute reste un échec.
+                        it.diagnostic?.fault?.reason==HealthFailureReason.SDK_RECORD_INVALID_INTERVAL}
             }
             val failures=completed.tasks.filter {it.failed}.groupBy {it.spec["type"]?.jsonPrimitive?.content}
                 .filterKeys {it!=null}.mapKeys {requireNotNull(it.key)}
