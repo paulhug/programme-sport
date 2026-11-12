@@ -141,7 +141,7 @@ object CheminProjector {
 
     private fun defaultSelection(capacity: String, facets: Map<String, String>, spec: AmbitionSpec, pack: Pack): CapacitySelection {
         if (capacity != "energy.aerobic_base" || facets["modality"] != "run")
-            return com.programmesport.chemin.c5.V11GeneralMethods.defaultSelection(capacity, facets, spec) ?: CapacitySelection(capacity, facets)
+            return com.programmesport.chemin.c5.V11GeneralMethods.defaultSelection(capacity, facets, spec, pack.exercises) ?: CapacitySelection(capacity, facets)
         // C2 alone resolves both named and numeric distances. An unresolved quantity must
         // stay unresolved here, including a named event followed by an unsupported unit.
         val resolvedDistances = spec.magnitudes.filter { it.kind == Magnitude.Kind.DISTANCE }.map { d ->

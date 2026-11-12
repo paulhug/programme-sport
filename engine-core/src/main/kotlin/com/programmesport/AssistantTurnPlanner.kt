@@ -611,7 +611,7 @@ object AssistantTurnPlanner {
         if (!q.proceeds) return AssistantTurnPlan(AssistantTopic.PLAN_REQUEST, proposal,
             listOf("La garde du Chemin ne construit pas ce programme : ${q.reasonFr} Dis-le simplement, avec ce que la personne peut faire à la place."),
             emptyList(), q.reasonFr ?: "Je ne peux pas construire ce programme tel quel.")
-        val sheet = com.programmesport.programme.ProgramSheet.parse(text, java.time.Instant.ofEpochMilli(world.now).atZone(world.zone).toLocalDate())
+        val sheet = com.programmesport.programme.ProgramSheet.parse(text, java.time.Instant.ofEpochMilli(world.now).atZone(world.zone).toLocalDate(), world.pack.exercises)
         return AssistantTurnPlan(AssistantTopic.PLAN_REQUEST, proposal,
             listOf("La demande n'est pas un programme de course : l'atelier Ambition (Le Chemin) peut le préparer à partir de la phrase de la personne. " +
                 "Ne demande ni distance ni chrono. Propose d'ouvrir l'atelier ; sans niveau connu, la première séance situe le niveau.") +
