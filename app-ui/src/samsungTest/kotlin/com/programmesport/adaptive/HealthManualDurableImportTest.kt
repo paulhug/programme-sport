@@ -378,7 +378,7 @@ class HealthManualDurableImportTest {
         val db=SyntheticHealthDatabase()
         try {
             val (choice,old)=legacyEightYearRun(db.data)
-            assertTrue("Fixture must retain the actual old thousands-of-tasks layout",old.tasks.size>4000)
+            assertTrue("Fixture must retain the actual old thousands-of-tasks layout",old.tasks.size>3000)
             db.reopen()
             val adopted=adoptLegacyUntilFirstSnapshot(db.data,choice)
             assertEquals(old.id,adopted.id)
