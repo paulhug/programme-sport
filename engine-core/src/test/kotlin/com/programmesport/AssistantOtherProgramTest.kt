@@ -21,4 +21,13 @@ class AssistantOtherProgramTest {
         val plan = AssistantTurnPlanner.plan("Fais-moi un plan pour courir un 10 km", world, emptyList())
         assertTrue(plan.actions.none { it.kind == AssistantActions.OPEN_AMBITION })
     }
+
+    @Test fun illnessFatigueAndAvailabilityGetAnActionInsteadOfNoConnection() {
+        val w = AssistantTestProfile.world()
+        assertEquals(AssistantActions.REST_TODAY, AssistantTurnPlanner.plan("je suis malade cette semaine", w, emptyList()).actions.first().kind)
+        assertEquals(AssistantActions.REST_TODAY, AssistantTurnPlanner.plan("je suis crevé, j'ai mal dormi", w, emptyList()).actions.first().kind)
+        assertEquals(AssistantActions.OPEN_WEEKLY_BUDGET, AssistantTurnPlanner.plan("je n'ai que mardi et samedi", w, emptyList()).actions.single().kind)
+        // Une douleur dans la même phrase garde son triage.
+        assertTrue(AssistantTurnPlanner.plan("je suis fatigué et j'ai mal au genou", w, emptyList()).actions.none { it.kind == AssistantActions.REST_TODAY })
+    }
 }

@@ -94,8 +94,10 @@ object AssistantActions {
     const val OPEN_ROUTES = "open_routes"
     /** V1.1 : ouvre l'atelier Ambition sur la phrase donnée en [AssistantAction.target]. */
     const val OPEN_AMBITION = "open_ambition"
+    /** V1.1 : met la journée au repos (décision réversible, comme « Pas aujourd'hui »). */
+    const val REST_TODAY = "rest_today"
     val savedDestinations = setOf(OPEN_PROGRAM,OPEN_ACTIVITY,OPEN_GOAL,OPEN_OBSERVATION,OPEN_PAIN)
-    val kinds = setOf(OPEN_WEEKLY_BUDGET, REVIEW, OPEN_GOAL, OPEN_COACH, OPEN_ON_DEMAND, OPEN_PROGRAM, OPEN_ACTIVITY, OPEN_OBSERVATION, OPEN_PAIN, ASK, CONFIGURE, OPEN_ROUTES, OPEN_AMBITION)
+    val kinds = setOf(OPEN_WEEKLY_BUDGET, REVIEW, OPEN_GOAL, OPEN_COACH, OPEN_ON_DEMAND, OPEN_PROGRAM, OPEN_ACTIVITY, OPEN_OBSERVATION, OPEN_PAIN, ASK, CONFIGURE, OPEN_ROUTES, OPEN_AMBITION, REST_TODAY)
 
     fun review(label: String) = AssistantAction(REVIEW, label)
     fun ask(label: String, message: String) = AssistantAction(ASK, label, message)
@@ -329,6 +331,31 @@ object AssistantTurnPlanner {
                 else proposal)
             }
         }
+
+        // 7 ter. V1.1 : malade ou épuisé — le programme s'adapte au lieu de répondre « sans connexion ».
+        val flat = AssistantSignals.flatten(text)
+        // Une douleur dite dans la même phrase garde son triage (étape 9) : la sécurité passe d'abord.
+        if (pains.mentions.isEmpty() && Regex("\\b(malade|fievre|grippe|covid|rhume|angine)\\b").containsMatchIn(flat))
+            return AssistantTurnPlan(AssistantTopic.TODAY_ADVICE, proposal,
+                listOf("La personne se dit malade. Règle : pas d'entraînement avec de la fièvre ou une infection ; repos, puis reprise progressive une fois guéri " +
+                    "(première séance plus légère). Propose de mettre la journée au repos ; rien n'est modifié sans son accord."),
+                listOf(AssistantAction(AssistantActions.REST_TODAY, "Repos aujourd'hui")),
+                "Repose-toi : pas d'entraînement avec de la fièvre ou une infection. Je peux mettre aujourd'hui au repos ; à la reprise, la première séance sera plus légère.")
+        if (pains.mentions.isEmpty() && Regex("\\b(je suis|je me sens|suis|me sens)\\s+(\\w+\\s+)?(creve|crevee|epuise|epuisee|lessive|fatigue|fatiguee|vide|ko)\\b|\\b(mal dormi|pas dormi|peu dormi|nuit blanche)\\b").containsMatchIn(flat) &&
+            !AssistantSignals.asksForPlan(text))
+            return AssistantTurnPlan(AssistantTopic.TODAY_ADVICE, proposal,
+                listOf("La personne se dit fatiguée ou a mal dormi. Propose soit une séance allégée (mobilité ou endurance facile courte), soit le repos ; " +
+                    "une seule mauvaise nuit ne compromet pas la progression. Rien n'est modifié sans son accord."),
+                listOf(AssistantAction(AssistantActions.REST_TODAY, "Repos aujourd'hui"), AssistantActions.ask("Séance allégée", "Fais-moi une séance de mobilité de 20 minutes")),
+                "Une nuit difficile ne compromet rien. Je te propose une séance allégée de 20 minutes, ou du repos aujourd'hui.")
+        // « Je n'ai que mardi et samedi » : les disponibilités de la semaine, que le programme suit.
+        if (Regex("\\b(je n ai que|seulement|uniquement|dispo|disponible|libre)\\b").containsMatchIn(flat) &&
+            Regex("\\b(lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)\\b").containsMatchIn(flat))
+            return AssistantTurnPlan(AssistantTopic.PLAN_REQUEST, proposal,
+                listOf("La personne indique ses jours disponibles. Le programme suit les disponibilités de la semaine : propose de les régler ; " +
+                    "les séances seront placées sur ces jours."),
+                listOf(AssistantAction(AssistantActions.OPEN_WEEKLY_BUDGET, "Régler mes jours disponibles")),
+                "Noté : règle tes jours disponibles, et ton programme placera ses séances sur ces jours-là.")
 
         // 7 bis. V1.1 : un objectif chiffré dit sans le mot « programme » (« je veux passer de 5 tractions à 25 »)
         // est une ambition à préparer, pas une question hors sujet.
