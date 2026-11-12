@@ -290,7 +290,9 @@ abstract class LocalDatabase : RoomDatabase() {
                 db.execSQL("CREATE INDEX IF NOT EXISTS `index_journal_metadata_conversation` ON `journal_metadata` (`conversation`)")
                 db.query("SELECT j.id,j.kind,j.payload FROM journal j JOIN heads h ON h.event=j.id WHERE j.deleted=0 AND j.kind IN ('route','assistant_turn','activity')").use {cursor ->
                     while(cursor.moveToNext()) {
-                        val row=requireNotNull(JournalMetadata.from(cursor.getString(0),cursor.getString(1),cursor.getString(2)))
+                        // V1.1 lot 8 : cette table n'est qu'un index dérivé. Un événement illisible y reste absent (il est
+                        // conservé tel quel dans le journal) au lieu d'empêcher l'ouverture de toute la base à la mise à jour.
+                        val row=runCatching {JournalMetadata.from(cursor.getString(0),cursor.getString(1),cursor.getString(2))}.getOrNull() ?: continue
                         db.execSQL("INSERT INTO journal_metadata(event,conversation,excerpt,routeName,distanceM,computedAt) VALUES(?,?,?,?,?,?)",
                             arrayOf<Any?>(row.event,row.conversation,row.excerpt,row.routeName,row.distanceM,row.computedAt))
                     }
