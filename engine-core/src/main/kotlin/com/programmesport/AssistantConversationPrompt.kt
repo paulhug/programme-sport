@@ -44,7 +44,9 @@ object AssistantConversationPrompt {
 
     /** Refresh only relevant personal context, without putting it in the persistent prefix. */
     fun contextualize(text: String, plan: AssistantTurnPlan, world: AssistantWorld): AssistantTurnPlan {
-        if (!AssistantSignals.aboutSport(text) && plan.topic !in setOf(AssistantTopic.TODAY_ADVICE,
+        // V1.1 : « où j'en suis ? », « mon programme », « mes repères » reçoivent aussi le contexte des programmes.
+        val aboutProgress = Regex("(?i)programme|objectif|progr[eè]s|rep[eè]re|o[uù] j.en suis|ambition|record|palier").containsMatchIn(text)
+        if (!aboutProgress && !AssistantSignals.aboutSport(text) && plan.topic !in setOf(AssistantTopic.TODAY_ADVICE,
                 AssistantTopic.ADAPT_SESSION, AssistantTopic.PAIN, AssistantTopic.PLAN_REQUEST,
                 AssistantTopic.GOAL_FOLLOW_UP, AssistantTopic.RUNNING_GOAL, AssistantTopic.COMEBACK)) return plan
         val profile = AthleteContext.compose(text, AssistantModelPrivacy.sources(world.sources), PROFILE_CHARACTERS, world.now, world.zone)
