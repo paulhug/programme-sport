@@ -78,6 +78,14 @@ internal fun AmbitionDetail2027(
         if (sheet.goals.isNotEmpty()) {
             SectionHeader("Ton programme")
             Column(Modifier.fillMaxWidth().testTag("ambition-detail-sheet"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                // V1.1 : l'IA résume le programme (sur le téléphone), à partir de la fiche et des séances proposées.
+                val programFacts = remember(sheet, scene.path.sessions) {
+                    sheet.goals.map { com.programmesport.programme.ProgramSheet.lineFr(it) } +
+                        scene.path.sessions.take(5).map { "Séance proposée : ${it.titleFr}" }
+                }
+                rememberNarration(com.programmesport.FactNarrator.Scene.PROGRAM, programFacts, "Ton programme")?.let {
+                    Text(it, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.testTag("ambition-detail-ai-summary"))
+                }
                 sheet.goals.forEach { goal -> Text("• " + com.programmesport.programme.ProgramSheet.lineFr(goal), style = MaterialTheme.typography.bodyLarge) }
                 if (scene.isCurrent && scene.path.sessions.isNotEmpty()) {
                     // V1.1 : la semaine proposée, une séance un jour sur deux à partir de demain ; chacune se place d'un geste.
