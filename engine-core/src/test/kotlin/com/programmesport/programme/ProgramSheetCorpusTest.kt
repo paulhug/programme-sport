@@ -25,6 +25,8 @@ class ProgramSheetCorpusTest {
         "corde à sauter 5 min sans m'arrêter" to Want(null, ProgramSheet.Kind.TIME, null, 300.0),
         "kettlebell swing 100 répétitions" to Want("kb_swing", ProgramSheet.Kind.REPS, null, 100.0),
         "tractions : actuellement 3, objectif 15" to Want("pullup", ProgramSheet.Kind.REPS, 3.0, 15.0),
+        "je veux passer de 5 tractions à 25" to Want("pullup", ProgramSheet.Kind.REPS, 5.0, 25.0),
+        "passer de 5 à 25 tractions" to Want("pullup", ProgramSheet.Kind.REPS, 5.0, 25.0),
         "maigrir de 95 kg à 85 kg" to Want(null, ProgramSheet.Kind.BODY_WEIGHT, 95.0, 85.0),
     )
 

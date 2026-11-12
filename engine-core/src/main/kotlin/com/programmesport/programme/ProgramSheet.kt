@@ -96,7 +96,10 @@ object ProgramSheet {
                     // « tractions : actuellement 3, objectif 15 » : la cible est l'autre nombre.
                     val anyTarget = target ?: Regex("""(?<![\d.,:])(\d{1,3})(?![\d.,:]|\s*(?:kg|km|min|s\b|/))""").findAll(c)
                         .mapNotNull { num(it.groupValues[1]) }.firstOrNull { it != current }
-                    goals += reps(exercise, label, current, anyTarget, weeks)
+                    // « passer de 5 tractions à 25 », « de 5 à 25 tractions » : la fourchette prime sur l'ordre des nombres.
+                    val range = Regex("""\bde\s+(\d{1,3})\s*(?:[a-z]+\s+)?(?:a|jusqu'a|vers)\s+(\d{1,3})\b""").find(c)
+                    if (range != null) goals += reps(exercise, label, num(range.groupValues[1]), num(range.groupValues[2]), weeks)
+                    else goals += reps(exercise, label, current, anyTarget, weeks)
                 }
                 if (Regex("""\bgrip\b|prehension|poigne""").containsMatchIn(c)) goals += Goal(Kind.GRIP, "Grip (préhension)", exercise = "dead_hang")
                 // « 5:10-5:05/km » : la première borne d'un intervalle porte aussi « /km ».
