@@ -299,9 +299,15 @@ object AssistantTurnPlanner {
                     "de le faire pour l'instant de façon libre (par exemple en fin d'échauffement), sans chiffrer de séries ni de charges.",
             ),
             // V1.1 : au lieu d'un refus sec, une séance ciblée tout de suite, préparée par le moteur sportif.
-            listOf(AssistantActions.ask("Séance ciblée de 15 min", "Fais-moi une séance de renforcement de 15 minutes pour ${
-                com.programmesport.programme.CatalogMatch.find(text, world.pack.exercises)?.let { com.programmesport.programme.CatalogMatch.shortName(it).lowercase() } ?: "ce travail"}")),
-            "Je ne sais pas encore l'ajouter durablement à ton programme : rien n'a été modifié. Je peux te préparer une séance ciblée de 15 minutes maintenant.",
+            run {
+                val focus = com.programmesport.programme.CatalogMatch.find(text, world.pack.exercises)
+                    ?.let { com.programmesport.programme.CatalogMatch.shortName(it).lowercase() } ?: "ce travail"
+                // V1.1 : l'ajout durable passe par une ambition liée, validée par la personne dans l'atelier.
+                listOf(AssistantAction(AssistantActions.OPEN_AMBITION, "L'ajouter à mon programme",
+                    "Programme de musculation : ajouter $focus, 2 à 3 fois par semaine, en complément de mon programme actuel"),
+                    AssistantActions.ask("Séance ciblée maintenant", "Fais-moi une séance de renforcement de 15 minutes pour $focus"))
+            },
+            "Je peux l'ajouter à ton programme : ouvre l'atelier, la demande est déjà écrite, tu valides. Ou je te prépare une séance ciblée maintenant.",
         )
 
         // 6 bis. Une reprise annoncée : ni départ de zéro, ni retour au dernier palier.
