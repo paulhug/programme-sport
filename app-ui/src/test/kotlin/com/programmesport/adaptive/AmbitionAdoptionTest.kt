@@ -126,7 +126,7 @@ class AmbitionAdoptionTest {
         refused { repo.prepareAmbition(oldProject, 0, pack) }
         assertEquals(changed, repo.backup().entries)
         val fresh = review(repo)
-        now += 60_000
+        now += com.programmesport.chemin.c6.AmbitionAdoption.REVIEW_MILLIS + 1 // V1.1 : délai de revue porté à 15 min
         refused { confirm(repo, fresh) }
         assertEquals(changed, repo.backup().entries)
         val receipt = confirm(repo, review(repo))
