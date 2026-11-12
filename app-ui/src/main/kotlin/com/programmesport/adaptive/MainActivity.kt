@@ -1030,11 +1030,13 @@ fun SportApp(
             confirmValueChange = { value -> value != SheetValue.Hidden || !writingAtelier })
         val dismissAtelierSheet = rememberAmbitionSheetDismissal(atelierSheetState, writingAtelier, closeAmbitionAtelier)
         ModalBottomSheet(onDismissRequest = dismissAtelierSheet, sheetState = atelierSheetState) {
+            val ambitionModelReading by ambitionController.modelReading.collectAsState()
             AmbitionAtelier2027(ambitionScene,
                 { if (!writingAtelier) ambitionController.edit(it) },
                 { if (!writingAtelier) ambitionController.confirmUnderstanding() },
                 { if (!writingAtelier) ambitionController.showStep(it) },
                 onClose = closeAmbitionAtelier,
+                modelReading = ambitionModelReading,
                 onSession = { candidate ->
                     if (!writingAtelier) {
                         ambitionController.dismissReview(); ambitionOpen = false; showPlan(candidate.plan)
