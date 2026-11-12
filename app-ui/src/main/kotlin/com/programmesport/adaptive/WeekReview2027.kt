@@ -50,7 +50,7 @@ internal val LocalWeekReview = staticCompositionLocalOf<(() -> Unit)?> { null }
                     val now = System.currentTimeMillis()
                     state.goals.filter { com.programmesport.chemin.c6.AmbitionAdoption.isAmbition(it) && Coach.active(it) }.take(2).flatMap { g ->
                         val sheet = com.programmesport.programme.ProgramSheet.parse(g.name, java.time.LocalDate.now(), vm.pack.exercises)
-                        com.programmesport.programme.ProgramReferences.read(sheet, state.input(vm.pack), state.tests, now)
+                        com.programmesport.programme.ProgramReferences.read(sheet, state.input(vm.pack), state.tests, now, state.observations)
                             .map { "Repère du programme : " + com.programmesport.programme.ProgramReferences.lineFr(it) }
                     }.distinct()
                 }

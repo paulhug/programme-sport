@@ -65,8 +65,15 @@ object ProgramReferences {
     }
 
     /** Repères : déclaré (phrase) contre mesuré (séries et tests du journal), pour chaque objectif chiffrable. */
-    fun read(sheet: ProgramSheet.Sheet, input: Input, tests: List<TestResult>, now: Long): List<Reference> = sheet.goals.mapNotNull { g ->
+    fun read(sheet: ProgramSheet.Sheet, input: Input, tests: List<TestResult>, now: Long,
+        observations: List<Observation> = emptyList()): List<Reference> = sheet.goals.mapNotNull { g ->
         when (g.kind) {
+            // V1.1 : le poids suit la dernière pesée (balance, montre, saisie) ; plus bas est mieux quand la cible est sous le départ.
+            ProgramSheet.Kind.BODY_WEIGHT -> {
+                val last = observations.filter { it.metric == "weight" && it.unit == "kg" && it.at <= now && it.value in 30.0..300.0 }.maxByOrNull { it.at }
+                if (g.start == null && last == null) null
+                else Reference(g, g.start, last?.value, last?.at, "kg", lowerIsBetter = g.targets.firstOrNull()?.let { t -> g.start == null || t < g.start } ?: true)
+            }
             ProgramSheet.Kind.LIFT -> {
                 val best = input.activities.filter { it.at <= now && ActivityFacts.isCompleted(it) }.flatMap { a -> a.sets.map { a to it } }
                     .filter { (_, s) -> s.exercise == g.exercise && s.reps != null && s.reps!! in 1..10 && s.load.kg?.let { it > 0 } == true }

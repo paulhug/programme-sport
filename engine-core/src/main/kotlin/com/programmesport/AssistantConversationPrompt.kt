@@ -55,7 +55,7 @@ object AssistantConversationPrompt {
         val programs = world.goals.filter { com.programmesport.chemin.c6.AmbitionAdoption.isAmbition(it) && Coach.active(it) }.take(2).mapNotNull { g ->
             val sheet = com.programmesport.programme.ProgramSheet.parse(g.name, date, world.pack.exercises)
             if (sheet.goals.isEmpty()) return@mapNotNull null
-            val refs = com.programmesport.programme.ProgramReferences.read(sheet, world.input, world.tests, world.now)
+            val refs = com.programmesport.programme.ProgramReferences.read(sheet, world.input, world.tests, world.now, world.observations)
             "Programme en cours" + (sheet.deadline?.let { " (échéance $it)" } ?: "") + " :\n" +
                 sheet.goals.joinToString("\n") { "- " + com.programmesport.programme.ProgramSheet.lineFr(it) } +
                 (if (refs.isEmpty()) "" else "\nRepères actuels :\n" + refs.joinToString("\n") { "- " + com.programmesport.programme.ProgramReferences.lineFr(it) })
