@@ -43,6 +43,50 @@ object V11GeneralMethods {
 
     private val GENERAL_STRENGTH = Regex("""musculation|\bmuscu\b|salle de (sport|muscu)|\bfitness\b|\brenfo""")
 
+    /** Un exercice avec charge nommé dans une phrase : cible et niveau déclaré (« actuellement 60 kg »), en kg. */
+    data class LiftGoal(val exercise: String, val targetKg: Double?, val currentKg: Double?)
+    private val KG = Regex("""(\d+(?:[.,]\d+)?)\s*(?:kg|kilos?)\b""")
+    private val CURRENT = Regex("""(?:actuellement|actuel|aujourd'hui|en ce moment|je fais|je suis a)\D{0,15}(\d+(?:[.,]\d+)?)\s*(?:kg|kilos?)\b""")
+
+    /** V1.1 : une ambition composée (« 140 kg au développé couché ; 25 tractions ; perdre du gras ») garde chaque charge. */
+    fun liftGoals(phrase: String): List<LiftGoal> = AmbitionText.fold(phrase).split(Regex("""[;\n]|\.(?!\d)|,(?!\d)""")).mapNotNull { clause ->
+        val lift = LIFTS.firstOrNull { (patterns, _) -> patterns.any { Regex(it).containsMatchIn(clause) } }?.second ?: return@mapNotNull null
+        val current = CURRENT.find(clause)
+        val target = KG.findAll(clause).firstOrNull { m -> current == null || m.range.first !in current.range }
+        fun kg(v: String?) = v?.replace(',', '.')?.toDoubleOrNull()?.takeIf { it.isFinite() && it in 1.0..500.0 }
+        LiftGoal(lift.exercise, kg(target?.groupValues?.get(1)), kg(current?.groupValues?.get(1)))
+    }.distinctBy { it.exercise }
+
+    /** Tractions, pompes, grip nommés dans la phrase : cible et niveau déclaré en répétitions. */
+    data class BodyGoal(val exercise: String, val target: Int?, val current: Int?)
+    private val BODY = listOf("pullup" to Regex("""tractions?|pull-?ups?"""), "pushup" to Regex("""pompes?|push-?ups?"""),
+        "dead_hang" to Regex("""\bgrip\b|prehension|suspension|poigne"""))
+
+    fun bodyGoals(phrase: String): List<BodyGoal> = AmbitionText.fold(phrase).split(Regex("""[;\n]|\.(?!\d)""")).flatMap { clause ->
+        BODY.filter { (_, re) -> re.containsMatchIn(clause) }.map { (exercise, re) ->
+            val target = Regex("""(\d{1,3})\s*(?:${re.pattern})""").find(clause)?.groupValues?.get(1)?.toIntOrNull()
+            val current = Regex("""(?:actuellement|actuel|aujourd'hui|en ce moment)\D{0,15}(\d{1,3})""").find(clause)?.groupValues?.get(1)?.toIntOrNull()
+            BodyGoal(exercise, target?.takeIf { it in 1..500 }, current?.takeIf { it in 0..500 })
+        }
+    }.distinctBy { it.exercise }
+
+    private fun encodeBody(goals: List<BodyGoal>) = goals.joinToString(";") { "${it.exercise}:${it.target ?: ""}:${it.current ?: ""}" }
+    private fun decodeBody(raw: String?): List<BodyGoal>? = raw?.split(';')?.map { item ->
+        val parts = item.split(':')
+        if (parts.size != 3 || BODY.none { it.first == parts[0] }) return null
+        BodyGoal(parts[0], parts[1].ifEmpty { null }?.let { it.toIntOrNull() ?: return null }, parts[2].ifEmpty { null }?.let { it.toIntOrNull() ?: return null })
+    }
+
+    private fun encode(goals: List<LiftGoal>) = goals.joinToString(";") { g ->
+        "${g.exercise}:${g.targetKg?.let(::fmt).orEmpty()}:${g.currentKg?.let(::fmt).orEmpty()}" }
+    private fun fmt(v: Double) = if (v % 1.0 == 0.0) v.toInt().toString() else v.toString()
+    private fun decode(raw: String?): List<LiftGoal>? = raw?.split(';')?.map { item ->
+        val parts = item.split(':')
+        if (parts.size != 3 || LIFTS.none { it.second.exercise == parts[0] }) return null
+        LiftGoal(parts[0], parts[1].ifEmpty { null }?.toDoubleOrNull() ?: if (parts[1].isEmpty()) null else return null,
+            parts[2].ifEmpty { null }?.toDoubleOrNull() ?: if (parts[2].isEmpty()) null else return null)
+    }
+
     private fun lift(phrase: String): Lift? {
         val f = AmbitionText.fold(phrase)
         return LIFTS.firstOrNull { (patterns, _) -> patterns.any { Regex(it).containsMatchIn(f) } }?.second
@@ -66,7 +110,14 @@ object V11GeneralMethods {
                 spec.archetypes == listOf("strength_general") && GENERAL_STRENGTH.containsMatchIn(AmbitionText.fold(spec.phrase)) -> "strength"
             else -> null
         } ?: return null
-        return CapacitySelection(capacity, facets, "$SCOPE:$kind", null, mapOf("kind" to kind))
+        // Les charges nommées dans la phrase rejoignent une seule exigence (force ou composition), jamais l'endurance :
+        // une séance de développé couché n'est pas proposée deux fois.
+        val lifts = if (kind == "aerobic") emptyList() else liftGoals(spec.phrase)
+        val body = if (kind == "aerobic" || kind.startsWith("lift:") && spec.archetypes == listOf("strength_general") && liftGoals(spec.phrase).size <= 1 &&
+            bodyGoals(spec.phrase).isEmpty()) emptyList() else bodyGoals(spec.phrase)
+        return CapacitySelection(capacity, facets, "$SCOPE:$kind", null, mapOf("kind" to kind) +
+            (if (lifts.isEmpty()) emptyMap() else mapOf("lifts" to encode(lifts))) +
+            (if (body.isEmpty() || kind == "aerobic") emptyMap() else mapOf("upper" to encodeBody(body))))
     }
 
     fun handles(s: CapacitySelection) = s.scopeId?.startsWith("$SCOPE:") == true
@@ -74,7 +125,9 @@ object V11GeneralMethods {
     fun descriptor(s: CapacitySelection): PathMethod? {
         if (!handles(s) || s.capacityId !in CAPACITIES || s.metric != null) return null
         val kind = s.conditions["kind"] ?: return null
-        if (s.conditions.keys != setOf("kind") || s.scopeId != "$SCOPE:$kind") return null
+        if ("kind" !in s.conditions || !setOf("kind", "lifts", "upper").containsAll(s.conditions.keys) || s.scopeId != "$SCOPE:$kind") return null
+        if ("lifts" in s.conditions && decode(s.conditions["lifts"]).isNullOrEmpty()) return null
+        if ("upper" in s.conditions && decodeBody(s.conditions["upper"]).isNullOrEmpty()) return null
         val lift = kind.removePrefix("lift:").takeIf { kind.startsWith("lift:") }?.let { id -> LIFTS.map { it.second }.firstOrNull { it.exercise == id } ?: return null }
         if (lift == null && kind !in setOf("body", "aerobic", "strength")) return null
         return PathMethod("v11-general-${kind.replace(':', '-')}", VERSION, if (lift != null) "V11GeneralMethods.lift" else "Engine.templates", s,
@@ -106,6 +159,90 @@ object V11GeneralMethods {
 
     private fun template(pack: Pack, id: String) = pack.templates.firstOrNull { it.id == id }
 
+    private class LiftPlan(val plan: Plan?, val sources: List<SourceRef>, val measures: List<String>, val blocker: String?)
+
+    /** La séance d'un exercice avec charge : repères si le niveau est inconnu, sinon 4 × 5 à ~75 % et des paliers vers la cible. */
+    private fun liftPlan(goal: LiftGoal, f: PathFacts, methodId: String): LiftPlan {
+        val lift = LIFTS.map { it.second }.first { it.exercise == goal.exercise }
+        val input = f.journal.input
+        val missing = lift.equipment.filter { id -> input.equipment.none { it.id == id && it.confirmed } }
+        if (missing.isNotEmpty()) {
+            val names = missing.map { id -> f.pack.equipment.firstOrNull { it.id == id }?.name ?: id }
+            return LiftPlan(null, emptyList(), emptyList(), "Pour le ${lift.nameFr}, confirme d’abord ce matériel dans Matériel : ${names.joinToString(", ")}.")
+        }
+        val foundation = template(f.pack, "foundation")
+        val recorded = estimatedMax(input, lift.exercise, f.at)
+        // Un niveau déclaré (« actuellement 60 kg ») est pris comme déclaré, tant qu'aucune série enregistrée ne le remplace.
+        val max = recorded?.first ?: goal.currentKg
+        val origin = if (recorded != null) "estimé à partir de tes séries des 8 dernières semaines" else "déclaré dans ton ambition"
+        val target = goal.targetKg
+        val warmup = foundation?.steps?.filter { it.block == Block.WARMUP }.orEmpty()
+        val cooldown = foundation?.steps?.filter { it.block == Block.COOLDOWN }.orEmpty()
+        val core = foundation?.steps?.filter { it.block == Block.CORE }.orEmpty()
+        val (main, reasons, measures) = if (max == null) Triple(
+            Step("v11-${lift.exercise}-repere", lift.exercise, Block.MAIN, 4, 5, load = Load(LoadKind.EQUIPMENT_UNKNOWN, equipment = "bar20"),
+                rest = 150, rir = 3,
+                instruction = "Séance de repères : commence barre seule, puis monte par paliers. Garde la charge qui laisse 2 à 3 répétitions en réserve " +
+                    "sur une série de 5, et saisis la charge réellement utilisée. Ce n’est pas un test maximal.",
+                purpose = "Situer ton niveau actuel au ${lift.nameFr} sans le deviner."),
+            listOf("Ton niveau au ${lift.nameFr} n’est pas encore connu : cette séance le situe, la suivante progressera depuis la charge saisie."),
+            listOf("Saisis la charge et les répétitions de chaque série : elles fixent la progression."))
+        else {
+            val work = round25(max * 0.75).coerceAtLeast(20.0)
+            val steps = generateSequence(round25(max * 1.05)) { it + 5.0 }.takeWhile { target != null && it < target }.take(4).toList()
+            val path = if (target == null) "" else if (max >= target) " Ta cible de ${fmt(target)} kg est atteinte selon ce repère : la prochaine étape est de la confirmer en séance."
+                else " Paliers vers ${fmt(target)} kg : " + (steps.map { "${fmt(it)} kg" } + "${fmt(target)} kg").distinct().joinToString(" → ") + ", un palier toutes les 3 à 4 semaines environ."
+            Triple(
+                Step("v11-${lift.exercise}-travail", lift.exercise, Block.MAIN, 4, 5, load = Load(LoadKind.EQUIPMENT_UNKNOWN, equipment = "bar20"),
+                    rest = 180, rir = 2,
+                    instruction = "Repère indicatif : environ ${fmt(work)} kg au total, barre comprise (75 % de ton maximum $origin, ${fmt(round25(max))} kg). " +
+                        "Ajuste pour garder 2 répétitions en réserve, et saisis la charge réellement utilisée.",
+                    purpose = "Progression de force au ${lift.nameFr}."),
+                listOf("Maximum $origin : ${fmt(round25(max))} kg (repère, pas un test).$path"),
+                emptyList())
+        }
+        val plan = Plan("$methodId-${lift.exercise}", "Force · ${lift.nameFr}", "strength", warmup + main + core + cooldown, reasons,
+            calibration = max == null)
+        return LiftPlan(plan, recorded?.second.orEmpty(), measures, null)
+    }
+
+    /** Tractions, pompes, suspension : environ 60 % du niveau déclaré, jamais à l'échec ; repères si le niveau est inconnu. */
+    private fun upperPlan(goals: List<BodyGoal>, f: PathFacts, methodId: String): Pair<Plan?, List<String>> {
+        val input = f.journal.input
+        val pullbar = input.equipment.any { it.id == "pullbar" && it.confirmed }
+        val notes = mutableListOf<String>()
+        val steps = goals.mapNotNull { g ->
+            when (g.exercise) {
+                "pullup" -> if (!pullbar) { notes += "Pour les tractions, confirme d’abord la barre de traction dans Matériel."; null } else {
+                    val reps = g.current?.let { (it * 0.6).toInt().coerceIn(1, 12) }
+                    Step("v11-pullup", "pullup", Block.MAIN, 4, reps ?: 2, rest = 150, rir = if (reps == null) 3 else 2,
+                        instruction = if (reps == null) "Séries courtes sans élan : arrête-toi en gardant 2 à 3 répétitions en réserve et saisis ce que tu as fait."
+                            else "Environ 60 % de tes ${g.current} tractions déclarées, sans élan, jamais à l’échec." + (g.target?.let { " Cible : $it." } ?: ""),
+                        purpose = "Volume de tractions sous-maximal, la base la plus sûre pour progresser.")
+                }
+                "pushup" -> {
+                    val reps = g.current?.let { (it * 0.6).toInt().coerceIn(3, 40) }
+                    Step("v11-pushup", "pushup", Block.MAIN, 4, reps ?: 8, rest = 90, rir = 2,
+                        instruction = (if (reps == null) "Séries que tu tiens proprement, 2 répétitions en réserve." else "Environ 60 % de ton maximum déclaré, 2 répétitions en réserve.") +
+                            (g.target?.let { " Cible : $it pompes." } ?: ""),
+                        purpose = "Endurance de poussée, sans aller à l’échec.")
+                }
+                else -> if (!pullbar) { notes += "Pour le grip (suspension), confirme d’abord la barre de traction dans Matériel."; null } else
+                    Step("v11-hang", "dead_hang", Block.MAIN, 3, seconds = 20, rest = 90, rir = 2,
+                        instruction = "Suspension bras tendus, épaules engagées ; arrête avant que la prise lâche.",
+                        purpose = "Endurance de préhension (grip).")
+            }
+        }
+        if (steps.isEmpty()) return null to notes
+        val foundation = template(f.pack, "foundation")
+        val plan = Plan("$methodId-haut-du-corps", "Haut du corps · " + steps.joinToString(", ") { s ->
+                when (s.exercise) { "pullup" -> "tractions"; "pushup" -> "pompes"; else -> "grip" } }, "strength",
+            foundation?.steps?.filter { it.block == Block.WARMUP }.orEmpty() + steps + foundation?.steps?.filter { it.block == Block.COOLDOWN }.orEmpty(),
+            listOf("Tractions, pompes et grip de ton ambition : volume sous-maximal ; la dose suit ce que tu enregistres."),
+            calibration = goals.any { it.current == null })
+        return plan to notes
+    }
+
     fun evaluate(r: PathRequirement, f: PathFacts): MethodOffer {
         val method = descriptor(r.selection)
         fun offer(blockers: List<String>, plans: List<Plan> = emptyList(), sources: List<SourceRef> = emptyList(),
@@ -118,58 +255,28 @@ object V11GeneralMethods {
             return offer(listOf("Repos choisi ou séance en cours : aucune nouvelle séance à préparer."))
         val kind = r.selection.conditions.getValue("kind")
         val methodSource = SourceRef("method", method.id, VERSION, null)
-        val foundation = template(f.pack, "foundation")
-        if (!kind.startsWith("lift:")) {
-            val ids = when (kind) {
-                "body" -> listOf("foundation", "easy_run", "legs")
-                "strength" -> listOf("foundation", "legs", "mobility")
-                else -> listOf("easy_run", "foundation")
-            }
-            val plans = ids.mapNotNull { template(f.pack, it) }.filter { plan ->
-                plan.id != "easy_run" || input.settings.easyPace != null
-            }.map { it.copy(id = "${method.id}-${it.id}", reasons = it.reasons + method.limitsFr.first()) }
-            return if (plans.isEmpty()) offer(listOf("Aucun gabarit de séance disponible dans le catalogue."))
-            else offer(emptyList(), plans, listOf(methodSource),
-                if (input.settings.easyPace == null) listOf("Déclare ton allure facile dans les réglages pour recevoir aussi les sorties d’endurance.") else emptyList())
-        }
-        val lift = LIFTS.map { it.second }.first { it.exercise == kind.removePrefix("lift:") }
-        val missing = lift.equipment.filter { id -> input.equipment.none { it.id == id && it.confirmed } }
-        if (missing.isNotEmpty()) {
-            val names = missing.map { id -> f.pack.equipment.firstOrNull { it.id == id }?.name ?: id }
-            return offer(listOf("Pour le ${lift.nameFr}, confirme d’abord ce matériel dans Matériel : ${names.joinToString(", ")}."))
-        }
-        val target = r.target?.takeIf { it.kind == Magnitude.Kind.LOAD && it.unit == "kg" }?.value?.toDoubleOrNull()?.takeIf { it.isFinite() && it > 0 }
-        val estimate = estimatedMax(input, lift.exercise, f.at)
-        val warmup = foundation?.steps?.filter { it.block == Block.WARMUP }.orEmpty()
-        val cooldown = foundation?.steps?.filter { it.block == Block.COOLDOWN }.orEmpty()
-        val core = foundation?.steps?.filter { it.block == Block.CORE }.orEmpty()
-        val (main, reasons, measures) = if (estimate == null) Triple(
-            Step("v11-${lift.exercise}-repere", lift.exercise, Block.MAIN, 4, 5, load = Load(LoadKind.EQUIPMENT_UNKNOWN, equipment = "bar20"),
-                rest = 150, rir = 3,
-                instruction = "Séance de repères : commence barre seule, puis monte par paliers. Garde la charge qui laisse 2 à 3 répétitions en réserve " +
-                    "sur une série de 5, et saisis la charge réellement utilisée. Ce n’est pas un test maximal.",
-                purpose = "Situer ton niveau actuel au ${lift.nameFr} sans le deviner."),
-            listOf("Ton niveau au ${lift.nameFr} n’est pas encore connu : cette séance le situe, la suivante progressera depuis la charge saisie."),
-            listOf("Saisis la charge et les répétitions de chaque série : elles fixent la progression."))
-        else {
-            val (max, _) = estimate
-            val work = round25(max * 0.75).coerceAtLeast(20.0)
-            val steps = generateSequence(round25(max * 1.05)) { it + 5.0 }.takeWhile { target != null && it < target }.take(4).toList()
-            val path = if (target == null) "" else if (max >= target) " Ta cible de ${target.toInt()} kg est atteinte selon ton estimation : la prochaine étape est de la confirmer en séance."
-                else " Paliers vers ${target.toInt()} kg : " + (steps.map { "${it.toInt()} kg" } + "${target.toInt()} kg").distinct().joinToString(" → ") + ", un palier toutes les 3 à 4 semaines environ."
-            Triple(
-                Step("v11-${lift.exercise}-travail", lift.exercise, Block.MAIN, 4, 5, load = Load(LoadKind.EQUIPMENT_UNKNOWN, equipment = "bar20"),
-                    rest = 180, rir = 2,
-                    instruction = "Repère indicatif : environ ${work.toInt()} kg au total, barre comprise (75 % de ton maximum estimé à ${max.toInt()} kg). " +
-                        "Ajuste pour garder 2 répétitions en réserve, et saisis la charge réellement utilisée.",
-                    purpose = "Progression de force au ${lift.nameFr}, depuis tes séries enregistrées."),
-                listOf("Maximum estimé à partir de tes séries des 8 dernières semaines : ${max.toInt()} kg (estimation, pas un test).$path"),
-                emptyList())
-        }
-        val plan = Plan("${method.id}-seance", "Force · ${lift.nameFr}", "strength", warmup + main + core + cooldown, reasons,
-            calibration = estimate == null)
-        val support = template(f.pack, "foundation")
-            ?.let { it.copy(id = "${method.id}-${it.id}", reasons = it.reasons + "Équilibre la séance de force principale.") }
-        return offer(emptyList(), listOfNotNull(plan, support), listOf(methodSource) + estimate?.second.orEmpty(), measures)
+        val declared = decode(r.selection.conditions["lifts"]).orEmpty()
+        val requirementTarget = r.target?.takeIf { it.kind == Magnitude.Kind.LOAD && it.unit == "kg" }?.value?.toDoubleOrNull()?.takeIf { it.isFinite() && it > 0 }
+        val lifts = if (kind.startsWith("lift:")) {
+            val id = kind.removePrefix("lift:")
+            val known = declared.firstOrNull { it.exercise == id }
+            listOf(LiftGoal(id, requirementTarget ?: known?.targetKg, known?.currentKg)) + declared.filter { it.exercise != id }
+        } else declared
+        val built = lifts.map { liftPlan(it, f, method.id) }
+        val blockers = built.mapNotNull { it.blocker }
+        val templatePlans = when (kind) {
+            "body" -> listOf("foundation", "easy_run", "legs")
+            "strength" -> listOf("foundation", "legs", "mobility")
+            "aerobic" -> listOf("easy_run", "mobility")
+            else -> listOf("foundation")
+        }.mapNotNull { template(f.pack, it) }.filter { plan -> plan.id != "easy_run" || input.settings.easyPace != null }
+            .map { it.copy(id = "${method.id}-${it.id}", reasons = it.reasons + method.limitsFr.first()) }
+        val upper = decodeBody(r.selection.conditions["upper"])?.let { upperPlan(it, f, method.id) }
+        val plans = built.mapNotNull { it.plan } + listOfNotNull(upper?.first) + templatePlans
+        if (plans.isEmpty()) return offer(blockers.ifEmpty { listOf("Aucun gabarit de séance disponible dans le catalogue.") })
+        // Un matériel non confirmé est dit en mesure, sans bloquer les autres séances.
+        val measures = built.flatMap { it.measures } + blockers + upper?.second.orEmpty() +
+            if (kind == "aerobic" && input.settings.easyPace == null) listOf("Déclare ton allure facile dans les réglages pour recevoir aussi les sorties d’endurance.") else emptyList()
+        return offer(emptyList(), plans, listOf(methodSource) + built.flatMap { it.sources }, measures.distinct())
     }
 }

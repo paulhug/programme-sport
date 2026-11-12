@@ -219,7 +219,7 @@ object AdaptiveRoadmapEngine {
                 "${number(km)} km en ${durationLabel(targetSeconds)} · allure cible ${paceLabel(secondsPerKm)}"
             }
             goal.target != null -> "${goal.target} ${goal.unit}"
-            else -> "Amélioration continue (sans cible chiffrée)"
+            else -> "Progrès mesuré séance après séance"
         }
         return RoadmapTarget(
             metric = goal.metric,
@@ -252,8 +252,10 @@ object AdaptiveRoadmapEngine {
         val latest = review.latest
 
         if (target == null || latest == null) {
-            return TrajectoryAppreciation.DONNEES_INSUFFISANTES to
-                "Les données actuelles ne permettent pas d’établir une prévision objective. Complète tes repères."
+            // V1.1 : « Données insuffisantes » laissait croire que l'ambition n'était pas prise en compte.
+            return TrajectoryAppreciation.DONNEES_INSUFFISANTES to if (goal.ambitionConfiguration != null)
+                "Ton ambition est en route : ouvre-la pour voir les séances de ton chemin, place-les dans ton planning et enregistre-les. La prévision apparaîtra après quelques séances."
+            else "Les données actuelles ne permettent pas d’établir une prévision objective. Complète tes repères."
         }
 
         val lower = goal.lowerIsBetter ?: false
@@ -353,6 +355,8 @@ object AdaptiveRoadmapEngine {
         val step1 = startVal + (targetVal - startVal) * 0.25
         val step2 = startVal + (targetVal - startVal) * 0.55
         val step3 = startVal + (targetVal - startVal) * 0.85
+        // V1.1 : sans point de départ ni cible chiffrés, aucun palier n'est inventé (« Atteindre 0 »).
+        val numeric = starting.value != null && target.value != null
 
         val ch1 = RoadmapChapter(
             id = "ch-1",
@@ -369,10 +373,10 @@ object AdaptiveRoadmapEngine {
                 RoadmapMilestone(
                     id = "m-1-1",
                     title = "Repère initial validé",
-                    targetValue = step1,
+                    targetValue = if (numeric) step1 else null,
                     unit = goal.unit,
                     achieved = progress >= 0.25,
-                    criteria = "Enregistrer un repère technique stable à ${formatNumber(step1)} ${goal.unit}",
+                    criteria = if (numeric) "Enregistrer un repère technique stable à ${formatNumber(step1)} ${goal.unit}" else "Faire une première séance de repères et enregistrer ce que tu as réellement fait",
                 )
             ),
             estimatedDurationRange = "2 à 3 semaines",
@@ -394,10 +398,10 @@ object AdaptiveRoadmapEngine {
                 RoadmapMilestone(
                     id = "m-2-1",
                     title = "Jalon intermédiaire de travail",
-                    targetValue = step2,
+                    targetValue = if (numeric) step2 else null,
                     unit = goal.unit,
                     achieved = progress >= 0.55,
-                    criteria = "Atteindre ${formatNumber(step2)} ${goal.unit} avec une technique conforme",
+                    criteria = if (numeric) "Atteindre ${formatNumber(step2)} ${goal.unit} avec une technique conforme" else "Progresser séance après séance avec une technique conforme",
                 )
             ),
             estimatedDurationRange = "3 à 5 semaines",
@@ -419,10 +423,10 @@ object AdaptiveRoadmapEngine {
                 RoadmapMilestone(
                     id = "m-3-1",
                     title = "Répétition / Allure spécifique clé",
-                    targetValue = step3,
+                    targetValue = if (numeric) step3 else null,
                     unit = goal.unit,
                     achieved = progress >= 0.85,
-                    criteria = "Tenue de ${formatNumber(step3)} ${goal.unit} sur protocole standardisé",
+                    criteria = if (numeric) "Tenue de ${formatNumber(step3)} ${goal.unit} sur protocole standardisé" else "Refaire les repères et constater le progrès",
                 )
             ),
             estimatedDurationRange = "3 à 6 semaines",
@@ -441,7 +445,7 @@ object AdaptiveRoadmapEngine {
                 RoadmapMilestone(
                     id = "m-4-1",
                     title = "Test de confirmation sous-maximal",
-                    targetValue = targetVal * 0.95,
+                    targetValue = if (numeric) targetVal * 0.95 else null,
                     unit = goal.unit,
                     achieved = progress >= 0.95,
                     criteria = "Confirmation de l'aisance à 95 % de la cible",
@@ -463,10 +467,10 @@ object AdaptiveRoadmapEngine {
                 RoadmapMilestone(
                     id = "m-5-1",
                     title = "Cible finale : ${goal.name}",
-                    targetValue = targetVal,
+                    targetValue = if (numeric) targetVal else null,
                     unit = goal.unit,
                     achieved = progress >= 1.0,
-                    criteria = "Atteindre ${formatNumber(targetVal)} ${goal.unit}",
+                    criteria = if (numeric) "Atteindre ${formatNumber(targetVal)} ${goal.unit}" else "Atteindre ce que tu as décrit dans ton ambition",
                 )
             ),
             estimatedDurationRange = "1 semaine",
