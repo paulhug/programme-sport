@@ -182,7 +182,7 @@ object AssistantTurnPlanner {
     }
 
     private fun decide(text: String, world: AssistantWorld, previous: List<AssistantTurn>): AssistantTurnPlan {
-        val parsed = AssistantIntake.parse(text, world.now, world.zone, world.goals)
+        val parsed = AssistantIntake.parse(text, world.now, world.zone, world.goals, world.pack)
         val proposal = withoutNothingRecognised(parsed)
         val last = previous.lastOrNull()
 
