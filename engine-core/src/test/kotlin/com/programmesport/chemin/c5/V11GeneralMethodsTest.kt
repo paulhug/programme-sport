@@ -103,4 +103,20 @@ class V11GeneralMethodsTest {
         assertNotNull(p.sessions.map { it.plan.name }.toString(), run)
         assertEquals(355 + 45, run!!.steps.first { it.exercise == "run" }.paceLow)
     }
+
+    @Test fun variedAmbitionsGetSessionsWithTheirOwnExercises() {
+        val cases = listOf(
+            "Squat à 120 kg, aujourd'hui je suis à 90 ; perdre du poids" to "back_squat",
+            "hip thrust 100 kg (actuellement 60kg) et perdre du gras" to "hip_thrust",
+            "programme de musculation et perdre du poids ; faire 20 dips, j'en fais 8" to "dips",
+            "programme de musculation : soulevé de terre record 140 kg, objectif 180 kg" to "deadlift",
+            "perdre du poids et faire 30 burpees" to "burpee",
+        )
+        val misses = cases.mapNotNull { (phrase, exercise) ->
+            val (p, _) = project(phrase)
+            if (p.sessions.any { s -> s.plan.steps.any { it.exercise == exercise } }) null
+            else "$phrase → ${p.seal} ${p.sessions.map { it.plan.name }} ${p.requirements.map { it.selection.scopeId to it.selection.conditions }}"
+        }
+        assertTrue(misses.joinToString("\n"), misses.isEmpty())
+    }
 }

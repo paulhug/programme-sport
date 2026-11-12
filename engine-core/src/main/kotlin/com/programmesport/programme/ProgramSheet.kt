@@ -16,7 +16,7 @@ import java.time.temporal.ChronoUnit
  */
 object ProgramSheet {
 
-    enum class Kind { BODY_WEIGHT, LIFT, REPS, PACE, GRIP, CARDIO }
+    enum class Kind { BODY_WEIGHT, LIFT, REPS, PACE, GRIP, CARDIO, TIME, DISTANCE }
     enum class Realism { REALISTIC, AMBITIOUS, UNLIKELY, UNKNOWN }
 
     data class Goal(val kind: Kind, val labelFr: String, val start: Double? = null, val peak: Double? = null,
@@ -36,7 +36,10 @@ object ProgramSheet {
     fun lineFr(g: Goal): String {
         fun n(v: Double) = if (v % 1.0 == 0.0) v.toInt().toString() else String.format(java.util.Locale.FRANCE, "%.1f", v)
         fun pace(s: Double) = "${s.toInt() / 60}:${(s.toInt() % 60).toString().padStart(2, '0')}/km"
-        val fmt: (Double) -> String = if (g.kind == Kind.PACE) ::pace else { v -> n(v) + if (g.unit.isNotEmpty()) " ${g.unit}" else "" }
+        fun time(s: Double) = if (s >= 60) "${s.toInt() / 60} min" + (if (s.toInt() % 60 != 0) " ${s.toInt() % 60} s" else "") else "${s.toInt()} s"
+        fun dist(m: Double) = if (m >= 1000) n(m / 1000) + " km" else n(m) + " m"
+        val fmt: (Double) -> String = when (g.kind) { Kind.PACE -> ::pace; Kind.TIME -> ::time; Kind.DISTANCE -> ::dist
+            else -> { v -> n(v) + if (g.unit.isNotEmpty()) " ${g.unit}" else "" } }
         val from = g.start?.let(fmt)
         val to = g.targets.joinToString(" puis ", transform = fmt)
         val base = when {
@@ -55,7 +58,7 @@ object ProgramSheet {
     private val DATE = Regex("""(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})""")
     private val PACE = Regex("""(\d{1,2})[:,.h'](\d{2})\s*(?:/|min/|min\s*/|par\s*)?\s*km""")
 
-    fun parse(phrase: String, today: LocalDate): Sheet {
+    fun parse(phrase: String, today: LocalDate, catalog: List<com.programmesport.Exercise> = emptyList()): Sheet {
         val f = fold(phrase)
         val deadline = DATE.findAll(f).mapNotNull { m -> runCatching {
             LocalDate.of(m.groupValues[3].toInt(), m.groupValues[2].toInt(), m.groupValues[1].toInt()) }.getOrNull() }
@@ -65,6 +68,7 @@ object ProgramSheet {
             .map { it.trim() }.filter { it.isNotEmpty() }
         val goals = mutableListOf<Goal>()
         for (c in clauses) {
+            val before = goals.size
             // Une proposition peut porter plusieurs objectifs (« améliorer mon grip et passer de 5:55 à 5:05/km »).
             run {
                 if (Regex("""perdre du poids|maigrir|\bpoids\b|perdre \d+ ?kg|stabiliser""").containsMatchIn(c) && !Regex("""couch|squat|souleve""").containsMatchIn(c)) {
@@ -89,7 +93,10 @@ object ProgramSheet {
                     }
                     val target = Regex("""(\d{1,3})\s*(?:tractions?|pompes?|dips)""").find(c)?.groupValues?.get(1)?.let(::num)
                     val current = Regex("""(?:actuellement|actuel|aujourd'hui|en ce moment|j'en (?:suis|fais)|je suis)\D{0,20}(\d{1,3})""").find(c)?.groupValues?.get(1)?.let(::num)
-                    goals += reps(exercise, label, current, target, weeks)
+                    // « tractions : actuellement 3, objectif 15 » : la cible est l'autre nombre.
+                    val anyTarget = target ?: Regex("""(?<![\d.,:])(\d{1,3})(?![\d.,:]|\s*(?:kg|km|min|s\b|/))""").findAll(c)
+                        .mapNotNull { num(it.groupValues[1]) }.firstOrNull { it != current }
+                    goals += reps(exercise, label, current, anyTarget, weeks)
                 }
                 if (Regex("""\bgrip\b|prehension|poigne""").containsMatchIn(c)) goals += Goal(Kind.GRIP, "Grip (préhension)", exercise = "dead_hang")
                 // « 5:10-5:05/km » : la première borne d'un intervalle porte aussi « /km ».
@@ -100,8 +107,48 @@ object ProgramSheet {
                 }
                 if (Regex("""cardio|endurance|souffle""").containsMatchIn(c)) goals += Goal(Kind.CARDIO, "Cardio")
             }
+            // Toute autre proposition : un exercice du catalogue et ses grandeurs, quelle que soit l'écriture.
+            // Même quand la proposition portait déjà un objectif (« perdre du poids et faire 30 burpees »).
+            if (catalog.isNotEmpty()) generic(c, catalog, weeks)?.takeIf { g -> goals.drop(before).none { it.exercise == g.exercise } &&
+                !(g.exercise in setOf("run", "walk") && goals.drop(before).any { it.kind == Kind.PACE }) }?.let { goals += it }
         }
         return Sheet(goals.distinctBy { it.kind to it.exercise }, deadline, weeks)
+    }
+
+    private val START = Regex("""actuellement|actuel|aujourd'hui|en ce moment|j'en (?:suis|fais)|je (?:fais|suis|tiens|cours|nage|rame|porte)|depart|de base""")
+    private val PEAK = Regex("""record|pointe|max(?:imum)?|deja (?:fait|tenu|couru|reussi)|mon meilleur""")
+
+    /** Une grandeur dite pour un exercice quelconque : départ, pointe et cible repérés par leurs mots, pas par leur ordre seul. */
+    private fun generic(c: String, catalog: List<com.programmesport.Exercise>, weeks: Int?): Goal? {
+        val e = CatalogMatch.find(c, catalog) ?: return null
+        val label = CatalogMatch.shortName(e)
+        data class V(val value: Double, val at: Int)
+        val kg = Regex("""(\d+(?:[.,]\d+)?)\s*(?:kg|kilos?)\b""").findAll(c).mapNotNull { m -> num(m.groupValues[1])?.let { V(it, m.range.first) } }.toList()
+        val time = Regex("""(\d+(?:[.,]\d+)?)\s*(min(?:utes?)?|s|sec(?:ondes?)?|h|heures?)\b(?!\s*/)""").findAll(c).mapNotNull { m ->
+            num(m.groupValues[1])?.let { v -> V(v * when { m.groupValues[2].startsWith("h") -> 3600.0; m.groupValues[2].startsWith("min") -> 60.0; else -> 1.0 }, m.range.first) } }.toList()
+        val dist = Regex("""(\d+(?:[.,]\d+)?)\s*(km|m|metres?)\b(?!\s*/)""").findAll(c).mapNotNull { m ->
+            num(m.groupValues[1])?.let { v -> V(if (m.groupValues[2] == "km") v * 1000 else v, m.range.first) } }.toList()
+        val bare = Regex("""(?<![\d.,:])(\d{1,3})(?![\d.,:]|\s*(?:kg|kilos?|km|m\b|min|s\b|sec|h\b|/|%))""").findAll(c)
+            .mapNotNull { m -> num(m.groupValues[1])?.let { V(it, m.range.first) } }.toList()
+        val (kind, values, unit) = when {
+            kg.isNotEmpty() -> Triple(Kind.LIFT, kg, "kg")
+            time.isNotEmpty() && e.type in setOf("core", "mobility") -> Triple(Kind.TIME, time, "s")
+            dist.isNotEmpty() -> Triple(Kind.DISTANCE, dist, "m")
+            time.isNotEmpty() -> Triple(Kind.TIME, time, "s")
+            bare.isNotEmpty() -> Triple(Kind.REPS, bare, "")
+            else -> return Goal(Kind.REPS, label, exercise = e.id)
+        }
+        val starts = START.findAll(c).map { it.range.last }.toList()
+        val peaks = PEAK.findAll(c).map { it.range.last }.toList()
+        // Un marqueur (« actuellement », « record ») ne porte que sur le premier nombre qui le suit.
+        fun near(v: V, marks: List<Int>) = marks.any { m -> values.firstOrNull { it.at > m }?.let { it == v && v.at - m <= 25 } == true }
+        val range = Regex("""\bde\s+(\d+(?:[.,]\d+)?)[^\d]{0,12}?\s+(?:a|à|vers)\s+(\d+(?:[.,]\d+)?)""").find(c)
+        var start = values.firstOrNull { near(it, starts) }?.value
+        val peak = values.firstOrNull { near(it, peaks) }?.value
+        var target = values.firstOrNull { it.value != start && it.value != peak && !near(it, starts) && !near(it, peaks) }?.value
+        if (range != null && start == null) { start = num(range.groupValues[1]); target = num(range.groupValues[2]) ?: target }
+        val g = Goal(kind, label, start, peak, listOfNotNull(target), if (kind == Kind.REPS) "" else unit, e.id)
+        return if (kind == Kind.LIFT) g.copy(realism = lift(e.id, label, c, weeks).realism, realismFr = lift(e.id, label, c, weeks).realismFr) else g
     }
 
     private fun weight(start: Double, targets: List<Double>, weeks: Int?): Goal {
@@ -122,7 +169,7 @@ object ProgramSheet {
 
     private fun lift(exercise: String, label: String, clause: String, weeks: Int?): Goal {
         val kgs = Regex("""(\d{2,3}(?:[.,]\d)?)(?:\s*-\s*(\d{2,3}))?\s*(?:kg|kilos?)?""").findAll(clause).toList()
-        val currentMatch = Regex("""(\d{2,3})(?:\s*-\s*(\d{2,3}))?\s*(?:kg)?\s*(?:actuellement|actuel)|(?:actuellement|actuel|aujourd'hui)\D{0,15}(\d{2,3})(?:\s*-\s*(\d{2,3}))?""").find(clause)
+        val currentMatch = Regex("""(\d{2,3})(?:\s*-\s*(\d{2,3}))?\s*(?:kg)?\s*(?:actuellement|actuel)|(?:actuellement|actuel|aujourd'hui|je fais|je suis a|j'en suis a|en ce moment)\D{0,15}(\d{2,3})(?:\s*-\s*(\d{2,3}))?""").find(clause)
         val current = currentMatch?.groupValues?.drop(1)?.filter { it.isNotEmpty() }?.mapNotNull(::num)?.maxOrNull()
         val peak = Regex("""(?:pointe|record|max(?:imum)?|pic)\D{0,10}(\d{2,3})""").find(clause)?.groupValues?.get(1)?.let(::num)
         val used = setOfNotNull(currentMatch?.range, Regex("""(?:pointe|record|max(?:imum)?|pic)\D{0,10}(\d{2,3})""").find(clause)?.range)

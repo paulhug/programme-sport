@@ -55,6 +55,9 @@ private val ConditionDraftKeysSaver = mapSaver<MutableMap<String, String>>(
 )
 
 /** One progressive sheet; the host owns the encrypted draft, calculations and canonical P4 action. */
+/** Catalogue d'exercices pour lire la fiche de programme ; chargé une fois, hors du fil de composition principal. */
+private val programCatalog: List<com.programmesport.Exercise> by lazy { com.programmesport.ContentPack.load().exercises }
+
 @Composable
 internal fun AmbitionAtelier2027(
     scene: AmbitionAtelierScene,
@@ -175,7 +178,7 @@ internal fun AmbitionAtelier2027(
                     AtelierStep.UNDERSTOOD -> {
                         Text("Voici ce que j'ai compris.", style = MaterialTheme.typography.bodyLarge)
                         // V1.1 : la fiche lisible — chaque objectif, son départ, sa cible et un avis de réalisme.
-                        val sheet = remember(scene.phrase) { com.programmesport.programme.ProgramSheet.parse(scene.phrase, java.time.LocalDate.now()) }
+                        val sheet = remember(scene.phrase) { com.programmesport.programme.ProgramSheet.parse(scene.phrase, java.time.LocalDate.now(), programCatalog) }
                         if (sheet.goals.isNotEmpty()) Column(Modifier.fillMaxWidth().testTag("ambition-program-sheet"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             Text(sheet.summaryFr().lineSequence().first(), style = MaterialTheme.typography.titleMedium)
                             sheet.goals.forEach { goal -> Text("• " + com.programmesport.programme.ProgramSheet.lineFr(goal), style = MaterialTheme.typography.bodyLarge) }
