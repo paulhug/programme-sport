@@ -225,7 +225,19 @@ internal fun TrainingRecapHost(vm: AppModel, state: Snapshot, s: Session, busy: 
             }.getOrNull()
             // D-14 — source unique : la carte « Faite » de Jour appelle ce même raccord, donc la
             // phrase est identique pour la même séance et le même état des données.
-            NextAfterSessionBinding.of(host.world, s, { id -> exercises[id]?.fr ?: id }, zone, now, debrief, sport)
+            NextAfterSessionBinding.of(host.world, s, { id -> exercises[id]?.fr ?: id }, zone, now, debrief, sport)?.let { scene ->
+                // V1.1 : ce que la séance change dans tes programmes — un repère battu devient le nouveau point de départ,
+                // et la prochaine dose en tient compte. L'IA du bilan reçoit ces lignes avec les autres.
+                val input = state.input(vm.pack)
+                val progress = state.goals.filter { com.programmesport.chemin.c6.AmbitionAdoption.isAmbition(it) && Coach.active(it) }.flatMap { g ->
+                    val sheet = com.programmesport.programme.ProgramSheet.parse(g.name, java.time.LocalDate.now(zone), vm.pack.exercises)
+                    com.programmesport.programme.ProgramReferences.read(sheet, input, state.tests, now)
+                        .filter { it.improved && it.measuredAt != null && s.finished != null && it.measuredAt!! >= s.started }
+                        .map { com.programmesport.experience.training.LearnedLine(
+                            "Nouveau repère — " + com.programmesport.programme.ProgramReferences.lineFr(it) + " ; la suite part de là.", "Programme") }
+                }.distinct()
+                if (progress.isEmpty()) scene else scene.copy(learned = progress + scene.learned, learnedEmptyFr = null)
+            }
         }.getOrNull()
     }.value
     // Durées actives et pauses mesurées par SessionTime ; une origine incertaine reste inconnue.

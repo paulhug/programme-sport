@@ -32,7 +32,7 @@ import com.programmesport.experience.copilot.*
 /** Le monde de soi calculé par l'hôte (hors fil principal) et l'exécuteur des actions préparées. */
 internal val LocalSelfWorld = compositionLocalOf<SelfWorld?> { null }
 internal val LocalAskAct = staticCompositionLocalOf<((AskAction) -> Unit)?> { null }
-/** IA-5 : la phrase d'ouverture rédigée par l'IA en ligne à partir des faits du moteur ; null = le moteur seul. */
+/** IA-5 : la phrase d'ouverture rédigée par l'IA à partir des faits du moteur ; null = le moteur seul. */
 /** IA-5 : la météo du jour, avec l'accord de la personne. */
 internal data class DayWeatherUi(val consent: Boolean, val lineFr: String? = null, val cautionFr: String? = null, val noteFr: String? = null)
 internal class DayWeatherHost(val state: kotlinx.coroutines.flow.StateFlow<DayWeatherUi>, val enable: () -> Unit, val disable: () -> Unit, val refresh: () -> Unit)
@@ -193,7 +193,7 @@ private fun NatureGlyph(n: BriefNature, motion: Boolean) {
 
 /** Les faits du brief que l'IA en ligne peut redire (titres et détails déjà composés par le moteur). */
 internal object MorningBriefFacts {
-    const val NARRATED_FR = "Phrase d'ouverture rédigée par l'IA en ligne à partir des lignes ci-dessous ; lignes et chiffres viennent de l'application."
+    const val NARRATED_FR = "Phrase d'ouverture rédigée par l'IA à partir des lignes ci-dessous ; lignes et chiffres viennent de l'application."
     fun of(brief: BriefScene, weatherFr: String? = null): List<String> =
         brief.items.map { "${it.nature.labelFr} : ${it.titleFr} · ${it.detailFr}" } + listOfNotNull(brief.lastFactFr?.let { "Dernier fait : $it" }, weatherFr)
 }

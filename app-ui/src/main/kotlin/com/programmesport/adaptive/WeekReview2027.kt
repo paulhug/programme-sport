@@ -259,7 +259,7 @@ private fun weekLoad(load: PrescribedLoad): String {
     }
 }
 
-/** IA-6 — le récit de la semaine, rédigé par l'IA en ligne à partir des lectures du moteur ; rien sans elle. */
+/** IA-6 — le récit de la semaine, rédigé par l'IA à partir des lectures du moteur ; rien sans elle. */
 @Composable private fun WeekStory(report: SundayChapterReport) {
     val facts = remember(report) {
         (report.week.readings.map { it.proseFr } + report.learned.map { it.proseFr }).filter { it.isNotBlank() }.take(10)
