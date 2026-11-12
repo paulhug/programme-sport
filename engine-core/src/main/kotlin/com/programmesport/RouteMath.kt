@@ -54,12 +54,12 @@ object RouteMath {
                         "Durée souhaitée : 1 à ${maxTargetDurationSeconds(request.travel) / 60} minutes"
                     }
                     require(pace != null) {
-                        "Une durée nécessite votre allure ou votre vitesse prévue"
+                        "Une durée demande ton allure ou ta vitesse prévue"
                     }
                     request.durationSeconds!!.toDouble() / pace!! * 1000
                 }
         require(target.isFinite() && target in 500.0..maxTargetDistanceM(request.travel)) {
-            "Choisissez une boucle de 0,5 à ${number(maxTargetDistanceM(request.travel) / 1000)} km ${if (request.travel == TravelMode.BIKE) "à vélo" else "à pied"}"
+            "Choisis une boucle de 0,5 à ${number(maxTargetDistanceM(request.travel) / 1000)} km ${if (request.travel == TravelMode.BIKE) "à vélo" else "à pied"}"
         }
         require(request.desiredAscentM?.let { it.isFinite() && it in 0.0..5000.0 } != false)
         return target

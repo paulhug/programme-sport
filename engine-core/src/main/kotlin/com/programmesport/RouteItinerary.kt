@@ -7,7 +7,7 @@ object RouteItinerary {
     fun points(request:RouteRequest):List<GeoPoint> {
         require(request.origin.valid()) { "Départ invalide" }
         require(request.venue==null) { "Le terrain d’entraînement possède son propre accès" }
-        require(request.shape!=RouteShape.GENERATED_LOOP) { "Choisissez un parcours par étapes" }
+        require(request.shape!=RouteShape.GENERATED_LOOP) { "Choisis un parcours par étapes" }
         val stops=request.waypoints
         require(stops.size in 1..16 && stops.all { it.id.isNotBlank() && it.id.length<=100 && it.label.length<=240 && it.point.valid() } && stops.map { it.id }.distinct().size==stops.size) {
             "Ajoutez une destination et au maximum seize étapes valides"
