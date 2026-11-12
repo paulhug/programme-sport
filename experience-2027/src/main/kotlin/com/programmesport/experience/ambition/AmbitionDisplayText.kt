@@ -8,6 +8,7 @@ import com.programmesport.experience.actions.ActionView
 object AmbitionDisplayText {
     private val quoted = Regex("«[^»]*»")
     private val capacity = Regex("(?:a\\d+/)?((?:energy|muscle|mechanics|terrain|composition_respiration|skill)\\.[a-z_]+(?::[a-z_]+)?)(?:\\[([^]]*)])?")
+    private val internalRef = Regex("\\s*\\(?\\b(?:D-?\\d{2}|C[0-9]|P[0-9]|CW-\\d+)\\b\\)?")
     private val methodVersion = Regex("\\bd\\d+-(?:[a-z]+-)*(?:c\\d+-)?v\\d+\\b")
     private val words = mapOf(
         "C2" to "la compréhension", "C3" to "tes mesures", "C4" to "la composition du chemin",
@@ -48,9 +49,11 @@ object AmbitionDisplayText {
             }
             label + facets.takeIf { it.isNotEmpty() }?.joinToString(", ", " (", ")").orEmpty()
         }
-        return methodVersion.replace(words.entries.fold(named) { result, (from, to) ->
+        val replaced = methodVersion.replace(words.entries.fold(named) { result, (from, to) ->
             result.replace(Regex("\\b${Regex.escape(from)}\\b"), to)
         }, "méthodes versionnées du catalogue")
+        // V1.1 lot 1 : les références de décisions internes (D35, D-12, P4, C6…) ne s'affichent plus.
+        return internalRef.replace(replaced, "").replace(Regex(" {2,}"), " ").replace(Regex(" ([.,;:)])"), "$1").replace("( ", "(").trim()
     }
 
     fun isAdoptionReceipt(value: String?) = value?.startsWith(AmbitionAdoption.NOTES_PREFIX) == true
