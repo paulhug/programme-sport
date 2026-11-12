@@ -1489,6 +1489,13 @@ fun SportApp(
                     Text(if (ambitionPageReading) "Lecture des faits de ton ambition…" else "Cette ambition ne peut pas être affichée. Aucun fait n'est inventé.")
                 } else screenStates.SaveableStateProvider("ambition:${page.goalId}") {
                 AmbitionDetail2027(page, availableDays = state.settings.weeklyMinutes.orEmpty().filterValues { it > 0 }.keys,
+                    referenceLines = remember(page.goalId, state.activities, state.tests, state.observations) {
+                        state.goals.firstOrNull { it.id == page.goalId }?.let { g ->
+                            val sheet = com.programmesport.programme.ProgramSheet.parse(g.name, java.time.LocalDate.now(), vm.pack.exercises)
+                            com.programmesport.programme.ProgramReferences.read(sheet, state.input(vm.pack), state.tests, System.currentTimeMillis(), state.observations)
+                                .map(com.programmesport.programme.ProgramReferences::lineFr)
+                        }.orEmpty()
+                    },
                     onBack = { ambitionGoalId = null },
                     onRefresh = { ambitionGoalId?.let(vm::readAmbitionPage) },
                     onClarifyConditions = { ambitionController.openGoal(page.goalId); ambitionOpen = true },
