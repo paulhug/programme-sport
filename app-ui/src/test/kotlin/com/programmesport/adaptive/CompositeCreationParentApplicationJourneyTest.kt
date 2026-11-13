@@ -94,7 +94,7 @@ class CompositeCreationParentApplicationJourneyTest {
         tap("ambition-confirm-understanding")
         ready("rectified proposal") { !vm.ambitionAtelier.busy.value && vm.ambitionAtelier.presentation.value.path.canRequestAdoption }
         assertTrue(vm.ambitionAtelier.clarifications.value.questions.size <= 3)
-        compose.onNodeWithTag("creation-program-axis-count").performScrollTo().assertTextContains("6 axes")
+        compose.onNodeWithTag("creation-program-axis-count").performScrollTo().assertTextEquals("6 axes · un seul programme proposé")
         tap("ambition-prepare-adoption")
         ready("new explicit review") { vm.ambitionAtelier.action.value?.phase == ActionPhase.PREPARED }
         assertTrue(vm.state.value.goals.isEmpty())
@@ -180,7 +180,7 @@ class CompositeCreationParentApplicationJourneyTest {
         if (!has("program-goal-edit-${created.goal.id}")) tap("goal-program-${created.parent.id}")
         tap("program-goal-edit-${created.goal.id}")
         compose.onNodeWithText("Unité").assertDoesNotExist()
-        compose.onNodeWithTag("goal-priority-provenance").assertTextContains("héritée")
+        compose.onNodeWithTag("goal-priority-provenance").assertTextEquals("Priorité affichée : 1.5 · héritée du programme")
     }
     @Test fun laterRectificationOneAdoptionOneParentThenDayWeekPreviewAndOneOwnChildEditKeepAllSixAxes() {
         val created = createAndGroup(later = true, pauseParentCommit = true)
@@ -188,7 +188,7 @@ class CompositeCreationParentApplicationJourneyTest {
         openChild(created)
         choose("Priorité", "FAIBLE"); field("Échéance facultative", "21/07/2031")
         compose.activityRule.scenario.recreate()
-        compose.onNodeWithTag("goal-priority-provenance").assertTextContains("choix propre explicite")
+        compose.onNodeWithTag("goal-priority-provenance").assertTextEquals("Priorité affichée : 0.5 · choix propre explicite")
         compose.onNodeWithText("Échéance facultative").performScrollTo().assertTextContains("21/07/2031")
         val before = compose.repositoryFixture { model().repo.currentKinds(kinds) }
         val save = capturedText("Enregistrer les réglages de l’ambition")
