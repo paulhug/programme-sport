@@ -80,6 +80,9 @@ sealed interface TrainingCommand {
 /** Temps restant d'un minuteur en millisecondes ; `null` quand l'origine de l'horloge est inconnue. */
 fun interface TimerReader { fun remainingMillis(t: Timer): Long? }
 
+/** Optional host-supplied keyboard obstruction; production uses the platform IME insets. */
+internal val LocalTrainingKeyboardInsets = compositionLocalOf<WindowInsets?> { null }
+
 /** Outils de séance fournis par l'hôte ; `null` = absent de cette séance. */
 data class TrainingTools(
     val adapt: (() -> Unit)? = null,
@@ -278,19 +281,24 @@ private fun TrainingLiveBody(
     val initialDistanceText = seed?.distanceM?.let(::recordedNumberFr).orEmpty()
     val distanceEntry = rememberSaveable(draftOwner, saver = ownedSetInputSaver(draftOwner, initialDistanceText)) { mutableStateOf(initialDistanceText) }
 
-    // Texte agrandi : l'en-tête et le rail défilent avec la séance ; seule l'action principale reste fixe
-    // (sinon, à 200 % sur 360 dp, ils occupaient tout l'écran et la série n'avait plus de place).
+    // L'en-tête et les commandes rejoignent le défilement quand la place manque ;
+    // les brouillons restent au-dessus de ce choix de layout, avec leurs propriétaires inchangés.
     val large = largeText()
     val top: @Composable () -> Unit = {
         TrainingHeader(scene, elapsedFr?.let(SessionClockWording::humanize), busy, scopedSend, minimize) { toolsOpen = true }
         TrainingRail(scene, selected) { id -> selected = if (selected == id) null else id }
     }
     val admittedStatusSource = statusSource
+    val keyboardInsets = LocalTrainingKeyboardInsets.current ?: WindowInsets.ime
+    val keyboardVisible = keyboardInsets.getBottom(androidx.compose.ui.platform.LocalDensity.current) > 0
+    BoxWithConstraints(Modifier.fillMaxSize().windowInsetsPadding(keyboardInsets.only(WindowInsetsSides.Bottom))) {
+    // A large footer must not remove the input viewport. In compact/IME layouts it is reachable in the same scroll.
+    val scrollActions = large || maxHeight < 480.dp || keyboardVisible
     Column(Modifier.fillMaxSize().testTag("training-live")) {
-        if (!large) top()
+        if (!scrollActions) top()
         Box(Modifier.weight(1f).fillMaxWidth()) {
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-            if (large) top()
+            if (scrollActions) top()
             Column(Modifier.fillMaxWidth().padding(horizontal = Spacing.pageMargin, vertical = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 status?.takeIf { admittedStatusSource == null || admittedStatusSource == renderedSource && sourceCurrent(admittedStatusSource) }?.let {
@@ -347,9 +355,11 @@ private fun TrainingLiveBody(
                 SessionToolsEntry(scene, busy, { toolsOpen = true }) { setFinish(true) }
                 Spacer(Modifier.height(8.dp))
             }
+            if (scrollActions) BottomAction(scene, draft, phraseEntry, confirmFinish, busy, ::setFinish, scopedSend, newId, now)
             }
         }
-        BottomAction(scene, draft, phraseEntry, confirmFinish, busy, ::setFinish, scopedSend, newId, now)
+        if (!scrollActions) BottomAction(scene, draft, phraseEntry, confirmFinish, busy, ::setFinish, scopedSend, newId, now)
+    }
     }
     if (burst.value < 1f) {
         val hero = universe(Universe.TRAINING).hero
@@ -1459,7 +1469,7 @@ private fun ToolRow(label: String, tag: String, enabled: Boolean, onClick: () ->
     }
 }
 
-/** L'action principale du moment, toujours à la même place, sous le pouce. */
+/** L'action principale du moment ; le parent la fixe ou la rend défilable selon la place disponible. */
 @Composable
 private fun BottomAction(scene: LiveScene, draft: SetDraft?, phraseEntry: State<String>, confirmFinish: Boolean, busy: Boolean, setConfirm: (Boolean) -> Unit,
     send: (TrainingCommand) -> Unit, newId: () -> String, now: () -> Long) {
@@ -1500,7 +1510,7 @@ private fun BottomAction(scene: LiveScene, draft: SetDraft?, phraseEntry: State<
                         d.build(newId(), now())?.let { send(TrainingCommand.Validate(it)) }
                     } }, busy, enabled = !blocked,
                         modifier = Modifier.fillMaxWidth().testTag("training-validate")) {
-                        Text("Valider · ${d.summaryFr}", maxLines = if (largeText()) 4 else 2, overflow = TextOverflow.Ellipsis, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                        Text("Valider · ${d.summaryFr}", textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                     }
                 }
                 is Focus.Rest, is Focus.Transition -> {
@@ -1511,7 +1521,7 @@ private fun BottomAction(scene: LiveScene, draft: SetDraft?, phraseEntry: State<
                             next == null -> "Je suis prêt"
                             next.sameStep -> "Je suis prêt · série ${next.ordinal}"
                             else -> "Commencer · ${next.step.nameFr}"
-                        }, maxLines = if (largeText()) 3 else 1, overflow = TextOverflow.Ellipsis, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                        }, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                     }
                 }
                 is Focus.Paused -> if (scene.actions.resume) LiveButton({ send(TrainingCommand.Act(ActionKind.RESUME)) }, busy,

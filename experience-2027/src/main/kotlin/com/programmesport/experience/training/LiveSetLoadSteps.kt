@@ -1,14 +1,19 @@
 package com.programmesport.experience.training
 
 import com.programmesport.Equipment
+import com.programmesport.LoadKind
 
 /** Inventory assistance for a live declaration, never a conversion of its saved convention. */
 object LiveSetLoadSteps {
     fun noticeFr(draft: SetDraft, inventory: List<Equipment>): String? {
         if (!draft.loadAdjustable) return null
         val gear = inventory.singleOrNull { it.id == draft.load.equipment }
-        return if (gear != null && gear.valid() && gear.confirmed && gear.kind == draft.load.kind && gear.tare == draft.load.tare) null
-        else "Les paliers actuels ne décrivent pas un matériel confirmé dans la convention de cette série. Saisis directement la charge réellement utilisée ; aucune conversion n’est faite."
+        if (gear != null && gear.valid() && gear.confirmed && gear.kind == draft.load.kind && gear.tare == draft.load.tare) return null
+        val retainedTare = draft.load.tare
+        return "Les paliers actuels ne décrivent pas un matériel confirmé dans la convention de cette série. Saisis directement la charge réellement utilisée ; aucune conversion n’est faite." +
+            if (draft.load.kind == LoadKind.BAR_TOTAL && retainedTare != null)
+                " Tare conservée pour cette déclaration : ${recordedNumberFr(retainedTare)} kg. Elle n’est pas remplacée par celle du matériel actuel."
+            else ""
     }
 
     fun next(draft: SetDraft, inventory: List<Equipment>, up: Boolean): Double? {
