@@ -1,6 +1,10 @@
 package com.programmesport.adaptive
 
 import android.Manifest
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.Modifier
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.*
 import androidx.compose.ui.test.*
@@ -32,7 +36,9 @@ class OutdoorStartAcknowledgementJourneyTest {
         val opened=mutableListOf<Pair<Int,OutdoorRecordingCommandTarget>>()
         compose.setContent {
             val capturedVersion=version
-            MaterialTheme {OutdoorRecordingPanel(runtime,null,{},onRecordStarted={opened+=capturedVersion to it})}
+            MaterialTheme {Column(Modifier.verticalScroll(rememberScrollState())) {
+                OutdoorRecordingPanel(runtime,null,{},onRecordStarted={opened+=capturedVersion to it})
+            }}
         }
         compose.onNodeWithTag("recording-start").performScrollTo().performClick()
         compose.onNodeWithTag("outing-start-kind-walk").performScrollTo().performClick()
@@ -51,6 +57,7 @@ class OutdoorStartAcknowledgementJourneyTest {
             runtime.sourceStatus(acquisition,OutdoorLocationStatus.STALE,"Signal GPS en attente")
             assertTrue(runtime.interruptFromService("owner",work,"Signal GPS interrompu"))
         }}
+        compose.waitForIdle()
         compose.waitUntil(10_000) {opened.size==1}
         assertEquals(1,opened.single().first)
         assertEquals(ticket,opened.single().second.ticket)
