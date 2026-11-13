@@ -544,8 +544,10 @@ fun SportApp(
             liveReturnRoute = false
             liveSeenId?.let {screenStates.removeState("live-session:$it")}
             liveSeenId = live?.id
-            // A newly imported/replaced session must not interrupt a question about another one.
-            liveOpen = !assistantOpen && trainingRecapId == null && LivePresence.openOnLaunch(live, System.currentTimeMillis())
+            // An admitted older launch may finish while a newer session choice is being reviewed.
+            // Its own onSaved callback already owns explicit resume; automatic presence must not replace that review.
+            liveOpen = !assistantOpen && trainingRecapId == null && vm.sessionSwitchRetention.visibleOwnerState.value == null &&
+                LivePresence.openOnLaunch(live, System.currentTimeMillis())
         }
     }
     LaunchedEffect(state.loaded, state.live?.id, openLiveRequest) {

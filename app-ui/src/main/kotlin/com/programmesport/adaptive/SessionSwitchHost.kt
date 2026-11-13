@@ -23,6 +23,8 @@ import java.time.ZoneId
  * cycle de vie local reste celui d'avant.
  */
 internal class SessionSwitchRetention {
+    // Presence belongs to the mounted review, not to its retained choice or an admitted write.
+    val visibleOwnerState = mutableStateOf<Any?>(null)
     var revision = 0L
         private set
     val choiceState = mutableStateOf(SwitchChoice())
@@ -72,7 +74,13 @@ internal fun SessionSwitchSheetContent(
     val holder = retention ?: remember { SessionSwitchRetention() }
     val gestureCurrent = trainingGestureCurrent()
     val attached = remember(holder) { booleanArrayOf(true) }
-    DisposableEffect(attached) { onDispose { attached[0] = false } }
+    DisposableEffect(attached) {
+        holder.visibleOwnerState.value = attached
+        onDispose {
+            attached[0] = false
+            if(holder.visibleOwnerState.value===attached)holder.visibleOwnerState.value=null
+        }
+    }
     val latestFacts by rememberUpdatedState(facts)
     val latestEpoch by rememberUpdatedState(sourceEpoch)
     val latestPack by rememberUpdatedState(pack)
