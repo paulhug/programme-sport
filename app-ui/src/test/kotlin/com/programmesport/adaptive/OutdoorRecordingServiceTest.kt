@@ -62,6 +62,8 @@ class OutdoorRecordingServiceTest {
             shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(10))
             emit(45.0001);pump {app.outdoorRecording.state.value.samples==2}
             val precise=gps.getLocationUpdateListeners(LocationManager.GPS_PROVIDER).single()
+            // Keep the last provider cache strictly before the replacement acquisition epoch.
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(1))
             shadowOf(app).denyPermissions(Manifest.permission.ACCESS_FINE_LOCATION)
             val retired=Location("gps").apply {latitude=46.0;longitude=7.0;accuracy=3f;time=app.recordingNow().toEpochMilli();elapsedRealtimeNanos=SystemClock.elapsedRealtimeNanos()}
             precise.onLocationChanged(retired)

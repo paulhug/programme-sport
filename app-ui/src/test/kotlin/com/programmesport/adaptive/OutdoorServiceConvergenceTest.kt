@@ -83,7 +83,12 @@ class OutdoorServiceConvergenceTest {
         latitude=lat;longitude=6.0;accuracy=4f
         time=app.recordingNow().toEpochMilli();elapsedRealtimeNanos=SystemClock.elapsedRealtimeNanos()
     }
-    private fun listener()=gps().getLocationUpdateListeners(LocationManager.GPS_PROVIDER).single()
+    private lateinit var ownerService: OutdoorRecordingService
+    // getCurrentLocation adds a temporary Android listener beside the service's continuous callback.
+    private fun continuousListeners() = gps().getLocationUpdateListeners(LocationManager.GPS_PROVIDER).filter {
+        it === ownerService.javaClass.getDeclaredField("listener").apply { isAccessible=true }.get(ownerService)
+    }
+    private fun listener()=continuousListeners().single()
     private fun owner(service:OutdoorRecordingService)=service.javaClass.getDeclaredField("serviceOwner").apply{isAccessible=true}.get(service) as String
     private fun acquisition(service:OutdoorRecordingService)=service.javaClass.getDeclaredField("activeAcquisition").apply{isAccessible=true}.get(service) as OutdoorRecordingAcquisition
     /** Inject at the real actor boundary; no fake catch/failClosed implementation and no production test hook. */
@@ -94,10 +99,10 @@ class OutdoorServiceConvergenceTest {
 
     @Test fun appendFailureCannotLeakItsUncommittedPointThroughAProviderRestartOrAReopenedAndNewOuting()=runBlocking {
         permission()
-        val controller=Robolectric.buildService(OutdoorRecordingService::class.java).create();val service=controller.get()
+        val controller=Robolectric.buildService(OutdoorRecordingService::class.java).create();val service=controller.get();ownerService=service
         try {
             service.onStartCommand(command(OutdoorRecordingService.START),0,1)
-            pump("first acquisition"){gps().getLocationUpdateListeners(LocationManager.GPS_PROVIDER).size==1}
+            pump("first acquisition"){continuousListeners().size==1}
             val old=listener();val oldId=runtime.state.value.metadata!!.id;val ticket=runtime.commandTicket()!!
             val oldToken=acquisition(service);val serviceOwner=owner(service)
             old.onLocationChanged(fix(45.0));pump("first committed sample"){runtime.state.value.samples==1}
@@ -131,7 +136,7 @@ class OutdoorServiceConvergenceTest {
             service.onStartCommand(command(OutdoorRecordingService.START),0,2)
             pump("the same actor handles the next explicit start after failure") {
                 runtime.state.value.phase==OutdoorRecordingPhase.RECORDING && runtime.state.value.metadata?.id!=oldId &&
-                    gps().getLocationUpdateListeners(LocationManager.GPS_PROVIDER).size==1
+                    continuousListeners().size==1
             }
             val current=listener();val newId=runtime.state.value.metadata!!.id;val newToken=acquisition(service)
             current.onLocationChanged(fix(45.1));pump("only the new producer commits"){runtime.state.value.samples==1}
@@ -157,11 +162,11 @@ class OutdoorServiceConvergenceTest {
 
     @Test fun aNewResumeForegroundReceiptSurvivesTheEarlierActorsFailureAndActualDestructionStillInterruptsTheCurrentProducer() {
         permission()
-        val controller=Robolectric.buildService(OutdoorRecordingService::class.java).create();val service=controller.get()
+        val controller=Robolectric.buildService(OutdoorRecordingService::class.java).create();val service=controller.get();ownerService=service
         val release=CompletableDeferred<Unit>();var destroyed=false
         try {
             service.onStartCommand(command(OutdoorRecordingService.START),0,1)
-            pump("first acquisition"){gps().getLocationUpdateListeners(LocationManager.GPS_PROVIDER).size==1}
+            pump("first acquisition"){continuousListeners().size==1}
             val old=listener();val token=acquisition(service);val id=runtime.state.value.metadata!!.id
             val entered=AtomicBoolean(false)
             enqueue(service,OutdoorRecordingWorkScope(token.ticket,id,token)) {
@@ -172,7 +177,7 @@ class OutdoorServiceConvergenceTest {
             release.complete(Unit)
             pump("new resume has a new acquisition and the actor did not die") {
                 runtime.state.value.phase==OutdoorRecordingPhase.RECORDING &&
-                    gps().getLocationUpdateListeners(LocationManager.GPS_PROVIDER).let {it.size==1 && it.single()!==old}
+                    continuousListeners().let {it.size==1 && it.single()!==old}
             }
             assertFalse("Old cleanup must not remove the newer foreground receipt",shadowOf(service).isForegroundStopped)
             val current=listener();current.onLocationChanged(fix(45.0))
@@ -199,7 +204,7 @@ class OutdoorServiceConvergenceTest {
         }
         val original=app.journal.raw(id)
         assertEquals(OutdoorRecordingPhase.EMPTY,runtime.state.value.phase)
-        val controller=Robolectric.buildService(OutdoorRecordingService::class.java).create();val service=controller.get()
+        val controller=Robolectric.buildService(OutdoorRecordingService::class.java).create();val service=controller.get();ownerService=service
         try {
             service.onStartCommand(command(OutdoorRecordingService.START),0,1)
             pump("cold unfinished journal is surfaced without another recording") {runtime.state.value.phase==OutdoorRecordingPhase.INTERRUPTED}
@@ -209,7 +214,7 @@ class OutdoorServiceConvergenceTest {
             assertEquals(original,app.journal.raw(id));assertEquals(OutdoorRecordingPhase.INTERRUPTED,runtime.state.value.phase)
             shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(2))
             service.onStartCommand(command(OutdoorRecordingService.RESUME),0,3)
-            pump("explicit current receipt restores the same canonical recording"){runtime.state.value.phase==OutdoorRecordingPhase.RECORDING && gps().getLocationUpdateListeners(LocationManager.GPS_PROVIDER).size==1}
+            pump("explicit current receipt restores the same canonical recording"){runtime.state.value.phase==OutdoorRecordingPhase.RECORDING && continuousListeners().size==1}
             val before=runtime.state.value.report!!.distanceM;val resumed=listener()
             val cached=fix(46.0).apply {elapsedRealtimeNanos-=1_000_000_000L;time-=1_000}
             resumed.onLocationChanged(cached)

@@ -44,10 +44,14 @@ class OutdoorProviderContinuityJourneyTest {
         gps.setProviderEnabled(LocationManager.NETWORK_PROVIDER,false)
         val controller=Robolectric.buildService(OutdoorRecordingService::class.java).create();val service=controller.get()
         val runtime=app.outdoorRecording
+        // The single-shot current-location request has a separate temporary Android listener.
+        fun continuousListeners() = gps.getLocationUpdateListeners(LocationManager.GPS_PROVIDER).filter {
+            it === service.javaClass.getDeclaredField("listener").apply { isAccessible=true }.get(service)
+        }
         try {
             service.onStartCommand(command(OutdoorRecordingService.START),0,1)
-            pump("the real provider is registered"){gps.getLocationUpdateListeners(LocationManager.GPS_PROVIDER).size==1}
-            val old=gps.getLocationUpdateListeners(LocationManager.GPS_PROVIDER).single()
+            pump("the real provider is registered"){continuousListeners().size==1}
+            val old=continuousListeners().single()
             old.onLocationChanged(fix(45.0));pump("first real callback committed"){runtime.state.value.samples==1}
             shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(10))
             old.onLocationChanged(fix(45.0001));pump("second real callback committed"){runtime.state.value.samples==2}
@@ -58,8 +62,8 @@ class OutdoorProviderContinuityJourneyTest {
             shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(3))
             gps.setProviderEnabled(LocationManager.GPS_PROVIDER,true)
             shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(1))
-            pump("a distinct producer is registered"){gps.getLocationUpdateListeners(LocationManager.GPS_PROVIDER).let {it.size==1 && it.single()!==old}}
-            val next=gps.getLocationUpdateListeners(LocationManager.GPS_PROVIDER).single()
+            pump("a distinct producer is registered"){continuousListeners().let {it.size==1 && it.single()!==old}}
+            val next=continuousListeners().single()
             old.onLocationChanged(fix(46.0))
             next.onLocationChanged(fix(45.0005));pump("new source anchors its first position"){runtime.state.value.samples==3}
             assertEquals(before.distanceM,runtime.state.value.report!!.distanceM,0.0)
@@ -78,10 +82,10 @@ class OutdoorProviderContinuityJourneyTest {
             assertEquals(4,runtime.store.loadRecording(id)!!.samples.size)
             shadowOf(app).grantPermissions(Manifest.permission.ACCESS_FINE_LOCATION,Manifest.permission.ACCESS_COARSE_LOCATION)
             service.onStartCommand(command(OutdoorRecordingService.START),0,2)
-            pump("same service owns a new explicit outing"){runtime.state.value.metadata?.id!=id && runtime.state.value.phase==OutdoorRecordingPhase.RECORDING && gps.getLocationUpdateListeners(LocationManager.GPS_PROVIDER).size==1}
+            pump("same service owns a new explicit outing"){runtime.state.value.metadata?.id!=id && runtime.state.value.phase==OutdoorRecordingPhase.RECORDING && continuousListeners().size==1}
             val newId=runtime.state.value.metadata!!.id
             old.onProviderDisabled(LocationManager.GPS_PROVIDER);next.onLocationChanged(fix(47.0))
-            val current=gps.getLocationUpdateListeners(LocationManager.GPS_PROVIDER).single()
+            val current=continuousListeners().single()
             current.onLocationChanged(fix(45.1));pump("only new producer commits"){runtime.state.value.samples==1}
             assertEquals(newId,runtime.state.value.metadata!!.id)
             assertEquals(45.1,runtime.position.value.fix!!.point.lat,0.0)
