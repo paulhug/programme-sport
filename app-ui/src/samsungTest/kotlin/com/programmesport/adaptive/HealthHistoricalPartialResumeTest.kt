@@ -116,7 +116,11 @@ class HealthHistoricalPartialResumeTest {
             assertFalse(facts.readingNow);assertNotEquals(SyncResultState.CURRENT,rendered.state)
             selected.forEach {type->
                 val row=requireNotNull(facts.result).families.single {it.key=="health_connect:$type"}
-                assertTrue(row.hasData==true);assertFalse(row.complete);assertTrue(row.authorized==true)
+                assertEquals("$type verified synthetic totals: $row",true,row.hasData)
+                assertFalse("$type must remain incomplete: $row",row.complete)
+                // The compact category snapshot only carries Steps permission; an imported
+                // aggregate for another family cannot invent its current authorization.
+                assertEquals("$type existing permission: $row",if(type=="StepsRecord")true else null,row.authorized)
                 assertTrue(row.reasonFr.orEmpty().contains("Totaux journaliers vérifiés du $floor"))
                 assertTrue(row.reasonFr.orEmpty().contains("historique étendu non autorisé"))
             }
