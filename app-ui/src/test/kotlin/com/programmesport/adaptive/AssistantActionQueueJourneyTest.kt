@@ -233,7 +233,7 @@ class AssistantActionQueueJourneyTest {
     @Test fun externalRealizationAfterFirstReceiptStopsTheRemainingMoveWithoutCreatingItsChildTurn() {
         val f = fixture()
         confirmRest(f)
-        val realized = f.original.copy(state = ActivityState.DONE)
+        val realized = f.original.copy(state = ActivityState.COMPLETED)
         compose.repositoryFixture { f.vm.repo.put("activity", realized.id, Codec.json.encodeToString(realized), realized.at) }
         compose.awaitOrDump("changed canonical source stops remaining move") {
             compose.onAllNodesWithTag("assistant-queue-prepare").fetchSemanticsNodes().isEmpty()

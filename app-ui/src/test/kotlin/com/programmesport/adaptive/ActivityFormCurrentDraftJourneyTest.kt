@@ -22,7 +22,7 @@ class ActivityFormCurrentDraftJourneyTest {
     @get:Rule val compose = createComposeRule()
     @Test fun anAlreadyRenderedSaveRechecksAFieldEventBeforeTheNextFrame() {
         val original = Activity("activity", "strength", Instant.parse("2026-03-08T11:30:00.123Z").toEpochMilli(),
-            "UTC", duration = 600, sources = listOf(Source(Origin.IMPORTED, "SYNTHETIC source")))
+            "UTC", duration = 600, sources = listOf(Source(Origin.IMPORTED, "SYNTHETIC source", at = Instant.parse("2026-03-08T11:30:00.123Z").toEpochMilli())))
         var saved: Activity? = null
         compose.setContent { MaterialTheme { ActivityForm(original, listOf(original), {}) { saved = it } } }
         compose.onNodeWithText("Note · facultatif").performScrollTo().performTextReplacement("SYNTHETIC note")

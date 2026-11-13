@@ -10,7 +10,7 @@ import org.junit.Test
 class HealthAutoArchiveTransportTest {
     private val from=Instant.parse("2026-10-01T00:00:00Z")
     private val until=from.plusSeconds(86400)
-    private val cursor=ArchiveCursor("hc.synthetic","synthetic")
+    private val cursor=ArchiveCursor("hc.synthetic","synthetic",token=null)
     private class Source(private val response:()->Unit):HealthConnectArchiveTransport {
         var calls=0
         private fun answer() {calls++;response()}

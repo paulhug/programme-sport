@@ -88,7 +88,7 @@ class JournalFormAtomicRepositoryTest {
         assertEquals(before.filter { it.kind == "activity" }, repo.current().filter { it.kind == "activity" })
     }
     @Test fun painPausesTheRealSessionButUndoNeverResumesItAndALateGuardFailureRollsEverythingBack() = test { repo ->
-        val plan = Plan("plan", "SYNTHETIC séance", "strength", listOf(Step("main", "pushup", Block.MAIN, 1, reps = 5)))
+        val plan = Plan("plan", "SYNTHETIC séance", "strength", listOf(Step("main", "pushup", Block.MAIN, 1, reps = 5, rest = 60, instruction = "SYNTHETIC instruction", purpose = "SYNTHETIC purpose")))
         val session = SessionReducer.start("session", plan, at)
         repo.put("session", session.id, Codec.json.encodeToString(session), session.started)
         val before = repo.current()

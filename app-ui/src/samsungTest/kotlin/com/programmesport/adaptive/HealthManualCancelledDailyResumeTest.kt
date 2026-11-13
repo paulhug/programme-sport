@@ -62,7 +62,7 @@ class HealthManualCancelledDailyResumeTest {
                 }.toList()
             }
         }
-        fun machine()=HealthConnectDurableImport(db.data,transport,{HealthManualAccess.AVAILABLE},
+        fun machine():HealthConnectDurableImport=HealthConnectDurableImport(db.data,transport,{HealthManualAccess.AVAILABLE},
             {token,step,wait->queue.addLast(Work(token,step,wait));Unit},{now})
         suspend fun start(selection:HealthConnectImportChoice=choice)=machine().startManual(selection)
         suspend fun next() {val work=queue.removeFirst();now=now.plusMillis(work.wait);machine().execute(work.token,work.step)}

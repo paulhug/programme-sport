@@ -6,6 +6,7 @@ import androidx.compose.runtime.saveable.LocalSaveableStateRegistry
 import androidx.compose.runtime.saveable.SaveableStateRegistry
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.*
+import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.test.core.app.ApplicationProvider
 import com.programmesport.*
 import kotlinx.coroutines.*
