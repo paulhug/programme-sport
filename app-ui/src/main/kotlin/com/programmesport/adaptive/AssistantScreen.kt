@@ -773,16 +773,29 @@ private fun AssistantScreenWithSwitch(
                 // The receipt reserves space above input, inside the existing IME boundary.
                 receipt()
                 entityClarification?.let { (question,owner) ->
+                    val choiceLabels=remember(question,state.entries) {
+                        if(question.heads!=AssistantActionSequences.heads(state.entries))question.options.map {null}
+                        else {
+                            val world=assistantWorld(state,vm.pack,System.currentTimeMillis())
+                            question.options.map {AssistantEntityChoicePresentation.read(it,world,sourceCurrent=true)}
+                        }
+                    }
                     Surface(tonalElevation=2.dp,modifier=Modifier.fillMaxWidth().testTag("assistant-entity-clarification")) {
                         Column(Modifier.heightIn(max=220.dp).verticalScroll(rememberScrollState()).padding(12.dp)) {
                             Text("Quelle cible pour cette demande ?",style=MaterialTheme.typography.titleSmall)
                             Text(question.continuation.original)
                             Text("À préciser : ${question.request.clause}",modifier=Modifier.testTag("assistant-entity-clause"))
                             Text("Choisis un numéro ou un nom exact. La demande sera relue ; chaque action gardera sa confirmation.")
-                            question.options.forEachIndexed {index,option->
-                                TextButton(enabled=entityChoosing==null && !generating,
+                            question.options.forEachIndexed {index,_->
+                                val label=choiceLabels[index]
+                                TextButton(enabled=label!=null && entityChoosing==null && !generating,
                                     onClick=AssistantPanelCallbacks(question,{entityClarification?.first},{owner==clarificationOwner() && currentInput()}).action {send("${index+1}")},
-                                    modifier=Modifier.testTag("assistant-entity-choice-${index+1}")) {Text("${index+1}. ${option.name} · ${option.id}")}
+                                    modifier=Modifier.fillMaxWidth().heightIn(min=48.dp).testTag("assistant-entity-choice-${index+1}")) {
+                                    Column(Modifier.fillMaxWidth(),horizontalAlignment=Alignment.Start) {
+                                        Text("${index+1}. ${label?.titleFr ?: "Cible à relire"}")
+                                        label?.let {Text(it.detailFr,style=MaterialTheme.typography.bodySmall)}
+                                    }
+                                }
                             }
                             TextButton(onClick=AssistantPanelCallbacks(question,{entityClarification?.first},{owner==clarificationOwner() && currentInput()}).action {entityClarification=null},modifier=Modifier.testTag("assistant-entity-choice-cancel")) {Text("Annuler la reprise")}
                         }
