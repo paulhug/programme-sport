@@ -147,6 +147,15 @@ class AssistantOutdoorLanguageTest {
         assertNull(AssistantStructuredActions.resolve(JsonObject(arguments + ("waypoints" to JsonArray(emptyList()))), text, world(), null))
     }
 
+    @Test fun aRefusedEndpointRequestCannotBeRelabelledAsALoop() {
+        val text="Prépare un trajet de 8 km depuis Paris vers Lyon"
+        val args=buildJsonObject {
+            put("operation","prepare_route");put("quote",text);put("distance_km",8);put("place","Paris vers Lyon")
+        }
+        assertNull(AssistantStructuredActions.resolve(args,text,world(),null))
+        assertNull(AssistantOutdoorRequests.resolve(text)?.intent)
+    }
+
     @Test fun orderedPlacesNeverHideASeparateCommandOrCondition() {
         val base="Prépare un trajet depuis Dijon vers Quetigny via Longvic"
         val plain="$base puis Sennecey-lès-Dijon à pied"

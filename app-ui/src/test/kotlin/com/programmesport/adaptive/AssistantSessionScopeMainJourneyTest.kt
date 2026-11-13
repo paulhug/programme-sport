@@ -19,7 +19,7 @@ class AssistantSessionScopeMainJourneyTest {
     @get:Rule val compose=createAndroidComposeRule<MainActivity>()
     private fun has(tag:String)=compose.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty()
     private fun ready(label:String,test:()->Boolean)=compose.awaitOrDump(label,30000,test)
-    private fun tap(tag:String) {ready(tag){has(tag)};val node=compose.onNodeWithTag(tag);runCatching {node.performScrollTo()};node.performClick()}
+    private fun tap(tag:String) {ready(tag){has(tag)};val node=compose.onNodeWithTag(tag);runCatching {node.performScrollTo()};node.assertIsDisplayed().assertIsEnabled().performClick()}
     private fun fixture():Pair<AppModel,Session> {
         val vm=ViewModelProvider(compose.activity)[AppModel::class.java]
         val plan=vm.pack.templates.first {it.id=="foundation"};val target=plan.steps.first {it.block==Block.MAIN}

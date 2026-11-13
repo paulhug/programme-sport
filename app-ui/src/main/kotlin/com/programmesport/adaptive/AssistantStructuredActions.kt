@@ -127,6 +127,11 @@ internal object AssistantStructuredActions {
             }
             "prepare_itinerary", "prepare_route" -> {
                 val resolved = AssistantOutdoorRequests.resolve(original) ?: return null
+                // Classify endpoints only after removing declared pace/travel words. Even a
+                // refused itinerary must not be relabelled as a loop by the model.
+                val words = AssistantOutdoorLanguage.parse(original, AssistantItineraries.travel(original))
+                val endpointRequest = AssistantItineraries.candidate(words.remaining)
+                if (operation == "prepare_route" && endpointRequest || operation == "prepare_itinerary" && !endpointRequest) return null
                 val intent = resolved.intent ?: return resolved
                 val itinerary = (intent as? AssistantExecutableIntent.Itinerary)?.request
                 val loop = intent as? AssistantExecutableIntent.Outdoor

@@ -33,8 +33,18 @@ class SimulationWeeklyBudgetMainJourneyTest {
             vm.repo.put("goal",deleted.id,Codec.json.encodeToString(deleted))
             vm.repo.deleteGoal(deleted.id)
         }
+        compose.awaitOrDump("canonical budget source loaded",30000) {vm.state.value.loaded && vm.state.value.settings==before}
+        if(compose.onAllNodesWithTag("creation-welcome").fetchSemanticsNodes().isNotEmpty()) {
+            tap("creation-welcome-later")
+            compose.awaitOrDump("welcome closed",30000) {compose.onAllNodesWithTag("creation-welcome").fetchSemanticsNodes().isEmpty()}
+        }
+        tap("nav-today");tap("open-week-review");tap("week-review-section-2")
+        compose.onNodeWithText("Examiner le planning et les disponibilités").performScrollTo().assertIsDisplayed().performClick()
+        compose.awaitOrDump("real planning source subscribed",30000) {
+            compose.onAllNodesWithTag("simulation-open").fetchSemanticsNodes().isNotEmpty() && vm.sportState.value!=null
+        }
         compose.runOnIdle {vm.simulateTrajectory(listOf(hypothesis),14)}
-        compose.awaitOrDump("budget comparison ready",30000) {vm.trajectoryState.value.reading!=null && vm.sportState.value!=null}
+        compose.awaitOrDump("budget comparison ready",30000) {vm.trajectoryState.value.reading!=null}
         return vm
     }
     private fun tap(tag:String) {
@@ -43,9 +53,8 @@ class SimulationWeeklyBudgetMainJourneyTest {
     }
     @Test fun exactBudgetWithDeletedSourceNeedsConfirmationAndUndoPreservesAnotherGoal() {
         val vm=setup()
-        val reading=requireNotNull(vm.trajectoryState.value.reading)
         val initial=compose.repositoryFixture {vm.repo.sportSnapshot(vm.pack).entries}
-        compose.runOnIdle {vm.prepareSimulationWeeklyBudget(reading,hypothesis.id)}
+        tap("simulation-review-budget")
         compose.awaitOrDump("budget prepared",30000) {vm.actionDraft.value!=null}
         assertEquals("modify_weekly_budget",vm.actionDraft.value!!.capability)
         assertEquals(initial,compose.repositoryFixture {vm.repo.sportSnapshot(vm.pack).entries})
