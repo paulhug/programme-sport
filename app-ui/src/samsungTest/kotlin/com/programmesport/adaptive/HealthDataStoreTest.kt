@@ -31,8 +31,8 @@ internal class SyntheticHealthDatabase(private val name:String="h-${databaseIds.
             override fun onUpgrade(db: SupportSQLiteDatabase,a: Int,b: Int)=error("TEST-NO-UPGRADE")
         }).build())
     var helper=create();private set
-    val data get()=HealthDataStore(helper.writableDatabase)
-    fun reopen() { helper.close();helper=create() }
+    var data=HealthDataStore(helper.writableDatabase);private set
+    fun reopen() { helper.close();helper=create();data=HealthDataStore(helper.writableDatabase) }
 }
 internal object EpisodeFixtures {
     val t=Instant.parse("2026-10-01T00:00:00Z")

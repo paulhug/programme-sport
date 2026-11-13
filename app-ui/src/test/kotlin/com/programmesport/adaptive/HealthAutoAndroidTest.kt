@@ -13,6 +13,9 @@ import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.first
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.jsonObject
 import org.junit.Assert.*
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -323,6 +326,21 @@ class HealthAutoAndroidTest {
         assertTrue(
             WorkManager.getInstance(context).getWorkInfosByTag(HealthAutoWork.TAG).get().isEmpty()
         )
+        resetPreferences()
+    }
+
+    @Test
+    fun anIncompletePersistedConsentCannotAcquireMissingCategoriesOrScheduleDefaults() {
+        resetPreferences()
+        val complete = Codec.json.parseToJsonElement(Codec.json.encodeToString(enabled())).jsonObject
+        val prefs = context.getSharedPreferences("health-auto-v1", Context.MODE_PRIVATE)
+        for (field in listOf("enabled", "background", "categories", "days", "windows")) {
+            val partial = JsonObject(complete + ("config" to JsonObject(complete.getValue("config").jsonObject - field)))
+            prefs.edit().putString("state", partial.toString()).commit()
+            assertFalse(field, HealthAutoPreferences(context).load().config.enabled)
+        }
+        prefs.edit().putString("state", complete.toString()).commit()
+        assertEquals(enabled(), HealthAutoPreferences(context).load())
         resetPreferences()
     }
 

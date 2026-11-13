@@ -700,7 +700,7 @@ class HealthManualDurableImportTest {
             val before=requireNotNull(f.db.data.setting(HealthConnectDurableImport.SETTING))
             var reached=false
             val error=runCatching {
-                HealthConnectDataImport(f.db.data,f.transport).begin(f.choice,deferReservation=true,
+                HealthConnectDataImport(f.db.data,f.transport).begin(HealthConnectDurableImport.latestManual(f.db.data)!!.choice,deferReservation=true,
                     expectedManualTicket=before,checkActive={
                         val pending=f.db.data.pendingRuns()
                         val owner=Json.parseToJsonElement(requireNotNull(f.db.data.setting(HealthConnectDurableImport.SETTING))).jsonObject
@@ -726,7 +726,7 @@ class HealthManualDurableImportTest {
         Fixture().use {f->
             val token=f.machine().startManual(f.choice)
             val expected=requireNotNull(f.db.data.setting(HealthConnectDurableImport.SETTING))
-            val created=HealthConnectDataImport(f.db.data,f.transport).begin(f.choice,deferReservation=true,expectedManualTicket=expected)
+            val created=HealthConnectDataImport(f.db.data,f.transport).begin(HealthConnectDurableImport.latestManual(f.db.data)!!.choice,deferReservation=true,expectedManualTicket=expected)
             assertEquals(created.id,HealthConnectDurableImport.latestManual(f.db.data)!!.runId)
             f.machine().cancelManual()
             assertEquals(HealthManualImportPhase.CANCELLED,f.phase())
