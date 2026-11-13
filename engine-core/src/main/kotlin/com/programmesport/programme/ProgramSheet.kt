@@ -91,7 +91,7 @@ object ProgramSheet {
                     if (kgs.isNotEmpty()) goals += weight(kgs.first(), kgs.drop(1), weeks)
                     else goals += Goal(Kind.BODY_WEIGHT, "Poids", unit = "kg")
                 }
-                if (Regex("""developpe\w* couch|\bbench\b|souleve\w* de terre|deadlift|\bsquat\b|developpe\w* militaire""").containsMatchIn(c)) {
+                if (Regex("""developpe\w* couch|\bbench\b|souleve\w* de terre|deadlift|\bsquat\b|developpe\w* militaire|strict press|overhead press|rowing\s+(?:a\s+la\s+)?barre|tirage\s+(?:a\s+la\s+)?barre""").containsMatchIn(c)) {
                     val (exercise, label) = when {
                         "couch" in c || "bench" in c -> {
                             // The catalogue variant supplies identity only, never a load or level.
@@ -105,7 +105,8 @@ object ProgramSheet {
                             else "bench" to "Développé couché"
                         }
                         "terre" in c || "deadlift" in c -> "deadlift" to "Soulevé de terre"
-                        "militaire" in c -> "strict_press" to "Développé militaire"
+                        "militaire" in c || "strict press" in c || "overhead press" in c -> "strict_press" to "Développé militaire"
+                        "rowing" in c || "tirage" in c -> "bar_row" to "Rowing barre"
                         else -> "back_squat" to "Squat"
                     }
                     goals += lift(exercise, label, c, weeks)
@@ -117,7 +118,7 @@ object ProgramSheet {
                         else -> "dips" to "Dips"
                     }
                     val target = Regex("""(\d{1,3})\s*(?:tractions?|pompes?|dips)""").find(c)?.groupValues?.get(1)?.let(::num)
-                    val current = Regex("""(?:actuellement|actuel|aujourd'hui|en ce moment|j'en (?:suis|fais)|je suis)\D{0,20}(\d{1,3})(?!\d|[.,:]\d|\s*(?:kg|kilos?|km|m\b|min|s\b|sec|h\b|/))""")
+                    val current = Regex("""(?:actuellement|actuel|aujourd'hui|en ce moment|j'en (?:suis|fais)|je suis|depart(?:\s+a)?|de base)\D{0,20}(\d{1,3})(?!\d|[.,:]\d|\s*(?:kg|kilos?|km|m\b|min|s\b|sec|h\b|/))""")
                         .find(c)?.groupValues?.get(1)?.let(::num)
                     // « tractions : actuellement 3, objectif 15 » : la cible est l'autre nombre.
                     val anyTarget = target ?: Regex("""(?<![\d.,:])(\d{1,3})(?![\d.,:]|\s*(?:kg|km|min|s\b|/))""").findAll(c)
@@ -165,7 +166,7 @@ object ProgramSheet {
     /** A coordination between named exercises starts a new goal, not a shared numeric context. */
     private fun splitComposed(clause: String, catalog: List<com.programmesport.Exercise>): List<String> {
         fun exercise(text: String): Boolean = CatalogMatch.find(text,catalog) != null ||
-            Regex("""developpe\w* couch|\bbench\b|souleve\w* de terre|deadlift|\bsquat\b|developpe\w* militaire|tractions?|pompes?|\bdips\b|\bgrip\b|prehension|poigne""")
+            Regex("""developpe\w* couch|\bbench\b|souleve\w* de terre|deadlift|\bsquat\b|developpe\w* militaire|strict press|overhead press|rowing\s+(?:a\s+la\s+)?barre|tirage\s+(?:a\s+la\s+)?barre|tractions?|pompes?|\bdips\b|\bgrip\b|prehension|poigne""")
                 .containsMatchIn(text)
         val parts=mutableListOf<String>()
         var start=0
@@ -237,13 +238,16 @@ object ProgramSheet {
 
     private fun lift(exercise: String, label: String, clause: String, weeks: Int?): Goal {
         val kilograms = """\d{2,3}(?:[.,]\d+)?"""
+        val range = Regex("""\bde\s+($kilograms)\s*(?:kg|kilos?)?\s+(?:[a-z]+\s+){0,3}?(?:a|jusqu'a|vers)\s+($kilograms)\b""").find(clause)
         val kgs = Regex("""($kilograms)(?:\s*-\s*($kilograms))?\s*(?:kg|kilos?)?""").findAll(clause).toList()
-        val currentMatch = Regex("""($kilograms)(?:\s*-\s*($kilograms))?\s*(?:kg)?\s*(?:actuellement|actuel)|(?:actuellement|actuel|aujourd'hui|je fais|je suis a|j'en suis a|en ce moment)\D{0,15}($kilograms)(?:\s*-\s*($kilograms))?""").find(clause)
+        val currentMatch = Regex("""($kilograms)(?:\s*-\s*($kilograms))?\s*(?:kg)?\s*(?:actuellement|actuel)|(?:actuellement|actuel|aujourd'hui|je (?:fais|souleve)|je suis a|j'en suis a|en ce moment|depart(?:\s+a)?|de base)\D{0,15}($kilograms)(?:\s*-\s*($kilograms))?""").find(clause)
         val current = currentMatch?.groupValues?.drop(1)?.filter { it.isNotEmpty() }?.mapNotNull(::num)?.maxOrNull()
+            ?: range?.groupValues?.get(1)?.let(::num)
         val peakMatch = Regex("""(?:pointe|record|max(?:imum)?|pic)\D{0,10}($kilograms)""").find(clause)
         val peak = peakMatch?.groupValues?.get(1)?.let(::num)
-        val used = setOfNotNull(currentMatch?.range, peakMatch?.range)
-        val target = kgs.firstOrNull { m -> used.none { r -> m.range.first in r } }?.groupValues?.get(1)?.let(::num)
+        val used = setOfNotNull(currentMatch?.range, peakMatch?.range, range?.range)
+        val target = range?.groupValues?.get(2)?.let(::num)
+            ?: kgs.firstOrNull { m -> used.none { r -> m.range.first in r } }?.groupValues?.get(1)?.let(::num)
         // Une charge déjà soulevée (« j'ai fait 3 × 100 ») est un acquis : elle revient plus vite qu'une force nouvelle.
         val past = Regex("""(?:deja|fait|passe|souleve|reussi|tenu)\D{0,20}(?:\d\s*(?:x|fois|×|reps?|repetitions?)\s*(?:a\s*)?)?($kilograms)\s*(?:kg)?""").findAll(clause)
             .mapNotNull { num(it.groupValues[1]) }.filter { it != target }.maxOrNull()

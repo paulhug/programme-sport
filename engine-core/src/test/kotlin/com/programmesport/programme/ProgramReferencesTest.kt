@@ -40,6 +40,10 @@ class ProgramReferencesTest {
         assertEquals(listOf("experience", "start-bench", "start-pullup").sorted(), asked.map { it.id }.sorted())
         assertTrue(asked.size <= 4)
         assertEquals(ProgramReferences.Experience.LONG_BREAK, ProgramReferences.experience("je reprends après une longue pause"))
+        assertEquals(ProgramReferences.Experience.LONG_BREAK, ProgramReferences.experience("j'ai arrêté depuis 2 ans"))
+        assertEquals(ProgramReferences.Experience.BEGINNER, ProgramReferences.experience("je débute en musculation"))
+        assertEquals(ProgramReferences.Experience.BEGINNER, ProgramReferences.experience("je suis novice"))
+        assertEquals(ProgramReferences.Experience.REGULAR, ProgramReferences.experience("3 fois par semaine"))
     }
 
     @Test fun theLatestWeighInIsTheWeightReference() {

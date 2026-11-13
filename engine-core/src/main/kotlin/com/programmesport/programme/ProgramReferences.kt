@@ -37,10 +37,10 @@ object ProgramReferences {
     fun experience(phrase: String): Experience {
         val f = fold(phrase)
         return when {
-            Regex("""debutant|jamais (fait|pratique)|je commence""").containsMatchIn(f) -> Experience.BEGINNER
-            Regex("""longue pause|plus de (6|six) mois|depuis (des annees|longtemps|\d+ ans)|apres (\d+ )?ans""").containsMatchIn(f) -> Experience.LONG_BREAK
-            Regex("""reprise|reprends|je reprend|courte pause|quelques (semaines|mois)""").containsMatchIn(f) -> Experience.SHORT_BREAK
-            Regex("""regulier|regulierement|je m'entraine|pratique reguliere""").containsMatchIn(f) -> Experience.REGULAR
+            Regex("""debutant|\bje debute\b|\bnovice\b|jamais (fait|pratique)|je commence""").containsMatchIn(f) -> Experience.BEGINNER
+            Regex("""longue pause|plus de (6|six) mois|depuis (des annees|longtemps|\d+ ans)|arrete depuis \d+\s*ans?|apres (\d+ )?ans""").containsMatchIn(f) -> Experience.LONG_BREAK
+            Regex("""reprise|reprends|je reprend|courte pause|quelques (semaines|mois)|arrete depuis quelques (semaines|mois)""").containsMatchIn(f) -> Experience.SHORT_BREAK
+            Regex("""regulier|regulierement|je m'entraine|pratique reguliere|\b\d+\s*fois par semaine\b""").containsMatchIn(f) -> Experience.REGULAR
             else -> Experience.UNKNOWN
         }
     }

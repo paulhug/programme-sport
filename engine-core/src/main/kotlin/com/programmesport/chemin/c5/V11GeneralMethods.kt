@@ -34,7 +34,7 @@ object V11GeneralMethods {
         listOf("""developpe militaire""", """strict press""", """overhead press""") to Lift("strict_press", "développé militaire", setOf("bar20")),
         listOf("""souleve de terre""", """deadlift""") to Lift("deadlift", "soulevé de terre", setOf("bar20")),
         listOf("""\bsquat\b""") to Lift("back_squat", "squat arrière", setOf("bar20", "rack")),
-        listOf("""rowing barre""", """tirage barre""") to Lift("bar_row", "rowing à la barre", setOf("bar20")),
+        listOf("""rowing(?:\s+a\s+la)?\s+barre""", """tirage(?:\s+a\s+la)?\s+barre""") to Lift("bar_row", "rowing à la barre", setOf("bar20")),
     )
     private val CAPACITIES = setOf("muscle.push_strength", "muscle.squat_strength", "muscle.hinge_strength", "muscle.pull_strength",
         "muscle.strength_endurance", "composition_respiration.body_composition", "energy.aerobic_base", "mechanics.joint_stability", "muscle.core_stability")

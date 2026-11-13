@@ -111,6 +111,8 @@ class V11GeneralMethodsTest {
             "programme de musculation et perdre du poids ; faire 20 dips, j'en fais 8" to "dips",
             "programme de musculation : soulevé de terre record 140 kg, objectif 180 kg" to "deadlift",
             "perdre du poids et faire 30 burpees" to "burpee",
+            "programme de musculation : rowing à la barre 90 kg (départ à 65 kg)" to "bar_row",
+            "programme de musculation : passer de 60 kg à 100 kg au développé couché" to "bench",
         )
         val misses = cases.mapNotNull { (phrase, exercise) ->
             val (p, _) = project(phrase)

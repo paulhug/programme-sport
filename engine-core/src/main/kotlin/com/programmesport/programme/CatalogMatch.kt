@@ -13,7 +13,7 @@ object CatalogMatch {
     private val STOP = setOf("a", "au", "aux", "de", "des", "du", "la", "le", "les", "en", "sur", "et", "avec", "un", "une", "l", "d")
     /** Premiers mots trop génériques pour désigner seuls un exercice. */
     private val VAGUE = setOf("course", "marche", "maintie", "balanc", "extens", "flexio", "montee", "prepar", "etirem", "mobili", "rotati",
-        "travai", "exerci", "gainag", "develo", "souleve", "squat")
+        "travai", "exerci", "gainag", "develo", "souleve", "soulev", "squat")
 
     fun fold(s: String) = Normalizer.normalize(s.lowercase(), Normalizer.Form.NFD).replace(Regex("\\p{M}+"), "").replace('’', '\'')
     fun stems(s: String) = fold(s).split(Regex("[^a-z0-9]+")).filter { it.isNotEmpty() && it !in STOP }

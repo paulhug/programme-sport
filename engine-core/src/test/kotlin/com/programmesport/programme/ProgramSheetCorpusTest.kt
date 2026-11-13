@@ -28,6 +28,11 @@ class ProgramSheetCorpusTest {
         "je veux passer de 5 tractions à 25" to Want("pullup", ProgramSheet.Kind.REPS, 5.0, 25.0),
         "passer de 5 à 25 tractions" to Want("pullup", ProgramSheet.Kind.REPS, 5.0, 25.0),
         "maigrir de 95 kg à 85 kg" to Want(null, ProgramSheet.Kind.BODY_WEIGHT, 95.0, 85.0),
+        "passer de 60 kg à 100 kg au développé couché" to Want("bench", ProgramSheet.Kind.LIFT, 60.0, 100.0),
+        "de 80 à 120 kg au squat" to Want("back_squat", ProgramSheet.Kind.LIFT, 80.0, 120.0),
+        "rowing à la barre 90 kg, départ à 65 kg" to Want("bar_row", ProgramSheet.Kind.LIFT, 65.0, 90.0),
+        "strict press 65 kg, je soulève 45 kg" to Want("strict_press", ProgramSheet.Kind.LIFT, 45.0, 65.0),
+        "objectif 20 tractions, départ 5" to Want("pullup", ProgramSheet.Kind.REPS, 5.0, 20.0),
     )
 
     @Test fun variedPhrasingsAreReadGoalByGoal() {

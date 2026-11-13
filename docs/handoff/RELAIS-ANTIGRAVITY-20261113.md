@@ -49,8 +49,26 @@
 
 ---
 
+## Lot 2 — Parcours unique `Créer → Ambition → Programme → Séance` & compréhension des ambitions multiples (`engine-core`)
+
+### Fonctionnalités et correctifs livrés
+1. **`ProgramSheet` (`engine-core/src/main/kotlin/com/programmesport/programme/ProgramSheet.kt`)** :
+   - Prise en charge directe de `strict press` / `overhead press` (`strict_press`) et `rowing (à la) barre` / `tirage (à la) barre` (`bar_row`) dans `parseWithCalendar` et `splitComposed`.
+   - Lecture des fourchettes de progression avec charge (`passer de 60 kg à 100 kg au développé couché`, `de 80 à 120 kg au squat`).
+   - Reconnaissance des niveaux de départ déclarés avec `départ (à) X`, `de base X`, `je soulève X` pour les exercices avec charge et au poids du corps (`objectif 20 tractions, départ 5`).
+2. **`CatalogMatch` (`engine-core/src/main/kotlin/com/programmesport/programme/CatalogMatch.kt`)** :
+   - Ajout de la racine 6 lettres `"soulev"` dans `VAGUE` pour éviter que le verbe conjugué « je soulève 45 kg » ne soit confondu avec la variante catalogue « Soulevé de terre sumo ».
+3. **`ProgramReferences` (`engine-core/src/main/kotlin/com/programmesport/programme/ProgramReferences.kt`)** :
+   - Reconnaissance élargie du niveau de pratique en français naturel : `je débute`, `novice`, `arrêté depuis X an(s)`, `arrêté depuis quelques semaines/mois`, `X fois par semaine`.
+4. **`V11GeneralMethods` (`engine-core/src/main/kotlin/com/programmesport/chemin/c5/V11GeneralMethods.kt`)** :
+   - Alignement des motifs `rowing (à la) barre` / `tirage (à la) barre` avec `ProgramSheet`.
+
+### Validations exécutées (100 % VERT)
+- `:engine-core:test` (`ProgramSheetTest`, `ProgramSheetCorpusTest`, `ProgramReferencesTest`, `ProgramProgressTest`, `V11GeneralMethodsTest`) : **PASS**
+
+---
+
 ## Prochains lots en cours sur `antigravity/v11-continuation-20261113`
-- **Lot 2** : Parcours unique `Créer → Ambition → Programme → Séance` & compréhension élargie des ambitions multiples en français naturel (`ProgramSheet`, `ProgramReferences`, `V11GeneralMethods`, `AmbitionUnderstanding`).
 - **Lot 3** : IA contextuelle (Comprendre, Proposer, Agir avec confirmation P4 et annulation) — élargissement des formulations françaises naturelles d'intention (`AssistantEntityClarification`, `AssistantDurableRequests`, `AssistantProgramRequests`, `AssistantLiveReplacement`).
 - **Lot 4** : Séances guidées (charges, répétitions, RPE, repos, minuteries, progression et bilans).
 - **Lot 5** : Outdoor (demandes naturelles d'itinéraires, dénivelé/boucle/allure, résilience hors ligne) & robustesse.
