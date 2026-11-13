@@ -136,7 +136,9 @@ internal fun TrainingLiveHost(
     val elapsed = duration.exactMillis?.let { "${HumanDuration.seconds(it / 1000)} depuis le début, pauses et repos compris" }
         ?: SessionClockWording.liveFr(LivePresence.startedFr(s, clock.wall, zone))
     // Fantôme de la dernière fois : pour chaque exercice, la séance la plus récente (hors celle-ci) qui l'a fait.
-    val previous = remember(state.sessions, s.id, zone) { previousPerformances(state.sessions, s.id, zone) }
+    val previous = remember(state.sessions, s.id, s.started, zone, minOf(civil.now, s.started), civil.refresh) {
+        previousPerformances(state.sessions, s.id, zone, civil.now)
+    }
     val nextLoads = remember(s, state.equipment) {
         val inventory = vm.pack.equipment.map { gear -> state.equipment.find { it.id == gear.id } ?: gear }
         s.plan.steps.mapNotNull { step ->
@@ -566,14 +568,12 @@ internal fun TrainingHomeHost(
 
 
 /** Pour chaque exercice : la séance la plus récente, hors [currentId], qui en a enregistré des séries, et sa dernière série telle que déclarée. */
-internal fun previousPerformances(sessions: List<Session>, currentId: String, zone: ZoneId): Map<String, PreviousPerformance> {
+internal fun previousPerformances(sessions: List<Session>, currentId: String, zone: ZoneId, now: Long): Map<String, PreviousPerformance> {
+    val current = sessions.singleOrNull { it.id == currentId } ?: return emptyMap()
     val fmt = java.time.format.DateTimeFormatter.ofPattern("d MMMM", java.util.Locale.FRENCH)
-    return sessions.asSequence().filter { it.id != currentId && it.actual.isNotEmpty() }.sortedByDescending { it.started }
-        .flatMap { past -> past.actual.asSequence().map { past to it } }
-        .groupBy { it.second.exercise }
-        .mapValues { (_, rows) ->
-            val past = rows.first().first
-            val sets = rows.filter { it.first.id == past.id }.map { it.second }.sortedBy { it.ordinal }
-            PreviousPerformance(java.time.Instant.ofEpochMilli(past.started).atZone(zone).format(fmt), sets.size, LiveSessions.setText(sets.last()))
+    return PreviousSessionPerformance.of(sessions, current, now)
+        .mapValues { (_, past) ->
+            PreviousPerformance(java.time.Instant.ofEpochMilli(past.last.at).atZone(zone).format(fmt),
+                past.sets.size, LiveSessions.setText(past.last))
         }
 }
