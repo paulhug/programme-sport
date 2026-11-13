@@ -5,6 +5,8 @@ import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.lifecycle.ViewModelProvider
 import com.programmesport.*
+import kotlinx.coroutines.*
+import kotlinx.coroutines.sync.Mutex
 import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test
@@ -74,12 +76,62 @@ class AssistantEntityClarificationMainJourneyTest {
         val receipt=requireNotNull(vm.actionReceipt.value)
         compose.repositoryFixture {
             assertEquals(12000.0,Snapshot(vm.repo.current(),true).goals.single {it.id==b.id}.target!!,0.0)
+            val firstEdited=Snapshot(vm.repo.current(),true).goals.single {it.id==a.id}
+                .copy(name="Course régulière — renommée après confirmation",target=11500.0,modified=now+1)
+            vm.repo.put("goal",firstEdited.id,Codec.json.encodeToString(firstEdited))
             vm.repo.undoJournalChange(receipt.undo)
             val goals=Snapshot(vm.repo.current(),true).goals
             assertEquals(b,goals.single {it.id==b.id})
-            assertEquals(11000.0,goals.single {it.id==a.id}.target!!,0.0)
+            assertEquals("Undo of B must preserve even a subsequent edit of A",firstEdited,goals.single {it.id==a.id})
             assertEquals(listOf(original,a.name,b.name),vm.repo.conversation(vm.assistantConversation.value).take(3).map {it.userText})
         }
+    }
+    @Test fun aSourceChangeWhileTheSecondChoiceWaitsPreservesTheDraftAndPreparesNothing() {
+        val vm=ViewModelProvider(compose.activity)[AppModel::class.java]
+        val now=System.currentTimeMillis()
+        val a=Goal("waiting-clarify-a","Course régulière","aerobic","exercise_run_distance",10000.0,"m",1.0,now+90*86400000L,
+            GoalStatus.ACTIVE,now-1000,now-1000,exerciseTarget=ExerciseGoalSpec("run",GoalMeasure.DISTANCE))
+        val b=a.copy(id="waiting-clarify-b",name="Course longue du dimanche")
+        compose.repositoryFixture {
+            vm.repo.reset()
+            vm.repo.put("settings","preferences",Codec.json.encodeToString(Settings(timeZoneId="Europe/Paris",localAssistantEnabled=false)))
+            listOf(a,b).forEach {vm.repo.put("goal",it.id,Codec.json.encodeToString(it))}
+        }
+        compose.runOnIdle {vm.cloudPreferences.enabled=false;vm.cloudPreferences.forced="ENGINE"}
+        compose.awaitOrDump("source goals loaded") {vm.state.value.goals.size==2}
+        compose.openProductDestination("assistant");await("assistant-input")
+        val second="modifie la cible Course longue à 12 km"
+        val original="Modifie la cible Course à 11 km puis $second"
+        compose.onNodeWithTag("assistant-input").performTextReplacement(original);tap("assistant-send")
+        await("assistant-entity-clarification")
+        compose.onNodeWithTag("assistant-input").performTextReplacement(a.name);tap("assistant-send")
+        compose.awaitOrDump("second source remains unresolved") {compose.onAllNodesWithText("À préciser : $second").fetchSemanticsNodes().isNotEmpty()}
+        compose.onNodeWithTag("assistant-input").performTextReplacement(b.name)
+        val queue=Repository::class.java.getDeclaredField("mutex").apply {isAccessible=true}.get(vm.repo) as Mutex
+        val changed=a.copy(target=9000.0,modified=now+1)
+        val writerScope=CoroutineScope(SupervisorJob()+Dispatchers.Unconfined)
+        runBlocking {queue.lock()}
+        try {
+            // Queue the independent writer first; the real choice suspends behind it on the same mutex.
+            val writer=writerScope.async(start=CoroutineStart.UNDISPATCHED) {
+                vm.repo.put("goal",changed.id,Codec.json.encodeToString(changed))
+            }
+            try {
+                tap("assistant-send")
+                assertNull(vm.assistantPending.value)
+                assertNull(vm.actionDraft.value)
+            } finally {queue.unlock()}
+            runBlocking {writer.await()}
+            compose.awaitOrDump("stale source choice refused") {vm.message.value?.contains("sources ont changé")==true}
+            compose.onNodeWithTag("assistant-input").assertTextContains(b.name)
+            compose.repositoryFixture {
+                assertEquals(setOf(changed,b),Snapshot(vm.repo.current(),true).goals.toSet())
+                val turns=vm.repo.conversation(vm.assistantConversation.value)
+                assertEquals(listOf(original,a.name),turns.map {it.userText})
+                assertTrue(turns.none {it.confirmed || it.actions.any {action->action.kind==AssistantActions.REVIEW}})
+            }
+            assertNull(vm.actionDraft.value)
+        } finally {writerScope.cancel()}
     }
     @Test fun anAmbiguousNewRequestRetiresTheOldValidateButtonBeforeItsReplyArrives() {
         val vm=ViewModelProvider(compose.activity)[AppModel::class.java]
