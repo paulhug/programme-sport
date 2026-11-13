@@ -19,6 +19,13 @@ class AssistantOutdoorLanguageTest {
             assertEquals("Saint-Malo", request.departure)
             assertEquals("Rennes", request.arrival)
             assertEquals(mode, request.travel)
+            val text="Prépare un trajet depuis Saint-Malo vers Rennes $word"
+            val args=buildJsonObject {
+                put("operation","prepare_itinerary");put("quote",text);put("departure","Saint-Malo");put("arrival","Rennes")
+                put("travel",when(mode){TravelMode.WALK->"walk";TravelMode.BIKE->"bike";TravelMode.RUN->"run"})
+            }
+            assertEquals(requireNotNull(AssistantIntentOrchestrator.resolve(text,world())?.actionBinding()),
+                AssistantStructuredActions.resolve(args,text,world(),null)?.actionBinding())
         }
     }
 
@@ -138,6 +145,19 @@ class AssistantOutdoorLanguageTest {
             (native.intent as AssistantExecutableIntent.Itinerary).request.stops)
         assertNull(AssistantStructuredActions.resolve(JsonObject(arguments + ("arrival" to JsonPrimitive("Paris"))), text, world(), null))
         assertNull(AssistantStructuredActions.resolve(JsonObject(arguments + ("waypoints" to JsonArray(emptyList()))), text, world(), null))
+    }
+
+    @Test fun orderedPlacesNeverHideASeparateCommandOrCondition() {
+        val base="Prépare un trajet depuis Dijon vers Quetigny via Longvic"
+        val plain="$base puis Sennecey-lès-Dijon à pied"
+        assertTrue(AssistantIntentOrchestrator.resolve(plain,world())?.intent is AssistantExecutableIntent.Itinerary)
+        for(tail in listOf("mets cet objectif en pause", "ne mets pas cet objectif en pause",
+            "pourquoi mettre cet objectif en pause", "si je confirme mets cet objectif en pause")) {
+            val text="$base puis $tail"
+            assertNull(text,AssistantIntentOrchestrator.resolve(text,world())?.intent)
+            val args=buildJsonObject {put("operation","prepare_itinerary");put("quote",text)}
+            assertNull(text,AssistantStructuredActions.resolve(args,text,world(),null)?.intent)
+        }
     }
 
     @Test fun ascentAdmissionUsedByTheReviewRejectsUnknownBelowTargetAndWrongProfileResults() {

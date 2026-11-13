@@ -55,6 +55,10 @@ internal object AssistantActionSequences {
         if (AssistantIntentOrchestrator.creation(text, world, selected) != null) return null
         val modes = AssistantRequestModes.clauses(text)
         if (modes.size < 2) return null
+        // « via X puis Y » names ordered places, not independent actions. Keep actual
+        // commands (including questions, refusals and conditions) on the sequence path.
+        if(modes.drop(1).all {it.kind==AssistantRequestModes.Kind.INSTRUCTION && !AssistantRequestModes.startsExplicitInstruction(it.text)} &&
+            (AssistantOutdoorRequests.resolve(text)?.intent as? AssistantExecutableIntent.Itinerary)?.request?.stops?.isNotEmpty()==true) return null
         val clauses = modes.filter { it.kind == AssistantRequestModes.Kind.INSTRUCTION }.map { it.text }
         if (clauses.isEmpty()) return null
         val omitted = modes.filter { it.kind != AssistantRequestModes.Kind.INSTRUCTION }

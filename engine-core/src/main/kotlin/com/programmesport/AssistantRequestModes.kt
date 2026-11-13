@@ -18,7 +18,7 @@ object AssistantRequestModes {
     }.joinToString("")
     private val split = Regex("\\s*(?:;|\\n|\\bpuis\\b|\\bensuite\\b|\\bet puis\\b|(?:\\bet\\b|,\\s*(?:mais\\s+)?)\\s+(?=(?:(?:non|plutot|finalement|independamment|separement)\\s*,?\\s*)?(?:ne\\s+|n['’])?(?:${sourceSpelling(imperative)})\\b))\\s*", RegexOption.IGNORE_CASE)
     fun commandText(text: String): String = AssistantSignals.flatten(quotes.replace(text, " "))
-    private fun explicitStart(text: String) = Regex("^(?:(?:non|plutot|finalement|mais|independamment|separement)\\s*,?\\s*)*(?:$imperative|je veux|je voudrais|je souhaite|j aimerais|peux tu|pourrais tu|tu peux|est ce que tu peux)\\b").containsMatchIn(commandText(text))
+    fun startsExplicitInstruction(text: String) = Regex("^(?:(?:non|plutot|finalement|mais|independamment|separement)\\s*,?\\s*)*(?:$imperative|je veux|je voudrais|je souhaite|j aimerais|peux tu|pourrais tu|tu peux|est ce que tu peux)\\b").containsMatchIn(commandText(text))
     fun kind(text: String): Kind {
         val clean = commandText(text).trim().replace(Regex("\\bsi possible\\b"), " ").replace(Regex("\\s+"), " ").trim()
         if (Regex("\\b(?:seulement si|uniquement si|a condition que|a moins que|au cas ou|si|lorsque|quand)\\b").containsMatchIn(clean)) return Kind.CONDITIONAL
@@ -26,7 +26,7 @@ object AssistantRequestModes {
         if (Regex("\\b(?:veux|voudrais|souhaite|prefere)\\s+(?:pas|jamais)\\b|\\b(?:ne|n)\\s+(?:veux|voudrais|souhaite|prefere)\\s+plus\\b").containsMatchIn(clean)) return Kind.NEGATED
         val refusal = Regex("\\b(?:ne|n)\\s+(?:(?:me|nous|le|la|les)\\s+)?(?:$verbs)\\b[^;.!?]{0,160}\\b(?:pas|plus|jamais)\\b|\\b(?:ne|n)\\s+(?:veux|voudrais|souhaite|prefere|compte|vais|dois|peux)\\b[^;.!?]{0,60}\\b(?:pas|plus|jamais)\\b[^;.!?]{0,160}\\b(?:$verbs)\\b|\\b(?:$verbs)\\s+(?:(?:moi|nous|le|la|les)\\s+)?(?:pas|jamais)\\b|^(?:pas de|pas d|aucun|aucune|sans (?:$verbs))\\b")
         if (refusal.containsMatchIn(clean)) return Kind.NEGATED
-        if (Regex("^(?:non|plutot|finalement|seulement|garde|corrige|mais)\\b").containsMatchIn(clean) && !explicitStart(text)) return Kind.CORRECTION
+        if (Regex("^(?:non|plutot|finalement|seulement|garde|corrige|mais)\\b").containsMatchIn(clean) && !startsExplicitInstruction(text)) return Kind.CORRECTION
         return Kind.INSTRUCTION
     }
     fun clauses(text: String): List<Clause> {
@@ -45,7 +45,7 @@ object AssistantRequestModes {
             val own = kind(clause)
             val mode = when {
                 conditional && !independent -> Kind.CONDITIONAL
-                question && !explicitStart(clause) -> Kind.QUESTION
+                question && !startsExplicitInstruction(clause) -> Kind.QUESTION
                 else -> own
             }
             if (mode == Kind.CONDITIONAL) {

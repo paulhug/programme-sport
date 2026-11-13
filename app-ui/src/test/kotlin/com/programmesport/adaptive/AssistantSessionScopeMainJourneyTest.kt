@@ -53,7 +53,7 @@ class AssistantSessionScopeMainJourneyTest {
         }
         send(vm,"Remplace l’exercice actuel par $name")
         tap("assistant-action-review");ready("replacement sheet"){has("assistant-live-replacement")}
-        compose.onNodeWithText("Garder ma séance").performClick()
+        compose.onNodeWithText("Garder ma séance").performScrollTo().assertIsDisplayed().assertIsEnabled().performClick()
         ready("cancelled review"){!has("assistant-live-replacement")}
         assertEquals(source,vm.state.value.live)
         tap("assistant-action-review");tap("assistant-review-replacement")

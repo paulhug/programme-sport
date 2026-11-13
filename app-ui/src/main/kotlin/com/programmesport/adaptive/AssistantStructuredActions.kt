@@ -127,8 +127,6 @@ internal object AssistantStructuredActions {
             }
             "prepare_itinerary", "prepare_route" -> {
                 val resolved = AssistantOutdoorRequests.resolve(original) ?: return null
-                val endpointRequest = AssistantItineraries.candidate(original)
-                if (operation == "prepare_route" && endpointRequest || operation == "prepare_itinerary" && !endpointRequest) return null
                 val intent = resolved.intent ?: return resolved
                 val itinerary = (intent as? AssistantExecutableIntent.Itinerary)?.request
                 val loop = intent as? AssistantExecutableIntent.Outdoor
