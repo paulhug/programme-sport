@@ -138,7 +138,7 @@ internal object AssistantDurableRequests {
         }
         val attachedComposite = world.goals.any { it.id == selected?.takeIf { it.kind == "goal" }?.id &&
             (it.metric == "free" || it.heldPath != null) }
-        if (!Regex("\\b(?:ajuste|ajuster|modifie|modifier|change|changer|mets|mettre|passe|passer)\\b").containsMatchIn(clean) ||
+        if (!Regex("\\b(?:${AssistantTargetLiteral.VERBS})\\b").containsMatchIn(clean) ||
             !attachedComposite && !Regex("\\b(?:cible|objectif|ambition)\\b").containsMatchIn(clean)) return null
         val value = Regex("${AssistantTargetLiteral.PREFIX}(\\d+(?:[.,]\\d+)?)\\s*([^.,;!?]*)$", RegexOption.IGNORE_CASE)
             .find(original)?.groupValues?.get(1)?.replace(',', '.')?.toDoubleOrNull() ?: return null

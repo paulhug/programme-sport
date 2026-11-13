@@ -37,6 +37,14 @@ class AssistantEntityClarificationTest {
             assertEquals(connector,goal,AssistantEntityReferences.goal("Modifie ma cible $connector",listOf(goal),goal.id))
         }
     }
+    @Test fun naturalTargetVerbsKeepTheAbsoluteValue() {
+        for(verb in listOf("Fixe","Monte","Baisse","Augmente","Réduis","Vise","Porte","Descends")) {
+            val text="$verb la cible Course longue à 12 km"
+            assertEquals(verb,"Modifie la cible de source-b à 12 km",AssistantEntityClarification.request(text,text,kind)!!.resumed("source-b"))
+        }
+        val relative="Augmente la cible Course longue de 2 km"
+        assertNull("A relative change never becomes an absolute target",AssistantEntityClarification.request(relative,relative,kind))
+    }
     @Test fun anEmbeddedPrepositionNeverBecomesAnAbsoluteTarget() {
         for(connector in listOf("déjà 12km","voilà 12km","voilà12km","_à 12km","a\u0301 12km")) {
             val text="Modifie la cible Course longue $connector"

@@ -46,7 +46,7 @@ object AssistantEntityClarification {
             if(Regex("\\d").containsMatchIn(clause.removeRange(dated.range)) || word("demain|pendant|apres|avant|heures?|minutes?|secondes?"))return null
             return Request(original,clause,kind,"Prolonge $objectName"," au $date")
         }
-        if(!program && word("modifie|modifier|change|changer|ajuste|ajuster|mets|mettre|passe|passer") && word("cible|objectif|ambition")) {
+        if(!program && word(AssistantTargetLiteral.VERBS) && word("cible|objectif|ambition")) {
             val value=Regex("${AssistantTargetLiteral.PREFIX}(\\d+(?:[.,]\\d+)?\\s*[^.!?;]*)$",RegexOption.IGNORE_CASE)
                 .find(clause)?.groupValues?.get(1)?.trim() ?: return null
             // A new axis/window/baseline cannot be silently reduced to a scalar source choice.
