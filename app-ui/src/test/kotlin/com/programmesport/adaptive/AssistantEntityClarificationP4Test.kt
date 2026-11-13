@@ -38,6 +38,37 @@ class AssistantEntityClarificationP4Test {
         val rows=repo.current()
         return requireNotNull(AssistantEntityClarificationPending.prepare(source,assistantWorld(Snapshot(rows,true),pack,now),rows))
     }
+    @Test fun twoAmbiguousClausesAreResolvedSuccessivelyWithoutPreparingAPartialAction()=database {repo->
+        val original="Modifie la cible Course à 11 km puis modifie la cible Course longue à 12 km"
+        val unchanged=repo.current().filter {it.kind=="goal"}
+        val first=interpretAssistant(repo,Snapshot(repo.current(),true),pack,null,original,"successive").turn
+        var rows=repo.current()
+        val question=requireNotNull(AssistantEntityClarificationPending.prepare(first,assistantWorld(Snapshot(rows,true),pack,now),rows))
+        val chosenFirst=requireNotNull(question.continuation.resume(question.request,a.id,AssistantActionSequences.heads(rows)))
+        assertNull(AssistantIntentOrchestrator.resolve(chosenFirst.text,assistantWorld(Snapshot(rows,true),pack,now))!!.intent)
+        val second=interpretAssistant(repo,Snapshot(rows,true),pack,null,chosenFirst.text,"successive",
+            clarificationSource=first,persistedText=a.name).turn
+        assertTrue(second.actions.none {it.kind==AssistantActions.REVIEW})
+        rows=repo.current()
+        val next=requireNotNull(AssistantEntityClarificationPending.prepare(second,assistantWorld(Snapshot(rows,true),pack,now),rows,chosenFirst))
+        assertEquals(original,next.continuation.original)
+        assertEquals("modifie la cible Course longue à 12 km",next.request.clause)
+        assertEquals(unchanged,rows.filter {it.kind=="goal"})
+        val chosenSecond=requireNotNull(next.continuation.resume(next.request,b.id,AssistantActionSequences.heads(rows)))
+        val third=interpretAssistant(repo,Snapshot(rows,true),pack,null,chosenSecond.text,"successive",
+            clarificationSource=second,persistedText=b.name).turn
+        val resolution=AssistantIntentOrchestrator.resolve(chosenSecond.text,assistantWorld(Snapshot(repo.current(),true),pack,now))!!
+        val sequence=resolution.intent as AssistantExecutableIntent.Sequence
+        assertEquals(listOf(a.id,b.id),sequence.steps.map {it.entity})
+        assertTrue(third.actions.any {it.kind==AssistantActions.REVIEW})
+        assertEquals(listOf(original,a.name,b.name),repo.conversation("successive").map {it.userText})
+        assertTrue(repo.conversation("successive").none {it.confirmed})
+        assertEquals(unchanged,repo.current().filter {it.kind=="goal"})
+        val changed=a.copy(target=9000.0,modified=now)
+        repo.put("goal",a.id,Codec.json.encodeToString(changed))
+        rows=repo.current()
+        assertNull(AssistantEntityClarificationPending.prepare(second,assistantWorld(Snapshot(rows,true),pack,now),rows,chosenFirst))
+    }
     @Test fun shortAnswerRetainsBothUserTextsAndResumesTheOriginalTargetThroughRealP4AndUndo()=database {repo->
         for(connector in listOf("déjà 12km","voilà 12km","voilà12km")) {
             val text="Modifie ma cible $connector"

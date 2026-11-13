@@ -7,6 +7,24 @@ class AssistantEntityClarificationTest {
     private val kind=AssistantEntityClarification.Kind.GOAL
     private val options=listOf(AssistantEntityClarification.Option(kind,"source-a","Course régulière"),
         AssistantEntityClarification.Option(kind,"source-b","Course longue du dimanche"))
+    @Test fun successiveChoicesRetainTheWholeRequestAndTheOriginalSourceRevisions() {
+        val first="Modifie la cible Course à 11 km"
+        val second="modifie la cible Course longue à 12 km"
+        val original="$first puis $second"
+        val heads=mapOf("goal:source-a" to "revision-a","goal:source-b" to "revision-b")
+        val initial=AssistantEntityClarification.Continuation(original,original,heads)
+        val firstRequest=AssistantEntityClarification.request(original,first,kind)!!
+        val afterFirst=initial.resume(firstRequest,"source-a",heads)!!
+        assertEquals(original,afterFirst.original)
+        assertEquals("Modifie la cible de source-a à 11 km puis $second",afterFirst.text)
+        val secondRequest=AssistantEntityClarification.request(afterFirst.text,second,kind)!!
+        val afterSecond=afterFirst.resume(secondRequest,"source-b",heads)!!
+        assertEquals(original,afterSecond.original)
+        assertEquals("Modifie la cible de source-a à 11 km puis Modifie la cible de source-b à 12 km",afterSecond.text)
+        assertEquals(heads,afterSecond.heads)
+        assertNull("A previous question cannot replace a later choice",afterFirst.resume(firstRequest,"source-b",heads))
+        assertNull("A changed source cannot inherit earlier choices",afterFirst.resume(secondRequest,"source-b",heads+("goal:source-a" to "changed")))
+    }
     @Test fun aShortExactNameResumesTheOriginalTargetAndUnit() {
         val original="Modifie la cible Course longue à 12,5 km"
         val request=AssistantEntityClarification.request(original,original,kind)!!

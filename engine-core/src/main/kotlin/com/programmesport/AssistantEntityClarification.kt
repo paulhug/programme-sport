@@ -4,6 +4,13 @@ package com.programmesport
 object AssistantEntityClarification {
     enum class Kind(val context:String) { GOAL("goal"), PROGRAM("program") }
     data class Option(val kind:Kind,val id:String,val name:String)
+    /** RAM only: retain the user's whole request while replacing one explicitly chosen source. */
+    class Continuation(val original:String,val text:String,val heads:Map<String,String>) {
+        fun resume(request:Request,id:String,currentHeads:Map<String,String>):Continuation? =
+            if(request.original!=text || heads!=currentHeads)null
+            else Continuation(original,request.resumed(id),heads)
+        override fun toString()="AssistantEntityClarification.Continuation(REDACTED)"
+    }
     class Request internal constructor(val original:String,val clause:String,val kind:Kind,
         private val prefix:String,private val suffix:String,val scalarTarget:Boolean=false) {
         fun resumed(id:String):String {

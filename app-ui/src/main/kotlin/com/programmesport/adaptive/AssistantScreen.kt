@@ -116,8 +116,8 @@ private fun AssistantScreenWithSwitch(
     val onDemandOwner = vm.assistantOnDemandOwner.value
     val onDemandState = vm.assistantOnDemand.value?.takeIf { AssistantOnDemand.sheetOwnedBy(onDemandOwner, conversation) }
     var history by remember(conversation) { mutableStateOf<List<AssistantTurn>>(emptyList()) }
-    val entityReplays=remember(conversation) {mutableMapOf<String,Pair<AssistantTurn,String>>()}
-    var entityAwaitingRequest by remember(conversation) {mutableStateOf<String?>(null)}
+    val entityReplays=remember(conversation) {mutableMapOf<String,Pair<AssistantTurn,AssistantEntityClarification.Continuation>>()}
+    var entityAwaitingRequest by remember(conversation) {mutableStateOf<AssistantEntityClarification.Continuation?>(null)}
     val savedViewport = remember(conversation) { vm.assistantViewports.load(conversation) }
     // Reprise (règle Claude, AssistantResume) : moins de 30 min ou même journée → la lecture en cours ;
     // nouvelle journée ou plus de 6 h → le bas du fil, avec un repère de jour. La mécanique reste celle de Work.
@@ -311,7 +311,7 @@ private fun AssistantScreenWithSwitch(
             val correctionPayload = AssistantProposalCorrections.decode(correctedAction?.target)
             val resolution = if (correctedAction != null) correctionPayload?.let {
                 AssistantProposalCorrections.replay(it, turn, AssistantModelPrivacy.world(world), rows)
-            } else if (payload == null) AssistantIntentOrchestrator.resolve(entityReplays[turn.id]?.takeIf {it.first==saved}?.second ?: turn.userText,
+            } else if (payload == null) AssistantIntentOrchestrator.resolve(entityReplays[turn.id]?.takeIf {it.first==saved}?.second?.text ?: turn.userText,
                 AssistantModelPrivacy.world(world), turn.selectedContext) else AssistantStructuredActions.resolve(payload.arguments,
                 turn.userText, AssistantModelPrivacy.world(world), turn.selectedContext)
             val bound = action.takeIf { it.target?.startsWith("v11-intent:") == true }
@@ -446,10 +446,11 @@ private fun AssistantScreenWithSwitch(
         if(entityAwaiting==null || ack.first!==entityAwaiting)return@LaunchedEffect
         val source=history.lastOrNull()?.takeIf {it.id==ack.second} ?: return@LaunchedEffect
         entityAwaiting=null
-        entityAwaitingRequest?.let {entityReplays[source.id]=source to it}
+        val continuation=entityAwaitingRequest
+        continuation?.let {entityReplays[source.id]=source to it}
         entityAwaitingRequest=null
         if(currentInput()) {
-            val candidate=AssistantEntityClarificationPending.prepare(source,AssistantModelPrivacy.world(assistantWorld(state,vm.pack,System.currentTimeMillis())),state.entries)
+            val candidate=AssistantEntityClarificationPending.prepare(source,AssistantModelPrivacy.world(assistantWorld(state,vm.pack,System.currentTimeMillis())),state.entries,continuation)
             entityClarification=candidate?.let {it to clarificationOwner()}
         }
     }
@@ -536,11 +537,13 @@ private fun AssistantScreenWithSwitch(
                         require(AssistantEntityClarificationPending.refusal(vm.repo,pending.source,lease,requestConversation)==null &&
                             AssistantActionSequences.heads(rows)==pending.heads) {"La demande ou ses sources ont changé ; reformule-la dans leur état actuel."}
                         val fresh=Snapshot(rows,true)
-                        val resumed=pending.request.resumed(chosen.id)
-                        val resolution=AssistantIntentOrchestrator.resolve(resumed,AssistantModelPrivacy.world(assistantWorld(fresh,vm.pack,System.currentTimeMillis())),null)
-                        require(resolution?.intent!=null) {resolution?.explanation ?: "Cette demande doit encore être précisée ; aucune action n’est préparée."}
+                        val resumed=requireNotNull(pending.continuation.resume(pending.request,chosen.id,AssistantActionSequences.heads(rows)))
+                        val world=AssistantModelPrivacy.world(assistantWorld(fresh,vm.pack,System.currentTimeMillis()))
+                        val resolution=AssistantIntentOrchestrator.resolve(resumed.text,world,null)
+                        val next=AssistantEntityClarificationPending.prepare(pending.source,world,rows,resumed)
+                        require(resolution?.intent!=null || next!=null) {resolution?.explanation ?: "Cette demande doit encore être précisée ; aucune action n’est préparée."}
                         if(entityClarification!==clarification || owner!=clarificationOwner() || !currentInput() || text!=choiceDraft)return@launch
-                        if(vm.sendToAssistant(prompt,fresh,requestConversation,null,clarificationSource=pending.source,clarificationRequest=resumed)) {
+                        if(vm.sendToAssistant(prompt,fresh,requestConversation,null,clarificationSource=pending.source,clarificationRequest=resumed.text)) {
                             entityAwaiting=vm.assistantRequestIdentity
                             entityAwaitingRequest=resumed
                             entityClarification=null
@@ -773,10 +776,12 @@ private fun AssistantScreenWithSwitch(
                     Surface(tonalElevation=2.dp,modifier=Modifier.fillMaxWidth().testTag("assistant-entity-clarification")) {
                         Column(Modifier.heightIn(max=220.dp).verticalScroll(rememberScrollState()).padding(12.dp)) {
                             Text("Quelle cible pour cette demande ?",style=MaterialTheme.typography.titleSmall)
-                            Text(question.source.userText)
+                            Text(question.continuation.original)
+                            Text("À préciser : ${question.request.clause}",modifier=Modifier.testTag("assistant-entity-clause"))
                             Text("Choisis un numéro ou un nom exact. La demande sera relue ; chaque action gardera sa confirmation.")
                             question.options.forEachIndexed {index,option->
-                                TextButton(enabled=entityChoosing==null && !generating,onClick={if(owner==clarificationOwner() && currentInput())send("${index+1}")},
+                                TextButton(enabled=entityChoosing==null && !generating,
+                                    onClick=AssistantPanelCallbacks(question,{entityClarification?.first},{owner==clarificationOwner() && currentInput()}).action {send("${index+1}")},
                                     modifier=Modifier.testTag("assistant-entity-choice-${index+1}")) {Text("${index+1}. ${option.name} · ${option.id}")}
                             }
                             TextButton(onClick=AssistantPanelCallbacks(question,{entityClarification?.first},{owner==clarificationOwner() && currentInput()}).action {entityClarification=null},modifier=Modifier.testTag("assistant-entity-choice-cancel")) {Text("Annuler la reprise")}

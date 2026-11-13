@@ -22,6 +22,65 @@ class AssistantEntityClarificationMainJourneyTest {
     private fun has(tag:String)=compose.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty()
     private fun await(tag:String)=compose.awaitOrDump(tag,30000) {has(tag)}
     private fun tap(tag:String) {await(tag);val node=compose.onNodeWithTag(tag);runCatching {node.performScrollTo()};node.performClick()}
+    @Test fun eachAmbiguousClauseNeedsItsOwnChoiceBeforeSeparateReviewsAndUndo() {
+        val vm=ViewModelProvider(compose.activity)[AppModel::class.java]
+        val now=System.currentTimeMillis()
+        val a=Goal("chain-clarify-a","Course régulière","aerobic","exercise_run_distance",10000.0,"m",1.0,now+90*86400000L,
+            GoalStatus.ACTIVE,now-1000,now-1000,exerciseTarget=ExerciseGoalSpec("run",GoalMeasure.DISTANCE))
+        val b=a.copy(id="chain-clarify-b",name="Course longue du dimanche")
+        compose.repositoryFixture {
+            vm.repo.reset()
+            vm.repo.put("settings","preferences",Codec.json.encodeToString(Settings(timeZoneId="Europe/Paris",localAssistantEnabled=false)))
+            listOf(a,b).forEach {vm.repo.put("goal",it.id,Codec.json.encodeToString(it))}
+        }
+        compose.runOnIdle {vm.cloudPreferences.enabled=false;vm.cloudPreferences.forced="ENGINE"}
+        compose.awaitOrDump("two goals loaded") {vm.state.value.goals.size==2}
+        compose.openProductDestination("assistant");await("assistant-input")
+        val secondClause="modifie la cible Course longue à 12 km"
+        val original="Modifie la cible Course à 11 km puis $secondClause"
+        compose.onNodeWithTag("assistant-input").performTextReplacement(original);tap("assistant-send")
+        await("assistant-entity-clarification")
+        val oldChoice=requireNotNull(compose.onNodeWithTag("assistant-entity-choice-1").fetchSemanticsNode().config[SemanticsActions.OnClick].action)
+        compose.onNodeWithTag("assistant-input").performTextReplacement(a.name);tap("assistant-send")
+        compose.awaitOrDump("second source question") {
+            compose.onAllNodesWithText("À préciser : $secondClause").fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.runOnIdle {oldChoice()}
+        assertNull(vm.assistantPending.value);assertNull(vm.actionDraft.value)
+        compose.repositoryFixture {
+            assertEquals(setOf(a,b),Snapshot(vm.repo.current(),true).goals.toSet())
+            assertEquals(listOf(original,a.name),vm.repo.conversation(vm.assistantConversation.value).map {it.userText})
+            assertTrue(vm.repo.conversation(vm.assistantConversation.value).all {it.actions.none {action->action.kind==AssistantActions.REVIEW}})
+        }
+        compose.onNodeWithTag("assistant-input").performTextReplacement(b.name);tap("assistant-send")
+        compose.awaitOrDump("complete sequence offered") {compose.onAllNodesWithText("Voir les actions séparées").fetchSemanticsNodes().isNotEmpty()}
+        compose.repositoryFixture {assertEquals(setOf(a,b),Snapshot(vm.repo.current(),true).goals.toSet())}
+        compose.onNodeWithText("Voir les actions séparées").performScrollTo().performClick()
+        tap("assistant-queue-prepare");tap("assistant-action-review");await("action-card-prepared")
+        assertEquals(a.id,vm.actionDraft.value!!.entity)
+        tap("action-confirm")
+        compose.awaitOrDump("first own receipt") {vm.actionReceipt.value?.entity==a.id}
+        tap("action-close")
+        compose.awaitOrDump("next confirmation remains explicit") {compose.onAllNodesWithText("Préparer l’action 2").fetchSemanticsNodes().isNotEmpty()}
+        compose.repositoryFixture {
+            val goals=Snapshot(vm.repo.current(),true).goals
+            assertEquals(11000.0,goals.single {it.id==a.id}.target!!,0.0)
+            assertEquals(b,goals.single {it.id==b.id})
+        }
+        tap("assistant-queue-prepare");tap("assistant-action-review");await("action-card-prepared")
+        assertEquals(b.id,vm.actionDraft.value!!.entity)
+        tap("action-confirm")
+        compose.awaitOrDump("second own receipt") {vm.actionReceipt.value?.entity==b.id}
+        val receipt=requireNotNull(vm.actionReceipt.value)
+        compose.repositoryFixture {
+            assertEquals(12000.0,Snapshot(vm.repo.current(),true).goals.single {it.id==b.id}.target!!,0.0)
+            vm.repo.undoJournalChange(receipt.undo)
+            val goals=Snapshot(vm.repo.current(),true).goals
+            assertEquals(b,goals.single {it.id==b.id})
+            assertEquals(11000.0,goals.single {it.id==a.id}.target!!,0.0)
+            assertEquals(listOf(original,a.name,b.name),vm.repo.conversation(vm.assistantConversation.value).take(3).map {it.userText})
+        }
+    }
     @Test fun anAmbiguousNewRequestRetiresTheOldValidateButtonBeforeItsReplyArrives() {
         val vm=ViewModelProvider(compose.activity)[AppModel::class.java]
         val now=System.currentTimeMillis()
@@ -90,7 +149,7 @@ class AssistantEntityClarificationMainJourneyTest {
             assertEquals(setOf(a,b),Snapshot(vm.repo.current(),true).goals.toSet())
         }
         compose.onNodeWithText("Vérifier la nouvelle cible").performScrollTo().performClick();await("action-card-prepared")
-        assertEquals(b,vm.actionDraft.value!!.goal)
+        assertEquals(b,ActionDraft::class.java.getDeclaredField("goal").apply {isAccessible=true}.get(vm.actionDraft.value))
         tap("action-confirm")
         compose.awaitOrDump("own target receipt") {vm.actionReceipt.value?.capability=="adjust_goal_target"}
         val receipt=requireNotNull(vm.actionReceipt.value);assertEquals(b.id,receipt.entity)
