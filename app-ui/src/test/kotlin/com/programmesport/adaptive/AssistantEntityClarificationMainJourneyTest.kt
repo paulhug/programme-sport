@@ -47,13 +47,15 @@ class AssistantEntityClarificationMainJourneyTest {
             assertNull("Admission must retire the old card before any asynchronous reply",vm.actionDraft.value)
             oldValidate()
         }
-        await("assistant-entity-clarification")
+        compose.awaitOrDump("ambiguous request committed without a review") {vm.assistantPending.value==null && vm.assistantCommittedTurn.value!=null}
         compose.runOnIdle {oldValidate()}
-        tap("assistant-entity-choice-cancel")
         compose.runOnIdle {vm.confirmCapabilityAction(oldDraft)}
         compose.repositoryFixture {
-            assertEquals(setOf(a,b),Snapshot(vm.repo.current(),true).goals.toSet())
-            assertTrue(vm.repo.conversation(vm.assistantConversation.value).none {it.confirmed})
+            val rows=vm.repo.current()
+            val turns=vm.repo.conversation(vm.assistantConversation.value)
+            assertEquals(setOf(a,b),Snapshot(rows,true).goals.toSet())
+            assertTrue(turns.none {it.confirmed})
+            assertNotNull(AssistantEntityClarificationPending.prepare(turns.last(),assistantWorld(Snapshot(rows,true),vm.pack,now),rows))
         }
         assertNull(vm.actionDraft.value)
         assertNull(vm.actionReceipt.value)
