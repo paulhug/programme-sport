@@ -55,7 +55,8 @@ class AssistantOutdoorAuthorizationTest {
         val result = interpretAssistant(repo, stale, ContentPack.load(), backend, "Explique le relief de ce parcours", "thread",
             selectedContext = AssistantContextSelection("route", route.id))
         assertEquals(0, calls)
-        assertTrue(result.turn.answer.contains("Rouvre son contexte courant"))
+        // The earlier generic context guard now refuses first: same refusal, current source to reopen.
+        assertTrue(result.turn.answer, result.turn.answer.contains("Rouvre son contexte courant") || result.turn.answer.contains("Reviens à sa source actuelle"))
         assertFalse(result.turn.engineFacts.joinToString().contains(route.name))
     }
 
