@@ -1,0 +1,13 @@
+{
+  "cause": "An already-rendered resumable preview survived observed permission revocation while refresh/confirmation waited for sync.pending cleanup; cancellation propagated without dropping that old review. Existing guards covered new preview publication only.",
+  "fix": "Observe current permissions and retire incompatible existing review/omitted count immediately, before any further await, for refresh and verifyAccess. Confirmed journal and staging persistence policies unchanged.",
+  "sources": [
+    "connectors/src/main/kotlin/com/programmesport/HealthImporter.kt",
+    "app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthImporterRevokedPreviewJourneyTest.kt"
+  ],
+  "sdk_tests_written": 2,
+  "sdk_tests_executed": 0,
+  "test_flow": "Real HealthImporter/HealthSynchronizer/HealthConnectContent + encrypted Room checkpoint with synthetic AES + real confirmed journal. Controlled pending.load await after observed revoke, cancellation/regrant, old preview absent, no commit/staging write, confirmed entries unchanged; fresh explicit refresh remains usable.",
+  "checks": "Lexical imports OK1718files/1361symbols; balanced delimiters2sources. No Kotlin/SDK/Gradle/CI execution.",
+  "preserved": "All central/pinned sources, previous diagnostics/Daily/Revocation/Samsung/performance/QA gels unchanged."
+}

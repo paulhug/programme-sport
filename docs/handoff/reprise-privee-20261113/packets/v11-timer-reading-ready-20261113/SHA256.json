@@ -1,0 +1,6 @@
+{
+  "app-ui/src/main/kotlin/com/programmesport/adaptive/Training2027.kt": "b927741d3c6ffc9120689ed96bac9b28b6c455a020b1bbe5c5b09a1748e704d4",
+  "experience-2027/src/main/kotlin/com/programmesport/experience/training/SessionTimerPresentation.kt": "c813b3f45f68de124942856b8a48adc2fa13cde50bd9dc857b4f9c8d875bec33",
+  "experience-2027/src/test/kotlin/com/programmesport/experience/training/SessionTimerPresentationTest.kt": "db95e9a3a32355e91b6e69ee2a50e945e8c58b8c18651677d283ff1e5a33e8c2",
+  "app-ui/src/test/kotlin/com/programmesport/adaptive/TrainingTimerRecoveryPresentationJourneyTest.kt": "74bfb539bae8cd1aa9b9358c9687d1be43085631d7ddf58f63a2b5161faf4bd8"
+}

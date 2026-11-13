@@ -1,0 +1,35 @@
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/Forms.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/Forms.kt
+@@ -695,12 +695,12 @@
+         lower = kept?.get(3) ?: defaultSense
+         measureNotice = "Chaque mesure et chaque unité gardent leurs propres valeurs. Aucune valeur n’a été convertie."
+     }
+-    val dirty = name != (old?.name ?: "") || quality != (old?.quality ?: "") ||
++    fun dirtyNow() = name != (old?.name ?: "") || quality != (old?.quality ?: "") ||
+         metric != (old?.metric ?: "weight") || target != (old?.target?.let(ObservationFormValues::editableValue) ?: "") ||
+         unit != (old?.unit ?: "kg") || metadata.changed || baseline != (old?.baseline?.let(ObservationFormValues::editableValue) ?: "") ||
+         baselineAt != (old?.baselineAt?.let(civilTime::measuredAt) ?: "") || status != (old?.status?.name ?: "ACTIVE") ||
+         lower != old?.lowerIsBetter?.toString().orEmpty()
+-    val close = { if (dirty) discard = true else dismiss() }
++    val close = { if (dirtyNow()) discard = true else dismiss() }
+     FormDialog(if (old == null) "Nouvel objectif" else "Modifier l’objectif", close, actions = {
+         val clearInput = rememberClearInputFocus()
+         if (error) Text("Vérifie le nom, l’unité, le sens de progression, les valeurs et les dates.",
+@@ -1004,7 +1004,7 @@
+     var error by rememberSaveable { mutableStateOf(false) }
+     var discard by rememberSaveable { mutableStateOf(false) }
+     val initialMode = if (old.hasRange || old.values.isEmpty()) "range" else "list"
+-    val dirty = chargeMode != initialMode || values != old.values.joinToString(" ; ", transform = ObservationFormValues::editableValue) ||
++    fun dirtyNow() = chargeMode != initialMode || values != old.values.joinToString(" ; ", transform = ObservationFormValues::editableValue) ||
+         minimum != ((old.minKg ?: old.values.minOrNull())?.let(ObservationFormValues::editableValue) ?: "") ||
+         maximum != ((old.maxKg ?: old.values.maxOrNull())?.let(ObservationFormValues::editableValue) ?: "") ||
+         bands != old.bands.joinToString(" ; ") || confirmed != old.confirmed
+@@ -1012,7 +1012,7 @@
+         minimum != ((old.minKg ?: old.values.minOrNull())?.let(ObservationFormValues::editableValue) ?: "") ||
+         maximum != ((old.maxKg ?: old.values.maxOrNull())?.let(ObservationFormValues::editableValue) ?: "")
+     fun bandsChangedNow() = bands != old.bands.joinToString(" ; ")
+-    val close = { if (dirty) discard = true else dismiss() }
++    val close = { if (dirtyNow()) discard = true else dismiss() }
+     FormDialog(old.name, close, actions = {
+         if (error) Text("Vérifie les charges : minimum positif ou nul, maximum au moins égal au minimum ; les autres charges respectent la tare connue.",
+             color = MaterialTheme.colorScheme.error)

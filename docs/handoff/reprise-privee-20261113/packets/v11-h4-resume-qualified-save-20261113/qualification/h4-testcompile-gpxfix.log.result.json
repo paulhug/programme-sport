@@ -1,0 +1,12 @@
+{
+  "phase": "official-local-compile-only",
+  "exit_code": 0,
+  "elapsed_gradle_report": "2m36s",
+  "task": ":app-ui:compileDebugUnitTestKotlin",
+  "base_git_sha": "24d3c0a50aecb0538aaee83e4cad1d88dc137e26",
+  "assembly": "H4 + singlefixtureFQfix",
+  "h4_selection_sha256": "bfa0356115670e6ece53939a50c55fbe3d227ae29535e4147693051b258f654e",
+  "log_sha256": "a63bf7d5d54f1764a664618ec137b6b03f6a1c4fbc82a96be5dfffb33d4d63e5",
+  "test_bodies_executed": false,
+  "CI_gate_claim": false
+}

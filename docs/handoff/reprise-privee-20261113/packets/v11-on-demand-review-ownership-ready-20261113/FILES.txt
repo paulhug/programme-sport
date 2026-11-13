@@ -1,0 +1,4 @@
+app-ui/src/main/kotlin/com/programmesport/adaptive/SessionSwitchHost.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/Training2027Host.kt
+app-ui/src/test/kotlin/com/programmesport/adaptive/SessionSwitchControlOwnershipJourneyTest.kt
+app-ui/src/test/kotlin/com/programmesport/adaptive/OnDemandProgramContinuityJourneyTest.kt

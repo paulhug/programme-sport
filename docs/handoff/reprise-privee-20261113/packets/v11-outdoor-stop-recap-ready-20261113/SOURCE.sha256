@@ -1,0 +1,4 @@
+2838fd7f1109a1fd8be8a0bff6530cb1e409352a80200ba5c72674c25021e803  app-ui/src/main/kotlin/com/programmesport/adaptive/RoutePlanner.kt
+56d4175d80be9b5a308f721cc7e27c3760d3cc2c175f943d8ba0f728552fada7  app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorOutingNavigation.kt
+02915b42f73bbe45467ce75daff823c8e5d26009dfad9ddb014dc64240d1e6b1  app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorOutingNavigationTest.kt
+487fbd6331cc0388138409b7f8dbc7a96c6b1efaab5da7d8226de0f069318b62  app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorStopRecapJourneyTest.kt

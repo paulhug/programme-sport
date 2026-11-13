@@ -1,0 +1,25 @@
+package com.programmesport
+// Validation-only extraction of the acquired G selectors, not a writer or production implementation.
+object AssistantEntityReferences {
+ private fun flat(text:String)=AssistantSignals.flatten(text)
+ fun goal(original:String,goals:List<Goal>,selectedId:String?=null,requestedId:String?=null):Goal? {
+        val clean = " " + flat(original).replace(Regex("[^a-z0-9]+"), " ").trim() + " "
+        val names = goals.filter { goal ->
+            val name = flat(goal.name).replace(Regex("[^a-z0-9]+"), " ").trim()
+            name.length >= 3 && clean.contains(" $name ") || original.split(Regex("\\s+")).contains(goal.id)
+        }
+        val attached = selectedId
+        return (names + goals.filter { it.id == attached }).distinctBy { it.id }.singleOrNull()
+            ?.takeIf { requestedId == null || requestedId == it.id }
+ }
+ fun program(text:String,programs:List<GoalProgram>,selectedId:String?=null,requestedId:String?=null):GoalProgram? {
+ if(selectedId!=null && programs.none {it.id==selectedId})return null
+        val named = programs.filter { value ->
+            AssistantProgramReferences.mentions(text, value.title) || text.split(Regex("\\s+")).contains(value.id)
+        }
+        val attached = selectedId
+        if (attached != null && named.isEmpty() && !AssistantProgramReferences.unqualified(text)) return null
+        return (named + programs.filter { it.id == attached }).distinctBy { it.id }.singleOrNull()
+            ?.takeIf { requestedId == null || it.id == requestedId }
+ }
+}

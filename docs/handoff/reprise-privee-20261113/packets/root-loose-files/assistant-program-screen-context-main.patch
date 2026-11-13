@@ -1,0 +1,39 @@
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt
+@@ -1131,6 +1131,7 @@
+             routeOpen -> "Outdoor"
+             syncPage == SyncPage.HEALTH_BACKUP -> "ta sauvegarde"
+             tab == 6 && bodyView == "health" -> "Santé"
++            goalProgramsOpen -> "ton programme"
+             programsHubOpen -> "tes ambitions"
+             tab == 5 -> "Entraîner"
+             else -> "Jour"
+@@ -1700,8 +1701,8 @@
+                     if (!routeOutingVisible) {
+                         val routeContext by vm.routeController.state.collectAsStateWithLifecycle()
+                         val savedRoute = routeContext.selected?.id?.takeIf { id -> state.routes.any { it.id == id } }
+-                        val linkedSession = programSessionId?.takeIf { id -> state.sessions.any { it.id == id } }
+-                        AssistantContextEntry(AssistantScreenQuestions.outdoor(savedRoute, linkedSession), askScreenContext)
++                        AssistantContextEntry(if (savedRoute != null) AssistantScreenQuestions.route(savedRoute)
++                            else AssistantScreenQuestion("Aide-moi à préparer une sortie Outdoor adaptée à mon programme."), askScreenContext)
+                     }
+                     Box(Modifier.weight(1f)) {
+                     RoutePlannerScreen(
+@@ -2018,17 +2019,6 @@
+                             if (currentGoal == expectedGoal && currentGoal?.programId == expectedParent.id && currentParent == expectedParent)
+                                 ambitionGoalId = expectedGoal.id
+                             else vm.message.value = "L’objectif ou son programme a changé. Reprends depuis ses données actuelles."
+-                        }, onAsk = askProgram@{ expectedParent ->
+-                            if (navigationDataEpoch != vm.dataEpoch.value || !vm.journalGestureAccepted(journalGesture)) return@askProgram
+-                            val expectedHead = state.entries.singleOrNull { it.kind == "goal_program" && it.entity == expectedParent.id }
+-                            val currentHead = vm.state.value.entries.singleOrNull { it.kind == "goal_program" && it.entity == expectedParent.id }
+-                            val parent = vm.state.value.goalPrograms.singleOrNull { it.id == expectedParent.id }
+-                            if (expectedHead == null || expectedHead != currentHead || parent != expectedParent) {
+-                                vm.message.value = "Ce programme a changé. Rouvre sa source avant de demander son explication."
+-                            } else {
+-                                val question = AssistantScreenQuestions.program(expectedParent.id)
+-                                askScreenContext(question.selection, question.prompt)
+-                            }
+                         })
+                 }
+             } else if (settingsOpen) {

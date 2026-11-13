@@ -1,0 +1,10 @@
+experience-2027/src/main/kotlin/com/programmesport/experience/training/SessionPreviewAuthority.kt
+experience-2027/src/test/kotlin/com/programmesport/experience/training/SessionPreviewAuthorityTest.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/Training2027Host.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/TrainingPages2027.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/SessionChange.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/SessionChangeSheet.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/SessionSwitchHost.kt
+app-ui/src/test/kotlin/com/programmesport/adaptive/SessionPreviewFreshnessJourneyTest.kt
+app-ui/src/test/kotlin/com/programmesport/adaptive/PlannedSessionLifecycleJourneyTest.kt
+app-ui/src/test/kotlin/com/programmesport/adaptive/SessionSwitchTypedJourneyTest.kt

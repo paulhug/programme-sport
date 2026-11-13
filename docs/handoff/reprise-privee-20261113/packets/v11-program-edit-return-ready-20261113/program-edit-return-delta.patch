@@ -1,0 +1,665 @@
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/GoalProgramEditDraft.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/GoalProgramEditDraft.kt
+@@ -16,12 +16,47 @@
+     val selected: Set<String> = emptySet(),
+     val external: Goal? = null,
+ ) {
++    class Submission(val review: ProgramEditReview)
+     val children = children.filter { it.programId == source.id }.toList()
+     val expectedGoals = this.children + listOfNotNull(external)
+     val fields = VolatileUiStateMemory()
+-    var review by mutableStateOf<ProgramEditReview?>(null)
++    var revision by mutableLongStateOf(0L)
++        private set
++    private var currentReview by mutableStateOf<ProgramEditReview?>(null)
++    var review: ProgramEditReview?
++        get() = currentReview
++        set(value) {
++            if (pending != null || accepted != null) return
++            currentReview = value
++            revision++
++        }
+     var conflict by mutableStateOf(false)
+     var error by mutableStateOf<String?>(null)
++    var pending by mutableStateOf<Submission?>(null)
++        private set
++    var accepted by mutableStateOf<Submission?>(null)
++        private set
++    private var acknowledged: Submission? = null
++    private var epoch: Long? = null
++    fun ownsEpoch(current: Long): Boolean {
++        if (epoch == null) epoch = current
++        return epoch == current
++    }
++    fun begin(expected: ProgramEditReview): Submission? {
++        if (pending != null || accepted != null || review !== expected) return null
++        return Submission(expected).also { pending = it; revision++; error = null }
++    }
++    fun fail(ticket: Submission, reason: String) {
++        if (pending === ticket) { pending = null; revision++; error = reason }
++    }
++    fun complete(ticket: Submission) {
++        if (pending === ticket) { pending = null; accepted = ticket; revision++; error = null }
++    }
++    fun acknowledge(ticket: Submission): Boolean {
++        if (accepted !== ticket || acknowledged === ticket) return false
++        acknowledged = ticket
++        return true
++    }
+     init {
+         require(this.children.map { it.id }.distinct().size == this.children.size)
+         require(external == null || external.programId == null && this.children.none { it.id == external.id })
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/GoalProgramEdit2027.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/GoalProgramEdit2027.kt
+@@ -4,6 +4,8 @@
+ import androidx.compose.runtime.*
+ import androidx.compose.ui.Modifier
+ import androidx.compose.ui.platform.testTag
++import androidx.lifecycle.Lifecycle
++import androidx.lifecycle.compose.LocalLifecycleOwner
+ import com.programmesport.*
+ 
+ /** One review and one atomic write for metadata, membership and selected child changes. */
+@@ -13,35 +15,68 @@
+     close: () -> Unit, replace: (GoalProgramEditDraft) -> Unit,
+ ) {
+     val busy by vm.busy.collectAsState()
+-    LaunchedEffect(state.goalPrograms, state.goals) { if (!draft.matches(state)) draft.conflict = true }
+-    val guardedClose = { if (!busy) close() }
+-    key(draft) {
++    val epoch by vm.dataEpoch.collectAsState()
++    val lifecycle by LocalLifecycleOwner.current.lifecycle.currentStateFlow.collectAsState()
++    val sourceOwned = draft.ownsEpoch(epoch)
++    val currentClose by rememberUpdatedState(close)
++    val currentReplace by rememberUpdatedState(replace)
++    val locked = busy || draft.pending != null || draft.accepted != null
++    val gestures = rememberConsentSettingsGestures(Triple(draft, epoch, draft.revision)) {
++        Triple(draft, vm.dataEpoch.value, draft.revision)
++    }
++    fun interactive() = sourceOwned && draft.ownsEpoch(vm.dataEpoch.value) && !vm.busy.value &&
++        draft.pending == null && draft.accepted == null
++    fun canLeave() = !vm.busy.value && draft.pending == null &&
++        (draft.accepted == null || !draft.ownsEpoch(vm.dataEpoch.value))
++    val accepted = draft.accepted
++    LaunchedEffect(draft, accepted, lifecycle, epoch) {
++        if (accepted != null && lifecycle.isAtLeast(Lifecycle.State.RESUMED) && draft.ownsEpoch(epoch) && draft.acknowledge(accepted))
++            currentClose()
++    }
++    LaunchedEffect(state.goalPrograms, state.goals, draft.pending, draft.accepted) {
++        if (draft.pending == null && draft.accepted == null && !draft.matches(state)) draft.conflict = true
++    }
++    val guardedClose = gestures.bind { if (canLeave()) currentClose() }
++    val defaults = gestures.bind<Triple<GoalProgram, Boolean, Boolean>> { (value, priority, deadline) ->
++        if (interactive()) draft.defaults(value, priority, deadline, System.currentTimeMillis())
++    }
++    val batch = gestures.bind<List<Goal>> { values ->
++        if (interactive()) try { draft.batch(values, System.currentTimeMillis()) }
++        catch (error: IllegalArgumentException) { draft.error = error.message }
++    }
++    // A staged review owns the screen. Keep fields in the private registry while removing
++    // the old editable dialog, so queued input cannot alter the already reviewed values.
++    if (draft.review == null) key(draft) {
+         VolatileUiStateHost(draft.fields) {
+             when (draft.kind) {
+                 ProgramEditKind.DEFAULTS -> GoalProgramForm(draft.source, guardedClose, reviewOnly = true) { value, priority, deadline ->
+-                    draft.defaults(value, priority, deadline, System.currentTimeMillis())
++                    defaults(Triple(value, priority, deadline))
+                 }
+                 ProgramEditKind.BATCH -> GoalBatchDialog(draft.source, draft.children, draft.selected, guardedClose, failure = draft.error, reviewOnly = true) { values ->
+-                    try { draft.batch(values, System.currentTimeMillis()) }
+-                    catch (error: IllegalArgumentException) { draft.error = error.message }
++                    batch(values)
+                 }
+                 else -> Unit
+             }
+         }
+     }
+     draft.review?.let { review ->
+-        val back = { if (!busy) {
++        val back = gestures.bind { if (canLeave()) {
+             if (draft.kind in setOf(ProgramEditKind.ATTACH, ProgramEditKind.DETACH)) close() else draft.review = null
+         } }
+         FormDialog("Relire les changements", back, actions = {
+             draft.error?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("program-edit-error")) }
+-            if (busy) Text("Enregistrement de l’ensemble…")
+-            WideButton("Confirmer les changements", !busy) {
++            if (locked) Text("Enregistrement de l’ensemble…")
++            if (!sourceOwned) Text("Les données ont été remplacées. Ce brouillon ne peut plus modifier ce programme.")
++            WideButton("Confirmer les changements", !locked && sourceOwned, onClick = gestures.bind {
+                 // Snapshot is read again at the gesture; the repository still compares inside its transaction.
+-                if (!draft.matches(vm.state.value)) draft.conflict = true
+-                else vm.editGoalProgram(draft.source, review.program, draft.expectedGoals, review.goals,
+-                    onError = { draft.error = it }, onSaved = close)
+-            }
++                if (interactive()) {
++                    if (!draft.matches(vm.state.value)) draft.conflict = true
++                    else draft.begin(review)?.let { ticket ->
++                        vm.editGoalProgram(draft.source, ticket.review.program, draft.expectedGoals, ticket.review.goals,
++                            onError = { draft.fail(ticket, it) }, onSaved = { draft.complete(ticket) })
++                    }
++                }
++            })
+         }) {
+             Text(review.program.title, style = MaterialTheme.typography.headlineSmall)
+             Text(review.summary, Modifier.testTag("program-edit-review"))
+@@ -61,21 +96,41 @@
+                 Text(if (goal.programId == null) "Retiré de ce programme, objectif conservé." else
+                     "Héritage priorité : ${if (goal.inheritProgramPriority) "actif" else "exception"} · échéance : ${if (goal.inheritProgramDeadline) "actif" else "exception"}")
+             }
++            val changes = review.goals.associateBy { it.id }
++            draft.expectedGoals.forEach { before ->
++                val after = changes[before.id] ?: before
++                val previous = programReviewMetadata(draft.source, before)
++                val next = programReviewMetadata(review.program, after)
++                if (previous != next || before != after) {
++                    Text(before.name, style = MaterialTheme.typography.titleMedium)
++                    Text("Avant · $previous")
++                    Text("Après · $next", Modifier.testTag("program-edit-effective-${before.id}"))
++                }
++            }
+             Text("Le programme et les objectifs indiqués sont enregistrés ensemble. Aucune séance ni performance n’est créée ou supprimée.")
+         }
+     }
+-    if (draft.conflict) AlertDialog(
+-        onDismissRequest = { if (!busy) draft.conflict = false },
++    if (draft.conflict && !locked) AlertDialog(
++        onDismissRequest = gestures.bind { if (interactive()) draft.conflict = false },
+         modifier = Modifier.testTag("program-source-changed"),
+         title = { Text("Le programme ou ses objectifs ont changé") },
+         text = { Text("Ton brouillon est conservé. Il ne peut pas remplacer cette nouvelle version. Recharger remplace les saisies et la proposition par les faits actuels ; une sélection incomplète ne sera jamais appliquée en partie." + draft.error?.let { "\n$it" }.orEmpty()) },
+-        confirmButton = { TextButton({
+-            if (!busy) {
++        confirmButton = { TextButton(gestures.bind {
++            if (interactive()) {
+                 val fresh = draft.reloaded(vm.state.value)
+-                if (fresh != null) replace(fresh)
++                if (fresh != null) currentReplace(fresh)
+                 else draft.error = "Le programme, le rattachement ou la sélection n’est plus disponible. Ferme puis reprends depuis sa version actuelle."
+             }
+-        }, enabled = !busy) { Text("Recharger la version actuelle") } },
+-        dismissButton = { TextButton({ draft.conflict = false }, enabled = !busy) { Text("Garder mon brouillon") } },
++        }, enabled = !locked && sourceOwned) { Text("Recharger la version actuelle") } },
++        dismissButton = { TextButton(gestures.bind { if (interactive()) draft.conflict = false }, enabled = !locked && sourceOwned) { Text("Garder mon brouillon") } },
+     )
+ }
++
++/** Display the effect of the reviewed parent without copying inherited values into child payloads. */
++private fun programReviewMetadata(parent: GoalProgram, goal: Goal): String {
++    val resolved = goal.takeIf { it.programId == parent.id }?.let { GoalPrograms.resolve(parent, it) }
++    val priority = resolved?.priority ?: goal.priority
++    val deadline = if (resolved != null) resolved.deadline else goal.deadline
++    return "Priorité ${number(priority)} (${if (resolved?.priorityInherited == true) "commune" else "propre"}) · " +
++        "échéance ${deadline?.let(GoalDates::display) ?: "aucune"} (${if (resolved?.deadlineInherited == true) "commune" else "propre"})"
++}
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/GoalProgramsScreen.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/GoalProgramsScreen.kt
+@@ -258,8 +258,8 @@
+     var editDeadline by rememberSaveable {mutableStateOf(false)}
+     var error by remember {mutableStateOf(false)}
+     var discard by rememberSaveable { mutableStateOf(false) }
+-    val dirty = priority.isNotBlank() || deadline.isNotBlank() || editPriority || editDeadline
+-    val close = { if (dirty) discard = true else dismiss() }
++    fun dirtyNow() = priority.isNotBlank() || deadline.isNotBlank() || editPriority || editDeadline
++    val close = { if (dirtyNow()) discard = true else dismiss() }
+     FormDialog("Modification groupée",close) {
+         Row(verticalAlignment=androidx.compose.ui.Alignment.CenterVertically) {Checkbox(editPriority,{editPriority=it});Text("Modifier la priorité")}
+         Choose("Priorité",priority,linkedMapOf("0.5" to "FAIBLE","1.0" to "MOYENNE","1.5" to "HAUTE")){priority=it;editPriority=true}
+@@ -290,11 +290,11 @@
+     var applyDeadline by rememberSaveable {mutableStateOf(false)}
+     var error by rememberSaveable {mutableStateOf(false)}
+     var discard by rememberSaveable { mutableStateOf(false) }
+-    val dirty = title != (old?.title ?: "") || description != (old?.description ?: "") ||
++    fun dirtyNow() = title != (old?.title ?: "") || description != (old?.description ?: "") ||
+         status != (old?.status?.name ?: GoalProgramStatus.ACTIVE.name) ||
+         priority != (old?.defaultPriority?.toString() ?: "") ||
+         deadline != (old?.defaultDeadline?.let(GoalDates::display) ?: "") || applyPriority || applyDeadline
+-    val close = { if (dirty) discard = true else dismiss() }
++    val close = { if (dirtyNow()) discard = true else dismiss() }
+     FormDialog(if (old?.title.isNullOrBlank()) "Nouveau programme" else "Modifier le programme", close, actions = {
+         if (error) Text("Vérifie le titre, la priorité et l’échéance.", color = MaterialTheme.colorScheme.error)
+         Text(if (reviewOnly) "La relecture présentera le programme et les objectifs concernés avant de confirmer l’ensemble."
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/GoalProgramComposer.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/GoalProgramComposer.kt
+@@ -58,6 +58,8 @@
+     var deadline by rememberSaveable { mutableStateOf("") }
+     val baseline = continuity.rows.mapNotNull { it.source }
+     val goals = continuity.rows.map { it.value }
++    val renderedRevision = continuity.revision
++    val gestures = rememberConsentSettingsGestures(continuity to renderedRevision) { continuity to continuity.revision }
+     var selection by rememberSaveable { mutableStateOf(setOf<String>()) }
+     var editor by rememberSaveable { mutableStateOf<String?>(null) }
+     var editingId by rememberSaveable { mutableStateOf<String?>(null) }
+@@ -70,11 +72,19 @@
+     var protocolId by rememberSaveable { mutableStateOf(protocols.firstOrNull()?.id.orEmpty()) }
+ 
+     fun replace(values: List<Goal>) {
+-        continuity.replace(values)
+-        selection = selection.intersect(values.map { it.id }.toSet())
+-        error = null
+-    }
+-    val close = {
++        gestures.bind {
++            if (continuity.replace(renderedRevision, values)) {
++                selection = selection.intersect(values.map { it.id }.toSet())
++                error = null
++            }
++        }()
++    }
++    fun open(source: Goal?): ProgramComposerContinuity.Editor? {
++        var result: ProgramComposerContinuity.Editor? = null
++        gestures.bind { result = continuity.open(source, renderedRevision) }()
++        return result
++    }
++    val close = gestures.bind {
+         if (!locked && editor == null && !batch) {
+             if (title.isNotBlank() || description.isNotBlank() || priority != "1.0" ||
+                 deadline.isNotBlank() || goals.isNotEmpty()) discard = true
+@@ -109,14 +119,14 @@
+             Secondary("Ouvrir le programme enregistré") { onOpenExisting(existing.id) }
+         }
+         if (conflicts.isNotEmpty()) Text("Une source a changé. Retire-la du brouillon puis rattache sa version actuelle pour la relire.", color = MaterialTheme.colorScheme.error)
+-        WideButton("Créer le programme et ses objectifs", !locked && editor == null && !batch && existing == null && conflicts.isEmpty()) {
++        WideButton("Créer le programme et ses objectifs", !locked && editor == null && !batch && existing == null && conflicts.isEmpty(), onClick = gestures.bind {
+             try {
+                 val program = draft.copy(title = title.trim(), description = description.trim().ifBlank { null },
+                     defaultPriority = priority.toDoubleOrNull(), defaultDeadline = GoalDates.parse(deadline),
+                     goalOrder = continuity.rows.map { it.value.id }, modified = System.currentTimeMillis())
+                 require(GoalPrograms.valid(program)) { "Vérifie le titre et les valeurs communes." }
+                 require(goals.isNotEmpty()) { "Ajoute au moins un objectif." }
+-                val ticket = continuity.begin(program, state.goals)
++                val ticket = continuity.begin(program, state.goals, renderedRevision)
+                 if (ticket != null) {
+                     if (submit != null) submit(ticket, { continuity.fail(ticket, it) }, { continuity.complete(ticket) })
+                     else save(ticket.program, ticket.goals, ticket.expected)
+@@ -126,7 +136,7 @@
+                 continuity.pending?.let { continuity.fail(it, reason) }
+                 error = reason
+             }
+-        }
++        })
+     }) {
+         if (locked) {
+             Text("Valeurs confirmées · ${draft.title}", style = MaterialTheme.typography.titleLarge)
+@@ -158,14 +168,14 @@
+         Panel("Créer pour ce programme") {
+             Text("Choisis ce que tu veux suivre. Les cibles restent distinctes de tes performances enregistrées.",
+                 style = MaterialTheme.typography.bodyMedium)
+-            Secondary("Sport ou compétence libre") { if (continuity.open(null) != null) { editingId = null; editor = "custom" } }
+-            Secondary("Performance sur un exercice") { if (continuity.open(null) != null) { editingId = null; editor = "exercise" } }
+-            Secondary("Qualité physique") { if (continuity.open(null) != null) { editingId = null; editor = "general" } }
++            Secondary("Sport ou compétence libre") { if (open(null) != null) { editingId = null; editor = "custom" } }
++            Secondary("Performance sur un exercice") { if (open(null) != null) { editingId = null; editor = "exercise" } }
++            Secondary("Qualité physique") { if (open(null) != null) { editingId = null; editor = "general" } }
+         }
+         if (protocols.isNotEmpty()) Panel("Course et épreuves") {
+             Choose("Épreuve de course", protocolId, protocols.associate { it.id to it.name }) { protocolId = it }
+-            Secondary("Objectif pour cette épreuve") { if (continuity.open(null) != null) { editingId = null; editor = "running" } }
+-            Secondary("Course sur une distance libre") { if (continuity.open(null) != null) { editingId = null; editor = "running-custom" } }
++            Secondary("Objectif pour cette épreuve") { if (open(null) != null) { editingId = null; editor = "running" } }
++            Secondary("Course sur une distance libre") { if (open(null) != null) { editingId = null; editor = "running-custom" } }
+             Text("Distance, temps ou navettes : ces formulaires utilisent les objectifs de course du moteur. Définir une cible ne crée aucun résultat de test.",
+                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+         }
+@@ -181,7 +191,7 @@
+                     Text(programDraftTarget(goal, pack), style = MaterialTheme.typography.bodySmall,
+                         color = MaterialTheme.colorScheme.onSurfaceVariant)
+                     Secondary("Rattacher · ${goal.name}") {
+-                        continuity.attach(goal)
++                        gestures.bind { continuity.attach(goal) }()
+                     }
+                 }
+             }
+@@ -194,15 +204,15 @@
+         if (goals.isEmpty()) EmptyState(SportIcons.Goals, "Le programme prend forme ici",
+             "Crée un objectif ou rattache un objectif existant. Tu pourras ensuite modifier l’ordre et les valeurs communes.")
+         else {
+-            Secondary("Sélectionner tous les objectifs") { selection = goals.map { it.id }.toSet() }
++            Secondary("Sélectionner tous les objectifs", gestures.bind { selection = goals.map { it.id }.toSet() })
+             if (selection.isNotEmpty()) SignatureSurface(SignatureTone.CALM) {
+                 Text("${selection.size} objectifs sélectionnés", style = MaterialTheme.typography.titleMedium)
+                 Secondary("Valeurs communes pour ${selection.size} objectif(s)") {
+                     replace(goals.map { if (it.id in selection) it.copy(inheritProgramPriority = true, inheritProgramDeadline = true) else it })
+                 }
+-                Secondary("Exceptions pour ${selection.size} objectif(s)") { batch = true }
++                Secondary("Exceptions pour ${selection.size} objectif(s)", gestures.bind { batch = true })
+                 Secondary("Retirer la sélection du brouillon") { replace(goals.filterNot { it.id in selection }) }
+-                Secondary("Annuler la sélection") { selection = emptySet() }
++                Secondary("Annuler la sélection", gestures.bind { selection = emptySet() })
+             }
+         }
+         goals.forEachIndexed { index, goal ->
+@@ -210,7 +220,7 @@
+                 val previous = baseline.find { it.id == goal.id }
+                 Row(verticalAlignment = Alignment.CenterVertically) {
+                     Checkbox(goal.id in selection,
+-                        { checked -> selection = if (checked) selection + goal.id else selection - goal.id },
++                        gestures.repeated<Boolean> { checked -> selection = if (checked) selection + goal.id else selection - goal.id },
+                         Modifier.semantics { contentDescription = "Sélectionner · ${goal.name}" })
+                     Text(if (previous == null) "Objectif à créer" else "Objectif enregistré · à rattacher",
+                         Modifier.weight(1f), style = MaterialTheme.typography.labelLarge)
+@@ -227,7 +237,7 @@
+                 if (com.programmesport.chemin.c6.AmbitionAdoption.isAmbition(goal)) CompositeProgramAxes2027(goal, state, pack,
+                     programs = state.goalPrograms.filterNot { it.id == draft.id } + draft, draft = true)
+                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+-                    OutlinedButton({ if (continuity.open(goal) != null) { editingId = goal.id; editor = "edit" } },
++                    OutlinedButton({ if (open(goal) != null) { editingId = goal.id; editor = "edit" } },
+                         Modifier.heightIn(min = 48.dp).semantics { contentDescription = "Modifier · ${goal.name}" }) { Text("Modifier") }
+                     if (index > 0) OutlinedButton({ replace(goals.toMutableList().apply { add(index - 1, removeAt(index)) }) },
+                         Modifier.heightIn(min = 48.dp).semantics { contentDescription = "Monter · ${goal.name}" }) { Text("Monter") }
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/ProgramComposerContinuity.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/ProgramComposerContinuity.kt
+@@ -22,24 +22,35 @@
+         private set
+     var error by mutableStateOf<String?>(null)
+         private set
++    var revision by mutableLongStateOf(0L)
++        private set
++    fun replace(expectedRevision: Long, values: List<Goal>): Boolean {
++        if (revision != expectedRevision || pending != null || committed != null || editor != null) return false
++        replace(values)
++        return true
++    }
+     fun replace(values: List<Goal>) {
+         if (pending != null || committed != null) return
+         require(values.map { it.id }.distinct().size == values.size) { "Un objectif ne peut figurer qu’une fois." }
+         rows = values.map { value -> Row(value, rows.find { it.value.id == value.id }?.source) }
++        revision++
+         error = null
+     }
+     fun attach(source: Goal): Boolean {
+         if (pending != null || committed != null || editor != null || source.programId != null || rows.any { it.value.id == source.id }) return false
+         rows = rows + Row(source.copy(programId = id, modified = System.currentTimeMillis()), source)
++        revision++
+         return true
+     }
+-    fun open(source: Goal?): Editor? {
+-        if (pending != null || committed != null || editor != null) return null
+-        return Editor(UUID.randomUUID().toString(), source).also { editor = it }
++    fun open(source: Goal?, expectedRevision: Long = revision): Editor? {
++        if (revision != expectedRevision || pending != null || committed != null || editor != null ||
++            source != null && rows.none { it.value == source }) return null
++        return Editor(UUID.randomUUID().toString(), source).also { editor = it; revision++ }
+     }
+     fun cancel(lease: Editor?): Boolean {
+         if (lease == null || editor != lease) return false
+         editor = null
++        revision++
+         return true
+     }
+     fun accept(lease: Editor?, value: Goal, useCommon: Boolean): Boolean {
+@@ -57,7 +68,11 @@
+     fun conflicts(current: List<Goal>): Set<String> = rows.filter { row ->
+         current.singleOrNull { it.id == row.value.id } != row.source
+     }.map { it.value.id }.toSet()
+-    fun begin(program: GoalProgram, current: List<Goal>): Submission? {
++    fun begin(program: GoalProgram, current: List<Goal>, expectedRevision: Long = revision): Submission? {
++        if (revision != expectedRevision) {
++            error = "L’ordre ou les objectifs du brouillon ont changé. Relis-les avant de confirmer."
++            return null
++        }
+         if (pending != null || committed != null || editor != null) return null
+         if (conflicts(current).isNotEmpty()) {
+             error = "Un objectif source a changé ou a été retiré. Retire-le du brouillon puis rattache sa version actuelle pour la relire."
+@@ -65,12 +80,12 @@
+         }
+         require(program.id == id && program.created == created && program.goalOrder == rows.map { it.value.id })
+         return Submission(UUID.randomUUID().toString(), program, rows.map { it.value }, rows.associate { it.value.id to it.source })
+-            .also { pending = it; error = null }
++            .also { pending = it; revision++; error = null }
+     }
+     fun fail(ticket: Submission, reason: String) {
+-        if (pending?.token == ticket.token) { pending = null; error = reason }
++        if (pending?.token == ticket.token) { pending = null; revision++; error = reason }
+     }
+     fun complete(ticket: Submission) {
+-        if (pending?.token == ticket.token) { pending = null; committed = ticket; error = null }
++        if (pending?.token == ticket.token) { pending = null; committed = ticket; revision++; error = null }
+     }
+ }
+--- /dev/null
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/GoalProgramEditReceiptJourneyTest.kt
+@@ -0,0 +1,163 @@
++package com.programmesport.adaptive
++
++import androidx.compose.material3.*
++import androidx.compose.runtime.*
++import androidx.compose.runtime.saveable.rememberSaveable
++import androidx.compose.ui.semantics.SemanticsActions
++import androidx.compose.ui.test.*
++import androidx.compose.ui.test.junit4.StateRestorationTester
++import androidx.compose.ui.test.junit4.createComposeRule
++import androidx.lifecycle.*
++import androidx.lifecycle.compose.LocalLifecycleOwner
++import androidx.test.core.app.ApplicationProvider
++import com.programmesport.*
++import kotlinx.coroutines.sync.Mutex
++import org.junit.Assert.*
++import org.junit.After
++import org.junit.Rule
++import org.junit.Test
++import org.junit.runner.RunWith
++import org.robolectric.RobolectricTestRunner
++import org.robolectric.annotation.Config
++import org.robolectric.annotation.GraphicsMode
++import org.robolectric.annotation.SQLiteMode
++import org.robolectric.util.ReflectionHelpers
++
++/** Real form/review, VM and Room; no sport facts are supplied by this fixture. */
++@RunWith(RobolectricTestRunner::class)
++@Config(sdk = [34], qualifiers = "fr-rFR-w411dp-h891dp", application = TestSportApplication::class)
++@GraphicsMode(GraphicsMode.Mode.LEGACY)
++@SQLiteMode(SQLiteMode.Mode.NATIVE)
++class GoalProgramEditReceiptJourneyTest {
++    @get:Rule val compose = createComposeRule()
++    private val models = ViewModelStore()
++    private val restoration = StateRestorationTester(compose)
++    private val parent = GoalProgram("SYNTHETIC-parent", "Même titre", defaultPriority = 1.0,
++        defaultDeadline = 1_900_000_042_123L, created = 10, modified = 20, goalOrder = listOf("first", "second"))
++    private val first = Goal("first", "Priorité héritée", null, "weight", 75.0, "kg", 0.5,
++        1_901_000_000_123L, GoalStatus.ACTIVE, 10, 20, programId = parent.id, inheritProgramPriority = true)
++    private val second = first.copy(id = "second", name = "Échéance héritée", priority = 1.5,
++        deadline = 1_899_000_000_123L, inheritProgramPriority = false, inheritProgramDeadline = true)
++    @After fun dispose() { compose.runOnIdle { models.clear() } }
++    private fun model(): AppModel {
++        val vm = AppModel(ApplicationProvider.getApplicationContext<TestSportApplication>())
++        models.put("program", vm)
++        compose.repositoryFixture { vm.repo.saveGoalProgram(parent, listOf(first, second), mapOf(first.id to null, second.id to null)) }
++        compose.awaitOrDump("canonical parent and children loaded", 20_000) { vm.state.value.loaded && vm.state.value.goals.size == 2 }
++        return vm
++    }
++    private fun confirm() = requireNotNull(compose.onNodeWithText("Confirmer les changements").performScrollTo()
++        .fetchSemanticsNode().config[SemanticsActions.OnClick].action)
++    private fun draft() = GoalProgramEditDraft(parent, listOf(first, second)).also {
++        it.defaults(parent.copy(title = "Brouillon relu", defaultPriority = 0.5, defaultDeadline = null,
++            modified = 30), false, false, 30)
++    }
++    private fun render(vm: AppModel, initial: GoalProgramEditDraft, lifecycleOwner: LifecycleOwner? = null) {
++        var current by mutableStateOf(initial)
++        restoration.setContent {
++            val state by vm.state.collectAsState()
++            var open by rememberSaveable { mutableStateOf(true) }
++            val content: @Composable () -> Unit = { MaterialTheme {
++                if (open) GoalProgramEdit2027(vm, state, current, { open = false }, { current = it })
++                else Text("CURRENT-EDITOR-CLOSED")
++            } }
++            if (lifecycleOwner == null) content()
++            else CompositionLocalProvider(LocalLifecycleOwner provides lifecycleOwner, content = content)
++        }
++    }
++    @Test fun aQueuedCommitAcknowledgesTheCurrentRotatedEditorOnceAndKeepsInheritedAndOwnFieldsDistinct() {
++        val vm = model(); val draft = draft()
++        val lifecycle = object : LifecycleOwner {
++            val registry = LifecycleRegistry.createUnsafe(this)
++            override val lifecycle: Lifecycle get() = registry
++        }.also { it.registry.currentState = Lifecycle.State.RESUMED }
++        render(vm, draft, lifecycle)
++        val before = compose.repositoryFixture { vm.repo.currentKinds(setOf("goal", "activity", "session", "test", "observation")) }
++        assertEquals(1.0, GoalPrograms.resolve(parent, first).priority, 0.0)
++        assertEquals(parent.defaultDeadline, GoalPrograms.resolve(parent, second).deadline)
++        compose.onNodeWithTag("program-edit-effective-first").performScrollTo().assertTextContains("Après · Priorité 0,5 (commune)")
++        compose.onNodeWithTag("program-edit-effective-second").performScrollTo().assertTextContains("échéance aucune (commune)")
++        val mutex = ReflectionHelpers.getField<Mutex>(vm.repo, "mutex"); val owner = Any(); var held = false
++        try {
++            compose.repositoryFixture { mutex.lock(owner); held = true }
++            val old = confirm()
++            compose.runOnIdle { old(); old() }
++            compose.awaitOrDump("one write queued") { draft.pending != null && vm.busy.value }
++            restoration.emulateSavedInstanceStateRestore()
++            compose.runOnIdle { lifecycle.registry.currentState = Lifecycle.State.STARTED }
++            mutex.unlock(owner); held = false
++            compose.awaitOrDump("legitimate receipt retained while paused", 20_000) { draft.accepted != null }
++            compose.onNodeWithText("CURRENT-EDITOR-CLOSED").assertDoesNotExist()
++            compose.runOnIdle { lifecycle.registry.currentState = Lifecycle.State.RESUMED }
++            compose.awaitOrDump("current composition receives successful commit", 20_000) {
++                compose.onAllNodesWithText("CURRENT-EDITOR-CLOSED").fetchSemanticsNodes().isNotEmpty()
++            }
++            val saved = vm.state.value.goalPrograms.single()
++            assertEquals("Brouillon relu", saved.title)
++            assertEquals(listOf("first", "second"), saved.goalOrder)
++            assertEquals(0.5, GoalPrograms.resolve(saved, first).priority, 0.0)
++            assertEquals(first.deadline, GoalPrograms.resolve(saved, first).deadline)
++            assertEquals(1.5, GoalPrograms.resolve(saved, second).priority, 0.0)
++            assertNull(GoalPrograms.resolve(saved, second).deadline) // No old own date resurrected.
++            assertEquals(listOf(first, second).toSet(), vm.state.value.goals.toSet())
++            assertEquals(before, compose.repositoryFixture { vm.repo.currentKinds(setOf("goal", "activity", "session", "test", "observation")) })
++            assertEquals(2, compose.repositoryFixture { vm.repo.backup().entries.count { it.kind == "goal_program" } })
++            compose.runOnIdle { old() }
++            assertEquals(2, compose.repositoryFixture { vm.repo.backup().entries.count { it.kind == "goal_program" } })
++        } finally { if (held) mutex.unlock(owner) }
++    }
++    @Test fun anOldConfirmCannotReviveAfterPauseButTheFreshRenderedReviewCanCommit() {
++        val vm = model(); val draft = draft()
++        val owner = object : LifecycleOwner {
++            val registry = LifecycleRegistry.createUnsafe(this)
++            override val lifecycle: Lifecycle get() = registry
++        }.also { it.registry.currentState = Lifecycle.State.RESUMED }
++        render(vm, draft, owner)
++        val before = compose.repositoryFixture { vm.repo.current() }
++        val old = confirm()
++        compose.runOnIdle { owner.registry.currentState = Lifecycle.State.STARTED }
++        compose.waitForIdle()
++        compose.runOnIdle { owner.registry.currentState = Lifecycle.State.RESUMED }
++        compose.waitForIdle()
++        compose.runOnIdle { old() }
++        assertEquals(before, compose.repositoryFixture { vm.repo.current() })
++        assertNull(draft.pending)
++        val fresh = confirm()
++        compose.runOnIdle { fresh() }
++        compose.awaitOrDump("fresh confirmation committed", 20_000) { vm.state.value.goalPrograms.single().title == "Brouillon relu" }
++    }
++    @Test fun removingTheParentThenCreatingAHomonymNeverRetargetsAnAlreadyReviewedChange() {
++        val vm = model(); val draft = draft(); render(vm, draft)
++        val old = confirm()
++        val replacement = parent.copy(id = "SYNTHETIC-other-parent", goalOrder = emptyList())
++        compose.repositoryFixture { vm.repo.deleteGoalProgram(parent); vm.repo.saveGoalProgram(replacement, emptyList()) }
++        compose.awaitOrDump("different parent loaded") { vm.state.value.goalPrograms.singleOrNull()?.id == replacement.id }
++        val afterReplacement = compose.repositoryFixture { vm.repo.current() }
++        compose.runOnIdle { old() }
++        compose.onNodeWithTag("program-source-changed").assertExists()
++        assertEquals("Brouillon relu", draft.review!!.program.title)
++        assertEquals(parent, draft.source)
++        assertNull(draft.pending)
++        assertEquals(afterReplacement, compose.repositoryFixture { vm.repo.current() })
++        compose.onNodeWithText("Recharger la version actuelle").performClick()
++        assertEquals(parent, draft.source)
++        assertTrue(draft.error!!.contains("n’est plus disponible"))
++        assertEquals(listOf(replacement), vm.state.value.goalPrograms)
++    }
++    @Test fun returningFromReviewRestoresPrivateMetadataInsteadOfResettingTheEditorsSource() {
++        val vm = model()
++        val draft = GoalProgramEditDraft(parent, listOf(first, second))
++        render(vm, draft)
++        val before = compose.repositoryFixture { vm.repo.current() }
++        compose.onNodeWithText("Titre").performScrollTo().performTextReplacement("Brouillon avant relecture")
++        compose.onNodeWithText("Relire les changements").performScrollTo().performClick()
++        compose.onNodeWithTag("program-edit-review").assertExists()
++        compose.onAllNodesWithText("Fermer").onLast().performClick()
++        compose.onNodeWithText("Titre").performScrollTo().assertTextContains("Brouillon avant relecture")
++        restoration.emulateSavedInstanceStateRestore()
++        compose.onNodeWithText("Titre").performScrollTo().assertTextContains("Brouillon avant relecture")
++        assertEquals(parent, draft.source)
++        assertEquals(listOf(first, second), draft.children)
++        assertEquals(before, compose.repositoryFixture { vm.repo.current() })
++    }
++}
+--- /dev/null
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/ProgramComposerOrderRevisionJourneyTest.kt
+@@ -0,0 +1,78 @@
++package com.programmesport.adaptive
++
++import androidx.compose.material3.*
++import androidx.compose.ui.semantics.SemanticsActions
++import androidx.compose.ui.test.*
++import androidx.compose.ui.test.junit4.StateRestorationTester
++import androidx.compose.ui.test.junit4.createComposeRule
++import androidx.compose.ui.text.AnnotatedString
++import com.programmesport.*
++import kotlinx.serialization.encodeToString
++import org.junit.Assert.*
++import org.junit.Rule
++import org.junit.Test
++import org.junit.runner.RunWith
++import org.robolectric.RobolectricTestRunner
++import org.robolectric.annotation.Config
++import org.robolectric.annotation.GraphicsMode
++
++@RunWith(RobolectricTestRunner::class)
++@Config(sdk = [34], qualifiers = "fr-rFR-w411dp-h891dp", application = TestSportApplication::class)
++@GraphicsMode(GraphicsMode.Mode.LEGACY)
++class ProgramComposerOrderRevisionJourneyTest {
++    @get:Rule val compose = createComposeRule()
++    @Test fun anOldMoveCannotResurrectARemovedSourceAndAnOldConfirmCannotAdoptAnUnreviewedOrder() {
++        val first = Goal("first", "Première source", null, "weight", 75.0, "kg", 0.5, null, GoalStatus.ACTIVE, 10, 20)
++        val second = first.copy(id = "second", name = "Seconde source")
++        val state = Snapshot(listOf(first, second).map { Entry("head-${it.id}", it.id, "goal", 20, 20, "UTC", Codec.json.encodeToString(it)) }, true)
++        val restoration = StateRestorationTester(compose)
++        var packet: ProgramComposerContinuity.Submission? = null
++        restoration.setContent { MaterialTheme {
++            GoalProgramComposer(state, ContentPack.load(), {}, submit = { submitted, _, _ -> packet = submitted }) {
++                _, _, _ -> fail("Legacy save must not be used")
++            }
++        } }
++        compose.onNodeWithText("Titre du programme").performScrollTo().performTextReplacement("Un programme relu")
++        listOf(first, second).forEach { compose.onNodeWithText("Rattacher · ${it.name}").performScrollTo().performClick() }
++        val oldMove = requireNotNull(compose.onNodeWithContentDescription("Monter · ${second.name}")
++            .performScrollTo().fetchSemanticsNode().config[SemanticsActions.OnClick].action)
++        val oldEdit = requireNotNull(compose.onNodeWithContentDescription("Modifier · ${first.name}")
++            .performScrollTo().fetchSemanticsNode().config[SemanticsActions.OnClick].action)
++        val oldSave = requireNotNull(compose.onNodeWithText("Créer le programme et ses objectifs")
++            .performScrollTo().fetchSemanticsNode().config[SemanticsActions.OnClick].action)
++        compose.onNodeWithContentDescription("Retirer · ${first.name}").performScrollTo().performClick()
++        compose.runOnIdle { oldMove(); oldEdit(); oldSave() }
++        assertNull(packet)
++        compose.onNodeWithText("1. ${second.name}").performScrollTo().assertExists()
++        compose.onNodeWithText("2. ${first.name}").assertDoesNotExist()
++        compose.onNodeWithText("Mettre à jour le brouillon").assertDoesNotExist()
++        restoration.emulateSavedInstanceStateRestore()
++        compose.onNodeWithText("1. ${second.name}").performScrollTo().assertExists()
++        compose.onNodeWithText("Créer le programme et ses objectifs").performScrollTo().performClick()
++        assertNotNull(packet)
++        assertEquals(listOf(second.id), packet!!.program.goalOrder)
++        assertEquals(listOf(second.id), packet!!.goals.map { it.id })
++        assertEquals(mapOf(second.id to second), packet!!.expected)
++        assertEquals(listOf(first, second), state.goals)
++    }
++    @Test fun aCapturedCloseReadsTheLatestProgrammeMetadataBeforeOfferingDiscardAndPreservesItOnRotation() {
++        val restoration = StateRestorationTester(compose)
++        val fields = VolatileUiStateMemory()
++        val source = GoalProgram("parent", "Source", created = 10, modified = 20)
++        var closes = 0
++        restoration.setContent { MaterialTheme { VolatileUiStateHost(fields) {
++            GoalProgramForm(source, { closes++ }, reviewOnly = true) { _, _, _ -> fail("No review requested") }
++        } } }
++        val oldClose = requireNotNull(compose.onNodeWithText("Fermer").fetchSemanticsNode().config[SemanticsActions.OnClick].action)
++        val field = requireNotNull(compose.onNodeWithText("Titre").performScrollTo().fetchSemanticsNode().config[SemanticsActions.SetText].action)
++        compose.runOnIdle { field(AnnotatedString("Saisie avant la prochaine image")); oldClose() }
++        assertEquals(0, closes)
++        compose.onNodeWithText("Abandonner les modifications ?").assertExists()
++        restoration.emulateSavedInstanceStateRestore()
++        compose.onNodeWithText("Abandonner les modifications ?").assertExists()
++        compose.onNodeWithText("Annuler").performClick()
++        compose.onNodeWithText("Titre").performScrollTo().assertTextContains("Saisie avant la prochaine image")
++        assertEquals(0, closes)
++        assertEquals("Source", source.title)
++    }
++}

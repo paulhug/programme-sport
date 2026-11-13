@@ -1,0 +1,6 @@
+app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantProposalCorrections.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantSession.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantScreen.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantIntentReviewLease.kt
+app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantProposalCorrectionTest.kt
+app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantProposalCorrectionJourneyTest.kt

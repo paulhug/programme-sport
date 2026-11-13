@@ -1,0 +1,51 @@
+[
+  {
+    "file": "/workspace/shared/downloads/sport-toolchain/platform-37.0_r02.zip",
+    "algorithm": "sha1",
+    "expected": "ed8ebf7f8822a4de5686d427f237d2fa30ff7410",
+    "actual": "ed8ebf7f8822a4de5686d427f237d2fa30ff7410",
+    "matches": true
+  },
+  {
+    "file": "/workspace/shared/downloads/sport-toolchain/build-tools_r36_linux.zip",
+    "algorithm": "sha1",
+    "expected": "b0b6376977657e8ad9b969bacf4093601da2c6fb",
+    "actual": "b0b6376977657e8ad9b969bacf4093601da2c6fb",
+    "matches": true
+  },
+  {
+    "file": "/workspace/shared/downloads/sport-toolchain/platform-tools_r37.0.1-linux.zip",
+    "algorithm": "sha1",
+    "expected": "477254aa5f903c15cf51001717bdf347fb6b53e0",
+    "actual": "477254aa5f903c15cf51001717bdf347fb6b53e0",
+    "matches": true
+  },
+  {
+    "file": "/workspace/shared/downloads/sport-toolchain/gradle-9.6.0-bin.zip",
+    "algorithm": "sha256",
+    "expected": "bbaeb2fef8710818cf0e261201dab964c572f92b942812df0c3620d62a529a01",
+    "actual": "bbaeb2fef8710818cf0e261201dab964c572f92b942812df0c3620d62a529a01",
+    "matches": true
+  },
+  {
+    "archive": "platform-37.0_r02.zip",
+    "entry": "android-37.0/android.jar",
+    "installed": "/workspace/sport-sdk/android-sdk/platforms/android-37.0/android.jar",
+    "sha256": "bf1b4387cc7ca94fc6ef684f040d9d16fbf16248e181819f020736ea2053f177",
+    "installed_matches_archive": true
+  },
+  {
+    "archive": "platform-37.0_r02.zip",
+    "entry": "android-37.0/core-for-system-modules.jar",
+    "installed": "/workspace/sport-sdk/android-sdk/platforms/android-37.0/core-for-system-modules.jar",
+    "sha256": "b8f6e4cfad9219fe614f81623534e858eeb3aea3e08eefc47ced42b69bfad035",
+    "installed_matches_archive": true
+  },
+  {
+    "archive": "build-tools_r36_linux.zip",
+    "entry": "android-16/aapt2",
+    "installed": "/workspace/sport-sdk/android-sdk/build-tools/36.0.0/aapt2",
+    "sha256": "1a6a396b9cd071f7040071fdd108718cb98c3c9f4960044f373b288993d19eb7",
+    "installed_matches_archive": true
+  }
+]

@@ -1,0 +1,4 @@
+app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantSessionEvidence.kt
+experience-2027/src/main/kotlin/com/programmesport/experience/training/SessionRecordedEvidence.kt
+experience-2027/src/test/kotlin/com/programmesport/experience/training/SessionRecordedEvidenceTest.kt
+app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantSessionEvidencePrecisionTest.kt

@@ -1,0 +1,76 @@
+JUnit version 4.13.2
+......................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................E................P6v2 perf activités=400 hypothèses=3 ms=125 activités=2000 hypothèses=1 ms=210
+............P6v3 perf activites=10000 hypotheses=3 ms=1948 memoireDeltaOctets=142104
+.....P8c resistance activites=20000 coldReadMs=1288 warm=median=42 min=35 max=43 n=3 values=35,42,43
+P8c resistance activites=50000 coldReadMs=2163 warm=median=88 min=79 max=105 n=3 values=79,88,105
+........P8c split coachMs=median=661 min=607 max=680 n=3 values=607,661,680
+P8c split anatomyMs=median=11 min=10 max=12 n=3 values=10,11,12
+P8c split replayMs=median=68 min=56 max=75 n=3 values=56,68,75
+P8c split prepareMs=median=658 min=647 max=781 n=3 values=647,658,781
+P8c split findingsMs=median=43 min=43 max=93 n=3 values=43,43,93
+P8c split fingerprintMs=median=25 min=23 max=27 n=3 values=23,25,27
+P8c split keyMs=median=68 min=40 max=73 n=3 values=40,68,73
+P8c cold readMs=median=876 min=635 max=878 n=3 values=635,876,878
+P8c warm readMs=median=27 min=27 max=46 n=3 values=27,27,46
+P8c cold debriefMs=median=47 min=46 max=48 n=3 values=46,47,48
+P8c cold weekMs=median=563 min=527 max=584 n=3 values=527,563,584
+P8c cold longMs=median=597 min=591 max=638 n=3 values=591,597,638
+P8c warm longMs=median=26 min=25 max=37 n=3 values=25,26,37
+P8c cold reviseMs=median=1371 min=1321 max=1471 n=3 values=1321,1371,1471
+P8c warm reviseMs=median=95 min=92 max=96 n=3 values=92,95,96
+P8c memoireDeltaOctets=8461288
+..............................................E.E.E.E.« Courir un 10 km sous 50 minutes au printemps » → [road_10k] · TIME · [energy.aerobic_base[modality=run], energy.threshold[modality=run]]
+« Faire 15 pompes d'affilée d'ici l'été » → [strength_general] · CAPACITY_THRESHOLD · [muscle.strength_endurance, muscle.core_stability]
+« Préparer le marathon de Lyon sans viser de chrono » → [road_marathon] · FINISH · [energy.aerobic_base[modality=run], mechanics.impact_tolerance, energy.cardiac_recovery]
+« Gagner en souplesse des ischios pour le yoga » → [rom_target] · CAPACITY_THRESHOLD · [mechanics.hip_mobility[axis=flexion], mechanics.thoracic_mobility]
+« Nager 2 km en piscine sans pause » → [swim_endurance] · FINISH · [energy.aerobic_base[modality=swim], energy.aerobic_base, composition_respiration.breath_control]
+« Réussir 5 tractions en prise supination » → [strength_general] · CAPACITY_THRESHOLD · [muscle.strength_endurance[pattern=vertical]]
+« Finir un trail de 30 km avec 1500 m D+ » → [trail_endurance] · FINISH · [terrain.ascent, energy.aerobic_base, terrain.technical_descent]
+« Courir trois fois par semaine pendant deux mois » → [] · HABIT · [energy.aerobic_base[modality=run], mechanics.impact_tolerance]
+« Apprendre le kayak de mer cet été » → [explore_discipline] · EXPLORE · [energy.aerobic_base, muscle.core_stability, mechanics.balance, skill.unmapped:kayak] · Accompagné
+« Améliorer mon temps sur 5 km » → [road_5k] · TIME · [energy.max_aerobic_power[modality=run], energy.aerobic_base[modality=run]]
+« Squat 120 kg pour 3 reps » → [strength_general] · CAPACITY_THRESHOLD · [muscle.squat_strength, muscle.core_stability]
+« Terminer un HYROX en double avec mon frère » → [hybrid_race] · FINISH · [energy.aerobic_base, muscle.strength_endurance, muscle.carry_strength, skill.hybrid_transitions, muscle.grip_endurance, muscle.grip_strength]
+................................................................................................................E...............................................
+Time: 67.116
+There were 6 failures:
+1) aucune mutation des faits ni ecriture de persistance(com.programmesport.TrajectorySimulatorTest)
+java.io.FileNotFoundException: src/main/kotlin/com/programmesport/TrajectorySimulation.kt (No such file or directory)
+	at java.base/java.io.FileInputStream.open0(Native Method)
+	at java.base/java.io.FileInputStream.open(FileInputStream.java:213)
+	at java.base/java.io.FileInputStream.<init>(FileInputStream.java:152)
+	at kotlin.io.FilesKt__FileReadWriteKt.readText(FileReadWrite.kt:135)
+	at kotlin.io.FilesKt__FileReadWriteKt.readText$default(FileReadWrite.kt:135)
+	at com.programmesport.TrajectorySimulatorTest.aucune_mutation_des_faits_ni_ecriture_de_persistance$lambda$2(TrajectorySimulatorTest.kt:297)
+	at kotlin.text.StringsKt__AppendableKt.appendElement(Appendable.kt:92)
+	at kotlin.collections.CollectionsKt___CollectionsKt.joinTo(_Collections.kt:3936)
+	at kotlin.collections.CollectionsKt___CollectionsKt.joinToString(_Collections.kt:3955)
+	at kotlin.collections.CollectionsKt___CollectionsKt.joinToString$default(_Collections.kt:3954)
+	at com.programmesport.TrajectorySimulatorTest.aucune mutation des faits ni ecriture de persistance(TrajectorySimulatorTest.kt:297)
+2) noAdverseCaseIsEverAcceptedAndNoRefusalIsSoftened(com.programmesport.chemin.CheminC2UnderstandingTest)
+java.lang.NullPointerException
+	at com.programmesport.chemin.CheminC2UnderstandingTest.lines(CheminC2UnderstandingTest.kt:17)
+	at com.programmesport.chemin.CheminC2UnderstandingTest.<init>(CheminC2UnderstandingTest.kt:18)
+3) capacitiesStayInsideTheC0Vocabulary(com.programmesport.chemin.CheminC2UnderstandingTest)
+java.lang.NullPointerException
+	at com.programmesport.chemin.CheminC2UnderstandingTest.lines(CheminC2UnderstandingTest.kt:17)
+	at com.programmesport.chemin.CheminC2UnderstandingTest.<init>(CheminC2UnderstandingTest.kt:18)
+4) reportAgainstTheC1CorpusWithAHeldOutHalf(com.programmesport.chemin.CheminC2UnderstandingTest)
+java.lang.NullPointerException
+	at com.programmesport.chemin.CheminC2UnderstandingTest.lines(CheminC2UnderstandingTest.kt:17)
+	at com.programmesport.chemin.CheminC2UnderstandingTest.<init>(CheminC2UnderstandingTest.kt:18)
+5) everyNumberComesFromThePhrase(com.programmesport.chemin.CheminC2UnderstandingTest)
+java.lang.NullPointerException
+	at com.programmesport.chemin.CheminC2UnderstandingTest.lines(CheminC2UnderstandingTest.kt:17)
+	at com.programmesport.chemin.CheminC2UnderstandingTest.<init>(CheminC2UnderstandingTest.kt:18)
+6) unknownProtocolAndConditionsRoundTripAsUnknownAndCreateNoMeasurementOrDose(com.programmesport.chemin.c6.AmbitionProtocolsTest)
+java.lang.AssertionError: expected null, but was:<muscle.grip_endurance:measurement_preparation>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotNull(Assert.java:756)
+	at org.junit.Assert.assertNull(Assert.java:738)
+	at org.junit.Assert.assertNull(Assert.java:748)
+	at com.programmesport.chemin.c6.AmbitionProtocolsTest.unknownProtocolAndConditionsRoundTripAsUnknownAndCreateNoMeasurementOrDose(AmbitionProtocolsTest.kt:58)
+
+FAILURES!!!
+Tests run: 800,  Failures: 6
+

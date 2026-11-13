@@ -1,0 +1,118 @@
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/HealthAutoController.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/HealthAutoController.kt
+@@ -35,6 +35,7 @@
+     private val recentRefresh = HealthRecentRefreshTrigger()
+     @Volatile private var foregroundRead: Job? = null
+     @Volatile private var visible = false
++    @Volatile private var visibilityGeneration = 0L
+     internal val foregroundVisible:Boolean get()=visible
+     private val accessRefreshGate = Any()
+     private var accessRefresh = 0L
+@@ -191,16 +192,21 @@
+         }
+     }
+ 
+-    private suspend fun guardedRefresh(block: suspend (Long) -> Unit) {
++    private suspend fun guardedRefresh(block: suspend (Long,String) -> Unit) {
++        val owner=currentCoroutineContext()
++        owner.ensureActive()
++        val generation=preferences.load().generation
+         val request = synchronized(accessRefreshGate) { ++accessRefresh }
+         guarded(publishFailure = { message ->
+             // A late failure has no more presentation authority than a late successful observation.
+-            synchronized(accessRefreshGate) { if (request == accessRefresh) error.value = message }
+-        }) { block(request) }
+-    }
+-
+-    suspend fun refresh() = guardedRefresh { request ->
+-        val generation = preferences.load().generation
++            synchronized(accessRefreshGate) {
++                if(owner.isActive && request==accessRefresh && preferences.load().generation==generation)error.value=message
++            }
++        }) { block(request,generation) }
++    }
++
++    suspend fun refresh() = guardedRefresh { request,generation ->
++        if(preferences.load().generation!=generation)return@guardedRefresh
+         val access = gateway.access()
+         if (preferences.load().generation != generation) return@guardedRefresh
+         synchronized(accessRefreshGate) {
+@@ -290,9 +296,15 @@
+             withContext(NonCancellable) { previous?.join() }
+             ensureActive()
+             if (!visible) return@launch
++            val owner=currentCoroutineContext()
++            val state=preferences.load()
++            val visibility=visibilityGeneration
++            fun current()=owner.isActive && visible && visibilityGeneration==visibility && preferences.load().let {
++                it.generation==state.generation && it.config==state.config
++            }
++            if(!current())return@launch
+             error.value=null
+-            guarded {
+-                val state = preferences.load()
++            guarded(publishFailure={if(current())error.value=it}) {
+                 val result =
+                     reader.run(
+                         state.generation,
+@@ -301,11 +313,12 @@
+                         ZoneId.systemDefault().id,
+                         force,
+                     )
++                if(!current())return@guarded
+                 if (result in setOf(HealthAutoResult.DONE, HealthAutoResult.THROTTLED))
+                     refreshRecentDailyTotals(state, explicitForeground = force)
+                 if (result in setOf(HealthAutoResult.RETRY, HealthAutoResult.BUSY)) {
+                     val access = gateway.access()
+-                    work.trigger(access)
++                    if(current())work.trigger(access,state.generation)
+                 }
+             }
+         }
+@@ -313,6 +326,7 @@
+ 
+     @Synchronized
+     fun onVisible() {
++        if(!visible)visibilityGeneration++
+         visible = true
+         scope.launch {guarded {resumeManual()}}
+         if (!preferences.load().config.enabled) return
+@@ -353,6 +367,7 @@
+ 
+     @Synchronized
+     fun onHidden() {
++        if(visible)visibilityGeneration++
+         visible = false
+         foregroundRead?.cancel()
+         stopCalendarRead()
+@@ -364,12 +379,27 @@
+             } catch (_: Exception) {}
+         }
+         networkCallback = null
+-        if (preferences.load().config.enabled)
+-            scope.launch { guarded { work.trigger(gateway.access()) } }
++        if (preferences.load().config.enabled) triggerBackground()
++    }
++
++    private fun triggerBackground() {
++        val state=preferences.load()
++        val visibility=visibilityGeneration
++        scope.launch {
++            val owner=currentCoroutineContext()
++            fun current()=owner.isActive && !visible && visibilityGeneration==visibility && preferences.load().let {
++                it.generation==state.generation && it.config==state.config && it.config.enabled && it.config.background
++            }
++            guarded(publishFailure={if(current())error.value=it}) {
++                if(!current())return@guarded
++                val access=gateway.access()
++                if(current())work.trigger(access,state.generation)
++            }
++        }
+     }
+ 
+     fun afterSession() {
+         if (!preferences.load().config.enabled) return
+-        if (visible) readNow() else scope.launch { guarded { work.trigger(gateway.access()) } }
++        if (visible) readNow() else triggerBackground()
+     }
+ }

@@ -1,0 +1,8 @@
+{
+  "engine-core/src/main/kotlin/com/programmesport/SessionReducer.kt": "1cfa8f5e17ad23da327177c4478c3dd368a5dcd7e5c6190568f0a885556d87f3",
+  "engine-core/src/test/kotlin/com/programmesport/RetiredSetUndoTest.kt": "5c458736fb48a55f8202ab5361c9e03d4739d7d82fe0c9836ad00508966fc6cb",
+  "app-ui/src/main/kotlin/com/programmesport/adaptive/Training2027.kt": "a56921ebad3b6deb1d2a574412cf3cfe719e87aed2d674a6b6765c33fe0923de",
+  "app-ui/src/main/kotlin/com/programmesport/adaptive/TrainingPages2027.kt": "c535fb629aca4c8589900bea7bdb8625a7f91fec0392705244a3d0db6f17cca2",
+  "app-ui/src/main/kotlin/com/programmesport/adaptive/TrainingCommandScope.kt": "6b970b67ea42ccf278583f30c20b89554c968072b33df5fe4ddce9cc98d36c3b",
+  "app-ui/src/test/kotlin/com/programmesport/adaptive/LiveAdaptationTimerIntegrityJourneyTest.kt": "537b15897efefc815845a8c89551ffec60f74d3d25b3f0b1184b4e255bad5115"
+}

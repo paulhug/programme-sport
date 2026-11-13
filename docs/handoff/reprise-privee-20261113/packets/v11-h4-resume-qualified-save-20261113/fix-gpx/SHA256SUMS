@@ -1,0 +1,4 @@
+63a9b9f8a64d1ccb56bdcc958db345637c5e8f1216faf6e1f78373ce9da00530  RECEIPT.txt
+b4363457e8d3feeb9bba1c37b917e72a47984c091dad3b22fe4b58577e0a0556  app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorGpxPickerJourneyTest.kt
+281662deb87b20bd201493ce626e490cbb2784fb6bb6571a9916bbd0e8b05cca  h4-gpx-fixture-only.patch
+1c9e0f49584b6aa3d98577b64c725ac77b881a2300fdb50f0c0756c575bbf086  source-selection.json

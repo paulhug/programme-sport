@@ -1,0 +1,19 @@
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/HealthConnectDataEntry.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/HealthConnectDataEntry.kt
+@@ -72,6 +72,16 @@
+ 
+ /** Same opaque route host and private store as Samsung. Only opaque references/filters are saved. */
+ @Composable fun HealthConnectDataEntry(dataOverride: HealthDataStore?=null,
++    transportOverride: HealthConnectArchiveTransport?=null,legacy: (() -> Unit)?=null,
++    browseOnly:Boolean=false,onSources:(()->Unit)?=null,onAssistant:(()->Unit)?=null,historyCatchUpOnly:Boolean=false,
++    clientOverride:HealthConnectClient?=null,onBackup:(()->Unit)?=null,dismiss: ()->Unit) {
++    PrivateSurfaceStateHost("health-connect-data") {
++        HealthConnectDataEntryContent(dataOverride,transportOverride,legacy,browseOnly,onSources,onAssistant,
++            historyCatchUpOnly,clientOverride,onBackup,dismiss)
++    }
++}
++
++@Composable private fun HealthConnectDataEntryContent(dataOverride: HealthDataStore?=null,
+     transportOverride: HealthConnectArchiveTransport?=null,legacy: (() -> Unit)?=null,
+     browseOnly:Boolean=false,onSources:(()->Unit)?=null,onAssistant:(()->Unit)?=null,historyCatchUpOnly:Boolean=false,
+     clientOverride:HealthConnectClient?=null,onBackup:(()->Unit)?=null,dismiss: ()->Unit) {

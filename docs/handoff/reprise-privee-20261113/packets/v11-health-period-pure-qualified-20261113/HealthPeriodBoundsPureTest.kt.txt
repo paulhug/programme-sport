@@ -1,0 +1,80 @@
+package com.programmesport.adaptive
+
+import com.programmesport.HealthBrowseWindow
+import com.programmesport.healtharchive.*
+import java.time.*
+import java.time.format.DateTimeParseException
+import kotlinx.serialization.json.*
+import org.junit.Assert.*
+import org.junit.Test
+
+/** Only the unchanged production Java.time function and actual H4 domain code execute.
+ * The Compose function is compiled intact but never called; no Android runtime/stubs. */
+class HealthPeriodBoundsPureTest {
+    private val paris=ZoneId.of("Europe/Paris")
+    private val typed=HealthBrowseWindow("2026-09-27",28).range(paris)
+    private val from=typed.first.atZone(paris).toString()
+    private val until=typed.second.atZone(paris).toString()
+    @Test fun oldDateOnlyParserRejectsTheExactEntryStringsButProductionBoundsPreserveThem() {
+        assertThrows(DateTimeParseException::class.java) {LocalDate.parse(from)}
+        assertThrows(DateTimeParseException::class.java) {LocalDate.parse(until)}
+        assertEquals(typed,healthPeriodBounds(from,until,ZoneId.of("America/New_York")))
+    }
+    @Test fun instantAndExplicitOffsetWindowsNeverShiftOrLoseMinutePrecision() {
+        val a=Instant.parse("2026-10-25T00:47:00Z");val b=a.plusSeconds(3660)
+        assertEquals(a to b,healthPeriodBounds(a.toString(),b.toString(),paris))
+        assertEquals(a to b,healthPeriodBounds(a.atOffset(ZoneOffset.ofHours(-4)).toString(),
+            b.atOffset(ZoneOffset.ofHours(-4)).toString(),ZoneId.of("Asia/Tokyo")))
+    }
+    @Test fun legacyCivilDatesKeepTheActual23And25HourDayInTheSelectedZone() {
+        val spring=healthPeriodBounds("2026-03-29","2026-03-30",paris)
+        assertEquals(23L,Duration.between(spring.first,spring.second).toHours())
+        val autumn=healthPeriodBounds("2026-10-25","2026-10-26",paris)
+        assertEquals(25L,Duration.between(autumn.first,autumn.second).toHours())
+        val ny=healthPeriodBounds("2026-03-08","2026-03-09",ZoneId.of("America/New_York"))
+        assertEquals(23L,Duration.between(ny.first,ny.second).toHours())
+    }
+    private fun episode(day:Int,heart:Int):HealthEpisode {
+        val a=Instant.parse("2026-09-27T12:00:00Z").plusSeconds(day*86400L);val b=a.plusSeconds(1800)
+        fun q(value:Int,unit:String)=buildJsonObject {put("value",value);put("unit",unit)}
+        val raw=RawHealthRecord(RecordKey("samsung_direct","ExerciseType","SYNTHETIC-$day"),
+            MeasureTime(a.toString(),b.toString(),7200,7200),
+            Provenance("synthetic.health",model="SYNTHETIC-watch",sdkVersion="SYNTHETIC"),a.toString(),buildJsonObject {
+                put("EXERCISE_TYPE","TREADMILL")
+                putJsonArray("SESSIONS") {add(buildJsonObject {
+                    put("startTime",a.toString());put("endTime",b.toString())
+                    put("meanSpeed",q(3,"m/s"));put("meanHeartRate",q(heart,"bpm"))
+                })}
+            })
+        return HealthEpisodes.build(listOf(VersionedHealthRecord("SYNTHETIC-revision-$day",raw)),zone=ZoneOffset.UTC).single()
+    }
+    @Test fun realH4EpisodeAnalysisIsExactlyTheSameAsTheTypedWindowOnNonemptyCanonicalEpisodes() {
+        val episodes=(1..4).map {episode(it,150)}+(15..18).map {episode(it,130)}
+        val referencesBefore=episodes.map {it.sourceRevisions.toList()}
+        val expected=EpisodeEvidenceQuery.analyze(episodes,typed.first,typed.second)
+        val bounds=healthPeriodBounds(from,until,ZoneId.of("America/New_York"))
+        val actual=EpisodeEvidenceQuery.analyze(episodes,bounds.first,bounds.second)
+        assertEquals(expected,actual)
+        assertEquals(8,actual.observations)
+        assertTrue(actual.findings.any {it.nature==HealthFindingNature.TREND})
+        assertEquals(referencesBefore,episodes.map {it.sourceRevisions})
+    }
+    @Test fun missingDataAndOriginalDomainWindowGuardsAreNotLoosened() {
+        val bounds=healthPeriodBounds(from,until,paris)
+        assertEquals(EpisodeEvidenceQuery.analyze(emptyList(),typed.first,typed.second),
+            EpisodeEvidenceQuery.analyze(emptyList(),bounds.first,bounds.second))
+        assertThrows(IllegalArgumentException::class.java) {healthPeriodBounds(until,from,paris)}
+        assertThrows(DateTimeParseException::class.java) {healthPeriodBounds("SYNTHETIC_INVALID",until,paris)}
+        assertThrows(IllegalArgumentException::class.java) {
+            EpisodeEvidenceQuery.analyze(emptyList(),typed.first,typed.first.plus(Duration.ofDays(367)))
+        }
+    }
+    @Test fun actualOfficialH4BytecodesAreSelectedWithoutInitializingAnyAndroidApi() {
+        for(name in listOf("com.programmesport.healtharchive.HealthDataStore","com.programmesport.Repository",
+            "com.programmesport.healtharchive.EpisodeEvidenceQuery","com.programmesport.HealthBrowseWindow")) {
+            val type=Class.forName(name,false,javaClass.classLoader)
+            val location=type.protectionDomain.codeSource.location.toString()
+            assertTrue("Actual H4 module bytecode required: $name",location.contains("v11-official-gradle-run-20261113/buildout-h4/"))
+        }
+    }
+}

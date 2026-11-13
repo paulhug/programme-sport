@@ -1,0 +1,20 @@
+--- a/app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthImportDateReadingTest.kt
++++ b/app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthImportDateReadingTest.kt
+@@ -114,7 +114,7 @@
+         assertEquals(mapOf("HeartRateRecord" to start.plusSeconds(120)),exact)
+     }
+ 
+-    @Test fun pageMetadataStampAndBoundedReaderNeverDecodeTheRunEnvelopePerRawPage()=runBlocking {
++    @Test fun pageMetadataStampAndBoundedReaderNeverDecodeTheRunEnvelopePerRawPage()=runBlocking<Unit> {
+         val fixture=SyntheticHealthDatabase()
+         try {
+             val sql=fixture.helper.writableDatabase
+@@ -158,7 +158,7 @@
+         } finally {fixture.helper.close()}
+     }
+ 
+-    @Test fun destructiveSourceEpochRetiresTheCacheEvenWhenTheRunAndEveryPageDigestAreRestoredIdentically()=runBlocking {
++    @Test fun destructiveSourceEpochRetiresTheCacheEvenWhenTheRunAndEveryPageDigestAreRestoredIdentically()=runBlocking<Unit> {
+         val fixture=SyntheticHealthDatabase()
+         try {
+             val data=fixture.data;val sql=fixture.helper.writableDatabase

@@ -1,0 +1,72 @@
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt
+@@ -293,18 +293,18 @@
+         cloudPreferences.forced = choice; assistantForced.value = choice
+         assistantRoutingNote.value = null
+     }
+-    internal val cloudAssistant = MistralChatBackend({ if (mistralOn()) cloudKeys.read() else null }, cloudBudget, accessRevision = cloudKeys::accessRevision)
++    internal val cloudAssistant = MistralChatBackend({ if (cloudPreferences.enabled && mistralOn()) cloudKeys.read() else null }, cloudBudget, accessRevision = cloudKeys::accessRevision, policyRevision = cloudPreferences::accessRevision)
+     /** D-27 : Claude (Sonnet pour les tours exigeants, Haiku au-delà de 80 % du plafond), avec son propre registre. */
+     internal val claudeKeys = EncryptedCloudKeyStore(app, "anthropic")
+     internal val claudeBudget = CloudBudgetLedger(EncryptedCloudBudgetStore(app, name = "assistant-cloud-budget-anthropic-v1"))
+     private val claudeBackends = mutableMapOf<String, AnthropicChatBackend>()
+-    private fun claudeBackend(model: String) = synchronized(claudeBackends) { claudeBackends.getOrPut(model) { AnthropicChatBackend({ if (claudeOn()) claudeKeys.read() else null }, claudeBudget, model, accessRevision = claudeKeys::accessRevision,
++    private fun claudeBackend(model: String) = synchronized(claudeBackends) { claudeBackends.getOrPut(model) { AnthropicChatBackend({ if (cloudPreferences.enabled && claudeOn()) claudeKeys.read() else null }, claudeBudget, model, accessRevision = claudeKeys::accessRevision, policyRevision = cloudPreferences::accessRevision,
+         webSearchAllowed = { cloudPreferences.webSearchAllowed(claudeBudget.snapshot().period, claudeBudget.remainingMicros()) },
+         beginWebSearch = { reserve -> cloudPreferences.beginWebAttempt(claudeBudget.snapshot().period, reserve) {
+             Math.addExact(claudeBudget.remainingMicros(), reserve)
+         } },
+         finishWebSearch = { token, exceeded -> cloudPreferences.finishWebAttempt(token, claudeBudget.snapshot().period, exceeded) }) } }
+-    internal val cloudArbiter = CloudArbiter({ if (mistralOn()) cloudKeys.read() else null }, cloudBudget, { if (claudeOn()) claudeKeys.read() else null }, claudeBudget)
++    internal val cloudArbiter = CloudArbiter({ if (cloudPreferences.enabled && mistralOn()) cloudKeys.read() else null }, cloudBudget, { if (cloudPreferences.enabled && claudeOn()) claudeKeys.read() else null }, claudeBudget)
+     /** Une clé présente ET le fournisseur non mis en pause par la personne (Paramètres → Assistant). */
+     internal fun mistralOn(): Boolean = cloudKeys.present() && !cloudPreferences.paused("mistral")
+     internal fun claudeOn(): Boolean = claudeKeys.present() && !cloudPreferences.paused("anthropic")
+@@ -437,34 +437,10 @@
+                 FactNarrator.accept(reply.text, facts, lead, scene)?.also { narrationMemory.put(key, scene, it) }
+             }
+         }
+-        // Sans modèle du téléphone : l'IA en ligne seulement si la personne l'a activée pour ces textes (coût).
+-        if (!narrationPrefs.getBoolean(ONLINE_NARRATION_KEY, false)) return null
+-        if (scene.health && !(cloudPreferences.healthConsent && cloudPreferences.enabled)) return null
+-        if (!cloudUsable()) return null
+-        return narrationLock.withLock {
+-            narrationMemory.get(key, currentNarrationPolicy())?.let { return@withLock it }
+-            if (!currentNarrationPolicy().allows(scene)) return@withLock null
+-            val today = java.time.LocalDate.now().toString()
+-            val sameDay = narrationPrefs.getString("day", null) == today
+-            val count = if (sameDay) narrationPrefs.getInt("count", 0) else 0
+-            val sceneCount = if (sameDay) narrationPrefs.getInt("count-${scene.name}", 0) else 0
+-            if (count >= FactNarrator.DAILY_CALLS || sceneCount >= scene.dailyCalls) return@withLock null
+-            val counter = narrationPrefs.edit()
+-            if (!sameDay) FactNarrator.Scene.entries.forEach { counter.remove("count-${it.name}") }
+-            counter.putString("day", today).putInt("count", count + 1).putInt("count-${scene.name}", sceneCount + 1).apply()
+-            val conversation = ChatConversation("narration-$key", FactNarrator.system(scene), emptyList(), 0, outputTokens = FactNarrator.OUTPUT_TOKENS, demanding = scene.demanding)
+-            val reply = try {
+-                kotlinx.coroutines.withTimeout(20_000) { onlineBackend(null).chat(conversation, FactNarrator.message(facts, lead)) {} }
+-            } catch (e: kotlinx.coroutines.TimeoutCancellationException) { null }
+-              catch (e: CancellationException) { throw e }
+-              catch (e: Exception) { null } ?: return@withLock null
+-            // Révoqué pendant l'appel : la réponse n'est ni gardée ni rendue.
+-            if (!currentNarrationPolicy().allows(scene)) return@withLock null
+-            val text = FactNarrator.accept(reply.text, facts, lead, scene) ?: return@withLock null
+-            narrationMemory.put(key, scene, text)
+-            text
+-        }
+-    }
++        // Screen narration is automatic. A legacy preference cannot authorize a paid background call.
++        return null
++    }
++
+     internal fun onlineBackend(local: LocalChatBackend?): LocalChatBackend = DualCloudBackend(
+         mistral = if (mistralOn()) cloudAssistant else null, mistralBudget = { budgetOf(cloudBudget, mistralOn()) },
+         claude = { model -> if (claudeOn()) claudeBackend(model) else null }, claudeBudget = { budgetOf(claudeBudget, claudeOn()) },
+@@ -573,7 +549,7 @@
+                     CheminTool(repo, pack, com.programmesport.experience.ambition.AmbitionScenes::capacityName, cheminHealthAllowed),
+                     PourquoiCheminTool(repo, pack, com.programmesport.experience.ambition.AmbitionScenes::capacityName, cheminHealthAllowed))
+                 val result = interpretAssistant(repo, state, pack, backend, prompt, conversation, cloudEnabled = cloud, forbidHealth = forbidHealth,
+-                    arbiter = if (cloud && forced == "AUTO") { t, p -> cloudArbiter.verdict(t, p) } else null,
++                    arbiter = null, // Intent routing is local; no invisible paid preflight request.
+                     externalTools = cheminTools + if (!cloud) emptyList() else listOfNotNull(WeatherTool(), RouteTool(routeController, locate = { currentPosition(getApplication()) },
+                         searchNear = { query, around -> placeSearch.search(query, placesOnly = true, around = around) },
+                         osmNear = { category, box -> osmSearch.lookup(box, category, java.time.LocalDate.now(java.time.ZoneOffset.UTC).toString()) }),

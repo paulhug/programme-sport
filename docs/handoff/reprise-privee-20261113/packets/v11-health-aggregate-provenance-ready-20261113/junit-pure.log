@@ -1,0 +1,24 @@
+JUnit version 4.13.2
+.....E...
+Time: 0.089
+There was 1 failure:
+1) aYearAndThreeFamiliesReuseOnlyTheProvenProducerAfterCheckingEveryHigherPrioritySource(com.programmesport.healtharchive.HealthDailyOriginSelectionTest)
+java.lang.AssertionError: expected:<90> but was:<84>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:120)
+	at org.junit.Assert.assertEquals(Assert.java:146)
+	at com.programmesport.healtharchive.HealthDailyOriginSelectionTest$aYearAndThreeFamiliesReuseOnlyTheProvenProducerAfterCheckingEveryHigherPrioritySource$1.invokeSuspend(HealthDailyOriginSelectionTest.kt:96)
+	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)
+	at kotlinx.coroutines.EventLoopImplBase.processNextEvent(EventLoop.common.kt:263)
+	at kotlinx.coroutines.BlockingCoroutine.joinBlocking(Builders.kt:94)
+	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking(Builders.kt:70)
+	at kotlinx.coroutines.BuildersKt.runBlocking(Unknown Source)
+	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking$default(Builders.kt:48)
+	at kotlinx.coroutines.BuildersKt.runBlocking$default(Unknown Source)
+	at com.programmesport.healtharchive.HealthDailyOriginSelectionTest.aYearAndThreeFamiliesReuseOnlyTheProvenProducerAfterCheckingEveryHigherPrioritySource(HealthDailyOriginSelectionTest.kt:65)
+
+FAILURES!!!
+Tests run: 8,  Failures: 1
+

@@ -1,0 +1,341 @@
+check_compose_imports : symboles utilises sans import
+
+  app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativeChaptersPerformanceDeviceTest.kt:309  'put' utilise sans import
+      import attendu : kotlinx.serialization.json.put
+  app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativeCw076StyleCaptureDeviceTest.kt:386  'alpha' utilise sans import
+      import attendu : androidx.compose.ui.draw.alpha
+  app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativeFineHistoryFixture.kt:64  'collect' utilise sans import
+      import attendu : kotlinx.coroutines.flow.collect
+  app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativeFunctionalConvergenceTest.kt:1512  'add' utilise sans import
+      import attendu : kotlinx.serialization.json.add
+  app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativeFunctionalConvergenceTest.kt:369  'put' utilise sans import
+      import attendu : kotlinx.serialization.json.put
+  app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativeMapRecalculationDeviceTest.kt:74  'key' utilise sans import
+      import attendu : androidx.compose.runtime.key
+  app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativePlatformDurabilityTest.kt:710  'clip' utilise sans import
+      import attendu : androidx.compose.ui.draw.clip
+  app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativePlatformDurabilityTest.kt:433  'put' utilise sans import
+      import attendu : kotlinx.serialization.json.put
+  app-ui/src/androidTest/kotlin/com/programmesport/adaptive/OutdoorGuidanceDeviceTest.kt:67  'Cue' utilise sans import
+      import attendu : com.programmesport.experience.training.Cue
+      import attendu : com.programmesport.visual.guide.Cue
+  app-ui/src/androidTest/kotlin/com/programmesport/adaptive/OutdoorGuidanceDeviceTest.kt:33  'Point' utilise sans import
+      import attendu : com.programmesport.Point
+      import attendu : com.programmesport.anatomy.Point
+  app-ui/src/main/kotlin/com/programmesport/adaptive/AmbitionPathFeedClock.kt:16  'add' utilise sans import
+      import attendu : kotlinx.serialization.json.add
+  app-ui/src/main/kotlin/com/programmesport/adaptive/AmbitionRevisionBinding.kt:35  'add' utilise sans import
+      import attendu : kotlinx.serialization.json.add
+  app-ui/src/main/kotlin/com/programmesport/adaptive/Ask2027.kt:91  'add' utilise sans import
+      import attendu : kotlinx.serialization.json.add
+  app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantActionQueueHost.kt:48  'update' utilise sans import
+      import attendu : kotlinx.coroutines.flow.update
+  app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantCompositeTarget.kt:63  'Selection' utilise sans import
+      import attendu : com.programmesport.visual.explorer.Selection
+  app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantOutdoorLanguage.kt:14  'add' utilise sans import
+      import attendu : kotlinx.serialization.json.add
+  app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantSession.kt:81  'key' utilise sans import
+      import attendu : androidx.compose.runtime.key
+  app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantSessionEvidence.kt:66  'add' utilise sans import
+      import attendu : kotlinx.serialization.json.add
+  app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantSettingsScreen.kt:562  'Result' utilise sans import
+      import attendu : org.junit.runner.Result
+  app-ui/src/main/kotlin/com/programmesport/adaptive/CentralNavigationMemory.kt:96  'add' utilise sans import
+      import attendu : kotlinx.serialization.json.add
+  app-ui/src/main/kotlin/com/programmesport/adaptive/ClaudeExplorerSavedState.kt:38  'Joint' utilise sans import
+      import attendu : com.programmesport.visual.Joint
+  app-ui/src/main/kotlin/com/programmesport/adaptive/ClaudePreparedGuide.kt:27  'Joint' utilise sans import
+      import attendu : com.programmesport.visual.Joint
+  app-ui/src/main/kotlin/com/programmesport/adaptive/CloudAssistant.kt:937  'Result' utilise sans import
+      import attendu : org.junit.runner.Result
+  app-ui/src/main/kotlin/com/programmesport/adaptive/CloudAssistant.kt:542  'add' utilise sans import
+      import attendu : kotlinx.serialization.json.add
+  app-ui/src/main/kotlin/com/programmesport/adaptive/CloudAssistant.kt:540  'put' utilise sans import
+      import attendu : kotlinx.serialization.json.put
+  app-ui/src/main/kotlin/com/programmesport/adaptive/D37PracticeController.kt:68  'add' utilise sans import
+      import attendu : kotlinx.serialization.json.add
+  app-ui/src/main/kotlin/com/programmesport/adaptive/DigitalBody2027.kt:729  'Exercise' utilise sans import
+      import attendu : com.programmesport.Exercise
+  app-ui/src/main/kotlin/com/programmesport/adaptive/DigitalBody2027.kt:116  'Goal' utilise sans import
+      import attendu : com.programmesport.Goal
+  app-ui/src/main/kotlin/com/programmesport/adaptive/DigitalBody2027.kt:740  'Session' utilise sans import
+      import attendu : com.programmesport.Session
+  app-ui/src/main/kotlin/com/programmesport/adaptive/ExerciseExplorer2027.kt:116  'Result' utilise sans import
+      import attendu : org.junit.runner.Result
+  app-ui/src/main/kotlin/com/programmesport/adaptive/ExerciseExplorer2027.kt:223  'add' utilise sans import
+      import attendu : kotlinx.serialization.json.add
+  app-ui/src/main/kotlin/com/programmesport/adaptive/ExerciseIllustration2027.kt:91  'Result' utilise sans import
+      import attendu : org.junit.runner.Result
+  app-ui/src/main/kotlin/com/programmesport/adaptive/FirstPullupFeedback.kt:17  'add' utilise sans import
+      import attendu : kotlinx.serialization.json.add
+  app-ui/src/main/kotlin/com/programmesport/adaptive/Forms.kt:268  'add' utilise sans import
+      import attendu : kotlinx.serialization.json.add
+  app-ui/src/main/kotlin/com/programmesport/adaptive/Forms.kt:320  'put' utilise sans import
+      import attendu : kotlinx.serialization.json.put
+  app-ui/src/main/kotlin/com/programmesport/adaptive/GoalProgramComposer.kt:190  'add' utilise sans import
+      import attendu : kotlinx.serialization.json.add
+  app-ui/src/main/kotlin/com/programmesport/adaptive/GuideThumbnail2027.kt:39  'Result' utilise sans import
+      import attendu : org.junit.runner.Result
+  app-ui/src/main/kotlin/com/programmesport/adaptive/Health2027.kt:532  'Result' utilise sans import
+      import attendu : org.junit.runner.Result
+  app-ui/src/main/kotlin/com/programmesport/adaptive/HealthAutoController.kt:114  'resume' utilise sans import
+      import attendu : kotlin.coroutines.resume
+  app-ui/src/main/kotlin/com/programmesport/adaptive/HealthAutoWork.kt:83  'Constraints' utilise sans import
+      import attendu : androidx.compose.ui.unit.Constraints
+  app-ui/src/main/kotlin/com/programmesport/adaptive/HealthAutoWork.kt:151  'Result' utilise sans import
+      import attendu : org.junit.runner.Result
+  app-ui/src/main/kotlin/com/programmesport/adaptive/HealthDashboardReading.kt:55  'put' utilise sans import
+      import attendu : kotlinx.serialization.json.put
+  app-ui/src/main/kotlin/com/programmesport/adaptive/HealthDashboardReading.kt:119  'remember' utilise sans import
+      import attendu : androidx.compose.runtime.remember
+  app-ui/src/main/kotlin/com/programmesport/adaptive/HealthFactsTool.kt:33  'add' utilise sans import
+      import attendu : kotlinx.serialization.json.add
+  app-ui/src/main/kotlin/com/programmesport/adaptive/HealthFactsTool.kt:32  'put' utilise sans import
+      import attendu : kotlinx.serialization.json.put
+  app-ui/src/main/kotlin/com/programmesport/adaptive/HealthHistoryHost2027.kt:60  'add' utilise sans import
+      import attendu : kotlinx.serialization.json.add
+  app-ui/src/main/kotlin/com/programmesport/adaptive/HealthManualImportWork.kt:61  'Result' utilise sans import
+      import attendu : org.junit.runner.Result
+  app-ui/src/main/kotlin/com/programmesport/adaptive/HealthMetricReading.kt:156  'put' utilise sans import
+      import attendu : kotlinx.serialization.json.put
+  app-ui/src/main/kotlin/com/programmesport/adaptive/HealthPendingImport.kt:90  'resume' utilise sans import
+      import attendu : kotlin.coroutines.resume
+  app-ui/src/main/kotlin/com/programmesport/adaptive/HealthPeriodStatus.kt:51  'resume' utilise sans import
+      import attendu : kotlin.coroutines.resume
+  app-ui/src/main/kotlin/com/programmesport/adaptive/HealthSummaryReading.kt:81  'put' utilise sans import
+      import attendu : kotlinx.serialization.json.put
+  app-ui/src/main/kotlin/com/programmesport/adaptive/HealthSummaryReading.kt:56  'remember' utilise sans import
+      import attendu : androidx.compose.runtime.remember
+  app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt:618  'put' utilise sans import
+      import attendu : kotlinx.serialization.json.put
+  app-ui/src/main/kotlin/com/programmesport/adaptive/MapCacheDiagnostics.kt:73  'put' utilise sans import
+      import attendu : kotlinx.serialization.json.put
+  app-ui/src/main/kotlin/com/programmesport/adaptive/MapLibreSdkTileTransport.kt:62  'Result' utilise sans import
+      import attendu : org.junit.runner.Result
+  app-ui/src/main/kotlin/com/programmesport/adaptive/NativeMap.kt:535  'add' utilise sans import
+      import attendu : kotlinx.serialization.json.add
+  app-ui/src/main/kotlin/com/programmesport/adaptive/NativeMapListenerOwner.kt:10  'add' utilise sans import
+      import attendu : kotlinx.serialization.json.add
+  app-ui/src/main/kotlin/com/programmesport/adaptive/NativeTaskWorker.kt:58  'Result' utilise sans import
+      import attendu : org.junit.runner.Result
+  app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorGuidancePanel.kt:105  'Point' utilise sans import
+      import attendu : com.programmesport.Point
+      import attendu : com.programmesport.anatomy.Point
+  app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorGuidanceRuntime.kt:412  'Cue' utilise sans import
+      import attendu : com.programmesport.experience.training.Cue
+      import attendu : com.programmesport.visual.guide.Cue
+  app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorLocationController.kt:134  'add' utilise sans import
+      import attendu : kotlinx.serialization.json.add
+  app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorOutingCommands.kt:53  'add' utilise sans import
+      import attendu : kotlinx.serialization.json.add
+  app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingPanel.kt:201  'add' utilise sans import
+      import attendu : kotlinx.serialization.json.add
+  app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingRuntime.kt:170  'Session' utilise sans import
+      import attendu : com.programmesport.Session
+  app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRoadbookStore.kt:41  'Point' utilise sans import
+      import attendu : com.programmesport.Point
+      import attendu : com.programmesport.anatomy.Point
+  app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorStagesHost2027.kt:31  'Point' utilise sans import
+      import attendu : com.programmesport.Point
+      import attendu : com.programmesport.anatomy.Point
+  app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorUniverse2027.kt:371  'DayPage' utilise sans import
+      import attendu : com.programmesport.experience.today.DayPage
+  app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorUniverse2027.kt:621  'role' utilise sans import
+      import attendu : androidx.compose.ui.semantics.role
+  app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorUniverseViews2027.kt:651  'Result' utilise sans import
+      import attendu : org.junit.runner.Result
+  app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorUniverseViews2027.kt:115  'role' utilise sans import
+      import attendu : androidx.compose.ui.semantics.role
+  app-ui/src/main/kotlin/com/programmesport/adaptive/Planning2027.kt:146  'drop' utilise sans import
+      import attendu : kotlinx.coroutines.flow.drop
+  app-ui/src/main/kotlin/com/programmesport/adaptive/ProgressSource.kt:46  'Test' utilise sans import
+      import attendu : org.junit.Test
+  app-ui/src/main/kotlin/com/programmesport/adaptive/RoutePlanner.kt:1740  'Result' utilise sans import
+      import attendu : org.junit.runner.Result
+  app-ui/src/main/kotlin/com/programmesport/adaptive/SelfKnowledgeBinding.kt:39  'Test' utilise sans import
+      import attendu : org.junit.Test
+  app-ui/src/main/kotlin/com/programmesport/adaptive/SessionChange.kt:66  'add' utilise sans import
+      import attendu : kotlinx.serialization.json.add
+  app-ui/src/main/kotlin/com/programmesport/adaptive/SessionChangeSheet.kt:104  'Result' utilise sans import
+      import attendu : org.junit.runner.Result
+  app-ui/src/main/kotlin/com/programmesport/adaptive/SessionComparison.kt:51  'add' utilise sans import
+      import attendu : kotlinx.serialization.json.add
+  app-ui/src/main/kotlin/com/programmesport/adaptive/SessionSwitchHost.kt:138  'Result' utilise sans import
+      import attendu : org.junit.runner.Result
+  app-ui/src/main/kotlin/com/programmesport/adaptive/ShuttleAudio.kt:57  'Result' utilise sans import
+      import attendu : org.junit.runner.Result
+  app-ui/src/main/kotlin/com/programmesport/adaptive/Today2027.kt:385  'Haptic' utilise sans import
+      import attendu : com.programmesport.experience.training.Haptic
+  app-ui/src/main/kotlin/com/programmesport/adaptive/Today2027.kt:303  'add' utilise sans import
+      import attendu : kotlinx.serialization.json.add
+  app-ui/src/main/kotlin/com/programmesport/adaptive/Training2027Host.kt:318  'Unknown' utilise sans import
+      import attendu : com.programmesport.experience.outdoor.Unknown
+  app-ui/src/main/kotlin/com/programmesport/adaptive/WeekReview2027.kt:252  'Test' utilise sans import
+      import attendu : org.junit.Test
+  app-ui/src/samsung/kotlin/com/programmesport/adaptive/SamsungDurableImport.kt:138  'Change' utilise sans import
+      import attendu : com.programmesport.experience.body.Change
+  app-ui/src/samsung/kotlin/com/programmesport/adaptive/SamsungHealthDataEntry.kt:134  'resume' utilise sans import
+      import attendu : kotlin.coroutines.resume
+  app-ui/src/samsung/kotlin/com/programmesport/adaptive/SamsungManualImportWork.kt:92  'Result' utilise sans import
+      import attendu : org.junit.runner.Result
+  app-ui/src/samsung/kotlin/com/programmesport/adaptive/SamsungManualImportWork.kt:114  'fail' utilise sans import
+      import attendu : org.junit.Assert.fail
+  app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthAutomaticPauseJourneyTest.kt:53  'put' utilise sans import
+      import attendu : kotlinx.serialization.json.put
+  app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthBackupAuthenticationJourneyTest.kt:72  'put' utilise sans import
+      import attendu : kotlinx.serialization.json.put
+  app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthConnectHistoryRevocationTest.kt:40  'add' utilise sans import
+      import attendu : kotlinx.serialization.json.add
+  app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthCorrectionJourneyTest.kt:36  'put' utilise sans import
+      import attendu : kotlinx.serialization.json.put
+  app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthCoverageJourneyTest.kt:42  'put' utilise sans import
+      import attendu : kotlinx.serialization.json.put
+  app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthPointCorrectionJourneyTest.kt:25  'put' utilise sans import
+      import attendu : kotlinx.serialization.json.put
+  app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/UnifiedBackupServiceTest.kt:55  'put' utilise sans import
+      import attendu : kotlinx.serialization.json.put
+  app-ui/src/test/kotlin/com/programmesport/adaptive/AndroidGuidanceDeliveryTest.kt:24  'Cue' utilise sans import
+      import attendu : com.programmesport.experience.training.Cue
+      import attendu : com.programmesport.visual.guide.Cue
+  app-ui/src/test/kotlin/com/programmesport/adaptive/AppModelJournalRecoveryTest.kt:41  'put' utilise sans import
+      import attendu : kotlinx.serialization.json.put
+  app-ui/src/test/kotlin/com/programmesport/adaptive/AppModelOutdoorResetRefusalTest.kt:29  'put' utilise sans import
+      import attendu : kotlinx.serialization.json.put
+  app-ui/src/test/kotlin/com/programmesport/adaptive/AppModelOutdoorResetTest.kt:30  'put' utilise sans import
+      import attendu : kotlinx.serialization.json.put
+  app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantActionConversationOwnershipJourneyTest.kt:25  'put' utilise sans import
+      import attendu : kotlinx.serialization.json.put
+  app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantContextRequestOwnershipJourneyTest.kt:28  'put' utilise sans import
+      import attendu : kotlinx.serialization.json.put
+  app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantHealthCivilZoneJourneyTest.kt:49  'put' utilise sans import
+      import attendu : kotlinx.serialization.json.put
+  app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantImeOwnershipJourneyTest.kt:47  'put' utilise sans import
+      import attendu : kotlinx.serialization.json.put
+  app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantSendAdmissionJourneyTest.kt:35  'put' utilise sans import
+      import attendu : kotlinx.serialization.json.put
+  app-ui/src/test/kotlin/com/programmesport/adaptive/BackupApplicationBoundaryTest.kt:26  'put' utilise sans import
+      import attendu : kotlinx.serialization.json.put
+  app-ui/src/test/kotlin/com/programmesport/adaptive/CloudAccessRevocationTest.kt:21  'put' utilise sans import
+      import attendu : kotlinx.serialization.json.put
+  app-ui/src/test/kotlin/com/programmesport/adaptive/D29AndroidRoutingTest.kt:49  'put' utilise sans import
+      import attendu : kotlinx.serialization.json.put
+  app-ui/src/test/kotlin/com/programmesport/adaptive/DataSourcesJourney20261031Test.kt:75  'put' utilise sans import
+      import attendu : kotlinx.serialization.json.put
+  app-ui/src/test/kotlin/com/programmesport/adaptive/ExactPlaceFixture.kt:7  'key' utilise sans import
+      import attendu : androidx.compose.runtime.key
+  app-ui/src/test/kotlin/com/programmesport/adaptive/GpxImportOwnershipTest.kt:101  'Result' utilise sans import
+      import attendu : org.junit.runner.Result
+  app-ui/src/test/kotlin/com/programmesport/adaptive/GuidedSessionContinuityTest.kt:31  'Memory' utilise sans import
+      import attendu : com.programmesport.experience.chapters.Memory
+  app-ui/src/test/kotlin/com/programmesport/adaptive/HealthDenseConvergenceBenchmarkTest.kt:51  'collect' utilise sans import
+      import attendu : kotlinx.coroutines.flow.collect
+  app-ui/src/test/kotlin/com/programmesport/adaptive/HealthHistoryFailureJourneyTest.kt:62  'put' utilise sans import
+      import attendu : kotlinx.serialization.json.put
+  app-ui/src/test/kotlin/com/programmesport/adaptive/HealthMeasuresCaptureTest.kt:44  'put' utilise sans import
+      import attendu : kotlinx.serialization.json.put
+  app-ui/src/test/kotlin/com/programmesport/adaptive/IndependentPreferenceSnapshotWritersTest.kt:32  'put' utilise sans import
+      import attendu : kotlinx.serialization.json.put
+  app-ui/src/test/kotlin/com/programmesport/adaptive/InferenceIdentityBindingTest.kt:27  'Message' utilise sans import
+      import attendu : com.google.ai.edge.litertlm.Message
+  app-ui/src/test/kotlin/com/programmesport/adaptive/IntelligenceJourneyTest.kt:66  'put' utilise sans import
+      import attendu : kotlinx.serialization.json.put
+  app-ui/src/test/kotlin/com/programmesport/adaptive/LiveEditDismissedOwnershipJourneyTest.kt:27  'put' utilise sans import
+      import attendu : kotlinx.serialization.json.put
+  app-ui/src/test/kotlin/com/programmesport/adaptive/LiveEditReviewDraftOwnershipJourneyTest.kt:27  'put' utilise sans import
+      import attendu : kotlinx.serialization.json.put
+  app-ui/src/test/kotlin/com/programmesport/adaptive/LocalModelConfirmationOwnershipJourneyTest.kt:32  'put' utilise sans import
+      import attendu : kotlinx.serialization.json.put
+  app-ui/src/test/kotlin/com/programmesport/adaptive/MapBackgroundPolicyTest.kt:40  'Card' utilise sans import
+      import attendu : androidx.compose.material3.Card
+  app-ui/src/test/kotlin/com/programmesport/adaptive/MapBackgroundPolicyTest.kt:42  'Line' utilise sans import
+      import attendu : com.programmesport.experience.today.Line
+  app-ui/src/test/kotlin/com/programmesport/adaptive/MapLibreRegionalProductStyleTest.kt:16  'Card' utilise sans import
+      import attendu : androidx.compose.material3.Card
+  app-ui/src/test/kotlin/com/programmesport/adaptive/NativeMapPerspectiveStyleTest.kt:85  'Card' utilise sans import
+      import attendu : androidx.compose.material3.Card
+  app-ui/src/test/kotlin/com/programmesport/adaptive/NextSportSessionMissingProofTest.kt:27  'put' utilise sans import
+      import attendu : kotlinx.serialization.json.put
+  app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorEditedRouteJourneyTest.kt:61  'key' utilise sans import
+      import attendu : androidx.compose.runtime.key
+  app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorGuidanceChainTest.kt:59  'Point' utilise sans import
+      import attendu : com.programmesport.Point
+      import attendu : com.programmesport.anatomy.Point
+  app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorGuidanceReopenTest.kt:23  'Point' utilise sans import
+      import attendu : com.programmesport.Point
+      import attendu : com.programmesport.anatomy.Point
+  app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorJournalReviewOwnershipJourneyTest.kt:55  'add' utilise sans import
+      import attendu : kotlinx.serialization.json.add
+  app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorRecordingBindingTest.kt:11  'Card' utilise sans import
+      import attendu : androidx.compose.material3.Card
+  app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorRecordingRuntimeTest.kt:60  'Session' utilise sans import
+      import attendu : com.programmesport.Session
+  app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorRestorePublicationTest.kt:41  'Result' utilise sans import
+      import attendu : org.junit.runner.Result
+  app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorRoadbookRouteDeletionTest.kt:38  'Point' utilise sans import
+      import attendu : com.programmesport.Point
+      import attendu : com.programmesport.anatomy.Point
+  app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorRoadbookStoreTest.kt:26  'Point' utilise sans import
+      import attendu : com.programmesport.Point
+      import attendu : com.programmesport.anatomy.Point
+  app-ui/src/test/kotlin/com/programmesport/adaptive/P6FunctionalJourneyTest.kt:126  'put' utilise sans import
+      import attendu : kotlinx.serialization.json.put
+  app-ui/src/test/kotlin/com/programmesport/adaptive/PlanningMoveRefusalJourneyTest.kt:32  'put' utilise sans import
+      import attendu : kotlinx.serialization.json.put
+  app-ui/src/test/kotlin/com/programmesport/adaptive/ProductNavigation.kt:123  'Result' utilise sans import
+      import attendu : org.junit.runner.Result
+  app-ui/src/test/kotlin/com/programmesport/adaptive/RecapCorrectionRevisionTest.kt:28  'put' utilise sans import
+      import attendu : kotlinx.serialization.json.put
+  app-ui/src/test/kotlin/com/programmesport/adaptive/RegionalMapDeletionControllerTest.kt:154  'Line' utilise sans import
+      import attendu : com.programmesport.experience.today.Line
+  app-ui/src/test/kotlin/com/programmesport/adaptive/RegionalMapDownloadControllerTest.kt:114  'Line' utilise sans import
+      import attendu : com.programmesport.experience.today.Line
+  app-ui/src/test/kotlin/com/programmesport/adaptive/RegionalMapFailurePresentationTest.kt:52  'Card' utilise sans import
+      import attendu : androidx.compose.material3.Card
+  app-ui/src/test/kotlin/com/programmesport/adaptive/RegionalMapFailurePresentationTest.kt:54  'Line' utilise sans import
+      import attendu : com.programmesport.experience.today.Line
+  app-ui/src/test/kotlin/com/programmesport/adaptive/RemoteBinderSendFailureTest.kt:45  'Message' utilise sans import
+      import attendu : com.google.ai.edge.litertlm.Message
+  app-ui/src/test/kotlin/com/programmesport/adaptive/RestoreBackupOwnerRule.kt:32  'put' utilise sans import
+      import attendu : kotlinx.serialization.json.put
+  app-ui/src/test/kotlin/com/programmesport/adaptive/RouteItineraryJourneyTest.kt:49  'key' utilise sans import
+      import attendu : androidx.compose.runtime.key
+  app-ui/src/test/kotlin/com/programmesport/adaptive/RunSessionHostTest.kt:30  'Result' utilise sans import
+      import attendu : org.junit.runner.Result
+  app-ui/src/test/kotlin/com/programmesport/adaptive/SecurityIntegrationTest.kt:84  'update' utilise sans import
+      import attendu : kotlinx.coroutines.flow.update
+  app-ui/src/test/kotlin/com/programmesport/adaptive/SelfKnowledgeJourneyTest.kt:53  'Activity' utilise sans import
+      import attendu : com.programmesport.Activity
+  app-ui/src/test/kotlin/com/programmesport/adaptive/SelfKnowledgeJourneyTest.kt:54  'Session' utilise sans import
+      import attendu : com.programmesport.Session
+  app-ui/src/test/kotlin/com/programmesport/adaptive/SessionChangeGuardTest.kt:172  'Result' utilise sans import
+      import attendu : org.junit.runner.Result
+  app-ui/src/test/kotlin/com/programmesport/adaptive/SessionComparisonJourneyTest.kt:38  'Unknown' utilise sans import
+      import attendu : com.programmesport.experience.outdoor.Unknown
+  app-ui/src/test/kotlin/com/programmesport/adaptive/SessionComparisonTest.kt:23  'Unknown' utilise sans import
+      import attendu : com.programmesport.experience.outdoor.Unknown
+  app-ui/src/test/kotlin/com/programmesport/adaptive/SessionPresentationContinuityTest.kt:44  'Unknown' utilise sans import
+      import attendu : com.programmesport.experience.outdoor.Unknown
+  app-ui/src/test/kotlin/com/programmesport/adaptive/SettingsPreferenceSnapshotContinuityTest.kt:33  'put' utilise sans import
+      import attendu : kotlinx.serialization.json.put
+  app-ui/src/test/kotlin/com/programmesport/adaptive/StudioCloseDraftOwnershipJourneyTest.kt:30  'put' utilise sans import
+      import attendu : kotlinx.serialization.json.put
+  app-ui/src/test/kotlin/com/programmesport/adaptive/StudioDraftFailureOwnershipJourneyTest.kt:27  'put' utilise sans import
+      import attendu : kotlinx.serialization.json.put
+  app-ui/src/test/kotlin/com/programmesport/adaptive/TimelineHealthBandTest.kt:22  'put' utilise sans import
+      import attendu : kotlinx.serialization.json.put
+  app-ui/src/test/kotlin/com/programmesport/adaptive/TodayHealthSignalRefreshTest.kt:27  'put' utilise sans import
+      import attendu : kotlinx.serialization.json.put
+  app-ui/src/test/kotlin/com/programmesport/adaptive/TrajectorySimulationControllerTest.kt:24  'add' utilise sans import
+      import attendu : kotlinx.serialization.json.add
+  app-ui/src/test/kotlin/com/programmesport/adaptive/UnifiedBackupEntryJourneyTest.kt:26  'put' utilise sans import
+      import attendu : kotlinx.serialization.json.put
+  app-ui/src/test/kotlin/com/programmesport/adaptive/Wave2PerformanceTest.kt:34  'put' utilise sans import
+      import attendu : kotlinx.serialization.json.put
+  app-ui/src/test/kotlin/com/programmesport/adaptive/Wave2SavedStateJourneyTest.kt:29  'put' utilise sans import
+      import attendu : kotlinx.serialization.json.put
+  app-ui/src/test/kotlin/org/maplibre/android/maps/SdkCameraHarness.kt:45  'padding' utilise sans import
+      import attendu : androidx.compose.foundation.layout.padding
+  connectors/src/samsungHealth/kotlin/com/programmesport/healtharchive/samsung/SamsungReaders.kt:55  'add' utilise sans import
+      import attendu : kotlinx.serialization.json.add
+
+163 signalement(s).

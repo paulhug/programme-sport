@@ -1,0 +1,284 @@
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/CoachScreen.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/CoachScreen.kt
+@@ -27,6 +27,7 @@
+                 activity: () -> Unit, pain: () -> Unit, equipment: () -> Unit, calibration: () -> Unit,
+                 initialRoadmapId: String? = null, clockMillis: () -> Long = System::currentTimeMillis,
+                 goalSelectionRequest: String? = null,
++                onPrepareTest: ((String) -> Unit)? = null,
+                 onOpenAmbition: ((Goal) -> Unit)? = null) {
+     var activeGoalRoadmapId by rememberSaveable { mutableStateOf(initialRoadmapId) }
+     var section by rememberSaveable { mutableStateOf("trajectory") }
+@@ -88,7 +89,7 @@
+     }
+     if(runGoals) {
+         BackHandler { runGoals=false }
+-        RunningGoalsScreen(vm,state,{runGoals=false}) { runGoals=false }
++        RunningGoalsScreen(vm, state, { runGoals = false }, prepare = onPrepareTest)
+         return
+     }
+     val activeGoalRoadmap = state.goals.find { it.id == activeGoalRoadmapId }
+@@ -259,7 +260,7 @@
+                 }
+             }
+             "goals" -> {
+-                WideButton("Objectif course ou distance libre") { runGoals=true }
++                WideButton("Objectif course ou distance libre", modifier = Modifier.testTag("coach-running-goals")) { runGoals=true }
+                 WideButton("Objectif force ou capacité physique") { creating="exercise" }
+                 Secondary("Objectif général ou mesure de santé") { creating="general" }
+                 Secondary("Décrire plusieurs objectifs") {drafts=true}
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/RunningGoalsScreen.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/RunningGoalsScreen.kt
+@@ -67,7 +67,7 @@
+ }
+ 
+ @Composable
+-fun RunningGoalsScreen(vm: AppModel, state: Snapshot, back: () -> Unit, prepare: (String) -> Unit) {
++fun RunningGoalsScreen(vm: AppModel, state: Snapshot, back: () -> Unit, prepare: ((String) -> Unit)?) {
+     val protocols = remember(vm.pack) { RunningGoals.protocols(vm.pack) }
+     var selected by rememberSaveable { mutableStateOf(protocols.first().id) }
+     var editing by rememberSaveable { mutableStateOf<String?>(null) }
+@@ -75,6 +75,7 @@
+     var customOpen by rememberSaveable { mutableStateOf(false) }
+     var managing by rememberSaveable { mutableStateOf<String?>(null) }
+     val protocol = protocols.first { it.id == selected }
++    val preparationGestures = rememberConsentSettingsGestures(selected) { selected }
+     val goals = state.goals.filter { RunningGoals.protocol(vm.pack, it) != null }.sortedByDescending { it.modified }
+     val journal = remember(state, vm.pack) { state.input(vm.pack) }
+     Page("Objectifs de course", "Un objectif choisi, des repères réellement enregistrés") {
+@@ -90,8 +91,11 @@
+                 SectionHeader("Créer un objectif pour une épreuve")
+                 Choose("Épreuve", selected, protocols.associate { it.id to it.name }) { selected = it }
+                 WideButton("Définir un objectif") { creating = true }
+-                Secondary("Préparer le test") { prepare(selected) }
+-                Empty("La préparation ouvre le protocole choisi ; aucun résultat n’est créé.")
++                prepare?.let { open ->
++                    WideButton("Préparer le test", modifier = Modifier.testTag("running-goal-prepare-test"),
++                        onClick = preparationGestures.bind { open(selected) })
++                    Empty("Ouvre le test choisi pour relire les consignes et confirmer sa préparation. Aucun résultat n’est créé.")
++                }
+             }
+         }
+         SignatureSurface(SignatureTone.WARM) {
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/Programs2027.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/Programs2027.kt
+@@ -49,7 +49,7 @@
+     var openTest by rememberSaveable { mutableStateOf<String?>(null) }
+     Page("Programmes", "Ce que tu suis, ce que tu peux commencer.") {
+         Column(verticalArrangement = Arrangement.spacedBy(Spacing.headingGap)) {
+-            SectionHeader("En cours", trailing = { TextButton(createGoal, Modifier.testTag("programs-new-goal")) { Text("Nouvel objectif") } })
++            SectionHeader("En cours", trailing = { TextButton(createGoal, Modifier.testTag("programs-new-goal")) { Text("Créer") } })
+             scene.active.forEachIndexed { i, card -> PlanCardView(card, open, featured = i == 0) }
+         }
+         batteries()
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/BenchmarkScreens.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/BenchmarkScreens.kt
+@@ -36,6 +36,7 @@
+     assessmentStarted: (() -> Unit)? = null,
+     openBatteryPlace: (com.programmesport.experience.programs.BatteryPlace) -> Unit = {},
+     returnToPrograms: () -> Unit = back,
++    returnLabel: String = "Retour à Programmes",
+     started: () -> Unit,
+ ) {
+     var batteriesOpen by rememberSaveable { mutableStateOf(false) }
+@@ -124,7 +125,7 @@
+         }
+     }
+     Page("Tests physiques", "Tes résultats dans le temps") {
+-        Secondary(if (requestedOrigin != null) "Retour à Programmes" else if (selected == null) "Retour" else "Tous les tests") {
++        Secondary(if (requestedOrigin != null) returnLabel else if (selected == null) "Retour" else "Tous les tests") {
+             if (requestedOrigin != null || selected == null) back() else selected = null
+         }
+         if (batteryId != null) Secondary("Retour à la batterie") { batteriesOpen = true; selected = null }
+--- /dev/null
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/CoachRunningTestNavigationJourneyTest.kt
+@@ -0,0 +1,78 @@
++package com.programmesport.adaptive
++
++import android.app.Application
++import androidx.compose.material3.MaterialTheme
++import androidx.compose.ui.semantics.SemanticsActions
++import androidx.compose.ui.test.*
++import androidx.compose.ui.test.junit4.createComposeRule
++import androidx.compose.ui.test.junit4.StateRestorationTester
++import androidx.test.core.app.ApplicationProvider
++import androidx.lifecycle.viewModelScope
++import com.programmesport.*
++import kotlinx.coroutines.cancel
++import org.junit.Assert.*
++import org.junit.Rule
++import org.junit.Test
++import org.junit.runner.RunWith
++import org.robolectric.RobolectricTestRunner
++import org.robolectric.annotation.Config
++import org.robolectric.annotation.GraphicsMode
++
++/** Actual Coach/course controls, no replacement navigation implementation. SDK written, not run locally. */
++@RunWith(RobolectricTestRunner::class)
++@Config(sdk = [36], qualifiers = "fr-rFR-w411dp-h891dp", application = TestSportApplication::class)
++@GraphicsMode(GraphicsMode.Mode.LEGACY)
++class CoachRunningTestNavigationJourneyTest {
++    @get:Rule val compose = createComposeRule()
++    private fun choose(label: String, value: String) {
++        compose.onNodeWithTag("choice-$label").performScrollTo().performClick()
++        compose.onNode(hasText(value) and hasAnyAncestor(isPopup())).performScrollTo().performClick()
++    }
++    @Test fun selectedProtocolReturnsThroughTheActualCoachAndAnOldPreparationCannotOpenAnotherProtocol() {
++        val vm = AppModel(ApplicationProvider.getApplicationContext<Application>())
++        val state = CompositeAxesFixture.state()
++        val protocols = RunningGoals.protocols(vm.pack)
++        val first = protocols.first(); val chosen = protocols.last()
++        assertNotEquals(first.id, chosen.id)
++        val prepared = mutableListOf<String>()
++        val restoration = StateRestorationTester(compose)
++        try {
++            restoration.setContent { MaterialTheme {
++                CoachScreen(vm, state, {}, {}, {}, {}, {}, {}, onPrepareTest = { prepared += it })
++            } }
++            choose("Vue du Coach", "Tous mes objectifs")
++            compose.onNodeWithTag("coach-running-goals").performScrollTo().performClick()
++            choose("Épreuve", chosen.name)
++            val obsolete = requireNotNull(compose.onNodeWithTag("running-goal-prepare-test").performScrollTo()
++                .fetchSemanticsNode().config[SemanticsActions.OnClick].action)
++            choose("Épreuve", first.name)
++            compose.runOnIdle { obsolete(); obsolete() }
++            assertTrue(prepared.isEmpty())
++            choose("Épreuve", chosen.name)
++            restoration.emulateSavedInstanceStateRestore()
++            compose.onNodeWithTag("running-goals-v2").assertExists()
++            compose.onNodeWithTag("choice-Épreuve").performScrollTo().assertTextContains(chosen.name)
++            val current = requireNotNull(compose.onNodeWithTag("running-goal-prepare-test").performScrollTo()
++                .fetchSemanticsNode().config[SemanticsActions.OnClick].action)
++            compose.runOnIdle { current(); current() }
++            assertEquals(listOf(chosen.id), prepared)
++            // Opening the external protocol does not replace this return destination with trajectory.
++            compose.onNodeWithTag("running-goals-v2").assertExists()
++            compose.onAllNodesWithText("Retour").onLast().performScrollTo().performClick()
++            compose.onNodeWithTag("choice-Vue du Coach").assertTextContains("Tous mes objectifs")
++            compose.onNodeWithTag("coach-running-goals").performScrollTo().performClick()
++            assertEquals(listOf(CompositeAxesFixture.goal), state.goals)
++            assertEquals(listOf(CompositeAxesFixture.parent), state.goalPrograms)
++        } finally { vm.viewModelScope.cancel() }
++    }
++    @Test fun aHostWithoutATestDestinationKeepsCreationButDoesNotAdvertiseAPreparationThatOnlyCloses() {
++        val vm = AppModel(ApplicationProvider.getApplicationContext<Application>())
++        try {
++            compose.setContent { MaterialTheme { RunningGoalsScreen(vm, Snapshot(emptyList(), true), {}, prepare = null) } }
++            compose.onNodeWithText("Définir un objectif").performScrollTo().assertHasClickAction()
++            compose.onNodeWithText("Créer un objectif sur une distance libre").performScrollTo().assertHasClickAction()
++            compose.onNodeWithTag("running-goal-prepare-test").assertDoesNotExist()
++            compose.onNodeWithText("Préparer le test").assertDoesNotExist()
++        } finally { vm.viewModelScope.cancel() }
++    }
++}
+--- /dev/null
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/CoachRunningTestApplicationJourneyTest.kt
+@@ -0,0 +1,109 @@
++package com.programmesport.adaptive
++
++import androidx.compose.ui.semantics.SemanticsActions
++import androidx.compose.ui.test.*
++import androidx.lifecycle.ViewModelProvider
++import com.programmesport.*
++import kotlinx.serialization.encodeToString
++import org.junit.Assert.*
++import org.junit.Rule
++import org.junit.Test
++import org.junit.runner.RunWith
++import org.robolectric.RobolectricTestRunner
++import org.robolectric.annotation.Config
++import org.robolectric.annotation.GraphicsMode
++import org.robolectric.annotation.SQLiteMode
++
++/** Real Main/Room route; requires the separately supplied Root Main destination patch. */
++@RunWith(RobolectricTestRunner::class)
++@Config(sdk = [36], qualifiers = "fr-rFR-w411dp-h891dp", application = AmbitionPlacementJourneyApplication::class)
++@GraphicsMode(GraphicsMode.Mode.LEGACY)
++@SQLiteMode(SQLiteMode.Mode.NATIVE)
++class CoachRunningTestApplicationJourneyTest {
++    @get:Rule val compose = androidx.compose.ui.test.junit4.v2.createAndroidComposeRule<MainActivity>()
++    private fun has(tag: String) = compose.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty()
++    private fun ready(label: String, condition: () -> Boolean) = compose.awaitOrDump(label, 30_000, condition)
++    private fun tap(tag: String) {
++        ready(tag) { has(tag) }
++        val node = compose.onNodeWithTag(tag); runCatching { node.performScrollTo() }; node.performClick()
++    }
++    private fun choose(label: String, value: String) {
++        tap("choice-$label")
++        compose.onNode(hasText(value) and hasAnyAncestor(isPopup())).performScrollTo().performClick()
++    }
++    private val kinds = setOf("goal", "goal_program", "activity", "session", "test", "observation", "benchmark")
++    private fun fixture(): AppModel {
++        val vm = ViewModelProvider(compose.activity)[AppModel::class.java]
++        ready("first opening") { vm.state.value.loaded && has("creation-welcome") }
++        tap("creation-welcome-later")
++        ready("real Later destination") { has("today-2027") && !has("creation-welcome") }
++        compose.repositoryFixture {
++            vm.repo.put("settings", "preferences", Codec.json.encodeToString(Settings(timeZoneId = "UTC", localAssistantEnabled = false)))
++            vm.repo.saveGoalProgram(CompositeAxesFixture.parent, listOf(CompositeAxesFixture.goal), mapOf(CompositeAxesFixture.goal.id to null))
++        }
++        ready("one exact composite and parent") { vm.state.value.goals.singleOrNull() == CompositeAxesFixture.goal &&
++            vm.state.value.goalPrograms.singleOrNull() == CompositeAxesFixture.parent }
++        return vm
++    }
++    @Test fun coachPrepareOpensTheChosenRealProtocolAndReturnsToTheSameCourseChoiceAcrossTwoRotationsWithoutWriting() {
++        val vm = fixture()
++        val before = compose.repositoryFixture { vm.repo.currentKinds(kinds) }
++        val protocol = RunningGoals.protocols(vm.pack).last()
++        compose.openProductDestination("coach")
++        choose("Vue du Coach", "Tous mes objectifs")
++        tap("coach-running-goals"); choose("Épreuve", protocol.name)
++        compose.activityRule.scenario.recreate()
++        ready("same course choice after rotation") { has("running-goals-v2") }
++        compose.onNodeWithTag("choice-Épreuve").performScrollTo().assertTextContains(protocol.name)
++        val open = requireNotNull(compose.onNodeWithTag("running-goal-prepare-test").performScrollTo()
++            .fetchSemanticsNode().config[SemanticsActions.OnClick].action)
++        compose.runOnIdle { open(); open() }
++        ready("real requested BenchmarkHub, not a closed course screen") {
++            compose.onAllNodesWithText("Retour aux objectifs de course").fetchSemanticsNodes().isNotEmpty()
++        }
++        compose.onNodeWithText(protocol.name).performScrollTo().assertExists()
++        compose.onNodeWithTag("running-goals-v2").assertDoesNotExist()
++        assertEquals(before, compose.repositoryFixture { vm.repo.currentKinds(kinds) })
++        compose.activityRule.scenario.recreate()
++        ready("same protocol after second rotation") {
++            compose.onAllNodesWithText("Retour aux objectifs de course").fetchSemanticsNodes().isNotEmpty()
++        }
++        compose.onNodeWithText(protocol.name).performScrollTo().assertExists()
++        compose.onNodeWithText("Retour aux objectifs de course").performScrollTo().performClick()
++        ready("return to course, not Coach trajectory or a different programme") { has("running-goals-v2") }
++        compose.onNodeWithTag("choice-Épreuve").performScrollTo().assertTextContains(protocol.name)
++        assertEquals(before, compose.repositoryFixture { vm.repo.currentKinds(kinds) })
++        compose.onAllNodesWithText("Retour").onLast().performScrollTo().performClick()
++        compose.onNodeWithTag("choice-Vue du Coach").assertTextContains("Tous mes objectifs")
++        assertEquals(listOf(CompositeAxesFixture.goal), vm.state.value.goals)
++        assertEquals(listOf(CompositeAxesFixture.parent), vm.state.value.goalPrograms)
++    }
++    @Test fun catalogueCreateOpensTheSingleFreeCreatorAndRestoresItsDraftWithoutChangingTheExistingSixAxisParent() {
++        val vm = fixture()
++        val before = compose.repositoryFixture { vm.repo.currentKinds(kinds) }
++        fun openCatalogue() {
++            compose.openProductDestination("programs")
++            compose.onNodeWithText("Voir les préparations et objectifs existants").performScrollTo().performClick()
++            ready("actual preparation catalogue") { has("programs-new-goal") }
++        }
++        openCatalogue()
++        compose.onNodeWithTag("programs-new-goal").assertTextContains("Créer")
++        tap("programs-new-goal")
++        ready("creator, not the generic Coach") { has("ambition-phrase") && vm.ambitionAtelier.creationInputReady.value }
++        compose.onNodeWithTag("choice-Vue du Coach").assertDoesNotExist()
++        val phrase = "Améliorer mon cardio et mes tractions sans inventer de niveau."
++        compose.onNodeWithText("Ton ambition").performScrollTo().performTextReplacement(phrase)
++        compose.activityRule.scenario.recreate()
++        ready("same private creation draft") { has("ambition-phrase") && vm.ambitionAtelier.presentation.value.phrase == phrase }
++        compose.onNodeWithTag("ambition-phrase").assertTextContains(phrase)
++        compose.runOnIdle { compose.activity.onBackPressedDispatcher.onBackPressed() }
++        ready("creation sheet closed, draft retained") { !has("ambition-phrase") }
++        openCatalogue(); tap("programs-new-goal")
++        ready("same creator draft returned") { has("ambition-phrase") && vm.ambitionAtelier.presentation.value.phrase == phrase }
++        compose.onNodeWithTag("ambition-phrase").assertTextContains(phrase)
++        assertEquals(before, compose.repositoryFixture { vm.repo.currentKinds(kinds) })
++        assertEquals(listOf(CompositeAxesFixture.goal), vm.state.value.goals)
++        assertEquals(listOf(CompositeAxesFixture.parent), vm.state.value.goalPrograms)
++        assertTrue(vm.state.value.tests.isEmpty()); assertTrue(vm.state.value.sessions.isEmpty())
++    }
++}

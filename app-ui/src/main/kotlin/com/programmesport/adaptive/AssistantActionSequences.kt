@@ -8,7 +8,7 @@ internal object AssistantActionSequences {
     data class Step(val text: String, val label: String, val binding: String,
         val capability: String, val entity: String?, val effect: String? = null,
         val selector: AssistantContextSelection? = null, val requestText: String? = null, val programSourceStep: Int? = null)
-    private val boundary = Regex("\\s*(?:;|\\bet puis\\b|\\bpuis\\b|\\bensuite\\b|(?:\\bet|[+&])\\s+(?=(?:deplace|déplace|reporte|reprends|reprendre|reactive|réactive|renomme|renommer|retire|modifie|change|ajuste|mets|prepare|prépare|remplace|raccourcis|prevois|prévois|prends|veux|ouvre|affiche|envoie|supprime|annule|cree|crée|demarre|démarre|active|desactive|désactive|termine|arrete|arrête|exporte|sauvegarde|reserve|réserve)\\b))\\s*", RegexOption.IGNORE_CASE)
+
 
     fun operation(intent: AssistantExecutableIntent): Pair<String, String?>? = when (intent) {
         is AssistantExecutableIntent.RestToday -> "choose_rest_today" to null
@@ -17,6 +17,7 @@ internal object AssistantActionSequences {
         is AssistantExecutableIntent.ProgramChange -> intent.capability to intent.expected.id
         is AssistantExecutableIntent.CompositeTarget -> "adjust_composite_target" to intent.expected.id
         is AssistantExecutableIntent.Capability -> when (val request = intent.request) {
+            is CapabilityRequest.CancelPlannedActivity -> "cancel_planned_activity" to request.id
             is CapabilityRequest.PauseGoal -> "pause_goal" to request.id
             is CapabilityRequest.CompleteGoal -> "complete_goal" to request.id
             is CapabilityRequest.ExtendGoalDeadline -> "extend_goal_deadline" to request.id
@@ -52,14 +53,11 @@ internal object AssistantActionSequences {
 
     fun resolve(text: String, world: AssistantWorld, selected: AssistantContextSelection?): AssistantIntentResolution? {
         if (AssistantIntentOrchestrator.creation(text, world, selected) != null) return null
-        val quoted = Regex("«[^»]*»|\"[^\"]*\"").findAll(text).map { it.range }.toList()
-        val separators = boundary.findAll(text).filter { split -> quoted.none { split.range.first in it } }.toList()
-        var start = 0
-        val clauses = buildList {
-            separators.forEach { split -> add(text.substring(start, split.range.first).trim()); start = split.range.last + 1 }
-            add(text.substring(start).trim())
-        }.filter { it.isNotEmpty() }
-        if (clauses.size < 2) return null
+        val modes = AssistantRequestModes.clauses(text)
+        if (modes.size < 2) return null
+        val clauses = modes.filter { it.kind == AssistantRequestModes.Kind.INSTRUCTION }.map { it.text }
+        if (clauses.isEmpty()) return null
+        val omitted = modes.filter { it.kind != AssistantRequestModes.Kind.INSTRUCTION }
         var preview = world
         var reference: AssistantProgramReferences.Reference? = null
         val resolved = clauses.mapIndexed { index, clause ->
@@ -112,7 +110,13 @@ internal object AssistantActionSequences {
         }
         return AssistantIntentResolution(AssistantExecutableIntent.Sequence(steps),
             "Je peux préparer ces ${steps.size} actions une par une. Chaque action aura sa propre revue et sa confirmation ; la suivante sera relue après le reçu de la précédente.",
-            steps.mapIndexed { index, step -> "${index + 1}. ${step.text}" }, "Voir les actions séparées")
+            steps.mapIndexed { index, step -> "${index + 1}. ${step.text}" } + omitted.map {
+                when (it.kind) {
+                    AssistantRequestModes.Kind.CONDITIONAL -> "Condition à vérifier ou préciser, sans préparation : ${it.text}"
+                    AssistantRequestModes.Kind.QUESTION -> "Question conservée, sans préparation d’action : ${it.text}"
+                    else -> "Clause sans action préparée : ${it.text}"
+                }
+            }, "Voir les actions séparées")
     }
 
     fun heads(rows: List<Entry>) = rows.filterNot { it.kind in setOf("assistant_turn", "conversation_meta") }
@@ -169,6 +173,7 @@ internal data class AssistantActionQueue(
         val kind = when (intent) {
             is AssistantExecutableIntent.GoalTarget, is AssistantExecutableIntent.CompositeTarget -> "goal"
             is AssistantExecutableIntent.ActivityMove -> "activity"
+            is AssistantExecutableIntent.Capability -> if (intent.request is CapabilityRequest.CancelPlannedActivity) "activity" else return false
             is AssistantExecutableIntent.ProgramChange -> "goal_program"
             else -> return false
         }
@@ -223,7 +228,7 @@ internal data class AssistantActionQueue(
         if (child?.confirmed == true) {
             val kind = when (step.capability) {
                 "choose_rest_today" -> "decision"
-                "move_planned_activity" -> "activity"
+                "move_planned_activity", "cancel_planned_activity" -> "activity"
                 "pause_program", "resume_program", "edit_program_metadata" -> "goal_program"
                 else -> "goal"
             }

@@ -1,0 +1,10 @@
+[
+  {
+    "path": "engine-core/src/main/kotlin/com/programmesport/programme/CatalogMatch.kt",
+    "sha256": "7a962db02ee41879b82beea15ccd840b2d8b5f22fdc1c25a680de462a37ef75e"
+  },
+  {
+    "path": "engine-core/src/test/kotlin/com/programmesport/programme/CompositeFirstCalibrationVariantJourneyTest.kt",
+    "sha256": "f9dba42bedf4ca190de3dfcfbb7bd2f13407f1876e2665d7b211c269ed5893e6"
+  }
+]

@@ -1,0 +1,13 @@
+{
+  "engine-core/src/main/kotlin/com/programmesport/SessionVoicePolicy.kt": "21b600a33fed874af353b29b8ce30b084478e46b84365b75cd87f7659c4b28d7",
+  "engine-core/src/test/kotlin/com/programmesport/SessionVoiceTimerStateTest.kt": "f5f6d636678f0b28c08f10bc278f00f4fe0fd990c635fe37af0b8bdb706f7475",
+  "experience-2027/src/main/kotlin/com/programmesport/experience/training/SessionGuidanceAdmission.kt": "de6e1a8561cd39481f35e4572ad145d622cd4f2c35913d8afaa7e18a2b8011f3",
+  "experience-2027/src/test/kotlin/com/programmesport/experience/training/SessionGuidanceAdmissionTest.kt": "fe44cf8604f4af2f0bdd38c023b8286fccaa47bee420c4acbaccd0fdf0a05b4a",
+  "experience-2027/src/test/kotlin/com/programmesport/experience/training/SessionGuidanceFreshCounterTest.kt": "0492db698a7efc6c84fafd04b785e578fb286cc5c4f4aec30c1f2193d8e14fc4",
+  "experience-2027/src/main/kotlin/com/programmesport/experience/training/SessionTimerObservation.kt": "d4613eec13602da38d6dd309d7a2f9ae03190969c5fdf9aa27bc366769300c74",
+  "experience-2027/src/test/kotlin/com/programmesport/experience/training/SessionTimerObservationTest.kt": "dc19b27354b455b4f53698d9fb563dc01f1f6bdbed812e26a30421fa36c2406d",
+  "app-ui/src/main/kotlin/com/programmesport/adaptive/Training2027.kt": "85e0a77a38a70e970ea281df464a5acfb0502b677d818a53de7add33c77c21f3",
+  "app-ui/src/main/kotlin/com/programmesport/adaptive/SessionVoiceCoach.kt": "2c2b971b4da4c55e67abb9bc941202bf2218c4f3ef9452d3301f24def4b214e0",
+  "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionVoiceCounterQueueJourneyTest.kt": "32a67576371fe28dde57e3d565bc48d66b940819285142eb3af72a9ff7c2a612",
+  "app-ui/src/test/kotlin/com/programmesport/adaptive/CorrectionTimerLifecycleJourneyTest.kt": "0548f6af396b0cbf2dc8f742399a14f048f59334bbae26ada2abe42fc8687683"
+}

@@ -1,0 +1,10 @@
+[
+  {
+    "path": "engine-core/src/main/kotlin/com/programmesport/programme/ProgramSheet.kt",
+    "sha256": "1ec73854bf4815f94c0d03e423f84410dd1bbad7d5d04ed24c2fa760a00bd8da"
+  },
+  {
+    "path": "engine-core/src/test/kotlin/com/programmesport/programme/CompositeBenchVariantAdoptionJourneyTest.kt",
+    "sha256": "49302ed38ba8c88d093194ca0c067790395ddb6b88406e746a1b2a3bea868295"
+  }
+]

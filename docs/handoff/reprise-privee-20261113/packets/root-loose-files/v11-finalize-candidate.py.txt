@@ -1,0 +1,22 @@
+from pathlib import Path
+import subprocess,hashlib,json
+root=Path('/workspace/programme-sport');dst=Path('/tmp/v11-candidate-20261113-a');selection=json.loads((dst/'source-selection.json').read_text())
+def add(rel,data,origin):
+ p=dst/rel;p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes(data)
+ mode=subprocess.run(['git','ls-files','--stage','--',rel],cwd=root,capture_output=True,text=True,check=True).stdout.split()
+ mode=mode[0] if mode else '100644'
+ blob=subprocess.check_output(['git','hash-object','-w',str(p)],cwd=root,text=True).strip()
+ subprocess.run(['git','update-index','--add','--cacheinfo',mode+','+blob+','+rel],cwd=root,check=True)
+ selection[rel]={'sha256':hashlib.sha256(data).hexdigest(),'origin':origin}
+for name in ['v11-outdoor-recording-ready-20261113']:
+ packet=Path('/tmp')/name
+ for p in packet.rglob('*.kt'):
+  rel=str(p.relative_to(packet))
+  if rel.startswith(('app-ui/src/','connectors/src/','data-local/src/','experience-2027/src/')):add(rel,p.read_bytes(),name)
+# Root owns these integration files; later agent work is never staged by this refresh.
+for rel in ['app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt','app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt','app-ui/src/main/kotlin/com/programmesport/adaptive/ConvergenceBindings.kt','app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingService.kt','data-local/src/main/kotlin/com/programmesport/LocalStore.kt','data-local/src/main/kotlin/com/programmesport/healtharchive/HealthDashboardProjectionStore.kt','docs/V1.1-PLAN-CLAUDE.md']:
+ add(rel,(root/rel).read_bytes(),'root-integration-final')
+for rel in ['app-ui/src/main/kotlin/com/programmesport/adaptive/LiveAdaptationSheet.kt','app-ui/src/main/kotlin/com/programmesport/adaptive/SessionReviewFacts.kt']:
+ add(rel,(dst/rel).read_bytes().rstrip()+b'\n','whitespace-only')
+(dst/'source-selection.json').write_text(json.dumps(selection,indent=2))
+print('Candidate index complete; future agent work preserved.')

@@ -1,0 +1,51 @@
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/Training2027.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/Training2027.kt
+@@ -1085,11 +1085,17 @@
+     // Arène : l'anneau devient l'objet de l'écran (≈ 260 dp à 360 dp de large), avec un halo braise qui respire à la seconde.
+     val ring = 256.dp * androidx.compose.ui.platform.LocalDensity.current.fontScale.coerceIn(1f, 1.1f)
+     val motion = rememberForegroundMotion()
+-    val breath by androidx.compose.animation.core.rememberInfiniteTransition(label = "ring-breath").animateFloat(.55f, 1f,
+-        androidx.compose.animation.core.infiniteRepeatable(tween(1000), androidx.compose.animation.core.RepeatMode.Reverse), label = "ring-halo")
++    val breath = if (motion) {
++        val animated by androidx.compose.animation.core.rememberInfiniteTransition(label = "ring-breath").animateFloat(.55f, 1f,
++            androidx.compose.animation.core.infiniteRepeatable(tween(1000), androidx.compose.animation.core.RepeatMode.Reverse), label = "ring-halo")
++        animated
++    } else .8f
+     // Respiration guidée du repos : 4 s d'inspiration (le halo grandit), 6 s d'expiration (il revient). Visuel seulement.
+-    val cycle by androidx.compose.animation.core.rememberInfiniteTransition(label = "rest-breathing").animateFloat(0f, 1f,
+-        androidx.compose.animation.core.infiniteRepeatable(tween(10_000, easing = androidx.compose.animation.core.LinearEasing)), label = "breathing-cycle")
++    val cycle = if (motion && breathe) {
++        val animated by androidx.compose.animation.core.rememberInfiniteTransition(label = "rest-breathing").animateFloat(0f, 1f,
++            androidx.compose.animation.core.infiniteRepeatable(tween(10_000, easing = androidx.compose.animation.core.LinearEasing)), label = "breathing-cycle")
++        animated
++    } else 0f
+     val inhale = cycle < .4f
+     val haptics = LocalHapticFeedback.current
+     val hapticsOn = LocalSportHaptics.current
+@@ -1106,7 +1112,7 @@
+     }
+     val lung = if (inhale) cycle / .4f else 1f - (cycle - .4f) / .6f
+     val halo = when {
+-        breathe -> .35f + .65f * lung
++        breathe && motion -> .35f + .65f * lung
+         motion && seconds != null && seconds > 0 -> breath
+         else -> .8f
+     }
+@@ -1116,7 +1122,7 @@
+         Canvas(Modifier.fillMaxSize()) {
+             val stroke = 18.dp.toPx()
+             val inset = stroke / 2
+-            val haloR = size.minDimension * (if (breathe) .40f + .28f * lung else .62f)
++            val haloR = size.minDimension * (if (breathe && motion) .40f + .28f * lung else .62f)
+             drawCircle(androidx.compose.ui.graphics.Brush.radialGradient(listOf(hero[1].copy(alpha = .30f * halo), Color.Transparent),
+                 center = center, radius = haloR), radius = haloR)
+             val arc = Size(size.width - stroke, size.height - stroke)
+@@ -1129,7 +1135,7 @@
+         }
+         Column(Modifier.padding(horizontal = 26.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+             FitText(text, SportType.hero.copy(fontSize = 84.sp, lineHeight = 84.sp), Modifier.testTag("$tag-value"), minScale = .4f)
+-            Text(if (breathe) (if (inhale) "inspire" else "expire") else label, style = MaterialTheme.typography.bodySmall,
++            Text(if (breathe && motion) (if (inhale) "inspire" else "expire") else label, style = MaterialTheme.typography.bodySmall,
+                 color = MaterialTheme.colorScheme.onSurfaceVariant)
+         }
+     }

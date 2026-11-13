@@ -1,0 +1,3 @@
+7dcae0ef3eacfb42f6ac63b3b8478c301c32a35b81e98d7429acbcb186a5cb17  app-ui/src/main/kotlin/com/programmesport/adaptive/CloudAssistant.kt
+54302a295f9b52b0ac85fc9d2bc5977e70b10fdc3b52c59fb98bf0024c4983c6  app-ui/src/main/kotlin/com/programmesport/adaptive/CloudRequestOwnership.kt
+f2b9ca4457fff1364b3a8cd1bf934d3851c34218307882868a52c787f23b3244  app-ui/src/test/kotlin/com/programmesport/adaptive/CloudConcurrentRequestTest.kt

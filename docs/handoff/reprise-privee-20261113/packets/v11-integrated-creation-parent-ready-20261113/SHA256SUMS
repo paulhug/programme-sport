@@ -1,0 +1,4 @@
+1fc903471ec91e260f8b861400406f6b490f29c9a51e6194d94ca4f52a54a010  app-ui/src/main/kotlin/com/programmesport/adaptive/ProgramGoalEditor2027.kt
+fbf4b72f3c87a3293499a0ea6aa17bdb950797526b6df70fb92a3f3fbd487eef  app-ui/src/main/kotlin/com/programmesport/adaptive/GoalProgramComposer.kt
+15f112834f9eae3fc5c19f76c861108d3af456fc3a0ef86fbedd916ebb1a7ec0  app-ui/src/main/kotlin/com/programmesport/adaptive/ProgramComposerContinuity.kt
+c38a086b4a3deb4e0c5fd1da30e9cbf41de8e59a93eef488eb4d7d46820c7287  app-ui/src/test/kotlin/com/programmesport/adaptive/CompositeCreationParentApplicationJourneyTest.kt

@@ -1,0 +1,11 @@
+#!/bin/bash
+set -euo pipefail
+B=/tmp/v11-outdoor-stop-recap-validation-20261113
+LIB=/tmp/v11-jvm-20261113-a/tools/local-jvm-harness/libs
+JVM=/workspace/sport-toolchain/java21/bin/java
+COMPILER="$LIB/kotlin-compiler-embeddable-2.4.20.jar:$LIB/kotlin-stdlib-2.4.20.jar:$LIB/kotlin-script-runtime-2.4.20.jar:$LIB/kotlin-reflect-2.4.20.jar:$LIB/annotations-26.0.2.jar:$LIB/kotlinx-coroutines-core-jvm-1.10.2.jar"
+CP="$LIB/kotlin-stdlib-2.4.20.jar:$LIB/junit-4.13.2.jar:$LIB/hamcrest-core-1.3.jar:$LIB/annotations-26.0.2.jar"
+SIDE=${1:?before or after}
+mkdir -p "$B/$SIDE/out"
+"$JVM" -Xmx1g -cp "$COMPILER" org.jetbrains.kotlin.cli.jvm.K2JVMCompiler -no-stdlib -jvm-target 17 -cp "$CP" -d "$B/$SIDE/out" "$B/$SIDE/OutdoorOutingNavigation.kt" "$B/OutdoorOutingNavigationTest.kt"
+"$JVM" -cp "$B/$SIDE/out:$CP" org.junit.runner.JUnitCore com.programmesport.adaptive.OutdoorOutingNavigationTest

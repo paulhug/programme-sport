@@ -1,0 +1,11 @@
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/Training2027Host.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/Training2027Host.kt
+@@ -132,7 +132,7 @@
+     }
+     val duration = SessionTime.reading(s, clock)
+     val recovery = remember(s, clock) { SessionRecovery.inspect(s, clock) }
+-    val elapsed = duration.exactMillis?.let { "${HumanDuration.seconds(it / 1000)} mesurées depuis le début" }
++    val elapsed = duration.exactMillis?.let { "${HumanDuration.seconds(it / 1000)} depuis le début, pauses et repos compris" }
+         ?: SessionClockWording.liveFr(LivePresence.startedFr(s, clock.wall, zone))
+     // Fantôme de la dernière fois : pour chaque exercice, la séance la plus récente (hors celle-ci) qui l'a fait.
+     val previous = remember(state.sessions, s.id, zone) { previousPerformances(state.sessions, s.id, zone) }

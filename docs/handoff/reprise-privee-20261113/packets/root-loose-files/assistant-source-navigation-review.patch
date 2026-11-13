@@ -1,0 +1,33 @@
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt
+@@ -1425,15 +1425,25 @@
+         when (action) {
+             is com.programmesport.experience.copilot.AskAction.Open -> when (val n = action.node) {
+                 is com.programmesport.experience.copilot.SelfNode.Goal -> openGoal(n.id, true)
+-                is com.programmesport.experience.copilot.SelfNode.Session -> if(state.sessions.any { it.id == n.id }) trainingRecapId = n.id else vm.message.value = "Cette séance n’existe plus."
+-                is com.programmesport.experience.copilot.SelfNode.SetRecord -> if(state.sessions.any { it.id == n.sessionId && it.actual.any { s -> s.id == n.setId } }) trainingRecapId = n.sessionId else vm.message.value = "Cette série n’existe plus."
+-                is com.programmesport.experience.copilot.SelfNode.Activity -> state.activities.firstOrNull { it.id == n.id }?.let { activity = it; modal = "activity-details" } ?: run { vm.message.value = "Cette activité n’existe plus." }
++                is com.programmesport.experience.copilot.SelfNode.Session -> vm.state.value.sessions.singleOrNull { it.id == n.id }?.let { source ->
++                    if (source.finished != null) trainingRecapId = source.id
++                    else if (vm.state.value.live?.id == source.id) { assistantOpen = false; resumeLive(); liveOpen = true }
++                    else vm.message.value = "Cette séance n’est pas la séance active. Relis les séances conservées."
++                } ?: run { vm.message.value = "Cette séance n’existe plus." }
++                is com.programmesport.experience.copilot.SelfNode.SetRecord -> vm.state.value.sessions.singleOrNull {
++                    it.id == n.sessionId && it.actual.any { s -> s.id == n.setId }
++                }?.let { source ->
++                    if (source.finished != null) trainingRecapId = source.id
++                    else if (vm.state.value.live?.id == source.id) { assistantOpen = false; resumeLive(); liveOpen = true }
++                    else vm.message.value = "La séance de cette série n’est plus active. Relis sa source."
++                } ?: run { vm.message.value = "Cette série n’existe plus." }
++                is com.programmesport.experience.copilot.SelfNode.Activity -> vm.state.value.activities.singleOrNull { it.id == n.id }?.let { activity = it; modal = "activity-details" } ?: run { vm.message.value = "Cette activité n’existe plus." }
+                 is com.programmesport.experience.copilot.SelfNode.Exercise -> vm.pack.exercises.firstOrNull { it.id == n.id }?.let(showExercise) ?: run { vm.message.value = "Cet exercice n’existe plus." }
+                 is com.programmesport.experience.copilot.SelfNode.Muscle -> askKeys = n.key
+-                is com.programmesport.experience.copilot.SelfNode.Route -> if(state.routes.any { it.id == n.id }) {
++                is com.programmesport.experience.copilot.SelfNode.Route -> if(vm.state.value.routes.any { it.id == n.id }) {
+                     showRoutes(null); routeOpenSavedRequest++; routeOpenSavedId = n.id
+                 } else vm.message.value = "Cet itinéraire n’existe plus."
+-                is com.programmesport.experience.copilot.SelfNode.Test -> state.tests.firstOrNull { it.id == n.id }?.let {
++                is com.programmesport.experience.copilot.SelfNode.Test -> vm.state.value.tests.singleOrNull { it.id == n.id }?.let {
+                     testRequest = "result:${it.id}"; testsOpen = true
+                 } ?: run { vm.message.value = "Ce résultat de test n’existe plus." }
+                 is com.programmesport.experience.copilot.SelfNode.HealthMetric -> openHealthMetric(n.metric)

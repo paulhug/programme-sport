@@ -1,0 +1,1 @@
+app-ui/src/main/kotlin/com/programmesport/adaptive/LiveSheetReceiptMemory.kt

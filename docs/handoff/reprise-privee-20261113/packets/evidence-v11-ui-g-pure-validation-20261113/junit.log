@@ -1,0 +1,36 @@
+JUnit version 4.13.2
+.........................E..E................E..............................................................................................E.............................................................................................................................................................................................................................................................................................................
+Time: 20.71
+There were 4 failures:
+1) explicitChangesReplaceTheOldRequestWithoutAnotherConfirmationLoop(com.programmesport.AssistantOnDemandIntegrationTest)
+java.util.NoSuchElementException: List is empty.
+	at kotlin.collections.CollectionsKt___CollectionsKt.single(_Collections.kt:619)
+	at com.programmesport.AssistantOnDemandIntegrationTest.explicitChangesReplaceTheOldRequestWithoutAnotherConfirmationLoop(AssistantOnDemandIntegrationTest.kt:34)
+2) anInvalidNewDurationDoesNotReuseThePreviousFortyFiveMinutes(com.programmesport.AssistantOnDemandIntegrationTest)
+java.util.NoSuchElementException: List is empty.
+	at kotlin.collections.CollectionsKt___CollectionsKt.single(_Collections.kt:619)
+	at com.programmesport.AssistantOnDemandIntegrationTest.anInvalidNewDurationDoesNotReuseThePreviousFortyFiveMinutes(AssistantOnDemandIntegrationTest.kt:52)
+3) anActualOnlineToolUsesOriginalSafetyContextAndRefusesBeforePublishingPrivateDoseFacts(com.programmesport.AssistantPrivateCalculationPublicationTest)
+java.lang.AssertionError
+	at org.junit.Assert.fail(Assert.java:87)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at org.junit.Assert.assertTrue(Assert.java:53)
+	at com.programmesport.AssistantPrivateCalculationPublicationTest$anActualOnlineToolUsesOriginalSafetyContextAndRefusesBeforePublishingPrivateDoseFacts$1.invokeSuspend(AssistantPrivateCalculationPublicationTest.kt:126)
+	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+	at kotlin.coroutines.ContinuationKt.startCoroutine(Continuation.kt:115)
+	at com.programmesport.AssistantPrivateCalculationPublicationTest.immediate(AssistantPrivateCalculationPublicationTest.kt:15)
+	at com.programmesport.AssistantPrivateCalculationPublicationTest.anActualOnlineToolUsesOriginalSafetyContextAndRefusesBeforePublishingPrivateDoseFacts(AssistantPrivateCalculationPublicationTest.kt:114)
+4) deterministicRequestsUseRunnerAndNeverWaitForGemma(com.programmesport.CapabilityCatalogTest)
+java.lang.AssertionError: Quels sont mes objectifs ? expected:<read_goals> but was:<null>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:120)
+	at com.programmesport.CapabilityCatalogTest$deterministicRequestsUseRunnerAndNeverWaitForGemma$1.invokeSuspend(CapabilityCatalogTest.kt:81)
+	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+	at kotlin.coroutines.ContinuationKt.startCoroutine(Continuation.kt:115)
+	at com.programmesport.CapabilityCatalogTest.sync(CapabilityCatalogTest.kt:17)
+	at com.programmesport.CapabilityCatalogTest.deterministicRequestsUseRunnerAndNeverWaitForGemma(CapabilityCatalogTest.kt:73)
+
+FAILURES!!!
+Tests run: 438,  Failures: 4
+

@@ -1,0 +1,10 @@
+--- a/data-local/src/main/kotlin/com/programmesport/LocalStore.kt
++++ b/data-local/src/main/kotlin/com/programmesport/LocalStore.kt
+@@ -1137,6 +1137,7 @@
+ 
+     private fun compositeTargetGoal(review: com.programmesport.programme.CompositeTargetRevision.Review,
+         pack: Pack, heads: List<Entry>, at: Long, decisionId: String): Goal {
++        require(review.canonicalCalendar) { "Relis cette cible avec le calendrier et la priorité effectifs avant adoption." }
+         val facts = AmbitionAdoption.facts(pack, heads, review.preparedAt)
+         val decision = HeldPathDecision(decisionId, "target:${review.sourceGoal.id}:${review.sourceHead.id}",
+             PathDecision.ADOPT, at, com.programmesport.chemin.c7.JournalFingerprint.of(facts.journal),

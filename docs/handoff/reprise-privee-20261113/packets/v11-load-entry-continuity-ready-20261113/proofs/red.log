@@ -1,0 +1,24 @@
+/tmp/v11-live-load-entry-validation-20261113/experience-2027/src/test/kotlin/com/programmesport/experience/training/NextSportSessionBindingTest.kt:124:56: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'NextSportSession.Proposal'.
+            assertEquals(v.estimatedMinutes, v.proposal!!.durations!!.estimatedMinutes)
+                                                       ^^
+JUnit version 4.13.2
+......................................................................................................E.E..
+Time: 2.509
+There were 2 failures:
+1) liveAndHistoricalCorrectionShareStrictInputAndKeepPairSideIdentityAndUnknownDimensions(com.programmesport.experience.training.SetLoadEntryTest)
+java.lang.AssertionError: expected null, but was:<SetResult(id=next, step=work, exercise=bench, block=MAIN, ordinal=2, at=1800000002000, load=Load(kind=PAIR, kg=11.0, equipment=pair, tare=null, band=null), reps=8, seconds=null, distanceM=null, rir=null, rpe=null, realRest=null, techniqueOk=null, context=normal, perSide=true)>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotNull(Assert.java:756)
+	at org.junit.Assert.assertNull(Assert.java:738)
+	at org.junit.Assert.assertNull(Assert.java:748)
+	at com.programmesport.experience.training.SetLoadEntryTest.liveAndHistoricalCorrectionShareStrictInputAndKeepPairSideIdentityAndUnknownDimensions(SetLoadEntryTest.kt:50)
+2) incompleteOrAmbiguousTextCannotRemainAValidLiveFactAfterInterruption(com.programmesport.experience.training.SetLoadEntryTest)
+java.lang.AssertionError: 55, expected null, but was:<55.0>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotNull(Assert.java:756)
+	at org.junit.Assert.assertNull(Assert.java:738)
+	at com.programmesport.experience.training.SetLoadEntryTest.incompleteOrAmbiguousTextCannotRemainAValidLiveFactAfterInterruption(SetLoadEntryTest.kt:19)
+
+FAILURES!!!
+Tests run: 105,  Failures: 2
+

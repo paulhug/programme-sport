@@ -1,0 +1,8 @@
+{
+  "engine-core/src/main/kotlin/com/programmesport/AssistantJournalReads.kt": "c3299ede0293e6448bb0720f4f3206659432ad4bba1ce9432856f88ca40380a1",
+  "engine-core/src/main/kotlin/com/programmesport/SelfLife.kt": "039be4d4f532b39f88398aad327a9b982e83eb597c8be233e4579aec8ca930a2",
+  "engine-core/src/main/kotlin/com/programmesport/TrajectoryAdoption.kt": "3507375a472fe13e9534f9a70215f90bf2ec572a570f176865306f54765968d4",
+  "engine-core/src/main/kotlin/com/programmesport/TrajectorySimulation.kt": "f134d78fe97057fcf4666caa4e71289371b9748ddf75203d5cb19707d5f0d180",
+  "engine-core/src/main/kotlin/com/programmesport/TrajectorySimulator.kt": "e273ab1ef3a258a7ce106d6e13a665a9138a10f272b6798c10edb3f27ba9d31c",
+  "engine-core/src/test/kotlin/com/programmesport/PlannedActivityReservationsTest.kt": "8a1637d18232d4347f3b13eb0ec1ef04fb700a5a169354762f7b32147fa2e004"
+}

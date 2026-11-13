@@ -1,0 +1,9 @@
+/tmp/v11-known-rest-return-validation-20261113/engine-core/src/main/kotlin/com/programmesport/SessionReducer.kt:182:41: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'Step'.
+                        ?: timer(current!!.seconds!!))
+                                        ^^
+JUnit version 4.13.2
+...
+Time: 0.369
+
+OK (3 tests)
+

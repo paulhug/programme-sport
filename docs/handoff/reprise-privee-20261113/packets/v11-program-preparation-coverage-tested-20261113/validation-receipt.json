@@ -1,0 +1,67 @@
+{
+  "result": "PURE_CORE_EXPERIENCE_PASS_OWNER_APP_PATCHES_PENDING",
+  "red": {
+    "tests": 1,
+    "pass": 0,
+    "fail": 1,
+    "cause": "Real adopted composite, valid10-minute daily budgets and closed windows, BUILT method seal, no sessions: Scene falsely said it could prepare everything.",
+    "log": "red-junit.log",
+    "sameRegressionSource": true
+  },
+  "greenExperience": {
+    "tests": 30,
+    "pass": 30,
+    "classes": 5,
+    "seconds": 3.123,
+    "log": "experience-junit.log",
+    "newTests": 6
+  },
+  "greenCore": {
+    "tests": 33,
+    "pass": 33,
+    "classes": 4,
+    "seconds": 1.913,
+    "log": "core-junit.log"
+  },
+  "compiledMainModules": [
+    "engine-core (new helper + frozen Temporal248/Material81 support overlays over UI-b354)",
+    "experience-2027 (5 curated pure files)"
+  ],
+  "testModules": [
+    "engine-core (4 curated classes)",
+    "experience-2027 (5 curated classes)"
+  ],
+  "SDKAppDataLocalCompiled": false,
+  "domainModelTestsExecuted": false,
+  "contentTestsExecuted": false,
+  "underlay": "/tmp/v11-ui-pure-main-validation-20261113",
+  "validationDirectory": "/tmp/v11-preparation-coverage-validation-20261113/green",
+  "flags": [
+    "-jvm-target 17",
+    "-nowarn",
+    "serialization-plugin for test fixtures"
+  ],
+  "ownedSources": {
+    "engine-core/src/main/kotlin/com/programmesport/programme/ProgramPreparationCoverage.kt": "553e90818946ae559cd007ab91c961d8acb3ba8fe3fcc10b9614df25d6dacbde",
+    "experience-2027/src/main/kotlin/com/programmesport/experience/ambition/AmbitionAtelierScene.kt": "3eb452500e5181316b7e817d463cddc458c5b36c894418cc54e288fa49ac5ef0",
+    "experience-2027/src/test/kotlin/com/programmesport/experience/ambition/CompositePreparationAvailabilityRegressionTest.kt": "853cc0bab04c4ba8afdc28f8e87dc87f10d9937b267ff6ff3ccc0d98d88c2dd5",
+    "experience-2027/src/test/kotlin/com/programmesport/experience/ambition/ProgramPreparationCoverageJourneyTest.kt": "d6cf4a20d9a5df6adb0771794e6d2cf41f643ed4b1f4d62cb5dc1efdb4ba41b4"
+  },
+  "productionIntegration": {
+    "pureSceneAvailabilityCaller": "AmbitionScenes.path calls ProgramPreparationCoverage.availability(project) directly.",
+    "sixRowCaller": "UNAPPLIED owner controller patch: readProjection uses canonical repo facts + CanonicalProgramContext.read + ProgramPreparationCoverage.read, caches paired project/reading under existing generation guard, forwards through Composed/Prepared to scene.",
+    "render": "UNAPPLIED owner UI patch: current Atelier renders all six typed rows, states and limitations; Creation/Atelier labels and accessibility stop calling zero candidates ready.",
+    "scope": "Six canonical component rows are for adopted ambition/editing; creation before a Goal exists keeps exact candidate label and existing goal presentations, without fabricating a Goal head.",
+    "ownerSources": "unapplied-owner-app-proposals/MANIFEST.json",
+    "sdkQualification": "Pending Root/owner integration; no production or SDK claim for unapplied patches."
+  },
+  "notes": [
+    "No acquired assertion changed.",
+    "Method BUILT seal, held historical document, C2, GoalProgress and ProgramProgress unchanged.",
+    "All six targets/units/windows and RawGoal/held remain intact under budgets, missing candidates and paused parent.",
+    "Actual candidate/plan/step references distinguish dead_hang from pullup and one180-second pushup window from ordinary repetitions; no achievement or measurement deduced.",
+    "No allocator, quota, percentage threshold, medical claim, storage schema or AI narration added.",
+    "Initial rejected fixture budget0 was corrected to the existing valid minimum10 with genuinely closed windows; validation was not loosened.",
+    "One acquired Core fixture initially lacked its historical JSON resource; the original resource was copied and all33 passed unchanged."
+  ]
+}

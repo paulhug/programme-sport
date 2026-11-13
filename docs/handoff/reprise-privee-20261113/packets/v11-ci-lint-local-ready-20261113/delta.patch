@@ -1,0 +1,285 @@
+--- a/tools/ci_lint_errors.py
++++ b/tools/ci_lint_errors.py
+@@ -2,12 +2,16 @@
+ """Enumerate every explicit Lint error from a provenance-bound ZIP/XML/SARIF, never console-first-error text.
+ 
+ This verifies supplied metadata and byte identity, not an independent GitHub attestation.
+-No extraction, network, credentials, build, Android or repository mutation.
++No extraction, network, credentials, build, Android or source changes.
++local-start/local bind explicitly selected produced reports to one current build, without artifact metadata.
+ """
+ import argparse
+ import hashlib
+ import io
+ import json
++import os
++import time
++import uuid
+ from pathlib import Path, PurePosixPath
+ import re
+ import stat
+@@ -179,22 +183,139 @@
+                 cross_format_deduplication=False,all_supported_reports_parsed=True,lint_pass_claim=False)
+ 
+ 
++def local_identity(source,run,attempt,repository,environment=None):
++    require(re.fullmatch('[0-9a-f]{40}',source),'Exact local build source SHA40 required')
++    require(type(run) is int and run>0 and type(attempt) is int and attempt>0,'Explicit local build run/attempt required')
++    require(re.fullmatch('[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+',repository),'Exact repository required')
++    environment=os.environ if environment is None else environment
++    ci=environment.get('GITHUB_ACTIONS')=='true'
++    if ci:
++        required={'GITHUB_SHA':source,'GITHUB_RUN_ID':str(run),'GITHUB_RUN_ATTEMPT':str(attempt),'GITHUB_REPOSITORY':repository}
++        require(all(environment.get(k)==v for k,v in required.items()),'Local report identity differs from actual CI environment')
++    return dict(repository=repository,source_sha=source,run_id=run,run_attempt=attempt,
++                origin='LOCAL_BUILD_FILES',source_binding='EXACT_CI_ENVIRONMENT' if ci else 'EXPLICIT_CALLER_BUILD_IDENTITY')
++
++
++def build_root(path):
++    path=Path(path).absolute()
++    require(path.is_dir() and not any(p.is_symlink() for p in (path,*path.parents)),'Regular existing build root required')
++    return path
++
++
++def local_paths(root,inputs):
++    require(0<len(inputs)<=64,'Explicit bounded local report list required')
++    selected={}
++    for item in inputs:
++        path=Path(item)
++        require('..' not in path.parts,'Local report traversal prohibited')
++        path=path.absolute() if path.is_absolute() else root/path
++        require(path.is_relative_to(root) and not any(p.is_symlink() for p in (path,*path.parents)),'Report outside build root or symlink')
++        name=path.relative_to(root).as_posix()
++        require(name not in selected,'Duplicate local report')
++        selected[name]=path
++    return dict(sorted(selected.items()))
++
++
++def fingerprint(path):
++    before=path.stat();data=regular(path,MAX_REPORT);after=path.stat()
++    require((before.st_ino,before.st_size,before.st_mtime_ns)==(after.st_ino,after.st_size,after.st_mtime_ns),'Report changed during read')
++    return data,dict(sha256=sha(data),bytes=len(data),mtime_ns=after.st_mtime_ns)
++
++
++def write_new(path,value):
++    require(not path.exists() and not path.is_symlink(),'Output already exists; do not overwrite evidence')
++    require(not any(p.is_symlink() for p in path.parents),'Output parent symlink prohibited')
++    path.parent.mkdir(parents=True,exist_ok=True)
++    with path.open('x') as out:out.write(json.dumps(value,ensure_ascii=False,indent=2)+'\n')
++
++
++def start_local(root,inputs,receipt,identity):
++    root=build_root(root);paths=local_paths(root,inputs)
++    old={name:fingerprint(path)[1] if path.exists() else None for name,path in paths.items()}
++    require(sum(item['bytes'] for item in old.values() if item is not None)<=MAX_INPUT,'Local report aggregate budget')
++    result=dict(contract='ci-lint-local-build-v1',identity=identity,build_root=str(root),nonce=uuid.uuid4().hex,
++                started_at_ns=time.time_ns(),preexisting_reports=old,lint_pass_claim=False,
++                note='Start binding only, not an artifact receipt or proof that Lint ran.')
++    write_new(Path(receipt),result)
++    return result
++
++
++def extract_local(root,inputs,receipt,identity,gradle_result=None):
++    root=build_root(root);paths=local_paths(root,inputs)
++    start=json.loads(regular(Path(receipt),2_000_000),object_pairs_hook=unique)
++    require(start.get('contract')=='ci-lint-local-build-v1' and start.get('identity')==identity and start.get('build_root')==str(root),'Local build source/run/attempt/root differs')
++    require(re.fullmatch('[0-9a-f]{32}',start.get('nonce','')),'Local build nonce required')
++    started=start.get('started_at_ns')
++    require(type(started) is int and 0<started<=time.time_ns(),'Local build start time invalid')
++    require(set(start.get('preexisting_reports',{}))==set(paths),'Local report selection differs from build start')
++    rows=[];report_rows=[];fingerprints={};total=0
++    # Filesystems can round mtimes to seconds. Existing unchanged reports are always rejected,
++    # even within that same second; new/rewritten reports must also meet the start-second bound.
++    earliest=started//1_000_000_000*1_000_000_000
++    for name,path in paths.items():
++        data,stamp=fingerprint(path)
++        total+=len(data);require(total<=MAX_INPUT,'Local report aggregate budget')
++        require(stamp['mtime_ns']>=earliest and stamp['mtime_ns']<=time.time_ns()+1_000_000_000,'Stale/future local Lint report')
++        require(stamp!=start['preexisting_reports'][name],'Unchanged report predates this build; no retroactive provenance')
++        require(not zipfile.is_zipfile(io.BytesIO(data)),'Local mode requires produced XML/SARIF, not an artifact ZIP')
++        fingerprints[name]=stamp
++        extracted=extract(data,name,identity)
++        rows+=extracted['errors'];report_rows+=extracted['reports']
++    ledger=None
++    if gradle_result is not None:
++        selected=local_paths(root,[gradle_result]);path=next(iter(selected.values()))
++        ledger=json.loads(regular(path,2_000_000),object_pairs_hook=unique)
++        require(ledger.get('scope')=='lint' and ledger.get('sourceCommit')==identity['source_sha'] and
++                ledger.get('runId')==str(identity['run_id']) and ledger.get('runAttempt')==str(identity['run_attempt']),
++                'Gradle process ledger source/run/attempt differs')
++        require(path.stat().st_mtime_ns>=earliest and all(stamp['mtime_ns']<=path.stat().st_mtime_ns for stamp in fingerprints.values()),'Gradle ledger/report time order differs')
++    provenance={**identity,'build_nonce':start['nonce'],'started_at_ns':started,'build_root':str(root),
++                'report_files':fingerprints,'gradle_process_ledger_checked':ledger is not None}
++    if ledger is not None:
++        provenance['gradle_exit_code']=ledger.get('exitCode')
++        provenance['gradle_cause']=ledger.get('cause')
++    return dict(contract='ci-lint-errors-v1',provenance=provenance,reports=report_rows,errors=rows,
++                reported_error_rows=len(rows),active_error_rows=sum(not r['suppressed'] for r in rows),
++                cross_format_deduplication=False,all_supported_reports_parsed=True,lint_pass_claim=False)
++
++
++def emit(result,output,console=False):
++    if output is not None:write_new(output,result)
++    elif not console:print(json.dumps(result,ensure_ascii=False,indent=2))
++    if console:
++        # JSON escaping prevents source/message newlines from becoming GitHub workflow commands.
++        for error in result['errors']:print('LINT_ERROR '+json.dumps(error,ensure_ascii=True,separators=(',',':')))
++        print('LINT_DIAGNOSTIC '+json.dumps(dict(reported_error_rows=result['reported_error_rows'],
++            reports=len(result['reports']),source_sha=result['provenance']['source_sha'],lint_pass_claim=False),sort_keys=True))
++
++
+ def main():
+     parser=argparse.ArgumentParser(description=__doc__)
+-    parser.add_argument('--input',required=True,type=Path);parser.add_argument('--metadata',required=True,type=Path)
++    parser.add_argument('--mode',choices=('artifact','local-start','local'),default='artifact')
++    parser.add_argument('--input',required=True,type=Path,action='append');parser.add_argument('--metadata',type=Path)
+     parser.add_argument('--source',required=True);parser.add_argument('--run',required=True,type=int)
+-    parser.add_argument('--attempt',required=True,type=int);parser.add_argument('--artifact',required=True,type=int)
++    parser.add_argument('--attempt',required=True,type=int);parser.add_argument('--artifact',type=int)
+     parser.add_argument('--repository',default='paulhug/programme-sport');parser.add_argument('--output',type=Path)
++    parser.add_argument('--build-root',type=Path,default=Path.cwd());parser.add_argument('--build-receipt',type=Path)
++    parser.add_argument('--gradle-result',type=Path);parser.add_argument('--console',action='store_true')
+     args=parser.parse_args()
+-    data=regular(args.input,MAX_INPUT);metadata=json.loads(regular(args.metadata,2_000_000),object_pairs_hook=unique)
+-    provenance=verify_provenance(data,metadata,source=args.source,run=args.run,attempt=args.attempt,
+-                                  artifact=args.artifact,repository=args.repository)
+-    result=extract(data,args.input.name,provenance)
+-    text=json.dumps(result,ensure_ascii=False,indent=2)+'\n'
+-    if args.output:
+-        require(not args.output.exists(),'Output already exists; do not overwrite evidence')
+-        with args.output.open('x') as out:out.write(text)
+-    else:print(text,end='')
++    if args.mode=='artifact':
++        require(args.metadata is not None and args.artifact is not None and len(args.input)==1,'Artifact mode needs exactly one input, metadata and artifact ID')
++        require(args.build_receipt is None and args.gradle_result is None,'Local binding cannot stand in for artifact provenance')
++        data=regular(args.input[0],MAX_INPUT);metadata=json.loads(regular(args.metadata,2_000_000),object_pairs_hook=unique)
++        provenance=verify_provenance(data,metadata,source=args.source,run=args.run,attempt=args.attempt,
++                                      artifact=args.artifact,repository=args.repository)
++        result=extract(data,args.input[0].name,provenance)
++    else:
++        require(args.artifact is None and args.metadata is None,'Local mode must not invent artifact metadata')
++        require(args.build_receipt is not None,'Explicit current-build receipt required')
++        identity=local_identity(args.source,args.run,args.attempt,args.repository)
++        if args.mode=='local-start':
++            require(args.output is None and args.gradle_result is None and not args.console,'Start writes only its local build receipt')
++            start_local(args.build_root,args.input,args.build_receipt,identity)
++            print('LINT_BUILD_SOURCE_BOUND '+json.dumps(identity,sort_keys=True));return 0
++        result=extract_local(args.build_root,args.input,args.build_receipt,identity,args.gradle_result)
++    emit(result,args.output,args.console)
+     return 0
+ 
+ 
+--- a/tools/test_ci_lint_errors.py
++++ b/tools/test_ci_lint_errors.py
+@@ -172,4 +172,111 @@
+             self.assertEqual(2,subprocess.run(command,capture_output=True).returncode)
+ 
+ 
++class LocalBuildReportTest(unittest.TestCase):
++    def setUp(self):
++        self.tmp=tempfile.TemporaryDirectory();self.addCleanup(self.tmp.cleanup)
++        self.root=Path(self.tmp.name);self.report=self.root/'build/lint.xml';self.receipt=self.root/'build/source.json'
++        self.identity=lint.local_identity(SOURCE,44,2,'paulhug/programme-sport',environment={})
++    def start(self,inputs=None):
++        return lint.start_local(self.root,inputs or [self.report],self.receipt,self.identity)
++    def write(self):
++        self.report.parent.mkdir(parents=True,exist_ok=True);self.report.write_bytes(XML)
++    def extract(self,**kwargs):
++        return lint.extract_local(self.root,[self.report],self.receipt,self.identity,**kwargs)
++
++    def test_current_local_report_has_no_invented_artifact_metadata_or_lint_pass(self):
++        self.start();self.write();result=self.extract()
++        self.assertEqual(['First','Second'],[r['id'] for r in result['errors']])
++        self.assertNotIn('artifact_id',result['provenance'])
++        self.assertEqual('LOCAL_BUILD_FILES',result['provenance']['origin'])
++        self.assertEqual('EXPLICIT_CALLER_BUILD_IDENTITY',result['provenance']['source_binding'])
++        self.assertFalse(result['lint_pass_claim'])
++        self.assertTrue(result['provenance']['report_files']['build/lint.xml']['sha256'])
++
++    def test_existing_unchanged_report_cannot_gain_retroactive_current_build_provenance(self):
++        self.write();self.start()
++        with self.assertRaisesRegex(ValueError,'Unchanged report'):self.extract()
++
++    def test_changed_source_run_attempt_or_build_root_refused(self):
++        self.start();self.write()
++        for key,value in [('source_sha','b'*40),('run_id',45),('run_attempt',3),('repository','other/repo')]:
++            changed={**self.identity,key:value}
++            with self.subTest(key=key),self.assertRaisesRegex(ValueError,'differs'):
++                lint.extract_local(self.root,[self.report],self.receipt,changed)
++        other=self.root/'other';other.mkdir()
++        with self.assertRaises(ValueError):lint.extract_local(other,[other/'lint.xml'],self.receipt,self.identity)
++
++    def test_report_selection_missing_file_and_build_zip_cannot_be_silently_substituted(self):
++        self.start();self.write();other=self.root/'other.sarif';other.write_text(json.dumps(sarif()))
++        with self.assertRaisesRegex(ValueError,'selection differs'):
++            lint.extract_local(self.root,[self.report,other],self.receipt,self.identity)
++        self.report.unlink()
++        with self.assertRaises(OSError):self.extract()
++        self.report.write_bytes(archive())
++        with self.assertRaisesRegex(ValueError,'not an artifact ZIP'):self.extract()
++
++    def test_actual_ci_environment_must_agree_with_explicit_build_identity(self):
++        environment=dict(GITHUB_ACTIONS='true',GITHUB_SHA=SOURCE,GITHUB_RUN_ID='44',GITHUB_RUN_ATTEMPT='2',GITHUB_REPOSITORY='paulhug/programme-sport')
++        identity=lint.local_identity(SOURCE,44,2,'paulhug/programme-sport',environment)
++        self.assertEqual('EXACT_CI_ENVIRONMENT',identity['source_binding'])
++        for key in ('GITHUB_SHA','GITHUB_RUN_ID','GITHUB_RUN_ATTEMPT','GITHUB_REPOSITORY'):
++            changed={**environment,key:'wrong'}
++            with self.subTest(key=key),self.assertRaisesRegex(ValueError,'CI environment'):
++                lint.local_identity(SOURCE,44,2,'paulhug/programme-sport',changed)
++
++    def test_failed_real_lint_process_ledger_is_preserved_not_required_to_be_green(self):
++        self.start();self.write()
++        ledger=self.root/'build/result.json'
++        ledger.write_text(json.dumps(dict(scope='lint',sourceCommit=SOURCE,runId='44',runAttempt='2',exitCode=1,cause='lint-failure')))
++        result=self.extract(gradle_result=ledger)
++        self.assertEqual(1,result['provenance']['gradle_exit_code'])
++        self.assertTrue(result['provenance']['gradle_process_ledger_checked'])
++        self.assertEqual(2,result['reported_error_rows']);self.assertFalse(result['lint_pass_claim'])
++        bad=json.loads(ledger.read_text());bad['sourceCommit']='b'*40;ledger.write_text(json.dumps(bad))
++        with self.assertRaisesRegex(ValueError,'ledger source'):self.extract(gradle_result=ledger)
++
++    def test_stale_or_future_file_and_duplicate_input_are_refused(self):
++        import os,time
++        self.start();self.write();os.utime(self.report,ns=(1,1))
++        with self.assertRaisesRegex(ValueError,'Stale/future'):self.extract()
++        future=time.time_ns()+10_000_000_000;os.utime(self.report,ns=(future,future))
++        with self.assertRaisesRegex(ValueError,'Stale/future'):self.extract()
++        with self.assertRaisesRegex(ValueError,'Duplicate local'):lint.local_paths(self.root,[self.report,self.report])
++
++    def test_console_prints_every_error_as_one_safe_line_not_only_the_first(self):
++        import contextlib
++        self.start();self.write();result=self.extract()
++        result['errors'][0]['message']='exact\n::error::not a workflow command'
++        out=io.StringIO()
++        with contextlib.redirect_stdout(out):lint.emit(result,None,True)
++        lines=out.getvalue().splitlines()
++        self.assertEqual(3,len(lines));self.assertTrue(lines[0].startswith('LINT_ERROR '));self.assertTrue(lines[1].startswith('LINT_ERROR '))
++        self.assertEqual(['First','Second'],[json.loads(line[len('LINT_ERROR '):])['id'] for line in lines[:2]])
++        self.assertNotIn('\n::error::',out.getvalue())
++
++    def test_current_build_can_report_both_xml_and_sarif_with_exact_source_paths(self):
++        second=self.root/'build/lint.sarif'
++        self.start([self.report,second]);self.write();second.write_text(json.dumps(sarif()))
++        result=lint.extract_local(self.root,[second,self.report],self.receipt,self.identity)
++        self.assertEqual(5,result['reported_error_rows']);self.assertEqual(2,len(result['reports']))
++        self.assertEqual({'build/lint.xml','build/lint.sarif'},{r['file'] for r in result['reports']})
++        self.assertTrue(all(row['source_sha']==SOURCE for row in result['errors']))
++        self.assertNotIn('artifact_id',result['provenance'])
++
++    def test_local_start_and_report_cli_work_without_any_artifact_id(self):
++        import os
++        environment={**os.environ,'GITHUB_ACTIONS':'false'}
++        common=[sys.executable,str(Path(lint.__file__)),'--input',str(self.report),'--build-root',str(self.root),
++            '--build-receipt',str(self.receipt),'--source',SOURCE,'--run','44','--attempt','2']
++        before=subprocess.run([*common,'--mode','local-start'],capture_output=True,text=True,env=environment)
++        self.assertEqual(0,before.returncode,before.stderr)
++        self.write();output=self.root/'all-errors.json'
++        after=subprocess.run([*common,'--mode','local','--output',str(output),'--console'],capture_output=True,text=True,env=environment)
++        self.assertEqual(0,after.returncode,after.stderr)
++        self.assertEqual(2,len([line for line in after.stdout.splitlines() if line.startswith('LINT_ERROR ')]))
++        self.assertEqual(2,json.loads(output.read_text())['reported_error_rows'])
++        bad=subprocess.run([*common,'--mode','local','--artifact','55'],capture_output=True,env=environment)
++        self.assertEqual(2,bad.returncode)
++
++
+ if __name__=='__main__':unittest.main()

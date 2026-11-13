@@ -1,0 +1,11 @@
+engine-core/src/main/kotlin/com/programmesport/SessionVoicePolicy.kt
+engine-core/src/test/kotlin/com/programmesport/SessionVoiceTimerStateTest.kt
+experience-2027/src/main/kotlin/com/programmesport/experience/training/SessionGuidanceAdmission.kt
+experience-2027/src/test/kotlin/com/programmesport/experience/training/SessionGuidanceAdmissionTest.kt
+experience-2027/src/test/kotlin/com/programmesport/experience/training/SessionGuidanceFreshCounterTest.kt
+experience-2027/src/main/kotlin/com/programmesport/experience/training/SessionTimerObservation.kt
+experience-2027/src/test/kotlin/com/programmesport/experience/training/SessionTimerObservationTest.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/Training2027.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/SessionVoiceCoach.kt
+app-ui/src/test/kotlin/com/programmesport/adaptive/SessionVoiceCounterQueueJourneyTest.kt
+app-ui/src/test/kotlin/com/programmesport/adaptive/CorrectionTimerLifecycleJourneyTest.kt

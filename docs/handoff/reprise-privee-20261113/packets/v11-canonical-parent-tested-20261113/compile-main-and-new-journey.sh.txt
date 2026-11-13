@@ -1,0 +1,27 @@
+#!/bin/bash
+set -euo pipefail
+HERE=/tmp/v11-session-ambition-validation-20261113-04
+FOLLOWUP=/tmp/v11-planned-followup-validation-20261113-03
+PRIVACY=/tmp/v11-sport-marker-privacy-validation-20261113/green
+CANONICAL=/tmp/v11-canonical-program-validation-20261113-02
+GRIP=/tmp/v11-composite-grip-validation-20261113-01
+REVISION=/tmp/v11-composite-revision-validation-20261113-01
+PERF=/tmp/v11-progression-perf-validation-20261113-01
+BASE=/tmp/v11-moteur-validation-20261113-04
+CURATED=/tmp/v11-moteur-validation-20261113-05
+TOMORROW=/tmp/v11-domain-tomorrow-validation-20261113-01
+LIB=/tmp/v11-jvm-20261113-a/tools/local-jvm-harness/libs
+OLD=$BASE/tools/local-jvm-harness/out
+COMPILER="$LIB/kotlin-compiler-embeddable-2.4.20.jar:$LIB/kotlin-stdlib-2.4.20.jar:$LIB/kotlin-script-runtime-2.4.20.jar:$LIB/kotlin-reflect-2.4.20.jar:$LIB/annotations-26.0.2.jar:$LIB/kotlinx-coroutines-core-jvm-1.10.2.jar"
+DEPS=$(find "$LIB/" -maxdepth 1 -type f \( -name 'kotlin-stdlib-*.jar' -o -name 'kotlinx-serialization-*.jar' -o -name 'annotations-*.jar' \) -printf '%p:' )
+RECOVERY=/tmp/v11-session-resume-validation-20261113/green
+RETIRED=/tmp/v11-retired-set-validation-20261113/green-current
+GPS=/tmp/v11-outdoor-gps-core-validation-20261113-01
+HERE=/tmp/v11-canonical-week-validation-20261113-03/green
+CP="/tmp/v11-goal-revision-validation-20261113-04/green/out/main:/tmp/v11-composite-dose-validation-20261113-01/green/out/main:$(cat /tmp/v11-session-ambition-validation-20261113-04/classpath.txt)"
+mkdir -p "$HERE/out/test" "$HERE/out/main"
+/workspace/sport-toolchain/java21/bin/java -Xmx2g -cp "$COMPILER" org.jetbrains.kotlin.cli.jvm.K2JVMCompiler -no-stdlib -jvm-target 17 -nowarn -module-name engine-core -Xfriend-paths="$OLD/engine-core,$CURATED/out/main" -cp "$CP" -d "$HERE/out/main" "$HERE/engine-core/src/main/kotlin/com/programmesport/GoalPrograms.kt" "$HERE/engine-core/src/main/kotlin/com/programmesport/programme/CanonicalProgramContext.kt"
+CP="$HERE/out/main:$CP"
+/workspace/sport-toolchain/java21/bin/java -Xmx2g -cp "$COMPILER" org.jetbrains.kotlin.cli.jvm.K2JVMCompiler -no-stdlib -jvm-target 17 -nowarn -module-name engine-core -Xfriend-paths="$OLD/engine-core,$CURATED/out/main" -cp "$CP" -d "$HERE/out/test" "$HERE/engine-core/src/test/kotlin/com/programmesport/CanonicalWeekInheritanceJourneyTest.kt"
+cd "$BASE/engine-core"
+/workspace/sport-toolchain/java21/bin/java -Xmx1g -cp "$HERE/out/test:$CP" org.junit.runner.JUnitCore com.programmesport.CanonicalWeekInheritanceJourneyTest > "$HERE/junit.log" 2>&1

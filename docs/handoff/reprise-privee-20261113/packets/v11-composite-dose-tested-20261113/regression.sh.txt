@@ -1,0 +1,7 @@
+#!/bin/bash
+set -euo pipefail
+HERE=/tmp/v11-composite-dose-validation-20261113-01/green
+CP="$HERE/out/test:$HERE/out/main:$(cat /tmp/v11-session-ambition-validation-20261113-04/classpath.txt)"
+printf '%s' "$CP" > "$HERE/classpath.txt"
+cd /tmp/v11-moteur-validation-20261113-04/engine-core
+/workspace/sport-toolchain/java21/bin/java -Xmx1g -cp "$CP" org.junit.runner.JUnitCore com.programmesport.chemin.c5.CompositeDoseContinuityTest com.programmesport.chemin.c5.V11GeneralMethodsTest com.programmesport.chemin.c5.CompositeGripJourneyTest com.programmesport.chemin.c5.CompositeProgramJourneyTest com.programmesport.ProgramAdaptationJourneyTest com.programmesport.CoachRecoveryPartialJourneyTest com.programmesport.PrescriptionPlanningTest com.programmesport.ExerciseProgressTest com.programmesport.PerformanceReviewTest > "$HERE/regression-junit.log" 2>&1

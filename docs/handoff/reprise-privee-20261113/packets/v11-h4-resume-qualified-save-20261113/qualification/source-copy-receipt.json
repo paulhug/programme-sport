@@ -1,0 +1,17 @@
+{
+  "scope": "LOCAL_OFFICIAL_H4_SOURCE",
+  "base_git_sha": "24d3c0a50aecb0538aaee83e4cad1d88dc137e26",
+  "assembled_source_is_not_base_commit": true,
+  "frozen_h4": "/tmp/v11-ui-integration-20261113-h4",
+  "source": "/tmp/v11-official-h4-qualification-20261113/source",
+  "selected_overlays": 194,
+  "source_selection_sha256": "bfa0356115670e6ece53939a50c55fbe3d227ae29535e4147693051b258f654e",
+  "actual_source_manifest_sha256": "01a2efe1c030d3106cac0564747a148fa0ac0f3864de0ac0510472236a7458cc",
+  "private_files_copied": 4877,
+  "private_bytes_copied": 85170090,
+  "immutable_doc_evidence_archive_files_hardlinked": 13936,
+  "all_source_and_schema_inodes_distinct_from_frozen": true,
+  "git_pointer": "gitdir: /workspace/programme-sport/.git",
+  "no_later_I_packet_applied": true,
+  "gradle_launched": false
+}

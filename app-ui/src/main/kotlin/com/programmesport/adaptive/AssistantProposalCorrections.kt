@@ -52,6 +52,13 @@ internal object AssistantProposalCorrections {
             return Correction(null, unavailable("Précise la proposition non confirmée à corriger dans ce même contexte."))
         val old = proposal(source, world, rows)?.intent
             ?: return Correction(source, unavailable("Cette proposition ne correspond plus à ses sources actuelles. Demande une nouvelle proposition complète."))
+        // A new explicit command replaces the review too; it never borrows the old action's values.
+        val clauses = AssistantRequestModes.clauses(text)
+        val explicit = if (clauses.size > 1) AssistantActionSequences.resolve(text, world, selected)
+            else if (AssistantRequestModes.kind(text) == AssistantRequestModes.Kind.INSTRUCTION)
+                AssistantIntentOrchestrator.resolve(text, world, selected) else null
+        if (explicit?.intent != null) return Correction(source, explicit.copy(
+            explanation = "L’ancienne proposition est retirée. " + explicit.explanation), text)
         val body = flat(text).replace(Regex("^(?:(?:non|plutot|finalement|seulement|garde|corrige|mais)\\s*)+"), "").trim()
         val prompt: String? = when (old) {
             is AssistantExecutableIntent.GoalTarget, is AssistantExecutableIntent.CompositeTarget -> {

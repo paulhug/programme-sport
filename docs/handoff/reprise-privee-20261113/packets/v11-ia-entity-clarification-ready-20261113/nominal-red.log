@@ -1,0 +1,14 @@
+JUnit version 4.13.2
+........E...
+Time: 0.343
+There was 1 failure:
+1) aShortExactNameResumesTheOriginalTargetAndUnit(com.programmesport.AssistantEntityClarificationTest)
+java.lang.AssertionError: à12km expected:<Goal(id=source-b, name=Course longue du dimanche, quality=null, metric=exercise_run_distance, target=10000.0, unit=m, priority=1.0, deadline=null, status=ACTIVE, created=1, modified=1, baseline=null, baselineAt=null, notes=null, exerciseTarget=null, lowerIsBetter=null, programId=null, inheritProgramPriority=false, inheritProgramDeadline=false, ambitionConfiguration=null, heldPath=null)> but was:<null>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:120)
+	at com.programmesport.AssistantEntityClarificationTest.aShortExactNameResumesTheOriginalTargetAndUnit(AssistantEntityClarificationTest.kt:19)
+
+FAILURES!!!
+Tests run: 11,  Failures: 1
+

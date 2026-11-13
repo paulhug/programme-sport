@@ -248,7 +248,8 @@ object LiveSessions {
                 edits(s, input.probe, PlanEdit(PlanEditKind.REORDER, order = order))
             },
         )
-        val last = s.actual.lastOrNull()?.takeIf { actions.undoLast }?.let { r ->
+        // The factual source remains readable even when undo would reactivate a retired prescription.
+        val last = s.actual.lastOrNull()?.let { r ->
             val name = byId[r.step]?.nameFr ?: r.exercise
             LastSet(r, name, "Série ${r.ordinal} de $name : ${setText(r)}")
         }

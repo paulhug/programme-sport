@@ -1,0 +1,57 @@
+{
+  "result": "PASS",
+  "tests": 35,
+  "failures": 0,
+  "seconds": 4.742,
+  "classes": 4,
+  "redTests": 6,
+  "redFailures": 3,
+  "redLog": "validation/red/junit-final.log",
+  "greenLog": "validation/green/junit-expanded.log",
+  "testModules": [
+    "engine-core"
+  ],
+  "baseCompiledMainModules": [
+    "domain-model",
+    "content",
+    "engine-core"
+  ],
+  "thisRunCompiledMainModules": [
+    "engine-core overlay: SessionAmbitionContributions + exact qualified Temporal248 Engine/CoachRecovery support"
+  ],
+  "thisRunCompiledTestModules": [
+    "engine-core: four classes compiled from source with same Main overlays"
+  ],
+  "baseMain": "/tmp/v11-ui-pure-main-validation-20261113",
+  "ownDeltaOnly": [
+    "engine-core/src/main/kotlin/com/programmesport/programme/SessionAmbitionContributions.kt",
+    "engine-core/src/test/kotlin/com/programmesport/programme/CompositeContributionTemporalJourneyTest.kt"
+  ],
+  "flags": [
+    "-jvm-target 17",
+    "-nowarn"
+  ],
+  "runtime": "Java21/Kotlin2.4.20",
+  "unchangedAcquiredTests": true,
+  "notRun": [
+    "Git",
+    "Gradle",
+    "CI",
+    "Android",
+    "SDK",
+    "app-ui",
+    "data-local",
+    "domain-model tests",
+    "content tests"
+  ],
+  "unchangedProtectedMain": [
+    "NextSportSession",
+    "GoalProgress",
+    "ProgramProgress",
+    "RunningGoals",
+    "Engine",
+    "CoachRecovery",
+    "V11GeneralMethods"
+  ],
+  "APIChange": false
+}

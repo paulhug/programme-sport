@@ -1,0 +1,1 @@
+The stock-red compiled fixture preserves the original CorrectionEditor production delegation: LoadSteps.next(draft.load, inventory, up). With historical BAR_TOTAL tare20 and current PAIR stock20/100 under the same equipment ID, the prior path returns100; strengthened guard returnsnull. This fixture is not a production source and is not in FILES.txt.

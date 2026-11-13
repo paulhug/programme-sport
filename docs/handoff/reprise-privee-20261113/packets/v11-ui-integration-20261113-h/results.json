@@ -1,0 +1,199 @@
+[
+  {
+    "command": [
+      "python3",
+      "tools/check_compose_imports.py"
+    ],
+    "exit": 0,
+    "log": "check-00.log"
+  },
+  {
+    "command": [
+      "python3",
+      "tools/check_sealed_when.py"
+    ],
+    "exit": 0,
+    "log": "check-01.log"
+  },
+  {
+    "command": [
+      "python3",
+      "tools/check_workflow_refs.py"
+    ],
+    "exit": 0,
+    "log": "check-02.log"
+  },
+  {
+    "command": [
+      "python3",
+      "tools/check_workflow_self_trigger.py"
+    ],
+    "exit": 0,
+    "log": "check-03.log"
+  },
+  {
+    "command": [
+      "python3",
+      "tools/check_destinations.py"
+    ],
+    "exit": 0,
+    "log": "check-04.log"
+  },
+  {
+    "command": [
+      "python3",
+      "tools/check_modal_routes.py"
+    ],
+    "exit": 0,
+    "log": "check-05.log"
+  },
+  {
+    "command": [
+      "python3",
+      "tools/check_gradle_scripts.py"
+    ],
+    "exit": 0,
+    "log": "check-06.log"
+  },
+  {
+    "command": [
+      "python3",
+      "tools/check_internal_exposure.py"
+    ],
+    "exit": 0,
+    "log": "check-07.log"
+  },
+  {
+    "command": [
+      "python3",
+      "tools/check_duplicate_types.py"
+    ],
+    "exit": 0,
+    "log": "check-08.log"
+  },
+  {
+    "command": [
+      "python3",
+      "tools/check_journal_kinds.py"
+    ],
+    "exit": 0,
+    "log": "check-09.log"
+  },
+  {
+    "command": [
+      "python3",
+      "tools/check_cloud_activation.py"
+    ],
+    "exit": 0,
+    "log": "check-10.log"
+  },
+  {
+    "command": [
+      "python3",
+      "tools/check_field_keyboards.py"
+    ],
+    "exit": 0,
+    "log": "check-11.log"
+  },
+  {
+    "command": [
+      "python3",
+      "tools/v2/quality/gate.py",
+      "--strict"
+    ],
+    "exit": 0,
+    "log": "check-12.log"
+  },
+  {
+    "command": [
+      "python3",
+      "tools/v2/quality/test_gate.py"
+    ],
+    "exit": 0,
+    "log": "check-13.log"
+  },
+  {
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tools",
+      "-p",
+      "test_samsung_ci.py"
+    ],
+    "exit": 0,
+    "log": "check-14.log"
+  },
+  {
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tools",
+      "-p",
+      "test_bootstrap_gradle_distribution.py"
+    ],
+    "exit": 0,
+    "log": "check-15.log"
+  },
+  {
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tools",
+      "-p",
+      "test_recipe_resources.py"
+    ],
+    "exit": 0,
+    "log": "check-16.log"
+  },
+  {
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tools",
+      "-p",
+      "test_merged_manifest.py"
+    ],
+    "exit": 0,
+    "log": "check-17.log"
+  },
+  {
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tools",
+      "-p",
+      "test_check_repository.py"
+    ],
+    "exit": 0,
+    "log": "check-18.log"
+  },
+  {
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tools",
+      "-p",
+      "test_ci_*.py"
+    ],
+    "exit": 0,
+    "log": "check-19.log"
+  }
+]

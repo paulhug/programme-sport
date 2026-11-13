@@ -1,0 +1,65 @@
+{
+  "status": "PASS",
+  "snapshot": "/tmp/v11-planned-followup-validation-20261113-03",
+  "delivery": "/tmp/v11-planned-followup-tested-20261113",
+  "compiledMainModules": [
+    "engine-core"
+  ],
+  "compiledMainFiles": 3,
+  "compiledTestModules": [
+    "engine-core"
+  ],
+  "compiledTestFiles": 1,
+  "executedTestModules": [
+    "engine-core"
+  ],
+  "junit": {
+    "targetedTests": 8,
+    "targetedSeconds": 0.506,
+    "regressionTests": 830,
+    "regressionClasses": 92,
+    "regressionSeconds": 75.163,
+    "failures": 0
+  },
+  "sourceSha256": {
+    "engine-core/src/main/kotlin/com/programmesport/PlannedSessionFollowUp.kt": "d6cc6eae0ea30455262b3f6201fbe7dc6db81afbc2a36d037bff567f0eb4a328",
+    "engine-core/src/main/kotlin/com/programmesport/SportPlanner.kt": "25c10e058c2df10a6c60136423a50e7bb2ce9778b7238f6520e8463a940c0fe8",
+    "engine-core/src/main/kotlin/com/programmesport/PlannedActivityRelocation.kt": "c3c9af8a9323eb66fc2e875fe8996cfb640c618a90a2f3009b99d0cd99ef960d",
+    "engine-core/src/test/kotlin/com/programmesport/PlannedSessionFollowUpTest.kt": "0230e86f09de44aab7881520e6e4eb7de5f2ca29f5960a2632b4abfeef532f08"
+  },
+  "workspaceMatchesTestedCopy": true,
+  "redProof": {
+    "tests": 7,
+    "failures": 2,
+    "file": "red-junit.log",
+    "causes": [
+      "future adopted on-demand recipe duplicated on another slot",
+      "stale planned alias with realized same identity still reserved"
+    ]
+  },
+  "contracts": [
+    "Read-only expired intentions; no inference of inactivity/failure",
+    "One ordinary next planner proposal, equal for one or fourteen expired intentions; no added dose/debt",
+    "Existing future recipe held using recorded planner identity, recognized SessionKind/clock format and Coach.serves, never title matching or a forged goal identity",
+    "Cancelled/started/partial/completed/abandoned sources or matching sessions supersede stale planned aliases without any entry being removed",
+    "Source civil zone and actual DST day boundaries preserved; no 24h assumption",
+    "Live/pain/low budget/conflicting same-identity intentions produce no next proposal",
+    "Partial workload contributes to relocation fatigue replay; prerequisite checks remain completed-only",
+    "Existing WeekActions/AdoptWeek preview and P4 confirmation remain the sole placement path"
+  ],
+  "sourceIdentity": "Snapshot overload emits actual activity head IDs and journalRevisions; UserTrajectoryFacts overload has no invented revision ID",
+  "schemaChange": false,
+  "entryWrites": false,
+  "newSerialization": false,
+  "rootPatch": "week-review-root.patch proposed only; no UI/central file edited by this agent",
+  "acquiredCanonical822": "6 source files verified byte-identical; earlier snapshots preserved",
+  "notExecuted": [
+    "Git",
+    "Gradle",
+    "Android",
+    "CI",
+    "domain-model tests",
+    "content tests"
+  ],
+  "runtime": "Java21 host JVM target17; exact commands/classpaths in scripts; no Werror claim"
+}

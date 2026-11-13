@@ -1,0 +1,537 @@
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/RoutePlanner.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/RoutePlanner.kt
+@@ -552,51 +552,13 @@
+             if (uris.isNullOrEmpty()) vm.message.value = "Import annulé : aucune partie lue. Rien n’est assemblé."
+             else vm.importLongParts(uris, TravelMode.valueOf(travel))
+         }
+-    var nextLongFile by rememberSaveable { mutableStateOf<String?>(null) }
+-    val protectedExport = rememberProtectedAction { denial ->
+-        if (vm.hasPendingLongExport()) {
+-            vm.message.value = vm.cancelLongExport()
+-        } else {
+-            vm.exportPreparedRoute(null)
+-            vm.message.value = denial
+-        }
+-        nextLongFile = null
+-    }
+-    val export =
+-        rememberLauncherForActivityResult(
+-            ActivityResultContracts.CreateDocument("application/gpx+xml")
+-        ) { uri ->
+-            if (vm.hasPendingLongExport()) {
+-                if (uri == null) {
+-                    vm.message.value = vm.cancelLongExport()
+-                } else protectedExport.request("Exporter les coordonnées du parcours GPX") {
+-                    vm.writeLongPart(uri) { notice, next ->
+-                        vm.message.value = notice
+-                        nextLongFile = next
+-                    }
+-                }
+-            } else if (uri == null) vm.exportPreparedRoute(null)
+-            else protectedExport.request("Exporter les coordonnées du parcours GPX") { vm.exportPreparedRoute(uri) }
+-        }
+-    LaunchedEffect(nextLongFile) {
+-        val name = nextLongFile ?: return@LaunchedEffect
+-        nextLongFile = null
+-        export.launch(name)
+-    }
+-    val startExport: (RunningRoute) -> Unit = { route ->
+-        if (LongGpx.needsParts(route)) {
+-            val session = vm.beginLongExport(route)
+-            val name = session.pendingName()
+-            if (name == null) {
+-                vm.message.value = session.noticeFr()
+-            } else {
+-                export.launch(name)
+-            }
+-        } else {
+-            vm.prepareRouteExport(route)
+-            export.launch("programme-sport-parcours.gpx")
+-        }
+-    }
++    val routeExport=rememberOutdoorGpxDocumentPicker<OutdoorPlannedGpxSource>(
++        epoch={vm.dataEpoch.value},
++        sourceCurrent={source -> !vm.busy.value && screenOwner.get() && vm.routePlannerPrivateDraft.current===privateDraft &&
++            controller.isCurrent(source.operation) && controller.state.value.selected===source.route},
++        prepare={source -> plannedOutdoorGpxFiles(source.route)},
++        description="Exporter les coordonnées du parcours GPX",onNotice={vm.message.value=it})
++    val startExport:(RunningRoute)->Unit={route -> routeExport.start(OutdoorPlannedGpxSource(route,renderedOperation))}
+     val coverage = offline.coverage2027()
+     val profileCalc = computed(state.selected) { state.selected?.let(com.programmesport.experience.outdoor.OutdoorScenes::profile) }
+     // A retained route is not made partial by legs belonging to the replacement request.
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingPanel.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingPanel.kt
+@@ -222,7 +222,6 @@
+         }
+     }
+     val protected=rememberProtectedAction {hint=it}
+-    var exportId by documents.outdoorTraceExportId
+     var backupBusy by documents.outdoorTraceBackupBusy
+     var exportable by remember(view.metadata?.id, view.phase) {mutableStateOf<Boolean?>(null)}
+     LaunchedEffect(view.metadata?.id, view.phase, view.samples) {
+@@ -230,28 +229,12 @@
+         exportable = if (id == null || view.phase != OutdoorRecordingPhase.FINISHED) null
+         else runCatching { runtime.canExport(id) }.getOrDefault(false)
+     }
+-    val export=rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/gpx+xml")) {uri ->
+-        val id=exportId;exportId=null
+-        if(uri==null) {hint=RecordedTraceExport.CANCELLED;return@rememberLauncherForActivityResult}
+-        if(id==null) {hint="Export interrompu après la fermeture de l’application. Choisis à nouveau la trace.";return@rememberLauncherForActivityResult}
+-        protected.request("Exporter la trace GPS réellement enregistrée") {
+-            documents.viewModelScope.launch(start=CoroutineStart.UNDISPATCHED) {
+-                backupBusy=true
+-                try {
+-                    val xml=try {runtime.export(id)} catch(c:CancellationException) {throw c}
+-                        catch(_:Exception) {hint=RecordedTraceExport.REFUSED_AFTER_PICKER;return@launch}
+-                    withContext(Dispatchers.IO) {
+-                        requireNotNull(context.applicationContext.contentResolver.openOutputStream(uri,"wt")).use {
+-                            it.write(xml.toByteArray(Charsets.UTF_8));it.flush()
+-                        }
+-                    }
+-                    hint=RecordedTraceExport.WRITTEN
+-                } catch(c:CancellationException) {throw c}
+-                catch(_:Exception) {hint=RecordedTraceExport.INTERRUPTED}
+-                finally {backupBusy=false}
+-            }
+-        }
+-    }
++    val export=rememberOutdoorGpxDocumentPicker<OutdoorMeasuredGpxSource>(
++        epoch={documents.dataEpoch.value},
++        sourceCurrent={source -> commandOwner.get() && runtime.matchesCommandTarget(source.target) &&
++            runtime.state.value.metadata===source.metadata && runtime.state.value.phase==OutdoorRecordingPhase.FINISHED},
++        prepare={source -> measuredOutdoorGpxFiles(runtime,source)},
++        description="Exporter la trace GPS réellement enregistrée",onNotice={hint=it})
+     var backupId by documents.outdoorTraceBackupId
+     var backupMode by documents.outdoorTraceBackupMode
+     var portable by documents.outdoorTraceBackupBytes
+@@ -473,21 +456,14 @@
+                     if(traceExpanded) Column {
+                         when(exportable) {
+                             true -> OutlinedButton({
+-                                val id=view.metadata!!.id
+-                                scope.launch {
+-                                    val name=runCatching {runtime.exportName(id)}.getOrElse { error ->
+-                                        exportable=false
+-                                        hint=(error as? RecordedTraceExport.Refused)?.message ?: RecordedTraceExport.NOT_A_LINE
+-                                        return@launch
+-                                    }
+-                                    exportId=id
+-                                    export.launch(name)
+-                                }
+-                            },enabled=!backupBusy && !backupPicker,modifier=Modifier.testTag("recording-export")) {Text("Exporter la trace GPX")}
++                                val metadata=shownMetadata
++                                val target=presentedTarget
++                                if(metadata!=null && target!=null)export.start(OutdoorMeasuredGpxSource(metadata,target))
++                            },enabled=!backupBusy && !backupPicker && !export.pending,modifier=Modifier.testTag("recording-export")) {Text("Exporter la trace GPX")}
+                             false -> Text(RecordedTraceExport.NOT_A_LINE,Modifier.testTag("recording-export-refused"))
+                             null -> Text("Vérification…",Modifier.testTag("recording-export-check"))
+                         }
+-                        OutlinedButton({backupId=view.metadata!!.id;dialog="backup"},enabled=!backupBusy && !backupPicker,modifier=Modifier.testTag("recording-trace-backup")) {Text("Sauvegarder cette trace (chiffrée)")}
++                        OutlinedButton({backupId=view.metadata!!.id;dialog="backup"},enabled=!backupBusy && !backupPicker && !export.pending,modifier=Modifier.testTag("recording-trace-backup")) {Text("Sauvegarder cette trace (chiffrée)")}
+                         RunningOpponentPanel(runtime)
+                         deletion?.noteFr?.let {Text(it,style=MaterialTheme.typography.bodySmall)}
+                         deletion?.addFirstFr?.let { label ->
+@@ -499,7 +475,7 @@
+             if(!compactOuting) {
+                 Text("Sauvegardes",style=MaterialTheme.typography.titleSmall)
+                 if(!active) TextButton({hint=null;restoreFile.launch(arrayOf("application/octet-stream","*/*"))},
+-                    enabled=!backupBusy && !backupPicker,modifier=Modifier.testTag("recording-trace-restore")) {Text("Restaurer une trace GPS")}
++                    enabled=!backupBusy && !backupPicker && !export.pending,modifier=Modifier.testTag("recording-trace-restore")) {Text("Restaurer une trace GPS")}
+                 else Text("Termine la sortie ouverte pour restaurer une trace GPS.")
+             }
+             restoredTrace?.takeIf {receiptReady && it.recordingId==view.metadata?.id}?.let {restored ->
+--- /dev/null
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorGpxDocumentPicker.kt
+@@ -0,0 +1,182 @@
++package com.programmesport.adaptive
++
++import android.net.Uri
++import androidx.activity.compose.LocalActivityResultRegistryOwner
++import androidx.activity.result.ActivityResultLauncher
++import androidx.activity.result.contract.ActivityResultContracts
++import androidx.compose.runtime.*
++import androidx.compose.ui.platform.LocalContext
++import androidx.lifecycle.Lifecycle
++import androidx.lifecycle.compose.LocalLifecycleOwner
++import com.programmesport.*
++import com.programmesport.outing.OutingMetadata
++import com.programmesport.outing.RecordedTraceExport
++import kotlinx.coroutines.*
++import java.util.concurrent.atomic.AtomicBoolean
++
++/** Source types never cross: a measured document is prepared only by RecordedTraceExport's runtime reader. */
++internal data class OutdoorPlannedGpxSource(val route:RunningRoute,val operation:RouteOperation?) {
++    override fun toString()="OutdoorPlannedGpxSource(REDACTED)"
++}
++internal class OutdoorMeasuredGpxSource(val metadata:OutingMetadata,val target:OutdoorRecordingCommandTarget)
++internal class OutdoorGpxFiles(val session:LongGpx.Session,val measured:Boolean=false,val singlePlan:Boolean=false) {
++    fun notice(saved:Int,cancelled:Boolean=false):String = when {
++        measured -> if(cancelled)RecordedTraceExport.CANCELLED else if(saved==1)RecordedTraceExport.WRITTEN else RecordedTraceExport.INTERRUPTED
++        singlePlan -> if(cancelled)"Export annulé ; aucun parcours exporté." else if(saved==1)"Parcours GPX exporté ; aucune activité réalisée n’a été créée" else "Export interrompu ; aucun export complet confirmé."
++        else -> session.copy(saved=saved,cancelled=cancelled).noticeFr()
++    }
++}
++internal fun plannedOutdoorGpxFiles(route:RunningRoute):OutdoorGpxFiles {
++    if(!LongGpx.needsParts(route)) {
++        require(RouteMath.valid(route)) {"Parcours invalide."}
++        return OutdoorGpxFiles(LongGpx.Session(listOf(RouteMath.gpx(route).toByteArray(Charsets.UTF_8)),
++            listOf("programme-sport-parcours.gpx"),0,false),singlePlan=true)
++    }
++    val exchange=LongGpx.exchange(route.segments.ifEmpty {listOf(route.points)},route.name.ifBlank {"Parcours prévu"})
++    require(exchange.rejoined!=null && exchange.parts.isNotEmpty()) {
++        exchange.noticesFr.lastOrNull() ?: "Pas de tracé exportable : aucune géométrie n'est inventée."
++    }
++    return OutdoorGpxFiles(LongGpx.session(exchange))
++}
++internal suspend fun measuredOutdoorGpxFiles(runtime:OutdoorRecordingRuntime,source:OutdoorMeasuredGpxSource):OutdoorGpxFiles {
++    val id=source.metadata.id
++    val name=runtime.exportName(id)
++    val xml=runtime.export(id)
++    return OutdoorGpxFiles(LongGpx.Session(listOf(xml.toByteArray(Charsets.UTF_8)),listOf(name),0,false),measured=true)
++}
++internal class OutdoorGpxRetired:CancellationException("OUTDOOR_GPX_SOURCE_RETIRED")
++internal class OutdoorGpxPicker<S>(val pending:Boolean,val start:(S)->Unit)
++private class OutdoorGpxRequest<S>(val source:S,val epoch:Long) {
++    val registration=java.util.UUID.randomUUID().toString()
++    var files by mutableStateOf<OutdoorGpxFiles?>(null)
++    var part by mutableIntStateOf(0)
++    var uri by mutableStateOf<Uri?>(null)
++    var launchedPart=-1
++    var returnedPart=-1
++    var authenticating=false
++    var writing=false
++}
++
++/** One immutable preparation and one Android registration per request/part. No global 'latest export' slot. */
++@Composable internal fun <S:Any> rememberOutdoorGpxDocumentPicker(epoch:()->Long,sourceCurrent:(S)->Boolean,
++    prepare:suspend (S)->OutdoorGpxFiles,description:String,onNotice:(String)->Unit,
++    authorizeForTest:((()->Unit)->Unit)?=null):OutdoorGpxPicker<S> {
++    val context=LocalContext.current.applicationContext
++    val lifecycle=LocalLifecycleOwner.current.lifecycle
++    val lifecycleState by lifecycle.currentStateFlow.collectAsState()
++    val authority=LocalJournalGestureAuthority.current
++    val authorityRevision=authority?.revision?.collectAsState()?.value
++    val renderedLease=remember(authority,authorityRevision,lifecycleState) {authority?.capture()}
++    val owner=remember(lifecycle,authority) {AtomicBoolean(true)}
++    val scope=rememberCoroutineScope()
++    val latestEpoch=rememberUpdatedState(epoch)
++    val latestCurrent=rememberUpdatedState(sourceCurrent)
++    val latestPrepare=rememberUpdatedState(prepare)
++    val notice=rememberUpdatedState(onNotice)
++    var request by remember(owner) {mutableStateOf<OutdoorGpxRequest<S>?>(null)}
++    var authRequest by remember(owner) {mutableStateOf<OutdoorGpxRequest<S>?>(null)}
++    fun current(expected:OutdoorGpxRequest<S>,part:Int=expected.part)=owner.get() && request===expected &&
++        expected.part==part && latestEpoch.value()==expected.epoch && latestCurrent.value(expected.source)
++    fun allowed()=lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) && (authority==null || authority.capture()!=null)
++    fun finish(expected:OutdoorGpxRequest<S>,message:String?) {
++        if(authRequest===expected)authRequest=null
++        if(request===expected) {
++            request=null
++            if(owner.get() && message!=null)notice.value(message)
++        }
++    }
++    val protection=rememberProtectedAction {message ->authRequest?.let {finish(it,message)}}
++    DisposableEffect(owner) {onDispose {owner.set(false);request=null;authRequest=null}}
++    val expected=request
++    val part=expected?.part ?: 0
++    val sourceStillCurrent=expected?.let {current(it)} ?: true
++    LaunchedEffect(expected,part,sourceStillCurrent) {
++        if(expected!=null && !sourceStillCurrent)finish(expected,
++            if(expected.writing) "Export GPX interrompu : la source a changé et le fichier peut être incomplet."
++            else "La source GPX a changé. Recommence depuis sa fiche.")
++    }
++    val registry=requireNotNull(LocalActivityResultRegistryOwner.current).activityResultRegistry
++    var launcher by remember(registry,expected,part) {mutableStateOf<ActivityResultLauncher<String>?>(null)}
++    DisposableEffect(registry,expected,part) {
++        // Full random key is owned by this volatile request, never restored into a new source.
++        // In particular, a recreated host cannot register B under A's saved Compose picker key.
++        val registered=expected?.let {source ->registry.register("outdoor-gpx-${source.registration}-$part",
++            ActivityResultContracts.CreateDocument("application/gpx+xml")) {uri ->
++                if(source.part==part && source.returnedPart!=part) {
++                    if(current(source,part) && source.launchedPart==part) {
++                        source.returnedPart=part
++                        if(uri==null)finish(source,source.files?.notice(part,true)) else source.uri=uri
++                    } else finish(source,"La source GPX a changé. Choisis à nouveau le parcours ou la trace.")
++                }
++            }
++        }
++        launcher=registered
++        onDispose {registered?.unregister()}
++    }
++    LaunchedEffect(expected,expected?.files,part,lifecycleState,launcher) {
++        val files=expected?.files ?: return@LaunchedEffect
++        val picker=launcher ?: return@LaunchedEffect
++        if(!allowed())return@LaunchedEffect
++        if(!current(expected,part)) {finish(expected,"La source GPX a changé. Recommence depuis sa fiche.");return@LaunchedEffect}
++        if(expected.launchedPart==part)return@LaunchedEffect
++        expected.launchedPart=part
++        try {picker.launch(files.session.names[part])}
++        catch(cancelled:CancellationException) {throw cancelled}
++        catch(_:Exception) {finish(expected,"Le sélecteur GPX n’a pas pu être ouvert. Réessaie.")}
++    }
++    LaunchedEffect(expected,expected?.uri,part,lifecycleState) {
++        val uri=expected?.uri ?: return@LaunchedEffect
++        if(!allowed() || expected.authenticating || expected.writing)return@LaunchedEffect
++        if(!current(expected,part)) {finish(expected,"La source GPX a changé. Aucun document écrit.");return@LaunchedEffect}
++        expected.authenticating=true;authRequest=expected
++        val confirmed=confirmed@{
++            if(expected.writing)return@confirmed
++            if(current(expected,part) && allowed()) {
++                expected.writing=true
++                scope.launch {
++                    try {
++                        val bytes=requireNotNull(expected.files).session.bytes[part]
++                        withContext(Dispatchers.IO) {
++                            val job=currentCoroutineContext()
++                            fun check() {job.ensureActive();if(!current(expected,part) || !allowed())throw OutdoorGpxRetired()}
++                            check()
++                            requireNotNull(context.contentResolver.openOutputStream(uri,"wt")).use {out ->
++                                var offset=0
++                                while(offset<bytes.size) {check();val count=minOf(8192,bytes.size-offset);out.write(bytes,offset,count);offset+=count}
++                                check();out.flush()
++                            }
++                            check()
++                        }
++                        if(current(expected,part)) {
++                            val files=requireNotNull(expected.files)
++                            notice.value(files.notice(part+1))
++                            if(part+1==files.session.bytes.size)finish(expected,null)
++                            else {expected.uri=null;expected.authenticating=false;expected.writing=false;expected.part=part+1}
++                        } else finish(expected,"La source GPX a changé. Aucun export complet confirmé.")
++                    } catch(_:OutdoorGpxRetired) {finish(expected,"Export GPX interrompu : sa source n’est plus actuelle. Le document externe n’a pas été supprimé.")}
++                    catch(cancelled:CancellationException) {
++                        finish(expected,"Export GPX interrompu : aucun export complet confirmé.");throw cancelled
++                    }
++                    catch(_:Exception) {finish(expected,"Export GPX interrompu : aucun export complet confirmé.")}
++                }
++            } else if(expected.part==part)finish(expected,"La source GPX a changé. Aucun document écrit.")
++            Unit
++        }
++        if(authorizeForTest!=null)authorizeForTest(confirmed) else protection.request(description,confirmed)
++    }
++    return OutdoorGpxPicker(request!=null) {source ->
++        request?.takeIf {!current(it)}?.let {finish(it,null)}
++        if(request==null && owner.get() && allowed() && (authority==null || authority.accepts(renderedLease)) && latestCurrent.value(source)) {
++            val next=OutdoorGpxRequest(source,latestEpoch.value());request=next
++            scope.launch {
++                try {
++                    val files=withContext(Dispatchers.Default) {latestPrepare.value(source)}
++                    if(current(next))next.files=files else finish(next,"La source GPX a changé. Recommence depuis sa fiche.")
++                } catch(cancelled:CancellationException) {
++                    finish(next,"Préparation GPX interrompue. Recommence depuis sa fiche.");throw cancelled
++                }
++                catch(error:Exception) {finish(next,(error as? RecordedTraceExport.Refused)?.message ?: "Cette source ne peut pas être exportée en GPX.")}
++            }
++        }
++    }
++}
+--- /dev/null
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorGpxPickerJourneyTest.kt
+@@ -0,0 +1,207 @@
++package com.programmesport.adaptive
++
++import android.net.Uri
++import androidx.activity.compose.LocalActivityResultRegistryOwner
++import androidx.activity.result.ActivityResultRegistry
++import androidx.activity.result.ActivityResultRegistryOwner
++import androidx.activity.result.contract.ActivityResultContract
++import androidx.compose.material3.*
++import androidx.compose.runtime.*
++import androidx.compose.ui.test.*
++import androidx.compose.ui.test.junit4.StateRestorationTester
++import androidx.compose.ui.test.junit4.createComposeRule
++import androidx.core.app.ActivityOptionsCompat
++import androidx.test.core.app.ApplicationProvider
++import com.programmesport.*
++import com.programmesport.outing.OutdoorKind
++import java.io.ByteArrayOutputStream
++import java.time.Instant
++import java.util.concurrent.atomic.AtomicInteger
++import kotlinx.coroutines.*
++import org.junit.After
++import org.junit.Assert.*
++import org.junit.Rule
++import org.junit.Test
++import org.junit.runner.RunWith
++import org.robolectric.RobolectricTestRunner
++import org.robolectric.Shadows.shadowOf
++import org.robolectric.annotation.Config
++
++/** Actual registry/resolver/controller/core GPX encoders; synthetic records and auth approval only. SDK CI. */
++@RunWith(RobolectricTestRunner::class)
++@Config(sdk=[34],application=RecordingTestApplication::class)
++class OutdoorGpxPickerJourneyTest {
++    @get:Rule val compose=createComposeRule()
++    private val app get()=ApplicationProvider.getApplicationContext<RecordingTestApplication>()
++    private val scope=CoroutineScope(SupervisorJob()+Dispatchers.Main.immediate)
++    private val controller=RouteController(scope,RouteService {error("SYNTHETIC no network")})
++    @After fun close() {controller.cancel();scope.cancel()}
++    private class Documents:ActivityResultRegistry(),ActivityResultRegistryOwner {
++        override val activityResultRegistry:ActivityResultRegistry get()=this
++        val requests=mutableListOf<Pair<Int,String>>()
++        override fun <I,O> onLaunch(code:Int,contract:ActivityResultContract<I,O>,input:I,options:ActivityOptionsCompat?) {requests+=code to input.toString()}
++        fun returned(index:Int,uri:Uri?) {dispatchResult<Uri?>(requests[index].first,uri)}
++    }
++    private val documents=Documents()
++    private val approvals=mutableListOf<()->Unit>()
++    private val opens=AtomicInteger()
++    private val output=ByteArrayOutputStream()
++    private val uri=Uri.parse("content://SYNTHETIC-outdoor-gpx/picked.gpx")
++    private var epoch by mutableLongStateOf(0L)
++    private var shown by mutableStateOf(true)
++    private var notice=""
++    private fun route(id:String="same-id",latitude:Double=45.0,count:Int=2):RunningRoute {
++        val points=List(count) {GeoPoint(latitude,6.0+it*.00001)}
++        return RunningRoute(id,"SYNTHETIC prévu",points.first(),points,15000.0,null,null,mode=RunMode.EASY,computedAt=1)
++    }
++    private fun installOutput() {
++        shadowOf(app.contentResolver).registerOutputStreamSupplier(uri) {opens.incrementAndGet();output}
++    }
++    private fun show(initial:RunningRoute=route(),restore:StateRestorationTester?=null) {
++        installOutput();controller.showImported(listOf(initial))
++        val content:@Composable ()->Unit={CompositionLocalProvider(LocalActivityResultRegistryOwner provides documents) {
++            val state by controller.state.collectAsState()
++            if(shown) {
++                val picker=rememberOutdoorGpxDocumentPicker<OutdoorPlannedGpxSource>({epoch},
++                    {source -> controller.state.value.selected===source.route && controller.isCurrent(source.operation)},
++                    {plannedOutdoorGpxFiles(it.route)},"SYNTHETIC planned confirmation",{notice=it}) {approvals+=it}
++                MaterialTheme {Button({state.selected?.let {picker.start(OutdoorPlannedGpxSource(it,state.operation))}}) {Text("Exporter prévu")}}
++            }
++        }}
++        if(restore==null)compose.setContent(content) else restore.setContent(content)
++    }
++    private fun request(expected:Int) {
++        compose.onNodeWithText("Exporter prévu").performClick()
++        compose.awaitOrDump("source-specific GPX picker") {documents.requests.size==expected}
++    }
++    private fun approveReturn(index:Int,expected:Int) {
++        compose.runOnIdle {documents.returned(index,uri)}
++        compose.awaitOrDump("specific returned GPX consent") {approvals.size==expected}
++    }
++    private fun finish(expected:ByteArray) {
++        compose.awaitOrDump("actual scoped GPX write") {opens.get()>0 && output.size()==expected.size && notice.contains("exporté")}
++        assertArrayEquals(expected,output.toByteArray())
++    }
++    @Test fun oldPickerCannotConsumeTheNextRoutePreparationAndFreshPickerWritesExactlyB() {
++        val a=route(latitude=45.0);val b=route(id="B",latitude=46.0)
++        show(a);request(1)
++        compose.runOnIdle {controller.showImported(listOf(b))}
++        request(2)
++        compose.runOnIdle {documents.returned(0,uri)}
++        compose.waitForIdle();assertEquals(0,opens.get());assertTrue(approvals.isEmpty())
++        approveReturn(1,1);compose.runOnIdle {approvals.single().invoke()}
++        finish(RouteMath.gpx(b).toByteArray())
++        assertFalse(notice.contains("trace GPS"))
++    }
++    @Test fun sameIdCorrectedGeometryExpiresBothOldPickerAndOldAuthentication() {
++        val a=route();val corrected=route(latitude=45.2)
++        show(a);request(1);approveReturn(0,1)
++        compose.runOnIdle {controller.showImported(listOf(corrected));approvals[0].invoke()}
++        compose.waitForIdle();assertEquals(0,opens.get())
++        request(2);approveReturn(1,2);compose.runOnIdle {approvals[1].invoke()}
++        finish(RouteMath.gpx(corrected).toByteArray())
++    }
++    @Test fun purgeEpochBeforeAuthenticationNeverOpensTheExternalDocument() {
++        show();request(1);approveReturn(0,1)
++        compose.runOnIdle {epoch++;approvals[0].invoke()}
++        compose.waitForIdle();assertEquals(0,opens.get());assertEquals(0,output.size())
++    }
++    @Test fun closureAndRotationNeverRebindAnOldResultToTheNewHost() {
++        val restore=StateRestorationTester(compose)
++        val a=route();show(a,restore);request(1)
++        restore.emulateSavedInstanceStateRestore()
++        compose.runOnIdle {documents.returned(0,uri)}
++        compose.waitForIdle();assertEquals(0,opens.get())
++        request(2);approveReturn(1,1)
++        compose.runOnIdle {shown=false}
++        compose.waitForIdle();compose.runOnIdle {approvals[0].invoke()}
++        compose.waitForIdle();assertEquals(0,opens.get())
++        compose.runOnIdle {shown=true};request(3);approveReturn(2,2)
++        compose.runOnIdle {approvals[1].invoke()}
++        finish(RouteMath.gpx(a).toByteArray())
++    }
++    @Test fun multipartOldPartApprovalCannotCancelOrOverwriteTheNextPartAndSourceChangeStopsIt() {
++        val a=route(count=20_001)
++        show(a);request(1);approveReturn(0,1)
++        compose.runOnIdle {approvals[0].invoke()}
++        compose.awaitOrDump("next real GPX part requested") {documents.requests.size==2}
++        assertEquals(1,opens.get())
++        val firstBytes=output.toByteArray()
++        assertTrue(firstBytes.isNotEmpty())
++        compose.runOnIdle {approvals[0].invoke();documents.returned(0,uri)}
++        compose.waitForIdle();assertEquals(1,opens.get())
++        approveReturn(1,2)
++        compose.runOnIdle {controller.showImported(listOf(route(id="B",latitude=46.0)));approvals[1].invoke()}
++        compose.waitForIdle();assertEquals(1,opens.get());assertArrayEquals(firstBytes,output.toByteArray())
++        assertFalse(notice.contains("partie(s) enregistrée(s). Aucune activité"))
++        assertTrue(documents.requests[0].second.contains("partie-1-sur-2"))
++        assertTrue(documents.requests[1].second.contains("partie-2-sur-2"))
++    }
++    @Test fun duplicateConfirmationOnlyWritesTheActualChosenSourceOnce() {
++        val a=route();show(a);request(1);approveReturn(0,1)
++        compose.runOnIdle {approvals[0].invoke();approvals[0].invoke()}
++        finish(RouteMath.gpx(a).toByteArray());assertEquals(1,opens.get())
++    }
++    @Test fun sourceRetiredDuringProviderWriteStopsRemainingBytesAndFlushWithoutDeletingTheDocument() {
++        val a=route(count=10_000);show(a)
++        val expected=RouteMath.gpx(a).toByteArray()
++        val partial=ByteArrayOutputStream();val writes=AtomicInteger();val flushes=AtomicInteger()
++        shadowOf(app.contentResolver).registerOutputStreamSupplier(uri) {
++            opens.incrementAndGet()
++            object:java.io.OutputStream() {
++                override fun write(value:Int) {error("SYNTHETIC bulk provider only")}
++                override fun write(bytes:ByteArray,offset:Int,count:Int) {
++                    partial.write(bytes,offset,count)
++                    if(writes.incrementAndGet()==1)epoch++
++                }
++                override fun flush() {flushes.incrementAndGet()}
++            }
++        }
++        request(1);approveReturn(0,1);compose.runOnIdle {approvals[0].invoke()}
++        compose.awaitOrDump("retirement stops the actual provider stream") {writes.get()>0 && notice.contains("source")}
++        compose.waitForIdle()
++        assertEquals(1,writes.get());assertEquals(0,flushes.get());assertEquals(1,opens.get())
++        assertTrue(partial.size() in 1 until expected.size)
++        assertArrayEquals(expected.copyOfRange(0,partial.size()),partial.toByteArray())
++        assertFalse(notice.contains("GPX exporté"))
++    }
++
++    @Test fun measuredExportUsesOnlyTheFinishedRecordingAndNewOutingExpiresOldConsent() {
++        installOutput()
++        var now=Instant.parse("2026-11-13T09:00:00Z")
++        val key=javax.crypto.KeyGenerator.getInstance("AES").apply {init(256)}.generateKey()
++        val store=com.programmesport.outing.OutingStore(com.programmesport.outing.EncryptedOutingPersistence(
++            java.nio.file.Files.createTempDirectory("SYNTHETIC-measured-gpx").toFile()){key})
++        val runtime=OutdoorRecordingRuntime(store) {now}
++        runBlocking {
++            runtime.start(OutdoorKind.WALK,"SYNTHETIC GPS",15000.0,"SYNTHETIC planned route",true,true)
++            runtime.accept(45.0,6.0,now,4.0,null);now=now.plusSeconds(10)
++            runtime.accept(45.0001,6.0,now,4.0,null);runtime.finish()
++        }
++        val metadata=requireNotNull(runtime.state.value.metadata)
++        val expected=runBlocking {runtime.export(metadata.id)}.toByteArray()
++        compose.setContent {CompositionLocalProvider(LocalActivityResultRegistryOwner provides documents) {
++            val view by runtime.state.collectAsState()
++            val picker=rememberOutdoorGpxDocumentPicker<OutdoorMeasuredGpxSource>({epoch},
++                {source ->runtime.matchesCommandTarget(source.target) && runtime.state.value.metadata===source.metadata && runtime.state.value.phase==OutdoorRecordingPhase.FINISHED},
++                {measuredOutdoorGpxFiles(runtime,it)},"SYNTHETIC measured confirmation",{notice=it}) {approvals+=it}
++            val shown=view.metadata
++            val target=runtime.commandTarget(shown?.id)
++            MaterialTheme {Button({if(shown!=null && target!=null)picker.start(OutdoorMeasuredGpxSource(shown,target))}) {Text("Exporter mesuré")}}
++        }}
++        compose.onNodeWithText("Exporter mesuré").performClick()
++        compose.awaitOrDump("real measured source picker") {documents.requests.size==1}
++        approveReturn(0,1);compose.runOnIdle {approvals[0].invoke()}
++        finish(expected)
++        assertTrue(notice.contains("Trace GPS exportée"))
++        output.reset();opens.set(0)
++        compose.onNodeWithText("Exporter mesuré").performClick()
++        compose.awaitOrDump("second measured source picker") {documents.requests.size==2}
++        approveReturn(1,2)
++        runBlocking {runtime.start(OutdoorKind.WALK,"SYNTHETIC nouvelle sortie",null,null,true,true)}
++        compose.runOnIdle {approvals[1].invoke()}
++        compose.waitForIdle();assertEquals(0,opens.get());assertEquals(0,output.size())
++        assertEquals(OutdoorRecordingPhase.RECORDING,runtime.state.value.phase)
++        assertEquals(setOf(metadata.id,runtime.state.value.metadata!!.id),runtime.store.ids().toSet())
++    }
++}

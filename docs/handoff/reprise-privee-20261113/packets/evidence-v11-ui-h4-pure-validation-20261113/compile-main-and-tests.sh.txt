@@ -1,0 +1,11 @@
+#!/bin/bash
+set -euo pipefail
+HERE=/tmp/v11-ui-h4-pure-validation-20261113
+FULL=/tmp/v11-ui-integration-20261113-h4/full
+LIB=/tmp/v11-jvm-20261113-a/tools/local-jvm-harness/libs
+JAVA=/workspace/sport-toolchain/java21/bin/java
+COMPILER="$LIB/kotlin-compiler-embeddable-2.4.20.jar:$LIB/kotlin-stdlib-2.4.20.jar:$LIB/kotlin-script-runtime-2.4.20.jar:$LIB/kotlin-reflect-2.4.20.jar:$LIB/annotations-26.0.2.jar:$LIB/kotlinx-coroutines-core-jvm-1.10.2.jar"
+DEPS="$(cat "$HERE/dependencies.txt")"
+mkdir -p "$HERE/out/engine-core"
+"$JAVA" -Xmx2g -cp "$COMPILER" org.jetbrains.kotlin.cli.jvm.K2JVMCompiler -Xplugin="$LIB/kotlin-serialization-compiler-plugin-embeddable-2.4.20.jar" -no-stdlib -jvm-target 17 -nowarn -module-name engine-core -cp "$DEPS/tmp/v11-ui-g2-pure-validation-20261113/out/domain-model" -d "$HERE/out/engine-core" "$FULL/engine-core/src/main/kotlin" > "$HERE/main-engine-core.log" 2>&1
+bash "$HERE/compile-tests.sh"

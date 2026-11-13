@@ -1,0 +1,42 @@
+{
+  "files": [
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorProgramPace2027.kt",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorProgramPaceController.kt",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorProgramRevision.kt",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorProgramPrescription.kt",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorProgramFixFrontier.kt",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorGuidanceRuntime.kt",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorProgramTemporalContinuityTest.kt",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorProgramFixFrontierTest.kt",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorProgramRuntimeTemporalTest.kt",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorProgramControlOwnerJourneyTest.kt"
+  ],
+  "pureJvm": {
+    "redTests": 6,
+    "redFailures": 5,
+    "greenTests": 20,
+    "greenFailures": 0,
+    "seconds": 0.138,
+    "existingTests": 12,
+    "newTests": 8,
+    "scope": "Exact production controller/prescription extracted without Compose dependencies, shared frontier and existing recorder-backed tests. JVM Java21/Kotlin2.4.20, no Gradle/Android/CI. Red controller body extraction equality asserted."
+  },
+  "runtimeTestsWrittenNotRun": 3,
+  "composeControlTestWrittenNotRun": 1,
+  "causes": [
+    "hold/revision discarded anchor but had no persistent receiver-time frontier, allowing old admitted fixes to reanchor and retroactively credit time/distance",
+    "fixes observed during revision were forgotten and could be replayed after acceptance",
+    "guidance rejected sample branch could hold current anchors/output before rejecting its stale timestamp",
+    "retired programme UI host still had live callbacks when guidance instance stayed current"
+  ],
+  "changes": [
+    "RAM source-scoped chronological frontier retained across holds/same-outing restarts/reviews; explicit binding/reset for new recording, never a timer or stored association.",
+    "Guard OutdoorGuidanceRuntime before hold/output; observe while user-paused, bind on explicit programme start, reset only at existing recording/reset boundaries.",
+    "Disposed UI owner rejects stale commands without stopping real background recording/programme.",
+    "Existing planned targets, measured source scalars, distinct recorder/guidance/session pauses and explicit session validation remain unchanged."
+  ],
+  "recordingRuntimeOrServiceOrActiveSessionRuntimeModified": false,
+  "storageSchemaChanged": false,
+  "validationDirectory": "/tmp/v11-outdoor-program-temporal-validation-20261113",
+  "sdkOrHardwareExecuted": false
+}

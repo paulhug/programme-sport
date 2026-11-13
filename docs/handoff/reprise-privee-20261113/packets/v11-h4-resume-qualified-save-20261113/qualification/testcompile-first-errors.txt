@@ -1,0 +1,1 @@
+e: file:///tmp/v11-official-h4-qualification-20261113/source/app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorGpxPickerJourneyTest.kt:173:83 Unresolved reference 'EncryptedOutingPersistence'.

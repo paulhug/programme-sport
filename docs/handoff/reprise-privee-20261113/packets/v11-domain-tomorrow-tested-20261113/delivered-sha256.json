@@ -1,0 +1,6 @@
+{
+  "domain-model/src/test/kotlin/com/programmesport/healtharchive/EventReconstructionTest.kt": "022b09d166238610d590c4392a77dd5e3a0f788e1cba8fc4a742b983b6272dba",
+  "domain-model/src/test/kotlin/com/programmesport/healtharchive/HealthEpisodeViewsTest.kt": "ab80d13edbeabe11766dd9a00250a4b4d791a1c3bcff1d220235645f7c7b4957",
+  "engine-core/src/main/kotlin/com/programmesport/JournalNovelties.kt": "a8224c3390fb963f480e57321f41c7f34ea645f7be70ed3b475128359a8b881b",
+  "engine-core/src/test/kotlin/com/programmesport/JournalTomorrowCanonicalTest.kt": "69b23a6f881d63f424bcef0ff315f9faed0a763081bccdeb205da1d6622b5878"
+}

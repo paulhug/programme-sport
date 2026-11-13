@@ -1,0 +1,44 @@
+--- a/data-local/src/main/kotlin/com/programmesport/healtharchive/HealthDataStore.kt
++++ b/data-local/src/main/kotlin/com/programmesport/healtharchive/HealthDataStore.kt
+@@ -339,7 +339,19 @@
+                 save(value.copy(status=HealthImportStatus.CANCELLED))
+         }
+     }
+-    fun begin(request: JsonObject, tasks: List<HealthImportTask>, now: Instant = Instant.now(), source: HealthImportSource = HealthImportSource.UNKNOWN, recentRefresh: Boolean = false, samsungTicket:String?=null): HealthImportRun = tx {
++    fun begin(request: JsonObject, tasks: List<HealthImportTask>, now: Instant = Instant.now(), source: HealthImportSource = HealthImportSource.UNKNOWN, recentRefresh: Boolean = false, samsungTicket:String?=null,
++        healthConnectTicket:String?=null,checkActive:()->Unit={}): HealthImportRun = tx(notifyReaders=healthConnectTicket!=null) {
++        checkActive()
++        val manualOwner=healthConnectTicket?.let {expected->
++            check(source==HealthImportSource.HEALTH_CONNECT && setting("hc_manual_import_job")==expected) {"HEALTH_MANUAL_IMPORT_RETIRED"}
++            val owner=json.parseToJsonElement(expected).jsonObject
++            check(owner["phase"]?.jsonPrimitive?.content=="RUNNING" &&
++                owner["token"]?.jsonPrimitive?.content?.matches(Regex("[a-f0-9]{32}"))==true &&
++                (owner["runId"]==null || owner["runId"] is JsonNull) &&
++                owner["choice"]==request["hcChoice"] &&
++                owner["choice"]?.jsonObject?.get("automatic")?.jsonPrimitive?.booleanOrNull!=true) {"HEALTH_MANUAL_IMPORT_RETIRED"}
++            owner
++        }
+         require(tasks.isNotEmpty() && tasks.size <= 50_000 && tasks.map { it.id }.distinct().size == tasks.size)
+         require(tasks.all { it.cursor == null && it.result==HealthTaskResult.PENDING })
+         if(source!=HealthImportSource.UNKNOWN) {
+@@ -368,7 +380,19 @@
+             if (recentRefresh && tokensInUse) require(tasks.none { it.spec["mode"]?.jsonPrimitive?.content == "changes" })
+ 
+         }
+-        HealthImportRun(UUID.randomUUID().toString().replace("-",""),request,tasks.map { it.copy(records=0,deletions=0) },now.toString(),source=source).also(::save)
++        val created=HealthImportRun(UUID.randomUUID().toString().replace("-",""),request,tasks.map { it.copy(records=0,deletions=0) },now.toString(),source=source)
++        save(created)
++        checkActive()
++        if(manualOwner!=null) {
++            // Creation and ownership publish together. A cancellation after this transaction
++            // preserves runId in the cancelled ticket; a cancellation inside rolls both back.
++            check(setting("hc_manual_import_job")==healthConnectTicket) {"HEALTH_MANUAL_IMPORT_RETIRED"}
++            val bound=JsonObject(manualOwner+("runId" to JsonPrimitive(created.id))).toString()
++            setting("hc_manual_import_job",bound)
++            checkActive()
++            check(setting("hc_manual_import_job")==bound) {"HEALTH_MANUAL_IMPORT_RETIRED"}
++        }
++        created
+     }
+     fun pause(id: String, code: String? = null) = tx {
+         val r=requireNotNull(run(id))

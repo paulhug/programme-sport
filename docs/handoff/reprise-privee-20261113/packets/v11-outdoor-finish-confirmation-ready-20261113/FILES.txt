@@ -1,0 +1,5 @@
+app-ui/src/main/kotlin/com/programmesport/adaptive/OutingCommandBar2027.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorOutingCommands.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingAccess2027.kt
+app-ui/src/test/kotlin/com/programmesport/adaptive/OutingCommandAuthorityTest.kt
+app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorFinishWithoutMapJourneyTest.kt

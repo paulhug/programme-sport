@@ -1,0 +1,44 @@
+SSED
+2026-11-13T09:59:59.6232509Z CI_TEST_EVENT {"kind":"start","test":"com.programmesport.adaptive.HealthConnectDensePaginationTest#legacyApkProviderHasNoUnprovenOpaqueTokenSizeChange","task":":app-ui:testDebugUnitTest","time":1794563999539}
+2026-11-13T09:59:59.6250907Z 
+2026-11-13T09:59:59.6271572Z HealthConnectDensePaginationTest > legacyApkProviderHasNoUnprovenOpaqueTokenSizeChange STARTED
+2026-11-13T10:00:02.3170535Z CI_TEST_EVENT {"kind":"end","test":"com.programmesport.adaptive.HealthConnectDensePaginationTest#legacyApkProviderHasNoUnprovenOpaqueTokenSizeChange","result":"FAILURE","exceptions":["java.lang.RuntimeException"],"task":":app-ui:testDebugUnitTest","time":1794564002205}
+2026-11-13T10:00:02.3190137Z 
+2026-11-13T10:00:02.3211594Z HealthConnectDensePaginationTest > legacyApkProviderHasNoUnprovenOpaqueTokenSizeChange FAILED
+2026-11-13T10:00:02.3233302Z     java.lang.RuntimeException: android.content.pm.PackageParser$PackageParserException: /home/runner/work/programme-sport/programme-sport/app-ui/build/intermediates/apk_for_local_test/debugUnitTest/packageDebugUnitTestForUnitTest/apk-for-local-test.ap_ (at Binary XML file line #7): Requires newer sdk version #34 (current version is #33)
+2026-11-13T10:00:02.3237087Z         at org.robolectric.shadows.ShadowPackageParser.callParsePackage(ShadowPackageParser.java:68)
+2026-11-13T10:00:02.3262230Z         at org.robolectric.android.internal.AndroidTestEnvironment.loadAppPackage_measured(AndroidTestEnvironment.java:476)
+2026-11-13T10:00:02.3281828Z         at org.robolectric.android.internal.AndroidTestEnvironment.lambda$loadAppPackage$3(AndroidTestEnvironment.java:463)
+2026-11-13T10:00:02.3301440Z         at org.robolectric.util.PerfStatsCollector.measure(PerfStatsCollector.java:65)
+2026-11-13T10:00:02.3303106Z         at org.robolectric.android.internal.AndroidTestEnvironment.loadAppPackage(AndroidTestEnvironment.java:463)
+2026-11-13T10:00:02.3322008Z         at org.robolectric.android.internal.AndroidTestEnvironment.installAndCreateApplication(AndroidTestEnvironment.java:340)
+2026-11-13T10:00:02.3342010Z         at org.robolectric.android.internal.AndroidTestEnvironment.lambda$createApplicationSupplier$0(AndroidTestEnvironment.java:309)
+2026-11-13T10:00:02.3361487Z         at org.robolectric.util.PerfStatsCollector.measure(PerfStatsCollector.java:65)
+2026-11-13T10:00:02.3381748Z         at org.robolectric.android.internal.AndroidTestEnvironment.lambda$createApplicationSupplier$1(AndroidTestEnvironment.java:306)
+2026-11-13T10:00:02.3383953Z         at com.google.common.base.Suppliers$NonSerializableMemoizingSupplier.get(Suppliers.java:196)
+2026-11-13T10:00:02.3401664Z         at org.robolectric.RuntimeEnvironment.lambda$getApplication$0(RuntimeEnvironment.java:76)
+2026-11-13T10:00:02.3421829Z         at org.robolectric.shadows.ShadowInstrumentation.runOnMainSyncNoIdle(ShadowInstrumentation.java:1189)
+2026-11-13T10:00:02.3441476Z         at org.robolectric.RuntimeEnvironment.getApplication(RuntimeEnvironment.java:76)
+2026-11-13T10:00:02.3461783Z         at org.robolectric.android.internal.AndroidTestEnvironment.setUpApplicationState(AndroidTestEnvironment.java:266)
+2026-11-13T10:00:02.3463793Z         at org.robolectric.RobolectricTestRunner.beforeTest(RobolectricTestRunner.java:327)
+2026-11-13T10:00:02.3482006Z         at org.robolectric.internal.SandboxTestRunner.runInSandbox(SandboxTestRunner.java:453)
+2026-11-13T10:00:02.3501723Z         at org.robolectric.internal.SandboxTestRunner.executeInSandbox(SandboxTestRunner.java:420)
+2026-11-13T10:00:02.3521616Z         at org.robolectric.internal.SandboxTestRunner$5.evaluate(SandboxTestRunner.java:405)
+2026-11-13T10:00:02.3560957Z         at org.junit.runners.BlockJUnit4ClassRunner$1.evaluate(BlockJUnit4ClassRunner.java:100)
+2026-11-13T10:00:02.3562495Z         at org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:366)
+2026-11-13T10:00:02.3581654Z         at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:103)
+2026-11-13T10:00:02.3601601Z         at org.robolectric.internal.SandboxTestRunner.access$000(SandboxTestRunner.java:64)
+2026-11-13T10:00:02.3631517Z         at org.robolectric.internal.SandboxTestRunner$4.evaluate(SandboxTestRunner.java:294)
+2026-11-13T10:00:02.3633009Z         at org.robolectric.internal.SandboxTestRunner$2.evaluate(SandboxTestRunner.java:260)
+2026-11-13T10:00:02.3663489Z         at org.robolectric.internal.SandboxTestRunner$3.lambda$evaluate$0(SandboxTestRunner.java:280)
+2026-11-13T10:00:02.3693068Z         at org.robolectric.internal.bytecode.Sandbox.lambda$runOnMainThreadWithClassLoader$1(Sandbox.java:112)
+2026-11-13T10:00:02.3721495Z         at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:317)
+2026-11-13T10:00:02.3722993Z         at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+2026-11-13T10:00:02.3741672Z         at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+2026-11-13T10:00:02.3781484Z         at java.base/java.lang.Thread.run(Thread.java:1583)
+2026-11-13T10:00:02.3811232Z 
+2026-11-13T10:00:02.3816878Z         Caused by:
+2026-11-13T10:00:02.3840948Z         android.content.pm.PackageParser$PackageParserException: /home/runner/work/programme-sport/programme-sport/app-ui/build/intermediates/apk_for_local_test/debugUnitTest/packageDebugUnitTestForUnitTest/apk-for-local-test.ap_ (at Binary XML file line #7): Requires newer sdk version #34 (current version is #33)
+2026-11-13T10:00:02.3851275Z             at android.content.pm.PackageParser.parseBaseApk(PackageParser.java:1230)
+2026-11-13T10:00:02.3852983Z             at android.content.pm.PackageParser.parseMonolithicPackage(PackageParser.java:1189)
+2026-11-13T10:00:02.

@@ -1,0 +1,403 @@
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/RoutePlanner.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/RoutePlanner.kt
+@@ -139,19 +139,62 @@
+     var focusedSearchPlace by mapState.place
+     var searchPlaceNoticeVisible by mapState.noticeVisible
+     var outdoorSheet by rememberSaveable { mutableStateOf(OutdoorSheet.HALF) }
++    var trackingRoute by remember(state.selected?.id) { mutableStateOf(false) }
++    // Navigation only: restore the exact report, never its measures, permission or a command.
++    var showingOuting by rememberSaveable(privateDraft) { mutableStateOf(false) }
++    var shownOutingRecordingId by rememberSaveable(privateDraft) {mutableStateOf<String?>(null)}
++    var shownOutingRouteId by rememberSaveable(privateDraft) {mutableStateOf<String?>(null)}
++    var consultedTraceIdLocal by rememberSaveable(privateDraft) { mutableStateOf(consultedTraceId) }
++    var lastConsultedArgument by rememberSaveable(privateDraft) { mutableStateOf(consultedTraceId) }
++    val recordingOpen=recordingState.metadata!=null && recordingState.phase!=OutdoorRecordingPhase.EMPTY
++    val recordingActiveNow=recordingState.phase in setOf(OutdoorRecordingPhase.RECORDING,OutdoorRecordingPhase.PAUSED,OutdoorRecordingPhase.INTERRUPTED)
++    val presentedOutingTarget=recordingRuntime.commandTarget(recordingState.metadata?.id)
++    val presentedOutingRoute=state.selected
++    val outingVisible = OutdoorOutingNavigation.visible(showingOuting,shownOutingRecordingId,shownOutingRouteId,
++        recordingState.metadata?.id,state.selected?.id,recordingOpen,recordingActiveNow,trackingRoute)
++    fun openOuting(expected:OutdoorRecordingCommandTarget?=presentedOutingTarget,preview:Boolean=false):Boolean {
++        if(!screenOwner.get() || vm.routePlannerPrivateDraft.current!==privateDraft)return false
++        val current=recordingRuntime.state.value
++        if(!preview && expected!=null) {
++            if(!recordingRuntime.matchesCommandTarget(expected) || current.phase==OutdoorRecordingPhase.EMPTY)return false
++            shownOutingRecordingId=expected.recordingId
++        } else {
++            if(current.phase in setOf(OutdoorRecordingPhase.RECORDING,OutdoorRecordingPhase.PAUSED,OutdoorRecordingPhase.INTERRUPTED) ||
++                presentedOutingRoute==null || controller.state.value.selected!=presentedOutingRoute)return false
++            shownOutingRecordingId=null;trackingRoute=true
++        }
++        shownOutingRouteId=presentedOutingRoute?.id
++        consultedTraceIdLocal=null;showingOuting=true;plannerOpen=false;searchOpen=false
++        return true
++    }
++    fun closeDeletedOuting(expected:OutdoorRecordingCommandTarget?=presentedOutingTarget) {
++        if(screenOwner.get() && vm.routePlannerPrivateDraft.current===privateDraft && expected!=null &&
++            recordingRuntime.commandTicket()==expected.ticket && recordingRuntime.state.value.metadata==null &&
++            (shownOutingRecordingId==null || shownOutingRecordingId==expected.recordingId)) {
++            showingOuting=false;trackingRoute=false;plannerOpen=false;location.stop()
++        }
++    }
+     LaunchedEffect(mapState,state.selected?.id) {
+-        if (mapState.observeRoute(state.selected?.id)) plannerOpen=true
+-    }
+-    var trackingRoute by remember(state.selected?.id) { mutableStateOf(false) }
+-    var showingOuting by remember(state.selected?.id) { mutableStateOf(false) }
+-    val recordingOpen=recordingState.metadata!=null && recordingState.phase!=OutdoorRecordingPhase.EMPTY
+-    val outingVisible = (trackingRoute || recordingOpen) && showingOuting
++        if(mapState.observeRoute(state.selected?.id) && shownOutingRouteId!=state.selected?.id) {
++            showingOuting=false;plannerOpen=true
++        }
++    }
++    var previousRecordingId by rememberSaveable(privateDraft) {mutableStateOf(recordingState.metadata?.id)}
++    var previousRecordingActive by rememberSaveable(privateDraft) {mutableStateOf(recordingActiveNow)}
++    LaunchedEffect(recordingState.metadata?.id,recordingState.phase) {
++        val current=recordingState
++        val id=current.metadata?.id
++        if(OutdoorOutingNavigation.completed(previousRecordingId,previousRecordingActive,id,current.phase==OutdoorRecordingPhase.FINISHED)!=null)
++            recordingRuntime.commandTarget(id)?.let {openOuting(it)}
++        // An initial empty read must not erase the restored source before its actual metadata arrives.
++        if(id!=null) {previousRecordingId=id;previousRecordingActive=current.phase in setOf(OutdoorRecordingPhase.RECORDING,OutdoorRecordingPhase.PAUSED,OutdoorRecordingPhase.INTERRUPTED)}
++    }
+     var startRecordingRequest by remember {mutableLongStateOf(0L)}
+     var discardRecordingRequest by remember {mutableStateOf<Pair<String,Long>?>(null)}
+     var discardSequence by remember {mutableLongStateOf(0L)}
+     LaunchedEffect(openRecordingId,openRecordingRequest,recordingState.metadata?.id,recordingState.phase,consultedTraceId) {
+         if(consultedTraceId==null && openRecordingId!=null && recordingState.metadata?.id==openRecordingId && recordingState.phase!=OutdoorRecordingPhase.EMPTY)
+-            showingOuting=true
++            recordingRuntime.commandTarget(openRecordingId)?.let {openOuting(it)}
+     }
+     val notifyOuting by rememberUpdatedState(onOutingVisibilityChanged)
+     LaunchedEffect(outingVisible) { notifyOuting(outingVisible) }
+@@ -176,7 +219,8 @@
+         }
+     }
+     val retainedPrivateViewport=privateViewport || mapState.privateViewport || cameraRead.value?.snapshot?.privateViewport==true ||
+-        recordingState.phase in setOf(OutdoorRecordingPhase.RECORDING,OutdoorRecordingPhase.PAUSED,OutdoorRecordingPhase.INTERRUPTED)
++        recordingState.phase in setOf(OutdoorRecordingPhase.RECORDING,OutdoorRecordingPhase.PAUSED,OutdoorRecordingPhase.INTERRUPTED) ||
++        outingVisible && shownOutingRecordingId==recordingState.metadata?.id && recordingState.phase==OutdoorRecordingPhase.FINISHED
+     val cameraProblem by vm.outdoorCamera.problem.collectAsStateWithLifecycle()
+ 
+     LaunchedEffect(recordingState.phase) {
+@@ -207,12 +251,15 @@
+         onFailure={recordingOpenError=it})
+     val outingActive=recordingState.phase in setOf(OutdoorRecordingPhase.RECORDING,OutdoorRecordingPhase.PAUSED,OutdoorRecordingPhase.INTERRUPTED)
+     val startEntry=com.programmesport.experience.outdoor.OutdoorStart.entry(usableSelection!=null,outingActive || trackingRoute)
++    val retainedRecap=recordingState.metadata!=null && recordingState.phase==OutdoorRecordingPhase.FINISHED
++    val mapEntryLabel=if(retainedRecap) "Voir le bilan" else startEntry.labelFr
+     fun enterOuting() {
++        if(retainedRecap) {openOuting();return}
+         if(vm.routePlannerPrivateDraft.current.assistantTransferIssue.value!=null && !outingActive && !trackingRoute) {
+             plannerOpen=true;outdoorSheet=OutdoorSheet.FULL;return
+         }
+         if (state.selected != null && usableSelection == null && !outingActive && !trackingRoute) return
+-        if(!startEntry.opensSheet) showingOuting=true
++        if(!startEntry.opensSheet)openOuting(preview=trackingRoute && shownOutingRecordingId==null)
+         else {plannerOpen=true;startRecordingRequest++}
+     }
+     var savedOffset by rememberSaveable {mutableIntStateOf(0)}
+@@ -568,17 +615,16 @@
+             com.programmesport.experience.outdoor.OutdoorConfidence.scene(r, p.totalM)
+     }
+     // Opaque navigation IDs only, never trace coordinates or a pending GPS/recording command.
+-    var consultedTraceIdLocal by rememberSaveable { mutableStateOf(consultedTraceId) }
+-    var lastConsultedArgument by rememberSaveable { mutableStateOf(consultedTraceId) }
+     LaunchedEffect(consultedTraceId) {
+-        if(consultedTraceId!=lastConsultedArgument) {
+-            consultedTraceIdLocal=consultedTraceId;lastConsultedArgument=consultedTraceId
+-        }
+-        if (consultedTraceId != null) { markPrivateViewport(); showingOuting=false;plannerOpen=false }
+-    }
+-    val liveTraceId = recordingState.metadata?.id?.takeIf {
+-        recordingState.phase in setOf(OutdoorRecordingPhase.RECORDING, OutdoorRecordingPhase.PAUSED, OutdoorRecordingPhase.INTERRUPTED)
+-    }
++        val changed=consultedTraceId!=lastConsultedArgument
++        if(changed) {consultedTraceIdLocal=consultedTraceId;lastConsultedArgument=consultedTraceId}
++        if(consultedTraceId!=null) {
++            markPrivateViewport()
++            if(changed || !showingOuting) {showingOuting=false;plannerOpen=false}
++        }
++    }
++    val liveTraceId = OutdoorOutingNavigation.measuredId(recordingState.metadata?.id,recordingActiveNow,
++        recordingState.phase==OutdoorRecordingPhase.FINISHED,outingVisible && shownOutingRecordingId==recordingState.metadata?.id)
+     val shownTraceId = consultedTraceIdLocal ?: liveTraceId
+     val measuredReading=rememberOutdoorMeasuredTrace(recordingRuntime,shownTraceId,recordingState)
+     val openMeasured: (String) -> Unit = { id ->
+@@ -674,7 +720,7 @@
+                     measuredAnchors = visibleMeasuredReading?.anchors.orEmpty(),
+                     frameMeasured = consultedTraceIdLocal != null,
+                     optionsExtra = {
+-                        recordingBadge?.let { badge -> OutdoorNotice2027(badge.noticeFr, badge.openFr, onAction = { showingOuting = true }) }
++                        recordingBadge?.let { badge -> OutdoorNotice2027(badge.noticeFr, badge.openFr, onAction = { openOuting() }) }
+                         if(recordingState.phase==OutdoorRecordingPhase.RECORDING) Text("Position de l’enregistrement actif · commandes dans Enregistrement de la sortie.")
+                         else OutdoorLocationControls(location.state,location.requested,
+                             onActivate={markPrivateViewport();location.activate()},
+@@ -696,31 +742,35 @@
+         }
+     }
+     if (outingVisible) {
+-        val line=com.programmesport.experience.outdoor.OutingRecording.line(recordingExperience,System.currentTimeMillis(),java.time.ZoneId.systemDefault())
++        val displayedRecording=recordingState.takeIf {shownOutingRecordingId!=null && shownOutingRecordingId==it.metadata?.id}
++        val line=displayedRecording?.let {com.programmesport.experience.outdoor.OutingRecording.line(recordingExperience,System.currentTimeMillis(),java.time.ZoneId.systemDefault())}
+         val scene = remember(outdoorInputs, profileCalc.value,recordingState.metadata,line,recordingExperience.measuredM) {
+-            outdoorRecordedScene(outdoorInputs,profileCalc.value,recordingState.metadata,line,recordingExperience.measuredM)
+-        }
++            outdoorRecordedScene(outdoorInputs,profileCalc.value,displayedRecording?.metadata,line,displayedRecording?.let {recordingExperience.measuredM})
++        }
++        fun sourceCurrent()=screenOwner.get() && vm.routePlannerPrivateDraft.current===privateDraft &&
++            if(displayedRecording!=null)presentedOutingTarget?.let {recordingRuntime.matchesCommandTarget(it)}==true
++            else recordingRuntime.state.value.phase !in setOf(OutdoorRecordingPhase.RECORDING,OutdoorRecordingPhase.PAUSED,OutdoorRecordingPhase.INTERRUPTED) && controller.state.value.selected==presentedOutingRoute
+         OutdoorOuting2027(scene,
+-            onStop = { showingOuting = false; trackingRoute = false; plannerOpen=false; location.stop() },
+-            onShowRoute = { showingOuting = false },
++            onStop = { if(sourceCurrent()) {showingOuting=false;trackingRoute=false;plannerOpen=false;location.stop()} },
++            onShowRoute = { if(sourceCurrent())showingOuting=false },
+             confidence = outdoorReadings.value?.second,
+             terrain = terrain,
+-            recording=line,recordingId=recordingState.metadata?.id,onCommand=outingCommand,
+-            onDeleteRecording={recordingState.metadata?.id?.let {id->discardSequence++;discardRecordingRequest=id to discardSequence}},
++            recording=line,recordingId=displayedRecording?.metadata?.id,onCommand=outingCommand,
++            onDeleteRecording={if(sourceCurrent())displayedRecording?.metadata?.id?.let {id->discardSequence++;discardRecordingRequest=id to discardSequence}},
+             hasPlannedRoute=state.selected!=null && (line==null || recordingState.metadata?.routeId==state.selected?.id),
+-            onRecord={showingOuting=false;plannerOpen=true;outdoorSheet=OutdoorSheet.FULL;startRecordingRequest++},
+-            recordingControls = if(recordingOpen) ({
++            onRecord={if(sourceCurrent()) {showingOuting=false;plannerOpen=true;outdoorSheet=OutdoorSheet.FULL;startRecordingRequest++}},
++            recordingControls = if(displayedRecording!=null) ({
+                 recordingOpenError?.let { Text(it,Modifier.testTag("recording-command-error"),color=MaterialTheme.colorScheme.error) }
+                 OutdoorProgramPace2027(plan,recordingRuntime,snapshot.goals,programSessionId)
+                 OutdoorRecordingPanel(recordingRuntime,state.selected,{markPrivateViewport();location.stop()},onOpenActivity,
+                     guidanceVibration=snapshot.settings.guidanceVibration,onGuidanceVibration={ on -> vm.run { vm.repo.updateGuidanceSettings(vibration=on) } },
+                     guidanceHost={ guidance, route, kind, fix -> OutdoorGuidanceControls2027(guidance,route,kind,fix,vm,snapshot.settings,recordingState.phase==OutdoorRecordingPhase.PAUSED,
+-                        onShowMap={trackingRoute=true;showingOuting=true;markPrivateViewport()}) },
++                        onShowMap={if(openOuting()) {trackingRoute=true;markPrivateViewport()}}) },
+                     onOpenMeasuredTrace=openMeasured,compactOuting=true,
+                     discardRequest=discardRecordingRequest,onDiscardRequestConsumed={discardRecordingRequest=null},
+                     canStart={vm.routePlannerPrivateDraft.current===privateDraft && privateDraft.assistantTransferIssue.value==null &&
+                         vm.routePlannerPrivateDraft.pendingAssistantRequest==null && controller.state.value.selected==state.selected},
+-                    deleteScope=vm.viewModelScope,onClose={if(screenOwner.get()) {showingOuting=false;trackingRoute=false;plannerOpen=false;location.stop()}})
++                    deleteScope=vm.viewModelScope,onClose={closeDeletedOuting()})
+             }) else null,
+             map = { m ->
+                 val guidance = recordingRuntime.guidance
+@@ -859,17 +909,24 @@
+                     onPrivateLocation={markPrivateViewport();location.stop()},onOpenActivity=onOpenActivity,
+                     guidanceVibration=snapshot.settings.guidanceVibration,onGuidanceVibration={ on -> vm.run { vm.repo.updateGuidanceSettings(vibration=on) } },
+                     guidanceHost={ guidance, route, kind, fix -> OutdoorGuidanceControls2027(guidance,route,kind,fix,vm,snapshot.settings,recordingState.phase==OutdoorRecordingPhase.PAUSED,
+-                        onShowMap={trackingRoute=true;showingOuting=true;markPrivateViewport()}) },
++                        onShowMap={if(openOuting()) {trackingRoute=true;markPrivateViewport()}}) },
+                     onOpenMeasuredTrace=openMeasured,
+                     following=trackingRoute,showEntry=false,showDetails=details,
+                     startRequest=startRecordingRequest,onStartRequestConsumed={startRecordingRequest=0L},canStart={vm.routePlannerPrivateDraft.current===privateDraft && privateDraft.assistantTransferIssue.value==null &&
+                         vm.routePlannerPrivateDraft.pendingAssistantRequest==null && controller.state.value.selected==state.selected},
+-                    deleteScope=vm.viewModelScope,onClose={if(screenOwner.get()) {showingOuting=false;trackingRoute=false;plannerOpen=false;location.stop()}},
+-                    onRecordStarted={showingOuting=true;trackingRoute=recordingRuntime.state.value.metadata?.routeId?.let {it==state.selected?.id}==true},
+-                    onReturnToOuting={showingOuting=true},
++                    deleteScope=vm.viewModelScope,onClose={closeDeletedOuting()},
++                    onRecordStarted={
++                        val started=recordingRuntime.state.value
++                        recordingRuntime.commandTarget(started.metadata?.id)?.let {target ->
++                            if(openOuting(target))trackingRoute=started.metadata?.routeId?.let {it==presentedOutingRoute?.id}==true
++                        }
++                    },
++                    onReturnToOuting={recordingRuntime.commandTarget(recordingRuntime.state.value.metadata?.id)?.let {openOuting(it)}},
+                     onFollowOnly={
+-                        trackingRoute=true;showingOuting=true;markPrivateViewport()
+-                        if(!location.requested && recordingState.phase!=OutdoorRecordingPhase.RECORDING) location.activate()
++                        if(openOuting(preview=true)) {
++                            markPrivateViewport()
++                            if(!location.requested)location.activate()
++                        }
+                     })
+         }
+         @Composable fun SimplePlannerBody() {
+@@ -1654,10 +1711,10 @@
+                 bearing=mapControls.bearing, onResetNorth={mapControls.resetNorth()},
+                 onZoomIn={mapControls.zoomIn()}, onZoomOut={mapControls.zoomOut()},
+                 tracking=mapControls.following,
+-                onPrimary={mapState.clear();if(usableSelection!=null || outingActive || trackingRoute) enterOuting() else {plannerOpen=true}},
+-                primaryFr=if(pickOnMap) null else if(usableSelection!=null || outingActive || trackingRoute) startEntry.labelFr else "Tracer un parcours",
+-                secondaryFr=if(pickOnMap) null else if(usableSelection!=null || outingActive || trackingRoute) "Tracer un parcours" else startEntry.labelFr,
+-                onSecondary={mapState.clear();if(usableSelection!=null || outingActive || trackingRoute) {plannerOpen=true} else enterOuting()},
++                onPrimary={mapState.clear();if(retainedRecap || usableSelection!=null || outingActive || trackingRoute) enterOuting() else {plannerOpen=true}},
++                primaryFr=if(pickOnMap) null else if(retainedRecap || usableSelection!=null || outingActive || trackingRoute) mapEntryLabel else "Tracer un parcours",
++                secondaryFr=if(pickOnMap) null else if(retainedRecap || usableSelection!=null || outingActive || trackingRoute) "Tracer un parcours" else startEntry.labelFr,
++                onSecondary={mapState.clear();if(retainedRecap || usableSelection!=null || outingActive || trackingRoute) {plannerOpen=true} else enterOuting()},
+                 notice=when {
+                     pickOnMap -> ({
+                         OutdoorNotice2027("Touche la carte pour placer le point", "Annuler", {pickOnMap=false;pendingIndex=-1;searchingStop=null;editingStopId=null;searchingVenue=false;placeLookup=false;query="";plannerOpen=true})
+--- /dev/null
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorOutingNavigation.kt
+@@ -0,0 +1,13 @@
++package com.programmesport.adaptive
++
++/** Read-only navigation IDs and phase facts. Never permission to send a recording command. */
++internal object OutdoorOutingNavigation {
++    fun visible(showing:Boolean,targetRecordingId:String?,targetRouteId:String?,recordingId:String?,routeId:String?,
++        recordingOpen:Boolean,recordingActive:Boolean,trackingRoute:Boolean):Boolean = showing &&
++        if(targetRecordingId!=null)recordingOpen && targetRecordingId==recordingId
++        else !recordingActive && trackingRoute && targetRouteId!=null && targetRouteId==routeId
++    fun measuredId(recordingId:String?,active:Boolean,finished:Boolean,showingRecap:Boolean):String? =
++        recordingId?.takeIf {active || finished && showingRecap}
++    fun completed(previousId:String?,previousActive:Boolean,currentId:String?,finished:Boolean):String? =
++        currentId?.takeIf {previousActive && previousId==it && finished}
++}
+--- /dev/null
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorOutingNavigationTest.kt
+@@ -0,0 +1,33 @@
++package com.programmesport.adaptive
++
++import org.junit.Assert.*
++import org.junit.Test
++
++/** Only read-only navigation/source predicates. No command, permission or measurement is restored. */
++class OutdoorOutingNavigationTest {
++    @Test fun confirmedFinishedSourceKeepsItsMeasuredTraceForItsActualReport() {
++        assertEquals("recording-a",OutdoorOutingNavigation.measuredId("recording-a",false,true,true))
++        assertEquals("recording-a",OutdoorOutingNavigation.measuredId("recording-a",true,false,false))
++        assertNull(OutdoorOutingNavigation.measuredId("recording-a",false,true,false))
++        assertNull(OutdoorOutingNavigation.measuredId(null,false,true,true))
++    }
++    @Test fun sameSourceFinishOpensItsReportButAnotherRecordingCannotReuseThatTransition() {
++        assertEquals("recording-a",OutdoorOutingNavigation.completed("recording-a",true,"recording-a",true))
++        assertNull(OutdoorOutingNavigation.completed("recording-a",true,"recording-b",true))
++        assertNull(OutdoorOutingNavigation.completed("recording-a",false,"recording-a",true))
++        assertNull(OutdoorOutingNavigation.completed(null,true,"recording-a",true))
++    }
++    @Test fun restoredReportWaitsForItsOwnMetadataWithoutRetargetingANewerOuting() {
++        fun visible(current:String?,open:Boolean)=OutdoorOutingNavigation.visible(true,"recording-a","route-a",current,"route-a",open,false,false)
++        assertFalse(visible(null,false))
++        assertTrue(visible("recording-a",true))
++        assertFalse(visible("recording-b",true))
++        assertFalse(visible("recording-a",false))
++    }
++    @Test fun routeOnlyFollowNeverBecomesTheReportOrCommandsOfANewRecording() {
++        assertTrue(OutdoorOutingNavigation.visible(true,null,"route-a",null,"route-a",false,false,true))
++        assertFalse(OutdoorOutingNavigation.visible(true,null,"route-a","new-recording","route-a",true,true,true))
++        assertFalse(OutdoorOutingNavigation.visible(true,null,"route-a",null,"different-route",false,false,true))
++        assertFalse(OutdoorOutingNavigation.visible(false,null,"route-a",null,"route-a",false,false,true))
++    }
++}
+--- /dev/null
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorStopRecapJourneyTest.kt
+@@ -0,0 +1,120 @@
++package com.programmesport.adaptive
++
++import android.Manifest
++import android.content.Intent
++import android.location.Location
++import android.location.LocationManager
++import android.os.Looper
++import android.os.SystemClock
++import androidx.compose.material3.MaterialTheme
++import androidx.compose.ui.test.*
++import androidx.compose.ui.test.junit4.StateRestorationTester
++import androidx.compose.ui.test.junit4.v2.createComposeRule
++import androidx.test.core.app.ApplicationProvider
++import com.programmesport.*
++import kotlinx.coroutines.runBlocking
++import org.junit.Assert.*
++import org.junit.Rule
++import org.junit.Test
++import org.junit.runner.RunWith
++import org.robolectric.Robolectric
++import org.robolectric.RobolectricTestRunner
++import org.robolectric.Shadows.shadowOf
++import org.robolectric.annotation.Config
++import java.time.Duration
++
++/** Real screen/service commands with a synthetic Android provider; no native/GPU claim. */
++@RunWith(RobolectricTestRunner::class)
++@Config(sdk=[34],qualifiers="fr-rFR-w411dp-h1400dp",application=RecordingTestApplication::class)
++class OutdoorStopRecapJourneyTest {
++    @get:Rule val compose=createComposeRule()
++    private val app:RecordingTestApplication get()=ApplicationProvider.getApplicationContext()
++    private fun waitFor(condition:()->Boolean)=compose.waitUntil(10_000) {shadowOf(Looper.getMainLooper()).idle();condition()}
++
++
++    @Test fun stopConfirmedOutsideTheMapOpensTheExactMeasuredReportAndRestoresIt() {
++        shadowOf(app).grantPermissions(Manifest.permission.ACCESS_FINE_LOCATION,Manifest.permission.ACCESS_COARSE_LOCATION,Manifest.permission.POST_NOTIFICATIONS)
++        val gps=shadowOf(app.getSystemService(LocationManager::class.java))
++        gps.setLocationEnabled(true);gps.setProviderEnabled(LocationManager.GPS_PROVIDER,true)
++        val service=Robolectric.buildService(OutdoorRecordingService::class.java).create()
++        try {
++            service.get().onStartCommand(Intent(app,OutdoorRecordingService::class.java).setAction(OutdoorRecordingService.START)
++                .putExtra(OutdoorRecordingService.COMMAND_TICKET,app.outdoorRecording.commandTicket())
++                .putExtra("consent",true).putExtra("kind","WALK").putExtra("title","Source GPS exacte").putExtra("plannedM",15000.0),0,1)
++            waitFor {gps.getLocationUpdateListeners(LocationManager.GPS_PROVIDER).isNotEmpty()}
++            fun emit(lat:Double)=gps.simulateLocation(LocationManager.GPS_PROVIDER,Location("gps").apply {
++                latitude=lat;longitude=6.0;accuracy=4f;time=app.recordingNow().toEpochMilli();elapsedRealtimeNanos=SystemClock.elapsedRealtimeNanos()
++            })
++            emit(45.0);waitFor {app.outdoorRecording.state.value.samples==1}
++            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(10))
++            emit(45.0001);waitFor {app.outdoorRecording.state.value.samples==2}
++            val id=app.outdoorRecording.state.value.metadata!!.id
++            val vm=AppModel(app);val snapshot=runBlocking {Snapshot(vm.repo.current(),true)}
++            val restore=StateRestorationTester(compose)
++            var consulted:String?=null
++            restore.setContent {MaterialTheme {RoutePlannerScreen(vm,snapshot,null,"Retour",{},onConsultTrace={consulted=it})}}
++            openOutdoorPlannerForTest(compose)
++            compose.onNodeWithTag("outing").assertDoesNotExist()
++            compose.onNodeWithTag("recording-stop").performScrollTo().performClick()
++            assertEquals(OutdoorRecordingPhase.RECORDING,app.outdoorRecording.state.value.phase)
++            assertNull(shadowOf(app).nextStartedService)
++            compose.onNodeWithTag("recording-confirm").performClick()
++            val stop=requireNotNull(shadowOf(app).nextStartedService)
++            assertEquals(OutdoorRecordingService.STOP,stop.action)
++            assertEquals(id,stop.getStringExtra(OutdoorRecordingService.COMMAND_RECORDING_ID))
++            service.get().onStartCommand(stop,0,2)
++            waitFor {app.outdoorRecording.state.value.phase==OutdoorRecordingPhase.FINISHED}
++            compose.onNodeWithTag("outing").assertExists()
++            compose.onNodeWithTag("recording-after").assertExists()
++            val report=app.outdoorRecording.state.value.report!!
++            assertTrue(report.distanceM in 10.0..13.0)
++            restore.emulateSavedInstanceStateRestore()
++            compose.onNodeWithTag("outing").assertExists()
++            compose.onNodeWithTag("recording-after").assertExists()
++            compose.onNodeWithTag("outing-stop").performScrollTo().performClick()
++            compose.onNodeWithTag("outing").assertDoesNotExist()
++            compose.onNodeWithTag("outdoor-primary").assertTextContains("Voir le bilan").performClick()
++            compose.onNodeWithTag("recording-after").assertExists()
++            assertTrue(gps.getLocationUpdateListeners(LocationManager.GPS_PROVIDER).isEmpty())
++            compose.onNodeWithTag("recording-open-measured").performScrollTo().performClick()
++            compose.runOnIdle {assertEquals(id,consulted)}
++            assertEquals(id,app.outdoorRecording.state.value.metadata!!.id)
++            assertEquals(report.distanceM,app.outdoorRecording.state.value.report!!.distanceM,0.0)
++            assertEquals(2,app.outdoorRecording.state.value.samples)
++        } finally {service.destroy()}
++    }
++
++    @Test fun restoredReportCannotTurnIntoAnotherOutingAndOldNotificationCannotReopenIt() {
++        runBlocking {app.outdoorRecording.start(com.programmesport.outing.OutdoorKind.WALK,"Ancienne",null,null,true,true);app.outdoorRecording.finish()}
++        val old=app.outdoorRecording.state.value.metadata!!.id
++        val vm=AppModel(app);val snapshot=runBlocking {Snapshot(vm.repo.current(),true)}
++        val restore=StateRestorationTester(compose)
++        restore.setContent {MaterialTheme {RoutePlannerScreen(vm,snapshot,null,"Retour",{},openRecordingId=old,openRecordingRequest=1)}}
++        compose.onNodeWithTag("outing").assertExists()
++        runBlocking {app.outdoorRecording.start(com.programmesport.outing.OutdoorKind.WALK,"Nouvelle",null,null,true,true)}
++        val fresh=app.outdoorRecording.state.value.metadata!!.id
++        compose.waitForIdle()
++        compose.onNodeWithTag("outing").assertDoesNotExist()
++        restore.emulateSavedInstanceStateRestore()
++        compose.onNodeWithTag("outing").assertDoesNotExist()
++        assertEquals(fresh,app.outdoorRecording.state.value.metadata!!.id)
++        assertEquals(OutdoorRecordingPhase.RECORDING,app.outdoorRecording.state.value.phase)
++        assertNull(shadowOf(app).nextStartedService)
++    }
++
++    @Test fun rotationRestoresNavigationButNeverAStopConfirmation() {
++        runBlocking {app.outdoorRecording.start(com.programmesport.outing.OutdoorKind.WALK,"À confirmer",null,null,true,true)}
++        val id=app.outdoorRecording.state.value.metadata!!.id
++        val vm=AppModel(app);val snapshot=runBlocking {Snapshot(vm.repo.current(),true)}
++        val restore=StateRestorationTester(compose)
++        restore.setContent {MaterialTheme {RoutePlannerScreen(vm,snapshot,null,"Retour",{},openRecordingId=id)}}
++        compose.onNodeWithTag("recording-stop").performScrollTo().performClick()
++        compose.onNodeWithTag("recording-confirm").assertExists()
++        restore.emulateSavedInstanceStateRestore()
++        compose.onNodeWithTag("outing").assertExists()
++        compose.onNodeWithTag("recording-confirm").assertDoesNotExist()
++        assertEquals(OutdoorRecordingPhase.RECORDING,app.outdoorRecording.state.value.phase)
++        assertEquals(id,app.outdoorRecording.state.value.metadata!!.id)
++        assertNull(shadowOf(app).nextStartedService)
++    }
++}

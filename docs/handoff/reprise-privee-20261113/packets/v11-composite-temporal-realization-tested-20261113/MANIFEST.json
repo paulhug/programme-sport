@@ -1,0 +1,5 @@
+{
+  "engine-core/src/main/kotlin/com/programmesport/Engine.kt": "9166f02ce2225734b429bc336fb13552aa4295ddeff58d7ca8d79e19c7ef253e",
+  "engine-core/src/main/kotlin/com/programmesport/CoachRecovery.kt": "9d8b0745a00479e3399f214952e2565f9657acfa0cb05833f93117d061d46031",
+  "engine-core/src/test/kotlin/com/programmesport/chemin/c5/CompositeTemporalRealizationJourneyTest.kt": "862dda6302047be5beb0229042394c1a9eb75759587b83171bfe1c7f8c14b5db"
+}

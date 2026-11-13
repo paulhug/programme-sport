@@ -1,0 +1,8 @@
+{
+  "experience-2027/src/main/kotlin/com/programmesport/experience/training/TrainingReport.kt": "bbc929b9a7f2c0a562d9703564030613bf6f7f26fb09ee2cfc15b2ad942f6043",
+  "experience-2027/src/test/kotlin/com/programmesport/experience/training/GuidedEmptyCompletionTest.kt": "ce1f51b0aba929c58b4870f6036397ebeefb9cd9b04a206265cbc09954a0162e",
+  "experience-2027/src/test/kotlin/com/programmesport/experience/training/TrainingEngineTest.kt": "2a1bc042922b98d14fe2e70142d0c6cff2314dd88c07864e516a82fb73224183",
+  "app-ui/src/main/kotlin/com/programmesport/adaptive/Training2027Host.kt": "d5dcff9eb80ae8047050dc99359ace7db243076cbf41c13692aceb1be795b945",
+  "app-ui/src/main/kotlin/com/programmesport/adaptive/TrainingPages2027.kt": "190316133cea99adb30a4035a1d82c72bd584aef20e38d7e33ae9da5f35093a6",
+  "app-ui/src/test/kotlin/com/programmesport/adaptive/GuidedEmptyCompletionJourneyTest.kt": "e1e6c1cf13c3e8e953fc2722c2fcf25856a53e10ee7ddad7dce56525f94ffda3"
+}

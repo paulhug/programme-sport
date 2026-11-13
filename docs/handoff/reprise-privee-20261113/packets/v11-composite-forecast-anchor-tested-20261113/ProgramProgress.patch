@@ -1,0 +1,56 @@
+--- /tmp/v11-ui-g-pure-validation-20261113/engine-core/src/main/kotlin/com/programmesport/programme/ProgramProgress.kt	2026-11-13 10:00:25.826752029 +0000
++++ /tmp/v11-composite-forecast-anchor-tested-20261113/engine-core/src/main/kotlin/com/programmesport/programme/ProgramProgress.kt	2026-11-13 12:08:02.415492991 +0000
+@@ -154,6 +154,7 @@
+         val base = listOf("Les niveaux déclarés restent distincts des mesures et ne servent pas à extrapoler.",
+             "La tendance compare uniquement la même convention de mesure ; elle ne prouve pas la cause d'un changement.",
+             "La tendance utilise les jours comparables des 12 dernières semaines ; les points plus anciens restent dans l'historique.",
++            "La tendance et l’estimation utilisent le même repère retenu pour chaque jour ; les autres séries restent dans l’historique.",
+             "Les jours et les prévisions sont calculés dans ${zone.id} ; chaque point conserve le fuseau de sa source.")
+         fun result(trend: String, forecast: String, notes: List<String> = emptyList(),
+             review: Boolean = false, reviewReason: String? = null) =
+@@ -182,9 +183,12 @@
+             }
+             .sortedBy { it.at }
+         if(comparable.size < 3) return result("${comparable.size} repères comparables ; il en faut au moins 3.",noForecast)
+-        val span = ChronoUnit.DAYS.between(day(comparable.first().at),day(latest.at))
++        // Slopes use one retained source per day. Use that same real point for
++        // the terminal value/date; a later lower set must not replace only half the series.
++        val anchor = comparable.last()
++        val span = ChronoUnit.DAYS.between(day(comparable.first().at),day(anchor.at))
+         if(span < 14) return result("Les repères couvrent $span jours ; observe au moins 14 jours.",noForecast)
+-        if(ChronoUnit.DAYS.between(day(latest.at),today) > 28)
++        if(ChronoUnit.DAYS.between(day(anchor.at),today) > 28)
+             return result("Le dernier repère comparable date de plus de 28 jours.",noForecast)
+         val direction = if(lower) -1 else 1
+         val slopes = comparable.zipWithNext().mapNotNull { (a,b) ->
+@@ -192,18 +196,18 @@
+             if(days <= 0) null else (b.value-a.value) / days * direction
+         }
+         val desired = goal.targets.lastOrNull()?.takeIf { it.isFinite() && it>0 }
+-        val reviewUseful = desired?.let { (it-latest.value)*direction>0 } == true
++        val reviewUseful = desired?.let { (it-anchor.value)*direction>0 } == true
+         if(slopes.any { it <= 0 }) return result("La progression est irrégulière ou stable.",noForecast,
+             listOf("Une date demanderait une progression régulière sur des repères comparables."),
+             review = reviewUseful, reviewReason = if(reviewUseful) "Au moins trois repères comparables sur $span jours montrent une progression stable ou irrégulière. Une revue de la semaine peut ajuster le programme depuis ces faits." else null)
+-        val net = (latest.value - comparable.first().value) * direction
++        val net = (anchor.value - comparable.first().value) * direction
+         val perWeek = net / span * 7
+         val trend = "Tendance observée : ${number(perWeek)} $unit par semaine ${if(lower) "en moins" else "en plus"} sur $span jours."
+         if (goal.kind == ProgramSheet.Kind.BODY_WEIGHT && perWeek > 1.0)
+             return result(trend,noForecast,listOf("La variation de poids observée dépasse 1 kg par semaine : elle n'est pas prolongée pour annoncer une date d'atteinte."))
+         val target = goal.targets.lastOrNull()?.takeIf { it.isFinite() && it > 0 }
+             ?: return result(trend,noForecast)
+-        val distance = (target - latest.value) * direction
++        val distance = (target - anchor.value) * direction
+         if(distance <= 0) return result(trend,"Cible atteinte selon le dernier repère comparable ; à confirmer en séance.")
+         val slow = slopes.minOrNull()!!; val fast = slopes.maxOrNull()!!
+         val firstDays = ceil(distance / fast * 0.8).toLong().coerceAtLeast(1)
+@@ -211,7 +215,7 @@
+         if(lastDays > minOf(180L,span * 2)) return result(trend,noForecast,
+             listOf("L'extrapolation dépasserait deux fois la durée observée ou 180 jours."))
+         val fmt = DateTimeFormatter.ofPattern("dd/MM/yyyy")
+-        val from = day(latest.at).plusDays(firstDays); val until = day(latest.at).plusDays(lastDays)
++        val from = day(anchor.at).plusDays(firstDays); val until = day(anchor.at).plusDays(lastDays)
+         if(until < today) return result(trend,noForecast,listOf("Actualise ton repère pour reprendre une estimation."))
+         return result(trend,"Estimation conditionnelle : entre le ${maxOf(from,today).format(fmt)} et le ${until.format(fmt)}.",
+             listOf("Prolongement arithmétique de la tendance observée, avec une marge de 20 % ; aucune garantie d'atteinte.",

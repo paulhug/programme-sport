@@ -1,0 +1,6 @@
+check_compose_imports : symboles utilises sans import
+
+  app-ui/src/main/kotlin/com/programmesport/adaptive/SessionChangeSheet.kt:65  'rememberUpdatedState' utilise sans import
+      import attendu : androidx.compose.runtime.rememberUpdatedState
+
+1 signalement(s).

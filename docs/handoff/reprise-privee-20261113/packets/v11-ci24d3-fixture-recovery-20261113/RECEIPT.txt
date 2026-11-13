@@ -1,0 +1,17 @@
+QA compilation recovery: exact HEAD24d3 — READY FOR ROOT BUILD
+Base:24d3c0a50aecb0538aaee83e4cad1d88dc137e26
+Source:/tmp/v11-ci-grouped-20261113-1030/full ; source.txt verified.
+Compiler evidence:/tmp/v11-ci24d3-compile-errors.log (run43410405580).
+
+8 TEST SOURCES ONLY, 21 changed diff lines. Working H and immutable grouped snapshots untouched. No production change, fake SDK, SDK platform/Gradle config/permissions/keys/CI modification.
+
+Causal fixes:
+HealthImportDateReadingTest: fully qualify healtharchive.Provenance and supply required synthetic sdkVersion (avoid UI Provenance overload).
+AmbitionAtelierReturnContinuityTest and CoachSessionReturnJourneyTest: supply mandatory instruction/purpose as empty strings, leave dose/timing unchanged.
+CoachAnalysisSelectionJourneyTest, PlannedActivityRealizationFormJourneyTest, PlanningSelectionContinuityTest: supply mandatory sources=emptyList(), invent no producer and leave all measurement/prescription values unchanged.
+TrainingRecapReadJourneyTest: use actual public SemanticsActions.CustomActions key, remove unused wrong namespace import; same accessibility callback selected.
+AssistantActionQueueSameGoalJourneyTest: ActionDraft.goal stays internal. Fixture-only declaredField("goal") read cast Goal? retains exact assertEquals(afterDeadline, complete canonical Goal), not reduced to ID/target; Root explicitly approved reflection. No production API exposure or private mutation.
+
+Verification: all8 source delimiters OK; all original assertion/fail lines identical (only .goal operand normalized to exact fixture sourceGoal read); @Test counts and @Config annotations byte-identical. Original bytes preserved under before/; hashes/source-selection.json/one8filepatch provided. This is lexical/source review only. NO compilation/SDK execution launched; Root is qualifying official SDK provenance/buildout and must confirm any local launch authorization. No PASS claim.
+
+Samsung WIP remains separately captured /tmp/v11-samsung-preview-owner-wip-20261113, excluded from this recovery.

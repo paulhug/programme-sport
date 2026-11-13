@@ -1,0 +1,4 @@
+5f6b4b42db76905ae3393d473088391d657f470cb8f84b8197b817fbb341daa8  app-ui/src/main/kotlin/com/programmesport/adaptive/Forms.kt
+7961d50b97452452672c50a9443ab34fc86ebd7cf6c93734754aebbcc4d52e0e  app-ui/src/main/kotlin/com/programmesport/adaptive/JournalFormContinuity.kt
+fd510d93d0cd145d22f8cb7b45794a434e21dec708977b076d3ab5be4bd87984  app-ui/src/test/kotlin/com/programmesport/adaptive/PlannedActivityRealizationFormJourneyTest.kt
+780440619f947b82b2788cdad60dd0727e0ec4389d1588f43b11796dbdd9e9ac  app-ui/src/test/kotlin/com/programmesport/adaptive/FormCurrentDraftExitJourneyTest.kt

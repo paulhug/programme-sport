@@ -1,0 +1,16 @@
+check_compose_imports : symboles utilises sans import
+
+  app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantScreen.kt:364  'Dispatchers' utilise sans import
+      import attendu : kotlinx.coroutines.Dispatchers
+  app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantScreen.kt:364  'withContext' utilise sans import
+      import attendu : kotlinx.coroutines.withContext
+  app-ui/src/main/kotlin/com/programmesport/adaptive/HealthFactsReading.kt:176  'ScreenFailures' utilise sans import
+      import attendu : com.programmesport.ScreenFailures
+  app-ui/src/main/kotlin/com/programmesport/adaptive/HealthFactsTool.kt:78  'ScreenFailures' utilise sans import
+      import attendu : com.programmesport.ScreenFailures
+  app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt:1360  'LocalContext' utilise sans import
+      import attendu : androidx.compose.ui.platform.LocalContext
+  app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingAccess2027.kt:50  'HumanDuration' utilise sans import
+      import attendu : com.programmesport.HumanDuration
+
+6 signalement(s).

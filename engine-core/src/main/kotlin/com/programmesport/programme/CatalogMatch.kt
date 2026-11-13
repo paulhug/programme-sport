@@ -37,14 +37,17 @@ object CatalogMatch {
 
     fun find(clause: String, catalog: List<Exercise>): Exercise? {
         val folded = " " + fold(clause).replace(Regex("[^a-z0-9]+"), " ") + " "
-        SYNONYMS.entries.firstOrNull { (word, _) -> " $word " in folded || " ${word}s " in folded }?.let { (_, id) ->
-            catalog.firstOrNull { it.id == id }?.let { return it } }
+        val synonym = SYNONYMS.entries.firstOrNull { (word, _) -> " $word " in folded || " ${word}s " in folded }?.let { (_, id) ->
+            catalog.firstOrNull { it.id == id } }
         val words = stems(clause)
         fun contains(key: List<String>) = key.isNotEmpty() && (0..words.size - key.size).any { i -> key.indices.all { j -> words[i + j] == key[j] } }
         // Un nom entier retrouvé (« Burpee », « Tractions ») passe devant une variante qui ne partage qu'un mot.
         fun whole(e: Exercise) = (listOf(e.fr) + e.aliases).any { n -> stems(n).let { it.isNotEmpty() && contains(it) } }
-        return catalog.mapNotNull { e -> keys(e).filter(::contains).maxOfOrNull { k -> k.sumOf { it.length } }?.let { Hit(e, it + if (whole(e)) 100 else 0) } }
+        val matched = catalog.mapNotNull { e -> keys(e).filter(::contains).maxOfOrNull { k -> k.sumOf { it.length } }?.let { Hit(e, it + if (whole(e)) 100 else 0) } }
             .sortedWith(compareByDescending<Hit> { it.keyLength }.thenBy { it.exercise.fr.length }).firstOrNull()?.exercise
+        // A complete catalogue name retains its variant and convention. Generic synonyms
+        // remain fallbacks for "gainage", "bench", etc., rather than overriding that evidence.
+        return matched?.takeIf(::whole) ?: synonym ?: matched
     }
 
     /** Nom court lisible : les deux premiers mots significatifs du nom français (« Développé couché »). */

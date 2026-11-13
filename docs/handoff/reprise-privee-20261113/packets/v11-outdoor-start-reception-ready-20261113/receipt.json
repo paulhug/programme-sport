@@ -1,0 +1,29 @@
+{
+  "cause": "Panel set awaitingStart before Service.command. Legacy Unit command records runtime.failure for permission/service refusal and returns; Panel then reset pending true, leaving awaitingStart alive through errors/timeouts. Next unrelated RECORDING with ID!=baseline could falsely trigger onRecordStarted and attach confirmedOpponent from old request, including StateFlow failure/success conflation.",
+  "uiFix": "RAM OutdoorStartReception requires actual Runtime receipt (requestId,ticket,recordingId) with exact current view phase. Dispatch bool only sets pending. Refusal/catch/message/independent timeout/dispose retires request and opponent preparation. No ID-difference ack.",
+  "rootPatch": "Review/apply root-start-reception.patch ONLY, never overwrite reserved files from .review copies. Old command/attachService/startFromService signatures retained as delegates; new overloads additive. prepareStartRequest binds exact current RAM view + existing reset ticket. Intent carries only ephemeral request ID. Service checks current request before foreground/actor and IO attach; Runtime checks again inside mutex and emits receipt only after accepted canonical start. Direct new start clears old pending/receipt, expired request cannot create/attach to a later outing; reset clears RAM. Existing storage/permissions/sticky policy unchanged.",
+  "files": [
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingPanel.kt",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorStartReception.kt",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorStartReceptionTest.kt"
+  ],
+  "tests": {
+    "authored": 4,
+    "executed": false,
+    "reason": "SDK tests only written; no local Android/Gradle/JVM. Await Root integration and qualification.",
+    "cases": [
+      "permission-refused dispatch A then direct unrelated B, failure state conflated, A cannot ack B",
+      "actual Runtime startFromService accepted yields one exact receipt; no first GPS and zero programme time/distance",
+      "timeout/cancel/dispose retires requests; superseded/duplicate START cannot attach/create a second outing",
+      "disposed UI cannot ack committed receipt; old intent cannot wake/replace newer recorder via actual Service"
+    ]
+  },
+  "preserved": [
+    "H4 programme-host/qualitative/GPX/camera/marker",
+    "I history source receipt and delete question identity",
+    "no new activity/session credit before existing confirmation",
+    "no START_NOT_STICKY value or permission/schema/backup changes"
+  ],
+  "dependencies": "Root review/application of Service+Runtime patch required before compilation; this agent did not mutate those source files. I inspectIfCurrent patch remains independent Root dependency.",
+  "deviceEvidence": false
+}

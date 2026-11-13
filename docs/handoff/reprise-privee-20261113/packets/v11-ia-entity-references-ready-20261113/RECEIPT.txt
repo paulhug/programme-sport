@@ -1,0 +1,7 @@
+Entity reference admission: seven exact production/test deltas.
+Core red: 10 tests / 5 failures, isolated old scalar selectors extracted from acquired G app sources, adapted only at their API parameters. before/ contains the exact original app sources and the labelled validation-only adapter. This is NOT a real Runner/Room execution claim.
+Core green: 504/504 PASS, 18.707s (10 new +494 acquired). Helper and test compiled -Werror; Java21/Kotlin2.4.20, each sequential compiler/JUnit -Xmx1g. No full-module build or Gradle.
+New helper resolves exact names/IDs and selected source; named conflicts, missing context, unknown suffixes/quotes and ambiguous homonyms clarify. Complete longer names retain identity over nested shorter titles; no first() or model-ID authority. Unqualified exact-context requests and nested composite axis selection remain available.
+Four app call-site migrations: DurableRequests.goal, StructuredActions.chosenGoal, IntentOrchestrator goal branch, ProgramRequests.program normal selection. Programme own-receipt reference branch and Body/privacy guards remain intact. These Android call sites were statically reviewed, not compiled by this Core harness.
+SDK Room3 methods SDK34/36 WRITTEN ONLY, NOT EXECUTED: real interpretAssistant and structured spoof refusal, source A/text B and incomplete names, 2 homonyms with exact selector, actual target/programme P4 permits/receipts/Undo on the correct ID.
+No central, Catalogue952, writer, format/schema, permissions, Health import, crypto or storage change.

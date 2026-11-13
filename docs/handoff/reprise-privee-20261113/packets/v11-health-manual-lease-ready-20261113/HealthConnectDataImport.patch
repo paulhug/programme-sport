@@ -1,0 +1,42 @@
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/HealthConnectDataImport.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/HealthConnectDataImport.kt
+@@ -28,13 +28,36 @@
+  * families continue. Local storage, ownership and cancellation failures still stop the import. */
+ class HealthConnectDataImport(private val data: HealthDataStore,private val transport: HealthConnectArchiveTransport) {
+     private var archiveOwner:HealthArchiveTicketOwnership?=null
++    private var manualWriteCheck:(()->Unit)?=null
++    private var manualPauseOwner:(()->Boolean)?=null
++    internal fun manualOwned(checkActive:()->Unit,stillOwner:()->Boolean)=HealthConnectDataImport(data,transport).also {
++        it.manualWriteCheck=checkActive;it.manualPauseOwner=stillOwner
++    }
+     internal fun owned(owner:HealthArchiveTicketOwnership)=HealthConnectDataImport(data,
+         healthAutoArchiveTransport(transport) {owner.requireCurrent();true}).also {it.archiveOwner=owner}
+-    private fun <T> write(action:()->T):T {val owner=archiveOwner;return if(owner==null)action() else owner.transaction(action)}
++    private fun <T> write(action:()->T):T {
++        archiveOwner?.let {return it.transaction(action)}
++        val checkActive=manualWriteCheck ?: return action()
++        var result:T?=null
++        data.updateSetting(HealthConnectDurableImport.SETTING) {stored->
++            checkActive();result=action();checkActive()
++            check(data.setting(HealthConnectDurableImport.SETTING)==stored) {"HEALTH_MANUAL_IMPORT_RETIRED"}
++            stored
++        }
++        @Suppress("UNCHECKED_CAST")
++        return result as T
++    }
+     private fun pauseOwned(id:String,code:String?=null) {
+         val owner=archiveOwner
+-        if(owner==null)data.pause(id,code)
+-        else owner.pauseRun(id,code)
++        val manual=manualPauseOwner
++        if(owner!=null)owner.pauseRun(id,code)
++        else if(manual!=null)data.updateSetting(HealthConnectDurableImport.SETTING) {stored->
++            if(manual()) {
++                data.pause(id,code)
++                check(manual() && data.setting(HealthConnectDurableImport.SETTING)==stored) {"HEALTH_MANUAL_IMPORT_RETIRED"}
++            }
++            stored
++        } else data.pause(id,code)
+     }
+     private class FamilyFailure(val fault: HealthImportFault) : Exception()
+     private suspend fun <T> source(type: String, stage: HealthImportStage, block: suspend () -> T): T {

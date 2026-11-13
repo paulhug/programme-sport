@@ -1,0 +1,19 @@
+JUnit version 4.13.2
+.E.E
+Time: 1.684
+There were 2 failures:
+1) twoProgrammesWithTheSameRecipeAndInstantKeepDifferentIntentions(com.programmesport.PlannedSessionProgrammeAttributionTest)
+java.lang.AssertionError: Equal work is not an authority to merge two programmes. Actual: week-06887820a4031199c298df7025e5dd8f
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failEquals(Assert.java:187)
+	at org.junit.Assert.assertNotEquals(Assert.java:163)
+	at com.programmesport.PlannedSessionProgrammeAttributionTest.twoProgrammesWithTheSameRecipeAndInstantKeepDifferentIntentions(PlannedSessionProgrammeAttributionTest.kt:46)
+2) reviewingAnAlreadyAdoptedMultiProgrammeWeekAddsNoIdenticalCopies(com.programmesport.PlannedSessionProgrammeAttributionTest)
+java.lang.AssertionError: Both original programme intentions remain reserved; no extra copies
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at com.programmesport.PlannedSessionProgrammeAttributionTest.reviewingAnAlreadyAdoptedMultiProgrammeWeekAddsNoIdenticalCopies(PlannedSessionProgrammeAttributionTest.kt:53)
+
+FAILURES!!!
+Tests run: 2,  Failures: 2
+

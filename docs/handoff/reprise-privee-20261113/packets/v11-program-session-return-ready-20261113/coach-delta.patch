@@ -1,0 +1,71 @@
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/CoachScreen.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/CoachScreen.kt
+@@ -38,7 +38,6 @@
+     var withoutEquipment by rememberSaveable { mutableStateOf(false) }
+     var creating by rememberSaveable { mutableStateOf<String?>(null) }
+     var editing by rememberSaveable { mutableStateOf<String?>(null) }
+-    var expanded by rememberSaveable { mutableStateOf<String?>(null) }
+     val motion = rememberSportMotion()
+     var drafts by rememberSaveable { mutableStateOf(false) }
+     var history by rememberSaveable { mutableStateOf<String?>(null) }
+@@ -172,31 +171,9 @@
+                     if (calculation.error == null) LinearProgressIndicator(Modifier.fillMaxWidth())
+                     else Text(calculation.error!!, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
+                 }
+-                report?.sessions.orEmpty().forEachIndexed { index,item ->
+-                    CoachSessionSurface(index, "${index+1} · ${com.programmesport.SessionTitlePresentation.title(item.plan.name)}") {
+-                        Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+-                            Text("Priorité ${item.priority.label}",style=MaterialTheme.typography.titleSmall,color=Tokens.priorityColor(item.priority))
+-                            IntensityBadge(item.intensity)
+-                        }
+-                        Text("${item.stability} · environ ${HumanDuration.minutes(item.estimatedMinutes.toLong())}")
+-                        Text("Objectifs : ${item.goals.joinToString { it.name }.ifBlank { "entretien général" }}")
+-                        if(detailed || expanded=="slot-$index") Text("Qualités : ${vm.pack.qualities.filter { it.id in item.qualities }.joinToString { it.name }}")
+-                        val gear=item.plan.steps.flatMap { s -> vm.pack.exercises.find { it.id==s.exercise }?.equipment.orEmpty() }.distinct()
+-                        Text("Matériel : ${gear.joinToString { id -> input.equipment.find { it.id==id }?.name ?: id }.ifBlank { "aucun équipement requis" }}")
+-                        Secondary(if(expanded=="slot-$index") "Fermer les explications" else "Pourquoi cette séance ?") { expanded=if(expanded=="slot-$index") null else "slot-$index" }
+-                        AnimatedVisibility(expanded == "slot-$index",
+-                            enter = if (motion) fadeIn() + expandVertically() else EnterTransition.None,
+-                            exit = if (motion) fadeOut() + shrinkVertically() else ExitTransition.None) {
+-                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+-                                item.reasons.forEach { Text("• $it") }
+-                                Empty("Compatible avec les restrictions renseignées au calcul ; vérification renouvelée au démarrage.")
+-                            }
+-                        }
+-                        WideButton(if(index==0) "Voir la séance complète" else "Examiner cette séance envisagée") { preview(item.plan) }
+-                        if(index==0) Secondary(com.programmesport.experience.today.DayActions.DISMISS_PROPOSAL_FR) { vm.deferCoach(item.plan) }
+-                        else Secondary("Préférer cette séance en prochain") { vm.coachPreference(plan=item.plan.id) }
+-                    }
+-                }
++                CoachSessionChoices2027(report?.sessions.orEmpty(), vm.pack, input, detailed, motion,
++                    available = report != null, preview = preview, defer = vm::deferCoach,
++                    prefer = { vm.coachPreference(plan = it.id) })
+                 if(detailed) report?.periodization?.takeIf {it.isNotEmpty()}?.let { rows ->
+                     Panel("Périodisation conditionnelle") {
+                         rows.forEach {row ->
+@@ -305,7 +282,15 @@
+             }
+             "analysis" -> {
+                 if(state.goals.isEmpty()) Empty("Crée un objectif pour retrouver ici ses repères, sa tendance et sa projection.")
+-                val goal=state.goals.find {it.id==selectedAnalysis} ?: state.goals.sortedWith(compareByDescending<Goal> {Coach.active(it)}.thenBy {it.id}).firstOrNull()
++                val goal = coachAnalysisGoal(selectedAnalysis, state.goals)
++                LaunchedEffect(goal?.id) { if (selectedAnalysis == null && goal != null) selectedAnalysis = goal.id }
++                if (selectedAnalysis != null && goal == null) {
++                    Choose("Objectif analysé", selectedAnalysis.orEmpty(),
++                        linkedMapOf(selectedAnalysis.orEmpty() to "Objectif précédent indisponible") + state.goals.associate { it.id to it.name }) { selectedAnalysis = it }
++                    Text("L’objectif sélectionné n’est plus disponible. Aucun autre objectif ne le remplace : choisis explicitement celui que tu souhaites analyser.",
++                        Modifier.testTag("coach-analysis-unavailable"))
++                    Secondary("Choisir parmi mes objectifs") { section = "goals" }
++                }
+                 goal?.let {
+                     Choose("Objectif analysé",it.id,state.goals.associate {g->g.id to g.name}) {selectedAnalysis=it}
+                     if (com.programmesport.chemin.c6.AmbitionAdoption.isAmbition(it))
+@@ -358,7 +343,7 @@
+ }
+ 
+ @Composable
+-private fun CoachSessionSurface(index: Int, title: String, content: @Composable ColumnScope.() -> Unit) {
++internal fun CoachSessionSurface(index: Int, title: String, content: @Composable ColumnScope.() -> Unit) {
+     if (index == 0) SignatureSurface(SignatureTone.WARM) {
+         Overline("PROCHAINE SÉANCE")
+         Text(title, style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold)

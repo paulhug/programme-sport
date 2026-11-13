@@ -1,0 +1,40 @@
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt
+@@ -834,6 +834,8 @@
+     var assistantInitialPrompt by navigationMemory.assistantPrompt
+     var assistantInitialContextJson by rememberSaveable { mutableStateOf<String?>(null) }
+     var assistantContextRequestId by rememberSaveable { mutableLongStateOf(0L) }
++    // Volatile source-bound Assistant→Créer transfer, never a restored permit.
++    var assistantCreationTransfer by remember { mutableStateOf<String?>(null) }
+ 
+     var assistantOriginKey by rememberSaveable { mutableStateOf<String?>(null) }
+     var assistantOriginIntent by rememberSaveable { mutableStateOf<String?>(null) }
+@@ -1530,6 +1532,11 @@
+             !ambitionOpen && ambitionGoalId == null && modal == null && trainingRecapId == null &&
+             (!weekReviewOpen || weekReviewAssistant) },
+         LocalWeekReview provides { weekReviewSource = false; weekReviewAssistant = false; weekReviewOpen = true }) {
++    assistantCreationTransfer?.let { transfer ->
++        AssistantCreationTransferHost(vm, transfer, { assistantContextRequestId },
++            currentToken = { assistantCreationTransfer?.takeIf { ambitionOpen && !assistantOpen && !routeOpen && !coachOpen && trainingRecapId == null && modal == null && detailId == null } },
++            dismiss = { if (assistantCreationTransfer == transfer) assistantCreationTransfer = null })
++    }
+     val weekSourceOverlay = detailId != null || trainingRecapId != null || modal != null || coachOpen || testsOpen || routeOpen
+     if (weekReviewOpen && !(weekReviewAssistant && assistantOpen) && !(weekReviewSource && weekSourceOverlay)) WeekReview2027(vm, state, { weekReviewOpen = false },
+         section = weekReviewSection, onSection = { weekReviewSection = it },
+@@ -1949,7 +1956,15 @@
+                             "pain" -> navigationState.pain.firstOrNull { it.id==destination.id }?.let { pain=it;modal="pain" }
+                                 ?: run { vm.message.value="Cette déclaration a été supprimée ou n’est plus disponible." }
+                             // V1.1 : « Préparer ce programme » ouvre l'atelier Ambition sur la phrase de la personne.
+-                            "ambition" -> { assistantOpen = false; ambitionOpen = true; destination.id?.takeIf { it.isNotBlank() }?.let(ambitionController::edit) }
++                            "ambition" -> {
++                                val token = destination.id
++                                if (AssistantCreationHandoff.decode(token) == null)
++                                    vm.message.value = "Reprends la création depuis le message courant ; aucune phrase n’a été remplacée."
++                                else {
++                                    selectFeature("ambition-new")
++                                    assistantCreationTransfer = token
++                                }
++                            }
+                             else -> selectFeature(destination.kind)
+                         }
+                     }

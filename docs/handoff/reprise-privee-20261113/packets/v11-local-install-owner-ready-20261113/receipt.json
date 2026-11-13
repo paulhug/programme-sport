@@ -1,0 +1,24 @@
+{
+  "status": "READY autonomous local install actor fix; SDK qualification required",
+  "sdkTestsWritten": 7,
+  "sdkTestsRun": 0,
+  "causes": [
+    "Late SAF failure after A-to-B-to-A wrote error based on model ID only",
+    "Internal download progress/error writes had no generation owner",
+    "Generation check and evidence mutation were not atomic with pause",
+    "Pause/delete could interleave between ownership check and atomic payload publication",
+    "Queued digest confirmation checked selected ID only, allowing an earlier selection generation to activate"
+  ],
+  "coordination": "IA actor confirms no runtime/model helper changes",
+  "unchanged": [
+    "native CPP",
+    "RemoteInferenceClient",
+    "LocalInferenceWorkOwner",
+    "AppModel",
+    "CloudAssistant",
+    "weights/catalog",
+    "signature/permissions/keys/encryption",
+    "payload and receipt formats",
+    "existing tests"
+  ]
+}

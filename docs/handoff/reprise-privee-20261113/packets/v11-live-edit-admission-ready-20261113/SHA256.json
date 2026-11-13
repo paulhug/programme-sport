@@ -1,0 +1,7 @@
+{
+  "experience-2027/src/main/kotlin/com/programmesport/experience/training/LiveEditChoices.kt": "fb162e7808792445ae23171ea983aab7c36f11f0eaf2f2b2fd46c231053660dc",
+  "experience-2027/src/test/kotlin/com/programmesport/experience/training/LiveEditChoicesTest.kt": "ab19852f1d01f395820fcbf039218d96c3abf00e4a24263f56f390d86c6d4ef1",
+  "app-ui/src/main/kotlin/com/programmesport/adaptive/LiveSessionEditor.kt": "68be18744206b4ba6891ef591ae1fc437655ac4814a7d65c9de72e3cc881f931",
+  "app-ui/src/main/kotlin/com/programmesport/adaptive/LiveAdaptationSheet.kt": "df5e283dd43c9d1e0051d236b9cdfff21ff1d477ed3f62a57d7423816a179b9c",
+  "app-ui/src/test/kotlin/com/programmesport/adaptive/LiveEditAdmissionJourneyTest.kt": "a402f809ca268829b8bedd08e05943117aadfc86aba23c46d052434124ee2d7f"
+}

@@ -1,0 +1,19 @@
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt
+@@ -681,6 +681,7 @@
+     val ambitionController = vm.ambitionAtelier
+     val ambitionScene by ambitionController.presentation.collectAsStateWithLifecycle()
+     val ambitionAction by ambitionController.action.collectAsStateWithLifecycle()
++    val ambitionCreationBusy by ambitionController.busy.collectAsStateWithLifecycle()
+     val adoptedAmbitionId by ambitionController.adoptedGoalId.collectAsStateWithLifecycle()
+     val ambitionClarifications by ambitionController.clarifications.collectAsStateWithLifecycle()
+     val ambitionEditingGoalId by ambitionController.editingGoalId.collectAsStateWithLifecycle()
+@@ -1073,6 +1074,8 @@
+                         ambitionController.dismissReview(); proofInspector.open(source)
+                     }
+                 },
++                creationBusy = ambitionCreationBusy,
++                creationZoneId = state.settings.timeZoneId ?: "UTC",
+                 compactCreation = ambitionEditingGoalId == null,
+                 phraseEditable = ambitionEditingGoalId == null,
+                 prepareLabelFr = if (ambitionEditingGoalId == null) "Préparer l'adoption de cette ambition" else "Revoir les conditions de cette ambition",

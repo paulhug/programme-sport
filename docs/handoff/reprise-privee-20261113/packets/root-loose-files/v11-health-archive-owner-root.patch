@@ -1,0 +1,29 @@
+--- a/data-local/src/main/kotlin/com/programmesport/healtharchive/HealthDataStore.kt
++++ b/data-local/src/main/kotlin/com/programmesport/healtharchive/HealthDataStore.kt
+@@ -18,6 +18,7 @@
+     private val mutablePresentationEpoch=kotlinx.coroutines.flow.MutableStateFlow(synchronized(gate) {dashboardProjectionStore.presentationEpoch()})
+     /** Destructive committed changes invalidate retained UI facts before ordinary refreshes. */
+     val presentationEpoch:kotlinx.coroutines.flow.StateFlow<Long> = mutablePresentationEpoch
++    fun archivePresentationEpoch():Long = synchronized(gate) {dashboardProjectionStore.presentationEpoch()}
+     fun projectionBounds():Pair<Instant,Instant>? = synchronized(gate) {dashboardProjectionStore.bounds()}
+     /** A compact committed SQLCipher view; this getter never opens archive pages or heads. */
+     fun dashboardProjection(from:java.time.LocalDate,through:java.time.LocalDate,zone:java.time.ZoneId):HealthDashboardProjection? =
+@@ -683,6 +684,18 @@
+     fun review(id: String): HealthImportReport = apply(id,false)
+     fun confirm(id: String, userConfirmed: Boolean): HealthImportReport {
+         require(userConfirmed) { "HEALTH_CONFIRMATION_REQUIRED" };return apply(id,true)
++    }
++    /** Source epoch is checked before TX admission. The final callback checks ticket/
++     * consent but allows the transaction's own record updates to advance presentation. */
++    fun confirm(id:String,userConfirmed:Boolean,expectedSourceEpoch:Long,checkActive:()->Unit,
++        onCommitted:(Long)->Unit):HealthImportReport = synchronized(gate) {
++        require(userConfirmed) {"HEALTH_CONFIRMATION_REQUIRED"}
++        if(dashboardProjectionStore.presentationEpoch()!=expectedSourceEpoch)
++            throw CancellationException("Health archive source retired")
++        val report=apply(id,true,checkActive=checkActive)
++        // RAM-only callback before releasing the gate; no source can interleave a reset.
++        onCommitted(dashboardProjectionStore.presentationEpoch())
++        report
+     }
+     /** Same transaction as admission, including the durable caller's current ownership. */
+     fun confirmHealthConnectFamily(id:String,type:String,expectedTicket:String,checkActive:()->Unit={}):HealthImportReport =

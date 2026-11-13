@@ -1,0 +1,22 @@
+[
+  {
+    "path": "engine-core/src/main/kotlin/com/programmesport/CoachRecovery.kt",
+    "sha256": "9d8b0745a00479e3399f214952e2565f9657acfa0cb05833f93117d061d46031",
+    "role": "unchanged qualified support; excluded publication delta"
+  },
+  {
+    "path": "engine-core/src/main/kotlin/com/programmesport/EnduranceProgress.kt",
+    "sha256": "68052d35d5610731d5aebab25479d96a14dbaa0fbcf5c1a3ea7a202b6c9f5148",
+    "role": "owned delta"
+  },
+  {
+    "path": "engine-core/src/main/kotlin/com/programmesport/Engine.kt",
+    "sha256": "9166f02ce2225734b429bc336fb13552aa4295ddeff58d7ca8d79e19c7ef253e",
+    "role": "unchanged qualified support; excluded publication delta"
+  },
+  {
+    "path": "engine-core/src/main/kotlin/com/programmesport/RunningGoals.kt",
+    "sha256": "835462a4fe0f89d8521936bb021e894c57699cbe88a89426d2ca19850d8f18fc",
+    "role": "unchanged qualified support; excluded publication delta"
+  }
+]

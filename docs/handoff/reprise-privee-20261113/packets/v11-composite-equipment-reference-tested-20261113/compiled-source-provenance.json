@@ -1,0 +1,50 @@
+{
+  "engine-core/src/main/kotlin/com/programmesport/CoachRecovery.kt": {
+    "sha256": "14972d85e25ef63ae162b5818f141fce643d486fed1b331ae789380632578ed7",
+    "origin": "/tmp/v11-composite-recovery-facts-tested-20261113/engine-core/src/main/kotlin/com/programmesport/CoachRecovery.kt"
+  },
+  "engine-core/src/main/kotlin/com/programmesport/chemin/c5/V11GeneralMethods.kt": {
+    "sha256": "64293d5d9ecd21d94926afc87131fe52cc9bd57e87ff4b72e5523348edd34881",
+    "origin": "owned delta"
+  },
+  "engine-core/src/test/kotlin/com/programmesport/ProgramAdaptationJourneyTest.kt": {
+    "sha256": "88282eb2998f25008ac247df96d7c1134e57bde67dfabe08b6fa6a89fb9ff8d3",
+    "origin": "/tmp/v11-ui-integration-20261113-b/full/engine-core/src/test/kotlin/com/programmesport/ProgramAdaptationJourneyTest.kt"
+  },
+  "engine-core/src/test/kotlin/com/programmesport/CalibrationPlanningTest.kt": {
+    "sha256": "abc77eb2e936a3233809747947701209a5c150adcc0eac05722171d3bc6de6af",
+    "origin": "/tmp/v11-ui-integration-20261113-b/full/engine-core/src/test/kotlin/com/programmesport/CalibrationPlanningTest.kt"
+  },
+  "engine-core/src/test/kotlin/com/programmesport/PrescriptionPlanningTest.kt": {
+    "sha256": "73f7bbb920fc05033020fc01aa75381c45e3833696c00f5da8ce4b36e8d97567",
+    "origin": "/tmp/v11-ui-integration-20261113-b/full/engine-core/src/test/kotlin/com/programmesport/PrescriptionPlanningTest.kt"
+  },
+  "engine-core/src/test/kotlin/com/programmesport/ExerciseProgressTest.kt": {
+    "sha256": "81f8e6b4ef0b4d7a48af0bf5c3a9980d4f26b2873ae175823e60279f4e2416b5",
+    "origin": "/tmp/v11-ui-integration-20261113-b/full/engine-core/src/test/kotlin/com/programmesport/ExerciseProgressTest.kt"
+  },
+  "engine-core/src/test/kotlin/com/programmesport/NextSetLoadTest.kt": {
+    "sha256": "9cb1693f983c3f093aa54da3ee4316e5041d019d8ce99634f48671593b0813e7",
+    "origin": "/tmp/v11-ui-integration-20261113-b/full/engine-core/src/test/kotlin/com/programmesport/NextSetLoadTest.kt"
+  },
+  "engine-core/src/test/kotlin/com/programmesport/chemin/c5/CompositeDoseContinuityTest.kt": {
+    "sha256": "00cbbf8c0d6859b81151a196264b26d206b0e5f0d1f6601f03b342ac9d78409b",
+    "origin": "/tmp/v11-ui-integration-20261113-b/full/engine-core/src/test/kotlin/com/programmesport/chemin/c5/CompositeDoseContinuityTest.kt"
+  },
+  "engine-core/src/test/kotlin/com/programmesport/chemin/c5/CompositeGripJourneyTest.kt": {
+    "sha256": "4e1f762db9994b7b582706c097751422b50268f1526117d4230a5c8287ea954c",
+    "origin": "/tmp/v11-ui-integration-20261113-b/full/engine-core/src/test/kotlin/com/programmesport/chemin/c5/CompositeGripJourneyTest.kt"
+  },
+  "engine-core/src/test/kotlin/com/programmesport/chemin/c5/CompositeProgramJourneyTest.kt": {
+    "sha256": "13008405ae2927ba2e6fce3873c043f4aa4855372f9b0f60f2eb97a87ba6d156",
+    "origin": "/tmp/v11-ui-integration-20261113-b/full/engine-core/src/test/kotlin/com/programmesport/chemin/c5/CompositeProgramJourneyTest.kt"
+  },
+  "engine-core/src/test/kotlin/com/programmesport/chemin/c5/V11GeneralMethodsTest.kt": {
+    "sha256": "df3db2692e0a82fa02f80e9ba31690dcea2edbc7501bc95f4f56bd91015edb18",
+    "origin": "/tmp/v11-ui-integration-20261113-b/full/engine-core/src/test/kotlin/com/programmesport/chemin/c5/V11GeneralMethodsTest.kt"
+  },
+  "engine-core/src/test/kotlin/com/programmesport/chemin/c5/CompositeEquipmentReferenceJourneyTest.kt": {
+    "sha256": "d66b5167eac14d571943323268f27d6fd9d164f58e7e551b7da6cae89ef64a80",
+    "origin": "owned delta"
+  }
+}

@@ -1,0 +1,52 @@
+--- a/data-local/src/main/kotlin/com/programmesport/LocalStore.kt
++++ b/data-local/src/main/kotlin/com/programmesport/LocalStore.kt
+@@ -2506,14 +2506,18 @@
+      * Retire un entraînement précis : la séance guidée terminée et son activité.
+      * Une séance encore ouverte est refusée. Les objectifs, programmes et autres séances restent.
+      */
+-    suspend fun deleteWorkout(id: String) = mutex.withLock {
++    suspend fun deleteWorkout(id: String, expectedHeads: Set<String>? = null, verifySource: () -> Boolean = { true }) = mutex.withLock {
+         require(id.isNotBlank() && id.length <= 200)
+         db.withTransaction {
++            require(verifySource()) { "Les données ont été remplacées. Relisez le bilan avant de supprimer." }
+             val before=listOf("activity","session","benchmark","test").mapNotNull { dao.head("$it:$id")?.takeUnless { row -> row.deleted } }.toMutableList()
+             before.firstOrNull { it.kind=="activity" }?.let { row ->
+                 Codec.json.decodeFromString<Activity>(row.payload).rawObservationIds.forEach { rawId ->
+                     dao.head("raw_activity:$rawId")?.takeUnless { it.deleted }?.let { before.add(it) }
+                 }
++            }
++            require(expectedHeads == null || expectedHeads == before.map { it.id }.toSet()) {
++                "Cet entraînement a changé. Relisez son bilan avant de supprimer."
+             }
+             val now = clock.millis()
+             val benchmark = dao.head("benchmark:$id")?.takeIf { !it.deleted }
+@@ -2547,7 +2551,9 @@
+                     "Cet entraînement n’est plus dans l’historique."
+                 }
+             }
+-            undoReceipt(before)
++            val receipt = undoReceipt(before)
++            require(verifySource()) { "Les données ont été remplacées. Relisez le bilan avant de supprimer." }
++            receipt
+         }
+     }
+ 
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt
+@@ -1305,6 +1305,16 @@
+     /** Retire un entraînement de l'historique affiché et des calculs, pas les objectifs. */
+     fun deleteWorkout(id: String,done:()->Unit = {}) = run {
+         offerUndo(repo.deleteWorkout(id))
++        done()
++        message.value = "Entraînement retiré des calculs. Le journal garde la trace de la suppression. Les objectifs et les autres séances restent."
++    }
++
++    /** Suppression depuis un bilan relu : source affichée, jamais une nouvelle révision choisie par ID. */
++    internal fun deleteReviewedWorkout(id: String, expectedHeads: Set<String>, expectedDataEpoch: Long, done: () -> Unit = {}) = run {
++        require(dataEpoch.value == expectedDataEpoch) { "Les données ont été remplacées. Rouvre le bilan avant de supprimer." }
++        val receipt = repo.deleteWorkout(id, expectedHeads, verifySource = { dataEpoch.value == expectedDataEpoch })
++        if (dataEpoch.value != expectedDataEpoch) return@run
++        offerUndo(receipt)
+         done()
+         message.value = "Entraînement retiré des calculs. Le journal garde la trace de la suppression. Les objectifs et les autres séances restent."
+     }

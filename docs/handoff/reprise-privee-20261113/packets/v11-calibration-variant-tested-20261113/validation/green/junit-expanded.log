@@ -1,0 +1,14 @@
+JUnit version 4.13.2
+.E......................................................................
+Time: 7.197
+There was 1 failure:
+1) completeCatalogueVariantsBeatTheGenericSynonymInsteadOfChangingTheirPhysicalConvention(com.programmesport.programme.CompositeFirstCalibrationVariantJourneyTest)
+java.lang.AssertionError: vélo expected:<bike> but was:<null>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:120)
+	at com.programmesport.programme.CompositeFirstCalibrationVariantJourneyTest.completeCatalogueVariantsBeatTheGenericSynonymInsteadOfChangingTheirPhysicalConvention(CompositeFirstCalibrationVariantJourneyTest.kt:69)
+
+FAILURES!!!
+Tests run: 71,  Failures: 1
+

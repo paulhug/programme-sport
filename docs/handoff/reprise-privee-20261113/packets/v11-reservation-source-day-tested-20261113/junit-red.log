@@ -1,0 +1,28 @@
+JUnit version 4.13.2
+.E.E.E.E.
+Time: 2.739
+There were 4 failures:
+1) aNewYorkSourceDayDoesNotReserveTheEntireFollowingParisDay(com.programmesport.CompositeReservationSourceDayJourneyTest)
+java.lang.AssertionError: The source day has ended before today's valid window; its following day is free
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at com.programmesport.CompositeReservationSourceDayJourneyTest.aNewYorkSourceDayDoesNotReserveTheEntireFollowingParisDay(CompositeReservationSourceDayJourneyTest.kt:92)
+2) aFutureTimestampStillReservesThePartOfItsSourceDayInsideTheCurrentHorizon(com.programmesport.CompositeReservationSourceDayJourneyTest)
+java.lang.AssertionError: The future timestamp is not the beginning of an unknown-duration civil reservation
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at com.programmesport.CompositeReservationSourceDayJourneyTest.aFutureTimestampStillReservesThePartOfItsSourceDayInsideTheCurrentHorizon(CompositeReservationSourceDayJourneyTest.kt:105)
+3) parisUnknownDaysOf23And25HoursRemainReservedAfterTheSettingsMoveToNewYork(com.programmesport.CompositeReservationSourceDayJourneyTest)
+java.lang.AssertionError: No proposal can occupy the still-reserved source day 2026-10-25
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at com.programmesport.CompositeReservationSourceDayJourneyTest.parisUnknownDaysOf23And25HoursRemainReservedAfterTheSettingsMoveToNewYork(CompositeReservationSourceDayJourneyTest.kt:76)
+4) relocationCannotEnterAnUnknownSourceDayOrIgnoreItsUnverifiableDailyBudget(com.programmesport.CompositeReservationSourceDayJourneyTest)
+java.lang.AssertionError: The guard must specifically detect the existing source-day overlap: null
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at com.programmesport.CompositeReservationSourceDayJourneyTest.relocationCannotEnterAnUnknownSourceDayOrIgnoreItsUnverifiableDailyBudget(CompositeReservationSourceDayJourneyTest.kt:114)
+
+FAILURES!!!
+Tests run: 5,  Failures: 4
+

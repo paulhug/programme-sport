@@ -1,0 +1,10 @@
+app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantLiveBudget.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantScreen.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantIntentOrchestrator.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantShortSession.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantStructuredActions.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantIntentTool.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantSession.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantIntentReviewLease.kt
+app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantLiveBudgetTest.kt
+app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantLiveBudgetJourneyTest.kt

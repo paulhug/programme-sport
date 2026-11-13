@@ -414,7 +414,7 @@ private fun ActivityFormEditor(
                         entryId,
                         sport,
                         time,
-                        civilTime.zone.id,
+                        if (old != null && time == old.at) old.zone else civilTime.zone.id,
                         duration?.let { (it * 60).toLong() },
                         distance?.times(1000),
                         effort,
@@ -993,165 +993,81 @@ internal fun EquipmentFormWithReceipt(initial: Equipment, canonicalSource: Equip
 
 @Composable
 private fun EquipmentFormEditor(old: Equipment, dismiss: () -> Unit, save: (Equipment) -> Unit) {
-    var chargeMode by rememberSaveable {
-        mutableStateOf(if (old.hasRange || old.values.isEmpty()) "range" else "list")
-    }
-    val useRange = old.canUseRange && chargeMode == "range"
-    var values by rememberSaveable {
-        mutableStateOf(old.values.joinToString(" ; ", transform = ObservationFormValues::editableValue))
-    }
-    var minimum by rememberSaveable {
-        mutableStateOf((old.minKg ?: old.values.minOrNull())?.let(ObservationFormValues::editableValue) ?: "")
-    }
-    var maximum by rememberSaveable {
-        mutableStateOf((old.maxKg ?: old.values.maxOrNull())?.let(ObservationFormValues::editableValue) ?: "")
-    }
-    var bands by rememberSaveable { mutableStateOf(old.bands.joinToString(" ; ")) }
-    var confirmed by rememberSaveable { mutableStateOf(old.confirmed) }
-    var error by rememberSaveable { mutableStateOf(false) }
-    var discard by rememberSaveable { mutableStateOf(false) }
-    val initialMode = if (old.hasRange || old.values.isEmpty()) "range" else "list"
-    fun dirtyNow() = chargeMode != initialMode || values != old.values.joinToString(" ; ", transform = ObservationFormValues::editableValue) ||
-        minimum != ((old.minKg ?: old.values.minOrNull())?.let(ObservationFormValues::editableValue) ?: "") ||
-        maximum != ((old.maxKg ?: old.values.maxOrNull())?.let(ObservationFormValues::editableValue) ?: "") ||
-        bands != old.bands.joinToString(" ; ") || confirmed != old.confirmed
-    fun chargesChangedNow() = chargeMode != initialMode || values != old.values.joinToString(" ; ", transform = ObservationFormValues::editableValue) ||
-        minimum != ((old.minKg ?: old.values.minOrNull())?.let(ObservationFormValues::editableValue) ?: "") ||
-        maximum != ((old.maxKg ?: old.values.maxOrNull())?.let(ObservationFormValues::editableValue) ?: "")
-    fun bandsChangedNow() = bands != old.bands.joinToString(" ; ")
-    val close = { if (dirtyNow()) discard = true else dismiss() }
+    val draft = rememberSaveable { EquipmentFormDraft(old) }
+    val close = { if (draft.changed) draft.discard = true else dismiss() }
     FormDialog(old.name, close, actions = {
-        if (error) Text("Vérifie les charges : minimum positif ou nul, maximum au moins égal au minimum ; les autres charges respectent la tare connue.",
-            color = MaterialTheme.colorScheme.error)
+        draft.error?.let { Text(it, Modifier.testTag("equipment-form-error"), color = MaterialTheme.colorScheme.error) }
         Text("Enregistrer conserve les valeurs saisies et leur état de vérification.", style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant)
         WideButton("Enregistrer") {
-            try {
-                val useRange = old.canUseRange && chargeMode == "range"
-                val chargesChanged = chargesChangedNow()
-                val bandsChanged = bandsChangedNow()
-                val v =
-                    values
-                        .takeIf { !useRange && it.isNotBlank() }
-                        ?.split(';')
-                        ?.map {
-                            requireNotNull(decimal(it)).also { n ->
-                                require(n >= 0 && n >= (old.tare ?: 0.0))
-                            }
-                        } ?: emptyList()
-                require(
-                    !confirmed ||
-                        old.kind == LoadKind.BODYWEIGHT ||
-                        old.kind == LoadKind.BAND ||
-                        useRange ||
-                        v.isNotEmpty()
-                )
-                save(
-                    old.copy(
-                            values = if (chargesChanged) v.distinct().sorted() else old.values,
-                            bands = if (bandsChanged) bands.split(';').map { it.trim() }.filter { it.isNotBlank() } else old.bands,
-                            confirmed = confirmed,
-                            minKg =
-                                if (!chargesChanged) old.minKg else if (useRange)
-                                    minimum
-                                        .takeIf { it.isNotBlank() }
-                                        ?.let { requireNotNull(decimal(it)) }
-                                else null,
-                            maxKg =
-                                if (!chargesChanged) old.maxKg else if (useRange)
-                                    maximum
-                                        .takeIf { it.isNotBlank() }
-                                        ?.let { requireNotNull(decimal(it)) }
-                                else null,
-                        )
-                        .also {
-                            require(it.valid() && (!confirmed || !useRange || it.hasRange))
-                        }
-                )
-            } catch (_: Exception) {
-                error = true
-            }
+            try { save(draft.value()) }
+            catch (error: IllegalArgumentException) { draft.error = error.message ?: "Vérifie les charges et la tare." }
         }
     }) {
         SignatureSurface(SignatureTone.WARM) {
             Overline("TON MATÉRIEL")
             Text(old.name, style = MaterialTheme.typography.headlineSmall)
-            Text(if (confirmed) "Vérification sur place confirmée" else "À vérifier sur place",
-                style = MaterialTheme.typography.titleMedium)
+            Text(if (draft.confirmed) "Vérification sur place confirmée" else "À vérifier sur place",
+                Modifier.testTag("equipment-verification-state"), style = MaterialTheme.typography.titleMedium)
+            Text(EquipmentFormDraft.kinds.getValue(draft.kind.name), style = MaterialTheme.typography.bodyMedium)
             Text(when {
-                old.kind == LoadKind.BODYWEIGHT -> "Charge au poids du corps."
-                old.kind == LoadKind.BAND -> if (bands.isBlank()) "Niveaux non renseignés" else "Niveaux saisis : $bands"
-                useRange -> "Plage saisie : ${minimum.ifBlank { "?" }} → ${maximum.ifBlank { "?" }} kg"
-                else -> if (values.isBlank()) "Charges non renseignées" else "Charges saisies : $values kg"
+                draft.kind == LoadKind.BODYWEIGHT -> "Charge au poids du corps."
+                draft.kind == LoadKind.EQUIPMENT_UNKNOWN -> "Convention de charge non renseignée."
+                draft.kind == LoadKind.BAND -> if (draft.bands.isBlank()) "Niveaux non renseignés" else "Niveaux saisis : ${draft.bands}"
+                draft.useRange -> "Plage saisie : ${draft.minimum.ifBlank { "?" }} → ${draft.maximum.ifBlank { "?" }} kg"
+                else -> if (draft.values.isBlank()) "Charges non renseignées" else "Charges saisies : ${draft.values} kg"
             }, style = MaterialTheme.typography.bodyLarge)
         }
         SectionHeader("Charges et conventions")
-        if (old.canUseRange) {
-            Choose("Saisie des charges", chargeMode, linkedMapOf("range" to "Minimum et maximum", "list" to "Liste de charges précises")) {
-                chargeMode = it
-            }
-            Empty(when (old.kind) {
+        Choose("Comment compter ce matériel", draft.kind.name, EquipmentFormDraft.kinds, draft::selectKind)
+        Text("La fiche conserve son identité. Un changement de convention ne modifie aucune série passée et ne convertit aucune charge.",
+            style = MaterialTheme.typography.bodySmall)
+        if (draft.kind == LoadKind.BAR_TOTAL) {
+            Field("Poids de la barre seule (kg)", draft.tare, draft::updateTare, "À lire sur la barre ou sa fiche", KeyboardType.Decimal)
+            Text("Sans tare connue, choisis les disques ajoutés, tare inconnue. Aucun poids de barre par défaut n’est ajouté.", style = MaterialTheme.typography.bodySmall)
+        }
+        draft.notice?.let { Text(it, Modifier.testTag("equipment-convention-change-notice"), style = MaterialTheme.typography.bodyMedium) }
+        if (draft.canUseRange) {
+            Choose("Saisie des charges", draft.mode, linkedMapOf("range" to "Minimum et maximum", "list" to "Liste de charges précises"), draft::selectMode)
+            Empty(when (draft.kind) {
                 LoadKind.PAIR -> "Haltères : indique les kilos d’un seul haltère, par main."
-                LoadKind.BAR_TOTAL -> "Charge totale, barre comprise (${old.tare?.let(ObservationFormValues::editableValue) ?: "?"} kg de barre)."
+                LoadKind.BAR_TOTAL -> "Charge totale, barre comprise (${draft.tare.ifBlank { "?" }} kg de barre)."
                 LoadKind.BODYWEIGHT_PLUS -> "Indique seulement le lest ajouté au poids du corps."
                 LoadKind.ADDED_UNKNOWN_TARE -> "Disques ajoutés uniquement ; la tare reste inconnue."
                 else -> "Choisis une plage ou une liste selon ton matériel."
             })
         }
-        if (useRange) {
-            Field(
-                if (old.kind == LoadKind.MACHINE) "Charge minimale affichée (kg)"
-                else if (old.kind == LoadKind.ADDED_UNKNOWN_TARE) "Charge ajoutée minimale (kg)"
-                else "Charge minimale (kg)",
-                minimum,
-                { minimum = it },
-                "Ex. : 10",
-                KeyboardType.Decimal,
-            )
-            Field(
-                if (old.kind == LoadKind.MACHINE) "Charge maximale affichée (kg)"
-                else if (old.kind == LoadKind.ADDED_UNKNOWN_TARE) "Charge ajoutée maximale (kg)"
-                else "Charge maximale (kg)",
-                maximum,
-                { maximum = it },
-                "Ex. : 70",
-                KeyboardType.Decimal,
-            )
-            Empty(
-                "Deux champs séparés : minimum 2 et maximum 50 autorisent une charge choisie entre 2 et 50 kg. Tu saisiras la charge réellement disponible lors de l’exercice ; aucun palier n’est inventé."
-            )
-            if (!old.hasRange && old.values.isNotEmpty())
-                Empty(
-                    "Les bornes reprennent ton ancienne liste. Vérifie-les : elles remplaceront cette liste uniquement après Enregistrer."
-                )
-        } else if (old.kind != LoadKind.BODYWEIGHT && old.kind != LoadKind.BAND) {
-            Field(
-                when (old.kind) {
-                    LoadKind.PAIR -> "Masses disponibles par main, séparées par ;"
-                    LoadKind.BAR_TOTAL -> "Totaux disponibles, barre comprise, séparés par ;"
-                    LoadKind.ADDED_UNKNOWN_TARE -> "Masses ajoutées disponibles, séparées par ;"
-                    else -> "Charges affichées disponibles, séparées par ;"
-                },
-                values,
-                { values = it },
-                "Exemple de format : 20 ; 22,5 ; 25",
-            )
+        if (draft.useRange) {
+            Field(if (draft.kind == LoadKind.MACHINE) "Charge minimale affichée (kg)"
+                else if (draft.kind == LoadKind.ADDED_UNKNOWN_TARE) "Charge ajoutée minimale (kg)" else "Charge minimale (kg)",
+                draft.minimum, draft::updateMinimum, "Ex. : 10", KeyboardType.Decimal)
+            Field(if (draft.kind == LoadKind.MACHINE) "Charge maximale affichée (kg)"
+                else if (draft.kind == LoadKind.ADDED_UNKNOWN_TARE) "Charge ajoutée maximale (kg)" else "Charge maximale (kg)",
+                draft.maximum, draft::updateMaximum, "Ex. : 70", KeyboardType.Decimal)
+            Empty("Deux champs séparés : minimum 2 et maximum 50 autorisent une charge choisie entre 2 et 50 kg. Tu saisiras la charge réellement disponible lors de l’exercice ; aucun palier n’est inventé.")
+            if (draft.kind == old.kind && !old.hasRange && old.values.isNotEmpty())
+                Empty("Les bornes reprennent ton ancienne liste. Vérifie-les : elles remplaceront cette liste uniquement après Enregistrer.")
+        } else if (draft.canUseRange) {
+            Field(when (draft.kind) {
+                LoadKind.PAIR -> "Masses disponibles par main, séparées par ;"
+                LoadKind.BAR_TOTAL -> "Totaux disponibles, barre comprise, séparés par ;"
+                LoadKind.ADDED_UNKNOWN_TARE -> "Masses ajoutées disponibles, séparées par ;"
+                else -> "Charges affichées disponibles, séparées par ;"
+            }, draft.values, draft::updateValues, "Exemple de format : 20 ; 22,5 ; 25")
             Empty("Dans ce mode, « 2 ; 50 » signifie uniquement 2 kg et 50 kg. Pour une plage, choisis Minimum et maximum ci-dessus.")
         }
-        if (old.kind == LoadKind.BAND)
-            Field("Niveaux identifiés, séparés par ;", bands, { bands = it })
+        if (draft.kind == LoadKind.BAND)
+            Field("Niveaux identifiés, séparés par ;", draft.bands, draft::updateBands)
         SectionHeader("Vérification sur place")
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Checkbox(confirmed, { confirmed = it })
+            Checkbox(draft.confirmed, { draft.confirmed = it }, Modifier.testTag("equipment-verify"))
             Text("J’ai vérifié ce matériel et ces valeurs sur place", Modifier.weight(1f))
         }
-        if (old.kind == LoadKind.ADDED_UNKNOWN_TARE)
-            Empty(
-                "La masse de la barre reste inconnue : seuls les disques ajoutés sont enregistrés."
-            )
+        if (draft.kind == LoadKind.ADDED_UNKNOWN_TARE)
+            Empty("La masse de la barre reste inconnue : seuls les disques ajoutés sont enregistrés.")
     }
-    if (discard) Confirm("Abandonner les modifications ?", "Ta saisie et ta vérification n’ont pas été enregistrées.",
-        "Abandonner", { discard = false }, dismiss)
+    if (draft.discard) Confirm("Abandonner les modifications ?", "Ta saisie et ta vérification n’ont pas été enregistrées.",
+        "Abandonner", { draft.discard = false }, dismiss)
 }
 
 @Composable

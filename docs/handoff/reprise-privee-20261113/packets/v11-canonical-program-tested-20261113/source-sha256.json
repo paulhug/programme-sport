@@ -1,0 +1,8 @@
+{
+  "engine-core/src/main/kotlin/com/programmesport/programme/ProgramSheet.kt": "f4b0474ab023a87e956e10e6142bd24c4c7db0b454857035472405fe753d0062",
+  "engine-core/src/main/kotlin/com/programmesport/programme/CanonicalProgramContext.kt": "14e419b2c30d91377230ff92f3bbe78168d714eb886400cdaf5c7facb683495a",
+  "engine-core/src/main/kotlin/com/programmesport/programme/CompositeTargetRevision.kt": "b154d242cce5621ca5cd03d8d257f0a870b69a807707847395f7de47d7aa461c",
+  "engine-core/src/main/kotlin/com/programmesport/chemin/c6/AmbitionAdoption.kt": "2ce18592d5330770e96a982ee748feec3744329f1df52bae2f31f67a808e7763",
+  "engine-core/src/main/kotlin/com/programmesport/chemin/c7/RevisionChange.kt": "eeda4df3336a99a90bb1798450d1ba82361d8ce93e6ee5fdfcfdba0339ce5c07",
+  "engine-core/src/test/kotlin/com/programmesport/programme/CanonicalProgramContextTest.kt": "3dc20f97142d17dde9e372d5cee91fc3c88e42490cdc98bed747eca3a9a36bec"
+}

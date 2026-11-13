@@ -1,0 +1,6 @@
+experience-2027/src/main/kotlin/com/programmesport/experience/training/SessionContributionScene.kt
+experience-2027/src/main/kotlin/com/programmesport/experience/training/NextSportSessionBinding.kt
+experience-2027/src/test/kotlin/com/programmesport/experience/training/SessionContributionAttributionTest.kt
+experience-2027/src/test/kotlin/com/programmesport/experience/training/NextSessionObservedDurationTest.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/NextSportSession2027.kt
+app-ui/src/test/kotlin/com/programmesport/adaptive/SessionContributionOriginMainJourneyTest.kt

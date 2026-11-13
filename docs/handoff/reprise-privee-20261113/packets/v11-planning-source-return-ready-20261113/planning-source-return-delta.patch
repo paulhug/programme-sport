@@ -1,0 +1,918 @@
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/SportPlanningScreen.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/SportPlanningScreen.kt
+@@ -60,7 +60,8 @@
+     val now = clock.now
+     var weekStartText by rememberSaveable { mutableStateOf<String?>(null) }
+     var workoutMove by rememberSaveable { mutableStateOf<PlannedWorkoutMoveDraft?>(null) }
+-    var workoutMoveError by rememberSaveable { mutableStateOf<String?>(null) }
++    val workoutReview = rememberSaveable { PlanningWorkoutReviewContinuity() }
++    var workoutMoveError by workoutReview.error
+     var recalculation by rememberSaveable { mutableIntStateOf(0) }
+     // D-824-02 : les états de l'écran sont déclarés avant tout retour anticipé. Chaque écriture change la révision du
+     // journal ; `computed` repart alors de zéro et l'écran repasse un instant par « Calcul du planning… ». Des remember
+@@ -68,7 +69,7 @@
+     // Leurs valeurs initiales sont constantes et ne dépendent ni de l'instantané ni du calcul : les déplacer est sûr.
+     var openUnplacedRequest by rememberSaveable { mutableLongStateOf(0L) }
+     var goalKey by rememberSaveable { mutableStateOf<String?>(null) }
+-    var rowKey by rememberSaveable { mutableStateOf<String?>(null) }
++    var rowSelection by rememberSaveable { mutableStateOf<PlanningRowSelection?>(null) }
+     // A completed write owns only the form reviewed when it started, never a later draft.
+     var formOwner by rememberSaveable { mutableLongStateOf(0L) }
+     var form by rememberSaveable { mutableStateOf(initialDraft != null) }
+@@ -78,15 +79,37 @@
+     var draft by rememberSaveable { mutableStateOf(initialDraft ?: EngagementDraft()) }
+     var attempted by rememberSaveable { mutableStateOf(false) }
+     var move by rememberSaveable { mutableStateOf<PlannedRow?>(null) }
++    var moveSelection by rememberSaveable { mutableStateOf<PlanningRowSelection?>(null) }
+     var moveDraft by rememberSaveable { mutableStateOf(MoveDraft("", "")) }
+     var unresolvedMove by rememberSaveable { mutableStateOf<SportPlanner.UnresolvedOccurrence?>(null) }
+-    var temporalError by rememberSaveable { mutableStateOf<String?>(null) }
+-    var ending by rememberSaveable { mutableStateOf<PlanningIntent?>(null) }
+-    var receipt by rememberSaveable { mutableStateOf<String?>(null) }
++    val writeState = rememberSaveable { PlanningWriteContinuity() }
++    var temporalError by writeState.error
++    var receipt by writeState.receipt
+     var activityEditor by rememberSaveable { mutableStateOf(false) }
+     var editedActivityId by rememberSaveable { mutableStateOf<String?>(null) }
+-    var undoBefore by rememberSaveable { mutableStateOf<List<SportEngagement>?>(null) }
+-    var undoAfter by rememberSaveable { mutableStateOf<List<SportEngagement>?>(null) }
++    var activitySource by rememberSaveable { mutableStateOf<Activity?>(null) }
++    var undoBefore by writeState.undoBefore
++    var undoAfter by writeState.undoAfter
++    val epoch by vm.dataEpoch.collectAsState()
++    val gestures = rememberConsentSettingsGestures(epoch to formOwner) { vm.dataEpoch.value to formOwner }
++    val lifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
++    val lifecycleState by lifecycle.currentStateFlow.collectAsState()
++    val startedSession = rememberSaveable { PlanningSessionStartContinuity() }
++    val currentBack by rememberUpdatedState(back)
++    val sessionReturn = startedSession.completed
++    LaunchedEffect(sessionReturn?.id, lifecycleState) {
++        if (sessionReturn != null && lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)) {
++            if (startedSession.consume(formOwner, rowSelection?.token)) { formOwner++; rowSelection = null; currentBack() }
++        }
++    }
++    val completion = writeState.completed
++    val reviewedWorkout = workoutReview.ready
++    LaunchedEffect(reviewedWorkout?.id, lifecycleState) {
++        if (reviewedWorkout != null && lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)) {
++            if (formOwner == reviewedWorkout.owner && workoutMove == reviewedWorkout.draft) { formOwner++; workoutMove = null; workoutMoveError = null }
++            workoutReview.consumed(reviewedWorkout)
++        }
++    }
+     val budgetScope = rememberCoroutineScope()
+     val budgetStateSaver = remember { listSaver<DomainWeeklyBudgets.State?, String>(
+         save = { state -> if (state == null) emptyList() else listOf(state.revision.orEmpty()) + state.minutes.orEmpty().toSortedMap().map { (day, minutes) -> "$day:$minutes" } },
+@@ -151,52 +174,98 @@
+     val input = calendarRead.input
+     val scene = remember(input, weekStart) { PlanningAgenda.scene(input, weekStart, 7) }
+     val rows = scene.days.flatMap { it.rows }
++    LaunchedEffect(completion?.id, lifecycleState, current.revision, rows) {
++        if (completion != null && lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)) {
++            if (formOwner == completion.owner && rowSelection?.token == completion.selection) {
++                if (draft == completion.draft && moveDraft == completion.move) {
++                    formOwner++; form = false; rowSelection = null; move = null; moveSelection = null; unresolvedMove = null; temporalError = null
++                } else if (move != null && completion.writtenRevision == current.revision &&
++                    moveSelection?.zoneId == zone && moveSelection?.civilDay == today) {
++                    // A newer target entered while OUR write was pending can continue from that exact acknowledged head.
++                    // External updates never receive this authority.
++                    val acknowledged = rows.filterIsInstance<PlannedRow>().singleOrNull { it.key == move?.key }
++                    if (acknowledged != null) {
++                        val continued = PlanningRowSelection(acknowledged, current.revision, zone, today, current.engagements, null)
++                        move = acknowledged; moveSelection = continued; rowSelection = continued
++                    }
++                }
++            }
++            writeState.consumed(completion)
++        }
++    }
+     val workouts = remember(current.entries, zone) { PlannedWorkoutPlanning.rows(SportPlanningBinding.canonicalActivities(current), clock.zone) }
++    fun liveSelectionCurrent(source: PlanningRowSelection): Boolean {
++        val live = vm.sportState.value ?: return false
++        val liveZone = AmbitionPathFeedClock.presentationZone(live.input.settings)
++        return source.revision == live.revision && source.zoneId == liveZone.id &&
++            source.civilDay == Instant.ofEpochMilli(nowMillis()).atZone(liveZone).toLocalDate()
++    }
++    fun selectRow(row: PlanningRow) {
++        formOwner++
++        val proposal = (row as? ProposedRow)?.let { shown -> ready.second.proposals.singleOrNull {
++            it.slot.startAt == shown.startAt && it.proposal.plan?.plan?.id == shown.planId
++        } }
++        rowSelection = PlanningRowSelection(row, current.revision, zone, today, current.engagements, proposal)
++    }
+     fun reviewWorkout(draft: PlannedWorkoutMoveDraft, at: Long) {
+-        if (busy || budgetSaving) return
+-        val fresh = vm.sportState.value?.let(SportPlanningBinding::canonicalActivities)?.singleOrNull { it.id == draft.expected.id }
+-        if (fresh != draft.expected) { workoutMove = draft; workoutMoveError = "Cette séance a changé. Ferme cette fiche puis ouvre son nouveau créneau."; return }
+-        val checked = draft.check(nowMillis())
+-        if (checked.at != at) { workoutMove = draft; workoutMoveError = checked.error ?: "Relis ce nouvel horaire."; return }
+-        workoutMove = null; workoutMoveError = null
+-        vm.prepareAssistantActivityMove(draft.expected, at, draft.zoneId)
++        gestures.bind {
++            if (!busy && !budgetSaving && workoutReview.pending == null) {
++                val fresh = vm.sportState.value?.let(SportPlanningBinding::canonicalActivities)?.singleOrNull { it.id == draft.expected.id }
++                val checked = draft.check(nowMillis())
++                when {
++                    fresh != draft.expected -> { workoutMove = draft; workoutMoveError = "Cette séance a changé. Ferme cette fiche puis ouvre son nouveau créneau." }
++                    checked.at != at -> { workoutMove = draft; workoutMoveError = checked.error ?: "Relis ce nouvel horaire." }
++                    else -> workoutReview.begin(formOwner, draft)?.let { ticket ->
++                        vm.prepareAssistantActivityMove(draft.expected, at, draft.zoneId,
++                            onError = { workoutReview.fail(ticket, it) }, onPrepared = { workoutReview.prepared(ticket) })
++                    }
++                }
++            }
++        }.invoke()
+     }
+     fun openWorkoutMove(row: PlanningWorkoutRow, date: LocalDate) {
+-        if (busy || budgetSaving || row.protectedReason != null) return
++        if (busy || budgetSaving || workoutReview.pending != null || row.protectedReason != null) return
++        formOwner++
+         workoutMoveError = null
+         workoutMove = PlannedWorkoutPlanning.draft(row.expected, date, clock.zone)
+     }
+     fun edit(engagement: Engagement2027) {
++        if (busy || writeState.pending != null) return
+         formOwner++
+         editing = engagement
+         editingExpected = current.engagements.toList()
+         draft = PlanningForm.draftOf(engagement, today)
+         attempted = false; temporalError = null; form = true
+     }
++    fun performWrite(intent: PlanningIntent, expected: List<SportEngagement>) {
++        if (busy || budgetSaving || writeState.pending != null) return
++        val ticket = writeState.begin(formOwner, draft, moveDraft, rowSelection?.token) ?: return
++        val sourceEpoch = epoch
++        val before = expected.map(SportPlanningBinding::experience)
++        val requestedAt = nowMillis()
++        vm.run(onError = { writeState.fail(ticket, it) }) {
++            val updated = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
++                PlanningWrites.apply(before, intent).map(SportPlanningBinding::domain)
++            }
++            val issue = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
++                SportPlanningBinding.unresolvedChange(vm.pack, current, updated, intent, requestedAt, zone)
++            }
++            if (issue != null) { writeState.fail(ticket, issue); return@run }
++            vm.repo.replaceSportEngagements(expected, updated, zone, verifySource = {
++                require(vm.dataEpoch.value == sourceEpoch) { "Les données ont changé. Rouvre le planning avant de confirmer." }
++            })
++            val fresh = vm.repo.sportSnapshot(vm.pack)
++            val receiptAt = nowMillis()
++            val after = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
++                SportPlanningBinding.input(vm.pack, fresh, receiptAt, zone).first
++            }
++            val savedReceipt = PlanningReceipts.of(intent, before, zone, input.proposals, after.proposals)
++            if (vm.dataEpoch.value == sourceEpoch) writeState.accepted(ticket, savedReceipt.textFr,
++                expected.takeIf { savedReceipt.undo != null }, updated.takeIf { savedReceipt.undo != null }, fresh.revision)
++        }
++    }
+     fun write(intent: PlanningIntent, expected: List<SportEngagement> = current.engagements) {
+-        if (busy || budgetSaving) return
+-        val ownerAtWrite = formOwner
+-        val draftAtWrite = draft
+-        val moveDraftAtWrite = moveDraft
+-        val updated = PlanningWrites.apply(input.engagements, intent).map(SportPlanningBinding::domain)
+-        // Une déclaration civile ne vaut pas choix d'un instant ambigu. Pas d'écriture de remplacement.
+-        temporalError = SportPlanningBinding.unresolvedChange(vm.pack, current, updated, intent, now, zone)
+-        if (temporalError != null) return
+-        vm.run(onError = {
+-            if (intent is PlanningIntent.EditEngagement && formOwner == ownerAtWrite && draft == draftAtWrite) temporalError = it
+-        }) {
+-            vm.repo.replaceSportEngagements(expected, updated, zone)
+-            val fresh = vm.repo.sportSnapshot(vm.pack)
+-            val after = SportPlanningBinding.input(vm.pack, fresh, nowMillis(), zone).first
+-            val savedReceipt = PlanningReceipts.of(intent, input.engagements, zone, input.proposals, after.proposals)
+-            receipt = savedReceipt.textFr
+-            // The actual control follows the receipt contract, including a declaration that changed nothing.
+-            undoBefore = expected.takeIf { savedReceipt.undo != null }
+-            undoAfter = updated.takeIf { savedReceipt.undo != null }
+-            if (formOwner == ownerAtWrite && draft == draftAtWrite && moveDraft == moveDraftAtWrite) {
+-                form = false; rowKey = null; move = null; unresolvedMove = null; temporalError = null
+-            }
+-        }
++        gestures.bind { performWrite(intent, expected) }.invoke()
+     }
+     BackHandler(onBack = back)
+     Page("Ma semaine", "Cours, séances prévues, propositions et séances réalisées") {
+@@ -211,7 +280,7 @@
+         Text("Les propositions couvrent les 14 jours à venir. Un jour sans trace ne signifie pas un jour sans activité.", style = MaterialTheme.typography.bodySmall)
+         Text("Pour déplacer une séance prévue : appui long vers un jour visible, ou bouton Déplacer. Le changement sera vérifié avant confirmation.", style = MaterialTheme.typography.bodySmall)
+         Secondary("Retour", back)
+-        TextButton({ editedActivityId = null; activityEditor = true }, Modifier.testTag("planning-record-activity")) { Text("Noter une activité réalisée") }
++        TextButton({ formOwner++; editedActivityId = null; activitySource = null; activityEditor = true }, Modifier.testTag("planning-record-activity")) { Text("Noter une activité réalisée") }
+         if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
+         (ready.second.unresolved + calendarRead.unresolved).distinctBy { listOf(it.engagementId, it.subject, it.localDate, it.localStartMinute, it.zoneId) }.forEach { issue ->
+             SignatureSurface(SignatureTone.CALM) {
+@@ -234,24 +303,28 @@
+         goalKey?.let { id -> PlanningGoals.sheet(id, scene, input)?.let { sheet ->
+             ModalBottomSheet(onDismissRequest = { goalKey = null }) {
+                 Column(Modifier.verticalScroll(rememberScrollState()).padding(16.dp)) {
+-                    GoalSheet2027(sheet, { row -> goalKey = null; rowKey = row.key }, { goalKey = null; openUnplacedRequest++ },
++                    GoalSheet2027(sheet, { row -> goalKey = null; selectRow(row) }, { goalKey = null; openUnplacedRequest++ },
+                         { goalKey = null; openGoal(id) }, { goalKey = null; chooseGoals() })
+                 }
+             }
+         } }
+         Planning2027(scene,
+-            openDone = { row -> editedActivityId = row.key.removePrefix("done-"); activityEditor = true },
++            openDone = { row -> formOwner++; editedActivityId = row.key.removePrefix("done-"); activitySource = current.input.activities.singleOrNull { it.id == editedActivityId }; activityEditor = activitySource != null },
+             onAdd = { formOwner++; editing = null; editingExpected = null; temporalError = null; draft = EngagementDraft(); attempted = false; form = true },
+-            onRow = { rowKey = it.key },
++            onRow = ::selectRow,
+             onRestore = { write(PlanningIntent.RestoreOn(it.engagementId, it.occurrenceDay)) },
+             onResume = { write(PlanningIntent.Resume(it.engagementId)) },
+             modifier = Modifier.testTag("sport-planning-live"),
+             workouts = workouts,
+-            onWorkout = { row ->
++            onWorkout = { row -> gestures.bind {
+                 val fresh = vm.sportState.value?.let(SportPlanningBinding::canonicalActivities)?.singleOrNull { it.id == row.expected.id }
+-                if (fresh != null && fresh.state == ActivityState.PLANNED && fresh.targets.isNotEmpty()) preview(WeekActions.adoptedPlan(fresh))
+-                else vm.message.value = "Cette séance n'est plus prévue. Relis la semaine."
+-            },
++                when {
++                    fresh != row.expected -> vm.message.value = "Cette séance a changé. Relis la semaine avant d’ouvrir son aperçu."
++                    fresh == null || fresh.state != ActivityState.PLANNED -> vm.message.value = "Cette activité n’est plus une séance prévue."
++                    fresh.targets.isEmpty() -> vm.message.value = "Cette activité prévue ne contient pas de prescription de séance à afficher."
++                    else -> preview(WeekActions.adoptedPlan(fresh))
++                }
++            }.invoke() },
+             onMoveWorkout = if (busy || budgetSaving) null else { row -> openWorkoutMove(row, row.date) },
+             onDropWorkout = if (busy || budgetSaving) null else { row, date ->
+                 val draft = PlannedWorkoutPlanning.draft(row.expected, date, clock.zone)
+@@ -289,34 +362,36 @@
+         receipt?.let { Text(it, Modifier.testTag("planning-receipt")) }
+         // L'annulation ne vaut que pour l'état exact écrit par cet écran : si le journal a changé ailleurs, elle disparaît.
+         val undoable = undoBefore != null && undoAfter?.associateBy { it.id } == current.engagements.associateBy { it.id }
+-        if (undoable) TextButton({
+-            val before = undoBefore ?: return@TextButton
+-            val expected = undoAfter ?: return@TextButton
+-            vm.run {
++        if (undoable) TextButton(gestures.bind {
++            val before = undoBefore ?: return@bind
++            val expected = undoAfter ?: return@bind
++            val sourceEpoch = epoch
++            vm.run(onError = { temporalError = it }) {
+                 // Pour annuler un ajout, conserver son identité avec le statut ENDED, sans effacer son historique.
+                 val restore = before + expected.filter { e -> before.none { it.id == e.id } }.map { it.copy(status = SportEngagement.Status.ENDED) }
+-                vm.repo.replaceSportEngagements(expected, restore, zone)
++                vm.repo.replaceSportEngagements(expected, restore, zone, verifySource = { require(vm.dataEpoch.value == sourceEpoch) { "Les données ont changé. Relis le planning." } })
+                 undoBefore = null; undoAfter = null; receipt = "Modification annulée"
+             }
+         }, enabled = !busy) { Text("Annuler la modification") }
+     }
+     workoutMove?.let { moving ->
+-        ModalBottomSheet(onDismissRequest = { if (!busy) { workoutMove = null; workoutMoveError = null } }) {
++        ModalBottomSheet(onDismissRequest = { if (!busy && workoutReview.pending == null) { workoutMove = null; workoutMoveError = null } }) {
+             Column(Modifier.verticalScroll(rememberScrollState())) {
+                 workoutMoveError?.let { Text(it, Modifier.padding(20.dp).testTag("planning-workout-stale"), color = MaterialTheme.colorScheme.error) }
+-                PlannedWorkoutMoveSheet(moving, now, busy || budgetSaving, { workoutMove = it; workoutMoveError = null },
++                if (workoutReview.pending != null) Text("Vérification du déplacement…", Modifier.padding(20.dp).testTag("planning-workout-preparing"))
++                PlannedWorkoutMoveSheet(moving, now, busy || budgetSaving || workoutReview.pending != null, { if (workoutReview.pending == null) { workoutMove = it; workoutMoveError = null } },
+                     { at -> reviewWorkout(moving, at) }, { workoutMove = null; workoutMoveError = null })
+             }
+         }
+     }
+     if (activityEditor) {
+-        val activity = current.input.activities.firstOrNull { it.id == editedActivityId }
+-        if (editedActivityId != null && activity == null) {
+-            LaunchedEffect(editedActivityId) { activityEditor = false; vm.message.value = "Cette activité n'est plus dans le journal." }
+-        } else ActivityForm(activity, current.input.activities, dismiss = { activityEditor = false },
+-            courseOptions = vm::activityCourseChoices,
+-            remove = activity?.let { saved -> { vm.deleteWorkout(saved.id) { activityEditor = false } } }) { saved ->
+-            vm.saveActivity(saved) { activityEditor = false }
++        val source = activitySource
++        val latest = source?.let { expected -> SportPlanningBinding.canonicalActivities(current).singleOrNull { it.id == expected.id } }
++            ?.takeIf { it.state == ActivityState.COMPLETED || it.state == ActivityState.PARTIAL }
++        ActivityFormWithReceipt(source, latest, current.input.activities, dismiss = { activityEditor = false },
++            canonicalSource = source, courseOptions = vm::activityCourseChoices,
++            remove = source?.let { saved -> { vm.deleteWorkout(saved.id) { activityEditor = false } } }) { expected, value, failed, accepted ->
++            vm.saveActivity(expected, value, onError = failed, onSaved = accepted)
+         }
+     }
+     // D-824-01 : le formulaire dépasse la hauteur de la feuille développée (« Fermer » hors écran en 411×891 dp ;
+@@ -358,35 +433,74 @@
+                 modifier = Modifier.verticalScroll(rememberScrollState()), busy = budgetSaving, errorText = budgetError)
+         }
+     }
+-    val selected = rows.firstOrNull { it.key == rowKey }
+-    if (selected is PlannedRow && move == null && !form) ModalBottomSheet(onDismissRequest = { rowKey = null }) {
+-        CourseSheet2027(PlanningAgenda.courseSheet(selected, input), onAction = { action ->
++    val selectedSource = rowSelection
++    val selectionCurrent = selectedSource != null && selectedSource.current(rows, current.revision, zone, today) &&
++        (selectedSource.row !is ProposedRow || selectedSource.proposal(ready.second.proposals) != null)
++    val selected = selectedSource?.row
++    if (selectedSource != null && !selectionCurrent && writeState.pending == null && writeState.completed == null && move == null && !form) {
++        ModalBottomSheet(onDismissRequest = { rowSelection = null }) {
++            Column(Modifier.padding(20.dp)) {
++                Text(selectedSource.row.titleFr, style = MaterialTheme.typography.titleMedium)
++                Text("${GoalDates.display(selectedSource.row.startAt, ZoneId.of(selectedSource.zoneId))} · ${selectedSource.row.timeFr} (${selectedSource.zoneId})")
++                Text("Cette proposition ou ce cours a changé. Aucun autre candidat ne remplace ta sélection ; ferme cette fiche puis ouvre la source actuelle.", Modifier.testTag("planning-selection-stale"))
++                TextButton({ rowSelection = null }) { Text("Revenir à la semaine") }
++            }
++        }
++    }
++    if (selectionCurrent && selected is PlannedRow && move == null && !form) ModalBottomSheet(onDismissRequest = { rowSelection = null }) {
++        key(requireNotNull(selectedSource).token) { CourseSheet2027(PlanningAgenda.courseSheet(selected, input), onAction = { action ->
+             when (action) {
+-                CourseAction.MOVE_DAY -> { formOwner++; move = selected; moveDraft = PlanningForm.moveDraftOf(selected, zone); attempted = false; temporalError = null }
++                CourseAction.MOVE_DAY -> {
++                    if (!busy && writeState.pending == null) {
++                        val source = requireNotNull(selectedSource)
++                        val course = source.expectedEngagements.single { it.id == selected.engagementId }
++                        formOwner++; move = selected; moveSelection = source
++                        moveDraft = PlanningForm.moveDraftOf(selected, course.zoneId); attempted = false; temporalError = null
++                    }
++                }
+                 CourseAction.EDIT -> {
+                     edit(input.engagements.first { it.id == selected.engagementId })
+                 }
+                 else -> PlanningAgenda.intentFor(selected, action) { UUID.randomUUID().toString() }?.let {
+-                    if (action == CourseAction.END) ending = it else write(it)
+-                }
+-            }
+-        })
+-    }
+-    if (selected is ProposedRow) ModalBottomSheet(onDismissRequest = { rowKey = null }) {
+-        val proposed = ready.second.proposals.firstOrNull { p -> p.proposal.plan?.plan?.id == selected.planId &&
+-            p.slot.startAt == selected.startAt }
++                    write(it, requireNotNull(selectedSource).expectedEngagements)
++                }
++            }
++        }) }
++    }
++    if (selectionCurrent && selected is ProposedRow) ModalBottomSheet(onDismissRequest = { rowSelection = null }) {
++        val proposed = selectedSource?.proposal(ready.second.proposals)
+         ProposalSheet2027(PlanningAgenda.proposalSheet(selected, input),
+-            onView = { proposed?.proposal?.plan?.plan?.let(preview) },
+-            onStart = { proposed?.let { p -> vm.startPlannedSession(p.slot, p.proposal) { rowKey = null; back() } } })
++            onView = { gestures.bind {
++                if (selectedSource != null && liveSelectionCurrent(selectedSource)) proposed?.proposal?.plan?.plan?.let(preview)
++                else vm.message.value = "Cette proposition a changé. Relis la semaine avant d’ouvrir son aperçu."
++            }.invoke() },
++            onStart = { gestures.bind {
++                if (selectedSource != null && liveSelectionCurrent(selectedSource)) proposed?.let { p ->
++                    if (!vm.busy.value) {
++                        val ticket = startedSession.begin(formOwner, rowSelection?.token)
++                        vm.startPlannedSession(p.slot, p.proposal) { startedSession.accepted(ticket) }
++                    }
++                } else vm.message.value = "Cette proposition a changé. Relis la semaine avant de commencer."
++            }.invoke() })
+     }
+     move?.let { row -> ModalBottomSheet(onDismissRequest = { formOwner++; move = null }) { Column(Modifier.verticalScroll(rememberScrollState())) {
+         temporalError?.let { Text(it, color = MaterialTheme.colorScheme.error,
+             modifier = Modifier.testTag("planning-move-error").semantics { liveRegion = LiveRegionMode.Polite }) }
+         MoveForm2027(PlanningForm.TITLE_MOVE, row.titleFr, moveDraft, { moveDraft = it },
+-            if (attempted) PlanningForm.checkMove(moveDraft, today) else null,
+-            onSubmit = { attempted = true; PlanningForm.toMove(moveDraft, row,
+-                input.engagements.firstOrNull { it.id == row.engagementId }, today) { UUID.randomUUID().toString() }?.let(::write) },
+-            onClose = { formOwner++; move = null })
++            if (attempted) PlanningForm.checkMove(moveDraft, moveSelection?.expectedEngagements?.singleOrNull { it.id == row.engagementId }
++                ?.let { Instant.ofEpochMilli(nowMillis()).atZone(ZoneId.of(it.zoneId)).toLocalDate() } ?: today) else null,
++            onSubmit = {
++                attempted = true
++                val source = moveSelection
++                val course = source?.expectedEngagements?.singleOrNull { it.id == row.engagementId }
++                if (source == null || course == null || !source.current(rows, current.revision, zone, today))
++                    temporalError = "Ce cours ou son contexte civil a changé. Tes champs restent conservés ; ferme puis rouvre sa source avant de confirmer."
++                else PlanningForm.toMove(moveDraft, row, SportPlanningBinding.experience(course),
++                    Instant.ofEpochMilli(nowMillis()).atZone(ZoneId.of(course.zoneId)).toLocalDate()) { UUID.randomUUID().toString() }
++                    ?.let { write(it, source.expectedEngagements) }
++            },
++            onClose = { formOwner++; move = null; moveSelection = null },
++            zoneId = moveSelection?.expectedEngagements?.singleOrNull { it.id == row.engagementId }?.zoneId)
+     } } }
+     unresolvedMove?.let { issue -> ModalBottomSheet(onDismissRequest = { formOwner++; unresolvedMove = null }) {
+         val courseZone = ZoneId.of(issue.zoneId)
+@@ -404,9 +518,7 @@
+                     write(PlanningIntent.MoveOn(issue.engagementId, CivilInstant.startOfDay(originDay, courseZone),
+                         CivilInstant.startOfDay(targetDay, courseZone), minute, UUID.randomUUID().toString()))
+                 }
+-            }, onClose = { formOwner++; unresolvedMove = null })
++            }, onClose = { formOwner++; unresolvedMove = null }, zoneId = issue.zoneId)
+     } }
+-    ending?.let { intent -> Confirm("Arrêter ce cours ?", "Les activités réalisées restent dans le journal.", "Arrêter", { ending = null }) {
+-        write(intent); ending = null
+-    } }
++
+ }
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/Planning2027.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/Planning2027.kt
+@@ -175,7 +175,7 @@
+     onDrag: ((Offset?, Boolean) -> Unit)?) {
+     var bounds by remember { mutableStateOf(Rect.Zero) }
+     val currentDrag by rememberUpdatedState(onDrag)
+-    val gesture = if (onDrag == null) Modifier else Modifier.pointerInput(row.expected) {
++    val gesture = if (onDrag == null) Modifier else Modifier.pointerInput(row.expected, row.date, row.timeFr, row.sourceZoneFr) {
+         var point = Offset.Zero
+         detectDragGesturesAfterLongPress(
+             onDragStart = { point = bounds.topLeft + it; currentDrag?.invoke(point, false) },
+@@ -420,7 +420,7 @@
+  */
+ @Composable
+ internal fun CourseSheet2027(sheet: CourseSheet, onAction: (CourseAction) -> Unit, modifier: Modifier = Modifier) {
+-    var confirmEnd by remember(sheet.engagementId) { mutableStateOf(false) }
++    var confirmation by rememberSaveable(sheet.engagementId, sheet.subtitleFr) { mutableStateOf<CourseAction?>(null) }
+     Column(modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 24.dp).testTag("planning-course-sheet"),
+         verticalArrangement = Arrangement.spacedBy(18.dp)) {
+         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+@@ -428,17 +428,21 @@
+             Text(sheet.subtitleFr, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+             sheet.stateFr?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.tertiary) }
+         }
+-        if (confirmEnd) Column(Modifier.testTag("planning-end-confirmation"), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+-            Text(sheet.endConfirmTitleFr, style = MaterialTheme.typography.titleMedium)
+-            Text(sheet.endConfirmFr, style = MaterialTheme.typography.bodyMedium)
+-            Button({ onAction(CourseAction.END) }, Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag("planning-end-confirm"),
+-                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error, contentColor = MaterialTheme.colorScheme.onError)) {
+-                Text("Arrêter ce cours")
+-            }
+-            OutlinedButton({ confirmEnd = false }, Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("planning-end-keep")) { Text("Garder ce cours") }
++        val confirming = confirmation
++        if (confirming != null) {
++            val ending = confirming == CourseAction.END
++            Column(Modifier.testTag(if (ending) "planning-end-confirmation" else "planning-cancel-confirmation"), verticalArrangement = Arrangement.spacedBy(10.dp)) {
++                Text(if (ending) sheet.endConfirmTitleFr else "Annuler ce cours ce jour-là ?", style = MaterialTheme.typography.titleMedium)
++                Text(if (ending) sheet.endConfirmFr else "Seule cette occurrence prévue sera annulée. Les autres cours et les activités déjà réalisées restent dans le journal.", style = MaterialTheme.typography.bodyMedium)
++                Button({ onAction(confirming) }, Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag(if (ending) "planning-end-confirm" else "planning-cancel-confirm"),
++                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error, contentColor = MaterialTheme.colorScheme.onError)) {
++                    Text(if (ending) "Arrêter ce cours" else "Confirmer l’annulation")
++                }
++                OutlinedButton({ confirmation = null }, Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag(if (ending) "planning-end-keep" else "planning-cancel-keep")) { Text("Garder ce cours") }
++            }
+         } else {
+-            SheetGroup(sheet.dayGroupFr, sheet.dayActions, onAction)
+-            SheetGroup(sheet.allGroupFr, sheet.allActions) { a -> if (a == CourseAction.END) confirmEnd = true else onAction(a) }
++            SheetGroup(sheet.dayGroupFr, sheet.dayActions) { action -> if (action == CourseAction.CANCEL_DAY) confirmation = action else onAction(action) }
++            SheetGroup(sheet.allGroupFr, sheet.allActions) { action -> if (action == CourseAction.END) confirmation = action else onAction(action) }
+         }
+     }
+ }
+@@ -566,12 +570,14 @@
+     onSubmit: () -> Unit,
+     onClose: () -> Unit,
+     modifier: Modifier = Modifier,
++    zoneId: String? = null,
+ ) {
+     Column(modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 24.dp).testTag("planning-move"), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+             FitText(titleFr, MaterialTheme.typography.headlineSmall, Modifier.semantics { heading() }, fontWeight = FontWeight.SemiBold)
+             Text(subtitleFr, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+         }
++        zoneId?.let { Text("Date et heure du lieu : $it", Modifier.testTag("planning-move-zone"), style = MaterialTheme.typography.bodySmall) }
+         PlanningField("Nouvelle date", draft.dateText, { onDraft(draft.copy(dateText = it)) }, check?.get(DraftField.DATE), "planning-move-date", placeholder = "22/10")
+         PlanningField("Nouvelle heure", draft.timeText, { onDraft(draft.copy(timeText = it)) }, check?.get(DraftField.TIME), "planning-move-time", placeholder = "18:30")
+         Text("Les autres cours ne changent pas.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/PlannedWorkoutMoveSheet.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/PlannedWorkoutMoveSheet.kt
+@@ -1,35 +1,54 @@
+ package com.programmesport.adaptive
+ 
+ import androidx.compose.foundation.layout.*
++import androidx.compose.foundation.selection.selectable
++import androidx.compose.foundation.text.KeyboardOptions
++import androidx.compose.foundation.text.KeyboardActions
+ import androidx.compose.material3.*
+ import androidx.compose.runtime.Composable
+ import androidx.compose.ui.Modifier
++import androidx.compose.ui.focus.focusRequester
+ import androidx.compose.ui.platform.testTag
+ import androidx.compose.ui.unit.dp
++import androidx.compose.ui.semantics.Role
++import androidx.compose.ui.semantics.semantics
++import androidx.compose.ui.semantics.contentDescription
++import androidx.compose.ui.semantics.LiveRegionMode
++import androidx.compose.ui.semantics.liveRegion
++import androidx.compose.ui.text.input.ImeAction
+ import java.time.Instant
+ 
+ /** Preparation only. The global reviewed action is the sole durable confirmation. */
+ @Composable
+ internal fun PlannedWorkoutMoveSheet(draft: PlannedWorkoutMoveDraft, now: Long, busy: Boolean,
+     onDraft: (PlannedWorkoutMoveDraft) -> Unit, onReview: (Long) -> Unit, onClose: () -> Unit) {
++    val focusTime = androidx.compose.runtime.remember { androidx.compose.ui.focus.FocusRequester() }
++    val clearInput = rememberClearInputFocus()
+     val check = draft.check(now)
+     Column(Modifier.fillMaxWidth().padding(20.dp).testTag("planning-workout-move"), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+         Text("Déplacer cette séance", style = MaterialTheme.typography.headlineSmall)
+         Text("Créneau actuel : ${Instant.ofEpochMilli(draft.expected.at).atZone(java.time.ZoneId.of(draft.expected.zone))}")
+         Text("Nouvel horaire dans le fuseau ${draft.zoneId}. La prescription et les unités restent identiques.")
+         OutlinedTextField(draft.dateText, { onDraft(draft.copy(dateText = it, offsetSeconds = null)) },
+-            Modifier.fillMaxWidth().testTag("planning-workout-date"), label = { Text("Date · AAAA-MM-JJ") }, singleLine = true)
++            Modifier.fillMaxWidth().testTag("planning-workout-date"), label = { Text("Date · AAAA-MM-JJ") }, singleLine = true, enabled = !busy,
++            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next), keyboardActions = KeyboardActions(onNext = { focusTime.requestFocus() }))
+         OutlinedTextField(draft.timeText, { onDraft(draft.copy(timeText = it, offsetSeconds = null)) },
+-            Modifier.fillMaxWidth().testTag("planning-workout-time"), label = { Text("Heure · HH:mm") }, singleLine = true)
++            Modifier.fillMaxWidth().focusRequester(focusTime).testTag("planning-workout-time"), label = { Text("Heure · HH:mm") }, singleLine = true, enabled = !busy,
++            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done), keyboardActions = KeyboardActions(onDone = { clearInput() }))
+         check.offsets.forEach { offset ->
+-            Row { RadioButton(draft.offsetSeconds == offset.totalSeconds,
+-                { onDraft(draft.copy(offsetSeconds = offset.totalSeconds)) }, enabled = !busy)
+-                TextButton({ onDraft(draft.copy(offsetSeconds = offset.totalSeconds)) }, enabled = !busy) { Text("UTC$offset") } }
++            val selected = draft.offsetSeconds == offset.totalSeconds
++            Row(Modifier.fillMaxWidth().heightIn(min = 48.dp)
++                .selectable(selected, enabled = !busy, role = Role.RadioButton, onClick = { clearInput(); onDraft(draft.copy(offsetSeconds = offset.totalSeconds)) })
++                .semantics(mergeDescendants = true) { contentDescription = "Décalage UTC$offset" }
++                .testTag("planning-workout-offset-${offset.totalSeconds}")) {
++                RadioButton(selected, onClick = null, enabled = !busy)
++                Text("UTC$offset", Modifier.padding(vertical = 12.dp))
++            }
+         }
+-        check.error?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("planning-workout-error")) }
++        check.error?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("planning-workout-error").semantics { liveRegion = LiveRegionMode.Polite }) }
+         Text("La vérification contrôle aussi tes cours, ta récupération et tes disponibilités. Tu reliras le changement avant de confirmer.", style = MaterialTheme.typography.bodySmall)
+-        Button({ check.at?.let(onReview) }, enabled = !busy && check.at != null,
++        Button({ clearInput(); check.at?.let(onReview) }, enabled = !busy && check.at != null,
+             modifier = Modifier.fillMaxWidth().testTag("planning-workout-review")) { Text("Vérifier le déplacement") }
+-        TextButton(onClose, enabled = !busy, modifier = Modifier.fillMaxWidth()) { Text("Annuler") }
++        TextButton({ clearInput(); onClose() }, enabled = !busy, modifier = Modifier.fillMaxWidth()) { Text("Annuler") }
+     }
+ }
+--- /dev/null
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/PlanningSelectionContinuity.kt
+@@ -0,0 +1,21 @@
++package com.programmesport.adaptive
++
++import com.programmesport.*
++import com.programmesport.experience.planning.*
++import java.time.LocalDate
++import java.util.UUID
++import kotlinx.serialization.encodeToString
++
++/** An agenda key identifies a position, not the prescription or occurrence reviewed there. RAM only. */
++internal class PlanningRowSelection(val row: PlanningRow, val revision: List<String>, val zoneId: String,
++    val civilDay: LocalDate, engagements: List<SportEngagement>, proposal: SportPlanner.ProposedSession?) {
++    val token = UUID.randomUUID().toString()
++    val expectedEngagements = Codec.json.decodeFromString<List<SportEngagement>>(Codec.json.encodeToString(engagements))
++    val plan = proposal?.proposal?.plan?.plan?.let { Codec.json.decodeFromString<Plan>(Codec.json.encodeToString(it)) }
++    val slot = proposal?.slot
++    fun current(rows: List<PlanningRow>, revision: List<String>, zoneId: String, day: LocalDate): Boolean =
++        this.revision == revision && this.zoneId == zoneId && civilDay == day && rows.singleOrNull { it.key == row.key } == row
++    fun proposal(proposals: List<SportPlanner.ProposedSession>): SportPlanner.ProposedSession? =
++        proposals.singleOrNull { it.slot == slot && it.proposal.plan?.plan == plan && plan != null }
++    override fun toString() = "PlanningRowSelection(REDACTED)"
++}
+--- /dev/null
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/PlanningWriteContinuity.kt
+@@ -0,0 +1,78 @@
++package com.programmesport.adaptive
++
++import androidx.compose.runtime.*
++import com.programmesport.*
++import com.programmesport.experience.planning.*
++import java.util.UUID
++
++/** The VM's completion mutates this RAM holder, never a departed composition's primitive state. */
++internal class PlanningWriteContinuity {
++    class Ticket(val owner: Long, val draft: EngagementDraft, val move: MoveDraft, val selection: String?) {
++        val id = UUID.randomUUID().toString()
++        var writtenRevision: List<String>? = null
++            internal set
++        override fun toString() = "PlanningWriteContinuity.Ticket(REDACTED)"
++    }
++    val receipt = mutableStateOf<String?>(null)
++    val undoBefore = mutableStateOf<List<SportEngagement>?>(null)
++    val undoAfter = mutableStateOf<List<SportEngagement>?>(null)
++    val error = mutableStateOf<String?>(null)
++    var pending by mutableStateOf<Ticket?>(null)
++        private set
++    var completed by mutableStateOf<Ticket?>(null)
++        private set
++    fun begin(owner: Long, draft: EngagementDraft, move: MoveDraft, selection: String?): Ticket? {
++        if (pending != null || completed != null) return null
++        return Ticket(owner, draft, move, selection).also { pending = it; error.value = null }
++    }
++    fun fail(ticket: Ticket, reason: String) { if (pending === ticket) { pending = null; error.value = reason } }
++    fun accepted(ticket: Ticket, text: String, before: List<SportEngagement>?, after: List<SportEngagement>?, revision: List<String>) {
++        if (pending !== ticket) return
++        receipt.value = text; undoBefore.value = before; undoAfter.value = after
++        ticket.writtenRevision = revision.toList()
++        pending = null; completed = ticket
++    }
++    fun consumed(ticket: Ticket) { if (completed === ticket) completed = null }
++}
++
++/** Keeps a target until the existing global P4 review has actually been published. */
++internal class PlanningWorkoutReviewContinuity {
++    class Ticket(val owner: Long, val draft: PlannedWorkoutMoveDraft) {
++        val id = UUID.randomUUID().toString()
++        override fun toString() = "PlanningWorkoutReviewContinuity.Ticket(REDACTED)"
++    }
++    val error = mutableStateOf<String?>(null)
++    var pending by mutableStateOf<Ticket?>(null)
++        private set
++    var ready by mutableStateOf<Ticket?>(null)
++        private set
++    fun begin(owner: Long, draft: PlannedWorkoutMoveDraft): Ticket? {
++        if (pending != null || ready != null) return null
++        return Ticket(owner, draft).also { pending = it; error.value = null }
++    }
++    fun fail(ticket: Ticket, reason: String) { if (pending === ticket) { pending = null; error.value = reason } }
++    fun prepared(ticket: Ticket) { if (pending === ticket) { pending = null; ready = ticket } }
++    fun consumed(ticket: Ticket) { if (ready === ticket) ready = null }
++}
++
++/** Only the existing VM success callback produces a return receipt. Refusal never blocks a retry. */
++internal class PlanningSessionStartContinuity {
++    class Ticket(val owner: Long, val selection: String?) {
++        val id = UUID.randomUUID().toString()
++        var delivered = false
++            internal set
++        override fun toString() = "PlanningSessionStartContinuity.Ticket(REDACTED)"
++    }
++    private var requested: Ticket? = null
++    var completed by mutableStateOf<Ticket?>(null)
++        private set
++    fun begin(owner: Long, selection: String?) = Ticket(owner, selection).also { requested = it }
++    fun accepted(ticket: Ticket) {
++        if (requested === ticket && !ticket.delivered) { ticket.delivered = true; completed = ticket }
++    }
++    fun consume(owner: Long, selection: String?): Boolean {
++        val receipt = completed ?: return false
++        completed = null
++        return receipt.owner == owner && receipt.selection == selection
++    }
++}
+--- /dev/null
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/PlanningSourceReturnJourneyTest.kt
+@@ -0,0 +1,188 @@
++package com.programmesport.adaptive
++
++import androidx.compose.material3.MaterialTheme
++import androidx.compose.ui.semantics.SemanticsActions
++import androidx.compose.ui.test.*
++import androidx.compose.ui.test.junit4.StateRestorationTester
++import androidx.compose.ui.test.junit4.createComposeRule
++import androidx.lifecycle.ViewModelStore
++import androidx.test.core.app.ApplicationProvider
++import com.programmesport.*
++import java.time.*
++import kotlinx.coroutines.sync.Mutex
++import kotlinx.serialization.encodeToString
++import org.junit.After
++import org.junit.Assert.*
++import org.junit.Rule
++import org.junit.Test
++import org.junit.runner.RunWith
++import org.robolectric.RobolectricTestRunner
++import org.robolectric.annotation.Config
++import org.robolectric.util.ReflectionHelpers
++
++@RunWith(RobolectricTestRunner::class)
++@Config(sdk = [34], qualifiers = "fr-rFR-w411dp-h891dp", fontScale = 1.3f, application = TestSportApplication::class)
++class PlanningSourceReturnJourneyTest {
++    @get:Rule val compose = createComposeRule()
++    private val models = ViewModelStore()
++    private val restoration = StateRestorationTester(compose)
++    @After fun close() { compose.runOnIdle { models.clear() } }
++    private val now = Instant.parse("2027-11-08T08:00:00Z").toEpochMilli()
++    private val venueZone = ZoneId.of("America/New_York")
++    private val originDay = LocalDate.of(2027, 11, 9).atStartOfDay(venueZone).toInstant().toEpochMilli()
++    private val course = SportEngagement("SYNTHETIC-course", "SYNTHETIC cours NY", "swim", SportEngagement.Recurrence.ONE_OFF,
++        dayAt = originDay, startMinute = 18 * 60 + 30, minutes = 60, zoneId = venueZone.id)
++    private val previews = mutableListOf<Plan>()
++    private fun model(planned: Boolean = false): Pair<AppModel, Activity?> {
++        val vm = AppModel(ApplicationProvider.getApplicationContext<TestSportApplication>())
++        models.put("SYNTHETIC-planning", vm)
++        val template = vm.pack.templates.first { it.id == "foundation" }
++        val activity = if (planned) Activity("SYNTHETIC-planned", template.sport,
++            LocalDate.of(2027, 11, 9).atTime(18, 0).toInstant(ZoneOffset.UTC).toEpochMilli(), "UTC",
++            sources = listOf(Source(Origin.MANUAL, "SYNTHETIC programme", "planner:${template.id}", now)),
++            targets = template.steps, planned = template.steps.groupBy { it.exercise }.mapValues { it.value.sumOf { step -> step.sets } },
++            state = ActivityState.PLANNED) else null
++        compose.repositoryFixture {
++            vm.repo.reset()
++            vm.repo.put("settings", "preferences", Codec.json.encodeToString(Settings(timeZoneId = "UTC", easyPace = 390,
++                windows = listOf("06:00", "23:00"), weeklyMinutes = (1..7).associateWith { 180 })), now)
++            vm.pack.equipment.forEach { vm.repo.put("equipment", it.id, Codec.json.encodeToString(it.copy(confirmed = true)), now) }
++            if (activity == null) vm.repo.saveSportEngagement(course)
++            else vm.repo.put("activity", activity.id, Codec.json.encodeToString(activity), activity.at)
++        }
++        restoration.setContent { MaterialTheme { SportPlanningScreen(vm, {}, { previews += it }, nowMillis = { now }) } }
++        settled(vm)
++        return vm to activity
++    }
++    private fun settled(vm: AppModel) = compose.awaitOrDump("actual current planning", 25_000) {
++        !vm.busy.value && compose.onAllNodesWithTag("sport-planning-live").fetchSemanticsNodes().isNotEmpty()
++    }
++    private fun openCourse() {
++        compose.onNodeWithTag("planning-row-course-${course.id}-$originDay").performScrollTo().performClick()
++        compose.expandPlanningSheet(compose)
++    }
++    private fun openMove() {
++        openCourse(); compose.onNodeWithTag("planning-action-move_day").performScrollTo().performClick()
++        compose.expandPlanningSheet(compose)
++    }
++    private fun savedCourse(vm: AppModel) = compose.repositoryFixture { vm.repo.sportSnapshot(vm.pack).engagements.single() }
++
++    @Test fun courseDateMoveUsesTheVenueWallTimeInsteadOfReinterpretingTheDisplayedUtcTimeAfterRotation() {
++        val (vm, _) = model()
++        openMove()
++        compose.onNodeWithTag("planning-move-time").performScrollTo().assertTextContains("18:30")
++        compose.onNodeWithTag("planning-move-zone").performScrollTo().assertTextContains(venueZone.id)
++        compose.onNodeWithTag("planning-move-date").performScrollTo().performTextReplacement("10/11/2027")
++        restoration.emulateSavedInstanceStateRestore()
++        compose.expandPlanningSheet(compose)
++        compose.onNodeWithTag("planning-move-time").performScrollTo().assertTextContains("18:30")
++        compose.onNodeWithTag("planning-move-submit").performScrollTo().performClick()
++        compose.awaitOrDump("one exact moved course") { !vm.busy.value && vm.sportState.value?.engagements?.singleOrNull()?.exceptions?.size == 1 }
++        settled(vm)
++        val saved = savedCourse(vm)
++        assertEquals(course.id, saved.id); assertEquals(course.startMinute, saved.startMinute); assertEquals(course.zoneId, saved.zoneId)
++        val exception = saved.exceptions.single()
++        assertEquals(18 * 60 + 30, exception.movedStartMinute)
++        assertEquals(LocalDate.of(2027, 11, 10), Instant.ofEpochMilli(exception.movedDay!!).atZone(venueZone).toLocalDate())
++        assertEquals(originDay, exception.day)
++        assertTrue(compose.repositoryFixture { vm.repo.current().none { it.kind in setOf("activity", "session", "test") } })
++        compose.onNodeWithTag("planning-receipt").performScrollTo().assertExists()
++    }
++    @Test fun cancellingOneOccurrenceHasOneExplicitConfirmationAndItsActualReceiptSurvivesRotation() {
++        val (vm, _) = model()
++        openCourse()
++        val before = compose.repositoryFixture { vm.repo.current() }
++        compose.onNodeWithTag("planning-action-cancel_day").performScrollTo().performClick()
++        compose.onNodeWithTag("planning-cancel-confirmation").assertExists()
++        assertEquals(before, compose.repositoryFixture { vm.repo.current() })
++        restoration.emulateSavedInstanceStateRestore(); compose.expandPlanningSheet(compose)
++        compose.onNodeWithTag("planning-cancel-keep").performScrollTo().performClick()
++        assertEquals(before, compose.repositoryFixture { vm.repo.current() })
++        compose.onNodeWithTag("planning-action-cancel_day").performScrollTo().performClick()
++        val gate = ReflectionHelpers.getField<Mutex>(vm.repo, "mutex"); val owner = Any(); var held = false
++        try {
++            compose.repositoryFixture { gate.lock(owner); held = true }
++            val confirm = compose.onNodeWithTag("planning-cancel-confirm").performScrollTo().fetchSemanticsNode().config[SemanticsActions.OnClick].action!!
++            compose.runOnIdle { confirm(); confirm() }
++            compose.awaitOrDump("actual cancellation queued") { vm.busy.value }
++            restoration.emulateSavedInstanceStateRestore()
++            gate.unlock(owner); held = false
++            settled(vm)
++            compose.onNodeWithTag("planning-receipt").performScrollTo().assertExists()
++            compose.onNodeWithText("Annuler la modification").performScrollTo().assertExists()
++            val saved = savedCourse(vm)
++            assertEquals(EngagementException.Kind.CANCELLED, saved.exceptions.single().kind)
++            assertEquals(originDay, saved.exceptions.single().day)
++            assertEquals(2, compose.repositoryFixture { vm.repo.backup().entries.count { it.kind == "sport_engagement" } })
++            assertTrue(compose.repositoryFixture { vm.repo.current().none { it.kind in setOf("activity", "session", "test") } })
++        } finally { if (held) gate.unlock(owner) }
++    }
++    @Test fun aChangedCourseCannotRebaseAnOpenMoveTargetOntoTheNewSource() {
++        val (vm, _) = model()
++        openMove()
++        compose.onNodeWithTag("planning-move-date").performScrollTo().performTextReplacement("10/11/2027")
++        val changed = course.copy(minutes = 90)
++        compose.repositoryFixture { vm.repo.replaceSportEngagements(listOf(course), listOf(changed), "UTC") }
++        settled(vm)
++        compose.expandPlanningSheet(compose)
++        val before = compose.repositoryFixture { vm.repo.current() }
++        compose.onNodeWithTag("planning-move-submit").performScrollTo().performClick()
++        compose.onNodeWithTag("planning-move-error").performScrollTo().assertTextContains("a changé")
++        compose.onNodeWithTag("planning-move-date").performScrollTo().assertTextContains("10/11/2027")
++        compose.onNodeWithTag("planning-move-time").performScrollTo().assertTextContains("18:30")
++        assertEquals(changed, savedCourse(vm)); assertEquals(before, compose.repositoryFixture { vm.repo.current() })
++    }
++    @Test fun anOlderPlannedCardCannotOpenADifferentPrescriptionWithTheSameIdentity() {
++        val (vm, originalOrNull) = model(planned = true); val original = requireNotNull(originalOrNull)
++        val old = compose.onNodeWithTag("planning-workout-${original.id}").performScrollTo().fetchSemanticsNode().config[SemanticsActions.OnClick].action!!
++        val targets = original.targets.mapIndexed { index, step -> if (index == 0) step.copy(sets = step.sets + 1) else step }
++        val changed = original.copy(targets = targets, planned = targets.groupBy { it.exercise }.mapValues { it.value.sumOf { step -> step.sets } })
++        compose.repositoryFixture { vm.repo.put("activity", changed.id, Codec.json.encodeToString(changed), changed.at) }
++        compose.awaitOrDump("canonical changed prescription") {
++            vm.sportState.value?.let(SportPlanningBinding::canonicalActivities)?.singleOrNull() == changed
++        }
++        compose.runOnIdle { old() }
++        assertTrue(previews.isEmpty()); assertTrue(vm.message.value.orEmpty().contains("a changé"))
++        assertEquals(ActivityState.PLANNED, changed.state); assertTrue(changed.sets.isEmpty())
++        assertTrue(vm.sportState.value!!.input.activities.none { it.id == changed.id })
++        compose.onAllNodesWithTag("planning-row-done-${changed.id}").assertCountEquals(0)
++    }
++    @Test fun aRefusedWorkoutReviewKeepsItsTargetAndClosesOnlyAfterAnActualP4IsPrepared() {
++        val (vm, initial) = model(planned = true); val source = requireNotNull(initial)
++        val blocker = source.copy(id = "SYNTHETIC-blocker", at = LocalDate.of(2027, 11, 10).atTime(18, 0).toInstant(ZoneOffset.UTC).toEpochMilli())
++        compose.repositoryFixture { vm.repo.put("activity", blocker.id, Codec.json.encodeToString(blocker), blocker.at) }
++        compose.awaitOrDump("both actual calendar reservations") { vm.sportState.value?.plannedActivities?.size == 2 }
++        settled(vm)
++        compose.onNodeWithTag("planning-workout-move-${source.id}").performScrollTo().performClick()
++        compose.expandPlanningSheet(compose)
++        compose.onNodeWithTag("planning-workout-date").performScrollTo().performTextReplacement("2027-11-10")
++        compose.onNodeWithTag("planning-workout-review").performScrollTo().performClick()
++        compose.awaitOrDump("actual conflicting target refused") { compose.onAllNodesWithTag("planning-workout-stale").fetchSemanticsNodes().isNotEmpty() }
++        compose.onNodeWithTag("planning-workout-date").performScrollTo().assertTextContains("2027-11-10")
++        assertNull(vm.actionDraft.value)
++        assertEquals(source, compose.repositoryFixture { Snapshot(vm.repo.current(), true).activities.single { it.id == source.id } })
++        compose.repositoryFixture { vm.repo.delete("activity", blocker.id) }
++        compose.awaitOrDump("conflict removed explicitly") { vm.sportState.value?.plannedActivities?.size == 1 }
++        settled(vm); compose.expandPlanningSheet(compose)
++        compose.onNodeWithTag("planning-workout-review").performScrollTo().performClick()
++        compose.awaitOrDump("real P4 published") { vm.actionDraft.value != null }
++        compose.onNodeWithTag("planning-workout-move").assertDoesNotExist()
++        assertEquals(source, compose.repositoryFixture { Snapshot(vm.repo.current(), true).activities.single() })
++        assertTrue(vm.sportState.value!!.input.activities.none { it.id == source.id })
++    }
++    @Test fun endingACourseRequiresOneConfirmationRatherThanRepeatingTheSameQuestionInTheHost() {
++        val (vm, _) = model(); openCourse()
++        val before = compose.repositoryFixture { vm.repo.current() }
++        compose.onNodeWithTag("planning-action-end").performScrollTo().performClick()
++        compose.onNodeWithTag("planning-end-confirmation").assertExists()
++        assertEquals(before, compose.repositoryFixture { vm.repo.current() })
++        compose.onNodeWithTag("planning-end-confirm").performScrollTo().performClick()
++        compose.awaitOrDump("single explicit end confirmation committed") {
++            !vm.busy.value && vm.sportState.value?.engagements?.singleOrNull()?.status == SportEngagement.Status.ENDED
++        }
++        settled(vm)
++        assertEquals(2, compose.repositoryFixture { vm.repo.backup().entries.count { it.kind == "sport_engagement" } })
++        assertTrue(compose.repositoryFixture { vm.repo.current().none { it.kind in setOf("activity", "session", "test") } })
++    }
++
++}
+--- /dev/null
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/PlanningSelectionContinuityTest.kt
+@@ -0,0 +1,92 @@
++package com.programmesport.adaptive
++
++import android.content.Context
++import androidx.room.Room
++import androidx.test.core.app.ApplicationProvider
++import com.programmesport.*
++import com.programmesport.experience.planning.*
++import java.time.*
++import kotlinx.coroutines.runBlocking
++import kotlinx.serialization.encodeToString
++import org.junit.Assert.*
++import org.junit.Test
++import org.junit.runner.RunWith
++import org.robolectric.RobolectricTestRunner
++import org.robolectric.annotation.Config
++
++@RunWith(RobolectricTestRunner::class)
++@Config(sdk = [34], application = TestSportApplication::class)
++class PlanningSelectionContinuityTest {
++    private val now = Instant.parse("2027-11-08T08:00:00Z").toEpochMilli()
++    private val day = LocalDate.of(2027, 11, 8)
++    private val row = ProposedRow("same-slot", now, "08:00", "SYNTHETIC proposition", "Séance", "SYNTHETIC raison", true, "same-plan")
++    @Test fun aSlotKeyCannotAuthorizeANewCandidateCivilDayZoneOrJournalRevision() {
++        val selected = PlanningRowSelection(row, listOf("head"), "UTC", day, emptyList(), null)
++        assertTrue(selected.current(listOf(row), listOf("head"), "UTC", day))
++        assertFalse(selected.current(listOf(row.copy(titleFr = "SYNTHETIC autre candidat")), listOf("head"), "UTC", day))
++        assertFalse(selected.current(listOf(row), listOf("new-head"), "UTC", day))
++        assertFalse(selected.current(listOf(row), listOf("head"), "Europe/Paris", day))
++        assertFalse(selected.current(listOf(row), listOf("head"), "UTC", day.plusDays(1)))
++    }
++    @Test fun theExistingEngineProposalMustMatchTheWholePrescriptionEvenWhenPlanAndSlotIdsAreUnchanged() {
++        val pack = ContentPack.load()
++        val goal = Goal("g", "SYNTHETIC poussée", "push", "general_push", null, "", 1.0, null, GoalStatus.ACTIVE, now, now)
++        val input = Input(emptyList(), listOf(goal), emptyList(), pack.equipment.map { it.copy(confirmed = true) }, Settings(timeZoneId = "UTC"))
++        val offered = SessionOnDemand.propose(pack, input, now, SessionOnDemandRequest(SessionKind.STRENGTH, 45, false, emptySet(), now))
++        val plan = requireNotNull(offered.plan) { offered.blockers.joinToString() }
++        val proposal = SportPlanner.ProposedSession(SportPlanner.FreeSlot(day.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli(), 8 * 60, 45, now), offered, "SYNTHETIC placement")
++        val displayed = row.copy(planId = plan.plan.id)
++        val selected = PlanningRowSelection(displayed, listOf("head"), "UTC", day, emptyList(), proposal)
++        assertEquals(proposal, selected.proposal(listOf(proposal)))
++        val changed = proposal.copy(proposal = offered.copy(plan = plan.copy(plan = plan.plan.copy(
++            steps = plan.plan.steps.mapIndexed { index, step -> if (index == 0) step.copy(sets = step.sets + 1) else step }))))
++        assertEquals(proposal.slot, changed.slot); assertEquals(plan.plan.id, changed.proposal.plan!!.plan.id)
++        assertNull(selected.proposal(listOf(changed)))
++        assertEquals(plan.plan, selected.plan)
++    }
++    @Test fun oldWriteAndPreparationCallbacksCannotSettleTheExplicitRetry() {
++        val writes = PlanningWriteContinuity()
++        val first = requireNotNull(writes.begin(1, EngagementDraft(), MoveDraft("09/11/2027", "18:30"), "source"))
++        writes.fail(first, "SYNTHETIC refus")
++        val retry = requireNotNull(writes.begin(1, EngagementDraft(), MoveDraft("10/11/2027", "18:30"), "source"))
++        writes.accepted(first, "Ancien reçu", emptyList(), emptyList(), listOf("old"))
++        assertSame(retry, writes.pending); assertNull(writes.receipt.value)
++        writes.accepted(retry, "Reçu exact", emptyList(), emptyList(), listOf("current"))
++        assertSame(retry, writes.completed); assertEquals("Reçu exact", writes.receipt.value)
++        val source = Activity("planned", "strength", now + 3600000, "UTC", state = ActivityState.PLANNED)
++        val draft = PlannedWorkoutMoveDraft(source, "2027-11-10", "18:30", "UTC")
++        val reviews = PlanningWorkoutReviewContinuity()
++        val previous = requireNotNull(reviews.begin(2, draft)); reviews.fail(previous, "SYNTHETIC refus")
++        val current = requireNotNull(reviews.begin(2, draft.copy(timeText = "19:00")))
++        reviews.prepared(previous); assertSame(current, reviews.pending); assertNull(reviews.ready)
++        reviews.prepared(current); assertSame(current, reviews.ready)
++        val starts = PlanningSessionStartContinuity()
++        val oldStart = starts.begin(3, "old-source")
++        val currentStart = starts.begin(4, "current-source")
++        starts.accepted(oldStart); assertNull(starts.completed)
++        starts.accepted(currentStart); assertSame(currentStart, starts.completed)
++        assertFalse(starts.consume(5, "new-editor")) // A real old success cannot close another opening.
++        starts.accepted(currentStart); assertNull(starts.completed) // The delivered receipt cannot replay.
++    }
++    @Test fun aLateEpochFenceRollsBackBothTheCourseChangeAndItsImplicitExistingTimezonePreferenceWrite() = runBlocking {
++        val db = Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext<Context>(), LocalDatabase::class.java).build()
++        try {
++            val repo = Repository(db)
++            val course = SportEngagement("course", "SYNTHETIC cours", "swim", SportEngagement.Recurrence.RECURRENT,
++                dayIso = 2, startMinute = 18 * 60 + 30, minutes = 60, zoneId = "America/New_York")
++            repo.put("settings", "preferences", Codec.json.encodeToString(Settings()), now)
++            repo.saveSportEngagement(course)
++            val before = repo.current(); var checks = 0
++            try {
++                repo.replaceSportEngagements(listOf(course), listOf(course.copy(minutes = 90)), course.zoneId) {
++                    if (++checks == 2) throw IllegalArgumentException("SYNTHETIC generation changed")
++                }
++                fail("Late source fence must refuse")
++            } catch (_: IllegalArgumentException) { }
++            assertEquals(before, repo.current())
++            val state = repo.sportSnapshot(ContentPack.load())
++            assertEquals(listOf(course), state.engagements); assertNull(state.input.settings.timeZoneId)
++            assertTrue(state.input.activities.isEmpty()); assertTrue(state.tests.isEmpty())
++        } finally { db.close() }
++    }
++}

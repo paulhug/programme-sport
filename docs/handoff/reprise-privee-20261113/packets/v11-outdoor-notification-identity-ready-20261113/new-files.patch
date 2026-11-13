@@ -1,0 +1,212 @@
+--- /dev/null
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorNotificationIntents.kt
+@@ -0,0 +1,25 @@
++package com.programmesport.adaptive
++
++import android.content.Context
++import android.content.Intent
++import com.programmesport.outing.OutingNotification
++
++/** Android filter identity, not just extras: an issued system token must retain its exact source/authority. */
++internal object OutdoorNotificationIntents {
++    // Full length-prefixed strings avoid requestCode.hashCode collisions and null/string aliases.
++    // These are ephemeral Android intent categories, not a new journal/schema or a public deep link.
++    private fun part(value:String?)=value?.let {"${it.length}:$it"} ?: "-1:"
++    private fun scope(intent:Intent,recordingId:String?,ticket:String?):Intent = intent
++        .addCategory("com.programmesport.outdoor.recording."+part(recordingId))
++        .addCategory("com.programmesport.outdoor.authority."+part(ticket))
++
++    fun open(context:Context,recordingId:String?,ticket:String?):Intent = scope(
++        Intent(context,MainActivity::class.java).setAction(OutingNotification.OPEN_ACTION)
++            .putExtra(OutingNotification.EXTRA_ID,recordingId).addCategory(Intent.CATEGORY_LAUNCHER)
++            .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP),recordingId,ticket)
++
++    fun pause(context:Context,recordingId:String?,ticket:String?):Intent = scope(
++        Intent(context,OutdoorRecordingService::class.java).setAction(OutdoorRecordingService.PAUSE)
++            .putExtra(OutdoorRecordingService.COMMAND_TICKET,ticket)
++            .putExtra(OutdoorRecordingService.COMMAND_RECORDING_ID,recordingId),recordingId,ticket)
++}
+--- /dev/null
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorNotificationIdentityTest.kt
+@@ -0,0 +1,63 @@
++package com.programmesport.adaptive
++
++import android.app.PendingIntent
++import android.content.Intent
++import androidx.test.core.app.ApplicationProvider
++import com.programmesport.outing.OutingNotification
++import org.junit.Assert.*
++import org.junit.Test
++import org.junit.runner.RunWith
++import org.robolectric.RobolectricTestRunner
++import org.robolectric.Shadows.shadowOf
++import org.robolectric.annotation.Config
++
++/** Real Android PendingIntent matching/update semantics; no application/device/GPS execution claim. */
++@RunWith(RobolectricTestRunner::class)
++@Config(sdk=[34],application=RecordingTestApplication::class)
++class OutdoorNotificationIdentityTest {
++    private val app get()=ApplicationProvider.getApplicationContext<RecordingTestApplication>()
++    private val flags=PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
++    @Test fun reproductionExtrasAloneRetargetAnAlreadyIssuedAndroidOpenToken() {
++        fun old(id:String)=Intent(app,MainActivity::class.java).setAction(OutingNotification.OPEN_ACTION)
++            .addCategory(Intent.CATEGORY_LAUNCHER).putExtra(OutingNotification.EXTRA_ID,id)
++        val a=PendingIntent.getActivity(app,0,old("SYNTHETIC-a"),flags)
++        val b=PendingIntent.getActivity(app,0,old("SYNTHETIC-b"),flags)
++        assertEquals("Android excludes extras from filter identity",a,b)
++        assertEquals("SYNTHETIC-b",shadowOf(a).savedIntent.getStringExtra(OutingNotification.EXTRA_ID))
++    }
++    @Test fun hashCollidingRecordingNamesCannotRewriteTheOldOpenToken() {
++        assertEquals("Aa".hashCode(),"BB".hashCode())
++        val a=PendingIntent.getActivity(app,0,OutdoorNotificationIntents.open(app,"Aa","authority"),flags)
++        val b=PendingIntent.getActivity(app,0,OutdoorNotificationIntents.open(app,"BB","authority"),flags)
++        assertNotEquals(a,b)
++        assertEquals("Aa",shadowOf(a).savedIntent.getStringExtra(OutingNotification.EXTRA_ID))
++        assertEquals("BB",shadowOf(b).savedIntent.getStringExtra(OutingNotification.EXTRA_ID))
++        assertTrue(a.isImmutable);assertTrue(b.isImmutable)
++    }
++    @Test fun sameRecordingUnderNewHashCollidingAuthorityCannotLaunderAnOldPauseTicket() {
++        assertEquals("Aa".hashCode(),"BB".hashCode())
++        val a=PendingIntent.getService(app,2,OutdoorNotificationIntents.pause(app,"same-source","Aa"),flags)
++        val b=PendingIntent.getService(app,2,OutdoorNotificationIntents.pause(app,"same-source","BB"),flags)
++        assertNotEquals(a,b)
++        assertEquals("Aa",shadowOf(a).savedIntent.getStringExtra(OutdoorRecordingService.COMMAND_TICKET))
++        assertEquals("BB",shadowOf(b).savedIntent.getStringExtra(OutdoorRecordingService.COMMAND_TICKET))
++        assertTrue(a.isImmutable);assertTrue(b.isImmutable)
++    }
++    @Test fun repeatedPublicationOfTheExactSourceAuthorityReusesOneTokenWithoutRetargeting() {
++        val first=PendingIntent.getActivity(app,0,OutdoorNotificationIntents.open(app,"source","authority"),flags)
++        val updated=PendingIntent.getActivity(app,0,OutdoorNotificationIntents.open(app,"source","authority"),flags)
++        assertEquals(first,updated)
++        assertEquals("source",shadowOf(first).savedIntent.getStringExtra(OutingNotification.EXTRA_ID))
++        val pause=OutdoorNotificationIntents.pause(app,"source","authority")
++        assertEquals(OutdoorRecordingService.PAUSE,pause.action)
++        assertEquals("source",pause.getStringExtra(OutdoorRecordingService.COMMAND_RECORDING_ID))
++        assertFalse(shadowOf(first).savedIntent.filterEquals(pause))
++    }
++    @Test fun bootstrapNullAndLiteralStringsHaveDistinctAndroidIdentities() {
++        val values=listOf<String?>(null,"","null","-1:","Aa","BB")
++        val intents=values.map {OutdoorNotificationIntents.open(app,it,null)}
++        intents.forEachIndexed {i,a -> intents.forEachIndexed {j,b -> assertEquals(i==j,a.filterEquals(b))}}
++        assertFalse(OutdoorNotificationIntents.pause(app,"source",null)
++            .filterEquals(OutdoorNotificationIntents.pause(app,"source","-1:")))
++    }
++}
+--- /dev/null
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorNotificationReplacementJourneyTest.kt
+@@ -0,0 +1,115 @@
++package com.programmesport.adaptive
++
++import android.Manifest
++import android.app.Notification
++import android.app.NotificationManager
++import android.content.Intent
++import android.location.LocationManager
++import android.os.Looper
++import androidx.test.core.app.ApplicationProvider
++import com.programmesport.outing.OutingNotification
++import com.programmesport.outing.OutdoorKind
++import kotlinx.coroutines.CompletableDeferred
++import kotlinx.coroutines.Job
++import kotlinx.coroutines.channels.Channel
++import org.junit.Assert.*
++import org.junit.Test
++import org.junit.runner.RunWith
++import org.robolectric.Robolectric
++import org.robolectric.RobolectricTestRunner
++import org.robolectric.Shadows.shadowOf
++import org.robolectric.android.controller.ServiceController
++import org.robolectric.annotation.Config
++import org.robolectric.annotation.LooperMode
++import org.robolectric.util.ReflectionHelpers
++
++/** Actual Service/NotificationManager/PendingIntent, synthetic provider only; no physical GPS or GPU. */
++@RunWith(RobolectricTestRunner::class)
++@Config(sdk=[34],application=RecordingTestApplication::class)
++@LooperMode(LooperMode.Mode.PAUSED)
++class OutdoorNotificationReplacementJourneyTest {
++    private val app get()=ApplicationProvider.getApplicationContext<RecordingTestApplication>()
++    private fun await(message:String,condition:()->Boolean) {
++        val end=System.nanoTime()+10_000_000_000L
++        while(!condition() && System.nanoTime()<end) {shadowOf(Looper.getMainLooper()).idle();Thread.yield()}
++        assertTrue(message,condition())
++    }
++    private fun notice():Notification?=app.getSystemService(NotificationManager::class.java).activeNotifications
++        .singleOrNull {it.id==OutdoorRecordingService.NOTICE}?.notification
++    private fun command(action:String,title:String="SYNTHETIC sortie"):Intent {
++        OutdoorRecordingService.command(app,action,OutdoorKind.WALK,title)
++        return requireNotNull(shadowOf(app).nextStartedService)
++    }
++    private fun barrier(service:OutdoorRecordingService) {
++        val done=CompletableDeferred<Unit>()
++        val actor=ReflectionHelpers.getField<Channel<suspend ()->Unit>>(service,"commands")
++        assertTrue(actor.trySend {done.complete(Unit);Unit}.isSuccess)
++        await("Real command actor drained") {done.isCompleted}
++    }
++    private fun destroy(owner:ServiceController<OutdoorRecordingService>) {
++        owner.destroy()
++        await("Old service teardown completed") {app.outdoorRecordingScope.coroutineContext[Job]?.children?.none {!it.isCompleted}!=false}
++    }
++    @Test fun oldOpenAndPauseKeepTheirRealOutingAfterStopAndTheNextServiceNotification() {
++        shadowOf(app).grantPermissions(Manifest.permission.ACCESS_FINE_LOCATION,Manifest.permission.ACCESS_COARSE_LOCATION,Manifest.permission.POST_NOTIFICATIONS)
++        val gps=shadowOf(app.getSystemService(LocationManager::class.java))
++        gps.setLocationEnabled(true);gps.setProviderEnabled(LocationManager.GPS_PROVIDER,true)
++        gps.setProviderEnabled(LocationManager.NETWORK_PROVIDER,false)
++        val runtime=app.outdoorRecording
++        var first:ServiceController<OutdoorRecordingService>?=Robolectric.buildService(OutdoorRecordingService::class.java).create()
++        var second:ServiceController<OutdoorRecordingService>?=null
++        try {
++            val a=requireNotNull(first).get()
++            a.onStartCommand(command(OutdoorRecordingService.START,"SYNTHETIC source A"),0,1)
++            await("A publishes its actual source notification") {
++                val id=runtime.state.value.metadata?.id
++                id!=null && runtime.state.value.phase==OutdoorRecordingPhase.RECORDING && notice()?.contentIntent?.let {
++                    shadowOf(it).savedIntent.getStringExtra(OutingNotification.EXTRA_ID)==id
++                }==true
++            }
++            barrier(a)
++            val idA=requireNotNull(runtime.state.value.metadata).id
++            val cardA=requireNotNull(notice())
++            val oldOpen=cardA.contentIntent
++            val oldPause=cardA.actions.single {it.title.toString()==OutingNotification.ACTION_PAUSE}.actionIntent
++            a.onStartCommand(command(OutdoorRecordingService.STOP),0,2)
++            await("A STOP committed") {runtime.state.value.phase==OutdoorRecordingPhase.FINISHED}
++            barrier(a);destroy(requireNotNull(first));first=null
++            second=Robolectric.buildService(OutdoorRecordingService::class.java).create()
++            val b=requireNotNull(second).get()
++            b.onStartCommand(command(OutdoorRecordingService.START,"SYNTHETIC source B"),0,3)
++            await("B publishes another actual source notification") {
++                val id=runtime.state.value.metadata?.id
++                id!=null && id!=idA && runtime.state.value.phase==OutdoorRecordingPhase.RECORDING && notice()?.contentIntent?.let {
++                    shadowOf(it).savedIntent.getStringExtra(OutingNotification.EXTRA_ID)==id
++                }==true
++            }
++            barrier(b)
++            val idB=requireNotNull(runtime.state.value.metadata).id
++            val cardB=requireNotNull(notice())
++            val before=runtime.state.value;val journal=runtime.store.readJournal(idB);val marks=runtime.store.readMarks(idB)
++            assertNotEquals(oldOpen,cardB.contentIntent)
++            assertEquals(idA,shadowOf(oldOpen).savedIntent.getStringExtra(OutingNotification.EXTRA_ID))
++            assertEquals(idA,shadowOf(oldPause).savedIntent.getStringExtra(OutdoorRecordingService.COMMAND_RECORDING_ID))
++            assertFalse(cardB.actions.any {it.title.toString()=="Terminer"})
++            oldOpen.send()
++            val opened=requireNotNull(shadowOf(app).nextStartedActivity)
++            assertEquals(idA,opened.getStringExtra(OutingNotification.EXTRA_ID))
++            assertNull("Opening an old exact source is navigation only",shadowOf(app).nextStartedService)
++            oldPause.send()
++            val late=requireNotNull(shadowOf(app).nextStartedService)
++            assertEquals(idA,late.getStringExtra(OutdoorRecordingService.COMMAND_RECORDING_ID))
++            b.onStartCommand(late,0,4);barrier(b)
++            assertEquals(before,runtime.state.value)
++            assertEquals(journal,runtime.store.readJournal(idB));assertEquals(marks,runtime.store.readMarks(idB))
++            assertTrue(runtime.serviceAttached);assertFalse(shadowOf(b).isStoppedBySelf)
++            cardB.contentIntent.send()
++            assertEquals(idB,requireNotNull(shadowOf(app).nextStartedActivity).getStringExtra(OutingNotification.EXTRA_ID))
++            b.onStartCommand(command(OutdoorRecordingService.PAUSE),0,5)
++            await("B's fresh command still works") {runtime.state.value.phase==OutdoorRecordingPhase.PAUSED}
++            b.onStartCommand(command(OutdoorRecordingService.STOP),0,6)
++            await("B can still finish through its exact current command") {runtime.state.value.phase==OutdoorRecordingPhase.FINISHED}
++            assertEquals(setOf(idA,idB),runtime.store.ids().toSet())
++        } finally {second?.let(::destroy);first?.let(::destroy)}
++    }
++}

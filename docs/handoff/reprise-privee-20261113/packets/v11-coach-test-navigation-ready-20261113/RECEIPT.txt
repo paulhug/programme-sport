@@ -1,0 +1,19 @@
+READY — destinations Créer / préparation de test depuis Coach
+
+6 fichiers : 4 sources et 2 fichiers contenant 4 nouveaux parcours SDK (2 composants vrais contrôles, 2 Main/Room).
+SDK/Android/Gradle/Git/CI NON exécutés. Contrats/appels et différences de source relus seulement.
+
+Causes réelles et corrections :
+1. Coach RunningGoalsScreen prepare ignorait le protocole et ne faisait que runGoals=false. Nouveau callback optionnel onPrepareTest garde la page/course choisie. RunningGoalsScreen ne rend la préparation que lorsqu’un vrai callback existe ; action courante liée à sélection et lifecycle, un usage par bouton. Les objectifs libre/course et formulaires/save acquis restent disponibles et inchangés.
+2. Le catalogue ProgramsHost createGoal ouvrait uniquement Coach trajectoire. Programs2027 garde son tag et dit « Créer ». Patch Main réutilise openCreation, un seul atelier et son brouillon existant ; tous les formulaires avancés du catalogue restent accessibles via aim.
+3. BenchmarkHub conserve started en dernier paramètre et tous les appels compatibles ; nouveau returnLabel optionnel acquis par défaut « Retour à Programmes ». Aucun protocole, mesure, préparation durable ou validation modifiés.
+
+ROOT : appliquer seulement main-navigation-root.patch en plus des 6 fichiers. Il ajoute onPrepareTest avec gardes epoch/gesture/protocole natif ; cache Coach/son BackHandler pendant testsOpen sans effacer son SaveableStateProvider ; retour Benchmark libellé selon coachOpen ; createGoal=openCreation. Le patch Benchmark externe /tmp/v11-coach-test-navigation-benchmark-root.patch était proposition de coordination : NE PAS l’appliquer encore, changement déjà inclus dans BenchmarkScreens gelé.
+
+Tests :
+- Composant Coach→course : choix non initial, vieux clic après changement refusé, rotation du vrai état sélectionné, double préparation une fois, page retour conservée, parent/ambition inchangés.
+- Composant sans destination : aucune fausse préparation de fermeture, créations épreuve/distance libre toujours disponibles.
+- Main/Room : vraie ouverture Plus tard→Jour→Coach→course→protocole réel BenchmarkHub ; rotations avant/après ouverture ; retour à même choix/course et vue Tous mes objectifs ; aucune écriture Goal/parent/activité/séance/test/observation/benchmark.
+- Main/Room : vrai catalogue→Créer ouvre phrase et non Coach ; rotation/fermeture/retour réutilisent brouillon ; parent exact et une ambition sixaxes conservés, aucune performance/adoption créée.
+
+Dépendances : fixtures acquises AmbitionPlacementJourneyApplication/CompositeAxesFixture, navigation unique openCreation et wrappers Goal/Activity r3 existants. Aucun nouvel API VM/Repo/Core/IA. Aucun fichier épinglé, aucune collecte/stockage/schéma/permission touchés. Delta sources-tests.patch fourni pour réconcilier d’autres gels ; fichiers complets n’incluent aucun Main WIP.

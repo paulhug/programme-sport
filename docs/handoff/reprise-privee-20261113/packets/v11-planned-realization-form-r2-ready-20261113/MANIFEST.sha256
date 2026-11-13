@@ -1,0 +1,3 @@
+e22111e3522f945b9f698185ba61e1424062b269f6f237d7ae3f834efe7ed2ee  app-ui/src/main/kotlin/com/programmesport/adaptive/Forms.kt
+7961d50b97452452672c50a9443ab34fc86ebd7cf6c93734754aebbcc4d52e0e  app-ui/src/main/kotlin/com/programmesport/adaptive/JournalFormContinuity.kt
+fd510d93d0cd145d22f8cb7b45794a434e21dec708977b076d3ab5be4bd87984  app-ui/src/test/kotlin/com/programmesport/adaptive/PlannedActivityRealizationFormJourneyTest.kt

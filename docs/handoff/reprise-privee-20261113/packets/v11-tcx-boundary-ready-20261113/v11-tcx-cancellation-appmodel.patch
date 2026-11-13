@@ -1,0 +1,14 @@
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt
+@@ -262,7 +262,10 @@
+                     }
+                 }
+                 val parsed = try {
+-                    withContext(Dispatchers.Default) { TcxActivityImport.parse(bytes, System.currentTimeMillis()) }
++                    withContext(Dispatchers.Default) {
++                        val owner=currentCoroutineContext()
++                        TcxActivityImport.parse(bytes,System.currentTimeMillis()) {owner.ensureActive()}
++                    }
+                 } finally { bytes.fill(0) }
+                 if (generation == activityImportGeneration) {
+                     activityImportPreview.value = parsed

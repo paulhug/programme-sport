@@ -1,0 +1,5 @@
+READY lot3 — exact retained bar tare during incompatible current inventory.
+One production helper only: existing noticeFr consumer in Training2027 now exposes the exact tare already kept in the human draft. No value, identity, source, conversion, writer, schema or owner changed.
+Pure strict -Werror/-Xmx1g, sequential JVMs: original helper + same7 tests =>1/7 causal failure on absent retained tare; current helper =>7/7 PASS (2new +5 acquired unchanged). Real SetDraft/Phrase/Reducer classes from qualified LiveEquipment112, no stubs/Android.
+SDK3 WRITTEN ONLY, not compiled/executed: actual Main/VM/Room calibration unknownkg -> human field+pending phrase -> pause -> current equipment tare changes/kind PAIR->BAR_TOTAL/is tombstoned -> rotation -> resume -> old callbacks refused -> fresh phrase prepare has no journal writes -> Validate1 exact actual originalkind/tare/perSide/RPE/rest -> old callbacks do not add a second result.
+Preserved H EvidencePrecision, compact viewport and previous partial recap freeze without edits. No Gradle/Android/CI execution.

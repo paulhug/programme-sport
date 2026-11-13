@@ -1,0 +1,57 @@
+--- a/app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthConnectDensePaginationTest.kt
++++ b/app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthConnectDensePaginationTest.kt
+@@ -1,4 +1,7 @@
+ package com.programmesport.adaptive
++
++import android.app.Application
++import android.os.Build
+ 
+ import androidx.health.connect.client.HealthConnectClient
+ import androidx.health.connect.client.HealthConnectFeatures
+@@ -24,10 +27,13 @@
+ import org.junit.Test
+ import org.junit.runner.RunWith
+ import org.robolectric.RobolectricTestRunner
++import org.robolectric.RuntimeEnvironment
++import org.robolectric.internal.ManifestFactory
++import org.robolectric.internal.ManifestIdentifier
+ import org.robolectric.annotation.Config
+ 
+ /** Actual SDK objects, mapper, page codec and importer. No provider/device data or calls. */
+-@RunWith(RobolectricTestRunner::class)
++@RunWith(HealthConnectDensePaginationRunner::class)
+ @Config(sdk=[34],application=TestSportApplication::class)
+ class HealthConnectDensePaginationTest {
+     private val zone=ZoneId.of("Europe/Paris")
+@@ -180,7 +186,11 @@
+         } finally {db.helper.close()}
+     }
+ 
+-    @Test @Config(sdk=[33]) fun legacyApkProviderHasNoUnprovenOpaqueTokenSizeChange()=runBlocking {
++    // Reader/provider policy on the actual legacy SDK, not installation of this minSdk34 app.
++    @Test @Config(sdk=[33],manifest=Config.NONE,application=Application::class)
++    fun legacyApkProviderHasNoUnprovenOpaqueTokenSizeChange()=runBlocking {
++        assertEquals(33,Build.VERSION.SDK_INT)
++        assertEquals(Application::class.java,RuntimeEnvironment.getApplication().javaClass)
+         val source=Source((0 until 250).map {heart(it)})
+         val reader=HealthConnectArchiveReader(source.client,HeartRateRecord::class,from,until) {until}
+         val failure=assertThrows(HealthImportFailure::class.java) {runBlocking {
+@@ -336,3 +346,18 @@
+         } finally {db.helper.close()}
+     }
+ }
++
++/** Only the explicit legacy policy fixture bypasses the app's API34 resource APK.
++ * Robolectric4.17 DefaultManifestFactory ignores Config.NONE under AGP's Build System API,
++ * retaining android_resource_apk; AndroidTestEnvironment parses it before the test body.
++ * Delegate every other method unchanged, including all real app/database fixtures.
++ */
++class HealthConnectDensePaginationRunner(testClass:Class<*>) : RobolectricTestRunner(testClass) {
++    override fun getManifestFactory(config:Config):ManifestFactory {
++        if(config.sdk.contentEquals(intArrayOf(33)) && config.manifest==Config.NONE &&
++            config.application==Application::class) {
++            return ManifestFactory {ManifestIdentifier(null,null,null,null,emptyList(),null)}
++        }
++        return super.getManifestFactory(config)
++    }
++}

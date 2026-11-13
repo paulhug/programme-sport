@@ -1,0 +1,3 @@
+app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantCompositeTarget.kt
+app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantCompositeTargetP4Test.kt
+app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantCompositeCalendarTest.kt

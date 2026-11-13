@@ -1,0 +1,8 @@
+{
+  "experience-2027/src/main/kotlin/com/programmesport/experience/training/SetResultPhrase.kt": "d2599d15ce5d57576053e06a9950d8d6c16c567dba7c615eb85fbb9bb78106a3",
+  "experience-2027/src/main/kotlin/com/programmesport/experience/training/SetDraft.kt": "5e0a45845e20961da4806d9d5314bbb872728ae947f126847cb48b8625891a7d",
+  "experience-2027/src/test/kotlin/com/programmesport/experience/training/SetResultPhraseTest.kt": "0c01b2cc8b7c3726df0a72c1c7506beaa9011db7e8bcb7b9ed0d5dd9bf489a41",
+  "experience-2027/src/test/kotlin/com/programmesport/experience/training/SetResultPhraseExtendedTest.kt": "cf050eb15e5432bb01c3576cbef13ee5a1a774b59ef996c136b227091bac098a",
+  "app-ui/src/main/kotlin/com/programmesport/adaptive/Training2027.kt": "8a4125469cace390600e49d5e5e8e4eef9b2d63a8ae85c74ca45be428ddf48af",
+  "app-ui/src/test/kotlin/com/programmesport/adaptive/TrainingPhraseJourneyTest.kt": "dca00b8d594fe395912eaf75ac78527e0f28dbce1e29e482350ea6a5d68e6767"
+}

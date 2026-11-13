@@ -1,0 +1,24 @@
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/BodyProgress2027.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/BodyProgress2027.kt
+@@ -45,6 +45,21 @@
+     dataOverride: HealthDataStore? = null,
+     now: Long = System.currentTimeMillis(),
+ ) {
++    PrivateSurfaceStateHost("body-progress") {
++        BodyProgress2027Content(observations,measure,editMeasure,deleteMeasure,openHealth,dataOverride,now)
++    }
++}
++
++@Composable
++private fun BodyProgress2027Content(
++    observations: List<Observation>,
++    measure: () -> Unit,
++    editMeasure: (Observation) -> Unit,
++    deleteMeasure: (Observation) -> Unit,
++    openHealth: () -> Unit,
++    dataOverride: HealthDataStore? = null,
++    now: Long = System.currentTimeMillis(),
++) {
+     val zone = ZoneId.systemDefault()
+     val today = LocalDate.now(zone)
+     var period by rememberSaveable { mutableStateOf(ProgressPeriod.MONTHS3) }

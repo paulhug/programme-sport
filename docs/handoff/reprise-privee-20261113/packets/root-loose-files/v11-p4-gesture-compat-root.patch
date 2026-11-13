@@ -1,0 +1,23 @@
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt
+@@ -927,7 +927,9 @@
+         if(actionDraft.value!==draft || draft==null && actionReceipt.value?.undo!==receipt)return
+         dismissActionDraft()
+     }
+-    internal fun confirmCapabilityAction(draft:ActionDraft,gesture:JournalGestureAuthority.Lease?=null) {
++    /** Programmatic immediate command. Rendered callbacks always pass their captured lease. */
++    internal fun confirmCapabilityAction(draft:ActionDraft) = confirmCapabilityAction(draft,journalGestureAuthority?.capture())
++    internal fun confirmCapabilityAction(draft:ActionDraft,gesture:JournalGestureAuthority.Lease?) {
+         // Admission is synchronous. A transaction already accepted here may finish after lock.
+         if(!journalGestureAccepted(gesture))return
+         var started=false
+@@ -962,7 +964,8 @@
+         }
+     }
+     fun dismissJournalUndo(receipt: JournalUndo?) { if(journalUndo.value===receipt) { journalUndo.value=null; journalUndoSecondsLeft.value=0 } }
+-    internal fun undoJournalChange(receipt: JournalUndo,gesture:JournalGestureAuthority.Lease?=null) {
++    internal fun undoJournalChange(receipt:JournalUndo) = undoJournalChange(receipt,journalGestureAuthority?.capture())
++    internal fun undoJournalChange(receipt: JournalUndo,gesture:JournalGestureAuthority.Lease?) {
+         if(!journalGestureAccepted(gesture))return
+         val card=actionReceipt.value?.undo===receipt
+         run(onError={reason -> if(card)actionView.value=actionView.value?.copy(phase=ActionPhase.DONE,undoSecondsLeft=null,refusedFr="Annulation refusée : $reason") }) {

@@ -1,0 +1,30 @@
+{
+  "files": [
+    "engine-core/src/main/kotlin/com/programmesport/outing/TraceCommentary.kt",
+    "engine-core/src/test/kotlin/com/programmesport/outing/TraceCommentaryMeasuredTimingTest.kt"
+  ],
+  "newTests": 7,
+  "red": {
+    "tests": 7,
+    "failures": 7
+  },
+  "green": {
+    "tests": 24,
+    "failures": 0,
+    "seconds": 0.444
+  },
+  "validationDirectory": "/tmp/v11-outdoor-commentary-validation-20261113",
+  "scope": "Pure JVM targeted core only, Java21/Kotlin2.4.20. Current MeasuredTrace compiled unchanged; ActivityRecorder/OutdoorUse GPS64 qualified overlay + existing domain/core dependencies. No Gradle/Android/CI/device/GPU.",
+  "causes": [
+    "Per-step truncation of500ms to0s produced false0:00/km and empty split durations",
+    "STILL drawing samples were counted as moving duration/drift distance",
+    "Absent/nonpositive time and invalid planned distance could yield false pace/plan percentages"
+  ],
+  "changes": [
+    "Accumulate positive admitted milliseconds, then convert cumulative split boundaries at presentation. Exact ms kept only in additive ephemeral Facts/Split fields.",
+    "Use accepted timed pairs within existing MeasuredTrace legs; no bridge across cuts/rejections; no sample reclassification, speed threshold, stored counter or activity change.",
+    "Unknown pace for absent/nonpositive duration; subsecond duration explicitly described without rounding to invented1s. Planned distance remains separate and only finite positive values get a comparison."
+  ],
+  "reservedFilesModified": false,
+  "storageSchemaModified": false
+}

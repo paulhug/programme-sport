@@ -1,0 +1,14 @@
+JUnit version 4.13.2
+......E..E..........................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................
+Time: 22.151
+There were 2 failures:
+1) otherClausesRemainInTheirOriginalOrderAndText(com.programmesport.AssistantEntityClarificationTest)
+java.lang.NullPointerException
+	at com.programmesport.AssistantEntityClarificationTest.otherClausesRemainInTheirOriginalOrderAndText(AssistantEntityClarificationTest.kt:41)
+2) aShortExactNameResumesTheOriginalTargetAndUnit(com.programmesport.AssistantEntityClarificationTest)
+java.lang.NullPointerException
+	at com.programmesport.AssistantEntityClarificationTest.aShortExactNameResumesTheOriginalTargetAndUnit(AssistantEntityClarificationTest.kt:12)
+
+FAILURES!!!
+Tests run: 514,  Failures: 2
+

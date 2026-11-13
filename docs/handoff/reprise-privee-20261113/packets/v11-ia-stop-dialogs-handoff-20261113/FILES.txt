@@ -1,0 +1,4 @@
+app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantScreen.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantPanelCallbacks.kt
+app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantPanelCallbacksTest.kt
+app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantPanelCancellationMainJourneyTest.kt

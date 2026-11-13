@@ -1,0 +1,8 @@
+Coach historical achievement — additive 2026-11-13
+CoachScreen.kt applies agent4 typed GoalAnalysis.achievement patch only (4-line when instead of old current-claim line).
+Relies on new GoalAchievementReview engine API; engine stays owned by agent4.
+No UUID/source ID is displayed; recorded civil date+source zone stay in existing typed projection.
+New real reducer->GoalProgress->Compose test: completed100/180 -> partial50 -> historical notice/datePacificAuckland
+not settingsAmericaNewYork -> correctedcomplete80 removes success. It verifies original results unchanged and no evidenceID in UI.
+One test method SDK34+36, NOT EXECUTED. No local Android/Gradle/Git/CI command.
+Other Coach/form/source CAS code untouched. This is separate from the programme parent navigation snapshot.

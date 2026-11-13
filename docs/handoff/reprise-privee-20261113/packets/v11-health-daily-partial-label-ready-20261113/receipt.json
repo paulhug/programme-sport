@@ -1,0 +1,13 @@
+{
+  "cause": "Pinned Health home only marks day==today as ongoing. A persisted total read during its own day remains an incomplete temporal receipt after midnight/revocation; another family may have a newer closed-day read, while the UI shows only a global maximum readAt. Per-family label did not distinguish the old partial receipt.",
+  "fix": "Nonpinned HealthConnectDailyPresentation labels a valid known value total partiel if its own readAt precedes the end of that exact civil day. Numeric/Non reçu strings unchanged. A later actual closed-day reread removes the label, latest null remains absent; other days/zones/families never close the old receipt. Same temporal criterion already used by HealthSportFactsText.",
+  "sources": [
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthReading2027.kt",
+    "app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthDailyPartialReceiptJourneyTest.kt"
+  ],
+  "sdk_tests_written": 3,
+  "sdk_tests_executed": 0,
+  "tests": "Actual unmodified Health2027 UI + synthetic SQLite daily cache: yesterday zero/partial distance, today other receipt and newer closed-day calories cannot erase per-family partial status; same-day closed reread replaces5->7 without addition then null remainsNonreçu; DST23h/25h boundaries and wrong zone remain exact. No SDK/grant needed to read local receipts.",
+  "checks": "Lexical imports OK1750files/1367symbols; balanced delimiters2sources. No Kotlin/SDK/Gradle/JVM/CI execution.",
+  "preserved": "No Health2027/pins/Main/VM/Store/Importer/Manual/permissionIPC/Daily acquired fixtures/HealthSportFactsText changes. No schema/permission/crypto/backup change; explicit zero versus absence unchanged. No device timing or S25 root cause claim."
+}

@@ -1,0 +1,92 @@
+{
+  "status": "PASS",
+  "compiledMainModules": [
+    "engine-core (3 incremental production files)"
+  ],
+  "compiledTestModules": [
+    "engine-core (new performance journey class)"
+  ],
+  "executedTestModules": [
+    "engine-core"
+  ],
+  "reusedMainModules": [
+    "domain-model",
+    "content",
+    "engine-core baseline 04 plus curated05 and tomorrow increments"
+  ],
+  "junit": {
+    "targetedTests": 52,
+    "targetedSeconds": 3.651,
+    "regressionTests": 628,
+    "regressionClasses": 67,
+    "regressionSeconds": 53.872,
+    "failures": 0
+  },
+  "runtime": "Java 21 host JVM, Kotlin target17; no Android/Gradle/Git/CI invocation",
+  "corpus": {
+    "goals": 6,
+    "activities": 306,
+    "sets": 2928,
+    "standardizedTests": 53,
+    "observations": 365,
+    "retainedPoints": 1082,
+    "historyDays": 364,
+    "pointCounts": [
+      169,
+      222,
+      169,
+      169,
+      353,
+      0
+    ]
+  },
+  "equivalence": {
+    "completeReadingAndReferenceDigests": 9,
+    "beforeAfterGoldenLogsByteIdentical": true,
+    "variants": [
+      "base",
+      "corrected-set same identity/time",
+      "deleted-session",
+      "corrected-test same identity/time",
+      "deleted-observation",
+      "load-convention",
+      "test-version",
+      "observation-zone",
+      "partial-not-credited"
+    ],
+    "cache": "none; caller shares immutable result from same full snapshot"
+  },
+  "measurements": {
+    "scope": "same generated corpus, host JVM only; warmup then 15 samples of 10 invocations; median wall time, thread CPU and allocated bytes, no timing assertions",
+    "beforePage": {
+      "wallMs": 17.8783539,
+      "allocatedBytes": 38244836
+    },
+    "afterLegacyPage": {
+      "wallMs": 8.1077685,
+      "allocatedBytes": 19944492
+    },
+    "afterSharedPage": {
+      "wallMs": 4.0520885,
+      "allocatedBytes": 9993932
+    },
+    "catalogElementsVisitedBefore": 1449,
+    "catalogElementsVisitedAfter": 621,
+    "activityElementsVisitedBeforePaired": 3672,
+    "activityElementsVisitedAfterPaired": 612,
+    "activityElementsVisitedShared": 306
+  },
+  "consumerPatch": "shared-reading-root.patch, MainActivity and WeekReview owned/applied by Root; shared-page measures proposed consumer path; engine improvements already benefit existing callers",
+  "sourceSha256": {
+    "engine-core/src/main/kotlin/com/programmesport/programme/ProgramProgress.kt": "32157d029ab5593656be6d4f294549ae9e412ac4f8297c65af3bd97860e921ac",
+    "engine-core/src/main/kotlin/com/programmesport/programme/ProgramReferences.kt": "806bf58dad08e85fa5107a52eb6c25ed0738c19511dcdba2bac0fec27d2761bd",
+    "engine-core/src/main/kotlin/com/programmesport/programme/ProgramSheet.kt": "8a48a867e7ca785153c65437e90e6781b7c451fdbe61736b15ffa0172fbc6ac0",
+    "engine-core/src/test/kotlin/com/programmesport/programme/ProgramProgressPerformanceJourneyTest.kt": "8dc4c2118177d207a6d43e4e8628964d56e6a0e4ce33ac7efbb8da56bc525e22"
+  },
+  "sourceWorkspaceEqualsTestedCopy": true,
+  "limitations": [
+    "No device S21/C14 performance claim",
+    "No domain-model or content tests rerun in this increment",
+    "Compiler flags are recorded verbatim in compile-and-test.sh; no Werror claim"
+  ]
+}

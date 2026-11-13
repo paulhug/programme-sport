@@ -1,0 +1,18 @@
+*** Begin Patch
+*** Update File: /workspace/programme-sport/data-local/src/main/kotlin/com/programmesport/LocalStore.kt
+@@
+             append("decision", decision.id, Codec.json.encodeToString(decision), decision.at)
+             append("session", session.id, Codec.json.encodeToString(session), session.started)
++            expectedPlannedActivity?.let { planned ->
++                // Même identité et même prescription ; commencé ne constitue pas un réalisé.
++                append("activity", planned.id, Codec.json.encodeToString(planned.copy(state = ActivityState.STARTED)), planned.at)
++            }
+@@
+-                            if(previousActivity?.state==ActivityState.PLANNED) performed.copy(sources=(performed.sources+previousActivity.sources).distinct()) else performed
++                            if(previousActivity != null && previousActivity.state in setOf(ActivityState.PLANNED, ActivityState.STARTED)) performed.copy(
++                                sources = (performed.sources + previousActivity.sources).distinct(),
++                                notes = listOfNotNull(previousActivity.notes, performed.notes).distinct().joinToString(" ").takeIf { it.isNotBlank() },
++                                planned = previousActivity.planned.takeIf { it.isNotEmpty() } ?: performed.planned,
++                                course = previousActivity.course,
++                            ) else performed
+*** End Patch

@@ -1,0 +1,11 @@
+from pathlib import Path
+import subprocess,json,sys
+root=Path(sys.argv[1]);full=root/'full'
+commands=[['python3','tools/'+n+'.py'] for n in ['check_compose_imports','check_sealed_when','check_workflow_refs','check_workflow_self_trigger','check_destinations','check_modal_routes','check_gradle_scripts','check_internal_exposure','check_duplicate_types','check_journal_kinds','check_cloud_activation','check_field_keyboards']]
+commands += [['python3','tools/v2/quality/gate.py','--strict'],['python3','tools/v2/quality/test_gate.py']]
+commands += [['python3','-m','unittest','discover','-s','tools','-p',n] for n in ['test_samsung_ci.py','test_bootstrap_gradle_distribution.py','test_recipe_resources.py','test_merged_manifest.py','test_check_repository.py','test_ci_*.py']]
+results=[]
+for i,cmd in enumerate(commands):
+ with (root/('check-%02d.log'%i)).open('w') as log:r=subprocess.run(cmd,cwd=full,stdout=log,stderr=subprocess.STDOUT)
+ results.append({'command':cmd,'exit':r.returncode,'log':'check-%02d.log'%i});(root/'results.json').write_text(json.dumps(results,indent=2));print(i,r.returncode,cmd[-1],flush=True)
+assert all(x['exit']==0 for x in results), 'Required preflight failure'

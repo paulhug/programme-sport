@@ -1,0 +1,9 @@
+fix(v1.1): préserver conditions, récupérations et créneaux du programme
+
+Les conditions chronométrées du programme composite restent présentes jusqu’au placement et aux références ; grip et variantes d’exercice gardent leur identité. Les partiels restent dans la fatigue, sans devenir des validations ni des preuves de hausse. Course et calibration utilisent les durées actives, les bons protocoles et les sources non contradictoires.
+
+Les séances prévues réservent leurs vrais créneaux et budgets sans être comptées comme réalisées. Le démarrage/recommencement respecte le premier bloc admissible et ses prérequis.
+
+Portée données signalée : le composant optionnel de fenêtre upper peut être persisté dans les conditions existantes du chemin adopté ; anciens formats 3/4 composants conservés, replay de capture et JSON vérifié. Aucun nouveau champ de sauvegarde, schéma SQL, chiffrement, permission ou signature.
+
+Preuve exacte : copie isolée de 896 fichiers main/ressources/tests ; compilation pure JVM (domain-model main, content et engine-core main/tests), 529 tests ciblés de 57 classes PASS, 0 échec. Android/CI/appareils restent à qualifier dans le lot groupé.

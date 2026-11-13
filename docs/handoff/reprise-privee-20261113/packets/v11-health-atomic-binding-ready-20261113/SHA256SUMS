@@ -1,0 +1,4 @@
+f237352925c82890ceae46e5171fe0a58693c01871b296a50c73eeae20e5ac94  data-local/src/main/kotlin/com/programmesport/healtharchive/HealthDataStore.kt
+bb28ec7bce289ab9f8ba7fb07b4822124dad750c126251bcfa3790a2094134a9  app-ui/src/main/kotlin/com/programmesport/adaptive/HealthConnectDataImport.kt
+ad509ce8fd29215b3620d54768cdb53b3b40d1edeab223ea0bf629d18371cb31  app-ui/src/main/kotlin/com/programmesport/adaptive/HealthConnectDurableImport.kt
+46bf2a9592c5579a642fdc050b20e2af2b6234451b7c0121c51c19286392a623  app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthManualDurableImportTest.kt

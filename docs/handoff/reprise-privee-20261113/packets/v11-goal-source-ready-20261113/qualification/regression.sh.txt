@@ -1,0 +1,6 @@
+#!/bin/bash
+set -euo pipefail
+B=/tmp/v11-goal-source-validation-20261113
+CP="$B/after/out/main:$B/after/out/test:$(cat /tmp/v11-goal-achievement-tested-20261113/classpath.txt)"
+cd /tmp/v11-moteur-validation-20261113-04/engine-core
+/workspace/sport-toolchain/java21/bin/java -Xmx1g -cp "$CP" org.junit.runner.JUnitCore com.programmesport.GoalFactSourceContinuityTest $(cat /tmp/v11-goal-achievement-tested-20261113/targeted-classes.txt)

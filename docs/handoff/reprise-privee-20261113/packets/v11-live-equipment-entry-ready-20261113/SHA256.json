@@ -1,0 +1,6 @@
+{
+  "app-ui/src/main/kotlin/com/programmesport/adaptive/Training2027.kt": "03527f89f8333bea795a16940bb6397b1690463bc93cb8f5728dae77f5933105",
+  "experience-2027/src/main/kotlin/com/programmesport/experience/training/LiveSetLoadSteps.kt": "ee92ee9f96667130bfef81a506d79baf4d9aecdf16689d454be6ef5ea84c13c1",
+  "experience-2027/src/test/kotlin/com/programmesport/experience/training/LiveSetLoadStepsTest.kt": "054bc3663e9be54aa9b6fade9a130737e9084bd0db4c335f0e4c4a447f2dc004",
+  "app-ui/src/test/kotlin/com/programmesport/adaptive/LiveEquipmentEntryJourneyTest.kt": "0c0f460c93968974dc55eeb85a8b79d5f278edfe3224ac10372d1b274e73ae1e"
+}

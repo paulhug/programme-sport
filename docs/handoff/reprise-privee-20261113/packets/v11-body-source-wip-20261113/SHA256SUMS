@@ -1,0 +1,4 @@
+58c1772d0ef5c7edd149d27950b87720addbec1b061e439bc2051d718bf0d5bb  app-ui/src/main/kotlin/com/programmesport/adaptive/BodyFactsHost2027.kt
+ad20f593d6ac8d5ccbb27f8658b157e6572abafa3d998c6dacc8b9219bf4cc09  app-ui/src/main/kotlin/com/programmesport/adaptive/DigitalBody2027.kt
+6e1f6c5f515de5368e3a357e4c60b6364b0c0260adb1618119d40f01b21b9f20  app-ui/src/main/kotlin/com/programmesport/adaptive/BodySourceScope.kt
+71f055374fcc6bacc7709516b2206e3d1a1f13517d38403629bb1b4746b7a202  app-ui/src/test/kotlin/com/programmesport/adaptive/BodyFactsImmediateJourneyTest.kt

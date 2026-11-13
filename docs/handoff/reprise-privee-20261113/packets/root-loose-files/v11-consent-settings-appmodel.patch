@@ -1,0 +1,16 @@
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt
+@@ -1186,6 +1186,13 @@
+     fun updateSettings(change: Settings.() -> Settings) = run {
+         repo.updateSettings { current -> current.change() }
+         message.value = "Enregistré sur cet appareil"
++    }
++
++    /** The UI admitted a foreground gesture; source/epoch still bind its transaction. */
++    internal fun updateConsentSettings(expectedHeadId:String?,expectedEpoch:Long,change:Settings.()->Settings) = run {
++        if(dataEpoch.value!=expectedEpoch)return@run
++        val saved=repo.updateSettingsIfCurrent(expectedHeadId,verifySource={dataEpoch.value==expectedEpoch}) {current->current.change()}
++        if(saved)message.value="Enregistré sur cet appareil"
+     }
+ 
+     fun confirmGoalDrafts(goals: List<Goal>, done: () -> Unit) = run {

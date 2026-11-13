@@ -1,0 +1,7 @@
+{
+  "app-ui/src/main/kotlin/com/programmesport/adaptive/MapLibreRouteRenderer.kt": {
+    "sha256": "45c4e2edd19f02e9d97ff9bc4af5f83eda2de739c93a4338f24cfd40d520310a",
+    "base_sha256": "e5dde600afe595c12aa7d425ed1b83d17af8d9f290c5a6da59a0c6dc11f5321c",
+    "origin": "Root actual Lint1022: reactive request-key and fresh publication guards"
+  }
+}

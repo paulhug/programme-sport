@@ -1,0 +1,289 @@
+--- a/engine-core/src/main/kotlin/com/programmesport/GoalProgress.kt
++++ b/engine-core/src/main/kotlin/com/programmesport/GoalProgress.kt
+@@ -23,6 +23,7 @@
+     val observedProgress: Double? = null,
+     /** Unité de cette série lorsque celle-ci ne mesure pas la cible globale. */
+     val valueUnit: String? = null,
++    val achievement: GoalAchievement? = null,
+ )
+ object GoalProgress {
+     private const val DAY = 86400000L
+@@ -31,8 +32,8 @@
+         if(goal.exerciseTarget != null) result += GoalSeries("work", "Séries de travail enregistrées", analyze(pack,goal,input,emptyList(),emptyList(),now,GoalChannel.WORK))
+         val protocol=RunningGoals.protocol(pack,goal)
+         val relevant=pack.tests.filter {p -> goal.exerciseTarget?.let {p.guided?.exercise==it.exercise} ?: (p.id==protocol?.id)}.map {it.id}.toSet()
+-        tests.filter { it.at <= now && it.protocol in relevant }.groupBy { "${it.protocol}:${it.version}" }.toSortedMap().forEach { (key,records) ->
+-            val review = analyze(pack,goal,input,records,emptyList(),now,GoalChannel.TESTS,key)
++        tests.filter { it.at <= now && it.protocol in relevant }.groupBy { "${it.protocol}:${it.version}" }.toSortedMap().forEach { (key,_) ->
++            val review = analyze(pack,goal,input,tests,emptyList(),now,GoalChannel.TESTS,key)
+             if(review.facts.isNotEmpty()) result += GoalSeries("test:$key", review.facts.last().source + " · ${key.substringAfter(':')}", review)
+         }
+         // BOUCLE RÉELLE (objectifs de course libres) : les courses RÉELLEMENT
+@@ -105,7 +106,13 @@
+         val protocol=RunningGoals.protocol(pack,goal)
+         var explanation="Mesures déclarées de même métrique, unité et provenance ; aucune causalité déduite."
+         var effortKnown=true
+-        val scopedTests = tests.filter { sourceKey == null || "${it.protocol}:${it.version}" == sourceKey }
++        val contradictoryTestIds=tests.groupBy {it.id}.filterValues {it.distinct().size>1}.keys
++        val relevantConflict=channel in setOf(GoalChannel.AUTO,GoalChannel.TESTS) && tests.any {r ->
++            r.id in contradictoryTestIds && (r.protocol==protocol?.id || spec?.let {sp ->
++                pack.tests.any {it.id==r.protocol && it.guided?.exercise==sp.exercise} }==true)
++        }
++        val scopedTests = tests.filter { it.id !in contradictoryTestIds && (sourceKey == null || "${it.protocol}:${it.version}" == sourceKey) }
++        var factKind="observation"
+         val exerciseTests = if(channel !in setOf(GoalChannel.AUTO,GoalChannel.TESTS) || spec==null || spec.load.kind!=LoadKind.BODYWEIGHT || spec.perSide) emptyList() else scopedTests.filter { r ->
+             val p=pack.tests.find { it.id==r.protocol && it.version==r.version }?.guided
+             val modeMatches=p?.exercise==spec.exercise && when(spec.measure) {
+@@ -121,6 +128,7 @@
+         }.distinctBy { it.id }.sortedWith(compareBy<TestResult> { it.at }.thenBy { it.id })
+         val raw: List<GoalFact> = when {
+             exerciseTests.isNotEmpty() -> {
++                factKind="test"
+                 val last=exerciseTests.last()
+                 explanation="Tests standardisés du même exercice, protocole, conditions et contexte de poids corporel connu. Les tests chronométrés, non chronométrés, séries de travail et lest sont séparés."
+                 BenchmarkReview.comparable(exerciseTests,last).map { r ->
+@@ -129,6 +137,7 @@
+                 }
+             }
+             spec!=null && channel in setOf(GoalChannel.AUTO,GoalChannel.WORK) -> {
++                factKind="set"
+                 explanation="Meilleure série par séance terminée, exercice, charge ou convention de charge, côté, fenêtre et effort comparables. Les séries d’échauffement et séances partielles ne valident pas un repère ni une cible ; leur réalisé reste dans le journal. Ce sont des résultats enregistrés, pas des maxima estimés."
+                 val rows=input.activities.filter { it.at<=now && ActivityFacts.isCompleted(it) && ActivityFacts.isTrainingInput(it) && it.context=="normal" }.distinctBy { it.id }.flatMap { a ->
+                     a.sets.filter { r -> r.at in a.at..now && ResultValidation.valid(r) && r.block in setOf(Block.MAIN,Block.CORE,Block.MOBILITY) && r.exercise==spec.exercise && r.context=="normal" && r.techniqueOk==true && r.perSide==spec.perSide &&
+@@ -161,6 +170,7 @@
+                     }
+             }
+             channel in setOf(GoalChannel.AUTO,GoalChannel.TESTS) && protocol!=null && scopedTests.any { RunningGoals.eligible(protocol,it,now) } -> {
++                factKind="test"
+                 val eligible=scopedTests.filter { RunningGoals.eligible(protocol,it,now) }.distinctBy { it.id }.sortedWith(compareBy<TestResult> { it.at }.thenBy { it.id })
+                 val last=eligible.last()
+                 explanation="Tests standardisés de la même épreuve, même version et mêmes conditions comparables. Les autres distances et résultats libres restent séparés."
+@@ -176,6 +186,7 @@
+                     .map { GoalFact(Point(it.at,it.value),it.source.name,it.id) }
+             }
+         }
++        if(relevantConflict) effortKnown=false
+         val facts=raw.sortedWith(compareBy<GoalFact> { it.point.at }.thenBy { it.evidence }).distinctBy { it.point.at }
+         val points=facts.map { it.point }
+         val latest=points.lastOrNull()
+@@ -194,8 +205,15 @@
+         }
+         val achieved=goal.target?.let { t -> latest?.let { if(lower) it.value<=t else it.value>=t } }==true
+         val forecast=if(fresh && effortKnown && !achieved) goal.target?.let { Analytics.forecast(points,it,pack.policy) } else null
++        val achievement=GoalAchievementReview.read(goal,facts,lower,fresh && effortKnown)
++        val defaultZone=runCatching {java.time.ZoneId.of(input.settings.timeZoneId ?: java.time.ZoneId.systemDefault().id)}.getOrElse {java.time.ZoneId.systemDefault()}
++        fun factZone(fact:GoalFact):java.time.ZoneId = when(factKind) {
++            "set" -> input.activities.singleOrNull {a ->a.sets.any {it.id==fact.evidence && it.at==fact.point.at}}?.let {ActivityCivilTime.zone(it,defaultZone)} ?: defaultZone
++            "observation" -> observations.singleOrNull {it.id==fact.evidence && it.at==fact.point.at}?.let {runCatching {java.time.ZoneId.of(it.zone)}.getOrDefault(defaultZone)} ?: defaultZone
++            else -> defaultZone
++        }
+         val projection=when {
+-            achieved -> "Cible atteinte dans le dernier relevé comparable ; le statut reste à ton choix."
++            achievement!=null -> GoalAchievementReview.lineFr(achievement,factZone(achievement.fact))
+             forecast==null -> "Données insuffisantes pour une projection fiable."
+             goal.deadline==null -> "Projection conditionnelle disponible ; aucune date de réussite promise."
+             else -> {
+@@ -209,6 +227,7 @@
+             }
+         }
+         val issues = buildList {
++            if(relevantConflict) add("Résultats contradictoires du même identifiant : résoudre les sources avant de confirmer le niveau actuel ou une prévision.")
+             if(points.isEmpty()) add("Aucun relevé comparable dans cette série de données.")
+             else if(!fresh) add("Le dernier relevé comparable date de plus de 28 jours.")
+             if(!effortKnown && spec!=null) add("Marge d’effort, technique ou contexte récent non confirmés.")
+@@ -226,6 +245,6 @@
+         } }
+         return GoalAnalysis(goal,facts,points.firstOrNull(),latest,best(points),best(recent),change,recentChange,trend,
+             if(!fresh || !effortKnown || points.size<3) "Faible" else "Moyenne",forecast,projection,
+-            explanation + (if(!effortKnown && spec!=null) " Effort réel, technique ou contexte récent insuffisants : aucune tendance ni projection n’est déduite." else ""),issues,remaining,progress)
++            explanation + (if(!effortKnown && spec!=null) " Effort réel, technique ou contexte récent insuffisants : aucune tendance ni projection n’est déduite." else ""),issues,remaining,progress,achievement=achievement)
+     }
+ }
+--- /dev/null
++++ b/engine-core/src/main/kotlin/com/programmesport/GoalAchievementReview.kt
+@@ -0,0 +1,19 @@
++package com.programmesport
++
++import java.time.ZoneId
++
++/** A currently admitted historical fact is distinct from a confirmation of the current level. */
++data class GoalAchievement(val fact:GoalFact,val currentComparable:Boolean)
++
++object GoalAchievementReview {
++    fun read(goal:Goal,facts:List<GoalFact>,lowerIsBetter:Boolean,currentComparable:Boolean):GoalAchievement? {
++        val target=goal.target ?: return null
++        val fact=facts.lastOrNull {if(lowerIsBetter) it.point.value<=target else it.point.value>=target} ?: return null
++        return GoalAchievement(fact,currentComparable && fact==facts.lastOrNull())
++    }
++    fun lineFr(reading:GoalAchievement,zone:ZoneId):String {
++        val source="du ${GoalDates.display(reading.fact.point.at,zone)} (${zone.id})"
++        return if(reading.currentComparable) "Cible atteinte dans le repère enregistré $source ; le statut reste à ton choix."
++        else "Cible atteinte dans le repère historique enregistré $source ; niveau actuel non confirmé par ce repère historique. Ce fait ne promet aucune nouvelle date d’atteinte."
++    }
++}
+--- a/engine-core/src/main/kotlin/com/programmesport/AdaptiveRoadmapEngine.kt
++++ b/engine-core/src/main/kotlin/com/programmesport/AdaptiveRoadmapEngine.kt
+@@ -258,11 +258,13 @@
+             else "Les données actuelles ne permettent pas d’établir une prévision objective. Complète tes repères."
+         }
+ 
+-        val lower = goal.lowerIsBetter ?: false
+-        val achieved = if (lower) latest.value <= target else latest.value >= target
+-        if (achieved) {
+-            return TrajectoryAppreciation.EN_AVANCE to
+-                "Cible atteinte lors du dernier relevé comparable (${latest.value} ${goal.unit}). Tu peux valider ou rehausser le jalon."
++        val achievement=review.achievement
++        if(achievement?.currentComparable==true) {
++            return TrajectoryAppreciation.EN_AVANCE to review.projection
++        }
++        // A dated achievement survives a later partial, but cannot validate today's trajectory.
++        if(achievement!=null && achievement.fact.point==latest) {
++            return TrajectoryAppreciation.DONNEES_INSUFFISANTES to review.projection
+         }
+ 
+         if (missingData.size >= 2) {
+--- /dev/null
++++ b/engine-core/src/test/kotlin/com/programmesport/GoalProgressRevisionContinuityTest.kt
+@@ -0,0 +1,86 @@
++package com.programmesport
++
++import java.time.*
++import kotlinx.serialization.encodeToString
++import org.junit.Assert.*
++import org.junit.Test
++
++class GoalProgressRevisionContinuityTest {
++    private val pack=ContentPack.load()
++    private val zone=ZoneId.of("Europe/Paris")
++    private val now=Instant.parse("2026-11-13T12:00:00Z").toEpochMilli()
++    private val day=86400000L
++    private val goal=Goal("push","100 pompes en 3 minutes","push","exercise_pushup_reps",100.0,"répétitions",1.0,null,
++        GoalStatus.ACTIVE,now-60*day,now-60*day,exerciseTarget=ExerciseGoalSpec("pushup",GoalMeasure.REPS,windowSeconds=180))
++    private fun activity(id:String="valid",reps:Int=100,days:Int=2,state:ActivityState=ActivityState.COMPLETED)=
++        Activity(id,"strength",now-days*day,zone.id,sources=emptyList(),state=state,sets=listOf(
++            SetResult("$id-set","step","pushup",Block.MAIN,1,now-days*day+1000,Load(LoadKind.BODYWEIGHT),
++                reps=reps,seconds=180,rir=0,rpe=10.0,techniqueOk=true)))
++    private fun read(activities:List<Activity>,g:Goal=goal,tests:List<TestResult> = emptyList())=GoalProgress.analyze(pack,g,
++        Input(activities,emptyList(),emptyList(),emptyList(),Settings(timeZoneId=zone.id)),tests,emptyList(),now)
++    private fun heads(a:Activity?,deleted:Boolean=false):SportJournalSnapshot {
++        val entries=listOf(Entry("goal-head",goal.id,"goal",now,now,zone.id,Codec.json.encodeToString(goal)))+
++            listOfNotNull(a?.let { Entry("activity-head",it.id,"activity",it.at,now,zone.id,Codec.json.encodeToString(it),deleted=deleted) })
++        return SportJournalSnapshot.fromCurrent(pack,entries)
++    }
++    @Test fun aPartialDoesNotEraseHistoricalSuccessOrLeaveItPresentedAsCurrentConfirmation() {
++        val actual=activity();val partial=activity("partial",50,1,ActivityState.PARTIAL)
++        assertTrue(read(listOf(actual)).projection.contains("Cible atteinte"))
++        val r=read(listOf(actual,partial))
++        assertEquals(listOf("valid-set"),r.facts.map {it.evidence})
++        assertEquals(actual.sets.single().at,r.latest!!.at);assertNull(r.forecast)
++        assertTrue(r.projection,r.projection.contains("historique"))
++        assertEquals("valid-set",r.achievement!!.fact.evidence)
++        assertTrue(r.projection,r.projection.contains("actuel non confirmé"))
++    }
++    @Test fun correctionAndCanonicalRetractionRemoveOnlyTheActualAchievementSource() {
++        val actual=activity();val corrected=actual.copy(corrected=true,sets=actual.sets.map {it.copy(reps=80)})
++        val c=heads(corrected)
++        val r=read(c.input.activities)
++        assertEquals(80.0,r.latest!!.value,0.0);assertFalse(r.projection.contains("Cible atteinte"))
++        val removed=heads(actual,true)
++        val none=read(removed.input.activities)
++        assertTrue(none.facts.isEmpty());assertNull(none.forecast)
++        assertFalse(none.projection.contains("Cible atteinte"))
++    }
++    @Test fun aLowerCurrentResultAndAnOldReferenceRetainOnlyDatedHistoricalAchievement() {
++        val old=activity(days=40);val current=activity("current",80,1)
++        for(history in listOf(listOf(old),listOf(old,current))) {
++            val r=read(history)
++            assertNull(r.forecast)
++            assertTrue(r.projection,r.projection.contains("historique"))
++            assertEquals("valid-set",r.achievement!!.fact.evidence)
++            assertTrue(r.projection,r.projection.contains(GoalDates.display(old.sets.single().at,zone)))
++        }
++    }
++    @Test fun contradictoryNativeTestIdentityCannotKeepAChosenFirstAchievement() {
++        val p=pack.tests.single {it.id=="pullup_max"}
++        val g=goal.copy(id="pull",name="25 tractions",target=25.0,exerciseTarget=ExerciseGoalSpec("pullup",GoalMeasure.REPS))
++        val score=TestResult("same-id",p.id,30.0,now-day,true,true,context="standardized",version=p.version,attempt="same-id",
++            conditions=BenchmarkConditions("pronation",WeightContext(80.0,now-day-1000,false,"mesure"),1))
++        val other=score.copy(value=10.0)
++        assertEquals(30.0,read(emptyList(),g,listOf(score,score)).latest!!.value,0.0)
++        for(tests in listOf(listOf(score,other),listOf(other,score))) {
++            val r=read(emptyList(),g,tests)
++            assertFalse(r.projection.contains("Cible atteinte"));assertNull(r.forecast)
++            assertTrue(r.facts.none {it.evidence==score.id})
++            assertTrue(r.dataIssues.any {it.contains("contradictoires")})
++            assertTrue(GoalProgress.series(pack,g,Input(emptyList(),emptyList(),emptyList(),emptyList(),Settings()),tests,emptyList(),now)
++                .all {row->row.review.facts.none {it.evidence==score.id}})
++        }
++    }
++    @Test fun windowSideAndLoadConventionCannotTransplantAnAchievement() {
++        val actual=activity()
++        for(set in listOf(actual.sets.single().copy(seconds=181),actual.sets.single().copy(perSide=true),
++            actual.sets.single().copy(load=Load(LoadKind.BODYWEIGHT_PLUS,5.0)))) {
++            val r=read(listOf(actual.copy(sets=listOf(set))))
++            assertTrue(r.facts.isEmpty());assertFalse(r.projection.contains("Cible atteinte"))
++        }
++        val load=Load(LoadKind.BAR_TOTAL,60.0,"bar20",20.0)
++        val g=goal.copy(target=60.0,unit="kg",exerciseTarget=ExerciseGoalSpec("bench",GoalMeasure.LOAD,load,reps=5))
++        for(other in listOf(Load(LoadKind.PAIR,60.0,"dumbbells"),load.copy(tare=10.0))) {
++            val a=actual.copy(sets=listOf(actual.sets.single().copy(exercise="bench",load=other,reps=5,seconds=null)))
++            assertTrue(read(listOf(a),g).facts.isEmpty())
++        }
++    }
++}
+--- /dev/null
++++ b/engine-core/src/test/kotlin/com/programmesport/GoalAchievementJourneyTest.kt
+@@ -0,0 +1,53 @@
++package com.programmesport
++
++import java.time.*
++import org.junit.Assert.*
++import org.junit.Test
++
++class GoalAchievementJourneyTest {
++    @Test fun guidedAchievementRetainsItsSourceCivilDateAndBecomesHistoricalAfterAPartial() {
++        val pack=ContentPack.load()
++        val sourceZone=ZoneId.of("Pacific/Auckland")
++        val started=Instant.parse("2026-03-08T11:30:00Z").toEpochMilli()
++        val now=started+2*86400000L
++        fun recorded(id:String,at:Long,reps:Int,partial:Boolean):Activity {
++            val step=Step("work","pushup",Block.MAIN,if(partial) 2 else 1,seconds=180,rest=120,
++                instruction="Compte réellement saisi dans la fenêtre.",purpose="Réalisation explicite.")
++            var session=SessionReducer.start(id,Plan("timed","Pompes","strength",listOf(step)),at)
++            fun apply(kind:ActionKind,offset:Long,result:SetResult?=null) {
++                session=SessionReducer.apply(session,Action("$id-$kind",id,kind,at+offset,offset,"boot",result))
++            }
++            apply(ActionKind.VALIDATE,1000,SetResult("$id-count",step.id,"pushup",Block.MAIN,1,at+1000,
++                Load(LoadKind.BODYWEIGHT),reps=reps,seconds=180,rir=0,rpe=10.0,techniqueOk=true))
++            if(partial) apply(ActionKind.ABORT,2000) else {
++                apply(ActionKind.READY,2000);apply(ActionKind.FINISH,3000)
++            }
++            return SessionReducer.activity(session,sourceZone.id)
++        }
++        val actual=recorded("actual",started,100,false)
++        val partial=recorded("partial",started+86400000L,50,true)
++        assertEquals(ActivityState.PARTIAL,partial.state)
++        val goal=Goal("push","100 pompes en 3 minutes","push","exercise_pushup_reps",100.0,"répétitions",1.0,null,
++            GoalStatus.ACTIVE,started,started,exerciseTarget=ExerciseGoalSpec("pushup",GoalMeasure.REPS,windowSeconds=180))
++        fun review(a:List<Activity>)=GoalProgress.analyze(pack,goal,
++            Input(a,emptyList(),emptyList(),emptyList(),Settings(timeZoneId="America/New_York")),emptyList(),emptyList(),now)
++        val current=review(listOf(actual))
++        assertTrue(current.achievement!!.currentComparable)
++        val historical=review(listOf(actual,partial))
++        assertEquals("actual-count",historical.achievement!!.fact.evidence)
++        assertFalse(historical.achievement!!.currentComparable)
++        assertTrue(historical.projection,historical.projection.contains("09/03/2026"))
++        assertTrue(historical.projection.contains("Pacific/Auckland"))
++        assertFalse(historical.projection.contains("08/03/2026"))
++        assertNull(historical.forecast)
++        val roadmap=AdaptiveRoadmapEngine.buildForGoal(pack,goal,
++            Input(listOf(actual,partial),emptyList(),emptyList(),emptyList(),Settings(timeZoneId="America/New_York")),
++            emptyList(),emptyList(),null,now)
++        assertFalse("Une réussite historique ne confirme pas la trajectoire actuelle.",roadmap.canAdvanceMilestone)
++        assertEquals(TrajectoryAppreciation.DONNEES_INSUFFISANTES,roadmap.trajectoryAppreciation)
++        assertTrue(roadmap.trajectoryExplanation.contains("historique"))
++        val corrected=actual.copy(corrected=true,sets=actual.sets.map {it.copy(reps=80)})
++        assertNull(review(listOf(corrected,partial)).achievement)
++        assertNull(review(listOf(partial)).achievement)
++    }
++}

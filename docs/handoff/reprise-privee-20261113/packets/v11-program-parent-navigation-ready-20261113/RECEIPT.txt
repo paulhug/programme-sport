@@ -1,0 +1,25 @@
+Programme parent navigation — 2026-11-13
+6 production sources, 3 new test files, 12 new test methods. No tests executed locally.
+Main full integration patch ALREADY APPLIED BY ROOT WITH ITS EPOCH/GESTURE GUARDS: DO NOT REAPPLY.
+Only one-line Main delta (missing-ambition back label) remains as coordinated with Root.
+Root owns repository imported-source preservation fix; the included two Room regressions require it.
+No Forms.kt or CoachScreen.kt change in this snapshot. No old test changed.
+
+Programme detail state keyed by exact programme ID; management sheet keyed by selected programme.
+Child navigation captures complete Goal + opening programme in private RAM (same generation only).
+Detached/deleted child cannot open old-context roadmap; changed context needs explicit current-data reading.
+Direct child editor uses captured parent RAW and live Goal/parent comparison + repository saveGoal3args.
+Deleting the parent no longer removes a mounted child draft; unavailable parent page preserves return ID.
+One pending child save, read-only overlay keeps underlying inputs mounted, current success return after rotation.
+Keeping a particular conflict remembers that acknowledgement in RAM; rotation does not repeat it.
+Acknowledgement NEVER authorizes saving old source; any next save still checks exact goal/parent.
+Canonical composite settings reuse metadata-only form; no invented single measure/unit/target.
+Root optional hooks connect programme->actual ambition and inverse; parent-origin IDs only in SavedState.
+No permission/storage/schema or pinned source modifications.
+
+Tests written, NOT RUN: 6 navigation/source holder tests SDK34; 4 true Main journeys SDK34
+(parent rename+rotation+stale save, parent removal+homonymous programme, actual legacy canonical ambition
+roundtrip+rotation, successful rotated child edit); 2 Room tests SDK34 (disk close/reopen imported source,
+concurrent same-ID/same-timestamp head rejects complete programme creation without phantom child).
+The legacy canonical ambition fixture checks navigation, not P4 adoption (previous lot has real P4 journey).
+No device/performance or successful test result claimed.

@@ -1,0 +1,11 @@
+# READY — Free composite creation to Day
+
+Four files, three SDK test methods written, NOT executed. No Git/Gradle/Android/CI command run. No device speed or device qualification claim.
+
+Real UI cause fixed: the compact confirmed creation stage previously replaced its typed axes with the whole phrase. It now keeps each declared departure and expressed target separate, including the requested repetitions window and explicit unknowns. A composite remains one canonical ambition, with six distinct axes, not six duplicated journal Goals. The summary reads the deterministic phrase source. Optional model additions enter this accepted summary only after the existing explicit action keeps them in the phrase; a late model extraction cannot appropriate bench numbers as a cardio departure or target.
+
+Two real Main/Room journeys written: second welcome screen -> actual Plus tard -> Day -> unique Create -> close/reopen/rotation preserves one private phrase without sport/goal writes; free six-axis phrase -> current proposal/rotation -> separate 60/140kg and 6/25reps plus 100reps/180s -> double captured confirmation -> one P4 adoption -> six-axis Day card -> preview/close/rotation without result -> explicit Start -> one open guided session, no actual sets/results/credit -> minimize/reopen same session. A third Compose regression uses the real optional extraction merge to reproduce number reuse, then checks that a late reading and an old reading after a phrase change cannot change the accepted review.
+
+Dependencies NOT included/edited: Root Today2027 canonical computed six-axis card patch (mandatory for the new Day assertion); existing Main unique Create/welcome Plus tard navigation and P4; current Training preview authority/start/receipt host (agent3 confirmed unknown/calibration does not generally block Start); existing Atelier private draft and exact adoption guards. This source preserves the already-present actor4 preparation coverage call/property. No Main/AppModel/Repo/Core/Training/Today/pinned source edits. No new persistence/schema/permission/data values.
+
+No SDK result is claimed. The Day prescription is a genuine current Day proposal; the tests do NOT claim it is identical to a C4 candidate or adopted historical prescription.

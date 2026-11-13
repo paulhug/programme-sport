@@ -1,0 +1,107 @@
+--- a/app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthImportDateReadingTest.kt
++++ b/app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthImportDateReadingTest.kt
+@@ -22,7 +22,7 @@
+ class HealthImportDateReadingTest {
+     private val start=Instant.parse("2025-11-01T00:00:00Z")
+     private fun raw(index:Int,type:String="HeartRateRecord",time:MeasureTime=MeasureTime(start.plusSeconds(index*60L).toString()))=
+-        RawHealthRecord(RecordKey("health_connect",type,"SYNTHETIC-$index"),time,Provenance("SYNTHETIC"),start.toString(),
++        RawHealthRecord(RecordKey("health_connect",type,"SYNTHETIC-$index"),time,com.programmesport.healtharchive.Provenance("SYNTHETIC",sdkVersion="SYNTHETIC"),start.toString(),
+             buildJsonObject {put("private","SYNTHETIC_PRIVATE_RAW_NOT_RETAINED")})
+     private fun batch(ordinal:Int,records:List<RawHealthRecord>):ArchiveBatch {
+         val cursor=ArchiveCursor("SYNTHETIC","SYNTHETIC",null,page=ordinal.toLong())
+--- a/app-ui/src/test/kotlin/com/programmesport/adaptive/AmbitionAtelierReturnContinuityTest.kt
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/AmbitionAtelierReturnContinuityTest.kt
+@@ -78,7 +78,7 @@
+         pack.equipment.forEach { repo.saveEquipment(null, it.copy(confirmed = true)) }
+         val preparationAt = start - 6 * 86_400_000L
+         val step = Step("SYNTHETIC-preparation-step", "dead_hang", Block.MAIN, 1,
+-            seconds = 10, load = Load(LoadKind.BODYWEIGHT), rest = 0)
++            seconds = 10, load = Load(LoadKind.BODYWEIGHT), rest = 0, instruction = "", purpose = "")
+         val plan = Plan("SYNTHETIC-preparation-plan", "SYNTHETIC préparation facile", "strength", listOf(step), calibration = true)
+         var preparation = SessionReducer.start("SYNTHETIC-preparation", plan, preparationAt)
+         preparation = SessionReducer.apply(preparation, Action("validate", preparation.id, ActionKind.VALIDATE,
+--- a/app-ui/src/test/kotlin/com/programmesport/adaptive/CoachSessionReturnJourneyTest.kt
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/CoachSessionReturnJourneyTest.kt
+@@ -36,7 +36,7 @@
+     private val input = Input(emptyList(), emptyList(), emptyList(), pack.equipment, Settings())
+     private fun session(id: String, reps: Int, explanation: String) = TrajectorySession(
+         Plan(id, "SYNTHETIC séance $id", "strength", listOf(Step("main-$id", "pushup", Block.MAIN, 2,
+-            reps = reps, load = Load(LoadKind.BODYWEIGHT), rest = 60))),
++            reps = reps, load = Load(LoadKind.BODYWEIGHT), rest = 60, instruction = "", purpose = ""))),
+         ProgrammingPriority.MEDIUM, "modérée", "Proposition actuelle", 10, emptyList(), setOf("push"), listOf(explanation))
+     private val first = session("first", 5, "SYNTHETIC explication première")
+     private val second = session("second", 8, "SYNTHETIC explication choisie")
+--- a/app-ui/src/test/kotlin/com/programmesport/adaptive/CoachAnalysisSelectionJourneyTest.kt
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/CoachAnalysisSelectionJourneyTest.kt
+@@ -64,7 +64,7 @@
+             val measuredAt = CompositeAxesFixture.now - 1000
+             val result = SetResult("SYNTHETIC-real-set", "bench-step", "bench", Block.MAIN, 1, measuredAt,
+                 Load(LoadKind.BAR_TOTAL, 50.0, "bar20", 20.0), reps = 5, techniqueOk = true)
+-            val actual = Activity("SYNTHETIC-real-activity", "strength", measuredAt, "Pacific/Auckland", sets = listOf(result))
++            val actual = Activity("SYNTHETIC-real-activity", "strength", measuredAt, "Pacific/Auckland", sources = emptyList(), sets = listOf(result))
+             val measured = Snapshot(base.entries + row + Entry("actual-head", actual.id, "activity", measuredAt, measuredAt,
+                 actual.zone, Codec.json.encodeToString(actual)), true)
+             val reading = CompositeProgramAxesBinding.read(composite, measured.goalPrograms, measured, vm.pack,
+--- a/app-ui/src/test/kotlin/com/programmesport/adaptive/PlannedActivityRealizationFormJourneyTest.kt
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/PlannedActivityRealizationFormJourneyTest.kt
+@@ -24,7 +24,7 @@
+     private val step = Step("target", "bench", Block.MAIN, 3, reps = 10,
+         load = Load(LoadKind.BAR_TOTAL, 60.0, "bar20", 20.0), rest = 60, instruction = "Prévu", purpose = "Prescrit")
+     private val planned = Activity("planned", "strength", at + 3600000, "Europe/Paris", duration = 3600,
+-        distanceM = 10000.0, rpe = 8.0, targets = listOf(step), planned = mapOf(step.id to 3), state = ActivityState.PLANNED,
++        distanceM = 10000.0, rpe = 8.0, sources = emptyList(), targets = listOf(step), planned = mapOf(step.id to 3), state = ActivityState.PLANNED,
+         notes = "SYNTHETIC prescription", rawObservationIds = setOf("raw-plan"))
+     private fun save() = compose.onNodeWithTag("action-Enregistrer").performScrollTo().performClick()
+     private fun empty(label: String) = compose.onNodeWithText(label).performScrollTo().assert(
+--- a/app-ui/src/test/kotlin/com/programmesport/adaptive/PlanningSelectionContinuityTest.kt
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/PlanningSelectionContinuityTest.kt
+@@ -53,7 +53,7 @@
+         assertSame(retry, writes.pending); assertNull(writes.receipt.value)
+         writes.accepted(retry, "Reçu exact", emptyList(), emptyList(), listOf("current"))
+         assertSame(retry, writes.completed); assertEquals("Reçu exact", writes.receipt.value)
+-        val source = Activity("planned", "strength", now + 3600000, "UTC", state = ActivityState.PLANNED)
++        val source = Activity("planned", "strength", now + 3600000, "UTC", sources = emptyList(), state = ActivityState.PLANNED)
+         val draft = PlannedWorkoutMoveDraft(source, "2027-11-10", "18:30", "UTC")
+         val reviews = PlanningWorkoutReviewContinuity()
+         val previous = requireNotNull(reviews.begin(2, draft)); reviews.fail(previous, "SYNTHETIC refus")
+--- a/app-ui/src/test/kotlin/com/programmesport/adaptive/TrainingRecapReadJourneyTest.kt
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/TrainingRecapReadJourneyTest.kt
+@@ -3,7 +3,6 @@
+ import androidx.compose.material3.MaterialTheme
+ import androidx.compose.runtime.*
+ import androidx.compose.ui.semantics.SemanticsActions
+-import androidx.compose.ui.semantics.SemanticsProperties
+ import androidx.compose.ui.test.*
+ import androidx.compose.ui.test.junit4.createComposeRule
+ import com.programmesport.*
+@@ -34,7 +33,7 @@
+         node.performClick()
+     }
+     private fun customAsk(tag: String): () -> Boolean = compose.onNodeWithTag(tag).fetchSemanticsNode()
+-        .config[SemanticsProperties.CustomActions].first { it.label.startsWith("Demander") }.action
++        .config[SemanticsActions.CustomActions].first { it.label.startsWith("Demander") }.action
+ 
+     @Test fun staleGenericAndAccessibilityQuestionsRefuseCorrectionAndRemovalButFreshGesturesWork() {
+         var rendered by mutableStateOf(source())
+--- a/app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantActionQueueSameGoalJourneyTest.kt
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantActionQueueSameGoalJourneyTest.kt
+@@ -21,6 +21,10 @@
+ class AssistantActionQueueSameGoalJourneyTest {
+     @get:Rule val compose = createAndroidComposeRule<MainActivity>()
+     private fun has(tag: String) = compose.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty()
++    // The canonical P4 source is intentionally internal to data-local. Inspect it only in
++    // this fixture: keep the full-Goal equality instead of weakening it to an entity id.
++    private fun sourceGoal(draft: ActionDraft): Goal? = ActionDraft::class.java.getDeclaredField("goal")
++        .apply { isAccessible = true }.get(draft) as Goal?
+     private fun ready(label: String, test: () -> Boolean) = compose.awaitOrDump(label, 30000, test)
+     private fun tap(tag: String) {
+         ready(tag) { has(tag) }
+@@ -70,7 +74,7 @@
+         tap("assistant-queue-prepare")
+         review("Vérifier la nouvelle cible")
+         assertEquals("adjust_goal_target", vm.actionDraft.value!!.capability)
+-        assertEquals(afterDeadline, vm.actionDraft.value!!.goal)
++        assertEquals(afterDeadline, sourceGoal(requireNotNull(vm.actionDraft.value)))
+         assertEquals(afterDeadline, vm.state.value.goals.single())
+         tap("action-confirm")
+         ready("second receipt") { vm.actionReceipt.value?.capability == "adjust_goal_target" }

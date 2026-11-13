@@ -1,0 +1,25 @@
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt
+@@ -2251,6 +2251,22 @@
+                                     openHealth = { selectFeature("health") },
+                                     manageGoal = { id -> managingProgressGoal = id; modal = "progress-goal-actions" },
+                                     onInspectSource = proofInspector::open,
++                                    onOpenProgressSource = openProgressSource@{ lease ->
++                                        val current=vm.state.value
++                                        if(navigationDataEpoch!=vm.dataEpoch.value || !vm.journalGestureAccepted(journalGesture) || !lease.isCurrent(current)) {
++                                            vm.message.value="Cette source a changé ou n’est plus disponible. Relis la progression."
++                                            return@openProgressSource
++                                        }
++                                        val resolved=lease.source?.let {ProgressSources.resolve(it,current)}
++                                        if(resolved==null)vm.message.value="Cette source ne peut pas être ouverte ; aucune autre mesure n’a été choisie."
++                                        else when(resolved.navigation.kind) {
++                                            "session" -> trainingRecapId=resolved.navigation.id
++                                            "activity" -> current.activities.singleOrNull {it.id==resolved.navigation.id}?.let {activity=it;modal="activity-details"}
++                                            "test" -> {testRequest="result:${resolved.navigation.id}";testsOpen=true}
++                                            "observation" -> current.observations.singleOrNull {it.id==resolved.navigation.id}?.let {observation=it;modal="observation"}
++                                            else -> vm.message.value="Cette source n’est pas disponible depuis la progression."
++                                        }
++                                    },
+                                     readAmbitionFacts = { vm.repo.ambitionFacts(vm.pack) },
+                                     ambitionHeadRevisions = remember(vm.repo) {
+                                         vm.repo.objectSearchRevisions(Journal.kinds - setOf("assistant_turn", "conversation_meta"))

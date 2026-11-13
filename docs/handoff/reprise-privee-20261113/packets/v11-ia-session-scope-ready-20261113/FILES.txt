@@ -1,0 +1,11 @@
+engine-core/src/main/kotlin/com/programmesport/AssistantSessionScope.kt
+engine-core/src/test/kotlin/com/programmesport/AssistantSessionScopeTest.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantLiveBudget.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantLiveReplacement.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantNextSession.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantShortSession.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantIntentOrchestrator.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantStructuredActions.kt
+app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantIntentJourneyTest.kt
+app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantSessionScopeResolutionTest.kt
+app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantSessionScopeMainJourneyTest.kt

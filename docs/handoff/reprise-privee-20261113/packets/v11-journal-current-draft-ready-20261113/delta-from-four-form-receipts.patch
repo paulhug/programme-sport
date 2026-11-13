@@ -1,0 +1,73 @@
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/Forms.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/Forms.kt
+@@ -285,12 +285,15 @@
+     var candidate by rememberSaveable { mutableStateOf<Activity?>(null) }
+     var removing by remember {mutableStateOf(false)}
+     var courseKey by rememberSaveable { mutableStateOf(old?.course?.let(ActivityCourses::key).orEmpty()) }
+-    val existingCourse = old?.course?.takeIf { sport == old.sport && at == originalDate }
+-    val courses = runCatching { courseOptions(sport, ObservationFormValues.measuredAt(old?.at, originalDate, at, civilTime::parseMeasuredAt), existingCourse) }.getOrDefault(emptyList())
++    fun currentCourses(): List<ActivityCourses.Choice> {
++        val existingCourse = old?.course?.takeIf { sport == old.sport && at == originalDate }
++        return runCatching { courseOptions(sport, ObservationFormValues.measuredAt(old?.at, originalDate, at, civilTime::parseMeasuredAt), existingCourse) }.getOrDefault(emptyList())
+         .ifEmpty { existingCourse?.let { listOf(ActivityCourses.Choice(it, "Cours déjà associé · voir le planning")) } ?: emptyList() }
++    }
++    val courses = currentCourses()
+     val selectedCourse = courses.firstOrNull { it.key == courseKey }?.ref
+-    val edited = buildSet {
+-        if (selectedCourse != old?.course) add("course")
++    fun editedFields(course: ActivityCourseRef?) = buildSet {
++        if (course != old?.course) add("course")
+         if (sport != old?.sport) add("sport")
+         if (old == null || at != originalDate) add("at")
+         if (minutes != (old?.duration?.let { number(it / 60.0) } ?: "")) add("duration")
+@@ -300,6 +303,8 @@
+         if (note != (old?.notes ?: "")) add("notes")
+         if (context != (old?.context ?: "normal")) add("context")
+     }
++
++    val edited = editedFields(selectedCourse)
+ 
+     FormDialog(if (old == null) "Ajouter une activité" else "Corriger cette activité", dismiss) {
+         old?.sources?.firstOrNull {it.recordId?.startsWith("outdoor:")==true}?.let {source ->
+@@ -382,6 +387,9 @@
+         }
+         ExplainedAction("Enregistrer", if (old != null && edited.isEmpty()) listOf("Aucune modification") else emptyList()) {
+             try {
++                // Re-read the complete draft at invocation: an older rendered click may follow a field event before the next frame.
++                val selectedCourse = currentCourses().firstOrNull { it.key == courseKey }?.ref
++                val currentEdited = editedFields(selectedCourse)
+                 val duration = minutes.takeIf { it.isNotBlank() }?.let(::decimal)
+                 val distance = km.takeIf { it.isNotBlank() }?.let(::decimal)
+                 val effort = rpe.takeIf { it.isNotBlank() }?.let(::decimal)
+@@ -431,7 +439,7 @@
+                         reviewState = old?.reviewState ?: ReviewState.VERIFIED,
+                         conflicts = old?.conflicts ?: emptyMap(),
+                     )
+-                val corrected = ActivityFormCorrection.apply(old, a, edited)
++                val corrected = ActivityFormCorrection.apply(old, a, currentEdited)
+                 if (Deduplication.candidates(corrected, history).isNotEmpty()) candidate = corrected else save(corrected)
+             } catch (e: Exception) {
+                 error =
+@@ -1000,10 +1008,10 @@
+         minimum != ((old.minKg ?: old.values.minOrNull())?.let(ObservationFormValues::editableValue) ?: "") ||
+         maximum != ((old.maxKg ?: old.values.maxOrNull())?.let(ObservationFormValues::editableValue) ?: "") ||
+         bands != old.bands.joinToString(" ; ") || confirmed != old.confirmed
+-    val chargesChanged = chargeMode != initialMode || values != old.values.joinToString(" ; ", transform = ObservationFormValues::editableValue) ||
++    fun chargesChangedNow() = chargeMode != initialMode || values != old.values.joinToString(" ; ", transform = ObservationFormValues::editableValue) ||
+         minimum != ((old.minKg ?: old.values.minOrNull())?.let(ObservationFormValues::editableValue) ?: "") ||
+         maximum != ((old.maxKg ?: old.values.maxOrNull())?.let(ObservationFormValues::editableValue) ?: "")
+-    val bandsChanged = bands != old.bands.joinToString(" ; ")
++    fun bandsChangedNow() = bands != old.bands.joinToString(" ; ")
+     val close = { if (dirty) discard = true else dismiss() }
+     FormDialog(old.name, close, actions = {
+         if (error) Text("Vérifie les charges : minimum positif ou nul, maximum au moins égal au minimum ; les autres charges respectent la tare connue.",
+@@ -1012,6 +1020,9 @@
+             color = MaterialTheme.colorScheme.onSurfaceVariant)
+         WideButton("Enregistrer") {
+             try {
++                val useRange = old.canUseRange && chargeMode == "range"
++                val chargesChanged = chargesChangedNow()
++                val bandsChanged = bandsChangedNow()
+                 val v =
+                     values
+                         .takeIf { !useRange && it.isNotBlank() }

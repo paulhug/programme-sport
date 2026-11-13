@@ -1,0 +1,10 @@
+diff --git a/app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt b/app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt
+@@ -1891,1 +1891,6 @@
+                             "backup" -> { assistantScreenReturn = emptyMap(); selectFeature("backup") }
++                            "assistant-settings" -> { assistantScreenReturn = emptyMap(); selectFeature("assistant-settings") }
++                            "data-management" -> { assistantScreenReturn = emptyMap(); selectFeature("settings"); dataManagementOpen = true }
++                            "sync" -> { assistantScreenReturn = emptyMap(); selectFeature("sync") }
++                            "health-connect-permissions" -> { assistantScreenReturn = emptyMap(); selectFeature("sync"); syncHubOpen = false; syncPage = SyncPage.HEALTH_CONNECT }
++                            "samsung-permissions" -> { assistantScreenReturn = emptyMap(); selectFeature("sync"); syncHubOpen = false; syncPage = SyncPage.SAMSUNG }

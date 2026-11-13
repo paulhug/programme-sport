@@ -1,0 +1,23 @@
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt
+@@ -1431,10 +1431,7 @@
+             if(it==null) vm.cancelBackupExport()
+             else protectedAction.request("Exporter la sauvegarde chiffrée") { vm.exportBackup(it) }
+         }
+-    val csvExport =
+-        rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) {
+-            it?.let {uri -> protectedAction.request("Exporter les données personnelles en CSV") {vm.exportCsv(uri)} }
+-        }
++    val startCsvExport=rememberCsvExportPicker(vm)
+     val import =
+         rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) {
+             it?.let(vm::inspect)
+@@ -2477,7 +2474,7 @@
+                 { modal = null },
+             ) {
+                 modal = null
+-                csvExport.launch("programme-sport-${LocalDate.now()}.csv")
++                startCsvExport()
+             }
+         "activity-details" -> activity?.let { saved ->
+             ActivityRecordDetails(saved, vm.pack,

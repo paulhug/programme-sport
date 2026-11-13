@@ -1,0 +1,30 @@
+JUnit version 4.13.2
+.................E..E.E..E
+Time: 0.11
+There were 4 failures:
+1) aFrozenWorkClockIsNamedAsPausedAndNeverRestartsThePrescription(com.programmesport.SessionVoiceTimerStateTest)
+java.lang.AssertionError: Exercice. Planche. Série 1 sur 2. 1 minute, au poids du corps. Repos prévu : 30 secondes. 
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at com.programmesport.SessionVoiceTimerStateTest.aFrozenWorkClockIsNamedAsPausedAndNeverRestartsThePrescription(SessionVoiceTimerStateTest.kt:25)
+2) replaySeparatesThePrescribedMinuteFromTheCurrentRemainingFortyFiveSeconds(com.programmesport.SessionVoiceTimerStateTest)
+java.lang.AssertionError: Exercice. Planche. Série 1 sur 2. 1 minute, au poids du corps. Repos prévu : 30 secondes. 
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at com.programmesport.SessionVoiceTimerStateTest.replaySeparatesThePrescribedMinuteFromTheCurrentRemainingFortyFiveSeconds(SessionVoiceTimerStateTest.kt:16)
+3) unknownOriginDoesNotReadThePrescribedMinuteAsRemainingTimeOrAsMeasuredWork(com.programmesport.SessionVoiceTimerStateTest)
+java.lang.AssertionError: Exercice. Planche. Série 1 sur 2. 1 minute, au poids du corps. Repos prévu : 30 secondes. 
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at com.programmesport.SessionVoiceTimerStateTest.unknownOriginDoesNotReadThePrescribedMinuteAsRemainingTimeOrAsMeasuredWork(SessionVoiceTimerStateTest.kt:34)
+4) queuedCountdownCannotSpeakASecondWhichIsAlreadyDifferent(com.programmesport.experience.training.SessionGuidanceFreshCounterTest)
+java.lang.AssertionError
+	at org.junit.Assert.fail(Assert.java:87)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at org.junit.Assert.assertFalse(Assert.java:65)
+	at org.junit.Assert.assertFalse(Assert.java:75)
+	at com.programmesport.experience.training.SessionGuidanceFreshCounterTest.queuedCountdownCannotSpeakASecondWhichIsAlreadyDifferent(SessionGuidanceFreshCounterTest.kt:16)
+
+FAILURES!!!
+Tests run: 22,  Failures: 4
+

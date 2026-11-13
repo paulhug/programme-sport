@@ -1,0 +1,25 @@
+{
+  "source_binding": "EXPLICIT_CALLER_BUILD_IDENTITY",
+  "parser": "direct XML inventory; ci_lint_errors.py rejected unknown/missing XML severity, no report edited",
+  "xml_sha256": "536761fa2e643d74639202ff8bf7441c42ee4278247ffc8ec4e0615c061928d2",
+  "all_severity_counts": {
+    "Warning": 106,
+    "Error": 1,
+    "Hint": 9
+  },
+  "errors": [
+    {
+      "id": "StateFlowValueCalledInComposition",
+      "severity": "Error",
+      "message": "StateFlow.value should not be called within composition",
+      "locations": [
+        {
+          "file": "/tmp/v11-official-ci24d3-recovery-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/MapLibreRouteRenderer.kt",
+          "line": "1022",
+          "column": "81"
+        }
+      ]
+    }
+  ],
+  "lint_pass_claim": false
+}

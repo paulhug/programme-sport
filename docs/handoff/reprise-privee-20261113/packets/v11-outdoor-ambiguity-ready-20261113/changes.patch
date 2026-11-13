@@ -1,0 +1,282 @@
+--- a/outdoor-follow/src/main/kotlin/com/programmesport/nav/LiveGuidance.kt
++++ b/outdoor-follow/src/main/kotlin/com/programmesport/nav/LiveGuidance.kt
+@@ -66,11 +66,14 @@
+     private var announcePause = false
+     private val reached = HashSet<String>()
+     private val reacq = ArrayList<Double>()
++    private var backwardVotes = 0
++    private fun retireProjectionProof() { reacq.clear(); backwardVotes = 0 }
+ 
+     fun snapshot() = Snapshot(geometry.key, along, state, ledger.movingMs, ledger.movingM, lastTime, reached.toSet(), ledger.recoveredUnmeasuredM, ledger.gapCount)
+ 
+     /** Pause demandée. Le temps qui suit n'est pas du mouvement, même avant l'ancienne attente de détection. */
+     fun hold() {
++        retireProjectionProof()
+         if (state == State.FINISHED || state == State.WAITING_START) return
+         state = State.PAUSED
+         announcePause = true
+@@ -82,11 +85,14 @@
+     fun feed(f: Fix): Update {
+         val alerts = mutableListOf<Alert>()
+         val p = GeoPoint(f.lat, f.lon)
+-        if (!p.valid()) return out(alerts + Alert.FIX_IGNORED_INVALID, null)
+-        if (f.accuracyM != null && (!f.accuracyM.isFinite() || f.accuracyM > options.maxAccuracyM)) return out(alerts + Alert.FIX_IGNORED_LOW_ACCURACY, null)
++        if (!p.valid()) { retireProjectionProof(); return out(alerts + Alert.FIX_IGNORED_INVALID, null) }
++        if (f.accuracyM != null && (!f.accuracyM.isFinite() || f.accuracyM > options.maxAccuracyM)) {
++            retireProjectionProof(); return out(alerts + Alert.FIX_IGNORED_LOW_ACCURACY, null)
++        }
+         val lt = lastTime
+-        if (lt != null && f.timeMs <= lt) return out(alerts + Alert.FIX_IGNORED_TIME, null)
++        if (lt != null && f.timeMs <= lt) { retireProjectionProof(); return out(alerts + Alert.FIX_IGNORED_TIME, null) }
+         val dtS = if (lt == null) 0.0 else (f.timeMs - lt) / 1000.0
++        if (dtS > GuidanceMotion.MAX_MEASURED_GAP_S) retireProjectionProof()
+         val acc = f.accuracyM ?: 10.0
+         if (state == State.FINISHED) { lastTime = f.timeMs; return out(alerts, null) }
+ 
+@@ -111,31 +117,53 @@
+             // Passages quasi aussi proches (aller-retour, croisement) : on préfère continuer dans le sens du parcours ;
+             // un recul n'est retenu que s'il n'existe aucun passage vers l'avant (demi-tour réel, D-NAV-02).
+             val near = if (best == null) emptyList() else win.filter { it.offsetM <= best + maxOf(8.0, acc) }
+-            near.filter { it.distanceM >= prev - 3.0 }.minByOrNull { it.distanceM - prev } ?: near.maxByOrNull { it.distanceM }
+-        }
++            GuidancePassages.choose(near, prev, tol, options.backtrackM)
++        }
++        val onGeometry = cands.filter { it.offsetM <= tol }
++        val closestOffset = onGeometry.minOfOrNull { it.offsetM }
++        val equallyNear = if (closestOffset == null) emptyList() else onGeometry.filter {
++            it.offsetM <= closestOffset + maxOf(8.0, acc)
++        }
++        val separatePassages = GuidancePassages.hasSeparatePassages(equallyNear, tol, options.backtrackM)
++        val ambiguousPending = prev != null && separatePassages && (chosen == null || equallyNear.none {
++            abs(it.distanceM - prev) <= maxOf(2 * tol, options.backtrackM)
++        })
+         var rejoined = false
+         // Ré-accrochage (D-NAV-01/02) : sur la géométrie mais hors de la fenêtre de continuité (raccourci, demi-tour long).
+-        var picked = chosen
++        var picked = chosen.takeUnless { ambiguousPending }
+         if (prev != null && picked == null) {
+-            val onRoute = cands.filter { it.offsetM <= tol }
+-            if (onRoute.isEmpty()) reacq.clear() else {
++            val onRoute = equallyNear
++            // Three copies of an unresolved crossing are still the same ambiguity.
++            if (onRoute.isEmpty() || separatePassages) reacq.clear() else {
+                 val ref = reacq.lastOrNull() ?: prev
+                 val c = onRoute.minBy { abs(it.distanceM - ref) }
+                 val step = options.maxSpeedMps * dtS + tol + 50.0
+                 if (reacq.isNotEmpty() && abs(c.distanceM - reacq.last()) > step) reacq.clear()
+                 reacq += c.distanceM
+-                if (reacq.size >= 3) { picked = c; rejoined = true; reacq.clear() }
++                if (reacq.size >= GuidancePassages.CONFIRM_FIXES) { picked = c; rejoined = true; reacq.clear() }
+             }
+         } else reacq.clear()
++        // One backward fix is not proof that the person changed direction. Retire this
++        // tentative interval instead of later turning its return into measured progress.
++        var backwardPending = false
++        if (!ambiguousPending && prev != null && chosen != null && chosen.distanceM < prev - GuidancePassages.NOISE_BACK_M) {
++            backwardVotes++
++            if (backwardVotes < GuidancePassages.CONFIRM_FIXES) { picked = null; backwardPending = true }
++            else { rejoined = true; backwardVotes = 0 }
++        } else backwardVotes = 0
+         val chosenFinal = picked
+-        val offset = chosenFinal?.offsetM ?: nearestOffset(p)
++        val offset = chosenFinal?.offsetM ?: chosen?.takeIf { backwardPending }?.offsetM ?: nearestOffset(p)
+         if (prev == null) {
+             if (chosenFinal == null) { lastTime = f.timeMs; return out(alerts, offset) }
+             state = State.ON_ROUTE; lastProgressTime = f.timeMs
+         }
+         // Hystérésis hors itinéraire (seuils élargis par la précision).
+         val enter = options.offEnterM + acc; val exit = options.offExitM + acc / 2
+-        if (chosenFinal == null || chosenFinal.offsetM > enter) {
++        if (ambiguousPending || backwardPending && chosen != null && chosen.offsetM <= enter) {
++            // The position is on a plausible passage: do not invent an off-route alert
++            // while its direction is unresolved. The motion ledger remains disconnected.
++            alerts += Alert.JUMP_REJECTED
++        } else if (chosenFinal == null || chosenFinal.offsetM > enter) {
+             offCount++; if (offSince == null) offSince = f.timeMs
+             if (state == State.ON_ROUTE && offCount >= options.offEnterFixes && f.timeMs - offSince!! >= options.offEnterS * 1000) { state = State.OFF_ROUTE; alerts += Alert.OFF_ROUTE }
+             if (cands.isNotEmpty() && chosenFinal == null && prev != null && cands.any { it.offsetM <= tol }) alerts += Alert.JUMP_REJECTED
+@@ -150,10 +178,12 @@
+         }
+         if (announcePause) { alerts += Alert.PAUSED; announcePause = false }
+         val placed = chosenFinal != null && chosenFinal.offsetM <= enter
+-        ledger.onFix(f.timeMs, along, onRoute = placed, rejoined = rejoined, paused = state == State.PAUSED)
++        ledger.onFix(f.timeMs, along, onRoute = placed, rejoined = rejoined, paused = state == State.PAUSED && placed)
+         val cur = along
+-        if (cur != null) {
+-            maneuvers.filter { it.kind == ManeuverKind.WAYPOINT && it.atM <= cur + tol && it.label !in reached && (prev == null || it.atM > prev - tol) }
++        if (cur != null && placed) {
++            maneuvers.filter { it.kind == ManeuverKind.WAYPOINT && it.atM <= cur + tol && it.label !in reached &&
++                (prev == null || it.atM > prev - tol) &&
++                (ledger.span == GuidanceMotion.Span.MEASURED || it.atM >= cur - tol) }
+                 .forEach { reached += it.label!!; alerts += Alert.WAYPOINT_REACHED }
+             if (end != null && cur >= lengthM - options.finishM && hav(p, end) <= options.finishM + acc) { state = State.FINISHED; alerts += Alert.FINISHED }
+         }
+--- /dev/null
++++ b/outdoor-follow/src/main/kotlin/com/programmesport/nav/GuidancePassages.kt
+@@ -0,0 +1,34 @@
++package com.programmesport.nav
++
++import com.programmesport.map.RouteIndex
++
++/** Equally close projections may belong to separate visits of a crossing/return path. */
++internal object GuidancePassages {
++    const val NOISE_BACK_M=3.0
++    const val CONFIRM_FIXES=3
++
++    fun hasSeparatePassages(near:List<RouteIndex.RoutePosition>,toleranceM:Double,backtrackM:Double):Boolean {
++        val gap=maxOf(2*toleranceM,backtrackM)
++        for(index in 1 until near.size)if(near[index].distanceM-near[index-1].distanceM>gap)return true
++        return false
++    }
++
++    /** Sorted projections from RouteIndex; retain the passage nearest the previous route position.
++     * Within one passage the existing forward-first/noise rule is preserved exactly. */
++    fun choose(near:List<RouteIndex.RoutePosition>,previous:Double,toleranceM:Double,backtrackM:Double):RouteIndex.RoutePosition? {
++        if(near.isEmpty())return null
++        val gap=maxOf(2*toleranceM,backtrackM)
++        var from=0;var selectedFrom=0;var selectedTo=near.size;var closest=Double.POSITIVE_INFINITY
++        for(to in 1..near.size) {
++            if(to<near.size && near[to].distanceM-near[to-1].distanceM<=gap)continue
++            val first=near[from].distanceM;val last=near[to-1].distanceM
++            val distance=when {previous<first->first-previous;previous>last->previous-last;else->0.0}
++            if(distance<closest) {closest=distance;selectedFrom=from;selectedTo=to}
++            from=to
++        }
++        for(index in selectedFrom until selectedTo) {
++            if(near[index].distanceM>=previous-NOISE_BACK_M)return near[index]
++        }
++        return near[selectedTo-1]
++    }
++}
+--- /dev/null
++++ b/outdoor-follow/src/test/kotlin/com/programmesport/nav/LiveGuidanceAmbiguityTest.kt
+@@ -0,0 +1,129 @@
++package com.programmesport.nav
++
++import com.programmesport.*
++import com.programmesport.map.RouteIndex
++import com.programmesport.outing.*
++import java.time.LocalDate
++import org.junit.Assert.*
++import org.junit.Test
++
++/** Deterministic public synthetic crossing/return fixes, not a field GPS trace. */
++class LiveGuidanceAmbiguityTest {
++    private fun point(x:Double,y:Double)=GeoPoint(44.0+y/111_195.0,6.0+x/(111_195.0*kotlin.math.cos(Math.toRadians(44.0))))
++    private fun route(points:List<GeoPoint>,waypoints:List<RouteWaypoint> = emptyList())=RunningRoute("same-id","Synthetic ambiguity",
++        points.first(),points,0.0,null,null,mode=RunMode.ROAD,computedAt=0,closed=false,waypoints=waypoints)
++    private fun line()=route(listOf(point(0.0,0.0),point(1000.0,0.0)))
++    private fun fix(point:GeoPoint,time:Long)=LiveGuidance.Fix(point.lat,point.lon,time,5.0)
++    private fun snapshotAt(route:RunningRoute,distance:Double,time:Long=1_000)=LiveGuidance.Snapshot(
++        LiveGuidance.routeKey(route),distance,LiveGuidance.State.ON_ROUTE,10_000,100.0,time,emptySet())
++
++    @Test fun isolatedBackwardFixCannotMoveTheCursorOrCreditANewMotionInterval() {
++        val r=line();val live=LiveGuidance.restore(r,snapshotAt(r,500.0))!!
++        val before=live.snapshot()
++        val returned=live.feed(fix(point(450.0,0.0),6_000))
++        assertEquals(before.alongM,returned.alongM)
++        assertEquals(before.movingM,returned.movingM,0.0)
++        val normal=live.feed(fix(point(510.0,0.0),11_000))
++        assertTrue(normal.alongM!! in 509.0..511.0)
++        assertEquals(before.movingM,normal.movingM,0.0)
++    }
++
++    @Test fun crossingDoesNotChooseALaterPassageJustBecauseTheCurrentPassageIsSlightlyBehind() {
++        val center=point(0.0,0.0);val corner=point(100.0,100.0)
++        val r=route(listOf(point(-100.0,0.0),point(100.0,0.0),corner,center),
++            listOf(RouteWaypoint("corner","Later corner",corner),RouteWaypoint("cross","Later crossing",center)))
++        val sheet=RoadbookSheet.build(r,Roadbook.open(r,OutdoorKind.RUN),LocalDate.of(2026,11,13))
++        val before=snapshotAt(r,110.0)
++        val follow=OutdoorFollow.open(r,sheet,before)!!
++        val candidates=RouteIndex(r).candidates(center,25.0)
++        assertTrue(candidates.any {it.distanceM in 99.0..101.0})
++        assertTrue(candidates.any {it.distanceM>400.0})
++        val uncertain=follow.onFix(center.lat,center.lon,13_000,5.0)
++        assertEquals(before.alongM,uncertain.update.alongM)
++        assertEquals(before.movingM,uncertain.update.movingM,0.0)
++        assertNotEquals(LiveGuidance.State.FINISHED,uncertain.update.state)
++        assertFalse(LiveGuidance.Alert.FINISHED in uncertain.update.alerts)
++        assertFalse(LiveGuidance.Alert.WAYPOINT_REACHED in uncertain.update.alerts)
++        assertFalse(uncertain.hearing.cues.any {it.kind==CourseCues.Kind.WAYPOINT_REACHED})
++        assertEquals(before.reachedWaypoints,follow.snapshot().guidance.reachedWaypoints)
++        repeat(6) {i ->
++            val still=follow.onFix(center.lat,center.lon,18_000L+12_000*i,5.0)
++            assertTrue(still.update.alongM!! <= 110.0)
++            assertEquals(before.movingM,still.update.movingM,0.0)
++            assertNotEquals(LiveGuidance.State.FINISHED,still.update.state)
++            assertFalse(LiveGuidance.Alert.WAYPOINT_REACHED in still.update.alerts)
++        }
++        repeat(8) {i ->
++            val noise=point(if(i%2==0)-2.0 else 2.0,0.0)
++            val still=follow.onFix(noise.lat,noise.lon,100_000L+12_000*i,5.0)
++            assertTrue(still.update.alongM!! < 120.0)
++            assertEquals(before.movingM,still.update.movingM,0.0)
++            assertNotEquals(LiveGuidance.State.FINISHED,still.update.state)
++        }
++        val continued=follow.onFix(point(20.0,0.0).lat,point(20.0,0.0).lon,210_000,5.0)
++        assertTrue(continued.update.alongM!! in 119.0..121.0)
++    }
++
++    @Test fun aRejectedBackwardProjectionNearTheDestinationCannotFinishUsingTheOldCursor() {
++        val r=line();val live=LiveGuidance.restore(r,snapshotAt(r,980.0))!!
++        val backward=live.feed(fix(point(965.0,0.0),6_000))
++        assertEquals(980.0,backward.alongM!!,0.0)
++        assertNotEquals(LiveGuidance.State.FINISHED,backward.state)
++        assertFalse(LiveGuidance.Alert.FINISHED in backward.alerts)
++    }
++
++    @Test fun aRealBacktrackNeedsConsecutiveEvidenceAndPauseOrRejectedFixRetiresOldVotes() {
++        val r=line();val live=LiveGuidance.restore(r,snapshotAt(r,500.0))!!
++        live.feed(fix(point(450.0,0.0),6_000))
++        live.feed(fix(point(451.0,0.0),11_000))
++        live.hold()
++        assertEquals(500.0,live.feed(fix(point(452.0,0.0),16_000)).alongM!!,0.0)
++        live.feed(fix(point(451.0,0.0),21_000).copy(accuracyM=500.0))
++        assertEquals(500.0,live.feed(fix(point(452.0,0.0),26_000)).alongM!!,0.0)
++        assertEquals(500.0,live.feed(fix(point(453.0,0.0),31_000)).alongM!!,0.0)
++        val confirmed=live.feed(fix(point(454.0,0.0),36_000))
++        assertTrue(confirmed.alongM!! in 453.0..455.0)
++        assertEquals(100.0,confirmed.movingM,0.0)
++        assertTrue(LiveGuidance.Alert.REJOINED in confirmed.alerts)
++    }
++    @Test fun confirmedRelocationDoesNotDeclareTheUnobservedIntermediateWaypointReached() {
++        val waypoint=point(1000.0,0.0)
++        val r=route(listOf(point(0.0,0.0),point(2000.0,0.0)),listOf(RouteWaypoint("middle","Middle",waypoint)))
++        val book=Roadbook.open(r,OutdoorKind.RUN).declare(Roadbook.Point("middle",Roadbook.Role.STAGE,
++            "Middle",waypoint.lat,waypoint.lon))
++        val sheet=RoadbookSheet.build(r,book,LocalDate.of(2026,11,13))
++        val follow=OutdoorFollow.open(r,sheet,snapshotAt(r,200.0))!!
++        val updates=(0..2).map {i->
++            val p=point(1800.0+5*i,0.0)
++            follow.onFix(p.lat,p.lon,13_000L+5_000*i,5.0)
++        }
++        val relocated=updates.last()
++        assertTrue(LiveGuidance.Alert.REJOINED in relocated.update.alerts)
++        assertTrue(relocated.update.alongM!! in 1809.0..1811.0)
++        assertEquals(100.0,relocated.update.movingM,0.0)
++        assertFalse(LiveGuidance.Alert.WAYPOINT_REACHED in relocated.update.alerts)
++        assertFalse("Middle" in follow.snapshot().guidance.reachedWaypoints)
++        assertEquals(RoadbookFollow.State.SKIPPED_UNCONFIRMED,relocated.roadbook.stages.single{it.id=="middle"}.state)
++    }
++
++    @Test fun stationaryOrAlternatingCrossingFixesCannotResolveAReacquisitionOrDeclareItsDestination() {
++        val center=point(0.0,0.0)
++        val r=route(listOf(point(-100.0,0.0),point(100.0,0.0),point(100.0,300.0),point(-100.0,300.0),center))
++        val live=LiveGuidance.restore(r,snapshotAt(r,600.0))!!
++        repeat(12) {i ->
++            val p=if(i<6)center else point(if(i%2==0)-2.0 else 2.0,0.0)
++            val uncertain=live.feed(fix(p,13_000L+12_000*i))
++            assertEquals(600.0,uncertain.alongM!!,0.0)
++            assertEquals(100.0,uncertain.movingM,0.0)
++            assertFalse(LiveGuidance.Alert.REJOINED in uncertain.alerts)
++            assertFalse(LiveGuidance.Alert.FINISHED in uncertain.alerts)
++            assertNotEquals(LiveGuidance.State.FINISHED,uncertain.state)
++        }
++        // A point away from both crossing branches provides new geometric evidence.
++        val unambiguous=point(-30.0,90.0)
++        val returned=(0..2).map {i ->live.feed(fix(unambiguous,160_000L+5_000*i))}.last()
++        assertTrue(returned.alongM!! > 800.0)
++        assertEquals(100.0,returned.movingM,0.0)
++    }
++
++}

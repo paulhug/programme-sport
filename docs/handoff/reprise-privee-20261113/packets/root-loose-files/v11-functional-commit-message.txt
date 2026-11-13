@@ -1,0 +1,11 @@
+feat(v1.1): connecter création, coach IA, séance et programme
+
+Créer conduit au programme, aux premiers repères réels et aux séances guidées. Les brouillons privés survivent à la rotation/verrouillage en RAM, les réponses tardives restent liées à leur propriétaire, les formulaires respectent dates, unités et conventions.
+
+L’Assistant prépare de vraies actions relues et confirmées : objectifs, semaine, adaptation, séance suivante/courte, budget live et parcours géocodés. Jour et bilan réutilisent ces intentions. Les données corporelles non autorisées sont retirées à la frontière modèle ; le domaine et le texte volontaire courant restent intacts. Les clients cloud isolent chaque requête annulée.
+
+Séance : guidage, saisies, chronos et corrections concurrentes conservent le réalisé. Progression et planning utilisent les sources exactes. Outdoor propose 2D/3D à hauteurs réelles, sources annulables hors Main, reprise du renderer et commandes Pause/Terminer ciblées même sans carte.
+
+Données : mutations métier dans le journal existant uniquement, transition PLANNED→STARTED atomique, conservation sources et lien programme, sourceId unique par intention de semaine ; aucune mesure prévue copiée comme réalisée. Conditions upper chronométrées compatibles avec l’historique. Aucun nouveau schéma SQL, sauvegarde, chiffrement, clé ou permission. Workflow modifié uniquement pour la cohorte de régressions ciblées, sans changement de signature ni de secrets.
+
+Validation : copies JVM exactes qualifiées (626 tests moteur ciblés, 21 domain-model ; incréments confidentialité170, budget7 et aperçu canonique36 séparés). Quatorze contrôles statiques passent sur l’index exporté. Tests Android/SDK, Lint, APK, AVD, GPU et appareils restent à qualifier par la recette groupée ; aucun verdict global ni livraison finale présumé.

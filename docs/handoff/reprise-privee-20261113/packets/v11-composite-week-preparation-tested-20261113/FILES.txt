@@ -1,0 +1,3 @@
+engine-core/src/main/kotlin/com/programmesport/WeekActions.kt
+engine-core/src/main/kotlin/com/programmesport/SportPlanner.kt
+engine-core/src/test/kotlin/com/programmesport/CompositeWeekPreparationJourneyTest.kt

@@ -1,0 +1,5 @@
+1da4be5d33238e6126d62cd66731596e48d2c8f9dd0f064220a8cb0505c2c5b2  experience-2027/src/main/kotlin/com/programmesport/experience/body/DigitalBody.kt
+c65d8c6266b61814d320dffe132a4d8be17528ef96efa2ae8938b0d62032209a  experience-2027/src/test/kotlin/com/programmesport/experience/body/DigitalBodyCancellationTest.kt
+cea572a377fec8f0491745762643cae452be2b3ca3e0e46ded4795058ed47c12  app-ui/src/main/kotlin/com/programmesport/adaptive/DigitalBody2027.kt
+bec1f7d98dc27259b3c5fc1191a1ea1c54d2bcd4c825e19b471a47a4fed2fb49  app-ui/src/main/kotlin/com/programmesport/adaptive/BodySceneWorker.kt
+c75f11c8ce004f56a18ff7d7b658f911d5de59adfbbf9dae9df1e0f19efd3c76  app-ui/src/test/kotlin/com/programmesport/adaptive/BodySceneWorkerCancellationTest.kt

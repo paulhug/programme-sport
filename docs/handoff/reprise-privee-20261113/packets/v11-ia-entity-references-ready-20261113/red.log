@@ -1,0 +1,43 @@
+JUnit version 4.13.2
+.E..E...E...E.E
+Time: 0.112
+There were 5 failures:
+1) exactContextStillSupportsScalarAndNestedCompositeValues(com.programmesport.AssistantEntityReferencesTest)
+java.lang.AssertionError: expected null, but was:<Goal(id=source-a, name=DC 60 vers 140 kg et tractions 6 vers 25, quality=null, metric=free, target=10000.0, unit=m, priority=1.0, deadline=null, status=ACTIVE, created=1, modified=1, baseline=null, baselineAt=null, notes=null, exerciseTarget=null, lowerIsBetter=null, programId=null, inheritProgramPriority=false, inheritProgramDeadline=false, ambitionConfiguration=null, heldPath=null)>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotNull(Assert.java:756)
+	at org.junit.Assert.assertNull(Assert.java:738)
+	at org.junit.Assert.assertNull(Assert.java:748)
+	at com.programmesport.AssistantEntityReferencesTest.exactContextStillSupportsScalarAndNestedCompositeValues(AssistantEntityReferencesTest.kt:57)
+2) aMissingSelectedSourceNeverRetargetsToANamedSurvivor(com.programmesport.AssistantEntityReferencesTest)
+java.lang.AssertionError: expected null, but was:<Goal(id=source-b, name=Course longue du dimanche, quality=null, metric=exercise_run_distance, target=10000.0, unit=m, priority=1.0, deadline=null, status=ACTIVE, created=1, modified=1, baseline=null, baselineAt=null, notes=null, exerciseTarget=null, lowerIsBetter=null, programId=null, inheritProgramPriority=false, inheritProgramDeadline=false, ambitionConfiguration=null, heldPath=null)>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotNull(Assert.java:756)
+	at org.junit.Assert.assertNull(Assert.java:738)
+	at org.junit.Assert.assertNull(Assert.java:748)
+	at com.programmesport.AssistantEntityReferencesTest.aMissingSelectedSourceNeverRetargetsToANamedSurvivor(AssistantEntityReferencesTest.kt:49)
+3) anIncompleteDifferentNameCannotFallBackToTheSelectedGoal(com.programmesport.AssistantEntityReferencesTest)
+java.lang.AssertionError: expected null, but was:<Goal(id=source-a, name=Course régulière, quality=null, metric=exercise_run_distance, target=10000.0, unit=m, priority=1.0, deadline=null, status=ACTIVE, created=1, modified=1, baseline=null, baselineAt=null, notes=null, exerciseTarget=null, lowerIsBetter=null, programId=null, inheritProgramPriority=false, inheritProgramDeadline=false, ambitionConfiguration=null, heldPath=null)>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotNull(Assert.java:756)
+	at org.junit.Assert.assertNull(Assert.java:738)
+	at org.junit.Assert.assertNull(Assert.java:748)
+	at com.programmesport.AssistantEntityReferencesTest.anIncompleteDifferentNameCannotFallBackToTheSelectedGoal(AssistantEntityReferencesTest.kt:11)
+4) eachCompoundClauseSelectsIndependentlyWithoutBorrowingThePreviousGoal(com.programmesport.AssistantEntityReferencesTest)
+java.lang.AssertionError: expected null, but was:<Goal(id=source-a, name=Course régulière, quality=null, metric=exercise_run_distance, target=10000.0, unit=m, priority=1.0, deadline=null, status=ACTIVE, created=1, modified=1, baseline=null, baselineAt=null, notes=null, exerciseTarget=null, lowerIsBetter=null, programId=null, inheritProgramPriority=false, inheritProgramDeadline=false, ambitionConfiguration=null, heldPath=null)>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotNull(Assert.java:756)
+	at org.junit.Assert.assertNull(Assert.java:738)
+	at org.junit.Assert.assertNull(Assert.java:748)
+	at com.programmesport.AssistantEntityReferencesTest.eachCompoundClauseSelectsIndependentlyWithoutBorrowingThePreviousGoal(AssistantEntityReferencesTest.kt:69)
+5) aShorterKnownNameCannotConsumeTheBeginningOfAnotherIdentity(com.programmesport.AssistantEntityReferencesTest)
+java.lang.AssertionError: expected null, but was:<Goal(id=source-a, name=Course, quality=null, metric=exercise_run_distance, target=10000.0, unit=m, priority=1.0, deadline=null, status=ACTIVE, created=1, modified=1, baseline=null, baselineAt=null, notes=null, exerciseTarget=null, lowerIsBetter=null, programId=null, inheritProgramPriority=false, inheritProgramDeadline=false, ambitionConfiguration=null, heldPath=null)>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotNull(Assert.java:756)
+	at org.junit.Assert.assertNull(Assert.java:738)
+	at org.junit.Assert.assertNull(Assert.java:748)
+	at com.programmesport.AssistantEntityReferencesTest.aShorterKnownNameCannotConsumeTheBeginningOfAnotherIdentity(AssistantEntityReferencesTest.kt:18)
+
+FAILURES!!!
+Tests run: 10,  Failures: 5
+

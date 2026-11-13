@@ -1,0 +1,5 @@
+app-ui/src/main/kotlin/com/programmesport/adaptive/Training2027Host.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/LiveAdaptationSheet.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/LiveSessionEditor.kt
+app-ui/src/test/kotlin/com/programmesport/adaptive/LiveStepGuidanceJourneyTest.kt
+app-ui/src/test/kotlin/com/programmesport/adaptive/LiveEditDismissedOwnershipJourneyTest.kt

@@ -1,0 +1,4 @@
+app-ui/src/main/kotlin/com/programmesport/adaptive/Training2027.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/TrainingPages2027.kt
+app-ui/src/test/kotlin/com/programmesport/adaptive/GuidedSessionContinuityTest.kt
+app-ui/src/test/kotlin/com/programmesport/adaptive/RecapCorrectionRevisionTest.kt

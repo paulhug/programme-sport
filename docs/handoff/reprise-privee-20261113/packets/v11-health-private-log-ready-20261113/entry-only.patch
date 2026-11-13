@@ -1,0 +1,16 @@
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/HealthConnectDataEntry.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/HealthConnectDataEntry.kt
+@@ -268,11 +268,8 @@
+             catch(c: CancellationException) { completionStatus="Lecture en pause. Tu peux la reprendre.";throw c }
+             catch(t: Throwable) {
+                 if(com.programmesport.ScreenFailures.fatal(t))throw t
+-                val fault=(t as? HealthImportFailure)?.fault
+-                val site=t.stackTrace.firstOrNull { it.className.startsWith("com.programmesport.") }
+-                    ?.let { "${it.className}.${it.methodName}:${it.lineNumber}" } ?: "external"
+-                // No throwable/message: provider payloads and Health values must stay private.
+-                android.util.Log.w("HealthConnectImport", "stage=${fault?.stage ?: HealthImportStage.PREPARATION} code=${fault?.code ?: HealthImportCode.HEALTH_IMPORT_UI_ERROR} exception=${t.javaClass.name} site=$site")
++                // Frames and class names supplied by a provider are not trusted metadata.
++                android.util.Log.w("HealthConnectImport",healthImportUiFailureLog(t))
+                 actionFailure=true
+                 completionStatus=when(t.message) {
+                     "HEALTH_PERMISSION_REQUIRED","HEALTH_PERMISSION_REVOKED"->"Autorisation manquante ou catégorie indisponible. Vérifie ta sélection."

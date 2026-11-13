@@ -1,0 +1,55 @@
+JUnit version 4.13.2
+..E.E.E.E.E.E.E
+Time: 0.084
+There were 7 failures:
+1) accentedExistingCommandsKeepTheirExactSourceText(com.programmesport.AssistantCompoundCommandBoundariesTest)
+java.lang.AssertionError: déplace cette séance demain expected:<2> but was:<1>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:120)
+	at com.programmesport.AssistantCompoundCommandBoundariesTest.accentedExistingCommandsKeepTheirExactSourceText(AssistantCompoundCommandBoundariesTest.kt:15)
+2) decomposedFrenchAccentsDoNotChangeTheOriginalOffsets(com.programmesport.AssistantCompoundCommandBoundariesTest)
+java.lang.AssertionError: expected:<[Mets Grip en pause, déplace cette séance demain]> but was:<[Mets Grip en pause et déplace cette séance demain]>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:120)
+	at org.junit.Assert.assertEquals(Assert.java:146)
+	at com.programmesport.AssistantCompoundCommandBoundariesTest.decomposedFrenchAccentsDoNotChangeTheOriginalOffsets(AssistantCompoundCommandBoundariesTest.kt:46)
+3) newlyRecognizedCommandsStillRespectTheirOwnNegation(com.programmesport.AssistantCompoundCommandBoundariesTest)
+java.lang.AssertionError: expected:<2> but was:<1>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:120)
+	at org.junit.Assert.assertEquals(Assert.java:146)
+	at com.programmesport.AssistantCompoundCommandBoundariesTest.newlyRecognizedCommandsStillRespectTheirOwnNegation(AssistantCompoundCommandBoundariesTest.kt:25)
+4) aQuestionDoesNotSwallowAnExplicitIndependentExistingCommand(com.programmesport.AssistantCompoundCommandBoundariesTest)
+java.lang.AssertionError: expected:<[QUESTION, INSTRUCTION]> but was:<[QUESTION]>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:120)
+	at org.junit.Assert.assertEquals(Assert.java:146)
+	at com.programmesport.AssistantCompoundCommandBoundariesTest.aQuestionDoesNotSwallowAnExplicitIndependentExistingCommand(AssistantCompoundCommandBoundariesTest.kt:30)
+5) supportedAliasesAlsoKeepTheirOwnAdmissionBoundary(com.programmesport.AssistantCompoundCommandBoundariesTest)
+java.lang.AssertionError: remplace cet exercice par squat expected:<[Mets Grip en pause, remplace cet exercice par squat]> but was:<[Mets Grip en pause et remplace cet exercice par squat]>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:120)
+	at com.programmesport.AssistantCompoundCommandBoundariesTest.supportedAliasesAlsoKeepTheirOwnAdmissionBoundary(AssistantCompoundCommandBoundariesTest.kt:21)
+6) quotedNamesAndNounAxesNeverBecomeExtraActions(com.programmesport.AssistantCompoundCommandBoundariesTest)
+java.lang.AssertionError: expected:<[Renomme ce programme «Force et annule cette séance», déplace cette séance demain]> but was:<[Renomme ce programme «Force et annule cette séance» et déplace cette séance demain]>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:120)
+	at org.junit.Assert.assertEquals(Assert.java:146)
+	at com.programmesport.AssistantCompoundCommandBoundariesTest.quotedNamesAndNounAxesNeverBecomeExtraActions(AssistantCompoundCommandBoundariesTest.kt:40)
+7) cancellationAfterRestIsNotCollapsedIntoOneRequest(com.programmesport.AssistantCompoundCommandBoundariesTest)
+java.lang.AssertionError: expected:<[Prévois du repos aujourd’hui, annule cette séance]> but was:<[Prévois du repos aujourd’hui et annule cette séance]>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:120)
+	at org.junit.Assert.assertEquals(Assert.java:146)
+	at com.programmesport.AssistantCompoundCommandBoundariesTest.cancellationAfterRestIsNotCollapsedIntoOneRequest(AssistantCompoundCommandBoundariesTest.kt:10)
+
+FAILURES!!!
+Tests run: 8,  Failures: 7
+

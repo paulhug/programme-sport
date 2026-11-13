@@ -1,0 +1,28 @@
+Health archive owner — autonomous delta, 2026-11-13
+6 exact Kotlin files, 10 SDK tests WRITTEN, NOT COMPILED OR EXECUTED.
+No Git/Gradle/Android/CI execution. Existing Daily/Revocation/perf fixtures unchanged.
+Lexical imports OK (1593 files / 1333 symbols); delimiter balance only, no type claim.
+
+Causes: next() continued after suspended history permission with retired selection;
+late catch/finally unconditionally saved the old ticket; provider response/confirmation
+had no exact slot + DB epoch fence. Old worker could overwrite replacement/recreate
+cleared selection, or enqueue after disabling.
+
+Fix: RAM exact serialized ticket/choice + canonical DB presentation epoch; transactional
+metadata/page mutations and closed diagnostic messages; sync production config/generation/
+DEVICE day/zone gate. Transport rechecks before/after suspension; confirm admission epoch
+and final exact ticket/consent guard. Own committed source updates adopt canonical epoch
+under same DB gate. Withdrawn own actor may pause only its exact retained source/run.
+Successor enqueue failure retains successor; retry old token enqueues current successor.
+Manual pending work remains unconfirmed. Formats/quotas/schema/permissions unchanged.
+
+Root MUST apply included v11-health-archive-owner-root.patch before SDK build:
+canonical SQL epoch getter + five-argument confirm overload. Supersedes earlier version.
+No central DataStore mutation by this agent. Existing two-argument confirm remains intact.
+
+New suite: HealthArchiveBackfillOwnershipTest (10 cases): history suspension disable;
+replacement during IPC; purge during IPC; revoke during final publication access;
+successor enqueue crash/recovery; private exception injection; final TX rollback;
+own provider update epoch; identical restored ticket alias epoch; old pause replacement.
+Run acquired HealthArchiveBackfillTest unchanged alongside this suite in SDK CI.
+No hardware/performance/SDK PASS claims.

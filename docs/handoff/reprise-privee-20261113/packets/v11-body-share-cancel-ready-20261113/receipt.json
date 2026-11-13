@@ -1,0 +1,16 @@
+{
+  "cause": "BodyShareSheet.cancel always called parent dismiss even after its owner had been closed by the actual source/figure/text key replacement. A captured cancel/dismiss from sheetA could set shared parent sharing=false for sheetB and delete B file while its chooser was pending. Preparation/send/chooser-return guards already existed; this was the missing gesture boundary.",
+  "fix": "Body-specific current owner/revision check before closing/calling parent dismiss. Uses existing RAM Gesture fields/capture; shared PrivateImageShareOwner and G bitmap/preparation/cancellation implementation untouched.",
+  "sources": [
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/BodyShareGestures.kt",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/DigitalBody2027.kt",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/BodyShareGestureSourceJourneyTest.kt"
+  ],
+  "sdk_tests_written": 3,
+  "sdk_tests_executed": 0,
+  "tests": "Real source-keyed BodyShareSheet, captured old cancel/send semantics from detached A, synthetic ActivityResultRegistry, actual PNG/FileProvider. A->B before share and after B chooser: old callbacks cannot close B/delete its file/create another share; actual decoded PNG sameAs newly rendered B bitmap; current explicit cancel still removes exactly B file. Third validates owner/pause/fresh/closed gesture contract.",
+  "source_checks": "Actual DigitalBody caller already keys sheet by exact world sourceOwner, figure identity, share text and period title. Geometry memory contains public atlas only and exact taxonomy/viewBox. No unproven geometry privacy defect claimed; no assistant-health consent/local-display policy change.",
+  "checks": "Lexical imports OK1745files/1366symbols; balanced delimiters3sources. No Kotlin/Gradle/SDK/JVM/CI execution for app-only delta.",
+  "integration": "Full DigitalBody includes previously frozen KnownFacts continuity lot unchanged, plus this single-line cancel guard. Incremental patch is one line and can be applied without replacing unrelated sources.",
+  "preserved": "No Root central/pinned/permissions/schema/crypto/backups/first_draw/BodyVoyage/cancellation changes; old READY exports immutable."
+}

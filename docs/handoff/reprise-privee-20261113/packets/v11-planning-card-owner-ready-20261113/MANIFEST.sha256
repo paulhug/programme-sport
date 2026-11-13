@@ -1,0 +1,7 @@
+001ae2e5a8d8950a11d3f1786810def913027480857e0cb6d51fd686da196f55  app-ui/src/main/kotlin/com/programmesport/adaptive/SportPlanningScreen.kt
+665bb32eda1dd63d67092f62c16fba7d0affaa73184742c79e8179110d903a7a  app-ui/src/main/kotlin/com/programmesport/adaptive/PlanningGoalSelection.kt
+a57bac2309a0cb48f2ba6df6f3ecf37a13a2a89a2cbcaac8b3a89562f56cf695  app-ui/src/main/kotlin/com/programmesport/adaptive/Forms.kt
+e842f66bbe25ac2213aa50770ab4f59d69b0e005475e9e00caf01e98bccabb1a  app-ui/src/main/kotlin/com/programmesport/adaptive/CoachScreen.kt
+5d3daf034632f7c8b71b69406d785a805f0dd60cf0645b26d204b923c7dcc7ac  app-ui/src/main/kotlin/com/programmesport/adaptive/Planning2027.kt
+4eda22d4fb1cb488fc3ef6d7e72e57bf9b7b1260451385d5e2bba740ddc4dd4b  app-ui/src/test/kotlin/com/programmesport/adaptive/PlanningCardOwnershipJourneyTest.kt
+a2ca786fa7dad1981ddeb89ed392cc6ea6d43f0e72cdb8655e84ea83984414af  app-ui/src/test/kotlin/com/programmesport/adaptive/PlanningGoalReturnApplicationJourneyTest.kt

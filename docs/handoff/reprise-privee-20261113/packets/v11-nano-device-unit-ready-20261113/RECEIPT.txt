@@ -1,0 +1,1 @@
+Distinct native instrumentation proposal authorized Root. One line: explicit runBlocking<Unit> on existing @Test whose last Log.i returns Int. Keeps all log fields and measured timing/behavior unchanged; prevents JUnit4 nonvoid initializationError. Base exact24d3. No working source changed, no SDK/device execution. Excluded from QA8/compile-unit recovery; separate review/commit.

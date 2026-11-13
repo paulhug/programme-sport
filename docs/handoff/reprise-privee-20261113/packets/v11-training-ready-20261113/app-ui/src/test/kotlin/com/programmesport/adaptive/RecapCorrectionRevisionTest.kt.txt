@@ -1,0 +1,75 @@
+package com.programmesport.adaptive
+
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.*
+import androidx.compose.ui.test.*
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.lifecycle.ViewModelStore
+import androidx.test.core.app.ApplicationProvider
+import com.programmesport.*
+import org.junit.Assert.*
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+/** Le vrai hôte du bilan → AppModel → runtime → CAS Room : aucun nouvel instantané caché. */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34], qualifiers = "fr-rFR-w411dp-h891dp", application = TestSportApplication::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+class RecapCorrectionRevisionTest {
+    @get:Rule val compose = createComposeRule()
+
+    @Test fun anOlderRenderedCorrectionCannotOverwriteANewerRecordedCorrection() {
+        val vm = AppModel(ApplicationProvider.getApplicationContext<TestSportApplication>())
+        val models = ViewModelStore().apply { put("recap-correction-cas", vm) }
+        try {
+            val clock = vm.activeSession.runtime.clock.now()
+            val step = Step("SYNTHETIC-step", "pushup", Block.MAIN, 2, reps = 8, rest = 60,
+                instruction = "Consigne synthétique", purpose = "Continuité du bilan")
+            val plan = Plan("SYNTHETIC-plan", "Séance synthétique", "strength", listOf(step))
+            val started = SessionReducer.start("SYNTHETIC-recap", plan, clock.wall, clock)
+            val result = SetResult("SYNTHETIC-result", step.id, step.exercise, step.block, 1, clock.wall,
+                step.load, reps = 8)
+            val runtime = vm.activeSession.runtime
+            val frozen = compose.repositoryFixture {
+                vm.repo.reset()
+                vm.repo.start(started, Decision("SYNTHETIC-start", clock.wall, plan.id, emptyList()))
+                assertEquals(SessionCommit.APPLIED, vm.repo.commitSession(runtime.action(started, ActionKind.VALIDATE, result)))
+                val withResult = Snapshot(vm.repo.current(), true).sessions.single { it.id == started.id }
+                assertEquals(SessionCommit.APPLIED, vm.repo.commitSession(runtime.action(withResult, ActionKind.ABORT)))
+                Snapshot(vm.repo.current(), true)
+            }
+            val rendered = frozen.sessions.single { it.id == started.id }
+            compose.setContent {
+                val busy by vm.busy.collectAsState()
+                MaterialTheme(colorScheme = sportColors(false), typography = SportTypography, shapes = SportShapes) {
+                    // Intentional publication delay: the visible recap still owns the older revision.
+                    TrainingRecapHost(vm, frozen, rendered, busy, close = {}, exercise = {})
+                }
+            }
+            compose.onNodeWithTag("training-correct-${result.id}").performScrollTo().performClick()
+            compose.onNodeWithTag("training-correct-reps-plus").performScrollTo().performClick()
+            val competing = result.copy(reps = 12)
+            compose.repositoryFixture {
+                assertEquals(SessionCommit.APPLIED, vm.repo.commitSession(runtime.action(rendered, ActionKind.EDIT_RESULT, competing, result.id)))
+            }
+            compose.awaitOrDump("correction concurrente rendue dans le modèle") {
+                vm.state.value.sessions.any { it.id == started.id && it.actual.singleOrNull()?.reps == 12 }
+            }
+            compose.onNodeWithTag("training-correct-save").performScrollTo().performClick()
+            compose.awaitOrDump("ancienne révision refusée") { !vm.busy.value && vm.message.value != null }
+            val retained = compose.repositoryFixture { Snapshot(vm.repo.current(), true).sessions.single { it.id == started.id } }
+            assertEquals(listOf(competing), retained.actual)
+            assertEquals(result.id, retained.actual.single().id)
+            assertEquals(result.at, retained.actual.single().at)
+            assertEquals(1, retained.timelineActions.count { it.kind == ActionKind.EDIT_RESULT })
+            compose.onNodeWithTag("training-correction").assertExists()
+            compose.onNodeWithTag("training-correct-reps-value", useUnmergedTree = true).assertTextEquals("9")
+        } finally {
+            compose.runOnIdle { models.clear() }
+        }
+    }
+}

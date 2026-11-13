@@ -1,0 +1,30 @@
+  private Package loadAppPackage(AndroidManifest appManifest) {
+    return PerfStatsCollector.getInstance()
+        .measure("parse package", () -> loadAppPackage_measured(appManifest));
+  }
+
+  private Package loadAppPackage_measured(AndroidManifest appManifest) {
+
+    Package parsedPackage;
+
+    // lazy load the compile sdk jar path. It should only be needed when the deprecated
+    // AttributeSetBuilder is used
+    RuntimeEnvironment.setCompileTimeSystemResources(compileSdk::getJarPath);
+
+    Path packageFile = appManifest.getApkFile();
+    if (packageFile != null) {
+      parsedPackage = ShadowPackageParser.callParsePackage(packageFile);
+    } else {
+      parsedPackage = new Package("org.robolectric.default");
+    }
+    if (parsedPackage != null && parsedPackage.applicationInfo != null) {
+      parsedPackage.applicationInfo.targetSdkVersion = appManifest.getTargetSdkVersion();
+      if (RuntimeEnvironment.getApiLevel() >= P) {
+        parsedPackage.applicationInfo.appComponentFactory = appManifest.getAppComponentFactory();
+      }
+    }
+    return parsedPackage;
+  }
+
+  @VisibleForTesting
+  static Class<? extends Application> getApplicationClass(

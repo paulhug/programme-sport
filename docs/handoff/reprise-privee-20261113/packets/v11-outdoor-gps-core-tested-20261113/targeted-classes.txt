@@ -1,0 +1,10 @@
+com.programmesport.OutdoorAcquisitionContinuityTest
+com.programmesport.OutdoorUse49ReadTest
+com.programmesport.OutdoorRecordingJournalTest
+com.programmesport.OutdoorRecordingMetricsTest
+com.programmesport.OutdoorSessionTransitionFailureTest
+com.programmesport.OutdoorJournalContractTest
+com.programmesport.OutdoorProgressTest
+com.programmesport.OutdoorCapacityBoundaryTest
+com.programmesport.OutdoorTimezoneTest
+com.programmesport.MeasuredTraceTest

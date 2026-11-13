@@ -1,0 +1,664 @@
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/Forms.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/Forms.kt
+@@ -993,165 +993,81 @@
+ 
+ @Composable
+ private fun EquipmentFormEditor(old: Equipment, dismiss: () -> Unit, save: (Equipment) -> Unit) {
+-    var chargeMode by rememberSaveable {
+-        mutableStateOf(if (old.hasRange || old.values.isEmpty()) "range" else "list")
+-    }
+-    val useRange = old.canUseRange && chargeMode == "range"
+-    var values by rememberSaveable {
+-        mutableStateOf(old.values.joinToString(" ; ", transform = ObservationFormValues::editableValue))
+-    }
+-    var minimum by rememberSaveable {
+-        mutableStateOf((old.minKg ?: old.values.minOrNull())?.let(ObservationFormValues::editableValue) ?: "")
+-    }
+-    var maximum by rememberSaveable {
+-        mutableStateOf((old.maxKg ?: old.values.maxOrNull())?.let(ObservationFormValues::editableValue) ?: "")
+-    }
+-    var bands by rememberSaveable { mutableStateOf(old.bands.joinToString(" ; ")) }
+-    var confirmed by rememberSaveable { mutableStateOf(old.confirmed) }
+-    var error by rememberSaveable { mutableStateOf(false) }
+-    var discard by rememberSaveable { mutableStateOf(false) }
+-    val initialMode = if (old.hasRange || old.values.isEmpty()) "range" else "list"
+-    fun dirtyNow() = chargeMode != initialMode || values != old.values.joinToString(" ; ", transform = ObservationFormValues::editableValue) ||
+-        minimum != ((old.minKg ?: old.values.minOrNull())?.let(ObservationFormValues::editableValue) ?: "") ||
+-        maximum != ((old.maxKg ?: old.values.maxOrNull())?.let(ObservationFormValues::editableValue) ?: "") ||
+-        bands != old.bands.joinToString(" ; ") || confirmed != old.confirmed
+-    fun chargesChangedNow() = chargeMode != initialMode || values != old.values.joinToString(" ; ", transform = ObservationFormValues::editableValue) ||
+-        minimum != ((old.minKg ?: old.values.minOrNull())?.let(ObservationFormValues::editableValue) ?: "") ||
+-        maximum != ((old.maxKg ?: old.values.maxOrNull())?.let(ObservationFormValues::editableValue) ?: "")
+-    fun bandsChangedNow() = bands != old.bands.joinToString(" ; ")
+-    val close = { if (dirtyNow()) discard = true else dismiss() }
++    val draft = rememberSaveable { EquipmentFormDraft(old) }
++    val close = { if (draft.changed) draft.discard = true else dismiss() }
+     FormDialog(old.name, close, actions = {
+-        if (error) Text("Vérifie les charges : minimum positif ou nul, maximum au moins égal au minimum ; les autres charges respectent la tare connue.",
+-            color = MaterialTheme.colorScheme.error)
++        draft.error?.let { Text(it, Modifier.testTag("equipment-form-error"), color = MaterialTheme.colorScheme.error) }
+         Text("Enregistrer conserve les valeurs saisies et leur état de vérification.", style = MaterialTheme.typography.bodySmall,
+             color = MaterialTheme.colorScheme.onSurfaceVariant)
+         WideButton("Enregistrer") {
+-            try {
+-                val useRange = old.canUseRange && chargeMode == "range"
+-                val chargesChanged = chargesChangedNow()
+-                val bandsChanged = bandsChangedNow()
+-                val v =
+-                    values
+-                        .takeIf { !useRange && it.isNotBlank() }
+-                        ?.split(';')
+-                        ?.map {
+-                            requireNotNull(decimal(it)).also { n ->
+-                                require(n >= 0 && n >= (old.tare ?: 0.0))
+-                            }
+-                        } ?: emptyList()
+-                require(
+-                    !confirmed ||
+-                        old.kind == LoadKind.BODYWEIGHT ||
+-                        old.kind == LoadKind.BAND ||
+-                        useRange ||
+-                        v.isNotEmpty()
+-                )
+-                save(
+-                    old.copy(
+-                            values = if (chargesChanged) v.distinct().sorted() else old.values,
+-                            bands = if (bandsChanged) bands.split(';').map { it.trim() }.filter { it.isNotBlank() } else old.bands,
+-                            confirmed = confirmed,
+-                            minKg =
+-                                if (!chargesChanged) old.minKg else if (useRange)
+-                                    minimum
+-                                        .takeIf { it.isNotBlank() }
+-                                        ?.let { requireNotNull(decimal(it)) }
+-                                else null,
+-                            maxKg =
+-                                if (!chargesChanged) old.maxKg else if (useRange)
+-                                    maximum
+-                                        .takeIf { it.isNotBlank() }
+-                                        ?.let { requireNotNull(decimal(it)) }
+-                                else null,
+-                        )
+-                        .also {
+-                            require(it.valid() && (!confirmed || !useRange || it.hasRange))
+-                        }
+-                )
+-            } catch (_: Exception) {
+-                error = true
+-            }
++            try { save(draft.value()) }
++            catch (error: IllegalArgumentException) { draft.error = error.message ?: "Vérifie les charges et la tare." }
+         }
+     }) {
+         SignatureSurface(SignatureTone.WARM) {
+             Overline("TON MATÉRIEL")
+             Text(old.name, style = MaterialTheme.typography.headlineSmall)
+-            Text(if (confirmed) "Vérification sur place confirmée" else "À vérifier sur place",
+-                style = MaterialTheme.typography.titleMedium)
++            Text(if (draft.confirmed) "Vérification sur place confirmée" else "À vérifier sur place",
++                Modifier.testTag("equipment-verification-state"), style = MaterialTheme.typography.titleMedium)
++            Text(EquipmentFormDraft.kinds.getValue(draft.kind.name), style = MaterialTheme.typography.bodyMedium)
+             Text(when {
+-                old.kind == LoadKind.BODYWEIGHT -> "Charge au poids du corps."
+-                old.kind == LoadKind.BAND -> if (bands.isBlank()) "Niveaux non renseignés" else "Niveaux saisis : $bands"
+-                useRange -> "Plage saisie : ${minimum.ifBlank { "?" }} → ${maximum.ifBlank { "?" }} kg"
+-                else -> if (values.isBlank()) "Charges non renseignées" else "Charges saisies : $values kg"
++                draft.kind == LoadKind.BODYWEIGHT -> "Charge au poids du corps."
++                draft.kind == LoadKind.EQUIPMENT_UNKNOWN -> "Convention de charge non renseignée."
++                draft.kind == LoadKind.BAND -> if (draft.bands.isBlank()) "Niveaux non renseignés" else "Niveaux saisis : ${draft.bands}"
++                draft.useRange -> "Plage saisie : ${draft.minimum.ifBlank { "?" }} → ${draft.maximum.ifBlank { "?" }} kg"
++                else -> if (draft.values.isBlank()) "Charges non renseignées" else "Charges saisies : ${draft.values} kg"
+             }, style = MaterialTheme.typography.bodyLarge)
+         }
+         SectionHeader("Charges et conventions")
+-        if (old.canUseRange) {
+-            Choose("Saisie des charges", chargeMode, linkedMapOf("range" to "Minimum et maximum", "list" to "Liste de charges précises")) {
+-                chargeMode = it
+-            }
+-            Empty(when (old.kind) {
++        Choose("Comment compter ce matériel", draft.kind.name, EquipmentFormDraft.kinds, draft::selectKind)
++        Text("La fiche conserve son identité. Un changement de convention ne modifie aucune série passée et ne convertit aucune charge.",
++            style = MaterialTheme.typography.bodySmall)
++        if (draft.kind == LoadKind.BAR_TOTAL) {
++            Field("Poids de la barre seule (kg)", draft.tare, draft::updateTare, "À lire sur la barre ou sa fiche", KeyboardType.Decimal)
++            Text("Sans tare connue, choisis les disques ajoutés, tare inconnue. Aucun poids de barre par défaut n’est ajouté.", style = MaterialTheme.typography.bodySmall)
++        }
++        draft.notice?.let { Text(it, Modifier.testTag("equipment-convention-change-notice"), style = MaterialTheme.typography.bodyMedium) }
++        if (draft.canUseRange) {
++            Choose("Saisie des charges", draft.mode, linkedMapOf("range" to "Minimum et maximum", "list" to "Liste de charges précises"), draft::selectMode)
++            Empty(when (draft.kind) {
+                 LoadKind.PAIR -> "Haltères : indique les kilos d’un seul haltère, par main."
+-                LoadKind.BAR_TOTAL -> "Charge totale, barre comprise (${old.tare?.let(ObservationFormValues::editableValue) ?: "?"} kg de barre)."
++                LoadKind.BAR_TOTAL -> "Charge totale, barre comprise (${draft.tare.ifBlank { "?" }} kg de barre)."
+                 LoadKind.BODYWEIGHT_PLUS -> "Indique seulement le lest ajouté au poids du corps."
+                 LoadKind.ADDED_UNKNOWN_TARE -> "Disques ajoutés uniquement ; la tare reste inconnue."
+                 else -> "Choisis une plage ou une liste selon ton matériel."
+             })
+         }
+-        if (useRange) {
+-            Field(
+-                if (old.kind == LoadKind.MACHINE) "Charge minimale affichée (kg)"
+-                else if (old.kind == LoadKind.ADDED_UNKNOWN_TARE) "Charge ajoutée minimale (kg)"
+-                else "Charge minimale (kg)",
+-                minimum,
+-                { minimum = it },
+-                "Ex. : 10",
+-                KeyboardType.Decimal,
+-            )
+-            Field(
+-                if (old.kind == LoadKind.MACHINE) "Charge maximale affichée (kg)"
+-                else if (old.kind == LoadKind.ADDED_UNKNOWN_TARE) "Charge ajoutée maximale (kg)"
+-                else "Charge maximale (kg)",
+-                maximum,
+-                { maximum = it },
+-                "Ex. : 70",
+-                KeyboardType.Decimal,
+-            )
+-            Empty(
+-                "Deux champs séparés : minimum 2 et maximum 50 autorisent une charge choisie entre 2 et 50 kg. Tu saisiras la charge réellement disponible lors de l’exercice ; aucun palier n’est inventé."
+-            )
+-            if (!old.hasRange && old.values.isNotEmpty())
+-                Empty(
+-                    "Les bornes reprennent ton ancienne liste. Vérifie-les : elles remplaceront cette liste uniquement après Enregistrer."
+-                )
+-        } else if (old.kind != LoadKind.BODYWEIGHT && old.kind != LoadKind.BAND) {
+-            Field(
+-                when (old.kind) {
+-                    LoadKind.PAIR -> "Masses disponibles par main, séparées par ;"
+-                    LoadKind.BAR_TOTAL -> "Totaux disponibles, barre comprise, séparés par ;"
+-                    LoadKind.ADDED_UNKNOWN_TARE -> "Masses ajoutées disponibles, séparées par ;"
+-                    else -> "Charges affichées disponibles, séparées par ;"
+-                },
+-                values,
+-                { values = it },
+-                "Exemple de format : 20 ; 22,5 ; 25",
+-            )
++        if (draft.useRange) {
++            Field(if (draft.kind == LoadKind.MACHINE) "Charge minimale affichée (kg)"
++                else if (draft.kind == LoadKind.ADDED_UNKNOWN_TARE) "Charge ajoutée minimale (kg)" else "Charge minimale (kg)",
++                draft.minimum, draft::updateMinimum, "Ex. : 10", KeyboardType.Decimal)
++            Field(if (draft.kind == LoadKind.MACHINE) "Charge maximale affichée (kg)"
++                else if (draft.kind == LoadKind.ADDED_UNKNOWN_TARE) "Charge ajoutée maximale (kg)" else "Charge maximale (kg)",
++                draft.maximum, draft::updateMaximum, "Ex. : 70", KeyboardType.Decimal)
++            Empty("Deux champs séparés : minimum 2 et maximum 50 autorisent une charge choisie entre 2 et 50 kg. Tu saisiras la charge réellement disponible lors de l’exercice ; aucun palier n’est inventé.")
++            if (draft.kind == old.kind && !old.hasRange && old.values.isNotEmpty())
++                Empty("Les bornes reprennent ton ancienne liste. Vérifie-les : elles remplaceront cette liste uniquement après Enregistrer.")
++        } else if (draft.canUseRange) {
++            Field(when (draft.kind) {
++                LoadKind.PAIR -> "Masses disponibles par main, séparées par ;"
++                LoadKind.BAR_TOTAL -> "Totaux disponibles, barre comprise, séparés par ;"
++                LoadKind.ADDED_UNKNOWN_TARE -> "Masses ajoutées disponibles, séparées par ;"
++                else -> "Charges affichées disponibles, séparées par ;"
++            }, draft.values, draft::updateValues, "Exemple de format : 20 ; 22,5 ; 25")
+             Empty("Dans ce mode, « 2 ; 50 » signifie uniquement 2 kg et 50 kg. Pour une plage, choisis Minimum et maximum ci-dessus.")
+         }
+-        if (old.kind == LoadKind.BAND)
+-            Field("Niveaux identifiés, séparés par ;", bands, { bands = it })
++        if (draft.kind == LoadKind.BAND)
++            Field("Niveaux identifiés, séparés par ;", draft.bands, draft::updateBands)
+         SectionHeader("Vérification sur place")
+         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+-            Checkbox(confirmed, { confirmed = it })
++            Checkbox(draft.confirmed, { draft.confirmed = it }, Modifier.testTag("equipment-verify"))
+             Text("J’ai vérifié ce matériel et ces valeurs sur place", Modifier.weight(1f))
+         }
+-        if (old.kind == LoadKind.ADDED_UNKNOWN_TARE)
+-            Empty(
+-                "La masse de la barre reste inconnue : seuls les disques ajoutés sont enregistrés."
+-            )
+-    }
+-    if (discard) Confirm("Abandonner les modifications ?", "Ta saisie et ta vérification n’ont pas été enregistrées.",
+-        "Abandonner", { discard = false }, dismiss)
++        if (draft.kind == LoadKind.ADDED_UNKNOWN_TARE)
++            Empty("La masse de la barre reste inconnue : seuls les disques ajoutés sont enregistrés.")
++    }
++    if (draft.discard) Confirm("Abandonner les modifications ?", "Ta saisie et ta vérification n’ont pas été enregistrées.",
++        "Abandonner", { draft.discard = false }, dismiss)
+ }
+ 
+ @Composable
+--- /dev/null
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/EquipmentFormDraft.kt
+@@ -0,0 +1,123 @@
++package com.programmesport.adaptive
++
++import androidx.compose.runtime.*
++import com.programmesport.*
++
++/** Existing equipment identity, explicit comparison conventions and private per-convention drafts. */
++internal class EquipmentFormDraft(val source: Equipment) {
++    private data class Values(val mode: String, val values: String, val minimum: String, val maximum: String,
++        val tare: String, val bands: String)
++    var kind by mutableStateOf(source.kind)
++        private set
++    var mode by mutableStateOf(if (source.hasRange || source.values.isEmpty()) "range" else "list")
++        private set
++    var values by mutableStateOf(source.values.joinToString(" ; ", transform = ObservationFormValues::editableValue))
++        private set
++    var minimum by mutableStateOf((source.minKg ?: source.values.minOrNull())?.let(ObservationFormValues::editableValue).orEmpty())
++        private set
++    var maximum by mutableStateOf((source.maxKg ?: source.values.maxOrNull())?.let(ObservationFormValues::editableValue).orEmpty())
++        private set
++    var tare by mutableStateOf(source.tare?.let(ObservationFormValues::editableValue).orEmpty())
++        private set
++    var bands by mutableStateOf(source.bands.joinToString(" ; "))
++        private set
++    var confirmed by mutableStateOf(source.confirmed)
++    var error by mutableStateOf<String?>(null)
++    var notice by mutableStateOf<String?>(null)
++    var discard by mutableStateOf(false)
++    val canUseRange get() = kind !in setOf(LoadKind.BODYWEIGHT, LoadKind.BAND, LoadKind.EQUIPMENT_UNKNOWN)
++    val useRange get() = canUseRange && mode == "range"
++    private val byKind = mutableMapOf<LoadKind, Values>()
++    private val byTare = mutableMapOf<String, Values>()
++    private val initial = signature()
++    val changed get() = signature() != initial
++    private fun signature() = listOf(kind.name, mode, values, minimum, maximum, tare, bands, confirmed.toString())
++    private fun current() = Values(mode, values, minimum, maximum, tare, bands)
++    private fun restore(value: Values) {
++        mode = value.mode; values = value.values; minimum = value.minimum; maximum = value.maximum
++        tare = value.tare; bands = value.bands
++    }
++    private fun recheck(text: String) { confirmed = false; notice = text; error = null }
++    fun selectKind(value: String) {
++        val selected = LoadKind.valueOf(value)
++        if (selected == kind) return
++        byKind[kind] = current()
++        kind = selected
++        restore(byKind[selected] ?: Values("list", "", "", "", "", ""))
++        recheck("Cette convention garde son propre brouillon. Aucune charge par main, charge totale ou résistance d’élastique n’a été convertie. Vérifie à nouveau ce matériel.")
++    }
++    fun selectMode(value: String) {
++        if (value == mode) return
++        require(value in setOf("range", "list"))
++        mode = value
++        recheck("Une plage et une liste de paliers précis décrivent des disponibilités différentes. Vérifie ce choix avant de le confirmer.")
++    }
++    fun updateTare(value: String) {
++        if (value == tare) return
++        if (decimal(value) != null && decimal(value) == decimal(tare)) { tare = value; return }
++        byTare[tare] = current()
++        val kept = byTare[value]
++        tare = value; values = kept?.values.orEmpty(); minimum = kept?.minimum.orEmpty(); maximum = kept?.maximum.orEmpty()
++        recheck("La tare a changé. Renseigne ou relis les charges totales pour cette barre ; aucune masse n’a été ajoutée ou soustraite aux anciennes valeurs.")
++    }
++    // An explicitly edited list for the SAME convention/tare keeps the acquired on-site state.
++    fun updateValues(value: String) { values = value; error = null }
++    fun updateMinimum(value: String) { minimum = value; error = null }
++    fun updateMaximum(value: String) { maximum = value; error = null }
++    fun updateBands(value: String) {
++        if (value != bands) { bands = value; recheck("Les élastiques identifiés ont changé. Vérifie à nouveau les niveaux réellement disponibles ; aucun équivalent en kg n’est calculé.") }
++    }
++    fun value(): Equipment {
++        val newTare = when {
++            kind == LoadKind.BAR_TOTAL -> requireNotNull(decimal(tare)?.takeIf { it > 0 }) {
++                "Indique la masse connue de la barre seule ; sinon choisis les disques ajoutés, tare inconnue."
++            }
++            kind == LoadKind.ADDED_UNKNOWN_TARE -> null
++            kind == source.kind -> source.tare
++            else -> null
++        }
++        val sameDefinition = kind == source.kind && newTare == source.tare
++        val sourceMode = if (source.hasRange || source.values.isEmpty()) "range" else "list"
++        val sameCharges = sameDefinition && mode == sourceMode &&
++            values == source.values.joinToString(" ; ", transform = ObservationFormValues::editableValue) &&
++            minimum == (source.minKg ?: source.values.minOrNull())?.let(ObservationFormValues::editableValue).orEmpty() &&
++            maximum == (source.maxKg ?: source.values.maxOrNull())?.let(ObservationFormValues::editableValue).orEmpty()
++        val numeric = canUseRange
++        val typedValues = if (!numeric || useRange || values.isBlank()) emptyList() else values.split(';').map {
++            requireNotNull(decimal(it)) { "Relis chaque palier en kg, séparé par ;" }.also { kg ->
++                require(kg >= 0) { "Une charge ne peut pas être négative." }
++                require(kind != LoadKind.BAR_TOTAL || kg >= requireNotNull(newTare)) { "Une charge totale ne peut pas être inférieure à la tare connue." }
++            }
++        }.distinct().sorted()
++        val levels = if (kind == source.kind && bands == source.bands.joinToString(" ; ")) source.bands
++            else bands.split(';').map { it.trim() }.filter(String::isNotBlank).distinct()
++        val result = source.copy(kind = kind, tare = newTare,
++            values = if (sameCharges) source.values else typedValues,
++            minKg = if (sameCharges) source.minKg else if (useRange) minimum.takeIf(String::isNotBlank)?.let {
++                requireNotNull(decimal(it)) { "Vérifie la charge minimale." }
++            } else null,
++            maxKg = if (sameCharges) source.maxKg else if (useRange) maximum.takeIf(String::isNotBlank)?.let {
++                requireNotNull(decimal(it)) { "Vérifie la charge maximale." }
++            } else null,
++            bands = if (kind == LoadKind.BAND || kind == source.kind) levels else emptyList(), confirmed = confirmed)
++        require(result.valid()) { "Vérifie les bornes, les charges et la tare connue." }
++        require(!confirmed || when (kind) {
++            LoadKind.BODYWEIGHT, LoadKind.EQUIPMENT_UNKNOWN -> true
++            LoadKind.BAND -> levels.isNotEmpty() && levels.all(String::isNotBlank)
++            else -> if (useRange) result.hasRange else result.values.isNotEmpty()
++        }) { "Renseigne les charges ou niveaux réellement disponibles avant de confirmer leur vérification." }
++        return result
++    }
++    companion object {
++        val kinds = linkedMapOf(
++            LoadKind.BAR_TOTAL.name to "Barre · charge totale, barre comprise",
++            LoadKind.ADDED_UNKNOWN_TARE.name to "Barre · disques ajoutés, tare inconnue",
++            LoadKind.PAIR.name to "Paire · kg par main",
++            LoadKind.MACHINE.name to "Machine · charge affichée",
++            LoadKind.OBJECT.name to "Objet · masse de l’objet",
++            LoadKind.BAND.name to "Élastiques · niveaux identifiés",
++            LoadKind.BODYWEIGHT_PLUS.name to "Lest ajouté au poids du corps",
++            LoadKind.BODYWEIGHT.name to "Poids du corps · sans charge chiffrée",
++            LoadKind.EQUIPMENT_UNKNOWN.name to "Matériel identifié · convention inconnue")
++    }
++}
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/JournalFormContinuity.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/JournalFormContinuity.kt
+@@ -27,29 +27,34 @@
+         private set
+     var failure by mutableStateOf<String?>(null)
+     var conflict by mutableStateOf(false)
++    var gestureRevision by mutableLongStateOf(0L)
++        private set
+     private var acknowledged = false
+     private var acknowledgedSource: T? = null
+     fun matches(latest: T?) = source == latest
+     fun observe(latest: T?) {
+-        if (pending == null && accepted == null && !matches(latest) && !(acknowledged && acknowledgedSource == latest)) conflict = true
++        if (pending == null && accepted == null && !matches(latest) && !(acknowledged && acknowledgedSource == latest)) {
++            conflict = true; gestureRevision++
++        }
+     }
+-    fun keep(latest: T?) { acknowledged = true; acknowledgedSource = latest; conflict = false }
++    fun keep(latest: T?) { acknowledged = true; acknowledgedSource = latest; conflict = false; gestureRevision++ }
+     fun reload(latest: T, display: T = latest) {
+         if (pending != null || accepted != null) return
+         source = latest; displayed = display; failure = null; conflict = false; acknowledged = false
+         fields.clear()
++        gestureRevision++
+     }
+     fun begin(value: T, id: (T) -> String): Ticket<T>? {
+         if (pending != null || accepted != null) return null
+         require(source == null || id(source!!) == id(value)) { "L’identité de cet élément ne peut pas changer." }
+-        return Ticket(source, value).also { pending = it; failure = null }
++        return Ticket(source, value).also { pending = it; failure = null; gestureRevision++ }
+     }
+     fun fail(ticket: Ticket<T>, reason: String): Boolean {
+         if (pending !== ticket) return false
+-        pending = null; failure = reason
++        pending = null; failure = reason; gestureRevision++
+         return true
+     }
+-    fun accept(ticket: Ticket<T>) { if (pending === ticket) { pending = null; accepted = ticket } }
++    fun accept(ticket: Ticket<T>) { if (pending === ticket) { pending = null; accepted = ticket; gestureRevision++ } }
+ }
+ 
+ /** Only opaque owner tokens leave this RAM registry; success must come from the exact typed VM receipt. */
+@@ -73,8 +78,8 @@
+                 val session = rememberSaveable { JournalFormContinuity(initial, expected) }
+                 val current by rememberUpdatedState(latest)
+                 val displayLatest by rememberUpdatedState(reloadDisplay)
+-                val gestures = rememberConsentSettingsGestures(privateState to revision) {
+-                    if (owns()) privateState to revision else null
++                val gestures = rememberConsentSettingsGestures(Triple(privateState, revision, session.gestureRevision to session.fields.revision)) {
++                    if (owns()) Triple(privateState, revision, session.gestureRevision to session.fields.revision) else null
+                 }
+                 val commit by rememberUpdatedState(receiptSave)
+                 val legacy by rememberUpdatedState(save)
+--- /dev/null
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/EquipmentConventionDraftJourneyTest.kt
+@@ -0,0 +1,128 @@
++package com.programmesport.adaptive
++
++import androidx.compose.material3.MaterialTheme
++import androidx.compose.ui.semantics.SemanticsProperties
++import androidx.compose.ui.test.*
++import androidx.compose.ui.test.junit4.StateRestorationTester
++import androidx.compose.ui.test.junit4.createComposeRule
++import com.programmesport.*
++import org.junit.Assert.*
++import org.junit.Rule
++import org.junit.Test
++import org.junit.runner.RunWith
++import org.robolectric.RobolectricTestRunner
++import org.robolectric.annotation.Config
++import org.robolectric.annotation.GraphicsMode
++
++@RunWith(RobolectricTestRunner::class)
++@Config(sdk = [34], qualifiers = "fr-rFR-w360dp-h800dp", fontScale = 1.3f, application = TestSportApplication::class)
++@GraphicsMode(GraphicsMode.Mode.LEGACY)
++class EquipmentConventionDraftJourneyTest {
++    @get:Rule val compose = createComposeRule()
++    private fun field(label: String, value: String) = compose.onNodeWithText(label).performScrollTo().performTextReplacement(value)
++    private fun emptyField(label: String) = assertEquals("", compose.onNodeWithText(label).performScrollTo()
++        .fetchSemanticsNode().config[SemanticsProperties.EditableText].text)
++    private fun choose(label: String, value: String) {
++        compose.onNodeWithTag("choice-$label").performScrollTo().performClick()
++        compose.onNodeWithText(value).performClick()
++    }
++    private fun kind(kind: LoadKind) = choose("Comment compter ce matériel", EquipmentFormDraft.kinds.getValue(kind.name))
++    private fun verify() = compose.onNodeWithTag("equipment-verify").performScrollTo().assertIsOff().performClick()
++    private fun save() = compose.onNodeWithText("Enregistrer").performScrollTo().performClick()
++
++    @Test fun pairAndTotalDraftsRemainSeparateAcrossRotationAndReturningNeverRestoresTheOtherConventionsVerification() {
++        val source = Equipment("reference", "SYNTHETIC référence", LoadKind.PAIR, values = listOf(10.125, 20.375), confirmed = true, source = "import")
++        val restoration = StateRestorationTester(compose)
++        var saved: Equipment? = null
++        restoration.setContent { MaterialTheme { EquipmentForm(source, {}) { saved = it } } }
++        kind(LoadKind.BAR_TOTAL)
++        emptyField("Poids de la barre seule (kg)")
++        emptyField("Totaux disponibles, barre comprise, séparés par ;")
++        compose.onNodeWithTag("equipment-verify").performScrollTo().assertIsOff()
++        save()
++        assertNull(saved)
++        compose.onNodeWithTag("equipment-form-error").assertExists()
++        field("Poids de la barre seule (kg)", "15")
++        field("Totaux disponibles, barre comprise, séparés par ;", "47,125 ; 60,375")
++        verify()
++        restoration.emulateSavedInstanceStateRestore()
++        compose.onNodeWithText("Poids de la barre seule (kg)").performScrollTo().assertTextContains("15")
++        compose.onNodeWithText("Totaux disponibles, barre comprise, séparés par ;").performScrollTo().assertTextContains("47,125")
++        compose.onNodeWithTag("equipment-verify").performScrollTo().assertIsOn()
++        kind(LoadKind.PAIR)
++        compose.onNodeWithText("Masses disponibles par main, séparées par ;").performScrollTo().assertTextContains("10,125 ; 20,375")
++        compose.onNodeWithTag("equipment-verify").performScrollTo().assertIsOff()
++        kind(LoadKind.BAR_TOTAL)
++        compose.onNodeWithText("Totaux disponibles, barre comprise, séparés par ;").performScrollTo().assertTextContains("47,125 ; 60,375")
++        verify(); save()
++        val result = requireNotNull(saved)
++        assertEquals(source.copy(kind = LoadKind.BAR_TOTAL, tare = 15.0, values = listOf(47.125, 60.375)), result)
++        assertFalse(result.allows(Load(LoadKind.PAIR, 10.125, source.id)))
++        assertTrue(result.allows(Load(LoadKind.BAR_TOTAL, 47.125, source.id, tare = 15.0)))
++        assertEquals(listOf(10.125, 20.375), source.values)
++    }
++    @Test fun changingTareDoesNotAddOrSubtractWeightsAndUnknownTareHasItsOwnAddedMassDraft() {
++        val source = Equipment("reference", "SYNTHETIC barre", LoadKind.BAR_TOTAL,
++            values = listOf(20.0, 40.125, 60.375), tare = 20.0, confirmed = true)
++        var saved: Equipment? = null
++        compose.setContent { MaterialTheme { EquipmentForm(source, {}) { saved = it } } }
++        field("Poids de la barre seule (kg)", "15")
++        emptyField("Totaux disponibles, barre comprise, séparés par ;")
++        compose.onNodeWithTag("equipment-verify").performScrollTo().assertIsOff()
++        field("Totaux disponibles, barre comprise, séparés par ;", "15 ; 35,125")
++        kind(LoadKind.ADDED_UNKNOWN_TARE)
++        emptyField("Masses ajoutées disponibles, séparées par ;")
++        compose.onNodeWithText("Poids de la barre seule (kg)").assertDoesNotExist()
++        field("Masses ajoutées disponibles, séparées par ;", "0 ; 10,125")
++        kind(LoadKind.BAR_TOTAL)
++        compose.onNodeWithText("Poids de la barre seule (kg)").performScrollTo().assertTextContains("15")
++        compose.onNodeWithText("Totaux disponibles, barre comprise, séparés par ;").performScrollTo().assertTextContains("15 ; 35,125")
++        field("Poids de la barre seule (kg)", "20")
++        compose.onNodeWithText("Totaux disponibles, barre comprise, séparés par ;").performScrollTo().assertTextContains("20 ; 40,125 ; 60,375")
++        compose.onNodeWithTag("equipment-verify").performScrollTo().assertIsOff()
++        save()
++        assertEquals(source.copy(confirmed = false), saved)
++    }
++    @Test fun bandNamesNeedAnExplicitNewVerificationAndNeverBecomeKilograms() {
++        val source = Equipment("reference", "SYNTHETIC élastiques", LoadKind.BAND,
++            bands = listOf("rouge", "bleu"), confirmed = true, source = "import")
++        val restoration = StateRestorationTester(compose)
++        var saved: Equipment? = null
++        restoration.setContent { MaterialTheme { EquipmentForm(source, {}) { saved = it } } }
++        kind(LoadKind.PAIR)
++        field("Masses disponibles par main, séparées par ;", "8,125 ; 12,375")
++        verify()
++        restoration.emulateSavedInstanceStateRestore()
++        kind(LoadKind.BAND)
++        compose.onNodeWithText("Niveaux identifiés, séparés par ;").performScrollTo().assertTextContains("rouge ; bleu")
++        compose.onNodeWithTag("equipment-verify").performScrollTo().assertIsOff()
++        field("Niveaux identifiés, séparés par ;", "vert ; violet")
++        verify(); save()
++        val result = requireNotNull(saved)
++        assertEquals(source.copy(bands = listOf("vert", "violet")), result)
++        assertTrue(result.values.isEmpty()); assertNull(result.tare); assertNull(result.minKg); assertNull(result.maxKg)
++        assertFalse(result.allows(Load(LoadKind.BAND, equipment = source.id, band = "rouge")))
++        assertTrue(result.allows(Load(LoadKind.BAND, equipment = source.id, band = "vert")))
++    }
++    @Test fun returningFromARangeToExactMachineStepsDoesNotInventIntermediateWeightsOrCarryItsVerification() {
++        val source = Equipment("reference", "SYNTHETIC machine", LoadKind.MACHINE,
++            values = listOf(50.125, 60.375), confirmed = true)
++        val restoration = StateRestorationTester(compose)
++        var saved: Equipment? = null
++        restoration.setContent { MaterialTheme { EquipmentForm(source, {}) { saved = it } } }
++        choose("Saisie des charges", "Minimum et maximum")
++        compose.onNodeWithTag("equipment-verify").performScrollTo().assertIsOff()
++        field("Charge minimale affichée (kg)", "10,125")
++        field("Charge maximale affichée (kg)", "70,375")
++        verify()
++        restoration.emulateSavedInstanceStateRestore()
++        choose("Saisie des charges", "Liste de charges précises")
++        compose.onNodeWithText("Charges affichées disponibles, séparées par ;").performScrollTo().assertTextContains("50,125 ; 60,375")
++        verify(); save()
++        val result = requireNotNull(saved)
++        assertEquals(source, result)
++        assertFalse(result.hasRange)
++        assertFalse(result.allows(Load(LoadKind.MACHINE, 52.5, source.id)))
++        assertTrue(result.allows(Load(LoadKind.MACHINE, 50.125, source.id)))
++    }
++}
+--- /dev/null
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/EquipmentReferenceReceiptJourneyTest.kt
+@@ -0,0 +1,115 @@
++package com.programmesport.adaptive
++
++import androidx.compose.material3.*
++import androidx.compose.runtime.*
++import androidx.compose.runtime.saveable.rememberSaveable
++import androidx.compose.ui.semantics.SemanticsActions
++import androidx.compose.ui.test.*
++import androidx.compose.ui.test.junit4.StateRestorationTester
++import androidx.compose.ui.test.junit4.createComposeRule
++import androidx.lifecycle.ViewModelStore
++import androidx.test.core.app.ApplicationProvider
++import com.programmesport.*
++import kotlinx.coroutines.sync.Mutex
++import org.junit.Assert.*
++import org.junit.After
++import org.junit.Rule
++import org.junit.Test
++import org.junit.runner.RunWith
++import org.robolectric.RobolectricTestRunner
++import org.robolectric.annotation.Config
++import org.robolectric.annotation.GraphicsMode
++import org.robolectric.annotation.SQLiteMode
++import org.robolectric.util.ReflectionHelpers
++
++@RunWith(RobolectricTestRunner::class)
++@Config(sdk = [34], qualifiers = "fr-rFR-w411dp-h891dp", application = TestSportApplication::class)
++@GraphicsMode(GraphicsMode.Mode.LEGACY)
++@SQLiteMode(SQLiteMode.Mode.NATIVE)
++class EquipmentReferenceReceiptJourneyTest {
++    @get:Rule val compose = createComposeRule()
++    private val models = ViewModelStore()
++    private val restoration = StateRestorationTester(compose)
++    private val pack = ContentPack.load()
++    @After fun dispose() { compose.runOnIdle { models.clear() } }
++    private fun ready(label: String, predicate: () -> Boolean) = compose.awaitOrDump(label, 30_000, predicate)
++    private fun field(label: String, value: String) = compose.onNodeWithText(label).performScrollTo().performTextReplacement(value)
++    private fun saveAction() = requireNotNull(compose.onNodeWithText("Enregistrer").performScrollTo()
++        .fetchSemanticsNode().config[SemanticsActions.OnClick].action)
++    private fun model(initial: Equipment, canonical: Equipment?): AppModel {
++        val vm = AppModel(ApplicationProvider.getApplicationContext<TestSportApplication>()); models.put("equipment", vm)
++        if (canonical != null) compose.repositoryFixture { vm.repo.saveEquipment(null, canonical) }
++        ready("canonical inventory loaded") { vm.state.value.loaded && vm.state.value.equipment.singleOrNull { it.id == initial.id } == canonical }
++        restoration.setContent {
++            val state by vm.state.collectAsState()
++            var open by rememberSaveable { mutableStateOf(true) }
++            MaterialTheme {
++                if (open) EquipmentFormWithReceipt(initial, canonical, state.equipment.singleOrNull { it.id == initial.id },
++                    dismiss = { open = false }) { expected, value, failed, accepted ->
++                    vm.saveEquipment(expected, value, onError = failed, onSaved = accepted)
++                } else Text("CURRENT-EQUIPMENT-EDITOR-CLOSED")
++            }
++        }
++        return vm
++    }
++    @Test fun firstCatalogueReferenceRequiresExplicitTareAndVerificationThenDoubleSaveAndRotationCreateOneCanonicalHead() {
++        val seed = pack.equipment.first { it.kind == LoadKind.BAR_TOTAL }.copy(confirmed = false)
++        val vm = model(seed, null)
++        field("Poids de la barre seule (kg)", "15")
++        compose.onNodeWithTag("choice-Saisie des charges").performScrollTo().performClick()
++        compose.onNodeWithText("Liste de charges précises").performClick()
++        field("Totaux disponibles, barre comprise, séparés par ;", "15 ; 35,125 ; 47,375")
++        compose.onNodeWithTag("equipment-verify").performScrollTo().assertIsOff().performClick()
++        assertTrue(vm.state.value.equipment.isEmpty())
++        val mutex = ReflectionHelpers.getField<Mutex>(vm.repo, "mutex"); val owner = Any(); var held = false
++        try {
++            compose.repositoryFixture { mutex.lock(owner); held = true }
++            val old = saveAction()
++            compose.runOnIdle { old(); old() }
++            ready("actual first write queued") { vm.busy.value }
++            restoration.emulateSavedInstanceStateRestore()
++            mutex.unlock(owner); held = false
++            ready("actual receipt closes current rotated editor") {
++                compose.onAllNodesWithText("CURRENT-EQUIPMENT-EDITOR-CLOSED").fetchSemanticsNodes().isNotEmpty()
++            }
++            val saved = vm.state.value.equipment.single()
++            assertEquals(seed.copy(tare = 15.0, values = listOf(15.0, 35.125, 47.375), minKg = null, maxKg = null, confirmed = true), saved)
++            assertEquals(1, compose.repositoryFixture { vm.repo.backup().entries.count { it.kind == "equipment" && it.entity == seed.id } })
++            compose.runOnIdle { old() }
++            assertEquals(1, vm.state.value.equipment.size)
++            assertTrue(vm.state.value.goals.isEmpty()); assertTrue(vm.state.value.activities.isEmpty()); assertTrue(vm.state.value.tests.isEmpty())
++            assertTrue(vm.state.value.sessions.isEmpty())
++        } finally { if (held) mutex.unlock(owner) }
++    }
++    @Test fun anOldPairSaveCannotOverwriteTheMachineDefinitionAcceptedByExplicitReloadAndFreshSaveUsesTheNewRawSource() {
++        val source = pack.equipment.first { it.kind == LoadKind.PAIR }.copy(name = "SYNTHETIC référence", values = listOf(10.125, 20.375),
++            tare = null, minKg = null, maxKg = null, confirmed = true, source = "import")
++        val vm = model(source, source)
++        field("Masses disponibles par main, séparées par ;", "11,125 ; 22,375")
++        val old = saveAction()
++        val fresh = source.copy(kind = LoadKind.MACHINE, values = listOf(30.125, 50.375))
++        compose.repositoryFixture { vm.repo.saveEquipment(source, fresh) }
++        ready("concurrent definition received") { vm.state.value.equipment.singleOrNull() == fresh }
++        ready("source conflict shown") { compose.onAllNodesWithTag("journal-form-source-changed").fetchSemanticsNodes().isNotEmpty() }
++        compose.onNodeWithText("Garder mon brouillon").performClick()
++        compose.onNodeWithText("Masses disponibles par main, séparées par ;").performScrollTo().assertTextContains("11,125 ; 22,375")
++        val stale = saveAction(); compose.runOnIdle { stale() }
++        compose.onNodeWithTag("journal-form-source-changed").assertExists()
++        assertEquals(fresh, vm.state.value.equipment.single())
++        compose.onNodeWithText("Recharger la version actuelle").performClick()
++        compose.onNodeWithText("Charges affichées disponibles, séparées par ;").performScrollTo().assertTextContains("30,125 ; 50,375")
++        val afterReload = compose.repositoryFixture { vm.repo.current() }
++        compose.runOnIdle { old() }
++        assertEquals(afterReload, compose.repositoryFixture { vm.repo.current() })
++        assertEquals(fresh, vm.state.value.equipment.single())
++        field("Charges affichées disponibles, séparées par ;", "35,125 ; 55,375")
++        val current = saveAction(); compose.runOnIdle { current() }
++        ready("current exact machine definition committed") { !vm.busy.value && vm.state.value.equipment.singleOrNull()?.values == listOf(35.125, 55.375) }
++        val saved = vm.state.value.equipment.single()
++        assertEquals(fresh.copy(values = listOf(35.125, 55.375)), saved)
++        assertTrue(saved.confirmed) // Same-definition explicit list edit keeps the acquired R3 contract.
++        assertFalse(saved.allows(Load(LoadKind.PAIR, 35.125, saved.id)))
++        assertTrue(saved.allows(Load(LoadKind.MACHINE, 35.125, saved.id)))
++        assertTrue(vm.state.value.activities.isEmpty()); assertTrue(vm.state.value.sessions.isEmpty()); assertTrue(vm.state.value.tests.isEmpty())
++    }
++}
+--- a/app-ui/src/test/kotlin/com/programmesport/adaptive/EquipmentRangeJourneyTest.kt
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/EquipmentRangeJourneyTest.kt
+@@ -112,6 +112,7 @@
+         compose.waitUntil(15000) { compose.onAllNodesWithTag("open-equipment").fetchSemanticsNodes().isNotEmpty() }
+         compose.onNodeWithTag("open-equipment").performClick()
+         click("Tirage vertical · machine")
++        choose("Saisie des charges", "Minimum et maximum")
+         compose.onNodeWithText("Charge minimale affichée (kg)").assertTextContains("10")
+         field("Charge minimale affichée (kg)", "10")
+         field("Charge maximale affichée (kg)", "70")
+@@ -125,6 +126,7 @@
+             }
+         }
+         picture.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
++        compose.onNodeWithTag("equipment-verify").performScrollTo().assertIsOff().performClick()
+         click("Enregistrer")
+         compose.awaitOrDump("les bornes enregistrées et le formulaire matériel fermé", 15000) {
+             !vm.busy.value &&

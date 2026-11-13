@@ -1,0 +1,51 @@
+{
+  "baseMain": "/tmp/v11-ui-pure-main-validation-20261113",
+  "compiledMainModules": [
+    "domain-model",
+    "content",
+    "engine-core"
+  ],
+  "testModules": [
+    "engine-core"
+  ],
+  "currentMainCompilation": "five exact engine source overlays; tests compiled together with these same source bytes to preserve cross-module smart casts",
+  "supportOverlaySources": [
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/CoachRecovery.kt",
+      "sha256": "9d8b0745a00479e3399f214952e2565f9657acfa0cb05833f93117d061d46031"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/Engine.kt",
+      "sha256": "9166f02ce2225734b429bc336fb13552aa4295ddeff58d7ca8d79e19c7ef253e"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/SportPlanner.kt",
+      "sha256": "26d8ce5b063aacc2b3f8ef871b222034c315c3faf8ded55d2ca1de2d23093606"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/WeekActions.kt",
+      "sha256": "8cff0b878b67ad255263e417876d739e7f4cf981f344edd47694c3e85903bbf7"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/chemin/c5/V11GeneralMethods.kt",
+      "sha256": "64293d5d9ecd21d94926afc87131fe52cc9bd57e87ff4b72e5523348edd34881"
+    }
+  ],
+  "ownsOnly": [
+    "engine-core/src/main/kotlin/com/programmesport/WeekActions.kt",
+    "engine-core/src/main/kotlin/com/programmesport/SportPlanner.kt",
+    "engine-core/src/test/kotlin/com/programmesport/CompositeWeekPreparationJourneyTest.kt"
+  ],
+  "notQualified": [
+    "Android",
+    "app-ui",
+    "data-local",
+    "domain-model tests",
+    "content tests"
+  ],
+  "flags": [
+    "-jvm-target 17",
+    "-nowarn"
+  ],
+  "runtime": "Java21 / Kotlin2.4.20"
+}

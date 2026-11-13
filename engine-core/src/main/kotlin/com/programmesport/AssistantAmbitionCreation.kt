@@ -12,7 +12,8 @@ object AssistantAmbitionCreation {
         override fun toString() = "AssistantAmbitionCreation.Request(REDACTED)"
     }
     fun read(text: String, world: AssistantWorld, selected: AssistantContextSelection? = null): Request? {
-        if (text.isBlank() || text.length > 4000 || AssistantHealthRequests.safetyQuestion(text)) return null
+        if (text.isBlank() || text.length > 4000 || AssistantHealthRequests.safetyQuestion(text) ||
+            AssistantRequestModes.kind(text) != AssistantRequestModes.Kind.INSTRUCTION) return null
         val flat = AssistantSignals.flatten(text)
         if (!Regex("\\b(?:programme|ambition)\\b").containsMatchIn(flat)) return null
         val explicitNew = Regex("\\b(?:un (?:nouveau )?programme|une (?:nouvelle )?ambition|nouveau programme|nouvelle ambition)\\b").containsMatchIn(flat)

@@ -1,0 +1,8 @@
+{
+  "experience-2027/src/main/kotlin/com/programmesport/experience/training/TrainingRecapReads.kt": "bdeba5a9fdba39c279b69783d2f06bc69cda6bd6b0bfc2f8f34a0a21426d93e2",
+  "experience-2027/src/test/kotlin/com/programmesport/experience/training/TrainingRecapReadsTest.kt": "508bf680db3e6c8e82a28726d145b9d3f8c3ce40bb7e8aae3ede4e99b3ad7d23",
+  "app-ui/src/main/kotlin/com/programmesport/adaptive/TrainingPages2027.kt": "01c318a1ba663307435cc77b33a2e13126b6f92288cafd4a4456cc38b826691f",
+  "app-ui/src/main/kotlin/com/programmesport/adaptive/Training2027Host.kt": "7c781d69717e44ffdf777f49658298095621dfc39dc3838ca82f28610853a60e",
+  "app-ui/src/test/kotlin/com/programmesport/adaptive/TrainingRecapReadJourneyTest.kt": "1b8cd0181a253d99196921da570c8d1adb4b75ecfb01646c8fceb21cec69fa07",
+  "app-ui/src/test/kotlin/com/programmesport/adaptive/TrainingRecapAssistantMainJourneyTest.kt": "3d03ca6e4e40446a8e383eee1fb185e3ab77316c0c53b35d95177668eef20b6c"
+}

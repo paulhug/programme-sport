@@ -1,0 +1,5 @@
+059489733e3cb81fb8941ade5458c5a736bdbac0594567206fbb61f0a7ec4736  app-ui/src/main/kotlin/com/programmesport/adaptive/JournalGestureAuthority.kt
+7b6c3f1bb4c285953595f674a1c6ab5f57abf9048d5d08fb15debe72f89769dc  app-ui/src/test/kotlin/com/programmesport/adaptive/JournalGestureAuthorityTest.kt
+f7b2dcbe401274ef527e2e7fb6e962590b0aa9cb5896aac35629670879b321e0  app-ui/src/test/kotlin/com/programmesport/adaptive/JournalGestureLockJourneyTest.kt
+4d70fbc0d978ce0514a351544ec9495c6a2bb3138f0f3d2bd5070cf7dc6268eb  v11-p4-gesture-compat-root.patch
+50342428c7608c3138096df1d60a482c3b1e6460dd2129397b2ed6f7a954423d  v11-p4-journal-gesture-root.patch

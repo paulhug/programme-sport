@@ -1,0 +1,10 @@
+Gradle distribution transport failed (HTTPError); next official source in 15 s
+.Gradle wrapper ZIP downloaded and SHA-256 verified
+Gradle distribution transport failed (URLError); next official source in 15 s
+Gradle distribution transport failed (URLError); next official source in 15 s
+........
+----------------------------------------------------------------------
+Ran 9 tests in 0.006s
+
+OK
+Gradle wrapper ZIP cache verified

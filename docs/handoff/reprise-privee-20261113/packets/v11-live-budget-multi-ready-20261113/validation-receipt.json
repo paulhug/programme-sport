@@ -1,0 +1,10 @@
+{
+  "strictCompiler": "Kotlin2.4.20 -Werror JVM17 Java21",
+  "greenTests": 13,
+  "redTests": 8,
+  "redFailures": 1,
+  "greenLog": "/tmp/v11-budget-sequence-validation-20261113/green/jvm.log",
+  "redLog": "/tmp/v11-budget-sequence-validation-20261113/red/jvm.log",
+  "androidExecuted": false,
+  "testedSourcesMatchCheckout": true
+}

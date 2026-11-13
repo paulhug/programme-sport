@@ -3,10 +3,6 @@ package com.programmesport.adaptive
 import com.programmesport.*
 import com.programmesport.chemin.c6.AmbitionAdoption
 import java.time.*
-import java.time.format.DateTimeFormatter
-import java.time.format.ResolverStyle
-import java.time.temporal.TemporalAdjusters
-import java.util.Locale
 
 internal object AssistantDurableRequests {
     private fun flat(text: String) = AssistantSignals.flatten(text)
@@ -48,14 +44,8 @@ internal object AssistantDurableRequests {
         return (raw * source.second / destination.second).takeIf { it.isFinite() && it > 0 }
     }
     fun goal(original: String, world: AssistantWorld, selected: AssistantContextSelection?, requestedId: String? = null): Goal? {
-        val clean = " " + flat(original).replace(Regex("[^a-z0-9]+"), " ").trim() + " "
-        val names = world.goals.filter { goal ->
-            val name = flat(goal.name).replace(Regex("[^a-z0-9]+"), " ").trim()
-            name.length >= 3 && clean.contains(" $name ") || original.split(Regex("\\s+")).contains(goal.id)
-        }
-        val attached = selected?.takeIf { it.kind == "goal" }?.id
-        return (names + world.goals.filter { it.id == attached }).distinctBy { it.id }.singleOrNull()
-            ?.takeIf { requestedId == null || requestedId == it.id }
+        return AssistantEntityReferences.goal(original, world.goals,
+            selected?.takeIf { it.kind == "goal" }?.id, requestedId)
     }
 
     fun target(expected: Goal, value: Double, world: AssistantWorld): AssistantIntentResolution {
@@ -78,38 +68,32 @@ internal object AssistantDurableRequests {
     }
 
     fun activity(original: String, world: AssistantWorld, selected: AssistantContextSelection?, requestedId: String? = null): Activity? {
-        val attached = selected?.takeIf { it.kind == "activity" }?.id
-        val explicit = world.activities.filter { it.id == attached || original.split(Regex("\\s+")).contains(it.id) }
-        val candidates = if (explicit.isEmpty()) world.activities.filter { it.state == ActivityState.PLANNED } else explicit
-        return candidates.distinctBy { it.id }.singleOrNull()?.takeIf { requestedId == null || requestedId == it.id }
+        return AssistantPlannedActivities.select(original, world, selected, requestedId)
     }
 
     /** Relative dates are civil dates; the phone never silently chooses an offset in a DST overlap. */
     fun move(expected: Activity, original: String, world: AssistantWorld): AssistantIntentResolution {
         if (expected.state != ActivityState.PLANNED || expected.sets.isNotEmpty()) return AssistantIntentResolution(null,
             "Seule une séance prévue sans résultat peut être déplacée. Une activité réalisée conserve sa date.")
-        val today = Instant.ofEpochMilli(world.now).atZone(world.zone).toLocalDate()
-        val clean = flat(original)
-        val dates = Regex("\\b\\d{4}-\\d{2}-\\d{2}\\b|\\b\\d{1,2}/\\d{1,2}/\\d{4}\\b").findAll(original).toList()
-        if (dates.size > 1) return AssistantIntentResolution(null, "Indique une seule date de destination. Rien n’est déplacé.")
-        val date = if (dates.isNotEmpty()) runCatching {
-            val value = dates.single().value
-            if ('/' in value) LocalDate.parse(value, DateTimeFormatter.ofPattern("d/M/uuuu", Locale.FRENCH)
-                .withResolverStyle(ResolverStyle.STRICT)) else LocalDate.parse(value)
-        }.getOrNull() else when {
-            Regex("\\bapres demain\\b").containsMatchIn(clean) -> today.plusDays(2)
-            Regex("\\bdemain\\b").containsMatchIn(clean) -> today.plusDays(1)
-            Regex("\\baujourd hui\\b").containsMatchIn(clean) -> today
-            else -> DayOfWeek.entries.singleOrNull { day ->
-                Regex("\\b${day.getDisplayName(java.time.format.TextStyle.FULL, Locale.FRENCH)}\\b").containsMatchIn(clean)
-            }?.let { today.with(TemporalAdjusters.next(it)) }
-        }
+        if (expected.course != null) return AssistantIntentResolution(
+            AssistantExecutableIntent.Destination(AssistantNavigation("planning")),
+            "Cette activité est liée à une occurrence de cours. Son déplacement doit être préparé sur l’engagement dans le planning ; aucune activité ni occurrence n’est déplacée ici.",
+            label="Ouvrir le planning")
+        val declaredZones=Regex("\\b(?:UTC|GMT)(?:[+-]\\d{1,2}(?::\\d{2})?)?\\b|\\b[A-Za-z_]+/[A-Za-z_]+(?:/[A-Za-z_]+)?\\b").findAll(original).map {it.value}.toList()
+        if (declaredZones.any {it!=world.zone.id} || Regex("\\b(?:heure de|heure d|fuseau)\\b").containsMatchIn(flat(original)))
+            return AssistantIntentResolution(null,"Le planning est lu dans le fuseau ${world.zone.id}. Précise l’horaire dans ce fuseau ou ouvre le planning pour le vérifier ; aucun autre fuseau n’est choisi implicitement.")
+        val date = AssistantPlannedActivities.day(original,world.now,world.zone).value
         if (date == null) return AssistantIntentResolution(null,
             "Indique le jour de destination, par exemple « demain à 18 h » ou une date complète. Rien n’est déplacé.")
-        val times = Regex("\\b(\\d{1,2})\\s*h(?:\\s*(\\d{2}))?\\b|\\b(\\d{1,2}):(\\d{2})\\b", RegexOption.IGNORE_CASE)
+        val times = Regex("\\b(\\d+)\\s*(?:h|heures?)(?:\\s*(\\d+))?\\b|\\b(\\d+):(\\d+)\\b", RegexOption.IGNORE_CASE)
             .findAll(original).toList()
-        if (times.size > 1) return AssistantIntentResolution(null, "Indique une seule heure de destination. Rien n’est déplacé.")
-        val time = if (times.isEmpty()) Instant.ofEpochMilli(expected.at).atZone(world.zone).toLocalTime()
+        val namedTimes=Regex("\\b(?:midi|minuit)\\b").findAll(flat(original)).toList()
+        if (times.size + namedTimes.size > 1) return AssistantIntentResolution(null, "Indique une seule heure de destination. Rien n’est déplacé.")
+        if (Regex("\\b(?:demi|demie|quart|moins)\\b").containsMatchIn(flat(original)) ||
+            times.isEmpty() && Regex("\\b(?:matin|soir|apres midi)\\b").containsMatchIn(flat(original)))
+            return AssistantIntentResolution(null,"Précise une heure exacte de destination, par exemple 18 h 30. Rien n’est déplacé.")
+        val time = if (namedTimes.isNotEmpty()) LocalTime.of(if(namedTimes.single().value=="midi") 12 else 0,0)
+        else if (times.isEmpty()) Instant.ofEpochMilli(expected.at).atZone(world.zone).toLocalTime()
         else times.single().let { match -> runCatching {
             if (match.groupValues[1].isNotBlank()) LocalTime.of(match.groupValues[1].toInt(), match.groupValues[2].ifEmpty { "0" }.toInt())
             else LocalTime.of(match.groupValues[3].toInt(), match.groupValues[4].toInt())
@@ -131,17 +115,32 @@ internal object AssistantDurableRequests {
 
     fun resolve(original: String, world: AssistantWorld, selected: AssistantContextSelection?): AssistantIntentResolution? {
         val clean = flat(original)
+        if (Regex("\\b(?:annule|annuler|deplace|deplacer|decale|decaler|reporte|reporter)\\b").containsMatchIn(clean) &&
+            Regex("\\bcours\\b").containsMatchIn(clean)) return AssistantIntentResolution(
+                AssistantExecutableIntent.Destination(AssistantNavigation("planning")),
+                "Un cours appartient à un engagement du planning. Choisis-y son occurrence et vérifie sa modification ; cette demande n’annule ni le cours ni une activité associée.",
+                label="Ouvrir le planning")
         if (Regex("\\b(?:deplace|deplacer|decale|decaler|reporte|reporter)\\b").containsMatchIn(clean) &&
-            Regex("\\b(?:seance|activite|entrainement)\\b").containsMatchIn(clean)) {
-            val expected = activity(original, world, selected) ?: return AssistantIntentResolution(null,
+            (Regex("\\b(?:seance|activite|entrainement|cours)\\b").containsMatchIn(clean) || selected?.kind == "activity")) {
+            val moveText = AssistantPlannedActivities.moveText(original)
+            val expected = activity(moveText.source, world, selected) ?:  return AssistantIntentResolution(null,
                 "Choisis la séance prévue avec « + Contexte » pour que je déplace la bonne séance.")
-            return move(expected, original, world)
+            return move(expected, moveText.destination, world)
+        }
+        if (Regex("\\b(?:annule|annuler)\\b").containsMatchIn(clean) &&
+            (Regex("\\b(?:seance|activite|entrainement|cours)\\b").containsMatchIn(clean) || selected?.kind=="activity")) {
+            val expected=activity(original,world,selected) ?: return AssistantIntentResolution(null,
+                "Choisis une seule activité prévue avec son jour et son contexte exacts. Rien n’est annulé.")
+            val request=CapabilityRequest.CancelPlannedActivity(expected.id)
+            val result=CapabilityCatalog.execute(request,CapabilityContext(world,CapabilityCaller.INTERFACE,original))
+            return AssistantIntentResolution(if(result.succeeded) AssistantExecutableIntent.Capability(request, Codec.json.encodeToString(Activity.serializer(), expected)) else null,
+                result.message,result.plan(original).facts,"Vérifier l’annulation".takeIf {result.succeeded})
         }
         val attachedComposite = world.goals.any { it.id == selected?.takeIf { it.kind == "goal" }?.id &&
             (it.metric == "free" || it.heldPath != null) }
         if (!Regex("\\b(?:ajuste|ajuster|modifie|modifier|change|changer|mets|mettre|passe|passer)\\b").containsMatchIn(clean) ||
             !attachedComposite && !Regex("\\b(?:cible|objectif|ambition)\\b").containsMatchIn(clean)) return null
-        val value = Regex("(?:\\b(?:a|à|vers|pour)\\s+|=\\s*)(\\d+(?:[.,]\\d+)?)\\s*([^.,;!?]*)$", RegexOption.IGNORE_CASE)
+        val value = Regex("${AssistantTargetLiteral.PREFIX}(\\d+(?:[.,]\\d+)?)\\s*([^.,;!?]*)$", RegexOption.IGNORE_CASE)
             .find(original)?.groupValues?.get(1)?.replace(',', '.')?.toDoubleOrNull() ?: return null
         val expected = goal(original, world, selected) ?: return AssistantIntentResolution(null,
             "Choisis l’objectif avec « + Contexte » ou donne son nom exact pour vérifier sa nouvelle cible.")

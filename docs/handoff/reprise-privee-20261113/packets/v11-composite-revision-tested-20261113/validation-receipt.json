@@ -1,0 +1,52 @@
+{
+  "status": "PASS",
+  "snapshot": "/tmp/v11-composite-revision-validation-20261113-01",
+  "delivery": "/tmp/v11-composite-revision-tested-20261113",
+  "compiledMainModules": [
+    "engine-core (1 new incremental source)"
+  ],
+  "compiledTestModules": [
+    "engine-core (1 new incremental test class)"
+  ],
+  "executedTestModules": [
+    "engine-core"
+  ],
+  "tests": 31,
+  "failures": 0,
+  "junitSeconds": 3.667,
+  "classes": [
+    "com.programmesport.programme.CompositeTargetRevisionTest",
+    "com.programmesport.chemin.c5.CompositeProgramJourneyTest",
+    "com.programmesport.GoalTargetChangeTest",
+    "com.programmesport.chemin.c6.AmbitionProtocolsTest",
+    "com.programmesport.chemin.c7.GoalRevisionProvenanceTest",
+    "com.programmesport.programme.ProgramSheetTest"
+  ],
+  "sourceSha256": {
+    "engine-core/src/main/kotlin/com/programmesport/programme/CompositeTargetRevision.kt": "cee7ade086cbfa12182756c09201989b2992096f8495595f0be5ba8e63bc8b75",
+    "engine-core/src/test/kotlin/com/programmesport/programme/CompositeTargetRevisionTest.kt": "b64ed7be91eb883971267f465b2e3ae6b68d388727f21bb665b2e894d6614722"
+  },
+  "sourceWorkspaceEqualsTestedCopy": true,
+  "runtime": "Java21 host JVM target17; exact command/classpath in compile-and-test.sh",
+  "reusedBaselines": [
+    "/tmp/v11-moteur-validation-20261113-04",
+    "/tmp/v11-moteur-validation-20261113-05",
+    "/tmp/v11-domain-tomorrow-validation-20261113-01",
+    "/tmp/v11-progression-perf-validation-20261113-01"
+  ],
+  "constraints": [
+    "No Git/Gradle/Android/CI invoked",
+    "No new serialized types/schema",
+    "No storage or orchestration files changed",
+    "Preparation and replay only, no adoption or automatic session modification"
+  ],
+  "preserved": [
+    "Goal identity and original held document remain source facts",
+    "All other sheet goals exact equality, including realism",
+    "Selected start/peak/exercise/label/unit/window preserved; only chosen target changes",
+    "Deadline/weeks and literal surrounding text preserved",
+    "Explicit protocol choices and conditions retained and resolved through current facts",
+    "Full current journal payloads + pack + source goal head + zone checked at replay",
+    "Expired or modified review rejected; unknown measure and absent target refused"
+  ]
+}

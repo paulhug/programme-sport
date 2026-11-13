@@ -1,0 +1,10 @@
+{
+  "experience-2027/src/main/kotlin/com/programmesport/experience/training/SetCorrection.kt": "7730737211e4d21fa631a6ea339563f223e89f522ab27c805eaf7ff88b1cb937",
+  "experience-2027/src/main/kotlin/com/programmesport/experience/training/SetDraft.kt": "c5df47421bab117530f222536aaf41b7055e3bc7ed10055eb10d7a5335f0171d",
+  "experience-2027/src/main/kotlin/com/programmesport/experience/training/TrainingSession.kt": "159d1e6831a7aadf04fe4893dccf2181231491c28b8a15c6c32007829f2edb4b",
+  "experience-2027/src/test/kotlin/com/programmesport/experience/training/SetCorrectionTest.kt": "04d89feb5e1b0a3564b24d5ca4eaf49eb34e2b48fd14297d1e278e598bfb0d63",
+  "app-ui/src/main/kotlin/com/programmesport/adaptive/TrainingPages2027.kt": "a46b5d62c20b818f9c0f249523809d8d95d795e2efca7e317708119e1fb382ff",
+  "app-ui/src/main/kotlin/com/programmesport/adaptive/Training2027Host.kt": "a881ebf10b82fce38575621c8d0d1f35f9e4ca39c849dbfde31d8dabdf1e6b6e",
+  "app-ui/src/main/kotlin/com/programmesport/adaptive/Training2027.kt": "5379dda3ae63ea24a6180cf547629edeeba3592efd83d73274eb10a777b254d0",
+  "app-ui/src/test/kotlin/com/programmesport/adaptive/FinishedCorrectionJourneyTest.kt": "7fa1bb2efaa1c3d7ec04aa12bdff3c5d63b75fe7ec25723491386c04b8481b69"
+}

@@ -1,0 +1,7 @@
+#!/bin/bash
+set -euo pipefail
+HERE=/tmp/v11-canonical-week-validation-20261113-04/green
+CP="$HERE/out/main:$HERE/out/test:/tmp/v11-goal-revision-validation-20261113-04/green/out/main:/tmp/v11-composite-dose-validation-20261113-01/green/out/main:/tmp/v11-composite-dose-validation-20261113-01/green/out/test:$(cat /tmp/v11-session-ambition-validation-20261113-04/classpath.txt)"
+printf '%s' "$CP" > "$HERE/classpath.txt"
+cd /tmp/v11-moteur-validation-20261113-04/engine-core
+/workspace/sport-toolchain/java21/bin/java -Xmx1g -cp "$CP" org.junit.runner.JUnitCore $(cat "$HERE/targeted-classes.txt") > "$HERE/regression-junit.log" 2>&1

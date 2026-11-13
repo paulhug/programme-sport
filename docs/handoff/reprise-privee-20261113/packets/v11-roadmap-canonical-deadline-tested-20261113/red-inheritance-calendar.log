@@ -1,0 +1,39 @@
+JUnit version 4.13.2
+.E.E.E.E.E
+Time: 0.404
+There were 5 failures:
+1) removingTheInheritedDateDoesNotReviveSixRawDeadlinesOrTheirPhrase(com.programmesport.RoadmapCanonicalDeadlineJourneyTest)
+java.lang.AssertionError: Retrait explicite du programme : aucune échéance RAW n’est réactivée. expected null, but was:<1799989200000>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotNull(Assert.java:756)
+	at org.junit.Assert.assertNull(Assert.java:738)
+	at com.programmesport.RoadmapCanonicalDeadlineJourneyTest.removingTheInheritedDateDoesNotReviveSixRawDeadlinesOrTheirPhrase(RoadmapCanonicalDeadlineJourneyTest.kt:46)
+2) aPastDeadlineKeepsRealAchievementButCannotClaimAdvanceAfterCorrectionOrRetraction(com.programmesport.RoadmapCanonicalDeadlineJourneyTest)
+java.lang.AssertionError: Réussite datée conservée, mais l’échéance passée doit être relue.
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at org.junit.Assert.assertFalse(Assert.java:65)
+	at com.programmesport.RoadmapCanonicalDeadlineJourneyTest.aPastDeadlineKeepsRealAchievementButCannotClaimAdvanceAfterCorrectionOrRetraction(RoadmapCanonicalDeadlineJourneyTest.kt:72)
+3) eventDayUsesTheDeclaredCivilZoneAcrossTheSpringGapWithoutInventingTimeLeft(com.programmesport.RoadmapCanonicalDeadlineJourneyTest)
+java.lang.AssertionError: L’échéance initiale est dépassée. Une révision de la date ou du jalon est recommandée.
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at com.programmesport.RoadmapCanonicalDeadlineJourneyTest.eventDayUsesTheDeclaredCivilZoneAcrossTheSpringGapWithoutInventingTimeLeft(RoadmapCanonicalDeadlineJourneyTest.kt:84)
+4) anExplicitIndividualDateSurvivesRemovalOfTheProgramDefault(com.programmesport.RoadmapCanonicalDeadlineJourneyTest)
+java.lang.AssertionError: expected:<1773028800000> but was:<1772859600000>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:120)
+	at org.junit.Assert.assertEquals(Assert.java:146)
+	at com.programmesport.RoadmapCanonicalDeadlineJourneyTest.anExplicitIndividualDateSurvivesRemovalOfTheProgramDefault(RoadmapCanonicalDeadlineJourneyTest.kt:92)
+5) eachChildForecastUsesTheInheritedExpiredCalendarRatherThanItsRawFutureDate(com.programmesport.RoadmapCanonicalDeadlineJourneyTest)
+java.lang.AssertionError: expected:<INSUFFISANTE> but was:<DONNEES_INSUFFISANTES>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:120)
+	at org.junit.Assert.assertEquals(Assert.java:146)
+	at com.programmesport.RoadmapCanonicalDeadlineJourneyTest.eachChildForecastUsesTheInheritedExpiredCalendarRatherThanItsRawFutureDate(RoadmapCanonicalDeadlineJourneyTest.kt:63)
+
+FAILURES!!!
+Tests run: 5,  Failures: 5
+

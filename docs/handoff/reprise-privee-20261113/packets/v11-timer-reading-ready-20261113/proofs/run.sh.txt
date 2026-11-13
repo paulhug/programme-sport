@@ -1,0 +1,11 @@
+#!/bin/bash
+set -euo pipefail
+HERE=/tmp/v11-timer-reading-validation-20261113
+ROOT="$HERE/source"
+LIB=/tmp/v11-jvm-20261113-a/tools/local-jvm-harness/libs
+JAVA=/workspace/sport-toolchain/java21/bin/java
+COMPILER="$LIB/kotlin-compiler-embeddable-2.4.20.jar:$LIB/kotlin-stdlib-2.4.20.jar:$LIB/kotlin-script-runtime-2.4.20.jar:$LIB/kotlin-reflect-2.4.20.jar:$LIB/annotations-26.0.2.jar:$LIB/kotlinx-coroutines-core-jvm-1.10.2.jar"
+CP="/tmp/v11-band-declaration-validation-20261113/out/core-main:$(cat "$HERE/classpath.txt")"
+$JAVA -Xmx1g -cp "$COMPILER" org.jetbrains.kotlin.cli.jvm.K2JVMCompiler -no-stdlib -Werror -jvm-target 17 -cp "$CP" -d "$HERE/out/main" "$ROOT/experience-2027/src/main/kotlin/com/programmesport/experience/training/SessionTimerPresentation.kt" "$ROOT/experience-2027/src/main/kotlin/com/programmesport/experience/training/SessionGuidanceAdmission.kt" "$ROOT/experience-2027/src/main/kotlin/com/programmesport/experience/training/SessionTimerObservation.kt"
+$JAVA -Xmx1g -cp "$COMPILER" org.jetbrains.kotlin.cli.jvm.K2JVMCompiler -no-stdlib -Werror -jvm-target 17 -cp "$HERE/out/main:$CP" -d "$HERE/out/test" "$ROOT/experience-2027/src/test/kotlin/com/programmesport/experience/training/SessionTimerPresentationTest.kt" "$ROOT/experience-2027/src/test/kotlin/com/programmesport/experience/training/SessionGuidanceAdmissionTest.kt" "$ROOT/experience-2027/src/test/kotlin/com/programmesport/experience/training/SessionGuidanceFreshCounterTest.kt" "$ROOT/experience-2027/src/test/kotlin/com/programmesport/experience/training/SessionTimerObservationTest.kt"
+$JAVA -cp "$HERE/out/main:$HERE/out/test:$CP" org.junit.runner.JUnitCore com.programmesport.experience.training.SessionTimerPresentationTest com.programmesport.experience.training.SessionGuidanceAdmissionTest com.programmesport.experience.training.SessionGuidanceFreshCounterTest com.programmesport.experience.training.SessionTimerObservationTest

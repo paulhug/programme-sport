@@ -1,0 +1,26 @@
+{
+  "files": [
+    "outdoor-follow/src/main/kotlin/com/programmesport/nav/LiveGuidance.kt",
+    "outdoor-follow/src/main/kotlin/com/programmesport/nav/GuidanceMotion.kt",
+    "outdoor-follow/src/test/kotlin/com/programmesport/nav/LiveGuidanceTemporalEvidenceTest.kt"
+  ],
+  "newTests": 8,
+  "red": {
+    "tests": 8,
+    "failures": 6
+  },
+  "green": {
+    "tests": 60,
+    "failures": 0,
+    "seconds": 0.867
+  },
+  "scope": "Pure JVM targeted outdoor-follow only, Java21/Kotlin2.4.20, no Gradle/Android/CI/device/GPU. Includes ambiguity52, dense20k zero-source-read snapshot regression, loops/offroute/stop/gaps/motion/cues. Existing compiled domain-model and engine-core dependencies of previously qualified JVM harness; exact map-v2/outdoor-follow source snapshots stored in validation directory.",
+  "validationDirectory": "/tmp/v11-outdoor-temporal-validation-20261113",
+  "effects": [
+    "Fresh invalid coordinates or invalid/poor accuracy break the motion anchor, preserving last accepted counters and recovered-unmeasured progress. Negative accuracy refused.",
+    "Stale spatial refusals preserve current acquisition. Duplicate/out-of-order ledger timestamps do not change its bucket, clock or reading.",
+    "Missing/nonfinite/negative route projection breaks continuity without substituting zero."
+  ],
+  "geometryAndAmbiguityHelpersUnchanged": true,
+  "runtimeServiceRendererModified": false
+}

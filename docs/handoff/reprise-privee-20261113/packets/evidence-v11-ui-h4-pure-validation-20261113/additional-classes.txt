@@ -1,0 +1,9 @@
+com.programmesport.AssistantReplyGuardTest
+com.programmesport.ContinuationRoutingTest
+com.programmesport.programme.ProgramSheetAiTest
+com.programmesport.PlannedSessionFollowUpTest
+com.programmesport.CanonicalWeekInheritanceJourneyTest
+com.programmesport.LoadedWalkWeeklyCapReceptionTest
+com.programmesport.WeeklyCapabilityTest
+com.programmesport.WeeklyBudgetsHostTest
+com.programmesport.PlannedActivityRelocationTest

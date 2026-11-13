@@ -1,0 +1,394 @@
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/MapLibreRouteRenderer.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/MapLibreRouteRenderer.kt
+@@ -984,11 +984,12 @@
+         // Callback admission belongs to the view/request, not foreground visibility. The
+         // completed Style waits in RAM while paused; only its active owner publishes it below.
+         installMapStyleAppearance<Style>(motion,
+-            install={initial,ready -> current.setStyle(Style.Builder().fromJson(json).withTransition(initial)) {ready(it)}},
++            install={initial,ready -> current.setStyle(Style.Builder().fromJson(json).withTransition(initial)) {
++                if(lifetime.alive && styleEpoch.current(epoch) && styleSession.receive(request,it))ready(it)
++            }},
+             isCurrent={lifetime.alive && styleEpoch.current(epoch)},
+             setTransition={style,details ->
+                 style.setTransition(details)
+-                styleSession.receive(request,style)
+             },onReady={positionProbe?.renderer?.ready(epoch)})
+     }
+     val styleRevision=styleSession.revision
+@@ -1000,9 +1001,10 @@
+         loaded=styleSession.admits(actual,expected)
+         if (loaded) perspectiveCamera.styleReady(actual)
+     }
++    val actualStyle=map?.style
++    val admittedStyle = loaded && styleRequestKey != null && resources.sdkEpoch.value == styleSdkEpoch &&
++        actualStyle?.let {styleSession.admits(it,styleRequestKey)} == true
+     SideEffect {
+-        val admittedStyle = loaded && styleRequestKey != null && resources.sdkEpoch.value == styleSdkEpoch &&
+-            map?.style?.let { styleSession.admits(it, styleRequestKey) } == true
+         perspectiveControl?.bind(lifetime,
+             map != null && lifetime.acceptsCallbacks(owner.lifecycle.currentState) && !cameraGesturing,
+             perspective3D, admittedStyle && volumesStyle === map?.style && volumesConfigured, perspectiveCamera.pending, admittedStyle) {
+@@ -1012,9 +1014,9 @@
+     // Transparent pixels still carry an icon collision box; opacity zero could skip placement.
+     // This image belongs to the admitted style and is never painted over the position marker.
+     var clearanceStyle by remember(lifetime) {mutableStateOf<Style?>(null)}
+-    LaunchedEffect(map,loaded,cameraActive,foregroundGeneration) {
+-        val style = map?.style.takeIf {loaded && cameraActive && lifetime.acceptsCallbacks(owner.lifecycle.currentState)} ?: return@LaunchedEffect
+-        if(clearanceStyle===style)return@LaunchedEffect
++    NativeMapStyleEffect(actualStyle,admittedStyle,foreground,Unit,
++        allowed={lifetime.acceptsCallbacks(owner.lifecycle.currentState)},currentStyle={map?.style}) { style ->
++        if(clearanceStyle===style)return@NativeMapStyleEffect
+         withMapLabelImages { images ->
+             val image = withContext(Dispatchers.Default) {
+                 mapLabelClearanceImage().also { images.add(it) }
+@@ -1034,7 +1036,7 @@
+     }
+     val routeEncoder = remember(lifetime) { NativeMapRouteEncoder() }
+     val routePublication = remember(lifetime) { NativeMapSourcePublication() }
+-    NativeMapSourceDelivery(map?.style,loaded,foreground,routeData,
++    NativeMapSourceDelivery(actualStyle,admittedStyle,foreground,routeData,
+         allowed={lifetime.acceptsCallbacks(owner.lifecycle.currentState)},currentStyle={map?.style},
+         prepare={data ->
+             val worker=currentCoroutineContext()
+@@ -1046,8 +1048,9 @@
+     // would flash the map and rebuild route/label layers needlessly.
+     val labelImages = remember(lifetime) {NativeMapLabelImages()}
+     val labelPublication = remember(lifetime) {NativeMapSourcePublication()}
+-    LaunchedEffect(map,loaded,local,offlineView,route?.waypoints,density,regionalLabels,regionalTypedLabels,regionalMode,darkBasemap,cameraActive,foregroundGeneration) {
+-        val style = map?.style.takeIf {loaded && cameraActive && lifetime.acceptsCallbacks(owner.lifecycle.currentState)} ?: return@LaunchedEffect
++    NativeMapStyleEffect(actualStyle,admittedStyle,foreground,
++        listOf(local,offlineView,route?.waypoints,density,regionalLabels,regionalTypedLabels,regionalMode,darkBasemap),
++        allowed={lifetime.acceptsCallbacks(owner.lifecycle.currentState)},currentStyle={map?.style}) { style ->
+         val previousLabels=labelImages.snapshot(style)
+         // Large offline GeoJSON and label bitmaps are CPU work. Keep only MapLibre mutations
+         // on the UI thread; cancellation/style identity prevents a late viewport publication.
+@@ -1089,9 +1092,10 @@
+     }
+     LaunchedEffect(map, externalChrome) { map?.uiSettings?.isCompassEnabled = !externalChrome }
+     // Change layout in place. Only newly visible tiles use the existing resource/consent gate; no style/source is reinstalled.
+-    LaunchedEffect(map,loaded,perspective3D,cameraActive,foregroundGeneration,styleRevision) {
+-        val style = map?.style.takeIf {loaded && cameraActive && lifetime.acceptsCallbacks(owner.lifecycle.currentState)}
+-        val volumeLayers = style?.let { s -> NativeMapBuildings.layerIds.mapNotNull { s.getLayer(it) } }.orEmpty()
++    NativeMapStyleEffect(actualStyle,admittedStyle,foreground,perspective3D,
++        allowed={lifetime.acceptsCallbacks(owner.lifecycle.currentState)},currentStyle={map?.style}) { style ->
++        val volumeLayers = NativeMapBuildings.layerIds.mapNotNull {style.getLayer(it)}
++            .filterIsInstance<org.maplibre.android.style.layers.FillExtrusionLayer>()
+         volumesConfigured = volumeLayers.isNotEmpty()
+         try {
+             volumeLayers.forEach { it.setProperties(org.maplibre.android.style.layers.PropertyFactory.visibility(
+@@ -1120,7 +1124,8 @@
+         admitted={foreground.active && lifetime.acceptsCallbacks(owner.lifecycle.currentState)},
+         perspectiveRevision=perspectiveCamera.revision, styleGeneration=styleRevision,
+         onTargetReached={perspectiveCamera.idle(it)}, onInterrupted={perspectiveCamera.interrupted(it)})
+-    LaunchedEffect(map,loaded,searchPlacePoint,searchPlaceLabelFr,cameraActive,foregroundGeneration) {
++    NativeMapStyleEffect(actualStyle,admittedStyle,foreground,searchPlacePoint to searchPlaceLabelFr,
++        allowed={lifetime.acceptsCallbacks(owner.lifecycle.currentState)},currentStyle={map?.style}) { _ ->
+         val current = map
+         searchMarker?.let { current?.removeMarker(it) }
+         searchMarker = null
+@@ -1129,14 +1134,15 @@
+                 .position(LatLng(searchPlacePoint.lat, searchPlacePoint.lon)).title(searchPlaceLabelFr))
+         }
+     }
+-    LaunchedEffect(map,loaded,inspected,pointDraft,cameraActive,foregroundGeneration) {
+-        if (cameraActive && lifetime.acceptsCallbacks(owner.lifecycle.currentState) && loaded) map?.style?.getSourceAs<GeoJsonSource>("inspection")?.setGeoJson(mapPointsJson(listOfNotNull(pointDraft ?: inspected)))
++    NativeMapStyleEffect(actualStyle,admittedStyle,foreground,inspected to pointDraft,
++        allowed={lifetime.acceptsCallbacks(owner.lifecycle.currentState)},currentStyle={map?.style}) { style ->
++        style.getSourceAs<GeoJsonSource>("inspection")?.setGeoJson(mapPointsJson(listOfNotNull(pointDraft ?: inspected)))
+     }
+     // Same complete recorded geometry as Canvas. Separate keys avoid re-encoding 20k vertices
+     // when only isolated anchors change; a style change reuses the view-local encoded geometry.
+     val measuredEncoder = remember(lifetime) {NativeMapMeasuredEncoder()}
+     val measuredPublication = remember(lifetime) {NativeMapSourcePublication()}
+-    NativeMapSourceDelivery(map?.style,loaded,foreground,measured,
++    NativeMapSourceDelivery(actualStyle,admittedStyle,foreground,measured,
+         allowed={lifetime.acceptsCallbacks(owner.lifecycle.currentState)},currentStyle={map?.style},
+         prepare={segments ->
+             val worker=currentCoroutineContext()
+@@ -1144,7 +1150,7 @@
+         },publish={style,prepared ->
+             measuredPublication.publish(style,prepared) {id,json -> style.getSourceAs<GeoJsonSource>(id)?.setGeoJson(json)}
+         })
+-    NativeMapSourceDelivery(map?.style,loaded,foreground,measuredAnchors,
++    NativeMapSourceDelivery(actualStyle,admittedStyle,foreground,measuredAnchors,
+         allowed={lifetime.acceptsCallbacks(owner.lifecycle.currentState)},currentStyle={map?.style},
+         prepare={anchors ->
+             val worker=currentCoroutineContext()
+@@ -1156,7 +1162,7 @@
+     // still belongs to the live owner, but does not reallocate 65 accuracy vertices or write JNI.
+     val positionGeometry = liveFix?.takeIf {it.valid()}?.let {it.point to it.accuracyM}
+     val livePublication = remember(lifetime) {NativeMapSourcePublication()}
+-    NativeMapSourceDelivery(map?.style,loaded,foreground,positionGeometry,
++    NativeMapSourceDelivery(actualStyle,admittedStyle,foreground,positionGeometry,
+         allowed={lifetime.acceptsCallbacks(owner.lifecycle.currentState)},currentStyle={map?.style},
+         prepare={geometry ->
+             // Geometry comes from an admitted real fix; the captured fix supplies its exact accuracy disk.
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/NativeMapSourceDelivery.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/NativeMapSourceDelivery.kt
+@@ -13,9 +13,7 @@
+     val permit=rememberUpdatedState(allowed)
+     val current=rememberUpdatedState(currentStyle)
+     val delivery=rememberUpdatedState(publish)
+-    LaunchedEffect(foreground,style,admitted,foreground.active,foreground.generation,input) {
+-        if(!admitted || !foreground.active || !permit.value())return@LaunchedEffect
+-        val expected=style ?: return@LaunchedEffect
++    NativeMapStyleEffect(style,admitted,foreground,input,allowed,currentStyle) { expected ->
+         val prepared=withContext(Dispatchers.Default) {prepare(input)}
+         withContext(Dispatchers.Main.immediate) {
+             ensureActive()
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/NativeMapStyleSession.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/NativeMapStyleSession.kt
+@@ -17,8 +17,9 @@
+         if (retired || ticket?.key == key) return null
+         return Ticket(key).also {ticket=it;received=null;revision++}
+     }
++    /** A request has one completion. Duplicate callbacks must not replay camera/style publications. */
+     fun receive(request: Ticket, style: T): Boolean {
+-        if(retired || ticket !== request)return false
++        if(retired || ticket !== request || received != null)return false
+         received=style;revision++
+         return true
+     }
+--- /dev/null
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/NativeMapStyleEffect.kt
+@@ -0,0 +1,25 @@
++package com.programmesport.adaptive
++
++import androidx.compose.runtime.*
++import kotlinx.coroutines.CoroutineScope
++
++/** SDK ownership is referential even for ports whose styles have structural equality. */
++internal class NativeMapIdentityKey(private val owner: Any?) {
++    override fun equals(other: Any?): Boolean = other is NativeMapIdentityKey && owner === other.owner
++    override fun hashCode(): Int = System.identityHashCode(owner)
++}
++
++/** Reinstall style-local content even if a cached style completed between two Compose frames. */
++@Composable
++internal fun <S:Any,D> NativeMapStyleEffect(
++    style:S?, admitted:Boolean, foreground:NativeMapForeground, input:D,
++    allowed:()->Boolean, currentStyle:()->S?, effect:suspend CoroutineScope.(S)->Unit,
++) {
++    val permit=rememberUpdatedState(allowed)
++    val current=rememberUpdatedState(currentStyle)
++    val action=rememberUpdatedState(effect)
++    LaunchedEffect(foreground,NativeMapIdentityKey(style),admitted,foreground.active,foreground.generation,input) {
++        val expected=style ?: return@LaunchedEffect
++        if(admitted && foreground.active && permit.value() && current.value() === expected)action.value(this,expected)
++    }
++}
+--- a/app-ui/src/test/kotlin/com/programmesport/adaptive/NativeMapStyleSessionTest.kt
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/NativeMapStyleSessionTest.kt
+@@ -35,4 +35,34 @@
+         assertTrue(neighbour.receive(neighbourTicket,neighbourStyle))
+         assertTrue(neighbour.admits(neighbourStyle))
+     }
++    @Test fun duplicateCompletionCannotReplayCameraOrReplaceTheAdmittedStyle() {
++        val session=NativeMapStyleSession<Any>()
++        val ticket=session.begin("offline-cached")!!
++        val original=Any()
++        assertTrue(session.receive(ticket,original))
++        val revision=session.revision
++        assertFalse(session.receive(ticket,original))
++        assertEquals(revision,session.revision)
++        val later=Any()
++        assertFalse(session.receive(ticket,later))
++        assertEquals(revision,session.revision)
++        assertTrue(session.admits(original))
++        assertFalse(session.admits(later))
++        val retry=session.begin("offline-cached:retry")!!
++        assertTrue(session.receive(retry,later))
++        assertFalse(session.admits(original))
++        assertTrue(session.admits(later))
++    }
++
++    @Test fun equalStyleValuesStillHaveDifferentNativeOwners() {
++        data class Port(val palette:String)
++        val first=Port("IGN-day");val replacement=Port("IGN-day")
++        assertEquals(first,replacement)
++        assertNotEquals(NativeMapIdentityKey(first),NativeMapIdentityKey(replacement))
++        assertEquals(NativeMapIdentityKey(first),NativeMapIdentityKey(first))
++        val a=NativeMapStyleSession<Port>();val b=NativeMapStyleSession<Port>()
++        assertTrue(a.receive(a.begin("identical-request")!!,first))
++        assertTrue(b.receive(b.begin("identical-request")!!,replacement))
++        assertFalse(a.admits(replacement));assertFalse(b.admits(first))
++    }
+ }
+--- /dev/null
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/NativeMapCachedStyleJourneyTest.kt
+@@ -0,0 +1,144 @@
++package com.programmesport.adaptive
++
++import androidx.compose.runtime.*
++import androidx.compose.ui.test.junit4.createComposeRule
++import androidx.lifecycle.*
++import com.programmesport.GeoPoint
++import kotlinx.coroutines.*
++import org.junit.Assert.*
++import org.junit.Rule
++import org.junit.Test
++import org.junit.runner.RunWith
++import org.maplibre.android.camera.CameraPosition
++import org.maplibre.android.geometry.LatLng
++import org.maplibre.android.maps.SdkCameraHarness
++import org.robolectric.RobolectricTestRunner
++import org.robolectric.annotation.Config
++import java.util.IdentityHashMap
++import java.util.concurrent.atomic.AtomicBoolean
++
++/** Actual production style/source effects and SDK camera; style writes replace JNI, no GPU verdict. */
++@RunWith(RobolectricTestRunner::class)
++@Config(sdk=[34],application=TestSportApplication::class)
++class NativeMapCachedStyleJourneyTest {
++    @get:Rule val compose=createComposeRule()
++    private data class StylePort(val styleJson:String)
++    private class Host:LifecycleOwner {
++        val registry=LifecycleRegistry.createUnsafe(this)
++        override val lifecycle:Lifecycle get()=registry
++        val foreground=NativeMapForeground(Lifecycle.State.RESUMED)
++        val session=NativeMapStyleSession<StylePort>()
++        var style by mutableStateOf(StylePort("OSM-day"),referentialEqualityPolicy())
++        var loaded by mutableStateOf(true)
++        val contents=java.util.Collections.synchronizedMap(IdentityHashMap<StylePort,Map<String,String>>())
++        val decorations=java.util.Collections.synchronizedMap(IdentityHashMap<StylePort,Int>())
++        val publication=NativeMapSourcePublication()
++        val holding=AtomicBoolean(false)
++        val entered=CompletableDeferred<Unit>()
++        val release=CompletableDeferred<Unit>()
++        private val observer=LifecycleEventObserver {_,event ->foreground.event(event,registry.currentState)}
++        init {
++            registry.currentState=Lifecycle.State.RESUMED
++            registry.addObserver(observer)
++            session.receive(session.begin("initial")!!,style)
++        }
++        fun replace(key:String,json:String=style.styleJson) {
++            loaded=false
++            val ticket=session.begin(key)!!
++            style=StylePort(json)
++            assertTrue(session.receive(ticket,style))
++            loaded=true // cached completion before Compose renders the false value
++        }
++        fun pause() {registry.currentState=Lifecycle.State.CREATED}
++        fun resume() {registry.currentState=Lifecycle.State.RESUMED}
++        fun retire() {session.retire();foreground.retire();registry.removeObserver(observer)}
++    }
++    private val chosen=GeoPoint(48.8566,2.3522)
++    private val documents=mapOf("inspection" to mapPointsJson(listOf(chosen)),
++        "route" to mapPointsJson(listOf(GeoPoint(48.85,2.34),chosen,GeoPoint(48.86,2.36))))
++    @Composable private fun Contents(host:Host) {
++        val revision=host.session.revision
++        val admitted=host.loaded && revision>=0 && host.session.admits(host.style)
++        NativeMapStyleEffect(host.style,admitted,host.foreground,chosen,
++            allowed={host.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)},currentStyle={host.style}) {style ->
++            host.decorations[style]=(host.decorations[style] ?: 0)+1
++        }
++        NativeMapSourceDelivery(host.style,admitted,host.foreground,documents,
++            allowed={host.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)},currentStyle={host.style},
++            prepare={input ->
++                if(host.holding.compareAndSet(true,false)) {
++                    host.entered.complete(Unit)
++                    withContext(NonCancellable){host.release.await()}
++                }
++                input
++            },publish={style,json ->
++                host.publication.publish(style,json) {id,value ->host.contents[style]=host.contents[style].orEmpty()+(id to value)}
++            })
++    }
++
++    @Test fun instantEquivalentStyleRepopulatesChosenPointAndLabelsWithoutMovingTheActualSdkCamera() {
++        val host=Host()
++        lateinit var sdk:SdkCameraHarness
++        compose.runOnIdle {sdk=SdkCameraHarness(CameraPosition.Builder().target(LatLng(chosen.lat,chosen.lon))
++            .zoom(15.0).bearing(31.0).tilt(50.0).build())}
++        val presentation=NativeMapCameraPresentation().apply {frame(true,true)}
++        compose.setContent {
++            Contents(host)
++            MapLibreCameraUpdates(sdk.map,chosen,15.0,false,0L,MapContentInset(),presentation,
++                requestedTilt=50.0,styleGeneration=host.session.revision)
++        }
++        compose.waitUntil(5_000){host.contents[host.style]==documents}
++        val first=host.style
++        compose.runOnIdle {host.replace("retry-offline")}
++        compose.waitUntil(5_000){host.contents[host.style]==documents}
++        compose.runOnIdle {
++            assertEquals(first,host.style);assertNotSame(first,host.style)
++            assertEquals(1,host.decorations[host.style])
++            assertEquals(documents,host.contents[first])
++            assertEquals(chosen.lat,sdk.actual.target!!.latitude,0.0)
++            assertEquals(chosen.lon,sdk.actual.target!!.longitude,0.0)
++            assertEquals(15.0,sdk.actual.zoom,0.0);assertEquals(31.0,sdk.actual.bearing,0.0)
++            assertEquals(50.0,sdk.actual.tilt,0.0);assertEquals(0,sdk.nativeCommands)
++        }
++    }
++
++    @Test fun styleReceivedWhilePausedPublishesExactlyLatestContentOnResume() {
++        val host=Host()
++        compose.setContent {Contents(host)}
++        compose.waitUntil(5_000){host.contents[host.style]==documents}
++        lateinit var hidden:StylePort
++        compose.runOnIdle {host.pause();host.replace("IGN-cached","IGN-night");hidden=host.style}
++        compose.waitForIdle()
++        compose.runOnIdle {assertNull(host.contents[hidden]);assertNull(host.decorations[hidden]);host.resume()}
++        compose.waitUntil(5_000){host.contents[hidden]==documents}
++        compose.runOnIdle {assertEquals(1,host.decorations[hidden]);assertTrue(host.session.admits(hidden))}
++    }
++
++    @Test fun canceledOldPreparationCannotWriteIntoEquivalentReplacementStyle() {
++        val host=Host().apply {holding.set(true)}
++        compose.setContent {Contents(host)}
++        compose.waitUntil(5_000){host.entered.isCompleted}
++        val old=host.style
++        compose.runOnIdle {host.replace("cached-replacement")}
++        compose.waitUntil(5_000){host.contents[host.style]==documents}
++        compose.runOnIdle {host.release.complete(Unit)}
++        compose.waitForIdle()
++        compose.runOnIdle {assertNull(host.contents[old]);assertEquals(documents,host.contents[host.style])}
++    }
++
++    @Test fun retiredHostCannotPublishIntoAnIdenticalNewHostsStyle() {
++        val first=Host().apply {holding.set(true)}
++        var visible by mutableStateOf(first)
++        compose.setContent {Contents(visible)}
++        compose.waitUntil(5_000){first.entered.isCompleted}
++        val next=Host()
++        compose.runOnIdle {first.retire();visible=next}
++        compose.waitUntil(5_000){next.contents[next.style]==documents}
++        compose.runOnIdle {first.release.complete(Unit)}
++        compose.waitForIdle()
++        compose.runOnIdle {
++            assertNull(first.contents[first.style]);assertEquals(documents,next.contents[next.style])
++            assertEquals(1,next.decorations[next.style]);assertEquals(first.style,next.style)
++        }
++    }
++}
+--- a/app-ui/src/test/kotlin/com/programmesport/adaptive/NativeMapResumeSourceJourneyTest.kt
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/NativeMapResumeSourceJourneyTest.kt
+@@ -31,12 +31,12 @@
+         val registry=LifecycleRegistry.createUnsafe(this)
+         override val lifecycle:Lifecycle get()=registry
+     }
+-    private class Host(val sdk:SdkCameraHarness) {
++    private class Host(val sdk:SdkCameraHarness,initialStyle:Any=Any()) {
+         val activity=ActivityOwner().apply {registry.currentState=Lifecycle.State.RESUMED}
+         val life=NativeMapLifecycle().apply {bind({},{},{},{},{},{})}
+         val foreground=NativeMapForeground(activity.lifecycle.currentState)
+         val styles=NativeMapStyleSession<Any>()
+-        var style by mutableStateOf<Any>(Any())
++        var style by mutableStateOf(initialStyle)
+         val encoder=NativeMapRouteEncoder()
+         val trace=NativeMapMeasuredEncoder()
+         val publication=NativeMapSourcePublication()
+@@ -163,11 +163,9 @@
+             assertEquals(writes,original.writes)
+             assertEquals(1,original.installs)
+             original.retire()
+-            host=Host(sdk).also {next ->
+-                // Deliberately reuse the same external cache identity and all visible keys.
++            // The first and only completion of this new view deliberately shares the cache identity.
++            host=Host(sdk,original.style).also {next ->
+                 // Only foreground-owner identity distinguishes this host from the retired one.
+-                next.style=original.style
+-                next.styles.receive(next.lastTicket!!,next.style)
+                 next.pause();next.resume()
+             }
+         }

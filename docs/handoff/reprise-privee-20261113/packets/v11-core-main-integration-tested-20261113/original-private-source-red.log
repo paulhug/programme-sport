@@ -1,0 +1,14 @@
+JUnit version 4.13.2
+.E....
+Time: 1.032
+There was 1 failure:
+1) beforeAndAfterUseTheirActualCurrentProofsAndNeverDeclassifyAnOldHealthSource(com.programmesport.programme.ManualSessionContributionPrivacyTest)
+java.lang.AssertionError
+	at org.junit.Assert.fail(Assert.java:87)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at org.junit.Assert.assertTrue(Assert.java:53)
+	at com.programmesport.programme.ManualSessionContributionPrivacyTest.beforeAndAfterUseTheirActualCurrentProofsAndNeverDeclassifyAnOldHealthSource(ManualSessionContributionPrivacyTest.kt:108)
+
+FAILURES!!!
+Tests run: 5,  Failures: 1
+

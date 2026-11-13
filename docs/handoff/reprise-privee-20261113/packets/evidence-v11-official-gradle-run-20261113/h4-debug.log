@@ -1,0 +1,426 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.6.0/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+> Configure project :app-ui
+Unable to initialize metrics, ensure /home/agent/.android is writable, details: /home/agent/.android/analytics.settings (No such file or directory)
+
+> Task :anatomy-v2:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :domain-model:checkKotlinGradlePluginConfigurationErrors SKIPPED
+
+> Task :domain-model:compileKotlin
+w: file:///tmp/v11-official-h4-qualification-20261113/source/domain-model/src/main/kotlin/com/programmesport/AssistantMemory.kt:57:50 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/domain-model/src/main/kotlin/com/programmesport/AssistantMemory.kt:60:75 Unnecessary non-null assertion (!!) on a non-null receiver of type 'MatchResult'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/domain-model/src/main/kotlin/com/programmesport/healtharchive/HealthBrowseProjection.kt:65:14 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/domain-model/src/main/kotlin/com/programmesport/healtharchive/HealthBrowseProjection.kt:65:21 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/domain-model/src/main/kotlin/com/programmesport/healtharchive/HealthIntervalTotals.kt:71:68 Unnecessary non-null assertion (!!) on a non-null receiver of type 'HealthDashboardValue'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/domain-model/src/main/kotlin/com/programmesport/healtharchive/HealthSleepSummary.kt:43:31 Unnecessary non-null assertion (!!) on a non-null receiver of type 'JsonPrimitive'.
+
+> Task :domain-model:compileJava NO-SOURCE
+> Task :domain-model:processResources NO-SOURCE
+> Task :domain-model:classes UP-TO-DATE
+> Task :domain-model:jar
+> Task :anatomy-v2:compileKotlin
+> Task :anatomy-v2:compileJava NO-SOURCE
+> Task :anatomy-v2:processResources
+> Task :anatomy-v2:classes
+> Task :anatomy-v2:jar
+> Task :editorial-2027:checkKotlinGradlePluginConfigurationErrors SKIPPED
+
+> Task :editorial-2027:compileKotlin
+w: file:///tmp/v11-official-h4-qualification-20261113/source/editorial-2027/src/main/kotlin/com/programmesport/editorial/citation/CitationHistory.kt:57:47 This declaration needs opt-in. Its usage should be marked with '@kotlinx.serialization.ExperimentalSerializationApi' or '@OptIn(kotlinx.serialization.ExperimentalSerializationApi::class)'
+
+> Task :editorial-2027:compileJava NO-SOURCE
+> Task :editorial-2027:processResources
+> Task :editorial-2027:classes
+> Task :editorial-2027:jar
+> Task :engine-core:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :engine-core:compileKotlin
+w: file:///tmp/v11-official-h4-qualification-20261113/source/engine-core/src/main/kotlin/com/programmesport/BodyCompositionPersonalReader.kt:80:47 Unnecessary safe call on a non-null receiver of type 'CapacityEvidence'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/engine-core/src/main/kotlin/com/programmesport/CandidateCapacityReader.kt:179:25 Condition is always 'true'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/engine-core/src/main/kotlin/com/programmesport/CandidateCapacityReader.kt:182:50 Condition is always 'true'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/engine-core/src/main/kotlin/com/programmesport/CanonicalActivityProvenance.kt:45:58 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Entry'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/engine-core/src/main/kotlin/com/programmesport/CoachPeriodization.kt:105:40 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Long'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/engine-core/src/main/kotlin/com/programmesport/CoachPeriodization.kt:105:64 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Long'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/engine-core/src/main/kotlin/com/programmesport/GoalProgress.kt:137:67 Unnecessary safe call on a non-null receiver of type 'BenchmarkProtocol'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/engine-core/src/main/kotlin/com/programmesport/GoalProgress.kt:137:104 Unnecessary safe call on a non-null receiver of type 'BenchmarkProtocol'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/engine-core/src/main/kotlin/com/programmesport/GoalProgress.kt:138:69 Unnecessary safe call on a non-null receiver of type 'BenchmarkProtocol'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/engine-core/src/main/kotlin/com/programmesport/GoalProgress.kt:139:41 Unnecessary safe call on a non-null receiver of type 'BenchmarkProtocol'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/engine-core/src/main/kotlin/com/programmesport/Hrr60PersonalReader.kt:79:47 Unnecessary safe call on a non-null receiver of type 'CapacityEvidence'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/engine-core/src/main/kotlin/com/programmesport/HyroxPrograms.kt:253:48 Unnecessary safe call on a non-null receiver of type 'ExerciseExposure'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/engine-core/src/main/kotlin/com/programmesport/HyroxPrograms.kt:254:51 Unnecessary safe call on a non-null receiver of type 'ExerciseExposure'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/engine-core/src/main/kotlin/com/programmesport/HyroxPrograms.kt:342:31 Condition is always 'true'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/engine-core/src/main/kotlin/com/programmesport/HyroxPrograms.kt:344:41 Condition is always 'true'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/engine-core/src/main/kotlin/com/programmesport/LiveSuggestions.kt:252:54 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Load'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/engine-core/src/main/kotlin/com/programmesport/LoadedWalkPrograms.kt:84:67 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Long'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/engine-core/src/main/kotlin/com/programmesport/LoadedWalkPrograms.kt:99:45 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Long'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/engine-core/src/main/kotlin/com/programmesport/PaceQuestions.kt:105:54 Condition is always 'true'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/engine-core/src/main/kotlin/com/programmesport/RouteDuration.kt:94:104 Condition is always 'true'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/engine-core/src/main/kotlin/com/programmesport/RouteMath.kt:59:64 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Double'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/engine-core/src/main/kotlin/com/programmesport/RunningPrograms.kt:76:121 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Int'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/engine-core/src/main/kotlin/com/programmesport/RunningPrograms.kt:93:35 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Pair<Activity, Long>'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/engine-core/src/main/kotlin/com/programmesport/RunningPrograms.kt:101:44 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Pair<Activity, Long>'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/engine-core/src/main/kotlin/com/programmesport/RunningPrograms.kt:222:138 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Pair<Activity, Long>'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/engine-core/src/main/kotlin/com/programmesport/SelfCompute.kt:352:33 Condition is always 'true'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/engine-core/src/main/kotlin/com/programmesport/SelfCompute.kt:352:53 Condition is always 'true'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/engine-core/src/main/kotlin/com/programmesport/SessionOnDemand.kt:388:99 Unnecessary non-null assertion (!!) on a non-null receiver of type 'RunSessionsOnDemand.Kind'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/engine-core/src/main/kotlin/com/programmesport/SessionOnDemand.kt:805:17 Unnecessary safe call on a non-null receiver of type 'Plan'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/engine-core/src/main/kotlin/com/programmesport/SessionOnDemandConversation.kt:225:31 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionKind'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/engine-core/src/main/kotlin/com/programmesport/SessionReducer.kt:182:41 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Step'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/engine-core/src/main/kotlin/com/programmesport/SportPlanner.kt:705:94 Elvis operator (?:) always returns the left operand of non-nullable type 'Int'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/engine-core/src/main/kotlin/com/programmesport/SportPlanner.kt:747:90 Elvis operator (?:) always returns the left operand of non-nullable type 'Int'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/engine-core/src/main/kotlin/com/programmesport/chemin/c4/CheminProjector.kt:112:25 Unnecessary safe call on a non-null receiver of type 'PathMethod'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/engine-core/src/main/kotlin/com/programmesport/chemin/c5/D37PracticeRuntime.kt:22:81 Unnecessary safe call on a non-null receiver of type 'SourceRef'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/engine-core/src/main/kotlin/com/programmesport/chemin/c5/D37PracticeRuntime.kt:23:19 Unnecessary safe call on a non-null receiver of type 'SourceRef'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/engine-core/src/main/kotlin/com/programmesport/chemin/c5/D38LoadedMethods.kt:226:22 Unnecessary safe call on a non-null receiver of type 'Long'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/engine-core/src/main/kotlin/com/programmesport/chemin/c5/D41UltraMethods.kt:124:22 Unnecessary safe call on a non-null receiver of type 'Long'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/engine-core/src/main/kotlin/com/programmesport/chemin/c5/V11GeneralMethods.kt:339:51 Unnecessary safe call on a non-null receiver of type 'ExerciseExposure'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/engine-core/src/main/kotlin/com/programmesport/chemin/c6/AmbitionProtocols.kt:299:37 Condition is always 'false'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/engine-core/src/main/kotlin/com/programmesport/chemin/c6/AmbitionProtocols.kt:308:37 Condition is always 'false'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/engine-core/src/main/kotlin/com/programmesport/chemin/c6/AmbitionProtocols.kt:315:37 Condition is always 'false'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/engine-core/src/main/kotlin/com/programmesport/programme/CompositeTargetRevision.kt:15:23 Non-public primary constructor is exposed via the generated 'copy()' method of the 'data' class.
+
+The generated 'copy()' will change its visibility in future releases.
+
+To suppress the warning do one of the following:
+- Annotate the data class with the '@ConsistentCopyVisibility' annotation.
+- Use the '-Xconsistent-data-class-copy-visibility' compiler flag.
+- Annotate the data class with the '@ExposedCopyVisibility' annotation 
+  (Discouraged, but can be used to keep binary compatibility).
+
+To learn more, see the documentation of the '@ConsistentCopyVisibility' and '@ExposedCopyVisibility' annotations.
+
+This will become an error in language version 2.5. See https://youtrack.jetbrains.com/issue/KT-11914.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/engine-core/src/main/kotlin/com/programmesport/programme/ProgramProgress.kt:105:29 'when' is exhaustive so 'else' is redundant here.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/engine-core/src/main/kotlin/com/programmesport/programme/SessionAmbitionContributions.kt:134:75 Condition is always 'true'.
+
+> Task :engine-core:compileJava NO-SOURCE
+> Task :engine-core:processResources
+> Task :engine-core:classes
+> Task :engine-core:jar
+> Task :experience-2027:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :map-v2:checkKotlinGradlePluginConfigurationErrors SKIPPED
+
+> Task :map-v2:compileKotlin
+w: file:///tmp/v11-official-h4-qualification-20261113/source/map-v2/src/main/kotlin/com/programmesport/map/RouteIndex.kt:173:45 Unnecessary non-null assertion (!!) on a non-null receiver of type 'RouteIndex.RoutePosition'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/map-v2/src/main/kotlin/com/programmesport/map/RouteIndex.kt:177:50 Unnecessary non-null assertion (!!) on a non-null receiver of type 'RouteIndex.RoutePosition'.
+
+> Task :map-v2:compileJava NO-SOURCE
+> Task :map-v2:processResources NO-SOURCE
+> Task :map-v2:classes UP-TO-DATE
+> Task :map-v2:jar
+> Task :route-safety-v2:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :route-safety-v2:compileKotlin
+> Task :route-safety-v2:compileJava NO-SOURCE
+> Task :route-safety-v2:processResources NO-SOURCE
+> Task :route-safety-v2:classes UP-TO-DATE
+> Task :route-safety-v2:jar
+
+> Task :experience-2027:compileKotlin
+w: file:///tmp/v11-official-h4-qualification-20261113/source/experience-2027/src/main/kotlin/com/programmesport/experience/chapters/Chapters.kt:431:64 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Double'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/experience-2027/src/main/kotlin/com/programmesport/experience/copilot/AskComposer.kt:520:71 'when' is exhaustive so 'else' is redundant here.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/experience-2027/src/main/kotlin/com/programmesport/experience/health/HealthSync.kt:676:73 Unnecessary non-null assertion (!!) on a non-null receiver of type 'LocalDate'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/experience-2027/src/main/kotlin/com/programmesport/experience/health/HealthSync.kt:677:34 Unnecessary non-null assertion (!!) on a non-null receiver of type 'BackfillWindow'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/experience-2027/src/main/kotlin/com/programmesport/experience/outdoor/OutdoorGuidanceSession.kt:495:104 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Long'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/experience-2027/src/main/kotlin/com/programmesport/experience/outdoor/OutdoorGuidanceSession.kt:529:82 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Long'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/experience-2027/src/main/kotlin/com/programmesport/experience/outdoor/OutdoorGuidanceSession.kt:558:77 Unnecessary non-null assertion (!!) on a non-null receiver of type 'ManeuverInput2027'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/experience-2027/src/main/kotlin/com/programmesport/experience/outdoor/OutdoorGuidanceSession.kt:562:26 Unnecessary non-null assertion (!!) on a non-null receiver of type 'ManeuverInput2027'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/experience-2027/src/main/kotlin/com/programmesport/experience/timeline/LifeTimeline.kt:466:13 'when' is exhaustive so 'else' is redundant here.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/experience-2027/src/main/kotlin/com/programmesport/experience/training/SessionSwitch.kt:430:98 Unnecessary safe call on a non-null receiver of type 'SwitchSport'.
+
+> Task :experience-2027:compileJava NO-SOURCE
+> Task :experience-2027:processResources
+> Task :experience-2027:classes
+> Task :experience-2027:jar
+> Task :outdoor-follow:checkKotlinGradlePluginConfigurationErrors SKIPPED
+
+> Task :outdoor-follow:compileKotlin
+w: file:///tmp/v11-official-h4-qualification-20261113/source/outdoor-follow/src/main/kotlin/com/programmesport/nav/GuidanceMotion.kt:113:45 Condition is always 'true'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/outdoor-follow/src/main/kotlin/com/programmesport/nav/GuidanceMotion.kt:140:85 Condition is always 'true'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/outdoor-follow/src/main/kotlin/com/programmesport/nav/GuidanceMotion.kt:152:54 Condition is always 'false'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/outdoor-follow/src/main/kotlin/com/programmesport/nav/GuidanceMotion.kt:157:31 Elvis operator (?:) always returns the left operand of non-nullable type 'Double'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/outdoor-follow/src/main/kotlin/com/programmesport/nav/LiveGuidance.kt:222:84 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Double'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/outdoor-follow/src/main/kotlin/com/programmesport/outing/Roadbook.kt:267:69 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Long'.
+
+> Task :outdoor-follow:compileJava NO-SOURCE
+> Task :outdoor-follow:processResources NO-SOURCE
+> Task :outdoor-follow:classes UP-TO-DATE
+> Task :outdoor-follow:jar
+> Task :content:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :content:compileKotlin
+> Task :content:compileJava NO-SOURCE
+> Task :content:processResources
+> Task :content:classes
+> Task :content:jar
+> Task :exercise-visual-2027:checkKotlinGradlePluginConfigurationErrors SKIPPED
+
+> Task :exercise-visual-2027:compileKotlin
+w: file:///tmp/v11-official-h4-qualification-20261113/source/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/AuthoredPose2027.kt:653:65 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/AuthoredPose2027.kt:653:78 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/AuthoredPose2027.kt:662:43 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/AuthoredPose2027.kt:662:98 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/AuthoredPose2027.kt:671:30 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/AuthoredPose2027.kt:671:144 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/FigureScene2027.kt:139:71 Unnecessary non-null assertion (!!) on a non-null receiver of type 'StanceSpec'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/IllustrationCoverage2027.kt:27:9 Redundant creation of Json format. Creating instances for each use can be slow.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/rig3d/Lcl37Motions3D.kt:59:115 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/rig3d/Lcl37Motions3D.kt:99:115 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/rig3d/Lcl37Motions3D.kt:122:115 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/rig3d/Lcl37Motions3D.kt:153:114 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/rig3d/Lcl37Motions3D.kt:181:121 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/rig3d/Lcl37Motions3D.kt:205:34 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/rig3d/Lcl37Motions3D.kt:235:34 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/rig3d/Lcl37Motions3D.kt:254:115 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/rig3d/Lcl37Motions3D.kt:285:34 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/rig3d/Lcl42Motions3D.kt:96:34 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/rig3d/Lcl42Motions3D.kt:139:43 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/rig3d/Lcl42Motions3D.kt:158:34 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/rig3d/Lcl42Motions3D.kt:226:34 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/rig3d/Lcl44Motions3D.kt:48:34 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/rig3d/Lcl44Motions3D.kt:113:34 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/rig3d/Lcl44Motions3D.kt:177:34 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/rig3d/Lcl45Motions3D.kt:52:34 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/rig3d/Lcl45Motions3D.kt:86:34 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/rig3d/Lcl45Motions3D.kt:126:34 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/rig3d/Lcl45Motions3D.kt:157:34 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/rig3d/Machines3D.kt:48:34 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/rig3d/Machines3D.kt:125:83 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/rig3d/Machines3D.kt:146:115 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/rig3d/Motions3D.kt:544:84 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/rig3d/Motions3D.kt:550:122 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/rig3d/Motions3D.kt:609:96 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+
+> Task :exercise-visual-2027:compileJava NO-SOURCE
+> Task :exercise-visual-2027:processResources
+> Task :exercise-visual-2027:classes
+> Task :exercise-visual-2027:jar
+> Task :app-ui:preBuild UP-TO-DATE
+> Task :app-ui:preDebugBuild UP-TO-DATE
+> Task :app-ui:generateDebugBuildConfig
+> Task :app-ui:generateDebugResources
+> Task :app-ui:packageDebugResources
+> Task :connectors:preBuild UP-TO-DATE
+> Task :connectors:preDebugBuild UP-TO-DATE
+> Task :connectors:processDebugNavigationResources
+> Task :data-local:preBuild UP-TO-DATE
+> Task :data-local:preDebugBuild UP-TO-DATE
+> Task :data-local:processDebugNavigationResources
+> Task :app-ui:processDebugNavigationResources
+> Task :app-ui:parseDebugLocalResources
+> Task :app-ui:generateDebugRFile
+> Task :connectors:generateDebugResources
+> Task :connectors:packageDebugResources
+> Task :connectors:parseDebugLocalResources
+> Task :connectors:generateDebugRFile
+
+> Task :connectors:compileDebugKotlin
+w: file:///tmp/v11-official-h4-qualification-20261113/source/connectors/src/main/kotlin/com/programmesport/OfflineMapService.kt:78:34 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Int'.
+
+> Task :connectors:javaPreCompileDebug
+> Task :connectors:compileDebugJavaWithJavac NO-SOURCE
+> Task :connectors:bundleLibCompileToJarDebug
+> Task :data-local:generateDebugResources
+> Task :data-local:packageDebugResources
+> Task :data-local:parseDebugLocalResources
+> Task :data-local:generateDebugRFile
+> Task :data-local:kspDebugKotlin
+
+> Task :data-local:compileDebugKotlin
+w: file:///tmp/v11-official-h4-qualification-20261113/source/data-local/src/main/kotlin/com/programmesport/ActiveSessionRuntime.kt:171:54 Unnecessary safe call on a non-null receiver of type 'Session'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/data-local/src/main/kotlin/com/programmesport/LocalStore.kt:1312:97 Unnecessary safe call on a non-null receiver of type 'Activity'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/data-local/src/main/kotlin/com/programmesport/LocalStore.kt:2015:46 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///tmp/v11-official-h4-qualification-20261113/source/data-local/src/main/kotlin/com/programmesport/LocalStore.kt:3033:56 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/data-local/src/main/kotlin/com/programmesport/ProofSourceReader.kt:28:83 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///tmp/v11-official-h4-qualification-20261113/source/data-local/src/main/kotlin/com/programmesport/healtharchive/HealthDataStore.kt:786:141 Unnecessary non-null assertion (!!) on a non-null receiver of type 'JsonObject'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/data-local/src/main/kotlin/com/programmesport/healtharchive/HealthPortableStore.kt:222:88 Unnecessary non-null assertion (!!) on a non-null receiver of type 'HealthImportRun'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/data-local/src/main/kotlin/com/programmesport/healtharchive/HealthPortableStore.kt:237:46 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Throwable'.
+
+> Task :data-local:javaPreCompileDebug
+> Task :data-local:compileDebugJavaWithJavac NO-SOURCE
+> Task :data-local:bundleLibCompileToJarDebug
+> Task :app-ui:compileDebugKotlin
+w: file:///tmp/v11-official-h4-qualification-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/ActivityFileImportScreen.kt:93:162 Redundant call of conversion method.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/AmbitionProtocol2027.kt:57:40 Condition is always 'true'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/AmbitionRevisionController.kt:61:25 Condition is always 'true'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/AndroidGuidanceOutput.kt:186:9 Expression is unused.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/AndroidSceneViewport.kt:4:42 Non-public primary constructor is exposed via the generated 'copy()' method of the 'data' class.
+
+The generated 'copy()' will change its visibility in future releases.
+
+To suppress the warning do one of the following:
+- Annotate the data class with the '@ConsistentCopyVisibility' annotation.
+- Use the '-Xconsistent-data-class-copy-visibility' compiler flag.
+- Annotate the data class with the '@ExposedCopyVisibility' annotation 
+  (Discouraged, but can be used to keep binary compatibility).
+
+To learn more, see the documentation of the '@ConsistentCopyVisibility' and '@ExposedCopyVisibility' annotations.
+
+This will become an error in language version 2.5. See https://youtrack.jetbrains.com/issue/KT-11914.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt:93:58 'static field TRIM_MEMORY_RUNNING_LOW: Int' is deprecated. Deprecated in Java.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt:2656:52 Unnecessary non-null assertion (!!) on a non-null receiver of type 'BackupImportFile'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/AssessmentBatteryScreen.kt:110:64 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantActionSequences.kt:68:39 Condition is always 'true'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantActionSequences.kt:69:42 Condition is always 'true'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantActionSequences.kt:96:88 Unnecessary safe call on a non-null receiver of type 'AssistantProgramReferences.Reference'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantNextSession.kt:25:32 Unnecessary safe call on a non-null receiver of type 'AssistantContextSelection'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantProposalCorrections.kt:78:25 'when' is exhaustive so 'else' is redundant here.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantScreen.kt:515:75 Unnecessary safe call on a non-null receiver of type 'AssistantTurn'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/Brief2027.kt:56:25 Condition is always 'false'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/CapacitiesScreen.kt:63:76 Redundant call of conversion method.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/CapacitiesScreen.kt:73:112 Redundant call of conversion method.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/CoachScreen.kt:124:58 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/CoachScreen.kt:161:35 Unnecessary safe call on a non-null receiver of type 'GoalAnalysis'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/CoachScreen.kt:196:48 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/DigitalBody2027.kt:774:65 Unnecessary safe call on a non-null receiver of type 'RegionStoryResult'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/EnduranceProgressScreen.kt:146:220 Redundant call of conversion method.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/ExerciseGoalDraft.kt:106:52 Unnecessary safe call on a non-null receiver of type 'ExerciseGoalSpec'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/ExerciseGoalDraft.kt:120:72 Unnecessary safe call on a non-null receiver of type 'ExerciseGoalSpec'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/ExerciseProgressScreen.kt:337:94 Redundant call of conversion method.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/Forms.kt:44:80 Expression is unused.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/GoalProgramsScreen.kt:161:58 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/Health2027.kt:1511:34 Unnecessary safe call on a non-null receiver of type 'HealthExclusionCounts'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/HealthAutoController.kt:131:13 Expression is unused.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/HealthAutoSettings.kt:151:23 Unnecessary safe call on a non-null receiver of type 'HealthAccess'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/HealthAutoSettings.kt:160:24 Unnecessary non-null assertion (!!) on a non-null receiver of type 'HealthAccess'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/HealthBackfillHost.kt:180:5 Expression is unused.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/HealthBackfillHost.kt:259:48 Unnecessary safe call on a non-null receiver of type 'JsonObject'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/HealthConnectDurableImport.kt:369:29 Expression is unused.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/HealthReading2027.kt:502:43 Unnecessary safe call on a non-null receiver of type 'HealthConnectDailyTotal'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/HealthRecordViews.kt:158:92 Cast is redundant.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/HealthSyncResultHost.kt:175:45 Unnecessary safe call on a non-null receiver of type 'HealthImportRun'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/HealthSyncResultHost.kt:241:49 Unnecessary safe call on a non-null receiver of type 'HealthImportRun'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/InferenceService.kt:270:42 'static field TRIM_MEMORY_RUNNING_LOW: Int' is deprecated. Deprecated in Java.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/JournalGestureAuthority.kt:22:22 Non-public primary constructor is exposed via the generated 'copy()' method of the 'data' class.
+
+The generated 'copy()' will change its visibility in future releases.
+
+To suppress the warning do one of the following:
+- Annotate the data class with the '@ConsistentCopyVisibility' annotation.
+- Use the '-Xconsistent-data-class-copy-visibility' compiler flag.
+- Annotate the data class with the '@ExposedCopyVisibility' annotation 
+  (Discouraged, but can be used to keep binary compatibility).
+
+To learn more, see the documentation of the '@ConsistentCopyVisibility' and '@ExposedCopyVisibility' annotations.
+
+This will become an error in language version 2.5. See https://youtrack.jetbrains.com/issue/KT-11914.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt:1351:122 Expression is unused.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt:1352:62 Expression is unused.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt:1372:69 Expression is unused.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt:1373:105 Expression is unused.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt:1374:101 Expression is unused.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt:1375:72 Expression is unused.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt:1377:61 Expression is unused.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt:1582:40 Elvis operator (?:) always returns the left operand of non-nullable type 'AssistantContextSelection'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt:1897:68 Unnecessary safe call on a non-null receiver of type 'Goal'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt:2055:75 Unnecessary safe call on a non-null receiver of type 'Goal'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/ManualBenchmarkController.kt:125:5 Expression is unused.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/MapLibreRouteRenderer.kt:409:69 Unnecessary non-null assertion (!!) on a non-null receiver of type 'TileObservation'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/MapLibreRouteRenderer.kt:443:32 Unnecessary safe call on a non-null receiver of type 'TileObservation'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/MapLibreRouteRenderer.kt:443:96 Unnecessary non-null assertion (!!) on a non-null receiver of type 'TileObservation'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/MapLibreRouteRenderer.kt:683:26 'constructor(): MapLibreMapOptions' is deprecated. Deprecated in Java.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/MapLibreRouteRenderer.kt:687:14 'fun setPrefetchesTiles(p0: Boolean): MapLibreMapOptions' is deprecated. Deprecated in Java.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/MapLibreRouteRenderer.kt:726:23 'fun setPrefetchesTiles(p0: Boolean): Unit' is deprecated. Deprecated in Java.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/MapLibreRouteRenderer.kt:888:26 This declaration overrides a deprecated member but is not marked as deprecated itself. Add the '@Deprecated' annotation or suppress the diagnostic.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/MapLibreRouteRenderer.kt:889:81 'static field TRIM_MEMORY_RUNNING_LOW: Int' is deprecated. Deprecated in Java.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/NativeMap.kt:402:30 Unnecessary safe call on a non-null receiver of type 'RunningRoute'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/NativeMap.kt:426:73 Redundant call of conversion method.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/NativeMap.kt:427:74 Redundant call of conversion method.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/NativeMap.kt:450:78 Unnecessary safe call on a non-null receiver of type 'OfflineMapManifest'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/NativeMap.kt:830:33 Unnecessary safe call on a non-null receiver of type 'RegionalMapStore.Open'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/NativeMap.kt:1074:40 Unnecessary safe call on a non-null receiver of type 'OfflineMapManifest'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/NativeSearchMarker.kt:9:56 'class IconFactory : Any' is deprecated. Deprecated in Java.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/NextSportSession2027.kt:93:73 Unnecessary safe call on a non-null receiver of type 'NextSportSessionBinding.Variant'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/NextSportSession2027.kt:95:72 Unnecessary safe call on a non-null receiver of type 'NextSportSessionBinding.Variant'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorActivityRecordHost.kt:53:72 Redundant call of conversion method.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorLocationAcquisitionProbe.kt:72:39 Non-public primary constructor is exposed via the generated 'copy()' method of the 'data' class.
+
+The generated 'copy()' will change its visibility in future releases.
+
+To suppress the warning do one of the following:
+- Annotate the data class with the '@ConsistentCopyVisibility' annotation.
+- Use the '-Xconsistent-data-class-copy-visibility' compiler flag.
+- Annotate the data class with the '@ExposedCopyVisibility' annotation 
+  (Discouraged, but can be used to keep binary compatibility).
+
+To learn more, see the documentation of the '@ConsistentCopyVisibility' and '@ExposedCopyVisibility' annotations.
+
+This will become an error in language version 2.5. See https://youtrack.jetbrains.com/issue/KT-11914.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorLocationController.kt:213:35 'class LocationProvider : Any' is deprecated. Deprecated in Java.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorLocationController.kt:213:52 'static field AVAILABLE: Int' is deprecated. Deprecated in Java.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorProgramPace2027.kt:68:143 Unnecessary safe call on a non-null receiver of type 'OutingMetadata'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingPanel.kt:484:35 Unnecessary safe call on a non-null receiver of type 'OutdoorJournalReceipt'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingService.kt:186:22 Unnecessary safe call on a non-null receiver of type 'Intent'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingService.kt:223:102 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Intent'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorUniverse2027.kt:928:32 Unnecessary non-null assertion (!!) on a non-null receiver of type 'OsmLookup'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/ProductActivityVisuals.kt:105:93 Redundant call of conversion method.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/ProductActivityVisuals.kt:142:74 Redundant call of conversion method.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/ProductActivityVisuals.kt:206:217 Redundant call of conversion method.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/ProductHomeScreens.kt:54:131 Redundant call of conversion method.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/ProductHomeScreens.kt:74:64 Redundant call of conversion method.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/ProgramGoalEditor2027.kt:64:54 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/ProgressRestActivity2027.kt:153:83 Redundant call of conversion method.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/RawModelSmokeTestScreen.kt:37:21 'val LocalClipboardManager: ProvidableCompositionLocal<ClipboardManager>' is deprecated. Use LocalClipboard instead which supports suspend functions.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/RemoteInferenceClient.kt:66:40 Unnecessary safe call on a non-null receiver of type 'Bundle'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/RemoteInferenceClient.kt:74:57 Unnecessary safe call on a non-null receiver of type 'Bundle'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/RemoteInferenceClient.kt:77:82 Unnecessary safe call on a non-null receiver of type 'Bundle'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/RemoteInferenceClient.kt:79:77 Unnecessary safe call on a non-null receiver of type 'Bundle'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/RemoteInferenceClient.kt:97:72 Unnecessary safe call on a non-null receiver of type 'Bundle'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/RunningProgramsScreen.kt:32:66 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/ScopedNarrationHost.kt:34:23 Condition is always 'true'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/Screens.kt:198:79 Redundant call of conversion method.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/SessionChangeSheet.kt:123:65 Unnecessary safe call on a non-null receiver of type 'OnDemandConversationState'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/SessionChangeSheet.kt:123:100 Unnecessary safe call on a non-null receiver of type 'OnDemandConversationState'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/SessionChangeSheet.kt:123:116 Unnecessary safe call on a non-null receiver of type 'OnDemandConversationState'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/SessionChangeSheet.kt:123:134 Unnecessary safe call on a non-null receiver of type 'OnDemandConversationState'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/SportPlanningScreen.kt:374:21 Condition is always 'false'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/SyncHubScreen.kt:189:45 Unnecessary safe call on a non-null receiver of type '() -> Unit'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/Today2027.kt:207:73 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/Today2027.kt:212:30 Unnecessary safe call on a non-null receiver of type 'Pair<Recommendation, CoachTrajectory>'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/Today2027.kt:275:39 Unchecked cast of 'MutableState<ClaudeTodayCheckpoint>' to 'MutableState<ClaudeTodayCheckpoint?>'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/Training2027Host.kt:500:109 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/UnifiedBackupHandoff.kt:14:23 Non-public primary constructor is exposed via the generated 'copy()' method of the 'data' class.
+
+The generated 'copy()' will change its visibility in future releases.
+
+To suppress the warning do one of the following:
+- Annotate the data class with the '@ConsistentCopyVisibility' annotation.
+- Use the '-Xconsistent-data-class-copy-visibility' compiler flag.
+- Annotate the data class with the '@ExposedCopyVisibility' annotation 
+  (Discouraged, but can be used to keep binary compatibility).
+
+To learn more, see the documentation of the '@ConsistentCopyVisibility' and '@ExposedCopyVisibility' annotations.
+
+This will become an error in language version 2.5. See https://youtrack.jetbrains.com/issue/KT-11914.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/UnifiedBackupHandoff.kt:17:22 Non-public primary constructor is exposed via the generated 'copy()' method of the 'data' class.
+
+The generated 'copy()' will change its visibility in future releases.
+
+To suppress the warning do one of the following:
+- Annotate the data class with the '@ConsistentCopyVisibility' annotation.
+- Use the '-Xconsistent-data-class-copy-visibility' compiler flag.
+- Annotate the data class with the '@ExposedCopyVisibility' annotation 
+  (Discouraged, but can be used to keep binary compatibility).
+
+To learn more, see the documentation of the '@ConsistentCopyVisibility' and '@ExposedCopyVisibility' annotations.
+
+This will become an error in language version 2.5. See https://youtrack.jetbrains.com/issue/KT-11914.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/UnifiedBackupHandoff.kt:20:22 Non-public primary constructor is exposed via the generated 'copy()' method of the 'data' class.
+
+The generated 'copy()' will change its visibility in future releases.
+
+To suppress the warning do one of the following:
+- Annotate the data class with the '@ConsistentCopyVisibility' annotation.
+- Use the '-Xconsistent-data-class-copy-visibility' compiler flag.
+- Annotate the data class with the '@ExposedCopyVisibility' annotation 
+  (Discouraged, but can be used to keep binary compatibility).
+
+To learn more, see the documentation of the '@ConsistentCopyVisibility' and '@ExposedCopyVisibility' annotations.
+
+This will become an error in language version 2.5. See https://youtrack.jetbrains.com/issue/KT-11914.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/UnifiedBackupService.kt:36:194 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Throwable'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/UnifiedBackupService.kt:267:41 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Throwable'.
+w: file:///tmp/v11-official-h4-qualification-20261113/source/app-ui/src/samsung/kotlin/com/programmesport/adaptive/SamsungDurableImport.kt:206:29 Expression is unused.
+
+[Incubating] Problems report is available at: file:///tmp/v11-official-gradle-run-20261113/buildout-h4/root/reports/problems/problems-report.html
+
+BUILD SUCCESSFUL in 4m 33s
+50 actionable tasks: 50 executed

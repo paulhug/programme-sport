@@ -1,0 +1,12 @@
+#!/bin/bash
+set -euo pipefail
+HERE=/tmp/v11-equipment-reference-validation-20261113/green
+BASE=/tmp/v11-ui-pure-main-validation-20261113
+LIB=/tmp/v11-jvm-20261113-a/tools/local-jvm-harness/libs
+JAVA=/workspace/sport-toolchain/java21/bin/java
+COMPILER="$LIB/kotlin-compiler-embeddable-2.4.20.jar:$LIB/kotlin-stdlib-2.4.20.jar:$LIB/kotlin-script-runtime-2.4.20.jar:$LIB/kotlin-reflect-2.4.20.jar:$LIB/annotations-26.0.2.jar:$LIB/kotlinx-coroutines-core-jvm-1.10.2.jar"
+CP="$(cat "$BASE/dependencies.txt")$LIB/junit-4.13.2.jar:$LIB/hamcrest-core-1.3.jar:$BASE/out/domain-model:$BASE/out/content:$BASE/out/engine-core"
+mkdir -p "$HERE/out/main" "$HERE/out/test"
+CP="$HERE/out/main:$CP"
+$JAVA -Xmx2g -cp "$COMPILER" org.jetbrains.kotlin.cli.jvm.K2JVMCompiler -Xplugin="$LIB/kotlin-serialization-compiler-plugin-embeddable-2.4.20.jar" -no-stdlib -jvm-target 17 -nowarn -module-name engine-core -Xfriend-paths="$BASE/out/engine-core" -cp "$CP" -d "$HERE/out/test" "$HERE/engine-core/src/test/kotlin" > "$HERE/test-build.log" 2>&1
+$JAVA -cp "$HERE/out/test:$CP:$BASE/content/src/main/resources:$BASE/engine-core/src/main/resources" org.junit.runner.JUnitCore "$@"

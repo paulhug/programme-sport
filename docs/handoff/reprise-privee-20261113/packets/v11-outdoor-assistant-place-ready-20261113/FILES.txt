@@ -1,0 +1,11 @@
+app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantPlaceAdmission.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantOutdoorPreparation.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantItineraryPreparation.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantItineraryRequest.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/RoutePlannerPrivateDraft.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/RoutePlanner.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingPanel.kt
+app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantPlaceAdmissionTest.kt
+app-ui/src/test/kotlin/com/programmesport/adaptive/RoutePlannerAssistantDraftTest.kt
+app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantPlaceContinuityJourneyTest.kt
+app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorStartPreparationJourneyTest.kt

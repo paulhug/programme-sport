@@ -1,0 +1,52 @@
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt
+@@ -898,7 +898,7 @@
+         coachReturnTab?.let {tab=it}; coachReturnTab=null
+         leaveSearchIfClear()
+     }
+-    BackHandler(enabled = coachOpen && detailId == null && chosenPlan == null) { closeCoach() }
++    BackHandler(enabled = coachOpen && !testsOpen && detailId == null && chosenPlan == null) { closeCoach() }
+     val closeGoalPrograms = {
+         goalProgramsOpen = false
+         val origin = programReturnAmbitionId
+@@ -1923,12 +1923,19 @@
+                     refreshing = ambitionPageReading,
+                     zoneId = civilClock.zone.id)
+                 }
+-            } else if (coachOpen) {
++            } else if (coachOpen && !testsOpen) {
+                 screenStates.SaveableStateProvider("coach") {
+                     CoachScreen(vm,state,closeCoach,showPlan,
+                         {modal="activity";activity=null},{modal="pain";pain=null},
+                         {selectFeature("equipment")},{modal="calibration"},
+-                        coachRoadmapId, goalSelectionRequest = coachGoalSelectionRequest, onOpenAmbition = openCoachAmbition@{ expected ->
++                        coachRoadmapId, goalSelectionRequest = coachGoalSelectionRequest,
++                        onPrepareTest = prepareCoachTest@{ id ->
++                            if (navigationDataEpoch != vm.dataEpoch.value || !vm.journalGestureAccepted(journalGesture))
++                                return@prepareCoachTest
++                            if (vm.pack.tests.any { it.id == id && it.guided?.mode?.isRun == true }) {
++                                testRequest = id; testsOpen = true
++                            } else vm.message.value = "Les règles de ce test ne sont plus disponibles."
++                        }, onOpenAmbition = openCoachAmbition@{ expected ->
+                             if (navigationDataEpoch != vm.dataEpoch.value || !vm.journalGestureAccepted(journalGesture))
+                                 return@openCoachAmbition
+                             val current = vm.state.value.goals.singleOrNull { it.id == expected.id }
+@@ -2133,7 +2140,7 @@
+                         }
+                     } else ProgramsHost(vm, state,
+                         openTests = { id -> testRequest = id; testsOpen = true },
+-                        createGoal = { coachRoadmapId = null; coachOpen = true }) { entry ->
++                        createGoal = openCreation) { entry ->
+                         when (entry.destination) {
+                             "coach" -> { coachRoadmapId = null; coachOpen = true }
+                             // A plan d'objectif opens on its own roadmap rather than on the
+@@ -2167,7 +2174,8 @@
+                             com.programmesport.experience.programs.BatteryPlace.EQUIPMENT -> selectFeature("equipment")
+                             com.programmesport.experience.programs.BatteryPlace.RUN_SESSIONS -> selectFeature("running-program")
+                         }
+-                    }, returnToPrograms = { testsOpen = false; if (!restoreAmbitionAfterTest()) { programsOpen = false; programsHubOpen = true } }) {
++                    }, returnToPrograms = { testsOpen = false; if (!restoreAmbitionAfterTest()) { programsOpen = false; programsHubOpen = true } },
++                        returnLabel = if (coachOpen) "Retour aux objectifs de course" else "Retour à Programmes") {
+                         testsOpen = false
+                         programsHubOpen = false
+                         tab = 0

@@ -1,0 +1,14 @@
+#!/bin/bash
+set -euo pipefail
+B=/tmp/v11-outdoor-temporal-validation-20261113
+LIB=/tmp/v11-jvm-20261113-a/tools/local-jvm-harness/libs
+BASE=/tmp/v11-moteur-validation-20261113-04/tools/local-jvm-harness/out
+JVM=/workspace/sport-toolchain/java21/bin/java
+COMPILER="$LIB/kotlin-compiler-embeddable-2.4.20.jar:$LIB/kotlin-stdlib-2.4.20.jar:$LIB/kotlin-script-runtime-2.4.20.jar:$LIB/kotlin-reflect-2.4.20.jar:$LIB/annotations-26.0.2.jar:$LIB/kotlinx-coroutines-core-jvm-1.10.2.jar"
+DEPS="$LIB/kotlin-stdlib-2.4.20.jar:$LIB/kotlinx-serialization-json-jvm-1.9.0.jar:$LIB/kotlinx-serialization-core-jvm-1.9.0.jar:$LIB/annotations-26.0.2.jar"
+SIDE=${1:?before or after}
+mkdir -p "$B/$SIDE/out/map-v2" "$B/$SIDE/out/outdoor-follow"
+mapfile -t MAP_SOURCES < <(find "$B/$SIDE/map-v2/src/main/kotlin" -name '*.kt' -print | sort)
+"$JVM" -Xmx1g -cp "$COMPILER" org.jetbrains.kotlin.cli.jvm.K2JVMCompiler -no-stdlib -jvm-target 17 -module-name map-v2 -cp "$DEPS:$BASE/domain-model" -Xplugin="$LIB/kotlin-serialization-compiler-plugin-embeddable-2.4.20.jar" -d "$B/$SIDE/out/map-v2" "${MAP_SOURCES[@]}"
+mapfile -t FOLLOW_SOURCES < <(find "$B/$SIDE/outdoor-follow/src/main/kotlin" -name '*.kt' -print | sort)
+"$JVM" -Xmx1g -cp "$COMPILER" org.jetbrains.kotlin.cli.jvm.K2JVMCompiler -no-stdlib -jvm-target 17 -module-name outdoor-follow -cp "$DEPS:$BASE/domain-model:$BASE/engine-core:$B/$SIDE/out/map-v2" -Xplugin="$LIB/kotlin-serialization-compiler-plugin-embeddable-2.4.20.jar" -d "$B/$SIDE/out/outdoor-follow" "${FOLLOW_SOURCES[@]}"

@@ -1,0 +1,6 @@
+app-ui/src/main/kotlin/com/programmesport/adaptive/HealthSportFacts.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/HealthSportFactsText.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/HealthFactsReading.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/HealthFactsTool.kt
+app-ui/src/test/kotlin/com/programmesport/adaptive/HealthSportFactsTest.kt
+app-ui/src/test/kotlin/com/programmesport/adaptive/HealthSportFactsPublicationTest.kt

@@ -1,0 +1,9 @@
+*** Begin Patch
+*** Update File: /workspace/programme-sport/app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingRuntime.kt
+@@
+         marks+=mark;incomplete=true;session=null
+-        mutable.value=view(requireNotNull(store.loadRecording(meta.id)),OutdoorRecordingPhase.INTERRUPTED).copy(message=reason)
++        val guidanceProblem=guidance?.holdOutcome()
++        mutable.value=view(requireNotNull(store.loadRecording(meta.id)),OutdoorRecordingPhase.INTERRUPTED)
++            .copy(message=listOfNotNull(reason,guidanceProblem).joinToString(" "))
+*** End Patch

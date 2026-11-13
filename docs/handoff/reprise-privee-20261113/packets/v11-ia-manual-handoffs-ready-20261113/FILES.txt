@@ -1,0 +1,8 @@
+app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantManualHandoffs.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantIntentOrchestrator.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantSession.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantScreen.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantStructuredActions.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantIntentTool.kt
+app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantManualHandoffsTest.kt
+app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantManualHandoffJourneyTest.kt

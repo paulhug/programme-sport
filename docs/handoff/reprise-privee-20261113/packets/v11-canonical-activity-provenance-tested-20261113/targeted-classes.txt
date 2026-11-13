@@ -1,0 +1,16 @@
+com.programmesport.CanonicalActivityProvenanceTest
+com.programmesport.programme.ManualSessionContributionPrivacyTest
+com.programmesport.programme.SessionAmbitionContributionsTest
+com.programmesport.experience.training.SessionContributionScenesTest
+com.programmesport.chemin.c4.AssistantPathFactsTest
+com.programmesport.AssistantModelPrivacyTest
+com.programmesport.HealthSportFactMarkerPrivacyTest
+com.programmesport.programme.CanonicalProgramContextTest
+com.programmesport.programme.CompositeTargetRevisionTest
+com.programmesport.chemin.c6.HeldPathCodecTest
+com.programmesport.chemin.c7.GoalRevisionProvenanceTest
+com.programmesport.chemin.c5.CompositeGripJourneyTest
+com.programmesport.chemin.c5.CompositeProgramJourneyTest
+com.programmesport.ProgramAdaptationJourneyTest
+com.programmesport.chemin.c5.CompositeDoseContinuityTest
+com.programmesport.CanonicalWeekInheritanceJourneyTest

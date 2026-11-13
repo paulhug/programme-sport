@@ -1,0 +1,329 @@
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/MapLibreRouteRenderer.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/MapLibreRouteRenderer.kt
+@@ -820,7 +820,23 @@
+             creationProbe?.record(NativeMapCreationEvent.APP_GET_MAP_ASYNC_RETURN,System.identityHashCode(this),lifetime.alive)
+         }
+     }
++    // A cancelled touch or a lock can end native input without a camera-idle callback.
++    // Preserve the actual manual pose before style/resume can reconcile an old model target.
++    // The parent still rejects it when a newer explicit destination owns that target.
++    fun interruptGesture() {
++        if(!lifetime.alive || !cameraGesturing)return
++        cameraGesturing=false;cameraMoving=false
++        navigationReadiness=navigationReadiness.idle()
++        val current=map ?: return
++        val pose=interruptedMapGesture(current.cameraPosition,cameraCommands,perspectiveCamera) ?: return
++        bearingCallback.value(pose.bearing.toFloat())
++        val listener=snapshotCamera.value
++        if(listener==null)camera.value(pose.center,pose.zoom) else listener(pose)
++    }
+     SideEffect {
++        gestureHost.onGestureCancelled={
++            if(lifetime.acceptsCallbacks(owner.lifecycle.currentState))interruptGesture()
++        }
+         // Draft coordinates are private view state. No planner callback until confirmation.
+         // Logical target and canonical waypoint snapshot survive callback recomposition.
+         if (draftOwner != null && !available(draftOwner)) {
+@@ -858,10 +874,11 @@
+             if (!lifetime.alive) return@LifecycleEventObserver
+             foreground.event(event,owner.lifecycle.currentState)
+             if (event == Lifecycle.Event.ON_PAUSE || event == Lifecycle.Event.ON_STOP) {
++                interruptGesture()
+                 loaded=false
+                 perspectiveCamera.hold()
+                 cameraCommands.retire();cameraGesturing=false;cameraMoving=false
+-                gestureHost.cancelSelection(); pointDraft = null; draftOwner = null; confirmPoint = false
++                gestureHost.cancelInput(); pointDraft = null; draftOwner = null; confirmPoint = false
+             }
+             val allowed=lifetime.alive && currentRasterOnline.value && owner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
+             // Set this view's gate before onResume can synchronously request a tile.
+@@ -877,8 +894,8 @@
+         }
+         fun disposeMapOwner() {
+             creationProbe?.record(NativeMapCreationEvent.APP_DISPOSE_ENTER,System.identityHashCode(view),lifetime.alive)
+-            gestureHost.cancelSelection()
+-            gestureHost.onSelectionMove = null; gestureHost.onSelectionEnd = null
++            gestureHost.cancelInput()
++            gestureHost.onSelectionMove = null; gestureHost.onSelectionEnd = null; gestureHost.onGestureCancelled = null
+             lifetime.disposeOwnedResources({ detachNativeMapOwner(listenerOwner::retire, resources::close) }) {
+                 detachNativeMapOwner(
+                     { owner.lifecycle.removeObserver(observer) },
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/NativeMapGestureHost.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/NativeMapGestureHost.kt
+@@ -12,8 +12,11 @@
+     private var captured = false
+     private var pointers = 0
+     private var sequenceOpen = false
++    private var cameraSequenceOpen = false
+     private var pointerX = 0f
+     private var pointerY = 0f
++    /** Only a real, still-open Android touch sequence can end a native camera gesture. */
++    var onGestureCancelled: (() -> Unit)? = null
+     var onSelectionMove: ((Float, Float) -> Unit)? = null
+     var onSelectionEnd: ((Boolean) -> Unit)? = null
+ 
+@@ -31,6 +34,11 @@
+         finishSelection(true)
+         sequenceOpen = false
+         tapAllowed = false
++    }
++    /** Lifecycle/disposal retires both selection and the native input sequence. */
++    fun cancelInput() {
++        cancelSelection();cameraSequenceOpen=false;captured=false
++        parent?.requestDisallowInterceptTouchEvent(false)
+     }
+     private fun finishSelection(cancelled: Boolean) {
+         if (!selecting) return
+@@ -54,11 +62,12 @@
+         return true
+     }
+     override fun dispatchTouchEvent(event: MotionEvent): Boolean {
++        val cancelledSequence=cameraSequenceOpen && event.actionMasked==MotionEvent.ACTION_CANCEL
+         pointerX = event.x; pointerY = event.y; pointers = event.pointerCount
+         when (event.actionMasked) {
+             MotionEvent.ACTION_DOWN -> {
+                 cancelSelection(); captured = false
+-                sequenceOpen = true
++                sequenceOpen = true;cameraSequenceOpen=true
+                 tapAllowed = true; parent?.requestDisallowInterceptTouchEvent(true)
+             }
+             MotionEvent.ACTION_POINTER_DOWN, MotionEvent.ACTION_CANCEL -> { tapAllowed = false; cancelSelection() }
+@@ -71,9 +80,12 @@
+                 finishSelection(event.actionMasked == MotionEvent.ACTION_CANCEL || !inside())
+             }
+             captured = false
+-            sequenceOpen = false
++            sequenceOpen = false;cameraSequenceOpen=false
+             parent?.requestDisallowInterceptTouchEvent(false)
+         }
++        // The SDK may consume CANCEL without dispatching camera-idle. Finalize only after
++        // the native child has applied it; stale/repeated CANCEL has no sequence to release.
++        if(cancelledSequence)onGestureCancelled?.invoke()
+         return handled
+     }
+ }
+--- /dev/null
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/NativeMapInterruptedGesture.kt
+@@ -0,0 +1,16 @@
++package com.programmesport.adaptive
++
++import com.programmesport.GeoPoint
++import com.programmesport.experience.outdoor.OutdoorCameraPose
++import org.maplibre.android.camera.CameraPosition
++
++/** Final observed native pose, never a planned centre or an invented idle/animation completion. */
++internal fun interruptedMapGesture(at:CameraPosition,commands:NativeMapCameraCommands,
++    perspective:NativeMapPerspectiveCamera):OutdoorCameraPose? {
++    commands.retire()
++    val target=at.target ?: return null
++    val pose=OutdoorCameraPose(GeoPoint(target.latitude,target.longitude),at.zoom,at.bearing,at.tilt)
++    if(!pose.valid())return null
++    perspective.gesture(pose.tilt)
++    return pose
++}
+--- a/app-ui/src/test/kotlin/com/programmesport/adaptive/NativeMapGestureHostTest.kt
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/NativeMapGestureHostTest.kt
+@@ -112,4 +112,40 @@
+         node.performTouchInput { moveBy(Offset(20f, 0f)); up() }
+         compose.runOnIdle { assertEquals(listOf(true, true), ends); assertFalse(host.tapAllowed) }
+     }
++
++    @Test fun realCancelAfterPinchIsReportedOnceAfterTheNativeChildAndRetiredInputCannotReopenIt() {
++        val events=mutableListOf<String>()
++        lateinit var host:NativeMapGestureHost
++        compose.setContent {MaterialTheme {
++            AndroidView(factory={context -> NativeMapGestureHost(context).also {h ->
++                host=h
++                h.onGestureCancelled={events+="owner"}
++                h.addView(object:View(context) {
++                    override fun onTouchEvent(event:MotionEvent):Boolean {
++                        if(event.actionMasked==MotionEvent.ACTION_CANCEL)events+="native"
++                        return true
++                    }
++                },FrameLayout.LayoutParams(-1,-1))
++            }},modifier=Modifier.size(300.dp))
++        }}
++        fun dispatch(action:Int,pointers:Int=1) {
++            val properties=Array(pointers) {i -> MotionEvent.PointerProperties().apply {id=i;toolType=MotionEvent.TOOL_TYPE_FINGER}}
++            val coordinates=Array(pointers) {i -> MotionEvent.PointerCoords().apply {x=100f+i*20;y=100f;pressure=1f;size=1f}}
++            val event=MotionEvent.obtain(100,110,action,pointers,properties,coordinates,0,0,1f,1f,0,0,android.view.InputDevice.SOURCE_TOUCHSCREEN,0)
++            try {host.dispatchTouchEvent(event)} finally {event.recycle()}
++        }
++        compose.runOnIdle {
++            dispatch(MotionEvent.ACTION_DOWN)
++            dispatch(MotionEvent.ACTION_POINTER_DOWN or (1 shl MotionEvent.ACTION_POINTER_INDEX_SHIFT),2)
++            dispatch(MotionEvent.ACTION_CANCEL,2)
++            assertEquals(listOf("native","owner"),events)
++            dispatch(MotionEvent.ACTION_CANCEL,2)
++            assertEquals(1,events.count {it=="owner"})
++            assertFalse(host.tapAllowed);assertFalse(host.beginSelection())
++            dispatch(MotionEvent.ACTION_DOWN)
++            host.cancelInput() // owner stopped/disposed; a delayed native CANCEL has no owner
++            dispatch(MotionEvent.ACTION_CANCEL)
++            assertEquals(1,events.count {it=="owner"})
++        }
++    }
+ }
+--- /dev/null
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/NativeMapInterruptedGestureJourneyTest.kt
+@@ -0,0 +1,160 @@
++package com.programmesport.adaptive
++
++import android.view.MotionEvent
++import android.view.View
++import android.widget.FrameLayout
++import androidx.compose.runtime.*
++import androidx.compose.ui.test.junit4.createComposeRule
++import androidx.lifecycle.*
++import androidx.test.core.app.ApplicationProvider
++import com.programmesport.GeoPoint
++import org.maplibre.android.camera.CameraPosition
++import org.maplibre.android.geometry.LatLng
++import org.maplibre.android.maps.MapLibreMap
++import org.maplibre.android.maps.SdkCameraHarness
++import org.junit.Assert.*
++import org.junit.Rule
++import org.junit.Test
++import org.junit.runner.RunWith
++import org.robolectric.RobolectricTestRunner
++import org.robolectric.annotation.Config
++
++/** Real touch/lifecycle/SDK dispatcher, production pose finalizer and camera effect. JNI only is scripted. */
++@RunWith(RobolectricTestRunner::class)
++@Config(sdk=[34],application=TestSportApplication::class)
++class NativeMapInterruptedGestureJourneyTest {
++    @get:Rule val compose=createComposeRule()
++    private class Owner:LifecycleOwner {
++        val registry=LifecycleRegistry.createUnsafe(this)
++        override val lifecycle:Lifecycle get()=registry
++    }
++    private val owner=Owner().apply {registry.currentState=Lifecycle.State.RESUMED}
++    private val life=NativeMapLifecycle().apply {bind({},{},{},{},{},{})}
++    private val foreground=NativeMapForeground(owner.lifecycle.currentState)
++    private val perspective=NativeMapPerspectiveCamera(50.0)
++    private val commands=NativeMapCameraCommands()
++    private val initial=GeoPoint(44.668,6.777)
++    private val explored=GeoPoint(47.2184,-1.5536)
++    private val destination=GeoPoint(49.2583,4.0317)
++    private val target=OutdoorCameraTarget(initial)
++    private var zoom by mutableDoubleStateOf(13.0)
++    private var gesturing by mutableStateOf(false)
++    private var style by mutableStateOf<Any>(Any())
++    private var styleRevision by mutableIntStateOf(0)
++    private var accepted=0
++    private lateinit var sdk:SdkCameraHarness
++    private lateinit var touch:NativeMapGestureHost
++    private fun finalizeGesture() {
++        if(!life.alive || !gesturing)return
++        gesturing=false
++        val pose=interruptedMapGesture(sdk.map.cameraPosition,commands,perspective) ?: return
++        if(target.rendererIdle(pose.center,pose.zoom,false){zoom=it})accepted++
++    }
++    private fun open() {
++        compose.runOnIdle {
++            sdk=SdkCameraHarness(CameraPosition.Builder().target(LatLng(initial.lat,initial.lon)).zoom(13.0).bearing(37.0).tilt(50.0).build())
++            touch=NativeMapGestureHost(ApplicationProvider.getApplicationContext()).apply {
++                addView(object:View(context) {override fun onTouchEvent(event:MotionEvent)=true},FrameLayout.LayoutParams(-1,-1))
++                layout(0,0,300,300)
++                onGestureCancelled={if(life.acceptsCallbacks(owner.lifecycle.currentState))finalizeGesture()}
++            }
++        }
++        val presentation=NativeMapCameraPresentation().apply {frame(true,true)}
++        compose.setContent {
++            DisposableEffect(sdk) {
++                val started=MapLibreMap.OnCameraMoveStartedListener {reason ->
++                    if(life.acceptsCallbacks(owner.lifecycle.currentState) && reason==MapLibreMap.OnCameraMoveStartedListener.REASON_API_GESTURE) {
++                        gesturing=true;commands.retire();perspective.gesture(sdk.map.cameraPosition.tilt);target.freeCamera()
++                    }
++                }
++                val observer=LifecycleEventObserver {_,event ->
++                    foreground.event(event,owner.lifecycle.currentState)
++                    if(event==Lifecycle.Event.ON_PAUSE || event==Lifecycle.Event.ON_STOP) {
++                        finalizeGesture();perspective.hold();commands.retire();touch.cancelInput()
++                    }
++                    life.event(event)
++                }
++                sdk.map.addOnCameraMoveStartedListener(started);owner.lifecycle.addObserver(observer)
++                onDispose {
++                    touch.onGestureCancelled=null
++                    life.disposeOwnedResources({sdk.map.removeOnCameraMoveStartedListener(started)},
++                        {owner.lifecycle.removeObserver(observer);foreground.retire()})
++                }
++            }
++            LaunchedEffect(style,styleRevision,gesturing,foreground.active,foreground.generation) {
++                if(foreground.active)perspective.styleReady(style,gesturing)
++            }
++            MapLibreCameraUpdates(sdk.map,GeoPoint(target.latitude,target.longitude),zoom,true,target.request,
++                MapContentInset(),presentation,requestedTilt=perspective.tilt,commands=commands,gesturing=gesturing,
++                active=foreground.active,foregroundGeneration=foreground.generation,
++                admitted={life.acceptsCallbacks(owner.lifecycle.currentState)},
++                perspectiveRevision=perspective.revision,styleGeneration=styleRevision,
++                onTargetReached={perspective.idle(it)},onInterrupted={perspective.interrupted(it)})
++        }
++        compose.waitForIdle()
++    }
++    private fun send(action:Int) {
++        val event=MotionEvent.obtain(100,110,action,150f,150f,0)
++        try {touch.dispatchTouchEvent(event)} finally {event.recycle()}
++    }
++    private fun beginUnfinishedGesture() {
++        send(MotionEvent.ACTION_DOWN)
++        sdk.dispatchCameraStarted(MapLibreMap.OnCameraMoveStartedListener.REASON_API_GESTURE)
++        sdk.map.cancelTransitions()
++        sdk.manualViewport(CameraPosition.Builder(sdk.actual).target(LatLng(explored.lat,explored.lon)).tilt(22.0).build())
++        // Deliberately no SDK camera-idle callback: this is the actual blocked-state trigger.
++    }
++    private fun assertAt(point:GeoPoint,tilt:Double) {
++        assertEquals(point.lat,sdk.actual.target!!.latitude,1e-7)
++        assertEquals(point.lon,sdk.actual.target!!.longitude,1e-7)
++        assertEquals(tilt,sdk.actual.tilt,1e-7)
++        assertEquals(37.0,sdk.actual.bearing,1e-7)
++    }
++    @Test fun cancelledTouchReleasesStyleAndFlatToggleWithoutResurrectingTheOldCentre() {
++        open()
++        compose.runOnIdle {beginUnfinishedGesture();style=Any();styleRevision++;send(MotionEvent.ACTION_CANCEL)}
++        compose.waitForIdle()
++        compose.runOnIdle {
++            assertFalse(gesturing);assertEquals(1,accepted)
++            assertAt(explored,22.0);assertFalse(perspective.pending)
++            perspective.request(false)
++        }
++        compose.waitForIdle()
++        compose.runOnIdle {sdk.finishAnimation();assertAt(explored,0.0)}
++    }
++    @Test fun cancellationCannotAcknowledgeANewerDestinationOrStealItsRequestedPerspective() {
++        open()
++        compose.runOnIdle {
++            beginUnfinishedGesture();target.recenter(destination,13.0)
++            style=Any();styleRevision++;send(MotionEvent.ACTION_CANCEL)
++            perspective.request(true)
++        }
++        compose.waitForIdle()
++        compose.runOnIdle {
++            assertFalse(gesturing);assertEquals(0,accepted)
++            assertEquals(destination.lat,target.latitude,0.0)
++            send(MotionEvent.ACTION_CANCEL) // repeated old cancellation has no active input sequence
++            sdk.finishAnimation();assertAt(destination,50.0)
++            assertEquals(0,accepted)
++        }
++    }
++    @Test fun lockBeforeNativeIdlePreservesActualManualPoseThroughHiddenStyleReplacementAndResume() {
++        open()
++        compose.runOnIdle {
++            beginUnfinishedGesture()
++            owner.registry.currentState=Lifecycle.State.CREATED
++            assertEquals(1,accepted);assertFalse(gesturing)
++            style=Any();styleRevision++ // locally available replacement completes while hidden
++        }
++        compose.waitForIdle()
++        compose.runOnIdle {assertAt(explored,22.0);owner.registry.currentState=Lifecycle.State.RESUMED}
++        compose.waitForIdle()
++        compose.runOnIdle {
++            assertAt(explored,22.0);assertFalse(perspective.pending)
++            assertEquals(explored.lat,target.latitude,0.0);assertEquals(1,accepted)
++            assertNull(sdk.pending)
++            send(MotionEvent.ACTION_CANCEL)
++            assertEquals("An old pre-lock input sequence is retired",1,accepted)
++        }
++    }
++}

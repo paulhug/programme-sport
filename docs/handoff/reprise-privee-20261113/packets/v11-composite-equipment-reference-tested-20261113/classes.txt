@@ -1,0 +1,10 @@
+com.programmesport.chemin.c5.CompositeEquipmentReferenceJourneyTest
+com.programmesport.chemin.c5.V11GeneralMethodsTest
+com.programmesport.chemin.c5.CompositeProgramJourneyTest
+com.programmesport.chemin.c5.CompositeGripJourneyTest
+com.programmesport.chemin.c5.CompositeDoseContinuityTest
+com.programmesport.NextSetLoadTest
+com.programmesport.ExerciseProgressTest
+com.programmesport.PrescriptionPlanningTest
+com.programmesport.CalibrationPlanningTest
+com.programmesport.ProgramAdaptationJourneyTest

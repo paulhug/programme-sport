@@ -1,0 +1,10 @@
+[
+  {
+    "path": "engine-core/src/main/kotlin/com/programmesport/EnduranceProgress.kt",
+    "sha256": "68052d35d5610731d5aebab25479d96a14dbaa0fbcf5c1a3ea7a202b6c9f5148"
+  },
+  {
+    "path": "engine-core/src/test/kotlin/com/programmesport/EnduranceReferenceContinuityJourneyTest.kt",
+    "sha256": "1c227bd69718f3a0b4ce908d972e05fab55a1bd2e8ee4ae47fbabc80eead4744"
+  }
+]

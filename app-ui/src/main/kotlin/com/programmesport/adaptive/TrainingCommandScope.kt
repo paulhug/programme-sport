@@ -21,9 +21,9 @@ internal fun trainingConfirmationRevision(source: Session?, scene: LiveScene, ta
 internal fun scopeTrainingCommand(command: TrainingCommand, source: Session?): TrainingCommand {
     if (source == null) return command
     return when (command) {
-        is TrainingCommand.Act -> command.copy(expectedSession = source)
-        is TrainingCommand.Validate -> command.copy(expectedSession = source)
-        is TrainingCommand.Correct -> command.copy(expectedSession = source)
+        is TrainingCommand.Act -> if (command.expectedSession != null) command else command.copy(expectedSession = source)
+        is TrainingCommand.Validate -> if (command.expectedSession != null) command else command.copy(expectedSession = source)
+        is TrainingCommand.Correct -> if (command.expectedSession != null) command else command.copy(expectedSession = source)
         is TrainingCommand.UndoEdit -> TrainingCommand.Act(ActionKind.UNDO_PLAN_EDIT, expectedSession = source)
     }
 }

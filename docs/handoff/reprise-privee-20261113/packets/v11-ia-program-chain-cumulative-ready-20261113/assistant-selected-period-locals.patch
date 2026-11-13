@@ -1,0 +1,22 @@
+--- a/engine-core/src/main/kotlin/com/programmesport/AssistantSelectedContext.kt
++++ b/engine-core/src/main/kotlin/com/programmesport/AssistantSelectedContext.kt
+@@ -97,14 +97,16 @@
+                 else Evidence(reading.title, listOf(reading.text), emptyList())
+             }
+             "period" -> {
++                val from = requireNotNull(selection.from)
++                val until = requireNotNull(selection.until)
+                 // Weekly bounds are issued in SundayChapter's declared civil zone.
+                 val periodZone=declaredZone(world.input.settings).id
+                 fun periodDate(at:Long)=civilDate(at,periodZone)
+-                val records=world.activities.filter { it.at in selection.from!!..selection.until!! }
++                val records=world.activities.filter { it.at in from..until }
+                 val done=records.filter { ActivityFacts.isObserved(it) }
+                 val durations=done.mapNotNull { it.duration }
+-                Evidence("${periodDate(selection.from!!)} → ${periodDate(selection.until!!)}",buildList {
+-                    add("Contexte explicitement choisi : journal sportif du ${periodDate(selection.from)} au ${periodDate(selection.until)} inclus.")
++                Evidence("${periodDate(from)} → ${periodDate(until)}",buildList {
++                    add("Contexte explicitement choisi : journal sportif du ${periodDate(from)} au ${periodDate(until)} inclus.")
+                     add("${done.size} activités réalisées ; ${records.size-done.size} activités dans un autre état, non comptées comme réalisées.")
+                     if(durations.isNotEmpty())add("Durées renseignées : ${ContextLabels.amount(durations.sum().toDouble(),"s")} sur ${durations.size} activités. Les autres durées sont inconnues.")
+                     done.groupingBy { it.sport }.eachCount().toSortedMap().forEach { (sport,count)->add("${ContextLabels.sport(sport)} : $count activités réalisées.") }

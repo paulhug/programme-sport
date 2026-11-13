@@ -1,0 +1,4 @@
+57b4a9d887ff32127d9195282609c97d06410a54bafd80c84b9622fb6cbecfd4  app-ui/src/main/kotlin/com/programmesport/adaptive/HealthImportDateReading.kt
+b39c3f306436111eb570da58c406915f2990bb7e891d1f225701f3f31b576899  app-ui/src/main/kotlin/com/programmesport/adaptive/HealthImportDiagnosticPanel.kt
+fc63eba1d3c002418513f0e3755ffc5fd4a127bd9949fc8a7c7f7567e65dea14  app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthImportDateReadingTest.kt
+48b4ca900019d849aa2099d80133ba7ef3689b96f568deaf218d970e3f18639a  v11-health-import-date-stamp-root.patch

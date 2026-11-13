@@ -1,0 +1,6 @@
+{
+  "engine-core/src/main/kotlin/com/programmesport/PlannedSessionFollowUp.kt": "d6cc6eae0ea30455262b3f6201fbe7dc6db81afbc2a36d037bff567f0eb4a328",
+  "engine-core/src/main/kotlin/com/programmesport/SportPlanner.kt": "25c10e058c2df10a6c60136423a50e7bb2ce9778b7238f6520e8463a940c0fe8",
+  "engine-core/src/main/kotlin/com/programmesport/PlannedActivityRelocation.kt": "c3c9af8a9323eb66fc2e875fe8996cfb640c618a90a2f3009b99d0cd99ef960d",
+  "engine-core/src/test/kotlin/com/programmesport/PlannedSessionFollowUpTest.kt": "0230e86f09de44aab7881520e6e4eb7de5f2ca29f5960a2632b4abfeef532f08"
+}

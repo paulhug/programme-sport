@@ -1,0 +1,32 @@
+import groovy.json.JsonSlurper
+import org.gradle.api.tasks.testing.Test
+def selection = new JsonSlurper().parseText(new String(Base64.decoder.decode('eyI6YXBwLXVpOnRlc3REZWJ1Z1VuaXRUZXN0IjogeyJjbGFzc2VzIjogWyJjb20ucHJvZ3JhbW1lc3BvcnQuYWRhcHRpdmUuSGVhbHRoQ29ubmVjdERhaWx5QWdncmVnYXRpb25Kb3VybmV5VGVzdCIsICJjb20ucHJvZ3JhbW1lc3BvcnQuYWRhcHRpdmUuSGVhbHRoQ29ubmVjdERlbnNlUGFnaW5hdGlvblRlc3QiLCAiY29tLnByb2dyYW1tZXNwb3J0LmFkYXB0aXZlLkhlYWx0aENvbm5lY3RIaXN0b3J5UmV2b2NhdGlvblRlc3QiLCAiY29tLnByb2dyYW1tZXNwb3J0LmFkYXB0aXZlLkhlYWx0aFNlc3Npb25Kb3VybmV5VGVzdCIsICJjb20ucHJvZ3JhbW1lc3BvcnQuYWRhcHRpdmUuU2Ftc3VuZ05hdmlnYXRpb25Kb3VybmV5VGVzdCIsICJjb20ucHJvZ3JhbW1lc3BvcnQuYWRhcHRpdmUuU2Ftc3VuZ1VwZ3JhZGVKb3VybmV5VGVzdCJdLCAieG1sIjogIi90bXAvdjExLW9mZmljaWFsLWdyYWRsZS1ydW4tMjAyNjExMTMvc2RrLWNhdXNhbC1zaXgvanVuaXQvYXBwLXVpL3Rlc3REZWJ1Z1VuaXRUZXN0In19'), 'UTF-8'))
+gradle.projectsEvaluated {
+  gradle.rootProject.allprojects { project ->
+    project.tasks.withType(Test).configureEach { task ->
+      def selected = selection[task.path]
+      if (selected != null) {
+        failFast = true
+        filter.setIncludePatterns(*selected.classes)
+        filter.failOnNoMatchingTests = true
+        reports.junitXml.required.set(true)
+        reports.junitXml.outputLocation.set(new File(selected.xml))
+        reports.html.outputLocation.set(new File(selected.xml + '-html'))
+        binaryResultsDirectory.set(new File(selected.xml + '-binary'))
+        outputs.upToDateWhen { false }
+      }
+    }
+  }
+}
+
+// Runtime cache isolation only; test Config/SDK/graphics/assertions remain unchanged.
+gradle.projectsEvaluated {
+  gradle.rootProject.allprojects { project ->
+    project.tasks.withType(org.gradle.api.tasks.testing.Test).configureEach { task ->
+      if (task.path == ':app-ui:testDebugUnitTest') {
+        systemProperty 'user.home', '/tmp/v11-official-gradle-run-20261113/sdk-causal-test-home'
+        systemProperty 'java.io.tmpdir', '/tmp/v11-official-gradle-run-20261113/sdk-causal-six/tmp'
+      }
+    }
+  }
+}

@@ -1,0 +1,12 @@
+// External build output routing only; no Android DSL, variants or signing changes.
+// Use solely on the disposable exact-source checkout supplied by Root.
+def requested = gradle.startParameter.projectProperties.get('sportBuildoutRoot')
+if (!requested) throw new GradleException('sportBuildoutRoot must name an external directory')
+def outputRoot = new File(requested).canonicalFile
+gradle.beforeProject { project ->
+    def source = project.rootProject.projectDir.canonicalFile
+    if (outputRoot.toPath().startsWith(source.toPath()))
+        throw new GradleException('Build output must remain outside the source checkout')
+    def suffix = project.path == ':' ? 'root' : project.path.substring(1).replace(':', '/')
+    project.layout.buildDirectory.set(new File(outputRoot, suffix))
+}

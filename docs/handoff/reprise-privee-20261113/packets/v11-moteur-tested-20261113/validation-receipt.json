@@ -1,0 +1,40 @@
+{
+  "status": "PASS",
+  "java": "/workspace/sport-toolchain/java21/bin/java",
+  "javaVersion": "openjdk version \"21.0.12.1\" 2026-08-18 LTS\nOpenJDK Runtime Environment Corretto-21.0.12.9.1 (build 21.0.12.1+9-LTS)\nOpenJDK 64-Bit Server VM Corretto-21.0.12.9.1 (build 21.0.12.1+9-LTS, mixed mode, sharing)",
+  "modules": [
+    "domain-model",
+    "content",
+    "engine-core"
+  ],
+  "classesSelected": 57,
+  "junitTests": 529,
+  "junitFailures": 0,
+  "junitSeconds": 8.636,
+  "sourceFiles": 896,
+  "sourceManifestSha256": "47f8af93e63c79c4357b760da88e6f20c7e5aa81c4313084b1e19dd8a9af48ac",
+  "compiledClassCounts": {
+    "engine-core-test": 597,
+    "content-test": 4,
+    "engine-core": 2128,
+    "content": 7,
+    "domain-model": 724
+  },
+  "limits": [
+    "JVM only; no Android, Gradle, Git or CI executed",
+    "Other agents may have later workspace changes outside this exact source snapshot"
+  ],
+  "compiledMainModules": [
+    "domain-model",
+    "content",
+    "engine-core"
+  ],
+  "compiledTestModules": [
+    "content",
+    "engine-core"
+  ],
+  "executedTestModules": [
+    "engine-core"
+  ],
+  "domainModelTestsExecuted": false
+}

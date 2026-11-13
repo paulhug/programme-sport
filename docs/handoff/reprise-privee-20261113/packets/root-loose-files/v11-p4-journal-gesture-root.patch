@@ -1,0 +1,155 @@
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt
+@@ -918,7 +918,18 @@
+         if(actionView.value?.phase in setOf(ActionPhase.WRITING,ActionPhase.UNDOING))return
+         actionPreparation?.cancel();actionPreparation=null;actionDraft.value=null;actionReviewHeads.value=null;actionView.value=null
+     }
+-    fun confirmCapabilityAction(draft:ActionDraft) {
++    private var journalGestureAuthority:JournalGestureAuthority?=null
++    internal fun bindJournalGestureAuthority(authority:JournalGestureAuthority) {journalGestureAuthority=authority}
++    internal fun journalGestureAccepted(lease:JournalGestureAuthority.Lease?):Boolean =
++        journalGestureAuthority?.accepts(lease) ?: (lease==null)
++    internal fun dismissActionDraftFromGesture(draft:ActionDraft?,receipt:JournalUndo?,lease:JournalGestureAuthority.Lease?) {
++        if(!journalGestureAccepted(lease))return
++        if(actionDraft.value!==draft || draft==null && actionReceipt.value?.undo!==receipt)return
++        dismissActionDraft()
++    }
++    internal fun confirmCapabilityAction(draft:ActionDraft,gesture:JournalGestureAuthority.Lease?=null) {
++        // Admission is synchronous. A transaction already accepted here may finish after lock.
++        if(!journalGestureAccepted(gesture))return
+         var started=false
+         run(onError={reason -> if(started)actionView.value=actionView.value?.let {ActionPresentation.refused(it,reason)} }) {
+             require(actionDraft.value===draft) { "Cette proposition a été remplacée." }
+@@ -951,7 +962,8 @@
+         }
+     }
+     fun dismissJournalUndo(receipt: JournalUndo?) { if(journalUndo.value===receipt) { journalUndo.value=null; journalUndoSecondsLeft.value=0 } }
+-    fun undoJournalChange(receipt: JournalUndo) {
++    internal fun undoJournalChange(receipt: JournalUndo,gesture:JournalGestureAuthority.Lease?=null) {
++        if(!journalGestureAccepted(gesture))return
+         val card=actionReceipt.value?.undo===receipt
+         run(onError={reason -> if(card)actionView.value=actionView.value?.copy(phase=ActionPhase.DONE,undoSecondsLeft=null,refusedFr="Annulation refusée : $reason") }) {
+             require(journalUndo.value===receipt) { "Le délai d’annulation est terminé." }
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt
+@@ -213,6 +213,12 @@
+                 HealthWindowPrivacy.recipeCapture(window, recipeCapture, BuildConfig.PRIVATE_RECIPE)
+             }
+             val vm: AppModel = viewModel()
++            val journalGestures=remember(appLock.controller) {JournalGestureAuthority(
++                generation={appLock.controller.authorizationGeneration},
++                allowed={!appLock.controller.state.value.locked && !appLock.controller.state.value.busy &&
++                    lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)})}
++            SideEffect {vm.bindJournalGestureAuthority(journalGestures)}
++            DisposableEffect(journalGestures) {onDispose {journalGestures.close()}}
+             SideEffect { vm.setAmbitionPresentationActive(!lockState.locked) }
+             LaunchedEffect(lockState.locked, vm) {
+                 if (!BuildConfig.D20_ISOLATED_FIXTURE && !lockState.locked)
+@@ -269,7 +275,7 @@
+             // application looked like a default Android application whatever colours it wore.
+             // That is why three recettes in a row asked for a redesign and got adjustments.
+             MaterialTheme(colorScheme = colors, typography = SportTypography, shapes = SportShapes) {
+-                CompositionLocalProvider(LocalAppLock provides lockControls, LocalAssistantInputEnabled provides { !appLock.controller.state.value.locked }, LocalSportHaptics provides state.settings.haptics,
++                CompositionLocalProvider(LocalJournalGestureAuthority provides journalGestures,LocalAppLock provides lockControls, LocalAssistantInputEnabled provides { !appLock.controller.state.value.locked }, LocalSportHaptics provides state.settings.haptics,
+                     LocalGoalFormZone provides AmbitionPathFeedClock.presentationZone(state.settings)) {
+                     // Guidage Outdoor : le réglage haptique suit aussi les vibrations écran éteint (VIBRATE).
+                     LaunchedEffect(state.settings.haptics,state.settings.guidanceVibration,state.settings.guidanceVoice,state.settings.guidanceTurns,state.settings.guidanceWaypoints) { ((application as SportApplication).outdoorGuidance.output as? AndroidGuidanceOutput)?.let {
+@@ -745,6 +751,8 @@
+     val inspectedProof by proofInspector.state.collectAsStateWithLifecycle()
+     DisposableEffect(proofInspector) { onDispose { proofInspector.close() } }
+     val journalUndo by vm.journalUndo.collectAsStateWithLifecycle()
++    val renderedJournalUndo=journalUndo
++    val journalGesture=journalGestureLease()
+     val journalUndoSecondsLeft by vm.journalUndoSecondsLeft.collectAsStateWithLifecycle()
+     val declarationController = vm.ambitionDeclarations
+     DisposableEffect(declarationController) { onDispose { declarationController.dismissReview() } }
+@@ -1195,7 +1203,7 @@
+                     }
+                 }, action = revisionAction, onConfirmAction = revisionController::confirm,
+                 onDismissAction = revisionController::dismissReview,
+-                onUndoAction = { vm.journalUndo.value?.let(vm::undoJournalChange) },
++                onUndoAction = {renderedJournalUndo?.let {vm.undoJournalChange(it,journalGesture)}},
+                 onPrepareReconfirmation = revisionController::prepareReconfirmation,
+                 modifier = Modifier.fillMaxHeight(0.95f))
+             else Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+@@ -1243,7 +1251,7 @@
+                         }, onDelete = { id -> ambitionController.dismissReview(); declarationController.prepareDelete(id) },
+                         onDismiss = declarationController::dismissReview,
+                         onUndo = {
+-                            journalUndo?.takeIf { it === declarationReceipt?.undo }?.let { vm.undoJournalChange(it); declarationController.dismissReview() }
++                            renderedJournalUndo?.takeIf { it === declarationReceipt?.undo && vm.journalGestureAccepted(journalGesture) }?.let { vm.undoJournalChange(it,journalGesture); declarationController.dismissReview() }
+                         },
+                         onConfirm = {
+                             declarationController.confirmationDigest?.let { digest ->
+@@ -1312,7 +1320,7 @@
+                 onConfirm = { placementController.confirm(); Unit },
+                 onDismissReview = placementController::dismissReview,
+                 onClose = closeAmbitionPlacement,
+-                onUndo = { vm.journalUndo.value?.let(vm::undoJournalChange) },
++                onUndo = {renderedJournalUndo?.let {vm.undoJournalChange(it,journalGesture)}},
+                 busy = placementState.busy, errorFr = placementState.errorFr,
+                 onPreview = { proposed -> if (!writingPlacement) {
+                     placementController.dismissReview()
+@@ -1336,7 +1344,7 @@
+                 onDiscardReview = practiceController::discardReview,
+                 onConfirm = { practiceController.confirm(); Unit },
+                 onClose = closeAmbitionPractice,
+-                onUndo = { vm.journalUndo.value?.let(vm::undoJournalChange) })
++                onUndo = {renderedJournalUndo?.let {vm.undoJournalChange(it,journalGesture)}})
+         }
+     }
+     practicePreview?.let { plan -> AmbitionRevisionPreview2027(plan, vm.pack) { practicePreview = null } }
+@@ -1350,6 +1358,7 @@
+     val actionDraft by vm.actionDraft.collectAsStateWithLifecycle()
+     val actionView by vm.actionView.collectAsStateWithLifecycle()
+     val actionReviewHeads by vm.actionReviewHeads.collectAsStateWithLifecycle()
++    val actionGestures=journalActionGestures(vm,actionDraft,vm.actionReceipt.value?.undo,journalGesture)
+     val visibleActionHeads = remember(state.entries) { actionVisibleHeads(state.entries) }
+     val staleAction = actionDraft != null && state.loaded && actionReviewHeads != null && actionReviewHeads != visibleActionHeads
+     LaunchedEffect(staleAction) {
+@@ -1364,22 +1373,23 @@
+             val release = HealthWindowPrivacy.acquire(reviewWindow)
+             onDispose { release() }
+         }
+-        ModalBottomSheet(onDismissRequest=vm::dismissActionDraft,
++        ModalBottomSheet(onDismissRequest=actionGestures.dismiss,
+             sheetState=rememberModalBottomSheetState(skipPartiallyExpanded=true)) {
+             Column(Modifier.verticalScroll(rememberScrollState()).padding(16.dp)) {
+                 ActionCard2027(view,
+-                    onConfirm={actionDraft?.let(vm::confirmCapabilityAction)},
+-                    onDismiss=vm::dismissActionDraft,
+-                    onUndo={vm.actionReceipt.value?.undo?.let(vm::undoJournalChange)})
+-            }
+-        }
+-    }
+-    LaunchedEffect(message,journalUndo) {
++                    onConfirm=actionGestures.confirm,
++                    onDismiss=actionGestures.dismiss,
++                    onUndo=actionGestures.undo)
++            }
++        }
++    }
++    LaunchedEffect(message,journalUndo,journalGesture) {
+         message?.let { text ->
+             val receipt=journalUndo?.takeUnless {vm.actionReceipt.value?.undo===it}
+             val result=snackbar.showSnackbar(text,actionLabel=if(receipt!=null) "Annuler" else null,
+                 duration=if(receipt!=null) SnackbarDuration.Long else SnackbarDuration.Short)
+-            if(result==SnackbarResult.ActionPerformed && receipt!=null)vm.undoJournalChange(receipt)
++            if(!vm.journalGestureAccepted(journalGesture))return@LaunchedEffect
++            if(result==SnackbarResult.ActionPerformed && receipt!=null)vm.undoJournalChange(receipt,journalGesture)
+             else vm.dismissJournalUndo(receipt)
+             if(vm.message.value==text)vm.message.value=null
+         }
+@@ -1794,9 +1804,9 @@
+                         ambitionPlacementOpen = true
+                     },
+                     onPreparePause = { vm.prepareCapabilityAction(CapabilityRequest.PauseGoal(page.goalId)) },
+-                    onConfirmAction = { vm.actionDraft.value?.let(vm::confirmCapabilityAction) },
+-                    onDismissAction = vm::dismissActionDraft,
+-                    onUndoAction = { vm.actionReceipt.value?.undo?.let(vm::undoJournalChange) },
++                    onConfirmAction = actionGestures.confirm,
++                    onDismissAction = actionGestures.dismiss,
++                    onUndoAction = actionGestures.undo,
+                     onOpenThread = { goToTab(0); jourView = "thread" },
+                     refreshing = ambitionPageReading,
+                     zoneId = civilClock.zone.id)

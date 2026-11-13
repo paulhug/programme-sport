@@ -1,0 +1,7 @@
+engine-core/src/main/kotlin/com/programmesport/AssistantEntityReferences.kt
+engine-core/src/test/kotlin/com/programmesport/AssistantEntityReferencesTest.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantDurableRequests.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantStructuredActions.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantIntentOrchestrator.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantProgramRequests.kt
+app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantEntityReferenceP4Test.kt

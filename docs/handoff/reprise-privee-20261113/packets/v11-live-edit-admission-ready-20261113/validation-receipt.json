@@ -1,0 +1,9 @@
+{
+  "pureTests": 25,
+  "newPureTests": 6,
+  "compiler": "Kotlin2.4.20 -Werror JVM17 Java21",
+  "actualDependencyClosure": "/tmp/v11-live-edit-choices-validation-20261113",
+  "log": "/tmp/v11-live-edit-choices-validation-20261113/jvm.log",
+  "androidExecuted": false,
+  "pureSourcesMatchCheckout": true
+}

@@ -37,8 +37,6 @@ import org.maplibre.android.ModuleProvider
 import org.maplibre.android.ModuleProviderImpl
 import org.maplibre.android.camera.CameraPosition
 import org.maplibre.android.camera.CameraUpdateFactory
-import org.maplibre.android.annotations.Marker
-import org.maplibre.android.annotations.MarkerOptions
 import org.maplibre.android.geometry.LatLng
 import org.maplibre.android.http.HttpRequest
 import org.maplibre.android.http.HttpResponder
@@ -639,7 +637,8 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
     val rasterOnline=online && !local && !regionalMode
     val currentRasterOnline=rememberUpdatedState(rasterOnline)
     var map by remember(lifetime) { mutableStateOf<MapLibreMap?>(null) }
-    var searchMarker by remember(lifetime) { mutableStateOf<Marker?>(null) }
+    val searchMarker=remember(lifetime) {NativeSearchMarkerPublication()}
+    val currentSearchSelection=rememberUpdatedState(searchPlacePoint?.let {NativeSearchMarker.Selection(it,searchPlaceLabelFr)})
     var loaded by remember(lifetime) { mutableStateOf(false) }
     var cameraMoving by remember(lifetime) { mutableStateOf(false) }
     val perspectiveCamera = remember(lifetime) { NativeMapPerspectiveCamera(initialCamera?.tilt) }
@@ -683,7 +682,7 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
         creationProbe?.record(NativeMapCreationEvent.VIEW_CONSTRUCTOR_ENTER, alive=lifetime.alive)
         MapView(context, MapLibreMapOptions()
             .camera(CameraPosition.Builder().target(LatLng(center.lat,center.lon)).zoom(zoom).bearing(initialCamera?.bearing ?: 0.0).tilt(NativeMapPerspective.admittedTilt(initialCamera?.tilt)).build())
-            .textureMode(true).logoEnabled(false).attributionEnabled(false)
+            .textureMode(true).logoEnabled(false).attributionEnabled(false).crossSourceCollisions(true)
             .compassEnabled(!externalChrome).zoomGesturesEnabled(true).scrollGesturesEnabled(true).rotateGesturesEnabled(true).tiltGesturesEnabled(true)
             .setPrefetchesTiles(true).setPrefetchZoomDelta(1).actionJournalEnabled(false)).apply {
             creationProbe?.record(NativeMapCreationEvent.VIEW_CONSTRUCTOR_RETURN,System.identityHashCode(this),lifetime.alive)
@@ -764,18 +763,15 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
                     }
                 }
                 listenerOwner.register({ ready.addOnCameraIdleListener(cameraIdle) }, { ready.removeOnCameraIdleListener(cameraIdle) })
-                val markerClicked = MapLibreMap.OnMarkerClickListener { marker ->
-                    if (marker.id != searchMarker?.id) false
-                    else {
-                        if (lifetime.alive && gestureHost.tapAllowed &&
-                            owner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) searchPlaceTap.value()
-                        true
-                    }
-                }
-                listenerOwner.register({ ready.setOnMarkerClickListener(markerClicked) }, { ready.setOnMarkerClickListener(null) })
                 val mapClicked = MapLibreMap.OnMapClickListener { at ->
                     if(!lifetime.alive || !owner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) return@OnMapClickListener true
                     if (!gestureHost.tapAllowed) return@OnMapClickListener true
+                    val markerHits=ready.queryRenderedFeatures(ready.projection.toScreenLocation(at),NativeSearchMarker.LAYER)
+                        .mapNotNull {it.getStringProperty(NativeSearchMarker.TOKEN)}
+                    if(searchMarker.admits(ready.style,currentSearchSelection.value,markerHits)) {
+                        searchPlaceTap.value()
+                        return@OnMapClickListener true
+                    }
                     val point = GeoPoint(at.latitude, at.longitude)
                     val action = pick.value
                     if (action != null && !confirmPoint && owner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
@@ -904,7 +900,7 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
                     { positionProbe?.renderer?.detach() },
                     { view.removeOnDidFinishRenderingFrameListener(renderWitness) },
                     { view.removeOnTileActionListener(tileWitness) },
-                    { foreground.retire();styleSession.retire();cameraCommands.retire();searchMarker=null;map=null },
+                    { foreground.retire();styleSession.retire();cameraCommands.retire();searchMarker.retire();map=null },
                     { if (view.parent === gestureHost) gestureHost.removeView(view) },
                 )
             }
@@ -1142,14 +1138,16 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
         perspectiveRevision=perspectiveCamera.revision, styleGeneration=styleRevision,
         onTargetReached={perspectiveCamera.idle(it)}, onInterrupted={perspectiveCamera.interrupted(it)})
     NativeMapStyleEffect(actualStyle,admittedStyle,foreground,searchPlacePoint to searchPlaceLabelFr,
-        allowed={lifetime.acceptsCallbacks(owner.lifecycle.currentState)},currentStyle={map?.style}) { _ ->
+        allowed={lifetime.acceptsCallbacks(owner.lifecycle.currentState)},currentStyle={map?.style}) { style ->
         val current = map
-        searchMarker?.let { current?.removeMarker(it) }
-        searchMarker = null
+        searchMarker.retire()
         if (cameraActive && lifetime.acceptsCallbacks(owner.lifecycle.currentState) && loaded && current != null && searchPlacePoint?.valid() == true) {
-            searchMarker = current.addMarker(MarkerOptions()
-                .position(LatLng(searchPlacePoint.lat, searchPlacePoint.lon)).title(searchPlaceLabelFr))
+            // The same visible SDK pin bitmap now owns a real symbol collision box.
+            style.addImage(NativeSearchMarker.ICON,nativeSearchMarkerBitmap(context))
         }
+        val selection=searchPlacePoint?.takeIf {it.valid()}?.let {NativeSearchMarker.Selection(it,searchPlaceLabelFr)}
+        val source=style.getSourceAs<GeoJsonSource>(NativeSearchMarker.SOURCE)
+        if(source!=null)searchMarker.publish(style,selection) {source.setGeoJson(it)}
     }
     NativeMapStyleEffect(actualStyle,admittedStyle,foreground,inspected to pointDraft,
         allowed={lifetime.acceptsCallbacks(owner.lifecycle.currentState)},currentStyle={map?.style}) { style ->
@@ -1482,6 +1480,8 @@ internal fun routeMapStyle(layers: List<MapLayer>, route: RunningRoute?, alterna
         "circle-color" to literal("#267BC4"),"circle-opacity" to JsonPrimitive(.18f)))
     layer("live-position-dot","circle","live-position",paint("circle-radius" to JsonPrimitive(6),
         "circle-color" to literal("#267BC4"),"circle-stroke-width" to JsonPrimitive(2.5),"circle-stroke-color" to literal("#FFFFFF")))
+    data(NativeSearchMarker.SOURCE,NativeSearchMarker.data(null,""))
+    rendered.add(NativeSearchMarker.layer())
     // SDK places symbol layers from last to first: reserve these real geometries before labels.
     rendered.addAll(com.programmesport.map.MapLabelClearance.layers("route",
         com.programmesport.outing.MeasuredTrace.MAP_SOURCE, "live-position"))

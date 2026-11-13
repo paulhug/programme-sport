@@ -1,0 +1,13 @@
+JUnit version 4.13.2
+.E..
+Time: 2.718
+There was 1 failure:
+1) rereviewingTheSameWeekDoesNotAddAnIdenticalRecipeAlreadyAdoptedForTheComposite(com.programmesport.CompositeMotorLifecycleIntegrationTest)
+java.lang.AssertionError: The same unchanged programme week cannot accumulate identical recipes on every review
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at com.programmesport.CompositeMotorLifecycleIntegrationTest.rereviewingTheSameWeekDoesNotAddAnIdenticalRecipeAlreadyAdoptedForTheComposite(CompositeMotorLifecycleIntegrationTest.kt:252)
+
+FAILURES!!!
+Tests run: 3,  Failures: 1
+

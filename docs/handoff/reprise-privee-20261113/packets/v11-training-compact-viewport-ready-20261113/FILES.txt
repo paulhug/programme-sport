@@ -1,0 +1,2 @@
+app-ui/src/main/kotlin/com/programmesport/adaptive/Training2027.kt
+app-ui/src/test/kotlin/com/programmesport/adaptive/TrainingCompactViewportJourneyTest.kt

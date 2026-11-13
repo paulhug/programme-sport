@@ -1,0 +1,11 @@
+--- before
++++ after
+@@ -306,7 +306,7 @@
+         assertEquals(listOf("Ajouté pendant la séance : Tirage horizontal à la poulie", "Retiré ou remplacé : Tirage d’un haltère avec appui"), report.changesFr)
+         assertEquals(LineStatus.RETIRED, report.lines.first { it.stepId == "m2" }.status)
+         assertEquals(1, report.lines.first { it.stepId == "m2" }.sets.size)
+-        assertEquals("40 min d'effort mesuré · 3 min de pause", report.durationFr)
++        assertEquals("40 min de séance hors pause, repos inclus · 3 min de pause", report.durationFr)
+         assertTrue(report.timeline.any { it.textFr == "Séance adaptée" })
+     }
+ 

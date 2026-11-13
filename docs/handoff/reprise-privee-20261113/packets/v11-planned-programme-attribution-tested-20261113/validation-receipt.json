@@ -1,0 +1,140 @@
+{
+  "status": "PASS",
+  "ownedPublishFiles": {
+    "engine-core/src/main/kotlin/com/programmesport/SportPlanner.kt": "8f186a7e48575bdebdf64676aafcab6b264ab7f2ad2aca57f9cda2e89fae02a4",
+    "engine-core/src/main/kotlin/com/programmesport/WeekActions.kt": "98acbdbc307686b55c23e3ed4c26788d1ca3b8efae360b581b2b73e10cb95c46",
+    "engine-core/src/main/kotlin/com/programmesport/PlannedSessionFollowUp.kt": "cdfb82ba35cb7023bd1b0b33b5c322697dc072559c0f2e37b3dbf6956d978f42",
+    "engine-core/src/main/kotlin/com/programmesport/PlannedSessionProvenance.kt": "0ec5bb0686589093be582de4cf92cedb11cb0b62f81eedb6039d531ac755a3b3",
+    "engine-core/src/test/kotlin/com/programmesport/PlannedSessionProgrammeAttributionTest.kt": "1c68cb4373abe66e450223c6acd7e1d223a1ae07b482f1d8592814adef7f561a"
+  },
+  "baselineMain": {
+    "path": "/tmp/v11-ui-g-pure-validation-20261113",
+    "compiledMainModules": [
+      "domain-model",
+      "content",
+      "engine-core"
+    ],
+    "compiledBy": "Root immutable G81 exit0; not recompiled by this overlay task",
+    "sourceSelection": "/tmp/v11-ui-integration-20261113-g/source-selection.json",
+    "dependenciesSha256": "8c2b739a23a4d9e51ef26acdedbb5c9868e3250bf9ec1a88d5940f9fa27d13e3"
+  },
+  "compiledMainModulesThisRun": [
+    "engine-core overlay (7 exact sources)"
+  ],
+  "compiledOverlaySources": {
+    "engine-core/src/main/kotlin/com/programmesport/PlannedSessionProvenance.kt": "0ec5bb0686589093be582de4cf92cedb11cb0b62f81eedb6039d531ac755a3b3",
+    "engine-core/src/main/kotlin/com/programmesport/PlannedSessionFollowUp.kt": "cdfb82ba35cb7023bd1b0b33b5c322697dc072559c0f2e37b3dbf6956d978f42",
+    "engine-core/src/main/kotlin/com/programmesport/WeekActions.kt": "98acbdbc307686b55c23e3ed4c26788d1ca3b8efae360b581b2b73e10cb95c46",
+    "engine-core/src/main/kotlin/com/programmesport/ExplicitNumericCorrections.kt": "2e4be605c295fa5bf9abe2bdeae03c2f07282fe6a2ac7c73a5d3f6fb5eb75db1",
+    "engine-core/src/main/kotlin/com/programmesport/SportPlanner.kt": "8f186a7e48575bdebdf64676aafcab6b264ab7f2ad2aca57f9cda2e89fae02a4",
+    "engine-core/src/main/kotlin/com/programmesport/programme/ProgramSheet.kt": "4b6100c0544b58ed782525ba345a0f25e1b266b19e25184724cf82cf4372ed62",
+    "engine-core/src/main/kotlin/com/programmesport/chemin/AmbitionMagnitudes.kt": "0bf94a71cadb6dacd15a7bbf3395267d98a5ad5199721335782a940f5ddd868a"
+  },
+  "compiledTestModules": [
+    "engine-core"
+  ],
+  "compiledTestSources": {
+    "engine-core/src/test/kotlin/com/programmesport/AssistantTestProfile.kt": "bbf7d95ba59f85254ae36d8e59078ec07eddb7f8cf3251d59fd5b031abdb4c14",
+    "engine-core/src/test/kotlin/com/programmesport/PlannedActivityReservationsTest.kt": "8a1637d18232d4347f3b13eb0ec1ef04fb700a5a169354762f7b32147fa2e004",
+    "engine-core/src/test/kotlin/com/programmesport/AssistantBodyGoalPrivacyTest.kt": "cb20a2c08c78674d93f57eef39cb2d8a7d74d485d8dc069fbac091cc871c0c18",
+    "engine-core/src/test/kotlin/com/programmesport/AssistantModelPrivacyTest.kt": "a450f41991019915524a4c1d316298bc0d24a0417e264358e91f78b3fe2be377",
+    "engine-core/src/test/kotlin/com/programmesport/AssistantCanonicalActivityPrivacyTest.kt": "06f082e11b5f12766de92f9c6be41b75e860e6d72a243b00281d0cb08dbc201f",
+    "engine-core/src/test/kotlin/com/programmesport/CanonicalActivityProvenanceTest.kt": "814ef2058764bca58b3261e4883b378dc3224bece69ff7e69d7bc7f88772c9e7",
+    "engine-core/src/test/kotlin/com/programmesport/CompositeMotorLifecycleIntegrationTest.kt": "fd51f448add4bd425a11cd8fe496eae3a28bff22f357f43d309644902247757d",
+    "engine-core/src/test/kotlin/com/programmesport/SportPlannerAndroidReceptionTest.kt": "b4069ea837844fd85af4c5f700c59a0b4a20a9dcc3b82b7a0549451c3ffbf8ee",
+    "engine-core/src/test/kotlin/com/programmesport/SportPlannerCivilTimePolicyTest.kt": "2331629bff09ef10ca48b1a074d38d2867d52f339d12ff3070449d9435ab7ce7",
+    "engine-core/src/test/kotlin/com/programmesport/SportPlannerContradictionsStructureTest.kt": "03eba5d61bd0bdf6a5db7bfde67179bbe24d1711dbddda5da013725351512ad5",
+    "engine-core/src/test/kotlin/com/programmesport/SportPlannerContradictoryExceptionsTest.kt": "b9f334c362bbd30b8e68c0bff9b0c838275f17f084cd6b3bb3570996a32d2b6b",
+    "engine-core/src/test/kotlin/com/programmesport/SportPlannerDstTest.kt": "07ab16e8f8c20267a4c7b1bfa73661acc0bfe52e1486d3d5b2efa9bf48ab8335",
+    "engine-core/src/test/kotlin/com/programmesport/SportPlannerGoalAttributionTest.kt": "6ec8feb3fbfe239b500cd04bc4053efc583e5c1d890860104c4e2b3eb3eaa361",
+    "engine-core/src/test/kotlin/com/programmesport/SportPlannerHorizonPastSlotsTest.kt": "4ff07293dca473f56e73bb999c1f0b120abd68b1b847bc20e81a460e3ce83472",
+    "engine-core/src/test/kotlin/com/programmesport/SportPlannerP5CommitmentsTest.kt": "8d23084ce5755c7221f6fa4154285a25227404b51daaae572ba366e296e6b55e",
+    "engine-core/src/test/kotlin/com/programmesport/SportPlannerPreferredDaysEvidenceTest.kt": "c40bf42cc74583404d90020253696f79345eb67d6029586382aeeb1e73bd19e2",
+    "engine-core/src/test/kotlin/com/programmesport/SportPlannerPreferredDaysTest.kt": "ea30fd9e4d3924230fdeb1b4dadee8aeabcc894daa96b9289570cb29d9db3efe",
+    "engine-core/src/test/kotlin/com/programmesport/SportPlannerRestDecisionTest.kt": "4ef6b5e998e777bff78cf1a17f17fed224878ba71e320a3c2ad6eae28fcefe32",
+    "engine-core/src/test/kotlin/com/programmesport/SportPlannerTest.kt": "99f8b22f69985ed503ff5f3dd1dcd7f43601363a657a8322eaaf84b338816c80",
+    "engine-core/src/test/kotlin/com/programmesport/SportPlannerWeeklyBudgetsTest.kt": "7b4552ebfb628ee36a0154f6aa18d769c27f441ea6d220ef79d0c31bf7797e46",
+    "engine-core/src/test/kotlin/com/programmesport/CompositeWeekPreparationJourneyTest.kt": "bcc3c4fedb1c69c42d7b3768f109c467019816f575772527ce054abb56ce9e2c",
+    "engine-core/src/test/kotlin/com/programmesport/PlannedSessionFollowUpTest.kt": "0230e86f09de44aab7881520e6e4eb7de5f2ca29f5960a2632b4abfeef532f08",
+    "engine-core/src/test/kotlin/com/programmesport/ProgramAdaptationJourneyTest.kt": "88282eb2998f25008ac247df96d7c1134e57bde67dfabe08b6fa6a89fb9ff8d3",
+    "engine-core/src/test/kotlin/com/programmesport/WeeklyBudgetPlannerAdapter.kt": "04c4f7a4c933b4d923ffdd8fdbf97a7b31a19b7e4936e4676012509074e4d91d",
+    "engine-core/src/test/kotlin/com/programmesport/CalibrationPlanningTest.kt": "abc77eb2e936a3233809747947701209a5c150adcc0eac05722171d3bc6de6af",
+    "engine-core/src/test/kotlin/com/programmesport/PrescriptionPlanningTest.kt": "73f7bbb920fc05033020fc01aa75381c45e3833696c00f5da8ce4b36e8d97567",
+    "engine-core/src/test/kotlin/com/programmesport/PlannedSessionProgrammeAttributionTest.kt": "1c68cb4373abe66e450223c6acd7e1d223a1ae07b482f1d8592814adef7f561a",
+    "engine-core/src/test/kotlin/com/programmesport/programme/CompositeBenchVariantAdoptionJourneyTest.kt": "49302ed38ba8c88d093194ca0c067790395ddb6b88406e746a1b2a3bea868295",
+    "engine-core/src/test/kotlin/com/programmesport/programme/CompositeFirstCalibrationVariantJourneyTest.kt": "f9dba42bedf4ca190de3dfcfbb7bd2f13407f1876e2665d7b211c269ed5893e6",
+    "engine-core/src/test/kotlin/com/programmesport/programme/CompositeNumericRectificationJourneyTest.kt": "51ed2c77145f86c182553309c7005da484154156feb6daf280a72df166920878",
+    "engine-core/src/test/kotlin/com/programmesport/chemin/c5/CompositeProgramJourneyTest.kt": "13008405ae2927ba2e6fce3873c043f4aa4855372f9b0f60f2eb97a87ba6d156"
+  },
+  "green": {
+    "tests": 232,
+    "classes": 29,
+    "failures": 0,
+    "seconds": 14.4,
+    "log": "junit-final.log"
+  },
+  "redProofs": [
+    {
+      "log": "junit-red.log",
+      "tests": 2,
+      "failures": 2,
+      "scope": "Initial real WeekActions/G81+MotorLifecycle192 producer before attribution: two owners coalesce; repeated multi-programme week duplicates"
+    },
+    {
+      "log": "junit-followup-red.log",
+      "tests": 7,
+      "failures": 1,
+      "scope": "Valid v1 producer, acquired global family FollowUp: known owner B masks missed owner A"
+    },
+    {
+      "log": "junit-followup-red-final.log",
+      "tests": 7,
+      "failures": 1,
+      "scope": "Independent old FollowUp coverage overlay, v1 origin decoding retained; exact seven-case test source from the 231 green stage"
+    },
+    {
+      "log": "junit-content-red.log",
+      "tests": 8,
+      "failures": 1,
+      "scope": "Actual fixed-clock canonical settings45->20 changes prescription while timestamp plan.id, owner and slot stay equal; pre-digest v1 envelope collides"
+    }
+  ],
+  "jvm": {
+    "java": "/workspace/sport-toolchain/java21/bin/java",
+    "kotlin": "2.4.20",
+    "target": 17,
+    "flags": [
+      "-nowarn"
+    ],
+    "Werror": false
+  },
+  "formatChange": "PERSISTED existing Source.recordId and derived Activity.id/Entry.entity for NEW WeekActions intents only; FINAL grammar in FORMAT.md, acknowledged by Root for commit/plan",
+  "productionCallers": [
+    "WeekActions.prepare existing producer",
+    "SportPlanner.plan existing pending-intention guard",
+    "PlannedSessionFollowUp.read existing WeekReview2027 consumer"
+  ],
+  "semantics": [
+    "No allocator, Coach.serves, dose, formula, threshold, duration, confidentiality classifier or schema changes",
+    "New source ownership from placedForGoalId and canonical Input goals; no fallback to raw/filtered world.programs",
+    "Known owners require same goal and parent plus exact prescription; two legitimate adopted occurrences are kept",
+    "Legacy remains unattributed with acquired family behavior, no old event rewrites",
+    "Digest is content identity, not authorization; all actions remain existing P4/CAS",
+    "Known covered B can coexist with next A in FollowUp; no planned credit or catch-up debt"
+  ],
+  "excluded": [
+    "Full suite",
+    "domain-model tests",
+    "content tests",
+    "SDK/app/data-local/connectors compilation",
+    "Gradle/Git/Android/CI",
+    "WorkingMain in-flight underlays",
+    "Privacy/CanonicalActivityProvenance mutations"
+  ],
+  "baselineOwnedSourcesBeforeThisTask": {
+    "/tmp/v11-composite-motor-lifecycle-tested-20261113/engine-core/src/main/kotlin/com/programmesport/SportPlanner.kt": "15538e67a1274ba24f84a227a9458db551f5ec4545a1ab1a7209eea6097d1e2f",
+    "/tmp/v11-ui-g-pure-validation-20261113/engine-core/src/main/kotlin/com/programmesport/WeekActions.kt": "8cff0b878b67ad255263e417876d739e7f4cf981f344edd47694c3e85903bbf7",
+    "/tmp/v11-ui-g-pure-validation-20261113/engine-core/src/main/kotlin/com/programmesport/PlannedSessionFollowUp.kt": "d6cc6eae0ea30455262b3f6201fbe7dc6db81afbc2a36d037bff567f0eb4a328"
+  },
+  "frozenHarness": "/tmp/v11-planned-programme-attribution-validation-20261113"
+}

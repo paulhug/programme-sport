@@ -1,0 +1,65 @@
+{
+  "scope": "LOCAL_TEST_JVM_CACHE",
+  "user_home": "/tmp/v11-official-gradle-run-20261113/sdk-causal-test-home",
+  "directories_and_locks": "private",
+  "versions": [
+    {
+      "source": "/workspace/sport-android-user/.m2/repository/org/robolectric/android-all-instrumented/14-robolectric-10818077-i7/android-all-instrumented-14-robolectric-10818077-i7.jar",
+      "link": "/tmp/v11-official-gradle-run-20261113/sdk-causal-test-home/.m2/repository/org/robolectric/android-all-instrumented/14-robolectric-10818077-i7/android-all-instrumented-14-robolectric-10818077-i7.jar",
+      "bytes": 151142227,
+      "sha256": "3fdac2d463f431c6b8d83b9d0ca739e795de75fffedee648c6761bd4bd864701",
+      "linked_individual_file": true
+    },
+    {
+      "source": "/workspace/sport-android-user/.m2/repository/org/robolectric/android-all-instrumented/14-robolectric-10818077-i7/android-all-instrumented-14-robolectric-10818077-i7.jar.sha512",
+      "link": "/tmp/v11-official-gradle-run-20261113/sdk-causal-test-home/.m2/repository/org/robolectric/android-all-instrumented/14-robolectric-10818077-i7/android-all-instrumented-14-robolectric-10818077-i7.jar.sha512",
+      "bytes": 128,
+      "sha256": "ba4635da15dc30870ef831d17cea8c37fdea11d3b524f7fbb81d537c8ef87c92",
+      "linked_individual_file": true
+    },
+    {
+      "source": "/workspace/sport-android-user/.m2/repository/org/robolectric/android-all-instrumented/14-robolectric-10818077-i7/android-all-instrumented-14-robolectric-10818077-i7.pom",
+      "link": "/tmp/v11-official-gradle-run-20261113/sdk-causal-test-home/.m2/repository/org/robolectric/android-all-instrumented/14-robolectric-10818077-i7/android-all-instrumented-14-robolectric-10818077-i7.pom",
+      "bytes": 1391,
+      "sha256": "66fd972dda30382c94afc84414cdb62bfdd7a43ddd558ccda0f04a92ab9aea1a",
+      "linked_individual_file": true
+    },
+    {
+      "source": "/workspace/sport-android-user/.m2/repository/org/robolectric/android-all-instrumented/14-robolectric-10818077-i7/android-all-instrumented-14-robolectric-10818077-i7.pom.sha512",
+      "link": "/tmp/v11-official-gradle-run-20261113/sdk-causal-test-home/.m2/repository/org/robolectric/android-all-instrumented/14-robolectric-10818077-i7/android-all-instrumented-14-robolectric-10818077-i7.pom.sha512",
+      "bytes": 128,
+      "sha256": "909240c18f7e88f134f52e995d25ffc995a9ee8508b557a145e2a86ef92d27eb",
+      "linked_individual_file": true
+    },
+    {
+      "source": "/workspace/sport-android-user/.m2/repository/org/robolectric/android-all-instrumented/16-robolectric-13921718-i7/android-all-instrumented-16-robolectric-13921718-i7.jar",
+      "link": "/tmp/v11-official-gradle-run-20261113/sdk-causal-test-home/.m2/repository/org/robolectric/android-all-instrumented/16-robolectric-13921718-i7/android-all-instrumented-16-robolectric-13921718-i7.jar",
+      "bytes": 213431622,
+      "sha256": "16f1f751643d1d3d5592008846bbdfc1e57cff15e6ec303d26584de3b6ac25ec",
+      "linked_individual_file": true
+    },
+    {
+      "source": "/workspace/sport-android-user/.m2/repository/org/robolectric/android-all-instrumented/16-robolectric-13921718-i7/android-all-instrumented-16-robolectric-13921718-i7.jar.sha512",
+      "link": "/tmp/v11-official-gradle-run-20261113/sdk-causal-test-home/.m2/repository/org/robolectric/android-all-instrumented/16-robolectric-13921718-i7/android-all-instrumented-16-robolectric-13921718-i7.jar.sha512",
+      "bytes": 128,
+      "sha256": "48614954c74748fc741bdc2e2e0cc4fa41b24acdef54ab80fa332a273b086edf",
+      "linked_individual_file": true
+    },
+    {
+      "source": "/workspace/sport-android-user/.m2/repository/org/robolectric/android-all-instrumented/16-robolectric-13921718-i7/android-all-instrumented-16-robolectric-13921718-i7.pom",
+      "link": "/tmp/v11-official-gradle-run-20261113/sdk-causal-test-home/.m2/repository/org/robolectric/android-all-instrumented/16-robolectric-13921718-i7/android-all-instrumented-16-robolectric-13921718-i7.pom",
+      "bytes": 1391,
+      "sha256": "5275829c4d2f68823625cc477a4047394fb22cdce821077e6e8b3249a6f8408a",
+      "linked_individual_file": true
+    },
+    {
+      "source": "/workspace/sport-android-user/.m2/repository/org/robolectric/android-all-instrumented/16-robolectric-13921718-i7/android-all-instrumented-16-robolectric-13921718-i7.pom.sha512",
+      "link": "/tmp/v11-official-gradle-run-20261113/sdk-causal-test-home/.m2/repository/org/robolectric/android-all-instrumented/16-robolectric-13921718-i7/android-all-instrumented-16-robolectric-13921718-i7.pom.sha512",
+      "bytes": 128,
+      "sha256": "663b44764129f6d8556e210b9a06f695e4b9ca77a71beccc2cc496e6b1a156ad",
+      "linked_individual_file": true
+    }
+  ],
+  "api33": "not substituted; normal resolver may fetch missing official Android13/API33 runtime",
+  "keystore_created": false
+}

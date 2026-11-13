@@ -1,0 +1,6 @@
+eb530f2a66e24847bd43ee8e15c21ebf2540bf29dc58450ce6408f25821844ae  app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingRuntime.kt
+329170f722104927499eb46a7e754e957b49c6753cc931e858e64d76276e1354  app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingService.kt
+5eabc4f96b9a7638fcbb3e653c2425cc7dc8202c2c8cefb5d08a095b9615227a  app-ui/src/main/kotlin/com/programmesport/adaptive/NativeMap.kt
+4d3dc053568acbf704db2a8bc655f672134e2a80a4c49114666afc3610587b15  app-ui/src/main/kotlin/com/programmesport/adaptive/NativeMapPerspective.kt
+0d884f7dc7c7595582bf8b13eb2426fdbf9c4c2240d20c73039f555368518dc1  app-ui/src/main/kotlin/com/programmesport/adaptive/NativeMapStyleSession.kt
+e11d7d1f6bce5b4734648b9c892c67dd5d37e418b2d7d8bcf9bc1583f00d900b  app-ui/src/main/kotlin/com/programmesport/adaptive/RoutePlanner.kt

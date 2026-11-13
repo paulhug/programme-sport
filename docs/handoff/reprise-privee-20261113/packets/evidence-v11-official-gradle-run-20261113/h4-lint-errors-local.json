@@ -1,0 +1,65 @@
+{
+  "contract": "ci-lint-errors-v1",
+  "provenance": {
+    "repository": "paulhug/programme-sport",
+    "source_sha": "24d3c0a50aecb0538aaee83e4cad1d88dc137e26",
+    "run_id": 43410405580,
+    "run_attempt": 1,
+    "origin": "LOCAL_BUILD_FILES",
+    "source_binding": "EXPLICIT_CALLER_BUILD_IDENTITY",
+    "build_nonce": "11e85eca8c21428dac7660b04707bcba",
+    "started_at_ns": 1794573994431318344,
+    "build_root": "/tmp/v11-official-gradle-run-20261113",
+    "report_files": {
+      "buildout-h4/app-ui/reports/lint-results-preview.xml": {
+        "sha256": "ee9c9ab715588180e0561bebe4e15ab1105bfc6a0c6a9ee57ae344c1852b0f3e",
+        "bytes": 121149,
+        "mtime_ns": 1794574617782559550
+      }
+    },
+    "gradle_process_ledger_checked": true,
+    "gradle_exit_code": 1,
+    "gradle_cause": "lint-error"
+  },
+  "reports": [
+    {
+      "file": "buildout-h4/app-ui/reports/lint-results-preview.xml",
+      "sha256": "ee9c9ab715588180e0561bebe4e15ab1105bfc6a0c6a9ee57ae344c1852b0f3e",
+      "bytes": 121149,
+      "severities": {
+        "warning": 106,
+        "error": 1,
+        "hint": 9
+      },
+      "reported_errors": 1
+    }
+  ],
+  "errors": [
+    {
+      "id": "StateFlowValueCalledInComposition",
+      "severity": "error",
+      "message": "StateFlow.value should not be called within composition",
+      "locations": [
+        {
+          "file": "/tmp/v11-official-h4-qualification-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/Training2027Host.kt",
+          "line": 216,
+          "column": 83,
+          "source_code": "    val opening = shownKey?.let { openings.find(it, maxOf(dataEpoch, vm.dataEpoch.value)) }",
+          "source_pointer": "                                                                                  ~~~~~"
+        }
+      ],
+      "source_report": "buildout-h4/app-ui/reports/lint-results-preview.xml",
+      "report_format": "lint-xml",
+      "suppressed": false,
+      "source_sha": "24d3c0a50aecb0538aaee83e4cad1d88dc137e26",
+      "file": "/tmp/v11-official-h4-qualification-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/Training2027Host.kt",
+      "line": 216,
+      "column": 83
+    }
+  ],
+  "reported_error_rows": 1,
+  "active_error_rows": 1,
+  "cross_format_deduplication": false,
+  "all_supported_reports_parsed": true,
+  "lint_pass_claim": false
+}

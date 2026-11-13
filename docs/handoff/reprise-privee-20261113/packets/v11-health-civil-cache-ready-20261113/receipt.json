@@ -1,0 +1,25 @@
+{
+  "files": [
+    "engine-core/src/main/kotlin/com/programmesport/HealthDailyCivilScope.kt",
+    "engine-core/src/test/kotlin/com/programmesport/HealthDailyCivilScopeTest.kt",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthSyncResultHost.kt",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthReading2027.kt",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthManualDailyProgress.kt",
+    "connectors/src/main/kotlin/com/programmesport/healtharchive/HealthConnectDailyAggregateReader.kt",
+    "app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthDailyCacheZoneJourneyTest.kt",
+    "app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthDailyRequestedZoneTest.kt"
+  ],
+  "fixes": [
+    "Never derive a current-zone measurement date from another-zone manual daily cache; query only current zone. Historical receipt keeps explicit original zone. Same named B days require full unique certified B coverage(null counts checked absence,zero counts value). Old ticket mismatch does not override a newer owning run.",
+    "Read recent2DEVICEdays cache even without manual ticket; separate bounded history/recent queries avoid large gap scans; no sum.",
+    "HealthSync host observes actual DEVICE clock,broadcast/resume,cache changes/presentation. New synchronous slot on source/calendar scope; stale IO writes only retired slot. Minute age labels update without rereading SQL. Drop unknown old-zone nextWindow instead of reusing wrong calendar.",
+    "HealthReading daily cache rechecks local revision/presentation/device before returning; explicit archived zoneA remains readable while deviceB,knownsource retained even when current zone has no rows.",
+    "Reader SDK preflight refuses requested ticketA versus DEVICEB before any SDK/permission call,QUERY_TIMEZONE_CHANGED/REQUEST; never label bucketB asA. Raw instant archives and ticket/cache remain unchanged."
+  ],
+  "readerCumulative": "This full reader contains PRIOR provenance-metadata fallback,query-scoped exact-filter memoization,all cancellation/permission guards AND new requestedZone guard. Use this full source instead of older reader snapshots.",
+  "qualification": "6/6PASS engine-only isolated Java21/K2 at /tmp/v11-health-daily-scope-validation-20261113-02. No app/connectors/data-local/JVM/SDK/Android/Gradle/Git/CI execution.",
+  "sdkTests": "8written/not executed:7HealthDailyCacheZoneJourneyTest (A/B+DB reopen,matchingB wholecoverage,verifiednullvsunknown,explicit historicalA,retired read atzone/cache change,recentautomatic withoutticket,real Main host clocks/cachewrite/sportzone with realSQLmonitor held to deterministically exclude stale first frame) +1HealthDailyRequestedZoneTest (zeroSDKcalls beforezoneerror).",
+  "lexical": "Initialglobal imports check1510/1318OK. Final global check detected external WIP SessionChangeSheet.kt65 missing rememberUpdatedState import; ours no signal. Agent3/Root informed, file not edited by this lot.",
+  "limits": "Historical daily checkpointA does not certify B without actual full B coverage. No cache deletion/rewriting to invent results; no archived measurement reinterpreted by sport settings.",
+  "unchanged": "No pins,agent1HealthFactsReading/HealthSportFactsTool,LocalStore/HealthDataStore/AppModel/Main mutated; no stored format,key,schema,permission,crypto or backup changes."
+}

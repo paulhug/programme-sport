@@ -1,0 +1,108 @@
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt
+@@ -383,7 +383,9 @@
+     /** D-30 : les fiches terrain mises en favori, sur l'appareil seulement. */
+     /** Politique de narration observable : les écrans retirent un récit dès qu'un accord tombe (Paramètres). */
+     internal val narrationPolicy: StateFlow<NarrationPolicy> by lazy {
+-        combine(cloudPreferences.changes, state) { _, _ -> currentNarrationPolicy() }
++        combine(cloudPreferences.changes, state,
++            androidx.compose.runtime.snapshotFlow {narrationPrivateScenes.value},
++            narrationPresentationRevision) { _, _, _, _ -> currentNarrationPolicy() }
+             .onEach { narrationMemory.forgetDisallowed(it) }
+             .stateIn(viewModelScope, SharingStarted.Eagerly, currentNarrationPolicy())
+     }
+@@ -399,18 +401,27 @@
+     internal companion object { const val ONLINE_NARRATION_KEY = "online-enabled" }
+     /** Les récits : en mémoire vive seulement, jamais écrits sur le disque. */
+     private val narrationMemory = NarrationMemory()
++    private val narrationPresentationRevision=MutableStateFlow(0L)
++    internal fun refreshNarrationPresentation() {narrationPresentationRevision.update {it+1}}
++    // Only scene flags, no health values or text. Sticky for pinned legacy hosts.
++    private val narrationPrivateScenes=androidx.compose.runtime.mutableStateOf<Set<FactNarrator.Scene>>(emptySet())
+     /** La politique de narration du moment, lue directement (les accords comme ils sont, pas comme ils étaient). */
+     internal fun currentNarrationPolicy(): NarrationPolicy {
+         // V1.1 : l'IA rédige partout, d'abord sur le téléphone (rien ne sort, rien n'est facturé).
+         val local = state.value.settings.localAssistantEnabled
++        val gestures=journalGestureAuthority
++        val presentation=gestures?.capture()
++        val settingsRevision=state.value.entries.firstOrNull {it.kind=="settings" && it.entity=="preferences"}?.id
+         return NarrationPolicy(
+             online = local || cloudPreferences.enabled,
+-            health = state.value.settings.assistantHealthAccess && (local || cloudPreferences.enabled && cloudPreferences.healthConsent))
++            health = state.value.settings.assistantHealthAccess && (local || cloudPreferences.enabled && cloudPreferences.healthConsent),
++            local=local,active=gestures==null || presentation!=null,
++            revision=Triple(assistantGeneration,settingsRevision,presentation),privateScenesSeen=narrationPrivateScenes.value)
+     }
+     /** Gemma s'il est installé, sinon Gemini Nano ; null sans modèle du téléphone. */
+-    private fun phoneBackend(): LocalChatBackend? {
++    private fun phoneBackend(expectedGeneration:Long): LocalChatBackend? {
+         if (!state.value.settings.localAssistantEnabled) return null
+-        val gemma = if (runCatching { localAssistant.installed() }.getOrDefault(false)) localAssistant.backendForGeneration() else null
++        val gemma = if (runCatching { localAssistant.installed() }.getOrDefault(false)) localAssistant.backendForGeneration(expectedGeneration) else null
+         val nano = if (nanoAssistant.availability.value == NanoAssistant.Availability.AVAILABLE) nanoAssistant else null
+         return gemma?.let { LocalChain(it, nano) } ?: nano
+     }
+@@ -421,25 +432,44 @@
+      * l'appel ET au retour de la réponse. null = le texte du moteur reste.
+      */
+     internal suspend fun narrate(scene: FactNarrator.Scene, facts: List<String>, lead: String): String? {
+-        if (facts.isEmpty() || !currentNarrationPolicy().allows(scene)) return null
+-        val key = FactNarrator.key(scene, facts, lead)
+-        narrationMemory.get(key, currentNarrationPolicy())?.let { return it }
+-        // V1.1 : le modèle du téléphone rédige d'abord, sans plafond d'appels ni coût. Les faits restent sur l'appareil.
+-        phoneBackend()?.let { phone ->
+-            return narrationLock.withLock {
+-                narrationMemory.get(key, currentNarrationPolicy())?.let { return@withLock it }
+-                val conversation = ChatConversation("narration-$key", FactNarrator.system(scene), emptyList(), 0,
+-                    outputTokens = FactNarrator.OUTPUT_TOKENS, demanding = scene.demanding)
+-                val reply = try { kotlinx.coroutines.withTimeout(45_000) { phone.chat(conversation, FactNarrator.message(facts, lead)) {} } }
+-                    catch (e: kotlinx.coroutines.TimeoutCancellationException) { null }
+-                    catch (e: CancellationException) { throw e }
+-                    catch (e: Exception) { null } ?: return@withLock null
+-                if (!currentNarrationPolicy().allows(scene)) return@withLock null
+-                FactNarrator.accept(reply.text, facts, lead, scene)?.also { narrationMemory.put(key, scene, it) }
+-            }
+-        }
+-        // Screen narration is automatic. A legacy preference cannot authorize a paid background call.
+-        return null
++        if(facts.isEmpty())return null
++        val request=FactNarrator.request(scene,facts,lead,state.value.goals)
++        // Register before cache/model admission, including a currently refused request.
++        if(request.health && scene !in narrationPrivateScenes.value)
++            narrationPrivateScenes.value=narrationPrivateScenes.value+scene
++        val initial=currentNarrationPolicy().authorization()
++        val lease=NarrationRequestPrivacy.Lease.capture(request,initial) ?: return null
++        val settingsRevision=state.value.entries.firstOrNull {it.kind=="settings" && it.entity=="preferences"}?.id
++        val modelGeneration=localAssistant.requestGeneration()
++        suspend fun authorization():NarrationRequestPrivacy.Authorization {
++            val current=currentNarrationPolicy().authorization()
++            if(!lease.current(current) || localAssistant.requestGeneration()!=modelGeneration)return current.copy(active=false)
++            // Canonical immutable head also retires a withdrawn/reopened consent that a
++            // conflated StateFlow did not observe. These reads never call a health SDK.
++            val canonical=repo.currentKinds(setOf("settings")).singleOrNull {
++                it.kind=="settings" && it.entity=="preferences" && !it.deleted
++            }
++            val allowed=canonical?.takeIf {it.id==settingsRevision}?.let {
++                val settings=Codec.json.decodeFromString<Settings>(it.payload)
++                settings.localAssistantEnabled && (!request.health || settings.assistantHealthAccess)
++            }==true
++            return currentNarrationPolicy().authorization().let {
++                if(allowed && localAssistant.requestGeneration()==modelGeneration)it else it.copy(active=false)
++            }
++        }
++        return narrationLock.withLock {
++            try {
++                kotlinx.coroutines.withTimeout(45_000) {
++                    NarrationRequestPrivacy.generate(request,lease,::authorization,
++                        backend={phoneBackend(modelGeneration)},
++                        cached={r,p->narrationMemory.get(r,p)},
++                        publish={r,text,p->narrationMemory.put(r,text,p)})
++                }
++            } catch(e:kotlinx.coroutines.TimeoutCancellationException) {null}
++              catch(e:CancellationException) {throw e}
++              catch(e:Exception) {null}
++        }
++        // Automatic screen narration never selects an online fallback.
+     }
+ 
+     internal fun onlineBackend(local: LocalChatBackend?): LocalChatBackend = DualCloudBackend(

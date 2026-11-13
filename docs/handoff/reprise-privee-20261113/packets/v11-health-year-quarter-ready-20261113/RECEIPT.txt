@@ -1,0 +1,22 @@
+Health one-year -> quarter real recovery integration — READY
+
+ONE new SDK class, TWO full journeys WRITTEN ONLY, NOT COMPILED OR EXECUTED. No production, central, acquired fixture or pinned file modified. No new production defect presumed from unexecuted tests.
+
+True production path: AppModel from TestSportApplication -> real in-memory Room journal + actual application HealthAutoController -> HealthConnectDataEntry screen/manual factory -> HealthConnectDurableImport/HealthConnectDataImport -> real synthetic HealthDataStore SQL. Fake is the existing HealthConnectArchiveTransport port, never SDK permissions/device. The VM's loaded state and dataEpoch gate the visible screen. Canonical Room journal is compared before/after.
+
+Journey 1:
+- Select real 1 an chip / Importer mes données Santé button, all 31 normative types.
+- Deterministic non-retry source failures only for steps/distance/active calories; other28 raw family receipts complete. Canonical UI diagnosis names the3 families, shows closed reason/exception, hides private token.
+- Change real3mois chip: old receipt is qualified, pending run/choice not replaced, incompatible new import disabled. No false claim the quarter was read.
+- Explicitly resume stored year, read daily history, hold a raw Distance response, then click Arrêter la synchronisation. Durable owner retires before noncooperative source returns.
+- Resume same run; all31 family receipts confirm. Previously confirmed28 raw/changes families are not read/validated twice. Daily cursor resumes without querying admitted days again; zero and absent remain distinct.
+- Explicitly import the still-selected new quarter only after completion. New run, confirmed once, overlapping daily rows are replaced without addition or duplicate keys. Automatic choice/anchor remain absent; real device gateway calls and journal entries stay unchanged.
+
+Journey 2:
+- Real1an/all31 selection with fake history right limited to30days.
+- Canonical FAILED/partial receipt, exact known recent day coverage and no invented older zeros; history permission diagnostic visible despite no readable old raw family.
+- Changing3mois leaves those known rows and owning failed run intact, without a new result or implicit grant.
+
+Minimal payload: empty but complete bounded raw windows, 4 canonical daily families with small constants/null/zero. No real health values or provider requests. 90s UI predicate timeout covers one-year31-family SQL choreography, not artificial retry sleeps; nonretry synthetic faults avoid30/60s retry waits. Production periods/quotas/family lists are unchanged.
+
+Verification: lexical import checker log + one-file delimiter check only. No SDK/local app/JVM app/Gradle/Git/CI execution. No physical S25 proof or claimed fix; association-mismatch fixture is an illustrative source failure, not a diagnosis of that device. READONLY30j is a separate explicit fake case, not an assertion the owner lacks rights.

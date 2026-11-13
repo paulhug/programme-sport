@@ -1,0 +1,5 @@
+outdoor-follow/src/main/kotlin/com/programmesport/nav/LiveGuidance.kt
+outdoor-follow/src/main/kotlin/com/programmesport/nav/GuidanceRouteGeometry.kt
+outdoor-follow/src/main/kotlin/com/programmesport/outing/OutdoorFollow.kt
+outdoor-follow/src/test/kotlin/com/programmesport/nav/LiveGuidanceGeometryTest.kt
+outdoor-follow/src/test/kotlin/com/programmesport/nav/OutdoorFollowGeometryTest.kt

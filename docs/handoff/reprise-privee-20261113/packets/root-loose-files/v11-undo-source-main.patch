@@ -1,0 +1,12 @@
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt
+@@ -216,7 +216,8 @@
+             val journalGestures=remember(appLock.controller) {JournalGestureAuthority(
+                 generation={appLock.controller.authorizationGeneration},
+                 allowed={!appLock.controller.state.value.locked && !appLock.controller.state.value.busy &&
+-                    lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)})}
++                    lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)},
++                sourceGeneration={vm.dataEpoch.value})}
+             SideEffect {vm.bindJournalGestureAuthority(journalGestures)}
+             ObserveNarrationPresentation(vm)
+             DisposableEffect(journalGestures) {onDispose {journalGestures.close()}}

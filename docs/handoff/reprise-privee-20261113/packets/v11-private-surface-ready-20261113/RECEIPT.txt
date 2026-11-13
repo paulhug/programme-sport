@@ -1,0 +1,16 @@
+Private surface SavedState ownership — READY
+
+4 exact changed/new files + Main ROOT patch (3 hunks). Main/CentralNavigationMemory/VM/Repo not edited by agent.
+
+Proven routes:
+- ProgressScreen -> BodyProgress2027 directly: rememberSaveable sourceChoice stores BodyMeasure.sourceFr, copied from free Observation.source.name. Choosing the source serializes that private label in the Android parent registry.
+- Main syncPage -> HealthConnectDataEntry directly: navigation date text is a free editable String saved by HealthArchiveNavigation, including unsubmitted/invalid text. No outer RAM registry covered this route.
+- Main Corps digital + Samsung source also lacked the existing RAM boundary; Main patch covers these two production hosts without editing pinned content.
+
+Correction: PrivateSurfaceStateHost reuses CentralNavigationMemory.editorUiState/rememberVolatileEditorOwner/VolatileUiStateHost unchanged. Only public prefix + random UUID owner enters parent SavedState. Prefix key isolates different surfaces at the same call site. Existing epoch clearing invalidates mounted private state; same VM keeps drafts during rotation/pause. HC and BodyProgress public signatures unchanged; their private content is now wrapped at entry for all callers. Existing Goal/Journal editor RAM boundaries retained.
+
+Root patch /tmp/v11-private-surface-main-root.patch is REVISED complete patch, not cumulative with its earlier body-only version. It adds Samsung wrapper + Corps digital wrapper (3 hunks). All contexts matched current Main uniquely and patched text delimiter check passed in RAM; Main file itself was not modified. Root must apply/review it for those two Main routes to be protected.
+
+7 SDK tests WRITTEN ONLY, NOT COMPILED OR EXECUTED: actual BodyProgress producer choice (free SYNTHETIC_PRIVATE label) and actual HC archive date field; parent performSave/StateRestoration with RAM continuation; prefix source isolation; exact PAUSE->STARTED->RESUMED without STOP; journal epoch clearing; reconstructed new ViewModelStore has no private draft. Parent registry is inspected and opaque owner regex asserted. No manual grants, source SDK reads, imports or owner data. These are framework reconstruction tests, not OS process-death/device evidence.
+
+Verification: lexical imports OK1697files/1355symbols; delimiter4files + Main patched text OK. No SDK/JVM app execution/Git/Gradle/CI. No new encryption/schema/backup/restoration implementation/permission changes. Previous READY snapshots remain intact. This lot prevents new writes from the listed routes; it does not claim erasure of historical OS saved-state files.

@@ -1,0 +1,22 @@
+{
+  "status": "QUALIFIED pure JVM H4 + three exact I freezes",
+  "main_experience_sources": 153,
+  "test_sources_including_acquired_fixtures": 26,
+  "junit_classes": 24,
+  "passed_tests": 110,
+  "baseline_h4_tests": 100,
+  "new_i_tests": {
+    "LiveDraftConventionNoticeTest": 2,
+    "PartialReplacementSourceTest": 2,
+    "BodyVoyageCountingTest": 6
+  },
+  "h4_test_sources_byte_identical": 23,
+  "core": "/tmp/v11-ui-h4-pure-validation-20261113/out/engine-core (Root509)",
+  "dependencies": "real domain/content G2 + anatomy/editorial/map/route D; no old Experience output on classpath",
+  "memory": "Every compiler/test JVM Xmx1g, sequential",
+  "compiler_flags": "Same main/test flags as Root H4 compile-experience.sh except Xmx1g and isolated input/output paths; no assertions or source tests modified",
+  "additional_fixes": null,
+  "compiled_sources_and_outputs": "/tmp/v11-experience-h4-i-integrated-validation-20261113",
+  "no_android_gradle_ci": true,
+  "frozen_inputs_preserved": true
+}

@@ -1,0 +1,33 @@
+{
+  "cause": "Selected search place used legacy MarkerOptions annotation, invisible to symbol collision layout. Existing CW081 reserves route/measured/live position only. Variable text anchors alone could not avoid this pin.",
+  "fix": "Replace annotation with visible symbol layer using same SDK IconFactory defaultMarker bitmap. Bottom anchor and viewport pitch/rotation preserve screen pin. Explicit cross-source collisions; layer after names with overlap true and ignore-placement false. Same source publishes selection receipt; native queryRenderedFeatures hit must match actual referential style, exact current point+label and receipt before reopening existing card. Retirement clears hit authority.",
+  "integration": "APPLY changes.patch ONLY to renderer; full renderer copy is provenance evidence and MUST NOT overwrite Root separate Lint fix in admittedStyle. The patch has no changed lines in admittedStyle, SideEffect or style-effect admission guard.",
+  "files": [
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/MapLibreRouteRenderer.kt",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/NativeSearchMarker.kt",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/NativeSearchMarkerTest.kt",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/NativeSearchMarkerSdkTest.kt"
+  ],
+  "tests": {
+    "authored": 4,
+    "executed": false,
+    "reason": "app-ui tests CI only, no local SDK or Gradle.",
+    "contracts": [
+      "real routeMapStyle JSON for OSM/IGN/local/day/night; actual visible symbol order and layout",
+      "published GeoJSON exact coordinates, receipt and referential style/selection hit lease",
+      "failed/replaced/retired style cannot reopen old marker",
+      "actual SDK default-marker visible bitmap and SDK GeoJSON parsed hit receipts, current-selection card action guard"
+    ]
+  },
+  "apiVerification": "Read-only inspection of existing MapLibre13.6.1 AAR class signatures: IconFactory.defaultMarker(), Icon.getBitmap(), MapLibreMapOptions.crossSourceCollisions(boolean) and getCrossSourceCollisions(). Not compilation or execution.",
+  "limits": [
+    "No GPU or actual native collision-placement verdict. AVD receipt still required.",
+    "Labels baked into raster IGN/OSM tiles cannot be independently moved. They are not masked or removed."
+  ],
+  "unchanged": [
+    "NativeMap/RoutePlanner camera/GPX gels",
+    "CW081 source style labels/footways/credits/extrusions",
+    "all GPS geometry, source consent and caches",
+    "Root admittedStyle Lint hunk"
+  ]
+}

@@ -1,0 +1,19 @@
+/tmp/v11-outdoor-ambiguity-validation-20261113/tests/GuidanceMotionTest.kt:155:36: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+        assertTrue(unknown.whyNotFr!!.contains("retrouvés"))
+                                   ^^
+/tmp/v11-outdoor-ambiguity-validation-20261113/tests/LiveGuidanceTest.kt:48:53: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'LiveGuidance.Eta'.
+        assertEquals(mid.remainingM!! / 3.0, mid.eta!!.seconds.toDouble(), mid.remainingM!! / 3.0 * 0.15)
+                                                    ^^
+/tmp/v11-outdoor-ambiguity-validation-20261113/tests/LiveGuidanceTest.kt:48:90: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'Double'.
+        assertEquals(mid.remainingM!! / 3.0, mid.eta!!.seconds.toDouble(), mid.remainingM!! / 3.0 * 0.15)
+                                                                                         ^^
+/tmp/v11-outdoor-ambiguity-validation-20261113/tests/LiveGuidanceTest.kt:181:99: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'Double'.
+        assertTrue("reprise ${resumed?.alongM} tour $L", resumed?.alongM != null && resumed.alongM!! < L)
+                                                                                                  ^^
+JUnit version 4.13.2
+....................NAV route=253km fixes=36275 build=61ms feed=248ms (6.8 µs/position) maneuvers=42
+................................
+Time: 1.007
+
+OK (52 tests)
+

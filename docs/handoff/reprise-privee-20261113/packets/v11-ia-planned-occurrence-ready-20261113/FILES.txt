@@ -1,0 +1,9 @@
+engine-core/src/main/kotlin/com/programmesport/AssistantPlannedActivities.kt
+engine-core/src/main/kotlin/com/programmesport/CapabilitySelection.kt
+engine-core/src/test/kotlin/com/programmesport/AssistantPlannedCancellationFrenchTest.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantDurableRequests.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantStructuredActions.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantActionSequences.kt
+app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantPlannedActivityResolutionTest.kt
+app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantPlannedOccurrenceP4Test.kt
+app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantPlannedOccurrenceMainJourneyTest.kt

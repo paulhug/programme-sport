@@ -1,0 +1,3 @@
+49d7c439f4a537952f0f7b3e341df6602bd0456696a723e18bda52ad962c8528  app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorNotificationIntents.kt
+7d0273d7d73b13973db01a0724e81eccd1677400505074ca97ef83b4164927c1  app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorNotificationIdentityTest.kt
+0373e22661b718cbd4d6bbadaba916d7d2baba46709d624cf8ad6297dd1eca85  app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorNotificationReplacementJourneyTest.kt

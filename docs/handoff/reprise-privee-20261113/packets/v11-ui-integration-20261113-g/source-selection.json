@@ -1,0 +1,326 @@
+{
+  "app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantActionSequences.kt": {
+    "sha256": "b2b6ec8811d8525e792281db549780945071953211c10dce7493428376beda46",
+    "origin": "v11-ia-planned-occurrence-ready-20261113"
+  },
+  "app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantIntentOrchestrator.kt": {
+    "sha256": "8246cbf33d10d5f74724c233f49bcf677b338b94db4a9012f6b9cebd38c37df5",
+    "origin": "v11-ia-session-scope-ready-20261113"
+  },
+  "app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantProposalCorrections.kt": {
+    "sha256": "ff7bd40e7265f75da89a3353c05422b3342d9061f6d3353577f7a3603d385e28",
+    "origin": "v11-ia-request-modes-ready-20261113"
+  },
+  "app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantStructuredActions.kt": {
+    "sha256": "d8e85047195a557b87893a19984d274b826cb788dc86053eeb6928e2b29e6a11",
+    "origin": "v11-ia-session-scope-ready-20261113"
+  },
+  "app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantClauseIntentTest.kt": {
+    "sha256": "dc52a228e2fad61cc3610276329b7f42e94f52a06175a7e92ef458491d19c3aa",
+    "origin": "v11-ia-request-modes-ready-20261113"
+  },
+  "app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantClauseMainJourneyTest.kt": {
+    "sha256": "91d8c4cd99a1f3101ca21f1371a42155eac71e39975c01f290bf08a20f7e02f2",
+    "origin": "v11-ia-request-modes-ready-20261113"
+  },
+  "app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantClauseP4Test.kt": {
+    "sha256": "c38f3aa143f24c1474fd66301121d7c917bb4c50dacd2403dc7d6fc158a11415",
+    "origin": "v11-ia-request-modes-ready-20261113"
+  },
+  "engine-core/src/main/kotlin/com/programmesport/AssistantAmbitionCreation.kt": {
+    "sha256": "27b0e2f8566bea46c25d1ed339b94a69e7db695904add89f7b3b10acd08fa045",
+    "origin": "v11-ia-request-modes-ready-20261113"
+  },
+  "engine-core/src/main/kotlin/com/programmesport/AssistantOnDemand.kt": {
+    "sha256": "7a2c16407586db7699c5cc97152a6b0f69213da4d47291ab9ab9a434df40ca40",
+    "origin": "v11-ia-request-modes-ready-20261113"
+  },
+  "engine-core/src/main/kotlin/com/programmesport/AssistantOrchestrator.kt": {
+    "sha256": "54de16b55d84f208a01a574c6fa7dc2c20106481bdf7b734648f771e0d05e2f0",
+    "origin": "v11-ia-request-modes-ready-20261113"
+  },
+  "engine-core/src/main/kotlin/com/programmesport/AssistantRequestModes.kt": {
+    "sha256": "0d003c8a5c2d597854e7c00a2ea2520a2755a94dde2c9efab0c07626ef65e930",
+    "origin": "v11-ia-request-modes-ready-20261113"
+  },
+  "engine-core/src/main/kotlin/com/programmesport/AssistantToolbox.kt": {
+    "sha256": "363c593916d13d452eeedf9f39af8bb9b41ad2d95b0ea0521103f0c11b23cd77",
+    "origin": "v11-ia-request-modes-ready-20261113"
+  },
+  "engine-core/src/main/kotlin/com/programmesport/AssistantTurnRunner.kt": {
+    "sha256": "3d10c29aaea5112254e7cbd010cd13fa5739c102566ddd79eab71a6ff5f0df7e",
+    "origin": "v11-ia-request-modes-ready-20261113"
+  },
+  "engine-core/src/main/kotlin/com/programmesport/CapabilitySelection.kt": {
+    "sha256": "926f76331eb3d5a765624c676def5117c59fdbd736dc974bca0096e6c5b087ad",
+    "origin": "v11-ia-planned-occurrence-ready-20261113"
+  },
+  "engine-core/src/test/kotlin/com/programmesport/AssistantRequestModeBindingTest.kt": {
+    "sha256": "e910c16273c86ce9535d1e674f7add3bbf0aed36eb5a8843d3fc2a7126bd4f64",
+    "origin": "v11-ia-request-modes-ready-20261113"
+  },
+  "app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantDurableRequests.kt": {
+    "sha256": "53ce8f1d5f37b3b31448cf845c1b85e7c0c38a7d698ec632af54eebc65f13c81",
+    "origin": "v11-ia-planned-occurrence-ready-20261113"
+  },
+  "app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantPlannedActivityResolutionTest.kt": {
+    "sha256": "963c0f0195734c18965529b825261b209b1e063bd72110e6a02b0558287922f9",
+    "origin": "v11-ia-planned-occurrence-ready-20261113"
+  },
+  "app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantPlannedOccurrenceMainJourneyTest.kt": {
+    "sha256": "95c1f0fb2e273e1cc875c7addb65dc72d9769d4dbf26aaa62522dc40c346de55",
+    "origin": "v11-ia-planned-occurrence-ready-20261113"
+  },
+  "app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantPlannedOccurrenceP4Test.kt": {
+    "sha256": "71d749c535acd746c050371d429df96e27fbbacb5a6df519c6568298cdfc6978",
+    "origin": "v11-ia-planned-occurrence-ready-20261113"
+  },
+  "engine-core/src/main/kotlin/com/programmesport/AssistantPlannedActivities.kt": {
+    "sha256": "863385f26e09cefe01ad08b927dc88ca026fc262c7258152e08fcab58a1e1836",
+    "origin": "v11-ia-planned-occurrence-ready-20261113"
+  },
+  "engine-core/src/test/kotlin/com/programmesport/AssistantPlannedCancellationFrenchTest.kt": {
+    "sha256": "5dff8d6eeb2b82ed06434f00a7524a164a778959035955dd7cd820ffd81ebdf7",
+    "origin": "v11-ia-planned-occurrence-ready-20261113"
+  },
+  "app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantLiveBudget.kt": {
+    "sha256": "e5bd64ece585b321a28e5d92764c45dd8fb13c410d4a09d72d3ec97d6ce66986",
+    "origin": "v11-ia-session-scope-ready-20261113"
+  },
+  "app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantLiveReplacement.kt": {
+    "sha256": "db6bf68aed96992cd8733ca31a65d2360dfb7bc74ca9b300bfc2d185973487aa",
+    "origin": "v11-ia-session-scope-ready-20261113"
+  },
+  "app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantNextSession.kt": {
+    "sha256": "b212ce02e6aa6f4ffe026b218ad8bfe1c2c9320c101b17c1636b0eec17db4854",
+    "origin": "v11-ia-session-scope-ready-20261113"
+  },
+  "app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantShortSession.kt": {
+    "sha256": "5fc0cd01b43b0f656a38b7c51a2285a166706e5ed7a842a748a36e137a8deca5",
+    "origin": "v11-ia-session-scope-ready-20261113"
+  },
+  "app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantIntentJourneyTest.kt": {
+    "sha256": "3902344d787e974ddc2d9b7e1ae1ca4886e58f092048adeb6308900a38328fc8",
+    "origin": "v11-ia-session-scope-ready-20261113"
+  },
+  "app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantSessionScopeMainJourneyTest.kt": {
+    "sha256": "b0a3544e1c4ddc1dbf37d462cd9623fd54ad3c91a8d6380ed9a10e60850c12f7",
+    "origin": "v11-ia-session-scope-ready-20261113"
+  },
+  "app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantSessionScopeResolutionTest.kt": {
+    "sha256": "3cf27f350d57fb05c0cb19fd046e59ee24f70a56f863471b45341e6e1093ed0a",
+    "origin": "v11-ia-session-scope-ready-20261113"
+  },
+  "engine-core/src/main/kotlin/com/programmesport/AssistantSessionScope.kt": {
+    "sha256": "262ecaa245e9e986b741057f63ced049321eb7747897a8a5b9b61fc8129d49a6",
+    "origin": "v11-ia-session-scope-ready-20261113"
+  },
+  "engine-core/src/test/kotlin/com/programmesport/AssistantSessionScopeTest.kt": {
+    "sha256": "48e4a003a4855242216f93d35270e724ae853edd1624bc918740bc71ea70d5ef",
+    "origin": "v11-ia-session-scope-ready-20261113"
+  },
+  "engine-core/src/main/kotlin/com/programmesport/programme/CatalogMatch.kt": {
+    "sha256": "7a962db02ee41879b82beea15ccd840b2d8b5f22fdc1c25a680de462a37ef75e",
+    "origin": "v11-calibration-variant-tested-20261113"
+  },
+  "engine-core/src/test/kotlin/com/programmesport/programme/CompositeFirstCalibrationVariantJourneyTest.kt": {
+    "sha256": "f9dba42bedf4ca190de3dfcfbb7bd2f13407f1876e2665d7b211c269ed5893e6",
+    "origin": "v11-calibration-variant-tested-20261113"
+  },
+  "engine-core/src/main/kotlin/com/programmesport/programme/ProgramSheet.kt": {
+    "sha256": "1ec73854bf4815f94c0d03e423f84410dd1bbad7d5d04ed24c2fa760a00bd8da",
+    "origin": "v11-bench-variant-tested-20261113"
+  },
+  "engine-core/src/test/kotlin/com/programmesport/programme/CompositeBenchVariantAdoptionJourneyTest.kt": {
+    "sha256": "49302ed38ba8c88d093194ca0c067790395ddb6b88406e746a1b2a3bea868295",
+    "origin": "v11-bench-variant-tested-20261113"
+  },
+  "app-ui/src/main/kotlin/com/programmesport/adaptive/CoachScreen.kt": {
+    "sha256": "e842f66bbe25ac2213aa50770ab4f59d69b0e005475e9e00caf01e98bccabb1a",
+    "origin": "v11-planning-card-owner-ready-20261113"
+  },
+  "app-ui/src/main/kotlin/com/programmesport/adaptive/Forms.kt": {
+    "sha256": "a57bac2309a0cb48f2ba6df6f3ecf37a13a2a89a2cbcaac8b3a89562f56cf695",
+    "origin": "v11-planning-card-owner-ready-20261113"
+  },
+  "app-ui/src/main/kotlin/com/programmesport/adaptive/Planning2027.kt": {
+    "sha256": "5d3daf034632f7c8b71b69406d785a805f0dd60cf0645b26d204b923c7dcc7ac",
+    "origin": "v11-planning-card-owner-ready-20261113"
+  },
+  "app-ui/src/main/kotlin/com/programmesport/adaptive/PlanningGoalSelection.kt": {
+    "sha256": "665bb32eda1dd63d67092f62c16fba7d0affaa73184742c79e8179110d903a7a",
+    "origin": "v11-planning-card-owner-ready-20261113"
+  },
+  "app-ui/src/main/kotlin/com/programmesport/adaptive/SportPlanningScreen.kt": {
+    "sha256": "001ae2e5a8d8950a11d3f1786810def913027480857e0cb6d51fd686da196f55",
+    "origin": "v11-planning-card-owner-ready-20261113"
+  },
+  "app-ui/src/test/kotlin/com/programmesport/adaptive/PlanningCardOwnershipJourneyTest.kt": {
+    "sha256": "4eda22d4fb1cb488fc3ef6d7e72e57bf9b7b1260451385d5e2bba740ddc4dd4b",
+    "origin": "v11-planning-card-owner-ready-20261113"
+  },
+  "app-ui/src/test/kotlin/com/programmesport/adaptive/PlanningGoalReturnApplicationJourneyTest.kt": {
+    "sha256": "a2ca786fa7dad1981ddeb89ed392cc6ea6d43f0e72cdb8655e84ea83984414af",
+    "origin": "v11-planning-card-owner-ready-20261113"
+  },
+  "app-ui/src/main/kotlin/com/programmesport/adaptive/LiveSheetReceiptMemory.kt": {
+    "sha256": "52fccdfcdf4a51d8e518ab94a794950973eff38af1c6de8efddeb25615c691b1",
+    "origin": "v11-live-opening-continuity-ready-20261113"
+  },
+  "app-ui/src/main/kotlin/com/programmesport/adaptive/Training2027.kt": {
+    "sha256": "b927741d3c6ffc9120689ed96bac9b28b6c455a020b1bbe5c5b09a1748e704d4",
+    "origin": "v11-timer-reading-ready-20261113"
+  },
+  "app-ui/src/main/kotlin/com/programmesport/adaptive/Training2027Host.kt": {
+    "sha256": "b9ae9a5bf654cf9497f1a7e6565c64b8548db7e420fd6f47ae15972ca327e776",
+    "origin": "v11-live-opening-continuity-ready-20261113"
+  },
+  "app-ui/src/main/kotlin/com/programmesport/adaptive/TrainingCommandScope.kt": {
+    "sha256": "b99d13303fc4d02cbd5fa634ef8153dbb403bd06c078db221d73c3031701addf",
+    "origin": "v11-live-opening-continuity-ready-20261113"
+  },
+  "app-ui/src/test/kotlin/com/programmesport/adaptive/LiveOpeningContinuityMainJourneyTest.kt": {
+    "sha256": "7526f22a2984b2a9b0171b633bf41defa3a10f5d5318827e892642fe34ab8d39",
+    "origin": "v11-live-opening-continuity-ready-20261113"
+  },
+  "app-ui/src/test/kotlin/com/programmesport/adaptive/LiveOpeningSourceMemoryTest.kt": {
+    "sha256": "0c3f70a44f440e641170f5649a45dd811c5ea3acb2d92ec39a20d20458b3b290",
+    "origin": "v11-live-opening-continuity-ready-20261113"
+  },
+  "app-ui/src/test/kotlin/com/programmesport/adaptive/TrainingTimerRecoveryPresentationJourneyTest.kt": {
+    "sha256": "74bfb539bae8cd1aa9b9358c9687d1be43085631d7ddf58f63a2b5161faf4bd8",
+    "origin": "v11-timer-reading-ready-20261113"
+  },
+  "experience-2027/src/main/kotlin/com/programmesport/experience/training/SessionTimerPresentation.kt": {
+    "sha256": "c813b3f45f68de124942856b8a48adc2fa13cde50bd9dc857b4f9c8d875bec33",
+    "origin": "v11-timer-reading-ready-20261113"
+  },
+  "experience-2027/src/test/kotlin/com/programmesport/experience/training/SessionTimerPresentationTest.kt": {
+    "sha256": "db95e9a3a32355e91b6e69ee2a50e945e8c58b8c18651677d283ff1e5a33e8c2",
+    "origin": "v11-timer-reading-ready-20261113"
+  },
+  "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthClosedImportDiagnostics.kt": {
+    "sha256": "f6eaf68c28b5b03c812de218e0908231c4cbfb4d12ffc8be4e7f6217871a68b3",
+    "origin": "v11-health-manual-lease-ready-20261113"
+  },
+  "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthConnectDataEntry.kt": {
+    "sha256": "ec8ccc9a608bf01e077324a7bcc192790181fde2bcad2f8b3b37e35d8036bcfc",
+    "origin": "v11-health-private-log-ready-20261113"
+  },
+  "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthConnectDataImport.kt": {
+    "sha256": "b2d6c93a5b19c04e51045140b2cec8be97b5021eb0411f6da6ba36471bfb6e56",
+    "origin": "v11-health-manual-lease-ready-20261113"
+  },
+  "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthConnectDurableImport.kt": {
+    "sha256": "cfa0671f7988a395bcf18e1da7c2713fa717aee3c2e80642cb9a1032e45358f1",
+    "origin": "v11-health-manual-lease-ready-20261113"
+  },
+  "app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthManualAdmissionLeaseTest.kt": {
+    "sha256": "ec9bcdce3401679d7d370ce564542154d3ac5fb4f03d3b09ccc1b65f1a8e3a47",
+    "origin": "v11-health-manual-lease-ready-20261113"
+  },
+  "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthCurrentDiagnosticJourneyTest.kt": {
+    "sha256": "672bc89289ec325e9a313c13b03f15e99bccc6bcaf129ac31b165b0bca1b0aa9",
+    "origin": "v11-health-manual-lease-ready-20261113"
+  },
+  "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthImportUiFailure.kt": {
+    "sha256": "22bad671ac848b9fde8602665f1ae842da9ef11183b87ea1f9a8ea745241878b",
+    "origin": "v11-health-private-log-ready-20261113"
+  },
+  "app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthImportUiFailureJourneyTest.kt": {
+    "sha256": "bbb654916c5fee23a76b8a47ceba27bb4930671720343d18cee11db7dd889536",
+    "origin": "v11-health-private-log-ready-20261113"
+  },
+  "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthAutoController.kt": {
+    "sha256": "5f2ad78ad4c7beb2df3783b724e07b7c1a3dae4f70ed79b0bf5436a7d585c09b",
+    "origin": "v11-health-auto-failure-ready-20261113"
+  },
+  "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthAutoWork.kt": {
+    "sha256": "c3cc53c7cafb8a0966b6690ddde22140fe04c01e5fa4b11c3060f43d270bb648",
+    "origin": "v11-health-auto-failure-ready-20261113"
+  },
+  "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthAutoFailureOwnershipTest.kt": {
+    "sha256": "d3d88398df2a3f196738909285bfb5aa89b38b151bad0e1161e5d48fa8d3d6da",
+    "origin": "v11-health-auto-failure-ready-20261113"
+  },
+  "app-ui/src/main/kotlin/com/programmesport/adaptive/BodySceneWorker.kt": {
+    "sha256": "bec1f7d98dc27259b3c5fc1191a1ea1c54d2bcd4c825e19b471a47a4fed2fb49",
+    "origin": "v11-body-cancellation-ready-20261113"
+  },
+  "app-ui/src/main/kotlin/com/programmesport/adaptive/DigitalBody2027.kt": {
+    "sha256": "cea572a377fec8f0491745762643cae452be2b3ca3e0e46ded4795058ed47c12",
+    "origin": "v11-body-cancellation-ready-20261113"
+  },
+  "app-ui/src/test/kotlin/com/programmesport/adaptive/BodySceneWorkerCancellationTest.kt": {
+    "sha256": "c75f11c8ce004f56a18ff7d7b658f911d5de59adfbbf9dae9df1e0f19efd3c76",
+    "origin": "v11-body-cancellation-ready-20261113"
+  },
+  "experience-2027/src/main/kotlin/com/programmesport/experience/body/DigitalBody.kt": {
+    "sha256": "1da4be5d33238e6126d62cd66731596e48d2c8f9dd0f064220a8cb0505c2c5b2",
+    "origin": "v11-body-cancellation-ready-20261113"
+  },
+  "experience-2027/src/test/kotlin/com/programmesport/experience/body/DigitalBodyCancellationTest.kt": {
+    "sha256": "c65d8c6266b61814d320dffe132a4d8be17528ef96efa2ae8938b0d62032209a",
+    "origin": "v11-body-cancellation-ready-20261113"
+  },
+  "app-ui/src/main/kotlin/com/programmesport/adaptive/MapLabelPlacement.kt": {
+    "sha256": "8df147a91345368d0bd54fefa059db032fe73918ad416d1159d7a9cb18150e03",
+    "origin": "v11-map-cw081-placement-ready-20261113"
+  },
+  "app-ui/src/main/kotlin/com/programmesport/adaptive/NativeMap.kt": {
+    "sha256": "1eeca42256591225b2c87b3648681d8c83380faa37b7c11f7b2cec4d7bffc6fb",
+    "origin": "v11-map-cw081-placement-ready-20261113"
+  },
+  "app-ui/src/main/kotlin/com/programmesport/adaptive/OfflineMapDrawing.kt": {
+    "sha256": "e048cf7381ad47f295363c6ca7089bcc5773cc1256625ecc37724e31a2f29019",
+    "origin": "v11-map-cw081-placement-ready-20261113"
+  },
+  "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorMap2027.kt": {
+    "sha256": "8d0c9683db70cb90f6c2f1ecbe2a8921cc0790b9238a01b1a22ccae0652cb964",
+    "origin": "v11-map-cw081-placement-ready-20261113"
+  },
+  "app-ui/src/test/kotlin/com/programmesport/adaptive/MapCreditsWidthJourneyTest.kt": {
+    "sha256": "b2c5b3c80181a47b637b02e6cca01ebeabadebcef229d14d1d31df172b01c237",
+    "origin": "v11-map-cw081-placement-ready-20261113"
+  },
+  "app-ui/src/test/kotlin/com/programmesport/adaptive/MapPointLabelAnchorsTest.kt": {
+    "sha256": "82c9b8e480a4bed522db5614560343d856890f39e8ceba33d5d897463ea267c4",
+    "origin": "v11-map-cw081-placement-ready-20261113"
+  },
+  "app-ui/src/test/kotlin/com/programmesport/adaptive/OfflineMapLabelPlacementTest.kt": {
+    "sha256": "82d80dacf540e330c0324ce48ed179a5212517c87c811c29e19da4098c10721c",
+    "origin": "v11-map-cw081-placement-ready-20261113"
+  },
+  "engine-core/src/main/kotlin/com/programmesport/map/VectorBasemapStyle.kt": {
+    "sha256": "066b3741c6d0e96476b56327c2c305ae807237b0be5a38bc75d969a5f2d5edb0",
+    "origin": "v11-map-cw081-placement-ready-20261113"
+  },
+  "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorNotificationIntents.kt": {
+    "sha256": "49d7c439f4a537952f0f7b3e341df6602bd0456696a723e18bda52ad962c8528",
+    "origin": "v11-outdoor-notification-identity-ready-20261113"
+  },
+  "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorNotificationIdentityTest.kt": {
+    "sha256": "7d0273d7d73b13973db01a0724e81eccd1677400505074ca97ef83b4164927c1",
+    "origin": "v11-outdoor-notification-identity-ready-20261113"
+  },
+  "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorNotificationReplacementJourneyTest.kt": {
+    "sha256": "0373e22661b718cbd4d6bbadaba916d7d2baba46709d624cf8ad6297dd1eca85",
+    "origin": "v11-outdoor-notification-identity-ready-20261113"
+  },
+  "tools/native-durability/native_map_recipe.py": {
+    "sha256": "e92122170d735100aba7d0996538cf0d9dbfb545e4ed93aac54d3e183092a33a",
+    "origin": "v11-native-map-recipe-ready-20261113"
+  },
+  "tools/native-durability/test_native_map_recipe.py": {
+    "sha256": "aaf3251c1b8bbf18bddb43e4943f9754dfc288d8568682bfea1a1905aeb43f42",
+    "origin": "v11-native-map-recipe-ready-20261113"
+  },
+  "app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt": {
+    "sha256": "9d2f376a5cc766dd3b190beb43ff0e67021b62e44f120b1de1fa669561cc82ea",
+    "origin": "root-planning-navigation-and-notification-identity"
+  },
+  "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingService.kt": {
+    "sha256": "7464c4ede4b7ed303cb35771df3a905cd19d7a6d77cc09eed6010787c3935e6d",
+    "origin": "root-planning-navigation-and-notification-identity"
+  }
+}

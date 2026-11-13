@@ -1,0 +1,50 @@
+JUnit version 4.13.2
+.E.E..E.E.E.E
+Time: 1.855
+There were 6 failures:
+1) partialWarmupAndInvalidTechniqueStayOutOfTheValidatedReference(com.programmesport.programme.CompositeProgramReferenceRevisionTest)
+java.lang.AssertionError: expected:<50.5> but was:<50.0>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:555)
+	at org.junit.Assert.assertEquals(Assert.java:685)
+	at com.programmesport.programme.CompositeProgramReferenceRevisionTest.partialWarmupAndInvalidTechniqueStayOutOfTheValidatedReference(CompositeProgramReferenceRevisionTest.kt:111)
+2) fractionalRealLoadKeepsTheExactExistingEstimateAndItsComparisonWithTheDeclaredLevel(com.programmesport.programme.CompositeProgramReferenceRevisionTest)
+java.lang.AssertionError: expected:<50.55> but was:<50.5>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:555)
+	at org.junit.Assert.assertEquals(Assert.java:685)
+	at com.programmesport.programme.CompositeProgramReferenceRevisionTest.fractionalRealLoadKeepsTheExactExistingEstimateAndItsComparisonWithTheDeclaredLevel(CompositeProgramReferenceRevisionTest.kt:67)
+3) explicitFractionalDeclaredTargetsRangesAndPeaksRemainDistinctFromMeasuredReferences(com.programmesport.programme.CompositeProgramReferenceRevisionTest)
+java.lang.AssertionError: expected:<[140.125]> but was:<[140.1]>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:120)
+	at org.junit.Assert.assertEquals(Assert.java:146)
+	at com.programmesport.programme.CompositeProgramReferenceRevisionTest.explicitFractionalDeclaredTargetsRangesAndPeaksRemainDistinctFromMeasuredReferences(CompositeProgramReferenceRevisionTest.kt:146)
+4) latestConventionKeepsPerHandMachineAndTareReferencesSeparateAndExact(com.programmesport.programme.CompositeProgramReferenceRevisionTest)
+java.lang.AssertionError: expected:<24.15> but was:<24.0>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:555)
+	at org.junit.Assert.assertEquals(Assert.java:685)
+	at com.programmesport.programme.CompositeProgramReferenceRevisionTest.latestConventionKeepsPerHandMachineAndTareReferencesSeparateAndExact(CompositeProgramReferenceRevisionTest.kt:123)
+5) correctionReplacesTheReferenceAndTombstoneRestoresOnlyTheUndatedDeclaration(com.programmesport.programme.CompositeProgramReferenceRevisionTest)
+java.lang.AssertionError: expected:<49.145833333333336> but was:<49.0>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:555)
+	at org.junit.Assert.assertEquals(Assert.java:685)
+	at com.programmesport.programme.CompositeProgramReferenceRevisionTest.correctionReplacesTheReferenceAndTombstoneRestoresOnlyTheUndatedDeclaration(CompositeProgramReferenceRevisionTest.kt:80)
+6) aFutureActivityAndFutureRowsNeverTurnTheTargetOrPrescriptionIntoAMeasurement(com.programmesport.programme.CompositeProgramReferenceRevisionTest)
+java.lang.AssertionError: expected:<50.5> but was:<50.0>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:555)
+	at org.junit.Assert.assertEquals(Assert.java:685)
+	at com.programmesport.programme.CompositeProgramReferenceRevisionTest.aFutureActivityAndFutureRowsNeverTurnTheTargetOrPrescriptionIntoAMeasurement(CompositeProgramReferenceRevisionTest.kt:96)
+
+FAILURES!!!
+Tests run: 7,  Failures: 6
+

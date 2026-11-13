@@ -1,0 +1,278 @@
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/CentralNavigationMemory.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/CentralNavigationMemory.kt
+@@ -20,6 +20,7 @@
+ internal class CentralNavigationMemory : ViewModel() {
+     private var epoch: Long? = null
+     val previewPlan = mutableStateOf<Plan?>(null)
++    val previewReview = mutableStateOf<com.programmesport.experience.training.SessionPreviewReview?>(null)
+     val routePlan = mutableStateOf<Plan?>(null)
+     val routeSessionId = mutableStateOf<String?>(null)
+     val assistantPrompt = mutableStateOf("")
+@@ -67,7 +68,7 @@
+         epoch = current
+     }
+     private fun clear() {
+-        previewPlan.value = null; routePlan.value = null; routeSessionId.value = null; assistantPrompt.value = ""
++        previewPlan.value = null; previewReview.value = null; routePlan.value = null; routeSessionId.value = null; assistantPrompt.value = ""
+         pendingCreationAnswer.value = ""; pendingCreationQuestionId.value = null
+         activityDraft.value = null; goalDraft.value = null; painDraft.value = null
+         observationDraft.value = null; equipmentDraft.value = null; painZonePrefill.value = null
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt
+@@ -453,18 +453,16 @@
+     var chosenPlanId by rememberSaveable { mutableStateOf<String?>(null) }
+     LaunchedEffect(state.loaded, chosenPlanId) {
+         val id = chosenPlanId
+-        if (state.loaded && id != null && navigationMemory.previewPlan.value == null) {
+-            val canonical = centralNavigationPlan(id, vm.state.value)
+-            navigationMemory.previewPlan.value = canonical
+-            if (canonical == null) {
+-                chosenPlanId = null
+-                vm.message.value = "L’aperçu temporaire n’a pas été repris. Ouvre une nouvelle proposition depuis ton programme."
+-            }
++        if (state.loaded && id != null && (navigationMemory.previewPlan.value == null || navigationMemory.previewReview.value == null)) {
++            chosenPlanId = null
++            navigationMemory.previewPlan.value = null; navigationMemory.previewReview.value = null
++            vm.message.value = "L’aperçu temporaire n’a pas été repris. Ouvre une nouvelle proposition depuis ton programme."
+         }
+     }
+     // Bilan d'une séance d'Entraînement 2027 (juste après la fin, ou ouvert depuis l'historique).
+     var trainingRecapId by rememberSaveable { mutableStateOf<String?>(null) }
+     val chosenPlan = navigationMemory.previewPlan.value?.takeIf { it.id == chosenPlanId }
++    val chosenPreviewReview = navigationMemory.previewReview.value?.takeIf { it.shown == chosenPlan }
+     var detailId by rememberSaveable { mutableStateOf<String?>(null) }
+     var detailShowEnglishName by rememberSaveable { mutableStateOf(false) }
+     var originTab by rememberSaveable { mutableIntStateOf(0) }
+@@ -557,7 +555,7 @@
+             trainingRecapId = null
+             detailId = null
+             routeOpen = false
+-            chosenPlanId = null; navigationMemory.previewPlan.value = null
++            chosenPlanId = null; navigationMemory.previewPlan.value = null; navigationMemory.previewReview.value = null
+             consumeOpenLive()
+         }
+     }
+@@ -567,7 +565,16 @@
+         liveOpen = false
+         if (liveReturnRoute) { routeOpen = true; liveReturnRoute = false }
+     }
+-    val showPlan: (Plan) -> Unit = { p -> navigationMemory.previewPlan.value = p; chosenPlanId = p.id }
++    val previewGestureCurrent = trainingGestureCurrent()
++    val showPlan: (Plan) -> Unit = { p ->
++        if (previewGestureCurrent() && navigationDataEpoch == vm.dataEpoch.value && state.loaded &&
++            vm.state.value.entries.map { it.id }.toSet() == state.entries.map { it.id }.toSet()) {
++            navigationMemory.previewReview.value = com.programmesport.experience.training.SessionPreviewAuthority.capture(
++                p, state.entries.map { it.id }.toSet(), civilClock.now, civilClock.zone, vm.sessionPreviewCatalogueDigest, navigationDataEpoch)
++            navigationMemory.previewPlan.value = p
++            chosenPlanId = p.id
++        } else vm.message.value = "Cette proposition a changé. Relis les choix actuels avant d’ouvrir son aperçu."
++    }
+     val showExercise: (Exercise) -> Unit = {
+         detailShowEnglishName = false
+         originTab = tab
+@@ -916,7 +923,7 @@
+     LaunchedEffect(openTodayRequest) {
+         if (openTodayRequest != 0L) {
+             liveOpen = false
+-            modal = null; searchReturn = false; trainingRecapId = null; detailId = null; routeOpen = false; chosenPlanId = null; navigationMemory.previewPlan.value = null
++            modal = null; searchReturn = false; trainingRecapId = null; detailId = null; routeOpen = false; chosenPlanId = null; navigationMemory.previewPlan.value = null; navigationMemory.previewReview.value = null
+             tab = 0; jourView = "today"
+             consumeOpenToday()
+         }
+@@ -969,7 +976,7 @@
+         liveOpen = false
+         detailId = null
+         routeOpen = target == 3
+-        chosenPlanId = null; navigationMemory.previewPlan.value = null
++        chosenPlanId = null; navigationMemory.previewPlan.value = null; navigationMemory.previewReview.value = null
+         history = false
+         testsOpen = false
+         programsOpen = false
+@@ -1004,7 +1011,7 @@
+         healthMetricKey = null
+         liveOpen = false
+         modal = null
+-        chosenPlanId = null; navigationMemory.previewPlan.value = null
++        chosenPlanId = null; navigationMemory.previewPlan.value = null; navigationMemory.previewReview.value = null
+         detailId = null
+         testsOpen = false
+         programsOpen = false
+@@ -1183,7 +1190,7 @@
+         liveReturnRoute = routeOpen
+         routeOpen = false
+         detailId = null
+-        chosenPlanId = null; navigationMemory.previewPlan.value = null
++        chosenPlanId = null; navigationMemory.previewPlan.value = null; navigationMemory.previewReview.value = null
+         trainingRecapId = null
+         modal = null
+         liveOpen = state.live != null
+@@ -2303,11 +2310,15 @@
+                     p,
+                     busy,
+                     error = startError,
+-                    onDismiss = { chosenPlanId = null; navigationMemory.previewPlan.value = null; leaveSearchIfClear() },
+-                    onStart = {
++                    onDismiss = { chosenPlanId = null; navigationMemory.previewPlan.value = null; navigationMemory.previewReview.value = null; leaveSearchIfClear() },
++                    onStart = start@{
++                        val reviewed = chosenPreviewReview ?: run {
++                            startError = "Rouvre une proposition pour vérifier son aperçu avant de commencer."
++                            return@start
++                        }
+                         startError = null
+                         val saved: () -> Unit = {
+-                            chosenPlanId = null; navigationMemory.previewPlan.value = null
++                            chosenPlanId = null; navigationMemory.previewPlan.value = null; navigationMemory.previewReview.value = null
+                             modal = null
+                             programsOpen = false
+                             programsHubOpen = false
+@@ -2317,11 +2328,12 @@
+                             liveOpen = true
+                         }
+                         val plannedId=p.id.takeIf {id -> id.startsWith("week-") || state.activities.any {it.id==id && it.state==ActivityState.PLANNED && it.targets==p.steps}}
+-                        if(plannedId!=null) vm.startAdoptedActivity(plannedId,p,onError={startError=it},onSaved=saved)
+-                        else vm.start(p,onError={startError=it},onSaved=saved)
++                        if(plannedId!=null) vm.startAdoptedActivity(plannedId,p,onError={startError=it},onSaved=saved,expectedPreview=reviewed)
++                        else vm.start(p,onError={startError=it},onSaved=saved,expectedPreview=reviewed)
+                     },
+                     exercise = showExercise,
+                     route = { showRoutes(p) },
++                    previewReview = chosenPreviewReview,
+                 )
+             }
+         }
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt
+@@ -733,6 +733,15 @@
+     internal fun noteProposal(trajectory: CoachTrajectory, input: Input, tests: List<TestResult>, now: Long) {
+         proposalStamp = ProposalFreshness.stamp(trajectory, pack, input, tests, now)
+     }
++    internal val sessionPreviewCatalogueDigest: String by lazy { com.programmesport.experience.training.SessionPreviewAuthority.catalogueDigest(pack) }
++    private fun requireSessionPreview(review: com.programmesport.experience.training.SessionPreviewReview, shown: Plan, heads: List<Entry>) {
++        val settings = heads.singleOrNull { it.kind == "settings" }?.let { Codec.json.decodeFromString<Settings>(it.payload) } ?: Settings()
++        require(com.programmesport.experience.training.SessionPreviewAuthority.isCurrent(review, shown,
++            heads.map { it.id }.toSet(), System.currentTimeMillis(), AmbitionPathFeedClock.presentationZone(settings),
++            sessionPreviewCatalogueDigest, dataEpoch.value)) {
++            "L’aperçu, le budget, le matériel ou le programme a changé. Relis une nouvelle proposition avant de commencer."
++        }
++    }
+     val repo = (app as SportApplication).repo
+     private val ambitionAtelierOwner = lazy {
+         AmbitionAtelierController(viewModelScope, repo, pack, (app as SportApplication).createAmbitionDraftPersistence(),
+@@ -1715,8 +1724,10 @@
+         }
+ 
+     /** A planned activity becomes the same session/activity identity, never a second journal fact. */
+-    fun startAdoptedActivity(id:String, shown:Plan, onError:(String)->Unit={}, onSaved:()->Unit={}) = run(onError) {
++    fun startAdoptedActivity(id:String, shown:Plan, onError:(String)->Unit={}, onSaved:()->Unit={},
++        expectedPreview: com.programmesport.experience.training.SessionPreviewReview? = null) = run(onError) {
+         val snapshot=Snapshot(repo.current(),true)
++        expectedPreview?.let { requireSessionPreview(it, shown, snapshot.entries) }
+         val activity=requireNotNull(snapshot.activities.find {it.id==id}) { "La séance prévue n’existe plus." }
+         val approved=WeekActions.adoptedPlan(activity)
+         require(approved==shown) { "La séance prévue a changé : relis son aperçu." }
+@@ -1730,7 +1741,8 @@
+         require(adoptedAt==null || snapshot.entries.none {it.kind=="equipment" && it.recorded>adoptedAt}) { "Le matériel a changé depuis cette prescription. Actualise la proposition avant de commencer." }
+         val session=SessionReducer.start(id,approved,clock.wall,clock)
+         repo.start(session,Decision(UUID.randomUUID().toString(),clock.wall,approved.id,approved.reasons,applied=true),
+-            snapshot.entries.map {it.id}.toSet(),expectedPlannedActivity=activity)
++            snapshot.entries.map {it.id}.toSet(),expectedPlannedActivity=activity,
++            verifyPreview = { heads -> expectedPreview?.let { requireSessionPreview(it, shown, heads) } })
+         if(!activeSession.startFromVisibleUi(id)) message.value="Séance enregistrée ; service de fond indisponible."
+         onSaved()
+     }
+@@ -1741,7 +1753,8 @@
+         nextSportPreview.set(com.programmesport.experience.training.NextSportSessionStart.Request(source, minutes, shown, renderedHeads.toSet()))
+     }
+ 
+-    fun start(plan: Plan, onError: (String) -> Unit = {}, onSaved: () -> Unit = {}) =
++    fun start(plan: Plan, onError: (String) -> Unit = {}, onSaved: () -> Unit = {},
++        expectedPreview: com.programmesport.experience.training.SessionPreviewReview? = null) =
+         run(onError) {
+             val nextSportRequest = nextSportPreview.get()?.takeIf { it.shown.id == plan.id }
+             if (com.programmesport.experience.training.NextSportSessionStart.requiresPreviewContext(plan) && nextSportRequest == null)
+@@ -1749,6 +1762,7 @@
+                     "Rouvre le bilan pour relire cette proposition avant de commencer.",
+                     IllegalArgumentException("NEXT_SPORT_PREVIEW_CONTEXT_MISSING"))
+             val snapshot = Snapshot(repo.current(), true)
++            expectedPreview?.let { requireSessionPreview(it, plan, snapshot.entries) }
+             val input = snapshot.input(pack)
+             val compatible =
+                 Engine(pack, Clock.systemUTC()).recommend(input).plans.firstOrNull {
+@@ -1809,6 +1823,9 @@
+             if (approved.steps != plan.steps || approved.calibration != plan.calibration) throw PublicOperationRefusal(
+                 "La prescription a changé depuis l’aperçu. Reviens aux propositions pour vérifier la nouvelle séance avant de commencer.",
+                 IllegalArgumentException("PRESCRIPTION_PREVIEW_CHANGED"))
++            if (expectedPreview != null) require(approved == plan) {
++                "Le contenu complet de la proposition a changé. Reviens aux choix pour vérifier la nouvelle séance."
++            }
+             val sessionClock = nextSportClock ?: activeSession.runtime.clock.now()
+             val now = sessionClock.wall
+             val session = SessionReducer.start(UUID.randomUUID().toString(), approved, now, sessionClock)
+@@ -1847,7 +1864,9 @@
+                     input.activities.map { it.id },
+                     applied = true,
+                 )
+-            repo.start(session, decision, snapshot.entries.map { it.id }.toSet())
++            repo.start(session, decision, snapshot.entries.map { it.id }.toSet(), verifyPreview = { heads ->
++                expectedPreview?.let { requireSessionPreview(it, plan, heads) }
++            })
+             if (nextSportRequest != null) nextSportPreview.compareAndSet(nextSportRequest, null)
+             if (plan.id.startsWith("custom-studio-")) studioPreparation = null
+             if (!activeSession.startFromVisibleUi(session.id)) message.value = "Séance enregistrée ; service de fond indisponible."
+@@ -1897,6 +1916,7 @@
+         bodyweightOnly: Boolean,
+         onError: (String) -> Unit = {},
+         onSaved: () -> Unit = {},
++        expectedDataEpoch: Long = dataEpoch.value,
+     ) {
+         if (busy.value) {
+             val msg = "Une opération est déjà en cours."
+@@ -1907,6 +1927,9 @@
+         run(onError) {
+             val snapshot = Snapshot(repo.current(), true)
+             val fresh = onDemandFacts(snapshot, facts.declinedToday)
++            require(dataEpoch.value == expectedDataEpoch && sessionContextFingerprint(facts, bodyweightOnly) == sessionContextFingerprint(fresh, bodyweightOnly)) {
++                "Les faits de cet aperçu ont changé. Relance la consultation avant de commencer."
++            }
+             val refusal = SessionChange.guardedWrite(
+                 onDemandGate, pack, fresh, view, session, bodyweightOnly,
+             ) {
+@@ -1917,7 +1940,9 @@
+                     listOf("Séance à la demande commencée par une action explicite.") + view.confirmationNotes(),
+                     applied = true,
+                 )
+-                repo.start(session, decision, snapshot.entries.map { it.id }.toSet())
++                repo.start(session, decision, snapshot.entries.map { it.id }.toSet(), verifyPreview = {
++                    require(dataEpoch.value == expectedDataEpoch) { "Les données ont été remplacées. Relis une nouvelle proposition." }
++                })
+             }
+             if (refusal != null) error(refusal)
+             if (!activeSession.startFromVisibleUi(session.id)) message.value = "Séance enregistrée ; service de fond indisponible."
+--- a/data-local/src/main/kotlin/com/programmesport/LocalStore.kt
++++ b/data-local/src/main/kotlin/com/programmesport/LocalStore.kt
+@@ -3072,9 +3072,11 @@
+         decision: Decision,
+         expectedRevisions: Set<String>? = null,
+         expectedPlannedActivity: Activity? = null,
++        verifyPreview: (List<Entry>) -> Unit = {},
+     ) = mutex.withLock {
+         db.withTransaction {
+             val current = dao.current().map { it.entry() }
++            verifyPreview(current)
+             require(
+                 current
+                     .filter { it.kind == "benchmark" }
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/Today2027.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/Today2027.kt
+@@ -410,9 +410,11 @@
+             onRestToday = { vm.declineToday(it) },
+             onClose = { vm.sessionSwitchRetention.clear(); sessionChangeOpen = false },
+             retention = vm.sessionSwitchRetention,
++            sourceEpoch = editorialEpoch,
+             onStart = { session, view, done ->
+                 vm.startOnDemand(
+                     session, vm.pack, onDemandFacts(state, declinedToday = false), view, view.consultation.proposal.request.bodyweightOnly,
++                    expectedDataEpoch = editorialEpoch,
+                     onError = { done(false, it) },
+                     onSaved = { done(true, null); sessionChangeOpen = false; onSessionSwitchAction(com.programmesport.experience.training.OnDemandAction2027.RESUME_SESSION) },
+                 )

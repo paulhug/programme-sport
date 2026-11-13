@@ -1,0 +1,16 @@
+{
+  "scope": "targeted",
+  "gateComplete": false,
+  "sourceCommit": null,
+  "runId": null,
+  "runAttempt": null,
+  "elapsedSeconds": 49.113,
+  "exitCode": 1,
+  "cause": "gradle-failure",
+  "interruption": null,
+  "lastTask": ":app-ui:testDebugUnitTest",
+  "firstFailure": null,
+  "lastEvent": null,
+  "unfinishedTests": [],
+  "note": "Partial observation only; existing JUnit files are not rewritten."
+}

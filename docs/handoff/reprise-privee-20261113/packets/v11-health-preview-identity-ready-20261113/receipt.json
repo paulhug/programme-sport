@@ -1,0 +1,14 @@
+{
+  "cause": "Screen confirmation passed only choices; importer confirmed its newest current review. Old rendered choices can share the same entity with a later provider correction, so ordinary journal validation does not distinguish the unreviewed new payload.",
+  "fix": "Add confirm(choices,expectedReview) overload with identity checks before and after awaited access, retain one-argument compatibility; reject retired request as skipped with no receipt. Ensure cancelled jobs cannot update access/admit confirmation after noncooperative permission response.",
+  "root_integration": "ROOT-HealthConnectScreen.patch captures rendered state.review before scope.launch and uses the bound overload/count. Screen source NOT edited directly; Root must apply this patch to close the actual UI caller.",
+  "sources": [
+    "connectors/src/main/kotlin/com/programmesport/HealthImporter.kt",
+    "app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthImporterPreviewIdentityJourneyTest.kt"
+  ],
+  "sdk_tests_written": 2,
+  "sdk_tests_executed": 0,
+  "tests": "Real Screen/Room: submit old rendered preview to confirmation API after same entity receives a corrected payload; old request refuses without writes, fresh actual screen button imports exact new payload. Second real Room/API: retire preview during held noncooperative permission check; late result cannot admit old preview, fresh request works. No claim that cached Semantics action permanently captures an old ClickableNode callback.",
+  "checks": "Lexical imports OK1723files/1362symbols; delimiter checks2sources; no Kotlin/SDK/Gradle/CI execution.",
+  "dependencies": "Cumulative importer includes previous frozen revoked-preview lot. Importer-only.patch is incremental from that lot. No central/pinned/Daily/Revocation/Manual/Samsung mutations."
+}

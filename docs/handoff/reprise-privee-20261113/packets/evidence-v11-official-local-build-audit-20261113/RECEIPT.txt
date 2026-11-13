@@ -1,0 +1,27 @@
+READY — audit environnement officiel, préparation seulement
+
+Aucun fichier produit modifié. Aucun Gradle invoqué (ni configuration ni compilation), aucune installation/téléchargement, aucune suppression, aucun keystore/signature créé. Seuls java -version, aapt2 version et bash -n ont exécuté des binaires. Environ 15Ko de nouveaux artefacts audit sous ce dossier.
+
+ÉTABLI
+- compileSdk=37 déclaré ; AGP9.4.0/Kotlin2.4.20/KSP2.3.12 et wrapperGradle9.6.0 restent inchangés.
+- SDK platform37.0r02, build-tools36.0.0, platform-tools37.0.1 : archives Google conservées /workspace/shared/downloads/sport-toolchain, SHA1 indépendamment recalculés conformes aux pins/restoration. android.jar/core-for-system-modules.jar/aapt2 installés identiques aux entrées des archives. Pas de SDK artificiel.
+- ZIP Gradle9.6 SHA256 bbaeb2fef8710818cf0e261201dab964c572f92b942812df0c3620d62a529a01 conforme au wrapper et outil restaurateur.
+- Java21 launcher présent et Java17 présent pour toolchains domain-model/engine-core. Les deux chemins sont fournis à la commande.
+- AAR Samsung501608octets SHA256 f5d3d83cf00b97d0bb1b1db4da076e861eb1c3e6e704d89a34e68909d2f38654 conforme au garde produit. requireSamsungSdk=true explicite, aucune variante sansSamsung déguisée.
+- Runtimes Robolectric API34/35/36 conservés dans /workspace/sport-android-user/.m2 ; ils ne constituent pas un cache complet Gradle.
+
+BLOQUEURS OBSERVÉS
+1. /workspace/sport-build/gradle-home/caches -> /tmp/v1-preserved-gradle-caches-20261108, cible ABSENTE. Ne pas utiliser ce home tel quel ni --offline : cache AGP/Kotlin/AAPT2/dépendances indisponible via ce chemin.
+2. Espace audit :172892160octets libres /workspace,288292864octets /tmp. Résolution froide/transforms/sorties ne peuvent raisonnablement tenir ; Root doit libérer/allouer plusieurs Go sans toucher preuves/utilisateur. Aucune suppression par cet audit.
+3. Aucune configuration exécutée : résolution effective compileSdk37.0 par AGP9.4 et sélection build-tools restent à confirmer. Présence SDK ne vaut pas configuration réussie. Pas de dossiers SDK/licenses ; cela devient bloquant seulement si AGP veut télécharger un paquet absent.
+4. Chemin exact source24d3+8patches à fournir/valider par Root. Il doit être jetable, avec vrai .git accessible : build.gradle lit git rev-parseHEAD ; les8patches doivent rester documentés séparément de ce HEAD. Ne pas inventer de révision.
+
+ISOLATION FOURNIE
+root-command.sh prend SOURCE_JETABLE RUN_ROOT_EXTERNE TACHE... ; il crée un home Gradle réel neuf (pas lien cassé), reprend uniquement propriétés proxy/toolchains existantes, route projet-cache/tmp/buildDirectory par buildout.init.gradle vers RUN_ROOT, transmet SDK/JDK officiels et AARSamsung. Strict dependency verification conservée ; aucun version/minSdk/manifest/signature changé ; --no-build-cache/--no-configuration-cache/--no-daemon. Script relu et bash -n OK, pas exécuté.
+Attention KSP écrit room.schemaLocation=$projectDir/schemas : le buildout externe ne suffit PAS à rendre la source immuable. Utiliser le checkout jetable exact de Root. Ne pas lancer tools/build_isolated.py ici : copie sans .git alors que recette exigeHEAD, home froid et copie finale de schémas/locks/verification dans source.
+
+COMMANDES PRÉPARÉES (ROOT SEUL APRÈS CONFIRMATION, ESPACE ET SOURCE)
+1. bash /tmp/v11-official-local-build-audit-20261113/root-command.sh "$SPORT_EXACT_SOURCE" "$SPORT_ISOLATED_RUN" help
+2. Même commande avec :app-ui:compileDebugKotlin :app-ui:compileDebugUnitTestKotlin --dry-run pour préparer le graphe/SDK sans tâches compilées (peut télécharger/résoudre).
+3. Même commande sans --dry-run pour compilation ciblée officielle. Pas de tâches assemble/package/signing ni SDKtest ajoutées implicitement. Tests/packaging seront choisis par Root.
+Ne pas ajouter --offline tant que le nouveauhome n’est pas peuplé ou qu’un cache réel vérifié n’a pas été fourni. Ne pas lancer en parallèle avec un autre owner Gradle.

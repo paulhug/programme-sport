@@ -9,8 +9,11 @@ import kotlinx.coroutines.flow.asStateFlow
 internal data class OutdoorPaceSegment(val id: String, val titleFr: String, val seconds: Int?,
     val low: Int?, val high: Int?, val distanceM: Double? = null, val manual: Boolean = false,
     val instructionFr: String? = null) {
-    val targetFr: String get() = low?.let { "${pace(it)} à ${pace(high ?: it)}/km" } ?: "À ton aisance, sans allure imposée"
+    val targetFr: String get() = low?.let { "${pace(it)} à ${pace(high ?: it)}/km" } ?: "Allure chiffrée non précisée"
     val doseFr: String get() = if (manual) "Passage manuel après l'exercice" else distanceM?.let { "${com.programmesport.number(it)} m" } ?: HumanDuration.seconds(requireNotNull(seconds).toLong())
+    /** Absence of a numeric pace never implies an easy effort. Keep the actual qualitative prescription. */
+    val prescriptionFr: String get() = listOfNotNull(doseFr, targetFr.takeUnless {manual},
+        instructionFr?.takeIf {it.isNotBlank()}).joinToString(". ")
     private fun pace(v: Int) = "${v / 60}:${(v % 60).toString().padStart(2, '0')}"
 }
 internal data class OutdoorProgramPaceView(val planId: String? = null, val planName: String = "",
@@ -165,7 +168,7 @@ internal class OutdoorProgramPaceController {
     }
     private fun announcement(v: OutdoorProgramPaceView) = v.current?.let {
         if (it.manual) "${it.titleFr}. Fais l'exercice prévu, puis passe à l'étape suivante depuis l'écran."
-        else "${it.titleFr}. ${it.doseFr}. ${it.targetFr}."
+        else "${it.titleFr}. ${it.prescriptionFr}."
     } ?: "Blocs de course terminés. L'enregistrement continue ; tu choisis quand l'arrêter."
 
     /** Any real prescription change holds anchors and queued cues. Already measured counters remain untouched. */

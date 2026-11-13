@@ -1,0 +1,11 @@
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt
+@@ -1566,7 +1566,7 @@
+             currentToken = { assistantCreationTransfer?.takeIf { ambitionOpen && !assistantOpen && !routeOpen && !coachOpen && trainingRecapId == null && modal == null && detailId == null } },
+             dismiss = { if (assistantCreationTransfer == transfer) assistantCreationTransfer = null })
+     }
+-    val weekSourceOverlay = detailId != null || trainingRecapId != null || modal != null || coachOpen || testsOpen || routeOpen
++    val weekSourceOverlay = detailId != null || trainingRecapId != null || chosenPlanId != null || modal != null || coachOpen || testsOpen || routeOpen
+     if (weekReviewOpen && !(weekReviewAssistant && assistantOpen) && !(weekReviewSource && weekSourceOverlay)) WeekReview2027(vm, state, { weekReviewOpen = false },
+         section = weekReviewSection, onSection = { weekReviewSection = it },
+         source = { node ->

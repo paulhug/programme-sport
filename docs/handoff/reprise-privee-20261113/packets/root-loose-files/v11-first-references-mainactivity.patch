@@ -1,0 +1,32 @@
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt
+@@ -1718,7 +1718,14 @@
+                         state.input(vm.pack), state.tests, now, state.observations, civilClock.zone), civilClock.zone,
+                         ambitionId = page.goalId)
+                 }
++                val references = computed(page.goal, state.entries, civilClock.day, civilClock.zone.id, civilClock.refresh) {
++                    val now = System.currentTimeMillis()
++                    val sheet = com.programmesport.programme.ProgramSheet.parse(page.goal.name,
++                        Instant.ofEpochMilli(now).atZone(civilClock.zone).toLocalDate(), vm.pack.exercises)
++                    com.programmesport.programme.ProgramReferences.read(sheet, state.input(vm.pack), state.tests, now, state.observations)
++                }
+                 AmbitionDetail2027(page, availableDays = state.settings.weeklyMinutes.orEmpty().filterValues { it > 0 }.keys,
++                    firstReferences = references.value?.let { FirstProgramReferenceBinding.read(it, page.path.sessions) },
+                     progressReadings = progress.value.orEmpty(),
+                     progressSelectionMemory = navigationMemory.progressSelections,
+                     onOpenProgressSource = { source ->
+@@ -1749,13 +1756,7 @@
+                         val question = AssistantScreenQuestions.ambition(page.goalId)
+                         askScreenContext(question.selection, question.prompt)
+                     },
+-                    referenceLines = remember(page.goalId, state.activities, state.tests, state.observations, civilClock.day, civilClock.zone) {
+-                        state.goals.firstOrNull { it.id == page.goalId }?.let { g ->
+-                            val sheet = com.programmesport.programme.ProgramSheet.parse(g.name, civilClock.day, vm.pack.exercises)
+-                            com.programmesport.programme.ProgramReferences.read(sheet, state.input(vm.pack), state.tests, System.currentTimeMillis(), state.observations)
+-                                .map(com.programmesport.programme.ProgramReferences::lineFr)
+-                        }.orEmpty()
+-                    },
++                    referenceLines = references.value.orEmpty().map(com.programmesport.programme.ProgramReferences::lineFr),
+                     onBack = { ambitionGoalId = null },
+                     onRefresh = { ambitionGoalId?.let(vm::readAmbitionPage) },
+                     onClarifyConditions = { ambitionController.openGoal(page.goalId); ambitionOpen = true },

@@ -1,0 +1,6 @@
+experience-2027/src/main/kotlin/com/programmesport/experience/training/LiveSetLoadSteps.kt
+experience-2027/src/test/kotlin/com/programmesport/experience/training/LiveDraftConventionNoticeTest.kt
+experience-2027/src/main/kotlin/com/programmesport/experience/training/TrainingSession.kt
+experience-2027/src/test/kotlin/com/programmesport/experience/training/PartialReplacementSourceTest.kt
+experience-2027/src/main/kotlin/com/programmesport/experience/body/BodyVoyage.kt
+experience-2027/src/test/kotlin/com/programmesport/experience/body/BodyVoyageCountingTest.kt

@@ -1,0 +1,37 @@
+{
+  "status": "READY sources; SDK qualification required",
+  "sdkTestsWritten": {
+    "BodyFactsImmediateJourneyTest": [
+      "knownDecodedFactsArePublishedAndShownWhileThePublicAtlasIsStillBlockedOffMain",
+      "lateColdAssetCannotRestoreAnOlderSameIdSnapshotOrOverrideAnExplicitNewerAtlas",
+      "suppliedAtlasReplacementIsImmediateAndItsPublicCacheSurvivesThePlanningNullGap",
+      "unloadedPurgeGapAndAnEmptyReplacementNeverShowTheRetiredKnownJournalWhileItsPublicAssetFinishes"
+    ],
+    "BodySourceContinuityJourneyTest": [
+      "equalValuedReplacementOwnsANewHistorySlotAndCannotReuseTheRetiredWorld",
+      "planningEnrichmentRequiresExactJournalListsAndCurrentPolicyZoneAndTime",
+      "aNonCooperativeOldHistoryCannotPublishAfterAnEqualSourceReplacement",
+      "latePlanningFromTheOldSameIdMeasurementCannotReplaceCurrentRegionHistory",
+      "twoPhysicalTouchesBeforeGeometryResolveOnlyTheLastActualRegionOnce",
+      "anEqualValuedNewSourceDiscardsAnOldPendingTouchWithoutRecompilingPublicGeometry",
+      "epochDisposalCannotReplayAPendingTouchIntoTheNextJournal",
+      "restoredCompositionCannotReplayAPendingTouchFromSavedState"
+    ]
+  },
+  "sdkTestsRun": 0,
+  "patchApplied": false,
+  "mainPatch": "v11-body-source-mainactivity-ready.patch",
+  "unchanged": [
+    "BodyFigureGeometry.kt",
+    "legacy rememberBodyFactsWorld signature",
+    "DigitalBody2027 signature",
+    "existing local observation policy",
+    "SDK recovery fixtures and gate snapshots",
+    "pinned files"
+  ],
+  "limits": [
+    "No Android/Gradle/CI/JVM execution",
+    "SavedState restoration test is a Compose restoration test, not a measured physical rotation",
+    "No RAM/GPU/FPS or device latency measurement"
+  ]
+}

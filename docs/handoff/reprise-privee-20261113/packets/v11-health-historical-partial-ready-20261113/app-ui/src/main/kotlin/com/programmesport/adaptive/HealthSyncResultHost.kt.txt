@@ -1,0 +1,297 @@
+package com.programmesport.adaptive
+
+import androidx.compose.runtime.*
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.programmesport.*
+import com.programmesport.experience.health.*
+import com.programmesport.healtharchive.*
+import com.programmesport.healtharchive.HealthImportStatus
+import com.programmesport.healtharchive.presentation.SamsungPresentation
+import java.time.Instant
+import kotlinx.coroutines.*
+import kotlinx.serialization.json.*
+
+private val samsungSyncTypes = mapOf(
+    "EXERCISE" to "ExerciseType", "SLEEP" to "SleepType", "HEART_RATE" to "HeartRateType",
+    "BODY_COMPOSITION" to "BodyCompositionType", "BLOOD_GLUCOSE" to "BloodGlucoseType",
+    "BLOOD_OXYGEN" to "BloodOxygenType", "BLOOD_PRESSURE" to "BloodPressureType",
+    "WATER_INTAKE" to "WaterIntakeType", "ENERGY_SCORE" to "EnergyScoreType",
+    "SKIN_TEMPERATURE" to "SkinTemperatureType", "BODY_TEMPERATURE" to "BodyTemperatureType",
+    "NUTRITION" to "NutritionType", "FLOORS_CLIMBED" to "FloorsClimbedType",
+    "SLEEP_APNEA" to "SleepApneaType", "IRREGULAR_HEART_RHYTHM_NOTIFICATION" to "IrregularHeartRhythmNotificationType")
+private val samsungSyncNames = mapOf(
+    "ExerciseType" to "Séances", "SleepType" to "Sommeil", "HeartRateType" to "Fréquence cardiaque",
+    "BodyCompositionType" to "Composition corporelle", "BloodGlucoseType" to "Glycémie",
+    "BloodOxygenType" to "Oxygène sanguin", "BloodPressureType" to "Tension", "WaterIntakeType" to "Hydratation",
+    "EnergyScoreType" to "Énergie", "SkinTemperatureType" to "Température cutanée",
+    "BodyTemperatureType" to "Température corporelle", "NutritionType" to "Nutrition", "FloorsClimbedType" to "Étages",
+    "SleepApneaType" to "Apnée du sommeil", "IrregularHeartRhythmNotificationType" to "Rythme cardiaque irrégulier",
+    "ProviderAggregate" to "Totaux Samsung Health")
+private fun syncFamilyName(type: String): String = samsungSyncNames[type] ?: SamsungPresentation.healthConnectFamilies[type]
+    ?: if (type.startsWith("TOTAL:")) "Totaux · ${type.substringAfter(':').lowercase().replace('_', ' ')}" else HealthCoverage.category(type)
+private fun syncTaskType(task: HealthImportTask): String = task.spec["type"]?.jsonPrimitive?.contentOrNull
+    ?: task.spec["kind"]?.jsonPrimitive?.contentOrNull?.let { kind ->
+        if (kind.startsWith("TOTAL:")) "ProviderAggregate" else samsungSyncTypes[kind.substringAfter(':')] ?: kind
+    } ?: "Autres mesures"
+private fun syncTaskReason(task: HealthImportTask): String? = when (task.effectiveResult) {
+    HealthTaskResult.MISSING_PERMISSION -> if (task.diagnostic?.fault?.code == HealthImportCode.HEALTH_CONNECT_HISTORY_PERMISSION_REQUIRED)
+        "historique étendu non autorisé lors de la lecture" else "autorisation retirée"
+    HealthTaskResult.UNAVAILABLE -> "non disponible sur ce téléphone"
+    HealthTaskResult.SOURCE_ERROR -> if(task.diagnostic?.fault?.reason==HealthFailureReason.SDK_RECORD_INVALID_INTERVAL)
+        "sources brutes non lues : intervalle fournisseur invalide" else "la source n'a pas terminé la lecture"
+    HealthTaskResult.LOCAL_ERROR -> "enregistrement interrompu, réessaie"
+    HealthTaskResult.PENDING -> "lecture incomplète, reprise automatique"
+    HealthTaskResult.SUCCESS, HealthTaskResult.EMPTY -> if (task.cursor?.complete != true) "lecture incomplète, reprise automatique" else null
+}
+
+/** These receipts survive the job ticket. They identify already admitted HC families,
+ * never a Samsung preview still requiring its existing confirmation. */
+internal fun healthConnectHasPublishedFamilies(run:HealthImportRun):Boolean =
+    HealthImportIdentity.source(run)==HealthImportSource.HEALTH_CONNECT &&
+        (run.request["hcCommittedFamilies"] as? JsonObject)?.isNotEmpty()==true
+
+internal fun samsungManualStatusFr(state:SamsungManualImportState):String {
+    val families=state.failedFamilies.sorted().take(3).map { key->
+        if(key.startsWith("TOTAL:"))"Totaux Samsung Health"
+        else samsungSyncTypes[key.substringAfter(':')]?.let(::syncFamilyName) ?: "Données Samsung Health"
+    }.distinct().joinToString(", ").ifEmpty {"La lecture"}
+    return when(state.phase) {
+        SamsungManualImportPhase.RUNNING -> "Synchronisation en cours."
+        SamsungManualImportPhase.RETRYING -> "$families : nouvel essai automatique."
+        SamsungManualImportPhase.FAILED -> "$families : lecture non terminée. Réessaie."
+        SamsungManualImportPhase.CANCELLED -> "Synchronisation arrêtée."
+        SamsungManualImportPhase.SUCCEEDED -> "À jour"+(state.finishedAt?.let { value->
+            runCatching {Instant.parse(value).atZone(java.time.ZoneId.systemDefault()).format(
+                java.time.format.DateTimeFormatter.ofPattern("d MMM · HH 'h' mm",java.util.Locale.FRENCH))}.getOrNull()
+        }?.let {" · $it"} ?: "")
+    }
+}
+
+internal fun samsungHasPublishedFamilies(run:HealthImportRun):Boolean =
+    HealthImportIdentity.source(run)==HealthImportSource.SAMSUNG_DIRECT &&
+        (run.request["samsungCommittedFamilies"] as? JsonObject)?.isNotEmpty()==true
+
+/** Metadata and committed journal heads only. No SDK call, permission request or import. */
+internal fun healthSyncResultFacts(data: HealthDataStore, snapshot: Snapshot, facts: SyncFacts): SyncFacts {
+    val dates = data.latestJournalMeasurements().mapValues { it.value.toEpochMilli() }.toMutableMap()
+    val hcManual=HealthConnectDurableImport.latestManual(data)
+    val dailyUnknown=mutableSetOf<String>()
+    val dailyProblems=mutableListOf<String>()
+    val spans=hcManual?.dailyUntil.orEmpty().keys.mapNotNull {type->
+        HealthManualDailyProgress.span(hcManual,type)?.let {type to it}
+    }.toMap()
+    if(spans.isNotEmpty()) {
+        // These are already persisted, producer-selected day totals, not an SDK request.
+        // Keep the existing bounded cache read: if it cannot be certified, raw known facts
+        // remain visible and the daily part is unknown rather than an invented empty family.
+        val rows=try {
+            val zone=java.time.ZoneId.of(spans.values.first().zone)
+            data.healthConnectDailyTotals(spans.values.minOf {it.from},spans.values.maxOf {it.until},zone)
+        } catch(error:Throwable) {
+            if(error is CancellationException || ScreenFailures.fatal(error))throw error
+            dailyUnknown+=spans.keys
+            dailyProblems+="Health Connect : totaux journaliers conservés non vérifiables pour le moment"
+            emptyList()
+        }
+        rows.forEach {row->
+            val span=spans[row.type] ?: return@forEach
+            val day=java.time.LocalDate.parse(row.day)
+            val zone=java.time.ZoneId.of(span.zone)
+            if(day<span.from || day>=span.until || java.time.ZoneId.of(row.zone).normalized()!=zone.normalized())return@forEach
+            val expected=when(row.type) {"StepsRecord"->"count";"DistanceRecord"->"m";else->"kcal"}
+            if(row.unit!=expected || row.value?.let {!it.isFinite() || it<0}==true) {
+                dailyUnknown+=row.type
+                dailyProblems+="Health Connect : un total journalier conservé n'est pas vérifiable"
+            } else if(row.value!=null) {
+                // A real zero is received data. Null remains absent; never create a date for it.
+                val key="health_connect" to row.type
+                val at=day.atStartOfDay(zone).toInstant().toEpochMilli()
+                dates[key]=maxOf(dates[key] ?: Long.MIN_VALUE,at)
+            }
+        }
+    }
+    // The older Health Connect importer writes into the sports journal, not the raw archive.
+    snapshot.entries.filter { !it.deleted && it.source == HealthImport.SOURCE }.forEach { entry ->
+        val typeAndAt = when (entry.kind) {
+            "activity" -> Codec.json.decodeFromString<Activity>(entry.payload).let { "ExerciseSessionRecord" to it.at }
+            "observation" -> Codec.json.decodeFromString<Observation>(entry.payload).let { observation ->
+                val type = when (observation.metric) {
+                    "weight" -> "WeightRecord"; "steps" -> "StepsRecord"; "sleep" -> "SleepSessionRecord"
+                    "rhr", "resting_heart_rate" -> "RestingHeartRateRecord"; "hrv", "hrv_rmssd" -> "HeartRateVariabilityRmssdRecord"
+                    else -> observation.metric
+                }
+                type to observation.at
+            }
+            else -> null
+        }
+        typeAndAt?.let { (type, at) -> val key = "health_connect" to type; dates[key] = maxOf(dates[key] ?: Long.MIN_VALUE, at) }
+    }
+    val milestones = data.importMilestones()
+    val openings = healthOpeningFacts(data)
+    val rows = mutableListOf<SyncFamilyResult>()
+    var pending = facts.pending
+    var reviewWaiting = facts.manualReview
+    var reviewSource = "health_connect_legacy".takeIf { facts.manualReview || facts.pending > 0 }
+    val successes = mutableListOf<Long>()
+    val errors = dailyProblems.toMutableList()
+    val samsungManual=SamsungManualImports.latest(data)
+    val samsungRunning=samsungManual?.phase in setOf(SamsungManualImportPhase.RUNNING, SamsungManualImportPhase.RETRYING)
+    var reading = facts.readingNow || samsungRunning
+    var manualConfirmed = false
+    val activeSources = mutableListOf<String>()
+    var manualSummary:String?=samsungManual?.takeIf {samsungRunning}?.let(::samsungManualStatusFr)
+    // Global card: active work > terminal failure > historical success/stop.
+    var manualSummaryPriority=if(samsungRunning)2 else -1
+    var manualSummaryIsSuccess=false
+    val samsungActive = dates.keys.any { it.first == "samsung_direct" } ||
+        milestones[com.programmesport.healtharchive.HealthImportSource.SAMSUNG_DIRECT].orEmpty().isNotEmpty() ||
+        BackfillChannel.SAMSUNG_DIRECT in openings.channels
+    HealthCoverage.sources.forEach { source ->
+        val provider = if (source == com.programmesport.healtharchive.HealthImportSource.SAMSUNG_DIRECT) "samsung_direct" else "health_connect"
+        val name = if (provider == "samsung_direct") "Samsung Health" else "Health Connect"
+        val queue = data.pendingImports(source)
+        val latest = HealthCoverage.latestAttempt(milestones[source].orEmpty() + queue.mapNotNull { it.run })
+        val sourceDates = dates.filterKeys { it.first == provider }
+        val manual=latest?.takeIf {source==HealthImportSource.HEALTH_CONNECT && HealthConnectDurableImport.ownsRun(data,it.id)}
+            ?.let {hcManual}
+        if(manual!=null) {
+                val priority=when(manual.phase) {
+                    HealthManualImportPhase.RUNNING, HealthManualImportPhase.RETRYING, HealthManualImportPhase.WAITING_FOREGROUND -> 2
+                    HealthManualImportPhase.FAILED -> 1
+                    else -> 0
+                }
+                if(manualSummary==null || priority>manualSummaryPriority || priority==2) {
+                    val rawIncomplete=latest?.tasks?.any {syncTaskReason(it)!=null}==true
+                    manualSummary=if(manual.phase==HealthManualImportPhase.SUCCEEDED && rawIncomplete && HealthManualDailyProgress.hasProgress(manual))
+                        "Lecture partielle : les totaux journaliers ont été vérifiés ; certaines sources brutes restent non lues."
+                        else healthManualStatusFr(manual)
+                    manualSummaryPriority=priority
+                    manualSummaryIsSuccess=manual.phase==HealthManualImportPhase.SUCCEEDED && !rawIncomplete && manual.dailyFaults.isEmpty()
+                }
+        }
+        if(provider=="samsung_direct" && latest?.let {SamsungManualImports.ownsRun(data,it.id)}==true && samsungManual!=null) {
+            val priority=when(samsungManual.phase) {
+                SamsungManualImportPhase.RUNNING, SamsungManualImportPhase.RETRYING -> 2
+                SamsungManualImportPhase.FAILED -> 1
+                else -> 0
+            }
+            if(manualSummary==null || priority>manualSummaryPriority || priority==2) {
+                manualSummary=samsungManualStatusFr(samsungManual);manualSummaryPriority=priority
+                manualSummaryIsSuccess=samsungManual.phase==SamsungManualImportPhase.SUCCEEDED
+            }
+        }
+        if (latest == null && sourceDates.isEmpty() && provider == "samsung_direct" && BackfillChannel.SAMSUNG_DIRECT !in openings.channels && !samsungRunning) return@forEach
+        if (latest == null && sourceDates.isEmpty() && provider == "health_connect" && samsungActive && !facts.autoEnabled &&
+            !facts.manualReview && facts.pending == 0 &&
+            BackfillChannel.HEALTH_CONNECT !in openings.channels) return@forEach
+        activeSources += name
+        if (queue.any { it.problem != null }) errors += "$name : état local indisponible"
+        if (latest?.status in setOf(com.programmesport.healtharchive.HealthImportStatus.CANCELLED,
+                com.programmesport.healtharchive.HealthImportStatus.PAUSED)) errors += "$name : synchronisation interrompue"
+        val reviews = queue.mapNotNull { it.run }.filter {
+            it.status == com.programmesport.healtharchive.HealthImportStatus.REVIEW &&
+                !HealthConnectDurableImport.ownsRun(data,it.id) && !healthConnectHasPublishedFamilies(it) &&
+                !(provider=="samsung_direct" && SamsungManualImports.ownsRun(data,it.id)) && !samsungHasPublishedFamilies(it)
+        }
+        reviewWaiting = reviewWaiting || reviews.isNotEmpty()
+        if (reviewSource == null && reviews.isNotEmpty()) reviewSource = provider
+        pending += reviews.sumOf { it.records + it.deletions }
+        reading = reading || (if(manual!=null)manual.phase in setOf(HealthManualImportPhase.RUNNING,HealthManualImportPhase.RETRYING)
+            else latest?.status == com.programmesport.healtharchive.HealthImportStatus.READING) ||
+            (provider=="samsung_direct" && latest?.let {SamsungManualImports.ownsRun(data,it.id)}==true &&
+                SamsungManualImports.latest(data)?.phase in setOf(SamsungManualImportPhase.RUNNING, SamsungManualImportPhase.RETRYING))
+        val tasks = latest?.tasks.orEmpty().groupBy(::syncTaskType)
+        if(latest!=null && latest.status==HealthImportStatus.REVIEW && healthConnectHasPublishedFamilies(latest)) {
+            val failed=tasks.mapNotNull { (type,family)->
+                family.mapNotNull(::syncTaskReason).distinct().takeIf {it.isNotEmpty()}?.let {
+                    "${syncFamilyName(type)} : ${it.joinToString(" ; ")}"
+                }
+            }
+            errors+=failed.ifEmpty {listOf("Health Connect : lecture incomplète")}
+            if(manualSummary==null)manualSummary=(failed.firstOrNull() ?: "Lecture incomplète")+". Reprends la synchronisation."
+        }
+        if(latest!=null && latest.status==HealthImportStatus.REVIEW && samsungHasPublishedFamilies(latest)) {
+            val failed=tasks.mapNotNull { (type,family)->
+                family.mapNotNull(::syncTaskReason).distinct().takeIf {it.isNotEmpty()}?.let {
+                    "${syncFamilyName(type)} : ${it.joinToString(" ; ")}"
+                }
+            }
+            errors+=failed.ifEmpty {listOf("Samsung Health : lecture incomplète")}
+            if(manualSummary==null)manualSummary=(failed.firstOrNull() ?: "Lecture incomplète")+". Reprends la synchronisation."
+        }
+        val hasConfirmedCompleteFamily = latest?.status == com.programmesport.healtharchive.HealthImportStatus.CONFIRMED &&
+            tasks.any { (type,family) -> family.all { syncTaskReason(it) == null } && manual?.dailyFaults?.get(type)==null }
+        if (latest != null && latest.tasks.isNotEmpty() &&
+            (latest.tasks.all { syncTaskReason(it) == null } && manual?.dailyFaults.orEmpty().isEmpty() || hasConfirmedCompleteFamily)) {
+            latest.finishedAt?.let { successes += Instant.parse(it).toEpochMilli() }
+        }
+        if (hasConfirmedCompleteFamily && latest?.finishedAt != null) {
+            val selection = (latest.request["hcChoice"] as? JsonObject) ?: latest.request
+            if (selection["automatic"]?.jsonPrimitive?.booleanOrNull != true) manualConfirmed = true
+        }
+        if (latest?.partial == true && tasks.isEmpty()) errors += "$name : lecture incomplète"
+        val types = (sourceDates.keys.map { it.second } + tasks.keys + manual?.dailyFaults.orEmpty().keys + manual?.dailyUntil.orEmpty().keys).toMutableSet()
+        if (provider == "health_connect") types += HealthCategory.entries.map { HealthPermissions.record(it).simpleName!! }
+        types.forEach { type ->
+            val familyTasks = tasks[type].orEmpty()
+            val category = HealthCategory.entries.firstOrNull { HealthPermissions.record(it).simpleName == type }
+            val access = category?.let { c -> facts.categories.firstOrNull { it.titleFr == c.title } }
+            val dailyFault=manual?.dailyFaults?.get(type)
+            val historyReason = dailyFault?.takeIf {it.code==HealthImportCode.HEALTH_CONNECT_HISTORY_PERMISSION_REQUIRED}
+                ?.let {HealthManualDailyProgress.faultFr(it)} ?: familyTasks.firstOrNull { it.effectiveResult == HealthTaskResult.MISSING_PERMISSION &&
+                it.diagnostic?.fault?.code == HealthImportCode.HEALTH_CONNECT_HISTORY_PERMISSION_REQUIRED }
+                ?.let { "historique étendu non autorisé lors de la lecture" }
+            val permissionLost = (access?.let { it.wanted && !it.granted }
+                ?: (historyReason == null && familyTasks.any { it.effectiveResult == HealthTaskResult.MISSING_PERMISSION })) ||
+                (dailyFault?.result==HealthTaskResult.MISSING_PERMISSION && dailyFault.code!=HealthImportCode.HEALTH_CONNECT_HISTORY_PERMISSION_REQUIRED)
+            val unsupported = !permissionLost && familyTasks.isNotEmpty() && familyTasks.all {
+                it.effectiveResult == HealthTaskResult.UNAVAILABLE && it.diagnostic?.fault?.reason == HealthFailureReason.SDK_UNSUPPORTED_OPERATION
+            }
+            val complete = familyTasks.isNotEmpty() && familyTasks.all { syncTaskReason(it) == null } && dailyFault==null ||
+                (dailyFault==null && familyTasks.isEmpty() && access?.granted == true && facts.lastSuccess != null && facts.error == null && facts.autoStatus == HealthAutoStatus.NO_CHANGES)
+            val permissionReason = if (permissionLost) {
+                if (familyTasks.any { it.diagnostic?.fault?.reason == HealthFailureReason.PERMISSION_REVOKED }) "autorisation retirée" else "non autorisé"
+            } else null
+            val issues=listOfNotNull(permissionReason,historyReason,dailyFault?.let(HealthManualDailyProgress::faultFr))+
+                familyTasks.mapNotNull(::syncTaskReason)
+            val issueFr=issues.distinct().joinToString(" ; ").replace("la source",name).takeIf {it.isNotEmpty()}
+            val progress=HealthManualDailyProgress.span(manual,type)
+            val reason=if(issueFr!=null && progress!=null)progress.phraseFr()+" ; "+issueFr else issueFr
+            rows += SyncFamilyResult("$provider:$type", syncFamilyName(type), sourceDates[provider to type],
+                if (permissionLost) false else access?.granted, complete, reason,
+                wanted = if(type in manual?.choice?.types.orEmpty())true else access?.wanted ?: (tasks.isEmpty() || type in tasks), unsupported = unsupported,
+                hasData = if(sourceDates.containsKey(provider to type))true else if(provider=="health_connect" && type in dailyUnknown)null else false)
+        }
+    }
+    facts.lastSuccess?.let(successes::add)
+    facts.error?.let(errors::add)
+    return facts.copy(openingSync = openings.channels, samsungDirectActive = openings.samsungDirectActive,
+        readingNow = reading, manualReview = reviewWaiting, result = SyncResultFacts(activeSources.distinct().joinToString(" · ").ifEmpty { "Health Connect" },
+            dates.values.maxOrNull(), successes.maxOrNull(), rows, pending, errors.distinct().joinToString(" ; ").takeIf { it.isNotEmpty() },
+            automatic = openings.channels.isNotEmpty(), reviewSource = reviewSource, manualConfirmed = manualConfirmed, summaryFr=manualSummary, summaryIsSuccess=manualSummaryIsSuccess))
+}
+
+@Composable internal fun rememberHealthSyncResult(vm: AppModel, snapshot: Snapshot, facts: SyncFacts,
+    dataOverride: HealthDataStore? = null, refreshToken: Int = 0): SyncFacts {
+    val context = LocalContext.current
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    var revision by remember { mutableIntStateOf(0) }
+    DisposableEffect(lifecycle) {
+        val observer = LifecycleEventObserver { _, event -> if (event == Lifecycle.Event.ON_RESUME) revision++ }
+        lifecycle.addObserver(observer)
+        onDispose { lifecycle.removeObserver(observer) }
+    }
+    val enriched by produceState(facts.copy(result = SyncResultFacts("Health Connect", null, null, emptyList(), problemFr = "Vérification des données locales…", journalKnown = false)),
+        facts, snapshot.entries, revision, dataOverride, refreshToken) {
+        value = try { withContext(Dispatchers.IO) { healthSyncResultFacts(dataOverride ?: HealthDataFiles.open(context), snapshot, facts) } }
+        catch (c: CancellationException) { throw c }
+        catch (t: Throwable) {
+            if (ScreenFailures.fatal(t)) throw t
+            facts.copy(result = SyncResultFacts("Health Connect", null, null, emptyList(), problemFr = "État local indisponible. Réessaie.", journalKnown = false))
+        }
+    }
+    return enriched
+}

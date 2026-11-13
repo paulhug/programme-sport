@@ -1,0 +1,10 @@
+com.programmesport.programme.CompositeNumericRectificationJourneyTest
+com.programmesport.programme.ProgramSheetTest
+com.programmesport.programme.ProgramReferencesTest
+com.programmesport.programme.CompositeProgramReferenceRevisionTest
+com.programmesport.programme.CompositeBenchVariantAdoptionJourneyTest
+com.programmesport.chemin.C2D35RepetitionsCandidateTest
+com.programmesport.chemin.AmbitionD42SafeUnderstandingTest
+com.programmesport.chemin.AmbitionD42UnderstandingTest
+com.programmesport.chemin.c5.V11GeneralMethodsTest
+com.programmesport.chemin.c5.CompositeProgramJourneyTest

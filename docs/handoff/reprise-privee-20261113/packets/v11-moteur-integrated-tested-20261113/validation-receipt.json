@@ -1,0 +1,37 @@
+{
+  "status": "PASS",
+  "junitTests": 547,
+  "junitFailures": 0,
+  "junitClasses": 59,
+  "junitSeconds": 8.007,
+  "baseline": "/tmp/v11-moteur-validation-20261113-02",
+  "curatedFiles": [
+    "engine-core/src/main/kotlin/com/programmesport/AssistantSelectedContext.kt",
+    "engine-core/src/main/kotlin/com/programmesport/outing/MeasuredTrace.kt",
+    "engine-core/src/test/kotlin/com/programmesport/AssistantSelectedContextTest.kt",
+    "engine-core/src/test/kotlin/com/programmesport/MeasuredTraceTest.kt"
+  ],
+  "compiledMainModules": [
+    "engine-core"
+  ],
+  "compiledTestModules": [
+    "engine-core"
+  ],
+  "executedTestModules": [
+    "engine-core"
+  ],
+  "baselineCompiledMainModules": [
+    "domain-model",
+    "content",
+    "engine-core"
+  ],
+  "baselineCompiledTestModules": [
+    "content",
+    "engine-core"
+  ],
+  "domainModelTestsExecuted": false,
+  "java": "/workspace/sport-toolchain/java21/bin/java",
+  "method": "Strict curated incremental compile of two engine source files and two test files; 529-test baseline compiled outputs retained with same-module friend paths, including unchanged test helper fixtures",
+  "sourceManifestSha256": "fb382097bf5e97c5718f5a6fd9e63683c1b9c404d603c2aec1582de9ab3a0722",
+  "uncuratedChanges": []
+}

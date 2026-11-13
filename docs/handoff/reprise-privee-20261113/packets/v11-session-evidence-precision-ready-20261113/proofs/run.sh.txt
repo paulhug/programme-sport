@@ -1,0 +1,12 @@
+#!/bin/bash
+set -euo pipefail
+HERE=/tmp/v11-session-evidence-precision-validation-20261113
+MODE=${1:-green}
+LIB=/tmp/v11-jvm-20261113-a/tools/local-jvm-harness/libs
+JAVA=/workspace/sport-toolchain/java21/bin/java
+COMPILER="$LIB/kotlin-compiler-embeddable-2.4.20.jar:$LIB/kotlin-stdlib-2.4.20.jar:$LIB/kotlin-script-runtime-2.4.20.jar:$LIB/kotlin-reflect-2.4.20.jar:$LIB/annotations-26.0.2.jar:$LIB/kotlinx-coroutines-core-jvm-1.10.2.jar"
+CP="/tmp/v11-live-equipment-entry-validation-20261113/out/main:/tmp/v11-band-declaration-validation-20261113/out/core-main:$(cat /tmp/v11-live-equipment-entry-validation-20261113/classpath.txt)"
+mkdir -p "$HERE/$MODE/out/main" "$HERE/$MODE/out/test"
+$JAVA -Xmx1g -cp "$COMPILER" org.jetbrains.kotlin.cli.jvm.K2JVMCompiler -no-stdlib -Werror -jvm-target 17 -cp "$CP" -d "$HERE/$MODE/out/main" "$HERE/$MODE/experience-2027/src/main/kotlin/com/programmesport/experience/training/SessionRecordedEvidence.kt"
+$JAVA -Xmx1g -cp "$COMPILER" org.jetbrains.kotlin.cli.jvm.K2JVMCompiler -no-stdlib -Werror -jvm-target 17 -cp "$HERE/$MODE/out/main:$CP" -d "$HERE/$MODE/out/test" "$HERE/$MODE/experience-2027/src/test/kotlin/com/programmesport/experience/training/SessionRecordedEvidenceTest.kt"
+$JAVA -cp "$HERE/$MODE/out/main:$HERE/$MODE/out/test:$CP" org.junit.runner.JUnitCore com.programmesport.experience.training.SessionRecordedEvidenceTest

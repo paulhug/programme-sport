@@ -1,0 +1,11 @@
+com.programmesport.programme.CompositeBenchVariantAdoptionJourneyTest
+com.programmesport.programme.CompositeFirstCalibrationVariantJourneyTest
+com.programmesport.programme.ProgramSheetTest
+com.programmesport.programme.ProgramSheetAiTest
+com.programmesport.programme.ProgramReferencesTest
+com.programmesport.programme.CompositeProgramReferenceRevisionTest
+com.programmesport.CalibrationPlanningTest
+com.programmesport.PrescriptionPlanningTest
+com.programmesport.chemin.c5.V11GeneralMethodsTest
+com.programmesport.chemin.c5.CompositeProgramJourneyTest
+com.programmesport.chemin.c5.CompositeEquipmentReferenceJourneyTest

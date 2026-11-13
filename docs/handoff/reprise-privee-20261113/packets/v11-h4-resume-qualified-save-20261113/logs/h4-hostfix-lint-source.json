@@ -1,0 +1,23 @@
+{
+  "contract": "ci-lint-local-build-v1",
+  "identity": {
+    "repository": "paulhug/programme-sport",
+    "source_sha": "24d3c0a50aecb0538aaee83e4cad1d88dc137e26",
+    "run_id": 43410405580,
+    "run_attempt": 1,
+    "origin": "LOCAL_BUILD_FILES",
+    "source_binding": "EXPLICIT_CALLER_BUILD_IDENTITY"
+  },
+  "build_root": "/tmp/v11-official-gradle-run-20261113",
+  "nonce": "9976c9e11b3040f5988e99179588f762",
+  "started_at_ns": 1794575135078224918,
+  "preexisting_reports": {
+    "buildout-h4/app-ui/reports/lint-results-preview.xml": {
+      "sha256": "ee9c9ab715588180e0561bebe4e15ab1105bfc6a0c6a9ee57ae344c1852b0f3e",
+      "bytes": 121149,
+      "mtime_ns": 1794574617782559550
+    }
+  },
+  "lint_pass_claim": false,
+  "note": "Start binding only, not an artifact receipt or proof that Lint ran."
+}

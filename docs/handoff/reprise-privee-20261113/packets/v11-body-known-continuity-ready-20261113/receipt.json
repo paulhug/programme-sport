@@ -1,0 +1,15 @@
+{
+  "cause": "body-known-facts was rendered only while anatomyPending. Once the public atlas arrived, that early branch disappeared although the entire Default scene calculation could still be blocked; already decoded session count vanished until completion. Atlas failure also lost that known count.",
+  "fix": "Reuse same constant-time journal-record count during both atlas and scene preparation, and keep it alongside atlas/calculation failures. Current-world data only, no window/fatigue/completion/health measure claimed. Actual scene summary still replaces interim count once known.",
+  "sources": [
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/BodyKnownFacts2027.kt",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/DigitalBody2027.kt",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/BodyKnownFactsContinuityJourneyTest.kt"
+  ],
+  "sdk_tests_written": 5,
+  "sdk_tests_executed": 0,
+  "tests": "Actual rememberBodyFactsRead/atlas/scene UI pipeline held off Main: cold atlas -> blocked scene without count gap; exact source replacement and null gap reject retired count/late noncooperative scene; calculation failure and atlas failure preserve count without private exception text; 525653-entry synthetic List proves interim count enumerates0records. Tests assert known text never invokes first body-image event while scene remains pending.",
+  "api": "DigitalBody2027 legacy signature unchanged. Internal scoped LocalBodySceneReader defaults to the existing readBodyScene worker, preserving its real Job/cancellation; exact function also keys reading slot and effect. No worker or pure scene engine changes.",
+  "checks": "Lexical imports OK1741files/1366symbols; balanced delimiters3sources. No SDK/Kotlin/Gradle/JVM execution for this app-only delta.",
+  "preserved": "No Main/VM/Store/BodyFactsHost/geometry/anatomy/C14 markers/pinned/G cancellation/BodyVoyage changes. No Bundle/saveable private value introduced; source/epoch guards and local display-vs-assistant consent distinction preserved. No phone latency claim or first_draw definition change."
+}

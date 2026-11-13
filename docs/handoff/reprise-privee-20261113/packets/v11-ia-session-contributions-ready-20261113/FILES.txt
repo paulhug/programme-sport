@@ -1,0 +1,6 @@
+app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantSessionContributions.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantSession.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantSessionEvidence.kt
+engine-core/src/main/kotlin/com/programmesport/AssistantSelectedContext.kt
+engine-core/src/test/kotlin/com/programmesport/AssistantActivityTrustedReaderTest.kt
+app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantSessionContributionsTest.kt

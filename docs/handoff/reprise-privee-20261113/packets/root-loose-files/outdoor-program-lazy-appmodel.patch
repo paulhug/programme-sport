@@ -1,0 +1,11 @@
+*** Begin Patch
+*** Update File: /workspace/programme-sport/app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt
+@@
+-    private val outdoorRecordingOwner = lazy { createOutdoorRecordingRuntime() }
++    private val outdoorRecordingPresent=MutableStateFlow<OutdoorRecordingRuntime?>(null)
++    internal val outdoorRecordingPresence=outdoorRecordingPresent.asStateFlow()
++    private val outdoorRecordingOwner = lazy {createOutdoorRecordingRuntime().also {outdoorRecordingPresent.value=it}}
+@@
+-    init {bindOutdoorProgramRevisions(viewModelScope,(app as SportApplication).outdoorRecording,state)}
++    init {bindOutdoorProgramRevisions(viewModelScope,(app as SportApplication).outdoorRecordingPresence,state)}
+*** End Patch

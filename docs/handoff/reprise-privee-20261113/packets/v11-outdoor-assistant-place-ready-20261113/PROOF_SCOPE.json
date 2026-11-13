@@ -1,0 +1,16 @@
+{
+  "production_causes": [
+    "Rejected Assistant transfer previously cleared pending without warning, allowing later automatic GPS departure or unnoticed retained manual geography.",
+    "A selected PlaceResult could be calculated after dismissPlaces cleared results but retained the same operation.",
+    "Assistant bypassed the existing provider precision admission for municipality/street/extent results.",
+    "START consent or permission return could still send a previously captured route after same-ID route replacement."
+  ],
+  "changes": [
+    "RAM transfer issue holds new calculation/start and automatic GPS substitution until an explicit manual choice or valid new Assistant offer. Existing fields and any active outing are retained.",
+    "Manual choice supersedes pending Assistant request only in its exact current draft. Current GPS permission is checked before automatic fill.",
+    "Same PlaceAdmission contract in both sheets and typed itinerary builder; no inferred GPS/centroid fallback. Offline failure does not also claim that a place was not found.",
+    "Optional compatible Panel canStart guard plus complete immutable-list copy of confirmed route, checked against current route before permission request and START. Both real RoutePlanner hosts connected."
+  ],
+  "validation": "11 new regression methods written, existing tests/assertions retained. No SDK/Android/Gradle/CI/local tests executed; no device or native-map qualification claimed. Place/controller transports are synthetic and START tests stop at the Android service packet.",
+  "integration": "Autonomous source capture, no Main/VM/Service/RecordingRuntime/Renderer/AssistantScreen/ActionGate modifications or Root hook needed. UI API addition defaults to prior admission behavior for other callers."
+}

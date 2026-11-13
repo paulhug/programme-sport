@@ -1,0 +1,12 @@
+*** Begin Patch
+*** Update File: /workspace/programme-sport/app-ui/src/main/kotlin/com/programmesport/adaptive/Training2027Host.kt
+@@
+     val tick = civil.now
++    var retryGeneration by remember { mutableIntStateOf(0) }
+@@
+-    val calculation = computed(state.entries, tick / 60_000, declined, zone, civil.refresh) {
++    val calculation = computed(state.entries, tick / 60_000, declined, zone, civil.refresh, retryGeneration) {
+@@
+-        retry = { tick = System.currentTimeMillis() + 60_000 },
++        retry = { retryGeneration++ },
+*** End Patch

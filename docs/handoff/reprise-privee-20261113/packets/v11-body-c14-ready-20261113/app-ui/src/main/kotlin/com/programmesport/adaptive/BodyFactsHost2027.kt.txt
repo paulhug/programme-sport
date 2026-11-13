@@ -1,0 +1,54 @@
+package com.programmesport.adaptive
+
+import androidx.compose.runtime.*
+import com.programmesport.Pack
+import com.programmesport.anatomy.ExerciseAnatomyCatalog
+import com.programmesport.experience.copilot.SelfWorld
+import java.time.ZoneId
+import kotlinx.coroutines.*
+
+/** Only immutable, already decoded facts. This does not call the planner, knowledge projection or a model. */
+internal fun bodyFactsWorld(state: Snapshot, pack: Pack, anatomy: ExerciseAnatomyCatalog?, now: Long, zone: ZoneId): SelfWorld? {
+    if (!state.loaded) return null
+    val allowed = state.settings.assistantHealthAccess
+    return SelfWorld(state.activities, state.sessions, state.goals, state.tests, state.pain,
+        if (allowed) state.observations else emptyList(), state.routes, pack, anatomy, allowed,
+        now = now, zone = zone)
+}
+
+/** Avoid comparing all payloads on Main merely to identify an immutable snapshot owner. */
+private class BodySnapshotOwner(private val state: Snapshot) {
+    override fun equals(other: Any?) = other is BodySnapshotOwner && other.state === state
+    override fun hashCode() = System.identityHashCode(state)
+}
+
+/** The Corps can read its known facts without waiting for the application's global planning world.
+ * An atlas already supplied by that world is reused immediately; a cold asset is loaded on Default.
+ * Recommendation readiness is a separate input to DigitalBody2027, never an empty prediction.
+ */
+@Composable
+internal fun rememberBodyFactsWorld(state: Snapshot, pack: Pack, readyAnatomy: ExerciseAnatomyCatalog? = null,
+    now: () -> Long = System::currentTimeMillis,
+    readAnatomy: () -> ExerciseAnatomyCatalog = { TodayAnatomy.shared.catalog }): SelfWorld? {
+    val clock = rememberCivilClock(state.settings, now = now)
+    val owner = BodySnapshotOwner(state)
+    val minute = clock.now / 60_000
+    var result by remember(owner, pack, minute, clock.zone.id, clock.refresh, readAnatomy) {
+        mutableStateOf(readyAnatomy?.let { bodyFactsWorld(state, pack, it, clock.now, clock.zone) })
+    }
+    // A complete host may finish while the cold-asset task is pending. Copying references to
+    // already decoded immutable lists is immediate; no taxonomy parse occurs on Main.
+    SideEffect {
+        if (result?.anatomy == null && readyAnatomy != null) result = bodyFactsWorld(state, pack, readyAnatomy, clock.now, clock.zone)
+    }
+    LaunchedEffect(owner, pack, minute, clock.zone.id, clock.refresh, readAnatomy) {
+        if (!state.loaded || result?.anatomy != null) return@LaunchedEffect
+        val prepared = try {
+            withContext(Dispatchers.Default) { bodyFactsWorld(state, pack, readAnatomy(), clock.now, clock.zone) }
+        } catch (cancelled: CancellationException) { throw cancelled }
+        catch (_: Exception) { bodyFactsWorld(state, pack, null, clock.now, clock.zone) }
+        ensureActive()
+        if (result == null) result = prepared
+    }
+    return result
+}

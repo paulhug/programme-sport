@@ -1,0 +1,34 @@
+{
+  "gradle_invoked": false,
+  "product_files_modified": false,
+  "sdk_aapt2_version": "Android Asset Packaging Tool (aapt) 2.20-13193326",
+  "sdk_package": "platforms;android-37.0",
+  "sdk_api": "37.0",
+  "sdk_revision": 2,
+  "build_tools": "36.0.0",
+  "declared_compile_sdk": 37,
+  "declared_agp": "9.4.0",
+  "declared_kotlin": "2.4.20",
+  "declared_gradle": "9.6.0",
+  "java_runtime": "Corretto 21.0.12.1",
+  "java_toolchain": "Corretto 17.0.20.1",
+  "cache_link": "/workspace/sport-build/gradle-home/caches",
+  "cache_target": "/tmp/v1-preserved-gradle-caches-20261108",
+  "cache_target_exists": false,
+  "licenses_directory_exists": false,
+  "hashes": {
+    "/workspace/sport-sdk/android-sdk/platforms/android-37.0/android.jar": "bf1b4387cc7ca94fc6ef684f040d9d16fbf16248e181819f020736ea2053f177",
+    "/workspace/sport-sdk/android-sdk/platforms/android-37.0/core-for-system-modules.jar": "b8f6e4cfad9219fe614f81623534e858eeb3aea3e08eefc47ced42b69bfad035",
+    "/workspace/sport-build/d56-health-auth-sdk/samsung-health-data-api-1.1.0.aar": "f5d3d83cf00b97d0bb1b1db4da076e861eb1c3e6e704d89a34e68909d2f38654",
+    "/workspace/sport-sdk/restoration.json": "22684f7b77cc692e7c4cd3a52f6a4e8262e5a5c6e314d628ce928190ce011a3d",
+    "/workspace/sport-toolchain/restoration.json": "dd63ac6c660758f419afedc0d118af321de25c8443da7a12394ba972acb93acb"
+  },
+  "source24d3_plus_eight_path": "Root to select exact disposable checkout",
+  "notes": [
+    "Official SDK/Gradle retained archives independently rehashed; SDK android.jar/core-for-system-modules.jar/aapt2 match the pinned archives byte for byte. See archive-verification.json.",
+    "No Gradle configuration or compilation run; compatibility beyond declared package/toolchain identities remains to qualify.",
+    "Existing Robolectric API34/35/36 runtime jars are present in /workspace/sport-android-user/.m2; they do not replace missing Gradle plugin/dependency caches."
+  ],
+  "/workspace_free_bytes": 172892160,
+  "/tmp_free_bytes": 288292864
+}

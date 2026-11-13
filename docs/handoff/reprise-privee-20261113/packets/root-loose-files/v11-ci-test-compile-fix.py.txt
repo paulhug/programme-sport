@@ -1,0 +1,27 @@
+from pathlib import Path
+import subprocess,json,hashlib
+root=Path('/workspace/programme-sport');dest=Path('/tmp/v11-ci-test-compile-recovery-20261113');dest.mkdir(exist_ok=True)
+base='app-ui/src/test/kotlin/com/programmesport/adaptive/'
+fixes={
+'app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthManualCancelledDailyResumeTest.kt':[('fun machine()=HealthConnectDurableImport','fun machine():HealthConnectDurableImport=HealthConnectDurableImport')],
+base+'ActivityFormCurrentDraftJourneyTest.kt':[('Source(Origin.IMPORTED, "SYNTHETIC source")','Source(Origin.IMPORTED, "SYNTHETIC source", at = Instant.parse("2026-03-08T11:30:00.123Z").toEpochMilli())')],
+base+'AssistantActionQueueJourneyTest.kt':[('ActivityState.DONE','ActivityState.COMPLETED')],
+base+'HealthAutoArchiveTransportTest.kt':[('ArchiveCursor("hc.synthetic","synthetic")','ArchiveCursor("hc.synthetic","synthetic",token=null)')],
+base+'JournalFormAtomicRepositoryTest.kt':[('Step("main", "pushup", Block.MAIN, 1, reps = 5)','Step("main", "pushup", Block.MAIN, 1, reps = 5, rest = 60, instruction = "SYNTHETIC instruction", purpose = "SYNTHETIC purpose")')],
+base+'OutdoorFinishWithoutMapJourneyTest.kt':[('import org.robolectric.Robolectric\n','import org.robolectric.Robolectric\nimport org.robolectric.RobolectricTestRunner\n')],
+base+'RoutePlannerMapContinuityJourneyTest.kt':[('import androidx.compose.ui.test.junit4.*\n','import androidx.compose.ui.test.junit4.*\nimport androidx.compose.ui.test.junit4.StateRestorationTester\n')],
+base+'RoutePlannerOperationJourneyTest.kt':[('import androidx.compose.ui.test.junit4.*\n','import androidx.compose.ui.test.junit4.*\nimport androidx.compose.ui.test.junit4.StateRestorationTester\n')],
+}
+entries={}
+for rel,replacements in fixes.items():
+ old=subprocess.check_output(['git','show','HEAD:'+rel],cwd=root).decode();new=old
+ for a,b in replacements: assert new.count(a)==1,(rel,a);new=new.replace(a,b)
+ target=dest/rel;target.parent.mkdir(parents=True,exist_ok=True);target.write_text(new)
+ current=(root/rel).read_text()
+ for a,b in replacements:
+  if a in current: assert current.count(a)==1;current=current.replace(a,b)
+  else: assert b in current,(rel,'Working changed')
+ (root/rel).write_text(current)
+ entries[rel]={'sha256':hashlib.sha256(new.encode()).hexdigest(),'origin':'root-causal-test-compilation-only'}
+(dest/'source-selection.json').write_text(json.dumps(entries,indent=2))
+print('8 isolated causal test-source fixes; no assertions removed')

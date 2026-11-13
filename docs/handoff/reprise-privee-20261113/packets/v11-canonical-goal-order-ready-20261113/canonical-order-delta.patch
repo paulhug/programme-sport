@@ -1,0 +1,384 @@
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/CoachScreen.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/CoachScreen.kt
+@@ -56,19 +56,21 @@
+     LaunchedEffect(Unit) { while(true) { kotlinx.coroutines.delay(60000); refreshTick=clockMillis() } }
+     val tick=remember(state.entries,refreshTick) {clockMillis()}
+     val input=remember(state.entries) { state.input(vm.pack) }
++    val civil = rememberCivilClock(state.settings)
++    val goalMetadata = remember(state.goals, state.goalPrograms) { GoalListMetadata.read(state.goals, state.goalPrograms) }
+     val calculation=computed(state.entries,withoutEquipment,tick/60000) {
+         SportDirector.overview(vm.pack,input,state.tests,tick,withoutEquipment).trajectory.also { vm.noteProposal(it, input, state.tests, tick) }
+     }
+     val report=calculation.value
+-    val activeGoals=remember(input.goals) {input.goals.filter(Coach::active).sortedWith(compareByDescending<Goal> {it.priority}.thenBy {it.id})}
++    val activeGoals=remember(input.goals) {input.goals.filter(Coach::active).sortedWith(compareByDescending<Goal> {it.priority}.thenBy {it.name.lowercase(java.util.Locale.FRANCE)})}
+     val focusedGoalIds=remember(activeGoals,input.settings.coachGoalIds) {
+         input.settings.coachGoalIds ?: activeGoals.map {it.id}.toSet()
+     }
+     val roadmapGoals=remember(activeGoals,focusedGoalIds) { coachRoadmapGoals(activeGoals,focusedGoalIds) }
+-    val matchingGoals=remember(state.goals,search,statusFilter,sort) {
+-        val filtered=state.goals.filter { (statusFilter=="all" || it.status.name==statusFilter) && it.name.contains(search.trim(),ignoreCase=true) }
+-        if(sort=="deadline") filtered.sortedWith(compareBy<Goal> {it.deadline ?: Long.MAX_VALUE}.thenBy {it.name}.thenBy {it.id})
+-        else filtered.sortedWith(compareByDescending<Goal> { Coach.active(it) }.thenByDescending { it.priority }.thenBy { it.id })
++    val matchingGoals = remember(goalMetadata, search, statusFilter, sort) {
++        GoalListMetadata.sorted(goalMetadata.filter { row ->
++            (statusFilter == "all" || row.source.status.name == statusFilter) && row.source.name.contains(search.trim(), ignoreCase = true)
++        }, sort).map { it.source }
+     }
+     if(runGoals) {
+         BackHandler { runGoals=false }
+@@ -248,24 +250,32 @@
+                 matchingGoals.take(limit).forEach { g ->
+                     val composite = com.programmesport.chemin.c6.AmbitionAdoption.isAmbition(g)
+                     Panel(if (composite) "Ambition confirmée" else g.name) {
+-                        val parent=state.goalPrograms.find {it.id==g.programId}
+-                        val resolved=parent?.let {GoalPrograms.resolve(it,g)}
+-                        val effectivePriority=resolved?.priority ?: g.priority
++                        val metadata = goalMetadata.singleOrNull { it.source == g }
++                        val parent = metadata?.parent
++                        val resolved = metadata?.resolved
++                        val effectivePriority = metadata?.priority
+                         Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+                             Text("${goalLabel(g.status)} · priorité")
+-                            Text(
++                            if (effectivePriority != null) Text(
+                                 ProgrammingPriority.from(effectivePriority).label,
+                                 color = Tokens.priorityColor(ProgrammingPriority.from(effectivePriority)),
+-                            )
+-                        }
++                            ) else Text("Contexte à relire", Modifier.testTag("coach-goal-metadata-unavailable-${g.id}"))
++                        }
++                        if (metadata?.legacyPriority == true) Empty("Priorité historique hors de la plage actuelle : ${number(effectivePriority!!)}. Cette lecture ne la modifie pas.")
+                         if(resolved?.priorityInherited==true) Empty("Priorité héritée du programme « ${parent?.title} ». Un choix ici devient une exception individuelle.")
+                         if(parent!=null && parent.status!=GoalProgramStatus.ACTIVE) Empty("Programme « ${parent.title} » inactif : cet objectif ne pilote pas les séances proposées.")
+                         if (composite) CompositeProgramAxes2027(g, state, vm.pack,
+                             onOpenAmbition = onOpenAmbition?.let { open -> { open(g) } })
+                         else Text(g.target?.let { "Cible ${number(it)} ${g.unit}" } ?: "Amélioration générale, sans cible chiffrée")
+                         g.exerciseTarget?.let { Text(it.load.label() + (it.reps?.let { n -> " · $n répétitions" } ?: "") + (it.windowSeconds?.let { n -> " · fenêtre $n s" } ?: "")) }
+-                        (if(resolved!=null) resolved.deadline else g.deadline)?.let { Text("Échéance ${GoalDates.display(it)}") }
+-                        Choose("Priorité de ${g.name}",ProgrammingPriority.from(effectivePriority).weight.toString(),priorityChoices) { v ->
++                        if (metadata?.missingParent == true) Empty("Le programme associé n’est plus disponible. Les valeurs propres restent conservées ; les champs hérités restent à relire.")
++                        if (metadata?.deadlineKnown == true) Text(metadata.deadline?.let { "Échéance ${GoalDates.display(it, civil.zone)}" } ?: "Aucune échéance effective")
++                        else Text("Échéance : contexte à relire")
++                        if (resolved?.deadlineInherited == true) Empty("Échéance héritée du programme « ${parent?.title} ».")
++                        val priorityKey = effectivePriority?.toString().orEmpty()
++                        val priorityOptions = (if (priorityKey !in priorityChoices) mapOf(priorityKey to
++                            (effectivePriority?.let { "Priorité conservée : ${number(it)} · choisir une valeur propre" } ?: "Choisir une priorité propre")) else emptyMap()) + priorityChoices
++                        Choose("Priorité de ${g.name}", priorityKey, priorityOptions) { v ->
+                             vm.saveGoal(g,g.copy(priority=v.toDouble(),inheritProgramPriority=false,modified=System.currentTimeMillis()))
+                         }
+                         if (!composite) WideButton("Feuille de route : ${g.name}") { activeGoalRoadmapId = g.id }
+@@ -282,7 +292,7 @@
+             }
+             "analysis" -> {
+                 if(state.goals.isEmpty()) Empty("Crée un objectif pour retrouver ici ses repères, sa tendance et sa projection.")
+-                val goal = coachAnalysisGoal(selectedAnalysis, state.goals)
++                val goal = coachAnalysisGoal(selectedAnalysis, GoalListMetadata.sorted(goalMetadata, "priority").map { it.source })
+                 LaunchedEffect(goal?.id) { if (selectedAnalysis == null && goal != null) selectedAnalysis = goal.id }
+                 if (selectedAnalysis != null && goal == null) {
+                     Choose("Objectif analysé", selectedAnalysis.orEmpty(),
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/CoachChoiceContinuity.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/CoachChoiceContinuity.kt
+@@ -21,7 +21,7 @@
+ 
+ internal fun coachAnalysisGoal(selectedId: String?, goals: List<Goal>): Goal? =
+     if (selectedId != null) goals.singleOrNull { it.id == selectedId }
+-    else goals.sortedWith(compareByDescending<Goal> { Coach.active(it) }.thenBy { it.id }).firstOrNull()
++    else goals.firstOrNull { Coach.active(it) } ?: goals.firstOrNull()
+ 
+ /** The actual Coach list keeps its chosen explanations across preview, rotation and a reordered report. */
+ @Composable
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/Programs2027Host.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/Programs2027Host.kt
+@@ -33,6 +33,8 @@
+         val programsResult=CapabilityUi.invoke(CapabilityRequest.Programs,state,vm.pack,now)
+         val goals=(goalsResult.value as? CapabilityValue.Goals)?.rows ?: error(goalsResult.message)
+         val programs=(programsResult.value as? CapabilityValue.Programs)?.rows ?: error(programsResult.message)
++        val metadata = GoalListMetadata.read(goals, programs)
++        val effectiveGoals = metadata.filterNot { it.missingParent }.mapNotNull { it.effective }
+         val live = goals.filter(Coach::active)
+         val analyses = live.mapNotNull { raw ->
+             val g=runCatching {CurrentGoalMetadata.read(raw,input)}.getOrNull() ?: return@mapNotNull null
+@@ -41,8 +43,11 @@
+         val roadmaps = live.mapNotNull { g ->
+             runCatching { AdaptiveRoadmapEngine.buildForGoal(vm.pack, g, input, state.tests, state.observations, null, now) }.getOrNull()?.let { g.id to it }
+         }.toMap()
+-        ProgramsHub.scene(ProgramsInputs(goals, programs, vm.pack.tests, state.tests, analyses, roadmaps,
+-            state.activities, state.activities.size, Instant.ofEpochMilli(now), ZoneId.systemDefault()))
++        val scene = ProgramsHub.scene(ProgramsInputs(effectiveGoals, programs, vm.pack.tests, state.tests, analyses, roadmaps,
++            state.activities, state.activities.size, Instant.ofEpochMilli(now), ZoneId.of(state.settings.timeZoneId ?: ZoneId.systemDefault().id)))
++        val unavailable = GoalListMetadata.unavailableCards(metadata, now)
++        scene.copy(active = scene.active + unavailable.filter { card -> goals.single { it.id == card.id }.let(Coach::active) },
++            resting = scene.resting + unavailable.filter { card -> !goals.single { it.id == card.id }.let(Coach::active) })
+     }
+     var aiming by rememberSaveable { mutableStateOf<String?>(null) }
+     val scene = calculation.value
+--- /dev/null
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/GoalListMetadata.kt
+@@ -0,0 +1,39 @@
++package com.programmesport.adaptive
++
++import com.programmesport.*
++import com.programmesport.experience.programs.*
++import java.util.Locale
++
++/** Display-only effective metadata. The unchanged raw source alone travels to navigation and CAS. */
++internal data class GoalListMetadata(val source: Goal, val parent: GoalProgram?, val resolved: ResolvedGoal?) {
++    val missingParent: Boolean get() = source.programId != null && parent == null
++    val priority: Double? get() = resolved?.priority ?: source.priority.takeIf { !source.inheritProgramPriority }
++    val deadlineKnown: Boolean get() = resolved != null || !source.inheritProgramDeadline
++    val deadline: Long? get() = if (resolved != null) resolved.deadline else source.deadline.takeIf { !source.inheritProgramDeadline }
++    val effective: Goal? get() = priority?.takeIf { deadlineKnown }?.let { source.copy(priority = it, deadline = deadline) }
++    val legacyPriority: Boolean get() = priority?.let { !it.isFinite() || it !in 0.5..1.5 } == true
++    override fun toString() = "GoalListMetadata(REDACTED)"
++    companion object {
++        fun read(goals: List<Goal>, programs: List<GoalProgram>): List<GoalListMetadata> = goals.map { raw ->
++            val parent = raw.programId?.let { id -> programs.singleOrNull { it.id == id } }
++            val resolved = if (raw.programId == null) ResolvedGoal(raw, raw.priority, raw.deadline, false, false)
++                else parent?.let { GoalPrograms.resolve(it, raw) }
++            GoalListMetadata(raw, parent, resolved)
++        }
++        /** Stable by displayed label on ties. Missing context never acquires the raw inherited date or an ID rank. */
++        fun sorted(rows: List<GoalListMetadata>, sort: String): List<GoalListMetadata> {
++            val label = { row: GoalListMetadata -> row.source.name.lowercase(Locale.FRANCE) }
++            return if (sort == "deadline") rows.sortedWith(compareBy<GoalListMetadata> { !it.deadlineKnown }.then(Comparator { a, b ->
++                val left = a.deadline; val right = b.deadline
++                when { left == null && right == null -> 0; left == null -> 1; right == null -> -1; else -> left.compareTo(right) }
++            }).thenBy(label))
++            else rows.sortedWith(compareByDescending<GoalListMetadata> { Coach.active(it.source) }
++                .thenByDescending { it.priority }.thenBy(label))
++        }
++        fun unavailableCards(rows: List<GoalListMetadata>, now: Long): List<PlanCard> = rows.filter { it.missingParent }.map { row ->
++            PlanCard(row.source.id, PlanKind.GOAL, row.source.name,
++                "Le programme associé n’est plus disponible. Les valeurs propres restent conservées ; les champs hérités restent à relire et ne reprennent pas d’anciennes valeurs propres.",
++                row.deadline.takeIf { row.deadlineKnown }?.let { ProgramsHub.deadline(it, now) }, "Rattachement à relire", null, null, null, emptyList(), "goal-projects", row.source.programId)
++        }
++    }
++}
+--- /dev/null
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/GoalListMetadataRepositoryTest.kt
+@@ -0,0 +1,114 @@
++package com.programmesport.adaptive
++
++import android.content.Context
++import androidx.room.Room
++import androidx.test.core.app.ApplicationProvider
++import com.programmesport.*
++import java.time.Instant
++import kotlinx.coroutines.runBlocking
++import kotlinx.serialization.encodeToString
++import org.junit.Assert.*
++import org.junit.Test
++import org.junit.runner.RunWith
++import org.robolectric.RobolectricTestRunner
++import org.robolectric.annotation.Config
++
++@RunWith(RobolectricTestRunner::class)
++@Config(sdk = [34], application = TestSportApplication::class)
++class GoalListMetadataRepositoryTest {
++    private val old = Instant.parse("2001-01-01T12:00:00Z").toEpochMilli()
++    private val near = Instant.parse("2027-01-01T12:00:00Z").toEpochMilli()
++    private val far = Instant.parse("2030-01-01T12:00:00Z").toEpochMilli()
++    private val parent = GoalProgram("parent", "SYNTHETIC programme", defaultPriority = 1.5, defaultDeadline = far, created = 10, modified = 20)
++    private val inherited = Goal("z-inherited", "Axe hérité", null, "weight", 70.0, "kg", 0.5, old,
++        GoalStatus.ACTIVE, 10, 20, programId = parent.id, inheritProgramPriority = true, inheritProgramDeadline = true)
++    private val own = Goal("a-own", "Repère propre", null, "weight", 75.0, "kg", 1.0, near, GoalStatus.ACTIVE, 10, 20)
++    private fun test(block: suspend (Repository, LocalDatabase) -> Unit) = runBlocking {
++        val db = Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext<Context>(), LocalDatabase::class.java).build()
++        try { block(Repository(db), db) } finally { db.close() }
++    }
++    private suspend fun seed(repo: Repository) {
++        repo.put("goal_program", parent.id, Codec.json.encodeToString(parent), parent.created)
++        repo.put("goal", inherited.id, Codec.json.encodeToString(inherited), inherited.created,
++            source = "import", sourceId = "SYNTHETIC-original-goal")
++        repo.put("goal", own.id, Codec.json.encodeToString(own), own.created)
++    }
++    @Test fun inheritedHighPriorityOutranksOwnMediumWithoutChangingTheRawSourceOrAnyJournalHead() = test { repo, _ ->
++        seed(repo)
++        val before = repo.current()
++        val state = Snapshot(before, true)
++        val raw = state.goals
++        val rows = GoalListMetadata.read(raw, state.goalPrograms)
++        val sorted = GoalListMetadata.sorted(rows, "priority")
++        assertEquals(listOf(inherited.id, own.id), sorted.map { it.source.id })
++        assertEquals(1.5, sorted.first().effective!!.priority, 0.0)
++        assertEquals(0.5, sorted.first().source.priority, 0.0)
++        assertSame(raw.single { it.id == inherited.id }, sorted.first().source)
++        assertEquals(before, repo.current())
++        assertEquals(inherited, Snapshot(repo.current(), true).goals.single { it.id == inherited.id })
++    }
++    @Test fun canonicalDeadlineAndExplicitParentClearNeverResurrectTheOldRawDateAndAReopenReadsTheNewParent() = test { repo, db ->
++        seed(repo)
++        val first = Snapshot(repo.current(), true)
++        val rows = GoalListMetadata.read(first.goals, first.goalPrograms)
++        assertEquals(listOf(own.id, inherited.id), GoalListMetadata.sorted(rows, "deadline").map { it.source.id })
++        assertEquals(far, rows.single { it.source.id == inherited.id }.effective!!.deadline)
++        val cleared = parent.copy(defaultDeadline = null, modified = 30)
++        repo.editGoalProgram(parent, cleared, listOf(inherited), emptyList())
++        val before = repo.current()
++        val reopened = Snapshot(Repository(db).current(), true)
++        val fresh = GoalListMetadata.read(reopened.goals, reopened.goalPrograms)
++        val inheritedReading = fresh.single { it.source.id == inherited.id }
++        assertNull(inheritedReading.effective!!.deadline)
++        assertEquals(old, inheritedReading.source.deadline)
++        assertTrue(inheritedReading.resolved!!.deadlineInherited)
++        assertEquals(cleared, inheritedReading.parent)
++        assertEquals(listOf(own.id, inherited.id), GoalListMetadata.sorted(fresh, "deadline").map { it.source.id })
++        assertEquals(inherited, reopened.goals.single { it.id == inherited.id })
++        assertEquals("SYNTHETIC-original-goal", before.single { it.kind == "goal" && it.entity == inherited.id }.sourceId)
++        assertEquals(before, repo.current())
++    }
++    @Test fun aMissingParentKeepsTheSourceVisibleButCannotSupplyItsRawPriorityOrRawDeadlineAsEffective() = test { repo, _ ->
++        repo.put("goal", inherited.id, Codec.json.encodeToString(inherited), inherited.created)
++        repo.put("goal", own.id, Codec.json.encodeToString(own), own.created)
++        val before = repo.current(); val state = Snapshot(before, true)
++        val rows = GoalListMetadata.read(state.goals, state.goalPrograms)
++        val unknown = rows.single { it.source.id == inherited.id }
++        assertNull(unknown.effective); assertEquals(inherited, unknown.source)
++        assertEquals(listOf(own.id, inherited.id), GoalListMetadata.sorted(rows, "deadline").map { it.source.id })
++        assertEquals(listOf(own.id, inherited.id), GoalListMetadata.sorted(rows, "priority").map { it.source.id })
++        val card = GoalListMetadata.unavailableCards(rows, near).single()
++        assertNull(card.deadlineFr); assertEquals("Rattachement à relire", card.statusFr)
++        assertEquals(parent.id, card.destinationId); assertEquals("goal-projects", card.destination)
++        assertEquals(before, repo.current())
++    }
++    @Test fun metadataTiesUseLabelsAndStableSourceOrderWhileHistoricalPriorityIsNeverNormalized() {
++        val first = own.copy(id = "z-id", name = "A premier libellé")
++        val second = own.copy(id = "a-id", name = "Z second libellé")
++        val rows = GoalListMetadata.read(listOf(second, first), emptyList())
++        assertEquals(listOf(first, second), GoalListMetadata.sorted(rows, "priority").map { it.source })
++        assertSame(first, coachAnalysisGoal(null, GoalListMetadata.sorted(rows, "priority").map { it.source }))
++        val sameLabel = second.copy(name = first.name)
++        val tied = GoalListMetadata.read(listOf(first, sameLabel), emptyList())
++        assertEquals(listOf(first, sameLabel), GoalListMetadata.sorted(tied, "deadline").map { it.source })
++        val historical = own.copy(priority = 2.0)
++        val reading = GoalListMetadata.read(listOf(historical), emptyList()).single()
++        assertSame(historical, reading.source); assertEquals(2.0, reading.effective!!.priority, 0.0)
++        assertTrue(reading.legacyPriority)
++    }
++
++    @Test fun aMissingParentDoesNotEraseAnExplicitOwnExceptionInTheOtherField() {
++        val ownPriority = inherited.copy(priority = 1.5, inheritProgramPriority = false)
++        val rows = GoalListMetadata.read(listOf(own, ownPriority), emptyList())
++        val reading = rows.single { it.source.id == inherited.id }
++        assertEquals(1.5, reading.priority!!, 0.0); assertFalse(reading.deadlineKnown)
++        assertNull(reading.deadline); assertEquals(old, reading.source.deadline)
++        assertEquals(listOf(inherited.id, own.id), GoalListMetadata.sorted(rows, "priority").map { it.source.id })
++        assertEquals(listOf(own.id, inherited.id), GoalListMetadata.sorted(rows, "deadline").map { it.source.id })
++        val bothOwn = ownPriority.copy(inheritProgramDeadline = false)
++        val explicit = GoalListMetadata.read(listOf(bothOwn), emptyList()).single()
++        assertTrue(explicit.deadlineKnown); assertEquals(old, explicit.deadline)
++        assertEquals(bothOwn, explicit.source); assertTrue(explicit.missingParent)
++    }
++
++}
+--- /dev/null
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/GoalListMetadataJourneyTest.kt
+@@ -0,0 +1,107 @@
++package com.programmesport.adaptive
++
++import androidx.compose.material3.MaterialTheme
++import androidx.compose.runtime.*
++import androidx.compose.ui.test.*
++import androidx.compose.ui.test.junit4.StateRestorationTester
++import androidx.compose.ui.test.junit4.createComposeRule
++import androidx.lifecycle.ViewModelStore
++import androidx.test.core.app.ApplicationProvider
++import com.programmesport.*
++import java.time.Instant
++import kotlinx.serialization.encodeToString
++import org.junit.Assert.*
++import org.junit.Rule
++import org.junit.Test
++import org.junit.runner.RunWith
++import org.robolectric.RobolectricTestRunner
++import org.robolectric.annotation.Config
++import org.robolectric.annotation.GraphicsMode
++
++@RunWith(RobolectricTestRunner::class)
++@Config(sdk = [34, 36], qualifiers = "fr-rFR-w411dp-h891dp", application = TestSportApplication::class)
++@GraphicsMode(GraphicsMode.Mode.NATIVE)
++class GoalListMetadataJourneyTest {
++    @get:Rule val compose = createComposeRule()
++    private val rawDate = Instant.parse("2001-01-01T12:00:00Z").toEpochMilli()
++    private val parent = GoalProgram("parent", "SYNTHETIC parent", defaultPriority = 1.5,
++        defaultDeadline = Instant.parse("2030-01-01T12:00:00Z").toEpochMilli(), created = 10, modified = 20)
++    private val inherited = Goal("inherited", "Z objectif hérité", null, "weight", 70.0, "kg", 0.5, rawDate,
++        GoalStatus.ACTIVE, 10, 20, programId = parent.id, inheritProgramPriority = true, inheritProgramDeadline = true)
++    private val own = Goal("own", "A objectif propre", null, "weight", 75.0, "kg", 1.0,
++        Instant.parse("2027-01-01T12:00:00Z").toEpochMilli(), GoalStatus.ACTIVE, 10, 20)
++    private fun snapshot(goals: List<Goal>, program: GoalProgram? = parent): Snapshot {
++        val entries = goals.map { Entry("head-${it.id}", it.id, "goal", 20, 20, "UTC", Codec.json.encodeToString(it)) } +
++            listOfNotNull(program?.let { Entry("parent-head-${it.modified}", it.id, "goal_program", 20, 20, "UTC", Codec.json.encodeToString(it)) }) +
++            Entry("settings-head", "preferences", "settings", 20, 20, "UTC", Codec.json.encodeToString(Settings(timeZoneId = "UTC")))
++        return Snapshot(entries, true)
++    }
++    private fun choose(label: String, text: String) {
++        compose.onNodeWithTag("choice-$label").performScrollTo().performClick()
++        compose.onNode(hasText(text) and hasAnyAncestor(isPopup())).performScrollTo().performClick()
++    }
++    private fun before(first: String, second: String) {
++        val top = compose.onNodeWithText(first).fetchSemanticsNode().positionInRoot.y
++        val bottom = compose.onNodeWithText(second).fetchSemanticsNode().positionInRoot.y
++        assertTrue("Expected $first before $second", top < bottom)
++    }
++    private fun model() = AppModel(ApplicationProvider.getApplicationContext<TestSportApplication>())
++
++    @Test fun coachOrderAndDisplayedDateUseTheSameEffectiveMetadataAcrossAParentUpdateAndRotation() {
++        val vm = model(); val models = ViewModelStore().apply { put("SYNTHETIC-coach-sort", vm) }
++        var state by mutableStateOf(snapshot(listOf(own, inherited)))
++        val restoration = StateRestorationTester(compose)
++        try {
++            restoration.setContent { MaterialTheme { CoachScreen(vm, state, {}, {}, {}, {}, {}, {}) } }
++            choose("Vue du Coach", "Tous mes objectifs")
++            before(inherited.name, own.name)
++            compose.onNodeWithText("Priorité héritée du programme « ${parent.title} ». Un choix ici devient une exception individuelle.")
++                .performScrollTo().assertExists()
++            choose("Trier les objectifs", "Échéance la plus proche")
++            before(own.name, inherited.name)
++            compose.onNodeWithText("Échéance 01/01/2030").performScrollTo().assertExists()
++            compose.onNodeWithText("Échéance 01/01/2001").assertDoesNotExist()
++            val updated = parent.copy(defaultDeadline = null, defaultPriority = 0.5, modified = 30)
++            compose.runOnIdle { state = snapshot(listOf(own, inherited), updated) }
++            compose.onNodeWithText("Aucune échéance effective").performScrollTo().assertExists()
++            compose.onNodeWithText("Échéance 01/01/2001").assertDoesNotExist()
++            restoration.emulateSavedInstanceStateRestore()
++            compose.onNodeWithTag("choice-Trier les objectifs").performScrollTo().assertTextContains("Échéance la plus proche")
++            before(own.name, inherited.name)
++            choose("Trier les objectifs", "Actifs d’abord, puis priorité")
++            before(own.name, inherited.name)
++            assertEquals(0.5, state.goals.single { it.id == inherited.id }.priority, 0.0)
++            assertEquals(rawDate, state.goals.single { it.id == inherited.id }.deadline)
++        } finally { compose.runOnIdle { models.clear() } }
++    }
++    @Test fun aMissingParentProgramStaysVisibleWithoutAnInheritedRawDeadlineAndOpensOnlyItsExactParentIdentity() {
++        val vm = model(); val models = ViewModelStore().apply { put("SYNTHETIC-program-sort", vm) }
++        val state = snapshot(listOf(inherited, own), null)
++        var opened: ProgramEntry? = null
++        try {
++            compose.setContent { MaterialTheme { ProgramsHost(vm, state, {}, {}) { opened = it } } }
++            compose.awaitOrDump("missing programme context remains a real visible card") {
++                compose.onAllNodesWithTag("program-${inherited.id}").fetchSemanticsNodes().isNotEmpty()
++            }
++            compose.onNodeWithTag("program-${inherited.id}").performScrollTo()
++                .assertTextContains("RATTACHEMENT À RELIRE").performClick()
++            assertEquals("goal-projects", opened!!.destination)
++            assertEquals(parent.id, opened!!.destinationId)
++            assertEquals(inherited, state.goals.single { it.id == inherited.id })
++            compose.onNode(hasTestTag("program-${inherited.id}") and hasText("ÉCHÉANCE DÉPASSÉE", substring = true)).assertDoesNotExist()
++            compose.onAllNodesWithText(inherited.id).assertCountEquals(0)
++        } finally { compose.runOnIdle { models.clear() } }
++    }
++    @Test fun anUntouchedHistoricalPriorityRemainsVisibleAsTwoWithoutSelectingOrSavingOnePointFive() {
++        val vm = model(); val models = ViewModelStore().apply { put("SYNTHETIC-legacy-priority", vm) }
++        val historical = own.copy(priority = 2.0, deadline = null)
++        val state = snapshot(listOf(historical), null)
++        try {
++            compose.setContent { MaterialTheme { CoachScreen(vm, state, {}, {}, {}, {}, {}, {}) } }
++            choose("Vue du Coach", "Tous mes objectifs")
++            compose.onNodeWithText("Priorité historique hors de la plage actuelle : 2. Cette lecture ne la modifie pas.").performScrollTo().assertExists()
++            compose.onNodeWithTag("choice-Priorité de ${historical.name}").performScrollTo().assertTextContains("Priorité conservée : 2")
++            assertEquals(2.0, state.goals.single().priority, 0.0)
++        } finally { compose.runOnIdle { models.clear() } }
++    }
++}

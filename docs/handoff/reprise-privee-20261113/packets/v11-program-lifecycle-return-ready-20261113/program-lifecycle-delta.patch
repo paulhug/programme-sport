@@ -1,0 +1,636 @@
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/GoalProgramsScreen.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/GoalProgramsScreen.kt
+@@ -31,6 +31,7 @@
+ @Composable
+ private fun GoalProgramsScreenContent(vm: AppModel, state: Snapshot, dismiss: () -> Unit, initialId: String?, selection: MutableState<String?>, onOpenAmbition: ((GoalProgram, Goal) -> Unit)?, onAsk: ((GoalProgram) -> Unit)?) {
+     val busy by vm.busy.collectAsState()
++    val civil = rememberCivilClock(state.settings)
+     var selectedId by selection
+     var editing by rememberSaveable { mutableStateOf<GoalProgramEditDraft?>(null) }
+     var creating by rememberSaveable { mutableStateOf(false) }
+@@ -61,20 +62,21 @@
+     // passe par `deleteGoalProgram`, qui détache ses objectifs dans la même transaction —
+     // sans quoi ils gardaient un `programId` orphelin et disparaissaient de la vue
+     // d'entraînement tout en existant encore.
+-    var managing by rememberSaveable(selectedId) { mutableStateOf(false) }
+-    var managingFromList by rememberSaveable { mutableStateOf<String?>(null) }
+-    state.goalPrograms.find { it.id==managingFromList }?.let { program ->
+-        GoalProgramActionsSheet(vm,program,state.goals,{managingFromList=null}) { editing=GoalProgramEditDraft(program, state.goals) }
+-    }
++    var managing by rememberSaveable { mutableStateOf<ProgramActionsSelection?>(null) }
++    managing?.let { opened -> key(opened.token) {
++        GoalProgramActionsSheet(vm, opened.source, state.goals,
++            dismiss = { if (managing === opened) managing = null },
++            currentProgram = state.goalPrograms.singleOrNull { it.id == opened.source.id },
++            onEditSource = { expected -> editing = GoalProgramEditDraft(expected, state.goals) }, onEdit = {})
++    } }
+     if (selected != null) {
+         val closeDetail = { selectedId = null; if (initialId != null) dismiss() }
+         BackHandler(onBack = closeDetail)
+         key(selected.id) {
+-            GoalProgramDetail(vm, state, selected, closeDetail, { managing = true }, { editing = it },
++            GoalProgramDetail(vm, state, selected, closeDetail, { managing = ProgramActionsSelection(selected) }, { editing = it },
+                 openChild = { goal, destination -> childNavigation.open(selected, goal, destination) },
+                 onOpenAmbition = onOpenAmbition, onAsk = onAsk)
+         }
+-        if (managing) GoalProgramActionsSheet(vm, selected, state.goals, { managing = false }) { editing = GoalProgramEditDraft(selected, state.goals) }
+         return
+     }
+     if (selectedId != null) {
+@@ -106,7 +108,7 @@
+                         Text("→", style = MaterialTheme.typography.titleLarge)
+                     }
+                     Text(program.title, style = MaterialTheme.typography.headlineSmall)
+-                    TextButton({managingFromList=program.id},Modifier.testTag("program-list-actions-${program.id}")) {Text("Modifier, archiver ou supprimer")}
++                    TextButton({ managing = ProgramActionsSelection(program) },Modifier.testTag("program-list-actions-${program.id}")) {Text("Modifier, archiver ou supprimer")}
+                     program.description?.takeIf { it.isNotBlank() }?.let {
+                         Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                     }
+@@ -116,7 +118,7 @@
+                             (progress.active.takeIf { it > 0 && program.status == GoalProgramStatus.ACTIVE }?.let { " · $it actif(s)" } ?: ""),
+                             style = MaterialTheme.typography.bodyMedium)
+                     } else Text("Aucun objectif rattaché", style = MaterialTheme.typography.bodyMedium)
+-                    program.defaultDeadline?.let { Text("Échéance · ${GoalDates.display(it)}", style = MaterialTheme.typography.labelMedium) }
++                    program.defaultDeadline?.let { Text("Échéance · ${GoalDates.display(it, civil.zone)}", style = MaterialTheme.typography.labelMedium) }
+                 }
+             }
+         }
+@@ -135,6 +137,7 @@
+     var history by remember {mutableStateOf<List<GoalProgramRevision>?>(null)}
+     var showingProgramRoadmap by rememberSaveable { mutableStateOf(false) }
+     val children=GoalPrograms.children(program,state.goals)
++    val civil = rememberCivilClock(state.settings)
+ 
+     if (showingProgramRoadmap) {
+         val roadmap = computed(program, state.entries) {
+@@ -173,9 +176,10 @@
+             Text(if (progress.total > 0) "objectifs marqués atteints" else "Ajoute ou rattache tes objectifs pour suivre cet ensemble.",
+                 style = MaterialTheme.typography.bodyMedium)
+             if (progress.total > 0) LinearProgressIndicator(progress = { progress.complete.toFloat() / progress.total }, modifier = Modifier.fillMaxWidth())
+-            if (program.status != GoalProgramStatus.ACTIVE) Text("Les objectifs sont conservés. Réactive le programme pour reprendre ses propositions d’entraînement.",
+-                style = MaterialTheme.typography.bodyMedium)
+-            program.defaultDeadline?.let { Text("Échéance commune : ${GoalDates.display(it)}", style = MaterialTheme.typography.titleMedium) }
++            Text(ProgramLifecyclePresentation.programEffect(program, children), style = MaterialTheme.typography.bodyMedium,
++                modifier = Modifier.testTag("program-participation"))
++            Text(program.defaultDeadline?.let { "Échéance commune : ${GoalDates.display(it, civil.zone)}" } ?: "Échéance commune non définie",
++                style = MaterialTheme.typography.titleMedium)
+             WideButton("Feuille de route adaptative du programme") { showingProgramRoadmap = true }
+         }
+         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+@@ -193,24 +197,17 @@
+                         Modifier.testTag("program-select-${goal.id}").semantics { contentDescription = "Sélectionner ${goal.name}" })
+                     Column(Modifier.weight(1f)) {
+                         Text(if (composite) "Ambition confirmée" else goal.name, style = MaterialTheme.typography.titleSmall)
+-                        FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalArrangement = Arrangement.spacedBy(0.dp)) {
+-                            Text(
+-                                goalLabel(goal.status),
+-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+-                                style = MaterialTheme.typography.bodyMedium,
+-                            )
+-                            Text(
+-                                "· ${ProgrammingPriority.from(resolved.priority).label}",
+-                                color = Tokens.priorityColor(ProgrammingPriority.from(resolved.priority)),
+-                                style = MaterialTheme.typography.bodyMedium,
+-                            )
+-                            Text(
+-                                (resolved.deadline?.let {"· ${GoalDates.display(it)}"} ?: "")+
+-                                    (if(resolved.priorityInherited || resolved.deadlineInherited) " · valeurs communes" else " · valeurs propres"),
+-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+-                                style = MaterialTheme.typography.bodyMedium,
+-                            )
+-                        }
++                        Text("Statut propre : ${goalLabel(goal.status)}", style = MaterialTheme.typography.bodyMedium,
++                            color = MaterialTheme.colorScheme.onSurfaceVariant)
++                        Text("Priorité ${ProgrammingPriority.from(resolved.priority).label} · " +
++                            if (resolved.priorityInherited) "héritée du programme" else "propre à l’objectif",
++                            style = MaterialTheme.typography.bodyMedium,
++                            color = Tokens.priorityColor(ProgrammingPriority.from(resolved.priority)))
++                        Text((resolved.deadline?.let { "Échéance ${GoalDates.display(it, civil.zone)}" } ?: "Échéance non définie") +
++                            if (resolved.deadlineInherited) " · héritée du programme" else " · propre à l’objectif",
++                            style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
++                        Text(ProgramLifecyclePresentation.participation(program, goal), style = MaterialTheme.typography.bodySmall,
++                            modifier = Modifier.testTag("program-child-participation-${goal.id}"))
+                     }
+                 }
+                 if (composite) CompositeProgramAxes2027(goal, state, vm.pack,
+@@ -247,7 +244,7 @@
+         rows.forEach {row ->
+             Text(date(row.recorded),style=MaterialTheme.typography.titleSmall)
+             Empty("${row.program.title} · ${programStatus(row.program.status)}"+
+-                (row.program.defaultDeadline?.let {" · échéance ${GoalDates.display(it)}"} ?: ""))
++                (row.program.defaultDeadline?.let {" · échéance ${GoalDates.display(it, civil.zone)}"} ?: ""))
+             HorizontalDivider()
+         }
+     }}
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/EntityLifecycle.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/EntityLifecycle.kt
+@@ -191,76 +191,85 @@
+     }
+ }
+ 
+-/** Les mêmes quatre actions pour un programme d'objectifs. */
++/** The exact displayed programme owns its lifecycle request and acknowledgement. */
+ @Composable
+ fun GoalProgramActionsSheet(
+     vm: AppModel,
+     program: GoalProgram,
+     goals: List<Goal>,
+     dismiss: () -> Unit,
++    currentProgram: GoalProgram? = program,
++    onEditSource: ((GoalProgram) -> Unit)? = null,
+     onEdit: () -> Unit,
+ ) {
+-    key(program.id) {
+-        val memory: CentralNavigationMemory = androidx.lifecycle.viewmodel.compose.viewModel()
+-        val owner = rememberVolatileEditorOwner(memory, "program-actions:${program.id}")
+-        VolatileUiStateHost(memory.editorUiState(owner)) {
+-            val source = rememberSaveable { program }
+-            GoalProgramActionsForSource(vm, source, goals, { memory.releaseEditor(owner); dismiss() }, onEdit)
++    val opening = ProgramLifecycleRequest(program)
++    JournalFormHost("program-status", "Ce programme", opening, opening, currentProgram?.let { ProgramLifecycleRequest(it) },
++        { it.source.id }, dismiss, {}, receiptSave = { expected, value, failed, accepted ->
++            val source = requireNotNull(expected).source
++            when (val intent = value.intent) {
++                is ProgramLifecycleIntent.Status -> vm.setProgramStatus(source, intent.status, onError = failed, onSaved = accepted)
++                ProgramLifecycleIntent.Delete -> vm.deleteGoalProgram(source, onError = failed, onSaved = accepted)
++                null -> failed("Choisis une action avant de confirmer.")
++            }
++        }) { displayed, close, submit ->
++        val source = requireNotNull(displayed).source
++        val current by androidx.compose.runtime.rememberUpdatedState(currentProgram)
++        val edit by androidx.compose.runtime.rememberUpdatedState(onEditSource)
++        val legacyEdit by androidx.compose.runtime.rememberUpdatedState(onEdit)
++        val gestures = rememberConsentSettingsGestures(source) { current }
++        key(source) {
++            GoalProgramActionsForSource(source, goals, close,
++                onEdit = gestures.bind { close(); edit?.invoke(source) ?: legacyEdit() },
++                changeStatus = { status -> submit(ProgramLifecycleRequest(source, ProgramLifecycleIntent.Status(status))) },
++                delete = { submit(ProgramLifecycleRequest(source, ProgramLifecycleIntent.Delete)) },
++                confirmGesture = { action -> gestures.bind(action) })
+         }
+     }
+ }
+ 
+ @Composable
+ private fun GoalProgramActionsForSource(
+-    vm: AppModel, program: GoalProgram, goals: List<Goal>, dismiss: () -> Unit, onEdit: () -> Unit,
+-) {
+-    var failure by rememberSaveable { mutableStateOf<String?>(null) }
++    program: GoalProgram, goals: List<Goal>, dismiss: () -> Unit, onEdit: () -> Unit,
++    changeStatus: (GoalProgramStatus) -> Unit, delete: () -> Unit, confirmGesture: (() -> Unit) -> (() -> Unit),
++) {
+     var confirmingDeletion by rememberSaveable { mutableStateOf(false) }
+     var confirmingArchive by rememberSaveable { mutableStateOf(false) }
+-    val paused = program.status == GoalProgramStatus.PAUSED
+     val archived = program.status == GoalProgramStatus.ARCHIVED
++    val statusActions = buildList {
++        if (program.status != GoalProgramStatus.ACTIVE) add(LifecycleAction(
++            if (archived) "Désarchiver et réactiver" else "Réactiver",
++            "Rend éligibles les objectifs encore actifs ou en entretien ; les autres statuts propres restent inchangés.",
++            SportIcons.Resume, if (archived) "program-action-unarchive" else "program-action-resume") {
++            changeStatus(GoalProgramStatus.ACTIVE)
++        })
++        if (program.status != GoalProgramStatus.PAUSED) add(LifecycleAction(
++            if (archived) "Désarchiver en pause" else if (program.status == GoalProgramStatus.COMPLETE) "Passer le programme en pause" else "Mettre en pause",
++            "Suspend les propositions du programme ; ses objectifs et les séances déjà enregistrées sont conservés.",
++            SportIcons.Pause, "program-action-pause") { changeStatus(GoalProgramStatus.PAUSED) })
++        if (!archived) add(LifecycleAction("Archiver", "Sort des propositions courantes et reste consultable", SportIcons.Archive, "program-action-archive") {
++            confirmingArchive = true
++        })
++    }
+     EntityActionsSheet(
+         program.title,
+-        "Programme · ${statusLabel(program.status)} · ${goals.count { it.programId == program.id }} objectif(s)" + failure?.let { "\n$it" }.orEmpty(),
+-        listOf(
+-            LifecycleAction("Modifier", "Titre, description, priorité et échéance par défaut", SportIcons.Edit, "program-action-edit") {
+-                dismiss(); onEdit()
+-            },
+-            if (paused)
+-                LifecycleAction("Réactiver", "Ses objectifs reviennent dans les propositions", SportIcons.Resume, "program-action-resume") {
+-                    vm.setProgramStatus(program, GoalProgramStatus.ACTIVE, onError = { failure = it }, onSaved = dismiss)
+-                }
+-            else
+-                LifecycleAction("Mettre en pause", "Ses objectifs sortent des propositions, sans être modifiés", SportIcons.Pause, "program-action-pause") {
+-                    vm.setProgramStatus(program, GoalProgramStatus.PAUSED, onError = { failure = it }, onSaved = dismiss)
+-                },
+-            if (archived)
+-                LifecycleAction("Désarchiver", "Redevient un programme actif", SportIcons.Unarchive, "program-action-unarchive") {
+-                    vm.setProgramStatus(program, GoalProgramStatus.ACTIVE, onError = { failure = it }, onSaved = dismiss)
+-                }
+-            else
+-                LifecycleAction("Archiver", "Sort des listes courantes, reste consultable", SportIcons.Archive, "program-action-archive") {
+-                    confirmingArchive = true
+-                },
+-            LifecycleAction("Supprimer", "Définitif : le programme disparaît, ses objectifs restent", SportIcons.Delete, "program-action-delete", destructive = true) {
++        "Programme · ${statusLabel(program.status)} · ${goals.count { it.programId == program.id }} objectif(s). " +
++            ProgramLifecyclePresentation.programEffect(program, goals),
++        listOf(LifecycleAction("Modifier", "Titre, description, priorité et échéance par défaut", SportIcons.Edit, "program-action-edit", onClick = onEdit)) +
++            statusActions + LifecycleAction("Supprimer", "Définitif : le programme disparaît, ses objectifs restent", SportIcons.Delete, "program-action-delete", destructive = true) {
+                 confirmingDeletion = true
+             },
+-        ),
+         dismiss,
+     )
+-    if(confirmingArchive)Confirm("Archiver « ${program.title} » ?",
+-        "Le programme quitte les propositions actives. Ses objectifs et tes séances restent disponibles. Tu pourras le désarchiver." + failure?.let { "\n$it" }.orEmpty(),
+-        "Archiver", {confirmingArchive=false}) { vm.setProgramStatus(program, GoalProgramStatus.ARCHIVED, onError = { failure = it }, onSaved = { confirmingArchive = false; dismiss() }) }
++    if (confirmingArchive) Confirm("Archiver « ${program.title} » ?",
++        "Le programme quitte les propositions actives. Ses objectifs, leurs statuts propres et tes séances restent disponibles. Tu pourras le désarchiver.",
++        "Archiver", { confirmingArchive = false }, confirmGesture { changeStatus(GoalProgramStatus.ARCHIVED) })
+     if (confirmingDeletion) Confirm(
+         "Supprimer « ${program.title} » ?",
+         GoalLifecycle.deletionConsequences(program, goals),
+         "Supprimer définitivement",
+         { confirmingDeletion = false },
+-    ) {
+-        vm.deleteGoalProgram(program.id)
+-        confirmingDeletion = false
+-        dismiss()
+-    }
++        confirmGesture { delete() },
++    )
+ }
+ 
+ /**
+--- /dev/null
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/ProgramLifecyclePresentation.kt
+@@ -0,0 +1,43 @@
++package com.programmesport.adaptive
++
++import com.programmesport.*
++import java.util.UUID
++import kotlinx.serialization.encodeToString
++
++/** One private opening owns its return; an older receipt cannot dismiss a newer sheet for the same ID. */
++internal class ProgramActionsSelection(program: GoalProgram) {
++    val token = UUID.randomUUID().toString()
++    val source = Codec.json.decodeFromString<GoalProgram>(Codec.json.encodeToString(program))
++    override fun toString() = "ProgramActionsSelection(REDACTED)"
++}
++
++/** Only a volatile UI command; neither request nor intent is a journal type. */
++internal sealed interface ProgramLifecycleIntent {
++    data class Status(val status: GoalProgramStatus) : ProgramLifecycleIntent
++    data object Delete : ProgramLifecycleIntent
++}
++internal data class ProgramLifecycleRequest(val source: GoalProgram, val intent: ProgramLifecycleIntent? = null) {
++    override fun toString() = "ProgramLifecycleRequest(REDACTED)"
++}
++
++internal object ProgramLifecyclePresentation {
++    fun eligibleChildren(program: GoalProgram, goals: List<Goal>): Int =
++        goals.count { it.programId == program.id && Coach.active(it) }
++    fun participation(program: GoalProgram, goal: Goal): String = when {
++        goal.programId != program.id -> "Le rattachement de cet objectif doit être relu."
++        !Coach.active(goal) -> when (goal.status) {
++            GoalStatus.PAUSED -> "Objectif en pause : réactiver le programme ne le réactive pas."
++            GoalStatus.COMPLETE -> "Objectif marqué atteint : ce statut reste conservé à la reprise du programme."
++            GoalStatus.ARCHIVED -> "Objectif archivé : ce statut reste conservé à la reprise du programme."
++            else -> "Objectif hors propositions : son statut propre reste conservé."
++        }
++        program.status != GoalProgramStatus.ACTIVE -> "Propositions suspendues par le programme ; le statut propre de cet objectif reste conservé."
++        else -> "Objectif éligible aux propositions, selon ses repères, le matériel et la récupération."
++    }
++    fun programEffect(program: GoalProgram, goals: List<Goal>): String {
++        val count = eligibleChildren(program, goals)
++        return if (program.status != GoalProgramStatus.ACTIVE)
++            "Aucune nouvelle proposition de ce programme. Réactiver rend éligibles ses $count objectif(s) encore actifs ou en entretien, sans changer les autres statuts."
++        else "$count objectif(s) encore actifs ou en entretien sont éligibles aux propositions ; les objectifs en pause, atteints ou archivés restent conservés."
++    }
++}
+--- /dev/null
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/ProgramLifecycleReturnJourneyTest.kt
+@@ -0,0 +1,216 @@
++package com.programmesport.adaptive
++
++import androidx.compose.material3.MaterialTheme
++import androidx.compose.runtime.*
++import androidx.compose.ui.semantics.SemanticsActions
++import androidx.compose.ui.test.*
++import androidx.compose.ui.test.junit4.StateRestorationTester
++import androidx.compose.ui.test.junit4.createComposeRule
++import androidx.lifecycle.ViewModelStore
++import androidx.test.core.app.ApplicationProvider
++import com.programmesport.*
++import java.time.Instant
++import kotlinx.coroutines.sync.Mutex
++import kotlinx.serialization.encodeToString
++import org.junit.Assert.*
++import org.junit.Rule
++import org.junit.Test
++import org.junit.runner.RunWith
++import org.robolectric.RobolectricTestRunner
++import org.robolectric.annotation.Config
++import org.robolectric.annotation.GraphicsMode
++import org.robolectric.util.ReflectionHelpers
++
++@RunWith(RobolectricTestRunner::class)
++@Config(sdk = [34, 36], qualifiers = "fr-rFR-w411dp-h891dp", application = TestSportApplication::class)
++@GraphicsMode(GraphicsMode.Mode.NATIVE)
++class ProgramLifecycleReturnJourneyTest {
++    @get:Rule(order = 0) val restoreOwner = RestoreBackupOwnerRule()
++    @get:Rule(order = 1) val compose = createComposeRule()
++    private val parent = GoalProgram("parent", "SYNTHETIC programme", status = GoalProgramStatus.PAUSED,
++        defaultPriority = 1.5, defaultDeadline = null, created = 10, modified = 20)
++    private val rawDate = Instant.parse("2001-01-01T12:00:00Z").toEpochMilli()
++    private val active = Goal("active", "SYNTHETIC objectif actif", null, "weight", 70.0, "kg", 0.5, rawDate,
++        GoalStatus.ACTIVE, 10, 20, programId = parent.id, inheritProgramPriority = true, inheritProgramDeadline = true)
++    private val paused = active.copy(id = "paused", name = "SYNTHETIC objectif en pause", status = GoalStatus.PAUSED,
++        priority = 1.0, inheritProgramPriority = false)
++    private val complete = active.copy(id = "complete", name = "SYNTHETIC objectif atteint", status = GoalStatus.COMPLETE)
++    private val children = listOf(active, paused, complete)
++    private fun model() = AppModel(ApplicationProvider.getApplicationContext<TestSportApplication>())
++    private fun seed(vm: AppModel, program: GoalProgram = parent, extra: GoalProgram? = null) {
++        compose.awaitOrDump("model ready") { vm.state.value.loaded && !vm.busy.value }
++        compose.repositoryFixture {
++            vm.repo.reset()
++            vm.repo.put("goal_program", program.id, Codec.json.encodeToString(program), program.created)
++            extra?.let { vm.repo.put("goal_program", it.id, Codec.json.encodeToString(it), it.created) }
++            children.forEach { vm.repo.put("goal", it.id, Codec.json.encodeToString(it), it.created) }
++        }
++        compose.awaitOrDump("canonical programme and children") {
++            vm.state.value.goalPrograms.any { it.id == parent.id } && vm.state.value.goals.size == children.size
++        }
++    }
++    private fun click(text: String) = compose.onAllNodesWithText(text).onLast().performScrollTo().performClick()
++
++    @Test fun resumeAcknowledgementAfterRotationClosesOnlyTheCurrentSheetAndPreservesEveryChildStatusAndInheritedNull() {
++        val vm = model(); val models = ViewModelStore().apply { put("SYNTHETIC-program-resume", vm) }
++        val restoration = StateRestorationTester(compose)
++        var asked: GoalProgram? = null
++        var gate: Mutex? = null; val owner = Any(); var held = false
++        try {
++            restoration.setContent { MaterialTheme {
++                val state by vm.state.collectAsState()
++                GoalProgramsScreen(vm, state, {}, parent.id, onAsk = { asked = it })
++            } }
++            seed(vm)
++            compose.onNodeWithTag("program-child-participation-active").performScrollTo().assertTextContains("Propositions suspendues")
++            compose.onNodeWithTag("program-child-participation-paused").performScrollTo().assertTextContains("ne le réactive pas")
++            compose.onAllNodesWithText("Échéance non définie · héritée du programme").onFirst().performScrollTo().assertExists()
++            compose.onNodeWithText("Échéance 01/01/2001", substring = true).assertDoesNotExist()
++            compose.onNodeWithTag("program-ask-assistant").performScrollTo().performClick()
++            assertEquals(parent, asked)
++            val before = compose.repositoryFixture { vm.repo.current() }
++            click("Modifier, archiver ou supprimer")
++            gate = ReflectionHelpers.getField(vm.repo, "mutex")
++            compose.repositoryFixture { gate!!.lock(owner); held = true }
++            val resume = compose.onNodeWithTag("program-action-resume").performScrollTo().fetchSemanticsNode().config[SemanticsActions.OnClick].action!!
++            compose.runOnIdle { resume(); resume() }
++            compose.onNodeWithTag("journal-form-submitting").assertExists()
++            restoration.emulateSavedInstanceStateRestore()
++            compose.onNodeWithTag("journal-form-submitting").assertExists()
++            gate!!.unlock(owner); held = false
++            compose.awaitOrDump("one actual resumed parent and current acknowledgement") {
++                !vm.busy.value && vm.state.value.goalPrograms.single().status == GoalProgramStatus.ACTIVE &&
++                    compose.onAllNodesWithTag("journal-form-submitting").fetchSemanticsNodes().isEmpty()
++            }
++            compose.onNodeWithTag("program-action-resume").assertDoesNotExist()
++            val after = compose.repositoryFixture { vm.repo.current() }
++            assertEquals(before.filter { it.kind == "goal" }, after.filter { it.kind == "goal" })
++            assertEquals(children.toSet(), vm.state.value.goals.toSet())
++            assertEquals(2, compose.repositoryFixture { vm.repo.goalProgramHistory(parent.id).size })
++            compose.onNodeWithTag("program-child-participation-paused").performScrollTo().assertTextContains("ne le réactive pas")
++        } finally { if (held) gate!!.unlock(owner); compose.runOnIdle { models.clear() } }
++    }
++
++    @Test fun aRenamedSourceCannotBePausedOrSilentlyRetargetTheEditBeforeExplicitReload() {
++        val vm = model(); val models = ViewModelStore().apply { put("SYNTHETIC-program-source", vm) }
++        try {
++            compose.setContent { MaterialTheme {
++                val state by vm.state.collectAsState(); GoalProgramsScreen(vm, state, {}, parent.id)
++            } }
++            val original = parent.copy(status = GoalProgramStatus.ACTIVE)
++            seed(vm, original)
++            click("Modifier, archiver ou supprimer")
++            val pause = compose.onNodeWithTag("program-action-pause").performScrollTo().fetchSemanticsNode().config[SemanticsActions.OnClick].action!!
++            val renamed = original.copy(title = "SYNTHETIC nom actualisé", modified = 30)
++            compose.repositoryFixture { vm.repo.editGoalProgram(original, renamed, children, emptyList()) }
++            compose.awaitOrDump("changed source notice") { compose.onAllNodesWithTag("journal-form-source-changed").fetchSemanticsNodes().isNotEmpty() }
++            val before = compose.repositoryFixture { vm.repo.current() }
++            compose.runOnIdle { pause() }
++            assertEquals(before, compose.repositoryFixture { vm.repo.current() })
++            click("Recharger la version actuelle")
++            compose.onNodeWithTag("program-action-edit").performScrollTo().performClick()
++            compose.onNodeWithText("Titre").performScrollTo().assertTextContains(renamed.title)
++            assertEquals(before, compose.repositoryFixture { vm.repo.current() })
++        } finally { compose.runOnIdle { models.clear() } }
++    }
++
++    @Test fun anAbsentParentKeepsItsSourceWarningAndNeverOpensTheSameNamedOtherProgramme() {
++        val vm = model(); val models = ViewModelStore().apply { put("SYNTHETIC-program-removed", vm) }
++        val twin = parent.copy(id = "other-program")
++        try {
++            compose.setContent { MaterialTheme {
++                val state by vm.state.collectAsState(); GoalProgramsScreen(vm, state, {})
++            } }
++            seed(vm, extra = twin)
++            compose.onNodeWithTag("program-list-actions-${parent.id}").performScrollTo().performClick()
++            compose.repositoryFixture { vm.repo.deleteGoalProgram(parent.id) }
++            compose.awaitOrDump("deleted programme retained warning") { compose.onAllNodesWithTag("journal-form-source-changed").fetchSemanticsNodes().isNotEmpty() }
++            compose.onNodeWithText("Fermer le formulaire").assertExists()
++            val before = compose.repositoryFixture { vm.repo.current() }
++            click("Fermer le formulaire")
++            compose.onNodeWithTag("goal-program-${twin.id}").performScrollTo().assertExists()
++            compose.onNodeWithTag("program-ask-assistant").assertDoesNotExist()
++            assertEquals(before, compose.repositoryFixture { vm.repo.current() })
++            assertEquals(twin, vm.state.value.goalPrograms.single())
++        } finally { compose.runOnIdle { models.clear() } }
++    }
++
++    @Test fun anEarlierStatusReceiptCannotDismissANewerActionOpeningEvenWhenItsGestureWasAlreadyQueued() {
++        val vm = model(); val models = ViewModelStore().apply { put("SYNTHETIC-program-old-receipt", vm) }
++        val other = parent.copy(id = "other-program", title = "SYNTHETIC autre programme")
++        var gate: Mutex? = null; val owner = Any(); var held = false
++        try {
++            compose.setContent { MaterialTheme {
++                val state by vm.state.collectAsState(); GoalProgramsScreen(vm, state, {})
++            } }
++            seed(vm, extra = other)
++            val openOther = compose.onNodeWithTag("program-list-actions-${other.id}").performScrollTo().fetchSemanticsNode().config[SemanticsActions.OnClick].action!!
++            compose.onNodeWithTag("program-list-actions-${parent.id}").performScrollTo().performClick()
++            gate = ReflectionHelpers.getField(vm.repo, "mutex")
++            compose.repositoryFixture { gate!!.lock(owner); held = true }
++            compose.onNodeWithTag("program-action-resume").performScrollTo().performClick()
++            compose.onNodeWithTag("journal-form-submitting").assertExists()
++            compose.runOnIdle { openOther() }
++            compose.onNodeWithTag("program-action-resume").performScrollTo().assertExists()
++            gate!!.unlock(owner); held = false
++            compose.awaitOrDump("first programme status committed") { !vm.busy.value && vm.state.value.goalPrograms.single { it.id == parent.id }.status == GoalProgramStatus.ACTIVE }
++            compose.onNodeWithTag("program-action-resume").performScrollTo().assertExists()
++            compose.onAllNodesWithText(other.title).onLast().assertExists()
++            assertEquals(other, vm.state.value.goalPrograms.single { it.id == other.id })
++        } finally { if (held) gate!!.unlock(owner); compose.runOnIdle { models.clear() } }
++    }
++    @Test fun aQueuedStatusCannotWriteIntoANewerDataEpochEvenWhenTheProgrammePayloadIsIdentical() {
++        val vm = model(); val models = ViewModelStore().apply { put("SYNTHETIC-program-epoch", vm) }
++        var gate: Mutex? = null; val owner = Any(); var held = false
++        try {
++            compose.setContent { MaterialTheme {
++                val state by vm.state.collectAsState(); GoalProgramsScreen(vm, state, {}, parent.id)
++            } }
++            seed(vm)
++            click("Modifier, archiver ou supprimer")
++            val before = compose.repositoryFixture { vm.repo.current() }
++            gate = ReflectionHelpers.getField(vm.repo, "mutex")
++            compose.repositoryFixture { gate!!.lock(owner); held = true }
++            compose.onNodeWithTag("program-action-resume").performScrollTo().performClick()
++            compose.onNodeWithTag("journal-form-submitting").assertExists()
++            // Actual VM generation signal, deliberately keeping the exact same IDs and payloads.
++            compose.runOnIdle { vm.dataEpoch.value++ }
++            gate!!.unlock(owner); held = false
++            compose.awaitOrDump("source epoch refuses the queued transaction") { !vm.busy.value }
++            compose.onNodeWithTag("journal-form-save-refused").assertExists()
++            assertEquals(before, compose.repositoryFixture { vm.repo.current() })
++            assertEquals(parent, vm.state.value.goalPrograms.single())
++        } finally { if (held) gate!!.unlock(owner); compose.runOnIdle { models.clear() } }
++    }
++
++    @Test fun explicitlyConfirmedDeletionUsesItsOwnReceiptAcrossRotationAndLeavesAnUnavailableExactParentPage() {
++        val vm = model(); val models = ViewModelStore().apply { put("SYNTHETIC-program-delete", vm) }
++        val restoration = StateRestorationTester(compose)
++        var gate: Mutex? = null; val owner = Any(); var held = false
++        try {
++            restoration.setContent { MaterialTheme {
++                val state by vm.state.collectAsState(); GoalProgramsScreen(vm, state, {}, parent.id)
++            } }
++            seed(vm)
++            click("Modifier, archiver ou supprimer")
++            compose.onNodeWithTag("program-action-delete").performScrollTo().performClick()
++            gate = ReflectionHelpers.getField(vm.repo, "mutex")
++            compose.repositoryFixture { gate!!.lock(owner); held = true }
++            val confirm = compose.onNodeWithText("Supprimer définitivement").fetchSemanticsNode().config[SemanticsActions.OnClick].action!!
++            compose.runOnIdle { confirm(); confirm() }
++            compose.onNodeWithTag("journal-form-submitting").assertExists()
++            restoration.emulateSavedInstanceStateRestore()
++            gate!!.unlock(owner); held = false
++            compose.awaitOrDump("actual deletion acknowledged in current composition") {
++                !vm.busy.value && vm.state.value.goalPrograms.isEmpty() &&
++                    compose.onAllNodesWithTag("journal-form-submitting").fetchSemanticsNodes().isEmpty()
++            }
++            compose.onNodeWithTag("program-parent-unavailable").assertExists()
++            assertEquals(children.map { it.id }.toSet(), vm.state.value.goals.map { it.id }.toSet())
++            children.forEach { child -> assertEquals(child.status, vm.state.value.goals.single { it.id == child.id }.status) }
++            assertTrue(vm.state.value.goals.all { it.programId == null })
++            assertTrue(vm.state.value.activities.isEmpty()); assertTrue(vm.state.value.tests.isEmpty())
++        } finally { if (held) gate!!.unlock(owner); compose.runOnIdle { models.clear() } }
++    }
++
++}
+--- /dev/null
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/ProgramLifecycleSourceRepositoryTest.kt
+@@ -0,0 +1,114 @@
++package com.programmesport.adaptive
++
++import android.content.Context
++import androidx.room.Room
++import androidx.test.core.app.ApplicationProvider
++import com.programmesport.*
++import kotlinx.coroutines.runBlocking
++import kotlinx.serialization.encodeToString
++import org.junit.Assert.*
++import org.junit.Test
++import org.junit.runner.RunWith
++import org.robolectric.RobolectricTestRunner
++import org.robolectric.annotation.Config
++
++@RunWith(RobolectricTestRunner::class)
++@Config(sdk = [34], application = TestSportApplication::class)
++class ProgramLifecycleSourceRepositoryTest {
++    private val parent = GoalProgram("parent", "SYNTHETIC programme", status = GoalProgramStatus.PAUSED,
++        defaultPriority = 1.5, defaultDeadline = null, created = 10, modified = 20)
++    private val child = Goal("active", "SYNTHETIC actif", null, "weight", 70.0, "kg", 0.5, 1_000,
++        GoalStatus.ACTIVE, 10, 20, programId = parent.id, inheritProgramPriority = true, inheritProgramDeadline = true)
++    private val children = listOf(child, child.copy(id = "paused", status = GoalStatus.PAUSED),
++        child.copy(id = "complete", status = GoalStatus.COMPLETE), child.copy(id = "archived", status = GoalStatus.ARCHIVED))
++    private fun test(block: suspend (Repository) -> Unit) = runBlocking {
++        val db = Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext<Context>(), LocalDatabase::class.java).build()
++        try { block(Repository(db)) } finally { db.close() }
++    }
++    private suspend fun seed(repo: Repository) {
++        repo.put("goal_program", parent.id, Codec.json.encodeToString(parent), parent.created,
++            source = "import", sourceId = "SYNTHETIC-programme-source")
++        children.forEach { repo.put("goal", it.id, Codec.json.encodeToString(it), it.created,
++            source = "import", sourceId = "SYNTHETIC-${it.id}") }
++    }
++    @Test fun resumeChangesOnlyTheExactParentAndUndoDoesNotRewriteChildStatesOrInventCurrentLevels() = test { repo ->
++        seed(repo)
++        val before = repo.current()
++        val receipt = repo.setGoalProgramStatus(parent, GoalProgramStatus.ACTIVE)
++        val after = repo.current(); val state = Snapshot(after, true)
++        assertEquals(before.filter { it.kind == "goal" }, after.filter { it.kind == "goal" })
++        assertEquals(children.toSet(), state.goals.toSet())
++        assertEquals(setOf(child.id), Coach.focusedGoals(state.input(ContentPack.load())).map { it.id }.toSet())
++        assertTrue(state.activities.isEmpty()); assertTrue(state.tests.isEmpty()); assertTrue(state.sessions.isEmpty())
++        val parentHead = after.single { it.kind == "goal_program" }
++        assertEquals("import", parentHead.source); assertEquals("SYNTHETIC-programme-source", parentHead.sourceId)
++        assertNull(GoalListMetadata.read(state.goals, state.goalPrograms).first().deadline)
++        repo.undoJournalChange(receipt)
++        val restored = Snapshot(repo.current(), true)
++        assertEquals(parent, restored.goalPrograms.single()); assertEquals(children.toSet(), restored.goals.toSet())
++        assertTrue(Coach.focusedGoals(restored.input(ContentPack.load())).isEmpty())
++    }
++    @Test fun changedParentCannotReceiveAnOldPauseAndAnExplicitResumeNeverResurrectsADeletedParent() = test { repo ->
++        seed(repo)
++        val renamed = parent.copy(title = "SYNTHETIC titre actuel", modified = 30)
++        repo.editGoalProgram(parent, renamed, children, emptyList())
++        val current = repo.current()
++        try { repo.setGoalProgramStatus(parent, GoalProgramStatus.ACTIVE); fail("Old parent source must refuse") }
++        catch (_: IllegalArgumentException) { }
++        assertEquals(current, repo.current())
++        repo.deleteGoalProgram(parent.id)
++        val deleted = repo.current()
++        try { repo.setGoalProgramStatus(renamed, GoalProgramStatus.ACTIVE); fail("A removed parent must stay absent") }
++        catch (_: IllegalArgumentException) { }
++        assertEquals(deleted, repo.current())
++        assertTrue(Snapshot(deleted, true).goalPrograms.isEmpty())
++    }
++    @Test fun parentEffectNeverClaimsToResumeTheOwnPausedCompleteOrArchivedChildren() {
++        assertTrue(ProgramLifecyclePresentation.participation(parent, child).contains("Propositions suspendues"))
++        assertTrue(ProgramLifecyclePresentation.participation(parent.copy(status = GoalProgramStatus.ACTIVE), children[1]).contains("ne le réactive pas"))
++        assertTrue(ProgramLifecyclePresentation.participation(parent, children[2]).contains("marqué atteint"))
++        assertTrue(ProgramLifecyclePresentation.participation(parent, children[3]).contains("archivé"))
++        assertEquals(1, ProgramLifecyclePresentation.eligibleChildren(parent, children))
++        assertTrue(ProgramLifecyclePresentation.programEffect(parent, children).contains("1 objectif"))
++    }
++    @Test fun lateGenerationFencesRollBackStatusAndDeletionAndTheRealDeleteUndoRestoresExactSources() = test { repo ->
++        seed(repo)
++        val before = repo.current()
++        var statusChecks = 0
++        try {
++            repo.setGoalProgramStatus(parent, GoalProgramStatus.ACTIVE) {
++                if (++statusChecks == 2) throw IllegalArgumentException("SYNTHETIC generation changed")
++            }
++            fail("Late status fence must refuse")
++        } catch (_: IllegalArgumentException) { }
++        assertEquals(before, repo.current())
++        var deleteChecks = 0
++        try {
++            repo.deleteGoalProgram(parent) {
++                if (++deleteChecks == 2) throw IllegalArgumentException("SYNTHETIC generation changed")
++            }
++            fail("Late delete fence must refuse")
++        } catch (_: IllegalArgumentException) { }
++        assertEquals(before, repo.current())
++        val undo = repo.deleteGoalProgram(parent)
++        val removed = repo.current(); val state = Snapshot(removed, true)
++        assertTrue(state.goalPrograms.isEmpty())
++        assertEquals(children.map { it.id }.toSet(), state.goals.map { it.id }.toSet())
++        assertTrue(state.goals.all { it.programId == null })
++        children.forEach { child ->
++            assertEquals(child.status, state.goals.single { it.id == child.id }.status)
++            val original = before.single { it.kind == "goal" && it.entity == child.id }
++            val current = removed.single { it.kind == "goal" && it.entity == child.id }
++            assertEquals(original.source, current.source); assertEquals(original.sourceId, current.sourceId)
++        }
++        repo.undoJournalChange(undo)
++        val restored = Snapshot(repo.current(), true)
++        assertEquals(parent, restored.goalPrograms.single()); assertEquals(children.toSet(), restored.goals.toSet())
++        assertTrue(restored.activities.isEmpty()); assertTrue(restored.tests.isEmpty())
++        before.forEach { original ->
++            val current = repo.current().single { it.kind == original.kind && it.entity == original.entity }
++            assertEquals(original.payload, current.payload); assertEquals(original.source, current.source); assertEquals(original.sourceId, current.sourceId)
++        }
++    }
++
++}

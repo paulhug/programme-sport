@@ -1,0 +1,24 @@
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt
+@@ -39,7 +39,7 @@
+     /** Guidage G52–G55 : instantanés de reprise sans coordonnées, purgés après 7 jours ; aucune activité n'y est rangée. */
+     protected open fun createOutdoorGuidanceRuntime() = OutdoorGuidanceRuntime(java.io.File(noBackupFilesDir,"outdoor-guidance"),
+         roadbooks=OutdoorRoadbookStore(EncryptedOutingPersistence(java.io.File(noBackupFilesDir,"outdoor-roadbooks"))))
+-    val outdoorGuidance by lazy { createOutdoorGuidanceRuntime().also { it.purgeExpired(); it.output=AndroidGuidanceOutput(this) } }
++    val outdoorGuidance by lazy { createOutdoorGuidanceRuntime().also { it.purgeExpired(); it.output=AndroidGuidanceOutput(this).also {output->output.voicePreference(false)} } }
+     private val outdoorRecordingPresent=MutableStateFlow<OutdoorRecordingRuntime?>(null)
+     internal val outdoorRecordingPresence=outdoorRecordingPresent.asStateFlow()
+     private val outdoorRecordingOwner = lazy {createOutdoorRecordingRuntime().also {outdoorRecordingPresent.value=it}}
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt
+@@ -278,7 +278,9 @@
+                 CompositionLocalProvider(LocalJournalGestureAuthority provides journalGestures,LocalAppLock provides lockControls, LocalAssistantInputEnabled provides { !appLock.controller.state.value.locked }, LocalSportHaptics provides state.settings.haptics,
+                     LocalGoalFormZone provides AmbitionPathFeedClock.presentationZone(state.settings)) {
+                     // Guidage Outdoor : le réglage haptique suit aussi les vibrations écran éteint (VIBRATE).
+-                    LaunchedEffect(state.settings.haptics,state.settings.guidanceVibration,state.settings.guidanceVoice,state.settings.guidanceTurns,state.settings.guidanceWaypoints) { ((application as SportApplication).outdoorGuidance.output as? AndroidGuidanceOutput)?.let {
++                    LaunchedEffect(state.loaded,state.settings.haptics,state.settings.guidanceVibration,state.settings.guidanceVoice,state.settings.guidanceTurns,state.settings.guidanceWaypoints) {
++                        if(!state.loaded)return@LaunchedEffect
++                        ((application as SportApplication).outdoorGuidance.output as? AndroidGuidanceOutput)?.let {
+                         it.hapticsAllowed=state.settings.haptics; it.vibrationAllowed=state.settings.guidanceVibration }
+                         (application as SportApplication).outdoorGuidance.preferences(state.settings.guidanceVoice,state.settings.guidanceTurns,state.settings.guidanceWaypoints) }
+                     // A reset/restore invalidates all old forms; a simple app lock preserves them.

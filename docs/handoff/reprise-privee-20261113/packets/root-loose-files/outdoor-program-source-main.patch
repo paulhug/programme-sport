@@ -1,0 +1,39 @@
+*** Begin Patch
+*** Update File: /workspace/programme-sport/app-ui/src/main/kotlin/com/programmesport/adaptive/CentralNavigationMemory.kt
+@@
+     val routePlan = mutableStateOf<Plan?>(null)
++    val routeSessionId = mutableStateOf<String?>(null)
+@@
+-        previewPlan.value = null; routePlan.value = null; assistantPrompt.value = ""
++        previewPlan.value = null; routePlan.value = null; routeSessionId.value = null; assistantPrompt.value = ""
+*** Update File: /workspace/programme-sport/app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt
+@@
+             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), Snapshot())
++
++    init {bindOutdoorProgramRevisions(viewModelScope,(app as SportApplication).outdoorRecording,state)}
+*** Update File: /workspace/programme-sport/app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt
+@@
+     val showRoutes: (Plan?) -> Unit = { plan ->
++        navigationMemory.routeSessionId.value=null
+@@
+-                val routePlan = navigationMemory.routePlan.value?.takeIf { it.id == routePlanId }
++                val programSessionId=navigationMemory.routeSessionId.value
++                val storedRoutePlan=navigationMemory.routePlan.value?.takeIf {it.id==routePlanId}
++                val routePlan=if(programSessionId==null || !state.loaded)storedRoutePlan
++                    else state.live?.takeIf {it.id==programSessionId}?.let(OutdoorProgramSessions::plan)
+@@
+                         onOutingVisibilityChanged = { routeOutingVisible = it },
++                        programSessionId=programSessionId,
+@@
+                 VolatileUiStateHost(navigationMemory.sessionUiState("live", state.live!!.id)) {
++                val routeSourceSessionId=state.live!!.id
+@@
+-                    { showRoutes(state.live?.plan) },
++                    {
++                        val source=vm.state.value.live?.takeIf {it.id==routeSourceSessionId}
++                        if(source!=null) {
++                            showRoutes(OutdoorProgramSessions.plan(source))
++                            navigationMemory.routeSessionId.value=source.id
++                        } else vm.message.value="La séance ouverte a changé ; rouvre sa sortie depuis sa fiche."
++                    },
+*** End Patch

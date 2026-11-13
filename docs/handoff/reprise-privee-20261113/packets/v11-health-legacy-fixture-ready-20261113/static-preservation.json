@@ -1,0 +1,9 @@
+{
+  "kind": "SOURCE_INSPECTION_ONLY_NO_APP_TEST_RUN",
+  "legacy_body_after_new_environment_assertions_byte_identical": true,
+  "all_test_names_order_identical": true,
+  "test_count": 14,
+  "workspace_reserved_source_unchanged": true,
+  "app_min_sdk": 34,
+  "runtime_legacy_sdk": 33
+}

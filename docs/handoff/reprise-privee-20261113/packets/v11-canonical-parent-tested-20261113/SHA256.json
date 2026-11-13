@@ -1,0 +1,6 @@
+{
+  "engine-core/src/main/kotlin/com/programmesport/GoalPrograms.kt": "7549a40cdc98ff0acb6642aaa3ebf767606c3f522fd1f9dbd32335b7c6fad153",
+  "engine-core/src/main/kotlin/com/programmesport/programme/CanonicalProgramContext.kt": "87ebf8e834755383babb7b5dd4894aeb3b4289e820102950b0ad20f71a2ebb1a",
+  "engine-core/src/test/kotlin/com/programmesport/CanonicalWeekInheritanceJourneyTest.kt": "dca57ee89a2034f3483c42d241be5d027674d3d61b5fdebd038415954241ae3b",
+  "engine-core/src/test/kotlin/com/programmesport/GoalLifecycleCleanupTest.kt": "6a93547f986fdd9a514f9957a735e9703dab7cf28edb9d6095039a8397f10186"
+}

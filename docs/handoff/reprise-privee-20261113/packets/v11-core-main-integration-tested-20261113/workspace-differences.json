@@ -1,0 +1,18 @@
+{
+  "engine-core/src/main/kotlin/com/programmesport/AssistantJournalReads.kt": {
+    "capturedSha256": "c3299ede0293e6448bb0720f4f3206659432ad4bba1ce9432856f88ca40380a1",
+    "currentSha256": "76232cb85d87347aaa5fd55386c37c2362d368c42e2ff743b42bb76950231a4f"
+  },
+  "engine-core/src/main/kotlin/com/programmesport/AssistantOnDemand.kt": {
+    "capturedSha256": "9ea700ceed1a323f4ce524141f83eae7b53df47c1be23ac9ca483f133aa01483",
+    "currentSha256": "dd153607441a8473aa7b07a4d033fcea9665b32b65875feb89e79a82ef149f11"
+  },
+  "engine-core/src/main/kotlin/com/programmesport/AssistantTurnPlanner.kt": {
+    "capturedSha256": "8ff7046e64d2fc66e85fcefeb27468f4617df5e910831bb4899eeb5d3cbe47e1",
+    "currentSha256": "802fa89fbab7322c77a968abcc13e6656d4bb8c661b3d7e8aafe2d042d96dd04"
+  },
+  "engine-core/src/main/kotlin/com/programmesport/CapabilityCatalog.kt": {
+    "capturedSha256": "5e3606cea94abd92224a0c3fbace900bf522a10132e2ec8cb9683ea0b80ebbdd",
+    "currentSha256": "98ef241a91c84facd552cf9519c20559807d204e71320e2b4650d20d6b17aa6c"
+  }
+}

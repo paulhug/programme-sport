@@ -1,0 +1,11 @@
+engine-core/src/main/kotlin/com/programmesport/AssistantTurnPlanner.kt
+engine-core/src/main/kotlin/com/programmesport/AthleteContext.kt
+engine-core/src/main/kotlin/com/programmesport/AssistantModelPrivacy.kt
+engine-core/src/main/kotlin/com/programmesport/AssistantSelectedContext.kt
+engine-core/src/main/kotlin/com/programmesport/AssistantConversationPrompt.kt
+engine-core/src/main/kotlin/com/programmesport/CapabilityCatalog.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantSession.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantSessionContributions.kt
+engine-core/src/test/kotlin/com/programmesport/AssistantCanonicalActivityPrivacyTest.kt
+app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantCanonicalProvenanceRoomTest.kt
+app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantSessionContributionsTest.kt

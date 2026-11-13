@@ -1,0 +1,7 @@
+diff --git a/app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantScreen.kt b/app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantScreen.kt
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantScreen.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantScreen.kt
+@@ -44,1 +44,3 @@
+ import kotlinx.coroutines.launch
++import kotlinx.coroutines.Dispatchers
++import kotlinx.coroutines.withContext

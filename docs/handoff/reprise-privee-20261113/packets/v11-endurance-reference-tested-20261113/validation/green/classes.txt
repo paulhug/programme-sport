@@ -1,0 +1,7 @@
+com.programmesport.EnduranceReferenceContinuityJourneyTest
+com.programmesport.EnduranceProgressTest
+com.programmesport.ActiveDurationTest
+com.programmesport.ActiveDurationIntegrationTest
+com.programmesport.RunningProgramsTest
+com.programmesport.RunningCalibrationJourneyTest
+com.programmesport.RunTrainingZonesLabelTest

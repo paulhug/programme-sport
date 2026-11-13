@@ -1,0 +1,36 @@
+{
+  "status": "READY sources and three Root-only central patches; SDK qualification required",
+  "sdkTestsWritten": {
+    "ConsentSettingsGestureJourneyTest": [
+      "oldLocalHealthGrantCannotCrossAWithdrawnThenReopenedCanonicalHead",
+      "oldCloudHealthGrantCannotSurvivePolicyAbaAndFreshControlReflectsTheRealPreferences",
+      "anotherPreferencesOwnerCannotRevokeAndReallowBehindAnOldCloudGesture",
+      "pauseWithoutStopRetiresCapturedCloudSwitchButAResumedExplicitGestureWorks",
+      "compositionRestorationDoesNotSerializeAnOldConsentGesture",
+      "dataEpochReplacementRetiresOldCloudCallbackEvenWhenConsentRemainsFalse"
+    ],
+    "ConsentSettingsCanonicalTransactionTest": [
+      "staleHeadMayOnlyRevokeLocalAiWithEveryOtherLatestFieldPreserved",
+      "sourceReplacementAfterAppendRollsBackTheSettingsHeadAndPayload",
+      "queuedGrantCannotCrossTheCanonicalHeadWhileWaitingForTheRepositoryMutex"
+    ],
+    "HealthAutoConsentGestureJourneyTest": [
+      "changingTheSourceOwnerWithTheSameGenerationDoesNotLetAnOldSwitchEnableIt",
+      "pauseWithoutStopCannotMutateTheDraftOrReenableAutoSyncThroughAnOldSwitch",
+      "configurationQueuedBehindEditsCannotReenableARetiredGeneration"
+    ]
+  },
+  "sdkTestsRun": 0,
+  "patchesAppliedByAgent": false,
+  "legacyTestUntouched": "SettingsPreferenceSnapshotContinuityTest",
+  "noChanges": [
+    "schema",
+    "crypto",
+    "keys",
+    "permissions",
+    "budget ceilings",
+    "pinned UI",
+    "acquired backend cancellation chain",
+    "frozen Body/C14/SDK gate lots"
+  ]
+}

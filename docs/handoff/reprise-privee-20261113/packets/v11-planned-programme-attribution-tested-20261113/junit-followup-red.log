@@ -1,0 +1,14 @@
+JUnit version 4.13.2
+.E......
+Time: 6.715
+There was 1 failure:
+1) anotherProgrammesUpcomingRecipeIsNotAResponseToThisProgrammesMissedIntention(com.programmesport.PlannedSessionProgrammeAttributionTest)
+java.lang.AssertionError: Another known owner cannot consume the missing programme's next review
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at org.junit.Assert.assertNotNull(Assert.java:713)
+	at com.programmesport.PlannedSessionProgrammeAttributionTest.anotherProgrammesUpcomingRecipeIsNotAResponseToThisProgrammesMissedIntention(PlannedSessionProgrammeAttributionTest.kt:148)
+
+FAILURES!!!
+Tests run: 7,  Failures: 1
+

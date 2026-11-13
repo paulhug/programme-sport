@@ -1,0 +1,307 @@
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorMap2027.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorMap2027.kt
+@@ -426,12 +426,11 @@
+ 
+ /**
+  * Les crédits de la carte (IGN, OpenStreetMap…), lisibles sur tout fond et jamais couverts. Mention légale, pas un
+- * contenu à lire : leur texte suit l'agrandissement jusqu'à 130 % seulement, comme les crédits des applications de carte.
++ * contenu à lire : leur texte suit l'agrandissement réel, avec repli vertical quand la largeur manque.
+  */
+ @Composable
+ internal fun OutdoorAttribution2027(textFr: String) {
+-    val d = LocalDensity.current
+-    CompositionLocalProvider(LocalDensity provides androidx.compose.ui.unit.Density(d.density, minOf(d.fontScale, 1.3f))) { AttributionText(textFr,d) }
++    AttributionText(textFr,LocalDensity.current)
+ }
+ 
+ @Composable
+@@ -447,13 +446,27 @@
+     }
+     var creditsOpen by remember {mutableStateOf(false)}
+     val uri=LocalUriHandler.current
+-    Row(Modifier.clip(RoundedCornerShape(6.dp)).background(background).testTag("outdoor-attribution"),
+-        verticalAlignment=Alignment.CenterVertically) {
+-        Text(compact,Modifier.weight(1f,fill=false).padding(horizontal=6.dp,vertical=2.dp).testTag("outdoor-attribution-label"),
+-            style=MaterialTheme.typography.labelSmall,color=foreground,maxLines=1,softWrap=false)
+-        TextButton({creditsOpen=true},Modifier.sizeIn(minWidth=48.dp,minHeight=48.dp)
++    val style=MaterialTheme.typography.labelSmall
++    val measurer=androidx.compose.ui.text.rememberTextMeasurer()
++    val measured=measurer.measure(compact,style=style,softWrap=false,maxLines=1)
++    val rowWidth=with(LocalDensity.current) {measured.size.width.toDp()}+12.dp+48.dp
++    @Composable fun CreditLabel(modifier:Modifier=Modifier) {
++        Text(compact,modifier.padding(horizontal=6.dp,vertical=2.dp).testTag("outdoor-attribution-label"),
++            style=style,color=foreground)
++    }
++    @Composable fun Info(modifier:Modifier=Modifier) {
++        TextButton({creditsOpen=true},modifier.sizeIn(minWidth=48.dp,minHeight=48.dp)
+             .semantics {contentDescription="Afficher les crédits de la carte"}.testTag("outdoor-attribution-info"),
+             contentPadding=PaddingValues(0.dp)) {Text("ⓘ",color=foreground)}
++    }
++    BoxWithConstraints(Modifier.clip(RoundedCornerShape(6.dp)).background(background).testTag("outdoor-attribution")) {
++        if(maxWidth<rowWidth) Column {
++            CreditLabel(Modifier.fillMaxWidth())
++            Info(Modifier.align(Alignment.End))
++        } else Row(verticalAlignment=Alignment.CenterVertically) {
++            CreditLabel(Modifier.weight(1f,fill=false))
++            Info()
++        }
+     }
+     if(creditsOpen) CompositionLocalProvider(LocalDensity provides fullDensity) {
+         AlertDialog(onDismissRequest={creditsOpen=false},title={Text("À propos de la carte")},
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/NativeMap.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/NativeMap.kt
+@@ -1047,7 +1047,20 @@
+                         )
+                     }
+                     if(local) {
+-                        drawOfflineFeatures(offlineView?.features.orEmpty(),::position,density,zoom,canvasLabelFonts)
++                        // Match the marker circles drawn below in this exact Canvas projection.
++                        // Accuracy disks are uncertainty, not a reason to remove an entire area's names.
++                        val labelMarkers=buildList<androidx.compose.ui.geometry.Rect> {
++                            fun marker(point:GeoPoint?,radius:Float) {
++                                point?.takeIf {it.valid()}?.let {p ->
++                                    val at=position(p);val r=(radius+3)*density
++                                    add(androidx.compose.ui.geometry.Rect(at.x-r,at.y-r,at.x+r,at.y+r))
++                                }
++                            }
++                            marker(liveFix?.point,11f);marker(searchPlacePoint,10f)
++                            marker(origin,10f);marker(venue,10f);marker(tappedPoint ?: inspectedPoint,15f)
++                            (if(onMoveWaypoint!=null)editableWaypoints else route?.waypoints.orEmpty()).forEach {marker(it.point,5f)}
++                        }
++                        drawOfflineFeatures(offlineView?.features.orEmpty(),::position,density,zoom,canvasLabelFonts,labelMarkers)
+                         offlineManifest?.let(OfflineMapGeometry::coverage)?.forEach { b->
+                             val path=Path().apply {
+                                 listOf(GeoPoint(b.south,b.west),GeoPoint(b.north,b.west),GeoPoint(b.north,b.east),GeoPoint(b.south,b.east)).forEachIndexed { i,p->
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/OfflineMapDrawing.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/OfflineMapDrawing.kt
+@@ -6,7 +6,7 @@
+ import com.programmesport.*
+ 
+ /** Source geometry is only drawn, never reconnected into a navigation graph. */
+-internal fun DrawScope.drawOfflineFeatures(features:List<OfflineMapFeature>,position:(GeoPoint)->Offset,density:Float,zoom:Double,fonts:NotoMapTypefaces.Faces?) {
++internal fun DrawScope.drawOfflineFeatures(features:List<OfflineMapFeature>,position:(GeoPoint)->Offset,density:Float,zoom:Double,fonts:NotoMapTypefaces.Faces?,labelMarkers:List<androidx.compose.ui.geometry.Rect> = emptyList()) {
+     val order=listOf(OfflineMapLayer.VEGETATION,OfflineMapLayer.WATER,OfflineMapLayer.BUILDINGS,OfflineMapLayer.CONTOURS,
+         OfflineMapLayer.STREAMS,OfflineMapLayer.ROADS)+offlinePoiLayers.toList()
+     var labels=0
+@@ -53,7 +53,15 @@
+             halo.typeface=text.typeface
+             val at=position(if(f.geometry.contains("Point"))f.paths.first().first() else GeoPoint((f.bounds.south+f.bounds.north)/2,(f.bounds.west+f.bounds.east)/2))
+             if(at.x in 0f..size.width && at.y in 0f..size.height) {
+-                labels++;drawContext.canvas.nativeCanvas.apply {this.drawText(label.take(48),at.x+5*density,at.y-5*density,halo);this.drawText(label.take(48),at.x+5*density,at.y-5*density,text)}
++                val shown=label.take(48)
++                val actual=android.graphics.Rect()
++                text.getTextBounds(shown,0,shown.length,actual)
++                val ink=androidx.compose.ui.geometry.Rect(actual.left.toFloat(),actual.top.toFloat(),
++                    actual.right.toFloat(),actual.bottom.toFloat()).inflate(halo.strokeWidth/2)
++                val baseline=mapLabelBaseline(Offset(at.x+5*density,at.y-5*density),ink,size,labelMarkers)
++                labels++;drawContext.canvas.nativeCanvas.apply {
++                    this.drawText(shown,baseline.x,baseline.y,halo);this.drawText(shown,baseline.x,baseline.y,text)
++                }
+             }
+         }
+     }
+--- /dev/null
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/MapLabelPlacement.kt
+@@ -0,0 +1,34 @@
++package com.programmesport.adaptive
++
++import androidx.compose.ui.geometry.Offset
++import androidx.compose.ui.geometry.Rect
++import androidx.compose.ui.geometry.Size
++
++/** Canvas presentation only: keep the same name/font, move its actual glyph rectangle around drawn markers. */
++internal fun mapLabelBaseline(preferred:Offset,glyphs:Rect,viewport:Size,markers:List<Rect>):Offset {
++    val obstacles=markers.distinct()
++    fun bounded(at:Offset)=Offset(
++        at.x.coerceIn(-glyphs.left,maxOf(-glyphs.left,viewport.width-glyphs.right)),
++        at.y.coerceIn(-glyphs.top,maxOf(-glyphs.top,viewport.height-glyphs.bottom)))
++    fun overlap(at:Offset):Float {
++        val rect=glyphs.translate(at)
++        return obstacles.sumOf {marker ->
++            val width=maxOf(0f,minOf(rect.right,marker.right)-maxOf(rect.left,marker.left))
++            val height=maxOf(0f,minOf(rect.bottom,marker.bottom)-maxOf(rect.top,marker.top))
++            (width*height).toDouble()
++        }.toFloat()
++    }
++    val first=bounded(preferred)
++    if(overlap(first)==0f)return first
++    val choices=mutableListOf(first)
++    val blocked=glyphs.translate(first)
++    obstacles.filter {it.overlaps(blocked)}.forEach {marker ->
++        val xs=listOf(first.x,marker.left-glyphs.right,marker.right-glyphs.left)
++        val ys=listOf(first.y,marker.top-glyphs.bottom,marker.bottom-glyphs.top)
++        xs.forEach {x -> ys.forEach {y -> choices+=bounded(Offset(x,y))}}
++    }
++    // If a cramped viewport has no clear placement, keep the name at the least-overlapping
++    // position. Never hide it, shrink it, change its feature coordinate or invent an address.
++    return choices.distinct().map {at -> Triple(overlap(at),(at-first).getDistanceSquared(),at)}
++        .minWith(compareBy<Triple<Float,Float,Offset>> {it.first}.thenBy {it.second}).third
++}
+--- a/engine-core/src/main/kotlin/com/programmesport/map/VectorBasemapStyle.kt
++++ b/engine-core/src/main/kotlin/com/programmesport/map/VectorBasemapStyle.kt
+@@ -142,6 +142,13 @@
+             filter, minzoom, buildJsonObject {
+                 put("text-field", field); put("text-font", strings(font)); put("text-size", if (line) 11 else 13)
+                 put("text-max-width", 9); put("text-padding", 3); put("text-allow-overlap", false)
+-                if (line) put("symbol-placement", "line")
++                if (line) put("symbol-placement", "line") else {
++                    // Let the SDK move the same real name around the reserved marker/route,
++                    // instead of offering only a central label that must be rejected on collision.
++                    put("text-variable-anchor", strings("top", "bottom", "left", "right",
++                        "top-left", "top-right", "bottom-left", "bottom-right"))
++                    put("text-radial-offset", .8)
++                    put("text-justify", "auto")
++                }
+             })
+ }
+--- /dev/null
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/MapCreditsWidthJourneyTest.kt
+@@ -0,0 +1,57 @@
++package com.programmesport.adaptive
++
++import androidx.compose.foundation.layout.Box
++import androidx.compose.foundation.layout.width
++import androidx.compose.material3.MaterialTheme
++import androidx.compose.runtime.*
++import androidx.compose.ui.Modifier
++import androidx.compose.ui.platform.LocalDensity
++import androidx.compose.ui.semantics.SemanticsActions
++import androidx.compose.ui.test.*
++import androidx.compose.ui.test.junit4.createComposeRule
++import androidx.compose.ui.text.TextLayoutResult
++import androidx.compose.ui.unit.Density
++import androidx.compose.ui.unit.dp
++import com.programmesport.map.VectorBasemapSource
++import org.junit.Assert.*
++import org.junit.Rule
++import org.junit.Test
++import org.junit.runner.RunWith
++import org.robolectric.RobolectricTestRunner
++import org.robolectric.annotation.Config
++
++/** Real text measurement, not a map/GPU pixel verdict. */
++@RunWith(RobolectricTestRunner::class)
++@Config(sdk=[34],qualifiers="fr-rFR-w411dp-h891dp",application=TestSportApplication::class)
++class MapCreditsWidthJourneyTest {
++    @get:Rule val compose=createComposeRule()
++    @Test fun fullFontScaleAndNarrowWidthsKeepAllGlyphsAndTheRealCreditAction() {
++        var width by mutableIntStateOf(120)
++        var scale by mutableFloatStateOf(1f)
++        val credit="© IGN · Géoplateforme · "+VectorBasemapSource.ATTRIBUTION
++        compose.setContent {
++            val d=LocalDensity.current
++            CompositionLocalProvider(LocalDensity provides Density(d.density,scale)) {
++                MaterialTheme {Box(Modifier.width(width.dp)) {OutdoorAttribution2027(credit)}}
++            }
++        }
++        for(w in listOf(120,160,360))for(font in listOf(1f,2f,3f)) {
++            compose.runOnIdle {width=w;scale=font}
++            val label=compose.onNodeWithTag("outdoor-attribution-label",useUnmergedTree=true).assertTextEquals("© IGN · © OSM")
++            val layouts=mutableListOf<TextLayoutResult>()
++            label.performSemanticsAction(SemanticsActions.GetTextLayoutResult){it(layouts)}
++            val layout=layouts.single()
++            assertEquals(font,layout.layoutInput.density.fontScale,0.0f)
++            assertFalse("No clipped credits at width=$w scale=$font",layout.hasVisualOverflow)
++            val parent=compose.onNodeWithTag("outdoor-attribution").fetchSemanticsNode().boundsInRoot
++            val info=compose.onNodeWithTag("outdoor-attribution-info").assertIsDisplayed().fetchSemanticsNode().boundsInRoot
++            assertTrue(parent.contains(info.topLeft));assertTrue(info.right<=parent.right+1)
++            assertFalse(info.overlaps(label.fetchSemanticsNode().boundsInRoot))
++            compose.onNodeWithTag("outdoor-attribution-info").performClick()
++            compose.onNode(hasText(credit) and hasAnyAncestor(isDialog())).assertExists()
++            compose.onNodeWithText("OpenStreetMap ↗").assertExists()
++            compose.onNodeWithText("IGN · Géoplateforme ↗").assertExists()
++            compose.onNodeWithText("Fermer").performClick()
++        }
++    }
++}
+--- /dev/null
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/MapPointLabelAnchorsTest.kt
+@@ -0,0 +1,47 @@
++package com.programmesport.adaptive
++
++import com.programmesport.Codec
++import com.programmesport.map.VectorBasemapStyle
++import kotlinx.serialization.json.*
++import org.junit.Assert.*
++import org.junit.Test
++
++/** Style contract only. Native placement/extrusion pixels still require the admitted AVD recipe. */
++class MapPointLabelAnchorsTest {
++    @Test fun actualOsmAndPhotoPointNamesCanTryOtherAnchorsWithoutChangingFontSourceOrLineLabels() {
++        for(dark in listOf(false,true))for(layer in listOf(MapLayer.OSM,MapLayer.PHOTO)) {
++            val doc=Codec.json.parseToJsonElement(routeMapStyle(listOf(layer),null,emptyList(),null,null,
++                emptyList(),null,false,dark=dark)).jsonObject
++            val layers=doc.getValue("layers").jsonArray.map {it.jsonObject}.associateBy {it.getValue("id").jsonPrimitive.content}
++            for(id in listOf("place","peak","water","outdoor")) {
++                val point=layers.getValue("basemap-$id-labels")
++                val layout=point.getValue("layout").jsonObject
++                assertEquals(8,layout.getValue("text-variable-anchor").jsonArray.distinct().size)
++                assertEquals("auto",layout.getValue("text-justify").jsonPrimitive.content)
++                assertEquals(.8,layout.getValue("text-radial-offset").jsonPrimitive.double,0.0)
++                assertFalse(layout.getValue("text-allow-overlap").jsonPrimitive.boolean)
++                assertTrue(layout.getValue("text-field").toString().contains("name"))
++                assertTrue(layout.getValue("text-font").jsonArray.single().jsonPrimitive.content.contains("Noto"))
++            }
++            for(id in listOf("river","path","road")) {
++                val layout=layers.getValue("basemap-$id-labels").getValue("layout").jsonObject
++                assertEquals("line",layout.getValue("symbol-placement").jsonPrimitive.content)
++                assertFalse(layout.containsKey("text-variable-anchor"))
++            }
++            assertTrue(layers.containsKey("position-label-clearance"))
++        }
++    }
++    @Test fun footwayThinPaleTreatmentAndAllRealSourceLayersStayIntact() {
++        for(dark in listOf(false,true)) {
++            val fragments=VectorBasemapStyle.fragments(dark)
++            val layers=fragments.layers.map {it.jsonObject}
++            val foot=layers.single {it.getValue("id").jsonPrimitive.content=="basemap-footways"}
++            val paint=foot.getValue("paint").jsonObject
++            assertEquals(.5,paint.getValue("line-opacity").jsonPrimitive.double,0.0)
++            val widths=paint.getValue("line-width").jsonArray
++            assertEquals(listOf(.09,.6,1.0),(4 until widths.size step 2).map {widths[it].jsonPrimitive.double})
++            assertTrue(layers.indexOf(foot)<layers.indexOfFirst {it.getValue("id").jsonPrimitive.content=="basemap-secondary-roads"})
++            assertEquals("transportation",foot.getValue("source-layer").jsonPrimitive.content)
++        }
++    }
++}
+--- /dev/null
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/OfflineMapLabelPlacementTest.kt
+@@ -0,0 +1,38 @@
++package com.programmesport.adaptive
++
++import androidx.compose.ui.geometry.Offset
++import androidx.compose.ui.geometry.Rect
++import androidx.compose.ui.geometry.Size
++import org.junit.Assert.*
++import org.junit.Test
++
++/** Actual glyph/marker rectangles as consumed by Canvas; authored only, no rendering claim. */
++class OfflineMapLabelPlacementTest {
++    private val glyphs=Rect(0f,-13f,92f,3f)
++    private val viewport=Size(300f,200f)
++    @Test fun anUnobstructedNameKeepsItsExactExistingBaseline() {
++        val baseline=Offset(105f,95f)
++        assertEquals(baseline,mapLabelBaseline(baseline,glyphs,viewport,listOf(Rect(0f,0f,10f,10f))))
++    }
++    @Test fun realGpsAndSearchMarkerBoundsMoveTheSameNameWithoutChangingItsSize() {
++        val marker=Rect(86f,86f,114f,114f)
++        val moved=mapLabelBaseline(Offset(105f,95f),glyphs,viewport,listOf(marker))
++        assertFalse(glyphs.translate(moved).overlaps(marker))
++        assertEquals(92f,glyphs.translate(moved).width,0f)
++        assertTrue(glyphs.translate(moved).left>=0f)
++        assertTrue(glyphs.translate(moved).right<=viewport.width)
++    }
++    @Test fun edgeMarkerStillKeepsAllGlyphsInTheViewport() {
++        val marker=Rect(280f,80f,308f,108f)
++        val moved=mapLabelBaseline(Offset(299f,90f),glyphs,viewport,listOf(marker))
++        val rect=glyphs.translate(moved)
++        assertTrue(rect.left>=0f && rect.right<=viewport.width)
++        assertTrue(rect.top>=0f && rect.bottom<=viewport.height)
++        assertFalse(rect.overlaps(marker))
++    }
++    @Test fun aCompletelyOccupiedViewportReturnsANamePlacementInsteadOfDroppingTheName() {
++        val at=mapLabelBaseline(Offset(105f,95f),glyphs,viewport,listOf(Rect(0f,0f,300f,200f)))
++        assertTrue(at.x.isFinite() && at.y.isFinite())
++        assertEquals(glyphs.size,glyphs.translate(at).size)
++    }
++}

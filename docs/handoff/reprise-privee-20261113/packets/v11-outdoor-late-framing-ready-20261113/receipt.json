@@ -1,0 +1,35 @@
+{
+  "cause": "NativeRouteMap measured geometry effect unconditionally rearmed pendingFit when historical geometry arrived after an explicit selected-place recenter; source remained consulted intentionally. Identical original effect in G2 and working base.",
+  "fix": "Source-scoped VM RAM authority retires historical automatic framing after explicit place/search/manual/GPS viewport. Preserved across map host recreation. Explicit consult, including same recording ID, rearms via revision; new source is admissible. Geometry unchanged.",
+  "files": [
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/NativeMap.kt",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/RoutePlanner.kt",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/RoutePlannerMapState.kt",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorMeasuredFraming.kt",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorLateMeasuredFramingJourneyTest.kt",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorMeasuredFramingTest.kt"
+  ],
+  "tests": {
+    "written": 7,
+    "executed": false,
+    "reason": "app-ui SDK qualification CI only; no local app compilation or test.",
+    "journeys": [
+      "selected place then late historic geometry",
+      "map remount then historic geometry",
+      "place chosen before map readiness then late historic geometry",
+      "explicit same-ID consultation rearms unchanged geometry"
+    ],
+    "contracts": [
+      "retire source A while new source B admissible",
+      "gesture/GPS retirement stable across repeated geometry publication",
+      "private RAM reset clears former authority"
+    ]
+  },
+  "untouched": [
+    "GPX H picker/export blocks",
+    "MapLibreRouteRenderer.kt and CW081 styles/credits",
+    "MainActivity/AppModel/Service/RecordingRuntime",
+    "all geometry/distance/GPS/source payloads"
+  ],
+  "gpuEvidence": false
+}

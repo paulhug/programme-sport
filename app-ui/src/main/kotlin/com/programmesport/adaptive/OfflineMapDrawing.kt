@@ -6,7 +6,7 @@ import androidx.compose.ui.graphics.drawscope.*
 import com.programmesport.*
 
 /** Source geometry is only drawn, never reconnected into a navigation graph. */
-internal fun DrawScope.drawOfflineFeatures(features:List<OfflineMapFeature>,position:(GeoPoint)->Offset,density:Float,zoom:Double,fonts:NotoMapTypefaces.Faces?) {
+internal fun DrawScope.drawOfflineFeatures(features:List<OfflineMapFeature>,position:(GeoPoint)->Offset,density:Float,zoom:Double,fonts:NotoMapTypefaces.Faces?,labelMarkers:List<androidx.compose.ui.geometry.Rect> = emptyList()) {
     val order=listOf(OfflineMapLayer.VEGETATION,OfflineMapLayer.WATER,OfflineMapLayer.BUILDINGS,OfflineMapLayer.CONTOURS,
         OfflineMapLayer.STREAMS,OfflineMapLayer.ROADS)+offlinePoiLayers.toList()
     var labels=0
@@ -53,7 +53,15 @@ internal fun DrawScope.drawOfflineFeatures(features:List<OfflineMapFeature>,posi
             halo.typeface=text.typeface
             val at=position(if(f.geometry.contains("Point"))f.paths.first().first() else GeoPoint((f.bounds.south+f.bounds.north)/2,(f.bounds.west+f.bounds.east)/2))
             if(at.x in 0f..size.width && at.y in 0f..size.height) {
-                labels++;drawContext.canvas.nativeCanvas.apply {this.drawText(label.take(48),at.x+5*density,at.y-5*density,halo);this.drawText(label.take(48),at.x+5*density,at.y-5*density,text)}
+                val shown=label.take(48)
+                val actual=android.graphics.Rect()
+                text.getTextBounds(shown,0,shown.length,actual)
+                val ink=androidx.compose.ui.geometry.Rect(actual.left.toFloat(),actual.top.toFloat(),
+                    actual.right.toFloat(),actual.bottom.toFloat()).inflate(halo.strokeWidth/2)
+                val baseline=mapLabelBaseline(Offset(at.x+5*density,at.y-5*density),ink,size,labelMarkers)
+                labels++;drawContext.canvas.nativeCanvas.apply {
+                    this.drawText(shown,baseline.x,baseline.y,halo);this.drawText(shown,baseline.x,baseline.y,text)
+                }
             }
         }
     }

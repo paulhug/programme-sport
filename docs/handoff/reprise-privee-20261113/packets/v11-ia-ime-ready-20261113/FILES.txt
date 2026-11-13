@@ -1,0 +1,5 @@
+app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantScreen.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantInputOwnership.kt
+app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantInputOwnershipTest.kt
+app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantImeOwnershipJourneyTest.kt
+app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantSendAdmissionJourneyTest.kt

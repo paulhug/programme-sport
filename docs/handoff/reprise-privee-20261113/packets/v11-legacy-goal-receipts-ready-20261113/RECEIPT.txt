@@ -1,0 +1,28 @@
+Legacy goal form acknowledgements — 2026-11-13
+6 production sources + 3 new test files. 13 methods written NOT EXECUTED.
+No Main/AppModel/Repository/VolatileUiStateHost direct modification. Two Root integration patches included.
+Requires prior M2 base and its one estimated/admission additive (already delivered independently).
+
+GoalEditorSubmission keeps exact RAW Goal/parent/value and a one-use submission ticket only in private RAM.
+Late old errors/success cannot settle a retry. Pending or acknowledged submission cannot be resubmitted or reloaded.
+The real VM callback settles that ticket; one current host dismisses after acceptance. No ID-based guessed success.
+Accepted receipt survives PAUSED/onSaveInstanceState and closes only a RESUMED current host, avoiding old-Activity clear.
+Private memory identity+revision guard rejects queued gestures/closure effects after dataEpoch invalidation.
+Local key(privateState, revision) also forces a clean source/draft when a removed holder is replaced by a new revision0.
+Existing fields remain mounted under the processing modal; failure keeps all inputs and source/parent CAS.
+Old GoalFormWithInheritedContext API remains for compatibility; new GoalFormWithReceipt is used by actual migrated flows.
+Coach strength/general creation and existing edit, Running standard/custom creation and edit, Programs aim forms migrated.
+Running creation now uses a bool independent from editing ID: an imported Goal.id=new is an actual editable entity.
+No data format/schema/permission/pinned file/engine change. Existing tests and assertions unchanged.
+
+Root Main patch: generic Goal + exercise-goal modal use current receipt. Deadline P4 calls accepted ONLY onPrepared;
+normal save ONLY onSaved. Atelier refresh is a current-host onAccepted effect, never run on cancellation/error.
+Root optional global VolatileUiStateHost patch: key(memory,owner) instead of key(owner), same old/new revision0 collision.
+My GoalEditorContinuityHost already protects itself locally, so its tests do not require that global helper patch.
+
+Tests written NOT RUN: model4 SDK34; Compose5 SDK34/36 (current close after rotation, failure/retry stalecallbacks,
+Activity SavedState contains opaque IDs only, same-ID data replacement clears old inputs, paused ack waits for resumed host);
+Main4 SDK34: real Room transaction held in isolated fixture DB -> save -> Activity recreate -> release -> single commit
+for general creation, custom7.5km running creation, imported Running Goal.id=new edit with exact parent; busy refusal
++rotation keeps draft and does not queue a write before explicit retry. Main fixtures click actual creation-welcome-later
+when present, no preference bypass. No Android/Gradle/Git/CI command run or passed-test/process-death claim.

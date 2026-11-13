@@ -1,0 +1,50 @@
+Undo source READY — 2026-11-13
+6 exact Kotlin files + 3 Root-only central patches. 12 SDK tests WRITTEN, NOT
+compiled/executed. No Git/Gradle/JVM/Android/CI execution by agent.
+Lexical imports OK 1608 files / 1338 symbols; delimiter balance six files only.
+
+Cause: JournalUndo was tied only to deadline and expected head IDs. A genuine
+replacement can restore those exact IDs within 8 seconds, making old Undo admissible.
+Main gesture authority also watched AppLock/lifecycle but not dataEpoch. VM undo
+success/error publication used a captured Boolean card after awaiting the repository,
+so an old completion could clear/annotate a newer presentation.
+
+Fix: RAM JournalUndoSource leases bound at ALL 8 repository receipt issuers (factory),
+with source identity, epoch and one-use flag. Reuse existing shared per-DB/file
+AssistantCommitBoundary: invalidating(null) retires Undo only AFTER a successful
+purge/replacement. Undo TX holds the SAME boundary mutex, so reset/restore cannot
+interleave with canonical publication. Rollback leaves receipt valid; successful Undo
+consumes it. Deadline remains original 8000ms, expected-head guards remain.
+
+Audited invalidating(null) sites: deleteCategory, restoreWithCompletion,
+restoreAutomaticJournalBackup, reset. Ordinary deleteConversation(conversation)
+remains scoped: no Undo-source invalidation. No restore/reset/backup implementation
+was edited or patched. No schema/format/key/encryption/permission changes.
+
+Root MUST review/apply patches:
+- v11-undo-source-localstore.patch: source on volatile JournalUndo; 8 issuers through
+  issuedUndo; source-aware secondsLeft; canonical guarded/consumed Undo transaction.
+- v11-undo-source-main.patch: sourceGeneration={vm.dataEpoch.value} on authority.
+- v11-undo-source-appmodel.patch: ignore retired late offered receipts; exact epoch/
+  ActionReceipt checks before/after await; fence stale exceptions before generic run
+  handler; do not clear or annotate newer UI. Cancellation still propagates. Accepted
+  transaction may finish after ordinary hiding; no post-pause authorization invented.
+No central LocalStore/AppModel/Main edits by this agent.
+
+JournalGestureAuthority keeps explicit legacy 2-argument constructor (including
+trailing-lambda compatibility), adds 3-argument constructor with exact source Long.
+No combined hash/collision. Existing lifecycle AtomicLong/publication fencing kept.
+
+New SDK suites:
+- JournalUndoSourceRoomTest: 8. Actual synthetic backups/restores in ephemeral Room,
+  exact restored entries/IDs; reset+restore+fresh Undo; foreign database; live alias;
+  ordinary conversation deletion positive; category purge; failed restore positive;
+  unchanged 8-second expiry. Existing RestoreBackupOwnerRule reused unchanged.
+- JournalUndoSourceMainJourneyTest: 2. Actual Main P4/snackbar callbacks, real category
+  purge/dataEpoch with unrelated goal heads unchanged; old callbacks refused; fresh
+  P4+Undo writes; rotation preserves VM but old snackbar cannot restore deleted program.
+- JournalGestureSourceGenerationTest: 2. Epoch change without lock/lifecycle change,
+  source changing during capture.
+All source facts/labels/timestamps synthetic. Tests are written, NO SDK PASS claimed.
+Acquired JournalUndoTest / JournalGestureLockJourneyTest / AssistantUndoDockApplicationTest
+unchanged and should be grouped for future SDK qualification.

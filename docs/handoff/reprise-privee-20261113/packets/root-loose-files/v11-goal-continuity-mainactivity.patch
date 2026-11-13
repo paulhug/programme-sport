@@ -1,0 +1,27 @@
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt
+@@ -2344,18 +2344,18 @@
+                 vm.save("observation", o.id, Codec.json.encodeToString(o), o.at) { modal = null }
+             }
+         "exercise-goal" -> ExerciseGoalForm(null, vm.pack, state.equipment, { modal = null }) { selected ->
+-            vm.save("goal", selected.id, Codec.json.encodeToString(selected)) {
++            vm.saveGoal(null, selected) {
+                 modal = null
+                 if (ambitionOpen && ambitionController.presentation.value.understanding.confirmed) ambitionController.refresh()
+             }
+         }
+         "goal" ->
+-            GoalForm(goal, vm.pack, { modal = null }) { g ->
+-                val before = state.goals.firstOrNull { it.id == g.id }
+-                if(before?.deadline != null && g.deadline != null && g.deadline!! > before.deadline!! &&
+-                    g.copy(deadline=before.deadline,modified=before.modified) == before) {
++            GoalFormWithSource(goal, goal?.let { opened -> state.goals.singleOrNull { it.id == opened.id } },
++                vm.pack, { modal = null }) { expected, g ->
++                if(expected?.deadline != null && g.deadline != null && g.deadline!! > expected.deadline!! &&
++                    g.copy(deadline=expected.deadline,modified=expected.modified) == expected) {
+                     vm.prepareCapabilityAction(CapabilityRequest.ExtendGoalDeadline(g.id,g.deadline!!)); modal = null
+-                } else vm.save("goal", g.id, Codec.json.encodeToString(g)) { modal = null }
++                } else vm.saveGoal(expected, g) { modal = null }
+             }
+         "pain" ->
+             PainForm(pain, { modal = null; painSpotId = null; painZonePrefill = null },

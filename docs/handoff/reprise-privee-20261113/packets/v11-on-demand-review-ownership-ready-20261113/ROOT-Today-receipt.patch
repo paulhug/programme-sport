@@ -1,0 +1,25 @@
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/Today2027.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/Today2027.kt
+@@ -420,11 +420,21 @@
+             retention = vm.sessionSwitchRetention,
+             sourceEpoch = editorialEpoch,
+             onStart = { session, view, done ->
++                val openingRevision = vm.sessionSwitchRetention.revision
++                val openingEpoch = editorialEpoch
+                 vm.startOnDemand(
+                     session, vm.pack, onDemandFacts(state, declinedToday = false), view, view.consultation.proposal.request.bodyweightOnly,
+                     expectedDataEpoch = editorialEpoch,
+                     onError = { done(false, it) },
+-                    onSaved = { done(true, null); sessionChangeOpen = false; onSessionSwitchAction(com.programmesport.experience.training.OnDemandAction2027.RESUME_SESSION) },
++                    onSaved = {
++                        val followReceipt = sessionChangeOpen && vm.sessionSwitchRetention.revision == openingRevision &&
++                            vm.dataEpoch.value == openingEpoch
++                        done(true, null)
++                        if (followReceipt) {
++                            sessionChangeOpen = false
++                            onSessionSwitchAction(com.programmesport.experience.training.OnDemandAction2027.RESUME_SESSION)
++                        }
++                    },
+                 )
+             },
+         )

@@ -1,0 +1,4 @@
+ebc716f9b637010bff83f2a268a2c97998d84d1ed6c2a0935bdb225eac91125e  app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingPanel.kt
+accfbe2556f6593bbcedc1990adb502368c40c95c7284265ed47353564da1160  app-ui/src/main/kotlin/com/programmesport/adaptive/RoutePlanner.kt
+7d84152abc4d7a4c62b96846a8627fd20bb13290915129188a8a49d8caff7423  app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorTraceConsultation.kt
+68ff06dca1460a6e788f2ae7ba1293aadb02837798f36f3af6b7919e76fdb385  app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorTraceConsultationRaceTest.kt

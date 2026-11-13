@@ -1,0 +1,10 @@
+com.programmesport.programme.CompositeBenchmarkIdentityJourneyTest
+com.programmesport.programme.ProgramProgressTest
+com.programmesport.programme.ProgramReferencesTest
+com.programmesport.programme.ProgramProgressPerformanceJourneyTest
+com.programmesport.GoalFactSourceContinuityTest
+com.programmesport.GoalProgressRevisionContinuityTest
+com.programmesport.GoalAchievementJourneyTest
+com.programmesport.ExerciseProgressTest
+com.programmesport.RunningGoalsTest
+com.programmesport.FreeRunGoalProgressTest

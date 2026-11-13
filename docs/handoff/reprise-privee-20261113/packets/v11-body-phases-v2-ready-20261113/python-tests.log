@@ -1,0 +1,14 @@
+test_android_collector_phase_parity_host_binding_and_real_image_are_required (test_body_c14_phases.BodyPhaseContractTest.test_android_collector_phase_parity_host_binding_and_real_image_are_required) ... ok
+test_cli_refusal_never_echoes_private_message_path_or_payload (test_body_c14_phases.BodyPhaseContractTest.test_cli_refusal_never_echoes_private_message_path_or_payload) ... ok
+test_device_status_needs_one_successful_completion_even_after_complete_phase_json (test_body_c14_phases.BodyPhaseContractTest.test_device_status_needs_one_successful_completion_even_after_complete_phase_json) ... ok
+test_duplicate_json_field_is_refused (test_body_c14_phases.BodyPhaseContractTest.test_duplicate_json_field_is_refused) ... ok
+test_each_required_causal_order_is_checked_without_ordering_upper_bound_against_first_draw (test_body_c14_phases.BodyPhaseContractTest.test_each_required_causal_order_is_checked_without_ordering_upper_bound_against_first_draw) ... ok
+test_exact_complete_receipt_and_nonmutating_command (test_body_c14_phases.BodyPhaseContractTest.test_exact_complete_receipt_and_nonmutating_command) ... ok
+test_extra_text_partial_duplicate_source_or_bad_duration_refused (test_body_c14_phases.BodyPhaseContractTest.test_extra_text_partial_duplicate_source_or_bad_duration_refused) ... ok
+test_old_direct_warm_bench_is_not_a_comparable_v2_host_measurement (test_body_c14_phases.BodyPhaseContractTest.test_old_direct_warm_bench_is_not_a_comparable_v2_host_measurement) ... ok
+test_unstamped_source_refused_before_printing_command (test_body_c14_phases.BodyPhaseContractTest.test_unstamped_source_refused_before_printing_command) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.003s
+
+OK

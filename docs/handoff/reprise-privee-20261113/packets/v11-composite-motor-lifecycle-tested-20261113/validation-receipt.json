@@ -1,0 +1,105 @@
+{
+  "status": "PASS",
+  "scope": "Pure JVM overlay compilation and 23 targeted engine test classes; no Gradle, Android, SDK or Git",
+  "ownedPublishFiles": {
+    "engine-core/src/main/kotlin/com/programmesport/SportPlanner.kt": "15538e67a1274ba24f84a227a9458db551f5ec4545a1ab1a7209eea6097d1e2f",
+    "engine-core/src/test/kotlin/com/programmesport/CompositeMotorLifecycleIntegrationTest.kt": "fd51f448add4bd425a11cd8fe496eae3a28bff22f357f43d309644902247757d"
+  },
+  "baselineMain": {
+    "directory": "/tmp/v11-ui-g-pure-validation-20261113",
+    "compiledMainModules": [
+      "domain-model",
+      "content",
+      "engine-core"
+    ],
+    "compiledBy": "Root; immutable G81 exit0 provided before this task",
+    "sourceSelection": "/tmp/v11-ui-integration-20261113-g/source-selection.json",
+    "dependenciesSha256": "8c2b739a23a4d9e51ef26acdedbb5c9868e3250bf9ec1a88d5940f9fa27d13e3"
+  },
+  "compiledMainModulesThisRun": [
+    "engine-core (four source overlays against immutable G81)"
+  ],
+  "compiledOverlaySources": {
+    "engine-core/src/main/kotlin/com/programmesport/SportPlanner.kt": "15538e67a1274ba24f84a227a9458db551f5ec4545a1ab1a7209eea6097d1e2f",
+    "engine-core/src/main/kotlin/com/programmesport/ExplicitNumericCorrections.kt": "2e4be605c295fa5bf9abe2bdeae03c2f07282fe6a2ac7c73a5d3f6fb5eb75db1",
+    "engine-core/src/main/kotlin/com/programmesport/chemin/AmbitionMagnitudes.kt": "0bf94a71cadb6dacd15a7bbf3395267d98a5ad5199721335782a940f5ddd868a",
+    "engine-core/src/main/kotlin/com/programmesport/programme/ProgramSheet.kt": "4b6100c0544b58ed782525ba345a0f25e1b266b19e25184724cf82cf4372ed62"
+  },
+  "compiledTestModules": [
+    "engine-core"
+  ],
+  "compiledTestSources": {
+    "engine-core/src/test/kotlin/com/programmesport/PrescriptionPlanningTest.kt": "73f7bbb920fc05033020fc01aa75381c45e3833696c00f5da8ce4b36e8d97567",
+    "engine-core/src/test/kotlin/com/programmesport/CalibrationPlanningTest.kt": "abc77eb2e936a3233809747947701209a5c150adcc0eac05722171d3bc6de6af",
+    "engine-core/src/test/kotlin/com/programmesport/WeeklyBudgetPlannerAdapter.kt": "04c4f7a4c933b4d923ffdd8fdbf97a7b31a19b7e4936e4676012509074e4d91d",
+    "engine-core/src/test/kotlin/com/programmesport/ProgramAdaptationJourneyTest.kt": "88282eb2998f25008ac247df96d7c1134e57bde67dfabe08b6fa6a89fb9ff8d3",
+    "engine-core/src/test/kotlin/com/programmesport/PlannedSessionFollowUpTest.kt": "0230e86f09de44aab7881520e6e4eb7de5f2ca29f5960a2632b4abfeef532f08",
+    "engine-core/src/test/kotlin/com/programmesport/CompositeWeekPreparationJourneyTest.kt": "bcc3c4fedb1c69c42d7b3768f109c467019816f575772527ce054abb56ce9e2c",
+    "engine-core/src/test/kotlin/com/programmesport/SportPlannerWeeklyBudgetsTest.kt": "7b4552ebfb628ee36a0154f6aa18d769c27f441ea6d220ef79d0c31bf7797e46",
+    "engine-core/src/test/kotlin/com/programmesport/SportPlannerTest.kt": "99f8b22f69985ed503ff5f3dd1dcd7f43601363a657a8322eaaf84b338816c80",
+    "engine-core/src/test/kotlin/com/programmesport/SportPlannerRestDecisionTest.kt": "4ef6b5e998e777bff78cf1a17f17fed224878ba71e320a3c2ad6eae28fcefe32",
+    "engine-core/src/test/kotlin/com/programmesport/SportPlannerPreferredDaysTest.kt": "ea30fd9e4d3924230fdeb1b4dadee8aeabcc894daa96b9289570cb29d9db3efe",
+    "engine-core/src/test/kotlin/com/programmesport/SportPlannerPreferredDaysEvidenceTest.kt": "c40bf42cc74583404d90020253696f79345eb67d6029586382aeeb1e73bd19e2",
+    "engine-core/src/test/kotlin/com/programmesport/SportPlannerP5CommitmentsTest.kt": "8d23084ce5755c7221f6fa4154285a25227404b51daaae572ba366e296e6b55e",
+    "engine-core/src/test/kotlin/com/programmesport/SportPlannerHorizonPastSlotsTest.kt": "4ff07293dca473f56e73bb999c1f0b120abd68b1b847bc20e81a460e3ce83472",
+    "engine-core/src/test/kotlin/com/programmesport/SportPlannerGoalAttributionTest.kt": "6ec8feb3fbfe239b500cd04bc4053efc583e5c1d890860104c4e2b3eb3eaa361",
+    "engine-core/src/test/kotlin/com/programmesport/SportPlannerDstTest.kt": "07ab16e8f8c20267a4c7b1bfa73661acc0bfe52e1486d3d5b2efa9bf48ab8335",
+    "engine-core/src/test/kotlin/com/programmesport/SportPlannerContradictoryExceptionsTest.kt": "b9f334c362bbd30b8e68c0bff9b0c838275f17f084cd6b3bb3570996a32d2b6b",
+    "engine-core/src/test/kotlin/com/programmesport/SportPlannerContradictionsStructureTest.kt": "03eba5d61bd0bdf6a5db7bfde67179bbe24d1711dbddda5da013725351512ad5",
+    "engine-core/src/test/kotlin/com/programmesport/SportPlannerCivilTimePolicyTest.kt": "2331629bff09ef10ca48b1a074d38d2867d52f339d12ff3070449d9435ab7ce7",
+    "engine-core/src/test/kotlin/com/programmesport/SportPlannerAndroidReceptionTest.kt": "b4069ea837844fd85af4c5f700c59a0b4a20a9dcc3b82b7a0549451c3ffbf8ee",
+    "engine-core/src/test/kotlin/com/programmesport/CompositeMotorLifecycleIntegrationTest.kt": "fd51f448add4bd425a11cd8fe496eae3a28bff22f357f43d309644902247757d",
+    "engine-core/src/test/kotlin/com/programmesport/programme/CompositeNumericRectificationJourneyTest.kt": "51ed2c77145f86c182553309c7005da484154156feb6daf280a72df166920878",
+    "engine-core/src/test/kotlin/com/programmesport/programme/CompositeFirstCalibrationVariantJourneyTest.kt": "f9dba42bedf4ca190de3dfcfbb7bd2f13407f1876e2665d7b211c269ed5893e6",
+    "engine-core/src/test/kotlin/com/programmesport/programme/CompositeBenchVariantAdoptionJourneyTest.kt": "49302ed38ba8c88d093194ca0c067790395ddb6b88406e746a1b2a3bea868295",
+    "engine-core/src/test/kotlin/com/programmesport/chemin/c5/CompositeProgramJourneyTest.kt": "13008405ae2927ba2e6fce3873c043f4aa4855372f9b0f60f2eb97a87ba6d156"
+  },
+  "jvm": {
+    "java": "/workspace/sport-toolchain/java21/bin/java",
+    "kotlin": "2.4.20",
+    "jvmTarget": 17,
+    "flags": [
+      "-nowarn"
+    ],
+    "Werror": false
+  },
+  "green": {
+    "tests": 192,
+    "classes": 23,
+    "failures": 0,
+    "seconds": 9.384,
+    "log": "junit-final.log"
+  },
+  "businessRedSameFinalTestSources": {
+    "tests": 3,
+    "failures": 1,
+    "seconds": 2.718,
+    "baselineSource": "/tmp/v11-ui-g-pure-validation-20261113/engine-core/src/main/kotlin/com/programmesport/SportPlanner.kt",
+    "baselineSourceSha256": "26d8ce5b063aacc2b3f8ef871b222034c315c3faf8ded55d2ca1de2d23093606",
+    "log": "junit-red-final.log",
+    "cause": "Re-review adds identical already planned composite recipe because Coach.serves does not cover metric=free composite goals"
+  },
+  "integrationResourceCorrection": {
+    "initialTests": 192,
+    "initialFailures": 1,
+    "cause": "Missing test resource /sportplanner-decisions-d22c283a.txt from classpath; no assertion changed",
+    "fixedResourceRoot": "/tmp/v11-ui-g-pure-validation-20261113/engine-core/src/test/resources"
+  },
+  "semantics": [
+    "No scheduling allocator, Coach.serves, formula, duration, threshold, storage or payload change",
+    "Exact prescription comparison normalizes only step IDs and their prerequisite/prepares references",
+    "Sport, calibration, every dose/load/side/rest/pace/instruction/presentation and prerequisite relationship stay exact",
+    "New composite guard only when canonical input contains exactly this one goal; legacy planner sources cannot identify their goal in multi-goal contexts",
+    "Explicit planned multiplicity remains untouched; external sources and different doses remain admissible; planned/partial never create achievement",
+    "Three new scenarios use actual adoption/held6, canonical inherited deadline, CalibrationPlanning, SessionReducer, WeekActions, ActivityRecorder/OutdoorJournal, SportJournalSnapshot/PathFacts and real correction/tombstone heads"
+  ],
+  "knownLimit": "With several canonical goals, sources lack a persisted goal ID; the new composite match is deliberately not applied. Existing Coach.serves behavior is retained.",
+  "excluded": [
+    "Full test suite",
+    "domain-model tests",
+    "content tests",
+    "SDK/app/data-local/connectors compilation",
+    "WorkingMain in-flight sources",
+    "AI attribution95 tests (not dependencies of this fixture)"
+  ]
+}

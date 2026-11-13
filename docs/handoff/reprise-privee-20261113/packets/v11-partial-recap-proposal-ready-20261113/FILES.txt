@@ -1,0 +1,5 @@
+app-ui/src/main/kotlin/com/programmesport/adaptive/NextSportSession2027.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/Training2027Host.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/TrainingPages2027.kt
+app-ui/src/test/kotlin/com/programmesport/adaptive/NextSportSessionRetiredControlsTest.kt
+app-ui/src/test/kotlin/com/programmesport/adaptive/PartialRecapProposalSourceJourneyTest.kt

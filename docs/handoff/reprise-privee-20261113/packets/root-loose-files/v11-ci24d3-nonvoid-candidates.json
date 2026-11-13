@@ -1,0 +1,662 @@
+[
+  {
+    "path": "app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NanoAvailabilityDeviceTest.kt",
+    "method": "reportActualAvailabilityWithoutDownloadingOrGenerating",
+    "line": 13,
+    "last": "Log.i(\"\"                , \"\"    {BuildConfig.SOURCE_REVISION}         {Build.MODEL}      {Build.VERSION.SDK_INT}                           {(System.nanoTime()-started)/1_000_000} )"
+  },
+  {
+    "path": "app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativeAppModelJournalRecoveryTest.kt",
+    "method": "syntheticPrivateJournalVmPreviewRestoreReopenReturnAndPurge",
+    "line": 51,
+    "last": "                  , true).put(\"\"                             , true)\n                .put(\"\"                            , true).put(\"\"                         , true)\n                .put(\"\"                                                       , true)\n                .put(\"\"                                         , true).put(\"\"                               , true)\n                .put(\"\"                                    , false)\n                .put(\"\"                      , true).put(\"\"                              , false)\n                .put(\"\"                     , false).toString())"
+  },
+  {
+    "path": "app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativeLargeSportBackupTest.kt",
+    "method": "authenticated416EventsOver50MiBRestoreThroughNativeCipher",
+    "line": 29,
+    "last": "execute()"
+  },
+  {
+    "path": "app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativeLargeSportBackupTest.kt",
+    "method": "authenticated416EventsSurviveActualHostProcessDeath",
+    "line": 30,
+    "last": "execute()"
+  },
+  {
+    "path": "app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativeOutdoorReliabilityTest.kt",
+    "method": "noStoreRasterActuallyChangesPixelsAfterConsentAndLifecycleRetry",
+    "line": 77,
+    "last": "File(app.filesDir, \"\"                                       ).writeText(proof.toString())"
+  },
+  {
+    "path": "app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativePlatformDurabilityTest.kt",
+    "method": "nativeRasterRequestsDoNotBlockCameraAndResumeAfterConsentCancellation",
+    "line": 125,
+    "last": "NativePlatformEvidence.phase(NativePlatformEvidence.Phase.RASTER_PIXELS_VISIBLE)"
+  },
+  {
+    "path": "app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativePlatformDurabilityTest.kt",
+    "method": "nativeCipherHealthSummaryPagesDenseYearsAndDrillsToOriginal",
+    "line": 419,
+    "last": "phases.finish()"
+  },
+  {
+    "path": "app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativePlatformDurabilityTest.kt",
+    "method": "realActivityRecreationKeepsCommittedDataAndViewModelDraftOutOfTheBundle",
+    "line": 657,
+    "last": "finally {freshDb.close()}"
+  },
+  {
+    "path": "app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativePlatformProcessCheckpointTest.kt",
+    "method": "realApplicationAfterHostForceStop",
+    "line": 18,
+    "last": "app.activeSession.runtime.detach(owner)"
+  },
+  {
+    "path": "app-ui/src/samsungAndroidTest/kotlin/com/programmesport/adaptive/NativeSamsungArchiveDurabilityTest.kt",
+    "method": "reviewedSamsungPagesAndReaderCursorsDurablyReopenWithGenuineSdkModels",
+    "line": 59,
+    "last": "se)\n                    .put(\"\"                                   , false).put(\"\"                              , false)\n                    .put(\"\"                              , false).put(\"\"                          , false)\n                val atomic = AtomicFile(receipt)\n                val stream = atomic.startWrite()\n                try { stream.write(evidence.toString().toByteArray(Charsets.UTF_8)); atomic.finishWrite(stream) }\n                catch (error: Throwable) { atomic.failWrite(stream); if (failure != null) failure.addSuppressed(error) else throw error }\n            }\n        }"
+  },
+  {
+    "path": "app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthConnectDensePaginationTest.kt",
+    "method": "year31FamiliesAndDenseCardioCommitAllPagesThenResumeWithoutDoubleAddition",
+    "line": 203,
+    "last": "byType.values.forEach {requests ->\n                val windows=requests.map {requireNotNull(it.timeRangeFilter.startTime) to requireNotNull(it.timeRangeFilter.endTime)}.distinct()\n                assertEquals(from,windows.first().first);assertEquals(until,windows.last().second)\n                assertTrue(windows.zipWithNext().all {(a,b)->a.second==b.first})\n            }"
+  },
+  {
+    "path": "app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthImportDateReadingTest.kt",
+    "method": "pageMetadataStampAndBoundedReaderNeverDecodeTheRunEnvelopePerRawPage",
+    "line": 117,
+    "last": "assertThrows(IllegalStateException::class.java) {runBlocking {read()}}"
+  },
+  {
+    "path": "app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthImportDateReadingTest.kt",
+    "method": "destructiveSourceEpochRetiresTheCacheEvenWhenTheRunAndEveryPageDigestAreRestoredIdentically",
+    "line": 161,
+    "last": "assertThrows(IllegalStateException::class.java) {runBlocking {\n                reader.read(1,{prefix->data.importPageStamp(run.id,1,prefix)}) {data.pendingPage(run.id,it,1) {}}\n            }}"
+  },
+  {
+    "path": "app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthArchiveBrowseRegressionTest.kt",
+    "method": "overviewDoesNotRetainEmbeddedExerciseSamplesAndDetailStillHasEveryPoint",
+    "line": 34,
+    "last": "db.helper.close()"
+  },
+  {
+    "path": "app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthArchiveBrowseRegressionTest.kt",
+    "method": "marchActivityReceivedAndModifiedInOctoberStaysInMarchAfterReopen",
+    "line": 52,
+    "last": "db.helper.close()"
+  },
+  {
+    "path": "app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthArchiveBrowseRegressionTest.kt",
+    "method": "warmIndexDoesNotDecodePagesAndLaterWindowsBackfillIndependently",
+    "line": 63,
+    "last": "db.helper.close()"
+  },
+  {
+    "path": "app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthArchiveBrowseRegressionTest.kt",
+    "method": "detailWindowsKeepExactSourcePathsAndEveryBoundaryPointOnce",
+    "line": 77,
+    "last": "db.helper.close()"
+  },
+  {
+    "path": "app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthArchiveBrowseRegressionTest.kt",
+    "method": "limitedOverviewCannotClaimAnEmptyOrCompletePeriod",
+    "line": 91,
+    "last": "db.helper.close()"
+  },
+  {
+    "path": "app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthConnectDataImportTest.kt",
+    "method": "reservePrecedesSnapshotAndConfirmationCommitsTokenWithSources",
+    "line": 491,
+    "last": "db.helper.close()"
+  },
+  {
+    "path": "app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthConnectDataImportTest.kt",
+    "method": "eightYearsAcrossFortyFamiliesKeepCompletedEmptyTaskMetadataPersistable",
+    "line": 747,
+    "last": "    assertEquals(selection.bounds().first,Instant.parse(tasks.first().spec.getValue(\"\"    ).jsonPrimitive.content))\n                assertEquals(selection.bounds().second,Instant.parse(tasks.last().spec.getValue(\"\"     ).jsonPrimitive.content))\n                assertTrue(tasks.all {task->\n                    val from=Instant.parse(task.spec.getValue(\"\"    ).jsonPrimitive.content)\n                    val until=Instant.parse(task.spec.getValue(\"\"     ).jsonPrimitive.content)\n                    java.time.Duration.between(from,until)<=java.time.Duration.ofDays(28)\n                })\n            }"
+  },
+  {
+    "path": "app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthConnectDataImportTest.kt",
+    "method": "interruptedImportReopensAndResumesAtChangesWithoutRepeatingSnapshot",
+    "line": 817,
+    "last": "db.helper.close()"
+  },
+  {
+    "path": "app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthConnectDataImportTest.kt",
+    "method": "tenRepeatedImportsKeepOneLogicalHeadAndSourceRevision",
+    "line": 826,
+    "last": "db.helper.close()"
+  },
+  {
+    "path": "app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthConnectDataImportTest.kt",
+    "method": "deletionWithoutSourceTimestampIsAppliedOnlyThroughConfirmedTokenChain",
+    "line": 832,
+    "last": "db.helper.close()"
+  },
+  {
+    "path": "app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthConnectDataImportTest.kt",
+    "method": "repeatedIdChangesAreOrderedAtomicallyAndNewerUpsertCanFollowDeletion",
+    "line": 846,
+    "last": "db.helper.close()"
+  },
+  {
+    "path": "app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthConnectDataImportTest.kt",
+    "method": "revokedPermissionDoesNotPersistItsResponseOrAdvanceToken",
+    "line": 855,
+    "last": "db.helper.close()"
+  },
+  {
+    "path": "app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthConnectDataImportTest.kt",
+    "method": "expiredTokenIsExplicitAndRebootstrapNeverDeletesMissingData",
+    "line": 862,
+    "last": "db.helper.close()"
+  },
+  {
+    "path": "app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthDailyAggregationMissingOriginsTest.kt",
+    "method": "threeFamiliesOver365DaysDiscoverThePhoneWithoutAcceptingTheCompanionValueOrRepeatingKnownProbes",
+    "line": 105,
+    "last": "windows.values.forEach {calls->\n            assertEquals(6,calls.size)\n            assertEquals(4,calls.filter {it.origin!=null}.map {it.origin}.distinct().size)\n            assertEquals(1,calls.count {it.operation==\"\"         })\n        }"
+  },
+  {
+    "path": "app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthDataStoreTest.kt",
+    "method": "thirtySevenPages8426RecordsPauseReopenOneConfirmationAndReplayAreIdempotent",
+    "line": 59,
+    "last": "db.helper.close()"
+  },
+  {
+    "path": "app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthDataStoreTest.kt",
+    "method": "revokedPermissionPausesBeforeAppendingAndBeforeConfirmation",
+    "line": 136,
+    "last": "db.helper.close()"
+  },
+  {
+    "path": "app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthDataStoreTest.kt",
+    "method": "associatedSleepChildTasksAreReadAndLinked",
+    "line": 187,
+    "last": "db.helper.close()"
+  },
+  {
+    "path": "app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthDataStoreTest.kt",
+    "method": "auditBudgetFailureDoesNotBlockRawRecordsOrNewImports",
+    "line": 202,
+    "last": "db.helper.close()"
+  },
+  {
+    "path": "app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthVolumeTest.kt",
+    "method": "threeYearsOfFineSamplesStayPagedAndThirtyDayViewDoesNotLoadWholeHistory",
+    "line": 21,
+    "last": "db.helper.close()"
+  },
+  {
+    "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorProgramControlOwnerJourneyTest.kt",
+    "method": "anOldPauseButtonFromAClosedHostCannotPauseTheStillCurrentOuting",
+    "line": 25,
+    "last": "compose.runOnIdle {oldClick();assertFalse(g.state.value.pausedByUser);assertEquals(id,g.programPace.state.value.recordingId)}"
+  },
+  {
+    "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/ActiveSessionAndroidTest.kt",
+    "method": "destroyedServiceCannotRewriteNotificationFromLateDeadline",
+    "line": 209,
+    "last": "app.activeSession.runtime.release()"
+  },
+  {
+    "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/ActiveSessionRuntimeTest.kt",
+    "method": "attachDetachAndNewOwnerKeepDurableSessionAndClock",
+    "line": 50,
+    "last": "fixture { repo, rt, clock, _, _ ->\n            val one = rt.attach(); val two = rt.attach()\n            rt.detach(one)\n            clock.value = clock.value.copy(mono = 301000, wall = 1)\n            assertEquals(\"\" , active(repo).id)\n            assertEquals(300000L, rt.duration(active(repo)).exactMillis)\n            assertEquals(1, rt.resourceCounts()[\"\"      ])\n            assertEquals(1, rt.resourceCounts()[\"\"         ])\n            assertFalse(rt.attached(one)); assertTrue(rt.attached(two))\n        }"
+  },
+  {
+    "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/ActiveSessionRuntimeTest.kt",
+    "method": "fiftyReplaysThroughTwoRuntimesCreateOneResultAndOneEvent",
+    "line": 62,
+    "last": "l command = rt.action(s, ActionKind.VALIDATE, result(s), id = \"\"         )\n            val outcomes = coroutineScope { (1..50).map { i -> async(Dispatchers.Default) {\n                (if (i % 2 == 0) rt else other).command(command)\n            } }.awaitAll() }\n            assertEquals(1, outcomes.count { it == RuntimeCommandStatus.APPLIED })\n            assertEquals(49, outcomes.count { it == RuntimeCommandStatus.REPLAY })\n            assertEquals(1, active(repo).actual.size)\n            assertEquals(2, repo.backup().entries.count { it.kind == \"\"        })\n            other.release()\n        }"
+  },
+  {
+    "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/ActiveSessionRuntimeTest.kt",
+    "method": "differentTapIdsAgainstSameRevisionCannotConsumeTwoSets",
+    "line": 76,
+    "last": "fixture { repo, rt, _, _, _ ->\n            val s = active(repo)\n            val outcomes = coroutineScope { listOf(\"\"     , \"\"      ).map { id -> async(Dispatchers.Default) {\n                rt.command(rt.action(s, ActionKind.VALIDATE, result(s, id), id = id))\n            } }.awaitAll() }\n            assertEquals(1, outcomes.count { it == RuntimeCommandStatus.APPLIED })\n            assertEquals(1, outcomes.count { it == RuntimeCommandStatus.STALE })\n            assertEquals(1, active(repo).actual.size)\n        }"
+  },
+  {
+    "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/ActiveSessionRuntimeTest.kt",
+    "method": "screenAndNotificationPauseThenRepeatedResumeAreIdempotent",
+    "line": 87,
+    "last": "d -> async {\n                rt.command(rt.action(s, ActionKind.PAUSE, id = id))\n            } }.awaitAll() }\n            assertEquals(1, outcomes.count { it == RuntimeCommandStatus.APPLIED })\n            assertEquals(1, outcomes.count { it == RuntimeCommandStatus.NO_CHANGE })\n            val paused = active(repo)\n            assertEquals(RuntimeCommandStatus.APPLIED, rt.command(rt.action(paused, ActionKind.RESUME)))\n            assertEquals(RuntimeCommandStatus.NO_CHANGE, rt.command(rt.action(paused, ActionKind.RESUME)))\n            assertEquals(2, active(repo).timelineActions.size)\n        }"
+  },
+  {
+    "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/ActiveSessionRuntimeTest.kt",
+    "method": "staleResumeFromAnEarlierPauseCannotResumeANewPause",
+    "line": 101,
+    "last": "fixture { repo, rt, _, _, _ ->\n            rt.command(rt.action(active(repo), ActionKind.PAUSE))\n            val old = active(repo)\n            rt.command(rt.action(old, ActionKind.RESUME))\n            rt.command(rt.action(active(repo), ActionKind.PAUSE))\n            assertEquals(RuntimeCommandStatus.STALE, rt.command(rt.action(old, ActionKind.RESUME)))\n            assertEquals(Stage.PAUSED, active(repo).stage)\n        }"
+  },
+  {
+    "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/ActiveSessionRuntimeTest.kt",
+    "method": "destroyedOwnerCannotWriteOrClaimACueForNewActivity",
+    "line": 123,
+    "last": "         val old = rt.attach(); val newer = rt.attach(); val c = rt.action(active(repo), ActionKind.PAUSE)\n            rt.detach(old)\n            assertEquals(RuntimeCommandStatus.DETACHED, rt.command(c, old))\n            assertTrue(active(repo).actions.isEmpty())\n            assertEquals(RuntimeCommandStatus.APPLIED, rt.command(c, newer))\n            assertFalse(rt.claim(SessionCue(c.action.id, ActionKind.PAUSE), old))\n            assertTrue(rt.claim(SessionCue(c.action.id, ActionKind.PAUSE), newer))\n            assertFalse(rt.claim(SessionCue(c.action.id, ActionKind.PAUSE), newer))\n        }"
+  },
+  {
+    "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/ActiveSessionRuntimeTest.kt",
+    "method": "cancellingActivityAwaitDoesNotCancelAcceptedAtomicWrite",
+    "line": 135,
+    "last": "ed.complete(Unit); release.await(); return repo.commitSession(command)\n                }\n            }\n            val independent = ActiveSessionRuntime(store, rt.clock, scope)\n            val caller = launch { independent.command(independent.action(active(repo), ActionKind.VALIDATE, result(active(repo)))) }\n            withTimeout(5000) { entered.await() }\n            caller.cancelAndJoin(); release.complete(Unit)\n            withTimeout(5000) { repo.observeActiveSession().first { it?.actual?.size == 1 } }\n            assertEquals(1, active(repo).actual.size); independent.release()\n        }"
+  },
+  {
+    "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/ActiveSessionRuntimeTest.kt",
+    "method": "repositoryRecreatedDuringWriteReplaysReceiptRatherThanResult",
+    "line": 152,
+    "last": "          }\n            }\n            val old = ActiveSessionRuntime(store, rt.clock, scope)\n            val s = active(repo); val c = rt.action(s, ActionKind.VALIDATE, result(s))\n            val pending = async { old.command(c) }; entered.await()\n            val fresh = ActiveSessionRuntime(Repository(db), rt.clock, scope)\n            assertEquals(RuntimeCommandStatus.APPLIED, fresh.command(c))\n            release.complete(Unit)\n            assertEquals(RuntimeCommandStatus.REPLAY, pending.await())\n            assertEquals(1, active(repo).actual.size); old.release(); fresh.release()\n        }"
+  },
+  {
+    "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/ActiveSessionRuntimeTest.kt",
+    "method": "staleFinishMustBeRecheckedAfterLastResultWrite",
+    "line": 171,
+    "last": "fixture { repo, rt, _, _, _ ->\n            val s = active(repo); val finish = rt.action(s, ActionKind.FINISH)\n            assertEquals(RuntimeCommandStatus.APPLIED, rt.command(rt.action(s, ActionKind.VALIDATE, result(s))))\n            assertEquals(RuntimeCommandStatus.STALE, rt.command(finish))\n            assertEquals(RuntimeCommandStatus.APPLIED, rt.command(rt.action(active(repo), ActionKind.FINISH)))\n            val activity = Snapshot(repo.current(), true).activities.single()\n            assertEquals(1, activity.sets.size)\n        }"
+  },
+  {
+    "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/ActiveSessionRuntimeTest.kt",
+    "method": "pauseAndStepAtSameClockUseRevisionInsteadOfTimeHeuristic",
+    "line": 181,
+    "last": "fixture { repo, rt, _, _, _ ->\n            val s = active(repo)\n            rt.command(rt.action(s, ActionKind.VALIDATE, result(s)))\n            val rest = active(repo)\n            val outcomes = coroutineScope { listOf(ActionKind.PAUSE, ActionKind.READY).map { kind -> async {\n                rt.command(rt.action(rest, kind))\n            } }.awaitAll() }\n            assertEquals(1, outcomes.count { it == RuntimeCommandStatus.APPLIED })\n            assertEquals(1, outcomes.count { it == RuntimeCommandStatus.STALE })\n            assertEquals(1, active(repo).actual.size)\n        }"
+  },
+  {
+    "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/ActiveSessionRuntimeTest.kt",
+    "method": "liveAddReplaceRemoveReorderAndUndoAreObservedFromSameJournal",
+    "line": 221,
+    "last": "       assertEquals(RuntimeCommandStatus.APPLIED, rt.command(rt.action(s, ActionKind.EDIT_PLAN, edit = edit, journalRevisions = revisions)))\n                s = active(repo); changed(rt, s.actions.size)\n                assertEquals(s.plan, rt.state.value.session!!.plan)\n                assertEquals(RuntimeCommandStatus.APPLIED, rt.command(rt.action(s, ActionKind.UNDO_PLAN_EDIT, journalRevisions = repo.current().map { it.id }.toSet())))\n                s = active(repo); changed(rt, s.actions.size)\n                assertEquals(plan, s.plan); assertTrue(s.actual.isEmpty())\n            }\n        }"
+  },
+  {
+    "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/ActiveSessionRuntimeTest.kt",
+    "method": "cueIsNotReplayedAfterRuntimeRestorationAndTwoOwnersClaimOnce",
+    "line": 241,
+    "last": "sync(start = CoroutineStart.UNDISPATCHED) { rt.cues(owner).first() }\n            rt.command(rt.action(active(repo), ActionKind.PAUSE), owner)\n            val event = withTimeout(5000) { cue.await() }\n            assertTrue(rt.claim(event, owner)); assertFalse(rt.claim(event, other))\n            rt.release()\n            val fresh = ActiveSessionRuntime(repo, rt.clock, scope); val newOwner = fresh.attach()\n            withTimeout(5000) { fresh.state.first { it.session != null } }\n            assertNull(withTimeoutOrNull(100) { fresh.cues(newOwner).first() })\n            fresh.release()\n        }"
+  },
+  {
+    "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/ActiveSessionRuntimeTest.kt",
+    "method": "replacingCurrentDurationStepClearsOnlyItsWorkTimerAndKeepsPriorResults",
+    "line": 255,
+    "last": "epo)\n            val edit = PlanEdit(PlanEditKind.REPLACE, timed.id, timed.copy(id = \"\"            ))\n            assertEquals(RuntimeCommandStatus.APPLIED, rt.command(rt.action(s, ActionKind.EDIT_PLAN, edit = edit,\n                journalRevisions = repo.current().map { it.id }.toSet())))\n            val updated = active(repo)\n            assertNull(updated.workTimer); assertEquals(\"\"            , updated.current)\n            assertEquals(listOf(actual), updated.actual)\n            assertTrue(repo.backup().entries.filter { it.kind == \"\"        }.any { it.payload.contains(\"\"     ) })\n        }"
+  },
+  {
+    "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/ActiveSessionRuntimeTest.kt",
+    "method": "duplicateCorrectionHasOneCorrectionStampAndPreservesRawResultVersion",
+    "line": 272,
+    "last": "        assertEquals(RuntimeCommandStatus.REPLAY, rt.command(command))\n            assertEquals(RuntimeCommandStatus.STALE, rt.command(rt.action(before, ActionKind.EDIT_RESULT, corrected, raw.id)))\n            val after = active(repo)\n            assertEquals(1, after.corrections.size); assertEquals(raw.id, after.actual.single().id)\n            assertEquals(raw.at, after.actual.single().at)\n            assertTrue(repo.backup().entries.filter { it.kind == \"\"        }.any {\n                Codec.json.decodeFromString(Session.serializer(), it.payload).actual.contains(raw)\n            })\n        }"
+  },
+  {
+    "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/ActiveSessionRuntimeTest.kt",
+    "method": "fiveMinuteBackgroundDoesNotGenerateTicksOrJournalWrites",
+    "line": 289,
+    "last": " = Runtime.getRuntime().totalMemory() - Runtime.getRuntime().freeMemory()\n            println(\"\"                                                                                           {heapAfter - heapBefore}            {rt.resourceCounts()[\"\"         ]}                 {repo.backup().entries.size - before} )\n            assertEquals(before, repo.backup().entries.size)\n            assertEquals(snapshots, rt.diagnostics.snapshot()[\"\"                ])\n            assertEquals(1, rt.resourceCounts()[\"\"         ])\n            assertFalse(rt.diagnostics.snapshot().containsKey(\"\"    ))\n        }"
+  },
+  {
+    "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/ActiveSessionRuntimeTest.kt",
+    "method": "invalidCommandClockAndMalformedRevisionCannotWrite",
+    "line": 310,
+    "last": "fixture { repo, rt, _, _, _ ->\n            val c = rt.action(active(repo), ActionKind.PAUSE)\n            assertEquals(RuntimeCommandStatus.INVALID, rt.command(c.copy(action = c.action.copy(mono = -1))))\n            assertEquals(RuntimeCommandStatus.INVALID, rt.command(c.copy(expectedRevision = \"\"   )))\n            assertTrue(active(repo).actions.isEmpty())\n        }"
+  },
+  {
+    "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/ActiveSessionRuntimeTest.kt",
+    "method": "redFlagAddedBeforeCommitBlocksResumeThroughNotificationPath",
+    "line": 340,
+    "last": "fixture { repo, rt, _, _, _ ->\n            rt.command(rt.action(active(repo), ActionKind.PAUSE))\n            val paused = active(repo)\n            val pain = Pain(\"\" , \"\"    , \"\"    , 3, 100000, \"\"    , emptySet(), redFlag = true)\n            repo.put(\"\"    , pain.id, Codec.json.encodeToString(pain), pain.at)\n            assertEquals(RuntimeCommandStatus.INVALID, rt.command(rt.action(paused, ActionKind.RESUME)))\n            assertEquals(Stage.PAUSED, active(repo).stage)\n        }"
+  },
+  {
+    "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/ActiveSessionRuntimeTest.kt",
+    "method": "expiredCueCannotBeReclaimedEvenAfterBoundedBookkeepingEvictsIt",
+    "line": 350,
+    "last": "fixture { repo, rt, _, _, _ ->\n            val owner = rt.attach(); var first: SessionCue? = null\n            repeat(132) { index ->\n                val c = rt.action(active(repo), if (index % 2 == 0) ActionKind.PAUSE else ActionKind.RESUME)\n                assertEquals(RuntimeCommandStatus.APPLIED, rt.command(c, owner))\n                if (index == 0) first = SessionCue(c.action.id, c.action.kind)\n            }\n            assertFalse(rt.claim(requireNotNull(first), owner))\n        }"
+  },
+  {
+    "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/ActiveSessionRuntimeTest.kt",
+    "method": "pauseThenImmediateResumeFromPublishedStateIsAppliedEveryCycle",
+    "line": 366,
+    "last": "c, owner))\n                val published = requireNotNull(rt.state.value.session)\n                assertTrue(\"\"                                 , c.action.id in published.actions)\n                assertEquals(SessionRevision.of(active(repo)), SessionRevision.of(published))\n            }\n            assertEquals(initial, active(repo).stage)\n            assertEquals(40, active(repo).timelineActions.size)\n                                                                                                     \n            assertEquals(41, repo.backup().entries.count { it.kind == \"\"        })\n        }"
+  },
+  {
+    "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/ActiveSessionRuntimeTest.kt",
+    "method": "doubleTapSameActionIdAndRapidSuccessionNeverWriteTwiceNorRefuseTheNextGesture",
+    "line": 384,
+    "last": " RuntimeCommandStatus.APPLIED, rt.command(rt.action(shown, kind)))\n            }\n            val next = requireNotNull(rt.state.value.session)\n            assertEquals(RuntimeCommandStatus.APPLIED, rt.command(rt.action(next, ActionKind.VALIDATE, result(next, \"\"    ))))\n            assertEquals(listOf(\"\"   , \"\"    ), active(repo).actual.map { it.id })\n            assertEquals(RuntimeCommandStatus.REPLAY, rt.command(validate))\n            assertEquals(2, active(repo).actual.size)\n            val actions = active(repo).actions\n            assertEquals(actions.size, actions.toSet().size)\n        }"
+  },
+  {
+    "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/ActiveSessionRuntimeTest.kt",
+    "method": "reconnectedRuntimeAndNewOwnerResumeImmediatelyAfterInterruption",
+    "line": 404,
+    "last": "equireNotNull(reconnected.state.value.session).stage)\n                assertEquals(initial, active(repo).stage)\n                                                                                                       \n                reconnected.command(reconnected.action(requireNotNull(reconnected.state.value.session), ActionKind.PAUSE), owner)\n                assertEquals(RuntimeCommandStatus.STALE, reconnected.command(reconnected.action(restored, ActionKind.RESUME), owner))\n                assertEquals(Stage.PAUSED, active(repo).stage)\n            } finally { reconnected.release() }\n        }"
+  },
+  {
+    "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/ActiveSessionRuntimeTest.kt",
+    "method": "fullGuidedRunPauseResumeSetsFinishAndReadBack",
+    "line": 428,
+    "last": "        assertEquals(1, journal.count { it.kind == \"\"         })\n            val stored = Codec.json.decodeFromString(Session.serializer(), journal.filter { it.kind == \"\"        }.maxBy { it.recorded }.payload)\n            assertEquals(listOf(\"\"     , \"\"     , \"\"     ), stored.actual.map { it.id })\n            assertEquals(stored.actual.map { it.id }, activity.sets.map { it.id })\n            assertNotNull(stored.finished)\n            assertEquals(stored.actions.size, stored.actions.toSet().size)\n            assertEquals(stored.actions.size + 1, journal.count { it.kind == \"\"        })\n        }"
+  },
+  {
+    "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/ActivityRecordNavigationIntegrityTest.kt",
+    "method": "anAbsentConsultedTraceFailsWithoutAlteringTheActiveRecording",
+    "line": 37,
+    "last": "r.finish()"
+  },
+  {
+    "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/AmbitionRevisionFailureNoticeTest.kt",
+    "method": "aFailedComparisonKeepsItsDiagnosticPrivateAndCanBeReadAgainWithoutWriting",
+    "line": 25,
+    "last": "controller.close()"
+  },
+  {
+    "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/CloudTransportRevocationBoundaryTest.kt",
+    "method": "mistralDoesNotWriteContextAfterCancellationWhileOpeningHttp",
+    "line": 53,
+    "last": "refusesBodyAfterStreamOpened { ledger,connect,_->\n            MistralChatBackend({\"\"                       },ledger,connect=connect).chat(conversation,\"\"                  ) {}\n        }"
+  },
+  {
+    "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/CloudTransportRevocationBoundaryTest.kt",
+    "method": "anthropicDoesNotWriteContextAfterCancellationWhileOpeningHttp",
+    "line": 58,
+    "last": "refusesBodyAfterStreamOpened { ledger,connect,_->\n            AnthropicChatBackend({\"\"                       },ledger,AnthropicProtocol.SONNET,connect=connect)\n                .chat(conversation,\"\"                  ) {}\n        }"
+  },
+  {
+    "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/CloudTransportRevocationBoundaryTest.kt",
+    "method": "arbiterDoesNotWriteContextAfterCancellationWhileOpeningHttp",
+    "line": 64,
+    "last": "refusesBodyAfterStreamOpened { ledger,connect,_->\n            CloudArbiter({\"\"                       },ledger,{null},ledger,connect=connect)\n                .verdict(\"\"                  ,\"\"                              )\n        }"
+  },
+  {
+    "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/CloudTransportRevocationBoundaryTest.kt",
+    "method": "mistralExplicitStopAtHttpOpeningDoesNotWriteContext",
+    "line": 70,
+    "last": "refusesBodyAfterStreamOpened { ledger,connect,onOpen->\n            val backend=MistralChatBackend({\"\"                       },ledger,connect=connect)\n            onOpen(backend::cancel)\n            backend.chat(conversation,\"\"                  ) {}\n        }"
+  },
+  {
+    "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/CloudTransportRevocationBoundaryTest.kt",
+    "method": "anthropicExplicitStopAtHttpOpeningDoesNotWriteContext",
+    "line": 77,
+    "last": "refusesBodyAfterStreamOpened { ledger,connect,onOpen->\n            val backend=AnthropicChatBackend({\"\"                       },ledger,AnthropicProtocol.SONNET,connect=connect)\n            onOpen(backend::cancel)\n            backend.chat(conversation,\"\"                  ) {}\n        }"
+  },
+  {
+    "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/CloudTransportRevocationBoundaryTest.kt",
+    "method": "arbiterKeyRemovalAtHttpOpeningDoesNotWriteContext",
+    "line": 84,
+    "last": "refusesBodyAfterStreamOpened { ledger,connect,onOpen->\n            var key:String?=\"\"                       \n            onOpen { key=null }\n            CloudArbiter({key},ledger,{null},ledger,connect=connect)\n                .verdict(\"\"                  ,\"\"                              )\n        }"
+  },
+  {
+    "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/ConvergenceBindingsTest.kt",
+    "method": "planningAdapterKeepsEngineReportAndJournalExactly",
+    "line": 17,
+    "last": "futures.zip(listOf(bound.baseline)+bound.arms).forEach { (future,arm) ->\n                assertEquals(arm.conditionalPairs(),future.conditional)\n                assertEquals(arm.goalsFr(),future.goalsFr)\n                assertTrue(future.dated.none {it.nature.isFact})\n            }"
+  },
+  {
+    "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthAssistantJourney152Test.kt",
+    "method": "twoYearsKeepHolesSeparateSourcesLateCorrectionsAndRevokedConsent",
+    "line": 63,
+    "last": "File(\"\"                                                 ).writeText(\"\"                                              {elapsed}                                             {beforeTransferMs}                     {(System.nanoTime()-afterStart)/1_000_000}                                                                      )"
+  },
+  {
+    "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthAutoAndroidTest.kt",
+    "method": "noJobsWithoutOptInAndLateWorkerCannotOverwriteDisabledSettings",
+    "line": 304,
+    "last": "resetPreferences()"
+  },
+  {
+    "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthAutoAndroidTest.kt",
+    "method": "retiredArchiveWorkerReturnsBeforeCreatingArchiveOrSdkClient",
+    "line": 391,
+    "last": "resetPreferences()"
+  },
+  {
+    "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthDenseContinuityBenchmarkTest.kt",
+    "method": "denseFamilyDoorsAndReturnMeasured",
+    "line": 181,
+    "last": "urnDecoded)\n                    putMeasurement(\"\"                    ,doorsAgainMs,0,doorsAgainDecoded)\n                    putMeasurement(\"\"                             ,median(firstMs[0],firstMs[1],firstMs[2]),\n                        firstSelects.max(),firstDecoded.max())\n                    putMeasurement(\"\"                            ,median(doorsMs[0],doorsMs[1],doorsMs[2]),0,doorsDecoded.max())\n                    putMeasurement(\"\"                    ,afterImportMs,0,afterImportDecoded)\n                    put(\"\"                   ,firstHeap)\n                })\n            }.toString())"
+  },
+  {
+    "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthDenseConvergenceBenchmarkTest.kt",
+    "method": "denseInitialReopenPeriodAndInvalidationKeepEveryOriginalPoint",
+    "line": 41,
+    "last": "out.writeText(buildJsonObject {\n                put(\"\"       ,\"\"                                                               )\n                put(\"\"              ,\"\"                                                                          )\n                put(\"\"          ,plans);put(\"\"      ,1095600);put(\"\"        ,JsonArray(measurements))\n            }.toString())"
+  },
+  {
+    "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthDenseHistory2027Test.kt",
+    "method": "denseFiveYearsStayExactAcrossResolutionDetailSourceAndColdReopen",
+    "line": 99,
+    "last": "                                             ).also {it.parentFile.mkdirs()}.writeText(buildJsonObject {\n                put(\"\"       ,\"\"                                                                   )\n                put(\"\"       ,dayCount*2);put(\"\"          ,all);put(\"\"       ,2);put(\"\"             ,5)\n                put(\"\"      ,\"\"                                                                                                                                                 )\n                put(\"\"        ,JsonArray(results));put(\"\"                       ,true)\n            }.toString())"
+  },
+  {
+    "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthDenseRescueBoundaryTest.kt",
+    "method": "emptyIntradayRangeDoesNotInheritDescriptorsFromTheWholeDay",
+    "line": 69,
+    "last": "solution.DAY)\n            val expected = readHealthSummary(HealthDataStore(raw), range, zone, HealthSummaryResolution.DAY)\n            assertFalse(actual.limited); assertFalse(expected.limited)\n            assertTrue(expected.descriptors.isEmpty())\n            assertEquals(\"\"                                                                        , expected.descriptors, actual.descriptors)\n            assertEquals(expected.metricTypes, actual.metricTypes)\n            assertEquals(expected.recordsScanned, actual.recordsScanned)\n            assertEquals(expected.buckets, actual.buckets)\n        }"
+  },
+  {
+    "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthDenseRescueBoundaryTest.kt",
+    "method": "archiveWriteInProgressCallbackDiscardsTheRescueBeforePublication",
+    "line": 83,
+    "last": "                                                                    , actual.limited)\n            assertTrue(actual.retryRequired)\n            assertTrue(actual.buckets.isEmpty())\n            val retried = readHealthSummary(data, range, zone, HealthSummaryResolution.DAY)\n            val expected = readHealthSummary(HealthDataStore(raw), range, zone, HealthSummaryResolution.DAY)\n            assertFalse(retried.limited); assertFalse(expected.limited)\n            assertEquals(expected.buckets.sortedBy { \"\"{it.series}  {it.from}  }, retried.buckets.sortedBy { \"\"{it.series}  {it.from}  })\n        }"
+  },
+  {
+    "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthFactsReadingTest.kt",
+    "method": "tooLongWindowRefusesEntirelyWithoutLeakingValues",
+    "line": 257,
+    "last": "listOf(read.refusalFr!!,read.suggestionFr!!,read.limitsFr).forEach { text ->\n                assertFalse(\"\"                                                   , Regex(\"\"               ).containsMatchIn(text.replace(Regex(\"\"               ),\"\"     )))\n                assertFalse(text.contains(\"\"  ));assertFalse(text.contains(\"\"     ))\n            }"
+  },
+  {
+    "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthLongArchive2027Test.kt",
+    "method": "fiveYearsOfSeveralFamiliesStayExactAcrossOpenNavigationFilterReturnAndReopen",
+    "line": 118,
+    "last": "    , oxygen)\n                put(\"\"            , sleep)\n                put(\"\"   , hrv)\n                put(\"\"      , \"\"                                                                                                                                                                                                         )\n                put(\"\"        , JsonArray(results))\n                put(\"\"                       , \"\"                                                                                               )\n                put(\"\"                       , true)\n            }.toString())"
+  },
+  {
+    "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthManualImportObservationTest.kt",
+    "method": "schedulingFailureStillObservesThePersistedRunningTicketAndItsCompletion",
+    "line": 15,
+    "last": "observer.cancelAndJoin()"
+  },
+  {
+    "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthManualImportObservationTest.kt",
+    "method": "failedTerminalRefreshRetriesSameRunOnNextRevisionRatherThanLeavingObserverDead",
+    "line": 32,
+    "last": "observer.cancelAndJoin()"
+  },
+  {
+    "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthManualImportObservationTest.kt",
+    "method": "twoCompletedRunsWithNoObservedIntermediateRunningStateBothRefresh",
+    "line": 48,
+    "last": "observer.cancelAndJoin()"
+  },
+  {
+    "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthMixedArchiveStressTest.kt",
+    "method": "realisticArchiveRetainsEveryFactAndMeasuresReadersInAlternatingOrder",
+    "line": 55,
+    "last": "                put(\"\"                          ,buildJsonObject {\n                    put(\"\"      ,\"\"                                                                                                                   )\n                    put(\"\"    ,JsonArray(indexedPlan.map(::JsonPrimitive)));put(\"\"           ,JsonArray(indexSamples.map(::JsonPrimitive)))\n                })\n                put(\"\"                           ,true)\n                put(\"\"         ,\"\"                                                                                                         )\n            }.toString())"
+  },
+  {
+    "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthMultiYearDense2027Test.kt",
+    "method": "severalYearsAndADenseSeriesStayExactWithoutHourSplitting",
+    "line": 62,
+    "last": "      ).also { it.parentFile.mkdirs() }.writeText(buildJsonObject {\n                put(\"\"       , \"\"                                                                    )\n                put(\"\"             , weekly.size)\n                put(\"\"            , dense.size)\n                put(\"\"                 , 21_000)\n                put(\"\"    , from.toString()); put(\"\"       , through.toString())\n                put(\"\"      , \"\"                                                                                          )\n                put(\"\"        , JsonArray(results))\n            }.toString())"
+  },
+  {
+    "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthPlatformPerformanceTest.kt",
+    "method": "fiveSyntheticYearsEqualExactRun57ReaderWithoutReadingEmptyDays",
+    "line": 64,
+    "last": "sonObject {\n                put(\"\"       ,\"\"                                                                          )\n                put(\"\"            ,\"\"                                        )\n                put(\"\"      ,\"\"                                                                                             )\n                put(\"\"       ,records.size);put(\"\"            ,oldDays);put(\"\"            ,newDays)\n                put(\"\"           ,coldMs);put(\"\"           ,oldMs);put(\"\"               ,newMs)\n                put(\"\"                         ,true)\n            }.toString())"
+  },
+  {
+    "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthPlatformReadCostTest.kt",
+    "method": "compactSleepRemovesPerNightRawDecodeAndPreservesExactStageFacts",
+    "line": 80,
+    "last": "println(\"\"                                                         {beforeTimes.sorted()[1]}                  {afterTimes.sorted()[1]}                                                                                                           )"
+  },
+  {
+    "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthProjectionReliabilityTest.kt",
+    "method": "twoSourcesDstUnknownDaysAndOriginalPrecisionSurviveColdAndWarmProjection",
+    "line": 48,
+    "last": "d.sumOf {it.count})\n                assertEquals(setOf(first.plusDays(1)),selected.map {it.from}.toSet())\n                assertEquals(expected.fold(BigDecimal.ZERO) {s,v->s+v.value},selected.single().sum)\n                assertEquals(expected.minOf {it.value},selected.single().min)\n                assertEquals(expected.maxOf {it.value},selected.single().max)\n                assertEquals(expected.maxBy {it.at}.at,selected.single().latestAt)\n                assertEquals(got,read(HealthDataStore(h.writableDatabase),key))\n                assertEquals(r,d.history(r.key).single().raw)\n            }"
+  },
+  {
+    "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/InferenceIdentityBindingTest.kt",
+    "method": "queuedNativeRequestRejectsFileChangeBeforeHashingOrJni",
+    "line": 87,
+    "last": "engine.close()"
+  },
+  {
+    "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/InferencePreparationRaceTest.kt",
+    "method": "cancellingAQueuedMessageDoesNotReleaseThePreparationGate",
+    "line": 65,
+    "last": "gate.unlock()"
+  },
+  {
+    "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/LargeSportBackupRestoreTest.kt",
+    "method": "authenticated416EventArchiveOver50MiBReopensWithExactHistoryAndHeldPath",
+    "line": 49,
+    "last": "phase(\"\"                        )"
+  },
+  {
+    "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/LocalInferenceWorkOwnerTest.kt",
+    "method": "idleReleaseStartsOnlyAfterTheLastNarrationOrPreparationOwnerFinishes",
+    "line": 10,
+    "last": "withTimeout(2000) { released.await() }"
+  },
+  {
+    "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/LocalInferenceWorkOwnerTest.kt",
+    "method": "retiringGpsWorkCancelsItsTicketsAndAnOldCompletionCannotReleaseAFreshOwner",
+    "line": 23,
+    "last": "owner.retire {}"
+  },
+  {
+    "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/ManualBenchmarkControllerTest.kt",
+    "method": "allSixProtocolsPrepareWithoutWritingAndOnlyConfirmationRecordsTheExactObservedFact",
+    "line": 39,
+    "last": "mpt)\n            assertEquals(0, review.result.conditions!!.warmupDose)\n            assertEquals(contexts[index], review.result.conditions!!.manual)\n            assertEquals(Instant.parse(\"\"                    ).toEpochMilli(), review.result.at)\n            val result = controller.confirm(review)\n            assertEquals(index + 1, written.size)\n            assertEquals(contexts[index], D35ManualProtocols.qualified(pack, result))\n            assertEquals(values[index].replace('' , '' ).toDouble(), result.value, 0.0)\n            assertNull(result.seconds); assertNull(result.distanceM)\n        }"
+  },
+  {
+    "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/NanoAssistantTest.kt",
+    "method": "mandatoryContextIsNeverTruncatedAndOversizeOrUnknownWindowNeverGenerates",
+    "line": 105,
+    "last": "catch (_: LocalInferenceUnavailable) { assertEquals(0, engine.calls) }"
+  },
+  {
+    "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/NativeTaskWorkerTest.kt",
+    "method": "timedOutCallCannotStartAnotherLoadAndClosesOnItsOwnerBeforeRecovery",
+    "line": 15,
+    "last": "\"\""
+  },
+  {
+    "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/NativeTaskWorkerTest.kt",
+    "method": "cancellationAndLifecycleReleaseDoNotCloseWhileNativeCallStillRuns",
+    "line": 38,
+    "last": "3"
+  },
+  {
+    "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/NativeTaskWorkerTest.kt",
+    "method": "ordinaryFailureDoesNotQuarantineOwnerOrInventSuccess",
+    "line": 60,
+    "last": "7"
+  },
+  {
+    "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/NativeTaskWorkerTest.kt",
+    "method": "asyncNativeTimeoutKeepsOwnerQuarantinedUntilItsTerminalCallback",
+    "line": 85,
+    "last": "\"\""
+  },
+  {
+    "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorCameraReadAheadOwnerTest.kt",
+    "method": "closingTheOwnerPreventsAnySubsequentRead",
+    "line": 100,
+    "last": "catch(expected:CancellationException) {assertEquals(0,disk.reads.get())}"
+  },
+  {
+    "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorGuidanceChainTest.kt",
+    "method": "aJournalRejectedJumpCannotAdvanceRouteGuidanceOrTriggerAnArrival",
+    "line": 161,
+    "last": "r.finish()"
+  },
+  {
+    "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorJournalJourneyTest.kt",
+    "method": "portableRestoreChecksAnExistingCentralFingerprintEvenAfterThePrivateTraceWasDeleted",
+    "line": 217,
+    "last": "original.fill(0)"
+  },
+  {
+    "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorProgrammeEvidenceJourneyTest.kt",
+    "method": "openingARouteDoesNotResumeAProgrammeAndUnknownJournalAdmissionCannotSupplyTime",
+    "line": 117,
+    "last": "runtime.finish()"
+  },
+  {
+    "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorRecordingSourceRaceTest.kt",
+    "method": "permissionIsRecheckedAfterTheActualRuntimeMutexWaitBeforeEitherJournalOrPositionPublication",
+    "line": 64,
+    "last": "runtime.finish()"
+  },
+  {
+    "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorRecordingSourceRaceTest.kt",
+    "method": "anOldServiceFailureOrDestroyFromTheSameServiceCannotInterruptANewRecordingWithTheSameResetTicket",
+    "line": 83,
+    "last": "runtime.finish()"
+  },
+  {
+    "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorRecordingSourceRaceTest.kt",
+    "method": "monotonicSignalGapBreaksDistanceEvenWhenWallClockShowsLessThanThirtySeconds",
+    "line": 104,
+    "last": "runtime.finish()"
+  },
+  {
+    "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorServiceConvergenceTest.kt",
+    "method": "appendFailureCannotLeakItsUncommittedPointThroughAProviderRestartOrAReopenedAndNewOuting",
+    "line": 95,
+    "last": "runtime.finishWithTicket(ticket,newId)"
+  },
+  {
+    "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorTraceBackupTest.kt",
+    "method": "authenticatedButInvalidStructureAndOversizeFilesAreRefusedBeforePublication",
+    "line": 70,
+    "last": "plain.fill(0)"
+  },
+  {
+    "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/TimelineP5ContinuityTest.kt",
+    "method": "fiveYearsTwoSourcesKeepCivilDaysZeroHolesAndWarmReopen",
+    "line": 23,
+    "last": "println(\"\"                                                                                                                      )"
+  },
+  {
+    "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/WeeklyBudgetAtomicPersistenceTest.kt",
+    "method": "wholeWeekWritesOnceNoOpWritesNothingInvalidMapWritesNothingAndReopenIsDurable",
+    "line": 31,
+    "last": "                                                                \n            db.close()\n            val reopened = Room.databaseBuilder(context, LocalDatabase::class.java, name).build()\n            try {\n                val other = Repository(reopened)\n                assertEquals(saved.after, other.weeklyBudgetState())\n                val input = other.sportSnapshot(ContentPack.load()).input\n                assertEquals(settings.copy(weeklyMinutes = saved.after.minutes), input.settings)\n                assertTrue(input.activities.isEmpty())\n            } finally { reopened.close() }\n        }"
+  },
+  {
+    "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/WeeklyBudgetAtomicPersistenceTest.kt",
+    "method": "undoRestoresDurablyAndAnAbaOrUnrelatedSettingsRevisionCannotBeOverwritten",
+    "line": 59,
+    "last": " = settingsCount(repo)\n            assertFalse(repo.replaceWeeklyBudgets(first.after, null).accepted)\n            assertEquals(count, settingsCount(repo))\n            val settings = repo.sportSnapshot(ContentPack.load()).input.settings\n            repo.put(\"\"        , \"\"           , Codec.json.encodeToString(settings.copy(haptics = false)), 2_000)\n            assertFalse(repo.replaceWeeklyBudgets(again.after, null).accepted)\n            assertEquals(mapOf(2 to 45), repo.weeklyBudgetState().minutes)\n            assertFalse(repo.sportSnapshot(ContentPack.load()).input.settings.haptics)\n        }"
+  },
+  {
+    "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/WeeklyBudgetAtomicPersistenceTest.kt",
+    "method": "twoIndependentRepositoriesUsingTheSameRevisionHaveOnlyOneWinner",
+    "line": 79,
+    "last": "fixture { repo, db, _ ->\n            val expected = repo.weeklyBudgetState()\n            val other = Repository(db)\n            val results = coroutineScope {\n                val a = async { repo.replaceWeeklyBudgets(expected, mapOf(2 to 45)) }\n                val b = async { other.replaceWeeklyBudgets(expected, mapOf(4 to 60)) }\n                listOf(a.await(), b.await())\n            }\n            assertEquals(1, results.count { it.accepted })\n            assertEquals(1, settingsCount(repo))\n            assertEquals(results.single { it.accepted }.after, repo.weeklyBudgetState())\n        }"
+  },
+  {
+    "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/WeeklyBudgetAtomicPersistenceTest.kt",
+    "method": "clearingTheLastBudgetWritesOnceAndEmptyThenNullAreNoOps",
+    "line": 94,
+    "last": "fixture { repo, _, _ ->\n            val first = repo.replaceWeeklyBudgets(repo.weeklyBudgetState(), mapOf(2 to 45))\n            val clear = repo.replaceWeeklyBudgets(first.after, emptyMap())\n            assertTrue(clear.changed)\n            assertNull(clear.after.minutes)\n            assertEquals(2, settingsCount(repo))\n            assertFalse(repo.replaceWeeklyBudgets(clear.after, null).changed)\n            assertFalse(repo.replaceWeeklyBudgets(clear.after, emptyMap()).changed)\n            assertEquals(2, settingsCount(repo))\n        }"
+  },
+  {
+    "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/WeeklyBudgetAtomicPersistenceTest.kt",
+    "method": "changingBudgetsPreservesExistingActivitiesCoursesAndExceptionsExactly",
+    "line": 107,
+    "last": "inutes = 60, zoneId = \"\"            )\n            repo.saveSportEngagement(course)\n            val before = repo.backup().entries.filter { it.kind != \"\"         }\n            val saved = repo.replaceWeeklyBudgets(repo.weeklyBudgetState(), mapOf(2 to 45, 4 to 60))\n            assertTrue(saved.accepted)\n            assertEquals(before, repo.backup().entries.filter { it.kind != \"\"         })\n            val snapshot = repo.sportSnapshot(ContentPack.load())\n            assertEquals(listOf(activity), snapshot.input.activities)\n            assertEquals(listOf(course), snapshot.engagements)\n        }"
+  },
+  {
+    "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/WeeklyBudgetAtomicPersistenceTest.kt",
+    "method": "sqliteInsertFailureRollsBackAndCannotProduceASuccessReceipt",
+    "line": 125,
+    "last": "efore = repo.backup().entries\n            val state = repo.weeklyBudgetState()\n            db.openHelper.writableDatabase.execSQL(\"\"                                                                                                                                        )\n            val result = WeeklyBudgetPersistence.confirm(state, mapOf(2 to 45), repo::replaceWeeklyBudgets, repo::weeklyBudgetState)\n            assertTrue(result is WeeklyBudgetPersistence.Outcome.Refused)\n            assertEquals(before, repo.backup().entries)\n            assertEquals(state, repo.weeklyBudgetState())\n        }"
+  }
+]

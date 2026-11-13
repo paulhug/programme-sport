@@ -1,0 +1,23 @@
+JUnit version 4.13.2
+.E...E...E.
+Time: 2.372
+There were 3 failures:
+1) nextWeekPlacementCannotPromoteAFuturePerformanceToACurrentVariantReference(com.programmesport.CompositeWeekPreparationJourneyTest)
+java.lang.AssertionError: An envelope next week is not an observation clock
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at com.programmesport.CompositeWeekPreparationJourneyTest.nextWeekPlacementCannotPromoteAFuturePerformanceToACurrentVariantReference(CompositeWeekPreparationJourneyTest.kt:96)
+2) restThisSundayNeverBecomesAnUnaskedRestNextMonday(com.programmesport.CompositeWeekPreparationJourneyTest)
+java.lang.AssertionError: Today's rest must not relocate next week's proposal
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at com.programmesport.CompositeWeekPreparationJourneyTest.restThisSundayNeverBecomesAnUnaskedRestNextMonday(CompositeWeekPreparationJourneyTest.kt:72)
+3) mixedPartialKeepsKnownFatigueButFutureRowsDoNotUnlockNextWeeksVariant(com.programmesport.CompositeWeekPreparationJourneyTest)
+java.lang.AssertionError: Future rows cannot change the prescription from known partial work
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at com.programmesport.CompositeWeekPreparationJourneyTest.mixedPartialKeepsKnownFatigueButFutureRowsDoNotUnlockNextWeeksVariant(CompositeWeekPreparationJourneyTest.kt:109)
+
+FAILURES!!!
+Tests run: 8,  Failures: 3
+

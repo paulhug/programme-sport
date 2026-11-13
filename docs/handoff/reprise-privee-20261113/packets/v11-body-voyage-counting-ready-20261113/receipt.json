@@ -1,0 +1,20 @@
+{
+  "cause": "BodyVoyage.periods materialized all set/fact dates and rescanned both complete lists once per displayed month/year, up to120months: O(periods*(sets+facts)). Existing computed() already moves it off Main; this is redundant per-request work, not a claim of another Main scene bug.",
+  "fix": "Single pass civil bucket counters over finished-session rows and observed activities; only displayed buckets retained, no date lists/global cache. Exact windows/month120 cap/year access/current-day exclusive bound and descriptive/visual output preserved.",
+  "sources": [
+    "experience-2027/src/main/kotlin/com/programmesport/experience/body/BodyVoyage.kt",
+    "experience-2027/src/test/kotlin/com/programmesport/experience/body/BodyVoyageCountingTest.kt"
+  ],
+  "pure_tests_written": 6,
+  "pure_tests_executed": 0,
+  "execution_status": "Await Root GO for isolated pure JVM memory; no Kotlin/JVM/Gradle/SDK/CI executed.",
+  "counter_assertions_not_executed": {
+    "old_repeated_comparisons_1001dates_120months": 120120,
+    "new_date_visits_same_input": 1001,
+    "large_generated_dates": 525653,
+    "maximum_month_buckets": 120
+  },
+  "tests": "Actual BodyVoyage/SelfWorld, original count reference for finished/in-progress sessions, observed/planned activities, future/current days, 120month cap+older year access, DST Paris vsUTC boundary, genuine new helper single-pass work counters, empty/future-only worlds.",
+  "checks": "Lexical imports OK1735files/1364symbols; balanced delimiters2sources.",
+  "preserved": "No UI/pinned/Main/VM/Store/BodyFacts/geometry/atlas/C14 markers/G cancellation sources changed; no private journal retention/cache. No phone latency/RAM/711ms/924ms comparison claimed."
+}

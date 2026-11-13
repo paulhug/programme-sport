@@ -1,0 +1,80 @@
+   * implementation.
+   *
+   * <p>Custom TestRunner subclasses may wish to override this method to provide alternate
+   * configuration.
+   *
+   * @param config Specification of the SDK version, manifest file, package name, etc.
+   */
+  protected ManifestFactory getManifestFactory(Config config) {
+    Properties properties = getBuildSystemApiProperties();
+    if (properties == null) {
+      properties = new Properties();
+    }
+
+    return new DefaultManifestFactory(properties);
+  }
+
+  protected Properties getBuildSystemApiProperties() {
+    return buildSystemApiPropertiesSupplier.get();
+  }
+
+  protected static Properties loadBuildSystemApiProperties() {
+    try (InputStream resourceAsStream =
+        RobolectricTestRunner.class.getResourceAsStream(
+            "/com/android/tools/test_config.properties")) {
+      if (resourceAsStream == null) {
+        return null;
+      }
+
+      Properties properties = new Properties();
+      properties.load(resourceAsStream);
+      return properties;
+    } catch (IOException e) {
+      return null;
+    }
+  }
+
+  private AndroidManifest getAppManifest(Configuration configuration) {
+    Config config = configuration.get(Config.class);
+    ManifestFactory manifestFactory = getManifestFactory(config);
+    ManifestIdentifier identifier = manifestFactory.identify(config);
+
+    return cachedCreateAppManifest(identifier);
+  }
+
+  private AndroidManifest cachedCreateAppManifest(ManifestIdentifier identifier) {
+    synchronized (appManifestsCache) {
+      AndroidManifest appManifest;
+      appManifest = appManifestsCache.get(identifier);
+      if (appManifest == null) {
+        appManifest = createAndroidManifest(identifier);
+        appManifestsCache.put(identifier, appManifest);
+      }
+
+      return appManifest;
+    }
+  }
+
+  /**
+   * Internal use only.
+   *
+   * @deprecated Do not use.
+   */
+  @Deprecated
+  @VisibleForTesting
+  public static AndroidManifest createAndroidManifest(ManifestIdentifier manifestIdentifier) {
+    List<ManifestIdentifier> libraries = manifestIdentifier.getLibraries();
+
+    List<AndroidManifest> libraryManifests = new ArrayList<>();
+    for (ManifestIdentifier library : libraries) {
+      libraryManifests.add(createAndroidManifest(library));
+    }
+
+    return new AndroidManifest(
+        manifestIdentifier.getManifestFile(),
+        manifestIdentifier.getResDir(),
+        manifestIdentifier.getAssetDir(),
+        libraryManifests,
+        manifestIdentifier.getPackageName(),
+        manifestIdentifier.getApkFile());
+  }

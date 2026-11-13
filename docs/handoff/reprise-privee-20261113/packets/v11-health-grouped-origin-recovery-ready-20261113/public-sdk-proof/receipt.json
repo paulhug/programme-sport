@@ -1,0 +1,9 @@
+{
+  "main": "https://github.com/androidx/androidx/blob/androidx-main/health/connect/connect-client/src/main/java/androidx/health/connect/client/impl/platform/response/ResponseConverters.kt",
+  "immutablePre2025": "https://github.com/androidx/androidx/blob/04be71c7696bd798a299e2a35ff57e461c7b6c90/health/connect/connect-client/src/main/java/androidx/health/connect/client/impl/platform/response/ResponseConverters.kt",
+  "finding": "Current converter uses empty origins for grouped results on U extension<10. Immutable20241009 converter used an empty default origin getter for all grouped results; ungrouped AggregateRecordsResponse supplies ::getDataOrigins. No claim that source checkout exactly equals shipped1.1.0 binary or explains an owner device; device extension not inspected.",
+  "files": {
+    "ResponseConverters-androidx-main.kt": "aaacb1fafad00763077602b02ae873579fae10afcc9f3f9a0c62a071b4e712d7",
+    "ResponseConverters-20241009.kt": "3a8dc90198ee77c770d13dc7ba5e0a47f2d42735a6d21f9cbe8f4ee12395cc2d"
+  }
+}

@@ -1,0 +1,24 @@
+from pathlib import Path
+import json,re,sys
+sys.path.insert(0,'/workspace/programme-sport/tools')
+from check_compose_imports import strip_comments_and_strings
+root=Path('/tmp/v11-ui-integration-20261113-b');selected=json.loads((root/'source-selection.json').read_text())
+findings=[]
+for rel in selected:
+ if not rel.endswith('.kt'):continue
+ raw=(root/rel).read_text();code=strip_comments_and_strings(raw)
+ for m in re.finditer(r'\bActivity\s*\(',code):
+  start=m.end();depth=0;args=[];offset=start
+  for i in range(start,len(code)):
+   c=code[i]
+   if c in '({[':depth+=1
+   elif c in ')}]':
+    if c==')' and depth==0:
+     args.append(code[offset:i]);break
+    depth-=1
+   if c==',' and depth==0:args.append(code[offset:i]);offset=i+1
+  if any(re.match(r'\s*sources\s*=',a) for a in args):continue
+  positional=sum(not re.match(r'\s*\w+\s*=',a) for a in args)
+  if positional>=9:continue
+  findings.append({'file':rel,'line':raw.count('\n',0,m.start())+1,'positional':positional,'arguments':len(args)})
+print(json.dumps(findings,indent=2))

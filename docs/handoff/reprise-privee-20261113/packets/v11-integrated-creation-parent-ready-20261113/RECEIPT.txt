@@ -1,0 +1,14 @@
+READY — intégration création composite / parent / enfant
+
+4 fichiers : 3 sources UI + 1 fichier de 2 parcours SDK Main/Room.
+Aucun SDK/Android/Gradle/Git/CI exécuté. Revue des contrats/source seulement.
+
+Corrections causales :
+- Éditeur enfant : remplace fermeture indépendante au onSaved par receipt du GoalEditorContinuityHost existant. Une seule progression, brouillon privé RAM conservé, fermeture composition courante RESUMED après succès exact.
+- Compositeur parent : ack du ticket commis une seule fois et seulement RESUMED. Aucun nouveau parent au retour, aucun stockage.
+- Main (patch séparé, Root seul) : chosenPlanId dans weekSourceOverlay. Après planning→aperçu, WeekReview ne doit pas recouvrir l’aperçu ; fermeture revient à la même revue.
+
+Parcours 1 : vraie première ouverture/Plus tard→Jour→Créer ; phrase six axes, première revue abandonnée et rectification140→150, rotation, vieux confirm refusé, double confirm→un seul Goal composite. Création d’un seul parent par rattachement, rotation/PAUSE pendant vrai commit Room, receipt repris. Jour six références→Semaine→planning→aperçu→retour. Édition propre priorité/échéance enfant, rotation, double save, exact parent/provenance, aucune performance inventée.
+Parcours 2 : accès direct après deux écrans ; même adoption/groupement ; parent modifié réellement en Room pendant brouillon enfant. Refus vieux/frais submit sur ancienne source, conservation rotation, rechargement explicite, double save queued, rotation+PAUSE pendant commit, ack seulement RESUMED, anciens gestes rejoués sans écritures.
+
+Dépendances : acquis GoalEditor receipt/gestures SimpleGoal7, composite UI FreeCompositeDay3, planning7 Main r2 et wrappers existants. Aucun nouveau contrat VM/Repo/Core/IA. Main overlay patch requis pour les deux parcours aperçus. Fixtures Settings UTC/budget/matériel explicitement confirmés : aucun résultat ni niveau inventé. CanonicalProgramContext.resolve sert à relire les six axes ; RAW conserve les sources CAS. Sources/test gelés hors WIP des autres agents.

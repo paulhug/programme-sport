@@ -1,0 +1,7 @@
+{
+  "app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthImportDateReadingTest.kt": {
+    "origin": "24d3 + QA8 exact Provenance fix + two proven JUnit nonvoid fixes",
+    "sha256": "4c64913bad5659cf22350d8f4142767c30c56219d549083eaca2ab6b5dcda4de",
+    "previous_QA8_sha256": "a47b1751a5a9ff921d34ce5b76ba5380186f16c4096f8c9b305d8754ef2abd23"
+  }
+}

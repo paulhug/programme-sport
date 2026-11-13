@@ -1,0 +1,7 @@
+app-ui/src/main/kotlin/com/programmesport/adaptive/MapLibreRouteRenderer.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/NativeMapRouteData.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/NativeMapMeasuredEncoder.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/NativeMapLabelImages.kt
+app-ui/src/test/kotlin/com/programmesport/adaptive/NativeMapRouteDataTest.kt
+app-ui/src/test/kotlin/com/programmesport/adaptive/NativeMapMeasuredEncoderTest.kt
+app-ui/src/test/kotlin/com/programmesport/adaptive/NativeMapLabelImagesTest.kt

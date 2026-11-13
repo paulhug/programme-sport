@@ -1,0 +1,49 @@
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt
+@@ -1457,6 +1457,30 @@
+     var weekReviewSection by rememberSaveable { mutableIntStateOf(0) }
+     var weekReviewSource by rememberSaveable { mutableStateOf(false) }
+     var weekReviewAssistant by rememberSaveable { mutableStateOf(false) }
++    val openPlanningGoalSource: (Goal, GoalProgram?) -> Unit = planningGoal@{ expectedGoal, expectedParent ->
++        if (navigationDataEpoch != vm.dataEpoch.value || !vm.journalGestureAccepted(journalGesture)) return@planningGoal
++        val freshGoal = vm.state.value.goals.singleOrNull { it.id == expectedGoal.id }
++        val freshParent = expectedGoal.programId?.let { id -> vm.state.value.goalPrograms.singleOrNull { it.id == id } }
++        if (freshGoal != expectedGoal || freshParent != expectedParent || expectedGoal.programId != expectedParent?.id) {
++            vm.message.value = "L’objectif ou son programme a changé. Relis sa source depuis la semaine."
++        } else {
++            weekReviewOpen = false; weekReviewSource = false
++            if (expectedParent != null && com.programmesport.chemin.c6.AmbitionAdoption.isAmbition(expectedGoal)) {
++                selectFeature("goal-projects")
++                assistantProgramId = expectedParent.id
++                ambitionGoalId = expectedGoal.id
++            } else {
++                modal = null
++                openGoal(expectedGoal.id, true)
++            }
++        }
++    }
++    val choosePlanningGoals: () -> Unit = {
++        if (navigationDataEpoch == vm.dataEpoch.value && vm.journalGestureAccepted(journalGesture)) {
++            weekReviewOpen = false; weekReviewSource = false
++            selectFeature("coach")
++        }
++    }
+     val selfHost = rememberSelfHost(vm, state)
+     var askKeys by rememberSaveable { mutableStateOf("") }
+     val askStack = remember(askKeys) { askKeys.split('\u001F').mapNotNull { com.programmesport.experience.copilot.SelfNode.parse(it.ifEmpty { null }) } }
+@@ -2645,11 +2669,13 @@
+                 ?.takeIf { id -> com.programmesport.experience.planning.PlanningForm.sports.any { it.id == id } } ?: "other"
+             SportPlanningScreen(vm, { modal = "builder" }, { p ->
+                 modal = null; showPlan(p)
+-            }, initialDraft = com.programmesport.experience.planning.EngagementDraft(
++            }, chooseGoals = choosePlanningGoals, onOpenGoalSource = openPlanningGoalSource,
++                initialDraft = com.programmesport.experience.planning.EngagementDraft(
+                 name = draft?.name.orEmpty(), sport = sport, weekly = false,
+                 minutes = null, customMinutes = true))
+         }
+-        "planning" -> SportPlanningScreen(vm, { modal = null }, { p -> modal = null; showPlan(p) })
++        "planning" -> SportPlanningScreen(vm, { modal = null }, { p -> modal = null; showPlan(p) },
++            chooseGoals = choosePlanningGoals, onOpenGoalSource = openPlanningGoalSource)
+         "reset" ->
+             Confirm(
+                 "Effacer le journal local ?",

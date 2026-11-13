@@ -1,0 +1,53 @@
+{
+  "command": [
+    "python3",
+    "/tmp/v11-official-ci24d3-recovery-20261113/source/tools/ci_gradle_watch.py",
+    "--mode",
+    "targeted",
+    "--output",
+    "/tmp/v11-official-gradle-run-20261113/sdk-causal-six/observation",
+    "--",
+    "bash",
+    "/tmp/v11-official-gradle-run-20261113/root-command-sequential.sh",
+    "/tmp/v11-official-ci24d3-recovery-20261113/source",
+    "/tmp/v11-official-gradle-run-20261113",
+    ":app-ui:testDebugUnitTest",
+    "-I",
+    "/tmp/v11-official-ci24d3-recovery-20261113/source/tools/ci-test-observer.gradle",
+    "-I",
+    "/tmp/v11-official-gradle-run-20261113/sdk-causal-six/selection.gradle",
+    "-Dorg.gradle.jvmargs=-Xmx4g -Dfile.encoding=UTF-8",
+    "--tests",
+    "com.programmesport.adaptive.HealthConnectDailyAggregationJourneyTest",
+    "--tests",
+    "com.programmesport.adaptive.HealthConnectDensePaginationTest",
+    "--tests",
+    "com.programmesport.adaptive.HealthConnectHistoryRevocationTest",
+    "--tests",
+    "com.programmesport.adaptive.HealthSessionJourneyTest",
+    "--tests",
+    "com.programmesport.adaptive.SamsungNavigationJourneyTest",
+    "--tests",
+    "com.programmesport.adaptive.SamsungUpgradeJourneyTest"
+  ],
+  "environment": {
+    "SPORT_CI_TEST_EVENT_DIR": "/tmp/v11-official-gradle-run-20261113/sdk-causal-six/events",
+    "SPORT_TEST_JAVA_HOME": "/workspace/sport-toolchain/java21",
+    "PYTHONDONTWRITEBYTECODE": "1"
+  },
+  "observer_budget_seconds": 3600,
+  "observer_active_test_stall_seconds": 300,
+  "failFast": true,
+  "classes": [
+    "com.programmesport.adaptive.HealthConnectDailyAggregationJourneyTest",
+    "com.programmesport.adaptive.HealthConnectDensePaginationTest",
+    "com.programmesport.adaptive.HealthConnectHistoryRevocationTest",
+    "com.programmesport.adaptive.HealthSessionJourneyTest",
+    "com.programmesport.adaptive.SamsungNavigationJourneyTest",
+    "com.programmesport.adaptive.SamsungUpgradeJourneyTest"
+  ],
+  "test_sdk_and_graphics": "existing class/method annotations unchanged (API33 legacy method, API34 and API36 native)",
+  "identity": "LOCAL_BUILD_FILES / EXPLICIT_CALLER_BUILD_IDENTITY",
+  "fake_github_environment": false,
+  "not_launched_yet": true
+}

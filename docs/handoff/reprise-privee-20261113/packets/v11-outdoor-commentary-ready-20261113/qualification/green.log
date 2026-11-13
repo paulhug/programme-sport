@@ -1,0 +1,10 @@
+/tmp/v11-outdoor-commentary-validation-20261113/tests/OutdoorRecordingMetricsTest.kt:100:45: warning: 'val id: Long' is deprecated. Deprecated in Java.
+        val thread = Thread.currentThread().id
+                                            ^^
+JUnit version 4.13.2
+.............OUTDOOR_LIVE_METRICS samples=30000 readings=100 fullNs=143890380 scalarNs=25969 fullAllocatedBytes=12028312 scalarAllocatedBytes=18424 hostOnly=true
+...........
+Time: 0.444
+
+OK (24 tests)
+

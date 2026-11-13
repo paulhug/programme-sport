@@ -1,0 +1,6 @@
+engine-core/src/main/kotlin/com/programmesport/SessionReducer.kt
+engine-core/src/test/kotlin/com/programmesport/RetiredSetUndoTest.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/Training2027.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/TrainingPages2027.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/TrainingCommandScope.kt
+app-ui/src/test/kotlin/com/programmesport/adaptive/LiveAdaptationTimerIntegrityJourneyTest.kt

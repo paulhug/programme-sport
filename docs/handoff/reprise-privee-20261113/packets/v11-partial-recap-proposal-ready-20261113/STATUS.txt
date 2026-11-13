@@ -1,0 +1,6 @@
+READY I — stale proposal admission after canonical goal/session changes.
+3 SDK scenarios written only, not compiled or executed locally. No JVM/Gradle/Android/CI run.
+Production delta: disposal+busy on sport proposal, disposal/current source+scene on RecapNext, exact rendered actionVisibleHeads re-read before preparing/opening either proposal. Existing Root start CAS untouched.
+SDK real runtime/Reducer/Room partial closure -> goal target update without changing session -> correction with exact RPE8.125 -> source reader/contribution scenes6 -> RESET_STEP removes actual -> absent set reader -> new preview no journal writes.
+Two component cases: parent lease stays current during unmount/remount; busy rejects old preview and duration callbacks.
+No CoreProgress, Assistant resolver, pinned source, Root Main/VM/Repo change. Prior H precision/owners retained unchanged.

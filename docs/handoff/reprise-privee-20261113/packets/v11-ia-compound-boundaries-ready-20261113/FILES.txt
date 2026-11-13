@@ -1,0 +1,4 @@
+engine-core/src/main/kotlin/com/programmesport/AssistantRequestModes.kt
+engine-core/src/test/kotlin/com/programmesport/AssistantCompoundCommandBoundariesTest.kt
+app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantCompoundCancellationJourneyTest.kt
+app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantActionQueueJourneyTest.kt

@@ -1,0 +1,9 @@
+{
+  "/tmp/v11-official-gradle-run-20261113/buildout-h4/data-local/intermediates/built_in_kotlinc/debug/compileDebugKotlin/classes/com/programmesport/healtharchive/HealthDataStore.class": "7db425fd89c0ea44621aa435d59d43232d6d3b222ca7ca8b7df9a507da6f4c78",
+  "/tmp/v11-official-gradle-run-20261113/buildout-h4/data-local/intermediates/built_in_kotlinc/debug/compileDebugKotlin/classes/com/programmesport/Repository.class": "8b531f4bfbd3639875d06b3909652df2e27beaccf5db40c527087ec99321e070",
+  "/tmp/v11-official-gradle-run-20261113/buildout-h4/domain-model/classes/kotlin/main/com/programmesport/healtharchive/EpisodeEvidenceQuery.class": "d47e34b81d33e2024f9ef36a68b04355ff479252fdec75d0b15c492c679dc878",
+  "/tmp/v11-official-gradle-run-20261113/buildout-h4/domain-model/classes/kotlin/main/com/programmesport/healtharchive/HealthEpisodes.class": "ccb3f44d05a8aecb2156529c8cda9bb32cb9430e4ead084d17f5ff64c9b0cdd5",
+  "/tmp/v11-official-gradle-run-20261113/buildout-h4/engine-core/classes/kotlin/main/com/programmesport/HealthBrowseWindow.class": "58aa02bd4348db8d628fc9e456dfff230663a78377a90e31c36756b47f30f274",
+  "/tmp/v11-official-gradle-run-20261113/buildout-h4/app-ui/intermediates/built_in_kotlinc/preview/compilePreviewKotlin/classes/com/programmesport/adaptive/Computed.class": "b0b93b81fbed342abc80c4f197406c22d23cf1004e32fd84a8522d6ca35e057b",
+  "/tmp/v11-official-gradle-run-20261113/buildout-h4/app-ui/intermediates/built_in_kotlinc/preview/compilePreviewKotlin/classes/com/programmesport/adaptive/HealthImportReadOwner.class": "c6ade89f90cf5b3c6bb115ba65c65a670ed9903dadf231eefc41f33642daf146"
+}

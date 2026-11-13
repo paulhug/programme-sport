@@ -1,0 +1,12 @@
+New confirmed WeekActions intentions only. Existing journal and payload fields carry the new values; nothing is RAM-only about this persisted metadata. No schema, key or cryptographic algorithm changes.
+
+Source.recordId FINAL v1:
+`planner:v1:<base64url(plan.id)>:<base64url(goal.id)>:<base64url(goal.programId) or ->:<original-slot-epoch-ms>:<originalPlanDigest>`
+
+Tokens use exact strict UTF-8, URL-safe Base64 without padding; no normalization. The last field is the existing AssistantGateway.digest of the exact Plan serialized with existing Codec. Original slot is canonical decimal within existing Journal civil bounds. New Activity.id is `week-` plus the first 32 existing digest characters of this complete recordId. Source.at remains the proposal issue clock, Source.name remains its human plan title, Origin remains MANUAL and dataDomain stays unchanged. Two owners/slots/source prescriptions therefore retain distinct identities. Re-emission of the exact same source is deterministic.
+
+Only existing activity payload values (`sources[].recordId`, `id`, matching Entry.entity) change on NEW confirmed events. Existing `planner:<planId>` records remain readable, unmodified and explicitly unattributed. PathPlacement retains its existing legacy records; its contract does not provide a canonical owner. No migration/reconstruction of old events or intermediate unpublished v1 shapes.
+
+The envelope/hash is provenance, never authorization. Admission requires canonical manual source shape, a bound occurrence ID, one coherent envelope, current owner/parent/family and exact current prescription; P4/CAS remains mandatory. Source content digest and slot describe the ORIGINAL issued source. Corrections and relocations retain that origin; the reader does not claim the current dose equals the original digest. Unknown, imported, mixed Health or unresolved transport provenance is not promoted. Privacy classifiers are unchanged.
+
+API: PlannedSessionProvenance.read(Activity): Reading?; Reading.planId, goalId?, programId?, originalSlotAt?, originalPlanDigest?, attributed. Reading is an ephemeral non-serializable class with redacted toString. Generator helpers are internal and used by the existing WeekActions.prepare producer. SportPlanner consumes the trace for existing-intention matching; PlannedSessionFollowUp consumes it for owner-specific coverage. With legacy/unknown owners, the acquired family behavior remains unchanged and no owner is inferred.

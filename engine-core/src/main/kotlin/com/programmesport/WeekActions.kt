@@ -50,15 +50,19 @@ object WeekActions {
                 running && (step.paceLow == null || (reference == null && world.input.settings.easyPace == null) || reference?.origin == StepPaceOrigin.DEFAULT_PRUDENT_PACE)
             }
             if (unreferencedRun) { reasons += "Une course sans référence d’allure n’est pas adoptée."; return@mapNotNull null }
-            val content = Codec.json.encodeToString(Plan.serializer(), plan)
-            val id = "week-${AssistantGateway.digest((dated.slot.startAt.toString() + content).toByteArray()).take(32)}"
+            val owner = world.input.goals.singleOrNull { it.id == dated.placedForGoalId }
+                ?: run { reasons += "L’objectif canonique de cette proposition est absent ou ambigu ; relire la semaine."; return@mapNotNull null }
+            val origin = PlannedSessionProvenance.source(plan, owner, world.now, dated.slot.startAt)
+            val id = PlannedSessionProvenance.activityId(checkNotNull(origin.recordId))
             if (world.activities.any { it.id == id }) return@mapNotNull null
             reasons += dated.reason
             Activity(id, plan.sport, dated.slot.startAt, zone.id,
                 duration = chosen.estimatedMinutes * 60L,
-                sources = listOf(Source(Origin.MANUAL, plan.name, at = world.now, recordId = "planner:${plan.id}")),
+                sources = listOf(origin),
                 targets = plan.steps, state = ActivityState.PLANNED, context = if(plan.calibration) "calibration" else "normal",
-                planned = plan.steps.groupBy { it.exercise }.mapValues { (_, steps) -> steps.sumOf { it.sets } })
+                planned = plan.steps.groupBy { it.exercise }.mapValues { (_, steps) -> steps.sumOf { it.sets } }).also {
+                    InputLimits.json(Codec.json.encodeToString(Activity.serializer(), it), InputLimits.BACKUP_BYTES)
+                }
         }.distinctBy { it.id }
         require(activities.isNotEmpty()) { "Aucune proposition datée et compatible n’est disponible pour cette semaine." }
         return WeekAdoption.issued(activities, world.journalRevisions, start, end, reasons.distinct())

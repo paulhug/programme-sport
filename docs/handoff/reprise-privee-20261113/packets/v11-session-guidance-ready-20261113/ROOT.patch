@@ -1,0 +1,11 @@
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/AndroidSessionRuntime.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/AndroidSessionRuntime.kt
+@@ -26,7 +26,7 @@
+ /** No Activity, ViewModel or UI callback is retained here. */
+ enum class SessionBackgroundState { STOPPED, STARTING, RUNNING, PAUSED_NOTIFICATION, BLOCKED }
+ class AndroidSessionRuntime(private val app: SportApplication) {
+-    internal val voiceCoach = SessionVoiceCoach(app)
++    internal val voiceCoach = SessionVoiceCoach(app, currentSession = { runtime.state.value.session }, currentClock = { runtime.clock.now() })
+     /** Nom d'exercice du catalogue seulement : un identifiant inconnu n'est jamais montré hors de l'application. */
+     internal fun catalogExerciseFr(id: String): String? = app.sessionPack.exercises.firstOrNull { it.id == id }?.fr
+     internal fun updateVoice(session: Session, now: BenchmarkClock) =

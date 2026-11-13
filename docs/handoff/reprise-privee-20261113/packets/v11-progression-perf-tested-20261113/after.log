@@ -1,0 +1,10 @@
+CORPUS goals=6 activities=306 sets=2928 tests=53 observations=365 points=[169, 222, 169, 169, 353, 0] digest=a3e6c160ef4a7e37adf9c6f3ff9053c38cd380f1d44cfecef76812742594eafe
+METRIC parse msMedian=3.1487228 allocatedBytesMedian=7217364 cpuMsMedian=3.0535565
+METRIC progress msMedian=1.038432 allocatedBytesMedian=2758460 cpuMsMedian=1.0379616999999999
+METRIC references msMedian=1.0513926999999998 allocatedBytesMedian=2751596 cpuMsMedian=1.0472746
+METRIC paired msMedian=2.0948664 allocatedBytesMedian=5510052 cpuMsMedian=1.98208
+METRIC page msMedian=8.1077685 allocatedBytesMedian=19944492 cpuMsMedian=7.9313894000000005
+METRIC shared-page msMedian=4.0520885 allocatedBytesMedian=9993932 cpuMsMedian=3.962884
+SCANS shared activities=306 tests=53 observations=365
+CATALOG scans=621 exercises=207
+SCANS paired activities=612 tests=106 observations=730 sink=200536964

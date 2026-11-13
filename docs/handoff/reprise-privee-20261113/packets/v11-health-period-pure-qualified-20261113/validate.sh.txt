@@ -1,0 +1,20 @@
+#!/bin/bash
+set -euo pipefail
+TASK_HERE=/tmp/v11-health-period-pure-validation-20261113
+TASK_BUILD=/tmp/v11-official-gradle-run-20261113/buildout-h4
+TASK_CACHE=/tmp/v11-official-gradle-run-20261113/gradle-home/caches
+TASK_LIB=/tmp/v11-jvm-20261113-a/tools/local-jvm-harness/libs
+TASK_JAVA=/workspace/sport-toolchain/java21/bin/java
+TASK_APP="$TASK_BUILD/app-ui/intermediates/built_in_kotlinc/preview/compilePreviewKotlin/classes"
+TASK_DATA="$TASK_BUILD/data-local/intermediates/built_in_kotlinc/debug/compileDebugKotlin/classes"
+TASK_RUNTIME="$TASK_CACHE/9.6.0/transforms/753840d2cb9f9215e7ea1e178068929a/transformed/runtime/jars/classes.jar"
+TASK_COMPOSE_PLUGIN="$TASK_CACHE/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-compose-compiler-plugin-embeddable/2.4.20/5c08de3ae7176d3da7959cbff9dcfd0e196c39b2/kotlin-compose-compiler-plugin-embeddable-2.4.20.jar"
+TASK_COMPILER="$TASK_LIB/kotlin-compiler-embeddable-2.4.20.jar:$TASK_LIB/kotlin-stdlib-2.4.20.jar:$TASK_LIB/kotlin-script-runtime-2.4.20.jar:$TASK_LIB/kotlin-reflect-2.4.20.jar:$TASK_LIB/annotations-26.0.2.jar:$TASK_LIB/kotlinx-coroutines-core-jvm-1.10.2.jar"
+TASK_CP="$TASK_APP:$TASK_DATA:$TASK_BUILD/domain-model/classes/kotlin/main:$TASK_BUILD/engine-core/classes/kotlin/main:$TASK_LIB/kotlin-stdlib-2.4.20.jar:$TASK_LIB/annotations-26.0.2.jar:$TASK_LIB/kotlinx-coroutines-core-jvm-1.10.2.jar:$TASK_LIB/kotlinx-serialization-core-jvm-1.9.0.jar:$TASK_LIB/kotlinx-serialization-json-jvm-1.9.0.jar:$TASK_RUNTIME"
+TASK_JUNIT="$TASK_LIB/junit-4.13.2.jar:$TASK_LIB/hamcrest-core-1.3.jar"
+mkdir -p "$TASK_HERE/out/main" "$TASK_HERE/out/test"
+printf '%s\n' "$TASK_CP" > "$TASK_HERE/classpath.txt"
+"$TASK_JAVA" -Xmx1g -cp "$TASK_COMPILER" org.jetbrains.kotlin.cli.jvm.K2JVMCompiler -no-stdlib -jvm-target 17 -nowarn -module-name app-ui -Xfriend-paths="$TASK_APP" -Xplugin="$TASK_COMPOSE_PLUGIN" -cp "$TASK_CP" -d "$TASK_HERE/out/main" "$TASK_HERE/HealthPeriodAnalysisRead.kt" > "$TASK_HERE/main-build.log" 2>&1
+"$TASK_JAVA" -Xmx1g -cp "$TASK_COMPILER" org.jetbrains.kotlin.cli.jvm.K2JVMCompiler -no-stdlib -jvm-target 17 -nowarn -module-name app-ui -Xfriend-paths="$TASK_HERE/out/main,$TASK_APP" -cp "$TASK_HERE/out/main:$TASK_CP:$TASK_JUNIT" -d "$TASK_HERE/out/test" "$TASK_HERE/HealthPeriodBoundsPureTest.kt" > "$TASK_HERE/test-build.log" 2>&1
+"$TASK_JAVA" -Xmx1g -cp "$TASK_HERE/out/test:$TASK_HERE/out/main:$TASK_CP:$TASK_JUNIT" org.junit.runner.JUnitCore com.programmesport.adaptive.HealthPeriodBoundsPureTest > "$TASK_HERE/junit.log" 2>&1
+cat "$TASK_HERE/junit.log"

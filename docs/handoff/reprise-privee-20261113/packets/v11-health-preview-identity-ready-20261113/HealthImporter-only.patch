@@ -1,0 +1,59 @@
+--- a/connectors/src/main/kotlin/com/programmesport/HealthImporter.kt
++++ b/connectors/src/main/kotlin/com/programmesport/HealthImporter.kt
+@@ -2,6 +2,8 @@
+ 
+ import kotlinx.coroutines.CancellationException
+ import kotlinx.coroutines.Dispatchers
++import kotlinx.coroutines.currentCoroutineContext
++import kotlinx.coroutines.ensureActive
+ import kotlinx.coroutines.TimeoutCancellationException
+ import kotlinx.coroutines.flow.MutableStateFlow
+ import kotlinx.coroutines.flow.asStateFlow
+@@ -55,6 +57,7 @@
+ 
+     suspend fun refresh() = operation {
+         val access = gateway.access()
++        currentCoroutineContext().ensureActive()
+         // Retire a known-revoked preview before pending cleanup or the journal snapshot
+         // can suspend. Cancellation of that work must not restore the old presentation.
+         observeAccess(access)
+@@ -154,10 +157,21 @@
+             )
+     }
+ 
+-    suspend fun confirm(choices: Map<String, HealthImportChoice>) = operation {
++    suspend fun confirm(choices: Map<String, HealthImportChoice>) = confirm(choices, mutable.value.review)
++
++    /** A UI gesture owns the exact rendered preview, even if the next read has equal entities. */
++    suspend fun confirm(choices: Map<String, HealthImportChoice>, expectedReview: HealthImportReview?) = operation {
++        fun currentPreview(): Boolean = expectedReview != null && mutable.value.review === expectedReview
++        fun retired() {
++            mutable.value = mutable.value.copy(skipped = true,
++                message = "L’aperçu a changé. Relisez les données puis confirmez l’aperçu actuel.")
++        }
++        if (!currentPreview()) { retired(); return@operation }
+         val current = mutable.value
+-        val review = requireNotNull(current.review)
++        val review = requireNotNull(expectedReview)
+         verifyAccess(current.categories)
++        currentCoroutineContext().ensureActive()
++        if (!currentPreview()) { retired(); return@operation }
+         require(sync != null || choices.values.any { it.action != HealthImportAction.SKIP })
+         val count = commit(review, choices)
+         if (sync != null) {
+@@ -226,6 +240,7 @@
+ 
+     private suspend fun verifyAccess(categories: Set<HealthCategory>): HealthAccess {
+         val access = gateway.access()
++        currentCoroutineContext().ensureActive()
+         observeAccess(access)
+         if (
+             access.availability != HealthAvailability.AVAILABLE ||
+@@ -236,6 +251,7 @@
+     }
+ 
+     private suspend fun operation(block: suspend () -> Unit) {
++        currentCoroutineContext().ensureActive()
+         if (!gate.tryLock()) {
+             mutable.value =
+                 mutable.value.copy(

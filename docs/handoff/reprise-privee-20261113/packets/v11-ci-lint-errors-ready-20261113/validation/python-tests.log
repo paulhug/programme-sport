@@ -1,0 +1,20 @@
+test_all_xml_errors_include_exact_locations_ids_source_not_first_only (test_ci_lint_errors.LintErrorsTest.test_all_xml_errors_include_exact_locations_ids_source_not_first_only) ... ok
+test_boolean_identifiers_are_not_integer_provenance (test_ci_lint_errors.LintErrorsTest.test_boolean_identifiers_are_not_integer_provenance) ... ok
+test_cli_emits_both_exact_errors_and_refuses_overwriting_evidence (test_ci_lint_errors.LintErrorsTest.test_cli_emits_both_exact_errors_and_refuses_overwriting_evidence) ... ok
+test_decoded_report_budget_and_windows_zip_roots_are_refused (test_ci_lint_errors.LintErrorsTest.test_decoded_report_budget_and_windows_zip_roots_are_refused) ... ok
+test_duplicate_zip_members_traversal_and_symlinks_refused_without_extraction (test_ci_lint_errors.LintErrorsTest.test_duplicate_zip_members_traversal_and_symlinks_refused_without_extraction) ... ok
+test_each_source_run_attempt_repo_digest_size_or_artifact_mismatch_refused (test_ci_lint_errors.LintErrorsTest.test_each_source_run_attempt_repo_digest_size_or_artifact_mismatch_refused) ... ok
+test_entities_and_duplicate_json_keys_refused (test_ci_lint_errors.LintErrorsTest.test_entities_and_duplicate_json_keys_refused) ... ok
+test_html_only_empty_or_warning_only_is_not_a_lint_pass (test_ci_lint_errors.LintErrorsTest.test_html_only_empty_or_warning_only_is_not_a_lint_pass) ... ok
+test_malformed_supported_report_cannot_disappear_beside_a_valid_report (test_ci_lint_errors.LintErrorsTest.test_malformed_supported_report_cannot_disappear_beside_a_valid_report) ... ok
+test_raw_sarif_unknown_location_stays_unknown_never_line_zero (test_ci_lint_errors.LintErrorsTest.test_raw_sarif_unknown_location_stays_unknown_never_line_zero) ... ok
+test_raw_xml_sarif_receipt_binds_actual_report_not_parent_zip_digest (test_ci_lint_errors.LintErrorsTest.test_raw_xml_sarif_receipt_binds_actual_report_not_parent_zip_digest) ... ok
+test_sarif_indexed_artifact_uses_the_declared_file_and_rejects_invalid_index (test_ci_lint_errors.LintErrorsTest.test_sarif_indexed_artifact_uses_the_declared_file_and_rejects_invalid_index) ... ok
+test_sarif_rule_default_is_followed_but_warning_never_promoted (test_ci_lint_errors.LintErrorsTest.test_sarif_rule_default_is_followed_but_warning_never_promoted) ... ok
+test_unknown_severity_rule_index_or_conflicting_rule_id_refused (test_ci_lint_errors.LintErrorsTest.test_unknown_severity_rule_index_or_conflicting_rule_id_refused) ... ok
+test_zip_enumerates_all_reports_without_claiming_unique_errors_or_lint_pass (test_ci_lint_errors.LintErrorsTest.test_zip_enumerates_all_reports_without_claiming_unique_errors_or_lint_pass) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 0.187s
+
+OK

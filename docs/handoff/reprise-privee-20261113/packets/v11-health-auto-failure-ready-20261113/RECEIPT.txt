@@ -1,0 +1,14 @@
+Automatic Health observation/error ownership — READY
+
+3 exact source files. No central patch. No calendar/frequency/quota/permissions change.
+
+Proven source causes:
+- guardedRefresh checked request sequence only: an older provider access failure could publish after another live preference owner retired/replaced its generation without incrementing this controller's request sequence.
+- foreground BUSY/RETRY inspection used generic guarded error publisher; a non-cooperative provider exception after Job cancellation could still overwrite current error.
+- background afterSession/onHidden inspected access then trigger(access) loaded the newest preference state: an old source response could enqueue a NEW generation rather than its own.
+
+Corrections: observation generation captured once before access and shared with its failure publisher; current Job checked. Foreground continuation/error/trigger belong to exact Job/config/generation/visibility epoch. Background trigger captures generation/config/visibility epoch before launch and rechecks before/after inspection; disabled background does not inspect a provider merely to discard its result. Work.trigger keeps the legacy one-argument API, with internal expected-generation admission checked after its mutex acquisition. No source values in errors; current actor failures remain visible.
+
+7 SDK tests WRITTEN, NOT COMPILED OR EXECUTED: actual controller/HealthAutoPreferences/Room/WorkManager with synthetic gateway. Old refresh failure after disabled generation; old failure after enabled source replacement; current failure remains visible and payload-free; actual foreground BUSY retry Job cancelled then noncooperative exception; old background failure after replacement; old background success cannot enqueue new generation; old trigger rejected/current trigger idempotently accepted. No acquired tests/fixtures edited.
+
+Lexical import check OK1690files/1351symbols; delimiter3files OK. These are lexical checks only, not Kotlin/SDK execution. No Git/Gradle/CI/device operations. HealthAutoScheduleTest historical redness was not presumed current and its body/source were untouched. Existing DEVICE/day/DST reader fences and scheduling frequency remain unchanged.

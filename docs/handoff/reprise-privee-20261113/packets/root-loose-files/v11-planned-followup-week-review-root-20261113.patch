@@ -1,0 +1,35 @@
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/WeekReview2027.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/WeekReview2027.kt
+@@ -43,6 +43,32 @@
+                     Overline("Dernière semaine civile revue · ${report.zoneId}")
+                     Text("Du ${report.facts.civilFrom} au ${report.facts.civilUntilExclusive} (fin exclue)", style = MaterialTheme.typography.titleLarge)
+                     Text("Les faits sont enregistrés. Les propositions restent à confirmer. Une période non renseignée ne signifie pas une inactivité.")
++                }
++                val followUp = computed(state.entries, minute, report.zoneId, clock.refresh) {
++                    val current = SportJournalSnapshot.fromCurrent(vm.pack, state.entries)
++                    PlannedSessionFollowUp.read(vm.pack, current, System.currentTimeMillis())
++                }
++                followUp.value?.takeIf { it.intentions.isNotEmpty() }?.let { pending ->
++                    Panel("Séances prévues à relire") {
++                        pending.reasonsFr.forEach { Text(it) }
++                        pending.intentions.forEach { intention ->
++                            Text("Prévue le ${intention.civilDate} (${intention.sourceZoneId}) · réalisation non renseignée")
++                            TextButton({ source(SelfNode.Activity(intention.source.id)) }) { Text("Ouvrir cette intention et sa source") }
++                        }
++                        pending.alreadyPlanned.forEach { existing ->
++                            TextButton({ source(SelfNode.Activity(existing.id)) }) { Text("Relire la séance déjà prévue") }
++                        }
++                        pending.next?.let { next ->
++                            val proposed = requireNotNull(next.proposal.plan)
++                            Text("Prochaine proposition : ${proposed.plan.name} · ${proposed.estimatedMinutes} min")
++                            Text("Le contenu et le créneau seront relus dans l’aperçu actuel avant toute confirmation.")
++                            Button({ dismiss(); vm.prepareCapabilityAction(CapabilityRequest.AdoptWeek) },
++                                Modifier.fillMaxWidth().testTag("week-review-unconfirmed-next")) {
++                                Text("Aperçu des propositions actuelles")
++                            }
++                        }
++                        OutlinedButton(planning, Modifier.fillMaxWidth()) { Text("Examiner le planning et les contraintes") }
++                    }
+                 }
+                 // V1.1 : la semaine se lit aussi à l'aune des programmes en cours et de leurs repères.
+                 val programReading = computed(state.goals, state.goalPrograms, state.activities, state.tests, state.observations, state.settings, minute, report.zoneId, clock.refresh) {

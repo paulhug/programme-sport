@@ -1,0 +1,3 @@
+76e5a3a1bef5c20ea709306ba3a4708421f89aeff6f7a0fdadd034ed1c4659c6  app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantCompositeTarget.kt
+1b344191563893515247313ca8ec42e20024f2a7da8df59c23914df6d17e2e54  app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantCompositeTargetP4Test.kt
+9f8242982c0b976bf0369b9115c8d5faf6d6984fc2849eb7cd19fce63725dd0a  app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantCompositeCalendarTest.kt

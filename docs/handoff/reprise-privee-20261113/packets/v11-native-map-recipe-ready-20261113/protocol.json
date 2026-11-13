@@ -1,0 +1,18 @@
+{
+  "contract": "native-map-existing-avd-recipe-v1",
+  "steps": [
+    "baseline",
+    "flat",
+    "inclined",
+    "interrupted",
+    "returned",
+    "flat-return"
+  ],
+  "package": "com.programmesport.adaptive.preview",
+  "certificate_sha256": "df0def04a5dc26aa71382b314f60616964ee7f9a99f2d58a799b13f6e0b4f74f",
+  "invocation": "native_map_recipe.py init|step --serial emulator-N --avd EXISTING --source SHA40 --apk APK --apk-sha256 SHA256 --output DIR [--step STEP]",
+  "precondition": "Already-open synthetic Preview map; expose exact 2D/3D controls for each toggle. No network/GPS consent is granted.",
+  "recovery": "Pending actions require --recover capture-current (action returned) or explicit retry-action. Each invocation rechecks installed APK/source/certificate/emulator and evidence hashes.",
+  "inspection": "Inspect full display PNG and exact map bounds separately. Assess actual geography, tilt, source-height buildings, labels/credits and continuity. Every GPU/extrusion verdict remains NOT_EVALUATED; UI selected 3D proves no pixels.",
+  "scope": "No build/install/new AVD/reset/permission/phone/private-data reader. Existing app is returned via reorder-to-front only at returned step."
+}

@@ -1,0 +1,32 @@
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt
+@@ -543,6 +543,12 @@
+                 val cheminHealthAllowed = { !forbidHealth && state.settings.assistantHealthAccess &&
+                     this@AppModel.state.value.settings.assistantHealthAccess &&
+                     (!cloud || cloudPreferences.enabled && cloudPreferences.healthConsent) }
++                val healthPolicyRevision = cloudPreferences.accessRevision()
++                val healthReadToken = Any()
++                val healthReadRevision: () -> Any = {
++                    if (generation == assistantGeneration && (!cloud || cloudPreferences.accessRevision() === healthPolicyRevision)) healthReadToken else Any()
++                }
++                val healthReadZone = { AmbitionPathFeedClock.presentationZone(this@AppModel.state.value.settings) }
+                 val cheminTools = listOf(
+                     CheminTool(repo, pack, com.programmesport.experience.ambition.AmbitionScenes::capacityName, cheminHealthAllowed),
+                     PourquoiCheminTool(repo, pack, com.programmesport.experience.ambition.AmbitionScenes::capacityName, cheminHealthAllowed))
+@@ -559,12 +565,13 @@
+                                     connectTimeout = 5_000; readTimeout = 8_000; try { boundedText(inputStream) } finally { disconnect() } }
+                             }.getOrNull() } }),
+                         // Santé : seulement avec l'accès Santé de l'Assistant ET le consentement Santé en ligne.
+-                        if (!forbidHealth && state.settings.assistantHealthAccess) HealthTool(AssistantHealthArchive.forApplication(getApplication()) { this@AppModel.state.value.settings.assistantHealthAccess && cloudPreferences.healthConsent && cloudPreferences.enabled }) else null,
++                        if (!forbidHealth && state.settings.assistantHealthAccess) HealthTool(AssistantHealthArchive.forApplication(getApplication(), accessRevision = healthReadRevision, currentZone = healthReadZone) { this@AppModel.state.value.settings.assistantHealthAccess && cloudPreferences.healthConsent && cloudPreferences.enabled }, currentZone = healthReadZone) else null,
+                         // Sommeil, poids, pas (HealthFacts, GLM) : mêmes deux accords, réévalués à chaque lecture.
+                         if (!forbidHealth && state.settings.assistantHealthAccess) HealthFactsTool(
+                             open = { kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { com.programmesport.healtharchive.HealthDataFiles.open(getApplication()) } },
+-                            permitted = { this@AppModel.state.value.settings.assistantHealthAccess && cloudPreferences.healthConsent && cloudPreferences.enabled }) else null),
+-                    health=AssistantHealthArchive.forApplication(getApplication()) { this@AppModel.state.value.settings.assistantHealthAccess && !forbidHealth },selectedContext=selectedContext, lease=lease,
++                            permitted = { this@AppModel.state.value.settings.assistantHealthAccess && cloudPreferences.healthConsent && cloudPreferences.enabled },
++                            currentZone = healthReadZone, accessRevision = healthReadRevision) else null),
++                    health=AssistantHealthArchive.forApplication(getApplication(), accessRevision = healthReadRevision, currentZone = healthReadZone) { this@AppModel.state.value.settings.assistantHealthAccess && !forbidHealth },selectedContext=selectedContext, lease=lease,
+                     resumeNote = resumeNote ?: assistantViewports.load(conversation)?.let { viewport ->
+                         com.programmesport.experience.assistant.AssistantResume.plan(java.time.Instant.ofEpochMilli(viewport.lastSeen),
+                             java.time.ZonedDateTime.now(), viewport.atBottom, viewport.anchor != null).contextNoteFr

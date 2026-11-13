@@ -1,0 +1,49 @@
+"""Host tests for CI. No device, file preparation, ADB or health data."""
+import importlib.util
+from pathlib import Path
+import unittest
+
+spec = importlib.util.spec_from_file_location('body_phases', Path(__file__).with_name('body-c14-phases.py'))
+module = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(module)
+SHA = 'a' * 40
+
+
+def rows():
+    return [dict(phase=p, durationNs=17, sourceSha=SHA) for p in sorted(module.PHASES)]
+
+
+class BodyPhaseContractTest(unittest.TestCase):
+    def test_exact_complete_receipt_and_nonmutating_command(self):
+        self.assertEqual(set(module.receipt(rows(), SHA)), module.PHASES)
+        command = module.command(SHA)
+        self.assertIn(module.SELECTOR, command)
+        self.assertIn('nativeD20IsolatedFixture true', command)
+        for forbidden in ('pm clear', 'uninstall', 'install ', 'run-as', 'rm ', 'settings put'):
+            self.assertNotIn(forbidden, command)
+
+    def test_extra_text_partial_duplicate_source_or_bad_duration_refused(self):
+        variants = []
+        value = rows(); value[0]['text'] = 'PRIVATE'; variants.append(value)
+        variants.append(rows()[:-1])
+        value = rows(); value[0] = value[1]; variants.append(value)
+        value = rows(); value[0]['sourceSha'] = 'b' * 40; variants.append(value)
+        for bad in (True, -1, 0.1, '17', 120_000_000_001):
+            value = rows(); value[0]['durationNs'] = bad; variants.append(value)
+        for value in variants:
+            with self.subTest(value=value):
+                with self.assertRaises(ValueError):
+                    module.receipt(value, SHA)
+
+    def test_duplicate_json_field_is_refused(self):
+        with self.assertRaises(ValueError):
+            module.unique_object([('sourceSha', SHA), ('sourceSha', 'b' * 40)])
+
+    def test_unstamped_source_refused_before_printing_command(self):
+        for sha in ('0' * 40, 'a' * 8, 'a' * 40 + '; extra'):
+            with self.assertRaises(ValueError):
+                module.command(sha)
+
+
+if __name__ == '__main__':
+    unittest.main()

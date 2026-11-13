@@ -1,0 +1,59 @@
+Private image share READY — 2026-11-13
+6 exact Kotlin files; narrow patches for existing helper/Body caller. No central
+Main/AppModel/LocalStore/HealthDataStore changes. No pinned Chapter/Brief/Health edits,
+no backup/restore/crypto/manifest/permission changes. Body C14 geometry/instrumentation
+and region code untouched; Body mutation only share call, share sheet, ensureActive import.
+Image render/text payload functions byte-identical to pre-change capture.
+
+Concrete defects:
+1 Body produceState keyed text only could keep a different source/figure bitmap with
+  identical text. Share sheet and synchronous image slot now bind exact source+figure.
+2 Two taps before recomposition could prepare two PNGs. RAM ticket admits one preparation.
+3 withContext(IO) could create a file then lose the returned name on cancellation;
+  no caller owned cleanup. Owned prepare creates with CREATE_NEW, registers ownership
+  before first byte, checks coroutine/source per write and after compress; unsuccessful
+  owned file is removed. Close/source disposal cancels only this exact temporary file.
+4 delete accepted traversal names and purge removed every file in the share directory.
+  Only generated names/real canonical root/regular non-symlink owned paths can expose
+  or delete. Unknown files and symlink targets stay untouched. CREATE_NEW cannot
+  overwrite an existing file; failure does not register/delete someone else's path.
+5 PendingIntent used name.hashCode only; extras are not identity, allowing two images
+  to share a chooser callback capability. Unique Intent.data now includes random leaf
+  filename. Late chosen broadcast ignores retired/missing files; duplicate finished
+  calls cannot erase a chosen file early.
+
+Preparation and external chooser are separate phases. Pause before chooser retires
+preparation and old tap; pause caused by already launched chooser keeps its admitted
+ticket until exact result. Per-ticket keyed registry callback cannot consume a newer
+source/request. Successful result hands file to existing3s chooser-grace +10min read
+retention; these durations unchanged. Cancel/disposal revokes/deletes its own file.
+Only temporary READ grant, never WRITE; no gallery/persistent permission.
+
+Legacy ChapterShareImage.prepare(context,bitmap,prefix) signature kept. Pinned legacy
+chapter caller remains unchanged, including its existing async caller lifetime; this
+lot closes Body's ownership gap, not an unqualified promise about every pinned caller.
+No personal data or hardware measurement. No automatic sharing or new export format.
+
+15 SDK tests WRITTEN, NOT compiled/executed:
+- PrivateImageShareOwnerTest6: double queued taps; pause/fresh tap; chooser pause;
+  late preparation; source close vs replacement; old finish vs newer ticket.
+- PrivateImageShareFileTest7: exact cancellation cleanup; late ownership rejection;
+  traversal/unknown-file preservation; symlink preservation; actual hash-colliding
+  v4 UUID filenames produce distinct PendingIntent senders; read-only URI; late chosen.
+- BodyPrivateShareJourneyTest2: real sheet/native render/PNG/FileProvider+fake chooser,
+  two captured taps→one file; cancel cleans own file; replaced source deletes old file
+  and old chooser result cannot dismiss/delete new sheet/file.
+Acquired ChapterShareImageTest unchanged; group with all3 new suites in future SDK CI.
+
+Python computed collision fixture only (not JVM/app execution):
+corps-6098a821-bbc7-4a9a-a6f0-95c2f9321e29.png
+corps-a219649a-1519-4220-81fb-dcf6153661fd.png
+both Java String polynomial hash661147336. Tests use real prepared images renamed to
+these valid v4 names; no runtime birthday search or invented duplicate identity.
+
+Checks: lexical imports OK1644files/1343symbols, six-file delimiter balance. No Kotlin
+compile/type claim, SDK PASS, device/share-recipient claim. No Git/Gradle/JVM/SDK/CI run.
+
+Separate next defect identified (not changed): CSV picker Main return calls exportCsv
+against current repo with no captured launch dataEpoch, so late picker can export a
+replacement journal. Main/VM reserved Root; requires separate scoped request gate.

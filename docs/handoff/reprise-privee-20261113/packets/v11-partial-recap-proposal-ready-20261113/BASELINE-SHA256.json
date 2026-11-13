@@ -1,0 +1,7 @@
+{
+  "app-ui/src/main/kotlin/com/programmesport/adaptive/NextSportSession2027.kt": "16de8c9409d4cf72d4e16bad7167ffb3766cc108f2d1bc39bd91f02097c26dd3",
+  "app-ui/src/main/kotlin/com/programmesport/adaptive/Training2027Host.kt": "94c1a1d7d723ed4f25db25ef44a3d8c73f608ffc60d4ba0e8da2e0a8b281f9e8",
+  "app-ui/src/main/kotlin/com/programmesport/adaptive/TrainingPages2027.kt": "943fae3537561c7095f205b85b268ada7e771b30d7572791ab759a1bf278f02f",
+  "app-ui/src/test/kotlin/com/programmesport/adaptive/NextSportSessionRetiredControlsTest.kt": null,
+  "app-ui/src/test/kotlin/com/programmesport/adaptive/PartialRecapProposalSourceJourneyTest.kt": null
+}

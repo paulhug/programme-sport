@@ -1,0 +1,10 @@
+{
+  "app-ui/src/main/kotlin/com/programmesport/adaptive/AmbitionAtelier2027.kt": {
+    "before": "4ed100936937b5682dccd024119cab172a68ac3bc039e992cc3c0d67ad097781",
+    "proposed": "ffaf7138081be15699b440b49fcccb1c80e066370ec3ebf7c416dc8f36cc998d"
+  },
+  "app-ui/src/main/kotlin/com/programmesport/adaptive/AmbitionCreation2027.kt": {
+    "before": "d86e1c5ecf7e80bfaa88ab25ffd5dd2a5bb7be37522cdbeb65c8978d7f34634c",
+    "proposed": "0fe03941e7828dada72af98f1b317b426b68e8ac8db679bb9cc23652fd97e1ae"
+  }
+}

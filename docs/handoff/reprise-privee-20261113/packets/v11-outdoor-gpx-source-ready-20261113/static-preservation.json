@@ -1,0 +1,8 @@
+{
+  "kind": "TEXT_INSPECTION_ONLY_NOT_COMPILE_OR_RUNTIME",
+  "panel_commands_start_release_local_model_prefix_byte_identical": true,
+  "route_vm_global_export_callback_calls_remaining": false,
+  "panel_global_export_id_reads_remaining": false,
+  "authored_sdk_methods": 8,
+  "executed_sdk_methods": 0
+}

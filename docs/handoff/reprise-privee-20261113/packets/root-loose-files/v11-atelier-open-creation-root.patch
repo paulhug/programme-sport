@@ -1,0 +1,14 @@
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt
+@@ -1017,10 +1017,7 @@
+             "builder" -> modal = "builder"
+             // V1.1 : « Créer » → un programme avec un objectif s'ouvre sur l'atelier, phrase vide.
+             "ambition-new" -> {
+-                ambitionController.closeEditor()
+-                // The unique Create entry resumes an unfinished creation rather than erasing it.
+-                val draft = ambitionController.presentation.value
+-                if (draft.phrase.isBlank() || draft.understanding.confirmed) ambitionController.edit(draft.phrase)
++                ambitionController.openCreation()
+                 ambitionOpen = true
+             }
+             "routes" -> showRoutes(null)

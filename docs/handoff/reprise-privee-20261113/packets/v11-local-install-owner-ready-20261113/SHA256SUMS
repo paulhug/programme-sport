@@ -1,0 +1,4 @@
+4f0733839b6a5602d1e333add961dd6461f91c515a884dc8575983fa71ad4c48  app-ui/src/main/kotlin/com/programmesport/adaptive/LocalAssistantRuntime.kt
+4be8e3cd81bd3e85a380501d9e06fc82a2f0957ff0e29236e7cffd5add00ae1a  app-ui/src/main/kotlin/com/programmesport/adaptive/LocalModelInstallOwner.kt
+0c6ab8ec8458f5198a7e9f84126df423456b087ed39f59b05ea3353b9c471e15  app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantModelPaths.kt
+e27c63104c582103abc55fed86b7075514cb412ba386032cfb0871f337ecdc10  app-ui/src/test/kotlin/com/programmesport/adaptive/LocalModelInstallOwnershipTest.kt

@@ -1,0 +1,10 @@
+#!/bin/bash
+set -euo pipefail
+HERE=/tmp/v11-health-aggregate-provenance-ready-20261113
+LIB=/tmp/v11-jvm-20261113-a/tools/local-jvm-harness/libs
+JAVA=/workspace/sport-toolchain/java21/bin/java
+COMPILER="$LIB/kotlin-compiler-embeddable-2.4.20.jar:$LIB/kotlin-stdlib-2.4.20.jar:$LIB/kotlin-script-runtime-2.4.20.jar:$LIB/kotlin-reflect-2.4.20.jar:$LIB/annotations-26.0.2.jar:$LIB/kotlinx-coroutines-core-jvm-1.10.2.jar"
+DEPS="$LIB/kotlin-stdlib-2.4.20.jar:$LIB/annotations-26.0.2.jar:$LIB/kotlinx-coroutines-core-jvm-1.10.2.jar:$LIB/junit-4.13.2.jar:$LIB/hamcrest-core-1.3.jar"
+mkdir -p "$HERE/out/pure"
+"$JAVA" -Xmx1g -cp "$COMPILER" org.jetbrains.kotlin.cli.jvm.K2JVMCompiler -no-stdlib -jvm-target 17 -nowarn -module-name connectors -cp "$DEPS" -d "$HERE/out/pure" "$HERE/connectors/src/main/kotlin/com/programmesport/healtharchive/HealthDailyOriginSelection.kt" "$HERE/connectors/src/test/kotlin/com/programmesport/healtharchive/HealthDailyOriginSelectionTest.kt"
+"$JAVA" -cp "$DEPS:$HERE/out/pure" org.junit.runner.JUnitCore com.programmesport.healtharchive.HealthDailyOriginSelectionTest

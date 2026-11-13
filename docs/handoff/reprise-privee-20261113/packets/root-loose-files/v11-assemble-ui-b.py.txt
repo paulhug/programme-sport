@@ -1,0 +1,129 @@
+from pathlib import Path
+import hashlib,json,subprocess
+root=Path('/workspace/programme-sport');dest=Path('/tmp/v11-ui-integration-20261113-b');dest.mkdir(exist_ok=True)
+packets='''v11-body-c14-ready-20261113
+v11-body-c14-phases-ready-20261113
+v11-progression-perf-tested-20261113
+v11-recorded-dose-ready-20261113-02
+v11-retired-set-ready-20261113
+v11-live-budget-multi-ready-20261113
+v11-training-foreground-ready-20261113
+v11-training-phrase-ready-20261113
+v11-live-edit-admission-ready-20261113
+v11-ia-ime-ready-20261113
+v11-ia-composite-ready-20261113
+v11-ia-action-queue-ready-20261113
+v11-ia-proposal-corrections-ready-20261113
+v11-ia-health-sport-facts-ready-20261113
+v11-ia-composite-canonical-ready-20261113
+v11-ia-manual-handoffs-ready-20261113
+v11-goal-continuity-ready-20261113
+v11-goal-continuity-additive-ready-20261113
+v11-program-continuity-ready-20261113
+v11-first-reference-protocols-ready-20261113
+v11-inherited-goal-editor-ready-20261113
+v11-outdoor-programme-ready-20261113
+v11-outdoor-map-continuity-ready-20261113
+v11-outdoor-audio-ready-20261113
+v11-outdoor-gps-ready-20261113
+v11-outdoor-route-operations-ready-20261113
+v11-health-observation-ready-20261113-02
+v11-health-receipt-ready-20261113
+v11-health-atomic-binding-ready-20261113
+v11-health-auto-ownership-ready-20261113-02
+v11-local-release-ownership-ready-20261113
+v11-p4-gesture-ready-20261113
+v11-p4-pause-additive-ready-20261113
+v11-compose-imports-ready-20261113
+v11-health-historical-partial-ready-20261113
+v11-health-aggregate-provenance-ready-20261113-02
+v11-narration-privacy-ready-20261113
+v11-health-diagnostic-ready-20261113
+v11-session-recovery-ready-20261113
+v11-session-ambition-tested-20261113
+v11-outdoor-service-final-ready-20261113
+v11-health-grouped-origin-recovery-ready-20261113
+v11-gesture-renewal-ready-20261113
+v11-finished-correction-ready-20261113
+v11-program-creation-ready-20261113
+v11-ia-queue-continuation-ready-20261113
+v11-outdoor-perspective-final-ready-20261113
+v11-outdoor-programme-evidence-ready-20261113
+v11-program-parent-navigation-ready-20261113
+v11-composite-dose-tested-20261113
+v11-goal-achievement-tested-20261113
+v11-coach-historical-achievement-ready-20261113
+v11-recovery-forward-reception-ready-20261113
+v11-session-preview-ready-20261113
+v11-session-guidance-ready-20261113
+v11-outdoor-guidance-perf-ready-20261113
+v11-outdoor-ambiguity-ready-20261113
+v11-health-civil-cache-ready-20261113
+v11-canonical-parent-tested-20261113
+v11-ia-session-contributions-ready-20261113
+v11-ia-outdoor-authorization-ready-20261113
+v11-canonical-activity-provenance-tested-20261113
+v11-ia-canonical-provenance-ready-20261113
+v11-ia-canonical-provenance-boundary-addendum-20261113
+v11-core-original-private-followup-ready-20261113
+v11-ia-private-calculation-ready-20261113
+v11-composite-program-axes-ready-20261113
+v11-composite-estimate-admission-ready-20261113
+v11-legacy-goal-receipts-ready-20261113
+v11-next-session-comparison-ready-20261113
+v11-body-source-ready-20261113
+v11-body-phases-v2-ready-20261113
+v11-health-sdk-fixture-recovery-ready-20261113
+v11-sdk-causal-gate-ready-20261113
+v11-roadmap-canonical-deadline-tested-20261113
+v11-set-declaration-ready-20261113
+v11-outdoor-finish-confirmation-ready-20261113
+v11-atelier-assistant-input-contract-ready-20261113
+v11-ia-composite-creation-ready-20261113
+v11-consent-settings-ready-20261113
+v11-programs-host-canonical-read-ready-20261113
+v11-health-cancelled-daily-ready-20261113
+v11-duration-reference-tested-20261113
+v11-preview-fixture-additive-ready-20261113
+v11-journal-form-receipts-ready-20261113
+v11-outdoor-assistant-place-ready-20261113
+v11-recap-interruption-ready-20261113
+v11-journal-current-draft-ready-20261113'''.splitlines()
+selected={};history={}
+def put(rel,data,origin):
+ assert not rel.startswith('/') and '..' not in Path(rel).parts
+ p=dest/rel;p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes(data)
+ entry={'sha256':hashlib.sha256(data).hexdigest(),'origin':origin}
+ history.setdefault(rel,[]).append(entry);selected[rel]=entry
+allowed=('app-ui/src/','connectors/src/','data-local/src/','experience-2027/src/','engine-core/src/','outdoor-follow/src/')
+for name in packets:
+ packet=Path('/tmp')/name
+ if not packet.is_dir():raise ValueError('Missing '+name)
+ for p in sorted(packet.rglob('*')):
+  if not p.is_file():continue
+  rel=p.relative_to(packet).as_posix()
+  if rel.startswith(allowed) and p.suffix=='.kt' or rel in {'tools/check_compose_imports.py','tools/test_check_compose_imports.py','tools/native-durability/body-c14-phases.py','tools/native-durability/test_body_c14_phases.py'}:
+   put(rel,p.read_bytes(),name)
+# Root integrations are intentionally frozen after the independent packets. Never copy an agent's in-flight files.
+root_paths=['app-ui/src/main/kotlin/com/programmesport/adaptive/'+n+'.kt' for n in ['MainActivity','AppModel','CentralNavigationMemory','WeekReview2027','AmbitionPageBinding','AmbitionRevisionBinding','AmbitionPathFeedBinding','AndroidSessionRuntime','SessionReviewFacts','CloudAssistant']]
+root_paths += ['data-local/src/main/kotlin/com/programmesport/'+n+'.kt' for n in ['LocalStore','ActiveSessionRuntime','SessionCommands']]
+root_paths += ['app-ui/src/test/kotlin/com/programmesport/adaptive/AppModelBusyFeedbackTest.kt', 'docs/V1.1-PLAN-CLAUDE.md', 'engine-core/src/main/kotlin/com/programmesport/programme/CanonicalProgramContext.kt']
+root_paths += ['app-ui/src/main/kotlin/com/programmesport/adaptive/Today2027.kt','app-ui/src/main/kotlin/com/programmesport/adaptive/VolatileUiStateHost.kt','data-local/src/main/kotlin/com/programmesport/ActionDraft.kt','app-ui/src/main/kotlin/com/programmesport/adaptive/CreationWelcome2027.kt','app-ui/src/test/kotlin/com/programmesport/adaptive/CreationWelcomeJourneySupport.kt','app-ui/src/test/kotlin/com/programmesport/adaptive/CreationWelcomeLaterJourneyTest.kt']
+root_paths += ['app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/'+n+'.kt' for n in ['HealthConnectDensePaginationTest','SamsungNavigationJourneyTest','SamsungUpgradeJourneyTest','HealthSessionJourneyTest']]
+root_paths += ['.github/workflows/build-preview.yml','tools/ci_sdk_recovery.py','tools/test_ci_sdk_recovery.py','tools/check_preview_pipeline.py','tools/test_ci_preview_pipeline.py','tools/ci-test-observer.gradle']
+missing=[]
+for rel in root_paths:
+ if not (root/rel).is_file():missing.append(rel);continue
+ put(rel,(root/rel).read_bytes(),'root-explicit-integration')
+# An older packet must never roll back any pure source already accepted in HEAD.
+for rel in list(selected):
+ if rel.startswith(('engine-core/','experience-2027/')):
+  result=subprocess.run(['git','show','HEAD:'+rel],cwd=root,capture_output=True)
+  if result.returncode==0 and result.stdout==(dest/rel).read_bytes():continue
+  if selected[rel]['origin'] not in {'v11-roadmap-canonical-deadline-tested-20261113','v11-set-declaration-ready-20261113','v11-ia-composite-creation-ready-20261113','root-explicit-integration', 'v11-session-guidance-ready-20261113','v11-canonical-parent-tested-20261113','v11-ia-session-contributions-ready-20261113','v11-ia-canonical-provenance-ready-20261113','v11-canonical-activity-provenance-tested-20261113','v11-core-original-private-followup-ready-20261113','v11-ia-private-calculation-ready-20261113','v11-health-civil-cache-ready-20261113'} and rel.startswith('engine-core/src/main/') and rel not in {'engine-core/src/main/kotlin/com/programmesport/LiveBudgetAdaptation.kt','engine-core/src/main/kotlin/com/programmesport/FactNarrator.kt','engine-core/src/main/kotlin/com/programmesport/GoalProgress.kt','engine-core/src/main/kotlin/com/programmesport/AdaptiveRoadmapEngine.kt','engine-core/src/main/kotlin/com/programmesport/chemin/c5/V11GeneralMethods.kt'} and result.returncode==0:
+   put(rel,result.stdout,'preserve-published-core')
+  # New pure helpers and explicitly qualified additive APIs remain selected for review.
+(dest/'source-selection.json').write_text(json.dumps(selected,indent=2))
+(dest/'source-history.json').write_text(json.dumps(history,indent=2))
+print('Frozen packet assembly:',len(selected),'files; NO index/workspace changes')
+print('Root paths requiring correction:',json.dumps(missing))

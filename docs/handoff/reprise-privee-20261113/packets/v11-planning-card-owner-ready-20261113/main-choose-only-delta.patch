@@ -1,0 +1,35 @@
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt
+@@ -850,6 +850,7 @@
+     var syncPage by rememberSaveable { mutableStateOf<SyncPage?>(null) }
+     var historyCatchUpChannel by rememberSaveable { mutableStateOf<String?>(null) }
+     var coachRoadmapId by rememberSaveable { mutableStateOf<String?>(null) }
++    var coachGoalSelectionRequest by rememberSaveable { mutableStateOf<String?>(null) }
+     var coachOpen by rememberSaveable { mutableStateOf(false) }
+     LaunchedEffect(adoptedAmbitionId) {
+         adoptedAmbitionId?.let { id ->
+@@ -1031,6 +1032,7 @@
+         coachOpen = false
+         coachReturnTab = null
+         coachRoadmapId = null
++        coachGoalSelectionRequest = null
+         settingsOpen = false
+         assistantSettingsOpen = false
+         when (feature) {
+@@ -1479,6 +1481,7 @@
+         if (navigationDataEpoch == vm.dataEpoch.value && vm.journalGestureAccepted(journalGesture)) {
+             weekReviewOpen = false; weekReviewSource = false
+             selectFeature("coach")
++            coachGoalSelectionRequest = UUID.randomUUID().toString()
+         }
+     }
+     val selfHost = rememberSelfHost(vm, state)
+@@ -1924,7 +1927,7 @@
+                     CoachScreen(vm,state,closeCoach,showPlan,
+                         {modal="activity";activity=null},{modal="pain";pain=null},
+                         {selectFeature("equipment")},{modal="calibration"},
+-                        coachRoadmapId, onOpenAmbition = openCoachAmbition@{ expected ->
++                        coachRoadmapId, goalSelectionRequest = coachGoalSelectionRequest, onOpenAmbition = openCoachAmbition@{ expected ->
+                             if (navigationDataEpoch != vm.dataEpoch.value || !vm.journalGestureAccepted(journalGesture))
+                                 return@openCoachAmbition
+                             val current = vm.state.value.goals.singleOrNull { it.id == expected.id }

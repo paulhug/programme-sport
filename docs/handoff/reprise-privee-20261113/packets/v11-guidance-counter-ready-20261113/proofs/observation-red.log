@@ -1,0 +1,15 @@
+JUnit version 4.13.2
+..........................E
+Time: 0.083
+There was 1 failure:
+1) returningBeforeTheEndCanObserveANewPositiveReadingButUnknownAndFrozenNeverArm(com.programmesport.experience.training.SessionTimerObservationTest)
+java.lang.AssertionError
+	at org.junit.Assert.fail(Assert.java:87)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at org.junit.Assert.assertFalse(Assert.java:65)
+	at org.junit.Assert.assertFalse(Assert.java:75)
+	at com.programmesport.experience.training.SessionTimerObservationTest.returningBeforeTheEndCanObserveANewPositiveReadingButUnknownAndFrozenNeverArm(SessionTimerObservationTest.kt:44)
+
+FAILURES!!!
+Tests run: 26,  Failures: 1
+

@@ -1,0 +1,42 @@
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/WeekReview2027.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/WeekReview2027.kt
+@@ -315,7 +315,7 @@
+     }
+     if (facts.isEmpty()) return
+     val lead = "Semaine du ${report.facts.civilFrom} au ${report.facts.civilUntilExclusive}"
+-    val story = rememberNarration(com.programmesport.FactNarrator.Scene.WEEK, facts, lead)
++    val story = rememberScopedNarration(com.programmesport.FactNarrator.Scene.WEEK, facts, lead)
+     story?.let { text ->
+         Panel("Récit de la semaine") {
+             Text(text, modifier = Modifier.testTag("week-review-story"))
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/Timeline2027.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/Timeline2027.kt
+@@ -590,7 +590,7 @@
+         LifeTimeline.lensFiguresFr(b).map { (v, label) -> "$v $label" } +
+             b.events.filter { it.nature.isFact }.sortedBy { it.at }.take(12).map { "${it.titleFr} · ${it.detailFr} (${it.sourceFr})" }
+     }
+-    val told = rememberNarration(com.programmesport.FactNarrator.Scene.PERIOD, facts, b.labelFr)
++    val told = rememberScopedNarration(com.programmesport.FactNarrator.Scene.PERIOD, facts, b.labelFr)
+     told?.let {
+         Column(Modifier.testTag("timeline-lens-story"), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+             Text(it, style = MaterialTheme.typography.bodyLarge)
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/TrainingPages2027.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/TrainingPages2027.kt
+@@ -336,7 +336,7 @@
+ @Composable
+ private fun SessionReview2027(report: SessionReport) {
+     val reading = remember(report) { sessionReviewFacts(report) }
+-    val summary = rememberNarration(com.programmesport.FactNarrator.Scene.SESSION_REVIEW, reading.factsFr, reading.leadFr)
++    val summary = rememberScopedNarration(com.programmesport.FactNarrator.Scene.SESSION_REVIEW, reading.factsFr, reading.leadFr)
+     Surface(shape = RoundedCornerShape(Spacing.panelCorner), color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = .45f),
+         modifier = Modifier.fillMaxWidth().testTag("training-recap-reading")) {
+         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+@@ -374,7 +374,7 @@
+                     next.learned.map { "${it.natureFr} : ${it.textFr}" }
+             }
+             val reviewFacts = remember(facts, next) { facts + next.changeFr }
+-            val summary = rememberNarration(com.programmesport.FactNarrator.Scene.SESSION_REVIEW, reviewFacts, next.changeFr)
++            val summary = rememberScopedNarration(com.programmesport.FactNarrator.Scene.SESSION_REVIEW, reviewFacts, next.changeFr)
+             summary?.let {
+                 Text(it, style = MaterialTheme.typography.titleSmall, modifier = Modifier.testTag("training-recap-summary"))
+                 Text("Synthèse rédigée par l'IA à partir des lignes ci-dessous.", style = MaterialTheme.typography.labelSmall,

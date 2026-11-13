@@ -1,0 +1,26 @@
+{
+  "phase": "official-configuration-help",
+  "exit_code": 0,
+  "elapsed_gradle_report": "1m26s",
+  "tasks_executed": [
+    ":help"
+  ],
+  "source": "/tmp/v11-official-ci24d3-recovery-20261113/source",
+  "gradle": "/workspace/sport-toolchain/gradle-9.6.0/bin/gradle",
+  "java_home": "/workspace/sport-toolchain/java21",
+  "android_home": "/workspace/sport-sdk/android-sdk",
+  "gradle_user_home": "/tmp/v11-official-gradle-run-20261113/gradle-home",
+  "requireSamsungSdk": true,
+  "dependency_verification": "strict",
+  "compile_started": false,
+  "sdk_tests_started": false,
+  "package_or_sign_started": false,
+  "log_sha256": "65438fd96894f27d149753fd164f3f1e042b59616df11ffc459d63ebccfab382",
+  "remaining_go": "Root must add Lint1/select exact updated source and authorize compilation separately",
+  "caveat": "help configures plugins/scripts; task SDK/build-tools dependency graph has not yet been resolved by compilation",
+  "nonfatal_messages": [
+    "AGP metrics analytics.settings missing",
+    "srcDir deprecated"
+  ],
+  "tmp_free_bytes_after": 1942364160
+}

@@ -1,0 +1,15 @@
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/CoachScreen.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/CoachScreen.kt
+@@ -357,7 +357,11 @@
+         Text("Dernier comparable : ${value(review.latest)}")
+         Text("Meilleur historique : ${value(review.best)}")
+         Text("Meilleur récent (28 jours) : ${value(review.recentBest)}")
+-        review.remainingToTarget?.let {Text(if(it>0) "Écart restant à la cible : ${number(it)} ${goal.unit}" else "Cible atteinte ou dépassée dans cette série ; à confirmer dans des conditions comparables.")}
++        review.remainingToTarget?.let {Text(when {
++            it>0 -> "Écart restant à la cible : ${number(it)} ${goal.unit}"
++            review.achievement?.currentComparable==false -> "Cible atteinte historiquement : voir le relevé daté. Ce fait ne confirme pas le niveau actuel."
++            else -> "Cible atteinte ou dépassée dans cette série ; à confirmer dans des conditions comparables."
++        })}
+         review.observedProgress?.let {Text("Part du chemin observée depuis le premier relevé : ${number(it*100)} %")}
+         review.totalChange?.let { Text("Variation totale : ${number(it)} $measuredUnit") }
+         review.recentChange?.let { Text("Variation récente : ${number(it)} $measuredUnit") }

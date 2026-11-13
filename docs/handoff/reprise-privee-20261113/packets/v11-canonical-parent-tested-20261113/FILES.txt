@@ -1,0 +1,4 @@
+engine-core/src/main/kotlin/com/programmesport/GoalPrograms.kt
+engine-core/src/main/kotlin/com/programmesport/programme/CanonicalProgramContext.kt
+engine-core/src/test/kotlin/com/programmesport/CanonicalWeekInheritanceJourneyTest.kt
+engine-core/src/test/kotlin/com/programmesport/GoalLifecycleCleanupTest.kt

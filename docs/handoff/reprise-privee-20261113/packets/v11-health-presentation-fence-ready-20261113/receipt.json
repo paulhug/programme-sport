@@ -1,0 +1,14 @@
+{
+  "cause": "Actual shared Mutex rejects B as skipped until A finally releases it. Real remaining hole is discardPreview no-op while busy, and discardPreviewAfterErasure lacking publication retirement. Root restore/reset call these exact APIs; late A can republish review/error after source replacement.",
+  "fix": "Instance RAM presentation revision, short synchronized retirement/publication; discard clears private presentation even while busy and marks attempt skipped. Every admitted publication checks current Job and revision. Late success/error is retired, actual gate retained until A finally releases; skipped contenders are synchronized and never owners. Confirmed transactions already inside actual repository transaction may finish; their retired presentation stays absent.",
+  "sources": [
+    "connectors/src/main/kotlin/com/programmesport/HealthImporter.kt",
+    "app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthImporterPresentationOwnerJourneyTest.kt"
+  ],
+  "sdk_tests_written": 4,
+  "sdk_tests_executed": 0,
+  "test_flow": "Actual Importer/Synchronizer/Content + encrypted Room staging and confirmed journal; A snapshot noncooperative -> discard -> B skipped -> late success/failure/cancellation -> no stale view/error/staging write, confirmed journal exact, fresh B period succeeds. Fourth holds actual repo.importHealth beforeMutation transaction: admitted canonical commit finishes, old presentation does not return.",
+  "cumulative": "Full HealthImporter source includes revoked-preview + preview-identity + this fence. Provide fence-only incremental patch OR cumulative-three-lots patch, not both. Prior SDK tests immutable in their READY folders; source tests left unchanged. Identity Screen patch copied for Root integration, Screen source not edited.",
+  "checks": "Lexical imports OK1728files/1362symbols, balanced delimiters2sources. No Kotlin/Gradle/SDK/CI execution.",
+  "scope": "No central/pinned/Durable/Manual/Samsung mutation, no restore/backup/crypto/protocol/format change."
+}

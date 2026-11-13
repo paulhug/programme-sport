@@ -1,0 +1,581 @@
+--- a/engine-core/src/main/kotlin/com/programmesport/GoalProgress.kt
++++ b/engine-core/src/main/kotlin/com/programmesport/GoalProgress.kt
+@@ -1,7 +1,14 @@
+ package com.programmesport
+ 
+ /** Descriptive, comparable facts. Goals and forecasts never become observations or capacities. */
+-data class GoalFact(val point: Point, val source: String, val evidence: String)
++enum class GoalFactSourceType { ACTIVITY, SET, TEST, OBSERVATION }
++/** Actual existing record IDs captured with the fact. RAM only, never a serialized journal DTO. */
++data class GoalFactSource(val type: GoalFactSourceType, val id: String, val parentId: String? = null,
++    val partId: String? = null) {
++    fun identity(): String = listOf(type.name,id,parentId.orEmpty(),partId.orEmpty()).joinToString("") {"${it.length}:$it"}
++}
++data class GoalFact @JvmOverloads constructor(val point: Point, val source: String, val evidence: String,
++    val sourceProof: GoalFactSource? = null)
+ enum class GoalChannel { AUTO, TESTS, WORK, OBSERVATIONS }
+ data class GoalSeries(val id: String, val label: String, val review: GoalAnalysis)
+ data class GoalAnalysis(
+@@ -26,6 +33,9 @@
+     val achievement: GoalAchievement? = null,
+ )
+ object GoalProgress {
++    private fun actualSource(type:GoalFactSourceType,id:String,parentId:String?=null,partId:String?=null):GoalFactSource? =
++        if(id.isBlank() || type==GoalFactSourceType.SET && parentId.isNullOrBlank())null
++        else GoalFactSource(type,id,parentId,partId?.takeIf {it.isNotBlank()})
+     private const val DAY = 86400000L
+     fun series(pack: Pack, goal: Goal, input: Input, tests: List<TestResult>, observations: List<Observation>, now: Long): List<GoalSeries> {
+         val result = mutableListOf<GoalSeries>()
+@@ -42,9 +52,12 @@
+         // avec les relevés manuels ni avec les tests standardisés. Traitement
+         // commun à toutes les distances, aucun cas spécial.
+         if (goal.exerciseTarget == null) {
+-            val realized = RunningGoals.realizedObservations(pack, input.activities, goal, now)
++            val realizedProofs=hashMapOf<String,GoalFactSource>()
++            val realized = RunningGoals.realizedObservations(pack, input.activities, goal, now) {observation,activity ->
++                actualSource(GoalFactSourceType.ACTIVITY,activity.id)?.let {realizedProofs[observation.id]=it}
++            }
+             if (realized.isNotEmpty()) {
+-                val review = analyze(pack, goal, input, emptyList(), realized, now, GoalChannel.OBSERVATIONS, "realized")
++                val review = analyzeWithProofs(pack, goal, input, emptyList(), realized, now, GoalChannel.OBSERVATIONS, "realized",realizedProofs)
+                 if (review.facts.isNotEmpty()) result += GoalSeries("realized:run", "Courses réalisées · ${realized.size}", review)
+             }
+         }
+@@ -77,7 +90,8 @@
+      * celle, honnête, du module multisport. Valeur suivie : la durée réalisée (s).
+      */
+     private fun analyzeMultisportSeries(goal: Goal, series: MultisportProgress.DisciplineSeries, now: Long): GoalAnalysis {
+-        val facts = series.facts.sortedBy { it.at }.map { GoalFact(Point(it.at, it.seconds.toDouble()), "Phase réalisée · ${series.discipline}", "${it.activityId}:${it.phaseId}") }
++        val facts = series.facts.sortedBy { it.at }.map { GoalFact(Point(it.at, it.seconds.toDouble()), "Phase réalisée · ${series.discipline}", "${it.activityId}:${it.phaseId}",
++            actualSource(GoalFactSourceType.ACTIVITY,it.activityId,partId=it.phaseId)) }
+         val points = facts.map { it.point }
+         val recent = points.filter { it.at >= now - 28 * DAY }
+         val analysis = GoalAnalysis(
+@@ -101,7 +115,11 @@
+     }
+ 
+     fun analyze(pack: Pack, goal: Goal, input: Input, tests: List<TestResult>, observations: List<Observation>, now: Long,
+-                channel: GoalChannel = GoalChannel.AUTO, sourceKey: String? = null): GoalAnalysis {
++                channel: GoalChannel = GoalChannel.AUTO, sourceKey: String? = null): GoalAnalysis =
++        analyzeWithProofs(pack,goal,input,tests,observations,now,channel,sourceKey,emptyMap())
++
++    private fun analyzeWithProofs(pack: Pack, goal: Goal, input: Input, tests: List<TestResult>, observations: List<Observation>, now: Long,
++        channel: GoalChannel, sourceKey: String?, sourceProofs: Map<String,GoalFactSource>): GoalAnalysis {
+         val spec=goal.exerciseTarget
+         val protocol=RunningGoals.protocol(pack,goal)
+         var explanation="Mesures déclarées de même métrique, unité et provenance ; aucune causalité déduite."
+@@ -133,7 +151,8 @@
+                 explanation="Tests standardisés du même exercice, protocole, conditions et contexte de poids corporel connu. Les tests chronométrés, non chronométrés, séries de travail et lest sont séparés."
+                 BenchmarkReview.comparable(exerciseTests,last).map { r ->
+                     val value=if(spec!!.measure==GoalMeasure.DENSITY) r.value*60.0/r.seconds!! else r.value
+-                    GoalFact(Point(r.at,value),"Test standardisé · ${pack.tests.first { it.id==r.protocol }.name}",r.id)
++                    GoalFact(Point(r.at,value),"Test standardisé · ${pack.tests.first { it.id==r.protocol }.name}",r.id,
++                        actualSource(GoalFactSourceType.TEST,r.id))
+                 }
+             }
+             spec!=null && channel in setOf(GoalChannel.AUTO,GoalChannel.WORK) -> {
+@@ -166,7 +185,8 @@
+                     (spec.measure !in setOf(GoalMeasure.REPS,GoalMeasure.DENSITY) || it.second.seconds==last?.second?.seconds) }
+                     .groupBy { it.first.id }.values.map { group ->
+                         val row=group.maxBy { it.third }
+-                        GoalFact(Point(row.second.at,row.third,"normal",effortKnown),row.first.sources.joinToString { it.name }.ifBlank { "Série saisie" },row.second.id)
++                        GoalFact(Point(row.second.at,row.third,"normal",effortKnown),row.first.sources.joinToString { it.name }.ifBlank { "Série saisie" },row.second.id,
++                            actualSource(GoalFactSourceType.SET,row.second.id,row.first.id))
+                     }
+             }
+             channel in setOf(GoalChannel.AUTO,GoalChannel.TESTS) && protocol!=null && scopedTests.any { RunningGoals.eligible(protocol,it,now) } -> {
+@@ -174,7 +194,7 @@
+                 val eligible=scopedTests.filter { RunningGoals.eligible(protocol,it,now) }.distinctBy { it.id }.sortedWith(compareBy<TestResult> { it.at }.thenBy { it.id })
+                 val last=eligible.last()
+                 explanation="Tests standardisés de la même épreuve, même version et mêmes conditions comparables. Les autres distances et résultats libres restent séparés."
+-                BenchmarkReview.comparable(eligible,last).map { GoalFact(Point(it.at,it.value),"Test standardisé · ${protocol.name}",it.id) }
++                BenchmarkReview.comparable(eligible,last).map { GoalFact(Point(it.at,it.value),"Test standardisé · ${protocol.name}",it.id,actualSource(GoalFactSourceType.TEST,it.id)) }
+             }
+             else -> {
+                 val rows=observations.filter { spec==null && channel in setOf(GoalChannel.AUTO,GoalChannel.OBSERVATIONS) &&
+@@ -183,7 +203,8 @@
+                 val source=rows.lastOrNull()?.source
+                 if(protocol!=null) explanation="Relevés déclarés pour cette distance exacte ; ils ne remplacent pas un test standardisé et ne débloquent pas les allures spécifiques."
+                 rows.filter { it.source.name==source?.name && it.source.origin==source.origin }
+-                    .map { GoalFact(Point(it.at,it.value),it.source.name,it.id) }
++                    .map { GoalFact(Point(it.at,it.value),it.source.name,it.id,
++                        if(sourceKey=="realized")sourceProofs[it.id] else actualSource(GoalFactSourceType.OBSERVATION,it.id)) }
+             }
+         }
+         if(relevantConflict) effortKnown=false
+--- a/engine-core/src/main/kotlin/com/programmesport/RunningGoals.kt
++++ b/engine-core/src/main/kotlin/com/programmesport/RunningGoals.kt
+@@ -137,7 +137,9 @@
+      */
+ 
+     /** BOUCLE REELLE : une course reellement effectuee et mesuree, sur EXACTEMENT la distance de l objectif, devient une OBSERVATION DE REALISATION (duree ADMISSIBLE en secondes) - jamais un test standardise (exclusion eligible CONSERVEE). Regles communes a toutes les distances : activites COMPLETEES du sport course, distance EXACTE (jamais d arrondi), duree = verdict ActiveDuration (une sortie rejetee ne produit JAMAIS de faux record), provenance conservee. */
+-    fun realizedObservations(pack: Pack, activities: List<Activity>, goal: Goal, now: Long): List<Observation> {
++    @JvmOverloads
++    fun realizedObservations(pack: Pack, activities: List<Activity>, goal: Goal, now: Long,
++        onSource: ((Observation,Activity)->Unit)? = null): List<Observation> {
+         val protocol = protocol(pack, goal) ?: return emptyList()
+         val targetDistance = protocol.guided?.distanceM ?: return emptyList()
+         return activities.asSequence()
+@@ -147,7 +149,7 @@
+             .mapNotNull { a ->
+                 val seconds = ActiveDuration.admissibleSeconds(a) ?: return@mapNotNull null
+                 if (seconds <= 0) return@mapNotNull null
+-                Observation(
++                val observation=Observation(
+                     id = "realized-" + a.id,
+                     metric = goal.metric,
+                     value = seconds.toDouble(),
+@@ -157,6 +159,8 @@
+                     source = a.sources.firstOrNull() ?: Source(Origin.MANUAL, "journal", a.id, at = a.at),
+                     context = "realized",
+                 )
++                onSource?.invoke(observation,a)
++                observation
+             }
+             .distinctBy { it.id }
+             .sortedBy { it.at }
+--- /dev/null
++++ b/engine-core/src/test/kotlin/com/programmesport/GoalFactSourceContinuityTest.kt
+@@ -0,0 +1,82 @@
++package com.programmesport
++
++import java.time.Instant
++import org.junit.Assert.*
++import org.junit.Test
++
++class GoalFactSourceContinuityTest {
++    private val pack=ContentPack.load()
++    private val now=Instant.parse("2026-11-13T12:00:00Z").toEpochMilli()
++    private val day=86400000L
++    private val goal=Goal("push","Pompes","push","exercise_pushup_reps",100.0,"répétitions",1.0,null,
++        GoalStatus.ACTIVE,now-60*day,now-60*day,exerciseTarget=ExerciseGoalSpec("pushup",GoalMeasure.REPS,windowSeconds=180))
++    private fun activity(id:String,reps:Int,days:Int)=Activity(id,"strength",now-days*day,"UTC",sources=emptyList(),
++        sets=listOf(SetResult("same-set-id","step","pushup",Block.MAIN,1,now-days*day+1000,Load(LoadKind.BODYWEIGHT),
++            reps=reps,seconds=180,rir=0,rpe=10.0,techniqueOk=true)))
++    private fun input(activities:List<Activity>)=Input(activities,emptyList(),emptyList(),emptyList(),Settings())
++    private fun read(activities:List<Activity>)=GoalProgress.analyze(pack,goal,input(activities),emptyList(),emptyList(),now)
++    @Test fun workFactRetainsActualSetAndParentRatherThanOnlyDisplayEvidence() {
++        val first=activity("activity-first",20,2)
++        val other=activity("activity-other",25,1)
++        val facts=read(listOf(first,other)).facts
++        assertEquals(2,facts.size)
++        assertEquals(GoalFactSource(GoalFactSourceType.SET,"same-set-id","activity-first"),facts[0].sourceProof)
++        assertEquals(GoalFactSource(GoalFactSourceType.SET,"same-set-id","activity-other"),facts[1].sourceProof)
++        assertNotEquals(facts[0].sourceProof!!.identity(),facts[1].sourceProof!!.identity())
++    }
++    @Test fun backfillAndValueCorrectionKeepTheActualProofWhileRemovalDoesNotRetargetIt() {
++        val chosen=activity("chosen",20,2)
++        val proof=read(listOf(chosen)).facts.single().sourceProof
++        assertNotNull(proof)
++        val corrected=chosen.copy(corrected=true,sets=chosen.sets.map {it.copy(reps=18)})
++        val withBackfill=read(listOf(activity("backfill",10,5),corrected)).facts
++        assertEquals(proof,withBackfill.last().sourceProof)
++        assertEquals(18.0,withBackfill.last().point.value,0.0)
++        assertTrue(read(listOf(activity("replacement",20,2))).facts.none {it.sourceProof==proof})
++        assertTrue(read(emptyList()).facts.isEmpty())
++    }
++    @Test fun observationProofUsesItsRealIdAndChangesAtSameDateWhenTheSourceIsReplaced() {
++        val weight=goal.copy(id="weight",name="Poids",metric="weight",unit="kg",target=70.0,exerciseTarget=null,lowerIsBetter=true)
++        fun read(observations:List<Observation>)=GoalProgress.analyze(pack,weight,input(emptyList()),emptyList(),observations,now)
++        val a=Observation("observation-a","weight",80.25,"kg",now-day,"UTC",Source(Origin.MANUAL,"Saisie",at=now-day))
++        val proof=read(listOf(a)).facts.single().sourceProof
++        assertEquals(GoalFactSource(GoalFactSourceType.OBSERVATION,a.id),proof)
++        val b=a.copy(id="observation-b")
++        assertNotEquals(proof,read(listOf(b)).facts.single().sourceProof)
++        assertEquals(80.25,read(listOf(a)).latest!!.value,0.0)
++    }
++    @Test fun standardizedResultKeepsTheTestIdentityRatherThanItsProtocolOrAttemptDate() {
++        val p=pack.tests.single {it.id=="pullup_max"}
++        val g=goal.copy(id="pull",name="Tractions",target=25.0,exerciseTarget=ExerciseGoalSpec("pullup",GoalMeasure.REPS))
++        val result=TestResult("actual-test",p.id,12.0,now-day,true,true,context="standardized",version=p.version,attempt="actual-test",
++            conditions=BenchmarkConditions("pronation",WeightContext(80.0,now-day-1000,false,"mesure"),1))
++        val fact=GoalProgress.analyze(pack,g,input(emptyList()),listOf(result),emptyList(),now).facts.single()
++        assertEquals(GoalFactSource(GoalFactSourceType.TEST,result.id),fact.sourceProof)
++    }
++    @Test fun legacyEvidenceTextNeverBecomesAClaimedProofOrSyntheticLink() {
++        val fact=GoalFact(Point(now,20.0),"Série saisie","looks-like-an-id")
++        assertNull(fact.sourceProof)
++    }
++    @Test fun realizedRunCapturesTheOriginalActivityWithoutParsingSyntheticObservationIdentity() {
++        val g=RunningGoals.timedGoal(pack,RunningGoalRequest(17400.0,5400.0,now+90*day),now,"goal-real-run")
++        val activity=Activity("actual-realized-source","run",now-day,"UTC",duration=6300,distanceM=17400.0,
++            sources=listOf(Source(Origin.MEASURED,"GPS","external-trace-record",at=now-day)),
++            activeDuration=6300,effortContinuity=EffortContinuity.CONTINUOUS)
++        val captured=mutableListOf<Pair<Observation,Activity>>()
++        val original=RunningGoals.realizedObservations(pack,listOf(activity),g,now)
++        val observed=RunningGoals.realizedObservations(pack,listOf(activity),g,now) {o,a ->captured+=o to a}
++        assertEquals(original,observed)
++        assertSame(activity,captured.single().second)
++        fun facts(rows:List<Activity>)=GoalProgress.series(pack,g,input(rows),emptyList(),emptyList(),now)
++            .firstOrNull {it.id=="realized:run"}?.review?.facts.orEmpty()
++        val proof=facts(listOf(activity)).single().sourceProof
++        assertEquals(GoalFactSource(GoalFactSourceType.ACTIVITY,activity.id),proof)
++        assertNotEquals(activity.sources.single().recordId,proof!!.id)
++        val corrected=activity.copy(corrected=true,duration=6200,activeDuration=6200)
++        assertEquals(proof,facts(listOf(corrected)).single().sourceProof)
++        assertEquals(6200.0,facts(listOf(corrected)).single().point.value,0.0)
++        assertTrue(facts(emptyList()).isEmpty())
++        val replacement=activity.copy(id="same-date-other-activity")
++        assertNotEquals(proof,facts(listOf(replacement)).single().sourceProof)
++    }
++}
+--- a/experience-2027/src/main/kotlin/com/programmesport/experience/progress/ProgressUniverse.kt
++++ b/experience-2027/src/main/kotlin/com/programmesport/experience/progress/ProgressUniverse.kt
+@@ -73,7 +73,8 @@
+     /** La régularité dessinée (semaines × jours) ; `null` sans activité réalisée. */
+     val rhythm: RhythmScene? = null)
+ 
+-data class DetailRow(val id: String, val dateFr: String, val valueFr: String, val noteFr: String?, val comparable: Boolean)
++data class DetailRow(val id: String, val dateFr: String, val valueFr: String, val noteFr: String?, val comparable: Boolean,
++    val sourceProof: com.programmesport.GoalFactSource? = null)
+ 
+ data class ProgressDetail(
+     val key: String,
+@@ -82,6 +83,8 @@
+     val chart: ProgressChartScene?,
+     val rows: List<DetailRow>,
+     val notesFr: List<String>,
++    /** Only true when every goal point has a unique actual source identity, never an ordinal. */
++    val sourceIdentityStable: Boolean = false,
+ )
+ 
+ /**
+@@ -195,7 +198,8 @@
+                 if (p.reviewRequired) "à relire" else listOfNotNull(p.distanceM?.let { Prescriptions.distanceFr(it) }, p.durationSeconds?.let { HumanDuration.seconds(it) }, p.paceSecondsPerKm?.let(::paceFr)).joinToString(" · ").ifBlank { "durée ou distance non renseignée" },
+                 listOfNotNull(if (point != null && !point.comparable && point.noteFr?.contains("distance différente") == true) "distance différente" else null,
+                     p.context.takeIf { it != "normal" }?.let { "contexte $it" }).joinToString(" · ").ifBlank { null },
+-                !p.reviewRequired && point?.comparable == true)
++                !p.reviewRequired && point?.comparable == true,
++                com.programmesport.GoalFactSource(com.programmesport.GoalFactSourceType.ACTIVITY,p.activity))
+         }
+         return ProgressDetail("run", "Course", reference?.let { "Points pleins : même distance que la dernière course (${Prescriptions.distanceFr(it)} ±5 %)" } ?: "Allure par course",
+             ProgressCharts.scene(points, { paceFr(it) }, input.zone, lowerIsBetter = true), rows,
+@@ -251,7 +255,8 @@
+                 listOfNotNull(if (e.key.load != latest?.key?.load) "charge ou matériel différents" else null,
+                     if (e.key.perSide != latest?.key?.perSide) "modalité par côté différente" else null,
+                     if (!e.usual) "contexte modifié" else null, if (!e.techniqueKnown) "technique non confirmée" else null).joinToString(" · ").ifBlank { null },
+-                e.key == latest?.key && e.usual && e.techniqueKnown)
++                e.key == latest?.key && e.usual && e.techniqueKnown,
++                com.programmesport.GoalFactSource(com.programmesport.GoalFactSourceType.ACTIVITY,e.activity))
+         }
+         return ProgressDetail("exercise:$exercise", name,
+             latest?.let { "Meilleure série par séance, à la charge exacte de la dernière fois : ${Prescriptions.loadFr(it.key.load).replaceFirstChar { c -> c.lowercase() }}" } ?: "Aucune série de travail enregistrée",
+@@ -293,7 +298,7 @@
+                 val point = byId.getValue(r.id)
+                 DetailRow(r.id, dateFr(r.at, input.zone), ProgramsHub.value(p, r.value),
+                     listOfNotNull(r.context?.takeIf { it.isNotBlank() }, point.noteFr).distinct().joinToString(" · ").ifBlank { null },
+-                    point.comparable)
++                    point.comparable,com.programmesport.GoalFactSource(com.programmesport.GoalFactSourceType.TEST,r.id))
+             },
+             listOf("Seuls les résultats de la même version du protocole, conditions respectées, sont reliés."))
+     }
+@@ -317,14 +322,21 @@
+         val p = input.protocols.firstOrNull { it.metric == g.metric }
+         fun fmt(v: Double) = p?.let { ProgramsHub.value(it, v) } ?: "${number(v)} ${g.unit}".trim()
+         val lower = g.lowerIsBetter ?: (p?.let(::lowerIsBetter) ?: false)
+-        val points = a?.facts.orEmpty().mapIndexed { i, f ->
+-            ChartPoint("$goalId:$i", Instant.ofEpochMilli(f.point.at), f.point.value, fmt(f.point.value), dateFr(f.point.at, input.zone),
++        val facts=a?.facts.orEmpty()
++        fun pointId(index:Int,fact:com.programmesport.GoalFact)=fact.sourceProof?.let {"$goalId:source:${it.identity()}"} ?: "$goalId:$index"
++        val ids=facts.mapIndexed(::pointId)
++        val proofCounts=facts.mapNotNull {it.sourceProof}.groupingBy {it}.eachCount()
++        val stable=facts.isNotEmpty() && facts.all {it.sourceProof!=null} && ids.distinct().size==ids.size
++        val points = facts.mapIndexed { i, f ->
++            ChartPoint(pointId(i,f), Instant.ofEpochMilli(f.point.at), f.point.value, fmt(f.point.value), dateFr(f.point.at, input.zone),
+                 f.source, comparable = f.point.context in setOf("normal", "test"), kind = if (f.point.observed) PointKind.MEASURED else PointKind.ESTIMATED)
+         }
+         return ProgressDetail("goal:$goalId", g.name, a?.explanation ?: "Aucune mesure comparable pour cet objectif",
+             ProgressCharts.scene(points, ::fmt, input.zone, lowerIsBetter = lower, target = g.target),
+-            a?.facts.orEmpty().mapIndexed { i, f -> DetailRow("$goalId:$i", dateFr(f.point.at, input.zone), fmt(f.point.value), "${f.source} · ${f.evidence}", true) }.asReversed(),
+-            a?.dataIssues.orEmpty())
++            facts.mapIndexed { i, f -> DetailRow(pointId(i,f), dateFr(f.point.at, input.zone), fmt(f.point.value), "${f.source} · ${f.evidence}", true,
++                f.sourceProof?.takeIf {proof -> proofCounts[proof]==1}) }.asReversed(),
++            a?.dataIssues.orEmpty() + if(facts.any {it.sourceProof==null})listOf("La source exacte de certains repères n'est pas fournie ; aucune autre mesure ne la remplace.") else emptyList(),
++            sourceIdentityStable=stable)
+     }
+ 
+     /** Normalise une petite trace (0..1, « mieux » vers le haut) ; vide sous deux points. */
+--- /dev/null
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/GoalProgressSourceBinding.kt
+@@ -0,0 +1,29 @@
++package com.programmesport.adaptive
++
++import com.programmesport.GoalFactSource
++import com.programmesport.GoalFactSourceType
++
++/** Exact canonical source captured in RAM at the gesture; never a SavedState measurement payload. */
++class GoalProgressSourceLease internal constructor(internal val source:ProgressSource?,private val expected:Any?) {
++    fun isCurrent(snapshot:Snapshot):Boolean = source?.let {GoalProgressSourceBinding.canonical(it,snapshot)}
++        ?.let {it==expected} == true
++}
++internal object GoalProgressSourceBinding {
++    fun lease(proof:GoalFactSource,snapshot:Snapshot):GoalProgressSourceLease {
++        val source:ProgressSource?=when(proof.type) {
++            GoalFactSourceType.ACTIVITY -> ProgressSource.RecordedActivity(proof.id)
++            GoalFactSourceType.SET -> proof.parentId?.takeIf {it.isNotBlank()}?.let {ProgressSource.RecordedSet(proof.id,it)}
++            GoalFactSourceType.TEST -> ProgressSource.RecordedTest(proof.id)
++            GoalFactSourceType.OBSERVATION -> ProgressSource.RecordedObservation(proof.id)
++        }?.takeIf {it.id.isNotBlank() && it.id.length<=200}
++        return GoalProgressSourceLease(source,source?.let {canonical(it,snapshot)})
++    }
++    internal fun canonical(source:ProgressSource,snapshot:Snapshot):Any? = when(source) {
++        is ProgressSource.RecordedActivity -> snapshot.activities.singleOrNull {it.id==source.id}
++        is ProgressSource.RecordedSet -> snapshot.activities.singleOrNull {it.id==source.activityId}?.let {parent ->
++            parent.sets.singleOrNull {it.id==source.id}?.let {parent to it}
++        }
++        is ProgressSource.RecordedTest -> snapshot.tests.singleOrNull {it.id==source.id}
++        is ProgressSource.RecordedObservation -> snapshot.observations.singleOrNull {it.id==source.id}
++    }
++}
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/Progress2027.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/Progress2027.kt
+@@ -123,12 +123,16 @@
+ 
+ /** Page de détail : graphe-instrument, lecture exacte, faits datés, notes de comparabilité. */
+ @Composable
+-internal fun ProgressDetail2027(detail: ProgressDetail, manageGoal: (() -> Unit)? = null, contextFr: String? = null, back: () -> Unit) {
++internal fun ProgressDetail2027(detail: ProgressDetail, manageGoal: (() -> Unit)? = null, contextFr: String? = null,
++    onOpenSource: ((com.programmesport.GoalFactSource)->Unit)? = null, back: () -> Unit) {
+     var selected by remember(detail.key) { mutableStateOf<String?>(null) }
++    val sourceOwner=remember(detail.key) {java.util.concurrent.atomic.AtomicBoolean(true)}
++    DisposableEffect(sourceOwner) {onDispose {sourceOwner.set(false)}}
++    fun openSource(proof:com.programmesport.GoalFactSource) {if(sourceOwner.get())onOpenSource?.invoke(proof)}
+     // Legacy goal scenes still use ordinal IDs. A changed reading cannot prove that
+     // ordinal refers to the same fact; keep this proof in RAM and require a new choice.
+     var selectedRevision by remember(detail.key) {mutableStateOf<Any?>(null)}
+-    val legacyGoal=detail.key.startsWith("goal:")
++    val legacyGoal=detail.key.startsWith("goal:") && !detail.sourceIdentityStable
+     val readingRevision=if(legacyGoal)listOf(detail.chart,detail.rows) else null
+     val selectionCurrent=selected==null || !legacyGoal || selectedRevision==readingRevision
+     val pointIds=if(selectionCurrent)detail.chart?.points.orEmpty().map {it.point.id} else emptyList()
+@@ -154,6 +158,12 @@
+             chart.points.singleOrNull { it.point.id == selectedId }?.let { p ->
+                 Text(p.point.readingFr, style = MaterialTheme.typography.titleMedium,
+                     modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }.testTag("progress-readout"))
++            }
++            if(selectedId!=null) {
++                val proof=detail.rows.singleOrNull {it.id==selectedId}?.sourceProof
++                if(proof!=null && onOpenSource!=null) OutlinedButton({openSource(proof)},
++                    Modifier.fillMaxWidth().heightIn(min=48.dp).testTag("progress-open-source")) {Text("Ouvrir la source de ce repère")}
++                else if(proof==null) Text("Source exacte non fournie pour ce repère.",Modifier.testTag("progress-source-unknown"),style=MaterialTheme.typography.bodySmall)
+             }
+             chart.axisNoteFr?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+             Text("Points pleins : comparables et reliés. Points creux : présents mais pas comparables. Une période sans mesure n'est jamais reliée.",
+@@ -172,6 +182,9 @@
+                     }
+                     Text(r.valueFr, style = MaterialTheme.typography.bodyMedium, fontWeight = if (r.id == selectedId) FontWeight.SemiBold else FontWeight.Normal)
+                     r.noteFr?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
++                    r.sourceProof?.let {proof -> onOpenSource?.let {open ->
++                        TextButton({openSource(proof)},Modifier.fillMaxWidth().heightIn(min=48.dp).testTag("progress-row-source-${r.id}")) {Text("Ouvrir cette source")}
++                    } }
+                 }
+             }
+             if (detail.rows.size > 60) Text("${detail.rows.size - 60} faits plus anciens restent dans l'historique.", style = MaterialTheme.typography.bodySmall)
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/Programs2027Host.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/Programs2027Host.kt
+@@ -105,6 +105,7 @@
+     newGoal: () -> Unit,
+     tests: () -> Unit,
+     manageGoal: ((String) -> Unit)? = null,
++    onOpenProgressSource: ((GoalProgressSourceLease)->Unit)? = null,
+     rhythm: @Composable (com.programmesport.experience.progress.ProgressPeriod) -> Unit = {},
+ ) {
+     var period by rememberSaveable { mutableStateOf(com.programmesport.experience.progress.ProgressPeriod.MONTHS3) }
+@@ -140,7 +141,7 @@
+         transitionSpec = { depthTransition(motion, if (targetState != null) 1 else -1) }) { key ->
+         holder.SaveableStateProvider(key ?: "progress-home") {
+             if (key == null) Progress2027(scene, { period = it }, { open = it }, history, section, newGoal, tests) { rhythm(period) }
+-            else ProgressPlace(key, input, state, pack, period, manageGoal) { open = null }
++            else ProgressPlace(key, input, state, pack, period, manageGoal,onOpenProgressSource) { open = null }
+         }
+     }
+ }
+@@ -148,7 +149,7 @@
+ @Composable
+ private fun ProgressPlace(key: String, input: com.programmesport.experience.progress.ProgressInputs,
+                           state: Snapshot, pack: Pack, period: com.programmesport.experience.progress.ProgressPeriod,
+-                          manageGoal: ((String) -> Unit)?, back: () -> Unit) {
++                          manageGoal: ((String) -> Unit)?, onOpenProgressSource: ((GoalProgressSourceLease)->Unit)?, back: () -> Unit) {
+     val detail = computed(state.entries, period, key, input) {
+         // Work's durable lifecycle contract: a paused/archived goal remains manageable
+         // from its open detail, without reintroducing it into the active home scene.
+@@ -172,7 +173,8 @@
+     val value = detail.value
+     when {
+         value != null -> ProgressDetail2027(value, manageGoal = if (key.startsWith("goal:") && manageGoal != null)
+-            ({ manageGoal(key.removePrefix("goal:")) }) else null, back = back)
++            ({ manageGoal(key.removePrefix("goal:")) }) else null,
++            onOpenSource=onOpenProgressSource?.let {open -> {proof -> open(GoalProgressSourceBinding.lease(proof,state))}},back = back)
+         detail.error == null -> Page("") { Reading2027("Calcul du détail…", tag = "progress-reading") }
+         else -> LaunchedEffect(key) { back() }
+     }
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/ExerciseProgressScreen.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/ExerciseProgressScreen.kt
+@@ -35,6 +35,7 @@
+     readAmbitionFacts: (suspend () -> com.programmesport.chemin.c4.PathFacts)? = null,
+     ambitionHeadRevisions: kotlinx.coroutines.flow.Flow<List<String>>? = null,
+     readAmbitionRevision: (suspend () -> String)? = null,
++    onOpenProgressSource: ((GoalProgressSourceLease)->Unit)? = null,
+ ) {
+     var section by rememberSaveable { mutableStateOf("summary") }
+     val holder = rememberSaveableStateHolder()
+@@ -48,7 +49,7 @@
+             when (section) {
+                 // Progrès 2027 (PROGRESS-2027) : faits de la période, lignes comparables, détails-instruments.
+                 // Repos et activité (§8) : le journal d'un côté, les nuits Santé de l'autre, après le rythme.
+-                "summary" -> Progress2027Host(pack, state, history, { section = it }, newGoal, tests, manageGoal) { period ->
++                "summary" -> Progress2027Host(pack, state, history, { section = it }, newGoal, tests, manageGoal,onOpenProgressSource) { period ->
+                     ProgressRhythm(state, period)
+                     ProgressRestActivity2027(state.activities, period, openHealth)
+                 }
+--- /dev/null
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/GoalProgressSourceBindingTest.kt
+@@ -0,0 +1,54 @@
++package com.programmesport.adaptive
++
++import com.programmesport.*
++import kotlinx.serialization.encodeToString
++import org.junit.Assert.*
++import org.junit.Test
++
++/** Canonical app source admission. Authored for grouped app qualification, not executed locally. */
++class GoalProgressSourceBindingTest {
++    private inline fun <reified T> head(kind:String,id:String,value:T)=Entry("head-$kind-$id",id,kind,1000,1000,"UTC",Codec.json.encodeToString(value))
++    private fun snapshot(activities:List<Activity> = emptyList(),observations:List<Observation> = emptyList())=Snapshot(
++        activities.map {head("activity",it.id,it)}+observations.map {head("observation",it.id,it)},true)
++    private fun activity(id:String,reps:Int)=Activity(id,"strength",1000,"UTC",sources=emptyList(),sets=listOf(
++        SetResult("same-set","step","pushup",Block.MAIN,1,2000,Load(LoadKind.BODYWEIGHT),reps=reps,techniqueOk=true)))
++    @Test fun setParentIsRequiredAndAChangedCanonicalSourceCannotReuseAnOldLease() {
++        val parent=activity("parent-real",20);val neighbour=activity("neighbour",30)
++        val original=snapshot(listOf(parent,neighbour))
++        val lease=GoalProgressSourceBinding.lease(GoalFactSource(GoalFactSourceType.SET,"same-set",parent.id),original)
++        assertTrue(lease.isCurrent(original))
++        assertEquals(ProgressSource.RecordedSet("same-set",parent.id),lease.source)
++        assertFalse(lease.isCurrent(snapshot(listOf(parent.copy(sets=parent.sets.map {it.copy(reps=18)}),neighbour))))
++        assertFalse(lease.isCurrent(snapshot(listOf(neighbour))))
++        assertFalse(GoalProgressSourceBinding.lease(GoalFactSource(GoalFactSourceType.SET,"same-set"),original).isCurrent(original))
++    }
++    @Test fun observationCorrectionRemovalAndSameTimeReplacementNeedTheirOwnCurrentLease() {
++        val observation=Observation("actual-observation","weight",80.25,"kg",1000,"UTC",Source(Origin.MANUAL,"Saisie",at=1000))
++        val original=snapshot(observations=listOf(observation))
++        val lease=GoalProgressSourceBinding.lease(GoalFactSource(GoalFactSourceType.OBSERVATION,observation.id),original)
++        assertTrue(lease.isCurrent(original))
++        val corrected=observation.copy(value=81.25)
++        val fresh=snapshot(observations=listOf(corrected))
++        assertFalse(lease.isCurrent(fresh));assertFalse(lease.isCurrent(snapshot()))
++        assertFalse(lease.isCurrent(snapshot(observations=listOf(observation.copy(id="same-time-different-source")))))
++        val current=GoalProgressSourceBinding.lease(GoalFactSource(GoalFactSourceType.OBSERVATION,corrected.id),fresh)
++        assertTrue(current.isCurrent(fresh))
++        assertEquals("actual-observation",ProgressSources.resolve(current.source!!,fresh)!!.navigation.id)
++        assertTrue(lease.isCurrent(snapshot(observations=listOf(observation.copy(id="backfill",at=500),observation))))
++    }
++    @Test fun realizedActivityOpensItsActualRecordAndCorrectionOrDeletionRetiresTheLease() {
++        val pack=ContentPack.load();val now=1_800_000_000_000L
++        val goal=RunningGoals.timedGoal(pack,RunningGoalRequest(17400.0,5400.0,now+90*86400000L),now,"real-run")
++        val run=Activity("actual-activity","run",now-86400000L,"UTC",duration=6300,distanceM=17400.0,
++            sources=listOf(Source(Origin.MEASURED,"GPS","external-trace-record",at=now-86400000L)),
++            activeDuration=6300,effortContinuity=EffortContinuity.CONTINUOUS)
++        val input=Input(listOf(run),emptyList(),emptyList(),emptyList(),Settings())
++        val proof=GoalProgress.series(pack,goal,input,emptyList(),emptyList(),now)
++            .single {it.id=="realized:run"}.review.facts.single().sourceProof!!
++        val original=snapshot(listOf(run));val lease=GoalProgressSourceBinding.lease(proof,original)
++        assertTrue(lease.isCurrent(original))
++        assertEquals("actual-activity",ProgressSources.resolve(lease.source!!,original)!!.navigation.id)
++        assertFalse(lease.isCurrent(snapshot(listOf(run.copy(corrected=true,activeDuration=6200)))))
++        assertFalse(lease.isCurrent(snapshot()))
++    }
++}
+--- /dev/null
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/GoalProgressExactSourceJourneyTest.kt
+@@ -0,0 +1,91 @@
++package com.programmesport.adaptive
++
++import androidx.compose.material3.MaterialTheme
++import androidx.compose.runtime.*
++import androidx.compose.ui.semantics.SemanticsActions
++import androidx.compose.ui.test.*
++import androidx.compose.ui.test.junit4.createComposeRule
++import com.programmesport.*
++import com.programmesport.experience.progress.*
++import java.time.Instant
++import java.time.ZoneId
++import kotlinx.serialization.encodeToString
++import org.junit.Assert.*
++import org.junit.Rule
++import org.junit.Test
++import org.junit.runner.RunWith
++import org.robolectric.RobolectricTestRunner
++import org.robolectric.annotation.Config
++
++/** Real GoalProgress -> ProgressUniverse -> Compose -> canonical source lease. SDK execution pending. */
++@RunWith(RobolectricTestRunner::class)
++@Config(sdk=[34],application=TestSportApplication::class)
++class GoalProgressExactSourceJourneyTest {
++    @get:Rule val compose=createComposeRule()
++    private val now=1_000_000L
++    private val zone=ZoneId.of("UTC")
++    private val pack=ContentPack.load()
++    private val goal=Goal("weight-goal","Poids","body","weight",70.0,"kg",1.0,null,GoalStatus.ACTIVE,1000,1000,lowerIsBetter=true)
++    private fun observation(id:String,at:Long,value:Double)=Observation(id,"weight",value,"kg",at,"UTC",Source(Origin.MANUAL,"Saisie",at=at))
++    private fun snapshot(observations:List<Observation>)=Snapshot(observations.map {o ->Entry("head-${o.id}-${o.value}",o.id,"observation",o.at,now,"UTC",Codec.json.encodeToString(o))},true)
++    private fun detail(observations:List<Observation>):ProgressDetail {
++        val input=Input(emptyList(),listOf(goal),emptyList(),emptyList(),Settings())
++        val review=GoalProgress.analyze(pack,goal,input,emptyList(),observations,now)
++        return ProgressUniverse.goalDetail(ProgressInputs(emptyList(),emptyList(),emptyList(),listOf(goal),mapOf(goal.id to review),
++            emptyMap(),ProgressPeriod.ALL,Instant.ofEpochMilli(now),zone),goal.id)
++    }
++    @Test fun backfillKeepsTheSelectedActualSourceAndItsSourceButtonOpensThatObservation() {
++        val chosen=observation("chosen",3000,80.25)
++        var values by mutableStateOf(listOf(chosen,observation("latest",5000,79.75)))
++        var opened:String?=null
++        compose.setContent {
++            val displayed=snapshot(values)
++            MaterialTheme {ProgressDetail2027(detail(values),onOpenSource={proof ->
++                val lease=GoalProgressSourceBinding.lease(proof,displayed)
++                if(lease.isCurrent(displayed))opened=ProgressSources.resolve(lease.source!!,displayed)?.navigation?.id
++            },back={})}
++        }
++        val previous=compose.onNodeWithTag("progress-chart").fetchSemanticsNode().config[SemanticsActions.CustomActions].first {it.label=="Point précédent"}
++        compose.runOnIdle {previous.action()}
++        compose.runOnIdle {values=listOf(observation("backfill",1000,82.0))+values}
++        compose.onNodeWithTag("progress-readout").assertTextContains("80,25",substring=true)
++        compose.onNodeWithTag("progress-selection-missing").assertDoesNotExist()
++        compose.onNodeWithTag("progress-open-source").performScrollTo().performClick()
++        compose.runOnIdle {assertEquals("chosen",opened)}
++    }
++    @Test fun aQueuedSourceClickCannotOpenACorrectedOrDeletedSourceFromAnOldReading() {
++        val original=observation("chosen",3000,80.25)
++        var displayed by mutableStateOf(listOf(original))
++        var live=snapshot(displayed)
++        var opened:String?=null
++        var refused=false
++        compose.setContent {
++            val read=snapshot(displayed)
++            MaterialTheme {ProgressDetail2027(detail(displayed),onOpenSource={proof ->
++                val lease=GoalProgressSourceBinding.lease(proof,read)
++                if(!lease.isCurrent(live))refused=true
++                else opened=ProgressSources.resolve(lease.source!!,live)?.navigation?.id
++            },back={})}
++        }
++        val oldClick=compose.onNodeWithTag("progress-open-source").fetchSemanticsNode().config[SemanticsActions.OnClick].action!!
++        compose.runOnIdle {live=snapshot(listOf(original.copy(value=81.25)));oldClick();assertTrue(refused);assertNull(opened)}
++        compose.runOnIdle {refused=false;live=snapshot(emptyList());oldClick();assertTrue(refused);assertNull(opened)}
++        compose.runOnIdle {displayed=listOf(original.copy(value=81.25));live=snapshot(displayed);refused=false}
++        compose.onNodeWithTag("progress-readout").assertTextContains("81,25",substring=true)
++        compose.onNodeWithTag("progress-open-source").performScrollTo().performClick()
++        compose.runOnIdle {assertFalse(refused);assertEquals("chosen",opened)}
++    }
++    @Test fun aQueuedSourceClickFromARemovedProgressPageCannotOpenARecordOnAnotherPage() {
++        val values=listOf(observation("chosen",3000,80.25))
++        var visible by mutableStateOf(true)
++        var opened=0
++        compose.setContent {MaterialTheme {
++            if(visible)ProgressDetail2027(detail(values),onOpenSource={opened++},back={})
++            else androidx.compose.material3.Text("Autre page")
++        }}
++        val oldClick=compose.onNodeWithTag("progress-open-source").fetchSemanticsNode().config[SemanticsActions.OnClick].action!!
++        compose.runOnIdle {visible=false}
++        compose.waitForIdle()
++        compose.runOnIdle {oldClick();assertEquals(0,opened)}
++    }
++}

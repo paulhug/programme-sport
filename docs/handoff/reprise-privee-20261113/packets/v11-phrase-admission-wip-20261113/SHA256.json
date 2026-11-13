@@ -1,0 +1,15 @@
+{
+  "ACQUIRED-SHA256.json": "0ce8e03b0a4a5f8dede94b0f5169a9f9f10bef600f139bbe56d3ed6564323d72",
+  "FILES.txt": "00750e2d2d07cb1e513c30cc1248a895005864ef0bb59a7bf702d3ceacfdb2fc",
+  "FROZEN-I-REFERENCES.json": "e1620cb5de19003dd49afdffe771546c6efa9a615bedd881de7e2fbe6a1463bf",
+  "HANDOFF.json": "1df7d6b67bd9a47b8b6ed93bcd1188628792c7013951f1f373e4b07a676664da",
+  "PRODUCTION-READONLY-SHA256.json": "effa6183a5fb6eb9fe7bd04b4b39e65f5dfaa29825e794aac73613063deadae4",
+  "app-ui/src/test/kotlin/com/programmesport/adaptive/QuickPhraseAdmissionMainJourneyTest.kt": "1b78bb015291c899868ff977c992df2e8a42ed4cab2a9688485b0493826b8484",
+  "evidence/acquired/SetResultPhraseExtendedTest.kt": "cf050eb15e5432bb01c3576cbef13ee5a1a774b59ef996c136b227091bac098a",
+  "evidence/acquired/SetResultPhraseTest.kt": "0c01b2cc8b7c3726df0a72c1c7506beaa9011db7e8bcb7b9ed0d5dd9bf489a41",
+  "experience-2027/src/test/kotlin/com/programmesport/experience/training/SetResultPhraseAdmissionTest.kt": "8d2fcef3d2adc0f724e6c9bf56ea285be4121d14d962a3e175d96184ee3a903b",
+  "junit.log": "8d8eedd9c01afe7f7e25682b8d8f29e1fac8965927a79592895710c83d6fa248",
+  "run.log": "8d8eedd9c01afe7f7e25682b8d8f29e1fac8965927a79592895710c83d6fa248",
+  "run.sh": "9c1810f3184e94ae7d35ca57250a9fe3b452fe03c9b0cf0da40944e36658fa3f",
+  "test-build.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

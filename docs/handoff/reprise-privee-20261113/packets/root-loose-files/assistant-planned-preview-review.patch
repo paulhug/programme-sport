@@ -1,0 +1,15 @@
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt
+@@ -2282,8 +2282,10 @@
+         "activity-details" -> activity?.let { saved ->
+             ActivityRecordDetails(saved, vm.pack,
+                 onStartPlanned=if(saved.state==ActivityState.PLANNED && saved.targets.isNotEmpty()) ({
+-                    showPlan(WeekActions.adoptedPlan(saved))
+-                    modal=null
++                    val current = vm.state.value.activities.singleOrNull { it.id == saved.id }
++                    if (current == null || current != saved || current.state != ActivityState.PLANNED || current.targets.isEmpty())
++                        vm.message.value = "Cette séance prévue a changé. Rouvre sa fiche avant son aperçu."
++                    else { showPlan(WeekActions.adoptedPlan(current)); modal=null }
+                 }) else null,
+                 onCorrect={fresh -> recordNavigation.correct(fresh)},
+                 onRemove={vm.deleteWorkout(saved.id) {modal=null;leaveSearchIfClear()}},

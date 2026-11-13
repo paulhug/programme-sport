@@ -1,0 +1,6 @@
+*** Begin Patch
+*** Update File: /workspace/programme-sport/tools/v2/compose-check/hoststubs/AppModelStub.kt
+@@
+-@Composable fun LiveSessionEditor(vm: AppModel, session: Session, initialKind: PlanEditKind = PlanEditKind.REPLACE, initialTarget: String? = null, dismiss: () -> Unit) {}
++@Composable fun LiveSessionEditor(vm: AppModel, session: Session, initialKind: PlanEditKind = PlanEditKind.REPLACE, initialTarget: String? = null, isCurrent: () -> Boolean = { true }, dismiss: () -> Unit) {}
+*** End Patch

@@ -1,0 +1,17 @@
+[
+  {
+    "path": "engine-core/src/main/kotlin/com/programmesport/CoachRecovery.kt",
+    "sha256": "9d8b0745a00479e3399f214952e2565f9657acfa0cb05833f93117d061d46031",
+    "role": "unchanged support from Temporal248 packet; do not publish as delta"
+  },
+  {
+    "path": "engine-core/src/main/kotlin/com/programmesport/Engine.kt",
+    "sha256": "9166f02ce2225734b429bc336fb13552aa4295ddeff58d7ca8d79e19c7ef253e",
+    "role": "unchanged support from Temporal248 packet; do not publish as delta"
+  },
+  {
+    "path": "engine-core/src/main/kotlin/com/programmesport/programme/SessionAmbitionContributions.kt",
+    "sha256": "ebaa3f6b6d2fed12b82113f6cdf54643f066be6baf8467c8d05cbb2cd8cd6b06",
+    "role": "owned delta"
+  }
+]

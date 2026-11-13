@@ -1,0 +1,55 @@
+/tmp/v11-goal-source-validation-20261113/api-only/engine-core/src/main/kotlin/com/programmesport/GoalProgress.kt:126:67: warning: unnecessary safe call on a non-null receiver of type 'BenchmarkProtocol'.
+                GoalMeasure.REPS -> if(spec.windowSeconds==null) p?.mode==BenchmarkMode.MAX_REPS else p?.mode==BenchmarkMode.FIXED_REPS && p.capSeconds==spec.windowSeconds && r.seconds==spec.windowSeconds!!.toDouble()
+                                                                  ^^
+/tmp/v11-goal-source-validation-20261113/api-only/engine-core/src/main/kotlin/com/programmesport/GoalProgress.kt:126:104: warning: unnecessary safe call on a non-null receiver of type 'BenchmarkProtocol'.
+                GoalMeasure.REPS -> if(spec.windowSeconds==null) p?.mode==BenchmarkMode.MAX_REPS else p?.mode==BenchmarkMode.FIXED_REPS && p.capSeconds==spec.windowSeconds && r.seconds==spec.windowSeconds!!.toDouble()
+                                                                                                       ^^
+/tmp/v11-goal-source-validation-20261113/api-only/engine-core/src/main/kotlin/com/programmesport/GoalProgress.kt:127:69: warning: unnecessary safe call on a non-null receiver of type 'BenchmarkProtocol'.
+                GoalMeasure.DENSITY -> spec.windowSeconds!=null && p?.mode==BenchmarkMode.FIXED_REPS && p.capSeconds==spec.windowSeconds && r.seconds==spec.windowSeconds!!.toDouble()
+                                                                    ^^
+/tmp/v11-goal-source-validation-20261113/api-only/engine-core/src/main/kotlin/com/programmesport/GoalProgress.kt:128:41: warning: unnecessary safe call on a non-null receiver of type 'BenchmarkProtocol'.
+                GoalMeasure.SECONDS -> p?.mode==BenchmarkMode.HOLD && r.seconds==r.value && (p.capSeconds==null || r.value<=p.capSeconds!!)
+                                        ^^
+JUnit version 4.13.2
+.E.E.E.E.E.
+Time: 0.498
+There were 5 failures:
+1) realizedRunCapturesTheOriginalActivityWithoutParsingSyntheticObservationIdentity(com.programmesport.GoalFactSourceContinuityTest)
+java.lang.AssertionError: expected:<GoalFactSource(type=ACTIVITY, id=actual-realized-source, parentId=null, partId=null)> but was:<null>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:120)
+	at org.junit.Assert.assertEquals(Assert.java:146)
+	at com.programmesport.GoalFactSourceContinuityTest.realizedRunCapturesTheOriginalActivityWithoutParsingSyntheticObservationIdentity(GoalFactSourceContinuityTest.kt:73)
+2) standardizedResultKeepsTheTestIdentityRatherThanItsProtocolOrAttemptDate(com.programmesport.GoalFactSourceContinuityTest)
+java.lang.AssertionError: expected:<GoalFactSource(type=TEST, id=actual-test, parentId=null, partId=null)> but was:<null>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:120)
+	at org.junit.Assert.assertEquals(Assert.java:146)
+	at com.programmesport.GoalFactSourceContinuityTest.standardizedResultKeepsTheTestIdentityRatherThanItsProtocolOrAttemptDate(GoalFactSourceContinuityTest.kt:54)
+3) backfillAndValueCorrectionKeepTheActualProofWhileRemovalDoesNotRetargetIt(com.programmesport.GoalFactSourceContinuityTest)
+java.lang.AssertionError
+	at org.junit.Assert.fail(Assert.java:87)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at org.junit.Assert.assertNotNull(Assert.java:713)
+	at org.junit.Assert.assertNotNull(Assert.java:723)
+	at com.programmesport.GoalFactSourceContinuityTest.backfillAndValueCorrectionKeepTheActualProofWhileRemovalDoesNotRetargetIt(GoalFactSourceContinuityTest.kt:30)
+4) observationProofUsesItsRealIdAndChangesAtSameDateWhenTheSourceIsReplaced(com.programmesport.GoalFactSourceContinuityTest)
+java.lang.AssertionError: expected:<GoalFactSource(type=OBSERVATION, id=observation-a, parentId=null, partId=null)> but was:<null>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:120)
+	at org.junit.Assert.assertEquals(Assert.java:146)
+	at com.programmesport.GoalFactSourceContinuityTest.observationProofUsesItsRealIdAndChangesAtSameDateWhenTheSourceIsReplaced(GoalFactSourceContinuityTest.kt:43)
+5) workFactRetainsActualSetAndParentRatherThanOnlyDisplayEvidence(com.programmesport.GoalFactSourceContinuityTest)
+java.lang.AssertionError: expected:<GoalFactSource(type=SET, id=same-set-id, parentId=activity-first, partId=null)> but was:<null>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:120)
+	at org.junit.Assert.assertEquals(Assert.java:146)
+	at com.programmesport.GoalFactSourceContinuityTest.workFactRetainsActualSetAndParentRatherThanOnlyDisplayEvidence(GoalFactSourceContinuityTest.kt:23)
+
+FAILURES!!!
+Tests run: 6,  Failures: 5
+

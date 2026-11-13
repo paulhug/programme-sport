@@ -1,0 +1,20 @@
+from pathlib import Path
+import json,subprocess,hashlib,sys
+root=Path('/workspace/programme-sport');packet=Path(sys.argv[1]);selection=json.loads((packet/'source-selection.json').read_text())
+assert not subprocess.check_output(['git','diff','--cached','--name-only'],cwd=root).strip(),'Index occupied'
+head={}
+for line in subprocess.check_output(['git','ls-tree','-rz','HEAD'],cwd=root).split(b'\0'):
+ if not line:continue
+ info,rel=line.split(b'\t',1);mode,kind,sha=info.decode().split();head[rel.decode()]=(mode,sha)
+changed={}
+for rel,meta in sorted(selection.items()):
+ assert not rel.startswith('/') and '..' not in Path(rel).parts
+ data=(packet/rel).read_bytes();assert hashlib.sha256(data).hexdigest()==meta['sha256'],rel
+ mode,old=head.get(rel,('100644',None));blob=hashlib.sha1(b'blob '+str(len(data)).encode()+b'\0'+data).hexdigest()
+ if old==blob:continue
+ changed[rel]=meta
+ if '--stage' in sys.argv:
+  actual=subprocess.check_output(['git','hash-object','-w',str(packet/rel)],cwd=root,text=True).strip();assert blob==actual
+  subprocess.run(['git','update-index','--add','--cacheinfo',mode+','+blob+','+rel],cwd=root,check=True)
+(packet/'staged-source-selection.json').write_text(json.dumps(changed,indent=2))
+print(('Staged' if '--stage' in sys.argv else 'Dry run'),len(changed),'exact files; working edits preserved')

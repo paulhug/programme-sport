@@ -12,7 +12,7 @@ internal object AssistantLiveBudget {
             LiveBudgetBasis.REMAINING -> "Raccourcis la séance en cours : il me reste $minutes minutes à partir de maintenant."
         }
     }
-    fun binding(session: Session) = AssistantGateway.digest(Codec.json.encodeToString(Session.serializer(), session).toByteArray())
+    fun binding(session: Session) = AssistantSessionScope.binding(session)
 
     fun resolve(text: String, world: AssistantWorld, selected: AssistantContextSelection?): AssistantIntentResolution? {
         val open = world.input.sessions.filter { it.finished == null }
@@ -22,6 +22,8 @@ internal object AssistantLiveBudget {
             Regex("^(?:pourquoi|comment|explique|combien|quel|quelle|est ce)\\b|\\b(?:prochaine|suivante|demain|hier|semaine|programme|ambition|objectif)\\b").containsMatchIn(clean)) return null
         if (Regex("\\b(?:pas|jamais|ajoute|ajouter|prolonge|prolonger)\\b|\\ben plus\\b|\\bde plus\\b|\\b(?:ne|n)\\s+(?:me\\s+)?(?:raccourcis|ecourte|reduis|retire|enleve|veux|souhaite)\\b.*\\bplus\\b").containsMatchIn(clean)) return null
         if (Regex("\\b(?:raccourcis|raccourcir|ecourte|ecourter|reduis|reduire)\\s+(?:(?:le|la|les|mon|ma|mes|ce|cette)\\s+)?(?:repos|serie|charge|pause|transition|echauffement)\\b|\\b(?:min|minutes?)\\s+de\\s+(?:repos|pause)\\b").containsMatchIn(clean)) return null
+        if(Regex("\\b(?:retire|enleve)\\b").containsMatchIn(clean) &&
+            Regex("\\b(?:exercice|mouvement|etape)\\b").containsMatchIn(clean))return null
         val shortening = Regex("\\b(?:raccourcis|raccourcir|ecourte|ecourter|reduis|reduire|retire|enleve)\\b").containsMatchIn(clean)
         val remaining = Regex("\\b(?:il me reste|il me restent|me restent|je n ai plus que|j ai encore|minutes? restantes?|temps restant|a partir de maintenant|des maintenant|pour la suite|pour finir|pour terminer|avant de partir|je dois partir dans)\\b").containsMatchIn(clean)
         val total = Regex("\\b(?:au total|en tout|duree totale|temps total|depuis (?:son |le )?debut)\\b").containsMatchIn(clean)

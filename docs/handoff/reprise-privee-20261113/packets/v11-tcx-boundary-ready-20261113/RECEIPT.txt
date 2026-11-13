@@ -1,0 +1,40 @@
+TCX boundary READY — 2026-11-13
+Two exact connector files; Root-only AppModel patch supplied, NOT applied by agent.
+12 new tests WRITTEN, NOT compiled/executed. No JVM/SDK/Gradle/Git/CI execution.
+Existing TcxActivityImportTest untouched (7 legacy test annotations).
+Lexical import result after file writes: OK 1596 files / 1337 watched symbols.
+Current delimiter balance checked for both files; not Kotlin type checking.
+Root patch preimage occurs exactly once and required coroutines wildcard import exists.
+
+Concrete fixes:
+- TCX formerly decoded UTF8 for validation then SAX re-read bytes according to XML
+  encoding declaration, corrupting non-ASCII sport labels. Reuse validated character
+  stream, as existing GPX reader does. Raw file SHA256 provenance unchanged.
+- Child elements reset scalar text, silently accepting the suffix as a complete
+  lap distance/duration or activity date. Reject children within those exact paths,
+  including foreign namespace elements. No permissive truncation/fabricated totals.
+- Canceled read could continue synchronous SAX traversal up to existing 500k nodes.
+  Check callback per SAX event and before output; hash in checked 64K chunks.
+  Thread interruption and original CancellationException propagate unchanged.
+- Number/date/XML errors could retain private input in exception message/cause.
+  Boundary exports only closed TcxActivityImportFailure(code), no original cause.
+
+No formats/limits/quotas/storage/schema/permissions changed. TCX activity read only;
+GPX remains route import, CSV has no existing activity import port. No new port added.
+Legacy parse(bytes,receivedAt) remains explicit two-argument overload for callables.
+Root patch captures coroutine owner on Default and passes ensureActive to parser;
+retains generation publication guard and finally bytes.fill(0) already present.
+
+New test class: com.programmesport.TcxActivityImportBoundaryTest (12).
+Group with existing com.programmesport.TcxActivityImportTest in future CI.
+Synthetic cases: UTF8 declaration mismatch; nested distance/duration/date; numeric/
+date/XML private exception injection; predecode cancellation; dense20k-point
+traversal cancellation; final output cancellation; SHA/id/user-file provenance;
+no partial list after later invalid activity; unknown vs explicit zero.
+
+Python XML-only synthetic reproduction was run before environment interruption:
+byte/declaration path changes UTF8 characters; character path preserves them.
+This is not execution of connector source or a Kotlin regression PASS.
+
+Current acquired legacy test hash (capture only, not executed):
+5eb3d4f472c7bedb5b47bdafd0237830fb9d3b1a3e03193d7a867ad2665a5d1f  connectors/src/test/kotlin/com/programmesport/TcxActivityImportTest.kt

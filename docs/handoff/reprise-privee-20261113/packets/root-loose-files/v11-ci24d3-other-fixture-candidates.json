@@ -1,0 +1,462 @@
+[
+  {
+    "path": "app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthConnectDensePaginationTest.kt",
+    "line": 48,
+    "constructor": "Source",
+    "missing": [
+      "at"
+    ],
+    "sample": "Source(val records:List<HeartRateRecord>,private val sparseCount:Int=0,         private val sparseRecord:(Int)->HeartRateRecord={error(\"No synthetic sparse generator\")})"
+  },
+  {
+    "path": "app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthConnectDensePaginationTest.kt",
+    "line": 89,
+    "constructor": "Source",
+    "missing": [
+      "at"
+    ],
+    "sample": "Source(sdk)"
+  },
+  {
+    "path": "app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthConnectDensePaginationTest.kt",
+    "line": 111,
+    "constructor": "Source",
+    "missing": [
+      "at"
+    ],
+    "sample": "Source(emptyList(),total)"
+  },
+  {
+    "path": "app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthConnectDensePaginationTest.kt",
+    "line": 133,
+    "constructor": "Source",
+    "missing": [
+      "at"
+    ],
+    "sample": "Source((0 until 500).map {heart(it)})"
+  },
+  {
+    "path": "app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthConnectDensePaginationTest.kt",
+    "line": 151,
+    "constructor": "Source",
+    "missing": [
+      "at"
+    ],
+    "sample": "Source((0 until 250).map {heart(it)}+(250 until 750).map {heart(it,1)})"
+  },
+  {
+    "path": "app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthConnectDensePaginationTest.kt",
+    "line": 165,
+    "constructor": "Source",
+    "missing": [
+      "at"
+    ],
+    "sample": "Source(sdk)"
+  },
+  {
+    "path": "app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthConnectDensePaginationTest.kt",
+    "line": 194,
+    "constructor": "Source",
+    "missing": [
+      "at"
+    ],
+    "sample": "Source((0 until 250).map {heart(it)})"
+  },
+  {
+    "path": "app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthConnectDensePaginationTest.kt",
+    "line": 204,
+    "constructor": "Source",
+    "missing": [
+      "at"
+    ],
+    "sample": "Source((0 until 256).map {heart(it)})"
+  },
+  {
+    "path": "app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthConnectDensePaginationTest.kt",
+    "line": 241,
+    "constructor": "Source",
+    "missing": [
+      "at"
+    ],
+    "sample": "Source(listOf(heart(0)))"
+  },
+  {
+    "path": "app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthConnectDensePaginationTest.kt",
+    "line": 250,
+    "constructor": "Source",
+    "missing": [
+      "at"
+    ],
+    "sample": "Source(listOf(heart(0)))"
+  },
+  {
+    "path": "app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthConnectDensePaginationTest.kt",
+    "line": 264,
+    "constructor": "Source",
+    "missing": [
+      "at"
+    ],
+    "sample": "Source((0 until 300).map {heart(it,1)})"
+  },
+  {
+    "path": "app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthConnectDensePaginationTest.kt",
+    "line": 279,
+    "constructor": "Source",
+    "missing": [
+      "at"
+    ],
+    "sample": "Source(listOf(heart(0)))"
+  },
+  {
+    "path": "app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthConnectDensePaginationTest.kt",
+    "line": 290,
+    "constructor": "Source",
+    "missing": [
+      "at"
+    ],
+    "sample": "Source(emptyList())"
+  },
+  {
+    "path": "app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthConnectDensePaginationTest.kt",
+    "line": 333,
+    "constructor": "Source",
+    "missing": [
+      "at"
+    ],
+    "sample": "Source(listOf(heart(0,60_001)))"
+  },
+  {
+    "path": "app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthImportDateReadingTest.kt",
+    "line": 25,
+    "constructor": "Provenance",
+    "missing": [
+      "sdkVersion"
+    ],
+    "sample": "Provenance(\"SYNTHETIC\")"
+  },
+  {
+    "path": "app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthConnectHistoryRevocationTest.kt",
+    "line": 37,
+    "constructor": "Source",
+    "missing": [
+      "at"
+    ],
+    "sample": "Source(at:Instant,history:Boolean=true,weight:Boolean=false)"
+  },
+  {
+    "path": "app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthConnectHistoryRevocationTest.kt",
+    "line": 72,
+    "constructor": "Source",
+    "missing": [
+      "at"
+    ],
+    "sample": "Source(old)"
+  },
+  {
+    "path": "app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthConnectHistoryRevocationTest.kt",
+    "line": 111,
+    "constructor": "Source",
+    "missing": [
+      "at"
+    ],
+    "sample": "Source(old,weight=true)"
+  },
+  {
+    "path": "app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthConnectHistoryRevocationTest.kt",
+    "line": 128,
+    "constructor": "Source",
+    "missing": [
+      "at"
+    ],
+    "sample": "Source(recent,history=false)"
+  },
+  {
+    "path": "app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthConnectHistoryRevocationTest.kt",
+    "line": 144,
+    "constructor": "Source",
+    "missing": [
+      "at"
+    ],
+    "sample": "Source(recent)"
+  },
+  {
+    "path": "app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthConnectHistoryRevocationTest.kt",
+    "line": 160,
+    "constructor": "Source",
+    "missing": [
+      "at"
+    ],
+    "sample": "Source(recent,history=false)"
+  },
+  {
+    "path": "app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthConnectHistoryRevocationTest.kt",
+    "line": 181,
+    "constructor": "Source",
+    "missing": [
+      "at"
+    ],
+    "sample": "Source(old)"
+  },
+  {
+    "path": "app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthConnectHistoryRevocationTest.kt",
+    "line": 209,
+    "constructor": "Source",
+    "missing": [
+      "at"
+    ],
+    "sample": "Source(old)"
+  },
+  {
+    "path": "app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthConnectHistoryRevocationTest.kt",
+    "line": 226,
+    "constructor": "Source",
+    "missing": [
+      "at"
+    ],
+    "sample": "Source(old)"
+  },
+  {
+    "path": "app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthConnectHistoryRevocationTest.kt",
+    "line": 238,
+    "constructor": "Source",
+    "missing": [
+      "at"
+    ],
+    "sample": "Source(recent,history=false)"
+  },
+  {
+    "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/PlanningSelectionContinuityTest.kt",
+    "line": 56,
+    "constructor": "Activity",
+    "missing": [
+      "sources"
+    ],
+    "sample": "Activity(\"planned\", \"strength\", now + 3600000, \"UTC\", state = ActivityState.PLANNED)"
+  },
+  {
+    "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthArchiveBackfillOwnershipTest.kt",
+    "line": 40,
+    "constructor": "Source",
+    "missing": [
+      "at"
+    ],
+    "sample": "Source()"
+  },
+  {
+    "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthArchiveBackfillOwnershipTest.kt",
+    "line": 52,
+    "constructor": "Source",
+    "missing": [
+      "at"
+    ],
+    "sample": "Source()"
+  },
+  {
+    "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthArchiveBackfillOwnershipTest.kt",
+    "line": 67,
+    "constructor": "Source",
+    "missing": [
+      "at"
+    ],
+    "sample": "Source()"
+  },
+  {
+    "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthArchiveBackfillOwnershipTest.kt",
+    "line": 79,
+    "constructor": "Source",
+    "missing": [
+      "at"
+    ],
+    "sample": "Source()"
+  },
+  {
+    "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthArchiveBackfillOwnershipTest.kt",
+    "line": 94,
+    "constructor": "Source",
+    "missing": [
+      "at"
+    ],
+    "sample": "Source()"
+  },
+  {
+    "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthArchiveBackfillOwnershipTest.kt",
+    "line": 114,
+    "constructor": "Source",
+    "missing": [
+      "at"
+    ],
+    "sample": "Source()"
+  },
+  {
+    "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantActionQueueTest.kt",
+    "line": 23,
+    "constructor": "Step",
+    "missing": [
+      "rest",
+      "instruction",
+      "purpose"
+    ],
+    "sample": "Step(\"Pr\u00e9vois du repos aujourd\u2019hui\", \"Repos\", \"binding1\", \"choose_rest_today\", null)"
+  },
+  {
+    "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantActionQueueTest.kt",
+    "line": 24,
+    "constructor": "Step",
+    "missing": [
+      "rest",
+      "instruction",
+      "purpose"
+    ],
+    "sample": "Step(\"D\u00e9place cette s\u00e9ance au 15/11/2026 \u00e0 18 h\", \"D\u00e9placer\", \"binding2\", \"move_planned_activity\", \"planned\")"
+  },
+  {
+    "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantActionQueueTest.kt",
+    "line": 207,
+    "constructor": "Step",
+    "missing": [
+      "rest",
+      "instruction",
+      "purpose"
+    ],
+    "sample": "Step(         \"Modifie ma cible \u00e0 12 km\", \"Cible\", requireNotNull(resolution.actionBinding()), \"adjust_goal_target\", \"goal\",         AssistantActionSequences.effect(requireNotNull("
+  },
+  {
+    "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantActionQueueTest.kt",
+    "line": 244,
+    "constructor": "Step",
+    "missing": [
+      "rest",
+      "instruction",
+      "purpose"
+    ],
+    "sample": "Step(\"D\u00e9place cette s\u00e9ance\", \"D\u00e9placer\", requireNotNull(original.actionBinding()),             \"move_planned_activity\", activity.id, AssistantActionSequences.effect(requireNotNull("
+  },
+  {
+    "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/PlannedActivityRealizationFormJourneyTest.kt",
+    "line": 26,
+    "constructor": "Activity",
+    "missing": [
+      "sources"
+    ],
+    "sample": "Activity(\"planned\", \"strength\", at + 3600000, \"Europe/Paris\", duration = 3600,         distanceM = 10000.0, rpe = 8.0, targets = listOf(step), planned = mapOf(step.id to 3), state "
+  },
+  {
+    "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/CoachSessionReturnJourneyTest.kt",
+    "line": 38,
+    "constructor": "Step",
+    "missing": [
+      "instruction",
+      "purpose"
+    ],
+    "sample": "Step(\"main-$id\", \"pushup\", Block.MAIN, 2,             reps = reps, load = Load(LoadKind.BODYWEIGHT), rest = 60)"
+  },
+  {
+    "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/CoachAnalysisSelectionJourneyTest.kt",
+    "line": 67,
+    "constructor": "Activity",
+    "missing": [
+      "sources"
+    ],
+    "sample": "Activity(\"SYNTHETIC-real-activity\", \"strength\", measuredAt, \"Pacific/Auckland\", sets = listOf(result))"
+  },
+  {
+    "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/AmbitionAtelierReturnContinuityTest.kt",
+    "line": 80,
+    "constructor": "Step",
+    "missing": [
+      "instruction",
+      "purpose"
+    ],
+    "sample": "Step(\"SYNTHETIC-preparation-step\", \"dead_hang\", Block.MAIN, 1,             seconds = 10, load = Load(LoadKind.BODYWEIGHT), rest = 0)"
+  },
+  {
+    "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthAutoArchiveTransportTest.kt",
+    "line": 14,
+    "constructor": "Source",
+    "missing": [
+      "at"
+    ],
+    "sample": "Source(private val response:()->Unit)"
+  },
+  {
+    "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthArchiveBackfillTest.kt",
+    "line": 40,
+    "constructor": "Source",
+    "missing": [
+      "at"
+    ],
+    "sample": "Source()"
+  },
+  {
+    "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthArchiveBackfillTest.kt",
+    "line": 62,
+    "constructor": "Source",
+    "missing": [
+      "at"
+    ],
+    "sample": "Source()"
+  },
+  {
+    "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthArchiveBackfillTest.kt",
+    "line": 78,
+    "constructor": "Source",
+    "missing": [
+      "at"
+    ],
+    "sample": "Source()"
+  },
+  {
+    "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthArchiveBackfillTest.kt",
+    "line": 96,
+    "constructor": "Source",
+    "missing": [
+      "at"
+    ],
+    "sample": "Source()"
+  },
+  {
+    "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthArchiveBackfillTest.kt",
+    "line": 107,
+    "constructor": "Source",
+    "missing": [
+      "at"
+    ],
+    "sample": "Source()"
+  },
+  {
+    "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/SelfKnowledgeJourneyTest.kt",
+    "line": 53,
+    "constructor": "Activity",
+    "missing": [
+      "sources"
+    ],
+    "sample": "Activity(\"synthetic-activity\")"
+  },
+  {
+    "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/SelfKnowledgeJourneyTest.kt",
+    "line": 114,
+    "constructor": "Activity",
+    "missing": [
+      "sources"
+    ],
+    "sample": "Activity(\"synthetic-activity\")"
+  },
+  {
+    "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/StoryRefreshChoiceTest.kt",
+    "line": 143,
+    "constructor": "Activity",
+    "missing": [
+      "sources"
+    ],
+    "sample": "Activity(\"fresh-bike-top\")"
+  },
+  {
+    "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/StoryRefreshChoiceTest.kt",
+    "line": 184,
+    "constructor": "Activity",
+    "missing": [
+      "sources"
+    ],
+    "sample": "Activity(\"fresh-top\")"
+  }
+]

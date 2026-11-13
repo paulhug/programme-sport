@@ -1,0 +1,5 @@
+app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantActionSequences.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantActionQueueHost.kt
+app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantActionQueueTest.kt
+app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantActionQueueOwnSourceTest.kt
+app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantActionQueueSameGoalJourneyTest.kt

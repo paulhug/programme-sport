@@ -1,0 +1,11 @@
+#!/bin/bash
+set -euo pipefail
+HERE=/tmp/v11-live-load-entry-validation-20261113
+LIB=/tmp/v11-jvm-20261113-a/tools/local-jvm-harness/libs
+JAVA=/workspace/sport-toolchain/java21/bin/java
+COMPILER="$LIB/kotlin-compiler-embeddable-2.4.20.jar:$LIB/kotlin-stdlib-2.4.20.jar:$LIB/kotlin-script-runtime-2.4.20.jar:$LIB/kotlin-reflect-2.4.20.jar:$LIB/annotations-26.0.2.jar:$LIB/kotlinx-coroutines-core-jvm-1.10.2.jar"
+CP="/tmp/v11-band-declaration-validation-20261113/out/core-main:$(cat "$HERE/classpath.txt")"
+mkdir -p "$HERE/stock-red/out/main" "$HERE/stock-red/out/test"
+$JAVA -cp "$COMPILER" org.jetbrains.kotlin.cli.jvm.K2JVMCompiler -no-stdlib -Werror -jvm-target 17 -cp "$HERE/out/main:$CP" -d "$HERE/stock-red/out/main" "$HERE/stock-red/SetCorrectionLoadSteps.kt"
+$JAVA -cp "$COMPILER" org.jetbrains.kotlin.cli.jvm.K2JVMCompiler -no-stdlib -Werror -jvm-target 17 -cp "$HERE/stock-red/out/main:$HERE/out/main:$CP" -d "$HERE/stock-red/out/test" "$HERE/experience-2027/src/test/kotlin/com/programmesport/experience/training/SetCorrectionLoadStepsTest.kt"
+$JAVA -cp "$HERE/stock-red/out/main:$HERE/stock-red/out/test:$HERE/out/main:$CP" org.junit.runner.JUnitCore com.programmesport.experience.training.SetCorrectionLoadStepsTest

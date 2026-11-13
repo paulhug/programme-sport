@@ -1,0 +1,88 @@
+JUnit version 4.13.2
+.E.E.E.E.E.E.E.E.E.E
+Time: 0.079
+There were 10 failures:
+1) cancellationBeforeReadingAlsoRejectsTheMissingAtlasFallback(com.programmesport.experience.body.DigitalBodyCancellationTest)
+java.lang.IllegalStateException: Ressource /anatomy/figure-v2.json absente
+	at com.programmesport.anatomy.AnatomyGeometry$Companion.load(AnatomyGeometry.kt:279)
+	at com.programmesport.anatomy.AnatomyV2$Companion.load(AnatomyV2.kt:30)
+	at com.programmesport.anatomy.AnatomyV2.default_delegate$lambda$0(AnatomyV2.kt:26)
+	at kotlin.SynchronizedLazyImpl.getValue(LazyJVM.kt:86)
+	at com.programmesport.anatomy.AnatomyV2$Companion.getDefault(AnatomyV2.kt:26)
+	at com.programmesport.experience.body.DigitalBodyCancellationTest.<init>(DigitalBodyCancellationTest.kt:19)
+2) painScanAlsoStopsBeforeReadingTheWholeRetiredSource(com.programmesport.experience.body.DigitalBodyCancellationTest)
+java.lang.IllegalStateException: Ressource /anatomy/figure-v2.json absente
+	at com.programmesport.anatomy.AnatomyGeometry$Companion.load(AnatomyGeometry.kt:279)
+	at com.programmesport.anatomy.AnatomyV2$Companion.load(AnatomyV2.kt:30)
+	at com.programmesport.anatomy.AnatomyV2.default_delegate$lambda$0(AnatomyV2.kt:26)
+	at kotlin.SynchronizedLazyImpl.getValue(LazyJVM.kt:86)
+	at com.programmesport.anatomy.AnatomyV2$Companion.getDefault(AnatomyV2.kt:26)
+	at com.programmesport.experience.body.DigitalBodyCancellationTest.<init>(DigitalBodyCancellationTest.kt:19)
+3) aRetiredConcurrentOwnerStopsWhileAFreshSourceRemainsReadable(com.programmesport.experience.body.DigitalBodyCancellationTest)
+java.lang.IllegalStateException: Ressource /anatomy/figure-v2.json absente
+	at com.programmesport.anatomy.AnatomyGeometry$Companion.load(AnatomyGeometry.kt:279)
+	at com.programmesport.anatomy.AnatomyV2$Companion.load(AnatomyV2.kt:30)
+	at com.programmesport.anatomy.AnatomyV2.default_delegate$lambda$0(AnatomyV2.kt:26)
+	at kotlin.SynchronizedLazyImpl.getValue(LazyJVM.kt:86)
+	at com.programmesport.anatomy.AnatomyV2$Companion.getDefault(AnatomyV2.kt:26)
+	at com.programmesport.experience.body.DigitalBodyCancellationTest.<init>(DigitalBodyCancellationTest.kt:19)
+4) largeSetScansStopDuringEveryJournalLayerInsteadOfFinishingTheOldSource(com.programmesport.experience.body.DigitalBodyCancellationTest)
+java.lang.IllegalStateException: Ressource /anatomy/figure-v2.json absente
+	at com.programmesport.anatomy.AnatomyGeometry$Companion.load(AnatomyGeometry.kt:279)
+	at com.programmesport.anatomy.AnatomyV2$Companion.load(AnatomyV2.kt:30)
+	at com.programmesport.anatomy.AnatomyV2.default_delegate$lambda$0(AnatomyV2.kt:26)
+	at kotlin.SynchronizedLazyImpl.getValue(LazyJVM.kt:86)
+	at com.programmesport.anatomy.AnatomyV2$Companion.getDefault(AnatomyV2.kt:26)
+	at com.programmesport.experience.body.DigitalBodyCancellationTest.<init>(DigitalBodyCancellationTest.kt:19)
+5) cancellationIsCheckedAgainBeforeReturningACompleteScene(com.programmesport.experience.body.DigitalBodyCancellationTest)
+java.lang.IllegalStateException: Ressource /anatomy/figure-v2.json absente
+	at com.programmesport.anatomy.AnatomyGeometry$Companion.load(AnatomyGeometry.kt:279)
+	at com.programmesport.anatomy.AnatomyV2$Companion.load(AnatomyV2.kt:30)
+	at com.programmesport.anatomy.AnatomyV2.default_delegate$lambda$0(AnatomyV2.kt:26)
+	at kotlin.SynchronizedLazyImpl.getValue(LazyJVM.kt:86)
+	at com.programmesport.anatomy.AnatomyV2$Companion.getDefault(AnatomyV2.kt:26)
+	at com.programmesport.experience.body.DigitalBodyCancellationTest.<init>(DigitalBodyCancellationTest.kt:19)
+6) cooperativeAndLegacyApisReturnExactlyTheSameSceneForEveryLayer(com.programmesport.experience.body.DigitalBodyCancellationTest)
+java.lang.IllegalStateException: Ressource /anatomy/figure-v2.json absente
+	at com.programmesport.anatomy.AnatomyGeometry$Companion.load(AnatomyGeometry.kt:279)
+	at com.programmesport.anatomy.AnatomyV2$Companion.load(AnatomyV2.kt:30)
+	at com.programmesport.anatomy.AnatomyV2.default_delegate$lambda$0(AnatomyV2.kt:26)
+	at kotlin.SynchronizedLazyImpl.getValue(LazyJVM.kt:86)
+	at com.programmesport.anatomy.AnatomyV2$Companion.getDefault(AnatomyV2.kt:26)
+	at com.programmesport.experience.body.DigitalBodyCancellationTest.<init>(DigitalBodyCancellationTest.kt:19)
+7) theLoadLayerIsAnEstimateThatComparesWithThePreviousWindow(com.programmesport.experience.body.DigitalBodyTest)
+java.lang.IllegalStateException: Ressource /anatomy/figure-v2.json absente
+	at com.programmesport.anatomy.AnatomyGeometry$Companion.load(AnatomyGeometry.kt:279)
+	at com.programmesport.anatomy.AnatomyV2$Companion.load(AnatomyV2.kt:30)
+	at com.programmesport.anatomy.AnatomyV2.default_delegate$lambda$0(AnatomyV2.kt:26)
+	at kotlin.SynchronizedLazyImpl.getValue(LazyJVM.kt:86)
+	at com.programmesport.anatomy.AnatomyV2$Companion.getDefault(AnatomyV2.kt:26)
+	at com.programmesport.experience.body.DigitalBodyTest.<init>(DigitalBodyTest.kt:21)
+8) declaredLoadsAreNotStrengthAndMobilityIsNeverInvented(com.programmesport.experience.body.DigitalBodyTest)
+java.lang.IllegalStateException: Ressource /anatomy/figure-v2.json absente
+	at com.programmesport.anatomy.AnatomyGeometry$Companion.load(AnatomyGeometry.kt:279)
+	at com.programmesport.anatomy.AnatomyV2$Companion.load(AnatomyV2.kt:30)
+	at com.programmesport.anatomy.AnatomyV2.default_delegate$lambda$0(AnatomyV2.kt:26)
+	at kotlin.SynchronizedLazyImpl.getValue(LazyJVM.kt:86)
+	at com.programmesport.anatomy.AnatomyV2$Companion.getDefault(AnatomyV2.kt:26)
+	at com.programmesport.experience.body.DigitalBodyTest.<init>(DigitalBodyTest.kt:21)
+9) declaredPainsLandOnTheirRegionWithHumanRestrictions(com.programmesport.experience.body.DigitalBodyTest)
+java.lang.IllegalStateException: Ressource /anatomy/figure-v2.json absente
+	at com.programmesport.anatomy.AnatomyGeometry$Companion.load(AnatomyGeometry.kt:279)
+	at com.programmesport.anatomy.AnatomyV2$Companion.load(AnatomyV2.kt:30)
+	at com.programmesport.anatomy.AnatomyV2.default_delegate$lambda$0(AnatomyV2.kt:26)
+	at kotlin.SynchronizedLazyImpl.getValue(LazyJVM.kt:86)
+	at com.programmesport.anatomy.AnatomyV2$Companion.getDefault(AnatomyV2.kt:26)
+	at com.programmesport.experience.body.DigitalBodyTest.<init>(DigitalBodyTest.kt:21)
+10) aRegionTellsItsStoryFromTheJournalTheCatalogAndThePlanning(com.programmesport.experience.body.DigitalBodyTest)
+java.lang.IllegalStateException: Ressource /anatomy/figure-v2.json absente
+	at com.programmesport.anatomy.AnatomyGeometry$Companion.load(AnatomyGeometry.kt:279)
+	at com.programmesport.anatomy.AnatomyV2$Companion.load(AnatomyV2.kt:30)
+	at com.programmesport.anatomy.AnatomyV2.default_delegate$lambda$0(AnatomyV2.kt:26)
+	at kotlin.SynchronizedLazyImpl.getValue(LazyJVM.kt:86)
+	at com.programmesport.anatomy.AnatomyV2$Companion.getDefault(AnatomyV2.kt:26)
+	at com.programmesport.experience.body.DigitalBodyTest.<init>(DigitalBodyTest.kt:21)
+
+FAILURES!!!
+Tests run: 10,  Failures: 10
+

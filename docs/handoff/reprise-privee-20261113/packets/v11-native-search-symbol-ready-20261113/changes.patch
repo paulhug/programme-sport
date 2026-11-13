@@ -1,0 +1,273 @@
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/MapLibreRouteRenderer.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/MapLibreRouteRenderer.kt
+@@ -37,8 +37,6 @@
+ import org.maplibre.android.ModuleProviderImpl
+ import org.maplibre.android.camera.CameraPosition
+ import org.maplibre.android.camera.CameraUpdateFactory
+-import org.maplibre.android.annotations.Marker
+-import org.maplibre.android.annotations.MarkerOptions
+ import org.maplibre.android.geometry.LatLng
+ import org.maplibre.android.http.HttpRequest
+ import org.maplibre.android.http.HttpResponder
+@@ -639,7 +637,8 @@
+     val rasterOnline=online && !local && !regionalMode
+     val currentRasterOnline=rememberUpdatedState(rasterOnline)
+     var map by remember(lifetime) { mutableStateOf<MapLibreMap?>(null) }
+-    var searchMarker by remember(lifetime) { mutableStateOf<Marker?>(null) }
++    val searchMarker=remember(lifetime) {NativeSearchMarkerPublication()}
++    val currentSearchSelection=rememberUpdatedState(searchPlacePoint?.let {NativeSearchMarker.Selection(it,searchPlaceLabelFr)})
+     var loaded by remember(lifetime) { mutableStateOf(false) }
+     var cameraMoving by remember(lifetime) { mutableStateOf(false) }
+     val perspectiveCamera = remember(lifetime) { NativeMapPerspectiveCamera(initialCamera?.tilt) }
+@@ -683,7 +682,7 @@
+         creationProbe?.record(NativeMapCreationEvent.VIEW_CONSTRUCTOR_ENTER, alive=lifetime.alive)
+         MapView(context, MapLibreMapOptions()
+             .camera(CameraPosition.Builder().target(LatLng(center.lat,center.lon)).zoom(zoom).bearing(initialCamera?.bearing ?: 0.0).tilt(NativeMapPerspective.admittedTilt(initialCamera?.tilt)).build())
+-            .textureMode(true).logoEnabled(false).attributionEnabled(false)
++            .textureMode(true).logoEnabled(false).attributionEnabled(false).crossSourceCollisions(true)
+             .compassEnabled(!externalChrome).zoomGesturesEnabled(true).scrollGesturesEnabled(true).rotateGesturesEnabled(true).tiltGesturesEnabled(true)
+             .setPrefetchesTiles(true).setPrefetchZoomDelta(1).actionJournalEnabled(false)).apply {
+             creationProbe?.record(NativeMapCreationEvent.VIEW_CONSTRUCTOR_RETURN,System.identityHashCode(this),lifetime.alive)
+@@ -764,18 +763,15 @@
+                     }
+                 }
+                 listenerOwner.register({ ready.addOnCameraIdleListener(cameraIdle) }, { ready.removeOnCameraIdleListener(cameraIdle) })
+-                val markerClicked = MapLibreMap.OnMarkerClickListener { marker ->
+-                    if (marker.id != searchMarker?.id) false
+-                    else {
+-                        if (lifetime.alive && gestureHost.tapAllowed &&
+-                            owner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) searchPlaceTap.value()
+-                        true
+-                    }
+-                }
+-                listenerOwner.register({ ready.setOnMarkerClickListener(markerClicked) }, { ready.setOnMarkerClickListener(null) })
+                 val mapClicked = MapLibreMap.OnMapClickListener { at ->
+                     if(!lifetime.alive || !owner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) return@OnMapClickListener true
+                     if (!gestureHost.tapAllowed) return@OnMapClickListener true
++                    val markerHits=ready.queryRenderedFeatures(ready.projection.toScreenLocation(at),NativeSearchMarker.LAYER)
++                        .mapNotNull {it.getStringProperty(NativeSearchMarker.TOKEN)}
++                    if(searchMarker.admits(ready.style,currentSearchSelection.value,markerHits)) {
++                        searchPlaceTap.value()
++                        return@OnMapClickListener true
++                    }
+                     val point = GeoPoint(at.latitude, at.longitude)
+                     val action = pick.value
+                     if (action != null && !confirmPoint && owner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
+@@ -904,7 +900,7 @@
+                     { positionProbe?.renderer?.detach() },
+                     { view.removeOnDidFinishRenderingFrameListener(renderWitness) },
+                     { view.removeOnTileActionListener(tileWitness) },
+-                    { foreground.retire();styleSession.retire();cameraCommands.retire();searchMarker=null;map=null },
++                    { foreground.retire();styleSession.retire();cameraCommands.retire();searchMarker.retire();map=null },
+                     { if (view.parent === gestureHost) gestureHost.removeView(view) },
+                 )
+             }
+@@ -1142,14 +1138,16 @@
+         perspectiveRevision=perspectiveCamera.revision, styleGeneration=styleRevision,
+         onTargetReached={perspectiveCamera.idle(it)}, onInterrupted={perspectiveCamera.interrupted(it)})
+     NativeMapStyleEffect(actualStyle,admittedStyle,foreground,searchPlacePoint to searchPlaceLabelFr,
+-        allowed={lifetime.acceptsCallbacks(owner.lifecycle.currentState)},currentStyle={map?.style}) { _ ->
++        allowed={lifetime.acceptsCallbacks(owner.lifecycle.currentState)},currentStyle={map?.style}) { style ->
+         val current = map
+-        searchMarker?.let { current?.removeMarker(it) }
+-        searchMarker = null
++        searchMarker.retire()
+         if (cameraActive && lifetime.acceptsCallbacks(owner.lifecycle.currentState) && loaded && current != null && searchPlacePoint?.valid() == true) {
+-            searchMarker = current.addMarker(MarkerOptions()
+-                .position(LatLng(searchPlacePoint.lat, searchPlacePoint.lon)).title(searchPlaceLabelFr))
+-        }
++            // The same visible SDK pin bitmap now owns a real symbol collision box.
++            style.addImage(NativeSearchMarker.ICON,nativeSearchMarkerBitmap(context))
++        }
++        val selection=searchPlacePoint?.takeIf {it.valid()}?.let {NativeSearchMarker.Selection(it,searchPlaceLabelFr)}
++        val source=style.getSourceAs<GeoJsonSource>(NativeSearchMarker.SOURCE)
++        if(source!=null)searchMarker.publish(style,selection) {source.setGeoJson(it)}
+     }
+     NativeMapStyleEffect(actualStyle,admittedStyle,foreground,inspected to pointDraft,
+         allowed={lifetime.acceptsCallbacks(owner.lifecycle.currentState)},currentStyle={map?.style}) { style ->
+@@ -1482,6 +1480,8 @@
+         "circle-color" to literal("#267BC4"),"circle-opacity" to JsonPrimitive(.18f)))
+     layer("live-position-dot","circle","live-position",paint("circle-radius" to JsonPrimitive(6),
+         "circle-color" to literal("#267BC4"),"circle-stroke-width" to JsonPrimitive(2.5),"circle-stroke-color" to literal("#FFFFFF")))
++    data(NativeSearchMarker.SOURCE,NativeSearchMarker.data(null,""))
++    rendered.add(NativeSearchMarker.layer())
+     // SDK places symbol layers from last to first: reserve these real geometries before labels.
+     rendered.addAll(com.programmesport.map.MapLabelClearance.layers("route",
+         com.programmesport.outing.MeasuredTrace.MAP_SOURCE, "live-position"))
+--- /dev/null
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/NativeSearchMarker.kt
+@@ -0,0 +1,58 @@
++package com.programmesport.adaptive
++
++import android.content.Context
++import com.programmesport.GeoPoint
++import kotlinx.serialization.json.*
++import org.maplibre.android.annotations.IconFactory
++
++/** Same opaque SDK bitmap as the former legacy annotation; no transparent collision proxy. */
++internal fun nativeSearchMarkerBitmap(context:Context)=IconFactory.getInstance(context).defaultMarker().bitmap
++
++/** A visible symbol participates in native text collision placement; an annotation does not. */
++internal object NativeSearchMarker {
++    const val SOURCE="search-place"
++    const val LAYER="search-place-marker"
++    const val ICON="search-place-marker-icon"
++    const val TOKEN="selection"
++    data class Selection(val point:GeoPoint,val label:String)
++    fun layer():JsonObject=buildJsonObject {
++        put("id",LAYER);put("type","symbol");put("source",SOURCE)
++        put("layout",buildJsonObject {
++            put("icon-image",ICON);put("icon-anchor","bottom");put("icon-size",1)
++            put("icon-allow-overlap",true);put("icon-ignore-placement",false);put("icon-padding",0)
++            put("icon-pitch-alignment","viewport");put("icon-rotation-alignment","viewport")
++        })
++    }
++    fun data(selection:Selection?,token:String):String=buildJsonObject {
++        put("type","FeatureCollection")
++        put("features",buildJsonArray {
++            selection?.takeIf {it.point.valid()}?.let {place->add(buildJsonObject {
++                put("type","Feature")
++                put("properties",buildJsonObject {put(TOKEN,token)})
++                put("geometry",buildJsonObject {
++                    put("type","Point")
++                    put("coordinates",buildJsonArray {add(place.point.lon);add(place.point.lat)})
++                })
++            })}
++        })
++    }.toString()
++}
++
++/** Referential style plus exact current selection plus a publication receipt. RAM only. */
++internal class NativeSearchMarkerPublication {
++    private var style:Any?=null
++    private var selection:NativeSearchMarker.Selection?=null
++    private var sequence=0L
++    private var receipt:String?=null
++    fun publish(owner:Any,chosen:NativeSearchMarker.Selection?,apply:(String)->Unit) {
++        val accepted=chosen?.takeIf {it.point.valid()}
++        val next=(++sequence).toString()
++        // Clear authority before the SDK operation: a failed publication cannot retain an old hit lease.
++        retire()
++        apply(NativeSearchMarker.data(accepted,next))
++        style=owner;selection=accepted;receipt=next
++    }
++    fun admits(owner:Any?,current:NativeSearchMarker.Selection?,hitReceipts:List<String>):Boolean =
++        style===owner && selection!=null && selection==current && receipt?.let {it in hitReceipts}==true
++    fun retire() {style=null;selection=null;receipt=null}
++}
+--- /dev/null
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/NativeSearchMarkerTest.kt
+@@ -0,0 +1,68 @@
++package com.programmesport.adaptive
++
++import com.programmesport.*
++import kotlinx.serialization.json.*
++import org.junit.Assert.*
++import org.junit.Test
++
++/** Renderer/style and publication contracts only; no GPU collision-placement verdict. */
++class NativeSearchMarkerTest {
++    private data class StylePort(val sameDescription:String)
++    private val place=NativeSearchMarker.Selection(GeoPoint(49.2583,4.0317),"Synthetic selected place")
++    private fun token(data:String)=Codec.json.parseToJsonElement(data).jsonObject.getValue("features").jsonArray
++        .single().jsonObject.getValue("properties").jsonObject.getValue(NativeSearchMarker.TOKEN).jsonPrimitive.content
++
++    @Test fun theRealOutdoorStyleUsesAVisibleSearchSymbolAfterNamesForEveryBaseAndPerspectiveCompatibleStyle() {
++        for(base in listOf(MapLayer.OSM,MapLayer.IGN))for(dark in listOf(false,true))for(local in listOf(false,true)) {
++            val document=Codec.json.parseToJsonElement(routeMapStyle(listOf(base),null,emptyList(),null,null,
++                emptyList(),null,local,dark=dark)).jsonObject
++            val layers=document.getValue("layers").jsonArray.map {it.jsonObject}
++            val marker=layers.single {it.getValue("id").jsonPrimitive.content==NativeSearchMarker.LAYER}
++            assertEquals("symbol",marker.getValue("type").jsonPrimitive.content)
++            assertEquals(NativeSearchMarker.SOURCE,marker.getValue("source").jsonPrimitive.content)
++            assertTrue(document.getValue("sources").jsonObject.containsKey(NativeSearchMarker.SOURCE))
++            val layout=marker.getValue("layout").jsonObject
++            assertEquals(NativeSearchMarker.ICON,layout.getValue("icon-image").jsonPrimitive.content)
++            assertEquals("bottom",layout.getValue("icon-anchor").jsonPrimitive.content)
++            assertEquals("viewport",layout.getValue("icon-pitch-alignment").jsonPrimitive.content)
++            assertTrue(layout.getValue("icon-allow-overlap").jsonPrimitive.boolean)
++            assertFalse(layout.getValue("icon-ignore-placement").jsonPrimitive.boolean)
++            assertFalse(marker.containsKey("filter"));assertFalse(marker.containsKey("paint")) // default visible opacity=1
++            val markerIndex=layers.indexOf(marker)
++            for(label in layers.filter {it["layout"]?.jsonObject?.containsKey("text-field")==true ||
++                it["id"]?.jsonPrimitive?.content=="place-labels"})assertTrue(markerIndex>layers.indexOf(label))
++        }
++    }
++
++    @Test fun actualPublishedFeatureMustMatchTheCurrentStyleSelectionAndReceiptToReopenTheCard() {
++        val publication=NativeSearchMarkerPublication();val style=StylePort("cached same description");var data=""
++        publication.publish(style,place) {data=it};val original=token(data)
++        val point=Codec.json.parseToJsonElement(data).jsonObject.getValue("features").jsonArray.single().jsonObject
++            .getValue("geometry").jsonObject.getValue("coordinates").jsonArray
++        assertEquals(listOf(place.point.lon,place.point.lat),point.map {it.jsonPrimitive.double})
++        assertTrue(publication.admits(style,place,listOf(original)))
++        assertFalse(publication.admits(StylePort("cached same description"),place,listOf(original)))
++        assertFalse(publication.admits(style,place.copy(point=GeoPoint(45.764,4.8357)),listOf(original)))
++        assertFalse(publication.admits(style,place.copy(label="Corrected result"),listOf(original)))
++        publication.publish(style,place) {data=it};val replacement=token(data)
++        assertNotEquals(original,replacement)
++        assertFalse(publication.admits(style,place,listOf(original)))
++        assertTrue(publication.admits(style,place,listOf(replacement)))
++        publication.publish(style,null) {data=it}
++        assertTrue(Codec.json.parseToJsonElement(data).jsonObject.getValue("features").jsonArray.isEmpty())
++        assertFalse(publication.admits(style,place,listOf(replacement)))
++    }
++
++    @Test fun retiredOrFailedStylePublicationCannotKeepAnOldMarkerHitLease() {
++        val publication=NativeSearchMarkerPublication();val old=Any();val replacement=Any();var first=""
++        publication.publish(old,place) {first=token(it)}
++        assertTrue(publication.admits(old,place,listOf(first)))
++        val failure=runCatching {publication.publish(replacement,place) {error("Synthetic style replacement failure")}}
++        assertTrue(failure.isFailure)
++        assertFalse(publication.admits(old,place,listOf(first)))
++        var latest="";publication.publish(replacement,place) {latest=token(it)}
++        assertTrue(publication.admits(replacement,place,listOf(latest)))
++        publication.retire()
++        assertFalse(publication.admits(replacement,place,listOf(latest)))
++    }
++}
+--- /dev/null
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/NativeSearchMarkerSdkTest.kt
+@@ -0,0 +1,42 @@
++package com.programmesport.adaptive
++
++import com.programmesport.GeoPoint
++import org.junit.Assert.*
++import org.junit.Test
++import org.junit.runner.RunWith
++import org.maplibre.geojson.FeatureCollection
++import org.robolectric.RobolectricTestRunner
++import org.robolectric.RuntimeEnvironment
++import org.robolectric.annotation.Config
++
++/** Actual SDK bitmap and GeoJSON parsing, not native placement/rendering or a GPU test. */
++@RunWith(RobolectricTestRunner::class)
++@Config(sdk=[34],application=TestSportApplication::class)
++class NativeSearchMarkerSdkTest {
++    @Test fun theProductionSymbolUsesRealVisibleSdkPixelsAndItsParsedFeatureReopensOnlyTheCurrentSelection() {
++        assertTrue(org.maplibre.android.maps.MapLibreMapOptions().crossSourceCollisions(true).getCrossSourceCollisions())
++        val image=nativeSearchMarkerBitmap(RuntimeEnvironment.getApplication())
++        assertTrue(image.width>0);assertTrue(image.height>0);assertFalse(image.isRecycled)
++        var visible=false
++        for(y in 0 until image.height)for(x in 0 until image.width) {
++            if(android.graphics.Color.alpha(image.getPixel(x,y))>0)visible=true
++        }
++        assertTrue("The symbol uses the visible pin bitmap, never a transparent proxy",visible)
++        val publication=NativeSearchMarkerPublication();val style=Any()
++        val selected=NativeSearchMarker.Selection(GeoPoint(49.2583,4.0317),"Synthetic selected result")
++        var features=emptyList<org.maplibre.geojson.Feature>()
++        publication.publish(style,selected) {features=FeatureCollection.fromJson(it).features().orEmpty()}
++        val hits=features.mapNotNull {it.getStringProperty(NativeSearchMarker.TOKEN)}
++        var reopened=0
++        if(publication.admits(style,selected,hits))reopened++
++        assertEquals(1,reopened)
++        val corrected=selected.copy(point=GeoPoint(45.764,4.8357)) // same visible name, corrected coordinates
++        if(publication.admits(style,corrected,hits))reopened++
++        if(publication.admits(Any(),selected,hits))reopened++
++        publication.retire()
++        if(publication.admits(style,selected,hits))reopened++
++        assertEquals("A retired pin must not invoke the newer place's card action",1,reopened)
++        // Shared IconFactory owns this bitmap. The renderer must not recycle it.
++        assertFalse(image.isRecycled)
++    }
++}

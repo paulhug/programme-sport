@@ -1,0 +1,55 @@
+{
+  "result": "PASS",
+  "tests": 83,
+  "failures": 0,
+  "seconds": 7.895,
+  "classes": 11,
+  "redTests": 6,
+  "redFailures": 4,
+  "redLog": "validation/red/junit-final.log",
+  "greenLog": "validation/green/junit-expanded.log",
+  "testModules": [
+    "engine-core"
+  ],
+  "baseCompiledMainModules": [
+    "domain-model",
+    "content",
+    "engine-core"
+  ],
+  "thisRunCompiledMainModules": [
+    "engine-core overlay: ProgramSheet + unchanged CatalogMatch71, ProgramReferences48, Exercise62, V11GeneralMethods Mat\u00e9riel81"
+  ],
+  "thisRunCompiledTestModules": [
+    "engine-core: eleven classes freshly compiled together with same Main source overlays"
+  ],
+  "baseMain": "/tmp/v11-ui-pure-main-validation-20261113",
+  "requiredExactDependency": "CatalogMatch71 (sha7a962db02ee41879b82beea15ccd840b2d8b5f22fdc1c25a680de462a37ef75e)",
+  "ownDeltaOnly": [
+    "engine-core/src/main/kotlin/com/programmesport/programme/ProgramSheet.kt",
+    "engine-core/src/test/kotlin/com/programmesport/programme/CompositeBenchVariantAdoptionJourneyTest.kt"
+  ],
+  "flags": [
+    "-jvm-target 17",
+    "-nowarn"
+  ],
+  "runtime": "Java21/Kotlin2.4.20",
+  "unchangedAcquiredTests": true,
+  "publicAPIChange": false,
+  "DTOChange": false,
+  "Ref48DecimalTokensPreserved": true,
+  "squatBranchChanged": false,
+  "methodFormulaThresholdChange": false,
+  "CoachEstimateMinutesChange": false,
+  "legacyWithoutCatalog": "unchanged; all audited production canonical/creation callers provide pack.exercises",
+  "notRun": [
+    "Git",
+    "Gradle",
+    "CI",
+    "Android",
+    "SDK",
+    "app-ui",
+    "data-local",
+    "domain-model tests",
+    "content tests"
+  ]
+}

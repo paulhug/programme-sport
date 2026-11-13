@@ -1,0 +1,41 @@
+JUnit version 4.13.2
+.E.E.E.E.E.E.
+Time: 4.459
+There were 6 failures:
+1) rangesWithoutGraduationsAndUnconfirmedEquipmentDoNotInventAWorkPalette(com.programmesport.chemin.c5.CompositeEquipmentReferenceJourneyTest)
+java.lang.AssertionError: Repère indicatif : environ 52.5 kg au total, barre comprise (75 % de ton maximum estimé à partir de tes séries des 8 dernières semaines, 70 kg au total, barre comprise). Ajuste pour garder 2 répétitions en réserve, et saisis la charge réellement utilisée.
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at com.programmesport.chemin.c5.CompositeEquipmentReferenceJourneyTest.rangesWithoutGraduationsAndUnconfirmedEquipmentDoNotInventAWorkPalette(CompositeEquipmentReferenceJourneyTest.kt:117)
+2) noAvailableLowerStepRequiresAMeasurementInsteadOfRoundingUpToTheOnlyHeavyPalette(com.programmesport.chemin.c5.CompositeEquipmentReferenceJourneyTest)
+java.lang.AssertionError
+	at org.junit.Assert.fail(Assert.java:87)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at org.junit.Assert.assertTrue(Assert.java:53)
+	at com.programmesport.chemin.c5.CompositeEquipmentReferenceJourneyTest.noAvailableLowerStepRequiresAMeasurementInsteadOfRoundingUpToTheOnlyHeavyPalette(CompositeEquipmentReferenceJourneyTest.kt:138)
+3) currentFractionalPaletteBoundsTheIndicativeWorkWithoutInventingAPrescribedOrActualLoad(com.programmesport.chemin.c5.CompositeEquipmentReferenceJourneyTest)
+java.lang.AssertionError: Repère indicatif : environ 52.5 kg au total, barre comprise (75 % de ton maximum estimé à partir de tes séries des 8 dernières semaines, 70 kg au total, barre comprise). Ajuste pour garder 2 répétitions en réserve, et saisis la charge réellement utilisée.
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at com.programmesport.chemin.c5.CompositeEquipmentReferenceJourneyTest.currentFractionalPaletteBoundsTheIndicativeWorkWithoutInventingAPrescribedOrActualLoad(CompositeEquipmentReferenceJourneyTest.kt:67)
+4) aChangedTareNeverReinterpretsTheOldMaximumOrTheDeclaredLevelInTheNewConvention(com.programmesport.chemin.c5.CompositeEquipmentReferenceJourneyTest)
+java.lang.AssertionError
+	at org.junit.Assert.fail(Assert.java:87)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at org.junit.Assert.assertTrue(Assert.java:53)
+	at com.programmesport.chemin.c5.CompositeEquipmentReferenceJourneyTest.aChangedTareNeverReinterpretsTheOldMaximumOrTheDeclaredLevelInTheNewConvention(CompositeEquipmentReferenceJourneyTest.kt:90)
+5) removingTheOldWorkPaletteDoesNotKeepRecommendingItsUnavailableLoad(com.programmesport.chemin.c5.CompositeEquipmentReferenceJourneyTest)
+java.lang.AssertionError
+	at org.junit.Assert.fail(Assert.java:87)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at org.junit.Assert.assertTrue(Assert.java:53)
+	at com.programmesport.chemin.c5.CompositeEquipmentReferenceJourneyTest.removingTheOldWorkPaletteDoesNotKeepRecommendingItsUnavailableLoad(CompositeEquipmentReferenceJourneyTest.kt:79)
+6) machineDisplayAndUnknownTareNeverBecomeBarTotalsAndBandsNeverAcquireKilograms(com.programmesport.chemin.c5.CompositeEquipmentReferenceJourneyTest)
+java.lang.AssertionError: Repère indicatif : environ 17.5 kg affichés sur la machine (75 % de ton maximum estimé à partir de tes séries des 8 dernières semaines, 23.333333333333336 kg affichés sur la machine). Ajuste pour garder 2 répétitions en réserve, et saisis la charge réellement utilisée.
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at com.programmesport.chemin.c5.CompositeEquipmentReferenceJourneyTest.machineDisplayAndUnknownTareNeverBecomeBarTotalsAndBandsNeverAcquireKilograms(CompositeEquipmentReferenceJourneyTest.kt:101)
+
+FAILURES!!!
+Tests run: 7,  Failures: 6
+

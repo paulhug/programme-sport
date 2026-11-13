@@ -1,0 +1,6 @@
+app-ui/src/main/kotlin/com/programmesport/adaptive/RoutePlannerPrivateDraft.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/RoutePlanner.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorMeasuredTraceReading.kt
+app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorAssistantRouteContinuityTest.kt
+app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorMeasuredTraceContinuityTest.kt
+app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorMeasuredNavigationJourneyTest.kt

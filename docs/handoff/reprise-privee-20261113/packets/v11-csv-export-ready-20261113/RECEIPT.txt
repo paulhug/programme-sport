@@ -1,0 +1,65 @@
+CSV export READY — 2026-11-13
+7 exact Kotlin files + 3 ROOT-ONLY patches + narrow shared-boundary delta.
+Root Main/AppModel/LocalStore source NOT edited by agent. All patch context preimages
+verified once against current source (unrelated line shifts allowed).
+16 SDK tests WRITTEN, NOT compiled/executed. No JVM/SDK/Gradle/Git/CI/network/external
+permission or real file picker/authentication action executed by agent.
+
+Concrete cause: Main reused a CreateDocument launcher without captured CSV request;
+late result called current vm.exportCsv(uri), which read the replacement journal.
+Authentication callback likewise had no source/request fence. Buffered writer close
+could flush pending private bytes after a source check failed.
+
+Fix: explicit confirmation creates RAM ticket tied to dataEpoch + opaque shared Repo
+source lease. Each picker registration keyed by exact ticket, return once, auth callback
+bound to same ticket, writing admitted once. Cancellation, source change or recreation
+retires old intent; an old result/failure cannot clear/admit newer request. No URI or
+payload SavedState. Pending system picker/authentication pauses are allowed; a gesture
+captured before ordinary pause cannot begin a new request. Existing independent system
+authentication implementation/expiration preserved; production uses it, SDK fixture
+injects approval only. No new automatic export/retry/resume.
+
+Source: new JournalExportSource RAM boundary blocks BEFORE destructive work and advances
+epoch at end, even rollback; all targeted conversation erasures retire export. Captures
+during changing source are never admissible. Revision Flow renews fresh visible gestures,
+never resumes old export. Separate from UndoSource: unrelated workout Undo stays valid
+for ordinary conversation erasure, and its established rollback semantics untouched.
+Ordinary append within the same owned journal is allowed: CSV consent covers the current
+whole journal at fresh system authentication, not an old immutable row snapshot.
+AssistantHealthAccess/cloudConsent are model-sharing rights, NOT local CSV export rights.
+
+Root MUST apply:
+- v11-csv-localstore-root.patch: capture/current opaque source + RAM revision Flow APIs;
+  no SQL/schema/keys/backup/restore implementation changes.
+- v11-csv-appmodel-root.patch: legacy exportCsv(uri) callable preserved, plus owned overload;
+  source checks before/after awaits/opening, checked underlying OutputStream prevents
+  buffered close flushing a retired suffix. Original CSV formatter, migration, max
+  readback size and verification refusal sentence preserved; readback array wiped.
+- v11-csv-main-root.patch: exactly2narrow CSV contexts, existing confirmation→helper;
+  unrelated Main navigation/progression/program state untouched.
+AssistantCommitLease direct owned helper delta encloses existing invalidating operation
+in exportSource begin/end; Assistant/Undo revocation still only after successful result.
+No crypto/restore/backup implementation, permission, CSV format or quota modifications.
+
+Writing already admitted may have handed a prefix to a selected external provider before
+retirement. Further application writes stop; the user-owned document is NEVER deleted
+or overwritten by cleanup, and no complete-export success is published for a retired
+request. Blocking uncooperative provider open is rechecked when it returns; no claim
+of forcibly interrupting another provider process.
+
+16 SDK tests written:
+CsvExportRequestOwnerTest6: doubleclick/admission; replacement/oldgesture; old result vs
+new; pause phases; deferred auth/disposal; checked buffered close sends0bytes.
+CsvExportSourceRoomTest5: actual targeted conversation erase preserves unrelated Undo;
+actual restore identical heads; rejected restore source retirement/journal preserved;
+ordinary append/foreign DB; real privacy SQL deletion paused by query callback proves
+source already blocked and captures during transaction cannot revive afterwards.
+CsvExportPickerJourneyTest5: real Registry/host/VM/Repo with synthetic auth/document:
+old picker after actual reset exports0, fresh request exports exact current CSV bytes;
+late auth after actual conversation erasure opens0; cancel/old duplicate/doubleauth
+opens1; recreation drops old intent/fresh works; actual erasure inside document opener
+writes0 and never reports success. All data/URIs/messages synthetic.
+Acquired EditorialExportRelayTest, JournalUndoTest and existing source tests unchanged.
+
+Lexical imports OK1655files/1346symbols; seven-file delimiter balance, not type checking.
+No SDK PASS, actual system-authentication, physical file provider or device claim.

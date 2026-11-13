@@ -1,0 +1,15 @@
+/tmp/v11-outdoor-ambiguity-validation-20261113/after/map-v2/src/main/kotlin/com/programmesport/map/RouteIndex.kt:173:45: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'RouteIndex.RoutePosition'.
+                if (best == null || d < best!!.offsetM) best = RoutePosition(leg.index, leg.startM, leg.points[0], d)
+                                            ^^
+/tmp/v11-outdoor-ambiguity-validation-20261113/after/map-v2/src/main/kotlin/com/programmesport/map/RouteIndex.kt:177:50: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'RouteIndex.RoutePosition'.
+                if (best == null || offset < best!!.offsetM) {
+                                                 ^^
+/tmp/v11-outdoor-ambiguity-validation-20261113/after/outdoor-follow/src/main/kotlin/com/programmesport/nav/LiveGuidance.kt:216:84: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'Double'.
+        return Update(state, cur, remaining, offset, next, next?.let { it.atM - cur!! }, eta, why, movingS, ledger.movingM, alerts, rts, ledger.reading())
+                                                                                   ^^
+/tmp/v11-outdoor-ambiguity-validation-20261113/after/outdoor-follow/src/main/kotlin/com/programmesport/outing/Roadbook.kt:267:69: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'Long'.
+                if (open && cursor != null && moving != null) cursor!! + moving * 1000 else {
+                                                                    ^^
+/tmp/v11-outdoor-ambiguity-validation-20261113/after/outdoor-follow/src/main/kotlin/com/programmesport/place/GeoNamesIndex.kt:127:37: warning: 'constructor(p0: String!, p1: String!): Locale' is deprecated. Deprecated in Java.
+            countryName = java.util.Locale("", cc.first).getDisplayCountry(java.util.Locale.FRENCH).takeIf { it.isNotBlank() && it != cc.first } ?: cc.second,
+                                    ^^^^^^

@@ -1,0 +1,22 @@
+--- a/app-ui/src/samsung/kotlin/com/programmesport/adaptive/SamsungHealthDataEntry.kt
++++ b/app-ui/src/samsung/kotlin/com/programmesport/adaptive/SamsungHealthDataEntry.kt
+@@ -664,8 +664,18 @@
+                     Text("Autoriser la synchronisation automatique de cette sélection à l’ouverture de cet écran (au plus toutes les 15 min).",Modifier.weight(1f))
+                 }
+                 Button(enabled=!busy && activity!=null,onClick={action {
+-                    val requested=choice().permissions()
++                    val selected=choice();val source=data;val epoch=source?.archivePresentationEpoch()
++                    val requested=selected.permissions()
+                     val granted=sdk.value.requestPermissions(requested,requireNotNull(activity))
++                    currentCoroutineContext().ensureActive()
++                    if(!lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
++                        completionMessage="Reviens sur cet écran pour vérifier les autorisations avant de lire."
++                        return@action
++                    }
++                    if(selected!=choice() || data!==source || source?.archivePresentationEpoch()!=epoch) {
++                        completionMessage="La sélection ou les données ont changé. Vérifie la période avant de lire."
++                        return@action
++                    }
+                     completionMessage=if(granted.containsAll(requested))
+                         "Sélection autorisée. Tu peux lire la période."
+                     else "Autorisation partielle. Les familles autorisées pourront être lues ; les autres seront indiquées comme permission absente."

@@ -1,0 +1,3 @@
+9695e0601d577608438b983af0fb9d7a0566740ccd0937d84cf75257180237b9  app-ui/src/main/kotlin/com/programmesport/adaptive/JournalGestureAuthority.kt
+b7da25349e644a4d1bd7a9cbdd730e9f9711f66780e2e45acb8d929db7a57bf5  app-ui/src/test/kotlin/com/programmesport/adaptive/JournalGestureRenewalJourneyTest.kt
+7be104faf897349465785568c9c094c3fc26e53c8ef8201cd7e8ed32964bb9f3  app-ui/src/test/kotlin/com/programmesport/adaptive/JournalGestureCrossHostRoomJourneyTest.kt

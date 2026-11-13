@@ -1,0 +1,26 @@
+{
+  "status": "READY autonomous delta on current354+ sources; SDK qualification required",
+  "files": [
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthConnectDurableImport.kt",
+    "app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthManualCancelledDailyResumeTest.kt"
+  ],
+  "sdkTestsWritten": 5,
+  "sdkTestsRun": 0,
+  "causes": [
+    "CANCELLED same-run restart discarded dailyUntil",
+    "FAILED without failedTypes discarded dailyUntil",
+    "CANCELLED owner of confirmed raw run was not adopted, causing a new raw run"
+  ],
+  "oldSourceExpectedRedAssertions": [
+    "same cancelled run restart retains exact dailyUntil",
+    "cancelled confirmed owner restart retains runId/receipt/checkpoint",
+    "generic failure with empty failedTypes retains dailyUntil"
+  ],
+  "noChanges": [
+    "schema/format/keys/permissions/quotas",
+    "DailyAggregation and HistoryRevocation fixtures",
+    "quarantined tests",
+    "Root central files",
+    "source priority/device civil-day policy"
+  ]
+}

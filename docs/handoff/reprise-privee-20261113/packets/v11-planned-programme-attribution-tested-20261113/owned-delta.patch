@@ -1,0 +1,195 @@
+--- /tmp/v11-composite-motor-lifecycle-tested-20261113/engine-core/src/main/kotlin/com/programmesport/SportPlanner.kt	2026-11-13 11:17:38.962399600 +0000
++++ /tmp/v11-planned-programme-attribution-tested-20261113/engine-core/src/main/kotlin/com/programmesport/SportPlanner.kt	2026-11-13 11:32:41.829229136 +0000
+@@ -35,7 +35,7 @@
+ object SportPlanner {
+ 
+     /** Identical adopted work is not a second composite opportunity. This proves no axis achievement.
+-     * Applied only with one canonical goal: legacy planner sources do not carry a goal identity. */
++     * Legacy sources need a single canonical goal; v1 sources carry the exact occurrence owner. */
+     private fun samePrescription(left: com.programmesport.Plan, right: com.programmesport.Plan): Boolean {
+         if (left.sport != right.sport || left.calibration != right.calibration || left.steps.size != right.steps.size) return false
+         val ids = left.steps.mapIndexed { index, step -> step.id to right.steps[index].id }.toMap()
+@@ -183,7 +183,7 @@
+          * pas la liste [SessionOnDemandPlan.goalsServed] (une séance placée pour un
+          * objectif peut en servir d'autres). Null seulement pour un appelant qui
+          * construit la séance lui-même. Jamais déduit du titre ni de [reason].
+-         * Calculé, jamais persisté.
++         * Calculé ici ; WeekActions conserve cette attribution dans Source.recordId pour une nouvelle intention.
+          */
+         val placedForGoalId: String? = null,
+     )
+@@ -721,14 +721,19 @@
+                     break
+                 }
+                 val adopted = currentPlanned.firstOrNull { activity ->
+-                    activity.at in nowAt until horizonEnd && activity.targets.isNotEmpty() &&
+-                        PlannedSessionFollowUp.origin(activity)?.let(PlannedSessionFollowUp::recipe)==PlannedSessionFollowUp.recipe(plan.plan.id) &&
+-                        runCatching {
+-                            val existing = WeekActions.adoptedPlan(activity)
++                    if (activity.at !in nowAt until horizonEnd || activity.targets.isEmpty()) return@firstOrNull false
++                    val origin = PlannedSessionProvenance.read(activity) ?: return@firstOrNull false
++                    if (PlannedSessionFollowUp.recipe(origin.planId) != PlannedSessionFollowUp.recipe(plan.plan.id)) return@firstOrNull false
++                    runCatching {
++                        val existing = WeekActions.adoptedPlan(activity)
++                        if (origin.attributed) {
++                            origin.goalId == goal.id && origin.programId == goal.programId && samePrescription(existing, plan.plan)
++                        } else {
+                             Coach.serves(pack, existing, goal) ||
+                                 (input.goals.singleOrNull()?.id == goal.id &&
+                                     com.programmesport.chemin.c6.AmbitionAdoption.isAmbition(goal) && samePrescription(existing, plan.plan))
+-                        }.getOrDefault(false)
++                        }
++                    }.getOrDefault(false)
+                 }
+                 if(adopted!=null) {
+                     discarded += "Objectif ${goal.name} : une séance de la même famille moteur est déjà prévue (${adopted.id}) dans cet horizon ; relis cette intention, aucune deuxième séance de rattrapage n’est ajoutée."
+
+--- /tmp/v11-ui-g-pure-validation-20261113/engine-core/src/main/kotlin/com/programmesport/WeekActions.kt	2026-11-13 09:31:31.794844085 +0000
++++ /tmp/v11-planned-programme-attribution-tested-20261113/engine-core/src/main/kotlin/com/programmesport/WeekActions.kt	2026-11-13 11:32:41.818302221 +0000
+@@ -50,15 +50,19 @@
+                 running && (step.paceLow == null || (reference == null && world.input.settings.easyPace == null) || reference?.origin == StepPaceOrigin.DEFAULT_PRUDENT_PACE)
+             }
+             if (unreferencedRun) { reasons += "Une course sans référence d’allure n’est pas adoptée."; return@mapNotNull null }
+-            val content = Codec.json.encodeToString(Plan.serializer(), plan)
+-            val id = "week-${AssistantGateway.digest((dated.slot.startAt.toString() + content).toByteArray()).take(32)}"
++            val owner = world.input.goals.singleOrNull { it.id == dated.placedForGoalId }
++                ?: run { reasons += "L’objectif canonique de cette proposition est absent ou ambigu ; relire la semaine."; return@mapNotNull null }
++            val origin = PlannedSessionProvenance.source(plan, owner, world.now, dated.slot.startAt)
++            val id = PlannedSessionProvenance.activityId(checkNotNull(origin.recordId))
+             if (world.activities.any { it.id == id }) return@mapNotNull null
+             reasons += dated.reason
+             Activity(id, plan.sport, dated.slot.startAt, zone.id,
+                 duration = chosen.estimatedMinutes * 60L,
+-                sources = listOf(Source(Origin.MANUAL, plan.name, at = world.now, recordId = "planner:${plan.id}")),
++                sources = listOf(origin),
+                 targets = plan.steps, state = ActivityState.PLANNED, context = if(plan.calibration) "calibration" else "normal",
+-                planned = plan.steps.groupBy { it.exercise }.mapValues { (_, steps) -> steps.sumOf { it.sets } })
++                planned = plan.steps.groupBy { it.exercise }.mapValues { (_, steps) -> steps.sumOf { it.sets } }).also {
++                    InputLimits.json(Codec.json.encodeToString(Activity.serializer(), it), InputLimits.BACKUP_BYTES)
++                }
+         }.distinctBy { it.id }
+         require(activities.isNotEmpty()) { "Aucune proposition datée et compatible n’est disponible pour cette semaine." }
+         return WeekAdoption.issued(activities, world.journalRevisions, start, end, reasons.distinct())
+
+--- /tmp/v11-ui-g-pure-validation-20261113/engine-core/src/main/kotlin/com/programmesport/PlannedSessionFollowUp.kt	2026-11-13 08:49:13.000000000 +0000
++++ /tmp/v11-planned-programme-attribution-tested-20261113/engine-core/src/main/kotlin/com/programmesport/PlannedSessionFollowUp.kt	2026-11-13 11:40:34.859685470 +0000
+@@ -20,8 +20,7 @@
+             .map { it.id }.toSet() + input.sessions.map { it.id }
+         return activities.filter { it.state==ActivityState.PLANNED && it.id !in superseded }.distinct()
+     }
+-    internal fun origin(activity: Activity): String? = activity.sources.mapNotNull { it.recordId }
+-        .filter { it.startsWith("planner:") && it.length>"planner:".length }.distinct().singleOrNull()?.removePrefix("planner:")
++    internal fun origin(activity: Activity): String? = PlannedSessionProvenance.read(activity)?.planId
+ 
+     /** SessionOnDemand stamps its kind with the review clock, not a distinct programme identity. */
+     internal fun recipe(id: String): String {
+@@ -70,12 +69,30 @@
+         val planner=SportPlanner.plan(pack,input,facts.engagements,now,horizonDays,
+             WeeklyBudgets.availability(input.settings),plannedActivities=pending)
+         val until=Instant.ofEpochMilli(now).atZone(zone).toLocalDate().plusDays(horizonDays.toLong()).atStartOfDay(zone).toInstant().toEpochMilli()
++        val owners=intentions.associateWith { PlannedSessionProvenance.read(it.activity) }
++        val attributed=owners.values.all { it?.attributed==true }
++        fun sameOwnerRecipe(a: Activity, intention: Intention): Boolean {
++            val owner=owners[intention] ?: return false
++            val future=PlannedSessionProvenance.read(a) ?: return false
++            return future.attributed && future.goalId==owner.goalId && future.programId==owner.programId &&
++                recipe(future.planId)==recipe(owner.planId)
++        }
+         val origins=intentions.mapNotNull {it.originPlanId?.let(::recipe)}.toSet()
+-        val upcoming=pending.filter {it.at in now until until && origin(it)?.let(::recipe) in origins}
+-        val next=if(upcoming.isNotEmpty()) null else planner.proposals.sortedBy {it.slot.startAt}.firstOrNull { proposal ->
+-            proposal.proposal.plan?.plan?.sport in intentions.map {it.activity.sport}.toSet()
++        val upcoming=pending.filter { a -> a.at in now until until &&
++            if(attributed) intentions.any {sameOwnerRecipe(a,it)} else origin(a)?.let(::recipe) in origins }
++        val uncovered=if(attributed) intentions.filter { intention -> upcoming.none {sameOwnerRecipe(it,intention)} } else intentions
++        val next=planner.proposals.sortedBy {it.slot.startAt}.firstOrNull { proposal ->
++            if(attributed) uncovered.any { intention ->
++                val owner=owners.getValue(intention)!!
++                proposal.placedForGoalId==owner.goalId && input.goals.any {it.id==owner.goalId && it.programId==owner.programId} &&
++                    proposal.proposal.plan?.plan?.sport==intention.activity.sport
++            } else upcoming.isEmpty() && proposal.proposal.plan?.plan?.sport in intentions.map {it.activity.sport}.toSet()
+         }
+-        if(upcoming.isNotEmpty()) reasons += "Une intention de la même famille moteur est déjà prévue dans cet horizon : relis cette séance, aucune deuxième proposition n’est ajoutée pour la rattraper."
++        if(upcoming.isNotEmpty()) reasons += if(attributed)
++            "Des intentions de la même famille moteur sont déjà prévues pour leurs objectifs et rattachements d’origine. Elles restent réservées ; aucune copie n’est ajoutée pour les rattraper."
++        else "Une intention de la même famille moteur est déjà prévue dans cet horizon : relis cette séance, aucune deuxième proposition n’est ajoutée pour la rattraper."
++        if(!attributed) reasons += "L’objectif d’origine des anciennes intentions n’est pas attribué ; cette lecture reste limitée à leur famille moteur."
++
+         if(next!=null) reasons += listOf(next.reason,
+             "Prochaine proposition normale recalculée par le moteur avec les réalisations, la fatigue, le matériel, les contraintes et les réservations actuels ; aucune ancienne dose n’est recopiée.",
+             "L’heure et le contenu attendent une nouvelle revue et confirmation au placement.")
+
+--- /dev/null	2026-11-13 00:37:50.675631224 +0000
++++ /tmp/v11-planned-programme-attribution-tested-20261113/engine-core/src/main/kotlin/com/programmesport/PlannedSessionProvenance.kt	2026-11-13 11:49:27.015572529 +0000
+@@ -0,0 +1,71 @@
++package com.programmesport
++
++import java.util.Base64
++
++/** Read-only origin of a new WeekActions occurrence; old events are never rewritten.
++ * Source.recordId: planner:v1:<b64url(plan)>:<b64url(goal)>:<b64url(parent) or ->:<original-slot-ms>:<original-Plan-digest>.
++ * IDs retain their exact UTF-8 spelling. The existing digest identifies source content, never an authorization.
++ * Current doses/owners must still be reread; corrections preserve this original occurrence trace. */
++object PlannedSessionProvenance {
++    class Reading internal constructor(val planId: String, val goalId: String? = null,
++        val programId: String? = null, val originalSlotAt: Long? = null, val originalPlanDigest: String? = null) {
++        val attributed: Boolean get() = goalId != null
++        override fun toString() = "PlannedSessionProvenance.Reading(REDACTED)"
++    }
++    private const val PREFIX = "planner:"
++    private const val V1 = "planner:v1:"
++    private fun token(value: String): String {
++        require(value.isNotBlank()) { "Identité de proposition manquante." }
++        return Base64.getUrlEncoder().withoutPadding().encodeToString(value.encodeToByteArray(throwOnInvalidSequence = true))
++    }
++    private fun untoken(value: String): String {
++        require(value.isNotEmpty() && value.all { it in 'A'..'Z' || it in 'a'..'z' || it in '0'..'9' || it == '-' || it == '_' })
++        val decoded = Base64.getUrlDecoder().decode(value).decodeToString(throwOnInvalidSequence = true)
++        require(token(decoded) == value)
++        return decoded
++    }
++    private fun decode(record: String): Reading? = runCatching {
++        require(record.length <= InputLimits.BACKUP_BYTES && record.startsWith(PREFIX))
++        if (record.startsWith(V1)) {
++            val fields = record.split(':', limit = 8)
++            require(fields.size == 7)
++            val at = fields[5].toLong()
++            require(at.toString() == fields[5] && at in -62135596800000L..253402300799999L)
++            require(fields[6].length == 64 && fields[6].all { it in '0'..'9' || it in 'a'..'f' })
++            Reading(untoken(fields[2]), untoken(fields[3]), fields[4].takeUnless { it == "-" }?.let(::untoken), at, fields[6])
++        } else {
++            val plan = record.removePrefix(PREFIX)
++            require(plan.isNotBlank() && !Regex("v[0-9]+:.*").matches(plan))
++            Reading(plan)
++        }
++    }.getOrNull()
++
++    internal fun source(plan: Plan, goal: Goal, issuedAt: Long, slotAt: Long): Source {
++        require(issuedAt <= slotAt)
++        val digest = AssistantGateway.digest(Codec.json.encodeToString(Plan.serializer(), plan).toByteArray(Charsets.UTF_8))
++        val record = V1 + listOf(token(plan.id), token(goal.id), goal.programId?.let(::token) ?: "-", slotAt.toString(), digest).joinToString(":")
++        require(decode(record)?.attributed == true) { "Provenance de proposition non représentable." }
++        return Source(Origin.MANUAL, plan.name, record, issuedAt)
++    }
++    /** Stable through a canonical correction/relocation, distinct for each original occurrence and owner. */
++    internal fun activityId(record: String): String = "week-" + AssistantGateway.digest(record.toByteArray(Charsets.UTF_8)).take(32)
++
++    fun read(activity: Activity): Reading? {
++        val sources = activity.sources.filter { it.recordId?.startsWith(PREFIX) == true }
++        if (sources.isEmpty()) return null
++        val decoded = sources.map { source ->
++            val record = source.recordId ?: return null
++            val value = decode(record) ?: return null
++            if (value.attributed && (source.origin != Origin.MANUAL || source.dataDomain != null ||
++                    source.at > value.originalSlotAt!! || activity.id != activityId(record))) return null
++            value
++        }
++        val first = decoded.first()
++        if (first.attributed && (activity.rawObservationIds.isNotEmpty() ||
++                (activity.sources + activity.fieldSources.values).any {
++                    it.origin != Origin.MANUAL || it.dataDomain != null })) return null
++        if (decoded.any { it.planId != first.planId || it.goalId != first.goalId ||
++                it.programId != first.programId || it.originalSlotAt != first.originalSlotAt || it.originalPlanDigest != first.originalPlanDigest }) return null
++        return first
++    }
++}

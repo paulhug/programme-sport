@@ -1,0 +1,15 @@
+#!/bin/bash
+set -euo pipefail
+HERE=/tmp/v11-ui-g-pure-validation-20261113
+LIB=/tmp/v11-jvm-20261113-a/tools/local-jvm-harness/libs
+JAVA=/workspace/sport-toolchain/java21/bin/java
+COMPILER="$LIB/kotlin-compiler-embeddable-2.4.20.jar:$LIB/kotlin-stdlib-2.4.20.jar:$LIB/kotlin-script-runtime-2.4.20.jar:$LIB/kotlin-reflect-2.4.20.jar:$LIB/annotations-26.0.2.jar:$LIB/kotlinx-coroutines-core-jvm-1.10.2.jar"
+DEPS=$(find "$LIB/" -maxdepth 1 -type f \( -name 'kotlin-stdlib-*.jar' -o -name 'kotlinx-serialization-*.jar' -o -name 'annotations-*.jar' \) -printf '%p:' )
+printf '%s' "$DEPS" > "$HERE/dependencies.txt"
+mkdir -p "$HERE/out"
+for module in domain-model content engine-core; do
+  mkdir -p "$HERE/out/$module"
+  case "$module" in domain-model) module_cp="$DEPS";; *) module_cp="$DEPS$HERE/out/domain-model";; esac
+  "$JAVA" -Xmx2g -cp "$COMPILER" org.jetbrains.kotlin.cli.jvm.K2JVMCompiler -Xplugin="$LIB/kotlin-serialization-compiler-plugin-embeddable-2.4.20.jar" -no-stdlib -jvm-target 17 -nowarn -module-name "$module" -cp "$module_cp" -d "$HERE/out/$module" "$HERE/$module/src/main/kotlin" > "$HERE/main-$module.log" 2>&1
+  test -n "$(find "$HERE/out/$module" -name '*.class' -print -quit)"
+done

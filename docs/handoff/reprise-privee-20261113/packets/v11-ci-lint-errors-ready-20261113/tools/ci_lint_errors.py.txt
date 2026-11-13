@@ -1,0 +1,204 @@
+#!/usr/bin/env python3
+"""Enumerate every explicit Lint error from a provenance-bound ZIP/XML/SARIF, never console-first-error text.
+
+This verifies supplied metadata and byte identity, not an independent GitHub attestation.
+No extraction, network, credentials, build, Android or repository mutation.
+"""
+import argparse
+import hashlib
+import io
+import json
+from pathlib import Path, PurePosixPath
+import re
+import stat
+import sys
+import xml.etree.ElementTree as ET
+import zipfile
+from urllib.parse import unquote, urlsplit
+
+MAX_INPUT = 128 * 1024 * 1024
+MAX_REPORT = 32 * 1024 * 1024
+
+
+def require(ok, message):
+    if not ok:
+        raise ValueError(message)
+
+
+def unique(pairs):
+    result={}
+    for key,value in pairs:
+        require(key not in result,'Duplicate JSON key: '+key)
+        result[key]=value
+    return result
+
+
+def sha(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def regular(path,limit):
+    require(path.is_file() and not path.is_symlink() and path.stat().st_size<=limit,'Bounded regular input required')
+    return path.read_bytes()
+
+
+def verify_provenance(data,metadata,*,source,run,attempt,artifact,repository):
+    require(re.fullmatch('[0-9a-f]{40}',source),'Exact expected source SHA40 required')
+    require(all(type(n) is int and n>0 for n in (run,attempt,artifact)),'Positive run/attempt/artifact required')
+    require(re.fullmatch('[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+',repository),'Exact repository required')
+    actual=sha(data)
+    if 'workflow_run' in metadata:
+        workflow=metadata['workflow_run']
+        require(metadata.get('id')==artifact and type(metadata.get('id')) is int,'Artifact ID differs')
+        require(metadata.get('expired') is False,'Artifact expired/unknown')
+        require(workflow.get('id')==run and type(workflow.get('id')) is int and workflow.get('head_sha')==source,'Artifact run/source differs')
+        require(metadata.get('url')==f'https://api.github.com/repos/{repository}/actions/artifacts/{artifact}','Artifact repository differs')
+        require(type(metadata.get('name')) is str and metadata['name'].endswith(f'-{source}-{run}-{attempt}'),'Artifact source/run/attempt name differs')
+        require(metadata.get('digest')=='sha256:'+actual,'Artifact ZIP digest differs')
+        require(metadata.get('size_in_bytes')==len(data) and type(metadata.get('size_in_bytes')) is int,'Artifact byte size differs')
+    else:
+        # A separately retained raw-report receipt must bind that report's bytes, never the parent ZIP hash.
+        expected=dict(contract='ci-lint-report-source-v1',repository=repository,source_sha=source,
+                      run_id=run,run_attempt=attempt,artifact_id=artifact,input_sha256=actual)
+        require(all(metadata.get(k)==v and type(metadata.get(k)) is type(v) for k,v in expected.items()),'Raw report provenance differs')
+    return dict(repository=repository,source_sha=source,run_id=run,run_attempt=attempt,artifact_id=artifact,
+                input_sha256=actual,input_bytes=len(data),metadata_authentication='EXTERNALLY_SUPPLIED_NOT_AUTHENTICATED_HERE')
+
+
+def positive(value):
+    if value is None:return None
+    require(type(value) in (int,str) and re.fullmatch('[1-9][0-9]*',str(value)),'Invalid source line/column')
+    return int(value)
+
+
+def file_name(uri):
+    require(type(uri) is str and uri,'Missing source file')
+    parsed=urlsplit(uri)
+    return unquote(parsed.path) if parsed.scheme=='file' and parsed.netloc in ('','localhost') else uri
+
+
+def xml_errors(data,report):
+    require(b'<!DOCTYPE' not in data.upper() and b'<!ENTITY' not in data.upper(),'XML declarations/entities prohibited')
+    root=ET.fromstring(data)
+    require(root.tag=='issues','Lint XML <issues> required')
+    rows=[];counts={}
+    for issue in root.findall('issue'):
+        level=issue.get('severity','').casefold()
+        require(level in ('error','fatal','warning','information','informational','ignore'),'Unknown/missing XML severity')
+        counts[level]=counts.get(level,0)+1
+        if level not in ('error','fatal'):continue
+        rule=issue.get('id');message=issue.get('message')
+        require(bool(rule) and message is not None,'Error rule/message missing')
+        locations=[]
+        for location in issue.findall('location'):
+            locations.append(dict(file=file_name(location.get('file')),line=positive(location.get('line')),
+                                  column=positive(location.get('column')),source_code=issue.get('errorLine1'),
+                                  source_pointer=issue.get('errorLine2')))
+        rows.append(dict(id=rule,severity=level,message=message,locations=locations,
+                         source_report=report,report_format='lint-xml',suppressed=False))
+    return rows,counts
+
+
+def sarif_errors(data,report):
+    document=json.loads(data,object_pairs_hook=unique)
+    require(document.get('version')=='2.1.0' and type(document.get('runs')) is list,'SARIF2.1.0 runs required')
+    rows=[];counts={}
+    for run in document['runs']:
+        rules=run.get('tool',{}).get('driver',{}).get('rules',[])
+        require(type(rules) is list and type(run.get('results',[])) is list,'SARIF rules/results invalid')
+        for result in run.get('results',[]):
+            index=result.get('ruleIndex');rule=None
+            if index is not None:
+                require(type(index) is int and 0<=index<len(rules),'Invalid SARIF ruleIndex')
+                rule=rules[index]
+            rule_id=result.get('ruleId') or (rule or {}).get('id')
+            if rule and result.get('ruleId'):
+                require(rule.get('id')==result['ruleId'],'SARIF ruleId/index differ')
+            if rule is None and rule_id:
+                matches=[r for r in rules if r.get('id')==rule_id]
+                require(len(matches)<=1,'Ambiguous SARIF rule')
+                rule=matches[0] if matches else None
+            level=result.get('level',(rule or {}).get('defaultConfiguration',{}).get('level','warning'))
+            require(level in ('error','warning','note','none'),'Unknown SARIF severity')
+            counts[level]=counts.get(level,0)+1
+            if level!='error':continue
+            message=result.get('message',{}).get('text',result.get('message',{}).get('markdown'))
+            require(bool(rule_id) and type(message) is str,'SARIF error rule/message missing')
+            locations=[]
+            for location in result.get('locations',[]):
+                physical=location.get('physicalLocation',{});artifact_location=physical.get('artifactLocation',{})
+                if 'index' in artifact_location and 'uri' not in artifact_location:
+                    artifact_index=artifact_location['index'];artifacts=run.get('artifacts',[])
+                    require(type(artifact_index) is int and 0<=artifact_index<len(artifacts),'Invalid SARIF artifact index')
+                    artifact_location=artifacts[artifact_index].get('location',{})
+                region=physical.get('region',{})
+                uri=artifact_location.get('uri')
+                locations.append(dict(file=file_name(uri) if uri else None,line=positive(region.get('startLine')),
+                    column=positive(region.get('startColumn')),source_code=region.get('snippet',{}).get('text'),
+                    uri_base_id=artifact_location.get('uriBaseId')))
+            rows.append(dict(id=rule_id,severity='error',message=message,locations=locations,source_report=report,
+                report_format='sarif',suppressed=any(s.get('status')=='accepted' for s in result.get('suppressions',[]))))
+    return rows,counts
+
+
+def reports(data,name):
+    if zipfile.is_zipfile(io.BytesIO(data)):
+        with zipfile.ZipFile(io.BytesIO(data)) as archive:
+            infos=archive.infolist();require(len(infos)<=4096,'ZIP member budget')
+            seen=set();total=0;found=0
+            for info in infos:
+                path=PurePosixPath(info.filename)
+                require(info.filename not in seen,'Duplicate ZIP member');seen.add(info.filename)
+                require(not path.is_absolute() and '..' not in path.parts and not re.match(r'^[A-Za-z]:',info.filename) and '\\' not in info.filename and '\0' not in info.filename,'Unsafe ZIP path')
+                require(not stat.S_ISLNK(info.external_attr>>16),'ZIP symlink prohibited')
+                total+=info.file_size;require(total<=MAX_INPUT,'ZIP decoded byte budget')
+                candidate=info.filename.lower().endswith('.sarif') or (path.name.lower().startswith('lint') and info.filename.lower().endswith('.xml'))
+                if not candidate:continue
+                require(not info.is_dir() and info.file_size<=MAX_REPORT,'Report byte budget')
+                found+=1;yield info.filename,archive.read(info)
+            require(found>0,'No Lint XML/SARIF report found; HTML/console cannot establish all errors')
+    else:
+        require(len(data)<=MAX_REPORT,'Report byte budget')
+        yield name,data
+
+
+def extract(data,name,provenance):
+    rows=[];report_rows=[]
+    for report,raw in reports(data,name):
+        parse=sarif_errors if report.lower().endswith(('.sarif','.json')) else xml_errors
+        errors,counts=parse(raw,report)
+        rows+=errors
+        report_rows.append(dict(file=report,sha256=sha(raw),bytes=len(raw),severities=counts,reported_errors=len(errors)))
+    # Preserve every report row. XML and SARIF may describe the same issue: do not invent a unique issue count.
+    for row in rows:
+        row['source_sha']=provenance['source_sha']
+        primary=row['locations'][0] if row['locations'] else {}
+        row.update(file=primary.get('file'),line=primary.get('line'),column=primary.get('column'))
+    return dict(contract='ci-lint-errors-v1',provenance=provenance,reports=report_rows,errors=rows,
+                reported_error_rows=len(rows),active_error_rows=sum(not r['suppressed'] for r in rows),
+                cross_format_deduplication=False,all_supported_reports_parsed=True,lint_pass_claim=False)
+
+
+def main():
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--input',required=True,type=Path);parser.add_argument('--metadata',required=True,type=Path)
+    parser.add_argument('--source',required=True);parser.add_argument('--run',required=True,type=int)
+    parser.add_argument('--attempt',required=True,type=int);parser.add_argument('--artifact',required=True,type=int)
+    parser.add_argument('--repository',default='paulhug/programme-sport');parser.add_argument('--output',type=Path)
+    args=parser.parse_args()
+    data=regular(args.input,MAX_INPUT);metadata=json.loads(regular(args.metadata,2_000_000),object_pairs_hook=unique)
+    provenance=verify_provenance(data,metadata,source=args.source,run=args.run,attempt=args.attempt,
+                                  artifact=args.artifact,repository=args.repository)
+    result=extract(data,args.input.name,provenance)
+    text=json.dumps(result,ensure_ascii=False,indent=2)+'\n'
+    if args.output:
+        require(not args.output.exists(),'Output already exists; do not overwrite evidence')
+        with args.output.open('x') as out:out.write(text)
+    else:print(text,end='')
+    return 0
+
+
+if __name__=='__main__':
+    try:raise SystemExit(main())
+    except (ValueError,OSError,KeyError,TypeError,ET.ParseError,zipfile.BadZipFile,RuntimeError) as error:
+        print(type(error).__name__+': '+str(error),file=sys.stderr);raise SystemExit(2)

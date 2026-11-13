@@ -1,0 +1,12 @@
+*** Begin Patch
+*** Update File: /workspace/programme-sport/app-ui/src/main/kotlin/com/programmesport/adaptive/RoutePlanner.kt
+@@
+     openTraceRestore: Boolean = false,
++    programSessionId:String?=null,
+@@
+-                OutdoorProgramPace2027(plan,recordingRuntime,snapshot.goals)
++                OutdoorProgramPace2027(plan,recordingRuntime,snapshot.goals,programSessionId)
+@@
+-                OutdoorProgramPace2027(plan,recordingRuntime,snapshot.goals)
++                OutdoorProgramPace2027(plan,recordingRuntime,snapshot.goals,programSessionId)
+*** End Patch

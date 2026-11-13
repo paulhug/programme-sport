@@ -1,0 +1,134 @@
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/ChapterShareImage.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/ChapterShareImage.kt
+@@ -54,6 +54,7 @@
+     private const val CHOICE_GRACE_MS = 3_000L
+     private const val PAD = 88f
+     private val chosen = ConcurrentHashMap.newKeySet<String>()
++    private val finishing = ConcurrentHashMap.newKeySet<String>()
+     /** Les seules images partageables : un chapitre (C-17) ou une période du Corps numérique (P7, estimation). */
+     val PREFIXES = setOf("chapitre", "corps")
+     val NAME = Regex("(chapitre|corps)-[0-9a-f-]{36}\\.png")
+@@ -123,18 +124,50 @@
+ 
+     private fun dir(context: Context) = File(context.cacheDir, DIR)
+ 
+-    /** Écrit l'image dans le cache privé ; renvoie le nom de fichier (aléatoire, sans titre ni date). */
+-    fun prepare(context: Context, image: Bitmap, prefix: String = "chapitre"): String {
++    /** Only generated leaf names in the dedicated real directory can be exposed/deleted. */
++    private fun ownedFile(context:Context,name:String):File? {
++        if(!NAME.matches(name))return null
++        val root=dir(context)
++        if(java.nio.file.Files.isSymbolicLink(root.toPath()))return null
++        val file=File(root,name)
++        if(java.nio.file.Files.isSymbolicLink(file.toPath()) || file.canonicalFile.parentFile!=root.canonicalFile)return null
++        return file
++    }
++
++    /** Legacy chapter callers keep their existing signature; Body supplies its preparation owner. */
++    fun prepare(context:Context,image:Bitmap,prefix:String="chapitre"):String = prepare(context,image,prefix,{}, {})
++    fun prepare(context:Context,image:Bitmap,prefix:String,checkActive:()->Unit,onPrepared:(String)->Unit):String {
+         require(prefix in PREFIXES)
+-        purge(context, KEEP_MS)
+-        val dir = dir(context).apply { mkdirs() }
+-        val name = "$prefix-${UUID.randomUUID()}.png"
+-        File(dir, name).outputStream().use { image.compress(Bitmap.CompressFormat.PNG, 100, it) }
+-        return name
+-    }
+-
+-    fun uri(context: Context, name: String): Uri =
+-        FileProvider.getUriForFile(context, "${context.packageName}.partage", File(dir(context), name))
++        checkActive();purge(context,KEEP_MS)
++        val root=dir(context)
++        require(!java.nio.file.Files.isSymbolicLink(root.toPath()) && (root.isDirectory || root.mkdirs())) {"SHARE_DIRECTORY_UNAVAILABLE"}
++        val name="$prefix-${UUID.randomUUID()}.png"
++        val file=requireNotNull(ownedFile(context,name)) {"SHARE_FILE_REFUSED"}
++        var completed=false;var created=false
++        try {
++            checkActive()
++            val opened=java.nio.file.Files.newOutputStream(file.toPath(),java.nio.file.StandardOpenOption.CREATE_NEW,java.nio.file.StandardOpenOption.WRITE)
++            created=true
++            opened.use {output->
++                // Register OUR newly-created file before writing; failure never owns an existing path.
++                onPrepared(name);checkActive()
++                val checked=object:java.io.OutputStream() {
++                    override fun write(value:Int) {checkActive();output.write(value)}
++                    override fun write(bytes:ByteArray,offset:Int,count:Int) {checkActive();output.write(bytes,offset,count)}
++                    override fun flush() {checkActive();output.flush()}
++                }
++                check(image.compress(Bitmap.CompressFormat.PNG,100,checked)) {"SHARE_IMAGE_WRITE_FAILED"}
++                checked.flush()
++            }
++            checkActive();completed=true;return name
++        } finally {if(created && !completed)delete(context,name)}
++    }
++
++    fun uri(context:Context,name:String):Uri {
++        val file=requireNotNull(ownedFile(context,name)) {"SHARE_FILE_REFUSED"}
++        require(java.nio.file.Files.isRegularFile(file.toPath(),java.nio.file.LinkOption.NOFOLLOW_LINKS)) {"SHARE_FILE_UNAVAILABLE"}
++        return FileProvider.getUriForFile(context,"${context.packageName}.partage",file)
++    }
+ 
+     fun chooser(context: Context, name: String, titleFr: String): Intent {
+         val uri = uri(context, name)
+@@ -142,33 +175,44 @@
+             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+         send.clipData = ClipData.newRawUri(titleFr, uri)
+         val choice = PendingIntent.getBroadcast(context, name.hashCode(),
+-            Intent(context, ChapterShareChosenReceiver::class.java).putExtra(EXTRA_FILE, name),
++            Intent(context, ChapterShareChosenReceiver::class.java)
++                .setData(Uri.parse("programme-sport-share:$name")).putExtra(EXTRA_FILE, name),
+             PendingIntent.FLAG_MUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+         return Intent.createChooser(send, titleFr, choice.intentSender).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+     }
+ 
+-    fun markChosen(name: String) { chosen += name }
++    fun markChosen(name: String) { if(NAME.matches(name))chosen += name }
++    fun markChosen(context:Context,name:String) {
++        if(ownedFile(context,name)?.isFile==true)chosen += name
++    }
+ 
+     /** Retour du sélecteur : sans cible choisie, l'image est effacée ; choisie, elle l'est après [KEEP_MS]. */
+     fun finished(context: Context, name: String) {
++        if(!NAME.matches(name) || !finishing.add(name))return
+         val app = context.applicationContext
+         scope.launch {
+-            delay(CHOICE_GRACE_MS)
+-            if (!chosen.remove(name)) { delete(app, name); return@launch }
+-            delay(KEEP_MS)
+-            delete(app, name)
++            try {
++                delay(CHOICE_GRACE_MS)
++                if (!chosen.remove(name)) { delete(app, name); return@launch }
++                delay(KEEP_MS)
++                delete(app, name)
++            } finally {finishing.remove(name)}
+         }
+     }
+ 
+     fun delete(context: Context, name: String) {
+-        runCatching { context.revokeUriPermission(uri(context, name), Intent.FLAG_GRANT_READ_URI_PERMISSION) }
+-        File(dir(context), name).delete()
++        val file=ownedFile(context,name) ?: return
++        if(file.exists() && !java.nio.file.Files.isRegularFile(file.toPath(),java.nio.file.LinkOption.NOFOLLOW_LINKS))return
++        chosen.remove(name)
++        try { context.revokeUriPermission(FileProvider.getUriForFile(context,"${context.packageName}.partage",file), Intent.FLAG_GRANT_READ_URI_PERMISSION) }
++        catch(_:Exception) { /* Already removed/unavailable provider: still remove only this owned file. */ }
++        file.delete()
+     }
+ 
+     /** Efface les images plus anciennes que [olderThanMs] (0 : toutes). */
+     fun purge(context: Context, olderThanMs: Long = KEEP_MS) {
+         val limit = System.currentTimeMillis() - olderThanMs
+-        dir(context).listFiles()?.filter { it.isFile && it.lastModified() <= limit }?.forEach { delete(context, it.name) }
++        dir(context).listFiles()?.filter { NAME.matches(it.name) && java.nio.file.Files.isRegularFile(it.toPath(),java.nio.file.LinkOption.NOFOLLOW_LINKS) && it.lastModified() <= limit }?.forEach { delete(context, it.name) }
+     }
+ }
+ 
+@@ -176,6 +220,6 @@
+ class ChapterShareChosenReceiver : BroadcastReceiver() {
+     override fun onReceive(context: Context, intent: Intent) {
+         intent.getStringExtra(ChapterShareImage.EXTRA_FILE)?.takeIf { it.matches(ChapterShareImage.NAME) }
+-            ?.let(ChapterShareImage::markChosen)
++            ?.let {ChapterShareImage.markChosen(context,it)}
+     }
+ }

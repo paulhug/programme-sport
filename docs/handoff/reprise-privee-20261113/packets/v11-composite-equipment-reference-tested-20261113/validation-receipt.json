@@ -1,0 +1,54 @@
+{
+  "result": "PASS",
+  "newTests": 7,
+  "red": {
+    "tests": 7,
+    "pass": 1,
+    "fail": 6,
+    "log": "red-junit.log",
+    "identicalRegressionSource": true
+  },
+  "green": {
+    "tests": 81,
+    "pass": 81,
+    "fail": 0,
+    "classes": 10,
+    "seconds": 12.856,
+    "log": "junit.log"
+  },
+  "compiledMainModules": [
+    "engine-core (V11GeneralMethods delta and frozen CoachRecovery163 dependency over freshly compiled UI-b354 main)"
+  ],
+  "testModules": [
+    "engine-core (10 curated sources)"
+  ],
+  "underlay": "/tmp/v11-ui-pure-main-validation-20261113",
+  "underlayCompiledMainModules": [
+    "domain-model",
+    "content",
+    "engine-core"
+  ],
+  "domainModelTestsExecuted": false,
+  "contentTestsExecuted": false,
+  "SDKAppDataLocalCompiled": false,
+  "validationDirectory": "/tmp/v11-equipment-reference-validation-20261113/green",
+  "flags": [
+    "-jvm-target 17",
+    "-nowarn",
+    "serialization-plugin for tests"
+  ],
+  "ownedSources": {
+    "engine-core/src/main/kotlin/com/programmesport/chemin/c5/V11GeneralMethods.kt": "64293d5d9ecd21d94926afc87131fe52cc9bd57e87ff4b72e5523348edd34881",
+    "engine-core/src/test/kotlin/com/programmesport/chemin/c5/CompositeEquipmentReferenceJourneyTest.kt": "d66b5167eac14d571943323268f27d6fd9d164f58e7e551b7da6cae89ef64a80"
+  },
+  "notes": [
+    "No acquired assertion changed. Existing theoretical 70kg reference remains supported when graduations are unknown, explicitly conditional.",
+    "One genuine composite is created by AmbitionAdoption.goal and HeldPathCodec.capture(ADOPT), then re-read through CanonicalProgramContext after inventory edits.",
+    "Six goals, target140/25/100-within180s, source Goal and adopted historical path remain intact; bench sets do not measure the other five axes.",
+    "Current discrete available load must pass Equipment.allows and remain within existing65/75percent reference. Fractional palette values are retained exactly.",
+    "Changed historical equipment/convention/tare cannot become a baseline in the new convention, or fall back to an old declared level.",
+    "Bands and added load with unknown tare never receive a converted kilogram maximum.",
+    "No compatible discrete lower step uses existing calibration; no rounding upward to the only heavier step.",
+    "Step.load remains EQUIPMENT_UNKNOWN; no result, achievement, journal, schema, global Coach duration or sporting threshold was changed."
+  ]
+}

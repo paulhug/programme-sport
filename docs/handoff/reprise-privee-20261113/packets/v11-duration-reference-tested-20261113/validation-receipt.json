@@ -1,0 +1,44 @@
+{
+  "result": "PASS",
+  "tests": 44,
+  "testClasses": 6,
+  "newDurationTests": 6,
+  "redTestsBeforeFix": 4,
+  "greenSeconds": 1.2,
+  "compiledMainModules": [
+    "domain-model",
+    "content",
+    "engine-core",
+    "experience-2027 (24 curated sources)"
+  ],
+  "testModules": [
+    "experience-2027 (curated sources)"
+  ],
+  "pureMainReceipt": "/tmp/v11-ui-pure-main-validation-20261113/validation-receipt.json",
+  "mainCoreClasspath": "/tmp/v11-ui-pure-main-validation-20261113/out",
+  "oldClassOutputsUsed": false,
+  "domainModelTestsExecuted": false,
+  "contentTestsExecuted": false,
+  "engineCoreTestsExecuted": false,
+  "SDKAppDataLocalCompiled": false,
+  "flags": [
+    "-jvm-target 17",
+    "-nowarn",
+    "serialization-plugin"
+  ],
+  "sources": {
+    "experience-2027/src/main/kotlin/com/programmesport/experience/training/OnDemandWords.kt": "dfeaf26839ce807219fb3d2b673bf60523360979f33ec3ed941deb8d3dc66830",
+    "experience-2027/src/main/kotlin/com/programmesport/experience/training/OnDemandTypedAdapter.kt": "e05c095fdc74578dee2e66dc6069f76fc876b16bed428e908401e43ac338ac1a",
+    "experience-2027/src/main/kotlin/com/programmesport/experience/training/SessionSwitch.kt": "454933da3f35abd0727127b8d7182b2443bba7bf6a8ad7883c24858b46722166",
+    "experience-2027/src/test/kotlin/com/programmesport/experience/training/OnDemandDurationReferenceJourneyTest.kt": "b60043c59ddbcea716f79c2b9fec5561b6360ba7f8faaeb08aa849a1276f7ae9"
+  },
+  "validationDirectory": "/tmp/v11-duration-reference-validation-20261113/green",
+  "notes": [
+    "Existing composition estimates and prescriptions unchanged.",
+    "Only RAM displayMinutes is additive.",
+    "Production OnDemandTypedAdapter is the only main producer of OnDemandReport2027.",
+    "Root assembly three Main modules compiled fresh; targeted Experience support files equal assembly except these three intentional duration changes.",
+    "TOTAL live duration remains SessionTime exactMillis; no timer or measured effort semantics changed."
+  ],
+  "curatedExperienceMainSourceCount": 24
+}

@@ -1,0 +1,199 @@
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/NativeMap.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/NativeMap.kt
+@@ -854,9 +854,9 @@
+         ) {
+             Text("Topo 25 · ouvrir chez IGN ↗")
+         }
+-        TextButton({uri.openUri(if (regionalOn) "https://www.openstreetmap.org/copyright" else if (!local && layer == MapLayer.OSM) "https://openfreemap.org/" else "https://cartes.gouv.fr")},
++        TextButton({uri.openUri(NativeMapCredits.primaryUrl(layer,native,local,regionalOn))},
+             Modifier.heightIn(min=48.dp).testTag("map-provider-credits")) {
+-            Text(if (regionalOn) "Crédits OpenStreetMap ↗" else if (!local && layer == MapLayer.OSM) "Crédits OpenFreeMap · OpenMapTiles · OpenStreetMap ↗" else "Crédits IGN · Géoplateforme ↗")
++            Text(NativeMapCredits.primaryLabel(layer,native,local,regionalOn))
+         }
+         }
+     }
+@@ -871,10 +871,10 @@
+             c.downloadAvailable = viewportKnown && onDownloadRegion != null
+             c.prepareDownload = { if (c.owns(controlsOwner) && viewportKnown) onDownloadRegion?.invoke(coverageEnvelope) }
+             c.following = following
+-            c.layer = if(regionalOn) "Région hors ligne" else if (local) "Zone téléchargée" else layer.title
+-            c.attribution = if(regionalOn) (regionalAttribution ?: "© contributeurs OpenStreetMap · ODbL") else if (local) "IGN · Licence Ouverte 2.0"
+-                else if (layer == MapLayer.OSM) com.programmesport.map.VectorBasemapSource.ATTRIBUTION + (if (relief || contours || slopes || winter) " · IGN" else "") + (if (winter) " · Petzl" else "")
+-                else "© IGN · Géoplateforme" + (if (layer == MapLayer.PHOTO) " · " + com.programmesport.map.VectorBasemapSource.ATTRIBUTION else "") + (if (winter) " · Petzl" else "")
++            c.layer = if(regionalOn) "Région hors ligne" else if (local) "Zone téléchargée"
++                else if(layer==MapLayer.OSM && !native)"OpenStreetMap · tuiles" else layer.title
++            c.attribution = NativeMapCredits.text(layer,native,local,regionalOn,regionalAttribution,
++                ignOverlay=relief || contours || slopes || winter,winter=winter)
+             c.zoomIn = { if(c.owns(controlsOwner)) { freeCamera(); zoom=(zoom+1).coerceAtMost(18.0) } }
+             c.zoomOut = { if(c.owns(controlsOwner)) { freeCamera(); zoom=(zoom-1).coerceAtLeast(3.0) } }
+             c.locate = { if(c.owns(controlsOwner)) toggleFollowing() }
+@@ -1208,11 +1208,8 @@
+             }
+             Box(Modifier.align(Alignment.BottomStart).onSizeChanged {attributionHeight=it.height}.testTag("map-inline-attribution")) {
+                 OutdoorAttribution2027(
+-                    if(regionalOn) (regionalAttribution ?: "© contributeurs OpenStreetMap · ODbL")
+-                    else if(local) "IGN · Licence Ouverte 2.0"
+-                    else if(layer==MapLayer.OSM) com.programmesport.map.VectorBasemapSource.ATTRIBUTION +
+-                        (if(relief || contours || slopes || winter) " · IGN" else "") + (if(winter) " · Petzl" else "")
+-                    else "© IGN · Géoplateforme" + (if(winter) " · Petzl" else ""))
++                    NativeMapCredits.text(layer,native,local,regionalOn,regionalAttribution,
++                        ignOverlay=relief || contours || slopes || winter,winter=winter))
+             }
+             }
+         }
+--- /dev/null
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/NativeMapCredits.kt
+@@ -0,0 +1,29 @@
++package com.programmesport.adaptive
++
++import com.programmesport.map.VectorBasemapSource
++
++/** One credit reading for inline and external chrome, based on the sources actually selected by each renderer. */
++internal object NativeMapCredits {
++    fun text(layer:MapLayer,native:Boolean,local:Boolean=false,regional:Boolean=false,
++        regionalAttribution:String?=null,ignOverlay:Boolean=false,winter:Boolean=false):String {
++        if(regional)return regionalAttribution?.takeIf {it.isNotBlank()} ?: "© contributeurs OpenStreetMap · ODbL"
++        if(local)return "IGN · Licence Ouverte 2.0"
++        val base=when(layer) {
++            MapLayer.OSM -> if(native)VectorBasemapSource.ATTRIBUTION else "© contributeurs OpenStreetMap · ODbL"
++            // Native photo style retains OMT names and any qualified buildings from this same source.
++            MapLayer.PHOTO -> "© IGN · Géoplateforme" + if(native)" · ${VectorBasemapSource.ATTRIBUTION}" else ""
++            else -> "© IGN · Géoplateforme"
++        }
++        return base + (if(layer==MapLayer.OSM && ignOverlay)" · IGN" else "") + if(winter)" · Petzl" else ""
++    }
++    fun primaryUrl(layer:MapLayer,native:Boolean,local:Boolean=false,regional:Boolean=false):String = when {
++        regional || !local && layer==MapLayer.OSM && !native -> "https://www.openstreetmap.org/copyright"
++        !local && layer==MapLayer.OSM -> "https://openfreemap.org/"
++        else -> "https://cartes.gouv.fr"
++    }
++    fun primaryLabel(layer:MapLayer,native:Boolean,local:Boolean=false,regional:Boolean=false):String = when {
++        regional || !local && layer==MapLayer.OSM && !native -> "Crédits OpenStreetMap ↗"
++        !local && layer==MapLayer.OSM -> "Crédits OpenFreeMap · OpenMapTiles · OpenStreetMap ↗"
++        else -> "Crédits IGN · Géoplateforme ↗"
++    }
++}
+--- /dev/null
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/NativeMapCreditSourcesTest.kt
+@@ -0,0 +1,42 @@
++package com.programmesport.adaptive
++
++import com.programmesport.map.VectorBasemapSource
++import kotlinx.serialization.json.*
++import org.junit.Assert.*
++import org.junit.Test
++
++/** Actual product JSON and credit binding. SDK module qualification pending; no GL assertion. */
++class NativeMapCreditSourcesTest {
++    @Test fun nativePhotoCreditsEveryActualVectorNameAndQualifiedBuildingSource() {
++        val style=Json.parseToJsonElement(routeMapStyle(listOf(MapLayer.PHOTO),null,emptyList(),null,null,emptyList(),null,false)).jsonObject
++        val source=style.getValue("sources").jsonObject.getValue(VectorBasemapSource.SOURCE_ID).jsonObject
++        assertTrue(source.getValue("attribution").jsonPrimitive.content.contains("OpenStreetMap"))
++        assertTrue(style.getValue("layers").jsonArray.any {it.jsonObject["type"]==JsonPrimitive("symbol") &&
++            it.jsonObject["source"]==JsonPrimitive(VectorBasemapSource.SOURCE_ID)})
++        assertTrue(style.getValue("layers").jsonArray.any {it.jsonObject["type"]==JsonPrimitive("fill-extrusion") &&
++            it.jsonObject["source"]==JsonPrimitive(VectorBasemapSource.SOURCE_ID)})
++        val credit=NativeMapCredits.text(MapLayer.PHOTO,true)
++        listOf("IGN","OpenFreeMap","OpenMapTiles","OpenStreetMap").forEach {assertTrue(credit,credit.contains(it))}
++    }
++    @Test fun rasterFallbackCreditsItsActualOpenStreetMapTilesWithoutClaimingRemoteVectorSources() {
++        assertTrue(MapLayer.OSM.url(0,0,0).startsWith("https://tile.openstreetmap.org/"))
++        val osm=NativeMapCredits.text(MapLayer.OSM,false)
++        assertTrue(osm.contains("OpenStreetMap"));assertFalse(osm.contains("OpenFreeMap"));assertFalse(osm.contains("OpenMapTiles"))
++        assertEquals("https://www.openstreetmap.org/copyright",NativeMapCredits.primaryUrl(MapLayer.OSM,false))
++        assertEquals("Crédits OpenStreetMap ↗",NativeMapCredits.primaryLabel(MapLayer.OSM,false))
++        assertEquals("https://openfreemap.org/",NativeMapCredits.primaryUrl(MapLayer.OSM,true))
++        val photo=NativeMapCredits.text(MapLayer.PHOTO,false)
++        assertTrue(photo.contains("IGN"));assertFalse(photo.contains("OpenStreetMap"))
++    }
++    @Test fun localRegionalAndOverlayCreditsDoNotDependOnPriorOnlineOrPerspectiveStyle() {
++        val region="© contributeurs OpenStreetMap · ODbL · Région synthétique"
++        for(native in listOf(false,true))for(layer in listOf(MapLayer.IGN,MapLayer.OSM,MapLayer.PHOTO)) {
++            assertEquals(region,NativeMapCredits.text(layer,native,regional=true,regionalAttribution=region))
++            assertEquals("IGN · Licence Ouverte 2.0",NativeMapCredits.text(layer,native,local=true))
++        }
++        val overlays=NativeMapCredits.text(MapLayer.OSM,true,ignOverlay=true,winter=true)
++        assertTrue(overlays.contains("IGN"));assertTrue(overlays.contains("Petzl"))
++        assertFalse(NativeMapCredits.text(MapLayer.PHOTO,true).contains("Petzl"))
++        assertTrue(NativeMapCredits.text(MapLayer.IGN,true,regional=true,regionalAttribution=" ").contains("OpenStreetMap"))
++    }
++}
+--- /dev/null
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/NativeMapCreditSourcesJourneyTest.kt
+@@ -0,0 +1,76 @@
++package com.programmesport.adaptive
++
++import androidx.compose.foundation.layout.*
++import androidx.compose.material3.MaterialTheme
++import androidx.compose.runtime.*
++import androidx.compose.ui.Modifier
++import androidx.compose.ui.platform.*
++import androidx.compose.ui.semantics.SemanticsActions
++import androidx.compose.ui.text.TextLayoutResult
++import androidx.compose.ui.test.*
++import androidx.compose.ui.test.junit4.createComposeRule
++import androidx.compose.ui.unit.Density
++import androidx.compose.ui.unit.dp
++import org.junit.Assert.*
++import org.junit.Rule
++import org.junit.Test
++import org.junit.runner.RunWith
++import org.robolectric.RobolectricTestRunner
++import org.robolectric.annotation.Config
++
++/** Real credit component, selected provider model, large text and URI port; no map/GPU verdict. */
++@RunWith(RobolectricTestRunner::class)
++@Config(sdk=[34],application=TestSportApplication::class)
++class NativeMapCreditSourcesJourneyTest {
++    @get:Rule val compose=createComposeRule()
++    @Test fun nativePhotoFullCreditsAndLinksStayReachableAtLargeTextInBothThemes() {
++        var dark by mutableStateOf(false)
++        val opened=mutableListOf<String>()
++        compose.setContent {
++            val density=LocalDensity.current
++            CompositionLocalProvider(LocalDensity provides Density(density.density,2.4f),LocalUriHandler provides object:UriHandler {
++                override fun openUri(uri:String) {opened+=uri}
++            }) {
++                MaterialTheme(colorScheme=sportColors(dark)) {Box(Modifier.width(320.dp)) {
++                    OutdoorAttribution2027(NativeMapCredits.text(MapLayer.PHOTO,true))
++                }}
++            }
++        }
++        for(night in listOf(false,true)) {
++            compose.runOnIdle {dark=night}
++            compose.onNodeWithTag("outdoor-attribution-label").assertTextEquals("© IGN · © OSM")
++            compose.onNodeWithTag("outdoor-attribution-info").performClick()
++            val full=compose.onNodeWithText(NativeMapCredits.text(MapLayer.PHOTO,true))
++            val layouts=mutableListOf<TextLayoutResult>()
++            full.performSemanticsAction(SemanticsActions.GetTextLayoutResult) {it(layouts)}
++            assertFalse(layouts.single().hasVisualOverflow)
++            assertEquals(2.4f,layouts.single().layoutInput.density.fontScale,0f)
++            compose.onNodeWithText("OpenFreeMap ↗").performScrollTo().performClick()
++            compose.onNodeWithText("OpenMapTiles ↗").performScrollTo().performClick()
++            compose.onNodeWithText("OpenStreetMap ↗").performScrollTo().performClick()
++            compose.onNodeWithText("Fermer").performClick()
++        }
++        assertEquals(2,opened.count {it=="https://openfreemap.org/"})
++        assertEquals(2,opened.count {it=="https://www.openmaptiles.org/"})
++        assertEquals(2,opened.count {it=="https://www.openstreetmap.org/copyright"})
++    }
++    @Test fun anOpenCreditSheetTracksTheCurrentActualProviderAfterRendererOrOfflineReplacement() {
++        var native by mutableStateOf(true)
++        var regional by mutableStateOf(false)
++        val regionalCredit="© contributeurs OpenStreetMap · ODbL · Région synthétique"
++        compose.setContent {MaterialTheme {
++            OutdoorAttribution2027(NativeMapCredits.text(MapLayer.PHOTO,native,regional=regional,regionalAttribution=regionalCredit))
++        }}
++        compose.onNodeWithTag("outdoor-attribution-info").performClick()
++        compose.onNodeWithText("OpenFreeMap ↗").assertExists()
++        compose.runOnIdle {native=false}
++        compose.onNodeWithText("OpenFreeMap ↗").assertDoesNotExist()
++        compose.onNodeWithText("OpenMapTiles ↗").assertDoesNotExist()
++        compose.onNodeWithText("IGN · Géoplateforme ↗").assertExists()
++        compose.runOnIdle {regional=true}
++        compose.onNodeWithText(regionalCredit).assertExists()
++        compose.onNodeWithText("OpenStreetMap ↗").assertExists()
++        compose.onNodeWithText("IGN · Géoplateforme ↗").assertDoesNotExist()
++        compose.onNodeWithText("Fermer").performClick()
++    }
++}

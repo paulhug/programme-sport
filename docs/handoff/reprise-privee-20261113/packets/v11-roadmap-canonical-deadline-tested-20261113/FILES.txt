@@ -1,0 +1,3 @@
+engine-core/src/main/kotlin/com/programmesport/CurrentGoalMetadata.kt
+engine-core/src/main/kotlin/com/programmesport/AdaptiveRoadmapEngine.kt
+engine-core/src/test/kotlin/com/programmesport/RoadmapCanonicalDeadlineJourneyTest.kt

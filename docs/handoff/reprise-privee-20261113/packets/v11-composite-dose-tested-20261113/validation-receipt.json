@@ -1,0 +1,44 @@
+{
+  "status": "PASS",
+  "snapshot": "/tmp/v11-composite-dose-validation-20261113-01",
+  "delivery": "/tmp/v11-composite-dose-tested-20261113",
+  "compiledMainModules": [
+    "engine-core"
+  ],
+  "compiledMainFiles": 1,
+  "compiledTestModules": [
+    "engine-core"
+  ],
+  "compiledTestFiles": 1,
+  "executedTestModules": [
+    "engine-core"
+  ],
+  "domainModelTestsExecuted": false,
+  "contentTestsExecuted": false,
+  "androidCompiledLocally": false,
+  "junit": {
+    "redTests": 4,
+    "redFailures": 3,
+    "greenTests": 4,
+    "greenSeconds": 1.389,
+    "regressionTests": 69,
+    "regressionClasses": 9,
+    "regressionSeconds": 7.667,
+    "failures": 0
+  },
+  "testSourceUnchangedBetweenRedAndGreen": true,
+  "sourceSha256": {
+    "engine-core/src/main/kotlin/com/programmesport/chemin/c5/V11GeneralMethods.kt": "689a5eee4528ee091b851d505cbe877300b387db4280694e93007aa9a0d569e4",
+    "engine-core/src/test/kotlin/com/programmesport/chemin/c5/CompositeDoseContinuityTest.kt": "00cbbf8c0d6859b81151a196264b26d206b0e5f0d1f6601f03b342ac9d78409b"
+  },
+  "workspaceMatchesTestedCopy": true,
+  "underlay": "/tmp/v11-session-ambition-validation-20261113-04/classpath.txt; this is the exact qualified incremental underlay, not a claim newer HEAD IA/privacy sources were integrated",
+  "unchangedFrozenSources": [
+    "ProgramProgress.kt",
+    "SessionAmbitionContributions.kt",
+    "SessionTime.kt",
+    "SessionReducer.kt"
+  ],
+  "behavior": "Latest complete working prescription survives a later isolated high set; sets/rest/RIR/tempo/per-side retained when maintaining that dose. A newer weaker observation follows the existing conservative measurement fallback. Partial activities remain available in facts but do not validate a complete dose. Existing 56-day window and first-measurement formula unchanged.",
+  "compilationMode": "Pure isolated Kotlin incremental, -nowarn (not -Werror), no Gradle/Git/Android/CI."
+}

@@ -1,0 +1,34 @@
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/HealthConnectDurableImport.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/HealthConnectDurableImport.kt
+@@ -125,14 +125,20 @@
+                     runCatching {canonical(HealthConnectImportChoice.decode(it.request))==selected}.getOrDefault(false)
+                 }) {"HEALTH_IMPORT_ALREADY_PENDING"}
+                 // Raw families can already be confirmed while the daily aggregate failed.
+-                // Its owning failed ticket still identifies the exact resumable daily cursor;
++                // Its owning failed/cancelled ticket still identifies the exact daily cursor;
+                 // creating another raw run would validate the same sources a second time.
+-                val completedOwner=old?.second?.takeIf {it.phase==HealthManualImportPhase.FAILED && canonical(it.choice)==selected}
++                val completedOwner=old?.second?.takeIf {it.phase in setOf(HealthManualImportPhase.FAILED,HealthManualImportPhase.CANCELLED) && canonical(it.choice)==selected}
+                     ?.runId?.let(data::run)?.takeIf {run->
+                         run.status==HealthImportStatus.CONFIRMED && HealthImportIdentity.source(run)==HealthImportSource.HEALTH_CONNECT &&
+                             runCatching {canonical(HealthConnectImportChoice.decode(run.request))==selected}.getOrDefault(false)
+                     }
+                 val adopted=pending.singleOrNull() ?: completedOwner
++                // Cancellation retires the worker, not already committed daily windows.
++                // A new explicit owner of this SAME run/selection resumes its exclusive
++                // daily cursor, including when its raw-family receipt already exists.
++                val resumed=old?.second?.takeIf {adopted!=null && it.runId==adopted.id &&
++                    it.phase in setOf(HealthManualImportPhase.FAILED,HealthManualImportPhase.CANCELLED) &&
++                    canonical(it.choice)==selected}
+                 // An explicit retry of this failed ticket keeps the same run/pages and
+                 // admits only its failed families. Ordinary onVisible/resume stays inert.
+                 val failed=old?.second?.takeIf {it.phase==HealthManualImportPhase.FAILED &&
+@@ -140,7 +146,7 @@
+                 val retry=failed?.failedTypes ?: selected.types.toSet()
+                 val ticket=ManualHealthTicket(UUID.randomUUID().toString().replace("-",""),selected,
+                     HealthManualImportPhase.RUNNING,runId=adopted?.id,selected=retry,
+-                    dailyUntil=failed?.dailyUntil.orEmpty())
++                    dailyUntil=resumed?.dailyUntil.orEmpty())
+                 val before=data.setting(SETTING)
+                 check(data.compareManualImportTicket(before,encoded(ticket))) {"HEALTH_MANUAL_IMPORT_RETIRED"}
+                 ticket

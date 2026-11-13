@@ -1,0 +1,10 @@
+--- a/app-ui/src/test/kotlin/com/programmesport/adaptive/SessionPreviewFreshnessJourneyTest.kt
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/SessionPreviewFreshnessJourneyTest.kt
+@@ -34,6 +34,7 @@
+         val model = vm()
+         val plan = model.pack.templates.single { it.id == "foundation" }
+         val source = Activity("SYNTHETIC-preview-source", "strength", System.currentTimeMillis(), "Europe/Paris",
++            sources = emptyList(),
+             targets = listOf(plan.steps.first { it.block == Block.WARMUP },
+                 plan.steps.single { it.exercise == "wall_pushup" }, plan.steps.last { it.block == Block.COOLDOWN }),
+             state = ActivityState.PLANNED)

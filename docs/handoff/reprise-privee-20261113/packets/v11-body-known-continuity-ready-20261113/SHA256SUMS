@@ -1,0 +1,3 @@
+e195643602b541bf694c1f21fe6f63bc7b50f416a48c4431edf189027cf99fa3  app-ui/src/main/kotlin/com/programmesport/adaptive/BodyKnownFacts2027.kt
+a4b74475b752cc6b287d44c32427aae50f238cc8a9288d4d9731f7eb7b4d5f8b  app-ui/src/main/kotlin/com/programmesport/adaptive/DigitalBody2027.kt
+96c83c04c0e3130587ecfb572ac3be034e85248e58fad2e4adb6a5da14253a9c  app-ui/src/test/kotlin/com/programmesport/adaptive/BodyKnownFactsContinuityJourneyTest.kt

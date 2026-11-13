@@ -1,0 +1,52 @@
+{
+  "result": "PASS",
+  "tests": 71,
+  "failures": 0,
+  "seconds": 15.395,
+  "classes": 9,
+  "redTests": 6,
+  "redFailures": 5,
+  "redLog": "validation/red/junit-final.log",
+  "greenLog": "validation/green/junit-final.log",
+  "testModules": [
+    "engine-core"
+  ],
+  "baseCompiledMainModules": [
+    "domain-model",
+    "content",
+    "engine-core"
+  ],
+  "thisRunCompiledMainModules": [
+    "engine-core overlay: CatalogMatch + unchanged qualified support Exercise62, Ref48 ProgramSheet/ProgramReferences, Mat\u00e9riel81 V11GeneralMethods"
+  ],
+  "thisRunCompiledTestModules": [
+    "engine-core: nine classes freshly compiled together with same Main source overlays"
+  ],
+  "baseMain": "/tmp/v11-ui-pure-main-validation-20261113",
+  "ownDeltaOnly": [
+    "engine-core/src/main/kotlin/com/programmesport/programme/CatalogMatch.kt",
+    "engine-core/src/test/kotlin/com/programmesport/programme/CompositeFirstCalibrationVariantJourneyTest.kt"
+  ],
+  "flags": [
+    "-jvm-target 17",
+    "-nowarn"
+  ],
+  "runtime": "Java21/Kotlin2.4.20",
+  "unchangedAcquiredTests": true,
+  "publicAPIChange": false,
+  "DTOChange": false,
+  "methodFormulaThresholdChange": false,
+  "CoachEstimateMinutesChange": false,
+  "notRun": [
+    "Git",
+    "Gradle",
+    "CI",
+    "Android",
+    "SDK",
+    "app-ui",
+    "data-local",
+    "domain-model tests",
+    "content tests"
+  ],
+  "knownAdjacentUnchangedLimitation": "ProgramSheet specialized bench branch still maps text containing bench to bench, so complete DB phrase parsing is not claimed repaired; direct CatalogMatch-to-calibration PAIR is covered."
+}

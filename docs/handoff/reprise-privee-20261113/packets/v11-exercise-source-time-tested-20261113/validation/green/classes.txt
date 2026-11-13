@@ -1,0 +1,7 @@
+com.programmesport.ExerciseSourceTimeContinuityJourneyTest
+com.programmesport.ExerciseProgressTest
+com.programmesport.PrescriptionPlanningTest
+com.programmesport.GoalFactSourceContinuityTest
+com.programmesport.GoalProgressRevisionContinuityTest
+com.programmesport.GoalAchievementJourneyTest
+com.programmesport.NextSportSessionTest

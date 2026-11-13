@@ -1,0 +1,17 @@
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt
+@@ -1084,10 +1084,11 @@
+     fun startPlannedSession(slot: SportPlanner.FreeSlot, shown: SessionOnDemandProposal, done: () -> Unit) = run {
+         val fresh = repo.sportSnapshot(pack)
+         val clock = activeSession.runtime.clock.now()
+-        val today = java.time.Instant.ofEpochMilli(clock.wall).atZone(ZoneId.of(fresh.input.settings.timeZoneId ?: "UTC")).toLocalDate()
+-        require(java.time.Instant.ofEpochMilli(slot.dayAt).atZone(ZoneId.of(fresh.input.settings.timeZoneId ?: "UTC")).toLocalDate() == today) { "Cette séance est proposée pour un autre jour." }
++        val zone = AmbitionPathFeedClock.presentationZone(fresh.input.settings)
++        val today = java.time.Instant.ofEpochMilli(clock.wall).atZone(zone).toLocalDate()
++        require(java.time.Instant.ofEpochMilli(slot.dayAt).atZone(zone).toLocalDate() == today) { "Cette séance est proposée pour un autre jour." }
+         require(!fresh.input.live) { "Termine la séance ou le test en cours avant de commencer." }
+-        val current = SportPlanningBinding.input(pack, fresh, clock.wall, fresh.input.settings.timeZoneId ?: "UTC").second.proposals
++        val current = SportPlanningBinding.input(pack, fresh, clock.wall, zone.id).second.proposals
+             .singleOrNull { it.slot == slot }?.proposal
+         require(current != null && current.acceptable() && current.plan?.plan?.steps == shown.plan?.plan?.steps && current.plan?.plan?.calibration == shown.plan?.plan?.calibration && current.plan?.estimatedMinutes == shown.plan?.estimatedMinutes) { "Le planning a changé ; consulte la nouvelle proposition." }
+         val plan = requireNotNull(current.plan).plan

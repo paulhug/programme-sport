@@ -1,0 +1,5 @@
+{
+  "engine-core/src/main/kotlin/com/programmesport/outing/ActivityRecorder.kt": "40affc1330c63d3eade94beba71a8d855f52693696f7cda8e9fb2d0aafb5b73d",
+  "engine-core/src/main/kotlin/com/programmesport/outing/OutdoorUse.kt": "bd3dd47b2a739d1f8ef7c0bbbbd9d5be6a0d95610c6e3f85818497e02c0a3815",
+  "engine-core/src/test/kotlin/com/programmesport/OutdoorAcquisitionContinuityTest.kt": "3669b3f4ee96670ac7f1cd0e6b940cf0041ea40bc807843a1fbed3f2db63ba9e"
+}

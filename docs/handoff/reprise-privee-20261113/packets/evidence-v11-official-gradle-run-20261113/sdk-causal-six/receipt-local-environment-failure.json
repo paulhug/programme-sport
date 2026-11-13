@@ -1,0 +1,41 @@
+{
+  "scope": "LOCAL_SDK_CAUSAL_SIX",
+  "source_binding": "EXPLICIT_CALLER_BUILD_IDENTITY",
+  "source_base": "24d3c0a50aecb0538aaee83e4cad1d88dc137e26",
+  "overlay_manifest": "../lint-overlays-r2.json",
+  "status": "NOT_RUN_ENVIRONMENT_FAILURE",
+  "gradle_exit_code": 1,
+  "elapsed_gradle_report": "48s",
+  "observer_elapsed_seconds": 49.113,
+  "cause": "public Maven Central redirect to gcp.mirrors.maven.org returned403 for org.robolectric:nativeruntime-dist-compat:1.0.19.jar",
+  "classes": [
+    "com.programmesport.adaptive.HealthConnectDailyAggregationJourneyTest",
+    "com.programmesport.adaptive.HealthConnectDensePaginationTest",
+    "com.programmesport.adaptive.HealthConnectHistoryRevocationTest",
+    "com.programmesport.adaptive.HealthSessionJourneyTest",
+    "com.programmesport.adaptive.SamsungNavigationJourneyTest",
+    "com.programmesport.adaptive.SamsungUpgradeJourneyTest"
+  ],
+  "test_bodies_started": 0,
+  "junit_xml_files": [],
+  "skipped_tests": "not asserted; no body/XML executed",
+  "gateCI": false,
+  "observer_not_forged": {
+    "scope": "targeted",
+    "gateComplete": false,
+    "sourceCommit": null,
+    "runId": null,
+    "runAttempt": null,
+    "elapsedSeconds": 49.113,
+    "exitCode": 1,
+    "cause": "gradle-failure",
+    "interruption": null,
+    "lastTask": ":app-ui:testDebugUnitTest",
+    "firstFailure": null,
+    "lastEvent": null,
+    "unfinishedTests": [],
+    "note": "Partial observation only; existing JUnit files are not rewritten."
+  },
+  "console_sha256": "0ba4a41b11ecab59b9892687d3787b3a4a6fdbb02615dd25e8778beb4bf7a23c",
+  "next_required": "exact artifact in private real Gradle cache, unchanged strict verification, fresh retry evidence directory"
+}

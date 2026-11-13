@@ -1,0 +1,20 @@
+check_compose_imports : symboles utilises sans import
+
+  app-ui/src/main/kotlin/com/programmesport/adaptive/SessionSwitchBinding.kt:15  'SessionFocus' utilise sans import
+      import attendu : com.programmesport.experience.today.SessionFocus
+  app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantSessionPrefillTest.kt:58  'SessionFocus' utilise sans import
+      import attendu : com.programmesport.experience.today.SessionFocus
+  app-ui/src/test/kotlin/com/programmesport/adaptive/EquipmentRangeIntegrationTest.kt:30  'Equipment' utilise sans import
+      import attendu : com.programmesport.media.factory.Equipment
+  app-ui/src/test/kotlin/com/programmesport/adaptive/LiveStepGuidanceTest.kt:15  'Equipment' utilise sans import
+      import attendu : com.programmesport.media.factory.Equipment
+  app-ui/src/test/kotlin/com/programmesport/adaptive/ProactiveCoachBranchesJourneyTest.kt:43  'Equipment' utilise sans import
+      import attendu : com.programmesport.media.factory.Equipment
+  app-ui/src/test/kotlin/com/programmesport/adaptive/Sport47HostTest.kt:13  'SessionFocus' utilise sans import
+      import attendu : com.programmesport.experience.today.SessionFocus
+  app-ui/src/test/kotlin/com/programmesport/adaptive/SportConvergenceJourneyTest.kt:36  'Equipment' utilise sans import
+      import attendu : com.programmesport.media.factory.Equipment
+  app-ui/src/test/kotlin/com/programmesport/adaptive/Training2027JourneyTest.kt:189  'Equipment' utilise sans import
+      import attendu : com.programmesport.media.factory.Equipment
+
+8 signalement(s).

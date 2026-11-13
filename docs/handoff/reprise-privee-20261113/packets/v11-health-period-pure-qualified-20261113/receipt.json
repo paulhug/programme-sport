@@ -1,0 +1,12 @@
+{
+  "status": "QUALIFIED pure function/domain execution only",
+  "production_source_sha256": "2c672935e00ab7ead632c3939aadacc471ddae1f3e46c9cb1916de4607360470",
+  "source_exact_frozen": "Entire unchanged HealthPeriodAnalysisRead.kt compiled including Compose function with real official cached Compose compiler2.4.20/runtime; no extracted/reimplemented production function, no source/output modification in H4.",
+  "tests_pass": 6,
+  "junit_log": "junit.log",
+  "executed": "Production healthPeriodBounds, true H4 HealthBrowseWindow/HealthEpisodes/EpisodeEvidenceQuery. Eight nonempty canonical synthetic episodes produce8observations+TREND and exact same report as typed Instant bounds. Old LocalDate.parse fails for actual Entry zoned strings, precise offsets preserved, legacy Paris/NewYorkDST23/25h, invalid/reversed/367day domain guard unchanged. Official H4 DataStore/Repository/domain/core class origins asserted without initialization.",
+  "not_executed": "No Compose function/UI/lifecycle/SDK/Room transaction/SQLite API/Android API. Original5SDK publication/work/owner tests remain written and unexecuted; pure result does not qualify those behaviors.",
+  "initial_red": "Six initial harness failures came from invalid15day HealthBrowseWindow fixture (actual API permits1/7/28). New test fixture corrected to real28day Entry window with samples in both halves; production/frozen tests unchanged, original failure log retained.",
+  "memory": "Compiler main, compiler tests, JUnit all-Xmx1g strictly sequential; all exited. No Gradle/Android.jar/Robolectric/handmade stub or SDK output mutation.",
+  "proof_location": "/tmp/v11-health-period-pure-validation-20261113"
+}

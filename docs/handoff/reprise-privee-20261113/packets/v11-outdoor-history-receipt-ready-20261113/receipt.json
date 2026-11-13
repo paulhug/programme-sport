@@ -1,0 +1,30 @@
+{
+  "cause": "RecordingPanel history used inspect(A).onSuccess(openMeasured(A)) with no receipt. Runtime lock protects the IO load but returns to Main after unlocking; a new outing or another inspection may replace A before the callback navigates. A same-ID old inspect can also pass legacy load same-ID allowance during pause/resume.",
+  "fix": "Additive Root-only inspectIfCurrent under existing IO mutex checks exact rendered view reference, existing ticket and inactive phase; returns exact published view receipt. Actual history UI captures rendered view/ticket, helper admits only latest request/live owner/same epoch/exact returned reference and metadata. P4 direct trace action requires current target; RoutePlanner callback retires with screen/draft. No rejected read can navigate A or clear B.",
+  "files": [
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingPanel.kt",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/RoutePlanner.kt",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorTraceConsultation.kt",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorTraceConsultationRaceTest.kt"
+  ],
+  "runtimeDependency": "Root must review/apply outdoor-inspect-current-root.patch before compilation. No Runtime source edited by this agent. Old inspect untouched. Nullable view is RAM receipt, no new durable permission/schema.",
+  "tests": {
+    "authored": 5,
+    "executed": false,
+    "reason": "SDK app-ui CI only; no local Android/Gradle/JVM.",
+    "cases": [
+      "actual Runtime IO completion held before caller return, new outing B starts, old A navigation refused without touching B",
+      "actual A/B inspection callbacks inverted, only latest B opens",
+      "disposed screen retires late source response",
+      "same-ID paused/resumed source refuses stale inspection without writes/session retirement",
+      "old rendered history gesture cannot replace a newer finished P4"
+    ]
+  },
+  "preserved": [
+    "GPS/STOP/P4 commands, journal/geometry and caches unchanged",
+    "H4 programme-output host, qualitative4, marker, lateframing and GPX intact",
+    "no Service/AppModel/Main or RecordingRuntime source mutation",
+    "legacy inspect API unchanged"
+  ],
+  "deviceEvidence": false
+}

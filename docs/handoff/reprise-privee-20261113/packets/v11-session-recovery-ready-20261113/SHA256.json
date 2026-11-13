@@ -1,0 +1,10 @@
+{
+  "engine-core/src/main/kotlin/com/programmesport/SessionTime.kt": "f02a4cc09c655ac16bb2abb2602257d804382bbfb1701329a90b89bf0031b229",
+  "engine-core/src/main/kotlin/com/programmesport/SessionRecovery.kt": "90409205fe8e77a59d38f93d7385f9a13cafdc6bc9105b5450a05bde4292947c",
+  "engine-core/src/test/kotlin/com/programmesport/SessionResumeRecoveryTest.kt": "d154c641398566a2137404dbf2f2f117cd7dd8c19d11dc4b598bf661fac5cdfd",
+  "engine-core/src/test/kotlin/com/programmesport/SessionRecoveryTest.kt": "db06276c64865ce8387463f9304d0a0d77c3bc0cb39a25cb28840fb379c55a4c",
+  "app-ui/src/main/kotlin/com/programmesport/adaptive/SessionRecoveryCard.kt": "10f4c5d0061f4050ae9f0d2dc1e9441a8472ddf20bc8ec5e4fec29dcba5fb376",
+  "app-ui/src/main/kotlin/com/programmesport/adaptive/Training2027.kt": "6adcfcdec4607e894fb64e684e47d65dcade2533993c6e902a86fd63ebd6fa50",
+  "app-ui/src/main/kotlin/com/programmesport/adaptive/Training2027Host.kt": "fb6cea560fe479cdcc99ee5c68fb78b012614ff9845a812d27e0301b470af606",
+  "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionRecoveryJourneyTest.kt": "90d9fa3878e185df2882865f67618f60f9de47065a655528d3aa79c1ae0427e3"
+}

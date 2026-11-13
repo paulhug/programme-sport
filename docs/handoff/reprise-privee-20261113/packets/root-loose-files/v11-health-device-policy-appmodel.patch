@@ -1,0 +1,11 @@
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt
+@@ -548,7 +548,7 @@
+                 val healthReadRevision: () -> Any = {
+                     if (generation == assistantGeneration && (!cloud || cloudPreferences.accessRevision() === healthPolicyRevision)) healthReadToken else Any()
+                 }
+-                val healthReadZone = { AmbitionPathFeedClock.presentationZone(this@AppModel.state.value.settings) }
++                val healthReadZone = { java.time.ZoneId.systemDefault() }
+                 val healthSettingsRevision = state.entries.firstOrNull { it.kind == "settings" && it.entity == "preferences" }?.id
+                 val healthReadAllowed: suspend () -> Boolean = {
+                     !forbidHealth && this@AppModel.state.value.settings.assistantHealthAccess &&

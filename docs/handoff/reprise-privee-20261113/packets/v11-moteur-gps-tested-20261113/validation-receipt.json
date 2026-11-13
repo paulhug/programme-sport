@@ -1,0 +1,20 @@
+{
+  "status": "PASS",
+  "junitTests": 11,
+  "junitFailures": 0,
+  "junitSeconds": 0.137,
+  "baseline": "/tmp/v11-moteur-validation-20261113-02",
+  "method": "Strict incremental compilation of changed engine source and its tests against exact 529-test baseline; both engine output paths declared friends",
+  "java": "/workspace/sport-toolchain/java21/bin/java",
+  "sourcesVerified": true,
+  "jvmBinaryOneArgumentOverloadsRetained": true,
+  "compiledMainModules": [
+    "engine-core"
+  ],
+  "compiledTestModules": [
+    "engine-core"
+  ],
+  "executedTestModules": [
+    "engine-core"
+  ]
+}

@@ -1,0 +1,6 @@
+f5335fcacf88def258227463902b8dfb1dc2447fd77f8819e71c20874688a605  app-ui/src/main/kotlin/com/programmesport/adaptive/Forms.kt
+fd59d4706d92cf69a5847611626bb5f314d9c742cd7629787f77c520aedc11cf  app-ui/src/main/kotlin/com/programmesport/adaptive/EquipmentFormDraft.kt
+a1461da8ec803158284564c8dddbeca51a87e8dab62d559f9d0feadea4f38604  app-ui/src/main/kotlin/com/programmesport/adaptive/JournalFormContinuity.kt
+978b3ddbf934811caa96e8899b049655b914ae788cdfe49ef01cee24715f0cf0  app-ui/src/test/kotlin/com/programmesport/adaptive/EquipmentConventionDraftJourneyTest.kt
+54a55ef7eea14fb5fd56c53d458d8161a215b6a5268976dffe3ea97c5e060ba0  app-ui/src/test/kotlin/com/programmesport/adaptive/EquipmentReferenceReceiptJourneyTest.kt
+d0f9f8ec3ac5d2a05941d200971aa8201c369abf398689215ef21610ada10b3e  app-ui/src/test/kotlin/com/programmesport/adaptive/EquipmentRangeJourneyTest.kt

@@ -1,0 +1,29 @@
+{
+  "cause": "Accepted running Steps without numeric pace were presented and spoken as easy effort, despite potentially harder qualitative source instruction. Actual instruction already appeared in current-step UI, but was absent in running previews/revision summaries/voice cues.",
+  "change": "Unknown numeric pace explicitly labelled; carry existing instructionFr through same segment prescription used by preview/review/voice. Current-step instruction preserved. No pace or exertion inferred.",
+  "files": [
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorProgramPaceController.kt",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorProgramPace2027.kt",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorQualitativePrescriptionTest.kt",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorQualitativePreviewJourneyTest.kt"
+  ],
+  "tests": {
+    "authored": 4,
+    "executed": false,
+    "reason": "app-ui tests CI only; no local SDK, compilation or Gradle.",
+    "cases": [
+      "real controller qualitative hard instruction with unknown numeric pace",
+      "real controller qualitative edit held for explicit revision confirmation",
+      "exact SessionReducer session -> actual recording owner/accepted fixes -> numeric-to-qualitative segment -> explicit STOP -> source-bound retained P4 reading; no Session actual credit",
+      "Compose actual programme preview source instruction, no invented easy pace, no recording or journal write"
+    ]
+  },
+  "preserved": [
+    "GPS filtering/frontiers, counters and all completion formulas unchanged",
+    "sourceSessionId and recordingId untouched",
+    "numeric pace formatting seconds/km unchanged",
+    "no durable session/action/association created",
+    "all camera/GPX/style/Runtime/Service/Main gels unchanged"
+  ],
+  "gpuEvidence": false
+}

@@ -1,0 +1,22 @@
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt
+@@ -2232,8 +2232,10 @@
+                             resumeLive = resumeLive, openRecap = { trainingRecapId = it }, onSessionSwitchAction = dispatchSessionSwitch) }
+                         6 -> Column(Modifier.fillMaxSize()) { SpaceTabs(Universe.HEALTH, listOf("digital" to "Corps", "health" to "Santé", "progress" to "Progrès"), bodyView) { key -> if (key == "progress") tab = 1 else bodyView = key }
+                         if (bodyView == "digital") Column(Modifier.fillMaxSize()) {
+-                            val bodyFacts = rememberBodyFactsWorld(state, vm.pack, selfHost.world?.anatomy)
++                            val bodyRead=rememberBodyFactsRead(state,vm.pack,selfHost.world?.anatomy)
++                            val bodyFacts=bodyRead.world
+                             val renderBody: @Composable (BodyAmbitionState) -> Unit = { ambitions ->
++                              CompositionLocalProvider(LocalBodyAnatomyPending provides bodyRead.anatomyPending) {
+                                 DigitalBody2027(bodyFacts, bodyRegion, { bodyRegion = it }, { a ->
+                                     // Ce qu'ouvre une région y ramène : la région est rouverte au retour.
+                                     if (bodyRegion != null) bodyRegionReturn = bodyRegion
+@@ -2246,6 +2248,7 @@
+                                     }) { id ->
+                                     bodyRegionReturn = bodyRegion; bodyRegion = null; selfHost.plans[id]?.let(showPlan)
+                                 }
++                              }
+                             }
+                             val taxonomy = bodyFacts?.anatomy?.taxonomy
+                             if (taxonomy != null) BodyAmbitionHost(vm.repo, vm.pack, taxonomy, state.entries, renderBody)

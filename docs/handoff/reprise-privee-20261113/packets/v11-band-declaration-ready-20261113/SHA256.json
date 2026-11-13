@@ -1,0 +1,10 @@
+{
+  "engine-core/src/main/kotlin/com/programmesport/SessionReducer.kt": "dd71c04bfb869ae8792714e06884a2e98e3d0d259a921be085e5945fcf83f56b",
+  "engine-core/src/test/kotlin/com/programmesport/BandResultCorrectionTest.kt": "ff3e041e94dff386b6694b57a7ed0ac2b1d3ac28374b31c18e4c21c2a2e1d2be",
+  "experience-2027/src/main/kotlin/com/programmesport/experience/training/SetDraft.kt": "0b3d008aea3760d1f710eddfd8b37cd890cb0e4816a77e282847fbf032cf0642",
+  "experience-2027/src/main/kotlin/com/programmesport/experience/training/SetCorrection.kt": "bae6369b849b76541b8088765d53bc6fb3832f73c3e92894b65426dce6ef404f",
+  "experience-2027/src/test/kotlin/com/programmesport/experience/training/BandSetDeclarationTest.kt": "492f8c833ac910431d19c30f3802d623767b83f8229b466f871f6cde97bf4c2c",
+  "app-ui/src/main/kotlin/com/programmesport/adaptive/Training2027.kt": "bb869c09f03ebbe0dc0258aaae7cb9c601225511089c4a428ed766071bc39058",
+  "app-ui/src/main/kotlin/com/programmesport/adaptive/TrainingPages2027.kt": "de565e3ccdf133fbeece928b3d1b3ecd89d1b13f85afa13967ee60cd035b93b7",
+  "app-ui/src/test/kotlin/com/programmesport/adaptive/BandSetDeclarationJourneyTest.kt": "989cae15c2a5a5ec53dd9576d971e475ea2e4793fa30652bd6b53be54acb38ab"
+}

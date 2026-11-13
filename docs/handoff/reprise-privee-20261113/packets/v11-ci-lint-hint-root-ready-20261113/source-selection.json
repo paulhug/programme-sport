@@ -1,0 +1,10 @@
+{
+  "tools/ci_lint_errors.py": {
+    "sha256": "597fc8e671a4f9ab17ef6845049bf57cfe2c644df08e85a895ea8e1f876d55f9",
+    "origin": "Root actual AGP Hint parser regression"
+  },
+  "tools/test_ci_lint_errors.py": {
+    "sha256": "1682dae2cd95d0e8cc8d9b1ccbcb42452000dff0959db8c9d0a412a22aaadf35",
+    "origin": "Root actual AGP Hint parser regression"
+  }
+}

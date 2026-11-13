@@ -1,0 +1,32 @@
+JUnit version 4.13.2
+.E.E.E.E.E.E
+Time: 0.048
+There were 6 failures:
+1) realH4EpisodeAnalysisIsExactlyTheSameAsTheTypedWindowOnNonemptyCanonicalEpisodes(com.programmesport.adaptive.HealthPeriodBoundsPureTest)
+java.lang.IllegalArgumentException: Failed requirement.
+	at com.programmesport.HealthBrowseWindow.range(HealthBrowseWindow.kt:9)
+	at com.programmesport.adaptive.HealthPeriodBoundsPureTest.<init>(HealthPeriodBoundsPureTest.kt:15)
+2) actualOfficialH4BytecodesAreSelectedWithoutInitializingAnyAndroidApi(com.programmesport.adaptive.HealthPeriodBoundsPureTest)
+java.lang.IllegalArgumentException: Failed requirement.
+	at com.programmesport.HealthBrowseWindow.range(HealthBrowseWindow.kt:9)
+	at com.programmesport.adaptive.HealthPeriodBoundsPureTest.<init>(HealthPeriodBoundsPureTest.kt:15)
+3) missingDataAndOriginalDomainWindowGuardsAreNotLoosened(com.programmesport.adaptive.HealthPeriodBoundsPureTest)
+java.lang.IllegalArgumentException: Failed requirement.
+	at com.programmesport.HealthBrowseWindow.range(HealthBrowseWindow.kt:9)
+	at com.programmesport.adaptive.HealthPeriodBoundsPureTest.<init>(HealthPeriodBoundsPureTest.kt:15)
+4) instantAndExplicitOffsetWindowsNeverShiftOrLoseMinutePrecision(com.programmesport.adaptive.HealthPeriodBoundsPureTest)
+java.lang.IllegalArgumentException: Failed requirement.
+	at com.programmesport.HealthBrowseWindow.range(HealthBrowseWindow.kt:9)
+	at com.programmesport.adaptive.HealthPeriodBoundsPureTest.<init>(HealthPeriodBoundsPureTest.kt:15)
+5) legacyCivilDatesKeepTheActual23And25HourDayInTheSelectedZone(com.programmesport.adaptive.HealthPeriodBoundsPureTest)
+java.lang.IllegalArgumentException: Failed requirement.
+	at com.programmesport.HealthBrowseWindow.range(HealthBrowseWindow.kt:9)
+	at com.programmesport.adaptive.HealthPeriodBoundsPureTest.<init>(HealthPeriodBoundsPureTest.kt:15)
+6) oldDateOnlyParserRejectsTheExactEntryStringsButProductionBoundsPreserveThem(com.programmesport.adaptive.HealthPeriodBoundsPureTest)
+java.lang.IllegalArgumentException: Failed requirement.
+	at com.programmesport.HealthBrowseWindow.range(HealthBrowseWindow.kt:9)
+	at com.programmesport.adaptive.HealthPeriodBoundsPureTest.<init>(HealthPeriodBoundsPureTest.kt:15)
+
+FAILURES!!!
+Tests run: 6,  Failures: 6
+

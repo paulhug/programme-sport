@@ -1,0 +1,19 @@
+Health manual admission / current diagnostic — READY
+
+6 exact source files; 4 production + 2 new test classes. No central patch.
+
+Product causes:
+- durable runnable() did not revalidate owner after suspended permission admission;
+- manual raw writes/pause lacked atomic durable-ticket fence at SQL boundary;
+- current run diagnostics disappeared when historical workspace/list refresh did not complete;
+- a one-year receipt remained unlabeled under a newly selected three-month/family form.
+
+Changes preserve existing same-choice adoption/resume, source/history permissions, whole-family/daily coverage, zero versus absent, quotas and frozen acquired fixtures. Transaction wrappers use existing updateSetting and existing SQL transaction gate; no format/schema/key change. Incompatible pending selections remain refused rather than abandoned.
+
+11 SDK tests WRITTEN ONLY, NOT COMPILED OR EXECUTED:
+HealthManualAdmissionLeaseTest (6): post-permission cancellation; same-run new owner; real purge/new choice; cancellation between SDK admission and SQL append; 365d x3 families with already granted history; 90d history denied keeps only known recent days and explicit partial.
+HealthCurrentDiagnosticJourneyTest (5): current daily fault without list + whitelist/no private payload + confirmed raw/incomplete totals; mismatched run refusal; canonical replaces stale; dedup; changed selection vs reorder.
+
+Verification: lexical imports OK (1672 files /1348 symbols), 6-file delimiter check OK. Neither is Kotlin compilation. No Git, Gradle, SDK, app/connector/data-local execution, device operation or paid network call.
+
+These source defects are reproduced by the written synthetic tests, not measured on S25. No assertion of physical device cause or remediation result.

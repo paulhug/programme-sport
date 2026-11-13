@@ -1,0 +1,101 @@
+internal class CloudAssistantPreferences @JvmOverloads constructor(context: Context, private val onAccessRevoked: () -> Unit = {},
+    private val commitWebRisk: (android.content.SharedPreferences.Editor) -> Boolean = { it.commit() }) {
+    private val prefs = context.getSharedPreferences("assistant-cloud", Context.MODE_PRIVATE)
+    /** Chaque changement d'accord se voit : les récits affichés en dépendent (révocation immédiate). */
+    private val processPolicy=synchronized(policyLock) {policies.getOrPut(prefs) {ProcessPolicy()}}
+    val changes = processPolicy.changes
+    private var policyRevision:Any
+        get()=processPolicy.revision
+        set(value) {processPolicy.revision=value}
+    /** Process-local epoch: revoke then reallow cannot revive a request holding old context. */
+    fun accessRevision(): Any = policyRevision
+    var enabled: Boolean
+        get() = prefs.getBoolean("enabled", false)
+        set(value) {
+            val revoked = enabled && !value
+            if (enabled != value) policyRevision = Any()
+            prefs.edit().putBoolean("enabled", value).apply()
+            if (revoked) onAccessRevoked()
+            changes.update {it+1}
+        }
+    val model: String get() = prefs.getString("model", MistralProtocol.DEFAULT_MODEL) ?: MistralProtocol.DEFAULT_MODEL
+    /** Consentement séparé : sans lui, l'accès Santé de l'Assistant est coupé quand il répond en ligne. */
+    var healthConsent: Boolean
+        get() = prefs.getBoolean("health", false)
+        set(value) {
+            val revoked = healthConsent && !value
+            if (healthConsent != value) policyRevision = Any()
+            prefs.edit().putBoolean("health", value).apply()
+            if (revoked) onAccessRevoked()
+            changes.update {it+1}
+        }
+    /** L'IA imposée par la personne (sélecteur de l'Assistant) : AUTO, MISTRAL, CLAUDE, PHONE ou ENGINE. */
+    var forced: String
+        get() = prefs.getString("forced", "AUTO") ?: "AUTO"
+        set(value) { prefs.edit().putString("forced", value).apply(); changes.update {it+1} }
+    /** Confirmed pre-send markers survive process loss without changing budget/journal schemas. */
+    fun webSearchAllowed(period: String, remainingMicros: Long): Boolean = synchronized(webRiskLock) {
+        // Only one current-month web response may be in flight or have unknown cost.
+        if (webAttempts().values.any { it.first == period }) return@synchronized false
+        val recorded = if (prefs.getString("web-overrun-period", null) == period)
+            prefs.getLong("web-overrun-reserve", 0L) else 0L
+        recorded == 0L || remainingMicros >= Math.multiplyExact(recorded, 2L)
+    }
+
+    private fun webAttempts(): Map<String, Pair<String, Long>> {
+        val recorded = prefs.all.filterKeys { it.startsWith(WEB_ATTEMPT_PREFIX) }.mapValues { (_, value) ->
+            val raw = value as? String ?: error("Marqueur web illisible.")
+            val period = raw.substringBefore(':')
+            val amount = raw.substringAfter(':').toLongOrNull() ?: error("Marqueur web illisible.")
+            require(amount >= 0)
+            period to amount
+        }
+        return recorded + unconfirmedWebAttempts[prefs].orEmpty()
+    }
+
+    fun beginWebAttempt(period: String, reservedMicros: Long, remainingBeforeThisReservation: () -> Long = { Long.MAX_VALUE }): String = synchronized(webRiskLock) {
+        require(reservedMicros >= 0)
+        check(webAttempts().values.none { it.first == period }) { "Une recherche web du mois attend encore son coût confirmé." }
+        // Recheck the confirmed-overrun threshold under the same admission lock.
+        check(webSearchAllowed(period, remainingBeforeThisReservation())) { "Réserve web renforcée non disponible." }
+        val token = WEB_ATTEMPT_PREFIX + java.util.UUID.randomUUID()
+        unconfirmedWebAttempts.getOrPut(prefs) { mutableMapOf() }[token] = period to reservedMicros
+        check(commitWebRisk(prefs.edit().putString(token, "$period:$reservedMicros"))) { "Armement web non confirmé." }
+        token
+    }
+
+    fun finishWebAttempt(token: String, chargedPeriod: String, exceeded: Boolean) = synchronized(webRiskLock) {
+        val attempt = requireNotNull(webAttempts()[token]) { "Marqueur web inconnu." }
+        val edit = prefs.edit().remove(token)
+        if (exceeded) {
+            val previous = if (prefs.getString("web-overrun-period", null) == chargedPeriod)
+                prefs.getLong("web-overrun-reserve", 0L) else 0L
+            edit.putString("web-overrun-period", chargedPeriod).putLong("web-overrun-reserve", maxOf(previous, attempt.second))
+        }
+        check(commitWebRisk(edit)) { "Garde web non confirmée." }
+        unconfirmedWebAttempts[prefs]?.remove(token)
+        changes.update {it+1}
+    }
+
+    private class ProcessPolicy {
+        @Volatile var revision:Any=Any()
+        val changes=kotlinx.coroutines.flow.MutableStateFlow(0)
+    }
+    private companion object {
+        val policyLock=Any()
+        val policies=java.util.WeakHashMap<android.content.SharedPreferences,ProcessPolicy>()
+        const val WEB_ATTEMPT_PREFIX = "web-attempt:"
+        val webRiskLock = Any()
+        // Non-secret fallback shared by recreated owners if a preference write is refused.
+        val unconfirmedWebAttempts = mutableMapOf<android.content.SharedPreferences, MutableMap<String, Pair<String, Long>>>()
+    }
+    /** Arrêt d'un seul fournisseur, sans retirer sa clé : l'autre et le téléphone prennent le relais. */
+    fun paused(provider: String): Boolean = prefs.getBoolean("paused-$provider", false)
+    fun setPaused(provider: String, value: Boolean) {
+        val revoked = !paused(provider) && value
+        if (paused(provider) != value) policyRevision = Any()
+        prefs.edit().putBoolean("paused-$provider", value).apply()
+        if (revoked) onAccessRevoked()
+        changes.update {it+1}
+    }
+}

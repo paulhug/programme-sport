@@ -1,0 +1,5 @@
+8f186a7e48575bdebdf64676aafcab6b264ab7f2ad2aca57f9cda2e89fae02a4  engine-core/src/main/kotlin/com/programmesport/SportPlanner.kt
+98acbdbc307686b55c23e3ed4c26788d1ca3b8efae360b581b2b73e10cb95c46  engine-core/src/main/kotlin/com/programmesport/WeekActions.kt
+cdfb82ba35cb7023bd1b0b33b5c322697dc072559c0f2e37b3dbf6956d978f42  engine-core/src/main/kotlin/com/programmesport/PlannedSessionFollowUp.kt
+0ec5bb0686589093be582de4cf92cedb11cb0b62f81eedb6039d531ac755a3b3  engine-core/src/main/kotlin/com/programmesport/PlannedSessionProvenance.kt
+1c68cb4373abe66e450223c6acd7e1d223a1ae07b482f1d8592814adef7f561a  engine-core/src/test/kotlin/com/programmesport/PlannedSessionProgrammeAttributionTest.kt

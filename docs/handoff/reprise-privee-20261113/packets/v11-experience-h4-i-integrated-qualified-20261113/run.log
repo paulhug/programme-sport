@@ -1,0 +1,9 @@
+Compiling complete real Experience Main, H4 + three exact I overlays (Xmx1g).
+Compiling exact H4 tests/fixtures + three I test sources (Xmx1g).
+Running 24 real JUnit classes (Xmx1g).
+JUnit version 4.13.2
+..............................................................................................................
+Time: 4.867
+
+OK (110 tests)
+

@@ -1,0 +1,17 @@
+[
+  {
+    "path": "engine-core/src/main/kotlin/com/programmesport/GoalProgress.kt",
+    "sha256": "8315d2042b651ded2d6cd64237f227848c24e12b5a59e5476bef05213d3a1db0",
+    "role": "exact unchanged source142 support; not owned publication delta"
+  },
+  {
+    "path": "engine-core/src/main/kotlin/com/programmesport/RunningGoals.kt",
+    "sha256": "835462a4fe0f89d8521936bb021e894c57699cbe88a89426d2ca19850d8f18fc",
+    "role": "exact unchanged source142 support; not owned publication delta"
+  },
+  {
+    "path": "engine-core/src/main/kotlin/com/programmesport/programme/ProgramProgress.kt",
+    "sha256": "b6d37ff0a86bf59819ea9a2492beb51b65afdccefb403ce20acd48f6e402bc90",
+    "role": "owned delta"
+  }
+]

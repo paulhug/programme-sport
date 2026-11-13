@@ -1,0 +1,3 @@
+89fa4009e1bdfcd578543ddb492b467f00edb5363e76b4226c39525fff6f5913  app-ui/src/main/kotlin/com/programmesport/adaptive/HealthCurrentImportDiagnostic.kt
+2ffff1eef43b274ecd91487117644b7b380acf9575cee0755acd822ff2c398d7  app-ui/src/main/kotlin/com/programmesport/adaptive/HealthConnectDataEntry.kt
+a2d808b0a6bba4deba4e94a668f3b5b49765b2cd4f9a38f86fd7f42790462adc  app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthCurrentFailureDiagnosticJourneyTest.kt

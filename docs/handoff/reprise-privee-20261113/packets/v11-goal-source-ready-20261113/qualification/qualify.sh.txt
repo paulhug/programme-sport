@@ -1,0 +1,18 @@
+#!/bin/bash
+set -euo pipefail
+B=/tmp/v11-goal-source-validation-20261113
+LIB=/tmp/v11-jvm-20261113-a/tools/local-jvm-harness/libs
+JVM=/workspace/sport-toolchain/java21/bin/java
+COMPILER="$LIB/kotlin-compiler-embeddable-2.4.20.jar:$LIB/kotlin-stdlib-2.4.20.jar:$LIB/kotlin-script-runtime-2.4.20.jar:$LIB/kotlin-reflect-2.4.20.jar:$LIB/annotations-26.0.2.jar:$LIB/kotlinx-coroutines-core-jvm-1.10.2.jar"
+CP=$(cat /tmp/v11-goal-achievement-tested-20261113/classpath.txt)
+SIDE=${1:?api-only or after}
+mkdir -p "$B/$SIDE/out/main" "$B/$SIDE/out/test"
+"$JVM" -Xmx1g -cp "$COMPILER" org.jetbrains.kotlin.cli.jvm.K2JVMCompiler -no-stdlib -jvm-target 17 -module-name engine-core -cp "$CP" -d "$B/$SIDE/out/main" "$B/$SIDE/engine-core/src/main/kotlin/com/programmesport/GoalProgress.kt" "$B/$SIDE/engine-core/src/main/kotlin/com/programmesport/RunningGoals.kt"
+CP="$B/$SIDE/out/main:$CP"
+mapfile -t TESTS < <(find "$B/tests" -name '*.kt' -print | sort)
+"$JVM" -Xmx1g -cp "$COMPILER" org.jetbrains.kotlin.cli.jvm.K2JVMCompiler -no-stdlib -jvm-target 17 -module-name engine-core -cp "$CP" -d "$B/$SIDE/out/test" "${TESTS[@]}"
+if [ "$SIDE" = api-only ]; then
+ "$JVM" -Xmx1g -cp "$B/$SIDE/out/test:$CP" org.junit.runner.JUnitCore com.programmesport.GoalFactSourceContinuityTest
+else
+ "$JVM" -Xmx1g -cp "$B/$SIDE/out/test:$CP" org.junit.runner.JUnitCore com.programmesport.GoalFactSourceContinuityTest com.programmesport.GoalProgressRevisionContinuityTest com.programmesport.GoalAchievementJourneyTest
+fi

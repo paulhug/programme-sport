@@ -1,0 +1,15 @@
+{
+  "status": "READY additive instrumentation; no device qualification",
+  "pythonTestsPassed": 9,
+  "androidTestsNewWritten": 3,
+  "androidTestsRun": 0,
+  "contract": "known-facts-atlas-region-phases-v2",
+  "phases": 7,
+  "fields": [
+    "phase",
+    "durationNs",
+    "sourceSha"
+  ],
+  "functionalSnapshot": "/tmp/v11-body-source-ready-20261113 (intact)",
+  "comparison": "Only same v2 synthetic decoded journal/warm public atlas Default-handoff path. Old direct warm 711/924 receipts rejected, no device timing or performance PASS claimed."
+}

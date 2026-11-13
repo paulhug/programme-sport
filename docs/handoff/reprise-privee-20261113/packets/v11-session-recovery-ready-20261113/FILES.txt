@@ -1,0 +1,8 @@
+engine-core/src/main/kotlin/com/programmesport/SessionTime.kt
+engine-core/src/main/kotlin/com/programmesport/SessionRecovery.kt
+engine-core/src/test/kotlin/com/programmesport/SessionResumeRecoveryTest.kt
+engine-core/src/test/kotlin/com/programmesport/SessionRecoveryTest.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/SessionRecoveryCard.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/Training2027.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/Training2027Host.kt
+app-ui/src/test/kotlin/com/programmesport/adaptive/SessionRecoveryJourneyTest.kt

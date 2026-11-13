@@ -1,0 +1,110 @@
+{
+  "engine-core/src/test/kotlin/com/programmesport/BenchmarkTest.kt": {
+    "sha256": "0fddf05d36eaa85b5f5a9afee5e49c07561ffd23504ee08a92e00495fcb3189b",
+    "origin": "/tmp/v11-ui-integration-20261113-b/full/engine-core/src/test/kotlin/com/programmesport/BenchmarkTest.kt"
+  },
+  "engine-core/src/test/kotlin/com/programmesport/SportJournalSnapshotTest.kt": {
+    "sha256": "4d7b04385ef8a8b10e26011a264e2f6646f214fa737eb08a25a663cfe96ecdf1",
+    "origin": "/tmp/v11-ui-integration-20261113-b/full/engine-core/src/test/kotlin/com/programmesport/SportJournalSnapshotTest.kt"
+  },
+  "engine-core/src/test/kotlin/com/programmesport/LiveSessionEditingTest.kt": {
+    "sha256": "b99c08476c9cc0795f2d3828b95243224c1d7f2b7e4cfdd3d2800c728857c8a6",
+    "origin": "/tmp/v11-ui-integration-20261113-b/full/engine-core/src/test/kotlin/com/programmesport/LiveSessionEditingTest.kt"
+  },
+  "engine-core/src/test/kotlin/com/programmesport/ContributionCoherenceTest.kt": {
+    "sha256": "849a49edd5dfaa106e40068ab73fd57ad896d500e7c3cd7f9f463d6adf5f8d9b",
+    "origin": "/tmp/v11-ui-integration-20261113-b/full/engine-core/src/test/kotlin/com/programmesport/ContributionCoherenceTest.kt"
+  },
+  "engine-core/src/test/kotlin/com/programmesport/EngineTest.kt": {
+    "sha256": "42ace42dddc5f369bd6ce60bd519df3e770b50382818aa23c6d20db297312da9",
+    "origin": "/tmp/v11-ui-integration-20261113-b/full/engine-core/src/test/kotlin/com/programmesport/EngineTest.kt"
+  },
+  "engine-core/src/test/kotlin/com/programmesport/CoachPlannerCoherenceTest.kt": {
+    "sha256": "cc8573a45cb502c4bd5c97fb1deccf502925d6b24a272341b215e0e988d0498a",
+    "origin": "/tmp/v11-composite-recovery-facts-tested-20261113/compiled-overlay-and-tests/engine-core/src/test/kotlin/com/programmesport/CoachPlannerCoherenceTest.kt"
+  },
+  "engine-core/src/test/kotlin/com/programmesport/SportPlannerTest.kt": {
+    "sha256": "99f8b22f69985ed503ff5f3dd1dcd7f43601363a657a8322eaaf84b338816c80",
+    "origin": "/tmp/v11-composite-recovery-facts-tested-20261113/compiled-overlay-and-tests/engine-core/src/test/kotlin/com/programmesport/SportPlannerTest.kt"
+  },
+  "engine-core/src/test/kotlin/com/programmesport/SportPlannerPreferredDaysEvidenceTest.kt": {
+    "sha256": "c40bf42cc74583404d90020253696f79345eb67d6029586382aeeb1e73bd19e2",
+    "origin": "/tmp/v11-composite-recovery-facts-tested-20261113/compiled-overlay-and-tests/engine-core/src/test/kotlin/com/programmesport/SportPlannerPreferredDaysEvidenceTest.kt"
+  },
+  "engine-core/src/test/kotlin/com/programmesport/SportPlannerPreferredDaysTest.kt": {
+    "sha256": "ea30fd9e4d3924230fdeb1b4dadee8aeabcc894daa96b9289570cb29d9db3efe",
+    "origin": "/tmp/v11-composite-recovery-facts-tested-20261113/compiled-overlay-and-tests/engine-core/src/test/kotlin/com/programmesport/SportPlannerPreferredDaysTest.kt"
+  },
+  "engine-core/src/test/kotlin/com/programmesport/ProgramAdaptationJourneyTest.kt": {
+    "sha256": "88282eb2998f25008ac247df96d7c1134e57bde67dfabe08b6fa6a89fb9ff8d3",
+    "origin": "/tmp/v11-composite-recovery-facts-tested-20261113/compiled-overlay-and-tests/engine-core/src/test/kotlin/com/programmesport/ProgramAdaptationJourneyTest.kt"
+  },
+  "engine-core/src/test/kotlin/com/programmesport/CalibrationPlanningTest.kt": {
+    "sha256": "abc77eb2e936a3233809747947701209a5c150adcc0eac05722171d3bc6de6af",
+    "origin": "/tmp/v11-composite-recovery-facts-tested-20261113/compiled-overlay-and-tests/engine-core/src/test/kotlin/com/programmesport/CalibrationPlanningTest.kt"
+  },
+  "engine-core/src/test/kotlin/com/programmesport/PerformanceReviewTest.kt": {
+    "sha256": "3de77d5bb5a1f320e3763f35b8da85a624f7c85cfebaac148a47e476940032a3",
+    "origin": "/tmp/v11-composite-recovery-facts-tested-20261113/compiled-overlay-and-tests/engine-core/src/test/kotlin/com/programmesport/PerformanceReviewTest.kt"
+  },
+  "engine-core/src/test/kotlin/com/programmesport/ExerciseProgressTest.kt": {
+    "sha256": "81f8e6b4ef0b4d7a48af0bf5c3a9980d4f26b2873ae175823e60279f4e2416b5",
+    "origin": "/tmp/v11-composite-recovery-facts-tested-20261113/compiled-overlay-and-tests/engine-core/src/test/kotlin/com/programmesport/ExerciseProgressTest.kt"
+  },
+  "engine-core/src/test/kotlin/com/programmesport/PrescriptionPlanningTest.kt": {
+    "sha256": "73f7bbb920fc05033020fc01aa75381c45e3833696c00f5da8ce4b36e8d97567",
+    "origin": "/tmp/v11-composite-recovery-facts-tested-20261113/compiled-overlay-and-tests/engine-core/src/test/kotlin/com/programmesport/PrescriptionPlanningTest.kt"
+  },
+  "engine-core/src/test/kotlin/com/programmesport/CoachRecoveryPartialJourneyTest.kt": {
+    "sha256": "b945db18b8abaf731b018950af740c73c5ae6e8611371b73f11984d38bddedeb",
+    "origin": "/tmp/v11-composite-recovery-facts-tested-20261113/compiled-overlay-and-tests/engine-core/src/test/kotlin/com/programmesport/CoachRecoveryPartialJourneyTest.kt"
+  },
+  "engine-core/src/test/kotlin/com/programmesport/CoachCycle029Test.kt": {
+    "sha256": "5bcfc3b275ee472de6f3d53bb20f6bd07df5fc0068e8d8422c8921a5a39fb9e8",
+    "origin": "/tmp/v11-composite-recovery-facts-tested-20261113/compiled-overlay-and-tests/engine-core/src/test/kotlin/com/programmesport/CoachCycle029Test.kt"
+  },
+  "engine-core/src/test/kotlin/com/programmesport/ActiveConsumersTest.kt": {
+    "sha256": "d72a216946120ca271c5081fdffc4cf29cb4adaaaa1a02a1b88570b1bf1c800b",
+    "origin": "/tmp/v11-composite-recovery-facts-tested-20261113/compiled-overlay-and-tests/engine-core/src/test/kotlin/com/programmesport/ActiveConsumersTest.kt"
+  },
+  "engine-core/src/test/kotlin/com/programmesport/CompositeRecoveryFactsJourneyTest.kt": {
+    "sha256": "6cb922eaf2db06627627868d189debe3a7a2d5b9700e0ad751aa0b6f82db94a7",
+    "origin": "/tmp/v11-composite-recovery-facts-tested-20261113/compiled-overlay-and-tests/engine-core/src/test/kotlin/com/programmesport/CompositeRecoveryFactsJourneyTest.kt"
+  },
+  "engine-core/src/test/kotlin/com/programmesport/chemin/c5/CompositeEquipmentReferenceJourneyTest.kt": {
+    "sha256": "d66b5167eac14d571943323268f27d6fd9d164f58e7e551b7da6cae89ef64a80",
+    "origin": "/tmp/v11-composite-equipment-reference-tested-20261113/engine-core/src/test/kotlin/com/programmesport/chemin/c5/CompositeEquipmentReferenceJourneyTest.kt"
+  },
+  "engine-core/src/test/kotlin/com/programmesport/chemin/c5/V11GeneralMethodsTest.kt": {
+    "sha256": "df3db2692e0a82fa02f80e9ba31690dcea2edbc7501bc95f4f56bd91015edb18",
+    "origin": "/tmp/v11-composite-recovery-facts-tested-20261113/compiled-overlay-and-tests/engine-core/src/test/kotlin/com/programmesport/chemin/c5/V11GeneralMethodsTest.kt"
+  },
+  "engine-core/src/test/kotlin/com/programmesport/chemin/c5/CompositeGripJourneyTest.kt": {
+    "sha256": "4e1f762db9994b7b582706c097751422b50268f1526117d4230a5c8287ea954c",
+    "origin": "/tmp/v11-composite-recovery-facts-tested-20261113/compiled-overlay-and-tests/engine-core/src/test/kotlin/com/programmesport/chemin/c5/CompositeGripJourneyTest.kt"
+  },
+  "engine-core/src/test/kotlin/com/programmesport/chemin/c5/CompositeProgramJourneyTest.kt": {
+    "sha256": "13008405ae2927ba2e6fce3873c043f4aa4855372f9b0f60f2eb97a87ba6d156",
+    "origin": "/tmp/v11-composite-recovery-facts-tested-20261113/compiled-overlay-and-tests/engine-core/src/test/kotlin/com/programmesport/chemin/c5/CompositeProgramJourneyTest.kt"
+  },
+  "engine-core/src/test/kotlin/com/programmesport/chemin/c5/CompositeDoseContinuityTest.kt": {
+    "sha256": "00cbbf8c0d6859b81151a196264b26d206b0e5f0d1f6601f03b342ac9d78409b",
+    "origin": "/tmp/v11-composite-recovery-facts-tested-20261113/compiled-overlay-and-tests/engine-core/src/test/kotlin/com/programmesport/chemin/c5/CompositeDoseContinuityTest.kt"
+  },
+  "engine-core/src/test/kotlin/com/programmesport/chemin/c5/CompositeTemporalRealizationJourneyTest.kt": {
+    "sha256": "862dda6302047be5beb0229042394c1a9eb75759587b83171bfe1c7f8c14b5db",
+    "origin": "owned temporal delta"
+  },
+  "engine-core/src/main/kotlin/com/programmesport/Engine.kt": {
+    "sha256": "9166f02ce2225734b429bc336fb13552aa4295ddeff58d7ca8d79e19c7ef253e",
+    "origin": "owned temporal delta"
+  },
+  "engine-core/src/main/kotlin/com/programmesport/CoachRecovery.kt": {
+    "sha256": "9d8b0745a00479e3399f214952e2565f9657acfa0cb05833f93117d061d46031",
+    "origin": "owned temporal delta"
+  },
+  "engine-core/src/main/kotlin/com/programmesport/chemin/c5/V11GeneralMethods.kt": {
+    "sha256": "64293d5d9ecd21d94926afc87131fe52cc9bd57e87ff4b72e5523348edd34881",
+    "origin": "/tmp/v11-composite-equipment-reference-tested-20261113/engine-core/src/main/kotlin/com/programmesport/chemin/c5/V11GeneralMethods.kt"
+  }
+}

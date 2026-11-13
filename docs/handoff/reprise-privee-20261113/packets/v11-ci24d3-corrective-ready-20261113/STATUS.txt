@@ -1,0 +1,3 @@
+Exact24d3 corrective source freeze:8fixtures +2runBlocking<Unit> same HealthImport file +isolated LiveSheet reactive fix.
+Official local Debug compile PASS; testcompile and Lint pending. No SDK/APK/device success claimed.
+Do not stage or publish until local compile/Lint and causal SDK results received. Second Lint error still awaiting full report.

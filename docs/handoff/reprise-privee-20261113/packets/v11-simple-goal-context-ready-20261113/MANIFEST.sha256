@@ -1,0 +1,5 @@
+d08b2fa4a8a5656372ebf51f6181ed88e1d6a5e767e6bd15378fab145f7f42fa  app-ui/src/main/kotlin/com/programmesport/adaptive/Forms.kt
+201503a291e1749f60343c80e16eb84889145e7d83b678af588be797cc98057f  app-ui/src/main/kotlin/com/programmesport/adaptive/GoalEditorContinuity.kt
+36054f8fa2c713341f0e07ea5160e9b32c5c7bf3a52c2bac789f51b23819c783  app-ui/src/main/kotlin/com/programmesport/adaptive/GoalEditorSubmission.kt
+5475e1ddf1ee51e619b7b75321b5236f8ff2a72a7c80259c7876ae93f261c596  app-ui/src/test/kotlin/com/programmesport/adaptive/GoalUnitDirectionReturnJourneyTest.kt
+ac157e2ade0bbd55f6b29995bbb9f9d6a34af96fa174769debe1dca344883a05  app-ui/src/test/kotlin/com/programmesport/adaptive/GoalEditorGestureSourceJourneyTest.kt

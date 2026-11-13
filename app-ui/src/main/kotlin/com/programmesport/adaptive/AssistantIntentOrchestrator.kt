@@ -21,7 +21,7 @@ internal sealed interface AssistantExecutableIntent {
     data class LiveBudget(val sessionId: String, val sessionBinding: String, val minutes: Int, val basis: LiveBudgetBasis) : AssistantExecutableIntent
     data class LiveAdaptation(val sessionId: String, val signal: LiveAdaptationSignal,
         val sessionBinding: String) : AssistantExecutableIntent
-    data class LiveReplacement(val sessionId: String, val targetStepId: String, val exerciseId: String) : AssistantExecutableIntent
+    data class LiveReplacement(val sessionId: String, val targetStepId: String, val exerciseId: String, val sourceBinding: String) : AssistantExecutableIntent
     data class ShortSession(val planId: String, val planBinding: String, val minutes: Int,
         val sourceSessionId: String? = null) : AssistantExecutableIntent
     data class GoalTarget(val expected: Goal, val target: Double) : AssistantExecutableIntent
@@ -86,12 +86,10 @@ internal object AssistantIntentOrchestrator {
         if (AssistantHealthRequests.safetyQuestion(text)) return null
         creation(text, world, selected)?.let { return it }
         if (includeSequence) AssistantActionSequences.resolve(text, world, selected)?.let { return it }
+        if (AssistantRequestModes.kind(text) != AssistantRequestModes.Kind.INSTRUCTION) return null
         AssistantProgramRequests.resolve(text, world, selected)?.let { return it }
         AssistantOutdoorRequests.resolve(text)?.let { return it }
         AssistantLiveBudget.resolve(text, world, selected)?.let { return it }
-        // Safety and negated commands keep their normal conversational/triage pipeline.
-        if (AssistantHealthRequests.safetyQuestion(text) || word(clean, "pas|jamais") ||
-            Regex("\\b(?:ne|n)\\b.*\\b(?:pas|plus|jamais)\\b|\\b(?:sans|evite)\\b.*\\b(?:modifier|enregistrer|deplacer|sauvegarder)\\b").containsMatchIn(clean)) return null
         val opening = word(clean, "ouvre|ouvrir|affiche|afficher|montre|accede")
         val preparing = word(clean, "prepare|preparer|adopte|adopter|planifie|planifier|organise")
         if (opening && selected?.id != null && selected.kind in setOf("session", "activity", "route", "test")) {
@@ -103,7 +101,14 @@ internal object AssistantIntentOrchestrator {
             }
             if (namedKind) return capability(CapabilityRequest.Navigate(selected.kind, selected.id), world, text, "Ouvrir cet élément")
         }
-        AssistantLiveReplacement.resolve(text, world)?.let { return it }
+        if (word(clean,"retire|retirer|enleve|enlever") && word(clean,"exercice|mouvement|etape")) {
+            val scoped=AssistantSessionScope.live(text,world,selected)
+            val session=scoped.session ?: return AssistantIntentResolution(null,requireNotNull(scoped.unavailable))
+            return AssistantIntentResolution(AssistantExecutableIntent.Destination(AssistantNavigation("session",session.id)),
+                "Ouvre les outils de cette séance, choisis l’étape exacte à retirer et vérifie la modification. Cette demande ne retire aucune étape et conserve tout le réalisé.",
+                label="Ouvrir les outils de la séance")
+        }
+        AssistantLiveReplacement.resolve(text, world, selected)?.let { return it }
         AssistantNextSession.resolve(text, world, selected)?.let { return it }
         AssistantShortSession.resolve(text, world, selected)?.let { return it }
         AssistantDurableRequests.resolve(text, world, selected)?.let { return it }
@@ -143,16 +148,8 @@ internal object AssistantIntentOrchestrator {
         val goalCommand = opening || word(clean, "pause|suspends|suspendre|termine|terminer|prolonge|prolonger|decale|decaler|reporte|reporter")
         val goalNamed = word(clean, "ambition|objectif|programme") || selected?.kind == "goal"
         if (!goalCommand || !goalNamed || word(clean, "seance|activite")) return null
-        val namedText = clean.replace(Regex("[^a-z0-9]+"), " ").trim()
-        val named = world.goals.filter { goal ->
-            val name = flat(goal.name).replace(Regex("[^a-z0-9]+"), " ").trim()
-            name.length >= 3 && (" $namedText ").contains(" $name ")
-        }
-        val attached = selected?.takeIf { it.kind == "goal" }?.id?.let { id -> world.goals.singleOrNull { it.id == id } }
-        val candidates = (named + listOfNotNull(attached)).distinctBy { it.id }
-        if (candidates.size != 1) return AssistantIntentResolution(null,
-            "Choisis l’ambition avec « + Contexte » ou donne son nom exact pour que je prépare la bonne modification. Rien n’est modifié.")
-        val goal = candidates.single()
+        val goal = AssistantDurableRequests.goal(text, world, selected) ?: return AssistantIntentResolution(null,
+            "Choisis l’ambition exacte avec « + Contexte ». Si des noms sont identiques ou proches, reprends « cet objectif » depuis sa fiche ; aucun autre objet n’est choisi.")
         val request = when {
             word(clean, "pause|suspends|suspendre") -> CapabilityRequest.PauseGoal(goal.id)
             word(clean, "termine|terminer") -> CapabilityRequest.CompleteGoal(goal.id)

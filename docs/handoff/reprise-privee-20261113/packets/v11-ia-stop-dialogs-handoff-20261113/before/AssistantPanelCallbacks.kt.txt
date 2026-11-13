@@ -1,0 +1,8 @@
+package com.programmesport.adaptive
+// Validation-only delivery of previous unowned panel callbacks (panel=null), with existing allowed gate.
+internal class AssistantPanelCallbacks<T:Any>(private val expected:T,private val current:()->T?,private val allowed:()->Boolean={true}) {
+ fun isCurrent():Boolean=allowed()
+ fun run(action:()->Unit):Boolean {if(!allowed())return false;action();return true}
+ fun action(block:()->Unit):()->Unit={run(block)}
+}
+internal class AssistantPanelItem<T:Any>(val value:T)

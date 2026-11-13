@@ -1,0 +1,59 @@
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt
+@@ -2451,7 +2451,8 @@
+                 dismiss={modal=null;leaveSearchIfClear()})
+         }
+         "activity" ->
+-            ActivityForm(activity, state.activities, courseOptions = vm::activityCourseChoices, remove=activity?.let {a->{vm.deleteWorkout(a.id) {modal=null;leaveSearchIfClear()}}}, openTrace={id ->
++            ActivityFormWithReceipt(activity, activity?.let { opened -> state.activities.singleOrNull { it.id == opened.id } }, state.activities,
++                courseOptions = vm::activityCourseChoices, remove=activity?.let {a->{vm.deleteWorkout(a.id) {modal=null;leaveSearchIfClear()}}}, openTrace={id ->
+                 vm.run {
+                     openedOutingId=null
+                     requireOutdoorTracePresent((vm.getApplication<android.app.Application>() as SportApplication).outdoorRecording,id)
+@@ -2464,12 +2465,13 @@
+                         tab = 3
+                     }
+                 }
+-            }, dismiss={ modal = null; leaveSearchIfClear() }) { a ->
+-                vm.saveActivity(a) { modal = null; leaveSearchIfClear() }
++            }, dismiss={ modal = null; leaveSearchIfClear() }) { expected, value, failed, accepted ->
++                vm.saveActivity(expected, value, onError = failed, onSaved = accepted)
+             }
+         "observation" ->
+-            ObservationForm(observation, state.observations, { modal = null }) { o ->
+-                vm.save("observation", o.id, Codec.json.encodeToString(o), o.at) { modal = null }
++            ObservationFormWithReceipt(observation, observation?.let { opened -> state.observations.singleOrNull { it.id == opened.id } },
++                state.observations, { modal = null }) { expected, value, failed, accepted ->
++                vm.saveObservation(expected, value, onError = failed, onSaved = accepted)
+             }
+         "exercise-goal" -> GoalEditorWithReceipt(null, null, "main-exercise-goal", { modal = null }, state.goalPrograms,
+             save = { expected, parent, value, failure, accepted ->
+@@ -2491,9 +2493,10 @@
+                 } else vm.saveGoal(expected, g, expectedProgram = parent, onError = failure, onSaved = accepted)
+             }
+         "pain" ->
+-            PainForm(pain, { modal = null; painSpotId = null; painZonePrefill = null },
+-                initialSpot = listOf("front", "back").flatMap(BodyLocation::spots).find { it.id == painSpotId }, initialZone = painZonePrefill) { p ->
+-                vm.save("pain", p.id, Codec.json.encodeToString(p), p.at) { modal = null; painSpotId = null; painZonePrefill = null }
++            PainFormWithReceipt(pain, pain?.let { opened -> state.pain.singleOrNull { it.id == opened.id } },
++                { modal = null; painSpotId = null; painZonePrefill = null },
++                initialSpot = listOf("front", "back").flatMap(BodyLocation::spots).find { it.id == painSpotId }, initialZone = painZonePrefill) { expected, value, failed, accepted ->
++                vm.savePain(expected, value, onError = failed, onSaved = accepted)
+             }
+         "progress-goal-actions" -> {
+             val current = state.goals.firstOrNull { it.id == managingProgressGoal }
+@@ -2540,10 +2543,10 @@
+                     equipmentFromCalibration = false
+                     leaveSearchIfClear()
+                 }
+-                EquipmentForm(e, returnFromEquipment) { v ->
+-                    vm.save("equipment", v.id, Codec.json.encodeToString(v)) {
+-                        returnFromEquipment()
+-                    }
++                EquipmentFormWithReceipt(e,
++                    canonicalSource = e.takeIf { state.equipment.any { stored -> stored.id == e.id } },
++                    current = state.equipment.singleOrNull { it.id == e.id }, dismiss = returnFromEquipment) { expected, value, failed, accepted ->
++                    vm.saveEquipment(expected, value, onError = failed, onSaved = accepted)
+                 }
+             }
+         "settings" ->

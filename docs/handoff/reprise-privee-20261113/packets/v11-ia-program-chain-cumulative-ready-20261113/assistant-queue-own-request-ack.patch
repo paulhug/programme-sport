@@ -1,0 +1,40 @@
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt
+@@ -518,6 +518,10 @@
+     internal val assistantFailed = MutableStateFlow<String?>(null)
+     internal val assistantFailedContext = MutableStateFlow<AssistantContextSelection?>(null)
+     internal val assistantTurns = MutableStateFlow(0)
++    /** RAM acknowledgement of the exact request's committed canonical turn, never guessed from its words. */
++    internal var assistantRequestIdentity by androidx.compose.runtime.mutableStateOf<Any?>(null)
++        private set
++    internal val assistantCommittedTurn = MutableStateFlow<Pair<Any, String>?>(null)
+     /** L'action qu'un « oui » vient d'accepter, et le tour qui la portait : l'écran l'exécute. */
+     internal val assistantAccepted = MutableStateFlow<Pair<AssistantAction, AssistantTurn>?>(null)
+     internal val assistantDestination = MutableStateFlow<AssistantNavigation?>(null)
+@@ -535,6 +539,9 @@
+ 
+     internal fun sendToAssistant(prompt: String, state: Snapshot, conversation: String, selectedContext:AssistantContextSelection?=null): Boolean {
+         if (prompt.isBlank() || conversation != assistantConversation.value || assistantPending.value != null) return false
++        val requestIdentity = Any()
++        assistantRequestIdentity = requestIdentity
++        assistantCommittedTurn.value = null
+         if (AssistantProposalCorrections.candidate(prompt)) dismissActionDraft()
+         assistantFailed.value = null
+         assistantFailedContext.value = null
+@@ -624,6 +631,7 @@
+                     if (generation == assistantGeneration) assistantStreamed.update { it + chunk }
+                 }
+                 if (!result.discarded && generation == assistantGeneration && conversation == assistantConversation.value) {
++                    assistantCommittedTurn.value = requestIdentity to result.turn.id
+                     assistantDestination.value = result.plan.navigation
+                     assistantCapabilityResult.value = result.plan.capability
+                 }
+@@ -691,6 +699,8 @@
+         assistantJob?.cancel()
+         assistantJob = null
+         assistantStopAction = {}
++        assistantRequestIdentity = null
++        assistantCommittedTurn.value = null
+         nanoAssistant.stop()
+         localAssistant.stop()
+         cloudAssistant.cancel(); synchronized(claudeBackends) { claudeBackends.values.forEach { it.cancel() } }

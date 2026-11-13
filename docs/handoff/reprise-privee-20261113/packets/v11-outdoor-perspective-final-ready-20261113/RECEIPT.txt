@@ -1,0 +1,1 @@
+M4 perspective cumulative source capture. 8 files (4 production, 4 tests). 9 new regression methods: 4 model, 1 source style, 4 SDK/Compose. Existing assertions preserved. No Gradle, local Android/SDK, CI or GPU execution. No rendered-building claim. No new sources, permission or data format. Service/Runtime unchanged against ServiceFINAL.

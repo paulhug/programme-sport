@@ -1,0 +1,277 @@
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/RoutePlanner.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/RoutePlanner.kt
+@@ -501,7 +501,7 @@
+         if (advancedSection == null) calculateRevision++
+     }
+     fun useSearchedPlace(place:PlaceResult,arrival:Boolean=false,manual:Boolean=false) {
+-        if(!mapState.admits(place))return
++        if(!screenOwner.get() || vm.routePlannerPrivateDraft.current!==privateDraft || !mapState.admits(place))return
+         mapState.clear()
+         fieldPendingPlace=place
+         searchingVenue=false
+@@ -523,6 +523,7 @@
+     fun closePlaceSearch() {
+         searchOpen=false;fieldSearchTarget=null;fieldPendingPlace=null
+         suggestions=false;placeLookup=false;controller.dismissPlaces(renderedOperation)
++        focusManager.clearFocus();keyboard?.hide()
+     }
+     LaunchedEffect(mapState.pendingCenter,cameraRead.value,mapControls.centerOwner) {
+         if(cameraRead.value!=null)mapState.deliver(mapControls)
+@@ -1725,7 +1726,8 @@
+                     { OutdoorSearchPlaceNotice2027(place.label,
+                         onRouteTo={useSearchedPlace(place,arrival=true)},
+                         onStartFrom={useSearchedPlace(place)},
+-                        onDismiss={searchPlaceNoticeVisible=false}) }
++                        onDismiss={if(screenOwner.get() && vm.routePlannerPrivateDraft.current===privateDraft)mapState.dismiss(place)},
++                        sourceIdentity=PlaceSearchSelection.key(place)) }
+                 },
+                 panel=if(plannerOpen) OutdoorPanel2027(outdoorSheet, {outdoorSheet=it},
+                     header={
+@@ -1766,10 +1768,27 @@
+             )
+             if(searchOpen) {
+                 val searchPlaces=PlaceSearchPresentation.results(state.places, recentPlaces, query)
+-                OutdoorSearchOverlay2027(query, {query=it;pendingIndex=-1;fieldPendingPlace=null;controller.dismissPlaces()},
++                val displayedQuery=query
++                val displayedTarget=fieldSearchTarget
++                val displayedStop=searchingStop
++                val displayedEdit=editingStopId
++                val displayedVenue=searchingVenue
++                val displayedAround=searchAround
++                val searchOwner=remember(privateDraft,displayedQuery,displayedTarget,displayedStop,displayedEdit,
++                    displayedVenue,displayedAround,renderedOperation) {java.util.concurrent.atomic.AtomicBoolean(true)}
++                DisposableEffect(searchOwner) {onDispose {searchOwner.set(false)}}
++                fun currentSearch()=searchOwner.get() && screenOwner.get() &&
++                    vm.routePlannerPrivateDraft.current===privateDraft && searchOpen && query==displayedQuery &&
++                    fieldSearchTarget==displayedTarget && searchingStop==displayedStop && editingStopId==displayedEdit &&
++                    searchingVenue==displayedVenue && searchAround==displayedAround && controller.isCurrent(renderedOperation)
++                OutdoorSearchOverlay2027(query, {if(currentSearch()) {
++                    query=it;pendingIndex=-1;fieldPendingPlace=null;controller.dismissPlaces(renderedOperation)
++                }},
+                     searchPlaces.map { p -> PlaceResult2027(PlaceSearchSelection.key(p),PlaceSearchPresentation.name(p),PlaceSearchPresentation.detail(p,searchPlaces),null,PlaceSearchPresentation.icon(p)) },
+-                    onPick={hit -> PlaceSearchSelection.resolve(hit.id, searchPlaces)?.let {place ->
+-                        controller.dismissPlaces()
++                    onPick={hit -> if(currentSearch())PlaceSearchSelection.resolveCurrent(hit.id,searchPlaces,
++                        PlaceSearchPresentation.results(controller.state.value.places,PlaceSearchPresentation.readRecent(recentPlacesJson),query))?.let {place ->
++                        searchOwner.set(false)
++                        controller.dismissPlaces(renderedOperation)
+                         rememberPlace(place)
+                         focusManager.clearFocus(); keyboard?.hide()
+                         // V1.1 lot 6 : le zoom suit le type de lieu.
+@@ -1785,7 +1804,7 @@
+                         pendingIndex=-1;searchOpen=false;plannerOpen=false;placeLookup=false;suggestions=false
+                         }
+                     } },
+-                    onClose=::closePlaceSearch,
++                    onClose={if(currentSearch()) {searchOwner.set(false);closePlaceSearch()}},
+                     statusFr=if(state.loading) "Recherche…" else state.error,
+                 )
+             }
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/PlaceSearchPresentation.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/PlaceSearchPresentation.kt
+@@ -64,11 +64,14 @@
+     fun results(received: List<PlaceResult>, recent: List<PlaceResult> = emptyList(), query: String = ""): List<PlaceResult> {
+         val matchingRecent = recent.filter { query.isBlank() || normalized(it.label).contains(normalized(query)) }
+         val unique = mutableListOf<PlaceResult>()
+-        (matchingRecent + received).forEach { place ->
++        // Recency changes rank, never replaces freshly received coordinates/precision.
++        // Group the provider response first, then fill only missing groups from history.
++        received.forEach { place ->
+             val index = unique.indexOfFirst { samePlace(it, place) }
+             if (index < 0) unique += place
+-            else if (matchingRecent.none { samePlace(it, unique[index]) } && detail(place).length > detail(unique[index]).length) unique[index] = place
++            else if (detail(place).length > detail(unique[index]).length) unique[index] = place
+         }
++        matchingRecent.forEach { place -> if(unique.none {samePlace(it,place)})unique+=place }
+         return unique.sortedWith(compareBy<PlaceResult> { p -> matchingRecent.indexOfFirst { samePlace(it, p) }.takeIf { it >= 0 } ?: Int.MAX_VALUE }
+             .thenBy { if (town(it)) 0 else if (street(it)) 2 else 1 }).take(5)
+     }
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/PlaceSearchSelection.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/PlaceSearchSelection.kt
+@@ -12,6 +12,10 @@
+         return MessageDigest.getInstance("SHA-256").digest(canonical.toByteArray(Charsets.UTF_8))
+             .joinToString("") { "%02x".format(it.toInt() and 255) }
+     }
++    /** Both the rendered identity and its exact latest source must still exist at the gesture. */
++    fun resolveCurrent(identity:String,rendered:List<PlaceResult>,current:List<PlaceResult>):PlaceResult? =
++        resolve(identity,rendered)?.takeIf {expected -> resolve(identity,current)==expected}
++
+     /** A row removed by a later response cannot pick the replacement now occupying its former index. */
+     fun resolve(identity: String, displayed: List<PlaceResult>): PlaceResult? =
+         displayed.firstOrNull { key(it) == identity }
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/RoutePlannerMapState.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/RoutePlannerMapState.kt
+@@ -51,6 +51,7 @@
+         return true
+     }
+     fun reopen(expected:PlaceResult) {if(place.value==expected)noticeVisible.value=true}
++    fun dismiss(expected:PlaceResult) {if(place.value==expected)noticeVisible.value=false}
+     fun admits(expected:PlaceResult)=noticeVisible.value && place.value==expected
+     fun interact() {noticeVisible.value=false;requestedTilt=null;cancelCenter()}
+     fun cancelCenter() {pendingCenter=null;deliveredOwner=null}
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorSearchPlaceNotice2027.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorSearchPlaceNotice2027.kt
+@@ -36,11 +36,12 @@
+     onRouteTo: () -> Unit,
+     onStartFrom: () -> Unit,
+     onDismiss: () -> Unit,
++    sourceIdentity: String = placeLabelFr,
+ ) {
+     val dismiss by rememberUpdatedState(onDismiss)
+     val dismissDistance = with(LocalDensity.current) { 48.dp.toPx() }
+     Card(Modifier.fillMaxWidth().testTag("outdoor-search-place")
+-        .pointerInput(placeLabelFr, dismissDistance) {
++        .pointerInput(sourceIdentity, dismissDistance) {
+             awaitEachGesture {
+                 // Buttons retain their taps; only a clear directional drag
+                 // consumes movement and closes the notice.
+--- a/app-ui/src/test/kotlin/com/programmesport/adaptive/PlaceSearchSelectionTest.kt
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/PlaceSearchSelectionTest.kt
+@@ -22,8 +22,25 @@
+         assertTrue(PlaceSearchPresentation.samePlace(first, neighbour))
+         assertNotEquals(PlaceSearchSelection.key(first), PlaceSearchSelection.key(neighbour))
+         val displayed = PlaceSearchPresentation.results(listOf(neighbour), listOf(first), "stade")
+-        assertEquals(listOf(first), displayed)
+-        assertNull(PlaceSearchSelection.resolve(PlaceSearchSelection.key(neighbour), displayed))
+-        assertEquals(first.point, PlaceSearchSelection.resolve(PlaceSearchSelection.key(first), displayed)!!.point)
++        assertEquals("Fresh provider coordinates must replace the nearby recent entry",listOf(neighbour), displayed)
++        assertNull(PlaceSearchSelection.resolve(PlaceSearchSelection.key(first), displayed))
++        assertEquals(neighbour.point, PlaceSearchSelection.resolve(PlaceSearchSelection.key(neighbour), displayed)!!.point)
++    }
++
++    @Test fun aCapturedRowCannotResolveAfterItsLiveSourceWasCorrectedOrRemoved() {
++        val corrected=first.copy(point=GeoPoint(45.0001,6.0))
++        val key=PlaceSearchSelection.key(first)
++        assertNull(PlaceSearchSelection.resolveCurrent(key,listOf(first),listOf(corrected)))
++        assertNull(PlaceSearchSelection.resolveCurrent(key,listOf(first),emptyList()))
++        assertEquals(first,PlaceSearchSelection.resolveCurrent(key,listOf(first),listOf(corrected,first)))
++        assertNull(PlaceSearchSelection.resolveCurrent(PlaceSearchSelection.key(corrected),listOf(first),listOf(corrected)))
++    }
++
++    @Test fun recencyStillRanksFreshMatchingPlacesAndRemainsAvailableWithoutNetworkResults() {
++        val other=first.copy(label="Rue de la gare",point=GeoPoint(45.01,6.0))
++        val corrected=first.copy(point=GeoPoint(45.0001,6.0))
++        assertEquals(listOf(corrected,other),PlaceSearchPresentation.results(listOf(other,corrected),listOf(first),"Rue"))
++        assertEquals(listOf(first),PlaceSearchPresentation.results(emptyList(),listOf(first),"stade"))
++        assertTrue(PlaceSearchPresentation.results(emptyList(),listOf(first),"introuvable").isEmpty())
+     }
+ }
+--- a/app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorDepartureRetentionTest.kt
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorDepartureRetentionTest.kt
+@@ -569,6 +569,51 @@
+         compose.onNodeWithText(action).performScrollTo().performClick()
+     }
+ 
++    @Test fun aNewResponseWithTheSameNameUsesItsCorrectedCoordinatesInsteadOfTheRecentPlace() {
++        var longitude=6.78
++        open(withPlanner=false) {feature("Rue du stade","Ceillac",longitude,44.66,"housenumber",null)}
++        fun searchAndChoose() {
++            compose.onNodeWithTag("outdoor-search").performClick()
++            compose.onNodeWithTag("outdoor-search-field").performTextReplacement("stade")
++            compose.awaitOrDump("the fresh exact provider point is published") {
++                !controller!!.state.value.loading && controller!!.state.value.places.any {it.point.lon==longitude}
++            }
++            compose.onNode(hasClickAction() and hasText("Rue du stade") and hasAnyAncestor(hasTestTag("outdoor-search-results"))).performClick()
++        }
++        searchAndChoose()
++        assertEquals(6.78,app.routePlannerPrivateDraft.current.map.place.value!!.point.lon,0.0)
++        longitude=6.7801 // same received name/group, corrected exact provider position
++        searchAndChoose()
++        assertEquals(6.7801,app.routePlannerPrivateDraft.current.map.place.value!!.point.lon,0.0)
++        compose.onNodeWithTag("outdoor-search-place-start").performClick()
++        assertEquals("6.7801",app.routePlannerPrivateDraft.current.lon.value)
++        assertTrue(controller!!.state.value.routes.isEmpty())
++        assertTrue(externalMaps.isEmpty())
++    }
++
++    @Test fun oldResultAndCloseCallbacksCannotChooseOrCloseTheNewSearchEvenWithTheSameLabel() {
++        var longitude=6.78
++        open(withPlanner=false) {feature("Rue du stade","Ceillac",longitude,44.66,"housenumber",null)}
++        compose.onNodeWithTag("outdoor-search").performClick()
++        compose.onNodeWithTag("outdoor-search-field").performTextReplacement("stade")
++        val row=hasClickAction() and hasText("Rue du stade") and hasAnyAncestor(hasTestTag("outdoor-search-results"))
++        compose.awaitOrDump("the first source row is displayed") {compose.onAllNodes(row).fetchSemanticsNodes().isNotEmpty()}
++        val chooseOld=compose.onNode(row).fetchSemanticsNode().config[androidx.compose.ui.semantics.SemanticsActions.OnClick].action!!
++        val closeOld=compose.onNodeWithTag("outdoor-search-close").fetchSemanticsNode().config[androidx.compose.ui.semantics.SemanticsActions.OnClick].action!!
++        longitude=6.7801
++        compose.onNodeWithTag("outdoor-search-field").performTextReplacement("stade corrigé")
++        compose.awaitOrDump("the replacement source has arrived") {
++            !controller!!.state.value.loading && controller!!.state.value.places.any {it.point.lon==longitude}
++        }
++        compose.runOnIdle {chooseOld();closeOld()}
++        compose.onNodeWithTag("outdoor-search-overlay").assertExists()
++        assertEquals(null,app.routePlannerPrivateDraft.current.map.place.value)
++        compose.onNode(row).performClick()
++        assertEquals(6.7801,app.routePlannerPrivateDraft.current.map.place.value!!.point.lon,0.0)
++        compose.onNodeWithTag("outdoor-search-overlay").assertDoesNotExist()
++        assertTrue(controller!!.state.value.routes.isEmpty())
++    }
++
+     private fun open(withPlanner:Boolean=true,body: (String) -> String) {
+         urls.clear()
+         externalMaps.clear()
+--- /dev/null
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/SearchPlaceNoticeOwnershipTest.kt
+@@ -0,0 +1,62 @@
++package com.programmesport.adaptive
++
++import androidx.compose.material3.MaterialTheme
++import androidx.compose.runtime.*
++import androidx.compose.ui.geometry.Offset
++import androidx.compose.ui.semantics.SemanticsActions
++import androidx.compose.ui.test.*
++import androidx.compose.ui.test.junit4.v2.createComposeRule
++import com.programmesport.GeoPoint
++import com.programmesport.PlaceResult
++import org.junit.Assert.*
++import org.junit.Rule
++import org.junit.Test
++import org.junit.runner.RunWith
++import org.robolectric.RobolectricTestRunner
++import org.robolectric.annotation.Config
++
++/** Actual pointer/semantic callbacks; no native rendering claim. */
++@RunWith(RobolectricTestRunner::class)
++@Config(sdk=[34],qualifiers="fr-rFR-w411dp-h891dp",application=TestSportApplication::class)
++class SearchPlaceNoticeOwnershipTest {
++    @get:Rule val compose=createComposeRule()
++    private val first=PlaceResult("Rue du stade",GeoPoint(45.0,6.0),ignType="housenumber")
++    private val corrected=first.copy(point=GeoPoint(45.0001,6.0))
++    private val memory=RoutePlannerMapState()
++    private fun open() {
++        memory.place.value=first;memory.noticeVisible.value=true
++        compose.setContent {MaterialTheme {
++            memory.place.value?.takeIf {memory.noticeVisible.value}?.let {place ->
++                OutdoorSearchPlaceNotice2027(place.label,{},{},{memory.dismiss(place)},PlaceSearchSelection.key(place))
++            }
++        }}
++    }
++    @Test fun oldSameNameDismissCannotCloseTheCorrectedPlaceAndCurrentDismissKeepsItsMarker() {
++        open()
++        val oldDismiss=compose.onNodeWithTag("outdoor-search-place-dismiss").fetchSemanticsNode().config[SemanticsActions.OnClick].action!!
++        compose.runOnIdle {memory.place.value=corrected}
++        compose.waitForIdle()
++        compose.runOnIdle {oldDismiss()}
++        compose.onNodeWithTag("outdoor-search-place").assertExists()
++        compose.onNodeWithTag("outdoor-search-place-dismiss").performClick()
++        compose.onNodeWithTag("outdoor-search-place").assertDoesNotExist()
++        assertSame(corrected,memory.place.value)
++        compose.runOnIdle {memory.reopen(first)}
++        compose.onNodeWithTag("outdoor-search-place").assertDoesNotExist()
++        compose.runOnIdle {memory.reopen(corrected)}
++        compose.onNodeWithTag("outdoor-search-place").assertExists()
++    }
++    @Test fun aDragBegunOnTheOldPlaceDoesNotFinishOnTheNewPlaceOfTheSameName() {
++        open()
++        compose.onNodeWithTag("outdoor-search-place").performTouchInput {down(center);moveBy(Offset(10f,0f))}
++        compose.runOnIdle {memory.place.value=corrected}
++        compose.waitForIdle()
++        compose.onNodeWithTag("outdoor-search-place").performTouchInput {moveBy(Offset(180f,0f));up()}
++        compose.onNodeWithTag("outdoor-search-place").assertExists()
++        assertTrue(memory.noticeVisible.value)
++        assertSame(corrected,memory.place.value)
++        compose.onNodeWithTag("outdoor-search-place").performTouchInput {swipeRight()}
++        compose.onNodeWithTag("outdoor-search-place").assertDoesNotExist()
++        assertSame(corrected,memory.place.value)
++    }
++}

@@ -1,0 +1,42 @@
+{
+  "app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthImportDateReadingTest.kt": {
+    "origin": "HEAD24d3 causal fixture compile fix; assertions intact",
+    "base_sha256": "fc63eba1d3c002418513f0e3755ffc5fd4a127bd9949fc8a7c7f7567e65dea14",
+    "sha256": "a47b1751a5a9ff921d34ce5b76ba5380186f16c4096f8c9b305d8754ef2abd23"
+  },
+  "app-ui/src/test/kotlin/com/programmesport/adaptive/AmbitionAtelierReturnContinuityTest.kt": {
+    "origin": "HEAD24d3 causal fixture compile fix; assertions intact",
+    "base_sha256": "6a2f4d17bba1760df0eb3fb20034bfe5b93cb37aa66ddf6dfc69ae24c5e3f332",
+    "sha256": "f755e6f0fc5234492316afe937c8807764847b40da8b118c28d1a44646f09b09"
+  },
+  "app-ui/src/test/kotlin/com/programmesport/adaptive/CoachSessionReturnJourneyTest.kt": {
+    "origin": "HEAD24d3 causal fixture compile fix; assertions intact",
+    "base_sha256": "3f18748e1467da71d47cc495f39eee155cd64cd2794bacb342a3afa2fbab1189",
+    "sha256": "829f3f8ac61612be46abc6dbdccb4e0c230952fdf948018619d95a74375f0f56"
+  },
+  "app-ui/src/test/kotlin/com/programmesport/adaptive/CoachAnalysisSelectionJourneyTest.kt": {
+    "origin": "HEAD24d3 causal fixture compile fix; assertions intact",
+    "base_sha256": "d139505fad79d060f23034ddb5c78ba977fb99eef9f7b366629fd4e04b88ced7",
+    "sha256": "8b812410cfdfb359b8d1b1ab3dfdaf622770366d7469d2405b4a4295c278c3a8"
+  },
+  "app-ui/src/test/kotlin/com/programmesport/adaptive/PlannedActivityRealizationFormJourneyTest.kt": {
+    "origin": "HEAD24d3 causal fixture compile fix; assertions intact",
+    "base_sha256": "fd510d93d0cd145d22f8cb7b45794a434e21dec708977b076d3ab5be4bd87984",
+    "sha256": "b35c4a3469432486d8e2ab98a40dea94dd17702001c612a147d7d3337a897214"
+  },
+  "app-ui/src/test/kotlin/com/programmesport/adaptive/PlanningSelectionContinuityTest.kt": {
+    "origin": "HEAD24d3 causal fixture compile fix; assertions intact",
+    "base_sha256": "e08dfa584a04278aa5b0963b1a46593bd13e6cf54fa776974671dd4dd190155b",
+    "sha256": "5bb48c1557a7a9c221ca03a2a4b55a154c24429ee6c1d3e3f4f1d8e93773c0b3"
+  },
+  "app-ui/src/test/kotlin/com/programmesport/adaptive/TrainingRecapReadJourneyTest.kt": {
+    "origin": "HEAD24d3 causal fixture compile fix; assertions intact",
+    "base_sha256": "1b8cd0181a253d99196921da570c8d1adb4b75ecfb01646c8fceb21cec69fa07",
+    "sha256": "5a838881e93d23376c70bad622adfdf13bbdda84cca411c17b87021152690322"
+  },
+  "app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantActionQueueSameGoalJourneyTest.kt": {
+    "origin": "HEAD24d3 causal fixture compile fix; assertions intact",
+    "base_sha256": "56cf51387d17996e6a338259fa41b9531e94f02cef1d8f0fbe3ef3af54957b47",
+    "sha256": "93361826c058bacb2b0113c66fb239030af37c487369de2000c29cd732281513"
+  }
+}

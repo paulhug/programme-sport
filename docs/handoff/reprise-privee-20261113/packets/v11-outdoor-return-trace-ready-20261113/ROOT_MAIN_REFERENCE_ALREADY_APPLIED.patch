@@ -1,0 +1,12 @@
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt
+@@ -519,7 +519,8 @@
+         openedOutingId=null;openTraceRestore=false
+         measuredTraceId = null
+         measuredReturnActivityId = null
+-        if (navigationMemory.routePlan.value != plan) vm.routeController.invalidate()
++        val provenAssistantTransfer = plan == null && vm.routePlannerPrivateDraft.hasCurrentAssistantTransfer(vm.routeController)
++        if (navigationMemory.routePlan.value != plan && !provenAssistantTransfer) vm.routeController.invalidate()
+         navigationMemory.routePlan.value = plan
+         routePlanId = plan?.id
+         routeOriginTab = tab

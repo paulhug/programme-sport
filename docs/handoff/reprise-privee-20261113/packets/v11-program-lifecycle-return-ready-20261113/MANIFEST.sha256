@@ -1,0 +1,5 @@
+d394279be0db4a0045f609896b1a0d59808b87930411dabb5bd293d00cac9533  app-ui/src/main/kotlin/com/programmesport/adaptive/GoalProgramsScreen.kt
+12ee837aef220cbaca095cb020445e8a6f10369178787f5deea39f81dea592ce  app-ui/src/main/kotlin/com/programmesport/adaptive/EntityLifecycle.kt
+aff79020f1f8e96561f5a82c9979c0cb1b98d61b2bd195ea82769ebac213c566  app-ui/src/main/kotlin/com/programmesport/adaptive/ProgramLifecyclePresentation.kt
+d90f45d639ee5ce484251a1970291a86afb68f4e76f85f4794784e1e533166e1  app-ui/src/test/kotlin/com/programmesport/adaptive/ProgramLifecycleReturnJourneyTest.kt
+29b20de242bc4edd4c92416d6b550e0cdbdaac63e5d2bc0e47c229fecc16b220  app-ui/src/test/kotlin/com/programmesport/adaptive/ProgramLifecycleSourceRepositoryTest.kt

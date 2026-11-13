@@ -1,0 +1,12 @@
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/LiveSheetReceiptMemory.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/LiveSheetReceiptMemory.kt
+@@ -70,7 +70,8 @@
+     val memory: LiveSheetReceiptMemory = viewModel(key = "training-live-sheet-receipts")
+     memory.bindEpoch(vm.dataEpoch)
+     val epoch by vm.dataEpoch.collectAsStateWithLifecycle()
+-    val currentEpoch = maxOf(epoch, vm.dataEpoch.value)
++    val observedEpoch by vm.dataEpoch.collectAsState()
++    val currentEpoch = maxOf(epoch, observedEpoch)
+     var key by rememberSaveable(session.id, kind) { mutableStateOf(UUID.randomUUID().toString()) }
+     var openingEpoch by rememberSaveable(session.id, kind) { mutableLongStateOf(currentEpoch) }
+     val record = if (openingEpoch == currentEpoch) memory.record(key, session, kind, currentEpoch)

@@ -1,0 +1,31 @@
+from pathlib import Path
+import json,re,hashlib
+out=Path('/tmp/v11-ui-h4-pure-validation-20261113');out.mkdir(exist_ok=True)
+full=Path('/tmp/v11-ui-integration-20261113-h4/full');prev=Path('/tmp/v11-ui-g2-pure-validation-20261113')
+for module in ['domain-model','content']:
+ left=prev/module/'src/main';right=full/module/'src/main'
+ a={str(p.relative_to(left)):hashlib.sha256(p.read_bytes()).hexdigest() for p in left.rglob('*') if p.is_file()}
+ b={str(p.relative_to(right)):hashlib.sha256(p.read_bytes()).hexdigest() for p in right.rglob('*') if p.is_file()};assert a==b,module
+sources={x.replace('/tmp/v11-ui-integration-20261113-g2/full',str(full)) for x in (prev/'test-sources.txt').read_text().splitlines()}
+sel=json.loads(Path('/tmp/v11-ui-integration-20261113-h4/source-selection.json').read_text());sources.update(str(full/rel) for rel in sel if rel.startswith('engine-core/src/test/') and rel.endswith('.kt'))
+classes=set((prev/'classes.txt').read_text().splitlines())
+for source in sorted(sources):
+ p=Path(source);assert p.exists(),source;text=p.read_text();package=re.search(r'^package\s+(\S+)',text,re.M)
+ if '@Test' in text:
+  name=re.search(r'^class\s+(\w+)',text,re.M)
+  if name:classes.add(package[1]+'.'+name[1])
+(out/'test-sources.txt').write_text('\n'.join(sorted(sources))+'\n');(out/'classes.txt').write_text('\n'.join(sorted(classes))+'\n')
+script=(prev/'compile-tests.sh').read_text().replace(str(prev),str(out)).replace('/tmp/v11-ui-integration-20261113-g2/full',str(full));script=script.replace('$HERE/out/domain-model:$HERE/out/content',str(prev)+'/out/domain-model:'+str(prev)+'/out/content');(out/'compile-tests.sh').write_text(script);(out/'dependencies.txt').write_bytes((prev/'dependencies.txt').read_bytes())
+s='''#!/bin/bash
+set -euo pipefail
+HERE=/tmp/v11-ui-h4-pure-validation-20261113
+FULL=/tmp/v11-ui-integration-20261113-h4/full
+LIB=/tmp/v11-jvm-20261113-a/tools/local-jvm-harness/libs
+JAVA=/workspace/sport-toolchain/java21/bin/java
+COMPILER="$LIB/kotlin-compiler-embeddable-2.4.20.jar:$LIB/kotlin-stdlib-2.4.20.jar:$LIB/kotlin-script-runtime-2.4.20.jar:$LIB/kotlin-reflect-2.4.20.jar:$LIB/annotations-26.0.2.jar:$LIB/kotlinx-coroutines-core-jvm-1.10.2.jar"
+DEPS="$(cat "$HERE/dependencies.txt")"
+mkdir -p "$HERE/out/engine-core"
+"$JAVA" -Xmx2g -cp "$COMPILER" org.jetbrains.kotlin.cli.jvm.K2JVMCompiler -Xplugin="$LIB/kotlin-serialization-compiler-plugin-embeddable-2.4.20.jar" -no-stdlib -jvm-target 17 -nowarn -module-name engine-core -cp "$DEPS/tmp/v11-ui-g2-pure-validation-20261113/out/domain-model" -d "$HERE/out/engine-core" "$FULL/engine-core/src/main/kotlin" > "$HERE/main-engine-core.log" 2>&1
+bash "$HERE/compile-tests.sh"
+''';(out/'compile-main-and-tests.sh').write_text(s)
+print({'sources':len(sources),'classes':len(classes),'domain_content_byte_identical_verified':True})

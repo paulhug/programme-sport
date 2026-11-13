@@ -1,0 +1,83 @@
+{
+  "status": "PASS",
+  "snapshot": "/tmp/v11-canonical-program-validation-20261113-02",
+  "delivery": "/tmp/v11-canonical-program-tested-20261113",
+  "compiledMainModules": [
+    "engine-core"
+  ],
+  "compiledMainFiles": 5,
+  "compiledTestModules": [
+    "engine-core"
+  ],
+  "compiledTestFiles": 2,
+  "newTestClasses": 1,
+  "unchangedAcquiredTestRecompiled": "CompositeTargetRevisionTest (Review gained ephemeral canonicalCalendar discriminator; assertions and source bytes unchanged)",
+  "executedTestModules": [
+    "engine-core"
+  ],
+  "junit": {
+    "targetedTests": 22,
+    "targetedSeconds": 5.224,
+    "regressionTests": 822,
+    "regressionClasses": 91,
+    "regressionSeconds": 72.372,
+    "failures": 0
+  },
+  "newJourneyTests": 6,
+  "sourceSha256": {
+    "engine-core/src/main/kotlin/com/programmesport/programme/ProgramSheet.kt": "f4b0474ab023a87e956e10e6142bd24c4c7db0b454857035472405fe753d0062",
+    "engine-core/src/main/kotlin/com/programmesport/programme/CanonicalProgramContext.kt": "14e419b2c30d91377230ff92f3bbe78168d714eb886400cdaf5c7facb683495a",
+    "engine-core/src/main/kotlin/com/programmesport/programme/CompositeTargetRevision.kt": "b154d242cce5621ca5cd03d8d257f0a870b69a807707847395f7de47d7aa461c",
+    "engine-core/src/main/kotlin/com/programmesport/chemin/c6/AmbitionAdoption.kt": "2ce18592d5330770e96a982ee748feec3744329f1df52bae2f31f67a808e7763",
+    "engine-core/src/main/kotlin/com/programmesport/chemin/c7/RevisionChange.kt": "eeda4df3336a99a90bb1798450d1ba82361d8ce93e6ee5fdfcfdba0339ce5c07",
+    "engine-core/src/test/kotlin/com/programmesport/programme/CanonicalProgramContextTest.kt": "3dc20f97142d17dde9e372d5cee91fc3c88e42490cdc98bed747eca3a9a36bec"
+  },
+  "workspaceMatchesTestedCopy": true,
+  "preservedSnapshots": [
+    "/tmp/v11-canonical-program-validation-20261113-01",
+    "/tmp/v11-composite-grip-validation-20261113-01",
+    "/tmp/v11-composite-revision-validation-20261113-01"
+  ],
+  "contracts": [
+    "Effective Goal deadline is authoritative, including null; old phrase dates remain citations only",
+    "GoalProgram inheritance resolves deadline and priority through existing rules; explicit own edits disable only corresponding inheritance",
+    "Old held document and literal phrase preserved; current review normalizes horizon from real effective field",
+    "New adoption stores only unique explicitly written date in existing deadline field; no relative date inferred",
+    "Canonical composite target edits preserve six targets and effective calendar/priority; legacy prepare API remains phrase-only for compatibility",
+    "C7 inherited changes cite actual goal_program event as well as Goal",
+    "No measured value, accomplishment, baseline or forecast invented"
+  ],
+  "proof": [
+    "Europe/Paris spring23h and autumn25h civil boundaries",
+    "Parent deadline and priority changed/cleared, own override and nullable inheritance",
+    "Source metadata changed refuses stale review",
+    "Historical held document kept while recomposed horizon changes",
+    "Real trajectory long-horizon reads same effective deadline",
+    "Canonical target change preserves cleared deadline and parent priority",
+    "Existing grip8sources and composite assertions byte-identical"
+  ],
+  "rootPatches": {
+    "root.patch": "6 central files, applied by Root while qualification ran; not edited by this agent",
+    "root-followup.patch": "2 additive followups proposed only: use current snapshot rawGoal for Main reading and name goal_program provenance",
+    "root-require-canonical-mode.patch": "Requires canonicalCalendar in private compositeTargetGoal used by preparation+confirmation, so legacy phrase-only reviews can never be adopted by current P4"
+  },
+  "wireFormat": {
+    "newSchemaOrSerializedTypes": false,
+    "existingFieldsNewlyUsed": [
+      "Goal.deadline receives normalized explicit date on new adoption",
+      "Goal.inheritProgramDeadline/Goal.inheritProgramPriority set false only for explicit own edit",
+      "PathProject.ambitions.horizon and reasonsFr may hold effective calendar facts when adopted through existing HeldPath codec"
+    ],
+    "legacyHeldDocumentMutated": false,
+    "canonicalCalendarReviewFlag": "ephemeral non-serialized Review field"
+  },
+  "runtime": "Java21 host JVM target17; exact compiler/classpath commands in scripts, no Werror claim",
+  "notExecuted": [
+    "Git",
+    "Gradle",
+    "Android",
+    "CI",
+    "domain-model tests",
+    "content tests"
+  ]
+}

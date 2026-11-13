@@ -1,0 +1,17 @@
+{
+  "authorization": "Root message: apply exact Lint2 only to verified disposable24d3; no Gradle until Core4 finished+RootGO",
+  "source_base": "24d3c0a50aecb0538aaee83e4cad1d88dc137e26",
+  "source": "/tmp/v11-official-ci24d3-recovery-20261113/source",
+  "patch": "/tmp/v11-map-style-lint2-root-ready-20261113/map-style-lint2-root.patch",
+  "patch_sha256": "3de5a64dbe84142aa3cd29eccfc9627f9a5a6509372c921ffbbc4f8f93c16a2c",
+  "selection_sha256": "06434edc29f299b34f79e00393655610cb0b83884776adb3b3e4f3f05cc6ead7",
+  "files": [
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/MapLibreRouteRenderer.kt",
+      "before_sha256": "e5dde600afe595c12aa7d425ed1b83d17af8d9f290c5a6da59a0c6dc11f5321c",
+      "after_sha256": "45c4e2edd19f02e9d97ff9bc4af5f83eda2de739c93a4338f24cfd40d520310a"
+    }
+  ],
+  "source_payload_matches_authorized": true,
+  "gradle_launched": false
+}

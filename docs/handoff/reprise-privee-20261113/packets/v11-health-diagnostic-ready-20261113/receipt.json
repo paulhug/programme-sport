@@ -1,0 +1,22 @@
+{
+  "files": [
+    "engine-core/src/main/kotlin/com/programmesport/HealthDiagnosticMetadata.kt",
+    "engine-core/src/test/kotlin/com/programmesport/HealthDiagnosticMetadataTest.kt",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthConnectDataEntry.kt",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthClosedImportDiagnostics.kt",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthImportDiagnosticPanel.kt",
+    "app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthDiagnosticAccessJourneyTest.kt"
+  ],
+  "fixes": [
+    "Wire previously uncalled closed diagnostics to real HC Entry using already-loaded local runs; consume existing coverage diagnostic flag.",
+    "Bind current failed panel to exact manual runId while asynchronous run reload is pending.",
+    "Daily-only faults accepted only for exact canonical current ticket owner, even raw CONFIRMED/0pages.",
+    "Retained raw fault after resume(PENDING) labelled previous attempt, not a fresh failure.",
+    "Samsung now exposes same closed stage/code/reason/exception vocabulary as HC."
+  ],
+  "privacy": "Projection allows closed enums and fixed family keys only; excludes all request JSON, IDs/counts/dates, SDK arbitrary codes/messages, values/notes/tokens/cursors/paths/passwords. No logging/export/clipboard/model/SDK call added.",
+  "tests": "7/7 core tests PASS in isolated authorized engine-only Java21/K2; existing Domain04 binary dependency, no domain compilation.4newSDK tests written,not executed locally:realEntry+DBreopen+2cancelled0page receipts+0IPC;daily owner switch;retry previous->cleared fault;Samsung useful metadata withoutpayload.",
+  "lexical": "check_compose_imports exit0:1482files/1310symbols, imports only, not Android/Kotlin typing.",
+  "limit": "Daily fault history exists only in current canonical ticket. Once ticket replaced, older raw-confirmed run has no persisted daily diagnostic copy. No historical error invented and no storage format changed.",
+  "unchanged": "No pins/IAactor1/schema/SQL/crypto/backup/permissions/signature/AppModel/Main/DataStore mutation; no app/connectors/data-local/SDK/Android/Gradle/Git/CI execution."
+}

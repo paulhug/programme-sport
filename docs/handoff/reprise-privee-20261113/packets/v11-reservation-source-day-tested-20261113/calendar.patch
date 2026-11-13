@@ -1,0 +1,83 @@
+--- /tmp/v11-planned-programme-attribution-tested-20261113/engine-core/src/main/kotlin/com/programmesport/SportPlanner.kt	2026-11-13 11:32:41.829229136 +0000
++++ /tmp/v11-reservation-source-day-tested-20261113/engine-core/src/main/kotlin/com/programmesport/SportPlanner.kt	2026-11-13 12:30:31.302906697 +0000
+@@ -813,25 +813,24 @@
+     /** Reservations never enter Input.activities, exposure counts or fatigue replay. */
+     private fun plannedReservations(activities: List<Activity>, now: Long, from: Long, until: Long,
+         zone: ZoneId, notices: MutableList<String>): List<Pair<Long,Long>> = activities
+-        .filter { it.state==ActivityState.PLANNED && it.at<until }.distinct()
++        .filter { it.state==ActivityState.PLANNED }.distinct()
+         .mapNotNull { activity ->
+             val estimated=if(activity.targets.isEmpty()) 0L else
+                 runCatching { Coach.estimateMinutes(com.programmesport.Plan(activity.id,"Séance prévue",activity.sport,activity.targets)).toLong()*60 }
+                     .getOrDefault(0L).coerceAtLeast(0)
+             val seconds=maxOf(activity.duration?.takeIf { it>0 } ?: 0L,estimated)
+             val interval=if(seconds>0) {
++                if(activity.at>=until) return@mapNotNull null
+                 // Clip before arithmetic: a long reservation never overflows into a free slot.
+                 val end=if(activity.at>=from && seconds>(until-activity.at)/1000L) until
+                     else runCatching { Math.addExact(activity.at,Math.multiplyExact(seconds,1000L)) }.getOrDefault(until)
+                 if(end<=now || end<=from) return@mapNotNull null
+                 maxOf(from,activity.at) to minOf(until,end)
+             } else {
+-                val day=localDate(activity.at,zone)
+-                val begin=CivilInstant.startOfDay(day,zone)
+-                val end=CivilInstant.startOfDay(day.plusDays(1),zone)
+-                if(end<=now || end<=from) return@mapNotNull null
+-                notices += "Séance prévue « ${activity.sources.firstOrNull()?.name ?: "sans titre"} » le $day : durée inconnue ; ce jour reste réservé jusqu’à clarification, aucune durée n’est inventée."
+-                maxOf(from,begin) to minOf(until,end)
++                val sourceDay=PlannedActivityCalendar.sourceDay(activity,zone)
++                if(sourceDay.untilAt<=now || sourceDay.untilAt<=from || sourceDay.fromAt>=until) return@mapNotNull null
++                notices += "Séance prévue « ${activity.sources.firstOrNull()?.name ?: "sans titre"} » le ${sourceDay.date} (${sourceDay.zone.id}) : durée inconnue ; ce jour reste réservé jusqu’à clarification, aucune durée n’est inventée."
++                maxOf(from,sourceDay.fromAt) to minOf(until,sourceDay.untilAt)
+             }
+             interval.takeIf { it.second>it.first }
+         }
+
+--- /tmp/v11-ui-g-pure-validation-20261113/engine-core/src/main/kotlin/com/programmesport/PlannedActivityRelocation.kt	2026-11-13 08:49:13.000000000 +0000
++++ /tmp/v11-reservation-source-day-tested-20261113/engine-core/src/main/kotlin/com/programmesport/PlannedActivityRelocation.kt	2026-11-13 12:30:31.303483819 +0000
+@@ -105,8 +105,9 @@
+         fun overlaps(fromAt: Long,untilAt: Long) = targetAt<untilAt && fromAt<endAt
+         require(others.none { other ->
+             val finish=ends(other)
+-            if(finish==null) other.state==ActivityState.PLANNED && Instant.ofEpochMilli(other.at).atZone(zone).toLocalDate()==date
+-            else overlaps(other.at,finish)
++            if(finish==null) other.state==ActivityState.PLANNED && PlannedActivityCalendar.sourceDay(other,zone).let {
++                it.untilAt>now && overlaps(it.fromAt,it.untilAt)
++            } else overlaps(other.at,finish)
+         }) { "Ce créneau chevauche une autre activité enregistrée ou prévue ; choisis un autre horaire." }
+ 
+         fun hardQualities(steps: List<Step>) = steps.filter { it.hard }.flatMap { st ->
+@@ -144,7 +145,12 @@
+             "Un engagement a un horaire ambigu ou contradictoire sur ce créneau : clarifie-le avant de déplacer la séance."
+         }
+         if(dayBudget!=null) {
+-            val sameDayUnknown=others.any { ends(it)==null && Instant.ofEpochMilli(it.at).atZone(zone).toLocalDate()==date }
++            val sameDayUnknown=others.any { other ->
++                if(ends(other)!=null) false
++                else if(other.state==ActivityState.PLANNED) PlannedActivityCalendar.sourceDay(other,zone).let {
++                    it.untilAt>now && dayStart<it.untilAt && it.fromAt<dayEnd
++                } else Instant.ofEpochMilli(other.at).atZone(zone).toLocalDate()==date
++            }
+             require(!sameDayUnknown) { "Une autre activité du jour n'a pas de durée renseignée : le budget quotidien ne peut pas être vérifié." }
+             val activityMinutes=others.sumOf { other -> ends(other)?.let { dayMinutes(other.at,it) } ?: 0 }
+             val engagementMinutes=commitments.sumOf { dayMinutes(it.startAt,it.startAt+it.minutes*60_000L) } +
+
+--- /dev/null	2026-11-13 00:37:50.675631224 +0000
++++ /tmp/v11-reservation-source-day-tested-20261113/engine-core/src/main/kotlin/com/programmesport/PlannedActivityCalendar.kt	2026-11-13 12:30:31.299809957 +0000
+@@ -0,0 +1,16 @@
++package com.programmesport
++
++import java.time.LocalDate
++import java.time.ZoneId
++
++/** A date-only intention reserves its own civil day, independently from the current settings zone.
++ * Existing ActivityCivilTime policy owns explicit source zones and the historical Outdoor fallback. */
++internal object PlannedActivityCalendar {
++    data class Day(val date: LocalDate, val zone: ZoneId, val fromAt: Long, val untilAt: Long)
++    fun sourceDay(activity: Activity, display: ZoneId): Day {
++        val source = ActivityCivilTime.at(activity, display)
++        val date = source.toLocalDate()
++        return Day(date, source.zone, CivilInstant.startOfDay(date, source.zone),
++            CivilInstant.startOfDay(date.plusDays(1), source.zone))
++    }
++}

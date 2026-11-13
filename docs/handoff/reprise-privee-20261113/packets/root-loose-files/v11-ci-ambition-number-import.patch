@@ -1,0 +1,10 @@
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/AmbitionDetail2027.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/AmbitionDetail2027.kt
+@@ -16,6 +16,7 @@
+ import androidx.compose.ui.platform.testTag
+ import androidx.compose.ui.semantics.*
+ import androidx.compose.ui.unit.dp
++import com.programmesport.number
+ import com.programmesport.chemin.c4.PathSessionCandidate
+ import com.programmesport.experience.actions.ActionView
+ import com.programmesport.experience.ambition.*

@@ -1,0 +1,19 @@
+{
+  "status": "QUALIFIED pure JVM only",
+  "production_sha256": "7237bf00218be58d61d96c14f675b89d1fd7625a1006ed50610fad4f099095bc",
+  "test_sha256": "6a4aa898cbe7d9c3ea3915b5cc235f56896eaad9f30dcd42c1995e3a5729ab35",
+  "new_tests_pass": 6,
+  "new_junit_log": "new-junit.log",
+  "legacy_exact_source_public_equivalence_pass": 4,
+  "legacy_junit_log": "legacy-public-junit.log",
+  "legacy_selection": "PublicVoyageMethods runs the four public-result tests against a separately compiled exact pre-change BodyVoyage source. The two new internal-helper work-count tests are deliberately not invoked against the old class, which has no such helper. No frozen source modified.",
+  "executed_work_assertions": {
+    "old_reference_date_comparisons_1001x120": 120120,
+    "new_production_helper_date_visits": 1001,
+    "generated_large_dates_single_pass": 525653,
+    "maximum_month_buckets_per_stream": 120
+  },
+  "memory": "Every compiler and JUnit invocation used -Xmx1g, strictly sequential; all JVMs exited. Genuine frozen Experience/domain/anatomy/content/core dependencies; no SDK/stub/Gradle/Android execution.",
+  "limits": "Core counter work reduction only; firstDay scan unchanged; two per-request maps each retain at most120month buckets; no global/private cache. JUnit0.209s is test runtime, never phone/C14 latency. No S21/S25/711ms/924ms performance comparison claimed.",
+  "proof_location": "/tmp/v11-body-voyage-validation-20261113"
+}

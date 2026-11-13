@@ -1,0 +1,34 @@
+JUnit version 4.13.2
+.E.E...E.E
+Time: 1.861
+There were 4 failures:
+1) aDateCorrectionCannotBorrowTheEarlierRowsAsItsSecondSuccessfulSession(com.programmesport.ExerciseSourceTimeContinuityJourneyTest)
+java.lang.AssertionError: expected:<1> but was:<2>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:120)
+	at org.junit.Assert.assertEquals(Assert.java:146)
+	at com.programmesport.ExerciseSourceTimeContinuityJourneyTest.aDateCorrectionCannotBorrowTheEarlierRowsAsItsSecondSuccessfulSession(ExerciseSourceTimeContinuityJourneyTest.kt:75)
+2) currentHeadsCorrectionRepairAndWithdrawalRecomputeWithoutDoubleCountingTheOldRevision(com.programmesport.ExerciseSourceTimeContinuityJourneyTest)
+java.lang.AssertionError
+	at org.junit.Assert.fail(Assert.java:87)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at org.junit.Assert.assertFalse(Assert.java:65)
+	at org.junit.Assert.assertFalse(Assert.java:75)
+	at com.programmesport.ExerciseSourceTimeContinuityJourneyTest.currentHeadsCorrectionRepairAndWithdrawalRecomputeWithoutDoubleCountingTheOldRevision(ExerciseSourceTimeContinuityJourneyTest.kt:97)
+3) setsBeforeBothParentStartsCannotSupplyTwoSuccessesOrAnIncrease(com.programmesport.ExerciseSourceTimeContinuityJourneyTest)
+java.lang.AssertionError
+	at org.junit.Assert.fail(Assert.java:87)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at org.junit.Assert.assertTrue(Assert.java:53)
+	at com.programmesport.ExerciseSourceTimeContinuityJourneyTest.setsBeforeBothParentStartsCannotSupplyTwoSuccessesOrAnIncrease(ExerciseSourceTimeContinuityJourneyTest.kt:63)
+4) invalidParentTimeCannotCreateThreeExposuresForTheDescriptiveMedian(com.programmesport.ExerciseSourceTimeContinuityJourneyTest)
+java.lang.AssertionError
+	at org.junit.Assert.fail(Assert.java:87)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at org.junit.Assert.assertTrue(Assert.java:53)
+	at com.programmesport.ExerciseSourceTimeContinuityJourneyTest.invalidParentTimeCannotCreateThreeExposuresForTheDescriptiveMedian(ExerciseSourceTimeContinuityJourneyTest.kt:86)
+
+FAILURES!!!
+Tests run: 6,  Failures: 4
+

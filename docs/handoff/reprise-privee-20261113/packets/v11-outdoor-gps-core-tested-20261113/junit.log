@@ -1,0 +1,10 @@
+JUnit version 4.13.2
+...............OUTDOOR_LIVE_METRICS samples=30000 readings=100 fullNs=86163438 scalarNs=26580 fullAllocatedBytes=12026072 scalarAllocatedBytes=18424 hostOnly=true
+..............................OUTDOOR_CASE gpx points=20000 bytes=1095887 elapsed_ms=238.348556
+.OUTDOOR_CASE dense-profile points=20000 known_pairs=14285 elapsed_ms=27.102066
+.OUTDOOR_CASE long-route points=20000 stops=16 elapsed_ms=128.925269
+.................
+Time: 1.57
+
+OK (64 tests)
+

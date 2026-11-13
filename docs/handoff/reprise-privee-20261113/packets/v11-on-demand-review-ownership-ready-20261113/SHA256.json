@@ -1,0 +1,6 @@
+{
+  "app-ui/src/main/kotlin/com/programmesport/adaptive/SessionSwitchHost.kt": "fae82b3f485e71f34d251bed59cfb133f989e5d034e9dbbf0c94f08b610a9bf1",
+  "app-ui/src/main/kotlin/com/programmesport/adaptive/Training2027Host.kt": "119a144f5b66bd47658072fdcdbbeb8b253147ce773e650eb0db9886c1a0e709",
+  "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionSwitchControlOwnershipJourneyTest.kt": "feb837bec2553887ecae2e76264fe7ebffa5b15199ff28f4ed30f3c8dfb85c98",
+  "app-ui/src/test/kotlin/com/programmesport/adaptive/OnDemandProgramContinuityJourneyTest.kt": "fbb57844429f9eb0865abf24565db93bd49c32167bc62818a75c08dca5e7460b"
+}

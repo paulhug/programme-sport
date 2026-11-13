@@ -1,0 +1,37 @@
+--- a/connectors/src/main/kotlin/com/programmesport/HealthImporter.kt
++++ b/connectors/src/main/kotlin/com/programmesport/HealthImporter.kt
+@@ -55,6 +55,9 @@
+ 
+     suspend fun refresh() = operation {
+         val access = gateway.access()
++        // Retire a known-revoked preview before pending cleanup or the journal snapshot
++        // can suspend. Cancellation of that work must not restore the old presentation.
++        observeAccess(access)
+         val old = mutable.value
+         if (sync != null && access.availability == HealthAvailability.AVAILABLE) {
+             val pending = sync.pending(access.granted)
+@@ -207,9 +210,23 @@
+             )
+     }
+ 
++    private fun observeAccess(access: HealthAccess) {
++        val old = mutable.value
++        val revoked = old.review != null &&
++            (access.availability != HealthAvailability.AVAILABLE || !access.granted.containsAll(old.categories))
++        mutable.value = old.copy(
++            access = access,
++            review = if (revoked) null else old.review,
++            omitted = if (revoked) 0 else old.omitted,
++            message = if (revoked)
++                "Une autorisation a été retirée. L’aperçu est fermé ; le journal est conservé."
++            else old.message,
++        )
++    }
++
+     private suspend fun verifyAccess(categories: Set<HealthCategory>): HealthAccess {
+         val access = gateway.access()
+-        mutable.value = mutable.value.copy(access = access)
++        observeAccess(access)
+         if (
+             access.availability != HealthAvailability.AVAILABLE ||
+                 !access.granted.containsAll(categories)

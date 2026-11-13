@@ -1,0 +1,93 @@
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt
+@@ -823,6 +823,7 @@
+ 
+     var goalProgramsOpen by rememberSaveable { mutableStateOf(false) }
+     var assistantProgramId by rememberSaveable { mutableStateOf<String?>(null) }
++    var programReturnAmbitionId by rememberSaveable { mutableStateOf<String?>(null) }
+     var assistantInitialPrompt by navigationMemory.assistantPrompt
+     var assistantInitialContextJson by rememberSaveable { mutableStateOf<String?>(null) }
+     var assistantContextRequestId by rememberSaveable { mutableLongStateOf(0L) }
+@@ -885,7 +886,13 @@
+         leaveSearchIfClear()
+     }
+     BackHandler(enabled = coachOpen && detailId == null && chosenPlan == null) { closeCoach() }
+-    BackHandler(enabled = goalProgramsOpen && detailId == null) { goalProgramsOpen = false; leaveSearchIfClear() }
++    val closeGoalPrograms = {
++        goalProgramsOpen = false
++        val origin = programReturnAmbitionId
++        programReturnAmbitionId = null
++        if (origin != null) ambitionGoalId = origin else leaveSearchIfClear()
++    }
++    BackHandler(enabled = goalProgramsOpen && ambitionGoalId == null && detailId == null) { closeGoalPrograms() }
+     BackHandler(enabled = assistantOpen && detailId == null) {
+         assistantOpen = false; assistantInitialPrompt = ""; assistantInitialContextJson = null
+         leaveSearchIfClear()
+@@ -944,6 +951,7 @@
+         navigationMemory.captureOpenEditors()
+         if (revisionAction?.phase == com.programmesport.experience.actions.ActionPhase.WRITING) return@goToTab
+         assistantScreenReturn = emptyMap(); assistantScreenTitle = ""
++        programReturnAmbitionId = null
+         ambitionGoalId = null
+         ambitionOpen = false
+         ambitionTestReturnGoalId = null; ambitionTestReturnAtelier = false
+@@ -986,6 +994,7 @@
+         navigationMemory.captureOpenEditors()
+         if (revisionAction?.phase == com.programmesport.experience.actions.ActionPhase.WRITING) return@selectFeature
+         assistantScreenReturn = emptyMap(); assistantScreenTitle = ""
++        programReturnAmbitionId = null
+         ambitionGoalId = null
+         ambitionOpen = false
+         ambitionTestReturnGoalId = null; ambitionTestReturnAtelier = false
+@@ -1099,6 +1108,7 @@
+             coachReturnTab?.let { put("coachReturn", it.toString()) }
+             testRequest?.let { put("testRequest", it) }
+             assistantProgramId?.let { put("programId", it) }
++            programReturnAmbitionId?.let { put("programReturnAmbition", it) }
+             val metric = selection?.healthMetric
+             if (metric != null) put("healthMetric", "${metric.metric}|${metric.unit}|${metric.sourceKey}")
+             else healthMetricKey?.let { put("healthMetric", it) }
+@@ -1134,7 +1144,8 @@
+             testsOpen = origin["tests"] == "true"; programsOpen = origin["runningPrograms"] == "true"
+             goalProgramsOpen = origin["goalPrograms"] == "true"
+             testRequest = origin["testRequest"]
+-            assistantProgramId = origin["programId"]?.takeIf { id -> vm.state.value.goalPrograms.any { it.id == id } }
++            assistantProgramId = origin["programId"]
++            programReturnAmbitionId = origin["programReturnAmbition"]
+             routeOpen = origin["route"] == "true"
+             val returnedSessionId = origin["liveSession"]
+             liveOpen = origin["live"] == "true" && returnedSessionId != null && vm.state.value.live?.id == returnedSessionId
+@@ -1827,6 +1838,17 @@
+                         askScreenContext(question.selection, question.prompt)
+                     },
+                     referenceLines = programReading.value?.second.orEmpty().map(com.programmesport.programme.ProgramReferences::lineFr),
++                    backLabel = if (goalProgramsOpen) "Retour au programme" else "Retour aux ambitions",
++                    onOpenProgram = if (goalProgramsOpen) null else { expectedParent ->
++                        val currentGoal = vm.state.value.goals.singleOrNull { it.id == page.goalId }
++                        val currentParent = vm.state.value.goalPrograms.singleOrNull { it.id == expectedParent.id }
++                        if (currentGoal == page.goal && currentGoal?.programId == expectedParent.id && currentParent == expectedParent) {
++                            programReturnAmbitionId = page.goalId
++                            assistantProgramId = expectedParent.id
++                            goalProgramsOpen = true
++                            ambitionGoalId = null
++                        } else vm.message.value = "L’ambition ou son programme a changé. Relis sa fiche avant d’ouvrir le parent."
++                    },
+                     onBack = { ambitionGoalId = null },
+                     onRefresh = { ambitionGoalId?.let(vm::readAmbitionPage) },
+                     onClarifyConditions = {
+@@ -1948,7 +1970,14 @@
+                 }
+             } else if (goalProgramsOpen) {
+                 screenStates.SaveableStateProvider("goal-programs") {
+-                    GoalProgramsScreen(vm,state,{goalProgramsOpen=false;leaveSearchIfClear()},assistantProgramId)
++                    GoalProgramsScreen(vm, state, closeGoalPrograms, assistantProgramId,
++                        onOpenAmbition = { expectedParent, expectedGoal ->
++                            val currentGoal = vm.state.value.goals.singleOrNull { it.id == expectedGoal.id }
++                            val currentParent = vm.state.value.goalPrograms.singleOrNull { it.id == expectedParent.id }
++                            if (currentGoal == expectedGoal && currentGoal?.programId == expectedParent.id && currentParent == expectedParent)
++                                ambitionGoalId = expectedGoal.id
++                            else vm.message.value = "L’objectif ou son programme a changé. Reprends depuis ses données actuelles."
++                        })
+                 }
+             } else if (settingsOpen) {
+                 screenStates.SaveableStateProvider("settings") {

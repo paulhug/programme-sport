@@ -1,0 +1,32 @@
+JUnit version 4.13.2
+.E.E.E..E.E
+Time: 2.333
+There were 5 failures:
+1) completeCatalogueVariantsBeatTheGenericSynonymInsteadOfChangingTheirPhysicalConvention(com.programmesport.programme.CompositeFirstCalibrationVariantJourneyTest)
+org.junit.ComparisonFailure: Wall push-up expected:<[wall_]pushup> but was:<[]pushup>
+	at org.junit.Assert.assertEquals(Assert.java:117)
+	at com.programmesport.programme.CompositeFirstCalibrationVariantJourneyTest.completeCatalogueVariantsBeatTheGenericSynonymInsteadOfChangingTheirPhysicalConvention(CompositeFirstCalibrationVariantJourneyTest.kt:64)
+2) explicitVariantWithoutItsEquipmentDoesNotFallBackToTheHarderOrDifferentExercise(com.programmesport.programme.CompositeFirstCalibrationVariantJourneyTest)
+org.junit.ComparisonFailure: expected:<[incline_]pushup> but was:<[]pushup>
+	at org.junit.Assert.assertEquals(Assert.java:117)
+	at org.junit.Assert.assertEquals(Assert.java:146)
+	at com.programmesport.programme.CompositeFirstCalibrationVariantJourneyTest.explicitVariantWithoutItsEquipmentDoesNotFallBackToTheHarderOrDifferentExercise(CompositeFirstCalibrationVariantJourneyTest.kt:95)
+3) compositePhraseSelectsTheRequestedWallVariantForItsRealFirstMeasurementAndKeepsSixTargets(com.programmesport.programme.CompositeFirstCalibrationVariantJourneyTest)
+org.junit.ComparisonFailure: expected:<[wall_]pushup> but was:<[]pushup>
+	at org.junit.Assert.assertEquals(Assert.java:117)
+	at org.junit.Assert.assertEquals(Assert.java:146)
+	at com.programmesport.programme.CompositeFirstCalibrationVariantJourneyTest.compositePhraseSelectsTheRequestedWallVariantForItsRealFirstMeasurementAndKeepsSixTargets(CompositeFirstCalibrationVariantJourneyTest.kt:75)
+4) aSideVariantKeepsItsProtocolBoundaryAndCannotBecomeABilateralCalibration(com.programmesport.programme.CompositeFirstCalibrationVariantJourneyTest)
+org.junit.ComparisonFailure: expected:<[side]_plank> but was:<[front]_plank>
+	at org.junit.Assert.assertEquals(Assert.java:117)
+	at org.junit.Assert.assertEquals(Assert.java:146)
+	at com.programmesport.programme.CompositeFirstCalibrationVariantJourneyTest.aSideVariantKeepsItsProtocolBoundaryAndCannotBecomeABilateralCalibration(CompositeFirstCalibrationVariantJourneyTest.kt:137)
+5) exactDumbbellAliasKeepsFractionalPerHandLoadsAndAChangedConventionRequiresNewChoices(com.programmesport.programme.CompositeFirstCalibrationVariantJourneyTest)
+org.junit.ComparisonFailure: expected:<[db_]bench> but was:<[]bench>
+	at org.junit.Assert.assertEquals(Assert.java:117)
+	at org.junit.Assert.assertEquals(Assert.java:146)
+	at com.programmesport.programme.CompositeFirstCalibrationVariantJourneyTest.exactDumbbellAliasKeepsFractionalPerHandLoadsAndAChangedConventionRequiresNewChoices(CompositeFirstCalibrationVariantJourneyTest.kt:105)
+
+FAILURES!!!
+Tests run: 6,  Failures: 5
+

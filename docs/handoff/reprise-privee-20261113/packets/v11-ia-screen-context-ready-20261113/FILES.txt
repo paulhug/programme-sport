@@ -1,0 +1,15 @@
+domain-model/src/main/kotlin/com/programmesport/AssistantContextSelection.kt
+engine-core/src/main/kotlin/com/programmesport/AssistantSelectedContext.kt
+engine-core/src/main/kotlin/com/programmesport/AssistantModelPrivacy.kt
+engine-core/src/main/kotlin/com/programmesport/AssistantAmbitionCreation.kt
+engine-core/src/main/kotlin/com/programmesport/AssistantTurnRunner.kt
+engine-core/src/test/kotlin/com/programmesport/AssistantProgramSelectedContextTest.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantScreenContext.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantScreenContextSource.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantSession.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/GoalProgramsScreen.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantScreen.kt
+app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantScreenQuestionsTest.kt
+app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantScreenContextSourceTest.kt
+app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantProgramContextJourneyTest.kt
+assistant-program-screen-context-main.patch

@@ -1,0 +1,78 @@
+{
+  "engine-core/src/test/resources/chemin/c4/d42-legacy-road-protocols.json": {
+    "sha256": "7bda13ea8c5b9340f3df7e7710fec07c505d78612035323b1ba1e8aa87deef6b",
+    "origin": "captured existing qualified source/support"
+  },
+  "engine-core/src/test/kotlin/com/programmesport/chemin/c4/D42CoverageRoutingTest.kt": {
+    "sha256": "0ad0865e71d1e64cc71bc64bfc58dac52710d0e47fc6e37801cfe09f0d8eb54d",
+    "origin": "captured existing qualified source/support"
+  },
+  "engine-core/src/test/kotlin/com/programmesport/chemin/c4/reception/PathStructureCriticTest.kt": {
+    "sha256": "dd1c0b01f1ec989b04e8b79148fcbc8b9c5d1773085c4e7b5f9b1f35ee76f676",
+    "origin": "captured existing qualified source/support"
+  },
+  "engine-core/src/test/kotlin/com/programmesport/chemin/c4/composition/PathPrescriptionCriticTest.kt": {
+    "sha256": "bb5b92d08bfad559015a0745c1b291cb828aff073fabb5b88e46e2bc2680005e",
+    "origin": "captured existing qualified source/support"
+  },
+  "engine-core/src/test/kotlin/com/programmesport/chemin/c4/composition/PathComposerTest.kt": {
+    "sha256": "ce767a0aa2344c9fe456fcd17f77bf35d0513ecff4f6d4c2be0927f21af7a326",
+    "origin": "captured existing qualified source/support"
+  },
+  "engine-core/src/main/kotlin/com/programmesport/Engine.kt": {
+    "sha256": "9166f02ce2225734b429bc336fb13552aa4295ddeff58d7ca8d79e19c7ef253e",
+    "origin": "/tmp/v11-composite-temporal-realization-tested-20261113/engine-core/src/main/kotlin/com/programmesport/Engine.kt"
+  },
+  "engine-core/src/main/kotlin/com/programmesport/CoachRecovery.kt": {
+    "sha256": "9d8b0745a00479e3399f214952e2565f9657acfa0cb05833f93117d061d46031",
+    "origin": "/tmp/v11-composite-temporal-realization-tested-20261113/engine-core/src/main/kotlin/com/programmesport/CoachRecovery.kt"
+  },
+  "engine-core/src/main/kotlin/com/programmesport/programme/ProgramPreparationCoverage.kt": {
+    "sha256": "553e90818946ae559cd007ab91c961d8acb3ba8fe3fcc10b9614df25d6dacbde",
+    "origin": "owned delta"
+  },
+  "engine-core/src/main/kotlin/com/programmesport/chemin/c5/V11GeneralMethods.kt": {
+    "sha256": "64293d5d9ecd21d94926afc87131fe52cc9bd57e87ff4b72e5523348edd34881",
+    "origin": "/tmp/v11-composite-equipment-reference-tested-20261113/engine-core/src/main/kotlin/com/programmesport/chemin/c5/V11GeneralMethods.kt"
+  },
+  "experience-2027/src/test/kotlin/com/programmesport/experience/ambition/AmbitionPageSceneTest.kt": {
+    "sha256": "01c9acc837ec6a4915a8d332118e66cd9cdb2958cf95bb840c07729b4961bf17",
+    "origin": "captured existing qualified source/support"
+  },
+  "experience-2027/src/test/kotlin/com/programmesport/experience/ambition/AmbitionReadablePresentationTest.kt": {
+    "sha256": "5352e2fde5afd5999d66589861dfe003ec065181c92f7f6556be56c275fdd3eb",
+    "origin": "captured existing qualified source/support"
+  },
+  "experience-2027/src/test/kotlin/com/programmesport/experience/ambition/AmbitionAtelierSceneTest.kt": {
+    "sha256": "cb06510e023f2f46471f463fa67d60023bb4f28c409a4dc5771142d037e57245",
+    "origin": "captured existing qualified source/support"
+  },
+  "experience-2027/src/test/kotlin/com/programmesport/experience/ambition/ProgramPreparationCoverageJourneyTest.kt": {
+    "sha256": "d6cf4a20d9a5df6adb0771794e6d2cf41f643ed4b1f4d62cb5dc1efdb4ba41b4",
+    "origin": "owned delta"
+  },
+  "experience-2027/src/test/kotlin/com/programmesport/experience/ambition/CompositePreparationAvailabilityRegressionTest.kt": {
+    "sha256": "853cc0bab04c4ba8afdc28f8e87dc87f10d9937b267ff6ff3ccc0d98d88c2dd5",
+    "origin": "owned delta"
+  },
+  "experience-2027/src/main/kotlin/com/programmesport/experience/ambition/AmbitionRevisionScene.kt": {
+    "sha256": "0b8914516b3e223b953743b92ff75705e91723318ad8cab603a2667f9d30155f",
+    "origin": "captured existing qualified source/support"
+  },
+  "experience-2027/src/main/kotlin/com/programmesport/experience/ambition/AmbitionPageScene.kt": {
+    "sha256": "2ca01926a378f27354d440b78b9dc9de1306c825572b69a01287babad851dc62",
+    "origin": "captured existing qualified source/support"
+  },
+  "experience-2027/src/main/kotlin/com/programmesport/experience/ambition/AmbitionAtelierScene.kt": {
+    "sha256": "3eb452500e5181316b7e817d463cddc458c5b36c894418cc54e288fa49ac5ef0",
+    "origin": "owned delta"
+  },
+  "experience-2027/src/main/kotlin/com/programmesport/experience/ambition/AmbitionDisplayText.kt": {
+    "sha256": "9d0ec75f543efad9520f28395f36bf900f13a6af4fd76ed2cf60c18bacedc8b9",
+    "origin": "captured existing qualified source/support"
+  },
+  "experience-2027/src/main/kotlin/com/programmesport/experience/actions/ActionPresentation.kt": {
+    "sha256": "763bad5624e3ff8826aae4988b9e96a529aee9d3bb88ec7d16ed65339bed0990",
+    "origin": "captured existing qualified source/support"
+  }
+}

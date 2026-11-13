@@ -1,0 +1,4 @@
+21f4581c197b553a72a97803242a845ccb73dade22ae8af950fe4533612cb379  app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantScreen.kt
+336f178997bff4b85d2637501500bab76b9ac4fc49fe33d034f4facbe8c78bc1  app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantPanelCallbacks.kt
+a1759797a951433e87ee7c10c96150edf36b2f0a97630373121cd156abaadeac  app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantPanelCallbacksTest.kt
+09ab04db47cd1c6ade50b44ba5c8479ed3787d5861d6953772b53cd867923bd0  app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantPanelCancellationMainJourneyTest.kt

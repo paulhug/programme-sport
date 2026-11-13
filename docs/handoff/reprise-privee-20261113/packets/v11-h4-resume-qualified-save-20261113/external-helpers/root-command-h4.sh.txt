@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# Prepared only. Root owns authorization and the single Gradle process.
+set -euo pipefail
+if (( $# < 3 )); then
+    echo 'Usage: root-command.sh DISPOSABLE_EXACT_SOURCE EXTERNAL_RUN_ROOT GRADLE_TASK [ARGS...]' >&2
+    exit 2
+fi
+sport_source=$(realpath "$1")
+sport_run=$(realpath -m "$2")
+shift 2
+if [[ ! -e "$sport_source/.git" || ! -f "$sport_source/settings.gradle.kts" ]]; then
+    echo 'Require the exact disposable source with legitimate Git metadata; no synthetic revision.' >&2
+    exit 2
+fi
+if [[ "$sport_run" == "$sport_source" || "$sport_run" == "$sport_source/"* ]]; then
+    echo 'Run root must be outside source.' >&2
+    exit 2
+fi
+# These mkdir/copy operations occur only when Root explicitly runs this command.
+mkdir -p "$sport_run/gradle-home" "$sport_run/tmp-h4" "$sport_run/project-cache-h4"
+if [[ ! -f "$sport_run/gradle-home/gradle.properties" ]]; then
+    cp /workspace/sport-build/gradle-home/gradle.properties "$sport_run/gradle-home/gradle.properties"
+fi
+export JAVA_HOME=/workspace/sport-toolchain/java21
+export ANDROID_HOME=/workspace/sport-sdk/android-sdk
+export ANDROID_SDK_ROOT="$ANDROID_HOME"
+export ANDROID_USER_HOME=/workspace/sport-android-user
+export GRADLE_USER_HOME="$sport_run/gradle-home"
+export SAMSUNG_SDK_AAR=/workspace/sport-build/d56-health-auth-sdk/samsung-health-data-api-1.1.0.aar
+exec /workspace/sport-toolchain/gradle-9.6.0/bin/gradle     -p "$sport_source"     -I /tmp/v11-official-local-build-audit-20261113/buildout.init.gradle     --project-cache-dir "$sport_run/project-cache-h4"     -PsportBuildoutRoot="$sport_run/buildout-h4"     -PrequireSamsungSdk=true     -Djava.io.tmpdir="$sport_run/tmp-h4"     -Dorg.gradle.java.installations.paths=/workspace/sport-toolchain/java17,/workspace/sport-toolchain/java21     --no-daemon --no-configuration-cache --no-build-cache     --dependency-verification=strict --max-workers=1 --no-parallel --console=plain "$@"

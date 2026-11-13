@@ -1,0 +1,15 @@
+{
+  "cause": "HealthPeriodAnalysis put the entire episode/raw JSON graph in LaunchedEffect keys: replacing an equal-content overview may walk it on Main. Report/error slots were not keyed, so old report could survive until effect launch. Separately, actual Entry passes ZonedDateTime.toString bounds, but UI LocalDate.parse failed before Default analysis, making real historical analysis unavailable.",
+  "fix": "Use existing HealthImportReadOwner reference key; synchronous fresh visible result slot per exact source/window/open request; parse ISO instant/zoned bounds (legacy dates retain chosen zone) and analyze together on Default. Existing domain max366days/10000points/metrics untouched. Job checks reject late report/error publication; no new global cache or journal mutation.",
+  "sources": [
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthPeriodAnalysisRead.kt",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthAnalysisViews.kt",
+    "app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthPeriodAnalysisReadJourneyTest.kt"
+  ],
+  "sdk_tests_written": 5,
+  "sdk_tests_executed": 0,
+  "tests": "Actual analysis UI/domain analyzer accepts actual HealthBrowseWindow zoned strings; SAME10000episode synthetic List.equals counter baseline20000elementvisits vs expected0newComposekeyvisits; two controlled noncooperative source/window replacements reject late success/error and publish only current report; closed details do zero work; explicit offsets and legacy ParisDST23/25h exact. All counter expectations written, not executed.",
+  "limits": "Whole archive525653records is not loaded for this test: existing overview limit10000episodes remains. No claim that a noncooperative synchronous domain analyzer stops CPU mid-call; only continuation/publication is cancelled and current result slot isolated. No device latency claim.",
+  "checks": "Lexical imports OK1753files/1367symbols; balanced delimiters3sources. No Kotlin/SDK/Gradle/JVM/CI execution for this app-only delta.",
+  "preserved": "No Store/SQL/schema/permissions/crypto/backup/Root/pinned/Importer/permissionIPC/BodyVoyage/dailylabel sources changed; existing derived known totals and all31families preserved."
+}

@@ -6,11 +6,14 @@ import com.programmesport.*
 internal object AssistantLiveReplacement {
     data class Prepared(val edit: PlanEdit?, val facts: List<String>, val unavailable: String? = null)
 
-    fun resolve(text: String, world: AssistantWorld): AssistantIntentResolution? {
+    fun resolve(text: String, world: AssistantWorld, selected: AssistantContextSelection? = null): AssistantIntentResolution? {
         val clean = AssistantSignals.flatten(text).trimEnd('.', '!', '?', ' ')
         val phrase = Regex("^(?:remplace|remplacer|change)\\s+(.+?)\\s+par\\s+(.+?)\\s*$").matchEntire(clean) ?: return null
-        val session = world.input.sessions.singleOrNull { it.finished == null }
-            ?: return AssistantIntentResolution(null, "Commence une séance pour remplacer un de ses exercices. Aucune séance n’a été modifiée.")
+        val scoped=AssistantSessionScope.live(text,world,selected)
+        val session=scoped.session ?: return AssistantIntentResolution(null,requireNotNull(scoped.unavailable))
+        val selectedStep=selected?.takeIf {it.kind=="session"}?.reading?.takeIf {it.startsWith("step:")}?.removePrefix("step:")
+        if(selectedStep!=null && session.plan.steps.none {it.id==selectedStep})return AssistantIntentResolution(null,
+            "L’étape choisie n’est plus dans la prescription courante. Relis la séance avant de préparer son remplacement.")
         fun simplified(value: String) = AssistantSignals.flatten(value)
             .replace(Regex("^(?:(?:l|le|la|les|un|une|des|exercice)\\s+)+"), "").trim()
         fun matches(exercise: Exercise, value: String) = (listOf(exercise.id.replace('_', ' '), exercise.fr) + exercise.aliases)
@@ -19,6 +22,7 @@ internal object AssistantLiveReplacement {
             "ce mouvement", "ce mouvement la", "cet exercice la", "mouvement actuel")
         val targets = session.plan.steps.filter { step ->
             step.block in setOf(Block.MAIN, Block.CORE, Block.MOBILITY) && step.id !in session.done + session.skipped &&
+                (selectedStep == null || step.id == selectedStep) &&
                 if (current) step.id == session.current else world.pack.exercises.any { it.id == step.exercise && matches(it, phrase.groupValues[1]) }
         }
         val replacements = world.pack.exercises.filter { matches(it, phrase.groupValues[2]) }
@@ -27,7 +31,7 @@ internal object AssistantLiveReplacement {
         val target = targets.single()
         val replacement = replacements.single()
         if (target.exercise == replacement.id) return AssistantIntentResolution(null, "Cet exercice est déjà prévu. Rien n’est modifié.")
-        val intent = AssistantExecutableIntent.LiveReplacement(session.id, target.id, replacement.id)
+        val intent = AssistantExecutableIntent.LiveReplacement(session.id, target.id, replacement.id, AssistantSessionScope.binding(session))
         val prepared = prepare(world.pack, world.input, session, intent, world.now)
         return AssistantIntentResolution(intent.takeIf { prepared.edit != null },
             prepared.unavailable ?: "Le moteur a préparé le remplacement. Vérifie les nouvelles valeurs avant de les appliquer.",
@@ -38,6 +42,7 @@ internal object AssistantLiveReplacement {
         intent: AssistantExecutableIntent.LiveReplacement, now: Long): Prepared {
         fun refused(message: String, facts: List<String> = emptyList()) = Prepared(null, facts, message)
         if (session.id != intent.sessionId || session.finished != null) return refused("Cette séance n’est plus en cours.")
+        if(AssistantSessionScope.binding(session)!=intent.sourceBinding)return refused("La séance source a changé depuis cette proposition. Demande un nouveau remplacement à partir de son état actuel.")
         val target = session.plan.steps.singleOrNull { it.id == intent.targetStepId }
             ?: return refused("L’exercice choisi n’est plus dans cette séance.")
         val replacement = pack.exercises.singleOrNull { it.id == intent.exerciseId }

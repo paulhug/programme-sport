@@ -1,0 +1,39 @@
+package com.programmesport.adaptive
+
+import org.junit.Assert.*
+import org.junit.Test
+
+class BodyC14PhaseClockTest {
+    @Test fun firstObservationWinsAndDrawClockNeverUsesActionAnchor() {
+        var clock = 1_000L
+        val receipt = BodyC14PhaseReceipt("a".repeat(40)) { clock }
+        receipt.beginOpen()
+        clock = 1_050
+        receipt.observe(BodyC14PhaseReceipt.Phase.OPEN_KNOWN_READINGS_SEMANTICS)
+        clock = 1_080
+        receipt.observe(BodyC14PhaseReceipt.Phase.OPEN_KNOWN_READINGS_SEMANTICS)
+        receipt.draw(false, 9_000_000, 9_000_007)
+        assertEquals(50L, receipt.snapshot()[BodyC14PhaseReceipt.Phase.OPEN_KNOWN_READINGS_SEMANTICS])
+        assertEquals(7L, receipt.snapshot()[BodyC14PhaseReceipt.Phase.OPEN_MINIMAL_DRAW_DURATION])
+        assertFalse(receipt.complete())
+    }
+    @Test fun independentRegionAnchorAndMissingPhasesCannotBecomeCompleteReceipt() {
+        var clock = 100L
+        val receipt = BodyC14PhaseReceipt("b".repeat(40)) { clock }
+        receipt.beginOpen()
+        receipt.observe(BodyC14PhaseReceipt.Phase.OPEN_INTERACTIVE_DETAILS_SEMANTICS, 150)
+        clock = 200
+        receipt.beginRegion()
+        receipt.observe(BodyC14PhaseReceipt.Phase.REGION_HISTORY_SEMANTICS, 230)
+        assertEquals(30L, receipt.snapshot()[BodyC14PhaseReceipt.Phase.REGION_HISTORY_SEMANTICS])
+        assertFalse(receipt.complete())
+        assertThrows(IllegalArgumentException::class.java) {
+            receipt.observe(BodyC14PhaseReceipt.Phase.REGION_MINIMAL_HARDWARE_COMMIT, 199)
+        }
+    }
+    @Test fun zeroOrUnstampedShaIsRefused() {
+        listOf("", "a".repeat(8), "0".repeat(40)).forEach { sha ->
+            assertThrows(IllegalArgumentException::class.java) { BodyC14PhaseReceipt(sha) { 1 } }
+        }
+    }
+}

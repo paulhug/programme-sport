@@ -1,0 +1,5 @@
+81abfbb6ddaf01c240ed6b96fdb76e90bd54ab1f2b1d5ed1e031a78723e9f35a  outdoor-follow/src/main/kotlin/com/programmesport/nav/LiveGuidance.kt
+fc4e56a3d00fd28547c2246880168db51f13a43e8a2a446f71d671cfe740ee0f  outdoor-follow/src/main/kotlin/com/programmesport/nav/GuidanceRouteGeometry.kt
+07dc9c2a39c016e88aa79c2cb776c45ab255aea2582236abfbb0d3162e7a8e26  outdoor-follow/src/main/kotlin/com/programmesport/outing/OutdoorFollow.kt
+f4bc006c015d04deef11d97b6739b10791bb377cb52e277a14fb1b76aa10bad5  outdoor-follow/src/test/kotlin/com/programmesport/nav/LiveGuidanceGeometryTest.kt
+c7641614ff319da1ab02e3a15f9a440cbb65e432fdc209b153e5dd2ffa6a121d  outdoor-follow/src/test/kotlin/com/programmesport/nav/OutdoorFollowGeometryTest.kt

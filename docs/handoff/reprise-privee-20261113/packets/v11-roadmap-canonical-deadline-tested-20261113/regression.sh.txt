@@ -1,0 +1,8 @@
+#!/bin/bash
+set -euo pipefail
+HERE=/tmp/v11-roadmap-deadline-validation-20261113-02/green
+BASE=/tmp/v11-main-core-integration-20261113-01
+CP="$HERE/out/main:$HERE/out/test:$(cat "$BASE/classpath.txt")"
+printf '%s' "$CP" > "$HERE/classpath.txt"
+cd "$BASE/engine-core"
+/workspace/sport-toolchain/java21/bin/java -Xmx1g -cp "$CP" org.junit.runner.JUnitCore $(cat "$HERE/targeted-classes.txt") > "$HERE/regression-junit.log" 2>&1

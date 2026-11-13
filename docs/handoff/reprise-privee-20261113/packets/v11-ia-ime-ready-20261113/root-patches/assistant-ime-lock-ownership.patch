@@ -1,0 +1,22 @@
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt
+@@ -268,7 +268,7 @@
+             // application looked like a default Android application whatever colours it wore.
+             // That is why three recettes in a row asked for a redesign and got adjustments.
+             MaterialTheme(colorScheme = colors, typography = SportTypography, shapes = SportShapes) {
+-                CompositionLocalProvider(LocalAppLock provides lockControls, LocalSportHaptics provides state.settings.haptics,
++                CompositionLocalProvider(LocalAppLock provides lockControls, LocalAssistantInputEnabled provides { !appLock.controller.state.value.locked }, LocalSportHaptics provides state.settings.haptics,
+                     LocalGoalFormZone provides AmbitionPathFeedClock.presentationZone(state.settings)) {
+                     // Guidage Outdoor : le réglage haptique suit aussi les vibrations écran éteint (VIBRATE).
+                     LaunchedEffect(state.settings.haptics,state.settings.guidanceVibration,state.settings.guidanceVoice,state.settings.guidanceTurns,state.settings.guidanceWaypoints) { ((application as SportApplication).outdoorGuidance.output as? AndroidGuidanceOutput)?.let {
+@@ -1488,6 +1488,10 @@
+         LocalGoalFormZone provides civilClock.zone,
+         LocalSelfWorld provides selfHost.world, LocalAskAct provides askAct, LocalNarrate provides vm::narrate, LocalNarrationPolicy provides narrationPolicy, LocalDayWeather provides vm.dayWeatherHost,
+         LocalOpenDigitalBody provides { goToTab(6); bodyView = "digital" },
++        LocalAssistantContextRequest provides { assistantContextRequestId },
++        LocalAssistantSurfaceActive provides { assistantOpen && !routeOpen && detailId == null && !coachOpen &&
++            !ambitionOpen && ambitionGoalId == null && modal == null && trainingRecapId == null &&
++            (!weekReviewOpen || weekReviewAssistant) },
+         LocalWeekReview provides { weekReviewSource = false; weekReviewAssistant = false; weekReviewOpen = true }) {
+     val weekSourceOverlay = detailId != null || trainingRecapId != null || modal != null || coachOpen || testsOpen || routeOpen
+     if (weekReviewOpen && !(weekReviewAssistant && assistantOpen) && !(weekReviewSource && weekSourceOverlay)) WeekReview2027(vm, state, { weekReviewOpen = false },

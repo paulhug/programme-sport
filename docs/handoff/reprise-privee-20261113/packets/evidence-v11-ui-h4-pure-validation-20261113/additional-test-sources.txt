@@ -1,0 +1,12 @@
+/tmp/v11-ui-integration-20261113-h4/full/engine-core/src/test/kotlin/com/programmesport/AssistantReplyGuardTest.kt
+/tmp/v11-ui-integration-20261113-h4/full/engine-core/src/test/kotlin/com/programmesport/ContinuationRoutingTest.kt
+/tmp/v11-ui-integration-20261113-h4/full/engine-core/src/test/kotlin/com/programmesport/programme/ProgramSheetAiTest.kt
+/tmp/v11-ui-integration-20261113-h4/full/engine-core/src/test/kotlin/com/programmesport/PlannedSessionFollowUpTest.kt
+/tmp/v11-ui-integration-20261113-h4/full/engine-core/src/test/kotlin/com/programmesport/CanonicalWeekInheritanceJourneyTest.kt
+/tmp/v11-ui-integration-20261113-h4/full/engine-core/src/test/kotlin/com/programmesport/LoadedWalkWeeklyCapReceptionTest.kt
+/tmp/v11-ui-integration-20261113-h4/full/engine-core/src/test/kotlin/com/programmesport/WeeklyCapabilityTest.kt
+/tmp/v11-ui-integration-20261113-h4/full/engine-core/src/test/kotlin/com/programmesport/WeeklyBudgetsHostTest.kt
+/tmp/v11-ui-integration-20261113-h4/full/engine-core/src/test/kotlin/com/programmesport/PlannedActivityRelocationTest.kt
+/tmp/v11-ui-integration-20261113-h4/full/engine-core/src/test/kotlin/com/programmesport/WeeklyBudgetPlannerAdapter.kt
+/tmp/v11-ui-integration-20261113-h4/full/engine-core/src/test/kotlin/com/programmesport/AssistantTestProfile.kt
+/tmp/v11-ui-integration-20261113-h4/full/engine-core/src/test/kotlin/com/programmesport/LoadedCarryFixture.kt

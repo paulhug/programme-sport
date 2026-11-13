@@ -1,0 +1,23 @@
+--- a/app-ui/src/samsung/kotlin/com/programmesport/adaptive/SamsungHealthEntry.kt
++++ b/app-ui/src/samsung/kotlin/com/programmesport/adaptive/SamsungHealthEntry.kt
+@@ -183,8 +183,18 @@
+             Text("Inclure la localisation GPS (autorisation distincte)")
+         }
+         Button(enabled=!busy && activity!=null,onClick={action {
+-            val granted=store.value.requestPermissions(plan().permissions(),requireNotNull(activity))
+-            message=if(granted.containsAll(plan().permissions()))"Lecture autorisée pour cette sélection." else "Autorisation partielle ou refusée. Aucune lecture effectuée."
++            val selected=plan();val requested=selected.permissions()
++            val granted=store.value.requestPermissions(requested,requireNotNull(activity))
++            currentCoroutineContext().ensureActive()
++            if(!lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
++                message="Reviens sur cet écran pour vérifier les autorisations avant de lire."
++                return@action
++            }
++            if(selected!=plan()) {
++                message="La sélection a changé. Vérifie la famille et la période avant de lire."
++                return@action
++            }
++            message=if(granted.containsAll(requested))"Lecture autorisée pour cette sélection." else "Autorisation partielle ou refusée. Aucune lecture effectuée."
+         }}) { Text("Autoriser cette famille") }
+         Button(enabled=!busy && preview==null && session?.cursor?.complete!=true,onClick={action {
+             val current=session ?: SamsungReadSession(plan(),transport.value,archive).also { session=it }

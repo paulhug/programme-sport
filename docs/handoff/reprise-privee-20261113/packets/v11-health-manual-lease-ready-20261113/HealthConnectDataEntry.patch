@@ -1,0 +1,25 @@
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/HealthConnectDataEntry.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/HealthConnectDataEntry.kt
+@@ -619,7 +619,12 @@
+                 refresh()
+             } }) { Text("Arrêter le rattrapage au ${failed.untilExclusive}") }
+         }
+-        if(manualState!=null) HealthSourceState(if(actionFailure)status else healthManualStatusFr(requireNotNull(manualState)),busy=manualActive && !actionFailure,
++        val displayedImportChoice=try {choice()} catch(_:Exception) {null}
++        val previousSelection=manualState?.let {saved->displayedImportChoice?.let {healthManualHasDifferentSelection(saved,it)}}==true
++        if(previousSelection)Text("Le bilan conservé concerne une autre sélection. Ce nouveau choix n’a pas encore été lu.",
++            Modifier.testTag("hc-manual-different-selection"))
++        if(manualState!=null) HealthSourceState(if(actionFailure)status else
++            (if(previousSelection)"Bilan de la sélection précédente : " else "")+healthManualStatusFr(requireNotNull(manualState)),busy=manualActive && !actionFailure,
+             failure=actionFailure || manualState?.phase==HealthManualImportPhase.FAILED,modifier=Modifier.testTag("hc-data-status"))
+         else HealthSourceState(if(browseOnly)"Ton archive locale" else "État de la lecture",status,busy=busy,failure=actionFailure,
+             retry=if(!busy && actionFailure && (browseOnly || data==null))({action {
+@@ -629,7 +634,7 @@
+         if(!browseOnly) {
+         if(advanced)HealthDataCoverageEntry({coverageOpen=true},dataOverride=data)
+         // Local receipts only: opening diagnostics never requests a provider or an import.
+-        HealthClosedImportDiagnostics(imports,manualState?.runId,manualState?.dailyFaults.orEmpty(),diagnostic) {type->
++        HealthClosedImportDiagnostics(imports,manualState?.runId,manualState?.dailyFaults.orEmpty(),diagnostic,currentRun=manualDiagnosticRun) {type->
+             com.programmesport.healtharchive.presentation.SamsungPresentation.healthConnectFamilies[type] ?: "Famille Health Connect"
+         }
+         if(job!=null) { LinearProgressIndicator(Modifier.fillMaxWidth());TextButton(onClick={job?.cancel()}) { Text("Mettre en pause") } }

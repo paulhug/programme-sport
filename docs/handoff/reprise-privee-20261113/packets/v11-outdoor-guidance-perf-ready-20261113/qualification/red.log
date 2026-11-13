@@ -1,0 +1,54 @@
+/tmp/v11-outdoor-guidance-perf-validation-20261113/tests/GuidanceMotionTest.kt:155:36: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+        assertTrue(unknown.whyNotFr!!.contains("retrouvés"))
+                                   ^^
+/tmp/v11-outdoor-guidance-perf-validation-20261113/tests/LiveGuidanceTest.kt:48:53: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'LiveGuidance.Eta'.
+        assertEquals(mid.remainingM!! / 3.0, mid.eta!!.seconds.toDouble(), mid.remainingM!! / 3.0 * 0.15)
+                                                    ^^
+/tmp/v11-outdoor-guidance-perf-validation-20261113/tests/LiveGuidanceTest.kt:48:90: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'Double'.
+        assertEquals(mid.remainingM!! / 3.0, mid.eta!!.seconds.toDouble(), mid.remainingM!! / 3.0 * 0.15)
+                                                                                         ^^
+/tmp/v11-outdoor-guidance-perf-validation-20261113/tests/LiveGuidanceTest.kt:181:99: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'Double'.
+        assertTrue("reprise ${resumed?.alongM} tour $L", resumed?.alongM != null && resumed.alongM!! < L)
+                                                                                                  ^^
+JUnit version 4.13.2
+.E.E.E.E.E.E
+Time: 1.751
+There were 6 failures:
+1) liveWrapperAndSnapshotShareTheCapturedGeometryAfterCallerCorrections(com.programmesport.nav.OutdoorFollowGeometryTest)
+org.junit.ComparisonFailure: expected:<[5b2dddc3a6c12653bcdae5edc99f34538e93345cc403bb3a00231296845faac9]> but was:<[235e529095131160acdfb92fa9b50cb5766ababa6ac94abe8aab2c6d57c4d5e8]>
+	at org.junit.Assert.assertEquals(Assert.java:117)
+	at org.junit.Assert.assertEquals(Assert.java:146)
+	at com.programmesport.nav.OutdoorFollowGeometryTest.liveWrapperAndSnapshotShareTheCapturedGeometryAfterCallerCorrections(OutdoorFollowGeometryTest.kt:42)
+2) roadbookCannotBeAdmittedForTheListReadBeforeAnImporterReplacement(com.programmesport.nav.OutdoorFollowGeometryTest)
+java.lang.AssertionError: expected null, but was:<com.programmesport.outing.OutdoorFollow@7d907bac>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotNull(Assert.java:756)
+	at org.junit.Assert.assertNull(Assert.java:738)
+	at org.junit.Assert.assertNull(Assert.java:748)
+	at com.programmesport.nav.OutdoorFollowGeometryTest.roadbookCannotBeAdmittedForTheListReadBeforeAnImporterReplacement(OutdoorFollowGeometryTest.kt:30)
+3) exposedGeometryCannotBeMutatedThroughAMutableListCast(com.programmesport.nav.LiveGuidanceGeometryTest)
+java.lang.AssertionError: Captured geometry must be immutable
+	at org.junit.Assert.fail(Assert.java:89)
+	at com.programmesport.nav.LiveGuidanceGeometryTest.exposedGeometryCannotBeMutatedThroughAMutableListCast(LiveGuidanceGeometryTest.kt:76)
+4) importerListMutationCannotPutTheSnapshotKeyOutOfStepWithItsIndexOrManeuvers(com.programmesport.nav.LiveGuidanceGeometryTest)
+org.junit.ComparisonFailure: expected:<[ecfc70c7108a9407d954f94a19498eb4ffc3b4d3423f716ce063eca5417ec085]> but was:<[59569477bb92559110208cd13fb45f0ccd6a84a769b3817b1048bd0454610118]>
+	at org.junit.Assert.assertEquals(Assert.java:117)
+	at org.junit.Assert.assertEquals(Assert.java:146)
+	at com.programmesport.nav.LiveGuidanceGeometryTest.importerListMutationCannotPutTheSnapshotKeyOutOfStepWithItsIndexOrManeuvers(LiveGuidanceGeometryTest.kt:40)
+5) changedGeometryWithTheSameIdGetsItsOwnKeyAndCannotRestoreAnOlderOwner(com.programmesport.nav.LiveGuidanceGeometryTest)
+java.lang.AssertionError
+	at org.junit.Assert.fail(Assert.java:87)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at org.junit.Assert.assertNotNull(Assert.java:713)
+	at org.junit.Assert.assertNotNull(Assert.java:723)
+	at com.programmesport.nav.LiveGuidanceGeometryTest.changedGeometryWithTheSameIdGetsItsOwnKeyAndCannotRestoreAnOlderOwner(LiveGuidanceGeometryTest.kt:63)
+6) repeatedCheckpointsNeverTraverseTheCapturedTwentyThousandPointSourceAgain(com.programmesport.nav.LiveGuidanceGeometryTest)
+java.lang.AssertionError: Checkpoint work must not grow with the source point count expected:<0> but was:<6000000>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:120)
+	at com.programmesport.nav.LiveGuidanceGeometryTest.repeatedCheckpointsNeverTraverseTheCapturedTwentyThousandPointSourceAgain(LiveGuidanceGeometryTest.kt:26)
+
+FAILURES!!!
+Tests run: 6,  Failures: 6
+

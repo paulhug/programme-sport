@@ -1,0 +1,3 @@
+experience-2027/src/main/kotlin/com/programmesport/experience/training/LiveSetLoadSteps.kt
+experience-2027/src/test/kotlin/com/programmesport/experience/training/LiveDraftConventionNoticeTest.kt
+app-ui/src/test/kotlin/com/programmesport/adaptive/LiveDraftEquipmentReturnJourneyTest.kt

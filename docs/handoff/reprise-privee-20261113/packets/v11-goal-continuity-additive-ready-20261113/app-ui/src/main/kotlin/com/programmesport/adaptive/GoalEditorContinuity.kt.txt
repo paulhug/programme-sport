@@ -1,0 +1,79 @@
+package com.programmesport.adaptive
+
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.programmesport.Goal
+
+/** An editing source is a complete immutable fact, not merely its id or modified timestamp.
+ * This holder is saved only inside the private RAM registry, never Android SavedState.
+ */
+internal class GoalEditorContinuity(initial: Goal?) {
+    var source by mutableStateOf(initial)
+        private set
+    val fields = VolatileUiStateMemory()
+    var conflict by mutableStateOf(false)
+    fun matches(latest: Goal?) = source == latest
+    fun reload(latest: Goal) {
+        source = latest
+        conflict = false
+        fields.clear()
+    }
+}
+
+/** Keeps the original source and its unsubmitted fields together across rotation/return.
+ * A live source update never silently rebases old fields onto new metadata. Reload is explicit.
+ * The caller must ALSO compare expected inside its database transaction (the UI check is not CAS).
+ */
+@Composable
+internal fun GoalEditorContinuityHost(
+    initial: Goal?, latest: Goal?, prefix: String, dismiss: () -> Unit,
+    save: (Goal?, Goal) -> Unit,
+    ownerIdentity: String? = initial?.id,
+    content: @Composable (Goal?, () -> Unit, (Goal) -> Unit) -> Unit,
+) {
+    key(ownerIdentity, prefix) {
+        val memory: CentralNavigationMemory = viewModel()
+        val owner = rememberVolatileEditorOwner(memory, prefix)
+        VolatileUiStateHost(memory.editorUiState(owner)) {
+            val session = rememberSaveable { GoalEditorContinuity(initial) }
+            val current by rememberUpdatedState(latest)
+            val commit by rememberUpdatedState(save)
+            val close by rememberUpdatedState(dismiss)
+            val leave: () -> Unit = { memory.releaseEditor(owner); close() }
+            LaunchedEffect(latest) {
+                if (!session.matches(latest) || ownerIdentity != null && session.source == null) session.conflict = true
+            }
+            val missingOriginal = ownerIdentity != null && session.source == null
+            if (!missingOriginal) VolatileUiStateHost(session.fields) {
+                content(session.source, leave) { value ->
+                    if (session.matches(current)) commit(session.source, value)
+                    else session.conflict = true
+                }
+            }
+            if (session.conflict || missingOriginal) AlertDialog(
+                onDismissRequest = { if (missingOriginal) leave() else session.conflict = false },
+                modifier = Modifier.testTag("goal-source-changed"),
+                title = { Text(if (current == null) "Cet objectif n’est plus enregistré" else "Cet objectif a changé") },
+                text = { Text(if (missingOriginal)
+                    "La source de cet objectif n’est plus disponible dans cette ouverture. Aucun nouvel objectif ne sera créé à sa place."
+                    else if (current == null)
+                    "Ton brouillon reste ici, mais il ne peut pas recréer un objectif supprimé. Fermer abandonnera ces saisies."
+                    else "Ton brouillon est conservé. Il ne remplacera pas la nouvelle version. Recharger remplacera les saisies non enregistrées par l’objectif actuel.") },
+                confirmButton = {
+                    TextButton({ current?.let(session::reload) ?: leave() }, Modifier.testTag("goal-reload-source")) {
+                        Text(if (current == null) "Fermer l’éditeur" else "Recharger l’objectif actuel")
+                    }
+                },
+                dismissButton = {
+                    if (!missingOriginal) TextButton({ session.conflict = false }, Modifier.testTag("goal-keep-draft")) { Text("Garder mon brouillon") }
+                },
+            )
+        }
+    }
+}

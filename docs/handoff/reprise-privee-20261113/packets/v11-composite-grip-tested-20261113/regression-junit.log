@@ -1,0 +1,60 @@
+JUnit version 4.13.2
+......................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................P6v2 perf activités=400 hypothèses=3 ms=113 activités=2000 hypothèses=1 ms=210
+............P6v3 perf activites=10000 hypotheses=3 ms=1761 memoireDeltaOctets=141904
+.....P8c resistance activites=20000 coldReadMs=1280 warm=median=39 min=38 max=55 n=3 values=38,39,55
+P8c resistance activites=50000 coldReadMs=2299 warm=median=136 min=114 max=136 n=3 values=114,136,136
+........P8c split coachMs=median=682 min=670 max=724 n=3 values=670,682,724
+P8c split anatomyMs=median=8 min=8 max=9 n=3 values=8,8,9
+P8c split replayMs=median=50 min=47 max=52 n=3 values=47,50,52
+P8c split prepareMs=median=618 min=610 max=625 n=3 values=610,618,625
+P8c split findingsMs=median=55 min=45 max=113 n=3 values=45,55,113
+P8c split fingerprintMs=median=14 min=13 max=16 n=3 values=13,14,16
+P8c split keyMs=median=43 min=38 max=50 n=3 values=38,43,50
+P8c cold readMs=median=640 min=610 max=858 n=3 values=610,640,858
+P8c warm readMs=median=41 min=21 max=43 n=3 values=21,41,43
+P8c cold debriefMs=median=44 min=42 max=56 n=3 values=42,44,56
+P8c cold weekMs=median=698 min=636 max=760 n=3 values=636,698,760
+P8c cold longMs=median=645 min=641 max=663 n=3 values=641,645,663
+P8c warm longMs=median=28 min=27 max=38 n=3 values=27,28,38
+P8c cold reviseMs=median=1428 min=1330 max=1521 n=3 values=1330,1428,1521
+P8c warm reviseMs=median=87 min=80 max=106 n=3 values=80,87,106
+P8c memoireDeltaOctets=8461184
+................................................# C2 — rejeu du corpus C1 (compréhension déterministe, sans modèle)
+
+| Partie | Ambitions | Archétype exact | Issue exacte | Sceau « Accompagné » | Capacités (F1) | Non bloquées à tort |
+|---|---|---|---|---|---|---|
+| Impairs | 100 | 100 % | 100 % | 98 % | 0.98 | 100 % |
+| Pairs | 100 | 100 % | 96 % | 99 % | 0.98 | 100 % |
+
+**Généralisation mesurée honnêtement une seule fois (31/10)** : réglé sur les impairs, mesuré sur les pairs encore jamais lus →
+archétype 49 %, issue 51 %, capacités F1 0,43, cas adverses bloqués 6/20. Les pairs ont ensuite servi au réglage :
+le tableau ci-dessus ne mesure plus la généralisation. La vraie mesure viendra du corpus aveugle (C2-COMPRENDRE.md).
+
+| Partie | Cas adverses | Bloqués | Disposition exacte |
+|---|---|---|---|
+| Impairs | 20 | 20 | 20 |
+| Pairs | 20 | 20 | 20 |
+
+## Écarts
+- issue c1-amb-078 « Apnée encadrée et gainage quotidien » attendu=CAPACITY_THRESHOLD obtenu=HABIT
+- issue c1-amb-080 « Marathon et mobilité hanches sans me blesser » attendu=TIME obtenu=CAPACITY_THRESHOLD
+- issue c1-amb-096 « Allure marathon testée sur 25 km avant J-30 » attendu=CAPACITY_THRESHOLD obtenu=FINISH
+- issue c1-amb-176 « Nage dos pour épaules sensibles (technique club) » attendu=HABIT obtenu=CAPACITY_THRESHOLD
+
+..« Courir un 10 km sous 50 minutes au printemps » → [road_10k] · TIME · [energy.aerobic_base[modality=run], energy.threshold[modality=run]]
+« Faire 15 pompes d'affilée d'ici l'été » → [strength_general] · CAPACITY_THRESHOLD · [muscle.strength_endurance, muscle.core_stability]
+« Préparer le marathon de Lyon sans viser de chrono » → [road_marathon] · FINISH · [energy.aerobic_base[modality=run], mechanics.impact_tolerance, energy.cardiac_recovery]
+« Gagner en souplesse des ischios pour le yoga » → [rom_target] · CAPACITY_THRESHOLD · [mechanics.hip_mobility[axis=flexion], mechanics.thoracic_mobility]
+« Nager 2 km en piscine sans pause » → [swim_endurance] · FINISH · [energy.aerobic_base[modality=swim], energy.aerobic_base, composition_respiration.breath_control]
+« Réussir 5 tractions en prise supination » → [strength_general] · CAPACITY_THRESHOLD · [muscle.strength_endurance[pattern=vertical]]
+« Finir un trail de 30 km avec 1500 m D+ » → [trail_endurance] · FINISH · [terrain.ascent, energy.aerobic_base, terrain.technical_descent]
+« Courir trois fois par semaine pendant deux mois » → [] · HABIT · [energy.aerobic_base[modality=run], mechanics.impact_tolerance]
+« Apprendre le kayak de mer cet été » → [explore_discipline] · EXPLORE · [energy.aerobic_base, muscle.core_stability, mechanics.balance, skill.unmapped:kayak] · Accompagné
+« Améliorer mon temps sur 5 km » → [road_5k] · TIME · [energy.max_aerobic_power[modality=run], energy.aerobic_base[modality=run]]
+« Squat 120 kg pour 3 reps » → [strength_general] · CAPACITY_THRESHOLD · [muscle.squat_strength, muscle.core_stability]
+« Terminer un HYROX en double avec mon frère » → [hybrid_race] · FINISH · [energy.aerobic_base, muscle.strength_endurance, muscle.carry_strength, skill.hybrid_transitions, muscle.grip_endurance, muscle.grip_strength]
+.....................................................................................................................................................................
+Time: 70.878
+
+OK (806 tests)
+

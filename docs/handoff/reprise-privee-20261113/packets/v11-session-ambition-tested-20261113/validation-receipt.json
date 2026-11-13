@@ -1,0 +1,61 @@
+{
+  "status": "PASS",
+  "snapshot": "/tmp/v11-session-ambition-validation-20261113-04",
+  "delivery": "/tmp/v11-session-ambition-tested-20261113",
+  "exactCoreSources": "/tmp/v11-session-ambition-core-exact-20261113",
+  "compiledMainModules": [
+    "engine-core",
+    "experience-2027"
+  ],
+  "compiledMainFiles": 3,
+  "compiledTestModules": [
+    "engine-core",
+    "experience-2027"
+  ],
+  "compiledTestFiles": 2,
+  "reusedMainModules": [
+    "domain-model",
+    "content",
+    "engine-core"
+  ],
+  "executedTestModules": [
+    "engine-core",
+    "experience-2027"
+  ],
+  "domainModelTestsExecuted": false,
+  "contentTestsExecuted": false,
+  "androidCompiledLocally": false,
+  "junit": {
+    "newTests": 11,
+    "newSeconds": 1.597,
+    "regressionTests": 852,
+    "regressionClasses": 97,
+    "regressionSeconds": 74.558,
+    "privacyTests": 8,
+    "privacySeconds": 0.509,
+    "failures": 0
+  },
+  "recovery22IncludedInRegression": true,
+  "privacy8IncludedInFinalClasspath": true,
+  "testClasspathCorrection": "Composite revision test overlay added explicitly; canonical overlay already supplies this class. Privacy family contains 2 new marker tests plus 6 AssistantModelPrivacy tests (8 total), separately executed with the final integrated classpath.",
+  "compilationMode": "Isolated same-module Kotlin incremental overlays; no clean whole-tree rebuild claimed. -nowarn, not -Werror.",
+  "sourceSha256": {
+    "engine-core/src/main/kotlin/com/programmesport/programme/SessionAmbitionContributions.kt": "e02ddede739d3f6e5a0b8be1b24b456604c74608a7c0b9c20c72c29ce3a36d75",
+    "engine-core/src/main/kotlin/com/programmesport/programme/ProgramProgress.kt": "c1896bbef88a66f654383b1b72975a67c1fd5d708e1ca976c1b9d7fe7b37f69b",
+    "engine-core/src/test/kotlin/com/programmesport/programme/SessionAmbitionContributionsTest.kt": "60e06a5324cad1e13f69d9342ca0e14c9dc635beb2a433bfa04a5f027ca8f556",
+    "experience-2027/src/main/kotlin/com/programmesport/experience/training/SessionContributionScene.kt": "0903bc087a977285b746262fd2d67fc6bbc9df6ba2d3cef53f8e425c8208a63b",
+    "experience-2027/src/test/kotlin/com/programmesport/experience/training/SessionContributionScenesTest.kt": "5a40b42cea5b113cc707a1c1ec1b37f6d438f65b2c34309e28b447c0fd041410",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/SessionAmbitionContributions2027.kt": "55c2cb4857ba83daa9a028e0729fd9bda33bea4eb3b0dd501fe15bf8da80592e"
+  },
+  "dependenciesSha256": {
+    "engine-core/src/main/kotlin/com/programmesport/SessionTime.kt": "f02a4cc09c655ac16bb2abb2602257d804382bbfb1701329a90b89bf0031b229",
+    "engine-core/src/main/kotlin/com/programmesport/SessionRecovery.kt": "90409205fe8e77a59d38f93d7385f9a13cafdc6bc9105b5450a05bde4292947c",
+    "engine-core/src/main/kotlin/com/programmesport/SessionReducer.kt": "1cfa8f5e17ad23da327177c4478c3dd368a5dcd7e5c6190568f0a885556d87f3",
+    "engine-core/src/main/kotlin/com/programmesport/AssistantModelPrivacy.kt": "bdf9258720f6fa0511b14363c99073ae2eda347f2633331a495b6b08da3643c7"
+  },
+  "comparisonScope": "Actual predecessor activity event only, under the same current goal/program/settings context; no historical global snapshot reconstructed.",
+  "privacyScope": "Local reading does not authorize model access. modelFacts requires explicit current Health permission and authorized facts for private composite/body activity; no production IA consumer claimed in this delivery.",
+  "noAutomaticWrites": true,
+  "workspaceMatchesTestedCopy": true,
+  "appUiSourceOnly": "app-ui/src/main/kotlin/com/programmesport/adaptive/SessionAmbitionContributions2027.kt"
+}

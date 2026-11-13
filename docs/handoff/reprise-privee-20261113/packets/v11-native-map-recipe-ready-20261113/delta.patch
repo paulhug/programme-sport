@@ -1,0 +1,554 @@
+--- /dev/null
++++ b/tools/native-durability/native_map_recipe.py
+@@ -0,0 +1,311 @@
++#!/usr/bin/env python3
++"""Staged capture on an existing, explicitly selected Preview AVD; no build/install/reset/grant.
++
++init admits APK/source/certificate + emulator. step performs exactly one ordered step;
++inspect protocol prints the executable sequence. Failed actions never replay implicitly.
++Every pixel receipt needs real inspection; selected 3D is NOT an extrusion/GPU verdict.
++"""
++import argparse
++import datetime as dt
++import hashlib
++import json
++import re
++import subprocess
++import sys
++import time
++import uuid
++from pathlib import Path
++import xml.etree.ElementTree as ET
++
++sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
++from ci_dex_provenance import verify_apk
++from cw076_capture_receipt import png_dimensions, unique_object
++
++PACKAGE = 'com.programmesport.adaptive.preview'
++CERT = 'df0def04a5dc26aa71382b314f60616964ee7f9a99f2d58a799b13f6e0b4f74f'
++CONTRACT = 'native-map-existing-avd-recipe-v1'
++STEPS = ('baseline', 'flat', 'inclined', 'interrupted', 'returned', 'flat-return')
++CONTROLS = {'flat': 'Vue 2D à plat', 'inclined': 'Vue 3D en perspective', 'flat-return': 'Vue 2D à plat'}
++
++
++def require(ok, message):
++    if not ok:
++        raise ValueError(message)
++
++
++def sha(data):
++    return hashlib.sha256(data).hexdigest()
++
++
++def utc():
++    return dt.datetime.now(dt.timezone.utc).isoformat()
++
++
++def read_json(path):
++    require(path.is_file() and not path.is_symlink() and path.stat().st_size <= 4_000_000, 'Regular bounded receipt required')
++    return json.loads(path.read_text(), object_pairs_hook=unique_object)
++
++
++def write_json(path, value):
++    raw = (json.dumps(value, ensure_ascii=False, sort_keys=True, indent=2) + '\n').encode()
++    require(not path.is_symlink(), 'Receipt symlink prohibited')
++    temporary = path.with_name(path.name + '.' + uuid.uuid4().hex + '.tmp')
++    with temporary.open('xb') as out:
++        out.write(raw)
++    temporary.replace(path)
++    return sha(raw)
++
++
++def parse_tree(raw):
++    require(len(raw) <= 4_000_000 and '<!DOCTYPE' not in raw and '<!ENTITY' not in raw, 'Bounded UI XML required')
++    start, end = raw.find('<hierarchy'), raw.rfind('</hierarchy>')
++    require(start >= 0 and end > start, 'UI hierarchy missing')
++    return ET.fromstring(raw[start:end + len('</hierarchy>')])
++
++
++def box(node):
++    match = re.fullmatch(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', node.get('bounds', ''))
++    require(match is not None, 'Visible bounds required')
++    values = tuple(map(int, match.groups()))
++    require(values[2] > values[0] and values[3] > values[1], 'Empty bounds')
++    return values
++
++
++def select_control(tree, description):
++    hits = [n for n in tree.iter('node') if n.get('package') == PACKAGE and n.get('content-desc') == description
++            and n.get('enabled') == 'true' and n.get('clickable') == 'true']
++    require(len(hits) == 1, 'One enabled exact control required: ' + description)
++    return box(hits[0])
++
++
++def map_box(tree):
++    boxes = {box(n) for n in tree.iter('node') if n.get('package') == PACKAGE
++             and n.get('content-desc', '').startswith('Carte Outdoor.')}
++    require(len(boxes) == 1, 'One actual exposed map viewport required; native/fallback is not inferred')
++    return next(iter(boxes))
++
++
++class Device:
++    def __init__(self, adb, serial, port):
++        require(re.fullmatch(r'emulator-\d+', serial), 'Explicit emulator serial required; phones prohibited')
++        require(1 <= port <= 65535, 'ADB port invalid')
++        self.base = [adb, '-P', str(port), '-s', serial]
++
++    def __call__(self, *args, binary=False):
++        out = subprocess.run([*self.base, *args], capture_output=True, check=True, timeout=30)
++        return out.stdout if binary else out.stdout.decode('utf-8', errors='strict')
++
++    def interrupt(self, viewport):
++        left, top, right, bottom = viewport
++        x, y = (left + right) // 2, (top + bottom) // 2
++        end = min(right - 8, x + max(8, (right - left) // 4))
++        # Real Android input swipe is in flight when HOME pauses the existing app.
++        # This is an attempted interruption, never proof that SDK/GPU delivered CANCEL.
++        started=time.monotonic_ns()
++        task = subprocess.Popen([*self.base, 'shell', 'input', 'swipe', str(x), str(y), str(end), str(y), '1800'],
++                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
++        try:
++            time.sleep(.25)
++            require(task.poll() is None, 'Input ended before interruption; no interrupted-gesture evidence')
++            home_requested=time.monotonic_ns()
++            self('shell', 'input', 'keyevent', 'KEYCODE_HOME')
++        finally:
++            task.wait(timeout=10)
++        require(task.returncode == 0, 'Gesture injection failed')
++        return dict(request='SWIPE_THEN_HOME', input_process_in_flight_at_home=True,
++                    home_requested_after_ns=home_requested-started, elapsed_ns=time.monotonic_ns()-started,
++                    input_process_exit=task.returncode, sdk_cancel_delivery='UNKNOWN')
++
++
++def signer(apk, apksigner):
++    text = subprocess.run([apksigner, 'verify', '--print-certs', str(apk)], capture_output=True,
++                          check=True, text=True, timeout=30).stdout
++    return re.findall(r'Signer #\d+ certificate SHA-256 digest: ([0-9a-fA-F]{64})', text)
++
++
++def admit(args, device, *, read_signer=signer, read_dex=verify_apk):
++    # All local inputs are checked before even querying the selected emulator.
++    require(re.fullmatch(r'emulator-\d+', args.serial), 'Phones and implicit devices prohibited')
++    require(re.fullmatch(r'[A-Za-z0-9_.-]{1,100}', args.avd), 'Exact existing AVD name required')
++    require(re.fullmatch(r'[0-9a-f]{40}', args.source), 'Expected artifact source SHA40 required')
++    require(re.fullmatch(r'[0-9a-f]{64}', args.apk_sha256), 'Expected artifact APK SHA256 required')
++    require(args.certificate == CERT, 'Existing Preview certificate pin required')
++    apk = args.apk
++    require(apk.is_file() and not apk.is_symlink() and apk.stat().st_size <= 1_500_000_000, 'Bounded regular APK required')
++    require(sha(apk.read_bytes()) == args.apk_sha256, 'Local APK SHA differs')
++    read_dex(apk, {'SOURCE_REVISION': args.source, 'APPLICATION_ID': PACKAGE})
++    require([x.lower() for x in read_signer(apk, args.apksigner)] == [CERT], 'APK certificate differs/multiple signers')
++    require(device('get-state').strip() == 'device', 'Selected emulator not ready')
++    require(device('shell', 'getprop', 'ro.kernel.qemu').strip() == '1', 'Physical devices prohibited')
++    hardware = device('shell', 'getprop', 'ro.hardware').strip()
++    require(hardware in ('ranchu', 'goldfish'), 'Known emulator hardware required')
++    names = [x.strip() for x in device('emu', 'avd', 'name').splitlines() if x.strip() not in ('', 'OK')]
++    require(names == [args.avd], 'Wrong existing AVD; no profile substitution')
++    paths = device('shell', 'pm', 'path', PACKAGE).strip().splitlines()
++    require(len(paths) == 1 and re.fullmatch(r'package:/data/app/[A-Za-z0-9_./+=@~-]+\.apk', paths[0]), 'One installed Preview APK required; splits unsupported')
++    installed = device('shell', 'sha256sum', paths[0][len('package:'):]).split()
++    require(len(installed) == 2 and installed[0] == args.apk_sha256, 'Installed APK differs; no automatic install/replace')
++    return dict(contract=CONTRACT, serial=args.serial, avd=args.avd, package=PACKAGE, hardware=hardware,
++                source=args.source, apk_sha256=args.apk_sha256, certificate_sha256=CERT,
++                driver_sha256=sha(Path(__file__).read_bytes()), source_proof='APK_BuildConfig_static_constants')
++
++
++def foreground(device):
++    text = device('shell', 'dumpsys', 'activity', 'activities')
++    top = [line for line in text.splitlines() if re.search(r'\btopResumedActivity[=:]',line)]
++    resumed = top or [line for line in text.splitlines() if re.search(r'\bmResumedActivity[=:]',line)]
++    if len(resumed)!=1 or not re.search(r'\b'+re.escape(PACKAGE)+r'/',resumed[0]):
++        return False
++    # A permission/error/system dialog can cover a still-resumed app; its pixels are not an app/map witness.
++    windows=device('shell','dumpsys','window','windows')
++    focus=[line for line in windows.splitlines() if 'mCurrentFocus=' in line]
++    return len(focus)==1 and bool(re.search(r'\b'+re.escape(PACKAGE)+r'/',focus[0]))
++
++
++def tree(device):
++    return parse_tree(device('exec-out', 'uiautomator', 'dump', '/dev/tty'))
++
++
++def capture(device, directory, *, map_required):
++    before = tree(device)
++    active = foreground(device)
++    require(active or not map_required, 'Preview is not foreground; no app/map capture claim')
++    viewport = map_box(before) if map_required else None
++    image = device('exec-out', 'screencap', '-p', binary=True)
++    require(len(image) <= 64_000_000, 'Screenshot budget')
++    width, height = png_dimensions(image)
++    after = tree(device)
++    require(foreground(device) == active, 'Foreground changed during capture')
++    if viewport:
++        require(viewport == map_box(after) and viewport[2] <= width and viewport[3] <= height, 'Map bounds moved/outside screenshot')
++    image_path = directory / 'display.png'
++    image_path.write_bytes(image)
++    (directory / 'hierarchy.xml').write_text(ET.tostring(after, encoding='unicode'))
++    artifact = dict(file='display.png', sha256=sha(image), width_px=width, height_px=height,
++                    pixel_source='adb_screencap_display', native_frame_completion='UNKNOWN')
++    write_json(directory / 'app-receipt.json', dict(image=artifact, preview_foreground=active, capture_utc=utc(),
++               classification='CAPTURED_REQUIRES_INSPECTION', synthetic_avd=True))
++    write_json(directory / 'map-receipt.json', dict(image=artifact, viewport_bounds_px=viewport,
++               viewport_is_crop=False, native_backend='UNVERIFIED', geography='REQUIRES_INSPECTION',
++               perspective='REQUIRES_INSPECTION', extrusion_pixels='REQUIRES_INSPECTION',
++               source_heights='UNKNOWN', gpu_verdict='NOT_EVALUATED', automatic_visual_pass=False))
++    return {p.name: sha(p.read_bytes()) for p in directory.iterdir() if p.is_file()}
++
++
++def validate_session(root, provenance):
++    state = read_json(root / 'session.json')
++    require(state['provenance'] == provenance, 'Session provenance/driver changed; cannot resume')
++    require([row['step'] for row in state['completed']] == list(STEPS[:len(state['completed'])]), 'Step order/duplicates invalid')
++    previous = None
++    for row in state['completed']:
++        path = root / row['receipt']
++        require(re.fullmatch(r'[a-z-]+/[a-f0-9]{32}/step-receipt\.json', row['receipt']), 'Receipt path invalid')
++        require(not any(p.is_symlink() for p in path.parents), 'Evidence parent symlink prohibited')
++        receipt = read_json(path)
++        require(sha(path.read_bytes()) == row['sha256'] and receipt['previous_sha256'] == previous, 'Receipt chain changed')
++        for name, expected in receipt['artifacts'].items():
++            require(name in ('display.png', 'hierarchy.xml', 'app-receipt.json', 'map-receipt.json', 'action-receipt.json'), 'Unexpected artifact')
++            artifact = path.parent / name
++            require(artifact.is_file() and not artifact.is_symlink() and sha(artifact.read_bytes()) == expected, 'Evidence modified/missing')
++        previous = row['sha256']
++    return state
++
++
++def execute(args, device, *, read_signer=signer, read_dex=verify_apk):
++    provenance = admit(args, device, read_signer=read_signer, read_dex=read_dex)
++    root = args.output.absolute()
++    require(not any(p.is_symlink() for p in (root, *root.parents)), 'Output symlinks prohibited')
++    if args.command == 'init':
++        require(not root.exists() or not any(root.iterdir()), 'Fresh empty evidence output required; never overwrite')
++        root.mkdir(parents=True, exist_ok=True)
++        state = dict(provenance=provenance, created_utc=utc(), completed=[], pending=None, gpu_verdict='NOT_EVALUATED')
++        write_json(root / 'session.json', state)
++        return state
++    state = validate_session(root, provenance)
++    index = len(state['completed'])
++    require(index < len(STEPS) and args.step == STEPS[index], 'Exact next step required; no skip/replay')
++    if state['pending']:
++        require(args.recover in ('capture-current', 'retry-action'), 'Pending action: explicit recovery required')
++        require(args.recover != 'capture-current' or state['pending']['action_status'] == 'RETURNED', 'Action outcome unknown; capture cannot complete it')
++    else:
++        require(args.recover is None, 'No pending action to recover')
++    require(not (root / args.step).is_symlink(), 'Stage directory symlink prohibited')
++    directory = root / args.step / uuid.uuid4().hex
++    directory.mkdir(parents=True)
++    state['pending'] = dict(step=args.step, attempt=directory.relative_to(root).as_posix(), action_status='UNKNOWN_OR_NOT_RETURNED') if args.recover != 'capture-current' else state['pending']
++    write_json(root / 'session.json', state)
++    try:
++        if args.recover != 'capture-current':
++            observation=dict(request='NONE', ui_selection_is_gpu_proof=False)
++            require(foreground(device), 'Existing app must be open before step; tool never installs or grants') if args.step != 'returned' else None
++            if args.step in CONTROLS:
++                left, top, right, bottom = select_control(tree(device), CONTROLS[args.step])
++                device('shell', 'input', 'tap', str((left + right)//2), str((top + bottom)//2))
++                observation=dict(request='EXACT_UI_TAP', content_description=CONTROLS[args.step], bounds_px=[left,top,right,bottom], ui_selection_is_gpu_proof=False)
++            elif args.step == 'interrupted':
++                observation=device.interrupt(map_box(tree(device)))
++                require(not foreground(device), 'HOME interruption not observed; lifecycle remains unknown')
++            elif args.step == 'returned':
++                device('shell', 'am', 'start', '-W', '--activity-reorder-to-front', '-n', PACKAGE + '/com.programmesport.adaptive.MainActivity')
++                observation=dict(request='RETURN_EXISTING_ACTIVITY', native_resume_callback='UNKNOWN')
++            state['pending']['action_observation'] = observation
++            state['pending']['action_status'] = 'RETURNED'
++            write_json(root / 'session.json', state)
++        time.sleep(args.settle_seconds)
++        artifacts = capture(device, directory, map_required=args.step != 'interrupted')
++        action_path=directory/'action-receipt.json'
++        artifacts[action_path.name]=write_json(action_path,dict(provenance=provenance,
++            action_attempt=state['pending']['attempt'], observation=state['pending']['action_observation'],
++            action_status=state['pending']['action_status'], recovered_capture=args.recover=='capture-current'))
++        require(admit(args,device,read_signer=read_signer,read_dex=read_dex)==provenance,
++                'Provenance changed during capture')
++        receipt = dict(step=args.step, provenance=provenance, previous_sha256=state['completed'][-1]['sha256'] if state['completed'] else None,
++                       artifacts=artifacts, captured_utc=utc(), ui_request=CONTROLS.get(args.step),
++                       classification='CAPTURED_REQUIRES_INSPECTION', gpu_verdict='NOT_EVALUATED',
++                       native_cancel_delivery='UNKNOWN', automatic_visual_pass=False)
++        path = directory / 'step-receipt.json'
++        digest = write_json(path, receipt)
++        state['completed'].append(dict(step=args.step, receipt=path.relative_to(root).as_posix(), sha256=digest))
++        state['pending'] = None
++        write_json(root / 'session.json', state)
++        return receipt
++    except Exception as error:
++        write_json(directory / 'incomplete.json', dict(step=args.step, category=type(error).__name__,
++                   action_status=state['pending']['action_status'], captured_utc=utc(), gpu_verdict='NOT_EVALUATED'))
++        raise
++
++
++def main():
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument('command', choices=('protocol', 'init', 'step'))
++    parser.add_argument('--serial');parser.add_argument('--avd');parser.add_argument('--source')
++    parser.add_argument('--apk', type=Path);parser.add_argument('--apk-sha256');parser.add_argument('--certificate', default=CERT)
++    parser.add_argument('--apksigner', default='apksigner');parser.add_argument('--adb', default='adb')
++    parser.add_argument('--server-port', type=int, default=5037);parser.add_argument('--output', type=Path)
++    parser.add_argument('--step', choices=STEPS);parser.add_argument('--recover', choices=('capture-current', 'retry-action'))
++    parser.add_argument('--settle-seconds', type=float, default=1.0)
++    args = parser.parse_args()
++    if args.command == 'protocol':
++        print(json.dumps(dict(contract=CONTRACT, steps=STEPS, package=PACKAGE, certificate_sha256=CERT,
++            invocation='native_map_recipe.py init|step --serial emulator-N --avd EXISTING --source SHA40 --apk APK --apk-sha256 SHA256 --output DIR [--step STEP]',
++            precondition='Already-open synthetic Preview map; expose exact 2D/3D controls for each toggle. No network/GPS consent is granted.',
++            recovery='Pending actions require --recover capture-current (action returned) or explicit retry-action. Each invocation rechecks installed APK/source/certificate/emulator and evidence hashes.',
++            inspection='Inspect full display PNG and exact map bounds separately. Assess actual geography, tilt, source-height buildings, labels/credits and continuity. Every GPU/extrusion verdict remains NOT_EVALUATED; UI selected 3D proves no pixels.',
++            scope='No build/install/new AVD/reset/permission/phone/private-data reader. Existing app is returned via reorder-to-front only at returned step.'), indent=2))
++        return 0
++    if not all((args.serial,args.avd,args.source,args.apk,args.apk_sha256,args.output)):
++        parser.error('Explicit serial/AVD/source/APK/SHA/output required')
++    if args.command == 'step' and args.step is None:
++        parser.error('--step required')
++    require(0 <= args.settle_seconds <= 10, 'Bounded settle time required')
++    result = execute(args, Device(args.adb,args.serial,args.server_port))
++    print(json.dumps(dict(status='CAPTURED_REQUIRES_INSPECTION' if args.command=='step' else 'PROVENANCE_ADMITTED', gpu_verdict='NOT_EVALUATED')))
++    return 0
++
++
++if __name__ == '__main__':
++    try:
++        raise SystemExit(main())
++    except (ValueError, OSError, subprocess.SubprocessError, ET.ParseError) as error:
++        print(type(error).__name__ + ': ' + str(error), file=sys.stderr)
++        raise SystemExit(2)
+--- /dev/null
++++ b/tools/native-durability/test_native_map_recipe.py
+@@ -0,0 +1,237 @@
++"""Synthetic host-only tests. No ADB, APK execution, emulator or GPU evidence."""
++import argparse
++import copy
++import hashlib
++import json
++from pathlib import Path
++import struct
++import sys
++import tempfile
++import unittest
++import zlib
++
++sys.path.insert(0,str(Path(__file__).parent))
++import native_map_recipe as recipe
++
++
++def png():
++    def chunk(kind,payload):
++        return struct.pack('>I',len(payload))+kind+payload+struct.pack('>I',zlib.crc32(kind+payload)&0xffffffff)
++    return b'\x89PNG\r\n\x1a\n'+chunk(b'IHDR',struct.pack('>IIBBBBB',100,160,8,2,0,0,0))+chunk(b'IDAT',zlib.compress((b'\0'+b'\x80'*300)*160))+chunk(b'IEND',b'')
++
++
++def xml(*,duplicate=False,has_map=True):
++    nodes=f'<node package="{recipe.PACKAGE}" content-desc="Carte Outdoor. SYNTHETIC" bounds="[0,0][100,100]"/>' if has_map else ''
++    for label in ('Vue 2D à plat','Vue 3D en perspective'):
++        node=f'<node package="{recipe.PACKAGE}" content-desc="{label}" enabled="true" clickable="true" bounds="[0,100][50,150]"/>'
++        nodes+=node+(node if duplicate else '')
++    return '<hierarchy>'+nodes+'</hierarchy>'
++
++
++class FakeDevice:
++    def __init__(self,apk_sha):
++        self.apk_sha=apk_sha;self.qemu='1';self.hardware='ranchu';self.avd='existing-synthetic'
++        self.active=True;self.calls=[];self.taps=0;self.interruptions=0;self.returns=0
++        self.fail_capture=False;self.fail_tap=False;self.duplicate=False;self.has_map=True;self.replace_during_capture=False;self.window_package=None
++    def __call__(self,*args,binary=False):
++        self.calls.append(args)
++        if args==('get-state',):return 'device\n'
++        if args==('shell','getprop','ro.kernel.qemu'):return self.qemu
++        if args==('shell','getprop','ro.hardware'):return self.hardware
++        if args==('emu','avd','name'):return self.avd+'\nOK\n'
++        if args==('shell','pm','path',recipe.PACKAGE):return 'package:/data/app/synthetic/base.apk\n'
++        if args[:2]==('shell','sha256sum'):return self.apk_sha+'  /data/app/synthetic/base.apk\n'
++        if args==('shell','dumpsys','activity','activities'):
++            return 'topResumedActivity=ActivityRecord '+(recipe.PACKAGE if self.active else 'com.android.launcher')+'/MainActivity'
++        if args==('shell','dumpsys','window','windows'):
++            return 'mCurrentFocus=Window '+(self.window_package or (recipe.PACKAGE if self.active else 'com.android.launcher'))+'/MainActivity'
++        if args==('exec-out','uiautomator','dump','/dev/tty'):
++            return xml(duplicate=self.duplicate,has_map=self.has_map)+'\nUI hierarchy dumped to: /dev/tty'
++        if args==('exec-out','screencap','-p'):
++            if self.fail_capture:raise OSError('SYNTHETIC capture unavailable')
++            if self.replace_during_capture:self.apk_sha='b'*64
++            return png()
++        if args[:3]==('shell','input','tap'):
++            self.taps+=1
++            if self.fail_tap:raise OSError('SYNTHETIC ambiguous action outcome')
++            return ''
++        if args[:3]==('shell','am','start'):
++            self.active=True;self.returns+=1;return ''
++        raise AssertionError('Forbidden/unimplemented fake device command: '+repr(args))
++    def interrupt(self,viewport):
++        assert viewport==(0,0,100,100)
++        self.interruptions+=1;self.active=False
++        return dict(request='SWIPE_THEN_HOME',input_process_in_flight_at_home=True,sdk_cancel_delivery='UNKNOWN')
++
++
++class RecipeTest(unittest.TestCase):
++    def setUp(self):
++        self.tmp=tempfile.TemporaryDirectory();self.addCleanup(self.tmp.cleanup)
++        self.root=Path(self.tmp.name);self.apk=self.root/'synthetic.apk';self.apk.write_bytes(b'SYNTHETIC not an APK')
++        self.args=argparse.Namespace(serial='emulator-5554',avd='existing-synthetic',source='a'*40,
++            apk=self.apk,apk_sha256=hashlib.sha256(self.apk.read_bytes()).hexdigest(),certificate=recipe.CERT,
++            apksigner='unused-host-fake',output=self.root/'captures',command='init',step=None,recover=None,settle_seconds=0)
++        self.device=FakeDevice(self.args.apk_sha256)
++        self.expected_dex=[]
++    def dex(self,apk,expected):
++        self.expected_dex.append(expected)
++        if expected!={'SOURCE_REVISION':'a'*40,'APPLICATION_ID':recipe.PACKAGE}:raise ValueError('SYNTHETIC source differs')
++    def execute(self):
++        return recipe.execute(self.args,self.device,read_signer=lambda *a:[recipe.CERT],read_dex=self.dex)
++    def init(self):return self.execute()
++    def step(self,name,recover=None):
++        self.args.command='step';self.args.step=name;self.args.recover=recover
++        return self.execute()
++    def session(self):return recipe.read_json(self.args.output/'session.json')
++    def baseline(self):self.init();self.step('baseline')
++
++    def test_phone_and_implicit_serial_fail_before_any_device_command(self):
++        for value in ('R58M123','', 'emulator-5554;adb'):
++            self.args.serial=value
++            with self.subTest(value=value),self.assertRaises(ValueError):self.execute()
++        self.assertEqual([],self.device.calls)
++
++    def test_serial_name_alone_never_bypasses_qemu_hardware_and_exact_avd(self):
++        for field,bad in (('qemu','0'),('hardware','samsungexynos'),('avd','another-existing-profile')):
++            old=getattr(self.device,field);setattr(self.device,field,bad)
++            with self.subTest(field=field),self.assertRaises(ValueError):self.init()
++            setattr(self.device,field,old)
++        self.assertFalse(self.args.output.exists())
++
++    def test_local_hash_and_source_refused_before_device_access(self):
++        self.args.apk_sha256='b'*64
++        with self.assertRaisesRegex(ValueError,'Local APK'):self.init()
++        self.assertEqual([],self.device.calls)
++        self.args.apk_sha256=self.device.apk_sha;self.args.source='c'*40
++        with self.assertRaisesRegex(ValueError,'source differs'):self.init()
++        self.assertEqual([],self.device.calls)
++
++    def test_wrong_multiple_or_unpinned_certificate_refused(self):
++        for values in (['b'*64],[recipe.CERT,recipe.CERT],[]):
++            with self.subTest(values=values),self.assertRaises(ValueError):
++                recipe.execute(self.args,self.device,read_signer=lambda *a:values,read_dex=self.dex)
++        self.assertEqual([],self.device.calls)
++        self.args.certificate='b'*64
++        with self.assertRaises(ValueError):self.init()
++
++    def test_installed_apk_mismatch_never_installs_or_creates_output(self):
++        self.device.apk_sha='b'*64
++        with self.assertRaisesRegex(ValueError,'Installed APK'):self.init()
++        self.assertFalse(self.args.output.exists())
++        self.assertFalse(any('install' in c or 'pm clear' in c for c in self.device.calls))
++
++    def test_complete_sequence_has_distinct_app_map_and_provenance_receipts_but_no_gpu_pass(self):
++        self.init()
++        for step in recipe.STEPS:
++            result=self.step(step)
++            self.assertEqual('NOT_EVALUATED',result['gpu_verdict'])
++            self.assertFalse(result['automatic_visual_pass'])
++            directory=self.args.output/Path(self.session()['completed'][-1]['receipt']).parent
++            app=recipe.read_json(directory/'app-receipt.json');map_=recipe.read_json(directory/'map-receipt.json')
++            self.assertIs(step!='interrupted',app['preview_foreground'])
++            self.assertEqual('REQUIRES_INSPECTION',map_['extrusion_pixels'])
++            self.assertEqual('UNVERIFIED',map_['native_backend'])
++            self.assertEqual(result['provenance']['source'],'a'*40)
++            self.assertEqual(result['provenance']['certificate_sha256'],recipe.CERT)
++        self.assertEqual((3,1,1),(self.device.taps,self.device.interruptions,self.device.returns))
++        self.assertIsNone(self.session()['pending'])
++        with self.assertRaises(ValueError):self.step('flat-return')
++
++    def test_order_and_duplicate_steps_are_not_silently_replayed(self):
++        self.init()
++        with self.assertRaisesRegex(ValueError,'next step'):self.step('inclined')
++        self.step('baseline')
++        with self.assertRaisesRegex(ValueError,'next step'):self.step('baseline')
++        self.assertEqual(0,self.device.taps)
++
++    def test_capture_failure_resumes_capture_without_replaying_returned_tap(self):
++        self.baseline();self.device.fail_capture=True
++        with self.assertRaises(OSError):self.step('flat')
++        self.assertEqual('RETURNED',self.session()['pending']['action_status'])
++        self.assertEqual(1,self.device.taps)
++        self.device.fail_capture=False
++        with self.assertRaisesRegex(ValueError,'explicit recovery'):self.step('flat')
++        self.step('flat','capture-current')
++        self.assertEqual(1,self.device.taps)
++        self.assertEqual(['baseline','flat'],[r['step'] for r in self.session()['completed']])
++        self.assertEqual(1,len(list((self.args.output/'flat').glob('*/incomplete.json'))))
++
++    def test_uncertain_action_needs_explicit_retry_not_capture_or_implicit_replay(self):
++        self.baseline();self.device.fail_tap=True
++        with self.assertRaises(OSError):self.step('flat')
++        with self.assertRaisesRegex(ValueError,'outcome unknown'):self.step('flat','capture-current')
++        self.assertEqual(1,self.device.taps)
++        self.device.fail_tap=False;self.step('flat','retry-action')
++        self.assertEqual(2,self.device.taps)
++
++    def test_resume_refuses_changed_installed_apk_and_does_not_touch_ui(self):
++        self.baseline();self.device.apk_sha='b'*64
++        with self.assertRaisesRegex(ValueError,'Installed APK'):self.step('flat')
++        self.assertEqual(0,self.device.taps)
++        self.assertEqual(1,len(self.session()['completed']))
++
++    def test_modified_pixels_or_receipt_chain_refused_before_ui_action(self):
++        self.baseline()
++        directory=self.args.output/Path(self.session()['completed'][0]['receipt']).parent
++        (directory/'display.png').write_bytes(b'SYNTHETIC altered')
++        with self.assertRaisesRegex(ValueError,'Evidence modified'):self.step('flat')
++        self.assertEqual(0,self.device.taps)
++
++    def test_missing_map_or_ambiguous_control_is_incomplete_never_selected_by_first_match(self):
++        self.baseline();self.device.duplicate=True
++        with self.assertRaisesRegex(ValueError,'One enabled exact'):self.step('flat')
++        self.assertEqual(0,self.device.taps)
++        self.device.duplicate=False;self.device.has_map=False
++        with self.assertRaisesRegex(ValueError,'actual exposed map'):self.step('flat','retry-action')
++        self.assertEqual(1,len(self.session()['completed']))
++
++    def test_unrelated_app_cannot_supply_baseline_pixels(self):
++        self.init();self.device.active=False
++        with self.assertRaisesRegex(ValueError,'Existing app'):self.step('baseline')
++        self.assertEqual([],self.session()['completed'])
++
++    def test_apk_replaced_during_pixels_is_not_admitted_under_old_provenance(self):
++        self.init();self.device.replace_during_capture=True
++        with self.assertRaisesRegex(ValueError,'Installed APK'):self.step('baseline')
++        self.assertEqual([],self.session()['completed'])
++        self.assertIsNotNone(self.session()['pending'])
++        self.assertTrue(list((self.args.output/'baseline').glob('*/incomplete.json')))
++
++    def test_recovered_capture_keeps_original_action_receipt_without_claiming_sdk_cancel(self):
++        self.baseline();self.device.fail_capture=True
++        with self.assertRaises(OSError):self.step('flat')
++        attempt=self.session()['pending']['attempt']
++        self.device.fail_capture=False;self.step('flat','capture-current')
++        directory=self.args.output/Path(self.session()['completed'][-1]['receipt']).parent
++        action=recipe.read_json(directory/'action-receipt.json')
++        self.assertTrue(action['recovered_capture']);self.assertEqual(attempt,action['action_attempt'])
++        self.assertFalse(action['observation']['ui_selection_is_gpu_proof'])
++        self.assertEqual(1,self.device.taps)
++
++    def test_system_dialog_cannot_masquerade_as_resumed_app_pixels(self):
++        self.init();self.device.window_package='com.android.permissioncontroller'
++        with self.assertRaisesRegex(ValueError,'Existing app'):self.step('baseline')
++        self.assertEqual([],self.session()['completed'])
++
++    def test_old_resumed_stack_does_not_override_top_resumed_launcher(self):
++        def call(*args):
++            if args==('shell','dumpsys','activity','activities'):
++                return 'mResumedActivity=ActivityRecord '+recipe.PACKAGE+'/MainActivity\ntopResumedActivity=ActivityRecord com.android.launcher/MainActivity'
++            raise AssertionError('Must reject before window read')
++        self.assertFalse(recipe.foreground(call))
++
++    def test_output_and_stage_symlinks_refused(self):
++        other=self.root/'other';other.mkdir();self.args.output.symlink_to(other,target_is_directory=True)
++        with self.assertRaisesRegex(ValueError,'symlink'):self.init()
++        self.args.output.unlink();self.init()
++        (self.args.output/'baseline').symlink_to(other,target_is_directory=True)
++        with self.assertRaisesRegex(ValueError,'symlink'):self.step('baseline')
++
++    def test_new_driver_or_provenance_cannot_resume_old_session(self):
++        self.baseline();state=self.session();state['provenance']['driver_sha256']='b'*64
++        recipe.write_json(self.args.output/'session.json',state)
++        with self.assertRaisesRegex(ValueError,'provenance/driver'):self.step('flat')
++        self.assertEqual(0,self.device.taps)
++
++
++if __name__=='__main__':unittest.main()

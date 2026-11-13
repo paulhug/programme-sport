@@ -1,0 +1,65 @@
+{
+  "result": "PASS",
+  "tests": 71,
+  "failures": 0,
+  "seconds": 5.593,
+  "classes": 10,
+  "redTests": 7,
+  "redFailures": 5,
+  "redDescription": "same final pure helper + old ProgramSheet/AmbitionMagnitudes consumers",
+  "redLog": "validation/red/junit-final.log",
+  "greenLog": "validation/green/junit-final.log",
+  "testModules": [
+    "engine-core"
+  ],
+  "baseCompiledMainModules": [
+    "domain-model",
+    "content",
+    "engine-core"
+  ],
+  "thisRunCompiledMainModules": [
+    "engine-core overlay: three owned Main + unchanged Catalog71, Ref48 ProgramReferences, Exercise62, V11Mat\u00e9riel81"
+  ],
+  "thisRunCompiledTestModules": [
+    "engine-core: ten classes freshly compiled with same seven Main source overlays"
+  ],
+  "baseMain": "/tmp/v11-ui-pure-main-validation-20261113",
+  "ownDeltaOnly": [
+    "engine-core/src/main/kotlin/com/programmesport/ExplicitNumericCorrections.kt",
+    "engine-core/src/main/kotlin/com/programmesport/programme/ProgramSheet.kt",
+    "engine-core/src/main/kotlin/com/programmesport/chemin/AmbitionMagnitudes.kt",
+    "engine-core/src/test/kotlin/com/programmesport/programme/CompositeNumericRectificationJourneyTest.kt"
+  ],
+  "helperSHA256": "2e4be605c295fa5bf9abe2bdeae03c2f07282fe6a2ac7c73a5d3f6fb5eb75db1",
+  "flags": [
+    "-jvm-target 17",
+    "-nowarn"
+  ],
+  "runtime": "Java21/Kotlin2.4.20",
+  "unchangedAcquiredTests": true,
+  "publicExistingAPIChange": false,
+  "newPublicAPI": "ExplicitNumericCorrections.read(text).Reading: rejectedRanges, effectiveText, rejects(range), originalRaw(effectiveRange); RAM only",
+  "DTOOrSchemaChange": false,
+  "AmbitionUnderstandingChanged": false,
+  "ProgramSheetAiChanged": false,
+  "methodFormulaThresholdChange": false,
+  "calendarFieldPolicyChange": false,
+  "notRun": [
+    "Git",
+    "Gradle",
+    "CI",
+    "Android",
+    "SDK",
+    "app-ui",
+    "data-local",
+    "domain-model tests",
+    "content tests",
+    "full C1 corpus"
+  ],
+  "externalReportedProofNotExecutedHere": {
+    "owner": "actor1",
+    "tests": 95,
+    "path": "/tmp/v11-ia-sheet-attribution-unit-guard-ready-20261113",
+    "helperSHA256": "2e4be605c295fa5bf9abe2bdeae03c2f07282fe6a2ac7c73a5d3f6fb5eb75db1"
+  }
+}

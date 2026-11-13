@@ -1,0 +1,110 @@
+--- a/data-local/src/main/kotlin/com/programmesport/LocalStore.kt
++++ b/data-local/src/main/kotlin/com/programmesport/LocalStore.kt
+@@ -433,7 +433,7 @@
+ }
+ 
+ /** Ephemeral receipt: not serialized, not a backup format, not a general restoration API. */
+-class JournalUndo internal constructor(internal val before: List<EventRow>, internal val expected: Map<String,String>, internal val expiresAt: Long, internal val created: List<EventRow> = emptyList())
++class JournalUndo internal constructor(internal val before: List<EventRow>, internal val expected: Map<String,String>, internal val expiresAt: Long, internal val created: List<EventRow> = emptyList(), internal val source:JournalUndoSource.Lease)
+ 
+ /** Ephemeral native review; only Repository can issue it, and a new review replaces it. */
+ class AmbitionReview internal constructor(
+@@ -747,7 +747,7 @@
+             }
+             val created = if (review.previous == null) listOf(requireNotNull(dao.head("goal:${review.entity}"))) else emptyList()
+             ActionReceipt(review.capability, review.entity, written.id, message,
+-                JournalUndo(before, expected, clock.millis() + 8_000, created))
++                issuedUndo(before, expected, clock.millis() + 8_000, created))
+         }
+     }
+ 
+@@ -850,7 +850,7 @@
+             ActionReceipt(review.capability, review.entity, written.id,
+                 if (review.afterPayload == null) "Déclaration supprimée. Les choix qui la référencent doivent être relus."
+                 else "Déclaration enregistrée. Choisissez-la explicitement pour une ambition.",
+-                JournalUndo(listOfNotNull(review.previous), mapOf("$kind:${review.entity}" to written.id), clock.millis() + 8_000, created))
++                issuedUndo(listOfNotNull(review.previous), mapOf("$kind:${review.entity}" to written.id), clock.millis() + 8_000, created))
+         }
+     }
+ 
+@@ -1430,7 +1430,7 @@
+                 source = previous.source, sourceId = previous.sourceId)
+         }
+         val created = listOf(requireNotNull(dao.head("decision:${prepared.id}")))
+-        val undo = JournalUndo(listOfNotNull(draft.turn), written.associate { "${it.kind}:${it.entity}" to it.id },
++        val undo = issuedUndo(listOfNotNull(draft.turn), written.associate { "${it.kind}:${it.entity}" to it.id },
+             now + 8_000, created)
+         return ActionReceipt(draft.capability, prepared.id, written.first().id, message, undo)
+     }
+@@ -1524,24 +1524,35 @@
+                     AssistantAction(AssistantActions.OPEN_ACTIVITY,"Voir la séance prévue du ${java.time.Instant.ofEpochMilli(activity.at).atZone(ZoneId.of(activity.zone)).toLocalDate()}",activity.id)
+                 } + AssistantActions.ask("Relire la semaine","Fais la revue de ma semaine")) + turn.actions.filterNot {it.kind==AssistantActions.REVIEW}).distinct())),turn.at,source=previous.source,sourceId=previous.sourceId)
+         }
+-        val undo=JournalUndo(before,written.associate { "${it.kind}:${it.entity}" to it.id },clock.millis()+8_000,created)
++        val undo=issuedUndo(before,written.associate { "${it.kind}:${it.entity}" to it.id },clock.millis()+8_000,created)
+         return ActionReceipt(draft.capability,draft.entity,written.first().id,message,undo)
+     }
+ 
+     private suspend fun undoReceipt(before: List<EventRow>): JournalUndo {
+         val changed=before.filter { dao.head("${it.kind}:${it.entity}")?.id != it.id }
+-        return JournalUndo(changed,changed.associate { row -> "${row.kind}:${row.entity}" to requireNotNull(dao.head("${row.kind}:${row.entity}")).id },clock.millis()+8_000)
+-    }
++        return issuedUndo(changed,changed.associate { row -> "${row.kind}:${row.entity}" to requireNotNull(dao.head("${row.kind}:${row.entity}")).id },clock.millis()+8_000)
++    }
++
++    private fun issuedUndo(before:List<EventRow>,expected:Map<String,String>,expiresAt:Long,
++        created:List<EventRow> = emptyList()):JournalUndo = JournalUndo(before,expected,expiresAt,created,
++            source=assistantCommitGate.undoSource.capture())
+ 
+     /** Same clock and deadline as the canonical undo transaction. No independent UI timer. */
+-    fun undoSecondsLeft(receipt:JournalUndo):Int = ((receipt.expiresAt-clock.millis()).coerceAtLeast(0L).let { (it+999)/1000 }).toInt()
++    fun undoSecondsLeft(receipt:JournalUndo):Int = if(!assistantCommitGate.undoSource.accepts(receipt.source))0
++        else ((receipt.expiresAt-clock.millis()).coerceAtLeast(0L).let { (it+999)/1000 }).toInt()
+ 
+     suspend fun undoJournalChange(receipt: JournalUndo) = mutex.withLock {
+-        db.withTransaction {
+-            require(clock.millis() <= receipt.expiresAt && (receipt.before.isNotEmpty() || receipt.created.isNotEmpty())) { "Le délai d’annulation est terminé." }
+-            require(receipt.expected.all { (key,id) -> dao.head(key)?.id==id }) { "Un élément a changé depuis cette action. Aucune donnée n’a été remplacée." }
+-            receipt.before.forEach { row -> append(row.kind,row.entity,row.payload,row.at,deleted=row.deleted,source=row.source,sourceId=row.sourceId) }
+-            receipt.created.forEach { row -> append(row.kind,row.entity,row.payload,row.at,deleted=true,source=row.source,sourceId=row.sourceId) }
++        assistantCommitGate.mutex.withLock {
++            require(assistantCommitGate.undoSource.accepts(receipt.source)) {
++                "Le journal a changé. Ce reçu d’annulation n’est plus valable."
++            }
++            db.withTransaction {
++                require(clock.millis() <= receipt.expiresAt && (receipt.before.isNotEmpty() || receipt.created.isNotEmpty())) { "Le délai d’annulation est terminé." }
++                require(receipt.expected.all { (key,id) -> dao.head(key)?.id==id }) { "Un élément a changé depuis cette action. Aucune donnée n’a été remplacée." }
++                receipt.before.forEach { row -> append(row.kind,row.entity,row.payload,row.at,deleted=row.deleted,source=row.source,sourceId=row.sourceId) }
++                receipt.created.forEach { row -> append(row.kind,row.entity,row.payload,row.at,deleted=true,source=row.source,sourceId=row.sourceId) }
++            }
++            assistantCommitGate.undoSource.consume(receipt.source)
+         }
+     }
+ 
+@@ -1577,7 +1588,7 @@
+             }
+             val written = append("goal", value.id, Codec.json.encodeToString(value), value.modified,
+                 source = previous?.source ?: "manual", sourceId = previous?.sourceId)
+-            JournalUndo(listOfNotNull(previous), mapOf("goal:${value.id}" to written.id), clock.millis() + 8_000,
++            issuedUndo(listOfNotNull(previous), mapOf("goal:${value.id}" to written.id), clock.millis() + 8_000,
+                 if (previous == null) listOf(EventRow.from(written)) else emptyList())
+         }
+     }
+@@ -2175,7 +2186,7 @@
+                 verifySource()
+                 val expectedHeads = if (created.isEmpty()) mapOf("activity:${after.id}" to written.id)
+                     else created.associate { "${it.kind}:${it.entity}" to it.id }
+-                JournalUndo(listOfNotNull(previous), expectedHeads, clock.millis() + 8_000, created)
++                issuedUndo(listOfNotNull(previous), expectedHeads, clock.millis() + 8_000, created)
+             }
+         }
+     }
+@@ -2368,7 +2379,7 @@
+             // Undoing a pain entry never resumes a workout or a benchmark automatically.
+             if (kind == "pain" && Codec.json.decodeFromString<Pain>(payload).status != "resolved") pauseForPain()
+             verifySource()
+-            JournalUndo(listOfNotNull(previous), mapOf("$kind:$id" to written.id), clock.millis() + 8_000,
++            issuedUndo(listOfNotNull(previous), mapOf("$kind:$id" to written.id), clock.millis() + 8_000,
+                 if (previous == null) listOf(EventRow.from(written)) else emptyList())
+         }
+     }

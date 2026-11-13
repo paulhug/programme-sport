@@ -1,0 +1,4 @@
+329170f722104927499eb46a7e754e957b49c6753cc931e858e64d76276e1354  app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingService.kt
+eb530f2a66e24847bd43ee8e15c21ebf2540bf29dc58450ce6408f25821844ae  app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingRuntime.kt
+980c14aff0f2fc00e09a74a1ded05783e45970069480d31d5dd04de1971510ea  app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorRecordingServiceTest.kt
+1855fd214e24b88a539510a051a512a2d800f5077c9be8e7bfddaa00742c7c05  app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorServiceConvergenceTest.kt

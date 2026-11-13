@@ -1,0 +1,8 @@
+app-ui/src/main/kotlin/com/programmesport/adaptive/TrainingCommandScope.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/Training2027Host.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/Training2027.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/TrainingPages2027.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/LiveSessionEditor.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/LiveAdaptationSheet.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/LiveBudgetAdaptationSheet.kt
+app-ui/src/test/kotlin/com/programmesport/adaptive/TrainingForegroundGestureJourneyTest.kt

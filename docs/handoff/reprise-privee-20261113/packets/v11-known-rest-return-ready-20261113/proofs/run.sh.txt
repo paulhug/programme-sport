@@ -1,0 +1,11 @@
+#!/bin/bash
+set -euo pipefail
+HERE=/tmp/v11-known-rest-return-validation-20261113
+LIB=/tmp/v11-jvm-20261113-a/tools/local-jvm-harness/libs
+JAVA=/workspace/sport-toolchain/java21/bin/java
+COMPILER="$LIB/kotlin-compiler-embeddable-2.4.20.jar:$LIB/kotlin-stdlib-2.4.20.jar:$LIB/kotlin-script-runtime-2.4.20.jar:$LIB/kotlin-reflect-2.4.20.jar:$LIB/annotations-26.0.2.jar:$LIB/kotlinx-coroutines-core-jvm-1.10.2.jar"
+CP="/tmp/v11-live-equipment-entry-validation-20261113/out/main:/tmp/v11-band-declaration-validation-20261113/out/core-main:$(cat /tmp/v11-live-equipment-entry-validation-20261113/classpath.txt)"
+mkdir -p "$HERE/out/core" "$HERE/out/test"
+$JAVA -Xmx1g -cp "$COMPILER" org.jetbrains.kotlin.cli.jvm.K2JVMCompiler -no-stdlib -jvm-target 17 -module-name engine-core -cp "$CP" -d "$HERE/out/core" "$HERE/engine-core/src/main/kotlin/com/programmesport/SessionTime.kt" "$HERE/engine-core/src/main/kotlin/com/programmesport/SessionReducer.kt"
+$JAVA -Xmx1g -cp "$COMPILER" org.jetbrains.kotlin.cli.jvm.K2JVMCompiler -no-stdlib -Werror -jvm-target 17 -cp "$HERE/out/core:$CP" -d "$HERE/out/test" "$HERE/experience-2027/src/test/kotlin/com/programmesport/experience/training/KnownRestReturnTest.kt"
+$JAVA -cp "$HERE/out/core:$HERE/out/test:$CP" org.junit.runner.JUnitCore com.programmesport.experience.training.KnownRestReturnTest

@@ -1,0 +1,45 @@
+--- a/engine-core/src/main/kotlin/com/programmesport/AssistantOnDemand.kt
++++ b/engine-core/src/main/kotlin/com/programmesport/AssistantOnDemand.kt
+@@ -18,7 +18,11 @@
+         !ownerConversation.isNullOrBlank() && ownerConversation == currentConversation
+ 
+     fun plan(text: String, world: AssistantWorld, previous: List<AssistantTurn>): AssistantTurnPlan? {
+-        if (AssistantRequestModes.kind(text) != AssistantRequestModes.Kind.INSTRUCTION) return null
++        val mode=AssistantRequestModes.kind(text)
++        val correction=mode==AssistantRequestModes.Kind.CORRECTION && previous.lastOrNull()?.actions?.any {
++            it.kind==AssistantActions.OPEN_ON_DEMAND && decode(it.target)!=null
++        }==true
++        if (mode != AssistantRequestModes.Kind.INSTRUCTION && !correction) return null
+         if (previous.lastOrNull()?.recalibration?.done == false || AssistantHealthRequests.safetyQuestion(text)) return null
+         val flat = Normalizer.normalize(text.lowercase(), Normalizer.Form.NFD).replace(Regex("\\p{M}+"), "")
+         if (Regex("\\b(comprendre|explique|expliquer|pourquoi|comment)\\b").containsMatchIn(flat)) return null
+--- a/engine-core/src/main/kotlin/com/programmesport/AssistantRequestModes.kt
++++ b/engine-core/src/main/kotlin/com/programmesport/AssistantRequestModes.kt
+@@ -48,7 +48,9 @@
+     }
+     fun instructions(text: String): String? = clauses(text).filter { it.kind == Kind.INSTRUCTION }.map { it.text }.takeIf { it.isNotEmpty() }?.joinToString(" ; ")
+     fun readOnly(plan: AssistantTurnPlan): AssistantTurnPlan = plan.copy(
+-        proposal = plan.proposal.copy(intents = emptyList()), capability = null, accepted = null, navigation = null,
++        proposal = plan.proposal.copy(intents = emptyList()), capability = plan.capability?.takeIf {result->
++            CapabilityCatalog.contracts.any {it.id==result.capability && it.effect in setOf(CapabilityEffect.READ,CapabilityEffect.CALCULATE)}
++        }, accepted = null, navigation = null,
+         actions = plan.actions.filter { it.kind == AssistantActions.ASK || it.kind == AssistantActions.CONFIGURE ||
+             it.kind.startsWith("open_") && it.kind != AssistantActions.OPEN_AMBITION })
+ }
+--- a/engine-core/src/main/kotlin/com/programmesport/AssistantToolbox.kt
++++ b/engine-core/src/main/kotlin/com/programmesport/AssistantToolbox.kt
+@@ -68,12 +68,12 @@
+ 
+     private suspend fun run(name: String, a: JsonObject): ToolOutput {
+         val positive = AssistantRequestModes.instructions(context.userText)
+-        if (name.startsWith("preparer_") && positive == null)
+-            return ToolOutput("Cette demande est une question, une négation ou une condition non évaluée. Les lectures restent disponibles ; aucune modification n’est préparée.")
+         if (!world.settings.assistantHealthAccess && external.firstOrNull { it.spec.name == name }?.requiresHealthAccess(a) == true)
+             return ToolOutput("L'accès Santé du modèle est désactivé. Ce calcul privé reste disponible dans l'application.")
+         if (!AssistantModelPrivacy.toolAllowed(name, context.world))
+             return ToolOutput("Cette préparation utilise des contraintes de santé privées. Demande-la dans l'application : le calcul local les respecte sans les transmettre au modèle.")
++        if (name.startsWith("preparer_") && positive == null)
++            return ToolOutput("Cette demande est une question, une négation ou une condition non évaluée. Les lectures restent disponibles ; aucune modification n’est préparée.")
+         fun capability(request: CapabilityRequest): ToolOutput {
+             val r = CapabilityCatalog.execute(request, context.copy(world=world,
+                 userText = if (name.startsWith("preparer_")) positive ?: context.userText else context.userText))

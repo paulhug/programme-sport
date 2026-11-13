@@ -1,0 +1,14 @@
+JUnit version 4.13.2
+.E.......
+Time: 5.748
+There was 1 failure:
+1) aChangedBudgetAtTheSameClockDoesNotCoalesceTwoDistinctSourcePrescriptions(com.programmesport.PlannedSessionProgrammeAttributionTest)
+java.lang.AssertionError: A timestamp plan ID is not a content identity. Actual: planner:v1:b24tZGVtYW5kLXN0cmVuZ3RoLTE3NzQxNzM2MDAwMDA:YW1iaXRpb24tMDAwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDAx:cGFyZW50LWE:1774249200000
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failEquals(Assert.java:187)
+	at org.junit.Assert.assertNotEquals(Assert.java:163)
+	at com.programmesport.PlannedSessionProgrammeAttributionTest.aChangedBudgetAtTheSameClockDoesNotCoalesceTwoDistinctSourcePrescriptions(PlannedSessionProgrammeAttributionTest.kt:175)
+
+FAILURES!!!
+Tests run: 8,  Failures: 1
+

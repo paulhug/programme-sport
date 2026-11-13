@@ -1,0 +1,47 @@
+from pathlib import Path
+import json,hashlib,os
+base=Path('/tmp/v11-ui-integration-20261113-h3');out=Path('/tmp/v11-ui-integration-20261113-h4');out.mkdir(exist_ok=True);full=out/'full';full.mkdir(exist_ok=True)
+sel=json.loads((base/'source-selection.json').read_text());history={p:[e] for p,e in sel.items()}
+for p in (base/'full').rglob('*'):
+ rel=p.relative_to(base/'full');dest=full/rel
+ if p.is_dir():dest.mkdir(exist_ok=True)
+ elif not dest.exists():os.link(p,dest)
+for rel in sel:
+ p=out/rel;p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes((base/rel).read_bytes())
+def put(rel,data,origin):
+ entry={'sha256':hashlib.sha256(data).hexdigest(),'origin':origin};sel[rel]=entry;history.setdefault(rel,[]).append(entry)
+ for parent in [out,full]:
+  p=parent/rel;p.parent.mkdir(parents=True,exist_ok=True);tmp=p.with_name(p.name+'.root-overlay');tmp.write_bytes(data);os.replace(tmp,p)
+packets='''v11-ia-health-early-stream-ready-20261113
+v11-ia-compound-boundaries-ready-20261113
+v11-composite-forecast-anchor-tested-20261113
+v11-health-revoked-preview-ready-20261113
+v11-health-preview-identity-ready-20261113
+v11-health-presentation-fence-ready-20261113
+v11-known-rest-return-ready-20261113
+v11-outdoor-qualitative-pace-ready-20261113
+v11-outdoor-programme-host-ready-20261113
+v11-native-search-symbol-ready-20261113
+v11-ci-lint-hint-root-ready-20261113'''.splitlines()
+for name in packets:
+ packet=Path('/tmp')/name;assert packet.is_dir(),name
+ for p in packet.rglob('*'):
+  if not p.is_file():continue
+  rel=p.relative_to(packet).as_posix()
+  if (rel.startswith(('engine-core/src/','experience-2027/src/','app-ui/src/','connectors/src/')) and rel.endswith('.kt')) or rel in {'tools/ci_lint_errors.py','tools/test_ci_lint_errors.py'}:
+   put(rel,p.read_bytes(),name)
+# Root-only Screen hook is the exact three-line reviewed delta applied to the shared file.
+rel='app-ui/src/main/kotlin/com/programmesport/adaptive/HealthConnectScreen.kt';data=(Path('/workspace/programme-sport')/rel).read_bytes();assert b'importer.confirm(choices, renderedPreview)' in data;put(rel,data,'Root reviewed Health preview identity Screen hook')
+# Renderer: marker producer and Lint publication freshness modify the same callback line.
+# Preserve the approved marker source and apply the reviewed Lint transformation semantically.
+rel='app-ui/src/main/kotlin/com/programmesport/adaptive/MapLibreRouteRenderer.kt';text=(full/rel).read_text()
+old='    val admittedStyle = loaded && styleRequestKey != null && resources.sdkEpoch.value == styleSdkEpoch &&\n';assert text.count(old)==1
+text=text.replace(old,'    // sdkEpoch is already collected above: its request key drives composition reactively.\n    // Recheck the current Flow only when publishing an effect/callback, after any suspension.\n    val currentStyleOwner = { lifetime.acceptsCallbacks(owner.lifecycle.currentState) && resources.sdkEpoch.value == styleSdkEpoch }\n    val admittedStyle = loaded && styleRequestKey != null &&\n')
+old='    SideEffect {\n        perspectiveControl?.bind(lifetime,\n';assert text.count(old)==1;text=text.replace(old,'    SideEffect {\n        val currentAdmission = admittedStyle && currentStyleOwner()\n        perspectiveControl?.bind(lifetime,\n')
+old='            perspective3D, admittedStyle && volumesStyle === map?.style && volumesConfigured, perspectiveCamera.pending, admittedStyle) {';assert text.count(old)==1;text=text.replace(old,'            perspective3D, currentAdmission && volumesStyle === map?.style && volumesConfigured, perspectiveCamera.pending, currentAdmission) {')
+a=text.index('    // Transparent pixels still carry an icon collision box;');b=text.index('    key(lifetime) {MapOpeningPresentation',a);part=text[a:b]
+old='allowed={lifetime.acceptsCallbacks(owner.lifecycle.currentState)}';assert part.count(old)==9;part=part.replace(old,'allowed=currentStyleOwner')
+old='if (cameraActive && lifetime.acceptsCallbacks(owner.lifecycle.currentState) && map?.style === style)';assert part.count(old)==1;part=part.replace(old,'if (cameraActive && currentStyleOwner() && map?.style === style)')
+old='if(!cameraActive || !lifetime.acceptsCallbacks(owner.lifecycle.currentState) || map?.style !== style)';assert part.count(old)==1;part=part.replace(old,'if(!cameraActive || !currentStyleOwner() || map?.style !== style)')
+text=text[:a]+part+text[b:];put(rel,text.encode(),'Root combines exact native marker and isolated Lint2, nine fresh effect permits preserved')
+(out/'packets.json').write_text(json.dumps(packets,indent=2));(out/'source-selection.json').write_text(json.dumps(sel,indent=2));(out/'source-history.json').write_text(json.dumps(history,indent=2));print({'selected':len(sel),'status':'UNVALIDATED H4 source integration; previous freezes immutable'})

@@ -1,0 +1,12 @@
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingService.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingService.kt
+@@ -403,8 +403,7 @@
+     private fun notification(card:OutingNotification.Card, ongoing:Boolean = true):Notification {
+         val openIntent=OutdoorNotificationIntents.open(this,card.outingId,admittedTicket)
+         val open=PendingIntent.getActivity(this,0,openIntent,PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+-        val publicVersion=NotificationCompat.Builder(this,"outdoor_recording").setSmallIcon(android.R.drawable.ic_menu_mylocation)
+-            .setContentTitle(card.title).setContentText(card.text).setVisibility(NotificationCompat.VISIBILITY_PUBLIC).build()
++        val publicVersion=OutdoorNotificationPrivacy.publicVersion(this,card.kind)
+         val builder=NotificationCompat.Builder(this,"outdoor_recording").setSmallIcon(android.R.drawable.ic_menu_mylocation)
+             .setContentTitle(card.title).setContentText(card.text).setContentIntent(open).setOngoing(ongoing).setAutoCancel(!ongoing)
+             .setOnlyAlertOnce(true).setSilent(true).setShowWhen(false).setCategory(NotificationCompat.CATEGORY_SERVICE)

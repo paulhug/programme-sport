@@ -1,0 +1,115 @@
+--- a/app-ui/src/samsung/kotlin/com/programmesport/adaptive/SamsungReadSession.kt
++++ b/app-ui/src/samsung/kotlin/com/programmesport/adaptive/SamsungReadSession.kt
+@@ -6,6 +6,10 @@
+ import com.samsung.android.sdk.health.data.request.DataTypes
+ import java.time.*
+ import java.util.UUID
++import kotlin.coroutines.CoroutineContext
++import kotlinx.coroutines.CancellationException
++import kotlinx.coroutines.currentCoroutineContext
++import kotlinx.coroutines.ensureActive
+ import kotlinx.coroutines.Dispatchers
+ import kotlinx.coroutines.withContext
+ import kotlinx.serialization.Serializable
+@@ -59,37 +63,82 @@
+     receipt: ReviewedHealthPages.Receipt? = null) {
+     private val gateway: ArchiveGateway
+     private val stream: String
+-    var cursor: ArchiveCursor
++    private val gate=Any()
++    private var revision=0L
++    private var committing=false
++    @Volatile var cursor: ArchiveCursor
+         private set
+-    var pending: ArchiveBatch? = null
++    @Volatile var pending: ArchiveBatch? = null
+         private set
+     init {
+         val pair=plan.reader(transport,id); gateway=pair.first; stream=pair.second
+         require(receipt == null || receipt.id==id && receipt.context==plan.json() && receipt.cursor.stream==stream)
+         cursor=receipt?.cursor ?: ArchiveCursor(stream,id,null)
+     }
+-    suspend fun checkPermission(): Boolean {
+-        val allowed=gateway.canRead(stream)
+-        if(!allowed) pending=null
++    private fun requireCurrent(owner:Long,actor:CoroutineContext) {
++        actor.ensureActive()
++        if(revision!=owner)throw CancellationException("SAMSUNG_READ_RETIRED")
++    }
++    private suspend fun <T> currentRead(owner:Long,actor:CoroutineContext,read:suspend()->T):T = try {read()}
++    catch(error:Throwable) {
++        if(com.programmesport.ScreenFailures.fatal(error) || error is ThreadDeath)throw error
++        synchronized(gate) {requireCurrent(owner,actor)}
++        throw error
++    }
++    private suspend fun checkPermission(owner:Long,actor:CoroutineContext):Boolean {
++        synchronized(gate) {requireCurrent(owner,actor)}
++        val allowed=currentRead(owner,actor) {gateway.canRead(stream)}
++        synchronized(gate) {
++            requireCurrent(owner,actor)
++            // A denial retires every earlier grant of this same immutable plan as well.
++            // Regranting later cannot revive a page admitted before the withdrawal.
++            if(!allowed) {pending=null;revision++}
++        }
+         return allowed
+     }
++    suspend fun checkPermission(): Boolean {
++        val actor=currentCoroutineContext()
++        val owner=synchronized(gate) {revision}
++        return checkPermission(owner,actor)
++    }
+     suspend fun preview(): ArchiveBatch {
+-        pending=null
+-        check(cursor.page < ReviewedHealthPages.MAX_PAGES) { "HEALTH_ARCHIVE_PAGE_LIMIT" }
+-        check(checkPermission()) { "SAMSUNG_PERMISSION_REQUIRED" }
+-        val b=gateway.page(cursor).copy(requestContext=plan.json())
+-        require(b.before==cursor)
+-        withContext(Dispatchers.Default) { ArchiveCodec.encode(b) } // limits before display/persistence
+-        check(checkPermission()) { "SAMSUNG_PERMISSION_REVOKED" }
+-        pending=b
++        val actor=currentCoroutineContext()
++        val (owner,before)=synchronized(gate) {
++            actor.ensureActive()
++            check(!committing) {"SAMSUNG_CONFIRMATION_IN_PROGRESS"}
++            revision++;pending=null
++            revision to cursor
++        }
++        check(before.page < ReviewedHealthPages.MAX_PAGES) { "HEALTH_ARCHIVE_PAGE_LIMIT" }
++        check(checkPermission(owner,actor)) { "SAMSUNG_PERMISSION_REQUIRED" }
++        val b=currentRead(owner,actor) {gateway.page(before)}.copy(requestContext=plan.json())
++        synchronized(gate) {requireCurrent(owner,actor)}
++        require(b.before==before)
++        currentRead(owner,actor) {withContext(Dispatchers.Default) { ArchiveCodec.encode(b) }} // limits before display/persistence
++        check(checkPermission(owner,actor)) { "SAMSUNG_PERMISSION_REVOKED" }
++        synchronized(gate) {requireCurrent(owner,actor);pending=b}
+         return b
+     }
+     suspend fun confirm(): ReviewedHealthPages.Receipt {
+-        val b=requireNotNull(pending)
+-        check(checkPermission()) { "SAMSUNG_PERMISSION_REVOKED" }
+-        val result=withContext(Dispatchers.IO) { archive.confirm(id,b,userConfirmed=true) }
+-        cursor=result.cursor;pending=null
+-        return result
++        val actor=currentCoroutineContext()
++        val (owner,b)=synchronized(gate) {revision to requireNotNull(pending)}
++        check(checkPermission(owner,actor)) { "SAMSUNG_PERMISSION_REVOKED" }
++        synchronized(gate) {
++            requireCurrent(owner,actor)
++            check(!committing && pending===b) {"SAMSUNG_CONFIRMATION_IN_PROGRESS"}
++            committing=true
++        }
++        try {
++            return currentRead(owner,actor) {withContext(Dispatchers.IO) {
++                actor.ensureActive()
++                val result=archive.confirm(id,b,userConfirmed=true)
++                // An already admitted write can finish while the screen leaves. Its canonical
++                // cursor must advance even if the cancelled UI continuation cannot receive it.
++                // No new preview/confirmation can overtake this short-lived admission.
++                synchronized(gate) {cursor=result.cursor;pending=null;revision++}
++                result
++            }}
++        } finally {synchronized(gate) {committing=false}}
+     }
+-    fun discardPreview() { pending=null }
++    fun discardPreview() {synchronized(gate) {revision++;pending=null}}
+ }

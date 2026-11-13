@@ -1,0 +1,23 @@
+{
+  "DEPENDENCY-OUTPUT-SHA256.json": "c6fa6c7bc8af760315c7adbdcf09f0ce5ec44ef477c202151c138ded83d18d9c",
+  "FILES.txt": "fbe5125c8cae0b8af103713e44424625e381dda13144be8705b06716b8516318",
+  "H4-I-pure-only.patch": "d92a29687f9b020b63f2e26f3516ed4f1b2224194def1387f016ebfdc6dab2cd",
+  "H4-TESTS-UNCHANGED.json": "47016f675c2edbc8090888bd65144fc9b4525fdf71aa67b89652dda081c7bb3e",
+  "OVERLAYS.json": "a83cff3c36838dbafb8d68e5862e252bb219ba0688c0d6efd344cb4e8d8dafb1",
+  "SOURCE-SHA256.json": "4b914cb09c0629ae4f2059920799702f8951d5cb849da0a9279eda4d99c6ee97",
+  "classes.txt": "2d235b638c1a761752a465702ede042db95bb643d2262e3fbaaf06a232dc106c",
+  "classpath.txt": "323fc358ac500af4868d824da384d99fe7989fd1c0737c44334b85f50835108f",
+  "experience-2027/src/main/kotlin/com/programmesport/experience/body/BodyVoyage.kt": "7237bf00218be58d61d96c14f675b89d1fd7625a1006ed50610fad4f099095bc",
+  "experience-2027/src/main/kotlin/com/programmesport/experience/training/LiveSetLoadSteps.kt": "d101331a79d6860885957b3f8a9a0cae422c9ce093990ac0eb942ea8508400a8",
+  "experience-2027/src/main/kotlin/com/programmesport/experience/training/TrainingSession.kt": "ceef02e9f314e515ac07b02de9daee2be036687e025a6e6a7fdc1ef54d209141",
+  "experience-2027/src/test/kotlin/com/programmesport/experience/body/BodyVoyageCountingTest.kt": "6a4aa898cbe7d9c3ea3915b5cc235f56896eaad9f30dcd42c1995e3a5729ab35",
+  "experience-2027/src/test/kotlin/com/programmesport/experience/training/LiveDraftConventionNoticeTest.kt": "88c2f3819465a274f6536e705bd6611ec5ea89423b1ec4cc0c3b34990e9b54ed",
+  "experience-2027/src/test/kotlin/com/programmesport/experience/training/PartialReplacementSourceTest.kt": "4c53397c794b1435718cb8734f13efd3c71664cd0092f81f09ee37184a1610b8",
+  "junit.log": "ec4e98fb0883d25452697d726403b8979ef4ec2ea3e1e47d4cebf8c270371928",
+  "main-build.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "receipt.json": "b562633a883e8a1b2fca84f73a02d182c812e474b9f9a38a1129e04e88e60699",
+  "run.log": "787e05070d4afb95407562c1205c39013f45bd125f1b9bcd3fd546efa17a3ffb",
+  "run.sh": "4d6e9849cc6d6278505d216fe6b563c457b878d9e4f5e298d9a5caed199464b5",
+  "test-build.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "test-sources.txt": "a95f6cdc4cc547ada2be0e935914a7d11b88be766d8a50db73fbff47f5678cfc"
+}

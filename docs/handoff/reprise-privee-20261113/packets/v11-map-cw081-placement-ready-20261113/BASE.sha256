@@ -1,0 +1,4 @@
+57023f6c8bb19e5a196637619e2fa4ed06b911b87d2bc81acdc1ecd30936514d  app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorMap2027.kt
+5eabc4f96b9a7638fcbb3e653c2425cc7dc8202c2c8cefb5d08a095b9615227a  app-ui/src/main/kotlin/com/programmesport/adaptive/NativeMap.kt
+1d06484c2a5288021632df4368c051b15b952c621389bad886c45002332bec7b  app-ui/src/main/kotlin/com/programmesport/adaptive/OfflineMapDrawing.kt
+d8db0df838a0dca29487c35703be9590045998286e7aab1d540b6aedfb500d15  engine-core/src/main/kotlin/com/programmesport/map/VectorBasemapStyle.kt

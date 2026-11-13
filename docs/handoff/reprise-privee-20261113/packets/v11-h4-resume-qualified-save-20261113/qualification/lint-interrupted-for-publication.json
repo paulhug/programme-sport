@@ -1,0 +1,18 @@
+{
+  "scope": "H4_PLUS_TWO_CAUSAL_FIXES_LINT_INTERRUPTED",
+  "exit_code": 130,
+  "cause": "OWNER_PRIORITY_SAVE_AND_PUBLISH",
+  "interrupted_at_ns": 1794575378681612278,
+  "last_task": ":app-ui:compilePreviewKotlin",
+  "active_gradle_daemon": false,
+  "daemon_pid": 1334362,
+  "daemon_state": "zombie RSS0 after SIGINT to own client",
+  "new_lint_report_produced": false,
+  "lint_pass_claim": false,
+  "previous_host216_error_report_is_historical": true,
+  "last_successful_compile": "h4-hostfix-testcompile-result.json",
+  "source_manifest_sha256": "6fb4f217bbe70d4eb1c7433f5b41a16b392a3ae8d1a35c33a54bae72feafc497",
+  "base_git_sha_during_build": "24d3c0a50aecb0538aaee83e4cad1d88dc137e26",
+  "log_sha256": "27fed0696b68cd5fbf46f4dd8c03dd1e9f45271fb807fa87262dde17d1ec31ad",
+  "relaunch_performed": false
+}

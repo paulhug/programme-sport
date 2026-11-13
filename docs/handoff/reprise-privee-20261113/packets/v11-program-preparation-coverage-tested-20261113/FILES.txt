@@ -1,0 +1,4 @@
+engine-core/src/main/kotlin/com/programmesport/programme/ProgramPreparationCoverage.kt
+experience-2027/src/main/kotlin/com/programmesport/experience/ambition/AmbitionAtelierScene.kt
+experience-2027/src/test/kotlin/com/programmesport/experience/ambition/CompositePreparationAvailabilityRegressionTest.kt
+experience-2027/src/test/kotlin/com/programmesport/experience/ambition/ProgramPreparationCoverageJourneyTest.kt

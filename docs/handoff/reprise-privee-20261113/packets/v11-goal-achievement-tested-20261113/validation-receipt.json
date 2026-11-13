@@ -1,0 +1,61 @@
+{
+  "status": "PASS",
+  "snapshot": "/tmp/v11-goal-revision-validation-20261113-04",
+  "delivery": "/tmp/v11-goal-achievement-tested-20261113",
+  "compiledMainModules": [
+    "engine-core"
+  ],
+  "compiledMainFiles": 3,
+  "compiledTestModules": [
+    "engine-core"
+  ],
+  "compiledTestFiles": 2,
+  "executedTestModules": [
+    "engine-core"
+  ],
+  "domainModelTestsExecuted": false,
+  "contentTestsExecuted": false,
+  "androidCompiledLocally": false,
+  "junit": {
+    "readerRedTests": 5,
+    "readerRedFailures": 3,
+    "consumerRedTests": 1,
+    "consumerRedFailures": 1,
+    "newTests": 6,
+    "newSeconds": 0.382,
+    "regressionTests": 136,
+    "regressionClasses": 16,
+    "regressionSeconds": 6.659,
+    "failures": 0
+  },
+  "readerTestEvolution": "Initial red source preserved in snapshot01. Two new provenance assertions moved from matching IDs in product prose to checking typed achievement.fact.evidence, as explicitly requested by Root. No acquired test changed.",
+  "consumerTestUnchangedBetweenRedAndFinalGreen": true,
+  "sourceSha256": {
+    "engine-core/src/main/kotlin/com/programmesport/GoalProgress.kt": "642950b5933ec55524230d451233f237814eef6f0a15a5c2c1e5be68b6fcbf0e",
+    "engine-core/src/main/kotlin/com/programmesport/GoalAchievementReview.kt": "a5ebf0ba833e3844460f1f51b4cdcae2013aef88077e87e5e56f3df1f63fe36b",
+    "engine-core/src/main/kotlin/com/programmesport/AdaptiveRoadmapEngine.kt": "7fa81ed7b019ab7dd16917d36f8b0a83d04b19dc1402a85a0d200d44945c4b78",
+    "engine-core/src/test/kotlin/com/programmesport/GoalProgressRevisionContinuityTest.kt": "192a9f88964c18300fd79fe56add808ea39c761df2735a78835733535931cf26",
+    "engine-core/src/test/kotlin/com/programmesport/GoalAchievementJourneyTest.kt": "4fb628a342b1dcf5005f21ab7a22396b7c117248cec387202b8d383210e4bf67"
+  },
+  "workspaceMatchesTestedCopy": true,
+  "underlay": "New dose69 overlay + /tmp/v11-session-ambition-validation-20261113-04/classpath.txt. No claim of newer HEAD IA/privacy cohort integration.",
+  "schemaChange": false,
+  "ephemeralApi": "GoalAnalysis.achievement: GoalAchievement? (fact: GoalFact,currentComparable:Boolean). No persistence, no automatic status or target change.",
+  "behavior": [
+    "Admitted achievement remains historical and dated after partial, stale or weaker current evidence. Historical achievement never confirms current trajectory or advances a milestone by itself.",
+    "Corrected/deleted source is re-read from current facts; absent achievement source yields no achievement.",
+    "Contradictory tests sharing an ID are withheld in AUTO, TESTS and each scoped series; exact duplicate identical payloads remain admitted.",
+    "Source civil zone used for dated activity evidence; declared baselines/desired targets never become facts.",
+    "IDs retained in typed provenance only; product prose displays date and zone."
+  ],
+  "untouchedFrozenSources": [
+    "ProgramProgress.kt",
+    "SessionAmbitionContributions.kt",
+    "CanonicalProgramContext.kt",
+    "SessionTime.kt",
+    "SessionReducer.kt"
+  ],
+  "privacyFilesModified": false,
+  "uiPatchOwnership": "CoachScreen owner agent2 applies coach-screen-owner.patch; no app-ui mutation by this agent.",
+  "compilationMode": "Pure JVM isolated Kotlin incremental, -nowarn (not -Werror); no Git/Gradle/Android/CI."
+}

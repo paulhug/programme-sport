@@ -1,0 +1,6 @@
+{
+  "engine-core/src/main/kotlin/com/programmesport/SessionTime.kt": "f02a4cc09c655ac16bb2abb2602257d804382bbfb1701329a90b89bf0031b229",
+  "engine-core/src/main/kotlin/com/programmesport/SessionRecovery.kt": "90409205fe8e77a59d38f93d7385f9a13cafdc6bc9105b5450a05bde4292947c",
+  "engine-core/src/main/kotlin/com/programmesport/SessionReducer.kt": "1cfa8f5e17ad23da327177c4478c3dd368a5dcd7e5c6190568f0a885556d87f3",
+  "engine-core/src/main/kotlin/com/programmesport/AssistantModelPrivacy.kt": "bdf9258720f6fa0511b14363c99073ae2eda347f2633331a495b6b08da3643c7"
+}

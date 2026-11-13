@@ -1,0 +1,45 @@
+--- a/data-local/src/main/kotlin/com/programmesport/healtharchive/HealthDataStore.kt
++++ b/data-local/src/main/kotlin/com/programmesport/healtharchive/HealthDataStore.kt
+@@ -1312,6 +1312,42 @@
+             days
+         }
+     }
++    /** Immutable import-page prefix receipt, existing index metadata only. No raw blob,
++     * chunk, record or sample decode. The source presentation epoch retires restored data. */
++    fun importPageStamp(id:String,expectedPages:Int,prefixPages:Int=expectedPages,
++        checkActive:()->Unit={}):String? = synchronized(gate) {
++        require(expectedPages in 0..MAX_PAGES && prefixPages in 0..expectedPages)
++        checkActive()
++        if(!sql("SELECT 1 FROM imports WHERE id=?",id).use {it.moveToFirst()})return@synchronized null
++        val count=sql("SELECT COUNT(*) FROM pages WHERE runId=?",id).use {it.moveToFirst();it.getInt(0)}
++        if(count!=expectedPages)return@synchronized null
++        val digest=java.security.MessageDigest.getInstance("SHA-256")
++        digest.update(("import-dates-prefix-v1|"+id+"|"+dashboardProjectionStore.presentationEpoch()+"|").toByteArray())
++        var read=0
++        sql("SELECT ordinal,digest FROM pages WHERE runId=? AND ordinal<? ORDER BY ordinal",id,prefixPages).use {cursor->
++            while(cursor.moveToNext()) {
++                checkActive()
++                if(cursor.getInt(0)!=read)return@synchronized null
++                val pageDigest=cursor.getString(1)
++                if(pageDigest.length!=64 || pageDigest.any {it !in '0'..'9' && it !in 'a'..'f'})return@synchronized null
++                digest.update((read.toString()+":"+pageDigest+";").toByteArray())
++                read++
++            }
++        }
++        checkActive()
++        if(read!=prefixPages)return@synchronized null
++        digest.digest().joinToString("") {"%02x".format(it)}
++    }
++
++    /** A caller with an exact initial/final importPageStamp avoids decoding the entire
++     * task envelope once per raw page. Existing two-argument callers stay unchanged. */
++    fun pendingPage(id:String,ordinal:Int,expectedPages:Int,checkActive:()->Unit):ArchiveBatch = synchronized(gate) {
++        require(expectedPages in 1..MAX_PAGES && ordinal in 0 until expectedPages)
++        checkActive()
++        check(sql("SELECT 1 FROM imports WHERE id=?",id).use {it.moveToFirst()}) {"HEALTH_IMPORT_CHANGED"}
++        page("$id:$ordinal").also {checkActive()}
++    }
++
+     fun pendingPage(id: String, ordinal: Int): ArchiveBatch = synchronized(gate) {
+         val r=requireNotNull(run(id));require(ordinal in 0 until r.pages);page("$id:$ordinal")
+     }

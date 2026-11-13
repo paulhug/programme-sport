@@ -1,0 +1,27 @@
+/tmp/v11-ui-integration-20261113-h4/full/engine-core/src/test/kotlin/com/programmesport/ContinuationRoutingTest.kt:26:43: error: unresolved reference 'AssistantTestProfile'.
+            AssistantTurnRunner.run(text, AssistantTestProfile.world(), previous, "continuation", "", backend,
+                                          ^^^^^^^^^^^^^^^^^^^^
+/tmp/v11-ui-integration-20261113-h4/full/engine-core/src/test/kotlin/com/programmesport/ContinuationRoutingTest.kt:33:21: error: unresolved reference 'AssistantTestProfile'.
+        val prior = AssistantTestProfile.turn("Parlons des étoiles.", "Les étoiles brillent.")
+                    ^^^^^^^^^^^^^^^^^^^^
+/tmp/v11-ui-integration-20261113-h4/full/engine-core/src/test/kotlin/com/programmesport/LoadedWalkWeeklyCapReceptionTest.kt:9:21: error: unresolved reference 'LoadedCarryFixture'.
+    private val f = LoadedCarryFixture(Instant.parse("2026-11-22T12:00:00Z").toEpochMilli())
+                    ^^^^^^^^^^^^^^^^^^
+/tmp/v11-ui-integration-20261113-h4/full/engine-core/src/test/kotlin/com/programmesport/LoadedWalkWeeklyCapReceptionTest.kt:36:28: error: argument type mismatch: actual type is 'List<FileTreeWalk>', but 'List<Activity>' was expected.
+        val load = propose(listOf(baseline, tuesday),
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^
+/tmp/v11-ui-integration-20261113-h4/full/engine-core/src/test/kotlin/com/programmesport/LoadedWalkWeeklyCapReceptionTest.kt:40:32: error: argument type mismatch: actual type is 'List<FileTreeWalk>', but 'List<Activity>' was expected.
+        val duration = propose(listOf(baseline, tuesday.copy(carriedKg = 5.0, duration = 3960)),
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/tmp/v11-ui-integration-20261113-h4/full/engine-core/src/test/kotlin/com/programmesport/LoadedWalkWeeklyCapReceptionTest.kt:40:57: error: unresolved reference 'copy' on receiver of type 'FileTreeWalk'.
+        val duration = propose(listOf(baseline, tuesday.copy(carriedKg = 5.0, duration = 3960)),
+                                                        ^^^^
+/tmp/v11-ui-integration-20261113-h4/full/engine-core/src/test/kotlin/com/programmesport/LoadedWalkWeeklyCapReceptionTest.kt:44:33: error: argument type mismatch: actual type is 'List<FileTreeWalk>', but 'List<Activity>' was expected.
+        val reduction = propose(listOf(baseline, tuesday.copy(carriedKg = 9.0)),
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/tmp/v11-ui-integration-20261113-h4/full/engine-core/src/test/kotlin/com/programmesport/LoadedWalkWeeklyCapReceptionTest.kt:44:58: error: unresolved reference 'copy' on receiver of type 'FileTreeWalk'.
+        val reduction = propose(listOf(baseline, tuesday.copy(carriedKg = 9.0)),
+                                                         ^^^^
+/tmp/v11-ui-integration-20261113-h4/full/engine-core/src/test/kotlin/com/programmesport/WeeklyCapabilityTest.kt:23:19: error: unresolved reference 'AssistantTestProfile'.
+        val world=AssistantTestProfile.world()
+                  ^^^^^^^^^^^^^^^^^^^^

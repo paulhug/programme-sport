@@ -1,0 +1,8 @@
+{
+  "app-ui/src/main/kotlin/com/programmesport/adaptive/Training2027Host.kt": "b9ae9a5bf654cf9497f1a7e6565c64b8548db7e420fd6f47ae15972ca327e776",
+  "app-ui/src/main/kotlin/com/programmesport/adaptive/Training2027.kt": "5097389040a87b6872a4eadb9800b504486085250b5d81f5a86e5d4002810926",
+  "app-ui/src/main/kotlin/com/programmesport/adaptive/TrainingCommandScope.kt": "b99d13303fc4d02cbd5fa634ef8153dbb403bd06c078db221d73c3031701addf",
+  "app-ui/src/main/kotlin/com/programmesport/adaptive/LiveSheetReceiptMemory.kt": "52fccdfcdf4a51d8e518ab94a794950973eff38af1c6de8efddeb25615c691b1",
+  "app-ui/src/test/kotlin/com/programmesport/adaptive/LiveOpeningSourceMemoryTest.kt": "0c3f70a44f440e641170f5649a45dd811c5ea3acb2d92ec39a20d20458b3b290",
+  "app-ui/src/test/kotlin/com/programmesport/adaptive/LiveOpeningContinuityMainJourneyTest.kt": "7526f22a2984b2a9b0171b633bf41defa3a10f5d5318827e892642fe34ab8d39"
+}

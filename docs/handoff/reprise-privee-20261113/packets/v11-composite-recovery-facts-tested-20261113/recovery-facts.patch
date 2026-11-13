@@ -1,0 +1,18 @@
+--- a/engine-core/src/main/kotlin/com/programmesport/CoachRecovery.kt
++++ b/engine-core/src/main/kotlin/com/programmesport/CoachRecovery.kt
+@@ -114,7 +114,14 @@
+         // (Le rejet de durée est appliqué dans [relevance] : l'activité reste une
+         // occurrence pratiquée, elle n'est simplement pas une exposition comptée.)
+         goal.exerciseTarget?.let { target ->
+-            return activity.sets.any { it.exercise == target.exercise } || activity.targets.any { it.exercise == target.exercise }
++            // A target is an intention, even in a completed session: the person may have
++            // skipped this exercise, or removed its results in a later correction. Use the
++            // same admitted work rows as ExerciseProgress; warmups do not establish a return.
++            return activity.sets.any { row ->
++                row.exercise == target.exercise &&
++                    row.block in setOf(Block.MAIN, Block.CORE, Block.MOBILITY) &&
++                    ResultValidation.valid(row)
++            }
+         }
+         if (RunningGoals.protocol(pack, goal) != null) {
+             // Une séance enchaînée (sport multi) contient une phase course réelle : ses séries

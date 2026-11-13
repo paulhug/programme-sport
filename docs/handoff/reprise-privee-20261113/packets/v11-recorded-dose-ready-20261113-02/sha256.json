@@ -1,0 +1,10 @@
+{
+  "experience-2027/src/main/kotlin/com/programmesport/experience/training/SetDraft.kt": "298026cd9e4f32ee7f7996504a37bd5c8b8f7295fe4828da7265a35485baaa5c",
+  "experience-2027/src/main/kotlin/com/programmesport/experience/training/SetResultPhrase.kt": "921330f30f3db0caefb2039186d8ce44dfcc9249b02f356c5c710a00104c00fa",
+  "experience-2027/src/main/kotlin/com/programmesport/experience/training/TrainingReport.kt": "67b0d70219d7298368d3c73f09c2d4a1cb661151eccb5b17700d3fc6edbbe341",
+  "experience-2027/src/test/kotlin/com/programmesport/experience/training/RecordedDoseProvenanceTest.kt": "c697668891d691a93dd58d1ae2c9ed17525974a172d8274166e5fd97baa86eca",
+  "app-ui/src/main/kotlin/com/programmesport/adaptive/Training2027.kt": "f8bad0843ce83ef8e87da48bbcb989e991372b9a9b041d5d46dc2dc04a3044a6",
+  "app-ui/src/test/kotlin/com/programmesport/adaptive/RecordedDoseTruthJourneyTest.kt": "01ff4354aade076313de85f7fdc1338e80c6c3f693da26eaf9ee17514162b612",
+  "app-ui/src/test/kotlin/com/programmesport/adaptive/GuidedSessionContinuityTest.kt": "99e9fb1c20c0e31edc0ff1e013134826462a6c43ddc133e260d87b93cf4a2c7f",
+  "app-ui/src/main/kotlin/com/programmesport/adaptive/TrainingPages2027.kt": "87f5386971668ca9feb676b0d8adf74f8b00adc70177b323d9490acfdd6f0453"
+}

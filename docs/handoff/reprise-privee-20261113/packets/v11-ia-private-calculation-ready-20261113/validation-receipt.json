@@ -1,0 +1,36 @@
+{
+  "main_underlay": "/tmp/v11-main-core-integration-20261113-01",
+  "validation": "/tmp/v11-ia-private-calculation-validation-20261113",
+  "red": {
+    "tests": 1,
+    "failures": 1,
+    "seconds": 0.558,
+    "cause": "Actual backend received stored pain recurrence count and window despite disabled health access."
+  },
+  "green": {
+    "tests": 5,
+    "failures": 0,
+    "seconds": 0.698,
+    "delta_and_new_tests": "-Werror"
+  },
+  "acquired_regressions": {
+    "tests": 93,
+    "failures": 0,
+    "seconds": 1.495,
+    "fixture_sources": "unchanged",
+    "compiler_warning": "CapabilityCatalogTest.kt:83 existing redundant !!, left unchanged; warnings visible"
+  },
+  "sdk_room": {
+    "written": 2,
+    "executed": false
+  },
+  "writes": "Assistant transcripts only in SDK tests; production domain calculations/confirmation flows unchanged; no permission/provider/storage changes",
+  "compiled_source_sha256": {
+    "engine-core/src/main/kotlin/com/programmesport/AssistantCalculationPrivacy.kt": "e370f8bf01b253d15180c37f6e50042262bea4f51594708e14481c54765d2b59",
+    "engine-core/src/main/kotlin/com/programmesport/AssistantTurnPlanner.kt": "802fa89fbab7322c77a968abcc13e6656d4bb8c661b3d7e8aafe2d042d96dd04",
+    "engine-core/src/main/kotlin/com/programmesport/AssistantJournalReads.kt": "76232cb85d87347aaa5fd55386c37c2362d368c42e2ff743b42bb76950231a4f",
+    "engine-core/src/main/kotlin/com/programmesport/AssistantOnDemand.kt": "dd153607441a8473aa7b07a4d033fcea9665b32b65875feb89e79a82ef149f11",
+    "engine-core/src/main/kotlin/com/programmesport/CapabilityCatalog.kt": "98ef241a91c84facd552cf9519c20559807d204e71320e2b4650d20d6b17aa6c",
+    "engine-core/src/test/kotlin/com/programmesport/AssistantPrivateCalculationPublicationTest.kt": "338a3f922e3c49409f752a468c85c367891c43a205d7bb5c9d8a28b3c86a045c"
+  }
+}

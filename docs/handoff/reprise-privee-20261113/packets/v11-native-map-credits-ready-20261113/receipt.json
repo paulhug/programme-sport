@@ -1,0 +1,27 @@
+{
+  "files": [
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/NativeMap.kt",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/NativeMapCredits.kt",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/NativeMapCreditSourcesTest.kt",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/NativeMapCreditSourcesJourneyTest.kt"
+  ],
+  "sdkTestsWrittenNotExecuted": 5,
+  "testsExecuted": false,
+  "causes": [
+    "Native photo style uses vector names and eligible building geometry from OpenFreeMap/OpenMapTiles/OSM but inline credits only named IGN; external chrome had a separate inconsistent formula.",
+    "Canvas fallback uses tile.openstreetmap.org raster URLs but displayed vector-provider credit and an OpenFreeMap copyright destination."
+  ],
+  "changes": [
+    "Shared provider reading used by inline attribution and external chrome, explicit native-versus-raster distinction, correct existing credit URL and truthful fallback layer label.",
+    "Preserve regional metadata/ODbL, downloaded IGN and selected IGN/Petzl overlays. Existing full-density credit dialog and provider links reused."
+  ],
+  "validationScope": "Authored product style JSON/source tests and Compose large-text/day/night/provider-switch URI-port tests only. No local Android/SDK/Gradle/CI/GPU or rendered screenshot qualification.",
+  "unchanged": [
+    "RendererD723 (style-owner/camera)",
+    "CW081 thin pale footways and route/live-label clearance",
+    "3D actual-height rules, geometry/traces/measurements",
+    "existing credit contrast/font policy and full-size scrollable dialog",
+    "sources/permissions/keys/services/storage"
+  ],
+  "rendererSHA256": "d7235191ba68dc3321f35b3f343848cca5392b4909420858ecb67e9197557da6"
+}

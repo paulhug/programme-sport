@@ -1,0 +1,223 @@
+--- a/engine-core/src/main/kotlin/com/programmesport/outing/TraceCommentary.kt
++++ b/engine-core/src/main/kotlin/com/programmesport/outing/TraceCommentary.kt
+@@ -3,6 +3,7 @@
+ import com.programmesport.GeoPoint
+ import com.programmesport.RouteMath
+ import kotlin.math.roundToInt
++import kotlin.math.roundToLong
+ 
+ /**
+  * IA-6 — le commentaire d'une sortie enregistrée, à partir de la trace mesurée seule. Les coupures (pause, reprise,
+@@ -10,7 +11,9 @@
+  * Les faits produits ici sont la seule matière que l'IA peut commenter. Aucune écriture.
+  */
+ object TraceCommentary {
+-    data class Split(val km: Int, val seconds: Long, val ascentM: Double?)
++    data class Split(val km: Int, val seconds: Long, val ascentM: Double?,
++        /** Exact admitted duration, retained until presentation; absent on legacy caller-built facts. */
++        val measuredMs: Long? = null)
+ 
+     data class Facts(
+         val distanceM: Double,
+@@ -24,6 +27,9 @@
+         val secondHalfPace: Double?,
+         val plannedM: Double?,
+         val cuts: Int,
++        /** Ephemeral precision, not a stored recording or a second counter. */
++        val movingMs: Long? = null,
++        val tailMs: Long? = null,
+     )
+ 
+     /** D+ avec une hystérésis de 3 m : le bruit d'altitude du GPS ne s'additionne pas. */
+@@ -40,51 +46,79 @@
+         val legs = MeasuredTrace.legs(samples, marks).filter { it.size >= 2 }
+         if (legs.isEmpty()) return null
+         val splits = mutableListOf<Split>()
+-        var distance = 0.0; var seconds = 0L
+-        var splitStartDistance = 0.0; var splitStartSeconds = 0L; val splitElevations = mutableListOf<Double>()
+-        val halfPoints = mutableListOf<Pair<Double, Long>>() // (distance, seconds) cumulés, pour les deux moitiés
++        var distance = 0.0; var movingMs = 0L
++        var splitStartDistance = 0.0; var splitStartMs = 0L; val splitElevations = mutableListOf<Double>()
++        val halfPoints = mutableListOf<Pair<Double, Long>>() // distance and admitted milliseconds
+         var ascentTotal: Double? = null
++        var admittedIntervals = 0
+         for (leg in legs) {
+             leg.mapNotNull { it.elevationM }.takeIf { it.size >= 2 }?.let { ascentTotal = (ascentTotal ?: 0.0) + (ascent(it) ?: 0.0) }
+             for ((a, b) in leg.zipWithNext()) {
++                // STILL is retained for drawing, but the recorder does not count its drift
++                // or duration as movement. A rejected sample already broke this leg.
++                if (b.use != SampleUse.ACCEPTED || b.timeMs <= a.timeMs) continue
++                val dtMs = b.timeMs - a.timeMs
++                if (dtMs <= 0L || movingMs > Long.MAX_VALUE - dtMs) continue
+                 val d = RouteMath.distance(GeoPoint(a.lat, a.lon), GeoPoint(b.lat, b.lon))
+-                val t = ((b.timeMs - a.timeMs) / 1000).coerceAtLeast(0)
+-                distance += d; seconds += t
++                if (!d.isFinite() || d <= 0.0 || !(distance + d).isFinite()) continue
++                val stepStartMs = movingMs
++                distance += d; movingMs += dtMs; admittedIntervals++
+                 b.elevationM?.let { splitElevations += it }
+-                halfPoints += distance to seconds
++                halfPoints += distance to movingMs
+                 while (distance - splitStartDistance >= 1000) {
+-                    // Le kilomètre se ferme au prorata du dernier pas : le temps est interpolé sur ce pas seulement.
++                    // Interpolate within this admitted step only, in milliseconds. Convert
++                    // cumulative boundaries, so split seconds plus tail equal total seconds.
+                     val over = distance - splitStartDistance - 1000
+-                    val closeSeconds = seconds - if (d > 0) (t * over / d).roundToInt() else 0
+-                    splits += Split(splits.size + 1, closeSeconds - splitStartSeconds, ascent(splitElevations))
+-                    splitStartDistance += 1000; splitStartSeconds = closeSeconds; splitElevations.clear()
++                    val closeMs = (movingMs - (dtMs * over / d).roundToLong()).coerceIn(stepStartMs,movingMs)
++                    splits += Split(splits.size + 1, closeMs / 1000 - splitStartMs / 1000,
++                        ascent(splitElevations), closeMs - splitStartMs)
++                    splitStartDistance += 1000; splitStartMs = closeMs; splitElevations.clear()
+                 }
+             }
+         }
+-        fun paceOf(d: Double, s: Long) = if (d < 200) null else s / (d / 1000)
++        if (admittedIntervals == 0) return null
++        fun paceOf(d: Double, ms: Long) = if (d < 200 || ms <= 0L) null else ms / d // ms/m = seconds/km
+         val half = distance / 2
+         val mid = halfPoints.firstOrNull { it.first >= half }
+         val first = mid?.let { paceOf(it.first, it.second) }
+-        val second = mid?.let { paceOf(distance - it.first, seconds - it.second) }
+-        return Facts(distance, seconds, splits, distance - splitStartDistance, seconds - splitStartSeconds, ascentTotal,
+-            first, second, plannedM, (legs.size - 1).coerceAtLeast(0))
++        val second = mid?.let { paceOf(distance - it.first, movingMs - it.second) }
++        return Facts(distance, movingMs / 1000, splits, distance - splitStartDistance,
++            movingMs / 1000 - splitStartMs / 1000, ascentTotal, first, second,
++            plannedM?.takeIf {it.isFinite() && it > 0.0}, (legs.size - 1).coerceAtLeast(0),
++            movingMs, movingMs - splitStartMs)
+     }
+ 
+-    fun pace(secondsPerKm: Double): String { val s = secondsPerKm.roundToInt(); return "${s / 60}:${"%02d".format(s % 60)}/km" }
++    fun pace(secondsPerKm: Double): String {
++        if (!secondsPerKm.isFinite() || secondsPerKm <= 0.0 || secondsPerKm >= Long.MAX_VALUE.toDouble()) return "allure inconnue"
++        val s = secondsPerKm.roundToLong()
++        if (s <= 0L) return "allure inconnue"
++        return "${s / 60}:${"%02d".format(s % 60)}/km"
++    }
++
+     private fun duration(s: Long) = if (s >= 3600) "${s / 3600} h ${"%02d".format((s % 3600) / 60)}" else "${s / 60} min ${"%02d".format(s % 60)} s"
+     private fun km(m: Double) = "%.2f".format(java.util.Locale.FRANCE, m / 1000)
+ 
+     /** Les lignes de faits, telles que l'IA les reçoit (et telles qu'affichées si l'IA est absente). */
+     fun linesFr(f: Facts): List<String> = buildList {
+-        add("Distance mesurée : ${km(f.distanceM)} km en ${duration(f.movingSeconds)} de déplacement" +
+-            (if (f.distanceM >= 200) ", allure moyenne ${pace(f.movingSeconds / (f.distanceM / 1000))}" else "") + ".")
++        val measuredMs = if (f.movingMs != null) f.movingMs.takeIf {it > 0L}
++            else f.movingSeconds.takeIf {it > 0L && it <= Long.MAX_VALUE / 1000}?.times(1000)
++        val timeWords = when {
++            measuredMs == null -> " ; durée en déplacement inconnue"
++            measuredMs < 1000L -> " ; durée en déplacement inférieure à une seconde"
++            else -> " en ${duration(measuredMs / 1000)} de déplacement"
++        }
++        add("Distance mesurée : ${km(f.distanceM)} km" + timeWords +
++            (if (f.distanceM >= 200) ", allure moyenne " + (measuredMs?.let {pace(it / f.distanceM)} ?: "inconnue") else "") + ".")
+         f.ascentM?.let { add("Dénivelé positif mesuré : ${it.roundToInt()} m (altitude GPS, à prendre comme un ordre de grandeur).") }
+         if (f.splits.isNotEmpty()) {
+-            add("Allure par kilomètre : " + f.splits.joinToString(" ; ") { "km ${it.km} ${pace(it.seconds.toDouble())}" + (it.ascentM?.takeIf { a -> a >= 10 }?.let { a -> " (D+ ${a.roundToInt()} m)" } ?: "") } + ".")
+-            val fastest = f.splits.minBy { it.seconds }; val slowest = f.splits.maxBy { it.seconds }
+-            if (f.splits.size >= 3) add("Kilomètre le plus rapide : km ${fastest.km} (${pace(fastest.seconds.toDouble())}) ; le plus lent : km ${slowest.km} (${pace(slowest.seconds.toDouble())}).")
++            fun splitPace(split: Split) = pace(split.measuredMs?.div(1000.0) ?: split.seconds.toDouble())
++            add("Allure par kilomètre : " + f.splits.joinToString(" ; ") { "km ${it.km} ${splitPace(it)}" + (it.ascentM?.takeIf { a -> a >= 10 }?.let { a -> " (D+ ${a.roundToInt()} m)" } ?: "") } + ".")
++            val timed = f.splits.filter {it.measuredMs?.let {ms -> ms > 0L} ?: (it.seconds > 0L)}
++            val fastest = timed.minByOrNull {it.measuredMs?.div(1000.0) ?: it.seconds.toDouble()}
++            val slowest = timed.maxByOrNull {it.measuredMs?.div(1000.0) ?: it.seconds.toDouble()}
++            if (timed.size >= 3 && fastest != null && slowest != null) add("Kilomètre le plus rapide : km ${fastest.km} (${splitPace(fastest)}) ; le plus lent : km ${slowest.km} (${splitPace(slowest)}).")
+         }
+-        if (f.firstHalfPace != null && f.secondHalfPace != null) {
++        if (f.firstHalfPace?.let {it.isFinite() && it > 0.0} == true && f.secondHalfPace?.let {it.isFinite() && it > 0.0} == true) {
+             val diff = (f.secondHalfPace - f.firstHalfPace).roundToInt()
+             add("Première moitié ${pace(f.firstHalfPace)}, seconde moitié ${pace(f.secondHalfPace)} : " + when {
+                 diff <= -5 -> "seconde moitié plus rapide de ${-diff} s/km."
+@@ -92,7 +126,7 @@
+                 else -> "allure régulière."
+             })
+         }
+-        f.plannedM?.let { add("Prévu : ${km(it)} km ; réalisé : ${km(f.distanceM)} km (${((f.distanceM / it) * 100).roundToInt()} %).") }
++        f.plannedM?.takeIf {it.isFinite() && it > 0.0}?.let { add("Prévu : ${km(it)} km ; réalisé : ${km(f.distanceM)} km (${((f.distanceM / it) * 100).roundToInt()} %).") }
+         if (f.cuts > 0) add("${f.cuts} coupure${if (f.cuts > 1) "s" else ""} (pause, interruption ou trou GPS) : ni distance ni temps n'y sont comptés.")
+     }
+ }
+--- /dev/null
++++ b/engine-core/src/test/kotlin/com/programmesport/outing/TraceCommentaryMeasuredTimingTest.kt
+@@ -0,0 +1,79 @@
++package com.programmesport.outing
++
++import java.time.Instant
++import org.junit.Assert.*
++import org.junit.Test
++
++/** Real recorder classifications on a public straight synthetic path; no hardware timing claim. */
++class TraceCommentaryMeasuredTimingTest {
++    private fun recording(steps:Int,dtMs:Long,stepM:Double=3.1):RecordingSummary {
++        val recorder=ActivityRecorder("synthetic-commentary",OutdoorKind.RUN)
++        recorder.start(Instant.EPOCH)
++        for(i in 0..steps)recorder.accept(45.0+i*stepM/111_195.0,6.0,Instant.ofEpochMilli(i*dtMs),5.0,null)
++        return recorder.stop(Instant.ofEpochMilli(steps*dtMs))
++    }
++    @Test fun halfSecondFixesAccumulateBeforeSecondsAndSplitsArePublished() {
++        val saved=recording(400,500)
++        val facts=TraceCommentary.facts(saved.samples,emptyList(),3000.0)!!
++        assertEquals(200L,facts.movingSeconds)
++        assertEquals(saved.distanceM,facts.distanceM,.0001)
++        assertEquals(facts.movingSeconds,facts.splits.sumOf {it.seconds}+facts.tailSeconds)
++        assertEquals(1,facts.splits.size)
++        assertTrue(facts.splits.single().seconds in 160..162)
++        val lines=TraceCommentary.linesFr(facts).joinToString("\n")
++        assertTrue(lines,lines.contains("allure moyenne 2:41/km"))
++        assertFalse(lines,lines.contains("0:00/km"))
++    }
++    @Test fun fractionalSecondsAreNotLostOncePerFix() {
++        val saved=recording(200,1500,6.1)
++        val facts=TraceCommentary.facts(saved.samples,emptyList(),null)!!
++        assertEquals(saved.movingMs/1000,facts.movingSeconds)
++        assertEquals(300L,facts.movingSeconds)
++        assertEquals(saved.distanceM,facts.distanceM,.0001)
++    }
++    @Test fun stillSamplesDoNotBecomeMovingTimeOrDriftDistanceInTheCommentary() {
++        val recorder=ActivityRecorder("still-commentary",OutdoorKind.RUN)
++        recorder.start(Instant.EPOCH)
++        recorder.accept(45.0,6.0,Instant.EPOCH,5.0,null)
++        recorder.accept(45.0+10.0/111_195.0,6.0,Instant.ofEpochMilli(3000),5.0,null)
++        for(i in 1..10)recorder.accept(45.0+(10.0+i*.2)/111_195.0,6.0,Instant.ofEpochMilli(3000+i*3000L),5.0,null)
++        val saved=recorder.stop(Instant.ofEpochMilli(33000))
++        assertTrue(saved.samples.any {it.use==SampleUse.STILL})
++        val facts=TraceCommentary.facts(saved.samples,emptyList(),null)!!
++        assertEquals(saved.movingMs/1000,facts.movingSeconds)
++        assertEquals(saved.distanceM,facts.distanceM,.0001)
++    }
++    @Test fun cutsAndRejectedPositionsPreserveOnlyEachLegsAcceptedMilliseconds() {
++        val a=recording(100,500)
++        val b=recording(100,500).samples.map {it.copy(lat=it.lat+.1,timeMs=it.timeMs+100000)}
++        val rejected=a.samples.last().copy(timeMs=75000,use=SampleUse.LOW_ACCURACY)
++        val marks=listOf(OutingMark(OutingMarkKind.PAUSE,50000,afterSamples=a.samples.size),
++            OutingMark(OutingMarkKind.RESUME,100000,afterSamples=a.samples.size+1))
++        val facts=TraceCommentary.facts(a.samples+rejected+b,marks,null)!!
++        assertEquals(100L,facts.movingSeconds)
++        assertEquals(a.distanceM*2,facts.distanceM,.01)
++        assertEquals(1,facts.cuts)
++    }
++    @Test fun acceptedCoordinatesWithNoPositiveTimeCannotCreateAZeroPace() {
++        val samples=recording(100,500).samples.map {it.copy(timeMs=1000)}
++        assertNull(TraceCommentary.facts(samples,emptyList(),null))
++        assertEquals("allure inconnue",TraceCommentary.pace(0.0))
++        assertEquals("allure inconnue",TraceCommentary.pace(Double.NaN))
++    }
++    @Test fun aMeasuredSubsecondIntervalIsNotInventedAsAFullSecondOrZeroDuration() {
++        val facts=TraceCommentary.facts(recording(1,500).samples,emptyList(),null)!!
++        assertEquals(0L,facts.movingSeconds)
++        val lines=TraceCommentary.linesFr(facts).joinToString("\n")
++        assertTrue(lines,lines.contains("inférieure à une seconde"))
++        assertFalse(lines,lines.contains("0 min 00 s"))
++    }
++    @Test fun invalidPlannedDistanceDoesNotProduceACompletedPercentageOrReplaceMeasuredDistance() {
++        val saved=recording(100,500)
++        listOf(0.0,-1.0,Double.NaN,Double.POSITIVE_INFINITY).forEach {plan ->
++            val facts=TraceCommentary.facts(saved.samples,emptyList(),plan)!!
++            assertEquals(saved.distanceM,facts.distanceM,.0001)
++            assertNull(facts.plannedM)
++            assertFalse(TraceCommentary.linesFr(facts).any {it.startsWith("Prévu")})
++        }
++    }
++}

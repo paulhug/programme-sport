@@ -1,0 +1,28 @@
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt
+@@ -2120,13 +2120,14 @@
+                             resumeLive = resumeLive, openRecap = { trainingRecapId = it }, onSessionSwitchAction = dispatchSessionSwitch) }
+                         6 -> Column(Modifier.fillMaxSize()) { SpaceTabs(Universe.HEALTH, listOf("digital" to "Corps", "health" to "Santé", "progress" to "Progrès"), bodyView) { key -> if (key == "progress") tab = 1 else bodyView = key }
+                         if (bodyView == "digital") Column(Modifier.fillMaxSize()) {
++                            val bodyFacts = rememberBodyFactsWorld(state, vm.pack, selfHost.world?.anatomy)
+                             val renderBody: @Composable (BodyAmbitionState) -> Unit = { ambitions ->
+-                                DigitalBody2027(selfHost.world, bodyRegion, { bodyRegion = it }, { a ->
++                                DigitalBody2027(bodyFacts, bodyRegion, { bodyRegion = it }, { a ->
+                                     // Ce qu'ouvre une région y ramène : la région est rouverte au retour.
+                                     if (bodyRegion != null) bodyRegionReturn = bodyRegion
+                                     bodyRegion = null
+                                     askAct(a)
+-                                }, ambitions = ambitions, navigation = bodyAmbitionNavigation,
++                                }, ambitions = ambitions, navigation = bodyAmbitionNavigation, storyWorld = selfHost.world,
+                                     contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 120.dp),
+                                     openAmbition = { id ->
+                                         bodyRegionReturn = bodyRegion; bodyRegion = null; ambitionGoalId = id
+@@ -2134,7 +2135,7 @@
+                                     bodyRegionReturn = bodyRegion; bodyRegion = null; selfHost.plans[id]?.let(showPlan)
+                                 }
+                             }
+-                            val taxonomy = selfHost.world?.anatomy?.taxonomy
++                            val taxonomy = bodyFacts?.anatomy?.taxonomy
+                             if (taxonomy != null) BodyAmbitionHost(vm.repo, vm.pack, taxonomy, state.entries, renderBody)
+                             else renderBody(BodyAmbitionState.Unavailable)
+                         } else Column(Modifier.fillMaxSize()) {

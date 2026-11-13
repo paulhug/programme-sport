@@ -1,0 +1,49 @@
+{
+  "files": [
+    "connectors/src/main/kotlin/com/programmesport/healtharchive/HealthConnectDailyAggregateReader.kt",
+    "connectors/src/main/kotlin/com/programmesport/healtharchive/HealthDailyOriginSelection.kt",
+    "connectors/src/test/kotlin/com/programmesport/healtharchive/HealthDailyOriginSelectionTest.kt",
+    "app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthDailyAggregationProvenanceTest.kt"
+  ],
+  "change": "Reuse only complete explicitly single-producer discovery, after every higher-priority producer is checked; no inter-request origin cache. Mixed/absent origins, null or missing days keep filtered queries. Existing exact-filter source proof retained.",
+  "tests": "3 additional helper tests (8 total), 4 new Robolectric grouped-reader tests; not executed locally. Same synthetic helper port, 365 days/3 families/45 windows before and after, all1095 typed day outputs identical.",
+  "aggregateCallsSynthetic": {
+    "Samsung": [
+      90,
+      45
+    ],
+    "Wear": [
+      135,
+      90
+    ],
+    "Garmin": [
+      180,
+      135
+    ],
+    "other": [
+      225,
+      180
+    ]
+  },
+  "permissionCallsSyntheticExpected": {
+    "Samsung": [
+      225,
+      135
+    ],
+    "Wear": [
+      315,
+      225
+    ],
+    "Garmin": [
+      405,
+      315
+    ],
+    "other": [
+      495,
+      405
+    ]
+  },
+  "callsNote": "SDK port invocation counts asserted in tests, not measured Binder/hardware IPC. Permission and aggregate calls separate. No quota or source priority changed.",
+  "preserved": "No existing fixture/assertion modified. PreferredHealthAggregate and PreferredWholeDayHealthAggregate intact. Legacy DailyAggregationJourney fixture expects unfiltered-only and emits positive values with no origins; incompatible with existing producer-priority probing; explicitly reported to Root. WholeDay existing test requires a second filtered response, so its independent behavior is preserved.",
+  "validation": "Lexical imports check pending. No SDK/Android/Gradle/Git/CI executed."
+}

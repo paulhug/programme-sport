@@ -1,0 +1,292 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.6.0/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+> Configure project :app-ui
+Unable to initialize metrics, ensure /home/agent/.android is writable, details: /home/agent/.android/analytics.settings (No such file or directory)
+
+> Task :anatomy-v2:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :domain-model:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :domain-model:compileKotlin UP-TO-DATE
+> Task :domain-model:compileJava NO-SOURCE
+> Task :domain-model:processResources NO-SOURCE
+> Task :domain-model:classes UP-TO-DATE
+> Task :domain-model:jar UP-TO-DATE
+> Task :anatomy-v2:compileKotlin UP-TO-DATE
+> Task :anatomy-v2:compileJava NO-SOURCE
+> Task :anatomy-v2:processResources UP-TO-DATE
+> Task :anatomy-v2:classes UP-TO-DATE
+> Task :anatomy-v2:jar UP-TO-DATE
+> Task :editorial-2027:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :editorial-2027:compileKotlin UP-TO-DATE
+> Task :editorial-2027:compileJava NO-SOURCE
+> Task :editorial-2027:processResources UP-TO-DATE
+> Task :editorial-2027:classes UP-TO-DATE
+> Task :editorial-2027:jar UP-TO-DATE
+> Task :engine-core:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :engine-core:compileKotlin UP-TO-DATE
+> Task :engine-core:compileJava NO-SOURCE
+> Task :engine-core:processResources UP-TO-DATE
+> Task :engine-core:classes UP-TO-DATE
+> Task :engine-core:jar UP-TO-DATE
+> Task :experience-2027:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :map-v2:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :map-v2:compileKotlin UP-TO-DATE
+> Task :map-v2:compileJava NO-SOURCE
+> Task :map-v2:processResources NO-SOURCE
+> Task :map-v2:classes UP-TO-DATE
+> Task :map-v2:jar UP-TO-DATE
+> Task :route-safety-v2:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :route-safety-v2:compileKotlin UP-TO-DATE
+> Task :route-safety-v2:compileJava NO-SOURCE
+> Task :route-safety-v2:processResources NO-SOURCE
+> Task :route-safety-v2:classes UP-TO-DATE
+> Task :route-safety-v2:jar UP-TO-DATE
+> Task :experience-2027:compileKotlin UP-TO-DATE
+> Task :experience-2027:compileJava NO-SOURCE
+> Task :experience-2027:processResources UP-TO-DATE
+> Task :experience-2027:classes UP-TO-DATE
+> Task :experience-2027:jar UP-TO-DATE
+> Task :outdoor-follow:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :outdoor-follow:compileKotlin UP-TO-DATE
+> Task :outdoor-follow:compileJava NO-SOURCE
+> Task :outdoor-follow:processResources NO-SOURCE
+> Task :outdoor-follow:classes UP-TO-DATE
+> Task :outdoor-follow:jar UP-TO-DATE
+> Task :content:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :content:compileKotlin UP-TO-DATE
+> Task :content:compileJava NO-SOURCE
+> Task :content:processResources UP-TO-DATE
+> Task :content:classes UP-TO-DATE
+> Task :content:jar UP-TO-DATE
+> Task :exercise-visual-2027:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :exercise-visual-2027:compileKotlin UP-TO-DATE
+> Task :exercise-visual-2027:compileJava NO-SOURCE
+> Task :exercise-visual-2027:processResources UP-TO-DATE
+> Task :exercise-visual-2027:classes UP-TO-DATE
+> Task :exercise-visual-2027:jar UP-TO-DATE
+> Task :app-ui:preBuild UP-TO-DATE
+> Task :app-ui:preDebugBuild UP-TO-DATE
+> Task :app-ui:generateDebugBuildConfig UP-TO-DATE
+> Task :app-ui:generateDebugResources UP-TO-DATE
+> Task :app-ui:packageDebugResources UP-TO-DATE
+> Task :connectors:preBuild UP-TO-DATE
+> Task :connectors:preDebugBuild UP-TO-DATE
+> Task :connectors:processDebugNavigationResources UP-TO-DATE
+> Task :data-local:preBuild UP-TO-DATE
+> Task :data-local:preDebugBuild UP-TO-DATE
+> Task :data-local:processDebugNavigationResources UP-TO-DATE
+> Task :app-ui:processDebugNavigationResources UP-TO-DATE
+> Task :app-ui:parseDebugLocalResources UP-TO-DATE
+> Task :app-ui:generateDebugRFile UP-TO-DATE
+> Task :connectors:generateDebugResources UP-TO-DATE
+> Task :connectors:packageDebugResources UP-TO-DATE
+> Task :connectors:parseDebugLocalResources UP-TO-DATE
+> Task :connectors:generateDebugRFile UP-TO-DATE
+> Task :connectors:compileDebugKotlin UP-TO-DATE
+> Task :connectors:javaPreCompileDebug UP-TO-DATE
+> Task :connectors:compileDebugJavaWithJavac NO-SOURCE
+> Task :connectors:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :data-local:generateDebugResources UP-TO-DATE
+> Task :data-local:packageDebugResources UP-TO-DATE
+> Task :data-local:parseDebugLocalResources UP-TO-DATE
+> Task :data-local:generateDebugRFile UP-TO-DATE
+> Task :data-local:kspDebugKotlin UP-TO-DATE
+> Task :data-local:compileDebugKotlin UP-TO-DATE
+> Task :data-local:javaPreCompileDebug UP-TO-DATE
+> Task :data-local:compileDebugJavaWithJavac NO-SOURCE
+> Task :data-local:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :app-ui:compileDebugKotlin
+w: file:///tmp/v11-official-ci24d3-recovery-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/ActivityFileImportScreen.kt:93:162 Redundant call of conversion method.
+w: file:///tmp/v11-official-ci24d3-recovery-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/AmbitionProtocol2027.kt:57:40 Condition is always 'true'.
+w: file:///tmp/v11-official-ci24d3-recovery-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/AmbitionRevisionController.kt:61:25 Condition is always 'true'.
+w: file:///tmp/v11-official-ci24d3-recovery-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/AndroidGuidanceOutput.kt:184:9 Expression is unused.
+w: file:///tmp/v11-official-ci24d3-recovery-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/AndroidSceneViewport.kt:4:42 Non-public primary constructor is exposed via the generated 'copy()' method of the 'data' class.
+
+The generated 'copy()' will change its visibility in future releases.
+
+To suppress the warning do one of the following:
+- Annotate the data class with the '@ConsistentCopyVisibility' annotation.
+- Use the '-Xconsistent-data-class-copy-visibility' compiler flag.
+- Annotate the data class with the '@ExposedCopyVisibility' annotation 
+  (Discouraged, but can be used to keep binary compatibility).
+
+To learn more, see the documentation of the '@ConsistentCopyVisibility' and '@ExposedCopyVisibility' annotations.
+
+This will become an error in language version 2.5. See https://youtrack.jetbrains.com/issue/KT-11914.
+w: file:///tmp/v11-official-ci24d3-recovery-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt:93:58 'static field TRIM_MEMORY_RUNNING_LOW: Int' is deprecated. Deprecated in Java.
+w: file:///tmp/v11-official-ci24d3-recovery-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt:2656:52 Unnecessary non-null assertion (!!) on a non-null receiver of type 'BackupImportFile'.
+w: file:///tmp/v11-official-ci24d3-recovery-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/AssessmentBatteryScreen.kt:110:64 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///tmp/v11-official-ci24d3-recovery-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantActionSequences.kt:70:39 Condition is always 'true'.
+w: file:///tmp/v11-official-ci24d3-recovery-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantActionSequences.kt:71:42 Condition is always 'true'.
+w: file:///tmp/v11-official-ci24d3-recovery-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantActionSequences.kt:98:88 Unnecessary safe call on a non-null receiver of type 'AssistantProgramReferences.Reference'.
+w: file:///tmp/v11-official-ci24d3-recovery-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantNextSession.kt:24:32 Unnecessary safe call on a non-null receiver of type 'AssistantContextSelection'.
+w: file:///tmp/v11-official-ci24d3-recovery-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantProposalCorrections.kt:71:25 'when' is exhaustive so 'else' is redundant here.
+w: file:///tmp/v11-official-ci24d3-recovery-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantScreen.kt:515:75 Unnecessary safe call on a non-null receiver of type 'AssistantTurn'.
+w: file:///tmp/v11-official-ci24d3-recovery-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/Brief2027.kt:56:25 Condition is always 'false'.
+w: file:///tmp/v11-official-ci24d3-recovery-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/CapacitiesScreen.kt:63:76 Redundant call of conversion method.
+w: file:///tmp/v11-official-ci24d3-recovery-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/CapacitiesScreen.kt:73:112 Redundant call of conversion method.
+w: file:///tmp/v11-official-ci24d3-recovery-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/CoachScreen.kt:109:58 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///tmp/v11-official-ci24d3-recovery-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/CoachScreen.kt:139:35 Unnecessary safe call on a non-null receiver of type 'GoalAnalysis'.
+w: file:///tmp/v11-official-ci24d3-recovery-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/CoachScreen.kt:174:48 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///tmp/v11-official-ci24d3-recovery-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/DigitalBody2027.kt:774:65 Unnecessary safe call on a non-null receiver of type 'RegionStoryResult'.
+w: file:///tmp/v11-official-ci24d3-recovery-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/EnduranceProgressScreen.kt:146:220 Redundant call of conversion method.
+w: file:///tmp/v11-official-ci24d3-recovery-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/ExerciseGoalDraft.kt:106:52 Unnecessary safe call on a non-null receiver of type 'ExerciseGoalSpec'.
+w: file:///tmp/v11-official-ci24d3-recovery-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/ExerciseGoalDraft.kt:120:72 Unnecessary safe call on a non-null receiver of type 'ExerciseGoalSpec'.
+w: file:///tmp/v11-official-ci24d3-recovery-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/ExerciseProgressScreen.kt:337:94 Redundant call of conversion method.
+w: file:///tmp/v11-official-ci24d3-recovery-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/Forms.kt:44:80 Expression is unused.
+w: file:///tmp/v11-official-ci24d3-recovery-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/GoalProgramsScreen.kt:161:58 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///tmp/v11-official-ci24d3-recovery-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/Health2027.kt:1511:34 Unnecessary safe call on a non-null receiver of type 'HealthExclusionCounts'.
+w: file:///tmp/v11-official-ci24d3-recovery-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/HealthAutoController.kt:130:13 Expression is unused.
+w: file:///tmp/v11-official-ci24d3-recovery-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/HealthAutoSettings.kt:151:23 Unnecessary safe call on a non-null receiver of type 'HealthAccess'.
+w: file:///tmp/v11-official-ci24d3-recovery-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/HealthAutoSettings.kt:160:24 Unnecessary non-null assertion (!!) on a non-null receiver of type 'HealthAccess'.
+w: file:///tmp/v11-official-ci24d3-recovery-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/HealthBackfillHost.kt:180:5 Expression is unused.
+w: file:///tmp/v11-official-ci24d3-recovery-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/HealthBackfillHost.kt:259:48 Unnecessary safe call on a non-null receiver of type 'JsonObject'.
+w: file:///tmp/v11-official-ci24d3-recovery-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/HealthConnectDurableImport.kt:361:29 Expression is unused.
+w: file:///tmp/v11-official-ci24d3-recovery-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/HealthReading2027.kt:502:43 Unnecessary safe call on a non-null receiver of type 'HealthConnectDailyTotal'.
+w: file:///tmp/v11-official-ci24d3-recovery-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/HealthRecordViews.kt:158:92 Cast is redundant.
+w: file:///tmp/v11-official-ci24d3-recovery-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/HealthSyncResultHost.kt:175:45 Unnecessary safe call on a non-null receiver of type 'HealthImportRun'.
+w: file:///tmp/v11-official-ci24d3-recovery-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/HealthSyncResultHost.kt:241:49 Unnecessary safe call on a non-null receiver of type 'HealthImportRun'.
+w: file:///tmp/v11-official-ci24d3-recovery-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/InferenceService.kt:270:42 'static field TRIM_MEMORY_RUNNING_LOW: Int' is deprecated. Deprecated in Java.
+w: file:///tmp/v11-official-ci24d3-recovery-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/JournalGestureAuthority.kt:22:22 Non-public primary constructor is exposed via the generated 'copy()' method of the 'data' class.
+
+The generated 'copy()' will change its visibility in future releases.
+
+To suppress the warning do one of the following:
+- Annotate the data class with the '@ConsistentCopyVisibility' annotation.
+- Use the '-Xconsistent-data-class-copy-visibility' compiler flag.
+- Annotate the data class with the '@ExposedCopyVisibility' annotation 
+  (Discouraged, but can be used to keep binary compatibility).
+
+To learn more, see the documentation of the '@ConsistentCopyVisibility' and '@ExposedCopyVisibility' annotations.
+
+This will become an error in language version 2.5. See https://youtrack.jetbrains.com/issue/KT-11914.
+w: file:///tmp/v11-official-ci24d3-recovery-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt:1349:122 Expression is unused.
+w: file:///tmp/v11-official-ci24d3-recovery-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt:1350:62 Expression is unused.
+w: file:///tmp/v11-official-ci24d3-recovery-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt:1370:69 Expression is unused.
+w: file:///tmp/v11-official-ci24d3-recovery-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt:1371:105 Expression is unused.
+w: file:///tmp/v11-official-ci24d3-recovery-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt:1372:101 Expression is unused.
+w: file:///tmp/v11-official-ci24d3-recovery-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt:1373:72 Expression is unused.
+w: file:///tmp/v11-official-ci24d3-recovery-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt:1375:61 Expression is unused.
+w: file:///tmp/v11-official-ci24d3-recovery-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt:1554:40 Elvis operator (?:) always returns the left operand of non-nullable type 'AssistantContextSelection'.
+w: file:///tmp/v11-official-ci24d3-recovery-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt:1869:68 Unnecessary safe call on a non-null receiver of type 'Goal'.
+w: file:///tmp/v11-official-ci24d3-recovery-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt:2018:75 Unnecessary safe call on a non-null receiver of type 'Goal'.
+w: file:///tmp/v11-official-ci24d3-recovery-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/ManualBenchmarkController.kt:125:5 Expression is unused.
+w: file:///tmp/v11-official-ci24d3-recovery-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/MapLibreRouteRenderer.kt:411:69 Unnecessary non-null assertion (!!) on a non-null receiver of type 'TileObservation'.
+w: file:///tmp/v11-official-ci24d3-recovery-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/MapLibreRouteRenderer.kt:445:32 Unnecessary safe call on a non-null receiver of type 'TileObservation'.
+w: file:///tmp/v11-official-ci24d3-recovery-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/MapLibreRouteRenderer.kt:445:96 Unnecessary non-null assertion (!!) on a non-null receiver of type 'TileObservation'.
+w: file:///tmp/v11-official-ci24d3-recovery-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/MapLibreRouteRenderer.kt:642:61 'class Marker : Annotation' is deprecated. Deprecated in Java.
+w: file:///tmp/v11-official-ci24d3-recovery-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/MapLibreRouteRenderer.kt:684:26 'constructor(): MapLibreMapOptions' is deprecated. Deprecated in Java.
+w: file:///tmp/v11-official-ci24d3-recovery-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/MapLibreRouteRenderer.kt:688:14 'fun setPrefetchesTiles(p0: Boolean): MapLibreMapOptions' is deprecated. Deprecated in Java.
+w: file:///tmp/v11-official-ci24d3-recovery-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/MapLibreRouteRenderer.kt:727:23 'fun setPrefetchesTiles(p0: Boolean): Unit' is deprecated. Deprecated in Java.
+w: file:///tmp/v11-official-ci24d3-recovery-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/MapLibreRouteRenderer.kt:775:48 'fun setOnMarkerClickListener(p0: MapLibreMap.OnMarkerClickListener?): Unit' is deprecated. Deprecated in Java.
+w: file:///tmp/v11-official-ci24d3-recovery-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/MapLibreRouteRenderer.kt:775:99 'fun setOnMarkerClickListener(p0: MapLibreMap.OnMarkerClickListener?): Unit' is deprecated. Deprecated in Java.
+w: file:///tmp/v11-official-ci24d3-recovery-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/MapLibreRouteRenderer.kt:892:26 This declaration overrides a deprecated member but is not marked as deprecated itself. Add the '@Deprecated' annotation or suppress the diagnostic.
+w: file:///tmp/v11-official-ci24d3-recovery-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/MapLibreRouteRenderer.kt:893:81 'static field TRIM_MEMORY_RUNNING_LOW: Int' is deprecated. Deprecated in Java.
+w: file:///tmp/v11-official-ci24d3-recovery-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/MapLibreRouteRenderer.kt:1151:38 'fun removeMarker(p0: Marker): Unit' is deprecated. Deprecated in Java.
+w: file:///tmp/v11-official-ci24d3-recovery-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/MapLibreRouteRenderer.kt:1154:36 'fun addMarker(p0: MarkerOptions): Marker' is deprecated. Deprecated in Java.
+w: file:///tmp/v11-official-ci24d3-recovery-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/MapLibreRouteRenderer.kt:1154:46 'constructor(): MarkerOptions' is deprecated. Deprecated in Java.
+w: file:///tmp/v11-official-ci24d3-recovery-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/NativeMap.kt:394:30 Unnecessary safe call on a non-null receiver of type 'RunningRoute'.
+w: file:///tmp/v11-official-ci24d3-recovery-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/NativeMap.kt:418:73 Redundant call of conversion method.
+w: file:///tmp/v11-official-ci24d3-recovery-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/NativeMap.kt:419:74 Redundant call of conversion method.
+w: file:///tmp/v11-official-ci24d3-recovery-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/NativeMap.kt:442:78 Unnecessary safe call on a non-null receiver of type 'OfflineMapManifest'.
+w: file:///tmp/v11-official-ci24d3-recovery-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/NativeMap.kt:820:33 Unnecessary safe call on a non-null receiver of type 'RegionalMapStore.Open'.
+w: file:///tmp/v11-official-ci24d3-recovery-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/NativeMap.kt:1051:40 Unnecessary safe call on a non-null receiver of type 'OfflineMapManifest'.
+w: file:///tmp/v11-official-ci24d3-recovery-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/NextSportSession2027.kt:93:73 Unnecessary safe call on a non-null receiver of type 'NextSportSessionBinding.Variant'.
+w: file:///tmp/v11-official-ci24d3-recovery-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/NextSportSession2027.kt:95:72 Unnecessary safe call on a non-null receiver of type 'NextSportSessionBinding.Variant'.
+w: file:///tmp/v11-official-ci24d3-recovery-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorActivityRecordHost.kt:53:72 Redundant call of conversion method.
+w: file:///tmp/v11-official-ci24d3-recovery-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorLocationAcquisitionProbe.kt:72:39 Non-public primary constructor is exposed via the generated 'copy()' method of the 'data' class.
+
+The generated 'copy()' will change its visibility in future releases.
+
+To suppress the warning do one of the following:
+- Annotate the data class with the '@ConsistentCopyVisibility' annotation.
+- Use the '-Xconsistent-data-class-copy-visibility' compiler flag.
+- Annotate the data class with the '@ExposedCopyVisibility' annotation 
+  (Discouraged, but can be used to keep binary compatibility).
+
+To learn more, see the documentation of the '@ConsistentCopyVisibility' and '@ExposedCopyVisibility' annotations.
+
+This will become an error in language version 2.5. See https://youtrack.jetbrains.com/issue/KT-11914.
+w: file:///tmp/v11-official-ci24d3-recovery-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorLocationController.kt:213:35 'class LocationProvider : Any' is deprecated. Deprecated in Java.
+w: file:///tmp/v11-official-ci24d3-recovery-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorLocationController.kt:213:52 'static field AVAILABLE: Int' is deprecated. Deprecated in Java.
+w: file:///tmp/v11-official-ci24d3-recovery-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorProgramPace2027.kt:68:143 Unnecessary safe call on a non-null receiver of type 'OutingMetadata'.
+w: file:///tmp/v11-official-ci24d3-recovery-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingPanel.kt:508:35 Unnecessary safe call on a non-null receiver of type 'OutdoorJournalReceipt'.
+w: file:///tmp/v11-official-ci24d3-recovery-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingService.kt:186:22 Unnecessary safe call on a non-null receiver of type 'Intent'.
+w: file:///tmp/v11-official-ci24d3-recovery-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingService.kt:223:102 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Intent'.
+w: file:///tmp/v11-official-ci24d3-recovery-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorUniverse2027.kt:928:32 Unnecessary non-null assertion (!!) on a non-null receiver of type 'OsmLookup'.
+w: file:///tmp/v11-official-ci24d3-recovery-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/ProductActivityVisuals.kt:105:93 Redundant call of conversion method.
+w: file:///tmp/v11-official-ci24d3-recovery-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/ProductActivityVisuals.kt:142:74 Redundant call of conversion method.
+w: file:///tmp/v11-official-ci24d3-recovery-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/ProductActivityVisuals.kt:206:217 Redundant call of conversion method.
+w: file:///tmp/v11-official-ci24d3-recovery-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/ProductHomeScreens.kt:54:131 Redundant call of conversion method.
+w: file:///tmp/v11-official-ci24d3-recovery-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/ProductHomeScreens.kt:74:64 Redundant call of conversion method.
+w: file:///tmp/v11-official-ci24d3-recovery-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/ProgramGoalEditor2027.kt:69:54 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///tmp/v11-official-ci24d3-recovery-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/ProgressRestActivity2027.kt:153:83 Redundant call of conversion method.
+w: file:///tmp/v11-official-ci24d3-recovery-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/RawModelSmokeTestScreen.kt:37:21 'val LocalClipboardManager: ProvidableCompositionLocal<ClipboardManager>' is deprecated. Use LocalClipboard instead which supports suspend functions.
+w: file:///tmp/v11-official-ci24d3-recovery-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/RemoteInferenceClient.kt:66:40 Unnecessary safe call on a non-null receiver of type 'Bundle'.
+w: file:///tmp/v11-official-ci24d3-recovery-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/RemoteInferenceClient.kt:74:57 Unnecessary safe call on a non-null receiver of type 'Bundle'.
+w: file:///tmp/v11-official-ci24d3-recovery-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/RemoteInferenceClient.kt:77:82 Unnecessary safe call on a non-null receiver of type 'Bundle'.
+w: file:///tmp/v11-official-ci24d3-recovery-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/RemoteInferenceClient.kt:79:77 Unnecessary safe call on a non-null receiver of type 'Bundle'.
+w: file:///tmp/v11-official-ci24d3-recovery-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/RemoteInferenceClient.kt:97:72 Unnecessary safe call on a non-null receiver of type 'Bundle'.
+w: file:///tmp/v11-official-ci24d3-recovery-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/RunningProgramsScreen.kt:32:66 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///tmp/v11-official-ci24d3-recovery-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/ScopedNarrationHost.kt:34:23 Condition is always 'true'.
+w: file:///tmp/v11-official-ci24d3-recovery-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/Screens.kt:198:79 Redundant call of conversion method.
+w: file:///tmp/v11-official-ci24d3-recovery-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/SessionChangeSheet.kt:123:65 Unnecessary safe call on a non-null receiver of type 'OnDemandConversationState'.
+w: file:///tmp/v11-official-ci24d3-recovery-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/SessionChangeSheet.kt:123:100 Unnecessary safe call on a non-null receiver of type 'OnDemandConversationState'.
+w: file:///tmp/v11-official-ci24d3-recovery-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/SessionChangeSheet.kt:123:116 Unnecessary safe call on a non-null receiver of type 'OnDemandConversationState'.
+w: file:///tmp/v11-official-ci24d3-recovery-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/SessionChangeSheet.kt:123:134 Unnecessary safe call on a non-null receiver of type 'OnDemandConversationState'.
+w: file:///tmp/v11-official-ci24d3-recovery-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/SportPlanningScreen.kt:323:21 Condition is always 'false'.
+w: file:///tmp/v11-official-ci24d3-recovery-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/SportPlanningScreen.kt:471:38 Unnecessary safe call on a non-null receiver of type 'PlanningRowSelection'.
+w: file:///tmp/v11-official-ci24d3-recovery-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/SportPlanningScreen.kt:474:21 Condition is always 'true'.
+w: file:///tmp/v11-official-ci24d3-recovery-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/SportPlanningScreen.kt:478:21 Condition is always 'true'.
+w: file:///tmp/v11-official-ci24d3-recovery-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/SyncHubScreen.kt:189:45 Unnecessary safe call on a non-null receiver of type '() -> Unit'.
+w: file:///tmp/v11-official-ci24d3-recovery-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/Today2027.kt:207:73 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///tmp/v11-official-ci24d3-recovery-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/Today2027.kt:212:30 Unnecessary safe call on a non-null receiver of type 'Pair<Recommendation, CoachTrajectory>'.
+w: file:///tmp/v11-official-ci24d3-recovery-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/Today2027.kt:275:39 Unchecked cast of 'MutableState<ClaudeTodayCheckpoint>' to 'MutableState<ClaudeTodayCheckpoint?>'.
+w: file:///tmp/v11-official-ci24d3-recovery-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/Training2027Host.kt:467:109 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///tmp/v11-official-ci24d3-recovery-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/UnifiedBackupHandoff.kt:14:23 Non-public primary constructor is exposed via the generated 'copy()' method of the 'data' class.
+
+The generated 'copy()' will change its visibility in future releases.
+
+To suppress the warning do one of the following:
+- Annotate the data class with the '@ConsistentCopyVisibility' annotation.
+- Use the '-Xconsistent-data-class-copy-visibility' compiler flag.
+- Annotate the data class with the '@ExposedCopyVisibility' annotation 
+  (Discouraged, but can be used to keep binary compatibility).
+
+To learn more, see the documentation of the '@ConsistentCopyVisibility' and '@ExposedCopyVisibility' annotations.
+
+This will become an error in language version 2.5. See https://youtrack.jetbrains.com/issue/KT-11914.
+w: file:///tmp/v11-official-ci24d3-recovery-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/UnifiedBackupHandoff.kt:17:22 Non-public primary constructor is exposed via the generated 'copy()' method of the 'data' class.
+
+The generated 'copy()' will change its visibility in future releases.
+
+To suppress the warning do one of the following:
+- Annotate the data class with the '@ConsistentCopyVisibility' annotation.
+- Use the '-Xconsistent-data-class-copy-visibility' compiler flag.
+- Annotate the data class with the '@ExposedCopyVisibility' annotation 
+  (Discouraged, but can be used to keep binary compatibility).
+
+To learn more, see the documentation of the '@ConsistentCopyVisibility' and '@ExposedCopyVisibility' annotations.
+
+This will become an error in language version 2.5. See https://youtrack.jetbrains.com/issue/KT-11914.
+w: file:///tmp/v11-official-ci24d3-recovery-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/UnifiedBackupHandoff.kt:20:22 Non-public primary constructor is exposed via the generated 'copy()' method of the 'data' class.
+
+The generated 'copy()' will change its visibility in future releases.
+
+To suppress the warning do one of the following:
+- Annotate the data class with the '@ConsistentCopyVisibility' annotation.
+- Use the '-Xconsistent-data-class-copy-visibility' compiler flag.
+- Annotate the data class with the '@ExposedCopyVisibility' annotation 
+  (Discouraged, but can be used to keep binary compatibility).
+
+To learn more, see the documentation of the '@ConsistentCopyVisibility' and '@ExposedCopyVisibility' annotations.
+
+This will become an error in language version 2.5. See https://youtrack.jetbrains.com/issue/KT-11914.
+w: file:///tmp/v11-official-ci24d3-recovery-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/UnifiedBackupService.kt:36:194 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Throwable'.
+w: file:///tmp/v11-official-ci24d3-recovery-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/UnifiedBackupService.kt:267:41 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Throwable'.
+w: file:///tmp/v11-official-ci24d3-recovery-20261113/source/app-ui/src/samsung/kotlin/com/programmesport/adaptive/SamsungDurableImport.kt:206:29 Expression is unused.
+
+[Incubating] Problems report is available at: file:///tmp/v11-official-gradle-run-20261113/buildout/root/reports/problems/problems-report.html
+
+BUILD SUCCESSFUL in 2m 37s
+50 actionable tasks: 1 executed, 49 up-to-date

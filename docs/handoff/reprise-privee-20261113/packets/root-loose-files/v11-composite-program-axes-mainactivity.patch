@@ -1,0 +1,36 @@
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt
+@@ -1765,7 +1765,7 @@
+             } else if (ambitionGoalId != null) {
+                 val page = ambitionPage?.takeIf { it.goalId == ambitionGoalId }
+                 if (page == null) Column(Modifier.fillMaxSize().padding(16.dp)) {
+-                    TextButton({ ambitionGoalId = null }) { Text(if (goalProgramsOpen) "Retour au programme" else "Retour aux ambitions") }
++                    TextButton({ ambitionGoalId = null }) { Text(if (goalProgramsOpen) "Retour au programme" else if (coachOpen) "Retour au Coach" else "Retour aux ambitions") }
+                     Text(if (ambitionPageReading) "Lecture des faits de ton ambition…" else "Cette ambition ne peut pas être affichée. Aucun fait n'est inventé.")
+                 } else screenStates.SaveableStateProvider("ambition:${page.goalId}") {
+                 val programReading = computed(page.goal, state.entries, civilClock.day, civilClock.zone.id, civilClock.refresh) {
+@@ -1838,7 +1838,7 @@
+                         askScreenContext(question.selection, question.prompt)
+                     },
+                     referenceLines = programReading.value?.second.orEmpty().map(com.programmesport.programme.ProgramReferences::lineFr),
+-                    backLabel = if (goalProgramsOpen) "Retour au programme" else "Retour aux ambitions",
++                    backLabel = if (goalProgramsOpen) "Retour au programme" else if (coachOpen) "Retour au Coach" else "Retour aux ambitions",
+                     onOpenProgram = if (goalProgramsOpen) null else openParent@{ expectedParent ->
+                         if (navigationDataEpoch != vm.dataEpoch.value || !vm.journalGestureAccepted(journalGesture))
+                             return@openParent
+@@ -1878,7 +1878,14 @@
+                     CoachScreen(vm,state,closeCoach,showPlan,
+                         {modal="activity";activity=null},{modal="pain";pain=null},
+                         {selectFeature("equipment")},{modal="calibration"},
+-                        coachRoadmapId)
++                        coachRoadmapId, onOpenAmbition = openCoachAmbition@{ expected ->
++                            if (navigationDataEpoch != vm.dataEpoch.value || !vm.journalGestureAccepted(journalGesture))
++                                return@openCoachAmbition
++                            val current = vm.state.value.goals.singleOrNull { it.id == expected.id }
++                            if (current == expected && com.programmesport.chemin.c6.AmbitionAdoption.isAmbition(expected))
++                                ambitionGoalId = expected.id
++                            else vm.message.value = "Cette ambition a changé. Reprends depuis ses données actuelles."
++                        })
+                 }
+             } else if (assistantOpen) {
+                 screenStates.SaveableStateProvider("assistant") {

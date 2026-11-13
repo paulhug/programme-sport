@@ -1,0 +1,3 @@
+befa667f733c44428e06ee71cb45a583950b09e222a2c8f3b3519cc163d624aa  app-ui/src/main/kotlin/com/programmesport/adaptive/BodyShareGestures.kt
+27f5cd47a00710aa3eccbd165e6796c2b51c82e645fc90c5ece2ef7a09019940  app-ui/src/main/kotlin/com/programmesport/adaptive/DigitalBody2027.kt
+934d7629158b5c44b2f9cd114f35e5ccf9862caf12fc3c880de8796c37b0bc81  app-ui/src/test/kotlin/com/programmesport/adaptive/BodyShareGestureSourceJourneyTest.kt

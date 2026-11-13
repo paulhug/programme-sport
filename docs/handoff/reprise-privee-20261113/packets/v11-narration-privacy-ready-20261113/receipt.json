@@ -1,0 +1,23 @@
+{
+  "files": [
+    "engine-core/src/main/kotlin/com/programmesport/FactNarrator.kt",
+    "engine-core/src/main/kotlin/com/programmesport/NarrationRequestPrivacy.kt",
+    "engine-core/src/test/kotlin/com/programmesport/FactNarratorPrivacyTest.kt",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/NarrationPolicy.kt",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/ScopedNarrationHost.kt",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthBrief2027.kt",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/AmbitionDetail2027.kt",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/AmbitionProgress2027.kt",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/NarrationPayloadPrivacyTest.kt"
+  ],
+  "patches": [
+    "v11-narration-privacy-appmodel.patch",
+    "v11-narration-lifecycle-main.patch",
+    "v11-narration-scoped-callers.patch"
+  ],
+  "behavior": "Exact automatic facts+engineLead+body-goal references classify health independent of scene. Engine model boundary gates cache/queued input/backend/late reply by authorization revision. Cache RAM bound40/exactrequest identity; no paid or cloud fallback. New unpinned host synchronous slot per request/policy/lifecycle, no old text on public/private switch. Pinned files unchanged; sticky private scene flags only for their legacy allows(scene).",
+  "engineQualification": "19/19PASS:FactNarratorTest8 +FactNarratorPrivacyTest11. Isolated Java21/K2, only engine-core compiled. Exact proof /tmp/v11-narration-privacy-validation-20261113-02 ; current AssistantModelPrivacy captured as dependency, not mutated in lot.",
+  "appQualification": "4newSDK tests written, not executed locally:PROGRAMbody revoke then publicbench,noncooperative callback ABA,private-note cache+legacy sticky,STARTED-only pause/resume. AppModel/Main/caller patches need Root integration and CI.",
+  "lexicalQualification": "check_compose_imports exit0,1480files/1307symbols; final SDK lifecycle test adds only explicitimports. No Android/app/connectors/data-local/Gradle/Git/CI execution in this lot.",
+  "unchanged": "No pins/schema/storage/permissions/key/crypto/backup changes; RAM metadata only."
+}

@@ -1,0 +1,41 @@
+JUnit version 4.13.2
+.E.E.E.E.E
+Time: 3.987
+There were 5 failures:
+1) threeFutureDatedReturnsCannotReleaseHardWorkButBecomeAdmissibleAtTheirRealInstant(com.programmesport.chemin.c5.CompositeTemporalRealizationJourneyTest)
+java.lang.AssertionError
+	at org.junit.Assert.fail(Assert.java:87)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at org.junit.Assert.assertTrue(Assert.java:53)
+	at com.programmesport.chemin.c5.CompositeTemporalRealizationJourneyTest.threeFutureDatedReturnsCannotReleaseHardWorkButBecomeAdmissibleAtTheirRealInstant(CompositeTemporalRealizationJourneyTest.kt:128)
+2) repeatedParisCivilHourUsesExactInstantsForMixedFactsAndTheInclusiveCutoff(com.programmesport.chemin.c5.CompositeTemporalRealizationJourneyTest)
+java.lang.AssertionError: expected:<Contribution(stimulus={pull=0.25, grip=0.2, core=0.1}, fatigue={pull=0.25, grip=0.2, core=0.1}, direct=[])> but was:<Contribution(stimulus={pull=0.5, grip=0.4, core=0.2}, fatigue={pull=0.5, grip=0.4, core=0.2}, direct=[pull])>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:120)
+	at org.junit.Assert.assertEquals(Assert.java:146)
+	at com.programmesport.chemin.c5.CompositeTemporalRealizationJourneyTest.repeatedParisCivilHourUsesExactInstantsForMixedFactsAndTheInclusiveCutoff(CompositeTemporalRealizationJourneyTest.kt:141)
+3) futureSetsInAPastPartialNeverInflateCurrentFatigueOrRenormalizeTheObservedDose(com.programmesport.chemin.c5.CompositeTemporalRealizationJourneyTest)
+java.lang.AssertionError: expected:<Contribution(stimulus={pull=0.25, grip=0.2, core=0.1}, fatigue={pull=0.25, grip=0.2, core=0.1}, direct=[])> but was:<Contribution(stimulus={pull=0.5, grip=0.4, core=0.2}, fatigue={pull=0.5, grip=0.4, core=0.2}, direct=[pull])>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:120)
+	at org.junit.Assert.assertEquals(Assert.java:146)
+	at com.programmesport.chemin.c5.CompositeTemporalRealizationJourneyTest.futureSetsInAPastPartialNeverInflateCurrentFatigueOrRenormalizeTheObservedDose(CompositeTemporalRealizationJourneyTest.kt:97)
+4) correctedAndDeletedCurrentHeadsNeverResurrectTheOldPastRowsOrTheOldBaseline(com.programmesport.chemin.c5.CompositeTemporalRealizationJourneyTest)
+java.lang.AssertionError
+	at org.junit.Assert.fail(Assert.java:87)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at org.junit.Assert.assertTrue(Assert.java:53)
+	at com.programmesport.chemin.c5.CompositeTemporalRealizationJourneyTest.correctedAndDeletedCurrentHeadsNeverResurrectTheOldPastRowsOrTheOldBaseline(CompositeTemporalRealizationJourneyTest.kt:161)
+5) anAllFutureCorrectionCannotDateARecoveryOrFallBackToTheActivityDuration(com.programmesport.chemin.c5.CompositeTemporalRealizationJourneyTest)
+java.lang.AssertionError: expected:<1791162900000> but was:<1792804500000>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:120)
+	at org.junit.Assert.assertEquals(Assert.java:146)
+	at com.programmesport.chemin.c5.CompositeTemporalRealizationJourneyTest.anAllFutureCorrectionCannotDateARecoveryOrFallBackToTheActivityDuration(CompositeTemporalRealizationJourneyTest.kt:114)
+
+FAILURES!!!
+Tests run: 5,  Failures: 5
+

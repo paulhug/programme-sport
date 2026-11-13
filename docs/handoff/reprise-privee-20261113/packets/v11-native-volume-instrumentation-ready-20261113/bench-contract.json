@@ -1,0 +1,39 @@
+{
+  "selector": "com.programmesport.adaptive.NativeOutdoorVolumesDeviceTest#collectNativePerspectiveAndSameCameraVolumeIsolationForReview",
+  "arguments": {
+    "nativePlatformFixture": "true",
+    "nativeD20IsolatedFixture": "true",
+    "nativeSourceSha": "EXACT_40_HEX_INSTALLED_APP_AND_TEST_SOURCE",
+    "nativeMapRealOsmNetwork": "true",
+    "nativeMapVolumeGo": "public-avd-volume-v1",
+    "nativeMapVolumeRun": "FRESH_LOWERCASE_RUN_8_TO_40_CHARS",
+    "nativeAvdSerial": "emulator-NUMBER",
+    "nativeTargetApkSha256": "EXACT_INSTALLED_TARGET_APK_SHA256",
+    "nativeTestApkSha256": "EXACT_INSTALLED_TEST_APK_SHA256",
+    "nativeTargetCertSha256": "EXACT_SINGLE_INSTALLED_TARGET_SIGNER_SHA256"
+  },
+  "preconditions": [
+    "Existing D20 disposable fixture identity/marker/signature/source policy must pass; unchanged existing upgrade recipe",
+    "GO required before launch; hardware goldfish/ranchu and emulator serial only, no phone",
+    "No FINE/COARSE GPS permission granted; no location provider started by this collector",
+    "Real Main must expose Explorer/navigation; genuine public network search must resolve one Terreaux/Lyon result",
+    "Window FLAG_SECURE must already allow capture under existing fixture policy, never overridden",
+    "Sufficient disposable fixture disk for PNG receipts; fresh output directory required"
+  ],
+  "output": "noBackupFilesDir/native-volumes-v1/SOURCE/RUN/manifest.json and four map PNGs plus four full-app PNGs",
+  "execution": "NOT_EXECUTED; no device command, build or network request to app executed in this task",
+  "verdicts": [
+    "NON_QUALIFIED on missing native view, frame/idle/style/source evidence, heights/names/pin, unstable camera/style/features or failed ON/OFF/ON restoration",
+    "CAPTURED_PENDING_VISUAL_REVIEW only for successful collector; GPU and labels avoiding marker remain NON_QUALIFIED_PENDING_VISUAL_REVIEW even then"
+  ],
+  "boundaries": [
+    "No setContent or test renderer; real Main/Explorer/search/Perspective UI",
+    "Actual MapView/MapLibreMap, actual full frame/idle callbacks and PixelCopy; no Canvas or fake ports",
+    "Fixed public Lyon source only; no personal GPS/trace",
+    "Only native FillExtrusion visibility changes during isolation; original visibility restored in finally",
+    "Same camera, actual style reference, normalized other-style hash, unchanged non-volume rendered-feature hash; actual source heights and rendered extrusion features required",
+    "ON/OFF pixel change is insufficient alone; ON-restored exact pixel match required to reject unrelated changing content",
+    "Labels/marker footprints and copyright reviewed from actual captures, no theoretical anchors verdict",
+    "Prod/RootRenderer/Service/Runtime/Main/I patch files unchanged; no workflow or recipe altered"
+  ]
+}

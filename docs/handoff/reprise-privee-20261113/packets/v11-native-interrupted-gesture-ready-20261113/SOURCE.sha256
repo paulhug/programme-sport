@@ -1,0 +1,5 @@
+e5dde600afe595c12aa7d425ed1b83d17af8d9f290c5a6da59a0c6dc11f5321c  app-ui/src/main/kotlin/com/programmesport/adaptive/MapLibreRouteRenderer.kt
+0c354b3d80d6daa807a446ffbe88e96102cc4a18330b4fe6928e98173f9e72a5  app-ui/src/main/kotlin/com/programmesport/adaptive/NativeMapGestureHost.kt
+88e89d262c916c10064dd50ce51338fcc41acb39c4cddfc7a45e524b35f0c957  app-ui/src/main/kotlin/com/programmesport/adaptive/NativeMapInterruptedGesture.kt
+f40471d05103b8fb64469917daf5e8c260620b9e3770182ffa9cc91545a8fb85  app-ui/src/test/kotlin/com/programmesport/adaptive/NativeMapGestureHostTest.kt
+24791bdc6a46b544c48480715dcf7be5cf5356f57110819f0a49b1103a5ed524  app-ui/src/test/kotlin/com/programmesport/adaptive/NativeMapInterruptedGestureJourneyTest.kt

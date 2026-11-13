@@ -1,0 +1,1 @@
+M2 additive: estimated=true and UNKNOWN_EFFORT now retain BOTH estimate and unconfirmed comparison labels. No source value changes. New real Activity->ProgramProgress->Compose regression SDK34 written NOT EXECUTED. Two files, no Main/engine edit. Requires base M2 snapshot for shared test fixture.

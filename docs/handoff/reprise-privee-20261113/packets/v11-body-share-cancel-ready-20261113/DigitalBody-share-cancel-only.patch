@@ -1,0 +1,11 @@
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/DigitalBody2027.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/DigitalBody2027.kt
+@@ -654,7 +654,7 @@
+         catch(error:Exception) {withContext(Dispatchers.Main.immediate) {failed=true}}
+     }
+     fun remove(name:String?) {name?.let {ChapterShareImage.delete(context,it)}}
+-    fun cancel() {remove(owner.close());dismiss()}
++    fun cancel() {if(bodyShareGestureCurrent(owner,gesture)) {remove(owner.close());dismiss()}}
+     DisposableEffect(owner,lifecycle) {
+         val observer=androidx.lifecycle.LifecycleEventObserver {_,event->
+             if(event==androidx.lifecycle.Lifecycle.Event.ON_PAUSE)owner.pause()?.let {retired->

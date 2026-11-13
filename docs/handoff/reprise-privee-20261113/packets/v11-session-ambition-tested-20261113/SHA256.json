@@ -1,0 +1,8 @@
+{
+  "engine-core/src/main/kotlin/com/programmesport/programme/SessionAmbitionContributions.kt": "e02ddede739d3f6e5a0b8be1b24b456604c74608a7c0b9c20c72c29ce3a36d75",
+  "engine-core/src/main/kotlin/com/programmesport/programme/ProgramProgress.kt": "c1896bbef88a66f654383b1b72975a67c1fd5d708e1ca976c1b9d7fe7b37f69b",
+  "engine-core/src/test/kotlin/com/programmesport/programme/SessionAmbitionContributionsTest.kt": "60e06a5324cad1e13f69d9342ca0e14c9dc635beb2a433bfa04a5f027ca8f556",
+  "experience-2027/src/main/kotlin/com/programmesport/experience/training/SessionContributionScene.kt": "0903bc087a977285b746262fd2d67fc6bbc9df6ba2d3cef53f8e425c8208a63b",
+  "experience-2027/src/test/kotlin/com/programmesport/experience/training/SessionContributionScenesTest.kt": "5a40b42cea5b113cc707a1c1ec1b37f6d438f65b2c34309e28b447c0fd041410",
+  "app-ui/src/main/kotlin/com/programmesport/adaptive/SessionAmbitionContributions2027.kt": "55c2cb4857ba83daa9a028e0729fd9bda33bea4eb3b0dd501fe15bf8da80592e"
+}

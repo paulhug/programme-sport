@@ -1,0 +1,94 @@
+{
+  "scope": "LOCAL_OFFICIAL_ANDROID_QUALIFICATION_R2",
+  "source_base": "24d3c0a50aecb0538aaee83e4cad1d88dc137e26",
+  "patch_root_lint2": {
+    "authorization": "Root message: apply exact Lint2 only to verified disposable24d3; no Gradle until Core4 finished+RootGO",
+    "source_base": "24d3c0a50aecb0538aaee83e4cad1d88dc137e26",
+    "source": "/tmp/v11-official-ci24d3-recovery-20261113/source",
+    "patch": "/tmp/v11-map-style-lint2-root-ready-20261113/map-style-lint2-root.patch",
+    "patch_sha256": "3de5a64dbe84142aa3cd29eccfc9627f9a5a6509372c921ffbbc4f8f93c16a2c",
+    "selection_sha256": "06434edc29f299b34f79e00393655610cb0b83884776adb3b3e4f3f05cc6ead7",
+    "files": [
+      {
+        "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/MapLibreRouteRenderer.kt",
+        "before_sha256": "e5dde600afe595c12aa7d425ed1b83d17af8d9f290c5a6da59a0c6dc11f5321c",
+        "after_sha256": "45c4e2edd19f02e9d97ff9bc4af5f83eda2de739c93a4338f24cfd40d520310a"
+      }
+    ],
+    "source_payload_matches_authorized": true,
+    "gradle_launched": false
+  },
+  "gates": {
+    "Samsung_required": true,
+    "dependency_verification": "strict",
+    "max_workers": 1,
+    "parallel": false,
+    "heap": "4g",
+    "no_assemble_package_signature": true
+  },
+  "preconditions": [
+    "Await Core agent4 completion and explicit Root GO; no Gradle during Core",
+    "Root Lint2 exact artifact hash recorded; only approved payload applied to disposable source",
+    "Root diagnostic Hint tool version received separately; no report mutation"
+  ],
+  "sequential_stages": [
+    {
+      "task": ":app-ui:compileDebugKotlin",
+      "command": [
+        "bash",
+        "/tmp/v11-official-gradle-run-20261113/root-command-sequential.sh",
+        "/tmp/v11-official-ci24d3-recovery-20261113/source",
+        "/tmp/v11-official-gradle-run-20261113",
+        ":app-ui:compileDebugKotlin",
+        "-Dorg.gradle.jvmargs=-Xmx4g -Dfile.encoding=UTF-8"
+      ],
+      "log": "debug-sequential-r2.log"
+    },
+    {
+      "task": ":app-ui:compileDebugUnitTestKotlin",
+      "command": [
+        "bash",
+        "/tmp/v11-official-gradle-run-20261113/root-command-sequential.sh",
+        "/tmp/v11-official-ci24d3-recovery-20261113/source",
+        "/tmp/v11-official-gradle-run-20261113",
+        ":app-ui:compileDebugUnitTestKotlin",
+        "-Dorg.gradle.jvmargs=-Xmx4g -Dfile.encoding=UTF-8"
+      ],
+      "log": "testcompile-sequential-r2.log",
+      "tests_executed": false
+    },
+    {
+      "task": ":app-ui:lintPreview",
+      "command": [
+        "bash",
+        "/tmp/v11-official-gradle-run-20261113/root-command-sequential.sh",
+        "/tmp/v11-official-ci24d3-recovery-20261113/source",
+        "/tmp/v11-official-gradle-run-20261113",
+        ":app-ui:lintPreview",
+        "-Dorg.gradle.jvmargs=-Xmx4g -Dfile.encoding=UTF-8"
+      ],
+      "log": "lint-sequential-r2.log",
+      "local_start_before_gradle": "lint-source-r2.json",
+      "gradle_ledger_after": "lint-gradle-result-r2.json",
+      "diagnostic_output": "lint-errors-local-r2.json"
+    },
+    {
+      "task": ":app-ui:testDebugUnitTest",
+      "require": "All previous stages actually successful; local Lint XML parsed with no active errors",
+      "prepared_command": "sdk-causal-six/prepared-command.json",
+      "selection": "sdk-causal-six/selection.gradle",
+      "observer": "existing ci_gradle_watch targeted,3600s command budget/300s active test stall",
+      "result": "real JUnit testcase bodies/counters/XML + local overlay manifest, not CIgate"
+    }
+  ],
+  "all_previous_logs_and_reports_preserved": true,
+  "old_source_manifest_sha256": "be5908567b137770dd804abccedcfa1590f125654b8b7544d682589cab7ab39f",
+  "old_lint_xml_sha256": "536761fa2e643d74639202ff8bf7441c42ee4278247ffc8ec4e0615c061928d2",
+  "not_executed": true,
+  "diagnostic_tool": {
+    "path": "/tmp/v11-ci-lint-hint-root-ready-20261113/tools/ci_lint_errors.py",
+    "sha256": "597fc8e671a4f9ab17ef6845049bf57cfe2c644df08e85a895ea8e1f876d55f9",
+    "initial_report_reextracted": "lint-errors-local-hint.json",
+    "initial_lint_still_failed": true
+  }
+}

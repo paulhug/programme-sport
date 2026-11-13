@@ -1,0 +1,307 @@
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/NextSportSession2027.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/NextSportSession2027.kt
+@@ -48,7 +48,11 @@
+     val source = LocalTrainingSource.current
+     val sourceCurrent = LocalTrainingSourceCurrent.current
+     val latestScene by rememberUpdatedState(scene)
+-    fun current() = gestureCurrent() && latestScene == scene && (source == null || sourceCurrent(source))
++    val latestBusy by rememberUpdatedState(busy)
++    val attached = remember { booleanArrayOf(true) }
++    DisposableEffect(Unit) { onDispose { attached[0] = false } }
++    fun current() = attached[0] && !latestBusy && gestureCurrent() && latestScene == scene &&
++        (source == null || sourceCurrent(source))
+     var selected by rememberSaveable(scene.requestedMinutes) { mutableStateOf(scene.requestedMinutes) }
+     val variant = scene.variants.firstOrNull { it.minutes == selected } ?: scene.variants.firstOrNull()
+     Surface(
+@@ -61,7 +65,7 @@
+             scene.doneSummaryFr?.let {
+                 Text(it, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("next-sport-session-done"))
+             }
+-            DurationChips(scene, selected) { selected = it }
++            DurationChips(scene, selected) { if (current()) selected = it }
+             variant?.let { c ->
+                 val reason = c.reasonFr
+                 if (!c.available && reason != null) {
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/Training2027Host.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/Training2027Host.kt
+@@ -364,6 +364,12 @@
+         SessionNextReading(scene, if (scene == null) "La suite n’a pas pu être calculée. Tu peux retrouver ton programme depuis Jour." else null)
+     }.value
+     val next = nextReading?.scene
++    // A goal/equipment/journal change can retire a proposal without changing this session.
++    // Keep the exact heads used by the rendered proposal; never bless it with newer heads.
++    val proposalHeads = remember(state.entries) { actionVisibleHeads(state.entries).toSet() }
++    fun proposalCurrent() = sourceCurrent(s) && !vm.busy.value &&
++        proposalHeads == actionVisibleHeads(vm.state.value.entries).toSet()
++    fun staleProposal() { vm.message.value = "La séance ou les données de préparation ont changé. Relis la proposition actuelle avant d’ouvrir son aperçu." }
+     // Durée de séance hors pause explicite, repos/transitions inclus ; origine incertaine = inconnue.
+     var deleteError by remember(s, dataEpoch) { mutableStateOf<String?>(null) }
+     val report = remember(s, zone) {
+@@ -433,10 +439,14 @@
+                         "Explique cette série réellement enregistrée, sa charge, sa convention et son effort déclaré. Distingue les valeurs inconnues des valeurs enregistrées ou corrigées.")
+                     else vm.message.value = "Cette série n’est plus disponible dans la source conservée."
+                 } },
+-                openNext = previewPlan?.let { open -> { id: String -> host.plans[id]?.let(open) ?: Unit } },
++                openNext = previewPlan?.let { open -> { id: String ->
++                    if (proposalCurrent()) host.plans[id]?.let(open) ?: Unit else staleProposal()
++                } },
+                 openSportProposal = previewPlan?.let { open -> { plan, minutes ->
+-                    vm.prepareNextSportSessionPreview(s, minutes, plan, actionVisibleHeads(state.entries).toSet())
+-                    open(plan)
++                    if (proposalCurrent()) {
++                        vm.prepareNextSportSessionPreview(s, minutes, plan, proposalHeads)
++                        open(plan)
++                    } else staleProposal()
+                 } },
+                 assessment = if (s.plan.id != "first-markers-pullup") null else ({
+                     val reading = FirstPullupFeedback.read(vm.pack, state.input(vm.pack), s, System.currentTimeMillis())
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/TrainingPages2027.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/TrainingPages2027.kt
+@@ -463,6 +463,14 @@
+  */
+ @Composable
+ private fun RecapNext(next: com.programmesport.experience.training.NextAfterSessionScene?, openNext: ((String) -> Unit)?, unavailableFr: String? = null) {
++    val gestureCurrent = trainingGestureCurrent()
++    val source = LocalTrainingSource.current
++    val sourceCurrent = LocalTrainingSourceCurrent.current
++    val latestNext by rememberUpdatedState(next)
++    val attached = remember { booleanArrayOf(true) }
++    DisposableEffect(Unit) { onDispose { attached[0] = false } }
++    fun current() = attached[0] && gestureCurrent() && latestNext == next &&
++        (source == null || sourceCurrent(source))
+     Surface(shape = RoundedCornerShape(Spacing.panelCorner), color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = .45f),
+         modifier = Modifier.fillMaxWidth().testTag("training-recap-next")) {
+         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+@@ -487,7 +495,7 @@
+                 val planId = next.nextPlanId
+                 val label = listOfNotNull(title, next.nextWhenFr).joinToString(" · ")
+                 if (planId != null && openNext != null) ListRow("", "Prochaine séance : $label", "Ouvrir son aperçu", icon = SportIcons.Today,
+-                    modifier = Modifier.testTag("training-recap-next-session")) { openNext(planId) }
++                    modifier = Modifier.testTag("training-recap-next-session")) { if (current()) openNext(planId) }
+                 else Text("Prochaine séance : $label", style = MaterialTheme.typography.titleMedium, modifier = Modifier.testTag("training-recap-next-session"))
+             }
+             Text(next.changeFr, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("training-recap-change"))
+--- /dev/null
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/NextSportSessionRetiredControlsTest.kt
+@@ -0,0 +1,80 @@
++package com.programmesport.adaptive
++
++import androidx.compose.foundation.layout.Column
++import androidx.compose.foundation.rememberScrollState
++import androidx.compose.foundation.verticalScroll
++import androidx.compose.material3.MaterialTheme
++import androidx.compose.runtime.*
++import androidx.compose.ui.Modifier
++import androidx.compose.ui.semantics.SemanticsActions
++import androidx.compose.ui.test.*
++import androidx.compose.ui.test.junit4.createComposeRule
++import com.programmesport.*
++import com.programmesport.experience.training.NextSportSessionBinding
++import java.time.ZoneOffset
++import org.junit.Assert.*
++import org.junit.Rule
++import org.junit.Test
++import org.junit.runner.RunWith
++import org.robolectric.RobolectricTestRunner
++import org.robolectric.annotation.Config
++import org.robolectric.annotation.GraphicsMode
++
++/** SDK tests written for CI. Real solver scenes, including disposal while the parent lease stays current. */
++@RunWith(RobolectricTestRunner::class)
++@GraphicsMode(GraphicsMode.Mode.NATIVE)
++@Config(sdk = [34], application = TestSportApplication::class)
++class NextSportSessionRetiredControlsTest {
++    @get:Rule val compose = createComposeRule()
++    private fun scene() = NextSportSessionBinding.of(ContentPack.load(),
++        Input(emptyList(), emptyList(), emptyList(), emptyList(), Settings()),
++        1_800_000_000_000, null, 45, zone = ZoneOffset.UTC)
++    private fun action(tag: String): () -> Boolean = requireNotNull(compose.onNodeWithTag(tag)
++        .fetchSemanticsNode().config[SemanticsActions.OnClick].action)
++
++    @Test fun pendingRecalculationRetiresTheOldPreviewEvenWithTheSameParentGestureLease() {
++        val scene = scene()
++        val visible = mutableStateOf(true)
++        var opened = 0
++        compose.setContent { MaterialTheme {
++            CompositionLocalProvider(LocalTrainingGestureCurrent provides { true }) {
++                Column(Modifier.verticalScroll(rememberScrollState())) {
++                    if (visible.value) NextSportSession2027(scene, onPreview = { _, _ -> opened++ })
++                }
++            }
++        } }
++        compose.onNodeWithTag("next-sport-session-preview").performScrollTo()
++        val oldPreview = action("next-sport-session-preview")
++        compose.runOnIdle { visible.value = false }
++        compose.onNodeWithTag("next-sport-session-preview").assertDoesNotExist()
++        compose.runOnIdle { oldPreview() }
++        assertEquals(0, opened)
++        compose.runOnIdle { visible.value = true }
++        compose.onNodeWithTag("next-sport-session-preview").performScrollTo().performClick()
++        assertEquals(1, opened)
++        compose.runOnIdle { oldPreview() }
++        assertEquals(1, opened)
++    }
++
++    @Test fun aPreviouslyEnabledCallbackCannotOpenOrChangeTheDurationWhileBusy() {
++        val scene = scene()
++        val busy = mutableStateOf(false)
++        val opened = mutableListOf<Int>()
++        compose.setContent { MaterialTheme {
++            CompositionLocalProvider(LocalTrainingGestureCurrent provides { true }) {
++                Column(Modifier.verticalScroll(rememberScrollState())) {
++                    NextSportSession2027(scene, busy = busy.value, onPreview = { _, minutes -> opened += minutes })
++                }
++            }
++        } }
++        val oldChoice = action("next-sport-session-choice-30")
++        compose.onNodeWithTag("next-sport-session-preview").performScrollTo()
++        val oldPreview = action("next-sport-session-preview")
++        compose.runOnIdle { busy.value = true }
++        compose.runOnIdle { oldChoice(); oldPreview() }
++        assertTrue(opened.isEmpty())
++        compose.runOnIdle { busy.value = false }
++        compose.onNodeWithTag("next-sport-session-preview").performScrollTo().performClick()
++        assertEquals(listOf(45), opened)
++    }
++}
+--- /dev/null
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/PartialRecapProposalSourceJourneyTest.kt
+@@ -0,0 +1,138 @@
++package com.programmesport.adaptive
++
++import androidx.compose.material3.MaterialTheme
++import androidx.compose.runtime.*
++import androidx.compose.ui.semantics.SemanticsActions
++import androidx.compose.ui.test.*
++import androidx.compose.ui.test.junit4.createComposeRule
++import androidx.lifecycle.ViewModelStore
++import androidx.test.core.app.ApplicationProvider
++import com.programmesport.*
++import com.programmesport.chemin.c6.AmbitionProtocols
++import com.programmesport.experience.copilot.CopilotReadings
++import com.programmesport.experience.copilot.SelfNode
++import com.programmesport.experience.training.SessionContributionScenes
++import java.time.ZoneOffset
++import org.junit.Assert.*
++import org.junit.Rule
++import org.junit.Test
++import org.junit.runner.RunWith
++import org.robolectric.RobolectricTestRunner
++import org.robolectric.annotation.Config
++import org.robolectric.annotation.GraphicsMode
++
++/** SDK written only: real reducer/runtime commands, Room heads, contribution scenes, recap and Assistant reader. */
++@RunWith(RobolectricTestRunner::class)
++@GraphicsMode(GraphicsMode.Mode.NATIVE)
++@Config(sdk = [34], qualifiers = "fr-rFR-w411dp-h891dp", application = TestSportApplication::class)
++class PartialRecapProposalSourceJourneyTest {
++    @get:Rule val compose = createComposeRule()
++    private fun action(tag: String): () -> Boolean = requireNotNull(compose.onNodeWithTag(tag)
++        .fetchSemanticsNode().config[SemanticsActions.OnClick].action)
++
++    @Test fun changedTargetThenCorrectedAndWithdrawnSetRetireTheActualRecapProposalWithoutCreditingPrescribedWork() {
++        val vm = AppModel(ApplicationProvider.getApplicationContext<TestSportApplication>())
++        val models = ViewModelStore().apply { put("partial-recap-source", vm) }
++        try {
++            val clock = vm.activeSession.runtime.clock.now()
++            val phrase = "Programme de musculation : développé couché 140 kg (actuellement 60 kg) ; 25 tractions ; 100 pompes en 3 min ; améliorer mon grip ; perdre du gras ; améliorer mon cardio"
++            val goal = Goal("ambition-123e4567-e89b-12d3-a456-426614174020", phrase,
++                null, "free", null, "", 1.0, null, GoalStatus.ACTIVE, clock.wall - 10000, clock.wall - 10000,
++                ambitionConfiguration = AmbitionProtocols.configure(phrase, vm.pack, emptyList()))
++            val step = Step("SYNTHETIC-partial-step", "wall_pushup", Block.MAIN, 3, reps = 8, rest = 90,
++                instruction = "", purpose = "")
++            val plan = Plan("SYNTHETIC-partial-plan", "Bilan partiel synthétique", "strength", listOf(step))
++            val started = SessionReducer.start("SYNTHETIC-partial-source", plan, clock.wall, clock)
++            val result = SetResult("SYNTHETIC-partial-result", step.id, step.exercise, step.block, 1,
++                clock.wall, step.load, reps = 6, rpe = 7.125)
++            val runtime = vm.activeSession.runtime
++            fun canonical() = vm.state.value.sessions.single { it.id == started.id }
++            var frozen = compose.repositoryFixture {
++                vm.repo.reset()
++                vm.repo.saveGoal(null, goal)
++                vm.repo.start(started, Decision("SYNTHETIC-partial-start", clock.wall, plan.id, emptyList()))
++                assertEquals(SessionCommit.APPLIED, vm.repo.commitSession(runtime.action(started, ActionKind.VALIDATE, result)))
++                val recorded = Snapshot(vm.repo.current(), true).sessions.single { it.id == started.id }
++                assertEquals(SessionCommit.APPLIED, vm.repo.commitSession(runtime.action(recorded, ActionKind.ABORT)))
++                Snapshot(vm.repo.current(), true)
++            }
++            val displayed = mutableStateOf(frozen)
++            var opened = 0
++            compose.awaitOrDump("source partielle publiée") { vm.state.value.sessions.any { it.id == started.id && it.finished != null } }
++            compose.setContent {
++                val state = displayed.value
++                MaterialTheme(colorScheme = sportColors(false), typography = SportTypography, shapes = SportShapes) {
++                    TrainingRecapHost(vm, state, state.sessions.single { it.id == started.id }, false,
++                        close = {}, exercise = {}, previewPlan = { opened++ })
++                }
++            }
++            fun preview(): () -> Boolean {
++                compose.awaitOrDump("proposition calculée depuis le journal", 60000) {
++                    compose.onAllNodesWithTag("next-sport-session-preview").fetchSemanticsNodes().isNotEmpty()
++                }
++                compose.onNodeWithTag("next-sport-session-preview").performScrollTo()
++                return action("next-sport-session-preview")
++            }
++            val oldTargetPreview = preview()
++            val beforeTarget = canonical()
++            val phrase2 = phrase.replace("140 kg", "145 kg")
++            val changed = goal.copy(name = phrase2, modified = clock.wall + 1,
++                ambitionConfiguration = AmbitionProtocols.configure(phrase2, vm.pack, emptyList()))
++            compose.repositoryFixture { vm.repo.saveGoal(goal, changed) }
++            compose.awaitOrDump("nouvelle cible canonique") { vm.state.value.goals.any { it == changed } }
++            assertEquals(beforeTarget, canonical()) // The source guard alone cannot detect this change.
++            compose.runOnIdle { oldTargetPreview() }
++            assertEquals(0, opened)
++            frozen = compose.repositoryFixture { Snapshot(vm.repo.current(), true) }
++            compose.runOnIdle { displayed.value = frozen }
++            val beforeCorrectionPreview = preview()
++            val corrected = result.copy(reps = 5, rpe = 8.125)
++            compose.repositoryFixture {
++                assertEquals(SessionCommit.APPLIED, vm.repo.commitSession(runtime.action(canonical(), ActionKind.EDIT_RESULT, corrected, result.id)))
++            }
++            compose.awaitOrDump("mesure corrigée publiée") { canonical().actual.singleOrNull() == corrected }
++            compose.runOnIdle { beforeCorrectionPreview() }
++            assertEquals(0, opened)
++            val correctedSnapshot = compose.repositoryFixture { Snapshot(vm.repo.current(), true) }
++            val source = correctedSnapshot.sessions.single { it.id == started.id }
++            assertEquals(Stage.ABORTED, source.stage)
++            assertEquals(1, source.actual.size)
++            assertEquals(3, source.plan.steps.single().sets)
++            assertNull(source.actual.single().seconds)
++            assertNull(source.actual.single().realRest)
++            val world = assistantWorld(correctedSnapshot, vm.pack, clock.wall + 1000, ZoneOffset.UTC)
++            val selected = requireNotNull(CopilotReadings.selection(SelfNode.SetRecord(source.id, result.id), "set-load"))
++            val evidence = requireNotNull(requireNotNull(world.objectReader).read(selected, world))
++            val actual = evidence.facts.single { it.startsWith("Réalisé —") }
++            assertTrue(actual, actual.contains("RPE 8,125/10 déclaré"))
++            assertTrue(actual, actual.contains("repos réel inconnu"))
++            val contributions = compose.repositoryFixture { vm.repo.sessionAmbitionContributions(source.id, vm.pack) }
++            val scene = SessionContributionScenes.read(contributions)
++            assertEquals(6, scene.sections.single().rows.size)
++            assertTrue(scene.outcomeFr.contains("partielles"))
++            assertTrue(scene.sections.single().rows.none { it.afterFr.startsWith("Après, repère de cette source") })
++            compose.runOnIdle { displayed.value = correctedSnapshot }
++            val beforeWithdrawalPreview = preview()
++            compose.repositoryFixture {
++                assertEquals(SessionCommit.APPLIED, vm.repo.commitSession(runtime.action(source, ActionKind.RESET_STEP, target = step.id)))
++            }
++            compose.awaitOrDump("retrait de la série publié") { canonical().actual.isEmpty() }
++            compose.runOnIdle { beforeWithdrawalPreview() }
++            assertEquals(0, opened)
++            val withdrawn = compose.repositoryFixture { Snapshot(vm.repo.current(), true) }
++            val newWorld = assistantWorld(withdrawn, vm.pack, clock.wall + 2000, ZoneOffset.UTC)
++            assertNull(requireNotNull(newWorld.objectReader).read(selected, newWorld))
++            assertEquals(listOf(corrected), source.actual) // No mutation of a retained historical snapshot.
++            val after = compose.repositoryFixture { SessionContributionScenes.read(vm.repo.sessionAmbitionContributions(source.id, vm.pack)) }
++            assertTrue(after.sections.flatMap { it.rows }.none { it.afterFr.startsWith("Après, repère de cette source") })
++            compose.runOnIdle { displayed.value = withdrawn }
++            val freshPreview = preview()
++            val heads = compose.repositoryFixture { vm.repo.backup().entries }
++            compose.runOnIdle { freshPreview() }
++            assertEquals(1, opened)
++            assertEquals(heads, compose.repositoryFixture { vm.repo.backup().entries }) // Preview has no domain write.
++        } finally {
++            compose.runOnIdle { models.clear() }
++        }
++    }
++}

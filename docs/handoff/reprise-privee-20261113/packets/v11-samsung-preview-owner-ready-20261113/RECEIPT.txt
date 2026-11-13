@@ -1,0 +1,15 @@
+Samsung direct ReadSession ownership — READY, separate from QA24d3
+
+TWO exact sources: SamsungReadSession + new SamsungReadSessionOwnershipTest. All sources remain identical to the paused WIP. No Health Connect/Root/production store/SDK protocol/signature/permissions/keys/schema/crypto/backup implementation changed. Official QA disposable source SamsungReadSession verified identical to24d3 base, so this WIP is not mixed into QA8.
+
+Proven causes:
+- discardPreview only cleared pending: a preview suspended in its final canRead could reinstall the discarded page;
+- an older permission=false could erase a newer preview, and permission withdrawal/regrant on the same plan did not invalidate earlier grants;
+- an obsolete SDK failure could be attributed to a later selection;
+- archive confirmation could finish but a cancelled UI continuation prevented the canonical in-memory cursor from advancing.
+
+Correction: immutable plan/session + RAM revision + actual Job checks before/after suspended reads and before pending publication. Discard and current permission denial retire the revision; new preview supersedes older operations. Old errors become closed cancellation; current faults preserve their existing typed code/stage/reason and fatal errors preserve identity. Short RAM locks protect only ownership/state, never provider IPC or archive IO. An admitted confirmation excludes overtaking previews/confirmations, preserves existing encrypted archive protocol, and updates canonical cursor inside IO even when the UI cannot receive its result. A confirmation still waiting for permission cannot write after discard. No new read/permission IPC count introduced into ordinary preview/confirm paths.
+
+10 SDK regressions WRITTEN ONLY, NOT COMPILED OR EXECUTED: final permission/discard; old refusal/new preview; overlapping preview; revoke/regrant ABA; obsolete SDK error; useful current fault without private message/cause/frame; confirm before admission retired; noncooperative cancelled Job; admitted archive confirmation cancelled UI/new preview fenced/canonical cursor; fatal error identity. Genuine Samsung SDK request/model fixtures and actual temporary ReviewedHealthPages with ephemeral synthetic key, no service/device/key installation. Every @Test explicitly returns Unit. Existing acquired tests/fixtures untouched.
+
+Static verification: lexical imports OK1708files/1359symbols; delimiters2sources OK; 10@Test/runBlocking<Unit> declarations checked. These are not Kotlin or SDK compilation. No app/JVM clone/Gradle/CI execution. Actor2 remains sole Gradle owner for the separate official SDK QA build. No claimed phone behavior/performance improvement or whole-Samsung UI audit.

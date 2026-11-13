@@ -1,0 +1,2 @@
+engine-core/src/main/kotlin/com/programmesport/chemin/c5/V11GeneralMethods.kt
+engine-core/src/test/kotlin/com/programmesport/chemin/c5/CompositeEquipmentReferenceJourneyTest.kt

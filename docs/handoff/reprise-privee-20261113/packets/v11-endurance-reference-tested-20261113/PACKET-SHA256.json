@@ -1,0 +1,134 @@
+[
+  {
+    "path": "FILES.txt",
+    "sha256": "50e0e137af183fa4fb7a034a129c1ea5462ef91f774b98df4e194d95087340a3"
+  },
+  {
+    "path": "INTEGRATION.md",
+    "sha256": "27e468ce5c036b316767b17be604fbb7ef168367151f3a0b92acc499f3a4c0ea"
+  },
+  {
+    "path": "MANIFEST.json",
+    "sha256": "cb1bf54e6feb058c5a43d39ff6d759d5f99f96adbf53ea73231a5cab87eef8de"
+  },
+  {
+    "path": "compiled-source-provenance.json",
+    "sha256": "2639385730e618c651fe95792a1cd4e068da9eaf45429c1fd0e337ae27e02a62"
+  },
+  {
+    "path": "engine-core/src/main/kotlin/com/programmesport/EnduranceProgress.kt",
+    "sha256": "68052d35d5610731d5aebab25479d96a14dbaa0fbcf5c1a3ea7a202b6c9f5148"
+  },
+  {
+    "path": "engine-core/src/test/kotlin/com/programmesport/EnduranceReferenceContinuityJourneyTest.kt",
+    "sha256": "1c227bd69718f3a0b4ce908d972e05fab55a1bd2e8ee4ae47fbabc80eead4744"
+  },
+  {
+    "path": "owned-delta.patch",
+    "sha256": "276966be8cb72ffa190c4bc6c30c699dbde2bedd72f905a64d2ebd9730d8bd6a"
+  },
+  {
+    "path": "validation/green/classes.txt",
+    "sha256": "604cc72d6ab3d0b39bf1a216ad6672732215382db51c69e3968c3e0045a92e81"
+  },
+  {
+    "path": "validation/green/engine-core/src/main/kotlin/com/programmesport/CoachRecovery.kt",
+    "sha256": "9d8b0745a00479e3399f214952e2565f9657acfa0cb05833f93117d061d46031"
+  },
+  {
+    "path": "validation/green/engine-core/src/main/kotlin/com/programmesport/EnduranceProgress.kt",
+    "sha256": "68052d35d5610731d5aebab25479d96a14dbaa0fbcf5c1a3ea7a202b6c9f5148"
+  },
+  {
+    "path": "validation/green/engine-core/src/main/kotlin/com/programmesport/Engine.kt",
+    "sha256": "9166f02ce2225734b429bc336fb13552aa4295ddeff58d7ca8d79e19c7ef253e"
+  },
+  {
+    "path": "validation/green/engine-core/src/main/kotlin/com/programmesport/RunningGoals.kt",
+    "sha256": "835462a4fe0f89d8521936bb021e894c57699cbe88a89426d2ca19850d8f18fc"
+  },
+  {
+    "path": "validation/green/engine-core/src/test/kotlin/com/programmesport/ActiveDurationIntegrationTest.kt",
+    "sha256": "78ac5f32bcdcc76d70610a5be1d6e638362be6c1fe522c3c05815e9fa424c20c"
+  },
+  {
+    "path": "validation/green/engine-core/src/test/kotlin/com/programmesport/ActiveDurationTest.kt",
+    "sha256": "5fd213d86edc7ca6ca03cc73435e724953acd72535cfb5b536d587bb3acbcf39"
+  },
+  {
+    "path": "validation/green/engine-core/src/test/kotlin/com/programmesport/EnduranceProgressTest.kt",
+    "sha256": "31723e7a5a30a84366b207c789087c1b33a8eff406da1d89fe9bd45275d2970a"
+  },
+  {
+    "path": "validation/green/engine-core/src/test/kotlin/com/programmesport/EnduranceReferenceContinuityJourneyTest.kt",
+    "sha256": "1c227bd69718f3a0b4ce908d972e05fab55a1bd2e8ee4ae47fbabc80eead4744"
+  },
+  {
+    "path": "validation/green/engine-core/src/test/kotlin/com/programmesport/RunTrainingZonesLabelTest.kt",
+    "sha256": "56ecd711365337351f6452891656f250410da5aa77a85ac869c41ad6386e5aca"
+  },
+  {
+    "path": "validation/green/engine-core/src/test/kotlin/com/programmesport/RunningCalibrationJourneyTest.kt",
+    "sha256": "08d0fc442376054d99997e1729c95f6814ae3abf365b43d1c0316e75f29e83b6"
+  },
+  {
+    "path": "validation/green/engine-core/src/test/kotlin/com/programmesport/RunningProgramsTest.kt",
+    "sha256": "c77e61467ea96b113991b2be744b03ff88cb87c9bc63d47736810b3b9ff03f34"
+  },
+  {
+    "path": "validation/green/junit-expanded.log",
+    "sha256": "d1d56b305e8916caaf6e142d80bd1eaedb7d5900e764a402629910625c1bf34e"
+  },
+  {
+    "path": "validation/green/main-build.log",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "validation/green/run.sh",
+    "sha256": "6214e84dbd3d07edf80dfaf9aafff26f861963fae00123fbc8b8e535b2a2df4d"
+  },
+  {
+    "path": "validation/green/test-build.log",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "validation/red/engine-core/src/main/kotlin/com/programmesport/CoachRecovery.kt",
+    "sha256": "9d8b0745a00479e3399f214952e2565f9657acfa0cb05833f93117d061d46031"
+  },
+  {
+    "path": "validation/red/engine-core/src/main/kotlin/com/programmesport/EnduranceProgress.kt",
+    "sha256": "95528b13f89112f7b3ca06a06cadf2ed0b9a75bcad7165b8cbe4c854b5befb90"
+  },
+  {
+    "path": "validation/red/engine-core/src/main/kotlin/com/programmesport/Engine.kt",
+    "sha256": "9166f02ce2225734b429bc336fb13552aa4295ddeff58d7ca8d79e19c7ef253e"
+  },
+  {
+    "path": "validation/red/engine-core/src/main/kotlin/com/programmesport/RunningGoals.kt",
+    "sha256": "835462a4fe0f89d8521936bb021e894c57699cbe88a89426d2ca19850d8f18fc"
+  },
+  {
+    "path": "validation/red/engine-core/src/test/kotlin/com/programmesport/EnduranceReferenceContinuityJourneyTest.kt",
+    "sha256": "1c227bd69718f3a0b4ce908d972e05fab55a1bd2e8ee4ae47fbabc80eead4744"
+  },
+  {
+    "path": "validation/red/junit.log",
+    "sha256": "b36ed93260ba6e0310813d5c87626f230cc8727cfd5a5db4392d6bd357d00ca5"
+  },
+  {
+    "path": "validation/red/main-build.log",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "validation/red/run.sh",
+    "sha256": "53e81ed5c5db02bdbe8740680c0eb0c23bbe2f507065d9da81f71b6a163164fc"
+  },
+  {
+    "path": "validation/red/test-build.log",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "validation-receipt.json",
+    "sha256": "691d3569dfe2090b5b671d90a13074c6030240ea28a3cc65f78c9da659f7cad5"
+  }
+]

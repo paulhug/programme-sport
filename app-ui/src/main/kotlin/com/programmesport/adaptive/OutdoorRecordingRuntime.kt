@@ -204,6 +204,13 @@ class OutdoorRecordingRuntime(val store: OutingStore, private val now: () -> Ins
         mutable.value=view(saved,if(saved.phase==RecorderPhase.STOPPED) OutdoorRecordingPhase.FINISHED else OutdoorRecordingPhase.INTERRUPTED)
     }
     suspend fun inspect(id: String) = io { load(id) }
+    /** Read-only history selection is conditional on the exact presentation, never a command to a resumed outing. */
+    internal suspend fun inspectIfCurrent(id:String,expected:OutdoorRecordedView,ticket:String):OutdoorRecordedView?=io {
+        if(!currentTicket(ticket) || mutable.value!==expected || mutable.value.phase in setOf(
+                OutdoorRecordingPhase.RECORDING,OutdoorRecordingPhase.PAUSED,OutdoorRecordingPhase.INTERRUPTED))return@io null
+        load(id)
+        mutable.value
+    }
     /** Read-only lookup by the recorded route identity. Never changes the active recording. */
     internal suspend fun atlasTraces(routeId:String,requestedId:String?):Pair<AtlasTrace?,AtlasTrace?> = io {
         fun trace(meta:OutingMetadata):AtlasTrace? {

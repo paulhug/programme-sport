@@ -1,0 +1,27 @@
+{
+  "existingAcquisitions": "Current app does not reproduce unconfirmed Finish through the mapped UI path: notification offers OPEN/PAUSE, global command bar uses scoped confirmation, Panel stop opens OutdoorRecordingDialogRequest, Service STOP checks ticket and recording ID, Runtime finish is source-bound and P4 tracks exact ID. Existing mapless/offline/provider-refusal integration tests retained without modification.",
+  "cause": "Delete branch after Finish used generic string equality dialog==delete for confirm/cancel. Old delete-A callback could consume new delete-B question and discard() then read mutable deletionTarget=B; same-ID reopening also reused authority.",
+  "fix": "Existing RAM OutdoorRecordingDialogRequest now also scopes delete and backup (same generic branch). Every close/confirm/cancel checks request identity, matching action, live UI owner and existing command target. Data-reset/rotation/lost request expires instead of restoring authority. Existing deletion/journal/service logic unchanged.",
+  "files": [
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingPanel.kt",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorDeleteQuestionJourneyTest.kt"
+  ],
+  "base": "Current H4 + I HistoryReceipt5 Panel ebc716f9; preserve prior gels, use delta not older snapshot. I Runtime API remains separate Root integration dependency.",
+  "tests": {
+    "authored": 3,
+    "executed": false,
+    "reason": "SDK app-ui CI only, no local Gradle/Android/new JVM.",
+    "cases": [
+      "Actual Panel/repository/runtime, no map: old confirm/cancel of A cannot consume B deletion question; fresh B confirmation still deletes only B, keeps A, sends no STOP for already-finished outing",
+      "Same outing delete canceled/reopened: old actions cannot consume fresh question",
+      "StateRestorationTester rotation restores no delete authority; old callback cannot consume new question"
+    ]
+  },
+  "untouched": [
+    "all existing tests and confirmation assertions",
+    "Service/Runtime/Main/AppModel",
+    "CW081/IGN/OSM/caches/renderer/marker/GPX/camera",
+    "STOP/P4 measured source/counters, journal associations and formats"
+  ],
+  "deviceEvidence": false
+}

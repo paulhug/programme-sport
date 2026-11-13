@@ -1,0 +1,7 @@
+experience-2027/src/main/kotlin/com/programmesport/experience/training/TrainingRecapActions.kt
+experience-2027/src/test/kotlin/com/programmesport/experience/training/TrainingRecapActionsTest.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/Training2027.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/Training2027Host.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/TrainingPages2027.kt
+app-ui/src/test/kotlin/com/programmesport/adaptive/TrainingRecapInterruptionJourneyTest.kt
+app-ui/src/test/kotlin/com/programmesport/adaptive/SessionPreviewFreshnessJourneyTest.kt

@@ -1,0 +1,10 @@
+{
+  "engine-core/src/main/kotlin/com/programmesport/chemin/AmbitionUnderstanding.kt": "22563d69acfc16fed7c5baef780dbf7b86fdfc2ac732c26e22ef3c68d3f04ec3",
+  "engine-core/src/main/kotlin/com/programmesport/chemin/c4/CheminProjector.kt": "f7e6022faad9b9e631a179e5b908af30b61f3afee6d8cd505756338079cf9bdb",
+  "engine-core/src/main/kotlin/com/programmesport/programme/ProgramProgress.kt": "98c5dd8b2679a22123e10f9a1088a772f26b745f3df044468eaa4e3fd63ff489",
+  "engine-core/src/main/kotlin/com/programmesport/chemin/c5/GripMeasurementPreparation.kt": "8ecc3f9701f6da41e679db75ba84de8a1213e16837879006e2ded63ee6c9f5e0",
+  "engine-core/src/main/kotlin/com/programmesport/chemin/c5/V11GeneralMethods.kt": "87370cffdaaa3ccba5428ea745bd7ae29e9a6e080445873ab0693cc9d4ed8edc",
+  "engine-core/src/main/kotlin/com/programmesport/chemin/c4/methods/PathMethods.kt": "97c3a1bba5db1bf20b60e665d9d700b9d84307fbfc234d666496a2fd4927e05a",
+  "engine-core/src/main/kotlin/com/programmesport/chemin/c6/AmbitionProtocols.kt": "201b74b5a2f8101399ec3ee8921894cf1d748146a13e51d2d00a88e6e6b48fa9",
+  "engine-core/src/test/kotlin/com/programmesport/chemin/c5/CompositeGripJourneyTest.kt": "4e1f762db9994b7b582706c097751422b50268f1526117d4230a5c8287ea954c"
+}

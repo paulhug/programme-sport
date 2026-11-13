@@ -1,0 +1,325 @@
+--- a/experience-2027/src/main/kotlin/com/programmesport/experience/training/LiveSetLoadSteps.kt
++++ b/experience-2027/src/main/kotlin/com/programmesport/experience/training/LiveSetLoadSteps.kt
+@@ -1,14 +1,19 @@
+ package com.programmesport.experience.training
+ 
+ import com.programmesport.Equipment
++import com.programmesport.LoadKind
+ 
+ /** Inventory assistance for a live declaration, never a conversion of its saved convention. */
+ object LiveSetLoadSteps {
+     fun noticeFr(draft: SetDraft, inventory: List<Equipment>): String? {
+         if (!draft.loadAdjustable) return null
+         val gear = inventory.singleOrNull { it.id == draft.load.equipment }
+-        return if (gear != null && gear.valid() && gear.confirmed && gear.kind == draft.load.kind && gear.tare == draft.load.tare) null
+-        else "Les paliers actuels ne décrivent pas un matériel confirmé dans la convention de cette série. Saisis directement la charge réellement utilisée ; aucune conversion n’est faite."
++        if (gear != null && gear.valid() && gear.confirmed && gear.kind == draft.load.kind && gear.tare == draft.load.tare) return null
++        val retainedTare = draft.load.tare
++        return "Les paliers actuels ne décrivent pas un matériel confirmé dans la convention de cette série. Saisis directement la charge réellement utilisée ; aucune conversion n’est faite." +
++            if (draft.load.kind == LoadKind.BAR_TOTAL && retainedTare != null)
++                " Tare conservée pour cette déclaration : ${recordedNumberFr(retainedTare)} kg. Elle n’est pas remplacée par celle du matériel actuel."
++            else ""
+     }
+ 
+     fun next(draft: SetDraft, inventory: List<Equipment>, up: Boolean): Double? {
+--- /dev/null
++++ b/experience-2027/src/test/kotlin/com/programmesport/experience/training/LiveDraftConventionNoticeTest.kt
+@@ -0,0 +1,42 @@
++package com.programmesport.experience.training
++
++import com.programmesport.*
++import org.junit.Assert.*
++import org.junit.Test
++
++/** The retained human declaration and the currently edited inventory remain different facts. */
++class LiveDraftConventionNoticeTest {
++    private val bar = Equipment("bar", "Barre", LoadKind.BAR_TOTAL, listOf(20.125, 50.125), tare = 20.125, confirmed = true)
++    private val step = Step("work", "bench", Block.MAIN, 2, reps = 8, rest = 90,
++        load = Load(LoadKind.BAR_TOTAL, equipment = "bar", tare = 20.125), instruction = "", purpose = "")
++    private fun entered() = requireNotNull(SetResultPhrase.preview(SetDraft.seed(step, 1, null),
++        "6 à 50,125 kg, RPE 7,5, repos 90 s"))
++
++    @Test fun changedTareOrRemovedStockExplainsTheExactTareStillBeingDeclaredWithoutChangingTheHumanMeasurement() {
++        val draft = entered()
++        for (inventory in listOf(emptyList(), listOf(bar.copy(tare = 25.125, values = listOf(25.125, 75.0625))),
++            listOf(bar.copy(kind = LoadKind.PAIR, tare = null)), listOf(bar.copy(confirmed = false)))) {
++            val notice = requireNotNull(LiveSetLoadSteps.noticeFr(draft, inventory))
++            assertTrue(notice, notice.contains("Tare conservée pour cette déclaration : 20,125 kg"))
++            assertFalse(notice.contains("25,125 kg"))
++            assertNull(LiveSetLoadSteps.next(draft, inventory, true))
++            val actual = requireNotNull(draft.build("actual", 1800000000000))
++            assertEquals(Load(LoadKind.BAR_TOTAL, 50.125, "bar", 20.125), actual.load)
++            assertEquals(6, actual.reps); assertEquals(7.5, actual.rpe!!, 0.0); assertEquals(90, actual.realRest)
++            assertNull(actual.seconds); assertNull(actual.rir)
++        }
++        assertNull(LiveSetLoadSteps.noticeFr(draft, listOf(bar)))
++    }
++
++    @Test fun aPairNeverAcquiresTheCurrentBarTareOrATotalAndAnUnknownConventionNeverGetsATareClaim() {
++        val pair = entered().copy(load = Load(LoadKind.PAIR, 12.0625, "bar"), perSide = true)
++        val notice = requireNotNull(LiveSetLoadSteps.noticeFr(pair, listOf(bar)))
++        assertFalse(notice.contains("Tare conservée"))
++        val actual = requireNotNull(pair.build("pair", 1800000000000))
++        assertEquals(pair.load, actual.load); assertNull(actual.load.tare); assertTrue(actual.perSide)
++        val unknown = SetDraft.seed(step.copy(load = Load(LoadKind.EQUIPMENT_UNKNOWN, equipment = "bar")), 1, null)
++        assertFalse(requireNotNull(LiveSetLoadSteps.noticeFr(unknown, listOf(bar))).contains("Tare conservée"))
++        assertNull(unknown.build("unknown", 1800000000000))
++        assertNull(unknown.load.kg); assertNull(unknown.load.tare)
++    }
++}
+--- a/experience-2027/src/main/kotlin/com/programmesport/experience/training/TrainingSession.kt
++++ b/experience-2027/src/main/kotlin/com/programmesport/experience/training/TrainingSession.kt
+@@ -248,7 +248,8 @@
+                 edits(s, input.probe, PlanEdit(PlanEditKind.REORDER, order = order))
+             },
+         )
+-        val last = s.actual.lastOrNull()?.takeIf { actions.undoLast }?.let { r ->
++        // The factual source remains readable even when undo would reactivate a retired prescription.
++        val last = s.actual.lastOrNull()?.let { r ->
+             val name = byId[r.step]?.nameFr ?: r.exercise
+             LastSet(r, name, "Série ${r.ordinal} de $name : ${setText(r)}")
+         }
+--- /dev/null
++++ b/experience-2027/src/test/kotlin/com/programmesport/experience/training/PartialReplacementSourceTest.kt
+@@ -0,0 +1,78 @@
++package com.programmesport.experience.training
++
++import com.programmesport.*
++import java.time.ZoneOffset
++import org.junit.Assert.*
++import org.junit.Test
++
++/** Actual reducer edit/validation/correction; preserving a source never authorizes undo. */
++class PartialReplacementSourceTest {
++    private val clock = BenchmarkClock(1800000000000, 10000, "partial-replacement")
++    private val old = Step("old", "bench", Block.MAIN, 3, reps = 8, rest = 90,
++        load = Load(LoadKind.BAR_TOTAL, 55.125, "bar20", 20.125), instruction = "", purpose = "")
++    private val replacement = old.copy(id = "replacement", exercise = "wall_pushup", sets = 2, reps = 6,
++        load = Load(LoadKind.BODYWEIGHT))
++    private val actual = SetResult("actual-bench", old.id, old.exercise, old.block, 1, clock.wall + 1000,
++        old.load.copy(kg = 50.0625), reps = 7, rpe = 7.125)
++    private fun act(s: Session, kind: ActionKind, tick: Int, result: SetResult? = null, target: String? = null, edit: PlanEdit? = null) =
++        SessionReducer.apply(s, Action("action-$tick", s.id, kind, clock.wall + tick * 1000, clock.mono + tick * 1000, clock.boot, result, target, edit))
++    private fun source(): Session {
++        val s = SessionReducer.start("session", Plan("plan", "Source synthétique", "strength", listOf(old)), clock.wall, clock)
++        return act(s, ActionKind.VALIDATE, 1, actual)
++    }
++    private fun scene(s: Session) = LiveSessions.scene(LiveInputs(s, emptyMap(), ProbeClock(clock.wall + 10000, clock.mono + 10000, clock.boot)))
++    private fun adapted() = act(source(), ActionKind.EDIT_PLAN, 2,
++        edit = PlanEdit(PlanEditKind.REPLACE, old.id, replacement))
++
++    @Test fun replacingOnlyTheFutureDoseKeepsTheActualOldExerciseReadableButDoesNotOfferUndoOrBorrowItsLoad() {
++        val before = source()
++        assertTrue(scene(before).actions.undoLast)
++        val changed = adapted()
++        assertEquals(before.actual, changed.actual)
++        assertEquals(before.timer, changed.timer)
++        assertTrue(old.id in changed.retired)
++        val live = scene(changed)
++        assertFalse(live.actions.undoLast)
++        val kept = requireNotNull(live.lastSet)
++        assertEquals(actual, kept.result)
++        assertTrue(kept.textFr.contains("50,0625")); assertTrue(kept.textFr.contains("7,125"))
++        assertEquals(old.exercise, kept.result.exercise)
++        assertEquals(listOf(actual.id), live.rail.single { it.id == old.id }.results.map { it.resultId })
++        assertTrue(live.rail.single { it.id == replacement.id }.results.isEmpty())
++        val ready = act(changed, ActionKind.READY, 3)
++        val work = scene(ready).focus as Focus.Work
++        assertEquals(replacement.id, work.step.id); assertEquals(1, work.ordinal)
++        assertEquals(Load(LoadKind.BODYWEIGHT), work.draft.load)
++        assertFalse(work.draft.loadFromPrevious)
++        val fresh = requireNotNull(work.draft.withReps(5).withRpe(8.125).build("actual-wall", clock.wall + 4000))
++        val recorded = act(ready, ActionKind.VALIDATE, 4, fresh)
++        assertEquals(listOf(actual, fresh), recorded.actual)
++        assertEquals(actual, recorded.actual.first())
++        assertEquals(fresh, scene(recorded).lastSet?.result)
++        assertTrue(scene(recorded).actions.undoLast)
++        val finished = act(recorded, ActionKind.ABORT, 5)
++        val report = TrainingReports.of(finished, emptyMap(), DurationView.Unknown("origine non fournie"), ZoneOffset.UTC)
++        assertEquals(listOf(actual.id), report.lines.single { it.stepId == old.id }.sets.map { it.resultId })
++        assertEquals(listOf(fresh.id), report.lines.single { it.stepId == replacement.id }.sets.map { it.resultId })
++        assertEquals(LineStatus.RETIRED, report.lines.single { it.stepId == old.id }.status)
++        assertEquals(3, TrainingReports.retainedSets(finished)) // One retained fact + two future prescribed sets.
++    }
++
++    @Test fun correctingTheRetiredSourceUpdatesItsReadableFactWithoutReactivatingItAndUndoingTheAdaptationPreservesTheOriginalFact() {
++        val changed = adapted()
++        val corrected = actual.copy(reps = 6, rpe = 8.125)
++        val after = act(changed, ActionKind.EDIT_RESULT, 3, corrected, actual.id)
++        assertEquals(corrected, scene(after).lastSet?.result)
++        assertFalse(scene(after).actions.undoLast)
++        assertTrue(old.id in after.retired)
++        assertEquals(changed.plan, after.plan)
++        assertEquals(changed.timer, after.timer)
++        assertEquals(actual.id, after.actual.single().id); assertEquals(actual.at, after.actual.single().at)
++        val undone = act(changed, ActionKind.UNDO_PLAN_EDIT, 3)
++        assertEquals(source().plan, undone.plan)
++        assertEquals(listOf(actual), undone.actual)
++        assertTrue(undone.retired.isEmpty())
++        assertTrue(scene(undone).actions.undoLast)
++        assertEquals(actual, scene(undone).lastSet?.result)
++    }
++}
+--- a/experience-2027/src/main/kotlin/com/programmesport/experience/body/BodyVoyage.kt
++++ b/experience-2027/src/main/kotlin/com/programmesport/experience/body/BodyVoyage.kt
+@@ -1,5 +1,6 @@
+ package com.programmesport.experience.body
+ 
++import com.programmesport.ActivityFacts
+ import com.programmesport.experience.copilot.SelfWorld
+ import java.time.LocalDate
+ import java.time.Year
+@@ -33,21 +34,46 @@
+     /** Borne d'affichage : au-delà, les plus anciennes périodes restent atteignables par l'unité « année ». */
+     const val MAX_MONTHS = 120
+ 
++    private fun bucket(day: LocalDate, unit: VoyageUnit): Long = when (unit) {
++        VoyageUnit.MONTH -> day.year.toLong() * 12 + day.monthValue - 1
++        VoyageUnit.YEAR -> day.year.toLong()
++    }
++
++    /** A source is consumed once, without retaining dates. Only displayed civil buckets
++     * are retained; the current bucket stops at today's exclusive bound. */
++    internal fun countDays(days: Sequence<LocalDate>, unit: VoyageUnit,
++        from: LocalDate, until: LocalDate): Map<Long, Int> {
++        val counts = mutableMapOf<Long, Int>()
++        days.forEach { day ->
++            if (!day.isBefore(from) && day.isBefore(until)) {
++                val key = bucket(day, unit)
++                counts[key] = Math.addExact(counts[key] ?: 0, 1)
++            }
++        }
++        return counts
++    }
++
+     fun periods(w: SelfWorld, unit: VoyageUnit): List<VoyagePeriod> {
+         val first = DigitalBody.firstDay(w) ?: return emptyList()
+         val today = w.today
+-        val setDays = w.sessions.filter { it.finished != null }.flatMap { s -> s.actual.map { w.day(it.at) } }
+-        val factDays = w.facts.map { w.day(it.at) }
++        val lastMonth = YearMonth.from(today)
++        val firstMonth = maxOf(YearMonth.from(first), lastMonth.minusMonths((MAX_MONTHS - 1).toLong()))
++        val countFrom = if (unit == VoyageUnit.MONTH) firstMonth.atDay(1) else Year.of(first.year).atDay(1)
++        val countUntil = today.plusDays(1)
++        val setCounts = countDays(w.sessions.asSequence().filter { it.finished != null }
++            .flatMap { it.actual.asSequence() }.map { w.day(it.at) }, unit, countFrom, countUntil)
++        val factCounts = countDays(w.activities.asSequence().filter(ActivityFacts::isObserved).map { w.day(it.at) },
++            unit, countFrom, countUntil)
+         fun period(key: String, label: String, short: String, from: LocalDate, until: LocalDate): VoyagePeriod {
+             val end = minOf(until, today.plusDays(1))
+             val span = if (unit == VoyageUnit.MONTH) BodySpan.MONTH else BodySpan.YEAR
+             return VoyagePeriod(key, label, short, BodyWindow(span, end, from),
+-                setDays.count { !it.isBefore(from) && it.isBefore(end) }, factDays.count { !it.isBefore(from) && it.isBefore(end) })
++                setCounts[bucket(from, unit)] ?: 0, factCounts[bucket(from, unit)] ?: 0)
+         }
+         return when (unit) {
+             VoyageUnit.MONTH -> {
+-                val last = YearMonth.from(today)
+-                var m = maxOf(YearMonth.from(first), last.minusMonths((MAX_MONTHS - 1).toLong()))
++                val last = lastMonth
++                var m = firstMonth
+                 buildList {
+                     while (!m.isAfter(last)) {
+                         add(period("M:$m", MONTH.format(m).replaceFirstChar { it.uppercase() }, SHORT_MONTH.format(m).trimEnd('.'),
+--- /dev/null
++++ b/experience-2027/src/test/kotlin/com/programmesport/experience/body/BodyVoyageCountingTest.kt
+@@ -0,0 +1,99 @@
++package com.programmesport.experience.body
++
++import com.programmesport.*
++import com.programmesport.experience.copilot.SelfWorld
++import java.time.*
++import org.junit.Assert.*
++import org.junit.Test
++
++/** Work counters compare the former repeated-window count with the actual new single-pass
++ * counter. No latency/phone/RAM measurements or retained journal cache. */
++class BodyVoyageCountingTest {
++    private val zone=ZoneId.of("Europe/Paris")
++    private val today=LocalDate.of(2026,11,13)
++    private val now=today.atTime(12,0).atZone(zone).toInstant().toEpochMilli()
++    private val plan=Plan("SYNTHETIC-plan","SYNTHETIC session","strength",emptyList())
++    private fun at(day:LocalDate,hour:Int=12)=day.atTime(hour,0).atZone(zone).toInstant().toEpochMilli()
++    private fun row(id:String,day:LocalDate)=SetResult(id,"SYNTHETIC-step","pushup",Block.MAIN,1,at(day),
++        Load(LoadKind.BODYWEIGHT),reps=8)
++    private fun session(id:String,start:LocalDate,rows:List<SetResult>,complete:Boolean=true)=Session(id,plan,at(start),null,
++        actual=rows,finished=if(complete)at(start)+60_000 else null)
++    private fun activity(id:String,day:LocalDate,observed:Boolean=true)=Activity(id,"run",at(day),zone.id,
++        sources=emptyList(),state=if(observed)ActivityState.COMPLETED else ActivityState.PLANNED)
++    private fun world(sessions:List<Session> = emptyList(),activities:List<Activity> = emptyList(),pains:List<Pain> = emptyList())=
++        SelfWorld(sessions=sessions,activities=activities,pains=pains,now=now,zone=zone)
++    private fun assertOriginalCounts(w:SelfWorld,unit:VoyageUnit):List<VoyagePeriod> {
++        val periods=BodyVoyage.periods(w,unit)
++        val dates=w.sessions.filter {it.finished!=null}.flatMap {it.actual.map {row->w.day(row.at)}}
++        val facts=w.facts.map {w.day(it.at)}
++        periods.forEach {period->
++            assertEquals(dates.count {period.window.contains(it)},period.sets)
++            assertEquals(facts.count {period.window.contains(it)},period.activities)
++        }
++        return periods
++    }
++    @Test fun finishedSetsObservedFactsFutureDaysAndCurrentPartialMonthKeepExactOldCounts() {
++        val start=LocalDate.of(2026,9,1)
++        val w=world(listOf(session("done",start,listOf(row("s1",start),row("s2",LocalDate.of(2026,10,25)),
++            row("s3",today),row("future",today.plusDays(1)))),
++            session("unfinished",start,listOf(row("not-complete",start)),complete=false)),
++            listOf(activity("observed",start),activity("today",today),activity("planned",start,false),
++                activity("future",today.plusDays(1))))
++        val months=assertOriginalCounts(w,VoyageUnit.MONTH)
++        assertEquals(listOf("M:2026-09","M:2026-10","M:2026-11"),months.map {it.key})
++        assertEquals(listOf(1,1,1),months.map {it.sets});assertEquals(listOf(1,0,1),months.map {it.activities})
++        assertEquals(today.plusDays(1),months.last().window.until)
++        val years=assertOriginalCounts(w,VoyageUnit.YEAR)
++        assertEquals(3,years.single().sets);assertEquals(2,years.single().activities)
++    }
++    @Test fun monthCapDoesNotDiscardOldYearsOrCountEarlierRowsInTheFirstDisplayedMonth() {
++        val old=LocalDate.of(2010,2,1);val visible=YearMonth.from(today).minusMonths(119).atDay(1)
++        val w=world(listOf(session("long-history",old,listOf(row("old",old),row("before-cap",visible.minusDays(1)),
++            row("at-cap",visible),row("today",today)))))
++        val months=assertOriginalCounts(w,VoyageUnit.MONTH)
++        assertEquals(120,months.size);assertEquals(visible,months.first().window.from)
++        assertEquals(2,months.sumOf {it.sets})
++        val years=assertOriginalCounts(w,VoyageUnit.YEAR)
++        assertEquals("Y:2010",years.first().key);assertEquals(4,years.sumOf {it.sets})
++    }
++    @Test fun civilMonthMembershipUsesWorldZoneAcrossDstAndUtcBoundary() {
++        val march=LocalDate.of(2026,3,1)
++        val instant=Instant.parse("2026-03-31T22:30:00Z").toEpochMilli() // 1 April in Paris.
++        val w=world(listOf(session("dst",march,listOf(row("boundary",march).copy(at=instant)))))
++        val paris=assertOriginalCounts(w,VoyageUnit.MONTH)
++        assertEquals(0,paris.single {it.key=="M:2026-03"}.sets)
++        assertEquals(1,paris.single {it.key=="M:2026-04"}.sets)
++        val utc=assertOriginalCounts(w.copy(zone=ZoneOffset.UTC),VoyageUnit.MONTH)
++        assertEquals(1,utc.single {it.key=="M:2026-03"}.sets)
++    }
++    @Test fun theActualCounterConsumesEachDateOnceInsteadOfOncePerDisplayedPeriod() {
++        val first=YearMonth.from(today).minusMonths(119).atDay(1);val end=YearMonth.from(today).plusMonths(1).atDay(1)
++        val dates=List(1001) {first.plusMonths((it%120).toLong()).plusDays(5)}
++        var before=0L
++        val reference=(0 until 120).map {month->
++            val a=first.plusMonths(month.toLong());val b=a.plusMonths(1)
++            dates.count {before++;it>=a && it<b}
++        }
++        var after=0L
++        val actual=BodyVoyage.countDays(dates.asSequence().onEach {after++},VoyageUnit.MONTH,first,end)
++        val expected=reference.withIndex().associate {(index,count)->
++            val day=first.plusMonths(index.toLong());(day.year.toLong()*12+day.monthValue-1) to count
++        }
++        assertEquals(expected,actual)
++        assertEquals(120_120L,before);assertEquals(1001L,after)
++    }
++    @Test fun fiveHundredThousandSyntheticDatesStaySinglePassAndAtMost120Buckets() {
++        val first=YearMonth.from(today).minusMonths(119).atDay(1);var visits=0
++        val source=sequence {repeat(525_653) {index->visits++;yield(first.plusMonths((index%120).toLong()).plusDays(5))}}
++        val counts=BodyVoyage.countDays(source,VoyageUnit.MONTH,first,today.plusDays(1))
++        assertEquals(525_653,visits);assertEquals(525_653,counts.values.sum());assertEquals(120,counts.size)
++    }
++    @Test fun emptyAndFutureOnlyWorldsDoNotInventPeriodsOrKnownCounts() {
++        assertTrue(BodyVoyage.periods(world(),VoyageUnit.MONTH).isEmpty())
++        assertTrue(BodyVoyage.periods(world(),VoyageUnit.YEAR).isEmpty())
++        val future=today.plusYears(1)
++        val w=world(listOf(session("future",future,listOf(row("future-row",future)))))
++        assertTrue(BodyVoyage.periods(w,VoyageUnit.MONTH).isEmpty())
++        assertTrue(BodyVoyage.periods(w,VoyageUnit.YEAR).isEmpty())
++    }
++}

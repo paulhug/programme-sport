@@ -1,0 +1,12 @@
+#!/bin/bash
+set -euo pipefail
+HERE=/tmp/v11-progression-profile-20261113
+BASE=/tmp/v11-moteur-validation-20261113-04
+CURATED=/tmp/v11-moteur-validation-20261113-05
+LIB=/tmp/v11-jvm-20261113-a/tools/local-jvm-harness/libs
+OLD=$BASE/tools/local-jvm-harness/out
+COMPILER="$LIB/kotlin-compiler-embeddable-2.4.20.jar:$LIB/kotlin-stdlib-2.4.20.jar:$LIB/kotlin-script-runtime-2.4.20.jar:$LIB/kotlin-reflect-2.4.20.jar:$LIB/annotations-26.0.2.jar:$LIB/kotlinx-coroutines-core-jvm-1.10.2.jar"
+DEPS=$(find "$LIB/" -maxdepth 1 -type f \( -name 'kotlin-stdlib-*.jar' -o -name 'kotlinx-serialization-*.jar' -o -name 'annotations-*.jar' \) -printf '%p:' )
+mkdir -p "$HERE/out"
+/workspace/sport-toolchain/java21/bin/java -Xmx2g -cp "$COMPILER" org.jetbrains.kotlin.cli.jvm.K2JVMCompiler -no-stdlib -jvm-target 17 -nowarn -module-name engine-core -Xfriend-paths="$OLD/engine-core" -cp "$DEPS$OLD/domain-model:$OLD/content:$CURATED/out/main:$OLD/engine-core" -d "$HERE/out" "$HERE/ProgressCorpus.kt"
+/workspace/sport-toolchain/java21/bin/java -Xmx1g -cp "$DEPS$OLD/domain-model:$OLD/content:$CURATED/out/main:$OLD/engine-core:$HERE/out:$BASE/content/src/main/resources:$BASE/engine-core/src/main/resources:$BASE/engine-core/src/test/resources" com.programmesport.programme.ProgressProfileRunner "$@"

@@ -1,0 +1,14 @@
+{
+  "files": [
+    "connectors/src/main/kotlin/com/programmesport/healtharchive/HealthConnectDailyAggregateReader.kt",
+    "app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthDailyAggregationProvenanceTest.kt",
+    "app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthDailyAggregationMissingOriginsTest.kt"
+  ],
+  "fix": "Unfiltered grouped nonnull values cannot become certified absent days. First use known/existing candidates. If received days remain unattributed and grouped origins are missing, same bounded ungrouped aggregate discovers only origin candidates. Then exact-filtered grouped reads select daily values in Samsung/Wear/Garmin/other order. Reuse exact filtered replies only within this same type/window/read; never companion quantities. Unresolved/contradictory source=>explicit ASSOCIATION_MISMATCH, no daily publication.",
+  "bounds": "Same one-metric LocalDateTime range,1..28days; no new family/permission/quota/storage. Permission/cancellation/DEVICE-zone checks before/after awaits, publication callback only selected origin set after final checks.",
+  "tests": "7new SDK-fake tests written, not executed:365j/3families1095unique days and exact SDK calls;knownSamsung skip companion;unknown/disappearing/contradictory metadata faults;revoke/zone/cancel duringcompanion;filtered contradiction;realDurable FAILED not SUCCEEDED for unverifiable day;cancel then newproducer freshscope. Existing ProvenanceTest strengthened unknownzero/null=>explicitfault, no acquired assertion removed.",
+  "syntheticCountsExpected": "42windows:210grouped+42metadata aggregate+546permission SDK calls,798portoperations for old-platformphone. No duplicate exact filtered calls perwindow. Companion quantity73451 never consumed; filtered zero retained. KnownSamsung oldgroupmetadataempty needs2grouped/0metadata perwindow.",
+  "legacyFixture": "HealthConnectDailyAggregationJourneyTest unchanged. Its unfiltered-only assertion conflicts with product exact source preference; roots CI verdict still needed, no exclusion or weakened assertion.",
+  "validation": "Only Python lexical imports check exit0:1488files/1313symbols. No connectors/app/data-local compilation, JVM, SDK/Android, Gradle/Git/CI execution in this lot.",
+  "device": "Public source evidence identifies a platform compatibility case, not a proven S25 root cause; no device extension measured or settings changed."
+}

@@ -1,0 +1,8 @@
+#!/bin/bash
+set -euo pipefail
+HERE=/tmp/v11-composite-adaptation-freshness-validation-20261113
+BASE=/tmp/v11-ui-g-pure-validation-20261113
+LIB=/tmp/v11-jvm-20261113-a/tools/local-jvm-harness/libs
+CP="$HERE/out/test:$HERE/out/main:$(cat "$BASE/dependencies.txt")$LIB/junit-4.13.2.jar:$LIB/hamcrest-core-1.3.jar:$BASE/out/domain-model:$BASE/out/content:$BASE/out/engine-core:$BASE/content/src/main/resources:$BASE/engine-core/src/main/resources:$BASE/engine-core/src/test/resources"
+cd "$HERE/source-inspection-root"
+/workspace/sport-toolchain/java21/bin/java -Xmx1g -cp "$CP" org.junit.runner.JUnitCore "$@"

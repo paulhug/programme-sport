@@ -1,0 +1,4 @@
+1c5684a8e70a6375d3aa41369b398e9ebd36ee79d1ae2e6a07b95aecb379e171  app-ui/src/main/kotlin/com/programmesport/adaptive/CoachScreen.kt
+2ef1e8a9e387ea42ab01db7c338eb54985126656be31938bea4730e8be69e73c  app-ui/src/main/kotlin/com/programmesport/adaptive/CoachChoiceContinuity.kt
+3f18748e1467da71d47cc495f39eee155cd64cd2794bacb342a3afa2fbab1189  app-ui/src/test/kotlin/com/programmesport/adaptive/CoachSessionReturnJourneyTest.kt
+d139505fad79d060f23034ddb5c78ba977fb99eef9f7b366629fd4e04b88ced7  app-ui/src/test/kotlin/com/programmesport/adaptive/CoachAnalysisSelectionJourneyTest.kt

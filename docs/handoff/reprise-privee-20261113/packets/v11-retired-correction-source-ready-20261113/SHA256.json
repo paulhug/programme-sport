@@ -1,0 +1,11 @@
+{
+  "FILES.txt": "b21688f34d7fdddff2d9da1865eabdc00f47e178383a7e2c5832e1650c8ec9d1",
+  "PRODUCTION-UNCHANGED-SHA256.json": "89c772fb7dd81375630ca999c6aecc9bb8170a1929e27309fe7f71a64e2afa76",
+  "app-ui/src/test/kotlin/com/programmesport/adaptive/RetiredCorrectionDraftsMainJourneyTest.kt": "8fbc7575ac7fc3699852ac19f130008a29af684b7329b8879be0c80c02e87337",
+  "experience-2027/src/test/kotlin/com/programmesport/experience/training/RetiredSetCorrectionSourceTest.kt": "d712105c6d46ad08fb875007faf78d38174f1cd3803a22f95f7b810fc4873c20",
+  "junit.log": "520b58501d6cd5d725f515db2676caf7e41c3e6bad60ccbbecb2476e5ee31e2a",
+  "receipt.json": "87e4bc8db8f05b91fa3ca8a6a7d3f628356f25c9d766d85e7e19e906b89e4fcf",
+  "run.log": "520b58501d6cd5d725f515db2676caf7e41c3e6bad60ccbbecb2476e5ee31e2a",
+  "run.sh": "573877a3e5aeecbb9033565b643d940a9bbb8b54267f2f1bc6a82fd7dbec9805",
+  "test-build.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

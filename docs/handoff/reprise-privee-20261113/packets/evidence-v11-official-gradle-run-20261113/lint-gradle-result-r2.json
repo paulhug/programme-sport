@@ -1,0 +1,46 @@
+{
+  "scope": "lint",
+  "sourceCommit": "24d3c0a50aecb0538aaee83e4cad1d88dc137e26",
+  "runId": "43410405580",
+  "runAttempt": "1",
+  "exitCode": 0,
+  "cause": "success",
+  "elapsed_gradle_report": "8m21s",
+  "local_only": true,
+  "source_binding": "EXPLICIT_CALLER_BUILD_IDENTITY",
+  "overlay_manifest": "lint-overlays-r2.json",
+  "log": "/tmp/v11-official-gradle-run-20261113/lint-sequential-r2.log",
+  "log_sha256": "0077eccf9734379d78e4160ac32889bf02f37b119978c4d9ed5a9b0cf7fa6b6b",
+  "reports": [
+    {
+      "path": "/tmp/v11-official-gradle-run-20261113/buildout/app-ui/reports/lint-results-preview.xml",
+      "sha256": "adc8e658d5a4c2a6c08ff9adb6c361ba4b5b29b131135fc61ce2f9424cc7e501",
+      "bytes": 120300,
+      "mtime_ns": 1794572648188609806
+    },
+    {
+      "path": "/tmp/v11-official-gradle-run-20261113/buildout/app-ui/reports/lint-results-preview.html",
+      "sha256": "23c0910f76eb1f7a06a27e12e6e816f62c0de7dfe7629828af7e29744fa65f26",
+      "bytes": 341445,
+      "mtime_ns": 1794572648168609333
+    },
+    {
+      "path": "/tmp/v11-official-gradle-run-20261113/buildout/app-ui/reports/lint-results-preview.sarif",
+      "sha256": "fd3ee3879856b16d12e860517206bca380c358a031c15b3ca149de955d24199b",
+      "bytes": 491093,
+      "mtime_ns": 1794572648420615289
+    },
+    {
+      "path": "/tmp/v11-official-gradle-run-20261113/buildout/app-ui/reports/lint-results-preview.txt",
+      "sha256": "3af1cc8bc10766c46203c205fbfd5467420d11088da43baa23fb74fc388414bc",
+      "bytes": 52740,
+      "mtime_ns": 1794572647348589984
+    },
+    {
+      "path": "/tmp/v11-official-gradle-run-20261113/buildout/app-ui/intermediates/lint_intermediate_text_report/preview/lintReportPreview/lint-results-preview.txt",
+      "sha256": "3af1cc8bc10766c46203c205fbfd5467420d11088da43baa23fb74fc388414bc",
+      "bytes": 52740,
+      "mtime_ns": 1794572647356590170
+    }
+  ]
+}

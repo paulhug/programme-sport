@@ -1,0 +1,25 @@
+{
+  "exit_code": 1,
+  "elapsed_gradle_report": "9m40s",
+  "requested": [
+    ":app-ui:compileDebugKotlin",
+    ":app-ui:compileDebugUnitTestKotlin",
+    ":app-ui:lintPreview"
+  ],
+  "failed": [
+    ":app-ui:compileDebugKotlin",
+    ":app-ui:compilePreviewKotlin"
+  ],
+  "root_causes": [
+    "java.lang.OutOfMemoryError: Java heap space (IR lowering kotlin.TuplesKt.to)",
+    "java.lang.OutOfMemoryError: Java heap space (ASM InsnList.toArray)"
+  ],
+  "heap": "2g",
+  "compiler": "in-process",
+  "unit_test_compilation_reached": false,
+  "lintPreview_reached": false,
+  "lint_final_reports": [],
+  "system_oom_kill": false,
+  "log_sha256": "e35be45f5bbb65a8c625a192a8cf6f6c2fbe06c09c6382c945770857022ca759",
+  "source_edits_by_agent": false
+}

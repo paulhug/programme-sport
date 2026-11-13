@@ -1,0 +1,446 @@
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/Forms.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/Forms.kt
+@@ -696,10 +696,10 @@
+     val metricUnits = rememberSaveable { mutableMapOf(metric to unit) }
+     var measureNotice by remember { mutableStateOf<String?>(null) }
+     fun retainValues() { valueDrafts["$metric|$unit"] = listOf(target, baseline, baselineAt, lower); metricUnits[metric] = unit }
+-    fun restoreValues(defaultSense: String = "") {
++    fun restoreValues() {
+         val kept = valueDrafts["$metric|$unit"]
+         target = kept?.get(0).orEmpty(); baseline = kept?.get(1).orEmpty(); baselineAt = kept?.get(2).orEmpty()
+-        lower = kept?.get(3) ?: defaultSense
++        lower = kept?.get(3).orEmpty()
+         measureNotice = "Chaque mesure et chaque unité gardent leurs propres valeurs. Aucune valeur n’a été convertie."
+     }
+     fun dirtyNow() = name != (old?.name ?: "") || quality != (old?.quality ?: "") ||
+@@ -762,7 +762,7 @@
+         Choose("Sens de l’objectif", lower, linkedMapOf("" to "Choisir le sens de progression", "true" to "Diminuer la valeur", "false" to "Augmenter la valeur")) { lower = it }
+         Field("Cible chiffrée · facultatif", target, { target = it })
+         Field("Unité", unit, { next ->
+-            if (next != unit) { val sense = lower; retainValues(); unit = next; restoreValues(sense) }
++            if (next != unit) { retainValues(); unit = next; restoreValues() }
+         })
+         measureNotice?.let { Text(it, Modifier.testTag("goal-measure-change-notice"), style = MaterialTheme.typography.bodyMedium) }
+         SectionHeader("Ton point de départ")
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/GoalEditorContinuity.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/GoalEditorContinuity.kt
+@@ -25,19 +25,24 @@
+     val submissions = GoalEditorSubmission()
+     var failure by mutableStateOf<String?>(null)
+     var conflict by mutableStateOf(false)
++    var revision by mutableLongStateOf(0L)
++        private set
+     private var acknowledged = false
+     private var acknowledgedGoal: Goal? = null
+     private var acknowledgedParent: GoalProgram? = null
++    fun retireInteraction() { revision++ }
+     fun observe(latest: Goal?, latestParent: GoalProgram?) {
+         if (submissions.pending != null || submissions.accepted != null) return
+         if (!matches(latest, latestParent) && !(acknowledged && acknowledgedGoal == latest && acknowledgedParent == latestParent)) {
+             failure = null
+             conflict = true
++            revision++
+         }
+     }
+     fun keepDraft(latest: Goal?, latestParent: GoalProgram?) {
+         acknowledged = true; acknowledgedGoal = latest; acknowledgedParent = latestParent
+         conflict = false
++        revision++
+     }
+     fun matches(latest: Goal?, latestParent: GoalProgram? = null) = source == latest && parent == latestParent
+     fun reload(latest: Goal, latestParent: GoalProgram? = null) {
+@@ -48,6 +53,7 @@
+         conflict = false
+         acknowledged = false; acknowledgedGoal = null; acknowledgedParent = null
+         fields.clear()
++        revision++
+     }
+ }
+ 
+@@ -97,13 +103,17 @@
+                 val finishLeave: () -> Unit = { if (ownsRevision()) { memory.releaseEditor(owner); close() } }
+                 val pending = session.submissions.pending
+                 val accepted = session.submissions.accepted
+-                val leave: () -> Unit = {
++                val gestures = rememberConsentSettingsGestures(Triple(ownerRevision, session.revision, session.submissions.revision)) {
++                    Triple(privateState.revision, session.revision, session.submissions.revision)
++                }
++                val leave = gestures.bind {
+                     if (session.submissions.pending == null && session.submissions.accepted == null) finishLeave()
+                 }
+                 LaunchedEffect(accepted?.id, lifecycleState) {
+                     // After onSaveInstanceState the old composition may still exist. Retain its RAM receipt
+                     // until a resumed host can close the actually visible/restored form.
+-                    if (accepted != null && lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED) && ownsRevision()) {
++                    if (accepted != null && lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED) && ownsRevision() &&
++                        session.submissions.acknowledge(accepted)) {
+                         acceptedEffect?.invoke(accepted.value)
+                         finishLeave()
+                     }
+@@ -117,7 +127,7 @@
+                     val zone = LocalGoalFormZone.current
+                     val metadata = rememberSaveable { GoalInheritedMetadataDraft(session.source, session.parent, zone) }
+                     CompositionLocalProvider(LocalGoalInheritedMetadata provides metadata, LocalGoalEditorPrograms provides availablePrograms) {
+-                        content(session.source, leave) { value ->
++                        content(session.source, leave, gestures.repeated<Goal> { value ->
+                             if (!ownsRevision() || session.submissions.pending != null || session.submissions.accepted != null) {
+                                 // A queued second gesture cannot start another write or rebase the frozen source.
+                             } else if (session.matches(current, currentParent)) {
+@@ -132,22 +142,27 @@
+                                             { reason -> if (session.submissions.fail(ticket)) session.failure = reason },
+                                             { if (ownsRevision()) session.submissions.accept(ticket) else session.submissions.fail(ticket) })
+                                     }
+-                                } else if (parentSave != null) parentSave(session.source, session.parent, result) { session.failure = it }
+-                                else commit(session.source, result)
++                                } else {
++                                    // Legacy callbacks have no receipt, but a valid intent still retires
++                                    // this rendered gesture. Validation failures remain retryable.
++                                    session.retireInteraction()
++                                    if (parentSave != null) parentSave(session.source, session.parent, result) { session.failure = it }
++                                    else commit(session.source, result)
++                                }
+                             } else session.conflict = true
+-                        }
++                        })
+                     }
+                 }
+                 val failure = session.failure
+                 if (failure != null && !session.conflict) AlertDialog(
+-                    onDismissRequest = { session.failure = null },
++                    onDismissRequest = gestures.bind { session.failure = null },
+                     modifier = Modifier.testTag("goal-save-refused"),
+                     title = { Text("L’objectif n’a pas été enregistré") },
+                     text = { Text(failure + " Ton brouillon est conservé.") },
+-                    confirmButton = { TextButton({ session.failure = null }) { Text("Continuer la saisie") } },
++                    confirmButton = { TextButton(gestures.bind { session.failure = null }) { Text("Continuer la saisie") } },
+                 )
+                 if (session.conflict || missingOriginal) AlertDialog(
+-                    onDismissRequest = { if (missingOriginal) leave() else session.keepDraft(current, currentParent) },
++                    onDismissRequest = gestures.bind { if (missingOriginal) finishLeave() else session.keepDraft(current, currentParent) },
+                     modifier = Modifier.testTag("goal-source-changed"),
+                     title = { Text(if (current == null) "Cet objectif n’est plus enregistré" else "L’objectif ou son programme a changé") },
+                     text = { Text(if (missingOriginal)
+@@ -160,12 +175,12 @@
+                             "Le programme parent n’est plus disponible. Ton brouillon est conservé et aucun autre programme ne le remplace. Recharger accepte explicitement l’objectif sans ce parent."
+                         else "Ton brouillon est conservé. Il ne remplacera pas la nouvelle version. Recharger remplacera les saisies non enregistrées par l’objectif actuel.") },
+                     confirmButton = {
+-                        TextButton({ current?.let { session.reload(it, currentParent) } ?: leave() }, Modifier.testTag("goal-reload-source")) {
++                        TextButton(gestures.bind { current?.let { session.reload(it, currentParent) } ?: finishLeave() }, Modifier.testTag("goal-reload-source")) {
+                             Text(if (current == null) "Fermer l’éditeur" else "Recharger l’objectif actuel")
+                         }
+                     },
+                     dismissButton = {
+-                        if (!missingOriginal) TextButton({ session.keepDraft(current, currentParent) }, Modifier.testTag("goal-keep-draft")) { Text("Garder mon brouillon") }
++                        if (!missingOriginal) TextButton(gestures.bind { session.keepDraft(current, currentParent) }, Modifier.testTag("goal-keep-draft")) { Text("Garder mon brouillon") }
+                     },
+                 )
+                 if (pending != null || accepted != null) FormDialog("Traitement de la demande", {}, dismissEnabled = false) {
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/GoalEditorSubmission.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/GoalEditorSubmission.kt
+@@ -17,18 +17,27 @@
+         private set
+     var accepted by mutableStateOf<Ticket?>(null)
+         private set
++    var revision by mutableLongStateOf(0L)
++        private set
++    private var delivered: Ticket? = null
+     fun begin(source: Goal?, parent: GoalProgram?, value: Goal): Ticket? {
+         if (pending != null || accepted != null) return null
+         require(source == null || source.id == value.id && source.created == value.created)
+-        return Ticket(source, parent, value).also { pending = it }
++        return Ticket(source, parent, value).also { pending = it; revision++ }
+     }
+     fun fail(ticket: Ticket): Boolean {
+         if (pending !== ticket) return false
+         pending = null
++        revision++
+         return true
+     }
+     fun accept(ticket: Ticket) {
+-        if (pending === ticket) { pending = null; accepted = ticket }
++        if (pending === ticket) { pending = null; accepted = ticket; revision++ }
++    }
++    fun acknowledge(ticket: Ticket): Boolean {
++        if (accepted !== ticket || delivered === ticket) return false
++        delivered = ticket
++        return true
+     }
+ }
+ 
+--- /dev/null
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/GoalUnitDirectionReturnJourneyTest.kt
+@@ -0,0 +1,98 @@
++package com.programmesport.adaptive
++
++import androidx.compose.material3.MaterialTheme
++import androidx.compose.runtime.CompositionLocalProvider
++import androidx.compose.ui.semantics.SemanticsProperties
++import androidx.compose.ui.test.*
++import androidx.compose.ui.test.junit4.StateRestorationTester
++import androidx.compose.ui.test.junit4.createComposeRule
++import com.programmesport.*
++import java.time.ZoneOffset
++import org.junit.Assert.*
++import org.junit.Rule
++import org.junit.Test
++import org.junit.runner.RunWith
++import org.robolectric.RobolectricTestRunner
++import org.robolectric.annotation.Config
++import org.robolectric.annotation.GraphicsMode
++
++@RunWith(RobolectricTestRunner::class)
++@Config(sdk = [34], qualifiers = "fr-rFR-w360dp-h800dp", fontScale = 1.3f, application = TestSportApplication::class)
++@GraphicsMode(GraphicsMode.Mode.LEGACY)
++class GoalUnitDirectionReturnJourneyTest {
++    @get:Rule val compose = createComposeRule()
++    private val parent = GoalProgram("parent", "Programme source", defaultPriority = 1.5,
++        defaultDeadline = 1_900_000_042_123L, created = 10, modified = 20)
++    private val source = Goal("goal", "Mon allure déclarée", null, "custom", 300.123456789, "s/km", 0.5,
++        1_901_000_000_123L, GoalStatus.ACTIVE, 10, 20, baseline = 320.987654321,
++        baselineAt = 1_700_000_000_123L, lowerIsBetter = true, programId = parent.id, inheritProgramPriority = true)
++    private fun field(label: String, value: String) = compose.onNodeWithText(label).performScrollTo().performTextReplacement(value)
++    private fun chooseDirection(label: String) {
++        compose.onNodeWithTag("choice-Sens de l’objectif").performScrollTo().performClick()
++        compose.onNodeWithText(label).performClick()
++    }
++    private fun save() = compose.onNodeWithText("Enregistrer l’objectif").performScrollTo().performClick()
++    private fun emptyField(label: String) = assertEquals("", compose.onNodeWithText(label).performScrollTo()
++        .fetchSemanticsNode().config[SemanticsProperties.EditableText].text)
++
++    @Test fun switchingPaceUnitsToSpeedRequiresAnExplicitNewDirectionInsteadOfKeepingDecrease() {
++        val restoration = StateRestorationTester(compose)
++        var saved: Goal? = null
++        restoration.setContent { MaterialTheme { CompositionLocalProvider(LocalGoalEditorPrograms provides listOf(parent),
++            LocalGoalFormZone provides ZoneOffset.UTC) { GoalForm(source, ContentPack.load(), {}) { saved = it } } } }
++        field("Unité", "km/h")
++        emptyField("Cible chiffrée · facultatif")
++        emptyField("Référence initiale · facultatif")
++        emptyField("Date de la référence")
++        field("Cible chiffrée · facultatif", "12")
++        save()
++        assertNull(saved)
++        compose.onNodeWithTag("goal-form-error").assertExists()
++        restoration.emulateSavedInstanceStateRestore()
++        compose.onNodeWithText("Unité").performScrollTo().assertTextContains("km/h")
++        compose.onNodeWithText("Cible chiffrée · facultatif").performScrollTo().assertTextContains("12")
++        compose.onNodeWithTag("choice-Sens de l’objectif").performScrollTo().assertTextContains("Choisir le sens de progression")
++        chooseDirection("Augmenter la valeur")
++        save()
++        val value = requireNotNull(saved)
++        assertEquals(source.copy(unit = "km/h", target = 12.0, baseline = null, baselineAt = null,
++            lowerIsBetter = false, modified = value.modified), value)
++        assertEquals(0.5, value.priority, 0.0) // Effective 1.5 is not copied into RAW.
++        assertTrue(value.inheritProgramPriority)
++        assertEquals(source.deadline, value.deadline)
++        assertFalse(value.inheritProgramDeadline)
++    }
++    @Test fun returningToTheOriginalUnitAfterRotationRestoresItsOwnNumbersDirectionAndExactReferenceDate() {
++        val restoration = StateRestorationTester(compose)
++        var saved: Goal? = null
++        restoration.setContent { MaterialTheme { CompositionLocalProvider(LocalGoalEditorPrograms provides listOf(parent),
++            LocalGoalFormZone provides ZoneOffset.UTC) { GoalForm(source, ContentPack.load(), {}) { saved = it } } } }
++        field("Unité", "km/h")
++        field("Cible chiffrée · facultatif", "12")
++        chooseDirection("Augmenter la valeur")
++        restoration.emulateSavedInstanceStateRestore()
++        field("Unité", "s/km")
++        compose.onNodeWithText("Cible chiffrée · facultatif").performScrollTo().assertTextContains("300,123456789")
++        compose.onNodeWithText("Référence initiale · facultatif").performScrollTo().assertTextContains("320,987654321")
++        compose.onNodeWithTag("choice-Sens de l’objectif").performScrollTo().assertTextContains("Diminuer la valeur")
++        field("Nom", "Mon cap renommé")
++        save()
++        val value = requireNotNull(saved)
++        assertEquals(source.copy(name = "Mon cap renommé", modified = value.modified), value)
++        assertEquals(1_700_000_000_123L, value.baselineAt)
++    }
++    @Test fun correctingAnInvalidOwnDeadlineAfterValidationFailureDoesNotConsumeTheSaveGesture() {
++        var saved: Goal? = null
++        compose.setContent { MaterialTheme { CompositionLocalProvider(LocalGoalEditorPrograms provides listOf(parent),
++            LocalGoalFormZone provides ZoneOffset.UTC) { GoalForm(source, ContentPack.load(), {}) { saved = it } } } }
++        field("Échéance facultative", "date invalide")
++        save()
++        assertNull(saved)
++        compose.onNodeWithTag("goal-form-error").assertExists()
++        field("Échéance facultative", "15/07/2030")
++        save()
++        val value = requireNotNull(saved)
++        val expectedAt = java.time.LocalDate.of(2030, 7, 15).atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
++        assertEquals(source.copy(deadline = expectedAt, modified = value.modified), value)
++    }
++}
+--- /dev/null
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/GoalEditorGestureSourceJourneyTest.kt
+@@ -0,0 +1,173 @@
++package com.programmesport.adaptive
++
++import androidx.compose.material3.*
++import androidx.compose.runtime.*
++import androidx.compose.runtime.saveable.rememberSaveable
++import androidx.compose.ui.semantics.SemanticsActions
++import androidx.compose.ui.test.*
++import androidx.compose.ui.test.junit4.StateRestorationTester
++import androidx.compose.ui.test.junit4.createComposeRule
++import androidx.lifecycle.*
++import androidx.lifecycle.compose.LocalLifecycleOwner
++import androidx.test.core.app.ApplicationProvider
++import com.programmesport.*
++import java.time.ZoneOffset
++import kotlinx.coroutines.sync.Mutex
++import org.junit.Assert.*
++import org.junit.After
++import org.junit.Rule
++import org.junit.Test
++import org.junit.runner.RunWith
++import org.robolectric.RobolectricTestRunner
++import org.robolectric.annotation.Config
++import org.robolectric.annotation.GraphicsMode
++import org.robolectric.annotation.SQLiteMode
++import org.robolectric.util.ReflectionHelpers
++
++@RunWith(RobolectricTestRunner::class)
++@Config(sdk = [34], qualifiers = "fr-rFR-w411dp-h891dp", application = TestSportApplication::class)
++@GraphicsMode(GraphicsMode.Mode.LEGACY)
++@SQLiteMode(SQLiteMode.Mode.NATIVE)
++class GoalEditorGestureSourceJourneyTest {
++    @get:Rule val compose = createComposeRule()
++    private val models = ViewModelStore()
++    private val restoration = StateRestorationTester(compose)
++    private val parent = GoalProgram("parent", "Programme exact", defaultPriority = 1.5,
++        defaultDeadline = 1_900_000_042_123L, created = 10, modified = 20, goalOrder = listOf("goal"))
++    private val source = Goal("goal", "Allure déclarée", null, "custom", 300.0, "s/km", 0.5,
++        1_901_000_000_123L, GoalStatus.ACTIVE, 10, 20, baseline = 320.0, baselineAt = 1_700_000_000_123L,
++        lowerIsBetter = true, programId = parent.id, inheritProgramPriority = true, inheritProgramDeadline = true)
++    private class Owner : LifecycleOwner {
++        val registry = LifecycleRegistry.createUnsafe(this).also { it.currentState = Lifecycle.State.RESUMED }
++        override val lifecycle: Lifecycle get() = registry
++    }
++    @After fun dispose() { compose.runOnIdle { models.clear() } }
++    private fun model(): AppModel {
++        val vm = AppModel(ApplicationProvider.getApplicationContext<TestSportApplication>())
++        models.put("goal", vm)
++        compose.repositoryFixture { vm.repo.saveGoalProgram(parent, listOf(source), mapOf(source.id to null)) }
++        compose.awaitOrDump("canonical source loaded", 20_000) { vm.state.value.loaded && vm.state.value.goals.singleOrNull() == source }
++        return vm
++    }
++    private fun render(vm: AppModel, owner: Owner = Owner(), closed: () -> Unit = {}) {
++        restoration.setContent {
++            val state by vm.state.collectAsState()
++            var open by rememberSaveable { mutableStateOf(true) }
++            CompositionLocalProvider(LocalLifecycleOwner provides owner, LocalGoalFormZone provides ZoneOffset.UTC) {
++                MaterialTheme {
++                    if (open) GoalFormWithReceipt(source, state.goals.singleOrNull { it.id == source.id }, state.goalPrograms,
++                        vm.pack, { open = false; closed() }, save = { expected, expectedParent, value, failed, done ->
++                            vm.saveGoal(expected, value, expectedProgram = expectedParent, onError = failed, onSaved = done)
++                        })
++                    else Text("CURRENT-GOAL-EDITOR-CLOSED")
++                }
++            }
++        }
++    }
++    private fun field(label: String, value: String) = compose.onNodeWithText(label).performScrollTo().performTextReplacement(value)
++    private fun saveAction() = requireNotNull(compose.onNodeWithText("Enregistrer l’objectif").performScrollTo()
++        .fetchSemanticsNode().config[SemanticsActions.OnClick].action)
++
++    @Test fun aCapturedSaveCannotReviveAfterPauseAndTheFreshSavePreservesRawInheritedMetadata() {
++        val vm = model(); val owner = Owner(); render(vm, owner)
++        field("Nom", "Nom en cours")
++        val old = saveAction()
++        val before = compose.repositoryFixture { vm.repo.current() }
++        compose.runOnIdle { owner.registry.currentState = Lifecycle.State.STARTED }
++        compose.waitForIdle()
++        compose.runOnIdle { owner.registry.currentState = Lifecycle.State.RESUMED }
++        compose.waitForIdle()
++        compose.runOnIdle { old() }
++        assertEquals(before, compose.repositoryFixture { vm.repo.current() })
++        compose.onNodeWithText("Nom").performScrollTo().assertTextContains("Nom en cours")
++        val fresh = saveAction()
++        compose.runOnIdle { fresh() }
++        compose.awaitOrDump("fresh exact save committed", 20_000) { vm.state.value.goals.single().name == "Nom en cours" }
++        val value = vm.state.value.goals.single()
++        assertEquals(source.copy(name = "Nom en cours", modified = value.modified), value)
++        assertEquals(listOf(parent), vm.state.value.goalPrograms)
++        assertTrue(vm.state.value.activities.isEmpty()); assertTrue(vm.state.value.tests.isEmpty())
++    }
++    @Test fun anInFlightReceiptSurvivesPrivateRestorationAndClosesOnlyTheCurrentResumedEditorOnce() {
++        val vm = model(); val lifecycle = Owner(); var closes = 0; render(vm, lifecycle) { closes++ }
++        field("Nom", "Nom confirmé")
++        val mutex = ReflectionHelpers.getField<Mutex>(vm.repo, "mutex"); val owner = Any(); var held = false
++        try {
++            compose.repositoryFixture { mutex.lock(owner); held = true }
++            val old = saveAction()
++            compose.runOnIdle { old(); old() }
++            compose.awaitOrDump("goal write actually queued") { vm.busy.value }
++            restoration.emulateSavedInstanceStateRestore()
++            compose.runOnIdle { lifecycle.registry.currentState = Lifecycle.State.STARTED }
++            mutex.unlock(owner); held = false
++            compose.awaitOrDump("commit acknowledged while paused", 20_000) { !vm.busy.value && vm.state.value.goals.single().name == "Nom confirmé" }
++            assertEquals(0, closes)
++            compose.onNodeWithText("CURRENT-GOAL-EDITOR-CLOSED").assertDoesNotExist()
++            compose.runOnIdle { lifecycle.registry.currentState = Lifecycle.State.RESUMED }
++            compose.awaitOrDump("current editor closed", 20_000) {
++                compose.onAllNodesWithText("CURRENT-GOAL-EDITOR-CLOSED").fetchSemanticsNodes().isNotEmpty()
++            }
++            assertEquals(1, closes)
++            compose.runOnIdle { old(); lifecycle.registry.currentState = Lifecycle.State.STARTED }
++            compose.runOnIdle { lifecycle.registry.currentState = Lifecycle.State.RESUMED }
++            compose.waitForIdle()
++            assertEquals(1, closes)
++            assertEquals(2, compose.repositoryFixture { vm.repo.backup().entries.count { it.kind == "goal" } })
++            assertEquals(1, compose.repositoryFixture { vm.repo.backup().entries.count { it.kind == "goal_program" } })
++        } finally { if (held) mutex.unlock(owner) }
++    }
++    @Test fun anOldReloadDoesNotAcceptASecondUnseenParentAndKeepingTheDraftCannotSaveOverEitherVersion() {
++        val vm = model(); render(vm)
++        field("Nom", "Brouillon conservé")
++        val updated = parent.copy(title = "Premier changement", defaultPriority = 1.0, modified = 30)
++        compose.repositoryFixture { vm.repo.editGoalProgram(parent, updated, listOf(source), emptyList()) }
++        compose.awaitOrDump("first parent conflict") { compose.onAllNodesWithTag("goal-reload-source").fetchSemanticsNodes().isNotEmpty() }
++        val oldReload = requireNotNull(compose.onNodeWithTag("goal-reload-source").fetchSemanticsNode().config[SemanticsActions.OnClick].action)
++        val newer = updated.copy(title = "Deuxième changement", defaultPriority = 0.5, defaultDeadline = null, modified = 40)
++        compose.repositoryFixture { vm.repo.editGoalProgram(updated, newer, listOf(source), emptyList()) }
++        compose.awaitOrDump("second exact parent loaded") { vm.state.value.goalPrograms.single() == newer }
++        compose.waitForIdle()
++        val before = compose.repositoryFixture { vm.repo.current() }
++        compose.runOnIdle { oldReload() }
++        compose.onNodeWithTag("goal-source-changed").assertExists()
++        compose.onNodeWithTag("goal-keep-draft").performClick()
++        compose.onNodeWithText("Nom").performScrollTo().assertTextContains("Brouillon conservé")
++        val save = saveAction(); compose.runOnIdle { save() }
++        compose.onNodeWithTag("goal-source-changed").assertExists()
++        assertEquals(before, compose.repositoryFixture { vm.repo.current() })
++        compose.onNodeWithTag("goal-reload-source").performClick()
++        compose.onNodeWithText("Nom").performScrollTo().assertTextContains(source.name)
++        compose.onNodeWithTag("goal-deadline-provenance").performScrollTo().assertTextContains("aucune")
++        compose.onNodeWithTag("goal-clear-deadline").performScrollTo().performClick()
++        field("Nom", "Choix propre après relecture")
++        val fresh = saveAction(); compose.runOnIdle { fresh() }
++        compose.awaitOrDump("current parent guarded save", 20_000) { vm.state.value.goals.single().name == "Choix propre après relecture" }
++        val value = vm.state.value.goals.single()
++        assertEquals(source.copy(name = value.name, deadline = null, inheritProgramDeadline = false, modified = value.modified), value)
++        assertEquals(listOf(newer), vm.state.value.goalPrograms)
++    }
++    @Test fun aPreReloadSaveCannotReinjectTheOldGoalTypeIntoTheReloadedSourceWithTheSameId() {
++        val vm = model(); render(vm)
++        field("Nom", "Ancienne saisie")
++        val old = saveAction()
++        val updated = source.copy(name = "Fréquence source actuelle", metric = "rhr", unit = "bpm", target = 55.0,
++            baseline = 60.0, modified = 30)
++        compose.repositoryFixture { vm.repo.saveGoal(source, updated, expectedProgram = parent) }
++        compose.awaitOrDump("updated source conflict") { compose.onAllNodesWithTag("goal-reload-source").fetchSemanticsNodes().isNotEmpty() }
++        compose.onNodeWithTag("goal-reload-source").performClick()
++        compose.onNodeWithText("Unité").performScrollTo().assertTextContains("bpm")
++        compose.onNodeWithText("Cible chiffrée · facultatif").performScrollTo().assertTextContains("55")
++        val afterReload = compose.repositoryFixture { vm.repo.current() }
++        compose.runOnIdle { old() }
++        assertEquals(afterReload, compose.repositoryFixture { vm.repo.current() })
++        assertEquals(updated, vm.state.value.goals.single())
++        field("Nom", "Nom sur nouvelle mesure")
++        val fresh = saveAction(); compose.runOnIdle { fresh() }
++        compose.awaitOrDump("fresh current-type save", 20_000) { vm.state.value.goals.single().name == "Nom sur nouvelle mesure" }
++        val value = vm.state.value.goals.single()
++        assertEquals(updated.copy(name = value.name, modified = value.modified), value)
++        assertEquals("bpm", value.unit)
++        assertEquals(60.0, value.baseline!!, 0.0)
++        assertEquals(listOf(parent), vm.state.value.goalPrograms)
++    }
++}

@@ -1,0 +1,8 @@
+{
+  "kind": "TEXT_DIFF_ONLY_NO_RUNTIME_TEST",
+  "core_before_point_layout_byte_identical": true,
+  "core_after_point_layout_byte_identical": true,
+  "renderer_unchanged_sha256": "e5dde600afe595c12aa7d425ed1b83d17af8d9f290c5a6da59a0c6dc11f5321c",
+  "authored_regressions": 7,
+  "executed_app_sdk_tests": 0
+}

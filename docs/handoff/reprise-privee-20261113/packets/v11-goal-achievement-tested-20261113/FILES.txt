@@ -1,0 +1,5 @@
+engine-core/src/main/kotlin/com/programmesport/GoalProgress.kt
+engine-core/src/main/kotlin/com/programmesport/GoalAchievementReview.kt
+engine-core/src/main/kotlin/com/programmesport/AdaptiveRoadmapEngine.kt
+engine-core/src/test/kotlin/com/programmesport/GoalProgressRevisionContinuityTest.kt
+engine-core/src/test/kotlin/com/programmesport/GoalAchievementJourneyTest.kt

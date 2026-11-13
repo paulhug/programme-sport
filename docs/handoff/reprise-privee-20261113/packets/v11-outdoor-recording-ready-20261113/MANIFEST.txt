@@ -1,0 +1,9 @@
+app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingPanel.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingRuntime.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingCommandTarget.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorOutingCommands.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/OutingCommandBar2027.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingAccess2027.kt
+app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorRecordingCommandTargetTest.kt
+app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorRecordingAccessJourneyTest.kt
+app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorTargetedServiceCommandTest.kt

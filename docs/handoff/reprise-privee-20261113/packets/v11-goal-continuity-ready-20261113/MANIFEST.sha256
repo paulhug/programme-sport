@@ -1,0 +1,6 @@
+8d9664155bf373baeb446e592edf23a1fa569cfe7cc7f2e8e061b468d4b0f157  app-ui/src/main/kotlin/com/programmesport/adaptive/Forms.kt
+435c3f4d9bef1b03e3d777f4fdedf59f0083b651d02d8c836b330a7d592300ad  app-ui/src/main/kotlin/com/programmesport/adaptive/ExerciseGoalForm.kt
+1ca629b9c23855f72954f6a207760f603312f9a6125de53fe899b86168ac5b3e  app-ui/src/main/kotlin/com/programmesport/adaptive/GoalEditorContinuity.kt
+d8336e8a96d88382f3dd18c6848549ee17493685b4e351815d3cb8c29929fce9  app-ui/src/test/kotlin/com/programmesport/adaptive/GoalEditorContinuityJourneyTest.kt
+f7b74abda214e494740e670214ab237c05d79734afdd1e03318be0ebc8cfab14  app-ui/src/test/kotlin/com/programmesport/adaptive/GoalEditorCompareAndSaveRepositoryTest.kt
+878c58692dc7b4ea27767d1a33fd5d69662a8b0f44d183f8a7ed0df93a90c41b  integration/v11-goal-continuity-mainactivity.patch

@@ -1,0 +1,30 @@
+{
+  "cause": "Programme-only free outing has no route. RecordingPanel invokes guidanceHost only when active and route!=null matching routeId. Only itinerary controls attached an AndroidGuidanceOutput view. Visible programme cues were consequently sent to the pocket-vibrator path or lost when pocket vibration was off, despite visible haptics allowed.",
+  "fix": "Shared resumed-lifecycle visible-output host now installed by actual programme UI and both route-controls callers. AndroidGuidanceOutput keeps weak per-owner hosts, falling back to still-visible programme host when route controls disappear; old disposal removes only its owner. Background removes view lease; return never emits/replays a cue. Existing voice, DND, silence, haptic preferences and priority gates unchanged.",
+  "files": [
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/AndroidGuidanceOutput.kt",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorProgramPace2027.kt",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorGuidancePanel.kt",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorGuidanceLive2027.kt",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorGuidanceOutputHost.kt",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorProgrammeOutputJourneyTest.kt",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorProgrammeOutputLeaseTest.kt"
+  ],
+  "tests": {
+    "authored": 3,
+    "executed": false,
+    "reason": "No Android/Gradle or new local JVM while Root/agent4 qualification runs. SDK tests CI-only.",
+    "cases": [
+      "Real programme UI for exact source session with no route -> real recording/GPS acceptance -> Android output. View pulses with pocket OFF and voice OFF; pause/resume no retroactive time, background routes to allowed pocket only, return no replay, rejected accuracy breaks interval, STOP closes old callback without Session actual credit.",
+      "Actual Android output with overlapping route/programme hosts: removed route restores programme, old disposal cannot remove newer host, final removal selects pocket.",
+      "Actual Android TTS shadow: late onInit after pause speaks no old instruction; source modification holds review; only explicit approved revision speaks one new numeric target/instruction; old confirmation cannot repeat."
+    ]
+  },
+  "preserved": [
+    "qualitative4 source instruction/cue changes",
+    "all programme counters/source IDs and source-revision rules",
+    "Service/RecordingRuntime/AppModel/Main unchanged",
+    "GPX/lateframing/visible-native-marker/camera/style/STOP-P4 gels unchanged"
+  ],
+  "deviceEvidence": false
+}

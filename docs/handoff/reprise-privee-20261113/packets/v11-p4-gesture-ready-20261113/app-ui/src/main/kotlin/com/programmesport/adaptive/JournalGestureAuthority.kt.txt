@@ -1,0 +1,44 @@
+package com.programmesport.adaptive
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.programmesport.ActionDraft
+import com.programmesport.JournalUndo
+
+/** RAM authorization for a rendered gesture, never a transaction permit or saved unlock state. */
+internal class JournalGestureAuthority(private val generation:()->Long,private val allowed:()->Boolean) {
+    data class Lease internal constructor(internal val authority:JournalGestureAuthority,internal val generation:Long) {
+        override fun toString()="JournalGestureLease(REDACTED)"
+    }
+    @Volatile private var closed=false
+    fun capture():Lease? {
+        val expected=generation()
+        if(closed || !allowed())return null
+        return Lease(this,expected).takeIf {!closed && allowed() && generation()==expected}
+    }
+    fun accepts(lease:Lease?):Boolean = lease!=null && lease.authority===this && !closed &&
+        allowed() && generation()==lease.generation
+    fun close() {closed=true}
+}
+
+internal val LocalJournalGestureAuthority=staticCompositionLocalOf<JournalGestureAuthority?> {null}
+
+/** Lifecycle observation renews gestures even when hiding an unlocked app leaves LockState equal. */
+@Composable internal fun journalGestureLease():JournalGestureAuthority.Lease? {
+    val state by LocalLifecycleOwner.current.lifecycle.currentStateFlow.collectAsState()
+    return if(state.isAtLeast(Lifecycle.State.RESUMED))LocalJournalGestureAuthority.current?.capture() else null
+}
+
+internal data class JournalActionGestures(val confirm:()->Unit,val dismiss:()->Unit,val undo:()->Unit)
+
+/** Values are copied at render time; a queued action never resolves a newer draft or receipt. */
+internal fun journalActionGestures(vm:AppModel,draft:ActionDraft?,receipt:JournalUndo?,lease:JournalGestureAuthority.Lease?) =
+    JournalActionGestures(
+        confirm={draft?.let {vm.confirmCapabilityAction(it,lease)}},
+        dismiss={vm.dismissActionDraftFromGesture(draft,receipt,lease)},
+        undo={receipt?.let {vm.undoJournalChange(it,lease)}},
+    )

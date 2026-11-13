@@ -1,0 +1,13 @@
+{
+  "files": [
+    "app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativeOutdoorVolumesDeviceTest.kt",
+    "app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativeOutdoorVolumesEvidence.kt"
+  ],
+  "instrumentedTestsAuthored": 1,
+  "executed": false,
+  "compiled": false,
+  "androidOrAvdLaunched": false,
+  "productionChanged": false,
+  "apiInspection": "Read-only existing MapLibre13.6.1 AAR signatures checked for VectorSource.querySourceFeatures, FillExtrusionLayer.getSourceId/getSourceLayer, Style.getLayers and triggerRepaint; not execution.",
+  "evidence": "No GPU/images/device proof exists yet. Future authorized collector must satisfy bench-contract.json."
+}

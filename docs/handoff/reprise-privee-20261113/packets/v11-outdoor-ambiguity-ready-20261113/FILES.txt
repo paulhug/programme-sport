@@ -1,0 +1,3 @@
+outdoor-follow/src/main/kotlin/com/programmesport/nav/LiveGuidance.kt
+outdoor-follow/src/main/kotlin/com/programmesport/nav/GuidancePassages.kt
+outdoor-follow/src/test/kotlin/com/programmesport/nav/LiveGuidanceAmbiguityTest.kt

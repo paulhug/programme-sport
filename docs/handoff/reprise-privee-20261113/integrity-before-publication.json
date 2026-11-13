@@ -1,0 +1,12 @@
+{
+  "packets": 293,
+  "packet_entries_sha256_verified": 5113,
+  "base_blobs_verified": 1394,
+  "working_files_bytes_verified_in_original_and_backup": 18821,
+  "h4_selected_sources_verified": 194,
+  "h4_causal_fixes_verified": 2,
+  "original_worktree_status_and_head_unchanged": true,
+  "staged_original_files_raw_blob_match": 18821,
+  "staged_stored_packet_files_raw_blob_match": 3220,
+  "restore_packet_smoke": "PASS: actual GPX packet restored into new directory and hashes checked"
+}

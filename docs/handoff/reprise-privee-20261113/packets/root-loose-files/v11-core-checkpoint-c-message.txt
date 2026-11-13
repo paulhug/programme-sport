@@ -1,0 +1,9 @@
+feat(v1.1): relier adaptation sportive, progression et actions relues
+
+Le moteur prépare l’allègement, le remplacement de durée et le déplacement des séances prévues avec leurs contraintes et révisions. Les changements de cible réutilisent les conventions d’exercice, les épreuves et les gardes corporelles existantes.
+
+Les repères distinguent mesuré/déclaré, conventions et travail réellement validé ; les prévisions refusent les séries trop rares ou périmées. Les prescriptions génériques conservent les capacités déclarées sans confondre les variantes d’exercice. Repos et dates suivent les jours civils.
+
+Les outils Assistant filtrent les calculs Santé sans accord et la réconciliation des vues d’épisodes préserve les sources. HealthEpisodes.VERSION est une version de projection relisible : aucun schéma, journal, sauvegarde, chiffrement, permission ou mécanisme de signature modifié.
+
+Validation : sources isolées C compilées avec le harnais JVM pur ; 119 tests engine-core ciblés réussis. Tests domain-model ajoutés mais non exécutés par ce harnais. Android, CI officielle et appareils restent à qualifier dans le lot groupé.

@@ -1,0 +1,37 @@
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt
+@@ -410,7 +410,7 @@
+     /** Gemma s'il est installé, sinon Gemini Nano ; null sans modèle du téléphone. */
+     private fun phoneBackend(): LocalChatBackend? {
+         if (!state.value.settings.localAssistantEnabled) return null
+-        val gemma = if (runCatching { localAssistant.installed() }.getOrDefault(false)) localAssistant else null
++        val gemma = if (runCatching { localAssistant.installed() }.getOrDefault(false)) localAssistant.backendForGeneration() else null
+         val nano = if (nanoAssistant.availability.value == NanoAssistant.Availability.AVAILABLE) nanoAssistant else null
+         return gemma?.let { LocalChain(it, nano) } ?: nano
+     }
+@@ -508,6 +508,7 @@
+         assistantPendingContext.value = selectedContext
+         assistantPending.value = prompt
+         val generation = assistantGeneration
++        val localModelGeneration = localAssistant.requestGeneration()
+         val lease = repo.beginAssistantCommit(conversation)
+         assistantLease = lease
+         val resumeNote = assistantResumeNote
+@@ -519,7 +520,7 @@
+                 val forced = cloudPreferences.forced
+                 // V1.1 lot 2 : Gemma installé et vérifié répond d'abord, Gemini Nano ensuite. Statut seulement : aucune
+                 // préparation, génération ni téléchargement n'est lancé ici.
+-                val gemma = if (state.settings.localAssistantEnabled && runCatching { localAssistant.installed() }.getOrDefault(false)) localAssistant else null
++                val gemma = if (state.settings.localAssistantEnabled && runCatching { localAssistant.installed() }.getOrDefault(false)) localAssistant.backendForGeneration(localModelGeneration) else null
+                 if (state.settings.localAssistantEnabled && (nanoAssistant.availability.value == NanoAssistant.Availability.UNKNOWN || forced == "PHONE" || forced == "AUTO" || !cloudUsable())) nanoAssistant.refresh()
+                 val nano = if (state.settings.localAssistantEnabled && nanoAssistant.availability.value == NanoAssistant.Availability.AVAILABLE) nanoAssistant else null
+                 val phone: LocalChatBackend? = gemma?.let { LocalChain(it, nano) } ?: nano
+@@ -717,7 +718,7 @@
+     /** Gemma s'il est installé, sinon Gemini Nano ; jamais l'IA en ligne pour cette lecture d'arrière-plan. */
+     private suspend fun readAmbitionWithPhoneModel(text: String): String? {
+         if (!state.value.settings.localAssistantEnabled) return null
+-        val gemma = if (runCatching { localAssistant.installed() }.getOrDefault(false)) localAssistant else null
++        val gemma = if (runCatching { localAssistant.installed() }.getOrDefault(false)) localAssistant.backendForGeneration() else null
+         val nano = if (nanoAssistant.availability.value == NanoAssistant.Availability.AVAILABLE) nanoAssistant else null
+         val backend: LocalChatBackend = gemma?.let { LocalChain(it, nano) } ?: nano ?: return null
+         val conversation = ChatConversation("ambition-sheet-${text.hashCode()}", com.programmesport.programme.ProgramSheetAi.SYSTEM,

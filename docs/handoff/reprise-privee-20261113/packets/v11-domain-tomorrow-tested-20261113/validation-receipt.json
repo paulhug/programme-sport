@@ -1,0 +1,57 @@
+{
+  "status": "PASS",
+  "compiledMainModules": [
+    "engine-core"
+  ],
+  "compiledTestModules": [
+    "domain-model",
+    "engine-core"
+  ],
+  "executedTestModules": [
+    "domain-model",
+    "engine-core"
+  ],
+  "reusedMainModules": [
+    "domain-model",
+    "content",
+    "engine-core"
+  ],
+  "reusedDomainMainSourceFilesVerified": 61,
+  "reusedMainCompiledOutput": "/tmp/v11-moteur-validation-20261113-04/tools/local-jvm-harness/out",
+  "curated626Override": "/tmp/v11-moteur-validation-20261113-05/out/main",
+  "java": "/workspace/sport-toolchain/java21/bin/java",
+  "domainModel": {
+    "classes": [
+      "com.programmesport.healtharchive.HealthEpisodeViewsTest",
+      "com.programmesport.healtharchive.EventReconstructionTest"
+    ],
+    "tests": 21,
+    "failures": 0,
+    "seconds": 0.293,
+    "classpath": "domain-model main + stdlib/serialization/annotations/JUnit/hamcrest only; no engine-core/content"
+  },
+  "engineCore": {
+    "classes": [
+      "com.programmesport.JournalTomorrowCanonicalTest",
+      "com.programmesport.SelfModelETest",
+      "com.programmesport.SelfModelERestrictionsTest",
+      "com.programmesport.PlannedActivityReservationsTest",
+      "com.programmesport.SportPlannerTest",
+      "com.programmesport.SportPlannerRestDecisionTest"
+    ],
+    "tests": 36,
+    "failures": 0,
+    "seconds": 1.346
+  },
+  "totalTestsThisRun": 57,
+  "sourceManifestSha256": "1be69da3e583776ad1e63a985088003f0da70837dc82267d6bb8e9ac7d48245e",
+  "existingTestsModified": false,
+  "existingSourcesCorrected": false,
+  "newTestSource": "engine-core/src/test/kotlin/com/programmesport/JournalTomorrowCanonicalTest.kt",
+  "journalNoveltiesPatchOwner": "Root; copied after application and qualified unchanged",
+  "excludedWorkInProgress": [
+    "privacy additional work of agent6",
+    "LiveBudget helpers and UI",
+    "Android/Gradle/Git"
+  ]
+}

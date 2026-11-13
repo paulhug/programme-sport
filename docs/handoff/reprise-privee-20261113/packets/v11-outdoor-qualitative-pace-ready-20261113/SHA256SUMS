@@ -1,0 +1,4 @@
+8ac1a40e5bee2855eb91269bdfaa9d8dfbfdd5110cfd490294b9fdce3ff83f9f  app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorProgramPaceController.kt
+6268811122e4009dea9e58d81f23c0f27e6815cad6014493f2f650ee5af24915  app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorProgramPace2027.kt
+6f33c32aaac451592bdf4321931a30bd75e4458e8c5397d88a30ef6468004cd5  app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorQualitativePrescriptionTest.kt
+ef580dbebec602c4ea5f5fec60b984d86d3a81be9ffdfc245fe6233526c7251b  app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorQualitativePreviewJourneyTest.kt

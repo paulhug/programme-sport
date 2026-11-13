@@ -1,0 +1,10 @@
+{
+  "app-ui/src/main/kotlin/com/programmesport/adaptive/TrainingCommandScope.kt": "5b843d0a408b0efa9ad7a53b511404f4a03432b97c0dcda9217a78b98fe99769",
+  "app-ui/src/main/kotlin/com/programmesport/adaptive/Training2027Host.kt": "051833ff2ed29bdf710ec0b721a7b8428430cb9fab79877e39c2b6770f4c93e8",
+  "app-ui/src/main/kotlin/com/programmesport/adaptive/Training2027.kt": "98df3f6796436580e0fb855602e3fe40662511f38c59b4ada738cf2211723536",
+  "app-ui/src/main/kotlin/com/programmesport/adaptive/TrainingPages2027.kt": "fda66d6c9d160a7fee0a5688767401533e8e0370e9b215a763b8046cadc70f52",
+  "app-ui/src/main/kotlin/com/programmesport/adaptive/LiveSessionEditor.kt": "ebeeb08fa0edfde4eed4c6dd563bd00e755a096a2b282309a73ab73d8fd50bfe",
+  "app-ui/src/main/kotlin/com/programmesport/adaptive/LiveAdaptationSheet.kt": "232f49a18b2ebe1e6e83ad6f2b3861c4e3b3371fbcb9795a732e6eebfc4328b9",
+  "app-ui/src/main/kotlin/com/programmesport/adaptive/LiveBudgetAdaptationSheet.kt": "a8be1b8948690a651275d2a9a84b6253d05894b3a958cb79a06df707ff1a753c",
+  "app-ui/src/test/kotlin/com/programmesport/adaptive/TrainingForegroundGestureJourneyTest.kt": "373f3ba3abb6ea1d55da22f368b412d0b5b9ffa1bfdf10ec06a76a64957885bb"
+}

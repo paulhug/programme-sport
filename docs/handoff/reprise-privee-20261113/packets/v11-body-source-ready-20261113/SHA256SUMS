@@ -1,0 +1,6 @@
+58c1772d0ef5c7edd149d27950b87720addbec1b061e439bc2051d718bf0d5bb  app-ui/src/main/kotlin/com/programmesport/adaptive/BodyFactsHost2027.kt
+089117cb33e1ff594c5e945571605137fc0931e4f5082f9ebee6c65860bdb81e  app-ui/src/main/kotlin/com/programmesport/adaptive/BodySourceScope.kt
+ad20f593d6ac8d5ccbb27f8658b157e6572abafa3d998c6dacc8b9219bf4cc09  app-ui/src/main/kotlin/com/programmesport/adaptive/DigitalBody2027.kt
+462236f7204183a235625f3c92eddd84b170c1899af32a10d587c029c60913f5  app-ui/src/test/kotlin/com/programmesport/adaptive/BodyFactsImmediateJourneyTest.kt
+672c6dd6c3e393f81816cb9f1bce87e41974a8ea969a31e8e13cc4d6b32dd436  app-ui/src/test/kotlin/com/programmesport/adaptive/BodySourceContinuityJourneyTest.kt
+1d15822560873d24d1b25f214fac1e5e188462152788fa570881d28d04a15156  v11-body-source-mainactivity-ready.patch

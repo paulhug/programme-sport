@@ -1,0 +1,6 @@
+*** Begin Patch
+*** Update File: /workspace/programme-sport/app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt
+@@
+-                    else state.live?.takeIf {it.id==programSessionId}?.let(OutdoorProgramSessions::plan)
++                    else OutdoorProgramSessions.find(state,programSessionId)
+*** End Patch

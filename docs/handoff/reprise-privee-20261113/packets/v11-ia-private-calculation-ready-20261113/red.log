@@ -1,0 +1,33 @@
+JUnit version 4.13.2
+.E
+Time: 0.558
+There was 1 failure:
+1) aPublicPlanningQuestionNeverSendsTheStoredPainRecurrenceCountOrItsWindowToABackend(com.programmesport.AssistantPrivateCalculationPublicationTest)
+java.lang.AssertionError: Private recurrence leaked into actual backend payload: Synthetic instructions
+Données santé locales : accès désactivé, aucune mesure ni douleur transmise.
+Date actuelle : 2026-11-13 (Europe/Paris). Les faits des échanges anciens décrivent leur date, pas nécessairement la situation actuelle.Qu’est-ce que j’ai prévu ?
+
+NOTES DU COACH :
+- Planning des 7 prochains jours — aucune séance planifiée dans le journal.
+- Réalisé — Fait depuis lundi : 0 séance.
+- Consigne — lecture seule du journal : réponds avec ces valeurs, en trois phrases au plus. Dis-le si une donnée manque. Rien n'est à enregistrer ni à modifier.
+- À remarquer si c'est utile à ta réponse — la douleur au genou a été signalée 3 fois en 3 jours.
+- Contexte personnel au 2026-11-13 (Europe/Paris) :
+PROFIL SPORTIF — le journal local de la personne, que tu connais déjà.
+État actuel
+ - aucune séance enregistrée à ce jour
+ - cumul 7 jours : 0 séance(s)
+
+Longueur — réponds en 3 phrases au plus, ou 3 éléments de liste au plus. Commence par la réponse. Ne propose ni enregistrement ni modification. expected:<0> but was:<1>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:120)
+	at com.programmesport.AssistantPrivateCalculationPublicationTest$aPublicPlanningQuestionNeverSendsTheStoredPainRecurrenceCountOrItsWindowToABackend$1.invokeSuspend(AssistantPrivateCalculationPublicationTest.kt:44)
+	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+	at kotlin.coroutines.ContinuationKt.startCoroutine(Continuation.kt:115)
+	at com.programmesport.AssistantPrivateCalculationPublicationTest.immediate(AssistantPrivateCalculationPublicationTest.kt:15)
+	at com.programmesport.AssistantPrivateCalculationPublicationTest.aPublicPlanningQuestionNeverSendsTheStoredPainRecurrenceCountOrItsWindowToABackend(AssistantPrivateCalculationPublicationTest.kt:40)
+
+FAILURES!!!
+Tests run: 1,  Failures: 1
+

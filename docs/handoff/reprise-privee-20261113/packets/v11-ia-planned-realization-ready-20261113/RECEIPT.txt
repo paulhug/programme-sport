@@ -1,0 +1,8 @@
+Six frozen sources/tests.
+Core: PlannedActivityRealization + its five tests compiled -Werror and executed JUnit: 5/5 PASS. Source hash matches isolated tested copy. Evidence /tmp/v11-ia-planned-realization-validation-20261113.
+Android: 4 repository tests (SDK34/36), 3 real Main journeys (SDK36), WRITTEN ONLY; no Gradle/Android-local/CI executed by agent.
+Requires Forms r2 snapshot /tmp/v11-planned-realization-form-r2-ready-20261113, not concurrent Forms WIP.
+Requires Root strict VM/repo saveActivity(expected,value) already provided; no Root patch for completion.
+Screen also contains exactly two RoutePlannerPrivateDraft.offerAssistantRequest(request,label,controller) hooks required by agent5 current RAM transfer API and its separate Root Main navigation patch.
+Metadata: CurrentGoalMetadata is inside agent4 AdaptiveRoadmap.buildForGoal; no redundant AssistantPlanner mutation.
+Realization clears all measured quantities, keeps RAW PLANNED as CAS source, retains original provenance/targets/planned/course, explicit save receipt opens exact canonical activity record after resumed and VM readback.

@@ -1,0 +1,3 @@
+app-ui/src/main/kotlin/com/programmesport/adaptive/Training2027Host.kt
+experience-2027/src/test/kotlin/com/programmesport/experience/training/KnownRestReturnTest.kt
+app-ui/src/test/kotlin/com/programmesport/adaptive/KnownRestReturnMainJourneyTest.kt

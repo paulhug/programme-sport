@@ -1,0 +1,6 @@
+engine-core/src/main/kotlin/com/programmesport/PlannedActivityRealization.kt
+engine-core/src/test/kotlin/com/programmesport/PlannedActivityRealizationTest.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantActivityCompletion.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantScreen.kt
+app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantPlannedRealizationRepositoryTest.kt
+app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantPlannedRealizationMainJourneyTest.kt

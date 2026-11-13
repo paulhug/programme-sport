@@ -1,0 +1,6 @@
+app-ui/src/main/kotlin/com/programmesport/adaptive/MapLibreRouteRenderer.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/NativeMapStyleSession.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/NativeMapForeground.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/NativeMapSourceDelivery.kt
+app-ui/src/test/kotlin/com/programmesport/adaptive/NativeMapStyleSessionTest.kt
+app-ui/src/test/kotlin/com/programmesport/adaptive/NativeMapResumeSourceJourneyTest.kt

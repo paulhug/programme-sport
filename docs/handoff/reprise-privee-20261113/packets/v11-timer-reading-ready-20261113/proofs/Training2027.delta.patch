@@ -1,0 +1,83 @@
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/Training2027.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/Training2027.kt
+@@ -315,7 +315,7 @@
+                             is Focus.Rest -> RestFocus(f, scene, timers, panelBusy, panelSend, openExercise, now) { selected = it }
+                             is Focus.Transition -> TransitionFocus(f, scene, panelBusy, panelSend, openExercise) { selected = it }
+                             is Focus.Paused -> {
+-                                PausedFocus(f, elapsedFr)
++                                PausedFocus(f, timers)
+                                 f.workBeforePause?.let { LiveStepGuidance2027(it.step.id, LiveGuidancePhase.PAUSED, busy, openExercise) }
+                             }
+                             is Focus.AllDone -> AllDoneFocus(f, scene, panelBusy, panelSend) { selected = it }
+@@ -1085,7 +1085,7 @@
+ 
+ /** Un anneau de temps : il se vide, il ne décide rien. */
+ @Composable
+-private fun TimeRing(remainingMs: Long?, totalSeconds: Int, label: String, tag: String, breathe: Boolean = false) {
++private fun TimeRing(remainingMs: Long?, totalSeconds: Int, label: String, tag: String, breathe: Boolean = false, descriptionFr: String? = null) {
+     // L'anneau porte la braise de l'univers : du corail au violet, le long du temps restant.
+     val hero = universe(Universe.TRAINING).hero
+     val track = MaterialTheme.colorScheme.outlineVariant.copy(alpha = .6f)
+@@ -1127,7 +1127,7 @@
+         else -> .8f
+     }
+     Box(Modifier.size(ring).semantics(mergeDescendants = true) {
+-        contentDescription = if (seconds == null) "$label : temps inconnu" else "$label : ${com.programmesport.HumanDuration.seconds(seconds.toLong(), com.programmesport.HumanDuration.Precision.SECONDS)} restantes"
++        contentDescription = descriptionFr ?: if (seconds == null) "$label : temps inconnu" else "$label : ${com.programmesport.HumanDuration.seconds(seconds.toLong(), com.programmesport.HumanDuration.Precision.SECONDS)} restantes"
+     }.testTag(tag), contentAlignment = Alignment.Center) {
+         Canvas(Modifier.fillMaxSize()) {
+             val stroke = 18.dp.toPx()
+@@ -1199,12 +1199,14 @@
+     val tick = rememberTick(now = now)
+     val target = f.draft.targetSeconds ?: return
+     val timer = f.workTimer
+-    val remaining = if (timer == null) target * 1000L else tick.let { timers.remainingMillis(timer) }
++    val reading = timer?.let { t -> tick.let { timers.remainingMillis(t) } }
++    val display = SessionTimerPresentation.work(timer, target, reading, f.step.perSide)
++    val remaining = display.remainingMillis
+     val active = (scene.focus as? Focus.Work)?.let { it.step.id == f.step.id && it.ordinal == f.ordinal && it.workTimer == f.workTimer } == true
+     TimerEndCue(f.workTimer, if (f.workTimer == null) null else remaining, rest = false,
+         owner = "${scene.sessionId}:work:${f.step.id}:${f.ordinal}", active = active, timers = timers)
+     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+-        TimeRing(remaining, f.workTimer?.seconds ?: target, if (f.step.perSide) "un côté" else "durée prévue", "training-work-timer")
++        TimeRing(remaining, f.workTimer?.seconds ?: target, display.labelFr, "training-work-timer", descriptionFr = display.descriptionFr)
+         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+             if (scene.actions.startTimer) FilledTonalButton({ send(TrainingCommand.Act(ActionKind.START_TIMER)) }, enabled = !busy,
+                 modifier = Modifier.testTag("training-timer-start")) { Text(if (f.workTimer == null) "Démarrer" else "Reprendre") }
+@@ -1213,11 +1215,8 @@
+             if (scene.actions.resetTimer) TextButton({ send(TrainingCommand.Act(ActionKind.RESET_TIMER)) }, enabled = !busy,
+                 modifier = Modifier.testTag("training-timer-reset")) { Text("Remettre au départ") }
+         }
+-        Text(when {
+-            remaining == null -> "Temps inconnu : l'origine du minuteur a changé. Remets-le au départ si besoin."
+-            remaining == 0L -> "Temps prévu écoulé. Indique ce que tu as fait, puis valide."
+-            else -> "Le minuteur ne remplit ni ne valide la série."
+-        }, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
++        Text(display.stateFr, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
++            modifier = Modifier.testTag("training-work-timer-state"))
+     }
+ }
+ 
+@@ -1299,11 +1298,19 @@
+ }
+ 
+ @Composable
+-private fun PausedFocus(f: Focus.Paused, elapsedFr: String?) {
++private fun PausedFocus(f: Focus.Paused, timers: TimerReader) {
++    val source = LocalTrainingSource.current
++    val timerState = when {
++        source?.stage == com.programmesport.Stage.PAUSED -> SessionTimerPresentation.paused(
++            listOfNotNull(source.timer, source.workTimer).map(timers::remainingMillis))
++        else -> f.workBeforePause?.let { work -> SessionTimerPresentation.paused(
++            listOfNotNull(work.workTimer).map(timers::remainingMillis)) }
++            ?: "La séance attend ton signal pour reprendre. Les temps restants ne sont pas disponibles dans cette vue."
++    }
+     Column(Modifier.fillMaxWidth().testTag("training-paused"), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+         Text("Séance en pause", style = MaterialTheme.typography.headlineSmall, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+-        Text("Pause ${f.wasFr}. Les minuteurs sont suspendus. Les séries déjà validées sont conservées ; aucune série en cours n’est validée par la pause.", style = MaterialTheme.typography.bodyMedium,
+-            color = MaterialTheme.colorScheme.onSurfaceVariant)
++        Text("Pause ${f.wasFr}. $timerState Les séries déjà validées sont conservées ; aucune série en cours n’est validée par la pause.", style = MaterialTheme.typography.bodyMedium,
++            color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("training-paused-timer-state"))
+     }
+ }
+ 

@@ -1,0 +1,6 @@
+5513367117d8e77a3e176d434e8b30a5ce4f5b3da7d46725ddbfaed0c79e96bc  app-ui/src/main/kotlin/com/programmesport/adaptive/HealthSportFacts.kt
+5be4d7e04deae82bb7ce87264501ced76949cf42115f1fec1e5ec7dc59d0204b  app-ui/src/main/kotlin/com/programmesport/adaptive/HealthSportFactsText.kt
+29b87e9115e8de9f598269b08e7e09681ccb17f4126b9f229cc86a13c96d8955  app-ui/src/main/kotlin/com/programmesport/adaptive/HealthFactsReading.kt
+1ae8ef771f8d22a71596dc32c683f424eae0da0479beae7fa5467f321d6c803e  app-ui/src/main/kotlin/com/programmesport/adaptive/HealthFactsTool.kt
+36432430923e06e05c3dae2ad65f13f8414b164ea4a6f045b186c1bc0247acfa  app-ui/src/test/kotlin/com/programmesport/adaptive/HealthSportFactsTest.kt
+c2360a54cab15265f5c84a67a0190bbe201b9659c7784899be8c459de409888a  app-ui/src/test/kotlin/com/programmesport/adaptive/HealthSportFactsPublicationTest.kt

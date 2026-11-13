@@ -1,0 +1,58 @@
+from pathlib import Path
+import subprocess,hashlib,json,shutil
+root=Path('/workspace/programme-sport');dest=Path('/tmp/v11-candidate-20261113-a');dest.mkdir(exist_ok=False)
+paths=set(subprocess.check_output(['git','diff','--name-only','HEAD'],cwd=root,text=True).splitlines())
+paths.update(subprocess.check_output(['git','ls-files','--others','--exclude-standard'],cwd=root,text=True).splitlines())
+core=('engine-core/src/','domain-model/src/','content/src/')
+exclude=('DigitalBody2027.kt','BodyFigureRaster.kt','BodyFigureGeometry.kt','DigitalBodyGeometryReadinessTest.kt','BodyFigureGeometryTest.kt')
+files={}
+def put(rel,data,origin):
+ if rel.startswith('/') or '..' in Path(rel).parts:raise ValueError(rel)
+ p=dest/rel;p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes(data);files[rel]={'sha256':hashlib.sha256(data).hexdigest(),'origin':origin}
+for rel in sorted(paths):
+ p=root/rel
+ if rel.startswith(core) or p.name in exclude or not p.is_file():continue
+ put(rel,p.read_bytes(),'working-root-and-delivered')
+# The complete tested JVM tree, before later work by its owners.
+snapshot=Path('/tmp/v11-moteur-validation-20261113-05')
+for module in ['domain-model','content','engine-core']:
+ for p in (snapshot/module/'src').rglob('*'):
+  if p.is_file():put(str(p.relative_to(snapshot)),p.read_bytes(),'626-tested')
+packets=[
+'v11-domain-tomorrow-tested-20261113','v11-body-goal-privacy-validation-20261113-03',
+'v11-ia-stable-20261113','v11-ia-outdoor-ready-20261113','v11-ia-health-ready-20261113',
+'v11-ia-live-budget-ready-20261113','v11-ia-proactive-review-ready-20261113',
+'v11-goal-civil-ready-20261113','v11-planning-ready-20261113','v11-first-references-ready-20261113',
+'v11-responsive-ready-20261113','v11-atelier-async-ready-20261113-r2',
+'v11-training-complete-ready-20261113','v11-live-budget-ready-20261113','v11-planned-session-ready-20261113',
+'v11-outdoor-current-ready-20261113','v11-outdoor-renderer-ready-20261113','v11-outdoor-resume-ready-20261113',
+'v11-health-adaptive-ready-20261113','v11-cloud-ownership-ready-20261113']
+for name in packets:
+ packet=Path('/tmp')/name
+ if not packet.is_dir():raise ValueError('Missing packet '+name)
+ for p in packet.rglob('*.kt'):
+  rel=str(p.relative_to(packet))
+  if rel.startswith(('app-ui/src/','connectors/src/','data-local/src/','experience-2027/src/','engine-core/src/','domain-model/src/','content/src/')):
+   put(rel,p.read_bytes(),name)
+# Preserve the Root facade connection added after the planning snapshot.
+p=dest/'app-ui/src/main/kotlin/com/programmesport/adaptive/SportPlanningBinding.kt';s=p.read_text()
+old='engagements = snapshot.engagements, horizonDays = 14, weeklyAvailability = budgets).planning\n            ?: SportPlanner.plan(pack, input, snapshot.engagements, now, 14, budgets))'
+new='engagements = snapshot.engagements, horizonDays = 14, weeklyAvailability = budgets,\n            plannedActivities = snapshot.plannedActivities).planning\n            ?: SportPlanner.plan(pack, input, snapshot.engagements, now, 14, budgets,\n                plannedActivities = snapshot.plannedActivities))'
+if old in s:s=s.replace(old,new)
+assert 'plannedActivities = snapshot.plannedActivities' in s
+put(str(p.relative_to(dest)),s.encode(),'planning-plus-root-facade')
+# Keep modes and skip all identical files, avoiding source churn and generated evidence.
+head={}
+for line in subprocess.check_output(['git','ls-tree','-r','HEAD'],cwd=root,text=True).splitlines():
+ info,rel=line.split('\t',1);mode,kind,sha=info.split();head[rel]=(mode,sha)
+assert not subprocess.check_output(['git','diff','--cached','--name-only'],cwd=root).strip()
+staged=[]
+for rel,meta in sorted(files.items()):
+ p=dest/rel;data=p.read_bytes();blob=hashlib.sha1(b'blob '+str(len(data)).encode()+b'\0'+data).hexdigest()
+ mode,old=head.get(rel,('100644',None))
+ if old==blob:continue
+ actual=subprocess.check_output(['git','hash-object','-w',str(p)],cwd=root,text=True).strip();assert blob==actual
+ subprocess.run(['git','update-index','--add','--cacheinfo',mode+','+blob+','+rel],cwd=root,check=True)
+ staged.append(rel)
+(dest/'source-selection.json').write_text(json.dumps({p:files[p] for p in staged},indent=2))
+print('Staged coherent candidate:',len(staged),'files. All newer working files retained.')

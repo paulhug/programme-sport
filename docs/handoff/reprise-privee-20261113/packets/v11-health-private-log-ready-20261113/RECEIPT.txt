@@ -1,0 +1,14 @@
+Health UI failure logs — READY
+
+3 exact files: Entry narrow log replacement, new closed diagnostic formatter, new SDK regression class. No central patch/API change.
+
+Proven source defect: Entry action catch printed an arbitrary Throwable class name and the first com.programmesport-prefixed stack frame's class/method/line. Provider Throwable.stackTrace is mutable/untrusted; prefix filtering does not prevent private token/note/cursor content in those fields. No Throwable object was logged, but those extracted fields still leaked.
+
+Correction: stage/code/reason/exception are exclusively existing closed enum values; unknown exception class -> OTHER; site is static UI_ACTION. HealthImportFailure preserves the original closed stage/reason/exception classification. No source message, stack frame, file path, cause, suppressed exception or numeric SDK code enters this log. Fatal propagation and existing UI messages/diagnostic run/daily rendering unchanged.
+
+8 SDK tests WRITTEN ONLY, NOT COMPILED OR EXECUTED:
+HealthImportUiFailureJourneyTest: 2 actual Entry/HealthDataStore/SQL synthetic failure flows with private stack injection + visible UI failure/closed ShadowLog/archive unchanged; 6 closed formatter cases (unknown custom class, known exception types, history permission fault, causes/suppressed retained privately, absent original exception class, known app frame with private method).
+
+Verification: lexical import checker OK1676files/1349symbols; lexical delimiters3files OK. Neither check proves Kotlin compilation. No SDK/app/connectors/data-local test execution, Git/Gradle/CI, external grant, phone operation or private owner data.
+
+Scope: fixes this proven log boundary. Does not claim all historic UI refusal/lifecycle publication paths audited or fixed. No new second RAM diagnostic panel; canonical run/daily diagnostics from Health11 are preserved.

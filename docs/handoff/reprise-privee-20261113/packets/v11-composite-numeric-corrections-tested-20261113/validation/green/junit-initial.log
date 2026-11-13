@@ -1,0 +1,11 @@
+JUnit version 4.13.2
+...E...
+Time: 1.089
+There was 1 failure:
+1) understandingUsesAssertedQuantitiesAndQuotesTheActualNewTokens(com.programmesport.programme.CompositeNumericRectificationJourneyTest)
+java.lang.NullPointerException
+	at com.programmesport.programme.CompositeNumericRectificationJourneyTest.understandingUsesAssertedQuantitiesAndQuotesTheActualNewTokens(CompositeNumericRectificationJourneyTest.kt:68)
+
+FAILURES!!!
+Tests run: 6,  Failures: 1
+

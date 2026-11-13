@@ -1,0 +1,12 @@
+{
+  "phase": "compile-only",
+  "task": ":app-ui:compileDebugKotlin",
+  "exit_code": 0,
+  "elapsed_gradle_report": "2m44s",
+  "heap": "4g",
+  "max_workers": 1,
+  "parallel": false,
+  "log_sha256": "1f7280914dce3da87938d02a8cba64e1b7a8e20bd26ee8e45eb0401c0bb7a102",
+  "tests_executed": false,
+  "source_base": "24d3c0a50aecb0538aaee83e4cad1d88dc137e26"
+}

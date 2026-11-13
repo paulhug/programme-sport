@@ -1,0 +1,19 @@
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/BenchmarkScreens.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/BenchmarkScreens.kt
+@@ -36,6 +36,7 @@
+     assessmentStarted: (() -> Unit)? = null,
+     openBatteryPlace: (com.programmesport.experience.programs.BatteryPlace) -> Unit = {},
+     returnToPrograms: () -> Unit = back,
++    returnLabel: String = "Retour à Programmes",
+     started: () -> Unit,
+ ) {
+     var batteriesOpen by rememberSaveable { mutableStateOf(false) }
+@@ -124,7 +125,7 @@
+         }
+     }
+     Page("Tests physiques", "Tes résultats dans le temps") {
+-        Secondary(if (requestedOrigin != null) "Retour à Programmes" else if (selected == null) "Retour" else "Tous les tests") {
++        Secondary(if (requestedOrigin != null) returnLabel else if (selected == null) "Retour" else "Tous les tests") {
+             if (requestedOrigin != null || selected == null) back() else selected = null
+         }
+         if (batteryId != null) Secondary("Retour à la batterie") { batteriesOpen = true; selected = null }

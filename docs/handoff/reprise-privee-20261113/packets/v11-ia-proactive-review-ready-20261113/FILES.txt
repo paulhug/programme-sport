@@ -1,0 +1,14 @@
+app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantCapabilityReview.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantIntentOrchestrator.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantScreen.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantIntentReviewLease.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/ProactiveCoachFacts.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/ProactiveCoachReview.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/ProactiveCoach2027.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantStructuredActions.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantSession.kt
+app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantCapabilityReviewTest.kt
+app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantScreenNavigationTest.kt
+app-ui/src/test/kotlin/com/programmesport/adaptive/ProactiveCoachFactsTest.kt
+app-ui/src/test/kotlin/com/programmesport/adaptive/ProactiveCoachBranchesJourneyTest.kt
+app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantStructuredActionsPrivacyTest.kt

@@ -1,0 +1,36 @@
+--- /tmp/v11-ui-g-pure-validation-20261113/engine-core/src/main/kotlin/com/programmesport/SportPlanner.kt	2026-11-13 09:31:31.794576511 +0000
++++ /tmp/v11-motor-lifecycle-validation-20261113/engine-core/src/main/kotlin/com/programmesport/SportPlanner.kt	2026-11-13 11:17:38.962399600 +0000
+@@ -34,6 +34,19 @@
+  */
+ object SportPlanner {
+ 
++    /** Identical adopted work is not a second composite opportunity. This proves no axis achievement.
++     * Applied only with one canonical goal: legacy planner sources do not carry a goal identity. */
++    private fun samePrescription(left: com.programmesport.Plan, right: com.programmesport.Plan): Boolean {
++        if (left.sport != right.sport || left.calibration != right.calibration || left.steps.size != right.steps.size) return false
++        val ids = left.steps.mapIndexed { index, step -> step.id to right.steps[index].id }.toMap()
++        if (ids.size != left.steps.size || right.steps.map { it.id }.distinct().size != right.steps.size) return false
++        return left.steps.zip(right.steps).all { (a, b) ->
++            val dependencies = a.dependsOn.map { ids[it] ?: return false }.toSet()
++            val prepares = a.prepares?.let { ids[it] ?: return false }
++            a.copy(id = b.id, dependsOn = dependencies, prepares = prepares) == b
++        }
++    }
++
+     /** Une occurrence concrète d'un engagement sur un jour donné. */
+     data class EngagementOccurrence(
+         val engagementId: String,
+@@ -710,7 +723,12 @@
+                 val adopted = currentPlanned.firstOrNull { activity ->
+                     activity.at in nowAt until horizonEnd && activity.targets.isNotEmpty() &&
+                         PlannedSessionFollowUp.origin(activity)?.let(PlannedSessionFollowUp::recipe)==PlannedSessionFollowUp.recipe(plan.plan.id) &&
+-                        runCatching { Coach.serves(pack,WeekActions.adoptedPlan(activity),goal) }.getOrDefault(false)
++                        runCatching {
++                            val existing = WeekActions.adoptedPlan(activity)
++                            Coach.serves(pack, existing, goal) ||
++                                (input.goals.singleOrNull()?.id == goal.id &&
++                                    com.programmesport.chemin.c6.AmbitionAdoption.isAmbition(goal) && samePrescription(existing, plan.plan))
++                        }.getOrDefault(false)
+                 }
+                 if(adopted!=null) {
+                     discarded += "Objectif ${goal.name} : une séance de la même famille moteur est déjà prévue (${adopted.id}) dans cet horizon ; relis cette intention, aucune deuxième séance de rattrapage n’est ajoutée."

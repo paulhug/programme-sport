@@ -57,28 +57,30 @@ internal object AmbitionMagnitudes {
     )
 
     fun read(phrase: String): List<Magnitude> {
+        val corrections = com.programmesport.ExplicitNumericCorrections.read(phrase)
+        val effective = corrections.effectiveText
         val taken = mutableListOf<IntRange>()
         val out = mutableListOf<Pair<Int, Magnitude>>()
-        for (rule in rules) for (m in rule.regex.findAll(phrase)) {
+        for (rule in rules) for (m in rule.regex.findAll(effective)) {
             if (taken.any { it.first <= m.range.last && m.range.first <= it.last }) continue
-            val mag = rule.make(m) ?: continue
+            val mag = rule.make(m)?.copy(raw = corrections.originalRaw(m.range)) ?: continue
             taken += m.range; out += m.range.first to mag
         }
-        if (Regex("""\bapnee\b""").containsMatchIn(AmbitionText.fold(phrase))) {
+        if (Regex("""\bapnee\b""").containsMatchIn(AmbitionText.fold(effective))) {
             val lexical = listOf(
                 Regex("""\bune\s+minute\s+trente\b(?![-\s]+(?:et|un|deux|trois|quatre|cinq|six|sept|huit|neuf|millisecondes?|\d)\b)""", I) to ("90" to "s"),
                 Regex("""\bune\s+minute\b(?!\s+(?:dix|quinze|vingt|trente|quarante|cinquante|et|\d))""", I) to ("1" to "min")
             )
-            for ((regex, value) in lexical) for (m in regex.findAll(phrase)) {
+            for ((regex, value) in lexical) for (m in regex.findAll(effective)) {
                 if (taken.any { it.first <= m.range.last && m.range.first <= it.last }) continue
                 taken += m.range
-                out += m.range.first to Magnitude(Kind.DURATION, value.first, value.second, m.value)
+                out += m.range.first to Magnitude(Kind.DURATION, value.first, value.second, corrections.originalRaw(m.range))
             }
         }
         // D43: the named half-marathon is 21 097.5 m; 21/21.1 km are rounded wording only.
         // This reads the ambition, never a previously recorded result.
         val named = Regex("""\b(semi(?:[- ]marathon)?|marathon)\b(?!-)""", I)
-        val halfNamed = named.findAll(phrase).any { it.value.startsWith("semi", ignoreCase = true) }
+        val halfNamed = named.findAll(effective).any { it.value.startsWith("semi", ignoreCase = true) }
         if (halfNamed) for (index in out.indices) {
             val (position, magnitude) = out[index]
             if (magnitude.kind == Kind.DISTANCE && magnitude.unit == "km" &&
@@ -86,12 +88,12 @@ internal object AmbitionMagnitudes {
                 out[index] = position to magnitude.copy(value = "21.0975")
         }
         if (out.none { it.second.kind == Kind.DISTANCE }) {
-            for (match in named.findAll(phrase)) {
-                val after = AmbitionText.fold(phrase.substring(match.range.last + 1))
+            for (match in named.findAll(effective)) {
+                val after = AmbitionText.fold(effective.substring(match.range.last + 1))
                 if (Regex("""^\s+de\s+\d""").containsMatchIn(after)) continue
                 if (Regex("""^\s+(?:de\s+|d['’])(?:natation|nage|danse|films?|series|jeux)\b""").containsMatchIn(after)) continue
                 val km = if (match.value.startsWith("semi", ignoreCase = true)) "21.0975" else "42.195"
-                out += match.range.first to Magnitude(Kind.DISTANCE, km, "km", match.value)
+                out += match.range.first to Magnitude(Kind.DISTANCE, km, "km", corrections.originalRaw(match.range))
             }
         }
         return out.sortedBy { it.first }.map { it.second }

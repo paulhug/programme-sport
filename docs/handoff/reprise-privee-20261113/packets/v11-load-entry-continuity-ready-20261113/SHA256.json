@@ -1,0 +1,9 @@
+{
+  "experience-2027/src/main/kotlin/com/programmesport/experience/training/SetLoadEntry.kt": "1e4947e99382b2d1b4a6fb0143fb174d3abfa0732ce730f6ac16dc271bb8957d",
+  "experience-2027/src/test/kotlin/com/programmesport/experience/training/SetLoadEntryTest.kt": "7a757e31cb5a74afdb5c0a8f26a194f54d8576d163a11050eb9843cbc96f0ca6",
+  "experience-2027/src/main/kotlin/com/programmesport/experience/training/SetCorrectionLoadSteps.kt": "d8acb6c6c00ee82e315c445966e0466829ef802aba852f2c6221077892c039b1",
+  "experience-2027/src/test/kotlin/com/programmesport/experience/training/SetCorrectionLoadStepsTest.kt": "f5166486b458aad0fbf3f3f4604608fbdae5a35327e5bca48da3eff82f3cc844",
+  "app-ui/src/main/kotlin/com/programmesport/adaptive/Training2027.kt": "ddee327f4f477b07ef282f20719e0fd229127c6b32067bdc7e8b679611b871ca",
+  "app-ui/src/main/kotlin/com/programmesport/adaptive/TrainingPages2027.kt": "943fae3537561c7095f205b85b268ada7e771b30d7572791ab759a1bf278f02f",
+  "app-ui/src/test/kotlin/com/programmesport/adaptive/SetLoadEntryContinuityMainJourneyTest.kt": "8871f19f3b333631fd04905f7b8c1d6ed9740b2dc94421c38c54a6a948d53b57"
+}

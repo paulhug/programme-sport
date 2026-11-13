@@ -1,0 +1,6 @@
+engine-core/src/main/kotlin/com/programmesport/programme/SessionAmbitionContributions.kt
+engine-core/src/main/kotlin/com/programmesport/programme/ProgramProgress.kt
+engine-core/src/test/kotlin/com/programmesport/programme/SessionAmbitionContributionsTest.kt
+experience-2027/src/main/kotlin/com/programmesport/experience/training/SessionContributionScene.kt
+experience-2027/src/test/kotlin/com/programmesport/experience/training/SessionContributionScenesTest.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/SessionAmbitionContributions2027.kt

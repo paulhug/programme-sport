@@ -1,0 +1,19 @@
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/Training2027Host.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/Training2027Host.kt
+@@ -52,6 +52,7 @@
+     val runtime = vm.activeSession.runtime
+     val gestureCurrent = trainingGestureCurrent()
+     val dataEpoch by vm.dataEpoch.collectAsStateWithLifecycle()
++    val observedEpoch by vm.dataEpoch.collectAsState()
+     val owner = remember(s.id, dataEpoch) { runtime.attach() }
+     DisposableEffect(owner) { onDispose { runtime.detach(owner) } }
+     val lifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
+@@ -213,7 +214,7 @@
+         )
+     } }
+     val shownKey = openingKey
+-    val opening = shownKey?.let { openings.find(it, maxOf(dataEpoch, vm.dataEpoch.value)) }
++    val opening = shownKey?.let { openings.find(it, maxOf(dataEpoch, observedEpoch)) }
+     if (shownKey != null && opening != null && opening.source.id == s.id) {
+         val openingCurrent = { runtime.attached(owner) && vm.dataEpoch.value == dataEpoch && openingKey == shownKey &&
+             openings.find(shownKey, vm.dataEpoch.value) === opening }

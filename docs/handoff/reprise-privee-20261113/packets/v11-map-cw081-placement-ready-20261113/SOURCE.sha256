@@ -1,0 +1,8 @@
+8d0c9683db70cb90f6c2f1ecbe2a8921cc0790b9238a01b1a22ccae0652cb964  app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorMap2027.kt
+1eeca42256591225b2c87b3648681d8c83380faa37b7c11f7b2cec4d7bffc6fb  app-ui/src/main/kotlin/com/programmesport/adaptive/NativeMap.kt
+e048cf7381ad47f295363c6ca7089bcc5773cc1256625ecc37724e31a2f29019  app-ui/src/main/kotlin/com/programmesport/adaptive/OfflineMapDrawing.kt
+8df147a91345368d0bd54fefa059db032fe73918ad416d1159d7a9cb18150e03  app-ui/src/main/kotlin/com/programmesport/adaptive/MapLabelPlacement.kt
+066b3741c6d0e96476b56327c2c305ae807237b0be5a38bc75d969a5f2d5edb0  engine-core/src/main/kotlin/com/programmesport/map/VectorBasemapStyle.kt
+b2c5b3c80181a47b637b02e6cca01ebeabadebcef229d14d1d31df172b01c237  app-ui/src/test/kotlin/com/programmesport/adaptive/MapCreditsWidthJourneyTest.kt
+82c9b8e480a4bed522db5614560343d856890f39e8ceba33d5d897463ea267c4  app-ui/src/test/kotlin/com/programmesport/adaptive/MapPointLabelAnchorsTest.kt
+82d80dacf540e330c0324ce48ed179a5212517c87c811c29e19da4098c10721c  app-ui/src/test/kotlin/com/programmesport/adaptive/OfflineMapLabelPlacementTest.kt

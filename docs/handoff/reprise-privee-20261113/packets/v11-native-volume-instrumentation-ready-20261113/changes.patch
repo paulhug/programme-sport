@@ -1,0 +1,342 @@
+--- /dev/null
++++ b/app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativeOutdoorVolumesDeviceTest.kt
+@@ -0,0 +1,162 @@
++package com.programmesport.adaptive
++
++import androidx.compose.ui.test.*
++import androidx.compose.ui.test.junit4.createAndroidComposeRule
++import androidx.lifecycle.ViewModelProvider
++import androidx.test.ext.junit.runners.AndroidJUnit4
++import androidx.test.platform.app.InstrumentationRegistry
++import com.programmesport.GeoPoint
++import org.json.JSONArray
++import org.json.JSONObject
++import org.junit.Rule
++import org.junit.Test
++import org.junit.rules.ExternalResource
++import org.junit.runner.RunWith
++import org.maplibre.android.camera.CameraPosition
++import org.maplibre.android.camera.CameraUpdateFactory
++import org.maplibre.android.maps.MapLibreMap
++import java.io.File
++import java.util.concurrent.CountDownLatch
++import java.util.concurrent.TimeUnit
++import java.util.concurrent.atomic.AtomicReference
++
++/** Collector through the real Main/Explorer/search UI. A green collector is NEVER a visual/GPU approval. */
++@RunWith(AndroidJUnit4::class)
++class NativeOutdoorVolumesDeviceTest {
++    private lateinit var identity:JSONObject
++    @get:Rule(order=0) val admission=object:ExternalResource() {
++        override fun before() {
++            val args=InstrumentationRegistry.getArguments()
++            check(args.getString("class")=="com.programmesport.adaptive.NativeOutdoorVolumesDeviceTest#collectNativePerspectiveAndSameCameraVolumeIsolationForReview")
++            check(args.getString("nativeMapVolumeRun").orEmpty().matches(Regex("[a-z0-9][a-z0-9-]{7,39}")))
++            identity=NativeOutdoorVolumesEvidence.provenance()
++        }
++    }
++    @get:Rule(order=1) val compose=createAndroidComposeRule<MainActivity>()
++
++    @Test fun collectNativePerspectiveAndSameCameraVolumeIsolationForReview() {
++        val instrumentation=InstrumentationRegistry.getInstrumentation();val args=InstrumentationRegistry.getArguments()
++        check(args.getString("class")=="com.programmesport.adaptive.NativeOutdoorVolumesDeviceTest#collectNativePerspectiveAndSameCameraVolumeIsolationForReview")
++        val source=args.getString("nativeSourceSha")!!;val run=args.getString("nativeMapVolumeRun").orEmpty()
++        check(run.matches(Regex("[a-z0-9][a-z0-9-]{7,39}")))
++        val directory=File(instrumentation.targetContext.noBackupFilesDir,"native-volumes-v1/$source/$run")
++        check(!directory.exists() && directory.mkdirs()) {"FRESH_EVIDENCE_DIRECTORY_REQUIRED"}
++        val captures=JSONArray();val receipt=JSONObject().put("schema","native-main-volume-isolation-v1")
++            .put("identity",identity).put("run",run).put("public_query","Place des Terreaux, Lyon")
++            .put("collector_status","COLLECTING").put("gpu_verdict","NON_QUALIFIED_PENDING_VISUAL_REVIEW")
++            .put("labels_avoid_marker_verdict","NON_QUALIFIED_PENDING_VISUAL_REVIEW").put("captures",captures)
++        val images=mutableListOf<NativeOutdoorVolumesEvidence.Image>()
++        var witness:NativeOutdoorVolumesEvidence?=null
++        try {
++            // Never replace Main's content, instantiate a test MapView, inject a route or set synthetic tiles.
++            compose.onNodeWithTag("nav-map").performClick()
++            compose.onNodeWithTag("outdoor-search").performClick()
++            compose.onNodeWithTag("outdoor-search-field").performTextReplacement("Place des Terreaux, Lyon")
++            val vm=NativeOutdoorVolumesEvidence.main {ViewModelProvider(compose.activity)[AppModel::class.java]}
++            NativeOutdoorVolumesEvidence.await("PUBLIC_REAL_GEOCODING_RESULT") {
++                vm.routeController.state.value.places.count {it.label.contains("Terreaux",true) && publicLyon(it.point)}==1
++            }
++            val selected=vm.routeController.state.value.places.single {it.label.contains("Terreaux",true) && publicLyon(it.point)}
++            receipt.put("selected_public_source",JSONObject().put("label",selected.label)
++                .put("lat",selected.point.lat).put("lon",selected.point.lon).put("result_key",PlaceSearchSelection.key(selected)))
++            compose.onNodeWithText(PlaceSearchPresentation.name(selected)).performClick()
++            compose.onNodeWithTag("outdoor-search-place").assertExists()
++            compose.onNodeWithTag("outdoor-search-place-dismiss").performClick()
++            val native=NativeOutdoorVolumesEvidence.main {
++                val maps=NativeOutdoorVolumesEvidence.maps(compose.activity.window.decorView).filter {it.isAttachedToWindow}
++                check(maps.size==1 && maps.single().isShown) {"EXACTLY_ONE_ACTUAL_NATIVE_MAP_NO_CANVAS"}
++                maps.single()
++            }
++            val mapped=AtomicReference<MapLibreMap>();val ready=CountDownLatch(1)
++            NativeOutdoorVolumesEvidence.main {native.getMapAsync {mapped.set(it);ready.countDown()}}
++            check(ready.await(10,TimeUnit.SECONDS)) {"REAL_MAPLIBRE_READY_REQUIRED"}
++            val map=mapped.get()
++            NativeOutdoorVolumesEvidence.await("ACTUAL_SEARCH_CAMERA_AND_SELECTION") {NativeOutdoorVolumesEvidence.main {
++                vm.routePlannerPrivateDraft.current.map.place.value==selected && vm.routePlannerPrivateDraft.current.map.pendingCenter==null &&
++                    map.cameraPosition.target?.let {kotlin.math.abs(it.latitude-selected.point.lat)<1e-6 && kotlin.math.abs(it.longitude-selected.point.lon)<1e-6}==true
++            }}
++            witness=NativeOutdoorVolumesEvidence(compose.activity.window,native,map)
++            val observed=checkNotNull(witness)
++            fun perspective(threeD:Boolean) {
++                val idleBefore=observed.idleCount()
++                compose.onNodeWithTag("outdoor-layers-button").performClick()
++                compose.onNodeWithText("OSM",substring=false).performScrollTo().performClick()
++                compose.onNodeWithTag("map-perspective-${if(threeD)"3D" else "2D"}").performScrollTo().performClick()
++                check(instrumentation.uiAutomation.injectInputEvent(android.view.KeyEvent(android.view.KeyEvent.ACTION_DOWN,android.view.KeyEvent.KEYCODE_BACK),true))
++                check(instrumentation.uiAutomation.injectInputEvent(android.view.KeyEvent(android.view.KeyEvent.ACTION_UP,android.view.KeyEvent.KEYCODE_BACK),true))
++                NativeOutdoorVolumesEvidence.await("REAL_LAYERS_SHEET_CLOSED") {
++                    compose.onAllNodesWithTag("map-perspective-options").fetchSemanticsNodes().isEmpty()
++                }
++                NativeOutdoorVolumesEvidence.await("REAL_REQUESTED_PITCH_BEFORE_BENCH_ZOOM") {NativeOutdoorVolumesEvidence.main {
++                    kotlin.math.abs(map.cameraPosition.tilt-(if(threeD)50.0 else 0.0))<1e-4 && map.style?.isFullyLoaded==true
++                }}
++                // Keep the actual selected public point; only bench zoom is changed via the real SDK.
++                NativeOutdoorVolumesEvidence.main {map.moveCamera(CameraUpdateFactory.newCameraPosition(
++                    CameraPosition.Builder(map.cameraPosition).zoom(17.0).build()))}
++                NativeOutdoorVolumesEvidence.await("CAMERA_IDLE_AND_REQUESTED_PERSPECTIVE") {NativeOutdoorVolumesEvidence.main {
++                    observed.idleCount()>idleBefore && kotlin.math.abs(map.cameraPosition.tilt-(if(threeD)50.0 else 0.0))<1e-4 &&
++                        map.style?.isFullyLoaded==true
++                }}
++                observed.settle()
++            }
++            fun capture(name:String):NativeOutdoorVolumesEvidence.Image=observed.capture(directory,name).also {
++                captures.put(it.receipt.put("name",name));images+=it
++            }
++            perspective(false);capture("2d-product")
++            perspective(true)
++            val visible=capture("3d-product-volumes-on")
++            check(visible.receipt.getInt("real_height_feature_count")>0 && visible.receipt.getInt("native_marker_features")>0 &&
++                visible.receipt.getInt("rendered_name_features")>0) {"REAL_BUILDING_HEIGHTS_NATIVE_MARKER_AND_NAMES_REQUIRED"}
++            val style=NativeOutdoorVolumesEvidence.main {map.style!!}
++            val original=NativeOutdoorVolumesEvidence.main {observed.volumes().associate {it.id to it.visibility.value}}
++            check(original.isNotEmpty() && original.values.all {it=="visible"}) {"VISIBLE_NATIVE_FILL_EXTRUSION_REQUIRED"}
++            val fixedCamera=observed.camera()
++            try {
++                observed.visibility(false);val hidden=capture("3d-identical-camera-volumes-off")
++                observed.visibility(true);val restored=capture("3d-identical-camera-volumes-restored")
++                check(NativeOutdoorVolumesEvidence.main {map.style===style}) {"ISOLATION_STYLE_OWNER_CHANGED"}
++                val sameCamera=listOf(visible,hidden,restored).all {it.receipt.getJSONObject("camera").toString()==fixedCamera}
++                val sameRest=listOf("style_without_volume_visibility_sha256","non_volume_rendered_features_sha256").all {key->
++                    listOf(visible,hidden,restored).map {it.receipt.getString(key)}.distinct().size==1
++                }
++                val changes=differentPixels(visible.bitmap,hidden.bitmap)
++                val restorationChanges=differentPixels(visible.bitmap,restored.bitmap)
++                val renderedVolumes=(0 until visible.receipt.getJSONArray("volume_layers").length()).sumOf {
++                    visible.receipt.getJSONArray("volume_layers").getJSONObject(it).getInt("rendered_features")
++                }
++                val candidate=sameCamera && sameRest && changes>0 && restorationChanges==0L && renderedVolumes>0
++                receipt.put("volume_isolation",JSONObject().put("same_camera",sameCamera).put("same_other_style_and_features",sameRest)
++                    .put("on_off_pixel_changes",changes).put("on_restored_pixel_changes",restorationChanges)
++                    .put("rendered_extrusion_features",renderedVolumes).put("candidate_gl_evidence",candidate)
++                    .put("pitch_change_is_not_volume_evidence",true).put("visual_review_required",true))
++                check(candidate) {"NON_QUALIFIED_VOLUME_ISOLATION_NO_PIXEL_ONLY_INFERENCE"}
++            } finally {
++                NativeOutdoorVolumesEvidence.main {
++                    if(map.style===style)original.forEach {(id,value)->style.getLayer(id)?.setProperties(
++                        org.maplibre.android.style.layers.PropertyFactory.visibility(value!!))}
++                }
++            }
++            check(vm.routePlannerPrivateDraft.current.map.place.value==selected)
++            receipt.put("collector_status","CAPTURED_PENDING_VISUAL_REVIEW")
++        } catch(error:Throwable) {
++            receipt.put("collector_status","NON_QUALIFIED").put("failure_class",error.javaClass.simpleName)
++            throw error
++        } finally {
++            try {witness?.close()}catch(cleanup:Throwable) {
++                receipt.put("cleanup_failure_class",cleanup.javaClass.simpleName).put("collector_status","NON_QUALIFIED")
++            }
++            images.forEach {if(!it.bitmap.isRecycled)it.bitmap.recycle()}
++            val pending=File(directory,"manifest.json.tmp");pending.writeText(receipt.toString(2))
++            check(pending.renameTo(File(directory,"manifest.json"))) {"EVIDENCE_MANIFEST_COMMIT_FAILED"}
++            instrumentation.sendStatus(0,android.os.Bundle().apply {putString("native_volume_manifest","native-volumes-v1/$source/$run/manifest.json")})
++        }
++    }
++    private fun publicLyon(p:GeoPoint)=p.valid() && p.lat in 45.75..45.78 && p.lon in 4.82..4.85
++    private fun differentPixels(a:android.graphics.Bitmap,b:android.graphics.Bitmap):Long {
++        check(a.width==b.width && a.height==b.height) {"CAPTURE_EXTENT_CHANGED"}
++        val left=IntArray(a.width);val right=IntArray(a.width);var changed=0L
++        for(y in 0 until a.height) {a.getPixels(left,0,a.width,0,y,a.width,1);b.getPixels(right,0,b.width,0,y,b.width,1)
++            changed+=left.indices.count {left[it]!=right[it]}}
++        return changed
++    }
++}
+--- /dev/null
++++ b/app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativeOutdoorVolumesEvidence.kt
+@@ -0,0 +1,174 @@
++package com.programmesport.adaptive
++
++import android.Manifest
++import android.content.pm.PackageManager
++import android.graphics.Bitmap
++import android.graphics.Rect
++import android.graphics.RectF
++import android.os.*
++import android.view.*
++import androidx.test.platform.app.InstrumentationRegistry
++import org.json.JSONArray
++import org.json.JSONObject
++import org.maplibre.android.maps.MapLibreMap
++import org.maplibre.android.maps.MapView
++import org.maplibre.android.style.layers.FillExtrusionLayer
++import org.maplibre.android.style.layers.Property
++import org.maplibre.android.style.layers.PropertyFactory
++import org.maplibre.android.style.sources.VectorSource
++import java.io.File
++import java.security.MessageDigest
++import java.util.concurrent.CountDownLatch
++import java.util.concurrent.TimeUnit
++import java.util.concurrent.atomic.AtomicLong
++import java.util.concurrent.atomic.AtomicReference
++
++/** Instrumentation-only evidence. No renderer substitute, fallback, fake tiles or inferred building height. */
++internal class NativeOutdoorVolumesEvidence(private val window:Window,val view:MapView,val map:MapLibreMap) : AutoCloseable {
++    private val instrumentation=InstrumentationRegistry.getInstrumentation()
++    private val frames=AtomicLong()
++    private val idles=AtomicLong()
++    private val moving=java.util.concurrent.atomic.AtomicBoolean(true)
++    private val rendering=MapView.OnDidFinishRenderingFrameListener {complete,_,_->if(complete)frames.incrementAndGet()}
++    private val started=MapLibreMap.OnCameraMoveStartedListener {moving.set(true)}
++    private val idle=MapLibreMap.OnCameraIdleListener {moving.set(false);idles.incrementAndGet()}
++    init {main {view.addOnDidFinishRenderingFrameListener(rendering);map.addOnCameraIdleListener(idle);map.addOnCameraMoveStartedListener(started)}}
++    data class Image(val bitmap:Bitmap,val receipt:JSONObject)
++    fun fullFrames()=frames.get()
++    fun idleCount()=idles.get()
++    fun settle() {
++        await("ACTUAL_CAMERA_IDLE") {!moving.get() && idles.get()>0}
++        repeat(2) {val before=main {val prior=frames.get();map.triggerRepaint();prior};await("FULL_GL_FRAME") {frames.get()>before}}
++        check(!moving.get()) {"CAMERA_MOVED_DURING_GL_HANDSHAKES"}
++    }
++    fun camera():String=main {
++        val p=map.cameraPosition
++        JSONObject().put("lat",p.target!!.latitude).put("lon",p.target!!.longitude).put("zoom",p.zoom)
++            .put("bearing",p.bearing).put("pitch",p.tilt).put("padding",JSONArray(p.padding?.toList().orEmpty())).toString()
++    }
++    fun volumes()=main {map.style!!.layers.filterIsInstance<FillExtrusionLayer>().filter {it.id.startsWith(NativeMapBuildings.PREFIX)}}
++    fun visibility(visible:Boolean) {main {volumes().forEach {it.setProperties(PropertyFactory.visibility(if(visible)Property.VISIBLE else Property.NONE))}}}
++    fun facts():JSONObject=main {
++        check(view.isAttachedToWindow && view.isShown && view.width>0 && view.height>0 && map.style?.isFullyLoaded==true)
++        val currentViews=maps(window.decorView).filter {it.isAttachedToWindow}
++        check(currentViews.size==1 && currentViews.single()===view && !moving.get()) {"ACTUAL_HOST_OR_IDLE_CHANGED"}
++        val style=map.style!!;val raw=checkNotNull(style.json);val doc=JSONObject(raw)
++        val layers=doc.getJSONArray("layers");val baseIds=mutableListOf<String>();val labelIds=mutableListOf<String>()
++        for(i in 0 until layers.length()) {
++            val layer=layers.getJSONObject(i);val id=layer.getString("id")
++            if(layer.optString("type")=="fill-extrusion")layer.optJSONObject("layout")?.remove("visibility")
++            else baseIds+=id
++            if(layer.optJSONObject("layout")?.has("text-field")==true || id=="place-labels")labelIds+=id
++        }
++        val rect=RectF(0f,0f,view.width.toFloat(),view.height.toFloat())
++        val unrelated=map.queryRenderedFeatures(rect,*baseIds.toTypedArray()).map {sha(it.toJson().toByteArray())}.sorted()
++        val heights=JSONArray();var valid=0
++        val volumeLayers=JSONArray()
++        volumes().forEach {layer->
++            val document=(0 until layers.length()).map {layers.getJSONObject(it)}.single {it.getString("id")==layer.id}
++            val paint=document.getJSONObject("paint")
++            check(paint.getJSONArray("fill-extrusion-height").toString()==JSONArray(listOf("get","render_height")).toString() &&
++                paint.getJSONArray("fill-extrusion-base").toString()==JSONArray(listOf("get","render_min_height")).toString()) {
++                "REAL_SOURCE_HEIGHT_EXPRESSIONS_REQUIRED_NO_DEFAULT"
++            }
++            volumeLayers.put(JSONObject().put("id",layer.id).put("visibility",layer.visibility.value)
++                .put("source",layer.sourceId).put("source_layer",layer.sourceLayer)
++                .put("actual_paint",paint).put("actual_filter",document.opt("filter"))
++                .put("rendered_features",map.queryRenderedFeatures(rect,layer.id).size))
++            val source=style.getSourceAs<VectorSource>(layer.sourceId)
++            source?.querySourceFeatures(arrayOf("building"),null)?.forEach {feature->
++                val properties=feature.properties()
++                val h=properties?.get("render_height");val b=properties?.get("render_min_height")
++                if(h?.isJsonPrimitive==true && h.asJsonPrimitive.isNumber && b?.isJsonPrimitive==true && b.asJsonPrimitive.isNumber) {
++                    val height=h.asDouble;val base=b.asDouble
++                    if(height.isFinite() && base.isFinite() && base>=0 && height>base && height<=10_000) {
++                        valid++
++                        if(heights.length()<32)heights.put(JSONObject().put("render_height",height).put("render_min_height",base)
++                            .put("geometry_sha256",feature.geometry()?.toJson()?.toByteArray()?.let(::sha)))
++                    }
++                }
++            }
++        }
++        JSONObject().put("camera",JSONObject(camera())).put("full_gl_frames",frames.get()).put("camera_idle_events",idles.get())
++            .put("camera_moving",moving.get())
++            .put("style_identity",System.identityHashCode(style)).put("style_sha256",sha(raw.toByteArray()))
++            .put("style_without_volume_visibility_sha256",sha(doc.toString().toByteArray()))
++            .put("non_volume_rendered_features_sha256",sha(unrelated.joinToString("\n").toByteArray()))
++            .put("volume_layers",volumeLayers).put("real_height_feature_count",valid).put("real_height_samples",heights)
++            .put("native_marker_features",map.queryRenderedFeatures(rect,NativeSearchMarker.LAYER).size)
++            .put("rendered_name_features",if(labelIds.isEmpty())0 else map.queryRenderedFeatures(rect,*labelIds.toTypedArray()).size)
++            .put("view_identity",System.identityHashCode(view)).put("native_map_identity",System.identityHashCode(map))
++    }
++    fun capture(directory:File,name:String):Image {
++        settle()
++        val expectedStyle=main {map.style}
++        val before=facts();val bounds=Rect()
++        main {
++            check(window.attributes.flags and WindowManager.LayoutParams.FLAG_SECURE==0) {"SECURE_WINDOW_NO_BYPASS"}
++            check(view.getLocalVisibleRect(bounds) && view.hasWindowFocus())
++            val offset=IntArray(2);view.getLocationInWindow(offset);bounds.offset(offset[0],offset[1])
++        }
++        val bitmap=Bitmap.createBitmap(bounds.width(),bounds.height(),Bitmap.Config.ARGB_8888)
++        val done=CountDownLatch(1);val status=AtomicReference<Int>()
++        val abandoned=java.util.concurrent.atomic.AtomicBoolean(false)
++        val submitted=java.util.concurrent.atomic.AtomicBoolean(false)
++        fun release() {synchronized(bitmap) {if(!bitmap.isRecycled)bitmap.recycle()}}
++        try {
++        main {PixelCopy.request(window,bounds,bitmap,{status.set(it);done.countDown();if(abandoned.get())release()},Handler(Looper.getMainLooper()));submitted.set(true)}
++        check(done.await(5,TimeUnit.SECONDS) && status.get()==PixelCopy.SUCCESS) {"ACTUAL_PIXELCOPY_REQUIRED"}
++        val after=facts()
++        check(main {map.style===expectedStyle}) {"CAPTURE_STYLE_REFERENCE_CHANGED"}
++        for(key in listOf("camera","style_identity","style_sha256","non_volume_rendered_features_sha256"))
++            check(before.get(key).toString()==after.get(key).toString()) {"CAPTURE_OWNER_OR_CONTENT_CHANGED:$key"}
++        val mapFile=File(directory,"$name-map.png");mapFile.outputStream().use {check(bitmap.compress(Bitmap.CompressFormat.PNG,100,it))}
++        val app=checkNotNull(instrumentation.uiAutomation.takeScreenshot()) {"APP_SCREENSHOT_UNAVAILABLE"}
++        val appFile=File(directory,"$name-app.png")
++        try {appFile.outputStream().use {check(app.compress(Bitmap.CompressFormat.PNG,100,it))}} finally {app.recycle()}
++        before.put("map_png",mapFile.name).put("map_png_sha256",sha(mapFile.readBytes())).put("app_png",appFile.name)
++            .put("app_png_sha256",sha(appFile.readBytes())).put("width",bitmap.width).put("height",bitmap.height)
++        return Image(bitmap,before)
++        } catch(error:Throwable) {
++            abandoned.set(true)
++            if(!submitted.get() || done.count==0L)release() // A late PixelCopy releases only after its own completion.
++            throw error
++        }
++    }
++    override fun close() {main {view.removeOnDidFinishRenderingFrameListener(rendering);map.removeOnCameraIdleListener(idle);map.removeOnCameraMoveStartedListener(started)}}
++    companion object {
++        fun sha(bytes:ByteArray)=MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") {"%02x".format(it)}
++        fun <T> main(block:()->T):T {
++            if(Looper.myLooper()==Looper.getMainLooper())return block()
++            val result=AtomicReference<T>();val error=AtomicReference<Throwable?>()
++            InstrumentationRegistry.getInstrumentation().runOnMainSync {try {result.set(block())}catch(t:Throwable){error.set(t)}}
++            error.get()?.let {throw it};return result.get()
++        }
++        fun await(name:String,condition:()->Boolean) {
++            val until=SystemClock.elapsedRealtime()+30_000
++            while(SystemClock.elapsedRealtime()<until) {if(condition())return;SystemClock.sleep(50)}
++            error("NON_QUALIFIED:$name")
++        }
++        fun maps(view:View):List<MapView>=(if(view is MapView)listOf(view) else emptyList())+
++            if(view is ViewGroup)(0 until view.childCount).flatMap {maps(view.getChildAt(it))} else emptyList()
++        fun provenance():JSONObject {
++            requireNativeD20Fixture(realNetwork=true)
++            val i=InstrumentationRegistry.getInstrumentation();val a=InstrumentationRegistry.getArguments();val context=i.targetContext
++            check(a.getString("nativeMapVolumeGo")=="public-avd-volume-v1" && a.getString("nativeAvdSerial").orEmpty().matches(Regex("emulator-[0-9]+")))
++            check(Build.HARDWARE in setOf("goldfish","ranchu")) {"AVD_ONLY_NO_PHONE"}
++            for(permission in listOf(Manifest.permission.ACCESS_FINE_LOCATION,Manifest.permission.ACCESS_COARSE_LOCATION))
++                check(context.checkSelfPermission(permission)!=PackageManager.PERMISSION_GRANTED) {"NO_GPS_PERMISSION_FOR_PUBLIC_CAPTURE"}
++            val result=JSONObject().put("source_sha",a.getString("nativeSourceSha")).put("hardware",Build.HARDWARE)
++            for((key,info) in listOf("target" to context.applicationInfo,"test" to i.context.applicationInfo)) {
++                check(info.splitSourceDirs.isNullOrEmpty()) {"SPLIT_APK_PROVENANCE_UNSUPPORTED"}
++                val digest=MessageDigest.getInstance("SHA-256")
++                File(info.sourceDir).inputStream().use {input->val buffer=ByteArray(1024*1024);while(true){val size=input.read(buffer);if(size<0)break;digest.update(buffer,0,size)}}
++                val actual=digest.digest().joinToString("") {"%02x".format(it)}
++                check(actual==a.getString(if(key=="target")"nativeTargetApkSha256" else "nativeTestApkSha256")) {"APK_SHA_DIVERGENCE:$key"}
++                result.put("${key}_apk_sha256",actual)
++            }
++            val certificates=context.packageManager.getPackageInfo(context.packageName,PackageManager.GET_SIGNING_CERTIFICATES)
++                .signingInfo!!.apkContentsSigners.map {sha(it.toByteArray())}
++            check(certificates.size==1 && certificates.single()==a.getString("nativeTargetCertSha256")) {"CERTIFICATE_DIVERGENCE"}
++            return result.put("certificate_sha256",certificates.single()).put("gps_permission",false)
++        }
++    }
++}

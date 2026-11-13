@@ -1,0 +1,11 @@
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt
+@@ -1310,7 +1310,7 @@
+     }
+ 
+     /** Suppression depuis un bilan relu : source affichée, jamais une nouvelle révision choisie par ID. */
+-    internal fun deleteReviewedWorkout(id: String, expectedHeads: Set<String>, expectedDataEpoch: Long, done: () -> Unit = {}) = run {
++    internal fun deleteReviewedWorkout(id: String, expectedHeads: Set<String>, expectedDataEpoch: Long, done: () -> Unit = {}, onError: (String) -> Unit = {}) = run(onError) {
+         require(dataEpoch.value == expectedDataEpoch) { "Les données ont été remplacées. Rouvre le bilan avant de supprimer." }
+         val receipt = repo.deleteWorkout(id, expectedHeads, verifySource = { dataEpoch.value == expectedDataEpoch })
+         if (dataEpoch.value != expectedDataEpoch) return@run

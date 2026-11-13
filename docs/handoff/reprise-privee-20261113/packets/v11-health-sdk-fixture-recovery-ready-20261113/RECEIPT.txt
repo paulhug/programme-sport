@@ -1,0 +1,7 @@
+SDK CI recovery, run 43368758125 / commit 2eed695ef5999784cdb92cef5ef6af62d7896928.
+Three changed files: transport, Daily fixture, History fixture. Reader included cumulatively to preserve metadata fallback + DEVICE zone guard (unchanged during recovery).
+Daily: all seven existing test bodies preserved; synthetic producer now answers exact origin filters with explicit metadata. New eighth test checks filter protocol, each IPC, absence versus zero, no totals addition. DEVICE test seam has production default and preserves existing transport constructors.
+History: changes collection checks publication scope before append, so old changesFrom requires history at collection. Confirmation test now revokes between complete collect and confirm; all existing assertions retained. New test preserves stricter missing-initial-grant behavior across reopen.
+No SDK/Android/Gradle/JVM executed locally. Python lexical imports only; not Kotlin compilation.
+Public AndroidX immutable contract: https://github.com/androidx/androidx/blob/04be71c7696bd798a299e2a35ff57e461c7b6c90/health/connect/connect-client/src/main/java/androidx/health/connect/client/request/AggregateGroupByPeriodRequest.kt ; dataOriginFilter is supported, empty means no filter.
+Old unknown-origin behavior remains covered by existing separate HealthDailyAggregationMissingOriginsTest; no relaxation to reader source certification, quota, permissions, or global TimeZone.

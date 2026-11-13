@@ -1,0 +1,3 @@
+app-ui/src/test/kotlin/com/programmesport/adaptive/PlannedSessionStartTransactionTest.kt
+app-ui/src/test/kotlin/com/programmesport/adaptive/PlannedSessionLifecycleJourneyTest.kt
+app-ui/src/test/kotlin/com/programmesport/adaptive/WeekAdoptionDistinctIdentityTransactionTest.kt

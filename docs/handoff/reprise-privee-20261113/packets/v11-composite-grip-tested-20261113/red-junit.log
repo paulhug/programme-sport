@@ -1,0 +1,35 @@
+JUnit version 4.13.2
+.E.E.E.E
+Time: 0.672
+There were 4 failures:
+1) sixGoalPhraseRetainsSeparateGripAndPullingWithoutStealingThePushupWindow(com.programmesport.chemin.c5.CompositeGripJourneyTest)
+java.lang.AssertionError
+	at org.junit.Assert.fail(Assert.java:87)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at org.junit.Assert.assertTrue(Assert.java:53)
+	at com.programmesport.chemin.c5.CompositeGripJourneyTest.sixGoalPhraseRetainsSeparateGripAndPullingWithoutStealingThePushupWindow(CompositeGripJourneyTest.kt:57)
+2) theExactStandardizedGripReferenceFeedsItsOwnDoseAndItsOwnProgressSources(com.programmesport.chemin.c5.CompositeGripJourneyTest)
+java.lang.IllegalArgumentException: Le besoin grip explicite est perdu : [composition_respiration.body_composition, energy.aerobic_base]
+	at com.programmesport.chemin.c5.CompositeGripJourneyTest.grip(CompositeGripJourneyTest.kt:22)
+	at com.programmesport.chemin.c5.CompositeGripJourneyTest.grip$default(CompositeGripJourneyTest.kt:22)
+	at com.programmesport.chemin.c5.CompositeGripJourneyTest.facts(CompositeGripJourneyTest.kt:26)
+	at com.programmesport.chemin.c5.CompositeGripJourneyTest.facts$default(CompositeGripJourneyTest.kt:25)
+	at com.programmesport.chemin.c5.CompositeGripJourneyTest.theExactStandardizedGripReferenceFeedsItsOwnDoseAndItsOwnProgressSources(CompositeGripJourneyTest.kt:80)
+3) absentGripMeasurementIsExplicitEvenWhenPullupsAndOrdinaryHangsWereCompleted(com.programmesport.chemin.c5.CompositeGripJourneyTest)
+java.lang.IllegalArgumentException: Le besoin grip explicite est perdu : [composition_respiration.body_composition, energy.aerobic_base]
+	at com.programmesport.chemin.c5.CompositeGripJourneyTest.grip(CompositeGripJourneyTest.kt:22)
+	at com.programmesport.chemin.c5.CompositeGripJourneyTest.grip$default(CompositeGripJourneyTest.kt:22)
+	at com.programmesport.chemin.c5.CompositeGripJourneyTest.facts(CompositeGripJourneyTest.kt:26)
+	at com.programmesport.chemin.c5.CompositeGripJourneyTest.facts$default(CompositeGripJourneyTest.kt:25)
+	at com.programmesport.chemin.c5.CompositeGripJourneyTest.absentGripMeasurementIsExplicitEvenWhenPullupsAndOrdinaryHangsWereCompleted(CompositeGripJourneyTest.kt:67)
+4) partialReturnNeverCreditsEitherCapacityAndConditionsRemainSeparate(com.programmesport.chemin.c5.CompositeGripJourneyTest)
+java.lang.IllegalArgumentException: Le besoin grip explicite est perdu : [composition_respiration.body_composition, energy.aerobic_base]
+	at com.programmesport.chemin.c5.CompositeGripJourneyTest.grip(CompositeGripJourneyTest.kt:22)
+	at com.programmesport.chemin.c5.CompositeGripJourneyTest.grip$default(CompositeGripJourneyTest.kt:22)
+	at com.programmesport.chemin.c5.CompositeGripJourneyTest.facts(CompositeGripJourneyTest.kt:26)
+	at com.programmesport.chemin.c5.CompositeGripJourneyTest.facts$default(CompositeGripJourneyTest.kt:25)
+	at com.programmesport.chemin.c5.CompositeGripJourneyTest.partialReturnNeverCreditsEitherCapacityAndConditionsRemainSeparate(CompositeGripJourneyTest.kt:100)
+
+FAILURES!!!
+Tests run: 4,  Failures: 4
+

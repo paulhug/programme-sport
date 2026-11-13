@@ -1,0 +1,13 @@
+{
+  "cause": "FAILED manual durable ticket can exist before run creation; both acquired diagnostic entry points require run metadata, leaving current failure without openable diagnostic.",
+  "sources": [
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthCurrentImportDiagnostic.kt",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthConnectDataEntry.kt",
+    "app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthCurrentFailureDiagnosticJourneyTest.kt"
+  ],
+  "sdk_tests_written": 4,
+  "sdk_tests_executed": 0,
+  "checks": "Repository lexical imports passed (1717 files,1361 symbols); balanced delimiters for two new sources. No Kotlin compilation/Gradle/SDK/CI execution.",
+  "preserved": "Prior Daily/Revocation/YearQuarter/Samsung/CI frozen fixtures and all central/pinned sources unchanged.",
+  "scope": "Current failed ticket only; exact run diagnostics reused if available; no provider calls on opening, no fabricated run/outcome or permission claim."
+}

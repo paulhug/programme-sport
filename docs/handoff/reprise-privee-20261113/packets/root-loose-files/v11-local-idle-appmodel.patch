@@ -1,0 +1,27 @@
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt
+@@ -395,7 +395,6 @@
+     private val narrationPrefs = app.getSharedPreferences("assistant-narration", 0).also { NarrationLegacy.purge(it) }
+     private val narrationLock = kotlinx.coroutines.sync.Mutex()
+     internal companion object { const val ONLINE_NARRATION_KEY = "online-enabled" }
+-    @Volatile private var idleRelease: Job? = null
+     /** Les récits : en mémoire vive seulement, jamais écrits sur le disque. */
+     private val narrationMemory = NarrationMemory()
+     /** La politique de narration du moment, lue directement (les accords comme ils sont, pas comme ils étaient). */
+@@ -527,7 +526,6 @@
+                 val cloud = routing.responder == AssistantRouting.Responder.ONLINE
+                 // Gemma reste chargé quand c'est lui qui répond ; il est libéré pour l'IA en ligne, Nano ou l'application seule.
+                 if (!(routing.responder == AssistantRouting.Responder.PHONE && gemma != null)) localAssistant.releaseEngine()
+-                idleRelease?.cancel()
+                 val before = repo.conversation(conversation, 2)
+                 if (generation != assistantGeneration) return@launch
+                 val backend = when {
+@@ -598,8 +596,6 @@
+                 }
+             } finally {
+                 // V1.1 lot 9 : Gemma reste chargé pour enchaîner les messages, puis libère la mémoire après 5 min sans tour.
+-                idleRelease?.cancel()
+-                idleRelease = viewModelScope.launch { delay(5 * 60_000L); localAssistant.releaseEngine() }
+                 repo.closeAssistantCommit(lease)
+                 if (assistantLease === lease) assistantLease = null
+                 if (generation == assistantGeneration) {

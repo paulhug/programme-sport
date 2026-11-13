@@ -1,0 +1,18 @@
+{
+  "tests": 49,
+  "failures": 0,
+  "errors": 0,
+  "checks": [
+    {
+      "name": "candidate6a",
+      "exit_code": 1,
+      "seconds": 24.354
+    },
+    {
+      "name": "working-tree",
+      "exit_code": 0,
+      "seconds": 25.415
+    }
+  ],
+  "scope": "Lexical import checks only; Kotlin type/Compose/coroutine ownership errors remain compiler responsibilities."
+}

@@ -1,0 +1,51 @@
+{
+  "result": "PASS",
+  "tests": 75,
+  "failures": 0,
+  "seconds": 3.769,
+  "classes": 10,
+  "redTests": 6,
+  "redFailures": 4,
+  "redLog": "validation/red/junit.log",
+  "greenLog": "validation/green/junit-expanded.log",
+  "testModules": [
+    "engine-core"
+  ],
+  "baseCompiledMainModules": [
+    "domain-model",
+    "content",
+    "engine-core"
+  ],
+  "thisRunCompiledMainModules": [
+    "engine-core overlay: ProgramProgress plus exact unchanged source142 GoalProgress/RunningGoals"
+  ],
+  "thisRunCompiledTestModules": [
+    "engine-core: ten selected classes freshly compiled together with same Main source overlays"
+  ],
+  "baseMain": "/tmp/v11-ui-pure-main-validation-20261113",
+  "source142Preserved": true,
+  "source142Full142RegressionRerun": false,
+  "acquiredSource142Specific6Rerun": true,
+  "ownDeltaOnly": [
+    "engine-core/src/main/kotlin/com/programmesport/programme/ProgramProgress.kt",
+    "engine-core/src/test/kotlin/com/programmesport/programme/CompositeBenchmarkIdentityJourneyTest.kt"
+  ],
+  "flags": [
+    "-jvm-target 17",
+    "-nowarn"
+  ],
+  "runtime": "Java21/Kotlin2.4.20",
+  "unchangedAcquiredTests": true,
+  "APIChange": false,
+  "notRun": [
+    "Git",
+    "Gradle",
+    "CI",
+    "Android",
+    "SDK",
+    "app-ui",
+    "data-local",
+    "domain-model tests",
+    "content tests"
+  ]
+}

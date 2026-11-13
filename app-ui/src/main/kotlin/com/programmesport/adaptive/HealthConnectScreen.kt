@@ -144,10 +144,11 @@ fun HealthConnectScreen(
             }
         },
         confirm = { choices ->
+            val renderedPreview = state.review
             scope.launchGuarded(report, "la confirmation de l'import") {
-                val before = importer.state.value.review
+                val before = renderedPreview
                 val expected = before?.let { it.records.size + it.deletions.size } ?: 0
-                importer.confirm(choices)
+                importer.confirm(choices, renderedPreview)
                 // Consigné seulement si la confirmation a tenu : l'importeur signale une erreur
                 // dans son propre état, et un compte rendu « terminée » posé malgré elle
                 // reproduirait exactement le défaut corrigé au Centre de synchronisation.

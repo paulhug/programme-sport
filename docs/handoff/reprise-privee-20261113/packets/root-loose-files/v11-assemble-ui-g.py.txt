@@ -1,0 +1,41 @@
+from pathlib import Path
+import hashlib,json,os,subprocess
+root=Path('/workspace/programme-sport');base=Path('/tmp/v11-ci-grouped-20261113-1030/full');dest=Path('/tmp/v11-ui-integration-20261113-g');dest.mkdir(exist_ok=True)
+packets='''v11-ia-request-modes-ready-20261113
+v11-ia-planned-occurrence-ready-20261113
+v11-ia-session-scope-ready-20261113
+v11-calibration-variant-tested-20261113
+v11-bench-variant-tested-20261113
+v11-planning-card-owner-ready-20261113
+v11-live-opening-continuity-ready-20261113
+v11-timer-reading-ready-20261113
+v11-health-manual-lease-ready-20261113
+v11-health-private-log-ready-20261113
+v11-health-auto-failure-ready-20261113
+v11-body-cancellation-ready-20261113
+v11-map-cw081-placement-ready-20261113
+v11-outdoor-notification-identity-ready-20261113
+v11-native-map-recipe-ready-20261113'''.splitlines()
+selected={};history={}
+def put(rel,data,origin):
+ assert not rel.startswith('/') and '..' not in Path(rel).parts
+ p=dest/rel;p.parent.mkdir(parents=True,exist_ok=True);t=p.with_name(p.name+'.root-source');t.write_bytes(data);os.replace(t,p)
+ entry={'sha256':hashlib.sha256(data).hexdigest(),'origin':origin};selected[rel]=entry;history.setdefault(rel,[]).append(entry)
+allowed=('domain-model/src/','app-ui/src/','connectors/src/','data-local/src/','experience-2027/src/','engine-core/src/','outdoor-follow/src/','map-v2/src/')
+for name in packets:
+ packet=Path('/tmp')/name;assert packet.is_dir(),name
+ for p in sorted(packet.rglob('*')):
+  if not p.is_file():continue
+  rel=p.relative_to(packet).as_posix()
+  if rel.startswith(allowed) and p.suffix=='.kt' or rel in {'tools/native-durability/native_map_recipe.py','tools/native-durability/test_native_map_recipe.py'}:put(rel,p.read_bytes(),name)
+for n in ['MainActivity','OutdoorRecordingService']:
+ rel='app-ui/src/main/kotlin/com/programmesport/adaptive/'+n+'.kt';put(rel,(root/rel).read_bytes(),'root-planning-navigation-and-notification-identity')
+full=dest/'full';full.mkdir(exist_ok=True)
+for p in base.rglob('*'):
+ rel=p.relative_to(base);target=full/rel
+ if p.is_dir():target.mkdir(exist_ok=True)
+ elif not target.exists():os.link(p,target)
+for rel in selected:
+ p=full/rel;p.parent.mkdir(parents=True,exist_ok=True);t=p.with_name(p.name+'.root-overlay');t.write_bytes((dest/rel).read_bytes());os.replace(t,p)
+for name,val in [('packets.json',packets),('source-selection.json',selected),('source-history.json',history)]: (dest/name).write_text(json.dumps(val,indent=2))
+print({'packets':len(packets),'selected':len(selected),'root':str(dest)})

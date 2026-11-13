@@ -1,0 +1,34 @@
+JUnit version 4.13.2
+..E.E..E.E
+Time: 2.545
+There were 4 failures:
+1) contradictoryValueCannotKeepAChosenFirstCurveReferenceOrAchievement(com.programmesport.programme.CompositeBenchmarkIdentityJourneyTest)
+java.lang.AssertionError: expected:<[a, b]> but was:<[a, b, c]>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:120)
+	at org.junit.Assert.assertEquals(Assert.java:146)
+	at com.programmesport.programme.CompositeBenchmarkIdentityJourneyTest.contradictoryValueCannotKeepAChosenFirstCurveReferenceOrAchievement(CompositeBenchmarkIdentityJourneyTest.kt:79)
+2) allExistingUntimedRepProtocolsRejectContradictoryIdentitiesWithoutLosingValidCopies(com.programmesport.programme.CompositeBenchmarkIdentityJourneyTest)
+java.lang.AssertionError
+	at org.junit.Assert.fail(Assert.java:87)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at org.junit.Assert.assertTrue(Assert.java:53)
+	at com.programmesport.programme.CompositeBenchmarkIdentityJourneyTest.allExistingUntimedRepProtocolsRejectContradictoryIdentitiesWithoutLosingValidCopies(CompositeBenchmarkIdentityJourneyTest.kt:122)
+3) contradictoryProtocolVersionDateAndConditionsAreNotResolvedByInputOrder(com.programmesport.programme.CompositeBenchmarkIdentityJourneyTest)
+java.lang.AssertionError: expected:<[a, b]> but was:<[a, b, c]>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:120)
+	at org.junit.Assert.assertEquals(Assert.java:146)
+	at com.programmesport.programme.CompositeBenchmarkIdentityJourneyTest.contradictoryProtocolVersionDateAndConditionsAreNotResolvedByInputOrder(CompositeBenchmarkIdentityJourneyTest.kt:95)
+4) source142GoalFactsRemainExactWhileProgramCurveUsesTheSameContradictionRule(com.programmesport.programme.CompositeBenchmarkIdentityJourneyTest)
+java.lang.AssertionError
+	at org.junit.Assert.fail(Assert.java:87)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at org.junit.Assert.assertTrue(Assert.java:53)
+	at com.programmesport.programme.CompositeBenchmarkIdentityJourneyTest.source142GoalFactsRemainExactWhileProgramCurveUsesTheSameContradictionRule(CompositeBenchmarkIdentityJourneyTest.kt:137)
+
+FAILURES!!!
+Tests run: 6,  Failures: 4
+

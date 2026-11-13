@@ -1,0 +1,22 @@
+*** Begin Patch
+*** Update File: /workspace/programme-sport/app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt
+@@
+             if (!assistantOpen) SnackbarHost(snackbar, Modifier.fillMaxWidth().testTag("global-receipt-dock"))
++            if (!(routeOpen && routeOutingVisible)) OutdoorRecordingAccess2027(outingRuntime,outingBadge) {id ->
++                if(outingRuntime.state.value.metadata?.id==id) {
++                    openedOutingId=id
++                    measuredTraceId=null;openTraceRestore=false
++                    openedOutingRequest++
++                    if(!routeOpen)routeOriginTab=tab
++                    routeOpen=true;tab=3;modal=null;detailId=null
++                }
++            }
+@@
+-            outingBadge?.let { badge -> LiveOutingBar(badge, open = {
+-                openedOutingId = outingRuntime.state.value.metadata?.id
+-                measuredTraceId=null;openTraceRestore=false
+-                openedOutingRequest++
+-                if (!routeOpen) routeOriginTab = tab
+-                routeOpen = true; tab = 3; modal = null; detailId = null
+-            }) }
+*** End Patch

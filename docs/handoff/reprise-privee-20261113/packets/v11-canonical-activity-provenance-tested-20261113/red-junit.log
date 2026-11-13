@@ -1,0 +1,19 @@
+JUnit version 4.13.2
+...E.E
+Time: 1.558
+There were 2 failures:
+1) provedManualPublicationFeedsTheActualSportBilanWithoutAHealthGrant(com.programmesport.programme.ManualSessionContributionPrivacyTest)
+java.lang.AssertionError: Le seul marqueur de transport manuel prouvé n’est pas une origine Santé.
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at org.junit.Assert.assertFalse(Assert.java:65)
+	at com.programmesport.programme.ManualSessionContributionPrivacyTest.provedManualPublicationFeedsTheActualSportBilanWithoutAHealthGrant(ManualSessionContributionPrivacyTest.kt:45)
+2) aPublicManualActivityNeverOpensTheBodyPartOfACompositeWithoutConsent(com.programmesport.programme.ManualSessionContributionPrivacyTest)
+java.lang.IllegalArgumentException: Aucune source canonique pour cette séance ; aucun bilan de contribution n’est inventé.
+	at com.programmesport.programme.SessionAmbitionContributions.read(SessionAmbitionContributions.kt:72)
+	at com.programmesport.programme.ManualSessionContributionPrivacyTest.read(ManualSessionContributionPrivacyTest.kt:39)
+	at com.programmesport.programme.ManualSessionContributionPrivacyTest.aPublicManualActivityNeverOpensTheBodyPartOfACompositeWithoutConsent(ManualSessionContributionPrivacyTest.kt:71)
+
+FAILURES!!!
+Tests run: 4,  Failures: 2
+

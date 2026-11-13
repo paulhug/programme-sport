@@ -1,0 +1,1 @@
+15 sources/tests figés. Core 59/59 PASS (8 nouveaux + 51 acquis), -Werror ; validation /tmp/v11-ia-request-modes-validation-20261113/green.log. Rouge causal initial 5 cas/4 échecs red.log. SDK 7 tests écrits (resolver5, Room1 double P4, Main1 double P4), NON exécutés localement. Aucun Git/Gradle/CI/Android local. Aucune mutation centrale.

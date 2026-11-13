@@ -1,0 +1,19 @@
+--- a/engine-core/src/main/kotlin/com/programmesport/programme/CanonicalProgramContext.kt
++++ b/engine-core/src/main/kotlin/com/programmesport/programme/CanonicalProgramContext.kt
+@@ -30,6 +30,7 @@
+         val sheet=ProgramSheet.read(effective,today,catalog,zone)
+         val citations=ProgramSheet.citedDeadlines(goal.name)
+         val facts=buildList {
++            if(goal.programId!=null && program==null) add("Le programme associé est absent : les métadonnées propres sont conservées pour lecture, mais aucune proposition d’entraînement n’est préparée. Relis le rattachement ou détache explicitement l’ambition.")
+             add(sheet.deadline?.let { "Échéance effective : ${GoalDates.display(resolved.deadline!!,zone)}" +
+                 if(resolved.deadlineInherited) " (héritée du programme)." else " (propre à l’ambition)." }
+                 ?: "Aucune échéance effective ; une date citée dans la phrase ne la rétablit pas.")
+@@ -38,7 +39,7 @@
+             add("La phrase et le chemin adopté restent historiques ; aucune mesure ou réussite n’est déduite du calendrier.")
+         }
+         return View(goal,program,resolved,effective,sheet,citations,now,zone.id,
+-            Coach.active(goal) && (program==null || program.status==GoalProgramStatus.ACTIVE),facts)
++            Coach.active(goal) && (goal.programId==null || program?.status==GoalProgramStatus.ACTIVE),facts)
+     }
+ 
+     /** Binds the exact goal and parent heads, without replacing the caller's authorization projection. */

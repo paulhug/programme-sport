@@ -1,0 +1,65 @@
+{
+  "contract": "ci-lint-errors-v1",
+  "provenance": {
+    "repository": "paulhug/programme-sport",
+    "source_sha": "24d3c0a50aecb0538aaee83e4cad1d88dc137e26",
+    "run_id": 43410405580,
+    "run_attempt": 1,
+    "origin": "LOCAL_BUILD_FILES",
+    "source_binding": "EXPLICIT_CALLER_BUILD_IDENTITY",
+    "build_nonce": "cc49257506f5453ea1fbb2d2b7b66b72",
+    "started_at_ns": 1794570761212948316,
+    "build_root": "/tmp/v11-official-gradle-run-20261113",
+    "report_files": {
+      "buildout/app-ui/reports/lint-results-preview.xml": {
+        "sha256": "536761fa2e643d74639202ff8bf7441c42ee4278247ffc8ec4e0615c061928d2",
+        "bytes": 121353,
+        "mtime_ns": 1794571317573690800
+      }
+    },
+    "gradle_process_ledger_checked": true,
+    "gradle_exit_code": 1,
+    "gradle_cause": "lint-error"
+  },
+  "reports": [
+    {
+      "file": "buildout/app-ui/reports/lint-results-preview.xml",
+      "sha256": "536761fa2e643d74639202ff8bf7441c42ee4278247ffc8ec4e0615c061928d2",
+      "bytes": 121353,
+      "severities": {
+        "warning": 106,
+        "error": 1,
+        "hint": 9
+      },
+      "reported_errors": 1
+    }
+  ],
+  "errors": [
+    {
+      "id": "StateFlowValueCalledInComposition",
+      "severity": "error",
+      "message": "StateFlow.value should not be called within composition",
+      "locations": [
+        {
+          "file": "/tmp/v11-official-ci24d3-recovery-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/MapLibreRouteRenderer.kt",
+          "line": 1022,
+          "column": 81,
+          "source_code": "    val admittedStyle = loaded && styleRequestKey != null && resources.sdkEpoch.value == styleSdkEpoch &&",
+          "source_pointer": "                                                                                ~~~~~"
+        }
+      ],
+      "source_report": "buildout/app-ui/reports/lint-results-preview.xml",
+      "report_format": "lint-xml",
+      "suppressed": false,
+      "source_sha": "24d3c0a50aecb0538aaee83e4cad1d88dc137e26",
+      "file": "/tmp/v11-official-ci24d3-recovery-20261113/source/app-ui/src/main/kotlin/com/programmesport/adaptive/MapLibreRouteRenderer.kt",
+      "line": 1022,
+      "column": 81
+    }
+  ],
+  "reported_error_rows": 1,
+  "active_error_rows": 1,
+  "cross_format_deduplication": false,
+  "all_supported_reports_parsed": true,
+  "lint_pass_claim": false
+}

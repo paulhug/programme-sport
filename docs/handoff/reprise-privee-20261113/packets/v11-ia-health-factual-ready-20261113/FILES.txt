@@ -1,0 +1,7 @@
+engine-core/src/main/kotlin/com/programmesport/AssistantTurnRunner.kt
+engine-core/src/main/kotlin/com/programmesport/AssistantToolbox.kt
+engine-core/src/test/kotlin/com/programmesport/AssistantHealthToolFactsNarrationTest.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/HealthSportFactsText.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/HealthFactsReading.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/HealthFactsTool.kt
+app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantHealthFactsRunnerJourneyTest.kt

@@ -1,0 +1,5 @@
+{
+  "app-ui/src/test/kotlin/com/programmesport/adaptive/PlannedSessionStartTransactionTest.kt": "810443f66c6f953e5fb0dce56a6a47763ef7e777f902fecc668b3b3101b49ffe",
+  "app-ui/src/test/kotlin/com/programmesport/adaptive/PlannedSessionLifecycleJourneyTest.kt": "0d023194e9c6bfa81c789db1575a7ba04a319f7f3912b88d1ab95a2e8b5d81d9",
+  "app-ui/src/test/kotlin/com/programmesport/adaptive/WeekAdoptionDistinctIdentityTransactionTest.kt": "e7184ce2736e8c482c249722b10fc667f3fa4f79c8e0aab8a6e049e09e69d7db"
+}

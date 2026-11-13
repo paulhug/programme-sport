@@ -1,0 +1,11 @@
+--- a/app-ui/src/test/kotlin/com/programmesport/adaptive/JournalFormAtomicRepositoryTest.kt
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/JournalFormAtomicRepositoryTest.kt
+@@ -104,7 +104,7 @@
+     }
+     @Test fun anActivityCorrectionKeepsItsMeasuredSetsSourcesAndRawIdentitiesAndRejectsAChangedHead() = test { repo ->
+         val set = SetResult("set", "step", "bench", Block.MAIN, 1, at + 1000,
+-            Load(LoadKind.BAR_TOTAL, 50.125), reps = 5, rir = 2, techniqueOk = true)
++            Load(LoadKind.BAR_TOTAL, 50.125, "bar20", 20.0), reps = 5, rir = 2, techniqueOk = true)
+         val original = Activity("recorded", "strength", at, "Pacific/Auckland", duration = 120,
+             sources = listOf(Source(Origin.IMPORTED, "SYNTHETIC device", "record", at)), sets = listOf(set),
+             rawObservationIds = setOf("imported-source"), activeDuration = 110, effortContinuity = EffortContinuity.DATA_GAPS)

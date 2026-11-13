@@ -1,0 +1,8 @@
+experience-2027/src/main/kotlin/com/programmesport/experience/training/SetCorrection.kt
+experience-2027/src/main/kotlin/com/programmesport/experience/training/SetDraft.kt
+experience-2027/src/main/kotlin/com/programmesport/experience/training/TrainingSession.kt
+experience-2027/src/test/kotlin/com/programmesport/experience/training/SetCorrectionTest.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/TrainingPages2027.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/Training2027Host.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/Training2027.kt
+app-ui/src/test/kotlin/com/programmesport/adaptive/FinishedCorrectionJourneyTest.kt

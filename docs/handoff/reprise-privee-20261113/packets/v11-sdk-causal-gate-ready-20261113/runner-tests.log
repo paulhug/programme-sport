@@ -1,0 +1,16 @@
+test_changed_init_contract_cannot_silently_drop_fail_fast (test_ci_sdk_recovery.SdkRecoveryTests.test_changed_init_contract_cannot_silently_drop_fail_fast) ... ok
+test_events_override_preserves_observer_default_for_all_other_phases (test_ci_sdk_recovery.SdkRecoveryTests.test_events_override_preserves_observer_default_for_all_other_phases) ... ok
+test_every_expected_suite_is_required (test_ci_sdk_recovery.SdkRecoveryTests.test_every_expected_suite_is_required) ... ok
+test_exact_six_classes_bounded_command_and_isolated_xml (test_ci_sdk_recovery.SdkRecoveryTests.test_exact_six_classes_bounded_command_and_isolated_xml) ... ok
+test_failed_process_never_passes_even_with_green_xml_and_preserves_observation (test_ci_sdk_recovery.SdkRecoveryTests.test_failed_process_never_passes_even_with_green_xml_and_preserves_observation) ... ok
+test_failure_error_skip_and_empty_testcase_cannot_attest (test_ci_sdk_recovery.SdkRecoveryTests.test_failure_error_skip_and_empty_testcase_cannot_attest) ... ok
+test_missing_identity_never_starts_gradle (test_ci_sdk_recovery.SdkRecoveryTests.test_missing_identity_never_starts_gradle) ... ok
+test_missing_observation_keeps_failure_receipt_without_exception_message (test_ci_sdk_recovery.SdkRecoveryTests.test_missing_observation_keeps_failure_receipt_without_exception_message) ... ok
+test_old_directory_is_never_reused (test_ci_sdk_recovery.SdkRecoveryTests.test_old_directory_is_never_reused) ... ok
+test_other_sha_run_attempt_and_interrupted_observer_cannot_attest (test_ci_sdk_recovery.SdkRecoveryTests.test_other_sha_run_attempt_and_interrupted_observer_cannot_attest) ... ok
+test_unexpected_and_duplicate_suites_are_rejected (test_ci_sdk_recovery.SdkRecoveryTests.test_unexpected_and_duplicate_suites_are_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.030s
+
+OK

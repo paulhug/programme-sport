@@ -1,0 +1,9 @@
+OWNER FREEZE, stop all source edits after this snapshot. Four exact deltas atop clarification515 (separate immutable gel retained).
+Production: AssistantPanelCallbacks RAM identity delivery helper + new-opening envelope; AssistantScreen wires exact five review/lease invalidation+dismiss/apply ownership, old clarif cancel/finally ownership, OnDemand callbacks, observed dialogs, weekly-budget read/save owner and source after awaits.
+Root Main patch REQUIRED review: ROOT-MainActivity.patch captures stale draft and heads before LaunchedEffect; effect A cannot call global dismissal on B. MainActivity was NOT edited directly.
+Pure red: 10 tests /8 failures, labelled validation-only reproduction of old unowned closures, not actual Android/Runner claim.
+Pure green log copied verbatim. Helper and 10 tests -Werror, each sequential JVM1g; retained 515 suite included. No Gradle/native/provider/network run.
+SDK new Main3 methods WRITTEN ONLY, NOT COMPILED/EXECUTED: real P4A cancel ->B confirm/Undo, old clarification cancellation ->new question, live-budget cancelA ->B same session.
+AssistantScreen wiring and SDK are NOT qualified by pure helper compilation. Remaining: Root apply/review central patch, Android compile+SDK journeys in grouped CI; actual streamingA->StopA->B SDK not added before owner freeze. Existing exact backend Stop and QueueStop guards left unchanged after source inspection.
+No writer, Catalogue, models, permissions, storage/serialization/crypto changes.
+Previous critical immutable bases: /tmp/v11-ia-entity-clarification-ready-20261113 (515, ROOT-AppModel.patch required), /tmp/v11-ia-entity-references-ready-20261113 (504), /tmp/v11-ia-compound-boundaries-ready-20261113 (494), /tmp/v11-ia-health-early-stream-ready-20261113 (486).

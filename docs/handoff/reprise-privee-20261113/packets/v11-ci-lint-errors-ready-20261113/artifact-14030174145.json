@@ -1,0 +1,19 @@
+{
+  "id": 14030174145,
+  "name": "samsung-lint-24d3c0a50aecb0538aaee83e4cad1d88dc137e26-43410405580-1",
+  "size_in_bytes": 118972,
+  "url": "https://api.github.com/repos/paulhug/programme-sport/actions/artifacts/14030174145",
+  "archive_download_url": "https://api.github.com/repos/paulhug/programme-sport/actions/artifacts/14030174145/zip",
+  "expired": false,
+  "created_at": "2026-11-13T11:03:39Z",
+  "expires_at": "2026-11-16T11:03:38Z",
+  "updated_at": "2026-11-13T11:03:39Z",
+  "digest": "sha256:8e584eb55d6e09dcb306847e05fabb2e756e13d8568d0f7dbb7ff22e330a8da9",
+  "workflow_run": {
+    "id": 43410405580,
+    "repository_id": 1375828910,
+    "head_repository_id": 1375828910,
+    "head_branch": "codex/convergence-experience-20261102",
+    "head_sha": "24d3c0a50aecb0538aaee83e4cad1d88dc137e26"
+  }
+}

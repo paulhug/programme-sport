@@ -1,0 +1,4 @@
+87c5f954573a4b124edc451315c6b8e25b9aa4565f64ccefb75e7fba704ade69  engine-core/src/main/kotlin/com/programmesport/programme/ProgramSheetAi.kt
+99ff2d17aab02178594722a158283e0801f8826c2c64faea6a05ee144426b485  engine-core/src/main/kotlin/com/programmesport/programme/ProgramSheetAiAttribution.kt
+237cc06b9644bdce5d968f6db601476d2764f9e0f977c10e81f9fbdb99a59582  engine-core/src/test/kotlin/com/programmesport/programme/ProgramSheetAiAttributionTest.kt
+e62656d90f4169e714150317c3f8ae33a03996260dfd9442764a8a7f046e0ec5  app-ui/src/test/kotlin/com/programmesport/adaptive/CreationProgramAxesReviewJourneyTest.kt

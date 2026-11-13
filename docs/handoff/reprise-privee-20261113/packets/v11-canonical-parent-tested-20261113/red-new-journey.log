@@ -1,0 +1,20 @@
+JUnit version 4.13.2
+...E.E.
+Time: 1.48
+There were 2 failures:
+1) aMissingParentKeepsReadableRawMetadataWithAnExplicitTrainingBlocker(com.programmesport.CanonicalWeekInheritanceJourneyTest)
+java.lang.AssertionError
+	at org.junit.Assert.fail(Assert.java:87)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at org.junit.Assert.assertFalse(Assert.java:65)
+	at org.junit.Assert.assertFalse(Assert.java:75)
+	at com.programmesport.CanonicalWeekInheritanceJourneyTest.aMissingParentKeepsReadableRawMetadataWithAnExplicitTrainingBlocker(CanonicalWeekInheritanceJourneyTest.kt:50)
+2) absentOrRetractedParentNeverReactivatesTheRawChildInTheWeek(com.programmesport.CanonicalWeekInheritanceJourneyTest)
+java.lang.AssertionError: Parent absent : aucune valeur propre ne doit redevenir une intention d’entraînement.
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at com.programmesport.CanonicalWeekInheritanceJourneyTest.absentOrRetractedParentNeverReactivatesTheRawChildInTheWeek(CanonicalWeekInheritanceJourneyTest.kt:41)
+
+FAILURES!!!
+Tests run: 5,  Failures: 2
+

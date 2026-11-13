@@ -1,0 +1,14 @@
+#!/bin/bash
+set -euo pipefail
+HERE=/tmp/v11-main-core-integration-20261113-01
+LIB=$HERE/tools/local-jvm-harness/libs
+JAVA=/workspace/sport-toolchain/java21/bin/java
+COMPILER="$LIB/kotlin-compiler-embeddable-2.4.20.jar:$LIB/kotlin-stdlib-2.4.20.jar:$LIB/kotlin-script-runtime-2.4.20.jar:$LIB/kotlin-reflect-2.4.20.jar:$LIB/annotations-26.0.2.jar:$LIB/kotlinx-coroutines-core-jvm-1.10.2.jar"
+DEPS=$(cat "$HERE/dependencies.txt")
+CP="$DEPS$LIB/junit-4.13.2.jar:$LIB/hamcrest-core-1.3.jar:$HERE/out/domain-model:$HERE/out/content:$HERE/out/engine-core"
+mkdir -p "$HERE/out/engine-core-test" "$HERE/out/experience-main" "$HERE/out/experience-test"
+"$JAVA" -Xmx2g -cp "$COMPILER" org.jetbrains.kotlin.cli.jvm.K2JVMCompiler -Xplugin="$LIB/kotlin-serialization-compiler-plugin-embeddable-2.4.20.jar" -no-stdlib -jvm-target 17 -nowarn -module-name engine-core -Xfriend-paths="$HERE/out/engine-core" -cp "$CP" -d "$HERE/out/engine-core-test" @"$HERE/engine-test-sources.txt" > "$HERE/engine-test-build.log" 2>&1
+"$JAVA" -Xmx2g -cp "$COMPILER" org.jetbrains.kotlin.cli.jvm.K2JVMCompiler -no-stdlib -jvm-target 17 -nowarn -module-name experience-2027 -cp "$CP" -d "$HERE/out/experience-main" "$HERE/experience-2027/src/main/kotlin" > "$HERE/experience-main-build.log" 2>&1
+"$JAVA" -Xmx2g -cp "$COMPILER" org.jetbrains.kotlin.cli.jvm.K2JVMCompiler -no-stdlib -jvm-target 17 -nowarn -module-name experience-2027 -Xfriend-paths="$HERE/out/experience-main" -cp "$HERE/out/experience-main:$CP" -d "$HERE/out/experience-test" "$HERE/experience-2027/src/test/kotlin" > "$HERE/experience-test-build.log" 2>&1
+CP="$HERE/out/engine-core-test:$HERE/out/experience-main:$HERE/out/experience-test:$CP:$HERE/content/src/main/resources:$HERE/engine-core/src/main/resources:$HERE/engine-core/src/test/resources"
+printf '%s' "$CP" > "$HERE/classpath.txt"

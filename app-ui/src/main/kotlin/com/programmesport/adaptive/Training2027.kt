@@ -25,6 +25,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -78,6 +79,9 @@ sealed interface TrainingCommand {
 
 /** Temps restant d'un minuteur en millisecondes ; `null` quand l'origine de l'horloge est inconnue. */
 fun interface TimerReader { fun remainingMillis(t: Timer): Long? }
+
+/** Optional host-supplied keyboard obstruction; production uses the platform IME insets. */
+internal val LocalTrainingKeyboardInsets = compositionLocalOf<WindowInsets?> { null }
 
 /** Outils de séance fournis par l'hôte ; `null` = absent de cette séance. */
 data class TrainingTools(
@@ -204,6 +208,8 @@ private fun TrainingLiveBody(
     val gestureCurrent = trainingGestureCurrent()
     val scopedSend: (TrainingCommand) -> Unit = { command -> if (gestureCurrent()) send(scopeTrainingCommand(command, renderedSource)) }
     var selected by rememberSaveable(scene.sessionId) { mutableStateOf<String?>(null) }
+    // The Root private RAM registry owns this holder; detail navigation must not unregister an unsaved correction.
+    val detailStates = rememberSaveableStateHolder()
     var toolsOpen by rememberSaveable(scene.sessionId) { mutableStateOf(false) }
     val sourceCurrent = LocalTrainingSourceCurrent.current
     val finishRevision = remember(renderedSource, scene) { trainingConfirmationRevision(renderedSource, scene, "finish-session") }
@@ -275,19 +281,24 @@ private fun TrainingLiveBody(
     val initialDistanceText = seed?.distanceM?.let(::recordedNumberFr).orEmpty()
     val distanceEntry = rememberSaveable(draftOwner, saver = ownedSetInputSaver(draftOwner, initialDistanceText)) { mutableStateOf(initialDistanceText) }
 
-    // Texte agrandi : l'en-tête et le rail défilent avec la séance ; seule l'action principale reste fixe
-    // (sinon, à 200 % sur 360 dp, ils occupaient tout l'écran et la série n'avait plus de place).
+    // L'en-tête et les commandes rejoignent le défilement quand la place manque ;
+    // les brouillons restent au-dessus de ce choix de layout, avec leurs propriétaires inchangés.
     val large = largeText()
     val top: @Composable () -> Unit = {
         TrainingHeader(scene, elapsedFr?.let(SessionClockWording::humanize), busy, scopedSend, minimize) { toolsOpen = true }
         TrainingRail(scene, selected) { id -> selected = if (selected == id) null else id }
     }
     val admittedStatusSource = statusSource
+    val keyboardInsets = LocalTrainingKeyboardInsets.current ?: WindowInsets.ime
+    val keyboardVisible = keyboardInsets.getBottom(androidx.compose.ui.platform.LocalDensity.current) > 0
+    BoxWithConstraints(Modifier.fillMaxSize().windowInsetsPadding(keyboardInsets.only(WindowInsetsSides.Bottom))) {
+    // A large footer must not remove the input viewport. In compact/IME layouts it is reachable in the same scroll.
+    val scrollActions = large || maxHeight < 480.dp || keyboardVisible
     Column(Modifier.fillMaxSize().testTag("training-live")) {
-        if (!large) top()
+        if (!scrollActions) top()
         Box(Modifier.weight(1f).fillMaxWidth()) {
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-            if (large) top()
+            if (scrollActions) top()
             Column(Modifier.fillMaxWidth().padding(horizontal = Spacing.pageMargin, vertical = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 status?.takeIf { admittedStatusSource == null || admittedStatusSource == renderedSource && sourceCurrent(admittedStatusSource) }?.let {
@@ -297,7 +308,9 @@ private fun TrainingLiveBody(
                 }
                 if (recovery?.needed == true && recoveryClock != null) SessionRecoveryCard(recovery, busy, recoveryClock, scopedSend) { setFinish(true) }
                 selected?.let { id -> scene.rail.firstOrNull { it.id == id } }?.let { step ->
-                    StepDetail(step, scene, busy, openExercise, scopedSend, correction, inventory, tools.adaptEdit) { selected = null }
+                    detailStates.SaveableStateProvider("${scene.sessionId}:${step.id}") {
+                        StepDetail(step, scene, busy, openExercise, scopedSend, correction, inventory, tools.adaptEdit) { selected = null }
+                    }
                 }
                 AnimatedContent(focus, label = "training-focus", contentKey = { focusKey(it) },
                     transitionSpec = { if (motion) fadeIn(tween(220)) togetherWith fadeOut(tween(120)) else EnterTransition.None togetherWith ExitTransition.None }) { f ->
@@ -310,7 +323,7 @@ private fun TrainingLiveBody(
                             is Focus.Rest -> RestFocus(f, scene, timers, panelBusy, panelSend, openExercise, now) { selected = it }
                             is Focus.Transition -> TransitionFocus(f, scene, panelBusy, panelSend, openExercise) { selected = it }
                             is Focus.Paused -> {
-                                PausedFocus(f, elapsedFr)
+                                PausedFocus(f, timers)
                                 f.workBeforePause?.let { LiveStepGuidance2027(it.step.id, LiveGuidancePhase.PAUSED, busy, openExercise) }
                             }
                             is Focus.AllDone -> AllDoneFocus(f, scene, panelBusy, panelSend) { selected = it }
@@ -342,9 +355,11 @@ private fun TrainingLiveBody(
                 SessionToolsEntry(scene, busy, { toolsOpen = true }) { setFinish(true) }
                 Spacer(Modifier.height(8.dp))
             }
+            if (scrollActions) BottomAction(scene, draft, confirmFinish, busy, ::setFinish, scopedSend, newId, now)
             }
         }
-        BottomAction(scene, draft, confirmFinish, busy, ::setFinish, scopedSend, newId, now)
+        if (!scrollActions) BottomAction(scene, draft, confirmFinish, busy, ::setFinish, scopedSend, newId, now)
+    }
     }
     if (burst.value < 1f) {
         val hero = universe(Universe.TRAINING).hero
@@ -530,11 +545,17 @@ private fun StepDetail(step: RailStep, scene: LiveScene, busy: Boolean, openExer
     val gestureCurrent = trainingGestureCurrent()
     val attached = remember(step.id) { booleanArrayOf(true) }
     DisposableEffect(attached) { onDispose { attached[0] = false } }
-    fun closeDetail() { if (gestureCurrent()) { attached[0] = false; close() } }
     var editing by rememberSaveable(step.id) { mutableStateOf<String?>(null) }
     var resetRevision by rememberSaveable(step.id) { mutableStateOf<String?>(null) }
     var resetStale by rememberSaveable(step.id) { mutableStateOf(false) }
     val source = LocalTrainingSource.current
+    val sourceCurrent = LocalTrainingSourceCurrent.current
+    val latestScene by rememberUpdatedState(scene)
+    val latestStep by rememberUpdatedState(step)
+    val latestBusy by rememberUpdatedState(busy)
+    fun detailCurrent() = attached[0] && gestureCurrent() && latestScene == scene && latestStep == step &&
+        (source == null || sourceCurrent(source))
+    fun closeDetail() { if (detailCurrent()) { attached[0] = false; close() } }
     val currentRevision = remember(source, scene, step.id) { trainingConfirmationRevision(source, scene, step.id) }
     LaunchedEffect(resetRevision, currentRevision) {
         if (resetRevision != null && resetRevision != currentRevision) { resetRevision = null; resetStale = true }
@@ -554,7 +575,7 @@ private fun StepDetail(step: RailStep, scene: LiveScene, busy: Boolean, openExer
                     Text("Série ${line.ordinal} : ${line.textFr}${if (line.corrected) " · corrigée" else ""}", Modifier.weight(1f),
                         style = MaterialTheme.typography.bodySmall)
                     if (correction != null && editing != line.resultId && correction(line.resultId) != null)
-                        TextButton({ editing = line.resultId },
+                        TextButton({ if (detailCurrent() && !latestBusy) editing = line.resultId },
                             Modifier.testTag("training-live-correct-${line.resultId}")) { Text("Corriger") }
                 }
                 if (editing == line.resultId) CorrectionEditor(correction?.invoke(line.resultId), busy, inventory,
@@ -563,20 +584,20 @@ private fun StepDetail(step: RailStep, scene: LiveScene, busy: Boolean, openExer
                 }
             }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                TextButton({ openExercise(step.exerciseId) }) { Text("Voir la fiche") }
+                TextButton({ if (detailCurrent()) openExercise(step.exerciseId) }) { Text("Voir la fiche") }
                 if (guide != null && explanation != null) {
-                    TextButton({ explanation(guide.question(TrainingExplanationTopic.MOVEMENT)) }, enabled = !busy,
+                    TextButton({ if (detailCurrent() && !latestBusy) explanation(guide.question(TrainingExplanationTopic.MOVEMENT)) }, enabled = !busy,
                         modifier = Modifier.testTag("training-detail-explain-movement-${step.id}")) { Text("Expliquer ce mouvement") }
-                    TextButton({ explanation(guide.question(TrainingExplanationTopic.PLANNED_LOAD)) }, enabled = !busy,
+                    TextButton({ if (detailCurrent() && !latestBusy) explanation(guide.question(TrainingExplanationTopic.PLANNED_LOAD)) }, enabled = !busy,
                         modifier = Modifier.testTag("training-detail-explain-load-${step.id}")) { Text("Expliquer le prévu de cette étape") }
                 }
-                if (step.id in scene.actions.returnTo) TextButton({ send(TrainingCommand.Act(ActionKind.RETURN, step.id)); closeDetail() }, enabled = !busy,
+                if (step.id in scene.actions.returnTo) TextButton({ if (detailCurrent() && !latestBusy) { send(TrainingCommand.Act(ActionKind.RETURN, step.id)); closeDetail() } }, enabled = !busy,
                     modifier = Modifier.testTag("training-detail-return-${step.id}")) { Text("Reprendre maintenant") }
-                if (adaptEdit != null && step.id in scene.actions.replaceable) TextButton({ adaptEdit(com.programmesport.PlanEditKind.REPLACE, step.id); closeDetail() },
+                if (adaptEdit != null && step.id in scene.actions.replaceable) TextButton({ if (detailCurrent() && !latestBusy) { adaptEdit(com.programmesport.PlanEditKind.REPLACE, step.id); closeDetail() } },
                     enabled = !busy, modifier = Modifier.testTag("training-replace-${step.id}")) { Text("Remplacer") }
-                if (adaptEdit != null && step.id in scene.actions.removable) TextButton({ adaptEdit(com.programmesport.PlanEditKind.REMOVE, step.id); closeDetail() },
+                if (adaptEdit != null && step.id in scene.actions.removable) TextButton({ if (detailCurrent() && !latestBusy) { adaptEdit(com.programmesport.PlanEditKind.REMOVE, step.id); closeDetail() } },
                     enabled = !busy, modifier = Modifier.testTag("training-remove-${step.id}")) { Text("Retirer") }
-                if (step.id in scene.actions.resetSteps && resetRevision == null) TextButton({ resetRevision = currentRevision; resetStale = false }, enabled = !busy,
+                if (step.id in scene.actions.resetSteps && resetRevision == null) TextButton({ if (detailCurrent() && !latestBusy) { resetRevision = currentRevision; resetStale = false } }, enabled = !busy,
                     modifier = Modifier.testTag("training-reset-step-${step.id}")) { Text("Remettre à zéro") }
                 TextButton(::closeDetail) { Text("Fermer") }
             }
@@ -585,8 +606,8 @@ private fun StepDetail(step: RailStep, scene: LiveScene, busy: Boolean, openExer
             if (resetRevision == currentRevision && step.id in scene.actions.resetSteps) InlineConfirm(
                 "Les ${step.results.size} résultat${if (step.results.size > 1) "s" else ""} de cet exercice seront retirés ; les autres sont conservés. La correction reste dans le journal. " +
                     "Le brouillon et le minuteur de la série en cours devront être repris. Le temps total déjà mesuré reste conservé.",
-                "Remettre à zéro", busy, "training-reset-step-confirm", { if (gestureCurrent()) resetRevision = null }) {
-                if (attached[0] && gestureCurrent() && resetRevision == currentRevision) {
+                "Remettre à zéro", busy, "training-reset-step-confirm", { if (detailCurrent()) resetRevision = null }) {
+                if (detailCurrent() && !latestBusy && resetRevision == currentRevision) {
                     send(TrainingCommand.Act(ActionKind.RESET_STEP, step.id))
                     resetRevision = null
                 }
@@ -758,7 +779,8 @@ private fun SetCard(d: SetDraft, change: (SetDraft) -> Unit, inventory: List<Equ
     DisposableEffect(attached) { onDispose { attached[0] = false } }
     val latestDraft by rememberUpdatedState(d)
     val latestBusy by rememberUpdatedState(busy)
-    fun editable() = !latestBusy && latestDraft == d && attached[0] && gestureCurrent() && (source == null || sourceCurrent(source))
+    val latestInventory by rememberUpdatedState(inventory)
+    fun editable() = !latestBusy && latestDraft == d && latestInventory == inventory && attached[0] && gestureCurrent() && (source == null || sourceCurrent(source))
     val update: (SetDraft) -> Unit = { next ->
         if (!busy && editable()) {
             if (next.load != d.load) loadEntry.value = next.loadInputFr
@@ -821,13 +843,19 @@ private fun SetCard(d: SetDraft, change: (SetDraft) -> Unit, inventory: List<Equ
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth().testTag("training-load-input"),
                 )
-                val down = LoadSteps.next(d.load, inventory, up = false)
-                val up = LoadSteps.next(d.load, inventory, up = true)
+                val down = LiveSetLoadSteps.next(d, inventory, up = false)
+                val up = LiveSetLoadSteps.next(d, inventory, up = true)
+                LiveSetLoadSteps.noticeFr(d, inventory)?.let { notice ->
+                    Text(notice, style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.testTag("training-live-stock-unrelated"))
+                }
                 val (roundedAmount, roundedConvention) = Prescriptions.loadParts(d.load)
                 val amount = d.load.kg?.let { roundedAmount.replace("${number(it)} kg", "${recordedNumberFr(it)} kg") } ?: roundedAmount
                 val convention = d.load.kg?.let { roundedConvention?.replace("${number(it)} kg", "${recordedNumberFr(it)} kg") } ?: roundedConvention
                 Stepper("Charge${convention?.let { " · $it" } ?: ""}", amount, "training-load",
-                    enabled = !busy, minus = down?.let { { update(d.withLoad(it)) } }, plus = up?.let { { update(d.withLoad(it)) } },
+                    enabled = !busy,
+                    minus = down?.let { { LiveSetLoadSteps.prepare(d, inventory, latestInventory, up = false)?.let(update) } },
+                    plus = up?.let { { LiveSetLoadSteps.prepare(d, inventory, latestInventory, up = true)?.let(update) } },
                     hint = when {
                         d.load.kg == null -> "inconnue : indique la charge utilisée, jamais 0 kg à la place"
                         d.loadFromPrevious -> "charge de la série précédente"
@@ -1074,7 +1102,7 @@ private fun MoreDetails(d: SetDraft, change: (SetDraft) -> Unit, distanceEntry: 
 
 /** Un anneau de temps : il se vide, il ne décide rien. */
 @Composable
-private fun TimeRing(remainingMs: Long?, totalSeconds: Int, label: String, tag: String, breathe: Boolean = false) {
+private fun TimeRing(remainingMs: Long?, totalSeconds: Int, label: String, tag: String, breathe: Boolean = false, descriptionFr: String? = null) {
     // L'anneau porte la braise de l'univers : du corail au violet, le long du temps restant.
     val hero = universe(Universe.TRAINING).hero
     val track = MaterialTheme.colorScheme.outlineVariant.copy(alpha = .6f)
@@ -1116,7 +1144,7 @@ private fun TimeRing(remainingMs: Long?, totalSeconds: Int, label: String, tag: 
         else -> .8f
     }
     Box(Modifier.size(ring).semantics(mergeDescendants = true) {
-        contentDescription = if (seconds == null) "$label : temps inconnu" else "$label : ${com.programmesport.HumanDuration.seconds(seconds.toLong(), com.programmesport.HumanDuration.Precision.SECONDS)} restantes"
+        contentDescription = descriptionFr ?: if (seconds == null) "$label : temps inconnu" else "$label : ${com.programmesport.HumanDuration.seconds(seconds.toLong(), com.programmesport.HumanDuration.Precision.SECONDS)} restantes"
     }.testTag(tag), contentAlignment = Alignment.Center) {
         Canvas(Modifier.fillMaxSize()) {
             val stroke = 18.dp.toPx()
@@ -1188,12 +1216,14 @@ private fun WorkTimer(scene: LiveScene, f: Focus.Work, timers: TimerReader, busy
     val tick = rememberTick(now = now)
     val target = f.draft.targetSeconds ?: return
     val timer = f.workTimer
-    val remaining = if (timer == null) target * 1000L else tick.let { timers.remainingMillis(timer) }
+    val reading = timer?.let { t -> tick.let { timers.remainingMillis(t) } }
+    val display = SessionTimerPresentation.work(timer, target, reading, f.step.perSide)
+    val remaining = display.remainingMillis
     val active = (scene.focus as? Focus.Work)?.let { it.step.id == f.step.id && it.ordinal == f.ordinal && it.workTimer == f.workTimer } == true
     TimerEndCue(f.workTimer, if (f.workTimer == null) null else remaining, rest = false,
         owner = "${scene.sessionId}:work:${f.step.id}:${f.ordinal}", active = active, timers = timers)
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        TimeRing(remaining, f.workTimer?.seconds ?: target, if (f.step.perSide) "un côté" else "durée prévue", "training-work-timer")
+        TimeRing(remaining, f.workTimer?.seconds ?: target, display.labelFr, "training-work-timer", descriptionFr = display.descriptionFr)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             if (scene.actions.startTimer) FilledTonalButton({ send(TrainingCommand.Act(ActionKind.START_TIMER)) }, enabled = !busy,
                 modifier = Modifier.testTag("training-timer-start")) { Text(if (f.workTimer == null) "Démarrer" else "Reprendre") }
@@ -1202,11 +1232,8 @@ private fun WorkTimer(scene: LiveScene, f: Focus.Work, timers: TimerReader, busy
             if (scene.actions.resetTimer) TextButton({ send(TrainingCommand.Act(ActionKind.RESET_TIMER)) }, enabled = !busy,
                 modifier = Modifier.testTag("training-timer-reset")) { Text("Remettre au départ") }
         }
-        Text(when {
-            remaining == null -> "Temps inconnu : l'origine du minuteur a changé. Remets-le au départ si besoin."
-            remaining == 0L -> "Temps prévu écoulé. Indique ce que tu as fait, puis valide."
-            else -> "Le minuteur ne remplit ni ne valide la série."
-        }, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(display.stateFr, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.testTag("training-work-timer-state"))
     }
 }
 
@@ -1288,11 +1315,19 @@ private fun TransitionFocus(f: Focus.Transition, scene: LiveScene, busy: Boolean
 }
 
 @Composable
-private fun PausedFocus(f: Focus.Paused, elapsedFr: String?) {
+private fun PausedFocus(f: Focus.Paused, timers: TimerReader) {
+    val source = LocalTrainingSource.current
+    val timerState = when {
+        source?.stage == com.programmesport.Stage.PAUSED -> SessionTimerPresentation.paused(
+            listOfNotNull(source.timer, source.workTimer).map(timers::remainingMillis))
+        else -> f.workBeforePause?.let { work -> SessionTimerPresentation.paused(
+            listOfNotNull(work.workTimer).map(timers::remainingMillis)) }
+            ?: "La séance attend ton signal pour reprendre. Les temps restants ne sont pas disponibles dans cette vue."
+    }
     Column(Modifier.fillMaxWidth().testTag("training-paused"), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text("Séance en pause", style = MaterialTheme.typography.headlineSmall, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
-        Text("Pause ${f.wasFr}. Les minuteurs sont suspendus. Les séries déjà validées sont conservées ; aucune série en cours n’est validée par la pause.", style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text("Pause ${f.wasFr}. $timerState Les séries déjà validées sont conservées ; aucune série en cours n’est validée par la pause.", style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("training-paused-timer-state"))
     }
 }
 
@@ -1432,7 +1467,7 @@ private fun ToolRow(label: String, tag: String, enabled: Boolean, onClick: () ->
     }
 }
 
-/** L'action principale du moment, toujours à la même place, sous le pouce. */
+/** L'action principale du moment ; le parent la fixe ou la rend défilable selon la place disponible. */
 @Composable
 private fun BottomAction(scene: LiveScene, draft: SetDraft?, confirmFinish: Boolean, busy: Boolean, setConfirm: (Boolean) -> Unit,
     send: (TrainingCommand) -> Unit, newId: () -> String, now: () -> Long) {
@@ -1469,7 +1504,7 @@ private fun BottomAction(scene: LiveScene, draft: SetDraft?, confirmFinish: Bool
                         d.build(newId(), now())?.let { send(TrainingCommand.Validate(it)) }
                     } }, busy, enabled = !blocked,
                         modifier = Modifier.fillMaxWidth().testTag("training-validate")) {
-                        Text("Valider · ${d.summaryFr}", maxLines = if (largeText()) 4 else 2, overflow = TextOverflow.Ellipsis, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                        Text("Valider · ${d.summaryFr}", textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                     }
                 }
                 is Focus.Rest, is Focus.Transition -> {
@@ -1480,7 +1515,7 @@ private fun BottomAction(scene: LiveScene, draft: SetDraft?, confirmFinish: Bool
                             next == null -> "Je suis prêt"
                             next.sameStep -> "Je suis prêt · série ${next.ordinal}"
                             else -> "Commencer · ${next.step.nameFr}"
-                        }, maxLines = if (largeText()) 3 else 1, overflow = TextOverflow.Ellipsis, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                        }, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                     }
                 }
                 is Focus.Paused -> if (scene.actions.resume) LiveButton({ send(TrainingCommand.Act(ActionKind.RESUME)) }, busy,

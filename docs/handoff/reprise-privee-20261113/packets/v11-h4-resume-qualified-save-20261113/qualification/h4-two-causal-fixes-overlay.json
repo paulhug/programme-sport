@@ -1,0 +1,20 @@
+{
+  "scope": "H4_PLUS_TWO_CAUSAL_FIXES",
+  "base_git_sha": "24d3c0a50aecb0538aaee83e4cad1d88dc137e26",
+  "h4_selection_sha256": "bfa0356115670e6ece53939a50c55fbe3d227ae29535e4147693051b258f654e",
+  "actual_source_manifest_sha256": "6fb4f217bbe70d4eb1c7433f5b41a16b392a3ae8d1a35c33a54bae72feafc497",
+  "exact_deltas": [
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/Training2027Host.kt",
+      "base_h4_sha256": "94c1a1d7d723ed4f25db25ef44a3d8c73f608ffc60d4ba0e8da2e0a8b281f9e8",
+      "sha256": "63c6e0d2466c3324a1c603ba35fea9f894ef45ea662707da818cf20906843a26"
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorGpxPickerJourneyTest.kt",
+      "base_h4_sha256": "0cab1bfb04c2761d099817e143690364008c61903cc58022dbcb39d6423a43b0",
+      "sha256": "b4363457e8d3feeb9bba1c37b917e72a47984c091dad3b22fe4b58577e0a0556"
+    }
+  ],
+  "other_files_unchanged": 4875,
+  "later_I_packets_applied": false
+}

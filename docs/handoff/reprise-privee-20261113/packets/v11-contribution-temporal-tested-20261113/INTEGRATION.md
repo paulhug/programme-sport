@@ -1,0 +1,9 @@
+# Bilan sportif : réalisation observée à l’instant courant
+
+Delta possédé : un hunk de SessionAmbitionContributions + un nouveau parcours6cas. API/DTO inchangés. NextSportSession et toutes méthodes de prescription restent inchangés.
+
+Défaut causal : ProgramProgress exclut correctement les réalisations futures, mais SessionAmbitionContributions admettait encore une source future comme ActivityWork CARDIO (volume observé600s/540s/1000m), y compris PARTIAL ou correction déplaçant une réalisation dans le futur. Correction : observed requiert également current.at<=after.at. La source afterActivity et ses références de révision ne sont pas supprimées ; aucun fait futur n’est attribué comme déjà observé.
+
+Parcours réel : ambition ADOPT + heldPath6axes, SessionReducer guidée complète ; complété/partiel/correctionversfutur rougesavant ; borne temporelle inclusive positive ; pullup et dead_hang distincts ; pompes100/180s puisPARTIAL50 garde historique100 ; correction100→80 et retraitDUrepère invalident la référence courante sans présenter perte physiologique ni effacer avant/sources ; gras/cardio sans capacité mesurée restent nonmesurés. La prochaine proposition reste identique avec activité future ou simple prescription : ces gardes existantes passent déjà au rouge, aucun nouveau moteur n’est ajouté.
+
+Qualification : six nouveaux cas identiques rouge/vert, trois échecs causaux avant ;35/35 après en4,742s sur4classes (nouveau parcours + SessionAmbitionContributionsTest + NextSportSessionTest + CompositeTemporalRealizationJourneyTest). Acquis inchangés. Main3modules de référence précédemment compilés ; ici overlay3fichiers compilé puis tests+ces mêmes Main source. Deux supports Engine/CoachRecovery exacts Temporal248 sont capturés pour la reproductibilité mais ne font PAS partie du delta. Ne publier que FILES.txt et ne pas remettre d’underlay sur d’autres sources. Flags17/-nowarn ; aucune prétention Werror/SDK/CI.

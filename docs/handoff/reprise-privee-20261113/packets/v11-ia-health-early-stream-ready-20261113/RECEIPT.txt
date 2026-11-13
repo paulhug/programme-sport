@@ -1,0 +1,10 @@
+Health early streaming: exact final source freeze.
+Causal red: 6 tests / 5 failures against acquired Outcome479 (red.log).
+Initial green: 485/485 PASS, 37.807s (green.log).
+Final green after header, impersonal distance/energy and unnamed-value coverage: 486/486 PASS, 21.914s (final-green.log).
+Kotlin JVM compiler 2.4.20, Java21, jvm-target17, serialization plugin, -Werror.
+Four main delta sources compiled, plus unchanged AssistantTurnPlanner read-only for same-module smart casts; one new test file.
+No Android/SDK/Gradle/native/network execution. No writer, permission, catalogue, storage or central change.
+Action completion preview guard remains active; independent explanations and native verified pace calculation preserved.
+Health preview findings are deferred before the canonical read, including refused/absent/old periods. Final canonical Health445 publication remains authoritative and preserves a real zero.
+Dependency: acquired Outcome479 + Health445/G438 exact compiled layers used by green.sh.

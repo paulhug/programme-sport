@@ -31,6 +31,7 @@ import kotlinx.coroutines.withTimeoutOrNull
  * [SessionActionSafety]. Annulation d'adaptation et éditeur restent les capacités du moteur réel.
  * [SessionTime] lit les millisecondes monotones et conserve une origine inconnue explicite.
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun TrainingLiveHost(
     vm: AppModel,
@@ -70,10 +71,11 @@ internal fun TrainingLiveHost(
     val scene = remember(s, restrictions) {
         LiveSessions.scene(LiveInputs(s, exercises, ProbeClock(System.currentTimeMillis(), SystemClock.elapsedRealtime(), vm.boot()), restrictions))
     }
-    // Adaptation ouverte : « KIND » ou « KIND:étape » (identités seulement, aucune valeur de séance).
-    var editor by rememberSaveable(s.id) { mutableStateOf<String?>(null) }
-    var adaptation by rememberSaveable(s.id) { mutableStateOf<String?>(null) }
-    var budget by rememberSaveable(s.id) { mutableStateOf(false) }
+    // The click captures its reviewed source in the existing Activity RAM memory BEFORE the sheet mounts.
+    // Only the opaque key is saveable. A restored key without RAM never blesses today's source.
+    val openings: LiveSheetReceiptMemory = androidx.lifecycle.viewmodel.compose.viewModel(key = "training-live-opening-reviews")
+    openings.bindEpoch(vm.dataEpoch)
+    var openingKey by rememberSaveable(s.id) { mutableStateOf<String?>(null) }
     // Volatile runtime events, claimed once while STARTED. No inferred/replayed action-size cues.
     val sent = remember(owner) { mutableMapOf<String, Session>() }
     var cue by remember { mutableStateOf<Pair<Long, Cue>?>(null) }
@@ -130,7 +132,7 @@ internal fun TrainingLiveHost(
     }
     val duration = SessionTime.reading(s, clock)
     val recovery = remember(s, clock) { SessionRecovery.inspect(s, clock) }
-    val elapsed = duration.exactMillis?.let { "${HumanDuration.seconds(it / 1000)} mesurées depuis le début" }
+    val elapsed = duration.exactMillis?.let { "${HumanDuration.seconds(it / 1000)} depuis le début, pauses et repos compris" }
         ?: SessionClockWording.liveFr(LivePresence.startedFr(s, clock.wall, zone))
     // Fantôme de la dernière fois : pour chaque exercice, la séance la plus récente (hors celle-ci) qui l'a fait.
     val previous = remember(state.sessions, s.id, zone) { previousPerformances(state.sessions, s.id, zone) }
@@ -148,6 +150,21 @@ internal fun TrainingLiveHost(
         gestureCurrent() && runtime.attached(owner) && vm.dataEpoch.value == dataEpoch &&
             vm.state.value.sessions.singleOrNull { it.id == source.id } == source
     } }
+    fun openReview(operation: String) {
+        if (!sourceCurrent(s) || vm.busy.value || openingKey != null) {
+            if (runtime.attached(owner) && vm.dataEpoch.value == dataEpoch)
+                vm.message.value = "Relis la séance conservée et termine la revue déjà ouverte avant de demander une adaptation."
+            return
+        }
+        val key = java.util.UUID.randomUUID().toString()
+        openings.record(key, s, operation, vm.dataEpoch.value)
+        openingKey = key
+    }
+    fun closeReview(key: String) {
+        if (openingKey != key) return
+        openings.find(key, vm.dataEpoch.value)?.let(openings::retire)
+        openingKey = null
+    }
     val explanation: ((TrainingExplanationRequest) -> Unit)? = remember(vm, owner, dataEpoch, onAsk, gestureCurrent) {
         onAsk?.let { ask -> { request ->
             val current = vm.state.value.sessions.singleOrNull { it.id == request.sessionId }
@@ -170,14 +187,15 @@ internal fun TrainingLiveHost(
             scene, timers, busy, ::send,
             openExercise = { id -> exercises[id]?.let(exercise) },
             tools = TrainingTools(
-                adapt = { editor = PlanEditKind.REPLACE.name },
-                liveAdapt = { adaptation = it.name },
-                liveBudget = {
-                    if (sourceCurrent(s)) budget = true
-                    else vm.message.value = "La séance a changé. Relis la suite affichée avant de fixer son budget."
-                },
-                ask = onAsk?.let { ask -> { ask(AssistantContextSelection(kind = "session", id = s.id), "Explique ma séance et comment adapter les prochains efforts.") } },
-                adaptEdit = { kind, target -> editor = listOfNotNull(kind.name, target).joinToString(":") },
+                adapt = { openReview("editor:${PlanEditKind.REPLACE.name}") },
+                liveAdapt = { openReview("adaptation:${it.name}") },
+                liveBudget = { openReview("budget") },
+                ask = onAsk?.let { ask -> {
+                    if (sourceCurrent(s) && !vm.busy.value) ask(AssistantContextSelection(kind = "session", id = s.id), "Explique ma séance et comment adapter les prochains efforts.")
+                    else if (runtime.attached(owner) && vm.dataEpoch.value == dataEpoch)
+                        vm.message.value = "Relis la séance conservée avant de poser une question depuis cet ancien affichage."
+                } },
+                adaptEdit = { kind, target -> openReview("editor:" + listOfNotNull(kind.name, target).joinToString(":")) },
                 pain = pain,
                 route = if (s.plan.sport == "run") routes else null,
                 timeline = { TrainingReports.timeline(s, exercises, zone) },
@@ -194,16 +212,31 @@ internal fun TrainingLiveHost(
             recoveryClock = runtime.clock::now,
         )
     } }
-    adaptation?.let { signal ->
-        LiveAdaptationSheet(vm, s, LiveAdaptationSignal.valueOf(signal), dismiss = { adaptation = null },
-            isCurrent = { runtime.attached(owner) && vm.dataEpoch.value == dataEpoch && adaptation == signal })
-    }
-    if (budget) LiveBudgetAdaptationSheet(vm, s, dismiss = { budget = false },
-        isCurrent = { runtime.attached(owner) && vm.dataEpoch.value == dataEpoch && budget })
-    editor?.let { e ->
-        val kind = runCatching { PlanEditKind.valueOf(e.substringBefore(':')) }.getOrDefault(PlanEditKind.REPLACE)
-        LiveSessionEditor(vm, s, kind, e.substringAfter(':', "").ifBlank { null },
-            isCurrent = { runtime.attached(owner) && vm.dataEpoch.value == dataEpoch && editor == e }) { editor = null }
+    val shownKey = openingKey
+    val opening = shownKey?.let { openings.find(it, maxOf(dataEpoch, vm.dataEpoch.value)) }
+    if (shownKey != null && opening != null && opening.source.id == s.id) {
+        val openingCurrent = { runtime.attached(owner) && vm.dataEpoch.value == dataEpoch && openingKey == shownKey &&
+            openings.find(shownKey, vm.dataEpoch.value) === opening }
+        when {
+            opening.kind == "budget" -> LiveBudgetAdaptationSheet(vm, opening.source,
+                dismiss = { closeReview(shownKey) }, isCurrent = openingCurrent)
+            opening.kind.startsWith("adaptation:") -> {
+                val signal = LiveAdaptationSignal.valueOf(opening.kind.removePrefix("adaptation:"))
+                LiveAdaptationSheet(vm, opening.source, signal, dismiss = { closeReview(shownKey) }, isCurrent = openingCurrent)
+            }
+            opening.kind.startsWith("editor:") -> {
+                val intent = opening.kind.removePrefix("editor:")
+                val kind = PlanEditKind.valueOf(intent.substringBefore(':'))
+                LiveSessionEditor(vm, opening.source, kind, intent.substringAfter(':', "").ifBlank { null },
+                    isCurrent = openingCurrent) { closeReview(shownKey) }
+            }
+        }
+    } else if (shownKey != null) {
+        ModalBottomSheet(onDismissRequest = { if (gestureCurrent()) closeReview(shownKey) }) {
+            Text("La source de cette revue n’est plus disponible en mémoire. Relis la séance conservée, puis ouvre une nouvelle revue.",
+                modifier = Modifier.testTag("training-live-open-source-missing"))
+            androidx.compose.material3.TextButton({ if (gestureCurrent()) closeReview(shownKey) }) { Text("Revenir à la séance") }
+        }
     }
     }
 }
@@ -331,6 +364,12 @@ internal fun TrainingRecapHost(vm: AppModel, state: Snapshot, s: Session, busy: 
         SessionNextReading(scene, if (scene == null) "La suite n’a pas pu être calculée. Tu peux retrouver ton programme depuis Jour." else null)
     }.value
     val next = nextReading?.scene
+    // A goal/equipment/journal change can retire a proposal without changing this session.
+    // Keep the exact heads used by the rendered proposal; never bless it with newer heads.
+    val proposalHeads = remember(state.entries) { actionVisibleHeads(state.entries).toSet() }
+    fun proposalCurrent() = sourceCurrent(s) && !vm.busy.value &&
+        proposalHeads == actionVisibleHeads(vm.state.value.entries).toSet()
+    fun staleProposal() { vm.message.value = "La séance ou les données de préparation ont changé. Relis la proposition actuelle avant d’ouvrir son aperçu." }
     // Durée de séance hors pause explicite, repos/transitions inclus ; origine incertaine = inconnue.
     var deleteError by remember(s, dataEpoch) { mutableStateOf<String?>(null) }
     val report = remember(s, zone) {
@@ -400,10 +439,14 @@ internal fun TrainingRecapHost(vm: AppModel, state: Snapshot, s: Session, busy: 
                         "Explique cette série réellement enregistrée, sa charge, sa convention et son effort déclaré. Distingue les valeurs inconnues des valeurs enregistrées ou corrigées.")
                     else vm.message.value = "Cette série n’est plus disponible dans la source conservée."
                 } },
-                openNext = previewPlan?.let { open -> { id: String -> host.plans[id]?.let(open) ?: Unit } },
+                openNext = previewPlan?.let { open -> { id: String ->
+                    if (proposalCurrent()) host.plans[id]?.let(open) ?: Unit else staleProposal()
+                } },
                 openSportProposal = previewPlan?.let { open -> { plan, minutes ->
-                    vm.prepareNextSportSessionPreview(s, minutes, plan, actionVisibleHeads(state.entries).toSet())
-                    open(plan)
+                    if (proposalCurrent()) {
+                        vm.prepareNextSportSessionPreview(s, minutes, plan, proposalHeads)
+                        open(plan)
+                    } else staleProposal()
                 } },
                 assessment = if (s.plan.id != "first-markers-pullup") null else ({
                     val reading = FirstPullupFeedback.read(vm.pack, state.input(vm.pack), s, System.currentTimeMillis())
@@ -508,11 +551,22 @@ internal fun TrainingHomeHost(
             retention = vm.sessionSwitchRetention,
             sourceEpoch = demandEpoch,
             onStart = { session, view, done ->
+                val openingRevision = vm.sessionSwitchRetention.revision
+                val openingEpoch = demandEpoch
                 vm.startOnDemand(
                     session, vm.pack, onDemandFacts(state, declinedToday = false), view, view.consultation.proposal.request.bodyweightOnly,
                     expectedDataEpoch = demandEpoch,
                     onError = { done(false, it) },
-                    onSaved = { done(true, null); sessionChangeOpen = false; onSessionSwitchAction(com.programmesport.experience.training.OnDemandAction2027.RESUME_SESSION) },
+                    onSaved = {
+                        // The admitted write may finish after closing this review. It must not close a newer one.
+                        val followReceipt = sessionChangeOpen && vm.sessionSwitchRetention.revision == openingRevision &&
+                            vm.dataEpoch.value == openingEpoch
+                        done(true, null)
+                        if (followReceipt) {
+                            sessionChangeOpen = false
+                            onSessionSwitchAction(com.programmesport.experience.training.OnDemandAction2027.RESUME_SESSION)
+                        }
+                    },
                 )
             },
         )

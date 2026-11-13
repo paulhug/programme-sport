@@ -1,0 +1,17 @@
+#!/bin/bash
+set -euo pipefail
+B=/tmp/v11-outdoor-program-temporal-validation-20261113
+LIB=/tmp/v11-jvm-20261113-a/tools/local-jvm-harness/libs
+JVM=/workspace/sport-toolchain/java21/bin/java
+COMPILER="$LIB/kotlin-compiler-embeddable-2.4.20.jar:$LIB/kotlin-stdlib-2.4.20.jar:$LIB/kotlin-script-runtime-2.4.20.jar:$LIB/kotlin-reflect-2.4.20.jar:$LIB/annotations-26.0.2.jar:$LIB/kotlinx-coroutines-core-jvm-1.10.2.jar"
+CP="/tmp/v11-outdoor-gps-core-validation-20261113-01/out/main:$(cat /tmp/v11-goal-achievement-tested-20261113/classpath.txt):$LIB/kotlinx-coroutines-core-jvm-1.10.2.jar"
+SIDE=${1:?before or after}
+mkdir -p "$B/$SIDE/out/main" "$B/$SIDE/out/test"
+"$JVM" -Xmx1g -cp "$COMPILER" org.jetbrains.kotlin.cli.jvm.K2JVMCompiler -no-stdlib -jvm-target 17 -module-name app-ui -cp "$CP" -d "$B/$SIDE/out/main" "$B/$SIDE/OutdoorProgramPaceController.kt" "$B/$SIDE/OutdoorProgramPrescription.kt" "$B/$SIDE/OutdoorProgramFixFrontier.kt"
+CP="$B/$SIDE/out/main:$CP"
+"$JVM" -Xmx1g -cp "$COMPILER" org.jetbrains.kotlin.cli.jvm.K2JVMCompiler -no-stdlib -jvm-target 17 -module-name app-ui -Xfriend-paths="$B/$SIDE/out/main" -cp "$CP" -d "$B/$SIDE/out/test" "$B/tests/OutdoorProgramPaceTest.kt" "$B/tests/OutdoorProgramTemporalContinuityTest.kt" "$B/tests/OutdoorProgramFixFrontierTest.kt"
+if [ "$SIDE" = before ]; then
+ "$JVM" -Xmx1g -cp "$B/$SIDE/out/test:$CP" org.junit.runner.JUnitCore com.programmesport.adaptive.OutdoorProgramTemporalContinuityTest
+else
+ "$JVM" -Xmx1g -cp "$B/$SIDE/out/test:$CP" org.junit.runner.JUnitCore com.programmesport.adaptive.OutdoorProgramTemporalContinuityTest com.programmesport.adaptive.OutdoorProgramPaceTest com.programmesport.adaptive.OutdoorProgramFixFrontierTest
+fi

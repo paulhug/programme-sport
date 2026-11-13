@@ -1,0 +1,6 @@
+{
+  "engine-core/src/main/kotlin/com/programmesport/programme/ProgramPreparationCoverage.kt": "553e90818946ae559cd007ab91c961d8acb3ba8fe3fcc10b9614df25d6dacbde",
+  "experience-2027/src/main/kotlin/com/programmesport/experience/ambition/AmbitionAtelierScene.kt": "3eb452500e5181316b7e817d463cddc458c5b36c894418cc54e288fa49ac5ef0",
+  "experience-2027/src/test/kotlin/com/programmesport/experience/ambition/CompositePreparationAvailabilityRegressionTest.kt": "853cc0bab04c4ba8afdc28f8e87dc87f10d9937b267ff6ff3ccc0d98d88c2dd5",
+  "experience-2027/src/test/kotlin/com/programmesport/experience/ambition/ProgramPreparationCoverageJourneyTest.kt": "d6cf4a20d9a5df6adb0771794e6d2cf41f643ed4b1f4d62cb5dc1efdb4ba41b4"
+}

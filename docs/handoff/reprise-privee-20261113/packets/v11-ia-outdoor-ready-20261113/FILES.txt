@@ -1,0 +1,11 @@
+app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantOutdoorLanguage.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantOutdoorRequests.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantIntentOrchestrator.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantItineraryRequest.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantItineraryPreparation.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantOutdoorPreparation.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantStructuredActions.kt
+app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantOutdoorLanguageTest.kt
+app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantOutdoorPreparationJourneyTest.kt
+app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantIntentJourneyTest.kt
+app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantItineraryRequestTest.kt

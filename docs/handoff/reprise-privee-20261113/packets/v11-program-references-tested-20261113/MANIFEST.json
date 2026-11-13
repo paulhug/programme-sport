@@ -1,0 +1,14 @@
+[
+  {
+    "path": "engine-core/src/main/kotlin/com/programmesport/programme/ProgramReferences.kt",
+    "sha256": "5b67dcc56ce2cd8c93d16ac3a3a3344eb2ca9d1951e186f1916cf0f7d997cfed"
+  },
+  {
+    "path": "engine-core/src/main/kotlin/com/programmesport/programme/ProgramSheet.kt",
+    "sha256": "8408c1eb7055255fac56b640d0bd9e23536e310e021b316c6a42c7cd812bf0f7"
+  },
+  {
+    "path": "engine-core/src/test/kotlin/com/programmesport/programme/CompositeProgramReferenceRevisionTest.kt",
+    "sha256": "597b3ba6d24d9be5bc219a73b42918a9e99501709445e125c3de11868acd2b96"
+  }
+]

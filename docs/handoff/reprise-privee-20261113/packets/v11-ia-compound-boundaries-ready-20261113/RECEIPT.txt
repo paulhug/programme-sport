@@ -1,0 +1,8 @@
+Compound commands: exact four-file delta atop H486.
+Red on acquired H486: 8 tests, 7 failures (red.log).
+Green: 494/494 PASS, 31.05s (8 new + 486 acquired), RequestModes and new test compiled -Werror.
+Java21 / Kotlin2.4.20, sequential JVMs each explicitly -Xmx1g, no full Core compilation.
+Cause: raw accent-sensitive separators omitted existing command aliases, collapsing independently requested actions into a single resolver request.
+Fix: existing aliases and accent-aware source spelling, preserving original offsets/text, quotes, condition and negation. No new capabilities, catalogues, writers, permissions, storage or central changes.
+SDK code written only, NOT EXECUTED: Room2 methods SDK34/36; real compound canonical turns/P4 permits/rest and selected cancellation receipts/Undo; homonym ambiguity and obsolete acknowledgment. Main1 added to existing Queue journey with the original fixture default unchanged: et + accented deplace, separate confirmation, stale preparation and Undo.
+All acquired assertions kept; Main fixture gains optional conjunction defaulting to its previous puis.

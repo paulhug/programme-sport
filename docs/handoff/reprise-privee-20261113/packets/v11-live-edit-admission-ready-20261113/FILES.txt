@@ -1,0 +1,5 @@
+experience-2027/src/main/kotlin/com/programmesport/experience/training/LiveEditChoices.kt
+experience-2027/src/test/kotlin/com/programmesport/experience/training/LiveEditChoicesTest.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/LiveSessionEditor.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/LiveAdaptationSheet.kt
+app-ui/src/test/kotlin/com/programmesport/adaptive/LiveEditAdmissionJourneyTest.kt

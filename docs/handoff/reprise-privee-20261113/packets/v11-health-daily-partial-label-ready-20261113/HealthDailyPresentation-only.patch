@@ -1,0 +1,15 @@
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/HealthReading2027.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/HealthReading2027.kt
+@@ -506,7 +506,11 @@
+                 }.format(if(type=="DistanceRecord")value/1000.0 else value)
+                 number+when(type) {"StepsRecord"->" pas";"DistanceRecord"->" km";else->" kcal"}
+             }
+-            label to text
++            // A cache read during its civil day remains partial after midnight and
++            // after permission withdrawal. Another family's newer read must not close it.
++            val partial=row!=null && value!=null && row.unit==expected &&
++                Instant.parse(row.readAt)<day.plusDays(1).atStartOfDay(zone).toInstant()
++            (if(partial)"$label · total partiel" else label) to text
+         }
+     }
+ }

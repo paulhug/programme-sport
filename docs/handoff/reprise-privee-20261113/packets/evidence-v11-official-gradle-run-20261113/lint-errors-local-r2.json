@@ -1,0 +1,42 @@
+{
+  "contract": "ci-lint-errors-v1",
+  "provenance": {
+    "repository": "paulhug/programme-sport",
+    "source_sha": "24d3c0a50aecb0538aaee83e4cad1d88dc137e26",
+    "run_id": 43410405580,
+    "run_attempt": 1,
+    "origin": "LOCAL_BUILD_FILES",
+    "source_binding": "EXPLICIT_CALLER_BUILD_IDENTITY",
+    "build_nonce": "e5ea0f799f5941eba20c4a6031c1c021",
+    "started_at_ns": 1794572147278775087,
+    "build_root": "/tmp/v11-official-gradle-run-20261113",
+    "report_files": {
+      "buildout/app-ui/reports/lint-results-preview.xml": {
+        "sha256": "adc8e658d5a4c2a6c08ff9adb6c361ba4b5b29b131135fc61ce2f9424cc7e501",
+        "bytes": 120300,
+        "mtime_ns": 1794572648188609806
+      }
+    },
+    "gradle_process_ledger_checked": true,
+    "gradle_exit_code": 0,
+    "gradle_cause": "success"
+  },
+  "reports": [
+    {
+      "file": "buildout/app-ui/reports/lint-results-preview.xml",
+      "sha256": "adc8e658d5a4c2a6c08ff9adb6c361ba4b5b29b131135fc61ce2f9424cc7e501",
+      "bytes": 120300,
+      "severities": {
+        "warning": 106,
+        "hint": 9
+      },
+      "reported_errors": 0
+    }
+  ],
+  "errors": [],
+  "reported_error_rows": 0,
+  "active_error_rows": 0,
+  "cross_format_deduplication": false,
+  "all_supported_reports_parsed": true,
+  "lint_pass_claim": false
+}

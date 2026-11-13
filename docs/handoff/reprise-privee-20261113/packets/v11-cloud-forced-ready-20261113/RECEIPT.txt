@@ -1,0 +1,45 @@
+Cloud forced-mode READY — 2026-11-13
+Only CloudAssistantPreferences class in CloudAssistant.kt changed, plus one new
+SDK test class. Full file snapshot provided with narrow class-only patch and hash
+of every other class. No AppModel/Main/CloudClient/Remote/transport changes.
+All web cost/risk/reservation preference methods byte-identical to pre-change capture.
+No preference keys, formats, consent defaults, budget limits, keys or permissions changed.
+
+Concrete cause: forced wrote only a string/changes flow, without policyRevision or
+onAccessRevoked. AppModel already selects routing then suspends for conversation read;
+backend captures policy only when chat() starts. Thus ENGINE could be selected during
+that suspension and the older routed cloud job could acquire a NEW policy at chat().
+Epoch alone is insufficient for this pre-admission window.
+
+Fix: every real mode change advances shared RAM epoch and synchronously notifies live
+owner callbacks BEFORE setter returns. Existing AppModel callback invalidates its
+assistantGeneration/job/commit lease and clears pending/private prose. Recreated
+preferences owners share the same policy. Weak callback refs are identity-deduplicated
+(including the default singleton) and pruned; no retained VM/Activity via registry.
+Callback invocation happens outside policyLock; an ordinary observer exception is
+re-thrown only after remaining live owners retire; fatal Error propagates unchanged.
+Unchanged forced mode neither revokes nor changes epoch. Grants/repeated refusals
+preserve existing no-revoke semantics. Value + epoch mutations/readers are serialized
+under existing policyLock; enabled/health/paused reuse the same transition path.
+No automatic restart/fallback/send is introduced by any setting change.
+
+16 new tests WRITTEN, NOT compiled or executed: CloudForcedPolicyTest.
+8 preference cases: all modes/ABA/shared revision; no-op; preserve consent/paused/web
+risk; independent preference files; callback identity/default dedupe across200wrappers;
+callback lock release observed from another thread; ordinary observer isolation;
+fatal propagation.
+2 real AppModel owner/Room commit-lease cases: actual selector and separate prefs owner
+retire pending lazy job before admission, increase VM generation, clear old response,
+refuse canonical late commit. No real cloud request/key read/download.
+4 real backend/fake HTTP cases: both providers, mode ABA after HTTP opening sends0
+bytes/refunds unused reservation; after possible send publishes no chunks and retains
+unconfirmed charge reservation. Synthetic ledger uses explicit2EUR fixture only.
+2 real toolbox/fake HTTP cases: mode changed by first admitted tool prevents second
+tool, stale result/cards/navigation and any second paid request, while keeping confirmed
+cost of already sent request.
+
+Lexical imports OK1615files/1341symbols, delimiters balanced2files. These are lexical
+checks only, not Kotlin/Android PASS. No JVM/SDK/Gradle/Git/CI executed by agent; no
+socket, credential or paid call. Existing cloud regression tests unchanged.
+Suggested future CI: CloudForcedPolicyTest + CloudAccessRevocationTest +
+CloudPolicyBoundaryTest + CloudToolOwnershipTest + ConsentSettingsGestureJourneyTest.

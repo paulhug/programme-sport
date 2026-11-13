@@ -1,0 +1,4 @@
+engine-core/src/main/kotlin/com/programmesport/ExplicitNumericCorrections.kt
+engine-core/src/main/kotlin/com/programmesport/programme/ProgramSheet.kt
+engine-core/src/main/kotlin/com/programmesport/chemin/AmbitionMagnitudes.kt
+engine-core/src/test/kotlin/com/programmesport/programme/CompositeNumericRectificationJourneyTest.kt

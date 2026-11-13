@@ -1,0 +1,55 @@
+package com.programmesport.nav
+
+import com.programmesport.*
+import com.sun.management.ThreadMXBean
+import java.lang.management.ManagementFactory
+import java.security.MessageDigest
+import kotlin.math.sin
+
+/** Public deterministic synthetic workload; no network, device, GPS provider or Android. */
+object GuidanceGeometryBench {
+    private class Counted(private val points:List<GeoPoint>):AbstractList<GeoPoint>() {
+        var reads=0L
+        override val size get()=points.size
+        override fun get(index:Int)=points[index].also{reads++}
+    }
+    @JvmStatic fun main(args:Array<String>) {
+        val first=Counted((0 until 10_000).map {GeoPoint(44.6+it*.00001,6.7+.0002*sin(it/100.0))})
+        val second=Counted((0 until 10_000).map {GeoPoint(44.72+it*.00001,6.73+.0002*sin(it/100.0))})
+        val route=RunningRoute("public-synthetic-20k","Synthetic two-leg geometry",first.first(),first+second,
+            0.0,null,null,mode=RunMode.ROAD,computedAt=0,segments=listOf(first,second),closed=false,source="public synthetic fixture")
+        val guidance=LiveGuidance(route)
+        val digest=MessageDigest.getInstance("SHA-256")
+        var time=0L
+        (first+second).filterIndexed {i,_->i%50==0}.forEachIndexed {i,p->
+            time+=5_000
+            if(i==80)guidance.hold()
+            val update=guidance.feed(LiveGuidance.Fix(p.lat,p.lon,time,if(i%47==0)500.0 else 5.0))
+            digest.update(update.toString().toByteArray())
+        }
+        val snapshot=guidance.snapshot()
+        digest.update(snapshot.toString().toByteArray())
+        println("results_sha256="+digest.digest().joinToString(""){"%02x".format(it)})
+        println("route_key="+snapshot.routeKey)
+        println("length_m="+guidance.lengthM)
+        repeat(100){guidance.snapshot()}
+        first.reads=0;second.reads=0
+        val bean=ManagementFactory.getThreadMXBean() as ThreadMXBean
+        if(!bean.isThreadAllocatedMemoryEnabled)bean.isThreadAllocatedMemoryEnabled=true
+        val id=Thread.currentThread().threadId()
+        val rounds=(0 until 5).map {
+            val allocations=bean.getThreadAllocatedBytes(id)
+            val begin=System.nanoTime()
+            repeat(300){check(guidance.snapshot()==snapshot)}
+            val elapsed=System.nanoTime()-begin
+            val bytes=bean.getThreadAllocatedBytes(id)-allocations
+            elapsed to bytes
+        }
+        println("checkpoints=1500")
+        println("source_point_reads="+(first.reads+second.reads))
+        println("median_ns_per_checkpoint="+(rounds.map{it.first/300}.sorted()[2]))
+        println("median_bytes_per_checkpoint="+(rounds.map{it.second/300}.sorted()[2]))
+        println("rounds_ns="+rounds.joinToString(","){it.first.toString()})
+        println("rounds_bytes="+rounds.joinToString(","){it.second.toString()})
+    }
+}

@@ -1,0 +1,30 @@
+[
+  {
+    "path": "/workspace/sport-toolchain/java21/lib/src.zip",
+    "bytes": 53599335
+  },
+  {
+    "path": "/workspace/sport-toolchain/java17/lib/src.zip",
+    "bytes": 51968500
+  },
+  {
+    "path": "/workspace/shared/downloads/sport-toolchain/platform-37.0_r02.zip",
+    "bytes": 67281901
+  },
+  {
+    "path": "/workspace/shared/downloads/sport-toolchain/java21.tar.gz",
+    "bytes": 208883738
+  },
+  {
+    "path": "/workspace/shared/downloads/sport-toolchain/java17.tar.gz",
+    "bytes": 194389344
+  },
+  {
+    "path": "/workspace/shared/downloads/sport-toolchain/gradle-9.6.0-bin.zip",
+    "bytes": 140681093
+  },
+  {
+    "path": "/workspace/shared/downloads/sport-toolchain/build-tools_r36_linux.zip",
+    "bytes": 63737259
+  }
+]

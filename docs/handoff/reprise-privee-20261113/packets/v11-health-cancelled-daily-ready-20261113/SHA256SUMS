@@ -1,0 +1,3 @@
+f8d446b80657eea2bea42b8763c3b985ddcabc200676345cc323005aa64fb241  app-ui/src/main/kotlin/com/programmesport/adaptive/HealthConnectDurableImport.kt
+0c6f0af6662ad90ff73dca9be580db92ee7576a97a0f21812fb7372f9e8aabb8  app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthManualCancelledDailyResumeTest.kt
+dc6a8b301ba463a97f1f994c9583cc887398ee9994358b4765af7b459a30f825  durable-only-delta.patch

@@ -1,0 +1,1 @@
+ProgramSheetAi/Attribution sources EXACTES du gel R2 (4fichiersinchangés), plus helper final agent4 ExplicitNumericCorrections.kt SHA256 2e4be605c295fa5bf9abe2bdeae03c2f07282fe6a2ac7c73a5d3f6fb5eb75db1. Ce helper remplace DÉPENDANCE9f mentionnée dans R2 ; aucun helper copié dans cet additif.

@@ -1,0 +1,23 @@
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/Programs2027Host.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/Programs2027Host.kt
+@@ -113,16 +113,17 @@
+     val holder = androidx.compose.runtime.saveable.rememberSaveableStateHolder()
+     androidx.activity.compose.BackHandler(open != null) { open = null }
+     // Entrées, accueil et détail : tous calculés hors du fil principal (journal et tests peuvent être longs).
+-    val calculation = computed(state.entries, period, attempt) {
++    val clock=rememberCivilClock(state.settings)
++    val calculation = computed(state.entries, period, attempt,clock.day,clock.zone.id,clock.refresh) {
+         val input = state.input(pack)
+-        val now = System.currentTimeMillis()
++        val now = clock.now
+         val readableGoals = state.goals.filter(Coach::active)
+         val analyses = readableGoals.mapNotNull { raw ->
+             val g=runCatching {CurrentGoalMetadata.read(raw,input)}.getOrNull() ?: return@mapNotNull null
+             GoalProgress.series(pack, g, input, state.tests, state.observations, now).firstOrNull()?.review?.let { g.id to it }
+         }.toMap()
+         val inputs = com.programmesport.experience.progress.ProgressInputs(state.activities, state.tests, pack.tests, readableGoals,
+-            analyses, pack.exercises.associateBy { it.id }, period, Instant.ofEpochMilli(now), ZoneId.systemDefault())
++            analyses, pack.exercises.associateBy { it.id }, period, Instant.ofEpochMilli(now), clock.zone)
+         inputs to com.programmesport.experience.progress.ProgressUniverse.home(inputs.copy(goals = inputs.goals.filter(Coach::active)))
+     }
+     val ready = calculation.value

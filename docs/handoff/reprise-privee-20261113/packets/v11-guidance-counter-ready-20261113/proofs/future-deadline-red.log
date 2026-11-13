@@ -1,0 +1,11 @@
+JUnit version 4.13.2
+..................E.........
+Time: 0.089
+There was 1 failure:
+1) correctingARecordedSetDoesNotConsumeAFutureRestDeadlineOrReplayAPastOne(com.programmesport.SessionVoiceTimerStateTest)
+java.lang.IllegalArgumentException: Required value was null.
+	at com.programmesport.SessionVoiceTimerStateTest.correctingARecordedSetDoesNotConsumeAFutureRestDeadlineOrReplayAPastOne(SessionVoiceTimerStateTest.kt:66)
+
+FAILURES!!!
+Tests run: 27,  Failures: 1
+

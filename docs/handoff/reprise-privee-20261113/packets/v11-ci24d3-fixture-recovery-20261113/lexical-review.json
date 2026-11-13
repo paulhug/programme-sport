@@ -1,0 +1,41 @@
+{
+  "base": "24d3c0a50aecb0538aaee83e4cad1d88dc137e26",
+  "files": {
+    "app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthImportDateReadingTest.kt": {
+      "test_annotations": 9,
+      "assertion_lines": 30
+    },
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/AmbitionAtelierReturnContinuityTest.kt": {
+      "test_annotations": 6,
+      "assertion_lines": 44
+    },
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/CoachSessionReturnJourneyTest.kt": {
+      "test_annotations": 3,
+      "assertion_lines": 17
+    },
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/CoachAnalysisSelectionJourneyTest.kt": {
+      "test_annotations": 1,
+      "assertion_lines": 21
+    },
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/PlannedActivityRealizationFormJourneyTest.kt": {
+      "test_annotations": 2,
+      "assertion_lines": 12
+    },
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/PlanningSelectionContinuityTest.kt": {
+      "test_annotations": 4,
+      "assertion_lines": 23
+    },
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/TrainingRecapReadJourneyTest.kt": {
+      "test_annotations": 2,
+      "assertion_lines": 12
+    },
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantActionQueueSameGoalJourneyTest.kt": {
+      "test_annotations": 1,
+      "assertion_lines": 13
+    }
+  },
+  "delimiters": "8 OK",
+  "assertions": "all original assertion/fail lines identical except internal-goal operand read via exact reflection",
+  "ConfigSDK": "all original annotations identical",
+  "compilation": "not performed; awaiting Root official SDK authorization"
+}

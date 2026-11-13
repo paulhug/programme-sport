@@ -1,0 +1,12 @@
+engine-core/src/main/kotlin/com/programmesport/AssistantAmbitionCreation.kt
+engine-core/src/main/kotlin/com/programmesport/AssistantTurnPlanner.kt
+engine-core/src/test/kotlin/com/programmesport/AssistantAmbitionRawTransferTest.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantIntentOrchestrator.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantActionSequences.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantStructuredActions.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantScreen.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantCreationHandoff.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantCreationTransferHost.kt
+app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantCompositeCreationHandoffTest.kt
+app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantCompositeCreationMainJourneyTest.kt
+root-patches/assistant-composite-creation-main.patch

@@ -1,0 +1,15 @@
+JUnit version 4.13.2
+................E............................................................................................................................................
+Time: 11.693
+There was 1 failure:
+1) a detached goal becomes visible again in the training view(com.programmesport.GoalLifecycleCleanupTest)
+java.lang.AssertionError: expected:<1> but was:<0>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:120)
+	at org.junit.Assert.assertEquals(Assert.java:146)
+	at com.programmesport.GoalLifecycleCleanupTest.a detached goal becomes visible again in the training view(GoalLifecycleCleanupTest.kt:60)
+
+FAILURES!!!
+Tests run: 156,  Failures: 1
+

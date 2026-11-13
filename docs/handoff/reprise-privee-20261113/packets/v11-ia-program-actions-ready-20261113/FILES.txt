@@ -1,0 +1,13 @@
+engine-core/src/main/kotlin/com/programmesport/AssistantProgramChanges.kt
+engine-core/src/test/kotlin/com/programmesport/AssistantProgramChangesTest.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantProgramRequests.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantIntentOrchestrator.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantScreen.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantSession.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantStructuredActions.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantIntentTool.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantActionSequences.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantActionQueueHost.kt
+app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantProgramRequestsTest.kt
+app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantProgramP4Test.kt
+app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantProgramP4JourneyTest.kt

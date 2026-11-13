@@ -1,0 +1,16 @@
+com.programmesport.GoalProgressRevisionContinuityTest
+com.programmesport.GoalAchievementJourneyTest
+com.programmesport.AdaptiveRoadmapEngineTest
+com.programmesport.CoachCycle029Test
+com.programmesport.CoachExtensionTest
+com.programmesport.ProgramAdaptationJourneyTest
+com.programmesport.FreeRunGoalProgressTest
+com.programmesport.RunningGoalsTest
+com.programmesport.RunningBenchmarkTest
+com.programmesport.ExerciseProgressTest
+com.programmesport.BenchmarkTest
+com.programmesport.GoalTargetChangeTest
+com.programmesport.GoalProgramsTest
+com.programmesport.chemin.c5.CompositeDoseContinuityTest
+com.programmesport.chemin.c5.CompositeGripJourneyTest
+com.programmesport.chemin.c5.CompositeProgramJourneyTest

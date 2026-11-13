@@ -1,0 +1,6 @@
+com.programmesport.programme.CompositeProgramReferenceRevisionTest
+com.programmesport.programme.ProgramReferencesTest
+com.programmesport.programme.ProgramSheetTest
+com.programmesport.programme.ProgramProgressTest
+com.programmesport.programme.CanonicalProgramContextTest
+com.programmesport.programme.CompositeTargetRevisionTest

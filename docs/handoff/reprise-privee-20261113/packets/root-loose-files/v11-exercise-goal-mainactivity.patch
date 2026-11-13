@@ -1,0 +1,23 @@
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt
+@@ -1264,6 +1264,7 @@
+                 onCreationQuestionAnswered = { id -> creationQuestionIds = (creationQuestionIds + id).distinct().take(3) },
+                 pendingCreationAnswer = navigationMemory.pendingCreationAnswer,
+                 pendingCreationQuestionId = navigationMemory.pendingCreationQuestionId,
++                onAdvancedExerciseGoal = { modal = "exercise-goal" },
+                 creationBusy = ambitionCreationBusy,
+                 creationZoneId = civilClock.zone.id,
+                 onAsk = { askScreenContext(null, "Aide-moi à préciser cette ambition : " + ambitionScene.phrase) },
+@@ -2296,6 +2297,12 @@
+             ObservationForm(observation, state.observations, { modal = null }) { o ->
+                 vm.save("observation", o.id, Codec.json.encodeToString(o), o.at) { modal = null }
+             }
++        "exercise-goal" -> ExerciseGoalForm(null, vm.pack, state.equipment, { modal = null }) { selected ->
++            vm.save("goal", selected.id, Codec.json.encodeToString(selected)) {
++                modal = null
++                if (ambitionOpen && ambitionController.presentation.value.understanding.confirmed) ambitionController.refresh()
++            }
++        }
+         "goal" ->
+             GoalForm(goal, vm.pack, { modal = null }) { g ->
+                 val before = state.goals.firstOrNull { it.id == g.id }

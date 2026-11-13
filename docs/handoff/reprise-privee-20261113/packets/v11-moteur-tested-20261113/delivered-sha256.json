@@ -1,0 +1,16 @@
+{
+  "engine-core/src/main/kotlin/com/programmesport/CoachRecovery.kt": "386da6d344f4435622b7d038851aa24464e9e254452c1d6c21d1d40f06fa0baa",
+  "engine-core/src/main/kotlin/com/programmesport/RunTrainingZones.kt": "ad28c91ad0d9c59ee3ffbf7847c3a962dace78729479c77cc28ab966239fc703",
+  "engine-core/src/main/kotlin/com/programmesport/RunningBenchmark.kt": "63cd5197428e7a0d9cc94e12e560680ea3a4bab19b3aec43b4bc657fb2a2d1a0",
+  "engine-core/src/main/kotlin/com/programmesport/RunningGoals.kt": "0b5929e1db75edebca0546368823598b8ba042a92d7844758facca3adfb041f2",
+  "engine-core/src/main/kotlin/com/programmesport/RunningPrograms.kt": "59502d8df48dcc6fa34a9ea64051b1499d5f07491aad8c0abf598419ef9d80c6",
+  "engine-core/src/main/kotlin/com/programmesport/SportDirector.kt": "c8da7d55648969aed5046d55ea1eed4dcac0b5454e9118cb991225f5ea825355",
+  "engine-core/src/main/kotlin/com/programmesport/SportJournalSnapshot.kt": "c88908f94f3b874711fb01553b317e34657240e41c8255f04ba494cc72f9d34a",
+  "engine-core/src/main/kotlin/com/programmesport/SportPlanner.kt": "05018100320cb377adac6064224eaf23741d4f1500594d737e254fe9981765a9",
+  "engine-core/src/main/kotlin/com/programmesport/WeekActions.kt": "7c6c34d4cb20730b24582cd8e07e7102a2f9d45a986599e2b9ed23ea50e02ccb",
+  "engine-core/src/test/kotlin/com/programmesport/CoachRecoveryPartialJourneyTest.kt": "b945db18b8abaf731b018950af740c73c5ae6e8611371b73f11984d38bddedeb",
+  "engine-core/src/test/kotlin/com/programmesport/PlannedActivityReservationsTest.kt": "1fed261330503bc5527555600cb9fb24d22cdcaacdca3a04dcf08b1cf56dbc03",
+  "engine-core/src/test/kotlin/com/programmesport/ProgramAdaptationJourneyTest.kt": "88282eb2998f25008ac247df96d7c1134e57bde67dfabe08b6fa6a89fb9ff8d3",
+  "engine-core/src/test/kotlin/com/programmesport/RunningCalibrationJourneyTest.kt": "08d0fc442376054d99997e1729c95f6814ae3abf365b43d1c0316e75f29e83b6",
+  "engine-core/src/test/kotlin/com/programmesport/RunningPrescriptionJourneyTest.kt": "13cccdd6f112d8a40b8fff1c5abc45261a42d5528150b060b81f7b68a543bfe5"
+}

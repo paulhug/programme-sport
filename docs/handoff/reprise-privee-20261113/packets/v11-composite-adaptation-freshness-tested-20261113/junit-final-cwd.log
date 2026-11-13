@@ -1,0 +1,8 @@
+JUnit version 4.13.2
+...................................................P6v2 perf activités=400 hypothèses=3 ms=409 activités=2000 hypothèses=1 ms=382
+............P6v3 perf activites=10000 hypotheses=3 ms=2212 memoireDeltaOctets=144096
+..
+Time: 11.519
+
+OK (65 tests)
+

@@ -1,0 +1,5 @@
+329170f722104927499eb46a7e754e957b49c6753cc931e858e64d76276e1354  app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingService.kt
+eb530f2a66e24847bd43ee8e15c21ebf2540bf29dc58450ce6408f25821844ae  app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingRuntime.kt
+ebccef13465acda554138ebee505bdfb8f8dfba2998e1035e22f2f5cfadc6cd8  app-ui/src/main/kotlin/com/programmesport/adaptive/MapLibreRouteRenderer.kt
+7bc33e3f1597809c8a44806353af45988d387a5229e6999cfd6176762fef7f54  app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantOutdoorActionGate.kt
+9ea417545839550e61ce6ffbe63d3344b90019df83b4ff440b0768d79d470532  app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantRouteSelection.kt

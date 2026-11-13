@@ -1,0 +1,40 @@
+{
+  "status": "PASS",
+  "delivery": "/tmp/v11-canonical-activity-provenance-tested-20261113",
+  "snapshot": "/tmp/v11-manual-provenance-validation-20261113-04",
+  "compiledMainModules": [
+    "engine-core"
+  ],
+  "compiledMainFiles": 3,
+  "compiledTestModules": [
+    "engine-core"
+  ],
+  "compiledTestFiles": 2,
+  "executedTestModules": [
+    "engine-core",
+    "experience-2027"
+  ],
+  "domainModelTestsExecuted": false,
+  "contentTestsExecuted": false,
+  "androidCompiledLocally": false,
+  "junit": {
+    "newTests": 11,
+    "newSeconds": 1.048,
+    "regressionTests": 72,
+    "regressionClasses": 16,
+    "regressionSeconds": 11.727,
+    "failures": 0
+  },
+  "sourceSha256": {
+    "engine-core/src/main/kotlin/com/programmesport/CanonicalActivityProvenance.kt": "7f59ae804ecffe2ad36eafa8838cd91783a342e962f7444e9113b0812e7d8caf",
+    "engine-core/src/main/kotlin/com/programmesport/programme/SessionAmbitionContributions.kt": "beba0ee46b38ff468459d32a1b75fada9440270250af77a3bddb5b6077d014a4",
+    "engine-core/src/main/kotlin/com/programmesport/chemin/c4/AssistantPathFacts.kt": "740031c1448d9b6919f1fdb0aa3fa277b836ea1c2c34f074cede2e7344c154e4",
+    "engine-core/src/test/kotlin/com/programmesport/CanonicalActivityProvenanceTest.kt": "814ef2058764bca58b3261e4883b378dc3224bece69ff7e69d7bc7f88772c9e7",
+    "engine-core/src/test/kotlin/com/programmesport/programme/ManualSessionContributionPrivacyTest.kt": "2a51ebef3e65ddc5712a3cdbb6c10edaf0288f19c10d9b8baea7992e403abdd5"
+  },
+  "schemaChange": false,
+  "privacyBoundaryOwnership": "AssistantWorld/AthleteSources/AssistantModelPrivacy are agent1, not modified or claimed qualified HEAD here. This packet is classifier + authorized path activities + source-specific contributions only.",
+  "underlay": "Parents156,Achievement136,Dose69 plus snapshot852 exact old IA/privacy classpath; no full HEAD ABI integration claim.",
+  "rawEvidencePolicy": "Canonical objects/Entry payloads/IDs preserved. fromRevision captures original Context before authorized projection; raw private rows remain filtered. modelCopy(false) is compatibility model projection only; modelCopy(true) retains complete exact canonical object.",
+  "compilationMode": "Pure incremental Kotlin -nowarn, no Git/Gradle/Android/CI."
+}

@@ -36,6 +36,7 @@ internal fun OutdoorProgramPace2027(plan: Plan?, runtime: OutdoorRecordingRuntim
         }
     }
     if (supported.isEmpty() && pace.planId == null && outcome == null) return
+    OutdoorGuidanceOutputHost(guidance)
     Column(Modifier.fillMaxWidth().testTag("outdoor-program-pace"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(if (outcome != null) "Bilan des blocs de course" else "Ta séance de course", style = MaterialTheme.typography.titleMedium)
         Text(outcome?.planName ?: if (pace.planId != null) pace.planName else plan?.name.orEmpty())
@@ -59,8 +60,7 @@ internal fun OutdoorProgramPace2027(plan: Plan?, runtime: OutdoorRecordingRuntim
                 Text(if (previewOpen) "Replier les allures prévues" else "Voir les allures de chaque bloc")
             }
             if (previewOpen) supported.forEachIndexed { index, segment ->
-                Text("${index + 1}. ${segment.titleFr} · ${segment.doseFr}" +
-                    if (segment.manual) ". ${segment.instructionFr.orEmpty()}" else " · ${segment.targetFr}")
+                Text("${index + 1}. ${segment.titleFr} · ${segment.prescriptionFr}")
             }
             Button({
                 val fresh = runtime.state.value
@@ -85,14 +85,14 @@ internal fun OutdoorProgramPace2027(plan: Plan?, runtime: OutdoorRecordingRuntim
                 }
                 offer.whyNotFr?.let {Text(it)}
                 if(offer.canApply)offer.segments.getOrNull(offer.sourceIndex)?.let {next ->
-                    Text("Nouvelle consigne : ${next.titleFr} · ${next.doseFr}"+if(next.manual) ". ${next.instructionFr.orEmpty()}" else " · ${next.targetFr}")
+                    Text("Nouvelle consigne : ${next.titleFr} · ${next.prescriptionFr}")
                 }
                 var details by remember(offer) {mutableStateOf(false)}
                 if(offer.segments.isNotEmpty())TextButton({details=!details},Modifier.heightIn(min=48.dp)) {
                     Text(if(details) "Replier les blocs révisés" else "Voir les blocs révisés")
                 }
                 if(details)(if(offer.canApply)offer.segments.drop(offer.sourceIndex) else offer.segments).forEach {next ->
-                    Text("${next.titleFr} · ${next.doseFr}"+if(next.manual) ". ${next.instructionFr.orEmpty()}" else " · ${next.targetFr}")
+                    Text("${next.titleFr} · ${next.prescriptionFr}")
                 }
                 if(offer.canApply)Button({
                     val fresh=runtime.state.value

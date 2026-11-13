@@ -1,0 +1,12 @@
+{
+  "task": ":app-ui:compileDebugKotlin",
+  "exit_code": 0,
+  "elapsed_gradle_report": "2m37s",
+  "heap": "4g",
+  "max_workers": 1,
+  "parallel": false,
+  "source_base": "24d3c0a50aecb0538aaee83e4cad1d88dc137e26",
+  "overlay_manifest": "lint-overlays-r2.json",
+  "log_sha256": "6a8afc807d40cc8a998bedce5cb5fafaf0e66f66bf7612c8e5668252aa1a7796",
+  "tests_executed": false
+}

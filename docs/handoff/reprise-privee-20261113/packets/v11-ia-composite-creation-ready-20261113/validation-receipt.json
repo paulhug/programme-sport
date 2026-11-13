@@ -1,0 +1,29 @@
+{
+  "red": {
+    "tests": 1,
+    "failures": 1,
+    "cause": "Existing creation action truncates complete raw phrase at 300 characters"
+  },
+  "green": {
+    "core_tests": 6,
+    "failures": 0,
+    "seconds": 0.677,
+    "compile": "-Werror"
+  },
+  "regressions": {
+    "tests": 101,
+    "failures": 0,
+    "seconds": 1.746
+  },
+  "sdk": {
+    "room_written": 3,
+    "main_journeys_written": 2,
+    "executed": false
+  },
+  "root_patch": "root-patches/assistant-composite-creation-main.patch",
+  "root_patch_applied_by_this_agent": false,
+  "controller_dependency": "/tmp/v11-atelier-assistant-input-contract-ready-20261113",
+  "validation_workspace": "/tmp/v11-ia-composite-creation-validation-20261113",
+  "main_underlay": "/tmp/v11-main-core-integration-20261113-01 + immutable private-calculation green overlay",
+  "preserved": "ProgramSheet/ProgramProgress untouched. No domain write before the creator P4. No new persisted lease/schema/permission/provider."
+}

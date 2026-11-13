@@ -1,0 +1,12 @@
+engine-core/src/main/kotlin/com/programmesport/AssistantEntityClarification.kt
+engine-core/src/main/kotlin/com/programmesport/AssistantTargetLiteral.kt
+engine-core/src/main/kotlin/com/programmesport/AssistantEntityReferences.kt
+engine-core/src/test/kotlin/com/programmesport/AssistantEntityClarificationTest.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantEntityClarificationPending.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantScreen.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantSession.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantDurableRequests.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantCompositeTarget.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantStructuredActions.kt
+app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantEntityClarificationP4Test.kt
+app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantEntityClarificationMainJourneyTest.kt

@@ -11,9 +11,10 @@ internal object AssistantNextSession {
 
     fun resolve(original: String, world: AssistantWorld, selected: AssistantContextSelection?): AssistantIntentResolution? {
         val clean = AssistantSignals.flatten(original)
-        if (!Regex("\\b(?:prochaine|suivante)\\s+seance\\b|\\bseance\\s+(?:prochaine|suivante)\\b").containsMatchIn(clean) ||
-            !Regex("\\b(?:prepare|preparer|propose|proposer|adapte|adapter)\\b").containsMatchIn(clean)) return null
-        val id = selected?.takeIf { it.kind == "session" }?.id ?: return null
+        if (!AssistantSessionScope.next(original) ||
+            !Regex("\\b(?:prepare|preparer|propose|proposer|adapte|adapter|raccourcis|raccourcir|ecourte|ecourter|reduis|reduire)\\b").containsMatchIn(clean)) return null
+        val id = selected?.takeIf { it.kind == "session" }?.id ?: return AssistantIntentResolution(null,
+            "Choisis le bilan de la séance source pour préparer une prochaine séance avec ce budget. Aucun programme ni séance ouverte n’est choisi à sa place.")
         val source = world.input.sessions.singleOrNull { it.id == id }
             ?: return AssistantIntentResolution(null, "La séance choisie n’est plus dans le journal courant.")
         if (source.finished == null || source.finished!! > world.now) return AssistantIntentResolution(null,

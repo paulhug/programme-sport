@@ -58,9 +58,12 @@ class HealthAutoWork(private val context: Context, private val preferences: Heal
         }
     }
 
-    suspend fun trigger(access: HealthAccess) = gate.withLock {
+    suspend fun trigger(access: HealthAccess) = trigger(access,null)
+
+    /** An old inspection cannot admit work under a newly selected source generation. */
+    internal suspend fun trigger(access: HealthAccess,expectedGeneration:String?) = gate.withLock {
         val state = preferences.load()
-        if (!allowed(state, access)) return@withLock
+        if (expectedGeneration!=null && state.generation!=expectedGeneration || !allowed(state, access)) return@withLock
         work
             .enqueueUniqueWork(
                 "health-auto-trigger-${state.generation}",

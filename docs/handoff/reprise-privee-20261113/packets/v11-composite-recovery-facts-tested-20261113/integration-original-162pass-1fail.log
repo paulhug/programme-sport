@@ -1,0 +1,14 @@
+JUnit version 4.13.2
+..................................................................................................................................E.................................
+Time: 9.914
+There was 1 failure:
+1) annulationRefusEtExceptionNeCreentPasDeDette(com.programmesport.CoachPlannerCoherenceTest)
+java.lang.AssertionError
+	at org.junit.Assert.fail(Assert.java:87)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at org.junit.Assert.assertTrue(Assert.java:53)
+	at com.programmesport.CoachPlannerCoherenceTest.annulationRefusEtExceptionNeCreentPasDeDette(CoachPlannerCoherenceTest.kt:471)
+
+FAILURES!!!
+Tests run: 163,  Failures: 1
+

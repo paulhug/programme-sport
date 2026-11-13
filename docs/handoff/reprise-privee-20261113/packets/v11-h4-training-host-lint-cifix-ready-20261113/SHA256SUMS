@@ -1,0 +1,4 @@
+4b3dc7bfc23dcfc0b5e5d0ac828c5777041d7cb91c03e410b31059737eb16287  RECEIPT.txt
+63c6e0d2466c3324a1c603ba35fea9f894ef45ea662707da818cf20906843a26  app-ui/src/main/kotlin/com/programmesport/adaptive/Training2027Host.kt
+26532dfe05c0b5ccc7a597d2dbebca16242887864488cf2261b3de04249a3a96  h4-training-host-lint-only.patch
+49c02058fa8395f150a73fdbc56b85789cf25ec68e343d7e2705c430310052bb  source-selection.json

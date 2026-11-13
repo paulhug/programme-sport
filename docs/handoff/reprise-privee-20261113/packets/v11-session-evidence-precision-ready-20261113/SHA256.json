@@ -1,0 +1,6 @@
+{
+  "app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantSessionEvidence.kt": "173efeb2f8c12c6cfeb9647499b711f4a2214052867be53e43aec3e8698b8640",
+  "experience-2027/src/main/kotlin/com/programmesport/experience/training/SessionRecordedEvidence.kt": "05efa77f70ce55c3259bfa91c30a0b3c7d51d9dcf4bf3694041973d9b986cdb7",
+  "experience-2027/src/test/kotlin/com/programmesport/experience/training/SessionRecordedEvidenceTest.kt": "201064a7fa3cef97986d41496c3318ea6ef3673d15bf2090ce0544554cc74d6d",
+  "app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantSessionEvidencePrecisionTest.kt": "57fd8ff159f5de1fb05fe463fe0b2e390510aff7e1c158dd2596cc14123b2463"
+}

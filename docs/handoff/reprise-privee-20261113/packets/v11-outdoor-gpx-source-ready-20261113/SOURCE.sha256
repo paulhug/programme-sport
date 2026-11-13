@@ -1,0 +1,4 @@
+d2f1d1757570013e5a611a560545bf016dfb6163df98db2cc181d057cd28c1ca  app-ui/src/main/kotlin/com/programmesport/adaptive/RoutePlanner.kt
+1a8e72c56422a7c79ca0c1fd1e9984ca07fcf221feb2cae1c5f7b5b859603ffb  app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingPanel.kt
+8c9cf2afada1b9a81ed749a9ee81d2de9320079f46537b33c3015a6c5ae25a38  app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorGpxDocumentPicker.kt
+0cab1bfb04c2761d099817e143690364008c61903cc58022dbcb39d6423a43b0  app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorGpxPickerJourneyTest.kt

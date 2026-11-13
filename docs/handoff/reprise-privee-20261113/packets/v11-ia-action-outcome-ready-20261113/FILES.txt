@@ -1,0 +1,7 @@
+engine-core/src/main/kotlin/com/programmesport/AssistantActionClaims.kt
+engine-core/src/main/kotlin/com/programmesport/AssistantActionClaimStream.kt
+engine-core/src/main/kotlin/com/programmesport/AssistantReplyGuard.kt
+engine-core/src/main/kotlin/com/programmesport/AssistantTurnPlanner.kt
+engine-core/src/main/kotlin/com/programmesport/AssistantTurnRunner.kt
+engine-core/src/test/kotlin/com/programmesport/AssistantActionOutcomeNarrationTest.kt
+app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantOutcomeReceiptJourneyTest.kt

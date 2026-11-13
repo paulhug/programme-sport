@@ -1,0 +1,43 @@
+JUnit version 4.13.2
+.E.E.E.E.E.E
+Time: 0.063
+There were 6 failures:
+1) pauseAndResumeAfterUnknownOriginNeverClaimThatLostCountdownWasSuspendedOrReconstructed(com.programmesport.experience.training.SessionTimerPresentationTest)
+java.lang.AssertionError
+	at org.junit.Assert.fail(Assert.java:87)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at org.junit.Assert.assertTrue(Assert.java:53)
+	at com.programmesport.experience.training.SessionTimerPresentationTest.pauseAndResumeAfterUnknownOriginNeverClaimThatLostCountdownWasSuspendedOrReconstructed(SessionTimerPresentationTest.kt:54)
+2) absentOrExplicitlyResetTimerNeverTurnsItsPrescriptionIntoAnObservedRemainingDuration(com.programmesport.experience.training.SessionTimerPresentationTest)
+java.lang.AssertionError: expected null, but was:<60000>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotNull(Assert.java:756)
+	at org.junit.Assert.assertNull(Assert.java:738)
+	at org.junit.Assert.assertNull(Assert.java:748)
+	at com.programmesport.experience.training.SessionTimerPresentationTest.absentOrExplicitlyResetTimerNeverTurnsItsPrescriptionIntoAnObservedRemainingDuration(SessionTimerPresentationTest.kt:19)
+3) knownFrozenRemainderSurvivesLongPauseWallRegressionAndBootWithoutBecomingFullTarget(com.programmesport.experience.training.SessionTimerPresentationTest)
+org.junit.ComparisonFailure: expected:<[minuteur suspendu]> but was:<[durée prévue]>
+	at org.junit.Assert.assertEquals(Assert.java:117)
+	at org.junit.Assert.assertEquals(Assert.java:146)
+	at com.programmesport.experience.training.SessionTimerPresentationTest.knownFrozenRemainderSurvivesLongPauseWallRegressionAndBootWithoutBecomingFullTarget(SessionTimerPresentationTest.kt:38)
+4) wallClockChangeAloneKeepsTheActualMonotonicReadingAndNeverDeclaresASet(com.programmesport.experience.training.SessionTimerPresentationTest)
+org.junit.ComparisonFailure: expected:<[temps restant]> but was:<[durée prévue]>
+	at org.junit.Assert.assertEquals(Assert.java:117)
+	at org.junit.Assert.assertEquals(Assert.java:146)
+	at com.programmesport.experience.training.SessionTimerPresentationTest.wallClockChangeAloneKeepsTheActualMonotonicReadingAndNeverDeclaresASet(SessionTimerPresentationTest.kt:67)
+5) correctionOfTheRestSourceKeepsItsTimerAndUnknownDoesNotBecomeElapsedOrPrescribedRest(com.programmesport.experience.training.SessionTimerPresentationTest)
+java.lang.AssertionError
+	at org.junit.Assert.fail(Assert.java:87)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at org.junit.Assert.assertTrue(Assert.java:53)
+	at com.programmesport.experience.training.SessionTimerPresentationTest.correctionOfTheRestSourceKeepsItsTimerAndUnknownDoesNotBecomeElapsedOrPrescribedRest(SessionTimerPresentationTest.kt:83)
+6) elapsedIsOnlyARealKnownZeroAndAPauseWithoutTimersDoesNotInventOne(com.programmesport.experience.training.SessionTimerPresentationTest)
+java.lang.AssertionError
+	at org.junit.Assert.fail(Assert.java:87)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at org.junit.Assert.assertTrue(Assert.java:53)
+	at com.programmesport.experience.training.SessionTimerPresentationTest.elapsedIsOnlyARealKnownZeroAndAPauseWithoutTimersDoesNotInventOne(SessionTimerPresentationTest.kt:95)
+
+FAILURES!!!
+Tests run: 6,  Failures: 6
+

@@ -1,0 +1,18 @@
+[
+  {
+    "path": "engine-core/src/main/kotlin/com/programmesport/ExplicitNumericCorrections.kt",
+    "sha256": "2e4be605c295fa5bf9abe2bdeae03c2f07282fe6a2ac7c73a5d3f6fb5eb75db1"
+  },
+  {
+    "path": "engine-core/src/main/kotlin/com/programmesport/programme/ProgramSheet.kt",
+    "sha256": "4b6100c0544b58ed782525ba345a0f25e1b266b19e25184724cf82cf4372ed62"
+  },
+  {
+    "path": "engine-core/src/main/kotlin/com/programmesport/chemin/AmbitionMagnitudes.kt",
+    "sha256": "0bf94a71cadb6dacd15a7bbf3395267d98a5ad5199721335782a940f5ddd868a"
+  },
+  {
+    "path": "engine-core/src/test/kotlin/com/programmesport/programme/CompositeNumericRectificationJourneyTest.kt",
+    "sha256": "51ed2c77145f86c182553309c7005da484154156feb6daf280a72df166920878"
+  }
+]

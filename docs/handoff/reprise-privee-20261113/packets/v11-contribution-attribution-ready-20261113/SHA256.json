@@ -1,0 +1,8 @@
+{
+  "experience-2027/src/main/kotlin/com/programmesport/experience/training/SessionContributionScene.kt": "0e0f322338db8d9ef2fea5b8a45eb7dae2d9a6771c2d0fb0c7ec5fff88ed92e4",
+  "experience-2027/src/main/kotlin/com/programmesport/experience/training/NextSportSessionBinding.kt": "510edb3355a3c7e8ef547b0ce22580c52ec326364973b9a2d1f89b80d227069f",
+  "experience-2027/src/test/kotlin/com/programmesport/experience/training/SessionContributionAttributionTest.kt": "f824d0bc05ee3a06b9cc37c677905dcc23cd5f989b6ef8e18b5eb8d4d973b250",
+  "experience-2027/src/test/kotlin/com/programmesport/experience/training/NextSessionObservedDurationTest.kt": "580edd0f4789d13019d704296fdcdf604ce982f57e9ad7af203fb5e791c39f20",
+  "app-ui/src/main/kotlin/com/programmesport/adaptive/NextSportSession2027.kt": "16de8c9409d4cf72d4e16bad7167ffb3766cc108f2d1bc39bd91f02097c26dd3",
+  "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionContributionOriginMainJourneyTest.kt": "e9701b227d2c4abe021cc5270df9fda313be845384454ff8100fe9dbd041ce90"
+}

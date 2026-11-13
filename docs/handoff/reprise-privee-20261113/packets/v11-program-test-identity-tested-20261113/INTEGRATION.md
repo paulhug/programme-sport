@@ -1,0 +1,11 @@
+# Contradictions d’identité des tests et courbe du programme
+
+Delta autonome : un garde dans ProgramProgress branche REPS + nouveau parcours6cas (FILES.txt). GoalProgress/RunningGoals source142 sont strictement inchangés, capturés uniquement comme supports exacts de qualification. Ne publier aucun underlay.
+
+Défaut : ProgramProgress calcule déjà les identifiants TestResult contradictoires sur tous les protocoles, puis les exclut pour hang_max seulement. Pullup_max/pushup_max/dips_max dédupliquaient par id après filtrage et choisissaient donc un contenu arbitraire selon l’ordre, éventuellement pour annoncer une cible atteinte. GoalProgress avait déjà la bonne règle. Correction : réutiliser le même set contradictoire dans l’admission REPS. Un doublon strictement identique reste idempotent. Aucune nouvelle formule, limite, unité, date, API ou preuve RAM.
+
+Parcours nouveau : vrai Goal composite ADOPT/held6 ; trois tests valides donnent6/8/30 et la mention conditionnelle existante de cible atteinte. Mêmeid valeur10/version/protocole/date/conditions contradictoires exclut entièrementcetid dans les deux ordres (courbe6/8, aucune dateestimable), sans changer les cinq autres axes. Copies identiques positives et les trois protocoles REPS couverts. Correction canonique30→4 puis tombstone retirent le crédit courant tandis que le snapshot précédent garde ses sources historiques. Parité avec GoalProgress et GoalFactSource142 (typeTEST/id exact, aucune preuve synthétique) vérifiée.
+
+Rouge6cas/4échecs ; vert75/75 en3,769s sur10classes (classes.txt). Six cas spécifiques Source142 et suites GoalProgressRevisionContinuity/GoalAchievement/ExerciseProgress/RunningGoals/FreeRun + ProgramProgress/References/Performance inclus. Il ne s’agit PAS d’une répétition complète des142tests historiques : les sources142/propriétés restent inchangées et le sousensemble précis est indiqué dans receipt. Tous tests acquis inchangés.
+
+BaseMain purdomain/content/engine déjà compilé ; ici3Main overlay exacts compilés, puis dixclasses tests+ces mêmes sources. JVM17/-nowarn, Java21/Kotlin2.4.20 ; aucune qualification SDK/Android/CI. Les fichiers validation sont exacts et reproductibles via run.sh avec la baseMain/libs indiquées.

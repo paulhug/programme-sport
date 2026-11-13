@@ -1,0 +1,33 @@
+{
+  "status": "PASS",
+  "junitTests": 626,
+  "junitFailures": 0,
+  "junitClasses": 66,
+  "junitSeconds": 45.908,
+  "compiledMainModules": [
+    "domain-model",
+    "content",
+    "engine-core"
+  ],
+  "compiledTestModules": [
+    "content",
+    "engine-core"
+  ],
+  "executedTestModules": [
+    "engine-core"
+  ],
+  "domainModelTestsExecuted": false,
+  "java": "/workspace/sport-toolchain/java21/bin/java",
+  "pipeline": [
+    "Full coherent curated compile in /tmp/v11-moteur-validation-20261113-04 (all three main modules; content and engine-core tests)",
+    "Strict same-module incremental override of TrajectoryAdoption.kt and PlannedActivityReservationsTest.kt in snapshot05",
+    "All 66 selected classes executed from engine-core working directory (matching Gradle module cwd)"
+  ],
+  "base547": "/tmp/v11-moteur-validation-20261113-03",
+  "baselineCompiledOutput": "/tmp/v11-moteur-validation-20261113-04/tools/local-jvm-harness/out",
+  "sourceManifestSha256": "5c9ffa1d2d6654148f341c43e28611fe4bdd78338f3774d1f180c53f15234736",
+  "sourceFiles": 896,
+  "excludedWip": "No LiveBudget source/helper captured",
+  "workspaceMatchForDelivered": true,
+  "initialHarnessFailureCorrected": "One source-file inspection test required engine-core cwd; no test source or assertion changed"
+}

@@ -1,0 +1,63 @@
+JUnit version 4.13.2
+..E.E.E.E.E.E..E.E
+Time: 0.034
+There were 8 failures:
+1) reopeningTheSameSourceUsesANewPanelIdentity(com.programmesport.adaptive.AssistantPanelCallbacksTest)
+java.lang.AssertionError: expected same:<com.programmesport.adaptive.AssistantPanelItem@880ec60> was not:<null>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotSame(Assert.java:829)
+	at org.junit.Assert.assertSame(Assert.java:772)
+	at org.junit.Assert.assertSame(Assert.java:783)
+	at com.programmesport.adaptive.AssistantPanelCallbacksTest.reopeningTheSameSourceUsesANewPanelIdentity(AssistantPanelCallbacksTest.kt:25)
+2) oldSaveCannotPrepareOrRetireTheNewWeeklyBudget(com.programmesport.adaptive.AssistantPanelCallbacksTest)
+java.lang.AssertionError
+	at org.junit.Assert.fail(Assert.java:87)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at org.junit.Assert.assertTrue(Assert.java:53)
+	at com.programmesport.adaptive.AssistantPanelCallbacksTest.oldSaveCannotPrepareOrRetireTheNewWeeklyBudget(AssistantPanelCallbacksTest.kt:46)
+3) aDelayedInvalidationCannotReplaceTheNewPanelsMessage(com.programmesport.adaptive.AssistantPanelCallbacksTest)
+java.lang.AssertionError: expected same:<Panel(request=b, value=30)> was not:<null>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotSame(Assert.java:829)
+	at org.junit.Assert.assertSame(Assert.java:772)
+	at org.junit.Assert.assertSame(Assert.java:783)
+	at com.programmesport.adaptive.AssistantPanelCallbacksTest.aDelayedInvalidationCannotReplaceTheNewPanelsMessage(AssistantPanelCallbacksTest.kt:35)
+4) delayedCancelACannotCloseNewerB(com.programmesport.adaptive.AssistantPanelCallbacksTest)
+java.lang.AssertionError: expected same:<Panel(request=b, value=30)> was not:<null>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotSame(Assert.java:829)
+	at org.junit.Assert.assertSame(Assert.java:772)
+	at org.junit.Assert.assertSame(Assert.java:783)
+	at com.programmesport.adaptive.AssistantPanelCallbacksTest.delayedCancelACannotCloseNewerB(AssistantPanelCallbacksTest.kt:13)
+5) identicalContentStillHasDifferentOpeningOwnership(com.programmesport.adaptive.AssistantPanelCallbacksTest)
+java.lang.AssertionError: expected same:<Panel(request=same, value=20)> was not:<null>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotSame(Assert.java:829)
+	at org.junit.Assert.assertSame(Assert.java:772)
+	at org.junit.Assert.assertSame(Assert.java:783)
+	at com.programmesport.adaptive.AssistantPanelCallbacksTest.identicalContentStillHasDifferentOpeningOwnership(AssistantPanelCallbacksTest.kt:18)
+6) replacingAPanelRetiresItsApplyPredicateAsWellAsItsCancel(com.programmesport.adaptive.AssistantPanelCallbacksTest)
+java.lang.AssertionError
+	at org.junit.Assert.fail(Assert.java:87)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at org.junit.Assert.assertFalse(Assert.java:65)
+	at org.junit.Assert.assertFalse(Assert.java:75)
+	at com.programmesport.adaptive.AssistantPanelCallbacksTest.replacingAPanelRetiresItsApplyPredicateAsWellAsItsCancel(AssistantPanelCallbacksTest.kt:58)
+7) theCurrentPanelCanCloseAndAnAlreadyDeliveredCloseHasNoSecondEffect(com.programmesport.adaptive.AssistantPanelCallbacksTest)
+java.lang.AssertionError: expected:<1> but was:<2>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:120)
+	at org.junit.Assert.assertEquals(Assert.java:146)
+	at com.programmesport.adaptive.AssistantPanelCallbacksTest.theCurrentPanelCanCloseAndAnAlreadyDeliveredCloseHasNoSecondEffect(AssistantPanelCallbacksTest.kt:30)
+8) aLateFinallyCannotUnlockANewerClarificationAttempt(com.programmesport.adaptive.AssistantPanelCallbacksTest)
+java.lang.AssertionError: expected same:<java.lang.Object@79b4d0f> was not:<null>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotSame(Assert.java:829)
+	at org.junit.Assert.assertSame(Assert.java:772)
+	at org.junit.Assert.assertSame(Assert.java:783)
+	at com.programmesport.adaptive.AssistantPanelCallbacksTest.aLateFinallyCannotUnlockANewerClarificationAttempt(AssistantPanelCallbacksTest.kt:40)
+
+FAILURES!!!
+Tests run: 10,  Failures: 8
+

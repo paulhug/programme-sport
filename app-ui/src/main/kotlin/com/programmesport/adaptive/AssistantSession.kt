@@ -96,8 +96,11 @@ internal suspend fun interpretAssistant(
     /** D-25 (IA-2) : connecteurs de l'application (météo, Santé) pour l'IA en ligne. */
     externalTools: List<ExternalTool> = emptyList(),
     onChunk: (String) -> Unit = {},
+    clarificationSource: AssistantTurn? = null,
+    persistedText: String? = null,
 ): AssistantReply {
     require(text.isNotBlank() && text.length <= 4000)
+    require(persistedText==null || clarificationSource!=null && persistedText.isNotBlank() && persistedText.length<=4000)
     val manualHandoff = AssistantManualHandoffs.resolve(text, selectedContext)
     val requestText = manualHandoff?.let { AssistantManualHandoffs.canonicalText(text, it) } ?: text
     val requestContext = if (manualHandoff == null) selectedContext else selectedContext
@@ -112,7 +115,9 @@ internal suspend fun interpretAssistant(
     val contributionsRequested = manualHandoff == null && AssistantSessionContributions.requested(text, selectedContext)
     // Health follows the current device civil zone; sporting plans keep their declared zone.
     val healthZone = ZoneId.systemDefault()
-    var contextRefusal = if (manualHandoff != null) null else AssistantScreenContextSource.refusal(repo, state, selectedContext, commitLease)
+    var contextRefusal = clarificationSource?.let {
+        AssistantEntityClarificationPending.refusal(repo,it,commitLease,conversation)
+    } ?: if (manualHandoff != null) null else AssistantScreenContextSource.refusal(repo, state, selectedContext, commitLease)
     val selectedMetric=selectedContext?.healthMetric
     // An explicit selector carries identity only. Consent precedes opening the archive, and the
     // current archive/corrections are read at Send. Safety questions retain the triage pipeline.
@@ -235,6 +240,11 @@ internal suspend fun interpretAssistant(
             outcome = AssistantScreenContextSource.outcome(requestText, reason)
         }
     }
+    clarificationSource?.let { source ->
+        AssistantEntityClarificationPending.refusal(repo,source,commitLease,conversation)?.let { reason ->
+            outcome = AssistantScreenContextSource.outcome(requestText,reason)
+        }
+    }
     val model = if (outcome.report.engine == AssistantEngine.LOCAL_MODEL) outcome.report.modelId else "moteur"
     // The stable preface contains no measurements. An unrelated conversation must not be
     // marked private merely because the journal contains Health records. Conversely, carry
@@ -250,7 +260,7 @@ internal suspend fun interpretAssistant(
         id = UUID.randomUUID().toString(),
         conversation = conversation,
         at = now,
-        userText = requestText,
+        userText = persistedText ?: requestText,
         answer = outcome.answer,
         model = model,
         engineReport = outcome.report,

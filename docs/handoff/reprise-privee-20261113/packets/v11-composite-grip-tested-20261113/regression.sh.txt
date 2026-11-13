@@ -1,0 +1,15 @@
+#!/bin/bash
+set -euo pipefail
+HERE=/tmp/v11-composite-grip-validation-20261113-01
+REVISION=/tmp/v11-composite-revision-validation-20261113-01
+PERF=/tmp/v11-progression-perf-validation-20261113-01
+BASE=/tmp/v11-moteur-validation-20261113-04
+CURATED=/tmp/v11-moteur-validation-20261113-05
+TOMORROW=/tmp/v11-domain-tomorrow-validation-20261113-01
+LIB=/tmp/v11-jvm-20261113-a/tools/local-jvm-harness/libs
+OLD=$BASE/tools/local-jvm-harness/out
+COMPILER="$LIB/kotlin-compiler-embeddable-2.4.20.jar:$LIB/kotlin-stdlib-2.4.20.jar:$LIB/kotlin-script-runtime-2.4.20.jar:$LIB/kotlin-reflect-2.4.20.jar:$LIB/annotations-26.0.2.jar:$LIB/kotlinx-coroutines-core-jvm-1.10.2.jar"
+DEPS=$(find "$LIB/" -maxdepth 1 -type f \( -name 'kotlin-stdlib-*.jar' -o -name 'kotlinx-serialization-*.jar' -o -name 'annotations-*.jar' \) -printf '%p:' )
+CP="$DEPS$LIB/junit-4.13.2.jar:$LIB/hamcrest-core-1.3.jar:$OLD/domain-model:$OLD/content:$HERE/out/main:$REVISION/out/main:$PERF/out/main:$TOMORROW/out/engine-core:$CURATED/out/main:$OLD/engine-core:$HERE/out/test:$REVISION/out/test:$PERF/out/test:$TOMORROW/out/engine-core-test:$CURATED/out/test:$OLD/engine-core-test:$BASE/content/src/main/resources:$BASE/engine-core/src/main/resources:$BASE/engine-core/src/test/resources:$HERE/fixtures/corpus"
+cd "$HERE/engine-core"
+/workspace/sport-toolchain/java21/bin/java -Xmx1g -cp "$CP" org.junit.runner.JUnitCore $(cat "$HERE/targeted-classes.txt") > "$HERE/regression-junit.log" 2>&1

@@ -19,7 +19,7 @@ internal object AssistantCompositeTarget {
             return reject("Cette ambition ou son programme parent est en pause, ou sa lecture effective n’est plus disponible. Relis le programme.")
         val sheet = ProgramSheet.read(requireNotNull(effective), today, world.pack.exercises, world.zone)
         if (!Coach.active(expected)) return reject("Cette ambition n’est plus active.")
-        val explicitTarget = Regex("(?:\\b(?:a|à|vers|pour)\\s+|=\\s*)(\\d+(?:[.,]\\d+)?)\\s*[^.,;!?]*$", RegexOption.IGNORE_CASE)
+        val explicitTarget = Regex("${AssistantTargetLiteral.PREFIX}(\\d+(?:[.,]\\d+)?)\\s*[^.,;!?]*$", RegexOption.IGNORE_CASE)
             .find(original)?.groupValues?.get(1)?.replace(',', '.')?.toDoubleOrNull()
         if (explicitTarget != raw) return reject("Indique la nouvelle cible absolue, par exemple « à 150 kg ». Une variation ne suffit pas.")
         val clean = " ${AssistantSignals.flatten(original).replace(Regex("[^a-z0-9]+"), " ").trim()} "

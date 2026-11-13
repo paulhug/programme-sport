@@ -1,0 +1,175 @@
+"""Host-only synthetic Lint/provenance archives; no CI or Android execution."""
+import copy
+import hashlib
+import io
+import json
+from pathlib import Path
+import stat
+import subprocess
+import sys
+import tempfile
+import unittest
+import zipfile
+
+sys.path.insert(0,str(Path(__file__).parent))
+import ci_lint_errors as lint
+
+SOURCE='a'*40
+XML=b'''<issues format="6" by="lint 31"><issue id="First" severity="Error" message="first exact error" errorLine1="val actual = source">
+<location file="app-ui/src/main/A.kt" line="73" column="9"/></issue>
+<issue id="Warn" severity="Warning" message="not an error"><location file="Warning.kt" line="1"/></issue>
+<issue id="Second" severity="Fatal" message="second exact error"><location file="B.kt" line="19"/><location file="C.kt" line="21"/></issue></issues>'''
+
+
+def sarif():
+    return {'version':'2.1.0','runs':[{'tool':{'driver':{'name':'Android Lint','rules':[
+        {'id':'DefaultError','defaultConfiguration':{'level':'error'}},{'id':'DefaultWarning'}]}},
+        'results':[{'ruleId':'ExplicitError','level':'error','message':{'text':'exact SARIF error'},'locations':[
+            {'physicalLocation':{'artifactLocation':{'uri':'file:///checkout/My%20File.kt'},'region':{'startLine':5,'startColumn':2,'snippet':{'text':'exact()'}}}}]},
+        {'ruleIndex':0,'message':{'text':'default explicitly error'},'locations':[]},
+        {'ruleIndex':1,'message':{'text':'SARIF defaults warning, not error'}},
+        {'ruleId':'Suppressed','level':'error','message':{'text':'reported but suppressed'},'suppressions':[{'status':'accepted'}]}]}]}
+
+
+def archive(entries=None):
+    out=io.BytesIO()
+    with zipfile.ZipFile(out,'w') as z:
+        for name,data in entries or [('lint-results-debug.xml',XML),('lint-results-debug.sarif',json.dumps(sarif()))]:z.writestr(name,data)
+    return out.getvalue()
+
+
+def metadata(data):
+    return {'id':55,'expired':False,'name':f'samsung-lint-{SOURCE}-44-2','size_in_bytes':len(data),
+        'digest':'sha256:'+hashlib.sha256(data).hexdigest(),
+        'url':'https://api.github.com/repos/paulhug/programme-sport/actions/artifacts/55',
+        'workflow_run':{'id':44,'head_sha':SOURCE}}
+
+
+def provenance(data,meta=None):
+    return lint.verify_provenance(data,meta or metadata(data),source=SOURCE,run=44,attempt=2,artifact=55,repository='paulhug/programme-sport')
+
+
+class LintErrorsTest(unittest.TestCase):
+    def test_all_xml_errors_include_exact_locations_ids_source_not_first_only(self):
+        rows,counts=lint.xml_errors(XML,'lint.xml')
+        self.assertEqual(['First','Second'],[r['id'] for r in rows])
+        self.assertEqual((73,9),(rows[0]['locations'][0]['line'],rows[0]['locations'][0]['column']))
+        self.assertEqual('val actual = source',rows[0]['locations'][0]['source_code'])
+        self.assertEqual(['B.kt','C.kt'],[x['file'] for x in rows[1]['locations']])
+        self.assertEqual(1,counts['warning']);self.assertEqual(1,counts['fatal'])
+
+    def test_sarif_rule_default_is_followed_but_warning_never_promoted(self):
+        rows,counts=lint.sarif_errors(json.dumps(sarif()).encode(),'lint.sarif')
+        self.assertEqual(['ExplicitError','DefaultError','Suppressed'],[r['id'] for r in rows])
+        self.assertEqual('/checkout/My File.kt',rows[0]['locations'][0]['file'])
+        self.assertEqual('exact()',rows[0]['locations'][0]['source_code'])
+        self.assertEqual([],rows[1]['locations']);self.assertTrue(rows[2]['suppressed'])
+        self.assertEqual(1,counts['warning'])
+
+    def test_zip_enumerates_all_reports_without_claiming_unique_errors_or_lint_pass(self):
+        data=archive();result=lint.extract(data,'artifact.zip',provenance(data))
+        self.assertEqual(5,result['reported_error_rows']);self.assertEqual(4,result['active_error_rows'])
+        self.assertEqual(2,len(result['reports']));self.assertFalse(result['cross_format_deduplication'])
+        self.assertFalse(result['lint_pass_claim']);self.assertTrue(result['all_supported_reports_parsed'])
+        self.assertTrue(all(row['source_sha']==SOURCE for row in result['errors']))
+        self.assertEqual(73,result['errors'][0]['line'])
+
+    def test_each_source_run_attempt_repo_digest_size_or_artifact_mismatch_refused(self):
+        data=archive();good=metadata(data)
+        for field,bad in [('id',56),('expired',True),('name',f'samsung-lint-{SOURCE}-44-1'),
+                          ('digest','sha256:'+'b'*64),('size_in_bytes',len(data)+1),
+                          ('url','https://api.github.com/repos/other/repo/actions/artifacts/55')]:
+            changed=copy.deepcopy(good);changed[field]=bad
+            with self.subTest(field=field),self.assertRaises(ValueError):provenance(data,changed)
+        for field,bad in [('id',45),('head_sha','b'*40)]:
+            changed=copy.deepcopy(good);changed['workflow_run'][field]=bad
+            with self.subTest(field=field),self.assertRaises(ValueError):provenance(data,changed)
+
+    def test_raw_xml_sarif_receipt_binds_actual_report_not_parent_zip_digest(self):
+        raw=dict(contract='ci-lint-report-source-v1',repository='paulhug/programme-sport',source_sha=SOURCE,
+                 run_id=44,run_attempt=2,artifact_id=55,input_sha256=hashlib.sha256(XML).hexdigest())
+        self.assertEqual(2,len(lint.extract(XML,'lint.xml',provenance(XML,raw))['errors']))
+        raw['input_sha256']=hashlib.sha256(archive()).hexdigest()
+        with self.assertRaises(ValueError):provenance(XML,raw)
+
+    def test_raw_sarif_unknown_location_stays_unknown_never_line_zero(self):
+        rows,_=lint.sarif_errors(json.dumps(sarif()).encode(),'lint.sarif')
+        self.assertEqual([],rows[1]['locations'])
+        data=json.dumps(sarif()).encode()
+        receipt=dict(contract='ci-lint-report-source-v1',repository='paulhug/programme-sport',source_sha=SOURCE,
+                 run_id=44,run_attempt=2,artifact_id=55,input_sha256=hashlib.sha256(data).hexdigest())
+        result=lint.extract(data,'lint.sarif',provenance(data,receipt))
+        self.assertIsNone(result['errors'][1]['line'])
+
+    def test_html_only_empty_or_warning_only_is_not_a_lint_pass(self):
+        for data in (archive([('lint-results.html','<html>2 errors</html>')]),archive([('readme.txt','no report')])):
+            with self.subTest(),self.assertRaisesRegex(ValueError,'No Lint'):lint.extract(data,'x.zip',provenance(data))
+        data=b'<issues><issue id="OnlyWarning" severity="Warning" message="warning"/></issues>'
+        result=lint.extract(data,'lint.xml',{'source_sha':SOURCE})
+        self.assertEqual([],result['errors']);self.assertFalse(result['lint_pass_claim'])
+
+    def test_malformed_supported_report_cannot_disappear_beside_a_valid_report(self):
+        data=archive([('lint.xml',XML),('lint.sarif','not-json')])
+        with self.assertRaises(ValueError):lint.extract(data,'x.zip',provenance(data))
+        with self.assertRaises(Exception):lint.xml_errors(b'<issues><issue>','lint.xml')
+
+    def test_unknown_severity_rule_index_or_conflicting_rule_id_refused(self):
+        with self.assertRaises(ValueError):lint.xml_errors(XML.replace(b'severity="Error"',b'severity="Unknown"'),'lint.xml')
+        value=sarif();value['runs'][0]['results'][0]['level']='fatal'
+        with self.assertRaises(ValueError):lint.sarif_errors(json.dumps(value).encode(),'lint.sarif')
+        value=sarif();value['runs'][0]['results'][0]['ruleIndex']=20
+        with self.assertRaises(ValueError):lint.sarif_errors(json.dumps(value).encode(),'lint.sarif')
+        value=sarif();value['runs'][0]['results'][0]['ruleIndex']=0
+        with self.assertRaises(ValueError):lint.sarif_errors(json.dumps(value).encode(),'lint.sarif')
+
+    def test_entities_and_duplicate_json_keys_refused(self):
+        with self.assertRaises(ValueError):lint.xml_errors(b'<!DOCTYPE issues [<!ENTITY x "secret">]><issues/>','lint.xml')
+        with self.assertRaises(ValueError):lint.sarif_errors(b'{"version":"2.1.0","runs":[],"runs":[]}','lint.sarif')
+
+    def test_duplicate_zip_members_traversal_and_symlinks_refused_without_extraction(self):
+        for name in ('../lint.xml','/lint.xml','bad\\lint.xml'):
+            data=archive([(name,XML)])
+            with self.subTest(name=name),self.assertRaises(ValueError):lint.extract(data,'x.zip',provenance(data))
+        import warnings
+        with warnings.catch_warnings():
+            warnings.simplefilter('ignore');data=archive([('lint.xml',XML),('lint.xml',XML)])
+        with self.assertRaisesRegex(ValueError,'Duplicate ZIP'):lint.extract(data,'x.zip',provenance(data))
+        out=io.BytesIO()
+        with zipfile.ZipFile(out,'w') as z:
+            info=zipfile.ZipInfo('lint.xml');info.external_attr=(stat.S_IFLNK|0o777)<<16;z.writestr(info,'outside')
+        with self.assertRaisesRegex(ValueError,'symlink'):lint.extract(out.getvalue(),'x.zip',{'source_sha':SOURCE})
+
+    def test_sarif_indexed_artifact_uses_the_declared_file_and_rejects_invalid_index(self):
+        value=sarif();run=value['runs'][0]
+        run['artifacts']=[{'location':{'uri':'app-ui/Exact.kt'}}]
+        run['results'][0]['locations'][0]['physicalLocation']['artifactLocation']={'index':0}
+        rows,_=lint.sarif_errors(json.dumps(value).encode(),'lint.sarif')
+        self.assertEqual('app-ui/Exact.kt',rows[0]['locations'][0]['file'])
+        run['results'][0]['locations'][0]['physicalLocation']['artifactLocation']={'index':1}
+        with self.assertRaisesRegex(ValueError,'artifact index'):lint.sarif_errors(json.dumps(value).encode(),'lint.sarif')
+
+    def test_decoded_report_budget_and_windows_zip_roots_are_refused(self):
+        from unittest.mock import patch
+        data=archive([('lint.xml',XML)])
+        with patch.object(lint,'MAX_REPORT',16),self.assertRaisesRegex(ValueError,'Report byte budget'):
+            lint.extract(data,'x.zip',provenance(data))
+        data=archive([('C:/lint.xml',XML)])
+        with self.assertRaisesRegex(ValueError,'Unsafe ZIP'):lint.extract(data,'x.zip',provenance(data))
+
+    def test_boolean_identifiers_are_not_integer_provenance(self):
+        data=archive();value=metadata(data);value['id']=True
+        with self.assertRaises(ValueError):provenance(data,value)
+
+    def test_cli_emits_both_exact_errors_and_refuses_overwriting_evidence(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory);data=archive([('lint.xml',XML)])
+            (root/'lint.zip').write_bytes(data);(root/'metadata.json').write_text(json.dumps(metadata(data)))
+            command=[sys.executable,str(Path(lint.__file__)),'--input',str(root/'lint.zip'),'--metadata',str(root/'metadata.json'),
+                     '--source',SOURCE,'--run','44','--attempt','2','--artifact','55','--output',str(root/'errors.json')]
+            result=subprocess.run(command,capture_output=True,text=True)
+            self.assertEqual(0,result.returncode,result.stderr)
+            self.assertEqual(['First','Second'],[x['id'] for x in json.loads((root/'errors.json').read_text())['errors']])
+            self.assertEqual(2,subprocess.run(command,capture_output=True).returncode)
+
+
+if __name__=='__main__':unittest.main()

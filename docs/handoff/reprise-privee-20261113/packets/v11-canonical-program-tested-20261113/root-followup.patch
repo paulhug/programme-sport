@@ -1,0 +1,22 @@
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt
+@@ -1758,7 +1758,8 @@
+                 } else screenStates.SaveableStateProvider("ambition:${page.goalId}") {
+                 val programReading = computed(page.goal, state.entries, civilClock.day, civilClock.zone.id, civilClock.refresh) {
+                     val now = System.currentTimeMillis()
+-                    val sheet = com.programmesport.programme.CanonicalProgramContext.resolve(page.goal,
++                    val sourceGoal = requireNotNull(state.goals.singleOrNull { it.id == page.goalId }) { "Cette ambition a changé : relis le programme." }
++                    val sheet = com.programmesport.programme.CanonicalProgramContext.resolve(sourceGoal,
+                         state.goalPrograms, now, civilClock.zone, vm.pack.exercises).sheet
+                     val readings = com.programmesport.programme.ProgramProgress.read(sheet,
+                         state.input(vm.pack), state.tests, now, state.observations, civilClock.zone)
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/AmbitionRevisionBinding.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/AmbitionRevisionBinding.kt
+@@ -149,6 +149,7 @@
+             "equipment" -> "Matériel déclaré"
+             "sport_engagement", "engagement" -> "Engagement de planning déclaré"
+             "goal" -> "Ambition canonique"
++            "goal_program" -> "Programme parent · échéance ou priorité héritée"
+             "pack", "method" -> "Catalogue et méthode versionnés"
+             "activity", "session" -> "Séance du journal"
+             else -> "Fait du journal"

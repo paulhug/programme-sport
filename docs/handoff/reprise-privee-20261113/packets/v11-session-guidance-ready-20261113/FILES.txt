@@ -1,0 +1,9 @@
+engine-core/src/main/kotlin/com/programmesport/SessionVoicePolicy.kt
+engine-core/src/test/kotlin/com/programmesport/SessionVoiceRemainingTest.kt
+experience-2027/src/main/kotlin/com/programmesport/experience/training/SessionGuidanceAdmission.kt
+experience-2027/src/test/kotlin/com/programmesport/experience/training/SessionGuidanceAdmissionTest.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/SessionVoiceCoach.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/Training2027Host.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/Training2027.kt
+app-ui/src/test/kotlin/com/programmesport/adaptive/SessionVoiceSourceJourneyTest.kt
+app-ui/src/test/kotlin/com/programmesport/adaptive/TrainingCueSourceJourneyTest.kt

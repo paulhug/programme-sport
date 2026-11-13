@@ -1,0 +1,38 @@
+from pathlib import Path
+import hashlib,json,os
+root=Path('/workspace/programme-sport');base=Path('/tmp/v11-ui-integration-20261113-e/full');dest=Path('/tmp/v11-ui-integration-20261113-f');dest.mkdir(exist_ok=True)
+packets='''v11-ia-program-chain-cumulative-ready-20261113
+v11-contribution-temporal-tested-20261113
+v11-program-test-identity-tested-20261113
+v11-endurance-reference-tested-20261113
+v11-exercise-source-time-tested-20261113
+v11-program-edit-return-ready-20261113
+v11-simple-goal-context-ready-20261113
+v11-load-entry-continuity-ready-20261113
+v11-outdoor-stop-recap-ready-20261113
+v11-outdoor-search-source-ready-20261113
+v11-native-interrupted-gesture-ready-20261113
+v11-csv-export-ready-20261113'''.splitlines()
+selected={};history={}
+def put(rel,data,origin):
+ assert not rel.startswith('/') and '..' not in Path(rel).parts
+ p=dest/rel;p.parent.mkdir(parents=True,exist_ok=True);t=p.with_name(p.name+'.root-source');t.write_bytes(data);os.replace(t,p)
+ entry={'sha256':hashlib.sha256(data).hexdigest(),'origin':origin};selected[rel]=entry;history.setdefault(rel,[]).append(entry)
+allowed=('domain-model/src/','app-ui/src/','connectors/src/','data-local/src/','experience-2027/src/','engine-core/src/','outdoor-follow/src/')
+for name in packets:
+ packet=Path('/tmp')/name;assert packet.is_dir(),name
+ for p in sorted(packet.rglob('*.kt')):
+  rel=p.relative_to(packet).as_posix()
+  if rel.startswith(allowed):put(rel,p.read_bytes(),name)
+roots=['app-ui/src/main/kotlin/com/programmesport/adaptive/'+n+'.kt' for n in ['MainActivity','AppModel']]
+roots+=['data-local/src/main/kotlin/com/programmesport/LocalStore.kt']
+for rel in roots:put(rel,(root/rel).read_bytes(),'root-integrated-csv-owner-and-current-api')
+full=dest/'full';full.mkdir(exist_ok=True)
+for p in base.rglob('*'):
+ rel=p.relative_to(base);target=full/rel
+ if p.is_dir():target.mkdir(exist_ok=True)
+ elif not target.exists():os.link(p,target)
+for rel in selected:
+ p=full/rel;p.parent.mkdir(parents=True,exist_ok=True);t=p.with_name(p.name+'.root-overlay');t.write_bytes((dest/rel).read_bytes());os.replace(t,p)
+for name,val in [('packets.json',packets),('source-selection.json',selected),('source-history.json',history)]: (dest/name).write_text(json.dumps(val,indent=2))
+print({'packets':len(packets),'selected':len(selected),'root':str(dest)})

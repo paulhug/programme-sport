@@ -1,0 +1,14 @@
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/ProgramLifecyclePresentation.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/ProgramLifecyclePresentation.kt
+@@ -16,7 +16,10 @@
+     data class Status(val status: GoalProgramStatus) : ProgramLifecycleIntent
+     data object Delete : ProgramLifecycleIntent
+ }
+-internal data class ProgramLifecycleRequest(val source: GoalProgram, val intent: ProgramLifecycleIntent? = null) {
++internal data class ProgramLifecycleRequest(
++    val source: GoalProgram,
++    val intent: ProgramLifecycleIntent? = null,
++) {
+     override fun toString() = "ProgramLifecycleRequest(REDACTED)"
+ }
+ 

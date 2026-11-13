@@ -1,0 +1,24 @@
+{
+  "cause": "Historical snapshot independently fetched family and extended-history permissions around the same record IPC, plus outer history checks: six permission responses per accepted page. Proven redundant work; NOT proof of owner S25 rate-limit/root cause.",
+  "fix": "Reader accepts transport-internal combined family+history check at unchanged before/after record IPC boundaries. Transport rechecks both once after mapping. Fresh permission response each boundary, no cached grant. Standalone reader fallback preserved.",
+  "sources": [
+    "connectors/src/main/kotlin/com/programmesport/healtharchive/HealthConnectArchiveReader.kt",
+    "connectors/src/main/kotlin/com/programmesport/healtharchive/HealthConnectArchiveTransport.kt",
+    "app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthConnectSnapshotPermissionBudgetTest.kt"
+  ],
+  "sdk_tests_written": 10,
+  "sdk_tests_executed": 0,
+  "counter_assertions_not_executed": {
+    "historical_year_records": 525653,
+    "record_pages_at_250": 2103,
+    "old_permission_calls_source_calculation": 12618,
+    "new_permission_calls_expected": 6309,
+    "quarter_records": 132480,
+    "quarter_record_pages": 530,
+    "quarter_permission_calls_expected": 1590
+  },
+  "tests": "Actual SDK record objects/proxy client + production transport/reader, generated bounded pages with opaque fake tokens resolved only in provider; API33 unchanged250pages; family/history revoked at all3boundaries including postmapping; noncooperative read cancellation; recent period works without extended-history grant. No existing acquired assertion/fixture changed.",
+  "tradeoff": "For recent <=30day snapshots the old outer history guard performed no IPC; new postmapping family verification increases permission responses2->3/page. Explicit security strengthening; no time/latency factor claimed.",
+  "checks": "Lexical imports OK1732files/1364symbols; balanced delimiters3sources. No Kotlin/SDK/Gradle/CI/JVM execution.",
+  "preserved": "No page-size/token-rule/quota/history-grant/family31/null-zero policy changes; no Importer/central/pinned/schema/crypto/backup/permission-manifest modifications."
+}

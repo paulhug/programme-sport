@@ -1,0 +1,11 @@
+--- a/app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorGpxPickerJourneyTest.kt
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorGpxPickerJourneyTest.kt
+@@ -170,7 +170,7 @@
+         installOutput()
+         var now=Instant.parse("2026-11-13T09:00:00Z")
+         val key=javax.crypto.KeyGenerator.getInstance("AES").apply {init(256)}.generateKey()
+-        val store=com.programmesport.outing.OutingStore(com.programmesport.outing.EncryptedOutingPersistence(
++        val store=com.programmesport.outing.OutingStore(com.programmesport.EncryptedOutingPersistence(
+             java.nio.file.Files.createTempDirectory("SYNTHETIC-measured-gpx").toFile()){key})
+         val runtime=OutdoorRecordingRuntime(store) {now}
+         runBlocking {

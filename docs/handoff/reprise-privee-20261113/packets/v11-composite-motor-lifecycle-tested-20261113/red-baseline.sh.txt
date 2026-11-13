@@ -1,0 +1,11 @@
+#!/bin/bash
+set -euo pipefail
+HERE=/tmp/v11-motor-lifecycle-validation-20261113
+BASE=/tmp/v11-ui-g-pure-validation-20261113
+LIB=/tmp/v11-jvm-20261113-a/tools/local-jvm-harness/libs
+JAVA=/workspace/sport-toolchain/java21/bin/java
+COMPILER="$LIB/kotlin-compiler-embeddable-2.4.20.jar:$LIB/kotlin-stdlib-2.4.20.jar:$LIB/kotlin-script-runtime-2.4.20.jar:$LIB/kotlin-reflect-2.4.20.jar:$LIB/annotations-26.0.2.jar:$LIB/kotlinx-coroutines-core-jvm-1.10.2.jar"
+CP="$(cat "$BASE/dependencies.txt")$LIB/junit-4.13.2.jar:$LIB/hamcrest-core-1.3.jar:$BASE/out/domain-model:$BASE/out/content:$BASE/out/engine-core"
+mkdir -p "$HERE/out/red-main"
+$JAVA -Xmx2g -cp "$COMPILER" org.jetbrains.kotlin.cli.jvm.K2JVMCompiler -no-stdlib -jvm-target 17 -nowarn -module-name engine-core -Xfriend-paths="$BASE/out/engine-core" -cp "$HERE/out/main:$CP" -d "$HERE/out/red-main" "$HERE/red-sources" > "$HERE/red-build.log" 2>&1
+$JAVA -cp "$HERE/out/red-main:$HERE/out/test:$HERE/out/main:$CP:$BASE/content/src/main/resources:$BASE/engine-core/src/main/resources:$BASE/engine-core/src/test/resources" org.junit.runner.JUnitCore com.programmesport.CompositeMotorLifecycleIntegrationTest

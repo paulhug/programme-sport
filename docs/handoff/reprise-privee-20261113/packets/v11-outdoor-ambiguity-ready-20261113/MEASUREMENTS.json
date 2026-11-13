@@ -1,0 +1,28 @@
+{
+  "scope": "Pure host JVM only, no Android/SDK/physical qualification",
+  "tests": "52 PASS (1.007s); 6 new regression methods FAIL on exact Perf46 before source",
+  "stationary_proof": "6 identical +8 alternating +/-2m fixes at crossing100/441; 12 stationary/noisy fixes at crossing100/1016 with no matching current passage600: no future-stage credit or arrival, no measured metres. Nonambiguous subsequent placement is anchored without retroactive credit.",
+  "nonambiguous_workload": "Same public synthetic20k points /2legs /400fixes: entire updates+snapshot digest unchanged",
+  "before": {
+    "results_sha256": "1abc98090ac586d6537d1720029393ea19c6c8aefa7a0378d2f4e6b1b1738a5c",
+    "route_key": "190dc46f4755274bdccb31509da67c4337aa19c0a85c3c6f3670b59dee8c7244",
+    "length_m": "22348.186593235238",
+    "checkpoints": "1500",
+    "source_point_reads": "0",
+    "median_ns_per_checkpoint": "989",
+    "median_bytes_per_checkpoint": "64",
+    "rounds_ns": "5843242,296748,375448,258941,261845",
+    "rounds_bytes": "19200,19200,19200,19200,19200"
+  },
+  "after": {
+    "results_sha256": "1abc98090ac586d6537d1720029393ea19c6c8aefa7a0378d2f4e6b1b1738a5c",
+    "route_key": "190dc46f4755274bdccb31509da67c4337aa19c0a85c3c6f3670b59dee8c7244",
+    "length_m": "22348.186593235238",
+    "checkpoints": "1500",
+    "source_point_reads": "0",
+    "median_ns_per_checkpoint": "1116",
+    "median_bytes_per_checkpoint": "64",
+    "rounds_ns": "335097,445654,299503,336499,294345",
+    "rounds_bytes": "19200,19200,19200,19200,19200"
+  }
+}

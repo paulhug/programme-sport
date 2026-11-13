@@ -1,0 +1,15 @@
+{
+  "originalTestsUnchanged": [
+    "fourDailyTotalsUseTheLocalPeriodSdkAcrossDstAndReplaceTheStillOpenDay",
+    "historicalDailyWindowsStayBoundedAndAnInterruptedReadResumesAfterTheFourNewestDays",
+    "aDeniedOldHistoryWindowCannotPreventTheThirtiethRecentCivilDayFromBeingPersisted",
+    "explicitRetryKeepsEveryAlreadyPublishedDayOfAPartiallyFailedFamily",
+    "aggregateFailureIsClosedVisibleAndRetriedTwiceWithoutRereadingAnAdmittedRawFamily",
+    "validDailyTotalsDoNotTurnAFailingRawFamilyIntoASuccess",
+    "cancellationOrPermissionRevocationDuringAnAggregateResponseCannotPublishIt"
+  ],
+  "count": 7,
+  "addedTests": [
+    "theSyntheticProducerHonorsExactOriginFiltersAndTracksEveryGroupedIpcWithoutAddingTheirAnswers"
+  ]
+}

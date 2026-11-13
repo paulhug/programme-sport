@@ -1,0 +1,3 @@
+c54433e84d8ad567d94006c1b7767b033913ffc24072ebccb5cc86f82308f408  outdoor-follow/src/main/kotlin/com/programmesport/nav/LiveGuidance.kt
+22f320e65c639fb7a453c91786ddae31cf98e0532197050458a85bd1220cd05f  outdoor-follow/src/main/kotlin/com/programmesport/nav/GuidancePassages.kt
+fc0770dfef770dabc0b6a2ea3d06403516a5f86e0a16655bb6592e00c7ce0f05  outdoor-follow/src/test/kotlin/com/programmesport/nav/LiveGuidanceAmbiguityTest.kt

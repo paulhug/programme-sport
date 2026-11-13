@@ -1,0 +1,28 @@
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/HealthAnalysisViews.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/HealthAnalysisViews.kt
+@@ -8,23 +8,12 @@
+ import androidx.compose.ui.unit.dp
+ import com.programmesport.healtharchive.*
+ import com.programmesport.healtharchive.presentation.TrustedHealthDisplay
+-import java.time.*
+-import kotlinx.coroutines.*
+ 
+ @Composable internal fun HealthPeriodAnalysis(episodes:List<HealthEpisode>,from:String,until:String) {
+     var open by rememberSaveable { mutableStateOf(false) }
+-    var report by remember { mutableStateOf<HealthEvidenceReport?>(null) }
+-    var issue by remember { mutableStateOf<String?>(null) }
++    val read=rememberHealthPeriodAnalysisRead(episodes,from,until,open)
++    val report=read.value;val issue=read.error
+     TextButton(onClick={open=!open}) { Text(if(open)"Masquer les observations de la période" else "Observations et tendances de la période") }
+-    LaunchedEffect(open,episodes,from,until) {
+-        if(!open)return@LaunchedEffect
+-        report=null;issue=null
+-        try {
+-            val zone=ZoneId.systemDefault();val a=LocalDate.parse(from).atStartOfDay(zone).toInstant();val b=LocalDate.parse(until).atStartOfDay(zone).toInstant()
+-            report=withContext(Dispatchers.Default) { EpisodeEvidenceQuery.analyze(episodes,a,b) }
+-        } catch(c:CancellationException) { throw c }
+-        catch(t:Throwable) { if(com.programmesport.ScreenFailures.fatal(t))throw t;issue="Analyse indisponible. Choisis une période d’un an maximum." }
+-    }
+     if(open) {
+         issue?.let { Text(it) }
+         if(report==null && issue==null)LinearProgressIndicator()

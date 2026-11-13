@@ -1,0 +1,31 @@
+{
+  "status": "PASS",
+  "executedJVMTests": 6,
+  "failures": 0,
+  "androidExecuted": false,
+  "coreSourcesExactlyMatchCheckout": true,
+  "coreSourceSha256": {
+    "engine-core/src/main/kotlin/com/programmesport/SessionReducer.kt": "1cfa8f5e17ad23da327177c4478c3dd368a5dcd7e5c6190568f0a885556d87f3",
+    "engine-core/src/test/kotlin/com/programmesport/RetiredSetUndoTest.kt": "5c458736fb48a55f8202ab5361c9e03d4739d7d82fe0c9836ad00508966fc6cb"
+  },
+  "baseline": "/tmp/v11-moteur-validation-20261113-04",
+  "overlays": [
+    "/tmp/v11-moteur-validation-20261113-05/out/main",
+    "/tmp/v11-domain-tomorrow-validation-20261113-01/out/engine-core",
+    "/tmp/v11-progression-perf-validation-20261113-01/out/main",
+    "/tmp/v11-composite-revision-validation-20261113-01/out/main"
+  ],
+  "redUndo": {
+    "log": "/tmp/v11-retired-set-validation-20261113/red/jvm.log",
+    "tests": 3,
+    "failures": 2
+  },
+  "redReset": {
+    "log": "/tmp/v11-retired-set-validation-20261113/reset-red-current/jvm.log",
+    "tests": 5,
+    "failures": 1
+  },
+  "green": "/tmp/v11-retired-set-validation-20261113/green-current/jvm.log",
+  "resetBeforeProbe": "/tmp/v11-retired-set-validation-20261113/green/reset-probe.log",
+  "compiler": "Kotlin 2.4.20 JVM17 / Java21; test compilation -Werror"
+}

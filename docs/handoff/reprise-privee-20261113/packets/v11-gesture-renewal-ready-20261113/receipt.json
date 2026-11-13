@@ -1,0 +1,13 @@
+{
+  "files": [
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/JournalGestureAuthority.kt",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/JournalGestureRenewalJourneyTest.kt",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/JournalGestureCrossHostRoomJourneyTest.kt"
+  ],
+  "cause": "Disposal of one journalGestureLease helper increments the global AtomicLong but does not change lifecycle StateFlow of independently composed RESUMED peers. They retain only invalid callbacks indefinitely until unrelated recomposition.",
+  "fix": "Publish the same AtomicLong epoch through a RAM StateFlow, monotonic(max update) under concurrent invalidations. Helper observes epoch and lifecycle; a capture racing publication fails closed until epoch catches up. close also publishes. Old immutable leases/callbacks never renewed in place.",
+  "preserved": "Existing generation/allowed checks, AtomicLong authority and ON_PAUSE/STOP/DESTROY/onDispose invalidation intact. Lease/API types/defaults compatible. Already admitted operations are not canceled. No owner data, persistence or permissions introduced. No TrainingHost/Pages/Scope/Main/AppModel/pins edited.",
+  "tests": "8SDK tests written,NOT executed:6independent ComposeActivity/lifecycle tests(dispose sibling root;invalidate without unrelated state;STARTED-only quick return;lock ABA;close;1024bounded concurrent invalidations);2actual Main/VM/Room tests(old confirm+dismiss after peer disposal refused/fresh confirm writes;old Undo refused/same receipt fresh undo restores). Existing tests unchanged.",
+  "coordination": "Agent3 reviewed owner/disposal keys: no key(lease)/key(gestureCurrent), owners stable s.id/dataEpoch/owner and nested helper avoided via LocalTrainingGestureCurrent; no feedback disposal loop.",
+  "validation": "Python lexical imports exit0:1497files/1313symbols. No app/connectors/data-local JVM/copies/SDK/Android/Gradle/Git/CI execution; runtime behavior requires parent CI qualification."
+}

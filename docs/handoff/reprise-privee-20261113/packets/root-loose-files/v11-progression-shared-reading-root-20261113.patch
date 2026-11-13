@@ -1,0 +1,73 @@
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt
+@@ -1723,23 +1723,18 @@
+                     TextButton({ ambitionGoalId = null }) { Text("Retour aux ambitions") }
+                     Text(if (ambitionPageReading) "Lecture des faits de ton ambition…" else "Cette ambition ne peut pas être affichée. Aucun fait n'est inventé.")
+                 } else screenStates.SaveableStateProvider("ambition:${page.goalId}") {
+-                val progress = computed(page.titleFr, state.entries, civilClock.day, civilClock.zone.id, civilClock.refresh) {
+-                    val now = System.currentTimeMillis()
+-                    val sheet = com.programmesport.programme.ProgramSheet.parse(page.titleFr,
+-                        Instant.ofEpochMilli(now).atZone(civilClock.zone).toLocalDate(), vm.pack.exercises)
+-                    ProgramProgressBinding.read(com.programmesport.programme.ProgramProgress.read(sheet,
+-                        state.input(vm.pack), state.tests, now, state.observations, civilClock.zone), civilClock.zone,
+-                        ambitionId = page.goalId)
+-                }
+-                val references = computed(page.goal, state.entries, civilClock.day, civilClock.zone.id, civilClock.refresh) {
++                val programReading = computed(page.goal, state.entries, civilClock.day, civilClock.zone.id, civilClock.refresh) {
+                     val now = System.currentTimeMillis()
+                     val sheet = com.programmesport.programme.ProgramSheet.parse(page.goal.name,
+                         Instant.ofEpochMilli(now).atZone(civilClock.zone).toLocalDate(), vm.pack.exercises)
+-                    com.programmesport.programme.ProgramReferences.read(sheet, state.input(vm.pack), state.tests, now, state.observations)
++                    val readings = com.programmesport.programme.ProgramProgress.read(sheet,
++                        state.input(vm.pack), state.tests, now, state.observations, civilClock.zone)
++                    ProgramProgressBinding.read(readings, civilClock.zone, ambitionId = page.goalId) to
++                        com.programmesport.programme.ProgramReferences.fromReadings(readings)
+                 }
+                 AmbitionDetail2027(page, availableDays = state.settings.weeklyMinutes.orEmpty().filterValues { it > 0 }.keys,
+-                    firstReferences = references.value?.let { FirstProgramReferenceBinding.read(it, page.path.sessions) },
+-                    progressReadings = progress.value.orEmpty(),
++                    firstReferences = programReading.value?.second?.let { FirstProgramReferenceBinding.read(it, page.path.sessions) },
++                    progressReadings = programReading.value?.first.orEmpty(),
+                     progressSelectionMemory = navigationMemory.progressSelections,
+                     onOpenProgressSource = { source ->
+                         val resolved = ProgressSources.resolve(source, vm.state.value)
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/WeekReview2027.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/WeekReview2027.kt
+@@ -45,27 +45,23 @@
+                     Text("Les faits sont enregistrés. Les propositions restent à confirmer. Une période non renseignée ne signifie pas une inactivité.")
+                 }
+                 // V1.1 : la semaine se lit aussi à l'aune des programmes en cours et de leurs repères.
+-                val programReferences = computed(state.goals, state.activities, state.tests, state.observations, state.settings, minute, report.zoneId, clock.refresh) {
++                val programReading = computed(state.goals, state.activities, state.tests, state.observations, state.settings, minute, report.zoneId, clock.refresh) {
+                     val now = System.currentTimeMillis()
+                     val zone = java.time.ZoneId.of(report.zoneId)
+-                    state.goals.filter { com.programmesport.chemin.c6.AmbitionAdoption.isAmbition(it) && Coach.active(it) }.take(2).flatMap { g ->
++                    val input = state.input(vm.pack)
++                    val readings = state.goals.filter { com.programmesport.chemin.c6.AmbitionAdoption.isAmbition(it) && Coach.active(it) }.take(2).flatMap { g ->
+                         val sheet = com.programmesport.programme.ProgramSheet.parse(g.name, java.time.Instant.ofEpochMilli(now).atZone(zone).toLocalDate(), vm.pack.exercises)
+-                        com.programmesport.programme.ProgramReferences.read(sheet, state.input(vm.pack), state.tests, now, state.observations)
+-                    }.distinct()
+-                }.value.orEmpty()
++                        com.programmesport.programme.ProgramProgress.read(sheet, input, state.tests, now, state.observations, zone)
++                    }
++                    com.programmesport.programme.ProgramReferences.fromReadings(readings).distinct() to
++                        readings.filter { it.points.isNotEmpty() }.take(4)
++                }
++                val programReferences = programReading.value?.first.orEmpty()
+                 val programLines = programReferences.map { "Repère du programme : " + com.programmesport.programme.ProgramReferences.lineFr(it) }.distinct()
+                 if (programLines.isNotEmpty()) Panel("Tes repères actuels") {
+                     programLines.forEach { Text("• " + it.removePrefix("Repère du programme : "), modifier = Modifier.testTag("week-review-reference")) }
+                 }
+-                val progress = computed(state.goals, state.activities, state.tests, state.observations, state.settings, minute, report.zoneId, clock.refresh) {
+-                    val now = System.currentTimeMillis()
+-                    val zone = java.time.ZoneId.of(report.zoneId)
+-                    state.goals.filter { com.programmesport.chemin.c6.AmbitionAdoption.isAmbition(it) && Coach.active(it) }.take(2).flatMap { g ->
+-                        val sheet = com.programmesport.programme.ProgramSheet.parse(g.name, java.time.Instant.ofEpochMilli(now).atZone(zone).toLocalDate(), vm.pack.exercises)
+-                        com.programmesport.programme.ProgramProgress.read(sheet, state.input(vm.pack), state.tests, now, state.observations, zone)
+-                            .filter { it.points.isNotEmpty() }
+-                    }.take(4)
+-                }.value.orEmpty()
++                val progress = programReading.value?.second.orEmpty()
+                 if (progress.isNotEmpty()) Panel("La tendance de tes ambitions") {
+                     progress.forEach { current ->
+                         Text(current.goal.labelFr, style = MaterialTheme.typography.titleMedium)

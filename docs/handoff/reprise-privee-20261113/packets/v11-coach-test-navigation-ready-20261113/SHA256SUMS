@@ -1,0 +1,6 @@
+786581fa066142d84a01a629030f148119ebda79a01469eb0e80acb3d26299cc  app-ui/src/main/kotlin/com/programmesport/adaptive/CoachScreen.kt
+7940668ec35a5ee0f52b860e36a8d1cc77eff418690cf1403eb0fab64d32eaa1  app-ui/src/main/kotlin/com/programmesport/adaptive/RunningGoalsScreen.kt
+6e0e77ffb11fc06b89f1a683cef08131a1ac87a2d2d3f3f59266194de40698ca  app-ui/src/main/kotlin/com/programmesport/adaptive/Programs2027.kt
+f2a7265516a4a9752ce9d07cc8148ddc964ff7a246d20efb3917ee26aca8191c  app-ui/src/main/kotlin/com/programmesport/adaptive/BenchmarkScreens.kt
+041b23b9e7eb142140626179c30c49ab660c061e4969470c995ee0d139aa3326  app-ui/src/test/kotlin/com/programmesport/adaptive/CoachRunningTestNavigationJourneyTest.kt
+75820205ebea01a3f82215c1129f41ea6aa94e5586cc4b387fbb47d0d1d71051  app-ui/src/test/kotlin/com/programmesport/adaptive/CoachRunningTestApplicationJourneyTest.kt

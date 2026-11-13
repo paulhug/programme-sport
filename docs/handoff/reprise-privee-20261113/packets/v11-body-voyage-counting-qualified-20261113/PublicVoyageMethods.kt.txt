@@ -1,0 +1,20 @@
+import org.junit.runner.JUnitCore
+import org.junit.runner.Request
+
+object PublicVoyageMethods {
+    @JvmStatic fun main(args:Array<String>) {
+        val methods=listOf(
+            "finishedSetsObservedFactsFutureDaysAndCurrentPartialMonthKeepExactOldCounts",
+            "monthCapDoesNotDiscardOldYearsOrCountEarlierRowsInTheFirstDisplayedMonth",
+            "civilMonthMembershipUsesWorldZoneAcrossDstAndUtcBoundary",
+            "emptyAndFutureOnlyWorldsDoNotInventPeriodsOrKnownCounts")
+        var total=0
+        for(method in methods) {
+            val result=JUnitCore().run(Request.method(com.programmesport.experience.body.BodyVoyageCountingTest::class.java,method))
+            result.failures.forEach {println(it.trace)}
+            check(result.wasSuccessful()) {"Legacy public-equivalence fixture failed: $method"}
+            total+=result.runCount
+        }
+        println("LEGACY_EXACT_SOURCE_PUBLIC_EQUIVALENCE_OK $total tests")
+    }
+}

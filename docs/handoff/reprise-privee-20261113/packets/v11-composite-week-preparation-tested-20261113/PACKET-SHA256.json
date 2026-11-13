@@ -1,0 +1,182 @@
+[
+  {
+    "path": "FILES.txt",
+    "sha256": "e1c6db62af7798d16885af93ed5e67a88d250e329a8bc345831150092ae5c3e9"
+  },
+  {
+    "path": "INTEGRATION.md",
+    "sha256": "7348f54f462540e1c0723867dd344e523607fa0e164da32ab88dbbfd6e0d404d"
+  },
+  {
+    "path": "MANIFEST.json",
+    "sha256": "7a07d4890c3264ce700aee5f8be55962c8389a72e1f0e4c9bce6982b05cb6558"
+  },
+  {
+    "path": "compiled-source-provenance.json",
+    "sha256": "1236be44a0ec287cb4f10128be9e054f35a7a00294cbb3b867c42261f10ab098"
+  },
+  {
+    "path": "engine-core/src/main/kotlin/com/programmesport/SportPlanner.kt",
+    "sha256": "26d8ce5b063aacc2b3f8ef871b222034c315c3faf8ded55d2ca1de2d23093606"
+  },
+  {
+    "path": "engine-core/src/main/kotlin/com/programmesport/WeekActions.kt",
+    "sha256": "8cff0b878b67ad255263e417876d739e7f4cf981f344edd47694c3e85903bbf7"
+  },
+  {
+    "path": "engine-core/src/test/kotlin/com/programmesport/CompositeWeekPreparationJourneyTest.kt",
+    "sha256": "bcc3c4fedb1c69c42d7b3768f109c467019816f575772527ce054abb56ce9e2c"
+  },
+  {
+    "path": "owned-delta.patch",
+    "sha256": "3f01120bc0eea3f06dfea98c035ac023e25245ef19b6c89aee686bbcf4fcc543"
+  },
+  {
+    "path": "validation/green/classes.txt",
+    "sha256": "d6618b9340059c604af3c273169195e06a232b3382fb94eb2cb0e626677090b9"
+  },
+  {
+    "path": "validation/green/engine-core/src/main/kotlin/com/programmesport/CoachRecovery.kt",
+    "sha256": "9d8b0745a00479e3399f214952e2565f9657acfa0cb05833f93117d061d46031"
+  },
+  {
+    "path": "validation/green/engine-core/src/main/kotlin/com/programmesport/Engine.kt",
+    "sha256": "9166f02ce2225734b429bc336fb13552aa4295ddeff58d7ca8d79e19c7ef253e"
+  },
+  {
+    "path": "validation/green/engine-core/src/main/kotlin/com/programmesport/SportPlanner.kt",
+    "sha256": "26d8ce5b063aacc2b3f8ef871b222034c315c3faf8ded55d2ca1de2d23093606"
+  },
+  {
+    "path": "validation/green/engine-core/src/main/kotlin/com/programmesport/WeekActions.kt",
+    "sha256": "8cff0b878b67ad255263e417876d739e7f4cf981f344edd47694c3e85903bbf7"
+  },
+  {
+    "path": "validation/green/engine-core/src/main/kotlin/com/programmesport/chemin/c5/V11GeneralMethods.kt",
+    "sha256": "64293d5d9ecd21d94926afc87131fe52cc9bd57e87ff4b72e5523348edd34881"
+  },
+  {
+    "path": "validation/green/engine-core/src/test/kotlin/com/programmesport/CoachPlannerCoherenceTest.kt",
+    "sha256": "cc8573a45cb502c4bd5c97fb1deccf502925d6b24a272341b215e0e988d0498a"
+  },
+  {
+    "path": "validation/green/engine-core/src/test/kotlin/com/programmesport/CompositeWeekPreparationJourneyTest.kt",
+    "sha256": "bcc3c4fedb1c69c42d7b3768f109c467019816f575772527ce054abb56ce9e2c"
+  },
+  {
+    "path": "validation/green/engine-core/src/test/kotlin/com/programmesport/PlannedActivityReservationsTest.kt",
+    "sha256": "8a1637d18232d4347f3b13eb0ec1ef04fb700a5a169354762f7b32147fa2e004"
+  },
+  {
+    "path": "validation/green/engine-core/src/test/kotlin/com/programmesport/ProgramAdaptationJourneyTest.kt",
+    "sha256": "88282eb2998f25008ac247df96d7c1134e57bde67dfabe08b6fa6a89fb9ff8d3"
+  },
+  {
+    "path": "validation/green/engine-core/src/test/kotlin/com/programmesport/SportPlannerDstTest.kt",
+    "sha256": "07ab16e8f8c20267a4c7b1bfa73661acc0bfe52e1486d3d5b2efa9bf48ab8335"
+  },
+  {
+    "path": "validation/green/engine-core/src/test/kotlin/com/programmesport/SportPlannerGoalAttributionTest.kt",
+    "sha256": "6ec8feb3fbfe239b500cd04bc4053efc583e5c1d890860104c4e2b3eb3eaa361"
+  },
+  {
+    "path": "validation/green/engine-core/src/test/kotlin/com/programmesport/SportPlannerHorizonPastSlotsTest.kt",
+    "sha256": "4ff07293dca473f56e73bb999c1f0b120abd68b1b847bc20e81a460e3ce83472"
+  },
+  {
+    "path": "validation/green/engine-core/src/test/kotlin/com/programmesport/SportPlannerPreferredDaysEvidenceTest.kt",
+    "sha256": "c40bf42cc74583404d90020253696f79345eb67d6029586382aeeb1e73bd19e2"
+  },
+  {
+    "path": "validation/green/engine-core/src/test/kotlin/com/programmesport/SportPlannerPreferredDaysTest.kt",
+    "sha256": "ea30fd9e4d3924230fdeb1b4dadee8aeabcc894daa96b9289570cb29d9db3efe"
+  },
+  {
+    "path": "validation/green/engine-core/src/test/kotlin/com/programmesport/SportPlannerRestDecisionTest.kt",
+    "sha256": "4ef6b5e998e777bff78cf1a17f17fed224878ba71e320a3c2ad6eae28fcefe32"
+  },
+  {
+    "path": "validation/green/engine-core/src/test/kotlin/com/programmesport/SportPlannerTest.kt",
+    "sha256": "99f8b22f69985ed503ff5f3dd1dcd7f43601363a657a8322eaaf84b338816c80"
+  },
+  {
+    "path": "validation/green/engine-core/src/test/kotlin/com/programmesport/SportPlannerWeeklyBudgetsTest.kt",
+    "sha256": "7b4552ebfb628ee36a0154f6aa18d769c27f441ea6d220ef79d0c31bf7797e46"
+  },
+  {
+    "path": "validation/green/engine-core/src/test/kotlin/com/programmesport/WeeklyBudgetPlannerAdapter.kt",
+    "sha256": "04c4f7a4c933b4d923ffdd8fdbf97a7b31a19b7e4936e4676012509074e4d91d"
+  },
+  {
+    "path": "validation/green/engine-core/src/test/resources/sportplanner-decisions-d22c283a.txt",
+    "sha256": "5a7544d058a42e75d6544e822b5ba900b39f431d6fa074dd9ca3a6323a2c0448"
+  },
+  {
+    "path": "validation/green/junit-expanded.log",
+    "sha256": "f003e2cea8851ce9150fcc1cb161dbdc9240619d4e82621669f6dd927dac1e6a"
+  },
+  {
+    "path": "validation/green/junit-final.log",
+    "sha256": "b8134b73d6be56291bd4d7e9c2780807d18146132c63a6c0d3fd667e2990502a"
+  },
+  {
+    "path": "validation/green/junit.log",
+    "sha256": "a75d0220c19ea6c270137acc30cc7d69643d23ad317f93c2e25c109c0c457791"
+  },
+  {
+    "path": "validation/green/main-build.log",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "validation/green/run-compiled-tests.sh",
+    "sha256": "c3e459d26ed110653f77587dc2bfcbfba7b07c95bb75876463393e8e269eaf0d"
+  },
+  {
+    "path": "validation/green/run.sh",
+    "sha256": "93b291e60833acaf86b34f1d629005ed9f739bfd77d04482390b8986bba74263"
+  },
+  {
+    "path": "validation/green/test-build.log",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "validation/red/engine-core/src/main/kotlin/com/programmesport/CoachRecovery.kt",
+    "sha256": "9d8b0745a00479e3399f214952e2565f9657acfa0cb05833f93117d061d46031"
+  },
+  {
+    "path": "validation/red/engine-core/src/main/kotlin/com/programmesport/Engine.kt",
+    "sha256": "9166f02ce2225734b429bc336fb13552aa4295ddeff58d7ca8d79e19c7ef253e"
+  },
+  {
+    "path": "validation/red/engine-core/src/main/kotlin/com/programmesport/chemin/c5/V11GeneralMethods.kt",
+    "sha256": "64293d5d9ecd21d94926afc87131fe52cc9bd57e87ff4b72e5523348edd34881"
+  },
+  {
+    "path": "validation/red/engine-core/src/test/kotlin/com/programmesport/CompositeWeekPreparationJourneyTest.kt",
+    "sha256": "bcc3c4fedb1c69c42d7b3768f109c467019816f575772527ce054abb56ce9e2c"
+  },
+  {
+    "path": "validation/red/junit-final.log",
+    "sha256": "8006b4def799f21e94273feb4617b421183ea905ede769a6ff54510c19602d30"
+  },
+  {
+    "path": "validation/red/junit.log",
+    "sha256": "e4e157a19bec0f577037f0031caa87cc98aa84eb65f2bad51bffec764aa2e891"
+  },
+  {
+    "path": "validation/red/main-build.log",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "validation/red/run.sh",
+    "sha256": "bda36d6f33b7f7650419c7fe8b36810cc172ba58cb39efe0e13bafe1c4252a9d"
+  },
+  {
+    "path": "validation/red/test-build.log",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "validation-receipt.json",
+    "sha256": "67e385aaaad6fbd751b2ed5e50654e132026adce3bce7c2fd697ae7ef1e6f3a8"
+  }
+]

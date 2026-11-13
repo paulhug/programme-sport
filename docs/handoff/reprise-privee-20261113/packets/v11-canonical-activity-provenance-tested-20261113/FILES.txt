@@ -1,0 +1,5 @@
+engine-core/src/main/kotlin/com/programmesport/CanonicalActivityProvenance.kt
+engine-core/src/main/kotlin/com/programmesport/programme/SessionAmbitionContributions.kt
+engine-core/src/main/kotlin/com/programmesport/chemin/c4/AssistantPathFacts.kt
+engine-core/src/test/kotlin/com/programmesport/CanonicalActivityProvenanceTest.kt
+engine-core/src/test/kotlin/com/programmesport/programme/ManualSessionContributionPrivacyTest.kt

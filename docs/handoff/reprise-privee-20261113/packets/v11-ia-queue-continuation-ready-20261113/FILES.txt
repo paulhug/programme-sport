@@ -1,0 +1,10 @@
+app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantActionSequences.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantActionQueueHost.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantScreen.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantManualHandoffs.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantOutdoorPreparation.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantItineraryPreparation.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantRouteSelection.kt
+app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantActionQueueTest.kt
+app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantActionQueueJourneyTest.kt
+app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantRouteSelectionTest.kt

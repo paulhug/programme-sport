@@ -1,0 +1,331 @@
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingService.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingService.kt
+@@ -58,7 +58,35 @@
+         }
+     }
+     private val scope=CoroutineScope(SupervisorJob()+Dispatchers.Main.immediate)
+-    private val commands=Channel<suspend () -> Unit>(Channel.UNLIMITED)
++    private class Work(val context:OutdoorRecordingWorkScope,val startId:Int,val run:suspend (OutdoorRecordingWorkScope)->Unit)
++    private val commands=Channel<Work>(Channel.UNLIMITED)
++    private var activeAcquisition:OutdoorRecordingAcquisition?=null
++    private var admittedRecordingId:String?=null
++    private var latestStartId=0
++    private var foregroundReceipt=0
++    /** A delayed cleanup cannot remove the foreground receipt of a newer START/RESUME. */
++    private fun finishForeground(startId:Int,stop:OutingNotification.Stop?=null) {
++        if(foregroundReceipt<=startId) {
++            stopForeground(STOP_FOREGROUND_REMOVE)
++            if(stop!=null)publishStopped(stop)
++        }
++        stopSelf(startId)
++    }
++    private fun enqueue(context:OutdoorRecordingWorkScope=OutdoorRecordingWorkScope(admittedTicket,admittedRecordingId),
++        block:suspend (OutdoorRecordingWorkScope)->Unit) {commands.trySend(Work(context,latestStartId,block))}
++    private fun restartAcquisition(token:OutdoorRecordingAcquisition) {
++        if(activeAcquisition!==token)return
++        unsubscribe()
++        val restartGeneration=generation
++        enqueue(OutdoorRecordingWorkScope(token.ticket,token.recordingId)) {context ->
++            if(generation==restartGeneration && runtime.matchesServiceScope(serviceOwner,context))subscribe(context)
++        }
++    }
++    private fun acquiringFor(context:OutdoorRecordingWorkScope):Boolean {
++        val token=activeAcquisition ?: return false
++        return listener!=null && runtime.matchesServiceScope(serviceOwner,
++            OutdoorRecordingWorkScope(context.ticket,context.recordingId,token))
++    }
+     private lateinit var runtime:OutdoorRecordingRuntime
+     private val serviceOwner=java.util.UUID.randomUUID().toString()
+     private var admittedTicket:String?=null
+@@ -82,20 +110,21 @@
+     private val manager get()=getSystemService(LocationManager::class.java)
+     private val watch=object:Runnable {
+         override fun run() {
+-            if(listener==null || runtime.state.value.phase!=OutdoorRecordingPhase.RECORDING) return
++            val acquisition=activeAcquisition ?: return
++            if(listener==null || runtime.state.value.phase!=OutdoorRecordingPhase.RECORDING ||
++                !runtime.matchesServiceScope(serviceOwner,OutdoorRecordingWorkScope(acquisition.ticket,acquisition.recordingId,acquisition)))return
+             if(!permitted(this@OutdoorRecordingService)) { fail(OutingNotification.TEXT_PERMISSION, OutingNotification.Stop.PERMISSION);return }
+             val available=try { availableProviders() } catch(_:SecurityException) {
+                 fail(OutingNotification.TEXT_PERMISSION, OutingNotification.Stop.PERMISSION);return
+             }
+             val precise=checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)==PackageManager.PERMISSION_GRANTED
+             if(available!=providerSnapshot || precise!=precisePermission) {
+-                try { subscribe() } catch(_:Exception) {fail("Reconnexion des fournisseurs interrompue ; trace conservée, reprise volontaire nécessaire.")}
+-                return
++                restartAcquisition(acquisition);return
+             }
+             val silent=silentMs()
+             if(silent!=null && silent>30_000L && !staleAnnounced) {
+-                runtime.position(null,checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)==PackageManager.PERMISSION_GRANTED,OutdoorLocationStatus.STALE)
+-                runtime.failure("Signal absent ou trop ancien ; aucun déplacement ajouté sans mesure admissible.")
++                runtime.sourceStatus(acquisition,OutdoorLocationStatus.STALE,
++                    "Signal absent ou trop ancien ; aucun déplacement ajouté sans mesure admissible.")
+                 staleAnnounced=true
+             }
+             if(silent!=null && silent>15_000L && SystemClock.elapsedRealtimeNanos()-lastCurrentRequestNanos>=15_000_000_000L)
+@@ -111,23 +140,42 @@
+                 setSound(null,null);enableVibration(false);lockscreenVisibility=Notification.VISIBILITY_PRIVATE
+             })
+         scope.launch {
+-            for(work in commands) try {work()} catch(c:CancellationException) {throw c} catch(_:OutdoorRecordingCommandExpired) {
++            for(work in commands) try {work.run(work.context)} catch(c:CancellationException) {throw c} catch(_:OutdoorRecordingCommandExpired) {
+                 // The expired work has not touched this outing; preserve the newer producer and notice.
+             } catch(_:Exception) {
++                val interrupted=runtime.failClosedFromService(serviceOwner,work.context,
++                    "Enregistrement interrompu ; seules les données persistées sont conservées.")
++                // A failed append has already retired its tainted runtime session under the IO mutex.
++                // Retiring its receipt must not leave that same interrupted producer registered forever.
++                val ownInterrupted=runtime.state.value.phase==OutdoorRecordingPhase.INTERRUPTED &&
++                    runtime.matchesServiceScope(serviceOwner,OutdoorRecordingWorkScope(work.context.ticket,work.context.recordingId))
++                if(!interrupted && !ownInterrupted)continue
++                if(runtime.state.value.metadata?.id!=work.context.recordingId)continue
++                admittedRecordingId=work.context.recordingId
+                 unsubscribe()
+-                admittedTicket?.let {runtime.failClosedFromService(serviceOwner,it,
+-                    "Enregistrement interrompu ; seules les données persistées sont conservées.")}
+-                cleanStop=true;stopForeground(STOP_FOREGROUND_REMOVE);publishStopped(OutingNotification.Stop.SERVICE);stopSelf()
+-                break
++                cleanStop=true;finishForeground(work.startId,OutingNotification.Stop.SERVICE)
++                // Android may deliver a new explicit command before destruction. Keep its actor available.
++                continue
+             }
+         }
+     }
+     override fun onStartCommand(intent:Intent?,flags:Int,startId:Int):Int {
++        latestStartId=maxOf(latestStartId,startId)
+         val action=intent?.action
+-        if(action !in setOf(START,RESUME,PAUSE,STOP)) {stopSelf();return START_NOT_STICKY}
++        if(action !in setOf(START,RESUME,PAUSE,STOP)) {
++            if(!runtime.serviceAttached)stopSelf(startId)
++            return START_NOT_STICKY
++        }
+         val requestedRecording=intent?.getStringExtra(COMMAND_RECORDING_ID)
+         val requestedTicket=intent?.getStringExtra(COMMAND_TICKET)
+-        fun ownsRecording()=action==START || requestedRecording!=null && runtime.state.value.metadata?.id==requestedRecording
++        fun ownsRecording():Boolean {
++            val current=runtime.state.value
++            return if(action==START) {
++                if(current.phase in setOf(OutdoorRecordingPhase.RECORDING,OutdoorRecordingPhase.PAUSED,OutdoorRecordingPhase.INTERRUPTED))
++                    requestedRecording==current.metadata?.id
++                else requestedRecording==null || requestedRecording==current.metadata?.id
++            } else requestedRecording!=null && current.metadata?.id==requestedRecording
++        }
+         // A late session command must not replace another live owner's foreground notice or GPS.
+         // Cold RESUME retains the existing foreground-service receipt before actor-side refusal.
+         if(runtime.serviceAttached && (!ownsRecording() || requestedTicket==null || requestedTicket!=runtime.commandTicket()))
+@@ -137,62 +185,92 @@
+             // startForegroundService() still lets Android end the process (no location type allowed).
+             if(intent?.getBooleanExtra("consent",false)!=true) {fail("Consentement nécessaire : aucun démarrage de sortie.");return START_NOT_STICKY}
+             if(!permitted(this)) {fail(OutingNotification.TEXT_PERMISSION, OutingNotification.Stop.PERMISSION);return START_NOT_STICKY}
+-            try {startForeground(NOTICE,notification(OutingNotification.card(OutingNotification.Facts())),ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION)}
++            try {
++                startForeground(NOTICE,notification(OutingNotification.card(OutingNotification.Facts())),ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION)
++                foregroundReceipt=startId
++            }
+             catch(_:RuntimeException) {fail("Android a refusé le service de localisation. Reprends depuis l’application visible.");return START_NOT_STICKY}
+         }
+-        commands.trySend {
++        enqueue(OutdoorRecordingWorkScope(requestedTicket,
++            if(action==START)runtime.state.value.metadata?.id else requestedRecording)) {work ->
+             // The recording may have changed after the main-thread admission but before this actor turn.
+             if(!ownsRecording()) {
+-                if(!runtime.serviceAttached) {stopForeground(STOP_FOREGROUND_REMOVE);stopSelf(startId)}
+-                return@trySend
++                if(!runtime.serviceAttached)finishForeground(startId)
++                return@enqueue
+             }
+             // A removed notification may still deliver PAUSE after its outing committed STOP.
+             // Refuse before claiming a producer: a cold no-op service would otherwise stay
+             // attached forever and make the completed outing ineligible for local erasure.
+             if(action==PAUSE && runtime.state.value.phase!=OutdoorRecordingPhase.RECORDING) {
+                 if(!runtime.serviceAttached) {cleanStop=true;stopSelf(startId)}
+-                return@trySend
++                return@enqueue
+             }
+             val ticket=requestedTicket
+             if(ticket==null || !runtime.attachService(serviceOwner,ticket,requestedRecording.takeUnless {action==START})) {
+                 // Refusing an old reset ticket must not retire a later, already attached producer.
+-                if(!runtime.serviceAttached) {cleanStop=true;stopForeground(STOP_FOREGROUND_REMOVE);stopSelf(startId)}
+-                return@trySend
++                if(!runtime.serviceAttached) {cleanStop=true;finishForeground(startId)}
++                return@enqueue
+             }
+             admittedTicket=ticket
++            admittedRecordingId=work.recordingId
+             runtime.guidance=(application as SportApplication).outdoorGuidance
+             when(action) {
+                 START -> {
+-                    if(runtime.state.value.phase==OutdoorRecordingPhase.RECORDING) {publish(silentMs());return@trySend}
+-                    runtime.refresh()
+-                    runtime.startWithTicket(ticket,OutdoorKind.valueOf(intent!!.getStringExtra("kind")!!),intent.getStringExtra("title") ?: "Sortie libre",
+-                        intent.getDoubleExtra("plannedM",Double.NaN).takeIf {it.isFinite()},intent.getStringExtra("routeId"),true,permitted(this))
+-                    subscribe()
++                    if(runtime.state.value.phase==OutdoorRecordingPhase.RECORDING) {
++                        if(!acquiringFor(work)) {cleanStop=false;subscribe(work)} else publish(silentMs())
++                        return@enqueue
++                    }
++                    val started=runtime.startFromService(serviceOwner,work,OutdoorKind.valueOf(intent!!.getStringExtra("kind")!!),
++                        intent.getStringExtra("title") ?: "Sortie libre",intent.getDoubleExtra("plannedM",Double.NaN).takeIf {it.isFinite()},
++                        intent.getStringExtra("routeId"),true,permitted(this))
++                    admittedRecordingId=work.recordingId
++                    if(!started) {
++                        if(!runtime.matchesServiceScope(serviceOwner,work))return@enqueue
++                        if(runtime.state.value.phase==OutdoorRecordingPhase.PAUSED)publish(null)
++                        else if(runtime.state.value.phase==OutdoorRecordingPhase.INTERRUPTED) {
++                            cleanStop=true;finishForeground(startId,OutingNotification.Stop.SERVICE)
++                        }
++                        return@enqueue
++                    }
++                    cleanStop=false
++                    subscribe(work)
+                 }
+                 RESUME -> {
+-                    if(runtime.state.value.phase!=OutdoorRecordingPhase.RECORDING) {runtime.refresh();runtime.resumeWithTicket(ticket,true,permitted(this),requestedRecording);if(ownsRecording())subscribe()}
+-                    else publish(silentMs())
++                    if(runtime.state.value.phase!=OutdoorRecordingPhase.RECORDING) {runtime.refresh();runtime.resumeWithTicket(ticket,true,permitted(this),requestedRecording);if(ownsRecording()){cleanStop=false;subscribe(work)}}
++                    else if(!acquiringFor(work)) {cleanStop=false;subscribe(work)} else publish(silentMs())
+                 }
+                 PAUSE -> {if(runtime.state.value.phase==OutdoorRecordingPhase.RECORDING) {runtime.pauseWithTicket(ticket,requestedRecording);if(ownsRecording()){unsubscribe();publish(null)}}}
+-                STOP -> {runtime.refresh();if(runtime.state.value.phase in setOf(OutdoorRecordingPhase.RECORDING,OutdoorRecordingPhase.PAUSED,OutdoorRecordingPhase.INTERRUPTED)) runtime.finishWithTicket(ticket,requestedRecording);if(ownsRecording()){unsubscribe();cleanStop=true;runtime.clearNotice();stopForeground(STOP_FOREGROUND_REMOVE);stopSelf()}}
++                STOP -> {runtime.refresh();if(runtime.state.value.phase in setOf(OutdoorRecordingPhase.RECORDING,OutdoorRecordingPhase.PAUSED,OutdoorRecordingPhase.INTERRUPTED)) runtime.finishWithTicket(ticket,requestedRecording);if(ownsRecording()){unsubscribe();cleanStop=true;runtime.clearNotice();finishForeground(startId)}}
+             }
+         }
+         return START_NOT_STICKY
+     }
+     @android.annotation.SuppressLint("MissingPermission")
+-    private fun subscribe() {
++    private suspend fun subscribe(work:OutdoorRecordingWorkScope) {
+         unsubscribe();check(permitted(this));val lm=requireNotNull(manager)
+         val ticket=generation
+         val acquisitionStartedNanos=SystemClock.elapsedRealtimeNanos()
++        val precise=checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)==PackageManager.PERMISSION_GRANTED
++        val acquisition=runtime.beginAcquisition(serviceOwner,work.ticket ?: return,work.recordingId ?: return,
++            acquisitionStartedNanos,precise) ?: return
++        activeAcquisition=acquisition;work.acquisition=acquisition
++        if(ticket!=generation || !runtime.matchesServiceScope(serviceOwner,work)) {
++            runtime.retireAcquisition(acquisition);activeAcquisition=null;return
++        }
++        if(!permitted(this)) {fail(OutingNotification.TEXT_PERMISSION,OutingNotification.Stop.PERMISSION);return}
++        if(precise!=(checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)==PackageManager.PERMISSION_GRANTED)) {
++            restartAcquisition(acquisition);return
++        }
+         lastFixNanos=acquisitionStartedNanos;acceptedFix=null;staleAnnounced=false
+         precisePermission=checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)==PackageManager.PERMISSION_GRANTED
+         val sessionPrecise=precisePermission
+         val callback=object:LocationListener {
+             override fun onLocationChanged(location:Location) {
+-                if(ticket!=generation || !permitted(this@OutdoorRecordingService)) return
++                if(ticket!=generation || activeAcquisition!==acquisition ||
++                    !runtime.matchesServiceScope(serviceOwner,OutdoorRecordingWorkScope(acquisition.ticket,acquisition.recordingId,acquisition)) ||
++                    !permitted(this@OutdoorRecordingService)) return
+                 if(sessionPrecise!=(checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)==PackageManager.PERMISSION_GRANTED)) {
+-                    try {subscribe()} catch(_:Exception) {fail("Reconnexion de la localisation interrompue ; trace conservée.")}
+-                    return
++                    restartAcquisition(acquisition);return
+                 }
+                 val now=SystemClock.elapsedRealtimeNanos();val age=now-location.elapsedRealtimeNanos
+                 // A fresh callback can still carry a recent cached fix from before START
+@@ -203,23 +281,23 @@
+                 val retained=OutdoorProgress.acceptedFix(acceptedFix,incoming,now)
+                 if(retained==null || retained!=incoming || retained==acceptedFix) return
+                 acceptedFix=retained;lastFixNanos=retained.elapsedRealtimeNanos;staleAnnounced=false
+-                val lat=location.latitude;val lon=location.longitude;val at=Instant.ofEpochMilli(location.time)
+-                val nanos=location.elapsedRealtimeNanos;val provider=location.provider
++                val at=Instant.ofEpochMilli(location.time)
+                 val elevation=if(location.hasAltitude()) location.altitude.takeIf {it.isFinite()} else null
+-                commands.trySend {
++                enqueue(OutdoorRecordingWorkScope(acquisition.ticket,acquisition.recordingId,acquisition)) {
+                     // Pause/resume or a provider restart may have retired this callback while
+                     // encrypted writes were queued. Never append it to the resumed outing.
+                     if(ticket!=generation || runtime.state.value.phase!=OutdoorRecordingPhase.RECORDING ||
+                         !permitted(this@OutdoorRecordingService) ||
+-                        sessionPrecise!=(checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)==PackageManager.PERMISSION_GRANTED) || !incoming.fresh(SystemClock.elapsedRealtimeNanos())) return@trySend
+-                    runtime.accept(lat,lon,at,accuracy,elevation)
+-                    if(runtime.state.value.phase==OutdoorRecordingPhase.RECORDING && ticket==generation && SystemClock.elapsedRealtimeNanos()-nanos <= 30_000_000_000L)
+-                        runtime.position(com.programmesport.OutdoorLocationFix(com.programmesport.GeoPoint(lat,lon),accuracy,nanos,provider),checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)==PackageManager.PERMISSION_GRANTED)
+-                    publish(silentMs())
++                        sessionPrecise!=(checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)==PackageManager.PERMISSION_GRANTED) || !incoming.fresh(SystemClock.elapsedRealtimeNanos())) return@enqueue
++                    val accepted=runtime.acceptFromService(acquisition,incoming,at,elevation,SystemClock::elapsedRealtimeNanos) {
++                        ticket==generation && permitted(this@OutdoorRecordingService) &&
++                            sessionPrecise==(checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)==PackageManager.PERMISSION_GRANTED)
++                    }
++                    if(accepted && ticket==generation)publish(silentMs())
+                 }
+             }
+-            override fun onProviderDisabled(provider:String) {if(ticket!=generation)return;runtime.failure("Fournisseur de positions désactivé ; aucune mesure de remplacement.")}
+-            override fun onProviderEnabled(provider:String) {if(ticket!=generation)return;runtime.failure("Recherche de positions réelles…")}
++            override fun onProviderDisabled(provider:String) {if(ticket==generation)restartAcquisition(acquisition)}
++            override fun onProviderEnabled(provider:String) {if(ticket==generation)restartAcquisition(acquisition)}
+         }
+         listener=callback
+         var registered=0
+@@ -227,11 +305,14 @@
+         for(provider in providerSnapshot) {
+             try {if(lm.isProviderEnabled(provider)) {lm.requestLocationUpdates(provider,2000,0f,callback,Looper.getMainLooper());registered++}}
+             catch(_:IllegalArgumentException) {} catch(_:SecurityException) {if(!permitted(this)) throw SecurityException()}
+-        }
+-        runtime.position(null,checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)==PackageManager.PERMISSION_GRANTED,
+-            if(registered==0) OutdoorLocationStatus.UNAVAILABLE else OutdoorLocationStatus.WAITING)
+-        if(registered==0) runtime.failure("Localisation Android indisponible ; en attente d’un fournisseur, sans ajouter de déplacement.")
+-        else requestCurrentPositions(callback,ticket)
++            if(ticket!=generation || activeAcquisition!==acquisition) {
++                try {lm.removeUpdates(callback)} catch(_:SecurityException) {}
++                return
++            }
++        }
++        runtime.sourceStatus(acquisition,if(registered==0)OutdoorLocationStatus.UNAVAILABLE else OutdoorLocationStatus.WAITING,
++            if(registered==0)"Localisation Android indisponible ; en attente d’un fournisseur, sans ajouter de déplacement." else null)
++        if(registered>0)requestCurrentPositions(callback,ticket)
+         if(!toldNotificationsOff && getSystemService(NotificationManager::class.java)?.areNotificationsEnabled()==false) {
+             toldNotificationsOff=true
+             runtime.failure(OutingNotification.TEXT_NOTIFICATIONS_OFF)
+@@ -259,16 +340,24 @@
+         }
+     }
+     private fun unsubscribe() {
+-        generation++;admittedTicket?.let {runtime.clearPositionFromService(serviceOwner,it)};handler.removeCallbacks(watch)
++        generation++;activeAcquisition?.let(runtime::retireAcquisition);activeAcquisition=null
++        handler.removeCallbacks(watch)
+         currentRequests.forEach {it.cancel()};currentRequests.clear();providerSnapshot=emptyList();acceptedFix=null
+         listener?.let {try {manager?.removeUpdates(it)} catch(_:SecurityException) {}}
+         listener=null
+     }
+     private fun fail(reason:String, stop:OutingNotification.Stop = OutingNotification.Stop.SERVICE) {
+-        unsubscribe();runtime.failure(reason)
+-        commands.trySend {try {admittedTicket?.let {runtime.interruptFromService(serviceOwner,it,reason)}} finally {
+-            cleanStop=true;stopForeground(STOP_FOREGROUND_REMOVE);publishStopped(stop);stopSelf()
+-        }}
++        val context=OutdoorRecordingWorkScope(admittedTicket,admittedRecordingId)
++        unsubscribe()
++        val failedGeneration=generation
++        val failedStartId=latestStartId
++        if(context.ticket==null) {cleanStop=true;finishForeground(failedStartId);return}
++        enqueue(context) {scope ->
++            if(generation!=failedGeneration)return@enqueue
++            if(!runtime.interruptFromService(serviceOwner,scope,reason))return@enqueue
++            if(generation!=failedGeneration || runtime.state.value.metadata?.id!=scope.recordingId)return@enqueue
++            cleanStop=true;finishForeground(failedStartId,stop)
++        }
+     }
+     /** Même carte typée pour toutes les surfaces ; aucune commande de reprise ou acquisition. */
+     private fun publishStopped(stop:OutingNotification.Stop) {
+@@ -339,11 +428,16 @@
+         // super.onDestroy. Detach first so foreground cleanup cannot cancel that
+         // replacement; do not REMOVE an already published permission/stop notice.
+         stopForeground(STOP_FOREGROUND_DETACH)
++        val releasedRecording=admittedRecordingId
++        val releasedCleanStop=cleanStop
++        val releasedGeneration=runtime.serviceGeneration
+         admittedTicket?.let {ticket -> (application as SportApplication).outdoorRecordingScope.launch {
+-                try {if(runtime.releaseService(serviceOwner,ticket,cleanStop,OutingNotification.TEXT_SERVICE) && !cleanStop)
++                try {if(runtime.releaseService(serviceOwner,ticket,releasedRecording,releasedCleanStop,OutingNotification.TEXT_SERVICE) &&
++                    !releasedCleanStop && runtime.serviceGeneration==releasedGeneration && runtime.state.value.metadata?.id==releasedRecording)
+                     publishStopped(OutingNotification.Stop.SERVICE)}
+                 catch(c:CancellationException) {throw c}
+-                catch(t:Throwable) {if(com.programmesport.ScreenFailures.fatal(t)) throw t;runtime.failure("La sortie n’a pas pu être relue ; aucune reprise automatique.")}
++                catch(t:Throwable) {if(com.programmesport.ScreenFailures.fatal(t)) throw t;runtime.failureFromService(serviceOwner,OutdoorRecordingWorkScope(ticket,releasedRecording),
++                    "La sortie n’a pas pu être relue ; aucune reprise automatique.")}
+         } }
+         super.onDestroy()
+     }

@@ -1,0 +1,20 @@
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/Training2027.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/Training2027.kt
+@@ -144,6 +144,8 @@
+     newId: () -> String = { java.util.UUID.randomUUID().toString() },
+     now: () -> Long = System::currentTimeMillis,
+     minimize: (() -> Unit)? = null,
++    recovery: SessionRecoveryState? = null,
++    recoveryClock: (() -> BenchmarkClock)? = null,
+ ) {
+     val arena = remember { arenaColors() }
+     val view = androidx.compose.ui.platform.LocalView.current
+@@ -159,7 +161,7 @@
+         Surface(Modifier.fillMaxSize(), color = arena.background, contentColor = arena.onSurface) {
+             Box(Modifier.fillMaxSize()) {
+                 AmbientBackdrop(Universe.TRAINING)
+-                key(scene.sessionId) { TrainingLiveBody(scene, timers, busy, send, openExercise, tools, inventory, elapsedFr, cue, correction, newId, now, minimize) }
++                key(scene.sessionId) { TrainingLiveBody(scene, timers, busy, send, openExercise, tools, inventory, elapsedFr, cue, correction, newId, now, minimize, recovery, recoveryClock) }
+             }
+         }
+     }

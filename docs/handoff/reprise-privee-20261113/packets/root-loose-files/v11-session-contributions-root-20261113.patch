@@ -1,0 +1,62 @@
+--- a/data-local/src/main/kotlin/com/programmesport/LocalStore.kt
++++ b/data-local/src/main/kotlin/com/programmesport/LocalStore.kt
+@@ -3353,6 +3353,24 @@
+             }
+         }
+ 
++    /** Real predecessor source, compared under the same current programme context. No archive/report is written. */
++    suspend fun sessionAmbitionContributions(activityId: String, pack: Pack,
++        healthAllowed: (() -> Boolean)? = null): com.programmesport.programme.SessionAmbitionContributions.Reading = mutex.withLock {
++        val permission = healthAllowed?.invoke()
++        db.withTransaction {
++            val current = requireNotNull(dao.head("activity:$activityId")) { "La réalisation de cette séance n’a plus de source canonique." }
++            val previous = current.supersedes?.let { requireNotNull(dao.byId(it)) { "La révision précédente de la séance est manquante." } }
++            val heads = dao.currentIncludingDeleted().map { it.entry() }
++            val settings = currentSettings()
++            val zone = ZoneId.of(settings.timeZoneId ?: ZoneId.systemDefault().id)
++            val authorization = permission?.let { it && settings.assistantHealthAccess }
++            val reading = com.programmesport.programme.SessionAmbitionContributions.fromRevision(pack, heads,
++                previous?.entry(), activityId, clock.millis(), zone, authorization)
++            if (healthAllowed != null) check(healthAllowed() == permission) { "L’autorisation Santé a changé pendant la lecture." }
++            reading
++        }
++    }
++
+     suspend fun backup() = mutex.withLock {
+         Backup(Versions.DB, clock.millis(), dao.all().map { it.entry() })
+     }
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt
+@@ -2305,7 +2305,17 @@
+                 editActivity = state.activities.firstOrNull { it.id == id }?.let { saved -> { trainingRecapId = null; activity = saved; modal = "activity" } },
+                 previewPlan = { p -> trainingRecapId = null; showPlan(p) },
+                 onAsk = askScreenContext,
+-                proactive = { ProactiveSessionCoach(vm, state, session,
++                proactive = {
++                    SessionAmbitionContributions2027(vm, state, session.id) { witness ->
++                        val owner = witness.parent ?: witness.source
++                        val current = vm.state.value
++                        val exact = current.entries.singleOrNull { it.kind == owner.kind && it.entity == owner.id && it.id == owner.revision && !it.deleted }
++                        val saved = current.activities.singleOrNull { it.id == owner.id }
++                        if (owner.kind == "activity" && exact != null && saved != null) {
++                            trainingRecapId = null; activity = saved; modal = "activity-details"
++                        } else vm.message.value = "Cette source est historique, corrigée ou supprimée ; aucune autre révision n’est ouverte à sa place."
++                    }
++                    ProactiveSessionCoach(vm, state, session,
+                     started = { trainingRecapId = null; dispatchSessionSwitch(com.programmesport.experience.training.OnDemandAction2027.RESUME_SESSION) }) })
+             }
+         }
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/SessionReviewFacts.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/SessionReviewFacts.kt
+@@ -22,3 +22,11 @@
+         } + highlights + report.changesFr + report.interruptionsFr
+     return SessionReviewReading(lead, facts, highlights)
+ }
++
++/** Source-backed ambition facts are projected separately from local presentation and body context. */
++internal fun sessionReviewFacts(report: SessionReport,
++    contributions: com.programmesport.programme.SessionAmbitionContributions.Reading?,
++    healthAllowed: Boolean): SessionReviewReading {
++    val base = sessionReviewFacts(report)
++    return base.copy(factsFr = base.factsFr + contributions?.modelFacts(healthAllowed).orEmpty())
++}

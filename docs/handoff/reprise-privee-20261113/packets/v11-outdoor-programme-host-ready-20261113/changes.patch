@@ -1,0 +1,324 @@
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/AndroidGuidanceOutput.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/AndroidGuidanceOutput.kt
+@@ -55,9 +55,8 @@
+     @Volatile private var voiceAllowed = true
+     private var hapticLane: Lane? = null
+     private var hapticUntil = 0L
+-    private var view = WeakReference<View>(null)
++    private val views = linkedMapOf<Any,WeakReference<View>>()
+     private val legacyViewOwner=Any()
+-    private var viewOwner:Any?=null
+ 
+     /** Réglage « Retours haptiques » de l'application : retour haptique de la vue visible. */
+     @Volatile var hapticsAllowed: Boolean = true
+@@ -75,8 +74,8 @@
+     fun attach(v: View?) = attach(legacyViewOwner,v)
+     /** A removed panel cannot detach a newer visible host and redirect its pulse to the pocket vibrator. */
+     fun attach(owner:Any,v:View?) = onMain {
+-        if(v!=null) {viewOwner=owner;view=WeakReference(v)}
+-        else if(viewOwner===owner) {viewOwner=null;view=WeakReference<View>(null)}
++        views.remove(owner)
++        if(v!=null)views[owner]=WeakReference(v)
+     }
+ 
+     private fun deliver(lane: Lane, block: (GuidanceOutputGeneration.Ticket) -> Unit) {
+@@ -144,7 +143,10 @@
+         if (quietBySystem()) return
+         val now = SystemClock.elapsedRealtime()
+         if (hapticLane?.let {it.priority>lane.priority}==true && now<hapticUntil) return
+-        val v = view.get()?.takeIf { it.isAttachedToWindow && it.isShown && it.display?.state == Display.STATE_ON }
++        views.entries.removeAll {it.value.get()==null}
++        val v = views.values.toList().asReversed().firstNotNullOfOrNull {reference->reference.get()?.takeIf {
++            it.isAttachedToWindow && it.isShown && it.display?.state == Display.STATE_ON
++        }}
+         if (v == null) {
+             if (!vibrationAllowed) return
+             hapticLane = lane; hapticUntil = now + timingsFor(pattern).sum()
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorProgramPace2027.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorProgramPace2027.kt
+@@ -36,6 +36,7 @@
+         }
+     }
+     if (supported.isEmpty() && pace.planId == null && outcome == null) return
++    OutdoorGuidanceOutputHost(guidance)
+     Column(Modifier.fillMaxWidth().testTag("outdoor-program-pace"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+         Text(if (outcome != null) "Bilan des blocs de course" else "Ta séance de course", style = MaterialTheme.typography.titleMedium)
+         Text(outcome?.planName ?: if (pace.planId != null) pace.planName else plan?.name.orEmpty())
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorGuidancePanel.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorGuidancePanel.kt
+@@ -4,7 +4,6 @@
+ import androidx.compose.material3.*
+ import androidx.compose.runtime.*
+ import androidx.compose.ui.Modifier
+-import androidx.compose.ui.platform.LocalView
+ import androidx.compose.ui.platform.testTag
+ import androidx.compose.ui.unit.dp
+ import androidx.lifecycle.compose.collectAsStateWithLifecycle
+@@ -25,13 +24,7 @@
+ internal fun OutdoorGuidancePanel(guidance: OutdoorGuidanceRuntime, route: RunningRoute, kind: OutdoorKind, here: com.programmesport.OutdoorLocationFix?,
+     vibration: Boolean = true, onVibration: ((Boolean) -> Unit)? = null) {
+     val view by guidance.state.collectAsStateWithLifecycle()
+-    val hostView = LocalView.current
+-    val hostOwner=remember(guidance,hostView) {Any()}
+-    DisposableEffect(hostOwner, view.active) {
+-        val out = guidance.output as? AndroidGuidanceOutput
+-        if (view.active)out?.attach(hostOwner,hostView)
+-        onDispose {out?.attach(hostOwner,null)}
+-    }
++    OutdoorGuidanceOutputHost(guidance)
+     Column(Modifier.fillMaxWidth().testTag("guidance-panel"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+         Text("Guidage", style = MaterialTheme.typography.titleMedium)
+         if (!view.active) {
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorGuidanceLive2027.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorGuidanceLive2027.kt
+@@ -5,7 +5,6 @@
+ import androidx.compose.material3.*
+ import androidx.compose.runtime.*
+ import androidx.compose.ui.Modifier
+-import androidx.compose.ui.platform.LocalView
+ import androidx.compose.ui.platform.testTag
+ import androidx.compose.ui.unit.dp
+ import androidx.lifecycle.compose.collectAsStateWithLifecycle
+@@ -50,18 +49,12 @@
+ internal fun OutdoorGuidanceControls2027(runtime: OutdoorGuidanceRuntime, route: RunningRoute, kind: OutdoorKind,
+     here: OutdoorLocationFix?, vm: AppModel, settings: Settings, paused: Boolean, onShowMap: () -> Unit = {}) {
+     val view by runtime.state.collectAsStateWithLifecycle()
+-    val host = LocalView.current
+     var announcements by remember { mutableStateOf(false) }
+     var roadbook by remember { mutableStateOf(false) }
+     fun prefs(value: AnnouncementPrefs2027) { vm.run {
+         vm.repo.updateGuidanceSettings(value.voice, value.vibration, value.turns, value.waypoints)
+     } }
+-    val hostOwner=remember(runtime,host) {Any()}
+-    DisposableEffect(hostOwner, view.active) {
+-        val output = runtime.output as? AndroidGuidanceOutput
+-        output?.attach(hostOwner,host)
+-        onDispose {output?.attach(hostOwner,null)}
+-    }
++    OutdoorGuidanceOutputHost(runtime)
+     val scene = guidanceScene(runtime, settings, paused)
+     if (!view.active) {
+         if (view.update?.state != com.programmesport.nav.LiveGuidance.State.FINISHED)
+--- /dev/null
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorGuidanceOutputHost.kt
+@@ -0,0 +1,22 @@
++package com.programmesport.adaptive
++
++import androidx.compose.runtime.*
++import androidx.compose.ui.platform.LocalView
++import androidx.lifecycle.Lifecycle
++import androidx.lifecycle.LifecycleEventObserver
++import androidx.lifecycle.compose.LocalLifecycleOwner
++
++/** Route and programme-only panels share the same output. A hidden host grants no view-haptic lease. */
++@Composable
++internal fun OutdoorGuidanceOutputHost(guidance:OutdoorGuidanceRuntime) {
++    val output=guidance.output as? AndroidGuidanceOutput ?: return
++    val view=LocalView.current
++    val lifecycle=LocalLifecycleOwner.current.lifecycle
++    val token=remember(output,view,lifecycle) {Any()}
++    DisposableEffect(token) {
++        fun refresh() {output.attach(token,view.takeIf {lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)})}
++        val observer=LifecycleEventObserver {_,_->refresh()}
++        lifecycle.addObserver(observer);refresh()
++        onDispose {lifecycle.removeObserver(observer);output.attach(token,null)}
++    }
++}
+--- /dev/null
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorProgrammeOutputJourneyTest.kt
+@@ -0,0 +1,112 @@
++package com.programmesport.adaptive
++
++import android.content.Context
++import android.os.Looper
++import android.view.View
++import androidx.activity.ComponentActivity
++import androidx.compose.material3.MaterialTheme
++import androidx.compose.runtime.CompositionLocalProvider
++import androidx.compose.ui.platform.LocalView
++import androidx.compose.ui.test.*
++import androidx.compose.ui.test.junit4.v2.createComposeRule
++import androidx.lifecycle.*
++import androidx.lifecycle.compose.LocalLifecycleOwner
++import com.programmesport.*
++import com.programmesport.nav.CourseCues
++import com.programmesport.outing.*
++import kotlinx.coroutines.runBlocking
++import org.junit.Assert.*
++import org.junit.Rule
++import org.junit.Test
++import org.junit.runner.RunWith
++import org.robolectric.Robolectric
++import org.robolectric.RobolectricTestRunner
++import org.robolectric.Shadows.shadowOf
++import org.robolectric.annotation.Config
++import java.nio.file.Files
++import java.time.Instant
++
++/** Real programme UI -> recording owner -> Android output. Synthetic lifecycle/GPS, no physical feedback verdict. */
++@RunWith(RobolectricTestRunner::class)
++@Config(sdk=[34],application=TestSportApplication::class)
++class OutdoorProgrammeOutputJourneyTest {
++    @get:Rule val compose=createComposeRule()
++    private class Owner:LifecycleOwner {
++        val registry=LifecycleRegistry(this)
++        override val lifecycle:Lifecycle get()=registry
++    }
++    private class FeedbackView(context:Context):View(context) {
++        val feedback=mutableListOf<Int>()
++        override fun performHapticFeedback(constant:Int):Boolean {feedback+=constant;return true}
++    }
++    private class Journal:OutingPersistence {
++        private val entries=linkedMapOf<String,MutableList<String>>()
++        override fun append(id:String,line:String) {entries.getOrPut(id){mutableListOf()}+=line}
++        override fun lines(id:String)=entries[id]?.toList().orEmpty()
++        override fun ids()=entries.keys.toList()
++        override fun delete(id:String)=entries.remove(id)!=null
++    }
++
++    @Test fun programmeWithoutARouteUsesTheVisibleHostAndNeverReplaysCuesAfterPauseSignalLossOrReturn()=runBlocking {
++        val activity=Robolectric.buildActivity(ComponentActivity::class.java).setup().get()
++        val feedback=FeedbackView(activity);activity.setContentView(feedback)
++        val lifecycle=Owner().also {it.registry.currentState=Lifecycle.State.RESUMED}
++        val pocket=mutableListOf<CourseCues.Haptic>()
++        val output=AndroidGuidanceOutput(activity){pocket+=it}.also {
++            it.hapticsAllowed=true;it.vibrationAllowed=false
++        }
++        var now=Instant.parse("2026-11-13T10:00:00Z")
++        val step=Step("run","run",Block.MAIN,3,seconds=10,rest=0,paceLow=300,paceHigh=310,
++            instruction="Allure cible, pas une mesure",purpose="Course")
++        val session=SessionReducer.start("exact-session",Plan("plan","Trois blocs","run",listOf(step)),now.toEpochMilli())
++        val guidance=OutdoorGuidanceRuntime(Files.createTempDirectory("programme-output").toFile(),{now}).also {
++            it.output=output;it.preferences(false,true,true)
++            it.installProgramSource(Any()) {id->if(id==session.id)OutdoorProgramSessions.plan(session) else null}
++        }
++        val runtime=OutdoorRecordingRuntime(OutingStore(Journal())){now}.also {it.guidance=guidance}
++        runtime.start(OutdoorKind.RUN,"Synthetic without route",null,null,true,true)
++        val recordingId=runtime.state.value.metadata!!.id
++        compose.setContent {CompositionLocalProvider(LocalView provides feedback,LocalLifecycleOwner provides lifecycle) {
++            MaterialTheme {OutdoorProgramPace2027(OutdoorProgramSessions.plan(session),runtime,sourceSessionId=session.id)}
++        }}
++        compose.onNodeWithTag("outdoor-program-pace-start").performClick()
++        compose.runOnIdle {
++            assertEquals(1,feedback.feedback.size)
++            assertTrue(pocket.isEmpty())
++            assertEquals(AndroidGuidanceOutput.Voice.NOT_STARTED,output.voice.value)
++        }
++        suspend fun fix(seconds:Long,latitude:Double,accuracy:Double=5.0) {
++            now=now.plusSeconds(seconds);runtime.accept(latitude,6.0,now,accuracy,null)
++            shadowOf(Looper.getMainLooper()).idle()
++        }
++        fix(0,45.0);fix(5,45.00005)
++        compose.onNodeWithTag("outdoor-program-guidance-pause").performClick()
++        fix(10,45.00015)
++        assertEquals(5000L,guidance.programPace.state.value.elapsedMs)
++        compose.onNodeWithTag("outdoor-program-guidance-pause").performClick()
++        fix(5,45.0002);fix(5,45.00025)
++        assertEquals(1,guidance.programPace.state.value.index)
++        assertEquals(2,feedback.feedback.size)
++        compose.runOnIdle {lifecycle.registry.currentState=Lifecycle.State.STARTED;output.vibrationAllowed=true}
++        fix(5,45.0003);fix(5,45.00035)
++        assertEquals(2,guidance.programPace.state.value.index)
++        assertEquals(2,feedback.feedback.size)
++        assertEquals(listOf(CourseCues.Haptic.CONFIRM),pocket)
++        compose.runOnIdle {lifecycle.registry.currentState=Lifecycle.State.RESUMED}
++        compose.waitForIdle()
++        assertEquals("Returning does not replay the background segment",2,feedback.feedback.size)
++        fix(5,45.0004,500.0);fix(5,45.00045);fix(5,45.0005)
++        assertFalse(guidance.programPace.state.value.finished)
++        assertEquals(5000L,guidance.programPace.state.value.elapsedMs)
++        fix(5,45.00055)
++        assertTrue(guidance.programPace.state.value.finished)
++        assertEquals(3,feedback.feedback.size)
++        runtime.finish()
++        val count=feedback.feedback.size
++        guidance.onFix(45.1,6.0,now.plusSeconds(10).toEpochMilli(),5.0,1000.0,SampleUse.ACCEPTED,recordingId)
++        assertEquals(count,feedback.feedback.size)
++        assertEquals(session.id,guidance.programPace.lastReading.value!!.sourceSessionId)
++        assertTrue(session.actual.isEmpty())
++        activity.finish()
++    }
++}
+--- /dev/null
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorProgrammeOutputLeaseTest.kt
+@@ -0,0 +1,80 @@
++package com.programmesport.adaptive
++
++import android.content.Context
++import android.media.AudioManager
++import android.os.Looper
++import android.speech.tts.TextToSpeech
++import android.speech.tts.Voice
++import android.view.View
++import androidx.activity.ComponentActivity
++import androidx.test.core.app.ApplicationProvider
++import com.programmesport.*
++import com.programmesport.nav.CourseCues
++import org.junit.Assert.*
++import org.junit.Test
++import org.junit.runner.RunWith
++import org.robolectric.Robolectric
++import org.robolectric.RobolectricTestRunner
++import org.robolectric.Shadows.shadowOf
++import org.robolectric.annotation.Config
++import org.robolectric.shadows.ShadowTextToSpeech
++import java.nio.file.Files
++import java.util.Locale
++
++@RunWith(RobolectricTestRunner::class)
++@Config(sdk=[34],application=TestSportApplication::class)
++class OutdoorProgrammeOutputLeaseTest {
++    private class FeedbackView(context:Context):View(context) {
++        var count=0
++        override fun performHapticFeedback(constant:Int):Boolean {count++;return true}
++    }
++    @Test fun removingTheRouteControlsRestoresTheStillVisibleProgrammeHostAndOldDisposalCannotRemoveItsReplacement() {
++        val activity=Robolectric.buildActivity(ComponentActivity::class.java).setup().get()
++        val view=FeedbackView(activity);activity.setContentView(view)
++        val pocket=mutableListOf<CourseCues.Haptic>()
++        val output=AndroidGuidanceOutput(activity){pocket+=it}
++        val programme=Any();val route=Any();val replacement=Any()
++        output.attach(programme,view);output.attach(route,view)
++        output.attach(route,null)
++        output.hapticProgram(CourseCues.Haptic.CONFIRM)
++        assertEquals(1,view.count);assertTrue(pocket.isEmpty())
++        output.attach(replacement,view);output.attach(programme,null);output.attach(route,null)
++        output.hapticProgram(CourseCues.Haptic.CONFIRM)
++        assertEquals(2,view.count);assertTrue(pocket.isEmpty())
++        output.attach(replacement,null)
++        output.hapticProgram(CourseCues.Haptic.CONFIRM)
++        assertEquals(2,view.count);assertEquals(listOf(CourseCues.Haptic.CONFIRM),pocket)
++        output.silence();activity.finish()
++    }
++
++    @Test fun aLateTtsInitAfterPauseCannotSpeakTheOldSourceAndOnlyTheApprovedRevisionProducesANewCue() {
++        val app=ApplicationProvider.getApplicationContext<TestSportApplication>()
++        ShadowTextToSpeech.addVoice(Voice("programme-local",Locale.FRANCE,Voice.QUALITY_NORMAL,Voice.LATENCY_NORMAL,false,emptySet()))
++        shadowOf(app.getSystemService(AudioManager::class.java)).setNextFocusRequestResponse(AudioManager.AUDIOFOCUS_REQUEST_GRANTED)
++        val output=AndroidGuidanceOutput(app)
++        val guidance=OutdoorGuidanceRuntime(Files.createTempDirectory("programme-tts-revision").toFile()).also {it.output=output}
++        val step=Step("run","run",Block.MAIN,1,seconds=60,rest=0,paceLow=300,paceHigh=310,
++            instruction="Ancienne consigne",purpose="Course")
++        var source=Plan("same-plan","Même séance","run",listOf(step))
++        guidance.installProgramSource(Any()) {id->if(id=="source-session")source else null}
++        guidance.startProgramPace(source,"outing","source-session",guidance.programPace.state.value.revision)
++        val tts=shadowOf(ShadowTextToSpeech.getLastTextToSpeechInstance())
++        guidance.pauseGuidance()
++        source=source.copy(steps=listOf(step.copy(paceLow=330,paceHigh=340,instruction="Nouvelle consigne approuvée")))
++        tts.onInitListener.onInit(TextToSpeech.SUCCESS);shadowOf(Looper.getMainLooper()).idle()
++        assertTrue(tts.spokenTextList.isEmpty())
++        guidance.resumeGuidance();shadowOf(Looper.getMainLooper()).idle()
++        assertTrue(tts.spokenTextList.isEmpty())
++        val view=guidance.programPace.state.value
++        val offer=view.pendingRevision!!
++        assertTrue(offer.canApply)
++        guidance.applyProgramRevision(offer,view.revision);shadowOf(Looper.getMainLooper()).idle()
++        assertEquals(1,tts.spokenTextList.size)
++        assertTrue(tts.spokenTextList.single().contains("Nouvelle consigne approuvée"))
++        assertTrue(tts.spokenTextList.single().contains("5:30 à 5:40/km"))
++        assertFalse(tts.spokenTextList.single().contains("Ancienne consigne"))
++        guidance.applyProgramRevision(offer,view.revision);shadowOf(Looper.getMainLooper()).idle()
++        assertEquals(1,tts.spokenTextList.size)
++        guidance.close()
++    }
++}

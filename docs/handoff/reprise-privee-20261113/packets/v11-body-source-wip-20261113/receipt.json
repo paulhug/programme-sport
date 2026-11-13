@@ -1,0 +1,13 @@
+{
+  "status": "WIP frozen immediately on Root priority redirect; not qualified, not complete",
+  "files": [
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/BodyFactsHost2027.kt",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/DigitalBody2027.kt",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/BodySourceScope.kt",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/BodyFactsImmediateJourneyTest.kt"
+  ],
+  "patch": "MainActivity only as patch,not applied by agent",
+  "changes": "Immediate immutable facts phase separate from public Default atlas; newer supplied atlas wins; public cold work independent of snapshots. DigitalBody exact world identity keys and current story-source guard; no extra local health filtering.",
+  "tests": "3new BodyFactsImmediateJourneyTest SDK tests WRITTEN,not executed. Planned BodySourceContinuityJourneyTest not created yet; equality-owner/doubletap/epoch/rotation coverage still outstanding. No Android/JVM/Gradle/Git/CI execution.",
+  "BodyFigureGeometry": "Inspected, unchanged: existing exact taxonomy/bounds and ensureActive guards retained."
+}

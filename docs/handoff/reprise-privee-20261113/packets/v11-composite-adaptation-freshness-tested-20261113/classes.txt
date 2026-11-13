@@ -1,0 +1,8 @@
+com.programmesport.CoachRecoveryPartialJourneyTest
+com.programmesport.CompositeAdaptationFactFreshnessJourneyTest
+com.programmesport.PrescriptionPlanningTest
+com.programmesport.SessionOnDemandDurationTest
+com.programmesport.TrajectoryAdoptionMoveFreshnessTest
+com.programmesport.TrajectorySimulatorTest
+com.programmesport.TrajectorySimulatorV2Test
+com.programmesport.TrajectorySimulatorV3Test

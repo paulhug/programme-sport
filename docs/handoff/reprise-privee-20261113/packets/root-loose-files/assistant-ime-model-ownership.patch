@@ -1,0 +1,23 @@
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt
+@@ -495,6 +495,8 @@
+     private var assistantResponder: AssistantRouting.Responder? = null
+     private var assistantLease: AssistantCommitLease? = null
+     private var assistantGeneration = 0L
++    /** Read-only volatile presentation owner for queued IME/UI callbacks; never persisted. */
++    internal val assistantPresentationEpoch: Long get() = assistantGeneration
+ 
+     internal fun sendToAssistant(prompt: String, state: Snapshot, conversation: String, selectedContext:AssistantContextSelection?=null): Boolean {
+         if (prompt.isBlank() || conversation != assistantConversation.value || assistantPending.value != null) return false
+@@ -621,7 +623,10 @@
+             }
+         }
+         assistantJob = requestJob
+-        assistantStopAction = { if (assistantJob === requestJob) stopAssistant() }
++        assistantStopAction = {
++            if (assistantJob === requestJob && requestJob.isActive && assistantLease === lease &&
++                conversation == assistantConversation.value && repo.assistantCommitCurrent(lease)) stopAssistant()
++        }
+         return true
+     }
+ 

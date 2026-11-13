@@ -1,0 +1,17 @@
+{
+  "paths_preserved": 54146,
+  "duplicate_inode_bytes_coalesced": 2136322073,
+  "roots": [
+    "/tmp/v11-ui-integration-20261113-b/full",
+    "/tmp/v11-candidate-20261113-a/full",
+    "/tmp/v11-candidate-20261113-a",
+    "/tmp/v11-ci-test-recovery-20261113/full",
+    "/tmp/v11-ci-recovery-20261113/full",
+    "/tmp/v11-ci-android-compile-recovery-20261113/full",
+    "/tmp/v11-ci-android-compile-recovery-20261113/admitted-source",
+    "/tmp/v11-ci-preflight-recovery-20261113/full",
+    "/tmp/v11-ci-preflight-recovery-20261113/admitted-source"
+  ],
+  "contents_modes_preserved": true,
+  "personal_backup_key_database_files_excluded": true
+}

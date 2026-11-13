@@ -1,0 +1,51 @@
+{
+  "result": "PASS",
+  "tests": 62,
+  "failures": 0,
+  "seconds": 1.906,
+  "classes": 7,
+  "redTests": 6,
+  "redFailures": 4,
+  "redLog": "validation/red/junit.log",
+  "greenLog": "validation/green/junit-expanded.log",
+  "testModules": [
+    "engine-core"
+  ],
+  "baseCompiledMainModules": [
+    "domain-model",
+    "content",
+    "engine-core"
+  ],
+  "thisRunCompiledMainModules": [
+    "engine-core overlay: ExerciseProgress + unchanged GoalProgress/RunningGoals source142"
+  ],
+  "thisRunCompiledTestModules": [
+    "engine-core: seven classes freshly compiled together with same Main source overlays"
+  ],
+  "baseMain": "/tmp/v11-ui-pure-main-validation-20261113",
+  "ownDeltaOnly": [
+    "engine-core/src/main/kotlin/com/programmesport/ExerciseProgress.kt",
+    "engine-core/src/test/kotlin/com/programmesport/ExerciseSourceTimeContinuityJourneyTest.kt"
+  ],
+  "flags": [
+    "-jvm-target 17",
+    "-nowarn"
+  ],
+  "runtime": "Java21/Kotlin2.4.20",
+  "unchangedAcquiredTests": true,
+  "publicAPIChange": false,
+  "DTOChange": false,
+  "newFormulaOrThreshold": false,
+  "source142Preserved": true,
+  "notRun": [
+    "Git",
+    "Gradle",
+    "CI",
+    "Android",
+    "SDK",
+    "app-ui",
+    "data-local",
+    "domain-model tests",
+    "content tests"
+  ]
+}

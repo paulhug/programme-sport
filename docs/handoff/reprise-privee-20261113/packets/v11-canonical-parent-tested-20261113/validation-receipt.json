@@ -1,0 +1,70 @@
+{
+  "status": "PASS",
+  "delivery": "/tmp/v11-canonical-parent-tested-20261113",
+  "snapshot": "/tmp/v11-canonical-week-validation-20261113-04",
+  "mainCompilationSnapshot": "/tmp/v11-canonical-week-validation-20261113-03",
+  "compiledMainModules": [
+    "engine-core"
+  ],
+  "compiledMainFiles": 2,
+  "compiledTestModules": [
+    "engine-core"
+  ],
+  "compiledTestFiles": 2,
+  "reusedFinalMainBytes": "Final snapshot04 copied exact compiled main output from snapshot03; both main source files byte-identical. Only the explicitly approved lifecycle test needed incremental compilation after the 155/156 result.",
+  "executedTestModules": [
+    "engine-core"
+  ],
+  "domainModelTestsExecuted": false,
+  "contentTestsExecuted": false,
+  "androidCompiledLocally": false,
+  "junit": {
+    "newRedTests": 5,
+    "newRedFailures": 2,
+    "newGreenTests": 5,
+    "newGreenSeconds": 0.977,
+    "regressionBeforeApprovedTestFix": {
+      "tests": 156,
+      "pass": 155,
+      "failures": 1
+    },
+    "finalRegressionTests": 156,
+    "finalRegressionClasses": 22,
+    "finalRegressionSeconds": 11.286,
+    "failures": 0
+  },
+  "newJourneyTestSourceIdenticalBetweenRedAndFinalGreen": true,
+  "approvedAcquiredTestChange": {
+    "file": "engine-core/src/test/kotlin/com/programmesport/GoalLifecycleCleanupTest.kt",
+    "instruction": "Explicit Root arbitration: only before-detachment expectation 1\u21920; after-detachment expectation 1 retained. Strengthens documented 0\u21921 transition.",
+    "patch": "approved-test-transition.patch",
+    "preservedFailureEvidence": "regression-before-approved-test-fix.log"
+  },
+  "sourceSha256": {
+    "engine-core/src/main/kotlin/com/programmesport/GoalPrograms.kt": "7549a40cdc98ff0acb6642aaa3ebf767606c3f522fd1f9dbd32335b7c6fad153",
+    "engine-core/src/main/kotlin/com/programmesport/programme/CanonicalProgramContext.kt": "87ebf8e834755383babb7b5dd4894aeb3b4289e820102950b0ad20f71a2ebb1a",
+    "engine-core/src/test/kotlin/com/programmesport/CanonicalWeekInheritanceJourneyTest.kt": "dca57ee89a2034f3483c42d241be5d027674d3d61b5fdebd038415954241ae3b",
+    "engine-core/src/test/kotlin/com/programmesport/GoalLifecycleCleanupTest.kt": "6a93547f986fdd9a514f9957a735e9703dab7cf28edb9d6095039a8397f10186"
+  },
+  "workspaceMatchesTestedCopy": true,
+  "canonicalContextOwnership": "Root applied canonical-context-root.patch; qualification used exact patched copy, verified byte-for-byte with Root workspace.",
+  "underlay": "Qualified dose69 + goal-achievement136 + exact snapshot852 classpath; no claim of newer HEAD IA/privacy cohort integration.",
+  "behavior": [
+    "An attached goal whose actual parent is absent/tombstoned does not participate in training, regardless of inheritance flags.",
+    "Raw child goal, priority, deadline, phrase citations and partial activity facts remain available; no metadata normalization, journal write or physical regression inferred.",
+    "Explicit detachment with programId=null restores independent training exactly as GoalLifecycle specifies.",
+    "Canonical context remains readable with a human explanation; its trainingEnabled is false until association is resolved.",
+    "Inherited null deadline remains authoritative over raw child date and phrase. Existing priority arbitration sees effective defaults; CW-PLANNING-002 ID ordering remains unchanged."
+  ],
+  "schemaChange": false,
+  "privacyFilesModified": false,
+  "untouchedFrozenSources": [
+    "ProgramProgress.kt",
+    "SessionAmbitionContributions.kt",
+    "GoalProgress.kt",
+    "AdaptiveRoadmapEngine.kt",
+    "SessionTime.kt",
+    "SessionReducer.kt"
+  ],
+  "compilationMode": "Pure JVM Kotlin incremental, -nowarn (not -Werror), no Git/Gradle/Android/CI."
+}

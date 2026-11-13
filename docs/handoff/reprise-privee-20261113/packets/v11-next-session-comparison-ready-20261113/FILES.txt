@@ -1,0 +1,12 @@
+experience-2027/src/main/kotlin/com/programmesport/experience/training/TrainingReport.kt
+experience-2027/src/main/kotlin/com/programmesport/experience/training/NextSportSessionBinding.kt
+experience-2027/src/main/kotlin/com/programmesport/experience/training/NextAfterSession.kt
+experience-2027/src/main/kotlin/com/programmesport/experience/training/NextSessionComparison.kt
+experience-2027/src/main/kotlin/com/programmesport/experience/training/PlanPreview.kt
+experience-2027/src/test/kotlin/com/programmesport/experience/training/NextSessionComparisonTest.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/SessionComparison.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/SessionComparison2027.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/NextSportSession2027.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/TrainingPages2027.kt
+app-ui/src/test/kotlin/com/programmesport/adaptive/SessionComparisonTest.kt
+app-ui/src/test/kotlin/com/programmesport/adaptive/NextSessionComparisonJourneyTest.kt

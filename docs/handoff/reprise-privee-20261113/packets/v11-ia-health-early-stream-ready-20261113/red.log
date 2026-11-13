@@ -1,0 +1,60 @@
+JUnit version 4.13.2
+..E.E.E.E.E
+Time: 0.755
+There were 5 failures:
+1) splitTransportChunksCannotExposeAFalseZeroBeforeTheRead(com.programmesport.AssistantHealthEarlyStreamTest)
+java.lang.AssertionError: [Tu as fait 0 pas aujourd’hui.]
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at com.programmesport.AssistantHealthEarlyStreamTest$splitTransportChunksCannotExposeAFalseZeroBeforeTheRead$1.invokeSuspend(AssistantHealthEarlyStreamTest.kt:44)
+	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+	at kotlin.coroutines.ContinuationKt.startCoroutine(Continuation.kt:115)
+	at com.programmesport.AssistantHealthEarlyStreamTest.immediate(AssistantHealthEarlyStreamTest.kt:9)
+	at com.programmesport.AssistantHealthEarlyStreamTest.splitTransportChunksCannotExposeAFalseZeroBeforeTheRead(AssistantHealthEarlyStreamTest.kt:41)
+2) oldDatedValueNeverFlashesAsTheCurrentMeasurement(com.programmesport.AssistantHealthEarlyStreamTest)
+java.lang.AssertionError
+	at org.junit.Assert.fail(Assert.java:87)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at org.junit.Assert.assertFalse(Assert.java:65)
+	at org.junit.Assert.assertFalse(Assert.java:75)
+	at com.programmesport.AssistantHealthEarlyStreamTest$oldDatedValueNeverFlashesAsTheCurrentMeasurement$1.invokeSuspend(AssistantHealthEarlyStreamTest.kt:50)
+	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+	at kotlin.coroutines.ContinuationKt.startCoroutine(Continuation.kt:115)
+	at com.programmesport.AssistantHealthEarlyStreamTest.immediate(AssistantHealthEarlyStreamTest.kt:9)
+	at com.programmesport.AssistantHealthEarlyStreamTest.oldDatedValueNeverFlashesAsTheCurrentMeasurement(AssistantHealthEarlyStreamTest.kt:46)
+3) zeroAndInactivityClaimsNeverAppearBeforeTheUnknownRead(com.programmesport.AssistantHealthEarlyStreamTest)
+java.lang.AssertionError: Tu as fait 0 pas aujourd’hui. -> [Tu as fait 0 pas aujourd’hui.]
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at org.junit.Assert.assertFalse(Assert.java:65)
+	at com.programmesport.AssistantHealthEarlyStreamTest$zeroAndInactivityClaimsNeverAppearBeforeTheUnknownRead$1.invokeSuspend(AssistantHealthEarlyStreamTest.kt:37)
+	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+	at kotlin.coroutines.ContinuationKt.startCoroutine(Continuation.kt:115)
+	at com.programmesport.AssistantHealthEarlyStreamTest.immediate(AssistantHealthEarlyStreamTest.kt:9)
+	at com.programmesport.AssistantHealthEarlyStreamTest.zeroAndInactivityClaimsNeverAppearBeforeTheUnknownRead(AssistantHealthEarlyStreamTest.kt:34)
+4) deniedHistoryCannotFlashAsZeroBeforeAccessIsChecked(com.programmesport.AssistantHealthEarlyStreamTest)
+java.lang.AssertionError
+	at org.junit.Assert.fail(Assert.java:87)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at org.junit.Assert.assertFalse(Assert.java:65)
+	at org.junit.Assert.assertFalse(Assert.java:75)
+	at com.programmesport.AssistantHealthEarlyStreamTest$deniedHistoryCannotFlashAsZeroBeforeAccessIsChecked$1.invokeSuspend(AssistantHealthEarlyStreamTest.kt:56)
+	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+	at kotlin.coroutines.ContinuationKt.startCoroutine(Continuation.kt:115)
+	at com.programmesport.AssistantHealthEarlyStreamTest.immediate(AssistantHealthEarlyStreamTest.kt:9)
+	at com.programmesport.AssistantHealthEarlyStreamTest.deniedHistoryCannotFlashAsZeroBeforeAccessIsChecked(AssistantHealthEarlyStreamTest.kt:53)
+5) independentSourceExplanationStillStreamsAndRealZeroRemainsInTheFinalFacts(com.programmesport.AssistantHealthEarlyStreamTest)
+java.lang.AssertionError
+	at org.junit.Assert.fail(Assert.java:87)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at org.junit.Assert.assertFalse(Assert.java:65)
+	at org.junit.Assert.assertFalse(Assert.java:75)
+	at com.programmesport.AssistantHealthEarlyStreamTest$independentSourceExplanationStillStreamsAndRealZeroRemainsInTheFinalFacts$1.invokeSuspend(AssistantHealthEarlyStreamTest.kt:64)
+	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+	at kotlin.coroutines.ContinuationKt.startCoroutine(Continuation.kt:115)
+	at com.programmesport.AssistantHealthEarlyStreamTest.immediate(AssistantHealthEarlyStreamTest.kt:9)
+	at com.programmesport.AssistantHealthEarlyStreamTest.independentSourceExplanationStillStreamsAndRealZeroRemainsInTheFinalFacts(AssistantHealthEarlyStreamTest.kt:59)
+
+FAILURES!!!
+Tests run: 6,  Failures: 5
+

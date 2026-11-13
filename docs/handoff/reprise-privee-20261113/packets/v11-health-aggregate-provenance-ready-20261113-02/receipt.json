@@ -1,0 +1,49 @@
+{
+  "files": [
+    "connectors/src/main/kotlin/com/programmesport/healtharchive/HealthConnectDailyAggregateReader.kt",
+    "connectors/src/main/kotlin/com/programmesport/healtharchive/HealthDailyOriginSelection.kt",
+    "connectors/src/test/kotlin/com/programmesport/healtharchive/HealthDailyOriginSelectionTest.kt",
+    "app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthDailyAggregationProvenanceTest.kt"
+  ],
+  "change": "Reuse only complete explicitly single-producer discovery, after every higher-priority producer is checked; no inter-request origin cache. Mixed/absent origins, null or missing days keep filtered queries. Existing exact-filter source proof retained.",
+  "tests": "3 additional helper tests (8 total),4 new SDK fake tests. Corrected expected arithmetic:365=1+13*28,42 windows/3families. No rerun after correction; all qualification reserved to parent CI.",
+  "aggregateCallsSynthetic": {
+    "Samsung": [
+      84,
+      42
+    ],
+    "Wear": [
+      126,
+      84
+    ],
+    "Garmin": [
+      168,
+      126
+    ],
+    "other": [
+      210,
+      168
+    ]
+  },
+  "permissionCallsSyntheticExpected": {
+    "Samsung": [
+      210,
+      126
+    ],
+    "Wear": [
+      294,
+      210
+    ],
+    "Garmin": [
+      378,
+      294
+    ],
+    "other": [
+      462,
+      378
+    ]
+  },
+  "callsNote": "SDK port invocation counts asserted in tests, not measured Binder/hardware IPC. Permission and aggregate calls separate. No quota or source priority changed.",
+  "preserved": "No existing fixture/assertion modified. PreferredHealthAggregate and PreferredWholeDayHealthAggregate intact. Legacy DailyAggregationJourney fixture expects unfiltered-only and emits positive values with no origins; incompatible with existing producer-priority probing; explicitly reported to Root. WholeDay existing test requires a second filtered response, so its independent behavior is preserved.",
+  "validation": "Lexical imports exit0:1470files/1305symbols before literal-only count fix. One pure-JVM attempt started before Root explicit refusal:8tests/1failed expected90 vs84, actual42 windows exposed; corrected count literals, no rerun, no PASS claim. No SDK/Android/Gradle/Git/CI execution."
+}

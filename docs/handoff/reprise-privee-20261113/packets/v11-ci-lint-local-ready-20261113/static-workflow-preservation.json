@@ -1,0 +1,10 @@
+{
+  "kind": "SOURCE_DIFF_ONLY_NO_WORKFLOW_RUN",
+  "working_workflow_byte_identical_to_start": true,
+  "root_only_proposed_patch_removes_existing_lines": false,
+  "original_gradle_lint_command_unchanged": true,
+  "existing_tests_signature_gates_upload_selection_untouched": true,
+  "diagnostic_collector_always_and_continue_on_error": true,
+  "executed_python_tests": 25,
+  "executed_android_or_ci": 0
+}

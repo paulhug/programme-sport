@@ -1,0 +1,201 @@
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorProgramPaceController.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorProgramPaceController.kt
+@@ -9,8 +9,11 @@
+ internal data class OutdoorPaceSegment(val id: String, val titleFr: String, val seconds: Int?,
+     val low: Int?, val high: Int?, val distanceM: Double? = null, val manual: Boolean = false,
+     val instructionFr: String? = null) {
+-    val targetFr: String get() = low?.let { "${pace(it)} à ${pace(high ?: it)}/km" } ?: "À ton aisance, sans allure imposée"
++    val targetFr: String get() = low?.let { "${pace(it)} à ${pace(high ?: it)}/km" } ?: "Allure chiffrée non précisée"
+     val doseFr: String get() = if (manual) "Passage manuel après l'exercice" else distanceM?.let { "${com.programmesport.number(it)} m" } ?: HumanDuration.seconds(requireNotNull(seconds).toLong())
++    /** Absence of a numeric pace never implies an easy effort. Keep the actual qualitative prescription. */
++    val prescriptionFr: String get() = listOfNotNull(doseFr, targetFr.takeUnless {manual},
++        instructionFr?.takeIf {it.isNotBlank()}).joinToString(". ")
+     private fun pace(v: Int) = "${v / 60}:${(v % 60).toString().padStart(2, '0')}"
+ }
+ internal data class OutdoorProgramPaceView(val planId: String? = null, val planName: String = "",
+@@ -165,7 +168,7 @@
+     }
+     private fun announcement(v: OutdoorProgramPaceView) = v.current?.let {
+         if (it.manual) "${it.titleFr}. Fais l'exercice prévu, puis passe à l'étape suivante depuis l'écran."
+-        else "${it.titleFr}. ${it.doseFr}. ${it.targetFr}."
++        else "${it.titleFr}. ${it.prescriptionFr}."
+     } ?: "Blocs de course terminés. L'enregistrement continue ; tu choisis quand l'arrêter."
+ 
+     /** Any real prescription change holds anchors and queued cues. Already measured counters remain untouched. */
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorProgramPace2027.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorProgramPace2027.kt
+@@ -59,8 +59,7 @@
+                 Text(if (previewOpen) "Replier les allures prévues" else "Voir les allures de chaque bloc")
+             }
+             if (previewOpen) supported.forEachIndexed { index, segment ->
+-                Text("${index + 1}. ${segment.titleFr} · ${segment.doseFr}" +
+-                    if (segment.manual) ". ${segment.instructionFr.orEmpty()}" else " · ${segment.targetFr}")
++                Text("${index + 1}. ${segment.titleFr} · ${segment.prescriptionFr}")
+             }
+             Button({
+                 val fresh = runtime.state.value
+@@ -85,14 +84,14 @@
+                 }
+                 offer.whyNotFr?.let {Text(it)}
+                 if(offer.canApply)offer.segments.getOrNull(offer.sourceIndex)?.let {next ->
+-                    Text("Nouvelle consigne : ${next.titleFr} · ${next.doseFr}"+if(next.manual) ". ${next.instructionFr.orEmpty()}" else " · ${next.targetFr}")
++                    Text("Nouvelle consigne : ${next.titleFr} · ${next.prescriptionFr}")
+                 }
+                 var details by remember(offer) {mutableStateOf(false)}
+                 if(offer.segments.isNotEmpty())TextButton({details=!details},Modifier.heightIn(min=48.dp)) {
+                     Text(if(details) "Replier les blocs révisés" else "Voir les blocs révisés")
+                 }
+                 if(details)(if(offer.canApply)offer.segments.drop(offer.sourceIndex) else offer.segments).forEach {next ->
+-                    Text("${next.titleFr} · ${next.doseFr}"+if(next.manual) ". ${next.instructionFr.orEmpty()}" else " · ${next.targetFr}")
++                    Text("${next.titleFr} · ${next.prescriptionFr}")
+                 }
+                 if(offer.canApply)Button({
+                     val fresh=runtime.state.value
+--- /dev/null
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorQualitativePrescriptionTest.kt
+@@ -0,0 +1,98 @@
++package com.programmesport.adaptive
++
++import com.programmesport.*
++import com.programmesport.nav.CourseCues
++import com.programmesport.outing.*
++import kotlinx.coroutines.runBlocking
++import org.junit.Assert.*
++import org.junit.Test
++import org.junit.runner.RunWith
++import org.robolectric.RobolectricTestRunner
++import org.robolectric.annotation.Config
++import java.nio.file.Files
++import java.time.Instant
++
++@RunWith(RobolectricTestRunner::class)
++@Config(sdk=[34],application=TestSportApplication::class)
++class OutdoorQualitativePrescriptionTest {
++    private val instruction="Accélérer progressivement en conservant une foulée contrôlée"
++    private val run=Step("run","run",Block.MAIN,1,seconds=60,rest=0,
++        instruction=instruction,purpose="Accélération",hard=true)
++    private val plan=Plan("source-plan","Course qualitative","run",listOf(run))
++    private class Journal:OutingPersistence {
++        private val rows=linkedMapOf<String,MutableList<String>>()
++        override fun append(id:String,line:String) {rows.getOrPut(id){mutableListOf()}+=line}
++        override fun lines(id:String)=rows[id]?.toList().orEmpty()
++        override fun ids()=rows.keys.toList()
++        override fun delete(id:String)=rows.remove(id)!=null
++    }
++    private class Heard:GuidanceOutput {
++        val programme=mutableListOf<CourseCues.Cue>()
++        override fun speak(cue:CourseCues.Cue) {}
++        override fun speakProgram(cue:CourseCues.Cue) {programme+=cue}
++        override fun haptic(pattern:CourseCues.Haptic) {}
++        override fun silence() {}
++    }
++
++    @Test fun anUnknownNumericPaceDoesNotReplaceTheActualHardPrescriptionWithEasyEffort() {
++        val controller=OutdoorProgramPaceController()
++        val cue=controller.start(plan,"outing","session")!!
++        assertTrue(cue.contains(instruction))
++        assertTrue(cue.contains("Allure chiffrée non précisée"))
++        assertFalse(cue.contains("À ton aisance"))
++        assertNull(controller.state.value.current!!.low)
++        assertNull(controller.state.value.current!!.high)
++        assertEquals(0L,controller.state.value.elapsedMs)
++        assertEquals(0.0,controller.state.value.measuredM,0.0)
++    }
++
++    @Test fun aQualitativeRevisionIsReviewedBeforeTheNewInstructionCanBeAnnounced() {
++        val controller=OutdoorProgramPaceController()
++        controller.start(plan,"outing","session")
++        controller.onFix(0,0.0,SampleUse.ACCEPTED,"outing")
++        controller.onFix(5000,5.0,SampleUse.ACCEPTED,"outing")
++        val revised="Réduire progressivement l'effort sans viser de vitesse"
++        assertTrue(controller.observe(plan.copy(steps=listOf(run.copy(instruction=revised))),"session"))
++        assertEquals(instruction,controller.state.value.current!!.instructionFr)
++        assertNull(controller.onFix(10_000,10.0,SampleUse.ACCEPTED,"outing"))
++        assertEquals(5000L,controller.state.value.elapsedMs)
++        val cue=controller.acceptRevision(controller.state.value.pendingRevision!!)!!
++        assertTrue(cue.contains(revised));assertFalse(cue.contains(instruction))
++        assertFalse(cue.contains("À ton aisance"))
++        assertEquals(5000L,controller.state.value.elapsedMs)
++        assertFalse(controller.state.value.finished)
++    }
++
++    @Test fun theExactSessionNumericThenQualitativeTargetsSurviveGpsAndStopWithoutBecomingSessionResults()=runBlocking {
++        var now=Instant.parse("2026-11-13T10:00:00Z")
++        val first=run.copy(id="numeric",seconds=5,paceLow=300,paceHigh=310,instruction="Conserver cette allure cible")
++        val second=run.copy(id="qualitative",seconds=null,distanceM=100.0)
++        val session=SessionReducer.start("exact-session",plan.copy(steps=listOf(first,second)),now.toEpochMilli())
++        val heard=Heard();val journal=Journal()
++        val guidance=OutdoorGuidanceRuntime(Files.createTempDirectory("qualitative-prescription").toFile(),{now}).also {it.output=heard}
++        guidance.installProgramSource(Any()) {id->if(id==session.id)OutdoorProgramSessions.plan(session) else null}
++        val runtime=OutdoorRecordingRuntime(OutingStore(journal)){now}.also {it.guidance=guidance}
++        runtime.start(OutdoorKind.RUN,"Synthetic",null,null,true,true)
++        val id=runtime.state.value.metadata!!.id
++        guidance.startProgramPace(OutdoorProgramSessions.plan(session)!!,id,session.id,guidance.programPace.state.value.revision)
++        assertTrue(heard.programme.single().textFr.contains("5:00 à 5:10/km"))
++        runtime.accept(45.0,6.0,now,5.0,null)
++        now=now.plusSeconds(5);runtime.accept(45.00005,6.0,now,5.0,null)
++        val current=guidance.programPace.state.value
++        assertEquals(1,current.index)
++        assertEquals(0.0,current.measuredM,0.0)
++        assertTrue(heard.programme.last().textFr.contains(instruction))
++        assertFalse(heard.programme.last().textFr.contains("À ton aisance"))
++        now=now.plusSeconds(5);runtime.accept(45.0001,6.0,now,5.0,null)
++        runtime.finish()
++        val outcome=guidance.programPace.lastReading.value!!
++        assertEquals(id,outcome.recordingId);assertEquals(session.id,outcome.sourceSessionId)
++        assertEquals(1,outcome.index);assertFalse(outcome.finished)
++        assertTrue(outcome.measuredM>0 && outcome.measuredM<100)
++        assertEquals(instruction,outcome.current!!.instructionFr)
++        assertEquals(OutdoorRecordingPhase.FINISHED,runtime.state.value.phase)
++        assertEquals(3,runtime.store.loadRecording(id)!!.samples.size)
++        assertTrue(session.actual.isEmpty());assertNull(session.finished)
++        assertEquals(listOf(id),journal.ids())
++    }
++}
+--- /dev/null
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorQualitativePreviewJourneyTest.kt
+@@ -0,0 +1,44 @@
++package com.programmesport.adaptive
++
++import androidx.compose.material3.MaterialTheme
++import androidx.compose.ui.test.*
++import androidx.compose.ui.test.junit4.v2.createComposeRule
++import com.programmesport.*
++import com.programmesport.outing.*
++import org.junit.Assert.*
++import org.junit.Rule
++import org.junit.Test
++import org.junit.runner.RunWith
++import org.robolectric.RobolectricTestRunner
++import org.robolectric.annotation.Config
++import java.nio.file.Files
++
++@RunWith(RobolectricTestRunner::class)
++@Config(sdk=[34],application=TestSportApplication::class)
++class OutdoorQualitativePreviewJourneyTest {
++    @get:Rule val compose=createComposeRule()
++    @Test fun previewShowsTheSourceInstructionWithoutInventingAnEasyPaceOrStartingTheOuting() {
++        val instruction="Accélérer progressivement avec une foulée contrôlée"
++        val plan=Plan("source","Prescription qualitative","run",listOf(Step("run","run",Block.MAIN,1,
++            seconds=60,rest=0,instruction=instruction,purpose="Accélération",hard=true)))
++        val guidance=OutdoorGuidanceRuntime(Files.createTempDirectory("qualitative-preview").toFile())
++        val journal=object:OutingPersistence {
++            override fun append(id:String,line:String) {error("Preview cannot write an outing")}
++            override fun lines(id:String)=emptyList<String>()
++            override fun ids()=emptyList<String>()
++            override fun delete(id:String)=false
++        }
++        val runtime=OutdoorRecordingRuntime(OutingStore(journal)).also {it.guidance=guidance}
++        compose.setContent {MaterialTheme {OutdoorProgramPace2027(plan,runtime)}}
++        compose.onNodeWithText("Voir les allures de chaque bloc").performClick()
++        compose.onNodeWithText(instruction,substring=true).assertExists()
++        compose.onNodeWithText("Allure chiffrée non précisée",substring=true).assertExists()
++        compose.onNodeWithText("À ton aisance",substring=true).assertDoesNotExist()
++        compose.onNodeWithTag("outdoor-program-pace-start").assertIsNotEnabled()
++        compose.runOnIdle {
++            assertNull(runtime.state.value.metadata)
++            assertNull(guidance.programPace.state.value.planId)
++            assertTrue(journal.ids().isEmpty())
++        }
++    }
++}

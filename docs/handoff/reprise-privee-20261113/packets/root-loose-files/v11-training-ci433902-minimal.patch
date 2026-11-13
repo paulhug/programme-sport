@@ -1,0 +1,27 @@
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/Training2027.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/Training2027.kt
+@@ -47,6 +47,7 @@
+ import androidx.lifecycle.Lifecycle
+ import androidx.lifecycle.repeatOnLifecycle
+ import com.programmesport.BenchmarkClock
++import com.programmesport.Session
+ import com.programmesport.SessionRecoveryState
+ import com.programmesport.ActionKind
+ import com.programmesport.Block
+@@ -281,6 +282,7 @@
+         TrainingHeader(scene, elapsedFr?.let(SessionClockWording::humanize), busy, scopedSend, minimize) { toolsOpen = true }
+         TrainingRail(scene, selected) { id -> selected = if (selected == id) null else id }
+     }
++    val admittedStatusSource = statusSource
+     Column(Modifier.fillMaxSize().testTag("training-live")) {
+         if (!large) top()
+         Box(Modifier.weight(1f).fillMaxWidth()) {
+@@ -288,7 +290,7 @@
+             if (large) top()
+             Column(Modifier.fillMaxWidth().padding(horizontal = Spacing.pageMargin, vertical = 12.dp),
+                 verticalArrangement = Arrangement.spacedBy(16.dp)) {
+-                status?.takeIf { statusSource == null || statusSource == renderedSource && sourceCurrent(requireNotNull(statusSource)) }?.let {
++                status?.takeIf { admittedStatusSource == null || admittedStatusSource == renderedSource && sourceCurrent(admittedStatusSource) }?.let {
+                     if (statusVisible) Text(it, Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite }.testTag("training-status"),
+                         style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                     else Box(Modifier.size(1.dp).semantics { liveRegion = LiveRegionMode.Polite; contentDescription = it }.testTag("training-status"))

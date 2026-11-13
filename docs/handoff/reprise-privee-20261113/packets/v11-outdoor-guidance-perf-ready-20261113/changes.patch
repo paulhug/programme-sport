@@ -1,0 +1,217 @@
+--- a/outdoor-follow/src/main/kotlin/com/programmesport/nav/LiveGuidance.kt
++++ b/outdoor-follow/src/main/kotlin/com/programmesport/nav/LiveGuidance.kt
+@@ -23,7 +23,9 @@
+  *   [hold] est la pause demandée. [snapshot]/[restore] reprend un parcours sans compter l'interruption.
+  * - Retour au départ : distance en revenant par l'itinéraire, en continuant une boucle, et à vol d'oiseau (signalée comme telle).
+  */
+-class LiveGuidance(val route: RunningRoute, val options: Options = Options()) {
++class LiveGuidance private constructor(private val geometry: GuidanceRouteGeometry, val options: Options) {
++    constructor(route: RunningRoute, options: Options = Options()) : this(GuidanceRouteGeometry(route), options)
++    val route: RunningRoute = geometry.route
+     data class Options(val baseToleranceM: Double = 25.0, val maxAccuracyM: Double = 50.0, val offEnterM: Double = 40.0, val offExitM: Double = 25.0,
+                        val offEnterFixes: Int = 2, val offEnterS: Long = 8, val maxSpeedMps: Double = 30.0, val backtrackM: Double = 60.0,
+                        val pauseRadiusM: Double = 15.0, val pauseAfterS: Long = 60, val resumeM: Double = 25.0,
+@@ -49,9 +51,9 @@
+     data class Snapshot(val routeKey: String, val alongM: Double?, val state: State, val movingMs: Long, val movingM: Double, val lastTimeMs: Long?,
+                         val reachedWaypoints: Set<String>, val recoveredUnmeasuredM: Double = 0.0, val gapCount: Int = 0)
+ 
+-    private val idx = RouteIndex(route)
++    private val idx = RouteIndex(this.route)
+     val lengthM get() = idx.lengthM
+-    val maneuvers: List<Maneuver> = Maneuvers.of(route, idx, options.turnMinDeg)
++    val maneuvers: List<Maneuver> = Maneuvers.of(this.route, idx, options.turnMinDeg)
+     private val start = idx.legs.firstOrNull()?.points?.firstOrNull()
+     private val end = idx.legs.lastOrNull()?.points?.lastOrNull()
+     private val closedLoop = start != null && end != null && hav(start, end) < 100.0
+@@ -65,7 +67,7 @@
+     private val reached = HashSet<String>()
+     private val reacq = ArrayList<Double>()
+ 
+-    fun snapshot() = Snapshot(routeKey(route), along, state, ledger.movingMs, ledger.movingM, lastTime, reached.toSet(), ledger.recoveredUnmeasuredM, ledger.gapCount)
++    fun snapshot() = Snapshot(geometry.key, along, state, ledger.movingMs, ledger.movingM, lastTime, reached.toSet(), ledger.recoveredUnmeasuredM, ledger.gapCount)
+ 
+     /** Pause demandée. Le temps qui suit n'est pas du mouvement, même avant l'ancienne attente de détection. */
+     fun hold() {
+@@ -188,8 +190,9 @@
+         fun routeKey(r: RunningRoute): String = com.programmesport.OfflineCoverage.geometryKey(r)
+         /** Reprise d'un parcours interrompu ; refus si l'itinéraire a changé depuis l'instantané. */
+         fun restore(route: RunningRoute, s: Snapshot, options: Options = Options()): LiveGuidance? {
+-            if (routeKey(route) != s.routeKey) return null
+-            return LiveGuidance(route, options).also { g -> g.along = s.alongM; g.state = if (s.state == State.FINISHED) State.FINISHED else if (s.alongM == null) State.WAITING_START else State.PAUSED
++            val geometry = GuidanceRouteGeometry(route)
++            if (geometry.key != s.routeKey) return null
++            return LiveGuidance(geometry, options).also { g -> g.along = s.alongM; g.state = if (s.state == State.FINISHED) State.FINISHED else if (s.alongM == null) State.WAITING_START else State.PAUSED
+                 g.ledger.restore(s.movingMs, s.movingM, s.recoveredUnmeasuredM, s.gapCount, s.alongM, s.lastTimeMs); g.lastTime = s.lastTimeMs; g.reached += s.reachedWaypoints }
+         }
+         internal fun hav(a: GeoPoint, b: GeoPoint): Double {
+--- /dev/null
++++ b/outdoor-follow/src/main/kotlin/com/programmesport/nav/GuidanceRouteGeometry.kt
+@@ -0,0 +1,17 @@
++package com.programmesport.nav
++
++import com.programmesport.OfflineCoverage
++import com.programmesport.RunningRoute
++import java.util.Collections
++
++/** One live guidance owner, never a route-ID cache or a persisted second trace. */
++internal class GuidanceRouteGeometry(source:RunningRoute) {
++    private fun <T> frozen(items:List<T>):List<T> = Collections.unmodifiableList(ArrayList(items))
++    private val points=frozen(source.points)
++    val route=source.copy(points=points,
++        segments=frozen(source.segments.map {if(it===source.points)points else frozen(it)}),
++        waypoints=frozen(source.waypoints))
++    // Same canonical function as restore/coverage. Capturing first keeps the index and key
++    // coherent even if an importer later replaces/mutates its working lists under the same ID.
++    val key=OfflineCoverage.geometryKey(route)
++}
+--- a/outdoor-follow/src/main/kotlin/com/programmesport/outing/OutdoorFollow.kt
++++ b/outdoor-follow/src/main/kotlin/com/programmesport/outing/OutdoorFollow.kt
+@@ -72,10 +72,14 @@
+             if (sheet.routeKey != OfflineCoverage.geometryKey(route)) return null
+             val live = if (guidance == null) LiveGuidance(route, options)
+             else LiveGuidance.restore(route, guidance, options) ?: return null
++            // The caller may replace its importer lists after the initial check. Authorise
++            // the roadbook against the geometry actually owned by this live guidance.
++            val capturedKey = live.snapshot().routeKey
++            if (sheet.routeKey != capturedKey) return null
+             val spoken = OutdoorGuidanceUse.guidanceCues(live, cues) // produit : OutdoorUse (engine-core) ne peut pas dépendre de ce module
+             val follow = RoadbookFollow(sheet)
+             if (roadbook != null) follow.restore(roadbook)
+-            return OutdoorFollow(OfflineCoverage.geometryKey(route), live, spoken, follow)
++            return OutdoorFollow(capturedKey, live, spoken, follow)
+         }
+     }
+ }
+--- /dev/null
++++ b/outdoor-follow/src/test/kotlin/com/programmesport/nav/LiveGuidanceGeometryTest.kt
+@@ -0,0 +1,81 @@
++package com.programmesport.nav
++
++import com.programmesport.*
++import org.junit.Assert.*
++import org.junit.Test
++
++class LiveGuidanceGeometryTest {
++    private class Counted(private val points:List<GeoPoint>):AbstractList<GeoPoint>() {
++        var reads=0
++        override val size get()=points.size
++        override fun get(index:Int)=points[index].also {reads++}
++    }
++    private fun route(legs:List<List<GeoPoint>>)=RunningRoute("same-id","Synthetic geometry",legs.first().first(),
++        legs.flatten(),0.0,null,null,mode=RunMode.ROAD,computedAt=0,segments=legs,closed=false,
++        waypoints=listOf(RouteWaypoint("stop","Declared stop",legs.last().last())))
++
++    @Test fun repeatedCheckpointsNeverTraverseTheCapturedTwentyThousandPointSourceAgain() {
++        val points=Counted((0 until 20_000).map {GeoPoint(44.0+it*.00001,6.0)})
++        val source=route(listOf(points))
++        val expected=OfflineCoverage.geometryKey(source)
++        val live=LiveGuidance(source)
++        val initial=live.snapshot()
++        points.reads=0
++        repeat(300) {assertEquals(initial,live.snapshot())}
++        assertEquals(expected,initial.routeKey)
++        assertEquals("Checkpoint work must not grow with the source point count",0,points.reads)
++        assertEquals(20_000,live.route.segments.single().size)
++    }
++
++    @Test fun importerListMutationCannotPutTheSnapshotKeyOutOfStepWithItsIndexOrManeuvers() {
++        val first=mutableListOf(GeoPoint(44.0,6.0),GeoPoint(44.005,6.0),GeoPoint(44.01,6.0))
++        val second=mutableListOf(GeoPoint(44.02,6.01),GeoPoint(44.025,6.01),GeoPoint(44.03,6.01))
++        val legs=mutableListOf<List<GeoPoint>>(first,second)
++        val waypoints=mutableListOf(RouteWaypoint("stop","Declared stop",second.last()))
++        val source=route(legs).copy(waypoints=waypoints)
++        val expected=LiveGuidance(source.copy(segments=legs.map{it.toList()},waypoints=waypoints.toList()))
++        val live=LiveGuidance(source)
++        val key=live.snapshot().routeKey
++        first.clear();second[1]=GeoPoint(45.0,7.0);legs.removeAt(0);waypoints.clear()
++        assertEquals(key,live.snapshot().routeKey)
++        assertNotEquals(OfflineCoverage.geometryKey(source),key)
++        assertEquals(expected.lengthM,live.lengthM,0.0)
++        assertEquals(expected.maneuvers,live.maneuvers)
++        assertEquals(2,live.route.segments.size)
++        val fixes=listOf(
++            LiveGuidance.Fix(44.0,6.0,1_000,5.0),LiveGuidance.Fix(44.0001,6.0,6_000,5.0),
++            LiveGuidance.Fix(44.0002,6.0,11_000,500.0),LiveGuidance.Fix(44.0003,6.0,16_000,5.0))
++        fixes.forEach {assertEquals(expected.feed(it),live.feed(it))}
++        live.hold();expected.hold()
++        assertEquals(expected.snapshot(),live.snapshot())
++    }
++
++    @Test fun changedGeometryWithTheSameIdGetsItsOwnKeyAndCannotRestoreAnOlderOwner() {
++        val points=mutableListOf(GeoPoint(44.0,6.0),GeoPoint(44.01,6.0))
++        val source=route(listOf(points))
++        val original=LiveGuidance(source)
++        val snapshot=original.snapshot()
++        points[1]=GeoPoint(44.02,6.01)
++        val replacement=LiveGuidance(source)
++        assertNotEquals(snapshot.routeKey,replacement.snapshot().routeKey)
++        assertEquals(OfflineCoverage.geometryKey(source),replacement.snapshot().routeKey)
++        assertNull(LiveGuidance.restore(source,snapshot))
++        assertNotNull(LiveGuidance.restore(original.route,snapshot))
++        assertNotEquals(original.lengthM,replacement.lengthM,0.0)
++    }
++
++    @Test fun exposedGeometryCannotBeMutatedThroughAMutableListCast() {
++        val live=LiveGuidance(route(listOf(listOf(GeoPoint(44.0,6.0),GeoPoint(44.01,6.0)))))
++        val expected=live.snapshot()
++        val attempts=listOf<()->Unit>(
++            {(live.route.points as MutableList<GeoPoint>).clear()},
++            {(live.route.segments as MutableList<List<GeoPoint>>).clear()},
++            {(live.route.segments.single() as MutableList<GeoPoint>).clear()},
++            {(live.route.waypoints as MutableList<RouteWaypoint>).clear()})
++        attempts.forEach {mutate ->
++            try {mutate();fail("Captured geometry must be immutable")}
++            catch (_:UnsupportedOperationException) { /* real JDK unmodifiable list boundary */ }
++        }
++        assertEquals(expected,live.snapshot())
++    }
++}
+--- /dev/null
++++ b/outdoor-follow/src/test/kotlin/com/programmesport/nav/OutdoorFollowGeometryTest.kt
+@@ -0,0 +1,46 @@
++package com.programmesport.nav
++
++import com.programmesport.*
++import com.programmesport.outing.*
++import java.time.LocalDate
++import org.junit.Assert.*
++import org.junit.Test
++
++class OutdoorFollowGeometryTest {
++    /** Models an importer replacement precisely after the initial canonical geometry traversal. */
++    private class Replaced(private val points:MutableList<GeoPoint>):AbstractList<GeoPoint>() {
++        var armed=false
++        private var reads=0
++        override val size get()=points.size
++        override fun get(index:Int):GeoPoint {
++            val original=points[index]
++            if(armed && ++reads==size) {points[1]=GeoPoint(44.02,6.01);armed=false}
++            return original
++        }
++    }
++    private fun route(points:List<GeoPoint>)=RunningRoute("same-id","Synthetic import",points.first(),points,
++        0.0,null,null,mode=RunMode.ROAD,computedAt=0,segments=listOf(points),closed=false)
++
++    @Test fun roadbookCannotBeAdmittedForTheListReadBeforeAnImporterReplacement() {
++        val points=Replaced(mutableListOf(GeoPoint(44.0,6.0),GeoPoint(44.01,6.0),GeoPoint(44.015,6.0)))
++        val source=route(points)
++        val book=Roadbook.open(source,OutdoorKind.RUN)
++        val sheet=RoadbookSheet.build(source,book,LocalDate.of(2026,11,13))
++        points.armed=true
++        assertNull(OutdoorFollow.open(source,sheet))
++        assertNotEquals(sheet.routeKey,OfflineCoverage.geometryKey(source))
++    }
++
++    @Test fun liveWrapperAndSnapshotShareTheCapturedGeometryAfterCallerCorrections() {
++        val points=mutableListOf(GeoPoint(44.0,6.0),GeoPoint(44.01,6.0),GeoPoint(44.015,6.0))
++        val source=route(points)
++        val book=Roadbook.open(source,OutdoorKind.RUN)
++        val sheet=RoadbookSheet.build(source,book,LocalDate.of(2026,11,13))
++        val follow=OutdoorFollow.open(source,sheet)!!
++        points[1]=GeoPoint(44.02,6.01)
++        assertEquals(sheet.routeKey,follow.routeKey)
++        assertEquals(sheet.routeKey,follow.snapshot().guidance.routeKey)
++        assertNotEquals(follow.routeKey,OfflineCoverage.geometryKey(source))
++        assertNull(OutdoorFollow.open(source,sheet,follow.snapshot().guidance))
++    }
++}

@@ -1,0 +1,13 @@
+JUnit version 4.13.2
+.E
+Time: 0.029
+There was 1 failure:
+1) theExistingCreationActionMustKeepTheCompleteRawPhraseBeyondThreeHundredCharacters(com.programmesport.AssistantAmbitionRawTransferTest)
+org.junit.ComparisonFailure: expected:<...anquent, sans annonc[er de résultat ni inventer une durée.]> but was:<...anquent, sans annonc[]>
+	at org.junit.Assert.assertEquals(Assert.java:117)
+	at org.junit.Assert.assertEquals(Assert.java:146)
+	at com.programmesport.AssistantAmbitionRawTransferTest.theExistingCreationActionMustKeepTheCompleteRawPhraseBeyondThreeHundredCharacters(AssistantAmbitionRawTransferTest.kt:12)
+
+FAILURES!!!
+Tests run: 1,  Failures: 1
+

@@ -1,0 +1,27 @@
+M2 composite programme axes — 2026-11-13
+6 production sources + 3 new test files; 12 methods written, NOT EXECUTED.
+Main root-only optional Coach callback integration patch provided separately; no Main edit by this agent.
+Root programme->actual Ambition callback is reused; its original tag remains stable (no duplicate button).
+
+One canonical ambition remains one Goal inside one GoalProgram. No persistence, status, result or new score.
+CanonicalProgramContext.resolve + ProgramProgress produce every actual axis, including cardio (not filtered
+through ProgramReferences). Start and peak DECLARED, target, last factual measurement/estimate/admission/date
+are separate. Missing numeric cardio/other references never become zero or absence of all journal history.
+The current weight uses the last admitted source point, not the best old minimum; future facts excluded by domain.
+Point dates retain source zone. Existing domain convention units remain distinct, no numeric conversion inferred.
+Inherited calendar/priority use the canonical parent. Missing parent blocks any raw inherited-value fallback.
+Default view shows three axes + explicit expand-all; original phrase is bounded and explicitly expandable.
+A late packet for another raw phrase cannot render its old axes under the current phrase.
+Parent programme, composer draft and Coach reuse this one presentation. Composer read is explicitly a draft;
+it does not adopt/rewrite the source. Native Coach analysis/roadmap entries open the actual ambition instead
+of routing metric=free through single-measure GoalProgress. Other goal families retain their existing routes.
+Coach trajectory passes RAW source from state.goals, not effective copy from input.goals, to actual navigation CAS.
+GoalForm native branch reuses metadata-only settings: no invented unit/direction; RAW CAS/civil inheritance intact.
+Coach historical-achievement patch from the previous additive snapshot remains included and unchanged.
+
+Tests written, NOT RUN: binding5 SDK34 (six axes, declared-vs-measured rebound+future exclusion,
+canonical calendar/clear, draft-only metadata, orphan-parent refusal); Compose3 SDK34/36
+(bound+expand+rotation, phrase changed, late old packet); real Main4 SDK34 (parent->all axes->actual Ambition->return,
+Coach analysis->actual Ambition->return, native settings without unit preserving source, default trajectory RAW vs
+inherited effective metadata callback). Explicit legacy canonical fixtures check reading/navigation, not P4 adoption.
+Existing tests/assertions unchanged. No Android/Gradle/Git/CI command run, no successful test/device claim.

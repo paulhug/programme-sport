@@ -1,0 +1,35 @@
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/Training2027.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/Training2027.kt
+@@ -769,7 +769,8 @@
+     DisposableEffect(attached) { onDispose { attached[0] = false } }
+     val latestDraft by rememberUpdatedState(d)
+     val latestBusy by rememberUpdatedState(busy)
+-    fun editable() = !latestBusy && latestDraft == d && attached[0] && gestureCurrent() && (source == null || sourceCurrent(source))
++    val latestInventory by rememberUpdatedState(inventory)
++    fun editable() = !latestBusy && latestDraft == d && latestInventory == inventory && attached[0] && gestureCurrent() && (source == null || sourceCurrent(source))
+     val update: (SetDraft) -> Unit = { next ->
+         if (!busy && editable()) {
+             if (next.load != d.load) loadEntry.value = next.loadInputFr
+@@ -832,13 +833,19 @@
+                     singleLine = true,
+                     modifier = Modifier.fillMaxWidth().testTag("training-load-input"),
+                 )
+-                val down = LoadSteps.next(d.load, inventory, up = false)
+-                val up = LoadSteps.next(d.load, inventory, up = true)
++                val down = LiveSetLoadSteps.next(d, inventory, up = false)
++                val up = LiveSetLoadSteps.next(d, inventory, up = true)
++                LiveSetLoadSteps.noticeFr(d, inventory)?.let { notice ->
++                    Text(notice, style = MaterialTheme.typography.bodySmall,
++                        modifier = Modifier.testTag("training-live-stock-unrelated"))
++                }
+                 val (roundedAmount, roundedConvention) = Prescriptions.loadParts(d.load)
+                 val amount = d.load.kg?.let { roundedAmount.replace("${number(it)} kg", "${recordedNumberFr(it)} kg") } ?: roundedAmount
+                 val convention = d.load.kg?.let { roundedConvention?.replace("${number(it)} kg", "${recordedNumberFr(it)} kg") } ?: roundedConvention
+                 Stepper("Charge${convention?.let { " · $it" } ?: ""}", amount, "training-load",
+-                    enabled = !busy, minus = down?.let { { update(d.withLoad(it)) } }, plus = up?.let { { update(d.withLoad(it)) } },
++                    enabled = !busy,
++                    minus = down?.let { { LiveSetLoadSteps.prepare(d, inventory, latestInventory, up = false)?.let(update) } },
++                    plus = up?.let { { LiveSetLoadSteps.prepare(d, inventory, latestInventory, up = true)?.let(update) } },
+                     hint = when {
+                         d.load.kg == null -> "inconnue : indique la charge utilisée, jamais 0 kg à la place"
+                         d.loadFromPrevious -> "charge de la série précédente"

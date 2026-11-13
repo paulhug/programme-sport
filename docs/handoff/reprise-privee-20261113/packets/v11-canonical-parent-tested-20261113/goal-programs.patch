@@ -1,0 +1,14 @@
+--- a/engine-core/src/main/kotlin/com/programmesport/GoalPrograms.kt
++++ b/engine-core/src/main/kotlin/com/programmesport/GoalPrograms.kt
+@@ -25,7 +25,10 @@
+         return goals.mapNotNull {goal ->
+             val program=byId[goal.programId]
+             when {
+-                program==null -> goal
++                // An attached child needs its actual parent state. Only an explicit detach
++                // restores an independent goal; an absent parent never revives stale defaults.
++                goal.programId==null -> goal
++                program==null -> null
+                 program.status!=GoalProgramStatus.ACTIVE -> null
+                 else -> resolve(program,goal).let {goal.copy(priority=it.priority,deadline=it.deadline)}
+             }

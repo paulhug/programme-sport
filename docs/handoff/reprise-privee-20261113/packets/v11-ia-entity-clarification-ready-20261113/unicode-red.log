@@ -1,0 +1,17 @@
+JUnit version 4.13.2
+........E..E.
+Time: 0.319
+There were 2 failures:
+1) aShortExactNameResumesTheOriginalTargetAndUnit(com.programmesport.AssistantEntityClarificationTest)
+java.lang.NullPointerException
+	at com.programmesport.AssistantEntityClarificationTest.aShortExactNameResumesTheOriginalTargetAndUnit(AssistantEntityClarificationTest.kt:17)
+2) anEmbeddedPrepositionNeverBecomesAnAbsoluteTarget(com.programmesport.AssistantEntityClarificationTest)
+java.lang.AssertionError: déjà 12km expected null, but was:<AssistantEntityClarification.Request(REDACTED)>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotNull(Assert.java:756)
+	at org.junit.Assert.assertNull(Assert.java:738)
+	at com.programmesport.AssistantEntityClarificationTest.anEmbeddedPrepositionNeverBecomesAnAbsoluteTarget(AssistantEntityClarificationTest.kt:23)
+
+FAILURES!!!
+Tests run: 11,  Failures: 2
+

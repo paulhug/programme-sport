@@ -1,0 +1,133 @@
+--- a/experience-2027/src/main/kotlin/com/programmesport/experience/training/OnDemandWords.kt
++++ b/experience-2027/src/main/kotlin/com/programmesport/experience/training/OnDemandWords.kt
+@@ -114,6 +114,9 @@
+     val blockers: List<String> = emptyList(),
+     /** D-44 : un Cooper donne une approximation, jamais une mesure de palier. */
+     val paceTestEstimated: Boolean = false,
++    /** Estimation d'affichage du même plan (préparation et repos prescrits compris), jamais un temps mesuré.
++     * RAM seulement. Null pour les rapports historiques sans plan ; [estimatedMinutes] garde le calcul de composition. */
++    val displayMinutes: Int? = null,
+ )
+ 
+ /** Le bloc « À savoir » : trois lignes au plus, puis, en petit, les phrases non reconnues. */
+@@ -433,6 +436,14 @@
+         }
+     }
+ 
++    /** Même référence que l'en-tête de l'aperçu ; l'écart ne prouve aucune cause sportive. */
++    fun displayGapFr(requestedMinutes: Int?, displayMinutes: Int?): String? {
++        val asked = requestedMinutes ?: return null
++        val estimated = displayMinutes ?: return null
++        if (asked == estimated) return null
++        return "Tu avais ${minutesFr(asked)} : contenu estimé à environ ${minutesFr(estimated)}, préparation et repos prescrits compris. Les pauses volontaires peuvent prolonger le temps total."
++    }
++
+     /** Ligne 3 : la portée d'une confirmation, qui ne vaut que pour cette séance. */
+     fun scopeFr(confirmations: Set<OnDemandConfirmation2027>, equipmentFr: List<String>): String? {
+         val keep = "ton matériel enregistré ne change pas."
+@@ -477,7 +488,9 @@
+         val candidates = listOfNotNull(
+             report.volume?.let { KnowLine(volumeFr(it, report.budgetMinutes, zone, now), 0, 0, setOf(OnDemandNotice2027.VOLUME_PRUDENT, OnDemandNotice2027.VOLUME_FROM_LAST)) }
+                 ?: report.paceTestAt?.let { KnowLine(if (report.paceTestEstimated) cooperPaceTestFr(it, zone) else paceTestFr(it, zone, now), 0, 0, setOf(OnDemandNotice2027.PACE_ZONES)) },
+-            gapFr(report.request.minutes, report.estimatedMinutes)?.let { KnowLine(it, 1, 2, setOf(OnDemandNotice2027.DURATION_SHORTER)) },
++            (if (report.displayMinutes != null) displayGapFr(report.request.minutes, report.displayMinutes)
++                else gapFr(report.request.minutes, report.estimatedMinutes))
++                ?.let { KnowLine(it, 1, 2, setOf(OnDemandNotice2027.DURATION_SHORTER)) },
+             scopeFr(report.confirmations, report.sessionEquipmentFr)?.let {
+                 KnowLine(it, 2, 1, setOf(OnDemandNotice2027.SESSION_EQUIPMENT) + if (OnDemandConfirmation2027.SUPERVISED_POOL in report.confirmations) setOf(OnDemandNotice2027.POOL_RULE) else emptySet<OnDemandNotice2027>())
+             },
+--- a/experience-2027/src/main/kotlin/com/programmesport/experience/training/OnDemandTypedAdapter.kt
++++ b/experience-2027/src/main/kotlin/com/programmesport/experience/training/OnDemandTypedAdapter.kt
+@@ -6,6 +6,7 @@
+ import com.programmesport.MultisportOnDemand
+ import com.programmesport.Pack
+ import com.programmesport.Plan
++import com.programmesport.PlanDurationPresentation
+ import com.programmesport.RunSessionsOnDemand
+ import com.programmesport.RunTrainingZones
+ import com.programmesport.SessionKind
+@@ -252,6 +253,7 @@
+             report = OnDemandReport2027(
+                 request = requestOf(request),
+                 estimatedMinutes = estimatedMinutes,
++                displayMinutes = plan?.let(PlanDurationPresentation::minutes),
+                 budgetMinutes = budgetOf(request, refusalReasons + noticeReasons),
+                 volume = volumeOf(noticeReasons),
+                 paceTestAt = paceTestAt(noticeReasons, prescriptions),
+--- a/experience-2027/src/main/kotlin/com/programmesport/experience/training/SessionSwitch.kt
++++ b/experience-2027/src/main/kotlin/com/programmesport/experience/training/SessionSwitch.kt
+@@ -25,7 +25,7 @@
+  *   `minutes`, `poolConfirmed`/`indoorBikeConfirmed` ([SwitchChoice.confirmed], pour cette séance seulement),
+  *   `sessionEquipment` ([SwitchChoice.equipment] et [SwitchChoice.onSite]). Rien n'est persisté par ces choix.
+  * - [SwitchProposal.Ready] depuis la proposition : titre `OnDemandWords.sessionTitleFr`, durée `PlanDurations`, écart
+- *   `OnDemandWords.gapFr`, exercices marquants par `stepTitleFr` + `Prescriptions.lineFr` (charge inconnue :
++ *   `OnDemandWords.displayGapFr`, exercices marquants par `stepTitleFr` + `Prescriptions.lineFr` (charge inconnue :
+  *   `Prescriptions.loadFr(load, nomDuMatériel)`), « À savoir » `OnDemandWords.lines`. [SwitchProposal.Refused] depuis
+  *   `OnDemandWords.refusal(blockers…)` quand le refus dépend de la durée.
+  * - Gestes : [SwitchIntent] ; « Commencer » garde `SessionChangeController`, la revalidation et le jeton de Work.
+@@ -115,7 +115,7 @@
+         val highlightsFr: List<String>,
+         /** Pourquoi cette séance (une phrase), facultatif. */
+         val whyFr: String? = null,
+-        /** L'écart avec la durée choisie (`OnDemandWords.gapFr`), seulement s'il existe ; pas redit s'il est déjà dans [know]. */
++        /** L'écart avec la durée choisie (`OnDemandWords.displayGapFr`), seulement s'il existe ; pas redit s'il est déjà dans [know]. */
+         val gapFr: String? = null,
+         /** « À savoir » (`OnDemandWords.lines`) ; null ou vide : pas de bloc. */
+         val know: OnDemandLines2027? = null,
+@@ -207,7 +207,7 @@
+             blocksFr = PlanPreviews.blocksFr(preview),
+             highlightsFr = PlanPreviews.highlightsFr(preview),
+             whyFr = whyFr,
+-            gapFr = OnDemandWords.gapFr(requestedMinutes, preview.minutes)?.takeIf { g -> preview.know?.linesFr?.contains(g) != true },
++            gapFr = OnDemandWords.displayGapFr(requestedMinutes, preview.minutes)?.takeIf { g -> preview.know?.linesFr?.contains(g) != true },
+             know = preview.know,
+         )
+ 
+--- a/experience-2027/src/test/kotlin/com/programmesport/experience/training/OnDemandDurationReferenceJourneyTest.kt
++++ b/experience-2027/src/test/kotlin/com/programmesport/experience/training/OnDemandDurationReferenceJourneyTest.kt
+@@ -47,6 +47,45 @@
+         assertFalse(line.contains("mesurée"))
+     }
+ 
++    @Test fun mobilitySideAndRestDoseUsesTheExistingDisplayReference() {
++        val step=Step("mobility", "lunge", Block.MAIN, 2, seconds=30, rest=30, perSide=true,
++            instruction="", purpose="")
++        checkPlan(step,"mobility",SessionKind.MOBILITY,3,4)
++    }
++
++    @Test fun everySessionOfTheRealSixAxisProgramKeepsItsDoseAndItsDisplayReference() {
++        val phrase="Programme de musculation : développé couché 140 kg (actuellement 60 kg) ; " +
++            "25 tractions (actuellement 6) ; 100 pompes en 3 min ; améliorer mon grip ; perdre du gras ; " +
++            "améliorer mon cardio ; échéance le 20/03/2027"
++        val now=java.time.Instant.parse("2026-11-13T00:00:00Z").toEpochMilli()
++        val goal=Goal("synthetic-duration-composite",phrase,null,"free",null,"",1.0,null,
++            GoalStatus.ACTIVE,now,now,ambitionConfiguration=com.programmesport.chemin.c6.AmbitionProtocols.configure(phrase,pack,emptyList()))
++        fun entry(kind:String,id:String,payload:String)=Entry("duration-$kind-$id",id,kind,now,now,"UTC",payload)
++        val settings=Settings(timeZoneId="UTC",easyPace=null,coachMaxMinutes=180,
++            weeklyMinutes=(1..7).associateWith{180},windows=listOf("00:00","23:59"))
++        val entries=listOf(entry("goal",goal.id,Codec.json.encodeToString(Goal.serializer(),goal)),
++            entry("settings","preferences",Codec.json.encodeToString(Settings.serializer(),settings)))+
++            pack.equipment.map{entry("equipment",it.id,Codec.json.encodeToString(Equipment.serializer(),it.copy(confirmed=true)))}
++        val facts=com.programmesport.chemin.c6.AmbitionAdoption.facts(pack,entries,now)
++        val project=com.programmesport.chemin.c4.CheminProjector.project(
++            com.programmesport.chemin.AmbitionUnderstanding.understand(phrase),facts,
++            com.programmesport.chemin.c6.AmbitionProtocols.selections(goal,facts))
++        assertEquals(com.programmesport.chemin.c4.PathSeal.BUILT,project.seal)
++        assertTrue(project.sessions.isNotEmpty())
++        for (session in project.sessions) {
++            val plan=session.plan
++            val bridge=bridge(plan,if(plan.sport=="run")SessionKind.RUN else SessionKind.STRENGTH,180)
++            assertSame(plan,bridge.plan)
++            assertEquals(plan.steps,bridge.plan!!.steps)
++            assertEquals(Coach.estimateMinutes(plan),bridge.report.estimatedMinutes)
++            val lines=OnDemandWords.lines(bridge.report,zone,now)
++            val preview=PlanPreviews.of(plan,pack.exercises.associateBy{it.id}).copy(know=lines)
++            assertEquals(PlanDurationPresentation.minutes(plan),preview.minutes)
++            assertEquals(PlanDurationPresentation.seconds(plan),preview.blocks.flatMap{it.steps}.sumOf{it.prescription.estimatedSeconds})
++            assertNull(SessionSwitch.ready(preview,180).gapFr)
++        }
++    }
++
+     private fun checkPlan(step:Step,sport:String,kind:SessionKind,composition:Int,display:Int) {
+         val plan=Plan("duration-$sport", "Séance", sport,listOf(step))
+         val bridge=bridge(plan,kind,30)

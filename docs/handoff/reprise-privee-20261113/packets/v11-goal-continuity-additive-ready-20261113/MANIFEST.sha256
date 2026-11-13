@@ -1,0 +1,7 @@
+55a9fd745f04ab475c0eaa7a12ba5eb668c1693a0c9aa3edce08afca574adcae  app-ui/src/main/kotlin/com/programmesport/adaptive/Forms.kt
+e64b5b5b19fdd3e320d9d247628e8a6c9c687db8c500cff125abe39538bb3194  app-ui/src/main/kotlin/com/programmesport/adaptive/GoalEditorContinuity.kt
+2ad076d5aca9931be9d584b8cc9861beaf9c20d0cd6b9b1e1d586263d5dadb51  app-ui/src/main/kotlin/com/programmesport/adaptive/CoachScreen.kt
+1efefdec2789335e6277f1f133ceeaaafbb3ba32a475eff87f92fec12b6548de  app-ui/src/main/kotlin/com/programmesport/adaptive/RunningGoalsScreen.kt
+3c7a04022a1bfaa46c7cfc790bfde5c76d8452f24ee74b15e8951afaf5a9e0d6  app-ui/src/main/kotlin/com/programmesport/adaptive/Programs2027Host.kt
+3f951f3fc4fbb06dee0f8245e48e744f37ada1e365f55cbfe17e87d4718e58d8  app-ui/src/test/kotlin/com/programmesport/adaptive/GoalDeadlineSourceCompareRepositoryTest.kt
+efb11624e1ea64c794260b01d82898fb5f9a1f11213da1c0ece8907015ceeccb  app-ui/src/test/kotlin/com/programmesport/adaptive/GoalExistingSourceReturnJourneyTest.kt

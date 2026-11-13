@@ -1,0 +1,35 @@
+{
+  "files": [
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/ProgramProgressBinding.kt",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/AmbitionProgress2027.kt",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/Progress2027.kt",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/Programs2027Host.kt",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/ProgressReadingRules.kt",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/ProgressReadingRulesTest.kt",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/ProgressReadingBindingTest.kt",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/ProgressReadingCorrectionJourneyTest.kt"
+  ],
+  "pureJvm": {
+    "tests": 6,
+    "failures": 0,
+    "seconds": 0.019,
+    "scope": "Only ProgressReadingRules and its tests, Java21/Kotlin2.4.20. No Gradle/Android/CI."
+  },
+  "appBindingTestsWrittenNotRun": 2,
+  "composeTestsWrittenNotRun": 2,
+  "causes": [
+    "ProgramProgressBinding omitted effort window from title and series identity",
+    "Ambition curve ignored existing domain lowerIsBetter and called all non-estimated sources measurements",
+    "ProgressDetail captured last ID once; explicit removed sources silently lost readout; legacy goal scenes use index IDs that may be reattributed on backfill",
+    "Progress2027Host forecast/period computation captured now/zone without day/resume/timezone invalidation"
+  ],
+  "changes": [
+    "Keep effort window, fractional values, exact typed source IDs and load convention. Pass existing lowerIsBetter to displayed geometry; non-estimated points described as recorded references.",
+    "Follow latest only while no explicit choice; missing/ambiguous explicit selection shown without substitution, with deliberate follow-latest action. Legacy goal index selections require current chart+row revision proof in RAM, discarded after data change. No invented source link.",
+    "Reuse shared CivilClock day/zone/refresh and current now for host computation. Actor2 effective metadata/RAW/canonical order paths untouched."
+  ],
+  "reservedCoreOrMainModified": false,
+  "savedStateMeasurementPayloadAdded": false,
+  "sdkOrGpuExecuted": false,
+  "validationDirectory": "/tmp/v11-progression-reading-validation-20261113"
+}

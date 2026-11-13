@@ -1,0 +1,62 @@
+/tmp/v11-outdoor-ambiguity-validation-20261113/tests/GuidanceMotionTest.kt:155:36: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+        assertTrue(unknown.whyNotFr!!.contains("retrouvés"))
+                                   ^^
+/tmp/v11-outdoor-ambiguity-validation-20261113/tests/LiveGuidanceTest.kt:48:53: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'LiveGuidance.Eta'.
+        assertEquals(mid.remainingM!! / 3.0, mid.eta!!.seconds.toDouble(), mid.remainingM!! / 3.0 * 0.15)
+                                                    ^^
+/tmp/v11-outdoor-ambiguity-validation-20261113/tests/LiveGuidanceTest.kt:48:90: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'Double'.
+        assertEquals(mid.remainingM!! / 3.0, mid.eta!!.seconds.toDouble(), mid.remainingM!! / 3.0 * 0.15)
+                                                                                         ^^
+/tmp/v11-outdoor-ambiguity-validation-20261113/tests/LiveGuidanceTest.kt:181:99: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'Double'.
+        assertTrue("reprise ${resumed?.alongM} tour $L", resumed?.alongM != null && resumed.alongM!! < L)
+                                                                                                  ^^
+JUnit version 4.13.2
+.E.E.E.E.E.E
+Time: 0.223
+There were 6 failures:
+1) isolatedBackwardFixCannotMoveTheCursorOrCreditANewMotionInterval(com.programmesport.nav.LiveGuidanceAmbiguityTest)
+java.lang.AssertionError: expected:<500.0> but was:<450.00032426987343>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:120)
+	at org.junit.Assert.assertEquals(Assert.java:146)
+	at com.programmesport.nav.LiveGuidanceAmbiguityTest.isolatedBackwardFixCannotMoveTheCursorOrCreditANewMotionInterval(LiveGuidanceAmbiguityTest.kt:24)
+2) stationaryOrAlternatingCrossingFixesCannotResolveAReacquisitionOrDeclareItsDestination(com.programmesport.nav.LiveGuidanceAmbiguityTest)
+java.lang.AssertionError: expected:<600.0> but was:<1016.218685503315>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:555)
+	at org.junit.Assert.assertEquals(Assert.java:685)
+	at com.programmesport.nav.LiveGuidanceAmbiguityTest.stationaryOrAlternatingCrossingFixesCannotResolveAReacquisitionOrDeclareItsDestination(LiveGuidanceAmbiguityTest.kt:116)
+3) crossingDoesNotChooseALaterPassageJustBecauseTheCurrentPassageIsSlightlyBehind(com.programmesport.nav.LiveGuidanceAmbiguityTest)
+java.lang.AssertionError: expected:<110.0> but was:<441.42113883398224>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:120)
+	at org.junit.Assert.assertEquals(Assert.java:146)
+	at com.programmesport.nav.LiveGuidanceAmbiguityTest.crossingDoesNotChooseALaterPassageJustBecauseTheCurrentPassageIsSlightlyBehind(LiveGuidanceAmbiguityTest.kt:42)
+4) confirmedRelocationDoesNotDeclareTheUnobservedIntermediateWaypointReached(com.programmesport.nav.LiveGuidanceAmbiguityTest)
+java.lang.AssertionError
+	at org.junit.Assert.fail(Assert.java:87)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at org.junit.Assert.assertFalse(Assert.java:65)
+	at org.junit.Assert.assertFalse(Assert.java:75)
+	at com.programmesport.nav.LiveGuidanceAmbiguityTest.confirmedRelocationDoesNotDeclareTheUnobservedIntermediateWaypointReached(LiveGuidanceAmbiguityTest.kt:104)
+5) aRejectedBackwardProjectionNearTheDestinationCannotFinishUsingTheOldCursor(com.programmesport.nav.LiveGuidanceAmbiguityTest)
+java.lang.AssertionError: expected:<980.0> but was:<965.0006953786971>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:555)
+	at org.junit.Assert.assertEquals(Assert.java:685)
+	at com.programmesport.nav.LiveGuidanceAmbiguityTest.aRejectedBackwardProjectionNearTheDestinationCannotFinishUsingTheOldCursor(LiveGuidanceAmbiguityTest.kt:70)
+6) aRealBacktrackNeedsConsecutiveEvidenceAndPauseOrRejectedFixRetiresOldVotes(com.programmesport.nav.LiveGuidanceAmbiguityTest)
+java.lang.AssertionError: expected:<500.0> but was:<452.0003257110982>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:555)
+	at org.junit.Assert.assertEquals(Assert.java:685)
+	at com.programmesport.nav.LiveGuidanceAmbiguityTest.aRealBacktrackNeedsConsecutiveEvidenceAndPauseOrRejectedFixRetiresOldVotes(LiveGuidanceAmbiguityTest.kt:80)
+
+FAILURES!!!
+Tests run: 6,  Failures: 6
+

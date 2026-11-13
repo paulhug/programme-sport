@@ -1,0 +1,10 @@
+[
+  {
+    "path": "engine-core/src/main/kotlin/com/programmesport/programme/SessionAmbitionContributions.kt",
+    "sha256": "ebaa3f6b6d2fed12b82113f6cdf54643f066be6baf8467c8d05cbb2cd8cd6b06"
+  },
+  {
+    "path": "engine-core/src/test/kotlin/com/programmesport/programme/CompositeContributionTemporalJourneyTest.kt",
+    "sha256": "ef5925d6a4855239c3490cb86f74d1d1d8ec84d6ca23591fb8d3423eead6a020"
+  }
+]

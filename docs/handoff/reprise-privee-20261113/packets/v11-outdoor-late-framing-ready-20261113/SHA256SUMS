@@ -1,0 +1,6 @@
+e3510841a06ab2484ed39147b8c48a475c170f8e62829df42a05e8d8399a8129  app-ui/src/main/kotlin/com/programmesport/adaptive/NativeMap.kt
+03ce39d4ffc983c82e8cb111b3111202c01ad43933030bfda3876899367e2cff  app-ui/src/main/kotlin/com/programmesport/adaptive/RoutePlanner.kt
+f90f19812df25ade846908714746baf9fcf23bb77f9990c5b37a4bb84b551ad2  app-ui/src/main/kotlin/com/programmesport/adaptive/RoutePlannerMapState.kt
+acbdc6db9f5620af73a8b6fba78fdfa207adf9a48fa25565f96db2cc53ea6b12  app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorMeasuredFraming.kt
+71f554425d7c0f14ec47bb7894638f57b2e10c9df4bd1ae9406c6b6bd34438a4  app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorLateMeasuredFramingJourneyTest.kt
+ce188da2f3366f5b27ce0f2f94864bd386189c72b117351bdac03801f9bd4aff  app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorMeasuredFramingTest.kt

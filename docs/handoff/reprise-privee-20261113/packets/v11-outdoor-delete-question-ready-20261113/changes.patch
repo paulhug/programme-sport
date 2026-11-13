@@ -1,0 +1,185 @@
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingPanel.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingPanel.kt
+@@ -98,13 +98,15 @@
+     var dialog by rememberSaveable {mutableStateOf<String?>(null)}
+     var dialogRequest by remember(runtime) {mutableStateOf<OutdoorRecordingDialogRequest?>(null)}
+     fun closeRecordingDialog(request:OutdoorRecordingDialogRequest):Boolean {
+-        if(!commandOwner.get() || dialogRequest!==request)return false
++        if(!commandOwner.get() || dialogRequest!==request || dialog!=request.action ||
++            !runtime.matchesCommandTarget(request.target))return false
+         dialogRequest=null;dialog=null;return true
+     }
+-    fun openRecordingDialog(action:String) {
++    fun openRecordingDialog(action:String):Boolean {
+         val expected=presentedTarget
+-        if(!commandOwner.get() || expected==null || !runtime.matchesCommandTarget(expected))return
++        if(!commandOwner.get() || expected==null || !runtime.matchesCommandTarget(expected))return false
+         dialogRequest=OutdoorRecordingDialogRequest(action,expected);dialog=action
++        return true
+     }
+     val discardProgress by runtime.discardProgress.collectAsStateWithLifecycle()
+     val deleting=discardProgress!=null && discardProgress?.id==view.metadata?.id
+@@ -113,6 +115,7 @@
+         deletionTarget=expected.recordingId
+         deletionChoice=deletion
+         deletionAssociation=journalReceipt
++        dialogRequest=OutdoorRecordingDialogRequest("delete",expected)
+         dialog="delete"
+     }
+     LaunchedEffect(discardRequest,receiptReady,journalBusy) {
+@@ -152,10 +155,10 @@
+     var prepareNext by rememberSaveable {mutableStateOf(false)}
+     var historyLimit by remember {mutableIntStateOf(5)}
+     LaunchedEffect(dialog,dialogRequest,view.metadata?.id,view.phase) {
+-        if(dialog in setOf("stop","resume")) {
++        if(dialog in setOf("stop","resume","delete","backup")) {
+             val request=dialogRequest
+             if(request==null || request.action!=dialog || !runtime.matchesCommandTarget(request.target) ||
+-                view.phase !in setOf(OutdoorRecordingPhase.RECORDING,OutdoorRecordingPhase.PAUSED,OutdoorRecordingPhase.INTERRUPTED)) {
++                (dialog in setOf("stop","resume") && view.phase !in setOf(OutdoorRecordingPhase.RECORDING,OutdoorRecordingPhase.PAUSED,OutdoorRecordingPhase.INTERRUPTED))) {
+                 dialog=null;dialogRequest=null
+                 hint="Confirmation expirée. Rouvre les commandes de la sortie ; ses données sont conservées."
+             }
+@@ -468,7 +471,7 @@
+                             false -> Text(RecordedTraceExport.NOT_A_LINE,Modifier.testTag("recording-export-refused"))
+                             null -> Text("Vérification…",Modifier.testTag("recording-export-check"))
+                         }
+-                        OutlinedButton({backupId=view.metadata!!.id;dialog="backup"},enabled=!backupBusy && !backupPicker && !export.pending,modifier=Modifier.testTag("recording-trace-backup")) {Text("Sauvegarder cette trace (chiffrée)")}
++                        OutlinedButton({if(openRecordingDialog("backup"))backupId=presentedTarget?.recordingId},enabled=!backupBusy && !backupPicker && !export.pending,modifier=Modifier.testTag("recording-trace-backup")) {Text("Sauvegarder cette trace (chiffrée)")}
+                         RunningOpponentPanel(runtime)
+                         deletion?.noteFr?.let {Text(it,style=MaterialTheme.typography.bodySmall)}
+                         deletion?.addFirstFr?.let { label ->
+@@ -627,8 +630,8 @@
+         {if(closeRecordingDialog(request))command(OutdoorRecordingService.STOP,request.target)},
+         {if(closeRecordingDialog(request))requestDelete(request.target)},finishTag="recording-confirm")
+     if(requestedDialog!=null && requestedDialog!="start" && requestedDialog!="stop" &&
+-        (requestedDialog!="resume" || request?.action=="resume")) AlertDialog(
+-        onDismissRequest={if(requestedDialog=="resume" && request!=null)closeRecordingDialog(request) else if(dialog==requestedDialog)dialog=null},
++        request!=null && request.action==requestedDialog) AlertDialog(
++        onDismissRequest={closeRecordingDialog(request)},
+         title={Text(when(requestedDialog) {
+             "delete"->if(deletionChoice==TraceDeletion.of(JournalLink2027.NOT_IN_JOURNAL))"Supprimer cette sortie ?" else deletionChoice?.titleFr ?: "Vérification du journal sportif…"
+             "backup"->"Sauvegarder les coordonnées de cette trace ?"
+@@ -638,10 +641,9 @@
+             "delete"->if(deletionChoice==TraceDeletion.of(JournalLink2027.NOT_IN_JOURNAL))"Rien ne sera gardé." else deletionChoice?.bodyFr ?: "Le journal doit être relu avant cette suppression."
+             else->"Autorise la localisation pour enregistrer ta sortie. Tu pourras mettre en pause ou terminer à tout moment."
+         })},confirmButton={TextButton({
+-            if(requestedDialog=="resume" && request!=null) {
++            if(requestedDialog=="resume") {
+                 if(closeRecordingDialog(request))authorize(OutdoorRecordingService.RESUME,request.target)
+-            } else if(commandOwner.get() && dialog==requestedDialog) {
+-                dialog=null
++            } else if(closeRecordingDialog(request)) {
+                 when(requestedDialog) {
+                     "backup"->backupMode="export"
+                     "delete"->discard()
+@@ -649,5 +651,5 @@
+             }
+         },enabled=requestedDialog!="delete" || canDelete && !deleting && !journalBusy,
+             modifier=Modifier.testTag("recording-confirm")) {Text(if(requestedDialog=="delete") deletionChoice?.confirmFr ?: "Confirmer" else "Confirmer")}},
+-        dismissButton={TextButton({if(requestedDialog=="resume" && request!=null)closeRecordingDialog(request) else if(dialog==requestedDialog)dialog=null}) {Text("Annuler")}})
++        dismissButton={TextButton({closeRecordingDialog(request)}) {Text("Annuler")}})
+ }
+--- /dev/null
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorDeleteQuestionJourneyTest.kt
+@@ -0,0 +1,100 @@
++package com.programmesport.adaptive
++
++import android.os.Looper
++import androidx.activity.ComponentActivity
++import androidx.compose.material3.MaterialTheme
++import androidx.compose.ui.semantics.SemanticsActions
++import androidx.compose.ui.test.*
++import androidx.compose.ui.test.junit4.StateRestorationTester
++import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
++import androidx.test.core.app.ApplicationProvider
++import com.programmesport.outing.OutdoorKind
++import kotlinx.coroutines.runBlocking
++import org.junit.Assert.*
++import org.junit.Rule
++import org.junit.Test
++import org.junit.runner.RunWith
++import org.robolectric.RobolectricTestRunner
++import org.robolectric.Shadows.shadowOf
++import org.robolectric.annotation.Config
++
++/** Actual panel/repository/runtime with no map, provider or service started. Retained UI actions are adversarial callbacks. */
++@RunWith(RobolectricTestRunner::class)
++@Config(sdk=[34],qualifiers="fr-rFR-w411dp-h1400dp",application=RecordingTestApplication::class)
++class OutdoorDeleteQuestionJourneyTest {
++    @get:Rule val compose=createAndroidComposeRule<ComponentActivity>()
++    private val app get()=ApplicationProvider.getApplicationContext<RecordingTestApplication>()
++    private val runtime get()=app.outdoorRecording
++    private fun finished(title:String):String=runBlocking {
++        runtime.start(OutdoorKind.RUN,title,null,null,true,true)
++        val id=runtime.state.value.metadata!!.id
++        runtime.finish()
++        id
++    }
++    private fun openDelete() {
++        compose.awaitOrDump("current deletion receipt",20_000) {
++            shadowOf(Looper.getMainLooper()).idle()
++            val node=compose.onAllNodesWithTag("recording-trace-delete").fetchSemanticsNodes().singleOrNull()
++            node?.config?.contains(androidx.compose.ui.semantics.SemanticsProperties.Disabled)==false
++        }
++        compose.onNodeWithTag("recording-trace-delete").performClick()
++        compose.onNodeWithTag("recording-confirm").assertIsEnabled()
++    }
++    private fun confirmAction()=requireNotNull(compose.onNodeWithTag("recording-confirm").fetchSemanticsNode()
++        .config[SemanticsActions.OnClick].action)
++    private fun cancelAction()=requireNotNull(compose.onNodeWithText("Annuler").fetchSemanticsNode()
++        .config[SemanticsActions.OnClick].action)
++    private fun assertQuestionAndSource(id:String) {
++        compose.onNodeWithText("Supprimer cette sortie ?").assertExists()
++        compose.onNodeWithTag("recording-confirm").assertIsEnabled()
++        assertEquals(id,runtime.state.value.metadata!!.id)
++        assertEquals(OutdoorRecordingPhase.FINISHED,runtime.state.value.phase)
++        assertNull(runtime.discardProgress.value)
++        assertNull(shadowOf(app).nextStartedService)
++    }
++
++    @Test fun oldDeleteConfirmOrCancelCannotConsumeTheNewQuestionForAnotherFinishedOuting() {
++        val a=finished("Synthetic A")
++        compose.setContent {MaterialTheme {OutdoorRecordingPanel(runtime,null,{})}}
++        openDelete();val oldConfirm=confirmAction();val oldCancel=cancelAction()
++        compose.onNodeWithText("Annuler").performClick()
++        val b=finished("Synthetic B")
++        openDelete()
++        compose.runOnIdle {oldConfirm()}
++        assertQuestionAndSource(b)
++        compose.runOnIdle {oldCancel()}
++        assertQuestionAndSource(b)
++        runBlocking {assertEquals(setOf(a,b),runtime.store.ids().toSet())}
++        compose.onNodeWithTag("recording-confirm").performClick()
++        compose.awaitOrDump("explicit B deletion",20_000) {runtime.state.value.metadata==null && runtime.discardProgress.value==null}
++        runBlocking {assertEquals(listOf(a),runtime.store.ids())}
++        assertNull(shadowOf(app).nextStartedService) // already finished; no STOP is inferred from an obsolete question
++    }
++
++    @Test fun closingAndReopeningDeleteOnTheSameOutingStillCreatesANewConfirmation() {
++        val id=finished("Synthetic same source")
++        compose.setContent {MaterialTheme {OutdoorRecordingPanel(runtime,null,{})}}
++        openDelete();val oldConfirm=confirmAction();val oldCancel=cancelAction()
++        compose.onNodeWithText("Annuler").performClick();openDelete()
++        compose.runOnIdle {oldConfirm();oldCancel()}
++        assertQuestionAndSource(id)
++        runBlocking {assertEquals(listOf(id),runtime.store.ids())}
++        compose.onNodeWithText("Annuler").performClick()
++        assertEquals(id,runtime.state.value.metadata!!.id)
++    }
++
++    @Test fun rotationRestoresNoDeletionAuthorityAndAnOldConfirmCannotConsumeTheFreshQuestion() {
++        val id=finished("Synthetic rotation")
++        val restoration=StateRestorationTester(compose)
++        restoration.setContent {MaterialTheme {OutdoorRecordingPanel(runtime,null,{})}}
++        openDelete();val oldConfirm=confirmAction()
++        restoration.emulateSavedInstanceStateRestore()
++        compose.onNodeWithTag("recording-confirm").assertDoesNotExist()
++        assertEquals(id,runtime.state.value.metadata!!.id)
++        openDelete()
++        compose.runOnIdle {oldConfirm()}
++        assertQuestionAndSource(id)
++        compose.onNodeWithText("Annuler").performClick()
++        runBlocking {assertEquals(listOf(id),runtime.store.ids())}
++    }
++}

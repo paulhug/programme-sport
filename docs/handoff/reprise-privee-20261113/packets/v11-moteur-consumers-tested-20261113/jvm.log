@@ -1,0 +1,26 @@
+JUnit version 4.13.2
+......................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................P6v2 perf activités=400 hypothèses=3 ms=107 activités=2000 hypothèses=1 ms=183
+............P6v3 perf activites=10000 hypotheses=3 ms=1764 memoireDeltaOctets=141080
+.....P8c resistance activites=20000 coldReadMs=1318 warm=median=47 min=28 max=58 n=3 values=28,47,58
+P8c resistance activites=50000 coldReadMs=1984 warm=median=78 min=76 max=81 n=3 values=76,78,81
+........P8c split coachMs=median=509 min=461 max=537 n=3 values=461,509,537
+P8c split anatomyMs=median=7 min=7 max=8 n=3 values=7,7,8
+P8c split replayMs=median=38 min=38 max=39 n=3 values=38,38,39
+P8c split prepareMs=median=510 min=482 max=540 n=3 values=482,510,540
+P8c split findingsMs=median=67 min=43 max=74 n=3 values=43,67,74
+P8c split fingerprintMs=median=13 min=13 max=17 n=3 values=13,13,17
+P8c split keyMs=median=29 min=28 max=30 n=3 values=28,29,30
+P8c cold readMs=median=637 min=582 max=823 n=3 values=582,637,823
+P8c warm readMs=median=26 min=25 max=27 n=3 values=25,26,27
+P8c cold debriefMs=median=47 min=46 max=54 n=3 values=46,47,54
+P8c cold weekMs=median=544 min=516 max=562 n=3 values=516,544,562
+P8c cold longMs=median=573 min=569 max=603 n=3 values=569,573,603
+P8c warm longMs=median=25 min=25 max=26 n=3 values=25,25,26
+P8c cold reviseMs=median=1313 min=1268 max=1389 n=3 values=1268,1313,1389
+P8c warm reviseMs=median=109 min=91 max=130 n=3 values=91,109,130
+P8c memoireDeltaOctets=8461152
+...................................
+Time: 45.908
+
+OK (626 tests)
+

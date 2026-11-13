@@ -1,0 +1,51 @@
+{
+  "result": "PASS",
+  "tests": 48,
+  "failures": 0,
+  "seconds": 7.865,
+  "classes": 6,
+  "testModules": [
+    "engine-core"
+  ],
+  "baseCompiledMainModules": [
+    "domain-model",
+    "content",
+    "engine-core"
+  ],
+  "thisRunCompiledMainModules": [
+    "engine-core overlay: ProgramReferences.kt + ProgramSheet.kt exact"
+  ],
+  "thisRunCompiledTestModules": [
+    "engine-core: six classes compiled from source together with exact overlay Main"
+  ],
+  "baseMain": "/tmp/v11-ui-pure-main-validation-20261113",
+  "classpathMainPolicy": "freshly compiled two-source overlay precedes unchanged complete base Main; no legacy compiled tests used",
+  "flags": [
+    "-jvm-target 17",
+    "-nowarn"
+  ],
+  "java": "/workspace/sport-toolchain/java21/bin/java",
+  "kotlin": "2.4.20",
+  "redTests": 7,
+  "redFailures": 6,
+  "redLog": "validation/red/junit-curated.log",
+  "greenLog": "validation/green/junit-expanded.log",
+  "delta": "FILES.txt",
+  "unchangedAcquiredTests": true,
+  "notRun": [
+    "Git",
+    "Gradle",
+    "CI",
+    "Android",
+    "SDK",
+    "app-ui",
+    "data-local",
+    "domain-model tests",
+    "content tests"
+  ],
+  "incidents": [
+    "temporary disk full: incomplete green compile outputs discarded via fresh workspace capture; Root recovered space without removing evidence",
+    "exec-server interruption: completed final verdict recovered after runtime resumed"
+  ],
+  "supportSourcesChanged": false
+}

@@ -1,0 +1,12 @@
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/HealthConnectDataEntry.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/HealthConnectDataEntry.kt
+@@ -638,6 +638,9 @@
+                 if(data==null)data=withContext(Dispatchers.IO) { dataOverride ?: HealthDataFiles.open(context) }
+                 refresh();completionStatus="Archive locale relue ; sources et dates conservées."
+             }}) else null,modifier=Modifier.testTag("hc-data-status"))
++        manualState?.let {failed->HealthCurrentImportDiagnostic(failed,manualDiagnosticRun,previousSelection) {type->
++            com.programmesport.healtharchive.presentation.SamsungPresentation.healthConnectFamilies[type] ?: "Famille Health Connect"
++        }}
+         if(!browseOnly) {
+         if(advanced)HealthDataCoverageEntry({coverageOpen=true},dataOverride=data)
+         // Local receipts only: opening diagnostics never requests a provider or an import.

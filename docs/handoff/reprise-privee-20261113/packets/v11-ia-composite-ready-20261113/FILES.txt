@@ -1,0 +1,8 @@
+app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantCompositeTarget.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantIntentOrchestrator.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantDurableRequests.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantStructuredActions.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantIntentTool.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantScreen.kt
+app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantCompositeTargetP4Test.kt
+app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantCompositeTargetJourneyTest.kt

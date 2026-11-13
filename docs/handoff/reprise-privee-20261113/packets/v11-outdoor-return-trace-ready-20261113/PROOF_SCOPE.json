@@ -1,0 +1,8 @@
+{
+  "application_cause": "Assistant opens Routes through Main.showRoutes(null). A previously attached programme caused Main to invalidate the exact newly calculated Assistant route. Root has applied the provided Main proof guard; agent1 has connected both typed offers in AssistantScreen.",
+  "handoff": "RAM proof captures operation and exact full selected route/request. Same ID or same request alone cannot preserve a replaced calculation. A failed newer handoff withdraws the older pending offer and surfaces the existing departure issue. Main/VM were not edited by this agent.",
+  "measured_source": "UI reader uses exact relevant runtime view including refused fixes/phase/report, current reset ticket and visible-resume revision. Historical B is not reread on unrelated live A fixes. Cancellation is propagated, late publications cannot replace the source, and reads never start/stop/resume or credit an outing.",
+  "navigation": "Only opaque consulted ID/last external ID are saveable, no coordinates/trace. Default callback component rotation is tested separately from Main, which already owns its ID.",
+  "validation": "8 new app/controller/SDK regression methods written, NOT executed locally. No Gradle/CI/Android/SDK/device/GPU run. Routing and Location samples are synthetic. Main transition source was inspected and patch provided/applied by Root; tests do not claim full Main execution.",
+  "dependencies": "Root Main patch already present; do not reapply blindly. Agent1 AssistantScreen two 3-argument offer hooks are present and captured in /tmp/v11-ia-planned-realization-ready-20261113. Frozen Service/RecordingRuntime/Renderer/core-gps/Perf46/Ambiguity52 untouched."
+}

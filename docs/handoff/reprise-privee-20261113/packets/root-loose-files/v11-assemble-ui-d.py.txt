@@ -1,0 +1,44 @@
+from pathlib import Path
+import hashlib,json,subprocess
+root=Path('/workspace/programme-sport');dest=Path('/tmp/v11-ui-integration-20261113-d');dest.mkdir(exist_ok=True)
+packets=json.loads(Path('/tmp/v11-ui-integration-20261113-c/packets.json').read_text())+'''v11-composite-temporal-realization-tested-20261113
+v11-program-preparation-coverage-tested-20261113
+v11-ia-screen-context-ready-20261113
+v11-ia-program-actions-ready-20261113
+v11-canonical-goal-order-ready-20261113
+v11-program-lifecycle-return-ready-20261113
+v11-live-review-ready-20261113
+v11-band-declaration-ready-20261113
+v11-empty-completion-ready-20261113
+v11-recap-reading-ready-20261113
+v11-health-archive-owner-ready-20261113
+v11-tcx-boundary-ready-20261113
+v11-undo-source-ready-20261113
+v11-cloud-forced-ready-20261113
+v11-outdoor-temporal-ready-20261113
+v11-outdoor-commentary-ready-20261113
+v11-outdoor-camera-priority-ready-20261113
+v11-progression-reading-ready-20261113
+v11-goal-source-ready-20261113
+v11-native-map-credits-ready-20261113
+v11-health-permission-ready-20261113
+v11-guidance-counter-ready-20261113'''.splitlines()
+selected={};history={}
+def put(rel,data,origin):
+ assert not rel.startswith('/') and '..' not in Path(rel).parts
+ p=dest/rel;p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes(data)
+ entry={'sha256':hashlib.sha256(data).hexdigest(),'origin':origin}
+ history.setdefault(rel,[]).append(entry);selected[rel]=entry
+allowed=('domain-model/src/','app-ui/src/','connectors/src/','data-local/src/','experience-2027/src/','engine-core/src/','outdoor-follow/src/')
+for name in packets:
+ packet=Path('/tmp')/name
+ assert packet.is_dir(),name
+ for p in sorted(packet.rglob('*.kt')):
+  rel=p.relative_to(packet).as_posix()
+  if rel.startswith(allowed):put(rel,p.read_bytes(),name)
+roots=['app-ui/src/main/kotlin/com/programmesport/adaptive/'+n+'.kt' for n in ['MainActivity','AppModel','AmbitionAtelierController','AmbitionAtelier2027']]
+roots+=['data-local/src/main/kotlin/com/programmesport/'+n+'.kt' for n in ['LocalStore','ActionDraft']]
+roots+=['data-local/src/main/kotlin/com/programmesport/healtharchive/HealthDataStore.kt','experience-2027/src/main/kotlin/com/programmesport/experience/actions/ActionPresentation.kt']
+for rel in roots:put(rel,(root/rel).read_bytes(),'root-explicit-integration')
+for n,v in [('packets.json',packets),('source-selection.json',selected),('source-history.json',history)]: (dest/n).write_text(json.dumps(v,indent=2))
+print(json.dumps({'packets':len(packets),'selected':len(selected),'root':str(dest)}))

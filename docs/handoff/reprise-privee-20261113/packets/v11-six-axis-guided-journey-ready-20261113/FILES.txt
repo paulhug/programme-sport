@@ -1,0 +1,1 @@
+app-ui/src/test/kotlin/com/programmesport/adaptive/SixAxisGuidedSessionMainJourneyTest.kt

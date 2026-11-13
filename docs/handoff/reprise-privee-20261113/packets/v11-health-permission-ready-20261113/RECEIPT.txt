@@ -1,0 +1,51 @@
+Health permission return READY — 2026-11-13
+6 exact Kotlin files + 3 narrow UI delta patches. 13 SDK tests WRITTEN, NOT
+compiled/executed. No JVM/SDK/Gradle/Git/CI by agent. No real permission grant,
+provider access, personal value, key or network call. No central source modified.
+
+Causes: HC reused one ActivityResult launcher and read mutable requestedImport;
+LaunchedEffect then started that selection solely on permissionReturned && !busy,
+without rendered-choice, source or current lifecycle validation. An older return
+could continue a different/retired selection. Denial still created a read attempt.
+Samsung diagnostic permission handler recalculated plan AFTER await; both Samsung
+handlers could publish an authorization message for a selection/source no longer shown.
+
+Fix: RAM request owner, exact source reference + canonical archivePresentationEpoch,
+selection including history option and one-use ticket. Separate Compose key(ticket)
+registry registration means a result closure captures the exact launched ticket.
+Launch occurs after registration in LaunchedEffect. No replacement of an in-flight
+request; old callbacks cannot consume new ones. Selection setters retire even A→B→A;
+new explicit manual starts retire pending continuation. Rotation/disposal closes
+owner and drops read intention (system permissions can still be inspected).
+
+Permission dialog itself can pause/stop its host: do NOT blindly retire ON_PAUSE.
+Return claims wait until RESUMED, then re-inspect REAL current grants and recheck
+source/selection/DEVICE zone/lifecycle after await. An empty record grant set starts
+no import. Partial grants still use existing durable reader and exact statuses;
+no partial run is renamed complete. History-only return refreshes, never imports.
+Already-granted preflight also revalidates exact source/selection after SDK await.
+Closed permission notices have separate UI slot so ordinary refresh cannot hide
+refusal/stale/unavailable text; no throwable message or permission payload displayed.
+Samsung guards preserve explicit next Read button, never auto-read or infer consent.
+
+Uses existing canonical archivePresentationEpoch getter applied by Root with Backfill10.
+No DataStore/Repo/VM/controllers/backfill/daily/raw-reader/format/quota/permission/
+manifest/crypto/pinned UI changes. Legacy HealthConnectScreen and AutoSettings return
+only refresh access and were left unchanged. Existing permission/reader tests intact.
+
+SDK tests:
+- HealthPermissionRequestOwnerTest:8, current ticket once/resumed; changed period/family;
+  retire ABA; duplicate old callback/new ticket; recreated host; DBepoch/source identity;
+  refresh-only history; after-await revalidation.
+- HealthPermissionRequestJourneyTest (samsungTest):5, REAL Entry+ActivityResultRegistry+
+  synthetic DB/client. Change period7days while dialog open then old/duplicate result
+  across next request; actual purge during dialog; StateRestorationTester recreation;
+  denial0runs; unavailable system dialog private fake error text hidden + explicit retry.
+  Permission service/registry fake only; no SDK records ever authorized in fixtures.
+All13 written only. No Android PASS/device/rotation hardware claim.
+
+Lexical imports OK1628files/1342symbols; final6files delimiter-balanced only.
+Final Samsung adjustment splits suspended-screen vs changed-selection messages and
+uses existing imports. This is not Kotlin type checking.
+Suggested future SDK grouping: both new suites + acquired
+HealthConnectPermissionReturnJourneyTest + consent/Health entry suites.

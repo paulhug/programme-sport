@@ -1,0 +1,40 @@
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt
+@@ -702,6 +702,10 @@
+             readWithModel = { text -> readAmbitionWithPhoneModel(text) })
+     }
+     internal val ambitionAtelier by ambitionAtelierOwner
++    /** Do not instantiate or read a private draft merely because the locked shell is composed. */
++    internal fun setAmbitionPresentationActive(active: Boolean) {
++        if (ambitionAtelierOwner.isInitialized()) ambitionAtelierOwner.value.setInteractive(active)
++    }
+ 
+     /** Gemma s'il est installé, sinon Gemini Nano ; jamais l'IA en ligne pour cette lecture d'arrière-plan. */
+     private suspend fun readAmbitionWithPhoneModel(text: String): String? {
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt
+@@ -204,6 +204,7 @@
+             cameraModel.outdoorCamera.prepare("route-planner")
+         setContent {
+             val lockState by appLock.controller.state.collectAsState()
++            SideEffect { vm.setAmbitionPresentationActive(!lockState.locked) }
+             val lockControls =
+                 LockControls(lockState, authenticator::request, authenticator::cancel)
+             val recipeCapture by RecipeCapture.allowed.collectAsState()
+@@ -755,6 +756,7 @@
+     val ambitionScene by ambitionController.presentation.collectAsStateWithLifecycle()
+     val ambitionAction by ambitionController.action.collectAsStateWithLifecycle()
+     val ambitionCreationBusy by ambitionController.busy.collectAsStateWithLifecycle()
++    val ambitionLocalReadState by ambitionController.modelState.collectAsStateWithLifecycle()
+     val adoptedAmbitionId by ambitionController.adoptedGoalId.collectAsStateWithLifecycle()
+     LaunchedEffect(adoptedAmbitionId) {
+         if (adoptedAmbitionId != null) {
+@@ -1222,6 +1224,8 @@
+                 { if (!writingAtelier) ambitionController.showStep(it) },
+                 onClose = closeAmbitionAtelier,
+                 modelReading = ambitionModelReading,
++                localReadState = ambitionLocalReadState,
++                onRetryLocalRead = ambitionController::retryModelRead,
+                 onSession = { candidate ->
+                     if (!writingAtelier) {
+                         ambitionController.dismissReview(); ambitionOpen = false; showPlan(candidate.plan)

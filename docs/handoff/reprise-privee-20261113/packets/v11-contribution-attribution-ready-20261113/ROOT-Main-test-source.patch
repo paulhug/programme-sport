@@ -1,0 +1,13 @@
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt
+@@ -2426,7 +2426,9 @@
+                         val saved = current.activities.singleOrNull { it.id == owner.id }
+                         if (owner.kind == "activity" && exact != null && saved != null) {
+                             trainingRecapId = null; activity = saved; modal = "activity-details"
+-                        } else vm.message.value = "Cette source est historique, corrigée ou supprimée ; aucune autre révision n’est ouverte à sa place."
++                        } else if (owner.kind == "test" && exact != null && current.tests.singleOrNull { it.id == owner.id } != null) {
++                            askOpen(com.programmesport.experience.copilot.SelfNode.Test(owner.id))
++                        } else vm.message.value = "Cette source a changé, a été retirée ou n’a pas de fiche ouvrable ici ; aucune autre révision n’est ouverte à sa place."
+                     }
+                     ProactiveSessionCoach(vm, state, session,
+                     started = { trainingRecapId = null; dispatchSessionSwitch(com.programmesport.experience.training.OnDemandAction2027.RESUME_SESSION) }) })

@@ -1,0 +1,135 @@
+2026-11-13T05:29:08.8155697Z HealthConnectDailyAggregationJourneyTest > validDailyTotalsDoNotTurnAFailingRawFamilyIntoASuccess FAILED
+2026-11-13T05:29:08.8176526Z     java.util.NoSuchElementException: List is empty.
+2026-11-13T05:29:08.8200662Z         at kotlin.collections.CollectionsKt___CollectionsKt.single(_Collections.kt:619)
+2026-11-13T05:29:08.8219682Z         at com.programmesport.adaptive.HealthConnectDailyAggregationJourneyTest$validDailyTotalsDoNotTurnAFailingRawFamilyIntoASuccess$1.invokeSuspend(HealthConnectDailyAggregationJourneyTest.kt:230)
+2026-11-13T05:29:08.8244263Z         at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+2026-11-13T05:29:08.8245758Z         at kotlinx.coroutines.internal.ScopeCoroutine.afterResume(Scopes.kt:35)
+2026-11-13T05:29:08.8265716Z         at kotlinx.coroutines.AbstractCoroutine.resumeWith(AbstractCoroutine.kt:101)
+2026-11-13T05:29:08.8285361Z         at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:47)
+2026-11-13T05:29:08.8306225Z         at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)
+2026-11-13T05:29:08.8329037Z         at kotlinx.coroutines.EventLoopImplBase.processNextEvent(EventLoop.common.kt:256)
+2026-11-13T05:29:08.8348497Z         at kotlinx.coroutines.BlockingCoroutine.joinBlocking(Builders.kt:54)
+2026-11-13T05:29:08.8364227Z         at kotlinx.coroutines.BuildersKt__BuildersKt.runBlockingImpl(Builders.kt:30)
+2026-11-13T05:29:08.8371720Z         at kotlinx.coroutines.BuildersKt.runBlockingImpl(Unknown Source)
+2026-11-13T05:29:08.8385383Z         at kotlinx.coroutines.BuildersKt__Builders_concurrentKt.runBlockingK(Builders.concurrent.kt:172)
+2026-11-13T05:29:08.8428655Z         at kotlinx.coroutines.BuildersKt.runBlockingK(Unknown Source)
+2026-11-13T05:29:08.8454601Z         at kotlinx.coroutines.BuildersKt__Builders_concurrentKt.runBlockingK$default(Builders.concurrent.kt:157)
+2026-11-13T05:29:08.8469432Z         at kotlinx.coroutines.BuildersKt.runBlockingK$default(Unknown Source)
+2026-11-13T05:29:08.8489941Z         at com.programmesport.adaptive.HealthConnectDailyAggregationJourneyTest.validDailyTotalsDoNotTurnAFailingRawFamilyIntoASuccess(HealthConnectDailyAggregationJourneyTest.kt:225)
+2026-11-13T05:29:08.8515080Z CI_TEST_EVENT {"kind":"start","test":"com.programmesport.adaptive.HealthConnectDailyAggregationJourneyTest#historicalDailyWindowsStayBoundedAndAnInterruptedReadResumesAfterTheFourNewestDays","task":":app-ui:testDebugUnitTest","time":1794547748713}
+2026-11-13T05:29:08.8523684Z 
+2026-11-13T05:29:08.8544883Z HealthConnectDailyAggregationJourneyTest > historicalDailyWindowsStayBoundedAndAnInterruptedReadResumesAfterTheFourNewestDays STARTED
+2026-11-13T05:29:09.1156364Z CI_TEST_EVENT {"kind":"end","test":"com.programmesport.adaptive.HealthConnectDailyAggregationJourneyTest#historicalDailyWindowsStayBoundedAndAnInterruptedReadResumesAfterTheFourNewestDays","result":"FAILURE","exceptions":["java.lang.AssertionError"],"task":":app-ui:testDebugUnitTest","time":1794547749035}
+2026-11-13T05:29:09.1165976Z 
+2026-11-13T05:29:09.1174921Z HealthConnectDailyAggregationJourneyTest > historicalDailyWindowsStayBoundedAndAnInterruptedReadResumesAfterTheFourNewestDays FAILED
+2026-11-13T05:29:09.1204431Z     java.lang.AssertionError: The synthetic process interruption must propagate
+2026-11-13T05:29:09.1214193Z         at org.junit.Assert.fail(Assert.java:89)
+2026-11-13T05:29:09.1235460Z         at com.programmesport.adaptive.HealthConnectDailyAggregationJourneyTest$historicalDailyWindowsStayBoundedAndAnInterruptedReadResumesAfterTheFourNewestDays$1.invokeSuspend(HealthConnectDailyAggregationJourneyTest.kt:147)
+2026-11-13T05:29:09.1174921Z HealthConnectDailyAggregationJourneyTest > historicalDailyWindowsStayBoundedAndAnInterruptedReadResumesAfterTheFourNewestDays FAILED
+2026-11-13T05:29:09.1204431Z     java.lang.AssertionError: The synthetic process interruption must propagate
+2026-11-13T05:29:09.1214193Z         at org.junit.Assert.fail(Assert.java:89)
+2026-11-13T05:29:09.1235460Z         at com.programmesport.adaptive.HealthConnectDailyAggregationJourneyTest$historicalDailyWindowsStayBoundedAndAnInterruptedReadResumesAfterTheFourNewestDays$1.invokeSuspend(HealthConnectDailyAggregationJourneyTest.kt:147)
+2026-11-13T05:29:09.1254328Z         at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+2026-11-13T05:29:09.1274435Z         at kotlinx.coroutines.internal.ScopeCoroutine.afterResume(Scopes.kt:35)
+2026-11-13T05:29:09.1284139Z         at kotlinx.coroutines.AbstractCoroutine.resumeWith(AbstractCoroutine.kt:101)
+2026-11-13T05:29:09.1304294Z         at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:47)
+2026-11-13T05:29:09.1344107Z         at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)
+2026-11-13T05:29:09.1354194Z         at kotlinx.coroutines.EventLoopImplBase.processNextEvent(EventLoop.common.kt:256)
+2026-11-13T05:29:09.1374878Z         at kotlinx.coroutines.BlockingCoroutine.joinBlocking(Builders.kt:54)
+2026-11-13T05:29:09.1376714Z         at kotlinx.coroutines.BuildersKt__BuildersKt.runBlockingImpl(Builders.kt:30)
+2026-11-13T05:29:09.1434148Z         at kotlinx.coroutines.BuildersKt.runBlockingImpl(Unknown Source)
+2026-11-13T05:29:09.1474771Z         at kotlinx.coroutines.BuildersKt__Builders_concurrentKt.runBlockingK(Builders.concurrent.kt:172)
+2026-11-13T05:29:09.1514075Z         at kotlinx.coroutines.BuildersKt.runBlockingK(Unknown Source)
+2026-11-13T05:29:09.1534342Z         at kotlinx.coroutines.BuildersKt__Builders_concurrentKt.runBlockingK$default(Builders.concurrent.kt:157)
+2026-11-13T05:29:09.1574154Z         at kotlinx.coroutines.BuildersKt.runBlockingK$default(Unknown Source)
+2026-11-13T05:29:09.1625557Z         at com.programmesport.adaptive.HealthConnectDailyAggregationJourneyTest.historicalDailyWindowsStayBoundedAndAnInterruptedReadResumesAfterTheFourNewestDays(HealthConnectDailyAggregationJourneyTest.kt:143)
+2026-11-13T05:29:09.1635249Z CI_TEST_EVENT {"kind":"start","test":"com.programmesport.adaptive.HealthConnectDailyAggregationJourneyTest#explicitRetryKeepsEveryAlreadyPublishedDayOfAPartiallyFailedFamily","task":":app-ui:testDebugUnitTest","time":1794547749040}
+2026-11-13T05:29:09.1677452Z 
+2026-11-13T05:29:09.1702086Z HealthConnectDailyAggregationJourneyTest > explicitRetryKeepsEveryAlreadyPublishedDayOfAPartiallyFailedFamily STARTED
+2026-11-13T05:29:09.2159404Z CI_TEST_EVENT {"kind":"end","test":"com.programmesport.adaptive.HealthConnectDailyAggregationJourneyTest#explicitRetryKeepsEveryAlreadyPublishedDayOfAPartiallyFailedFamily","result":"FAILURE","exceptions":["java.util.NoSuchElementException"],"task":":app-ui:testDebugUnitTest","time":1794547749146}
+2026-11-13T05:29:09.2203675Z 
+2026-11-13T05:29:09.2207081Z HealthConnectDailyAggregationJourneyTest > explicitRetryKeepsEveryAlreadyPublishedDayOfAPartiallyFailedFamily FAILED
+2026-11-13T05:29:09.2256738Z     java.util.NoSuchElementException: List is empty.
+2026-11-13T05:29:09.2304321Z         at kotlin.collections.CollectionsKt___CollectionsKt.single(_Collections.kt:619)
+2026-11-13T05:29:09.2335311Z         at com.programmesport.adaptive.HealthConnectDailyAggregationJourneyTest$explicitRetryKeepsEveryAlreadyPublishedDayOfAPartiallyFailedFamily$1.invokeSuspend(HealthConnectDailyAggregationJourneyTest.kt:198)
+2026-11-13T05:29:09.2207081Z HealthConnectDailyAggregationJourneyTest > explicitRetryKeepsEveryAlreadyPublishedDayOfAPartiallyFailedFamily FAILED
+2026-11-13T05:29:09.2256738Z     java.util.NoSuchElementException: List is empty.
+2026-11-13T05:29:09.2304321Z         at kotlin.collections.CollectionsKt___CollectionsKt.single(_Collections.kt:619)
+2026-11-13T05:29:09.2335311Z         at com.programmesport.adaptive.HealthConnectDailyAggregationJourneyTest$explicitRetryKeepsEveryAlreadyPublishedDayOfAPartiallyFailedFamily$1.invokeSuspend(HealthConnectDailyAggregationJourneyTest.kt:198)
+2026-11-13T05:29:09.2364298Z         at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+2026-11-13T05:29:09.2424312Z         at kotlinx.coroutines.internal.ScopeCoroutine.afterResume(Scopes.kt:35)
+2026-11-13T05:29:09.2442774Z         at kotlinx.coroutines.AbstractCoroutine.resumeWith(AbstractCoroutine.kt:101)
+2026-11-13T05:29:09.2494548Z         at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:47)
+2026-11-13T05:29:09.2554115Z         at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)
+2026-11-13T05:29:09.2555156Z         at kotlinx.coroutines.EventLoopImplBase.processNextEvent(EventLoop.common.kt:256)
+2026-11-13T05:29:09.2614361Z         at kotlinx.coroutines.BlockingCoroutine.joinBlocking(Builders.kt:54)
+2026-11-13T05:29:09.2674348Z         at kotlinx.coroutines.BuildersKt__BuildersKt.runBlockingImpl(Builders.kt:30)
+2026-11-13T05:29:09.2714294Z         at kotlinx.coroutines.BuildersKt.runBlockingImpl(Unknown Source)
+2026-11-13T05:29:09.2734340Z         at kotlinx.coroutines.BuildersKt__Builders_concurrentKt.runBlockingK(Builders.concurrent.kt:172)
+2026-11-13T05:29:09.2735396Z         at kotlinx.coroutines.BuildersKt.runBlockingK(Unknown Source)
+2026-11-13T05:29:09.2736518Z         at kotlinx.coroutines.BuildersKt__Builders_concurrentKt.runBlockingK$default(Builders.concurrent.kt:157)
+2026-11-13T05:29:09.2737604Z         at kotlinx.coroutines.BuildersKt.runBlockingK$default(Unknown Source)
+2026-11-13T05:29:09.2739682Z         at com.programmesport.adaptive.HealthConnectDailyAggregationJourneyTest.explicitRetryKeepsEveryAlreadyPublishedDayOfAPartiallyFailedFamily(HealthConnectDailyAggregationJourneyTest.kt:190)
+2026-11-13T05:29:09.2743454Z CI_TEST_EVENT {"kind":"start","test":"com.programmesport.adaptive.HealthConnectDailyAggregationJourneyTest#cancellationOrPermissionRevocationDuringAnAggregateResponseCannotPublishIt","task":":app-ui:testDebugUnitTest","time":1794547749152}
+2026-11-13T05:29:09.2745204Z 
+2026-11-13T05:29:09.2746058Z HealthConnectDailyAggregationJourneyTest > cancellationOrPermissionRevocationDuringAnAggregateResponseCannotPublishIt STARTED
+2026-11-13T05:29:09.3166717Z CI_TEST_EVENT {"kind":"end","test":"com.programmesport.adaptive.HealthConnectDailyAggregationJourneyTest#cancellationOrPermissionRevocationDuringAnAggregateResponseCannotPublishIt","result":"SUCCESS","exceptions":[],"task":":app-ui:testDebugUnitTest","time":1794547749234}
+2026-11-13T05:29:09.3194107Z 
+2026-11-13T05:29:09.3226092Z HealthConnectDailyAggregationJourneyTest > cancellationOrPermissionRevocationDuringAnAggregateResponseCannotPublishIt PASSED
+2026-11-13T05:29:09.3245691Z CI_TEST_EVENT {"kind":"start","test":"com.programmesport.adaptive.HealthConnectDailyAggregationJourneyTest#fourDailyTotalsUseTheLocalPeriodSdkAcrossDstAndReplaceTheStillOpenDay","task":":app-ui:testDebugUnitTest","time":1794547749242}
+2026-11-13T05:29:09.3273898Z 
+2026-11-13T05:29:09.3335436Z HealthConnectDailyAggregationJourneyTest > fourDailyTotalsUseTheLocalPeriodSdkAcrossDstAndReplaceTheStillOpenDay STARTED
+2026-11-13T05:29:09.5274656Z HealthConnectDailyAggregationJourneyTest > fourDailyTotalsUseTheLocalPeriodSdkAcrossDstAndReplaceTheStillOpenDay FAILED
+2026-11-13T05:29:09.5293999Z     java.lang.AssertionError: expected:<12> but was:<0>
+2026-11-13T05:29:09.5308900Z         at org.junit.Assert.fail(Assert.java:89)
+2026-11-13T05:29:09.5354063Z         at org.junit.Assert.failNotEquals(Assert.java:835)
+2026-11-13T05:29:09.5394045Z         at org.junit.Assert.assertEquals(Assert.java:120)
+2026-11-13T05:29:09.5444091Z         at org.junit.Assert.assertEquals(Assert.java:146)
+2026-11-13T05:29:09.5495161Z         at com.programmesport.adaptive.HealthConnectDailyAggregationJourneyTest$fourDailyTotalsUseTheLocalPeriodSdkAcrossDstAndReplaceTheStillOpenDay$1.invokeSuspend(HealthConnectDailyAggregationJourneyTest.kt:129)
+2026-11-13T05:29:09.5504254Z         at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+2026-11-13T05:29:09.5531603Z         at kotlinx.coroutines.internal.ScopeCoroutine.afterResume(Scopes.kt:35)
+2026-11-13T05:29:09.5532799Z         at kotlinx.coroutines.AbstractCoroutine.resumeWith(AbstractCoroutine.kt:101)
+2026-11-13T05:29:09.5534416Z         at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:47)
+2026-11-13T05:29:09.5535594Z         at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)
+2026-11-13T05:29:09.5536668Z         at kotlinx.coroutines.EventLoopImplBase.processNextEvent(EventLoop.common.kt:256)
+2026-11-13T05:29:09.5537770Z         at kotlinx.coroutines.BlockingCoroutine.joinBlocking(Builders.kt:54)
+2026-11-13T05:29:09.5538813Z         at kotlinx.coroutines.BuildersKt__BuildersKt.runBlockingImpl(Builders.kt:30)
+2026-11-13T05:29:09.5539815Z         at kotlinx.coroutines.BuildersKt.runBlockingImpl(Unknown Source)
+2026-11-13T05:29:09.5540954Z         at kotlinx.coroutines.BuildersKt__Builders_concurrentKt.runBlockingK(Builders.concurrent.kt:172)
+2026-11-13T05:29:09.5542072Z         at kotlinx.coroutines.BuildersKt.runBlockingK(Unknown Source)
+2026-11-13T05:29:09.5543256Z         at kotlinx.coroutines.BuildersKt__Builders_concurrentKt.runBlockingK$default(Builders.concurrent.kt:157)
+2026-11-13T05:29:09.5544737Z         at kotlinx.coroutines.BuildersKt.runBlockingK$default(Unknown Source)
+2026-11-13T05:29:09.5548263Z         at com.programmesport.adaptive.HealthConnectDailyAggregationJourneyTest.fourDailyTotalsUseTheLocalPeriodSdkAcrossDstAndReplaceTheStillOpenDay(HealthConnectDailyAggregationJourneyTest.kt:122)
+2026-11-13T05:29:09.5551832Z CI_TEST_EVENT {"kind":"start","test":"com.programmesport.adaptive.HealthConnectDailyAggregationJourneyTest#aggregateFailureIsClosedVisibleAndRetriedTwiceWithoutRereadingAnAdmittedRawFamily","task":":app-ui:testDebugUnitTest","time":1794547749419}
+2026-11-13T05:29:09.5554038Z 
+2026-11-13T05:29:09.5555080Z HealthConnectDailyAggregationJourneyTest > aggregateFailureIsClosedVisibleAndRetriedTwiceWithoutRereadingAnAdmittedRawFamily STARTED
+2026-11-13T05:29:09.5558294Z CI_TEST_EVENT {"kind":"end","test":"com.programmesport.adaptive.HealthConnectDailyAggregationJourneyTest#aggregateFailureIsClosedVisibleAndRetriedTwiceWithoutRereadingAnAdmittedRawFamily","result":"SUCCESS","exceptions":[],"task":":app-ui:testDebugUnitTest","time":1794547749488}
+2026-11-13T05:29:09.5560242Z 
+2026-11-13T05:29:09.5561182Z HealthConnectDailyAggregationJourneyTest > aggregateFailureIsClosedVisibleAndRetriedTwiceWithoutRereadingAnAdmittedRawFamily PASSED
+2026-11-13T05:29:09.7214764Z HealthConnectDailyAggregationJourneyTest > aDeniedOldHistoryWindowCannotPreventTheThirtiethRecentCivilDayFromBeingPersisted FAILED
+2026-11-13T05:29:09.7236290Z     java.lang.AssertionError: All recent days must commit before a denied historical request: StepsRecord expected:<[2026-03-01, 2026-03-02, 2026-03-03, 2026-03-04, 2026-03-05, 2026-03-06, 2026-03-07, 2026-03-08, 2026-03-09, 2026-03-10, 2026-03-11, 2026-03-12, 2026-03-13, 2026-03-14, 2026-03-15, 2026-03-16, 2026-03-17, 2026-03-18, 2026-03-19, 2026-03-20, 2026-03-21, 2026-03-22, 2026-03-23, 2026-03-24, 2026-03-25, 2026-03-26, 2026-03-27, 2026-03-28, 2026-03-29, 2026-03-30]> but was:<[]>
+2026-11-13T05:29:09.7262598Z         at org.junit.Assert.fail(Assert.java:89)
+2026-11-13T05:29:09.7280151Z         at org.junit.Assert.failNotEquals(Assert.java:835)
+2026-11-13T05:29:09.7304142Z         at org.junit.Assert.assertEquals(Assert.java:120)
+2026-11-13T05:29:09.7308554Z         at com.programmesport.adaptive.HealthConnectDailyAggregationJourneyTest$aDeniedOldHistoryWindowCannotPreventTheThirtiethRecentCivilDayFromBeingPersisted$1.invokeSuspend(HealthConnectDailyAggregationJourneyTest.kt:174)
+2026-11-13T05:29:09.7324430Z         at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+2026-11-13T05:29:09.7344281Z         at kotlinx.coroutines.internal.ScopeCoroutine.afterResume(Scopes.kt:35)
+2026-11-13T05:29:09.7364308Z         at kotlinx.coroutines.AbstractCoroutine.resumeWith(AbstractCoroutine.kt:101)
+2026-11-13T05:29:09.7366191Z         at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:47)
+2026-11-13T05:29:09.7404100Z         at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)
+2026-11-13T05:29:09.7405320Z         at kotlinx.coroutines.EventLoopImplBase.processNextEvent(EventLoop.common.kt:256)
+2026-11-13T05:29:09.7424184Z         at kotlinx.coroutines.BlockingCoroutine.joinBlocking(Builders.kt:54)
+2026-11-13T05:29:09.7444282Z         at kotlinx.coroutines.BuildersKt__BuildersKt.runBlockingImpl(Builders.kt:30)
+2026-11-13T05:29:09.7445479Z         at kotlinx.coroutines.BuildersKt.runBlockingImpl(Unknown Source)
+2026-11-13T05:29:09.7464897Z         at kotlinx.coroutines.BuildersKt__Builders_concurrentKt.runBlockingK(Builders.concurrent.kt:172)
+2026-11-13T05:29:09.7481882Z         at kotlinx.coroutines.BuildersKt.runBlockingK(Unknown Source)
+2026-11-13T05:29:09.7504423Z         at kotlinx.coroutines.BuildersKt__Builders_concurrentKt.runBlockingK$default(Builders.concurrent.kt:157)
+2026-11-13T05:29:09.7505772Z         at kotlinx.coroutines.BuildersKt.runBlockingK$default(Unknown Source)
+2026-11-13T05:29:09.7525556Z         at com.programmesport.adaptive.HealthConnectDailyAggregationJourneyTest.aDeniedOldHistoryWindowCannotPreventTheThirtiethRecentCivilDayFromBeingPersisted(HealthConnectDailyAggregationJourneyTest.kt:164)
+2026-11-13T05:29:09.7545676Z CI_TEST_EVENT {"kind":"start","test":"com.programmesport.adaptive.HealthConnectDailyFaultDiagnosticJourneyTest#threeDailyOnlyFaultsAreReadableOnTheFailedImportScreenWithoutProviderMessagesOrAnotherRead","task":":app-ui:testDebugUnitTest","time":1794547749684}
+2026-11-13T05:29:09.7563791Z 
+2026-11-13T05:29:09.7572540Z HealthConnectDailyFaultDiagnosticJourneyTest > threeDailyOnlyFaultsAreReadableOnTheFailedImportScreenWithoutProviderMessagesOrAnotherRead STARTED
+2026-11-13T05:29:10.1149644Z CI_TEST_EVENT {"kind":"end","test":"com.programmesport.adaptive.HealthConnectDailyFaultDiagnosticJourneyTest#threeDailyOnlyFaultsAreReadableOnTheFailedImportScreenWithoutProviderMessagesOrAnotherRead","result":"SUCCESS","exceptions":[],"task":":app-ui:testDebugUnitTest","time":1794547750100}
+2026-11-13T05:29:10.1158781Z 
+2026-11-13T05:29:10.1174920Z HealthConnectDailyFaultDiagnosticJourneyTest > threeDailyOnlyFaultsAreReadableOnTheFailedImportScreenWithoutProviderMessagesOrAnotherRead PASSED
+2026-11-13T05:29:10.2156550Z CI_TEST_EVENT {"kind":"start","test":"com.programmesport.adaptive.HealthConnectDailyTotalsPresentationTest#anExplicitZeroRemainsKnownButAnAbsentOrNullDayNeverBecomesZero","task":":app-ui:testDebugUnitTest","time":1794547750109}

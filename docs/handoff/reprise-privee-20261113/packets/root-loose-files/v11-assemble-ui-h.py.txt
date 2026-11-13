@@ -1,0 +1,44 @@
+from pathlib import Path
+import hashlib,json,os
+root=Path('/workspace/programme-sport');base=Path('/tmp/v11-ui-integration-20261113-g2/full');dest=Path('/tmp/v11-ui-integration-20261113-h');dest.mkdir(exist_ok=True)
+packets='''v11-composite-numeric-corrections-tested-20261113
+v11-ia-sheet-attribution-r2-ready-20261113
+v11-ia-sheet-attribution-unit-guard-ready-20261113
+v11-composite-motor-lifecycle-tested-20261113
+v11-ia-health-factual-ready-20261113
+v11-ia-action-outcome-ready-20261113
+v11-live-equipment-entry-ready-20261113
+v11-equipment-reference-ready-20261113
+v11-integrated-creation-parent-ready-20261113
+v11-private-surface-ready-20261113
+v11-six-axis-guided-journey-ready-20261113
+v11-session-evidence-precision-ready-20261113
+v11-on-demand-review-ownership-ready-20261113
+v11-coach-test-navigation-ready-20261113
+v11-health-year-quarter-ready-20261113
+v11-samsung-preview-owner-ready-20261113
+v11-outdoor-gpx-source-ready-20261113
+v11-ci-lint-local-ready-20261113'''.splitlines()
+selected={};history={}
+def put(rel,data,origin):
+ assert not rel.startswith('/') and '..' not in Path(rel).parts
+ p=dest/rel;p.parent.mkdir(parents=True,exist_ok=True);t=p.with_name(p.name+'.root-source');t.write_bytes(data);os.replace(t,p)
+ entry={'sha256':hashlib.sha256(data).hexdigest(),'origin':origin};selected[rel]=entry;history.setdefault(rel,[]).append(entry)
+allowed=('domain-model/src/','app-ui/src/','connectors/src/','data-local/src/','experience-2027/src/','engine-core/src/','outdoor-follow/src/','map-v2/src/')
+for name in packets:
+ packet=Path('/tmp')/name;assert packet.is_dir(),name
+ for p in sorted(packet.rglob('*')):
+  if not p.is_file():continue
+  rel=p.relative_to(packet).as_posix()
+  if (rel.startswith(allowed) and p.suffix=='.kt') or rel in {'tools/ci_lint_errors.py','tools/test_ci_lint_errors.py'}:put(rel,p.read_bytes(),name)
+for n in ['MainActivity','Today2027']:
+ rel='app-ui/src/main/kotlin/com/programmesport/adaptive/'+n+'.kt';put(rel,(root/rel).read_bytes(),'root-private-surface-week-coach-and-session-receipt')
+full=dest/'full';full.mkdir(exist_ok=True)
+for p in base.rglob('*'):
+ rel=p.relative_to(base);target=full/rel
+ if p.is_dir():target.mkdir(exist_ok=True)
+ elif not target.exists():os.link(p,target)
+for rel in selected:
+ p=full/rel;p.parent.mkdir(parents=True,exist_ok=True);t=p.with_name(p.name+'.root-overlay');t.write_bytes((dest/rel).read_bytes());os.replace(t,p)
+for name,val in [('packets.json',packets),('source-selection.json',selected),('source-history.json',history)]: (dest/name).write_text(json.dumps(val,indent=2))
+print({'packets':len(packets),'selected':len(selected),'root':str(dest),'status':'uncommitted source assembly, not validated'})

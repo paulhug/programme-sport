@@ -1,0 +1,38 @@
+--- a/data-local/src/main/kotlin/com/programmesport/AssistantCommitLease.kt
++++ b/data-local/src/main/kotlin/com/programmesport/AssistantCommitLease.kt
+@@ -14,20 +14,28 @@
+ internal class AssistantCommitBoundary {
+     val mutex = Mutex()
+     val undoSource = JournalUndoSource()
++    val exportSource = JournalExportSource()
+     private val policy = com.programmesport.experience.assistant.AssistantCommitGate()
+     fun open(conversation: String) = AssistantCommitLease(this, policy.open(conversation))
+     fun accepts(lease: AssistantCommitLease) = lease.boundary === this && policy.allows(lease.ticket)
+     fun close(lease: AssistantCommitLease) { if (lease.boundary === this) policy.close(lease.ticket) }
+ 
+     suspend fun <T> invalidating(conversation: String? = null, block: suspend () -> T): T = mutex.withLock {
+-        val result = block()
+-        // A rejected transaction does not revoke still-valid sends.
+-        if (conversation == null) {
+-            policy.eraseAll()
+-            undoSource.invalidate()
+-        } else policy.erase(conversation)
+-        result
++        exportSource.beginChange()
++        try {
++            val result = block()
++            // A rejected transaction does not revoke still-valid Assistant/Undo sends.
++            if (conversation == null) {
++                policy.eraseAll()
++                undoSource.invalidate()
++            } else policy.erase(conversation)
++            result
++        } finally {
++            // Export consent is tied to an exact source even if erasure later rolls back.
++            exportSource.endChange()
++        }
+     }
++
+     companion object {
+         private val boundaries = WeakHashMap<LocalDatabase, AssistantCommitBoundary>()
+         @Synchronized fun forDatabase(db: LocalDatabase): AssistantCommitBoundary {

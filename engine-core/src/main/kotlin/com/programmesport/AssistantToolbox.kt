@@ -31,6 +31,10 @@ class AssistantToolbox(
     private val world by lazy {AssistantModelPrivacy.modelWorld(context.world)}
     private val collectedActions = mutableListOf<AssistantAction>()
     private val transcript = mutableListOf<String>()
+    private val canonicalNarration = mutableListOf<String>()
+    private var healthReadPublished = false
+    /** Health findings stay verbatim, like AssistantHealthAnswer; other real tool results remain visible. */
+    val healthNarration: String? get() = canonicalNarration.takeIf {healthReadPublished}?.joinToString("\n\n")
     var navigation: AssistantNavigation? = null
         private set
 
@@ -47,19 +51,25 @@ class AssistantToolbox(
     suspend fun execute(name: String, argumentsJson: String, ensureCurrent: () -> Unit): String {
         ensureCurrent()
         val args = runCatching { Json.parseToJsonElement(argumentsJson.ifBlank { "{}" }).jsonObject }.getOrElse { JsonObject(emptyMap()) }
+        val healthRead = external.firstOrNull {it.spec.name == name}?.requiresHealthAccess(args) == true
         val computed = runCatching { run(name, args) }.getOrElse {
             if (it is kotlin.coroutines.cancellation.CancellationException || ScreenFailures.fatal(it)) throw it
             // Exceptions can contain credentials, personal values or private paths. They are
             // not model grounding and must never become a tool result sent to a provider.
             ToolOutput("L'outil $name n'a pas pu terminer. Aucun résultat n'est disponible.")
         }
-        val output = if (!world.settings.assistantHealthAccess && AssistantModelPrivacy.containsHealthFacts(computed.text))
+        val bounded = if(healthRead && computed.text.length + (if(computed.text.trimStart().startsWith("Santé —")) 0 else "Santé — ".length)>MAX_RESULT_CHARACTERS)
+            ToolOutput("Santé — cette lecture est trop volumineuse pour être transmise intégralement. Aucun extrait ni chiffre partiel n’est publié ; choisis une période plus courte ou une famille précise dans Santé.") else computed
+        val output = if (!world.settings.assistantHealthAccess && AssistantModelPrivacy.containsHealthFacts(bounded.text))
             ToolOutput("Ce résultat utilise des faits de santé privés. Il reste dans l'application ; aucun détail n'est transmis au modèle.")
-            else computed
+            else bounded
         ensureCurrent()
         collectedActions += output.actions
         output.navigation?.let { navigation = it }
-        val text = output.text.take(MAX_RESULT_CHARACTERS)
+        val body = output.text.take(MAX_RESULT_CHARACTERS)
+        val text = if(healthRead && !body.trimStart().startsWith("Santé —")) "Santé — $body" else body
+        canonicalNarration += text
+        if(healthRead) healthReadPublished = true
         transcript += "Outil $name — $text"
         return text
     }
@@ -67,12 +77,16 @@ class AssistantToolbox(
     private fun str(a: JsonObject, k: String) = (a[k] as? JsonPrimitive)?.contentOrNull?.trim()?.takeIf { it.isNotEmpty() }
 
     private suspend fun run(name: String, a: JsonObject): ToolOutput {
+        val positive = AssistantRequestModes.instructions(context.userText)
         if (!world.settings.assistantHealthAccess && external.firstOrNull { it.spec.name == name }?.requiresHealthAccess(a) == true)
             return ToolOutput("L'accès Santé du modèle est désactivé. Ce calcul privé reste disponible dans l'application.")
         if (!AssistantModelPrivacy.toolAllowed(name, context.world))
             return ToolOutput("Cette préparation utilise des contraintes de santé privées. Demande-la dans l'application : le calcul local les respecte sans les transmettre au modèle.")
+        if (name.startsWith("preparer_") && positive == null)
+            return ToolOutput("Cette demande est une question, une négation ou une condition non évaluée. Les lectures restent disponibles ; aucune modification n’est préparée.")
         fun capability(request: CapabilityRequest): ToolOutput {
-            val r = CapabilityCatalog.execute(request, context.copy(world=world))
+            val r = CapabilityCatalog.execute(request, context.copy(world=world,
+                userText = if (name.startsWith("preparer_")) positive ?: context.userText else context.userText))
             val body = if (r.succeeded) r.message + (r.provenance?.let { "\n(Source : ${it.engine})" } ?: "") else "Refusé : ${r.message}"
             return ToolOutput(body, r.actions, (r.value as? CapabilityValue.Destination)?.navigation)
         }

@@ -1,0 +1,130 @@
+--- a/data-local/src/main/kotlin/com/programmesport/SessionCommands.kt
++++ b/data-local/src/main/kotlin/com/programmesport/SessionCommands.kt
+@@ -29,4 +29,7 @@
+     suspend fun commitLiveBudget(review: LiveBudgetReview, expectedHeads: Set<String>, pack: Pack,
+         readClock: () -> BenchmarkClock, actionIds: List<String>): SessionCommit =
+         throw UnsupportedOperationException("Live budget unavailable")
++    suspend fun commitLiveBudget(review: LiveBudgetReview, expectedHeads: Set<String>, pack: Pack,
++        readClock: () -> BenchmarkClock, actionIds: List<String>): SessionCommit =
++        throw UnsupportedOperationException("Live budget unavailable")
+ }
+--- a/data-local/src/main/kotlin/com/programmesport/LocalStore.kt
++++ b/data-local/src/main/kotlin/com/programmesport/LocalStore.kt
+@@ -3058,6 +3058,35 @@
+         }
+     }
+ 
++    override suspend fun commitLiveBudget(review: LiveBudgetReview, expectedHeads: Set<String>, pack: Pack,
++        readClock: () -> BenchmarkClock, actionIds: List<String>): SessionCommit = mutex.withLock {
++        db.withTransaction {
++            val old = requireNotNull(dao.head("session:${review.source.id}"))
++            require(!old.deleted) { "SESSION_DELETED" }
++            val source = Codec.json.decodeFromString<Session>(old.payload)
++            require(actionIds.size == review.edits.size && actionIds.isNotEmpty() && actionIds.distinct().size == actionIds.size)
++            if (actionIds.all { it in source.actions }) return@withTransaction SessionCommit.REPLAY
++            if (source.finished != null) return@withTransaction SessionCommit.CLOSED
++            if (source != review.source || SessionRevision.of(source) != SessionRevision.of(review.source))
++                return@withTransaction SessionCommit.STALE
++            val heads = dao.currentIncludingDeleted().map { it.entry() }
++            if (heads.map { it.id }.toSet() != expectedHeads) return@withTransaction SessionCommit.STALE
++            val input = SportJournalSnapshot.fromCurrent(pack, heads, dao.batteryHistory().map { it.entry() }).input
++            val now = readClock()
++            require(SessionTime.validClock(now))
++            val final = LiveBudgetAdaptation.replay(pack, input, review, now, actionIds, current = source)
++            var intermediate = source
++            review.edits.forEachIndexed { index, edit ->
++                val action = Action(actionIds[index], source.id, ActionKind.EDIT_PLAN, now.wall, now.mono, now.boot, edit = edit)
++                SessionActionSafety.check(intermediate, action, input.pain, pack)
++                intermediate = SessionReducer.apply(intermediate, action)
++            }
++            append("session", final.id, Codec.json.encodeToString(final), final.started,
++                source = old.source, sourceId = old.sourceId)
++            SessionCommit.APPLIED
++        }
++    }
++
+     suspend fun act(action: Action, expectedRevisions: Set<String>? = null, expectedSessionRevision: String? = null,
+         safety: (Session, Action, List<Pain>) -> Unit = { _, _, _ -> }): SessionCommit = mutex.withLock {
+         db.withTransaction {
+--- a/data-local/src/main/kotlin/com/programmesport/ActiveSessionRuntime.kt
++++ b/data-local/src/main/kotlin/com/programmesport/ActiveSessionRuntime.kt
+@@ -166,6 +166,33 @@
+         catch (e: Exception) { RuntimeCommandStatus.WRITE_FAILED }
+     }.await()
+ 
++    /** The admitted confirmation outlives its screen; the store serializes one durable transaction. */
++    suspend fun budget(review: LiveBudgetReview, expectedHeads: Set<String>, pack: Pack,
++        owner: SessionOwner? = null): RuntimeCommandStatus = scope.async {
++        if (owner != null && !attached(owner)) return@async RuntimeCommandStatus.DETACHED
++        if (state.value.status == ActiveSessionStatus.INVALID_DATA) return@async RuntimeCommandStatus.INVALID
++        val ids = review.edits.map { UUID.randomUUID().toString() }
++        try {
++            val result = store.commitLiveBudget(review, expectedHeads, pack, clock::now, ids)
++            diagnostics.count("command_${result.name.lowercase()}")
++            if (result == SessionCommit.APPLIED) {
++                synchronized(this@ActiveSessionRuntime) {
++                    pendingCues.add(ids.last())
++                    if (pendingCues.size > 128) pendingCues.remove(pendingCues.first())
++                }
++                mutableCues.tryEmit(SessionCue(ids.last(), ActionKind.EDIT_PLAN))
++            }
++            val status = RuntimeCommandStatus.valueOf(result.name)
++            if (result == SessionCommit.APPLIED || result == SessionCommit.REPLAY) {
++                val now = clock.now()
++                awaitPublished(Action(ids.last(), review.source.id, ActionKind.EDIT_PLAN, now.wall, now.mono, now.boot))
++            }
++            status
++        } catch (c: CancellationException) { throw c }
++        catch (e: IllegalArgumentException) { RuntimeCommandStatus.INVALID }
++        catch (e: Exception) { RuntimeCommandStatus.WRITE_FAILED }
++    }.await()
++
+     private suspend fun awaitPublished(a: Action) {
+         fun settled(st: ActiveSessionState) = st.status != ActiveSessionStatus.ACTIVE ||
+             st.session?.id != a.session || st.session?.actions?.contains(a.id) == true
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/AndroidSessionRuntime.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/AndroidSessionRuntime.kt
+@@ -37,6 +37,9 @@
+     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+     val runtime = ActiveSessionRuntime(object : ActiveSessionStore {
+         override fun observeActiveSession() = app.repo.observeActiveSession()
++        override suspend fun commitLiveBudget(review: LiveBudgetReview, expectedHeads: Set<String>, pack: Pack,
++            readClock: () -> BenchmarkClock, actionIds: List<String>) =
++            app.repo.commitLiveBudget(review, expectedHeads, app.sessionPack, readClock, actionIds)
+         override suspend fun commitLiveBudget(review: LiveBudgetReview, expectedHeads: Set<String>, pack: Pack,
+             readClock: () -> BenchmarkClock, actionIds: List<String>) =
+             app.repo.commitLiveBudget(review, expectedHeads, app.sessionPack, readClock, actionIds)
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt
+@@ -1965,6 +1965,31 @@
+                     )
+             )
+         }
++
++    fun reviewLiveBudget(original: Session, shown: LiveBudgetProposal, minutes: Int, basis: LiveBudgetBasis,
++        requestedAt: BenchmarkClock, onError: (String) -> Unit, onReady: (LiveBudgetCommitReview) -> Unit) = run(onError) {
++        val snapshot = repo.sportSnapshot(pack)
++        require(snapshot.input.sessions.singleOrNull { it.finished == null } == original) {
++            "La séance a changé. Rouvre la réduction depuis sa version actuelle."
++        }
++        val reviewed = LiveBudgetAdaptation.review(pack, snapshot.input, original, shown, minutes, basis,
++            activeSession.runtime.clock.now(), requestedAt)
++        onReady(LiveBudgetCommitReview(reviewed, snapshot.entries.map { it.id }.toSet()))
++    }
++
++    fun applyLiveBudget(review: LiveBudgetCommitReview, onError: (String) -> Unit, onSaved: () -> Unit) = run(onError) {
++        val outcome = activeSession.runtime.budget(review.budget, review.revisions, pack, sessionOwner)
++        require(outcome == RuntimeCommandStatus.APPLIED || outcome == RuntimeCommandStatus.REPLAY) {
++            "La séance, le journal ou le budget a changé. Relis la proposition avant de confirmer."
++        }
++        // Runtime awaited its canonical observer. The UI state must also publish the complete plan.
++        val source = review.budget.source
++        val committed = activeSession.runtime.state.value.session
++        if (committed?.id == source.id) committed.actions.lastOrNull { it !in source.actions }?.let {
++            awaitRendered(source.id, it)
++        }
++        if (activeSession.runtime.attached(sessionOwner)) onSaved()
++    }
+ 
+     fun reviewLiveBudget(original: Session, shown: LiveBudgetProposal, minutes: Int, basis: LiveBudgetBasis,
+         requestedAt: BenchmarkClock, onError: (String) -> Unit, onReady: (LiveBudgetCommitReview) -> Unit) = run(onError) {

@@ -1,0 +1,18 @@
+E.........................
+======================================================================
+ERROR: test_agp_hint_is_counted_without_hiding_any_actual_error_or_accepting_unknown_severity (test_ci_lint_errors.LintErrorsTest.test_agp_hint_is_counted_without_hiding_any_actual_error_or_accepting_unknown_severity)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/v11-ci-lint-hint-root-ready-20261113/tools/test_ci_lint_errors.py", line 55, in test_agp_hint_is_counted_without_hiding_any_actual_error_or_accepting_unknown_severity
+    rows,counts=lint.xml_errors(xml,'lint.xml')
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/v11-ci-lint-hint-root-ready-20261113/tools/ci_lint_errors.py", line 91, in xml_errors
+    require(level in ('error','fatal','warning','information','informational','ignore'),'Unknown/missing XML severity')
+  File "/tmp/v11-ci-lint-hint-root-ready-20261113/tools/ci_lint_errors.py", line 29, in require
+    raise ValueError(message)
+ValueError: Unknown/missing XML severity
+
+----------------------------------------------------------------------
+Ran 26 tests in 0.294s
+
+FAILED (errors=1)

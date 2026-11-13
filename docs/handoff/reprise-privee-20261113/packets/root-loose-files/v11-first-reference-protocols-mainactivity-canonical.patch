@@ -1,0 +1,81 @@
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt
+@@ -778,6 +778,8 @@
+     }
+     val ambitionClarifications by ambitionController.clarifications.collectAsStateWithLifecycle()
+     val ambitionEditingGoalId by ambitionController.editingGoalId.collectAsStateWithLifecycle()
++    var focusedReferenceGoalId by rememberSaveable(navigationDataEpoch) { mutableStateOf<String?>(null) }
++    var focusedReferenceRequirementId by rememberSaveable(navigationDataEpoch) { mutableStateOf<String?>(null) }
+     val ambitionNotice by ambitionController.notice.collectAsStateWithLifecycle()
+     val closeAmbitionAtelier = {
+         navigationMemory.captureOpenEditors()
+@@ -785,6 +787,7 @@
+             declarationAction?.phase != com.programmesport.experience.actions.ActionPhase.WRITING) {
+             protectedAction.cancel(); declarationController.dismissReview()
+             ambitionController.closeEditor(); ambitionOpen = false
++            focusedReferenceGoalId = null; focusedReferenceRequirementId = null
+         }
+     }
+     val openAmbitionTest: (String) -> Unit = { protocolId ->
+@@ -1233,6 +1236,7 @@
+                 modelReading = ambitionModelReading,
+                 localReadState = ambitionLocalReadState,
+                 onRetryLocalRead = ambitionController::retryModelRead,
++                focusedRequirementId = focusedReferenceRequirementId.takeIf { focusedReferenceGoalId == ambitionEditingGoalId },
+                 onSession = { candidate ->
+                     if (!writingAtelier) {
+                         ambitionController.dismissReview(); ambitionOpen = false; showPlan(candidate.plan)
+@@ -1756,11 +1760,38 @@
+                         state.goalPrograms, now, civilClock.zone, vm.pack.exercises).sheet
+                     val readings = com.programmesport.programme.ProgramProgress.read(sheet,
+                         state.input(vm.pack), state.tests, now, state.observations, civilClock.zone)
+-                    ProgramProgressBinding.read(readings, civilClock.zone, ambitionId = page.goalId) to
+-                        com.programmesport.programme.ProgramReferences.fromReadings(readings)
++                    val references = com.programmesport.programme.ProgramReferences.fromReadings(readings)
++                    val firstReferences = FirstProgramReferenceBinding.readForGoal(vm.repo, vm.pack, page.goal,
++                        references, page.path.sessions)
++                    Triple(ProgramProgressBinding.read(readings, civilClock.zone, ambitionId = page.goalId), references, firstReferences)
+                 }
+                 AmbitionDetail2027(page, availableDays = state.settings.weeklyMinutes.orEmpty().filterValues { it > 0 }.keys,
+-                    firstReferences = programReading.value?.second?.let { FirstProgramReferenceBinding.read(it, page.path.sessions) },
++                    firstReferences = programReading.value?.third?.let { it.copy(sourceCurrent = it.matches(state)) },
++                    onChooseReferenceConditions = { requirementId ->
++                        val reading = programReading.value?.third
++                        if (navigationDataEpoch == vm.dataEpoch.value && reading?.matches(vm.state.value) == true &&
++                            reading.needs.any { need -> need.protocols.any { it.requirementId == requirementId } }) {
++                            focusedReferenceGoalId = page.goalId; focusedReferenceRequirementId = requirementId
++                            ambitionController.openGoal(page.goalId); ambitionOpen = true
++                        } else vm.message.value = "Les repères ont changé. Relis le programme avant de choisir ses conditions."
++                    },
++                    onOpenReferenceTest = { protocolId ->
++                        val reading = programReading.value?.third
++                        val option = reading?.needs?.flatMap { it.protocols }?.firstOrNull {
++                            it.canOpen && it.option.protocol.id == protocolId && vm.pack.tests.any { current -> current == it.option.protocol }
++                        }
++                        if (navigationDataEpoch == vm.dataEpoch.value && page.isCurrent && reading?.matches(vm.state.value) == true && option != null) {
++                            ambitionTestReturnGoalId = page.goalId; ambitionTestReturnAtelier = false
++                            ambitionGoalId = null; testRequest = protocolId; testsOpen = true
++                        } else vm.message.value = "Le protocole ou ses conditions ont changé. Relis ce repère avant d’ouvrir le test."
++                    },
++                    onRecordReferenceWeight = {
++                        val reading = programReading.value?.third
++                        if (navigationDataEpoch == vm.dataEpoch.value && reading?.matches(vm.state.value) == true &&
++                            reading.needs.any { it.reference?.kind == com.programmesport.programme.ProgramSheet.Kind.BODY_WEIGHT }) {
++                            observation = null; modal = "observation"
++                        } else vm.message.value = "Les repères ont changé. Relis le programme avant de saisir cette mesure."
++                    },
+                     progressReadings = programReading.value?.first.orEmpty(),
+                     progressSelectionMemory = navigationMemory.progressSelections,
+                     onOpenProgressSource = { source ->
+@@ -1794,7 +1825,10 @@
+                     referenceLines = programReading.value?.second.orEmpty().map(com.programmesport.programme.ProgramReferences::lineFr),
+                     onBack = { ambitionGoalId = null },
+                     onRefresh = { ambitionGoalId?.let(vm::readAmbitionPage) },
+-                    onClarifyConditions = { ambitionController.openGoal(page.goalId); ambitionOpen = true },
++                    onClarifyConditions = {
++                        focusedReferenceGoalId = null; focusedReferenceRequirementId = null
++                        ambitionController.openGoal(page.goalId); ambitionOpen = true
++                    },
+                     onPrepareDeadline = { expected, deadline -> vm.prepareAmbitionDeadline(expected, deadline) },
+                     onInspectSource = proofInspector::open,
+                     onReviewPath = { ambitionRevisionGoalId = page.goalId },

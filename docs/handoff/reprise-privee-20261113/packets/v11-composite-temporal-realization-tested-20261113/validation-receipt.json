@@ -1,0 +1,63 @@
+{
+  "result": "PASS",
+  "newTests": 5,
+  "red": {
+    "tests": 5,
+    "pass": 0,
+    "fail": 5,
+    "log": "red-junit.log",
+    "identicalRegressionSource": true
+  },
+  "targetedCases": {
+    "tests": 5,
+    "pass": 5,
+    "fail": 0,
+    "seconds": 2.731,
+    "log": "junit-cases.log"
+  },
+  "expanded": {
+    "tests": 248,
+    "pass": 248,
+    "fail": 0,
+    "classes": 24,
+    "seconds": 12.887,
+    "log": "junit.log"
+  },
+  "compiledMainModules": [
+    "engine-core (Engine/CoachRecovery deltas, frozen V11 material81 dependency over freshly compiled UI-b354 main)"
+  ],
+  "testModules": [
+    "engine-core (24 curated sources)"
+  ],
+  "underlay": "/tmp/v11-ui-pure-main-validation-20261113",
+  "underlayCompiledMainModules": [
+    "domain-model",
+    "content",
+    "engine-core"
+  ],
+  "domainModelTestsExecuted": false,
+  "contentTestsExecuted": false,
+  "SDKAppDataLocalCompiled": false,
+  "validationDirectory": "/tmp/v11-temporal-realization-validation-20261113/green",
+  "flags": [
+    "-jvm-target 17",
+    "-nowarn",
+    "serialization-plugin for tests"
+  ],
+  "ownedSources": {
+    "engine-core/src/main/kotlin/com/programmesport/Engine.kt": "9166f02ce2225734b429bc336fb13552aa4295ddeff58d7ca8d79e19c7ef253e",
+    "engine-core/src/main/kotlin/com/programmesport/CoachRecovery.kt": "9d8b0745a00479e3399f214952e2565f9657acfa0cb05833f93117d061d46031",
+    "engine-core/src/test/kotlin/com/programmesport/chemin/c5/CompositeTemporalRealizationJourneyTest.kt": "862dda6302047be5beb0229042394c1a9eb75759587b83171bfe1c7f8c14b5db"
+  },
+  "notes": [
+    "No acquired assertion modified.",
+    "Engine captures one observation instant: public contribution uses its clock once; replay passes its already captured now to the same private calculation.",
+    "Future-only series do not create current stimulus/fatigue, fallback duration, or an empty decay tick; mixed known work retains original prescribed denominator.",
+    "CoachRecovery.review/occurrences use explicit now; mixed future work cannot confirm a completed return; genuine dated returns still release existing return guards.",
+    "Compatibility three-argument relevance remains structural; additive four-argument overload supplies bounded observation.",
+    "Real composite adopted by AmbitionAdoption.goal and HeldPathCodec ADOPT; six goals, targets, timed pushups, RAWGoal and held history unchanged.",
+    "Current correction head replaces old result; tombstone never resurrects old baseline. Repeated Paris02:30CEST/CET resolves by exact instants, including cutoff.",
+    "No age window, threshold, quota, clock/calendar policy, journal payload, prescription formula or clinical conclusion added.",
+    "GoalProgress/ProgramProgress/C2/CanonicalProgramContext/SessionReducer/SessionTime untouched."
+  ]
+}

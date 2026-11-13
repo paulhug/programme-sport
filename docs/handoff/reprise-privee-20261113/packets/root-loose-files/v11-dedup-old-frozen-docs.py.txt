@@ -1,0 +1,37 @@
+from pathlib import Path
+import os,stat,hashlib,json
+roots=[Path('/tmp')/n for n in ['v11-ui-integration-20261113-b/full','v11-candidate-20261113-a/full','v11-candidate-20261113-a','v11-ci-test-recovery-20261113/full','v11-ci-recovery-20261113/full','v11-ci-android-compile-recovery-20261113/full','v11-ci-android-compile-recovery-20261113/admitted-source','v11-ci-preflight-recovery-20261113/full','v11-ci-preflight-recovery-20261113/admitted-source']]
+seen={};hashes={};matches=[];visited=set()
+for root in roots:
+ for folder in ['docs','archive']:
+  base=root/folder
+  if not base.is_dir():continue
+  for p in base.rglob('*'):
+   if not p.is_file() or p.is_symlink() or p.suffix.lower() in {'.psbackup','.db','.sqlite','.keystore','.jks','.p12'}:continue
+   sp=str(p)
+   if sp in visited:continue
+   visited.add(sp);st=p.stat();inode=(st.st_dev,st.st_ino)
+   if st.st_size<64:continue
+   if inode not in hashes:
+    h=hashlib.sha256()
+    with p.open('rb') as f:
+     for block in iter(lambda:f.read(65536),b''):h.update(block)
+    hashes[inode]=h.hexdigest()
+   key=(st.st_size,stat.S_IMODE(st.st_mode),hashes[inode]);old=seen.get(key)
+   if old is None:seen[key]=p;continue
+   so=old.stat()
+   if (so.st_dev,so.st_ino)==inode:continue
+   matches.append((old,p,st.st_size,inode))
+# Frozen export documents only; bytes/modes are verified again before atomic coalescing.
+replaced=0;distinct=set();total=0
+for old,p,size,inode in matches:
+ if not p.exists():continue
+ st=p.stat();so=old.stat()
+ if (st.st_dev,st.st_ino)==(so.st_dev,so.st_ino):continue
+ assert st.st_size==so.st_size and stat.S_IMODE(st.st_mode)==stat.S_IMODE(so.st_mode)
+ assert hashlib.sha256(p.read_bytes()).digest()==hashlib.sha256(old.read_bytes()).digest()
+ temp=p.with_name(p.name+'.root-identical-link');assert not temp.exists();os.link(old,temp);os.replace(temp,p)
+ replaced+=1
+ if inode not in distinct:distinct.add(inode);total+=size
+result={'paths_preserved':replaced,'duplicate_inode_bytes_coalesced':total,'roots':list(map(str,roots)),'contents_modes_preserved':True,'personal_backup_key_database_files_excluded':True}
+Path('/tmp/v11-dedup-old-frozen-docs-result.json').write_text(json.dumps(result,indent=2));print(result)

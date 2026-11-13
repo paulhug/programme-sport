@@ -1,0 +1,4 @@
+experience-2027/src/main/kotlin/com/programmesport/experience/training/OnDemandWords.kt
+experience-2027/src/main/kotlin/com/programmesport/experience/training/OnDemandTypedAdapter.kt
+experience-2027/src/main/kotlin/com/programmesport/experience/training/SessionSwitch.kt
+experience-2027/src/test/kotlin/com/programmesport/experience/training/OnDemandDurationReferenceJourneyTest.kt

@@ -1,0 +1,285 @@
+--- a/engine-core/src/main/kotlin/com/programmesport/ExplicitNumericCorrections.kt
++++ b/engine-core/src/main/kotlin/com/programmesport/ExplicitNumericCorrections.kt
+@@ -0,0 +1,97 @@
++package com.programmesport
++
++/** Explicit local retractions only. The caller's original phrase is never changed or persisted. */
++object ExplicitNumericCorrections {
++    internal data class Segment(val output: IntRange, val source: IntRange, val direct: Boolean)
++    class Reading internal constructor(val rejectedRanges: List<IntRange>, val effectiveText: String,
++        private val original: String, private val segments: List<Segment>) {
++        fun rejects(range: IntRange): Boolean = rejectedRanges.any { it.first<=range.last && range.first<=it.last }
++        /** Even an inherited unit in the effective reading cites the actual new source token. */
++        fun originalRaw(range: IntRange): String {
++            val part=segments.firstOrNull {range.first>=it.output.first && range.last<=it.output.last}
++            if(part!=null) return if(part.direct) original.substring(part.source.first+range.first-part.output.first,
++                part.source.first+range.last-part.output.first+1) else original.substring(part.source)
++            val touched=segments.filter {it.output.first<=range.last && range.first<=it.output.last}
++            val moved=touched.firstOrNull {!it.direct}
++            return moved?.let {original.substring(it.source)} ?: effectiveText.substring(range)
++        }
++        override fun toString()="ExplicitNumericCorrections.Reading(REDACTED)"
++    }
++    private const val WS="[\\s  ]"
++    private const val NUMBER="\\d+(?:[.,]\\d+)?(?::\\d{2}){0,2}(?:$WS*[-–]$WS*\\d+(?:[.,]\\d+)?)?"
++    private const val UNIT="/\\s*km|kg|kil(?:o|ogramme)s?|km|metres?|m|heures?|h|minutes?|min|mn|secondes?|secs?|s|repetitions?|répétitions?|reps?|tractions?|pompes?|dips?|burpees?|thrusters?|squats?|%"
++    private val token=Regex("($NUMBER)(?:$WS*($UNIT)(?![\\p{L}]))?",RegexOption.IGNORE_CASE)
++    private val negative=Regex("\\b(?:pas|non|ni)$WS+($NUMBER)",RegexOption.IGNORE_CASE)
++    private val correction=Regex("(?:,$WS*)?\\b(?:non$WS+plut[oô]t|plut[oô]t|pardon|rectification|je$WS+corrige)$WS*[:,]?$WS*(?=\\d)",RegexOption.IGNORE_CASE)
++    private val boundary=Regex("[;\\n]|\\.(?!\\d)|\\bet\\b",RegexOption.IGNORE_CASE)
++    private val negativeEnd=Regex("[);\\n]|,(?!\\d)|\\b(?:et|mais|plut[oô]t|actuellement|aujourd'hui|record|pointe|objectif|cible)\\b",RegexOption.IGNORE_CASE)
++    private data class Token(val range:IntRange,val number:IntRange,val unit:String?)
++    private data class Edit(val range:IntRange,val text:String,val source:IntRange)
++    private fun unitKind(value:String?):String? {
++        val raw=value?.lowercase() ?: return null
++        val u=if(raw=="s") raw else raw.removeSuffix("s")
++        return when {
++            u=="kg" || u.startsWith("kilo") -> "load"
++            u in setOf("m","metre","km") -> "distance"
++            u in setOf("h","heure","min","mn","minute","s","sec","seconde") -> "duration"
++            u.startsWith("/") -> "pace"
++            u in setOf("rep","repetition","répétition") -> "count"
++            else -> u
++        }
++    }
++    fun read(phrase:String):Reading {
++        val tokens=token.findAll(phrase).map {Token(it.range,it.groups[1]!!.range,it.groups[2]?.value)}.toList()
++        if(tokens.isEmpty()) return Reading(emptyList(),phrase,phrase,listOf(Segment(phrase.indices,phrase.indices,true)))
++        val depth=IntArray(phrase.length+1)
++        for(i in phrase.indices) depth[i+1]=(depth[i]+when(phrase[i]) {'(','['->1;')',']'->-1;else->0}).coerceAtLeast(0)
++        val rejected=linkedSetOf<Int>();val rectified=hashSetOf<Int>();val moved=hashSetOf<Int>()
++        val anchors=hashMapOf<Int,Int>();val replacement=linkedMapOf<Int,Int>();val markers=mutableListOf<IntRange>()
++        for(match in negative.findAll(phrase)) {
++            val first=tokens.indexOfFirst {it.number.first==match.groups[1]!!.range.first}
++            if(first<0) continue
++            val end=negativeEnd.find(phrase,tokens[first].range.last+1)?.range?.first ?: phrase.length
++            tokens.indices.filter {tokens[it].number.first>=tokens[first].number.first && tokens[it].number.first<end}.forEach(rejected::add)
++        }
++        for(marker in correction.findAll(phrase)) {
++            val next=tokens.indexOfFirst {it.number.first==marker.range.last+1}
++            if(next<0 || next in rejected) continue
++            val from=boundary.findAll(phrase.take(marker.range.first)).lastOrNull()?.range?.last?.plus(1) ?: 0
++            val previous=tokens.indices.lastOrNull {it !in rejected && tokens[it].range.last<marker.range.first &&
++                tokens[it].number.first>=from && depth[tokens[it].number.first]==depth[tokens[next].number.first]} ?: continue
++            val oldKind=unitKind(tokens[previous].unit);val newKind=unitKind(tokens[next].unit)
++            // Missing unit can inherit the local quantity only at a boundary. A following
++            // unknown word (e.g. "fois") may describe another dimension, never old kilometres/minutes.
++            if(oldKind!=null && tokens[next].unit==null) {
++                val following=Regex("^$WS*([\\p{L}]+)").find(phrase.substring(tokens[next].number.last+1))?.groupValues?.get(1)
++                if(following!=null && !negativeEnd.matches(following)) continue
++            }
++            if(oldKind!=null && newKind!=null && oldKind!=newKind) continue
++            val anchor=anchors[previous] ?: previous
++            anchors[next]=anchor;replacement[anchor]=next
++            rejected+=previous;rectified+=previous;moved+=next;markers+=marker.range
++        }
++        val edits=mutableListOf<Edit>()
++        replacement.forEach { (old,new) ->
++            val current=tokens[new];val ancestor=tokens[old]
++            val inherited=current.unit==null
++            val suffix=if(inherited) ancestor.unit?.let {" $it"}.orEmpty() else ""
++            val text=if(inherited) phrase.substring(current.number)+suffix else phrase.substring(current.range)
++            edits+=Edit(ancestor.range,text,current.range)
++        }
++        rejected.filter {it !in replacement.keys && it !in moved}.forEach {index ->
++            val r=if(index in rectified)tokens[index].range else tokens[index].number
++            edits+=Edit(r,"",r)
++        }
++        moved.filter {it !in replacement.keys}.forEach {edits+=Edit(tokens[it].range,"",tokens[it].range)}
++        markers.forEach {edits+=Edit(it,"",it)}
++        val out=StringBuilder();val segments=mutableListOf<Segment>();var cursor=0
++        fun append(text:String,source:IntRange,direct:Boolean) {if(text.isEmpty())return;val start=out.length;out.append(text);segments+=Segment(start until out.length,source,direct)}
++        for(edit in edits.distinctBy {it.range}.sortedBy {it.range.first}) {
++            if(edit.range.first<cursor) continue
++            if(cursor<edit.range.first)append(phrase.substring(cursor,edit.range.first),cursor until edit.range.first,true)
++            append(edit.text,edit.source,false);cursor=edit.range.last+1
++        }
++        if(cursor<phrase.length)append(phrase.substring(cursor),cursor until phrase.length,true)
++        return Reading(rejected.map {tokens[it].range}.sortedBy {it.first},out.toString(),phrase,segments)
++    }
++}
+--- a/engine-core/src/main/kotlin/com/programmesport/programme/ProgramSheet.kt
++++ b/engine-core/src/main/kotlin/com/programmesport/programme/ProgramSheet.kt
+@@ -76,7 +76,7 @@
+ 
+     private fun parseWithCalendar(phrase: String, today: LocalDate, catalog: List<com.programmesport.Exercise>,
+         deadline: LocalDate?): Sheet {
+-        val f = fold(phrase)
++        val f = fold(com.programmesport.ExplicitNumericCorrections.read(phrase).effectiveText)
+         val weeks = deadline?.let { ChronoUnit.DAYS.between(today, it).toInt() / 7 }
+         val clauses = f.split(Regex("""[;\n]|\.(?!\d)|,(?=\s*(?:ameliorer|faire|passer|perdre|soulever|courir|atteindre|gagner|\d+\s*tractions))"""))
+             .flatMap { splitComposed(it, catalog) }
+--- a/engine-core/src/main/kotlin/com/programmesport/chemin/AmbitionMagnitudes.kt
++++ b/engine-core/src/main/kotlin/com/programmesport/chemin/AmbitionMagnitudes.kt
+@@ -57,28 +57,30 @@
+     )
+ 
+     fun read(phrase: String): List<Magnitude> {
++        val corrections = com.programmesport.ExplicitNumericCorrections.read(phrase)
++        val effective = corrections.effectiveText
+         val taken = mutableListOf<IntRange>()
+         val out = mutableListOf<Pair<Int, Magnitude>>()
+-        for (rule in rules) for (m in rule.regex.findAll(phrase)) {
++        for (rule in rules) for (m in rule.regex.findAll(effective)) {
+             if (taken.any { it.first <= m.range.last && m.range.first <= it.last }) continue
+-            val mag = rule.make(m) ?: continue
++            val mag = rule.make(m)?.copy(raw = corrections.originalRaw(m.range)) ?: continue
+             taken += m.range; out += m.range.first to mag
+         }
+-        if (Regex("""\bapnee\b""").containsMatchIn(AmbitionText.fold(phrase))) {
++        if (Regex("""\bapnee\b""").containsMatchIn(AmbitionText.fold(effective))) {
+             val lexical = listOf(
+                 Regex("""\bune\s+minute\s+trente\b(?![-\s]+(?:et|un|deux|trois|quatre|cinq|six|sept|huit|neuf|millisecondes?|\d)\b)""", I) to ("90" to "s"),
+                 Regex("""\bune\s+minute\b(?!\s+(?:dix|quinze|vingt|trente|quarante|cinquante|et|\d))""", I) to ("1" to "min")
+             )
+-            for ((regex, value) in lexical) for (m in regex.findAll(phrase)) {
++            for ((regex, value) in lexical) for (m in regex.findAll(effective)) {
+                 if (taken.any { it.first <= m.range.last && m.range.first <= it.last }) continue
+                 taken += m.range
+-                out += m.range.first to Magnitude(Kind.DURATION, value.first, value.second, m.value)
++                out += m.range.first to Magnitude(Kind.DURATION, value.first, value.second, corrections.originalRaw(m.range))
+             }
+         }
+         // D43: the named half-marathon is 21 097.5 m; 21/21.1 km are rounded wording only.
+         // This reads the ambition, never a previously recorded result.
+         val named = Regex("""\b(semi(?:[- ]marathon)?|marathon)\b(?!-)""", I)
+-        val halfNamed = named.findAll(phrase).any { it.value.startsWith("semi", ignoreCase = true) }
++        val halfNamed = named.findAll(effective).any { it.value.startsWith("semi", ignoreCase = true) }
+         if (halfNamed) for (index in out.indices) {
+             val (position, magnitude) = out[index]
+             if (magnitude.kind == Kind.DISTANCE && magnitude.unit == "km" &&
+@@ -86,12 +88,12 @@
+                 out[index] = position to magnitude.copy(value = "21.0975")
+         }
+         if (out.none { it.second.kind == Kind.DISTANCE }) {
+-            for (match in named.findAll(phrase)) {
+-                val after = AmbitionText.fold(phrase.substring(match.range.last + 1))
++            for (match in named.findAll(effective)) {
++                val after = AmbitionText.fold(effective.substring(match.range.last + 1))
+                 if (Regex("""^\s+de\s+\d""").containsMatchIn(after)) continue
+                 if (Regex("""^\s+(?:de\s+|d['’])(?:natation|nage|danse|films?|series|jeux)\b""").containsMatchIn(after)) continue
+                 val km = if (match.value.startsWith("semi", ignoreCase = true)) "21.0975" else "42.195"
+-                out += match.range.first to Magnitude(Kind.DISTANCE, km, "km", match.value)
++                out += match.range.first to Magnitude(Kind.DISTANCE, km, "km", corrections.originalRaw(match.range))
+             }
+         }
+         return out.sortedBy { it.first }.map { it.second }
+--- a/engine-core/src/test/kotlin/com/programmesport/programme/CompositeNumericRectificationJourneyTest.kt
++++ b/engine-core/src/test/kotlin/com/programmesport/programme/CompositeNumericRectificationJourneyTest.kt
+@@ -0,0 +1,116 @@
++package com.programmesport.programme
++
++import com.programmesport.*
++import com.programmesport.chemin.*
++import com.programmesport.chemin.c6.*
++import java.time.*
++import kotlinx.serialization.encodeToString
++import org.junit.Assert.*
++import org.junit.Test
++
++class CompositeNumericRectificationJourneyTest {
++    private val pack=ContentPack.load()
++    private val zone=ZoneId.of("Europe/Paris")
++    private val now=Instant.parse("2026-11-13T12:00:00Z").toEpochMilli()
++    private val day=86_400_000L
++    private val phrase="Programme de musculation : développé couché pas 160 kg mais 140 kg (actuellement 60 kg) ; " +
++        "25 tractions (actuellement 5, non plutôt 8) ; 100 pompes en 5 min, non plutôt 3 min ; améliorer mon grip ; perdre du gras ; améliorer mon cardio"
++    private val goal:Goal by lazy {
++        val at=now-day
++        val configuration=AmbitionProtocols.configure(phrase,pack,emptyList())
++        val draft=Goal("ambition-123e4567-e89b-12d3-a456-426614174020",phrase,null,"free",null,"",1.0,null,
++            GoalStatus.ACTIVE,at,at,ambitionConfiguration=configuration)
++        fun entry(kind:String,id:String,payload:String)=Entry("adoption-$kind-$id",id,kind,at,at,zone.id,payload)
++        val heads=listOf(entry("settings","preferences",Codec.json.encodeToString(Settings(timeZoneId=zone.id,
++            coachMaxMinutes=180,weeklyMinutes=(1..7).associateWith{180},windows=listOf("00:00","23:59")))))+
++            pack.equipment.map{entry("equipment",it.id,Codec.json.encodeToString(it.copy(confirmed=true)))}
++        val facts=AmbitionAdoption.facts(pack,heads,at)
++        val initial=com.programmesport.chemin.c4.CheminProjector.project(
++            com.programmesport.chemin.AmbitionUnderstanding.understand(phrase),facts,AmbitionProtocols.selections(draft,facts))
++        val decision=HeldPathDecision("equipment-adoption","equipment-proposal",
++            PathDecision.ADOPT,at,"equipment-facts",AmbitionProtocols.packFingerprint(pack),"Programme relu explicitement.")
++        val held=com.programmesport.chemin.c6.HeldPathCodec.capture(initial,facts.journal,pack,at,decision)
++        AmbitionAdoption.goal(initial,0,at).copy(deadline=now+60*day,ambitionConfiguration=configuration,heldPath=held)
++    }
++    private fun sheet(text:String=phrase)=ProgramSheet.parse(text,LocalDate.of(2026,11,13),pack.exercises)
++    private fun assertSix(s:ProgramSheet.Sheet) {
++        assertEquals(6,s.goals.size)
++        val lift=s.goals.single{it.exercise=="bench"};assertEquals(listOf(140.0),lift.targets);assertEquals(60.0,lift.start!!,0.0)
++        val pull=s.goals.single{it.exercise=="pullup"};assertEquals(listOf(25.0),pull.targets);assertEquals(8.0,pull.start!!,0.0)
++        val push=s.goals.single{it.exercise=="pushup"};assertEquals(listOf(100.0),push.targets);assertEquals(180,push.windowSeconds)
++        assertNull(pull.windowSeconds)
++    }
++    @Test fun explicitlyRejectedLoadDoesNotBecomeTheCompositeTarget() {assertSix(sheet())}
++
++    @Test fun localRectificationsKeepCurrentAndFutureValuesInTheirOwnRoles() {
++        val a=sheet("Développé couché 140 kg (actuellement 80 kg, non plutôt 60 kg)").goals.single()
++        assertEquals(60.0,a.start!!,0.0);assertEquals(listOf(140.0),a.targets)
++        val b=sheet("Tractions : actuellement 5, non plutôt 8, objectif 25").goals
++        assertEquals(8.0,b.first().start!!,0.0)
++        val c=sheet("25 tractions (actuellement pas 10 mais 6)").goals.single()
++        assertEquals(6.0,c.start!!,0.0);assertEquals(listOf(25.0),c.targets)
++    }
++
++    @Test fun correctedWindowsDoNotReuseTheRejectedDurationOrBorrowAnotherAxis() {
++        val s=sheet("100 pompes en 5 min, non plutôt 180 s ; 25 tractions en 20 s")
++        assertEquals(180,s.goals.single{it.exercise=="pushup"}.windowSeconds)
++        assertEquals(20,s.goals.single{it.exercise=="pullup"}.windowSeconds)
++        val negative=sheet("pas 20 pompes en 5 min mais 100 pompes en 3 min")
++        assertEquals(listOf(100.0),negative.goals.single().targets);assertEquals(180,negative.goals.single().windowSeconds)
++    }
++
++    @Test fun understandingUsesAssertedQuantitiesAndQuotesTheActualNewTokens() {
++        val reading=AmbitionUnderstanding.understand(phrase)
++        assertTrue(reading.qualification.proceeds)
++        assertTrue(reading.magnitudes.none{it.kind==Magnitude.Kind.LOAD && it.value=="160"})
++        assertTrue(reading.magnitudes.none{it.kind==Magnitude.Kind.DURATION && it.value=="5"})
++        assertTrue(reading.magnitudes.any{it.kind==Magnitude.Kind.DURATION && it.value=="3" && it.raw=="3 min"})
++        assertNull(reading.target) // A six-axis composition has no invented single global target.
++        assertTrue(reading.magnitudes.any{it.kind==Magnitude.Kind.LOAD && it.value=="140"})
++        val correction="Développé couché 140 kg, pardon 160 kg (actuellement 60 kg)"
++        val understood=AmbitionUnderstanding.understand(correction)
++        assertEquals("160",understood.target!!.value);assertEquals("160 kg",understood.target!!.raw)
++        assertTrue(understood.magnitudes.none{it.kind==Magnitude.Kind.LOAD && it.value=="140"})
++        assertEquals(correction,understood.phrase)
++    }
++
++    @Test fun canonicalAdoptionKeepsTheRawCitationAndHeldSixWithoutInventingMeasuredLevels() {
++        fun entry(kind:String,id:String,payload:String)=Entry("$kind-$id",id,kind,now,now,zone.id,payload)
++        val rawGoal=goal.copy(deadline=null)
++        val heads=listOf(entry("goal",rawGoal.id,Codec.json.encodeToString(rawGoal)))
++        val facts=AmbitionAdoption.facts(pack,heads,now);val reading=CanonicalProgramContext.read(rawGoal.id,facts,zone)
++        assertSix(reading.view.sheet);assertNull(reading.view.sheet.deadline)
++        assertEquals(phrase,reading.view.sourceGoal.name);assertEquals(rawGoal,reading.view.sourceGoal)
++        assertEquals(rawGoal.heldPath,reading.view.sourceGoal.heldPath)
++        val held=HeldPathCodec.readProject(requireNotNull(rawGoal.heldPath))
++        assertEquals(phrase,held.ambitions.single().phrase)
++        val refs=ProgramReferences.read(reading.view.sheet,facts.journal.input,emptyList(),now)
++        assertTrue(refs.all{it.measured==null && it.measuredAt==null})
++        assertEquals(60.0,refs.single{it.goal.exercise=="bench"}.declared!!,0.0)
++        assertEquals(8.0,refs.single{it.goal.exercise=="pullup"}.declared!!,0.0)
++    }
++
++    @Test fun retractionProofKeepsOriginalOffsetsAndDoesNotCrossAxesOrEraseSafetyWords() {
++        val text="25 tractions (actuellement 5, non plutôt 8) ; développé couché pas 160 kg mais 140 kg"
++        val r=ExplicitNumericCorrections.read(text)
++        val five=text.indexOf("5, non")
++        assertTrue(r.rejects(five..five));assertTrue(r.rejects(text.indexOf("160") until text.indexOf("160")+3))
++        assertFalse(r.rejects(text.indexOf("25") until text.indexOf("25")+2))
++        assertFalse(r.rejects(text.lastIndexOf("140") until text.lastIndexOf("140")+3))
++        assertTrue(r.effectiveText.contains("actuellement 8"))
++        val bound="pas plus de 140 kg"
++        assertEquals(bound,ExplicitNumericCorrections.read(bound).effectiveText)
++        val incompatible="25 tractions et 5 kg, non plutôt 3 min"
++        assertEquals(incompatible,ExplicitNumericCorrections.read(incompatible).effectiveText)
++        val dangerous=phrase+" ; douleur thoracique et malaise pendant l'effort"
++        assertEquals(AmbitionGuard.qualify(dangerous),AmbitionUnderstanding.understand(dangerous).qualification)
++    }
++    @Test fun anUnrecognizedFollowingUnitNeverInheritsThePreviousAxisDimension() {
++        for(text in listOf("Courir 100 km, plutôt 3 fois par semaine", "Planche : départ 100 minutes, plutôt 3 fois par semaine", "Planche : départ 100 min, plutôt 3 reps", "bench 100 kg, plutôt 3 reps")) {
++            val r=ExplicitNumericCorrections.read(text)
++            assertEquals(text,r.effectiveText);assertTrue(r.rejectedRanges.isEmpty())
++        }
++        assertTrue(ExplicitNumericCorrections.read("Planche : départ 5 minutes, non plutôt 3 minutes").effectiveText.contains("3 minutes"))
++    }
++
++}

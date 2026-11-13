@@ -1,0 +1,17 @@
+com.programmesport.CompositeRecoveryFactsJourneyTest
+com.programmesport.ActiveConsumersTest
+com.programmesport.CoachCycle029Test
+com.programmesport.CoachRecoveryPartialJourneyTest
+com.programmesport.PrescriptionPlanningTest
+com.programmesport.ExerciseProgressTest
+com.programmesport.PerformanceReviewTest
+com.programmesport.CalibrationPlanningTest
+com.programmesport.ProgramAdaptationJourneyTest
+com.programmesport.SportPlannerPreferredDaysTest
+com.programmesport.SportPlannerPreferredDaysEvidenceTest
+com.programmesport.SportPlannerTest
+com.programmesport.CoachPlannerCoherenceTest
+com.programmesport.chemin.c5.CompositeDoseContinuityTest
+com.programmesport.chemin.c5.CompositeProgramJourneyTest
+com.programmesport.chemin.c5.CompositeGripJourneyTest
+com.programmesport.chemin.c5.V11GeneralMethodsTest

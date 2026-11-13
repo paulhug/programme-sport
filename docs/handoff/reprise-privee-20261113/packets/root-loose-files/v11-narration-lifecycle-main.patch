@@ -1,0 +1,10 @@
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt
+@@ -218,6 +218,7 @@
+                 allowed={!appLock.controller.state.value.locked && !appLock.controller.state.value.busy &&
+                     lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)})}
+             SideEffect {vm.bindJournalGestureAuthority(journalGestures)}
++            ObserveNarrationPresentation(vm)
+             DisposableEffect(journalGestures) {onDispose {journalGestures.close()}}
+             SideEffect { vm.setAmbitionPresentationActive(!lockState.locked) }
+             LaunchedEffect(lockState.locked, vm) {

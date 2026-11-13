@@ -1,0 +1,30 @@
+from pathlib import Path
+import json,hashlib,os
+base=Path('/tmp/v11-ui-integration-20261113-h2');out=Path('/tmp/v11-ui-integration-20261113-h3');out.mkdir(exist_ok=True);full=out/'full';full.mkdir(exist_ok=True)
+sel=json.loads((base/'source-selection.json').read_text());history={p:[e] for p,e in sel.items()}
+for p in (base/'full').rglob('*'):
+ rel=p.relative_to(base/'full');dest=full/rel
+ if p.is_dir():dest.mkdir(exist_ok=True)
+ elif not dest.exists():os.link(p,dest)
+for rel in sel:
+ p=out/rel;p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes((base/rel).read_bytes())
+def put(rel,data,origin):
+ entry={'sha256':hashlib.sha256(data).hexdigest(),'origin':origin};sel[rel]=entry;history.setdefault(rel,[]).append(entry)
+ for parent in [out,full]:
+  p=parent/rel;p.parent.mkdir(parents=True,exist_ok=True);tmp=p.with_name(p.name+'.root-overlay');tmp.write_bytes(data);os.replace(tmp,p)
+for name in ['v11-planned-programme-attribution-tested-20261113','v11-live-receipt-continuity-24d3-20261113','v11-outdoor-late-framing-ready-20261113','v11-health-current-failure-diagnostic-ready-20261113']:
+ packet=Path('/tmp')/name
+ for p in packet.rglob('*.kt'):
+  rel=p.relative_to(packet).as_posix()
+  if not rel.startswith(('engine-core/src/','experience-2027/src/','app-ui/src/')):continue
+  data=p.read_bytes()
+  if rel.endswith('/LiveSheetReceiptMemory.kt'):
+   text=data.decode();needle='    fun owns(record: Record, currentEpoch: Long)';assert text.count(needle)==1
+   addition='    /** Reading an opaque opening key never creates a source or retires a newer epoch. */\n    fun find(key: String, currentEpoch: Long): Record? {\n        if (!ensureEpoch(currentEpoch)) return null\n        return records[key]?.takeIf { it.epoch == currentEpoch }\n    }\n'
+   data=text.replace(needle,addition+needle).encode()
+  if rel.endswith('/LiveReceiptEpochContinuityTest.kt'):
+   text=data.decode();needle='        assertNotSame(fresh, old)';assert text.count(needle)==1
+   data=text.replace(needle,needle+'\n        assertNull(memory.find("opaque", 1))\n        assertSame(fresh, memory.find("opaque", 2))').encode()
+  put(rel,data,name+(' + Root preserves G opaque find with stale guard' if 'LiveSheetReceiptMemory.kt' in rel or 'LiveReceiptEpochContinuityTest.kt' in rel else ''))
+rel='docs/V1.1-PLAN-CLAUDE.md';text=(full/rel).read_text();text+='''\n### Réception G/H — attribution des séances et retours privés\n\n- Format journal signalé avant publication : les nouvelles intentions utilisent le champ Source.recordId existant `planner:v1:<b64url(planId)>:<b64url(goalId)>:<b64url(programId)|->:<originalSlotAt>:<digestPlan>` ; Activity.id/Entry.entity en sont dérivés. Empreinte par la fonction existante, sans nouvelle clé, champ ou schéma. Aucun ancien événement réécrit ; legacy sans attribution déduite, provenance distincte de l’autorité d’écriture.\n- Dose et suivi : deux occurrences restent distinctes ; l’intention de B ne couvre pas A, deux prescriptions différentes au même horaire ne partagent plus une identité. Contre-épreuves causales et 232 tests moteur ciblés PASS sur le gel reçu.\n- Séance/IA/Santé/Outdoor : variantes et unités attribuées à leur axe, réponses liées aux vrais reçus, conventions de saisie et bilans exacts, brouillons privés en RAM, diagnostic ouvrable avant création de run, notification publique sans distance/heure, recherche de lieu prioritaire sur une trace tardive.\n- Qualification distincte : G2, 438 Core et 83 Experience PASS ; H2, vingt prévols PASS. Sur copie officielle isolée 24d3+correctifs : compilation application et tests PASS, Lint et six classes causales encore en qualification. Aucun verdict APK/AVD/GPU/appareil nouveau. Cohortes recouvrantes, non additionnables.\n''';put(rel,text.encode(),'Root format signal and actual proof scope')
+(out/'source-selection.json').write_text(json.dumps(sel,indent=2));(out/'source-history.json').write_text(json.dumps(history,indent=2));print({'selected':len(sel),'status':'UNVALIDATED H3 integration; all earlier freezes preserved'})

@@ -1,0 +1,14 @@
+#!/bin/bash
+set -euo pipefail
+HERE=/tmp/v11-roadmap-deadline-validation-20261113-02/green
+BASE=/tmp/v11-main-core-integration-20261113-01
+LIB=/tmp/v11-jvm-20261113-a/tools/local-jvm-harness/libs
+JAVA=/workspace/sport-toolchain/java21/bin/java
+COMPILER="$LIB/kotlin-compiler-embeddable-2.4.20.jar:$LIB/kotlin-stdlib-2.4.20.jar:$LIB/kotlin-script-runtime-2.4.20.jar:$LIB/kotlin-reflect-2.4.20.jar:$LIB/annotations-26.0.2.jar:$LIB/kotlinx-coroutines-core-jvm-1.10.2.jar"
+CP=$(cat "$BASE/classpath.txt")
+mkdir -p "$HERE/out/test" "$HERE/out/main"
+"$JAVA" -Xmx2g -cp "$COMPILER" org.jetbrains.kotlin.cli.jvm.K2JVMCompiler -no-stdlib -jvm-target 17 -nowarn -module-name engine-core -Xfriend-paths="$BASE/out/engine-core" -cp "$CP" -d "$HERE/out/main" "$HERE/engine-core/src/main/kotlin/com/programmesport/AdaptiveRoadmapEngine.kt" "$HERE/engine-core/src/main/kotlin/com/programmesport/CurrentGoalMetadata.kt"
+CP="$HERE/out/main:$CP"
+"$JAVA" -Xmx2g -cp "$COMPILER" org.jetbrains.kotlin.cli.jvm.K2JVMCompiler -no-stdlib -jvm-target 17 -nowarn -module-name engine-core -Xfriend-paths="$BASE/out/engine-core" -cp "$CP" -d "$HERE/out/test" "$HERE/engine-core/src/test/kotlin/com/programmesport/RoadmapCanonicalDeadlineJourneyTest.kt"
+cd "$BASE/engine-core"
+"$JAVA" -Xmx1g -cp "$HERE/out/test:$CP" org.junit.runner.JUnitCore com.programmesport.RoadmapCanonicalDeadlineJourneyTest > "$HERE/junit.log" 2>&1

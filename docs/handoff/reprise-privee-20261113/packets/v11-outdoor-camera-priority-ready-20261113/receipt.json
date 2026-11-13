@@ -1,0 +1,14 @@
+{
+  "baseRendererSHA256": "5b914c99687946c6042a0294a8459151a785f49506f97f6d77f2ba8424a4fb42",
+  "files": [
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/MapLibreRouteRenderer.kt",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/NativeMapPerspective.kt",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/NativeMapPerspectiveContinuityTest.kt",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/NativeMapGestureStyleCameraJourneyTest.kt"
+  ],
+  "newTests": 5,
+  "testsExecuted": false,
+  "sdkOrGpuExecuted": false,
+  "cause": "Style hold/receipt re-armed an old angle during a manual gesture. The final manual idle was rejected, so the actual manual centre never reached the model; camera effects could restore the old search/GPS centre. Style reconciliation now waits for the manual idle, while newer explicit destinations retain the existing target/zoom admission guard.",
+  "reservedFilesModified": false
+}

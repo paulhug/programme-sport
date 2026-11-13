@@ -1,0 +1,86 @@
+{
+  "result": "PASS",
+  "newRegression": {
+    "red": {
+      "tests": 6,
+      "pass": 2,
+      "fail": 4
+    },
+    "green": {
+      "tests": 6,
+      "pass": 6
+    },
+    "identicalRedGreenTestSource": true
+  },
+  "targetedCases": {
+    "tests": 14,
+    "pass": 14,
+    "fail": 0,
+    "seconds": 2.751,
+    "log": "junit-cases.log"
+  },
+  "expandedIntegration": {
+    "tests": 163,
+    "pass": 163,
+    "fail": 0,
+    "classes": 17,
+    "seconds": 9.606,
+    "log": "junit.log"
+  },
+  "originalBaselineContradiction": {
+    "expandedTests": 163,
+    "pass": 162,
+    "fail": 1,
+    "withoutOverlayTests": 8,
+    "withoutOverlayPass": 7,
+    "withoutOverlayFail": 1,
+    "class": "CoachPlannerCoherenceTest",
+    "method": "annulationRefusEtExceptionNeCreentPasDeDette",
+    "oldLine": 471,
+    "oldAssertion": "declined=true empties full horizon",
+    "logs": [
+      "integration-original-162pass-1fail.log",
+      "coherence-baseline-junit.log"
+    ],
+    "resolution": "Root explicitly approved stronger civil-rest test contract. No SportPlanner source or sporting rule changed.",
+    "strengthenedGuarantees": [
+      "No proposal today; genuine future admissible proposals remain.",
+      "No more proposals than goals examined or same scenario without rest.",
+      "At most one proposal per goal and civil day.",
+      "Real today candidate opened by existing club cancellation yields declaredRest=true, OTHER, terminal=false, exact slotDay/localDate/zone.",
+      "Original cancellation, club exceptions, live-session, and deferral assertions unchanged."
+    ]
+  },
+  "compiledMainModules": [
+    "engine-core (one source overlay over freshly compiled UI-b 354-source engine main)"
+  ],
+  "testModules": [
+    "engine-core (17 curated test sources)"
+  ],
+  "underlayCompiledMainModules": [
+    "domain-model",
+    "content",
+    "engine-core"
+  ],
+  "underlay": "/tmp/v11-ui-pure-main-validation-20261113",
+  "validationDirectory": "/tmp/v11-recovery-facts-validation-20261113/green",
+  "SDKAppDataLocalCompiled": false,
+  "domainModelTestsExecuted": false,
+  "contentTestsExecuted": false,
+  "flags": [
+    "-jvm-target 17",
+    "-nowarn",
+    "serialization-plugin for tests"
+  ],
+  "sources": {
+    "engine-core/src/main/kotlin/com/programmesport/CoachRecovery.kt": "14972d85e25ef63ae162b5818f141fce643d486fed1b331ae789380632578ed7",
+    "engine-core/src/test/kotlin/com/programmesport/CompositeRecoveryFactsJourneyTest.kt": "6cb922eaf2db06627627868d189debe3a7a2d5b9700e0ad751aa0b6f82db94a7",
+    "engine-core/src/test/kotlin/com/programmesport/CoachPlannerCoherenceTest.kt": "cc8573a45cb502c4bd5c97fb1deccf502925d6b24a272341b215e0e988d0498a"
+  },
+  "notes": [
+    "No sporting threshold, dose, timer, schema or journal mutation changed.",
+    "Targeted exercise recovery reads valid MAIN/CORE/MOBILITY actual rows, never planned targets.",
+    "Genuine partial exercise rows still date exposure and fatigue; complete distinct returns still restore continuity.",
+    "Engine GoalProgress/ProgramProgress/CanonicalProgramContext/SessionReducer/SessionTime untouched."
+  ]
+}

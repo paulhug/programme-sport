@@ -1,0 +1,44 @@
+#!/usr/bin/env python3
+"""Install only the exact pinned official artifact in this run's real Gradle file store.
+No Gradle invocation, repository/SSL/verification override, metadata editing or source change.
+"""
+from pathlib import Path
+import hashlib,json,os,shutil,sys,tempfile,zipfile
+import xml.etree.ElementTree as ET
+if len(sys.argv)!=2:raise SystemExit('Usage: install-native-runtime-cache.py VERIFIED_OFFICIAL_JAR')
+source=Path(sys.argv[1]).resolve(strict=True)
+root=Path('/tmp/v11-official-gradle-run-20261113')
+metadata=Path('/tmp/v11-official-ci24d3-recovery-20261113/source/gradle/verification-metadata.xml')
+name='nativeruntime-dist-compat-1.0.19.jar'
+pinned='33e0a0982b3ba599763af250b86eb8d67ab6c186c2fa2c5e823ee003bdcd4ed8'
+def digest(path,algorithm):
+    h=hashlib.new(algorithm)
+    with path.open('rb') as f:
+        for chunk in iter(lambda:f.read(1024*1024),b''):h.update(chunk)
+    return h.hexdigest()
+xml=ET.parse(metadata).getroot()
+component=next(x for x in xml.iter() if x.tag.split('}')[-1]=='component' and x.attrib=={'group':'org.robolectric','name':'nativeruntime-dist-compat','version':'1.0.19'})
+artifact=next(x for x in component if x.attrib.get('name')==name)
+assert any(x.attrib.get('value')==pinned for x in artifact if x.tag.split('}')[-1]=='sha256'),'Pinned source verification differs'
+assert source.is_file() and zipfile.is_zipfile(source),'Real official JAR required'
+assert digest(source,'sha256')==pinned,'Official artifact differs from strict source pin'
+sha1=digest(source,'sha1')
+store=root/'gradle-home/caches/modules-2/files-2.1/org.robolectric/nativeruntime-dist-compat/1.0.19'/sha1
+assert not any(p.is_symlink() for p in [store,*store.parents]),'Only private real directories allowed'
+store.mkdir(parents=True,exist_ok=True)
+destination=store/name
+if destination.exists():assert digest(destination,'sha256')==pinned,'Existing cache bytes differ'
+else:
+    fd,tmp=tempfile.mkstemp(prefix='verified-native-',dir=store);os.close(fd)
+    try:
+        shutil.copyfile(source,tmp)
+        assert digest(Path(tmp),'sha256')==pinned
+        os.replace(tmp,destination)
+    finally:
+        if Path(tmp).exists():Path(tmp).unlink()
+assert digest(destination,'sha256')==pinned
+receipt={'scope':'LOCAL_PRIVATE_GRADLE_ARTIFACT_CACHE','coordinate':'org.robolectric:nativeruntime-dist-compat:1.0.19','official_download_file':str(source),'cache_file':str(destination),'bytes':destination.stat().st_size,'sha1_file_store_key':sha1,'sha256':pinned,'source_verification_metadata':str(metadata),'strict_verification_unchanged':True,'repository_ssl_version_overrides':False,'gradle_invoked':False}
+output=root/'native-runtime-cache-receipt.json'
+if output.exists():raise SystemExit('Cache bytes verified, receipt exists; do not overwrite prior proof')
+output.write_text(json.dumps(receipt,indent=2)+'\n')
+print(json.dumps(receipt,indent=2))

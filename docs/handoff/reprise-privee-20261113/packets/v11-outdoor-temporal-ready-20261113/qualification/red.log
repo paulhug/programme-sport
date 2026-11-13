@@ -1,0 +1,62 @@
+/tmp/v11-outdoor-temporal-validation-20261113/tests/GuidanceMotionTest.kt:155:36: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+        assertTrue(unknown.whyNotFr!!.contains("retrouvés"))
+                                   ^^
+/tmp/v11-outdoor-temporal-validation-20261113/tests/LiveGuidanceTest.kt:48:53: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'LiveGuidance.Eta'.
+        assertEquals(mid.remainingM!! / 3.0, mid.eta!!.seconds.toDouble(), mid.remainingM!! / 3.0 * 0.15)
+                                                    ^^
+/tmp/v11-outdoor-temporal-validation-20261113/tests/LiveGuidanceTest.kt:48:90: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'Double'.
+        assertEquals(mid.remainingM!! / 3.0, mid.eta!!.seconds.toDouble(), mid.remainingM!! / 3.0 * 0.15)
+                                                                                         ^^
+/tmp/v11-outdoor-temporal-validation-20261113/tests/LiveGuidanceTest.kt:181:99: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'Double'.
+        assertTrue("reprise ${resumed?.alongM} tour $L", resumed?.alongM != null && resumed.alongM!! < L)
+                                                                                                  ^^
+JUnit version 4.13.2
+.E.E..E.E.E..E
+Time: 0.107
+There were 6 failures:
+1) outOfOrderTimestampCannotRebaseTheGapClockAndDiscardSubsequentRealMotion(com.programmesport.nav.LiveGuidanceTemporalEvidenceTest)
+java.lang.AssertionError: expected:<Reading(movingMs=30000, movingS=30, movingM=90.0, recoveredUnmeasuredM=0.0, gapCount=0, span=MEASURED, whyFr=Mouvement mesuré sur un intervalle continu., measuredSpeedMps=3.0)> but was:<Reading(movingMs=30000, movingS=30, movingM=90.0, recoveredUnmeasuredM=0.0, gapCount=0, span=STILL, whyFr=Déplacement encore trop court pour être compté., measuredSpeedMps=3.0)>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:120)
+	at org.junit.Assert.assertEquals(Assert.java:146)
+	at com.programmesport.nav.LiveGuidanceTemporalEvidenceTest.outOfOrderTimestampCannotRebaseTheGapClockAndDiscardSubsequentRealMotion(LiveGuidanceTemporalEvidenceTest.kt:56)
+2) negativeAccuracyIsInvalidEvidenceRatherThanAMorePrecisePosition(com.programmesport.nav.LiveGuidanceTemporalEvidenceTest)
+java.lang.AssertionError
+	at org.junit.Assert.fail(Assert.java:87)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at org.junit.Assert.assertTrue(Assert.java:53)
+	at com.programmesport.nav.LiveGuidanceTemporalEvidenceTest.assertBrokenInterval(LiveGuidanceTemporalEvidenceTest.kt:22)
+	at com.programmesport.nav.LiveGuidanceTemporalEvidenceTest.negativeAccuracyIsInvalidEvidenceRatherThanAMorePrecisePosition(LiveGuidanceTemporalEvidenceTest.kt:40)
+3) lowAccuracyFixCannotBridgeItsRejectedIntervalIntoMeasuredMotion(com.programmesport.nav.LiveGuidanceTemporalEvidenceTest)
+java.lang.AssertionError: Rejected position must break measured time expected:<3000> but was:<9000>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:647)
+	at com.programmesport.nav.LiveGuidanceTemporalEvidenceTest.assertBrokenInterval(LiveGuidanceTemporalEvidenceTest.kt:26)
+	at com.programmesport.nav.LiveGuidanceTemporalEvidenceTest.lowAccuracyFixCannotBridgeItsRejectedIntervalIntoMeasuredMotion(LiveGuidanceTemporalEvidenceTest.kt:34)
+4) invalidCoordinateCannotBridgeItsRejectedIntervalIntoMeasuredMotion(com.programmesport.nav.LiveGuidanceTemporalEvidenceTest)
+java.lang.AssertionError: Rejected position must break measured time expected:<3000> but was:<9000>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:647)
+	at com.programmesport.nav.LiveGuidanceTemporalEvidenceTest.assertBrokenInterval(LiveGuidanceTemporalEvidenceTest.kt:26)
+	at com.programmesport.nav.LiveGuidanceTemporalEvidenceTest.invalidCoordinateCannotBridgeItsRejectedIntervalIntoMeasuredMotion(LiveGuidanceTemporalEvidenceTest.kt:37)
+5) duplicatedTimestampDoesNotAlterTheMotionReadingOrItsAnchor(com.programmesport.nav.LiveGuidanceTemporalEvidenceTest)
+java.lang.AssertionError: expected:<Reading(movingMs=3000, movingS=3, movingM=9.0, recoveredUnmeasuredM=0.0, gapCount=0, span=MEASURED, whyFr=Mouvement mesuré sur un intervalle continu., measuredSpeedMps=3.0)> but was:<Reading(movingMs=3000, movingS=3, movingM=9.0, recoveredUnmeasuredM=0.0, gapCount=0, span=STILL, whyFr=Déplacement encore trop court pour être compté., measuredSpeedMps=3.0)>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:120)
+	at org.junit.Assert.assertEquals(Assert.java:146)
+	at com.programmesport.nav.LiveGuidanceTemporalEvidenceTest.duplicatedTimestampDoesNotAlterTheMotionReadingOrItsAnchor(LiveGuidanceTemporalEvidenceTest.kt:47)
+6) absentOrNonFiniteProjectionDoesNotBecomeZeroOrBridgeTheNextInterval(com.programmesport.nav.LiveGuidanceTemporalEvidenceTest)
+java.lang.AssertionError: expected:<3000> but was:<9000>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:647)
+	at org.junit.Assert.assertEquals(Assert.java:633)
+	at com.programmesport.nav.LiveGuidanceTemporalEvidenceTest.absentOrNonFiniteProjectionDoesNotBecomeZeroOrBridgeTheNextInterval(LiveGuidanceTemporalEvidenceTest.kt:66)
+
+FAILURES!!!
+Tests run: 8,  Failures: 6
+

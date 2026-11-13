@@ -1,0 +1,7 @@
+diff --git a/app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt b/app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt
+@@ -503,2 +503,3 @@
+     internal fun sendToAssistant(prompt: String, state: Snapshot, conversation: String, selectedContext:AssistantContextSelection?=null): Boolean {
+         if (prompt.isBlank() || conversation != assistantConversation.value || assistantPending.value != null) return false
++        if (AssistantProposalCorrections.candidate(prompt)) dismissActionDraft()

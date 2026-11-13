@@ -1,0 +1,14 @@
+{
+  "scope": "historical daily partial progress and same-run resume",
+  "files": [
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthConnectDurableImport.kt",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthManualDailyProgress.kt",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthConnectDataEntry.kt",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthSyncResultHost.kt",
+    "app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthHistoricalPartialResumeTest.kt"
+  ],
+  "sdkTests": "HealthHistoricalPartialResumeTest: 5 tests, 7 scenario variants; not executed locally",
+  "storage": "ManualHealthTicket serialized fields unchanged; RAM projection only",
+  "checks": "check_compose_imports exit0:1467 files/1303 symbols; lexical imports only. No Android/Gradle/Git/CI execution.",
+  "knownPreexistingFixture": "HealthConnectDailyAggregationJourneyTest asserts empty origin filters, current priority reader uses origin-filtered aggregates; existing assertion left intact"
+}

@@ -1,0 +1,115 @@
+package com.programmesport.adaptive
+
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.programmesport.Goal
+import com.programmesport.GoalProgram
+
+/** An editing source is a complete immutable fact, not merely its id or modified timestamp.
+ * This holder is saved only inside the private RAM registry, never Android SavedState.
+ */
+internal class GoalEditorContinuity(initial: Goal?, initialParent: GoalProgram? = null) {
+    var source by mutableStateOf(initial)
+        private set
+    var parent by mutableStateOf(initialParent)
+        private set
+    val fields = VolatileUiStateMemory()
+    var failure by mutableStateOf<String?>(null)
+    var conflict by mutableStateOf(false)
+    fun matches(latest: Goal?, latestParent: GoalProgram? = null) = source == latest && parent == latestParent
+    fun reload(latest: Goal, latestParent: GoalProgram? = null) {
+        source = latest
+        parent = latestParent
+        failure = null
+        conflict = false
+        fields.clear()
+    }
+}
+
+/** Keeps the original source and its unsubmitted fields together across rotation/return.
+ * A live source update never silently rebases old fields onto new metadata. Reload is explicit.
+ * The caller must ALSO compare expected inside its database transaction (the UI check is not CAS).
+ */
+@Composable
+internal fun GoalEditorContinuityHost(
+    initial: Goal?, latest: Goal?, prefix: String, dismiss: () -> Unit,
+    save: (Goal?, Goal) -> Unit,
+    ownerIdentity: String? = initial?.id,
+    programs: List<GoalProgram>? = null,
+    saveWithParent: ((Goal?, GoalProgram?, Goal, (String) -> Unit) -> Unit)? = null,
+    content: @Composable (Goal?, () -> Unit, (Goal) -> Unit) -> Unit,
+) {
+    val inherited = LocalGoalInheritedMetadata.current
+    // Specialised editors nested in GoalForm share its source, intent and final guard.
+    if (inherited != null && inherited.source == initial && saveWithParent == null &&
+        (ownerIdentity == null || inherited.source?.id == ownerIdentity)) {
+        content(initial, dismiss) { value -> save(initial, value) }
+        return
+    }
+    val availablePrograms = programs ?: LocalGoalEditorPrograms.current
+    key(ownerIdentity, prefix) {
+        val memory: CentralNavigationMemory = viewModel()
+        val owner = rememberVolatileEditorOwner(memory, prefix)
+        VolatileUiStateHost(memory.editorUiState(owner)) {
+            val session = rememberSaveable { GoalEditorContinuity(initial, availablePrograms.singleOrNull { it.id == initial?.programId }) }
+            val current by rememberUpdatedState(latest)
+            val currentParent by rememberUpdatedState(availablePrograms.singleOrNull { it.id == latest?.programId })
+            val parentCommit by rememberUpdatedState(saveWithParent)
+            val commit by rememberUpdatedState(save)
+            val close by rememberUpdatedState(dismiss)
+            val leave: () -> Unit = { memory.releaseEditor(owner); close() }
+            LaunchedEffect(latest, currentParent) {
+                if (!session.matches(latest, currentParent) || ownerIdentity != null && session.source == null) {
+                    session.failure = null; session.conflict = true
+                }
+            }
+            val missingOriginal = ownerIdentity != null && session.source == null
+            if (!missingOriginal) VolatileUiStateHost(session.fields) {
+                val zone = LocalGoalFormZone.current
+                val metadata = rememberSaveable { GoalInheritedMetadataDraft(session.source, session.parent, zone) }
+                CompositionLocalProvider(LocalGoalInheritedMetadata provides metadata, LocalGoalEditorPrograms provides availablePrograms) {
+                    content(session.source, leave) { value ->
+                        if (session.matches(current, currentParent)) {
+                            val result = metadata.apply(value)
+                            val parentSave = parentCommit
+                            if (parentSave != null) parentSave(session.source, session.parent, result) { session.failure = it }
+                            else commit(session.source, result)
+                        } else session.conflict = true
+                    }
+                }
+            }
+            val failure = session.failure
+            if (failure != null && !session.conflict) AlertDialog(
+                onDismissRequest = { session.failure = null },
+                modifier = Modifier.testTag("goal-save-refused"),
+                title = { Text("L’objectif n’a pas été enregistré") },
+                text = { Text(failure + " Ton brouillon est conservé.") },
+                confirmButton = { TextButton({ session.failure = null }) { Text("Continuer la saisie") } },
+            )
+            if (session.conflict || missingOriginal) AlertDialog(
+                onDismissRequest = { if (missingOriginal) leave() else session.conflict = false },
+                modifier = Modifier.testTag("goal-source-changed"),
+                title = { Text(if (current == null) "Cet objectif n’est plus enregistré" else "L’objectif ou son programme a changé") },
+                text = { Text(if (missingOriginal)
+                    "La source de cet objectif n’est plus disponible dans cette ouverture. Aucun nouvel objectif ne sera créé à sa place."
+                    else if (current == null)
+                    "Ton brouillon reste ici, mais il ne peut pas recréer un objectif supprimé. Fermer abandonnera ces saisies."
+                    else "Ton brouillon est conservé. Il ne remplacera pas la nouvelle version. Recharger remplacera les saisies non enregistrées par l’objectif actuel.") },
+                confirmButton = {
+                    TextButton({ current?.let { session.reload(it, currentParent) } ?: leave() }, Modifier.testTag("goal-reload-source")) {
+                        Text(if (current == null) "Fermer l’éditeur" else "Recharger l’objectif actuel")
+                    }
+                },
+                dismissButton = {
+                    if (!missingOriginal) TextButton({ session.conflict = false }, Modifier.testTag("goal-keep-draft")) { Text("Garder mon brouillon") }
+                },
+            )
+        }
+    }
+}

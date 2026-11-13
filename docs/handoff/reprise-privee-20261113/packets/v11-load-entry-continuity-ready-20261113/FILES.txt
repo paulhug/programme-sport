@@ -1,0 +1,7 @@
+experience-2027/src/main/kotlin/com/programmesport/experience/training/SetLoadEntry.kt
+experience-2027/src/test/kotlin/com/programmesport/experience/training/SetLoadEntryTest.kt
+experience-2027/src/main/kotlin/com/programmesport/experience/training/SetCorrectionLoadSteps.kt
+experience-2027/src/test/kotlin/com/programmesport/experience/training/SetCorrectionLoadStepsTest.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/Training2027.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/TrainingPages2027.kt
+app-ui/src/test/kotlin/com/programmesport/adaptive/SetLoadEntryContinuityMainJourneyTest.kt

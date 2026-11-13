@@ -1,0 +1,18 @@
+Programme creation continuity — 2026-11-13
+4 production sources + 3 new test files (10 methods).
+No MainActivity/AppModel/Repository patch required. Uses saveGoalProgram(..., expectedGoals, onError, done).
+Root busy-refusal onError fix is required for the pending ticket to become retryable.
+
+Real UI changes: one programme ID/source-paired rows in a private RAM holder; one-use child editor leases;
+freeze while submitting; immutable submission ticket with stale-callback rejection; current return after rotation;
+complete source comparison + explicit remove/reattach; existing canonical programme recovery without resubmission;
+composite metadata editor keeps phrase/configuration/held path without inventing a single measure.
+Forms.kt only adds optional dismissEnabled=true; all inherited civil/RAW CAS behavior retained.
+Existing tests and assertions unchanged.
+
+New tests (NOT EXECUTED): 5 holder tests; 4 Compose state-restoration/error/concurrent-source journeys
+SDK34/36; 1 real Main Create->composite P4->same source->programme draft->cancel child->rotation->atomic save
+SDK36. Main journey additionally proves no sport facts are manufactured and Entry source/sourceId survive.
+No local Android/Gradle/Git/CI command run. No device/performance result claimed.
+The optional group composer remains advanced; the original C4 ambition adoption and its programme are preserved,
+not split into one Goal per clause. Durable writes still use the existing repository creation CAS.

@@ -1,0 +1,5 @@
+{
+  "engine-core/src/main/kotlin/com/programmesport/CurrentGoalMetadata.kt": "0d3d482f9d0319b99dc0f18a70752c7199919dde36c4f9fadfd2984aac37cbee",
+  "engine-core/src/main/kotlin/com/programmesport/AdaptiveRoadmapEngine.kt": "3fdcca55762d4c43500064490666dc70e683dcf1e39e074ab00836c7d6603682",
+  "engine-core/src/test/kotlin/com/programmesport/RoadmapCanonicalDeadlineJourneyTest.kt": "46d0811af9be0e1c56cdc93e18377a92995b360e71292f22e0c9d9864d6c6bc1"
+}

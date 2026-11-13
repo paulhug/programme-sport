@@ -1,0 +1,33 @@
+JUnit version 4.13.2
+.E.E...E.E
+Time: 1.714
+There were 4 failures:
+1) correctionAndTombstoneRemoveTheExposureThatWouldOtherwiseReleaseHardWork(com.programmesport.CompositeRecoveryFactsJourneyTest)
+java.lang.AssertionError
+	at org.junit.Assert.fail(Assert.java:87)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at org.junit.Assert.assertTrue(Assert.java:53)
+	at com.programmesport.CompositeRecoveryFactsJourneyTest.correctionAndTombstoneRemoveTheExposureThatWouldOtherwiseReleaseHardWork(CompositeRecoveryFactsJourneyTest.kt:107)
+2) partialOtherWorkKeepsItsFatigueWithoutRedatingAnUnperformedPullup(com.programmesport.CompositeRecoveryFactsJourneyTest)
+java.lang.AssertionError: expected:<1792843200000> but was:<1794484800000>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:120)
+	at org.junit.Assert.assertEquals(Assert.java:146)
+	at com.programmesport.CompositeRecoveryFactsJourneyTest.partialOtherWorkKeepsItsFatigueWithoutRedatingAnUnperformedPullup(CompositeRecoveryFactsJourneyTest.kt:91)
+3) threeFinishedSessionsWithSkippedPullupsNeverConfirmThreePullupReturns(com.programmesport.CompositeRecoveryFactsJourneyTest)
+java.lang.AssertionError: Skipped intentions must not release hard work: GoalRecovery(goal=Goal(id=pull-123e4567-e89b-12d3-a456-426614174020, name=25 tractions, quality=pull, metric=exercise_pullup_reps, target=25.0, unit=reps, priority=1.0, deadline=1805497200000, status=ACTIVE, created=1791115200000, modified=1791115200000, baseline=null, baselineAt=null, notes=null, exerciseTarget=ExerciseGoalSpec(exercise=pullup, measure=REPS, load=Load(kind=BODYWEIGHT, kg=null, equipment=null, tare=null, band=null), reps=null, windowSeconds=null, perSide=false), lowerIsBetter=false, programId=null, inheritProgramPriority=false, inheritProgramDeadline=false, ambitionConfiguration=null, heldPath=null), lastRelevantAt=1794398400000, gapDays=2, stage=Continuité récente, explanation=Dernière activité pertinente réalisée il y a 2 jour(s). Les garde-fous habituels restent appliqués., volumePercent=100, blocksHardWork=false, confirmedExposures=0)
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at com.programmesport.CompositeRecoveryFactsJourneyTest.threeFinishedSessionsWithSkippedPullupsNeverConfirmThreePullupReturns(CompositeRecoveryFactsJourneyTest.kt:72)
+4) warmupAndInvalidRowsNeverStandInForActualExerciseWork(com.programmesport.CompositeRecoveryFactsJourneyTest)
+java.lang.AssertionError: expected:<1792843200000> but was:<1794484800000>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:120)
+	at org.junit.Assert.assertEquals(Assert.java:146)
+	at com.programmesport.CompositeRecoveryFactsJourneyTest.warmupAndInvalidRowsNeverStandInForActualExerciseWork(CompositeRecoveryFactsJourneyTest.kt:126)
+
+FAILURES!!!
+Tests run: 6,  Failures: 4
+

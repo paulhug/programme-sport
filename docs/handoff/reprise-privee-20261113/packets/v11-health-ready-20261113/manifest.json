@@ -1,0 +1,11 @@
+{
+  "connectors/src/main/kotlin/com/programmesport/healtharchive/HealthConnectArchiveReader.kt": "c32f164f92d8edc1d9b9c86014a0f931b041cda83f2f61fe0e95f55b2d1e11e3",
+  "connectors/src/main/kotlin/com/programmesport/healtharchive/HealthConnectArchiveMapping.kt": "0c3051c427c252708512b24fa4a69e4b674dcaa45a9af0c4ef07eee7b3b4e4c4",
+  "connectors/src/main/kotlin/com/programmesport/healtharchive/HealthConnectArchiveTransport.kt": "14a3ea1122d4ee41204c2b0ccd93db50db728ecdb58a0d24dd627126db733169",
+  "connectors/src/main/kotlin/com/programmesport/healtharchive/HealthConnectPageBudget.kt": "5f00880b0e41cab8d529e6d512b30c19e734aad431cd01521fbef973059d9c5d",
+  "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthConnectDataImport.kt": "1ccb34629a319ca4e8c168a7e9ccaad9eb779ee221dd200ce6c7ef503470cb8d",
+  "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthConnectDurableImport.kt": "0b0eb618b335c9ea9af4d8a01f346e2ee0ac94aa32601f5f7fd4e9d3db9d4586",
+  "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthConnectDataEntry.kt": "0ae3a0a5adfbfcb5b3f0cb73ead4c177fe112b5e01c05c4d2a180525518dd8f6",
+  "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthAutoController.kt": "b9e9b79302434d75b8a208190d3711e362b95e8dbeb06ab7837149f20341bc50",
+  "app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthConnectDensePaginationTest.kt": "b478efac2f624189a8e3fd4d6f9ac9b050768b017e33da6599afd36445b67508"
+}

@@ -1,0 +1,6 @@
+4c3e723bf8b38a8522425ddfb31505bbcf930c6b8a8435c3de4915a2c45469c7  app-ui/src/main/kotlin/com/programmesport/adaptive/CoachScreen.kt
+61f234587ef5069fb6af308339492beac3e2e3cbc7de74deea7f4949c7b1368d  app-ui/src/main/kotlin/com/programmesport/adaptive/CoachChoiceContinuity.kt
+8873fc62127a472adbdd900247906dc40ab9b8336f39c2cd5b65a50d3805d372  app-ui/src/main/kotlin/com/programmesport/adaptive/Programs2027Host.kt
+6b1c4fc1356933c6c993b2caa54afcaa052a15d1c1e71970c3333abf4a503a7d  app-ui/src/main/kotlin/com/programmesport/adaptive/GoalListMetadata.kt
+bb135ff78e9f91101cf9485f9ea1f349b303bee64749cbd8015eaf2103ec860c  app-ui/src/test/kotlin/com/programmesport/adaptive/GoalListMetadataRepositoryTest.kt
+9b7c0dd01cf8b40012629d8784d64d33e3fd63b085cd9deb85abb16f9fa4c382  app-ui/src/test/kotlin/com/programmesport/adaptive/GoalListMetadataJourneyTest.kt

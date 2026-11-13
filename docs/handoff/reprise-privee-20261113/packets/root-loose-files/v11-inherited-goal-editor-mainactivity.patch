@@ -1,0 +1,26 @@
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt
+@@ -2398,12 +2398,17 @@
+             }
+         }
+         "goal" ->
+-            GoalFormWithSource(goal, goal?.let { opened -> state.goals.singleOrNull { it.id == opened.id } },
+-                vm.pack, { modal = null }) { expected, g ->
+-                if(expected?.deadline != null && g.deadline != null && g.deadline!! > expected.deadline!! &&
+-                    g.copy(deadline=expected.deadline,modified=expected.modified) == expected) {
+-                    vm.prepareCapabilityAction(CapabilityRequest.ExtendGoalDeadline(g.id,g.deadline!!),expectedGoal=expected); modal = null
+-                } else vm.saveGoal(expected, g) { modal = null }
++            GoalFormWithInheritedContext(goal, goal?.let { opened -> state.goals.singleOrNull { it.id == opened.id } },
++                state.goalPrograms, vm.pack, { modal = null }) { expected, parent, g, failure ->
++                val effectiveDeadline = if (expected != null && parent != null)
++                    GoalPrograms.resolve(parent, expected).deadline else expected?.deadline
++                if(expected != null && effectiveDeadline != null && g.deadline != null && g.deadline!! > effectiveDeadline &&
++                    g.copy(deadline = expected.deadline, inheritProgramDeadline = expected.inheritProgramDeadline,
++                        modified = expected.modified) == expected) {
++                    vm.prepareCapabilityAction(CapabilityRequest.ExtendGoalDeadline(g.id, g.deadline!!),
++                        expectedGoal = expected, expectedProgram = parent, guardExpectedProgram = true,
++                        onError = failure, onPrepared = { modal = null })
++                } else vm.saveGoal(expected, g, expectedProgram = parent, onError = failure) { modal = null }
+             }
+         "pain" ->
+             PainForm(pain, { modal = null; painSpotId = null; painZonePrefill = null },

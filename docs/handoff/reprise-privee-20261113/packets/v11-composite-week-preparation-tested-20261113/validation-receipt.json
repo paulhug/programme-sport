@@ -1,0 +1,50 @@
+{
+  "result": "PASS",
+  "testModules": [
+    "engine-core"
+  ],
+  "baseCompiledMainModules": [
+    "domain-model",
+    "content",
+    "engine-core"
+  ],
+  "thisRunCompiledMainModules": [
+    "engine-core overlay (five exact source files)"
+  ],
+  "thisRunCompiledTestModules": [
+    "engine-core (12 classes + unchanged test adapter)"
+  ],
+  "tests": 117,
+  "failures": 0,
+  "seconds": 11.8,
+  "redTests": 8,
+  "redFailures": 3,
+  "redLog": "validation/red/junit-final.log",
+  "greenLog": "validation/green/junit-final.log",
+  "mainBuildLog": "validation/green/main-build.log",
+  "testBuildLog": "validation/green/test-build.log",
+  "sourceFlags": [
+    "-jvm-target 17",
+    "-nowarn"
+  ],
+  "baseMain": "/tmp/v11-ui-pure-main-validation-20261113",
+  "sourceDelta": "FILES.txt",
+  "preservedABI": "historic SportPlanner.plan and plan$default retained; mandatory proposalFromAt overload added",
+  "modelParentAuthority": "none: canonical Input remains authoritative; no raw world.programs guard",
+  "notRun": [
+    "Gradle",
+    "Git",
+    "CI",
+    "Android",
+    "SDK",
+    "app-ui",
+    "data-local",
+    "domain-model tests",
+    "content tests"
+  ],
+  "unchangedAcquiredAssertions": true,
+  "earlierHarnessIssues": [
+    "missing unchanged WeeklyBudgetPlannerAdapter fixture corrected",
+    "missing unchanged golden test resource corrected; no business assertion change"
+  ]
+}

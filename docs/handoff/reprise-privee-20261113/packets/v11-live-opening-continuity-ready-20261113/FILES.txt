@@ -1,0 +1,6 @@
+app-ui/src/main/kotlin/com/programmesport/adaptive/Training2027Host.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/Training2027.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/TrainingCommandScope.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/LiveSheetReceiptMemory.kt
+app-ui/src/test/kotlin/com/programmesport/adaptive/LiveOpeningSourceMemoryTest.kt
+app-ui/src/test/kotlin/com/programmesport/adaptive/LiveOpeningContinuityMainJourneyTest.kt

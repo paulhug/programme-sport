@@ -1,0 +1,63 @@
+--- a/connectors/src/main/kotlin/com/programmesport/healtharchive/HealthConnectArchiveReader.kt
++++ b/connectors/src/main/kotlin/com/programmesport/healtharchive/HealthConnectArchiveReader.kt
+@@ -77,6 +77,17 @@
+ ) : ArchiveGateway {
+     internal var nextPageSize:Int=ArchiveLimits.MAX_RECORDS
+     internal var requireWindowAccess:suspend ()->Unit={}
++    // Transport can verify family + history from one response at each existing boundary.
++    // Standalone readers keep their existing canRead/window-access contract.
++    internal var requirePageAccess:(suspend ()->Unit)?=null
++    private suspend fun pageAccess(revoked:Boolean) {
++        val combined=requirePageAccess
++        if(combined!=null)combined()
++        else {
++            check(canRead(stream)) {if(revoked)"HEALTH_PERMISSION_REVOKED" else "HEALTH_PERMISSION_REQUIRED"}
++            requireWindowAccess()
++        }
++    }
+     val stream: String = "hc.${recordType.simpleName}." + java.security.MessageDigest.getInstance("SHA-256")
+         .digest("snapshot-v1|${recordType.qualifiedName}|$from|$until|route=false".toByteArray())
+         .take(16).joinToString("") { "%02x".format(it) }
+@@ -104,8 +115,7 @@
+         var size=if(adaptive)nextPageSize.coerceIn(1,ArchiveLimits.MAX_RECORDS) else ArchiveLimits.MAX_RECORDS
+         while(true) {
+             owner.ensureActive()
+-            check(canRead(stream)) { "HEALTH_PERMISSION_REQUIRED" }
+-            requireWindowAccess()
++            pageAccess(revoked=false)
+             owner.ensureActive()
+             val request = healthConnectReadBoundary(HealthImportStage.REQUEST) {
+                 ReadRecordsRequest(recordType, TimeRangeFilter.between(from, until),pageSize=size,pageToken=cursor.token)
+@@ -115,8 +125,7 @@
+             healthConnectReadBoundary(HealthImportStage.PAGE_VALIDATION,HealthFailureReason.ASSOCIATION_MISMATCH) {
+                 require(response.records.size<=size && response.records.all {it::class==recordType})
+             }
+-            check(canRead(stream)) { "HEALTH_PERMISSION_REVOKED" }
+-            requireWindowAccess()
++            pageAccess(revoked=true)
+             owner.ensureActive()
+             val fits=healthConnectReadBoundary(HealthImportStage.MAPPING) {HealthConnectPageBudget.pageFits(response.records)}
+             if(!fits) {
+--- a/connectors/src/main/kotlin/com/programmesport/healtharchive/HealthConnectArchiveTransport.kt
++++ b/connectors/src/main/kotlin/com/programmesport/healtharchive/HealthConnectArchiveTransport.kt
+@@ -106,16 +106,15 @@
+     override suspend fun snapshot(type: String,from: Instant,until: Instant,cursor: ArchiveCursor): ArchiveBatch {
+         // The original grant date is not exposed here. For an older request require explicit
+         // extended-history access instead of presenting a permission-filtered empty result as full.
+-        requireHistoryAccess(from)
+         val reader=healthConnectReadBoundary(HealthImportStage.REQUEST) {
+             HealthConnectArchiveReader(client,requireNotNull(types[type]),from,until,now)
+         }
+         reader.nextPageSize=synchronized(snapshotPageSizes) {snapshotPageSizes[type] ?: ArchiveLimits.MAX_RECORDS}
+-        reader.requireWindowAccess={requireHistoryAccess(from)}
++        reader.requirePageAccess={requirePublicationAccess(setOf(type),from)}
+         val page=reader.page(cursor)
+-        // Revoking extended history need not revoke the record-family permission. Recheck
+-        // after IPC so a filtered/in-flight historical page cannot advance local coverage.
+-        requireHistoryAccess(from)
++        // The reader checks both grants before/after IPC. Mapping can also be expensive;
++        // recheck both from one fresh permission response before publishing this page.
++        requirePublicationAccess(setOf(type),from)
+         synchronized(snapshotPageSizes) {
+             if(reader.nextPageSize<ArchiveLimits.MAX_RECORDS)snapshotPageSizes[type]=reader.nextPageSize else snapshotPageSizes.remove(type)
+         }

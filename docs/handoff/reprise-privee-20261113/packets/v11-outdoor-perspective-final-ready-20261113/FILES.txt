@@ -1,0 +1,8 @@
+app-ui/src/main/kotlin/com/programmesport/adaptive/NativeMapPerspective.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/MapLibreRouteRenderer.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/MapLibreCameraUpdates.kt
+app-ui/src/main/kotlin/com/programmesport/adaptive/NativeMapCameraCommands.kt
+app-ui/src/test/kotlin/com/programmesport/adaptive/NativeMapPerspectiveContinuityTest.kt
+app-ui/src/test/kotlin/com/programmesport/adaptive/NativeMapPerspectiveStyleTest.kt
+app-ui/src/test/kotlin/com/programmesport/adaptive/NativeMapCameraCommandsTest.kt
+app-ui/src/test/kotlin/com/programmesport/adaptive/MapLibrePerspectiveCameraUpdatesTest.kt

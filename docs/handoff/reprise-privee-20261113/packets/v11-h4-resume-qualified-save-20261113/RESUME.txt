@@ -1,0 +1,10 @@
+H4 qualification save — source and two causal fixes frozen; no later I applied.
+Base Git during runs:24d3c0a50aecb0538aaee83e4cad1d88dc137e26; assembled H4 SHAselection:bfa0356115670e6ece53939a50c55fbe3d227ae29535e4147693051b258f654e.
+H4+twofix actual manifestSHA:6fb4f217bbe70d4eb1c7433f5b41a16b392a3ae8d1a35c33a54bae72feafc497.
+Original full source:/tmp/v11-ui-integration-20261113-h4/full; frozen disposable:/tmp/v11-official-h4-qualification-20261113/source.
+fix-gpx:one wrong package reference; ALL assertion/@Test lines preserved. fix-host:collect epoch for composition; ALL fresh Flow effect/callback reads preserved.
+Last actual Debug+test compilation:GREEN5m03s, h4-hostfix-testcompile.log. No SDK bodies executed.
+Original H4 Lint:FAIL1 Host216, exhaustive fresh XML retained. New fixed-source Lint:INTERRUPTED130 for owner save/publication, no new report/PASS.
+No Gradle daemon active. No rerun. SDK runtime Maven redirect403 remains a separate blocker, never a disabled gate.
+Resume using a legitimate checkout/revision matching the selected assembled source; after Root publishes a different HEAD do not reuse old source identity silently.
+Before Lint resume:new local-start receipt/filename + strict Samsung4g/1worker/no-parallel, retain historical FAIL/interruption. No source/manifest/version/signing/keystore changes.

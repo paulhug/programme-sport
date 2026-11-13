@@ -1,0 +1,129 @@
+package com.programmesport.adaptive
+
+import com.programmesport.outing.*
+import kotlinx.coroutines.*
+import org.junit.Assert.*
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import java.time.Instant
+import java.util.concurrent.LinkedBlockingQueue
+import java.util.concurrent.TimeUnit
+import kotlin.coroutines.CoroutineContext
+
+/** Real runtime/store/IO; only the return dispatcher is gated to reproduce a late navigation callback. */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk=[34],application=TestSportApplication::class)
+class OutdoorTraceConsultationRaceTest {
+    private class Queue:CoroutineDispatcher() {
+        private val work=LinkedBlockingQueue<Runnable>()
+        override fun dispatch(context:CoroutineContext,block:Runnable) {work.add(block)}
+        fun next():Runnable=requireNotNull(work.poll(5,TimeUnit.SECONDS)) {"Synthetic caller continuation was not dispatched"}
+    }
+    private class Journal:OutingPersistence {
+        private val entries=linkedMapOf<String,MutableList<String>>()
+        var appended=0
+        override fun append(id:String,line:String) {entries.getOrPut(id){mutableListOf()}+=line;appended++}
+        override fun lines(id:String)=entries[id]?.toList().orEmpty()
+        override fun ids()=entries.keys.toList()
+        override fun delete(id:String)=entries.remove(id)!=null
+    }
+    private class Fixture {
+        var now=Instant.parse("2026-11-13T10:00:00Z")
+        val journal=Journal()
+        val runtime=OutdoorRecordingRuntime(OutingStore(journal)){now}
+        suspend fun start(title:String):OutingMetadata {
+            now=now.plusSeconds(10)
+            runtime.start(OutdoorKind.RUN,title,null,null,true,true)
+            return runtime.state.value.metadata!!
+        }
+        suspend fun finished(title:String):OutingMetadata {
+            val metadata=start(title)
+            runtime.accept(45.0,6.0,now,5.0,null)
+            now=now.plusSeconds(5);runtime.accept(45.00005,6.0,now,5.0,null)
+            runtime.finish()
+            return metadata
+        }
+    }
+
+    @Test fun aNewRecordingStartedAfterHistoryIoBeforeItsMainCallbackCannotBeReplacedByThatHistorySelection()=runBlocking {
+        val f=Fixture();val historical=f.finished("A");f.finished("B")
+        val queue=Queue();val scope=CoroutineScope(SupervisorJob()+queue)
+        val consultation=OutdoorTraceConsultation();val opened=mutableListOf<String>()
+        try {
+            scope.launch {consultation.open(f.runtime,historical,{true},{opened+=it})}
+            queue.next().run() // run caller until inspect IO suspends
+            val completedHistoryIo=queue.next() // IO published A; hold its caller continuation
+            assertEquals(historical.id,f.runtime.state.value.metadata!!.id)
+            val current=f.start("New recording")
+            val before=f.runtime.state.value
+            completedHistoryIo.run()
+            assertTrue(opened.isEmpty())
+            assertSame(before,f.runtime.state.value)
+            assertEquals(current.id,f.runtime.state.value.metadata!!.id)
+            assertEquals(OutdoorRecordingPhase.RECORDING,f.runtime.state.value.phase)
+            assertNotEquals(historical.id,current.id)
+        } finally {scope.cancel()}
+    }
+
+    @Test fun reverseHistoryCallbacksPublishOnlyTheLatestExactInspection()=runBlocking {
+        val f=Fixture();val a=f.finished("A");val b=f.finished("B");f.finished("C")
+        val queue=Queue();val scope=CoroutineScope(SupervisorJob()+queue)
+        val consultation=OutdoorTraceConsultation();val opened=mutableListOf<String>()
+        try {
+            scope.launch {consultation.open(f.runtime,a,{true},{opened+=it})}
+            queue.next().run();val aCompleted=queue.next()
+            scope.launch {consultation.open(f.runtime,b,{true},{opened+=it})}
+            queue.next().run();val bCompleted=queue.next()
+            bCompleted.run();aCompleted.run()
+            assertEquals(listOf(b.id),opened)
+            assertEquals(b.id,f.runtime.state.value.metadata!!.id)
+            assertEquals(OutdoorRecordingPhase.FINISHED,f.runtime.state.value.phase)
+        } finally {scope.cancel()}
+    }
+
+    @Test fun aRemovedScreenCannotReopenTheCompletedHistoricalRead()=runBlocking {
+        val f=Fixture();val a=f.finished("A");f.finished("B")
+        val queue=Queue();val scope=CoroutineScope(SupervisorJob()+queue)
+        val consultation=OutdoorTraceConsultation();val opened=mutableListOf<String>();var visible=true
+        try {
+            scope.launch {consultation.open(f.runtime,a,{visible},{opened+=it})}
+            queue.next().run();val completed=queue.next()
+            visible=false;consultation.retire();completed.run()
+            assertTrue(opened.isEmpty())
+            assertEquals(a.id,f.runtime.state.value.metadata!!.id) // read completed; no implicit command or resume
+            assertEquals(OutdoorRecordingPhase.FINISHED,f.runtime.state.value.phase)
+        } finally {scope.cancel()}
+    }
+
+    @Test fun theSameRecordingIdInPausedOrResumedPhaseRefusesAStaleHistoryInspectionWithoutAppendingOrRetiringItsSession()=runBlocking {
+        val f=Fixture();val a=f.start("A")
+        f.runtime.accept(45.0,6.0,f.now,5.0,null)
+        f.runtime.pause()
+        val paused=f.runtime.state.value
+        val ticket=f.runtime.commandTicket()!!
+        val writes=f.journal.appended
+        assertNull(f.runtime.inspectIfCurrent(a.id,paused,ticket))
+        assertSame(paused,f.runtime.state.value)
+        assertEquals(writes,f.journal.appended)
+        f.runtime.resume(true,true)
+        val resumed=f.runtime.state.value
+        assertNull(f.runtime.inspectIfCurrent(a.id,paused,ticket))
+        assertSame(resumed,f.runtime.state.value)
+        assertEquals(OutdoorRecordingPhase.RECORDING,resumed.phase)
+        assertEquals(a.id,resumed.metadata!!.id)
+    }
+
+    @Test fun aHistoryGestureRenderedBeforeAnotherRecapCannotReplaceThatNewerRecapEvenIfBothAreFinished()=runBlocking {
+        val f=Fixture();val a=f.finished("A")
+        val rendered=f.runtime.state.value;val ticket=f.runtime.commandTicket()!!
+        val b=f.finished("B");val current=f.runtime.state.value
+        val opened=mutableListOf<String>();val writes=f.journal.appended
+        val accepted=OutdoorTraceConsultation().open(f.runtime,a,{true},{opened+=it},expected=rendered,ticket=ticket)
+        assertFalse(accepted);assertTrue(opened.isEmpty())
+        assertSame(current,f.runtime.state.value)
+        assertEquals(b.id,current.metadata!!.id)
+        assertEquals(writes,f.journal.appended)
+    }
+}

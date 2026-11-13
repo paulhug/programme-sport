@@ -1,0 +1,17 @@
+[
+  {
+    "path": "engine-core/src/main/kotlin/com/programmesport/WeekActions.kt",
+    "sha256": "8cff0b878b67ad255263e417876d739e7f4cf981f344edd47694c3e85903bbf7",
+    "bytes": 7568
+  },
+  {
+    "path": "engine-core/src/main/kotlin/com/programmesport/SportPlanner.kt",
+    "sha256": "26d8ce5b063aacc2b3f8ef871b222034c315c3faf8ded55d2ca1de2d23093606",
+    "bytes": 71273
+  },
+  {
+    "path": "engine-core/src/test/kotlin/com/programmesport/CompositeWeekPreparationJourneyTest.kt",
+    "sha256": "bcc3c4fedb1c69c42d7b3768f109c467019816f575772527ce054abb56ce9e2c",
+    "bytes": 11032
+  }
+]

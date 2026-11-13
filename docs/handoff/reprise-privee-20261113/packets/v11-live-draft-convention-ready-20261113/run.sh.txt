@@ -1,0 +1,13 @@
+#!/bin/bash
+set -euo pipefail
+HERE=/tmp/v11-live-draft-convention-validation-20261113
+LIB=/tmp/v11-jvm-20261113-a/tools/local-jvm-harness/libs
+JAVA=/workspace/sport-toolchain/java21/bin/java
+COMPILER="$LIB/kotlin-compiler-embeddable-2.4.20.jar:$LIB/kotlin-stdlib-2.4.20.jar:$LIB/kotlin-script-runtime-2.4.20.jar:$LIB/kotlin-reflect-2.4.20.jar:$LIB/annotations-26.0.2.jar:$LIB/kotlinx-coroutines-core-jvm-1.10.2.jar"
+CP="/tmp/v11-live-equipment-entry-validation-20261113/out/main:/tmp/v11-band-declaration-validation-20261113/out/core-main:$(cat /tmp/v11-live-equipment-entry-validation-20261113/classpath.txt)"
+MODE=${1:-green}
+SOURCE="$HERE/experience-2027/src/main/kotlin/com/programmesport/experience/training/LiveSetLoadSteps.kt"
+if [ "$MODE" = red ]; then SOURCE="$HERE/LiveSetLoadSteps-before.kt"; fi
+mkdir -p "$HERE/$MODE/out"
+"$JAVA" -Xmx1g -cp "$COMPILER" org.jetbrains.kotlin.cli.jvm.K2JVMCompiler -no-stdlib -Werror -jvm-target 17 -cp "$CP" -d "$HERE/$MODE/out" "$SOURCE" "$HERE/experience-2027/src/test/kotlin/com/programmesport/experience/training/LiveDraftConventionNoticeTest.kt" "$HERE/experience-2027/src/test/kotlin/com/programmesport/experience/training/LiveSetLoadStepsTest.kt"
+"$JAVA" -Xmx1g -cp "$HERE/$MODE/out:$CP" org.junit.runner.JUnitCore com.programmesport.experience.training.LiveDraftConventionNoticeTest com.programmesport.experience.training.LiveSetLoadStepsTest

@@ -1,0 +1,16 @@
+{
+  "scope": "LOCAL_H4_PLUS_TWO_FIXES_COMPILATION",
+  "task": ":app-ui:compileDebugUnitTestKotlin",
+  "compiled_dependencies": [
+    ":app-ui:compileDebugKotlin"
+  ],
+  "exit_code": 0,
+  "elapsed_gradle_report": "5m03s",
+  "actual_source_manifest": "h4-two-causal-fixes-source-sha256.tsv",
+  "assembly_manifest": "h4-two-causal-fixes-overlay.json",
+  "base_git_sha": "24d3c0a50aecb0538aaee83e4cad1d88dc137e26",
+  "log": "/tmp/v11-official-gradle-run-20261113/h4-hostfix-testcompile.log",
+  "log_sha256": "4a4f18938c5238f51bbeb9892dd8842672b19d4d7be0688ddc052fb98ea1e118",
+  "test_bodies_executed": false,
+  "CI_gate_claim": false
+}

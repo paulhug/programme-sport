@@ -1,0 +1,5 @@
+de5e36d1f7a7590bc04293a01103974434438ef276348acd9c4c56e0bbbaf91b  app-ui/src/main/kotlin/com/programmesport/adaptive/OutingCommandBar2027.kt
+40fc4dd87ef90a7c7ded37eb12df05ecd529e17f9896c5bd721dd3ed6ce9c9b3  app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorOutingCommands.kt
+4c7429c714cc31cee653db2301274ac801ec2dbfbd9026f056690487104893d2  app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingAccess2027.kt
+b4766a95489d4984a82765d8a715edc8790cfecdf82ff9cb05c4bdb1ca7ada7e  app-ui/src/test/kotlin/com/programmesport/adaptive/OutingCommandAuthorityTest.kt
+be221115eee67f12e9d1adf0e36067782860f4cc2b45425c4c00982046e988e9  app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorFinishWithoutMapJourneyTest.kt

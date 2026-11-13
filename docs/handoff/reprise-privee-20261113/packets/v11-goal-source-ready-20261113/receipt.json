@@ -1,0 +1,43 @@
+{
+  "files": [
+    "engine-core/src/main/kotlin/com/programmesport/GoalProgress.kt",
+    "engine-core/src/main/kotlin/com/programmesport/RunningGoals.kt",
+    "engine-core/src/test/kotlin/com/programmesport/GoalFactSourceContinuityTest.kt",
+    "experience-2027/src/main/kotlin/com/programmesport/experience/progress/ProgressUniverse.kt",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/GoalProgressSourceBinding.kt",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/Progress2027.kt",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/Programs2027Host.kt",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/ExerciseProgressScreen.kt",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/GoalProgressSourceBindingTest.kt",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/GoalProgressExactSourceJourneyTest.kt"
+  ],
+  "newCoreTests": 6,
+  "red": {
+    "type": "API-only additive proof field + compatible callback, original unpopulated fact factories",
+    "tests": 6,
+    "failures": 5
+  },
+  "targetedGreen": {
+    "tests": 12,
+    "failures": 0
+  },
+  "protectedRegression": {
+    "existingTests": 136,
+    "newTests": 6,
+    "total": 142,
+    "failures": 0,
+    "seconds": 7.093
+  },
+  "appBindingTestsWrittenNotRun": 3,
+  "composeNavigationTestsWrittenNotRun": 3,
+  "changes": [
+    "GoalFact carries optional typed source proof from actual construction IDs; no dates/value matching, no synthetic-observation-prefix parsing.",
+    "RunningGoals optional typed callback captures actual Activity beside its synthesized observation; original API/IDs/values/order retained, checked in real-run correction/removal/replacement regression. Public GoalProgress.analyze API preserved via private proof-aware delegate.",
+    "Progress detail rows carry exact proofs. Goal chart IDs use source identity only when supplied; absent proof remains unopenable and legacy selection invalidation remains. Existing calculation/achievement formulas unchanged.",
+    "RAM canonical lease rejects changed/removed/ambiguous source; disposed page owner rejects queued source click. Existing ProgressSources handles exact navigation; Root Main patch adds data epoch/journal gesture guard."
+  ],
+  "mainPatchApplied": false,
+  "sdkOrAndroidExecuted": false,
+  "storageSchemaOrDTOChanged": false,
+  "validationDirectory": "/tmp/v11-goal-source-validation-20261113"
+}

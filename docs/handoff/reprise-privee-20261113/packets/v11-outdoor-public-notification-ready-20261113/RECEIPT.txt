@@ -1,0 +1,15 @@
+Locked notification public-version privacy — READY for H
+
+2 new sources + Root-only OutdoorRecordingService patch. Service not directly edited. Not part of disposable QA24d3/QA8 source or local Gradle run.
+
+Proven leak: Service notification(card) set private visibility but publicVersion copied card.title/card.text. OutingNotification.measuredLine includes actual measured distance + local departure HH:mm. Both therefore enter Android's publicly rendered lock-screen version. Current model already excludes place/planned length/coordinates/zone-id, so no claim those were currently leaked.
+
+Correction: new OutdoorNotificationPrivacy.publicVersion(context,kind) accepts only the closed Kind enum; no Card or source values. Existing static recording/paused/GPS/status/permission/service cues remain, preserving acquired public title assertions (TITLE_RECORDING and TEXT_SERVICE). No private text, arbitrary title, distance, departure, source id or PendingIntent enters publicVersion. Public when=0/showWhen=false avoids copying/displaying a personal departure/update clock. Private notification builder/text/actions/intents/ongoing flags and access routes remain untouched.
+
+Root patch:/tmp/v11-outdoor-public-notification-service-root.patch (2 lines replaced by helper call). Current Service context matched uniquely. Root must apply the patch in working H for this new boundary to be used. No foreground restart, signature, permission/channel setting, schema/data/crypto/backup change.
+
+6 SDK tests WRITTEN ONLY, NOT COMPILED OR EXECUTED: actual private Service notification factory via fixture-only reflection (no START/provider/grant/post); private distance/departure retained but public omitted; free title/text injected synthetic markers never public; all6 status kinds closed; stopped notice/actions/open identity retained; actual Android Parcelable roundtrip still separates public/private; existing ActiveSessionNotification public static text remains private-value-free. Actual Notification/Parcel/PendingIntent objects, no copied notification implementation and no phone claim. Existing acquired assertions unchanged.
+
+Read-only sync audit: app-owned Notification builders/post sites found only OutdoorRecordingService and ActiveSessionNotification. HealthAutoWork/HealthManualImportWork/Samsung work sources contain no ForegroundInfo/notification builder. ActiveSession public version already uses constant Programme Sport/Séance en cours, checked by written regression. No claim about notifications owned by Samsung Health or Android itself.
+
+Verification: lexical imports OK1710files/1360symbols; delimiters2sources OK + Root patch context match. No SDK/app/JVM clone/Gradle/CI/device execution. Actor2 remains sole Gradle executor. All measurements/tokens in fixtures synthetic.

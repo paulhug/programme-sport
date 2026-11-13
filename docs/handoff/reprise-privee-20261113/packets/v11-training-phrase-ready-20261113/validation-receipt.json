@@ -1,0 +1,9 @@
+{
+  "pureTests": 19,
+  "compiler": "Kotlin2.4.20 -Werror JVM17 Java21",
+  "actualDependencyClosure": "/tmp/v11-phrase-validation-20261113/green",
+  "log": "/tmp/v11-phrase-validation-20261113/green/jvm.log",
+  "androidExecuted": false,
+  "pureSourcesMatchCheckout": true,
+  "historicalPhraseTestsUnchanged": true
+}

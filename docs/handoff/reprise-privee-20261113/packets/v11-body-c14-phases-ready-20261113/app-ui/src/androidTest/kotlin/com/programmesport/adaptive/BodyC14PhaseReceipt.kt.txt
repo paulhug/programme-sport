@@ -1,0 +1,38 @@
+package com.programmesport.adaptive
+
+/** Test-only ledger. Never accepts world objects, text, region identities or device context.
+ * All action intervals use the SAME elapsedRealtimeNanos clock. nanoTime draw spans
+ * are durations supplied separately, never subtracted from an elapsedRealtime anchor.
+ */
+internal class BodyC14PhaseReceipt(val source: String, private val now: () -> Long) {
+    enum class Phase {
+        OPEN_KNOWN_READINGS_SEMANTICS, OPEN_MINIMAL_HARDWARE_COMMIT,
+        OPEN_MINIMAL_DRAW_DURATION, OPEN_INTERACTIVE_DETAILS_SEMANTICS,
+        REGION_MINIMAL_HARDWARE_COMMIT, REGION_MINIMAL_DRAW_DURATION,
+        REGION_HISTORY_SEMANTICS
+    }
+    private val values = linkedMapOf<Phase, Long>()
+    private var open: Long? = null
+    private var region: Long? = null
+    init { require(source.matches(Regex("[0-9a-f]{40}")) && source != "0".repeat(40)) }
+    @Synchronized fun beginOpen() { check(open == null); open = now() }
+    @Synchronized fun beginRegion() {
+        check(open != null && region == null && Phase.OPEN_INTERACTIVE_DETAILS_SEMANTICS in values)
+        region = now()
+    }
+    @Synchronized fun observe(phase: Phase, at: Long = now()) {
+        check(phase != Phase.OPEN_MINIMAL_DRAW_DURATION && phase != Phase.REGION_MINIMAL_DRAW_DURATION)
+        val anchor = if (phase.name.startsWith("REGION_")) region else open
+        val duration = at - checkNotNull(anchor)
+        require(duration >= 0)
+        values.putIfAbsent(phase, duration)
+    }
+    @Synchronized fun draw(region: Boolean, startedNano: Long, finishedNano: Long) {
+        require(finishedNano >= startedNano)
+        check(if (region) this.region != null else open != null)
+        values.putIfAbsent(if (region) Phase.REGION_MINIMAL_DRAW_DURATION else Phase.OPEN_MINIMAL_DRAW_DURATION,
+            finishedNano - startedNano)
+    }
+    @Synchronized fun complete(): Boolean = values.keys == Phase.entries.toSet()
+    @Synchronized fun snapshot(): Map<Phase, Long> = values.toMap()
+}

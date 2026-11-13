@@ -1,0 +1,24 @@
+JUnit version 4.13.2
+..E.E.E
+Time: 2.924
+There were 3 failures:
+1) theLatestDailyRepresentativeAnchorsTheSameTrendAndForecastEvenWithALaterLowerSet(com.programmesport.programme.CompositeForecastDailyAnchorJourneyTest)
+org.junit.ComparisonFailure: expected:<Tendance observée : [2] répétitions par sem...> but was:<Tendance observée : [1,5] répétitions par sem...>
+	at org.junit.Assert.assertEquals(Assert.java:117)
+	at org.junit.Assert.assertEquals(Assert.java:146)
+	at com.programmesport.programme.CompositeForecastDailyAnchorJourneyTest.theLatestDailyRepresentativeAnchorsTheSameTrendAndForecastEvenWithALaterLowerSet(CompositeForecastDailyAnchorJourneyTest.kt:53)
+2) correctionWithdrawalTargetRevisionAndClearedDeadlineReuseOnlyTheirCurrentCanonicalSources(com.programmesport.programme.CompositeForecastDailyAnchorJourneyTest)
+java.lang.AssertionError
+	at org.junit.Assert.fail(Assert.java:87)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at org.junit.Assert.assertTrue(Assert.java:53)
+	at com.programmesport.programme.CompositeForecastDailyAnchorJourneyTest.correctionWithdrawalTargetRevisionAndClearedDeadlineReuseOnlyTheirCurrentCanonicalSources(CompositeForecastDailyAnchorJourneyTest.kt:82)
+3) equalTimestampFactsNeverChooseADifferentForecastBecauseCanonicalHeadsWereIteratedInAnotherOrder(com.programmesport.programme.CompositeForecastDailyAnchorJourneyTest)
+org.junit.ComparisonFailure: expected:<Tendance observée : [1,5] répétitions par sem...> but was:<Tendance observée : [2] répétitions par sem...>
+	at org.junit.Assert.assertEquals(Assert.java:117)
+	at org.junit.Assert.assertEquals(Assert.java:146)
+	at com.programmesport.programme.CompositeForecastDailyAnchorJourneyTest.equalTimestampFactsNeverChooseADifferentForecastBecauseCanonicalHeadsWereIteratedInAnotherOrder(CompositeForecastDailyAnchorJourneyTest.kt:67)
+
+FAILURES!!!
+Tests run: 4,  Failures: 3
+

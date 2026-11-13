@@ -1,0 +1,115 @@
+{
+  "status": "PASS",
+  "ownedPublishFiles": {
+    "engine-core/src/main/kotlin/com/programmesport/TrajectoryAdoption.kt": "c6da2312bdab54e66e167616af12a8aec619d1b5e30ae15914603549a708d361",
+    "engine-core/src/test/kotlin/com/programmesport/CompositeAdaptationFactFreshnessJourneyTest.kt": "0164687e700d69290f17806f16de0f9c9ea59a1fb29d781fa9c8cbb9fd754b45"
+  },
+  "baselineMain": {
+    "path": "/tmp/v11-ui-g-pure-validation-20261113",
+    "compiledMainModules": [
+      "domain-model",
+      "content",
+      "engine-core"
+    ],
+    "compiledBy": "Root immutable G81 exit0; external baseline, not rebuilt by this task",
+    "sourceSelection": "/tmp/v11-ui-integration-20261113-g/source-selection.json",
+    "dependenciesSha256": "8c2b739a23a4d9e51ef26acdedbb5c9868e3250bf9ec1a88d5940f9fa27d13e3"
+  },
+  "compiledMainModulesThisRun": [
+    "engine-core overlay (11 exact sources; own TrajectoryAdoption + Calendar248/Provenance232/Forecast68/Numeric71 dependencies)"
+  ],
+  "compiledOverlaySources": {
+    "engine-core/src/main/kotlin/com/programmesport/TrajectoryAdoption.kt": "c6da2312bdab54e66e167616af12a8aec619d1b5e30ae15914603549a708d361",
+    "engine-core/src/main/kotlin/com/programmesport/PlannedSessionProvenance.kt": "0ec5bb0686589093be582de4cf92cedb11cb0b62f81eedb6039d531ac755a3b3",
+    "engine-core/src/main/kotlin/com/programmesport/PlannedSessionFollowUp.kt": "cdfb82ba35cb7023bd1b0b33b5c322697dc072559c0f2e37b3dbf6956d978f42",
+    "engine-core/src/main/kotlin/com/programmesport/WeekActions.kt": "98acbdbc307686b55c23e3ed4c26788d1ca3b8efae360b581b2b73e10cb95c46",
+    "engine-core/src/main/kotlin/com/programmesport/ExplicitNumericCorrections.kt": "2e4be605c295fa5bf9abe2bdeae03c2f07282fe6a2ac7c73a5d3f6fb5eb75db1",
+    "engine-core/src/main/kotlin/com/programmesport/SportPlanner.kt": "7db5eac18d6c928d386614cf8c4478728be1cc205f9775f438c26efda63f64df",
+    "engine-core/src/main/kotlin/com/programmesport/PlannedActivityCalendar.kt": "83884abacc2a9f52ded7208a9905b584295cdcb6ace16333ac866238548eb9c9",
+    "engine-core/src/main/kotlin/com/programmesport/PlannedActivityRelocation.kt": "0ba4731922b1fcd4b8fd48612efb29de9070c01ba6c8f545fbe33dca3639bc30",
+    "engine-core/src/main/kotlin/com/programmesport/programme/ProgramSheet.kt": "4b6100c0544b58ed782525ba345a0f25e1b266b19e25184724cf82cf4372ed62",
+    "engine-core/src/main/kotlin/com/programmesport/programme/ProgramProgress.kt": "919426082e9d80c69bfc2b606f7b539bea982da549588278c12e6b619a66ac1b",
+    "engine-core/src/main/kotlin/com/programmesport/chemin/AmbitionMagnitudes.kt": "0bf94a71cadb6dacd15a7bbf3395267d98a5ad5199721335782a940f5ddd868a"
+  },
+  "compiledTestModules": [
+    "engine-core"
+  ],
+  "compiledTestSources": {
+    "engine-core/src/test/kotlin/com/programmesport/PrescriptionPlanningTest.kt": "73f7bbb920fc05033020fc01aa75381c45e3833696c00f5da8ce4b36e8d97567",
+    "engine-core/src/test/kotlin/com/programmesport/SessionOnDemandDurationTest.kt": "6a3cc0d3cc25c9aa32b3e0915d8d4729143c9ef24db42b17f72a0fc5c536aadb",
+    "engine-core/src/test/kotlin/com/programmesport/CoachRecoveryPartialJourneyTest.kt": "b945db18b8abaf731b018950af740c73c5ae6e8611371b73f11984d38bddedeb",
+    "engine-core/src/test/kotlin/com/programmesport/TrajectoryAdoptionMoveFreshnessTest.kt": "43ffe1c71d55173700b37c538f8d3655f96d6c65cb964d56160597daea8b9f15",
+    "engine-core/src/test/kotlin/com/programmesport/TrajectorySimulatorV3Test.kt": "df6f30986ef51a327ef8c29f95555e7866b89687b284871ed06b8f820870d041",
+    "engine-core/src/test/kotlin/com/programmesport/TrajectorySimulatorV2Test.kt": "54271b2d1a83bc2a99b0086ef91bce7bee05e5c89f774f7078392efb8428ffbf",
+    "engine-core/src/test/kotlin/com/programmesport/TrajectorySimulatorTest.kt": "3f81c312a7411f9a09ada2e86c85fc471d07ad5c54a70d2d98468acf60ce3557",
+    "engine-core/src/test/kotlin/com/programmesport/CompositeAdaptationFactFreshnessJourneyTest.kt": "0164687e700d69290f17806f16de0f9c9ea59a1fb29d781fa9c8cbb9fd754b45"
+  },
+  "red": {
+    "tests": 4,
+    "failures": 2,
+    "seconds": 2.087,
+    "log": "junit-red.log",
+    "sameNewTestBytesAsGreen": true,
+    "baselineSourceSha256": "3507375a472fe13e9534f9a70215f90bf2ec572a570f176865306f54765968d4",
+    "cause": "Real EDIT_RESULT changes observed PARTIAL fatigue; load correction changes current dose; old card still matches because ACTIVITY fingerprint omits rows and dose"
+  },
+  "targetedGreen": {
+    "tests": 4,
+    "failures": 0,
+    "seconds": 4.353,
+    "log": "junit-green.log"
+  },
+  "green": {
+    "tests": 65,
+    "classes": 8,
+    "failures": 0,
+    "seconds": 11.519,
+    "log": "junit-final-cwd.log"
+  },
+  "harnessCorrection": {
+    "firstExpandedTests": 65,
+    "firstExpandedFailures": 1,
+    "log": "junit-final.log",
+    "cause": "Acquired no-persistence test reads two exact main sources via relative paths; initial cwd lacked files",
+    "fix": "JUnit only rerun in source-inspection-root containing the exact compiled baseline TrajectorySimulator/TrajectorySimulation sources; no assertion changed, no recompilation"
+  },
+  "jvm": {
+    "java": "/workspace/sport-toolchain/java21/bin/java",
+    "kotlin": "2.4.20",
+    "target": 17,
+    "flags": [
+      "-nowarn"
+    ],
+    "Werror": false,
+    "maxHeapCompiler": "1g",
+    "maxHeapJUnit": "1g",
+    "sequentialOnly": true
+  },
+  "semantics": [
+    "Explicit engine-dose JSON projection for observed Activity freshness; no Activity serialization added",
+    "Rows preserve identity, doses, load conventions, effort, technique and current review conditions",
+    "Target projection includes dose/structure and recovery marker dose/episode; no free reason/evidence/prose/presentation/suggestion serialized",
+    "Conflict presence only; no clinical keys/values, fieldSources, raw transport/GPS identifiers added",
+    "Known context tags only, not arbitrary private context text",
+    "Existing notes source remains separate and non-read; source name/origin and planned fingerprint contract unchanged",
+    "No fatigue formula, prediction, threshold, allocation, duration, consent, model header, domain schema or persisted format change",
+    "Actual ADOPT/held6; SessionReducer PARTIAL/calibration/EDIT_RESULT, source freshness, lightened30min proposal, source exclusion and note separation tested"
+  ],
+  "excluded": [
+    "Full suite",
+    "domain-model tests",
+    "content tests",
+    "SDK/app/data-local/connectors compilation",
+    "Gradle/Git/Android/CI",
+    "UI/Assistant changes",
+    "WorkingMain underlays",
+    "Health consent/header-policy mutations"
+  ],
+  "frozenHarness": "/tmp/v11-composite-adaptation-freshness-validation-20261113",
+  "lastActivity": "All JVMs exit0 at13:06UTC; owner stop requested, sources+proofs frozen, no new development",
+  "priorGelsPreserved": [
+    "/tmp/v11-reservation-source-day-tested-20261113",
+    "/tmp/v11-planned-programme-attribution-tested-20261113",
+    "/tmp/v11-composite-forecast-anchor-tested-20261113"
+  ]
+}

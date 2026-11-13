@@ -1,0 +1,77 @@
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/CloudAssistant.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/CloudAssistant.kt
+@@ -28,6 +28,7 @@
+ import kotlinx.coroutines.ensureActive
+ import kotlinx.coroutines.withContext
+ import kotlinx.coroutines.flow.first
++import kotlinx.coroutines.flow.update
+ import com.programmesport.RouteController
+ 
+ /**
+@@ -99,8 +100,11 @@
+     private val commitWebRisk: (android.content.SharedPreferences.Editor) -> Boolean = { it.commit() }) {
+     private val prefs = context.getSharedPreferences("assistant-cloud", Context.MODE_PRIVATE)
+     /** Chaque changement d'accord se voit : les récits affichés en dépendent (révocation immédiate). */
+-    val changes = kotlinx.coroutines.flow.MutableStateFlow(0)
+-    @Volatile private var policyRevision: Any = Any()
++    private val processPolicy=synchronized(policyLock) {policies.getOrPut(prefs) {ProcessPolicy()}}
++    val changes = processPolicy.changes
++    private var policyRevision:Any
++        get()=processPolicy.revision
++        set(value) {processPolicy.revision=value}
+     /** Process-local epoch: revoke then reallow cannot revive a request holding old context. */
+     fun accessRevision(): Any = policyRevision
+     var enabled: Boolean
+@@ -110,7 +114,7 @@
+             if (enabled != value) policyRevision = Any()
+             prefs.edit().putBoolean("enabled", value).apply()
+             if (revoked) onAccessRevoked()
+-            changes.value++
++            changes.update {it+1}
+         }
+     val model: String get() = prefs.getString("model", MistralProtocol.DEFAULT_MODEL) ?: MistralProtocol.DEFAULT_MODEL
+     /** Consentement séparé : sans lui, l'accès Santé de l'Assistant est coupé quand il répond en ligne. */
+@@ -121,12 +125,12 @@
+             if (healthConsent != value) policyRevision = Any()
+             prefs.edit().putBoolean("health", value).apply()
+             if (revoked) onAccessRevoked()
+-            changes.value++
++            changes.update {it+1}
+         }
+     /** L'IA imposée par la personne (sélecteur de l'Assistant) : AUTO, MISTRAL, CLAUDE, PHONE ou ENGINE. */
+     var forced: String
+         get() = prefs.getString("forced", "AUTO") ?: "AUTO"
+-        set(value) { prefs.edit().putString("forced", value).apply(); changes.value++ }
++        set(value) { prefs.edit().putString("forced", value).apply(); changes.update {it+1} }
+     /** Confirmed pre-send markers survive process loss without changing budget/journal schemas. */
+     fun webSearchAllowed(period: String, remainingMicros: Long): Boolean = synchronized(webRiskLock) {
+         // Only one current-month web response may be in flight or have unknown cost.
+@@ -168,10 +172,16 @@
+         }
+         check(commitWebRisk(edit)) { "Garde web non confirmée." }
+         unconfirmedWebAttempts[prefs]?.remove(token)
+-        changes.value++
+-    }
+-
++        changes.update {it+1}
++    }
++
++    private class ProcessPolicy {
++        @Volatile var revision:Any=Any()
++        val changes=kotlinx.coroutines.flow.MutableStateFlow(0)
++    }
+     private companion object {
++        val policyLock=Any()
++        val policies=java.util.WeakHashMap<android.content.SharedPreferences,ProcessPolicy>()
+         const val WEB_ATTEMPT_PREFIX = "web-attempt:"
+         val webRiskLock = Any()
+         // Non-secret fallback shared by recreated owners if a preference write is refused.
+@@ -184,7 +194,7 @@
+         if (paused(provider) != value) policyRevision = Any()
+         prefs.edit().putBoolean("paused-$provider", value).apply()
+         if (revoked) onAccessRevoked()
+-        changes.value++
++        changes.update {it+1}
+     }
+ }
+ 

@@ -1,0 +1,5 @@
+0e39e3f3689f68d0bc87043b63f905d9118bba0e940b8a4bc5cdfa85c91da119  app-ui/src/main/kotlin/com/programmesport/adaptive/Forms.kt
+017915574b119d65b24623446141a558337136dac5d9a2f3381894c3ad1a998f  app-ui/src/main/kotlin/com/programmesport/adaptive/JournalFormContinuity.kt
+52382a8163628f0c14aed127120fa4523b6802423d7ad46443ae6059b7405724  app-ui/src/test/kotlin/com/programmesport/adaptive/JournalFormAtomicRepositoryTest.kt
+381ff1c803da5650405fbf628be8e84c1cb671445da282aa5d532f754e8f4ade  app-ui/src/test/kotlin/com/programmesport/adaptive/JournalFormPreservationJourneyTest.kt
+69d3a539e9b8950671a62beb859007c68c7520ab95cbc93338916e0e84957091  app-ui/src/test/kotlin/com/programmesport/adaptive/JournalFormGestureJourneyTest.kt

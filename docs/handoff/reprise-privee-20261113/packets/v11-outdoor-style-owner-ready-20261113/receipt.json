@@ -1,0 +1,22 @@
+{
+  "baseRendererSHA256": "ebccef13465acda554138ebee505bdfb8f8dfba2998e1035e22f2f5cfadc6cd8",
+  "files": [
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/MapLibreRouteRenderer.kt",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/NativeMapSourceDelivery.kt",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/NativeMapStyleSession.kt",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/NativeMapStyleEffect.kt",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/NativeMapStyleSessionTest.kt",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/NativeMapCachedStyleJourneyTest.kt",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/NativeMapResumeSourceJourneyTest.kt"
+  ],
+  "newTests": 6,
+  "testsExecuted": false,
+  "androidOrGpuExecuted": false,
+  "frozenReservedFilesModified": false,
+  "causes": [
+    "style-local effects keyed only by loaded Boolean miss instant cached style replacements",
+    "source effects used structural equality despite referential admission",
+    "duplicate callback could replace received style or replay style/camera revision"
+  ],
+  "fixtureAdjustment": "Multi-host source test previously delivered an initial style then replaced it using the already-completed ticket. Shared style is now supplied to Host construction; all assertions retained."
+}

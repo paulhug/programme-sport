@@ -1,0 +1,18 @@
+#!/bin/bash
+set -euo pipefail
+TASK_HERE=/tmp/v11-body-voyage-validation-20261113
+TASK_BASE=/tmp/v11-ui-d-pure-validation-20261113
+TASK_G=/tmp/v11-body-cancellation-validation-20261113
+TASK_LIB=/tmp/v11-jvm-20261113-a/tools/local-jvm-harness/libs
+TASK_JAVA=/workspace/sport-toolchain/java21/bin/java
+TASK_COMPILER="$TASK_LIB/kotlin-compiler-embeddable-2.4.20.jar:$TASK_LIB/kotlin-stdlib-2.4.20.jar:$TASK_LIB/kotlin-script-runtime-2.4.20.jar:$TASK_LIB/kotlin-reflect-2.4.20.jar:$TASK_LIB/annotations-26.0.2.jar:$TASK_LIB/kotlinx-coroutines-core-jvm-1.10.2.jar"
+TASK_CP="$(cat "$TASK_BASE/dependencies.txt")$TASK_G/out/main:$TASK_BASE/out/experience:$TASK_BASE/out/anatomy-v2:$TASK_BASE/out/editorial-2027:$TASK_BASE/out/map-v2:$TASK_BASE/out/route-safety-v2:$TASK_BASE/out/domain-model:$TASK_BASE/out/content:$TASK_BASE/out/engine-core"
+TASK_JUNIT="$TASK_LIB/junit-4.13.2.jar:$TASK_LIB/hamcrest-core-1.3.jar"
+mkdir -p "$TASK_HERE/out/main" "$TASK_HERE/out/test" "$TASK_HERE/out/legacy"
+"$TASK_JAVA" -Xmx1g -cp "$TASK_COMPILER" org.jetbrains.kotlin.cli.jvm.K2JVMCompiler -no-stdlib -jvm-target 17 -nowarn -module-name experience-2027 -Xfriend-paths="$TASK_BASE/out/experience,$TASK_G/out/main" -cp "$TASK_CP" -d "$TASK_HERE/out/main" "$TASK_HERE/experience-2027/src/main/kotlin/com/programmesport/experience/body/BodyVoyage.kt" > "$TASK_HERE/main-build.log" 2>&1
+"$TASK_JAVA" -Xmx1g -cp "$TASK_COMPILER" org.jetbrains.kotlin.cli.jvm.K2JVMCompiler -no-stdlib -jvm-target 17 -nowarn -module-name experience-2027 -Xfriend-paths="$TASK_HERE/out/main,$TASK_BASE/out/experience,$TASK_G/out/main" -cp "$TASK_HERE/out/main:$TASK_CP:$TASK_JUNIT" -d "$TASK_HERE/out/test" "$TASK_HERE/experience-2027/src/test/kotlin/com/programmesport/experience/body/BodyVoyageCountingTest.kt" "$TASK_HERE/PublicVoyageMethods.kt" > "$TASK_HERE/test-build.log" 2>&1
+"$TASK_JAVA" -Xmx1g -cp "$TASK_HERE/out/test:$TASK_HERE/out/main:$TASK_CP:$TASK_JUNIT" org.junit.runner.JUnitCore com.programmesport.experience.body.BodyVoyageCountingTest > "$TASK_HERE/new-junit.log" 2>&1
+cat "$TASK_HERE/new-junit.log"
+"$TASK_JAVA" -Xmx1g -cp "$TASK_COMPILER" org.jetbrains.kotlin.cli.jvm.K2JVMCompiler -no-stdlib -jvm-target 17 -nowarn -module-name experience-2027 -Xfriend-paths="$TASK_BASE/out/experience,$TASK_G/out/main" -cp "$TASK_CP" -d "$TASK_HERE/out/legacy" "$TASK_HERE/legacy/BodyVoyage.kt" > "$TASK_HERE/legacy-build.log" 2>&1
+"$TASK_JAVA" -Xmx1g -cp "$TASK_HERE/out/test:$TASK_HERE/out/legacy:$TASK_CP:$TASK_JUNIT" PublicVoyageMethods > "$TASK_HERE/legacy-public-junit.log" 2>&1
+cat "$TASK_HERE/legacy-public-junit.log"

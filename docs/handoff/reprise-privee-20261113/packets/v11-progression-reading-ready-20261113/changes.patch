@@ -1,0 +1,354 @@
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/ProgramProgressBinding.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/ProgramProgressBinding.kt
+@@ -44,13 +44,16 @@
+                 !(reading.goal.kind == com.programmesport.programme.ProgramSheet.Kind.LIFT && latest != null && latest.loadKind == null)
+             val seriesIdentity = identity(ambitionId.orEmpty(), reading.goal.kind.name, reading.goal.exercise.orEmpty(),
+                 reading.goal.labelFr, convention, reading.goal.unit, reading.lowerIsBetter.toString(),
+-                reading.goal.start.toString(), reading.goal.peak.toString(), reading.goal.targets.joinToString(","))
++                reading.goal.start.toString(), reading.goal.peak.toString(), reading.goal.targets.joinToString(","),
++                reading.goal.windowSeconds.toString())
+             val series = com.programmesport.AssistantGateway.digest(seriesIdentity.toByteArray(Charsets.UTF_8))
+             fun value(v: Double) = if (reading.goal.kind == com.programmesport.programme.ProgramSheet.Kind.PACE)
+                 com.programmesport.pace(Math.round(v).toInt()) else "${com.programmesport.number(v)} $pointUnit".trim()
+             AmbitionProgressReading(
+                 key = series,
+-                titleFr = reading.goal.labelFr + if (groups.size > 1) " · $pointUnit" else "",
++                titleFr = reading.goal.labelFr + reading.goal.windowSeconds?.let {
++                    " en ${com.programmesport.HumanDuration.seconds(it.toLong(),com.programmesport.HumanDuration.Precision.SECONDS)}"
++                }.orEmpty() + if (groups.size > 1) " · $pointUnit" else "",
+                 points = points.map { p -> AmbitionProgressPoint(
+                     id = identity(p.sourceKind.orEmpty(), p.sourceParentId.orEmpty(), p.sourceId), at = p.at, value = p.value,
+                     readingFr = "${day(p)} · ${value(p.value)}" +
+@@ -63,6 +66,7 @@
+                 rangeFr = if (points.isEmpty()) "Aucun repère enregistré pour cette ambition."
+                     else "${day(points.first())} → ${day(points.last())} · ${points.size} repères. Échelle : " +
+                         "${value(points.minOf { it.value })} à ${value(points.maxOf { it.value })}.",
++                lowerIsBetter = reading.lowerIsBetter,
+                 health = reading.goal.kind == com.programmesport.programme.ProgramSheet.Kind.BODY_WEIGHT,
+                 reviewRecommended = current && reading.reviewRecommended, reviewReasonFr = reading.reviewReasonFr.takeIf { current },
+             )
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/AmbitionProgress2027.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/AmbitionProgress2027.kt
+@@ -18,7 +18,8 @@
+ internal data class AmbitionProgressReading(val key: String, val titleFr: String,
+     val points: List<AmbitionProgressPoint>, val trendFr: String, val forecastFr: String,
+     val explanationFr: List<String>, val rangeFr: String, val health: Boolean = false,
+-    val reviewRecommended: Boolean = false, val reviewReasonFr: String? = null) {
++    val reviewRecommended: Boolean = false, val reviewReasonFr: String? = null,
++    val lowerIsBetter: Boolean = false) {
+     val narrationScene: com.programmesport.FactNarrator.Scene get() =
+         if (health) com.programmesport.FactNarrator.Scene.HEALTH else com.programmesport.FactNarrator.Scene.PROGRAM
+ }
+@@ -41,7 +42,11 @@
+             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                 Text(reading.titleFr, style = MaterialTheme.typography.titleMedium)
+                 Text(reading.rangeFr, style = MaterialTheme.typography.bodySmall)
+-                if (reading.points.size >= 2) AmbitionProgressCurve(reading, selectedPoint?.id) { memory.select(reading.key, it) }
++                if (reading.points.size >= 2) {
++                    AmbitionProgressCurve(reading, selectedPoint?.id) { memory.select(reading.key, it) }
++                    if (reading.lowerIsBetter) Text("Une valeur plus faible va vers le haut de cette courbe.",
++                        Modifier.testTag("ambition-progress-direction"),style=MaterialTheme.typography.bodySmall)
++                }
+                 if (selected != null && selectedPoint == null) {
+                     Text("Le repère choisi ne figure plus dans cette lecture : il a été corrigé, retiré ou se trouve hors de la fenêtre affichée.",
+                         Modifier.testTag("ambition-progress-selection-missing").semantics { liveRegion = LiveRegionMode.Polite })
+@@ -112,7 +117,7 @@
+     val first = points.minOf { it.at }; val last = points.maxOf { it.at }
+     Canvas(Modifier.fillMaxWidth().height(120.dp).testTag("ambition-progress-curve")
+         .semantics {
+-            contentDescription = "${reading.titleFr}. ${reading.trendFr}. Points pleins : mesures ; points creux : estimations. Les mesures datées et leurs sources sont accessibles dessous."
++            contentDescription = "${reading.titleFr}. ${reading.trendFr}. Points pleins : repères enregistrés ; points creux : estimations. Les mesures datées et leurs sources sont accessibles dessous."
+             customActions = listOf(-1 to "Repère précédent", 1 to "Repère suivant").map { (offset, label) ->
+                 CustomAccessibilityAction(label) {
+                     val point = if (selected == null) null else ProgressPointSelection.neighbor(reading, selected, offset)
+@@ -123,7 +128,7 @@
+         val margin = 8.dp.toPx()
+         fun position(p: AmbitionProgressPoint): Offset = Offset(
+             margin + ((p.at - first).toDouble() / (last - first).coerceAtLeast(1)).toFloat() * (size.width - margin * 2),
+-            margin + (if (high > low) 1 - (p.value - low) / (high - low) else .5).toFloat() * (size.height - margin * 2))
++            margin + requireNotNull(ProgressReadingRules.pointY(p.value,low,high,reading.lowerIsBetter)) * (size.height - margin * 2))
+         points.zipWithNext().forEach { (a, b) ->
+             // Separate comparable series and long gaps; an unobserved period has no invented line.
+             if (a.comparisonKey == b.comparisonKey && b.at - a.at <= 35L * 86_400_000 && a.estimated == b.estimated)
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/Progress2027.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/Progress2027.kt
+@@ -124,7 +124,17 @@
+ /** Page de détail : graphe-instrument, lecture exacte, faits datés, notes de comparabilité. */
+ @Composable
+ internal fun ProgressDetail2027(detail: ProgressDetail, manageGoal: (() -> Unit)? = null, contextFr: String? = null, back: () -> Unit) {
+-    var selected by remember(detail.key) { mutableStateOf(detail.chart?.points?.lastOrNull()?.point?.id) }
++    var selected by remember(detail.key) { mutableStateOf<String?>(null) }
++    // Legacy goal scenes still use ordinal IDs. A changed reading cannot prove that
++    // ordinal refers to the same fact; keep this proof in RAM and require a new choice.
++    var selectedRevision by remember(detail.key) {mutableStateOf<Any?>(null)}
++    val legacyGoal=detail.key.startsWith("goal:")
++    val readingRevision=if(legacyGoal)listOf(detail.chart,detail.rows) else null
++    val selectionCurrent=selected==null || !legacyGoal || selectedRevision==readingRevision
++    val pointIds=if(selectionCurrent)detail.chart?.points.orEmpty().map {it.point.id} else emptyList()
++    val selectedId=ProgressReadingRules.selectedId(pointIds,selected)
++    fun choose(id:String) {selected=id;selectedRevision=readingRevision}
++    SideEffect {if(!selectionCurrent)selectedRevision=null}
+     Page("") {
+         TextButton(back, Modifier.testTag("progress-detail-back")) { Text("← Progrès") }
+         contextFr?.let { Text(it, Modifier.testTag("progress-battery-context")) }
+@@ -136,8 +146,12 @@
+             Text(detail.subtitleFr, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+         }
+         detail.chart?.let { chart ->
+-            ProgressChart2027(chart, selected) { selected = it.point.id }
+-            chart.points.firstOrNull { it.point.id == selected }?.let { p ->
++            ProgressChart2027(chart, selectedId, selectionUnavailable=selected!=null && selectedId==null) { choose(it.point.id) }
++            if (selected != null && selectedId == null) Text(
++                "Le repère choisi a été corrigé, retiré ou se trouve hors de la période affichée.",
++                Modifier.testTag("progress-selection-missing").semantics {liveRegion=LiveRegionMode.Polite})
++            if (selected != null) TextButton({selected=null;selectedRevision=null},Modifier.testTag("progress-follow-latest")) {Text("Lire le dernier repère")}
++            chart.points.singleOrNull { it.point.id == selectedId }?.let { p ->
+                 Text(p.point.readingFr, style = MaterialTheme.typography.titleMedium,
+                     modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }.testTag("progress-readout"))
+             }
+@@ -150,13 +164,13 @@
+         Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.testTag("progress-rows")) {
+             detail.rows.take(60).forEach { r ->
+                 // Date au-dessus de la valeur : rien ne se coupe sur un téléphone, même avec l'heure et « non comparable ».
+-                Column(Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(12.dp)).clickable { selected = r.id }.padding(vertical = 4.dp),
++                Column(Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(12.dp)).clickable { choose(r.id) }.padding(vertical = 4.dp),
+                     verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                         Text(r.dateFr, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f, fill = false))
+                         if (!r.comparable) Text("non comparable", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.tertiary)
+                     }
+-                    Text(r.valueFr, style = MaterialTheme.typography.bodyMedium, fontWeight = if (r.id == selected) FontWeight.SemiBold else FontWeight.Normal)
++                    Text(r.valueFr, style = MaterialTheme.typography.bodyMedium, fontWeight = if (r.id == selectedId) FontWeight.SemiBold else FontWeight.Normal)
+                     r.noteFr?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                 }
+             }
+@@ -167,7 +181,7 @@
+ 
+ /** Le graphe-instrument : toucher ou glisser choisit un point exact ; TalkBack passe d'un point à l'autre. */
+ @Composable
+-internal fun ProgressChart2027(scene: ProgressChartScene, selectedId: String?, onSelect: (PlacedPoint) -> Unit) {
++internal fun ProgressChart2027(scene: ProgressChartScene, selectedId: String?, selectionUnavailable: Boolean = false, onSelect: (PlacedPoint) -> Unit) {
+     val primary = MaterialTheme.colorScheme.primary
+     val ink = MaterialTheme.colorScheme.onSurface
+     val muted = MaterialTheme.colorScheme.onSurfaceVariant
+@@ -185,8 +199,16 @@
+         .semantics {
+             contentDescription = scene.descriptionFr
+             customActions = listOf(
+-                CustomAccessibilityAction("Point précédent") { ProgressCharts.step(current, selectedId, -1)?.let(onSelect); true },
+-                CustomAccessibilityAction("Point suivant") { ProgressCharts.step(current, selectedId, 1)?.let(onSelect); true },
++                CustomAccessibilityAction("Point précédent") {
++                    if(selectionUnavailable)return@CustomAccessibilityAction false
++                    val id=ProgressReadingRules.neighbor(current.points.map {it.point.id},selectedId,-1)
++                    current.points.singleOrNull {it.point.id==id}?.let {onSelect(it);true} ?: false
++                },
++                CustomAccessibilityAction("Point suivant") {
++                    if(selectionUnavailable)return@CustomAccessibilityAction false
++                    val id=ProgressReadingRules.neighbor(current.points.map {it.point.id},selectedId,1)
++                    current.points.singleOrNull {it.point.id==id}?.let {onSelect(it);true} ?: false
++                },
+             )
+         }
+         .pointerInput(scene, leftDp) {
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/Programs2027Host.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/Programs2027Host.kt
+@@ -113,16 +113,17 @@
+     val holder = androidx.compose.runtime.saveable.rememberSaveableStateHolder()
+     androidx.activity.compose.BackHandler(open != null) { open = null }
+     // Entrées, accueil et détail : tous calculés hors du fil principal (journal et tests peuvent être longs).
+-    val calculation = computed(state.entries, period, attempt) {
++    val clock=rememberCivilClock(state.settings)
++    val calculation = computed(state.entries, period, attempt,clock.day,clock.zone.id,clock.refresh) {
+         val input = state.input(pack)
+-        val now = System.currentTimeMillis()
++        val now = clock.now
+         val readableGoals = state.goals.filter(Coach::active)
+         val analyses = readableGoals.mapNotNull { raw ->
+             val g=runCatching {CurrentGoalMetadata.read(raw,input)}.getOrNull() ?: return@mapNotNull null
+             GoalProgress.series(pack, g, input, state.tests, state.observations, now).firstOrNull()?.review?.let { g.id to it }
+         }.toMap()
+         val inputs = com.programmesport.experience.progress.ProgressInputs(state.activities, state.tests, pack.tests, readableGoals,
+-            analyses, pack.exercises.associateBy { it.id }, period, Instant.ofEpochMilli(now), ZoneId.systemDefault())
++            analyses, pack.exercises.associateBy { it.id }, period, Instant.ofEpochMilli(now), clock.zone)
+         inputs to com.programmesport.experience.progress.ProgressUniverse.home(inputs.copy(goals = inputs.goals.filter(Coach::active)))
+     }
+     val ready = calculation.value
+--- /dev/null
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/ProgressReadingRules.kt
+@@ -0,0 +1,21 @@
++package com.programmesport.adaptive
++
++/** Display geometry and identity only; no score, forecast, source lookup or inferred measurement. */
++internal object ProgressReadingRules {
++    fun pointY(value: Double, low: Double, high: Double, lowerIsBetter: Boolean): Float? {
++        if (!value.isFinite() || !low.isFinite() || !high.isFinite() || high < low) return null
++        if (high == low) return .5f
++        val fraction=((value-low)/(high-low)).coerceIn(0.0,1.0)
++        return (if(lowerIsBetter)fraction else 1.0-fraction).toFloat()
++    }
++    /** No explicit choice follows the latest record. A deleted/ambiguous choice never changes its source. */
++    fun selectedId(ids: List<String>, requested: String?): String? {
++        val candidate=requested ?: ids.lastOrNull() ?: return null
++        return candidate.takeIf {id -> ids.count {it==id}==1}
++    }
++    fun neighbor(ids: List<String>, requested: String?, offset: Int): String? {
++        val current=selectedId(ids,requested) ?: return null
++        val candidate=ids.getOrNull(ids.indexOf(current)+offset) ?: return null
++        return selectedId(ids,candidate)
++    }
++}
+--- /dev/null
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/ProgressReadingRulesTest.kt
+@@ -0,0 +1,42 @@
++package com.programmesport.adaptive
++
++import org.junit.Assert.*
++import org.junit.Test
++
++class ProgressReadingRulesTest {
++    @Test fun fasterPaceAndLowerWeightRiseWhileGreaterStrengthRisesUnderItsOwnConvention() {
++        assertEquals(0f,ProgressReadingRules.pointY(300.0,300.0,330.0,true)!!,0f)
++        assertEquals(1f,ProgressReadingRules.pointY(330.0,300.0,330.0,true)!!,0f)
++        assertEquals(0f,ProgressReadingRules.pointY(78.0,78.0,84.0,true)!!,0f)
++        assertEquals(0f,ProgressReadingRules.pointY(60.5,60.25,60.5,false)!!,0f)
++        assertEquals(1f,ProgressReadingRules.pointY(60.25,60.25,60.5,false)!!,0f)
++    }
++    @Test fun missingValuesDoNotBecomeZeroAndAConstantSeriesHasNoFabricatedSlope() {
++        assertNull(ProgressReadingRules.pointY(Double.NaN,1.0,2.0,false))
++        assertNull(ProgressReadingRules.pointY(1.0,Double.NaN,2.0,false))
++        assertEquals(.5f,ProgressReadingRules.pointY(60.25,60.25,60.25,false)!!,0f)
++    }
++    @Test fun followingLatestContinuesWhenNewActualSourceArrives() {
++        assertEquals("activity-b",ProgressReadingRules.selectedId(listOf("activity-a","activity-b"),null))
++        assertEquals("activity-c",ProgressReadingRules.selectedId(listOf("activity-a","activity-b","activity-c"),null))
++    }
++    @Test fun backfillAndCorrectionNeverReplaceAnExplicitSelectedSource() {
++        val selected="set-session-a:actual-2"
++        val ids=listOf("backfill",selected,"newer-source")
++        assertEquals(selected,ProgressReadingRules.selectedId(ids,selected))
++        assertEquals("backfill",ProgressReadingRules.neighbor(ids,selected,-1))
++        assertEquals("newer-source",ProgressReadingRules.neighbor(ids,selected,1))
++    }
++    @Test fun removingASelectedPointDoesNotFallBackToAnotherAtTheSamePosition() {
++        val corrected=listOf("different-source","newer-source")
++        assertNull(ProgressReadingRules.selectedId(corrected,"removed-source"))
++        assertNull(ProgressReadingRules.neighbor(corrected,"removed-source",-1))
++        assertNull(ProgressReadingRules.neighbor(corrected,"removed-source",1))
++    }
++    @Test fun duplicateIdentityHasNoUnambiguousReadingOrNavigationTarget() {
++        val ids=listOf("same","same")
++        assertNull(ProgressReadingRules.selectedId(ids,null))
++        assertNull(ProgressReadingRules.selectedId(ids,"same"))
++        assertNull(ProgressReadingRules.neighbor(ids,"same",1))
++    }
++}
+--- /dev/null
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/ProgressReadingBindingTest.kt
+@@ -0,0 +1,48 @@
++package com.programmesport.adaptive
++
++import com.programmesport.LoadKind
++import com.programmesport.programme.ProgramProgress
++import com.programmesport.programme.ProgramSheet
++import java.time.ZoneId
++import org.junit.Assert.*
++import org.junit.Test
++
++/** App binding tests, authored for grouped qualification; actual ephemeral domain point contracts. */
++class ProgressReadingBindingTest {
++    private val zone=ZoneId.of("UTC")
++    private fun reading(goal:ProgramSheet.Goal,lower:Boolean=false,points:List<ProgramProgress.Point> = emptyList()) =
++        ProgramProgress.Reading(goal,points,"Aucune tendance confirmée.","Aucune date calculable.",emptyList(),goal.unit,lower)
++    @Test fun effortWindowChangesBothTheVisibleMeaningAndTheSeriesSelectionOwner() {
++        val untimed=ProgramSheet.Goal(ProgramSheet.Kind.REPS,"Pompes",unit="rép.",exercise="pushup")
++        val source=ProgramProgress.Point(1000,20.0,"set-a",false,"pushup:180s","Déclaré en180s",sourceKind="set",sourceParentId="activity-a")
++        val plain=ProgramProgressBinding.read(listOf(reading(untimed,points=listOf(source))),zone,"same-ambition").single()
++        val timed=ProgramProgressBinding.read(listOf(reading(untimed.copy(windowSeconds=180),points=listOf(source))),zone,"same-ambition").single()
++        assertNotEquals(plain.key,timed.key)
++        assertEquals("Pompes en 3 min",timed.titleFr)
++        assertEquals(ProgressSource.RecordedSet("set-a","activity-a"),timed.points.single().source)
++        val memory=ProgressPointSelectionMemory().apply {select(plain.key,plain.points.single().id)}
++        assertNull(memory.state.value[timed.key])
++    }
++    @Test fun sixAxesKeepDirectionFractionConventionEstimationAndAbsenceAsDomainFacts() {
++        val goals=listOf(
++            ProgramSheet.Goal(ProgramSheet.Kind.BODY_WEIGHT,"Poids",unit="kg"),
++            ProgramSheet.Goal(ProgramSheet.Kind.PACE,"Allure",unit="s/km"),
++            ProgramSheet.Goal(ProgramSheet.Kind.LIFT,"Développé",unit="kg",exercise="bench"),
++            ProgramSheet.Goal(ProgramSheet.Kind.REPS,"Pompes",unit="rép.",exercise="pushup"),
++            ProgramSheet.Goal(ProgramSheet.Kind.GRIP,"Suspension",unit="s",exercise="dead_hang"),
++            ProgramSheet.Goal(ProgramSheet.Kind.CARDIO,"Cardio"))
++        val lift=ProgramProgress.Point(1000,60.25,"set-real",true,"pair:8reps","Maximum estimé depuis série réelle",
++            sourceKind="set",sourceParentId="activity-real",loadKind=LoadKind.PAIR)
++        val result=ProgramProgressBinding.read(goals.map {g ->reading(g,
++            lower=g.kind in setOf(ProgramSheet.Kind.BODY_WEIGHT,ProgramSheet.Kind.PACE),
++            points=if(g.kind==ProgramSheet.Kind.LIFT)listOf(lift) else emptyList())},zone,"six-axes")
++        assertEquals(6,result.size)
++        assertTrue(result[0].lowerIsBetter);assertTrue(result[1].lowerIsBetter)
++        assertFalse(result[2].lowerIsBetter)
++        assertTrue(result[2].points.single().readingFr.contains("60,25 kg par main"))
++        assertTrue(result[2].points.single().estimated)
++        assertEquals(60.25,result[2].points.single().value,0.0)
++        assertTrue(result.last().points.isEmpty())
++        assertTrue(result.last().rangeFr.contains("Aucun repère"))
++    }
++}
+--- /dev/null
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/ProgressReadingCorrectionJourneyTest.kt
+@@ -0,0 +1,56 @@
++package com.programmesport.adaptive
++
++import androidx.compose.material3.MaterialTheme
++import androidx.compose.runtime.*
++import androidx.compose.ui.semantics.SemanticsActions
++import androidx.compose.ui.test.*
++import androidx.compose.ui.test.junit4.createComposeRule
++import com.programmesport.experience.progress.*
++import java.time.Instant
++import java.time.ZoneId
++import org.junit.Rule
++import org.junit.Test
++import org.junit.runner.RunWith
++import org.robolectric.RobolectricTestRunner
++import org.robolectric.annotation.Config
++
++/** Production chart scenes and Compose detail. SDK qualification pending, no rendered/device claim. */
++@RunWith(RobolectricTestRunner::class)
++@Config(sdk=[34],application=TestSportApplication::class)
++class ProgressReadingCorrectionJourneyTest {
++    @get:Rule val compose=createComposeRule()
++    private fun detail(ids:List<String>,key:String="run",proof:String="source-original"):ProgressDetail {
++        val points=ids.mapIndexed {index,id ->ChartPoint(id,Instant.ofEpochMilli((index+1)*1000L),300.0+index,
++            "${300+index} s/km","jour ${index+1}",noteFr=proof)}
++        return ProgressDetail(key,"Allure enregistrée","Sources synthétiques distinctes",
++            ProgressCharts.scene(points,{"$it s/km"},ZoneId.of("UTC"),lowerIsBetter=true),
++            points.map {DetailRow(it.id,it.whenFr,it.valueFr,proof,true)},emptyList())
++    }
++    private fun previous() {
++        val action=compose.onNodeWithTag("progress-chart").fetchSemanticsNode().config[SemanticsActions.CustomActions]
++            .first {it.label=="Point précédent"}
++        compose.runOnIdle {action.action()}
++    }
++    @Test fun latestFollowsNewSourceButDeletedExplicitSelectionDoesNotReadItsReplacement() {
++        var reading by mutableStateOf(detail(listOf("activity-a","activity-b")))
++        compose.setContent {MaterialTheme {ProgressDetail2027(reading,back={})}}
++        compose.onNodeWithTag("progress-readout").assertTextContains("jour 2",substring=true)
++        compose.runOnIdle {reading=detail(listOf("activity-a","activity-b","activity-c"))}
++        compose.onNodeWithTag("progress-readout").assertTextContains("jour 3",substring=true)
++        previous()
++        compose.runOnIdle {reading=detail(listOf("activity-a","different-source","activity-c"))}
++        compose.onNodeWithTag("progress-selection-missing").assertExists()
++        compose.onNodeWithTag("progress-readout").assertDoesNotExist()
++        compose.onNodeWithTag("progress-follow-latest").performScrollTo().performClick()
++        compose.onNodeWithTag("progress-readout").assertTextContains("jour 3",substring=true)
++    }
++    @Test fun legacyGoalIndexCannotSilentlyPointToABackfilledFact() {
++        var reading by mutableStateOf(detail(listOf("g:0","g:1"),"goal:g","observation-original"))
++        compose.setContent {MaterialTheme {ProgressDetail2027(reading,back={})}}
++        previous()
++        compose.onNodeWithTag("progress-readout").assertTextContains("jour 1",substring=true)
++        compose.runOnIdle {reading=detail(listOf("g:0","g:1","g:2"),"goal:g","backfilled-other-observation")}
++        compose.onNodeWithTag("progress-selection-missing").assertExists()
++        compose.onNodeWithTag("progress-readout").assertDoesNotExist()
++    }
++}

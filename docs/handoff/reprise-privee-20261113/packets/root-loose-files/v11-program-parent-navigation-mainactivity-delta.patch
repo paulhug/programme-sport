@@ -1,0 +1,11 @@
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt
+@@ -1765,7 +1765,7 @@
+             } else if (ambitionGoalId != null) {
+                 val page = ambitionPage?.takeIf { it.goalId == ambitionGoalId }
+                 if (page == null) Column(Modifier.fillMaxSize().padding(16.dp)) {
+-                    TextButton({ ambitionGoalId = null }) { Text("Retour aux ambitions") }
++                    TextButton({ ambitionGoalId = null }) { Text(if (goalProgramsOpen) "Retour au programme" else "Retour aux ambitions") }
+                     Text(if (ambitionPageReading) "Lecture des faits de ton ambition…" else "Cette ambition ne peut pas être affichée. Aucun fait n'est inventé.")
+                 } else screenStates.SaveableStateProvider("ambition:${page.goalId}") {
+                 val programReading = computed(page.goal, state.entries, civilClock.day, civilClock.zone.id, civilClock.refresh) {

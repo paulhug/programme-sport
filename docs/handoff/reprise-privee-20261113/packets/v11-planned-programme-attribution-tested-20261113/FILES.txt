@@ -1,0 +1,5 @@
+engine-core/src/main/kotlin/com/programmesport/SportPlanner.kt
+engine-core/src/main/kotlin/com/programmesport/WeekActions.kt
+engine-core/src/main/kotlin/com/programmesport/PlannedSessionFollowUp.kt
+engine-core/src/main/kotlin/com/programmesport/PlannedSessionProvenance.kt
+engine-core/src/test/kotlin/com/programmesport/PlannedSessionProgrammeAttributionTest.kt

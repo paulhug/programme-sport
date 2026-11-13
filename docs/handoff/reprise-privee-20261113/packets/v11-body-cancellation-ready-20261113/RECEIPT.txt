@@ -1,0 +1,16 @@
+C14 journal scene cooperative cancellation — READY
+
+5 exact sources: experience DigitalBody kernel + new pure test; app DigitalBody2027 one-line call + new BodySceneWorker + new SDK test. No central patch.
+
+Proven cause: DigitalBody2027 ran DigitalBody.scene synchronously inside withContext(Default). Coroutine cancellation prevented publication at return, but regionScores, bestLoads and pain kept scanning the full retired journal with no owner check. This delta stops those source scans cooperatively rather than merely discarding their completed result.
+
+DigitalBody.scene four-argument ABI/API retained, delegates to new pure callback overload. Production BodySceneWorker captures exact currentCoroutineContext and checks ensureActive during each source-row scan and before return. Checks also cover comparison scans, grouping/max and pain rendering. No coroutine/Android dependency added to experience. Source rows outside the window no longer allocate temporary Session/Set pairs before filtering; order and math are preserved.
+
+Unchanged: known facts before atlas; geometry/public asset workers; source identity/window slots; display policy; C14 instrumentation/phase meanings; model consent; data/permissions/storage. This is a bounded scan-cancellation fix, not an audit or promise about every public atlas/native operation.
+
+REAL PURE JVM QUALIFICATION: 10/10 PASS = 6 new DigitalBodyCancellationTest + 4 acquired DigitalBodyTest. Isolated capture /tmp/v11-body-cancellation-validation-20261113, main/test bytes matched checkout. Baseline dependencies /tmp/v11-ui-d-pure-validation-20261113/out used only as dependencies, not claimed current full build. Initial attempt omitted atlas resource classpath and failed fixture initialization; original log retained. Corrected classpath, unchanged tests, final 10PASS. No Gradle/Git/CI/app/connector/data-local compilation/execution.
+
+6 pure cases: bounded 525600-set scans all3layers, pain scan100000, pre-read cancellation, exact legacy/cooperative scene parity4layers, concurrent retired owner vs fresh source, final publication check.
+4 app SDK cases WRITTEN ONLY / NOT COMPILED OR EXECUTED: actual production worker real Job cancellation after read8, screen-parent cancellation with fresh independent owner, source replacement no late publication, cancelled admission zero reads. Virtual synthetic lists count visits; no hardware timing or RAM measurements.
+
+Lexical imports OK1684files/1349symbols; delimiter5files OK. No 150ms/100ms or physical performance claim.

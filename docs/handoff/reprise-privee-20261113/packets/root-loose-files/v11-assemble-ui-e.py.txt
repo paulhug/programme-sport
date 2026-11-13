@@ -1,0 +1,41 @@
+from pathlib import Path
+import hashlib,json,subprocess,os,stat
+root=Path('/workspace/programme-sport');base=Path('/tmp/v11-ui-integration-20261113-d');dest=Path('/tmp/v11-ui-integration-20261113-e');dest.mkdir(exist_ok=True)
+selected={};history={}
+def put(rel,data,origin):
+ assert not rel.startswith('/') and '..' not in Path(rel).parts
+ p=dest/rel;p.parent.mkdir(parents=True,exist_ok=True);tmp=p.with_name(p.name+'.root-write');tmp.write_bytes(data);os.replace(tmp,p)
+ entry={'sha256':hashlib.sha256(data).hexdigest(),'origin':origin};history.setdefault(rel,[]).append(entry);selected[rel]=entry
+for rel,meta in json.loads((base/'source-selection.json').read_text()).items():
+ data=(base/rel).read_bytes();assert hashlib.sha256(data).hexdigest()==meta['sha256'];put(rel,data,meta['origin'])
+packets='''v11-planning-source-return-ready-20261113
+v11-composite-week-preparation-tested-20261113
+v11-outdoor-program-temporal-ready-20261113
+v11-free-composite-day-ready-20261113
+v11-private-image-share-ready-20261113
+v11-contribution-attribution-ready-20261113
+v11-program-references-tested-20261113'''.splitlines()
+allowed=('domain-model/src/','app-ui/src/','connectors/src/','data-local/src/','experience-2027/src/','engine-core/src/','outdoor-follow/src/')
+for name in packets:
+ packet=Path('/tmp')/name;assert packet.is_dir(),name
+ for p in sorted(packet.rglob('*.kt')):
+  rel=p.relative_to(packet).as_posix()
+  if rel.startswith(allowed):put(rel,p.read_bytes(),name)
+roots=['app-ui/src/main/kotlin/com/programmesport/adaptive/'+n+'.kt' for n in ['MainActivity','AppModel','AmbitionAtelierController','AmbitionAtelier2027','Today2027']]
+roots+=['data-local/src/main/kotlin/com/programmesport/'+n+'.kt' for n in ['LocalStore','ActionDraft']]
+roots+=['data-local/src/main/kotlin/com/programmesport/healtharchive/HealthDataStore.kt','experience-2027/src/main/kotlin/com/programmesport/experience/actions/ActionPresentation.kt','docs/V1.1-PLAN-CLAUDE.md']
+for rel in roots:put(rel,(root/rel).read_bytes(),'root-explicit-integration')
+# Build a reproducible tree without duplicating immutable large evidence. Never mutate linked files in place.
+full=dest/'full';full.mkdir(exist_ok=True)
+for p in (base/'full').rglob('*'):
+ rel=p.relative_to(base/'full');target=full/rel
+ if p.is_dir():target.mkdir(exist_ok=True)
+ elif not target.exists():os.link(p,target)
+# Bring the base to current committed HEAD before applying selected sources.
+rels=subprocess.check_output(['git','diff','--name-only','e695436b74b28f88ecfc2ecce4e20c30413a22a2','HEAD'],cwd=root,text=True).splitlines()
+for rel in rels:
+ data=subprocess.check_output(['git','show','HEAD:'+rel],cwd=root);p=full/rel;p.parent.mkdir(parents=True,exist_ok=True);tmp=p.with_name(p.name+'.root-head');tmp.write_bytes(data);os.replace(tmp,p)
+for rel in selected:
+ p=full/rel;p.parent.mkdir(parents=True,exist_ok=True);tmp=p.with_name(p.name+'.root-overlay');tmp.write_bytes((dest/rel).read_bytes());os.replace(tmp,p)
+for name,value in [('packets.json',packets),('source-selection.json',selected),('source-history.json',history)]: (dest/name).write_text(json.dumps(value,indent=2))
+print({'packets_additional':len(packets),'selected':len(selected),'root':str(dest)})

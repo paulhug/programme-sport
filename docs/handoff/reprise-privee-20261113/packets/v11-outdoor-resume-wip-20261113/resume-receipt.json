@@ -1,0 +1,21 @@
+{
+  "state": "FROZEN_UNQUALIFIED_KNOWN_BUG_DO_NOT_APPLY_232",
+  "rootPatchAppliedByThisAgent": false,
+  "newCodeSinceLastFrozenPackets": false,
+  "bug": "StartReception.accept requires exact runtime.view===collectedView and phase RECORDING. A first GPS warning may replace the A view before UI collection; receiptA cannot ack, ack effect keys omit view/message, and message effect retires awaiting/opponent. Real A association can therefore be lost.",
+  "nextCorrection": "Before integrating232: use immutable nonce/ticket/recordId receipt for current same-source A despite GPS view copies; distinguish failure-before-admission from admitted IO. Counter-test latch during real OutingPersistence append/store.create for retire/supersede B between last check and commit; admitted A may finish without rollback. Capture opponent/programme payload per start request, not mutable confirmedOpponent; then exercise receiptA/error/GPS StateFlow conflation and same-source interruption. No correction from this review has been coded yet.",
+  "tests": "StartReception4 SDK written, NOT compiled/executed. Native volume instrumentation1 written, NOT compiled/executed. No new interleaving test authored yet. No Android/AVD/device/GPU run.",
+  "latestFrozenPackets": [
+    "/tmp/v11-outdoor-start-reception-ready-20261113",
+    "/tmp/v11-native-volume-instrumentation-ready-20261113",
+    "/tmp/v11-outdoor-history-receipt-ready-20261113",
+    "/tmp/v11-outdoor-delete-question-ready-20261113"
+  ],
+  "files": [
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingPanel.kt",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorStartReception.kt",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorStartReceptionTest.kt",
+    "app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativeOutdoorVolumesDeviceTest.kt",
+    "app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativeOutdoorVolumesEvidence.kt"
+  ]
+}

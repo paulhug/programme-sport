@@ -1,0 +1,40 @@
+--- a/engine-core/src/test/kotlin/com/programmesport/CoachPlannerCoherenceTest.kt
++++ b/engine-core/src/test/kotlin/com/programmesport/CoachPlannerCoherenceTest.kt
+@@ -468,10 +468,34 @@
+         val refused = World("03-repos-choisi", now, clean.copy(declined = true), clubs())
+         val refusedView = run(refused)
+         assertTrue(refusedView.trajectory.sessions.isEmpty())
+-        assertTrue(refusedView.planning!!.proposals.isEmpty())
++        // Root arbitration 13/11: a declared rest is CIVIL, not a ban on the whole horizon.
++        // Today stays empty; later admissible slots remain proposals, without catch-up debt.
++        val restPlanning = refusedView.planning!!
++        val today = localDate(now)
++        assertTrue(restPlanning.proposals.none { localDate(it.slot.startAt) == today })
++        assertTrue(restPlanning.proposals.any { localDate(it.slot.startAt) > today })
++        assertTrue(restPlanning.proposals.all { localDate(it.slot.startAt) > today })
++        assertTrue(restPlanning.proposals.size <= restPlanning.examinedGoalIds.size)
++        assertTrue(restPlanning.proposals.size <= withoutView.planning!!.proposals.size)
++        assertEquals(restPlanning.proposals.size, restPlanning.proposals.map { it.placedForGoalId }.distinct().size)
++        assertEquals(restPlanning.proposals.size, restPlanning.proposals.map { localDate(it.slot.startAt) }.distinct().size)
++        // The held club covers the entire window today, so there is no today candidate
++        // to refuse. The existing cancellation opens that real window and proves the
++        // structured civil-rest refusal, without attributing a fictitious refusal to the club.
++        val openTodayRest = run(refused.copy(name = "03-repos-creneau-libere", engagements = clubs(true))).planning!!
++        assertTrue(openTodayRest.proposals.none { localDate(it.slot.startAt) == today })
++        assertTrue(openTodayRest.proposals.any { localDate(it.slot.startAt) > today })
++        assertEquals(openTodayRest.proposals.size, openTodayRest.proposals.map { localDate(it.slot.startAt) }.distinct().size)
++        assertTrue(openTodayRest.proposals.size <= freedView.planning!!.proposals.size)
++        val restRefusals = openTodayRest.refusals.filter { it.facts.declaredRest == true }
++        assertTrue(restRefusals.isNotEmpty())
++        assertTrue(restRefusals.all {
++            it.code == SportPlanner.PlanningRefusal.Code.OTHER && it.terminal == false &&
++                it.facts.slotDay == today && it.facts.localDate == today && it.facts.zoneId == paris.id
++        })
+         assertTrue(refusedView.trajectory.notices.any { it.contains("rattraper") })
+-        assertTrue(refusedView.planning!!.refusals.any { it.code == SportPlanner.PlanningRefusal.Code.SESSION_ON_DEMAND_REFUSED && it.terminal == true })
+-        assertTrue(refusedView.planning!!.discarded.any { it.contains("deux fois le même jour") })
++        // Absence of duplicate proposals is proved above from actual civil dates and goal ids;
++        // a collision notice is not required when no candidate collided.
+ 
+         val live = World("03-seance-en-direct", now, clean.copy(live = true), clubs())
+         val liveView = run(live)

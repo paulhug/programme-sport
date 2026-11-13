@@ -1,0 +1,27 @@
+--- a/data-local/src/main/kotlin/com/programmesport/LocalStore.kt
++++ b/data-local/src/main/kotlin/com/programmesport/LocalStore.kt
+@@ -2253,6 +2253,24 @@
+         db.withTransaction {
+             val old=dao.head("settings:preferences")?.takeUnless {it.deleted}?.let {Codec.json.decodeFromString<Settings>(it.payload)} ?: Settings()
+             append("settings","preferences",Codec.json.encodeToString(transform(old)),clock.millis())
++        }
++    }
++
++    /** A rendered grant owns its exact head. Only a field-exact local AI revocation
++     * may cross a newer head; every unrelated setting remains byte-for-value equal.
++     * verifySource must not re-enter this repository. It fences both sides of append. */
++    suspend fun updateSettingsIfCurrent(expectedHeadId: String?, verifySource: () -> Boolean = {true},
++        transform: (Settings) -> Settings): Boolean = mutex.withLock {
++        db.withTransaction {
++            if(!verifySource())return@withTransaction false
++            val head=dao.head("settings:preferences")
++            val old=head?.takeUnless {it.deleted}?.let {Codec.json.decodeFromString<Settings>(it.payload)} ?: Settings()
++            val next=transform(old)
++            if(head?.id!=expectedHeadId &&
++                !(old.localAssistantEnabled && next==old.copy(localAssistantEnabled=false)))return@withTransaction false
++            append("settings","preferences",Codec.json.encodeToString(next),clock.millis())
++            check(verifySource()) {"CONSENT_SETTINGS_SOURCE_REPLACED"}
++            true
+         }
+     }
+ 

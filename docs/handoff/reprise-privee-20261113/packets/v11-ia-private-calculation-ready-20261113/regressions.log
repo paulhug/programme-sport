@@ -1,0 +1,9 @@
+/tmp/v11-ia-private-calculation-validation-20261113/acquired-source/engine-core/src/test/kotlin/com/programmesport/CapabilityCatalogTest.kt:83:49: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'CapabilityResult'.
+            assertNotNull(result.plan.capability!!.provenance)
+                                                ^^
+JUnit version 4.13.2
+.............................................................................................
+Time: 1.495
+
+OK (93 tests)
+

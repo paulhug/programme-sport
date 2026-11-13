@@ -1,0 +1,97 @@
+{
+  "status": "PASS",
+  "ownedPublishFiles": {
+    "engine-core/src/main/kotlin/com/programmesport/programme/ProgramProgress.kt": "919426082e9d80c69bfc2b606f7b539bea982da549588278c12e6b619a66ac1b",
+    "engine-core/src/test/kotlin/com/programmesport/programme/CompositeForecastDailyAnchorJourneyTest.kt": "3f5ce836c7af0f4225cc4494039b73ca4ee6271cc76769c8f2298a12ae949b86"
+  },
+  "baselineMain": {
+    "path": "/tmp/v11-ui-g-pure-validation-20261113",
+    "compiledMainModules": [
+      "domain-model",
+      "content",
+      "engine-core"
+    ],
+    "compiledBy": "Root immutable G81 exit0; external baseline, not recompiled by this task",
+    "sourceSelection": "/tmp/v11-ui-integration-20261113-g/source-selection.json",
+    "dependenciesSha256": "8c2b739a23a4d9e51ef26acdedbb5c9868e3250bf9ec1a88d5940f9fa27d13e3"
+  },
+  "compiledMainModulesThisRun": [
+    "engine-core overlay (ProgramProgress plus 3 exact Numeric71 dependencies)"
+  ],
+  "compiledOverlaySources": {
+    "engine-core/src/main/kotlin/com/programmesport/ExplicitNumericCorrections.kt": "2e4be605c295fa5bf9abe2bdeae03c2f07282fe6a2ac7c73a5d3f6fb5eb75db1",
+    "engine-core/src/main/kotlin/com/programmesport/programme/ProgramProgress.kt": "919426082e9d80c69bfc2b606f7b539bea982da549588278c12e6b619a66ac1b",
+    "engine-core/src/main/kotlin/com/programmesport/programme/ProgramSheet.kt": "4b6100c0544b58ed782525ba345a0f25e1b266b19e25184724cf82cf4372ed62",
+    "engine-core/src/main/kotlin/com/programmesport/chemin/AmbitionMagnitudes.kt": "0bf94a71cadb6dacd15a7bbf3395267d98a5ad5199721335782a940f5ddd868a"
+  },
+  "compiledTestModules": [
+    "engine-core"
+  ],
+  "compiledTestSources": {
+    "engine-core/src/test/kotlin/com/programmesport/programme/SessionAmbitionContributionsTest.kt": "60e06a5324cad1e13f69d9342ca0e14c9dc635beb2a433bfa04a5f027ca8f556",
+    "engine-core/src/test/kotlin/com/programmesport/programme/CanonicalProgramContextTest.kt": "3dc20f97142d17dde9e372d5cee91fc3c88e42490cdc98bed747eca3a9a36bec",
+    "engine-core/src/test/kotlin/com/programmesport/programme/CompositeTargetRevisionTest.kt": "b64ed7be91eb883971267f465b2e3ae6b68d388727f21bb665b2e894d6614722",
+    "engine-core/src/test/kotlin/com/programmesport/programme/CompositeContributionTemporalJourneyTest.kt": "ef5925d6a4855239c3490cb86f74d1d1d8ec84d6ca23591fb8d3423eead6a020",
+    "engine-core/src/test/kotlin/com/programmesport/programme/CompositeProgramReferenceRevisionTest.kt": "597b3ba6d24d9be5bc219a73b42918a9e99501709445e125c3de11868acd2b96",
+    "engine-core/src/test/kotlin/com/programmesport/programme/CompositeBenchmarkIdentityJourneyTest.kt": "e6adfdd20ec0eb7903fb7ebb8ea398447a23bb45be0fb9095a3dc5b5e15386a2",
+    "engine-core/src/test/kotlin/com/programmesport/programme/ProgramReferencesTest.kt": "b6605ef0a9815aa9c4f1b95899ef61806d2b9bb293d1b9506e46dfb56e1c315d",
+    "engine-core/src/test/kotlin/com/programmesport/programme/ProgramProgressTest.kt": "ca7a17e8393cff5d2dec8ffa8e8f7929d76ac22be0185ec5a39be3d383cbd993",
+    "engine-core/src/test/kotlin/com/programmesport/programme/CompositeForecastDailyAnchorJourneyTest.kt": "3f5ce836c7af0f4225cc4494039b73ca4ee6271cc76769c8f2298a12ae949b86"
+  },
+  "red": {
+    "tests": 4,
+    "failures": 3,
+    "seconds": 2.924,
+    "log": "junit-red.log",
+    "baselineSourceSha256": "b6d37ff0a86bf59819ea9a2492beb51b65afdccefb403ce20acd48f6e402bc90",
+    "newTestSameBytesAsGreen": true,
+    "causes": [
+      "Daily slopes used retained value18 but terminal value/date used later raw16",
+      "Reordering identical canonical head sets changed trend and forecast",
+      "Canonical target17 was not recognized against retained demonstrated18"
+    ]
+  },
+  "green": {
+    "tests": 68,
+    "classes": 9,
+    "failures": 0,
+    "seconds": 12.153,
+    "log": "junit-final.log"
+  },
+  "jvm": {
+    "java": "/workspace/sport-toolchain/java21/bin/java",
+    "kotlin": "2.4.20",
+    "target": 17,
+    "flags": [
+      "-nowarn"
+    ],
+    "Werror": false
+  },
+  "semantics": [
+    "Use the already selected last comparable daily Point as the common anchor for net trend, target distance and projected dates",
+    "No change to daily aggregation policy, slope/extrapolation formulas, 20% margin, age/span/minimum-count limits or forecast horizon",
+    "Latest raw convention, effort and quality guards retained before daily anchoring",
+    "All recorded points retain their actual values, timestamps, sourceKind/sourceId/sourceParentId/sourceZoneId",
+    "No target/status adoption, automatic compensation, allocation, duration or health-consent changes",
+    "Real ADOPT/held6 and canonical metadata retained; typed CompositeTargetRevision.prepareCanonical/replay, correction, tombstone and deadline removal are exercised",
+    "No constructor/API/persistence format change"
+  ],
+  "productionConsumersReadOnly": [
+    "ProgramProgressBinding.read and AmbitionProgress2027 render corrected trendFr/forecastFr/explanationFr",
+    "WeekReview2027 uses the same corrected fields",
+    "ProgramReferences.fromReadings and SessionAmbitionContributions use the same unchanged points; acquired suites run"
+  ],
+  "unchangedProgramReferencesSha256": "5b67dcc56ce2cd8c93d16ac3a3a3344eb2ca9d1951e186f1916cf0f7d997cfed",
+  "excluded": [
+    "Full suite",
+    "domain-model tests",
+    "content tests",
+    "SDK/app/data-local/connectors compilation",
+    "Gradle/Git/Android/CI",
+    "UI edits",
+    "WorkingMain underlays",
+    "GoalProgress/ProgramReferences/allocator/privacy mutations"
+  ],
+  "resourceCoordination": "Compilation started only after Root explicit GO memory, all JVM processes ended exit0 at 12:09 UTC; Root notified to resume official lint",
+  "frozenHarness": "/tmp/v11-composite-forecast-anchor-validation-20261113"
+}

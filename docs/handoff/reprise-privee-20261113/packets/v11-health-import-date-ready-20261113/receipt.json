@@ -1,0 +1,21 @@
+{
+  "status": "READY sources; Root DataStore patch and SDK qualification required",
+  "sdkTestsWritten": 9,
+  "sdkTestsRun": 0,
+  "rootPatchAppliedByAgent": false,
+  "expectedSyntheticCounters": {
+    "records": 525600,
+    "firstReadPages": 2103,
+    "sameSourceStatusRereadAdditionalPages": 0,
+    "oneAppendedPageAdditionalPages": 1,
+    "oldRunEnvelopeDecodesPer4Pages": 4,
+    "newRunEnvelopeDecodesPer4Pages": 0
+  },
+  "memory": "One raw page at a time; retained map O(displayed family count), no new ceiling, plus ordinal and digest. Detached family-name set avoids retaining the task-map keys view.",
+  "limits": [
+    "Counters are assertions WRITTEN for SDK CI, not executed measurements",
+    "No device RAM/GPU/FPS/latency claim",
+    "First cold read still validates/decodes each immutable raw page exactly once",
+    "No format/schema/SQL index/crypto/permission/quota change"
+  ]
+}

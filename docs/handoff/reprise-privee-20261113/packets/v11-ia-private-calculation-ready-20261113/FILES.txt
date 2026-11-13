@@ -1,0 +1,7 @@
+engine-core/src/main/kotlin/com/programmesport/AssistantCalculationPrivacy.kt
+engine-core/src/main/kotlin/com/programmesport/AssistantTurnPlanner.kt
+engine-core/src/main/kotlin/com/programmesport/AssistantJournalReads.kt
+engine-core/src/main/kotlin/com/programmesport/AssistantOnDemand.kt
+engine-core/src/main/kotlin/com/programmesport/CapabilityCatalog.kt
+engine-core/src/test/kotlin/com/programmesport/AssistantPrivateCalculationPublicationTest.kt
+app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantPrivateCalculationRoomTest.kt

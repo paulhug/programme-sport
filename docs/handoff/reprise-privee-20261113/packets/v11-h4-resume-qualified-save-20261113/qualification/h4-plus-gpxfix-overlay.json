@@ -1,0 +1,15 @@
+{
+  "base_git_sha": "24d3c0a50aecb0538aaee83e4cad1d88dc137e26",
+  "frozen_h4_selection_sha256": "bfa0356115670e6ece53939a50c55fbe3d227ae29535e4147693051b258f654e",
+  "assembled_h4_plus_causal_fixture": true,
+  "source_manifest_sha256": "0f7016dcedb2518cefc2ca65a239d481ca0dab13986517f306e51e0c6ac570f2",
+  "exact_changed_files": [
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorGpxPickerJourneyTest.kt",
+      "before_h4_sha256": "0cab1bfb04c2761d099817e143690364008c61903cc58022dbcb39d6423a43b0",
+      "after_sha256": "b4363457e8d3feeb9bba1c37b917e72a47984c091dad3b22fe4b58577e0a0556"
+    }
+  ],
+  "files_hashed": 4877,
+  "later_I_packets_applied": false
+}

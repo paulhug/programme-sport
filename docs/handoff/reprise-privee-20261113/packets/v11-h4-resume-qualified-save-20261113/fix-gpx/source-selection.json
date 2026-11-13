@@ -1,0 +1,8 @@
+{
+  "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorGpxPickerJourneyTest.kt": {
+    "base_h4_sha256": "0cab1bfb04c2761d099817e143690364008c61903cc58022dbcb39d6423a43b0",
+    "sha256": "b4363457e8d3feeb9bba1c37b917e72a47984c091dad3b22fe4b58577e0a0556",
+    "origin": "actual official H4 testcompile173 unresolved wrong package",
+    "assertion_and_test_lines_identical": true
+  }
+}

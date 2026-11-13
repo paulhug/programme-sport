@@ -1,0 +1,186 @@
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt
+@@ -1754,8 +1754,8 @@
+                 } else screenStates.SaveableStateProvider("ambition:${page.goalId}") {
+                 val programReading = computed(page.goal, state.entries, civilClock.day, civilClock.zone.id, civilClock.refresh) {
+                     val now = System.currentTimeMillis()
+-                    val sheet = com.programmesport.programme.ProgramSheet.parse(page.goal.name,
+-                        Instant.ofEpochMilli(now).atZone(civilClock.zone).toLocalDate(), vm.pack.exercises)
++                    val sheet = com.programmesport.programme.CanonicalProgramContext.resolve(page.goal,
++                        state.goalPrograms, now, civilClock.zone, vm.pack.exercises).sheet
+                     val readings = com.programmesport.programme.ProgramProgress.read(sheet,
+                         state.input(vm.pack), state.tests, now, state.observations, civilClock.zone)
+                     ProgramProgressBinding.read(readings, civilClock.zone, ambitionId = page.goalId) to
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/WeekReview2027.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/WeekReview2027.kt
+@@ -45,12 +45,12 @@
+                     Text("Les faits sont enregistrés. Les propositions restent à confirmer. Une période non renseignée ne signifie pas une inactivité.")
+                 }
+                 // V1.1 : la semaine se lit aussi à l'aune des programmes en cours et de leurs repères.
+-                val programReading = computed(state.goals, state.activities, state.tests, state.observations, state.settings, minute, report.zoneId, clock.refresh) {
++                val programReading = computed(state.goals, state.goalPrograms, state.activities, state.tests, state.observations, state.settings, minute, report.zoneId, clock.refresh) {
+                     val now = System.currentTimeMillis()
+                     val zone = java.time.ZoneId.of(report.zoneId)
+                     val input = state.input(vm.pack)
+-                    val readings = state.goals.filter { com.programmesport.chemin.c6.AmbitionAdoption.isAmbition(it) && Coach.active(it) }.take(2).flatMap { g ->
+-                        val sheet = com.programmesport.programme.ProgramSheet.parse(g.name, java.time.Instant.ofEpochMilli(now).atZone(zone).toLocalDate(), vm.pack.exercises)
++                    val readings = input.goals.filter { com.programmesport.chemin.c6.AmbitionAdoption.isAmbition(it) && Coach.active(it) }.take(2).flatMap { g ->
++                        val sheet = com.programmesport.programme.ProgramSheet.read(g, java.time.Instant.ofEpochMilli(now).atZone(zone).toLocalDate(), vm.pack.exercises, zone)
+                         com.programmesport.programme.ProgramProgress.read(sheet, input, state.tests, now, state.observations, zone)
+                     }
+                     com.programmesport.programme.ProgramReferences.fromReadings(readings).distinct() to
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/AmbitionPageBinding.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/AmbitionPageBinding.kt
+@@ -28,7 +28,7 @@
+         val goal = read.goal
+         require(AmbitionAdoption.isAmbition(goal)) { "Cet objectif n'est pas une ambition du Chemin." }
+         val zone = runCatching { ZoneId.of(facts.journal.input.settings.timeZoneId ?: "UTC") }.getOrDefault(ZoneId.of("UTC"))
+-        val selections = try { AmbitionProtocols.selections(goal, facts) }
++        try { AmbitionProtocols.selections(goal, facts) }
+         catch (e: IllegalArgumentException) {
+             if (goal.ambitionConfiguration == null) throw e
+             return unavailable(goal, facts.canonicalRevision, facts.at,
+@@ -36,13 +36,19 @@
+                 (e.message ?: "Les choix de protocole doivent être relus.") + " Précise à nouveau les conditions de l'ambition.",
+                 pack.tests.associate { it.id to it.name })
+         }
+-        val fresh = CheminProjector.project(AmbitionUnderstanding.understand(goal.name), facts, selections)
++        val canonical = com.programmesport.programme.CanonicalProgramContext.read(goal.id, facts, zone)
++        if (!canonical.view.trainingEnabled) return unavailable(goal, facts.canonicalRevision, facts.at, zone.id,
++            "Ce programme ou cette ambition est en pause ; aucune nouvelle séance n’est proposée.",
++            pack.tests.associate { it.id to it.name }).copy(destinationFr = canonical.view.factsFr.take(2).joinToString(" "))
++        val fresh = com.programmesport.programme.CanonicalProgramContext.project(canonical, facts)
+         require(PathStructureCritic.check(fresh, facts).isEmpty()) {
+             "La lecture du chemin doit être actualisée avant d'afficher des séances."
+         }
+         val page = AmbitionPageScenes.read(goal, facts.canonicalRevision, facts.at,
+             AmbitionPageProjection(goal, fresh), zone, protocolNames = pack.tests.associate { it.id to it.name })
+-        return AmbitionRevisionBinding.page(read, fresh, page)
++        return AmbitionRevisionBinding.page(read, fresh, page.copy(
++            destinationFr = canonical.view.factsFr.take(2).joinToString(" "),
++            limitsFr = (page.limitsFr + canonical.view.factsFr.drop(2)).distinct()))
+     }
+ 
+     private fun unavailable(goal: Goal, revision: String, at: Long, zoneId: String?, reason: String,
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/AmbitionRevisionBinding.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/AmbitionRevisionBinding.kt
+@@ -81,11 +81,12 @@
+ 
+     /** Current evidence and the held document are different things. Only fresh authenticated candidates may be placed. */
+     fun page(read: HeldPathRead, fresh: PathProject, currentPage: AmbitionPageScene): AmbitionPageScene {
+-        val selections = com.programmesport.chemin.c6.AmbitionProtocols.selections(read.goal, read.facts)
++        com.programmesport.chemin.c6.AmbitionProtocols.selections(read.goal, read.facts)
+         val held = read.current
+-        val assessment = held?.let { PathRevisionEngine.assess(it, requireNotNull(read.before), read.facts,
+-            selections, read.refusedProposalIds,
+-            afterAmbitions = listOf(com.programmesport.chemin.AmbitionUnderstanding.understand(read.goal.name))) }
++        val zone = java.time.ZoneId.of(read.facts.journal.input.settings.timeZoneId ?: "UTC")
++        val canonical = com.programmesport.programme.CanonicalProgramContext.read(read.goal.id, read.facts, zone)
++        val assessment = held?.let { com.programmesport.programme.CanonicalProgramContext.assess(canonical,
++            it, requireNotNull(read.before), read.facts, read.refusedProposalIds) }
+         val comparison = scene(read, fresh, assessment)
+         val history = comparison.history.map { RevisionEntry(it.at, it.causeFr, it.decisionFr) }
+         val historyNotice = if (history.isEmpty()) "Aucune décision de chemin n'est enregistrée. Les anciennes notes ne constituent pas un historique de révision."
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/AmbitionPathFeedBinding.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/AmbitionPathFeedBinding.kt
+@@ -48,18 +48,21 @@
+         val goal = read.goal
+         val held = read.current ?: return AmbitionPathFeedScene(events)
+         val before = requireNotNull(read.before)
+-        val ambitions = listOf(AmbitionUnderstanding.understand(goal.name))
++        val zone = java.time.ZoneId.of(read.facts.journal.input.settings.timeZoneId ?: "UTC")
++        val canonicalContext = com.programmesport.programme.CanonicalProgramContext.read(goal.id, read.facts, zone)
++        if (!canonicalContext.view.trainingEnabled) return AmbitionPathFeedScene(events)
++        val ambitions = listOf(com.programmesport.programme.CanonicalProgramContext.understand(canonicalContext.view.effectiveGoal, zone))
+         val selections = AmbitionProtocols.selections(goal, read.facts)
+-        val assessment = PathRevisionEngine.assess(held, before, read.facts, selections,
+-            read.refusedProposalIds, ambitions)
++        val assessment = com.programmesport.programme.CanonicalProgramContext.assess(canonicalContext,
++            held, before, read.facts, read.refusedProposalIds)
+         if (assessment.kind == PathRevisionKind.UNAVAILABLE || assessment.criticFindings.isNotEmpty())
+             return AmbitionPathFeedScene(events, unavailable = listOf(AmbitionPathFeedError(goal.id,
+                 "Je ne peux pas relire ce chemin pour l'instant.")))
+         val safety = assessment.kind == PathRevisionKind.SAFETY_HOLD
+         // KEEP suppresses the proposal, never the current safety restriction. This second read supplies
+         // authenticated safety causes only; no adoption action or rejected proposal is reintroduced.
+-        val proposal = assessment.proposal ?: if (safety) PathRevisionEngine.assess(held, before, read.facts,
+-            selections, emptySet(), ambitions).takeIf { it.kind == PathRevisionKind.SAFETY_HOLD && it.criticFindings.isEmpty() }?.proposal else null
++        val proposal = assessment.proposal ?: if (safety) com.programmesport.programme.CanonicalProgramContext.assess(canonicalContext,
++            held, before, read.facts, emptySet()).takeIf { it.kind == PathRevisionKind.SAFETY_HOLD && it.criticFindings.isEmpty() }?.proposal else null
+         if (proposal == null || assessment.kind == PathRevisionKind.STABLE) return AmbitionPathFeedScene(events)
+         require(proposal.proposedCanonicalRevision == read.facts.canonicalRevision && proposal.current == held)
+         // Withdrawn evidence may legitimately refer to the old immutable head. Protocol versions never stand in for event IDs.
+--- a/data-local/src/main/kotlin/com/programmesport/LocalStore.kt
++++ b/data-local/src/main/kotlin/com/programmesport/LocalStore.kt
+@@ -975,13 +975,14 @@
+             val read = readAmbitionPathInside(goalId, pack, clock.millis())
+             // The live protection check may advance the clock; adoption must follow its actual facts.
+             val now = clock.millis()
+-            val selections = AmbitionProtocols.selections(read.goal, read.facts)
++            AmbitionProtocols.selections(read.goal, read.facts)
+             val current = read.current
+-            val understanding = listOf(com.programmesport.chemin.AmbitionUnderstanding.understand(read.goal.name))
+-            val proposal = current?.let { com.programmesport.chemin.c7.PathRevisionEngine.evaluate(it,
+-                requireNotNull(read.before), read.facts, selections, read.refusedProposalIds, afterAmbitions = understanding) }
++            val zone = ZoneId.of(read.facts.journal.input.settings.timeZoneId ?: ZoneId.systemDefault().id)
++            val canonical = com.programmesport.programme.CanonicalProgramContext.read(goalId, read.facts, zone)
++            val proposal = current?.let { com.programmesport.programme.CanonicalProgramContext.assess(canonical,
++                it, requireNotNull(read.before), read.facts, read.refusedProposalIds).proposal }
+             val reconfirming = decision == PathDecision.RECONFIRM_CURRENT
+-            val chosen = if (current == null || reconfirming) CheminProjector.project(understanding, read.facts, selections)
++            val chosen = if (current == null || reconfirming) com.programmesport.programme.CanonicalProgramContext.project(canonical, read.facts)
+                 else requireNotNull(proposal?.recomposed) { "Aucun nouveau fait admissible ne demande cette révision." }
+             val reconfirmation = if (reconfirming) {
+                 require(current != null) { "Aucun chemin n’est adopté à relire." }
+@@ -1077,7 +1078,7 @@
+     }
+ 
+     private suspend fun actionGuards(): Map<String,String> =
+-        dao.currentKinds(listOf("settings","pain","session","benchmark","goal","availability","sport_engagement"))
++        dao.currentKinds(listOf("settings","pain","session","benchmark","goal","goal_program","availability","sport_engagement"))
+             .associate { "${it.kind}:${it.entity}" to it.id }
+ 
+     /** Local application P4 only. This operation has no CapabilityCatalog/cloud entry. */
+@@ -1089,12 +1090,17 @@
+             val goal = Codec.json.decodeFromString<Goal>(row.payload)
+             require(goal == expected && Coach.active(goal) && AmbitionAdoption.isAmbition(goal) &&
+                 goal.metric == "free" && goal.quality == null) { "Ton ambition a changé : relis-la." }
+-            require(deadline != goal.deadline) { "Cette échéance est déjà enregistrée." }
++            val after = com.programmesport.programme.CanonicalProgramContext.ownDeadline(goal, deadline)
++            require(after != goal) { "Cette échéance propre est déjà enregistrée." }
++            val programs = dao.currentKinds(listOf("goal_program")).map { Codec.json.decodeFromString<GoalProgram>(it.payload) }
++            val zone = ZoneId.of(currentSettings().timeZoneId ?: ZoneId.systemDefault().id)
++            val metadata = com.programmesport.programme.CanonicalProgramContext.resolve(goal, programs, clock.millis(), zone)
+             require(deadline == null || deadline > clock.millis()) { "Choisis une échéance à venir." }
+             ActionDraft("set_ambition_deadline", goal.id,
+                 "Échéance actuelle", if (deadline == null) "Échéance retirée" else "Nouvelle échéance choisie",
+                 "Ton ambition relue avant validation", row.id, actionGuards(),
+-                goal = goal, goalAfter = goal.copy(deadline = deadline))
++                goal = goal, goalAfter = after,
++                reviewFactsFr = metadata.factsFr + "Choix propre confirmé : l’héritage de l’échéance sera désactivé ; les autres champs restent conservés.")
+         }
+     }
+ 
+@@ -1151,7 +1157,7 @@
+             val source = requireNotNull(heads.singleOrNull { it.kind == "goal" && it.entity == expected.id && !it.deleted })
+             require(Codec.json.decodeFromString<Goal>(source.payload) == expected) { "Cette ambition a changé : relis sa cible." }
+             val zone = ZoneId.of(currentSettings().timeZoneId ?: ZoneId.systemDefault().id)
+-            com.programmesport.programme.CompositeTargetRevision.prepare(pack, heads, expected.id, selection, target, clock.millis(), zone)
++            com.programmesport.programme.CompositeTargetRevision.prepareCanonical(pack, heads, expected.id, selection, target, clock.millis(), zone)
+         }
+     }
+ 
+@@ -1305,11 +1311,11 @@
+                     val after = requireNotNull(draft.goalAfter)
+                     val chosenDeadline = after.deadline
+                     require(Coach.active(goal) && AmbitionAdoption.isAmbition(goal) && goal.metric == "free" && goal.quality == null &&
+-                        after == goal.copy(deadline = chosenDeadline) && chosenDeadline != goal.deadline) {
++                        after == com.programmesport.programme.CanonicalProgramContext.ownDeadline(goal, chosenDeadline) && after != goal) {
+                         "Ton ambition a changé : relis-la."
+                     }
+                     require(chosenDeadline == null || chosenDeadline > now) { "Cette échéance est déjà passée : choisis-en une autre." }
+-                    append(kind, goal.id, Codec.json.encodeToString(after), row.at, source = row.source, sourceId = row.sourceId)
++                    append(kind, goal.id, Codec.json.encodeToString(after.copy(modified = now)), row.at, source = row.source, sourceId = row.sourceId)
+                 } else append(kind,goal.id,Codec.json.encodeToString(requireNotNull(draft.goalAfter).copy(modified=now)),goal.created)
+             } else {
+                 val activity=Codec.json.decodeFromString<Activity>(row.payload)

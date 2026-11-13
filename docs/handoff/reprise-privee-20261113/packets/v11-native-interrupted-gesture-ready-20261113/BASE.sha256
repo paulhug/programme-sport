@@ -1,0 +1,3 @@
+d7235191ba68dc3321f35b3f343848cca5392b4909420858ecb67e9197557da6  app-ui/src/main/kotlin/com/programmesport/adaptive/MapLibreRouteRenderer.kt
+773f5c4b6185ee9984b506b633e13dd01d2081634ea1127fe6af27ee15ce16a6  app-ui/src/main/kotlin/com/programmesport/adaptive/NativeMapGestureHost.kt
+cf860bd23067ce119f91cb199017e9a9f5851d2b49e1ca728e93fe8d925412f0  app-ui/src/test/kotlin/com/programmesport/adaptive/NativeMapGestureHostTest.kt

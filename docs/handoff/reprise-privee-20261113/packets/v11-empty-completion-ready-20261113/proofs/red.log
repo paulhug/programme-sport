@@ -1,0 +1,23 @@
+/tmp/v11-empty-completion-validation-20261113/experience-2027/src/test/kotlin/com/programmesport/experience/training/NextSportSessionBindingTest.kt:124:56: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'NextSportSession.Proposal'.
+            assertEquals(v.estimatedMinutes, v.proposal!!.durations!!.estimatedMinutes)
+                                                       ^^
+JUnit version 4.13.2
+.................................................................................E.E
+Time: 1.189
+There were 2 failures:
+1) elapsedGuidedTimeWithoutASetNeverBecomesMeasuredEffort(com.programmesport.experience.training.GuidedEmptyCompletionTest)
+java.lang.AssertionError: 1 min d'effort mesuré
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at org.junit.Assert.assertFalse(Assert.java:65)
+	at com.programmesport.experience.training.GuidedEmptyCompletionTest.elapsedGuidedTimeWithoutASetNeverBecomesMeasuredEffort(GuidedEmptyCompletionTest.kt:29)
+2) deliberatelySkippingWorkAfterWarmupDoesNotDescribeTheWorkAsRealized(com.programmesport.experience.training.GuidedEmptyCompletionTest)
+java.lang.AssertionError: Séance réalisée
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at org.junit.Assert.assertFalse(Assert.java:65)
+	at com.programmesport.experience.training.GuidedEmptyCompletionTest.deliberatelySkippingWorkAfterWarmupDoesNotDescribeTheWorkAsRealized(GuidedEmptyCompletionTest.kt:48)
+
+FAILURES!!!
+Tests run: 82,  Failures: 2
+

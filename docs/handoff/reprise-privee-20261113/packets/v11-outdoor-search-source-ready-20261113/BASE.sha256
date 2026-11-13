@@ -1,0 +1,7 @@
+2838fd7f1109a1fd8be8a0bff6530cb1e409352a80200ba5c72674c25021e803  app-ui/src/main/kotlin/com/programmesport/adaptive/RoutePlanner.kt
+89a57d246f6cf6c033800b88e691fb83b8b07b0bb31e809f6bc8c80754a14a02  app-ui/src/main/kotlin/com/programmesport/adaptive/PlaceSearchPresentation.kt
+bd2cc691864ab9aa443ae89c426a69e6f7c63df9586768fa4bd22df39c598416  app-ui/src/main/kotlin/com/programmesport/adaptive/PlaceSearchSelection.kt
+199cf1482b016661be27f2419ca48483308d5681f67baca2b1c59388acaa98d1  app-ui/src/main/kotlin/com/programmesport/adaptive/RoutePlannerMapState.kt
+3db2e46ee908bbf10b14ea69a14e9012e1b48fdb7ed2739ab82b6ddd57e14138  app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorSearchPlaceNotice2027.kt
+87a09579de1f633f44be5bd237ac0d12e003021d21dc2e4b1c5c38f849eb9a97  app-ui/src/test/kotlin/com/programmesport/adaptive/PlaceSearchSelectionTest.kt
+61d1fa49305f6326c35b2fdbe2cf786a473f7ea56c55f5a02508723471017d23  app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorDepartureRetentionTest.kt

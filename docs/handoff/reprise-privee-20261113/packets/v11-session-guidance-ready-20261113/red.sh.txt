@@ -1,0 +1,11 @@
+#!/bin/bash
+set -euo pipefail
+HERE=/tmp/v11-session-guidance-validation-20261113
+LIB=/tmp/v11-jvm-20261113-a/tools/local-jvm-harness/libs
+JAVA=/workspace/sport-toolchain/java21/bin/java
+COMPILER="$LIB/kotlin-compiler-embeddable-2.4.20.jar:$LIB/kotlin-stdlib-2.4.20.jar:$LIB/kotlin-script-runtime-2.4.20.jar:$LIB/kotlin-reflect-2.4.20.jar:$LIB/annotations-26.0.2.jar:$LIB/kotlinx-coroutines-core-jvm-1.10.2.jar"
+CP=$(cat "$HERE/classpath.txt")
+mkdir -p "$HERE/out/main" "$HERE/out/test"
+mkdir -p "$HERE/red/main"
+$JAVA -Xmx2g -cp "$COMPILER" org.jetbrains.kotlin.cli.jvm.K2JVMCompiler -no-stdlib -Werror -jvm-target 17 -cp "$CP" -d "$HERE/red/main" /tmp/v11-moteur-validation-20261113-04/engine-core/src/main/kotlin/com/programmesport/SessionVoicePolicy.kt
+$JAVA -cp "$HERE/red/main:$HERE/out/test:$CP" org.junit.runner.JUnitCore com.programmesport.SessionVoiceRemainingTest

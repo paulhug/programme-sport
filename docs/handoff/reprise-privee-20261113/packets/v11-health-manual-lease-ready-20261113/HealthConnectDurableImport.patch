@@ -1,0 +1,37 @@
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/HealthConnectDurableImport.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/HealthConnectDurableImport.kt
+@@ -192,7 +192,10 @@
+         }
+         suspend fun runnable() {
+             active()
+-            when(access(owned.second.choice.types.toSet())) {
++            val granted=access(owned.second.choice.types.toSet())
++            // Permission IPC may return after cancellation or another ticket took over.
++            active()
++            when(granted) {
+                 HealthManualAccess.AVAILABLE->Unit
+                 HealthManualAccess.FOREGROUND_ONLY->throw Waiting()
+                 HealthManualAccess.DENIED->throw Denied()
+@@ -203,7 +206,9 @@
+                 zone:java.time.ZoneId):List<HealthConnectDailyTotal> {
+                 runnable();return transport.dailyTotals(type,from,until,zone).also {runnable()}
+             }
+-            override suspend fun allowed(type:String):Boolean {runnable();return transport.allowed(type)}
++            override suspend fun allowed(type:String):Boolean {
++                runnable();val granted=transport.allowed(type);active();return granted
++            }
+             override suspend fun reserve(type:String):String {runnable();return transport.reserve(type).also {runnable()}}
+             override suspend fun requireHistoryAccess(from:Instant) {runnable();transport.requireHistoryAccess(from);runnable()}
+             override suspend fun requirePublicationAccess(types:Set<String>,from:Instant) {runnable();transport.requirePublicationAccess(types,from);runnable()}
+@@ -214,7 +219,10 @@
+                 runnable();return transport.changes(type,token).also {runnable()}
+             }
+         }
+-        val importer=HealthConnectDataImport(data,guarded)
++        val importer=HealthConnectDataImport(data,guarded).manualOwned(::active) {
++            // Metadata pause may finish after coroutine cancellation, only for this ticket.
++            try {current(token,step);true} catch(_:Retired) {false}
++        }
+         try {
+             runnable()
+             var run=owned.second.runId?.let(data::run)

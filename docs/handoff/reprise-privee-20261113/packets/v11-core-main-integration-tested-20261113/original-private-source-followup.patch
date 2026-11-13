@@ -1,0 +1,42 @@
+--- a/engine-core/src/main/kotlin/com/programmesport/CanonicalActivityProvenance.kt
++++ b/engine-core/src/main/kotlin/com/programmesport/CanonicalActivityProvenance.kt
+@@ -71,6 +71,11 @@
+                 source.origin==Origin.MANUAL && source.dataDomain==null || source.origin==Origin.IMPORTED && source.recordId in files}
+             return result(if(publicSources) Classification.PUBLIC_SPORT else Classification.UNRESOLVED,true,manual,files)
+         }
++        /** Internal source admission remains available even when an authorization projection
++         * withheld the activity itself. No raw payload is added to that projection. */
++        internal fun readCanonical(id:String):Reading? = heads["activity" to id]?.takeUnless {it.deleted}?.let {
++            runCatching {Codec.json.decodeFromString<Activity>(it.payload)}.getOrNull()
++        }?.let(::read)
+         /** A repeated model boundary accepts only its own exact public projection, never a
+          * caller's ID-only or partially sanitized object. Domain planning keeps the originals. */
+         fun modelActivities(activities:List<Activity>,healthAllowed:Boolean):List<Activity> = activities.mapNotNull { activity ->
+--- a/engine-core/src/main/kotlin/com/programmesport/programme/SessionAmbitionContributions.kt
++++ b/engine-core/src/main/kotlin/com/programmesport/programme/SessionAmbitionContributions.kt
+@@ -185,8 +185,8 @@
+             val privateGoal=listOfNotNull(bc?.view?.sourceGoal,ac?.view?.sourceGoal).any(AssistantModelPrivacy::goalContainsHealth)
+             Ambition(id,bc?.view,ac?.view,refs,rows,privateGoal)
+         }
+-        val beforeProvenance=old?.let {beforeProof.read(it)}
+-        val afterProvenance=current?.let {afterProof.read(it)}
++        val beforeProvenance=beforeProof.readCanonical(activityId)
++        val afterProvenance=afterProof.readCanonical(activityId)
+         val provenance=listOfNotNull(beforeProvenance,afterProvenance)
+         return Reading(activityId,old,current,sourceHeads.map {SourceRef("activity",activityId,it.id,it.at)},ambitions,
+             left.canonicalRevision,after.canonicalRevision,left.assistantHealthAuthorized==true && after.assistantHealthAuthorized==true,
+--- a/engine-core/src/test/kotlin/com/programmesport/programme/ManualSessionContributionPrivacyTest.kt
++++ b/engine-core/src/test/kotlin/com/programmesport/programme/ManualSessionContributionPrivacyTest.kt
+@@ -100,5 +100,12 @@
+         val r=read(before,after)
+         assertTrue(r.activityHealthSensitive);assertTrue(r.modelFacts(false).isEmpty())
+         assertEquals(health,r.beforeActivity)
++        val previous=before.single {it.kind=="activity"}
++        val current=after.single {it.kind=="activity"}.copy(id="new-manual-head",recorded=now+1,supersedes=previous.id)
++        val currentHeads=after.filterNot {it.kind=="activity"}+current
++        val authorized=SessionAmbitionContributions.fromRevision(pack,currentHeads,previous,public.id,now+1,zone,false)
++        assertNull(authorized.beforeActivity) // the Health payload was withheld before comparison
++        assertTrue(authorized.activityHealthSensitive)
++        assertTrue(authorized.modelFacts(false).isEmpty())
+     }
+ }

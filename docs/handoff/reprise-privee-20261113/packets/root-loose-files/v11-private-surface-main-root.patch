@@ -1,0 +1,31 @@
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt
+@@ -2006,8 +2006,10 @@
+                     color = MaterialTheme.colorScheme.background,
+                 ) {
+                     when (syncPage) {
+-                        SyncPage.SAMSUNG -> SamsungHealthEntry(historyCatchUpOnly = historyCatchUpChannel == "SAMSUNG_DIRECT") {
+-                            syncPage = null; historyCatchUpChannel = null; leaveSearchIfClear()
++                        SyncPage.SAMSUNG -> PrivateSurfaceStateHost("samsung-health-source") {
++                            SamsungHealthEntry(historyCatchUpOnly = historyCatchUpChannel == "SAMSUNG_DIRECT") {
++                                syncPage = null; historyCatchUpChannel = null; leaveSearchIfClear()
++                            }
+                         }
+                         SyncPage.HEALTH_LIBRARY -> HealthConnectDataEntry(browseOnly=true,onSources={selectFeature("sync")},onAssistant={askScreenContext(AssistantScreenQuestions.health.selection, AssistantScreenQuestions.health.prompt)}) {syncPage=null;leaveSearchIfClear()}
+                         SyncPage.HEALTH_CONNECT -> HealthConnectDataEntry(legacy={syncPage=null;modal="health-connect"},
+@@ -2312,6 +2314,7 @@
+                             val bodyRead = rememberBodyFactsRead(state, vm.pack, selfHost.world?.anatomy)
+                             val bodyFacts = bodyRead.world
+                             val renderBody: @Composable (BodyAmbitionState) -> Unit = { ambitions ->
++                             PrivateSurfaceStateHost("digital-body") {
+                               CompositionLocalProvider(LocalBodyAnatomyPending provides bodyRead.anatomyPending) {
+                                 DigitalBody2027(bodyFacts, bodyRegion, { bodyRegion = it }, { a ->
+                                     // Ce qu'ouvre une région y ramène : la région est rouverte au retour.
+@@ -2326,6 +2329,7 @@
+                                     bodyRegionReturn = bodyRegion; bodyRegion = null; selfHost.plans[id]?.let(showPlan)
+                                 }
+                               }
++                             }
+                             }
+                             val taxonomy = bodyFacts?.anatomy?.taxonomy
+                             if (taxonomy != null) BodyAmbitionHost(vm.repo, vm.pack, taxonomy, state.entries, renderBody)

@@ -1,0 +1,4 @@
+app-ui/src/main/kotlin/com/programmesport/adaptive/Training2027.kt
+experience-2027/src/main/kotlin/com/programmesport/experience/training/SessionTimerPresentation.kt
+experience-2027/src/test/kotlin/com/programmesport/experience/training/SessionTimerPresentationTest.kt
+app-ui/src/test/kotlin/com/programmesport/adaptive/TrainingTimerRecoveryPresentationJourneyTest.kt

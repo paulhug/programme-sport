@@ -1,0 +1,10 @@
+..............................................................................................................................................................usage: python3 -m unittest [-h] --base BASE [--root ROOT] --output OUTPUT
+                           [--sdk-xml SDK_XML]
+                           [--sdk-observation SDK_OBSERVATION]
+                           [--include-test-source INCLUDE_TEST_SOURCE] [--run]
+python3 -m unittest: error: --base must be an immutable 40-character SHA
+...............
+----------------------------------------------------------------------
+Ran 173 tests in 32.915s
+
+OK

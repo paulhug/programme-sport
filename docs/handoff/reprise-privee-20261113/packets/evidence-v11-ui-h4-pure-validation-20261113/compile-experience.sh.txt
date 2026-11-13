@@ -1,0 +1,16 @@
+#!/bin/bash
+set -euo pipefail
+HERE=/tmp/v11-ui-h4-pure-validation-20261113
+FULL=/tmp/v11-ui-integration-20261113-h4/full
+LIB=/tmp/v11-jvm-20261113-a/tools/local-jvm-harness/libs
+JAVA=/workspace/sport-toolchain/java21/bin/java
+COMPILER="$LIB/kotlin-compiler-embeddable-2.4.20.jar:$LIB/kotlin-stdlib-2.4.20.jar:$LIB/kotlin-script-runtime-2.4.20.jar:$LIB/kotlin-reflect-2.4.20.jar:$LIB/annotations-26.0.2.jar:$LIB/kotlinx-coroutines-core-jvm-1.10.2.jar"
+CP="$(cat "$HERE/dependencies.txt")$LIB/junit-4.13.2.jar:$LIB/hamcrest-core-1.3.jar:$LIB/kotlinx-coroutines-core-jvm-1.10.2.jar:/tmp/v11-ui-g2-pure-validation-20261113/out/domain-model:/tmp/v11-ui-g2-pure-validation-20261113/out/content:$HERE/out/engine-core"
+CP="/tmp/v11-ui-d-pure-validation-20261113/out/anatomy-v2:/tmp/v11-ui-d-pure-validation-20261113/out/editorial-2027:/tmp/v11-ui-d-pure-validation-20261113/out/map-v2:/tmp/v11-ui-d-pure-validation-20261113/out/route-safety-v2:$CP"
+mkdir -p "$HERE/out/experience" "$HERE/out/experience-test"
+"$JAVA" -Xmx2g -cp "$COMPILER" org.jetbrains.kotlin.cli.jvm.K2JVMCompiler -Xplugin="$LIB/kotlin-serialization-compiler-plugin-embeddable-2.4.20.jar" -no-stdlib -jvm-target 17 -nowarn -module-name experience-2027 -cp "$CP" -d "$HERE/out/experience" "$FULL/experience-2027/src/main/kotlin" > "$HERE/experience-main-build.log" 2>&1
+CP="$HERE/out/experience:$CP"
+"$JAVA" -Xmx2g -cp "$COMPILER" org.jetbrains.kotlin.cli.jvm.K2JVMCompiler -Xplugin="$LIB/kotlin-serialization-compiler-plugin-embeddable-2.4.20.jar" -no-stdlib -jvm-target 17 -nowarn -Xfriend-paths="$HERE/out/experience" -cp "$CP" -d "$HERE/out/experience-test" @"$HERE/experience-test-sources.txt" > "$HERE/experience-test-build.log" 2>&1
+mapfile -t classes < "$HERE/experience-classes.txt"
+"$JAVA" -Xmx1g -cp "$HERE/out/experience-test:$CP:$FULL/content/src/main/resources:$FULL/engine-core/src/main/resources:$FULL/anatomy-v2/src/main/resources" org.junit.runner.JUnitCore "${classes[@]}" > "$HERE/experience-junit.log" 2>&1
+cat "$HERE/experience-junit.log"

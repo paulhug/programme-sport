@@ -1,0 +1,25 @@
+test_branch_name_base_rejected_before_any_git (test_ci_v11_regressions.DriverTests.test_branch_name_base_rejected_before_any_git) ... usage: python -m unittest [-h] --base BASE [--root ROOT] --output OUTPUT
+                          [--sdk-xml SDK_XML]
+                          [--sdk-observation SDK_OBSERVATION]
+                          [--include-test-source INCLUDE_TEST_SOURCE] [--run]
+python -m unittest: error: --base must be an immutable 40-character SHA
+ok
+test_run_verifies_exact_xml_and_writes_targeted_receipt (test_ci_v11_regressions.DriverTests.test_run_verifies_exact_xml_and_writes_targeted_receipt) ... ok
+test_zero_gradle_exit_without_xml_is_failed_and_stale_output_refused (test_ci_v11_regressions.DriverTests.test_zero_gradle_exit_without_xml_is_failed_and_stale_output_refused) ... ok
+test_duplicate_xml_and_counters_cannot_attest_success (test_ci_v11_regressions.ProofTests.test_duplicate_xml_and_counters_cannot_attest_success) ... ok
+test_missing_unexpected_empty_and_hidden_failures_rejected (test_ci_v11_regressions.ProofTests.test_missing_unexpected_empty_and_hidden_failures_rejected) ... ok
+test_sdk_reuse_requires_same_successful_run_source_and_attempt (test_ci_v11_regressions.ProofTests.test_sdk_reuse_requires_same_successful_run_source_and_attempt) ... ok
+test_actual_module_tasks_and_sdk_source_mapping (test_ci_v11_regressions.SelectionTests.test_actual_module_tasks_and_sdk_source_mapping) ... ok
+test_changed_subclass_inherits_unchanged_junit_fixture (test_ci_v11_regressions.SelectionTests.test_changed_subclass_inherits_unchanged_junit_fixture) ... ok
+test_init_filters_and_outputs_are_distinct_and_escaped (test_ci_v11_regressions.SelectionTests.test_init_filters_and_outputs_are_distinct_and_escaped) ... ok
+test_names_come_from_classes_and_comments_literals_are_not_tests (test_ci_v11_regressions.SelectionTests.test_names_come_from_classes_and_comments_literals_are_not_tests) ... ok
+test_nested_tests_select_the_enclosing_runner_without_wildcard (test_ci_v11_regressions.SelectionTests.test_nested_tests_select_the_enclosing_runner_without_wildcard) ... ok
+test_non_test_helpers_do_not_create_empty_suites (test_ci_v11_regressions.SelectionTests.test_non_test_helpers_do_not_create_empty_suites) ... ok
+test_required_source_cannot_be_an_empty_helper_or_only_abstract_fixture (test_ci_v11_regressions.SelectionTests.test_required_source_cannot_be_an_empty_helper_or_only_abstract_fixture) ... ok
+test_required_source_rejects_missing_untracked_and_non_test_paths (test_ci_v11_regressions.SelectionTests.test_required_source_rejects_missing_untracked_and_non_test_paths) ... ok
+test_required_unchanged_source_is_selected_once_and_receives_its_real_module_task (test_ci_v11_regressions.SelectionTests.test_required_unchanged_source_is_selected_once_and_receives_its_real_module_task) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 0.010s
+
+OK

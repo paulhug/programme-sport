@@ -1,0 +1,80 @@
+--- a/data-local/src/main/kotlin/com/programmesport/healtharchive/HealthDataStore.kt
++++ b/data-local/src/main/kotlin/com/programmesport/healtharchive/HealthDataStore.kt
+@@ -339,7 +339,14 @@
+                 save(value.copy(status=HealthImportStatus.CANCELLED))
+         }
+     }
+-    fun begin(request: JsonObject, tasks: List<HealthImportTask>, now: Instant = Instant.now(), source: HealthImportSource = HealthImportSource.UNKNOWN, recentRefresh: Boolean = false, samsungTicket:String?=null): HealthImportRun = tx {
++    fun begin(request: JsonObject, tasks: List<HealthImportTask>, now: Instant = Instant.now(), source: HealthImportSource = HealthImportSource.UNKNOWN, recentRefresh: Boolean = false, samsungTicket:String?=null,healthConnectTicket:String?=null): HealthImportRun = tx {
++        if(healthConnectTicket!=null) {
++            check(source==HealthImportSource.HEALTH_CONNECT && setting("hc_manual_import_job")==healthConnectTicket) {"HEALTH_MANUAL_IMPORT_RETIRED"}
++            val owner=json.parseToJsonElement(healthConnectTicket).jsonObject
++            check(owner["phase"]?.jsonPrimitive?.content=="RUNNING" &&
++                owner["token"]?.jsonPrimitive?.content?.matches(Regex("[a-f0-9]{32}"))==true &&
++                (owner["runId"]==null || owner["runId"] is JsonNull) && owner["choice"]==request["hcChoice"]) {"HEALTH_MANUAL_IMPORT_RETIRED"}
++        }
+         require(tasks.isNotEmpty() && tasks.size <= 50_000 && tasks.map { it.id }.distinct().size == tasks.size)
+         require(tasks.all { it.cursor == null && it.result==HealthTaskResult.PENDING })
+         if(source!=HealthImportSource.UNKNOWN) {
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/HealthConnectDataImport.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/HealthConnectDataImport.kt
+@@ -81,7 +81,7 @@
+             }
+         }
+     }
+-    suspend fun begin(choice: HealthConnectImportChoice, resetExpired: Boolean=false, recentRefresh: Boolean=false, backfillSlice: Boolean=false,deferReservation:Boolean=false): HealthImportRun {
++    suspend fun begin(choice: HealthConnectImportChoice, resetExpired: Boolean=false, recentRefresh: Boolean=false, backfillSlice: Boolean=false,deferReservation:Boolean=false,expectedManualTicket:String?=null): HealthImportRun {
+         val pendingRuns=withContext(Dispatchers.IO) { data.pendingImports(HealthImportSource.HEALTH_CONNECT) }
+         val pending=pendingRuns.isNotEmpty()
+         check(!pending || recentRefresh) { "HEALTH_IMPORT_ALREADY_PENDING" }
+@@ -122,7 +122,7 @@
+             if (snapshotsOnly) put("recentSnapshotOnly",true)
+         }
+         currentCoroutineContext().ensureActive()
+-        var run = withContext(Dispatchers.IO) { data.begin(request,tasks,source=HealthImportSource.HEALTH_CONNECT, recentRefresh=recentRefresh) }
++        var run = withContext(Dispatchers.IO) { data.begin(request,tasks,source=HealthImportSource.HEALTH_CONNECT, recentRefresh=recentRefresh,healthConnectTicket=expectedManualTicket) }
+         failures.forEach { (type, fault) -> run = failFamily(run.id, type, fault) }
+         return run
+     }
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/HealthConnectDurableImport.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/HealthConnectDurableImport.kt
+@@ -207,7 +207,7 @@
+                     canonical(HealthConnectImportChoice.decode(it.request))==owned.second.choice
+                 }
+                 check(matches.size<=1) {"HEALTH_IMPORT_ALREADY_PENDING"}
+-                run=matches.singleOrNull() ?: importer.begin(owned.second.choice,deferReservation=true)
++                run=matches.singleOrNull() ?: importer.begin(owned.second.choice,deferReservation=true,expectedManualTicket=owned.first)
+                 owned=change(owned,owned.second.copy(runId=run.id))
+             }
+             check(canonical(HealthConnectImportChoice.decode(run.request))==owned.second.choice) {"HEALTH_IMPORT_SOURCE_MISMATCH"}
+--- a/app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthManualDurableImportTest.kt
++++ b/app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthManualDurableImportTest.kt
+@@ -630,4 +630,28 @@
+         }
+     }
+ 
++    @Test fun aCancelledOrReplacedInitialTicketCannotCreateAnOrphanPendingRun()=runBlocking {
++        Fixture().use {f->
++            f.machine().startManual(f.choice)
++            val owner=requireNotNull(f.db.data.setting(HealthConnectDurableImport.SETTING))
++            val request=buildJsonObject {put("hcChoice",f.choice.json());putJsonObject("hcExpected") {}}
++            val bounds=f.choice.bounds()
++            val tasks=listOf(HealthImportTask("hc.WeightRecord.0",buildJsonObject {
++                put("channel","health_connect");put("type","WeightRecord");put("mode","snapshot")
++                put("from",bounds.first.toString());put("until",bounds.second.toString())
++            }))
++            f.machine().cancelManual()
++            for(replace in listOf(false,true)) {
++                if(replace)f.machine().startManual(f.choice)
++                val before=f.db.data.setting(HealthConnectDurableImport.SETTING)
++                assertThrows(IllegalStateException::class.java) {
++                    f.db.data.begin(request,tasks,source=HealthImportSource.HEALTH_CONNECT,healthConnectTicket=owner)
++                }
++                assertEquals(before,f.db.data.setting(HealthConnectDurableImport.SETTING))
++                assertTrue(f.db.data.pendingRuns().isEmpty())
++                assertTrue(f.records().isEmpty())
++            }
++        }
++    }
++
+ }
