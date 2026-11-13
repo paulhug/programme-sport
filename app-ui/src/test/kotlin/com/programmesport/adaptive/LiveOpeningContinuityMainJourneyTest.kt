@@ -35,7 +35,7 @@ class LiveOpeningContinuityMainJourneyTest {
         runCatching { node.performScrollTo() }
         node.assertIsEnabled().performClick()
     }
-    private fun click(tag: String) = requireNotNull(compose.onNodeWithTag(tag).fetchSemanticsNode().config[SemanticsActions.OnClick].action)
+    private fun click(tag: String) = compose.onNodeWithTag(tag).captureApplicationClick()
     private fun entries() = vm().let { model -> compose.repositoryFixture { model.repo.backup().entries } }
     private fun start(): Session {
         val model = vm()
@@ -112,8 +112,7 @@ class LiveOpeningContinuityMainJourneyTest {
         compose.onNodeWithTag("training-correct-rpe-input").performScrollTo().performTextReplacement("7,5")
         tap("training-correct-rest-open")
         compose.onNodeWithTag("training-correct-rest-input").performScrollTo().performTextReplacement("83")
-        val oldClose = requireNotNull(compose.onNode(hasText("Fermer") and hasAnyAncestor(hasTestTag("training-step-detail")))
-            .fetchSemanticsNode().config[SemanticsActions.OnClick].action)
+        val oldClose = compose.onNode(hasText("Fermer") and hasAnyAncestor(hasTestTag("training-step-detail"))).captureApplicationClick()
         tap("training-replace-${step.id}")
         await("live-session-editor-v2"); settle()
         // The editor owns a Dialog window: dispatching Back to the Activity bypasses it and closes the live page.

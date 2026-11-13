@@ -91,8 +91,7 @@ class SessionSwitchTypedJourneyTest {
         val first = requireNotNull(retention.controller.displayed)
         compose.onNodeWithTag("switch-detail").performScrollTo().performClick()
         awaitTag("training-preview")
-        val oldClick = requireNotNull(compose.onNodeWithTag("training-start").fetchSemanticsNode()
-            .config[SemanticsActions.OnClick].action)
+        val oldClick = compose.onNodeWithTag("training-start").captureApplicationClick()
         compose.runOnIdle { epoch = 2 }
         compose.awaitOrDump("proposition recalculée après remplacement des données", 45_000) {
             retention.controller.displayed != null && retention.controller.displayed !== first && retention.capturedEpoch == 2L

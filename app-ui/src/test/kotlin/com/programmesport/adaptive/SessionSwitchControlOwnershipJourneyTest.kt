@@ -25,7 +25,7 @@ class SessionSwitchControlOwnershipJourneyTest {
     private fun has(tag: String) = compose.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty()
     private fun await(tag: String) = compose.awaitOrDump(tag, 45000) { has(tag) }
     private fun tap(tag: String) { await(tag); compose.onNodeWithTag(tag).performScrollTo().performClick() }
-    private fun callback(tag: String) = requireNotNull(compose.onNodeWithTag(tag).performScrollTo().fetchSemanticsNode().config[SemanticsActions.OnClick].action)
+    private fun callback(tag: String) = compose.onNodeWithTag(tag).performScrollTo().captureApplicationClick()
     private fun walk() { tap("switch-tile-walk"); tap("switch-tile-WALK:ENDURANCE"); tap("switch-tile-45"); await("switch-proposal") }
 
     @Test fun aDisposedKeepOrDetailCannotEraseOrOpenTheNewlyMountedReviewUsingTheSameRetention() {

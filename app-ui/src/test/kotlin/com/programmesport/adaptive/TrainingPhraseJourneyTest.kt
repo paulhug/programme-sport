@@ -75,8 +75,7 @@ class TrainingPhraseJourneyTest {
         preview.assertTextContains("Distance effectuée : inconnue", substring = true)
         preview.assertTextContains("Technique : inconnue", substring = true)
         assertEquals(before, history()); assertEquals(source, vm().state.value.live)
-        val oldApply = requireNotNull(compose.onNodeWithTag("training-phrase-apply").performScrollTo()
-            .fetchSemanticsNode().config[SemanticsActions.OnClick].action)
+        val oldApply = compose.onNodeWithTag("training-phrase-apply").performScrollTo().captureApplicationClick()
         compose.activityRule.scenario.moveToState(Lifecycle.State.STARTED)
         compose.activityRule.scenario.moveToState(Lifecycle.State.RESUMED)
         compose.runOnIdle { oldApply() }
@@ -98,8 +97,7 @@ class TrainingPhraseJourneyTest {
         val source = start()
         val before = history()
         enter("8 à 60 kg, RPE 7,5, repos 90 s")
-        val oldReport = requireNotNull(compose.onNodeWithTag("training-phrase-apply").performScrollTo()
-            .fetchSemanticsNode().config[SemanticsActions.OnClick].action)
+        val oldReport = compose.onNodeWithTag("training-phrase-apply").performScrollTo().captureApplicationClick()
         compose.onNodeWithTag("training-phrase-input").performScrollTo().performTextReplacement("8 à 60 kg, RPE 7,5, RIR 2, repos 90 s")
         compose.runOnIdle { oldReport() }
         compose.onNodeWithTag("training-phrase-preview").assertDoesNotExist()

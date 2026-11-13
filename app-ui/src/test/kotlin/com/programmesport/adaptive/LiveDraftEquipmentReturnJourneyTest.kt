@@ -34,8 +34,7 @@ class LiveDraftEquipmentReturnJourneyTest {
         node.assertIsEnabled().performClick()
     }
     private fun input(tag: String, text: String) = compose.onNodeWithTag(tag).performScrollTo().performTextReplacement(text)
-    private fun click(tag: String) = requireNotNull(compose.onNodeWithTag(tag)
-        .fetchSemanticsNode().config[SemanticsActions.OnClick].action)
+    private fun click(tag: String) = compose.onNodeWithTag(tag).captureApplicationClick()
     private fun entries() = vm().let { model -> compose.repositoryFixture { model.repo.backup().entries } }
 
     private fun checkReturn(kind: LoadKind, remove: Boolean = false) {

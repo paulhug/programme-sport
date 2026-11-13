@@ -43,7 +43,7 @@ class SixAxisGuidedSessionMainJourneyTest {
         node.assertIsEnabled().performClick()
     }
     private fun input(tag: String, text: String) = compose.onNodeWithTag(tag).performScrollTo().performTextReplacement(text)
-    private fun click(tag: String) = requireNotNull(compose.onNodeWithTag(tag).performScrollTo().fetchSemanticsNode().config[SemanticsActions.OnClick].action)
+    private fun click(tag: String) = compose.onNodeWithTag(tag).performScrollTo().captureApplicationClick()
     private fun sportHeads() = vm().let { model -> compose.repositoryFixture { model.repo.currentKinds(sportKinds) } }
     private fun session(id: String) = vm().state.value.sessions.single { it.id == id }
     private fun contribution(id: String) = vm().let { model -> compose.repositoryFixture { model.repo.sessionAmbitionContributions(id, model.pack) } }

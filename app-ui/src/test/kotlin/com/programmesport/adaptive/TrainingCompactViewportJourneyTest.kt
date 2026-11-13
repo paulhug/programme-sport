@@ -93,7 +93,7 @@ class TrainingCompactViewportJourneyTest {
         compose.onNodeWithText(text, substring = false, useUnmergedTree = true)
             .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { assertTrue(it(results)) }
         assertTrue("$tag must expose its rendered full label", results.isNotEmpty())
-        results.forEach { assertFalse("$tag truncated: $text", it.hasVisualOverflow) }
+        results.forEach { assertFalse("$tag truncated: $text size=${it.size} paragraph=${it.multiParagraph.width}x${it.multiParagraph.height}", it.hasVisualOverflow) }
     }
 
     @Test fun largeTextObstructedViewportCanScrollFieldsFullDeclarationReadyAndFinishAndKeepsDraftAcrossFocusAndRestoration() {
@@ -147,7 +147,7 @@ class TrainingCompactViewportJourneyTest {
         assertEquals(before.bottom.value, after.bottom.value, 1f)
         compose.onNodeWithTag("training-validate").assertIsDisplayed().assertIsEnabled()
         untruncatedButton("training-validate")
-        val oldStickyValidate = requireNotNull(compose.onNodeWithTag("training-validate").fetchSemanticsNode().config[SemanticsActions.OnClick].action)
+        val oldStickyValidate = compose.onNodeWithTag("training-validate").captureApplicationClick()
         compose.runOnIdle { obstruction.value = 220.dp }
         compose.waitForIdle()
         fullyVisible("training-load-input").assertTextContains("13,125")

@@ -1,6 +1,6 @@
 package com.programmesport.adaptive
 
-import androidx.compose.ui.semantics.SemanticsActions
+import android.provider.Settings as AndroidSettings
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.lifecycle.Lifecycle
@@ -24,8 +24,16 @@ import org.robolectric.shadows.ShadowSystemClock
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class KnownRestReturnMainJourneyTest {
     @get:Rule val compose = createAndroidComposeRule<MainActivity>()
-    @Before fun before() = releaseDeviceLock()
-    @After fun after() = releaseDeviceLock()
+    private var previousBoot: String? = null
+    @Before fun before() {
+        releaseDeviceLock()
+        previousBoot = AndroidSettings.Global.getString(compose.activity.contentResolver, AndroidSettings.Global.BOOT_COUNT)
+        AndroidSettings.Global.putInt(compose.activity.contentResolver, AndroidSettings.Global.BOOT_COUNT, 41)
+    }
+    @After fun after() {
+        AndroidSettings.Global.putString(compose.activity.contentResolver, AndroidSettings.Global.BOOT_COUNT, previousBoot)
+        releaseDeviceLock()
+    }
     private fun vm() = ViewModelProvider(compose.activity)[AppModel::class.java]
     private fun has(tag: String) = compose.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty()
     private fun ready(label: String, predicate: () -> Boolean) = compose.awaitOrDump(label, 45000, predicate)
@@ -35,11 +43,11 @@ class KnownRestReturnMainJourneyTest {
         runCatching { node.performScrollTo() }
         node.assertIsEnabled().performClick()
     }
-    private fun click(tag: String) = requireNotNull(compose.onNodeWithTag(tag).performScrollTo().fetchSemanticsNode().config[SemanticsActions.OnClick].action)
+    private fun click(tag: String) = compose.onNodeWithTag(tag).performScrollTo().captureApplicationClick()
     private fun settle() = ready("canonical command published") { !vm().busy.value }
-    private fun entries() = compose.repositoryFixture { vm().repo.backup().entries.filter {
+    private fun entries() = vm().let { model -> compose.repositoryFixture { model.repo.backup().entries.filter {
         it.kind in setOf("session", "activity", "decision", "test", "benchmark", "observation", "raw_activity")
-    } }
+    } } }
     private fun startRest(): Session {
         val model = vm()
         val clock = model.activeSession.runtime.clock.now()

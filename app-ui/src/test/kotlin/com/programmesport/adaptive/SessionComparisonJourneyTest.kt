@@ -39,7 +39,8 @@ class SessionComparisonJourneyTest {
 
     private fun show(scale: Float = 1f, ask: ((SessionComparisonRow) -> Unit)? = null) = compose.setContent {
         val density = LocalDensity.current
-        CompositionLocalProvider(LocalDensity provides Density(density.density, scale)) {
+        CompositionLocalProvider(LocalDensity provides Density(density.density, scale),
+            LocalTrainingSource provides session, LocalTrainingSourceCurrent provides { it == session }) {
             MaterialTheme(colorScheme = sportColors(true), typography = SportTypography, shapes = SportShapes) {
                 TrainingRecap2027(report, {}, {},
                     correction = { SetDraft.correcting(step, record) },
@@ -86,7 +87,7 @@ class SessionComparisonJourneyTest {
         nodes.forEach { node ->
             val layouts = mutableListOf<TextLayoutResult>()
             node.config[SemanticsActions.GetTextLayoutResult].action!!.invoke(layouts)
-            assertFalse("Texte complet à 360 dp / 200 %", layouts.any { it.hasVisualOverflow })
+            assertFalse("Texte complet à 360 dp / 200 % : ${layouts.map { "${it.layoutInput.text} size=${it.size} paragraph=${it.multiParagraph.width}x${it.multiParagraph.height}" }}", layouts.any { it.hasVisualOverflow })
         }
         compose.onNodeWithTag("session-comparison-ask-work").performScrollTo().assertIsDisplayed().assertIsEnabled()
         assertEquals(listOf(record), session.actual)
