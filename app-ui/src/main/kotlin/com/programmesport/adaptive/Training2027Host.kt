@@ -331,7 +331,7 @@ internal fun TrainingRecapHost(vm: AppModel, state: Snapshot, s: Session, busy: 
         SessionNextReading(scene, if (scene == null) "La suite n’a pas pu être calculée. Tu peux retrouver ton programme depuis Jour." else null)
     }.value
     val next = nextReading?.scene
-    // Durées actives et pauses mesurées par SessionTime ; une origine incertaine reste inconnue.
+    // Durée de séance hors pause explicite, repos/transitions inclus ; origine incertaine = inconnue.
     var deleteError by remember(s, dataEpoch) { mutableStateOf<String?>(null) }
     val report = remember(s, zone) {
         val time = SessionTime.reading(s, vm.activeSession.runtime.clock.now())
@@ -342,7 +342,13 @@ internal fun TrainingRecapHost(vm: AppModel, state: Snapshot, s: Session, busy: 
         LocalTrainingSourceCurrent provides sourceCurrent) {
     Dialog(close, DialogProperties(usePlatformDefaultWidth = false)) {
         Surface(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
-            TrainingRecap2027(report, close, { id -> exercises[id]?.let(exercise) },
+            TrainingRecap2027(report, close, { id ->
+                if (sourceCurrent(s)) {
+                    val shownExercise = exercises[id]
+                    if (shownExercise != null && s.plan.steps.any { it.exercise == id }) exercise(shownExercise)
+                    else vm.message.value = "La fiche de cet exercice n’est plus disponible. Les séries conservées restent lisibles dans le bilan."
+                } else vm.message.value = "Le bilan a changé. Relis la source avant d’ouvrir sa fiche."
+            },
                 correction = { id -> s.actual.find { it.id == id }?.let { r -> s.plan.steps.find { it.id == r.step }?.let { SetDraft.correcting(it, r) } } },
                 saveCorrection = { result, saved ->
                     if (sourceCurrent(s)) {
@@ -367,13 +373,33 @@ internal fun TrainingRecapHost(vm: AppModel, state: Snapshot, s: Session, busy: 
                 proactive = proactive,
                 comparison = remember(s, report) { sessionComparison(s, report) },
                 askComparison = onAsk?.let { ask -> { row ->
-                    val reading = "exercise:${row.exerciseId}".takeIf { it.length <= 80 }
-                    val prompt = if (reading != null) row.askPrompt else
-                        "À partir de cette séance, prépare une prochaine séance compatible avec ce que j’ai réellement effectué. Demande ce qui manque avant de préparer une proposition à vérifier."
-                    ask(AssistantContextSelection(kind = "session", id = s.id, reading = reading), prompt)
+                    val sameStep = s.plan.steps.singleOrNull { it.id == row.stepId && it.exercise == row.exerciseId }
+                    val preparation = row.role in setOf(ComparisonRole.WARMUP, ComparisonRole.COOLDOWN)
+                    val reading = (if (preparation) "step:${row.stepId}" else "exercise:${row.exerciseId}").takeIf { it.length <= 80 }
+                    if (sourceCurrent(s) && sameStep != null && reading != null)
+                        ask(AssistantContextSelection(kind = "session", id = s.id, reading = reading), row.askPrompt)
+                    else vm.message.value = "Cette étape ou sa lecture n’est plus disponible. Relis la source conservée avant de poser la question."
                 } },
                 nextUnavailableFr = nextReading?.unavailableFr,
-                ask = onAsk?.let { ask -> { ask(AssistantContextSelection(kind = "session", id = s.id), "Explique ma séance, mes repères et la suite de mon programme.") } },
+                ask = onAsk?.let { ask -> {
+                    if (sourceCurrent(s)) ask(AssistantContextSelection(kind = "session", id = s.id), "Explique ma séance, mes repères et la suite de mon programme.")
+                    else vm.message.value = "Ce bilan a changé ou a été retiré. Ouvre la séance conservée avant de poser la question."
+                } },
+                askStep = onAsk?.let { ask -> { id ->
+                    val reading = "step:$id".takeIf { it.length <= 80 }
+                    if (sourceCurrent(s) && s.plan.steps.singleOrNull { it.id == id } != null && reading != null)
+                        ask(AssistantContextSelection(kind = "session", id = s.id, reading = reading),
+                            "Explique cette étape de la séance, le prévu et les seules séries réellement enregistrées. Distingue les mesures inconnues et les corrections.")
+                    else vm.message.value = "Cette étape n’est plus disponible dans la source conservée."
+                } },
+                askSet = onAsk?.let { ask -> { id ->
+                    val actual = s.actual.singleOrNull { it.id == id }
+                    val selection = actual?.let { com.programmesport.experience.copilot.CopilotReadings.selection(
+                        com.programmesport.experience.copilot.SelfNode.SetRecord(s.id, it.id), reading = "set-load") }
+                    if (sourceCurrent(s) && selection != null) ask(selection,
+                        "Explique cette série réellement enregistrée, sa charge, sa convention et son effort déclaré. Distingue les valeurs inconnues des valeurs enregistrées ou corrigées.")
+                    else vm.message.value = "Cette série n’est plus disponible dans la source conservée."
+                } },
                 openNext = previewPlan?.let { open -> { id: String -> host.plans[id]?.let(open) ?: Unit } },
                 openSportProposal = previewPlan?.let { open -> { plan, minutes ->
                     vm.prepareNextSportSessionPreview(s, minutes, plan, actionVisibleHeads(state.entries).toSet())

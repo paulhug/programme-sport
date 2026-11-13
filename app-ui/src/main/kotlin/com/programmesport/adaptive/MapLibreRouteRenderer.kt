@@ -972,7 +972,7 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
         // Never install an obsolete URL identity just before the new calculation arrives.
         if(resources.sdkEpoch.value!=styleSdkEpoch)return@LaunchedEffect
         val request=styleSession.begin(styleRequestKey ?: return@LaunchedEffect) ?: return@LaunchedEffect
-        perspectiveCamera.hold()
+        perspectiveCamera.holdForStyle(cameraGesturing)
         volumesConfigured=false
         loadingCallback.value(rasterOnline)
         GuardedMapResources.failures.value=0
@@ -984,25 +984,27 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
         // Callback admission belongs to the view/request, not foreground visibility. The
         // completed Style waits in RAM while paused; only its active owner publishes it below.
         installMapStyleAppearance<Style>(motion,
-            install={initial,ready -> current.setStyle(Style.Builder().fromJson(json).withTransition(initial)) {ready(it)}},
+            install={initial,ready -> current.setStyle(Style.Builder().fromJson(json).withTransition(initial)) {
+                if(lifetime.alive && styleEpoch.current(epoch) && styleSession.receive(request,it))ready(it)
+            }},
             isCurrent={lifetime.alive && styleEpoch.current(epoch)},
             setTransition={style,details ->
                 style.setTransition(details)
-                styleSession.receive(request,style)
             },onReady={positionProbe?.renderer?.ready(epoch)})
     }
     val styleRevision=styleSession.revision
-    LaunchedEffect(map,cameraActive,styleRevision,styleRequestKey,foregroundGeneration) {
+    LaunchedEffect(map,cameraActive,styleRevision,styleRequestKey,foregroundGeneration,cameraGesturing) {
         if(!cameraActive || !lifetime.acceptsCallbacks(owner.lifecycle.currentState))return@LaunchedEffect
         val expected=styleRequestKey ?: return@LaunchedEffect
         if(resources.sdkEpoch.value!=styleSdkEpoch)return@LaunchedEffect
         val actual=map?.style ?: return@LaunchedEffect
         loaded=styleSession.admits(actual,expected)
-        if (loaded) perspectiveCamera.styleReady(actual)
+        if (loaded) perspectiveCamera.styleReady(actual,cameraGesturing)
     }
+    val actualStyle=map?.style
+    val admittedStyle = loaded && styleRequestKey != null && resources.sdkEpoch.value == styleSdkEpoch &&
+        actualStyle?.let {styleSession.admits(it,styleRequestKey)} == true
     SideEffect {
-        val admittedStyle = loaded && styleRequestKey != null && resources.sdkEpoch.value == styleSdkEpoch &&
-            map?.style?.let { styleSession.admits(it, styleRequestKey) } == true
         perspectiveControl?.bind(lifetime,
             map != null && lifetime.acceptsCallbacks(owner.lifecycle.currentState) && !cameraGesturing,
             perspective3D, admittedStyle && volumesStyle === map?.style && volumesConfigured, perspectiveCamera.pending, admittedStyle) {
@@ -1012,9 +1014,9 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
     // Transparent pixels still carry an icon collision box; opacity zero could skip placement.
     // This image belongs to the admitted style and is never painted over the position marker.
     var clearanceStyle by remember(lifetime) {mutableStateOf<Style?>(null)}
-    LaunchedEffect(map,loaded,cameraActive,foregroundGeneration) {
-        val style = map?.style.takeIf {loaded && cameraActive && lifetime.acceptsCallbacks(owner.lifecycle.currentState)} ?: return@LaunchedEffect
-        if(clearanceStyle===style)return@LaunchedEffect
+    NativeMapStyleEffect(actualStyle,admittedStyle,foreground,Unit,
+        allowed={lifetime.acceptsCallbacks(owner.lifecycle.currentState)},currentStyle={map?.style}) { style ->
+        if(clearanceStyle===style)return@NativeMapStyleEffect
         withMapLabelImages { images ->
             val image = withContext(Dispatchers.Default) {
                 mapLabelClearanceImage().also { images.add(it) }
@@ -1034,7 +1036,7 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
     }
     val routeEncoder = remember(lifetime) { NativeMapRouteEncoder() }
     val routePublication = remember(lifetime) { NativeMapSourcePublication() }
-    NativeMapSourceDelivery(map?.style,loaded,foreground,routeData,
+    NativeMapSourceDelivery(actualStyle,admittedStyle,foreground,routeData,
         allowed={lifetime.acceptsCallbacks(owner.lifecycle.currentState)},currentStyle={map?.style},
         prepare={data ->
             val worker=currentCoroutineContext()
@@ -1046,8 +1048,9 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
     // would flash the map and rebuild route/label layers needlessly.
     val labelImages = remember(lifetime) {NativeMapLabelImages()}
     val labelPublication = remember(lifetime) {NativeMapSourcePublication()}
-    LaunchedEffect(map,loaded,local,offlineView,route?.waypoints,density,regionalLabels,regionalTypedLabels,regionalMode,darkBasemap,cameraActive,foregroundGeneration) {
-        val style = map?.style.takeIf {loaded && cameraActive && lifetime.acceptsCallbacks(owner.lifecycle.currentState)} ?: return@LaunchedEffect
+    NativeMapStyleEffect(actualStyle,admittedStyle,foreground,
+        listOf(local,offlineView,route?.waypoints,density,regionalLabels,regionalTypedLabels,regionalMode,darkBasemap),
+        allowed={lifetime.acceptsCallbacks(owner.lifecycle.currentState)},currentStyle={map?.style}) { style ->
         val previousLabels=labelImages.snapshot(style)
         // Large offline GeoJSON and label bitmaps are CPU work. Keep only MapLibre mutations
         // on the UI thread; cancellation/style identity prevents a late viewport publication.
@@ -1089,9 +1092,10 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
     }
     LaunchedEffect(map, externalChrome) { map?.uiSettings?.isCompassEnabled = !externalChrome }
     // Change layout in place. Only newly visible tiles use the existing resource/consent gate; no style/source is reinstalled.
-    LaunchedEffect(map,loaded,perspective3D,cameraActive,foregroundGeneration,styleRevision) {
-        val style = map?.style.takeIf {loaded && cameraActive && lifetime.acceptsCallbacks(owner.lifecycle.currentState)}
-        val volumeLayers = style?.let { s -> NativeMapBuildings.layerIds.mapNotNull { s.getLayer(it) } }.orEmpty()
+    NativeMapStyleEffect(actualStyle,admittedStyle,foreground,perspective3D,
+        allowed={lifetime.acceptsCallbacks(owner.lifecycle.currentState)},currentStyle={map?.style}) { style ->
+        val volumeLayers = NativeMapBuildings.layerIds.mapNotNull {style.getLayer(it)}
+            .filterIsInstance<org.maplibre.android.style.layers.FillExtrusionLayer>()
         volumesConfigured = volumeLayers.isNotEmpty()
         try {
             volumeLayers.forEach { it.setProperties(org.maplibre.android.style.layers.PropertyFactory.visibility(
@@ -1120,7 +1124,8 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
         admitted={foreground.active && lifetime.acceptsCallbacks(owner.lifecycle.currentState)},
         perspectiveRevision=perspectiveCamera.revision, styleGeneration=styleRevision,
         onTargetReached={perspectiveCamera.idle(it)}, onInterrupted={perspectiveCamera.interrupted(it)})
-    LaunchedEffect(map,loaded,searchPlacePoint,searchPlaceLabelFr,cameraActive,foregroundGeneration) {
+    NativeMapStyleEffect(actualStyle,admittedStyle,foreground,searchPlacePoint to searchPlaceLabelFr,
+        allowed={lifetime.acceptsCallbacks(owner.lifecycle.currentState)},currentStyle={map?.style}) { _ ->
         val current = map
         searchMarker?.let { current?.removeMarker(it) }
         searchMarker = null
@@ -1129,14 +1134,15 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
                 .position(LatLng(searchPlacePoint.lat, searchPlacePoint.lon)).title(searchPlaceLabelFr))
         }
     }
-    LaunchedEffect(map,loaded,inspected,pointDraft,cameraActive,foregroundGeneration) {
-        if (cameraActive && lifetime.acceptsCallbacks(owner.lifecycle.currentState) && loaded) map?.style?.getSourceAs<GeoJsonSource>("inspection")?.setGeoJson(mapPointsJson(listOfNotNull(pointDraft ?: inspected)))
+    NativeMapStyleEffect(actualStyle,admittedStyle,foreground,inspected to pointDraft,
+        allowed={lifetime.acceptsCallbacks(owner.lifecycle.currentState)},currentStyle={map?.style}) { style ->
+        style.getSourceAs<GeoJsonSource>("inspection")?.setGeoJson(mapPointsJson(listOfNotNull(pointDraft ?: inspected)))
     }
     // Same complete recorded geometry as Canvas. Separate keys avoid re-encoding 20k vertices
     // when only isolated anchors change; a style change reuses the view-local encoded geometry.
     val measuredEncoder = remember(lifetime) {NativeMapMeasuredEncoder()}
     val measuredPublication = remember(lifetime) {NativeMapSourcePublication()}
-    NativeMapSourceDelivery(map?.style,loaded,foreground,measured,
+    NativeMapSourceDelivery(actualStyle,admittedStyle,foreground,measured,
         allowed={lifetime.acceptsCallbacks(owner.lifecycle.currentState)},currentStyle={map?.style},
         prepare={segments ->
             val worker=currentCoroutineContext()
@@ -1144,7 +1150,7 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
         },publish={style,prepared ->
             measuredPublication.publish(style,prepared) {id,json -> style.getSourceAs<GeoJsonSource>(id)?.setGeoJson(json)}
         })
-    NativeMapSourceDelivery(map?.style,loaded,foreground,measuredAnchors,
+    NativeMapSourceDelivery(actualStyle,admittedStyle,foreground,measuredAnchors,
         allowed={lifetime.acceptsCallbacks(owner.lifecycle.currentState)},currentStyle={map?.style},
         prepare={anchors ->
             val worker=currentCoroutineContext()
@@ -1156,7 +1162,7 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
     // still belongs to the live owner, but does not reallocate 65 accuracy vertices or write JNI.
     val positionGeometry = liveFix?.takeIf {it.valid()}?.let {it.point to it.accuracyM}
     val livePublication = remember(lifetime) {NativeMapSourcePublication()}
-    NativeMapSourceDelivery(map?.style,loaded,foreground,positionGeometry,
+    NativeMapSourceDelivery(actualStyle,admittedStyle,foreground,positionGeometry,
         allowed={lifetime.acceptsCallbacks(owner.lifecycle.currentState)},currentStyle={map?.style},
         prepare={geometry ->
             // Geometry comes from an admitted real fix; the captured fix supplies its exact accuracy disk.

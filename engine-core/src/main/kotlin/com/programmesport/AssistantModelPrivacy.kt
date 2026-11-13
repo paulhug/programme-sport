@@ -27,7 +27,7 @@ object AssistantModelPrivacy {
         val privateGoals=goals.filter(::goalContainsHealth)
         val ids=privateGoals.map {it.id}.toSet()
         val linked=privateGoals.mapNotNull {it.programId}.toSet()
-        return programs.filterNot {it.id in linked || it.goalOrder.any(ids::contains) || bodyPhrase(it.title)}
+        return programs.filterNot {it.id in linked || it.goalOrder.any(ids::contains) || bodyPhrase(it.title+"\n"+it.description.orEmpty())}
     }
 
     fun modelActivities(activities:List<Activity>,allowed:Boolean,context:CanonicalActivityProvenance.Context?):List<Activity> =

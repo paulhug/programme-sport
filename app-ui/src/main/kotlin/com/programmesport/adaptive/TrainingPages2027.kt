@@ -250,6 +250,8 @@ internal fun TrainingRecap2027(
     comparison: List<SessionComparisonBlock> = emptyList(),
     askComparison: ((SessionComparisonRow) -> Unit)? = null,
     deleteError: String? = null,
+    askStep: ((String) -> Unit)? = null,
+    askSet: ((String) -> Unit)? = null,
     proactive: (@Composable () -> Unit)? = null,
 ) {
     var timeline by rememberSaveable(report.sessionId) { mutableStateOf(false) }
@@ -264,9 +266,18 @@ internal fun TrainingRecap2027(
     val deletionAttached = remember(report.sessionId) { booleanArrayOf(true) }
     DisposableEffect(deletionAttached) { onDispose { deletionAttached[0] = false } }
     val gestureCurrent = trainingGestureCurrent()
+    val recapHeroMotion = rememberSportMotion()
+    val recapHeroBurst = remember(report.sessionId) { androidx.compose.animation.core.Animatable(
+        if (report.complete && report.totals.workSetsDone != 0 && recapHeroMotion) 0f else 1f) }
     val source = LocalTrainingSource.current
     val sourceCurrent = LocalTrainingSourceCurrent.current
     val latestReport by rememberUpdatedState(report)
+    val latestSource by rememberUpdatedState(source)
+    val readReview = remember(source, report) { TrainingRecapReads.review(source, report) }
+    var readNotice by remember(report.sessionId) { mutableStateOf<String?>(null) }
+    var sourceScrollJob by remember(report.sessionId) { mutableStateOf<kotlinx.coroutines.Job?>(null) }
+    DisposableEffect(source, report) { onDispose { sourceScrollJob?.cancel() } }
+    val inheritedAsk = LocalAsk.current
     val latestBusy by rememberUpdatedState(busy)
     val currentDeletion = deletionAttached[0] && deletion?.let { TrainingRecapActions.accepts(it, source, report) } == true &&
         deletionAdmission?.invoke() == true && gestureCurrent() && (source == null || sourceCurrent(source))
@@ -276,10 +287,43 @@ internal fun TrainingRecap2027(
             deletionNotice = "La séance ou son affichage a changé. Relis le bilan avant de redemander sa suppression."
         }
     }
+    fun readCurrent(stepId: String? = null, resultId: String? = null): Boolean =
+        deletionAttached[0] && !latestBusy && gestureCurrent() &&
+            TrainingRecapReads.accepts(readReview, latestSource, latestReport) &&
+            (stepId == null || TrainingRecapReads.hasStep(readReview, stepId)) &&
+            (resultId == null || TrainingRecapReads.hasSet(readReview, resultId)) && source != null && sourceCurrent(source)
+    fun readAction(stepId: String? = null, resultId: String? = null, action: () -> Unit) {
+        if (readCurrent(stepId, resultId)) { readNotice = null; action() }
+        else if (deletionAttached[0]) readNotice = "Cette séance, cette série ou son affichage a changé. Relis le bilan conservé avant d’ouvrir sa source ou de poser une question."
+    }
+    fun showSource(id: String) = readAction(stepId = id) {
+        sourceRequests[id]?.let { requester ->
+            sourceScrollJob?.cancel()
+            sourceScrollJob = scope.launch {
+                if (readCurrent(stepId = id)) requester.bringIntoView(androidx.compose.ui.geometry.Rect(0f, 0f, 1f, 1f))
+            }
+        }
+    }
+    val scopedAsk: ((com.programmesport.experience.copilot.SelfNode) -> Unit)? = inheritedAsk?.let { ask -> { node ->
+        val permitted = when (node) {
+            is com.programmesport.experience.copilot.SelfNode.Session -> node.id == report.sessionId
+            is com.programmesport.experience.copilot.SelfNode.Exercise -> TrainingRecapReads.hasExercise(readReview, node.id)
+            is com.programmesport.experience.copilot.SelfNode.SetRecord -> node.sessionId == report.sessionId && TrainingRecapReads.hasSet(readReview, node.setId)
+            else -> false
+        }
+        if (permitted) readAction { ask(node) }
+    } }
     Page("") {
-        RecapHero(report, Modifier.askable(com.programmesport.experience.copilot.SelfNode.Session(report.sessionId), "cette séance").testTag("training-recap"))
+        // askable keys its pointer coroutine by node identity; renew only reading surfaces on a new source/lease.
+        CompositionLocalProvider(LocalAsk provides scopedAsk) {
+            key(readReview, gestureCurrent) {
+                RecapHero(report, Modifier.askable(com.programmesport.experience.copilot.SelfNode.Session(report.sessionId), "cette séance").testTag("training-recap"), recapHeroBurst)
+            }
+        }
         SessionReview2027(report)
-        ask?.let { action -> TextButton(action, modifier = Modifier.testTag("training-recap-ask")) { Text("Demander à l’IA") } }
+        ask?.let { action -> TextButton({ readAction { action() } }, enabled = !busy && readReview != null,
+            modifier = Modifier.testTag("training-recap-ask")) { Text("Demander à l’IA") } }
+        readNotice?.let { Text(it, modifier = Modifier.testTag("training-recap-read-stale")) }
         // Une séance terminée ou arrêtée laisse sa signature ; une séance encore ouverte n'en a pas encore.
         proactive?.invoke()
         RecapNext(next, openNext, nextUnavailableFr)
@@ -288,14 +332,10 @@ internal fun TrainingRecap2027(
         // écart expliqué, contenu). Rien n'est inscrit : c'est une proposition, pas un planning.
         next?.sport?.let { sport ->
             Box(Modifier.padding(top = 12.dp)) { NextSportSession2027(sport, onPreview = openSportProposal, busy = busy,
-                onSource = { id -> sourceRequests[id]?.let { source -> scope.launch {
-                    source.bringIntoView(androidx.compose.ui.geometry.Rect(0f, 0f, 1f, 1f))
-                } } }) }
+                onSource = ::showSource) }
         }
         SessionComparison2027(report.sessionId, comparison, busy,
-            openSource = { id -> sourceRequests[id]?.let { source -> scope.launch {
-                source.bringIntoView(androidx.compose.ui.geometry.Rect(0f, 0f, 1f, 1f))
-            } } }, ask = askComparison)
+            openSource = ::showSource, ask = askComparison?.let { action -> { row -> readAction(stepId = row.stepId) { action(row) } } })
         if (report.closed) SessionSignature2027(report)
         assessment?.invoke()
         if (report.lines.isNotEmpty()) SectionHeader("Le détail")
@@ -307,8 +347,12 @@ internal fun TrainingRecap2027(
                     modifier = Modifier.fillMaxWidth().bringIntoViewRequester(sourceRequests.getValue(line.stepId)).testTag("training-recap-line-${line.stepId}")) {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         LabelAndTrailing(Modifier.fillMaxWidth(), label = {
-                            Text(line.nameFr, style = MaterialTheme.typography.titleMedium, modifier = Modifier
-                                .askable(com.programmesport.experience.copilot.SelfNode.Exercise(line.exerciseId), line.nameFr).clickable { openExercise(line.exerciseId) })
+                            CompositionLocalProvider(LocalAsk provides scopedAsk) {
+                                key(readReview, gestureCurrent) {
+                                    Text(line.nameFr, style = MaterialTheme.typography.titleMedium, modifier = Modifier
+                                        .askable(com.programmesport.experience.copilot.SelfNode.Exercise(line.exerciseId), line.nameFr).clickable { readAction(stepId = line.stepId) { openExercise(line.exerciseId) } })
+                                }
+                            }
                         }) {
                             Text(line.statusFr, style = MaterialTheme.typography.labelLarge, color = when (line.status) {
                                 LineStatus.COMPLETE -> MaterialTheme.colorScheme.primary
@@ -318,20 +362,28 @@ internal fun TrainingRecap2027(
                             })
                         }
                         Text("Prévu : ${line.plannedFr}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        askStep?.let { action -> TextButton({ readAction(stepId = line.stepId) { action(line.stepId) } }, enabled = !busy,
+                            modifier = Modifier.testTag("training-recap-explain-step-${line.stepId}")) { Text("Expliquer cette étape avec l’IA") } }
                         if (line.addedLive) Text("Ajouté pendant la séance", style = MaterialTheme.typography.bodySmall)
                         line.preparesFr?.let { Text("Échauffement spécifique de $it", style = MaterialTheme.typography.bodySmall) }
                         line.sets.forEach { set ->
-                            Column(Modifier.fillMaxWidth().askable(com.programmesport.experience.copilot.SelfNode.SetRecord(report.sessionId, set.resultId),
-                                "${line.nameFr}, série ${set.ordinal}").testTag("training-recap-set-${set.resultId}")) {
+                            Column(Modifier.fillMaxWidth().testTag("training-recap-set-${set.resultId}")) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Column(Modifier.weight(1f)) {
-                                        Text("Série ${set.ordinal} : ${set.actualFr}${if (set.corrected) " · corrigée" else ""}", style = MaterialTheme.typography.bodyMedium)
-                                        set.deltaFr?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                                    CompositionLocalProvider(LocalAsk provides scopedAsk) {
+                                        key(readReview, gestureCurrent) {
+                                            Column(Modifier.weight(1f).askable(com.programmesport.experience.copilot.SelfNode.SetRecord(report.sessionId, set.resultId),
+                                                "${line.nameFr}, série ${set.ordinal}").testTag("training-recap-set-reading-${set.resultId}")) {
+                                                Text("Série ${set.ordinal} : ${set.actualFr}${if (set.corrected) " · corrigée" else ""}", style = MaterialTheme.typography.bodyMedium)
+                                                set.deltaFr?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                                            }
+                                        }
                                     }
                                     val resultId = set.resultId
                                     if (correction != null && editing != resultId && correction(resultId) != null)
-                                        TextButton({ editing = resultId }, Modifier.testTag("training-correct-$resultId")) { Text("Corriger") }
+                                        TextButton({ if (source == null) { if (deletionAttached[0] && !latestBusy && gestureCurrent() && latestReport == report) editing = resultId } else readAction(resultId = resultId) { editing = resultId } }, Modifier.testTag("training-correct-$resultId")) { Text("Corriger") }
                                 }
+                                askSet?.let { action -> TextButton({ readAction(resultId = set.resultId) { action(set.resultId) } }, enabled = !busy,
+                                    modifier = Modifier.testTag("training-recap-explain-set-${set.resultId}")) { Text("Expliquer cette série enregistrée") } }
                                 if (editing == set.resultId) CorrectionEditor(correction?.invoke(set.resultId), busy, inventory,
                                     { editing = null }, committed = { editing = null }) {
                                     if (saveCorrection != null) saveCorrection(it) { /* Le journal rendu constate l'effet exact. */ }
@@ -459,11 +511,12 @@ private fun RecapNext(next: com.programmesport.experience.training.NextAfterSess
  * un fond calme — on ne fête pas ce qui n'a pas été fait.
  */
 @Composable
-private fun RecapHero(report: com.programmesport.experience.training.SessionReport, modifier: Modifier = Modifier) {
+private fun RecapHero(report: com.programmesport.experience.training.SessionReport, modifier: Modifier,
+    burst: androidx.compose.animation.core.Animatable<Float, androidx.compose.animation.core.AnimationVector1D>) {
     val u = universe(Universe.TRAINING)
-    val complete = report.complete
+    // Closing a session is distinct from validating any work; keep canonical closure in the heading.
+    val complete = report.complete && report.totals.workSetsDone != 0
     val motion = rememberSportMotion()
-    val burst = remember(report.sessionId) { androidx.compose.animation.core.Animatable(if (complete && motion) 0f else 1f) }
     LaunchedEffect(report.sessionId, complete, motion) {
         if (complete && motion) burst.animateTo(1f, androidx.compose.animation.core.tween(1100, easing = androidx.compose.animation.core.FastOutSlowInEasing))
     }
@@ -487,11 +540,16 @@ private fun RecapHero(report: com.programmesport.experience.training.SessionRepo
         }
         Column(Modifier.padding(22.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(report.dateFr.uppercase(), style = SportType.overline, color = muted)
-            Text(if (complete) "Séance terminée" else if (report.closed) "Séance arrêtée" else "Séance en cours",
+            Text(if (report.closed && report.complete) "Séance terminée" else if (report.closed) "Séance arrêtée" else "Séance en cours",
                 style = MaterialTheme.typography.labelLarge, color = muted)
             FitText(report.titleFr, MaterialTheme.typography.headlineLarge, Modifier.semantics { heading() }, fontWeight = FontWeight.Bold, color = ink)
             Text(report.outcomeFr, style = MaterialTheme.typography.titleMedium, color = ink, modifier = Modifier.testTag("training-recap-outcome"))
-            Text(report.durationFr, style = MaterialTheme.typography.bodyMedium, color = muted)
+            Text(report.durationFr, style = MaterialTheme.typography.bodyMedium, color = muted, modifier = Modifier.testTag("training-recap-duration"))
+            val workSets = report.totals.workSetsDone
+            val preparationSets = report.totals.preparationSetsDone
+            if (workSets != null && preparationSets != null) Text(
+                "$workSets séries de travail · $preparationSets d’échauffement, préparation ou retour au calme",
+                style = MaterialTheme.typography.bodySmall, color = muted, modifier = Modifier.testTag("training-recap-work-breakdown"))
             // Texte agrandi : les chiffres passent l'un sous l'autre au lieu de s'écraser en colonne.
             FlowRow(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(28.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 RecapFigure("${report.totals.setsDone}", "séries sur ${report.totals.setsPlanned}", ink, muted)
@@ -529,7 +587,7 @@ internal fun CorrectionEditor(seed: SetDraft?, busy: Boolean, inventory: List<Eq
     var submitted by rememberSaveable(owner, saver = ownedSetInputSaver(owner, "")) { mutableStateOf("") }
     val initialDistance = seed?.distanceM?.let(::recordedNumberFr).orEmpty()
     var distanceText by rememberSaveable(owner, saver = ownedSetInputSaver(owner, initialDistance)) { mutableStateOf(initialDistance) }
-    val initialLoad = seed?.load?.kg?.let(::recordedNumberFr).orEmpty()
+    val initialLoad = seed?.loadInputFr.orEmpty()
     var loadText by rememberSaveable(owner, saver = ownedSetInputSaver(owner, initialLoad)) { mutableStateOf(initialLoad) }
     val initialSeconds = seed?.seconds?.toString().orEmpty()
     var secondsText by rememberSaveable(owner, saver = ownedSetInputSaver(owner, initialSeconds)) { mutableStateOf(initialSeconds) }
@@ -547,7 +605,7 @@ internal fun CorrectionEditor(seed: SetDraft?, busy: Boolean, inventory: List<Eq
     fun change(value: SetDraft, sync: Boolean = true) {
         if (!editable()) return
         if (sync) {
-            if (draft.load != value.load) loadText = value.load.kg?.let(::recordedNumberFr).orEmpty()
+            if (draft.load != value.load) loadText = value.loadInputFr
             if (draft.seconds != value.seconds) secondsText = value.seconds?.toString().orEmpty()
             if (draft.distanceM != value.distanceM) distanceText = value.distanceM?.let(::recordedNumberFr).orEmpty()
             if (draft.realRest != value.realRest) restText = value.realRest?.toString().orEmpty()
@@ -570,7 +628,7 @@ internal fun CorrectionEditor(seed: SetDraft?, busy: Boolean, inventory: List<Eq
                 OutlinedButton({ if (editable()) {
                     d = current; originalSource = current.toString(); submitted = ""
                     distanceText = current.distanceM?.let(::recordedNumberFr).orEmpty()
-                    loadText = current.load.kg?.let(::recordedNumberFr).orEmpty()
+                    loadText = current.loadInputFr
                     secondsText = current.seconds?.toString().orEmpty(); durationOpen = current.seconds != null
                     restText = current.realRest?.toString().orEmpty(); restOpen = current.realRest != null
                     rpeText = current.rpe?.let(::recordedNumberFr).orEmpty()
@@ -612,6 +670,14 @@ internal fun CorrectionEditor(seed: SetDraft?, busy: Boolean, inventory: List<Eq
                 supportingText = { Text("Convention historique conservée : ${recordedLoadFr(draft.load)}. Le matériel actuel ne remplace pas celui de cette série.") },
                 keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Decimal),
                 modifier = Modifier.fillMaxWidth().testTag("training-correct-load-input"))
+        }
+        if (draft.load.kind == com.programmesport.LoadKind.BAND) {
+            OutlinedTextField(loadText, { raw -> if (editable()) {
+                loadText = raw; change(draft.withBand(raw), false)
+            } }, enabled = !busy, singleLine = true,
+                label = { Text("Élastique réellement utilisé · nom ou couleur") },
+                supportingText = { Text("Corrige uniquement l’élastique de cette série historique, sans équivalent en kg. L’inventaire actuel ne remplace pas cette déclaration.") },
+                modifier = Modifier.fillMaxWidth().testTag("training-correct-band-input"))
         }
         SetEffortInput(draft, { change(it) }, prefix = "training-correct", enabled = !busy)
         if (draft.effortApplies) {

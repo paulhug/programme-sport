@@ -262,7 +262,10 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                     }
                 }
                 val parsed = try {
-                    withContext(Dispatchers.Default) { TcxActivityImport.parse(bytes, System.currentTimeMillis()) }
+                    withContext(Dispatchers.Default) {
+                        val owner=currentCoroutineContext()
+                        TcxActivityImport.parse(bytes,System.currentTimeMillis()) {owner.ensureActive()}
+                    }
                 } finally { bytes.fill(0) }
                 if (generation == activityImportGeneration) {
                     activityImportPreview.value = parsed
@@ -515,6 +518,10 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     internal val assistantFailed = MutableStateFlow<String?>(null)
     internal val assistantFailedContext = MutableStateFlow<AssistantContextSelection?>(null)
     internal val assistantTurns = MutableStateFlow(0)
+    /** RAM acknowledgement of the exact request's committed canonical turn, never guessed from its words. */
+    internal var assistantRequestIdentity by androidx.compose.runtime.mutableStateOf<Any?>(null)
+        private set
+    internal val assistantCommittedTurn = MutableStateFlow<Pair<Any, String>?>(null)
     /** L'action qu'un « oui » vient d'accepter, et le tour qui la portait : l'écran l'exécute. */
     internal val assistantAccepted = MutableStateFlow<Pair<AssistantAction, AssistantTurn>?>(null)
     internal val assistantDestination = MutableStateFlow<AssistantNavigation?>(null)
@@ -532,6 +539,9 @@ class AppModel(app: Application) : AndroidViewModel(app) {
 
     internal fun sendToAssistant(prompt: String, state: Snapshot, conversation: String, selectedContext:AssistantContextSelection?=null): Boolean {
         if (prompt.isBlank() || conversation != assistantConversation.value || assistantPending.value != null) return false
+        val requestIdentity = Any()
+        assistantRequestIdentity = requestIdentity
+        assistantCommittedTurn.value = null
         if (AssistantProposalCorrections.candidate(prompt)) dismissActionDraft()
         assistantFailed.value = null
         assistantFailedContext.value = null
@@ -621,6 +631,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                     if (generation == assistantGeneration) assistantStreamed.update { it + chunk }
                 }
                 if (!result.discarded && generation == assistantGeneration && conversation == assistantConversation.value) {
+                    assistantCommittedTurn.value = requestIdentity to result.turn.id
                     assistantDestination.value = result.plan.navigation
                     assistantCapabilityResult.value = result.plan.capability
                 }
@@ -688,6 +699,8 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         assistantJob?.cancel()
         assistantJob = null
         assistantStopAction = {}
+        assistantRequestIdentity = null
+        assistantCommittedTurn.value = null
         nanoAssistant.stop()
         localAssistant.stop()
         cloudAssistant.cancel(); synchronized(claudeBackends) { claudeBackends.values.forEach { it.cancel() } }
@@ -898,8 +911,16 @@ class AppModel(app: Application) : AndroidViewModel(app) {
             }
         }
     }
-    private fun prepareAssistantReviewedAction(prepare: suspend () -> ActionDraft) {
-        if(actionView.value?.phase in setOf(ActionPhase.WRITING, ActionPhase.UNDOING)) return
+    private fun prepareAssistantReviewedAction(prepare: suspend () -> ActionDraft) =
+        prepareAssistantReviewedAction(prepare, null, {})
+
+    private fun prepareAssistantReviewedAction(prepare: suspend () -> ActionDraft,
+        onError: ((String) -> Unit)?, onPrepared: () -> Unit) {
+        val preparationEpoch = dataEpoch.value
+        if(actionView.value?.phase in setOf(ActionPhase.WRITING, ActionPhase.UNDOING)) {
+            val reason="Une confirmation est en cours. Attends sa fin avant de préparer cette modification."
+            message.value=reason;onError?.invoke(reason);return
+        }
         dismissActionDraft()
         actionReceipt.value = null
         actionPreparation = viewModelScope.launch {
@@ -908,26 +929,43 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                     val current = repo.current()
                     prepare() to actionVisibleHeads(current)
                 }
+                if (dataEpoch.value != preparationEpoch) {
+                    onError?.invoke("Les données ont changé. Rouvre la proposition avant de la préparer.")
+                    return@launch
+                }
                 actionReviewHeads.value = heads
                 actionDraft.value = prepared
                 actionReceipt.value = null
                 val zone = AmbitionPathFeedClock.presentationZone(state.value.settings)
                 actionView.value = ActionPresentation.prepared(ActionFacts(prepared.capability, prepared.objectFr,
                     prepared.changes(zone).map { ActionChange(it.labelFr, it.beforeFr, it.afterFr) }, prepared.keptFr))
+                onPrepared()
             } catch(error: Exception) {
-                if(error is CancellationException) throw error
-                message.value = if(error is IllegalArgumentException) error.message?.take(300)
+                if(error is CancellationException) {
+                    onError?.invoke("La préparation a été interrompue. Tes saisies sont conservées.")
+                    throw error
+                }
+                if (dataEpoch.value != preparationEpoch) {
+                    onError?.invoke("Les données ont changé. Tes saisies n’ont pas été enregistrées.")
+                    return@launch
+                }
+                val reason = if(error is IllegalArgumentException) error.message?.take(300)
                     ?: "La proposition doit être relue avant de confirmer."
                     else "Cet aperçu n’est pas disponible. Relis la proposition avant de réessayer."
+                message.value=reason
+                onError?.invoke(reason)
             }
         }
     }
+    fun prepareAssistantProgramChange(expected: GoalProgram, after: GoalProgram, turnId: String? = null) =
+        prepareAssistantReviewedAction { repo.prepareAssistantProgramChange(expected, after, turnId) }
     fun prepareAssistantGoalTarget(expected: Goal, target: Double, turnId: String? = null) =
         prepareAssistantReviewedAction { repo.prepareAssistantGoalTarget(expected, target, turnId, pack) }
     fun prepareAssistantCompositeTarget(review: com.programmesport.programme.CompositeTargetRevision.Review, turnId: String? = null) =
         prepareAssistantReviewedAction { repo.prepareAssistantCompositeTarget(review, pack, turnId) }
-    fun prepareAssistantActivityMove(expected: Activity, at: Long, zone: String, turnId: String? = null) =
-        prepareAssistantReviewedAction { repo.prepareAssistantActivityMove(expected, at, zone, turnId, pack) }
+    fun prepareAssistantActivityMove(expected: Activity, at: Long, zone: String, turnId: String? = null,
+        onError: ((String) -> Unit)? = null, onPrepared: () -> Unit = {}) =
+        prepareAssistantReviewedAction({ repo.prepareAssistantActivityMove(expected, at, zone, turnId, pack) }, onError, onPrepared)
     fun prepareAssistantRestToday(turnId: String? = null) =
         prepareAssistantReviewedAction { repo.prepareAssistantRestToday(turnId) }
 
@@ -1006,8 +1044,10 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     val journalUndo = MutableStateFlow<JournalUndo?>(null)
     internal val journalUndoSecondsLeft = MutableStateFlow(0)
     private fun offerUndo(receipt: JournalUndo) {
+        val left=repo.undoSecondsLeft(receipt)
+        if(left<=0)return // A late receipt cannot return after its journal was replaced.
         journalUndo.value=receipt
-        journalUndoSecondsLeft.value=repo.undoSecondsLeft(receipt)
+        journalUndoSecondsLeft.value=left
         viewModelScope.launch {
             while(journalUndo.value===receipt) {
                 val left=repo.undoSecondsLeft(receipt)
@@ -1023,13 +1063,25 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     internal fun undoJournalChange(receipt:JournalUndo) = undoJournalChange(receipt,journalGestureAuthority?.capture())
     internal fun undoJournalChange(receipt: JournalUndo,gesture:JournalGestureAuthority.Lease?) {
         if(!journalGestureAccepted(gesture))return
-        val card=actionReceipt.value?.undo===receipt
-        run(onError={reason -> if(card)actionView.value=actionView.value?.copy(phase=ActionPhase.DONE,undoSecondsLeft=null,refusedFr="Annulation refusée : $reason") }) {
+        val epoch=dataEpoch.value
+        val renderedAction=actionReceipt.value
+        val card=renderedAction?.undo===receipt
+        fun presentationCurrent()=dataEpoch.value==epoch &&
+            (journalUndo.value==null || journalUndo.value===receipt) && (!card || actionReceipt.value===renderedAction)
+        run(onError={reason -> if(card && presentationCurrent())actionView.value=actionView.value?.copy(phase=ActionPhase.DONE,undoSecondsLeft=null,refusedFr="Annulation refusée : $reason") }) {
+            if(!presentationCurrent())return@run
             require(journalUndo.value===receipt) { "Le délai d’annulation est terminé." }
-            if(card)actionView.value=actionView.value?.let(ActionPresentation::undoing)
-            repo.undoJournalChange(receipt)
+            if(card && presentationCurrent())actionView.value=actionView.value?.let(ActionPresentation::undoing)
+            try {repo.undoJournalChange(receipt)} catch(failure:Exception) {
+                if(failure is CancellationException)throw failure
+                if(!presentationCurrent())return@run
+                throw failure
+            }
+            // An accepted transaction may finish after hiding. Its receipt must not clear
+            // a replacement journal or a newer action presented while it was suspended.
+            if(!presentationCurrent())return@run
             if(card)actionView.value=actionView.value?.let(ActionPresentation::undone)
-            actionReceipt.value=null
+            if(actionReceipt.value===renderedAction)actionReceipt.value=null
             journalUndo.value=null; journalUndoSecondsLeft.value=0
             assistantTurns.value++
             if(!card)message.value="Action annulée ; les éléments ont été restaurés."
@@ -1080,10 +1132,11 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     fun startPlannedSession(slot: SportPlanner.FreeSlot, shown: SessionOnDemandProposal, done: () -> Unit) = run {
         val fresh = repo.sportSnapshot(pack)
         val clock = activeSession.runtime.clock.now()
-        val today = java.time.Instant.ofEpochMilli(clock.wall).atZone(ZoneId.of(fresh.input.settings.timeZoneId ?: "UTC")).toLocalDate()
-        require(java.time.Instant.ofEpochMilli(slot.dayAt).atZone(ZoneId.of(fresh.input.settings.timeZoneId ?: "UTC")).toLocalDate() == today) { "Cette séance est proposée pour un autre jour." }
+        val zone = AmbitionPathFeedClock.presentationZone(fresh.input.settings)
+        val today = java.time.Instant.ofEpochMilli(clock.wall).atZone(zone).toLocalDate()
+        require(java.time.Instant.ofEpochMilli(slot.dayAt).atZone(zone).toLocalDate() == today) { "Cette séance est proposée pour un autre jour." }
         require(!fresh.input.live) { "Termine la séance ou le test en cours avant de commencer." }
-        val current = SportPlanningBinding.input(pack, fresh, clock.wall, fresh.input.settings.timeZoneId ?: "UTC").second.proposals
+        val current = SportPlanningBinding.input(pack, fresh, clock.wall, zone.id).second.proposals
             .singleOrNull { it.slot == slot }?.proposal
         require(current != null && current.acceptable() && current.plan?.plan?.steps == shown.plan?.plan?.steps && current.plan?.plan?.calibration == shown.plan?.plan?.calibration && current.plan?.estimatedMinutes == shown.plan?.estimatedMinutes) { "Le planning a changé ; consulte la nouvelle proposition." }
         val plan = requireNotNull(current.plan).plan
@@ -1356,6 +1409,23 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         message.value = "Programme supprimé ; ses objectifs restent, désormais libres"
     }
 
+    /** Exact displayed programme; its acknowledgement belongs to the original data epoch. */
+    fun deleteGoalProgram(expected: GoalProgram, onError: (String) -> Unit = {}, onSaved: () -> Unit = {}) {
+        val epoch = dataEpoch.value
+        run(onError) {
+            val receipt = withContext(Dispatchers.IO) {
+                repo.deleteGoalProgram(expected) {
+                    require(dataEpoch.value == epoch) { "Les données ont changé. Rouvre le programme avant de supprimer." }
+                }
+            }
+            if (dataEpoch.value == epoch) {
+                offerUndo(receipt)
+                message.value = "Programme supprimé ; ses objectifs restent, désormais libres"
+                onSaved()
+            }
+        }
+    }
+
     /**
      * Efface une catégorie entière de données locales.
      *
@@ -1441,15 +1511,24 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun setProgramStatus(program: GoalProgram, status: GoalProgramStatus,
-        onError: ((String) -> Unit)? = null, onSaved: () -> Unit = {}) = run(onError) {
-        offerUndo(repo.setGoalProgramStatus(program, status))
-        message.value = when (status) {
-            GoalProgramStatus.PAUSED -> "Programme mis en pause"
-            GoalProgramStatus.ARCHIVED -> "Programme archivé"
-            GoalProgramStatus.ACTIVE -> "Programme réactivé"
-            else -> "Programme mis à jour"
+        onError: ((String) -> Unit)? = null, onSaved: () -> Unit = {}) {
+        val epoch = dataEpoch.value
+        run(onError) {
+            val receipt = withContext(Dispatchers.IO) {
+                repo.setGoalProgramStatus(program, status) {
+                    require(dataEpoch.value == epoch) { "Les données ont changé. Rouvre le programme avant de confirmer." }
+                }
+            }
+            if (dataEpoch.value != epoch) return@run
+            offerUndo(receipt)
+            message.value = when (status) {
+                GoalProgramStatus.PAUSED -> "Programme mis en pause"
+                GoalProgramStatus.ARCHIVED -> "Programme archivé"
+                GoalProgramStatus.ACTIVE -> "Programme réactivé"
+                else -> "Programme mis à jour"
+            }
+            onSaved()
         }
-        onSaved()
     }
 
     fun benchmarkClock() =

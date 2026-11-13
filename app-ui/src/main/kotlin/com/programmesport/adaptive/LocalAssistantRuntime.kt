@@ -112,6 +112,7 @@ internal class LocalAssistantRuntime(private val context: Context) : LocalChatBa
     private val installScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private var installJob: Job? = null
     private val installGeneration = java.util.concurrent.atomic.AtomicLong()
+    private val installOwner=LocalModelInstallOwner(installGeneration::get,{card.id},this)
     private val transferConnection = java.util.concurrent.atomic.AtomicReference<HttpURLConnection?>()
 
     /** Le fichier réellement proposé par le dépôt, une fois constaté sur l'appareil. */
@@ -262,7 +263,9 @@ internal class LocalAssistantRuntime(private val context: Context) : LocalChatBa
             try {
                 transfer(model)
             } catch (cancelled: CancellationException) {
-                if (installGeneration.get() == ticket) downloadStage.value = "paused"
+                synchronized(this@LocalAssistantRuntime) {
+                    if (installGeneration.get() == ticket) downloadStage.value = "paused"
+                }
                 throw cancelled
             } catch (failure: Throwable) {
                 // `Throwable` pour attraper aussi les `Error` d'un fournisseur absent, mais
@@ -270,12 +273,14 @@ internal class LocalAssistantRuntime(private val context: Context) : LocalChatBa
                 // prétendre que l'installation continue fausserait le diagnostic mémoire dont
                 // l'IA locale a précisément besoin. Même règle que ScreenAction.
                 if (com.programmesport.ScreenFailures.fatal(failure)) throw failure
-                if (installGeneration.get() == ticket) {
+                synchronized(this@LocalAssistantRuntime) {if (installGeneration.get() == ticket) {
                     downloadStage.value = "error"
                     installError.value = installFailureMessage(failure)
-                }
+                }}
             } finally {
-                if (installGeneration.get() == ticket) refreshStage()
+                synchronized(this@LocalAssistantRuntime) {
+                    if (installGeneration.get() == ticket) refreshStage()
+                }
             }
         }.also { it.start() }
     }
@@ -290,7 +295,12 @@ internal class LocalAssistantRuntime(private val context: Context) : LocalChatBa
         installJob = null
         running?.cancel()
         transferConnection.getAndSet(null)?.let { connection -> installScope.launch { connection.disconnect() } }
-        if (wasRunning || downloadBytes.value > 0L) downloadStage.value = "paused"
+        downloadStage.value=when {
+            assistantModelInstalled(context,card)->"installed"
+            readPending(card)!=null->"awaiting-confirmation"
+            wasRunning || downloadBytes.value>0L->"paused"
+            else->downloadStage.value
+        }
     }
 
     /** Public text is limited to exact authored refusals and bounded numeric facts. */
@@ -440,6 +450,8 @@ internal class LocalAssistantRuntime(private val context: Context) : LocalChatBa
      * dépôt ; l'application se contente de l'épingler et de la revérifier ensuite.
      */
     suspend fun confirmPendingDigest(expectedModelId: String = card.id, expectedDigest: String? = null): Boolean {
+        currentCoroutineContext().ensureActive()
+        val ticket=installOwner.capture(expectedModelId,currentCoroutineContext()[Job])
         val current = card
         if (current.id != expectedModelId) return false
         val accepted = withModelPublicationLock(pendingRecord(current)) {
@@ -455,10 +467,11 @@ internal class LocalAssistantRuntime(private val context: Context) : LocalChatBa
             if (!verifyModelFile(file, bytes, digest)) return@withModelPublicationLock false
             if (card.id != current.id) return@withModelPublicationLock false
             withContext(kotlinx.coroutines.NonCancellable) {
-                writeModelRecordAtomically(assistantReceiptFile(context, current), verifiedModelReceipt(digest, bytes, file))
-                pendingRecord(current).delete()
+                installOwner.ifCurrent(ticket) {
+                    writeModelRecordAtomically(assistantReceiptFile(context, current), verifiedModelReceipt(digest, bytes, file))
+                    pendingRecord(current).delete()
+                }
             }
-            true
         }
         refreshStage()
         return accepted
@@ -466,6 +479,7 @@ internal class LocalAssistantRuntime(private val context: Context) : LocalChatBa
 
     /** Refuse l'empreinte constatée : le fichier est supprimé, rien n'est activé. */
     fun rejectPendingDigest() {
+        pauseInstall()
         val current = card
         readPending(current)?.let { File(directory, "$it.${extension(current)}").delete() }
         pendingRecord(current).delete()
@@ -495,6 +509,7 @@ internal class LocalAssistantRuntime(private val context: Context) : LocalChatBa
      * 3. **Aucune empreinte publiée.** Repli sur la confirmation manuelle, comme avant.
      */
     private suspend fun placeCompletedFile(
+        ticket:LocalModelInstallOwner.Ticket,
         model: LocalModelCard,
         source: File,
         digest: String,
@@ -502,6 +517,7 @@ internal class LocalAssistantRuntime(private val context: Context) : LocalChatBa
         published: String? = null,
     ) {
         currentCoroutineContext().ensureActive()
+        installOwner.requireCurrent(ticket)
         check(card.id == model.id) { "Le modèle sélectionné a changé. Relance son installation." }
         if (model.sha256 != null) {
             require(size == model.approximateBytes && digest == model.sha256) {
@@ -517,8 +533,9 @@ internal class LocalAssistantRuntime(private val context: Context) : LocalChatBa
         val trusted = model.sha256 != null || published != null
         adoptModelPayload(File(directory, "$digest.${extension(model)}"), source, size, digest,
             receipt = assistantReceiptFile(context, model).takeIf { trusted },
-            pending = pendingRecord(model).takeUnless { trusted })
-        if (card.id != model.id) return
+            pending = pendingRecord(model).takeUnless { trusted },checkActive={installOwner.requireCurrent(ticket)},
+            publish={action->installOwner.current(ticket,action)})
+        installOwner.current(ticket) {
         if (model.sha256 != null || published != null) {
             // Vérifié : le reçu est écrit et le modèle est utilisable tout de suite. Demander
             // une confirmation après avoir vérifié soi-même serait du théâtre.
@@ -530,19 +547,24 @@ internal class LocalAssistantRuntime(private val context: Context) : LocalChatBa
             pendingDigest.value = digest
             downloadStage.value = "awaiting-confirmation"
         }
+        }
     }
 
     /** SAF grants read access only to the explicitly selected file. Atomic install after full hash. */
-    suspend fun importModel(uri: Uri, model: LocalModelCard = card) = mutex.withLock {
+    suspend fun importModel(uri: Uri, model: LocalModelCard = card) {
+        currentCoroutineContext().ensureActive()
+        val ticket=installOwner.capture(model.id,currentCoroutineContext()[Job])
+        mutex.withLock {
         withContext(Dispatchers.IO) {
             ensureActive()
+            installOwner.requireCurrent(ticket)
             check(card.id == model.id) { "Le modèle sélectionné a changé. Relance son installation." }
             val ceiling = model.sha256?.let { model.approximateBytes } ?: unpinnedCeilingBytes
             require(directory.usableSpace > ceiling.coerceAtMost(model.approximateBytes) + headroomBytes) {
                 "Espace libre insuffisant pour installer « ${model.title} »."
             }
             val temporary = File(directory, "install.tmp")
-            downloadStage.value = "verifying"
+            installOwner.current(ticket) {downloadStage.value = "verifying"}
             try {
                 val digest = MessageDigest.getInstance("SHA-256")
                 var size = 0L
@@ -552,6 +574,7 @@ internal class LocalAssistantRuntime(private val context: Context) : LocalChatBa
                         while (true) {
                             coroutineContext.ensureActive()
                             val n = input.read(buffer)
+                            installOwner.requireCurrent(ticket)
                             if (n < 0) break
                             size += n
                             require(size <= ceiling) { "Ce fichier ne correspond pas au modèle attendu." }
@@ -562,15 +585,17 @@ internal class LocalAssistantRuntime(private val context: Context) : LocalChatBa
                     }
                 }
                 placeCompletedFile(
+                    ticket,
                     model,
                     temporary,
                     digest.digest().joinToString("") { "%02x".format(it) },
                     size,
                 )
             } catch (e: Exception) {
-                if (e !is CancellationException && card.id == model.id) downloadStage.value = "error"
+                if (e !is CancellationException) installOwner.ifCurrent(ticket) {downloadStage.value = "error"}
                 throw e
             } finally { temporary.delete() }
+        }
         }
     }
 
@@ -592,10 +617,10 @@ internal class LocalAssistantRuntime(private val context: Context) : LocalChatBa
      * Échouer ici n'échoue pas l'installation : on retombe sur le nom déclaré, qui est le
      * comportement d'avant.
      */
-    private suspend fun resolveRemoteFile(model: LocalModelCard): RemoteModelFile? {
+    private suspend fun resolveRemoteFile(model: LocalModelCard,ticket:LocalModelInstallOwner.Ticket): RemoteModelFile? {
         if (model.sha256 != null) return null
         if (model.repository.isBlank() || model.host.isBlank()) return null
-        downloadStage.value = "resolving"
+        installOwner.current(ticket) {downloadStage.value = "resolving"}
         var fatal: Throwable? = null
         val found = runCatching {
             val listing = URL("https://${model.host}/api/models/${model.repository}/tree/${model.revision}")
@@ -642,30 +667,34 @@ internal class LocalAssistantRuntime(private val context: Context) : LocalChatBa
      * affichés comme le même écran indifférencié — sur un produit dont le défaut numéro un,
      * dix bêtas durant, a été de ne pas savoir pourquoi l'installation ne se faisait pas.
      */
-    suspend fun downloadModel(model: LocalModelCard = card) = mutex.withLock {
+    suspend fun downloadModel(model: LocalModelCard = card) {
+        currentCoroutineContext().ensureActive()
+        val ticket=installOwner.capture(model.id,currentCoroutineContext()[Job])
+        mutex.withLock {
         withContext(Dispatchers.IO) {
             ensureActive()
+            installOwner.requireCurrent(ticket)
             check(card.id == model.id) { "Le modèle sélectionné a changé. Relance son installation." }
             val existing = assistantModelFile(context, model)
             val expectedBytes = assistantExpectedBytes(context, model)
             val expectedDigest = assistantExpectedDigest(context, model)
             if (existing != null && expectedBytes != null && expectedDigest != null) {
-                downloadStage.value = "verifying"
+                installOwner.current(ticket) {downloadStage.value = "verifying"}
                 if (verifyModelWithReceipt(existing, expectedBytes, expectedDigest, assistantReceiptFile(context, model))) {
                     ensureActive()
                     check(card.id == model.id) { "Le modèle sélectionné a changé. Relance son installation." }
-                    partialFile(model).delete()
-                    downloadStage.value = "installed"
+                    installOwner.current(ticket) {partialFile(model).delete();downloadStage.value = "installed"}
                     return@withContext
                 }
             }
             require(model.installable) {
                 "« ${model.title} » n'est pas installable dans cette version : ${model.blocker}"
             }
-            val remote = resolveRemoteFile(model)
+            val remote = resolveRemoteFile(model,ticket)
             ensureActive()
+            installOwner.requireCurrent(ticket)
             check(card.id == model.id) { "Le modèle sélectionné a changé. Relance son installation." }
-            resolved = remote
+            installOwner.current(ticket) {resolved = remote}
             val remoteName = remote?.path ?: model.filename
             val announced = remote?.sizeBytes?.takeIf { it > 0 } ?: model.approximateBytes
             // A process can stop after the payload rename but before its receipt. The
@@ -675,20 +704,21 @@ internal class LocalAssistantRuntime(private val context: Context) : LocalChatBa
                 val recovered = File(directory, "$publishedDigest.${extension(model)}")
                 val recoveredSize = if (model.sha256 != null) model.approximateBytes
                     else remote?.sizeBytes?.takeIf { it > 0 } ?: recovered.length()
-                downloadStage.value = "verifying"
+                installOwner.current(ticket) {downloadStage.value = "verifying"}
                 if (recoveredSize in 1..unpinnedCeilingBytes && recovered.isFile) {
                     val reused = try {
                         adoptModelPayload(recovered, recovered, recoveredSize, publishedDigest,
-                            receipt = assistantReceiptFile(context, model))
+                            receipt = assistantReceiptFile(context, model),checkActive={installOwner.requireCurrent(ticket)},
+                            publish={action->installOwner.current(ticket,action)})
                         true
                     } catch (_: IllegalArgumentException) { false }
                     if (reused) {
                         ensureActive()
                         check(card.id == model.id) { "Le modèle sélectionné a changé. Relance son installation." }
-                        partialFile(model).delete()
-                        pendingRecord(model).delete()
-                        pendingDigest.value = null
-                        downloadStage.value = "installed"
+                        installOwner.current(ticket) {
+                            partialFile(model).delete();pendingRecord(model).delete()
+                            pendingDigest.value = null;downloadStage.value = "installed"
+                        }
                         return@withContext
                     }
                 }
@@ -710,7 +740,7 @@ internal class LocalAssistantRuntime(private val context: Context) : LocalChatBa
                 "Espace libre insuffisant : il manque environ " +
                     "${(announced - partial.length() + headroomBytes - directory.usableSpace) / (1024 * 1024)} Mo."
             }
-            downloadStage.value = "downloading"
+            installOwner.current(ticket) {downloadStage.value = "downloading"}
             var url = URL(address)
             var connection: HttpURLConnection? = null
             try {
@@ -743,7 +773,7 @@ internal class LocalAssistantRuntime(private val context: Context) : LocalChatBa
                     // ou incohérent. Le redemander en entier vaut mieux que rendre l'écran
                     // définitivement bloqué sur un fichier qu'on ne peut plus ni finir ni voir.
                     if (code == 416 && partial.length() > 0) {
-                        partial.delete(); downloadBytes.value = 0L; c.disconnect(); continue
+                        installOwner.current(ticket) {partial.delete();downloadBytes.value = 0L}; c.disconnect(); continue
                     }
                     require(code == 200 || code == 206) {
                         if (code == 401 || code == 403)
@@ -763,17 +793,17 @@ internal class LocalAssistantRuntime(private val context: Context) : LocalChatBa
                     val responseBytes = c.contentLengthLong
                     var size = if (append) partial.length() else 0L
                     val beganAt = size
-                    downloadBytes.value = size
+                    installOwner.current(ticket) {downloadBytes.value = size}
                     c.inputStream.use { input -> FileOutputStream(partial, append).use { output ->
                         val buffer = ByteArray(1024 * 1024)
                         while (true) {
                             coroutineContext.ensureActive()
-                            val n = input.read(buffer); if (n < 0) break
+                            val n = input.read(buffer); installOwner.requireCurrent(ticket); if (n < 0) break
                             size += n
                             require(size <= ceiling) {
                                 "Le fichier reçu dépasse la taille attendue : téléchargement interrompu."
                             }
-                            output.write(buffer, 0, n); downloadBytes.value = size
+                            output.write(buffer, 0, n); installOwner.current(ticket) {downloadBytes.value = size}
                         }
                         output.fd.sync()
                     } }
@@ -790,13 +820,14 @@ internal class LocalAssistantRuntime(private val context: Context) : LocalChatBa
                     "Le fichier reçu ne fait pas la taille attendue : installation refusée."
                 }
                 require(partial.length() > 0) { "Le dépôt n'a envoyé aucun octet." }
-                downloadStage.value = "verifying"
+                installOwner.current(ticket) {downloadStage.value = "verifying"}
                 val digest = MessageDigest.getInstance("SHA-256")
                 partial.inputStream().use { input ->
                     val buffer = ByteArray(1024 * 1024)
                     while (true) { coroutineContext.ensureActive(); val n = input.read(buffer); if (n < 0) break; digest.update(buffer, 0, n) }
                 }
                 placeCompletedFile(
+                    ticket,
                     model,
                     partial,
                     digest.digest().joinToString("") { "%02x".format(it) },
@@ -807,9 +838,10 @@ internal class LocalAssistantRuntime(private val context: Context) : LocalChatBa
                     published = remote?.sha256,
                 )
             } catch (e: Exception) {
-                if (e !is CancellationException) downloadStage.value = "error"
+                if (e !is CancellationException) installOwner.ifCurrent(ticket) {downloadStage.value = "error"}
                 throw e
             } finally { connection?.let { transferConnection.compareAndSet(it, null); it.disconnect() } }
+        }
         }
     }
 

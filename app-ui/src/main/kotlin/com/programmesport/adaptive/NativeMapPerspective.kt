@@ -46,7 +46,11 @@ internal class NativeMapPerspectiveCamera(initialTilt: Double?) {
     }
     // A style/lifecycle boundary may emit an intermediate idle before the replacement is ready.
     fun hold() { held = true; pending = true; retries = 1 }
-    fun styleReady(owner: Any) {
+    /** A style is presentation work: it cannot re-arm the angle retired by an ongoing gesture.
+     * The admitted style is reconciled after the manual idle publishes its actual centre/angle. */
+    fun holdForStyle(gesturing: Boolean) {if(!gesturing)hold()}
+    fun styleReady(owner: Any, gesturing: Boolean = false) {
+        if(gesturing)return
         if (held || style !== owner) {
             style = owner; held = false; pending = true; retries = 1; revision++
         }

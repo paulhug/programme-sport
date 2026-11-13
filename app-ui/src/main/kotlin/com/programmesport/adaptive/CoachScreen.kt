@@ -38,7 +38,6 @@ fun CoachScreen(vm: AppModel, state: Snapshot, back: () -> Unit, preview: (Plan)
     var withoutEquipment by rememberSaveable { mutableStateOf(false) }
     var creating by rememberSaveable { mutableStateOf<String?>(null) }
     var editing by rememberSaveable { mutableStateOf<String?>(null) }
-    var expanded by rememberSaveable { mutableStateOf<String?>(null) }
     val motion = rememberSportMotion()
     var drafts by rememberSaveable { mutableStateOf(false) }
     var history by rememberSaveable { mutableStateOf<String?>(null) }
@@ -57,19 +56,21 @@ fun CoachScreen(vm: AppModel, state: Snapshot, back: () -> Unit, preview: (Plan)
     LaunchedEffect(Unit) { while(true) { kotlinx.coroutines.delay(60000); refreshTick=clockMillis() } }
     val tick=remember(state.entries,refreshTick) {clockMillis()}
     val input=remember(state.entries) { state.input(vm.pack) }
+    val civil = rememberCivilClock(state.settings)
+    val goalMetadata = remember(state.goals, state.goalPrograms) { GoalListMetadata.read(state.goals, state.goalPrograms) }
     val calculation=computed(state.entries,withoutEquipment,tick/60000) {
         SportDirector.overview(vm.pack,input,state.tests,tick,withoutEquipment).trajectory.also { vm.noteProposal(it, input, state.tests, tick) }
     }
     val report=calculation.value
-    val activeGoals=remember(input.goals) {input.goals.filter(Coach::active).sortedWith(compareByDescending<Goal> {it.priority}.thenBy {it.id})}
+    val activeGoals=remember(input.goals) {input.goals.filter(Coach::active).sortedWith(compareByDescending<Goal> {it.priority}.thenBy {it.name.lowercase(java.util.Locale.FRANCE)})}
     val focusedGoalIds=remember(activeGoals,input.settings.coachGoalIds) {
         input.settings.coachGoalIds ?: activeGoals.map {it.id}.toSet()
     }
     val roadmapGoals=remember(activeGoals,focusedGoalIds) { coachRoadmapGoals(activeGoals,focusedGoalIds) }
-    val matchingGoals=remember(state.goals,search,statusFilter,sort) {
-        val filtered=state.goals.filter { (statusFilter=="all" || it.status.name==statusFilter) && it.name.contains(search.trim(),ignoreCase=true) }
-        if(sort=="deadline") filtered.sortedWith(compareBy<Goal> {it.deadline ?: Long.MAX_VALUE}.thenBy {it.name}.thenBy {it.id})
-        else filtered.sortedWith(compareByDescending<Goal> { Coach.active(it) }.thenByDescending { it.priority }.thenBy { it.id })
+    val matchingGoals = remember(goalMetadata, search, statusFilter, sort) {
+        GoalListMetadata.sorted(goalMetadata.filter { row ->
+            (statusFilter == "all" || row.source.status.name == statusFilter) && row.source.name.contains(search.trim(), ignoreCase = true)
+        }, sort).map { it.source }
     }
     if(runGoals) {
         BackHandler { runGoals=false }
@@ -172,31 +173,9 @@ fun CoachScreen(vm: AppModel, state: Snapshot, back: () -> Unit, preview: (Plan)
                     if (calculation.error == null) LinearProgressIndicator(Modifier.fillMaxWidth())
                     else Text(calculation.error!!, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
                 }
-                report?.sessions.orEmpty().forEachIndexed { index,item ->
-                    CoachSessionSurface(index, "${index+1} · ${com.programmesport.SessionTitlePresentation.title(item.plan.name)}") {
-                        Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-                            Text("Priorité ${item.priority.label}",style=MaterialTheme.typography.titleSmall,color=Tokens.priorityColor(item.priority))
-                            IntensityBadge(item.intensity)
-                        }
-                        Text("${item.stability} · environ ${HumanDuration.minutes(item.estimatedMinutes.toLong())}")
-                        Text("Objectifs : ${item.goals.joinToString { it.name }.ifBlank { "entretien général" }}")
-                        if(detailed || expanded=="slot-$index") Text("Qualités : ${vm.pack.qualities.filter { it.id in item.qualities }.joinToString { it.name }}")
-                        val gear=item.plan.steps.flatMap { s -> vm.pack.exercises.find { it.id==s.exercise }?.equipment.orEmpty() }.distinct()
-                        Text("Matériel : ${gear.joinToString { id -> input.equipment.find { it.id==id }?.name ?: id }.ifBlank { "aucun équipement requis" }}")
-                        Secondary(if(expanded=="slot-$index") "Fermer les explications" else "Pourquoi cette séance ?") { expanded=if(expanded=="slot-$index") null else "slot-$index" }
-                        AnimatedVisibility(expanded == "slot-$index",
-                            enter = if (motion) fadeIn() + expandVertically() else EnterTransition.None,
-                            exit = if (motion) fadeOut() + shrinkVertically() else ExitTransition.None) {
-                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                item.reasons.forEach { Text("• $it") }
-                                Empty("Compatible avec les restrictions renseignées au calcul ; vérification renouvelée au démarrage.")
-                            }
-                        }
-                        WideButton(if(index==0) "Voir la séance complète" else "Examiner cette séance envisagée") { preview(item.plan) }
-                        if(index==0) Secondary(com.programmesport.experience.today.DayActions.DISMISS_PROPOSAL_FR) { vm.deferCoach(item.plan) }
-                        else Secondary("Préférer cette séance en prochain") { vm.coachPreference(plan=item.plan.id) }
-                    }
-                }
+                CoachSessionChoices2027(report?.sessions.orEmpty(), vm.pack, input, detailed, motion,
+                    available = report != null, preview = preview, defer = vm::deferCoach,
+                    prefer = { vm.coachPreference(plan = it.id) })
                 if(detailed) report?.periodization?.takeIf {it.isNotEmpty()}?.let { rows ->
                     Panel("Périodisation conditionnelle") {
                         rows.forEach {row ->
@@ -271,24 +250,32 @@ fun CoachScreen(vm: AppModel, state: Snapshot, back: () -> Unit, preview: (Plan)
                 matchingGoals.take(limit).forEach { g ->
                     val composite = com.programmesport.chemin.c6.AmbitionAdoption.isAmbition(g)
                     Panel(if (composite) "Ambition confirmée" else g.name) {
-                        val parent=state.goalPrograms.find {it.id==g.programId}
-                        val resolved=parent?.let {GoalPrograms.resolve(it,g)}
-                        val effectivePriority=resolved?.priority ?: g.priority
+                        val metadata = goalMetadata.singleOrNull { it.source == g }
+                        val parent = metadata?.parent
+                        val resolved = metadata?.resolved
+                        val effectivePriority = metadata?.priority
                         Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
                             Text("${goalLabel(g.status)} · priorité")
-                            Text(
+                            if (effectivePriority != null) Text(
                                 ProgrammingPriority.from(effectivePriority).label,
                                 color = Tokens.priorityColor(ProgrammingPriority.from(effectivePriority)),
-                            )
+                            ) else Text("Contexte à relire", Modifier.testTag("coach-goal-metadata-unavailable-${g.id}"))
                         }
+                        if (metadata?.legacyPriority == true) Empty("Priorité historique hors de la plage actuelle : ${number(effectivePriority!!)}. Cette lecture ne la modifie pas.")
                         if(resolved?.priorityInherited==true) Empty("Priorité héritée du programme « ${parent?.title} ». Un choix ici devient une exception individuelle.")
                         if(parent!=null && parent.status!=GoalProgramStatus.ACTIVE) Empty("Programme « ${parent.title} » inactif : cet objectif ne pilote pas les séances proposées.")
                         if (composite) CompositeProgramAxes2027(g, state, vm.pack,
                             onOpenAmbition = onOpenAmbition?.let { open -> { open(g) } })
                         else Text(g.target?.let { "Cible ${number(it)} ${g.unit}" } ?: "Amélioration générale, sans cible chiffrée")
                         g.exerciseTarget?.let { Text(it.load.label() + (it.reps?.let { n -> " · $n répétitions" } ?: "") + (it.windowSeconds?.let { n -> " · fenêtre $n s" } ?: "")) }
-                        (if(resolved!=null) resolved.deadline else g.deadline)?.let { Text("Échéance ${GoalDates.display(it)}") }
-                        Choose("Priorité de ${g.name}",ProgrammingPriority.from(effectivePriority).weight.toString(),priorityChoices) { v ->
+                        if (metadata?.missingParent == true) Empty("Le programme associé n’est plus disponible. Les valeurs propres restent conservées ; les champs hérités restent à relire.")
+                        if (metadata?.deadlineKnown == true) Text(metadata.deadline?.let { "Échéance ${GoalDates.display(it, civil.zone)}" } ?: "Aucune échéance effective")
+                        else Text("Échéance : contexte à relire")
+                        if (resolved?.deadlineInherited == true) Empty("Échéance héritée du programme « ${parent?.title} ».")
+                        val priorityKey = effectivePriority?.toString().orEmpty()
+                        val priorityOptions = (if (priorityKey !in priorityChoices) mapOf(priorityKey to
+                            (effectivePriority?.let { "Priorité conservée : ${number(it)} · choisir une valeur propre" } ?: "Choisir une priorité propre")) else emptyMap()) + priorityChoices
+                        Choose("Priorité de ${g.name}", priorityKey, priorityOptions) { v ->
                             vm.saveGoal(g,g.copy(priority=v.toDouble(),inheritProgramPriority=false,modified=System.currentTimeMillis()))
                         }
                         if (!composite) WideButton("Feuille de route : ${g.name}") { activeGoalRoadmapId = g.id }
@@ -305,7 +292,15 @@ fun CoachScreen(vm: AppModel, state: Snapshot, back: () -> Unit, preview: (Plan)
             }
             "analysis" -> {
                 if(state.goals.isEmpty()) Empty("Crée un objectif pour retrouver ici ses repères, sa tendance et sa projection.")
-                val goal=state.goals.find {it.id==selectedAnalysis} ?: state.goals.sortedWith(compareByDescending<Goal> {Coach.active(it)}.thenBy {it.id}).firstOrNull()
+                val goal = coachAnalysisGoal(selectedAnalysis, GoalListMetadata.sorted(goalMetadata, "priority").map { it.source })
+                LaunchedEffect(goal?.id) { if (selectedAnalysis == null && goal != null) selectedAnalysis = goal.id }
+                if (selectedAnalysis != null && goal == null) {
+                    Choose("Objectif analysé", selectedAnalysis.orEmpty(),
+                        linkedMapOf(selectedAnalysis.orEmpty() to "Objectif précédent indisponible") + state.goals.associate { it.id to it.name }) { selectedAnalysis = it }
+                    Text("L’objectif sélectionné n’est plus disponible. Aucun autre objectif ne le remplace : choisis explicitement celui que tu souhaites analyser.",
+                        Modifier.testTag("coach-analysis-unavailable"))
+                    Secondary("Choisir parmi mes objectifs") { section = "goals" }
+                }
                 goal?.let {
                     Choose("Objectif analysé",it.id,state.goals.associate {g->g.id to g.name}) {selectedAnalysis=it}
                     if (com.programmesport.chemin.c6.AmbitionAdoption.isAmbition(it))
@@ -358,7 +353,7 @@ fun CoachScreen(vm: AppModel, state: Snapshot, back: () -> Unit, preview: (Plan)
 }
 
 @Composable
-private fun CoachSessionSurface(index: Int, title: String, content: @Composable ColumnScope.() -> Unit) {
+internal fun CoachSessionSurface(index: Int, title: String, content: @Composable ColumnScope.() -> Unit) {
     if (index == 0) SignatureSurface(SignatureTone.WARM) {
         Overline("PROCHAINE SÉANCE")
         Text(title, style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold)

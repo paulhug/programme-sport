@@ -55,7 +55,7 @@ data class SetDraft(
     val rirApplies: Boolean get() = effortApplies && reps != null
     val loadAdjustable: Boolean get() = load.kind !in setOf(LoadKind.BODYWEIGHT, LoadKind.BAND)
     val matchesTarget: Boolean get() = reps == targetReps && seconds == targetSeconds &&
-        distanceM == targetDistanceM && load.kg == targetLoad.kg
+        distanceM == targetDistanceM && load == targetLoad
     /** Explains preparation, never a claim that a timer measured the draft's dose. */
     val preparationFr: String get() = when {
         isCorrection -> "Valeurs de la série source. Les mesures absentes restent inconnues jusqu’à une saisie explicite."
@@ -68,7 +68,8 @@ data class SetDraft(
         if (load.kind != LoadKind.EQUIPMENT_UNKNOWN && !(targetLoad.kind == LoadKind.EQUIPMENT_UNKNOWN && loadFromPrevious)) return this
         val gear = inventory.firstOrNull { it.id == targetLoad.equipment && it.valid() }
             ?: return if (loadFromPrevious) copy(load = targetLoad, loadFromPrevious = false) else this
-        if (gear.kind in setOf(LoadKind.EQUIPMENT_UNKNOWN, LoadKind.BODYWEIGHT, LoadKind.BAND))
+        if (gear.kind in setOf(LoadKind.EQUIPMENT_UNKNOWN, LoadKind.BODYWEIGHT) ||
+            (gear.kind == LoadKind.BAND && !gear.confirmed))
             return if (loadFromPrevious) copy(load = targetLoad, loadFromPrevious = false) else this
         val physicalKind = if (gear.kind == LoadKind.BAR_TOTAL && (!gear.confirmed || gear.tare == null || gear.tare!! <= 0))
             LoadKind.ADDED_UNKNOWN_TARE else gear.kind
@@ -84,6 +85,11 @@ data class SetDraft(
     fun stepSeconds(delta: Int) = seconds?.let { withSeconds(it + delta) } ?: this
     fun withDistance(m: Double) = copy(distanceM = m.coerceIn(1.0, 1_000_000.0))
     fun withLoad(kg: Double) = if (!loadAdjustable) this else copy(load = load.copy(kg = kg), loadFromPrevious = false)
+    /** An explicitly named physical band, never a kilogram equivalent or an inventory default. */
+    fun withBand(raw: String): SetDraft = if (load.kind != LoadKind.BAND) this else copy(
+        load = load.copy(band = raw.trim().takeIf { it.isNotEmpty() && it.length <= 160 && it.none(Char::isISOControl) }),
+        loadFromPrevious = false,
+    )
     fun stepLoad(up: Boolean, inventory: List<Equipment>) = LoadSteps.next(load, inventory, up)?.let(::withLoad) ?: this
     fun withRir(value: Int?) = copy(rir = value?.coerceIn(0, 10), rpe = if (value != null) null else rpe)
     fun withRpe(value: Double?) = copy(rpe = value?.coerceIn(0.0, 10.0), rir = if (value != null) null else rir)
@@ -124,6 +130,7 @@ data class SetDraft(
         realRest != null && realRest < 0 -> "Indique le repos réellement effectué avant cette série en secondes, ou retire explicitement cette mesure si elle est inconnue."
         rpe != null && (!rpe.isFinite() || rpe !in 0.0..10.0) -> "Indique un RPE de 0 à 10, ou retire explicitement ce ressenti s’il est inconnu."
         rir != null && rir !in 0..10 -> "Indique un RIR entier de 0 à 10, ou retire explicitement ce ressenti s’il est inconnu."
+        load.kind == LoadKind.BAND && load.band.isNullOrBlank() -> "Indique l’élastique réellement utilisé (nom ou couleur), sans équivalent en kg."
         loadAdjustable && load.kg == null -> "Indique la charge réellement utilisée."
         !load.valid() -> if (load.kind == LoadKind.BAR_TOTAL) "La charge totale ne peut pas être inférieure à la barre." else "Charge invalide."
         else -> null
@@ -219,3 +226,7 @@ fun recordedNumberFr(value: Double): String = if (value.isFinite())
 fun recordedLoadFr(load: Load): String = Prescriptions.loadFr(load).let { text ->
     load.kg?.let { text.replace("${com.programmesport.number(it)} kg", "${recordedNumberFr(it)} kg") } ?: text
 }
+
+/** Shared entry text: a band name is a declaration, not a kilogram value. */
+val SetDraft.loadInputFr: String get() = if (load.kind == LoadKind.BAND) load.band.orEmpty()
+    else load.kg?.let(::recordedNumberFr).orEmpty()

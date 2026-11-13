@@ -29,6 +29,12 @@ object AssistantAmbitionCreation {
         if (independent) return Request(text, sheet, emptyList(), false,
             "Cette déclaration contient aussi une commande distincte. Prépare d’abord cette ambition seule, puis demande l’autre action ; aucune commande n’est exécutée ni oubliée.")
         val understanding = AmbitionUnderstanding.understand(text)
+        if (!explicitNew && possessive && selected?.kind == "goal" && world.goals.none { it.id == selected.id })
+            return Request(text, sheet, emptyList(), false,
+                "L’ambition choisie n’est plus disponible. Choisis explicitement un autre contexte ; aucune autre ambition ne la remplace.")
+        if (!explicitNew && possessive && selected?.kind == "program")
+            return Request(text, sheet, emptyList(), false,
+                "Le contexte choisi est un programme regroupant des objectifs. Relis cet ensemble ou demande explicitement une nouvelle ambition ; aucun de ses objectifs n’est choisi à sa place.")
         val candidates = if (!explicitNew && possessive) world.goals.filter(AmbitionAdoption::isAmbition) else emptyList()
         val attached = candidates.singleOrNull { selected?.kind == "goal" && selected.id == it.id }
         return Request(text, sheet, attached?.let(::listOf) ?: candidates, understanding.qualification.proceeds, understanding.qualification.reasonFr)

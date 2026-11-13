@@ -199,4 +199,82 @@ class AssistantActionQueueTest {
         assertTrue(foreign.receipts.isEmpty())
         assertNotNull(foreign.stopped)
     }
+    private fun targetSource() = Goal("goal", "Distance régulière", "aerobic", "exercise_run_distance", 10000.0, "m",
+        1.0, now + 60 * 86400000L, GoalStatus.ACTIVE, now - 1000, now - 1000,
+        exerciseTarget = ExerciseGoalSpec("run", GoalMeasure.DISTANCE))
+    private fun targetResolution(source: Goal, value: Double = 12000.0) = AssistantIntentResolution(
+        AssistantExecutableIntent.GoalTarget(source, value), "Vérifier", label = "Vérifier la cible")
+    private fun targetStep(resolution: AssistantIntentResolution) = AssistantActionSequences.Step(
+        "Modifie ma cible à 12 km", "Cible", requireNotNull(resolution.actionBinding()), "adjust_goal_target", "goal",
+        AssistantActionSequences.effect(requireNotNull(resolution.intent)))
+
+    @Test fun aFreshTargetPreparationUsesOnlyAnOwnAcknowledgedSourceAndTheExactSameAbsoluteEffect() {
+        val original = targetSource()
+        val old = targetResolution(original)
+        val step = targetStep(old)
+        val rows = baselineRows + row("own-goal-head", original.id, "goal")
+        val ready = queue().copy(sending = false, steps = listOf(step), baseline = AssistantActionSequences.heads(rows),
+            ownedRevisions = mapOf("goal:goal" to "own-goal-head"))
+        val fresh = targetResolution(original.copy(deadline = original.deadline!! + 86400000L, modified = now))
+        assertNotEquals(step.binding, fresh.actionBinding()) // the old queue rejected the legitimate source revision
+        assertTrue(ready.acceptsPreparation(step, fresh, rows))
+        assertNull(ready.childTurnId); assertFalse(ready.sending); assertTrue(ready.receipts.isEmpty())
+        assertFalse(ready.acceptsPreparation(step, fresh.copy(intent = AssistantExecutableIntent.GoalTarget(original, 13000.0)), rows))
+        assertFalse(ready.acceptsPreparation(step, targetResolution(original.copy(unit = "km")), rows))
+        assertFalse(ready.copy(ownedRevisions = emptyMap()).acceptsPreparation(step, fresh, rows))
+        assertFalse(ready.copy(ownedRevisions = mapOf("goal:other" to "own-goal-head")).acceptsPreparation(step, fresh, rows))
+    }
+
+    @Test fun evenAnOwnSourceCannotAuthorizeAConcurrentHeadOrAChangedCompoundRequest() {
+        val original = targetSource(); val step = targetStep(targetResolution(original))
+        val rows = baselineRows + row("own-goal-head", original.id, "goal")
+        val ready = queue().copy(sending = false, steps = listOf(step), baseline = AssistantActionSequences.heads(rows),
+            ownedRevisions = mapOf("goal:goal" to "own-goal-head"))
+        val fresh = targetResolution(original.copy(modified = now))
+        val concurrent = rows.filterNot { it.kind == "goal" } + row("concurrent-goal", "goal", "goal")
+        assertFalse(ready.acceptsPreparation(step, fresh, concurrent))
+        assertFalse(ready.acceptsPreparation(step, fresh, rows + row("foreign-equipment", "rack", "equipment")))
+        val retired = rows.filterNot { it.kind == "assistant_turn" } + sourceRow.copy(payload = Codec.json.encodeToString(source.copy(actions = emptyList())))
+        assertFalse(ready.acceptsPreparation(step, fresh, retired))
+        assertFalse(ready.copy(ownedRevisions = mapOf("goal:goal" to "older-receipt")).acceptsPreparation(step, fresh, rows))
+    }
+
+    @Test fun aMovedSourceMayBeRereadButAnImplicitChangedDestinationOrAnotherObjectCannotBeRebased() {
+        val original = AssistantIntentResolution(AssistantExecutableIntent.ActivityMove(activity, now + 172800000L, zone.id), "Déplacer")
+        val step = AssistantActionSequences.Step("Déplace cette séance", "Déplacer", requireNotNull(original.actionBinding()),
+            "move_planned_activity", activity.id, AssistantActionSequences.effect(requireNotNull(original.intent)))
+        val rows = baselineRows.map { if (it.kind == "activity") it.copy(id = "own-moved-head") else it }
+        val ready = queue().copy(sending = false, steps = listOf(step), baseline = AssistantActionSequences.heads(rows),
+            ownedRevisions = mapOf("activity:planned" to "own-moved-head"))
+        val moved = activity.copy(at = activity.at + 3600000)
+        val fresh = original.copy(intent = AssistantExecutableIntent.ActivityMove(moved, now + 172800000L, zone.id))
+        assertTrue(ready.acceptsPreparation(step, fresh, rows))
+        assertFalse(ready.acceptsPreparation(step, fresh.copy(intent = AssistantExecutableIntent.ActivityMove(moved, now + 172800000L + 3600000, zone.id)), rows))
+        assertFalse(ready.acceptsPreparation(step, fresh.copy(intent = AssistantExecutableIntent.ActivityMove(moved.copy(id = "another"), now + 172800000L, zone.id)), rows))
+    }
+
+    @Test fun legacyStepsWithoutEffectNeverObtainARebaseAndOwnReceiptIdentitySurvivesManualResumeOnly() {
+        val one = reconcile(reconcile(queue()), committedRows, listOf(turn(true)), receipt)
+        assertEquals(mapOf("decision:rest-decision" to "decision-head"), one.ownedRevisions)
+        assertEquals(one.ownedRevisions, one.stopManually().resume(committedRows).ownedRevisions)
+        val original = targetSource(); val step = targetStep(targetResolution(original)).copy(effect = null)
+        val rows = baselineRows + row("own-goal-head", original.id, "goal")
+        val ready = one.copy(steps = listOf(steps[0], step), baseline = AssistantActionSequences.heads(rows),
+            ownedRevisions = mapOf("goal:goal" to "own-goal-head"))
+        assertFalse(ready.acceptsPreparation(step, targetResolution(original.copy(modified = now)), rows))
+    }
+
+    @Test fun restTargetAndMoveKeepThreeIndependentTypedEffectsInsteadOfDroppingTheTail() {
+        val goal = targetSource()
+        val base = world()
+        val current = base.copy(goals = listOf(goal), input = base.input.copy(goals = listOf(goal)))
+        val text = "Prévois du repos aujourd’hui puis modifie ma cible Distance régulière à 12 km puis déplace cette séance au 15/11/2026 à 18 h"
+        val resolved = AssistantIntentOrchestrator.resolve(text, current, selected)!!
+        val sequence = resolved.intent as AssistantExecutableIntent.Sequence
+        assertEquals(listOf("choose_rest_today", "adjust_goal_target", "move_planned_activity"), sequence.steps.map { it.capability })
+        assertEquals(listOf(null, goal.id, activity.id), sequence.steps.map { it.entity })
+        assertTrue(sequence.steps.all { it.effect != null })
+        assertEquals(3, sequence.steps.map { it.effect }.distinct().size)
+    }
+
 }

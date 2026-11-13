@@ -44,7 +44,9 @@ data class StateScene(val rows: List<ProofRow>, val questions: List<QuestionScen
     val measurementsFr: List<String>, val restrictionsFr: List<String>, val emptyFr: String?)
 
 data class CoverageRow(val requirementId: String, val labelFr: String, val seal: CoverageSeal,
-    val methodIds: List<String>, val reasonsFr: List<String>)
+    val methodIds: List<String>, val reasonsFr: List<String>) {
+    val methodLabelFr: String get() = if (seal == CoverageSeal.BUILT) "Méthode disponible" else seal.labelFr
+}
 data class ChapterBand(val id: String, val titleFr: String, val entryCriteriaFr: List<String>,
     val exitCriteriaFr: List<String>, val conditional: Boolean)
 data class Milestone(val id: String, val criterionFr: String, val sources: List<ProofSource>)
@@ -55,7 +57,13 @@ data class PathScene(val seal: CoverageSeal?, val sealExplanationFr: String, val
     val coverage: List<CoverageRow>, val chapters: List<ChapterBand>, val milestones: List<Milestone>,
     val sessions: List<SessionScene>, val notPreparedFr: List<String>, val reasonsFr: List<String>,
     val unknownsFr: List<String>, val limitsFr: List<String>, val canRequestAdoption: Boolean,
-    val waitingFr: String?, val registryVersion: String? = null, val canonicalRevision: String? = null)
+    val waitingFr: String?, val registryVersion: String? = null, val canonicalRevision: String? = null,
+    /** Current canonical candidate reading only; never stored in the adopted document. */
+    val componentPreparation: List<com.programmesport.programme.ProgramPreparationCoverage.Row> = emptyList()) {
+    /** Current proposal only; callers showing the historical adopted document keep its seal label. */
+    val currentPreparationLabelFr: String? get() = if (seal == CoverageSeal.BUILT && sessions.isEmpty())
+        com.programmesport.programme.ProgramPreparationCoverage.NO_SESSIONS_LABEL else seal?.labelFr
+}
 
 data class AmbitionAtelierScene(val phrase: String, val currentStep: AtelierStep,
     val understanding: UnderstandingScene, val demands: DemandsScene, val state: StateScene,
@@ -67,7 +75,8 @@ object AmbitionScenes {
     /** A previous phrase's path is never reused. A confirmed draft is still not an adopted ambition. */
     fun atelier(spec: AmbitionSpec, project: PathProject? = null,
         currentStep: AtelierStep = AtelierStep.UNDERSTOOD,
-        understandingConfirmed: Boolean = false, protocolNames: Map<String, String> = emptyMap()): AmbitionAtelierScene {
+        understandingConfirmed: Boolean = false, protocolNames: Map<String, String> = emptyMap(),
+        preparation: com.programmesport.programme.ProgramPreparationCoverage.Reading? = null): AmbitionAtelierScene {
         val confirmed = understandingConfirmed && spec.phrase.isNotBlank() && spec.qualification.proceeds
         val matching = project?.takeIf { spec in it.ambitions }
         val available = matching?.takeIf { confirmed }
@@ -110,14 +119,15 @@ object AmbitionScenes {
             }.distinct(), available?.capacities?.restrictions.orEmpty().map { words(it.whyFr) },
                 if (stateRows.all { it.nature == CapacityNature.UNKNOWN })
                     "Je ne connais pas encore ces capacités. Les mesures utiles restent à réaliser." else null),
-            path(available, confirmed, refusal, zone), refusal)
+            path(available, confirmed, refusal, zone, preparation?.takeIf { it.ambition == spec }), refusal)
     }
 
-    private fun path(project: PathProject?, confirmed: Boolean, refusal: RefusalScene?, zone: ZoneId): PathScene {
+    private fun path(project: PathProject?, confirmed: Boolean, refusal: RefusalScene?, zone: ZoneId,
+        preparation: com.programmesport.programme.ProgramPreparationCoverage.Reading?): PathScene {
         val p = project?.takeIf { refusal == null }
         val coverageSeal = if (refusal != null) CoverageSeal.REFUSED else p?.seal?.let(::seal)
         return PathScene(coverageSeal, when (coverageSeal) {
-            CoverageSeal.BUILT -> "L'app sait préparer tout ce que demande ce chemin."
+            CoverageSeal.BUILT -> com.programmesport.programme.ProgramPreparationCoverage.availability(p).explanationFr
             CoverageSeal.ADAPTED -> "Préparation générale : ses limites sont indiquées."
             CoverageSeal.ACCOMPANIED -> "La pratique ou la sécurité demande un encadrement humain."
             CoverageSeal.OUT_OF_SCOPE -> "Je ne sais pas préparer toutes les exigences de cette ambition de façon fiable."
@@ -145,7 +155,11 @@ object AmbitionScenes {
                 p == null -> "Le chemin n'est pas encore prêt."
                 p.sessions.isEmpty() -> "Tu peux enregistrer cette ambition avec ses limites et ses inconnues."
                 else -> null
-            }, p?.capacities?.registryVersion, p?.canonicalRevision)
+            }, p?.capacities?.registryVersion, p?.canonicalRevision).let { path ->
+            val bound = preparation?.takeIf { reading -> confirmed && refusal == null && reading.project == p &&
+                (p == null || reading.canonicalRevision == p.canonicalRevision && reading.at == p.at) }
+            path.copy(componentPreparation = bound?.rows.orEmpty())
+        }
     }
 
     private fun proof(row: DemandRow, state: CandidateCapacityState?, zone: ZoneId): ProofRow {

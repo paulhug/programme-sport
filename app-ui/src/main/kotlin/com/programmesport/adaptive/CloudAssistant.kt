@@ -100,37 +100,61 @@ internal class CloudAssistantPreferences @JvmOverloads constructor(context: Cont
     private val commitWebRisk: (android.content.SharedPreferences.Editor) -> Boolean = { it.commit() }) {
     private val prefs = context.getSharedPreferences("assistant-cloud", Context.MODE_PRIVATE)
     /** Chaque changement d'accord se voit : les récits affichés en dépendent (révocation immédiate). */
-    private val processPolicy=synchronized(policyLock) {policies.getOrPut(prefs) {ProcessPolicy()}}
+    private val processPolicy=synchronized(policyLock) {
+        policies.getOrPut(prefs) {ProcessPolicy()}.also {policy->
+            policy.callbacks.removeAll {it.get()==null}
+            if(policy.callbacks.none {it.get()===onAccessRevoked})
+                policy.callbacks+=java.lang.ref.WeakReference(onAccessRevoked)
+        }
+    }
     val changes = processPolicy.changes
     private var policyRevision:Any
         get()=processPolicy.revision
         set(value) {processPolicy.revision=value}
     /** Process-local epoch: revoke then reallow cannot revive a request holding old context. */
-    fun accessRevision(): Any = policyRevision
+    fun accessRevision(): Any = synchronized(policyLock) {policyRevision}
+    /** Preference value and its epoch publish under one lock. Notifications run after
+     * release: owner cancellation may close transports/native engines or read policy. */
+    private fun transition(changed:()->Boolean,retire:()->Boolean,write:()->Unit) {
+        val callbacks=synchronized(policyLock) {
+            val different=changed()
+            val withdraw=different && retire()
+            if(different)policyRevision=Any()
+            write()
+            if(withdraw) {
+                processPolicy.callbacks.removeAll {it.get()==null}
+                processPolicy.callbacks.mapNotNull {it.get()}
+            } else emptyList()
+        }
+        var failure:Exception?=null
+        try {
+            callbacks.forEach {callback->
+                try {callback()} catch(error:Exception) {
+                    // One obsolete observer must not leave another live VM admitted.
+                    if(failure==null)failure=error
+                }
+            }
+        } finally {changes.update {it+1}}
+        failure?.let {throw it}
+    }
     var enabled: Boolean
-        get() = prefs.getBoolean("enabled", false)
-        set(value) {
-            val revoked = enabled && !value
-            if (enabled != value) policyRevision = Any()
-            prefs.edit().putBoolean("enabled", value).apply()
-            if (revoked) onAccessRevoked()
-            changes.update {it+1}
+        get() = synchronized(policyLock) {prefs.getBoolean("enabled", false)}
+        set(value) = transition({enabled!=value},{enabled && !value}) {
+            prefs.edit().putBoolean("enabled",value).apply()
         }
     val model: String get() = prefs.getString("model", MistralProtocol.DEFAULT_MODEL) ?: MistralProtocol.DEFAULT_MODEL
     /** Consentement séparé : sans lui, l'accès Santé de l'Assistant est coupé quand il répond en ligne. */
     var healthConsent: Boolean
-        get() = prefs.getBoolean("health", false)
-        set(value) {
-            val revoked = healthConsent && !value
-            if (healthConsent != value) policyRevision = Any()
-            prefs.edit().putBoolean("health", value).apply()
-            if (revoked) onAccessRevoked()
-            changes.update {it+1}
+        get() = synchronized(policyLock) {prefs.getBoolean("health", false)}
+        set(value) = transition({healthConsent!=value},{healthConsent && !value}) {
+            prefs.edit().putBoolean("health",value).apply()
         }
     /** L'IA imposée par la personne (sélecteur de l'Assistant) : AUTO, MISTRAL, CLAUDE, PHONE ou ENGINE. */
     var forced: String
-        get() = prefs.getString("forced", "AUTO") ?: "AUTO"
-        set(value) { prefs.edit().putString("forced", value).apply(); changes.update {it+1} }
+        get() = synchronized(policyLock) {prefs.getString("forced", "AUTO") ?: "AUTO"}
+        set(value) = transition({forced!=value},{true}) {
+            prefs.edit().putString("forced",value).apply()
+        }
     /** Confirmed pre-send markers survive process loss without changing budget/journal schemas. */
     fun webSearchAllowed(period: String, remainingMicros: Long): Boolean = synchronized(webRiskLock) {
         // Only one current-month web response may be in flight or have unknown cost.
@@ -178,6 +202,7 @@ internal class CloudAssistantPreferences @JvmOverloads constructor(context: Cont
     private class ProcessPolicy {
         @Volatile var revision:Any=Any()
         val changes=kotlinx.coroutines.flow.MutableStateFlow(0)
+        val callbacks=mutableListOf<java.lang.ref.WeakReference<()->Unit>>()
     }
     private companion object {
         val policyLock=Any()
@@ -188,13 +213,9 @@ internal class CloudAssistantPreferences @JvmOverloads constructor(context: Cont
         val unconfirmedWebAttempts = mutableMapOf<android.content.SharedPreferences, MutableMap<String, Pair<String, Long>>>()
     }
     /** Arrêt d'un seul fournisseur, sans retirer sa clé : l'autre et le téléphone prennent le relais. */
-    fun paused(provider: String): Boolean = prefs.getBoolean("paused-$provider", false)
-    fun setPaused(provider: String, value: Boolean) {
-        val revoked = !paused(provider) && value
-        if (paused(provider) != value) policyRevision = Any()
-        prefs.edit().putBoolean("paused-$provider", value).apply()
-        if (revoked) onAccessRevoked()
-        changes.update {it+1}
+    fun paused(provider: String): Boolean = synchronized(policyLock) {prefs.getBoolean("paused-$provider", false)}
+    fun setPaused(provider: String, value: Boolean) = transition({paused(provider)!=value},{!paused(provider) && value}) {
+        prefs.edit().putBoolean("paused-$provider",value).apply()
     }
 }
 

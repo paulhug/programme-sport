@@ -268,7 +268,7 @@ private fun TrainingLiveBody(
     // Ces deux saisies restent ici, hors du contenu animé : mettre en pause ne doit pas les effacer.
     val quickEntry = rememberSaveable(draftOwner, saver = ownedSetInputSaver(draftOwner, false)) { mutableStateOf(false) }
     val phraseEntry = rememberSaveable(draftOwner, saver = ownedSetInputSaver(draftOwner, "")) { mutableStateOf("") }
-    val initialLoadText = seed?.load?.kg?.let(::recordedNumberFr).orEmpty()
+    val initialLoadText = seed?.loadInputFr.orEmpty()
     val loadEntry = rememberSaveable(draftOwner, saver = ownedSetInputSaver(draftOwner, initialLoadText)) { mutableStateOf(initialLoadText) }
     val initialRepsText = seed?.reps?.toString().orEmpty()
     val repsEntry = rememberSaveable(draftOwner, saver = ownedSetInputSaver(draftOwner, initialRepsText)) { mutableStateOf(initialRepsText) }
@@ -761,7 +761,7 @@ private fun SetCard(d: SetDraft, change: (SetDraft) -> Unit, inventory: List<Equ
     fun editable() = !latestBusy && latestDraft == d && attached[0] && gestureCurrent() && (source == null || sourceCurrent(source))
     val update: (SetDraft) -> Unit = { next ->
         if (!busy && editable()) {
-            if (next.load != d.load) loadEntry.value = next.load.kg?.let(::recordedNumberFr).orEmpty()
+            if (next.load != d.load) loadEntry.value = next.loadInputFr
             if (next.reps != d.reps) repsEntry.value = next.reps?.toString().orEmpty()
             if (next.distanceM != d.distanceM) distanceEntry.value = next.distanceM?.let(::recordedNumberFr).orEmpty()
             change(next)
@@ -835,6 +835,14 @@ private fun SetCard(d: SetDraft, change: (SetDraft) -> Unit, inventory: List<Equ
                         d.load.kg != d.targetLoad.kg -> d.targetLoad.kg?.let { "cible ${Prescriptions.kg(it)}" }
                         else -> null
                     })
+            } else if (d.load.kind == com.programmesport.LoadKind.BAND) {
+                var enteredBand by loadEntry
+                OutlinedTextField(enteredBand, { raw -> if (editable()) {
+                    update(d.withBand(raw)); enteredBand = raw
+                } }, enabled = !busy, singleLine = true,
+                    label = { Text("Élastique réellement utilisé · nom ou couleur") },
+                    supportingText = { Text("Identifie l’élastique utilisé. Aucun équivalent en kg n’est déduit ; la cible reste distincte.") },
+                    modifier = Modifier.fillMaxWidth().testTag("training-band-input"))
             } else Text(recordedLoadFr(d.load), style = MaterialTheme.typography.bodyMedium)
             LocalNextSetLoad.current(d.stepId)?.let { proposal ->
                 proposal.load?.let { load ->
@@ -1077,23 +1085,34 @@ private fun TimeRing(remainingMs: Long?, totalSeconds: Int, label: String, tag: 
     // Arène : l'anneau devient l'objet de l'écran (≈ 260 dp à 360 dp de large), avec un halo braise qui respire à la seconde.
     val ring = 256.dp * androidx.compose.ui.platform.LocalDensity.current.fontScale.coerceIn(1f, 1.1f)
     val motion = rememberForegroundMotion()
-    val breath by androidx.compose.animation.core.rememberInfiniteTransition(label = "ring-breath").animateFloat(.55f, 1f,
-        androidx.compose.animation.core.infiniteRepeatable(tween(1000), androidx.compose.animation.core.RepeatMode.Reverse), label = "ring-halo")
+    val breath = if (motion) {
+        val animated by androidx.compose.animation.core.rememberInfiniteTransition(label = "ring-breath").animateFloat(.55f, 1f,
+            androidx.compose.animation.core.infiniteRepeatable(tween(1000), androidx.compose.animation.core.RepeatMode.Reverse), label = "ring-halo")
+        animated
+    } else .8f
     // Respiration guidée du repos : 4 s d'inspiration (le halo grandit), 6 s d'expiration (il revient). Visuel seulement.
-    val cycle by androidx.compose.animation.core.rememberInfiniteTransition(label = "rest-breathing").animateFloat(0f, 1f,
-        androidx.compose.animation.core.infiniteRepeatable(tween(10_000, easing = androidx.compose.animation.core.LinearEasing)), label = "breathing-cycle")
+    val cycle = if (motion && breathe) {
+        val animated by androidx.compose.animation.core.rememberInfiniteTransition(label = "rest-breathing").animateFloat(0f, 1f,
+            androidx.compose.animation.core.infiniteRepeatable(tween(10_000, easing = androidx.compose.animation.core.LinearEasing)), label = "breathing-cycle")
+        animated
+    } else 0f
     val inhale = cycle < .4f
     val haptics = LocalHapticFeedback.current
     val hapticsOn = LocalSportHaptics.current
+    val breathingSource = LocalTrainingSource.current
+    val breathingSourceCurrent = LocalTrainingSourceCurrent.current
+    val breathingLifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
     var previousInhale by remember(breathe, motion, hapticsOn) { mutableStateOf(inhale) }
     LaunchedEffect(inhale, breathe, motion, hapticsOn) {
-        if (breathe && motion && hapticsOn && seconds != null && seconds > 0 && previousInhale != inhale)
+        if (breathe && motion && hapticsOn && seconds != null && seconds > 0 && previousInhale != inhale &&
+            breathingLifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) &&
+            (breathingSource == null || breathingSourceCurrent(breathingSource)))
             haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
         previousInhale = inhale
     }
     val lung = if (inhale) cycle / .4f else 1f - (cycle - .4f) / .6f
     val halo = when {
-        breathe -> .35f + .65f * lung
+        breathe && motion -> .35f + .65f * lung
         motion && seconds != null && seconds > 0 -> breath
         else -> .8f
     }
@@ -1103,7 +1122,7 @@ private fun TimeRing(remainingMs: Long?, totalSeconds: Int, label: String, tag: 
         Canvas(Modifier.fillMaxSize()) {
             val stroke = 18.dp.toPx()
             val inset = stroke / 2
-            val haloR = size.minDimension * (if (breathe) .40f + .28f * lung else .62f)
+            val haloR = size.minDimension * (if (breathe && motion) .40f + .28f * lung else .62f)
             drawCircle(androidx.compose.ui.graphics.Brush.radialGradient(listOf(hero[1].copy(alpha = .30f * halo), Color.Transparent),
                 center = center, radius = haloR), radius = haloR)
             val arc = Size(size.width - stroke, size.height - stroke)
@@ -1116,7 +1135,7 @@ private fun TimeRing(remainingMs: Long?, totalSeconds: Int, label: String, tag: 
         }
         Column(Modifier.padding(horizontal = 26.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             FitText(text, SportType.hero.copy(fontSize = 84.sp, lineHeight = 84.sp), Modifier.testTag("$tag-value"), minScale = .4f)
-            Text(if (breathe) (if (inhale) "inspire" else "expire") else label, style = MaterialTheme.typography.bodySmall,
+            Text(if (breathe && motion) (if (inhale) "inspire" else "expire") else label, style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
@@ -1131,36 +1150,33 @@ private fun TimerEndCue(timer: Timer?, remainingMs: Long?, rest: Boolean, owner:
     val sourceCurrent = LocalTrainingSourceCurrent.current
     val timerIdentity = timer?.let { "${TrainingCues.timerKey(it)}:${it.durationMillis}:${it.frozen}:${it.frozenMillis}:${it.clockIssue}" }
     val key = "$owner:$timerIdentity"
-    val seenRunning = remember(key, source) { booleanArrayOf(false) }
+    val observation = remember(key, source) { SessionTimerObservation(source, timer) }
     var signalled by rememberSaveable(key, saver = ownedSetInputSaver(key, false)) { mutableStateOf(false) }
     val lifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
     val lifecycleState by lifecycle.currentStateFlow.collectAsState()
     var announcement by remember(key, source) { mutableStateOf<String?>(null) }
     fun foreground() = active && lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) &&
         (source == null || sourceCurrent(source))
-    DisposableEffect(lifecycle, key) {
+    DisposableEffect(lifecycle, observation) {
         val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_STOP || event == Lifecycle.Event.ON_PAUSE) {
-                seenRunning[0] = false
+                observation.leaveForeground()
                 announcement = null
             }
         }
         lifecycle.addObserver(observer)
-        onDispose { lifecycle.removeObserver(observer) }
+        onDispose { observation.leaveForeground(); lifecycle.removeObserver(observer) }
     }
     SideEffect {
-        if (!foreground()) {
-            seenRunning[0] = false
-            announcement = null
-        }
+        if (!foreground()) announcement = null
         // Lire l'horloge à la reprise : une ancienne valeur affichée >0 ne doit pas réarmer un repos déjà terminé.
-        else if (timer != null && timer.frozen == null && (timers.remainingMillis(timer) ?: 0L) > 0L) seenRunning[0] = true
+        observation.observe(source, timer, timer?.let(timers::remainingMillis), foreground())
     }
     val ended = remainingMs == 0L
     LaunchedEffect(key, ended, active, lifecycleState) {
         if (active && ended && !signalled && timer != null && timers.remainingMillis(timer) == 0L) {
             signalled = true
-            val cue = TrainingCues.timerEnded(rest, seenRunning[0] && foreground())
+            val cue = TrainingCues.timerEnded(rest, observation.takeEnd(source, timer, timers.remainingMillis(timer), foreground()))
             announcement = cue?.announceFr
             if (cue?.haptic != null && hapticsOn) haptics.performHapticFeedback(HapticFeedbackType.LongPress)
         }

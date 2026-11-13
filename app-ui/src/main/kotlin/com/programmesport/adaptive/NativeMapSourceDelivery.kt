@@ -13,9 +13,7 @@ internal fun <S:Any,D> NativeMapSourceDelivery(
     val permit=rememberUpdatedState(allowed)
     val current=rememberUpdatedState(currentStyle)
     val delivery=rememberUpdatedState(publish)
-    LaunchedEffect(foreground,style,admitted,foreground.active,foreground.generation,input) {
-        if(!admitted || !foreground.active || !permit.value())return@LaunchedEffect
-        val expected=style ?: return@LaunchedEffect
+    NativeMapStyleEffect(style,admitted,foreground,input,allowed,currentStyle) { expected ->
         val prepared=withContext(Dispatchers.Default) {prepare(input)}
         withContext(Dispatchers.Main.immediate) {
             ensureActive()

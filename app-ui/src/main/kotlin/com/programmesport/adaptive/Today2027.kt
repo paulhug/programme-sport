@@ -347,13 +347,21 @@ internal fun Today2027(
                     is DayPage.Today -> Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(18.dp)) {
                         batteryLine?.let { Text(it, Modifier.testTag("today-battery-line"), style = MaterialTheme.typography.bodyMedium) }
                         // V1.1 : le programme en cours, en une ligne par objectif avec le repère à jour.
-                        val programCard = remember(state.goals, state.activities, state.tests, state.observations) {
-                            state.goals.firstOrNull { com.programmesport.chemin.c6.AmbitionAdoption.isAmbition(it) && Coach.active(it) }?.let { g ->
-                                val sheet = com.programmesport.programme.ProgramSheet.parse(g.name, java.time.LocalDate.now(), vm.pack.exercises)
-                                com.programmesport.programme.ProgramReferences.read(sheet, state.input(vm.pack), state.tests, System.currentTimeMillis(), state.observations)
-                                    .take(4).map(com.programmesport.programme.ProgramReferences::lineFr)
-                            }.orEmpty()
+                        val programCardReading = computed(state.entries, civilClock.day, civilClock.zone.id, civilClock.refresh, vm.pack) {
+                            val input = state.input(vm.pack)
+                            state.goals.asSequence()
+                                .filter { com.programmesport.chemin.c6.AmbitionAdoption.isAmbition(it) && Coach.active(it) }
+                                .mapNotNull { goal ->
+                                    try { com.programmesport.programme.CanonicalProgramContext.resolve(goal, state.goalPrograms,
+                                        civilClock.now, civilClock.zone, vm.pack.exercises) }
+                                    catch (_: IllegalArgumentException) { null }
+                                }
+                                .firstOrNull { it.trainingEnabled }?.let { canonical ->
+                                    com.programmesport.programme.ProgramReferences.read(canonical.sheet, input, state.tests,
+                                        civilClock.now, state.observations).map(com.programmesport.programme.ProgramReferences::lineFr)
+                                }.orEmpty()
                         }
+                        val programCard = programCardReading.value.orEmpty()
                         if (programCard.isNotEmpty()) Card(onClick = { navigate("programs") }, shape = RoundedCornerShape(20.dp),
                             modifier = Modifier.fillMaxWidth().testTag("today-program")) {
                             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {

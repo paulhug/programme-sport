@@ -854,9 +854,9 @@ internal fun NativeRouteMap(
         ) {
             Text("Topo 25 · ouvrir chez IGN ↗")
         }
-        TextButton({uri.openUri(if (regionalOn) "https://www.openstreetmap.org/copyright" else if (!local && layer == MapLayer.OSM) "https://openfreemap.org/" else "https://cartes.gouv.fr")},
+        TextButton({uri.openUri(NativeMapCredits.primaryUrl(layer,native,local,regionalOn))},
             Modifier.heightIn(min=48.dp).testTag("map-provider-credits")) {
-            Text(if (regionalOn) "Crédits OpenStreetMap ↗" else if (!local && layer == MapLayer.OSM) "Crédits OpenFreeMap · OpenMapTiles · OpenStreetMap ↗" else "Crédits IGN · Géoplateforme ↗")
+            Text(NativeMapCredits.primaryLabel(layer,native,local,regionalOn))
         }
         }
     }
@@ -871,10 +871,10 @@ internal fun NativeRouteMap(
             c.downloadAvailable = viewportKnown && onDownloadRegion != null
             c.prepareDownload = { if (c.owns(controlsOwner) && viewportKnown) onDownloadRegion?.invoke(coverageEnvelope) }
             c.following = following
-            c.layer = if(regionalOn) "Région hors ligne" else if (local) "Zone téléchargée" else layer.title
-            c.attribution = if(regionalOn) (regionalAttribution ?: "© contributeurs OpenStreetMap · ODbL") else if (local) "IGN · Licence Ouverte 2.0"
-                else if (layer == MapLayer.OSM) com.programmesport.map.VectorBasemapSource.ATTRIBUTION + (if (relief || contours || slopes || winter) " · IGN" else "") + (if (winter) " · Petzl" else "")
-                else "© IGN · Géoplateforme" + (if (layer == MapLayer.PHOTO) " · " + com.programmesport.map.VectorBasemapSource.ATTRIBUTION else "") + (if (winter) " · Petzl" else "")
+            c.layer = if(regionalOn) "Région hors ligne" else if (local) "Zone téléchargée"
+                else if(layer==MapLayer.OSM && !native)"OpenStreetMap · tuiles" else layer.title
+            c.attribution = NativeMapCredits.text(layer,native,local,regionalOn,regionalAttribution,
+                ignOverlay=relief || contours || slopes || winter,winter=winter)
             c.zoomIn = { if(c.owns(controlsOwner)) { freeCamera(); zoom=(zoom+1).coerceAtMost(18.0) } }
             c.zoomOut = { if(c.owns(controlsOwner)) { freeCamera(); zoom=(zoom-1).coerceAtLeast(3.0) } }
             c.locate = { if(c.owns(controlsOwner)) toggleFollowing() }
@@ -1208,11 +1208,8 @@ internal fun NativeRouteMap(
             }
             Box(Modifier.align(Alignment.BottomStart).onSizeChanged {attributionHeight=it.height}.testTag("map-inline-attribution")) {
                 OutdoorAttribution2027(
-                    if(regionalOn) (regionalAttribution ?: "© contributeurs OpenStreetMap · ODbL")
-                    else if(local) "IGN · Licence Ouverte 2.0"
-                    else if(layer==MapLayer.OSM) com.programmesport.map.VectorBasemapSource.ATTRIBUTION +
-                        (if(relief || contours || slopes || winter) " · IGN" else "") + (if(winter) " · Petzl" else "")
-                    else "© IGN · Géoplateforme" + (if(winter) " · Petzl" else ""))
+                    NativeMapCredits.text(layer,native,local,regionalOn,regionalAttribution,
+                        ignOverlay=relief || contours || slopes || winter,winter=winter))
             }
             }
         }

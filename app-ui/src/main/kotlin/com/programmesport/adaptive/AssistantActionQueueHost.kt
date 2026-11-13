@@ -62,6 +62,9 @@ internal fun AssistantActionQueueHost(vm: AppModel, state: Snapshot, shown: Assi
                 shown.ready -> "${shown.receipts.size} reçu(s) vérifié(s). Action ${shown.index + 1}/${shown.steps.size} : ${shown.steps[shown.index].text}"
                 else -> "Action ${shown.index + 1}/${shown.steps.size} : ouvre sa proposition dans le fil et vérifie-la. La suivante attend son reçu."
             })
+            if (shown.ready && shown.steps[shown.index].entity?.let { entity ->
+                shown.ownedRevisions.keys.any { it == "goal:$entity" || it == "activity:$entity" || it == "goal_program:$entity" }
+            } == true) Text("Cet objet a été modifié par une étape confirmée. La prochaine proposition relira sa version actuelle ; la cible ou la date demandée doit rester identique.")
             if (shown.ready) Button(enabled = !preparing && pending == null && view == null && owns(),
                 modifier = Modifier.testTag("assistant-queue-prepare"), onClick = {
                     if (!owns() || !shown.ready || preparing || vm.assistantPending.value != null) return@Button
@@ -79,7 +82,7 @@ internal fun AssistantActionQueueHost(vm: AppModel, state: Snapshot, shown: Assi
                             require(resolved?.intent?.let(AssistantActionSequences::operation) == (step.capability to step.entity)) {
                                 resolved?.explanation ?: "Cette action n’est plus disponible. Précise-la dans son contexte actuel."
                             }
-                            require(resolved?.actionBinding() == step.binding) {
+                            require(shown.acceptsPreparation(step, resolved, rows)) {
                                 "La date civile ou l’objet de cette étape a changé. Relis la demande restante avant de la préparer."
                             }
                             require(vm.actionDraft.value == null && vm.actionView.value == null) { "Termine ou ferme la revue déjà ouverte." }
@@ -106,8 +109,7 @@ internal fun AssistantActionQueueHost(vm: AppModel, state: Snapshot, shown: Assi
                             val world = AssistantModelPrivacy.world(assistantWorld(Snapshot(rows, true), vm.pack, System.currentTimeMillis()))
                             for (step in shown.steps.drop(shown.index)) {
                                 val resolved = AssistantIntentOrchestrator.resolve(step.text, world, shown.context, includeSequence = false)
-                                require(resolved?.actionBinding() == step.binding &&
-                                    resolved?.intent?.let(AssistantActionSequences::operation) == (step.capability to step.entity)) {
+                                require(shown.acceptsPreparation(step, resolved, rows)) {
                                     "Une étape restante n’est plus disponible avec les mêmes sources. Reformule la demande restante."
                                 }
                             }

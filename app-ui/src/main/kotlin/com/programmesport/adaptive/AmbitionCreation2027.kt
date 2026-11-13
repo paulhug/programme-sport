@@ -182,6 +182,9 @@ internal fun AmbitionCreation2027(
         } else {
             Text("Ton programme proposé", Modifier.testTag("ambition-path-summary"), style = MaterialTheme.typography.titleLarge)
             Text(scene.phrase, style = MaterialTheme.typography.bodyLarge)
+            // Optional model additions belong to the proposal only after the person keeps them in
+            // the phrase. The P4 summary must describe this source, never an unaccepted reading.
+            CreationProgramAxes2027(rules)
             TextButton({ onPhrase(scene.phrase) }, Modifier.heightIn(min = 48.dp), enabled = !writing && !busy) { Text("Modifier mon ambition") }
             if (busy) {
                 LinearProgressIndicator(Modifier.fillMaxWidth().semantics { contentDescription = "Préparation du programme" })
@@ -223,7 +226,7 @@ internal fun AmbitionCreation2027(
                 Text(if (details) "Replier les détails" else "Comprendre la proposition")
             }
             if (details) {
-                CoverageSeal2027(scene.path.seal, scene.path.sealExplanationFr)
+                CoverageSeal2027(scene.path.seal, scene.path.sealExplanationFr, scene.path.currentPreparationLabelFr)
                 scene.path.unknownsFr.forEach { Text(it) }
                 scene.path.limitsFr.forEach { Text(it) }
                 scene.state.restrictionsFr.forEach { Text(it) }

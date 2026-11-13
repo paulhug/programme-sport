@@ -11,7 +11,8 @@ internal class RoutePlannerPrivateDraft {
     var pendingAssistantRequest by mutableStateOf<AssistantRequest?>(null)
         private set
 
-    data class AssistantRequest(val request:RouteRequest,val originLabel:String) {
+    data class AssistantRequest(val request:RouteRequest,val originLabel:String,
+        internal val operation:RouteOperation?=null,internal val selected:RunningRoute?=null) {
         override fun toString()="AssistantRequest(REDACTED)"
     }
 
@@ -20,13 +21,44 @@ internal class RoutePlannerPrivateDraft {
         pendingAssistantRequest=AssistantRequest(request.copy(waypoints=request.waypoints.toList()),originLabel.take(240))
     }
 
-    fun consumeAssistantRequest(planned:RouteRequest?,selected:RunningRoute?,currentRouteIds:Set<String>):AssistantRequest? {
+    private fun rejectAssistantTransfer() {
+        current.assistantTransferIssue.value="Cette proposition n’est plus actuelle. Choisis à nouveau le départ avant de calculer ou de démarrer."
+    }
+
+    /** Real Assistant handoff: bind the offered form to the exact selected calculation in RAM. */
+    fun offerAssistantRequest(request:RouteRequest,originLabel:String,controller:RouteController) {
+        pendingAssistantRequest=null
+        val state=controller.state.value
+        val operation=state.operation
+        val selected=state.selected
+        if(operation==null || selected==null || controller.requestFor(operation)!=request ||
+            controller.plannedRequest()!=request || selected.id !in state.currentRouteIds) {rejectAssistantTransfer();return}
+        val captured=selected.copy(points=selected.points.toList(),segments=selected.segments.map {it.toList()},
+            waypoints=selected.waypoints.toList(),notes=selected.notes.toList(),terrain=selected.terrain.toList(),
+            elevationProfile=selected.elevationProfile.toList(),elevationSegments=selected.elevationSegments.map {it.toList()})
+        if(!controller.isCurrent(operation) || controller.state.value.selected!=captured) {rejectAssistantTransfer();return}
+        pendingAssistantRequest=AssistantRequest(request.copy(waypoints=request.waypoints.toList()),originLabel.take(240),operation,captured)
+    }
+
+    /** Opening Routes may retire the previous programme, but must keep this proven new selection. */
+    fun hasCurrentAssistantTransfer(controller:RouteController):Boolean {
+        val offered=pendingAssistantRequest ?: return false
+        val operation=offered.operation ?: return false
+        val selected=offered.selected ?: return false
+        val live=controller.state.value
+        return live.operation===operation && live.selected==selected && selected.id in live.currentRouteIds &&
+            controller.requestFor(operation)==offered.request && controller.plannedRequest()==offered.request &&
+            controller.isCurrent(operation) && controller.state.value.selected==selected
+    }
+
+    fun consumeAssistantRequest(planned:RouteRequest?,selected:RunningRoute?,currentRouteIds:Set<String>,operation:RouteOperation?=null):AssistantRequest? {
         val offered=pendingAssistantRequest ?: return null
         pendingAssistantRequest=null
         if(planned!=offered.request || selected==null || selected.id !in currentRouteIds ||
+            offered.operation?.let {it!==operation || selected!=offered.selected}==true ||
             RouteFreshness.publishable(selected,RouteFreshness.Request(offered.request.origin,offered.request.waypoints,
                 offered.request.shape,offered.request.travel))==null) {
-            current.assistantTransferIssue.value="Cette proposition n’est plus actuelle. Choisis à nouveau le départ avant de calculer ou de démarrer."
+            rejectAssistantTransfer()
             return null
         }
         current.applyAssistantRequest(offered)

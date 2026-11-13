@@ -111,7 +111,9 @@ private fun GoalProgramComposerContent(
         if (conflicts.isNotEmpty()) Text("Une source a changé. Retire-la du brouillon puis rattache sa version actuelle pour la relire.", color = MaterialTheme.colorScheme.error)
         WideButton("Créer le programme et ses objectifs", !locked && editor == null && !batch && existing == null && conflicts.isEmpty()) {
             try {
-                val program = draft.copy(defaultDeadline = GoalDates.parse(deadline), modified = System.currentTimeMillis())
+                val program = draft.copy(title = title.trim(), description = description.trim().ifBlank { null },
+                    defaultPriority = priority.toDoubleOrNull(), defaultDeadline = GoalDates.parse(deadline),
+                    goalOrder = continuity.rows.map { it.value.id }, modified = System.currentTimeMillis())
                 require(GoalPrograms.valid(program)) { "Vérifie le titre et les valeurs communes." }
                 require(goals.isNotEmpty()) { "Ajoute au moins un objectif." }
                 val ticket = continuity.begin(program, state.goals)

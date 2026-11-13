@@ -30,10 +30,10 @@ internal fun PlannedWorkoutMoveSheet(draft: PlannedWorkoutMoveDraft, now: Long, 
         Text("Créneau actuel : ${Instant.ofEpochMilli(draft.expected.at).atZone(java.time.ZoneId.of(draft.expected.zone))}")
         Text("Nouvel horaire dans le fuseau ${draft.zoneId}. La prescription et les unités restent identiques.")
         OutlinedTextField(draft.dateText, { onDraft(draft.copy(dateText = it, offsetSeconds = null)) },
-            Modifier.fillMaxWidth().testTag("planning-workout-date"), label = { Text("Date · AAAA-MM-JJ") }, singleLine = true,
+            Modifier.fillMaxWidth().testTag("planning-workout-date"), label = { Text("Date · AAAA-MM-JJ") }, singleLine = true, enabled = !busy,
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next), keyboardActions = KeyboardActions(onNext = { focusTime.requestFocus() }))
         OutlinedTextField(draft.timeText, { onDraft(draft.copy(timeText = it, offsetSeconds = null)) },
-            Modifier.fillMaxWidth().focusRequester(focusTime).testTag("planning-workout-time"), label = { Text("Heure · HH:mm") }, singleLine = true,
+            Modifier.fillMaxWidth().focusRequester(focusTime).testTag("planning-workout-time"), label = { Text("Heure · HH:mm") }, singleLine = true, enabled = !busy,
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done), keyboardActions = KeyboardActions(onDone = { clearInput() }))
         check.offsets.forEach { offset ->
             val selected = draft.offsetSeconds == offset.totalSeconds

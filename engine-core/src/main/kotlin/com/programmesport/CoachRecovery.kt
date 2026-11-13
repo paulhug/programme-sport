@@ -18,7 +18,7 @@ object CoachRecovery {
     fun review(pack: Pack, input: Input, goal: Goal, now: Long): GoalRecovery {
         val relevant = input.activities.asSequence()
             .filter { it.at <= now && ActivityFacts.isTrainingInput(it) && it.reviewState == ReviewState.VERIFIED && it.conflicts.isEmpty() }
-            .filter { activity -> relevance(pack, activity, goal) == Relevance.COUNTED }
+            .filter { activity -> relevance(pack, activity, goal, now) == Relevance.COUNTED }
             .distinctBy {it.id}
             .sortedWith(compareBy<Activity> {it.at}.thenBy {it.id})
             .toList()
@@ -28,7 +28,7 @@ object CoachRecovery {
         data class Episode(val boundary:Long,val gap:Int,val completed:Int)
         val historical=relevant.zipWithNext().mapNotNull {(before,after)->
             val days=((after.at-before.at)/DAY).toInt()
-            if(days>=7) Episode(after.at,days,relevant.count {it.at>=after.at && ActivityFacts.isCompleted(it)}) else null
+            if(days>=7) Episode(after.at,days,relevant.count {it.at>=after.at && ActivityFacts.isCompleted(it) && it.sets.none { row -> row.at > now }}) else null
         }.lastOrNull()
         val currentGap=((now-last.at)/DAY).toInt().coerceAtLeast(0)
         val episode=if(currentGap>=7) Episode(now,currentGap,0) else historical
@@ -84,10 +84,22 @@ object CoachRecovery {
             .filter { it.at <= now && ActivityFacts.isObserved(it) }
             .distinctBy { it.id }
             .sortedWith(compareBy<Activity> { it.at }.thenBy { it.id })
-            .map { Occurrence(it.id, it.at, it.sport, relevance(pack, it, goal)) }
+            .map { Occurrence(it.id, it.at, it.sport, relevance(pack, it, goal, now)) }
             .toList()
 
-    fun relevance(pack: Pack, activity: Activity, goal: Goal): Relevance {
+    /** Structural compatibility retained for callers without an observation instant. */
+    fun relevance(pack: Pack, activity: Activity, goal: Goal): Relevance = relevance(pack, activity, goal, Long.MAX_VALUE)
+
+    /** Current observations use the same instant as the surrounding review, never a device-local civil hour. */
+    fun relevance(pack: Pack, activity: Activity, goal: Goal, now: Long): Relevance {
+        if (activity.at > now) return Relevance.NOT_RELEVANT
+        if (activity.sets.any { it.at > now }) {
+            val visible = activity.sets.filter { it.at <= now }
+            // Do not turn future-only work into an endurance exposure from the enclosing duration.
+            if (visible.none { it.block in setOf(Block.MAIN, Block.CORE, Block.MOBILITY) && ResultValidation.valid(it) })
+                return Relevance.NOT_RELEVANT
+            return relevance(pack, activity.copy(sets = visible), goal, now)
+        }
         val durationEvidenceSport = activity.sport in setOf("run", "bike", "walk", "swim", "ruck", "hike")
         val rejected = durationEvidenceSport && activity.sets.none { it.block == Block.MAIN && it.exercise == "run" } &&
             ActiveDuration.verdict(activity).admissibility == ActiveDuration.Admissibility.REJECTED
@@ -114,7 +126,14 @@ object CoachRecovery {
         // (Le rejet de durée est appliqué dans [relevance] : l'activité reste une
         // occurrence pratiquée, elle n'est simplement pas une exposition comptée.)
         goal.exerciseTarget?.let { target ->
-            return activity.sets.any { it.exercise == target.exercise } || activity.targets.any { it.exercise == target.exercise }
+            // A target is an intention, even in a completed session: the person may have
+            // skipped this exercise, or removed its results in a later correction. Use the
+            // same admitted work rows as ExerciseProgress; warmups do not establish a return.
+            return activity.sets.any { row ->
+                row.exercise == target.exercise &&
+                    row.block in setOf(Block.MAIN, Block.CORE, Block.MOBILITY) &&
+                    ResultValidation.valid(row)
+            }
         }
         if (RunningGoals.protocol(pack, goal) != null) {
             // Une séance enchaînée (sport multi) contient une phase course réelle : ses séries

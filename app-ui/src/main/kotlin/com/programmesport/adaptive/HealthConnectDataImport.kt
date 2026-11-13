@@ -27,6 +27,15 @@ import kotlinx.serialization.json.*
  * atomically with confirmation. A revoked permission rejects that family's response; other
  * families continue. Local storage, ownership and cancellation failures still stop the import. */
 class HealthConnectDataImport(private val data: HealthDataStore,private val transport: HealthConnectArchiveTransport) {
+    private var archiveOwner:HealthArchiveTicketOwnership?=null
+    internal fun owned(owner:HealthArchiveTicketOwnership)=HealthConnectDataImport(data,
+        healthAutoArchiveTransport(transport) {owner.requireCurrent();true}).also {it.archiveOwner=owner}
+    private fun <T> write(action:()->T):T {val owner=archiveOwner;return if(owner==null)action() else owner.transaction(action)}
+    private fun pauseOwned(id:String,code:String?=null) {
+        val owner=archiveOwner
+        if(owner==null)data.pause(id,code)
+        else owner.pauseRun(id,code)
+    }
     private class FamilyFailure(val fault: HealthImportFault) : Exception()
     private suspend fun <T> source(type: String, stage: HealthImportStage, block: suspend () -> T): T {
         try { return block() }
@@ -58,12 +67,14 @@ class HealthConnectDataImport(private val data: HealthDataStore,private val tran
         check(transport.allowed(type)) { "HEALTH_PERMISSION_REQUIRED" }
     }
     private suspend fun failFamily(id: String, type: String, fault: HealthImportFault, failedTask: String? = null): HealthImportRun = withContext(Dispatchers.IO) {
+        write {
         var run = requireNotNull(data.run(id))
         run.tasks.filter { it.spec["type"]?.jsonPrimitive?.content == type && !it.settled }.forEach { task ->
             run = data.failTask(id, HealthTaskDiagnostic(task.id, (task.cursor?.page ?: 0) + 1, fault.stage,
                 requestStarted = task.id == failedTask && fault.stage != HealthImportStage.PERMISSION, fault = fault))
         }
         run
+        }
     }
     companion object {
         internal fun validate(run: HealthImportRun) {
@@ -154,7 +165,7 @@ class HealthConnectDataImport(private val data: HealthDataStore,private val tran
     private suspend fun collectOwned(id: String,retryTypes:Set<String>?,onFamilyComplete:suspend (HealthImportRun,String)->Unit,progress: (HealthImportRun)->Unit): HealthImportRun {
         withContext(Dispatchers.IO) { validate(requireNotNull(data.run(id))) }
         try {
-            progress(withContext(Dispatchers.IO) { data.resume(id, retryFailed = true,retryTypes=retryTypes);requireNotNull(data.run(id)) })
+            progress(withContext(Dispatchers.IO) { write {data.resume(id, retryFailed = true,retryTypes=retryTypes);requireNotNull(data.run(id))} })
             while(true) {
                 currentCoroutineContext().ensureActive()
                 val run=withContext(Dispatchers.IO) { requireNotNull(data.run(id)) }
@@ -167,7 +178,7 @@ class HealthConnectDataImport(private val data: HealthDataStore,private val tran
                     .first {family->family.any {!it.settled}}.first {!it.settled}
                 val type=task.spec.getValue("type").jsonPrimitive.content
                 var snapshotRecords:Int?=null
-                progress(withContext(Dispatchers.IO) { data.startTask(id,task.id) })
+                progress(withContext(Dispatchers.IO) { write {data.startTask(id,task.id)} })
                 try {
                     allowed(type)
                     if (run.request["recentSnapshotOnly"]?.jsonPrimitive?.booleanOrNull != true && run.tasks.none {
@@ -176,7 +187,7 @@ class HealthConnectDataImport(private val data: HealthDataStore,private val tran
                         val expectedBefore = withContext(Dispatchers.IO) { data.healthConnectCheckpoint(type) }
                         val reserved = source(type, HealthImportStage.REQUEST) { transport.reserve(type).also { require(it.isNotBlank()) } }
                         currentCoroutineContext().ensureActive()
-                        withContext(Dispatchers.IO) { data.reserveHealthConnectRetry(id, type, expectedBefore, reserved) }
+                        withContext(Dispatchers.IO) { write {data.reserveHealthConnectRetry(id, type, expectedBefore, reserved)} }
                     }
                     val batches=if(task.spec.getValue("mode").jsonPrimitive.content=="snapshot") {
                         val a=Instant.parse(task.spec.getValue("from").jsonPrimitive.content);val b=Instant.parse(task.spec.getValue("until").jsonPrimitive.content)
@@ -229,7 +240,7 @@ class HealthConnectDataImport(private val data: HealthDataStore,private val tran
                     else choice.changesFrom?.let {LocalDate.parse(it).atStartOfDay(ZoneId.of(choice.zone)).toInstant()} ?: choice.bounds().first
                     source(type,HealthImportStage.PERMISSION) {transport.requirePublicationAccess(setOf(type),publicationFrom)}
                     currentCoroutineContext().ensureActive()
-                    val next=withContext(Dispatchers.IO) { data.appendGroup(id,task.id,batches) }
+                    val next=withContext(Dispatchers.IO) { write {data.appendGroup(id,task.id,batches)} }
                     if(next.tasks.filter {it.spec["type"]?.jsonPrimitive?.content==type}.all {it.cursor?.complete==true && !it.failed})
                         onFamilyComplete(next,type)
                     progress(withContext(Dispatchers.IO) {requireNotNull(data.run(id))});yield()
@@ -248,7 +259,7 @@ class HealthConnectDataImport(private val data: HealthDataStore,private val tran
                 }
             }
         } catch(c: CancellationException) {
-            withContext(NonCancellable+Dispatchers.IO) { data.pause(id) };throw c
+            withContext(NonCancellable+Dispatchers.IO) { pauseOwned(id) };throw c
         } catch(t: Throwable) {
             if(t is ThreadDeath || com.programmesport.ScreenFailures.fatal(t))throw t
             val code=if(t is HealthImportFailure)t.fault.code.name else when(t.message) {
@@ -258,7 +269,7 @@ class HealthConnectDataImport(private val data: HealthDataStore,private val tran
                 "HEALTH_CURSOR_CYCLE"->"CURSOR_CYCLE"
                 else->"HEALTH_CONNECT_SOURCE_ERROR"
             }
-            withContext(Dispatchers.IO) { data.pause(id,code) };throw t
+            withContext(Dispatchers.IO) { pauseOwned(id,code) };throw t
         }
     }
     /** Caller ownership and source grants remain necessary for every automatic family commit. */
@@ -276,23 +287,35 @@ class HealthConnectDataImport(private val data: HealthDataStore,private val tran
         return withContext(Dispatchers.IO) {data.confirmHealthConnectFamily(id,type,expectedTicket) {owner.ensureActive()}}
     }
     suspend fun confirm(id: String): HealthImportReport {
+        return confirmOwned(id,null,{}, {})
+    }
+    internal suspend fun confirmOwned(id:String,expectedSourceEpoch:Long?,checkActive:()->Unit,onCommitted:(Long)->Unit):HealthImportReport {
+        checkActive()
         val run=withContext(Dispatchers.IO) { requireNotNull(data.run(id)) }
+        checkActive()
         validate(run)
         // An already published receipt is local history, not a new provider read.
-        if(run.status==HealthImportStatus.CONFIRMED)return requireNotNull(run.report)
+        if(run.status==HealthImportStatus.CONFIRMED) {
+            if(expectedSourceEpoch!=null && data.archivePresentationEpoch()!=expectedSourceEpoch)throw HealthArchiveRetired()
+            return requireNotNull(run.report)
+        }
+        suspend fun publish()=withContext(Dispatchers.IO) {
+            if(expectedSourceEpoch==null)data.confirm(id,true)
+            else data.confirm(id,true,expectedSourceEpoch,checkActive,onCommitted)
+        }
         val committed=(run.request["hcCommittedFamilies"] as? JsonObject)?.keys.orEmpty()
         val eligible = run.tasks.groupBy { it.spec.getValue("type").jsonPrimitive.content }
             .filterValues { tasks -> tasks.all { it.cursor?.complete == true && !it.failed } }.keys-committed
         check(eligible.isNotEmpty() || committed.isNotEmpty()) { "HEALTH_IMPORT_NO_COMPLETE_FAMILY" }
         if(eligible.isEmpty()) {
             currentCoroutineContext().ensureActive()
-            return withContext(Dispatchers.IO) {data.confirm(id,true)}
+            return publish()
         }
         val choice = HealthConnectImportChoice.decode(run.request)
         val from = choice.bounds().first
         val changesFrom = choice.changesFrom?.let { LocalDate.parse(it).atStartOfDay(ZoneId.of(choice.zone)).toInstant() }
         transport.requirePublicationAccess(eligible,if (changesFrom != null && changesFrom < from) changesFrom else from)
         currentCoroutineContext().ensureActive()
-        return withContext(Dispatchers.IO) { data.confirm(id,true) }
+        return publish()
     }
 }

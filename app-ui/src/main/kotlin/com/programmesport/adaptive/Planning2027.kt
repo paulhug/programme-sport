@@ -175,7 +175,7 @@ private fun PlanningWorkoutCard(row: PlanningWorkoutRow, onOpen: () -> Unit, onM
     onDrag: ((Offset?, Boolean) -> Unit)?) {
     var bounds by remember { mutableStateOf(Rect.Zero) }
     val currentDrag by rememberUpdatedState(onDrag)
-    val gesture = if (onDrag == null) Modifier else Modifier.pointerInput(row.expected) {
+    val gesture = if (onDrag == null) Modifier else Modifier.pointerInput(row.expected, row.date, row.timeFr, row.sourceZoneFr) {
         var point = Offset.Zero
         detectDragGesturesAfterLongPress(
             onDragStart = { point = bounds.topLeft + it; currentDrag?.invoke(point, false) },
@@ -420,7 +420,7 @@ internal fun PlanningTodayLine2027(textFr: String, onOpen: () -> Unit, modifier:
  */
 @Composable
 internal fun CourseSheet2027(sheet: CourseSheet, onAction: (CourseAction) -> Unit, modifier: Modifier = Modifier) {
-    var confirmEnd by remember(sheet.engagementId) { mutableStateOf(false) }
+    var confirmation by rememberSaveable(sheet.engagementId, sheet.subtitleFr) { mutableStateOf<CourseAction?>(null) }
     Column(modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 24.dp).testTag("planning-course-sheet"),
         verticalArrangement = Arrangement.spacedBy(18.dp)) {
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -428,17 +428,21 @@ internal fun CourseSheet2027(sheet: CourseSheet, onAction: (CourseAction) -> Uni
             Text(sheet.subtitleFr, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             sheet.stateFr?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.tertiary) }
         }
-        if (confirmEnd) Column(Modifier.testTag("planning-end-confirmation"), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(sheet.endConfirmTitleFr, style = MaterialTheme.typography.titleMedium)
-            Text(sheet.endConfirmFr, style = MaterialTheme.typography.bodyMedium)
-            Button({ onAction(CourseAction.END) }, Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag("planning-end-confirm"),
-                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error, contentColor = MaterialTheme.colorScheme.onError)) {
-                Text("Arrêter ce cours")
+        val confirming = confirmation
+        if (confirming != null) {
+            val ending = confirming == CourseAction.END
+            Column(Modifier.testTag(if (ending) "planning-end-confirmation" else "planning-cancel-confirmation"), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(if (ending) sheet.endConfirmTitleFr else "Annuler ce cours ce jour-là ?", style = MaterialTheme.typography.titleMedium)
+                Text(if (ending) sheet.endConfirmFr else "Seule cette occurrence prévue sera annulée. Les autres cours et les activités déjà réalisées restent dans le journal.", style = MaterialTheme.typography.bodyMedium)
+                Button({ onAction(confirming) }, Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag(if (ending) "planning-end-confirm" else "planning-cancel-confirm"),
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error, contentColor = MaterialTheme.colorScheme.onError)) {
+                    Text(if (ending) "Arrêter ce cours" else "Confirmer l’annulation")
+                }
+                OutlinedButton({ confirmation = null }, Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag(if (ending) "planning-end-keep" else "planning-cancel-keep")) { Text("Garder ce cours") }
             }
-            OutlinedButton({ confirmEnd = false }, Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("planning-end-keep")) { Text("Garder ce cours") }
         } else {
-            SheetGroup(sheet.dayGroupFr, sheet.dayActions, onAction)
-            SheetGroup(sheet.allGroupFr, sheet.allActions) { a -> if (a == CourseAction.END) confirmEnd = true else onAction(a) }
+            SheetGroup(sheet.dayGroupFr, sheet.dayActions) { action -> if (action == CourseAction.CANCEL_DAY) confirmation = action else onAction(action) }
+            SheetGroup(sheet.allGroupFr, sheet.allActions) { action -> if (action == CourseAction.END) confirmation = action else onAction(action) }
         }
     }
 }
@@ -566,12 +570,14 @@ internal fun MoveForm2027(
     onSubmit: () -> Unit,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
+    zoneId: String? = null,
 ) {
     Column(modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 24.dp).testTag("planning-move"), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             FitText(titleFr, MaterialTheme.typography.headlineSmall, Modifier.semantics { heading() }, fontWeight = FontWeight.SemiBold)
             Text(subtitleFr, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
+        zoneId?.let { Text("Date et heure du lieu : $it", Modifier.testTag("planning-move-zone"), style = MaterialTheme.typography.bodySmall) }
         PlanningField("Nouvelle date", draft.dateText, { onDraft(draft.copy(dateText = it)) }, check?.get(DraftField.DATE), "planning-move-date", placeholder = "22/10")
         PlanningField("Nouvelle heure", draft.timeText, { onDraft(draft.copy(timeText = it)) }, check?.get(DraftField.TIME), "planning-move-time", placeholder = "18:30")
         Text("Les autres cours ne changent pas.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

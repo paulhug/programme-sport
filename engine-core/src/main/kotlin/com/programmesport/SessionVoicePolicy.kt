@@ -34,7 +34,12 @@ class SessionVoicePolicy {
                 ActionKind.EDIT_RESULT, ActionKind.UNDO_LAST, ActionKind.RESET_STEP,
                 ActionKind.RESET_SESSION, ActionKind.EDIT_PLAN, ActionKind.UNDO_PLAN_EDIT,
             )
-            if (correction) { announcedTimer = timer; return Update(true) }
+            if (correction) {
+                // Retire past/unknown deadlines, while preserving the legitimate future end of an unchanged timer.
+                val future = timer?.let { SessionTime.remaining(it, now).millis?.let { remaining -> remaining > 0 } } == true
+                announcedTimer = if (future) null else timer
+                return Update(true)
+            }
             if (old.current != s.current || old.stage != s.stage)
                 return Update(true, words(s, now, name, false))
             return Update(true)
@@ -75,6 +80,16 @@ class SessionVoicePolicy {
             ?.takeIf { it != name(step.exercise) }?.removePrefix("${name(step.exercise)} · ")?.let { "$it. " }.orEmpty()
         val dose = if (detailed) SpokenPrescription.detailed(step) else SpokenPrescription.short(step)
         val unit = if (step.exercise == CombatTraining.EXERCISE) "Round" else "Série"
-        return "$intro ${name(step.exercise)}. ${context}$unit $ordinal sur ${step.sets}. $dose".take(1400)
+        val timerWords = if (s.stage != Stage.TRANSITION) s.workTimer?.let { work ->
+            val remaining = SessionTime.remaining(work, now).millis
+            val paused = if (work.frozen != null) "Chronomètre du travail en pause. " else ""
+            paused + when {
+                remaining == null -> "Temps restant du chronomètre inconnu. Confirme uniquement ce qui a réellement été effectué."
+                remaining == 0L -> "Durée prévue écoulée. Confirme uniquement l’effort réellement effectué."
+                else -> "Temps restant du chronomètre : ${SpokenPrescription.duration((1 + (remaining - 1) / 1000).coerceAtMost(Int.MAX_VALUE.toLong()).toInt())}."
+            }
+        }.orEmpty() else ""
+        return listOf("$intro ${name(step.exercise)}. ${context}$unit $ordinal sur ${step.sets}.",
+            timerWords, "Travail prévu : $dose").filter { it.isNotBlank() }.joinToString(" ").take(1400)
     }
 }

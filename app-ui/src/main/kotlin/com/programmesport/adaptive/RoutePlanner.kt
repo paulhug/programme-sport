@@ -364,7 +364,7 @@ internal fun RoutePlannerScreen(
     LaunchedEffect(assistantRequest,controller,privateDraft) {
         if(assistantRequest==null || vm.routePlannerPrivateDraft.current !== privateDraft)return@LaunchedEffect
         val live=controller.state.value
-        val offered=vm.routePlannerPrivateDraft.consumeAssistantRequest(controller.plannedRequest(),live.selected,live.currentRouteIds)
+        val offered=vm.routePlannerPrivateDraft.consumeAssistantRequest(controller.plannedRequest(),live.selected,live.currentRouteIds,live.operation)
             ?: run {plannerOpen=true;outdoorSheet=OutdoorSheet.FULL;return@LaunchedEffect}
         val request=offered.request
         shape=request.shape.name;mode=request.mode.name;travel=request.travel.name
@@ -567,22 +567,20 @@ internal fun RoutePlannerScreen(
         if (r == null || p == null) null else com.programmesport.experience.outdoor.OutdoorRelief.scene(p) to
             com.programmesport.experience.outdoor.OutdoorConfidence.scene(r, p.totalM)
     }
-    var consultedTraceIdLocal by remember { mutableStateOf(consultedTraceId) }
+    // Opaque navigation IDs only, never trace coordinates or a pending GPS/recording command.
+    var consultedTraceIdLocal by rememberSaveable { mutableStateOf(consultedTraceId) }
+    var lastConsultedArgument by rememberSaveable { mutableStateOf(consultedTraceId) }
     LaunchedEffect(consultedTraceId) {
-        consultedTraceIdLocal = consultedTraceId
+        if(consultedTraceId!=lastConsultedArgument) {
+            consultedTraceIdLocal=consultedTraceId;lastConsultedArgument=consultedTraceId
+        }
         if (consultedTraceId != null) { markPrivateViewport(); showingOuting=false;plannerOpen=false }
     }
-    var measuredReading by remember { mutableStateOf<MeasuredTrace.Reading?>(null) }
     val liveTraceId = recordingState.metadata?.id?.takeIf {
         recordingState.phase in setOf(OutdoorRecordingPhase.RECORDING, OutdoorRecordingPhase.PAUSED, OutdoorRecordingPhase.INTERRUPTED)
     }
     val shownTraceId = consultedTraceIdLocal ?: liveTraceId
-    LaunchedEffect(shownTraceId, recordingState.samples) {
-        val id = shownTraceId
-        measuredReading = if (id == null) null else withContext(Dispatchers.Default) {
-            runCatching { recordingRuntime.measuredReading(id) }.getOrElse { MeasuredTrace.unreadable(id) }
-        }
-    }
+    val measuredReading=rememberOutdoorMeasuredTrace(recordingRuntime,shownTraceId,recordingState)
     val openMeasured: (String) -> Unit = { id ->
         markPrivateViewport()
         consultedTraceIdLocal = id

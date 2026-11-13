@@ -34,9 +34,9 @@ internal class JournalFormContinuity<T : Any>(initial: T?, expected: T?) {
         if (pending == null && accepted == null && !matches(latest) && !(acknowledged && acknowledgedSource == latest)) conflict = true
     }
     fun keep(latest: T?) { acknowledged = true; acknowledgedSource = latest; conflict = false }
-    fun reload(latest: T) {
+    fun reload(latest: T, display: T = latest) {
         if (pending != null || accepted != null) return
-        source = latest; displayed = latest; failure = null; conflict = false; acknowledged = false
+        source = latest; displayed = display; failure = null; conflict = false; acknowledged = false
         fields.clear()
     }
     fun begin(value: T, id: (T) -> String): Ticket<T>? {
@@ -57,6 +57,7 @@ internal class JournalFormContinuity<T : Any>(initial: T?, expected: T?) {
 internal fun <T : Any> JournalFormHost(kind: String, label: String, initial: T?, expected: T?, latest: T?,
     identity: (T) -> String, dismiss: () -> Unit, save: (T) -> Unit,
     receiptSave: JournalFormSave<T>? = null,
+    reloadDisplay: (T) -> T = { it },
     content: @Composable (T?, () -> Unit, (T) -> Unit) -> Unit,
 ) {
     val lifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
@@ -71,6 +72,7 @@ internal fun <T : Any> JournalFormHost(kind: String, label: String, initial: T?,
             VolatileUiStateHost(privateState) {
                 val session = rememberSaveable { JournalFormContinuity(initial, expected) }
                 val current by rememberUpdatedState(latest)
+                val displayLatest by rememberUpdatedState(reloadDisplay)
                 val gestures = rememberConsentSettingsGestures(privateState to revision) {
                     if (owns()) privateState to revision else null
                 }
@@ -113,7 +115,7 @@ internal fun <T : Any> JournalFormHost(kind: String, label: String, initial: T?,
                     title = { Text("$label a changé") },
                     text = { Text(if (current == null) "$label n’est plus disponible. Le brouillon ne peut pas le recréer ; tes saisies restent conservées."
                         else "Les données ont été actualisées depuis l’ouverture. Tes saisies restent conservées et ne remplaceront pas cette version sans la relire.") },
-                    confirmButton = { TextButton(gestures.bind { current?.let(session::reload) ?: leave() }) { Text(if (current == null) "Fermer le formulaire" else "Recharger la version actuelle") } },
+                    confirmButton = { TextButton(gestures.bind { current?.let { session.reload(it, displayLatest(it)) } ?: leave() }) { Text(if (current == null) "Fermer le formulaire" else "Recharger la version actuelle") } },
                     dismissButton = { TextButton(gestures.bind { session.keep(current) }) { Text("Garder mon brouillon") } },
                 )
                 if (session.pending != null || accepted != null) FormDialog("Traitement de la demande", {}, dismissEnabled = false) {

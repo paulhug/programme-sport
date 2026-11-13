@@ -27,8 +27,14 @@ object WeekActions {
         val zone = java.time.ZoneId.of(chapter.zoneId)
         val start = maxOf(world.now, chapter.proposal.periodFrom)
         val end = chapter.proposal.periodUntil
-        val planner = SportPlanner.plan(world.pack, world.input, world.engagements, start, 7,
-            weeklyAvailability=WeeklyBudgets.availability(world.input.settings),plannedActivities=world.activities)
+        // The reviewed week is a future interval, not a future observation clock. Keep
+        // today's rest and the admission of realized facts anchored to the actual snapshot.
+        val today = java.time.Instant.ofEpochMilli(world.now).atZone(zone).toLocalDate()
+        val endDay = java.time.Instant.ofEpochMilli(end).atZone(zone).toLocalDate()
+        val horizonDays = java.time.temporal.ChronoUnit.DAYS.between(today, endDay).toInt()
+        val planner = SportPlanner.plan(world.pack, world.input, world.engagements, world.now, horizonDays,
+            weeklyAvailability=WeeklyBudgets.availability(world.input.settings),plannedActivities=world.activities,
+            proposalFromAt=start)
         val reasons = mutableListOf<String>()
         val activities = planner.proposals.mapNotNull { dated ->
             if (dated.slot.startAt !in start until end) return@mapNotNull null

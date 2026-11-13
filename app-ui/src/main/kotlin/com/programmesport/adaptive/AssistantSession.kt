@@ -112,10 +112,11 @@ internal suspend fun interpretAssistant(
     val contributionsRequested = manualHandoff == null && AssistantSessionContributions.requested(text, selectedContext)
     // Health follows the current device civil zone; sporting plans keep their declared zone.
     val healthZone = ZoneId.systemDefault()
+    var contextRefusal = if (manualHandoff != null) null else AssistantScreenContextSource.refusal(repo, state, selectedContext, commitLease)
     val selectedMetric=selectedContext?.healthMetric
     // An explicit selector carries identity only. Consent precedes opening the archive, and the
     // current archive/corrections are read at Send. Safety questions retain the triage pipeline.
-    val healthAnswer=if(manualHandoff != null || contributionsRequested || AssistantHealthRequests.safetyQuestion(text))null else if(selectedMetric!=null) {
+    val healthAnswer=if(manualHandoff != null || contextRefusal != null || contributionsRequested || AssistantHealthRequests.safetyQuestion(text))null else if(selectedMetric!=null) {
         val from=java.time.Instant.ofEpochMilli(selectedMetric.from)
         val until=java.time.Instant.ofEpochMilli(selectedMetric.until)
         when {
@@ -133,15 +134,24 @@ internal suspend fun interpretAssistant(
     var world = assistantWorld(state, pack, now, zone).let { w ->
         if (forbidHealth) w.copy(settings = w.settings.copy(assistantHealthAccess = false)) else w
     }
+    if (manualHandoff == null && contextRefusal == null) contextRefusal = AssistantSelectedContext.missing(selectedContext, world)
     var permittedWorld = AssistantModelPrivacy.world(world)
-    val correction = if (manualHandoff == null && healthAnswer == null) AssistantProposalCorrections.resolve(text,
+    val correction = if (manualHandoff == null && contextRefusal == null && healthAnswer == null) AssistantProposalCorrections.resolve(text,
         permittedWorld, selectedContext, previous, state.entries) else null
-    var executable = manualHandoff?.let { resolved ->
+    var executable = contextRefusal?.let { AssistantIntentResolution(null, it) } ?: manualHandoff?.let { resolved ->
         if (!AssistantManualHandoffs.sensitive(text)) resolved else resolved.copy(
             explanation = resolved.explanation + " Saisis les informations sensibles uniquement dans le formulaire propriétaire ; elles ne sont pas reprises dans ce fil ni envoyées à un modèle.",
             facts = resolved.facts + "Texte sensible remplacé par la demande de navigation canonique, sans secret, chemin ou valeur personnelle.")
     } ?: correction?.resolution ?: if (healthAnswer == null) AssistantIntentOrchestrator.resolve(text,
         permittedWorld, selectedContext) else null
+    if (executable == null && healthAnswer == null && selectedContext?.kind == "program" &&
+        (!AssistantStructuredActions.localCandidate(text, selectedContext) ||
+            !world.settings.assistantHealthAccess && world.programs.singleOrNull { it.id == selectedContext.id }?.let {
+                AssistantProgramChanges.privateProgram(it, world.goals)
+            } == true)) {
+        val evidence = AssistantSelectedContext.resolve(selectedContext, world)
+        executable = AssistantIntentResolution(null, evidence.facts.joinToString("\n"), evidence.facts, followUps = evidence.actions)
+    }
     var structured: JsonObject? = null
     var translation: ChatReply? = null
     if (executable == null && !contributionsRequested && healthAnswer == null && backend != null && !cloudEnabled &&
@@ -188,7 +198,7 @@ internal suspend fun interpretAssistant(
         catch (_: IllegalArgumentException) { executable = AssistantIntentResolution(null,
             "Le parcours choisi n’est plus disponible dans cet état. Rouvre son contexte courant ; aucun ancien trajet ni position n’est transmis.") }
     }
-    val outcome = if (executable != null) {
+    var outcome = if (executable != null) {
         val resolved = requireNotNull(executable)
         val structuredArgs = structured
         val plan = resolved.plan(requestText).let { plan ->
@@ -220,6 +230,11 @@ internal suspend fun interpretAssistant(
             listOf(AssistantIntentTool(text, permittedWorld, selectedContext),
                 AssistantSessionContributionsTool(repo, pack, text, selectedContext, commitLease, forbidHealth)),
     )
+    if (manualHandoff == null && contextRefusal == null) {
+        AssistantScreenContextSource.refusal(repo, state, selectedContext, commitLease)?.let { reason ->
+            outcome = AssistantScreenContextSource.outcome(requestText, reason)
+        }
+    }
     val model = if (outcome.report.engine == AssistantEngine.LOCAL_MODEL) outcome.report.modelId else "moteur"
     // The stable preface contains no measurements. An unrelated conversation must not be
     // marked private merely because the journal contains Health records. Conversely, carry

@@ -44,13 +44,16 @@ internal object ProgramProgressBinding {
                 !(reading.goal.kind == com.programmesport.programme.ProgramSheet.Kind.LIFT && latest != null && latest.loadKind == null)
             val seriesIdentity = identity(ambitionId.orEmpty(), reading.goal.kind.name, reading.goal.exercise.orEmpty(),
                 reading.goal.labelFr, convention, reading.goal.unit, reading.lowerIsBetter.toString(),
-                reading.goal.start.toString(), reading.goal.peak.toString(), reading.goal.targets.joinToString(","))
+                reading.goal.start.toString(), reading.goal.peak.toString(), reading.goal.targets.joinToString(","),
+                reading.goal.windowSeconds.toString())
             val series = com.programmesport.AssistantGateway.digest(seriesIdentity.toByteArray(Charsets.UTF_8))
             fun value(v: Double) = if (reading.goal.kind == com.programmesport.programme.ProgramSheet.Kind.PACE)
                 com.programmesport.pace(Math.round(v).toInt()) else "${com.programmesport.number(v)} $pointUnit".trim()
             AmbitionProgressReading(
                 key = series,
-                titleFr = reading.goal.labelFr + if (groups.size > 1) " · $pointUnit" else "",
+                titleFr = reading.goal.labelFr + reading.goal.windowSeconds?.let {
+                    " en ${com.programmesport.HumanDuration.seconds(it.toLong(),com.programmesport.HumanDuration.Precision.SECONDS)}"
+                }.orEmpty() + if (groups.size > 1) " · $pointUnit" else "",
                 points = points.map { p -> AmbitionProgressPoint(
                     id = identity(p.sourceKind.orEmpty(), p.sourceParentId.orEmpty(), p.sourceId), at = p.at, value = p.value,
                     readingFr = "${day(p)} · ${value(p.value)}" +
@@ -63,6 +66,7 @@ internal object ProgramProgressBinding {
                 rangeFr = if (points.isEmpty()) "Aucun repère enregistré pour cette ambition."
                     else "${day(points.first())} → ${day(points.last())} · ${points.size} repères. Échelle : " +
                         "${value(points.minOf { it.value })} à ${value(points.maxOf { it.value })}.",
+                lowerIsBetter = reading.lowerIsBetter,
                 health = reading.goal.kind == com.programmesport.programme.ProgramSheet.Kind.BODY_WEIGHT,
                 reviewRecommended = current && reading.reviewRecommended, reviewReasonFr = reading.reviewReasonFr.takeIf { current },
             )

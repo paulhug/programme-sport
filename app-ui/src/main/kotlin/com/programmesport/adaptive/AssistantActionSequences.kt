@@ -6,13 +6,14 @@ import kotlinx.serialization.encodeToString
 /** Explicit command boundaries only; a conjunction within an ambition is never a batch. */
 internal object AssistantActionSequences {
     data class Step(val text: String, val label: String, val binding: String,
-        val capability: String, val entity: String?)
-    private val boundary = Regex("\\s*(?:;|\\bet puis\\b|\\bpuis\\b|\\bensuite\\b|(?:\\bet|[+&])\\s+(?=(?:deplace|déplace|reporte|modifie|change|ajuste|mets|prepare|prépare|remplace|raccourcis|prevois|prévois|prends|veux|ouvre|affiche|envoie|supprime|annule|cree|crée|demarre|démarre|active|desactive|désactive|termine|arrete|arrête|exporte|sauvegarde|reserve|réserve)\\b))\\s*", RegexOption.IGNORE_CASE)
+        val capability: String, val entity: String?, val effect: String? = null)
+    private val boundary = Regex("\\s*(?:;|\\bet puis\\b|\\bpuis\\b|\\bensuite\\b|(?:\\bet|[+&])\\s+(?=(?:deplace|déplace|reporte|reprends|reprendre|reactive|réactive|renomme|renommer|retire|modifie|change|ajuste|mets|prepare|prépare|remplace|raccourcis|prevois|prévois|prends|veux|ouvre|affiche|envoie|supprime|annule|cree|crée|demarre|démarre|active|desactive|désactive|termine|arrete|arrête|exporte|sauvegarde|reserve|réserve)\\b))\\s*", RegexOption.IGNORE_CASE)
 
     fun operation(intent: AssistantExecutableIntent): Pair<String, String?>? = when (intent) {
         is AssistantExecutableIntent.RestToday -> "choose_rest_today" to null
         is AssistantExecutableIntent.ActivityMove -> "move_planned_activity" to intent.expected.id
         is AssistantExecutableIntent.GoalTarget -> "adjust_goal_target" to intent.expected.id
+        is AssistantExecutableIntent.ProgramChange -> intent.capability to intent.expected.id
         is AssistantExecutableIntent.CompositeTarget -> "adjust_composite_target" to intent.expected.id
         is AssistantExecutableIntent.Capability -> when (val request = intent.request) {
             is CapabilityRequest.PauseGoal -> "pause_goal" to request.id
@@ -23,9 +24,40 @@ internal object AssistantActionSequences {
         else -> null
     }
 
+    /** Absolute requested effect, distinct from the full source binding. No source value is adopted here. */
+    fun effect(intent: AssistantExecutableIntent): String? {
+        val value = when (intent) {
+            is AssistantExecutableIntent.ProgramChange -> {
+                val field = AssistantProgramChanges.fields(intent.expected, intent.after).singleOrNull() ?: return null
+                val value = when (field) {
+                    AssistantProgramChanges.Field.TITLE -> intent.after.title
+                    AssistantProgramChanges.Field.DESCRIPTION -> intent.after.description
+                    AssistantProgramChanges.Field.PRIORITY -> intent.after.defaultPriority
+                    AssistantProgramChanges.Field.DEADLINE -> intent.after.defaultDeadline
+                    AssistantProgramChanges.Field.STATUS -> intent.after.status
+                }
+                listOf("program", intent.expected.id, field, value)
+            }
+            is AssistantExecutableIntent.GoalTarget -> listOf("target", intent.expected.id, intent.expected.metric,
+                intent.expected.unit, intent.target)
+            is AssistantExecutableIntent.CompositeTarget -> listOf("composite", intent.expected.id, intent.selection, intent.target)
+            is AssistantExecutableIntent.ActivityMove -> listOf("move", intent.expected.id, intent.at, intent.zone)
+            is AssistantExecutableIntent.RestToday -> listOf("rest", intent.civilDay, intent.zone)
+            is AssistantExecutableIntent.Capability -> operation(intent)?.let { listOf("capability", intent.request) }
+            else -> null
+        } ?: return null
+        return AssistantGateway.digest(value.toString().toByteArray())
+    }
+
     fun resolve(text: String, world: AssistantWorld, selected: AssistantContextSelection?): AssistantIntentResolution? {
-        if (AssistantAmbitionCreation.read(text, world, selected) != null) return null
-        val clauses = text.split(boundary).map { it.trim() }.filter { it.isNotEmpty() }
+        if (AssistantIntentOrchestrator.creation(text, world, selected) != null) return null
+        val quoted = Regex("«[^»]*»|\"[^\"]*\"").findAll(text).map { it.range }.toList()
+        val separators = boundary.findAll(text).filter { split -> quoted.none { split.range.first in it } }.toList()
+        var start = 0
+        val clauses = buildList {
+            separators.forEach { split -> add(text.substring(start, split.range.first).trim()); start = split.range.last + 1 }
+            add(text.substring(start).trim())
+        }.filter { it.isNotEmpty() }
         if (clauses.size < 2) return null
         val resolutions = clauses.map { AssistantIntentOrchestrator.resolve(it, world, selected, includeSequence = false) }
         // Semicolons in quoted descriptions/programmes do not by themselves request multiple actions.
@@ -38,7 +70,7 @@ internal object AssistantActionSequences {
                 "Je ne peux pas enchaîner toutes ces actions avec leurs reçus vérifiés. « $clause » demande un geste séparé ou une précision. " +
                     (resolution?.explanation ?: "Précise cette action.") + " Aucune des actions de cette demande n’est appliquée.")
             val accepted = requireNotNull(resolution)
-            Step(clause, requireNotNull(accepted.label), requireNotNull(accepted.actionBinding()), operation.first, operation.second)
+            Step(clause, requireNotNull(accepted.label), requireNotNull(accepted.actionBinding()), operation.first, operation.second, effect(requireNotNull(accepted.intent)))
         }
         return AssistantIntentResolution(AssistantExecutableIntent.Sequence(steps),
             "Je peux préparer ces ${steps.size} actions une par une. Chaque action aura sa propre revue et sa confirmation ; la suivante sera relue après le reçu de la précédente.",
@@ -61,10 +93,28 @@ internal data class AssistantActionQueue(
     val sending: Boolean = false, val reviewSeen: Boolean = false,
     val receipts: List<String> = emptyList(), val stopped: String? = null, val resumable: Boolean = false,
     val stopAfterReceipt: Boolean = false,
+    val ownedRevisions: Map<String, String> = emptyMap(),
 ) {
     data class ReceiptEvidence(val capability: String, val entity: String, val revision: String)
     val done get() = index == steps.size
     val ready get() = !done && stopped == null && !sending && childTurnId == null && !stopAfterReceipt
+    /** A fresh preparation may use an own confirmed source, never a changed requested effect. */
+    fun acceptsPreparation(step: AssistantActionSequences.Step, resolution: AssistantIntentResolution?, rows: List<Entry>): Boolean {
+        if (!ready && !(resumable && stopped != null && !done && !sending && childTurnId == null)) return false
+        if (!sourceCurrent(rows) || AssistantActionSequences.heads(rows) != baseline) return false
+        val intent = resolution?.intent ?: return false
+        if (AssistantActionSequences.operation(intent) != (step.capability to step.entity)) return false
+        if (resolution.actionBinding() == step.binding) return true
+        if (step.effect == null || AssistantActionSequences.effect(intent) != step.effect) return false
+        val kind = when (intent) {
+            is AssistantExecutableIntent.GoalTarget, is AssistantExecutableIntent.CompositeTarget -> "goal"
+            is AssistantExecutableIntent.ActivityMove -> "activity"
+            is AssistantExecutableIntent.ProgramChange -> "goal_program"
+            else -> return false
+        }
+        val key = "$kind:${step.entity ?: return false}"
+        return ownedRevisions[key]?.let { it == baseline[key] } == true
+    }
     fun stop(reason: String) = copy(stopped = reason, resumable = false, stopAfterReceipt = false)
     fun stopManually(writing: Boolean = false) = if (writing) copy(stopAfterReceipt = true) else copy(stopped = "File arrêtée. Les confirmations déjà enregistrées restent conservées ; aucune étape suivante ne sera préparée.",
         resumable = ready)
@@ -93,7 +143,11 @@ internal data class AssistantActionQueue(
         draftCapability: String?, draftEntity: String?, writing: Boolean, reviewDismissed: Boolean): AssistantActionQueue {
         if (stopped != null || done) return this
         val sourceValid = sourceCurrent(rows)
-        if (ready) return if (sourceValid) this else stop("La demande d’origine a changé ou a été retirée. Les étapes restantes sont arrêtées.")
+        if (ready) return when {
+            !sourceValid -> stop("La demande d’origine a changé ou a été retirée. Les étapes restantes sont arrêtées.")
+            AssistantActionSequences.heads(rows) != baseline -> stop("Le journal a changé. Relis la demande restante dans son nouveau contexte.")
+            else -> this
+        }
         val step = steps[index]
         val currentHeads = AssistantActionSequences.heads(rows)
         val child = if (childTurnId != null) turns.singleOrNull { it.id == childTurnId && it.conversation == owner }
@@ -104,6 +158,7 @@ internal data class AssistantActionQueue(
             val kind = when (step.capability) {
                 "choose_rest_today" -> "decision"
                 "move_planned_activity" -> "activity"
+                "pause_program", "resume_program", "edit_program_metadata" -> "goal_program"
                 else -> "goal"
             }
             val canonicalRevision = child.receipt.substringAfterLast(" · révision ", "")
@@ -116,7 +171,8 @@ internal data class AssistantActionQueue(
             if (exact == null) return if (writing) this else stop("Le reçu exact de cette action n’est pas disponible. Relis le résultat avant de poursuivre.")
             val changed = (baseline.keys + currentHeads.keys).filter { baseline[it] != currentHeads[it] }
             val next = copy(index = index + 1, baseline = currentHeads, sending = false, childTurnId = null,
-                reviewSeen = false, beforeTurnIds = emptySet(), receipts = receipts + exact.revision)
+                reviewSeen = false, beforeTurnIds = emptySet(), receipts = receipts + exact.revision,
+                ownedRevisions = ownedRevisions + ("$kind:${exact.entity}" to exact.revision))
             if (stopAfterReceipt) return next.stop("File arrêtée après le reçu de la confirmation déjà engagée. Aucune étape suivante ne sera préparée.")
             if (!sourceValid) return next.stop("La demande d’origine a changé. Le reçu confirmé est conservé ; les étapes restantes sont arrêtées.")
             return if (changed.any { currentHeads[it] != exact.revision }) next.stop("Le journal a aussi changé en dehors de cette action. Les étapes restantes sont arrêtées.") else next

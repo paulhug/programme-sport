@@ -210,7 +210,9 @@ object SessionReducer {
                             revised.ordinal == old.ordinal &&
                             revised.at == old.at &&
                             revised.perSide == old.perSide &&
-                            revised.load.copy(kg = old.load.kg) == old.load
+                            (revised.load.copy(kg = old.load.kg) == old.load ||
+                                (old.load.kind == LoadKind.BAND && old.load.valid() &&
+                                    revised.load.copy(band = old.load.band) == old.load))
                     ) {
                         "La correction doit conserver l’identité, l’instant et la convention de cette série"
                     }

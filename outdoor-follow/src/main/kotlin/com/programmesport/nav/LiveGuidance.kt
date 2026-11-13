@@ -68,6 +68,12 @@ class LiveGuidance private constructor(private val geometry: GuidanceRouteGeomet
     private val reacq = ArrayList<Double>()
     private var backwardVotes = 0
     private fun retireProjectionProof() { reacq.clear(); backwardVotes = 0 }
+    private fun rejectSpatialProof(timeMs: Long) {
+        retireProjectionProof()
+        // A fresh refused position breaks the measurable interval. An old callback has
+        // no authority to cut the current acquisition, just as it cannot move its cursor.
+        if (lastTime?.let {timeMs > it} != false) ledger.breakAnchor()
+    }
 
     fun snapshot() = Snapshot(geometry.key, along, state, ledger.movingMs, ledger.movingM, lastTime, reached.toSet(), ledger.recoveredUnmeasuredM, ledger.gapCount)
 
@@ -85,9 +91,9 @@ class LiveGuidance private constructor(private val geometry: GuidanceRouteGeomet
     fun feed(f: Fix): Update {
         val alerts = mutableListOf<Alert>()
         val p = GeoPoint(f.lat, f.lon)
-        if (!p.valid()) { retireProjectionProof(); return out(alerts + Alert.FIX_IGNORED_INVALID, null) }
-        if (f.accuracyM != null && (!f.accuracyM.isFinite() || f.accuracyM > options.maxAccuracyM)) {
-            retireProjectionProof(); return out(alerts + Alert.FIX_IGNORED_LOW_ACCURACY, null)
+        if (!p.valid()) { rejectSpatialProof(f.timeMs); return out(alerts + Alert.FIX_IGNORED_INVALID, null) }
+        if (f.accuracyM != null && (!f.accuracyM.isFinite() || f.accuracyM < 0.0 || f.accuracyM > options.maxAccuracyM)) {
+            rejectSpatialProof(f.timeMs); return out(alerts + Alert.FIX_IGNORED_LOW_ACCURACY, null)
         }
         val lt = lastTime
         if (lt != null && f.timeMs <= lt) { retireProjectionProof(); return out(alerts + Alert.FIX_IGNORED_TIME, null) }

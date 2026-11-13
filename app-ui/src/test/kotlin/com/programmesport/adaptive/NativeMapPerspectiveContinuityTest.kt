@@ -80,4 +80,35 @@ class NativeMapPerspectiveContinuityTest {
         nowDisabled(true)
         assertEquals(false, selected)
     }
+    @Test fun styleReceivedDuringGestureCannotRejectTheManualCentreAndAngle() {
+        val camera=NativeMapPerspectiveCamera(50.0)
+        val first=Any();camera.styleReady(first);assertTrue(camera.idle(50.0))
+        camera.gesture(50.0)
+        val next=Any()
+        camera.holdForStyle(true)
+        camera.styleReady(next,true)
+        assertFalse(camera.pending)
+        assertTrue("Manual pose must remain eligible for publication",camera.idle(22.0))
+        assertEquals(22.0,camera.tilt,0.0)
+        camera.styleReady(next,false)
+        assertEquals("Reconcile the received style using the manual angle",22.0,camera.tilt,0.0)
+        assertTrue(camera.idle(22.0))
+        assertFalse(camera.pending)
+    }
+
+    @Test fun gestureAfterStyleRequestRetiresTheOldAngleBeforeItsLateCompletion() {
+        val camera=NativeMapPerspectiveCamera(50.0)
+        camera.holdForStyle(false)
+        camera.gesture(35.0)
+        val late=Any();camera.styleReady(late,true)
+        assertTrue(camera.idle(18.0))
+        camera.styleReady(late,false)
+        assertTrue(camera.idle(18.0))
+        assertEquals(18.0,camera.tilt,0.0)
+        // A subsequent explicit 3D action remains fully effective.
+        camera.request(true)
+        assertEquals(50.0,camera.tilt,0.0)
+        assertTrue(camera.pending)
+        assertTrue(camera.idle(50.0))
+    }
 }

@@ -433,7 +433,7 @@ abstract class LocalDatabase : RoomDatabase() {
 }
 
 /** Ephemeral receipt: not serialized, not a backup format, not a general restoration API. */
-class JournalUndo internal constructor(internal val before: List<EventRow>, internal val expected: Map<String,String>, internal val expiresAt: Long, internal val created: List<EventRow> = emptyList())
+class JournalUndo internal constructor(internal val before: List<EventRow>, internal val expected: Map<String,String>, internal val expiresAt: Long, internal val created: List<EventRow> = emptyList(), internal val source:JournalUndoSource.Lease)
 
 /** Ephemeral native review; only Repository can issue it, and a new review replaces it. */
 class AmbitionReview internal constructor(
@@ -747,17 +747,20 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
             }
             val created = if (review.previous == null) listOf(requireNotNull(dao.head("goal:${review.entity}"))) else emptyList()
             ActionReceipt(review.capability, review.entity, written.id, message,
-                JournalUndo(before, expected, clock.millis() + 8_000, created))
+                issuedUndo(before, expected, clock.millis() + 8_000, created))
         }
     }
 
     suspend fun prepareAmbitionConfiguration(goalId: String, configuration: AmbitionConfiguration?,
-        pack: Pack): AmbitionConfigurationReview = mutex.withLock {
-        ambitionConfigurationReview = null
-        db.withTransaction {
+        pack: Pack, expectedGoal: Goal? = null): AmbitionConfigurationReview {
+        val expected = expectedGoal?.let { Codec.json.decodeFromString<Goal>(Codec.json.encodeToString(it)) }
+        require(expected == null || expected.id == goalId) { "L’identité de l’ambition doit être conservée." }
+        return mutex.withLock { db.withTransaction {
             val previous = requireNotNull(dao.head("goal:$goalId")) { "Ambition introuvable." }
             require(!previous.deleted) { "Cette ambition a été supprimée." }
             val goal = Codec.json.decodeFromString<Goal>(previous.payload)
+            require(expected == null || goal == expected) { "Cette ambition a changé. Relis ses conditions avant de préparer une révision." }
+            ambitionConfigurationReview = null
             require(AmbitionAdoption.isAmbition(goal)) { "Cet objectif n’est pas une ambition du Chemin." }
             val facts = AmbitionAdoption.facts(pack, dao.currentIncludingDeleted().map { it.entry() }, clock.millis())
             AmbitionProtocols.selections(goal.copy(ambitionConfiguration = configuration), facts)
@@ -767,7 +770,7 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
                 .associate { "${it.kind}:${it.entity}" to it.id }
             AmbitionConfigurationReview(previous, goal.copy(ambitionConfiguration = frozen, modified = clock.millis()),
                 guards, clock.millis(), pack, facts).also { ambitionConfigurationReview = it }
-        }
+        } }
     }
 
     suspend fun cancelAmbitionConfigurationReview(review: AmbitionConfigurationReview) = mutex.withLock {
@@ -847,7 +850,7 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
             ActionReceipt(review.capability, review.entity, written.id,
                 if (review.afterPayload == null) "Déclaration supprimée. Les choix qui la référencent doivent être relus."
                 else "Déclaration enregistrée. Choisissez-la explicitement pour une ambition.",
-                JournalUndo(listOfNotNull(review.previous), mapOf("$kind:${review.entity}" to written.id), clock.millis() + 8_000, created))
+                issuedUndo(listOfNotNull(review.previous), mapOf("$kind:${review.entity}" to written.id), clock.millis() + 8_000, created))
         }
     }
 
@@ -1318,8 +1321,69 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
         }
     }
 
+    /** Existing programme writers, prepared for one explicit field and an ordinary P4 permit. */
+    suspend fun prepareAssistantProgramChange(expected: GoalProgram, after: GoalProgram, turnId: String? = null): ActionDraft {
+        val before = Codec.json.decodeFromString<GoalProgram>(Codec.json.encodeToString(expected))
+        val proposed = Codec.json.decodeFromString<GoalProgram>(Codec.json.encodeToString(after))
+        return mutex.withLock { db.withTransaction {
+            val row = requireNotNull(dao.head("goal_program:${before.id}")?.takeUnless { it.deleted }) { "Ce programme n’est plus disponible." }
+            require(Codec.json.decodeFromString<GoalProgram>(row.payload) == before) { "Ce programme a changé. Relis sa fiche avant de préparer la modification." }
+            val allGoals = dao.currentKinds(listOf("goal")).map { Codec.json.decodeFromString<Goal>(it.payload) }
+            val children = allGoals.filter { it.programId == before.id }
+            val settings = currentSettings()
+            val zone = ZoneId.of(settings.timeZoneId ?: ZoneId.systemDefault().id)
+            val reviewed = AssistantProgramChanges.review(before, proposed, allGoals, settings.assistantHealthAccess, clock.millis(), zone)
+            val turn = assistantActionTurn(turnId)
+            ActionDraft(reviewed.capability, before.id, "Programme relu : ${before.title}", "Un champ du programme à confirmer",
+                "Journal goal_program · révision ${row.id}", row.id, actionGuards(), turn = turn,
+                reviewFactsFr = reviewed.factsFr, program = before, programAfter = proposed, programGoals = children,
+                programZone = zone.id, programSource = assistantCommitGate.undoSource.capture(), programRequestToken = UUID.randomUUID().toString())
+        } }
+    }
+
+    /** Caller holds the shared source boundary, repository mutex and journal transaction. */
+    private suspend fun confirmAssistantProgramChange(draft: ActionDraft): ActionReceipt {
+        val source = requireNotNull(draft.programSource)
+        require(assistantCommitGate.undoSource.accepts(source)) { "Les données ont été remplacées. Relis le programme." }
+        require(actionGuards() == draft.guards) { "Le programme, ses objectifs ou les accords ont changé. Relis l’aperçu." }
+        val before = requireNotNull(draft.program)
+        val row = requireNotNull(dao.head("goal_program:${draft.entity}")?.takeUnless { it.deleted })
+        require(row.id == draft.head && Codec.json.decodeFromString<GoalProgram>(row.payload) == before) { "Ce programme a changé depuis l’aperçu." }
+        val allGoals = dao.currentKinds(listOf("goal")).map { Codec.json.decodeFromString<Goal>(it.payload) }
+            val children = allGoals.filter { it.programId == before.id }
+        require(children.associateBy { it.id } == draft.programGoals.associateBy { it.id }) { "Les objectifs rattachés ont changé. Relis l’aperçu." }
+        val settings = currentSettings()
+        val zone = ZoneId.of(settings.timeZoneId ?: ZoneId.systemDefault().id)
+        require(zone.id == draft.programZone) { "Le fuseau a changé. Relis l’échéance avant de confirmer." }
+        val reviewed = AssistantProgramChanges.review(before, requireNotNull(draft.programAfter), allGoals, settings.assistantHealthAccess, clock.millis(), zone)
+        require(draft.capability == reviewed.capability && draft.programRequestToken != null)
+        draft.turn?.let { previous ->
+            require(dao.head("assistant_turn:${previous.entity}") == previous && !previous.deleted &&
+                !Codec.json.decodeFromString<AssistantTurn>(previous.payload).confirmed) { "La proposition de l’Assistant a changé." }
+        }
+        val now = clock.millis()
+        val written = append("goal_program", before.id, Codec.json.encodeToString(reviewed.after.copy(modified = now)), now,
+            source = row.source, sourceId = row.sourceId)
+        val message = when(draft.capability) { "pause_program" -> "Programme mis en pause"; "resume_program" -> "Programme réactivé"; else -> "Programme mis à jour" }
+        draft.turn?.let { previous ->
+            val turn = Codec.json.decodeFromString<AssistantTurn>(previous.payload)
+            val result = AssistantAction(AssistantActions.OPEN_PROGRAM, "Voir le programme", before.id)
+            val updated = turn.copy(confirmed = true, receipt = "$message · révision ${written.id}",
+                actions = (listOf(result) + turn.actions.filterNot { it.kind == AssistantActions.REVIEW }).distinct())
+            append("assistant_turn", turn.id, Codec.json.encodeToString(updated), turn.at, source = previous.source, sourceId = previous.sourceId)
+        }
+        val receipt = ActionReceipt(draft.capability, before.id, written.id, message, undoReceipt(listOfNotNull(row,draft.turn)))
+        assistantCommitGate.undoSource.consume(source)
+        return receipt
+    }
+
     /** Permit is issued only by the application validation gesture. All checks and write are atomic. */
-    suspend fun confirmAction(draft:ActionDraft, gateway:AssistantGateway, permit:AssistantGateway.Permit?):ActionReceipt = mutex.withLock {
+    suspend fun confirmAction(draft:ActionDraft, gateway:AssistantGateway, permit:AssistantGateway.Permit?):ActionReceipt {
+        if(draft.program!=null) return mutex.withLock { assistantCommitGate.mutex.withLock {
+            require(gateway.consume(draft.request,permit)) { "Confirmation absente, expirée ou déjà utilisée." }
+            db.withTransaction { confirmAssistantProgramChange(draft) }
+        } }
+        return mutex.withLock {
         require(gateway.consume(draft.request,permit)) { "Confirmation absente, expirée ou déjà utilisée." }
         db.withTransaction {
             if(draft.decisionAfter != null) return@withTransaction confirmAssistantRestAction(draft)
@@ -1398,6 +1462,8 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
         }
     }
 
+    }
+
     /** Runs under the same mutex/transaction and single-use permit as other reviewed actions. */
     private suspend fun confirmAssistantRestAction(draft: ActionDraft): ActionReceipt {
         require(draft.capability == "choose_rest_today")
@@ -1427,7 +1493,7 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
                 source = previous.source, sourceId = previous.sourceId)
         }
         val created = listOf(requireNotNull(dao.head("decision:${prepared.id}")))
-        val undo = JournalUndo(listOfNotNull(draft.turn), written.associate { "${it.kind}:${it.entity}" to it.id },
+        val undo = issuedUndo(listOfNotNull(draft.turn), written.associate { "${it.kind}:${it.entity}" to it.id },
             now + 8_000, created)
         return ActionReceipt(draft.capability, prepared.id, written.first().id, message, undo)
     }
@@ -1521,24 +1587,35 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
                     AssistantAction(AssistantActions.OPEN_ACTIVITY,"Voir la séance prévue du ${java.time.Instant.ofEpochMilli(activity.at).atZone(ZoneId.of(activity.zone)).toLocalDate()}",activity.id)
                 } + AssistantActions.ask("Relire la semaine","Fais la revue de ma semaine")) + turn.actions.filterNot {it.kind==AssistantActions.REVIEW}).distinct())),turn.at,source=previous.source,sourceId=previous.sourceId)
         }
-        val undo=JournalUndo(before,written.associate { "${it.kind}:${it.entity}" to it.id },clock.millis()+8_000,created)
+        val undo=issuedUndo(before,written.associate { "${it.kind}:${it.entity}" to it.id },clock.millis()+8_000,created)
         return ActionReceipt(draft.capability,draft.entity,written.first().id,message,undo)
     }
 
     private suspend fun undoReceipt(before: List<EventRow>): JournalUndo {
         val changed=before.filter { dao.head("${it.kind}:${it.entity}")?.id != it.id }
-        return JournalUndo(changed,changed.associate { row -> "${row.kind}:${row.entity}" to requireNotNull(dao.head("${row.kind}:${row.entity}")).id },clock.millis()+8_000)
+        return issuedUndo(changed,changed.associate { row -> "${row.kind}:${row.entity}" to requireNotNull(dao.head("${row.kind}:${row.entity}")).id },clock.millis()+8_000)
     }
 
+    private fun issuedUndo(before:List<EventRow>,expected:Map<String,String>,expiresAt:Long,
+        created:List<EventRow> = emptyList()):JournalUndo = JournalUndo(before,expected,expiresAt,created,
+            source=assistantCommitGate.undoSource.capture())
+
     /** Same clock and deadline as the canonical undo transaction. No independent UI timer. */
-    fun undoSecondsLeft(receipt:JournalUndo):Int = ((receipt.expiresAt-clock.millis()).coerceAtLeast(0L).let { (it+999)/1000 }).toInt()
+    fun undoSecondsLeft(receipt:JournalUndo):Int = if(!assistantCommitGate.undoSource.accepts(receipt.source))0
+        else ((receipt.expiresAt-clock.millis()).coerceAtLeast(0L).let { (it+999)/1000 }).toInt()
 
     suspend fun undoJournalChange(receipt: JournalUndo) = mutex.withLock {
-        db.withTransaction {
-            require(clock.millis() <= receipt.expiresAt && (receipt.before.isNotEmpty() || receipt.created.isNotEmpty())) { "Le délai d’annulation est terminé." }
-            require(receipt.expected.all { (key,id) -> dao.head(key)?.id==id }) { "Un élément a changé depuis cette action. Aucune donnée n’a été remplacée." }
-            receipt.before.forEach { row -> append(row.kind,row.entity,row.payload,row.at,deleted=row.deleted,source=row.source,sourceId=row.sourceId) }
-            receipt.created.forEach { row -> append(row.kind,row.entity,row.payload,row.at,deleted=true,source=row.source,sourceId=row.sourceId) }
+        assistantCommitGate.mutex.withLock {
+            require(assistantCommitGate.undoSource.accepts(receipt.source)) {
+                "Le journal a changé. Ce reçu d’annulation n’est plus valable."
+            }
+            db.withTransaction {
+                require(clock.millis() <= receipt.expiresAt && (receipt.before.isNotEmpty() || receipt.created.isNotEmpty())) { "Le délai d’annulation est terminé." }
+                require(receipt.expected.all { (key,id) -> dao.head(key)?.id==id }) { "Un élément a changé depuis cette action. Aucune donnée n’a été remplacée." }
+                receipt.before.forEach { row -> append(row.kind,row.entity,row.payload,row.at,deleted=row.deleted,source=row.source,sourceId=row.sourceId) }
+                receipt.created.forEach { row -> append(row.kind,row.entity,row.payload,row.at,deleted=true,source=row.source,sourceId=row.sourceId) }
+            }
+            assistantCommitGate.undoSource.consume(receipt.source)
         }
     }
 
@@ -1574,7 +1651,7 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
             }
             val written = append("goal", value.id, Codec.json.encodeToString(value), value.modified,
                 source = previous?.source ?: "manual", sourceId = previous?.sourceId)
-            JournalUndo(listOfNotNull(previous), mapOf("goal:${value.id}" to written.id), clock.millis() + 8_000,
+            issuedUndo(listOfNotNull(previous), mapOf("goal:${value.id}" to written.id), clock.millis() + 8_000,
                 if (previous == null) listOf(EventRow.from(written)) else emptyList())
         }
     }
@@ -1647,8 +1724,10 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
     }
 
     /** Status changes also belong to the program actually displayed, without rewriting children. */
-    suspend fun setGoalProgramStatus(expectedProgram: GoalProgram, status: GoalProgramStatus): JournalUndo = mutex.withLock {
+    suspend fun setGoalProgramStatus(expectedProgram: GoalProgram, status: GoalProgramStatus,
+        verifySource: () -> Unit = {}): JournalUndo = mutex.withLock {
         db.withTransaction {
+            verifySource()
             val previous = requireNotNull(dao.head("goal_program:${expectedProgram.id}")?.takeUnless { it.deleted }) {
                 "Ce programme n’est plus disponible."
             }
@@ -1659,7 +1738,9 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
             val now = clock.millis()
             append("goal_program", expectedProgram.id, Codec.json.encodeToString(expectedProgram.copy(status = status, modified = now)),
                 now, source = previous.source, sourceId = previous.sourceId)
-            undoReceipt(listOf(previous))
+            val receipt = undoReceipt(listOf(previous))
+            verifySource()
+            receipt
         }
     }
 
@@ -1909,16 +1990,19 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
     }
 
     /** Toute édition de plusieurs jours est atomique et refuse un état d'agenda périmé. */
-    suspend fun replaceSportEngagements(expected: List<SportEngagement>, updated: List<SportEngagement>, zoneId: String) = mutex.withLock {
+    suspend fun replaceSportEngagements(expected: List<SportEngagement>, updated: List<SportEngagement>, zoneId: String,
+        verifySource: () -> Unit = {}) = mutex.withLock {
         ZoneId.of(zoneId)
         require(updated.map { it.id }.distinct().size == updated.size && updated.all(SportJournalValidation::engagement))
         require(updated.map { it.id }.containsAll(expected.map { it.id }))
         db.withTransaction {
+            verifySource()
             val current = dao.currentKinds(listOf("sport_engagement")).map { Codec.json.decodeFromString<SportEngagement>(it.payload) }
             require(current.associateBy { it.id } == expected.associateBy { it.id }) { "Le planning a changé ; relisez-le avant modification." }
             updated.forEach { appendSport("sport_engagement", it.id, Codec.json.encodeToString(it), clock.millis()) }
             val settings = dao.head("settings:preferences")?.takeUnless { it.deleted }?.let { Codec.json.decodeFromString<Settings>(it.payload) } ?: Settings()
             if (settings.timeZoneId == null) append("settings", "preferences", Codec.json.encodeToString(settings.copy(timeZoneId = zoneId)), clock.millis())
+            verifySource()
         }
     }
 
@@ -2168,7 +2252,7 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
                 verifySource()
                 val expectedHeads = if (created.isEmpty()) mapOf("activity:${after.id}" to written.id)
                     else created.associate { "${it.kind}:${it.entity}" to it.id }
-                JournalUndo(listOfNotNull(previous), expectedHeads, clock.millis() + 8_000, created)
+                issuedUndo(listOfNotNull(previous), expectedHeads, clock.millis() + 8_000, created)
             }
         }
     }
@@ -2361,7 +2445,7 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
             // Undoing a pain entry never resumes a workout or a benchmark automatically.
             if (kind == "pain" && Codec.json.decodeFromString<Pain>(payload).status != "resolved") pauseForPain()
             verifySource()
-            JournalUndo(listOfNotNull(previous), mapOf("$kind:$id" to written.id), clock.millis() + 8_000,
+            issuedUndo(listOfNotNull(previous), mapOf("$kind:$id" to written.id), clock.millis() + 8_000,
                 if (previous == null) listOf(EventRow.from(written)) else emptyList())
         }
     }
@@ -2602,6 +2686,33 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
             append("goal_program", id, "null", now, deleted = true)
             undoReceipt(before)
         }
+    }
+
+    /** Compare the reviewed container before detaching its current children atomically. */
+    suspend fun deleteGoalProgram(expectedProgram: GoalProgram, verifySource: () -> Unit = {}): JournalUndo {
+        val expected = Codec.json.decodeFromString<GoalProgram>(Codec.json.encodeToString(expectedProgram))
+        return mutex.withLock { db.withTransaction {
+            verifySource()
+            val parent = requireNotNull(dao.head("goal_program:${expected.id}")?.takeUnless { it.deleted }) {
+                "Ce programme n’est plus disponible. Relis sa fiche avant de supprimer."
+            }
+            require(Codec.json.decodeFromString<GoalProgram>(parent.payload) == expected) {
+                "Ce programme a changé. Relis sa fiche avant de supprimer."
+            }
+            val rows = dao.currentKinds(listOf("goal"))
+            val goals = rows.map { Codec.json.decodeFromString<Goal>(it.payload) }
+            val byId = rows.associateBy { it.entity }
+            val before = goals.filter { it.programId == expected.id }.map { requireNotNull(byId[it.id]) } + parent
+            val now = clock.millis()
+            GoalLifecycle.deletingProgram(expected.id, goals, now).goals.forEach { goal ->
+                val row = requireNotNull(byId[goal.id])
+                append("goal", goal.id, Codec.json.encodeToString(goal), now, source = row.source, sourceId = row.sourceId)
+            }
+            append("goal_program", expected.id, "null", now, deleted = true, source = parent.source, sourceId = parent.sourceId)
+            val receipt = undoReceipt(before)
+            verifySource()
+            receipt
+        } }
     }
 
     /**

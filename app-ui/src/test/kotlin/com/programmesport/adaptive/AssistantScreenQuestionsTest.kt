@@ -22,4 +22,20 @@ class AssistantScreenQuestionsTest {
             assertEquals(java.time.LocalTime.MIDNIGHT, untilExclusive.atZone(zone).toLocalTime())
         }
     }
+    @Test fun parentProgramUsesItsOwnTypeAndNeverSelectsAChildGoal() {
+        val question = AssistantScreenQuestions.program("parent-exact")
+        assertEquals("program", question.selection?.kind)
+        assertEquals("parent-exact", question.selection?.id)
+        assertFalse(question.prompt.contains("parent-exact"))
+    }
+    @Test fun outdoorKeepsTheSavedRouteOrLinkedSessionAndNeverSubstitutesAPosition() {
+        val saved = AssistantScreenQuestions.outdoor("route-exact", "session-exact")
+        assertEquals("route", saved.selection?.kind); assertEquals("route-exact", saved.selection?.id)
+        val linked = AssistantScreenQuestions.outdoor(null, "session-exact")
+        assertEquals("session", linked.selection?.kind); assertEquals("session-exact", linked.selection?.id)
+        assertTrue(linked.prompt.contains("ne sont pas joints"))
+        val unknown = AssistantScreenQuestions.outdoor(null, null)
+        assertNull(unknown.selection); assertTrue(unknown.prompt.contains("contraintes manquants"))
+    }
+
 }

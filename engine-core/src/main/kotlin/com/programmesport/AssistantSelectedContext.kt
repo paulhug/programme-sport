@@ -5,6 +5,21 @@ import java.time.Instant
 /** Resolve ids against the current journal, never accept measurements from a UI label. */
 object AssistantSelectedContext {
     data class Evidence(val label:String,val facts:List<String>,val actions:List<AssistantAction>)
+    /** Identity only, against the ORIGINAL current snapshot before model privacy projection. */
+    fun missing(selection: AssistantContextSelection?, world: AssistantWorld): String? {
+        if (selection == null) return null
+        val available = when (selection.kind) {
+            "goal" -> world.goals.any { it.id == selection.id }
+            "program" -> world.programs.any { it.id == selection.id }
+            "activity" -> world.activities.any { it.id == selection.id }
+            "session" -> world.input.sessions.any { it.id == selection.id }
+            "route" -> world.routes.any { it.id == selection.id }
+            "test" -> world.tests.any { it.id == selection.id }
+            "exercise" -> world.pack.exercises.any { it.id == selection.id }
+            else -> true // Other readers retain their own typed source/permission checks.
+        }
+        return if (available) null else "L’élément choisi n’est plus disponible dans le journal courant. Reviens à sa source ou choisis explicitement un autre contexte ; aucun autre objet ne le remplace."
+    }
     fun resolve(selection:AssistantContextSelection, world:AssistantWorld):Evidence {
         fun date(at:Long)=Instant.ofEpochMilli(at).atZone(world.zone).toLocalDate().toString()
         return when(selection.kind) {
@@ -16,6 +31,31 @@ object AssistantSelectedContext {
                     "Contexte explicitement choisi : ${metric.label}, ${metric.sourceLabel}, unité ${metric.unit}.",
                     "Fenêtre source choisie : ${Instant.ofEpochMilli(metric.from)} → ${Instant.ofEpochMilli(metric.until)} (borne de fin exclue).",
                     "Les mesures sont relues au moment du message selon l’autorisation d’accès aux archives."),emptyList())
+            }
+            "program" -> {
+                val program = world.programs.singleOrNull { it.id == selection.id }
+                val privateProgram = program != null && AssistantModelPrivacy.modelPrograms(listOf(program), world.goals, false).isEmpty()
+                if (program == null) Evidence("Programme indisponible", listOf("Le programme choisi ne figure plus dans le journal courant ; aucun autre objectif ne le remplace."), emptyList())
+                else if (!world.settings.assistantHealthAccess && privateProgram)
+                    Evidence("Programme privé", listOf("${AssistantModelPrivacy.BODY_GOAL_MARKER} l’accès Santé est désactivé ; les faits de ce programme restent sur le téléphone."),
+                        listOf(AssistantAction(AssistantActions.OPEN_PROGRAM, "Voir le programme choisi", program.id)))
+                else {
+                    val visible = AssistantModelPrivacy.readerWorld(world)
+                    val children = GoalPrograms.children(program, visible.goals)
+                    Evidence(program.title, buildList {
+                        add((if (privateProgram) "${AssistantModelPrivacy.BODY_GOAL_MARKER} " else "") + "Contexte explicitement choisi : programme « ${program.title} » ; état ${program.status}.")
+                        program.description?.takeIf { it.isNotBlank() }?.let { add("Description déclarée : $it") }
+                        if (program.status != GoalProgramStatus.ACTIVE) add("Ce programme n’est pas actif ; sa lecture ne réactive aucun objectif.")
+                        add("${children.size} objectifs rattachés relus ; aucune activité réalisée n’est déduite de leurs cibles.")
+                        children.forEach { raw ->
+                            val effective = GoalPrograms.resolve(program, raw)
+                            add("Objectif rattaché : ${raw.name} ; état ${raw.status}.")
+                            raw.target?.let { add("Cible déclarée : ${ContextLabels.amount(it, raw.unit)}.") }
+                            effective.deadline?.let { add("Échéance effective : ${date(it)}.") }
+                            if (effective.deadlineInherited && effective.deadline == null) add("Aucune échéance héritée du programme ; une ancienne date de l’objectif n’est pas réactivée.")
+                        }
+                    }, listOf(AssistantAction(AssistantActions.OPEN_PROGRAM, "Voir le programme choisi", program.id)))
+                }
             }
             "goal" -> {
                 val goal=world.goals.firstOrNull { it.id==selection.id }
@@ -57,14 +97,16 @@ object AssistantSelectedContext {
                 else Evidence(reading.title, listOf(reading.text), emptyList())
             }
             "period" -> {
+                val from = requireNotNull(selection.from)
+                val until = requireNotNull(selection.until)
                 // Weekly bounds are issued in SundayChapter's declared civil zone.
                 val periodZone=declaredZone(world.input.settings).id
                 fun periodDate(at:Long)=civilDate(at,periodZone)
-                val records=world.activities.filter { it.at in selection.from!!..selection.until!! }
+                val records=world.activities.filter { it.at in from..until }
                 val done=records.filter { ActivityFacts.isObserved(it) }
                 val durations=done.mapNotNull { it.duration }
-                Evidence("${periodDate(selection.from!!)} → ${periodDate(selection.until!!)}",buildList {
-                    add("Contexte explicitement choisi : journal sportif du ${periodDate(selection.from!!)} au ${periodDate(selection.until!!)} inclus.")
+                Evidence("${periodDate(from)} → ${periodDate(until)}",buildList {
+                    add("Contexte explicitement choisi : journal sportif du ${periodDate(from)} au ${periodDate(until)} inclus.")
                     add("${done.size} activités réalisées ; ${records.size-done.size} activités dans un autre état, non comptées comme réalisées.")
                     if(durations.isNotEmpty())add("Durées renseignées : ${ContextLabels.amount(durations.sum().toDouble(),"s")} sur ${durations.size} activités. Les autres durées sont inconnues.")
                     done.groupingBy { it.sport }.eachCount().toSortedMap().forEach { (sport,count)->add("${ContextLabels.sport(sport)} : $count activités réalisées.") }

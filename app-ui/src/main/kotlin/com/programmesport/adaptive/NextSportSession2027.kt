@@ -29,7 +29,7 @@ import com.programmesport.experience.training.PlanPreviewScene
  * - la **demande** (30, 45 ou 60 minutes) ;
  * - l'**estimation** : la durée affichée du contenu réel — échauffement, exercices, séries,
  *   repos, transitions et retour au calme compris ;
- * - l'**observée** : la durée d'effort MESURÉE de la dernière séance, quand elle est prouvée ;
+ * - l'**observée** : la durée de séance OBSERVÉE hors pause, repos inclus, de la dernière séance, quand elle est prouvée ;
  *   jamais un chiffre deviné.
  *
  * L'écart entre la demande et l'estimation est DIT (les mots du moteur), avec ce qu'il faut
@@ -79,8 +79,7 @@ internal fun NextSportSession2027(
                         modifier = Modifier.testTag("next-sport-session-requested"),
                     )
                     Text(
-                        durations.observedMinutes?.let { "Durée observée : ≈ $it min d'effort mesuré" }
-                            ?: "durée non mesurée",
+                        NextSportSessionBinding.observedDurationFr(durations.observedMinutes),
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.testTag("next-sport-session-observed"),
                     )

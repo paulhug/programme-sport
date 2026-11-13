@@ -18,7 +18,8 @@ internal data class AmbitionProgressPoint(val id: String, val at: Long, val valu
 internal data class AmbitionProgressReading(val key: String, val titleFr: String,
     val points: List<AmbitionProgressPoint>, val trendFr: String, val forecastFr: String,
     val explanationFr: List<String>, val rangeFr: String, val health: Boolean = false,
-    val reviewRecommended: Boolean = false, val reviewReasonFr: String? = null) {
+    val reviewRecommended: Boolean = false, val reviewReasonFr: String? = null,
+    val lowerIsBetter: Boolean = false) {
     val narrationScene: com.programmesport.FactNarrator.Scene get() =
         if (health) com.programmesport.FactNarrator.Scene.HEALTH else com.programmesport.FactNarrator.Scene.PROGRAM
 }
@@ -41,7 +42,11 @@ internal fun AmbitionProgress2027(readings: List<AmbitionProgressReading>,
             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(reading.titleFr, style = MaterialTheme.typography.titleMedium)
                 Text(reading.rangeFr, style = MaterialTheme.typography.bodySmall)
-                if (reading.points.size >= 2) AmbitionProgressCurve(reading, selectedPoint?.id) { memory.select(reading.key, it) }
+                if (reading.points.size >= 2) {
+                    AmbitionProgressCurve(reading, selectedPoint?.id) { memory.select(reading.key, it) }
+                    if (reading.lowerIsBetter) Text("Une valeur plus faible va vers le haut de cette courbe.",
+                        Modifier.testTag("ambition-progress-direction"),style=MaterialTheme.typography.bodySmall)
+                }
                 if (selected != null && selectedPoint == null) {
                     Text("Le repère choisi ne figure plus dans cette lecture : il a été corrigé, retiré ou se trouve hors de la fenêtre affichée.",
                         Modifier.testTag("ambition-progress-selection-missing").semantics { liveRegion = LiveRegionMode.Polite })
@@ -112,7 +117,7 @@ private fun AmbitionProgressCurve(reading: AmbitionProgressReading, selected: St
     val first = points.minOf { it.at }; val last = points.maxOf { it.at }
     Canvas(Modifier.fillMaxWidth().height(120.dp).testTag("ambition-progress-curve")
         .semantics {
-            contentDescription = "${reading.titleFr}. ${reading.trendFr}. Points pleins : mesures ; points creux : estimations. Les mesures datées et leurs sources sont accessibles dessous."
+            contentDescription = "${reading.titleFr}. ${reading.trendFr}. Points pleins : repères enregistrés ; points creux : estimations. Les mesures datées et leurs sources sont accessibles dessous."
             customActions = listOf(-1 to "Repère précédent", 1 to "Repère suivant").map { (offset, label) ->
                 CustomAccessibilityAction(label) {
                     val point = if (selected == null) null else ProgressPointSelection.neighbor(reading, selected, offset)
@@ -123,7 +128,7 @@ private fun AmbitionProgressCurve(reading: AmbitionProgressReading, selected: St
         val margin = 8.dp.toPx()
         fun position(p: AmbitionProgressPoint): Offset = Offset(
             margin + ((p.at - first).toDouble() / (last - first).coerceAtLeast(1)).toFloat() * (size.width - margin * 2),
-            margin + (if (high > low) 1 - (p.value - low) / (high - low) else .5).toFloat() * (size.height - margin * 2))
+            margin + requireNotNull(ProgressReadingRules.pointY(p.value,low,high,reading.lowerIsBetter)) * (size.height - margin * 2))
         points.zipWithNext().forEach { (a, b) ->
             // Separate comparable series and long gaps; an unobserved period has no invented line.
             if (a.comparisonKey == b.comparisonKey && b.at - a.at <= 35L * 86_400_000 && a.estimated == b.estimated)

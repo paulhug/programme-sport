@@ -26,17 +26,34 @@ class ActionDraft internal constructor(
     internal val decisionZone: String? = null,
     internal val reviewFactsFr: List<String> = emptyList(),
     internal val compositeTargetReview: com.programmesport.programme.CompositeTargetRevision.Review? = null,
+    internal val program: GoalProgram? = null,
+    internal val programAfter: GoalProgram? = null,
+    internal val programGoals: List<Goal> = emptyList(),
+    internal val programZone: String? = null,
+    internal val programSource: JournalUndoSource.Lease? = null,
+    internal val programRequestToken: String? = null,
 ) {
-    val objectFr: String = if(decisionAfter!=null) "Repos du jour" else if(week!=null) "Semaine proposée" else if(settingsBefore!=null) "Temps disponibles" else goal?.name ?: activity?.let {
+    val objectFr: String = if(program!=null) program.title else if(decisionAfter!=null) "Repos du jour" else if(week!=null) "Semaine proposée" else if(settingsBefore!=null) "Temps disponibles" else goal?.name ?: activity?.let {
         "${it.sport} · ${java.time.Instant.ofEpochMilli(it.at).atZone(java.time.ZoneId.of(it.zone)).format(java.time.format.DateTimeFormatter.ofPattern("d MMMM yyyy, HH:mm",java.util.Locale.FRENCH))}"
     }.orEmpty()
-    val keptFr: String = if(decisionAfter!=null) "Aucune activité créée ni annulée. Le réalisé, les objectifs et la possibilité d’une séance libre sont conservés." else if(plannedMove!=null) "Seuls la date et le fuseau changent. Prescription, sources, contenu et état prévu sont conservés." else if(week!=null) "Les activités réalisées, leurs corrections, les objectifs et les engagements sont conservés. Ces séances seront prévues, jamais réalisées." else if(settingsBefore!=null) "Tous les autres réglages et consentements sont conservés." else if(goal!=null) (reviewFactsFr + "Les autres champs de l’objectif sont conservés.").joinToString("\n") else "Date, unités, sources et contenu conservés."
+    val keptFr: String = if(program!=null) (reviewFactsFr + "Les objectifs, leurs états propres, les activités et les autres champs du programme sont conservés.").joinToString("\n") else if(decisionAfter!=null) "Aucune activité créée ni annulée. Le réalisé, les objectifs et la possibilité d’une séance libre sont conservés." else if(plannedMove!=null) "Seuls la date et le fuseau changent. Prescription, sources, contenu et état prévu sont conservés." else if(week!=null) "Les activités réalisées, leurs corrections, les objectifs et les engagements sont conservés. Ces séances seront prévues, jamais réalisées." else if(settingsBefore!=null) "Tous les autres réglages et consentements sont conservés." else if(goal!=null) (reviewFactsFr + "Les autres champs de l’objectif sont conservés.").joinToString("\n") else "Date, unités, sources et contenu conservés."
     fun changes(zone:java.time.ZoneId):List<ActionFieldChange> {
         compositeTargetReview?.let { review -> return review.before.goals.zip(review.after.goals).map { (before, after) ->
             ActionFieldChange("Cible du programme", com.programmesport.programme.ProgramSheet.lineFr(before),
                 com.programmesport.programme.ProgramSheet.lineFr(after))
         } }
-        fun date(at:Long?)=at?.let {java.time.Instant.ofEpochMilli(it).atZone(zone).format(java.time.format.DateTimeFormatter.ofPattern("d MMMM yyyy, HH:mm",java.util.Locale.FRENCH))} ?: "absente"
+        val displayZone = programZone?.let(java.time.ZoneId::of) ?: zone
+        fun date(at:Long?)=at?.let {java.time.Instant.ofEpochMilli(it).atZone(displayZone).format(java.time.format.DateTimeFormatter.ofPattern("d MMMM yyyy, HH:mm",java.util.Locale.FRENCH))} ?: "absente"
+        if(program!=null) {
+            val next=requireNotNull(programAfter)
+            fun state(value:GoalProgramStatus)=when(value) {GoalProgramStatus.ACTIVE->"en cours";GoalProgramStatus.PAUSED->"en pause";else->"autre état"}
+            return listOfNotNull(
+                if(program.title!=next.title) ActionFieldChange("Nom",program.title,next.title) else null,
+                if(program.description!=next.description) ActionFieldChange("Description",program.description ?: "non renseignée",next.description ?: "non renseignée") else null,
+                if(program.defaultPriority!=next.defaultPriority) ActionFieldChange("Priorité par défaut",program.defaultPriority?.toString() ?: "non renseignée",next.defaultPriority?.toString() ?: "non renseignée") else null,
+                if(program.defaultDeadline!=next.defaultDeadline) ActionFieldChange("Échéance par défaut",date(program.defaultDeadline),date(next.defaultDeadline)) else null,
+                if(program.status!=next.status) ActionFieldChange("État",state(program.status),state(next.status)) else null)
+        }
         if(capability in setOf("set_ambition_deadline","extend_goal_deadline") && goal?.inheritProgramDeadline==true) return listOf(
             ActionFieldChange("Échéance propre",date(goal.deadline),date(goalAfter?.deadline)),
             ActionFieldChange("Héritage de l’échéance","Échéance du programme","Désactivé : échéance propre"))
@@ -76,6 +93,7 @@ class ActionDraft internal constructor(
             .let { if (compositeTargetReview == null) it else it + listOf(compositeTargetReview.sourceFingerprint,
                 compositeTargetReview.packFingerprint, compositeTargetReview.selection, compositeTargetReview.target,
                 compositeTargetReview.preparedAt, compositeTargetReview.zoneId) }
+            .let { if(program==null) it else it + listOf(program,programAfter,programGoals,programZone,programRequestToken) }
             .toString().toByteArray()),DataSensitivity.PERSONAL)
 }
 data class ActionReceipt(val capability:String,val entity:String,val revision:String,val message:String,val undo:JournalUndo)

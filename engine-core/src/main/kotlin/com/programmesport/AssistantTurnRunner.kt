@@ -156,6 +156,13 @@ object AssistantTurnRunner {
         /** D-25 (IA-2) : connecteurs fournis par l'application (météo, archive Santé…), en plus de ceux du moteur. */
         externalTools: List<ExternalTool> = emptyList(),
     ): Outcome {
+        AssistantSelectedContext.missing(selectedContext, world)?.let { reason ->
+            val unavailable = AssistantTurnPlan(AssistantTopic.ANALYSIS,
+                AssistantProposal(text, emptyList(), emptyList()), emptyList(), emptyList(), reason)
+            return Outcome(reason, unavailable, AssistantEngineReport(engine = AssistantEngine.DETERMINISTIC,
+                reason = AssistantFallbackReason.COMPUTED_ANSWER,
+                detail = "Source choisie indisponible ; aucun autre objet, outil ou modèle sollicité.", intent = unavailable.topic.label))
+        }
         val permittedWorld = AssistantModelPrivacy.world(world)
         val permittedHealthAnswer = healthAnswer?.let { if (world.settings.assistantHealthAccess) {
             if (!AssistantHealthMetricAnalysis.detailRequested(text) && it.briefText != null) it.copy(text = it.briefText) else it

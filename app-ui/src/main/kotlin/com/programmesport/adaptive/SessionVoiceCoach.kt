@@ -21,6 +21,7 @@ internal class SessionVoiceCoach(context: Context, private val currentSession: (
     enum class Voice { OFF, STARTING, READY, UNAVAILABLE }
     private val output = LocalSpeechOutput.get(context)
     private val owner = "training-${java.util.UUID.randomUUID()}"
+    private val statusOwner = "$owner-status"
     private val state = MutableStateFlow(Voice.OFF)
     val voice = state.asStateFlow()
     @Volatile private var sessionId: String? = null
@@ -32,6 +33,10 @@ internal class SessionVoiceCoach(context: Context, private val currentSession: (
         if (currentSession() != s || s.finished != null) return
         disable()
         sessionId = s.id
+        // Engine readiness belongs to the explicit session consent, not to the aging number in one utterance.
+        output.connect(statusOwner, admitted = {
+            enabled(s.id) && currentSession()?.let { it.id == s.id && it.finished == null } == true
+        }) { state.value = Voice.valueOf(it.name) }
         val initial = policy.update(s, clock, names, explicit = true, detailed = false)
         initial.text?.let { speak(s, clock, it) }
     }
@@ -48,13 +53,14 @@ internal class SessionVoiceCoach(context: Context, private val currentSession: (
         // Checked again by the shared output on Main, after TTS initialization and after audio focus.
         output.connect(owner, admitted = {
             ticket === issued && enabled(s.id) && SessionGuidanceAdmission.admits(issued, currentSession(), currentClock())
-        }) { state.value = Voice.valueOf(it.name) }
+        }) { /* Speech admission does not own the readiness indicator. */ }
         output.speak(owner, text, LocalSpeechArbiter.TRAINING)
     }
     fun silence() { ticket = null; output.stop(owner) }
     fun disable() {
         ticket = null; sessionId = null
         output.disconnect(owner)
+        output.disconnect(statusOwner)
         policy.clear(); state.value = Voice.OFF
     }
 }

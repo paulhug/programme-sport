@@ -1,7 +1,14 @@
 package com.programmesport
 
 /** Descriptive, comparable facts. Goals and forecasts never become observations or capacities. */
-data class GoalFact(val point: Point, val source: String, val evidence: String)
+enum class GoalFactSourceType { ACTIVITY, SET, TEST, OBSERVATION }
+/** Actual existing record IDs captured with the fact. RAM only, never a serialized journal DTO. */
+data class GoalFactSource(val type: GoalFactSourceType, val id: String, val parentId: String? = null,
+    val partId: String? = null) {
+    fun identity(): String = listOf(type.name,id,parentId.orEmpty(),partId.orEmpty()).joinToString("") {"${it.length}:$it"}
+}
+data class GoalFact @JvmOverloads constructor(val point: Point, val source: String, val evidence: String,
+    val sourceProof: GoalFactSource? = null)
 enum class GoalChannel { AUTO, TESTS, WORK, OBSERVATIONS }
 data class GoalSeries(val id: String, val label: String, val review: GoalAnalysis)
 data class GoalAnalysis(
@@ -26,6 +33,9 @@ data class GoalAnalysis(
     val achievement: GoalAchievement? = null,
 )
 object GoalProgress {
+    private fun actualSource(type:GoalFactSourceType,id:String,parentId:String?=null,partId:String?=null):GoalFactSource? =
+        if(id.isBlank() || type==GoalFactSourceType.SET && parentId.isNullOrBlank())null
+        else GoalFactSource(type,id,parentId,partId?.takeIf {it.isNotBlank()})
     private const val DAY = 86400000L
     fun series(pack: Pack, goal: Goal, input: Input, tests: List<TestResult>, observations: List<Observation>, now: Long): List<GoalSeries> {
         val result = mutableListOf<GoalSeries>()
@@ -42,9 +52,12 @@ object GoalProgress {
         // avec les relevés manuels ni avec les tests standardisés. Traitement
         // commun à toutes les distances, aucun cas spécial.
         if (goal.exerciseTarget == null) {
-            val realized = RunningGoals.realizedObservations(pack, input.activities, goal, now)
+            val realizedProofs=hashMapOf<String,GoalFactSource>()
+            val realized = RunningGoals.realizedObservations(pack, input.activities, goal, now) {observation,activity ->
+                actualSource(GoalFactSourceType.ACTIVITY,activity.id)?.let {realizedProofs[observation.id]=it}
+            }
             if (realized.isNotEmpty()) {
-                val review = analyze(pack, goal, input, emptyList(), realized, now, GoalChannel.OBSERVATIONS, "realized")
+                val review = analyzeWithProofs(pack, goal, input, emptyList(), realized, now, GoalChannel.OBSERVATIONS, "realized",realizedProofs)
                 if (review.facts.isNotEmpty()) result += GoalSeries("realized:run", "Courses réalisées · ${realized.size}", review)
             }
         }
@@ -77,7 +90,8 @@ object GoalProgress {
      * celle, honnête, du module multisport. Valeur suivie : la durée réalisée (s).
      */
     private fun analyzeMultisportSeries(goal: Goal, series: MultisportProgress.DisciplineSeries, now: Long): GoalAnalysis {
-        val facts = series.facts.sortedBy { it.at }.map { GoalFact(Point(it.at, it.seconds.toDouble()), "Phase réalisée · ${series.discipline}", "${it.activityId}:${it.phaseId}") }
+        val facts = series.facts.sortedBy { it.at }.map { GoalFact(Point(it.at, it.seconds.toDouble()), "Phase réalisée · ${series.discipline}", "${it.activityId}:${it.phaseId}",
+            actualSource(GoalFactSourceType.ACTIVITY,it.activityId,partId=it.phaseId)) }
         val points = facts.map { it.point }
         val recent = points.filter { it.at >= now - 28 * DAY }
         val analysis = GoalAnalysis(
@@ -101,7 +115,11 @@ object GoalProgress {
     }
 
     fun analyze(pack: Pack, goal: Goal, input: Input, tests: List<TestResult>, observations: List<Observation>, now: Long,
-                channel: GoalChannel = GoalChannel.AUTO, sourceKey: String? = null): GoalAnalysis {
+                channel: GoalChannel = GoalChannel.AUTO, sourceKey: String? = null): GoalAnalysis =
+        analyzeWithProofs(pack,goal,input,tests,observations,now,channel,sourceKey,emptyMap())
+
+    private fun analyzeWithProofs(pack: Pack, goal: Goal, input: Input, tests: List<TestResult>, observations: List<Observation>, now: Long,
+        channel: GoalChannel, sourceKey: String?, sourceProofs: Map<String,GoalFactSource>): GoalAnalysis {
         val spec=goal.exerciseTarget
         val protocol=RunningGoals.protocol(pack,goal)
         var explanation="Mesures déclarées de même métrique, unité et provenance ; aucune causalité déduite."
@@ -133,7 +151,8 @@ object GoalProgress {
                 explanation="Tests standardisés du même exercice, protocole, conditions et contexte de poids corporel connu. Les tests chronométrés, non chronométrés, séries de travail et lest sont séparés."
                 BenchmarkReview.comparable(exerciseTests,last).map { r ->
                     val value=if(spec!!.measure==GoalMeasure.DENSITY) r.value*60.0/r.seconds!! else r.value
-                    GoalFact(Point(r.at,value),"Test standardisé · ${pack.tests.first { it.id==r.protocol }.name}",r.id)
+                    GoalFact(Point(r.at,value),"Test standardisé · ${pack.tests.first { it.id==r.protocol }.name}",r.id,
+                        actualSource(GoalFactSourceType.TEST,r.id))
                 }
             }
             spec!=null && channel in setOf(GoalChannel.AUTO,GoalChannel.WORK) -> {
@@ -166,7 +185,8 @@ object GoalProgress {
                     (spec.measure !in setOf(GoalMeasure.REPS,GoalMeasure.DENSITY) || it.second.seconds==last?.second?.seconds) }
                     .groupBy { it.first.id }.values.map { group ->
                         val row=group.maxBy { it.third }
-                        GoalFact(Point(row.second.at,row.third,"normal",effortKnown),row.first.sources.joinToString { it.name }.ifBlank { "Série saisie" },row.second.id)
+                        GoalFact(Point(row.second.at,row.third,"normal",effortKnown),row.first.sources.joinToString { it.name }.ifBlank { "Série saisie" },row.second.id,
+                            actualSource(GoalFactSourceType.SET,row.second.id,row.first.id))
                     }
             }
             channel in setOf(GoalChannel.AUTO,GoalChannel.TESTS) && protocol!=null && scopedTests.any { RunningGoals.eligible(protocol,it,now) } -> {
@@ -174,7 +194,7 @@ object GoalProgress {
                 val eligible=scopedTests.filter { RunningGoals.eligible(protocol,it,now) }.distinctBy { it.id }.sortedWith(compareBy<TestResult> { it.at }.thenBy { it.id })
                 val last=eligible.last()
                 explanation="Tests standardisés de la même épreuve, même version et mêmes conditions comparables. Les autres distances et résultats libres restent séparés."
-                BenchmarkReview.comparable(eligible,last).map { GoalFact(Point(it.at,it.value),"Test standardisé · ${protocol.name}",it.id) }
+                BenchmarkReview.comparable(eligible,last).map { GoalFact(Point(it.at,it.value),"Test standardisé · ${protocol.name}",it.id,actualSource(GoalFactSourceType.TEST,it.id)) }
             }
             else -> {
                 val rows=observations.filter { spec==null && channel in setOf(GoalChannel.AUTO,GoalChannel.OBSERVATIONS) &&
@@ -183,7 +203,8 @@ object GoalProgress {
                 val source=rows.lastOrNull()?.source
                 if(protocol!=null) explanation="Relevés déclarés pour cette distance exacte ; ils ne remplacent pas un test standardisé et ne débloquent pas les allures spécifiques."
                 rows.filter { it.source.name==source?.name && it.source.origin==source.origin }
-                    .map { GoalFact(Point(it.at,it.value),it.source.name,it.id) }
+                    .map { GoalFact(Point(it.at,it.value),it.source.name,it.id,
+                        if(sourceKey=="realized")sourceProofs[it.id] else actualSource(GoalFactSourceType.OBSERVATION,it.id)) }
             }
         }
         if(relevantConflict) effortKnown=false

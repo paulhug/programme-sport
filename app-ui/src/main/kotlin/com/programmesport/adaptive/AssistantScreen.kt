@@ -196,12 +196,12 @@ private fun AssistantScreenWithSwitch(
     var privateMessageSent by rememberSaveable(conversation) { mutableStateOf(false) }
     fun privateQuestion(question: String) = AssistantPrivacyPolicy.privateQuestion(question)
     LaunchedEffect(generating, history) { if (!generating && history.isNotEmpty()) privateMessageSent = false }
-    val privateContent = selectedContext?.kind == "health_metric" ||
-        initialContext?.kind == "health_metric" && handledContextRequest != contextRequestId ||
+    val privateContent = privateAssistantScreenContext(selectedContext, state) ||
+        privateAssistantScreenContext(initialContext, state) && handledContextRequest != contextRequestId ||
         privateMessageSent || AssistantPrivacyPolicy.visibleHealth(history, visibleTurns) ||
         text.takeIf { it.isNotBlank() }?.let(::privateQuestion) == true ||
-        failedContext?.kind == "health_metric" || failedText?.let(::privateQuestion) == true ||
-        pendingContext?.kind == "health_metric" || pendingUserText?.let(::privateQuestion) == true
+        privateAssistantScreenContext(failedContext, state) || failedText?.let(::privateQuestion) == true ||
+        privateAssistantScreenContext(pendingContext, state) || pendingUserText?.let(::privateQuestion) == true
     val window=LocalContext.current.healthActivity()?.window
     DisposableEffect(window,privateContent) {
         val release=if(privateContent)HealthWindowPrivacy.acquire(window) else ({})
@@ -209,7 +209,9 @@ private fun AssistantScreenWithSwitch(
     }
 
     var showConversations by rememberSaveable { mutableStateOf(false) }
-    var showAlerts by rememberSaveable { mutableStateOf(false) }
+    var showAlerts by remember(conversation) { mutableStateOf(false) }
+    var alertsOwner by remember(conversation) { mutableStateOf<AssistantInputOwnership.Owner?>(null) }
+    var preparingCompletion by remember(conversation) { mutableStateOf(false) }
     var whyTurn by remember { mutableStateOf<AssistantTurn?>(null) }
     var diagnosticTurn by remember { mutableStateOf<AssistantTurn?>(null) }
     var review by remember(conversation) { mutableStateOf<Pair<AssistantTurn, AssistantProposal>?>(null) }
@@ -226,10 +228,10 @@ private fun AssistantScreenWithSwitch(
     DisposableEffect(conversation) {
         onDispose { intentLeases.forEach(vm.repo::closeAssistantCommit); intentLeases.clear() }
     }
-    var completing by remember { mutableStateOf<Activity?>(null) }
+    var completing by remember(conversation) { mutableStateOf<AssistantActivityCompletion?>(null) }
     var readinessOpen by remember { mutableStateOf(false) }
     var weeklyBudgetReview by remember { mutableStateOf<com.programmesport.experience.planning.WeeklyBudget2027?>(null) }
-    val privateDialog = listOfNotNull(whyTurn, diagnosticTurn, review?.first).any(AssistantPrivacyPolicy::privateTurn)
+    val privateDialog = listOfNotNull(whyTurn, diagnosticTurn, review?.first).any(AssistantPrivacyPolicy::privateTurn) || showAlerts || completing != null
     DisposableEffect(window, privateDialog) {
         val release = if (privateDialog) HealthWindowPrivacy.acquire(window) else ({})
         onDispose { release() }
@@ -331,6 +333,7 @@ private fun AssistantScreenWithSwitch(
                 is AssistantExecutableIntent.LiveReplacement -> { liveReplacementReview = AssistantReviewedIntent(executable, lease, reviewRequestToken); retained = true; return@launch }
                 is AssistantExecutableIntent.ShortSession -> { shortSessionReview = AssistantReviewedIntent(executable, lease, reviewRequestToken); retained = true; return@launch }
                 is AssistantExecutableIntent.NextSession -> { nextSessionReview = AssistantReviewedIntent(executable, lease, reviewRequestToken); retained = true; return@launch }
+                is AssistantExecutableIntent.ProgramChange -> { vm.prepareAssistantProgramChange(executable.expected, executable.after, turn.id); return@launch }
                 is AssistantExecutableIntent.GoalTarget -> { vm.prepareAssistantGoalTarget(executable.expected, executable.target, turn.id); return@launch }
                 is AssistantExecutableIntent.CompositeTarget -> {
                     val review = try {
@@ -404,6 +407,43 @@ private fun AssistantScreenWithSwitch(
     fun currentInput(): Boolean = inputOwnership.current(inputTicket, currentInputOwner(),
         rootInputEnabled() && lockControls?.state?.locked != true && inputLifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) &&
             ((initialContext == null && contextRequestId == 0L) || handledContextRequest == contextRequestId))
+    fun completionOwnerCurrent(owner: AssistantInputOwnership.Owner) =
+        currentInputOwner().copy(surfaceActive = false) == owner && rootInputEnabled() && rootSurfaceActive() &&
+            lockControls?.state?.locked != true && inputLifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
+    // The form keeps its private draft while paused. JournalGestureAuthority owns stale gestures;
+    // its accepted receipt is delivered after RESUMED instead of cancelling a completed write.
+    fun completionFormOwnerCurrent(owner: AssistantInputOwnership.Owner) =
+        currentInputOwner().copy(surfaceActive = false, lifecycleEpoch = 0) == owner.copy(lifecycleEpoch = 0) && rootSurfaceActive()
+    fun openCompletion(expected: Activity) {
+        val owner = alertsOwner ?: return
+        if (!showAlerts || preparingCompletion || !completionOwnerCurrent(owner)) return
+        preparingCompletion = true
+        scope.launch {
+            val lease = vm.repo.beginAssistantCommit(owner.conversation)
+            var retained = false
+            try {
+                val rows = withContext(Dispatchers.IO) { vm.repo.current() }
+                if (!showAlerts || !completionOwnerCurrent(owner) || !vm.repo.assistantCommitCurrent(lease)) return@launch
+                val fresh = Snapshot(rows, true)
+                val actual = fresh.activities.singleOrNull { it.id == expected.id }
+                require(actual != null && actual == expected && actual.state == ActivityState.PLANNED) {
+                    "Cette activité prévue a changé. Relis sa version actuelle avant de saisir le réalisé."
+                }
+                val zone = fresh.settings.timeZoneId ?: java.time.ZoneId.systemDefault().id
+                val draft = PlannedActivityRealization.prepare(requireNotNull(actual), System.currentTimeMillis(), zone)
+                completing = AssistantActivityCompletion(draft, owner, lease)
+                intentLeases += lease
+                showAlerts = false
+                retained = true
+            } catch (cancelled: kotlinx.coroutines.CancellationException) { throw cancelled }
+            catch (_: Exception) {
+                if (completionOwnerCurrent(owner)) vm.message.value = "Cette activité prévue doit être relue. Aucune réalisation n’a été enregistrée."
+            } finally {
+                preparingCompletion = false
+                if (!retained) vm.repo.closeAssistantCommit(lease)
+            }
+        }
+    }
     DisposableEffect(inputOwnership, inputLifecycle, focusManager) {
         val observer = LifecycleEventObserver { _, event ->
             if (inputOwnership.isOpen() && event in setOf(Lifecycle.Event.ON_PAUSE, Lifecycle.Event.ON_STOP, Lifecycle.Event.ON_DESTROY, Lifecycle.Event.ON_RESUME)) {
@@ -430,7 +470,7 @@ private fun AssistantScreenWithSwitch(
             (initialContext != null || contextRequestId > 0) && handledContextRequest != contextRequestId) return false
         if (!vm.sendToAssistant(prompt, state, requestConversation, selection)) return false
         inputOwnership.invalidate()
-        if(selection?.kind=="health_metric" || privateQuestion(prompt))privateMessageSent=true
+        if(privateAssistantScreenContext(selection, state) || privateQuestion(prompt))privateMessageSent=true
         contextJson=null
         return true
     }
@@ -540,7 +580,10 @@ private fun AssistantScreenWithSwitch(
             onOpenConversations = { if (!generating && currentInput()) showConversations = true },
             onOpenSettings = { if (currentInput()) navigate(AssistantNavigation("assistant-settings")) },
             alertCount = conflicts,
-            onOpenAlerts = { if (currentInput()) showAlerts = true },
+            onOpenAlerts = { if (currentInput()) {
+                alertsOwner = currentInputOwner().copy(surfaceActive = false)
+                showAlerts = true
+            } },
         )
         // Returning to the source is navigation, not conversation content. Keep the
         // existing action available when a long answer disposes the lazy header.
@@ -564,7 +607,7 @@ private fun AssistantScreenWithSwitch(
                     vm.assistantFailedContext.value == renderedFailedContext &&
                     vm.sendToAssistant(renderedFailedText, state, requestConversation, renderedFailedContext)) {
                     inputOwnership.invalidate()
-                    if (renderedFailedContext?.kind == "health_metric" || privateQuestion(renderedFailedText)) privateMessageSent = true
+                    if (privateAssistantScreenContext(renderedFailedContext, state) || privateQuestion(renderedFailedText)) privateMessageSent = true
                 }
             },
             onAction = ::perform,
@@ -652,7 +695,7 @@ private fun AssistantScreenWithSwitch(
             AssistantIntentReviewLease(vm, requestConversation, reviewed.lease, { if (outdoorReview === reviewed) outdoorReview = null }, requestToken = reviewed.requestToken) { isCurrent ->
                 AssistantOutdoorPreparation(request, vm.routeController, { if (outdoorReview === reviewed) outdoorReview = null },
                     { navigate(AssistantNavigation("routes")) }, { isCurrent() && reviewed.outdoorCurrent?.invoke() != false },
-                    onSelectedRequest = vm.routePlannerPrivateDraft::offerAssistantRequest,
+                    onSelectedRequest = { routeRequest, label -> vm.routePlannerPrivateDraft.offerAssistantRequest(routeRequest, label, vm.routeController) },
                     validate = reviewed.validateOutdoor ?: { false })
             }
         }
@@ -662,7 +705,7 @@ private fun AssistantScreenWithSwitch(
             AssistantIntentReviewLease(vm, requestConversation, reviewed.lease, { if (itineraryReview === reviewed) itineraryReview = null }, requestToken = reviewed.requestToken) { isCurrent ->
                 AssistantItineraryPreparation(reviewed.intent.request, vm.routeController, { if (itineraryReview === reviewed) itineraryReview = null },
                     { navigate(AssistantNavigation("routes")) }, { isCurrent() && reviewed.outdoorCurrent?.invoke() != false },
-                    vm.routePlannerPrivateDraft::offerAssistantRequest, validate = reviewed.validateOutdoor ?: { false })
+                    { routeRequest, label -> vm.routePlannerPrivateDraft.offerAssistantRequest(routeRequest, label, vm.routeController) }, validate = reviewed.validateOutdoor ?: { false })
             }
         }
     }
@@ -751,13 +794,20 @@ private fun AssistantScreenWithSwitch(
             },onCancel={weeklyBudgetReview=null},modifier=Modifier.verticalScroll(rememberScrollState()))
         }
     }
-    if (showAlerts) AlertsSheet(vm, state, { showAlerts = false }) { completing = it; showAlerts = false }
+    if (showAlerts) {
+        val shownOwner = alertsOwner
+        AlertsSheet(vm, state, { if (alertsOwner === shownOwner) { showAlerts = false; alertsOwner = null } },
+            onComplete = ::openCompletion, isCurrent = { showAlerts && shownOwner != null && completionOwnerCurrent(shownOwner) })
+    }
     if (readinessOpen) ReadinessSheet(readiness, { readinessOpen = false; navigate(AssistantNavigation("assistant-settings")) }) { readinessOpen = false }
     whyTurn?.let { turn -> WhySheet(turn) { whyTurn = null } }
     diagnosticTurn?.let { turn -> TurnDiagnosticSheet(turn) { diagnosticTurn = null } }
-    completing?.let { activity ->
-        ActivityForm(activity, state.activities, { completing = null }) { confirmed ->
-            vm.saveActivity(confirmed) { completing = null }
+    completing?.let { request ->
+        key(conversation, request) {
+            AssistantActivityCompletionHost(vm, state, request,
+                isCurrent = { completing === request && completionFormOwnerCurrent(request.owner) },
+                dismiss = { if (completing === request) completing = null },
+                openSaved = { id -> navigate(AssistantNavigation("activity", id)) })
         }
     }
     onDemandState?.let { demand ->
@@ -1401,17 +1451,17 @@ internal fun turnDiagnostic(turn: AssistantTurn): String {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun AlertsSheet(vm: AppModel, state: Snapshot, dismiss: () -> Unit, onComplete: (Activity) -> Unit) {
+private fun AlertsSheet(vm: AppModel, state: Snapshot, dismiss: () -> Unit, onComplete: (Activity) -> Unit, isCurrent: () -> Boolean) {
     ModalBottomSheet(onDismissRequest = dismiss) {
         Column(Modifier.padding(horizontal = 20.dp).padding(bottom = 24.dp).verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            AssistantAlerts(vm, state, onComplete)
+            AssistantAlerts(vm, state, onComplete, isCurrent)
         }
     }
 }
 
 @Composable
-private fun AssistantAlerts(vm: AppModel, state: Snapshot, onComplete: (Activity) -> Unit) {
+private fun AssistantAlerts(vm: AppModel, state: Snapshot, onComplete: (Activity) -> Unit, isCurrent: () -> Boolean) {
     val conflicts = state.activities.filter { it.reviewState == ReviewState.TO_REVIEW }
     if (conflicts.isNotEmpty()) Panel("Conflits à arbitrer") {
         Empty("Les valeurs ne sont jamais moyennées. Choisis la mesure à conserver ; les observations brutes et leurs provenances restent enregistrées.")
@@ -1421,7 +1471,7 @@ private fun AssistantAlerts(vm: AppModel, state: Snapshot, onComplete: (Activity
                 Empty(if (field == "distanceM") "Distances incompatibles" else "Durées incompatibles")
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     values.forEach { value ->
-                        OutlinedButton({ vm.saveActivity(ActivityFusion.resolveConflict(activity, field, value, System.currentTimeMillis())) }, Modifier.weight(1f)) {
+                        OutlinedButton({ if (isCurrent()) vm.saveActivity(activity, ActivityFusion.resolveConflict(activity, field, value, System.currentTimeMillis())) }, Modifier.weight(1f)) {
                             Text(if (field == "distanceM") "${number(value / 1000)} km" else "${number(value / 60)} min")
                         }
                     }
@@ -1435,8 +1485,8 @@ private fun AssistantAlerts(vm: AppModel, state: Snapshot, onComplete: (Activity
             Text("${assistantSportLabel(activity.sport)} · ${date(activity.at)}", style = MaterialTheme.typography.titleSmall)
             Empty("Aucun volume, crédit, fatigue ou progression tant que la réalisation n’est pas confirmée.")
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton({ vm.prepareCapabilityAction(CapabilityRequest.CancelPlannedActivity(activity.id)) }, Modifier.weight(1f)) { Text("Annuler") }
-                Button({ onComplete(activity.copy(state = ActivityState.COMPLETED, at = System.currentTimeMillis())) }, Modifier.weight(1f)) { Text("Réalisée") }
+                OutlinedButton({ if (isCurrent()) vm.prepareCapabilityAction(CapabilityRequest.CancelPlannedActivity(activity.id)) }, Modifier.weight(1f)) { Text("Annuler") }
+                Button({ if (isCurrent()) onComplete(activity) }, Modifier.weight(1f).testTag("assistant-planned-realize:${activity.id}")) { Text("Réalisée") }
             }
         }
     }

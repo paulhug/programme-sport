@@ -25,6 +25,10 @@ internal sealed interface AssistantExecutableIntent {
     data class ShortSession(val planId: String, val planBinding: String, val minutes: Int,
         val sourceSessionId: String? = null) : AssistantExecutableIntent
     data class GoalTarget(val expected: Goal, val target: Double) : AssistantExecutableIntent
+    data class ProgramChange(val expected: GoalProgram, val after: GoalProgram) : AssistantExecutableIntent {
+        val capability: String get() = if (expected.status == after.status) "edit_program_metadata"
+            else if (after.status == GoalProgramStatus.PAUSED) "pause_program" else "resume_program"
+    }
     data class CompositeTarget(val expected: Goal,
         val selection: com.programmesport.programme.CompositeTargetRevision.Selection,
         val target: Double) : AssistantExecutableIntent
@@ -43,8 +47,11 @@ internal data class AssistantIntentResolution(
     val followUps: List<AssistantAction> = emptyList(),
 ) {
     fun actionBinding(): String? = intent?.let {
-        val source = if (it is AssistantExecutableIntent.CompositeTarget)
-            Codec.json.encodeToString(it.expected) + "\n${it.selection}\n${it.target}" else it.toString()
+        val source = when (it) {
+            is AssistantExecutableIntent.CompositeTarget -> Codec.json.encodeToString(it.expected) + "\n${it.selection}\n${it.target}"
+            is AssistantExecutableIntent.ProgramChange -> Codec.json.encodeToString(it.expected) + "\n" + Codec.json.encodeToString(it.after)
+            else -> it.toString()
+        }
         "v11-intent:" + AssistantGateway.digest(source.toByteArray())
     }
     fun plan(original: String): AssistantTurnPlan = AssistantTurnPlan(
@@ -59,6 +66,7 @@ internal object AssistantIntentOrchestrator {
     private val datePattern = Regex("\\b(\\d{4}-\\d{2}-\\d{2}|\\d{1,2}/\\d{1,2}/\\d{4})\\b")
 
     fun creation(text: String, world: AssistantWorld, selected: AssistantContextSelection?): AssistantIntentResolution? {
+        if (AssistantProgramRequests.candidate(text, selected)) return null
         val request = AssistantAmbitionCreation.read(text, world, selected) ?: return null
         val plan = AssistantAmbitionCreation.plan(request)
         val intent = when {
@@ -78,6 +86,7 @@ internal object AssistantIntentOrchestrator {
         if (AssistantHealthRequests.safetyQuestion(text)) return null
         creation(text, world, selected)?.let { return it }
         if (includeSequence) AssistantActionSequences.resolve(text, world, selected)?.let { return it }
+        AssistantProgramRequests.resolve(text, world, selected)?.let { return it }
         AssistantOutdoorRequests.resolve(text)?.let { return it }
         AssistantLiveBudget.resolve(text, world, selected)?.let { return it }
         // Safety and negated commands keep their normal conversational/triage pipeline.

@@ -6,6 +6,7 @@ import com.programmesport.chemin.c4.CheminProjector
 import com.programmesport.chemin.c4.PathProject
 import com.programmesport.chemin.c4.PathFacts
 import com.programmesport.chemin.c4.reception.PathStructureCritic
+import com.programmesport.programme.ProgramPreparationCoverage
 import com.programmesport.chemin.c6.AmbitionProtocols
 import com.programmesport.chemin.c6.AmbitionProtocolQuestion
 import com.programmesport.experience.actions.*
@@ -75,6 +76,7 @@ internal class AmbitionAtelierController(
     private var confirmed = false
     private var step = AtelierStep.UNDERSTOOD
     private var project: PathProject? = null
+    private var preparation: ProgramPreparationCoverage.Reading? = null
     private var questions: List<AmbitionProtocolQuestion> = emptyList()
     val configuration = MutableStateFlow<AmbitionConfiguration?>(null)
     private var generation = 0L
@@ -83,16 +85,20 @@ internal class AmbitionAtelierController(
     private var persistenceTicket = 0L
     private var restorationPending = true
     private var openCreationAfterRestore = false
+    private var pendingEditorGoalId: String? = null
     private var restoreJob: Job? = null
     private var review: AmbitionReview? = null
     private var configurationReview: AmbitionConfigurationReview? = null
     val editingGoalId = MutableStateFlow<String?>(null)
     private var creationBeforeEdit: AmbitionDraft? = null
+    private var editingSourceGoal: Goal? = null
     private var openingGoal = false
-    private data class Prepared(val project: PathProject, val adoption: AmbitionReview? = null,
+    private data class Prepared(val project: PathProject?, val adoption: AmbitionReview? = null,
         val configuration: AmbitionConfigurationReview? = null,
-        val questions: List<AmbitionProtocolQuestion> = emptyList())
-    private data class Composed(val project: PathProject?, val questions: List<AmbitionProtocolQuestion>, val noticeFr: String? = null)
+        val questions: List<AmbitionProtocolQuestion> = emptyList(),
+        val preparation: ProgramPreparationCoverage.Reading? = null)
+    private data class Composed(val project: PathProject?, val questions: List<AmbitionProtocolQuestion>, val noticeFr: String? = null,
+        val preparation: ProgramPreparationCoverage.Reading? = null)
     private val gateway = AssistantGateway()
     private val mutableScene = MutableStateFlow(scene())
     val presentation = mutableScene.asStateFlow()
@@ -132,17 +138,23 @@ internal class AmbitionAtelierController(
                 restorationPending = false
                 val openAsPhrase = openCreationAfterRestore
                 openCreationAfterRestore = false
-                if (saved == null) { publishCreationInputReady(); return@launch }
+                if (saved == null) {
+                    val requested = pendingEditorGoalId; pendingEditorGoalId = null
+                    if (requested != null) openGoal(requested) else publishCreationInputReady()
+                    return@launch
+                }
                 phrase = saved.phrase
                 configuration.value = saved.configuration
                 confirmed = !openAsPhrase && saved.understandingConfirmed && AmbitionUnderstanding.understand(phrase).qualification.proceeds
                 step = if (openAsPhrase) AtelierStep.UNDERSTOOD else AtelierStep.entries.firstOrNull { it.name == saved.step } ?: AtelierStep.UNDERSTOOD
                 publish()
-                if (openAsPhrase) { persist(); readLater(phrase) } else if (confirmed) compose()
+                val requested = pendingEditorGoalId; pendingEditorGoalId = null
+                if (requested != null) openGoal(requested)
+                else if (openAsPhrase) { persist(); readLater(phrase) } else if (confirmed) compose()
             } catch (e: Exception) {
                 if (e is CancellationException) throw e
                 if (generation == initial && interactive) {
-                    restorationPending = false
+                    restorationPending = false; pendingEditorGoalId = null; openingGoal = false; busy.value = false
                     failure(e, "Le brouillon ne peut pas être relu ; aucune ambition n'a été créée.")
                 }
             }
@@ -157,10 +169,11 @@ internal class AmbitionAtelierController(
             invalidateModel()
             ++generation; work?.cancel(); restoreJob?.cancel(); busy.value = false; openingGoal = false
             if (action.value?.phase != ActionPhase.WRITING) dismissReview()
-            project = null; questions = emptyList(); publish()
+            project = null; preparation = null; questions = emptyList(); publish()
         } else if (adoptedGoalId.value == null && action.value?.phase != ActionPhase.WRITING) {
             when {
                 restorationPending -> restoreDraft()
+                editingGoalId.value != null && editingSourceGoal != null -> refresh()
                 editingGoalId.value != null -> openGoal(requireNotNull(editingGoalId.value))
                 confirmed -> { compose(); readLater(phrase) }
                 else -> readLater(phrase)
@@ -177,14 +190,14 @@ internal class AmbitionAtelierController(
         }
         if (text.length > 4000) { onError("Garde une phrase de moins de 4 000 caractères."); return }
         if (text == phrase && confirmed && adoptedGoalId.value == null) { returnToPhrase(); return }
-        openCreationAfterRestore = false
+        openCreationAfterRestore = false; pendingEditorGoalId = null
         restorationPending = false; restoreJob?.cancel()
         dismissReview()
         generation++
         work?.cancel(); busy.value = false
-        editingGoalId.value = null; creationBeforeEdit = null
+        editingGoalId.value = null; editingSourceGoal = null; creationBeforeEdit = null
         phrase = text; configuration.value = null; notice.value = null
-        confirmed = false; step = AtelierStep.UNDERSTOOD; project = null; questions = emptyList()
+        confirmed = false; step = AtelierStep.UNDERSTOOD; project = null; preparation = null; questions = emptyList()
         review = null; action.value = null; adoptedGoalId.value = null
         publish(); persist(); readLater(text)
     }
@@ -192,6 +205,8 @@ internal class AmbitionAtelierController(
     /** A navigation command is not a text edit. In-flight restoration and explicit conditions retain their owner. */
     fun openCreation() {
         if (!interactive || action.value?.phase == ActionPhase.WRITING) return
+        pendingEditorGoalId = null
+        if (restorationPending) { openingGoal = false; busy.value = false }
         if (editingGoalId.value != null) closeEditor()
         if (restorationPending) {
             openCreationAfterRestore = true
@@ -206,7 +221,7 @@ internal class AmbitionAtelierController(
     private fun returnToPhrase() {
         dismissReview()
         ++generation; work?.cancel(); busy.value = false
-        confirmed = false; step = AtelierStep.UNDERSTOOD; project = null; questions = emptyList(); notice.value = null
+        confirmed = false; step = AtelierStep.UNDERSTOOD; project = null; preparation = null; questions = emptyList(); notice.value = null
         publish(); persist()
     }
 
@@ -224,7 +239,7 @@ internal class AmbitionAtelierController(
             val choices = configuration.value?.choices.orEmpty().filterNot { it.requirementId == choice.requirementId } + choice
             val selected = AmbitionProtocols.configure(phrase, pack, choices)
             // Keep only the typed draft here; the asynchronous projection resolves sources from fresh facts.
-            project = null; questions = emptyList(); configuration.value = selected; notice.value = null
+            project = null; preparation = null; questions = emptyList(); configuration.value = selected; notice.value = null
             publish(); persist(); compose()
         } catch (e: Exception) { failure(e, "Ces conditions doivent être relues avant de continuer.") }
     }
@@ -232,7 +247,7 @@ internal class AmbitionAtelierController(
     /** Re-entering after a real test always rereads canonical facts instead of retaining a displayed result. */
     fun refresh() {
         if (!interactive || !confirmed || adoptedGoalId.value != null || action.value?.phase in setOf(ActionPhase.WRITING, ActionPhase.DONE)) return
-        dismissReview(); project = null; questions = emptyList(); publish(); compose()
+        dismissReview(); project = null; preparation = null; questions = emptyList(); publish(); compose()
     }
 
     fun showStep(value: AtelierStep) {
@@ -253,7 +268,14 @@ internal class AmbitionAtelierController(
     /** Existing goals keep their exact phrase/status/target. Only declared protocol context can change. */
     fun openGoal(goalId: String) {
         if (!interactive || action.value?.phase == ActionPhase.WRITING) return
+        if (restorationPending) {
+            pendingEditorGoalId = goalId; openingGoal = true; busy.value = true; publishCreationInputReady()
+            restoreDraft()
+            return
+        }
+        if (editingGoalId.value == goalId && editingSourceGoal != null) { refresh(); return }
         restorationPending = false; restoreJob?.cancel(); invalidateModel()
+        editingSourceGoal = null
         if (editingGoalId.value == null) creationBeforeEdit = if (adoptedGoalId.value == null)
             AmbitionDraft(phrase, step.name, confirmed, configuration.value) else null
         adoptedGoalId.value = null
@@ -262,7 +284,7 @@ internal class AmbitionAtelierController(
         work?.cancel(); busy.value = true
         editingGoalId.value = goalId; openingGoal = true
         phrase = ""; confirmed = false; configuration.value = null; notice.value = null
-        project = null; questions = emptyList(); publish()
+        project = null; preparation = null; questions = emptyList(); publish()
         work = ownerScope.launch {
             try {
                 val loaded = withContext(Dispatchers.Default) {
@@ -274,9 +296,10 @@ internal class AmbitionAtelierController(
                 }
                 if (generation != token) return@launch
                 editingGoalId.value = loaded.first.id
+                editingSourceGoal = loaded.first
                 phrase = loaded.first.name; configuration.value = loaded.first.ambitionConfiguration
                 confirmed = true; step = AtelierStep.KNOWN
-                project = loaded.second.project; questions = loaded.second.questions; notice.value = loaded.second.noticeFr
+                project = loaded.second.project; preparation = loaded.second.preparation; questions = loaded.second.questions; notice.value = loaded.second.noticeFr
                 adoptedGoalId.value = null; publish()
             } catch (e: Exception) {
                 if (e is CancellationException) throw e
@@ -291,22 +314,22 @@ internal class AmbitionAtelierController(
         if (action.value?.phase == ActionPhase.WRITING) return
         dismissReview(); invalidateModel()
         // Closing a not-yet-loaded creation does not turn an unknown saved draft into an empty edit.
-        if (restorationPending && editingGoalId.value == null) return
+        if (restorationPending && editingGoalId.value == null) { pendingEditorGoalId = null; openingGoal = false; busy.value = false; return }
         ++generation; work?.cancel(); busy.value = false
         if (editingGoalId.value == null) return
-        editingGoalId.value = null; openingGoal = false
+        editingGoalId.value = null; editingSourceGoal = null; openingGoal = false
         val saved = creationBeforeEdit
         creationBeforeEdit = null
         phrase = saved?.phrase.orEmpty(); configuration.value = saved?.configuration
         confirmed = saved?.understandingConfirmed == true
         step = AtelierStep.entries.firstOrNull { it.name == saved?.step } ?: AtelierStep.UNDERSTOOD
-        project = null; questions = emptyList(); notice.value = null; adoptedGoalId.value = null; publish()
+        project = null; preparation = null; questions = emptyList(); notice.value = null; adoptedGoalId.value = null; publish()
         if (confirmed) compose()
     }
 
     /** Called only after reset admission, before the canonical erasure. No old writer may outlive it. */
     suspend fun pauseForReset() {
-        invalidateModel(); restorationPending = false; openCreationAfterRestore = false
+        invalidateModel(); restorationPending = false; openCreationAfterRestore = false; pendingEditorGoalId = null
         ++generation
         ownerScope.coroutineContext.job.cancelAndJoin()
         work = null; persistence = null
@@ -317,8 +340,8 @@ internal class AmbitionAtelierController(
     /** The journal has been erased; clear presentation and the drained private draft without loading it. */
     suspend fun eraseAfterReset() {
         phrase = ""; confirmed = false; step = AtelierStep.UNDERSTOOD
-        project = null; questions = emptyList(); configuration.value = null
-        editingGoalId.value = null; creationBeforeEdit = null
+        project = null; preparation = null; questions = emptyList(); configuration.value = null
+        editingGoalId.value = null; editingSourceGoal = null; creationBeforeEdit = null
         review = null; configurationReview = null; action.value = null
         adoptedGoalId.value = null; notice.value = null
         publish()
@@ -339,7 +362,7 @@ internal class AmbitionAtelierController(
         } else {
             ++generation; work?.cancel(); invalidateModel(); busy.value = false
             phrase = ""; configuration.value = null; confirmed = false; step = AtelierStep.UNDERSTOOD
-            project = null; questions = emptyList(); notice.value = null; creationBeforeEdit = null
+            project = null; preparation = null; questions = emptyList(); notice.value = null; creationBeforeEdit = null
             review = null; configurationReview = null; action.value = null
             publish()
             // Successful adoption already owns disk cleanup; consuming navigation writes nothing.
@@ -353,6 +376,7 @@ internal class AmbitionAtelierController(
         val text = phrase
         val selected = configuration.value
         val existingGoal = editingGoalId.value
+        val expectedGoal = editingSourceGoal
         work?.cancel(); busy.value = true; dismissReview()
         work = ownerScope.launch {
             var produced: Prepared? = null
@@ -360,21 +384,19 @@ internal class AmbitionAtelierController(
             try {
                 val prepared = withContext(Dispatchers.Default) {
                     val facts = repo.ambitionFacts(pack)
-                    val current = CheminProjector.project(AmbitionUnderstanding.understand(text), facts,
-                        AmbitionProtocols.selections(text, facts, selected, setOfNotNull(existingGoal)))
-                    val findings = PathStructureCritic.check(current, facts)
-                    require(findings.isEmpty()) { "Le chemin ne peut pas être adopté : vérification incomplète." }
-                    val currentQuestions = AmbitionProtocols.catalogue(facts, text, selected, setOfNotNull(existingGoal))
-                    (if (existingGoal == null) Prepared(current,
-                        adoption = repo.prepareAmbition(current, 0, pack, configuration = selected),
-                        questions = currentQuestions)
-                    else Prepared(current, configuration = repo.prepareAmbitionConfiguration(existingGoal, selected, pack),
-                        questions = currentQuestions))
+                    requireCurrentEditorSource(facts, existingGoal, expectedGoal)
+                    val projection = readProjection(facts, text, selected, existingGoal)
+                    val current = projection.project
+                    (if (existingGoal == null) Prepared(requireNotNull(current) { "Relis les conditions avant de créer ce programme." },
+                        adoption = repo.prepareAmbition(requireNotNull(current), 0, pack, configuration = selected),
+                        questions = projection.questions, preparation = projection.preparation)
+                    else Prepared(current, configuration = repo.prepareAmbitionConfiguration(existingGoal, selected, pack, expectedGoal = requireNotNull(expectedGoal)),
+                        questions = projection.questions, preparation = projection.preparation))
                     .also { produced = it }
                 }
                 ensureActive()
                 if (generation != token) return@launch
-                project = prepared.project; review = prepared.adoption; configurationReview = prepared.configuration; questions = prepared.questions
+                project = prepared.project; preparation = prepared.preparation; review = prepared.adoption; configurationReview = prepared.configuration; questions = prepared.questions
                 val facts = prepared.adoption?.let { r -> ActionFacts(r.capability, r.objectFr,
                     r.changes(java.time.ZoneId.of(factsZone())).map { ActionChange(it.labelFr, it.beforeFr, it.afterFr) }, r.keptFr) }
                     ?: requireNotNull(prepared.configuration).let { r -> ActionFacts(r.capability, r.objectFr,
@@ -385,7 +407,7 @@ internal class AmbitionAtelierController(
                 step = AtelierStep.PATH; publish(); persist()
             } catch (e: Exception) {
                 if (e is CancellationException) throw e
-                if (generation == token && interactive) failure(e, "L'aperçu de l'ambition n'est pas disponible.")
+                if (generation == token && interactive) failure(e, editorFailure(e, "L'aperçu de l'ambition n'est pas disponible."))
             }
             finally {
                 if (!published) produced?.let { abandoned ->
@@ -454,23 +476,46 @@ internal class AmbitionAtelierController(
         val text = phrase
         val selected = configuration.value
         val existingGoal = editingGoalId.value
+        val expectedGoal = editingSourceGoal
         work?.cancel(); busy.value = true
         work = ownerScope.launch {
             try {
                 val composed = withContext(Dispatchers.Default) {
                     val facts = repo.ambitionFacts(pack)
+                    requireCurrentEditorSource(facts, existingGoal, expectedGoal)
                     readProjection(facts, text, selected, existingGoal)
                 }
                 if (generation == token && interactive) {
-                    project = composed.project; questions = composed.questions; notice.value = composed.noticeFr; publish()
+                    project = composed.project; preparation = composed.preparation; questions = composed.questions; notice.value = composed.noticeFr; publish()
                 }
             } catch (e: Exception) {
                 if (e is CancellationException) throw e
-                if (generation == token && interactive) failure(e, "Le chemin n'est pas disponible ; aucun programme n'a été ajouté.")
+                if (generation == token && interactive) failure(e, editorFailure(e, "Le chemin n'est pas disponible ; aucun programme n'a été ajouté."))
             }
             finally { if (generation == token) busy.value = false }
         }
     }
+
+    private fun projectCurrentContext(facts: PathFacts, text: String, selections: Map<String, CapacitySelection>, goalId: String?): PathProject {
+        if (goalId == null) return CheminProjector.project(AmbitionUnderstanding.understand(text), facts, selections)
+        val zone = java.time.ZoneId.of(facts.journal.input.settings.timeZoneId ?: java.time.ZoneId.systemDefault().id)
+        val canonical = com.programmesport.programme.CanonicalProgramContext.read(goalId, facts, zone)
+        require(canonical.view.sourceGoal.name == text) { "La phrase de cette ambition a changé." }
+        require(canonical.view.trainingEnabled) { "Cette ambition ou son programme est en pause ; aucune nouvelle prescription." }
+        return com.programmesport.programme.CanonicalProgramContext.decorate(
+            CheminProjector.project(com.programmesport.programme.CanonicalProgramContext.understand(canonical.view.effectiveGoal, zone), facts, selections), canonical.view)
+    }
+
+    private class EditorSourceChanged : IllegalArgumentException()
+    private fun requireCurrentEditorSource(facts: PathFacts, goalId: String?, expected: Goal?) {
+        if (goalId == null) return
+        val current = facts.journal.entries.singleOrNull { it.kind == "goal" && it.entity == goalId && !it.deleted }
+            ?.let { runCatching { Codec.json.decodeFromString<Goal>(it.payload) }.getOrNull() }
+        if (expected == null || current != expected) throw EditorSourceChanged()
+    }
+    private fun editorFailure(error: Exception, fallback: String) = if (error is EditorSourceChanged)
+        "Cette ambition a changé depuis l’ouverture. Tes choix restent dans ce brouillon ; ferme puis rouvre sa fiche pour relire la version actuelle avant toute confirmation."
+        else fallback
 
     private fun readProjection(facts: PathFacts, text: String, selected: AmbitionConfiguration?, existingGoal: String?): Composed {
         require(facts.canonicalRevision == com.programmesport.chemin.c6.AmbitionAdoption.revision(facts.journal.entries)) {
@@ -479,14 +524,18 @@ internal class AmbitionAtelierController(
         val exclusions = setOfNotNull(existingGoal)
         // An exact persisted edit may read its own declaration. A creation or modified draft
         // never acquires that authority merely because another Goal has the same words.
-        val canonicalGoal = facts.journal.input.goals.singleOrNull {
-            it.id == existingGoal && it.name == text && it.ambitionConfiguration == selected
-        }?.takeIf { goal ->
-            val head = facts.journal.entries.singleOrNull {
-                it.kind == "goal" && it.entity == goal.id && !it.deleted &&
-                    it.at in 0..facts.at && it.recorded in 0..facts.at
-            }
-            head != null && runCatching { Codec.json.decodeFromString<Goal>(head.payload) }.getOrNull() == goal
+        val canonicalGoal = facts.journal.entries.singleOrNull {
+            it.kind == "goal" && it.entity == existingGoal && !it.deleted &&
+                it.at in 0..facts.at && it.recorded in 0..facts.at
+        }?.let { runCatching { Codec.json.decodeFromString<Goal>(it.payload) }.getOrNull() }
+            ?.takeIf { it.id == existingGoal && it.name == text && it.ambitionConfiguration == selected }
+        if (existingGoal != null) {
+            val zone = java.time.ZoneId.of(facts.journal.input.settings.timeZoneId ?: java.time.ZoneId.systemDefault().id)
+            val canonical = com.programmesport.programme.CanonicalProgramContext.read(existingGoal, facts, zone)
+            if (!canonical.view.trainingEnabled) return Composed(null,
+                AmbitionProtocols.catalogue(facts, text, selected, exclusions),
+                "Cette ambition ou son programme est en pause. Les conditions restent modifiables avec confirmation ; aucune nouvelle séance n’est proposée.",
+                preparation = ProgramPreparationCoverage.read(canonical, null, facts))
         }
         val selections = try {
             if (canonicalGoal != null) AmbitionProtocols.selections(canonicalGoal, facts)
@@ -498,14 +547,23 @@ internal class AmbitionAtelierController(
             return Composed(null, AmbitionProtocols.catalogue(facts, text, null, exclusions),
                 (e.message ?: "Les choix conservés doivent être relus.") + " Aucun chemin actuel n'est affiché ; choisis à nouveau les conditions avant la revue.")
         }
-        val current = CheminProjector.project(AmbitionUnderstanding.understand(text), facts, selections)
+        val current = projectCurrentContext(facts, text, selections, existingGoal)
         require(PathStructureCritic.check(current, facts).isEmpty()) { "La vérification du chemin a refusé cette proposition." }
-        return Composed(current, AmbitionProtocols.catalogue(facts, text, selected, exclusions))
+        val coverage = existingGoal?.let { goalId ->
+            val zone = java.time.ZoneId.of(facts.journal.input.settings.timeZoneId ?: java.time.ZoneId.systemDefault().id)
+            ProgramPreparationCoverage.read(com.programmesport.programme.CanonicalProgramContext.read(goalId, facts, zone), current, facts)
+        }
+        return Composed(current, AmbitionProtocols.catalogue(facts, text, selected, exclusions), preparation = coverage)
     }
 
     private fun factsZone() = project?.capacities?.zoneId ?: "UTC"
-    private fun scene() = AmbitionScenes.atelier(AmbitionUnderstanding.understand(phrase), project, step, confirmed,
-        protocolNames = pack.tests.associate { it.id to it.name })
+    private fun scene(): AmbitionAtelierScene {
+        val current = preparation?.takeIf { it.goalId == editingGoalId.value && it.project == project }
+        val spec = current?.ambition ?: project?.ambitions?.singleOrNull()?.takeIf { it.phrase == phrase }
+            ?: AmbitionUnderstanding.understand(phrase)
+        return AmbitionScenes.atelier(spec, project, step, confirmed,
+            protocolNames = pack.tests.associate { it.id to it.name }, preparation = current)
+    }
     private fun publish() {
         publishCreationInputReady()
         val current = scene()

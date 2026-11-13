@@ -123,8 +123,22 @@ private fun LineView(line: ProgressLine, open: (String) -> Unit) {
 
 /** Page de détail : graphe-instrument, lecture exacte, faits datés, notes de comparabilité. */
 @Composable
-internal fun ProgressDetail2027(detail: ProgressDetail, manageGoal: (() -> Unit)? = null, contextFr: String? = null, back: () -> Unit) {
-    var selected by remember(detail.key) { mutableStateOf(detail.chart?.points?.lastOrNull()?.point?.id) }
+internal fun ProgressDetail2027(detail: ProgressDetail, manageGoal: (() -> Unit)? = null, contextFr: String? = null,
+    onOpenSource: ((com.programmesport.GoalFactSource)->Unit)? = null, back: () -> Unit) {
+    var selected by remember(detail.key) { mutableStateOf<String?>(null) }
+    val sourceOwner=remember(detail.key) {java.util.concurrent.atomic.AtomicBoolean(true)}
+    DisposableEffect(sourceOwner) {onDispose {sourceOwner.set(false)}}
+    fun openSource(proof:com.programmesport.GoalFactSource) {if(sourceOwner.get())onOpenSource?.invoke(proof)}
+    // Legacy goal scenes still use ordinal IDs. A changed reading cannot prove that
+    // ordinal refers to the same fact; keep this proof in RAM and require a new choice.
+    var selectedRevision by remember(detail.key) {mutableStateOf<Any?>(null)}
+    val legacyGoal=detail.key.startsWith("goal:") && !detail.sourceIdentityStable
+    val readingRevision=if(legacyGoal)listOf(detail.chart,detail.rows) else null
+    val selectionCurrent=selected==null || !legacyGoal || selectedRevision==readingRevision
+    val pointIds=if(selectionCurrent)detail.chart?.points.orEmpty().map {it.point.id} else emptyList()
+    val selectedId=ProgressReadingRules.selectedId(pointIds,selected)
+    fun choose(id:String) {selected=id;selectedRevision=readingRevision}
+    SideEffect {if(!selectionCurrent)selectedRevision=null}
     Page("") {
         TextButton(back, Modifier.testTag("progress-detail-back")) { Text("← Progrès") }
         contextFr?.let { Text(it, Modifier.testTag("progress-battery-context")) }
@@ -136,10 +150,20 @@ internal fun ProgressDetail2027(detail: ProgressDetail, manageGoal: (() -> Unit)
             Text(detail.subtitleFr, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         detail.chart?.let { chart ->
-            ProgressChart2027(chart, selected) { selected = it.point.id }
-            chart.points.firstOrNull { it.point.id == selected }?.let { p ->
+            ProgressChart2027(chart, selectedId, selectionUnavailable=selected!=null && selectedId==null) { choose(it.point.id) }
+            if (selected != null && selectedId == null) Text(
+                "Le repère choisi a été corrigé, retiré ou se trouve hors de la période affichée.",
+                Modifier.testTag("progress-selection-missing").semantics {liveRegion=LiveRegionMode.Polite})
+            if (selected != null) TextButton({selected=null;selectedRevision=null},Modifier.testTag("progress-follow-latest")) {Text("Lire le dernier repère")}
+            chart.points.singleOrNull { it.point.id == selectedId }?.let { p ->
                 Text(p.point.readingFr, style = MaterialTheme.typography.titleMedium,
                     modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }.testTag("progress-readout"))
+            }
+            if(selectedId!=null) {
+                val proof=detail.rows.singleOrNull {it.id==selectedId}?.sourceProof
+                if(proof!=null && onOpenSource!=null) OutlinedButton({openSource(proof)},
+                    Modifier.fillMaxWidth().heightIn(min=48.dp).testTag("progress-open-source")) {Text("Ouvrir la source de ce repère")}
+                else if(proof==null) Text("Source exacte non fournie pour ce repère.",Modifier.testTag("progress-source-unknown"),style=MaterialTheme.typography.bodySmall)
             }
             chart.axisNoteFr?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
             Text("Points pleins : comparables et reliés. Points creux : présents mais pas comparables. Une période sans mesure n'est jamais reliée.",
@@ -150,14 +174,17 @@ internal fun ProgressDetail2027(detail: ProgressDetail, manageGoal: (() -> Unit)
         Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.testTag("progress-rows")) {
             detail.rows.take(60).forEach { r ->
                 // Date au-dessus de la valeur : rien ne se coupe sur un téléphone, même avec l'heure et « non comparable ».
-                Column(Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(12.dp)).clickable { selected = r.id }.padding(vertical = 4.dp),
+                Column(Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(12.dp)).clickable { choose(r.id) }.padding(vertical = 4.dp),
                     verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(r.dateFr, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f, fill = false))
                         if (!r.comparable) Text("non comparable", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.tertiary)
                     }
-                    Text(r.valueFr, style = MaterialTheme.typography.bodyMedium, fontWeight = if (r.id == selected) FontWeight.SemiBold else FontWeight.Normal)
+                    Text(r.valueFr, style = MaterialTheme.typography.bodyMedium, fontWeight = if (r.id == selectedId) FontWeight.SemiBold else FontWeight.Normal)
                     r.noteFr?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                    r.sourceProof?.let {proof -> onOpenSource?.let {open ->
+                        TextButton({openSource(proof)},Modifier.fillMaxWidth().heightIn(min=48.dp).testTag("progress-row-source-${r.id}")) {Text("Ouvrir cette source")}
+                    } }
                 }
             }
             if (detail.rows.size > 60) Text("${detail.rows.size - 60} faits plus anciens restent dans l'historique.", style = MaterialTheme.typography.bodySmall)
@@ -167,7 +194,7 @@ internal fun ProgressDetail2027(detail: ProgressDetail, manageGoal: (() -> Unit)
 
 /** Le graphe-instrument : toucher ou glisser choisit un point exact ; TalkBack passe d'un point à l'autre. */
 @Composable
-internal fun ProgressChart2027(scene: ProgressChartScene, selectedId: String?, onSelect: (PlacedPoint) -> Unit) {
+internal fun ProgressChart2027(scene: ProgressChartScene, selectedId: String?, selectionUnavailable: Boolean = false, onSelect: (PlacedPoint) -> Unit) {
     val primary = MaterialTheme.colorScheme.primary
     val ink = MaterialTheme.colorScheme.onSurface
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
@@ -185,8 +212,16 @@ internal fun ProgressChart2027(scene: ProgressChartScene, selectedId: String?, o
         .semantics {
             contentDescription = scene.descriptionFr
             customActions = listOf(
-                CustomAccessibilityAction("Point précédent") { ProgressCharts.step(current, selectedId, -1)?.let(onSelect); true },
-                CustomAccessibilityAction("Point suivant") { ProgressCharts.step(current, selectedId, 1)?.let(onSelect); true },
+                CustomAccessibilityAction("Point précédent") {
+                    if(selectionUnavailable)return@CustomAccessibilityAction false
+                    val id=ProgressReadingRules.neighbor(current.points.map {it.point.id},selectedId,-1)
+                    current.points.singleOrNull {it.point.id==id}?.let {onSelect(it);true} ?: false
+                },
+                CustomAccessibilityAction("Point suivant") {
+                    if(selectionUnavailable)return@CustomAccessibilityAction false
+                    val id=ProgressReadingRules.neighbor(current.points.map {it.point.id},selectedId,1)
+                    current.points.singleOrNull {it.point.id==id}?.let {onSelect(it);true} ?: false
+                },
             )
         }
         .pointerInput(scene, leftDp) {

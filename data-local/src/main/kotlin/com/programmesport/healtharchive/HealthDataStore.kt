@@ -18,6 +18,7 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
     private val mutablePresentationEpoch=kotlinx.coroutines.flow.MutableStateFlow(synchronized(gate) {dashboardProjectionStore.presentationEpoch()})
     /** Destructive committed changes invalidate retained UI facts before ordinary refreshes. */
     val presentationEpoch:kotlinx.coroutines.flow.StateFlow<Long> = mutablePresentationEpoch
+    fun archivePresentationEpoch():Long = synchronized(gate) {dashboardProjectionStore.presentationEpoch()}
     fun projectionBounds():Pair<Instant,Instant>? = synchronized(gate) {dashboardProjectionStore.bounds()}
     /** A compact committed SQLCipher view; this getter never opens archive pages or heads. */
     fun dashboardProjection(from:java.time.LocalDate,through:java.time.LocalDate,zone:java.time.ZoneId):HealthDashboardProjection? =
@@ -684,6 +685,18 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
     fun confirm(id: String, userConfirmed: Boolean): HealthImportReport {
         require(userConfirmed) { "HEALTH_CONFIRMATION_REQUIRED" };return apply(id,true)
     }
+    /** Source epoch is checked before TX admission. The final callback checks ticket/
+     * consent but allows the transaction's own record updates to advance presentation. */
+    fun confirm(id:String,userConfirmed:Boolean,expectedSourceEpoch:Long,checkActive:()->Unit,
+        onCommitted:(Long)->Unit):HealthImportReport = synchronized(gate) {
+        require(userConfirmed) {"HEALTH_CONFIRMATION_REQUIRED"}
+        if(dashboardProjectionStore.presentationEpoch()!=expectedSourceEpoch)
+            throw CancellationException("Health archive source retired")
+        val report=apply(id,true,checkActive=checkActive)
+        // RAM-only callback before releasing the gate; no source can interleave a reset.
+        onCommitted(dashboardProjectionStore.presentationEpoch())
+        report
+    }
     /** Same transaction as admission, including the durable caller's current ownership. */
     fun confirmHealthConnectFamily(id:String,type:String,expectedTicket:String,checkActive:()->Unit={}):HealthImportReport =
         apply(id,true,setOf(type),expectedTicket,checkActive)
@@ -1312,6 +1325,42 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
             days
         }
     }
+    /** Immutable import-page prefix receipt, existing index metadata only. No raw blob,
+     * chunk, record or sample decode. The source presentation epoch retires restored data. */
+    fun importPageStamp(id:String,expectedPages:Int,prefixPages:Int=expectedPages,
+        checkActive:()->Unit={}):String? = synchronized(gate) {
+        require(expectedPages in 0..MAX_PAGES && prefixPages in 0..expectedPages)
+        checkActive()
+        if(!sql("SELECT 1 FROM imports WHERE id=?",id).use {it.moveToFirst()})return@synchronized null
+        val count=sql("SELECT COUNT(*) FROM pages WHERE runId=?",id).use {it.moveToFirst();it.getInt(0)}
+        if(count!=expectedPages)return@synchronized null
+        val digest=java.security.MessageDigest.getInstance("SHA-256")
+        digest.update(("import-dates-prefix-v1|"+id+"|"+dashboardProjectionStore.presentationEpoch()+"|").toByteArray())
+        var read=0
+        sql("SELECT ordinal,digest FROM pages WHERE runId=? AND ordinal<? ORDER BY ordinal",id,prefixPages).use {cursor->
+            while(cursor.moveToNext()) {
+                checkActive()
+                if(cursor.getInt(0)!=read)return@synchronized null
+                val pageDigest=cursor.getString(1)
+                if(pageDigest.length!=64 || pageDigest.any {it !in '0'..'9' && it !in 'a'..'f'})return@synchronized null
+                digest.update((read.toString()+":"+pageDigest+";").toByteArray())
+                read++
+            }
+        }
+        checkActive()
+        if(read!=prefixPages)return@synchronized null
+        digest.digest().joinToString("") {"%02x".format(it)}
+    }
+
+    /** A caller with an exact initial/final importPageStamp avoids decoding the entire
+     * task envelope once per raw page. Existing two-argument callers stay unchanged. */
+    fun pendingPage(id:String,ordinal:Int,expectedPages:Int,checkActive:()->Unit):ArchiveBatch = synchronized(gate) {
+        require(expectedPages in 1..MAX_PAGES && ordinal in 0 until expectedPages)
+        checkActive()
+        check(sql("SELECT 1 FROM imports WHERE id=?",id).use {it.moveToFirst()}) {"HEALTH_IMPORT_CHANGED"}
+        page("$id:$ordinal").also {checkActive()}
+    }
+
     fun pendingPage(id: String, ordinal: Int): ArchiveBatch = synchronized(gate) {
         val r=requireNotNull(run(id));require(ordinal in 0 until r.pages);page("$id:$ordinal")
     }

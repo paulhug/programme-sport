@@ -216,7 +216,8 @@ class MainActivity : ComponentActivity() {
             val journalGestures=remember(appLock.controller) {JournalGestureAuthority(
                 generation={appLock.controller.authorizationGeneration},
                 allowed={!appLock.controller.state.value.locked && !appLock.controller.state.value.busy &&
-                    lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)})}
+                    lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)},
+                sourceGeneration={vm.dataEpoch.value})}
             SideEffect {vm.bindJournalGestureAuthority(journalGestures)}
             ObserveNarrationPresentation(vm)
             DisposableEffect(journalGestures) {onDispose {journalGestures.close()}}
@@ -519,7 +520,8 @@ fun SportApp(
         openedOutingId=null;openTraceRestore=false
         measuredTraceId = null
         measuredReturnActivityId = null
-        if (navigationMemory.routePlan.value != plan) vm.routeController.invalidate()
+        val provenAssistantTransfer = plan == null && vm.routePlannerPrivateDraft.hasCurrentAssistantTransfer(vm.routeController)
+        if (navigationMemory.routePlan.value != plan && !provenAssistantTransfer) vm.routeController.invalidate()
         navigationMemory.routePlan.value = plan
         routePlanId = plan?.id
         routeOriginTab = tab
@@ -1701,8 +1703,8 @@ fun SportApp(
                     if (!routeOutingVisible) {
                         val routeContext by vm.routeController.state.collectAsStateWithLifecycle()
                         val savedRoute = routeContext.selected?.id?.takeIf { id -> state.routes.any { it.id == id } }
-                        AssistantContextEntry(if (savedRoute != null) AssistantScreenQuestions.route(savedRoute)
-                            else AssistantScreenQuestion("Aide-moi à préparer une sortie Outdoor adaptée à mon programme."), askScreenContext)
+                        val linkedSession = programSessionId?.takeIf { id -> state.sessions.any { it.id == id } }
+                        AssistantContextEntry(AssistantScreenQuestions.outdoor(savedRoute, linkedSession), askScreenContext)
                     }
                     Box(Modifier.weight(1f)) {
                     RoutePlannerScreen(
@@ -2019,6 +2021,17 @@ fun SportApp(
                             if (currentGoal == expectedGoal && currentGoal?.programId == expectedParent.id && currentParent == expectedParent)
                                 ambitionGoalId = expectedGoal.id
                             else vm.message.value = "L’objectif ou son programme a changé. Reprends depuis ses données actuelles."
+                        }, onAsk = askProgram@{ expectedParent ->
+                            if (navigationDataEpoch != vm.dataEpoch.value || !vm.journalGestureAccepted(journalGesture)) return@askProgram
+                            val expectedHead = state.entries.singleOrNull { it.kind == "goal_program" && it.entity == expectedParent.id }
+                            val currentHead = vm.state.value.entries.singleOrNull { it.kind == "goal_program" && it.entity == expectedParent.id }
+                            val parent = vm.state.value.goalPrograms.singleOrNull { it.id == expectedParent.id }
+                            if (expectedHead == null || expectedHead != currentHead || parent != expectedParent) {
+                                vm.message.value = "Ce programme a changé. Rouvre sa source avant de demander son explication."
+                            } else {
+                                val question = AssistantScreenQuestions.program(expectedParent.id)
+                                askScreenContext(question.selection, question.prompt)
+                            }
                         })
                 }
             } else if (settingsOpen) {
@@ -2240,6 +2253,22 @@ fun SportApp(
                                     openHealth = { selectFeature("health") },
                                     manageGoal = { id -> managingProgressGoal = id; modal = "progress-goal-actions" },
                                     onInspectSource = proofInspector::open,
+                                    onOpenProgressSource = openProgressSource@{ lease ->
+                                        val current=vm.state.value
+                                        if(navigationDataEpoch!=vm.dataEpoch.value || !vm.journalGestureAccepted(journalGesture) || !lease.isCurrent(current)) {
+                                            vm.message.value="Cette source a changé ou n’est plus disponible. Relis la progression."
+                                            return@openProgressSource
+                                        }
+                                        val resolved=lease.source?.let {ProgressSources.resolve(it,current)}
+                                        if(resolved==null)vm.message.value="Cette source ne peut pas être ouverte ; aucune autre mesure n’a été choisie."
+                                        else when(resolved.navigation.kind) {
+                                            "session" -> trainingRecapId=resolved.navigation.id
+                                            "activity" -> current.activities.singleOrNull {it.id==resolved.navigation.id}?.let {activity=it;modal="activity-details"}
+                                            "test" -> {testRequest="result:${resolved.navigation.id}";testsOpen=true}
+                                            "observation" -> current.observations.singleOrNull {it.id==resolved.navigation.id}?.let {observation=it;modal="observation"}
+                                            else -> vm.message.value="Cette source n’est pas disponible depuis la progression."
+                                        }
+                                    },
                                     readAmbitionFacts = { vm.repo.ambitionFacts(vm.pack) },
                                     ambitionHeadRevisions = remember(vm.repo) {
                                         vm.repo.objectSearchRevisions(Journal.kinds - setOf("assistant_turn", "conversation_meta"))
@@ -2398,7 +2427,9 @@ fun SportApp(
                         val saved = current.activities.singleOrNull { it.id == owner.id }
                         if (owner.kind == "activity" && exact != null && saved != null) {
                             trainingRecapId = null; activity = saved; modal = "activity-details"
-                        } else vm.message.value = "Cette source est historique, corrigée ou supprimée ; aucune autre révision n’est ouverte à sa place."
+                        } else if (owner.kind == "test" && exact != null && current.tests.singleOrNull { it.id == owner.id } != null) {
+                            askOpen(com.programmesport.experience.copilot.SelfNode.Test(owner.id))
+                        } else vm.message.value = "Cette source a changé, a été retirée ou n’a pas de fiche ouvrable ici ; aucune autre révision n’est ouverte à sa place."
                     }
                     ProactiveSessionCoach(vm, state, session,
                     started = { trainingRecapId = null; dispatchSessionSwitch(com.programmesport.experience.training.OnDemandAction2027.RESUME_SESSION) }) })

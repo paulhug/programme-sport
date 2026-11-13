@@ -25,7 +25,9 @@ class SessionGuidanceAdmissionTest {
     @Test fun timerExpiryRetiresPendingRestWordsWithoutChangingSessionOrValidatingASet() {
         val resting = source.copy(stage = Stage.REST, timer = Timer(at.wall, at.mono, at.boot, 2))
         val ticket = SessionGuidanceAdmission.capture(resting, at)
-        assertTrue(SessionGuidanceAdmission.admits(ticket, resting, at.copy(mono = at.mono + 1999)))
+        assertFalse("le compteur annoncé a déjà changé de seconde", SessionGuidanceAdmission.admits(ticket, resting, at.copy(mono = at.mono + 1999)))
+        val fresh = at.copy(mono = at.mono + 1999)
+        assertTrue(SessionGuidanceAdmission.admits(SessionGuidanceAdmission.capture(resting, fresh), resting, fresh))
         assertFalse(SessionGuidanceAdmission.admits(ticket, resting, at.copy(mono = at.mono + 2000)))
         assertTrue(resting.actual.isEmpty())
         assertEquals(2, resting.timer!!.seconds)

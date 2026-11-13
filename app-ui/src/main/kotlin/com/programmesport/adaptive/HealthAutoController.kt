@@ -72,7 +72,9 @@ class HealthAutoController(
             try { androidx.health.connect.client.permission.HealthPermission.PERMISSION_READ_HEALTH_DATA_HISTORY in client.permissionController.getGrantedPermissions() }
             catch(c: CancellationException) {throw c}
             catch(_: Exception) {null}
-        }, {token, gen -> work.archive(token,gen)})
+        }, {token, gen -> work.archive(token,gen)},publicationAllowed={
+            admitted() && civilCurrent() && data.setting("hc_auto_choice")==expectedChoice
+        })
     }
 
     /**

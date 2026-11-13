@@ -229,35 +229,54 @@ object V11GeneralMethods {
             return LiftPlan(null, emptyList(), emptyList(), "Pour le ${lift.nameFr}, confirme d’abord ce matériel dans Matériel : ${names.joinToString(", ")}.")
         }
         val foundation = template(f.pack, "foundation")
-        val recorded = estimatedMax(input, lift.exercise, f.at)
-        val measuredSetId = recorded?.second?.firstOrNull { it.kind == "set" }?.id
-        val convention = input.activities.flatMap { it.sets }.firstOrNull { it.id == measuredSetId }?.load?.kind
-            ?: input.equipment.firstOrNull { it.id == loadEquipment }?.kind
-        val unit = when(convention) {
+        val gear = input.equipment.singleOrNull { it.id == loadEquipment && it.confirmed && it.valid() }
+            ?: return LiftPlan(null, emptyList(), emptyList(), "Matériel de charge à relire avant de préparer le ${lift.nameFr}.")
+        val numeric = gear.kind in setOf(LoadKind.BAR_TOTAL, LoadKind.PAIR, LoadKind.OBJECT, LoadKind.MACHINE)
+        // Historical kilograms remain historical when equipment or its convention changes.
+        // Removing a palette value does not erase an old result in the SAME convention.
+        val historical = estimatedMax(input, lift.exercise, f.at)
+        val comparable = input.activities.map { activity -> activity.copy(sets = activity.sets.filter { row ->
+            row.load.equipment == gear.id && row.load.kind == gear.kind &&
+                (gear.kind != LoadKind.BAR_TOTAL || row.load.tare == gear.tare)
+        }) }
+        val recorded = if(numeric) estimatedMax(input.copy(activities = comparable), lift.exercise, f.at) else null
+        val changedConvention = historical != null && recorded == null
+        val unit = when(gear.kind) {
             LoadKind.PAIR -> "kg par main"
             LoadKind.BAR_TOTAL -> "kg au total, barre comprise"
             LoadKind.MACHINE -> "kg affichés sur la machine"
             else -> "kg"
         }
-        // Un niveau déclaré (« actuellement 60 kg ») est pris comme déclaré, tant qu'aucune série enregistrée ne le remplace.
-        val max = recorded?.first ?: goal.currentKg?.takeIf { it.isFinite() && it>0 }
+        // An old declared level has no new equipment convention attached to it.
+        val max = if(!numeric || changedConvention) null else recorded?.first ?: goal.currentKg?.takeIf { it.isFinite() && it>0 }
         val origin = if (recorded != null) "estimé à partir de tes séries des 8 dernières semaines" else "déclaré dans ton ambition"
         val target = goal.targetKg?.takeIf { it.isFinite() && it>0 }
         val warmup = foundation?.steps?.filter { it.block == Block.WARMUP }.orEmpty()
         val cooldown = foundation?.steps?.filter { it.block == Block.COOLDOWN }.orEmpty()
         val core = foundation?.steps?.filter { it.block == Block.CORE }.orEmpty()
-        val (main, reasons, measures) = if (max == null) Triple(
+        val share = if (cautious && recorded == null) 0.65 else 0.75
+        val available = max?.let { maximum -> gear.values.filter { kg -> kg.isFinite() && kg>0 && kg<=maximum*share &&
+            gear.allows(Load(gear.kind,kg,gear.id,tare=if(gear.kind==LoadKind.BAR_TOTAL)gear.tare else null)) }.maxOrNull() }
+        val noWorkPalette = max != null && gear.values.isNotEmpty() && available == null
+        val (main, reasons, measures) = if (max == null || noWorkPalette) Triple(
             Step("v11-${lift.exercise}-repere", lift.exercise, Block.MAIN, 4, 5, load = Load(LoadKind.EQUIPMENT_UNKNOWN, equipment = loadEquipment),
                 rest = 150, rir = 3,
                 instruction = "Séance de repères : commence léger, puis monte par paliers. Garde la charge qui laisse 2 à 3 répétitions en réserve " +
                     "sur une série de 5, et saisis la charge réellement utilisée. Ce n’est pas un test maximal.",
                 purpose = "Situer ton niveau actuel au ${lift.nameFr} sans le deviner."),
-            listOf("Ton niveau au ${lift.nameFr} n’est pas encore connu : cette séance le situe, la suivante progressera depuis la charge saisie."),
-            listOf("Saisis la charge et les répétitions de chaque série : elles fixent la progression."))
+            listOf(if(noWorkPalette) "Aucun palier du matériel courant ne correspond au repère sous-maximal : une charge facile doit être choisie explicitement, sans imposer un palier plus lourd."
+                else "Ton niveau au ${lift.nameFr} n’est pas encore connu : cette séance le situe, la suivante progressera depuis la charge saisie."),
+            listOf("Saisis la charge et les répétitions de chaque série : elles fixent la progression.") +
+                if(changedConvention || !numeric) listOf("La convention du matériel courant ne permet pas de reprendre l’ancien repère chiffré : mesure une charge facile dans cette convention avant de préparer la suite.") else emptyList())
         else {
             // Débutant ou longue pause : 65 % les premières semaines, le temps que la technique revienne.
-            val share = if (cautious && recorded == null) 0.65 else 0.75
-            val work = if (max * share < 2.5) max * share else round25(max * share)
+            val theoretical = if (max * share < 2.5) max * share else round25(max * share)
+            val work = available ?: theoretical
+            val palette = when {
+                available != null -> "Palier confirmé dans ton matériel. "
+                gear.values.isNotEmpty() -> "Aucun palier confirmé ne tient dans ce repère : choisis une charge facile disponible pour mesurer le geste, sans reprendre ce chiffre comme charge imposée. "
+                else -> "Paliers du matériel inconnus : ce repère est théorique, aucune disponibilité ni charge à utiliser n’est déduite. Choisis explicitement une charge facile autorisée par ton matériel. "
+            }
             val steps = generateSequence(round25(max * 1.05)) { it + 5.0 }.takeWhile { target != null && it < target }
                 .filter { it>max && it>0 }.take(4).toList()
             val path = if (target == null) "" else if (max >= target)
@@ -268,14 +287,15 @@ object V11GeneralMethods {
             Triple(
                 Step("v11-${lift.exercise}-travail", lift.exercise, Block.MAIN, 4, 5, load = Load(LoadKind.EQUIPMENT_UNKNOWN, equipment = loadEquipment),
                     rest = 180, rir = 2,
-                    instruction = "Repère indicatif : environ ${fmt(work)} $unit (${(share * 100).toInt()} % de ton maximum $origin, ${fmt(max)} $unit). " +
-                        "Ajuste pour garder 2 répétitions en réserve, et saisis la charge réellement utilisée.",
+                    instruction = (if(available!=null) "Repère indicatif : environ ${fmt(work)} $unit (palier au plus égal à ${(share * 100).toInt()} % de ton maximum $origin, ${fmt(max)} $unit). "
+                        else "Repère théorique : environ ${fmt(work)} $unit (${(share * 100).toInt()} % de ton maximum $origin, ${fmt(max)} $unit). ") +
+                        palette + "Ajuste pour garder 2 répétitions en réserve, et saisis la charge réellement utilisée.",
                     purpose = "Progression de force au ${lift.nameFr}."),
                 listOf("Maximum $origin : ${fmt(max)} $unit (repère, pas un test).$path"),
                 emptyList())
         }
         val plan = Plan("$methodId-${lift.exercise}", "Force · ${lift.nameFr}", "strength", warmup + main + core + cooldown, reasons,
-            calibration = max == null)
+            calibration = max == null || noWorkPalette)
         return LiftPlan(plan, recorded?.second.orEmpty(), measures, null)
     }
 

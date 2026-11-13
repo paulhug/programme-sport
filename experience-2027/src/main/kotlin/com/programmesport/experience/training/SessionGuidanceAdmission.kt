@@ -17,7 +17,10 @@ object SessionGuidanceAdmission {
         return when {
             ticket.remainingMillis == null -> remaining == null
             ticket.remainingMillis == 0L -> remaining == 0L
-            else -> remaining != null && remaining > 0L
+            // Speech rounds remaining milliseconds up to a second. A queued number must still be true,
+            // even when both readings are positive and the unchanged five-second lifetime is valid.
+            else -> remaining != null && remaining > 0L &&
+                1 + (remaining - 1) / 1000 == 1 + (ticket.remainingMillis - 1) / 1000
         }
     }
 

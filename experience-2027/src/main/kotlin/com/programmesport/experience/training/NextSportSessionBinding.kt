@@ -88,7 +88,7 @@ object NextSportSessionBinding {
     data class Scene(
         val requestedMinutes: Int,
         val variants: List<Variant>,
-        /** La durée d'effort MESURÉE de la dernière séance ; `null` quand elle n'est pas prouvée. */
+        /** La durée de séance OBSERVÉE hors pause (repos inclus) de la dernière séance ; `null` quand elle n'est pas prouvée. */
         val observedMinutes: Int?,
         /** « 12 séries sur 15 · 2 charges saisies » — le réalisé, en une ligne. */
         val doneSummaryFr: String?,
@@ -177,6 +177,11 @@ object NextSportSessionBinding {
             doneSummaryFr = session?.let { doneSummary(it) },
         )
     }
+
+    /** Same canonical observation as the proposal: session time outside pause, including rests/transitions. */
+    fun observedDurationFr(minutes: Int?): String = minutes?.takeIf { it > 0 }?.let {
+        "Durée observée : ≈ $it min de séance hors pause, repos inclus"
+    } ?: "Durée observée : durée non mesurée"
 
     /**
      * Le réalisé de la dernière séance, en une ligne : ce qui a été fait, et ce qui ne l'a

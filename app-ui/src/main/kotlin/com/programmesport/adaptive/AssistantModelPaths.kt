@@ -5,6 +5,7 @@ import com.programmesport.LocalModelCard
 import com.programmesport.LocalModels
 import com.programmesport.ModelTrust
 import java.io.File
+import kotlinx.coroutines.ensureActive
 
 /**
  * Où vivent les modèles locaux, lequel est choisi, et ce qui prouve qu'il est bien celui-là.
@@ -144,18 +145,24 @@ internal fun assistantInstalledModel(context: Context): InstalledModel? {
 /** Publish only verified bytes, preserving an existing payload until atomic replacement.
  * A target is rehashed before reuse: its name and size never authorize a new receipt. */
 internal suspend fun adoptModelPayload(target: File, source: File, size: Long, digest: String,
-    receipt: File? = null, pending: File? = null): File = withModelPublicationLock(target) {
+    receipt: File? = null, pending: File? = null,checkActive:()->Unit={},
+    publish:((()->Unit)->Unit)={action->action()}): File = withModelPublicationLock(target) {
+    checkActive()
     require(size > 0L) { "Le dépôt n'a envoyé aucun octet." }
     val keep = verifyModelFile(target, size, digest)
     if (!keep) require(source.absolutePath != target.absolutePath && verifyModelFile(source, size, digest)) {
         "Empreinte du modèle incorrecte : le fichier existant est conservé. Reprenez l'installation."
     }
+    kotlinx.coroutines.currentCoroutineContext().ensureActive()
+    checkActive()
     kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
+      publish {
         if (!keep) java.nio.file.Files.move(source.toPath(), target.toPath(),
             java.nio.file.StandardCopyOption.ATOMIC_MOVE, java.nio.file.StandardCopyOption.REPLACE_EXISTING)
         if (receipt != null) writeModelRecordAtomically(receipt, verifiedModelReceipt(digest, size, target))
         else if (pending != null) writeModelRecordAtomically(pending, "$digest:$size")
         if (source.absolutePath != target.absolutePath) source.delete()
+      }
     }
     target
 }

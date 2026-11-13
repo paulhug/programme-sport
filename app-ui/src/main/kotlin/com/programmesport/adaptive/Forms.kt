@@ -250,8 +250,13 @@ internal fun ActivityFormWithReceipt(initial: Activity?, current: Activity?, his
     remove: (() -> Unit)? = null, initialSport: String = "strength",
     courseOptions: (String, Long, ActivityCourseRef?) -> List<ActivityCourses.Choice> = { _, _, _ -> emptyList() },
     save: JournalFormSave<Activity>,
-) = JournalFormHost("activity", "Cette activité", initial, canonicalSource, current, { it.id }, dismiss, {}, save) { source, close, submit ->
-    ActivityFormEditor(source, history, close, openTrace, traceAvailable, remove, initialSport, courseOptions, submit)
+) {
+    val completing = canonicalSource?.state == ActivityState.PLANNED && initial?.state == ActivityState.COMPLETED
+    JournalFormHost("activity", "Cette activité", initial, canonicalSource, current?.takeIf { !completing || it.state == ActivityState.PLANNED }, { it.id }, dismiss, {}, save,
+        reloadDisplay = { latest -> if (completing) PlannedActivityRealization.prepare(latest, requireNotNull(initial).at, initial.zone).initial else latest },
+    ) { source, close, submit ->
+        ActivityFormEditor(source, history, close, openTrace, traceAvailable, remove, initialSport, courseOptions, submit, completing)
+    }
 }
 
 @Composable
@@ -265,6 +270,7 @@ private fun ActivityFormEditor(
     initialSport: String = "strength",
     courseOptions: (String, Long, ActivityCourseRef?) -> List<ActivityCourses.Choice> = { _, _, _ -> emptyList() },
     save: (Activity) -> Unit,
+    completing: Boolean = false,
 ) {
     val entryId = rememberSaveable { old?.id ?: UUID.randomUUID().toString() }
     val openingZone = LocalGoalFormZone.current
@@ -306,7 +312,8 @@ private fun ActivityFormEditor(
 
     val edited = editedFields(selectedCourse)
 
-    FormDialog(if (old == null) "Ajouter une activité" else "Corriger cette activité", dismiss) {
+    FormDialog(if (completing) "Saisir la réalisation" else if (old == null) "Ajouter une activité" else "Corriger cette activité", dismiss) {
+        if (completing) Empty("La séance prévue reste la source. Renseigne uniquement ce que tu as réellement fait : les objectifs prévus ne sont pas des mesures.")
         old?.sources?.firstOrNull {it.recordId?.startsWith("outdoor:")==true}?.let {source ->
             Empty("Source GPS conservée séparément. Corriger cette fiche ne modifie pas les positions enregistrées.")
             Text(old.sources.map(OutdoorPresentation::source).distinct().joinToString(" · "),style=MaterialTheme.typography.bodySmall)
@@ -385,7 +392,7 @@ private fun ActivityFormEditor(
         if (remove != null && old?.sources?.none { it.recordId?.startsWith("outdoor:") == true } == true) {
             TextButton({ removing = true }, Modifier.testTag("activity-remove")) { Text("Retirer du journal sportif") }
         }
-        ExplainedAction("Enregistrer", if (old != null && edited.isEmpty()) listOf("Aucune modification") else emptyList()) {
+        ExplainedAction("Enregistrer", if (!completing && old != null && edited.isEmpty()) listOf("Aucune modification") else emptyList()) {
             try {
                 // Re-read the complete draft at invocation: an older rendered click may follow a field event before the next frame.
                 val selectedCourse = currentCourses().firstOrNull { it.key == courseKey }?.ref
@@ -415,7 +422,7 @@ private fun ActivityFormEditor(
                         (old?.sources ?: emptyList()) +
                             Source(
                                 Origin.MANUAL,
-                                if (old == null) "saisie manuelle" else "correction manuelle",
+                                if (completing) "réalisation saisie" else if (old == null) "saisie manuelle" else "correction manuelle",
                                 at = System.currentTimeMillis(),
                             ),
                         old?.sets ?: emptyList(),
@@ -425,7 +432,7 @@ private fun ActivityFormEditor(
                         old?.targets ?: emptyList(),
                         course = selectedCourse,
                         state = old?.state ?: ActivityState.COMPLETED,
-                        corrected = old != null,
+                        corrected = old != null && !completing,
                         rawObservationIds = old?.rawObservationIds ?: emptySet(),
                         fieldSources = (old?.fieldSources ?: emptyMap()) + buildMap {
                             val manual=Source(Origin.MANUAL,"Arbitrage utilisateur",at=System.currentTimeMillis())
@@ -439,7 +446,7 @@ private fun ActivityFormEditor(
                         reviewState = old?.reviewState ?: ReviewState.VERIFIED,
                         conflicts = old?.conflicts ?: emptyMap(),
                     )
-                val corrected = ActivityFormCorrection.apply(old, a, currentEdited)
+                val corrected = if (completing) a else ActivityFormCorrection.apply(old, a, currentEdited)
                 if (Deduplication.candidates(corrected, history).isNotEmpty()) candidate = corrected else save(corrected)
             } catch (e: Exception) {
                 error =
@@ -695,12 +702,12 @@ private fun GoalFormEditor(old: Goal?, pack: Pack, dismiss: () -> Unit, save: (G
         lower = kept?.get(3) ?: defaultSense
         measureNotice = "Chaque mesure et chaque unité gardent leurs propres valeurs. Aucune valeur n’a été convertie."
     }
-    val dirty = name != (old?.name ?: "") || quality != (old?.quality ?: "") ||
+    fun dirtyNow() = name != (old?.name ?: "") || quality != (old?.quality ?: "") ||
         metric != (old?.metric ?: "weight") || target != (old?.target?.let(ObservationFormValues::editableValue) ?: "") ||
         unit != (old?.unit ?: "kg") || metadata.changed || baseline != (old?.baseline?.let(ObservationFormValues::editableValue) ?: "") ||
         baselineAt != (old?.baselineAt?.let(civilTime::measuredAt) ?: "") || status != (old?.status?.name ?: "ACTIVE") ||
         lower != old?.lowerIsBetter?.toString().orEmpty()
-    val close = { if (dirty) discard = true else dismiss() }
+    val close = { if (dirtyNow()) discard = true else dismiss() }
     FormDialog(if (old == null) "Nouvel objectif" else "Modifier l’objectif", close, actions = {
         val clearInput = rememberClearInputFocus()
         if (error) Text("Vérifie le nom, l’unité, le sens de progression, les valeurs et les dates.",
@@ -1004,7 +1011,7 @@ private fun EquipmentFormEditor(old: Equipment, dismiss: () -> Unit, save: (Equi
     var error by rememberSaveable { mutableStateOf(false) }
     var discard by rememberSaveable { mutableStateOf(false) }
     val initialMode = if (old.hasRange || old.values.isEmpty()) "range" else "list"
-    val dirty = chargeMode != initialMode || values != old.values.joinToString(" ; ", transform = ObservationFormValues::editableValue) ||
+    fun dirtyNow() = chargeMode != initialMode || values != old.values.joinToString(" ; ", transform = ObservationFormValues::editableValue) ||
         minimum != ((old.minKg ?: old.values.minOrNull())?.let(ObservationFormValues::editableValue) ?: "") ||
         maximum != ((old.maxKg ?: old.values.maxOrNull())?.let(ObservationFormValues::editableValue) ?: "") ||
         bands != old.bands.joinToString(" ; ") || confirmed != old.confirmed
@@ -1012,7 +1019,7 @@ private fun EquipmentFormEditor(old: Equipment, dismiss: () -> Unit, save: (Equi
         minimum != ((old.minKg ?: old.values.minOrNull())?.let(ObservationFormValues::editableValue) ?: "") ||
         maximum != ((old.maxKg ?: old.values.maxOrNull())?.let(ObservationFormValues::editableValue) ?: "")
     fun bandsChangedNow() = bands != old.bands.joinToString(" ; ")
-    val close = { if (dirty) discard = true else dismiss() }
+    val close = { if (dirtyNow()) discard = true else dismiss() }
     FormDialog(old.name, close, actions = {
         if (error) Text("Vérifie les charges : minimum positif ou nul, maximum au moins égal au minimum ; les autres charges respectent la tare connue.",
             color = MaterialTheme.colorScheme.error)

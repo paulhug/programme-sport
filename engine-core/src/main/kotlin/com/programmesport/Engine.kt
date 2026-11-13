@@ -33,13 +33,16 @@ class Engine(val pack: Pack, val clock: Clock) {
     private val ex = pack.exercises.associateBy { it.id }
     private val day = 86400000.0
 
-    fun contribution(a: Activity): Contribution {
+    fun contribution(a: Activity): Contribution = contributionAt(a, clock.millis())
+
+    private fun contributionAt(a: Activity, now: Long): Contribution {
+        if (a.at > now) return Contribution(emptyMap(), emptyMap(), emptySet())
         val s = mutableMapOf<String, Double>()
         val f = mutableMapOf<String, Double>()
         val direct = mutableSetOf<String>()
         if (a.sets.isNotEmpty() || a.planned.isNotEmpty()) {
             a.sets
-                .filter { it.block in setOf(Block.MAIN, Block.CORE, Block.MOBILITY) }
+                .filter { it.at <= now && it.block in setOf(Block.MAIN, Block.CORE, Block.MOBILITY) }
                 .groupBy { it.exercise }
                 .forEach { (id, sets) ->
                     val e = ex[id] ?: return@forEach
@@ -108,7 +111,10 @@ class Engine(val pack: Pack, val clock: Clock) {
             val d: Decision? = null,
         )
         val ticks =
-            (i.activities.distinctBy { it.id }.map { Tick(it.at, it.id, a = it) } +
+            (i.activities.distinctBy { it.id }
+                // A future-only result carries no current tick, including no rounding-only decay step.
+                .filterNot { a -> a.sets.isNotEmpty() && a.sets.all { it.at > now } }
+                .map { Tick(it.at, it.id, a = it) } +
                     i.decisions.filter { it.applied }.map { Tick(it.at, it.id, d = it) })
                 .filter { it.at <= now }
                 .sortedWith(compareBy<Tick> { it.at }.thenBy { it.id })
@@ -132,7 +138,7 @@ class Engine(val pack: Pack, val clock: Clock) {
                 states[id]?.let { states[id] = it.copy(opportunities = it.opportunities + 1) }
             }
             tick.a?.let { a ->
-                val c = contribution(a)
+                val c = contributionAt(a, now)
                 c.stimulus.forEach { (id, dose) ->
                     val old = states[id] ?: return@forEach
                     val d = dose.coerceIn(0.0, 1.0)

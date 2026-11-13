@@ -78,6 +78,7 @@ class OutdoorGuidanceRuntime(
     internal val programPace = OutdoorProgramPaceController()
     private var programAnnouncements = true
     private var programRecordingId: String? = null
+    private val programFixes=OutdoorProgramFixFrontier()
     private var programSourceOwner:Any?=null
     private var programSourcePlan:((String)->com.programmesport.Plan?)?=null
     private val programSources=linkedMapOf<Any,(String)->com.programmesport.Plan?>()
@@ -178,6 +179,9 @@ class OutdoorGuidanceRuntime(
             programPace.onFix(timeMs, recordedDistanceM, sampleUse, recordingId)
             return
         }
+        // Refused old receipts cannot pause a newer reliable interval or cancel its output.
+        // This frontier is observed even while guidance is paused; it never credits a dose.
+        if(!programFixes.admit(recordingId,timeMs))return
         // The canonical snapshot may change before its asynchronous observer is dispatched.
         // Read it at the measurement boundary as well, before any dose or cue is credited.
         refreshProgramSource()
@@ -277,6 +281,7 @@ class OutdoorGuidanceRuntime(
     /** A fresh recording must not inherit an older outing's checkpoint, even after process recreation. */
     @Synchronized internal fun prepareNewRecording() {
         programRecordingId = null
+        programFixes.reset()
         closeOutcome()
         check(!snapshotRetirementFailed) { CLEANUP_FAILED }
         programPace.clear()
@@ -316,6 +321,7 @@ class OutdoorGuidanceRuntime(
     /** Explicit global erasure, including an unopened resume snapshot and the retained roadbook. */
     @Synchronized internal fun purgeForLocalReset() {
         programRecordingId = null
+        programFixes.reset()
         programPace.clear()
         programAnnouncements = true
         follow=null;route=null;book=null;lastSavedMs=0L
@@ -378,6 +384,7 @@ class OutdoorGuidanceRuntime(
         }
         pauseProgramOutput()
         programRecordingId = recordingId
+        programFixes.bind(recordingId)
         val cue = programPace.start(latest,recordingId,sourceSessionId)
         programPace.muteAnnouncements(!programAnnouncements)
         cue?.let(::sayProgramPace)

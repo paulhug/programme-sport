@@ -94,6 +94,13 @@ class GuidanceMotion(private val maxSpeedMps: Double) {
     }
 
     fun onFix(timeMs: Long, alongNow: Double?, onRoute: Boolean, rejoined: Boolean, paused: Boolean) {
+        // This ledger is also a public pure boundary: stale/duplicate callbacks must
+        // not rewrite its last timestamp, pending bucket or presentation reading.
+        if (lastFixMs?.let {timeMs <= it} == true) return
+        if (alongNow == null || !alongNow.isFinite() || alongNow < 0.0) {
+            close(Span.DISCONTINUOUS, 0.0, false, timeMs, null, false)
+            return
+        }
         val silenceS = lastFixMs?.let { (timeMs - it) / 1000.0 }
         val observed = advance(pendingAlongM, alongNow)
         val step = advance(lastAlongM, alongNow)

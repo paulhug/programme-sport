@@ -31,12 +31,12 @@ class NativeMapResumeSourceJourneyTest {
         val registry=LifecycleRegistry.createUnsafe(this)
         override val lifecycle:Lifecycle get()=registry
     }
-    private class Host(val sdk:SdkCameraHarness) {
+    private class Host(val sdk:SdkCameraHarness,initialStyle:Any=Any()) {
         val activity=ActivityOwner().apply {registry.currentState=Lifecycle.State.RESUMED}
         val life=NativeMapLifecycle().apply {bind({},{},{},{},{},{})}
         val foreground=NativeMapForeground(activity.lifecycle.currentState)
         val styles=NativeMapStyleSession<Any>()
-        var style by mutableStateOf<Any>(Any())
+        var style by mutableStateOf(initialStyle)
         val encoder=NativeMapRouteEncoder()
         val trace=NativeMapMeasuredEncoder()
         val publication=NativeMapSourcePublication()
@@ -163,11 +163,9 @@ class NativeMapResumeSourceJourneyTest {
             assertEquals(writes,original.writes)
             assertEquals(1,original.installs)
             original.retire()
-            host=Host(sdk).also {next ->
-                // Deliberately reuse the same external cache identity and all visible keys.
+            // The first and only completion of this new view deliberately shares the cache identity.
+            host=Host(sdk,original.style).also {next ->
                 // Only foreground-owner identity distinguishes this host from the retired one.
-                next.style=original.style
-                next.styles.receive(next.lastTicket!!,next.style)
                 next.pause();next.resume()
             }
         }

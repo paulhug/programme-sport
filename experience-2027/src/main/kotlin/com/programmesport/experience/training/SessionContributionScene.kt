@@ -29,7 +29,10 @@ object SessionContributionScenes {
                     SessionContributionRow("${row.goal.kind}:${row.goal.exercise}",row.goal.labelFr,
                         row.declaredStart?.let {"Départ déclaré : ${n(it)} ${if(row.goal.kind==ProgramSheet.Kind.REPS) "répétitions" else row.goal.unit}. Sans date de mesure."},
                         row.beforeReference?.let {"Avant : ${point(it,row.goal)}"} ?: "Avant : aucun repère enregistré comparable.",
-                        row.afterReference?.let {"Après : ${point(it,row.goal)}"} ?: "Après : aucun nouveau repère mesuré attribué à cette cible.",
+                        row.afterReference?.let { reference ->
+                            if (belongsTo(reference, reading.activityId)) "Après, repère de cette source : ${point(reference,row.goal)}"
+                            else "Repère actuel du programme, issu d’une autre source : ${point(reference,row.goal)}. Il ne mesure pas le résultat de cette séance."
+                        } ?: "Après : aucun nouveau repère mesuré attribué à cette cible.",
                         when {
                             row.changes.any {it.kind==SessionAmbitionContributions.ChangeKind.WITHDRAWN}->"Repère retiré, pas une baisse de capacité."
                             row.changes.any {it.kind==SessionAmbitionContributions.ChangeKind.RESTORED}->"Repère restauré, pas une nouvelle performance."
@@ -41,13 +44,22 @@ object SessionContributionScenes {
                         },row.factsFr,sources)
                 })
         })
+    /** The reference may be the latest PROGRAM point, including a pre-existing test or another workout. */
+    private fun belongsTo(point: ProgramProgress.Point, activityId: String): Boolean =
+        point.sourceKind == "set" && point.sourceParentId == activityId ||
+            point.sourceKind == "activity" && point.sourceId == activityId
+
     private fun point(point:ProgramProgress.Point,goal:ProgramSheet.Goal):String {
         val unit=when(goal.kind) {
             ProgramSheet.Kind.LIFT ->when(point.loadKind) {LoadKind.PAIR->"kg par main";LoadKind.BAR_TOTAL->"kg au total";LoadKind.MACHINE->"kg affichés";else->"kg"}
             ProgramSheet.Kind.REPS->"répétitions";ProgramSheet.Kind.GRIP,ProgramSheet.Kind.TIME->"s"
             ProgramSheet.Kind.DISTANCE->"m";ProgramSheet.Kind.PACE->"s/km";ProgramSheet.Kind.BODY_WEIGHT->"kg";else->goal.unit
         }
-        return (if(point.estimated) "≈ " else "")+n(point.value)+" $unit"+(if(point.estimated) " · estimation du moteur" else " · repère enregistré")
+        return (if(point.estimated) "≈ " else "")+n(point.value, point.estimated)+" $unit"+(if(point.estimated) " · estimation du moteur" else " · repère enregistré")
     }
-    private fun n(value:Double)=BigDecimal.valueOf(value).setScale(2,RoundingMode.HALF_UP).stripTrailingZeros().toPlainString().replace('.',',')
+    private fun n(value:Double, approximate:Boolean=false):String {
+        val exact = BigDecimal.valueOf(value)
+        return (if(approximate) exact.setScale(2,RoundingMode.HALF_UP) else exact)
+            .stripTrailingZeros().toPlainString().replace('.',',')
+    }
 }

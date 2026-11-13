@@ -345,6 +345,28 @@ object SportPlanner {
         commitmentsOnly: Boolean = false,
         /** Canonical calendar intentions, supplied separately from realized training facts. */
         plannedActivities: List<Activity> = emptyList(),
+    ): Plan = plan(pack, input, engagements, nowAt, horizonDays, weeklyAvailability,
+        disciplineProvider, commitmentsOnly, plannedActivities, proposalFromAt = nowAt)
+
+    /** Same planner and observation clock; only candidate starts are narrowed to the reviewed period. */
+    fun plan(
+        pack: Pack,
+        input: Input,
+        engagements: List<SportEngagement>,
+        nowAt: Long,
+        horizonDays: Int = 7,
+        weeklyAvailability: StructuredAvailability.WeeklyAvailability? = null,
+        disciplineProvider: (Goal) -> SessionKind? = { null },
+        /**
+         * false (défaut) : comportement historique, horizon 1..31, propositions comprises.
+         * true : seules les occurrences déclarées, horizon 1..1096. Aucune séance complémentaire.
+         * Point de réception Codex : ne pas allonger [plan] au-delà de 31 jours sans ce drapeau.
+         */
+        commitmentsOnly: Boolean = false,
+        /** Canonical calendar intentions, supplied separately from realized training facts. */
+        plannedActivities: List<Activity> = emptyList(),
+        /** Earliest proposed start; facts and civil-day decisions are still read at [nowAt]. */
+        proposalFromAt: Long,
     ): Plan {
         val horizonLimit = if (commitmentsOnly) 1096 else 31
         require(horizonDays in 1..horizonLimit) {
@@ -522,9 +544,9 @@ object SportPlanner {
                 } else if (slotStart < windowEnd && slotStart < nowAt) {
                     pastSlotsSkipped = true
                     pastSlotStarts += 1
-                } else if (slotStart < windowEnd) {
-                    // Seules les propositions NOUVELLES sont filtrées : aucun créneau
-                    // commençant avant nowAt ; les occurrences passées restent au plan.
+                } else if (slotStart < windowEnd && slotStart >= proposalFromAt) {
+                    // Existing commitments remain visible. Candidate starts alone respect
+                    // the requested period; it never advances the clock admitting facts.
                     val overlapsStart = allBusy.any { (start, end) -> slotStart < end && start <= slotStart }
                     if (!overlapsStart) {
                         val nextBusyStart = allBusy.filter { (start, _) -> start > slotStart }.minOfOrNull { it.first }

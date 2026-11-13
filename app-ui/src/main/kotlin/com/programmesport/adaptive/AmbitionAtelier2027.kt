@@ -205,7 +205,7 @@ internal fun AmbitionAtelier2027(
                 AtelierStep.UNDERSTOOD -> scene.understanding.titleFr
                 AtelierStep.DEMANDS -> "Les capacités demandées par cette ambition"
                 AtelierStep.KNOWN -> "Les preuves connues et les inconnues"
-                AtelierStep.PATH -> scene.path.seal?.labelFr ?: "Le programme reste à composer"
+                AtelierStep.PATH -> scene.path.currentPreparationLabelFr ?: "Le programme reste à composer"
             }
             Column(Modifier.fillMaxWidth().testTag("ambition-section-${step.name.lowercase()}"), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Column(Modifier.fillMaxWidth().heightIn(min = 48.dp)
@@ -384,12 +384,24 @@ internal fun AmbitionAtelier2027(
                     }
                     AtelierStep.PATH -> {
                         Box(Modifier.testTag("ambition-path-summary")) {
-                            CoverageSeal2027(scene.path.seal, scene.path.sealExplanationFr)
+                            CoverageSeal2027(scene.path.seal, scene.path.sealExplanationFr, scene.path.currentPreparationLabelFr)
+                        }
+                        scene.path.componentPreparation.forEachIndexed { index, row ->
+                            AmbitionBlock("ambition-component-preparation-$index") {
+                                Text(row.goal.labelFr, style = MaterialTheme.typography.titleMedium)
+                                Text(when (row.state) {
+                                    com.programmesport.programme.ProgramPreparationCoverage.State.EXERCISE_PREPARATION -> "Exercice proposé"
+                                    com.programmesport.programme.ProgramPreparationCoverage.State.GENERAL_PREPARATION -> "Préparation générale"
+                                    com.programmesport.programme.ProgramPreparationCoverage.State.NO_CURRENT_PREPARATION -> "Pas de séance actuelle"
+                                }, style = MaterialTheme.typography.labelMedium)
+                                Text(row.explanationFr)
+                                Text(row.limitationFr, style = MaterialTheme.typography.bodySmall)
+                            }
                         }
                         if (showDetails) scene.path.sealProvenanceFr?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
                         scene.path.waitingFr?.takeUnless { it == scene.path.sealExplanationFr }?.let { Text(it, Modifier.testTag("ambition-path-waiting")) }
                         if (showDetails) scene.path.coverage.forEach { coverage ->
-                            Text("${coverage.labelFr} · ${coverage.seal.labelFr}", style = MaterialTheme.typography.titleSmall)
+                            Text("${coverage.labelFr} · ${coverage.methodLabelFr}", style = MaterialTheme.typography.titleSmall)
                             coverage.reasonsFr.forEach { Text(it) }
                         }
                         if (showDetails && scene.path.chapters.isNotEmpty()) Text("Les chapitres conditionnels", style = MaterialTheme.typography.titleMedium)
@@ -494,9 +506,10 @@ internal fun NatureMark(nature: CapacityNature) {
 }
 
 @Composable
-internal fun CoverageSeal2027(seal: CoverageSeal?, explanation: String) {
+internal fun CoverageSeal2027(seal: CoverageSeal?, explanation: String, labelFr: String? = null) {
+    val caption = labelFr ?: seal?.labelFr ?: "Programme à préciser"
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(AmbitionInstrument).padding(18.dp)
-        .semantics(mergeDescendants = true) { contentDescription = "${seal?.labelFr ?: "Programme à préciser"}. $explanation" }
+        .semantics(mergeDescendants = true) { contentDescription = "${caption}. $explanation" }
         .testTag("ambition-coverage-seal"), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Canvas(Modifier.size(56.dp).clearAndSetSemantics { }) {
             val r = size.minDimension / 3
@@ -510,7 +523,7 @@ internal fun CoverageSeal2027(seal: CoverageSeal?, explanation: String) {
                 null -> Unit
             }
         }
-        Text(seal?.labelFr ?: "Programme à préciser", style = MaterialTheme.typography.titleLarge, color = Color.White)
+        Text(caption, style = MaterialTheme.typography.titleLarge, color = Color.White)
         Text(explanation, style = MaterialTheme.typography.bodyLarge, color = Color.White)
     }
 }

@@ -149,22 +149,23 @@ internal fun samsungTaskContext(task: HealthImportTask,label: (String)->String):
 
 /** Read-only summary of the actual archive pages; never substitutes the requested end date. */
 @Composable internal fun HealthConnectImportSummary(run: HealthImportRun,data: HealthDataStore) {
-    val families=run.tasks.groupBy { it.spec["type"]?.jsonPrimitive?.content.orEmpty() }
-    var latest by remember(run.id,run.pages) { mutableStateOf<Map<String,Instant>>(emptyMap()) }
-    var datesReady by remember(run.id,run.pages,run.status) { mutableStateOf(false) }
-    LaunchedEffect(run.id,run.pages,run.status) {
-        if(run.status in setOf(HealthImportStatus.REVIEW,HealthImportStatus.CONFIRMED,HealthImportStatus.PAUSED)) {
-            latest=try { kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-                val dates=mutableMapOf<String,Instant>()
-                for(page in 0 until run.pages) {
-                    kotlinx.coroutines.currentCoroutineContext().ensureActive()
-                    data.pendingPage(run.id,page).upserts.forEach { record ->
-                        val date=Instant.parse(record.time.end ?: record.time.start)
-                        if(dates[record.key.type]?.let { date>it }!=false)dates[record.key.type]=date
-                    }
-                }
-                dates
-            } } catch(c:kotlinx.coroutines.CancellationException) { throw c }
+    val families=remember(HealthImportReadOwner(run)) {run.tasks.groupBy { it.spec["type"]?.jsonPrimitive?.content.orEmpty() }}
+    val familyTypes=families.keys.toSet()
+    val runId=run.id
+    val pageCount=run.pages
+    val revision by data.changes.collectAsState()
+    val presentation by data.presentationEpoch.collectAsState()
+    val reader=remember(data,runId,familyTypes,presentation) {HealthImportDateReading(familyTypes)}
+    val readable=run.status in setOf(HealthImportStatus.REVIEW,HealthImportStatus.CONFIRMED,HealthImportStatus.PAUSED)
+    var latest by remember(data,run.id,run.pages,revision,presentation,readable) { mutableStateOf<Map<String,Instant>>(emptyMap()) }
+    var datesReady by remember(data,run.id,run.pages,revision,presentation,readable) { mutableStateOf(false) }
+    LaunchedEffect(data,run.id,run.pages,revision,presentation,readable) {
+        if(readable) {
+            val owner=kotlinx.coroutines.currentCoroutineContext()
+            latest=try { reader.read(pageCount,
+                stamp={prefix->data.importPageStamp(runId,pageCount,prefix) {owner.ensureActive()}},
+                page={ordinal->data.pendingPage(runId,ordinal,pageCount) {owner.ensureActive()}})
+            } catch(c:kotlinx.coroutines.CancellationException) { throw c }
             catch(t:Throwable) {
                 if(t is ThreadDeath || com.programmesport.ScreenFailures.fatal(t))throw t
                 emptyMap()

@@ -16,9 +16,11 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
 /** RAM authorization for a rendered gesture, never a transaction permit or saved unlock state. */
-internal class JournalGestureAuthority(private val generation:()->Long,private val allowed:()->Boolean) {
+internal class JournalGestureAuthority(private val generation:()->Long,private val allowed:()->Boolean,
+    private val sourceGeneration:()->Long) {
+    constructor(generation:()->Long,allowed:()->Boolean):this(generation,allowed,{0L})
     data class Lease internal constructor(internal val authority:JournalGestureAuthority,internal val generation:Long,
-        internal val lifecycleEpoch:Long=0L) {
+        internal val lifecycleEpoch:Long=0L,internal val sourceGeneration:Long=0L) {
         override fun toString()="JournalGestureLease(REDACTED)"
     }
     @Volatile private var closed=false
@@ -35,12 +37,13 @@ internal class JournalGestureAuthority(private val generation:()->Long,private v
     fun capture():Lease? {
         val expected=generation()
         val expectedLifecycle=lifecycleEpoch.get()
+        val expectedSource=sourceGeneration()
         if(closed || !allowed())return null
-        return Lease(this,expected,expectedLifecycle).takeIf {!closed && allowed() && generation()==expected &&
-            lifecycleEpoch.get()==expectedLifecycle}
+        return Lease(this,expected,expectedLifecycle,expectedSource).takeIf {!closed && allowed() && generation()==expected &&
+            lifecycleEpoch.get()==expectedLifecycle && sourceGeneration()==expectedSource}
     }
     fun accepts(lease:Lease?):Boolean = lease!=null && lease.authority===this && !closed &&
-        allowed() && generation()==lease.generation && lifecycleEpoch.get()==lease.lifecycleEpoch
+        allowed() && generation()==lease.generation && lifecycleEpoch.get()==lease.lifecycleEpoch && sourceGeneration()==lease.sourceGeneration
     fun close() {closed=true;invalidate()}
 }
 

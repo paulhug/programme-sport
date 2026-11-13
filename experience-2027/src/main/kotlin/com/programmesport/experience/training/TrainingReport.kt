@@ -22,13 +22,14 @@ import java.math.BigDecimal
  * sur l'horloge civile — qui **inclut** les pauses et le dit — ou rien.
  */
 sealed interface DurationView {
+    /** Guided session time outside explicit user pauses, including rests and transitions. */
     data class Measured(val activeMillis: Long, val pausedMillis: Long?) : DurationView
     data class Elapsed(val millis: Long) : DurationView
     data class Unknown(val reasonFr: String) : DurationView
 }
 
 fun DurationView.textFr(): String = when (this) {
-    is DurationView.Measured -> HumanDuration.seconds(activeMillis / 1000) + " d'effort mesuré" +
+    is DurationView.Measured -> HumanDuration.seconds(activeMillis / 1000) + " de séance hors pause, repos inclus" +
         (pausedMillis?.takeIf { it >= 1000 }?.let { " · ${HumanDuration.seconds(it / 1000)} de pause" } ?: "")
     is DurationView.Elapsed -> HumanDuration.seconds(millis / 1000) + " du début à la fin, pauses comprises"
     is DurationView.Unknown -> "Durée inconnue : ${SessionClockWording.humanize(reasonFr)}"
@@ -65,6 +66,9 @@ data class ReportTotals(
     /** Charge × répétitions connues ; `null` sans travail chargé ou si ses conventions diffèrent. */
     val loadVolumeKg: Double?,
     val volumeNoteFr: String?,
+    /** Canonical work records; null only for older presentation callers without this breakdown. */
+    val workSetsDone: Int? = null,
+    val preparationSetsDone: Int? = null,
 )
 
 data class SessionReport(
@@ -148,8 +152,9 @@ object TrainingReports {
         val planned = retainedSets(s)
         // Le volume ne compte que le travail : échauffement, échauffement spécifique et retour au calme en sont exclus.
         val preparations = s.plan.steps.filter { it.prepares != null }.map { it.id }.toSet()
-        val loadedRecords = s.actual.filter { it.block in setOf(Block.MAIN, Block.CORE, Block.MOBILITY) && it.step !in preparations }
-            .filter { loadVolume(it) != null }
+        val workRecords = s.actual.filter { it.block in setOf(Block.MAIN, Block.CORE, Block.MOBILITY) && it.step !in preparations }
+        val preparationRecords = s.actual.filter { it.block in setOf(Block.WARMUP, Block.COOLDOWN) || it.step in preparations }
+        val loadedRecords = workRecords.filter { loadVolume(it) != null }
         val loaded = loadedRecords.mapNotNull(::loadVolume)
         val conventions = loadedRecords.map { it.load.copy(kg = null) to it.perSide }.distinct()
         val comparable = conventions.size <= 1
@@ -157,7 +162,8 @@ object TrainingReports {
         val totals = ReportTotals(s.actual.size, planned, loaded.takeIf { it.isNotEmpty() && comparable }?.sum(),
             if (!comparable) "Pas de volume global : matériel ou conventions différents. Les séries sources restent séparées dans le détail."
             else if (loaded.isEmpty()) null else "Calculé : charge × répétitions des seules séries de travail dont la charge est connue, dans la même convention" +
-                (if (excludedBodyweight) " (le poids du corps, inconnu ici, n'est pas compté)" else "") + ".")
+                (if (excludedBodyweight) " (le poids du corps, inconnu ici, n'est pas compté)" else "") + ".",
+            workRecords.size, preparationRecords.size)
         val initialPlan = s.initialPlan
         val changes = buildList {
             s.plan.steps.filter { it.id !in initial }.forEach { add("Ajouté pendant la séance : ${name(it)}") }
@@ -180,11 +186,16 @@ object TrainingReports {
         }
         val interruptions = s.interruptions.map { "${TIME.format(Instant.ofEpochMilli(it.at).atZone(zone))} · ${interruptionFr(it.kind)}" }
         val complete = s.stage == Stage.COMPLETE
-        val outcome = if (!closed) "En cours" else when (com.programmesport.experience.journal.ActivityOutcome.ofGuidedSession(s.stage == Stage.COMPLETE, s.actual.size)) {
-            com.programmesport.experience.journal.ActivityOutcome.COMPLETED -> "Séance réalisée"
-            com.programmesport.experience.journal.ActivityOutcome.PARTIAL -> s.actual.size.let { n ->
+        val outcome = when {
+            !closed -> "En cours"
+            s.actual.isEmpty() -> if (complete) "Séance terminée sans série validée : aucun réalisé n’est déduit de la clôture."
+                else "Séance arrêtée avant la première série."
+            workRecords.isEmpty() && preparationRecords.size == s.actual.size ->
+                "Séance ${if (complete) "terminée" else "arrêtée"} : ${s.actual.size} série${if (s.actual.size > 1) "s" else ""} de préparation ou de retour au calme validée${if (s.actual.size > 1) "s" else ""} ; aucune série de travail validée."
+            complete && s.actual.size < planned -> "Séance terminée : ${s.actual.size} série${if (s.actual.size > 1) "s" else ""} validée${if (s.actual.size > 1) "s" else ""} sur $planned prévues. Les séries absentes ne sont pas déclarées réalisées."
+            complete -> "Séance réalisée"
+            else -> s.actual.size.let { n ->
                 "Séance partiellement réalisée : ${if (n > 1) "tes $n séries faites comptent" else "ta série faite compte"}, la séance ne compte pas comme réalisée" }
-            else -> "Séance arrêtée avant la première série."
         }
         return SessionReport(s.id, s.plan.name,
             DATE.format(Instant.ofEpochMilli(s.started).atZone(zone)).replaceFirstChar { it.uppercase() },

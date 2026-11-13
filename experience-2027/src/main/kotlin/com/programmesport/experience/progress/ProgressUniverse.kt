@@ -73,7 +73,8 @@ data class ProgressHomeScene(val period: ProgressPeriod, val facts: ProgressFact
     /** La régularité dessinée (semaines × jours) ; `null` sans activité réalisée. */
     val rhythm: RhythmScene? = null)
 
-data class DetailRow(val id: String, val dateFr: String, val valueFr: String, val noteFr: String?, val comparable: Boolean)
+data class DetailRow(val id: String, val dateFr: String, val valueFr: String, val noteFr: String?, val comparable: Boolean,
+    val sourceProof: com.programmesport.GoalFactSource? = null)
 
 data class ProgressDetail(
     val key: String,
@@ -82,6 +83,8 @@ data class ProgressDetail(
     val chart: ProgressChartScene?,
     val rows: List<DetailRow>,
     val notesFr: List<String>,
+    /** Only true when every goal point has a unique actual source identity, never an ordinal. */
+    val sourceIdentityStable: Boolean = false,
 )
 
 /**
@@ -195,7 +198,8 @@ object ProgressUniverse {
                 if (p.reviewRequired) "à relire" else listOfNotNull(p.distanceM?.let { Prescriptions.distanceFr(it) }, p.durationSeconds?.let { HumanDuration.seconds(it) }, p.paceSecondsPerKm?.let(::paceFr)).joinToString(" · ").ifBlank { "durée ou distance non renseignée" },
                 listOfNotNull(if (point != null && !point.comparable && point.noteFr?.contains("distance différente") == true) "distance différente" else null,
                     p.context.takeIf { it != "normal" }?.let { "contexte $it" }).joinToString(" · ").ifBlank { null },
-                !p.reviewRequired && point?.comparable == true)
+                !p.reviewRequired && point?.comparable == true,
+                com.programmesport.GoalFactSource(com.programmesport.GoalFactSourceType.ACTIVITY,p.activity))
         }
         return ProgressDetail("run", "Course", reference?.let { "Points pleins : même distance que la dernière course (${Prescriptions.distanceFr(it)} ±5 %)" } ?: "Allure par course",
             ProgressCharts.scene(points, { paceFr(it) }, input.zone, lowerIsBetter = true), rows,
@@ -251,7 +255,8 @@ object ProgressUniverse {
                 listOfNotNull(if (e.key.load != latest?.key?.load) "charge ou matériel différents" else null,
                     if (e.key.perSide != latest?.key?.perSide) "modalité par côté différente" else null,
                     if (!e.usual) "contexte modifié" else null, if (!e.techniqueKnown) "technique non confirmée" else null).joinToString(" · ").ifBlank { null },
-                e.key == latest?.key && e.usual && e.techniqueKnown)
+                e.key == latest?.key && e.usual && e.techniqueKnown,
+                com.programmesport.GoalFactSource(com.programmesport.GoalFactSourceType.ACTIVITY,e.activity))
         }
         return ProgressDetail("exercise:$exercise", name,
             latest?.let { "Meilleure série par séance, à la charge exacte de la dernière fois : ${Prescriptions.loadFr(it.key.load).replaceFirstChar { c -> c.lowercase() }}" } ?: "Aucune série de travail enregistrée",
@@ -293,7 +298,7 @@ object ProgressUniverse {
                 val point = byId.getValue(r.id)
                 DetailRow(r.id, dateFr(r.at, input.zone), ProgramsHub.value(p, r.value),
                     listOfNotNull(r.context?.takeIf { it.isNotBlank() }, point.noteFr).distinct().joinToString(" · ").ifBlank { null },
-                    point.comparable)
+                    point.comparable,com.programmesport.GoalFactSource(com.programmesport.GoalFactSourceType.TEST,r.id))
             },
             listOf("Seuls les résultats de la même version du protocole, conditions respectées, sont reliés."))
     }
@@ -317,14 +322,21 @@ object ProgressUniverse {
         val p = input.protocols.firstOrNull { it.metric == g.metric }
         fun fmt(v: Double) = p?.let { ProgramsHub.value(it, v) } ?: "${number(v)} ${g.unit}".trim()
         val lower = g.lowerIsBetter ?: (p?.let(::lowerIsBetter) ?: false)
-        val points = a?.facts.orEmpty().mapIndexed { i, f ->
-            ChartPoint("$goalId:$i", Instant.ofEpochMilli(f.point.at), f.point.value, fmt(f.point.value), dateFr(f.point.at, input.zone),
+        val facts=a?.facts.orEmpty()
+        fun pointId(index:Int,fact:com.programmesport.GoalFact)=fact.sourceProof?.let {"$goalId:source:${it.identity()}"} ?: "$goalId:$index"
+        val ids=facts.mapIndexed(::pointId)
+        val proofCounts=facts.mapNotNull {it.sourceProof}.groupingBy {it}.eachCount()
+        val stable=facts.isNotEmpty() && facts.all {it.sourceProof!=null} && ids.distinct().size==ids.size
+        val points = facts.mapIndexed { i, f ->
+            ChartPoint(pointId(i,f), Instant.ofEpochMilli(f.point.at), f.point.value, fmt(f.point.value), dateFr(f.point.at, input.zone),
                 f.source, comparable = f.point.context in setOf("normal", "test"), kind = if (f.point.observed) PointKind.MEASURED else PointKind.ESTIMATED)
         }
         return ProgressDetail("goal:$goalId", g.name, a?.explanation ?: "Aucune mesure comparable pour cet objectif",
             ProgressCharts.scene(points, ::fmt, input.zone, lowerIsBetter = lower, target = g.target),
-            a?.facts.orEmpty().mapIndexed { i, f -> DetailRow("$goalId:$i", dateFr(f.point.at, input.zone), fmt(f.point.value), "${f.source} · ${f.evidence}", true) }.asReversed(),
-            a?.dataIssues.orEmpty())
+            facts.mapIndexed { i, f -> DetailRow(pointId(i,f), dateFr(f.point.at, input.zone), fmt(f.point.value), "${f.source} · ${f.evidence}", true,
+                f.sourceProof?.takeIf {proof -> proofCounts[proof]==1}) }.asReversed(),
+            a?.dataIssues.orEmpty() + if(facts.any {it.sourceProof==null})listOf("La source exacte de certains repères n'est pas fournie ; aucune autre mesure ne la remplace.") else emptyList(),
+            sourceIdentityStable=stable)
     }
 
     /** Normalise une petite trace (0..1, « mieux » vers le haut) ; vide sous deux points. */

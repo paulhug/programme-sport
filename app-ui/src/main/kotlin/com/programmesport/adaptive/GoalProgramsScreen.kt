@@ -18,19 +18,20 @@ import java.util.UUID
 
 @Composable
 fun GoalProgramsScreen(vm: AppModel, state: Snapshot, dismiss: () -> Unit, initialId: String? = null,
-    onOpenAmbition: ((GoalProgram, Goal) -> Unit)? = null) {
+    onOpenAmbition: ((GoalProgram, Goal) -> Unit)? = null, onAsk: ((GoalProgram) -> Unit)? = null) {
     // Navigation identity may survive process recreation; titles, forms and source facts stay in RAM.
     val selection: MutableState<String?> = rememberSaveable(initialId) { mutableStateOf(initialId) }
     val memory: CentralNavigationMemory = androidx.lifecycle.viewmodel.compose.viewModel()
     val owner = rememberVolatileEditorOwner(memory, "goal-programs")
     VolatileUiStateHost(memory.editorUiState(owner)) {
-        GoalProgramsScreenContent(vm, state, { memory.releaseEditor(owner); dismiss() }, initialId, selection, onOpenAmbition)
+        GoalProgramsScreenContent(vm, state, { memory.releaseEditor(owner); dismiss() }, initialId, selection, onOpenAmbition, onAsk)
     }
 }
 
 @Composable
-private fun GoalProgramsScreenContent(vm: AppModel, state: Snapshot, dismiss: () -> Unit, initialId: String?, selection: MutableState<String?>, onOpenAmbition: ((GoalProgram, Goal) -> Unit)?) {
+private fun GoalProgramsScreenContent(vm: AppModel, state: Snapshot, dismiss: () -> Unit, initialId: String?, selection: MutableState<String?>, onOpenAmbition: ((GoalProgram, Goal) -> Unit)?, onAsk: ((GoalProgram) -> Unit)?) {
     val busy by vm.busy.collectAsState()
+    val civil = rememberCivilClock(state.settings)
     var selectedId by selection
     var editing by rememberSaveable { mutableStateOf<GoalProgramEditDraft?>(null) }
     var creating by rememberSaveable { mutableStateOf(false) }
@@ -61,20 +62,21 @@ private fun GoalProgramsScreenContent(vm: AppModel, state: Snapshot, dismiss: ()
     // passe par `deleteGoalProgram`, qui détache ses objectifs dans la même transaction —
     // sans quoi ils gardaient un `programId` orphelin et disparaissaient de la vue
     // d'entraînement tout en existant encore.
-    var managing by rememberSaveable(selectedId) { mutableStateOf(false) }
-    var managingFromList by rememberSaveable { mutableStateOf<String?>(null) }
-    state.goalPrograms.find { it.id==managingFromList }?.let { program ->
-        GoalProgramActionsSheet(vm,program,state.goals,{managingFromList=null}) { editing=GoalProgramEditDraft(program, state.goals) }
-    }
+    var managing by rememberSaveable { mutableStateOf<ProgramActionsSelection?>(null) }
+    managing?.let { opened -> key(opened.token) {
+        GoalProgramActionsSheet(vm, opened.source, state.goals,
+            dismiss = { if (managing === opened) managing = null },
+            currentProgram = state.goalPrograms.singleOrNull { it.id == opened.source.id },
+            onEditSource = { expected -> editing = GoalProgramEditDraft(expected, state.goals) }, onEdit = {})
+    } }
     if (selected != null) {
         val closeDetail = { selectedId = null; if (initialId != null) dismiss() }
         BackHandler(onBack = closeDetail)
         key(selected.id) {
-            GoalProgramDetail(vm, state, selected, closeDetail, { managing = true }, { editing = it },
+            GoalProgramDetail(vm, state, selected, closeDetail, { managing = ProgramActionsSelection(selected) }, { editing = it },
                 openChild = { goal, destination -> childNavigation.open(selected, goal, destination) },
-                onOpenAmbition = onOpenAmbition)
+                onOpenAmbition = onOpenAmbition, onAsk = onAsk)
         }
-        if (managing) GoalProgramActionsSheet(vm, selected, state.goals, { managing = false }) { editing = GoalProgramEditDraft(selected, state.goals) }
         return
     }
     if (selectedId != null) {
@@ -106,7 +108,7 @@ private fun GoalProgramsScreenContent(vm: AppModel, state: Snapshot, dismiss: ()
                         Text("→", style = MaterialTheme.typography.titleLarge)
                     }
                     Text(program.title, style = MaterialTheme.typography.headlineSmall)
-                    TextButton({managingFromList=program.id},Modifier.testTag("program-list-actions-${program.id}")) {Text("Modifier, archiver ou supprimer")}
+                    TextButton({ managing = ProgramActionsSelection(program) },Modifier.testTag("program-list-actions-${program.id}")) {Text("Modifier, archiver ou supprimer")}
                     program.description?.takeIf { it.isNotBlank() }?.let {
                         Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
@@ -116,7 +118,7 @@ private fun GoalProgramsScreenContent(vm: AppModel, state: Snapshot, dismiss: ()
                             (progress.active.takeIf { it > 0 && program.status == GoalProgramStatus.ACTIVE }?.let { " · $it actif(s)" } ?: ""),
                             style = MaterialTheme.typography.bodyMedium)
                     } else Text("Aucun objectif rattaché", style = MaterialTheme.typography.bodyMedium)
-                    program.defaultDeadline?.let { Text("Échéance · ${GoalDates.display(it)}", style = MaterialTheme.typography.labelMedium) }
+                    program.defaultDeadline?.let { Text("Échéance · ${GoalDates.display(it, civil.zone)}", style = MaterialTheme.typography.labelMedium) }
                 }
             }
         }
@@ -130,11 +132,12 @@ private fun GoalProgramsScreenContent(vm: AppModel, state: Snapshot, dismiss: ()
 private fun GoalProgramDetail(vm: AppModel, state: Snapshot, program: GoalProgram, back: () -> Unit,
     manage: () -> Unit, review: (GoalProgramEditDraft) -> Unit,
     openChild: (Goal, ProgramGoalNavigation.Destination) -> Unit,
-    onOpenAmbition: ((GoalProgram, Goal) -> Unit)?) {
+    onOpenAmbition: ((GoalProgram, Goal) -> Unit)?, onAsk: ((GoalProgram) -> Unit)?) {
     var selected by rememberSaveable(program.id) { mutableStateOf(setOf<String>()) }
     var history by remember {mutableStateOf<List<GoalProgramRevision>?>(null)}
     var showingProgramRoadmap by rememberSaveable { mutableStateOf(false) }
     val children=GoalPrograms.children(program,state.goals)
+    val civil = rememberCivilClock(state.settings)
 
     if (showingProgramRoadmap) {
         val roadmap = computed(program, state.entries) {
@@ -163,6 +166,8 @@ private fun GoalProgramDetail(vm: AppModel, state: Snapshot, program: GoalProgra
 
     Page(program.title, program.description ?: "Ta trajectoire, objectif par objectif.") {
         Secondary("Retour aux programmes", back)
+        onAsk?.let { ask -> TextButton({ ask(program) }, Modifier.testTag("program-ask-assistant")) { Text("Demander à l’IA") } }
+
         val progress = GoalPrograms.progress(program, state.goals)
         SignatureSurface(SignatureTone.AURORA) {
             Overline(programStatus(program.status))
@@ -171,9 +176,10 @@ private fun GoalProgramDetail(vm: AppModel, state: Snapshot, program: GoalProgra
             Text(if (progress.total > 0) "objectifs marqués atteints" else "Ajoute ou rattache tes objectifs pour suivre cet ensemble.",
                 style = MaterialTheme.typography.bodyMedium)
             if (progress.total > 0) LinearProgressIndicator(progress = { progress.complete.toFloat() / progress.total }, modifier = Modifier.fillMaxWidth())
-            if (program.status != GoalProgramStatus.ACTIVE) Text("Les objectifs sont conservés. Réactive le programme pour reprendre ses propositions d’entraînement.",
-                style = MaterialTheme.typography.bodyMedium)
-            program.defaultDeadline?.let { Text("Échéance commune : ${GoalDates.display(it)}", style = MaterialTheme.typography.titleMedium) }
+            Text(ProgramLifecyclePresentation.programEffect(program, children), style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.testTag("program-participation"))
+            Text(program.defaultDeadline?.let { "Échéance commune : ${GoalDates.display(it, civil.zone)}" } ?: "Échéance commune non définie",
+                style = MaterialTheme.typography.titleMedium)
             WideButton("Feuille de route adaptative du programme") { showingProgramRoadmap = true }
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -191,24 +197,17 @@ private fun GoalProgramDetail(vm: AppModel, state: Snapshot, program: GoalProgra
                         Modifier.testTag("program-select-${goal.id}").semantics { contentDescription = "Sélectionner ${goal.name}" })
                     Column(Modifier.weight(1f)) {
                         Text(if (composite) "Ambition confirmée" else goal.name, style = MaterialTheme.typography.titleSmall)
-                        FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalArrangement = Arrangement.spacedBy(0.dp)) {
-                            Text(
-                                goalLabel(goal.status),
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                style = MaterialTheme.typography.bodyMedium,
-                            )
-                            Text(
-                                "· ${ProgrammingPriority.from(resolved.priority).label}",
-                                color = Tokens.priorityColor(ProgrammingPriority.from(resolved.priority)),
-                                style = MaterialTheme.typography.bodyMedium,
-                            )
-                            Text(
-                                (resolved.deadline?.let {"· ${GoalDates.display(it)}"} ?: "")+
-                                    (if(resolved.priorityInherited || resolved.deadlineInherited) " · valeurs communes" else " · valeurs propres"),
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                style = MaterialTheme.typography.bodyMedium,
-                            )
-                        }
+                        Text("Statut propre : ${goalLabel(goal.status)}", style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text("Priorité ${ProgrammingPriority.from(resolved.priority).label} · " +
+                            if (resolved.priorityInherited) "héritée du programme" else "propre à l’objectif",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = Tokens.priorityColor(ProgrammingPriority.from(resolved.priority)))
+                        Text((resolved.deadline?.let { "Échéance ${GoalDates.display(it, civil.zone)}" } ?: "Échéance non définie") +
+                            if (resolved.deadlineInherited) " · héritée du programme" else " · propre à l’objectif",
+                            style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(ProgramLifecyclePresentation.participation(program, goal), style = MaterialTheme.typography.bodySmall,
+                            modifier = Modifier.testTag("program-child-participation-${goal.id}"))
                     }
                 }
                 if (composite) CompositeProgramAxes2027(goal, state, vm.pack,
@@ -245,7 +244,7 @@ private fun GoalProgramDetail(vm: AppModel, state: Snapshot, program: GoalProgra
         rows.forEach {row ->
             Text(date(row.recorded),style=MaterialTheme.typography.titleSmall)
             Empty("${row.program.title} · ${programStatus(row.program.status)}"+
-                (row.program.defaultDeadline?.let {" · échéance ${GoalDates.display(it)}"} ?: ""))
+                (row.program.defaultDeadline?.let {" · échéance ${GoalDates.display(it, civil.zone)}"} ?: ""))
             HorizontalDivider()
         }
     }}

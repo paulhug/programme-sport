@@ -84,7 +84,9 @@ object ProgramReferences {
                 else comparable.maxByOrNull { it.value }
             if (g.kind == ProgramSheet.Kind.BODY_WEIGHT && g.start == null && best == null)
                 return@mapNotNull null
-            val measured = best?.value?.let { if (g.kind == ProgramSheet.Kind.LIFT) Math.round(it * 2) / 2.0 else it }
+            // Preserve the existing estimate: equipment may have fractional graduations.
+            // Display choices must not alter the value compared with the declared level.
+            val measured = best?.value
             Reference(g, if (g.kind == ProgramSheet.Kind.LIFT) listOfNotNull(g.start, g.peak).maxOrNull() else g.start,
                 measured, best?.at,
                 if (g.kind == ProgramSheet.Kind.LIFT) "${reading.unitFr} (maximum estimé)" else reading.unitFr,

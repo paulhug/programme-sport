@@ -35,6 +35,7 @@ fun ProgressScreen(
     readAmbitionFacts: (suspend () -> com.programmesport.chemin.c4.PathFacts)? = null,
     ambitionHeadRevisions: kotlinx.coroutines.flow.Flow<List<String>>? = null,
     readAmbitionRevision: (suspend () -> String)? = null,
+    onOpenProgressSource: ((GoalProgressSourceLease)->Unit)? = null,
 ) {
     var section by rememberSaveable { mutableStateOf("summary") }
     val holder = rememberSaveableStateHolder()
@@ -48,7 +49,7 @@ fun ProgressScreen(
             when (section) {
                 // Progrès 2027 (PROGRESS-2027) : faits de la période, lignes comparables, détails-instruments.
                 // Repos et activité (§8) : le journal d'un côté, les nuits Santé de l'autre, après le rythme.
-                "summary" -> Progress2027Host(pack, state, history, { section = it }, newGoal, tests, manageGoal) { period ->
+                "summary" -> Progress2027Host(pack, state, history, { section = it }, newGoal, tests, manageGoal,onOpenProgressSource) { period ->
                     ProgressRhythm(state, period)
                     ProgressRestActivity2027(state.activities, period, openHealth)
                 }

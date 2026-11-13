@@ -13,6 +13,7 @@ class AssistantCommitLease internal constructor(
 /** One volatile boundary per production file, including simultaneous independent Room connections. */
 internal class AssistantCommitBoundary {
     val mutex = Mutex()
+    val undoSource = JournalUndoSource()
     private val policy = com.programmesport.experience.assistant.AssistantCommitGate()
     fun open(conversation: String) = AssistantCommitLease(this, policy.open(conversation))
     fun accepts(lease: AssistantCommitLease) = lease.boundary === this && policy.allows(lease.ticket)
@@ -21,7 +22,10 @@ internal class AssistantCommitBoundary {
     suspend fun <T> invalidating(conversation: String? = null, block: suspend () -> T): T = mutex.withLock {
         val result = block()
         // A rejected transaction does not revoke still-valid sends.
-        if (conversation == null) policy.eraseAll() else policy.erase(conversation)
+        if (conversation == null) {
+            policy.eraseAll()
+            undoSource.invalidate()
+        } else policy.erase(conversation)
         result
     }
     companion object {

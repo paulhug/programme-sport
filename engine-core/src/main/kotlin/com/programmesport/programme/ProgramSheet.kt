@@ -214,14 +214,16 @@ object ProgramSheet {
     }
 
     private fun lift(exercise: String, label: String, clause: String, weeks: Int?): Goal {
-        val kgs = Regex("""(\d{2,3}(?:[.,]\d)?)(?:\s*-\s*(\d{2,3}))?\s*(?:kg|kilos?)?""").findAll(clause).toList()
-        val currentMatch = Regex("""(\d{2,3})(?:\s*-\s*(\d{2,3}))?\s*(?:kg)?\s*(?:actuellement|actuel)|(?:actuellement|actuel|aujourd'hui|je fais|je suis a|j'en suis a|en ce moment)\D{0,15}(\d{2,3})(?:\s*-\s*(\d{2,3}))?""").find(clause)
+        val kilograms = """\d{2,3}(?:[.,]\d+)?"""
+        val kgs = Regex("""($kilograms)(?:\s*-\s*($kilograms))?\s*(?:kg|kilos?)?""").findAll(clause).toList()
+        val currentMatch = Regex("""($kilograms)(?:\s*-\s*($kilograms))?\s*(?:kg)?\s*(?:actuellement|actuel)|(?:actuellement|actuel|aujourd'hui|je fais|je suis a|j'en suis a|en ce moment)\D{0,15}($kilograms)(?:\s*-\s*($kilograms))?""").find(clause)
         val current = currentMatch?.groupValues?.drop(1)?.filter { it.isNotEmpty() }?.mapNotNull(::num)?.maxOrNull()
-        val peak = Regex("""(?:pointe|record|max(?:imum)?|pic)\D{0,10}(\d{2,3})""").find(clause)?.groupValues?.get(1)?.let(::num)
-        val used = setOfNotNull(currentMatch?.range, Regex("""(?:pointe|record|max(?:imum)?|pic)\D{0,10}(\d{2,3})""").find(clause)?.range)
+        val peakMatch = Regex("""(?:pointe|record|max(?:imum)?|pic)\D{0,10}($kilograms)""").find(clause)
+        val peak = peakMatch?.groupValues?.get(1)?.let(::num)
+        val used = setOfNotNull(currentMatch?.range, peakMatch?.range)
         val target = kgs.firstOrNull { m -> used.none { r -> m.range.first in r } }?.groupValues?.get(1)?.let(::num)
         // Une charge déjà soulevée (« j'ai fait 3 × 100 ») est un acquis : elle revient plus vite qu'une force nouvelle.
-        val past = Regex("""(?:deja|fait|passe|souleve|reussi|tenu)\D{0,20}(?:\d\s*(?:x|fois|×|reps?|repetitions?)\s*(?:a\s*)?)?(\d{2,3})\s*(?:kg)?""").findAll(clause)
+        val past = Regex("""(?:deja|fait|passe|souleve|reussi|tenu)\D{0,20}(?:\d\s*(?:x|fois|×|reps?|repetitions?)\s*(?:a\s*)?)?($kilograms)\s*(?:kg)?""").findAll(clause)
             .mapNotNull { num(it.groupValues[1]) }.filter { it != target }.maxOrNull()
         val known = listOfNotNull(peak, past).maxOrNull()
         val reference = known ?: current

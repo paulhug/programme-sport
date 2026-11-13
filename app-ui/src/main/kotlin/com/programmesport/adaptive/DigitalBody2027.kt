@@ -59,6 +59,7 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.launch
 
@@ -472,7 +473,12 @@ internal fun DigitalBody2027(world: SelfWorld?, region: String?, openRegion: (St
             if (shareText != null) item(key = "share") { OutlinedButton({ sharing = true }, Modifier.heightIn(min = 48.dp).graphicsLayer { alpha = detailsOpacity.value }.testTag("body-share")) { Text("Montrer cette période") } }
         }
     }
-    if (details && interactionReady && windowReady && sharing && shareText != null && figure != null) BodyShareSheet(shareText, figure, voyage!!.labelFr) { sharing = false }
+    if (details && interactionReady && windowReady && sharing && shareText != null && figure != null) {
+        val shareTitle=requireNotNull(voyage).labelFr
+        key(sourceOwner,BodySourceOwner(figure),shareText,shareTitle) {
+            BodyShareSheet(shareText,figure,shareTitle) {sharing=false}
+        }
+    }
     if (details && interactionReady && windowReady) region?.let { id ->
         RegionStoryHost(world, qualifiedStoryWorld, id, regionStories, readRegion, { openRegion(null) }, act, openPlan,
             ambitions, bodyNavigation.goalId, openAmbition, opacity = { detailsOpacity.value })
@@ -627,20 +633,62 @@ private const val VOYAGE_STEP_MS = 1_600L
 /** Montrer une période : l'image exacte, ce qui reste privé, puis le partage du téléphone (même mécanisme que C-17). */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun BodyShareSheet(text: String, figure: NativeDrawOps, titleFr: String, dismiss: () -> Unit) {
+internal fun BodyShareSheet(text: String, figure: NativeDrawOps, titleFr: String, dismiss: () -> Unit) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val scope = rememberCoroutineScope()
-    val image by produceState<android.graphics.Bitmap?>(null, text) {
-        // Own UI publication explicitly; reading and rendering remain on Default.
-        withContext(Dispatchers.Main.immediate) {
-            value = withContext(Dispatchers.Default) { runCatching { ChapterShareImage.renderBody(context, figure, text) }.getOrNull() }
+    val owner=remember {PrivateImageShareOwner()}
+    val revision by owner.revision.collectAsState()
+    val gesture=remember(owner,revision) {owner.capture()}
+    val lifecycle=androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
+    var ticket by remember {mutableStateOf<PrivateImageShareOwner.Ticket?>(null)}
+    var preparedName by remember {mutableStateOf<String?>(null)}
+    var preparing by remember {mutableStateOf(false)}
+    var failed by remember {mutableStateOf(false)}
+    val imageSlot=remember(text,BodySourceOwner(figure)) {mutableStateOf<android.graphics.Bitmap?>(null)}
+    val image=imageSlot.value
+    LaunchedEffect(imageSlot) {
+        try {withContext(Dispatchers.Main.immediate) {
+            imageSlot.value=withContext(Dispatchers.Default) {ChapterShareImage.renderBody(context,figure,text)}
+        }}
+        catch(cancelled:kotlinx.coroutines.CancellationException) {throw cancelled}
+        catch(error:Exception) {withContext(Dispatchers.Main.immediate) {failed=true}}
+    }
+    fun remove(name:String?) {name?.let {ChapterShareImage.delete(context,it)}}
+    fun cancel() {remove(owner.close());dismiss()}
+    DisposableEffect(owner,lifecycle) {
+        val observer=androidx.lifecycle.LifecycleEventObserver {_,event->
+            if(event==androidx.lifecycle.Lifecycle.Event.ON_PAUSE)owner.pause()?.let {retired->
+                remove(retired.file)
+                if(ticket===retired.ticket) {ticket=null;preparedName=null;preparing=false}
+            }
+        }
+        lifecycle.addObserver(observer)
+        onDispose {lifecycle.removeObserver(observer);remove(owner.close())}
+    }
+    key(ticket) {
+        val rendered=ticket
+        val chooser=androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()) {
+            if(rendered!=null && owner.current(rendered)) {
+                owner.finish(rendered)?.let {ChapterShareImage.finished(context,it)}
+                if(ticket===rendered) {ticket=null;preparedName=null}
+                dismiss()
+            }
+        }
+        LaunchedEffect(rendered,preparedName) {
+            val name=preparedName
+            if(rendered!=null && name!=null && owner.current(rendered)) {
+                if(!lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)) {
+                    remove(owner.finish(rendered));ticket=null;preparedName=null;return@LaunchedEffect
+                }
+                if(owner.launch(rendered))try {chooser.launch(ChapterShareImage.chooser(context,name,titleFr))}
+                catch(cancelled:kotlinx.coroutines.CancellationException) {throw cancelled}
+                catch(error:Exception) {
+                    remove(owner.finish(rendered));if(ticket===rendered) {ticket=null;preparedName=null};failed=true
+                }
+            }
         }
     }
-    var pending by rememberSaveable { mutableStateOf<String?>(null) }
-    val chooser = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()) {
-        pending?.let { ChapterShareImage.finished(context, it) }; pending = null; dismiss()
-    }
-    ModalBottomSheet(onDismissRequest = dismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), modifier = Modifier.testTag("body-share-sheet")) {
+    ModalBottomSheet(onDismissRequest = ::cancel, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), modifier = Modifier.testTag("body-share-sheet")) {
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text("Ce qui sera montré", style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
             Surface(shape = RoundedCornerShape(32.dp), color = Ink, modifier = Modifier.fillMaxWidth().aspectRatio(4f / 5f)
@@ -651,15 +699,30 @@ private fun BodyShareSheet(text: String, figure: NativeDrawOps, titleFr: String,
             Text(text, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("body-share-text"))
             Text("Reste privé : douleurs, santé, charges et notes. Rien ne part sans ton choix dans le partage du téléphone ; l'image n'est pas enregistrée dans ta galerie.",
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if(failed)Text("Le partage n’a pas pu être préparé. Réessaie.",Modifier.testTag("body-share-failure"))
             Button({
-                val bitmap = image ?: return@Button
+                if(!lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED))return@Button
+                val bitmap=image ?: return@Button
+                val requested=owner.begin(gesture) ?: return@Button
+                ticket=requested;preparing=true;failed=false
                 scope.launch {
-                    val name = withContext(Dispatchers.IO) { runCatching { ChapterShareImage.prepare(context, bitmap, "corps") }.getOrNull() } ?: return@launch
-                    pending = name
-                    runCatching { chooser.launch(ChapterShareImage.chooser(context, name, titleFr)) }.onFailure { ChapterShareImage.delete(context, name); pending = null }
+                    try {
+                        val active=kotlinx.coroutines.currentCoroutineContext()
+                        val name=withContext(Dispatchers.IO) {
+                            ChapterShareImage.prepare(context,bitmap,"corps",{
+                                active.ensureActive()
+                                if(!owner.current(requested))throw kotlinx.coroutines.CancellationException("SHARE_RETIRED")
+                            },{name->if(!owner.prepared(requested,name))throw kotlinx.coroutines.CancellationException("SHARE_RETIRED")})
+                        }
+                        if(owner.current(requested))preparedName=name else ChapterShareImage.delete(context,name)
+                    } catch(cancelled:kotlinx.coroutines.CancellationException) {
+                        remove(owner.finish(requested));throw cancelled
+                    } catch(error:Exception) {
+                        remove(owner.finish(requested));if(ticket===requested) {ticket=null;preparedName=null;failed=true}
+                    } finally {if(ticket===requested)preparing=false}
                 }
-            }, Modifier.fillMaxWidth().testTag("body-share-send"), enabled = image != null && pending == null) { Text("Partager l'image") }
-            TextButton(dismiss, Modifier.fillMaxWidth().testTag("body-share-cancel")) { Text("Annuler") }
+            }, Modifier.fillMaxWidth().testTag("body-share-send"), enabled = image != null && ticket==null && !preparing) { Text(if(preparing)"Préparation…" else "Partager l’image") }
+            TextButton(::cancel, Modifier.fillMaxWidth().testTag("body-share-cancel")) { Text("Annuler") }
         }
     }
 }

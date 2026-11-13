@@ -23,7 +23,10 @@ object SetCorrection {
         if (source == null || draft == null || !source.isCorrection || !draft.isCorrection || source.originAt == null ||
             source.originId != draft.originId || source.originAt != draft.originAt || source.stepId != draft.stepId ||
             source.exercise != draft.exercise || source.block != draft.block || source.ordinal != draft.ordinal ||
-            source.perSide != draft.perSide || source.load.copy(kg = draft.load.kg) != draft.load) return null
+            source.perSide != draft.perSide ||
+            !(source.load.copy(kg = draft.load.kg) == draft.load ||
+                (source.load.kind == com.programmesport.LoadKind.BAND && source.load.valid() &&
+                    source.load.copy(band = draft.load.band) == draft.load))) return null
         return draft.build("", 0L)
     }
 
