@@ -39,7 +39,7 @@ class AssistantBoundaryConvergenceTest {
         val domain=assistantWorld(snapshot,ContentPack.load(),now)
         val world=AssistantModelPrivacy.world(domain)
         assertEquals(listOf(manual.id),world.activities.map {it.id})
-        assertSame(domain.input,world.input)
+        assertEquals(domain.input.copy(settings=domain.input.settings.copy(assistantHealthAccess=world.settings.assistantHealthAccess)), world.input)
         assertEquals(snapshot.activities,world.input.activities)
         assertEquals(listOf(manual.id),AssistantModelPrivacy.readerWorld(world).input.activities.map {it.id})
         assertEquals(before,repo.current())
@@ -107,7 +107,7 @@ class AssistantBoundaryConvergenceTest {
         val domain = assistantWorld(state, ContentPack.load(), now)
         val world = AssistantModelPrivacy.world(domain)
         assertEquals(setOf("own", "file", "legacy-file"), world.activities.map { it.id }.toSet())
-        assertSame(domain.input, world.input)
+        assertEquals(domain.input.copy(settings=domain.input.settings.copy(assistantHealthAccess=world.settings.assistantHealthAccess)), world.input)
         assertEquals(state.activities, world.input.activities)
         assertEquals(setOf("own", "file", "legacy-file"), AssistantModelPrivacy.readerWorld(world).input.activities.map { it.id }.toSet())
         val warmed = assistantConversation(repo, state, ContentPack.load(), "thread", now)
@@ -131,11 +131,15 @@ class AssistantBoundaryConvergenceTest {
         val enabled = AssistantModelPrivacy.world(assistantWorld(Snapshot(repo.current(), true), ContentPack.load(), now))
         assertEquals(5, enabled.activities.size)
         for (allowed in listOf(false, true)) {
-            AssistantTurnRunner.run("Texte volontaire 424242", enabled.copy(settings = enabled.settings.copy(assistantHealthAccess = allowed)),
+            message = ""
+            val outcome = AssistantTurnRunner.run("Texte volontaire 424242", enabled.copy(settings = enabled.settings.copy(assistantHealthAccess = allowed)),
                 emptyList(), "typed-health-$allowed", ContentPack.assistantChatInstructions(), backend, true,
                 healthAnswer = AssistantHealthAnswer("Résultat 989898", listOf("Mesure locale 989898")))
-            assertEquals(allowed, message.contains("989898"))
-            assertTrue(message.contains("Texte volontaire 424242"))
+            assertFalse("No health value without access", (message + outcome.answer).contains("989898") && !allowed)
+            if (allowed) assertTrue(message.contains("989898"))
+            // Without access the app may answer locally; when the model is called, the voluntary text is kept.
+            if (message.isNotEmpty()) assertTrue(message.contains("Texte volontaire 424242"))
+            else assertFalse(allowed)
         }
     }
 

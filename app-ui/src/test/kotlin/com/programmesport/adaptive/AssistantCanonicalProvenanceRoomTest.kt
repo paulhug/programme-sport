@@ -23,7 +23,7 @@ class AssistantCanonicalProvenanceRoomTest {
         distanceM = 4444.0, sources = listOf(Source(Origin.MANUAL, "Human sport entry", at = System.currentTimeMillis() - 60000)))
 
     @Test fun actualManualSaveFeedsPublicModelFactsWhileOriginalRawTransportStillFeedsSafety() = database { repo ->
-        repo.put("settings", "preferences", Codec.json.encodeToString(Settings(localAssistantEnabled = true)))
+        repo.put("settings", "preferences", Codec.json.encodeToString(Settings(localAssistantEnabled = true, assistantHealthAccess = false)))
         val original = activity("manual-run")
         repo.saveActivity(original, pack)
         val before = repo.current()
@@ -34,7 +34,8 @@ class AssistantCanonicalProvenanceRoomTest {
         assertNotNull(world.activityProvenance)
         assertEquals(listOf(canonical), world.input.activities)
         assertEquals(listOf(canonical), world.activities)
-        assertSame(world.input, AssistantModelPrivacy.modelWorld(world).input)
+        // The denial flag is copied into nested settings (7e6e6ac9c); clinical input values stay identical.
+        assertEquals(world.input, AssistantModelPrivacy.modelWorld(world).input)
         assertTrue(AssistantModelPrivacy.modelWorld(world).activities.single().rawObservationIds.isEmpty())
         var seen = ""
         val backend = object : LocalChatBackend {
@@ -57,6 +58,8 @@ class AssistantCanonicalProvenanceRoomTest {
         val suspicious = activity("unknown-run").copy(
             sources = listOf(Source(Origin.IMPORTED, "Voluntary renamed file", at = System.currentTimeMillis(), dataDomain = SourceDataDomain.USER_FILE)),
             rawObservationIds = setOf("unproved-private-import"))
+        // Public boundary under test: health access is on by default, so it is denied explicitly here.
+        repo.put("settings", "preferences", Codec.json.encodeToString(Settings(assistantHealthAccess = false)))
         repo.put("activity", suspicious.id, Codec.json.encodeToString(suspicious))
         val before = repo.current()
         val world = assistantWorld(Snapshot(before, true), pack, System.currentTimeMillis())

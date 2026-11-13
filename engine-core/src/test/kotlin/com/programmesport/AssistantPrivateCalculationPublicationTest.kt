@@ -46,7 +46,7 @@ class AssistantPrivateCalculationPublicationTest {
         assertEquals("Private recurrence leaked into actual backend payload: ${backend.payload}", 0, backend.calls)
         assertFalse(backend.payload.contains("signalée 3 fois"))
         assertEquals(AssistantEngine.DETERMINISTIC, outcome.report.engine)
-        assertSame(original.input, AssistantModelPrivacy.world(original).input)
+        AssistantModelPrivacy.world(original).input.let { kept -> assertEquals(original.input, kept.copy(settings = original.input.settings)); assertSame(original.input.pain, kept.pain) }
         assertTrue(original.input.pain.size == 3)
     }
 
@@ -82,7 +82,7 @@ class AssistantPrivateCalculationPublicationTest {
             if (text.startsWith("Fais la revue")) assertTrue(outcome.plan.actions.any { it.kind == AssistantActions.ASK && it.target == "Prépare ma semaine proposée" })
         }
         assertEquals(24321.0, original.input.activities.single().distanceM!!, 0.0)
-        assertSame(original.input, AssistantModelPrivacy.world(original).input)
+        AssistantModelPrivacy.world(original).input.let { kept -> assertEquals(original.input, kept.copy(settings = original.input.settings)); assertSame(original.input.pain, kept.pain) }
     }
 
     @Test fun explanationOfAPublicProgrammeKeepsTheBackendButNoPrivateCurrentReferenceOrOldHealthHistory() = immediate {

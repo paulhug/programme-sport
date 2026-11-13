@@ -29,8 +29,8 @@ class AssistantActionQueueJourneyTest {
         runCatching { node.performScrollTo() }
         node.performClick()
     }
-    private fun click(tag: String) = requireNotNull(compose.onNodeWithTag(tag).fetchSemanticsNode()
-        .config[SemanticsActions.OnClick].action)
+    // Old application callback, not Compose's live semantic node (see CapturedApplicationClick).
+    private fun click(tag: String) = compose.onNodeWithTag(tag).captureApplicationClick()
     private data class Fixture(val vm: AppModel, val original: Activity, val target: Long)
     private fun fixture(conjunction: String = "puis"): Fixture {
         val vm = ViewModelProvider(compose.activity)[AppModel::class.java]

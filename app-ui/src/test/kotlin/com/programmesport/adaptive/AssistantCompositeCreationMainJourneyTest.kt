@@ -57,7 +57,7 @@ class AssistantCompositeCreationMainJourneyTest {
         tap("ambition-prepare-adoption")
         ready("first exact P4") { vm.ambitionAtelier.action.value?.phase == ActionPhase.PREPARED }
         assertTrue(vm.state.value.goals.isEmpty())
-        val oldConfirm = requireNotNull(compose.onNodeWithTag("action-confirm").fetchSemanticsNode().config[SemanticsActions.OnClick].action)
+        val oldConfirm = compose.onNodeWithTag("action-confirm").captureApplicationClick()
         // The real editor invalidates that review. A queued old button cannot adopt the old phrase.
         val corrected = phrase.replace("140 kg", "150 kg")
         tap("ambition-step-understood")
@@ -68,6 +68,7 @@ class AssistantCompositeCreationMainJourneyTest {
         assertTrue(vm.state.value.goals.isEmpty())
         tap("ambition-confirm-understanding")
         ready("corrected path relaid from canonical facts") { vm.ambitionAtelier.presentation.value.path.canRequestAdoption && !vm.ambitionAtelier.busy.value }
+        compose.openAmbitionCreationDetails()
         tap("ambition-step-path")
         tap("ambition-prepare-adoption")
         ready("fresh corrected P4") { vm.ambitionAtelier.action.value?.phase == ActionPhase.PREPARED }
@@ -107,7 +108,7 @@ class AssistantCompositeCreationMainJourneyTest {
         tap("assistant-send"); tap("assistant-action-review")
         ready("explicit replacement choice") { has("assistant-creation-transfer") }
         assertEquals(previous, vm.ambitionAtelier.presentation.value.phrase)
-        val oldReplace = requireNotNull(compose.onNodeWithTag("assistant-creation-use-phrase").fetchSemanticsNode().config[SemanticsActions.OnClick].action)
+        val oldReplace = compose.onNodeWithTag("assistant-creation-use-phrase").captureApplicationClick()
         tap("assistant-creation-keep-draft")
         assertEquals(previous, vm.ambitionAtelier.presentation.value.phrase)
         tap("ambition-close")

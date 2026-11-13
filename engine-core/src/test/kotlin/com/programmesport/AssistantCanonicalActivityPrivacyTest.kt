@@ -36,7 +36,9 @@ class AssistantCanonicalActivityPrivacyTest {
         val original = world()
         val visible = AssistantModelPrivacy.world(original)
         val model = AssistantModelPrivacy.modelWorld(visible)
-        assertSame(original.input, visible.input); assertSame(original.input, model.input)
+        // Only the denial flag is copied into nested settings (7e6e6ac9c); clinical input stays identical.
+        assertEquals(original.input, visible.input.copy(settings = original.input.settings)); assertEquals(original.input, model.input.copy(settings = original.input.settings))
+        assertSame(original.input.activities, visible.input.activities)
         assertSame(activities, original.input.activities)
         assertEquals(activities, model.input.activities)
         assertEquals(listOf(public.id), model.activities.map { it.id })

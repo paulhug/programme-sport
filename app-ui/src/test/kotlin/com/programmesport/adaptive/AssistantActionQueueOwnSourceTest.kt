@@ -95,7 +95,7 @@ class AssistantActionQueueOwnSourceTest {
         assertFalse(hardStop.acceptsPreparation(step, fresh, before))
         assertEquals(2, repo.conversation("queue-own-source").size)
         val current = Snapshot(before, true).goals.single()
-        repo.put("goal", current.id, Codec.json.encodeToString(current.copy(priority = 2.0)))
+        repo.put("goal", current.id, Codec.json.encodeToString(current.copy(priority = 1.5)))  // valid range 0.5..1.5
         val changed = repo.current()
         val changedResolution = AssistantIntentOrchestrator.resolve(step.text, world(repo), context)!!
         assertFalse(next.acceptsPreparation(step, changedResolution, changed))

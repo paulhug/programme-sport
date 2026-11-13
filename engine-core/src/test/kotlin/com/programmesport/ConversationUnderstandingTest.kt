@@ -65,7 +65,7 @@ class ConversationUnderstandingTest {
         )
         val cancel = AssistantTurnPlanner.plan("Annule la séance prévue demain", world)
         assertTrue(cancel.proposal.intents.isEmpty())
-        assertTrue(cancel.fallback.contains("Rien n'est annulé") || cancel.facts.any { it.contains("Rien n'est annulé") })
+        assertTrue(listOf("Rien n'est annulé","Rien n’est annulé").any { phrase -> cancel.fallback.contains(phrase) || cancel.facts.any { it.contains(phrase) } })
         val availability = AssistantTurnPlanner.plan("Modifie mes disponibilités", world)
         assertTrue(availability.proposal.intents.isEmpty())
         val light = AssistantTurnPlanner.plan("Prépare une semaine moins chargée", world)

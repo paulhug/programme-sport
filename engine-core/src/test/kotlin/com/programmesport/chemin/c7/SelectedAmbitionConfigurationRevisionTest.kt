@@ -60,7 +60,10 @@ class SelectedAmbitionConfigurationRevisionTest {
         variants.forEach { head ->
             val after = changed(f, head)
             assertEquals(f.goal, after.journal.input.goals.single())
-            assertTrue(PathMethods.evaluate(f.held.requirements, after).all { it.method == null && it.plans.isEmpty() })
+            // Fail closed for every offer bound to the selected source; a source-independent measurement
+            // preparation (grip, 575186f9c) may stay available but never cites the changed source.
+            assertTrue(PathMethods.evaluate(f.held.requirements, after).all { offer ->
+                offer.method == null && offer.plans.isEmpty() || offer.sources.none { it.kind == f.source.kind } })
             val assessment = PathRevisionEngine.assess(f.held, f.before.journal, after, f.selections)
             assertEquals("Une référence choisie invalide ne peut pas rester STABLE.", PathRevisionKind.UNAVAILABLE, assessment.kind)
             assertNull(assessment.proposal)
