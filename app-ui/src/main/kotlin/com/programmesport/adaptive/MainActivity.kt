@@ -1386,7 +1386,8 @@ fun SportApp(
     val actionDraft by vm.actionDraft.collectAsStateWithLifecycle()
     val actionView by vm.actionView.collectAsStateWithLifecycle()
     val actionReviewHeads by vm.actionReviewHeads.collectAsStateWithLifecycle()
-    val actionGestures=journalActionGestures(vm,actionDraft,vm.actionReceipt.value?.undo,journalGesture)
+    val visibleActionReceipt by vm.actionReceipt.collectAsStateWithLifecycle()
+    val actionGestures=journalActionGestures(vm,actionDraft,visibleActionReceipt?.undo,journalGesture)
     val visibleActionHeads = remember(state.entries) { actionVisibleHeads(state.entries) }
     val staleAction = actionDraft != null && state.loaded && actionReviewHeads != null && actionReviewHeads != visibleActionHeads
     LaunchedEffect(staleAction) {
