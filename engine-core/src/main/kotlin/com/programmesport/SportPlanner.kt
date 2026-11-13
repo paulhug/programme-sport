@@ -702,7 +702,7 @@ object SportPlanner {
                         budgetRefusedDays += "le $slotDay (${weekdayFr(slotDay.dayOfWeek.value)}, $cap min)"
                         budgetRefusals += if(plannedMinutes>0) "le $slotDay (${weekdayFr(slotDay.dayOfWeek.value)}, budget disponible $cap min après $plannedMinutes min déjà réservées (${declaredBudget} min déclarées) : ${proposal.blockers.joinToString(" ; ")})"
                         else "le $slotDay (${weekdayFr(slotDay.dayOfWeek.value)}, budget déclaré $cap min : ${proposal.blockers.joinToString(" ; ")})"
-                        budgetRefusalFacts += budgetRefusal(goal.id, slotDay, declaredBudget ?: cap, proposal.blockers, null, minutes, kind)
+                        budgetRefusalFacts += budgetRefusal(goal.id, slotDay, declaredBudget, proposal.blockers, null, minutes, kind)
                         continue
                     }
                     proposal.blockers.forEach { b -> discarded += "Objectif ${goal.name} : $b" }
@@ -744,7 +744,7 @@ object SportPlanner {
                     budgetFailedDays += slotDay
                     budgetRefusedDays += "le $slotDay (${weekdayFr(slotDay.dayOfWeek.value)}, $dayBudget min)"
                     budgetRefusals += "le $slotDay (${weekdayFr(slotDay.dayOfWeek.value)}, budget ${if(plannedMinutes>0) "restant" else "déclaré"} $dayBudget min, séance composée de ${plan.estimatedMinutes} min)"
-                    budgetRefusalFacts += budgetRefusal(goal.id, slotDay, declaredBudget ?: dayBudget, null, plan.estimatedMinutes, minutes, kind)
+                    budgetRefusalFacts += budgetRefusal(goal.id, slotDay, declaredBudget, null, plan.estimatedMinutes, minutes, kind)
                     continue
                 }
                 chosen = Triple(slot, proposal, dayBudget)
@@ -813,25 +813,24 @@ object SportPlanner {
     /** Reservations never enter Input.activities, exposure counts or fatigue replay. */
     private fun plannedReservations(activities: List<Activity>, now: Long, from: Long, until: Long,
         zone: ZoneId, notices: MutableList<String>): List<Pair<Long,Long>> = activities
-        .filter { it.state==ActivityState.PLANNED && it.at<until }.distinct()
+        .filter { it.state==ActivityState.PLANNED }.distinct()
         .mapNotNull { activity ->
             val estimated=if(activity.targets.isEmpty()) 0L else
                 runCatching { Coach.estimateMinutes(com.programmesport.Plan(activity.id,"Séance prévue",activity.sport,activity.targets)).toLong()*60 }
                     .getOrDefault(0L).coerceAtLeast(0)
             val seconds=maxOf(activity.duration?.takeIf { it>0 } ?: 0L,estimated)
             val interval=if(seconds>0) {
+                if(activity.at>=until) return@mapNotNull null
                 // Clip before arithmetic: a long reservation never overflows into a free slot.
                 val end=if(activity.at>=from && seconds>(until-activity.at)/1000L) until
                     else runCatching { Math.addExact(activity.at,Math.multiplyExact(seconds,1000L)) }.getOrDefault(until)
                 if(end<=now || end<=from) return@mapNotNull null
                 maxOf(from,activity.at) to minOf(until,end)
             } else {
-                val day=localDate(activity.at,zone)
-                val begin=CivilInstant.startOfDay(day,zone)
-                val end=CivilInstant.startOfDay(day.plusDays(1),zone)
-                if(end<=now || end<=from) return@mapNotNull null
-                notices += "Séance prévue « ${activity.sources.firstOrNull()?.name ?: "sans titre"} » le $day : durée inconnue ; ce jour reste réservé jusqu’à clarification, aucune durée n’est inventée."
-                maxOf(from,begin) to minOf(until,end)
+                val sourceDay=PlannedActivityCalendar.sourceDay(activity,zone)
+                if(sourceDay.untilAt<=now || sourceDay.untilAt<=from || sourceDay.fromAt>=until) return@mapNotNull null
+                notices += "Séance prévue « ${activity.sources.firstOrNull()?.name ?: "sans titre"} » le ${sourceDay.date} (${sourceDay.zone.id}) : durée inconnue ; ce jour reste réservé jusqu’à clarification, aucune durée n’est inventée."
+                maxOf(from,sourceDay.fromAt) to minOf(until,sourceDay.untilAt)
             }
             interval.takeIf { it.second>it.first }
         }

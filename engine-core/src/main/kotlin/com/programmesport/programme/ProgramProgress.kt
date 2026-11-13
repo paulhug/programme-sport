@@ -103,7 +103,6 @@ object ProgramProgress {
                             ProgramSheet.Kind.REPS -> s.reps?.toDouble()
                             ProgramSheet.Kind.TIME, ProgramSheet.Kind.GRIP -> s.seconds?.toDouble()
                             ProgramSheet.Kind.DISTANCE -> s.distanceM
-                            else -> null
                         }?.takeIf { it.isFinite() && it > 0 } ?: continue
                         val effort = if (s.rir == null && s.rpe == null) "unknown"
                             else "rir:${s.rir}:rpe:${s.rpe}"

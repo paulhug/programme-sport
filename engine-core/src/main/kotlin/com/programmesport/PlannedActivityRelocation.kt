@@ -105,8 +105,9 @@ object PlannedActivityRelocation {
         fun overlaps(fromAt: Long,untilAt: Long) = targetAt<untilAt && fromAt<endAt
         require(others.none { other ->
             val finish=ends(other)
-            if(finish==null) other.state==ActivityState.PLANNED && Instant.ofEpochMilli(other.at).atZone(zone).toLocalDate()==date
-            else overlaps(other.at,finish)
+            if(finish==null) other.state==ActivityState.PLANNED && PlannedActivityCalendar.sourceDay(other,zone).let {
+                it.untilAt>now && overlaps(it.fromAt,it.untilAt)
+            } else overlaps(other.at,finish)
         }) { "Ce créneau chevauche une autre activité enregistrée ou prévue ; choisis un autre horaire." }
 
         fun hardQualities(steps: List<Step>) = steps.filter { it.hard }.flatMap { st ->
@@ -144,7 +145,12 @@ object PlannedActivityRelocation {
             "Un engagement a un horaire ambigu ou contradictoire sur ce créneau : clarifie-le avant de déplacer la séance."
         }
         if(dayBudget!=null) {
-            val sameDayUnknown=others.any { ends(it)==null && Instant.ofEpochMilli(it.at).atZone(zone).toLocalDate()==date }
+            val sameDayUnknown=others.any { other ->
+                if(ends(other)!=null) false
+                else if(other.state==ActivityState.PLANNED) PlannedActivityCalendar.sourceDay(other,zone).let {
+                    it.untilAt>now && dayStart<it.untilAt && it.fromAt<dayEnd
+                } else Instant.ofEpochMilli(other.at).atZone(zone).toLocalDate()==date
+            }
             require(!sameDayUnknown) { "Une autre activité du jour n'a pas de durée renseignée : le budget quotidien ne peut pas être vérifié." }
             val activityMinutes=others.sumOf { other -> ends(other)?.let { dayMinutes(other.at,it) } ?: 0 }
             val engagementMinutes=commitments.sumOf { dayMinutes(it.startAt,it.startAt+it.minutes*60_000L) } +
