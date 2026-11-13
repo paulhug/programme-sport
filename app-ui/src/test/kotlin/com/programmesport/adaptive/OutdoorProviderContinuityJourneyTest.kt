@@ -27,7 +27,7 @@ class OutdoorProviderContinuityJourneyTest {
     private fun pump(label:String,done:()->Boolean) {
         val end=System.nanoTime()+10_000_000_000L
         while(!done() && System.nanoTime()<end){shadowOf(Looper.getMainLooper()).idle();Thread.yield()}
-        assertTrue(label,done())
+        assertTrue("$label: phase=${app.outdoorRecording.state.value.phase}, attached=${app.outdoorRecording.serviceAttached}, message=${app.outdoorRecording.state.value.message}",done())
     }
     private fun command(action:String)=Intent(app,OutdoorRecordingService::class.java).setAction(action)
         .putExtra(OutdoorRecordingService.COMMAND_TICKET,app.outdoorRecording.commandTicket())

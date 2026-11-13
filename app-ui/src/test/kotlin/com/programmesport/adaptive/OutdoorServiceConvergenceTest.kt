@@ -67,7 +67,7 @@ class OutdoorServiceConvergenceTest {
     private fun pump(label:String,done:()->Boolean) {
         val end=System.nanoTime()+10_000_000_000L
         while(!done() && System.nanoTime()<end){shadowOf(Looper.getMainLooper()).idle();Thread.yield()}
-        assertTrue(label,done())
+        assertTrue("$label: phase=${runtime.state.value.phase}, attached=${runtime.serviceAttached}, message=${runtime.state.value.message}",done())
     }
     private fun gps()=shadowOf(app.getSystemService(LocationManager::class.java))
     private fun permission() {
