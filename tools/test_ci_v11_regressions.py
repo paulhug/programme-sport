@@ -21,6 +21,28 @@ def xml(directory, name='synthetic.Regression', extra='', counters=''):
 
 
 class SelectionTests(unittest.TestCase):
+    def test_required_unchanged_source_is_selected_once_and_receives_its_real_module_task(self):
+        path = 'domain-model/src/test/kotlin/HealthEvidence.kt'
+        files = {path: SOURCE, 'domain-model/build.gradle.kts': 'kotlin("jvm")'}
+        selected = ci.include_required_sources([], [path, path], list(files), files.__getitem__)
+        self.assertEqual([path], selected)
+        self.assertEqual({':domain-model:test': ['synthetic.Regression']},
+                         ci.discover(selected, files.__getitem__, list(files)))
+        self.assertEqual([path], ci.include_required_sources([path], [path], list(files), files.__getitem__))
+
+    def test_required_source_rejects_missing_untracked_and_non_test_paths(self):
+        for path in ('domain-model/src/test/kotlin/Missing.kt', '../outside.kt', '/outside.kt',
+                     'domain-model/src/main/kotlin/Production.kt'):
+            with self.subTest(path=path), self.assertRaisesRegex(ValueError, 'exact tracked test source'):
+                ci.include_required_sources([], [path], ['domain-model/src/main/kotlin/Production.kt'], lambda _: SOURCE)
+
+    def test_required_source_cannot_be_an_empty_helper_or_only_abstract_fixture(self):
+        path = 'domain-model/src/test/kotlin/HealthEvidence.kt'
+        for source in ('package synthetic\nclass Helper {}',
+                       'package synthetic\nabstract class Fixture { @Test fun case() {} }'):
+            with self.subTest(source=source), self.assertRaisesRegex(ValueError, 'concrete JUnit owner'):
+                ci.include_required_sources([], [path], [path], lambda _: source)
+
     def test_names_come_from_classes_and_comments_literals_are_not_tests(self):
         source = '''package synthetic
 import org.junit.Test as Case

@@ -517,6 +517,8 @@ jobs:
           set -euo pipefail
           python3 tools/ci_v11_regressions.py \
             --base 3ed8b75733221fbdbcbf584eb6e6795042c47602 \
+            --include-test-source domain-model/src/test/kotlin/com/programmesport/healtharchive/HealthEpisodeViewsTest.kt \
+            --include-test-source domain-model/src/test/kotlin/com/programmesport/healtharchive/EventReconstructionTest.kt \
             --output build/reports/ci/v11-targeted \
             --sdk-xml app-ui/build/test-results/testDebugUnitTest \
             --sdk-observation build/reports/ci/samsung-delta/result.json --run

@@ -195,6 +195,20 @@ def git(root, *args):
     return subprocess.check_output(['git', '-C', str(root), *args])
 
 
+def include_required_sources(paths, required, universe, read):
+    """Keep explicitly required, unchanged regressions in the same exact-source receipt."""
+    result = set(paths)
+    tracked = set(universe)
+    for path in required:
+        if path not in tracked or path.startswith('/') or '..' in Path(path).parts or not re.fullmatch(
+                r'[A-Za-z0-9_-]+/src/test/[A-Za-z0-9_./-]+\.kt', path):
+            raise ValueError('Required regression must be an exact tracked test source')
+        if not kotlin_classes(read(path)):
+            raise ValueError('Required regression has no concrete JUnit owner')
+        result.add(path)
+    return sorted(result)
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--base', required=True)
@@ -202,6 +216,7 @@ def main(argv=None):
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--sdk-xml', type=Path)
     parser.add_argument('--sdk-observation', type=Path)
+    parser.add_argument('--include-test-source', action='append', default=[])
     parser.add_argument('--run', action='store_true')
     args = parser.parse_args(argv)
     args.root = args.root.resolve()
@@ -215,7 +230,9 @@ def main(argv=None):
     subprocess.run(['git', '-C', str(args.root), 'merge-base', '--is-ancestor', args.base, head], check=True)
     paths = git(args.root, 'diff', '--name-only', '-z', '--diff-filter=ACMR', args.base, head).decode().split('\0')
     universe = git(args.root, 'ls-tree', '-r', '--name-only', '-z', head).decode().split('\0')
-    tasks = discover(paths, lambda path: git(args.root, 'show', head + ':' + path).decode(), universe)
+    read = lambda path: git(args.root, 'show', head + ':' + path).decode()
+    paths = include_required_sources(paths, args.include_test_source, universe, read)
+    tasks = discover(paths, read, universe)
     identity = dict(sourceCommit=head, runId=os.environ.get('GITHUB_RUN_ID'), runAttempt=os.environ.get('GITHUB_RUN_ATTEMPT'))
     reused = sdk_proof(args.sdk_xml, args.sdk_observation, identity) if args.sdk_xml else {}
     output = args.output.resolve()
@@ -235,6 +252,7 @@ def main(argv=None):
                '-PrequireSamsungSdk=true', '--continue', '--dependency-verification=strict',
                '--no-daemon', '--no-build-cache', '--console=plain']
     report = dict(scope='v11-targeted', gateComplete=False, base=args.base, **identity,
+                  requiredTestSources=sorted(set(args.include_test_source)),
                   tasks=tasks, remaining=remaining, reused={n: reused[n] for n in reused if n in tasks.get(':app-ui:testDebugUnitTest', [])},
                   command=command if remaining else [], status='planned')
     receipt = output / 'result.json'
