@@ -71,6 +71,7 @@ class OutdoorLateMeasuredFramingJourneyTest {
         compose.runOnIdle {restored=actual.get()!!;mounted=false}
         compose.waitForIdle()
         compose.runOnIdle {assertNull(controls.centerOwner);geometry=history;mounted=true}
+        compose.waitForIdle() // execute remount and its control-installation SideEffect
         compose.waitUntil(5000) {controls.centerOwner!=null}
         compose.waitForIdle();compose.mainClock.advanceTimeBy(1000)
         assertChosen()
@@ -93,6 +94,7 @@ class OutdoorLateMeasuredFramingJourneyTest {
         compose.runOnIdle {geometry=history}
         compose.waitForIdle();compose.mainClock.advanceTimeBy(1000);assertChosen()
         compose.runOnIdle {memory.measuredFraming.consult(source)}
+        compose.waitForIdle() // dispatch the new framing revision before observing the camera
         compose.waitUntil(5000) {actual.get()?.center?.let {it!=chosen}==true}
         compose.runOnIdle {
             assertTrue(memory.measuredFraming.canFrame(true,source))

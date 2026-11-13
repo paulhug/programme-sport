@@ -144,7 +144,10 @@ class OutdoorProgrammeGuidanceChainTest {
         assertEquals(before, heard.programme.size)
         assertEquals("Muting programme must not silence route output", stopped, heard.stops)
         guidance.muteProgramAnnouncements(false)
-        fix(1); fix(10)
+        // A stationary fix within two seconds is DUPLICATE, so cannot anchor the new dose.
+        fix(3)
+        assertEquals(SampleUse.STILL, recording.store.loadRecording(recording.state.value.metadata!!.id)!!.samples.last().use)
+        fix(10)
         assertEquals(before + 1, heard.programme.size)
         assertTrue(heard.programme.last().key.contains("replacement"))
     }
