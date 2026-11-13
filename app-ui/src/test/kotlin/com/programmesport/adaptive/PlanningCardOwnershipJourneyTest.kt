@@ -2,7 +2,6 @@ package com.programmesport.adaptive
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.*
-import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -41,8 +40,7 @@ class PlanningCardOwnershipJourneyTest {
     @After fun dispose() { compose.runOnIdle { models.clear() } }
     private fun ready(label: String, predicate: () -> Boolean) = compose.awaitOrDump(label, 30_000, predicate)
     private fun has(tag: String) = compose.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty()
-    private fun action(tag: String) = requireNotNull(compose.onNodeWithTag(tag).performScrollTo()
-        .fetchSemanticsNode().config[SemanticsActions.OnClick].action)
+    private fun action(tag: String) = compose.onNodeWithTag(tag).performScrollTo().captureApplicationClick()
     private fun tap(tag: String) {
         val node = compose.onNodeWithTag(tag); runCatching { node.performScrollTo() }; node.performClick()
     }
@@ -178,6 +176,7 @@ class PlanningCardOwnershipJourneyTest {
         tap("planning-row-done-${source.id}")
         compose.onNodeWithText("Durée en minutes · facultatif").performScrollTo().performTextReplacement("40")
         restoration.emulateSavedInstanceStateRestore()
+        ready("restored canonical activity editor") { compose.onAllNodesWithText("Durée en minutes · facultatif").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithText("Durée en minutes · facultatif").performScrollTo().assertTextContains("40")
         compose.onNodeWithText("Enregistrer").performScrollTo().performClick()
         ready("exact source correction committed") { !vm.busy.value && vm.state.value.activities.singleOrNull()?.duration == 2_400L }

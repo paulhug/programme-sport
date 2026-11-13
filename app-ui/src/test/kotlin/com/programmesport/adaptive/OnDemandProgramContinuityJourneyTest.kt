@@ -1,6 +1,5 @@
 package com.programmesport.adaptive
 
-import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.lifecycle.ViewModelProvider
@@ -36,7 +35,7 @@ class OnDemandProgramContinuityJourneyTest {
         runCatching { node.performScrollTo() }
         node.assertIsEnabled().performClick()
     }
-    private fun callback(tag: String) = requireNotNull(compose.onNodeWithTag(tag).performScrollTo().fetchSemanticsNode().config[SemanticsActions.OnClick].action)
+    private fun callback(tag: String) = compose.onNodeWithTag(tag).assertIsDisplayed().captureApplicationClick()
     private fun sportHeads() = compose.repositoryFixture { vm().repo.currentKinds(setOf("goal", "goal_program", "session", "activity", "decision", "test", "observation")) }
     private fun seed(): Session {
         val model = vm()

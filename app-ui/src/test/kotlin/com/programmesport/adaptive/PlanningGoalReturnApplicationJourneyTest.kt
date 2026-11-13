@@ -56,7 +56,7 @@ class PlanningGoalReturnApplicationJourneyTest {
         ready("same child after rotation") { has("ambition-detail") && vm.ambitionPage.value?.goal == goal }
         tap("ambition-detail-back")
         ready("exact parent contains the actual child") { has("program-child-participation-${goal.id}") && has("composite-program-axis-count") }
-        compose.onNodeWithTag("composite-program-axis-count").performScrollTo().assertTextContains("6 axes")
+        compose.onNodeWithTag("composite-program-axis-count").performScrollTo().assertTextEquals("6 axes · une seule ambition conservée")
         compose.onNodeWithText("Retour aux programmes").assertExists()
         assertEquals(listOf(goal), vm.state.value.goals)
         assertEquals(setOf(parent, homonym), vm.state.value.goalPrograms.toSet())
