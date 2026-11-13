@@ -183,6 +183,47 @@ class GuidedSessionContinuityTest {
         assertEquals(55.5, memory.session.actual.single().load.kg!!, 0.0)
     }
 
+    @Test fun anAmbiguousQuickPhraseCannotValidateThePreviousDraftEvenAfterClosingAndRecreation() {
+        val memory = Memory()
+        val restoration = show(memory)
+        tap("training-reps-plus")
+        tap("training-phrase-open")
+        compose.onNodeWithTag("training-phrase-input").performScrollTo().performTextInput("8 ou 12 répétitions")
+        compose.onNodeWithTag("training-phrase-refused").assertExists()
+        compose.onNodeWithTag("training-phrase-apply").assertIsNotEnabled()
+        compose.onNodeWithTag("training-validate").assertIsNotEnabled()
+        assertTrue(memory.session.actual.isEmpty())
+        tap("training-phrase-open") // Replier ne vaut pas abandonner cette saisie.
+        compose.onNodeWithTag("training-phrase-input").assertDoesNotExist()
+        compose.onNodeWithTag("training-phrase-pending").assertExists()
+        compose.onNodeWithTag("training-validate").assertIsNotEnabled()
+        tap("training-pause")
+        restoration.emulateSavedInstanceStateRestore()
+        tap("training-resume")
+        compose.onNodeWithTag("training-validate").assertIsNotEnabled()
+        assertTrue(memory.session.actual.isEmpty())
+        tap("training-phrase-open")
+        tap("training-phrase-discard")
+        compose.onNodeWithTag("training-phrase-pending").assertDoesNotExist()
+        compose.onNodeWithTag("training-validate").assertIsEnabled().performClick()
+        assertEquals(9, memory.session.actual.single().reps)
+    }
+
+    @Test fun evenARecognizedQuickPhraseMustBeReportedBeforeTheSetCanBeValidated() {
+        val memory = Memory()
+        show(memory)
+        tap("training-phrase-open")
+        compose.onNodeWithTag("training-phrase-input").performScrollTo().performTextInput("12 répétitions")
+        compose.onNodeWithTag("training-phrase-preview").assertExists()
+        compose.onNodeWithTag("training-validate").assertIsNotEnabled()
+        assertTrue(memory.session.actual.isEmpty())
+        tap("training-phrase-apply")
+        compose.onNodeWithTag("training-phrase-pending").assertDoesNotExist()
+        assertTrue(memory.session.actual.isEmpty())
+        compose.onNodeWithTag("training-validate").assertIsEnabled().performClick()
+        assertEquals(12, memory.session.actual.single().reps)
+    }
+
     @Test fun aDecimalLoadBeingTypedSurvivesPauseAndRecreationAsEntered() {
         val loaded = plan.copy(steps = listOf(step.copy(load = Load(LoadKind.OBJECT, 60.0, "object"))))
         val memory = Memory(loaded); val restoration = show(memory)

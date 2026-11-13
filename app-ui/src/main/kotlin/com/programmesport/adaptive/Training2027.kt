@@ -349,7 +349,7 @@ private fun TrainingLiveBody(
             }
             }
         }
-        BottomAction(scene, draft, confirmFinish, busy, ::setFinish, scopedSend, newId, now)
+        BottomAction(scene, draft, phraseEntry, confirmFinish, busy, ::setFinish, scopedSend, newId, now)
     }
     if (burst.value < 1f) {
         val hero = universe(Universe.TRAINING).hero
@@ -913,6 +913,8 @@ private fun SetCard(d: SetDraft, change: (SetDraft) -> Unit, inventory: List<Equ
                         update(preview); phrase = ""; quick = false
                     } }, enabled = preview != null && !busy,
                         modifier = Modifier.testTag("training-phrase-apply")) { Text("Reporter dans la série") }
+                    if (phrase.isNotBlank()) TextButton({ if (editable()) phrase = "" }, enabled = !busy,
+                        modifier = Modifier.testTag("training-phrase-discard")) { Text("Effacer la saisie rapide") }
                     Text("Sépare les valeurs par des virgules : durée en s ou min, distance en m ou km, RPE ou RIR, repos avant cette série. La charge garde sa convention affichée. Relis toutes les valeurs conservées et celles de la phrase ; ce bouton prépare le brouillon, puis tu valides séparément la série.", style = MaterialTheme.typography.bodySmall)
                 }
             }
@@ -1459,7 +1461,7 @@ private fun ToolRow(label: String, tag: String, enabled: Boolean, onClick: () ->
 
 /** L'action principale du moment, toujours à la même place, sous le pouce. */
 @Composable
-private fun BottomAction(scene: LiveScene, draft: SetDraft?, confirmFinish: Boolean, busy: Boolean, setConfirm: (Boolean) -> Unit,
+private fun BottomAction(scene: LiveScene, draft: SetDraft?, phraseEntry: State<String>, confirmFinish: Boolean, busy: Boolean, setConfirm: (Boolean) -> Unit,
     send: (TrainingCommand) -> Unit, newId: () -> String, now: () -> Long) {
     val latestDraft by rememberUpdatedState(draft)
     val latestScene by rememberUpdatedState(scene)
@@ -1488,9 +1490,13 @@ private fun BottomAction(scene: LiveScene, draft: SetDraft?, confirmFinish: Bool
             when (val f = scene.focus) {
                 is Focus.Work -> {
                     val d = draft ?: f.draft
-                    val blocked = f.restrictionFr != null || d.blockerFr != null
+                    val pendingPhrase = phraseEntry.value.isNotBlank()
+                    val blocked = f.restrictionFr != null || d.blockerFr != null || pendingPhrase
+                    if (pendingPhrase) Text("Reporte ou efface ta saisie rapide avant de valider.",
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.testTag("training-phrase-pending"))
                     LiveButton({ if (attached[0] && !latestBusy && gestureCurrent() && latestDraft == draft && latestScene == scene &&
-                        (source == null || sourceCurrent(source))) {
+                        phraseEntry.value.isBlank() && (source == null || sourceCurrent(source))) {
                         d.build(newId(), now())?.let { send(TrainingCommand.Validate(it)) }
                     } }, busy, enabled = !blocked,
                         modifier = Modifier.fillMaxWidth().testTag("training-validate")) {
