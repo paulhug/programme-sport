@@ -34,7 +34,7 @@ class FirstProgramReferencesJourneyTest {
                 FirstProgramReferences2027(reading, true, { previewed = it }, { placed = it }, {}, {}, { weekReads++ })
             }
         } }
-        compose.onNodeWithTag("first-program-unknown").assertTextContains("Niveau encore inconnu")
+        compose.onNodeWithTag("first-program-unknown").assertTextEquals("Niveau encore inconnu : Développé couché")
         compose.onNodeWithTag("first-program-measure").performScrollTo().assertIsDisplayed().performClick()
         assertSame(candidate, previewed)
         assertNull(placed)
@@ -65,7 +65,7 @@ class FirstProgramReferencesJourneyTest {
             }
         } }
         compose.onNodeWithTag("first-program-measure").assertDoesNotExist()
-        compose.onNodeWithTag("first-program-unknown").assertTextContains("Développé couché")
+        compose.onNodeWithTag("first-program-unknown").assertTextEquals("Niveau encore inconnu : Développé couché")
         compose.onNodeWithTag("first-program-conditions").performScrollTo().performClick()
         assertEquals(1, conditions)
     }
