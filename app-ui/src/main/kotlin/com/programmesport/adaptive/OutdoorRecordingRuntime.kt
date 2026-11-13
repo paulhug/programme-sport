@@ -83,6 +83,24 @@ class OutdoorRecordingRuntime(val store: OutingStore, private val now: () -> Ins
     private val admissionLock=Any()
     private var admission=UUID.randomUUID().toString()
     private var resetting=false
+    private var pendingStartRequest:OutdoorRecordingStartRequest?=null
+    private var admittedStartRequest:OutdoorRecordingStartRequest?=null
+    private val startReceiptMutable=MutableStateFlow<OutdoorRecordingStartReceipt?>(null)
+    internal val startReceipt=startReceiptMutable.asStateFlow()
+    internal fun prepareStartRequest(expected:OutdoorRecordedView):OutdoorRecordingStartRequest?=synchronized(admissionLock) {
+        if(resetting || admittedStartRequest!=null || mutable.value!==expected || expected.phase in setOf(OutdoorRecordingPhase.RECORDING,
+                OutdoorRecordingPhase.PAUSED,OutdoorRecordingPhase.INTERRUPTED))return@synchronized null
+        OutdoorRecordingStartRequest(UUID.randomUUID().toString(),admission,expected).also {
+            pendingStartRequest=it;startReceiptMutable.value=null
+        }
+    }
+    internal fun retireStartRequest(request:OutdoorRecordingStartRequest)=synchronized(admissionLock) {
+        if(pendingStartRequest===request)pendingStartRequest=null
+    }
+    internal fun startRequestCurrent(id:String,ticket:String?):Boolean=synchronized(admissionLock) {
+        val request=pendingStartRequest
+        !resetting && request!=null && request.id==id && request.ticket==ticket && ticket==admission && mutable.value===request.expected
+    }
     @Volatile private var acquisition:OutdoorRecordingAcquisition?=null
     private var continuityLive=false
     private var lastAcquiredFixNanos:Long?=null
@@ -154,7 +172,9 @@ class OutdoorRecordingRuntime(val store: OutingStore, private val now: () -> Ins
         if(serviceOwner==owner && !resetting && ticket==admission) positionMutable.value=OutdoorLocationState()
     }
     internal suspend fun attachService(owner:String,ticket:String):Boolean=attachService(owner,ticket,null)
-    internal suspend fun attachService(owner:String,ticket:String,expectedRecordingId:String?):Boolean=io {
+    internal suspend fun attachService(owner:String,ticket:String,expectedRecordingId:String?):Boolean=attachService(owner,ticket,expectedRecordingId,null)
+    internal suspend fun attachService(owner:String,ticket:String,expectedRecordingId:String?,startRequestId:String?):Boolean=io {
+        if(startRequestId!=null && !startRequestCurrent(startRequestId,ticket))return@io false
         if(!currentTicket(ticket) || expectedRecordingId!=null && metadata?.id!=expectedRecordingId ||
             serviceOwner!=null && serviceOwner!=owner) return@io false
         if(serviceOwner!=owner)serviceGeneration++
@@ -224,22 +244,39 @@ class OutdoorRecordingRuntime(val store: OutingStore, private val now: () -> Ins
         io {startLocked(ticket,kind,title,plannedM,routeId,consented,permission)}
     /** Refresh and START share the canonical mutex: an old empty-screen START cannot rebind after discovering another outing. */
     internal suspend fun startFromService(owner:String,scope:OutdoorRecordingWorkScope,kind:OutdoorKind,title:String,
-        plannedM:Double?,routeId:String?,consented:Boolean,permission:Boolean):Boolean=io {
-        if(!matchesServiceScope(owner,scope))return@io false
+        plannedM:Double?,routeId:String?,consented:Boolean,permission:Boolean):Boolean=
+        startFromService(owner,scope,kind,title,plannedM,routeId,consented,permission,null)
+    internal suspend fun startFromService(owner:String,scope:OutdoorRecordingWorkScope,kind:OutdoorKind,title:String,
+        plannedM:Double?,routeId:String?,consented:Boolean,permission:Boolean,startRequestId:String?):Boolean=io {
+        if(!matchesServiceScope(owner,scope) || startRequestId!=null && !startRequestCurrent(startRequestId,scope.ticket))return@io false
         refreshLocked()
         scope.recordingId=mutable.value.metadata?.id
+        if(startRequestId!=null && !startRequestCurrent(startRequestId,scope.ticket))return@io false
         if(mutable.value.phase in setOf(OutdoorRecordingPhase.RECORDING,OutdoorRecordingPhase.PAUSED,OutdoorRecordingPhase.INTERRUPTED)) {
             mutable.value=mutable.value.copy(message="Une sortie non terminée reste ouverte. Reprends-la ou termine-la ; aucun nouvel enregistrement n’a été créé.")
             return@io false
         }
-        startLocked(requireNotNull(scope.ticket),kind,title,plannedM,routeId,consented,permission)
-        scope.recordingId=mutable.value.metadata?.id
-        true
+        // Admission is atomic with retirement/supersession. Once IO begins, an admitted
+        // start may finish; a newer UI cannot cancel its journal write or claim its receipt.
+        val admitted=if(startRequestId==null)null else synchronized(admissionLock) {
+            if(!startRequestCurrent(startRequestId,scope.ticket))return@io false
+            pendingStartRequest!!.also {pendingStartRequest=null;admittedStartRequest=it}
+        }
+        try {
+            startLocked(requireNotNull(scope.ticket),kind,title,plannedM,routeId,consented,permission)
+            scope.recordingId=mutable.value.metadata?.id
+            if(admitted!=null)startReceiptMutable.value=OutdoorRecordingStartReceipt(admitted.id,
+                admitted.ticket,requireNotNull(scope.recordingId))
+            true
+        } finally {
+            synchronized(admissionLock) {if(admittedStartRequest===admitted)admittedStartRequest=null}
+        }
     }
     private fun startLocked(ticket:String,kind:OutdoorKind,title:String,plannedM:Double?,routeId:String?,consented:Boolean,permission:Boolean) {
         requireCurrentTicket(ticket)
         check(consented && permission) { "Consentement et autorisation de localisation nécessaires." }
         check(mutable.value.phase !in setOf(OutdoorRecordingPhase.RECORDING,OutdoorRecordingPhase.PAUSED,OutdoorRecordingPhase.INTERRUPTED)) { "Termine d’abord la sortie ouverte." }
+        synchronized(admissionLock) {pendingStartRequest=null;startReceiptMutable.value=null}
         // This is a new recording, not a resume. Retire an older guidance checkpoint
         // before creating its identity, including after recreation from canonical STOP.
         retireAcquisitionLocked()
@@ -428,7 +465,7 @@ class OutdoorRecordingRuntime(val store: OutingStore, private val now: () -> Ins
             } catch (cancelled:kotlinx.coroutines.CancellationException) {throw cancelled}
             catch (failure:Exception) {throw OutdoorLocalResetRefused(OutdoorLocalResetProblem.PURGE_INCOMPLETE,failure)}
             if(unfinished) throw OutdoorLocalResetRefused(OutdoorLocalResetProblem.RECORDING_NOT_STOPPED)
-            synchronized(admissionLock) {resetting=true;admission=UUID.randomUUID().toString()}
+            synchronized(admissionLock) {resetting=true;admission=UUID.randomUUID().toString();pendingStartRequest=null;startReceiptMutable.value=null}
             try {
                 // START, RESUME, GPS callbacks and a late onDestroy interrupt all use this mutex.
                 // The owner first joins map/altitude preparation, then purges its related stores.

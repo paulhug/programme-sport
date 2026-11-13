@@ -31,6 +31,12 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.first
 import kotlinx.serialization.encodeToString
 
+private class OutdoorStartPayload(
+    val requestId:String,
+    val opponent:RunningOpponentPreparation?,
+    val onStarted:((OutdoorRecordingCommandTarget)->Unit)?,
+)
+
 /** Experience CW-OUTDOOR-005; data commands remain owned by the existing runtime/repository. */
 @Composable
 internal fun OutdoorRecordingPanel(runtime:OutdoorRecordingRuntime,route:RunningRoute?,onPrivateLocation:()->Unit, onOpenActivity:(Activity)->Unit = {},
@@ -43,7 +49,7 @@ internal fun OutdoorRecordingPanel(runtime:OutdoorRecordingRuntime,route:Running
     compactOuting: Boolean = false,
     showEntry: Boolean = true,
     showDetails: Boolean = true,
-    onRecordStarted: (() -> Unit)? = null,
+    onRecordStarted: ((OutdoorRecordingCommandTarget) -> Unit)? = null,
     startRequest: Long = 0L,
     onStartRequestConsumed: () -> Unit = {},
     discardRequest: Pair<String,Long>? = null,
@@ -64,7 +70,8 @@ internal fun OutdoorRecordingPanel(runtime:OutdoorRecordingRuntime,route:Running
     val shownMetadata=view.metadata
     val presentedTarget=runtime.commandTarget(shownMetadata?.id)
     val commandOwner=remember(runtime) {java.util.concurrent.atomic.AtomicBoolean(true)}
-    DisposableEffect(runtime) {onDispose {commandOwner.set(false)}}
+    val startReception=remember(runtime) {OutdoorStartReception(runtime)}
+    DisposableEffect(runtime) {onDispose {commandOwner.set(false);startReception.retire()}}
     // A return to the same trace is a new presentation owner, not permission to revive an old read.
     val journalSource=remember(runtime,view.metadata?.id,view.phase) {Any()}
     val currentJournalSource by rememberUpdatedState(journalSource)
@@ -124,16 +131,18 @@ internal fun OutdoorRecordingPanel(runtime:OutdoorRecordingRuntime,route:Running
     var hint by documents.outdoorTraceMessage
     var pending by remember {mutableStateOf(false)}
     var awaitingStart by remember { mutableStateOf(false) }
-    var startBaselineId by remember { mutableStateOf<String?>(null) }
+    val startReceipt by runtime.startReceipt.collectAsStateWithLifecycle()
+    var startPayload by remember { mutableStateOf<OutdoorStartPayload?>(null) }
     var opponentPreparation by rememberJsonDraft(RunningOpponentPreparation())
     var confirmedOpponent by remember { mutableStateOf<RunningOpponentPreparation?>(null) }
     LaunchedEffect(startRequest) { if(startRequest>0L && view.phase !in setOf(OutdoorRecordingPhase.RECORDING,OutdoorRecordingPhase.PAUSED,OutdoorRecordingPhase.INTERRUPTED)) {kind=null;dialog="start";onStartRequestConsumed()} }
-    val latestOnStarted by rememberUpdatedState(onRecordStarted)
-    LaunchedEffect(view.phase,view.metadata?.id) {
-        if(awaitingStart && view.phase==OutdoorRecordingPhase.RECORDING && view.metadata?.id!=startBaselineId) {
-            awaitingStart=false
-            val prepared=confirmedOpponent
-            confirmedOpponent=null
+    LaunchedEffect(startReceipt,view.metadata?.id) {
+        val payload=startPayload
+        val receipt=startReceipt
+        if(awaitingStart && payload!=null && receipt?.requestId==payload.requestId && startReception.accept(receipt,view)) {
+            awaitingStart=false;pending=false;startPayload=null
+            val prepared=payload.opponent
+            val target=OutdoorRecordingCommandTarget(receipt.ticket,receipt.recordingId)
             val meta=view.metadata
             val saved=runCatching {
                 if(meta?.kind==OutdoorKind.RUN) prepared?.selection(meta.id)?.let { selected ->
@@ -141,7 +150,9 @@ internal fun OutdoorRecordingPanel(runtime:OutdoorRecordingRuntime,route:Running
                     repository.put(RunningOpponentEngine.KIND,meta.id,Codec.json.encodeToString(selected))
                 }
             }.onFailure { if(it is CancellationException) throw it }
-            if(saved.isSuccess) latestOnStarted?.invoke()
+            if(saved.isSuccess) {
+                if(commandOwner.get() && runtime.matchesCommandTarget(target))payload.onStarted?.invoke(target)
+            }
             else hint="L’enregistrement a démarré, mais le duel n’a pas été conservé. Choisis à nouveau un adversaire."
         }
     }
@@ -175,9 +186,22 @@ internal fun OutdoorRecordingPanel(runtime:OutdoorRecordingRuntime,route:Running
             val metadata=shownMetadata?.takeIf {it.id==target?.recordingId}
             val activityKind=start?.first ?: metadata?.kind ?: return
             if(action==OutdoorRecordingService.START) {
-                startBaselineId=view.metadata?.id;awaitingStart=true
+                val request=startReception.prepare(runtime.state.value) ?: run {
+                    pending=false;awaitingStart=false;confirmedStart=null;confirmedOpponent=null;startPayload=null
+                    hint="La sortie ouverte a changé. Vérifie-la avant de confirmer un démarrage."
+                    return
+                }
+                startPayload=OutdoorStartPayload(request.id,confirmedOpponent,onRecordStarted)
+                confirmedOpponent=null;awaitingStart=true
                 (context.applicationContext as? SportApplication)?.releaseLocalModel()
-                OutdoorRecordingService.command(context,action,activityKind,selected?.name ?: "Sortie libre",selected?.distanceM,selected?.id)
+                val dispatched=OutdoorRecordingService.command(context,action,activityKind,selected?.name ?: "Sortie libre",
+                    selected?.distanceM,selected?.id,null,request.id)
+                confirmedStart=null
+                if(!dispatched) {
+                    startReception.retire();awaitingStart=false;startPayload=null;pending=false
+                    hint=runtime.state.value.message ?: "Démarrage non transmis à Android. Confirme à nouveau depuis cette sortie."
+                    return
+                }
             } else {
                 val actual=requireNotNull(metadata)
                 OutdoorRecordingService.command(context,action,activityKind,actual.title,actual.plannedM,actual.routeId,target)
@@ -185,6 +209,9 @@ internal fun OutdoorRecordingPanel(runtime:OutdoorRecordingRuntime,route:Running
             pending=true;hint=null
         } catch(_:RuntimeException) {
             pending=false
+            if(action==OutdoorRecordingService.START) {
+                startReception.retire();awaitingStart=false;confirmedStart=null;confirmedOpponent=null;startPayload=null
+            }
             hint=when(action) {
                 OutdoorRecordingService.PAUSE->"Pause non confirmée. Vérifie l’état de la sortie avant de réessayer."
                 OutdoorRecordingService.STOP->"Fin non confirmée. Vérifie l’état de la sortie avant de réessayer."
@@ -294,6 +321,12 @@ internal fun OutdoorRecordingPanel(runtime:OutdoorRecordingRuntime,route:Running
     LaunchedEffect(journalSource) {journalReview=null;journalBusy=false;prepareNext=false;traceExpanded=false}
     LaunchedEffect(view.metadata?.id,view.phase,view.message) {pending=false}
     LaunchedEffect(pending,view.metadata?.id) {if(pending) {delay(10000);pending=false;hint="Vérifie ta sortie avant de réessayer."}}
+    // GPS messages are not failed START receipts. The request has its own bounded lifetime.
+    LaunchedEffect(startPayload) {if(startPayload!=null) {
+        delay(10000)
+        startReception.retire();awaitingStart=false;startPayload=null;pending=false
+        hint="Le démarrage demandé n’a pas été confirmé. Vérifie la sortie ouverte."
+    }}
     fun beginJournalReview() {
         if (!receiptReady || journalBusy || deleting) return
         val id = view.metadata?.id ?: return

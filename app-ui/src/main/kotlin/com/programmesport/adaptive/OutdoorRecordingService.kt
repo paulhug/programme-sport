@@ -28,22 +28,29 @@ class OutdoorRecordingService : Service() {
         const val STOP="com.programmesport.outdoor.STOP"
         internal const val COMMAND_TICKET="outdoor-command-ticket"
         internal const val COMMAND_RECORDING_ID="outdoor-command-recording-id"
+        internal const val START_REQUEST="outdoor-start-request"
         const val NOTICE=7091
         fun permitted(context: Context)=context.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)==PackageManager.PERMISSION_GRANTED ||
             context.checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION)==PackageManager.PERMISSION_GRANTED
         fun command(context: Context, action: String, kind: OutdoorKind=OutdoorKind.WALK, title: String="Sortie libre", plannedM: Double?=null, routeId: String?=null):Unit =
             command(context,action,kind,title,plannedM,routeId,null)
         fun command(context:Context,action:String,kind:OutdoorKind,title:String,plannedM:Double?,routeId:String?,
-            target:OutdoorRecordingCommandTarget?) {
+            target:OutdoorRecordingCommandTarget?) { command(context,action,kind,title,plannedM,routeId,target,null) }
+        internal fun command(context:Context,action:String,kind:OutdoorKind,title:String,plannedM:Double?,routeId:String?,
+            target:OutdoorRecordingCommandTarget?,startRequestId:String?):Boolean {
             require(action in setOf(START,PAUSE,RESUME,STOP))
             val runtime=(context.applicationContext as SportApplication).outdoorRecordingForReset
-            if(target!=null && (action==START || !runtime.matchesCommandTarget(target)))return
-            val ticket=target?.ticket ?: runtime.commandTicket() ?: run {runtime.failure("Réinitialisation en cours : aucune commande de sortie.");return}
+            if(target!=null && (action==START || !runtime.matchesCommandTarget(target)))return false
+            val ticket=target?.ticket ?: runtime.commandTicket() ?: run {runtime.failure("Réinitialisation en cours : aucune commande de sortie.");return false}
             val recordingId=target?.recordingId ?: runtime.state.value.metadata?.id
-            if(action!=START && recordingId==null) return
+            if(action!=START && recordingId==null) return false
             val i=Intent(context,OutdoorRecordingService::class.java).setAction(action)
                 .putExtra("kind",kind.name).putExtra("title",title).putExtra("consent",action==START || action==RESUME)
                 .putExtra(COMMAND_TICKET,ticket).putExtra(COMMAND_RECORDING_ID,recordingId)
+            if(startRequestId!=null) {
+                if(action!=START || !runtime.startRequestCurrent(startRequestId,ticket))return false
+                i.putExtra(START_REQUEST,startRequestId)
+            }
             plannedM?.let {i.putExtra("plannedM",it)};routeId?.let {i.putExtra("routeId",it)}
             // START/RESUME are called only by the visible UI after its own consent dialog.
             if(action==START || action==RESUME) {
@@ -51,10 +58,11 @@ class OutdoorRecordingService : Service() {
                 // service, a service that stops without startForeground() crashes the whole process
                 // (ForegroundServiceDidNotStartInTimeException, reproduced on API 34 by
                 // OutdoorLocationDeniedDeviceTest). A refusal must never take down the app.
-                if(!permitted(context)) {runtime.failure("Localisation non autorisée : aucun démarrage.");return}
+                if(!permitted(context)) {runtime.failure("Localisation non autorisée : aucun démarrage.");return false}
                 try {context.startForegroundService(i)}
-                catch(_:IllegalStateException) {runtime.failure("Android a refusé le service de localisation. Reprends depuis l’application visible.")}
+                catch(_:IllegalStateException) {runtime.failure("Android a refusé le service de localisation. Reprends depuis l’application visible.");return false}
             } else context.startService(i)
+            return true
         }
     }
     private val scope=CoroutineScope(SupervisorJob()+Dispatchers.Main.immediate)
@@ -168,6 +176,11 @@ class OutdoorRecordingService : Service() {
         }
         val requestedRecording=intent?.getStringExtra(COMMAND_RECORDING_ID)
         val requestedTicket=intent?.getStringExtra(COMMAND_TICKET)
+        val startRequestId=intent?.getStringExtra(START_REQUEST)
+        if(action==START && startRequestId!=null && !runtime.startRequestCurrent(startRequestId,requestedTicket)) {
+            if(!runtime.serviceAttached)stopSelf(startId)
+            return START_NOT_STICKY
+        }
         fun ownsRecording():Boolean {
             val current=runtime.state.value
             return if(action==START) {
@@ -205,8 +218,12 @@ class OutdoorRecordingService : Service() {
                 if(!runtime.serviceAttached) {cleanStop=true;stopSelf(startId)}
                 return@enqueue
             }
+            if(action==START && startRequestId!=null && !runtime.startRequestCurrent(startRequestId,requestedTicket)) {
+                if(!runtime.serviceAttached) {cleanStop=true;finishForeground(startId)}
+                return@enqueue
+            }
             val ticket=requestedTicket
-            if(ticket==null || !runtime.attachService(serviceOwner,ticket,requestedRecording.takeUnless {action==START})) {
+            if(ticket==null || !runtime.attachService(serviceOwner,ticket,requestedRecording.takeUnless {action==START},startRequestId)) {
                 // Refusing an old reset ticket must not retire a later, already attached producer.
                 if(!runtime.serviceAttached) {cleanStop=true;finishForeground(startId)}
                 return@enqueue
@@ -222,10 +239,16 @@ class OutdoorRecordingService : Service() {
                     }
                     val started=runtime.startFromService(serviceOwner,work,OutdoorKind.valueOf(intent!!.getStringExtra("kind")!!),
                         intent.getStringExtra("title") ?: "Sortie libre",intent.getDoubleExtra("plannedM",Double.NaN).takeIf {it.isFinite()},
-                        intent.getStringExtra("routeId"),true,permitted(this))
+                        intent.getStringExtra("routeId"),true,permitted(this),startRequestId)
                     admittedRecordingId=work.recordingId
                     if(!started) {
                         if(!runtime.matchesServiceScope(serviceOwner,work))return@enqueue
+                        if(startRequestId!=null && runtime.state.value.phase !in setOf(
+                                OutdoorRecordingPhase.RECORDING,OutdoorRecordingPhase.PAUSED,OutdoorRecordingPhase.INTERRUPTED)) {
+                            runtime.releaseService(serviceOwner,ticket,work.recordingId,true,"Démarrage confirmé retiré avant son exécution.")
+                            cleanStop=true;finishForeground(startId)
+                            return@enqueue
+                        }
                         if(runtime.state.value.phase==OutdoorRecordingPhase.PAUSED)publish(null)
                         else if(runtime.state.value.phase==OutdoorRecordingPhase.INTERRUPTED) {
                             cleanStop=true;finishForeground(startId,OutingNotification.Stop.SERVICE)

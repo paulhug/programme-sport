@@ -881,11 +881,10 @@ internal fun RoutePlannerScreen(
                     startRequest=startRecordingRequest,onStartRequestConsumed={startRecordingRequest=0L},canStart={vm.routePlannerPrivateDraft.current===privateDraft && privateDraft.assistantTransferIssue.value==null &&
                         vm.routePlannerPrivateDraft.pendingAssistantRequest==null && controller.state.value.selected==state.selected},
                     deleteScope=vm.viewModelScope,onClose={closeDeletedOuting()},
-                    onRecordStarted={
+                    onRecordStarted={ target ->
                         val started=recordingRuntime.state.value
-                        recordingRuntime.commandTarget(started.metadata?.id)?.let {target ->
-                            if(openOuting(target))trackingRoute=started.metadata?.routeId?.let {it==presentedOutingRoute?.id}==true
-                        }
+                        if(recordingRuntime.matchesCommandTarget(target) && openOuting(target))
+                            trackingRoute=started.metadata?.routeId?.let {it==presentedOutingRoute?.id}==true
                     },
                     onReturnToOuting={recordingRuntime.commandTarget(recordingRuntime.state.value.metadata?.id)?.let {openOuting(it)}},
                     onFollowOnly={
