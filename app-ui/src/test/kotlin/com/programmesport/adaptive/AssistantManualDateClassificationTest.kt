@@ -4,6 +4,13 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class AssistantManualDateClassificationTest {
+    @Test fun assistantSettingsLabelOpensOnlyItsManualScreen() {
+        for(text in listOf("Active l’IA locale", "Désactive l’accès Santé de l’Assistant", "Ouvre Assistant/IA", "Ouvre Assistant / IA")) {
+            val destination=AssistantManualHandoffs.resolve(text)?.intent as? AssistantExecutableIntent.Destination
+            assertEquals(text,"assistant-settings",destination?.navigation?.kind)
+        }
+        assertNull(AssistantManualHandoffs.resolve("Ouvre l’assistant mot de passe Assistant/IA")?.intent)
+    }
     @Test fun aQuestionAboutEncryptionDoesNotBecomeAManualExportRequest() {
         assertNull(AssistantManualHandoffs.resolve("Pourquoi une sauvegarde est-elle chiffrée ?"))
         assertNotNull(AssistantManualHandoffs.resolve("Pourquoi une sauvegarde avec mot de passe SYNTHETIC-SECRET ?"))

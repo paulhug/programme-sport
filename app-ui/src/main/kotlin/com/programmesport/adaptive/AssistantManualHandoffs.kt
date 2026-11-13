@@ -32,8 +32,10 @@ internal object AssistantManualHandoffs {
 
     fun resolve(text: String, selected: AssistantContextSelection? = null): AssistantIntentResolution? {
         // Secret contents and a file extension inside a destination cannot choose the operation.
-        val prefix = (credential.find(text)?.let { text.take(it.range.first) } ?: text)
-            .replace(Regex("(?i)assistant\\s*/\\s*ia"), "Assistant IA")
+        val beforeSecret = credential.find(text)?.let { text.take(it.range.first) } ?: text
+        val settingsLabel = Regex("(?i)\\bassistant\\s*/\\s*ia\\b")
+        val namedAssistantSettings = settingsLabel.containsMatchIn(beforeSecret)
+        val prefix = settingsLabel.replace(beforeSecret, "Assistant IA")
         val clean = flat(location.replace(prefix) {if(civilDate(prefix,it))it.value else " destination privée "})
         if(Regex("^pourquoi\\b").containsMatchIn(clean) &&
             !credential.containsMatchIn(text) && !privateLocation(text))return null
@@ -44,7 +46,7 @@ internal object AssistantManualHandoffs {
         val command = word(clean, "ouvre|ouvrir|affiche|afficher|veux|voudrais|souhaite|aide|comment|autorise|autoriser|active|activer|desactive|desactiver|revoque|revoquer|retire|retirer|coupe|arrete|arret|empeche|partage|partager|bloque|interdis|refuse|permission|autorisations?|reglages|parametres")
         val ai = word(clean, "assistant|ia|modele|modeles|gemma|nano")
         val privacy = command && (health && (settings || word(clean, "autorise|active|desactive|revoque|retire|partage|partager")) ||
-            ai && (settings || word(clean, "locale|local|ligne|active|activer|desactive|desactiver|coupe|arrete")))
+            ai && (settings || namedAssistantSettings || word(clean, "locale|local|ligne|active|activer|desactive|desactiver|coupe|arrete")))
         if (!export && !privacy) return if (credential.containsMatchIn(text) || privateLocation(text))
             AssistantIntentResolution(null, "Saisis les mots de passe, clés et destinations privées uniquement dans leur formulaire propriétaire. Aucun contenu sensible n’est envoyé au modèle ni repris dans ce fil.") else null
         if (Regex("\\b(?:ne|n)\\b.*\\b(?:ouvre|ouvrir|exporte|exporter|sauvegarde|sauvegarder|lance)\\b.*\\b(?:pas|jamais)\\b").containsMatchIn(clean))
