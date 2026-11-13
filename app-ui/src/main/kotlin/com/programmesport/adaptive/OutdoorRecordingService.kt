@@ -199,7 +199,12 @@ class OutdoorRecordingService : Service() {
         if(action==START || action==RESUME) {
             // Defensive only: command() already refuses without permission. Reaching this branch after
             // startForegroundService() still lets Android end the process (no location type allowed).
-            if(intent?.getBooleanExtra("consent",false)!=true) {fail("Consentement nécessaire : aucun démarrage de sortie.");return START_NOT_STICKY}
+            if(intent?.getBooleanExtra("consent",false)!=true) {
+                val reason="Consentement nécessaire : aucun démarrage de sortie."
+                val expected=runtime.state.value
+                if(ownsRecording())runtime.failureBeforeServiceAdmission(requestedTicket,expected,reason)
+                fail(reason);return START_NOT_STICKY
+            }
             if(!permitted(this)) {fail(OutingNotification.TEXT_PERMISSION, OutingNotification.Stop.PERMISSION);return START_NOT_STICKY}
             try {
                 startForeground(NOTICE,notification(OutingNotification.card(OutingNotification.Facts())),ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION)

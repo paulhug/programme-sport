@@ -506,6 +506,11 @@ class OutdoorRecordingRuntime(val store: OutingStore, private val now: () -> Ins
         )
     }
     fun failure(message: String) { mutable.value=mutable.value.copy(message=message) }
+    /** A cold rejected command may explain its refusal, but cannot acquire or alter another owner. */
+    internal fun failureBeforeServiceAdmission(ticket:String?,expected:OutdoorRecordedView,message:String):Boolean=synchronized(admissionLock) {
+        if(serviceAttached || ticket==null || !currentTicket(ticket) || mutable.value!==expected)return@synchronized false
+        mutable.compareAndSet(expected,expected.copy(message=message))
+    }
     internal fun failureFromService(owner:String,scope:OutdoorRecordingWorkScope,message:String):Boolean=synchronized(admissionLock) {
         if(!matchesServiceScope(owner,scope))return@synchronized false
         mutable.value=mutable.value.copy(message=message);true

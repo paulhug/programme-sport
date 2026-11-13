@@ -249,6 +249,21 @@ class OutdoorNotificationServiceTest {
             assertFalse(shadowOf(app.getSystemService(LocationManager::class.java)).getLocationUpdateListeners(LocationManager.GPS_PROVIDER).isEmpty())
         } finally { destroyService(ctrl) }
     }
+    @Test fun aColdConsentRefusalCannotPublishThroughAnObsoleteCommandTicket() {
+        enableGps()
+        val expected=app.outdoorRecording.state.value
+        val ctrl=Robolectric.buildService(OutdoorRecordingService::class.java).create()
+        try {
+            ctrl.get().onStartCommand(startIntent().putExtra("consent",false)
+                .putExtra(OutdoorRecordingService.COMMAND_TICKET,"synthetic-obsolete-ticket"),0,1)
+            shadowOf(Looper.getMainLooper()).idle()
+            assertSame(expected,app.outdoorRecording.state.value)
+            assertTrue(app.outdoorRecording.store.ids().isEmpty())
+            assertFalse(app.outdoorRecording.serviceAttached)
+            assertTrue(shadowOf(app.getSystemService(LocationManager::class.java))
+                .getLocationUpdateListeners(LocationManager.GPS_PROVIDER).isEmpty())
+        } finally {destroyService(ctrl)}
+    }
     @Test fun missingConsentDoesNotBecomeARevokedPermissionOrCreateAnOuting() {
         enableGps()
         val ctrl = Robolectric.buildService(OutdoorRecordingService::class.java).create()
