@@ -91,10 +91,11 @@ internal fun AmbitionCreation2027(
         AlertDialog(
             onDismissRequest = { reviewPendingAnswer = false },
             title = { Text("Garder ton repère avant de continuer ?") },
-            text = { Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            text = { Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(question.textFr)
                 Text(questionAnswer)
-                Text("Ce repère n'est pas encore dans ta phrase. Ajoute-le pour relire le programme avec ce niveau déclaré.")
+                Text("Ce repère n'est pas encore dans ta phrase. Ajoute-le pour relire le programme avec ce niveau déclaré.",
+                    Modifier.testTag("ambition-pending-answer-explanation"))
             } },
             confirmButton = { TextButton({
                 reviewPendingAnswer = false

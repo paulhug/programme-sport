@@ -6,6 +6,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -87,6 +89,26 @@ class CompositeProgramAxesJourneyTest {
         compose.onNodeWithText("Cible exprimée : 140 kg").assertDoesNotExist()
         compose.onNodeWithText("Lecture des cibles et des repères…").assertExists()
         assertEquals(CompositeAxesFixture.goal, previous.context.sourceGoal)
+    }
+
+    @Test
+    @Config(sdk = [34], qualifiers = "fr-rFR-w360dp-h640dp", fontScale = 2f)
+    fun twoAxesDoNotPermanentlyClipTheirTargetsOrRecordedSourcesInLargeText() {
+        val goal = CompositeAxesFixture.goal.copy(name = "Je veux faire 20 tractions et faire 40 pompes")
+        val raw = CompositeAxesFixture.read(CompositeAxesFixture.state(goal))
+        assertEquals(2, raw.axes.size)
+        val longFact = "Repère enregistré : " + "description synthétique de la source et de sa comparaison. ".repeat(12)
+        val reading = raw.copy(axes = raw.axes.mapIndexed { index, axis ->
+            axis.copy(measuredFr = "$index · $longFact")
+        })
+        compose.setContent { MaterialTheme {
+            Column(Modifier.verticalScroll(rememberScrollState())) { CompositeProgramAxesContent(goal, reading, null) }
+        } }
+        compose.onNodeWithTag("composite-program-all-axes").assertDoesNotExist()
+        val layouts = mutableListOf<TextLayoutResult>()
+        compose.onNodeWithText("0 · $longFact").performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
+        assertTrue(layouts.isNotEmpty())
+        assertFalse("No hidden expansion exists for two axes: their source text must not be ellipsized", layouts.single().hasVisualOverflow)
     }
 
 }

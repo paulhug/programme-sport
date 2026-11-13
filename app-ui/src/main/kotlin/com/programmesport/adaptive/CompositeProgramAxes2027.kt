@@ -46,12 +46,15 @@ internal fun CompositeProgramAxesContent(goal: Goal, reading: CompositeProgramAx
             Text("${current.axes.size} ${if (current.axes.size == 1) "axe" else "axes"} · une seule ambition conservée", Modifier.testTag("composite-program-axis-count"),
                 style = MaterialTheme.typography.labelLarge)
             if (current.axes.isEmpty()) Text("Aucun axe détaillé n’a pu être lu. La phrase reste conservée ; ouvre sa fiche pour la relire.")
+            // Only truncate when the existing expansion command is available. With one to three
+            // axes there is no such command, so long targets and source facts must remain readable.
+            val bounded = !all && current.axes.size > 3
             current.axes.take(if (all) current.axes.size else 3).forEachIndexed { index, axis ->
                 Column(Modifier.fillMaxWidth().testTag("composite-program-axis-$index"), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(axis.labelFr, style = MaterialTheme.typography.titleSmall)
                     Text(axis.declaredFr, style = MaterialTheme.typography.bodySmall)
-                    Text(axis.targetFr, maxLines = if (all) Int.MAX_VALUE else 3, overflow = TextOverflow.Ellipsis)
-                    Text(axis.measuredFr, maxLines = if (all) Int.MAX_VALUE else 3, overflow = TextOverflow.Ellipsis,
+                    Text(axis.targetFr, maxLines = if (bounded) 3 else Int.MAX_VALUE, overflow = TextOverflow.Ellipsis)
+                    Text(axis.measuredFr, maxLines = if (bounded) 3 else Int.MAX_VALUE, overflow = TextOverflow.Ellipsis,
                         style = MaterialTheme.typography.bodySmall)
                 }
                 HorizontalDivider()

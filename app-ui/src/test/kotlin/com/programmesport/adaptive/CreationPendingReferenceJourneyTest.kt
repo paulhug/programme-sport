@@ -15,7 +15,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34], qualifiers = "fr-rFR-w360dp-h800dp", fontScale = 1.3f, application = TestSportApplication::class)
+@Config(sdk = [34], qualifiers = "fr-rFR-w360dp-h640dp", fontScale = 2f, application = TestSportApplication::class)
 @GraphicsMode(GraphicsMode.Mode.LEGACY)
 class CreationPendingReferenceJourneyTest {
     @get:Rule val compose = createComposeRule()
@@ -75,5 +75,17 @@ class CreationPendingReferenceJourneyTest {
         compose.onNodeWithTag("ambition-question-answer").performScrollTo().assert(hasText("60 kg").not())
         assertEquals(0, confirmations)
         assertEquals(0, writes)
+    }
+
+    @Test fun aLongPendingReferenceCanBeReadAndItsDecisionRemainsReachableInLargeText() {
+        show()
+        val answer = "60 kg. " + "Précision volontaire sur ce repère. ".repeat(35)
+        compose.onNodeWithTag("ambition-question-answer").performScrollTo().performTextInput(answer)
+        compose.onNodeWithTag("ambition-confirm-understanding").performScrollTo().performClick()
+        compose.onNodeWithTag("ambition-pending-answer-explanation").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithTag("ambition-pending-answer-skip").assertIsDisplayed().performClick()
+        assertEquals(1, confirmations)
+        assertEquals(0, writes)
+        assertFalse(phrase.contains("Précision volontaire"))
     }
 }
