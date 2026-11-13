@@ -166,7 +166,7 @@ gradle.projectsEvaluated {
     project.tasks.withType(Test).configureEach { task ->
       def selected = selection[task.path]
       if (selected != null) {
-        filter.setIncludePatterns(*selected.classes)
+        filter.setIncludePatterns(selected.classes as String[])  // no spread: JVM calls stop at 255 arguments
         filter.failOnNoMatchingTests = true
         reports.junitXml.required.set(true)
         reports.junitXml.outputLocation.set(new File(selected.xml))

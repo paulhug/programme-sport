@@ -87,7 +87,7 @@ abstract class Base { @Test fun inherited() {} }
 
     def test_init_filters_and_outputs_are_distinct_and_escaped(self):
         text = ci.init_script({':app-ui:testDebugUnitTest': ['synthetic.Regression'], ':engine-core:test': ['synthetic.Core']}, Path("/tmp/a'''b"))
-        self.assertIn('filter.setIncludePatterns(*selected.classes)', text)
+        self.assertIn('filter.setIncludePatterns(selected.classes as String[])', text)
         self.assertIn('binaryResultsDirectory', text)
         self.assertIn('outputs.upToDateWhen { false }', text)
         self.assertNotIn("/tmp/a'''b", text)
