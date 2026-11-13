@@ -72,6 +72,7 @@ class OutdoorRecordingService : Service() {
     private var admittedRecordingId:String?=null
     private var latestStartId=0
     private var foregroundReceipt=0
+    private var pendingForegroundCommand:Int?=null
     /** A delayed cleanup cannot remove the foreground receipt of a newer START/RESUME. */
     private fun finishForeground(startId:Int,stop:OutingNotification.Stop?=null) {
         if(foregroundReceipt<=startId) {
@@ -178,7 +179,9 @@ class OutdoorRecordingService : Service() {
         val requestedTicket=intent?.getStringExtra(COMMAND_TICKET)
         val startRequestId=intent?.getStringExtra(START_REQUEST)
         if(action==START && startRequestId!=null && !runtime.startRequestCurrent(startRequestId,requestedTicket)) {
-            if(!runtime.serviceAttached)stopSelf(startId)
+            // A later-delivered obsolete START cannot stop B between its foreground
+            // admission and the actor acquiring the runtime mutex.
+            if(!runtime.serviceAttached && pendingForegroundCommand==null)stopSelf(startId)
             return START_NOT_STICKY
         }
         fun ownsRecording():Boolean {
@@ -201,69 +204,74 @@ class OutdoorRecordingService : Service() {
             try {
                 startForeground(NOTICE,notification(OutingNotification.card(OutingNotification.Facts())),ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION)
                 foregroundReceipt=startId
+                pendingForegroundCommand=startId
             }
             catch(_:RuntimeException) {fail("Android a refusé le service de localisation. Reprends depuis l’application visible.");return START_NOT_STICKY}
         }
         enqueue(OutdoorRecordingWorkScope(requestedTicket,
             if(action==START)runtime.state.value.metadata?.id else requestedRecording)) {work ->
-            // The recording may have changed after the main-thread admission but before this actor turn.
-            if(!ownsRecording()) {
-                if(!runtime.serviceAttached)finishForeground(startId)
-                return@enqueue
-            }
-            // A removed notification may still deliver PAUSE after its outing committed STOP.
-            // Refuse before claiming a producer: a cold no-op service would otherwise stay
-            // attached forever and make the completed outing ineligible for local erasure.
-            if(action==PAUSE && runtime.state.value.phase!=OutdoorRecordingPhase.RECORDING) {
-                if(!runtime.serviceAttached) {cleanStop=true;stopSelf(startId)}
-                return@enqueue
-            }
-            if(action==START && startRequestId!=null && !runtime.startRequestCurrent(startRequestId,requestedTicket)) {
-                if(!runtime.serviceAttached) {cleanStop=true;finishForeground(startId)}
-                return@enqueue
-            }
-            val ticket=requestedTicket
-            if(ticket==null || !runtime.attachService(serviceOwner,ticket,requestedRecording.takeUnless {action==START},startRequestId)) {
-                // Refusing an old reset ticket must not retire a later, already attached producer.
-                if(!runtime.serviceAttached) {cleanStop=true;finishForeground(startId)}
-                return@enqueue
-            }
-            admittedTicket=ticket
-            admittedRecordingId=work.recordingId
-            runtime.guidance=(application as SportApplication).outdoorGuidance
-            when(action) {
-                START -> {
-                    if(runtime.state.value.phase==OutdoorRecordingPhase.RECORDING) {
-                        if(!acquiringFor(work)) {cleanStop=false;subscribe(work)} else publish(silentMs())
-                        return@enqueue
-                    }
-                    val started=runtime.startFromService(serviceOwner,work,OutdoorKind.valueOf(intent!!.getStringExtra("kind")!!),
-                        intent.getStringExtra("title") ?: "Sortie libre",intent.getDoubleExtra("plannedM",Double.NaN).takeIf {it.isFinite()},
-                        intent.getStringExtra("routeId"),true,permitted(this),startRequestId)
-                    admittedRecordingId=work.recordingId
-                    if(!started) {
-                        if(!runtime.matchesServiceScope(serviceOwner,work))return@enqueue
-                        if(startRequestId!=null && runtime.state.value.phase !in setOf(
-                                OutdoorRecordingPhase.RECORDING,OutdoorRecordingPhase.PAUSED,OutdoorRecordingPhase.INTERRUPTED)) {
-                            runtime.releaseService(serviceOwner,ticket,work.recordingId,true,"Démarrage confirmé retiré avant son exécution.")
-                            cleanStop=true;finishForeground(startId)
+            try {
+                // The recording may have changed after the main-thread admission but before this actor turn.
+                if(!ownsRecording()) {
+                    if(!runtime.serviceAttached)finishForeground(startId)
+                    return@enqueue
+                }
+                // A removed notification may still deliver PAUSE after its outing committed STOP.
+                // Refuse before claiming a producer: a cold no-op service would otherwise stay
+                // attached forever and make the completed outing ineligible for local erasure.
+                if(action==PAUSE && runtime.state.value.phase!=OutdoorRecordingPhase.RECORDING) {
+                    if(!runtime.serviceAttached) {cleanStop=true;stopSelf(startId)}
+                    return@enqueue
+                }
+                if(action==START && startRequestId!=null && !runtime.startRequestCurrent(startRequestId,requestedTicket)) {
+                    if(!runtime.serviceAttached) {cleanStop=true;finishForeground(startId)}
+                    return@enqueue
+                }
+                val ticket=requestedTicket
+                if(ticket==null || !runtime.attachService(serviceOwner,ticket,requestedRecording.takeUnless {action==START},startRequestId)) {
+                    // Refusing an old reset ticket must not retire a later, already attached producer.
+                    if(!runtime.serviceAttached) {cleanStop=true;finishForeground(startId)}
+                    return@enqueue
+                }
+                admittedTicket=ticket
+                admittedRecordingId=work.recordingId
+                runtime.guidance=(application as SportApplication).outdoorGuidance
+                when(action) {
+                    START -> {
+                        if(runtime.state.value.phase==OutdoorRecordingPhase.RECORDING) {
+                            if(!acquiringFor(work)) {cleanStop=false;subscribe(work)} else publish(silentMs())
                             return@enqueue
                         }
-                        if(runtime.state.value.phase==OutdoorRecordingPhase.PAUSED)publish(null)
-                        else if(runtime.state.value.phase==OutdoorRecordingPhase.INTERRUPTED) {
-                            cleanStop=true;finishForeground(startId,OutingNotification.Stop.SERVICE)
+                        val started=runtime.startFromService(serviceOwner,work,OutdoorKind.valueOf(intent!!.getStringExtra("kind")!!),
+                            intent.getStringExtra("title") ?: "Sortie libre",intent.getDoubleExtra("plannedM",Double.NaN).takeIf {it.isFinite()},
+                            intent.getStringExtra("routeId"),true,permitted(this),startRequestId)
+                        admittedRecordingId=work.recordingId
+                        if(!started) {
+                            if(!runtime.matchesServiceScope(serviceOwner,work))return@enqueue
+                            if(startRequestId!=null && runtime.state.value.phase !in setOf(
+                                    OutdoorRecordingPhase.RECORDING,OutdoorRecordingPhase.PAUSED,OutdoorRecordingPhase.INTERRUPTED)) {
+                                runtime.releaseService(serviceOwner,ticket,work.recordingId,true,"Démarrage confirmé retiré avant son exécution.")
+                                cleanStop=true;finishForeground(startId)
+                                return@enqueue
+                            }
+                            if(runtime.state.value.phase==OutdoorRecordingPhase.PAUSED)publish(null)
+                            else if(runtime.state.value.phase==OutdoorRecordingPhase.INTERRUPTED) {
+                                cleanStop=true;finishForeground(startId,OutingNotification.Stop.SERVICE)
+                            }
+                            return@enqueue
                         }
-                        return@enqueue
+                        cleanStop=false
+                        subscribe(work)
                     }
-                    cleanStop=false
-                    subscribe(work)
+                    RESUME -> {
+                        if(runtime.state.value.phase!=OutdoorRecordingPhase.RECORDING) {runtime.refresh();runtime.resumeWithTicket(ticket,true,permitted(this),requestedRecording);if(ownsRecording()){cleanStop=false;subscribe(work)}}
+                        else if(!acquiringFor(work)) {cleanStop=false;subscribe(work)} else publish(silentMs())
+                    }
+                    PAUSE -> {if(runtime.state.value.phase==OutdoorRecordingPhase.RECORDING) {runtime.pauseWithTicket(ticket,requestedRecording);if(ownsRecording()){unsubscribe();publish(null)}}}
+                    STOP -> {runtime.refresh();if(runtime.state.value.phase in setOf(OutdoorRecordingPhase.RECORDING,OutdoorRecordingPhase.PAUSED,OutdoorRecordingPhase.INTERRUPTED)) runtime.finishWithTicket(ticket,requestedRecording);if(ownsRecording()){unsubscribe();cleanStop=true;runtime.clearNotice();finishForeground(startId)}}
                 }
-                RESUME -> {
-                    if(runtime.state.value.phase!=OutdoorRecordingPhase.RECORDING) {runtime.refresh();runtime.resumeWithTicket(ticket,true,permitted(this),requestedRecording);if(ownsRecording()){cleanStop=false;subscribe(work)}}
-                    else if(!acquiringFor(work)) {cleanStop=false;subscribe(work)} else publish(silentMs())
-                }
-                PAUSE -> {if(runtime.state.value.phase==OutdoorRecordingPhase.RECORDING) {runtime.pauseWithTicket(ticket,requestedRecording);if(ownsRecording()){unsubscribe();publish(null)}}}
-                STOP -> {runtime.refresh();if(runtime.state.value.phase in setOf(OutdoorRecordingPhase.RECORDING,OutdoorRecordingPhase.PAUSED,OutdoorRecordingPhase.INTERRUPTED)) runtime.finishWithTicket(ticket,requestedRecording);if(ownsRecording()){unsubscribe();cleanStop=true;runtime.clearNotice();finishForeground(startId)}}
+            } finally {
+                if(pendingForegroundCommand==startId)pendingForegroundCommand=null
             }
         }
         return START_NOT_STICKY
