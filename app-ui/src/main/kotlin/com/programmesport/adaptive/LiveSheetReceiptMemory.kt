@@ -70,7 +70,7 @@ internal fun rememberLiveSheetReceipt(vm: AppModel, session: Session, kind: Stri
     val memory: LiveSheetReceiptMemory = viewModel(key = "training-live-sheet-receipts")
     memory.bindEpoch(vm.dataEpoch)
     val epoch by vm.dataEpoch.collectAsStateWithLifecycle()
-    val currentEpoch = maxOf(epoch, vm.dataEpoch.value)
+    val currentEpoch = epoch
     var key by rememberSaveable(session.id, kind) { mutableStateOf(UUID.randomUUID().toString()) }
     var openingEpoch by rememberSaveable(session.id, kind) { mutableLongStateOf(currentEpoch) }
     val record = if (openingEpoch == currentEpoch) memory.record(key, session, kind, currentEpoch)
