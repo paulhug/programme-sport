@@ -181,7 +181,7 @@ object CoachDecisions {
             t.startsWith("Repos choisi") -> BlockerKind.REST_CHOSEN
             t.startsWith("Terminez ou interrompez") || t.startsWith("Termine ou interromps") -> BlockerKind.SESSION_LIVE
             t.contains("en pause ou indisponible") -> BlockerKind.SPORT_PAUSED
-            t.startsWith("Renseignez une allure") || t.startsWith("Renseigne une allure") -> BlockerKind.PACE_MISSING
+            t.startsWith("Renseignez une allure") || t.startsWith("Renseigne une allure") || t.startsWith("Ton allure facile n'est pas encore connue") -> BlockerKind.PACE_MISSING
             t.startsWith("Un signal d'alerte") -> BlockerKind.RED_FLAG
             t.startsWith("Une restriction active") -> BlockerKind.RESTRICTION
             t.startsWith("Le dernier test est trop ancien") -> BlockerKind.TEST_TOO_OLD

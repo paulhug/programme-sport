@@ -208,7 +208,7 @@ object AssistantOrchestrator {
                         val program=programs.single {it.id==required("id")}
                         val names=programs.map {it.id to it.title}
                         val references=referencedNames(pauseText,names).ifEmpty {
-                            if(pauseText == text && MemoryQuery.tokens(pauseText,4000).any {it in setOf("le","la","celui","celle","ce","cet","cette")})
+                            if(wholePause(text,pauseText) && MemoryQuery.tokens(pauseText,4000).any {it in setOf("le","la","celui","celle","ce","cet","cette")})
                                 previous.asReversed().firstNotNullOfOrNull {turn -> referencedNames(turn.userText,names).takeIf {it.isNotEmpty()}}.orEmpty()
                             else emptySet()
                         }
@@ -227,7 +227,7 @@ object AssistantOrchestrator {
                         val explicit=MemoryQuery.tokens(goal.name).filterNot {it in setOf("de","du","des","le","la","les")}
                             .let {words -> words.isNotEmpty() && words.all {it in MemoryQuery.tokens(pauseText,4000)} && goals.count {MemoryQuery.tokens(it.name)==MemoryQuery.tokens(goal.name)}==1}
                         val references=direct.ifEmpty {
-                            if(pauseText == text && MemoryQuery.tokens(pauseText,4000).any {it in setOf("le","la","celui","celle","cet","cette")})
+                            if(wholePause(text,pauseText) && MemoryQuery.tokens(pauseText,4000).any {it in setOf("le","la","celui","celle","cet","cette")})
                                 previous.asReversed().firstNotNullOfOrNull { turn -> referencedGoals(turn.userText,goals).takeIf {it.isNotEmpty()} }.orEmpty()
                             else emptySet()
                         }
@@ -329,6 +329,13 @@ object AssistantOrchestrator {
             specialists,plan.answer,model,knowledgeQueries)
     }
 
+    /** The message is only this pause instruction, optionally after a bare confirmation («Oui, mets cet objectif en pause»). */
+    private fun wholePause(text:String,pauseText:String):Boolean {
+        if(pauseText==text)return true
+        // Clauses are joined with « ; » : every clause before the pause must be a bare confirmation.
+        val parts=pauseText.split(" ; ")
+        return parts.size>1 && parts.last().isNotBlank() && parts.dropLast(1).all {AssistantSignals.confirms(it)}
+    }
     private fun requestsPause(text:String):Boolean {
         val instruction = AssistantRequestModes.instructions(text) ?: return false
         val normalized = AssistantRequestModes.commandText(instruction)
