@@ -5,6 +5,51 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class NativeMapLifecycleFailureTest {
+    @Test fun failedLockPauseIsNotRepeatedByStopOrDestroyAndNeverSkipsTheirOwnCleanup() {
+        val owner = NativeMapLifecycle()
+        val calls = mutableListOf<String>()
+        owner.bind({calls += "start"},{calls += "resume"},{calls += "pause";error("SYNTHETIC_PAUSE")},
+            {calls += "stop"},{calls += "destroy"},{})
+        owner.event(Lifecycle.Event.ON_START);owner.event(Lifecycle.Event.ON_RESUME)
+        assertNotNull(runCatching {owner.event(Lifecycle.Event.ON_PAUSE)}.exceptionOrNull())
+        owner.event(Lifecycle.Event.ON_STOP)
+        owner.event(Lifecycle.Event.ON_DESTROY)
+        assertEquals(listOf("start","resume","pause","stop","destroy"),calls)
+        assertFalse(owner.alive)
+    }
+
+    @Test fun synchronousSdkCallbackDuringRetirementCannotReadOrReviveTheRetiredMap() {
+        val owner = NativeMapLifecycle()
+        val events = mutableListOf<String>()
+        var staleReads = 0
+        owner.bind({events += "start"},{events += "resume"},{events += "pause"},{events += "stop"},
+            {events += "destroy"},{events += "memory"})
+        owner.event(Lifecycle.Event.ON_START); owner.event(Lifecycle.Event.ON_RESUME)
+        owner.disposeOwnedResources({
+            assertFalse(owner.alive)
+            if (owner.alive) staleReads++
+            owner.event(Lifecycle.Event.ON_RESUME)
+            owner.lowMemory()
+            owner.disposeOwnedResources({error("reentrant retirement")},{error("reentrant detach")})
+            events += "retire"
+        }, {events += "detach"})
+        assertEquals(0, staleReads)
+        assertEquals(listOf("start","resume","retire","detach","pause","stop","destroy"),events)
+    }
+
+    @Test fun activityDestroyBeforeCompositionDisposalStillRetiresAllJavaResourcesExactlyOnce() {
+        val owner = NativeMapLifecycle()
+        var nativeDestroyed = 0
+        val removals = mutableListOf<String>()
+        owner.bind({},{},{},{},{nativeDestroyed++},{})
+        owner.event(Lifecycle.Event.ON_DESTROY)
+        assertFalse(owner.alive)
+        owner.disposeOwnedResources({removals += "SDK listeners and requests"}, {removals += "observers and parent"})
+        owner.disposeOwnedResources({error("second retirement")},{error("second detach")})
+        assertEquals(1,nativeDestroyed)
+        assertEquals(listOf("SDK listeners and requests","observers and parent"),removals)
+    }
+
     @Test fun pauseFailureCannotSkipStopAndDestroyOrLeaveAnOwnerAlive() = checkFailure("pause")
     @Test fun stopFailureCannotSkipDestroyOrLeaveAnOwnerAlive() = checkFailure("stop")
 

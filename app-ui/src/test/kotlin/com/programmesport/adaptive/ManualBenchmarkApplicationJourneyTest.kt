@@ -48,6 +48,7 @@ class ManualBenchmarkApplicationJourneyTest {
             vm.ambitionAtelier.clarifications.value.questions.any { q -> q.options.any { it.protocol.id == protocolId } }
         }
         val requirement = vm.ambitionAtelier.clarifications.value.questions.single { q -> q.options.any { it.protocol.id == protocolId } }.requirementId
+        compose.openAmbitionCreationDetails()
         compose.onNodeWithTag("ambition-step-known").performScrollTo().performClick()
         compose.onNodeWithTag("ambition-protocol-option-$requirement-$protocolId").performScrollTo().performClick()
         compose.onNodeWithTag("ambition-protocol-field-$requirement-surface").performScrollTo().performTextReplacement("parquet")

@@ -22,6 +22,7 @@ import com.programmesport.RawInferenceMetrics
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -54,6 +55,8 @@ internal class RemoteInferenceClient(private val context: Context, private val b
     private val pendingChats = ConcurrentHashMap<String, PendingChat>()
     private val pendingPrepares = ConcurrentHashMap<String, CompletableDeferred<String>>()
 
+    internal fun requestGeneration(): Long = synchronized(bindingGate) { bindingGeneration.get() }
+
     private val incomingHandler = Handler(Looper.getMainLooper()) { message ->
         val data = message.data
         val requestId = data?.getString(InferenceProtocol.KEY_REQUEST_ID)
@@ -83,6 +86,12 @@ internal class RemoteInferenceClient(private val context: Context, private val b
                 )
                 requestId?.let { pendingChats.remove(it) }?.result?.completeExceptionally(failure)
                 requestId?.let { pendingPrepares.remove(it) }?.completeExceptionally(failure)
+            }
+            InferenceProtocol.MSG_RETIRED -> {
+                val cancelled = CancellationException("Le moteur local a été libéré ; cette demande est annulée.")
+                requestId?.let { pendingChats.remove(it) }?.result?.completeExceptionally(cancelled)
+                requestId?.let { pendingPrepares.remove(it) }?.completeExceptionally(cancelled)
+                requestId?.let { pendingRaw.remove(it) }?.completeExceptionally(cancelled)
             }
             InferenceProtocol.MSG_RAW_RESULT ->
                 requestId?.let { pendingRaw.remove(it) }?.complete(data?.getString(InferenceProtocol.KEY_METRICS).orEmpty())
@@ -210,7 +219,12 @@ internal class RemoteInferenceClient(private val context: Context, private val b
         val message = Message.obtain(null, what).apply { replyTo = incomingMessenger }
         message.setData(Bundle().apply(fill))
         try {
-            messenger.send(message)
+            synchronized(bindingGate) {
+                requireGeneration(generation)
+                if (remote !== messenger) throw LocalInferenceUnavailable(AssistantFallbackReason.ENGINE_PROCESS_LOST,
+                    "Liaison locale remplacée avant l'envoi.")
+                messenger.send(message)
+            }
         } catch (e: RemoteException) {
             throw sendFailed(generation, messenger, e)
         }
@@ -221,9 +235,11 @@ internal class RemoteInferenceClient(private val context: Context, private val b
         val (generation, messenger) = synchronized(bindingGate) {
             bindingGeneration.get() to (remote ?: return)
         }
-        runCatching { messenger.send(Message.obtain(null, what).apply {
-            if (requestId != null) data = Bundle().apply { putString(InferenceProtocol.KEY_REQUEST_ID, requestId) }
-        }) }.onFailure { if (it is RemoteException) sendFailed(generation, messenger, it) }
+        runCatching { synchronized(bindingGate) {
+            if (bindingGeneration.get() == generation && remote === messenger) messenger.send(Message.obtain(null, what).apply {
+                if (requestId != null) data = Bundle().apply { putString(InferenceProtocol.KEY_REQUEST_ID, requestId) }
+            })
+        } }.onFailure { if (it is RemoteException) sendFailed(generation, messenger, it) }
     }
 
     /**
@@ -238,12 +254,14 @@ internal class RemoteInferenceClient(private val context: Context, private val b
         backendPreference: String,
         maxOutput: Int,
         identity: InferenceModelIdentity? = null,
+        expectedGeneration: Long? = null,
         onChunk: (String) -> Unit,
     ): ChatReplyWire {
         val requestId = UUID.randomUUID().toString()
         val result = CompletableDeferred<String>()
         val pending = PendingChat(result, onChunk, identity)
         val generation = synchronized(bindingGate) {
+            expectedGeneration?.let(::requireGeneration)
             pendingChats[requestId] = pending
             bindingGeneration.get()
         }
@@ -279,10 +297,12 @@ internal class RemoteInferenceClient(private val context: Context, private val b
         backendPreference: String,
         maxOutput: Int,
         identity: InferenceModelIdentity? = null,
+        expectedGeneration: Long? = null,
     ): PrepareWire {
         val requestId = UUID.randomUUID().toString()
         val result = CompletableDeferred<String>()
         val generation = synchronized(bindingGate) {
+            expectedGeneration?.let(::requireGeneration)
             pendingPrepares[requestId] = result
             bindingGeneration.get()
         }
@@ -337,10 +357,11 @@ internal class RemoteInferenceClient(private val context: Context, private val b
         budget: InferenceBudget,
         system: String? = null,
         backendPreference: String = NativeInferenceEngine.BACKEND_AUTO,
+        expectedGeneration: Long? = null,
     ): RawInferenceMetrics {
         val startedAt = System.currentTimeMillis()
         return try {
-            requestRawInfer(prompt, timeoutMs, budget, system, backendPreference)
+            requestRawInfer(prompt, timeoutMs, budget, system, backendPreference, expectedGeneration)
         } catch (t: kotlinx.coroutines.TimeoutCancellationException) {
             // Notre propre budget a expiré : c'est un résultat, pas une annulation. Le confondre
             // avec la cancellation ci-dessous ramènerait le cas le plus fréquent à un message
@@ -361,8 +382,12 @@ internal class RemoteInferenceClient(private val context: Context, private val b
         budget: InferenceBudget,
         system: String?,
         backendPreference: String,
+        expectedGeneration: Long?,
     ): RawInferenceMetrics {
-        val generation = bindingGeneration.get()
+        val generation = synchronized(bindingGate) {
+            expectedGeneration?.let(::requireGeneration)
+            bindingGeneration.get()
+        }
         ensureBound(generation)
         val messenger = messengerFor(generation)
         val requestId = UUID.randomUUID().toString()
@@ -381,7 +406,7 @@ internal class RemoteInferenceClient(private val context: Context, private val b
             putString(InferenceProtocol.KEY_SYSTEM, system.orEmpty())
         })
         try {
-            messenger.send(message)
+            synchronized(bindingGate) { requireGeneration(generation); messenger.send(message) }
         } catch (e: RemoteException) {
             pendingRaw.remove(requestId)
             throw sendFailed(generation, messenger, e)
@@ -467,7 +492,8 @@ internal class RemoteInferenceClient(private val context: Context, private val b
             connecting?.completeExceptionally(LocalInferenceUnavailable(AssistantFallbackReason.ENGINE_PROCESS_LOST,
                 "Moteur d'inférence local libéré."))
             dropBinding()
-            failAllPending(AssistantFallbackReason.ENGINE_PROCESS_LOST, "Moteur d'inférence local libéré.", notifyUnavailable = false)
+            failAllPending(AssistantFallbackReason.ENGINE_PROCESS_LOST, "Moteur d'inférence local libéré.",
+                notifyUnavailable = false, recordProcessDeath = false)
         }
     }
 }

@@ -41,6 +41,9 @@ object ActionPresentation {
         "extend_goal_deadline" -> "Prolonger l’échéance"
         "set_ambition_deadline" -> "Modifier l'échéance de l'ambition"
         "pause_goal" -> "Mettre en pause l'objectif"
+        "adjust_goal_target" -> "Modifier la cible"
+        "move_planned_activity" -> "Déplacer la séance prévue"
+        "choose_rest_today" -> "Choisir le repos aujourd’hui"
         "cancel_planned_activity" -> "Annuler la séance prévue"
         else -> "Appliquer"
     }

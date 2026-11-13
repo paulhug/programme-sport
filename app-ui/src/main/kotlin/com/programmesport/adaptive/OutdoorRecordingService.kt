@@ -31,11 +31,15 @@ class OutdoorRecordingService : Service() {
         const val NOTICE=7091
         fun permitted(context: Context)=context.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)==PackageManager.PERMISSION_GRANTED ||
             context.checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION)==PackageManager.PERMISSION_GRANTED
-        fun command(context: Context, action: String, kind: OutdoorKind=OutdoorKind.WALK, title: String="Sortie libre", plannedM: Double?=null, routeId: String?=null) {
+        fun command(context: Context, action: String, kind: OutdoorKind=OutdoorKind.WALK, title: String="Sortie libre", plannedM: Double?=null, routeId: String?=null):Unit =
+            command(context,action,kind,title,plannedM,routeId,null)
+        fun command(context:Context,action:String,kind:OutdoorKind,title:String,plannedM:Double?,routeId:String?,
+            target:OutdoorRecordingCommandTarget?) {
             require(action in setOf(START,PAUSE,RESUME,STOP))
             val runtime=(context.applicationContext as SportApplication).outdoorRecordingForReset
-            val ticket=runtime.commandTicket() ?: run {runtime.failure("Réinitialisation en cours : aucune commande de sortie.");return}
-            val recordingId=runtime.state.value.metadata?.id
+            if(target!=null && (action==START || !runtime.matchesCommandTarget(target)))return
+            val ticket=target?.ticket ?: runtime.commandTicket() ?: run {runtime.failure("Réinitialisation en cours : aucune commande de sortie.");return}
+            val recordingId=target?.recordingId ?: runtime.state.value.metadata?.id
             if(action!=START && recordingId==null) return
             val i=Intent(context,OutdoorRecordingService::class.java).setAction(action)
                 .putExtra("kind",kind.name).putExtra("title",title).putExtra("consent",action==START || action==RESUME)
@@ -107,7 +111,9 @@ class OutdoorRecordingService : Service() {
                 setSound(null,null);enableVibration(false);lockscreenVisibility=Notification.VISIBILITY_PRIVATE
             })
         scope.launch {
-            for(work in commands) try {work()} catch(c:CancellationException) {throw c} catch(_:Exception) {
+            for(work in commands) try {work()} catch(c:CancellationException) {throw c} catch(_:OutdoorRecordingCommandExpired) {
+                // The expired work has not touched this outing; preserve the newer producer and notice.
+            } catch(_:Exception) {
                 unsubscribe()
                 admittedTicket?.let {runtime.failClosedFromService(serviceOwner,it,
                     "Enregistrement interrompu ; seules les données persistées sont conservées.")}
@@ -148,7 +154,7 @@ class OutdoorRecordingService : Service() {
                 return@trySend
             }
             val ticket=requestedTicket
-            if(ticket==null || !runtime.attachService(serviceOwner,ticket)) {
+            if(ticket==null || !runtime.attachService(serviceOwner,ticket,requestedRecording.takeUnless {action==START})) {
                 // Refusing an old reset ticket must not retire a later, already attached producer.
                 if(!runtime.serviceAttached) {cleanStop=true;stopForeground(STOP_FOREGROUND_REMOVE);stopSelf(startId)}
                 return@trySend
@@ -164,11 +170,11 @@ class OutdoorRecordingService : Service() {
                     subscribe()
                 }
                 RESUME -> {
-                    if(runtime.state.value.phase!=OutdoorRecordingPhase.RECORDING) {runtime.refresh();runtime.resumeWithTicket(ticket,true,permitted(this));subscribe()}
+                    if(runtime.state.value.phase!=OutdoorRecordingPhase.RECORDING) {runtime.refresh();runtime.resumeWithTicket(ticket,true,permitted(this),requestedRecording);if(ownsRecording())subscribe()}
                     else publish(silentMs())
                 }
-                PAUSE -> {if(runtime.state.value.phase==OutdoorRecordingPhase.RECORDING) {unsubscribe();runtime.pauseWithTicket(ticket);publish(null)}}
-                STOP -> {unsubscribe();runtime.refresh();if(runtime.state.value.phase in setOf(OutdoorRecordingPhase.RECORDING,OutdoorRecordingPhase.PAUSED,OutdoorRecordingPhase.INTERRUPTED)) runtime.finishWithTicket(ticket);cleanStop=true;runtime.clearNotice();stopForeground(STOP_FOREGROUND_REMOVE);stopSelf()}
+                PAUSE -> {if(runtime.state.value.phase==OutdoorRecordingPhase.RECORDING) {runtime.pauseWithTicket(ticket,requestedRecording);if(ownsRecording()){unsubscribe();publish(null)}}}
+                STOP -> {runtime.refresh();if(runtime.state.value.phase in setOf(OutdoorRecordingPhase.RECORDING,OutdoorRecordingPhase.PAUSED,OutdoorRecordingPhase.INTERRUPTED)) runtime.finishWithTicket(ticket,requestedRecording);if(ownsRecording()){unsubscribe();cleanStop=true;runtime.clearNotice();stopForeground(STOP_FOREGROUND_REMOVE);stopSelf()}}
             }
         }
         return START_NOT_STICKY

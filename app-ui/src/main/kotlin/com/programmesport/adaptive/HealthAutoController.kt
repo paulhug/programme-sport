@@ -1,6 +1,10 @@
 package com.programmesport.adaptive
 
 import android.content.Context
+import android.content.BroadcastReceiver
+import android.content.Intent
+import android.content.IntentFilter
+import androidx.core.content.ContextCompat
 import android.net.ConnectivityManager
 import android.net.Network
 import com.programmesport.*
@@ -27,6 +31,7 @@ class HealthAutoController(
     val reader = HealthAutoReader(gateway, preferences, syncStore, repo::healthSnapshot, gate)
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val edits = Mutex()
+    private val recentRefresh = HealthRecentRefreshTrigger()
     @Volatile private var foregroundRead: Job? = null
     @Volatile private var visible = false
     internal val foregroundVisible:Boolean get()=visible
@@ -63,20 +68,32 @@ class HealthAutoController(
      * relit désormais aujourd'hui et la veille (pas, distance, calories…), Samsung Health d'abord.
      * Remplacement atomique par jour, jamais une addition. Une famille refusée reste inchangée.
      */
-    internal suspend fun refreshRecentDailyTotals() = withContext(Dispatchers.IO) {
+    internal suspend fun refreshRecentDailyTotals(expected: HealthAutoState, explicitForeground: Boolean) = withContext(Dispatchers.IO) {
         try {
             val data = com.programmesport.healtharchive.HealthDataFiles.open(context)
-            val transport = AndroidHealthConnectArchiveTransport(androidx.health.connect.client.HealthConnectClient.getOrCreate(context))
+            val archiveChoice = data.setting("hc_auto_choice")
+            val owner = currentCoroutineContext()
             val zone = ZoneId.systemDefault()
             val today = java.time.LocalDate.now(zone)
-            for (type in com.programmesport.healtharchive.HealthConnectDailyAggregateReader.types) {
-                ensureActive()
-                val rows = try {
-                    if (!transport.allowed(type)) continue
-                    transport.dailyTotals(type, today.minusDays(1), today.plusDays(1), zone)
-                } catch (c: CancellationException) { throw c } catch (_: Exception) { continue }
-                if (rows.isNotEmpty()) data.putHealthConnectDailyTotals(rows)
+            val key = HealthRecentRefreshTrigger.Key(zone.id, today, expected.generation, archiveChoice)
+            fun current(): Boolean {
+                owner.ensureActive()
+                val state = preferences.load()
+                return visible && state.generation == expected.generation && state.config == expected.config &&
+                    (state.config.enabled || explicitForeground) && data.setting("hc_auto_choice") == archiveChoice &&
+                    ZoneId.systemDefault() == zone && java.time.LocalDate.now(zone) == today
             }
+            if (!current()) return@withContext
+            if (!recentRefresh.needed(key, System.currentTimeMillis(), explicitForeground)) return@withContext
+            val types = HealthRecentDailyTotals.selectedTypes(expected.config, archiveChoice)
+            if (types.isEmpty()) return@withContext
+            val transport = AndroidHealthConnectArchiveTransport(androidx.health.connect.client.HealthConnectClient.getOrCreate(context))
+            val completed = HealthRecentDailyTotals.refresh(types, { current() }, transport::allowed,
+                { type -> transport.dailyTotals(type, today.minusDays(1), today.plusDays(1), zone) },
+                { rows -> data.putHealthConnectDailyTotals(rows, checkActive = {
+                    check(current()) { "HEALTH_AUTO_SELECTION_RETIRED" }
+                }) })
+            if (completed == types && current()) recentRefresh.completed(key, System.currentTimeMillis())
         } catch (c: CancellationException) { throw c } catch (t: Throwable) { if (ScreenFailures.fatal(t)) throw t }
     }
 
@@ -106,6 +123,35 @@ class HealthAutoController(
     }
 
     private var networkCallback: ConnectivityManager.NetworkCallback? = null
+    private var calendarReceiver: BroadcastReceiver? = null
+    private var midnightRead: Job? = null
+
+    @Synchronized private fun stopCalendarRead() {
+        midnightRead?.cancel(); midnightRead = null
+        calendarReceiver?.let { receiver ->
+            try { context.unregisterReceiver(receiver) } catch (_: IllegalArgumentException) { }
+        }
+        calendarReceiver = null
+    }
+
+    @Synchronized private fun calendarChanged() {
+        if (!visible || !preferences.load().config.enabled) return
+        foregroundRead?.cancel()
+        readNow(false)
+        scheduleMidnightRead()
+        scope.launch { refresh() }
+    }
+
+    @Synchronized private fun scheduleMidnightRead() {
+        midnightRead?.cancel()
+        midnightRead = scope.launch {
+            val zone = ZoneId.systemDefault()
+            val now = java.time.Instant.now()
+            val next = now.atZone(zone).toLocalDate().plusDays(1).atStartOfDay(zone).toInstant()
+            delay(java.time.Duration.between(now, next).toMillis().coerceAtLeast(1L))
+            calendarChanged()
+        }
+    }
 
     /**
      * La frontière de ce contrôleur : une tentative qui échoue pose un message, jamais une
@@ -197,6 +243,7 @@ class HealthAutoController(
             )
         )
         error.value = null
+        if (!config.enabled) stopCalendarRead()
         // Scheduler errors must not block a local restore after consent was disabled.
         guarded {
             work.cancel()
@@ -236,7 +283,8 @@ class HealthAutoController(
                         ZoneId.systemDefault().id,
                         force,
                     )
-                refreshRecentDailyTotals()
+                if (result in setOf(HealthAutoResult.DONE, HealthAutoResult.THROTTLED))
+                    refreshRecentDailyTotals(state, explicitForeground = force)
                 if (result in setOf(HealthAutoResult.RETRY, HealthAutoResult.BUSY)) {
                     val access = gateway.access()
                     work.trigger(access)
@@ -250,6 +298,19 @@ class HealthAutoController(
         visible = true
         scope.launch {guarded {resumeManual()}}
         if (!preferences.load().config.enabled) return
+        if (calendarReceiver == null) {
+            val receiver = object : BroadcastReceiver() {
+                override fun onReceive(context: Context?, intent: Intent?) { calendarChanged() }
+            }
+            val filter = IntentFilter().apply {
+                addAction(Intent.ACTION_DATE_CHANGED)
+                addAction(Intent.ACTION_TIME_CHANGED)
+                addAction(Intent.ACTION_TIMEZONE_CHANGED)
+            }
+            ContextCompat.registerReceiver(context, receiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
+            calendarReceiver = receiver
+        }
+        scheduleMidnightRead()
         scope.launch {
             refresh()
             if (preferences.load().config.enabled) readNow(false)
@@ -276,6 +337,7 @@ class HealthAutoController(
     fun onHidden() {
         visible = false
         foregroundRead?.cancel()
+        stopCalendarRead()
         networkCallback?.let { callback ->
             try {
                 context

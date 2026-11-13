@@ -8,23 +8,31 @@ import kotlinx.coroutines.*
 
 /** The only archive-facing Assistant adapter. The model cannot call the store or select columns. */
 internal class AssistantHealthArchive(private val permitted:suspend ()->Boolean={true},
+    private val accessRevision:(()->Any)?=null,
+    private val currentZone:(()->ZoneId)?=null,
     private val open:suspend ()->HealthDataStore):AssistantHealthPort {
     companion object {
-        fun forApplication(app:Application,permitted:suspend ()->Boolean={true})=
-            AssistantHealthArchive(permitted=permitted,open={ withContext(Dispatchers.IO) { HealthDataFiles.open(app) } })
+        fun forApplication(app:Application,accessRevision:(()->Any)?=null,currentZone:(()->ZoneId)?=null,permitted:suspend ()->Boolean={true})=
+            AssistantHealthArchive(permitted=permitted,accessRevision=accessRevision,currentZone=currentZone,open={ withContext(Dispatchers.IO) { HealthDataFiles.open(app) } })
     }
     private fun denied()=AssistantHealthAnalysis.unavailable("L’accès aux archives est désactivé dans Paramètres → Assistant / IA.")
     override suspend fun read(scope:AssistantHealthScope):AssistantHealthAnswer = try {
+        val authorization=accessRevision?.invoke()
         if(!permitted())denied() else {
+        var sourcesCurrent:()->Boolean={false}
         val answer=withContext(Dispatchers.Default) {
             val data=open()
+            val revision = data.changes.value
+            val presentationEpoch = data.presentationEpoch.value
+            sourcesCurrent={data.changes.value==revision && data.presentationEpoch.value==presentationEpoch}
             if(scope.need==AssistantHealthNeed.METRIC)return@withContext readMetric(data,scope)
             val corrections=withContext(Dispatchers.IO) { data.corrections() }
             val types=when(scope.need) {
                 AssistantHealthNeed.RESTING_TREND->setOf("RestingHeartRateRecord")
                 else->setOf("ExerciseType","ExerciseSessionRecord","DistanceRecord")
             }
-            val episodes=linkedMapOf<String,HealthEpisode>()
+            var episodes=emptyList<HealthEpisode>()
+            var competingViews=false
             suspend fun readWindow(from:Instant,until:Instant):Boolean {
                 val window=withContext(Dispatchers.IO) {
                     while(true) { ensureActive();if(!data.indexBrowsePage(from,until))break;yield() }
@@ -32,7 +40,10 @@ internal class AssistantHealthArchive(private val permitted:suspend ()->Boolean=
                 }
                 if(window.limited || window.records.any { it.navigationIssue!=null })return false
                 val rebuilt=HealthEpisodes.build(window.records,zone=scope.zone,corrections=corrections)
-                rebuilt.forEach { episodes[it.id]=it }
+                val views=HealthEpisodeViews.singleViews(episodes+rebuilt, {it.id}, {it.identityReference},
+                    {it.sourceRevisions.size+it.attachments.size})
+                episodes=views.values
+                competingViews=competingViews || views.ambiguous
                 return episodes.size<=4000
             }
             var earliest=scope.from;var latest=scope.until;var limited=false
@@ -51,7 +62,7 @@ internal class AssistantHealthArchive(private val permitted:suspend ()->Boolean=
                         val a=maxOf(first,day.minusDays(28))
                         earliest=a.atStartOfDay(scope.zone).toInstant()
                         if(!readWindow(earliest,day.atStartOfDay(scope.zone).toInstant())) { limited=true;break }
-                        val count=episodes.values.count { e->when(scope.need) {
+                        val count=episodes.count { e->when(scope.need) {
                             AssistantHealthNeed.RECENT_BIKE->e.kind==HealthEpisodeKind.BIKE
                             AssistantHealthNeed.COMPARE_5K->AssistantHealthAnalysis.fiveKm(e)
                             else->e.kind in AssistantHealthAnalysis.sports
@@ -71,8 +82,11 @@ internal class AssistantHealthArchive(private val permitted:suspend ()->Boolean=
                     day=next
                 }
             }
-            val computed=if(earliest>=latest)AssistantHealthAnalysis.answer(scope,emptyList())
-            else AssistantHealthAnalysis.answer(scope.copy(from=earliest,until=latest),if(limited)emptyList() else episodes.values.toList(),limited)
+            if (data.changes.value != revision || data.presentationEpoch.value != presentationEpoch)
+                return@withContext AssistantHealthAnalysis.unavailable("Les sources ou tes corrections ont changé pendant la lecture. Réessaie pour relire les faits à jour.")
+            val computed=if(competingViews)AssistantHealthAnalysis.unavailable("Des vues de fenêtres concurrentes ne permettent pas de compter les séances sûrement. Les observations distinctes restent dans les sources.")
+            else if(earliest>=latest)AssistantHealthAnalysis.answer(scope,emptyList())
+            else AssistantHealthAnalysis.answer(scope.copy(from=earliest,until=latest),if(limited)emptyList() else episodes,limited)
             // V1.1 lot 4 : Samsung n'écrit pas de FC au repos. Sans elle, le flux cardiaque continu donne un
             // « rythme habituel », dit comme tel, jamais présenté comme une FC au repos.
             if(scope.need==AssistantHealthNeed.RESTING_TREND && computed.text.startsWith("Je peux suivre l'évolution de ta FC au repos. Aucune mesure"))
@@ -83,7 +97,10 @@ internal class AssistantHealthArchive(private val permitted:suspend ()->Boolean=
             else computed
         }
         // Revocation during a long bounded read also prevents delivering the just-read facts.
-        if(permitted())answer else denied()
+        if(!permitted() || accessRevision?.invoke() !== authorization)denied()
+        else if(!sourcesCurrent() || currentZone?.invoke()?.normalized()?.let {it!=scope.zone.normalized()}==true)
+            AssistantHealthAnalysis.unavailable("Les sources, tes corrections ou le fuseau ont changé pendant la lecture. Réessaie pour relire les faits à jour.")
+        else answer
         }
     } catch(c:CancellationException) { throw c }
     catch(t:Throwable) {

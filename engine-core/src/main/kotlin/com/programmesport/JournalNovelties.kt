@@ -269,7 +269,11 @@ object JournalNovelties {
 
     internal fun tomorrow(prepared: Prepared, now: Long): TomorrowPreview {
         val zone = prepared.zone.id
-        val intents = prepared.journal.input.activities.filter { ActivityFacts.isIntent(it) && it.at >= now }
+        val activityHeads = prepared.journal.entries.filter { it.kind=="activity" }
+        val canonicalIds = activityHeads.map { it.entity }.toSet()
+        val canonical = activityHeads.filterNot { it.deleted }.map { Codec.json.decodeFromString<Activity>(it.payload) }
+        val legacy = prepared.journal.input.activities.filterNot { it.id in canonicalIds }
+        val intents = (canonical + legacy).filter { ActivityFacts.isIntent(it) && it.at >= now }.distinctBy { it.id }
         val engagements = if (prepared.journal.engagements.isEmpty()) emptyList() else runCatching {
             SportPlanner.plan(
                 prepared.pack,

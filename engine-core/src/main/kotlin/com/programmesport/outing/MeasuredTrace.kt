@@ -2,8 +2,6 @@ package com.programmesport.outing
 
 import com.programmesport.GeoPoint
 import com.programmesport.RouteMath
-import kotlinx.serialization.json.JsonArray
-import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 
 /**
@@ -121,33 +119,73 @@ object MeasuredTrace {
         segment.mapIndexed { index, point -> Stroke(if (index == 0) Pen.MOVE else Pen.LINE, point.lat, point.lon) }
     }
 
-    /** GeoJSON réellement posé sur la source MapLibre [MAP_SOURCE]. Une LineString par segment. */
-    fun geoJson(segments: List<List<GeoPoint>>): String = collection(segments.filter { it.size >= 2 }.map { segment ->
-        feature(
-            "LineString",
-            JsonArray(segment.map { JsonArray(listOf(JsonPrimitive(it.lon), JsonPrimitive(it.lat))) }),
-        )
-    })
+    /** GeoJSON réellement posé sur la source MapLibre [MAP_SOURCE]. Une LineString par segment.
+     * Cancellation belongs to the caller; the pure encoder only invokes its supplied checkpoint.
+     * Coordinates are encoded incrementally, avoiding an uncancellable final JSON-tree traversal. */
+    @JvmOverloads
+    fun geoJson(segments: List<List<GeoPoint>>, checkActive: () -> Unit = {}): String {
+        checkActive()
+        val json = StringBuilder("{\"type\":\"FeatureCollection\",\"features\":[")
+        var first = true
+        for (segment in segments) {
+            checkActive()
+            if (segment.size < 2) {
+                segment.forEach { checkActive() }
+                continue
+            }
+            if (!first) json.append(',')
+            first = false
+            json.featurePrefix("LineString")
+            json.append('[')
+            for ((index, point) in segment.withIndex()) {
+                checkActive()
+                if (index > 0) json.append(',')
+                json.coordinate(point)
+            }
+            json.append("]}}")
+        }
+        checkActive()
+        return json.append("]}").toString()
+    }
 
     /** Point isolé, jamais une ligne. Source [ANCHOR_SOURCE]. */
-    fun anchorJson(anchors: List<GeoPoint>): String = collection(anchors.filter { it.valid() }.map { point ->
-        feature("Point", JsonArray(listOf(JsonPrimitive(point.lon), JsonPrimitive(point.lat))))
-    })
+    @JvmOverloads
+    fun anchorJson(anchors: List<GeoPoint>, checkActive: () -> Unit = {}): String {
+        checkActive()
+        val json = StringBuilder("{\"type\":\"FeatureCollection\",\"features\":[")
+        var first = true
+        for (point in anchors) {
+            checkActive()
+            if (!point.valid()) continue
+            if (!first) json.append(',')
+            first = false
+            json.featurePrefix("Point")
+            json.coordinate(point)
+            json.append("}}")
+        }
+        checkActive()
+        return json.append("]}").toString()
+    }
+
+    private fun StringBuilder.featurePrefix(kind: String) {
+        append("{\"type\":\"Feature\",\"properties\":{\"layer\":")
+        append(JsonPrimitive(MAP_SOURCE).toString())
+        append("},\"geometry\":{\"type\":\"")
+        append(kind)
+        append("\",\"coordinates\":")
+    }
+
+    private fun StringBuilder.coordinate(point: GeoPoint) {
+        append('[')
+        append(JsonPrimitive(point.lon).toString())
+        append(',')
+        append(JsonPrimitive(point.lat).toString())
+        append(']')
+    }
 
     private fun point(sample: GpsSample): GeoPoint {
         val elevated = GeoPoint(sample.lat, sample.lon, sample.elevationM)
         return if (elevated.valid()) elevated else GeoPoint(sample.lat, sample.lon, null)
     }
 
-    private fun feature(kind: String, coordinates: JsonArray) = JsonObject(
-        mapOf(
-            "type" to JsonPrimitive("Feature"),
-            "properties" to JsonObject(mapOf("layer" to JsonPrimitive(MAP_SOURCE))),
-            "geometry" to JsonObject(mapOf("type" to JsonPrimitive(kind), "coordinates" to coordinates)),
-        ),
-    )
-
-    private fun collection(features: List<JsonObject>) = JsonObject(
-        mapOf("type" to JsonPrimitive("FeatureCollection"), "features" to JsonArray(features)),
-    ).toString()
 }

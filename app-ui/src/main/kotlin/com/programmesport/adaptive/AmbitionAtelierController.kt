@@ -14,6 +14,8 @@ import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
+internal enum class AmbitionLocalReadState { IDLE, READING, READY, UNAVAILABLE }
+
 /** Owns a creation draft or transient condition edits. Restoration never restores a permit or reviewed prescription. */
 internal class AmbitionAtelierController(
     private val scope: CoroutineScope,
@@ -24,19 +26,47 @@ internal class AmbitionAtelierController(
     private val onError: (String) -> Unit,
     /** V1.1 : lecture de la phrase par le modèle du téléphone (gratuit, hors ligne) ; null = pas de modèle. */
     private val readWithModel: (suspend (String) -> String?)? = null,
+    private val modelDebounceMillis: Long = 1_500,
+    private val modelTimeoutMillis: Long = 45_000,
 ) {
     /** Dernière lecture du modèle : la phrase lue et sa réponse brute, fusionnée à l'écran par [com.programmesport.programme.ProgramSheetAi]. */
     val modelReading = MutableStateFlow<Pair<String, String>?>(null)
+    val modelState = MutableStateFlow(AmbitionLocalReadState.IDLE)
     private var modelJob: Job? = null
+    private var modelGeneration = 0L
+    private var interactive = true
+    private fun invalidateModel() {
+        modelGeneration++
+        modelJob?.cancel(); modelJob = null
+        modelReading.value = null; modelState.value = AmbitionLocalReadState.IDLE
+    }
     private fun readLater(text: String) {
-        modelJob?.cancel()
+        invalidateModel()
         val reader = readWithModel ?: return
-        if (text.isBlank()) { modelReading.value = null; return }
+        if (!interactive || !ownerScope.isActive || editingGoalId.value != null || text.isBlank()) return
+        val owner = modelGeneration
+        modelState.value = AmbitionLocalReadState.READING
         modelJob = ownerScope.launch {
-            delay(1_500)
-            val reply = runCatching { withTimeoutOrNull(45_000) { reader(text) } }.getOrNull()
-            if (reply != null && phrase == text) modelReading.value = text to reply
+            try {
+                delay(modelDebounceMillis)
+                val reply = withTimeoutOrNull(modelTimeoutMillis) { reader(text) }
+                ensureActive()
+                if (!interactive || modelGeneration != owner || phrase != text || editingGoalId.value != null) return@launch
+                if (reply.isNullOrBlank()) modelState.value = AmbitionLocalReadState.UNAVAILABLE
+                else {
+                    modelReading.value = text to reply
+                    modelState.value = AmbitionLocalReadState.READY
+                }
+            } catch (error: Exception) {
+                if (error is CancellationException) throw error
+                if (interactive && modelGeneration == owner && phrase == text && editingGoalId.value == null)
+                    modelState.value = AmbitionLocalReadState.UNAVAILABLE
+                // Optional model failures never invalidate a deterministic path or expose model diagnostics.
+            }
         }
+    }
+    fun retryModelRead() {
+        if (interactive && editingGoalId.value == null && action.value?.phase !in setOf(ActionPhase.WRITING, ActionPhase.DONE)) readLater(phrase)
     }
     // Own all asynchronous draft work so reset can drain it before erasing the journal/store.
     private fun newOwnerScope() = CoroutineScope(scope.coroutineContext + SupervisorJob(scope.coroutineContext[Job]))
@@ -50,6 +80,10 @@ internal class AmbitionAtelierController(
     private var generation = 0L
     private var work: Job? = null
     private var persistence: Job? = null
+    private var persistenceTicket = 0L
+    private var restorationPending = true
+    private var openCreationAfterRestore = false
+    private var restoreJob: Job? = null
     private var review: AmbitionReview? = null
     private var configurationReview: AmbitionConfigurationReview? = null
     val editingGoalId = MutableStateFlow<String?>(null)
@@ -70,29 +104,68 @@ internal class AmbitionAtelierController(
     val adoptedGoalId = MutableStateFlow<String?>(null)
 
     init {
+        require(modelDebounceMillis >= 0 && modelTimeoutMillis > 0)
+        restoreDraft()
+    }
+
+    private fun restoreDraft() {
+        if (!restorationPending || !interactive) return
         val initial = generation
-        ownerScope.launch {
+        restoreJob?.cancel()
+        restoreJob = ownerScope.launch {
             try {
                 val saved = withContext(Dispatchers.IO) { drafts.load() }
-                if (generation != initial || saved == null) return@launch
+                ensureActive()
+                if (generation != initial || !interactive) return@launch
+                restorationPending = false
+                val openAsPhrase = openCreationAfterRestore
+                openCreationAfterRestore = false
+                if (saved == null) return@launch
                 phrase = saved.phrase
                 configuration.value = saved.configuration
-                confirmed = saved.understandingConfirmed && AmbitionUnderstanding.understand(phrase).qualification.proceeds
-                step = AtelierStep.entries.firstOrNull { it.name == saved.step } ?: AtelierStep.UNDERSTOOD
+                confirmed = !openAsPhrase && saved.understandingConfirmed && AmbitionUnderstanding.understand(phrase).qualification.proceeds
+                step = if (openAsPhrase) AtelierStep.UNDERSTOOD else AtelierStep.entries.firstOrNull { it.name == saved.step } ?: AtelierStep.UNDERSTOOD
                 publish()
-                // Recompute using current facts. No previously displayed path is trusted after restart.
-                if (confirmed) compose()
-            } catch (e: Exception) { failure(e, "Le brouillon ne peut pas être relu ; aucune ambition n'a été créée.") }
+                if (openAsPhrase) { persist(); readLater(phrase) } else if (confirmed) compose()
+            } catch (e: Exception) {
+                if (e is CancellationException) throw e
+                if (generation == initial && interactive) {
+                    restorationPending = false
+                    failure(e, "Le brouillon ne peut pas être relu ; aucune ambition n'a été créée.")
+                }
+            }
+        }
+    }
+
+    /** Called by the lock host. Keep draft values, cancel optional calculations and invalidate unsigned review. */
+    fun setInteractive(value: Boolean) {
+        if (interactive == value) return
+        interactive = value
+        if (!value) {
+            invalidateModel()
+            ++generation; work?.cancel(); restoreJob?.cancel(); busy.value = false; openingGoal = false
+            if (action.value?.phase != ActionPhase.WRITING) dismissReview()
+            project = null; questions = emptyList(); publish()
+        } else if (adoptedGoalId.value == null && action.value?.phase != ActionPhase.WRITING) {
+            when {
+                restorationPending -> restoreDraft()
+                editingGoalId.value != null -> openGoal(requireNotNull(editingGoalId.value))
+                confirmed -> { compose(); readLater(phrase) }
+                else -> readLater(phrase)
+            }
         }
     }
 
     fun edit(text: String) {
-        if (action.value?.phase == ActionPhase.WRITING) return
+        if (!interactive || action.value?.phase == ActionPhase.WRITING) return
         if (editingGoalId.value != null) {
             onError("La phrase de l'ambition adoptée reste inchangée ; précise seulement son protocole et ses conditions.")
             return
         }
         if (text.length > 4000) { onError("Garde une phrase de moins de 4 000 caractères."); return }
+        if (text == phrase && confirmed && adoptedGoalId.value == null) { returnToPhrase(); return }
+        openCreationAfterRestore = false
+        restorationPending = false; restoreJob?.cancel()
         dismissReview()
         generation++
         work?.cancel(); busy.value = false
@@ -103,15 +176,36 @@ internal class AmbitionAtelierController(
         publish(); persist(); readLater(text)
     }
 
+    /** A navigation command is not a text edit. In-flight restoration and explicit conditions retain their owner. */
+    fun openCreation() {
+        if (!interactive || action.value?.phase == ActionPhase.WRITING) return
+        if (editingGoalId.value != null) closeEditor()
+        if (restorationPending) {
+            openCreationAfterRestore = true
+            if (restoreJob?.isActive != true) restoreDraft()
+            return
+        }
+        adoptedGoalId.value?.let { consumeAdoptionNavigation(it) }
+        if (confirmed) returnToPhrase()
+        if (modelState.value == AmbitionLocalReadState.IDLE) readLater(phrase)
+    }
+
+    private fun returnToPhrase() {
+        dismissReview()
+        ++generation; work?.cancel(); busy.value = false
+        confirmed = false; step = AtelierStep.UNDERSTOOD; project = null; questions = emptyList(); notice.value = null
+        publish(); persist()
+    }
+
     fun confirmUnderstanding() {
-        if (busy.value || action.value?.phase == ActionPhase.WRITING) return
+        if (!interactive || busy.value || adoptedGoalId.value != null || action.value?.phase in setOf(ActionPhase.WRITING, ActionPhase.DONE)) return
         if (!AmbitionUnderstanding.understand(phrase).qualification.proceeds || phrase.isBlank()) return
         confirmed = true; step = AtelierStep.DEMANDS; publish(); persist(); compose()
     }
 
     /** A chosen protocol is a declared comparison context, never a result or retained P4 permit. */
     fun updateProtocolChoice(choice: AmbitionProtocolChoice) {
-        if (!confirmed || openingGoal || action.value?.phase == ActionPhase.WRITING) return
+        if (!interactive || !confirmed || openingGoal || adoptedGoalId.value != null || action.value?.phase in setOf(ActionPhase.WRITING, ActionPhase.DONE)) return
         dismissReview()
         try {
             val choices = configuration.value?.choices.orEmpty().filterNot { it.requirementId == choice.requirementId } + choice
@@ -124,12 +218,12 @@ internal class AmbitionAtelierController(
 
     /** Re-entering after a real test always rereads canonical facts instead of retaining a displayed result. */
     fun refresh() {
-        if (!confirmed || action.value?.phase == ActionPhase.WRITING) return
+        if (!interactive || !confirmed || adoptedGoalId.value != null || action.value?.phase in setOf(ActionPhase.WRITING, ActionPhase.DONE)) return
         dismissReview(); project = null; questions = emptyList(); publish(); compose()
     }
 
     fun showStep(value: AtelierStep) {
-        if (action.value?.phase == ActionPhase.WRITING) return
+        if (!interactive || action.value?.phase == ActionPhase.WRITING) return
         if (!confirmed && value != AtelierStep.UNDERSTOOD) return
         step = value; publish(); persist()
     }
@@ -145,14 +239,16 @@ internal class AmbitionAtelierController(
 
     /** Existing goals keep their exact phrase/status/target. Only declared protocol context can change. */
     fun openGoal(goalId: String) {
-        if (action.value?.phase == ActionPhase.WRITING) return
+        if (!interactive || action.value?.phase == ActionPhase.WRITING) return
+        restorationPending = false; restoreJob?.cancel(); invalidateModel()
         if (editingGoalId.value == null) creationBeforeEdit = if (adoptedGoalId.value == null)
             AmbitionDraft(phrase, step.name, confirmed, configuration.value) else null
+        adoptedGoalId.value = null
         dismissReview()
         val token = ++generation
         work?.cancel(); busy.value = true
         editingGoalId.value = goalId; openingGoal = true
-        phrase = ""; confirmed = false; configuration.value = null
+        phrase = ""; confirmed = false; configuration.value = null; notice.value = null
         project = null; questions = emptyList(); publish()
         work = ownerScope.launch {
             try {
@@ -169,7 +265,10 @@ internal class AmbitionAtelierController(
                 confirmed = true; step = AtelierStep.KNOWN
                 project = loaded.second.project; questions = loaded.second.questions; notice.value = loaded.second.noticeFr
                 adoptedGoalId.value = null; publish()
-            } catch (e: Exception) { failure(e, "Les conditions de cette ambition ne peuvent pas être relues.") }
+            } catch (e: Exception) {
+                if (e is CancellationException) throw e
+                if (generation == token && interactive) failure(e, "Les conditions de cette ambition ne peuvent pas être relues.")
+            }
             finally { if (generation == token) { busy.value = false; openingGoal = false } }
         }
     }
@@ -177,7 +276,9 @@ internal class AmbitionAtelierController(
     /** Return to the prior creation draft; never convert an adopted goal into a second draft/permit. */
     fun closeEditor() {
         if (action.value?.phase == ActionPhase.WRITING) return
-        dismissReview()
+        dismissReview(); invalidateModel()
+        // Closing a not-yet-loaded creation does not turn an unknown saved draft into an empty edit.
+        if (restorationPending && editingGoalId.value == null) return
         ++generation; work?.cancel(); busy.value = false
         if (editingGoalId.value == null) return
         editingGoalId.value = null; openingGoal = false
@@ -192,6 +293,7 @@ internal class AmbitionAtelierController(
 
     /** Called only after reset admission, before the canonical erasure. No old writer may outlive it. */
     suspend fun pauseForReset() {
+        invalidateModel(); restorationPending = false; openCreationAfterRestore = false
         ++generation
         ownerScope.coroutineContext.job.cancelAndJoin()
         work = null; persistence = null
@@ -222,7 +324,7 @@ internal class AmbitionAtelierController(
             // An existing-goal edit may have suspended a different creation draft.
             closeEditor()
         } else {
-            ++generation; work?.cancel(); busy.value = false
+            ++generation; work?.cancel(); invalidateModel(); busy.value = false
             phrase = ""; configuration.value = null; confirmed = false; step = AtelierStep.UNDERSTOOD
             project = null; questions = emptyList(); notice.value = null; creationBeforeEdit = null
             review = null; configurationReview = null; action.value = null
@@ -233,13 +335,15 @@ internal class AmbitionAtelierController(
     }
 
     fun prepareAdoption() {
-        if (!confirmed || busy.value || action.value?.phase == ActionPhase.WRITING) return
+        if (!interactive || !confirmed || busy.value || adoptedGoalId.value != null || action.value?.phase in setOf(ActionPhase.WRITING, ActionPhase.DONE)) return
         val token = ++generation
         val text = phrase
         val selected = configuration.value
         val existingGoal = editingGoalId.value
         work?.cancel(); busy.value = true; dismissReview()
         work = ownerScope.launch {
+            var produced: Prepared? = null
+            var published = false
             try {
                 val prepared = withContext(Dispatchers.Default) {
                     val facts = repo.ambitionFacts(pack)
@@ -247,12 +351,15 @@ internal class AmbitionAtelierController(
                         AmbitionProtocols.selections(text, facts, selected, setOfNotNull(existingGoal)))
                     val findings = PathStructureCritic.check(current, facts)
                     require(findings.isEmpty()) { "Le chemin ne peut pas être adopté : vérification incomplète." }
-                    if (existingGoal == null) Prepared(current,
+                    val currentQuestions = AmbitionProtocols.catalogue(facts, text, selected, setOfNotNull(existingGoal))
+                    (if (existingGoal == null) Prepared(current,
                         adoption = repo.prepareAmbition(current, 0, pack, configuration = selected),
-                        questions = AmbitionProtocols.catalogue(facts, text, selected, setOfNotNull(existingGoal)))
+                        questions = currentQuestions)
                     else Prepared(current, configuration = repo.prepareAmbitionConfiguration(existingGoal, selected, pack),
-                        questions = AmbitionProtocols.catalogue(facts, text, selected, setOfNotNull(existingGoal)))
+                        questions = currentQuestions))
+                    .also { produced = it }
                 }
+                ensureActive()
                 if (generation != token) return@launch
                 project = prepared.project; review = prepared.adoption; configurationReview = prepared.configuration; questions = prepared.questions
                 val facts = prepared.adoption?.let { r -> ActionFacts(r.capability, r.objectFr,
@@ -260,10 +367,24 @@ internal class AmbitionAtelierController(
                     ?: requireNotNull(prepared.configuration).let { r -> ActionFacts(r.capability, r.objectFr,
                         r.changes(java.time.ZoneId.of(factsZone())).map { ActionChange(it.labelFr, it.beforeFr, it.afterFr) }, r.keptFr) }
                 action.value = ActionPresentation.prepared(facts).copy(verbFr = if (existingGoal == null)
-                    "Adopter cette ambition" else "Mettre à jour les conditions")
+                    "Créer ce programme" else "Mettre à jour les conditions")
+                published = true
                 step = AtelierStep.PATH; publish(); persist()
-            } catch (e: Exception) { failure(e, "L'aperçu de l'ambition n'est pas disponible.") }
-            finally { if (generation == token) busy.value = false }
+            } catch (e: Exception) {
+                if (e is CancellationException) throw e
+                if (generation == token && interactive) failure(e, "L'aperçu de l'ambition n'est pas disponible.")
+            }
+            finally {
+                if (!published) produced?.let { abandoned ->
+                    // A completed preparation can race cancellation at withContext's return boundary.
+                    // Retire that unsigned lease even when its result was never allowed onto the screen.
+                    withContext(NonCancellable + Dispatchers.IO) {
+                        abandoned.adoption?.let { repo.cancelAmbitionReview(it) }
+                        abandoned.configuration?.let { repo.cancelAmbitionConfigurationReview(it) }
+                    }
+                }
+                if (generation == token) busy.value = false
+            }
         }
     }
 
@@ -271,7 +392,7 @@ internal class AmbitionAtelierController(
     fun confirmAdoption() {
         val checked = review
         val checkedConfiguration = configurationReview
-        if (checked == null && checkedConfiguration == null || action.value?.phase != ActionPhase.PREPARED) return
+        if (!interactive || checked == null && checkedConfiguration == null || action.value?.phase != ActionPhase.PREPARED || adoptedGoalId.value != null) return
         review = null; configurationReview = null
         action.value = action.value?.let(ActionPresentation::writing)
         ownerScope.launch {
@@ -314,6 +435,7 @@ internal class AmbitionAtelierController(
     }
 
     private fun compose() {
+        if (!interactive || !ownerScope.isActive) return
         val token = ++generation
         val text = phrase
         val selected = configuration.value
@@ -325,10 +447,13 @@ internal class AmbitionAtelierController(
                     val facts = repo.ambitionFacts(pack)
                     readProjection(facts, text, selected, existingGoal)
                 }
-                if (generation == token) {
+                if (generation == token && interactive) {
                     project = composed.project; questions = composed.questions; notice.value = composed.noticeFr; publish()
                 }
-            } catch (e: Exception) { failure(e, "Le chemin n'est pas disponible ; aucun programme n'a été ajouté.") }
+            } catch (e: Exception) {
+                if (e is CancellationException) throw e
+                if (generation == token && interactive) failure(e, "Le chemin n'est pas disponible ; aucun programme n'a été ajouté.")
+            }
             finally { if (generation == token) busy.value = false }
         }
     }
@@ -375,12 +500,16 @@ internal class AmbitionAtelierController(
     private fun persist() {
         if (adoptedGoalId.value != null || editingGoalId.value != null) return
         val saved = AmbitionDraft(phrase, step.name, confirmed, configuration.value)
+        val ticket = ++persistenceTicket
         val previous = persistence
         // Sequential atomic writes; a cancelled filesystem operation must not overwrite a newer draft.
         persistence = ownerScope.launch {
             previous?.join()
             try { withContext(Dispatchers.IO) { drafts.save(saved) } }
-            catch (e: Exception) { failure(e, "Le brouillon n'a pas pu être conservé.") }
+            catch (e: Exception) {
+                if (e is CancellationException) throw e
+                if (ticket == persistenceTicket && interactive) failure(e, "Le brouillon n'a pas pu être conservé.")
+            }
         }
     }
     /** Presentation failure cannot turn a committed journal transaction into a refused adoption. */

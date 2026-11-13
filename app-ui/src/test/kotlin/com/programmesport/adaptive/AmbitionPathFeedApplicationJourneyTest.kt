@@ -83,6 +83,7 @@ class AmbitionPathFeedApplicationJourneyTest {
         compose.onNodeWithTag("ambition-goal-ambition-00000000-0000-0000-0000-000000000001").assertExists()
         click("ambition-goal-${legacy.id}")
         compose.awaitOrDump("initial path document not silently adopted", 20_000) { vm.ambitionPage.value?.revision?.stage == AmbitionRevisionStage.NO_HELD_PATH }
+        compose.openAmbitionProgramDetails()
         click("ambition-detail-review-path", "ambition-detail")
         awaitComparison(vm, legacy.id)
         prepare(vm)

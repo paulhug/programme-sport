@@ -96,6 +96,15 @@ class PreviewPipelineTests(unittest.TestCase):
         self.reject("'--continue'", "'--fail-fast'")
         self.reject("'tools/ci_gradle_watch.py', '--mode', 'samsung-delta'", "'unbounded-command'")
 
+    def test_changed_v11_regressions_are_required_after_sdk_without_replacing_its_evidence(self):
+        for proof in ('python3 tools/ci_v11_regressions.py',
+                      '--base 3ed8b75733221fbdbcbf584eb6e6795042c47602',
+                      '--output build/reports/ci/v11-targeted',
+                      '--sdk-xml app-ui/build/test-results/testDebugUnitTest',
+                      '--sdk-observation build/reports/ci/samsung-delta/result.json --run'):
+            with self.subTest(proof=proof):
+                self.reject(proof, 'removed-proof')
+
     def test_full_evidence_cannot_be_relabelled_as_current_ci(self):
         self.reject("scope='samsung-delta'", "scope='full'")
         self.reject('tools/preview_test_receipt.py import-d56', 'tools/preview_test_receipt.py import')

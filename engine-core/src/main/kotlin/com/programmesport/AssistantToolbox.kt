@@ -28,7 +28,7 @@ class AssistantToolbox(
     private val context: CapabilityContext,
     private val external: List<ExternalTool> = emptyList(),
 ) {
-    private val world get() = context.world
+    private val world by lazy {AssistantModelPrivacy.modelWorld(context.world)}
     private val collectedActions = mutableListOf<AssistantAction>()
     private val transcript = mutableListOf<String>()
     var navigation: AssistantNavigation? = null
@@ -69,10 +69,10 @@ class AssistantToolbox(
     private suspend fun run(name: String, a: JsonObject): ToolOutput {
         if (!world.settings.assistantHealthAccess && external.firstOrNull { it.spec.name == name }?.requiresHealthAccess(a) == true)
             return ToolOutput("L'accès Santé du modèle est désactivé. Ce calcul privé reste disponible dans l'application.")
-        if (!AssistantModelPrivacy.toolAllowed(name, world))
+        if (!AssistantModelPrivacy.toolAllowed(name, context.world))
             return ToolOutput("Cette préparation utilise des contraintes de santé privées. Demande-la dans l'application : le calcul local les respecte sans les transmettre au modèle.")
         fun capability(request: CapabilityRequest): ToolOutput {
-            val r = CapabilityCatalog.execute(request, context)
+            val r = CapabilityCatalog.execute(request, context.copy(world=world))
             val body = if (r.succeeded) r.message + (r.provenance?.let { "\n(Source : ${it.engine})" } ?: "") else "Refusé : ${r.message}"
             return ToolOutput(body, r.actions, (r.value as? CapabilityValue.Destination)?.navigation)
         }

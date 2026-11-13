@@ -78,7 +78,7 @@ internal fun AmbitionAtelier2027(
     onConfigurationChange: ((AmbitionProtocolChoice) -> Unit)? = null,
     onOpenTest: ((String) -> Unit)? = null,
     phraseEditable: Boolean = true,
-    prepareLabelFr: String = "Préparer l'adoption de cette ambition",
+    prepareLabelFr: String = "Vérifier et créer mon programme",
     noticeFr: String? = null,
     closeLabelFr: String = "Garder le brouillon et fermer",
     onInspectSource: ((ProofSource) -> Unit)? = null,
@@ -87,7 +87,35 @@ internal fun AmbitionAtelier2027(
 
     /** V1.1 : lecture du modèle du téléphone pour cette phrase (phrase lue, réponse brute) ; complète la fiche. */
     modelReading: Pair<String, String>? = null,
+    creationBusy: Boolean = false,
+    creationZoneId: String = "UTC",
+    onAsk: (() -> Unit)? = null,
+    creationQuestionIds: List<String>? = null,
+    onCreationQuestionAnswered: ((String) -> Unit)? = null,
+    pendingCreationAnswer: MutableState<String>? = null,
+    pendingCreationQuestionId: MutableState<String?>? = null,
+    onAdvancedExerciseGoal: (() -> Unit)? = null,
+    localReadState: AmbitionLocalReadState = AmbitionLocalReadState.IDLE,
+    onRetryLocalRead: (() -> Unit)? = null,
 ) {
+    var detailedCreation by rememberSaveable { mutableStateOf(compactCreation && scene.currentStep == AtelierStep.KNOWN) }
+    var answeredCreationQuestions by rememberSaveable { mutableStateOf(emptyList<String>()) }
+    LaunchedEffect(compactCreation, phraseEditable, scene.currentStep, scene.understanding.confirmed) {
+        // A new Create opening / explicit return to the phrase cannot be redirected by an older
+        // restored advanced tab. Manually opening advanced conditions keeps its current owner.
+        if (compactCreation && phraseEditable && !scene.understanding.confirmed && scene.currentStep == AtelierStep.UNDERSTOOD)
+            detailedCreation = false
+    }
+    if (compactCreation && phraseEditable && !detailedCreation) {
+        AmbitionCreation2027(scene, onPhrase, onConfirm, onClose, onSession, onPrepareAdoption,
+            action, onConfirmAction, onDismissAction, onUndoAction, modelReading, noticeFr,
+            creationBusy, onAsk, { detailedCreation = true; onStage(AtelierStep.KNOWN) },
+            creationQuestionIds ?: answeredCreationQuestions,
+            { id -> if (onCreationQuestionAnswered != null) onCreationQuestionAnswered(id)
+                else answeredCreationQuestions = answeredCreationQuestions + id }, creationZoneId,
+            pendingCreationAnswer, pendingCreationQuestionId, modifier, localReadState, onRetryLocalRead)
+        return
+    }
     BackHandler(onBack = onClose)
     val scroll = rememberScrollState()
     val scope = rememberCoroutineScope()
@@ -109,7 +137,7 @@ internal fun AmbitionAtelier2027(
         savedConditionKeys.putAll(currentConditionKeys)
     }
     var creationDetails by rememberSaveable(scene.phrase) { mutableStateOf(false) }
-    val showDetails = !compactCreation || creationDetails
+    val showDetails = !compactCreation || detailedCreation || creationDetails
     var editingConfiguration by rememberSaveable(scene.phrase) { mutableStateOf<String?>(null) }
     val editingQuestion = (clarification?.editableQuestions.orEmpty() + clarification?.selections.orEmpty())
         .distinctBy { it.requirementId }.singleOrNull { it.requirementId == editingConfiguration }
@@ -124,13 +152,13 @@ internal fun AmbitionAtelier2027(
                 FilterChip(scene.currentStep == step, {
                     if (compactCreation && step in listOf(AtelierStep.DEMANDS, AtelierStep.KNOWN)) creationDetails = true
                     onStage(step)
-                }, { Text(step.labelFr) },
+                }, { Text(atelierStepLabel(step)) },
                     Modifier.heightIn(min = 48.dp).testTag("ambition-step-${step.name.lowercase()}").semantics {
                         stateDescription = when {
-                            step == scene.currentStep -> "Temps ouvert"
+                            step == scene.currentStep -> "Étape ouverte"
                             scene.understanding.confirmed && step == AtelierStep.UNDERSTOOD -> "Compréhension confirmée"
-                            scene.understanding.confirmed -> "Temps disponible"
-                            else -> "Temps à lire"
+                            scene.understanding.confirmed -> "Étape disponible"
+                            else -> "Étape à lire"
                         }
                     }, enabled = scene.understanding.confirmed || step == AtelierStep.UNDERSTOOD,
                     colors = FilterChipDefaults.filterChipColors(selectedContainerColor = AmbitionGold, selectedLabelColor = AmbitionInstrument))
@@ -139,7 +167,15 @@ internal fun AmbitionAtelier2027(
     }
     Column(modifier.fillMaxSize().verticalScroll(scroll).padding(16.dp).testTag("ambition-atelier"),
         verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        FitText("L'Atelier", MaterialTheme.typography.headlineMedium)
+        FitText("Ton ambition", MaterialTheme.typography.headlineMedium)
+        if (compactCreation && detailedCreation) TextButton({ detailedCreation = false }, Modifier.heightIn(min = 48.dp)) {
+            Text("Retour à mon programme")
+        }
+        if (compactCreation && detailedCreation) onAdvancedExerciseGoal?.let { open ->
+            TextButton(open, Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("ambition-advanced-exercise-goal")) {
+                Text("Définir un objectif précis par exercice")
+            }
+        }
         TextButton(onClose, Modifier.heightIn(min = 48.dp).testTag("ambition-close")) { Text(closeLabelFr) }
         if (phraseEditable) Text("Une phrase pour commencer. Tu peux corriger ce que j'ai compris.", style = MaterialTheme.typography.bodyLarge)
         noticeFr?.let { Text(it, Modifier.testTag("ambition-notice").semantics { liveRegion = LiveRegionMode.Polite }) }
@@ -164,7 +200,7 @@ internal fun AmbitionAtelier2027(
                 AtelierStep.UNDERSTOOD -> scene.understanding.titleFr
                 AtelierStep.DEMANDS -> "Les capacités demandées par cette ambition"
                 AtelierStep.KNOWN -> "Les preuves connues et les inconnues"
-                AtelierStep.PATH -> scene.path.seal?.labelFr ?: "Le chemin reste à composer"
+                AtelierStep.PATH -> scene.path.seal?.labelFr ?: "Le programme reste à composer"
             }
             Column(Modifier.fillMaxWidth().testTag("ambition-section-${step.name.lowercase()}"), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Column(Modifier.fillMaxWidth().heightIn(min = 48.dp)
@@ -172,9 +208,9 @@ internal fun AmbitionAtelier2027(
                     .semantics(mergeDescendants = true) {
                         heading()
                         if (scene.understanding.confirmed || step == AtelierStep.UNDERSTOOD)
-                            customActions = listOf(CustomAccessibilityAction("Rouvrir ce temps : ${step.labelFr}") { onStage(step); true })
+                            customActions = listOf(CustomAccessibilityAction("Ouvrir ${atelierStepLabel(step)}") { onStage(step); true })
                     }.padding(vertical = 8.dp)) {
-                    Text(step.labelFr, style = MaterialTheme.typography.titleLarge)
+                    Text(atelierStepLabel(step), style = MaterialTheme.typography.titleLarge)
                     if (!open) Text(summary, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 if (open) when (step) {
@@ -195,9 +231,9 @@ internal fun AmbitionAtelier2027(
                         }
                         // V1.1 : quelques questions légères pour personnaliser ; chaque réponse complète la phrase, visible et modifiable.
                         val questions = remember(scene.phrase, sheet) { com.programmesport.programme.ProgramReferences.questions(scene.phrase, sheet) }
-                        if (phraseEditable && questions.isNotEmpty()) Column(Modifier.fillMaxWidth().testTag("ambition-questions"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        if (phraseEditable && !compactCreation && questions.isNotEmpty()) Column(Modifier.fillMaxWidth().testTag("ambition-questions"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             Text("Pour personnaliser (facultatif)", style = MaterialTheme.typography.titleSmall)
-                            questions.forEach { q ->
+                            questions.take(3).forEach { q ->
                                 Text(q.textFr, style = MaterialTheme.typography.bodyMedium)
                                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     q.answers.forEach { (label, sentence) ->
@@ -329,7 +365,7 @@ internal fun AmbitionAtelier2027(
                         }
                         scene.state.restrictionsFr.forEach { Text(it, Modifier.testTag("ambition-restriction")) }
                         scene.state.measurementsFr.forEach { Text(it) }
-                        OutlinedButton({ onStage(AtelierStep.PATH) }, Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Lire le chemin proposé") }
+                        OutlinedButton({ onStage(AtelierStep.PATH) }, Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Voir mon programme") }
                         AtelierGuarantee()
                     }
                     AtelierStep.PATH -> {
@@ -355,7 +391,7 @@ internal fun AmbitionAtelier2027(
                             Text(milestone.criterionFr, Modifier.testTag("ambition-milestone-${milestone.id}")); ProofSources(milestone.sources, onInspectSource)
                         }
                         if (scene.path.sessions.isNotEmpty()) {
-                            Text("Les prochaines séances candidates", style = MaterialTheme.typography.titleMedium)
+                            Text("Les premières séances proposées", style = MaterialTheme.typography.titleMedium)
                         }
                         scene.path.sessions.forEach { session ->
                             OutlinedButton({ onSession(session.candidate) }, Modifier.fillMaxWidth().heightIn(min = 48.dp)
@@ -370,7 +406,7 @@ internal fun AmbitionAtelier2027(
                             if (showDetails) ProofSources(session.sources, onInspectSource)
                         }
                         if (onOpenThread != null) TextButton(onOpenThread, Modifier.heightIn(min = 48.dp).testTag("ambition-open-thread")) { Text("Ouvrir le Fil du temps") }
-                        if (scene.path.notPreparedFr.isNotEmpty()) Text("Ce que le chemin ne prépare pas", style = MaterialTheme.typography.titleMedium)
+                        if (scene.path.notPreparedFr.isNotEmpty()) Text("Ce que le programme ne prépare pas", style = MaterialTheme.typography.titleMedium)
                         scene.path.notPreparedFr.forEach { Text(it) }
                         if (showDetails || !scene.path.canRequestAdoption) scene.path.reasonsFr.forEach { Text(it) }
                         if (showDetails && scene.path.unknownsFr.isNotEmpty()) Text("Ce que je ne sais pas", style = MaterialTheme.typography.titleMedium)
@@ -397,6 +433,13 @@ internal fun AmbitionAtelier2027(
         if (compactCreation) { Steps(); sourceManagement?.invoke() }
         Spacer(Modifier.height(16.dp))
     }
+}
+
+private fun atelierStepLabel(step: AtelierStep): String = when (step) {
+    AtelierStep.UNDERSTOOD -> "Ton ambition"
+    AtelierStep.DEMANDS -> "Ce que tu prépares"
+    AtelierStep.KNOWN -> "Tes repères"
+    AtelierStep.PATH -> "Ton programme"
 }
 
 @Composable
@@ -439,7 +482,7 @@ internal fun NatureMark(nature: CapacityNature) {
 @Composable
 internal fun CoverageSeal2027(seal: CoverageSeal?, explanation: String) {
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(AmbitionInstrument).padding(18.dp)
-        .semantics(mergeDescendants = true) { contentDescription = "${seal?.labelFr ?: "Chemin à préciser"}. $explanation" }
+        .semantics(mergeDescendants = true) { contentDescription = "${seal?.labelFr ?: "Programme à préciser"}. $explanation" }
         .testTag("ambition-coverage-seal"), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Canvas(Modifier.size(56.dp).clearAndSetSemantics { }) {
             val r = size.minDimension / 3
@@ -453,7 +496,7 @@ internal fun CoverageSeal2027(seal: CoverageSeal?, explanation: String) {
                 null -> Unit
             }
         }
-        Text(seal?.labelFr ?: "Chemin à préciser", style = MaterialTheme.typography.titleLarge, color = Color.White)
+        Text(seal?.labelFr ?: "Programme à préciser", style = MaterialTheme.typography.titleLarge, color = Color.White)
         Text(explanation, style = MaterialTheme.typography.bodyLarge, color = Color.White)
     }
 }

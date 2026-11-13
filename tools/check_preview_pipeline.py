@@ -116,6 +116,14 @@ def inspect(text):
         require(proof in delta, 'samsung-delta:' + proof)
     require('tools/health_gate_report.py' not in delta and 'preview_test_receipt.py export' not in delta,
             'delta-cannot-relabel-local-full')
+    for proof in ('python3 tools/ci_v11_regressions.py',
+                  '--base 3ed8b75733221fbdbcbf584eb6e6795042c47602',
+                  '--output build/reports/ci/v11-targeted',
+                  '--sdk-xml app-ui/build/test-results/testDebugUnitTest',
+                  '--sdk-observation build/reports/ci/samsung-delta/result.json --run'):
+        require(proof in delta, 'v11-targeted:' + proof)
+    require(delta.find('PY_DELTA\n') < delta.find('python3 tools/ci_v11_regressions.py'),
+            'v11-targeted-after-sdk-evidence')
     diagnostic = j['diagnostic']
     require("github.event_name == 'workflow_dispatch' && needs.preflight.outputs.diagnostic != 'none' && needs.preflight.outputs.validation_only == 'true' && needs.preflight.outputs.publish_release == 'false'" in diagnostic, 'diagnostic-safe-condition')
     require('tools/preview_test_receipt.py' not in diagnostic and 'tools/health_gate_report.py' not in diagnostic and 'outputs:' not in diagnostic, 'diagnostic-cannot-attest')

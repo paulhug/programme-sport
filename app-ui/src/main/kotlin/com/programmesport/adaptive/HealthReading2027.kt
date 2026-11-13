@@ -106,7 +106,7 @@ internal object HealthReading2027 {
                 values=published.flatMap {it.values}.distinctBy {it.id},
                 descriptors=published.flatMap {it.descriptors}.groupBy {it.key}.map {(_,values)->values.maxBy {it.at}},
                 days=published.flatMap {it.days},
-                events=published.flatMap {it.events}.distinctBy {it.id}.sortedByDescending {it.start},
+                events=HealthEpisodeViews.singleViews(published.flatMap {it.events},{it.id},{it.identity},{it.observations}).values.sortedByDescending {it.start},
                 intervalObservations=published.flatMap {it.intervalObservations}.distinctBy {it.id},
                 exclusions=HealthExclusionCounts(emptyList(),false,HealthObservationScope.SCALAR_HEADERS),
                 exclusionsByDay=published.flatMap {it.exclusionsByDay.entries}.associate {it.key to it.value},
@@ -120,25 +120,27 @@ internal object HealthReading2027 {
         if(known==null || !known.complete && prepareMissing)
             return HealthUniverseRead(from,through,emptyList(),emptyList(),emptyList(),emptyList(),emptyList(),true)
         return withContext(Dispatchers.Default) {
+            val views=HealthEpisodeViews.singleViews(known.events,{it.id},{it.identity},{it.observations})
+            val events=views.values
             val fine=known.descriptors.filter {it.fine}.map {
                 FineMetricInput(SeriesKey(it.metric,it.unit,it.sourceKey),it.label,it.family,it.source,it.at)
             }
-            val nights=known.events.filter {it.kind==HealthEpisodeKind.SLEEP}.map { event ->
+            val nights=events.filter {it.kind==HealthEpisodeKind.SLEEP}.map { event ->
                 SleepNightInput(event.id,event.start,event.end,null,event.providedSleepSeconds,event.providedSourceFr,
                     event.scoreSamsung,event.sourcesFr,event.observations,event.evidenceRevision,
                     phasesKnown=false,summary=event.sleepSummary,identity=event.identity)
             }
-            val activities=known.events.filter {it.kind!=HealthEpisodeKind.SLEEP && it.kind!=HealthEpisodeKind.UNASSIGNED}.map { event ->
+            val activities=events.filter {it.kind!=HealthEpisodeKind.SLEEP && it.kind!=HealthEpisodeKind.UNASSIGNED}.map { event ->
                 ActivityEventInput(event.id,event.title,event.start,event.end,event.declaredSeconds,event.distanceMeters,
                     event.calories,event.sourcesFr,event.observations,event.conflictsFr.map {metricLabel(it).lowercase()},event.personal,event.evidenceRevision,event.identity)
             }
             // These bounds are used only to open the existing bounded detail reader after a
             // Sources/corrections gesture. No raw event or chronology is loaded on entry.
-            val overviews=known.events.map { event ->
+            val overviews=events.map { event ->
                 HealthEpisode(event.id,event.kind,event.title,event.start,event.end,ContextConfidence.UNKNOWN,
                     emptyList(),emptyList(),listOfNotNull(event.evidenceRevision),"")
             }
-            HealthUniverseRead(from,through,known.values.filterNot(HealthConnectDailyPresentation::rawCumulative),overviews,nights,activities,fine,!known.complete,
+            HealthUniverseRead(from,through,known.values.filterNot(HealthConnectDailyPresentation::rawCumulative),overviews,nights,activities,fine,!known.complete || views.ambiguous,
                 known.intervalObservations.filterNot(HealthConnectDailyPresentation::rawCumulative),if(known.complete)HealthMetricRange(from.atStartOfDay(zone).toInstant(),through.plusDays(1).atStartOfDay(zone).toInstant()) else null,known.exclusions)
         }
     }

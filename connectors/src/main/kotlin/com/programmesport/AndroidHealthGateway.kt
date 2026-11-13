@@ -115,45 +115,7 @@ class AndroidHealthGateway(private val context: Context) : HealthGateway {
                 result +=
                     readHealthAggregates(categories, window) { category, start, next ->
                         requirePermissions(setOf(category))
-                        val coverage =
-                            healthPages<Record> { token ->
-                                    requirePermissions(setOf(category))
-                                    val page =
-                                        client.readRecords(
-                                            ReadRecordsRequest(
-                                                recordType = HealthPermissions.record(category),
-                                                timeRangeFilter =
-                                                    // Raw reads filter start times, unlike
-                                                    // aggregates.
-                                                    // Include yesterday's overnight records; the
-                                                    // gap
-                                                    // check below also catches longer/moving
-                                                    // records.
-                                                    TimeRangeFilter.between(
-                                                        start.minusSeconds(86400),
-                                                        next,
-                                                    ),
-                                                dataOriginFilter =
-                                                    setOf(DataOrigin(HealthSourcePriority.SAMSUNG)),
-                                                pageSize = 250,
-                                                pageToken = token,
-                                            )
-                                        )
-                                    page.records to page.pageToken
-                                }
-                                .map { raw ->
-                                    require(
-                                        raw.metadata.dataOrigin.packageName ==
-                                            HealthSourcePriority.SAMSUNG
-                                    )
-                                    when (raw) {
-                                        is StepsRecord -> HealthCoverage(raw.startTime, raw.endTime)
-                                        is SleepSessionRecord ->
-                                            HealthCoverage(raw.startTime, raw.endTime)
-                                        else -> error("Intervalle Health Connect inattendu")
-                                    }
-                                }
-                        preferredHealthAggregate(start, next, coverage) { a, b, samsungOnly ->
+                        preferredWholeDayHealthAggregate { origin ->
                             requirePermissions(setOf(category))
                             // One metric per request keeps its provenance separate from other
                             // categories.
@@ -164,13 +126,11 @@ class AndroidHealthGateway(private val context: Context) : HealthGateway {
                                 client.aggregate(
                                     AggregateRequest(
                                         setOf(metric),
-                                        TimeRangeFilter.between(a, b),
-                                        dataOriginFilter =
-                                            if (samsungOnly)
-                                                setOf(DataOrigin(HealthSourcePriority.SAMSUNG))
-                                            else emptySet(),
+                                        TimeRangeFilter.between(start, next),
+                                        dataOriginFilter = origin?.let { setOf(DataOrigin(it)) } ?: emptySet(),
                                     )
                                 )
+                            requirePermissions(setOf(category))
                             val value =
                                 when (category) {
                                     HealthCategory.STEPS ->

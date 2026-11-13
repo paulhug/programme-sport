@@ -13,6 +13,7 @@ object TrajectoryAdoption {
 
     fun sources(facts: UserTrajectoryFacts, now: Long, horizonDays: Int): List<SourceDependency> {
         val settings = facts.input.settings
+        val planned = facts.plannedActivities.filter { it.state==ActivityState.PLANNED }.distinct()
         return listOf(
             source(FactSource.INSTANT, true, now.toString()),
             source(FactSource.HORIZON, true, horizonDays.toString()),
@@ -34,10 +35,11 @@ object TrajectoryAdoption {
             source(FactSource.ENGAGEMENTS, true, facts.engagements.sortedBy { it.id }.joinToString("\n") { engagement ->
                 "e|${engagement.id}|${engagement.label}|${engagement.sport}|${engagement.recurrence}|${engagement.dayIso}|${engagement.dayAt}|${engagement.startMinute}|${engagement.minutes}|${engagement.zoneId}|${engagement.status}|${engagement.fromAt}|${engagement.untilAt}|${engagement.exceptions.sortedBy { it.id }.joinToString(",") { "${it.id}:${it.kind}:${it.day}:${it.movedDay}:${it.movedStartMinute}" }}"
             }),
-            source(FactSource.ACTIVITIES, true, facts.input.activities.sortedWith(compareBy({ it.id }, { it.at })).joinToString("\n") { activity ->
+            source(FactSource.ACTIVITIES, true, (facts.input.activities.sortedWith(compareBy({ it.id }, { it.at })).map { activity ->
                 "a|${activity.id}|${activity.sport}|${activity.at}|${activity.zone}|${activity.state}|${activity.duration}|${activity.activeDuration}|${activity.distanceM}|${activity.sources.joinToString(",") { "${it.origin}:${it.name}" }}"
-            }),
-            source(FactSource.ACTIVITY_NOTES, false, facts.input.activities.sortedBy { it.id }.joinToString("\n") { "n|${it.id}|${it.notes}" }),
+            } + planned.map { "planned|"+Codec.json.encodeToString(Activity.serializer(),it.copy(notes=null)) }.sorted()).joinToString("\n")),
+            source(FactSource.ACTIVITY_NOTES, false, (facts.input.activities.sortedBy { it.id }.map { "n|${it.id}|${it.notes}" }+
+                planned.map { "planned-note|${it.id}|${it.notes}" }.sorted()).joinToString("\n")),
             source(FactSource.TESTS, true, facts.tests.sortedBy { it.id }.joinToString("\n") { "t|${it.id}|${it.protocol}|${it.at}|${it.value}" }),
             source(FactSource.EQUIPMENT, true, facts.input.equipment.sortedBy { it.id }.joinToString("\n") { "q|${it.id}|${it.confirmed}" }),
             source(FactSource.DECISIONS, true, facts.input.decisions.sortedBy { it.id }.joinToString("\n") { "d|${it.id}|${it.at}|${it.applied}|${it.deferredPlan}" }),

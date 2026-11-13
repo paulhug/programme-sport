@@ -67,9 +67,9 @@ import kotlinx.coroutines.delay
  * − / + au lieu d'un clavier ; l'annulation de la dernière série reste visible pendant le repos.
  */
 sealed interface TrainingCommand {
-    data class Act(val kind: ActionKind, val target: String? = null) : TrainingCommand
-    data class Validate(val result: SetResult) : TrainingCommand
-    data class Correct(val result: SetResult) : TrainingCommand
+    data class Act(val kind: ActionKind, val target: String? = null, val expectedSession: com.programmesport.Session? = null) : TrainingCommand
+    data class Validate(val result: SetResult, val expectedSession: com.programmesport.Session? = null) : TrainingCommand
+    data class Correct(val result: SetResult, val expectedSession: com.programmesport.Session? = null) : TrainingCommand
     data object UndoEdit : TrainingCommand
 }
 
@@ -87,6 +87,10 @@ data class TrainingTools(
     val adaptEdit: ((com.programmesport.PlanEditKind, String?) -> Unit)? = null,
     /** Contrôles propres à l'hôte (par exemple la chronologie avec les mesures de santé de la séance). */
     val more: (@Composable () -> Unit)? = null,
+    /** Proposition moteur, toujours relue puis confirmée avant application. */
+    val liveAdapt: ((com.programmesport.LiveAdaptationSignal) -> Unit)? = null,
+    val ask: (() -> Unit)? = null,
+    val liveBudget: (() -> Unit)? = null,
 )
 
 @Composable
@@ -114,6 +118,9 @@ data class PreviousPerformance(val dateFr: String, val setsDone: Int, val lastSe
 
 /** Fournie par l'hôte : exercice → sa dernière performance enregistrée. Vide par défaut (aperçus, tests isolés). */
 val LocalPreviousPerformance = compositionLocalOf<(String) -> PreviousPerformance?> { { null } }
+
+/** Proposition du moteur issue de la dernière série de cette même étape. */
+val LocalNextSetLoad = compositionLocalOf<(String) -> com.programmesport.NextSetLoadProposal?> { { null } }
 
 /**
  * Mode arène (refonte « Bugatti », 26/10) : la séance se joue toujours sur une scène sombre, quel que soit le thème,
@@ -150,7 +157,7 @@ internal fun TrainingLive2027(
         Surface(Modifier.fillMaxSize(), color = arena.background, contentColor = arena.onSurface) {
             Box(Modifier.fillMaxSize()) {
                 AmbientBackdrop(Universe.TRAINING)
-                TrainingLiveBody(scene, timers, busy, send, openExercise, tools, inventory, elapsedFr, cue, correction, newId, now, minimize)
+                key(scene.sessionId) { TrainingLiveBody(scene, timers, busy, send, openExercise, tools, inventory, elapsedFr, cue, correction, newId, now, minimize) }
             }
         }
     }
@@ -183,6 +190,8 @@ private fun TrainingLiveBody(
     /** Réduire la séance (WC-G46-TRAINING-01) : retour au reste de l'application, séance conservée et reprise par la barre. */
     minimize: (() -> Unit)? = null,
 ) {
+    val renderedSource = LocalTrainingSource.current
+    val scopedSend: (TrainingCommand) -> Unit = { command -> send(scopeTrainingCommand(command, renderedSource)) }
     var selected by rememberSaveable(scene.sessionId) { mutableStateOf<String?>(null) }
     var toolsOpen by rememberSaveable(scene.sessionId) { mutableStateOf(false) }
     var confirmFinish by rememberSaveable(scene.sessionId) { mutableStateOf(false) }
@@ -211,13 +220,21 @@ private fun TrainingLiveBody(
     val work = (focus as? Focus.Work) ?: (focus as? Focus.Paused)?.workBeforePause
     val draftKey = work?.let { "${it.step.id}:${it.ordinal}:${scene.lastSet?.result?.id}" } ?: "none"
     val seed = work?.draft?.resolveEquipment(inventory)
-    var draft by rememberSaveable(draftKey, saver = draftSaver(seed)) { mutableStateOf(seed) }
+    val draftOwner = "${scene.sessionId}:$draftKey"
+    var draft by rememberSaveable(draftOwner, saver = draftSaver(seed, draftOwner)) { mutableStateOf(seed) }
+    // Ces deux saisies restent ici, hors du contenu animé : mettre en pause ne doit pas les effacer.
+    val quickEntry = rememberSaveable(draftOwner, saver = ownedSetInputSaver(draftOwner, false)) { mutableStateOf(false) }
+    val phraseEntry = rememberSaveable(draftOwner, saver = ownedSetInputSaver(draftOwner, "")) { mutableStateOf("") }
+    val initialLoadText = seed?.load?.kg?.let(::number).orEmpty()
+    val loadEntry = rememberSaveable(draftOwner, saver = ownedSetInputSaver(draftOwner, initialLoadText)) { mutableStateOf(initialLoadText) }
+    val initialRepsText = seed?.reps?.toString().orEmpty()
+    val repsEntry = rememberSaveable(draftOwner, saver = ownedSetInputSaver(draftOwner, initialRepsText)) { mutableStateOf(initialRepsText) }
 
     // Texte agrandi : l'en-tête et le rail défilent avec la séance ; seule l'action principale reste fixe
     // (sinon, à 200 % sur 360 dp, ils occupaient tout l'écran et la série n'avait plus de place).
     val large = largeText()
     val top: @Composable () -> Unit = {
-        TrainingHeader(scene, elapsedFr?.let(SessionClockWording::humanize), busy, send, minimize) { toolsOpen = true }
+        TrainingHeader(scene, elapsedFr?.let(SessionClockWording::humanize), busy, scopedSend, minimize) { toolsOpen = true }
         TrainingRail(scene, selected) { id -> selected = if (selected == id) null else id }
     }
     Column(Modifier.fillMaxSize().testTag("training-live")) {
@@ -233,29 +250,54 @@ private fun TrainingLiveBody(
                     else Box(Modifier.size(1.dp).semantics { liveRegion = LiveRegionMode.Polite; contentDescription = it }.testTag("training-status"))
                 }
                 selected?.let { id -> scene.rail.firstOrNull { it.id == id } }?.let { step ->
-                    StepDetail(step, scene, busy, openExercise, send, correction, inventory, tools.adaptEdit) { selected = null }
+                    StepDetail(step, scene, busy, openExercise, scopedSend, correction, inventory, tools.adaptEdit) { selected = null }
                 }
                 AnimatedContent(focus, label = "training-focus", contentKey = { focusKey(it) },
                     transitionSpec = { if (motion) fadeIn(tween(220)) togetherWith fadeOut(tween(120)) else EnterTransition.None togetherWith ExitTransition.None }) { f ->
                     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                        val currentPanel = focusKey(f) == focusKey(scene.focus)
+                        val panelBusy = busy || !currentPanel
+                        val panelSend: (TrainingCommand) -> Unit = { command -> if (currentPanel) scopedSend(command) }
                         when (f) {
-                            is Focus.Work -> WorkFocus(f, draft ?: f.draft, { draft = it }, scene, timers, busy, send, openExercise, inventory, now)
-                            is Focus.Rest -> RestFocus(f, scene, timers, busy, send, openExercise, now)
-                            is Focus.Transition -> TransitionFocus(f, scene, busy, send, openExercise)
-                            is Focus.Paused -> PausedFocus(f, elapsedFr)
-                            is Focus.AllDone -> AllDoneFocus(f, scene, busy, send)
+                            is Focus.Work -> WorkFocus(f, draft ?: f.draft, { draft = it }, scene, timers, panelBusy, panelSend, openExercise, inventory, now, quickEntry, phraseEntry, loadEntry, repsEntry)
+                            is Focus.Rest -> RestFocus(f, scene, timers, panelBusy, panelSend, openExercise, now)
+                            is Focus.Transition -> TransitionFocus(f, scene, panelBusy, panelSend, openExercise)
+                            is Focus.Paused -> {
+                                PausedFocus(f, elapsedFr)
+                                f.workBeforePause?.let { LiveStepGuidance2027(it.step.id, LiveGuidancePhase.PAUSED, busy, openExercise) }
+                            }
+                            is Focus.AllDone -> AllDoneFocus(f, scene, panelBusy, panelSend) { selected = it }
                             is Focus.Closed -> Text(if (f.complete) "Séance terminée." else "Séance arrêtée : seul le réalisé est compté.",
                                 style = MaterialTheme.typography.titleLarge)
                         }
                     }
                 }
-                StepEscapes(scene, busy, send)
+                StepEscapes(scene, busy, scopedSend)
+                if (scene.focus is Focus.Work || scene.focus is Focus.Rest || scene.focus is Focus.Transition) {
+                    tools.liveAdapt?.let { adapt ->
+                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text("Ajuster les prochains efforts", style = SportType.overline, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                OutlinedButton({ adapt(com.programmesport.LiveAdaptationSignal.TOO_HARD) }, enabled = !busy,
+                                    modifier = Modifier.testTag("training-too-hard")) { Text("Trop dur") }
+                                OutlinedButton({ adapt(com.programmesport.LiveAdaptationSignal.FATIGUE) }, enabled = !busy,
+                                    modifier = Modifier.testTag("training-fatigue")) { Text("Je suis fatigué") }
+                            }
+                        }
+                    }
+                }
+                tools.ask?.let { ask -> TextButton(ask, modifier = Modifier.testTag("training-ask")) { Text("Demander à l’IA") } }
+                if (scene.focus !is Focus.Closed) tools.liveBudget?.let { shorten ->
+                    OutlinedButton(shorten, enabled = !busy, modifier = Modifier.fillMaxWidth().testTag("training-budget-open")) {
+                        Text("Raccourcir avec un budget de temps")
+                    }
+                }
                 SessionToolsEntry(scene, busy, { toolsOpen = true }) { confirmFinish = true }
                 Spacer(Modifier.height(8.dp))
             }
             }
         }
-        BottomAction(scene, draft, confirmFinish, busy, { confirmFinish = it }, send, newId, now)
+        BottomAction(scene, draft, confirmFinish, busy, { confirmFinish = it }, scopedSend, newId, now)
     }
     if (burst.value < 1f) {
         val hero = universe(Universe.TRAINING).hero
@@ -271,7 +313,7 @@ private fun TrainingLiveBody(
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = Spacing.pageMargin).padding(bottom = 28.dp)
             .testTag("training-tools-sheet"), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            SessionTools(scene, tools, busy, { c -> toolsOpen = false; send(c) }, close = { toolsOpen = false }) { toolsOpen = false; confirmFinish = true }
+            SessionTools(scene, tools, busy, { c -> toolsOpen = false; scopedSend(c) }, close = { toolsOpen = false }) { toolsOpen = false; confirmFinish = true }
         }
     }
 }
@@ -285,21 +327,28 @@ private fun focusKey(f: Focus): String = when (f) {
     is Focus.Closed -> "closed"
 }
 
-/** Sauvegarde des seuls réglages (valeurs primitives) ; la série elle-même vient de la scène. */
-private fun draftSaver(seed: SetDraft?) = listSaver<MutableState<SetDraft?>, Any?>(
-    save = { s -> s.value?.let { d -> listOf(d.reps, d.seconds, d.distanceM, d.load.kg, d.rir, d.rpe, d.technique, d.context, d.realRest) } ?: emptyList() },
-    restore = { v ->
-        val d = seed?.takeIf { v.size == 9 }?.let { s ->
-            var x = s
-            (v[0] as Int?)?.let { x = x.withReps(it) }
-            (v[1] as Int?)?.let { x = x.withSeconds(it) }
-            // A blank optional swim distance is 0.0 until entered or removed. Restore it
-            // exactly: withDistance would turn this invalid draft into a fabricated metre.
-            x = x.copy(distanceM = v[2] as Double?)
-            x = x.copy(load = x.load.copy(kg = v[3] as Double?))
-            x.copy(rir = v[4] as Int?, rpe = v[5] as Double?, technique = v[6] as Boolean?, context = v[7] as String, realRest = v[8] as Int?)
-        } ?: seed
-        mutableStateOf(d)
+/** rememberSaveable ne compare pas ses inputs lors d'une restauration : la valeur porte donc son propriétaire. */
+internal inline fun <reified T : Any> ownedSetInputSaver(owner: String, initial: T) = listSaver<MutableState<T>, Any>(
+    save = { listOf(owner, it.value) },
+    restore = { values -> mutableStateOf(if (values.size == 2 && values[0] == owner) values[1] as? T ?: initial else initial) },
+)
+
+/** Brouillon d'écran seulement : identité, convention et valeurs exactes, y compris une saisie incomplète. */
+internal fun draftSaver(seed: SetDraft?, owner: String, sourceKey: String? = null) = listSaver<MutableState<SetDraft?>, Any?>(
+    save = { state -> state.value?.let { d -> listOf(owner, sourceKey,
+        d.reps, d.seconds, d.distanceM, d.load.kg, d.load.kind.name, d.load.equipment, d.load.tare, d.load.band,
+        d.loadFromPrevious, d.rir, d.rpe, d.technique, d.context, d.realRest) } ?: emptyList() },
+    restore = { values ->
+        val restored = if (seed != null && values.size == 16 && values[0] == owner && values[1] == sourceKey) {
+            runCatching {
+                seed.copy(reps = values[2] as Int?, seconds = values[3] as Int?, distanceM = values[4] as Double?,
+                    load = com.programmesport.Load(com.programmesport.LoadKind.valueOf(values[6] as String),
+                        values[5] as Double?, values[7] as String?, values[8] as Double?, values[9] as String?),
+                    loadFromPrevious = values[10] as Boolean, rir = values[11] as Int?, rpe = values[12] as Double?,
+                    technique = values[13] as Boolean?, context = values[14] as String, realRest = values[15] as Int?)
+            }.getOrDefault(seed)
+        } else seed
+        mutableStateOf(restored)
     },
 )
 
@@ -333,7 +382,7 @@ private fun TrainingHeader(scene: LiveScene, elapsedFr: String?, busy: Boolean, 
                 ProgressLine(scene)
                 if (scene.actions.pause) Surface(onClick = { if (!busy) send(TrainingCommand.Act(ActionKind.PAUSE)) },
                     shape = RoundedCornerShape(50), color = u.onHero.copy(alpha = .18f), contentColor = u.onHero,
-                    modifier = Modifier.heightIn(min = 40.dp).semantics { role = Role.Button }.testTag("training-pause")) {
+                    modifier = Modifier.heightIn(min = 48.dp).semantics { role = Role.Button }.testTag("training-pause")) {
                     Row(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Canvas(Modifier.size(12.dp)) {
@@ -433,6 +482,8 @@ private fun StepDetail(step: RailStep, scene: LiveScene, busy: Boolean, openExer
     correction: ((String) -> SetDraft?)?, inventory: List<Equipment>, adaptEdit: ((com.programmesport.PlanEditKind, String?) -> Unit)?, close: () -> Unit) {
     var editing by rememberSaveable(step.id) { mutableStateOf<String?>(null) }
     var confirmReset by rememberSaveable(step.id) { mutableStateOf(false) }
+    val guide = LocalLiveStepGuidance.current(step.id)
+    val explanation = LocalTrainingExplanation.current
     Surface(shape = RoundedCornerShape(Spacing.panelCorner), color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = .6f),
         modifier = Modifier.fillMaxWidth().testTag("training-step-detail")) {
         Column(Modifier.padding(Spacing.panelPadding), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -440,19 +491,28 @@ private fun StepDetail(step: RailStep, scene: LiveScene, busy: Boolean, openExer
             Text(step.nameFr, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
             PrescriptionLines(step.prescription)
             if (step.instructionFr.isNotBlank()) Text(step.instructionFr, style = MaterialTheme.typography.bodyMedium)
+            guide?.prerequisitesFr?.forEach { Text(it, style = MaterialTheme.typography.bodySmall) }
             step.results.forEach { line ->
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("Série ${line.ordinal} : ${line.textFr}${if (line.corrected) " · corrigée" else ""}", Modifier.weight(1f),
                         style = MaterialTheme.typography.bodySmall)
                     if (correction != null && editing != line.resultId && correction(line.resultId) != null)
-                        TextButton({ editing = line.resultId }, Modifier.testTag("training-live-correct-${line.resultId}")) { Text("Corriger") }
+                        TextButton({ editing = line.resultId },
+                            Modifier.testTag("training-live-correct-${line.resultId}")) { Text("Corriger") }
                 }
-                if (editing == line.resultId) CorrectionEditor(correction?.invoke(line.resultId), busy, inventory, { editing = null }) {
-                    send(TrainingCommand.Correct(it)); editing = null
+                if (editing == line.resultId) CorrectionEditor(correction?.invoke(line.resultId), busy, inventory,
+                    { editing = null }, committed = { editing = null }) {
+                    send(TrainingCommand.Correct(it))
                 }
             }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 TextButton({ openExercise(step.exerciseId) }) { Text("Voir la fiche") }
+                if (guide != null && explanation != null) {
+                    TextButton({ explanation(guide.question(TrainingExplanationTopic.MOVEMENT)) }, enabled = !busy,
+                        modifier = Modifier.testTag("training-detail-explain-movement-${step.id}")) { Text("Expliquer ce mouvement") }
+                    TextButton({ explanation(guide.question(TrainingExplanationTopic.PLANNED_LOAD)) }, enabled = !busy,
+                        modifier = Modifier.testTag("training-detail-explain-load-${step.id}")) { Text("Expliquer le prévu de cette étape") }
+                }
                 if (step.id in scene.actions.returnTo) TextButton({ send(TrainingCommand.Act(ActionKind.RETURN, step.id)); close() }, enabled = !busy,
                     modifier = Modifier.testTag("training-detail-return-${step.id}")) { Text("Reprendre maintenant") }
                 if (adaptEdit != null && step.id in scene.actions.replaceable) TextButton({ adaptEdit(com.programmesport.PlanEditKind.REPLACE, step.id); close() },
@@ -590,7 +650,8 @@ private fun PerformanceStage(f: Focus.Work, openExercise: (String) -> Unit) {
 
 @Composable
 private fun WorkFocus(f: Focus.Work, draft: SetDraft, change: (SetDraft) -> Unit, scene: LiveScene, timers: TimerReader, busy: Boolean,
-    send: (TrainingCommand) -> Unit, openExercise: (String) -> Unit, inventory: List<Equipment>, now: () -> Long) {
+    send: (TrainingCommand) -> Unit, openExercise: (String) -> Unit, inventory: List<Equipment>, now: () -> Long,
+    quickEntry: MutableState<Boolean>, phraseEntry: MutableState<String>, loadEntry: MutableState<String>, repsEntry: MutableState<String>) {
     val step = f.step
     val color = blockColor(step.block)
     Column(Modifier.testTag("training-work"), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -603,12 +664,14 @@ private fun WorkFocus(f: Focus.Work, draft: SetDraft, change: (SetDraft) -> Unit
             }
         }
         if (step.instructionFr.isNotBlank()) Instruction(step.instructionFr)
+        LiveStepGuidance2027(step.id, LiveGuidancePhase.WORK, busy, openExercise,
+            scene.lastSet?.result?.takeIf { it.step == step.id }?.id)
         step.results.forEach {
             Text("Série ${it.ordinal} : ${it.textFr}${if (it.corrected) " · corrigée" else ""}", style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         if (step.timed) WorkTimer(scene, f, timers, busy, send, now)
-        SetCard(draft, change, inventory)
+        SetCard(draft, change, inventory, quickEntry, phraseEntry, loadEntry, repsEntry, busy)
     }
 }
 
@@ -624,36 +687,56 @@ private fun Instruction(text: String) {
 
 /** Le réglage de la série : − / + au pouce, rien n'est écrit avant « Valider ». */
 @Composable
-private fun SetCard(d: SetDraft, change: (SetDraft) -> Unit, inventory: List<Equipment>) {
+private fun SetCard(d: SetDraft, change: (SetDraft) -> Unit, inventory: List<Equipment>, quickEntry: MutableState<Boolean>, phraseEntry: MutableState<String>, loadEntry: MutableState<String>, repsEntry: MutableState<String>, busy: Boolean) {
+    val update: (SetDraft) -> Unit = { next ->
+        if (!busy) {
+            if (next.load != d.load) loadEntry.value = next.load.kg?.let(::number).orEmpty()
+            if (next.reps != d.reps) repsEntry.value = next.reps?.toString().orEmpty()
+            change(next)
+        }
+    }
     Surface(shape = RoundedCornerShape(Spacing.panelCorner), color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = .55f),
         modifier = Modifier.fillMaxWidth().testTag("training-set-card")) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Overline("Réalisé · série ${d.ordinal}")
-            d.reps?.let { reps ->
+            val countableTimed = d.targetReps == null && d.targetSeconds != null &&
+                LocalLiveStepGuidance.current(d.stepId)?.exerciseType in setOf("strength", "core", "cardio")
+            if (countableTimed) {
+                var enteredReps by repsEntry
+                OutlinedTextField(enteredReps, { raw ->
+                    val reps = if (raw.isBlank()) null else raw.trim().toIntOrNull()?.takeIf { it > 0 } ?: 0
+                    update(d.copy(reps = reps))
+                    enteredReps = raw
+                }, enabled = !busy,
+                    label = { Text("Répétitions réellement réalisées · facultatif") },
+                    supportingText = { Text("Le chronomètre ne les compte pas. Laisse vide si tu ne les as pas comptées.") },
+                    keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = KeyboardType.Number),
+                    singleLine = true, modifier = Modifier.fillMaxWidth().testTag("training-optional-reps"))
+            }
+            d.reps?.takeIf { !countableTimed }?.let { reps ->
                 Stepper("Répétitions${if (d.perSide) " par côté" else ""}", "$reps", "training-reps",
-                    minus = if (reps > 1) ({ change(d.stepReps(-1)) }) else null, plus = { change(d.stepReps(1)) },
+                    enabled = !busy, minus = if (reps > 1) ({ update(d.stepReps(-1)) }) else null, plus = { update(d.stepReps(1)) },
                     hint = d.targetReps?.takeIf { it != reps }?.let { "cible $it" })
             }
             d.seconds?.let { s ->
                 Stepper("Durée${if (d.perSide) " par côté" else ""}", com.programmesport.HumanDuration.seconds(s.toLong(), com.programmesport.HumanDuration.Precision.SECONDS),
-                    "training-seconds", minus = if (s > 5) ({ change(d.stepSeconds(-5)) }) else null, plus = { change(d.stepSeconds(5)) },
+                    "training-seconds", enabled = !busy, minus = if (s > 5) ({ update(d.stepSeconds(-5)) }) else null, plus = { update(d.stepSeconds(5)) },
                     hint = d.targetSeconds?.takeIf { it != s }?.let { "cible ${com.programmesport.HumanDuration.seconds(it.toLong(), com.programmesport.HumanDuration.Precision.SECONDS)}" })
             }
             d.distanceM?.let { m ->
                 Stepper("Distance", Prescriptions.distanceFr(m), "training-distance",
-                    minus = if (m > 50) ({ change(d.withDistance(m - 50)) }) else null, plus = { change(d.withDistance(m + 50)) },
+                    enabled = !busy, minus = if (m > 50) ({ update(d.withDistance(m - 50)) }) else null, plus = { update(d.withDistance(m + 50)) },
                     hint = d.targetDistanceM?.takeIf { it != m }?.let { "cible ${Prescriptions.distanceFr(it)}" })
             }
             if (d.loadAdjustable) {
-                var enteredKg by remember(d.stepId, d.ordinal, d.load.kg) {
-                    mutableStateOf(d.load.kg?.let { com.programmesport.number(it) } ?: "")
-                }
+                var enteredKg by loadEntry
                 androidx.compose.material3.OutlinedTextField(
                     value = enteredKg,
+                    enabled = !busy,
                     onValueChange = { raw ->
-                        enteredKg = raw
                         val kg = raw.trim().replace(',', '.').toDoubleOrNull()
-                        change(d.copy(load = d.load.copy(kg = kg), loadFromPrevious = false))
+                        update(d.copy(load = d.load.copy(kg = kg), loadFromPrevious = false))
+                        enteredKg = raw
                     },
                     label = { Text("Charge réellement utilisée (kg)") },
                     supportingText = { Text(Prescriptions.loadParts(d.load).second ?: "Poids de l’objet utilisé") },
@@ -665,7 +748,7 @@ private fun SetCard(d: SetDraft, change: (SetDraft) -> Unit, inventory: List<Equ
                 val up = LoadSteps.next(d.load, inventory, up = true)
                 val (amount, convention) = Prescriptions.loadParts(d.load)
                 Stepper("Charge${convention?.let { " · $it" } ?: ""}", amount, "training-load",
-                    minus = down?.let { { change(d.withLoad(it)) } }, plus = up?.let { { change(d.withLoad(it)) } },
+                    enabled = !busy, minus = down?.let { { update(d.withLoad(it)) } }, plus = up?.let { { update(d.withLoad(it)) } },
                     hint = when {
                         d.load.kg == null -> "inconnue : indique la charge utilisée, jamais 0 kg à la place"
                         d.loadFromPrevious -> "charge de la série précédente"
@@ -673,18 +756,30 @@ private fun SetCard(d: SetDraft, change: (SetDraft) -> Unit, inventory: List<Equ
                         else -> null
                     })
             } else Text(Prescriptions.loadFr(d.load), style = MaterialTheme.typography.bodyMedium)
-            if (d.rirApplies) EffortChips("Répétitions en réserve · facultatif", listOf(0, 1, 2, 3, 4, 5), d.rir, { if (it == 5) "5+" else "$it" }, "training-rir") {
-                change(d.withRir(if (d.rir == it) null else it))
-            } else if (d.effortApplies) EffortChips("Effort ressenti sur 10 · facultatif", listOf(5, 6, 7, 8, 9, 10), d.rpe?.toInt(), { "$it" }, "training-rpe") {
-                change(d.withRpe(if (d.rpe?.toInt() == it) null else it.toDouble()))
+            LocalNextSetLoad.current(d.stepId)?.let { proposal ->
+                proposal.load?.let { load ->
+                    Surface(shape = RoundedCornerShape(22.dp), color = MaterialTheme.colorScheme.primaryContainer,
+                        modifier = Modifier.fillMaxWidth().testTag("training-next-load")) {
+                        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Text("Pour cette série", style = MaterialTheme.typography.titleMedium)
+                            proposal.factsFr.forEach { Text(it, style = MaterialTheme.typography.bodyMedium) }
+                            if (load != d.load) OutlinedButton({ update(d.copy(load = load, loadFromPrevious = false)) },
+                                modifier = Modifier.fillMaxWidth().testTag("training-next-load-prepare"), enabled = !busy) {
+                                Text("Préparer ${Prescriptions.loadFr(load).replaceFirstChar { it.lowercase() }}")
+                            }
+                            Text("Indique ensuite ce que tu as réellement fait, puis valide la série.", style = MaterialTheme.typography.bodySmall)
+                        }
+                    }
+                }
             }
+            SetEffortInput(d, update, enabled = !busy)
             if (d.reps != null && d.loadAdjustable && d.load.kind != com.programmesport.LoadKind.EQUIPMENT_UNKNOWN) {
-                var quick by remember(d.stepId, d.ordinal) { mutableStateOf(false) }
-                var phrase by remember(d.stepId, d.ordinal) { mutableStateOf("") }
-                TextButton({ quick = !quick }, Modifier.testTag("training-phrase-open")) { Text("Saisie rapide") }
+                var quick by quickEntry
+                var phrase by phraseEntry
+                TextButton({ quick = !quick }, Modifier.testTag("training-phrase-open"), enabled = !busy) { Text("Saisie rapide") }
                 if (quick) {
                     val preview = remember(d, phrase) { SetResultPhrase.preview(d, phrase) }
-                    androidx.compose.material3.OutlinedTextField(phrase, { phrase = it },
+                    androidx.compose.material3.OutlinedTextField(phrase, { phrase = it }, enabled = !busy,
                         label = { Text("Répétitions et charge") }, placeholder = { Text("8 à 60") },
                         singleLine = true, modifier = Modifier.fillMaxWidth().testTag("training-phrase-input"))
                     preview?.let { next ->
@@ -692,27 +787,53 @@ private fun SetCard(d: SetDraft, change: (SetDraft) -> Unit, inventory: List<Equ
                         Text("${next.reps} répétitions${if (next.perSide) " par côté" else ""} · ${dose.first} ${dose.second.orEmpty()}",
                             modifier = Modifier.testTag("training-phrase-preview"), style = MaterialTheme.typography.bodyMedium)
                     }
-                    OutlinedButton({ preview?.let(change); phrase = ""; quick = false }, enabled = preview != null,
+                    OutlinedButton({ preview?.let(update); phrase = ""; quick = false }, enabled = preview != null && !busy,
                         modifier = Modifier.testTag("training-phrase-apply")) { Text("Reporter dans la série") }
                     Text("Vérifie les valeurs, puis valide la série réalisée.", style = MaterialTheme.typography.bodySmall)
                 }
             }
-            MoreDetails(d, change)
+            MoreDetails(d, update)
             d.blockerFr?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
         }
     }
 }
 
+/** Une seule saisie du ressenti pour la série en cours et sa correction ; aucune conversion entre échelles. */
 @Composable
-private fun Stepper(label: String, value: String, tag: String, minus: (() -> Unit)?, plus: (() -> Unit)?, hint: String?) {
-    Row(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {
+internal fun SetEffortInput(d: SetDraft, change: (SetDraft) -> Unit, prefix: String = "training", enabled: Boolean = true) {
+    if (d.effortApplies) {
+        val canUseRir = d.rirApplies || d.rir != null
+        var useRpe by rememberSaveable(d.stepId, d.ordinal) { mutableStateOf(d.rpe != null || !canUseRir) }
+        if (canUseRir) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FilterChip(!useRpe, { if (useRpe) { useRpe = false; change(d.copy(rir = null, rpe = null)) } },
+                    label = { Text("Répétitions en réserve") }, modifier = Modifier.testTag("$prefix-effort-mode-rir"), enabled = enabled)
+                FilterChip(useRpe, { if (!useRpe) { useRpe = true; change(d.copy(rir = null, rpe = null)) } },
+                    label = { Text("Effort sur 10") }, modifier = Modifier.testTag("$prefix-effort-mode-rpe"), enabled = enabled)
+            }
+        }
+        if (canUseRir && !useRpe) EffortChips("Répétitions encore possibles · facultatif", listOf(0, 1, 2, 3, 4, 5), d.rir,
+            { if (it == 5) "5+" else "$it" }, "$prefix-rir", enabled = enabled) {
+            change(d.withRir(if (d.rir == it) null else it))
+        } else EffortChips("Effort ressenti sur 10 · facultatif", listOf(5, 6, 7, 8, 9, 10), d.rpe?.toInt(), { "$it" }, "$prefix-rpe", enabled = enabled) {
+            change(d.withRpe(if (d.rpe?.toInt() == it) null else it.toDouble()))
+        }
+        Text(if (canUseRir && !useRpe) "Laisse vide si tu ne sais pas. 0 signifie aucune répétition de plus possible." else "Laisse vide si tu ne sais pas. 10 correspond à un effort maximal.", style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+@Composable
+private fun Stepper(label: String, value: String, tag: String, minus: (() -> Unit)?, plus: (() -> Unit)?, hint: String?, enabled: Boolean = true) {
+    val frame = Modifier.fillMaxWidth().semantics(mergeDescendants = true) {
         contentDescription = "$label : $value${hint?.let { ", $it" } ?: ""}"
-        customActions = listOfNotNull(
+        customActions = if (!enabled) emptyList() else listOfNotNull(
             minus?.let { CustomAccessibilityAction("Diminuer") { it(); true } },
             plus?.let { CustomAccessibilityAction("Augmenter") { it(); true } },
         )
-    }.testTag(tag), verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f)) {
+    }.testTag(tag)
+    val reading: @Composable (Modifier) -> Unit = { modifier ->
+        Column(modifier) {
             Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             // Compteur : la valeur roule vers le haut quand elle augmente, vers le bas quand elle diminue.
             val motion = rememberForegroundMotion()
@@ -726,9 +847,19 @@ private fun Stepper(label: String, value: String, tag: String, minus: (() -> Uni
             }
             hint?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
         }
-        RoundButton("−", "Diminuer : ${label.lowercase()}", minus != null, "$tag-minus") { minus?.invoke() }
-        Spacer(Modifier.width(10.dp))
-        RoundButton("+", "Augmenter : ${label.lowercase()}", plus != null, "$tag-plus") { plus?.invoke() }
+    }
+    val controls: @Composable () -> Unit = {
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            RoundButton("−", "Diminuer : ${label.lowercase()}", enabled && minus != null, "$tag-minus") { minus?.invoke() }
+            RoundButton("+", "Augmenter : ${label.lowercase()}", enabled && plus != null, "$tag-plus") { plus?.invoke() }
+        }
+    }
+    if (largeText()) Column(frame, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        reading(Modifier.fillMaxWidth())
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) { controls() }
+    } else Row(frame, verticalAlignment = Alignment.CenterVertically) {
+        reading(Modifier.weight(1f))
+        controls()
     }
 }
 
@@ -743,12 +874,12 @@ private fun RoundButton(text: String, description: String, enabled: Boolean, tag
 }
 
 @Composable
-private fun EffortChips(title: String, values: List<Int>, selected: Int?, label: (Int) -> String, tag: String, pick: (Int) -> Unit) {
+private fun EffortChips(title: String, values: List<Int>, selected: Int?, label: (Int) -> String, tag: String, enabled: Boolean = true, pick: (Int) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(title, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.testTag(tag)) {
             values.forEach { v ->
-                FilterChip(selected = selected == v, onClick = { pick(v) }, label = { Text(label(v)) }, modifier = Modifier.testTag("$tag-$v"))
+                FilterChip(selected = selected == v, onClick = { pick(v) }, label = { Text(label(v)) }, modifier = Modifier.testTag("$tag-$v"), enabled = enabled)
             }
         }
     }
@@ -848,35 +979,50 @@ private fun TimeRing(remainingMs: Long?, totalSeconds: Int, label: String, tag: 
     }
 }
 
-/** Signal de fin de minuteur : une seule fois, seulement si l'écran était visible avant l'échéance. */
+/** Échéance observée au premier plan seulement ; aucun signal d'un ancien panneau ou après verrouillage. */
 @Composable
-private fun TimerEndCue(timer: Timer?, remainingMs: Long?, rest: Boolean) {
+private fun TimerEndCue(timer: Timer?, remainingMs: Long?, rest: Boolean, owner: String, active: Boolean, timers: TimerReader) {
     val haptics = LocalHapticFeedback.current
     val hapticsOn = LocalSportHaptics.current
-    val key = timer?.let { TrainingCues.timerKey(it) }
-    // « Vu en cours » n'a rien à redessiner : un simple drapeau mémorisé, mis à jour après la composition.
+    val source = LocalTrainingSource.current
+    val sourceCurrent = LocalTrainingSourceCurrent.current
+    val timerIdentity = timer?.let { "${TrainingCues.timerKey(it)}:${it.durationMillis}:${it.frozen}:${it.frozenMillis}:${it.clockIssue}" }
+    val key = "$owner:$timerIdentity"
     val seenRunning = remember(key) { booleanArrayOf(false) }
-    var signalled by rememberSaveable(key) { mutableStateOf(false) }
+    var signalled by rememberSaveable(key, saver = ownedSetInputSaver(key, false)) { mutableStateOf(false) }
     val lifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
+    val lifecycleState by lifecycle.currentStateFlow.collectAsState()
     var announcement by remember(key) { mutableStateOf<String?>(null) }
+    fun foreground() = active && lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) &&
+        (source == null || sourceCurrent(source))
     DisposableEffect(lifecycle, key) {
         val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_STOP || event == Lifecycle.Event.ON_PAUSE) seenRunning[0] = false
+            if (event == Lifecycle.Event.ON_STOP || event == Lifecycle.Event.ON_PAUSE) {
+                seenRunning[0] = false
+                announcement = null
+            }
         }
         lifecycle.addObserver(observer)
         onDispose { lifecycle.removeObserver(observer) }
     }
-    SideEffect { if (lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED) && remainingMs != null && remainingMs > 0) seenRunning[0] = true }
+    SideEffect {
+        if (!foreground()) {
+            seenRunning[0] = false
+            announcement = null
+        }
+        // Lire l'horloge à la reprise : une ancienne valeur affichée >0 ne doit pas réarmer un repos déjà terminé.
+        else if (timer != null && timer.frozen == null && (timers.remainingMillis(timer) ?: 0L) > 0L) seenRunning[0] = true
+    }
     val ended = remainingMs == 0L
-    LaunchedEffect(key, ended) {
-        if (ended && !signalled) {
+    LaunchedEffect(key, ended, active, lifecycleState) {
+        if (active && ended && !signalled) {
             signalled = true
-            val cue = TrainingCues.timerEnded(rest, seenRunning[0] && lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED))
+            val cue = TrainingCues.timerEnded(rest, seenRunning[0] && foreground())
             announcement = cue?.announceFr
             if (cue?.haptic != null && hapticsOn) haptics.performHapticFeedback(HapticFeedbackType.LongPress)
         }
     }
-    announcement?.let { Box(Modifier.size(1.dp).semantics { liveRegion = LiveRegionMode.Polite; contentDescription = it }) }
+    if (foreground()) announcement?.let { Box(Modifier.size(1.dp).semantics { liveRegion = LiveRegionMode.Polite; contentDescription = it }) }
 }
 
 @Composable
@@ -885,7 +1031,9 @@ private fun WorkTimer(scene: LiveScene, f: Focus.Work, timers: TimerReader, busy
     val target = f.draft.targetSeconds ?: return
     val timer = f.workTimer
     val remaining = if (timer == null) target * 1000L else tick.let { timers.remainingMillis(timer) }
-    TimerEndCue(f.workTimer, if (f.workTimer == null) null else remaining, rest = false)
+    val active = (scene.focus as? Focus.Work)?.let { it.step.id == f.step.id && it.ordinal == f.ordinal && it.workTimer == f.workTimer } == true
+    TimerEndCue(f.workTimer, if (f.workTimer == null) null else remaining, rest = false,
+        owner = "${scene.sessionId}:work:${f.step.id}:${f.ordinal}", active = active, timers = timers)
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         TimeRing(remaining, f.workTimer?.seconds ?: target, if (f.step.perSide) "un côté" else "durée prévue", "training-work-timer")
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -893,7 +1041,8 @@ private fun WorkTimer(scene: LiveScene, f: Focus.Work, timers: TimerReader, busy
                 modifier = Modifier.testTag("training-timer-start")) { Text(if (f.workTimer == null) "Démarrer" else "Reprendre") }
             if (scene.actions.pauseTimer && (remaining ?: 0) > 0) FilledTonalButton({ send(TrainingCommand.Act(ActionKind.PAUSE_TIMER)) }, enabled = !busy,
                 modifier = Modifier.testTag("training-timer-pause")) { Text("Suspendre") }
-            if (scene.actions.resetTimer) TextButton({ send(TrainingCommand.Act(ActionKind.RESET_TIMER)) }, enabled = !busy) { Text("Remettre au départ") }
+            if (scene.actions.resetTimer) TextButton({ send(TrainingCommand.Act(ActionKind.RESET_TIMER)) }, enabled = !busy,
+                modifier = Modifier.testTag("training-timer-reset")) { Text("Remettre au départ") }
         }
         Text(when {
             remaining == null -> "Temps inconnu : l'origine du minuteur a changé. Remets-le au départ si besoin."
@@ -908,7 +1057,8 @@ private fun RestFocus(f: Focus.Rest, scene: LiveScene, timers: TimerReader, busy
     openExercise: (String) -> Unit, now: () -> Long) {
     val tick = rememberTick(now = now)
     val remaining = f.timer?.let { t -> tick.let { timers.remainingMillis(t) } }
-    TimerEndCue(f.timer, remaining, rest = true)
+    val active = (scene.focus as? Focus.Rest)?.let { it.after.id == f.after.id && it.afterOrdinal == f.afterOrdinal && it.timer == f.timer } == true
+    TimerEndCue(f.timer, remaining, rest = true, owner = "${scene.sessionId}:rest:${f.after.id}:${f.afterOrdinal}", active = active, timers = timers)
     Column(Modifier.fillMaxWidth().testTag("training-rest"), horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Overline("Repos")
@@ -929,6 +1079,8 @@ private fun RestFocus(f: Focus.Rest, scene: LiveScene, timers: TimerReader, busy
             modifier = Modifier.testTag("training-extend")) { Text("+30 s") }
         LastSetRow(scene, busy, send)
         f.next?.let { NextCard(it, openExercise) }
+        LiveStepGuidance2027(f.after.id, LiveGuidancePhase.REST, busy, openExercise,
+            scene.lastSet?.result?.takeIf { it.step == f.after.id }?.id)
     }
 }
 
@@ -968,6 +1120,8 @@ private fun TransitionFocus(f: Focus.Transition, scene: LiveScene, busy: Boolean
         f.next?.let { next ->
             NextCard(next, openExercise)
             if (next.step.instructionFr.isNotBlank()) Instruction(next.step.instructionFr)
+            LiveStepGuidance2027(next.step.id, LiveGuidancePhase.TRANSITION, busy, openExercise,
+                scene.lastSet?.result?.takeIf { it.step == next.step.id }?.id)
         }
     }
 }
@@ -982,11 +1136,34 @@ private fun PausedFocus(f: Focus.Paused, elapsedFr: String?) {
 }
 
 @Composable
-private fun AllDoneFocus(f: Focus.AllDone, scene: LiveScene, busy: Boolean, send: (TrainingCommand) -> Unit) {
+private fun AllDoneFocus(f: Focus.AllDone, scene: LiveScene, busy: Boolean, send: (TrainingCommand) -> Unit,
+    selectStep: (String) -> Unit) {
+    val waiting = scene.rail.filter { it.status == StepStatus.WAITING }
+    val guides = LocalLiveStepGuidance.current
     Column(Modifier.fillMaxWidth().testTag("training-all-done"), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Overline("Fin des étapes")
-        Text(if (f.pending.isEmpty()) "Toutes les étapes sont faites ou passées." else "Il reste des étapes remises à plus tard.",
+        Overline(if (waiting.isEmpty()) "Fin des étapes" else "Étapes en attente")
+        Text(when {
+            waiting.isNotEmpty() -> "Des étapes attendent leurs prérequis."
+            f.pending.isNotEmpty() -> "Il reste des étapes remises à plus tard."
+            else -> "Toutes les étapes sont faites ou passées."
+        },
             style = MaterialTheme.typography.headlineSmall)
+        if (waiting.isNotEmpty()) Column(Modifier.testTag("training-waiting"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("Ces étapes n'ont pas été réalisées. Revois leur préparation dans le plan ; l'arrêt ne comptera que tes séries validées.")
+            waiting.forEach { step ->
+                TextButton({ selectStep(step.id) }, enabled = !busy,
+                    modifier = Modifier.testTag("training-waiting-step-${step.id}")) { Text("Revoir : ${step.nameFr}") }
+            }
+            val prerequisites = waiting.flatMap { step ->
+                guides(step.id)?.source?.plan?.steps?.singleOrNull { it.id == step.id }?.dependsOn.orEmpty()
+            }.distinct().mapNotNull { id -> scene.rail.singleOrNull { it.id == id && it.status != StepStatus.DONE } }
+            prerequisites.forEach { step ->
+                OutlinedButton({ selectStep(step.id) }, enabled = !busy,
+                    modifier = Modifier.fillMaxWidth().testTag("training-waiting-prerequisite-${step.id}")) {
+                    Text("Revoir le prérequis : ${step.nameFr}")
+                }
+            }
+        }
         f.pending.forEach { step ->
             if (step.id in scene.actions.returnTo) OutlinedButton({ send(TrainingCommand.Act(ActionKind.RETURN, step.id)) }, enabled = !busy,
                 modifier = Modifier.fillMaxWidth().testTag("training-return-${step.id}")) { Text("Reprendre : ${step.nameFr}") }

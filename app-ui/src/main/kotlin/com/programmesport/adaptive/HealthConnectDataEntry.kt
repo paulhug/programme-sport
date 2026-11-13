@@ -26,6 +26,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.programmesport.healtharchive.*
 import java.time.*
 import java.time.format.DateTimeFormatter
@@ -43,10 +44,7 @@ internal fun healthManualStatusFr(state:HealthManualImportState):String {
         com.programmesport.healtharchive.presentation.SamsungPresentation.healthConnectFamilies[it] ?: "données Santé"
     }.distinct().take(3).joinToString(", ")
     val failed=if(families.isEmpty())"La lecture" else families
-    // Which apps feed the step totals: two origins (or one app writing phone + watch) explain a doubled count.
-    val stepOrigins=com.programmesport.healtharchive.HealthConnectDailyAggregateReader.lastOrigins["StepsRecord"]
-        ?.sorted()?.takeIf {it.isNotEmpty()}?.let {" · Sources des pas : ${it.joinToString(", ")}"} ?: ""
-    return stepOrigins.let {origins->when(state.phase) {
+    return when(state.phase) {
         HealthManualImportPhase.RUNNING -> "Synchronisation en cours."
         HealthManualImportPhase.RETRYING -> "$failed : nouvel essai automatique."
         HealthManualImportPhase.WAITING_FOREGROUND -> "Lecture en pause : rouvre cet écran ou autorise la lecture en arrière-plan."
@@ -55,7 +53,7 @@ internal fun healthManualStatusFr(state:HealthManualImportState):String {
         }?.let { " · $it" } ?: "")
         HealthManualImportPhase.FAILED -> "$failed : lecture non terminée. Réessaie."+(state.faultCode?.let { " (code : $it)" } ?: "")
         HealthManualImportPhase.CANCELLED -> "Synchronisation arrêtée."
-    }.let {text->if(state.phase==HealthManualImportPhase.SUCCEEDED || state.phase==HealthManualImportPhase.FAILED)text+origins else text}}
+    }
 }
 
 /** A confirmed partial import still owns private pages excluded from the published data. */
@@ -76,6 +74,10 @@ internal fun healthConnectPageProvenance(run: HealthImportRun?, batch: ArchiveBa
     transportOverride: HealthConnectArchiveTransport?=null,legacy: (() -> Unit)?=null,
     browseOnly:Boolean=false,onSources:(()->Unit)?=null,onAssistant:(()->Unit)?=null,historyCatchUpOnly:Boolean=false,
     clientOverride:HealthConnectClient?=null,onBackup:(()->Unit)?=null,dismiss: ()->Unit) {
+    // Santé follows the device's civil calendar, as the main Health surface does.
+    // The sport/Assistant presentation zone never rewrites a confirmed import choice.
+    val civil=rememberCivilClock(com.programmesport.Settings())
+    val latestZone by rememberUpdatedState(civil.zone)
     val catchUpTarget=remember { BringIntoViewRequester() }
     var catchUpFocused by rememberSaveable { mutableStateOf(false) }
     val context=LocalContext.current;val activity=context.healthActivity();val scope=rememberCoroutineScope()
@@ -94,15 +96,15 @@ internal fun healthConnectPageProvenance(run: HealthImportRun?, batch: ArchiveBa
     var completionStatus by remember { mutableStateOf<String?>(null) }
     var actionFailure by remember { mutableStateOf(false) }
     var coverageOpen by rememberSaveable { mutableStateOf(false) }
-    var tick by remember { mutableIntStateOf(0) };var tried by remember { mutableIntStateOf(-1) }
-    var browseDay by rememberSaveable { mutableStateOf(LocalDate.now().minusDays(27).toString()) }
+    var tick by remember { mutableIntStateOf(0) };var tried by remember { mutableStateOf<List<Any?>?>(null) }
+    var browseDay by rememberSaveable { mutableStateOf(civil.day.minusDays(27).toString()) }
     var browseDays by rememberSaveable { mutableIntStateOf(28) }
     var browseOffset by rememberSaveable { mutableStateOf<Int?>(null) }
     var browseMinutes by rememberSaveable { mutableIntStateOf(60) }
     var archiveBounds by remember { mutableStateOf<Pair<String,String>?>(null) }
     var limited by remember { mutableStateOf(false) }
-    var from by rememberSaveable { mutableStateOf(LocalDate.now().minusDays(29).toString()) }
-    var until by rememberSaveable { mutableStateOf(LocalDate.now().plusDays(1).toString()) }
+    var from by rememberSaveable { mutableStateOf(civil.day.minusDays(29).toString()) }
+    var until by rememberSaveable { mutableStateOf(civil.day.plusDays(1).toString()) }
     var types by rememberSaveable { mutableStateOf(AndroidHealthConnectArchiveTransport.types.keys.toList()) }
     var automatic by rememberSaveable { mutableStateOf(false) };var historyPermission by rememberSaveable { mutableStateOf(false) }
     var choicesOpen by rememberSaveable { mutableStateOf(false) };var advanced by rememberSaveable { mutableStateOf(false) };var period by rememberSaveable { mutableStateOf("30 jours") };var form by rememberSaveable { mutableStateOf(true) }
@@ -152,7 +154,7 @@ internal fun healthConnectPageProvenance(run: HealthImportRun?, batch: ArchiveBa
         }
     }
     val manualActive=manualState?.phase in setOf(HealthManualImportPhase.RUNNING,HealthManualImportPhase.RETRYING,HealthManualImportPhase.WAITING_FOREGROUND)
-    val busy=job!=null || backgroundActive || manualActive
+    val busy=job!=null || !browseOnly && (backgroundActive || manualActive)
     suspend fun startManual(selected:HealthConnectImportChoice) {
         withContext(Dispatchers.IO) {
             if(manualOverride!=null)manualOverride.startManual(selected) else requireNotNull(autoController).startManual(selected)
@@ -174,7 +176,7 @@ internal fun healthConnectPageProvenance(run: HealthImportRun?, batch: ArchiveBa
         }
     }
     fun importer()=HealthConnectDataImport(requireNotNull(data),transport.value)
-    fun choice()=HealthConnectImportChoice(from,until,ZoneId.systemDefault().id,types,automatic=false)
+    fun choice()=HealthConnectImportChoice(from,until,civil.zone.id,types,automatic=false)
     suspend fun refreshPending() {
         if(browseOnly)return
         val d=data ?: return
@@ -231,11 +233,17 @@ internal fun healthConnectPageProvenance(run: HealthImportRun?, batch: ArchiveBa
     }
     suspend fun refresh() {
         refreshPending()
-        val d=requireNotNull(data);val zone=ZoneId.systemDefault()
+        val d=requireNotNull(data);val zone=civil.zone
+        val revision=d.changes.value;val epoch=d.presentationEpoch.value
         val (a,b)=com.programmesport.HealthBrowseWindow(browseDay,browseDays,browseOffset,browseMinutes).range(zone)
         limited=false
         archiveBounds=withContext(Dispatchers.IO) { d.bounds()?.let { it.first.atZone(zone).toLocalDate().toString() to it.second.atZone(zone).toLocalDate().toString() } }
-        try { episodes=HealthDataWorkspace.overview(d,a,b,zone) }
+        try {
+            val reading=HealthDataWorkspace.overview(d,a,b,zone)
+            currentCoroutineContext().ensureActive()
+            check(latestZone==zone && d.changes.value==revision && d.presentationEpoch.value==epoch) {"HEALTH_VIEW_RETIRED"}
+            episodes=reading
+        }
         catch(t:Exception) { if(t is CancellationException || !healthViewLimit(t))throw t;episodes=emptyList();limited=true }
         viewFrom=a.atZone(zone).toString();viewUntil=b.atZone(zone).toString()
         autoEnabled=withContext(Dispatchers.IO) { d.setting("hc_auto_choice")!=null }
@@ -375,13 +383,19 @@ internal fun healthConnectPageProvenance(run: HealthImportRun?, batch: ArchiveBa
     }
     DisposableEffect(lifecycle,activity) {
         val releasePrivacy=HealthWindowPrivacy.acquire(activity?.window)
-        val observer=LifecycleEventObserver { _,event->if(event==Lifecycle.Event.ON_STOP)job?.cancel();if(event==Lifecycle.Event.ON_RESUME)tick++ }
+        val observer=LifecycleEventObserver { _,event->if(event==Lifecycle.Event.ON_STOP)job?.cancel() }
         lifecycle.addObserver(observer)
         onDispose { lifecycle.removeObserver(observer);job?.cancel();releasePrivacy() }
     }
-    LaunchedEffect(tick,busy) {
-        if((data==null || historyCatchUpOnly) && !busy && tried!=tick && lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) {
-            tried=tick
+    val archiveRevision=data?.changes?.collectAsStateWithLifecycle()?.value ?: 0L
+    val presentationEpoch=data?.presentationEpoch?.collectAsStateWithLifecycle()?.value ?: 0L
+    DisposableEffect(civil.zone) {
+        onDispose {job?.cancel();episodes=emptyList();viewFrom=null;viewUntil=null}
+    }
+    LaunchedEffect(tick,busy,civil.zone,civil.day,civil.refresh,civil.resumed,archiveRevision,presentationEpoch) {
+        val key=listOf(tick,civil.zone,civil.day,civil.refresh,archiveRevision,presentationEpoch)
+        if(!busy && tried!=key && civil.resumed && lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) {
+            tried=key
             action {
                 if(data==null)data=withContext(Dispatchers.IO) { dataOverride ?: HealthDataFiles.open(context) }
                 // This route never imports on resume, but its permission-dependent plan must be current.
@@ -576,7 +590,7 @@ internal fun healthConnectPageProvenance(run: HealthImportRun?, batch: ArchiveBa
                 listOf("7 jours","30 jours","3 mois","1 an","Tout").forEach { label ->
                     FilterChip(period==label,onClick={
                         period=label
-                        val today=LocalDate.now()
+                        val today=civil.day
                         from=when(label) {
                             "7 jours" -> today.minusDays(6)
                             "30 jours" -> today.minusDays(29)
@@ -589,7 +603,7 @@ internal fun healthConnectPageProvenance(run: HealthImportRun?, batch: ArchiveBa
                     },enabled=!busy,label={Text(label)})
                 }
             }
-            Text("${importDisplayDate(from,ZoneId.systemDefault())} → ${importDisplayDate(until,ZoneId.systemDefault())} (fin exclue)",style=MaterialTheme.typography.bodySmall)
+            Text("${importDisplayDate(from,civil.zone)} → ${importDisplayDate(until,civil.zone)} (fin exclue) · ${civil.zone.id}",style=MaterialTheme.typography.bodySmall,modifier=Modifier.testTag("health-import-window"))
             if(historyPermission)Text("Cette période demande l’autorisation distincte d’historique étendu. Un refus restera indiqué ; les autres familles autorisées pourront être enregistrées.",style=MaterialTheme.typography.bodySmall)
             Button(enabled=!busy && data!=null && pendingState!=null && pendingState?.item==null && pendingIssue==null && types.isNotEmpty(),onClick={action {
                 val selected=choice();val wantsHistory=historyPermission;status="Préparation de la lecture…"
@@ -660,14 +674,14 @@ internal fun healthConnectPageProvenance(run: HealthImportRun?, batch: ArchiveBa
             action { browseDay=window.day;browseDays=window.days;browseOffset=window.offsetMinutes;browseMinutes=window.minutes;page=0;selectedEpisode=null;selectedSeed=null;refresh() }
         }
         fun displayedTime(value:String?)=value?.let { ZonedDateTime.parse(it).format(DateTimeFormatter.ofPattern("d MMM yyyy · HH:mm",Locale.FRENCH)) } ?: "non chargée"
-        Text("Période affichée : ${displayedTime(viewFrom)} → ${displayedTime(viewUntil)}",style=MaterialTheme.typography.labelLarge)
+        Text("Période affichée : ${displayedTime(viewFrom)} → ${displayedTime(viewUntil)} · ${civil.zone.id}",style=MaterialTheme.typography.labelLarge,modifier=Modifier.testTag("hc-view-window"))
         Row(Modifier.horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
             listOf("ALL" to "Tous","SPORT" to "Activités","SLEEP" to "Nuits").forEach { (id,label)->FilterChip(filter==id,onClick={filter=id;page=0},label={Text(label)}) }
         }
         val visible=episodes.filter { when(filter) { "SLEEP"->it.kind==HealthEpisodeKind.SLEEP;"SPORT"->it.seeds.any { r->r.raw.key.type in setOf("ExerciseType","ExerciseSessionRecord") };else->true } }
         if(viewFrom!=null && visible.isEmpty() && !busy && !limited)EmptyState(SportIcons.Archive,"Aucun épisode enregistré sur cette période", "Choisis une autre période.")
         visible.drop(page*20).take(20).forEach { e->ListRow("",e.title,
-            "${e.start.atZone(ZoneId.systemDefault()).format(DateTimeFormatter.ofPattern("EEE d MMM yyyy · HH:mm",Locale.FRENCH))} · ${e.seeds.size} observation(s)",
+            "${e.start.atZone(civil.zone).format(DateTimeFormatter.ofPattern("EEE d MMM yyyy · HH:mm",Locale.FRENCH))} · ${e.seeds.size} observation(s)",
             modifier=Modifier.testTag("hc-episode-${e.kind}"),icon=SportIcons.Archive,
             onClick={selectedEpisode=e.id;selectedSeed=e.seeds.firstOrNull()?.raw?.key?.let(HealthEpisodes::stableId)}) }
         if(!limited && viewFrom!=null && viewUntil!=null)HealthPeriodAnalysis(episodes,viewFrom!!,viewUntil!!)

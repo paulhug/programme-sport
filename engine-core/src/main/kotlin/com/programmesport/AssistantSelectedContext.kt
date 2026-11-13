@@ -10,7 +10,9 @@ object AssistantSelectedContext {
         return when(selection.kind) {
             "health_metric" -> {
                 val metric=selection.healthMetric!!
-                Evidence("${metric.label} · ${date(metric.from)} → ${date(metric.until-1)}",listOf(
+                val healthZone=java.time.ZoneId.systemDefault()
+                fun healthDate(at:Long)=Instant.ofEpochMilli(at).atZone(healthZone).toLocalDate()
+                Evidence("${metric.label} · ${healthDate(metric.from)} → ${healthDate(metric.until-1)}",listOf(
                     "Contexte explicitement choisi : ${metric.label}, ${metric.sourceLabel}, unité ${metric.unit}.",
                     "Fenêtre source choisie : ${Instant.ofEpochMilli(metric.from)} → ${Instant.ofEpochMilli(metric.until)} (borne de fin exclue).",
                     "Les mesures sont relues au moment du message selon l’autorisation d’accès aux archives."),emptyList())

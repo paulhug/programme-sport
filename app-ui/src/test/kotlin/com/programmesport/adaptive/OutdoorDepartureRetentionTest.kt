@@ -358,7 +358,7 @@ class OutdoorDepartureRetentionTest {
         }
         compose.onNodeWithTag("retained-departure").performScrollTo().assertTextEquals("Aucun départ retenu")
         search("12 rue de la Gare", "Rechercher le départ")
-        compose.onNodeWithTag("outdoor-place-place-0").performScrollTo().performClick()
+        compose.onNodeWithTag(exactPlaceFixtureTag(feature("12 rue de la Gare", "Ceillac", 6.78, 44.66, "housenumber", null))).performScrollTo().performClick()
         compose.onNodeWithTag("place-confirm").performScrollTo().performClick()
         compose.onNodeWithTag("retained-departure").performScrollTo().assertTextContains("12 rue de la Gare", substring = true)
         compose.onNodeWithTag("route-departure-line").performScrollTo().assertTextContains("12 rue de la Gare", substring = true)
@@ -391,13 +391,13 @@ class OutdoorDepartureRetentionTest {
             }
         }
         search("12 rue de la Gare", "Rechercher le départ")
-        compose.onNodeWithTag("outdoor-place-place-0").performScrollTo().performClick()
+        compose.onNodeWithTag(exactPlaceFixtureTag(feature("12 rue de la Gare", "Ceillac", 6.78, 44.66, "housenumber", null))).performScrollTo().performClick()
         compose.onNodeWithTag("place-confirm").performScrollTo().performClick()
         compose.onNodeWithTag("route-shape-POINT_TO_POINT").performScrollTo().performClick()
         compose.onNodeWithTag("route-departure-line").performScrollTo().assertTextContains("12 rue de la Gare", substring = true)
         compose.onNodeWithText("Ajouter l’arrivée").performScrollTo().performClick()
         search("Mairie", "Rechercher l’arrivée")
-        compose.onNodeWithTag("outdoor-place-place-0").performScrollTo().performClick()
+        compose.onNodeWithTag(exactPlaceFixtureTag(feature("Mairie", "Ceillac", 6.79, 44.67, "poi", "mairie"))).performScrollTo().performClick()
         compose.onNodeWithTag("place-confirm").performScrollTo().performClick()
         compose.onNodeWithText("1. Mairie", substring = true).performScrollTo().assertExists()
         compose.onNodeWithTag("retained-departure").performScrollTo().assertTextContains("12 rue de la Gare", substring = true)
@@ -556,7 +556,7 @@ class OutdoorDepartureRetentionTest {
     @Test fun anImpreciseCommuneIsNotStoredAsTheDeparture() {
         open { feature("Annecy", "Annecy", 6.13, 45.9, "municipality", "commune") }
         search("Annecy", "Rechercher le départ")
-        compose.onNodeWithTag("outdoor-place-place-0").performScrollTo().performClick()
+        compose.onNodeWithTag(exactPlaceFixtureTag(feature("Annecy", "Annecy", 6.13, 45.9, "municipality", "commune"))).performScrollTo().performClick()
         compose.onNodeWithTag("place-confirm").assertDoesNotExist()
         compose.onNodeWithTag("place-on-map").assertExists()
         compose.onNodeWithTag("retained-departure").performScrollTo().assertTextEquals("Aucun départ retenu")

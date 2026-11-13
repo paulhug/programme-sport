@@ -212,11 +212,15 @@ class MainActivity : ComponentActivity() {
                 HealthWindowPrivacy.recipeCapture(window, recipeCapture, BuildConfig.PRIVATE_RECIPE)
             }
             val vm: AppModel = viewModel()
+            SideEffect { vm.setAmbitionPresentationActive(!lockState.locked) }
             LaunchedEffect(lockState.locked, vm) {
                 if (!BuildConfig.D20_ISOLATED_FIXTURE && !lockState.locked)
                     vm.outdoorCamera.prepare("route-planner")
             }
             val dataEpoch by vm.dataEpoch.collectAsState()
+            val centralNavigation: CentralNavigationMemory = viewModel()
+            centralNavigation.ensureEpoch(dataEpoch)
+            if (lockState.locked) centralNavigation.captureOpenEditors()
             val state by vm.state.collectAsStateWithLifecycle()
             LaunchedEffect(state.live?.id) {
                 state.live?.let { session ->
@@ -264,7 +268,8 @@ class MainActivity : ComponentActivity() {
             // application looked like a default Android application whatever colours it wore.
             // That is why three recettes in a row asked for a redesign and got adjustments.
             MaterialTheme(colorScheme = colors, typography = SportTypography, shapes = SportShapes) {
-                CompositionLocalProvider(LocalAppLock provides lockControls, LocalSportHaptics provides state.settings.haptics) {
+                CompositionLocalProvider(LocalAppLock provides lockControls, LocalSportHaptics provides state.settings.haptics,
+                    LocalGoalFormZone provides AmbitionPathFeedClock.presentationZone(state.settings)) {
                     // Guidage Outdoor : le réglage haptique suit aussi les vibrations écran éteint (VIBRATE).
                     LaunchedEffect(state.settings.haptics,state.settings.guidanceVibration,state.settings.guidanceVoice,state.settings.guidanceTurns,state.settings.guidanceWaypoints) { ((application as SportApplication).outdoorGuidance.output as? AndroidGuidanceOutput)?.let {
                         it.hapticsAllowed=state.settings.haptics; it.vibrationAllowed=state.settings.guidanceVibration }
@@ -417,14 +422,39 @@ fun SportApp(
     consumeOpenOuting: () -> Unit = {},
 ) {
     val protectedAction=rememberProtectedAction {vm.message.value=it;vm.cancelBackupExport()}
+    val civilClock = rememberCivilClock(state.settings)
+    val welcomeContext = androidx.compose.ui.platform.LocalContext.current
+    val welcomeMemory = LocalFirstUseMemory.current ?: remember(welcomeContext) {
+        PreferencesFirstUseMemory(welcomeContext.applicationContext)
+    }
+    // Reuse the existing first-calibration presentation preference. The two-screen welcome
+    // now explains that same first measurement; no new preference key or journal fact.
+    val welcomeKey = com.programmesport.experience.discovery.FirstUse.TODAY_CALIBRATION.id
+    var welcomeClosed by rememberSaveable {
+        mutableStateOf(runCatching { welcomeKey in welcomeMemory.closed() }.getOrDefault(false))
+    }
     var tab by rememberSaveable { mutableIntStateOf(0) }
     var modal by rememberSaveable { mutableStateOf<String?>(null) }
     var searchReturn by rememberSaveable { mutableStateOf(false) }
     val restoreSearch = { if (searchReturn) { searchReturn = false; modal = "navigate" } }
-    var chosenPlanJson by rememberSaveable { mutableStateOf<String?>(null) }
+    val navigationMemory: CentralNavigationMemory = viewModel()
+    val navigationDataEpoch by vm.dataEpoch.collectAsStateWithLifecycle()
+    navigationMemory.ensureEpoch(navigationDataEpoch)
+    var chosenPlanId by rememberSaveable { mutableStateOf<String?>(null) }
+    LaunchedEffect(state.loaded, chosenPlanId) {
+        val id = chosenPlanId
+        if (state.loaded && id != null && navigationMemory.previewPlan.value == null) {
+            val canonical = centralNavigationPlan(id, vm.state.value)
+            navigationMemory.previewPlan.value = canonical
+            if (canonical == null) {
+                chosenPlanId = null
+                vm.message.value = "L’aperçu temporaire n’a pas été repris. Ouvre une nouvelle proposition depuis ton programme."
+            }
+        }
+    }
     // Bilan d'une séance d'Entraînement 2027 (juste après la fin, ou ouvert depuis l'historique).
     var trainingRecapId by rememberSaveable { mutableStateOf<String?>(null) }
-    val chosenPlan = chosenPlanJson?.let { Codec.json.decodeFromString<Plan>(it) }
+    val chosenPlan = navigationMemory.previewPlan.value?.takeIf { it.id == chosenPlanId }
     var detailId by rememberSaveable { mutableStateOf<String?>(null) }
     var detailShowEnglishName by rememberSaveable { mutableStateOf(false) }
     var originTab by rememberSaveable { mutableIntStateOf(0) }
@@ -442,7 +472,19 @@ fun SportApp(
     val outingFacts = recordingInput(outingRuntime)
     val outingBadge = com.programmesport.experience.outdoor.OutingRecording.badge(outingFacts, System.currentTimeMillis(), ZoneId.systemDefault())
 
-    var routePlanJson by rememberSaveable { mutableStateOf<String?>(null) }
+    var routePlanId by rememberSaveable { mutableStateOf<String?>(null) }
+    LaunchedEffect(state.loaded, routePlanId) {
+        val id = routePlanId
+        if (state.loaded && id != null && navigationMemory.routePlan.value == null) {
+            val canonical = centralNavigationPlan(id, vm.state.value)
+            navigationMemory.routePlan.value = canonical
+            if (canonical == null) {
+                routePlanId = null
+                vm.routeController.invalidate()
+                vm.message.value = "La sortie reste accessible ; la séance temporaire doit être relue depuis ton programme."
+            }
+        }
+    }
     var routeOriginTab by rememberSaveable { mutableIntStateOf(0) }
     var routeOpenSavedId by rememberSaveable { mutableStateOf<String?>(null) }
     var routeOpenSavedRequest by rememberSaveable { mutableLongStateOf(0L) }
@@ -468,9 +510,9 @@ fun SportApp(
         openedOutingId=null;openTraceRestore=false
         measuredTraceId = null
         measuredReturnActivityId = null
-        if (routePlanJson != plan?.let { Codec.json.encodeToString(it) })
-            vm.routeController.invalidate()
-        routePlanJson = plan?.let { Codec.json.encodeToString(it) }
+        if (navigationMemory.routePlan.value != plan) vm.routeController.invalidate()
+        navigationMemory.routePlan.value = plan
+        routePlanId = plan?.id
         routeOriginTab = tab
         routeOpen = true
         tab = 3
@@ -479,6 +521,7 @@ fun SportApp(
     // un remplacement d'Aujourd'hui. Une séance nouvelle et récente s'ouvre d'elle-même ; une séance restée
     // ouverte attend dans la barre de reprise ; un « réduire » est respecté jusqu'à la séance suivante.
     val screenStates = rememberSaveableStateHolder()
+    var assistantOpen by rememberSaveable { mutableStateOf(false) }
     var liveOpen by rememberSaveable { mutableStateOf(false) }
     // L'orbe du dock (coque 2027) : un appui sans séance en cours demande l'aperçu de la prochaine séance proposée.
     var orbRequest by rememberSaveable { mutableLongStateOf(0L) }
@@ -490,7 +533,8 @@ fun SportApp(
             liveReturnRoute = false
             liveSeenId?.let {screenStates.removeState("live-session:$it")}
             liveSeenId = live?.id
-            liveOpen = LivePresence.openOnLaunch(live, System.currentTimeMillis())
+            // A newly imported/replaced session must not interrupt a question about another one.
+            liveOpen = !assistantOpen && trainingRecapId == null && LivePresence.openOnLaunch(live, System.currentTimeMillis())
         }
     }
     LaunchedEffect(state.loaded, state.live?.id, openLiveRequest) {
@@ -502,23 +546,24 @@ fun SportApp(
             trainingRecapId = null
             detailId = null
             routeOpen = false
-            chosenPlanJson = null
+            chosenPlanId = null; navigationMemory.previewPlan.value = null
             consumeOpenLive()
         }
     }
-    val liveVisible = liveOpen && state.live != null && state.liveBenchmark == null && !routeOpen && detailId == null
+    val liveVisible = liveOpen && !assistantOpen && state.live != null && state.liveBenchmark == null && !routeOpen && detailId == null
     val minimizeLive = {
+        navigationMemory.captureOpenEditors()
         liveOpen = false
         if (liveReturnRoute) { routeOpen = true; liveReturnRoute = false }
     }
-    val showPlan: (Plan) -> Unit = { p -> chosenPlanJson = Codec.json.encodeToString(p) }
+    val showPlan: (Plan) -> Unit = { p -> navigationMemory.previewPlan.value = p; chosenPlanId = p.id }
     val showExercise: (Exercise) -> Unit = {
         detailShowEnglishName = false
         originTab = tab
         detailId = it.id
         tab = 2
     }
-    var activity by rememberJsonDraft<Activity?>(null)
+    var activity by navigationMemory.activityDraft
     LaunchedEffect(pendingTraceActivity, state.activities, state.loaded) {
         if (!state.loaded) return@LaunchedEffect
         val id = pendingTraceActivity ?: return@LaunchedEffect
@@ -529,17 +574,44 @@ fun SportApp(
             modal = "activity-details"
         } else restoreSearch()
     }
-    var goal by rememberJsonDraft<Goal?>(null)
+    var goal by navigationMemory.goalDraft
     var managingProgressGoal by rememberSaveable { mutableStateOf<String?>(null) }
-    var pain by rememberJsonDraft<Pain?>(null)
+    var pain by navigationMemory.painDraft
     // La mesure en cours de correction, ou null pour une saisie neuve. Un brouillon comme les
     // autres : la boîte de dialogue survit à une rotation sans perdre la valeur saisie.
-    var observation by rememberJsonDraft<Observation?>(null)
-    var painZonePrefill by rememberSaveable { mutableStateOf<String?>(null) }
+    var observation by navigationMemory.observationDraft
+    var painZonePrefill by navigationMemory.painZonePrefill
     var painSpotId by rememberSaveable { mutableStateOf<String?>(null) }
     var librarySection by rememberSaveable { mutableStateOf("exercises") }
-    var equipment by rememberJsonDraft<Equipment?>(null)
+    var equipment by navigationMemory.equipmentDraft
     var equipmentFromCalibration by rememberSaveable { mutableStateOf(false) }
+    var editObjectIds by rememberSaveable { mutableStateOf<Map<String, String>>(emptyMap()) }
+    var editObjectsRestored by remember { mutableStateOf(false) }
+    LaunchedEffect(state.loaded) {
+        if (!state.loaded || editObjectsRestored) return@LaunchedEffect
+        // A ViewModel keeps in-progress edits through rotation/lock. A new process may only
+        // reread canonical objects; raw unsaved values are never reconstructed from Bundle.
+        val fresh = vm.state.value
+        if (activity == null) activity = fresh.activities.singleOrNull { it.id == editObjectIds["activity"] }
+        if (goal == null) goal = fresh.goals.singleOrNull { it.id == editObjectIds["goal"] }
+        if (pain == null) pain = fresh.pain.singleOrNull { it.id == editObjectIds["pain"] }
+        if (observation == null) observation = fresh.observations.singleOrNull { it.id == editObjectIds["observation"] }
+        if (equipment == null) equipment = fresh.equipment.singleOrNull { it.id == editObjectIds["equipment"] }
+        val missing = (modal == "activity-details" && activity == null) ||
+            (modal == "progress-goal-actions" && goal == null && managingProgressGoal == null)
+        if (missing) {
+            modal = null
+            vm.message.value = "Cet élément n’a pas été retrouvé dans le journal. Tes données enregistrées sont conservées."
+        }
+        editObjectsRestored = true
+    }
+    LaunchedEffect(editObjectsRestored, activity?.id, goal?.id, pain?.id, observation?.id, equipment?.id) {
+        if (editObjectsRestored) editObjectIds = buildMap {
+            activity?.id?.let { put("activity", it) }; goal?.id?.let { put("goal", it) }
+            pain?.id?.let { put("pain", it) }; observation?.id?.let { put("observation", it) }
+            equipment?.id?.let { put("equipment", it) }
+        }
+    }
     var testsOpen by rememberSaveable { mutableStateOf(false) }
     var testRequest by rememberSaveable { mutableStateOf<String?>(null) }
     var returningBatteryRun by rememberSaveable { mutableStateOf<String?>(null) }
@@ -563,6 +635,8 @@ fun SportApp(
     // being one of two similarly-named destinations in "Plus".
     var programsHubOpen by rememberSaveable { mutableStateOf(false) }
     var ambitionOpen by rememberSaveable { mutableStateOf(false) }
+    // Question identities, not answers: closing/reopening must not restart the three-question budget.
+    var creationQuestionIds by rememberSaveable { mutableStateOf(emptyList<String>()) }
     var ambitionCatalogue by rememberSaveable { mutableStateOf(false) }
     var ambitionGoalId by rememberSaveable { mutableStateOf<String?>(null) }
     var ambitionRevisionGoalId by rememberSaveable { mutableStateOf<String?>(null) }
@@ -681,11 +755,22 @@ fun SportApp(
     val ambitionController = vm.ambitionAtelier
     val ambitionScene by ambitionController.presentation.collectAsStateWithLifecycle()
     val ambitionAction by ambitionController.action.collectAsStateWithLifecycle()
+    val ambitionCreationBusy by ambitionController.busy.collectAsStateWithLifecycle()
+    val ambitionLocalReadState by ambitionController.modelState.collectAsStateWithLifecycle()
     val adoptedAmbitionId by ambitionController.adoptedGoalId.collectAsStateWithLifecycle()
+    LaunchedEffect(adoptedAmbitionId) {
+        if (adoptedAmbitionId != null) {
+            creationQuestionIds = emptyList()
+            navigationMemory.pendingCreationAnswer.value = ""
+            navigationMemory.pendingCreationQuestionId.value = null
+            navigationMemory.creationUiState.clear()
+        }
+    }
     val ambitionClarifications by ambitionController.clarifications.collectAsStateWithLifecycle()
     val ambitionEditingGoalId by ambitionController.editingGoalId.collectAsStateWithLifecycle()
     val ambitionNotice by ambitionController.notice.collectAsStateWithLifecycle()
     val closeAmbitionAtelier = {
+        navigationMemory.captureOpenEditors()
         if (ambitionAction?.phase != com.programmesport.experience.actions.ActionPhase.WRITING &&
             declarationAction?.phase != com.programmesport.experience.actions.ActionPhase.WRITING) {
             protectedAction.cancel(); declarationController.dismissReview()
@@ -722,10 +807,17 @@ fun SportApp(
 
     var goalProgramsOpen by rememberSaveable { mutableStateOf(false) }
     var assistantProgramId by rememberSaveable { mutableStateOf<String?>(null) }
-    var assistantInitialPrompt by rememberSaveable { mutableStateOf("") }
+    var assistantInitialPrompt by navigationMemory.assistantPrompt
     var assistantInitialContextJson by rememberSaveable { mutableStateOf<String?>(null) }
     var assistantContextRequestId by rememberSaveable { mutableLongStateOf(0L) }
-    var assistantOpen by rememberSaveable { mutableStateOf(false) }
+
+    var assistantOriginKey by rememberSaveable { mutableStateOf<String?>(null) }
+    var assistantOriginIntent by rememberSaveable { mutableStateOf<String?>(null) }
+    var assistantReturnTab by rememberSaveable { mutableStateOf<Int?>(null) }
+    var assistantReturnDetail by rememberSaveable { mutableStateOf<String?>(null) }
+    // Presentation navigation only: identities/flags, never copied health values or GPS positions.
+    var assistantScreenReturn by rememberSaveable { mutableStateOf<Map<String, String>>(emptyMap()) }
+    var assistantScreenTitle by rememberSaveable { mutableStateOf("") }
     var syncHubOpen by rememberSaveable { mutableStateOf(false) }
     var syncPage by rememberSaveable { mutableStateOf<SyncPage?>(null) }
     var historyCatchUpChannel by rememberSaveable { mutableStateOf<String?>(null) }
@@ -749,7 +841,7 @@ fun SportApp(
     // ouverte par ce parcours ne reste. Un écran intermédiaire (test depuis Programmes,
     // page de synchro) se ferme d'abord sur son parent.
     val leaveSearchIfClear = {
-        val covered = modal != null || routeOpen || detailId != null || chosenPlanJson != null ||
+        val covered = modal != null || routeOpen || detailId != null || chosenPlanId != null ||
             testsOpen || programsOpen || programsHubOpen || goalProgramsOpen || assistantOpen ||
             syncHubOpen || syncPage != null || settingsOpen || coachOpen || ambitionGoalId != null ||
             (liveOpen && state.live != null) || trainingRecapId != null
@@ -769,7 +861,7 @@ fun SportApp(
     val returnFromDetail = {
         detailId = null
         tab = originTab
-        if (chosenPlanJson == null) leaveSearchIfClear()
+        if (chosenPlanId == null) leaveSearchIfClear()
     }
     val closeCoach = {
         coachOpen = false; coachRoadmapId = null
@@ -801,7 +893,7 @@ fun SportApp(
     LaunchedEffect(openTodayRequest) {
         if (openTodayRequest != 0L) {
             liveOpen = false
-            modal = null; searchReturn = false; trainingRecapId = null; detailId = null; routeOpen = false; chosenPlanJson = null
+            modal = null; searchReturn = false; trainingRecapId = null; detailId = null; routeOpen = false; chosenPlanId = null; navigationMemory.previewPlan.value = null
             tab = 0; jourView = "today"
             consumeOpenToday()
         }
@@ -818,11 +910,11 @@ fun SportApp(
     // Progrès, Profil, Matériel). Posé avant le contenu : un retour interne de cet onglet,
     // enregistré plus tard, passe devant. Le journal ouvert depuis Progrès se referme d'abord.
     BackHandler(enabled = searchReturn && history && modal == null && detailId == null && !routeOpen &&
-        chosenPlanJson == null && !testsOpen && !programsOpen && !programsHubOpen && !goalProgramsOpen &&
+        chosenPlanId == null && !testsOpen && !programsOpen && !programsHubOpen && !goalProgramsOpen &&
         !assistantOpen && !syncHubOpen && syncPage == null && !settingsOpen && !coachOpen &&
         trainingRecapId == null) { history = false }
     BackHandler(enabled = searchReturn && !history && modal == null && detailId == null && !routeOpen &&
-        chosenPlanJson == null && !testsOpen && !programsOpen && !programsHubOpen && !goalProgramsOpen &&
+        chosenPlanId == null && !testsOpen && !programsOpen && !programsHubOpen && !goalProgramsOpen &&
         !assistantOpen && !syncHubOpen && syncPage == null && !settingsOpen && !coachOpen &&
         !(liveOpen && state.live != null) && trainingRecapId == null) { restoreSearch() }
     BackHandler(enabled = routeOpen) { returnFromRoutes() }
@@ -833,7 +925,9 @@ fun SportApp(
     // switching tab clears every overlay and detail state. Kept as one function so the bar and
     // the "Plus" sheet cannot drift apart.
     val goToTab: (Int) -> Unit = goToTab@ { target ->
+        navigationMemory.captureOpenEditors()
         if (revisionAction?.phase == com.programmesport.experience.actions.ActionPhase.WRITING) return@goToTab
+        assistantScreenReturn = emptyMap(); assistantScreenTitle = ""
         ambitionGoalId = null
         ambitionOpen = false
         ambitionTestReturnGoalId = null; ambitionTestReturnAtelier = false
@@ -844,14 +938,14 @@ fun SportApp(
         healthMetricKey = null
         if (target == 3 && tab != 3) {
             routeOriginTab = tab.takeIf { it != 3 } ?: 0
-            if (routePlanJson != null) vm.routeController.invalidate()
-            routePlanJson = null
+            if (routePlanId != null) vm.routeController.invalidate()
+            routePlanId = null; navigationMemory.routePlan.value = null
         }
         tab = if (target == 7) 0 else target
         liveOpen = false
         detailId = null
         routeOpen = target == 3
-        chosenPlanJson = null
+        chosenPlanId = null; navigationMemory.previewPlan.value = null
         history = false
         testsOpen = false
         programsOpen = false
@@ -873,7 +967,9 @@ fun SportApp(
         jourView = "thread"; threadFocus = day.toString()
     }
     val selectFeature: (String) -> Unit = selectFeature@ { feature ->
+        navigationMemory.captureOpenEditors()
         if (revisionAction?.phase == com.programmesport.experience.actions.ActionPhase.WRITING) return@selectFeature
+        assistantScreenReturn = emptyMap(); assistantScreenTitle = ""
         ambitionGoalId = null
         ambitionOpen = false
         ambitionTestReturnGoalId = null; ambitionTestReturnAtelier = false
@@ -883,7 +979,7 @@ fun SportApp(
         healthMetricKey = null
         liveOpen = false
         modal = null
-        chosenPlanJson = null
+        chosenPlanId = null; navigationMemory.previewPlan.value = null
         detailId = null
         testsOpen = false
         programsOpen = false
@@ -920,7 +1016,10 @@ fun SportApp(
             "equipment" -> { librarySection = "equipment"; tab = 2 }
             "builder" -> modal = "builder"
             // V1.1 : « Créer » → un programme avec un objectif s'ouvre sur l'atelier, phrase vide.
-            "ambition-new" -> { ambitionController.closeEditor(); ambitionController.edit(""); ambitionOpen = true }
+            "ambition-new" -> {
+                ambitionController.openCreation()
+                ambitionOpen = true
+            }
             "routes" -> showRoutes(null)
             "fiches" -> modal = "fiches"
             "progress" -> tab = 1
@@ -937,6 +1036,7 @@ fun SportApp(
             else -> vm.message.value = "Destination inconnue : « $feature »."
         }
     }
+    val openCreation: () -> Unit = { selectFeature("ambition-new") }
     // Every entry point resolves the current journal identity before choosing its canonical page.
     val openGoal: (String?, Boolean) -> Unit = openGoal@ { id, restoreOrigin ->
         if (revisionAction?.phase == com.programmesport.experience.actions.ActionPhase.WRITING) return@openGoal
@@ -956,6 +1056,7 @@ fun SportApp(
     val openAssistantWithPrompt: (String) -> Unit = { prompt ->
         assistantInitialPrompt = prompt
         assistantInitialContextJson = null
+        assistantContextRequestId++
         selectFeature("assistant")
     }
     val openAssistantWithContext: (String, AssistantContextSelection?) -> Unit = { prompt, selection ->
@@ -964,6 +1065,88 @@ fun SportApp(
         assistantContextRequestId++
         selectFeature("assistant")
     }
+    val askScreenContext: (AssistantContextSelection?, String) -> Unit = { selection, prompt ->
+        val origin = buildMap<String, String> {
+            put("tab", tab.toString()); put("jour", jourView); put("body", bodyView)
+            put("programs", programsHubOpen.toString()); put("route", routeOpen.toString())
+            put("live", liveOpen.toString()); put("creation", ambitionOpen.toString())
+            state.live?.id?.takeIf { liveOpen }?.let { put("liveSession", it) }
+            put("settings", settingsOpen.toString()); put("syncHub", syncHubOpen.toString())
+            put("history", history.toString()); put("coach", coachOpen.toString())
+            put("tests", testsOpen.toString()); put("runningPrograms", programsOpen.toString())
+            put("goalPrograms", goalProgramsOpen.toString())
+            ambitionGoalId?.let { put("ambition", it) }
+            syncPage?.let { put("sync", it.name) }
+            trainingRecapId?.let { put("recap", it) }
+            detailId?.let { put("detail", it) }
+            coachRoadmapId?.let { put("coachGoal", it) }
+            coachReturnTab?.let { put("coachReturn", it.toString()) }
+            testRequest?.let { put("testRequest", it) }
+            assistantProgramId?.let { put("programId", it) }
+            val metric = selection?.healthMetric
+            if (metric != null) put("healthMetric", "${metric.metric}|${metric.unit}|${metric.sourceKey}")
+            else healthMetricKey?.let { put("healthMetric", it) }
+        }
+        val title = when {
+            trainingRecapId != null -> "ton bilan"
+            liveOpen && state.live != null -> "ta séance"
+            ambitionOpen -> "ton ambition"
+            ambitionGoalId != null -> "ton programme"
+            routeOpen -> "Outdoor"
+            syncPage == SyncPage.HEALTH_BACKUP -> "ta sauvegarde"
+            tab == 6 && bodyView == "health" -> "Santé"
+            programsHubOpen -> "tes ambitions"
+            tab == 5 -> "Entraîner"
+            else -> "Jour"
+        }
+        trainingRecapId = null
+        openAssistantWithContext(prompt, selection)
+        assistantOriginKey = null; assistantOriginIntent = null
+        assistantScreenReturn = origin; assistantScreenTitle = title
+    }
+    val restoreAssistantScreen: () -> Unit = {
+        val origin = assistantScreenReturn
+        assistantScreenReturn = emptyMap()
+        assistantScreenTitle = ""
+        assistantOpen = false; assistantInitialPrompt = ""; assistantInitialContextJson = null
+        if (origin.isNotEmpty()) {
+            goToTab(origin["tab"]?.toIntOrNull() ?: 0)
+            jourView = origin["jour"] ?: "today"; bodyView = origin["body"] ?: "digital"
+            programsHubOpen = origin["programs"] == "true"
+            settingsOpen = origin["settings"] == "true"; syncHubOpen = origin["syncHub"] == "true"
+            history = origin["history"] == "true"; coachOpen = origin["coach"] == "true"
+            testsOpen = origin["tests"] == "true"; programsOpen = origin["runningPrograms"] == "true"
+            goalProgramsOpen = origin["goalPrograms"] == "true"
+            testRequest = origin["testRequest"]
+            assistantProgramId = origin["programId"]?.takeIf { id -> vm.state.value.goalPrograms.any { it.id == id } }
+            routeOpen = origin["route"] == "true"
+            val returnedSessionId = origin["liveSession"]
+            liveOpen = origin["live"] == "true" && returnedSessionId != null && vm.state.value.live?.id == returnedSessionId
+            ambitionGoalId = origin["ambition"]?.takeIf { id -> vm.state.value.goals.any { it.id == id } }
+            if (origin["ambition"] != null && ambitionGoalId == null)
+                vm.message.value = "Cette ambition n’est plus dans le journal. Tu peux retrouver tes autres ambitions."
+            ambitionOpen = origin["creation"] == "true"
+            trainingRecapId = origin["recap"]?.takeIf { id -> vm.state.value.sessions.any { it.id == id && it.finished != null } }
+            if (origin["live"] == "true" && !liveOpen) {
+                val finished = vm.state.value.sessions.singleOrNull { it.id == returnedSessionId && it.finished != null }
+                if (finished != null) trainingRecapId = finished.id
+                else vm.message.value = "Cette séance n’est plus active. Tu retrouves tes séances dans Entraîner."
+            }
+            syncPage = SyncPage.entries.firstOrNull { it.name == origin["sync"] }
+            detailId = origin["detail"]?.takeIf { id -> vm.pack.exercises.any { it.id == id } }
+            coachRoadmapId = origin["coachGoal"]; coachReturnTab = origin["coachReturn"]?.toIntOrNull()
+            healthMetricKey = origin["healthMetric"]
+            if (healthMetricKey != null) healthMetricRequest++
+            if (ambitionOpen) {
+                val editing = ambitionController.editingGoalId.value
+                if (editing != null && vm.state.value.goals.none { it.id == editing }) {
+                    ambitionController.closeEditor(); ambitionOpen = false
+                    vm.message.value = "Cette ambition n’est plus disponible. Ton autre brouillon est conservé."
+                } else if (ambitionController.presentation.value.understanding.confirmed) ambitionController.refresh()
+            }
+        } else leaveSearchIfClear()
+    }
+    BackHandler(enabled = assistantOpen && assistantScreenReturn.isNotEmpty() && detailId == null) { restoreAssistantScreen() }
     val openHealthMetric: (String) -> Unit = { key ->
         selectFeature("health")
         healthMetricKey = key
@@ -973,7 +1156,7 @@ fun SportApp(
         liveReturnRoute = routeOpen
         routeOpen = false
         detailId = null
-        chosenPlanJson = null
+        chosenPlanId = null; navigationMemory.previewPlan.value = null
         trainingRecapId = null
         modal = null
         liveOpen = state.live != null
@@ -1031,12 +1214,15 @@ fun SportApp(
         val dismissAtelierSheet = rememberAmbitionSheetDismissal(atelierSheetState, writingAtelier, closeAmbitionAtelier)
         ModalBottomSheet(onDismissRequest = dismissAtelierSheet, sheetState = atelierSheetState) {
             val ambitionModelReading by ambitionController.modelReading.collectAsState()
+            VolatileUiStateHost(navigationMemory.creationUiState) {
             AmbitionAtelier2027(ambitionScene,
                 { if (!writingAtelier) ambitionController.edit(it) },
                 { if (!writingAtelier) ambitionController.confirmUnderstanding() },
                 { if (!writingAtelier) ambitionController.showStep(it) },
                 onClose = closeAmbitionAtelier,
                 modelReading = ambitionModelReading,
+                localReadState = ambitionLocalReadState,
+                onRetryLocalRead = ambitionController::retryModelRead,
                 onSession = { candidate ->
                     if (!writingAtelier) {
                         ambitionController.dismissReview(); ambitionOpen = false; showPlan(candidate.plan)
@@ -1073,9 +1259,17 @@ fun SportApp(
                         ambitionController.dismissReview(); proofInspector.open(source)
                     }
                 },
+                creationQuestionIds = creationQuestionIds,
+                onCreationQuestionAnswered = { id -> creationQuestionIds = (creationQuestionIds + id).distinct().take(3) },
+                pendingCreationAnswer = navigationMemory.pendingCreationAnswer,
+                pendingCreationQuestionId = navigationMemory.pendingCreationQuestionId,
+                onAdvancedExerciseGoal = { modal = "exercise-goal" },
+                creationBusy = ambitionCreationBusy,
+                creationZoneId = civilClock.zone.id,
+                onAsk = { askScreenContext(null, "Aide-moi à préciser cette ambition : " + ambitionScene.phrase) },
                 compactCreation = ambitionEditingGoalId == null,
                 phraseEditable = ambitionEditingGoalId == null,
-                prepareLabelFr = if (ambitionEditingGoalId == null) "Préparer l'adoption de cette ambition" else "Revoir les conditions de cette ambition",
+                prepareLabelFr = if (ambitionEditingGoalId == null) "Vérifier et créer mon programme" else "Revoir les conditions de cette ambition",
                 noticeFr = ambitionNotice,
                 closeLabelFr = if (ambitionEditingGoalId == null) "Garder le brouillon et fermer" else "Fermer sans valider les conditions",
                 onOpenThread = {
@@ -1085,6 +1279,7 @@ fun SportApp(
                     }
                 },
                 modifier = Modifier.fillMaxHeight(0.95f))
+            }
         }
     }
     if (ambitionPlacementOpen) {
@@ -1162,6 +1357,11 @@ fun SportApp(
         }
     }
     actionView?.takeUnless { staleAction }?.let { view ->
+        val reviewWindow = LocalContext.current.healthActivity()?.window
+        DisposableEffect(reviewWindow) {
+            val release = HealthWindowPrivacy.acquire(reviewWindow)
+            onDispose { release() }
+        }
         ModalBottomSheet(onDismissRequest=vm::dismissActionDraft,
             sheetState=rememberModalBottomSheetState(skipPartiallyExpanded=true)) {
             Column(Modifier.verticalScroll(rememberScrollState()).padding(16.dp)) {
@@ -1221,24 +1421,30 @@ fun SportApp(
     var askKeys by rememberSaveable { mutableStateOf("") }
     val askStack = remember(askKeys) { askKeys.split('\u001F').mapNotNull { com.programmesport.experience.copilot.SelfNode.parse(it.ifEmpty { null }) } }
     val askOpen: (com.programmesport.experience.copilot.SelfNode) -> Unit = { node -> askKeys = node.key }
-    var assistantOriginKey by rememberSaveable { mutableStateOf<String?>(null) }
-    var assistantOriginIntent by rememberSaveable { mutableStateOf<String?>(null) }
-    var assistantReturnTab by rememberSaveable { mutableStateOf<Int?>(null) }
-    var assistantReturnDetail by rememberSaveable { mutableStateOf<String?>(null) }
     val askAct: (com.programmesport.experience.copilot.AskAction) -> Unit = { action ->
         askKeys = ""
         when (action) {
             is com.programmesport.experience.copilot.AskAction.Open -> when (val n = action.node) {
                 is com.programmesport.experience.copilot.SelfNode.Goal -> openGoal(n.id, true)
-                is com.programmesport.experience.copilot.SelfNode.Session -> if(state.sessions.any { it.id == n.id }) trainingRecapId = n.id else vm.message.value = "Cette séance n’existe plus."
-                is com.programmesport.experience.copilot.SelfNode.SetRecord -> if(state.sessions.any { it.id == n.sessionId && it.actual.any { s -> s.id == n.setId } }) trainingRecapId = n.sessionId else vm.message.value = "Cette série n’existe plus."
-                is com.programmesport.experience.copilot.SelfNode.Activity -> state.activities.firstOrNull { it.id == n.id }?.let { activity = it; modal = "activity-details" } ?: run { vm.message.value = "Cette activité n’existe plus." }
+                is com.programmesport.experience.copilot.SelfNode.Session -> vm.state.value.sessions.singleOrNull { it.id == n.id }?.let { source ->
+                    if (source.finished != null) trainingRecapId = source.id
+                    else if (vm.state.value.live?.id == source.id) { assistantOpen = false; resumeLive(); liveOpen = true }
+                    else vm.message.value = "Cette séance n’est pas la séance active. Relis les séances conservées."
+                } ?: run { vm.message.value = "Cette séance n’existe plus." }
+                is com.programmesport.experience.copilot.SelfNode.SetRecord -> vm.state.value.sessions.singleOrNull {
+                    it.id == n.sessionId && it.actual.any { s -> s.id == n.setId }
+                }?.let { source ->
+                    if (source.finished != null) trainingRecapId = source.id
+                    else if (vm.state.value.live?.id == source.id) { assistantOpen = false; resumeLive(); liveOpen = true }
+                    else vm.message.value = "La séance de cette série n’est plus active. Relis sa source."
+                } ?: run { vm.message.value = "Cette série n’existe plus." }
+                is com.programmesport.experience.copilot.SelfNode.Activity -> vm.state.value.activities.singleOrNull { it.id == n.id }?.let { activity = it; modal = "activity-details" } ?: run { vm.message.value = "Cette activité n’existe plus." }
                 is com.programmesport.experience.copilot.SelfNode.Exercise -> vm.pack.exercises.firstOrNull { it.id == n.id }?.let(showExercise) ?: run { vm.message.value = "Cet exercice n’existe plus." }
                 is com.programmesport.experience.copilot.SelfNode.Muscle -> askKeys = n.key
-                is com.programmesport.experience.copilot.SelfNode.Route -> if(state.routes.any { it.id == n.id }) {
+                is com.programmesport.experience.copilot.SelfNode.Route -> if(vm.state.value.routes.any { it.id == n.id }) {
                     showRoutes(null); routeOpenSavedRequest++; routeOpenSavedId = n.id
                 } else vm.message.value = "Cet itinéraire n’existe plus."
-                is com.programmesport.experience.copilot.SelfNode.Test -> state.tests.firstOrNull { it.id == n.id }?.let {
+                is com.programmesport.experience.copilot.SelfNode.Test -> vm.state.value.tests.singleOrNull { it.id == n.id }?.let {
                     testRequest = "result:${it.id}"; testsOpen = true
                 } ?: run { vm.message.value = "Ce résultat de test n’existe plus." }
                 is com.programmesport.experience.copilot.SelfNode.HealthMetric -> openHealthMetric(n.metric)
@@ -1264,7 +1470,7 @@ fun SportApp(
         if (selection != null) openAssistantWithContext(prompt, selection) else openAssistantWithPrompt(prompt)
     }
     // Retour à la région d'origine : quand l'écran qu'elle a ouvert se referme et que le Corps est de nouveau visible.
-    val overlay = detailId != null || trainingRecapId != null || chosenPlanJson != null || modal != null || coachOpen || testsOpen || assistantOpen || liveOpen
+    val overlay = detailId != null || trainingRecapId != null || chosenPlanId != null || modal != null || coachOpen || testsOpen || assistantOpen || liveOpen
     BackHandler(enabled = threadReturnTab != null && tab == 0 && jourView == "thread" && !overlay) {
         val origin = requireNotNull(threadReturnTab)
         val originView = threadReturnView
@@ -1279,6 +1485,7 @@ fun SportApp(
     }
     val narrationPolicy by vm.narrationPolicy.collectAsState()
     CompositionLocalProvider(LocalActivityRecordNavigation provides recordNavigation, LocalAsk provides askOpen,
+        LocalGoalFormZone provides civilClock.zone,
         LocalSelfWorld provides selfHost.world, LocalAskAct provides askAct, LocalNarrate provides vm::narrate, LocalNarrationPolicy provides narrationPolicy, LocalDayWeather provides vm.dayWeatherHost,
         LocalOpenDigitalBody provides { goToTab(6); bodyView = "digital" },
         LocalWeekReview provides { weekReviewSource = false; weekReviewAssistant = false; weekReviewOpen = true }) {
@@ -1294,7 +1501,9 @@ fun SportApp(
         ask = { prompt, selection ->
             weekReviewSource = false; weekReviewAssistant = true
             assistantOriginKey = null; assistantOriginIntent = null
-            openAssistantWithContext(prompt, selection)
+            val question = AssistantScreenQuestions.week(civilClock.day, civilClock.zone)
+            askScreenContext(selection ?: question.selection, prompt)
+            assistantScreenTitle = "ta semaine"
         })
     // While typing, give the transcript the space occupied by global tools. They
     // return with the keyboard closed; navigation callbacks and Android Back stay intact.
@@ -1334,6 +1543,15 @@ fun SportApp(
             // Reserve the receipt's height in Scaffold's content padding on every screen.
             // The Assistant keeps its own receipt above its composer.
             if (!assistantOpen) SnackbarHost(snackbar, Modifier.fillMaxWidth().testTag("global-receipt-dock"))
+            if (!(routeOpen && routeOutingVisible)) OutdoorRecordingAccess2027(outingRuntime,outingBadge) {id ->
+                if(outingRuntime.state.value.metadata?.id==id) {
+                    openedOutingId=id
+                    measuredTraceId=null;openTraceRestore=false
+                    openedOutingRequest++
+                    if(!routeOpen)routeOriginTab=tab
+                    routeOpen=true;tab=3;modal=null;detailId=null
+                }
+            }
             if (!(routeOpen && routeOutingVisible) && !liveVisible) {
             state.live?.takeIf { state.loaded && !liveVisible && state.liveBenchmark == null }?.let { live ->
                 var minute by remember { mutableLongStateOf(System.currentTimeMillis() / 60_000) }
@@ -1345,13 +1563,6 @@ fun SportApp(
                     resumeLive()
                 })
             }
-            outingBadge?.let { badge -> LiveOutingBar(badge, open = {
-                openedOutingId = outingRuntime.state.value.metadata?.id
-                measuredTraceId=null;openTraceRestore=false
-                openedOutingRequest++
-                if (!routeOpen) routeOriginTab = tab
-                routeOpen = true; tab = 3; modal = null; detailId = null
-            }) }
             val primary = when {
                 settingsOpen -> -1
                 liveVisible -> 5
@@ -1382,7 +1593,7 @@ fun SportApp(
                 QuickAction2027("Activité libre", SportIcons.Edit, "activity") { activity = null; modal = "activity" },
                 QuickAction2027("Douleur", SportIcons.Protection, "pain") { pain = null; modal = "pain" },
                 QuickAction2027("Ma semaine", SportIcons.Today, "week-review") { weekReviewSource = false; weekReviewAssistant = false; weekReviewOpen = true },
-                QuickAction2027("Ambition", SportIcons.Edit, "ambition") { ambitionOpen = true },
+                QuickAction2027("Créer", SportIcons.Edit, "ambition") { openCreation() },
                 QuickAction2027("Assistant", SportIcons.Assistant, "assistant") { goToTab(7) },
             )
             // L'orbe incarné : l'intention vient du brief (calculé hors fil principal) ; sans lui, le geste de toujours.
@@ -1412,9 +1623,28 @@ fun SportApp(
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     CircularProgressIndicator()
                 }
+            } else if (!welcomeClosed && tab == 0 && !routeOpen && !liveVisible && !assistantOpen &&
+                !syncHubOpen && syncPage == null && !settingsOpen && !programsHubOpen && !testsOpen &&
+                !coachOpen && !ambitionOpen && ambitionGoalId == null && modal == null && chosenPlan == null &&
+                trainingRecapId == null && state.liveBenchmark == null && state.goals.isEmpty() &&
+                state.activities.isEmpty() && state.sessions.isEmpty() && state.tests.isEmpty() &&
+                state.observations.isEmpty() && state.pain.isEmpty() && state.routes.isEmpty()) {
+                CreationWelcome2027(onCreate = {
+                    welcomeClosed = true
+                    runCatching { welcomeMemory.close(welcomeKey) }
+                    openCreation()
+                })
             } else if (routeOpen) {
-                val routePlan = routePlanJson?.let { Codec.json.decodeFromString<Plan>(it) }
+                val routePlan = navigationMemory.routePlan.value?.takeIf { it.id == routePlanId }
                 screenStates.SaveableStateProvider("planner-${routePlan?.id ?: "free"}") {
+                    Column(Modifier.fillMaxSize()) {
+                    if (!routeOutingVisible) {
+                        val routeContext by vm.routeController.state.collectAsStateWithLifecycle()
+                        val savedRoute = routeContext.selected?.id?.takeIf { id -> state.routes.any { it.id == id } }
+                        AssistantContextEntry(if (savedRoute != null) AssistantScreenQuestions.route(savedRoute)
+                            else AssistantScreenQuestion("Aide-moi à préparer une sortie Outdoor adaptée à mon programme."), askScreenContext)
+                    }
+                    Box(Modifier.weight(1f)) {
                     RoutePlannerScreen(
                         vm,
                         state,
@@ -1436,6 +1666,8 @@ fun SportApp(
                         openRecordingId = openedOutingId, openRecordingRequest = openedOutingRequest,
                         openTraceRestore=openTraceRestore,
                     )
+                    }
+                    }
                 }
             } else if (detailId != null) {
                 vm.pack.exercises
@@ -1467,6 +1699,7 @@ fun SportApp(
             } else if (liveVisible) {
                 // Entraînement 2027 : la séance comme objet vivant (TRAINING-2027), réductible.
                 screenStates.SaveableStateProvider("live-session:${state.live!!.id}") {
+                VolatileUiStateHost(navigationMemory.sessionUiState("live", state.live!!.id)) {
                 TrainingLiveHost(
                     vm,
                     state,
@@ -1480,7 +1713,9 @@ fun SportApp(
                     },
                     finished = { trainingRecapId = it; liveOpen = false },
                     minimize = minimizeLive,
+                    onAsk = askScreenContext,
                 )
+                }
                 }
             } else if (ambitionGoalId != null) {
                 val page = ambitionPage?.takeIf { it.goalId == ambitionGoalId }
@@ -1488,14 +1723,53 @@ fun SportApp(
                     TextButton({ ambitionGoalId = null }) { Text("Retour aux ambitions") }
                     Text(if (ambitionPageReading) "Lecture des faits de ton ambition…" else "Cette ambition ne peut pas être affichée. Aucun fait n'est inventé.")
                 } else screenStates.SaveableStateProvider("ambition:${page.goalId}") {
+                val progress = computed(page.titleFr, state.entries, civilClock.day, civilClock.zone.id, civilClock.refresh) {
+                    val now = System.currentTimeMillis()
+                    val sheet = com.programmesport.programme.ProgramSheet.parse(page.titleFr,
+                        Instant.ofEpochMilli(now).atZone(civilClock.zone).toLocalDate(), vm.pack.exercises)
+                    ProgramProgressBinding.read(com.programmesport.programme.ProgramProgress.read(sheet,
+                        state.input(vm.pack), state.tests, now, state.observations, civilClock.zone), civilClock.zone,
+                        ambitionId = page.goalId)
+                }
+                val references = computed(page.goal, state.entries, civilClock.day, civilClock.zone.id, civilClock.refresh) {
+                    val now = System.currentTimeMillis()
+                    val sheet = com.programmesport.programme.ProgramSheet.parse(page.goal.name,
+                        Instant.ofEpochMilli(now).atZone(civilClock.zone).toLocalDate(), vm.pack.exercises)
+                    com.programmesport.programme.ProgramReferences.read(sheet, state.input(vm.pack), state.tests, now, state.observations)
+                }
                 AmbitionDetail2027(page, availableDays = state.settings.weeklyMinutes.orEmpty().filterValues { it > 0 }.keys,
-                    referenceLines = remember(page.goalId, state.activities, state.tests, state.observations) {
-                        state.goals.firstOrNull { it.id == page.goalId }?.let { g ->
-                            val sheet = com.programmesport.programme.ProgramSheet.parse(g.name, java.time.LocalDate.now(), vm.pack.exercises)
-                            com.programmesport.programme.ProgramReferences.read(sheet, state.input(vm.pack), state.tests, System.currentTimeMillis(), state.observations)
-                                .map(com.programmesport.programme.ProgramReferences::lineFr)
-                        }.orEmpty()
+                    firstReferences = references.value?.let { FirstProgramReferenceBinding.read(it, page.path.sessions) },
+                    progressReadings = progress.value.orEmpty(),
+                    progressSelectionMemory = navigationMemory.progressSelections,
+                    onOpenProgressSource = { source ->
+                        val resolved = ProgressSources.resolve(source, vm.state.value)
+                        if (resolved == null) vm.message.value = "Ce repère a changé ou sa source n’est plus disponible. Relis la progression."
+                        else when (resolved.navigation.kind) {
+                            "session" -> trainingRecapId = resolved.navigation.id
+                            "activity" -> vm.state.value.activities.singleOrNull { it.id == resolved.navigation.id }?.let {
+                                activity = it; modal = "activity-details"
+                            }
+                            "test" -> {
+                                ambitionTestReturnGoalId = page.goalId; ambitionTestReturnAtelier = false
+                                ambitionGoalId = null; testRequest = "result:${resolved.navigation.id}"; testsOpen = true
+                            }
+                            "observation" -> vm.state.value.observations.singleOrNull { it.id == resolved.navigation.id }?.let {
+                                observation = it; modal = "observation"
+                            }
+                            else -> vm.message.value = "Cette source ne peut pas être ouverte depuis la progression."
+                        }
                     },
+                    onAskProgressSource = { source ->
+                        val resolved = ProgressSources.resolve(source, vm.state.value)
+                        val question = resolved?.question
+                        if (question != null) askScreenContext(question.selection, question.prompt)
+                        else vm.message.value = "Ouvre la source pour relire ce repère. Aucune autre mesure n’a été choisie."
+                    },
+                    onAsk = {
+                        val question = AssistantScreenQuestions.ambition(page.goalId)
+                        askScreenContext(question.selection, question.prompt)
+                    },
+                    referenceLines = references.value.orEmpty().map(com.programmesport.programme.ProgramReferences::lineFr),
                     onBack = { ambitionGoalId = null },
                     onRefresh = { ambitionGoalId?.let(vm::readAmbitionPage) },
                     onClarifyConditions = { ambitionController.openGoal(page.goalId); ambitionOpen = true },
@@ -1513,7 +1787,7 @@ fun SportApp(
                     onUndoAction = { vm.actionReceipt.value?.undo?.let(vm::undoJournalChange) },
                     onOpenThread = { goToTab(0); jourView = "thread" },
                     refreshing = ambitionPageReading,
-                    zoneId = state.settings.timeZoneId ?: "UTC")
+                    zoneId = civilClock.zone.id)
                 }
             } else if (coachOpen) {
                 screenStates.SaveableStateProvider("coach") {
@@ -1526,12 +1800,16 @@ fun SportApp(
                 screenStates.SaveableStateProvider("assistant") {
                     val originNode = com.programmesport.experience.copilot.SelfNode.parse(assistantOriginKey)
                     val originScene = remember(originNode, selfHost.world) { originNode?.let { n -> selfHost.world?.let { com.programmesport.experience.copilot.AskComposer.scene(n, it) } } }
-                    val origin = originScene?.let { sc -> AssistantOrigin(sc.titleFr, sc.natureFr, sc.intents.firstOrNull { it.id == assistantOriginIntent }?.card) {
+                    val origin = if (assistantScreenReturn.isNotEmpty()) AssistantOrigin(assistantScreenTitle,
+                        "Écran consulté", null, restoreAssistantScreen) else originScene?.let { sc -> AssistantOrigin(sc.titleFr, sc.natureFr, sc.intents.firstOrNull { it.id == assistantOriginIntent }?.card) {
                         assistantOpen = false; assistantInitialPrompt = ""; assistantInitialContextJson = null
                         assistantReturnTab?.let { tab = it }; detailId = assistantReturnDetail
                         assistantOriginKey = null; assistantOriginIntent = null; askKeys = sc.node.key
                     } }
-                    AssistantScreenConnected(vm,state,{assistantOpen=false; assistantInitialPrompt=""; assistantInitialContextJson=null; assistantOriginKey=null; leaveSearchIfClear()}, assistantInitialPrompt,
+                    AssistantScreenConnected(vm,state,{
+                        if (assistantScreenReturn.isNotEmpty()) restoreAssistantScreen()
+                        else { assistantOpen=false; assistantInitialPrompt=""; assistantInitialContextJson=null; assistantOriginKey=null; leaveSearchIfClear() }
+                    }, assistantInitialPrompt,
                         origin = origin,
                         receipt = { SnackbarHost(snackbar, Modifier.testTag("assistant-receipt-dock")) },
                         // Relais Work C01 : un contexte sauvegardé illisible est abandonné, jamais un plantage à la reprise.
@@ -1550,6 +1828,8 @@ fun SportApp(
                             "timeline" -> runCatching { java.time.LocalDate.parse(destination.id) }.fold(
                                 { askAct(com.programmesport.experience.copilot.AskAction.OpenTimeline(it)) },
                                 { vm.message.value = "Date du Fil invalide." })
+                            "health" -> { assistantScreenReturn = emptyMap(); selectFeature("health") }
+                            "backup" -> { assistantScreenReturn = emptyMap(); selectFeature("backup") }
                             "planning" -> modal = "planning"
                             "pain-form" -> askAct(com.programmesport.experience.copilot.AskAction.NotePain(destination.id))
                             "activity" -> navigationState.activities.firstOrNull { it.id==destination.id }?.let { activity=it;modal="activity-details" }
@@ -1575,12 +1855,15 @@ fun SportApp(
                         SyncPage.SAMSUNG -> SamsungHealthEntry(historyCatchUpOnly = historyCatchUpChannel == "SAMSUNG_DIRECT") {
                             syncPage = null; historyCatchUpChannel = null; leaveSearchIfClear()
                         }
-                        SyncPage.HEALTH_LIBRARY -> HealthConnectDataEntry(browseOnly=true,onSources={selectFeature("sync")},onAssistant={selectFeature("assistant")}) {syncPage=null;leaveSearchIfClear()}
+                        SyncPage.HEALTH_LIBRARY -> HealthConnectDataEntry(browseOnly=true,onSources={selectFeature("sync")},onAssistant={askScreenContext(AssistantScreenQuestions.health.selection, AssistantScreenQuestions.health.prompt)}) {syncPage=null;leaveSearchIfClear()}
                         SyncPage.HEALTH_CONNECT -> HealthConnectDataEntry(legacy={syncPage=null;modal="health-connect"},
                             historyCatchUpOnly=historyCatchUpChannel == "HEALTH_CONNECT",
                             onBackup={syncPage=SyncPage.HEALTH_BACKUP;historyCatchUpChannel=null}) { syncPage=null;historyCatchUpChannel=null;leaveSearchIfClear() }
                         SyncPage.FILE_IMPORT -> ActivityFileImportScreen(vm) { syncPage = null; leaveSearchIfClear() }
-                        SyncPage.HEALTH_BACKUP -> UnifiedBackupScreen(vm) { syncPage = null; leaveSearchIfClear() }
+                        SyncPage.HEALTH_BACKUP -> Column(Modifier.fillMaxSize()) {
+                            AssistantContextEntry(AssistantScreenQuestions.backup, askScreenContext)
+                            Box(Modifier.weight(1f)) { UnifiedBackupScreen(vm) { syncPage = null; leaveSearchIfClear() } }
+                        }
                         null -> Unit
                     }
                 }
@@ -1666,12 +1949,13 @@ fun SportApp(
                         when (key) { "sessions" -> goToTab(5); "programs" -> selectFeature("programs"); else -> selectFeature("exercises") } }
                     if (!ambitionCatalogue) {
                         Column(Modifier.weight(1f)) {
-                            Ambition2027(state.goals.filter(com.programmesport.chemin.c6.AmbitionAdoption::isAmbition), onNewAmbition = { ambitionController.closeEditor(); ambitionController.edit(""); ambitionOpen = true },
+                            Ambition2027(state.goals.filter(com.programmesport.chemin.c6.AmbitionAdoption::isAmbition), onNewAmbition = openCreation,
                                 onOpenGoal = { goal -> ambitionGoalId = goal.id },
                                 modifier = Modifier.weight(1f),
                                 draftPhrase = ambitionScene.phrase.takeIf { it.isNotBlank() && adoptedAmbitionId == null && ambitionEditingGoalId == null },
                                 onResumeDraft = { ambitionOpen = true },
-                                zoneId = state.settings.timeZoneId ?: "UTC")
+                                onAsk = { askScreenContext(null, "Explique mes ambitions et les programmes en cours.") },
+                                zoneId = civilClock.zone.id)
                             TextButton({ ambitionCatalogue = true }, Modifier.fillMaxWidth()) { Text("Voir les préparations et objectifs existants") }
                         }
                     } else ProgramsHost(vm, state,
@@ -1727,6 +2011,7 @@ fun SportApp(
                                 }
                             else Column(Modifier.fillMaxSize()) {
                                 SpaceTabs(Universe.TODAY, listOf("today" to "Aujourd'hui", "thread" to "Le Fil", "story" to "Chapitres"), jourView) { threadReturnTab = null; threadReturnView = null; jourView = it }
+                                if (jourView == "today") AssistantContextEntry(AssistantScreenQuestions.today, askScreenContext)
                                 if (jourView == "story") Story2027(selfHost.world, remember(vm.pack) { vm.pack.exercises.associateBy { it.id } }, state.live, askAct, openRecap = { trainingRecapId = it }, preparedBook = selfHost.book, bookPreparedByHost = true)
                                 else if (jourView == "thread") LifeThread2027(vm, state, focusRequest = threadFocus, consumeFocus = { threadFocus = null },
                                     openActivity = { id ->
@@ -1757,12 +2042,24 @@ fun SportApp(
                                     { testsOpen = true },
                                     { programsOpen = true },
                                     selectFeature,
-                                    openAssistantWithPrompt,
+                                    { prompt -> askScreenContext(null, prompt) },
                                     openHealthMetric,
                                     openExercise = { id -> vm.pack.exercises.firstOrNull { it.id == id }?.let(showExercise) },
                                     openGoal = { id -> val origin=tab; selectFeature("coach"); coachRoadmapId = id; coachReturnTab=origin },
                                     resumeLive = resumeLive, onSessionSwitchAction = dispatchSessionSwitch,
                                     pathFeed = pathFeed, onReviewPath = openPathReview,
+                                    proactive = { ProactiveDailyCoach(vm, state, navigate = { destination ->
+                                        when (destination.kind) {
+                                            "session" -> vm.state.value.sessions.singleOrNull { it.id == destination.id }?.let { current ->
+                                                if (current.finished == null) resumeLive() else trainingRecapId = current.id
+                                            }
+                                            "activity" -> vm.state.value.activities.singleOrNull { it.id == destination.id }?.let { current ->
+                                                activity = current; modal = "activity-details"
+                                            }
+                                            else -> selectFeature(destination.kind)
+                                        }
+                                    },
+                                        started = { dispatchSessionSwitch(com.programmesport.experience.training.OnDemandAction2027.RESUME_SESSION) }) },
                                 )
                             }
                         1 ->
@@ -1817,6 +2114,7 @@ fun SportApp(
                         // Entraînement 2027 (TRAINING-2027) : séance en cours, prochaine séance, suite, dernières séances, univers.
                         5 -> Column(Modifier.fillMaxSize()) { SpaceTabs(Universe.TRAINING, listOf("sessions" to "Séances", "programs" to "Ambitions", "exercises" to "Exercices"), "sessions") { key ->
                         when (key) { "sessions" -> goToTab(5); "programs" -> selectFeature("programs"); else -> selectFeature("exercises") } }
+                        AssistantContextEntry("Explique mon programme, ma prochaine séance et les choix possibles aujourd’hui.", onAsk = askScreenContext)
                         TrainingHomeHost(vm, state, showPlan, selectFeature, orbRequest = orbRequest,
                             history = { history = true; tab = 1 }, activity = { modal = "activity" }, calibration = { modal = "calibration" },
                             resumeLive = resumeLive, openRecap = { trainingRecapId = it }, onSessionSwitchAction = dispatchSessionSwitch) }
@@ -1839,7 +2137,10 @@ fun SportApp(
                             val taxonomy = selfHost.world?.anatomy?.taxonomy
                             if (taxonomy != null) BodyAmbitionHost(vm.repo, vm.pack, taxonomy, state.entries, renderBody)
                             else renderBody(BodyAmbitionState.Unavailable)
-                        } else
+                        } else Column(Modifier.fillMaxSize()) {
+                        AssistantContextEntry(AssistantScreenQuestions.health, askScreenContext)
+                        VolatileUiStateHost(navigationMemory.healthUiState) {
+                        HealthCivilZoneHost(civilClock) {
                         Health2027Connected(
                             vm,
                             // Corps : le corps vivant d'abord (séries réelles des 7 derniers jours), la santé mesurée ensuite.
@@ -1847,7 +2148,7 @@ fun SportApp(
                             sources = { selectFeature("sync") },
                             review = { modal = "health-connect" },
                             archive = { syncPage = SyncPage.HEALTH_LIBRARY },
-                            assistant = openAssistantWithContext,
+                            assistant = { prompt, selection -> askScreenContext(selection, prompt) },
                             openHistoryCatchUp = { channel ->
                                 historyCatchUpChannel=channel.name
                                 syncPage=when(channel) {
@@ -1865,7 +2166,7 @@ fun SportApp(
                                 }
                             },
                             openMobility = vm.pack.templates.firstOrNull { it.id == "mobility" }?.let { t -> { showPlan(t) } },
-                        ) }
+                        ) } } } }
                         2 -> Column(Modifier.fillMaxSize()) { SpaceTabs(Universe.TRAINING, listOf("sessions" to "Séances", "programs" to "Ambitions", "exercises" to "Exercices"), "exercises") { key ->
                         when (key) { "sessions" -> goToTab(5); "programs" -> selectFeature("programs"); else -> selectFeature("exercises") } }
                             LibraryScreen(
@@ -1903,11 +2204,11 @@ fun SportApp(
                     p,
                     busy,
                     error = startError,
-                    onDismiss = { chosenPlanJson = null; leaveSearchIfClear() },
+                    onDismiss = { chosenPlanId = null; navigationMemory.previewPlan.value = null; leaveSearchIfClear() },
                     onStart = {
                         startError = null
                         val saved: () -> Unit = {
-                            chosenPlanJson = null
+                            chosenPlanId = null; navigationMemory.previewPlan.value = null
                             modal = null
                             programsOpen = false
                             programsHubOpen = false
@@ -1927,6 +2228,7 @@ fun SportApp(
         }
     trainingRecapId?.let { id ->
         state.sessions.firstOrNull { it.id == id && it.finished != null }?.let { session ->
+            VolatileUiStateHost(navigationMemory.sessionUiState("recap", session.id)) {
             TrainingRecapHost(vm, state, session, busy, { trainingRecapId = null; leaveSearchIfClear() }, showExercise,
                 returnToTest = {
                     trainingRecapId = null; liveOpen = false; programsHubOpen = true
@@ -1935,11 +2237,33 @@ fun SportApp(
                     trainingRecapId = null; liveOpen = false; testsOpen = false; programsHubOpen = true
                 },
                 editActivity = state.activities.firstOrNull { it.id == id }?.let { saved -> { trainingRecapId = null; activity = saved; modal = "activity" } },
-                previewPlan = { p -> trainingRecapId = null; showPlan(p) })
+                previewPlan = { p -> trainingRecapId = null; showPlan(p) },
+                onAsk = askScreenContext,
+                proactive = { ProactiveSessionCoach(vm, state, session,
+                    started = { trainingRecapId = null; dispatchSessionSwitch(com.programmesport.experience.training.OnDemandAction2027.RESUME_SESSION) }) })
+            }
         }
     }
     if (backupNeedsPassword)
         BackupPasswordDialog(false, busy, vm::cancelBackupImport, error = backupImportError, submit = vm::unlockBackup)
+    val modalOwner = modal?.let { kind ->
+        val id = when (kind) {
+            "activity", "activity-details" -> activity?.id
+            "goal" -> goal?.id
+            "pain" -> pain?.id
+            "observation" -> observation?.id
+            "equipment" -> equipment?.id
+            else -> null
+        }
+        "$kind:${id.orEmpty()}"
+    }
+    LaunchedEffect(modalOwner) {
+        if (navigationMemory.modalOwner != modalOwner) {
+            navigationMemory.modalUiState.clear()
+            navigationMemory.modalOwner = modalOwner
+        }
+    }
+    VolatileUiStateHost(navigationMemory.modalUiState) {
     when (modal) {
         "backup-password" ->
             BackupPasswordDialog(true, busy, { modal = null }) { password ->
@@ -1967,8 +2291,10 @@ fun SportApp(
         "activity-details" -> activity?.let { saved ->
             ActivityRecordDetails(saved, vm.pack,
                 onStartPlanned=if(saved.state==ActivityState.PLANNED && saved.targets.isNotEmpty()) ({
-                    chosenPlanJson=Codec.json.encodeToString(WeekActions.adoptedPlan(saved))
-                    modal=null
+                    val current = vm.state.value.activities.singleOrNull { it.id == saved.id }
+                    if (current == null || current != saved || current.state != ActivityState.PLANNED || current.targets.isEmpty())
+                        vm.message.value = "Cette séance prévue a changé. Rouvre sa fiche avant son aperçu."
+                    else { showPlan(WeekActions.adoptedPlan(current)); modal=null }
                 }) else null,
                 onCorrect={fresh -> recordNavigation.correct(fresh)},
                 onRemove={vm.deleteWorkout(saved.id) {modal=null;leaveSearchIfClear()}},
@@ -2005,6 +2331,12 @@ fun SportApp(
             ObservationForm(observation, state.observations, { modal = null }) { o ->
                 vm.save("observation", o.id, Codec.json.encodeToString(o), o.at) { modal = null }
             }
+        "exercise-goal" -> ExerciseGoalForm(null, vm.pack, state.equipment, { modal = null }) { selected ->
+            vm.save("goal", selected.id, Codec.json.encodeToString(selected)) {
+                modal = null
+                if (ambitionOpen && ambitionController.presentation.value.understanding.confirmed) ambitionController.refresh()
+            }
+        }
         "goal" ->
             GoalForm(goal, vm.pack, { modal = null }) { g ->
                 val before = state.goals.firstOrNull { it.id == g.id }
@@ -2094,7 +2426,7 @@ fun SportApp(
             Builder(vm, state, { modal = null; searchReturn = false }, course = { modal = null; testsOpen = true },
                 planning = { modal = "studio-planning" }) { p ->
                 modal = null
-                chosenPlanJson = Codec.json.encodeToString(p)
+                showPlan(p)
             }
         "studio-planning" -> {
             val draft = state.values<WorkoutDraft>(WorkoutStudio.DRAFT).firstOrNull()
@@ -2104,12 +2436,12 @@ fun SportApp(
             val sport = disciplines.singleOrNull()?.let { if (it == "combat") "martial_arts" else it }
                 ?.takeIf { id -> com.programmesport.experience.planning.PlanningForm.sports.any { it.id == id } } ?: "other"
             SportPlanningScreen(vm, { modal = "builder" }, { p ->
-                modal = null; chosenPlanJson = Codec.json.encodeToString(p)
+                modal = null; showPlan(p)
             }, initialDraft = com.programmesport.experience.planning.EngagementDraft(
                 name = draft?.name.orEmpty(), sport = sport, weekly = false,
                 minutes = null, customMinutes = true))
         }
-        "planning" -> SportPlanningScreen(vm, { modal = null }, { p -> modal = null; chosenPlanJson = Codec.json.encodeToString(p) })
+        "planning" -> SportPlanningScreen(vm, { modal = null }, { p -> modal = null; showPlan(p) })
         "reset" ->
             Confirm(
                 "Effacer le journal local ?",
@@ -2120,6 +2452,7 @@ fun SportApp(
             ) {
                 protectedAction.request("Effacer le journal local et ses révisions") {vm.reset();modal=null}
             }
+    }
     }
     if (askStack.isNotEmpty()) CompositionLocalProvider(LocalAsk provides { n -> askKeys = (askStack.map { it.key } + n.key).joinToString("\u001F") }) {
         AskSheet(askStack, selfHost.world, askHandlers,
@@ -2161,12 +2494,13 @@ fun Today(
     onSessionSwitchAction: (com.programmesport.experience.training.OnDemandAction2027) -> Unit = {},
     pathFeed: com.programmesport.experience.ambition.AmbitionPathFeedScene = com.programmesport.experience.ambition.AmbitionPathFeedScene(),
     onReviewPath: ((String) -> Unit)? = null,
+    proactive: (@Composable () -> Unit)? = null,
 ) {
     // Aujourd'hui 2027 : scène composée par `experience-2027`, gestes et effets par son réducteur.
     // Les entrées `routes`, `calibration`, `tests` et `programs` restent dans la signature pour le
     // shell ; Outdoor, prise de repères et programmes s'ouvrent depuis Entraînement.
     Today2027(vm, state, busy, preview, add, pain, navigate, openAssistantPrompt, openHealthMetric, openExercise, openGoal, resumeLive, onSessionSwitchAction,
-        pathFeed = pathFeed, onReviewPath = onReviewPath)
+        pathFeed = pathFeed, onReviewPath = onReviewPath, proactive = proactive)
 }
 
 fun blockLabel(b: Block) =

@@ -9,6 +9,7 @@ import com.programmesport.Pack
 import com.programmesport.Plan
 import com.programmesport.Session
 import com.programmesport.SessionKind
+import com.programmesport.SessionFocus
 import com.programmesport.TestResult
 import java.time.ZoneId
 
@@ -78,7 +79,7 @@ object NextSportSessionBinding {
     /**
      * La scène « Ma prochaine séance ».
      *
-     * @param requestedMinutes la durée retenue (30, 45 ou 60).
+     * @param requestedMinutes la durée explicitement retenue.
      * @param variants ce que produit CHAQUE durée demandable.
      * @param observedMinutes la durée OBSERVÉE de la dernière séance ; `null` quand elle n'est pas prouvée.
      */
@@ -113,8 +114,10 @@ object NextSportSessionBinding {
      * @param input les faits connus (journal, objectifs, douleurs, matériel, réglages).
      * @param now l'instant de la lecture.
      * @param session la séance qui vient d'être faite ; `null` = journal vide.
-     * @param requestedMinutes la durée demandée ; hors de [NextSportSession.STANDARD_MINUTES],
-     *   la liste des choix est ramenée aux durées standard et la demande est servie telle quelle.
+     * @param requestedMinutes la durée exacte demandée, ajoutée aux durées standard ; le moteur refuse
+     *   une durée hors de son contrat plutôt que de l’arrondir silencieusement.
+     * @param focus le type de travail transmis au solveur sportif existant.
+     * @param requiredExercise l’exercice qui doit réellement figurer dans le travail, hors préparation.
      */
     fun of(
         pack: Pack,
@@ -125,22 +128,30 @@ object NextSportSessionBinding {
         tests: List<TestResult> = emptyList(),
         zone: ZoneId = ZoneId.systemDefault(),
         exercises: Map<String, Exercise> = pack.exercises.associateBy { it.id },
+        focus: SessionFocus? = null,
+        requiredExercise: String? = null,
     ): Scene {
         val kind = NextSportSession.kindOf(session)
         val observed = session?.let { NextSportSession.observedMinutes(it) }
-        val minutes = if (requestedMinutes in NextSportSession.STANDARD_MINUTES) requestedMinutes
-        else NextSportSession.STANDARD_MINUTES.minByOrNull { kotlin.math.abs(it - requestedMinutes) } ?: 45
-
-        val proposals = NextSportSession.STANDARD_MINUTES.associateWith { m ->
-            val proposal=NextSportSession.propose(pack, input, now, m, kind, tests, observed)
+        val minutes = requestedMinutes
+        val choices = (NextSportSession.STANDARD_MINUTES + requestedMinutes).distinct().sorted()
+        val proposals = choices.associateWith { m ->
+            val proposal=NextSportSession.propose(pack, input, now, m, kind, tests, observed,focus=focus)
             proposal.copy(plan=proposal.plan?.let { NextSportSessionStart.identify(it,kind,m,now) })
         }
 
-        // Les trois durées sont calculées ENSEMBLE, à partir des mêmes faits : changer de durée
+        // Les variantes sont calculées ENSEMBLE, à partir des mêmes faits : changer de durée
         // ne recalcule rien et n'écrit rien.
-        val variants = NextSportSession.STANDARD_MINUTES.map { m ->
+        val variants = choices.map { m ->
             val p = proposals.getValue(m)
-            val plan = p.plan
+            val requirementRefusal = when {
+                focus != null && kind.sport != "strength" -> "Ce type de travail ne peut pas être ciblé dans cette discipline."
+                requiredExercise != null && exercises[requiredExercise] == null -> "L’exercice demandé n’est plus dans le catalogue courant."
+                requiredExercise != null && p.plan != null && !NextSportSessionStart.containsRequestedWork(p.plan!!, requiredExercise) ->
+                    "La proposition ne contient pas le travail demandé sur ${exercises[requiredExercise]?.fr ?: requiredExercise}. Choisis une autre préparation ou un autre exercice."
+                else -> null
+            }
+            val plan = p.plan?.takeIf { requirementRefusal == null }
             val preview = plan?.let { PlanPreviews.of(it, exercises, zone) }
             val changes = plan?.let { pl ->
                 session?.let { last -> NextSportSession.changes(last, pl) }
@@ -154,10 +165,10 @@ object NextSportSessionBinding {
             }
             Variant(
                 minutes = m,
-                available = p.accepted,
-                estimatedMinutes = p.displayMinutes,
-                reasonFr = p.blockers.firstOrNull(),
-                proposal = p,
+                available = p.accepted && requirementRefusal == null,
+                estimatedMinutes = p.displayMinutes.takeIf { requirementRefusal == null },
+                reasonFr = requirementRefusal ?: p.blockers.firstOrNull(),
+                proposal = p.takeIf { requirementRefusal == null },
                 preview = preview,
                 changes = changes,
                 reasons = p.reasons,

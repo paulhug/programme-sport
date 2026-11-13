@@ -106,6 +106,7 @@ class D37MainPracticeJourneyTest {
         val time = LocalTime.of(20, 17)
         val requestedAt = day.atTime(time).atZone(zone).toInstant().toEpochMilli()
         assertTrue(requestedAt > System.currentTimeMillis())
+        compose.openAmbitionProgramDetails()
         tap("ambition-detail-place-${base.id}", "ambition-detail")
         await("actual practice entry on the placement sheet") { has("ambition-practice-open") && vm.ambitionPlacement.state.value.candidate?.id == base.id }
         tap("ambition-practice-open")
@@ -136,6 +137,7 @@ class D37MainPracticeJourneyTest {
         assertEquals(initialGoal.heldPath, configured.heldPath) // Saving conditions is not adopting a new path.
         assertEquals(sportsBefore, compose.repositoryFixture { vm.repo.currentKinds(sports) })
 
+        compose.openAmbitionProgramDetails()
         tap("ambition-detail-review-path", "ambition-detail")
         await("explicit C7 comparison") { !vm.ambitionRevision.busy.value && has("ambition-revision") }
         tap("ambition-revision-prepare-adopt", "ambition-revision")
@@ -155,6 +157,7 @@ class D37MainPracticeJourneyTest {
             D37PracticeMarkers.read(it.id)?.kind == D37PracticeMarkers.Kind.NIGHT_REHEARSAL
         } }.candidate
         assertEquals(day.toString(), fresh.envelope?.civilDay)
+        compose.openAmbitionProgramDetails()
         tap("ambition-detail-place-${fresh.id}", "ambition-detail")
         await("fresh night placement sheet") { has("ambition-placement") && vm.ambitionPlacement.state.value.candidate == fresh }
         tap("ambition-placement-preview", "ambition-placement")

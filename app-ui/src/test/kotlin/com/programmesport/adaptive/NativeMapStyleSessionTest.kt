@@ -1,0 +1,38 @@
+package com.programmesport.adaptive
+
+import org.junit.Assert.*
+import org.junit.Test
+
+class NativeMapStyleSessionTest {
+    @Test fun completionRetainedWhilePausedNeedsNoSecondInstallOnResumeAndAdmitsOnlyItsActualStyle() {
+        val session = NativeMapStyleSession<Any>()
+        val request = session.begin(listOf("day", "epoch-a"))!!
+        val style = Any()
+        assertFalse(session.admits(style))
+        assertTrue(session.receive(request,style))
+        assertNull(session.begin(listOf("day", "epoch-a")))
+        assertTrue(session.admits(style))
+        assertTrue(session.admits(style,listOf("day","epoch-a")))
+        assertFalse(session.admits(style,listOf("day","epoch-b")))
+        assertFalse(session.admits(Any()))
+    }
+
+    @Test fun retryRotationAndIdenticalNeighbourRequestCannotReceiveAnOlderOwnersCompletion() {
+        val session = NativeMapStyleSession<Any>()
+        val first = session.begin("same-style:retry-0")!!
+        val retry = session.begin("same-style:retry-1")!!
+        assertFalse(session.receive(first,Any()))
+        val current = Any()
+        assertTrue(session.receive(retry,current))
+        val neighbour = NativeMapStyleSession<Any>()
+        val neighbourTicket = neighbour.begin("same-style:retry-1")!!
+        assertFalse(neighbour.receive(retry,current))
+        session.retire()
+        assertFalse(session.admits(current))
+        assertFalse(session.receive(retry,current))
+        assertNull(session.begin("same-style:retry-2"))
+        val neighbourStyle = Any()
+        assertTrue(neighbour.receive(neighbourTicket,neighbourStyle))
+        assertTrue(neighbour.admits(neighbourStyle))
+    }
+}

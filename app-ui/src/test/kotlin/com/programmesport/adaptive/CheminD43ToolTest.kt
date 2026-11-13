@@ -66,4 +66,38 @@ class CheminD43ToolTest {
         assertEquals(CheminToolContract.STALE_CONFIGURATION,output.text)
         assertFalse(output.text.contains("pas encore adopté"))
     }
+
+    @Test fun deniedPrivatePainStillConstrainsLocalDomainButCannotEnterToolProse()=room {repo ->
+        val g=goal(1)
+        repo.put("goal",g.id,Codec.json.encodeToString(g))
+        repo.put("settings","preferences",Codec.json.encodeToString(Settings(assistantHealthAccess=false)))
+        val pain=Pain("SYNTHETIC-private-pain","genou","gauche",7,at-1000,"PRIVATE_SENTINEL",setOf("no_run"))
+        repo.put("pain",pain.id,Codec.json.encodeToString(pain))
+        val before=repo.backup().entries
+        val output=CheminTool(repo,pack,{"Endurance"},{false}).run(JsonObject(emptyMap()))
+        assertEquals(CheminToolContract.UNAVAILABLE + "\n" + CheminToolContract.HEALTH_UNKNOWN,output.text)
+        assertFalse(output.text.contains("douleur"));assertFalse(output.text.contains("PRIVATE_SENTINEL"))
+        assertEquals(before,repo.backup().entries)
+        assertEquals(listOf(pain),repo.authorizedAmbitionFacts(pack,{false}).journal.input.pain)
+    }
+
+    @Test fun aRegrantedConsentDoesNotReviveCompositionFromAnOldSettingsRevision()=room {repo ->
+        val g=goal(1)
+        repo.put("goal",g.id,Codec.json.encodeToString(g))
+        repo.updateSettings {it.copy(assistantHealthAccess=true)}
+        val expected=repo.currentKinds(setOf("settings")).single().id
+        var checks=0
+        val output=CheminTool(repo,pack,{"Endurance"},{true},publicationAllowed={
+            checks++
+            if(checks==2) {
+                repo.updateSettings {it.copy(assistantHealthAccess=false)}
+                repo.updateSettings {it.copy(assistantHealthAccess=true)}
+            }
+            healthAssistantReadAllowed(expected,repo.currentKinds(setOf("settings")))
+        }).run(JsonObject(emptyMap()))
+        assertEquals(2,checks)
+        assertTrue(output.text,output.text.contains(CheminToolContract.UNAVAILABLE))
+        assertFalse(output.text.contains("Verdict du chemin commun"))
+        assertTrue(Snapshot(repo.currentKinds(setOf("settings")),true).settings.assistantHealthAccess)
+    }
 }

@@ -13,6 +13,8 @@ import androidx.health.connect.client.time.TimeRangeFilter
 import java.time.Instant
 import kotlin.reflect.KClass
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 
 /** Local SDK call site only; these categories never attribute a fault to the provider. */
 @PublishedApi
@@ -73,6 +75,8 @@ class HealthConnectArchiveReader<T : Record>(
     private val until: Instant,
     private val now: () -> Instant = Instant::now,
 ) : ArchiveGateway {
+    internal var nextPageSize:Int=ArchiveLimits.MAX_RECORDS
+    internal var requireWindowAccess:suspend ()->Unit={}
     val stream: String = "hc.${recordType.simpleName}." + java.security.MessageDigest.getInstance("SHA-256")
         .digest("snapshot-v1|${recordType.qualifiedName}|$from|$until|route=false".toByteArray())
         .take(16).joinToString("") { "%02x".format(it) }
@@ -95,18 +99,43 @@ class HealthConnectArchiveReader<T : Record>(
         healthConnectReadBoundary(HealthImportStage.PAGE_VALIDATION, HealthFailureReason.ASSOCIATION_MISMATCH) {
             require(cursor.stream == stream && !cursor.complete)
         }
-        check(canRead(stream)) { "HEALTH_PERMISSION_REQUIRED" }
-        val request = healthConnectReadBoundary(HealthImportStage.REQUEST) {
-            ReadRecordsRequest(recordType, TimeRangeFilter.between(from, until),
-                pageSize = ArchiveLimits.MAX_RECORDS, pageToken = cursor.token)
+        val owner=currentCoroutineContext()
+        val adaptive=HealthConnectPageBudget.canAdapt(recordType)
+        var size=if(adaptive)nextPageSize.coerceIn(1,ArchiveLimits.MAX_RECORDS) else ArchiveLimits.MAX_RECORDS
+        while(true) {
+            owner.ensureActive()
+            check(canRead(stream)) { "HEALTH_PERMISSION_REQUIRED" }
+            requireWindowAccess()
+            owner.ensureActive()
+            val request = healthConnectReadBoundary(HealthImportStage.REQUEST) {
+                ReadRecordsRequest(recordType, TimeRangeFilter.between(from, until),pageSize=size,pageToken=cursor.token)
+            }
+            val response = healthConnectReadBoundary(HealthImportStage.SDK_READ) {client.readRecords(request)}
+            owner.ensureActive()
+            healthConnectReadBoundary(HealthImportStage.PAGE_VALIDATION,HealthFailureReason.ASSOCIATION_MISMATCH) {
+                require(response.records.size<=size && response.records.all {it::class==recordType})
+            }
+            check(canRead(stream)) { "HEALTH_PERMISSION_REVOKED" }
+            requireWindowAccess()
+            owner.ensureActive()
+            val fits=healthConnectReadBoundary(HealthImportStage.MAPPING) {HealthConnectPageBudget.pageFits(response.records)}
+            if(!fits) {
+                if(!adaptive || size==1)HealthConnectPageBudget.requirePage(response.records)
+                // No batch/token has been published. AOSP's platform token identifies
+                // timestamp+offset; current pageSize is an independent SQL limit.
+                // Platform source: msft-mirror-aosp/platform.packages.modules.HealthFitness
+                // 45168a88ae2a7e1abafe1cc81001d97ff00194e2, RecordHelper.java:507-574,715-724.
+                size=maxOf(1,minOf(size,response.records.size)/2)
+                nextPageSize=size
+                continue
+            }
+            val records = healthConnectReadBoundary(HealthImportStage.MAPPING) {
+                val importedAt=now()
+                response.records.map {owner.ensureActive();HealthConnectArchiveMapping.map(it,importedAt,checkActive={owner.ensureActive()})}
+            }
+            nextPageSize=if(adaptive)HealthConnectPageBudget.nextSize(response.records,size) else ArchiveLimits.MAX_RECORDS
+            val token=response.pageToken?.takeIf {it.isNotEmpty()}
+            return ArchiveBatch(cursor,cursor.copy(token=token,page=cursor.page+1,complete=token==null),records)
         }
-        val response = healthConnectReadBoundary(HealthImportStage.SDK_READ) { client.readRecords(request) }
-        val records = healthConnectReadBoundary(HealthImportStage.MAPPING) {
-            val importedAt = now()
-            response.records.map { HealthConnectArchiveMapping.map(it, importedAt) }
-        }
-        val token = response.pageToken?.takeIf { it.isNotEmpty() }
-        return ArchiveBatch(cursor, cursor.copy(token = token, page = cursor.page + 1,
-            complete = token == null), records)
     }
 }

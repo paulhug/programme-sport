@@ -71,7 +71,7 @@ class NativeMapRecalculationDeviceTest {
         fun search(i:Int,action:String) {
             compose.onNode(hasSetTextAction() and hasText("Commune, lac, sommet, refuge ou adresse"))
                 .performScrollTo().performTextReplacement("Lieu$i")
-            tap(action);compose.onNodeWithTag("outdoor-place-place-0").performScrollTo().performClick()
+            tap(action);compose.onNodeWithTag(("outdoor-place-" + PlaceSearchSelection.key(PlaceResult("Lieu$i — Ceillac, France", points[i], "Ceillac", "housenumber")))).performScrollTo().performClick()
             compose.onNodeWithTag("place-confirm").performScrollTo().performClick()
         }
         fun calculate():RunningRoute {

@@ -43,11 +43,14 @@ internal fun TrainingLiveHost(
     finished: (String) -> Unit,
     /** Réduire la séance (WC-G46-TRAINING-01) : elle continue, la barre de reprise la ramène. */
     minimize: (() -> Unit)? = null,
+    onAsk: ((AssistantContextSelection?, String) -> Unit)? = null,
 ) {
     val exercises = remember(vm.pack) { vm.pack.exercises.associateBy { it.id } }
-    val zone = remember { ZoneId.systemDefault() }
+    val civil = rememberCivilClock(state.settings)
+    val zone = civil.zone
     val runtime = vm.activeSession.runtime
-    val owner = remember(s.id) { runtime.attach() }
+    val dataEpoch by vm.dataEpoch.collectAsStateWithLifecycle()
+    val owner = remember(s.id, dataEpoch) { runtime.attach() }
     DisposableEffect(owner) { onDispose { runtime.detach(owner) } }
     val lifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
     val latestSession by rememberUpdatedState(s)
@@ -67,6 +70,8 @@ internal fun TrainingLiveHost(
     }
     // Adaptation ouverte : « KIND » ou « KIND:étape » (identités seulement, aucune valeur de séance).
     var editor by rememberSaveable(s.id) { mutableStateOf<String?>(null) }
+    var adaptation by rememberSaveable(s.id) { mutableStateOf<String?>(null) }
+    var budget by rememberSaveable(s.id) { mutableStateOf(false) }
     // Volatile runtime events, claimed once while STARTED. No inferred/replayed action-size cues.
     val sent = remember(owner) { mutableMapOf<String, Session>() }
     var cue by remember { mutableStateOf<Pair<Long, Cue>?>(null) }
@@ -87,10 +92,19 @@ internal fun TrainingLiveHost(
     }
     val timers = remember(runtime) { TimerReader { t -> SessionTime.remaining(t, runtime.clock.now()).millis } }
     fun send(c: TrainingCommand) {
-        // Header actions can retain a stable callback while only the work panel changes.
-        // Read the latest rendered revision through State; never substitute an unseen store revision.
-        val rendered = latestSession
-        if (c is TrainingCommand.UndoEdit) { vm.undoLiveEdit(rendered); return }
+        // Les gestes d'étape gardent leur révision rendue ; ils ne sont jamais réinterprétés sur le nouveau minuteur.
+        // L'en-tête est aussi scellé : une ancienne reprise ne doit pas reprendre une pause ultérieure.
+        val expected = expectedTrainingSource(c)
+        val rendered = expected ?: latestSession
+        if (!runtime.attached(owner) || vm.dataEpoch.value != dataEpoch ||
+            expected != null && vm.state.value.sessions.singleOrNull { it.id == expected.id } != expected) {
+            vm.message.value = "Cette commande appartient à une étape qui a changé. Relis la séance conservée."
+            return
+        }
+        if (c is TrainingCommand.UndoEdit || c is TrainingCommand.Act && c.kind == ActionKind.UNDO_PLAN_EDIT) {
+            vm.undoLiveEdit(rendered) { vm.message.value = it }
+            return
+        }
         val command = when (c) {
             is TrainingCommand.Act -> runtime.action(rendered, c.kind, target = c.target)
             is TrainingCommand.Validate -> runtime.action(rendered, ActionKind.VALIDATE, c.result)
@@ -107,13 +121,49 @@ internal fun TrainingLiveHost(
     val elapsed = duration.exactMillis?.let { "${HumanDuration.seconds(it / 1000)} mesurées depuis le début" }
         ?: SessionClockWording.liveFr(LivePresence.startedFr(s, clock.wall, zone))
     // Fantôme de la dernière fois : pour chaque exercice, la séance la plus récente (hors celle-ci) qui l'a fait.
-    val previous = remember(state.sessions, s.id) { previousPerformances(state.sessions, s.id, zone) }
-    Surface(Modifier.fillMaxSize()) { CompositionLocalProvider(LocalPreviousPerformance provides { id -> previous[id] }) {
+    val previous = remember(state.sessions, s.id, zone) { previousPerformances(state.sessions, s.id, zone) }
+    val nextLoads = remember(s, state.equipment) {
+        val inventory = vm.pack.equipment.map { gear -> state.equipment.find { it.id == gear.id } ?: gear }
+        s.plan.steps.mapNotNull { step ->
+            s.actual.filter { it.step == step.id }.maxByOrNull { it.ordinal }?.let { previousSet ->
+                step.id to NextSetLoad.propose(previousSet, step, inventory)
+            }
+        }.toMap()
+    }
+    val guidance = remember(vm.pack, s) { LiveStepGuidance.of(vm.pack, s) }
+    val guidanceReader = remember(guidance) { { id: String -> guidance[id] } }
+    val sourceCurrent: (Session) -> Boolean = remember(vm, owner, dataEpoch) { { source ->
+        runtime.attached(owner) && vm.dataEpoch.value == dataEpoch &&
+            vm.state.value.sessions.singleOrNull { it.id == source.id } == source
+    } }
+    val explanation: ((TrainingExplanationRequest) -> Unit)? = remember(vm, owner, dataEpoch, onAsk) {
+        onAsk?.let { ask -> { request ->
+            val current = vm.state.value.sessions.singleOrNull { it.id == request.sessionId }
+            val question = current?.takeIf { runtime.attached(owner) && vm.dataEpoch.value == dataEpoch }
+                ?.let { LiveStepGuidance.resolve(vm.pack, it, request) }
+            if (question == null) vm.message.value = "Cette étape ou cette série a changé. Relis l’étape affichée avant de demander son explication."
+            else ask(question.selection, question.prompt)
+        } }
+    }
+    Surface(Modifier.fillMaxSize()) { CompositionLocalProvider(
+        LocalTrainingSource provides s,
+        LocalTrainingSourceCurrent provides sourceCurrent,
+        LocalLiveStepGuidance provides guidanceReader,
+        LocalTrainingExplanation provides explanation,
+        LocalPreviousPerformance provides { id -> previous[id] },
+        LocalNextSetLoad provides { id -> nextLoads[id] },
+    ) {
         TrainingLive2027(
             scene, timers, busy, ::send,
             openExercise = { id -> exercises[id]?.let(exercise) },
             tools = TrainingTools(
                 adapt = { editor = PlanEditKind.REPLACE.name },
+                liveAdapt = { adaptation = it.name },
+                liveBudget = {
+                    if (sourceCurrent(s)) budget = true
+                    else vm.message.value = "La séance a changé. Relis la suite affichée avant de fixer son budget."
+                },
+                ask = onAsk?.let { ask -> { ask(AssistantContextSelection(kind = "session", id = s.id), "Explique ma séance et comment adapter les prochains efforts.") } },
                 adaptEdit = { kind, target -> editor = listOfNotNull(kind.name, target).joinToString(":") },
                 pain = pain,
                 route = if (s.plan.sport == "run") routes else null,
@@ -128,9 +178,16 @@ internal fun TrainingLiveHost(
             minimize = minimize,
         )
     } }
+    adaptation?.let { signal ->
+        LiveAdaptationSheet(vm, s, LiveAdaptationSignal.valueOf(signal), dismiss = { adaptation = null },
+            isCurrent = { runtime.attached(owner) && vm.dataEpoch.value == dataEpoch && adaptation == signal })
+    }
+    if (budget) LiveBudgetAdaptationSheet(vm, s, dismiss = { budget = false },
+        isCurrent = { runtime.attached(owner) && vm.dataEpoch.value == dataEpoch && budget })
     editor?.let { e ->
         val kind = runCatching { PlanEditKind.valueOf(e.substringBefore(':')) }.getOrDefault(PlanEditKind.REPLACE)
-        LiveSessionEditor(vm, s, kind, e.substringAfter(':', "").ifBlank { null }) { editor = null }
+        LiveSessionEditor(vm, s, kind, e.substringAfter(':', "").ifBlank { null },
+            isCurrent = { runtime.attached(owner) && vm.dataEpoch.value == dataEpoch && editor == e }) { editor = null }
     }
 }
 
@@ -162,9 +219,11 @@ internal fun TrainingPreviewHost(
 ) {
     val exercises = remember(vm.pack) { vm.pack.exercises.associateBy { it.id } }
     val journal by vm.state.collectAsStateWithLifecycle()
+    val civil = rememberCivilClock(journal.settings)
+    val zone = civil.zone
     // Empreinte capturée avec la proposition. Une relecture utilise le même instant, pas l'horloge de l'écran.
     val proposal = remember(plan.id) { vm.proposalStamp?.takeIf { plan.id in it.planIds } }
-    val staleFr = remember(proposal, journal.entries, journal.loaded) {
+    val staleFr = remember(proposal, journal.entries, journal.loaded, zone) {
         val captured = proposal
         if (captured == null || !journal.loaded) null
         else {
@@ -174,14 +233,14 @@ internal fun TrainingPreviewHost(
                     planId = plan.id, engine = plan.engine, engineVersion = plan.parameters,
                     decidedAt = captured.decidedAt, inputsDigest = captured.inputsDigest, doses = emptyList(),
                 ),
-                { it }, java.time.ZoneId.systemDefault(), currentDigest = current,
+                { it }, zone, currentDigest = current,
             ).staleFr
         }
     }
     // La date d'une référence de reprise vient du journal (activité d'ancrage) ; inconnue, elle n'est pas inventée.
-    val scene = remember(plan, staleFr, journal.entries) {
+    val scene = remember(plan, staleFr, journal.entries, zone) {
         val dates = journal.activities.associate { it.id to it.at }
-        PlanPreviews.of(plan, exercises, java.time.ZoneId.systemDefault()) { dates[it] }.copy(staleFr = staleFr)
+        PlanPreviews.of(plan, exercises, zone) { dates[it] }.copy(staleFr = staleFr)
     }
     // Comprendre la séance (famille 12) : tiré de la prescription et du catalogue, aucune décision changée.
     val guide = remember(plan) {
@@ -195,30 +254,39 @@ internal fun TrainingPreviewHost(
 }
 
 /** Le bilan d'une séance terminée, juste après ou depuis l'historique ; une série s'y corrige. */
+private data class SessionNextReading(val scene: NextAfterSessionScene?, val unavailableFr: String?)
+
 @Composable
 internal fun TrainingRecapHost(vm: AppModel, state: Snapshot, s: Session, busy: Boolean, close: () -> Unit, exercise: (Exercise) -> Unit,
     editActivity: (() -> Unit)? = null,
     returnToTest: (() -> Unit)? = null,
     returnToPrograms: (() -> Unit)? = null,
     /** D-14 : ouvre l'aperçu de la prochaine séance depuis « Et maintenant ». */
-    previewPlan: ((Plan) -> Unit)? = null) {
+    previewPlan: ((Plan) -> Unit)? = null,
+    onAsk: ((AssistantContextSelection?, String) -> Unit)? = null,
+    proactive: (@Composable () -> Unit)? = null) {
+    val runtime = vm.activeSession.runtime
+    val dataEpoch by vm.dataEpoch.collectAsStateWithLifecycle()
+    val owner = remember(s.id, dataEpoch) { runtime.attach() }
+    DisposableEffect(owner) { onDispose { runtime.detach(owner) } }
     val exercises = remember(vm.pack) { vm.pack.exercises.associateBy { it.id } }
-    val zone = remember { ZoneId.systemDefault() }
+    val civil = rememberCivilClock(state.settings)
+    val zone = civil.zone
     // D-14 — « Et maintenant » : planning réel recalculé après l'écriture du journal (rememberSelfHost, hors du fil principal),
     // débrief P8 de cette séance ; aucune ancienne proposition n'est servie pendant le recalcul.
     val host = rememberSelfHost(vm, state)
     // Own the exact journal/session snapshot. A refreshed world immediately retires
     // the previous proposal, including while its replacement is still being calculated.
-    val next = computed(state, host.world, host.plans, s) {
+    val nextReading = computed(state, host.world, host.plans, s, civil.day, zone, civil.refresh) {
         if (!state.loaded || host.world == null) return@computed null
-        runCatching {
-            val now = System.currentTimeMillis()
+        val scene = runCatching {
+            val now = civil.now
             val debrief = if (s.finished == null) null else runCatching { SelfKnowledgeBinding.debrief(state, vm.pack, now, zone, s.id) }.getOrNull()
             // #300 — la suite SPORTIVE : les trois durées demandables (30, 45, 60), la durée RÉELLE
             // du contenu, l'écart expliqué et le contenu complet. Calculée hors du fil principal ;
             // un refus de calcul n'empêche jamais le bilan de s'afficher.
             val sport = runCatching {
-                val input = state.input(vm.pack).copy(declined = DayChoice.declined(state.decisions, state.activities, now))
+                val input = state.input(vm.pack).copy(declined = DayChoice.declined(state.decisions, state.activities, now, zone))
                 NextSportSessionBinding.of(
                     vm.pack, input, now, s, input.settings.coachMaxMinutes ?: 45, state.tests, zone,
                 )
@@ -230,18 +298,21 @@ internal fun TrainingRecapHost(vm: AppModel, state: Snapshot, s: Session, busy: 
                 // et la prochaine dose en tient compte. L'IA du bilan reçoit ces lignes avec les autres.
                 val input = state.input(vm.pack)
                 val progress = state.goals.filter { com.programmesport.chemin.c6.AmbitionAdoption.isAmbition(it) && Coach.active(it) }.flatMap { g ->
-                    val sheet = com.programmesport.programme.ProgramSheet.parse(g.name, java.time.LocalDate.now(zone), vm.pack.exercises)
-                    com.programmesport.programme.ProgramReferences.read(sheet, input, state.tests, now)
-                        .filter { it.improved && it.measuredAt != null && s.finished != null && it.measuredAt!! >= s.started }
+                    val sheet = com.programmesport.programme.ProgramSheet.parse(g.name, civil.day, vm.pack.exercises)
+                    val sessionEnd = s.finished
+                    com.programmesport.programme.ProgramReferences.read(sheet, input, state.tests, sessionEnd ?: now)
+                        .filter { it.improved && it.measuredAt != null && sessionEnd != null && it.measuredAt!! in s.started..sessionEnd }
                         .map { com.programmesport.experience.training.LearnedLine(
                             "Nouveau repère — " + com.programmesport.programme.ProgramReferences.lineFr(it) + " ; la suite part de là.", "Programme") }
                 }.distinct()
                 if (progress.isEmpty()) scene else scene.copy(learned = progress + scene.learned, learnedEmptyFr = null)
             }
         }.getOrNull()
+        SessionNextReading(scene, if (scene == null) "La suite n’a pas pu être calculée. Tu peux retrouver ton programme depuis Jour." else null)
     }.value
+    val next = nextReading?.scene
     // Durées actives et pauses mesurées par SessionTime ; une origine incertaine reste inconnue.
-    val report = remember(s) {
+    val report = remember(s, zone) {
         val time = SessionTime.reading(s, vm.activeSession.runtime.clock.now())
         TrainingReports.of(s, exercises, time.exactMillis?.let { DurationView.Measured(it - (time.byStageMillis[Stage.PAUSED] ?: 0), time.byStageMillis[Stage.PAUSED] ?: 0) }
             ?: DurationView.Unknown(time.issue?.name ?: "origine indisponible"), zone)
@@ -250,10 +321,23 @@ internal fun TrainingRecapHost(vm: AppModel, state: Snapshot, s: Session, busy: 
         Surface(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
             TrainingRecap2027(report, close, { id -> exercises[id]?.let(exercise) },
                 correction = { id -> s.actual.find { it.id == id }?.let { r -> s.plan.steps.find { it.id == r.step }?.let { SetDraft.correcting(it, r) } } },
-                send = { c -> if (c is TrainingCommand.Correct) vm.action(ActionKind.EDIT_RESULT, c.result, c.result.id, s.id) },
+                saveCorrection = { result, saved ->
+                    val command = runtime.action(s, ActionKind.EDIT_RESULT, result, result.id)
+                    vm.sessionCommand(s, command, owner, saved)
+                },
                 busy = busy, inventory = vm.pack.equipment.map { gear -> state.equipment.find { it.id == gear.id } ?: gear }, editActivity = editActivity,
                 onDelete = { vm.deleteWorkout(s.id, close) },
                 next = next,
+                proactive = proactive,
+                comparison = remember(s, report) { sessionComparison(s, report) },
+                askComparison = onAsk?.let { ask -> { row ->
+                    val reading = "exercise:${row.exerciseId}".takeIf { it.length <= 80 }
+                    val prompt = if (reading != null) row.askPrompt else
+                        "À partir de cette séance, prépare une prochaine séance compatible avec ce que j’ai réellement effectué. Demande ce qui manque avant de préparer une proposition à vérifier."
+                    ask(AssistantContextSelection(kind = "session", id = s.id, reading = reading), prompt)
+                } },
+                nextUnavailableFr = nextReading?.unavailableFr,
+                ask = onAsk?.let { ask -> { ask(AssistantContextSelection(kind = "session", id = s.id), "Explique ma séance, mes repères et la suite de mon programme.") } },
                 openNext = previewPlan?.let { open -> { id: String -> host.plans[id]?.let(open) ?: Unit } },
                 openSportProposal = previewPlan?.let { open -> { plan, minutes ->
                     vm.prepareNextSportSessionPreview(s, minutes, plan, actionVisibleHeads(state.entries).toSet())
@@ -297,22 +381,22 @@ internal fun TrainingHomeHost(
     /** Appui sur l'orbe du dock : ouvrir l'aperçu de la prochaine séance dès qu'elle est calculée (une fois par appui). */
     orbRequest: Long = 0L,
 ) {
-    var tick by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    val civil = rememberCivilClock(state.settings)
+    val tick = civil.now
+    val zone = civil.zone
     var orbHandled by rememberSaveable { mutableLongStateOf(0L) }
     var sessionChangeOpen by rememberSaveable { mutableStateOf(false) }
     // Le parcours aquatique (N7) n'avait qu'une entrée, au fond de « Composer une séance » : il s'ouvre aussi d'ici.
     var aquaticOpen by rememberSaveable { mutableStateOf(false) }
     var demandGear by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) { while (true) { kotlinx.coroutines.delay(60_000); tick = System.currentTimeMillis() } }
-    val declined = remember(state.decisions, state.activities, tick / 60_000) {
-        DayChoice.declined(state.decisions, state.activities, tick)
+    val declined = remember(state.decisions, state.activities, tick / 60_000, civil.day, zone, civil.refresh) {
+        DayChoice.declined(state.decisions, state.activities, tick, zone)
     }
-    val calculation = computed(state.entries, tick / 60_000, declined) {
+    val calculation = computed(state.entries, tick / 60_000, declined, zone, civil.refresh) {
         val input = state.input(vm.pack).copy(declined = declined)
         Coach.build(vm.pack, input, state.tests, tick, false).also { vm.noteProposal(it, input, state.tests, tick) }
     }
     val exercises = remember(vm.pack) { vm.pack.exercises.associateBy { it.id } }
-    val zone = remember { ZoneId.systemDefault() }
     val sessions = calculation.value?.sessions.orEmpty()
     val trajectory = when {
         calculation.error != null -> com.programmesport.experience.today.Trajectory.Failed(calculation.error!!)

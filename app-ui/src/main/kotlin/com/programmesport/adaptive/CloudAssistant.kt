@@ -100,10 +100,14 @@ internal class CloudAssistantPreferences @JvmOverloads constructor(context: Cont
     private val prefs = context.getSharedPreferences("assistant-cloud", Context.MODE_PRIVATE)
     /** Chaque changement d'accord se voit : les récits affichés en dépendent (révocation immédiate). */
     val changes = kotlinx.coroutines.flow.MutableStateFlow(0)
+    @Volatile private var policyRevision: Any = Any()
+    /** Process-local epoch: revoke then reallow cannot revive a request holding old context. */
+    fun accessRevision(): Any = policyRevision
     var enabled: Boolean
         get() = prefs.getBoolean("enabled", false)
         set(value) {
             val revoked = enabled && !value
+            if (enabled != value) policyRevision = Any()
             prefs.edit().putBoolean("enabled", value).apply()
             if (revoked) onAccessRevoked()
             changes.value++
@@ -114,6 +118,7 @@ internal class CloudAssistantPreferences @JvmOverloads constructor(context: Cont
         get() = prefs.getBoolean("health", false)
         set(value) {
             val revoked = healthConsent && !value
+            if (healthConsent != value) policyRevision = Any()
             prefs.edit().putBoolean("health", value).apply()
             if (revoked) onAccessRevoked()
             changes.value++
@@ -176,6 +181,7 @@ internal class CloudAssistantPreferences @JvmOverloads constructor(context: Cont
     fun paused(provider: String): Boolean = prefs.getBoolean("paused-$provider", false)
     fun setPaused(provider: String, value: Boolean) {
         val revoked = !paused(provider) && value
+        if (paused(provider) != value) policyRevision = Any()
         prefs.edit().putBoolean("paused-$provider", value).apply()
         if (revoked) onAccessRevoked()
         changes.value++
@@ -278,17 +284,18 @@ internal class MistralChatBackend(
     private val outputTokens: Int = 700,
     private val connect: (URL) -> HttpURLConnection = { it.openConnection() as HttpURLConnection },
     private val accessRevision: (() -> Any)? = null,
+    private val policyRevision: (() -> Any)? = null,
 ) : LocalChatBackend {
-    @Volatile private var current: HttpURLConnection? = null
-    @Volatile private var stopped = false
+    private val ownership = CloudRequestOwnership()
     override val supportsTools: Boolean get() = true
-    fun cancel() { stopped = true; current?.disconnect() }
+    fun cancel() = ownership.cancel()
 
     override suspend fun chat(conversation: ChatConversation, message: String, onChunk: (String) -> Unit): ChatReply = withContext(Dispatchers.IO) {
         currentCoroutineContext().ensureActive()
-        stopped = false
+        val owner = ownership.begin()
         val key = apiKey() ?: throw LocalInferenceUnavailable(AssistantFallbackReason.MODEL_NOT_INSTALLED, "Aucune clé Mistral enregistrée.")
         val revision = accessRevision?.invoke()
+        val policy = policyRevision?.invoke()
         val tools = conversation.toolbox
         val started = System.currentTimeMillis()
         var first = 0L; var input = 0; var output = 0; var finish: String? = null
@@ -296,7 +303,8 @@ internal class MistralChatBackend(
         var extra = kotlinx.serialization.json.JsonArray(emptyList())
         for (round in 0..com.programmesport.AssistantToolbox.MAX_ROUNDS) {
             currentCoroutineContext().ensureActive()
-            if (stopped) throw CancellationException("Arrêt explicite de l’Assistant en ligne.")
+            if (!ownership.current(owner) || accessRevision?.let { it() !== revision } == true || policyRevision?.let { it() !== policy } == true)
+                throw CancellationException("Accès à l’Assistant en ligne révoqué.")
             val offer = if (round < com.programmesport.AssistantToolbox.MAX_ROUNDS) tools?.specs.orEmpty() else emptyList()
             val body = MistralProtocol.requestBody(modelId, conversation, message, outputTokens, tools = offer, extraMessages = extra)
             val maximum = MistralProtocol.maximumCostMicros(modelId, body)
@@ -312,13 +320,13 @@ internal class MistralChatBackend(
             val attempt = CloudAttempt()
             val status = try {
                 streamPost(connect, MistralProtocol.ENDPOINT, mapOf("Accept" to "text/event-stream", "Authorization" to "Bearer $key"), body, attempt,
-                    { current = it }, {
-                        if (stopped || apiKey() != key) throw CancellationException("Accès Mistral révoqué.")
+                    { ownership.connection(owner, it) }, {
+                        if (!ownership.current(owner) || apiKey() != key) throw CancellationException("Accès Mistral révoqué.")
                         ledger.ensureCanTransmit(reservation, maximum)
-                        if (stopped || accessRevision?.let { it() !== revision } == true)
+                        if (!ownership.current(owner) || accessRevision?.let { it() !== revision } == true || policyRevision?.let { it() !== policy } == true)
                             throw CancellationException("Accès Mistral révoqué.")
                     },
-                    { if (stopped || (accessRevision?.let { it() !== revision } ?: (apiKey() != key)))
+                    { if (!ownership.current(owner) || (accessRevision?.let { it() !== revision } ?: (apiKey() != key)) || policyRevision?.let { it() !== policy } == true)
                         throw CancellationException("Accès Mistral révoqué.") }) { line ->
                     val t = acc.feed(line)
                     if (t.isNotEmpty()) { if (first == 0L) first = System.currentTimeMillis() - started; visible.append(t); onChunk(t) }
@@ -342,7 +350,8 @@ internal class MistralChatBackend(
                     MistralProtocol.costMicros(modelId, acc.inputTokens!!, acc.outputTokens!!) else maximum
             }
             input += acc.inputTokens ?: 0; output += acc.outputTokens ?: 0; finish = acc.finishReason
-            if (stopped) throw CancellationException("Arrêt explicite de l’Assistant en ligne.")
+            if (!ownership.current(owner) || accessRevision?.let { it() !== revision } == true || policyRevision?.let { it() !== policy } == true)
+                throw CancellationException("Accès à l’Assistant en ligne révoqué.")
             val calls = acc.toolCalls
             if (calls.isEmpty() || tools == null) break
             if (round >= com.programmesport.AssistantToolbox.MAX_ROUNDS) throw unavailable(
@@ -351,11 +360,15 @@ internal class MistralChatBackend(
             val results = calls.map { (id, name, args) ->
                 MistralProtocol.Accumulator.toolResult(id, name, tools.execute(name, args) {
                     owner.ensureActive()
-                    if (stopped || apiKey() != key) throw CancellationException("Accès Mistral révoqué pendant les outils.")
+                    if (!ownership.current(owner) || apiKey() != key || accessRevision?.let { it() !== revision } == true || policyRevision?.let { it() !== policy } == true)
+                        throw CancellationException("Accès Mistral révoqué pendant les outils.")
                 })
             }
             extra = kotlinx.serialization.json.JsonArray(extra + acc.assistantMessage() + results)
         }
+        currentCoroutineContext().ensureActive()
+        if (!ownership.current(owner) || accessRevision?.let { it() !== revision } == true || policyRevision?.let { it() !== policy } == true)
+            throw CancellationException("Accès à l’Assistant en ligne révoqué.")
         ChatReply(visible.toString(), ChatStats(backend = "cloud:mistral", firstTokenMs = first, totalMs = System.currentTimeMillis() - started,
             prefillTokens = input, decodeTokens = output, hitOutputLimit = finish == "length"), modelId = modelId)
     }
@@ -372,17 +385,18 @@ internal class AnthropicChatBackend(
     private val webSearchAllowed: () -> Boolean = { true },
     private val beginWebSearch: (Long) -> String = { "" },
     private val finishWebSearch: (String, Boolean) -> Unit = { _, _ -> },
+    private val policyRevision: (() -> Any)? = null,
 ) : LocalChatBackend {
-    @Volatile private var current: HttpURLConnection? = null
-    @Volatile private var stopped = false
+    private val ownership = CloudRequestOwnership()
     override val supportsTools: Boolean get() = true
-    fun cancel() { stopped = true; current?.disconnect() }
+    fun cancel() = ownership.cancel()
 
     override suspend fun chat(conversation: ChatConversation, message: String, onChunk: (String) -> Unit): ChatReply = withContext(Dispatchers.IO) {
         currentCoroutineContext().ensureActive()
-        stopped = false
+        val owner = ownership.begin()
         val key = apiKey() ?: throw LocalInferenceUnavailable(AssistantFallbackReason.MODEL_NOT_INSTALLED, "Aucune clé Claude enregistrée.")
         val revision = accessRevision?.invoke()
+        val policy = policyRevision?.invoke()
         val tools = conversation.toolbox
         val started = System.currentTimeMillis()
         var first = 0L; var input = 0; var output = 0; var stop: String? = null
@@ -392,7 +406,8 @@ internal class AnthropicChatBackend(
         val headers = mapOf("x-api-key" to key, "anthropic-version" to "2023-06-01")
         for (round in 0..com.programmesport.AssistantToolbox.MAX_ROUNDS) {
             currentCoroutineContext().ensureActive()
-            if (stopped) throw CancellationException("Arrêt explicite de l’Assistant en ligne.")
+            if (!ownership.current(owner) || accessRevision?.let { it() !== revision } == true || policyRevision?.let { it() !== policy } == true)
+                throw CancellationException("Accès à l’Assistant en ligne révoqué.")
             val offer = if (round < com.programmesport.AssistantToolbox.MAX_ROUNDS) tools?.specs.orEmpty() else emptyList()
             fun requestBody() = AnthropicProtocol.requestBody(modelId, conversation.copy(webSearch = useWeb), message, outputTokens,
                 tools = offer, extraMessages = extra)
@@ -404,7 +419,10 @@ internal class AnthropicChatBackend(
             var reservation: String? = if (useWeb && !webSearchAllowed()) null else
                 runCatching { ledger.reserve(maximum) }.getOrNull()
             if (reservation != null && useWeb) {
-                try { marker = beginWebSearch(maximum) } catch (_: Exception) {
+                try { marker = beginWebSearch(maximum) } catch (cancelled: CancellationException) {
+                    ledger.settle(reservation, 0)
+                    throw cancelled
+                } catch (_: Exception) {
                     // No HTTP was opened: only this proven-untransmitted reservation may be released.
                     ledger.settle(reservation, 0)
                     reservation = null
@@ -434,13 +452,13 @@ internal class AnthropicChatBackend(
             val attempt = CloudAttempt()
             val status = try {
                 streamPost(connect, AnthropicProtocol.ENDPOINT, headers, body, attempt,
-                    { current = it }, {
-                        if (stopped || apiKey() != key) throw CancellationException("Accès Claude révoqué.")
+                    { ownership.connection(owner, it) }, {
+                        if (!ownership.current(owner) || apiKey() != key) throw CancellationException("Accès Claude révoqué.")
                         ledger.ensureCanTransmit(reserved, maximum)
-                        if (stopped || accessRevision?.let { it() !== revision } == true)
+                        if (!ownership.current(owner) || accessRevision?.let { it() !== revision } == true || policyRevision?.let { it() !== policy } == true)
                             throw CancellationException("Accès Claude révoqué.")
                     },
-                    { if (stopped || (accessRevision?.let { it() !== revision } ?: (apiKey() != key)))
+                    { if (!ownership.current(owner) || (accessRevision?.let { it() !== revision } ?: (apiKey() != key)) || policyRevision?.let { it() !== policy } == true)
                         throw CancellationException("Accès Claude révoqué.") }) { line ->
                     val t = acc.feed(line)
                     if (t.isNotEmpty()) { if (first == 0L) first = System.currentTimeMillis() - started; visible.append(t); onChunk(t) }
@@ -470,7 +488,8 @@ internal class AnthropicChatBackend(
                 throw unavailable("Coût enregistré mais retrait du marqueur web non confirmé.", failure, true)
             }
             input += acc.inputTokens + acc.cacheRead + acc.cacheWrite; output += acc.outputTokens ?: 0; stop = acc.stopReason
-            if (stopped) throw CancellationException("Arrêt explicite de l’Assistant en ligne.")
+            if (!ownership.current(owner) || accessRevision?.let { it() !== revision } == true || policyRevision?.let { it() !== policy } == true)
+                throw CancellationException("Accès à l’Assistant en ligne révoqué.")
             val uses = acc.toolUses
             if (acc.stopReason != "tool_use" || uses.isEmpty() || tools == null) break
             if (round >= com.programmesport.AssistantToolbox.MAX_ROUNDS) throw unavailable(
@@ -479,11 +498,15 @@ internal class AnthropicChatBackend(
             val results = uses.map { (id, name, args) ->
                 id to tools.execute(name, args) {
                     owner.ensureActive()
-                    if (stopped || apiKey() != key) throw CancellationException("Accès Claude révoqué pendant les outils.")
+                    if (!ownership.current(owner) || apiKey() != key || accessRevision?.let { it() !== revision } == true || policyRevision?.let { it() !== policy } == true)
+                        throw CancellationException("Accès Claude révoqué pendant les outils.")
                 }
             }
             extra = kotlinx.serialization.json.JsonArray(extra + acc.assistantMessage() + AnthropicProtocol.Accumulator.toolResults(results))
         }
+        currentCoroutineContext().ensureActive()
+        if (!ownership.current(owner) || accessRevision?.let { it() !== revision } == true || policyRevision?.let { it() !== policy } == true)
+            throw CancellationException("Accès à l’Assistant en ligne révoqué.")
         ChatReply(visible.toString(), ChatStats(backend = "cloud:anthropic", firstTokenMs = first, totalMs = System.currentTimeMillis() - started,
             prefillTokens = input, decodeTokens = output, hitOutputLimit = stop == "max_tokens"), modelId = modelId)
     }
@@ -646,7 +669,9 @@ internal class WeatherTool(private val get: (URL) -> String = { u -> (u.openConn
 }
 
 /** D-25 (IA-2) — connecteur Santé : l'archive locale, lue par le code de confiance ; offert seulement avec les deux consentements. */
-internal class HealthTool(private val port: com.programmesport.AssistantHealthPort, private val zone: java.time.ZoneId = java.time.ZoneId.systemDefault()) : com.programmesport.ExternalTool {
+internal class HealthTool(private val port: com.programmesport.AssistantHealthPort, private val zone: java.time.ZoneId = java.time.ZoneId.systemDefault(),
+    private val currentZone:()->java.time.ZoneId={zone},private val now:()->java.time.Instant=java.time.Instant::now) : com.programmesport.ExternalTool {
+    override fun requiresHealthAccess(arguments: kotlinx.serialization.json.JsonObject) = true
     override val spec = com.programmesport.ToolSpec("lire_sante",
         "Analyses locales prises en charge : distance courue par mois, sorties vélo récentes, évolution de la FC au repos, comparaison de 5 km et difficulté d’une séance. Pour le sommeil, le poids et les pas, utiliser lire_sante_mesures ; les autres métriques libres se consultent dans Santé.",
         kotlinx.serialization.json.buildJsonObject {
@@ -659,9 +684,11 @@ internal class HealthTool(private val port: com.programmesport.AssistantHealthPo
 
     override suspend fun run(arguments: kotlinx.serialization.json.JsonObject): com.programmesport.ToolOutput {
         val q = (arguments["question"] as? kotlinx.serialization.json.JsonPrimitive)?.content?.take(500) ?: return com.programmesport.ToolOutput("Question manquante.")
-        val scope = com.programmesport.AssistantHealthRequests.parse(q, java.time.Instant.now(), zone)
+        val activeZone=currentZone()
+        val scope = com.programmesport.AssistantHealthRequests.parse(q, now(), activeZone)
             ?: return com.programmesport.ToolOutput("Cette demande n’est pas prise en charge par ce connecteur. Consulte la mesure et sa période dans Santé ; je peux lire la distance courue par mois, les sorties vélo récentes, l’évolution de la FC au repos, comparer des 5 km ou examiner la difficulté d’une séance.")
         val answer = port.read(scope)
+        if(currentZone()!=activeZone)return com.programmesport.ToolOutput("Le fuseau a changé pendant la lecture. Réessaie pour relire les faits sur les bons jours civils ; aucun chiffre transmis.")
         return com.programmesport.ToolOutput((listOf(answer.text) + answer.facts.take(20)).joinToString("\n"))
     }
 }
@@ -849,6 +876,7 @@ internal class OutingTool(
  */
 internal class TraceTool(private val store: () -> com.programmesport.outing.OutingStore?,
                          private val zone: java.time.ZoneId = java.time.ZoneId.systemDefault()) : com.programmesport.ExternalTool {
+    override fun requiresHealthAccess(arguments: kotlinx.serialization.json.JsonObject) = true
     override val spec = com.programmesport.ToolSpec("commenter_sortie",
         "Analyse une sortie enregistrée avec le GPS de l'application (la dernière par défaut, ou celle d'une date) : allure par kilomètre, " +
             "kilomètres les plus rapides et les plus lents, première et seconde moitié, dénivelé mesuré, prévu contre réalisé, coupures.",

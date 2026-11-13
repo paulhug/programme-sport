@@ -8,6 +8,8 @@ import com.programmesport.Source
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.time.Instant
+import java.time.ZoneId
 
 class DayChoiceTest {
     private val now = 1_800_000_000_000L
@@ -33,5 +35,28 @@ class DayChoiceTest {
         assertTrue(DayChoice.declined(listOf(again), listOf(done(now - 100, ActivityState.ABANDONED)), now))
         assertFalse(DayChoice.declined(listOf(mark(now - DayChoice.DAY_MS - 1, DayChoice.REST_REASON)), emptyList(), now))
         assertFalse(DayChoice.declined(listOf(rest.copy(id = "deferred", deferredPlan = "plan-21")), emptyList(), now))
+    }
+
+    @Test fun restEndsAtLocalMidnightRatherThanTwentyFourHoursLater() {
+        val zone = ZoneId.of("Europe/Paris")
+        val rest = mark(Instant.parse("2026-11-13T22:55:00Z").toEpochMilli(), DayChoice.REST_REASON)
+        assertTrue(DayChoice.declined(listOf(rest), emptyList(), Instant.parse("2026-11-13T22:59:00Z").toEpochMilli(), zone))
+        assertFalse(DayChoice.declined(listOf(rest), emptyList(), Instant.parse("2026-11-13T23:00:00Z").toEpochMilli(), zone))
+    }
+
+    @Test fun restCoversTheWholeTwentyFiveHourCivilDayAndRejectsFutureMarks() {
+        val zone = ZoneId.of("Europe/Paris")
+        val rest = mark(Instant.parse("2026-10-24T22:01:00Z").toEpochMilli(), DayChoice.REST_REASON)
+        val lateSameDay = Instant.parse("2026-10-25T22:59:00Z").toEpochMilli()
+        assertTrue(DayChoice.declined(listOf(rest), emptyList(), lateSameDay, zone))
+        assertFalse(DayChoice.declined(listOf(rest), emptyList(), Instant.parse("2026-10-25T23:00:00Z").toEpochMilli(), zone))
+        assertFalse(DayChoice.declined(listOf(mark(lateSameDay + 1, DayChoice.REST_REASON)), emptyList(), lateSameDay, zone))
+    }
+
+    @Test fun civilDateUsesTheRequestedZoneAcrossTheDateLine() {
+        val instant = Instant.parse("2026-11-14T01:00:00Z").toEpochMilli()
+        val rest = mark(Instant.parse("2026-11-13T23:30:00Z").toEpochMilli(), DayChoice.REST_REASON)
+        assertTrue(DayChoice.declined(listOf(rest), emptyList(), instant, ZoneId.of("Pacific/Honolulu")))
+        assertFalse(DayChoice.declined(listOf(rest), emptyList(), instant, ZoneId.of("UTC")))
     }
 }

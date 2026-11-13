@@ -383,17 +383,21 @@ internal class LocalAssistantRuntime(private val context: Context) : LocalChatBa
     }
 
     fun releaseEngine() {
-        synchronized(evidenceGate) {
+        workOwner.retire {
+        val previous = synchronized(evidenceGate) {
             engineGeneration.incrementAndGet()
-            prepareJob?.cancel()
+            val pending = prepareJob
             prepareJob = null
             preparing.value = false
             runtimeEvidence.update { it.unloaded() }
             activeBackend.value = ""
+            pending
         }
         // Connection-loss callbacks acquire evidenceGate from bindingGate. Never hold the
         // evidence lock while taking the client's binding lock in the opposite order.
+        previous?.cancel()
         remoteClient.release()
+        }
     }
 
     /** Supprime les poids du modèle choisi, ainsi que tout téléchargement partiel ou en attente. */
@@ -868,6 +872,7 @@ internal class LocalAssistantRuntime(private val context: Context) : LocalChatBa
 
     private val prepareScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private var prepareJob: Job? = null // owned by evidenceGate, not by a screen composition
+    private val workOwner = LocalInferenceWorkOwner(prepareScope, release = ::releaseEngine)
 
     private fun checkUsable() {
         val model = card
@@ -892,8 +897,10 @@ internal class LocalAssistantRuntime(private val context: Context) : LocalChatBa
      * Un tour de conversation, diffusé. Le délai appartient au profil mémoire ; le processus
      * d'inférence l'applique lui-même et interrompt la génération au-delà.
      */
-    override suspend fun chat(conversation: ChatConversation, message: String, onChunk: (String) -> Unit): ChatReply =
-        withContext(Dispatchers.Default) {
+    override suspend fun chat(conversation: ChatConversation, message: String, onChunk: (String) -> Unit): ChatReply {
+        val ticket = workOwner.begin()
+        try { return withContext(Dispatchers.Default) {
+            workOwner.requireCurrent(ticket)
             val (generation, identity) = synchronized(evidenceGate) {
                 refreshEvidence()
                 engineGeneration.get() to assistantModelIdentity(context,card)
@@ -901,10 +908,13 @@ internal class LocalAssistantRuntime(private val context: Context) : LocalChatBa
             try {
                 checkUsable()
                 val expected = identity ?: throw LocalInferenceUnavailable(AssistantFallbackReason.MODEL_NOT_INSTALLED,"Modèle local absent.")
-                val wire = remoteClient.chat(conversation, message, contextBudget, backendPreference, contextBudget.maxOutputToken, expected) {
-                    if (engineGeneration.get() == generation) onChunk(it)
+                val transportGeneration = workOwner.current(ticket) { remoteClient.requestGeneration() }
+                val wire = remoteClient.chat(conversation, message, contextBudget, backendPreference, contextBudget.maxOutputToken,
+                    expected, expectedGeneration = transportGeneration) {
+                    if (workOwner.isCurrent(ticket) && engineGeneration.get() == generation) onChunk(it)
                 }
                 currentCoroutineContext().ensureActive()
+                workOwner.requireCurrent(ticket)
                 if (wire.stopped && wire.backend.isBlank()) {
                     // Stop before native entry is not evidence of a loaded/operational model.
                     if (engineGeneration.get() != generation) throw CancellationException("Local inference retired")
@@ -914,26 +924,37 @@ internal class LocalAssistantRuntime(private val context: Context) : LocalChatBa
             } catch (failure: kotlinx.coroutines.TimeoutCancellationException) {
                 recordFailure(generation, AssistantFallbackReason.TIMEOUT)
                 throw failure
+            } catch (failure: CancellationException) {
+                if (workOwner.isLatest(ticket)) recordFailure(generation, AssistantFallbackReason.NONE)
+                throw failure
             } catch (failure: LocalInferenceUnavailable) {
+                // An intentional GPS/lifecycle release is cancellation, not permission to
+                // allocate the fallback model. A genuine process death can still use Nano.
+                workOwner.requireCurrent(ticket)
                 recordFailure(generation, failure.reason)
                 throw failure
             }
-        }
+        } } finally { workOwner.finish(ticket) }
+    }
 
     override fun forget() {
-        synchronized(evidenceGate) {
+        workOwner.retire {
+        val previous = synchronized(evidenceGate) {
             // A preparation belongs to its conversation too. A late acknowledgement must
             // not repopulate the new thread's runtime state after a switch or consent change.
             engineGeneration.incrementAndGet()
-            prepareJob?.cancel()
+            val pending = prepareJob
             prepareJob = null
             preparing.value = false
             // MSG_FORGET closes the native engine as well as its conversation.
             // Closing a thread cannot clear an observed failure such as a refused file digest.
             runtimeEvidence.update { it.unloaded(it.failure) }
             activeBackend.value = ""
+            pending
         }
+        previous?.cancel()
         remoteClient.forget()
+        }
     }
 
     /** Arrête la génération en cours : la réponse déjà écrite est gardée, marquée interrompue. */
@@ -948,22 +969,28 @@ internal class LocalAssistantRuntime(private val context: Context) : LocalChatBa
      * ici — le tour suivant le rencontrera avec sa cause exacte.
      */
     fun prepare(conversation: ChatConversation) {
+        val ticket = workOwner.begin()
         val request = synchronized(evidenceGate) {
-            if (!installed() || prepareJob != null) return
+            if (!installed() || prepareJob != null) return@synchronized null
             refreshEvidence()
             val generation = engineGeneration.get()
-            val identity = assistantModelIdentity(context,card) ?: return
+            val identity = assistantModelIdentity(context,card) ?: return@synchronized null
             preparing.value = true
             prepareScope.launch(start = CoroutineStart.LAZY) {
             try {
                 ensureActive()
+                workOwner.requireCurrent(ticket)
                 synchronized(evidenceGate) {
                     if (engineGeneration.get() != generation) throw CancellationException("Preparation retired")
                 }
                 checkUsable()
-                val ready = remoteClient.prepare(conversation, contextBudget, backendPreference, contextBudget.maxOutputToken, identity)
+                val transportGeneration = workOwner.current(ticket) { remoteClient.requestGeneration() }
+                val ready = remoteClient.prepare(conversation, contextBudget, backendPreference, contextBudget.maxOutputToken,
+                    identity, expectedGeneration = transportGeneration)
+                workOwner.requireCurrent(ticket)
                 recordSuccess(generation,ready.backend,ready.backendNote,false)
             } catch (e: CancellationException) {
+                if (workOwner.isLatest(ticket)) recordFailure(generation, AssistantFallbackReason.NONE)
                 throw e
             } catch (t: Throwable) {
                 if (ScreenFailures.fatal(t)) throw t
@@ -976,10 +1003,11 @@ internal class LocalAssistantRuntime(private val context: Context) : LocalChatBa
                 synchronized(evidenceGate) {
                     if (prepareJob === currentJob) { prepareJob = null; preparing.value = false }
                 }
+                workOwner.finish(ticket)
             }
             }.also { prepareJob = it }
         }
-        request.start()
+        if (request == null) workOwner.finish(ticket) else request.start()
     }
 
     /**
@@ -995,12 +1023,18 @@ internal class LocalAssistantRuntime(private val context: Context) : LocalChatBa
         timeoutMs: Long = 90_000L,
         budget: InferenceBudget = this.budget,
         system: String? = null,
-    ): RawInferenceMetrics =
+    ): RawInferenceMetrics {
+        val ticket = workOwner.begin()
+        try {
         // Le même plafond qu'en production : un test brut qui demanderait une fenêtre que le
         // fichier n'accepte pas échouerait à l'ouverture du moteur et accuserait le modèle
         // d'une limite qui vient de nous. C'est précisément le genre d'écart entre le test et
         // le produit qui a rendu trois cycles de rapports contradictoires.
-        remoteClient.rawInfer(prompt, timeoutMs, InferenceBudgets.clampTo(budget, card.maxContextTokens), system, backendPreference)
+        val transportGeneration = workOwner.current(ticket) { remoteClient.requestGeneration() }
+        return remoteClient.rawInfer(prompt, timeoutMs, InferenceBudgets.clampTo(budget, card.maxContextTokens), system,
+            backendPreference, expectedGeneration = transportGeneration).also { workOwner.requireCurrent(ticket) }
+        } finally { workOwner.finish(ticket) }
+    }
 
     /** Le catalogue, tel que l'interface doit le présenter. Une donnée, pas une décision. */
     fun catalogue(): List<LocalModelCard> = LocalModels.all

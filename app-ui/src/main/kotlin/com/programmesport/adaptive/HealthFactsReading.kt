@@ -168,13 +168,23 @@ internal object HealthFacts {
 
     /** V1.1 lot 5 : les totaux journaliers (Samsung Health d'abord, jamais additionnés) passent avant les pas bruts. */
     suspend fun steps(data: HealthDataStore, window: Window, zone: ZoneId): Read<List<StepsSeries>> {
+        val revision=data.changes.value
+        val presentation=data.presentationEpoch.value
         val raw = rawSteps(data, window, zone)
         val totals = runCatching { kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-            data.healthConnectDailyTotals(window.from, window.through.plusDays(1), zone) } }.getOrDefault(emptyList())
+            data.healthConnectDailyTotals(window.from, window.through.plusDays(1), zone) } }.getOrElse {
+                if(it is kotlin.coroutines.cancellation.CancellationException || ScreenFailures.fatal(it))throw it
+                return Read(window,zone,null,true,"Les totaux journaliers n'ont pas pu être relus.","Réessaie depuis Santé.",LIMITS_FR)
+            }
             .filter { it.type == "StepsRecord" && it.value != null }
+        if(data.changes.value!=revision || data.presentationEpoch.value!=presentation)
+            return Read(window,zone,null,true,"Les sources ou tes corrections ont changé pendant la lecture.","Réessaie pour relire les faits à jour.",LIMITS_FR)
         if (totals.isEmpty() || raw.data == null) return raw
         val daily = StepsSeries("Totaux du jour (Samsung Health d'abord, autres sources seulement les jours sans Samsung)", "health_connect_daily_totals",
-            totals.sortedBy { it.day }.map { t -> StepsDay(LocalDate.parse(t.day), "count", 1, BigDecimal.valueOf(t.value!!).setScale(0, java.math.RoundingMode.HALF_UP), emptyList(), true) },
+            totals.sortedBy { it.day }.map { t ->
+                val day=LocalDate.parse(t.day)
+                StepsDay(day, "count", 1, BigDecimal.valueOf(t.value!!).setScale(0, java.math.RoundingMode.HALF_UP), emptyList(),
+                    !Instant.parse(t.readAt).isBefore(day.plusDays(1).atStartOfDay(zone).toInstant())) },
             "count")
         return raw.copy(data = listOf(daily) + raw.data)
     }

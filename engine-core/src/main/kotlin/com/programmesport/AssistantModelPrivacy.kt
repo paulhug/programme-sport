@@ -7,10 +7,38 @@ package com.programmesport
  * User-authored text and previously shared conversation history are separate inputs.
  */
 object AssistantModelPrivacy {
+    /** Same typed body measures as GoalTargetChange; kg alone is not a discriminator
+     * (a barbell load remains a sporting performance). */
+    val BODY_GOAL_METRICS=setOf("weight","fat","fat_pct","body_fat","muscle","muscle_pct","water","water_pct","waist")
+    const val BODY_GOAL_MARKER="Objectif corporel —"
+
+    private fun bodyPhrase(text:String):Boolean=com.programmesport.programme.ProgramSheet.parse(text,
+        java.time.LocalDate.ofEpochDay(0)).goals.any {it.kind==com.programmesport.programme.ProgramSheet.Kind.BODY_WEIGHT}
+
+    fun goalContainsHealth(goal:Goal):Boolean {
+        if(goal.exerciseTarget?.valid()==true)return false
+        return goal.metric in BODY_GOAL_METRICS || goal.metric=="free" && bodyPhrase(goal.name)
+    }
+
+    fun modelGoals(goals:List<Goal>,allowed:Boolean):List<Goal> = if(allowed)goals else goals.filterNot(::goalContainsHealth)
+
+    fun modelPrograms(programs:List<GoalProgram>,goals:List<Goal>,allowed:Boolean):List<GoalProgram> {
+        if(allowed)return programs
+        val privateGoals=goals.filter(::goalContainsHealth)
+        val ids=privateGoals.map {it.id}.toSet()
+        val linked=privateGoals.mapNotNull {it.programId}.toSet()
+        return programs.filterNot {it.id in linked || it.goalOrder.any(ids::contains) || bodyPhrase(it.title)}
+    }
+
+    /** Model-only collections. Domain planning keeps the original goals and input. */
+    fun modelWorld(world:AssistantWorld):AssistantWorld = if(world.settings.assistantHealthAccess)world else world.copy(
+        goals=modelGoals(world.goals,false),programs=modelPrograms(world.programs,world.goals,false))
+
     fun sources(sources: AthleteSources): AthleteSources =
         if (sources.settings.assistantHealthAccess) sources
         // V1.1 lot 0 : les douleurs déclarées sont une donnée de santé ; accès coupé, elles ne partent pas au modèle.
-        else sources.copy(observations = emptyList(), pain = emptyList(), activities = sources.activities.filter(::outsideHealth))
+        else sources.copy(observations = emptyList(), pain = emptyList(), activities = sources.activities.filter(::outsideHealth),
+            goals=modelGoals(sources.goals,false),programs=modelPrograms(sources.programs,sources.goals,false))
 
     fun world(world: AssistantWorld): AssistantWorld =
         if (world.settings.assistantHealthAccess) world else world.copy(observations = emptyList(), activities = world.activities.filter(::outsideHealth),
@@ -39,19 +67,53 @@ object AssistantModelPrivacy {
         "Douleur ouverte prise en compte", "Douleurs ouvertes", "douleur ouverte dans le journal",
         "douleur déjà connue", "Contraintes prises en compte", "Consigne — niveau",
         "Récupération —", "Récupération disponible", "Dernières mesures",
-        "Objectif corporel —",
+        BODY_GOAL_MARKER,
         AssistantHealthAnalysis.VERSION, AssistantHealthMetricAnalysis.VERSION,
     ).any { text.contains(it, ignoreCase = true) }
 
     /** A provider cannot request a fresh prescription that silently consumes hidden pain.
      * The normal local intent route still computes the safe prescription with those constraints. */
-    fun toolAllowed(name: String, world: AssistantWorld): Boolean = world.settings.assistantHealthAccess ||
-        world.input.pain.none { it.status != "resolved" && (it.until?.let { until -> until > world.now } != false) } ||
-        name !in setOf("preparer_seance", "preparer_semaine", "lire_semaine")
+    fun toolAllowed(name: String, world: AssistantWorld): Boolean {
+        if(world.settings.assistantHealthAccess)return true
+        val privateGoals=(world.goals+world.input.goals).any(::goalContainsHealth)
+        if(privateGoals && name in setOf("composer_chemin","pourquoi_chemin_change"))return false
+        val pain=world.input.pain.any {it.status!="resolved" && (it.until?.let {until->until>world.now}!=false)}
+        return !(privateGoals || pain) || name !in setOf("preparer_seance","preparer_semaine","lire_semaine")
+    }
+
+    /** Relevance hints can cite an excluded goal; typed capability results can contain
+     * a body goal even when no profile was requested. Keep those computed plans local. */
+    fun markGoalFacts(plan:AssistantTurnPlan,world:AssistantWorld):AssistantTurnPlan {
+        val privateGoals=world.goals.filter(::goalContainsHealth)
+        val ids=privateGoals.map {it.id}.toSet()
+        val value=plan.capability?.value
+        val privateValue=when(value) {
+            is CapabilityValue.Goals->value.rows.any(::goalContainsHealth)
+            is CapabilityValue.GoalChange->goalContainsHealth(value.before)
+            is CapabilityValue.Programs->modelPrograms(value.rows,world.goals,false).size!=value.rows.size
+            else->false
+        }
+        val cited=plan.actions.any {it.target in ids} || plan.facts.any {fact->privateGoals.any {
+            fact.contains("« ${it.name} »") || fact.startsWith("${it.name.take(160)} · ")
+        }}
+        if(!privateValue && !cited || plan.facts.any {it.startsWith(BODY_GOAL_MARKER)})return plan
+        return plan.copy(facts=plan.facts+"$BODY_GOAL_MARKER contexte issu d’un objectif corporel enregistré, conservé localement sans accord Santé.")
+    }
 
     /** User text remains voluntary; only automatically supplied health replies/notes are withheld. */
-    fun history(previous: List<AssistantTurn>, allowed: Boolean): List<AssistantTurn> = if (allowed) previous else previous.map { turn ->
-        if (automaticallyContainsHealth(turn)) turn.copy(answer = "Contexte Santé précédent non transmis : accès désactivé.",
+    fun history(previous:List<AssistantTurn>,allowed:Boolean)=history(previous,allowed,emptyList())
+    fun history(previous: List<AssistantTurn>, allowed: Boolean,goals:List<Goal>): List<AssistantTurn> = if (allowed) previous else previous.map { turn ->
+        val privateGoals=goals.filter(::goalContainsHealth)
+        // Older automatic profiles carried no typed goal sensitivity. Their target /
+        // baseline cannot be certified public after deletion or a renamed goal.
+        val legacyProfile=turn.engineFacts.any {"Objectifs enregistrés" in it && (" · repère " in it || " · cible " in it)}
+        val privateReference=turn.selectedContext?.takeIf {it.kind=="goal"}?.id?.let {id->privateGoals.any {it.id==id}}==true ||
+            privateGoals.any {it.name.isNotBlank() && (turn.userText.contains(it.name) || turn.answer.contains(it.name) || turn.engineFacts.any {f->f.contains(it.name)})}
+        val privateBodyHistory=privateReference || turn.engineFacts.any {BODY_GOAL_MARKER in it} ||
+            legacyProfile && bodyPhrase(turn.userText+"\n"+turn.engineFacts.joinToString("\n"))
+        if (automaticallyContainsHealth(turn) || legacyProfile || privateReference) turn.copy(answer = "Contexte Santé précédent non transmis : accès désactivé.",
+            userText=if(privateBodyHistory)"Message corporel précédent non transmis : accès désactivé." else turn.userText,
+            selectedContext=if(privateBodyHistory)null else turn.selectedContext,
             engineFacts = emptyList(), actions = emptyList(), recalibration = null, engineReport = AssistantEngineReport()) else turn
     }
 }

@@ -182,6 +182,15 @@ private fun geographic(x: Double, y: Double): GeoPoint =
     )
 
 internal class OutdoorMapControls {
+    private var owner: Any? = null
+    fun attachOwner(token: Any) { owner = token }
+    fun owns(token: Any) = owner === token
+    fun detachOwner(token: Any) {
+        if (!owns(token)) return
+        owner = null
+        zoomIn={};zoomOut={};locate={};resetNorth={};centerOn={};prepareDownload={}
+        downloadAvailable=false;nextCenterZoom=null
+    }
     var bearing by mutableFloatStateOf(0f)
     var following by mutableStateOf(false)
     var attribution by mutableStateOf("© IGN · Géoplateforme")
@@ -317,6 +326,7 @@ internal fun NativeRouteMap(
     // nor permission/activation consent is saved with it.
     var followChoice by rememberSaveable { mutableStateOf<Boolean?>(null) }
     var northReset by remember { mutableIntStateOf(0) }
+    val perspectiveControl = remember { NativeMapPerspectiveControl() }
     var firstCenter by remember { mutableStateOf(false) }
     var confirmExternalMap by remember { mutableStateOf(false) }
     var liveTilesDeferred by remember { mutableStateOf(false) }
@@ -627,6 +637,7 @@ internal fun NativeRouteMap(
     val bg = MaterialTheme.colorScheme.surfaceContainer
     val outline = MaterialTheme.colorScheme.outlineVariant
     @Composable fun MapOptionsTop() {
+        if (native) NativeMapPerspectiveOptions(perspectiveControl)
         FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             listOf(MapLayer.IGN, MapLayer.PHOTO, MapLayer.OSM).forEach { choice ->
                 FilterChip(
@@ -837,20 +848,26 @@ internal fun NativeRouteMap(
         }
         }
     }
+    val controlsOwner = remember { Any() }
+    DisposableEffect(controls) {
+        controls?.attachOwner(controlsOwner)
+        onDispose { controls?.detachOwner(controlsOwner) }
+    }
     SideEffect {
         controls?.let { c ->
+            if (!c.owns(controlsOwner)) return@let
             c.downloadAvailable = viewportKnown && onDownloadRegion != null
-            c.prepareDownload = { if (viewportKnown) onDownloadRegion?.invoke(coverageEnvelope) }
+            c.prepareDownload = { if (c.owns(controlsOwner) && viewportKnown) onDownloadRegion?.invoke(coverageEnvelope) }
             c.following = following
             c.layer = if(regionalOn) "Région hors ligne" else if (local) "Zone téléchargée" else layer.title
             c.attribution = if(regionalOn) (regionalAttribution ?: "© contributeurs OpenStreetMap · ODbL") else if (local) "IGN · Licence Ouverte 2.0"
                 else if (layer == MapLayer.OSM) com.programmesport.map.VectorBasemapSource.ATTRIBUTION + (if (relief || contours || slopes || winter) " · IGN" else "") + (if (winter) " · Petzl" else "")
                 else "© IGN · Géoplateforme" + (if (layer == MapLayer.PHOTO) " · " + com.programmesport.map.VectorBasemapSource.ATTRIBUTION else "") + (if (winter) " · Petzl" else "")
-            c.zoomIn = { freeCamera(); zoom=(zoom+1).coerceAtMost(18.0) }
-            c.zoomOut = { freeCamera(); zoom=(zoom-1).coerceAtLeast(3.0) }
-            c.locate = { toggleFollowing() }
-            c.resetNorth = { restoreAwaitingAck=false; northReset++ }
-            c.centerOn = { point -> if(point.valid()) {
+            c.zoomIn = { if(c.owns(controlsOwner)) { freeCamera(); zoom=(zoom+1).coerceAtMost(18.0) } }
+            c.zoomOut = { if(c.owns(controlsOwner)) { freeCamera(); zoom=(zoom-1).coerceAtLeast(3.0) } }
+            c.locate = { if(c.owns(controlsOwner)) toggleFollowing() }
+            c.resetNorth = { if(c.owns(controlsOwner)) { restoreAwaitingAck=false; northReset++ } }
+            c.centerOn = { point -> if(c.owns(controlsOwner) && point.valid()) {
                 pendingFit=false
                 frameDeparture=false
                 freeCamera()
@@ -859,9 +876,6 @@ internal fun NativeRouteMap(
                 zoom=requestedZoom
             } }
         }
-    }
-    DisposableEffect(controls) {
-        onDispose { controls?.let { it.zoomIn={}; it.zoomOut={}; it.locate={}; it.resetNorth={};it.centerOn={};it.prepareDownload={};it.downloadAvailable=false } }
     }
     if (bare && controls?.options == true) {
         ModalBottomSheet(onDismissRequest = { controls.options=false }, sheetState=rememberModalBottomSheetState(skipPartiallyExpanded=true)) {
@@ -890,13 +904,17 @@ internal fun NativeRouteMap(
                 onViewport=onOfflineViewport,onPick=onPick,onInspect=::inspect,onLongPress=onLongPress,
                 pickTarget=pickTarget,editableWaypoints=editableWaypoints,onMoveWaypoint=onMoveWaypoint,
                 modifier=Modifier.fillMaxSize().onSizeChanged {pixels=it},
-                liveFix=liveFix,locationEnabled=locationEnabled,following=following,onUserGesture={mapInteraction.value();freeCamera()},positionProbe=positionProbe,
+                liveFix=liveFix,locationEnabled=locationEnabled,following=following,onUserGesture={
+                    pendingFit=false;frameDeparture=false
+                    mapInteraction.value();freeCamera()
+                },positionProbe=positionProbe,
                 searchPlacePoint=searchPlacePoint,searchPlaceLabelFr=searchPlaceLabelFr,onSearchPlaceTap=onSearchPlaceTap,
                 cameraPadding=inset, externalChrome=bare, northReset=northReset, onBearing={ controls?.bearing=it }, cameraRequest=cameraTarget.request,
                 measured=measured, measuredAnchors=measuredAnchors,
                 regionalMode=regionalOn, regionalFile=regionalPath?.let(::File), regionalAttribution=regionalAttribution,
                 regionalTypedLabels=regionalLabels, retryRequest=retryRequest, onLoading={tilesLoading=it},
                 initialCamera=restoredCamera, creationProbe=creationProbe, onOpeningUnavailable={openingUnavailable=it},
+                perspectiveControl=perspectiveControl, onPerspectiveRequest={restoreAwaitingAck=false},
                 onCameraSnapshot=snapshot@{pose ->
                     val initial=restoredCamera
                     if(cameraTarget.request>0L)restoreAwaitingAck=false // a newer explicit recenter owns the view
@@ -931,6 +949,7 @@ internal fun NativeRouteMap(
                     }
                     .pointerInput(density, inset.left, inset.top, inset.right, inset.bottom) {
                         detectTransformGestures(panZoomLock = true) { centroid, pan, factor, _ ->
+                            pendingFit=false;frameDeparture=false
                             mapInteraction.value()
                             freeCamera()
                             // Keep the geographic point under the fingers fixed while zooming.

@@ -21,13 +21,27 @@ class ActionDraft internal constructor(
     internal val weeklyMinutesAfter: Map<Int,Int>? = null,
     /** The actual placement review is volatile; it is never a permit or backup payload. */
     internal val practiceReview: com.programmesport.chemin.c6.PathPlacement.Review? = null,
+    internal val plannedMove: PlannedActivityMove? = null,
+    internal val decisionAfter: Decision? = null,
+    internal val decisionZone: String? = null,
+    internal val reviewFactsFr: List<String> = emptyList(),
 ) {
-    val objectFr: String = if(week!=null) "Semaine proposée" else if(settingsBefore!=null) "Temps disponibles" else goal?.name ?: activity?.let {
+    val objectFr: String = if(decisionAfter!=null) "Repos du jour" else if(week!=null) "Semaine proposée" else if(settingsBefore!=null) "Temps disponibles" else goal?.name ?: activity?.let {
         "${it.sport} · ${java.time.Instant.ofEpochMilli(it.at).atZone(java.time.ZoneId.of(it.zone)).format(java.time.format.DateTimeFormatter.ofPattern("d MMMM yyyy, HH:mm",java.util.Locale.FRENCH))}"
     }.orEmpty()
-    val keptFr: String = if(week!=null) "Les activités réalisées, leurs corrections, les objectifs et les engagements sont conservés. Ces séances seront prévues, jamais réalisées." else if(settingsBefore!=null) "Tous les autres réglages et consentements sont conservés." else if(goal!=null) "Les autres champs de l’objectif sont conservés." else "Date, unités, sources et contenu conservés."
+    val keptFr: String = if(decisionAfter!=null) "Aucune activité créée ni annulée. Le réalisé, les objectifs et la possibilité d’une séance libre sont conservés." else if(plannedMove!=null) "Seuls la date et le fuseau changent. Prescription, sources, contenu et état prévu sont conservés." else if(week!=null) "Les activités réalisées, leurs corrections, les objectifs et les engagements sont conservés. Ces séances seront prévues, jamais réalisées." else if(settingsBefore!=null) "Tous les autres réglages et consentements sont conservés." else if(goal!=null) (reviewFactsFr + "Les autres champs de l’objectif sont conservés.").joinToString("\n") else "Date, unités, sources et contenu conservés."
     fun changes(zone:java.time.ZoneId):List<ActionFieldChange> {
         fun date(at:Long?)=at?.let {java.time.Instant.ofEpochMilli(it).atZone(zone).format(java.time.format.DateTimeFormatter.ofPattern("d MMMM yyyy, HH:mm",java.util.Locale.FRENCH))} ?: "absente"
+        if(decisionAfter!=null) return listOf(ActionFieldChange("Aujourd’hui", "Propositions habituelles", "Repos choisi, séance libre toujours possible"))
+        plannedMove?.let { move ->
+            fun localDate(activity: Activity) = java.time.Instant.ofEpochMilli(activity.at)
+                .atZone(java.time.ZoneId.of(activity.zone))
+                .format(java.time.format.DateTimeFormatter.ofPattern("d MMMM yyyy, HH:mm", java.util.Locale.FRENCH))
+            return listOf(
+            ActionFieldChange("Date", localDate(move.before), localDate(move.after)),
+            ActionFieldChange("Fuseau", move.before.zone, move.after.zone)) }
+        if(capability=="adjust_goal_target") return listOf(ActionFieldChange("Cible",
+            "${goal?.target ?: "non renseignée"} ${goal?.unit.orEmpty()}", "${goalAfter?.target} ${goalAfter?.unit.orEmpty()}"))
         if(week!=null) return week.activities.flatMap { activity ->
             listOf(ActionFieldChange("Séance prévue", "non enregistrée",
                 "${date(activity.at)} · ${activity.sport} · ${activity.targets.joinToString(" ; ") { it.label() }}")) +
@@ -48,6 +62,9 @@ class ActionDraft internal constructor(
     }
     val request = GatewayRequest(AssistantOperation.WRITE_LOCAL,
         AssistantGateway.digest(listOf(capability,entity,head,guards.toSortedMap(),goal,activity,turn?.id,goalAfter,week?.activities,settingsBefore,weeklyMinutesAfter)
-            .let { if (practiceReview == null) it else it + practiceReview }.toString().toByteArray()),DataSensitivity.PERSONAL)
+            .let { if (practiceReview == null) it else it + practiceReview }
+            .let { if (plannedMove == null) it else it + listOf(plannedMove.after, plannedMove.journalRevisions) }
+            .let { if (decisionAfter == null) it else it + listOf(decisionAfter, decisionZone) }
+            .toString().toByteArray()),DataSensitivity.PERSONAL)
 }
 data class ActionReceipt(val capability:String,val entity:String,val revision:String,val message:String,val undo:JournalUndo)

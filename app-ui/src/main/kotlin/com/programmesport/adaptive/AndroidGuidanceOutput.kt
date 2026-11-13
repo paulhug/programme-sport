@@ -5,6 +5,7 @@ import android.content.Context
 import android.media.AudioManager
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.os.VibrationAttributes
 import android.os.VibrationEffect
 import android.os.VibratorManager
@@ -39,25 +40,49 @@ class AndroidGuidanceOutput(context: Context, private val vibrateFor: ((CourseCu
     private val main = Handler(Looper.getMainLooper())
     private val speech = LocalSpeechOutput.get(app)
     private val owner = "outdoor-${java.util.UUID.randomUUID()}"
-    private var connected = false
+    private class Lane(val owner: String, val priority: Int) {
+        val generation = GuidanceOutputGeneration()
+        var connected = false
+        var connectionTicket: GuidanceOutputGeneration.Ticket? = null
+    }
+    private val navigation = Lane("$owner-navigation", LocalSpeechArbiter.OUTDOOR)
+    private val critical = Lane("$owner-critical", LocalSpeechArbiter.CRITICAL)
+    private val programme = Lane("$owner-programme", LocalSpeechArbiter.TRAINING)
+    private val lanes = listOf(navigation, critical, programme)
+    private var hapticLane: Lane? = null
+    private var hapticUntil = 0L
     private var view = WeakReference<View>(null)
 
     /** Réglage « Retours haptiques » de l'application : retour haptique de la vue visible. */
     @Volatile var hapticsAllowed: Boolean = true
     /** Préférence « Vibrations du guidage » (`Settings.guidanceVibration`) : vibreur écran éteint ou vue absente. */
     @Volatile var vibrationAllowed: Boolean = true
+        set(value) {
+            field = value
+            if (!value) onMain { if (!vibrationAllowed) cancelVibration() }
+        }
 
     private fun onMain(block: () -> Unit) { if (Looper.myLooper() == Looper.getMainLooper()) block() else main.post(block) }
 
     /** La vue visible de l'écran Outdoor ; null quand il n'est plus affiché. */
     fun attach(v: View?) { view = WeakReference(v) }
 
-    override fun speak(cue: CourseCues.Cue) = onMain { speakOnMain(cue) }
+    private fun deliver(lane: Lane, block: (GuidanceOutputGeneration.Ticket) -> Unit) {
+        val ticket = lane.generation.capture()
+        onMain { lane.generation.deliver(ticket, { stopOnMain(lane, it) }) { block(ticket) } }
+    }
 
-    private fun connectVoice() {
-        if (connected) return
-        connected = true
-        speech.connect(owner) { value -> voiceState.value = when(value) {
+    override fun speak(cue: CourseCues.Cue) {
+        val lane = if (cue.priority == CourseCues.Priority.CRITICAL) critical else navigation
+        deliver(lane) { speakOnMain(lane, cue, it) }
+    }
+    override fun speakProgram(cue: CourseCues.Cue) = deliver(programme) { speakOnMain(programme, cue, it) }
+
+    private fun connectVoice(lane: Lane, ticket: GuidanceOutputGeneration.Ticket) {
+        if (lane.connected && lane.connectionTicket === ticket) return
+        lane.connected = true
+        lane.connectionTicket = ticket
+        speech.connect(lane.owner) { value -> if (lane.connected && lane.connectionTicket === ticket) voiceState.value = when(value) {
             LocalSpeechOutput.State.OFF -> Voice.NOT_STARTED
             LocalSpeechOutput.State.STARTING -> Voice.STARTING
             LocalSpeechOutput.State.READY -> Voice.READY
@@ -65,30 +90,38 @@ class AndroidGuidanceOutput(context: Context, private val vibrateFor: ((CourseCu
         } }
     }
 
-    private fun speakOnMain(cue: CourseCues.Cue) {
-        connectVoice()
-        speech.speak(owner, cue.textFr, if (cue.priority == CourseCues.Priority.CRITICAL)
-            LocalSpeechArbiter.CRITICAL else LocalSpeechArbiter.OUTDOOR)
+    private fun speakOnMain(lane: Lane, cue: CourseCues.Cue, ticket: GuidanceOutputGeneration.Ticket) {
+        connectVoice(lane, ticket)
+        speech.speak(lane.owner, cue.textFr, lane.priority)
     }
 
     /** Shared offline voice is warmed before the first cue. */
-    fun warmUp() = onMain { connectVoice() }
+    fun warmUp() = deliver(navigation) { connectVoice(navigation, it) }
 
-    override fun haptic(pattern: CourseCues.Haptic) {
+    override fun haptic(pattern: CourseCues.Haptic) = deliver(navigation) { hapticOnMain(navigation, pattern) }
+    override fun hapticProgram(pattern: CourseCues.Haptic) = deliver(programme) { hapticOnMain(programme, pattern) }
+
+    private fun hapticOnMain(lane: Lane, pattern: CourseCues.Haptic) {
+        if (quietBySystem()) return
+        val now = SystemClock.elapsedRealtime()
+        if (lane === programme && hapticLane !== programme && now < hapticUntil) return
         val v = view.get()?.takeIf { it.isAttachedToWindow && it.isShown && it.display?.state == Display.STATE_ON }
         if (v == null) {
-            if (!vibrationAllowed || quietBySystem()) return
+            if (!vibrationAllowed) return
+            hapticLane = lane; hapticUntil = now + timingsFor(pattern).sum()
             vibrateFor?.invoke(pattern) ?: vibrate(pattern)
             return
         }
         if (!hapticsAllowed) return
+        hapticLane = lane; hapticUntil = now + timingsFor(pattern).sum()
         val constant = when (pattern) {
             CourseCues.Haptic.TICK -> HapticFeedbackConstants.CLOCK_TICK
             CourseCues.Haptic.CONFIRM -> HapticFeedbackConstants.CONFIRM
             CourseCues.Haptic.WARN -> HapticFeedbackConstants.REJECT
             CourseCues.Haptic.ARRIVE -> HapticFeedbackConstants.LONG_PRESS
         }
-        v.post { v.performHapticFeedback(constant) }
+        // Already on Main: a second View.post would let a stale pulse escape a pause/stop.
+        v.performHapticFeedback(constant)
     }
 
     /** Mode silencieux ou Ne pas déranger actif : aucune vibration du guidage. */
@@ -106,11 +139,31 @@ class AndroidGuidanceOutput(context: Context, private val vibrateFor: ((CourseCu
     }
 
     /** Arrête une vibration en cours (pause de l'enregistrement, arrêt du guidage, fin de sortie). */
-    fun cancelVibration() { runCatching { app.getSystemService(VibratorManager::class.java)?.defaultVibrator?.cancel() } }
+    fun cancelVibration() = onMain {
+        hapticLane = null; hapticUntil = 0
+        runCatching { app.getSystemService(VibratorManager::class.java)?.defaultVibrator?.cancel() }
+        Unit
+    }
 
-    override fun pause() { cancelVibration(); speech.stop(owner) }
+    private fun stopOnMain(lane: Lane, disconnect: Boolean) {
+        if (hapticLane === lane) cancelVibration()
+        speech.stop(lane.owner)
+        if (disconnect) {
+            lane.connected = false; lane.connectionTicket = null
+            speech.disconnect(lane.owner)
+            if (lanes.none { it.connected }) voiceState.value = Voice.NOT_STARTED
+        }
+    }
 
-    override fun silence() { cancelVibration(); onMain { speech.disconnect(owner); connected = false } }
+    private fun stop(selected: List<Lane>, disconnect: Boolean) {
+        val tickets = selected.map { it to it.generation.invalidate(disconnect) }
+        onMain { tickets.forEach { (lane, ticket) -> lane.generation.deliver(ticket, { stopOnMain(lane, it) }) } }
+    }
+    override fun pause() = stop(lanes, disconnect = false)
+    override fun pauseProgram() = stop(listOf(programme), disconnect = false)
+    override fun pauseRoute() = stop(listOf(navigation, critical), disconnect = false)
+
+    override fun silence() = stop(lanes, disconnect = true)
 
     companion object {
         /** Formes brèves et distinctes ; aucune ne se répète (index -1), aucune ne dépasse 1,4 s. */

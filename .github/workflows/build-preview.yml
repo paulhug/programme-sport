@@ -352,7 +352,7 @@ jobs:
     needs: preflight
     if: ${{ needs.preflight.outputs.diagnostic == 'none' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 70
+    timeout-minutes: 135
     outputs:
       report: ${{ steps.receipt.outputs.report }}
     steps:
@@ -511,6 +511,15 @@ jobs:
           with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
               output.write('report=' + json.dumps(report, separators=(',', ':')) + '\n')
           PY_DELTA
+
+      - name: Régressions V1.1 modifiées depuis la base acquise
+        run: |
+          set -euo pipefail
+          python3 tools/ci_v11_regressions.py \
+            --base 3ed8b75733221fbdbcbf584eb6e6795042c47602 \
+            --output build/reports/ci/v11-targeted \
+            --sdk-xml app-ui/build/test-results/testDebugUnitTest \
+            --sdk-observation build/reports/ci/samsung-delta/result.json --run
 
       - name: Rapports tests (diagnostic uniquement)
         if: always()

@@ -52,6 +52,7 @@ class AmbitionDeclarationReferenceApplicationJourneyTest {
         assertTrue(vm.ambitionAtelier.presentation.value.path.sessions.isEmpty())
         val source = q.declarations.single { it.reference.id == "source-b" }
         assertNotEquals(q.requirementId, source.reference.sourceRequirementId)
+        compose.openAmbitionCreationDetails()
         compose.onNodeWithTag("ambition-step-known").performScrollTo().performClick()
         compose.onNodeWithTag("ambition-declaration-option-${q.requirementId}-source-b-${source.reference.sourceRequirementId}")
             .performScrollTo().performClick()

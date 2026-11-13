@@ -83,6 +83,7 @@ class GoalNavigationApplicationJourneyTest {
         compose.onNodeWithText("Feuille de Route Adaptative").assertDoesNotExist()
 
         val candidate = requireNotNull(vm.ambitionPage.value).path.sessions.first().candidate
+        compose.openAmbitionProgramDetails()
         compose.onNodeWithTag("ambition-detail-session-${candidate.id}").performScrollTo().performClick()
         compose.onNodeWithTag("training-preview").assertExists()
         assertNull(vm.ambitionPlacement.state.value.candidate)

@@ -58,6 +58,7 @@ class AmbitionDeadlineApplicationJourneyTest {
         click("ambition-confirm-understanding")
         compose.awaitOrDump("C4 read", 20_000) { !vm.ambitionAtelier.busy.value &&
             vm.ambitionAtelier.presentation.value.path.seal != null }
+        compose.openAmbitionCreationDetails()
         click("ambition-step-known")
         val question = vm.ambitionAtelier.clarifications.value.questions.single { q ->
             q.options.any { it.protocol.id == "run_marathon_42195" } }

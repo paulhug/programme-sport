@@ -68,6 +68,7 @@ class AmbitionPlacementApplicationJourneyTest {
         compose.onNodeWithTag("ambition-phrase").performScrollTo().performTextReplacement(phrase)
         compose.onNodeWithTag("ambition-confirm-understanding").performScrollTo().performClick()
         compose.awaitOrDump("fresh course project", 20_000) { vm.ambitionAtelier.presentation.value.path.canRequestAdoption }
+        compose.openAmbitionCreationDetails()
         compose.onNodeWithTag("ambition-step-path").performScrollTo().performClick()
         compose.onNodeWithTag("ambition-prepare-adoption").performScrollTo().performClick()
         compose.awaitOrDump("goal adoption P4", 20_000) { vm.ambitionAtelier.action.value?.phase == ActionPhase.PREPARED }
@@ -93,11 +94,13 @@ class AmbitionPlacementApplicationJourneyTest {
         assertTrue("The chosen time must be future in the selected proposal's zone", expectedAt > System.currentTimeMillis())
         println("PLACEMENT_JOURNEY selected_future day=${envelope.civilDay} zone=${envelope.zoneId} time=$chosenTime")
         val targets = Codec.json.encodeToString(selected.plan.steps)
+        compose.openAmbitionProgramDetails()
         compose.onNodeWithTag("ambition-detail-session-${selected.id}").performScrollTo().performClick()
         compose.onNodeWithTag("training-preview").assertExists()
         assertNull(vm.ambitionPlacement.state.value.candidate)
         assertTrue(vm.state.value.activities.none { it.state == ActivityState.PLANNED })
         compose.onNodeWithTag("training-preview-close").performClick()
+        compose.openAmbitionProgramDetails()
         compose.onNodeWithTag("ambition-detail-place-${selected.id}").performScrollTo().performClick()
         compose.awaitOrDump("explicit placement sheet", 20_000) {
             vm.ambitionPlacement.state.value.candidate != null && compose.onAllNodesWithTag("ambition-placement").fetchSemanticsNodes().isNotEmpty()

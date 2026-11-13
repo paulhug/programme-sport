@@ -182,15 +182,23 @@ object TrainingReports {
 
     /** Écart à la cible, seulement quand il existe et se dit en une unité claire. */
     fun delta(step: Step, r: SetResult): String? {
+        if (step.perSide != r.perSide)
+            return "Dose et charge non comparables : le réalisé et le prévu n’utilisent pas la même convention par côté."
+        val loadComparable = step.load.kind == r.load.kind && step.load.equipment == r.load.equipment &&
+            step.load.tare == r.load.tare && step.load.band == r.load.band
         val parts = buildList {
             if (step.reps != null && r.reps != null && r.reps != step.reps) add(signed(r.reps!! - step.reps!!) + " rép.")
             if (step.seconds != null && r.seconds != null && r.seconds != step.seconds) add(signed(r.seconds!! - step.seconds!!) + " s")
             if (step.distanceM != null && r.distanceM != null && r.distanceM != step.distanceM) add(signed(r.distanceM!! - step.distanceM!!) + " m")
             val planned = step.load.kg
             val done = r.load.kg
-            if (planned != null && done != null && kotlin.math.abs(done - planned) > 1e-9) add(signed(done - planned) + " kg")
+            if (loadComparable && planned != null && done != null && kotlin.math.abs(done - planned) > 1e-9)
+                add(signed(done - planned) + " kg")
         }
-        return parts.takeIf { it.isNotEmpty() }?.joinToString(" · ")?.let { "$it par rapport à la cible" }
+        val numeric = parts.takeIf { it.isNotEmpty() }?.joinToString(" · ")?.let { "$it par rapport à la cible" }
+        val loadNote = if (!loadComparable && (step.load.kg != null || r.load.kg != null))
+            "Charge non comparable : matériel ou convention de poids différents." else null
+        return listOfNotNull(numeric, loadNote).takeIf { it.isNotEmpty() }?.joinToString(" · ")
     }
 
     private fun signed(v: Int) = if (v > 0) "+$v" else "−${-v}"

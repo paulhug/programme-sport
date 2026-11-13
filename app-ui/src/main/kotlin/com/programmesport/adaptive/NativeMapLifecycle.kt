@@ -8,13 +8,16 @@ internal class NativeMapLifecycle {
     private var calls:Calls?=null
     private var started=false
     private var resumed=false
+    private var destroyed=false
+    private var resourcesRetired=false
     var alive=true;private set
+    fun acceptsCallbacks(state: Lifecycle.State) = alive && state.isAtLeast(Lifecycle.State.RESUMED)
     fun bind(start:()->Unit,resume:()->Unit,pause:()->Unit,stop:()->Unit,destroy:()->Unit,memory:()->Unit) {
         check(alive && calls==null);calls=Calls(start,resume,pause,stop,destroy,memory)
     }
-    private fun pause() {if(resumed) {calls!!.pause();resumed=false}}
+    private fun pause() {if(resumed) {resumed=false;calls!!.pause()}}
     private fun stop() {
-        try {pause()} finally {if(started){calls!!.stop();started=false}}
+        try {pause()} finally {if(started){started=false;calls!!.stop()}}
     }
     fun event(event:Lifecycle.Event) {
         if(!alive)return
@@ -30,14 +33,19 @@ internal class NativeMapLifecycle {
     fun lowMemory() {if(alive)calls?.memory?.invoke()}
     /** SDK resource retirement may throw after publishing; the native view must still be destroyed. */
     fun disposeOwnedResources(retire:()->Unit,detachOwner:()->Unit) {
+        if (resourcesRetired) return
+        resourcesRetired=true
+        // SDK resource retirement/cancelTransitions can synchronously invoke owned callbacks.
+        // Reject them before touching any resource or listener, including reentrant disposal.
+        alive=false
         try {retire()} finally {
             try {detachOwner()} finally {destroy()}
         }
     }
     fun destroy() {
-        if(!alive)return
+        if(destroyed)return
+        destroyed=true;alive=false
         try {stop()} finally {
-            alive=false
             try {calls?.destroy?.invoke()} finally {calls=null}
         }
     }

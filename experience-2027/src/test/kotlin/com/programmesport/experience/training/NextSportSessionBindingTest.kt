@@ -39,6 +39,35 @@ class NextSportSessionBindingTest {
         settings: Settings = Settings(),
     ) = Input(activities, emptyList(), emptyList(), equipment, settings)
 
+    @Test fun anExplicitBudgetIsNotRoundedAndARequestedExerciseMustBeInRealWork() {
+        val facts=input(equipment=pack.equipment.map {it.copy(confirmed=true)})
+        val focus=com.programmesport.SessionFocus.PUSH
+        val scene=NextSportSessionBinding.of(pack,facts,now,null,75,zone=zone,focus=focus)
+        assertEquals(75,scene.requestedMinutes)
+        assertEquals(listOf(30,45,60,75),scene.choices.map {it.minutes})
+        assertTrue(scene.selected.reasonFr,scene.selected.available)
+        val shown=scene.proposal!!.plan!!
+        val target=shown.steps.first {it.block==Block.MAIN && it.prepares==null}.exercise
+        val targeted=NextSportSessionBinding.of(pack,facts,now,null,75,zone=zone,focus=focus,requiredExercise=target)
+        assertTrue(targeted.selected.available)
+        assertTrue(NextSportSessionStart.containsRequestedWork(targeted.proposal!!.plan!!,target))
+        val absent=pack.exercises.first {!NextSportSessionStart.containsRequestedWork(shown,it.id)}.id
+        val refused=NextSportSessionBinding.of(pack,facts,now,null,75,zone=zone,focus=focus,requiredExercise=absent)
+        assertFalse(refused.selected.available)
+        assertNull(refused.selected.proposal)
+        assertNull(refused.selected.preview)
+        assertTrue(requireNotNull(refused.selected.reasonFr).contains("travail demandé"))
+        val invalid=NextSportSessionBinding.of(pack,facts,now,null,9,zone=zone)
+        assertEquals(9,invalid.requestedMinutes)
+        assertFalse(invalid.selected.available)
+        val (run,activity)=doneRunSession()
+        val unsupported=NextSportSessionBinding.of(pack,input(listOf(activity),settings=Settings(easyPace=390)),
+            now,run,45,zone=zone,focus=focus)
+        assertFalse(unsupported.selected.available)
+        assertNull(unsupported.selected.preview)
+        assertTrue(requireNotNull(unsupported.selected.reasonFr).contains("discipline"))
+    }
+
     /** Une séance réellement faite : une série CHARGÉE et une série AU POIDS DU CORPS. */
     private fun doneSession(exercise: String, at: Long = now - 3_600_000L): Pair<Session, Activity> {
         val plan = Plan(

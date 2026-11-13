@@ -53,6 +53,8 @@ internal object InferenceProtocol {
     const val MSG_RESET_GPU = 13
     /** Timeout/lifecycle abandonment: cancel the owner and quarantine active JNI, never a voluntary result. */
     const val MSG_ABANDON = 14
+    /** Intentional lifecycle/memory retirement: never start a fallback allocation. */
+    const val MSG_RETIRED = 15
     const val KEY_REQUEST_ID = "request_id"
     const val KEY_SYSTEM = "system"
     const val KEY_ERROR = "error"
@@ -84,12 +86,16 @@ internal object InferenceProtocol {
 class InferenceService : Service() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val requests = ConcurrentHashMap<String, Job>()
+    private val requestReplies = ConcurrentHashMap<String, Messenger>()
     private val chatStops = ConcurrentHashMap<String, NativeChatStop>()
-    private fun launchRequest(id: String, work: suspend () -> Unit) {
+    private fun launchRequest(id: String, replyTo: Messenger?, work: suspend () -> Unit) {
         val job = scope.launch(start = CoroutineStart.LAZY) {
-            try { work() } finally { requests.remove(id, currentCoroutineContext().job) }
+            try { work() } finally {
+                if (requests.remove(id, currentCoroutineContext().job)) requestReplies.remove(id)
+            }
         }
         requests.put(id, job)?.cancel()
+        if (replyTo != null) requestReplies[id] = replyTo
         job.start()
     }
     private val engine by lazy { NativeInferenceEngine(applicationContext) }
@@ -113,9 +119,10 @@ class InferenceService : Service() {
             val preference = data?.getString(InferenceProtocol.KEY_BACKEND) ?: NativeInferenceEngine.BACKEND_AUTO
             val budgetJson = data?.getString(InferenceProtocol.KEY_BUDGET_JSON)
             val replyTo = message.replyTo
-            launchRequest(requestId) {
+            launchRequest(requestId, replyTo) {
                 val effective = budgetJson?.let { runCatching { Codec.json.decodeFromString<InferenceBudget>(it) }.getOrNull() } ?: budget
                 val metrics = engine.rawInfer(prompt, timeoutMs, effective, system, preference)
+                currentCoroutineContext().ensureActive()
                 runCatching {
                     val reply = Message.obtain(null, InferenceProtocol.MSG_RAW_RESULT)
                     reply.setData(Bundle().apply {
@@ -130,7 +137,7 @@ class InferenceService : Service() {
             val data = message.data
             val requestId = data?.getString(InferenceProtocol.KEY_REQUEST_ID).orEmpty()
             val replyTo = message.replyTo
-            launchRequest(requestId) {
+            launchRequest(requestId, replyTo) {
                 try {
                     val conversation = Codec.json.decodeFromString<ChatConversationWire>(
                         data?.getString(InferenceProtocol.KEY_CONVERSATION).orEmpty()).toDomain()
@@ -142,6 +149,8 @@ class InferenceService : Service() {
                     reply(replyTo, InferenceProtocol.MSG_PREPARED, requestId) {
                         putString(InferenceProtocol.KEY_REPLY, Codec.json.encodeToString(PrepareWire(backend, engine.lastBackendNote, identity)))
                     }
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
                 } catch (t: Throwable) {
                     replyError(replyTo, requestId, t)
                 } finally {
@@ -155,7 +164,7 @@ class InferenceService : Service() {
             val replyTo = message.replyTo
             val stop = NativeChatStop()
             chatStops.put(requestId, stop)?.finish()
-            launchRequest(requestId) {
+            launchRequest(requestId, replyTo) {
                 val owner = currentCoroutineContext().job
                 try {
                     val conversation = Codec.json.decodeFromString<ChatConversationWire>(
@@ -204,7 +213,7 @@ class InferenceService : Service() {
             abandon(message.data?.getString(InferenceProtocol.KEY_REQUEST_ID))
             true
         } else if (message.what == InferenceProtocol.MSG_FORGET) {
-            engine.forget()
+            retireRequests()
             true
         } else if (message.what == InferenceProtocol.MSG_RESET_GPU) {
             engine.resetGpuVerdicts()
@@ -216,6 +225,18 @@ class InferenceService : Service() {
         if (stop != null) stop.abandon()
         else if (requestId != null && requestId == nativeRequestId) engine.cancel()
         if (requestId != null) requests[requestId]?.cancel()
+    }
+
+    /** Retire queued work as well as the current JNI owner. Cancelling only the engine would
+     * let a coroutine waiting for its mutex load it again immediately after memory pressure. */
+    private fun retireRequests() {
+        val retired = requests.entries.map { Triple(it.key, it.value, requestReplies[it.key]) }
+        engine.releaseEngine()
+        retired.forEach { (id, job, target) ->
+            chatStops[id]?.abandon()
+            job.cancel()
+            reply(target, InferenceProtocol.MSG_RETIRED, id) {}
+        }
     }
 
     private fun reply(replyTo: Messenger?, what: Int, requestId: String, fill: Bundle.() -> Unit) {
@@ -246,7 +267,7 @@ class InferenceService : Service() {
 
     override fun onTrimMemory(level: Int) {
         super.onTrimMemory(level)
-        if (level >= ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW) engine.releaseEngine()
+        if (level >= ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW) retireRequests()
     }
 
     override fun onDestroy() {

@@ -48,6 +48,10 @@ import kotlinx.coroutines.sync.Mutex
  */
 internal class NativeInferenceEngine(private val context: Context) {
     private val mutex = Mutex()
+    private val releaseEpoch = java.util.concurrent.atomic.AtomicLong()
+    private fun requireCurrent(epoch: Long) {
+        if (releaseEpoch.get() != epoch) throw kotlinx.coroutines.CancellationException("Native inference retired")
+    }
 
     @Volatile private var chat: LiteRtChat? = null
     private var chatKey: String? = null
@@ -65,8 +69,8 @@ internal class NativeInferenceEngine(private val context: Context) {
     private val backendPrefs
         get() = context.getSharedPreferences(BACKEND_PREFS, Context.MODE_PRIVATE)
 
-    fun releaseEngine() = nativeWorker.release()
-    fun close() = nativeWorker.close()
+    fun releaseEngine() { releaseEpoch.incrementAndGet(); nativeWorker.release() }
+    fun close() { releaseEpoch.incrementAndGet(); nativeWorker.close() }
 
     /** Only invoked on the native owner, after any in-progress JNI call has returned. */
     private fun closeEngineOnWorker() {
@@ -219,14 +223,17 @@ internal class NativeInferenceEngine(private val context: Context) {
      */
     suspend fun prepare(conversation: ChatConversation, budget: InferenceBudget, preference: String, maxOutput: Int,
         expected: InferenceModelIdentity? = null, onEntered: () -> Unit = {}): String {
+        val epoch = releaseEpoch.get()
         // A concurrent raw/chat request is not a preparation proof for this conversation.
         // Wait cancellably, then verify the selected file and perform this preparation.
         mutex.lock()
         try {
+            requireCurrent(epoch)
             onEntered()
             guard()
             val modelFile = installedModelFile(expected)
             val opened = runNative(com.programmesport.InferenceBudgets.coldLoadTimeoutMs(budget)) {
+                requireCurrent(epoch)
                 expected?.let { requireInferenceIdentity(it, assistantModelIdentity(context)) }
                 openChat(modelFile, budget, preference).first
             }
@@ -234,12 +241,16 @@ internal class NativeInferenceEngine(private val context: Context) {
                     AssistantFallbackReason.TIMEOUT,
                     "Le fichier du modèle est présent, mais son chargement a dépassé le délai prévu. Ce n'est pas une absence de modèle.",
                 )
-            runNative(com.programmesport.InferenceBudgets.coldLoadTimeoutMs(budget)) { opened.prepare(conversation.copy(outputTokens=chatOutputLimit(conversation,budget,maxOutput))) }
+            requireCurrent(epoch)
+            runNative(com.programmesport.InferenceBudgets.coldLoadTimeoutMs(budget)) {
+                requireCurrent(epoch)
+                opened.prepare(conversation.copy(outputTokens=chatOutputLimit(conversation,budget,maxOutput))) }
                 ?: throw LocalInferenceUnavailable(
                     AssistantFallbackReason.TIMEOUT,
                     "Le fichier du modèle est chargé, mais la préparation de la conversation a dépassé le délai prévu. Ce n'est pas une absence de modèle.",
                 )
             expected?.let { requireInferenceIdentity(it, assistantModelIdentity(context)) }
+            requireCurrent(epoch)
             return opened.backend
         } finally {
             mutex.unlock()
@@ -258,12 +269,14 @@ internal class NativeInferenceEngine(private val context: Context) {
         stop: NativeChatStop = NativeChatStop(),
         onChunk: (String) -> Unit,
     ): ChatReply {
+        val epoch = releaseEpoch.get()
         // Preparation may still hold the gate while the first message arrives. Wait
         // cancellably inside the client's bounded request instead of reporting a fake
         // unavailable model. Unlock only after this request actually acquired the gate.
         if (stop.requested) return ChatReply("", stopped = true, modelId = expected?.modelId)
         mutex.lock()
         try {
+            requireCurrent(epoch)
             if (stop.requested) return ChatReply("", stopped = true, modelId = expected?.modelId)
             onEntered()
             guard()
@@ -272,6 +285,7 @@ internal class NativeInferenceEngine(private val context: Context) {
             // Cold open has its own budget. Generation then receives the whole turn, not the
             // remainder of a clock already spent mapping the file.
             val (opened, startMs) = runNative(com.programmesport.InferenceBudgets.coldLoadTimeoutMs(budget)) {
+                requireCurrent(epoch)
                 expected?.let { requireInferenceIdentity(it, assistantModelIdentity(context)) }
                 openChat(modelFile, budget, preference)
             }
@@ -283,8 +297,11 @@ internal class NativeInferenceEngine(private val context: Context) {
             val onGpu = opened.backend == "GPU"
             if (onGpu) backendPrefs.edit().putBoolean("gpu_busy:$modelKey", true).commit()
             val reply = try {
+                requireCurrent(epoch)
                 runNative(budget.turnTimeoutMs + LiteRtChat.CANCEL_GRACE_MS) {
-                    opened.send(conversation.copy(outputTokens=chatOutputLimit(conversation,budget,maxOutput)), message, budget.turnTimeoutMs, onChunk, stop)
+                    requireCurrent(epoch)
+                    opened.send(conversation.copy(outputTokens=chatOutputLimit(conversation,budget,maxOutput)), message, budget.turnTimeoutMs,
+                        { chunk -> if (releaseEpoch.get() == epoch) onChunk(chunk) }, stop)
                 } ?: throw LocalInferenceUnavailable(
                     AssistantFallbackReason.TIMEOUT,
                     "Le modèle local n'a pas répondu dans le délai imparti. Le fichier est toujours installé.",
@@ -293,6 +310,7 @@ internal class NativeInferenceEngine(private val context: Context) {
                 if (onGpu) backendPrefs.edit().putBoolean("gpu_busy:$modelKey", false).commit()
             }
             expected?.let { requireInferenceIdentity(it, assistantModelIdentity(context)) }
+            requireCurrent(epoch)
             return reply.copy(stats = reply.stats.copy(engineStartMs = startMs))
         } catch (t: Throwable) {
             if (t is OutOfMemoryError || t is Error) releaseEngine()
@@ -333,10 +351,12 @@ internal class NativeInferenceEngine(private val context: Context) {
         system: String? = null,
         preference: String = BACKEND_AUTO,
     ): RawInferenceMetrics {
+        val epoch = releaseEpoch.get()
         if (!mutex.tryLock()) return baseMetrics(prompt, timeoutMs, budget, "ENGINE_BUSY",
             "Une inférence précédente occupe encore le moteur natif. Le moteur restera indisponible tant que cet appel n'est pas terminé.")
         try {
-            return measuredRawInfer(prompt, timeoutMs, budget, system, preference)
+            requireCurrent(epoch)
+            return measuredRawInfer(prompt, timeoutMs, budget, system, preference, epoch)
         } finally {
             mutex.unlock()
         }
@@ -378,6 +398,7 @@ internal class NativeInferenceEngine(private val context: Context) {
         budget: InferenceBudget,
         system: String?,
         preference: String,
+        epoch: Long,
     ): RawInferenceMetrics {
         val installed = assistantInstalledModel(context)
         val modelFile = installed?.file
@@ -413,6 +434,7 @@ internal class NativeInferenceEngine(private val context: Context) {
             try {
                 val loadStart = System.nanoTime()
                 val opened = runNative(timeoutMs) {
+                    requireCurrent(epoch)
                     applyLogSeverity(verbose = true)
                     openChat(modelFile, budget, preference).first.also { it.invalidate() }
                 }
@@ -425,7 +447,8 @@ internal class NativeInferenceEngine(private val context: Context) {
                 } else {
                     val genStart = System.nanoTime()
                     val remaining = (timeoutMs - loadDurationMs).coerceAtLeast(1_000L)
-                    val outcome = runNative(remaining) { generateOnce(opened.engine, system, prompt, budget) }
+                    requireCurrent(epoch)
+                    val outcome = runNative(remaining) { requireCurrent(epoch); generateOnce(opened.engine, system, prompt, budget) }
                     generationDurationMs = (System.nanoTime() - genStart) / 1_000_000L
                     if (outcome == null) {
                         timedOut = true

@@ -23,6 +23,47 @@ class RemoteInferenceBindingTest {
     private suspend fun request(client:RemoteInferenceClient)=client.prepare(
         ChatConversation("SYNTHETIC", "", emptyList(), 0),InferenceBudgets.PRUDENT,"cpu",32)
 
+    @Test fun aRequestCapturedBeforeReleaseCannotRegisterUnderTheFreshTransportGeneration() = runBlocking {
+        val context = BindingContext(); val client = RemoteInferenceClient(context)
+        val old = client.requestGeneration()
+        client.release()
+        try {
+            val failure = runCatching { client.prepare(ChatConversation("SYNTHETIC", "", emptyList(), 0),
+                InferenceBudgets.PRUDENT, "cpu", 32, expectedGeneration = old) }.exceptionOrNull()
+            assertTrue(failure is LocalInferenceUnavailable)
+            assertTrue("A retired runtime request must not bind a new process", context.attempts.isEmpty())
+        } finally { client.release() }
+    }
+
+    @Test fun releaseDuringPayloadSerializationCannotSendAPreparationToTheRetiredMessenger() = runBlocking {
+        val context = BindingContext(); val client = RemoteInferenceClient(context)
+        val received = mutableListOf<Int>()
+        val server = Messenger(Handler(Looper.getMainLooper()) { received += it.what; true })
+        val replay = object : AbstractList<Pair<String, String>>() {
+            override val size = 1
+            override fun get(index: Int): Pair<String, String> {
+                client.release()
+                return "SYNTHETIC question" to "SYNTHETIC answer"
+            }
+        }
+        val request = async(start = CoroutineStart.UNDISPATCHED) { runCatching {
+            client.prepare(ChatConversation("SYNTHETIC", "", replay, 1), InferenceBudgets.PRUDENT, "cpu", 32)
+        }.exceptionOrNull() }
+        try {
+            context.attempts.single().onServiceConnected(null, server.binder)
+            assertTrue(withTimeout(5000) { request.await() } is LocalInferenceUnavailable)
+            org.robolectric.Shadows.shadowOf(Looper.getMainLooper()).idle()
+            assertTrue("No late PREPARE may reload the released model", received.isEmpty())
+        } finally { client.release(); request.cancelAndJoin() }
+    }
+
+    @Test fun deliberateReleaseIsNeverRecordedAsAProcessDeath() {
+        val context = BindingContext(); val client = RemoteInferenceClient(context)
+        client.release()
+        val death = RemoteInferenceClient::class.java.getDeclaredField("lastProcessDeath").apply { isAccessible = true }.getLong(client)
+        assertEquals(0L, death)
+    }
+
     @Test fun cancelledBindingIsUnboundAndLateConnectionCannotResurrectIt()=runBlocking {
         val context=BindingContext();val client=RemoteInferenceClient(context)
         val job=async(start=CoroutineStart.UNDISPATCHED) {request(client)}

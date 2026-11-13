@@ -161,7 +161,7 @@ object AssistantTurnRunner {
             if (!AssistantHealthMetricAnalysis.detailRequested(text) && it.briefText != null) it.copy(text = it.briefText) else it
         }
             else AssistantHealthAnalysis.unavailable("L’accès aux archives est désactivé dans Paramètres → Assistant / IA.") }
-        val permittedPrevious = AssistantModelPrivacy.history(previous, world.settings.assistantHealthAccess)
+        val permittedPrevious = AssistantModelPrivacy.history(previous, world.settings.assistantHealthAccess,world.goals)
         if (identityQuestion(text)) {
             val answer="Je suis l’assistant de Programme Sport. Pour cette réponse, l’application répond directement, sans solliciter de modèle."
             val identityPlan=AssistantTurnPlan(AssistantTopic.SMALL_TALK,

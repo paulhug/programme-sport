@@ -79,14 +79,26 @@ class OutdoorRecordingRuntime(val store: OutingStore, private val now: () -> Ins
     private var admission=UUID.randomUUID().toString()
     private var resetting=false
     internal fun commandTicket():String?=synchronized(admissionLock) {admission.takeUnless {resetting}}
+    internal fun commandTarget(expectedId:String?):OutdoorRecordingCommandTarget?=synchronized(admissionLock) {
+        if(resetting || expectedId==null || mutable.value.metadata?.id!=expectedId)null
+        else OutdoorRecordingCommandTarget(admission,expectedId)
+    }
+    internal fun matchesCommandTarget(target:OutdoorRecordingCommandTarget):Boolean=synchronized(admissionLock) {
+        !resetting && target.ticket==admission && mutable.value.metadata?.id==target.recordingId
+    }
+    private fun requireRecordingIdentity(expectedId:String?) {
+        if(expectedId!=null && metadata?.id!=expectedId)throw OutdoorRecordingCommandExpired()
+    }
     private fun requireCommandTicket()=checkNotNull(commandTicket()) {"Réinitialisation en cours : aucun démarrage de sortie."}
     private fun currentTicket(ticket:String)=synchronized(admissionLock) {!resetting && ticket==admission}
     private fun requireCurrentTicket(ticket:String) {check(currentTicket(ticket)) {"Cette commande de sortie a expiré."}}
     internal fun clearPositionFromService(owner:String,ticket:String)=synchronized(admissionLock) {
         if(serviceOwner==owner && !resetting && ticket==admission) positionMutable.value=OutdoorLocationState()
     }
-    internal suspend fun attachService(owner:String,ticket:String):Boolean=io {
-        if(!currentTicket(ticket) || serviceOwner!=null && serviceOwner!=owner) return@io false
+    internal suspend fun attachService(owner:String,ticket:String):Boolean=attachService(owner,ticket,null)
+    internal suspend fun attachService(owner:String,ticket:String,expectedRecordingId:String?):Boolean=io {
+        if(!currentTicket(ticket) || expectedRecordingId!=null && metadata?.id!=expectedRecordingId ||
+            serviceOwner!=null && serviceOwner!=owner) return@io false
         serviceOwner=owner;serviceAttached=true
         true
     }
@@ -159,22 +171,27 @@ class OutdoorRecordingRuntime(val store: OutingStore, private val now: () -> Ins
     suspend fun accept(lat: Double,lon: Double,at: Instant,accuracy: Double?,elevation: Double?) = io {
         val current=session ?: return@io
         if(current.phase!=RecorderPhase.RECORDING) return@io
-        current.accept(lat,lon,at,accuracy,elevation).also { lastSampleUse=it.use }
+        val sample=current.accept(lat,lon,at,accuracy,elevation).also { lastSampleUse=it.use }
+        val metrics=current.metrics()
         // Le guidage ne doit jamais interrompre l'enregistrement : une erreur de guidage reste dans le guidage.
-        guidance?.let {g-> runCatching {g.onFix(lat,lon,at.toEpochMilli(),accuracy)}.onFailure {g.failed(it)}}
-        mutable.value=liveView(current.metrics())
+        guidance?.let {g-> runCatching {g.onFix(lat,lon,at.toEpochMilli(),accuracy,metrics.distanceM,sample.use,metrics.id)}.onFailure {g.failed(it)}}
+        mutable.value=liveView(metrics)
     }
     suspend fun pause() = pauseWithTicket(requireCommandTicket())
-    internal suspend fun pauseWithTicket(ticket:String)=io {
+    internal suspend fun pauseWithTicket(ticket:String)=pauseWithTicket(ticket,null)
+    internal suspend fun pauseWithTicket(ticket:String,expectedRecordingId:String?)=io {
         requireCurrentTicket(ticket)
+        requireRecordingIdentity(expectedRecordingId)
         val current=requireNotNull(session);val at=now();current.pause(at);positionMutable.value=OutdoorLocationState()
         marks+=OutingMark(OutingMarkKind.PAUSE,at.toEpochMilli(),current.summary().samples.size)
         val guidanceProblem=guidance?.holdOutcome()
         mutable.value=view(current.summary(),OutdoorRecordingPhase.PAUSED).copy(message=guidanceProblem)
     }
     suspend fun resume(consented: Boolean,permission: Boolean) = resumeWithTicket(requireCommandTicket(),consented,permission)
-    internal suspend fun resumeWithTicket(ticket:String,consented:Boolean,permission:Boolean)=io {
+    internal suspend fun resumeWithTicket(ticket:String,consented:Boolean,permission:Boolean)=resumeWithTicket(ticket,consented,permission,null)
+    internal suspend fun resumeWithTicket(ticket:String,consented:Boolean,permission:Boolean,expectedRecordingId:String?)=io {
         requireCurrentTicket(ticket)
+        requireRecordingIdentity(expectedRecordingId)
         check(consented && permission) { "Autorise la localisation avant de reprendre." }
         val meta=requireNotNull(metadata)
         val at=now()
@@ -195,11 +212,15 @@ class OutdoorRecordingRuntime(val store: OutingStore, private val now: () -> Ins
         if(mutable.value.phase==OutdoorRecordingPhase.FINISHED) return
         val mark=OutingMark(OutingMarkKind.INTERRUPT,now().toEpochMilli(),store.readJournal(meta.id).size);store.appendMark(meta.id,mark)
         marks+=mark;incomplete=true;session=null
-        mutable.value=view(requireNotNull(store.loadRecording(meta.id)),OutdoorRecordingPhase.INTERRUPTED).copy(message=reason)
+        val guidanceProblem=guidance?.holdOutcome()
+        mutable.value=view(requireNotNull(store.loadRecording(meta.id)),OutdoorRecordingPhase.INTERRUPTED)
+            .copy(message=listOfNotNull(reason,guidanceProblem).joinToString(" "))
     }
     suspend fun finish() = finishWithTicket(requireCommandTicket())
-    internal suspend fun finishWithTicket(ticket:String)=io {
+    internal suspend fun finishWithTicket(ticket:String)=finishWithTicket(ticket,null)
+    internal suspend fun finishWithTicket(ticket:String,expectedRecordingId:String?)=io {
         requireCurrentTicket(ticket)
+        requireRecordingIdentity(expectedRecordingId)
         check(mutable.value.phase in setOf(OutdoorRecordingPhase.RECORDING,OutdoorRecordingPhase.PAUSED,OutdoorRecordingPhase.INTERRUPTED))
         positionMutable.value=OutdoorLocationState()
         val meta=requireNotNull(metadata);val at=now()

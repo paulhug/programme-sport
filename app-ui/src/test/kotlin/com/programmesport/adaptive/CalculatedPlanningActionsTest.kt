@@ -17,10 +17,10 @@ class CalculatedPlanningActionsTest {
     @Test fun calculatedProposalsOfferRecalculationNotDeletion() {
         var requests=0
         compose.setContent {MaterialTheme {CalculatedPlanningActions(false) {requests++}}}
-        compose.onNodeWithText("Il n’y a pas de plan enregistré à supprimer",substring=true).assertExists()
+        compose.onNodeWithText("Elles restent distinctes des séances prévues que tu as confirmées.",substring=true).assertExists()
         compose.onNodeWithTag("planning-recalculate").performClick()
         assertEquals(1,requests)
-        compose.onNodeWithText("votre journal de séances est conservé",substring=true).assertExists()
+        compose.onNodeWithText("Ton journal de séances est conservé",substring=true).assertExists()
     }
     @Test fun anOngoingWritePreventsRecalculation() {
         compose.setContent {MaterialTheme {CalculatedPlanningActions(true) {error("must not run")}}}

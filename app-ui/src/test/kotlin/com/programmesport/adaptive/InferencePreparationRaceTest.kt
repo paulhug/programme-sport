@@ -14,6 +14,37 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk=[34],application=TestSportApplication::class)
 class InferencePreparationRaceTest {
+    @Test fun releasingAQueuedPreparationPreventsItFromEnteringOrReloadingTheEngine() = runBlocking {
+        val engine = NativeInferenceEngine(ApplicationProvider.getApplicationContext<Context>())
+        val gate = NativeInferenceEngine::class.java.getDeclaredField("mutex").apply { isAccessible = true }.get(engine) as Mutex
+        var entries = 0
+        gate.lock()
+        val request = async(start = CoroutineStart.UNDISPATCHED) { runCatching {
+            engine.prepare(ChatConversation("SYNTHETIC", "", emptyList(), 0), InferenceBudgets.PRUDENT, "cpu", 32,
+                onEntered = { entries++ })
+        }.exceptionOrNull() }
+        try {
+            engine.releaseEngine(); gate.unlock()
+            assertTrue(withTimeout(5000) { request.await() } is CancellationException)
+            assertEquals(0, entries)
+        } finally { if (gate.isLocked) gate.unlock(); engine.close() }
+    }
+
+    @Test fun releasingAQueuedChatPreventsItsNativeEntryAndAnyLateFragment() = runBlocking {
+        val engine = NativeInferenceEngine(ApplicationProvider.getApplicationContext<Context>())
+        val gate = NativeInferenceEngine::class.java.getDeclaredField("mutex").apply { isAccessible = true }.get(engine) as Mutex
+        var entries = 0; val chunks = mutableListOf<String>()
+        gate.lock()
+        val request = async(start = CoroutineStart.UNDISPATCHED) { runCatching {
+            engine.chat(ChatConversation("SYNTHETIC", "", emptyList(), 0), "Question", InferenceBudgets.PRUDENT, "cpu", 32,
+                onEntered = { entries++ }) { chunks += it }
+        }.exceptionOrNull() }
+        try {
+            engine.releaseEngine(); gate.unlock()
+            assertTrue(withTimeout(5000) { request.await() } is CancellationException)
+            assertEquals(0, entries); assertTrue(chunks.isEmpty())
+        } finally { if (gate.isLocked) gate.unlock(); engine.close() }
+    }
     @Test fun messageWaitsForPreparationInsteadOfReportingAnUnavailableModel() = runBlocking {
         val engine = NativeInferenceEngine(ApplicationProvider.getApplicationContext<Context>())
         val field = NativeInferenceEngine::class.java.getDeclaredField("mutex").apply { isAccessible=true }

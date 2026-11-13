@@ -63,6 +63,7 @@ class AmbitionProtocolApplicationJourneyTest {
         compose.onNodeWithTag("ambition-confirm-understanding").performScrollTo().performClick()
         compose.awaitOrDump("useful protocol clarification", 20_000) { vm.ambitionAtelier.clarifications.value.questions.any { it.requirementId == requirement } }
         assertTrue(vm.ambitionAtelier.clarifications.value.questions.size <= 3)
+        compose.openAmbitionCreationDetails()
         compose.onNodeWithTag("ambition-step-known").performScrollTo().performClick()
         compose.onNodeWithTag("ambition-protocol-option-$requirement-hang_max").performScrollTo().performClick()
         val beforeTest = compose.repositoryFixture { vm.repo.currentKinds(setOf("test", "activity", "benchmark", "session")) }
@@ -116,6 +117,7 @@ class AmbitionProtocolApplicationJourneyTest {
             assertTrue(reloaded.isCurrent)
             assertTrue(reloaded.proofs.any { it.valueFr == "40 secondes" })
         } finally { reopened.close() }
+        compose.openAmbitionProgramDetails()
         compose.onNodeWithTag("ambition-detail-clarify").performScrollTo()
         // Bring the control above the still-visible canonical Undo snackbar before the real tap.
         compose.onNodeWithTag("ambition-detail").performTouchInput {

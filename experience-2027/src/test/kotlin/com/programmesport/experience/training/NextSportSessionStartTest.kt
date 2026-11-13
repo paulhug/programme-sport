@@ -52,4 +52,36 @@ class NextSportSessionStartTest {
         val pain=Pain("synthetic-pain","genou","gauche",5,now,"effort",setOf("no_impact"),redFlag=true)
         assertNull(approve(r,input=input.copy(pain=listOf(pain))))
     }
+
+    @Test fun anExplicitEngineSupportedBudgetAndFocusAreReplayedWithoutChangingTheSource() {
+        val facts=input.copy(equipment=pack.equipment.map {it.copy(confirmed=true)})
+        val proposed=NextSportSession.propose(pack,facts,now,75,focus=SessionFocus.PUSH)
+        assertTrue(proposed.blockers.toString(),proposed.accepted)
+        val shown=NextSportSessionStart.identify(proposed.plan!!,SessionKind.STRENGTH,75,now)
+        val target=shown.steps.first {it.block==Block.MAIN && it.prepares==null}.exercise
+        val request=NextSportSessionStart.Request(source,75,shown,heads,SessionFocus.PUSH,target)
+        assertEquals(shown,approve(request,input=facts))
+        val next=SessionReducer.start("synthetic-next",requireNotNull(approve(request,input=facts)),now+1_000)
+        assertTrue(next.actual.isEmpty())
+        assertNull(next.finished)
+        assertEquals(source,request.source)
+        assertEquals(listOf(source),facts.sessions)
+        assertNull(approve(request.copy(focus=SessionFocus.LOWER_BODY),input=facts))
+    }
+
+    @Test fun anExerciseOutsideRealWorkCannotBeClaimedAsTheRequestedFocus() {
+        val facts=input.copy(equipment=pack.equipment.map {it.copy(confirmed=true)})
+        val proposed=NextSportSession.propose(pack,facts,now,45,focus=SessionFocus.PUSH)
+        assertTrue(proposed.blockers.toString(),proposed.accepted)
+        val shown=NextSportSessionStart.identify(proposed.plan!!,SessionKind.STRENGTH,45,now)
+        val notWorking=pack.exercises.first {exercise -> !NextSportSessionStart.containsRequestedWork(shown,exercise.id)}.id
+        val request=NextSportSessionStart.Request(source,45,shown,heads,SessionFocus.PUSH,notWorking)
+        assertNull(approve(request,input=facts))
+        val warmOnly=shown.steps.first {it.block==Block.WARMUP && !NextSportSessionStart.containsRequestedWork(shown,it.exercise)}.exercise
+        assertNull(approve(request.copy(requiredExercise=warmOnly),input=facts))
+        assertNull(approve(request.copy(requiredExercise="synthetic-absent-exercise"),input=facts))
+        assertFalse(NextSportSessionStart.validMinutes(9))
+        assertTrue(NextSportSessionStart.validMinutes(75))
+        assertFalse(NextSportSessionStart.validMinutes(181))
+    }
 }

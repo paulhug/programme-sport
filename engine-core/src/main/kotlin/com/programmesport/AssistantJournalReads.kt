@@ -95,13 +95,14 @@ internal object AssistantJournalReads {
         world.activities.filter { it.state in setOf(ActivityState.PLANNED, ActivityState.PROPOSED) && it.at in from until until }
             .forEach { rows += it.at to "${day(it.at, zone)} ${activityLabel(it)}" }
         if (world.engagements.isNotEmpty()) runCatching {
-            val plan = SportPlanner.plan(world.pack, world.input, world.engagements, world.now, 7)
+            val plan = SportPlanner.plan(world.pack, world.input, world.engagements, world.now, 7,
+                weeklyAvailability=WeeklyBudgets.availability(world.input.settings),plannedActivities=world.activities)
             plan.occurrences.filter { !it.cancelled }.forEach { o ->
                 val effective = o.movedTo ?: o
                 rows += effective.startAt to "${day(effective.startAt, zone)} ${o.label.take(60)} ${clock(effective.startAt, zone)}"
             }
             plan.proposals.forEach { p ->
-                p.proposal.plan?.let { s -> rows += p.slot.dayAt to "${day(p.slot.dayAt, zone)} ${s.plan.name.take(60)}, ${s.estimatedMinutes} min (proposée)" }
+                p.proposal.plan?.let { s -> rows += p.slot.startAt to "${day(p.slot.startAt, zone)} ${clock(p.slot.startAt, zone)} ${s.plan.name.take(60)}, ${s.estimatedMinutes} min (proposée)" }
             }
         }
         val planned = rows.sortedBy { it.first }.map { it.second }

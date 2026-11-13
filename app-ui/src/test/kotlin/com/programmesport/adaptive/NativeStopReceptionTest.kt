@@ -82,6 +82,32 @@ class NativeStopReceptionTest {
         while(!condition()) {shadowOf(Looper.getMainLooper()).idle();delay(5)}
         shadowOf(Looper.getMainLooper()).idle()
     }
+
+    @Test fun serviceMemoryPressureCancelsTheRequestWithoutReturningAFakeFailureOrAnotherModel() = runBlocking {
+        scenario.emit = false
+        val turn = async(start = CoroutineStart.UNDISPATCHED) { runCatching { ask() }.exceptionOrNull() }
+        try {
+            until { scenario.entered.isCompleted }
+            controller.get().onTrimMemory(android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW)
+            until { turn.isCompleted }
+            assertTrue(turn.await() is CancellationException)
+            until { scenario.exited.isCompleted }
+            assertTrue(scenario.ownerCancelled)
+        } finally { scenario.finish.complete(Unit); turn.cancelAndJoin() }
+    }
+
+    @Test fun forgettingAConversationRetiresItsInFlightNativeOwnerBeforeTheNextThread() = runBlocking {
+        scenario.emit = false
+        val turn = async(start = CoroutineStart.UNDISPATCHED) { runCatching { ask() }.exceptionOrNull() }
+        try {
+            until { scenario.entered.isCompleted }
+            client.forget()
+            until { turn.isCompleted }
+            assertTrue(turn.await() is CancellationException)
+            until { scenario.exited.isCompleted }
+            assertTrue(scenario.ownerCancelled)
+        } finally { scenario.finish.complete(Unit); turn.cancelAndJoin() }
+    }
     @Test fun voluntaryStopReturnsPartialReplyInsteadOfAnAvailabilityError()=runBlocking {
         val chunks=mutableListOf<String>()
         val turn=async(start=CoroutineStart.UNDISPATCHED) {runCatching {

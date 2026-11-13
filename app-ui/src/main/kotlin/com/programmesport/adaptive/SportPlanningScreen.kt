@@ -1,7 +1,8 @@
-@file:OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@file:OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class, androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 package com.programmesport.adaptive
 
 import androidx.activity.compose.BackHandler
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -21,6 +22,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import com.programmesport.*
 import com.programmesport.experience.planning.*
+import java.time.LocalDate
+import java.time.DayOfWeek
+import java.time.temporal.TemporalAdjusters
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 import java.time.Instant
 import java.time.ZoneId
 import java.util.UUID
@@ -33,45 +39,63 @@ internal fun SportPlanningScreen(vm: AppModel, back: () -> Unit, preview: (Plan)
     initialDraft: EngagementDraft? = null,
     commitBudget: suspend (DomainWeeklyBudgets.State, Map<Int, Int>?) -> DomainWeeklyBudgets.Write = { expected, minutes -> vm.repo.replaceWeeklyBudgets(expected, minutes) },
 ) {
+    val memory: CentralNavigationMemory = viewModel()
+    val epoch by vm.dataEpoch.collectAsState()
+    memory.ensureEpoch(epoch)
+    val owner = rememberVolatileEditorOwner(memory, "sport-planning")
+    VolatileUiStateHost(memory.editorUiState(owner)) {
+        SportPlanningEditor(vm, back, preview, nowMillis, openGoal, chooseGoals, initialDraft, commitBudget)
+    }
+}
+
+@Composable
+private fun SportPlanningEditor(vm: AppModel, back: () -> Unit, preview: (Plan) -> Unit, nowMillis: () -> Long,
+    openGoal: (String) -> Unit, chooseGoals: () -> Unit, initialDraft: EngagementDraft?,
+    commitBudget: suspend (DomainWeeklyBudgets.State, Map<Int, Int>?) -> DomainWeeklyBudgets.Write,
+) {
     val snapshot by vm.sportState.collectAsState()
     val busy by vm.busy.collectAsState()
-    var now by remember { mutableLongStateOf(nowMillis()) }
-    var recalculation by remember { mutableIntStateOf(0) }
-    LaunchedEffect(Unit) { while (true) { kotlinx.coroutines.delay(60_000); now = nowMillis() } }
+    val settings = snapshot?.input?.settings ?: Settings()
+    val clock = rememberCivilClock(settings, now = nowMillis)
+    val now = clock.now
+    var weekStartText by rememberSaveable { mutableStateOf<String?>(null) }
+    var workoutMove by rememberSaveable { mutableStateOf<PlannedWorkoutMoveDraft?>(null) }
+    var workoutMoveError by rememberSaveable { mutableStateOf<String?>(null) }
+    var recalculation by rememberSaveable { mutableIntStateOf(0) }
     // D-824-02 : les états de l'écran sont déclarés avant tout retour anticipé. Chaque écriture change la révision du
     // journal ; `computed` repart alors de zéro et l'écran repasse un instant par « Calcul du planning… ». Des remember
     // placés après ce retour sortaient de la composition : le reçu et « Annuler la modification » étaient perdus.
     // Leurs valeurs initiales sont constantes et ne dépendent ni de l'instantané ni du calcul : les déplacer est sûr.
     var openUnplacedRequest by rememberSaveable { mutableLongStateOf(0L) }
     var goalKey by rememberSaveable { mutableStateOf<String?>(null) }
-    var rowKey by remember { mutableStateOf<String?>(null) }
+    var rowKey by rememberSaveable { mutableStateOf<String?>(null) }
     // A completed write owns only the form reviewed when it started, never a later draft.
-    var formOwner by remember { mutableLongStateOf(0L) }
-    var form by remember { mutableStateOf(initialDraft != null) }
-    var editing by remember { mutableStateOf<Engagement2027?>(null) }
+    var formOwner by rememberSaveable { mutableLongStateOf(0L) }
+    var form by rememberSaveable { mutableStateOf(initialDraft != null) }
+    var editing by rememberSaveable { mutableStateOf<Engagement2027?>(null) }
     // The form owns the state actually reviewed, not a newer state emitted while it stays open.
-    var editingExpected by remember { mutableStateOf<List<SportEngagement>?>(null) }
-    var draft by remember { mutableStateOf(initialDraft ?: EngagementDraft()) }
-    var attempted by remember { mutableStateOf(false) }
-    var move by remember { mutableStateOf<PlannedRow?>(null) }
-    var moveDraft by remember { mutableStateOf(MoveDraft("", "")) }
-    var unresolvedMove by remember { mutableStateOf<SportPlanner.UnresolvedOccurrence?>(null) }
-    var temporalError by remember { mutableStateOf<String?>(null) }
-    var ending by remember { mutableStateOf<PlanningIntent?>(null) }
-    var receipt by remember { mutableStateOf<String?>(null) }
-    var activityEditor by remember { mutableStateOf(false) }
-    var editedActivityId by remember { mutableStateOf<String?>(null) }
-    var undoBefore by remember { mutableStateOf<List<SportEngagement>?>(null) }
-    var undoAfter by remember { mutableStateOf<List<SportEngagement>?>(null) }
+    var editingExpected by rememberSaveable { mutableStateOf<List<SportEngagement>?>(null) }
+    var draft by rememberSaveable { mutableStateOf(initialDraft ?: EngagementDraft()) }
+    var attempted by rememberSaveable { mutableStateOf(false) }
+    var move by rememberSaveable { mutableStateOf<PlannedRow?>(null) }
+    var moveDraft by rememberSaveable { mutableStateOf(MoveDraft("", "")) }
+    var unresolvedMove by rememberSaveable { mutableStateOf<SportPlanner.UnresolvedOccurrence?>(null) }
+    var temporalError by rememberSaveable { mutableStateOf<String?>(null) }
+    var ending by rememberSaveable { mutableStateOf<PlanningIntent?>(null) }
+    var receipt by rememberSaveable { mutableStateOf<String?>(null) }
+    var activityEditor by rememberSaveable { mutableStateOf(false) }
+    var editedActivityId by rememberSaveable { mutableStateOf<String?>(null) }
+    var undoBefore by rememberSaveable { mutableStateOf<List<SportEngagement>?>(null) }
+    var undoAfter by rememberSaveable { mutableStateOf<List<SportEngagement>?>(null) }
     val budgetScope = rememberCoroutineScope()
     val budgetStateSaver = remember { listSaver<DomainWeeklyBudgets.State?, String>(
         save = { state -> if (state == null) emptyList() else listOf(state.revision.orEmpty()) + state.minutes.orEmpty().toSortedMap().map { (day, minutes) -> "$day:$minutes" } },
         restore = { if (it.isEmpty()) null else DomainWeeklyBudgets.State(it.first().ifEmpty { null },
             it.drop(1).associate { pair -> pair.substringBefore(':').toInt() to pair.substringAfter(':').toInt() }.takeIf { map -> map.isNotEmpty() }) }) }
     var budgetEdit by rememberSaveable(stateSaver = budgetStateSaver) { mutableStateOf<DomainWeeklyBudgets.State?>(null) }
-    var budgetUndo by remember { mutableStateOf<DomainWeeklyBudgets.Write?>(null) }
-    var budgetReceipt by remember { mutableStateOf<String?>(null) }
-    var budgetError by remember { mutableStateOf<String?>(null) }
+    var budgetUndo by rememberSaveable { mutableStateOf<DomainWeeklyBudgets.Write?>(null) }
+    var budgetReceipt by rememberSaveable { mutableStateOf<String?>(null) }
+    var budgetError by rememberSaveable { mutableStateOf<String?>(null) }
     var budgetSaving by remember { mutableStateOf(false) }
     fun saveBudget(expected: DomainWeeklyBudgets.State, target: Map<Int, Int>?, undo: Boolean = false) {
         if (busy || budgetSaving) return
@@ -93,7 +117,7 @@ internal fun SportPlanningScreen(vm: AppModel, back: () -> Unit, preview: (Plan)
                             undo -> "Modification du temps disponible annulée"
                             !change.changed -> BudgetWords.NOTHING_CHANGED_FR
                             else -> BudgetWords.receipt(WeeklyBudget2027(change.before.minutes.orEmpty()),
-                                WeeklyBudget2027(change.after.minutes.orEmpty()), snapshot?.input?.settings?.timeZoneId ?: ZoneId.systemDefault().id).first
+                                WeeklyBudget2027(change.after.minutes.orEmpty()), clock.zone.id).first
                         }
                     }
                 }
@@ -112,14 +136,36 @@ internal fun SportPlanningScreen(vm: AppModel, back: () -> Unit, preview: (Plan)
     }
     val current = snapshot
     if (current == null) { Page("Planning") { Secondary("Retour", back); Text("Lecture du journal…") }; return }
-    val zone = current.input.settings.timeZoneId ?: ZoneId.systemDefault().id
-    val projection = computed(current.revision, now / 60_000, zone, recalculation) { SportPlanningBinding.input(vm.pack, current, now, zone) }
+    val zone = clock.zone.id
+    val projection = computed(current.revision, now / 60_000, zone, clock.refresh, recalculation) { SportPlanningBinding.input(vm.pack, current, now, zone) }
     val ready = projection.value
     if (ready == null) { Page("Planning") { Secondary("Retour", back); Text(projection.error ?: "Calcul du planning…") }; return }
-    val input = ready.first
-    val scene = remember(input) { PlanningAgenda.scene(input) }
+    val today = clock.day
+    val currentMonday = today.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
+    val weekStart = weekStartText?.let { runCatching { LocalDate.parse(it) }.getOrNull() } ?: currentMonday
+    val calendar = computed(current.revision, ready.first, weekStart, zone, clock.refresh) {
+        SportPlanningBinding.calendarInput(vm.pack, current, ready.first, weekStart, 7)
+    }
+    val calendarRead = calendar.value
+    if (calendarRead == null) { Page("Ma semaine") { Secondary("Retour", back); Text(calendar.error ?: "Lecture de la semaine…") }; return }
+    val input = calendarRead.input
+    val scene = remember(input, weekStart) { PlanningAgenda.scene(input, weekStart, 7) }
     val rows = scene.days.flatMap { it.rows }
-    val today = Instant.ofEpochMilli(now).atZone(ZoneId.of(zone)).toLocalDate()
+    val workouts = remember(current.entries, zone) { PlannedWorkoutPlanning.rows(SportPlanningBinding.canonicalActivities(current), clock.zone) }
+    fun reviewWorkout(draft: PlannedWorkoutMoveDraft, at: Long) {
+        if (busy || budgetSaving) return
+        val fresh = vm.sportState.value?.let(SportPlanningBinding::canonicalActivities)?.singleOrNull { it.id == draft.expected.id }
+        if (fresh != draft.expected) { workoutMove = draft; workoutMoveError = "Cette séance a changé. Ferme cette fiche puis ouvre son nouveau créneau."; return }
+        val checked = draft.check(nowMillis())
+        if (checked.at != at) { workoutMove = draft; workoutMoveError = checked.error ?: "Relis ce nouvel horaire."; return }
+        workoutMove = null; workoutMoveError = null
+        vm.prepareAssistantActivityMove(draft.expected, at, draft.zoneId)
+    }
+    fun openWorkoutMove(row: PlanningWorkoutRow, date: LocalDate) {
+        if (busy || budgetSaving || row.protectedReason != null) return
+        workoutMoveError = null
+        workoutMove = PlannedWorkoutPlanning.draft(row.expected, date, clock.zone)
+    }
     fun edit(engagement: Engagement2027) {
         formOwner++
         editing = engagement
@@ -153,12 +199,21 @@ internal fun SportPlanningScreen(vm: AppModel, back: () -> Unit, preview: (Plan)
         }
     }
     BackHandler(onBack = back)
-    Page(scene.titleFr, scene.subtitleFr) {
+    Page("Ma semaine", "Cours, séances prévues, propositions et séances réalisées") {
+        val weekLabel = DateTimeFormatter.ofPattern("d MMM", Locale.FRENCH)
+        Text("Du ${weekStart.format(weekLabel)} au ${weekStart.plusDays(6).format(weekLabel)} · $zone", style = MaterialTheme.typography.titleMedium,
+            modifier = Modifier.testTag("planning-week-range"))
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            TextButton({ weekStartText = weekStart.minusWeeks(1).toString() }, Modifier.testTag("planning-previous-week")) { Text("Semaine précédente") }
+            TextButton({ weekStartText = null }, Modifier.testTag("planning-current-week")) { Text("Cette semaine") }
+            TextButton({ weekStartText = weekStart.plusWeeks(1).toString() }, Modifier.testTag("planning-next-week")) { Text("Semaine suivante") }
+        }
+        Text("Les propositions couvrent les 14 jours à venir. Un jour sans trace ne signifie pas un jour sans activité.", style = MaterialTheme.typography.bodySmall)
+        Text("Pour déplacer une séance prévue : appui long vers un jour visible, ou bouton Déplacer. Le changement sera vérifié avant confirmation.", style = MaterialTheme.typography.bodySmall)
         Secondary("Retour", back)
         TextButton({ editedActivityId = null; activityEditor = true }, Modifier.testTag("planning-record-activity")) { Text("Noter une activité réalisée") }
-        TrajectorySimulationPanel(vm,current,now)
         if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
-        ready.second.unresolved.forEach { issue ->
+        (ready.second.unresolved + calendarRead.unresolved).distinctBy { listOf(it.engagementId, it.subject, it.localDate, it.localStartMinute, it.zoneId) }.forEach { issue ->
             SignatureSurface(SignatureTone.CALM) {
                 Text("Horaire à préciser", style = MaterialTheme.typography.titleMedium)
                 Text(issue.reason, Modifier.testTag("planning-unresolved-reason"))
@@ -176,7 +231,6 @@ internal fun SportPlanningScreen(vm: AppModel, back: () -> Unit, preview: (Plan)
             }
         }
         temporalError?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("planning-time-error")) }
-        PlanningGoals.band(input)?.let { GoalsBand2027(it, { goal -> goalKey = goal.goalId }, chooseGoals) }
         goalKey?.let { id -> PlanningGoals.sheet(id, scene, input)?.let { sheet ->
             ModalBottomSheet(onDismissRequest = { goalKey = null }) {
                 Column(Modifier.verticalScroll(rememberScrollState()).padding(16.dp)) {
@@ -185,8 +239,6 @@ internal fun SportPlanningScreen(vm: AppModel, back: () -> Unit, preview: (Plan)
                 }
             }
         } }
-        WeekReviewEntry()
-        CalculatedPlanningActions(busy || budgetSaving) { now=nowMillis();recalculation++ }
         Planning2027(scene,
             openDone = { row -> editedActivityId = row.key.removePrefix("done-"); activityEditor = true },
             onAdd = { formOwner++; editing = null; editingExpected = null; temporalError = null; draft = EngagementDraft(); attempted = false; form = true },
@@ -194,7 +246,23 @@ internal fun SportPlanningScreen(vm: AppModel, back: () -> Unit, preview: (Plan)
             onRestore = { write(PlanningIntent.RestoreOn(it.engagementId, it.occurrenceDay)) },
             onResume = { write(PlanningIntent.Resume(it.engagementId)) },
             modifier = Modifier.testTag("sport-planning-live"),
+            workouts = workouts,
+            onWorkout = { row ->
+                val fresh = vm.sportState.value?.let(SportPlanningBinding::canonicalActivities)?.singleOrNull { it.id == row.expected.id }
+                if (fresh != null && fresh.state == ActivityState.PLANNED && fresh.targets.isNotEmpty()) preview(WeekActions.adoptedPlan(fresh))
+                else vm.message.value = "Cette séance n'est plus prévue. Relis la semaine."
+            },
+            onMoveWorkout = if (busy || budgetSaving) null else { row -> openWorkoutMove(row, row.date) },
+            onDropWorkout = if (busy || budgetSaving) null else { row, date ->
+                val draft = PlannedWorkoutPlanning.draft(row.expected, date, clock.zone)
+                val checked = draft.check(nowMillis())
+                if (checked.at != null) reviewWorkout(draft, checked.at) else openWorkoutMove(row, date)
+            },
             budget = BudgetWords.section(input.weeklyBudget ?: WeeklyBudget2027()), onEditBudget = ::editBudget, openUnplacedRequest = openUnplacedRequest)
+        WeekReviewEntry()
+        CalculatedPlanningActions(busy || budgetSaving) { recalculation++ }
+        PlanningGoals.band(input)?.let { GoalsBand2027(it, { goal -> goalKey = goal.goalId }, chooseGoals) }
+        TrajectorySimulationPanel(vm,current,now)
         if (budgetSaving) Text("Enregistrement ou lecture du temps disponible…", Modifier.testTag("budget-pending"))
         budgetError?.takeIf { budgetEdit == null }?.let { Text(it, Modifier.testTag("budget-error").semantics { liveRegion = LiveRegionMode.Polite }, color = MaterialTheme.colorScheme.error) }
         budgetReceipt?.let { text ->
@@ -231,6 +299,15 @@ internal fun SportPlanningScreen(vm: AppModel, back: () -> Unit, preview: (Plan)
                 undoBefore = null; undoAfter = null; receipt = "Modification annulée"
             }
         }, enabled = !busy) { Text("Annuler la modification") }
+    }
+    workoutMove?.let { moving ->
+        ModalBottomSheet(onDismissRequest = { if (!busy) { workoutMove = null; workoutMoveError = null } }) {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                workoutMoveError?.let { Text(it, Modifier.padding(20.dp).testTag("planning-workout-stale"), color = MaterialTheme.colorScheme.error) }
+                PlannedWorkoutMoveSheet(moving, now, busy || budgetSaving, { workoutMove = it; workoutMoveError = null },
+                    { at -> reviewWorkout(moving, at) }, { workoutMove = null; workoutMoveError = null })
+            }
+        }
     }
     if (activityEditor) {
         val activity = current.input.activities.firstOrNull { it.id == editedActivityId }

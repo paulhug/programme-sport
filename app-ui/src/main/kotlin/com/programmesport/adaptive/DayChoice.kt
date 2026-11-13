@@ -1,8 +1,9 @@
 package com.programmesport.adaptive
 
 import com.programmesport.Activity
-import com.programmesport.ActivityFacts
 import com.programmesport.Decision
+import com.programmesport.DayRestDecision
+import java.time.ZoneId
 
 /**
  * Repos du jour, tenu par une décision du journal.
@@ -13,20 +14,9 @@ import com.programmesport.Decision
  */
 internal object DayChoice {
     const val DAY_MS = 86_400_000L
-    const val REST_REASON =
-        "Repos choisi aujourd’hui : aucune séance réalisée, aucun objectif modifié."
-    const val RESUME_REASON =
-        "Les propositions du jour sont de nouveau visibles. Aucune séance réalisée n’a été créée."
+    const val REST_REASON = DayRestDecision.REST_REASON
+    const val RESUME_REASON = DayRestDecision.RESUME_REASON
 
-    fun declined(decisions: List<Decision>, activities: List<Activity>, now: Long): Boolean {
-        val mark = decisions
-            .asSequence()
-            .filter { it.chosen == null && !it.applied && it.deferredPlan == null }
-            .filter { now - it.at in 0 until DAY_MS }
-            .filter { it.reasons.firstOrNull() == REST_REASON || it.reasons.firstOrNull() == RESUME_REASON }
-            .maxByOrNull { it.at }
-            ?: return false
-        if (mark.reasons.firstOrNull() != REST_REASON) return false
-        return activities.none { ActivityFacts.isObserved(it) && it.at > mark.at && it.at <= now }
-    }
+    fun declined(decisions: List<Decision>, activities: List<Activity>, now: Long,
+        zone: ZoneId = ZoneId.systemDefault()): Boolean = DayRestDecision.declined(decisions, activities, now, zone)
 }

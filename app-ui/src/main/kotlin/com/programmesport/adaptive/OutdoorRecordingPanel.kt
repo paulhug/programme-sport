@@ -58,6 +58,10 @@ internal fun OutdoorRecordingPanel(runtime:OutdoorRecordingRuntime,route:Running
     var journalReview by remember {mutableStateOf<OutdoorJournalReview?>(null)}
     var journalBusy by remember {mutableStateOf(false)}
     val view by runtime.state.collectAsStateWithLifecycle()
+    val shownMetadata=view.metadata
+    val presentedTarget=runtime.commandTarget(shownMetadata?.id)
+    val commandOwner=remember(runtime) {java.util.concurrent.atomic.AtomicBoolean(true)}
+    DisposableEffect(runtime) {onDispose {commandOwner.set(false)}}
     // A return to the same trace is a new presentation owner, not permission to revive an old read.
     val journalSource=remember(runtime,view.metadata?.id,view.phase) {Any()}
     val currentJournalSource by rememberUpdatedState(journalSource)
@@ -86,11 +90,21 @@ internal fun OutdoorRecordingPanel(runtime:OutdoorRecordingRuntime,route:Running
         do {value=runtime.elapsedNow();if(view.phase !in setOf(OutdoorRecordingPhase.RECORDING,OutdoorRecordingPhase.PAUSED)) break;delay(1000)} while(isActive)
     }
     var dialog by rememberSaveable {mutableStateOf<String?>(null)}
+    var dialogRequest by remember(runtime) {mutableStateOf<OutdoorRecordingDialogRequest?>(null)}
+    fun closeRecordingDialog(request:OutdoorRecordingDialogRequest):Boolean {
+        if(!commandOwner.get() || dialogRequest!==request)return false
+        dialogRequest=null;dialog=null;return true
+    }
+    fun openRecordingDialog(action:String) {
+        val expected=presentedTarget
+        if(!commandOwner.get() || expected==null || !runtime.matchesCommandTarget(expected))return
+        dialogRequest=OutdoorRecordingDialogRequest(action,expected);dialog=action
+    }
     val discardProgress by runtime.discardProgress.collectAsStateWithLifecycle()
     val deleting=discardProgress!=null && discardProgress?.id==view.metadata?.id
-    fun requestDelete() {
-        if (!receiptReady || journalBusy || deleting) return
-        deletionTarget=view.metadata?.id
+    fun requestDelete(expected:OutdoorRecordingCommandTarget?=presentedTarget) {
+        if (!commandOwner.get() || expected==null || !runtime.matchesCommandTarget(expected) || !receiptReady || journalBusy || deleting) return
+        deletionTarget=expected.recordingId
         deletionChoice=deletion
         deletionAssociation=journalReceipt
         dialog="delete"
@@ -131,32 +145,68 @@ internal fun OutdoorRecordingPanel(runtime:OutdoorRecordingRuntime,route:Running
     var traceExpanded by rememberSaveable {mutableStateOf(false)}
     var prepareNext by rememberSaveable {mutableStateOf(false)}
     var historyLimit by remember {mutableIntStateOf(5)}
-    fun command(action:String) {
+    LaunchedEffect(dialog,dialogRequest,view.metadata?.id,view.phase) {
+        if(dialog in setOf("stop","resume")) {
+            val request=dialogRequest
+            if(request==null || request.action!=dialog || !runtime.matchesCommandTarget(request.target) ||
+                view.phase !in setOf(OutdoorRecordingPhase.RECORDING,OutdoorRecordingPhase.PAUSED,OutdoorRecordingPhase.INTERRUPTED)) {
+                dialog=null;dialogRequest=null
+                hint="Confirmation expirée. Rouvre les commandes de la sortie ; ses données sont conservées."
+            }
+        }
+    }
+    fun command(action:String,target:OutdoorRecordingCommandTarget?=presentedTarget) {
+        if(!commandOwner.get())return
         try {
-            val start = if(action == OutdoorRecordingService.START) confirmedStart else null
-            if(action == OutdoorRecordingService.START && start == null) return
-            val selected = if(action == OutdoorRecordingService.START) start?.second else route
-            val activityKind = start?.first ?: view.metadata?.kind ?: return
-            if(action==OutdoorRecordingService.START) {startBaselineId=view.metadata?.id;awaitingStart=true
-                (context.applicationContext as? SportApplication)?.releaseLocalModel()}
-            OutdoorRecordingService.command(context,action,activityKind,selected?.name ?: "Sortie libre",selected?.distanceM,selected?.id)
+            val start=if(action==OutdoorRecordingService.START)confirmedStart else null
+            if(action==OutdoorRecordingService.START && start==null)return
+            if(action!=OutdoorRecordingService.START && (target==null || !runtime.matchesCommandTarget(target))) {
+                pending=false;hint="La sortie ouverte a changé ; aucune commande n’a été envoyée.";return
+            }
+            val selected=start?.second
+            val metadata=shownMetadata?.takeIf {it.id==target?.recordingId}
+            val activityKind=start?.first ?: metadata?.kind ?: return
+            if(action==OutdoorRecordingService.START) {
+                startBaselineId=view.metadata?.id;awaitingStart=true
+                (context.applicationContext as? SportApplication)?.releaseLocalModel()
+                OutdoorRecordingService.command(context,action,activityKind,selected?.name ?: "Sortie libre",selected?.distanceM,selected?.id)
+            } else {
+                val actual=requireNotNull(metadata)
+                OutdoorRecordingService.command(context,action,activityKind,actual.title,actual.plannedM,actual.routeId,target)
+            }
             pending=true;hint=null
-        } catch(_:RuntimeException) {pending=false;hint="Android a refusé le démarrage. Garde l’application visible et vérifie la localisation."}
+        } catch(_:RuntimeException) {
+            pending=false
+            hint=when(action) {
+                OutdoorRecordingService.PAUSE->"Pause non confirmée. Vérifie l’état de la sortie avant de réessayer."
+                OutdoorRecordingService.STOP->"Fin non confirmée. Vérifie l’état de la sortie avant de réessayer."
+                else->"Android a refusé le démarrage. Garde l’application visible et vérifie la localisation."
+            }
+        }
     }
-    var permissionAction by remember {mutableStateOf<String?>(null)}
+    var permissionAction by remember {mutableStateOf<OutdoorRecordingAuthorization?>(null)}
     val permission=rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
-        val action=permissionAction;permissionAction=null
-        if(action!=null && OutdoorRecordingService.permitted(context)) command(action)
-        else {pending=false;hint="Localisation refusée : aucun enregistrement n’a démarré."}
+        val request=permissionAction;permissionAction=null
+        if(!commandOwner.get())return@rememberLauncherForActivityResult
+        if(request!=null && OutdoorRecordingService.permitted(context))command(request.action,request.target)
+        else {pending=false;hint="Autorisation interrompue ou refusée. Relance l’action depuis la sortie ouverte."}
     }
-    fun authorize(action:String) {
+    fun authorize(action:String,target:OutdoorRecordingCommandTarget?=presentedTarget) {
+        if(!commandOwner.get())return
+        if(action!=OutdoorRecordingService.START && (target==null || !runtime.matchesCommandTarget(target))) {
+            hint="La sortie ouverte a changé ; aucune reprise n’a été envoyée.";return
+        }
         onPrivateLocation()
         val wanted=buildList {
             if(!OutdoorRecordingService.permitted(context)) {add(Manifest.permission.ACCESS_FINE_LOCATION);add(Manifest.permission.ACCESS_COARSE_LOCATION)}
             if(Build.VERSION.SDK_INT>=33 && context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED) add(Manifest.permission.POST_NOTIFICATIONS)
         }
-        if(wanted.isEmpty()) command(action)
-        else {permissionAction=action;permission.launch(wanted.toTypedArray())}
+        if(wanted.isEmpty())command(action,target)
+        else {
+            permissionAction=OutdoorRecordingAuthorization(action,if(action==OutdoorRecordingService.START)null else target)
+            try {permission.launch(wanted.toTypedArray())}
+            catch(_:RuntimeException) {permissionAction=null;pending=false;hint="Autorisation interrompue. Relance l’action depuis la sortie ouverte."}
+        }
     }
     val protected=rememberProtectedAction {hint=it}
     var exportId by documents.outdoorTraceExportId
@@ -246,8 +296,8 @@ internal fun OutdoorRecordingPanel(runtime:OutdoorRecordingRuntime,route:Running
     }
     LaunchedEffect(runtime) {runCatching {runtime.refresh()}.onFailure {hint="Le journal est indisponible. Réessaie."}}
     LaunchedEffect(journalSource) {journalReview=null;journalBusy=false;prepareNext=false;traceExpanded=false}
-    LaunchedEffect(view.phase,view.message) {pending=false}
-    LaunchedEffect(pending) {if(pending) {delay(10000);pending=false;hint="Vérifie ta sortie avant de réessayer."}}
+    LaunchedEffect(view.metadata?.id,view.phase,view.message) {pending=false}
+    LaunchedEffect(pending,view.metadata?.id) {if(pending) {delay(10000);pending=false;hint="Vérifie ta sortie avant de réessayer."}}
     fun beginJournalReview() {
         if (!receiptReady || journalBusy || deleting) return
         val id = view.metadata?.id ?: return
@@ -280,7 +330,7 @@ internal fun OutdoorRecordingPanel(runtime:OutdoorRecordingRuntime,route:Running
                 val metadata=requireNotNull(current.metadata)
                 check(metadata.id==id && runtime.commandTicket()==ticket)
                 if (current.phase in setOf(OutdoorRecordingPhase.RECORDING,OutdoorRecordingPhase.PAUSED,OutdoorRecordingPhase.INTERRUPTED)) {
-                    OutdoorRecordingService.command(context,OutdoorRecordingService.STOP,metadata.kind,metadata.title,metadata.plannedM,metadata.routeId)
+                    OutdoorRecordingService.command(context,OutdoorRecordingService.STOP,metadata.kind,metadata.title,metadata.plannedM,metadata.routeId,OutdoorRecordingCommandTarget(ticket,id))
                 }
                 val started=android.os.SystemClock.elapsedRealtime()
                 var terminal:OutdoorRecordedView?=null
@@ -345,8 +395,8 @@ internal fun OutdoorRecordingPanel(runtime:OutdoorRecordingRuntime,route:Running
                 }
                 if(!compactOuting) FlowRow(horizontalArrangement=Arrangement.spacedBy(6.dp)) {
                     if(view.phase==OutdoorRecordingPhase.RECORDING) OutlinedButton({command(OutdoorRecordingService.PAUSE)},enabled=!pending && !deleting,modifier=Modifier.testTag("recording-pause")) {Text("Pause")}
-                    if(view.phase in setOf(OutdoorRecordingPhase.PAUSED,OutdoorRecordingPhase.INTERRUPTED)) Button({dialog="resume"},enabled=!pending && !deleting,modifier=Modifier.testTag("recording-resume")) {Text("Reprendre")}
-                    if(active) OutlinedButton({dialog="stop"},enabled=!pending && !deleting,modifier=Modifier.testTag("recording-stop")) {Text("Terminer")}
+                    if(view.phase in setOf(OutdoorRecordingPhase.PAUSED,OutdoorRecordingPhase.INTERRUPTED)) Button({openRecordingDialog("resume")},enabled=!pending && !deleting,modifier=Modifier.testTag("recording-resume")) {Text("Reprendre")}
+                    if(active) OutlinedButton({openRecordingDialog("stop")},enabled=!pending && !deleting,modifier=Modifier.testTag("recording-stop")) {Text("Terminer")}
                 }
                 // G52–G55 : guidage branché sur le même flux de positions que l'enregistrement (aucun second GPS).
                 val guidance=runtime.guidance
@@ -568,17 +618,34 @@ internal fun OutdoorRecordingPanel(runtime:OutdoorRecordingRuntime,route:Running
             if(preparingRun) RunningOpponentPreparationForm(runtime,opponentPreparation) {opponentPreparation=it}
         })
     }
-    if(dialog=="stop") OutdoorFinishDialog({dialog=null},{dialog=null;command(OutdoorRecordingService.STOP)},
-        {dialog=null;requestDelete()},finishTag="recording-confirm")
-    if(dialog!=null && dialog!="start" && dialog!="stop") AlertDialog(onDismissRequest={dialog=null},title={Text(when(dialog) {"stop"->"Terminer cette activité ?";"delete"->if(deletionChoice==TraceDeletion.of(JournalLink2027.NOT_IN_JOURNAL))"Supprimer cette sortie ?" else deletionChoice?.titleFr ?: "Vérification du journal sportif…";"backup"->"Sauvegarder les coordonnées de cette trace ?";else->"Autoriser l’enregistrement GPS ?"})},text={Text(when(dialog) {
-        "backup"->TraceBackupWords.EXPLANATION
-        "stop"->"Terminer l’enregistrement de cette sortie ?"
-        "delete"->if(deletionChoice==TraceDeletion.of(JournalLink2027.NOT_IN_JOURNAL))"Rien ne sera gardé." else deletionChoice?.bodyFr ?: "Le journal doit être relu avant cette suppression."
-        else->"Autorise la localisation pour enregistrer ta sortie. Tu pourras mettre en pause ou terminer à tout moment."
-    })},confirmButton={TextButton({val action=dialog;dialog=null;when(action) {
-        "start","resume"->{authorize(if(action=="start") OutdoorRecordingService.START else OutdoorRecordingService.RESUME)}
-        "stop"->command(OutdoorRecordingService.STOP)
-        "backup"->{backupMode="export"}
-        "delete"->discard()
-    }},enabled=dialog!="delete" || canDelete && !deleting && !journalBusy,modifier=Modifier.testTag("recording-confirm")) {Text(if(dialog=="delete") deletionChoice?.confirmFr ?: "Confirmer" else "Confirmer")}},dismissButton={TextButton({dialog=null}) {Text("Annuler")}})
+    val requestedDialog=dialog
+    val request=dialogRequest
+    if(requestedDialog=="stop" && request?.action=="stop") OutdoorFinishDialog(
+        {closeRecordingDialog(request)},
+        {if(closeRecordingDialog(request))command(OutdoorRecordingService.STOP,request.target)},
+        {if(closeRecordingDialog(request))requestDelete(request.target)},finishTag="recording-confirm")
+    if(requestedDialog!=null && requestedDialog!="start" && requestedDialog!="stop" &&
+        (requestedDialog!="resume" || request?.action=="resume")) AlertDialog(
+        onDismissRequest={if(requestedDialog=="resume" && request!=null)closeRecordingDialog(request) else if(dialog==requestedDialog)dialog=null},
+        title={Text(when(requestedDialog) {
+            "delete"->if(deletionChoice==TraceDeletion.of(JournalLink2027.NOT_IN_JOURNAL))"Supprimer cette sortie ?" else deletionChoice?.titleFr ?: "Vérification du journal sportif…"
+            "backup"->"Sauvegarder les coordonnées de cette trace ?"
+            else->"Autoriser l’enregistrement GPS ?"
+        })},text={Text(when(requestedDialog) {
+            "backup"->TraceBackupWords.EXPLANATION
+            "delete"->if(deletionChoice==TraceDeletion.of(JournalLink2027.NOT_IN_JOURNAL))"Rien ne sera gardé." else deletionChoice?.bodyFr ?: "Le journal doit être relu avant cette suppression."
+            else->"Autorise la localisation pour enregistrer ta sortie. Tu pourras mettre en pause ou terminer à tout moment."
+        })},confirmButton={TextButton({
+            if(requestedDialog=="resume" && request!=null) {
+                if(closeRecordingDialog(request))authorize(OutdoorRecordingService.RESUME,request.target)
+            } else if(commandOwner.get() && dialog==requestedDialog) {
+                dialog=null
+                when(requestedDialog) {
+                    "backup"->backupMode="export"
+                    "delete"->discard()
+                }
+            }
+        },enabled=requestedDialog!="delete" || canDelete && !deleting && !journalBusy,
+            modifier=Modifier.testTag("recording-confirm")) {Text(if(requestedDialog=="delete") deletionChoice?.confirmFr ?: "Confirmer" else "Confirmer")}},
+        dismissButton={TextButton({if(requestedDialog=="resume" && request!=null)closeRecordingDialog(request) else if(dialog==requestedDialog)dialog=null}) {Text("Annuler")}})
 }

@@ -51,15 +51,22 @@ internal fun AmbitionDetail2027(
     onReviewPath: (() -> Unit)? = null,
     onPrepareDeadline: ((com.programmesport.Goal, Long?) -> Unit)? = null,
     onPlaceSession: ((PathSessionCandidate) -> Unit)? = null,
-    /** V1.1 : jours disponibles (1 = lundi … 7 = dimanche) ; vide = un jour sur deux. */
+    /** Retained for host compatibility. Availability alone never assigns a candidate to another civil day. */
     availableDays: Set<Int> = emptySet(),
     /** V1.1 : repères à jour de ce programme (déclaré, mesuré, battu). */
     referenceLines: List<String> = emptyList(),
+    progressReadings: List<AmbitionProgressReading> = emptyList(),
+    progressSelectionMemory: ProgressPointSelectionMemory? = null,
+    onOpenProgressSource: ((ProgressSource) -> Unit)? = null,
+    onAskProgressSource: ((ProgressSource) -> Unit)? = null,
+    onAsk: (() -> Unit)? = null,
+    firstReferences: FirstProgramReferenceRead? = null,
 ) {
     BackHandler(onBack = onBack)
     var tab by rememberSaveable(scene.goalId) { mutableStateOf("chemin") }
     var notesOpen by rememberSaveable(scene.goalId) { mutableStateOf(false) }
     var receiptSourceOpen by rememberSaveable(scene.goalId) { mutableStateOf(false) }
+    var detailsOpen by rememberSaveable(scene.goalId) { mutableStateOf(false) }
     var deadlineGoal by remember(scene.goalId) { mutableStateOf<com.programmesport.Goal?>(null) }
     val palette = universe(Universe.TRAINING)
     Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)
@@ -77,8 +84,32 @@ internal fun AmbitionDetail2027(
                 }
             }
         }
+        Text("Ton programme relie cette ambition à tes prochaines séances.", style = MaterialTheme.typography.bodyLarge)
+        firstReferences?.let { reading ->
+            FirstProgramReferences2027(reading, scene.isCurrent, onSession, onPlaceSession, onRefresh, onClarifyConditions)
+        }
+        if (scene.isCurrent && firstReferences?.unknownLabels.orEmpty().isEmpty()) scene.cap.nextSession?.let { session ->
+            Button({ onSession(session.candidate) }, Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                .testTag("ambition-detail-primary-session")) {
+                Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text("Voir ma prochaine séance", style = MaterialTheme.typography.labelLarge)
+                    Text(session.titleFr, style = MaterialTheme.typography.titleMedium)
+                    session.carriedFr?.let { Text(it) }
+                }
+            }
+        }
+        onAsk?.let { ask -> TextButton(ask, Modifier.heightIn(min = 48.dp).testTag("ambition-detail-ask")) { Text("Demander à l'IA") } }
+        if (!scene.isCurrent && firstReferences?.unknownLabels.orEmpty().isEmpty()) {
+            Text(if (refreshing) "Actualisation du programme à partir de ton journal…"
+                else "Ton journal a changé. Actualise le programme pour voir les séances proposées.",
+                Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+            OutlinedButton(onRefresh, Modifier.fillMaxWidth().heightIn(min = 48.dp), enabled = !refreshing) {
+                Text("Actualiser mon programme")
+            }
+        }
         // V1.1 : d'abord ce que la personne a demandé, en clair, puis sa prochaine séance. Le détail technique vient après.
-        val sheet = remember(scene.titleFr) { com.programmesport.programme.ProgramSheet.parse(scene.titleFr, java.time.LocalDate.now(), detailCatalog) }
+        val today = java.time.LocalDate.now(ZoneId.of(zoneId))
+        val sheet = remember(scene.titleFr, today) { com.programmesport.programme.ProgramSheet.parse(scene.titleFr, today, detailCatalog) }
         if (sheet.goals.isNotEmpty()) {
             SectionHeader("Ton programme")
             Column(Modifier.fillMaxWidth().testTag("ambition-detail-sheet"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -95,30 +126,29 @@ internal fun AmbitionDetail2027(
                     Text("Tes repères", style = MaterialTheme.typography.titleMedium)
                     referenceLines.forEach { Text("• $it", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("ambition-detail-reference")) }
                 }
-                if (scene.isCurrent && scene.path.sessions.isNotEmpty()) {
-                    // V1.1 : la semaine proposée, une séance un jour sur deux à partir de demain ; chacune se place d'un geste.
-                    Text("Ta semaine proposée", style = MaterialTheme.typography.titleMedium)
-                    val start = java.time.LocalDate.now().plusDays(1)
-                    val dayFormat = java.time.format.DateTimeFormatter.ofPattern("EEEE d MMMM", Locale.FRENCH)
-                    // Les jours disponibles de la personne d'abord ; sinon un jour sur deux.
-                    val days = if (availableDays.isEmpty()) (0 until 5).map { start.plusDays(it * 2L) }
-                        else generateSequence(start) { it.plusDays(1) }.take(21).filter { it.dayOfWeek.value in availableDays }.take(5).toList()
-                    scene.path.sessions.take(days.size).forEachIndexed { index, session ->
-                        val day = days[index].format(dayFormat).replaceFirstChar { it.uppercase(Locale.FRENCH) }
+                AmbitionProgress2027(progressReadings, progressSelectionMemory, onOpenProgressSource, onAskProgressSource)
+                val measurementIds = firstReferences?.measurementSessions.orEmpty().map { it.candidate.id }.toSet()
+                val otherSessions = scene.path.sessions.filterNot { it.candidate.id in measurementIds }
+                if (scene.isCurrent && otherSessions.isNotEmpty()) {
+                    // Only actual candidate envelopes describe days. Choosing a slot is a separate reviewed action.
+                    Text("Tes séances proposées", style = MaterialTheme.typography.titleMedium)
+                    otherSessions.forEachIndexed { index, session ->
                         Column(Modifier.fillMaxWidth().testTag("ambition-detail-week-$index"), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Text(day, style = MaterialTheme.typography.labelLarge)
-                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                OutlinedButton({ onSession(session.candidate) }, Modifier.weight(1f).heightIn(min = 48.dp)) { Text(session.titleFr) }
-                                onPlaceSession?.let { place -> Button({ place(session.candidate) }, Modifier.heightIn(min = 48.dp)) { Text("Placer") } }
-                            }
+                            Text(session.timingFr, style = MaterialTheme.typography.labelLarge)
+                            OutlinedButton({ onSession(session.candidate) }, Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(session.titleFr) }
+                            onPlaceSession?.let { place -> TextButton({ place(session.candidate) }, Modifier.heightIn(min = 48.dp)) { Text("Choisir un créneau") } }
                         }
                     }
-                    Text(if (availableDays.isEmpty()) "Ce sont des suggestions : règle tes jours disponibles pour qu'elles les suivent." else "Placées sur tes jours disponibles ; tu choisis l'heure en plaçant chaque séance.", style = MaterialTheme.typography.bodySmall)
-                } else Text("Les séances apparaissent ici dès que ton chemin est calculé ; touche « Relire » plus bas si besoin.",
+                    Text("Ce sont des propositions calculées pour leurs enveloppes affichées. Aucune séance n'est ajoutée au planning avant le choix d'un créneau et sa confirmation.", style = MaterialTheme.typography.bodySmall)
+                } else if (!scene.isCurrent || scene.path.sessions.isEmpty()) Text("Les séances apparaissent dès que ton programme est calculé. Tu peux actualiser la proposition ci-dessous.",
                     style = MaterialTheme.typography.bodyMedium)
             }
         }
-        SectionHeader("Le cap")
+        TextButton({ detailsOpen = !detailsOpen }, Modifier.heightIn(min = 48.dp).testTag("ambition-detail-toggle-details")) {
+            Text(if (detailsOpen) "Replier les détails du programme" else "Comprendre et ajuster mon programme")
+        }
+        if (detailsOpen) {
+        SectionHeader("Ton avancée")
         Column(Modifier.fillMaxWidth().testTag("ambition-detail-cap"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             scene.cap.chapterTitleFr?.takeIf { scene.isCurrent }?.let {
                 Text("Chapitre proposé · $it", style = MaterialTheme.typography.titleMedium)
@@ -167,7 +197,7 @@ internal fun AmbitionDetail2027(
                 Text("Préciser les conditions de cette ambition")
             }
         }
-        SpaceTabs(Universe.TRAINING, listOf("chemin" to "Chemin", "preuves" to "Preuves", "revisions" to "Révisions"), tab, { tab = it })
+        SpaceTabs(Universe.TRAINING, listOf("chemin" to "Préparation", "preuves" to "Repères", "revisions" to "Historique"), tab, { tab = it })
         when (tab) {
             "chemin" -> {
                 Column(Modifier.testTag("ambition-detail-path"), verticalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -263,6 +293,7 @@ internal fun AmbitionDetail2027(
         if (scene.isCurrent && scene.path.unknownsFr.isNotEmpty()) {
             SectionHeader("Ce que je ne sais pas")
             scene.path.unknownsFr.forEach { Text(it) }
+        }
         }
         scene.savedNotesFr?.let { notes ->
             val receipt = AmbitionDisplayText.isAdoptionReceipt(scene.goal.notes)

@@ -70,6 +70,7 @@ class ProofSourceApplicationJourneyTest {
         }
         val first = compose.repositoryFixture { vm.repo.currentKinds(setOf("test")).single { it.entity == test.id } }
         assertEquals(first.id, vm.ambitionPage.value!!.proofs.flatMap { it.sources }.single { it.kind == "test" && it.id == test.id }.revision)
+        compose.openAmbitionProgramDetails()
         compose.onNodeWithTag("space-tabs").performScrollTo()
         compose.onNodeWithTag("space-tab-preuves").performScrollTo().performClick()
         val kinds = setOf("goal", "test", "activity", "session", "benchmark", "assistant_turn", "conversation_meta")

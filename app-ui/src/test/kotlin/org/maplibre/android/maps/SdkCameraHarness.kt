@@ -18,6 +18,7 @@ class SdkCameraHarness(initial:CameraPosition) {
     val map:MapLibreMap
     private val transform:Transform
     private val changes=MapChangeReceiver()
+    private val dispatcher=CameraChangeDispatcher()
     init {
         val native=Proxy.newProxyInstance(NativeMap::class.java.classLoader,arrayOf(NativeMap::class.java)) {_,method,args->
             when(method.name) {
@@ -55,7 +56,6 @@ class SdkCameraHarness(initial:CameraPosition) {
                 }
             }
         } as NativeMap
-        val dispatcher=CameraChangeDispatcher()
         val unsafe=sun.misc.Unsafe::class.java.getDeclaredField("theUnsafe").apply {isAccessible=true}.get(null) as sun.misc.Unsafe
         val view=unsafe.allocateInstance(MapView::class.java) as MapView
         // Native camera listener registration/delivery stays real; only the GL constructor is bypassed.
@@ -70,4 +70,6 @@ class SdkCameraHarness(initial:CameraPosition) {
         changes.onCameraDidChange(true)
     }
     fun manualViewport(position:CameraPosition) {actual=position;pending=null;transform.onCameraDidChange(true)}
+    fun dispatchCameraStarted(reason: Int) { dispatcher.onCameraMoveStarted(reason) }
+    fun dispatchCameraIdle() { dispatcher.onCameraIdle() }
 }

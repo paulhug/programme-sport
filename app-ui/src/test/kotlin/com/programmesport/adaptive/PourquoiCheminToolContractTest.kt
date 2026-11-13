@@ -25,6 +25,16 @@ import org.robolectric.annotation.SQLiteMode
 @Config(sdk = [34], application = android.app.Application::class)
 @SQLiteMode(SQLiteMode.Mode.NATIVE)
 class PourquoiCheminToolContractTest {
+    @Test fun deniedCurrentPainCannotAppearAsASafetyHoldInAnExternalToolReply()=room {repo ->
+        repo.updateSettings {it.copy(assistantHealthAccess=false)}
+        val pain=Pain("SYNTHETIC-private-pain","genou","gauche",7,now-1000,"PRIVATE_SENTINEL",setOf("no_run"))
+        repo.put("pain",pain.id,Codec.json.encodeToString(pain))
+        val before=repo.backup().entries
+        val output=PourquoiCheminTool(repo,pack,{"Endurance"},{false}).run(JsonObject(emptyMap()))
+        assertEquals(CheminToolContract.UNAVAILABLE + "\n" + CheminToolContract.HEALTH_UNKNOWN,output.text)
+        assertFalse(output.text.contains("douleur"));assertFalse(output.text.contains("PRIVATE_SENTINEL"))
+        assertEquals(before,repo.backup().entries)
+    }
     private val pack = ContentPack.load()
     private val phrase = "Je veux tenir un dead hang de 60 secondes en pronation."
     private var now = 1_800_000_000_000L

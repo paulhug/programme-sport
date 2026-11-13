@@ -174,6 +174,7 @@ class FiveAmbitionsApplicationJourneyTest {
         val initial=vm.ambitionAtelier.presentation.value
         assertTrue(initial.understanding.confirmed)
         note("understanding",initial.understanding)
+        compose.openAmbitionCreationDetails()
         click("ambition-step-demands")
         assertTrue(initial.demands.rows.isNotEmpty())
         assertTrue(initial.demands.rows.all {it.demandFr.isNotBlank() && it.importanceFr.isNotBlank()})
@@ -257,6 +258,7 @@ class FiveAmbitionsApplicationJourneyTest {
         note("second_Room_exact",goal.name)
     }
     private fun inspectSource(source:ProofSource) {
+        compose.openAmbitionProgramDetails()
         click("space-tab-preuves")
         val before=compose.repositoryFixture {vm.repo.current()}
         val node=compose.onAllNodesWithTag("ambition-source-${source.kind}-${source.id}").onFirst().performScrollTo()
@@ -275,6 +277,7 @@ class FiveAmbitionsApplicationJourneyTest {
         note("source_inspected",source)
     }
     private fun placeIfAvailable(goal:Goal) {
+        compose.openAmbitionProgramDetails()
         val scene=requireNotNull(vm.ambitionPage.value)
         if(scene.path.sessions.isEmpty()) {
             compose.onNodeWithTag("ambition-detail-no-sessions").assertExists()

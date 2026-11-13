@@ -177,8 +177,8 @@ private fun AssistantScreenWithSwitch(
     LaunchedEffect(contextJson,selectedContext) { if(contextJson!=null && selectedContext==null) contextJson=null }
     var handledContextRequest by rememberSaveable { mutableLongStateOf(Long.MIN_VALUE) }
     LaunchedEffect(contextRequestId,initialContext) {
-        if(initialContext!=null && handledContextRequest!=contextRequestId) {
-            contextJson=Codec.json.encodeToString(initialContext)
+        if((initialContext!=null || contextRequestId>0) && handledContextRequest!=contextRequestId) {
+            contextJson=initialContext?.let { Codec.json.encodeToString(it) }
             handledContextRequest=contextRequestId
             text=initialPrompt
         }
@@ -212,6 +212,18 @@ private fun AssistantScreenWithSwitch(
     var whyTurn by remember { mutableStateOf<AssistantTurn?>(null) }
     var diagnosticTurn by remember { mutableStateOf<AssistantTurn?>(null) }
     var review by remember(conversation) { mutableStateOf<Pair<AssistantTurn, AssistantProposal>?>(null) }
+    var itineraryReview by remember(conversation) { mutableStateOf<AssistantReviewedIntent<AssistantExecutableIntent.Itinerary>?>(null) }
+    var outdoorReview by remember(conversation) { mutableStateOf<AssistantReviewedIntent<AssistantExecutableIntent.Outdoor>?>(null) }
+    val openWeekReview = LocalWeekReview.current
+    var liveBudgetReview by remember(conversation) { mutableStateOf<AssistantReviewedIntent<AssistantExecutableIntent.LiveBudget>?>(null) }
+    var liveAdaptationReview by remember(conversation) { mutableStateOf<AssistantReviewedIntent<AssistantExecutableIntent.LiveAdaptation>?>(null) }
+    var liveReplacementReview by remember(conversation) { mutableStateOf<AssistantReviewedIntent<AssistantExecutableIntent.LiveReplacement>?>(null) }
+    var shortSessionReview by remember(conversation) { mutableStateOf<AssistantReviewedIntent<AssistantExecutableIntent.ShortSession>?>(null) }
+    var nextSessionReview by remember(conversation) { mutableStateOf<AssistantReviewedIntent<AssistantExecutableIntent.NextSession>?>(null) }
+    val intentLeases = remember(conversation) { mutableSetOf<AssistantCommitLease>() }
+    DisposableEffect(conversation) {
+        onDispose { intentLeases.forEach(vm.repo::closeAssistantCommit); intentLeases.clear() }
+    }
     var completing by remember { mutableStateOf<Activity?>(null) }
     var weeklyBudgetReview by remember { mutableStateOf<com.programmesport.experience.planning.WeeklyBudget2027?>(null) }
     val privateDialog = listOfNotNull(whyTurn, diagnosticTurn, review?.first).any(AssistantPrivacyPolicy::privateTurn)
@@ -249,9 +261,54 @@ private fun AssistantScreenWithSwitch(
         navigate(AssistantNavigation("goal", goalId))
     }
 
-    fun openReview(turn: AssistantTurn) {
+    fun openReview(turn: AssistantTurn, action: AssistantAction) {
         scope.launch {
-            val selected=CapabilitySelection.deterministic(turn.userText,assistantWorld(state,vm.pack,System.currentTimeMillis()),emptyList())
+            val lease = vm.repo.beginAssistantCommit(turn.conversation)
+            intentLeases += lease
+            var retained = false
+            try {
+            if (turn.conversation != vm.assistantConversation.value) return@launch
+            val rows = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { vm.repo.current() }
+            val saved = rows.firstOrNull { it.kind == "assistant_turn" && it.entity == turn.id }?.let {
+                runCatching { Codec.json.decodeFromString<AssistantTurn>(it.payload) }.getOrNull()
+            }
+            if (saved == null || saved.conversation != turn.conversation || saved.userText != turn.userText || saved.confirmed || action !in saved.actions ||
+                !vm.repo.assistantCommitCurrent(lease) || turn.conversation != vm.assistantConversation.value) return@launch
+            val fresh = Snapshot(rows, true)
+            val world = assistantWorld(fresh, vm.pack, System.currentTimeMillis())
+            val structuredAction = action.takeIf { it.target?.startsWith(AssistantStructuredActions.PREFIX) == true }
+            val payload = AssistantStructuredActions.decode(structuredAction?.target)
+            val resolution = if (payload == null) AssistantIntentOrchestrator.resolve(turn.userText,
+                AssistantModelPrivacy.world(world), turn.selectedContext) else AssistantStructuredActions.resolve(payload.arguments,
+                turn.userText, AssistantModelPrivacy.world(world), turn.selectedContext)
+            val bound = action.takeIf { it.target?.startsWith("v11-intent:") == true }
+            if (bound != null && bound.target != resolution?.actionBinding() ||
+                structuredAction != null && (payload == null || payload.binding != resolution?.actionBinding())) {
+                vm.message.value = "Le contexte a changé. Demande une nouvelle proposition avant de la vérifier."
+                return@launch
+            }
+            val executable = resolution?.intent?.takeIf { bound != null || payload != null }
+            when (executable) {
+                is AssistantExecutableIntent.Capability -> {
+                    val result = CapabilityUi.invoke(executable.request, fresh, vm.pack)
+                    presentAssistantCapability(executable.request, result, navigate, openWeekReview,
+                        { vm.prepareCapabilityAction(it, turn.id) }, { vm.message.value = it })
+                    return@launch
+                }
+                is AssistantExecutableIntent.Destination -> { navigate(executable.navigation); return@launch }
+                is AssistantExecutableIntent.Itinerary -> { itineraryReview = AssistantReviewedIntent(executable, lease); retained = true; return@launch }
+                is AssistantExecutableIntent.Outdoor -> { outdoorReview = AssistantReviewedIntent(executable, lease); retained = true; return@launch }
+                is AssistantExecutableIntent.LiveBudget -> { liveBudgetReview = AssistantReviewedIntent(executable, lease); retained = true; return@launch }
+                is AssistantExecutableIntent.LiveAdaptation -> { liveAdaptationReview = AssistantReviewedIntent(executable, lease); retained = true; return@launch }
+                is AssistantExecutableIntent.LiveReplacement -> { liveReplacementReview = AssistantReviewedIntent(executable, lease); retained = true; return@launch }
+                is AssistantExecutableIntent.ShortSession -> { shortSessionReview = AssistantReviewedIntent(executable, lease); retained = true; return@launch }
+                is AssistantExecutableIntent.NextSession -> { nextSessionReview = AssistantReviewedIntent(executable, lease); retained = true; return@launch }
+                is AssistantExecutableIntent.GoalTarget -> { vm.prepareAssistantGoalTarget(executable.expected, executable.target, turn.id); return@launch }
+                is AssistantExecutableIntent.ActivityMove -> { vm.prepareAssistantActivityMove(executable.expected, executable.at, executable.zone, turn.id); return@launch }
+                is AssistantExecutableIntent.RestToday -> { vm.prepareAssistantRestToday(turn.id); return@launch }
+                null -> Unit
+            }
+            val selected=CapabilitySelection.deterministic(turn.userText,world,emptyList())
             if(selected?.value is CapabilityValue.WeekPlan) { vm.prepareCapabilityAction(CapabilityRequest.AdoptWeek,turn.id); return@launch }
             (selected?.value as? CapabilityValue.WeeklyBudget)?.let { vm.prepareCapabilityAction(CapabilityRequest.ReplaceWeeklyBudget(it.minutes),turn.id); return@launch }
             val change=selected?.value as? CapabilityValue.GoalChange
@@ -264,9 +321,12 @@ private fun AssistantScreenWithSwitch(
             val pause=(selected?.value as? CapabilityValue.Draft)?.proposal?.intents?.singleOrNull() as? AssistantIntent.GoalIdUpdate
             if(cancellation!=null) { vm.prepareCapabilityAction(CapabilityRequest.CancelPlannedActivity(cancellation.activity.id),turn.id); return@launch }
             if(pause!=null && pause.status==GoalStatus.PAUSED) { vm.prepareCapabilityAction(CapabilityRequest.PauseGoal(pause.id),turn.id); return@launch }
-            val proposal = runCatching { assistantProposalFor(vm.repo, state, vm.pack, turn) }.getOrNull()
+            val proposal = runCatching { assistantProposalFor(vm.repo, fresh, vm.pack, turn) }.getOrNull()
             if (proposal == null || proposal.intents.isEmpty()) vm.message.value = "Rien à enregistrer pour ce message."
             else review = turn to proposal
+            } catch (cancelled: kotlinx.coroutines.CancellationException) { throw cancelled }
+              catch (_: Exception) { vm.message.value = "La proposition ne peut pas être relue pour le moment." }
+            finally { if (!retained) { vm.repo.closeAssistantCommit(lease); intentLeases -= lease } }
         }
     }
 
@@ -274,13 +334,13 @@ private fun AssistantScreenWithSwitch(
     val requestConversation = conversation
     val requestContextOwner = handledContextRequest
     val requestContextJson = contextJson
-    fun send(prompt: String): Boolean {
+    fun send(prompt: String, selection: AssistantContextSelection? = selectedContext): Boolean {
         if (prompt.isBlank() || generating) return false
         // The effect or picker can replace the live input before this queued action is delivered.
         if (handledContextRequest != requestContextOwner || contextJson != requestContextJson ||
-            initialContext != null && handledContextRequest != contextRequestId) return false
-        if (!vm.sendToAssistant(prompt, state, requestConversation, selectedContext)) return false
-        if(selectedContext?.kind=="health_metric" || privateQuestion(prompt))privateMessageSent=true
+            (initialContext != null || contextRequestId > 0) && handledContextRequest != contextRequestId) return false
+        if (!vm.sendToAssistant(prompt, state, requestConversation, selection)) return false
+        if(selection?.kind=="health_metric" || privateQuestion(prompt))privateMessageSent=true
         contextJson=null
         return true
     }
@@ -294,8 +354,31 @@ private fun AssistantScreenWithSwitch(
         // A queued receipt action still belongs to its rendered thread after the VM switches.
         if (conversation != vm.assistantConversation.value || turn.conversation != conversation) return
         when (action.kind) {
-            AssistantActions.REVIEW -> openReview(turn)
-            AssistantActions.ASK -> send(action.target ?: action.label)
+            AssistantActions.REVIEW -> openReview(turn, action)
+            AssistantActions.ASK -> {
+                if (action.target?.startsWith(AssistantLiveBudget.CHOICE_PREFIX) != true) send(action.target ?: action.label)
+                else scope.launch {
+                    val lease = vm.repo.beginAssistantCommit(conversation)
+                    try {
+                        val choice = requireNotNull(AssistantLiveBudget.decodeChoice(action.target)) { "Ce choix de durée n’est plus lisible." }
+                        val fresh = withContext(Dispatchers.IO) { Snapshot(vm.repo.current(), true) }
+                        val stored = fresh.entries.filter { it.kind == "assistant_turn" && it.entity == turn.id }.singleOrNull()?.let {
+                            runCatching { Codec.json.decodeFromString(AssistantTurn.serializer(), it.payload) }.getOrNull()
+                        }
+                        val source = fresh.sessions.singleOrNull { it.id == choice.sessionId && it.finished == null }
+                        require(conversation == vm.assistantConversation.value && vm.repo.assistantCommitCurrent(lease) &&
+                            stored?.conversation == conversation && stored?.actions?.contains(action) == true &&
+                            AssistantLiveBudget.matchesChoice(choice, source)) {
+                            "La séance ou cette demande a changé. Demande à nouveau une réduction de la suite."
+                        }
+                        if (!send(choice.prompt, AssistantContextSelection("session", choice.sessionId)))
+                            vm.message.value = "Le contexte ou la demande en cours a changé. Relis le choix de durée avant de l’envoyer."
+                    } catch (cancelled: kotlinx.coroutines.CancellationException) { throw cancelled }
+                      catch (rejected: IllegalArgumentException) { vm.message.value = rejected.message }
+                      catch (_: Exception) { vm.message.value = "Ce choix ne peut pas être relu. Réessaie depuis la séance actuelle." }
+                    finally { vm.repo.closeAssistantCommit(lease) }
+                }
+            }
             AssistantActions.OPEN_ON_DEMAND -> {
                 val latest = history.lastOrNull { item -> item.actions.any { it.kind == AssistantActions.OPEN_ON_DEMAND } }
                 if (latest?.id != turn.id) vm.message.value = "Cette demande a été remplacée. Ouvre la proposition la plus récente."
@@ -318,7 +401,12 @@ private fun AssistantScreenWithSwitch(
             AssistantActions.CONFIGURE -> navigate(AssistantNavigation("assistant-settings"))
             AssistantActions.OPEN_ROUTES -> navigate(AssistantNavigation("routes"))
             AssistantActions.OPEN_AMBITION -> navigate(AssistantNavigation("ambition", action.target))
-            AssistantActions.REST_TODAY -> vm.declineToday(true)
+            AssistantActions.REST_TODAY -> {
+                val zone = java.time.ZoneId.of(state.settings.timeZoneId ?: java.time.ZoneId.systemDefault().id)
+                if (java.time.Instant.ofEpochMilli(turn.at).atZone(zone).toLocalDate() != java.time.LocalDate.now(zone))
+                    vm.message.value = "Cette proposition concerne un autre jour. Demande le repos pour aujourd’hui."
+                else vm.prepareAssistantRestToday(turn.id)
+            }
         }
     }
 
@@ -338,7 +426,7 @@ private fun AssistantScreenWithSwitch(
     }
 
     // Disponibilité du modèle (WC-G46-AI-01) : phases distinctes, preuves de cette session seulement.
-    val readiness = assistantReadiness(vm, settings, generating)
+    val readiness = assistantReadiness(vm, settings, generating, if (usable) selectedModel.title else null)
     var readinessOpen by remember { mutableStateOf(false) }
 
     val conflicts = state.activities.count { it.reviewState == ReviewState.TO_REVIEW } +
@@ -439,6 +527,100 @@ private fun AssistantScreenWithSwitch(
     })
 
     if(choosingContext) AssistantContextPicker(state,{choosingContext=false}) { contextJson=Codec.json.encodeToString(it);choosingContext=false }
+    val privateDomainFacts = state.pain.any { it.status != "resolved" } || state.activities.any { activity ->
+        ActivityFacts.isTrainingInput(activity) && (AssistantModelPrivacy.containsHealth(activity) ||
+            activity.sets.any { it.context in setOf("pain", "illness") })
+    }
+    outdoorReview?.let { reviewed ->
+        val request = reviewed.intent
+        key(requestConversation, reviewed) {
+            AssistantIntentReviewLease(vm, requestConversation, reviewed.lease, { outdoorReview = null }) { isCurrent ->
+                AssistantOutdoorPreparation(request, vm.routeController, { outdoorReview = null },
+                    { navigate(AssistantNavigation("routes")) }, isCurrent,
+                    onSelectedRequest = vm.routePlannerPrivateDraft::offerAssistantRequest)
+            }
+        }
+    }
+    itineraryReview?.let { reviewed ->
+        key(requestConversation, reviewed) {
+            AssistantIntentReviewLease(vm, requestConversation, reviewed.lease, { itineraryReview = null }) { isCurrent ->
+                AssistantItineraryPreparation(reviewed.intent.request, vm.routeController, { itineraryReview = null },
+                    { navigate(AssistantNavigation("routes")) }, isCurrent,
+                    vm.routePlannerPrivateDraft::offerAssistantRequest)
+            }
+        }
+    }
+    liveBudgetReview?.let { reviewed ->
+        val request = reviewed.intent
+        // Freeze the admitted source. The sheet owns CAS and its successful edit changes the live digest
+        // before its saved callback; replacing the source here would mislabel our own commit as stale.
+        val session = remember(requestConversation, reviewed) {
+            state.live?.takeIf { it.id == request.sessionId && AssistantLiveBudget.binding(it) == request.sessionBinding }
+        }
+        if (session != null) key(requestConversation, reviewed) {
+            AssistantIntentReviewLease(vm, requestConversation, reviewed.lease, { liveBudgetReview = null }, privateData = true) { isCurrent ->
+                LiveBudgetAdaptationSheet(vm, session, request.minutes, request.basis,
+                    dismiss = { liveBudgetReview = null }, isCurrent = isCurrent)
+            }
+        } else LaunchedEffect(request) {
+            vm.repo.closeAssistantCommit(reviewed.lease)
+            liveBudgetReview = null
+            vm.message.value = "La séance a changé. Demande à nouveau une réduction de la suite."
+        }
+    }
+    liveAdaptationReview?.let { reviewed ->
+        val request = reviewed.intent
+        val session = state.live?.takeIf { it.id == request.sessionId }
+        if (session != null) key(requestConversation, reviewed) {
+            AssistantIntentReviewLease(vm, requestConversation, reviewed.lease, { liveAdaptationReview = null },
+                privateData = privateDomainFacts || session.actual.any { it.context in setOf("pain", "illness") }) { isCurrent ->
+                LiveAdaptationSheet(vm, session, request.signal, { liveAdaptationReview = null }, isCurrent = isCurrent)
+            }
+        }
+        else LaunchedEffect(request) {
+            vm.repo.closeAssistantCommit(reviewed.lease)
+            liveAdaptationReview = null
+            vm.message.value = "Cette séance n’est plus en cours."
+        }
+    }
+    liveReplacementReview?.let { reviewed ->
+        val request = reviewed.intent
+        val session = state.live?.takeIf { it.id == request.sessionId }
+        if (session != null) key(requestConversation, reviewed) {
+            AssistantIntentReviewLease(vm, requestConversation, reviewed.lease, { liveReplacementReview = null },
+                privateData = privateDomainFacts || session.actual.any { it.context in setOf("pain", "illness") }) { isCurrent ->
+                AssistantLiveReplacementSheet(vm, session, request, { liveReplacementReview = null }, isCurrent)
+            }
+        }
+        else LaunchedEffect(request) {
+            vm.repo.closeAssistantCommit(reviewed.lease)
+            liveReplacementReview = null
+            vm.message.value = "Cette séance n’est plus en cours."
+        }
+    }
+    shortSessionReview?.let { reviewed ->
+        val request = reviewed.intent
+        key(requestConversation, reviewed) {
+            AssistantIntentReviewLease(vm, requestConversation, reviewed.lease, { shortSessionReview = null },
+                privateData = privateDomainFacts || state.sessions.any { session -> session.id == request.sourceSessionId &&
+                    session.actual.any { it.context in setOf("pain", "illness") } }) { isCurrent ->
+                AssistantShortSessionSheet(vm, request, { shortSessionReview = null }, started = {
+                    onSessionSwitchAction(com.programmesport.experience.training.OnDemandAction2027.RESUME_SESSION)
+                }, isCurrent = isCurrent)
+            }
+        }
+    }
+    nextSessionReview?.let { reviewed ->
+        key(requestConversation, reviewed) {
+            AssistantIntentReviewLease(vm, requestConversation, reviewed.lease, { nextSessionReview = null },
+                privateData = privateDomainFacts || state.sessions.any { session -> session.id == reviewed.intent.sourceSessionId &&
+                    session.actual.any { it.context in setOf("pain", "illness") } }) { isCurrent ->
+                AssistantNextSessionSheet(vm, reviewed.intent, { nextSessionReview = null }, started = {
+                    onSessionSwitchAction(com.programmesport.experience.training.OnDemandAction2027.RESUME_SESSION)
+                }, isCurrent = isCurrent)
+            }
+        }
+    }
     if (showConversations) ConversationListSheet(
         vm = vm,
         current = conversation,
@@ -501,32 +683,34 @@ private fun AssistantScreenWithSwitch(
     }
 }
 
-/** The conversation reports the same Nano service state as Assistant / IA, not an imported file. */
+/** The installed local model comes first; Nano keeps its own observed fallback status. */
 @Composable
-private fun assistantReadiness(vm: AppModel, settings: Settings, generating: Boolean):
+private fun assistantReadiness(vm: AppModel, settings: Settings, generating: Boolean, installedModel: String?):
     ReadinessScene {
     val availability by vm.nanoAssistant.availability.collectAsState()
     val preparation by vm.nanoAssistant.preparation.collectAsState()
     val status = nanoAvailabilityFr(availability, preparation.active)
     val enabled = settings.localAssistantEnabled
     val installing = preparation.active || availability == NanoAssistant.Availability.DOWNLOADING
-    val available = availability == NanoAssistant.Availability.AVAILABLE
+    val available = installedModel != null || availability == NanoAssistant.Availability.AVAILABLE
+    val label = installedModel?.let { "$it · installé" } ?: "Gemini Nano · $status"
     val phase = when {
         !enabled -> ReadinessPhase.DISABLED
         generating -> ReadinessPhase.WRITING
-        installing -> ReadinessPhase.INSTALLING
         available -> ReadinessPhase.READY_UNPROVEN
+        installing -> ReadinessPhase.INSTALLING
         availability == NanoAssistant.Availability.DOWNLOADABLE -> ReadinessPhase.NOT_INSTALLED
         availability == NanoAssistant.Availability.UNKNOWN -> ReadinessPhase.VERIFY
         else -> ReadinessPhase.FAILED
     }
     return ReadinessScene(
         phase = phase,
-        chipFr = if (!enabled) "IA locale désactivée" else if (generating) "Réponse en cours" else "Gemini Nano · $status",
-        headlineFr = if (!enabled) "IA locale désactivée" else if (generating) "Réponse en cours" else "Gemini Nano · $status",
+        chipFr = if (!enabled) "IA locale désactivée" else if (generating) "Réponse en cours" else label,
+        headlineFr = if (!enabled) "IA locale désactivée" else if (generating) "Réponse en cours" else label,
         bodyFr = when {
             !enabled -> "Aucun modèle du téléphone ne répond tant que l’IA locale est désactivée."
             generating -> "Ton message est en cours de traitement."
+            installedModel != null -> "Le fichier de $installedModel est installé. Une conversation vérifiera son fonctionnement ; Gemini Nano pourra prendre le relais."
             installing -> "La préparation est en cours sur ce téléphone."
             available -> "Le service signale Gemini Nano disponible sur ce téléphone."
             else -> "Vérifie la disponibilité dans les réglages de l’Assistant. Aucun téléchargement ne démarre sans ton accord."

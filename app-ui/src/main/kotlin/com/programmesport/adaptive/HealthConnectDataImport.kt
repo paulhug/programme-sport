@@ -135,7 +135,6 @@ class HealthConnectDataImport(private val data: HealthDataStore,private val tran
             data.compactUnstartedHealthConnectSnapshots(id,expectedTicket) {owner.ensureActive()}
         }
     }
-    private suspend fun requireAllowed(types: List<String>) { types.forEach { check(transport.allowed(it)) { "HEALTH_PERMISSION_REQUIRED" } } }
     suspend fun collect(id: String,retryTypes:Set<String>?=null,
         onFamilyComplete:suspend (HealthImportRun,String)->Unit={_,_->},
         progress: (HealthImportRun)->Unit = {}): HealthImportRun = HealthArchiveReads.gate.withLock {
@@ -160,6 +159,7 @@ class HealthConnectDataImport(private val data: HealthDataStore,private val tran
                 val task=run.tasks.groupBy {it.spec["type"]?.jsonPrimitive?.content}.values
                     .first {family->family.any {!it.settled}}.first {!it.settled}
                 val type=task.spec.getValue("type").jsonPrimitive.content
+                var snapshotRecords:Int?=null
                 progress(withContext(Dispatchers.IO) { data.startTask(id,task.id) })
                 try {
                     allowed(type)
@@ -174,7 +174,11 @@ class HealthConnectDataImport(private val data: HealthDataStore,private val tran
                     val batches=if(task.spec.getValue("mode").jsonPrimitive.content=="snapshot") {
                         val a=Instant.parse(task.spec.getValue("from").jsonPrimitive.content);val b=Instant.parse(task.spec.getValue("until").jsonPrimitive.content)
                         val before=task.cursor ?: ArchiveCursor(AndroidHealthConnectArchiveTransport.snapshotStream(type,a,b),id,null)
-                        source(type, HealthImportStage.SDK_READ) { withContext(Dispatchers.Default) { listOf(transport.snapshot(type,a,b,before).copy(requestContext=task.spec)) } }
+                        source(type, HealthImportStage.SDK_READ) { withContext(Dispatchers.Default) {
+                            val batch=transport.snapshot(type,a,b,before).copy(requestContext=task.spec)
+                            snapshotRecords=batch.upserts.size
+                            listOf(batch)
+                        } }
                     } else {
                         val before=task.cursor ?: ArchiveCursor("hc.changes.$type",id,null)
                         val token=before.token ?: task.spec.getValue("token").jsonPrimitive.content
@@ -213,7 +217,11 @@ class HealthConnectDataImport(private val data: HealthDataStore,private val tran
                             ArchiveBatch(cursor,next,changes.mapNotNull { it.record },changes.mapNotNull { it.deletion },ImportMode.ORDERED_CHANGES,requestContext=task.spec).also { cursor=next }
                         }
                     }
-                    allowed(type);currentCoroutineContext().ensureActive()
+                    val publicationFrom=if(task.spec["mode"]?.jsonPrimitive?.content=="snapshot")
+                        Instant.parse(task.spec.getValue("from").jsonPrimitive.content)
+                    else choice.changesFrom?.let {LocalDate.parse(it).atStartOfDay(ZoneId.of(choice.zone)).toInstant()} ?: choice.bounds().first
+                    source(type,HealthImportStage.PERMISSION) {transport.requirePublicationAccess(setOf(type),publicationFrom)}
+                    currentCoroutineContext().ensureActive()
                     val next=withContext(Dispatchers.IO) { data.appendGroup(id,task.id,batches) }
                     if(next.tasks.filter {it.spec["type"]?.jsonPrimitive?.content==type}.all {it.cursor?.complete==true && !it.failed})
                         onFamilyComplete(next,type)
@@ -223,7 +231,13 @@ class HealthConnectDataImport(private val data: HealthDataStore,private val tran
                     val fault = failure.fault
                     if (fault.stopImport || fault.result != HealthTaskResult.SOURCE_ERROR || fault.code !in setOf(
                             HealthImportCode.HEALTH_PAGE_VALIDATION_ERROR, HealthImportCode.HEALTH_PAGE_ENCODING_ERROR)) throw failure
-                    progress(failFamily(id, type, fault, task.id)); yield()
+                    val reduce=snapshotRecords?.takeIf {it>1 && fault.reason in setOf(HealthFailureReason.PAGE_BYTES,HealthFailureReason.PAGE_NODES)}
+                    if(reduce!=null && transport.reduceSnapshotPage(type,reduce)) {
+                        // appendGroup is atomic: no bytes, record or cursor from the rejected
+                        // provider response were committed. Retry the same source cursor.
+                        progress(withContext(Dispatchers.IO) {requireNotNull(data.run(id))})
+                    } else progress(failFamily(id,type,fault,task.id))
+                    yield()
                 }
             }
         } catch(c: CancellationException) {
@@ -246,11 +260,10 @@ class HealthConnectDataImport(private val data: HealthDataStore,private val tran
         validate(run)
         val family=run.tasks.filter {it.spec["type"]?.jsonPrimitive?.content==type}
         check(family.isNotEmpty() && family.all {it.cursor?.complete==true && !it.failed}) {"HEALTH_IMPORT_NO_COMPLETE_FAMILY"}
-        requireAllowed(listOf(type))
         val choice=HealthConnectImportChoice.decode(run.request)
         val from=choice.bounds().first
         val changesFrom=choice.changesFrom?.let {LocalDate.parse(it).atStartOfDay(ZoneId.of(choice.zone)).toInstant()}
-        transport.requireHistoryAccess(if(changesFrom!=null && changesFrom<from)changesFrom else from)
+        transport.requirePublicationAccess(setOf(type),if(changesFrom!=null && changesFrom<from)changesFrom else from)
         val owner=currentCoroutineContext()
         owner.ensureActive()
         return withContext(Dispatchers.IO) {data.confirmHealthConnectFamily(id,type,expectedTicket) {owner.ensureActive()}}
@@ -261,11 +274,10 @@ class HealthConnectDataImport(private val data: HealthDataStore,private val tran
         val eligible = run.tasks.groupBy { it.spec.getValue("type").jsonPrimitive.content }
             .filterValues { tasks -> tasks.all { it.cursor?.complete == true && !it.failed } }.keys
         check(eligible.isNotEmpty()) { "HEALTH_IMPORT_NO_COMPLETE_FAMILY" }
-        requireAllowed(eligible.toList())
         val choice = HealthConnectImportChoice.decode(run.request)
         val from = choice.bounds().first
         val changesFrom = choice.changesFrom?.let { LocalDate.parse(it).atStartOfDay(ZoneId.of(choice.zone)).toInstant() }
-        transport.requireHistoryAccess(if (changesFrom != null && changesFrom < from) changesFrom else from)
+        transport.requirePublicationAccess(eligible,if (changesFrom != null && changesFrom < from) changesFrom else from)
         currentCoroutineContext().ensureActive()
         return withContext(Dispatchers.IO) { data.confirm(id,true) }
     }

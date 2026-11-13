@@ -12,6 +12,8 @@ import androidx.health.connect.client.records.MindfulnessSessionRecord
 import androidx.health.connect.client.request.ChangesTokenRequest
 import java.time.Instant
 import kotlin.reflect.KClass
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 
 data class HealthConnectSourceChange(val record: RawHealthRecord? = null,val deletion: RawDeletion? = null) {
     init { require((record==null)!=(deletion==null)) }
@@ -29,14 +31,26 @@ interface HealthConnectArchiveTransport {
     suspend fun allowed(type: String): Boolean
     /** Rechecked at publication as well as before/after a historical provider response. */
     suspend fun requireHistoryAccess(from: Instant) {}
+    /** Android checks family and historical grants from one permission response. */
+    suspend fun requirePublicationAccess(types:Set<String>,from:Instant) {
+        types.forEach {if(!allowed(it))throw HealthImportFailure(HealthImportFault(
+            HealthImportCode.HEALTH_CONNECT_PERMISSION_REQUIRED,HealthImportStage.PERMISSION,HealthFailureReason.PERMISSION_ABSENT,HealthTaskResult.MISSING_PERMISSION))}
+        requireHistoryAccess(from)
+        types.forEach {if(!allowed(it))throw HealthImportFailure(HealthImportFault(
+            HealthImportCode.HEALTH_CONNECT_PERMISSION_REQUIRED,HealthImportStage.PERMISSION,HealthFailureReason.PERMISSION_REVOKED,HealthTaskResult.MISSING_PERMISSION))}
+    }
     suspend fun reserve(type: String): String
     suspend fun snapshot(type: String,from: Instant,until: Instant,cursor: ArchiveCursor): ArchiveBatch
+    /** Only after a canonical page encode was rejected and its transaction rolled back. */
+    fun reduceSnapshotPage(type:String,records:Int):Boolean=false
     suspend fun changes(type: String,token: String): HealthConnectSourceChanges
 }
 
 /** READ only. No route requested, no writes, no LLM, no hidden network client. */
 class AndroidHealthConnectArchiveTransport(private val client: HealthConnectClient,
     private val now: ()->Instant = Instant::now): HealthConnectArchiveTransport {
+    // Eight series families at most; process memory only. Sparse pages restore 250.
+    private val snapshotPageSizes=mutableMapOf<String,Int>()
     override val supportsDailyTotals:Boolean get()=true
     override suspend fun dailyTotals(type:String,from:java.time.LocalDate,until:java.time.LocalDate,
         zone:java.time.ZoneId):List<HealthConnectDailyTotal> = HealthConnectDailyAggregateReader(client,now).read(type,from,until,zone)
@@ -67,6 +81,26 @@ class AndroidHealthConnectArchiveTransport(private val client: HealthConnectClie
             HealthPermission.PERMISSION_READ_HEALTH_DATA_HISTORY in client.permissionController.getGrantedPermissions()
         ) { "HEALTH_HISTORY_PERMISSION_REQUIRED" }
     }
+    override suspend fun requirePublicationAccess(types:Set<String>,from:Instant) {
+        require(types.isNotEmpty())
+        types.forEach {type ->
+            val feature=when(AndroidHealthConnectArchiveTransport.types[type]) {
+                SkinTemperatureRecord::class->HealthConnectFeatures.FEATURE_SKIN_TEMPERATURE
+                MindfulnessSessionRecord::class->HealthConnectFeatures.FEATURE_MINDFULNESS_SESSION
+                else->null
+            }
+            if(feature!=null && client.features.getFeatureStatus(feature)!=HealthConnectFeatures.FEATURE_STATUS_AVAILABLE)
+                throw HealthImportFailure(HealthImportFault(HealthImportCode.HEALTH_CONNECT_SOURCE_ERROR,
+                    HealthImportStage.PERMISSION,HealthFailureReason.SDK_UNSUPPORTED_OPERATION,HealthTaskResult.UNAVAILABLE))
+        }
+        val grants=client.permissionController.getGrantedPermissions()
+        currentCoroutineContext().ensureActive()
+        if(!types.all {permission(it) in grants})throw HealthImportFailure(HealthImportFault(
+            HealthImportCode.HEALTH_CONNECT_PERMISSION_REQUIRED,HealthImportStage.PERMISSION,HealthFailureReason.PERMISSION_REVOKED,HealthTaskResult.MISSING_PERMISSION))
+        if(from<now().minus(java.time.Duration.ofDays(30)))check(HealthPermission.PERMISSION_READ_HEALTH_DATA_HISTORY in grants) {
+            "HEALTH_HISTORY_PERMISSION_REQUIRED"
+        }
+    }
     override suspend fun snapshot(type: String,from: Instant,until: Instant,cursor: ArchiveCursor): ArchiveBatch {
         // The original grant date is not exposed here. For an older request require explicit
         // extended-history access instead of presenting a permission-filtered empty result as full.
@@ -74,25 +108,44 @@ class AndroidHealthConnectArchiveTransport(private val client: HealthConnectClie
         val reader=healthConnectReadBoundary(HealthImportStage.REQUEST) {
             HealthConnectArchiveReader(client,requireNotNull(types[type]),from,until,now)
         }
+        reader.nextPageSize=synchronized(snapshotPageSizes) {snapshotPageSizes[type] ?: ArchiveLimits.MAX_RECORDS}
+        reader.requireWindowAccess={requireHistoryAccess(from)}
         val page=reader.page(cursor)
         // Revoking extended history need not revoke the record-family permission. Recheck
         // after IPC so a filtered/in-flight historical page cannot advance local coverage.
         requireHistoryAccess(from)
+        synchronized(snapshotPageSizes) {
+            if(reader.nextPageSize<ArchiveLimits.MAX_RECORDS)snapshotPageSizes[type]=reader.nextPageSize else snapshotPageSizes.remove(type)
+        }
         return page
+    }
+    override fun reduceSnapshotPage(type:String,records:Int):Boolean {
+        if(records<=1 || !HealthConnectPageBudget.canAdapt(requireNotNull(types[type])))return false
+        synchronized(snapshotPageSizes) {
+            snapshotPageSizes[type]=maxOf(1,minOf(snapshotPageSizes[type] ?: ArchiveLimits.MAX_RECORDS,records/2))
+        }
+        return true
     }
     override suspend fun changes(type: String,token: String): HealthConnectSourceChanges {
         check(allowed(type)) { "HEALTH_PERMISSION_REQUIRED" }
+        val owner=currentCoroutineContext()
+        owner.ensureActive()
         val response=client.getChanges(token)
+        owner.ensureActive()
+        check(allowed(type)) { "HEALTH_PERMISSION_REVOKED" }
+        owner.ensureActive()
+        check(response.changes.size<=10_000) { "HEALTH_CHANGE_RESPONSE_LIMIT" }
         val imported=now()
-        val mapped=if(response.changesTokenExpired)emptyList() else response.changes.map { change -> when(change) {
+        val mapped=if(response.changesTokenExpired)emptyList() else response.changes.map { change -> owner.ensureActive();when(change) {
             is UpsertionChange -> {
                 check(change.record::class==types[type]) { "HEALTH_CHANGE_TYPE_MISMATCH" }
-                HealthConnectSourceChange(record=HealthConnectArchiveMapping.map(change.record,imported))
+                HealthConnectSourceChange(record=HealthConnectArchiveMapping.map(change.record,imported,checkActive={owner.ensureActive()}))
             }
             is DeletionChange -> HealthConnectSourceChange(deletion=RawDeletion(RecordKey("health_connect",type,change.recordId),imported.toString()))
             else->error("HEALTH_CHANGE_UNKNOWN")
         } }
         check(allowed(type)) { "HEALTH_PERMISSION_REVOKED" }
+        owner.ensureActive()
         return HealthConnectSourceChanges(mapped,response.nextChangesToken,response.hasMore,response.changesTokenExpired)
     }
 }

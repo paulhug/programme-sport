@@ -18,8 +18,11 @@ internal class HealthFactsTool(
     private val open: suspend () -> HealthDataStore,
     private val permitted: suspend () -> Boolean,
     private val zone: ZoneId = ZoneId.systemDefault(),
-    private val today: () -> LocalDate = { LocalDate.now(zone) },
+    private val today: (() -> LocalDate)? = null,
+    private val currentZone: () -> ZoneId = { zone },
+    private val accessRevision: (() -> Any)? = null,
 ) : com.programmesport.ExternalTool {
+    override fun requiresHealthAccess(arguments: kotlinx.serialization.json.JsonObject) = true
     override val spec = com.programmesport.ToolSpec("lire_sante_mesures",
         "Mesures de santé enregistrées sur le téléphone : sommeil (nuits, durée fournie par la source, fenêtre coucher-réveil, score), " +
             "poids (mesures, dernière valeur, évolution d'une même série) ou pas (par source, jamais additionnées). Période : aujourd'hui, 7, 30 ou 90 jours, ou des dates.",
@@ -40,8 +43,11 @@ internal class HealthFactsTool(
 
     override suspend fun run(arguments: kotlinx.serialization.json.JsonObject): com.programmesport.ToolOutput {
         fun s(k: String) = (arguments[k] as? kotlinx.serialization.json.JsonPrimitive)?.content?.trim()?.takeIf { it.isNotEmpty() }
-        if (!permitted()) return com.programmesport.ToolOutput("Accès Santé de l'Assistant ou consentement Santé en ligne désactivé : aucune mesure lue.")
-        val now = today()
+        fun denied()=com.programmesport.ToolOutput("Accès Santé de l'Assistant ou consentement Santé en ligne désactivé : aucune mesure transmise.")
+        val authorization=accessRevision?.invoke()
+        if (!permitted()) return denied()
+        val activeZone=currentZone()
+        val now = today?.invoke() ?: LocalDate.now(activeZone)
         val window = when (s("periode") ?: "7_jours") {
             "aujourd_hui" -> HealthFacts.Window.today(now)
             "30_jours" -> HealthFacts.Window.lastDays(30, now)
@@ -52,17 +58,26 @@ internal class HealthFactsTool(
                 if (from == null || from.isAfter(to) || to.isAfter(now)) return com.programmesport.ToolOutput("Dates attendues au format AAAA-MM-JJ, début avant fin, pas dans le futur.")
                 HealthFacts.Window.between(from, to)
             }
-            else -> HealthFacts.Window.lastDays(7, now)
+            "7_jours" -> HealthFacts.Window.lastDays(7, now)
+            else -> return com.programmesport.ToolOutput("Période attendue : aujourd'hui, 7, 30 ou 90 jours, ou des dates explicites.")
         }
+        if(s("mesure") !in setOf("sommeil","poids","pas")) return com.programmesport.ToolOutput("Mesure attendue : sommeil, poids ou pas.")
+        var sourcesCurrent:()->Boolean={true}
         val text = runCatching {
             val data = open()
+            val revision=data.changes.value
+            val presentation=data.presentationEpoch.value
+            sourcesCurrent={data.changes.value==revision && data.presentationEpoch.value==presentation}
+            if(!permitted() || accessRevision?.invoke() !== authorization)return denied()
             when (s("mesure")) {
-                "sommeil" -> HealthFactsText.sleep(HealthFacts.sleepNights(data, window, zone), zone)
-                "poids" -> HealthFactsText.weight(HealthFacts.weight(data, window, zone), zone)
-                "pas" -> HealthFactsText.steps(HealthFacts.steps(data, window, zone))
+                "sommeil" -> HealthFactsText.sleep(HealthFacts.sleepNights(data, window, activeZone), activeZone)
+                "poids" -> HealthFactsText.weight(HealthFacts.weight(data, window, activeZone), activeZone)
+                "pas" -> HealthFactsText.steps(HealthFacts.steps(data, window, activeZone))
                 else -> "Mesure attendue : sommeil, poids ou pas."
             }
-        }.getOrElse { if (it is kotlin.coroutines.cancellation.CancellationException) throw it; "Archive Santé illisible pour le moment : aucune mesure n'est inventée." }
+        }.getOrElse { if (it is kotlin.coroutines.cancellation.CancellationException || ScreenFailures.fatal(it)) throw it; "Archive Santé illisible pour le moment : aucune mesure n'est inventée." }
+        if(!permitted() || accessRevision?.invoke() !== authorization)return denied()
+        if(!sourcesCurrent() || currentZone()!=activeZone)return com.programmesport.ToolOutput("Les sources, tes corrections ou le fuseau ont changé pendant la lecture. Réessaie pour relire les faits à jour ; aucun chiffre transmis.")
         return com.programmesport.ToolOutput(text)
     }
 }
@@ -122,6 +137,7 @@ internal object HealthFactsText {
                     if (!d.covered) append(", journée incomplète")
                     appendLine(".")
                 }
+                if(s.days.size>14)appendLine("${s.days.size-14} jour(s) reçu(s) plus ancien(s) non détaillé(s).")
             }
             append(r.limitsFr)
         }

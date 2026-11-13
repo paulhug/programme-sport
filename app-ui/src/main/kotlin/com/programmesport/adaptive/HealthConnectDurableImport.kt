@@ -187,6 +187,7 @@ internal class HealthConnectDurableImport(private val data:HealthDataStore,
             override suspend fun allowed(type:String):Boolean {runnable();return transport.allowed(type)}
             override suspend fun reserve(type:String):String {runnable();return transport.reserve(type).also {runnable()}}
             override suspend fun requireHistoryAccess(from:Instant) {runnable();transport.requireHistoryAccess(from);runnable()}
+            override suspend fun requirePublicationAccess(types:Set<String>,from:Instant) {runnable();transport.requirePublicationAccess(types,from);runnable()}
             override suspend fun snapshot(type:String,from:Instant,until:Instant,cursor:ArchiveCursor):ArchiveBatch {
                 runnable();return transport.snapshot(type,from,until,cursor).also {runnable()}
             }
@@ -252,10 +253,7 @@ internal class HealthConnectDurableImport(private val data:HealthDataStore,
                                 rows.map {it.day}.distinct().size==rows.size && rows.all {
                                     it.type==type && it.zone==zone.id && java.time.LocalDate.parse(it.day)>=from && java.time.LocalDate.parse(it.day)<until
                                 }) {"HEALTH_DAILY_RESPONSE_MISMATCH"}
-                            if(!guarded.allowed(type))throw HealthImportFailure(HealthImportFault(
-                                HealthImportCode.HEALTH_CONNECT_PERMISSION_REQUIRED,HealthImportStage.PERMISSION,
-                                HealthFailureReason.PERMISSION_ABSENT,HealthTaskResult.MISSING_PERMISSION))
-                            guarded.requireHistoryAccess(from.atStartOfDay(zone).toInstant())
+                            guarded.requirePublicationAccess(setOf(type),from.atStartOfDay(zone).toInstant())
                             val owner=currentCoroutineContext()
                             owner.ensureActive()
                             withContext(Dispatchers.IO) {data.putHealthConnectDailyTotals(rows,owned.first,checkActive=::active)}

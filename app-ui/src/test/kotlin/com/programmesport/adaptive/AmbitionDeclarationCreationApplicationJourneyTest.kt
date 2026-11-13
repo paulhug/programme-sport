@@ -42,8 +42,9 @@ class AmbitionDeclarationCreationApplicationJourneyTest {
         compose.awaitOrDump("proposed path composed", 20_000) { !vm.ambitionAtelier.busy.value }
         compose.onNodeWithTag("ambition-demand-source").assertDoesNotExist()
         compose.onNodeWithTag("ambition-path-summary").performScrollTo().assertIsDisplayed()
-        compose.onNodeWithTag("ambition-creation-details").performScrollTo().performClick()
+        compose.openAmbitionCreationDetails()
         compose.onNodeWithTag("ambition-declarations-toggle").performScrollTo().assertIsDisplayed()
+        compose.openAmbitionCreationDetails()
         compose.onNodeWithTag("ambition-step-demands").performScrollTo().performClick()
         compose.onNodeWithTag("ambition-demand-source").performScrollTo().assertIsDisplayed()
         assertTrue(vm.state.value.goals.isEmpty())
@@ -68,6 +69,7 @@ class AmbitionDeclarationCreationApplicationJourneyTest {
         compose.awaitOrDump("product ready", 20_000) { vm.state.value.loaded && compose.onAllNodesWithTag("nav-today").fetchSemanticsNodes().isNotEmpty() }
         compose.openProductDestination("programs")
         compose.onNodeWithTag("ambition-new").performScrollTo().performClick()
+        compose.openAmbitionCreationDetails()
         compose.onNodeWithTag("ambition-declarations-toggle").performScrollTo().performClick()
         compose.onNodeWithTag("ambition-declaration-new").performScrollTo().performClick()
         compose.onNodeWithTag("ambition-declaration-label").performScrollTo().performTextReplacement("SYNTHETIC · mon vélo puis course")
@@ -122,6 +124,7 @@ class AmbitionDeclarationCreationApplicationJourneyTest {
         val restored = compose.repositoryFixture { vm.repo.currentKinds(setOf(kind)).single() }
         assertTrue(compose.repositoryFixture { vm.repo.currentKinds(setOf("goal")) }.isEmpty())
 
+        compose.openAmbitionCreationDetails()
         compose.onNodeWithTag("ambition-declarations-toggle").performScrollTo().performClick()
         compose.onNodeWithTag("ambition-phrase").performScrollTo().performTextReplacement(DeclarationReferenceFixtures.PHRASE)
         compose.onNodeWithTag("ambition-confirm-understanding").performScrollTo().performClick()
@@ -130,6 +133,7 @@ class AmbitionDeclarationCreationApplicationJourneyTest {
         val option = question.declarations.single()
         assertNull(question.selected)
         assertEquals(restored.id, option.reference.revision)
+        compose.openAmbitionCreationDetails()
         compose.onNodeWithTag("ambition-step-known").performScrollTo().performClick()
         compose.onNodeWithTag("ambition-declaration-option-${question.requirementId}-${restored.entity}-${option.reference.sourceRequirementId}").performScrollTo().performClick()
         compose.awaitOrDump("exact new source chosen", 20_000) { !vm.ambitionAtelier.busy.value && vm.ambitionAtelier.configuration.value?.choices?.singleOrNull()?.declarationRef == option.reference }
@@ -212,16 +216,22 @@ class AmbitionDeclarationCreationApplicationJourneyTest {
         compose.awaitOrDump("product ready", 20_000) { vm.state.value.loaded && vm.state.value.goals.size == 1 }
         compose.openProductDestination("programs")
         compose.onNodeWithTag("ambition-goal-${oldGoal.id}").performScrollTo().performClick()
+        compose.awaitOrDump("stale page loaded before opening details", 20_000) {
+            compose.onAllNodesWithTag("ambition-detail-toggle-details").fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.openAmbitionProgramDetails()
         compose.awaitOrDump("stale page and its real repair action loaded", 20_000) {
             vm.ambitionPage.value?.goalId == oldGoal.id &&
                 compose.onAllNodesWithTag("ambition-detail-clarify").fetchSemanticsNodes().isNotEmpty()
         }
+        compose.openAmbitionProgramDetails()
         compose.onNodeWithTag("ambition-detail-clarify").performScrollTo().performClick()
         compose.awaitOrDump("stale configuration stays editable without a current path", 20_000) {
             !vm.ambitionAtelier.busy.value && vm.ambitionAtelier.editingGoalId.value == oldGoal.id && vm.ambitionAtelier.notice.value != null
         }
         assertEquals(oldGoal.ambitionConfiguration, vm.ambitionAtelier.configuration.value)
         assertEquals(before, compose.repositoryFixture { vm.repo.backup().entries })
+        compose.openAmbitionCreationDetails()
         compose.onNodeWithTag("ambition-declarations-toggle").performScrollTo().performClick()
         compose.onNodeWithTag("ambition-declaration-edit-$sourceId").performScrollTo().performClick()
         compose.onNodeWithTag("ambition-declaration-prepare").performScrollTo().performClick()
@@ -234,6 +244,7 @@ class AmbitionDeclarationCreationApplicationJourneyTest {
         val freshSource = compose.repositoryFixture { vm.repo.currentKinds(setOf(kind)).single() }
         val untouched = compose.repositoryFixture { Codec.json.decodeFromString<Goal>(vm.repo.currentHead("goal", oldGoal.id)!!.payload) }
         assertEquals(oldGoal, untouched)
+        compose.openAmbitionCreationDetails()
         compose.onNodeWithTag("ambition-declarations-toggle").performScrollTo().performClick()
         compose.awaitOrDump("fresh source offered for an explicit new choice", 20_000) {
             !vm.ambitionAtelier.busy.value && vm.ambitionAtelier.clarifications.value.questions.any { q -> q.declarations.any { it.reference.revision == freshSource.id } }

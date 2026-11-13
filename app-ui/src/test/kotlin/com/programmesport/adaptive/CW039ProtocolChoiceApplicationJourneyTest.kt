@@ -69,6 +69,7 @@ class CW039ProtocolChoiceApplicationJourneyTest {
             val q = vm.ambitionAtelier.clarifications.value.questions.single { q -> q.options.any { it.protocol.id == "dips_max" } }
             assertNull(q.selected); assertNull(vm.ambitionAtelier.configuration.value)
             assertTrue(q.options.none { it.protocol.id == "pullup_max" })
+            compose.openAmbitionCreationDetails()
             compose.onNodeWithTag("ambition-step-known").performScrollTo().performClick()
             return q.requirementId
         }
@@ -142,6 +143,7 @@ class CW039ProtocolChoiceApplicationJourneyTest {
             vm.ambitionAtelier.clarifications.value.questions.any { it.options.any { o -> o.protocol.id == p.id } } }
         val question = vm.ambitionAtelier.clarifications.value.questions.single { it.options.any { o -> o.protocol.id == p.id } }
         assertNull(question.selected)
+        compose.openAmbitionCreationDetails()
         compose.onNodeWithTag("ambition-step-known").performScrollTo().performClick()
         compose.onNodeWithTag("ambition-protocol-option-${question.requirementId}-${p.id}").performScrollTo().performClick()
         compose.onNodeWithTag("ambition-protocol-save-${question.requirementId}").performScrollTo().performClick()

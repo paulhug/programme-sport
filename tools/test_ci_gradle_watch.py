@@ -21,6 +21,24 @@ def event(kind, **kwargs):
 
 
 class WatchTests(unittest.TestCase):
+    def test_targeted_collects_later_failures_and_never_attests_full(self):
+        later=lambda line: line.replace('Synthetic#case','Synthetic#later')
+        _,report,journal,_=self.run_process([
+            event('start'),event('end',result='FAILURE',exceptions=['Exception']),
+            later(event('start')),later(event('end',result='SUCCESS',exceptions=[]))],
+            mode='targeted',delay=0.1)
+        self.assertEqual('targeted',report['scope'])
+        self.assertFalse(report['gateComplete'])
+        self.assertIsNone(report['interruption'])
+        self.assertEqual(4,len(journal.splitlines()))
+        import ci_gradle_watch
+        with patch.object(sys,'argv',['watch','--mode','targeted','--output','SYNTHETIC','--','synthetic']), \
+                patch.object(ci_gradle_watch,'monitor',return_value=0) as monitored:
+            self.assertEqual(0,ci_gradle_watch.main())
+            self.assertEqual(3600,monitored.call_args.kwargs['budget'])
+            self.assertEqual(300,monitored.call_args.kwargs['stall'])
+        self.assertIn("'targeted'",(ROOT/'tools/ci-test-observer.gradle').read_text())
+
     def run_process(self, lines, sleep=0, code=0, budget=2, stall=1, mode='diagnostic', delay=0):
         with tempfile.TemporaryDirectory() as directory:
             child='import time,sys\n' + ''.join('print('+repr(line)+',flush=True)\n'+f'time.sleep({delay})\n' for line in lines)

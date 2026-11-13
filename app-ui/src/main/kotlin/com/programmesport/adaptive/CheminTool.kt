@@ -19,6 +19,7 @@ internal class CheminTool(
     private val pack: Pack,
     private val label: (String) -> String,
     private val healthAllowed: () -> Boolean,
+    private val publicationAllowed: suspend () -> Boolean = { healthAllowed() },
 ) : ExternalTool {
     override val spec = ToolSpec("composer_chemin",
         "Compose le chemin commun des ambitions adoptées. Lecture seule : exigences et propositions sans horaire. " +
@@ -26,11 +27,16 @@ internal class CheminTool(
         buildJsonObject { put("type", "object"); put("properties", buildJsonObject {}) })
 
     override suspend fun run(arguments: JsonObject): ToolOutput { return try {
-        val facts = repo.authorizedAmbitionFacts(pack, healthAllowed)
+        val revision=repo.ambitionRevision()
+        val authorized=healthAllowed() && publicationAllowed()
+        val readAllowed={authorized && healthAllowed()}
+        val facts = repo.authorizedAmbitionFacts(pack, readAllowed)
         check(facts.assistantHealthAuthorized != null)
+        if(facts.assistantHealthAuthorized!=true && facts.journal.input.pain.any {it.status!="resolved" && (it.until==null || it.until!!>facts.at)})
+            return ToolOutput(CheminToolContract.UNAVAILABLE + "\n" + CheminToolContract.HEALTH_UNKNOWN)
         val all = facts.journal.input.goals.filter { AmbitionAdoption.isAmbition(it) && it.status == GoalStatus.ACTIVE }
             .sortedBy { it.id }
-        if (all.isEmpty()) ToolOutput(CheminVoice.NO_AMBITION)
+        val result=if (all.isEmpty()) ToolOutput(CheminVoice.NO_AMBITION)
         else if (!facts.understandingConfirmed) ToolOutput(CheminVoice.NOT_CONFIRMED)
         else {
             val goals = all.take(16)
@@ -44,6 +50,7 @@ internal class CheminTool(
             ToolOutput((if (all.size > 16) CheminToolContract.AMBITION_LIMIT + "\n" else "") + summary +
                 (if (facts.assistantHealthAuthorized == false) "\n" + CheminToolContract.HEALTH_UNKNOWN else ""))
         }
+        publishCheminRead(repo,revision,authorized,healthAllowed,publicationAllowed,result)
     } catch (cancelled: CancellationException) { throw cancelled }
       catch (_: Exception) { ToolOutput(CheminToolContract.UNAVAILABLE +
           if (healthAllowed()) "" else "\n" + CheminToolContract.HEALTH_UNKNOWN) }
@@ -56,19 +63,27 @@ internal class PourquoiCheminTool(
     private val pack: Pack,
     private val label: (String) -> String,
     private val healthAllowed: () -> Boolean,
+    private val publicationAllowed: suspend () -> Boolean = { healthAllowed() },
 ) : ExternalTool {
     override val spec = ToolSpec("pourquoi_chemin_change",
         "Explique si un chemin adopté doit être relu, depuis les causes typées du moteur. Lecture seule, aucune adoption.",
         buildJsonObject { put("type", "object"); put("properties", buildJsonObject {}) })
 
-    override suspend fun run(arguments: JsonObject): ToolOutput = try {
-        val facts = repo.authorizedAmbitionFacts(pack, healthAllowed)
+    override suspend fun run(arguments: JsonObject): ToolOutput { return try {
+        val revision=repo.ambitionRevision()
+        val authorized=healthAllowed() && publicationAllowed()
+        val readAllowed={authorized && healthAllowed()}
+        val facts = repo.authorizedAmbitionFacts(pack, readAllowed)
+        if(facts.assistantHealthAuthorized!=true && facts.journal.input.pain.any {it.status!="resolved" && (it.until==null || it.until!!>facts.at)})
+            return ToolOutput(CheminToolContract.UNAVAILABLE + "\n" + CheminToolContract.HEALTH_UNKNOWN)
         val all = facts.journal.input.goals.filter { AmbitionAdoption.isAmbition(it) && it.status == GoalStatus.ACTIVE }
             .sortedBy { it.id }
-        if (all.isEmpty()) ToolOutput(CheminVoice.NO_AMBITION)
+        val result=if (all.isEmpty()) ToolOutput(CheminVoice.NO_AMBITION)
         else {
             val lines = all.take(16).map { goal ->
-                val read = repo.readAuthorizedAmbitionPath(goal.id, pack, healthAllowed)
+                val read = repo.readAuthorizedAmbitionPath(goal.id, pack, readAllowed)
+                if(read.facts.assistantHealthAuthorized!=true && read.before?.input?.pain.orEmpty().any {it.status!="resolved"})
+                    return ToolOutput(CheminToolContract.UNAVAILABLE + "\n" + CheminToolContract.HEALTH_UNKNOWN)
                 val held = read.current
                 val before = read.before
                 when {
@@ -89,9 +104,18 @@ internal class PourquoiCheminTool(
                 lines.joinToString("\n") + "\nRègles : aucune cause ni chiffre ajouté ; la révision se relit et s'adopte dans Ambitions ; tu n'écris rien." +
                 (if (facts.assistantHealthAuthorized == false) "\n" + CheminToolContract.HEALTH_UNKNOWN else ""))
         }
+        publishCheminRead(repo,revision,authorized,healthAllowed,publicationAllowed,result)
     } catch (cancelled: CancellationException) { throw cancelled }
       catch (_: Exception) { ToolOutput(CheminToolContract.UNAVAILABLE +
           if (healthAllowed()) "" else "\n" + CheminToolContract.HEALTH_UNKNOWN) }
+    }
+}
+
+private suspend fun publishCheminRead(repo:Repository,revision:String,authorized:Boolean,
+    healthAllowed:()->Boolean,publicationAllowed:suspend ()->Boolean,result:ToolOutput):ToolOutput {
+    if(authorized && (!publicationAllowed() || !healthAllowed()) || repo.ambitionRevision()!=revision || authorized && !healthAllowed())
+        return ToolOutput(CheminToolContract.UNAVAILABLE + "\n" + CheminToolContract.HEALTH_UNKNOWN)
+    return result
 }
 
 internal object CheminToolContract {

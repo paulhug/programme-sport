@@ -68,7 +68,8 @@ class AmbitionDetail2027JourneyTest {
     private fun prepared(verb: String, after: String) = ActionView(ActionPhase.PREPARED, verb, goal.name,
         listOf(ActionChange("État", "Active", after)), "Les faits du journal sont conservés.", "Aperçu synthétique ; rien n'est écrit.")
 
-    private fun show(withAbandon: Boolean = true) = compose.setContent {
+    private fun show(withAbandon: Boolean = true, expandDetails: Boolean = true) {
+        compose.setContent {
         val density = LocalDensity.current
         CompositionLocalProvider(LocalDensity provides Density(density.density, 2f)) {
             MaterialTheme(colorScheme = sportColors(dark), typography = SportTypography, shapes = SportShapes) {
@@ -82,6 +83,20 @@ class AmbitionDetail2027JourneyTest {
                 }
             }
         }
+        }
+        if (expandDetails) compose.onNodeWithTag("ambition-detail-toggle-details").performScrollTo().performClick()
+    }
+
+    @Test fun defaultReadingLeadsToTheNextSessionAndKeepsDetailsAvailableWithoutWriting() {
+        show(expandDetails = false)
+        compose.onNodeWithTag("space-tabs").assertDoesNotExist()
+        compose.onNodeWithTag("ambition-detail-primary-session").performScrollTo().performClick()
+        assertSame(scene.cap.nextSession!!.candidate, previewed)
+        assertEquals(0, confirms)
+        assertNull(placementRequested)
+        compose.onNodeWithTag("ambition-detail-toggle-details").performScrollTo().performClick()
+        compose.onNodeWithTag("space-tabs").performScrollTo().assertExists()
+        compose.onNodeWithTag("ambition-detail-refresh").performScrollTo().assertExists()
     }
 
     private fun selectTab(key: String) {

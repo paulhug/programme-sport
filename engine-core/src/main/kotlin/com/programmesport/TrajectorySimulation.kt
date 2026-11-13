@@ -17,6 +17,8 @@ data class UserTrajectoryFacts(
     val engagements: List<SportEngagement> = emptyList(),
     val declaredRides: List<BikeReferences.DeclaredRide> = emptyList(),
     val withoutEquipment: Boolean = false,
+    /** Canonical planned activities constrain the calendar, never the realized training input. */
+    val plannedActivities: List<Activity> = emptyList(),
 )
 
 /**

@@ -24,8 +24,13 @@ fun LiveSessionEditor(
     // ou depuis les outils (« Ajouter un exercice », « Changer l'ordre »), déjà positionnée.
     initialKind: PlanEditKind = PlanEditKind.REPLACE,
     initialTarget: String? = null,
+    isCurrent: () -> Boolean = { true },
     dismiss: () -> Unit,
 ) {
+    val attached = remember { booleanArrayOf(true) }
+    DisposableEffect(Unit) { onDispose { attached[0] = false } }
+    fun current() = attached[0] && isCurrent()
+    fun closeNow() { if (current()) { attached[0] = false; dismiss() } }
     val original = remember(session.id) { session }
     val baseActions = rememberSaveable(session.id) { session.actions.sorted().joinToString("|") }
     val snapshot by vm.state.collectAsState()
@@ -113,7 +118,7 @@ fun LiveSessionEditor(
         error = null
     }
     fun requestProposal() {
-        if (busy || selected.isBlank()) return
+        if (!current() || busy || selected.isBlank()) return
         pendingProposal = false
         operation = "Préparation des valeurs proposées…"
         val request = ++generation
@@ -124,9 +129,9 @@ fun LiveSessionEditor(
             selected,
             targetId,
             Block.valueOf(block),
-            { if (request == generation) { error = it; operation = null } },
+            { if (current() && request == generation) { error = it; operation = null } },
         ) { result ->
-            if (request == generation && key == "$mode|$targetId|$selected|$block") {
+            if (current() && request == generation && key == "$mode|$targetId|$selected|$block") {
                 operation = null
                 suggestionJson = result.trace?.let { Codec.json.encodeToString(it) }.orEmpty()
                 explanation = result.explanation
@@ -162,6 +167,7 @@ fun LiveSessionEditor(
     }
 
     fun verify() {
+        if (!current()) return
         try {
             require(original.actions.sorted().joinToString("|") == baseActions) {
                 "La séance a changé ; ferme puis rouvre l’adaptation."
@@ -311,14 +317,13 @@ fun LiveSessionEditor(
             operation = "Vérification de la dose, du matériel et des contraintes…"
             val request = ++generation
             vm.reviewLiveEdit(original, edit, {
-                if (request == generation) error = it
-                operation = null
+                if (current() && request == generation) { error = it; operation = null }
             }) {
-                if (request == generation) {
+                if (current() && request == generation) {
                     review = it
                     error = null
+                    operation = null
                 }
-                operation = null
             }
         } catch (e: Exception) {
             operation = null
@@ -326,8 +331,8 @@ fun LiveSessionEditor(
         }
     }
     val close = {
-        if (!busy) {
-            if (draftChanged || review != null) discard = true else dismiss()
+        if (!busy && current()) {
+            if (draftChanged || review != null) discard = true else closeNow()
         }
     }
     FormDialog("Adapter la séance en cours", close, actions = {
@@ -339,8 +344,10 @@ fun LiveSessionEditor(
         val checked = review
         if (checked != null) {
             WideButton("Appliquer à la suite de la séance", !busy) {
-                operation = "Enregistrement de l’adaptation…"
-                vm.applyLiveEdit(checked, { error = it; operation = null }, dismiss)
+                if (current()) {
+                    operation = "Enregistrement de l’adaptation…"
+                    vm.applyLiveEdit(checked, { if (current()) { error = it; operation = null } }, ::closeNow)
+                }
             }
             TextButton({ if (!busy) { review = null; error = null } }, enabled = !busy,
                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Revenir aux choix") }
@@ -580,7 +587,7 @@ fun LiveSessionEditor(
         }
     } }
     if (discard) Confirm("Abandonner l’adaptation ?", "Les choix et les valeurs non appliqués seront abandonnés. La séance et ses résultats enregistrés restent conservés.",
-        "Abandonner", { discard = false }, dismiss)
+        "Abandonner", { discard = false }, ::closeNow)
 }
 
 private fun liveEditTitle(kind: PlanEditKind): String = when (kind) {

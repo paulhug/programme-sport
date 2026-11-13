@@ -29,6 +29,7 @@ class AmbitionRevisionApplicationJourneyTest {
     @get:Rule val compose = androidx.compose.ui.test.junit4.v2.createAndroidComposeRule<MainActivity>()
 
     private fun openComparison(vm: AppModel) {
+        compose.openAmbitionProgramDetails()
         val button = compose.onNodeWithTag("ambition-detail-review-path").performScrollTo()
         val body = compose.onNodeWithTag("ambition-detail")
         val bounds = body.fetchSemanticsNode().boundsInRoot

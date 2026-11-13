@@ -65,7 +65,7 @@ internal suspend fun readDashboard(data: HealthDataStore, from: LocalDate, throu
     val values = linkedMapOf<String, HealthDashboardValue>()
     val allValues = linkedMapOf<String, HealthDashboardValue>()
     val intervalValues = linkedMapOf<String, HealthDashboardValue>()
-    val episodes = linkedMapOf<String, HealthEpisode>()
+    var episodes = emptyList<HealthEpisode>()
     val descriptors = linkedMapOf<String, HealthMetricDescriptor>()
     val readingContext=currentCoroutineContext()
     suspend fun stamp()=withContext(Dispatchers.IO) {data.streamingProjectionStamp(start,until,HealthBrowseProjection.dashboardTypes) {readingContext.ensureActive()}}
@@ -191,14 +191,18 @@ internal suspend fun readDashboard(data: HealthDataStore, from: LocalDate, throu
                 dayTypes.getOrPut(v.metric) { LinkedHashSet() }.add(record.raw.key.type)
             }
         }
-        HealthEpisodes.build(records.records.filter { it.raw.key.type in HealthBrowseProjection.eventTypes }, zone = zone, corrections = corrections)
-            .filter { it.kind != HealthEpisodeKind.UNASSIGNED && HealthDashboard.matches(query, it.title + " " + it.seeds.joinToString { seed -> "${seed.raw.provenance.application} ${seed.raw.provenance.model}" }, it.start, zone) }.forEach { episodes[it.id] = it }
+        val rebuilt=HealthEpisodes.build(records.records.filter { it.raw.key.type in HealthBrowseProjection.eventTypes }, zone = zone, corrections = corrections)
+            .filter { it.kind != HealthEpisodeKind.UNASSIGNED && HealthDashboard.matches(query, it.title + " " + it.seeds.joinToString { seed -> "${seed.raw.provenance.application} ${seed.raw.provenance.model}" }, it.start, zone) }
+        val views=HealthEpisodeViews.singleViews(episodes+rebuilt,{it.id},{it.identityReference},
+            {it.sourceRevisions.size+it.attachments.size})
+        if(views.ambiguous)return@withContext refusedRead()
+        episodes=views.values
         // The day is fully projected before any cumulative ceiling is checked: rescue coverage is exact.
         rescueCoveredFrom = day
         if (allValues.size > 20_000 || intervalValues.size > 20_000 || episodes.size > 10_000 || descriptors.size > 2000) return@withContext refusedRead()
         progress(day)
     }
-    val actualEpisodes=episodes.values.sortedByDescending { it.start }
+    val actualEpisodes=episodes.sortedByDescending { it.start }
     ensureActive()
     if(receipt!=stamp())
         return@withContext DashboardRead(emptyList(),emptyList(),true)

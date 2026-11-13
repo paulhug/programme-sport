@@ -12,7 +12,6 @@ import androidx.compose.ui.unit.dp
 import com.programmesport.*
 import com.programmesport.experience.copilot.SelfNode
 import com.programmesport.experience.training.LiveSessions
-import kotlinx.coroutines.delay
 
 /** One entry point shared by Jour, Planning and the Copilot. No saved report or write permit. */
 internal val LocalWeekReview = staticCompositionLocalOf<(() -> Unit)?> { null }
@@ -26,9 +25,9 @@ internal val LocalWeekReview = staticCompositionLocalOf<(() -> Unit)?> { null }
     source: (SelfNode) -> Unit, planning: () -> Unit, ask: (String, AssistantContextSelection) -> Unit,
     section: Int, onSection: (Int) -> Unit) {
     // A new journal revision immediately removes the old result, including during computation.
-    var minute by remember { mutableLongStateOf(System.currentTimeMillis() / 60_000) }
-    LaunchedEffect(Unit) { while (true) { delay(60_000); minute = System.currentTimeMillis() / 60_000 } }
-    val reading = computed(state.entries, state.loaded, minute) {
+    val clock = rememberCivilClock(state.settings)
+    val minute = clock.now / 60_000
+    val reading = computed(state.entries, state.loaded, minute, clock.refresh, clock.zone.id) {
         if (!state.loaded) null else CapabilityUi.invoke(CapabilityRequest.WeekReview, state, vm.pack).let {
             require(it.succeeded) { it.message }
             (it.value as CapabilityValue.WeekReview).report
@@ -46,28 +45,60 @@ internal val LocalWeekReview = staticCompositionLocalOf<(() -> Unit)?> { null }
                     Text("Les faits sont enregistrés. Les propositions restent à confirmer. Une période non renseignée ne signifie pas une inactivité.")
                 }
                 // V1.1 : la semaine se lit aussi à l'aune des programmes en cours et de leurs repères.
-                val programLines = remember(state.goals, state.activities, state.tests) {
+                val programReferences = computed(state.goals, state.activities, state.tests, state.observations, state.settings, minute, report.zoneId, clock.refresh) {
                     val now = System.currentTimeMillis()
+                    val zone = java.time.ZoneId.of(report.zoneId)
                     state.goals.filter { com.programmesport.chemin.c6.AmbitionAdoption.isAmbition(it) && Coach.active(it) }.take(2).flatMap { g ->
-                        val sheet = com.programmesport.programme.ProgramSheet.parse(g.name, java.time.LocalDate.now(), vm.pack.exercises)
+                        val sheet = com.programmesport.programme.ProgramSheet.parse(g.name, java.time.Instant.ofEpochMilli(now).atZone(zone).toLocalDate(), vm.pack.exercises)
                         com.programmesport.programme.ProgramReferences.read(sheet, state.input(vm.pack), state.tests, now, state.observations)
-                            .map { "Repère du programme : " + com.programmesport.programme.ProgramReferences.lineFr(it) }
                     }.distinct()
-                }
-                if (programLines.isNotEmpty()) Panel("Tes repères cette semaine") {
+                }.value.orEmpty()
+                val programLines = programReferences.map { "Repère du programme : " + com.programmesport.programme.ProgramReferences.lineFr(it) }.distinct()
+                if (programLines.isNotEmpty()) Panel("Tes repères actuels") {
                     programLines.forEach { Text("• " + it.removePrefix("Repère du programme : "), modifier = Modifier.testTag("week-review-reference")) }
                 }
+                val progress = computed(state.goals, state.activities, state.tests, state.observations, state.settings, minute, report.zoneId, clock.refresh) {
+                    val now = System.currentTimeMillis()
+                    val zone = java.time.ZoneId.of(report.zoneId)
+                    state.goals.filter { com.programmesport.chemin.c6.AmbitionAdoption.isAmbition(it) && Coach.active(it) }.take(2).flatMap { g ->
+                        val sheet = com.programmesport.programme.ProgramSheet.parse(g.name, java.time.Instant.ofEpochMilli(now).atZone(zone).toLocalDate(), vm.pack.exercises)
+                        com.programmesport.programme.ProgramProgress.read(sheet, state.input(vm.pack), state.tests, now, state.observations, zone)
+                            .filter { it.points.isNotEmpty() }
+                    }.take(4)
+                }.value.orEmpty()
+                if (progress.isNotEmpty()) Panel("La tendance de tes ambitions") {
+                    progress.forEach { current ->
+                        Text(current.goal.labelFr, style = MaterialTheme.typography.titleMedium)
+                        Text(current.trendFr, Modifier.testTag("week-review-program-trend"))
+                        Text(current.forecastFr, Modifier.testTag("week-review-program-forecast"))
+                        if (current.reviewRecommended) current.reviewReasonFr?.let {
+                            Text(it, Modifier.testTag("week-review-program-review-reason"))
+                        }
+                    }
+                    Text("Ces tendances utilisent tes repères comparables au fil des semaines. Une estimation reste conditionnelle et ne change pas ton programme sans validation.", style = MaterialTheme.typography.bodySmall)
+                    if (progress.any { it.reviewRecommended }) Button({
+                        dismiss()
+                        vm.prepareCapabilityAction(CapabilityRequest.AdoptWeek)
+                    }, Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("week-review-program-adjust")) {
+                        Text("Vérifier la semaine proposée")
+                    }
+                }
                 // V1.1 : la semaine suivante proposée, calculée par le moteur (récupération, repères, budget) ; l'IA la reprend.
-                val nextWeek = remember(state.activities, state.goals, state.tests, state.settings) {
+                val nextWeek = computed(state.entries, state.settings, minute, clock.refresh) {
                     runCatching { Coach.build(vm.pack, state.input(vm.pack), state.tests, System.currentTimeMillis()).sessions.take(5)
                         .map { "${it.plan.name} · environ ${it.estimatedMinutes} min · ${it.intensity.lowercase()}" } }.getOrDefault(emptyList())
-                }
+                }.value.orEmpty()
                 if (nextWeek.isNotEmpty()) Panel("Ta semaine prochaine") {
                     nextWeek.forEachIndexed { i, line -> Text("${i + 1}. $line", modifier = Modifier.testTag("week-review-next-$i")) }
                     Text("Proposée par l'application à partir de ta récupération, de tes repères et de ton temps disponible ; elle se recalcule après chaque séance.",
                         style = MaterialTheme.typography.bodySmall)
                 }
-                WeekStory(report, programLines + nextWeek.map { "Semaine prochaine : $it" })
+                // A generic sports narration must not acquire measured weight through programme facts.
+                val sportsProgress = progress.filter { it.goal.kind != com.programmesport.programme.ProgramSheet.Kind.BODY_WEIGHT }
+                val sportsReferences = programReferences.filter { it.goal.kind != com.programmesport.programme.ProgramSheet.Kind.BODY_WEIGHT }
+                WeekStory(report, sportsProgress.flatMap { listOf("${it.goal.labelFr} : ${it.trendFr}", it.forecastFr) } +
+                    sportsReferences.map { "Repère du programme : " + com.programmesport.programme.ProgramReferences.lineFr(it) } +
+                    nextWeek.map { "Semaine prochaine : $it" })
                 val sections = listOf("Faits", "Ce que l’application a appris", "Proposition")
                 // Vertical controls retain full labels at 200 %, with ordinary TalkBack click actions.
                 sections.forEachIndexed { index, label ->

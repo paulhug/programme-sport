@@ -40,6 +40,7 @@ class AmbitionC6ApplicationJourneyTest {
         compose.awaitOrDump("compréhension confirmée et chemin courant", 20_000) {
             vm.ambitionAtelier.presentation.value.path.canRequestAdoption
         }
+        compose.openAmbitionCreationDetails()
         compose.onNodeWithTag("ambition-step-path").performScrollTo().performClick()
         compose.onNodeWithTag("ambition-prepare-adoption").performScrollTo().performClick()
         compose.awaitOrDump("carte P4 préparée sans écriture", 20_000) {

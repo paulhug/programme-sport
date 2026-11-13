@@ -72,8 +72,8 @@ internal fun StudioFrame(
                     Column(Modifier.weight(1f)) {
                         // Grand texte : un titre court et l'état sur une ligne, pour laisser la place au contenu.
                         val large = largeText()
-                        FitText(if (large) "Studio" else "Composer une séance", MaterialTheme.typography.titleLarge,
-                            Modifier.semantics { heading(); contentDescription = "Studio · Composer une séance" }, fontWeight = FontWeight.SemiBold)
+                        FitText("Ma séance libre", MaterialTheme.typography.titleLarge,
+                            Modifier.semantics { heading(); contentDescription = "Composer ma séance libre" }, fontWeight = FontWeight.SemiBold)
                         Text(statusFr, maxLines = if (large) 1 else 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                             style = MaterialTheme.typography.labelMedium, color = if (saveFailed) MaterialTheme.colorScheme.error
                             else MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("studio-draft-status")

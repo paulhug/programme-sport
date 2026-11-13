@@ -226,26 +226,24 @@ internal fun RoutePlannerScreen(
             }
         }
     }
-    var query by rememberSaveable { mutableStateOf("") }
+    val privateDraft = vm.routePlannerPrivateDraft.current
+    privateDraft.seed(snapshot.settings)
+    var query by privateDraft.query
     var placeLookup by rememberSaveable { mutableStateOf(false) }
     var pendingIndex by rememberSaveable { mutableIntStateOf(-1) }
-    var lat by rememberSaveable {
-        mutableStateOf(snapshot.settings.departure?.lat?.toString() ?: "")
-    }
-    var lon by rememberSaveable {
-        mutableStateOf(snapshot.settings.departure?.lon?.toString() ?: "")
-    }
-    var startLabel by rememberSaveable { mutableStateOf(snapshot.settings.departureLabel ?: "") }
-    var venueLat by rememberSaveable { mutableStateOf("") }
-    var venueLon by rememberSaveable { mutableStateOf("") }
-    var venueLabel by rememberSaveable { mutableStateOf("") }
+    var lat by privateDraft.lat
+    var lon by privateDraft.lon
+    var startLabel by privateDraft.startLabel
+    var venueLat by privateDraft.venueLat
+    var venueLon by privateDraft.venueLon
+    var venueLabel by privateDraft.venueLabel
     var searchingVenue by rememberSaveable { mutableStateOf(false) }
     var shape by rememberSaveable { mutableStateOf("GENERATED_LOOP") }
     var advancedSection by rememberSaveable { mutableStateOf<String?>(null) }
     var routeMenuOpen by remember { mutableStateOf(false) }
     var fieldSearchTarget by rememberSaveable { mutableStateOf<String?>(null) }
     var fieldPendingPlace by remember { mutableStateOf<PlaceResult?>(null) }
-    var recentPlacesJson by rememberSaveable { mutableStateOf("[]") }
+    var recentPlacesJson by privateDraft.recentPlacesJson
     val recentPlaces = remember(recentPlacesJson) { PlaceSearchPresentation.readRecent(recentPlacesJson) }
     var calculateRevision by remember { mutableLongStateOf(0L) }
     var clearTarget by remember { mutableStateOf<String?>(null) }
@@ -255,19 +253,19 @@ internal fun RoutePlannerScreen(
     fun rememberPlace(place: PlaceResult) {
         recentPlacesJson = PlaceSearchPresentation.writeRecent((listOf(place) + recentPlaces.filterNot { PlaceSearchPresentation.samePlace(it, place) }).take(5))
     }
-    var stopsJson by rememberSaveable { mutableStateOf("[]") }
+    var stopsJson by privateDraft.stopsJson
     val stops=remember(stopsJson) { Codec.json.decodeFromString<List<RouteWaypoint>>(stopsJson) }
-    var searchingStop by rememberSaveable { mutableStateOf<Int?>(null) }
-    var editingStopId by rememberSaveable { mutableStateOf<String?>(null) }
-    var undoStopsJson by rememberSaveable { mutableStateOf<String?>(null) }
+    var searchingStop by privateDraft.searchingStop
+    var editingStopId by privateDraft.editingStopId
+    var undoStopsJson by privateDraft.undoStopsJson
     var undoRoute by remember { mutableStateOf<RunningRoute?>(null) }
     var undoMode by remember { mutableStateOf<String?>(null) }
-    var originFromGps by rememberSaveable { mutableStateOf(false) }
-    var departureManuallyCleared by rememberSaveable { mutableStateOf(false) }
-    var originWaypointId by rememberSaveable { mutableStateOf(java.util.UUID.randomUUID().toString()) }
+    var originFromGps by privateDraft.originFromGps
+    var departureManuallyCleared by privateDraft.departureManuallyCleared
+    var originWaypointId by privateDraft.originWaypointId
     // Provenance follows a point through reversal and undo, not the current field.
     // This remains local form state; no GPS origin is promoted to a public search bias.
-    var gpsWaypointsJson by rememberSaveable { mutableStateOf("[]") }
+    var gpsWaypointsJson by privateDraft.gpsWaypointsJson
     val gpsWaypoints=remember(gpsWaypointsJson) {Codec.json.decodeFromString<List<RouteWaypoint>>(gpsWaypointsJson)}
     fun wasGpsWaypoint(id:String,point:GeoPoint)=gpsWaypoints.any {it.id==id && it.point==point}
     fun retainGpsWaypoint(id:String,point:GeoPoint) {
@@ -291,9 +289,9 @@ internal fun RoutePlannerScreen(
     var travel by rememberSaveable { mutableStateOf("RUN") }
     // One recipe for the saved list and global search. An explicit new selection reloads
     // its current head; rotation preserves form edits, a new controller reloads the same ID.
-    var openedSavedRoute by rememberSaveable { mutableStateOf<String?>(null) }
-    var openedSavedRequest by rememberSaveable { mutableLongStateOf(-1L) }
-    var openedControllerOwner by rememberSaveable { mutableStateOf<String?>(null) }
+    var openedSavedRoute by privateDraft.openedSavedRoute
+    var openedSavedRequest by privateDraft.openedSavedRequest
+    var openedControllerOwner by privateDraft.openedControllerOwner
     fun showSavedRoute(id: String, request: Long? = null, populateForm: Boolean = true) = controller.loadSaved(
         read = {requireNotNull(vm.repo.route(id)) {"Ce parcours n’est plus disponible."}},
         loaded = { route ->
@@ -351,6 +349,25 @@ internal fun RoutePlannerScreen(
     var ascent by rememberSaveable { mutableStateOf("") }
     var seed by rememberSaveable { mutableIntStateOf(0) }
     var localError by remember { mutableStateOf<String?>(null) }
+    val assistantRequest=vm.routePlannerPrivateDraft.pendingAssistantRequest
+    LaunchedEffect(assistantRequest,controller,privateDraft) {
+        if(assistantRequest==null || vm.routePlannerPrivateDraft.current !== privateDraft)return@LaunchedEffect
+        val live=controller.state.value
+        val offered=vm.routePlannerPrivateDraft.consumeAssistantRequest(controller.plannedRequest(),live.selected,live.currentRouteIds)
+            ?: return@LaunchedEffect
+        val request=offered.request
+        shape=request.shape.name;mode=request.mode.name;travel=request.travel.name
+        doseMode=if(request.durationSeconds!=null)"time" else "distance"
+        minutes=request.durationSeconds?.let {number(it/60.0)}.orEmpty()
+        kilometres=request.distanceM?.let {number(it/1000.0)}.orEmpty()
+        paceText=request.paceSecondsPerKm?.let(PaceInput::minutesText).orEmpty()
+        walkPace=if(request.travel==TravelMode.WALK)paceText else ""
+        bikeSpeed=request.speedKmh?.let(::number).orEmpty()
+        ascent=request.desiredAscentM?.let(::number).orEmpty();seed=request.seed
+        undoRoute=null;undoMode=null;localError=null;calculateRevision=0
+        searchingVenue=false;searchOpen=false;placeLookup=false;pickOnMap=false;suggestions=false
+        pendingIndex=-1;fieldSearchTarget=null;fieldPendingPlace=null;focusedSearchPlace=null
+    }
     val special = mode in setOf("INTERVALS", "SHUTTLE")
     val origin =
         decimal(lat)?.let { a -> decimal(lon)?.let { b -> GeoPoint(a, b).takeIf { it.valid() } } }
@@ -360,7 +377,9 @@ internal fun RoutePlannerScreen(
         }
     LaunchedEffect(visiblePosition.fix, location.requested) {
         val fix = visiblePosition.fix
-        if (origin == null && !departureManuallyCleared && location.requested && visiblePosition.status == OutdoorLocationStatus.ACTIVE &&
+        if (vm.routePlannerPrivateDraft.pendingAssistantRequest==null && origin == null &&
+            privateDraft.lat.value.isBlank() && privateDraft.lon.value.isBlank() &&
+            !departureManuallyCleared && location.requested && visiblePosition.status == OutdoorLocationStatus.ACTIVE &&
             fix?.fresh(android.os.SystemClock.elapsedRealtimeNanos()) == true) {
             lat = fix.point.lat.toString(); lon = fix.point.lon.toString(); startLabel = "Ma position"; originFromGps = true
             retainGpsWaypoint(originWaypointId,fix.point)
@@ -591,7 +610,7 @@ internal fun RoutePlannerScreen(
                     outdoorOnlineAllowed(online,retainedPrivateViewport,liveTilesConsent),
                     if (pickOnMap && !outingVisible)
                         { point ->
-                            val pending = fieldPendingPlace ?: state.places.getOrNull(pendingIndex)
+                            val pending = fieldPendingPlace
                             choose(
                                 point,
                                 pending?.label ?: if (searchingStop!=null) "Étape choisie sur la carte" else if (searchingVenue) "Terrain choisi sur la carte"
@@ -678,6 +697,7 @@ internal fun RoutePlannerScreen(
             onRecord={showingOuting=false;plannerOpen=true;outdoorSheet=OutdoorSheet.FULL;startRecordingRequest++},
             recordingControls = if(recordingOpen) ({
                 recordingOpenError?.let { Text(it,Modifier.testTag("recording-command-error"),color=MaterialTheme.colorScheme.error) }
+                OutdoorProgramPace2027(plan,recordingRuntime,snapshot.goals)
                 OutdoorRecordingPanel(recordingRuntime,state.selected,{privateViewport=true;location.stop()},onOpenActivity,
                     guidanceVibration=snapshot.settings.guidanceVibration,onGuidanceVibration={ on -> vm.run { vm.repo.updateGuidanceSettings(vibration=on) } },
                     guidanceHost={ guidance, route, kind, fix -> OutdoorGuidanceControls2027(guidance,route,kind,fix,vm,snapshot.settings,recordingState.phase==OutdoorRecordingPhase.PAUSED,
@@ -777,7 +797,7 @@ internal fun RoutePlannerScreen(
             }
         }
         LaunchedEffect(calculateRevision) {
-            if (calculateRevision > 0 && advancedSection == null && origin != null && stops.isNotEmpty()) calculateRoute()
+            if (vm.routePlannerPrivateDraft.pendingAssistantRequest==null && calculateRevision > 0 && advancedSection == null && origin != null && stops.isNotEmpty()) calculateRoute()
         }
         fun beginFieldSearch(target: String, text: String) {
             controller.dismissPlaces()
@@ -816,6 +836,7 @@ internal fun RoutePlannerScreen(
             }
         }
         @Composable fun RecordingControls(details: Boolean) {
+                OutdoorProgramPace2027(plan,recordingRuntime,snapshot.goals)
                 OutdoorRecordingPanel((androidx.compose.ui.platform.LocalContext.current.applicationContext as SportApplication).outdoorRecording, state.selected,
                     onPrivateLocation={privateViewport=true;location.stop()},onOpenActivity=onOpenActivity,
                     guidanceVibration=snapshot.settings.guidanceVibration,onGuidanceVibration={ on -> vm.run { vm.repo.updateGuidanceSettings(vibration=on) } },
@@ -1292,7 +1313,7 @@ internal fun RoutePlannerScreen(
                 Field(
                     if (searchingVenue) "Nom du terrain et commune" else "Commune, lac, sommet, refuge ou adresse",
                     query,
-                    { query = it },
+                    { query = it;fieldPendingPlace=null;pendingIndex=-1;controller.dismissPlaces() },
                     "Ex. : Lac Sainte-Anne, Ceillac",
                 )
                 Text("Recherche et calcul en ligne", style=MaterialTheme.typography.bodySmall)
@@ -1320,13 +1341,13 @@ internal fun RoutePlannerScreen(
                 }
                 if ((!special || !searchingVenue) && (placeLookup || state.places.isNotEmpty())) {
                     PlannerPlaceResults(
-                        query, placePhase, state.places, pendingIndex,
-                        { pendingIndex = state.places.indexOf(it) },
-                        { choose(it.point, it.label) },
+                        query, placePhase, state.places, fieldPendingPlace,
+                        { if(it in controller.state.value.places) {fieldPendingPlace=it;pendingIndex=-1} },
+                        { if(it==fieldPendingPlace && it in controller.state.value.places) {controller.dismissPlaces();choose(it.point, it.label)} },
                         {
                             pickOnMap = true
                         },
-                        { pendingIndex = -1 },
+                        { pendingIndex = -1;fieldPendingPlace=null },
                         controller::retry,
                     )
                 }
@@ -1511,17 +1532,19 @@ internal fun RoutePlannerScreen(
                     Empty("Stades et salles recensés à moins de 5 km à vol d’oiseau. Liste non exhaustive ; ouverture au public, sol et espace de 20 m non garantis. Le point choisi est envoyé à l’IGN à ta demande.")
                     if (searchingVenue && (placeLookup || state.places.isNotEmpty())) {
                         PlannerPlaceResults(
-                            query, placePhase, state.places, pendingIndex,
-                            { pendingIndex = state.places.indexOf(it) },
+                            query, placePhase, state.places, fieldPendingPlace,
+                            { if(it in controller.state.value.places) {fieldPendingPlace=it;pendingIndex=-1} },
                             {
-                                choose(it.point, it.label)
-                                searchingVenue = false
-                                query = ""
+                                if(it==fieldPendingPlace && it in controller.state.value.places) {
+                                    controller.dismissPlaces();choose(it.point, it.label)
+                                    searchingVenue = false
+                                    query = ""
+                                }
                             },
                             {
                                 pickOnMap = true
                                 },
-                            { pendingIndex = -1 },
+                            { pendingIndex = -1;fieldPendingPlace=null },
                             controller::retry,
                         )
                     }
@@ -1654,9 +1677,10 @@ internal fun RoutePlannerScreen(
             )
             if(searchOpen) {
                 val searchPlaces=PlaceSearchPresentation.results(state.places, recentPlaces, query)
-                OutdoorSearchOverlay2027(query, {query=it;pendingIndex=-1},
-                    searchPlaces.mapIndexed { i,p -> PlaceResult2027(i.toString(),PlaceSearchPresentation.name(p),PlaceSearchPresentation.detail(p,searchPlaces),null,PlaceSearchPresentation.icon(p)) },
-                    onPick={hit -> searchPlaces.getOrNull(hit.id.toIntOrNull() ?: -1)?.let {place ->
+                OutdoorSearchOverlay2027(query, {query=it;pendingIndex=-1;fieldPendingPlace=null;controller.dismissPlaces()},
+                    searchPlaces.map { p -> PlaceResult2027(PlaceSearchSelection.key(p),PlaceSearchPresentation.name(p),PlaceSearchPresentation.detail(p,searchPlaces),null,PlaceSearchPresentation.icon(p)) },
+                    onPick={hit -> PlaceSearchSelection.resolve(hit.id, searchPlaces)?.let {place ->
+                        controller.dismissPlaces()
                         rememberPlace(place)
                         focusManager.clearFocus(); keyboard?.hide()
                         // V1.1 lot 6 : le zoom suit le type de lieu.
@@ -1821,7 +1845,7 @@ private fun PlannerPlaceResults(
     query: String,
     phase: com.programmesport.experience.outdoor.PlanningPhase,
     places: List<PlaceResult>,
-    pendingIndex: Int,
+    pendingPlace: PlaceResult?,
     onSelect: (PlaceResult) -> Unit,
     onConfirm: (PlaceResult) -> Unit,
     onPlaceOnMap: () -> Unit,
@@ -1829,20 +1853,19 @@ private fun PlannerPlaceResults(
     onRetry: () -> Unit,
 ) {
     val displayed = PlaceSearchPresentation.results(places, query = query)
-    val hits = displayed.mapIndexed { index, place ->
-        com.programmesport.experience.outdoor.PlaceHit("place-$index", PlaceSearchPresentation.name(place), PlaceSearchPresentation.detail(place), place.kind)
+    val hits = displayed.map { place ->
+        com.programmesport.experience.outdoor.PlaceHit(PlaceSearchSelection.key(place), PlaceSearchPresentation.name(place), PlaceSearchPresentation.detail(place), place.kind)
     }
-    val pending = places.getOrNull(pendingIndex)
-    val chosen = pending?.let { value -> displayed.indexOf(value).takeIf { it >= 0 }?.let { "place-$it" } }
+    val pending = pendingPlace?.takeIf {it in displayed}
+    val chosen = pending?.let(PlaceSearchSelection::key)
     val scene = com.programmesport.experience.outdoor.OutdoorPlanning.places(query, phase, hits, chosen)
     PlaceSearch2027(
         scene.copy(lines = scene.lines.mapIndexed { index, line -> line.copy(subtitleFr = PlaceSearchPresentation.detail(displayed[index], displayed)) }),
         onChoose = { id ->
-            val index = id.removePrefix("place-").toIntOrNull() ?: return@PlaceSearch2027
-            displayed.getOrNull(index)?.let(onSelect)
+            PlaceSearchSelection.resolve(id,displayed)?.let(onSelect)
         },
         onRetry = onRetry,
-        icons = displayed.mapIndexed { index, place -> "place-$index" to PlaceSearchPresentation.icon(place) }.toMap(),
+        icons = displayed.associate {place ->PlaceSearchSelection.key(place) to PlaceSearchPresentation.icon(place)},
     )
     if (com.programmesport.experience.outdoor.PlaceAdmission.sharesAName(displayed)) {
         Text(

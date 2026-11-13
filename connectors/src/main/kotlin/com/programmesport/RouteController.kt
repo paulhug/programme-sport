@@ -307,32 +307,36 @@ class RouteController(private val scope: CoroutineScope, private val service: Ro
             }
             return
         }
-        retryAction = { search(query, venue,around,autocomplete) }
-        execute { token ->
-            update(token) { it.copy(places = emptyList(), progress = "Recherche du lieu…") }
-            val decision = try {
-                val found = service.search(query, venue, around, autocomplete)
-                PlaceGate.admit(query, offlineIndexPresent = false, onlineResponseReceived = true, found) {
-                    it.label.isNotBlank() && it.point.valid()
+        synchronized(publicationBoundary) {
+            retryAction = { search(query, venue,around,autocomplete) }
+            // Retire displayed hits synchronously: scope.launch may not start until a later frame.
+            // During that interval no previous query may masquerade as the newly requested places.
+            mutate { it.copy(places = emptyList(), progress = "Recherche du lieu…") }
+            execute { token ->
+                val decision = try {
+                    val found = service.search(query, venue, around, autocomplete)
+                    PlaceGate.admit(query, offlineIndexPresent = false, onlineResponseReceived = true, found) {
+                        it.label.isNotBlank() && it.point.valid()
+                    }
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: IllegalArgumentException) {
+                    if (e.message?.startsWith("Précise") == true) throw e
+                    PlaceGate.admit(query, offlineIndexPresent = false, onlineResponseReceived = false, emptyList<PlaceResult>()) { false }
+                } catch (_: Exception) {
+                    PlaceGate.admit(query, offlineIndexPresent = false, onlineResponseReceived = false, emptyList<PlaceResult>()) { false }
                 }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: IllegalArgumentException) {
-                if (e.message?.startsWith("Précise") == true) throw e
-                PlaceGate.admit(query, offlineIndexPresent = false, onlineResponseReceived = false, emptyList<PlaceResult>()) { false }
-            } catch (_: Exception) {
-                PlaceGate.admit(query, offlineIndexPresent = false, onlineResponseReceived = false, emptyList<PlaceResult>()) { false }
-            }
-            update(token) {
-                it.copy(places = decision.places, error = decision.noticeFr, notice = null)
+                update(token) {
+                    it.copy(places = decision.places, error = decision.noticeFr, notice = null)
+                }
             }
         }
     }
 
-    fun nearbyVenues(origin: GeoPoint) {
+    fun nearbyVenues(origin: GeoPoint): Unit = synchronized(publicationBoundary) {
         retryAction = { nearbyVenues(origin) }
+        mutate { it.copy(places = emptyList(), progress = "Recherche de stades et salles dans un rayon de 5 km…") }
         execute { token ->
-            update(token) { it.copy(places = emptyList(), progress = "Recherche de stades et salles dans un rayon de 5 km…") }
             val found = service.nearbyVenues(origin) { places ->
                 update(token) { it.copy(places = places, notice = "Lieux recensés par l’IGN : accès et surface à vérifier sur place.") }
             }

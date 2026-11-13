@@ -280,6 +280,7 @@ object AthleteContext {
         val lines = active.map { goal ->
             val program = sources.programs.firstOrNull { it.id == goal.programId }?.title
             buildString {
+                if(AssistantModelPrivacy.goalContainsHealth(goal))append("${AssistantModelPrivacy.BODY_GOAL_MARKER} ")
                 append(goal.name.take(80))
                 goal.target?.let { append(" · cible ${ContextLabels.amount(it, goal.unit)}") }
                 goal.baseline?.let { append(" · repère ${ContextLabels.amount(it, goal.unit)}") }

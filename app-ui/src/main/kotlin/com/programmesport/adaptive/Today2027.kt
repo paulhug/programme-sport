@@ -88,18 +88,15 @@ import com.programmesport.experience.today.*
 import com.programmesport.experience.ambition.AmbitionPathFeedScene
 import com.programmesport.experience.training.LivePresence
 import com.programmesport.experience.training.NextAfterSessionBinding
-import com.programmesport.healtharchive.HealthDataFiles
 import java.time.Clock
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
-import java.time.ZoneOffset
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -131,6 +128,7 @@ internal fun Today2027(
     onSessionSwitchAction: (com.programmesport.experience.training.OnDemandAction2027) -> Unit = {},
     pathFeed: AmbitionPathFeedScene = AmbitionPathFeedScene(),
     onReviewPath: ((String) -> Unit)? = null,
+    proactive: (@Composable () -> Unit)? = null,
 ) {
     val batterySnapshot by vm.sportState.collectAsState()
     val batteryLine = computed(batterySnapshot?.revision, System.currentTimeMillis() / 60_000) {
@@ -147,29 +145,29 @@ internal fun Today2027(
     val motion = rememberForegroundMotion()
     val lifecycleState by androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle.currentStateFlow.collectAsState()
     val foreground = lifecycleState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)
-    val zone = ZoneId.systemDefault()
+    val civilClock = rememberCivilClock(state.settings)
+    val zone = civilClock.zone
 
     var declined by rememberSaveable {
-        mutableStateOf(DayChoice.declined(state.decisions, state.activities, System.currentTimeMillis()))
+        mutableStateOf(DayChoice.declined(state.decisions, state.activities, civilClock.now, zone))
     }
     var withoutEquipment by rememberSaveable { mutableStateOf(false) }
     var demandGear by remember { mutableStateOf(false) }
     var sessionChangeOpen by rememberSaveable { mutableStateOf(false) }
     var retryCalculation by remember { mutableIntStateOf(0) }
-    var refreshTick by remember { mutableLongStateOf(System.currentTimeMillis()) }
-    LaunchedEffect(Unit) { while (true) { delay(60000); refreshTick = System.currentTimeMillis() } }
-    val tick = remember(state.entries, refreshTick, retryCalculation) { System.currentTimeMillis() }
-    val persistedRest = remember(state.decisions, state.activities, tick / 60_000) {
-        DayChoice.declined(state.decisions, state.activities, tick)
+    val tick = civilClock.now
+    val persistedRest = remember(state.decisions, state.activities, civilClock.day, zone, civilClock.refresh, tick / 60_000) {
+        DayChoice.declined(state.decisions, state.activities, tick, zone)
     }
     LaunchedEffect(persistedRest) { declined = persistedRest }
-    val calculation = computed(state.entries, declined, withoutEquipment, tick / 60000, retryCalculation) {
-        val input = state.input(vm.pack).copy(declined = declined)
+    val calculation = computed(state.entries, declined, withoutEquipment, tick / 60000, zone, civilClock.refresh, retryCalculation) {
+        val input = state.input(vm.pack).let { input -> input.copy(declined = declined,
+            settings = input.settings.copy(timeZoneId = zone.id)) }
         val trajectory = Coach.build(vm.pack, input, state.tests, tick, withoutEquipment)
         vm.noteProposal(trajectory, input, state.tests, tick)
-        Engine(vm.pack, Clock.fixed(Instant.ofEpochMilli(tick), ZoneOffset.UTC)).recommend(input) to trajectory
+        Engine(vm.pack, Clock.fixed(Instant.ofEpochMilli(tick), zone)).recommend(input) to trajectory
     }
-    val today = remember(tick) { Instant.ofEpochMilli(tick).atZone(zone).toLocalDate() }
+    val today = civilClock.day
 
     // Bibliothèque éditoriale et atlas : chargés une fois, hors fil principal.
     var editorial by remember(today) { mutableStateOf<TodayEditorial?>(null) }
@@ -189,17 +187,12 @@ internal fun Today2027(
     }
     var favorites by remember(editorial) { mutableStateOf(editorial?.store?.favoriteIds ?: emptySet()) }
 
-    var signals by remember { mutableStateOf<SignalsInput>(SignalsInput.Loading) }
     var retrySignals by remember { mutableIntStateOf(0) }
-    LaunchedEffect(retrySignals) {
-        signals = SignalsInput.Loading
-        signals = try {
-            val data = withContext(Dispatchers.IO) { HealthDataFiles.open(context) }
-            SignalsInput.Ready(readTodayHealthSignals(data, Instant.now(), zone).map { ObservedSignal(it.key, it.label, it.value, it.at, it.source) })
-        } catch (c: CancellationException) { throw c } catch (t: Throwable) {
-            if (ScreenFailures.fatal(t)) throw t
-            SignalsInput.Failed
-        }
+    val signalRead = rememberTodayHealthSignalRead(civilClock, retrySignals)
+    val signals = when {
+        signalRead.error != null -> SignalsInput.Failed
+        signalRead.value == null -> SignalsInput.Loading
+        else -> SignalsInput.Ready(signalRead.value.map { ObservedSignal(it.key, it.label, it.value, it.at, it.source) })
     }
 
     val names = remember(vm.pack) { vm.pack.exercises.associate { it.id to it.fr } }
@@ -332,6 +325,7 @@ internal fun Today2027(
             TodayHeader(scene.header) { dispatch(TodayEvent.TapWeekTitle) }
             // P2 : ce qui mérite ton attention ce matin, composé par le moteur (ou une seule ligne calme).
             MorningBrief2027(motion)
+            proactive?.invoke()
             if (onReviewPath != null && pathFeed.hasVisibleBriefContent)
                 AmbitionPathDay2027(pathFeed, onReviewPath)
             WeekReviewEntry()

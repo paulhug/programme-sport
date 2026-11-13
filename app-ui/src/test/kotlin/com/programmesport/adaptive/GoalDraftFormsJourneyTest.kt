@@ -29,8 +29,15 @@ class GoalDraftFormsJourneyTest {
         restoration.setContent {MaterialTheme {
             ExerciseGoalForm(null,pack,pack.equipment,{dismissed++}) {saves++}
         }}
+        field("Rechercher un exercice", "traction")
+        compose.onNodeWithTag("choice-Exercice").performScrollTo().performClick()
+        compose.onNodeWithText("Tractions pronation").performClick()
+        compose.onNodeWithTag("choice-Performance suivie").performScrollTo().performClick()
+        compose.onNodeWithText("Répétitions sur une série").performClick()
+        compose.onNodeWithTag("choice-Comment compter la charge").performScrollTo().performClick()
+        compose.onNodeWithText("Poids du corps").performClick()
         field("Nom de l’objectif","Tractions contrôlées")
-        field("Cible · répétitions · facultatif","10")
+        field("Cible · répétitions","10")
         field("Fenêtre chronométrée · secondes · facultatif","120")
         compose.onNodeWithText("Enregistrer l’objectif").assertIsDisplayed()
         fixed("Fermer")
@@ -39,7 +46,7 @@ class GoalDraftFormsJourneyTest {
         compose.onNodeWithText("Abandonner les saisies ?").assertExists()
         fixed("Annuler")
         compose.onNodeWithText("Nom de l’objectif").performScrollTo().assertTextContains("Tractions contrôlées")
-        compose.onNodeWithText("Cible · répétitions · facultatif").performScrollTo().assertTextContains("10")
+        compose.onNodeWithText("Cible · répétitions").performScrollTo().assertTextContains("10")
         compose.onNodeWithText("Fenêtre chronométrée · secondes · facultatif").performScrollTo().assertTextContains("120")
         compose.runOnIdle {assertEquals(0,dismissed);assertEquals(0,saves)}
         fixed("Fermer")

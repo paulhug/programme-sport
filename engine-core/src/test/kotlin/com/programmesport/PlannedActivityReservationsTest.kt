@@ -91,4 +91,37 @@ class PlannedActivityReservationsTest {
         assertTrue(result.proposals.all { Instant.ofEpochMilli(it.slot.startAt).atZone(zone).toLocalDate()==LocalDate.of(2026,10,26) })
         assertEquals(180,result.proposals.first().declaredDayBudgetMinutes)
     }
+    @Test fun assistantWeekReadingAndSimulationUseTheSameCanonicalReservationsAsTheCalendar() {
+        val full=planned(duration=3600)
+        val i=input(settings.copy(weeklyMinutes=(1..7).associateWith { 60 }))
+        val club=SportEngagement("club","Club", "swim",SportEngagement.Recurrence.ONE_OFF,
+            dayAt=now,startMinute=21*60,minutes=30,zoneId="UTC")
+        val world=AssistantWorld(pack,i,listOf(goal),activities=listOf(full),settings=i.settings,now=now,
+            zone=ZoneOffset.UTC,engagements=listOf(club),journalRevisions=listOf("current-journal"))
+        val text="Mon planning ?"
+        val reading=requireNotNull(AssistantJournalReads.read(text,world,AssistantIntake.parse(text,now,ZoneOffset.UTC)))
+        val week=reading.facts.single { it.startsWith("Planning des 7 prochains jours") }
+        assertTrue(week,week.contains("samedi 14/11 10:00"))
+        assertFalse(week,Regex("vendredi 13/11[^;]*\\(proposée\\)").containsMatchIn(week))
+        assertTrue(reading.facts.any { it.contains("0 séance") })
+        val facts=UserTrajectoryFacts(i,engagements=listOf(club),plannedActivities=listOf(full))
+        val request=SimulationRequest(facts,listOf(UnchangedHypothesis()),now,2)
+        val report=TrajectorySimulator.simulate(pack,request)
+        val card=TrajectoryAdoption.card(request,report,"inchangee")
+        assertTrue(TrajectoryAdoption.verify(card,facts,now,2).matches)
+        for(changed in listOf(full.copy(at=full.at+86_400_000L),full.copy(duration=7200),
+                full.copy(targets=pack.templates.first { it.id=="foundation" }.steps))) {
+            val fresh=facts.copy(plannedActivities=listOf(changed))
+            val verification=TrajectoryAdoption.verify(card,fresh,now,2)
+            assertFalse(verification.matches)
+            assertTrue(FactSource.ACTIVITIES in verification.relevantChanges)
+        }
+        val proposals=requireNotNull(report.baseline.planning).proposals
+        assertTrue(proposals.isNotEmpty())
+        assertTrue(proposals.all { noOverlap(it,full) })
+        assertTrue(proposals.all { Instant.ofEpochMilli(it.slot.startAt).atZone(ZoneOffset.UTC).toLocalDate()==LocalDate.of(2026,11,14) })
+        assertEquals(facts.plannedActivities,listOf(full))
+        assertTrue(facts.input.activities.isEmpty())
+    }
+
 }

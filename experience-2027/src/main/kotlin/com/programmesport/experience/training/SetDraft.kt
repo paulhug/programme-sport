@@ -96,6 +96,7 @@ data class SetDraft(
     /** Ce qui manque pour pouvoir valider, dit simplement ; `null` si tout est prêt. */
     val blockerFr: String? get() = when {
         targetReps != null && (reps == null || reps <= 0) -> "Indique les répétitions faites."
+        reps != null && reps <= 0 -> "Indique un nombre de répétitions positif, ou laisse vide si tu ne les as pas comptées."
         targetSeconds != null && (seconds == null || seconds <= 0) -> "Indique la durée faite."
         targetDistanceM != null && distanceM == null -> "Indique la distance faite."
         distanceM != null && (!distanceM.isFinite() || distanceM <= 0) -> "Indique une distance réellement mesurée positive, ou retire cette mesure facultative."

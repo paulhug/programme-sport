@@ -293,18 +293,18 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         cloudPreferences.forced = choice; assistantForced.value = choice
         assistantRoutingNote.value = null
     }
-    internal val cloudAssistant = MistralChatBackend({ if (mistralOn()) cloudKeys.read() else null }, cloudBudget, accessRevision = cloudKeys::accessRevision)
+    internal val cloudAssistant = MistralChatBackend({ if (cloudPreferences.enabled && mistralOn()) cloudKeys.read() else null }, cloudBudget, accessRevision = cloudKeys::accessRevision, policyRevision = cloudPreferences::accessRevision)
     /** D-27 : Claude (Sonnet pour les tours exigeants, Haiku au-delà de 80 % du plafond), avec son propre registre. */
     internal val claudeKeys = EncryptedCloudKeyStore(app, "anthropic")
     internal val claudeBudget = CloudBudgetLedger(EncryptedCloudBudgetStore(app, name = "assistant-cloud-budget-anthropic-v1"))
     private val claudeBackends = mutableMapOf<String, AnthropicChatBackend>()
-    private fun claudeBackend(model: String) = synchronized(claudeBackends) { claudeBackends.getOrPut(model) { AnthropicChatBackend({ if (claudeOn()) claudeKeys.read() else null }, claudeBudget, model, accessRevision = claudeKeys::accessRevision,
+    private fun claudeBackend(model: String) = synchronized(claudeBackends) { claudeBackends.getOrPut(model) { AnthropicChatBackend({ if (cloudPreferences.enabled && claudeOn()) claudeKeys.read() else null }, claudeBudget, model, accessRevision = claudeKeys::accessRevision, policyRevision = cloudPreferences::accessRevision,
         webSearchAllowed = { cloudPreferences.webSearchAllowed(claudeBudget.snapshot().period, claudeBudget.remainingMicros()) },
         beginWebSearch = { reserve -> cloudPreferences.beginWebAttempt(claudeBudget.snapshot().period, reserve) {
             Math.addExact(claudeBudget.remainingMicros(), reserve)
         } },
         finishWebSearch = { token, exceeded -> cloudPreferences.finishWebAttempt(token, claudeBudget.snapshot().period, exceeded) }) } }
-    internal val cloudArbiter = CloudArbiter({ if (mistralOn()) cloudKeys.read() else null }, cloudBudget, { if (claudeOn()) claudeKeys.read() else null }, claudeBudget)
+    internal val cloudArbiter = CloudArbiter({ if (cloudPreferences.enabled && mistralOn()) cloudKeys.read() else null }, cloudBudget, { if (cloudPreferences.enabled && claudeOn()) claudeKeys.read() else null }, claudeBudget)
     /** Une clé présente ET le fournisseur non mis en pause par la personne (Paramètres → Assistant). */
     internal fun mistralOn(): Boolean = cloudKeys.present() && !cloudPreferences.paused("mistral")
     internal fun claudeOn(): Boolean = claudeKeys.present() && !cloudPreferences.paused("anthropic")
@@ -395,7 +395,6 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     private val narrationPrefs = app.getSharedPreferences("assistant-narration", 0).also { NarrationLegacy.purge(it) }
     private val narrationLock = kotlinx.coroutines.sync.Mutex()
     internal companion object { const val ONLINE_NARRATION_KEY = "online-enabled" }
-    @Volatile private var idleRelease: Job? = null
     /** Les récits : en mémoire vive seulement, jamais écrits sur le disque. */
     private val narrationMemory = NarrationMemory()
     /** La politique de narration du moment, lue directement (les accords comme ils sont, pas comme ils étaient). */
@@ -437,34 +436,10 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                 FactNarrator.accept(reply.text, facts, lead, scene)?.also { narrationMemory.put(key, scene, it) }
             }
         }
-        // Sans modèle du téléphone : l'IA en ligne seulement si la personne l'a activée pour ces textes (coût).
-        if (!narrationPrefs.getBoolean(ONLINE_NARRATION_KEY, false)) return null
-        if (scene.health && !(cloudPreferences.healthConsent && cloudPreferences.enabled)) return null
-        if (!cloudUsable()) return null
-        return narrationLock.withLock {
-            narrationMemory.get(key, currentNarrationPolicy())?.let { return@withLock it }
-            if (!currentNarrationPolicy().allows(scene)) return@withLock null
-            val today = java.time.LocalDate.now().toString()
-            val sameDay = narrationPrefs.getString("day", null) == today
-            val count = if (sameDay) narrationPrefs.getInt("count", 0) else 0
-            val sceneCount = if (sameDay) narrationPrefs.getInt("count-${scene.name}", 0) else 0
-            if (count >= FactNarrator.DAILY_CALLS || sceneCount >= scene.dailyCalls) return@withLock null
-            val counter = narrationPrefs.edit()
-            if (!sameDay) FactNarrator.Scene.entries.forEach { counter.remove("count-${it.name}") }
-            counter.putString("day", today).putInt("count", count + 1).putInt("count-${scene.name}", sceneCount + 1).apply()
-            val conversation = ChatConversation("narration-$key", FactNarrator.system(scene), emptyList(), 0, outputTokens = FactNarrator.OUTPUT_TOKENS, demanding = scene.demanding)
-            val reply = try {
-                kotlinx.coroutines.withTimeout(20_000) { onlineBackend(null).chat(conversation, FactNarrator.message(facts, lead)) {} }
-            } catch (e: kotlinx.coroutines.TimeoutCancellationException) { null }
-              catch (e: CancellationException) { throw e }
-              catch (e: Exception) { null } ?: return@withLock null
-            // Révoqué pendant l'appel : la réponse n'est ni gardée ni rendue.
-            if (!currentNarrationPolicy().allows(scene)) return@withLock null
-            val text = FactNarrator.accept(reply.text, facts, lead, scene) ?: return@withLock null
-            narrationMemory.put(key, scene, text)
-            text
-        }
+        // Screen narration is automatic. A legacy preference cannot authorize a paid background call.
+        return null
     }
+
     internal fun onlineBackend(local: LocalChatBackend?): LocalChatBackend = DualCloudBackend(
         mistral = if (mistralOn()) cloudAssistant else null, mistralBudget = { budgetOf(cloudBudget, mistralOn()) },
         claude = { model -> if (claudeOn()) claudeBackend(model) else null }, claudeBudget = { budgetOf(claudeBudget, claudeOn()) },
@@ -551,7 +526,6 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                 val cloud = routing.responder == AssistantRouting.Responder.ONLINE
                 // Gemma reste chargé quand c'est lui qui répond ; il est libéré pour l'IA en ligne, Nano ou l'application seule.
                 if (!(routing.responder == AssistantRouting.Responder.PHONE && gemma != null)) localAssistant.releaseEngine()
-                idleRelease?.cancel()
                 val before = repo.conversation(conversation, 2)
                 if (generation != assistantGeneration) return@launch
                 val backend = when {
@@ -569,11 +543,23 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                 val cheminHealthAllowed = { !forbidHealth && state.settings.assistantHealthAccess &&
                     this@AppModel.state.value.settings.assistantHealthAccess &&
                     (!cloud || cloudPreferences.enabled && cloudPreferences.healthConsent) }
+                val healthPolicyRevision = cloudPreferences.accessRevision()
+                val healthReadToken = Any()
+                val healthReadRevision: () -> Any = {
+                    if (generation == assistantGeneration && (!cloud || cloudPreferences.accessRevision() === healthPolicyRevision)) healthReadToken else Any()
+                }
+                val healthReadZone = { java.time.ZoneId.systemDefault() }
+                val healthSettingsRevision = state.entries.firstOrNull { it.kind == "settings" && it.entity == "preferences" }?.id
+                val healthReadAllowed: suspend () -> Boolean = {
+                    !forbidHealth && this@AppModel.state.value.settings.assistantHealthAccess &&
+                        (!cloud || cloudPreferences.enabled && cloudPreferences.healthConsent) &&
+                        healthAssistantReadAllowed(healthSettingsRevision, repo.currentKinds(setOf("settings")))
+                }
                 val cheminTools = listOf(
-                    CheminTool(repo, pack, com.programmesport.experience.ambition.AmbitionScenes::capacityName, cheminHealthAllowed),
-                    PourquoiCheminTool(repo, pack, com.programmesport.experience.ambition.AmbitionScenes::capacityName, cheminHealthAllowed))
+                    CheminTool(repo, pack, com.programmesport.experience.ambition.AmbitionScenes::capacityName, cheminHealthAllowed, publicationAllowed = healthReadAllowed),
+                    PourquoiCheminTool(repo, pack, com.programmesport.experience.ambition.AmbitionScenes::capacityName, cheminHealthAllowed, publicationAllowed = healthReadAllowed))
                 val result = interpretAssistant(repo, state, pack, backend, prompt, conversation, cloudEnabled = cloud, forbidHealth = forbidHealth,
-                    arbiter = if (cloud && forced == "AUTO") { t, p -> cloudArbiter.verdict(t, p) } else null,
+                    arbiter = null, // Intent routing is local; no invisible paid preflight request.
                     externalTools = cheminTools + if (!cloud) emptyList() else listOfNotNull(WeatherTool(), RouteTool(routeController, locate = { currentPosition(getApplication()) },
                         searchNear = { query, around -> placeSearch.search(query, placesOnly = true, around = around) },
                         osmNear = { category, box -> osmSearch.lookup(box, category, java.time.LocalDate.now(java.time.ZoneOffset.UTC).toString()) }),
@@ -585,12 +571,13 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                                     connectTimeout = 5_000; readTimeout = 8_000; try { boundedText(inputStream) } finally { disconnect() } }
                             }.getOrNull() } }),
                         // Santé : seulement avec l'accès Santé de l'Assistant ET le consentement Santé en ligne.
-                        if (!forbidHealth && state.settings.assistantHealthAccess) HealthTool(AssistantHealthArchive.forApplication(getApplication()) { this@AppModel.state.value.settings.assistantHealthAccess && cloudPreferences.healthConsent && cloudPreferences.enabled }) else null,
+                        if (!forbidHealth && state.settings.assistantHealthAccess) HealthTool(AssistantHealthArchive.forApplication(getApplication(), accessRevision = healthReadRevision, currentZone = healthReadZone, permitted = healthReadAllowed), currentZone = healthReadZone) else null,
                         // Sommeil, poids, pas (HealthFacts, GLM) : mêmes deux accords, réévalués à chaque lecture.
                         if (!forbidHealth && state.settings.assistantHealthAccess) HealthFactsTool(
                             open = { kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { com.programmesport.healtharchive.HealthDataFiles.open(getApplication()) } },
-                            permitted = { this@AppModel.state.value.settings.assistantHealthAccess && cloudPreferences.healthConsent && cloudPreferences.enabled }) else null),
-                    health=AssistantHealthArchive.forApplication(getApplication()) { this@AppModel.state.value.settings.assistantHealthAccess && !forbidHealth },selectedContext=selectedContext, lease=lease,
+                            permitted = healthReadAllowed,
+                            currentZone = healthReadZone, accessRevision = healthReadRevision) else null),
+                    health=AssistantHealthArchive.forApplication(getApplication(), accessRevision = healthReadRevision, currentZone = healthReadZone, permitted = healthReadAllowed),selectedContext=selectedContext, lease=lease,
                     resumeNote = resumeNote ?: assistantViewports.load(conversation)?.let { viewport ->
                         com.programmesport.experience.assistant.AssistantResume.plan(java.time.Instant.ofEpochMilli(viewport.lastSeen),
                             java.time.ZonedDateTime.now(), viewport.atBottom, viewport.anchor != null).contextNoteFr
@@ -622,8 +609,6 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                 }
             } finally {
                 // V1.1 lot 9 : Gemma reste chargé pour enchaîner les messages, puis libère la mémoire après 5 min sans tour.
-                idleRelease?.cancel()
-                idleRelease = viewModelScope.launch { delay(5 * 60_000L); localAssistant.releaseEngine() }
                 repo.closeAssistantCommit(lease)
                 if (assistantLease === lease) assistantLease = null
                 if (generation == assistantGeneration) {
@@ -717,6 +702,10 @@ class AppModel(app: Application) : AndroidViewModel(app) {
             readWithModel = { text -> readAmbitionWithPhoneModel(text) })
     }
     internal val ambitionAtelier by ambitionAtelierOwner
+    /** Do not instantiate or read a private draft merely because the locked shell is composed. */
+    internal fun setAmbitionPresentationActive(active: Boolean) {
+        if (ambitionAtelierOwner.isInitialized()) ambitionAtelierOwner.value.setInteractive(active)
+    }
 
     /** Gemma s'il est installé, sinon Gemini Nano ; jamais l'IA en ligne pour cette lecture d'arrière-plan. */
     private suspend fun readAmbitionWithPhoneModel(text: String): String? {
@@ -861,6 +850,37 @@ class AppModel(app: Application) : AndroidViewModel(app) {
             }
         }
     }
+    private fun prepareAssistantReviewedAction(prepare: suspend () -> ActionDraft) {
+        if(actionView.value?.phase in setOf(ActionPhase.WRITING, ActionPhase.UNDOING)) return
+        dismissActionDraft()
+        actionReceipt.value = null
+        actionPreparation = viewModelScope.launch {
+            try {
+                val (prepared, heads) = withContext(Dispatchers.IO) {
+                    val current = repo.current()
+                    prepare() to actionVisibleHeads(current)
+                }
+                actionReviewHeads.value = heads
+                actionDraft.value = prepared
+                actionReceipt.value = null
+                val zone = AmbitionPathFeedClock.presentationZone(state.value.settings)
+                actionView.value = ActionPresentation.prepared(ActionFacts(prepared.capability, prepared.objectFr,
+                    prepared.changes(zone).map { ActionChange(it.labelFr, it.beforeFr, it.afterFr) }, prepared.keptFr))
+            } catch(error: Exception) {
+                if(error is CancellationException) throw error
+                message.value = if(error is IllegalArgumentException) error.message?.take(300)
+                    ?: "La proposition doit être relue avant de confirmer."
+                    else "Cet aperçu n’est pas disponible. Relis la proposition avant de réessayer."
+            }
+        }
+    }
+    fun prepareAssistantGoalTarget(expected: Goal, target: Double, turnId: String? = null) =
+        prepareAssistantReviewedAction { repo.prepareAssistantGoalTarget(expected, target, turnId, pack) }
+    fun prepareAssistantActivityMove(expected: Activity, at: Long, zone: String, turnId: String? = null) =
+        prepareAssistantReviewedAction { repo.prepareAssistantActivityMove(expected, at, zone, turnId, pack) }
+    fun prepareAssistantRestToday(turnId: String? = null) =
+        prepareAssistantReviewedAction { repo.prepareAssistantRestToday(turnId) }
+
     fun prepareCapabilityAction(request:CapabilityRequest,turnId:String?=null) {
         if(actionView.value?.phase in setOf(ActionPhase.WRITING,ActionPhase.UNDOING))return
         dismissActionDraft()
@@ -951,6 +971,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     private var pendingRouteExport: RunningRoute? = null
     private var longExport: LongGpx.Session? = null
     internal val routeUiIdentity = java.util.UUID.randomUUID().toString() // Volatile controller owner, never a route identity.
+    internal val routePlannerPrivateDraft = RoutePlannerPrivateDraft()
     private var searchContext by androidx.compose.runtime.mutableStateOf(GlobalSearchContext())
     internal var globalSearchContext: GlobalSearchContext
         get() = searchContext
@@ -1637,7 +1658,8 @@ class AppModel(app: Application) : AndroidViewModel(app) {
             val nextSportApproved = nextSportRequest?.let { request ->
                 val at = requireNotNull(nextSportClock).wall
                 com.programmesport.experience.training.NextSportSessionStart.approve(pack,
-                    input.copy(declined = DayChoice.declined(snapshot.decisions, snapshot.activities, at)), snapshot.tests,
+                    input.copy(declined = DayChoice.declined(snapshot.decisions, snapshot.activities, at,
+                        AmbitionPathFeedClock.presentationZone(snapshot.settings))), snapshot.tests,
                     snapshot.sessions.singleOrNull { it.id == request.source.id }, actionVisibleHeads(snapshot.entries).toSet(), plan, request, at)
                     ?: throw PublicOperationRefusal(
                         "La prescription a changé depuis l’aperçu. Reviens au bilan pour vérifier la nouvelle séance avant de commencer.",
@@ -2376,7 +2398,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     internal suspend fun noteUnifiedJournalCommitted() {
         journalRecoveryGeneration++;journalRecoveryPoints.value=null;journalRecoveryError.value=null
         invalidateAssistantPresentation();discardBackupPreview();health.discardPreview()
-        routeController.invalidate();closeShuttleAudio();globalSearchContext=GlobalSearchContext()
+        routeController.invalidate();routePlannerPrivateDraft.clear();closeShuttleAudio();globalSearchContext=GlobalSearchContext()
         try {healthAuto.disable();unifiedRestoreAutoStopFailed=false}catch(t:Exception) {
             unifiedRestoreAutoStopFailed=true
             message.value="Le journal est restauré. Vérifie les réglages de synchronisation automatique."
@@ -2424,6 +2446,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         val previewCleanupIncomplete = !releaseBackupPreview()
         health.discardPreview()
         routeController.invalidate()
+        routePlannerPrivateDraft.clear()
         closeShuttleAudio()
         globalSearchContext = GlobalSearchContext()
         dataEpoch.value++
@@ -2464,6 +2487,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         longExport = null
         healthAuto.disable()
         routeController.invalidate()
+        routePlannerPrivateDraft.clear()
         val atelier = if (ambitionAtelierOwner.isInitialized()) ambitionAtelierOwner.value else null
         atelier?.pauseForReset()
         try {

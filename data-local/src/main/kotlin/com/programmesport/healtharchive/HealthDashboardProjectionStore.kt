@@ -257,10 +257,11 @@ internal class HealthDashboardProjectionStore(private val db:SupportSQLiteDataba
             }
         }
         val observations=days.flatMap {it.values}.distinctBy {it.id}
-        val complete=days.all {it.complete}
+        val eventViews=HealthEpisodeViews.singleViews(days.flatMap {it.events},{it.id},{it.identity},{it.observations})
+        val complete=days.all {it.complete} && !eventViews.ambiguous
         return HealthDashboardProjection(from,through,zone,generation,RULE,complete,
             observations.filter {it.personalDecision!=HealthPointDecision.EXCLUDED},days.flatMap {it.descriptors}.groupBy {it.key}.map {(_,v)->v.maxBy {it.at}},
-            days.flatMap {it.days}.sortedBy {it.day},days.flatMap {it.events}.distinctBy {it.id}.sortedByDescending {it.start},
+            days.flatMap {it.days}.sortedBy {it.day},eventViews.values.sortedByDescending {it.start},
             days.flatMap {it.intervalObservations}.distinctBy {it.id},HealthExclusionCounts.from(observations,complete,HealthObservationScope.SCALAR_HEADERS),
             observations.groupBy {it.at.atZone(zone).toLocalDate()}.mapValues {(_,v)->HealthExclusionCounts.from(v,complete,HealthObservationScope.SCALAR_HEADERS)},
             days.flatMap {it.timeIssues}.distinctBy {it.revision})

@@ -5,6 +5,7 @@ package com.programmesport.adaptive
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -19,6 +20,12 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
@@ -88,7 +95,13 @@ internal fun Planning2027(
     onEditBudget: () -> Unit = {},
     prototypeFr: String? = null,
     openUnplacedRequest: Long = 0L,
+    workouts: List<PlanningWorkoutRow> = emptyList(),
+    onWorkout: (PlanningWorkoutRow) -> Unit = {},
+    onMoveWorkout: ((PlanningWorkoutRow) -> Unit)? = null,
+    onDropWorkout: ((PlanningWorkoutRow, LocalDate) -> Unit)? = null,
 ) {
+    val dayBounds = remember(scene.days.map { it.date }) { mutableMapOf<LocalDate, Rect>() }
+    var dropDay by remember { mutableStateOf<LocalDate?>(null) }
     var open by rememberSaveable { mutableStateOf(listOf<String>()) }
     var unplacedOpen by rememberSaveable { mutableStateOf(false) }
     val unplacedTarget = remember { androidx.compose.foundation.relocation.BringIntoViewRequester() }
@@ -105,20 +118,35 @@ internal fun Planning2027(
             Spacer(Modifier.width(8.dp))
             Text(scene.addFr, style = MaterialTheme.typography.labelLarge)
         }
-        scene.emptyFr?.let {
+        scene.emptyFr?.takeIf { workouts.none { row -> scene.days.any { it.date == row.date } } }?.let {
             Text(it, Modifier.testTag("planning-empty"), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         if (scene.days.isNotEmpty()) Column(verticalArrangement = Arrangement.spacedBy(22.dp)) {
             scene.days.forEach { day ->
-                Column(Modifier.fillMaxWidth().testTag("planning-day-${day.date}"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(Modifier.fillMaxWidth().onGloballyPositioned { dayBounds[day.date] = it.boundsInRoot() }
+                    .then(if (dropDay == day.date) Modifier.border(2.dp, MaterialTheme.colorScheme.primary, RowShape).padding(4.dp) else Modifier)
+                    .testTag("planning-day-${day.date}"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(day.titleFr, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold,
                         color = if (day.isToday) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface)
-                    day.emptyFr?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
-                    day.rows.forEach { row ->
-                        PlanningRow2027(row, expanded = row.key in open,
-                            onClick = when (row) { is DoneRow -> openDone?.let { f -> { f(row) } }; else -> { { onRow(row) } } },
-                            onWhy = { open = if (row.key in open) open - row.key else open + row.key },
-                            onRestore = { if (row is PlannedRow) onRestore(row) })
+                    val dayWorkouts = workouts.filter { it.date == day.date }
+                    if (dayWorkouts.isEmpty()) day.emptyFr?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                    val timeline: List<Any> = day.rows + dayWorkouts
+                    timeline.sortedBy { when (it) { is PlanningRow -> it.startAt; is PlanningWorkoutRow -> it.expected.at; else -> Long.MAX_VALUE } }.forEach { item ->
+                        when (item) {
+                            is PlanningRow -> PlanningRow2027(item, expanded = item.key in open,
+                                onClick = when (item) { is DoneRow -> openDone?.let { f -> { f(item) } }; else -> { { onRow(item) } } },
+                                onWhy = { open = if (item.key in open) open - item.key else open + item.key },
+                                onRestore = { if (item is PlannedRow) onRestore(item) })
+                            is PlanningWorkoutRow -> PlanningWorkoutCard(item, { onWorkout(item) },
+                                onMove = onMoveWorkout?.takeIf { item.protectedReason == null }?.let { { it(item) } },
+                                onDrag = onDropWorkout?.takeIf { item.protectedReason == null }?.let { drop ->
+                                    { point: Offset?, finished: Boolean ->
+                                        val target = point?.let { p -> dayBounds.entries.firstOrNull { it.value.contains(p) }?.key }
+                                        dropDay = if (finished) null else target
+                                        if (finished && target != null && target != item.date) drop(item, target)
+                                    }
+                                })
+                        }
                     }
                 }
             }
@@ -138,6 +166,35 @@ internal fun Planning2027(
                 }
             }
         }
+    }
+}
+
+/** Saved prescriptions share the agenda timeline; dragging never changes their displayed position. */
+@Composable
+private fun PlanningWorkoutCard(row: PlanningWorkoutRow, onOpen: () -> Unit, onMove: (() -> Unit)?,
+    onDrag: ((Offset?, Boolean) -> Unit)?) {
+    var bounds by remember { mutableStateOf(Rect.Zero) }
+    val currentDrag by rememberUpdatedState(onDrag)
+    val gesture = if (onDrag == null) Modifier else Modifier.pointerInput(row.expected) {
+        var point = Offset.Zero
+        detectDragGesturesAfterLongPress(
+            onDragStart = { point = bounds.topLeft + it; currentDrag?.invoke(point, false) },
+            onDrag = { change, amount -> change.consume(); point += amount; currentDrag?.invoke(point, false) },
+            onDragEnd = { currentDrag?.invoke(point, true) },
+            onDragCancel = { currentDrag?.invoke(null, true) })
+    }
+    Column(Modifier.fillMaxWidth().onGloballyPositioned { bounds = it.boundsInRoot() }.then(gesture)
+        .border(1.dp, MaterialTheme.colorScheme.outline, RowShape).clip(RowShape)
+        .clickable(onClickLabel = "Ouvrir la séance prévue", onClick = onOpen)
+        .semantics { if (onMove != null) customActions = listOf(CustomAccessibilityAction("Déplacer cette séance") { onMove(); true }) }
+        .padding(16.dp).testTag("planning-workout-${row.expected.id}"), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(row.timeFr, style = MaterialTheme.typography.titleSmall)
+        Text(row.titleFr, style = MaterialTheme.typography.titleMedium)
+        Text("Séance prévue · prescription enregistrée", style = MaterialTheme.typography.bodySmall)
+        row.expected.duration?.let { Text("Durée déclarée : $it s", style = MaterialTheme.typography.bodySmall) }
+        row.sourceZoneFr?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+        row.protectedReason?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+        if (onMove != null) TextButton(onMove, Modifier.heightIn(min = 48.dp).testTag("planning-workout-move-${row.expected.id}")) { Text("Déplacer") }
     }
 }
 

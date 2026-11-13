@@ -54,7 +54,7 @@ class RoutePlaceChainJourneyTest {
         }
         search("Annecy")
         compose.onNodeWithTag("place-homonyms").assertExists()
-        compose.onNodeWithTag("outdoor-place-place-0").assertTextContains("Annecy").performScrollTo().performClick()
+        compose.onNodeWithTag(exactPlaceFixtureTag("""{"features":[${feature("Annecy", "Annecy", 6.13, 45.9, "municipality", "poi", "commune")}]}""")).assertTextContains("Annecy").performScrollTo().performClick()
         compose.onNodeWithTag("place-confirm").assertDoesNotExist()
         compose.onNodeWithText("Ce résultat est imprécis.", substring = true).assertExists()
         compose.onNodeWithText("1. Annecy", substring = true).assertDoesNotExist()
@@ -68,7 +68,7 @@ class RoutePlaceChainJourneyTest {
         compose.onNodeWithTag("route-shape-POINT_TO_POINT").performScrollTo().performClick()
         compose.onNodeWithText("Ajouter l’arrivée").performScrollTo().performClick()
         searchStep("12 rue de la Gare")
-        compose.onNodeWithTag("outdoor-place-place-0").performScrollTo().performClick()
+        compose.onNodeWithTag(exactPlaceFixtureTag("""{"features":[${feature("12 rue de la Gare", "Ceillac", 6.78, 44.66, "housenumber", "address", null)}]}""")).performScrollTo().performClick()
         compose.onNodeWithText("1. 12 rue de la Gare", substring = true).assertDoesNotExist()
         compose.onNodeWithTag("place-confirm").performScrollTo().performClick()
         compose.onNodeWithText("1. 12 rue de la Gare — Ceillac, France").performScrollTo().assertExists()
@@ -83,12 +83,12 @@ class RoutePlaceChainJourneyTest {
         compose.onNodeWithTag("route-shape-POINT_TO_POINT").performScrollTo().performClick()
         compose.onNodeWithText("Ajouter l’arrivée").performScrollTo().performClick()
         searchStep("12 rue de la Gare")
-        compose.onNodeWithTag("outdoor-place-place-0").performScrollTo().performClick()
+        compose.onNodeWithTag(exactPlaceFixtureTag("""{"features":[${feature("12 rue de la Gare", "Ceillac", 6.78, 44.66, "housenumber", "address", null)}]}""")).performScrollTo().performClick()
         compose.onNodeWithTag("place-confirm").assertExists()
         compose.onNodeWithText("Revenir au point de départ").performScrollTo().performClick()
         // The old arrival must not become a confirmable departure or a retryable search.
         compose.onNodeWithTag("place-confirm").assertDoesNotExist()
-        compose.onNodeWithTag("outdoor-place-place-0").assertDoesNotExist()
+        compose.onNodeWithTag(exactPlaceFixtureTag("""{"features":[${feature("12 rue de la Gare", "Ceillac", 6.78, 44.66, "housenumber", "address", null)}]}""")).assertDoesNotExist()
         compose.onNodeWithTag("route-departure-line").assertTextEquals("Départ · Ceillac")
         compose.runOnIdle { controller!!.retry() }
         compose.runOnIdle { assertEquals(1, calls) }
@@ -115,7 +115,7 @@ class RoutePlaceChainJourneyTest {
             release.complete(Unit)
         }
         compose.waitForIdle()
-        compose.onNodeWithTag("outdoor-place-place-0").assertDoesNotExist()
+        compose.onNodeWithTag(exactPlaceFixtureTag("""{"features":[${feature("12 rue de la Gare", "Ceillac", 6.78, 44.66, "housenumber", "address", null)}]}""")).assertDoesNotExist()
         compose.onNodeWithTag("route-departure-line").assertTextEquals("Départ · Ceillac")
         compose.runOnIdle {
             assertTrue(controller!!.state.value.places.isEmpty())
@@ -158,7 +158,7 @@ class RoutePlaceChainJourneyTest {
         compose.onNodeWithTag("route-shape-POINT_TO_POINT").performScrollTo().performClick()
         compose.onNodeWithText("Ajouter l’arrivée").performScrollTo().performClick()
         searchStep("Lac Sainte-Anne")
-        compose.onNodeWithTag("outdoor-place-place-0").performScrollTo().performClick()
+        compose.onNodeWithTag(exactPlaceFixtureTag("""{"features":[${feature("Lac Sainte-Anne", "Ceillac", 6.8117, 44.6168, "poi", "poi", "lac")}]}""")).performScrollTo().performClick()
         compose.onNodeWithText("Ce lieu est une étendue d’eau. Choisis un point de départ sur la rive.").assertExists()
         compose.onNodeWithTag("place-confirm").assertDoesNotExist()
         compose.onNodeWithText("1. Lac Sainte-Anne", substring = true).assertDoesNotExist()

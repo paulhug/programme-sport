@@ -8,6 +8,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -27,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.graphics.Color
 import com.programmesport.Plan
+import kotlinx.coroutines.launch
 import com.programmesport.Equipment
 import com.programmesport.experience.training.*
 
@@ -222,20 +225,37 @@ internal fun TrainingRecap2027(
     openNext: ((String) -> Unit)? = null,
     /** Exact selected post-session proposal; opening a preview never starts or places it. */
     openSportProposal: ((Plan, Int) -> Unit)? = null,
+    ask: (() -> Unit)? = null,
+    nextUnavailableFr: String? = null,
+    saveCorrection: ((com.programmesport.SetResult, () -> Unit) -> Unit)? = null,
+    comparison: List<SessionComparisonBlock> = emptyList(),
+    askComparison: ((SessionComparisonRow) -> Unit)? = null,
+    proactive: (@Composable () -> Unit)? = null,
 ) {
     var timeline by rememberSaveable(report.sessionId) { mutableStateOf(false) }
+    val sourceRequests = remember(report.sessionId, report.lines.map { it.stepId }) {
+        report.lines.associate { it.stepId to BringIntoViewRequester() }
+    }
+    val scope = rememberCoroutineScope()
     var editing by rememberSaveable(report.sessionId) { mutableStateOf<String?>(null) }
     var confirmingDelete by rememberSaveable(report.sessionId) { mutableStateOf(false) }
     Page("") {
         RecapHero(report, Modifier.askable(com.programmesport.experience.copilot.SelfNode.Session(report.sessionId), "cette séance").testTag("training-recap"))
+        SessionReview2027(report)
+        ask?.let { action -> TextButton(action, modifier = Modifier.testTag("training-recap-ask")) { Text("Demander à l’IA") } }
         // Une séance terminée ou arrêtée laisse sa signature ; une séance encore ouverte n'en a pas encore.
-        RecapNext(next, openNext)
+        proactive?.invoke()
+        RecapNext(next, openNext, nextUnavailableFr)
         // #300 — « Ma prochaine séance » : la suite sportive est un bloc À PART, après « Et maintenant ».
         // D-14 garde sa phrase mot pour mot ; ce bloc, lui, porte la proposition (durée réelle,
         // écart expliqué, contenu). Rien n'est inscrit : c'est une proposition, pas un planning.
         next?.sport?.let { sport ->
             Box(Modifier.padding(top = 12.dp)) { NextSportSession2027(sport, onPreview = openSportProposal, busy = busy) }
         }
+        SessionComparison2027(report.sessionId, comparison, busy,
+            openSource = { id -> sourceRequests[id]?.let { source -> scope.launch {
+                source.bringIntoView(androidx.compose.ui.geometry.Rect(0f, 0f, 1f, 1f))
+            } } }, ask = askComparison)
         if (report.closed) SessionSignature2027(report)
         assessment?.invoke()
         if (report.lines.isNotEmpty()) SectionHeader("Le détail")
@@ -244,7 +264,7 @@ internal fun TrainingRecap2027(
             Text(blockFr, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.semantics { heading() })
             lines.forEach { line ->
                 Surface(shape = RoundedCornerShape(Spacing.panelCorner), color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = .45f),
-                    modifier = Modifier.fillMaxWidth().testTag("training-recap-line-${line.stepId}")) {
+                    modifier = Modifier.fillMaxWidth().bringIntoViewRequester(sourceRequests.getValue(line.stepId)).testTag("training-recap-line-${line.stepId}")) {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         LabelAndTrailing(Modifier.fillMaxWidth(), label = {
                             Text(line.nameFr, style = MaterialTheme.typography.titleMedium, modifier = Modifier
@@ -272,8 +292,10 @@ internal fun TrainingRecap2027(
                                     if (correction != null && editing != resultId && correction(resultId) != null)
                                         TextButton({ editing = resultId }, Modifier.testTag("training-correct-$resultId")) { Text("Corriger") }
                                 }
-                                if (editing == set.resultId) CorrectionEditor(correction?.invoke(set.resultId), busy, inventory, { editing = null }) {
-                                    send(TrainingCommand.Correct(it)); editing = null
+                                if (editing == set.resultId) CorrectionEditor(correction?.invoke(set.resultId), busy, inventory,
+                                    { editing = null }, committed = { editing = null }) {
+                                    if (saveCorrection != null) saveCorrection(it) { /* Le journal rendu constate l'effet exact. */ }
+                                    else send(TrainingCommand.Correct(it))
                                 }
                             }
                         }
@@ -309,6 +331,27 @@ internal fun TrainingRecap2027(
     ) { confirmingDelete = false; onDelete() }
 }
 
+/** Le bilan parle immédiatement du réalisé ; le calcul de la prochaine séance reste indépendant. */
+@Composable
+private fun SessionReview2027(report: SessionReport) {
+    val reading = remember(report) { sessionReviewFacts(report) }
+    val summary = rememberNarration(com.programmesport.FactNarrator.Scene.SESSION_REVIEW, reading.factsFr, reading.leadFr)
+    Surface(shape = RoundedCornerShape(Spacing.panelCorner), color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = .45f),
+        modifier = Modifier.fillMaxWidth().testTag("training-recap-reading")) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Overline("TON BILAN")
+            Text(reading.leadFr, style = MaterialTheme.typography.titleMedium)
+            summary?.let {
+                Text(it, modifier = Modifier.testTag("training-recap-immediate-narration"))
+                Text("Lecture de l’IA à partir des séries validées et du programme.", style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            reading.highlightsFr.forEach { Text(it, style = MaterialTheme.typography.bodyMedium) }
+            if (report.totals.setsDone == 0) Text("Aucune performance n’est déduite des efforts non validés.")
+        }
+    }
+}
+
 /**
  * D-14 — « Et maintenant » : la prochaine séance, ce qui découle de celle-ci, ce que la séance apprend
  * (docs/BOUCLE-BILAN-ET-SUITE.md). Trois lignes au plus ; tous les mots viennent de la scène.
@@ -316,13 +359,13 @@ internal fun TrainingRecap2027(
  * la phrase du moteur reste affichée mot pour mot (D-14 : identique à la carte « Faite » de Jour).
  */
 @Composable
-private fun RecapNext(next: com.programmesport.experience.training.NextAfterSessionScene?, openNext: ((String) -> Unit)?) {
+private fun RecapNext(next: com.programmesport.experience.training.NextAfterSessionScene?, openNext: ((String) -> Unit)?, unavailableFr: String? = null) {
     Surface(shape = RoundedCornerShape(Spacing.panelCorner), color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = .45f),
         modifier = Modifier.fillMaxWidth().testTag("training-recap-next")) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Overline("ET MAINTENANT")
             if (next == null) {
-                Text("Calcul de la suite…", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("training-recap-change"))
+                Text(unavailableFr ?: "Calcul de la suite…", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("training-recap-change"))
                 return@Column
             }
             val facts = remember(next) {
@@ -421,35 +464,65 @@ private fun RecapFigure(value: String, label: String, ink: Color, muted: Color) 
 }
 
 @Composable
-internal fun CorrectionEditor(seed: SetDraft?, busy: Boolean, inventory: List<Equipment>, cancel: () -> Unit, save: (com.programmesport.SetResult) -> Unit) {
-    var d by remember(seed) { mutableStateOf(seed) }
+internal fun CorrectionEditor(seed: SetDraft?, busy: Boolean, inventory: List<Equipment>, cancel: () -> Unit,
+    committed: () -> Unit = {}, save: (com.programmesport.SetResult) -> Unit) {
+    val owner = "correction:${seed?.originId}"
+    // Une publication concurrente ne remplace jamais les valeurs en cours de saisie.
+    var d by rememberSaveable(owner, saver = draftSaver(seed, owner)) { mutableStateOf(seed) }
+    var originalSource by rememberSaveable(owner, saver = ownedSetInputSaver(owner, seed.toString())) { mutableStateOf(seed.toString()) }
+    var submitted by rememberSaveable(owner, saver = ownedSetInputSaver(owner, "")) { mutableStateOf("") }
     val draft = d ?: return
+    val currentResult = seed?.build("", 0L)?.toString()
+    val exactEffect = submitted.isNotEmpty() && submitted == currentResult && submitted == draft.build("", 0L)?.toString()
+    val conflict = seed.toString() != originalSource && !exactEffect
+    LaunchedEffect(exactEffect) { if (exactEffect) committed() }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.testTag("training-correction")) {
         Text("La série garde son instant et sa convention ; seules les valeurs changent.", style = MaterialTheme.typography.bodySmall)
-        draft.reps?.let { r -> CorrectionRow("Répétitions", "$r", { d = draft.stepReps(-1) }.takeIf { r > 1 }, { d = draft.stepReps(1) }, "training-correct-reps") }
+        if (conflict) {
+            Text("La série conservée a changé. Ton brouillon est gardé ; relis la source avant de remplacer tes saisies.",
+                color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("training-correction-conflict"))
+            seed?.let { current ->
+                Text("Série conservée : ${current.summaryFr}", modifier = Modifier.testTag("training-correction-current"))
+                OutlinedButton({ d = current; originalSource = current.toString(); submitted = "" }, enabled = !busy,
+                    modifier = Modifier.fillMaxWidth().testTag("training-correction-reload")) {
+                    Text("Remplacer mon brouillon par la série conservée")
+                }
+            }
+        }
+        draft.reps?.let { r -> CorrectionRow("Répétitions", "$r", { d = draft.stepReps(-1) }.takeIf { r > 1 }, { d = draft.stepReps(1) }, "training-correct-reps", enabled = !busy) }
         draft.seconds?.let { s -> CorrectionRow("Durée", com.programmesport.HumanDuration.seconds(s.toLong(), com.programmesport.HumanDuration.Precision.SECONDS),
-            { d = draft.stepSeconds(-5) }.takeIf { s > 5 }, { d = draft.stepSeconds(5) }, "training-correct-seconds") }
+            { d = draft.stepSeconds(-5) }.takeIf { s > 5 }, { d = draft.stepSeconds(5) }, "training-correct-seconds", enabled = !busy) }
         if (draft.loadAdjustable) {
             val down = LoadSteps.next(draft.load, inventory, false); val up = LoadSteps.next(draft.load, inventory, true)
-            CorrectionRow("Charge", Prescriptions.loadFr(draft.load), down?.let { { d = draft.withLoad(it) } }, up?.let { { d = draft.withLoad(it) } }, "training-correct-load")
+            CorrectionRow("Charge", Prescriptions.loadFr(draft.load), down?.let { { d = draft.withLoad(it) } }, up?.let { { d = draft.withLoad(it) } }, "training-correct-load", enabled = !busy)
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedButton(cancel, Modifier.weight(1f)) { Text("Annuler") }
-            Button({ draft.build("", 0L)?.let(save) }, Modifier.weight(1f).testTag("training-correct-save"),
-                enabled = !busy && draft.isCorrection && draft.blockerFr == null && seed?.let { draft.sameValues(it) } != true) { Text("Enregistrer") }
+        SetEffortInput(draft, { d = it }, prefix = "training-correct", enabled = !busy)
+        val cancelAction: @Composable (Modifier) -> Unit = { modifier ->
+            OutlinedButton(cancel, modifier, enabled = !busy) { Text("Annuler") }
+        }
+        val saveAction: @Composable (Modifier) -> Unit = { modifier ->
+            Button({ draft.build("", 0L)?.let { result -> submitted = result.toString(); save(result) } }, modifier.testTag("training-correct-save"),
+                enabled = !busy && !conflict && draft.isCorrection && draft.blockerFr == null && seed?.let { draft.sameValues(it) } != true) { Text("Enregistrer") }
+        }
+        if (largeText()) Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            cancelAction(Modifier.fillMaxWidth())
+            saveAction(Modifier.fillMaxWidth())
+        } else Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            cancelAction(Modifier.weight(1f))
+            saveAction(Modifier.weight(1f))
         }
     }
 }
 
 @Composable
-private fun CorrectionRow(label: String, value: String, minus: (() -> Unit)?, plus: (() -> Unit)?, tag: String) {
+private fun CorrectionRow(label: String, value: String, minus: (() -> Unit)?, plus: (() -> Unit)?, tag: String, enabled: Boolean = true) {
     Row(Modifier.fillMaxWidth().testTag(tag), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Text(value, style = MaterialTheme.typography.titleMedium, modifier = Modifier.testTag("$tag-value"))
         }
-        OutlinedButton({ minus?.invoke() }, enabled = minus != null, modifier = Modifier.testTag("$tag-minus")) { Text("−") }
+        OutlinedButton({ minus?.invoke() }, enabled = enabled && minus != null, modifier = Modifier.testTag("$tag-minus")) { Text("−") }
         Spacer(Modifier.width(8.dp))
-        OutlinedButton({ plus?.invoke() }, enabled = plus != null, modifier = Modifier.testTag("$tag-plus")) { Text("+") }
+        OutlinedButton({ plus?.invoke() }, enabled = enabled && plus != null, modifier = Modifier.testTag("$tag-plus")) { Text("+") }
     }
 }

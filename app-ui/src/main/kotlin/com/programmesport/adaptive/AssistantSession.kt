@@ -7,6 +7,9 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonObject
 
 /**
  * Un tour de l'Assistant tel que l'écran le reçoit : le tour enregistré (réponse, faits du moteur,
@@ -23,11 +26,12 @@ internal fun assistantWorld(state: Snapshot, pack: Pack, now: Long, zone: ZoneId
     pack = pack,
     journalRevisions = state.entries.map { it.id }.sorted(),
     admittedGuideIds = com.programmesport.visual.guide.Guides.IDS.toSet(),
-    input = state.input(pack).copy(activities = assistantActivities(state)),
+    input = state.input(pack).copy(activities = assistantActivities(state),
+        declined = DayRestDecision.declined(state.decisions, assistantActivities(state), now, zone)),
     goals = state.goals,
     programs = state.goalPrograms,
     routes = state.routes,
-    objectReader = com.programmesport.experience.copilot.CopilotReadings(TodayAnatomy.shared.catalog),
+    objectReader = AssistantSessionEvidence(com.programmesport.experience.copilot.CopilotReadings(TodayAnatomy.shared.catalog)),
     // Same current journal heads as SportJournalSnapshot; no stale UI planning cache.
     engagements = state.values<SportEngagement>("sport_engagement"),
     activities = assistantActivities(state),
@@ -69,16 +73,17 @@ private fun assistantActivities(state: Snapshot): List<Activity> {
  * l'écran fait préparer à l'ouverture, identique à celle que le tour suivant enverra.
  */
 internal suspend fun assistantConversation(repo: Repository, state: Snapshot, pack: Pack, conversation: String, now: Long): ChatConversation {
-    val world = AssistantModelPrivacy.world(assistantWorld(state, pack, now))
+    val domainWorld = assistantWorld(state, pack, now)
+    val world = AssistantModelPrivacy.modelWorld(AssistantModelPrivacy.world(domainWorld))
     val preface = AssistantConversationPrompt.preface(ContentPack.assistantChatInstructions(), world.sources, now, world.zone)
     val previous = repo.conversation(conversation, PREVIOUS_TURNS)
     return ChatConversation(
         key = AssistantConversationPrompt.key(conversation, preface),
         preface = preface,
-        replay = AssistantConversationPrompt.replay(AssistantModelPrivacy.history(previous, state.settings.assistantHealthAccess)),
+        replay = AssistantConversationPrompt.replay(AssistantModelPrivacy.history(previous, state.settings.assistantHealthAccess, domainWorld.goals)),
         turnCount = repo.conversationTurnCount(conversation),
         outputTokens = AssistantPromptBudget.BRIEF_OUTPUT_TOKENS,
-        correction = AssistantConversationPrompt.correction(AssistantModelPrivacy.history(previous, state.settings.assistantHealthAccess)),
+        correction = AssistantConversationPrompt.correction(AssistantModelPrivacy.history(previous, state.settings.assistantHealthAccess, domainWorld.goals)),
         // La même bibliothèque que le tour enverra : la conversation préparée a donc l'outil.
         library = if (!JournalLookup.OFFERED_TO_MODEL) emptyMap() else runCatching { JournalLookup.library(world) }.getOrDefault(emptyMap()),
     )
@@ -121,8 +126,10 @@ internal suspend fun interpretAssistant(
     val commitLease = lease ?: repo.beginAssistantCommit(conversation)
     try {
     val now = System.currentTimeMillis()
-    val zone = ZoneId.systemDefault()
+    val zone = ZoneId.of(state.settings.timeZoneId ?: ZoneId.systemDefault().id)
     val previous = repo.conversation(conversation, PREVIOUS_TURNS)
+    // Health follows the current device civil zone; sporting plans keep their declared zone.
+    val healthZone = ZoneId.systemDefault()
     val selectedMetric=selectedContext?.healthMetric
     // An explicit selector carries identity only. Consent precedes opening the archive, and the
     // current archive/corrections are read at Send. Safety questions retain the triage pipeline.
@@ -134,16 +141,57 @@ internal suspend fun interpretAssistant(
             java.time.Duration.between(from,until)>java.time.Duration.ofDays(3661) ->
                 AssistantHealthAnalysis.unavailable("La période choisie est trop longue ; choisissez au plus dix ans dans Santé.")
             health==null -> AssistantHealthAnalysis.unavailable("La lecture de l’archive choisie n’est pas disponible.")
-            else -> health.read(AssistantHealthScope(AssistantHealthNeed.METRIC,from,until,zone,true,metric=selectedMetric))
+            else -> health.read(AssistantHealthScope(AssistantHealthNeed.METRIC,from,until,healthZone,true,metric=selectedMetric))
         }
     } else {
-        val healthScope=AssistantHealthRequests.parse(text,java.time.Instant.ofEpochMilli(now),zone)
+        val healthScope=AssistantHealthRequests.parse(text,java.time.Instant.ofEpochMilli(now),healthZone)
         if(healthScope==null || health==null)null else if(!healthAccess)
             AssistantHealthAnalysis.unavailable("L’accès aux archives est désactivé dans Paramètres → Assistant / IA.") else health.read(healthScope)
     }
-    val outcome = AssistantTurnRunner.run(
+    val world = assistantWorld(state, pack, now, zone).let { w ->
+        if (forbidHealth) w.copy(settings = w.settings.copy(assistantHealthAccess = false)) else w
+    }
+    val permittedWorld = AssistantModelPrivacy.world(world)
+    var executable = if (healthAnswer == null) AssistantIntentOrchestrator.resolve(text,
+        permittedWorld, selectedContext) else null
+    var structured: JsonObject? = null
+    var translation: ChatReply? = null
+    if (executable == null && healthAnswer == null && backend != null && !cloudEnabled &&
+        !backend.supportsTools && state.settings.localAssistantEnabled &&
+        AssistantStructuredActions.localCandidate(text, selectedContext) && repo.assistantCommitCurrent(commitLease)) {
+        translation = try {
+            kotlinx.coroutines.withTimeout(25_000) {
+                backend.chat(ChatConversation("app-action-$conversation-$now", AssistantStructuredActions.SYSTEM,
+                    emptyList(), 0, outputTokens = 280), AssistantStructuredActions.message(text, permittedWorld, selectedContext)) {}
+            }
+        } catch (_: kotlinx.coroutines.TimeoutCancellationException) { null }
+          catch (cancelled: kotlinx.coroutines.CancellationException) { throw cancelled }
+          catch (_: Exception) { null }
+        if (translation?.stopped != true && repo.assistantCommitCurrent(commitLease)) {
+            structured = translation?.text?.takeIf { it.length <= 2000 }?.let {
+                runCatching { Json.parseToJsonElement(it.trim()).jsonObject }.getOrNull()
+            }
+            executable = structured?.let { AssistantStructuredActions.resolve(it, text, permittedWorld, selectedContext) }
+        }
+    }
+    if (translation?.stopped == true) executable = AssistantIntentResolution(null,
+        "Demande interrompue. Aucune action n’a été préparée.")
+    val outcome = if (executable != null) {
+        val resolved = requireNotNull(executable)
+        val structuredArgs = structured
+        val plan = resolved.plan(text).let { plan ->
+            if (structuredArgs == null) plan else plan.copy(actions = listOfNotNull(AssistantStructuredActions.action(structuredArgs, resolved)) + resolved.followUps)
+        }
+        AssistantTurnRunner.Outcome(plan.fallback, plan, AssistantEngineReport(
+            engine = if (translation == null) AssistantEngine.DETERMINISTIC else AssistantEngine.LOCAL_MODEL,
+            modelId = translation?.modelId ?: if (translation == null) "" else backend?.modelId.orEmpty(),
+            reason = AssistantFallbackReason.COMPUTED_ANSWER,
+            detail = if (translation == null) "Intention locale vérifiée ; aucun effet avant le geste de validation."
+                else "Demande comprise par le modèle du téléphone ; paramètres vérifiés et proposition du moteur, aucun effet avant validation.",
+            latencyMs = translation?.stats?.totalMs ?: 0L, intent = plan.topic.label), stopped = translation?.stopped == true)
+    } else AssistantTurnRunner.run(
         text = text,
-        world = assistantWorld(state, pack, now, zone).let { w -> if (forbidHealth) w.copy(settings = w.settings.copy(assistantHealthAccess = false)) else w },
+        world = world,
         previous = previous,
         conversationId = conversation,
         instructions = ContentPack.assistantChatInstructions(),
@@ -155,7 +203,8 @@ internal suspend fun interpretAssistant(
         selectedContext = selectedContext,
         resumeNote = resumeNote,
         arbiter = arbiter,
-        externalTools = externalTools.filter { healthAccess || it.spec.name !in setOf("lire_sante", "lire_sante_mesures") },
+        externalTools = externalTools.filter { healthAccess || it.spec.name !in setOf("lire_sante", "lire_sante_mesures") } +
+            AssistantIntentTool(text, permittedWorld, selectedContext),
     )
     val model = if (outcome.report.engine == AssistantEngine.LOCAL_MODEL) outcome.report.modelId else "moteur"
     // The stable preface contains no measurements. An unrelated conversation must not be
@@ -166,8 +215,8 @@ internal suspend fun interpretAssistant(
         outcome.plan.facts.isEmpty() && outcome.plan.actions.isEmpty() && !JournalLookup.OFFERED_TO_MODEL
     val healthContextUsed = healthAccess &&
         (previous.any(AssistantModelPrivacy::automaticallyContainsHealth) || healthAnswer != null ||
-            !generalWithoutPersonalContext && (state.observations.isNotEmpty() ||
-                assistantActivities(state).any(AssistantModelPrivacy::containsHealth)))
+            !generalWithoutPersonalContext && (state.observations.isNotEmpty() || state.pain.isNotEmpty() ||
+                AssistantModelPrivacy.planContainsHealth(outcome.plan) || assistantActivities(state).any(AssistantModelPrivacy::containsHealth)))
     val turn = AssistantTurn(
         id = UUID.randomUUID().toString(),
         conversation = conversation,

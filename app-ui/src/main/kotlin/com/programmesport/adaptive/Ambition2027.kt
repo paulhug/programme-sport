@@ -26,6 +26,7 @@ internal fun Ambition2027(
     draftPhrase: String? = null,
     onResumeDraft: () -> Unit = onNewAmbition,
     zoneId: String = "UTC",
+    onAsk: (() -> Unit)? = null,
 ) {
     val palette = universe(Universe.TRAINING)
     Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)
@@ -35,27 +36,33 @@ internal fun Ambition2027(
                 Column(Modifier.fillMaxWidth().padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text("ENTRAÎNER", style = SportType.overline, color = palette.onHeroMuted)
                     FitText("Tes ambitions", MaterialTheme.typography.headlineLarge, color = palette.onHero)
-                    Text("Une phrase pour ouvrir un chemin, puis une décision à valider.", color = palette.onHero,
+                    Text("Choisis une ambition pour retrouver ton programme et ta prochaine séance.", color = palette.onHero,
                         style = MaterialTheme.typography.bodyLarge)
                 }
             }
         }
-        Button(onNewAmbition, Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("ambition-new")) { Text("Nouvelle ambition") }
+        Button(onNewAmbition, Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("ambition-new")) { Text("Créer") }
         Text("Rien ne change sans ta validation.", Modifier.testTag("ambition-list-guarantee"))
         if (draftPhrase != null) {
             OutlinedButton(onResumeDraft, Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("ambition-resume-draft")) {
                 Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text("Ambition en cours de création · reprendre")
+                    Text("Reprendre ma création")
                     if (draftPhrase.isNotBlank()) Text(draftPhrase, style = MaterialTheme.typography.bodyMedium)
                 }
             }
         }
         if (goals.isEmpty()) {
-            Text("Aucune ambition enregistrée pour le moment.", style = MaterialTheme.typography.titleMedium,
+            Text("Quelle sera ta première ambition ?", style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.testTag("ambition-list-empty"))
         } else {
-            Text("Enregistrées dans ton journal", style = MaterialTheme.typography.titleMedium)
-            goals.forEach { goal ->
+            val groups = listOf(
+                "Tes programmes en cours" to goals.filter { it.status in setOf(GoalStatus.ACTIVE, GoalStatus.MAINTAIN) },
+                "En pause" to goals.filter { it.status == GoalStatus.PAUSED },
+                "Ton historique" to goals.filter { it.status in setOf(GoalStatus.COMPLETE, GoalStatus.ABANDONED, GoalStatus.ARCHIVED) },
+            )
+            groups.filter { it.second.isNotEmpty() }.forEach { (title, group) ->
+            Text(title, style = MaterialTheme.typography.titleMedium)
+            group.forEach { goal ->
                 val status = when (goal.status) {
                     GoalStatus.ACTIVE -> "En cours"; GoalStatus.MAINTAIN -> "En entretien"; GoalStatus.PAUSED -> "En pause"
                     GoalStatus.COMPLETE -> "Terminée"; GoalStatus.ABANDONED -> "Abandonnée"; GoalStatus.ARCHIVED -> "Archivée"
@@ -67,6 +74,8 @@ internal fun Ambition2027(
                     Modifier.heightIn(min = 48.dp).testTag("ambition-goal-${goal.id}"), onClick = { onOpenGoal(goal) })
                 HorizontalDivider()
             }
+            }
         }
+        onAsk?.let { ask -> TextButton(ask, Modifier.heightIn(min = 48.dp)) { Text("Demander à l'IA") } }
     }
 }

@@ -42,6 +42,7 @@ class AmbitionMeasuredMethodsApplicationJourneyTest {
             vm.ambitionAtelier.clarifications.value.questions.any { q -> q.options.any { it.protocol.id == protocol } }
         }
         val id = vm.ambitionAtelier.clarifications.value.questions.single { q -> q.options.any { it.protocol.id == protocol } }.requirementId
+        compose.openAmbitionCreationDetails()
         compose.onNodeWithTag("ambition-step-known").performScrollTo().performClick()
         compose.onNodeWithTag("ambition-protocol-option-$id-$protocol").performScrollTo().performClick()
         return id
@@ -68,6 +69,7 @@ class AmbitionMeasuredMethodsApplicationJourneyTest {
             assertEquals(goal, read.goal)
             assertEquals(goal.ambitionConfiguration, read.goal.ambitionConfiguration)
         } finally { second.close() }
+        compose.openAmbitionProgramDetails()
         val clarify = compose.onNodeWithTag("ambition-detail-clarify").performScrollTo()
         val detail = compose.onNodeWithTag("ambition-detail")
         val bounds = detail.fetchSemanticsNode().boundsInRoot

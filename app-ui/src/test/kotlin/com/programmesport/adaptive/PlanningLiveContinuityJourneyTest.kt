@@ -106,6 +106,17 @@ class PlanningLiveContinuityJourneyTest {
         compose.onAllNodes(hasTestTag("planning-row-$key") and hasAnyAncestor(hasTestTag("planning-day-$day")))
             .fetchSemanticsNodes().isNotEmpty()
 
+    private fun showNextWeek(vm: AppModel) {
+        compose.onNodeWithTag("planning-next-week").performScrollTo().performClick()
+        settled(vm, "semaine suivante relue")
+        compose.awaitOrDump("seconde semaine visible") { compose.onAllNodesWithTag("planning-day-2026-11-11").fetchSemanticsNodes().isNotEmpty() }
+    }
+    private fun showCurrentWeek(vm: AppModel) {
+        compose.onNodeWithTag("planning-current-week").performScrollTo().performClick()
+        settled(vm, "semaine courante relue")
+        compose.awaitOrDump("première semaine visible") { compose.onAllNodesWithTag("planning-day-2026-11-04").fetchSemanticsNodes().isNotEmpty() }
+    }
+
     /** Une ligne n'existe plus du tout (une occurrence confirmée ne reste pas « Prévu » à côté). */
     private fun isAbsent(key: String): Boolean =
         compose.onAllNodesWithTag("planning-row-$key", useUnmergedTree = true).fetchSemanticsNodes().isEmpty()
@@ -143,8 +154,10 @@ class PlanningLiveContinuityJourneyTest {
 
         // 2. Ses occurrences sont sur le planning (mercredi 4 puis mercredi 11 novembre).
         compose.onNodeWithTag("planning-row-$first").assertExists()
-        compose.onNodeWithTag("planning-row-$second").assertExists()
         assertEquals("le premier mercredi est prévu", "Prévu", natureOf(first))
+        showNextWeek(vm)
+        compose.onNodeWithTag("planning-row-$second").assertExists()
+        showCurrentWeek(vm)
 
         // 3. Une activité réellement faite le premier mercredi : seule cette occurrence est réalisée.
         val activity = syntheticActivity("act-synth-1", "swim", wednesday + 18 * 3600_000L + 35 * 60_000L, 55).copy(course = ActivityCourseRef(id, wednesday))
@@ -155,11 +168,14 @@ class PlanningLiveContinuityJourneyTest {
             titleOf("done-${activity.id}").contains("CLUB SYNTHETIQUE"))
         // 3b. Elle est dans le jour de l'occurrence concernée, et nulle part ailleurs.
         assertTrue("la réalisation est dans le jour du premier mercredi", isInDay("2026-11-04", "done-${activity.id}"))
+        showNextWeek(vm)
         assertFalse("la réalisation n'est pas dans le jour du second mercredi", isInDay("2026-11-11", "done-${activity.id}"))
+        showCurrentWeek(vm)
         // 3c. L'occurrence confirmée n'est plus « prévue » : elle est faite, elle n'est pas comptée deux fois.
         assertTrue("l'occurrence confirmée n'est plus une ligne prévue", isAbsent(first))
         assertTrue("le premier mercredi est réalisé : ${natureOf("done-${activity.id}")}", natureOf("done-${activity.id}").startsWith("Fait"))
         // 3d. L'autre occurrence du même cours reste prévue.
+        showNextWeek(vm)
         assertEquals("le second mercredi reste prévu", "Prévu", natureOf(second))
         compose.onNodeWithTag("planning-row-$second").assertExists()
 
@@ -190,10 +206,12 @@ class PlanningLiveContinuityJourneyTest {
         settled(vm, "temps disponible écrit")
         // Le cours déplacé garde ses 60 minutes : les 45 min déclarés ne le raccourcissent pas.
         compose.onNodeWithTag("planning-row-course-$id-$nextWednesday").assertTextContains("21:00", substring = true)
+        showCurrentWeek(vm)
         assertTrue("le cours garde sa nature : ${natureOf("done-${activity.id}")}", natureOf("done-${activity.id}").startsWith("Fait"))
 
         // 7. Relecture : une seule activité, aucune ligne en double.
         compose.onAllNodesWithTag("planning-nature-done-${activity.id}", useUnmergedTree = true).assertCountEquals(1)
+        showNextWeek(vm)
         compose.onAllNodesWithTag("planning-row-course-$id-$nextWednesday").assertCountEquals(1)
         assertTrue("le jeudi 12 est bien la nouvelle date du cours déplacé",
             compose.onAllNodesWithTag("planning-day-2026-11-12").fetchSemanticsNodes().isNotEmpty())
@@ -231,6 +249,7 @@ class PlanningLiveContinuityJourneyTest {
         assertTrue("la réalisation est dans le jour du premier mercredi", isInDay("2026-11-04", "done-${swim.id}"))
 
         // Et l'autre occurrence du même cours reste prévue, elle aussi.
+        showNextWeek(vm)
         assertEquals("le second mercredi reste prévu", "Prévu", natureOf(second))
         assertFalse("aucune réalisation n'a été reportée sur le second mercredi", isInDay("2026-11-11", "done-${swim.id}"))
     }

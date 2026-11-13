@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -13,20 +14,35 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.semantics.paneTitle
+import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.programmesport.*
 import java.time.ZoneId
 import java.util.UUID
+
+/** Ends text editing before a deliberate navigation or confirmation gesture; never submits a form. */
+@Composable
+internal fun rememberClearInputFocus(): () -> Unit {
+    val focus = LocalFocusManager.current
+    val keyboard = LocalSoftwareKeyboardController.current
+    return remember(focus, keyboard) { { focus.clearFocus(); keyboard?.hide(); Unit } }
+}
 
 @Composable
 fun Field(
@@ -40,6 +56,7 @@ fun Field(
     singleLine: Boolean = true,
     maxLines: Int = if (singleLine) 1 else 6,
 ) {
+    val clearInput = rememberClearInputFocus()
     OutlinedTextField(
         value,
         onChange,
@@ -48,7 +65,8 @@ fun Field(
         placeholder = hint?.let { { Text(it) } },
         singleLine = singleLine,
         maxLines = maxLines,
-        keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
+        keyboardOptions = KeyboardOptions(keyboardType = keyboardType, imeAction = if (singleLine) ImeAction.Done else ImeAction.Default),
+        keyboardActions = KeyboardActions(onDone = { clearInput() }),
         supportingText = help?.let { { Text(it) } },
         isError = invalid,
         shape = RoundedCornerShape(18.dp),
@@ -81,13 +99,17 @@ fun PaceField(
 @Composable
 fun Choose(label: String, value: String, options: Map<String, String>, onChange: (String) -> Unit) {
     var expanded by remember { mutableStateOf(false) }
+    val clearInput = rememberClearInputFocus()
     val haptic = LocalHapticFeedback.current
     val haptics = LocalSportHaptics.current
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(label, style = MaterialTheme.typography.labelLarge)
         OutlinedButton(
-            { expanded = true },
-            Modifier.fillMaxWidth().heightIn(min = 56.dp).testTag("choice-$label"),
+            { clearInput(); expanded = true },
+            Modifier.fillMaxWidth().heightIn(min = 56.dp).semantics {
+                contentDescription = "$label : ${options[value] ?: value}"
+                stateDescription = if (expanded) "Options ouvertes" else "Options fermées"
+            }.testTag("choice-$label"),
             shape = RoundedCornerShape(18.dp),
         ) {
             Text(options[value] ?: value, Modifier.weight(1f))
@@ -124,27 +146,33 @@ fun FormDialog(
     maxHeightFraction: Float = .9f,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Dialog(onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        BoxWithConstraints(Modifier.fillMaxSize().padding(12.dp), contentAlignment = Alignment.Center) {
+    Dialog(onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+        val clearInput = rememberClearInputFocus()
+        val dismiss = { clearInput(); onDismiss() }
+        // A single scroll owns title, inputs and actions. A large footer cannot starve the form
+        // of its viewport when the keyboard or accessibility text consumes most of the window.
+        BoxWithConstraints(Modifier.fillMaxSize()
+            .windowInsetsPadding(WindowInsets.safeDrawing.union(WindowInsets.ime)).padding(12.dp), contentAlignment = Alignment.Center) {
             Surface(
-                Modifier.fillMaxWidth().heightIn(max = maxHeight * maxHeightFraction),
+                Modifier.fillMaxWidth().heightIn(max = maxHeight * maxHeightFraction)
+                    .semantics { paneTitle = title; isTraversalGroup = true }.testTag("form-dialog"),
                 shape = MaterialTheme.shapes.extraLarge,
                 color = MaterialTheme.colorScheme.surfaceContainerLow,
             ) {
-                Column(Modifier.padding(22.dp)) {
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text(title, Modifier.weight(1f).semantics { heading() }, style = MaterialTheme.typography.headlineSmall)
-                        TextButton(onDismiss) { Text("Fermer") }
+                val compact = maxHeight < 240.dp
+                Column(Modifier.padding(if (compact) 12.dp else 22.dp)) {
+                    if (!compact) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                        TextButton(dismiss, Modifier.heightIn(min = 48.dp)) { Text("Fermer") }
                     }
-                    Column(
-                        Modifier.weight(1f, fill = false)
-                            .verticalScroll(rememberScrollState())
-                            .imePadding()
-                            .padding(top = 20.dp),
-                        verticalArrangement = Arrangement.spacedBy(16.dp),
-                        content = content,
-                    )
-                    actions?.let { Spacer(Modifier.height(16.dp)); it() }
+                    // The body keeps the same composition owner when IME height changes.
+                    // Raw field state inside a caller's content must not be recreated by a layout branch.
+                    Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
+                        verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                        Text(title, Modifier.fillMaxWidth().semantics { heading() }, style = MaterialTheme.typography.headlineSmall)
+                        if (compact) TextButton(dismiss, Modifier.heightIn(min = 48.dp)) { Text("Fermer") }
+                        content()
+                        actions?.invoke(this)
+                    }
                 }
             }
         }
@@ -543,6 +571,15 @@ fun ObservationForm(
 
 @Composable
 fun GoalForm(old: Goal?, pack: Pack, dismiss: () -> Unit, save: (Goal) -> Unit) {
+    val memory: CentralNavigationMemory = androidx.lifecycle.viewmodel.compose.viewModel()
+    val owner = rememberVolatileEditorOwner(memory, "goal-form")
+    VolatileUiStateHost(memory.editorUiState(owner)) {
+        GoalFormEditor(old, pack, { memory.releaseEditor(owner); dismiss() }, save)
+    }
+}
+
+@Composable
+private fun GoalFormEditor(old: Goal?, pack: Pack, dismiss: () -> Unit, save: (Goal) -> Unit) {
     if (old?.exerciseTarget != null) { ExerciseGoalForm(old,pack,pack.equipment,dismiss,save); return }
     if (old?.metric?.startsWith("general_") == true) { GeneralGoalForm(old,pack,dismiss,save); return }
     val running = old?.let { RunningGoals.protocol(pack, it) }
@@ -550,61 +587,70 @@ fun GoalForm(old: Goal?, pack: Pack, dismiss: () -> Unit, save: (Goal) -> Unit) 
         RunningGoalForm(old, running, dismiss, save)
         return
     }
+    val enteredZone = LocalGoalFormZone.current
+    val civilTime = rememberSaveable { GoalFormCivilTime(enteredZone) }
     var name by rememberSaveable { mutableStateOf(old?.name ?: "") }
-    var quality by rememberSaveable { mutableStateOf(old?.quality ?: "aerobic") }
+    var quality by rememberSaveable { mutableStateOf(old?.quality ?: "") }
     var metric by rememberSaveable { mutableStateOf(old?.metric ?: "weight") }
-    var target by rememberSaveable { mutableStateOf(old?.target?.let(::number) ?: "") }
+    var target by rememberSaveable { mutableStateOf(old?.target?.let(ObservationFormValues::editableValue) ?: "") }
     var unit by rememberSaveable { mutableStateOf(old?.unit ?: "kg") }
     var priority by rememberSaveable { mutableStateOf(ProgrammingPriority.from(old?.priority ?: 1.0).weight.toString()) }
-    var deadline by rememberSaveable { mutableStateOf(old?.deadline?.let { GoalDates.display(it) } ?: "") }
-    var baseline by rememberSaveable { mutableStateOf(old?.baseline?.let(::number) ?: "") }
-    var baselineAt by rememberSaveable { mutableStateOf(old?.baselineAt?.let(::inputDate) ?: "") }
+    var deadline by rememberSaveable { mutableStateOf(old?.deadline?.let(civilTime::deadline) ?: "") }
+    var baseline by rememberSaveable { mutableStateOf(old?.baseline?.let(ObservationFormValues::editableValue) ?: "") }
+    var baselineAt by rememberSaveable { mutableStateOf(old?.baselineAt?.let(civilTime::measuredAt) ?: "") }
     var status by rememberSaveable { mutableStateOf(old?.status?.name ?: "ACTIVE") }
-    var lower by rememberSaveable { mutableStateOf((old?.lowerIsBetter ?: true).toString()) }
+    var lower by rememberSaveable { mutableStateOf(old?.lowerIsBetter?.toString().orEmpty()) }
     var error by rememberSaveable { mutableStateOf(false) }
     var discard by rememberSaveable { mutableStateOf(false) }
-    val dirty = name != (old?.name ?: "") || quality != (old?.quality ?: "aerobic") ||
-        metric != (old?.metric ?: "weight") || target != (old?.target?.let(::number) ?: "") ||
+    val newGoalId = rememberSaveable { UUID.randomUUID().toString() }
+    val newGoalCreated = rememberSaveable { System.currentTimeMillis() }
+    val valueDrafts = rememberSaveable { mutableMapOf<String, List<String>>() }
+    val metricUnits = rememberSaveable { mutableMapOf(metric to unit) }
+    var measureNotice by remember { mutableStateOf<String?>(null) }
+    fun retainValues() { valueDrafts["$metric|$unit"] = listOf(target, baseline, baselineAt, lower); metricUnits[metric] = unit }
+    fun restoreValues(defaultSense: String = "") {
+        val kept = valueDrafts["$metric|$unit"]
+        target = kept?.get(0).orEmpty(); baseline = kept?.get(1).orEmpty(); baselineAt = kept?.get(2).orEmpty()
+        lower = kept?.get(3) ?: defaultSense
+        measureNotice = "Chaque mesure et chaque unité gardent leurs propres valeurs. Aucune valeur n’a été convertie."
+    }
+    val dirty = name != (old?.name ?: "") || quality != (old?.quality ?: "") ||
+        metric != (old?.metric ?: "weight") || target != (old?.target?.let(ObservationFormValues::editableValue) ?: "") ||
         unit != (old?.unit ?: "kg") || priority != ProgrammingPriority.from(old?.priority ?: 1.0).weight.toString() ||
-        deadline != (old?.deadline?.let(GoalDates::display) ?: "") || baseline != (old?.baseline?.let(::number) ?: "") ||
-        baselineAt != (old?.baselineAt?.let(::inputDate) ?: "") || status != (old?.status?.name ?: "ACTIVE") ||
-        lower != (old?.lowerIsBetter ?: true).toString()
+        deadline != (old?.deadline?.let(civilTime::deadline) ?: "") || baseline != (old?.baseline?.let(ObservationFormValues::editableValue) ?: "") ||
+        baselineAt != (old?.baselineAt?.let(civilTime::measuredAt) ?: "") || status != (old?.status?.name ?: "ACTIVE") ||
+        lower != old?.lowerIsBetter?.toString().orEmpty()
     val close = { if (dirty) discard = true else dismiss() }
     FormDialog(if (old == null) "Nouvel objectif" else "Modifier l’objectif", close, actions = {
-        if (error) Text("Vérifie le nom, l’unité, les valeurs et les dates.", color = MaterialTheme.colorScheme.error)
+        val clearInput = rememberClearInputFocus()
+        if (error) Text("Vérifie le nom, l’unité, le sens de progression, les valeurs et les dates.",
+            Modifier.testTag("goal-form-error").semantics { liveRegion = LiveRegionMode.Polite }, color = MaterialTheme.colorScheme.error)
         Text("Enregistrer confirme uniquement cet objectif.", style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant)
         WideButton("Enregistrer l’objectif") {
+            clearInput()
             try {
-                require(name.isNotBlank() && unit.isNotBlank() && metric.isNotBlank())
+                require(name.isNotBlank() && unit.isNotBlank() && metric.isNotBlank() && lower.toBooleanStrictOrNull() != null)
                 val t = target.takeIf { it.isNotBlank() }?.let(::decimal)
                 require(target.isBlank() || t != null)
                 val base = baseline.takeIf { it.isNotBlank() }?.let(::decimal)
                 require(baseline.isBlank() || base != null && baselineAt.isNotBlank())
                 val now = System.currentTimeMillis()
-                save(
-                    Goal(
-                        old?.id ?: UUID.randomUUID().toString(),
-                        name,
-                        quality,
-                        metric,
-                        t,
-                        unit,
-                        priority.toDouble(),
-                        GoalDates.parse(deadline),
-                        GoalStatus.valueOf(status),
-                        old?.created ?: now,
-                        now,
-                        base,
-                        baselineAt.takeIf { it.isNotBlank() }?.let(::parseDate),
-                        notes = old?.notes,
-                        lowerIsBetter = lower.toBoolean(),
-                        programId = old?.programId,
-                        inheritProgramPriority = old?.inheritProgramPriority == true && priority.toDouble() == old.priority,
-                        inheritProgramDeadline = old?.inheritProgramDeadline == true && GoalDates.parse(deadline) == old.deadline,
-                    )
-                )
-            } catch (_: Exception) {
+                val savedPriority = if (old != null && priority == ProgrammingPriority.from(old.priority).weight.toString()) old.priority else priority.toDouble()
+                val savedDeadline = if (old != null && deadline == old.deadline?.let(civilTime::deadline).orEmpty()) old.deadline else civilTime.parseDeadline(deadline)
+                val savedBaselineAt = baselineAt.takeIf { base != null && it.isNotBlank() }?.let {
+                    ObservationFormValues.measuredAt(old?.takeIf { it.metric == metric && it.unit == unit }?.baselineAt,
+                        old?.baselineAt?.let(civilTime::measuredAt).orEmpty(), baselineAt, civilTime::parseMeasuredAt)
+                }
+                val source = old ?: Goal(newGoalId, name, quality.takeIf(String::isNotBlank), metric, null, unit, 1.0, null, GoalStatus.ACTIVE, newGoalCreated, now)
+                save(source.copy(name = name, quality = quality.takeIf(String::isNotBlank), metric = metric, target = t, unit = unit,
+                    priority = savedPriority, deadline = savedDeadline, status = GoalStatus.valueOf(status), modified = now,
+                    baseline = base, baselineAt = savedBaselineAt, lowerIsBetter = lower.toBooleanStrict(),
+                    inheritProgramPriority = old?.inheritProgramPriority == true && savedPriority == old.priority,
+                    inheritProgramDeadline = old?.inheritProgramDeadline == true && savedDeadline == old.deadline))
+            } catch (_: IllegalArgumentException) {
+                error = true
+            } catch (_: java.time.DateTimeException) {
                 error = true
             }
         }
@@ -615,23 +661,28 @@ fun GoalForm(old: Goal?, pack: Pack, dismiss: () -> Unit, save: (Goal) -> Unit) 
             Text(metrics[metric]?.first ?: metric, style = MaterialTheme.typography.titleMedium)
             Text(if (target.isBlank()) "Cible chiffrée non renseignée" else "Cible saisie : $target $unit",
                 style = MaterialTheme.typography.bodyLarge)
-            Text(if (lower.toBoolean()) "Progression vers une valeur plus basse." else "Progression vers une valeur plus haute.",
+            Text(when (lower) { "true" -> "Progression vers une valeur plus basse."; "false" -> "Progression vers une valeur plus haute."; else -> "Le sens de progression reste à choisir." },
                 style = MaterialTheme.typography.bodyMedium)
         }
         SectionHeader("Ce que tu suis")
         Field("Nom", name, { name = it })
-        Choose("Qualité", quality, pack.qualities.associate { it.id to it.name }) { quality = it }
+        Choose("Capacité à développer", quality, mapOf("" to "Suivi sans capacité d’entraînement") + pack.qualities.associate { it.id to it.name }) { quality = it }
         Choose("Mesure suivie", metric, metrics.mapValues { it.value.first }) {
-            metric = it
-            unit = metrics.getValue(it).second
+            if (metric != it) {
+                retainValues(); metric = it; unit = metricUnits[it] ?: metrics.getValue(it).second; restoreValues()
+            }
         }
-        Choose("Sens de l’objectif", lower, linkedMapOf("true" to "Diminuer la valeur", "false" to "Augmenter la valeur")) { lower = it }
+        Choose("Sens de l’objectif", lower, linkedMapOf("" to "Choisir le sens de progression", "true" to "Diminuer la valeur", "false" to "Augmenter la valeur")) { lower = it }
         Field("Cible chiffrée · facultatif", target, { target = it })
-        Field("Unité", unit, { unit = it })
+        Field("Unité", unit, { next ->
+            if (next != unit) { val sense = lower; retainValues(); unit = next; restoreValues(sense) }
+        })
+        measureNotice?.let { Text(it, Modifier.testTag("goal-measure-change-notice"), style = MaterialTheme.typography.bodyMedium) }
         SectionHeader("Ton point de départ")
         Text("Une référence datée permet de comparer les valeurs réelles. Laisse-la vide si elle est inconnue.",
             style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Field("Référence initiale · facultatif", baseline, { baseline = it })
+        Text("Dates dans le fuseau ${civilTime.zone.id}", style = MaterialTheme.typography.labelMedium)
         Field("Date de la référence", baselineAt, { baselineAt = it }, "AAAA-MM-JJ HH:MM")
         SectionHeader("Place dans ton entraînement")
         Choose("Priorité", priority, linkedMapOf("0.5" to "FAIBLE", "1.0" to "MOYENNE", "1.5" to "HAUTE")) { priority = it }
