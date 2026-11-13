@@ -598,8 +598,8 @@ class OutdoorDepartureRetentionTest {
         compose.onNodeWithTag("outdoor-search-field").performTextReplacement("stade")
         val row=hasClickAction() and hasText("Rue du stade") and hasAnyAncestor(hasTestTag("outdoor-search-results"))
         compose.awaitOrDump("the first source row is displayed") {compose.onAllNodes(row).fetchSemanticsNodes().isNotEmpty()}
-        val chooseOld=compose.onNode(row).fetchSemanticsNode().config[androidx.compose.ui.semantics.SemanticsActions.OnClick].action!!
-        val closeOld=compose.onNodeWithTag("outdoor-search-close").fetchSemanticsNode().config[androidx.compose.ui.semantics.SemanticsActions.OnClick].action!!
+        val chooseOld=compose.onNode(row).captureApplicationClick()
+        val closeOld=compose.onNodeWithTag("outdoor-search-close").captureApplicationClick()
         longitude=6.7801
         compose.onNodeWithTag("outdoor-search-field").performTextReplacement("stade corrigé")
         compose.awaitOrDump("the replacement source has arrived") {

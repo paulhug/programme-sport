@@ -1,5 +1,7 @@
 package com.programmesport.adaptive
 
+import android.app.Application
+import android.os.Build
 import androidx.health.connect.client.HealthConnectClient
 import androidx.health.connect.client.HealthConnectFeatures
 import androidx.health.connect.client.PermissionController
@@ -18,12 +20,12 @@ import kotlinx.coroutines.*
 import org.junit.Assert.*
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
 /** Actual archive transport/reader/SDK records, bounded generated pages. Counts IPCs only;
  * no latency/RAM/device result, no assumption about opaque provider tokens or new page sizes. */
-@RunWith(RobolectricTestRunner::class)
+@RunWith(HealthConnectDensePaginationRunner::class)
 @Config(sdk=[34],application=TestSportApplication::class)
 class HealthConnectSnapshotPermissionBudgetTest {
     private val from=Instant.parse("2025-11-08T00:00:00Z")
@@ -103,7 +105,11 @@ class HealthConnectSnapshotPermissionBudgetTest {
         assertEquals(132_480,consume(quarter));assertEquals(530,quarter.reads.get())
         assertEquals(1590,quarter.permissions.get());assertTrue(quarter.sizes.all {it==250})
     }
-    @Test @Config(sdk=[33]) fun sdk33KeepsOpaqueTokensAnd250RecordPagesWithoutAdaptiveSizeChanges()=runBlocking<Unit> {
+    // Reader policy on the actual legacy SDK, not installation of this minSdk34 app (same runner as the dense pagination fixture).
+    @Test @Config(sdk=[33],manifest=Config.NONE,application=Application::class)
+    fun sdk33KeepsOpaqueTokensAnd250RecordPagesWithoutAdaptiveSizeChanges()=runBlocking<Unit> {
+        assertEquals(33,Build.VERSION.SDK_INT)
+        assertEquals(Application::class.java,RuntimeEnvironment.getApplication().javaClass)
         val source=Source(from,until,1001)
         assertEquals(1001,consume(source));assertEquals(listOf(250,250,250,250,250),source.sizes)
         assertEquals(5,source.reads.get());assertEquals(15,source.permissions.get())
