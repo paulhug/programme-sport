@@ -2,7 +2,6 @@ package com.programmesport.adaptive
 
 import android.app.Application
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.junit4.StateRestorationTester
@@ -43,8 +42,7 @@ class CoachRunningTestNavigationJourneyTest {
             choose("Vue du Coach", "Tous mes objectifs")
             compose.onNodeWithTag("coach-running-goals").performScrollTo().performClick()
             choose("Épreuve", chosen.name)
-            val obsolete = requireNotNull(compose.onNodeWithTag("running-goal-prepare-test").performScrollTo()
-                .fetchSemanticsNode().config[SemanticsActions.OnClick].action)
+            val obsolete = compose.onNodeWithTag("running-goal-prepare-test").performScrollTo().captureApplicationClick()
             choose("Épreuve", first.name)
             compose.runOnIdle { obsolete(); obsolete() }
             assertTrue(prepared.isEmpty())
@@ -52,8 +50,7 @@ class CoachRunningTestNavigationJourneyTest {
             restoration.emulateSavedInstanceStateRestore()
             compose.onNodeWithTag("running-goals-v2").assertExists()
             compose.onNodeWithTag("choice-Épreuve").performScrollTo().assertTextContains(chosen.name)
-            val current = requireNotNull(compose.onNodeWithTag("running-goal-prepare-test").performScrollTo()
-                .fetchSemanticsNode().config[SemanticsActions.OnClick].action)
+            val current = compose.onNodeWithTag("running-goal-prepare-test").performScrollTo().captureApplicationClick()
             compose.runOnIdle { current(); current() }
             assertEquals(listOf(chosen.id), prepared)
             // Opening the external protocol does not replace this return destination with trajectory.

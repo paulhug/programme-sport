@@ -54,7 +54,11 @@ class CoachAnalysisSelectionJourneyTest {
             compose.awaitOrDump("real composite reading") { compose.onAllNodesWithTag("composite-program-axis-count").fetchSemanticsNodes().isNotEmpty() }
             compose.onNodeWithTag("composite-program-all-axes").performScrollTo().performClick()
             restoration.emulateSavedInstanceStateRestore()
-            compose.onNodeWithTag("composite-program-axis-count").performScrollTo().assertTextContains("6 axes")
+            compose.awaitOrDump("composite reading recomputed after restoration") {
+                compose.onAllNodesWithTag("composite-program-axis-count").fetchSemanticsNodes().isNotEmpty()
+            }
+            compose.onNodeWithTag("composite-program-axis-count").performScrollTo()
+                .assertTextEquals("6 axes · une seule ambition conservée")
             compose.onNodeWithTag("composite-program-axis-5").performScrollTo().assertExists()
             compose.onNodeWithText("Départ déclaré : 84 kg").performScrollTo().assertExists()
             compose.onNodeWithText("Cible exprimée : 78 kg puis 72 kg").performScrollTo().assertExists()
@@ -74,8 +78,10 @@ class CoachAnalysisSelectionJourneyTest {
             compose.awaitOrDump("recorded set remains an explicitly qualified estimate") {
                 compose.onAllNodesWithText(lift.measuredFr).fetchSemanticsNodes().isNotEmpty()
             }
-            compose.onNodeWithText(lift.measuredFr).performScrollTo().assertTextContains("Repère estimé")
-                .assertTextContains("comparaison non confirmée").assertTextContains("kg au total")
+            compose.onNodeWithText(lift.measuredFr).performScrollTo().assertTextEquals(lift.measuredFr)
+            assertTrue(lift.measuredFr.contains("Repère estimé"))
+            assertTrue(lift.measuredFr.contains("comparaison non confirmée"))
+            assertTrue(lift.measuredFr.contains("kg au total"))
             compose.onNodeWithText("Cible exprimée : 140 kg").performScrollTo().assertExists()
             assertEquals(50.0, state.activities.single().sets.single().load.kg!!, 0.0)
             assertEquals(5, state.activities.single().sets.single().reps)

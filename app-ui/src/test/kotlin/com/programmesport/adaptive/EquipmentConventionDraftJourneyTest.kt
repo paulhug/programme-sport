@@ -47,7 +47,7 @@ class EquipmentConventionDraftJourneyTest {
         verify()
         restoration.emulateSavedInstanceStateRestore()
         compose.onNodeWithText("Poids de la barre seule (kg)").performScrollTo().assertTextContains("15")
-        compose.onNodeWithText("Totaux disponibles, barre comprise, séparés par ;").performScrollTo().assertTextContains("47,125")
+        compose.onNodeWithText("Totaux disponibles, barre comprise, séparés par ;").performScrollTo().assertTextContains("47,125 ; 60,375")
         compose.onNodeWithTag("equipment-verify").performScrollTo().assertIsOn()
         kind(LoadKind.PAIR)
         compose.onNodeWithText("Masses disponibles par main, séparées par ;").performScrollTo().assertTextContains("10,125 ; 20,375")
