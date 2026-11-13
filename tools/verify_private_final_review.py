@@ -2728,7 +2728,7 @@ D58_FIX = {'files': {'app-ui/build.gradle.kts': {'mode': '100644',
            'engine-core/src/main/kotlin/com/programmesport/CanonicalActivityProvenance.kt': {'mode': '100644',
                                                                                              'sha256': 'b3503bf4c42374b36503a51874831d7094246870fdb0f9adfb8e53ac10477c83'},
            'engine-core/src/main/kotlin/com/programmesport/CapabilityCatalog.kt': {'mode': '100644',
-                                                                                   'sha256': '98ef241a91c84facd552cf9519c20559807d204e71320e2b4650d20d6b17aa6c'},
+                                                                                   'sha256': 'ac1da0519a3757fd9d17dd91b63bb1510165478d2b036eccaeeb2afbcc756314'},
            'engine-core/src/main/kotlin/com/programmesport/CoachRecovery.kt': {'mode': '100644',
                                                                                'sha256': '386da6d344f4435622b7d038851aa24464e9e254452c1d6c21d1d40f06fa0baa'},
            'engine-core/src/main/kotlin/com/programmesport/ConnectorRegistry.kt': {'mode': '100644',
@@ -3299,7 +3299,7 @@ D58_FIX = {'files': {'app-ui/build.gradle.kts': {'mode': '100644',
                                                         'sha256': '157a810fa89c759091f80de84d6f79d53cb5875d4e1f9afc7c934da3fce408b9'},
            'tools/v2/compose-check/hoststubs/AppModelStub.kt': {'mode': '100644',
                                                                 'sha256': '4d6b29c9013a2cb100de53e241b60e3b0d8fbe3eea43373f8b3a02f9a2a48168'}},
- 'source': '61e49f3ce6d8754a36620f9e059c6415ec41b019'}
+ 'source': '95234686e992ad65e2a143eed93ba59f85684ba2'}
 D57_CAPTURE_PATHS = frozenset({
     'docs/evidence/d57-readable/synthetic-jvm-d57-current-light.png',
     'docs/evidence/d57-readable/synthetic-jvm-d57-current-dark.png',
