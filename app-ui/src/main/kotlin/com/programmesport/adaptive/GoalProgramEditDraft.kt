@@ -16,12 +16,47 @@ internal class GoalProgramEditDraft(
     val selected: Set<String> = emptySet(),
     val external: Goal? = null,
 ) {
+    class Submission(val review: ProgramEditReview)
     val children = children.filter { it.programId == source.id }.toList()
     val expectedGoals = this.children + listOfNotNull(external)
     val fields = VolatileUiStateMemory()
-    var review by mutableStateOf<ProgramEditReview?>(null)
+    var revision by mutableLongStateOf(0L)
+        private set
+    private var currentReview by mutableStateOf<ProgramEditReview?>(null)
+    var review: ProgramEditReview?
+        get() = currentReview
+        set(value) {
+            if (pending != null || accepted != null) return
+            currentReview = value
+            revision++
+        }
     var conflict by mutableStateOf(false)
     var error by mutableStateOf<String?>(null)
+    var pending by mutableStateOf<Submission?>(null)
+        private set
+    var accepted by mutableStateOf<Submission?>(null)
+        private set
+    private var acknowledged: Submission? = null
+    private var epoch: Long? = null
+    fun ownsEpoch(current: Long): Boolean {
+        if (epoch == null) epoch = current
+        return epoch == current
+    }
+    fun begin(expected: ProgramEditReview): Submission? {
+        if (pending != null || accepted != null || review !== expected) return null
+        return Submission(expected).also { pending = it; revision++; error = null }
+    }
+    fun fail(ticket: Submission, reason: String) {
+        if (pending === ticket) { pending = null; revision++; error = reason }
+    }
+    fun complete(ticket: Submission) {
+        if (pending === ticket) { pending = null; accepted = ticket; revision++; error = null }
+    }
+    fun acknowledge(ticket: Submission): Boolean {
+        if (accepted !== ticket || acknowledged === ticket) return false
+        acknowledged = ticket
+        return true
+    }
     init {
         require(this.children.map { it.id }.distinct().size == this.children.size)
         require(external == null || external.programId == null && this.children.none { it.id == external.id })

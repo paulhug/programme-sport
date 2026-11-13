@@ -569,6 +569,51 @@ class OutdoorDepartureRetentionTest {
         compose.onNodeWithText(action).performScrollTo().performClick()
     }
 
+    @Test fun aNewResponseWithTheSameNameUsesItsCorrectedCoordinatesInsteadOfTheRecentPlace() {
+        var longitude=6.78
+        open(withPlanner=false) {feature("Rue du stade","Ceillac",longitude,44.66,"housenumber",null)}
+        fun searchAndChoose() {
+            compose.onNodeWithTag("outdoor-search").performClick()
+            compose.onNodeWithTag("outdoor-search-field").performTextReplacement("stade")
+            compose.awaitOrDump("the fresh exact provider point is published") {
+                !controller!!.state.value.loading && controller!!.state.value.places.any {it.point.lon==longitude}
+            }
+            compose.onNode(hasClickAction() and hasText("Rue du stade") and hasAnyAncestor(hasTestTag("outdoor-search-results"))).performClick()
+        }
+        searchAndChoose()
+        assertEquals(6.78,app.routePlannerPrivateDraft.current.map.place.value!!.point.lon,0.0)
+        longitude=6.7801 // same received name/group, corrected exact provider position
+        searchAndChoose()
+        assertEquals(6.7801,app.routePlannerPrivateDraft.current.map.place.value!!.point.lon,0.0)
+        compose.onNodeWithTag("outdoor-search-place-start").performClick()
+        assertEquals("6.7801",app.routePlannerPrivateDraft.current.lon.value)
+        assertTrue(controller!!.state.value.routes.isEmpty())
+        assertTrue(externalMaps.isEmpty())
+    }
+
+    @Test fun oldResultAndCloseCallbacksCannotChooseOrCloseTheNewSearchEvenWithTheSameLabel() {
+        var longitude=6.78
+        open(withPlanner=false) {feature("Rue du stade","Ceillac",longitude,44.66,"housenumber",null)}
+        compose.onNodeWithTag("outdoor-search").performClick()
+        compose.onNodeWithTag("outdoor-search-field").performTextReplacement("stade")
+        val row=hasClickAction() and hasText("Rue du stade") and hasAnyAncestor(hasTestTag("outdoor-search-results"))
+        compose.awaitOrDump("the first source row is displayed") {compose.onAllNodes(row).fetchSemanticsNodes().isNotEmpty()}
+        val chooseOld=compose.onNode(row).fetchSemanticsNode().config[androidx.compose.ui.semantics.SemanticsActions.OnClick].action!!
+        val closeOld=compose.onNodeWithTag("outdoor-search-close").fetchSemanticsNode().config[androidx.compose.ui.semantics.SemanticsActions.OnClick].action!!
+        longitude=6.7801
+        compose.onNodeWithTag("outdoor-search-field").performTextReplacement("stade corrigé")
+        compose.awaitOrDump("the replacement source has arrived") {
+            !controller!!.state.value.loading && controller!!.state.value.places.any {it.point.lon==longitude}
+        }
+        compose.runOnIdle {chooseOld();closeOld()}
+        compose.onNodeWithTag("outdoor-search-overlay").assertExists()
+        assertEquals(null,app.routePlannerPrivateDraft.current.map.place.value)
+        compose.onNode(row).performClick()
+        assertEquals(6.7801,app.routePlannerPrivateDraft.current.map.place.value!!.point.lon,0.0)
+        compose.onNodeWithTag("outdoor-search-overlay").assertDoesNotExist()
+        assertTrue(controller!!.state.value.routes.isEmpty())
+    }
+
     private fun open(withPlanner:Boolean=true,body: (String) -> String) {
         urls.clear()
         externalMaps.clear()

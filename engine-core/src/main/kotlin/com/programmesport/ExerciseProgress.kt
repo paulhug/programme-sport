@@ -65,7 +65,8 @@ object ExerciseProgress {
                     .filter {
                         it.exercise == exercise &&
                             it.block in setOf(Block.MAIN, Block.CORE, Block.MOBILITY) &&
-                            it.at <= now &&
+                            // A source-date correction cannot borrow rows preceding its parent activity.
+                            it.at in activity.at..now &&
                             ResultValidation.valid(it)
                     }
                     .groupBy { ExerciseLoad(it.load, it.perSide) }

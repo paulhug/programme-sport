@@ -129,7 +129,7 @@ object ProgramProgress {
                         BenchmarkReducer.validResult(it.copy(attempt=it.id))
                 }.sortedWith(compareBy<TestResult> { it.at }.thenBy { it.id })
                 else if(goal.kind != ProgramSheet.Kind.REPS || protocol == null || goal.windowSeconds != null) emptyList() else tests.filter {
-                    it.protocol == protocol && it.at in 0..now && it.attempt==it.id && it.context=="standardized" &&
+                    it.id !in contradictory && it.protocol == protocol && it.at in 0..now && it.attempt==it.id && it.context=="standardized" &&
                         !it.lowerIsBetter && it.respected && it.warmupDone && it.deviations.isEmpty() &&
                         it.value.isFinite() && it.value>0 && it.value%1.0==0.0 && BenchmarkReducer.validResult(it)
                 }.distinctBy { it.id }.sortedWith(compareBy<TestResult> { it.at }.thenBy { it.id })

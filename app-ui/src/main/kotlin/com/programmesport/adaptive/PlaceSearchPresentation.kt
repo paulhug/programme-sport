@@ -64,11 +64,14 @@ internal object PlaceSearchPresentation {
     fun results(received: List<PlaceResult>, recent: List<PlaceResult> = emptyList(), query: String = ""): List<PlaceResult> {
         val matchingRecent = recent.filter { query.isBlank() || normalized(it.label).contains(normalized(query)) }
         val unique = mutableListOf<PlaceResult>()
-        (matchingRecent + received).forEach { place ->
+        // Recency changes rank, never replaces freshly received coordinates/precision.
+        // Group the provider response first, then fill only missing groups from history.
+        received.forEach { place ->
             val index = unique.indexOfFirst { samePlace(it, place) }
             if (index < 0) unique += place
-            else if (matchingRecent.none { samePlace(it, unique[index]) } && detail(place).length > detail(unique[index]).length) unique[index] = place
+            else if (detail(place).length > detail(unique[index]).length) unique[index] = place
         }
+        matchingRecent.forEach { place -> if(unique.none {samePlace(it,place)})unique+=place }
         return unique.sortedWith(compareBy<PlaceResult> { p -> matchingRecent.indexOfFirst { samePlace(it, p) }.takeIf { it >= 0 } ?: Int.MAX_VALUE }
             .thenBy { if (town(it)) 0 else if (street(it)) 2 else 1 }).take(5)
     }

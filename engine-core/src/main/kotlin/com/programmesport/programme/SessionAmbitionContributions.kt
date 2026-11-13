@@ -79,7 +79,8 @@ object SessionAmbitionContributions {
         val old=activity(b);val current=activity(a)
         val sourceHeads=(b.entries+a.entries).filter {it.kind=="activity" && it.entity==activityId}.distinct()
         require(sourceHeads.isNotEmpty()) { "Aucune source canonique pour cette séance ; aucun bilan de contribution n’est inventé." }
-        val observed=current?.takeIf(ActivityFacts::isTrainingInput)
+        // A stored realization dated after this reading is a source, not work already observed.
+        val observed=current?.takeIf {it.at<=after.at && ActivityFacts.isTrainingInput(it)}
         val restored=b.entries.any {it.kind=="activity" && it.entity==activityId && it.deleted}
         fun goalIds(snapshot:SportJournalSnapshot)=snapshot.entries.filter {it.kind=="goal" && !it.deleted}
             .map {Codec.json.decodeFromString<Goal>(it.payload)}.filter(AmbitionAdoption::isAmbition).map {it.id}

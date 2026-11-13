@@ -10,7 +10,7 @@ internal class AssistantIntentTool(private val original: String, private val wor
         val operation = (arguments["operation"] as? JsonPrimitive)?.contentOrNull
         if (operation in setOf("prepare_week", "shorten_session", "shorten_live_session", "prepare_next_session", "replace_exercise", "lighten_session", "move_activity")) return true
         if (operation in setOf("pause_program", "resume_program", "edit_program_metadata")) {
-            val program = AssistantProgramRequests.program(original, world, selected,
+            val program = AssistantProgramRequests.program(AssistantProgramRequests.identityText(original), world, selected,
                 (arguments["program_id"] as? JsonPrimitive)?.contentOrNull) ?: return false
             return AssistantProgramChanges.privateProgram(program, world.goals)
         }

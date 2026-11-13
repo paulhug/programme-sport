@@ -258,8 +258,8 @@ internal fun GoalBatchDialog(program:GoalProgram,goals:List<Goal>,selected:Set<S
     var editDeadline by rememberSaveable {mutableStateOf(false)}
     var error by remember {mutableStateOf(false)}
     var discard by rememberSaveable { mutableStateOf(false) }
-    val dirty = priority.isNotBlank() || deadline.isNotBlank() || editPriority || editDeadline
-    val close = { if (dirty) discard = true else dismiss() }
+    fun dirtyNow() = priority.isNotBlank() || deadline.isNotBlank() || editPriority || editDeadline
+    val close = { if (dirtyNow()) discard = true else dismiss() }
     FormDialog("Modification groupée",close) {
         Row(verticalAlignment=androidx.compose.ui.Alignment.CenterVertically) {Checkbox(editPriority,{editPriority=it});Text("Modifier la priorité")}
         Choose("Priorité",priority,linkedMapOf("0.5" to "FAIBLE","1.0" to "MOYENNE","1.5" to "HAUTE")){priority=it;editPriority=true}
@@ -290,11 +290,11 @@ internal fun GoalProgramForm(old:GoalProgram?,dismiss:()->Unit,reviewOnly:Boolea
     var applyDeadline by rememberSaveable {mutableStateOf(false)}
     var error by rememberSaveable {mutableStateOf(false)}
     var discard by rememberSaveable { mutableStateOf(false) }
-    val dirty = title != (old?.title ?: "") || description != (old?.description ?: "") ||
+    fun dirtyNow() = title != (old?.title ?: "") || description != (old?.description ?: "") ||
         status != (old?.status?.name ?: GoalProgramStatus.ACTIVE.name) ||
         priority != (old?.defaultPriority?.toString() ?: "") ||
         deadline != (old?.defaultDeadline?.let(GoalDates::display) ?: "") || applyPriority || applyDeadline
-    val close = { if (dirty) discard = true else dismiss() }
+    val close = { if (dirtyNow()) discard = true else dismiss() }
     FormDialog(if (old?.title.isNullOrBlank()) "Nouveau programme" else "Modifier le programme", close, actions = {
         if (error) Text("Vérifie le titre, la priorité et l’échéance.", color = MaterialTheme.colorScheme.error)
         Text(if (reviewOnly) "La relecture présentera le programme et les objectifs concernés avant de confirmer l’ensemble."

@@ -1600,6 +1600,11 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
         created:List<EventRow> = emptyList()):JournalUndo = JournalUndo(before,expected,expiresAt,created,
             source=assistantCommitGate.undoSource.capture())
 
+    /** RAM provenance only. Targeted privacy erasure also retires an explicit CSV intent. */
+    val journalExportRevision get()=assistantCommitGate.exportSource.revision
+    fun captureJournalSource():Any=assistantCommitGate.exportSource.capture()
+    fun journalSourceCurrent(source:Any):Boolean=source is JournalExportSource.Lease && assistantCommitGate.exportSource.current(source)
+
     /** Same clock and deadline as the canonical undo transaction. No independent UI timer. */
     fun undoSecondsLeft(receipt:JournalUndo):Int = if(!assistantCommitGate.undoSource.accepts(receipt.source))0
         else ((receipt.expiresAt-clock.millis()).coerceAtLeast(0L).let { (it+999)/1000 }).toInt()

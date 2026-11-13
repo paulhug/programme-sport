@@ -139,19 +139,62 @@ internal fun RoutePlannerScreen(
     var focusedSearchPlace by mapState.place
     var searchPlaceNoticeVisible by mapState.noticeVisible
     var outdoorSheet by rememberSaveable { mutableStateOf(OutdoorSheet.HALF) }
-    LaunchedEffect(mapState,state.selected?.id) {
-        if (mapState.observeRoute(state.selected?.id)) plannerOpen=true
-    }
     var trackingRoute by remember(state.selected?.id) { mutableStateOf(false) }
-    var showingOuting by remember(state.selected?.id) { mutableStateOf(false) }
+    // Navigation only: restore the exact report, never its measures, permission or a command.
+    var showingOuting by rememberSaveable(privateDraft) { mutableStateOf(false) }
+    var shownOutingRecordingId by rememberSaveable(privateDraft) {mutableStateOf<String?>(null)}
+    var shownOutingRouteId by rememberSaveable(privateDraft) {mutableStateOf<String?>(null)}
+    var consultedTraceIdLocal by rememberSaveable(privateDraft) { mutableStateOf(consultedTraceId) }
+    var lastConsultedArgument by rememberSaveable(privateDraft) { mutableStateOf(consultedTraceId) }
     val recordingOpen=recordingState.metadata!=null && recordingState.phase!=OutdoorRecordingPhase.EMPTY
-    val outingVisible = (trackingRoute || recordingOpen) && showingOuting
+    val recordingActiveNow=recordingState.phase in setOf(OutdoorRecordingPhase.RECORDING,OutdoorRecordingPhase.PAUSED,OutdoorRecordingPhase.INTERRUPTED)
+    val presentedOutingTarget=recordingRuntime.commandTarget(recordingState.metadata?.id)
+    val presentedOutingRoute=state.selected
+    val outingVisible = OutdoorOutingNavigation.visible(showingOuting,shownOutingRecordingId,shownOutingRouteId,
+        recordingState.metadata?.id,state.selected?.id,recordingOpen,recordingActiveNow,trackingRoute)
+    fun openOuting(expected:OutdoorRecordingCommandTarget?=presentedOutingTarget,preview:Boolean=false):Boolean {
+        if(!screenOwner.get() || vm.routePlannerPrivateDraft.current!==privateDraft)return false
+        val current=recordingRuntime.state.value
+        if(!preview && expected!=null) {
+            if(!recordingRuntime.matchesCommandTarget(expected) || current.phase==OutdoorRecordingPhase.EMPTY)return false
+            shownOutingRecordingId=expected.recordingId
+        } else {
+            if(current.phase in setOf(OutdoorRecordingPhase.RECORDING,OutdoorRecordingPhase.PAUSED,OutdoorRecordingPhase.INTERRUPTED) ||
+                presentedOutingRoute==null || controller.state.value.selected!=presentedOutingRoute)return false
+            shownOutingRecordingId=null;trackingRoute=true
+        }
+        shownOutingRouteId=presentedOutingRoute?.id
+        consultedTraceIdLocal=null;showingOuting=true;plannerOpen=false;searchOpen=false
+        return true
+    }
+    fun closeDeletedOuting(expected:OutdoorRecordingCommandTarget?=presentedOutingTarget) {
+        if(screenOwner.get() && vm.routePlannerPrivateDraft.current===privateDraft && expected!=null &&
+            recordingRuntime.commandTicket()==expected.ticket && recordingRuntime.state.value.metadata==null &&
+            (shownOutingRecordingId==null || shownOutingRecordingId==expected.recordingId)) {
+            showingOuting=false;trackingRoute=false;plannerOpen=false;location.stop()
+        }
+    }
+    LaunchedEffect(mapState,state.selected?.id) {
+        if(mapState.observeRoute(state.selected?.id) && shownOutingRouteId!=state.selected?.id) {
+            showingOuting=false;plannerOpen=true
+        }
+    }
+    var previousRecordingId by rememberSaveable(privateDraft) {mutableStateOf(recordingState.metadata?.id)}
+    var previousRecordingActive by rememberSaveable(privateDraft) {mutableStateOf(recordingActiveNow)}
+    LaunchedEffect(recordingState.metadata?.id,recordingState.phase) {
+        val current=recordingState
+        val id=current.metadata?.id
+        if(OutdoorOutingNavigation.completed(previousRecordingId,previousRecordingActive,id,current.phase==OutdoorRecordingPhase.FINISHED)!=null)
+            recordingRuntime.commandTarget(id)?.let {openOuting(it)}
+        // An initial empty read must not erase the restored source before its actual metadata arrives.
+        if(id!=null) {previousRecordingId=id;previousRecordingActive=current.phase in setOf(OutdoorRecordingPhase.RECORDING,OutdoorRecordingPhase.PAUSED,OutdoorRecordingPhase.INTERRUPTED)}
+    }
     var startRecordingRequest by remember {mutableLongStateOf(0L)}
     var discardRecordingRequest by remember {mutableStateOf<Pair<String,Long>?>(null)}
     var discardSequence by remember {mutableLongStateOf(0L)}
     LaunchedEffect(openRecordingId,openRecordingRequest,recordingState.metadata?.id,recordingState.phase,consultedTraceId) {
         if(consultedTraceId==null && openRecordingId!=null && recordingState.metadata?.id==openRecordingId && recordingState.phase!=OutdoorRecordingPhase.EMPTY)
-            showingOuting=true
+            recordingRuntime.commandTarget(openRecordingId)?.let {openOuting(it)}
     }
     val notifyOuting by rememberUpdatedState(onOutingVisibilityChanged)
     LaunchedEffect(outingVisible) { notifyOuting(outingVisible) }
@@ -176,7 +219,8 @@ internal fun RoutePlannerScreen(
         }
     }
     val retainedPrivateViewport=privateViewport || mapState.privateViewport || cameraRead.value?.snapshot?.privateViewport==true ||
-        recordingState.phase in setOf(OutdoorRecordingPhase.RECORDING,OutdoorRecordingPhase.PAUSED,OutdoorRecordingPhase.INTERRUPTED)
+        recordingState.phase in setOf(OutdoorRecordingPhase.RECORDING,OutdoorRecordingPhase.PAUSED,OutdoorRecordingPhase.INTERRUPTED) ||
+        outingVisible && shownOutingRecordingId==recordingState.metadata?.id && recordingState.phase==OutdoorRecordingPhase.FINISHED
     val cameraProblem by vm.outdoorCamera.problem.collectAsStateWithLifecycle()
 
     LaunchedEffect(recordingState.phase) {
@@ -207,12 +251,15 @@ internal fun RoutePlannerScreen(
         onFailure={recordingOpenError=it})
     val outingActive=recordingState.phase in setOf(OutdoorRecordingPhase.RECORDING,OutdoorRecordingPhase.PAUSED,OutdoorRecordingPhase.INTERRUPTED)
     val startEntry=com.programmesport.experience.outdoor.OutdoorStart.entry(usableSelection!=null,outingActive || trackingRoute)
+    val retainedRecap=recordingState.metadata!=null && recordingState.phase==OutdoorRecordingPhase.FINISHED
+    val mapEntryLabel=if(retainedRecap) "Voir le bilan" else startEntry.labelFr
     fun enterOuting() {
+        if(retainedRecap) {openOuting();return}
         if(vm.routePlannerPrivateDraft.current.assistantTransferIssue.value!=null && !outingActive && !trackingRoute) {
             plannerOpen=true;outdoorSheet=OutdoorSheet.FULL;return
         }
         if (state.selected != null && usableSelection == null && !outingActive && !trackingRoute) return
-        if(!startEntry.opensSheet) showingOuting=true
+        if(!startEntry.opensSheet)openOuting(preview=trackingRoute && shownOutingRecordingId==null)
         else {plannerOpen=true;startRecordingRequest++}
     }
     var savedOffset by rememberSaveable {mutableIntStateOf(0)}
@@ -454,7 +501,7 @@ internal fun RoutePlannerScreen(
         if (advancedSection == null) calculateRevision++
     }
     fun useSearchedPlace(place:PlaceResult,arrival:Boolean=false,manual:Boolean=false) {
-        if(!mapState.admits(place))return
+        if(!screenOwner.get() || vm.routePlannerPrivateDraft.current!==privateDraft || !mapState.admits(place))return
         mapState.clear()
         fieldPendingPlace=place
         searchingVenue=false
@@ -476,6 +523,7 @@ internal fun RoutePlannerScreen(
     fun closePlaceSearch() {
         searchOpen=false;fieldSearchTarget=null;fieldPendingPlace=null
         suggestions=false;placeLookup=false;controller.dismissPlaces(renderedOperation)
+        focusManager.clearFocus();keyboard?.hide()
     }
     LaunchedEffect(mapState.pendingCenter,cameraRead.value,mapControls.centerOwner) {
         if(cameraRead.value!=null)mapState.deliver(mapControls)
@@ -568,17 +616,16 @@ internal fun RoutePlannerScreen(
             com.programmesport.experience.outdoor.OutdoorConfidence.scene(r, p.totalM)
     }
     // Opaque navigation IDs only, never trace coordinates or a pending GPS/recording command.
-    var consultedTraceIdLocal by rememberSaveable { mutableStateOf(consultedTraceId) }
-    var lastConsultedArgument by rememberSaveable { mutableStateOf(consultedTraceId) }
     LaunchedEffect(consultedTraceId) {
-        if(consultedTraceId!=lastConsultedArgument) {
-            consultedTraceIdLocal=consultedTraceId;lastConsultedArgument=consultedTraceId
+        val changed=consultedTraceId!=lastConsultedArgument
+        if(changed) {consultedTraceIdLocal=consultedTraceId;lastConsultedArgument=consultedTraceId}
+        if(consultedTraceId!=null) {
+            markPrivateViewport()
+            if(changed || !showingOuting) {showingOuting=false;plannerOpen=false}
         }
-        if (consultedTraceId != null) { markPrivateViewport(); showingOuting=false;plannerOpen=false }
     }
-    val liveTraceId = recordingState.metadata?.id?.takeIf {
-        recordingState.phase in setOf(OutdoorRecordingPhase.RECORDING, OutdoorRecordingPhase.PAUSED, OutdoorRecordingPhase.INTERRUPTED)
-    }
+    val liveTraceId = OutdoorOutingNavigation.measuredId(recordingState.metadata?.id,recordingActiveNow,
+        recordingState.phase==OutdoorRecordingPhase.FINISHED,outingVisible && shownOutingRecordingId==recordingState.metadata?.id)
     val shownTraceId = consultedTraceIdLocal ?: liveTraceId
     val measuredReading=rememberOutdoorMeasuredTrace(recordingRuntime,shownTraceId,recordingState)
     val openMeasured: (String) -> Unit = { id ->
@@ -674,7 +721,7 @@ internal fun RoutePlannerScreen(
                     measuredAnchors = visibleMeasuredReading?.anchors.orEmpty(),
                     frameMeasured = consultedTraceIdLocal != null,
                     optionsExtra = {
-                        recordingBadge?.let { badge -> OutdoorNotice2027(badge.noticeFr, badge.openFr, onAction = { showingOuting = true }) }
+                        recordingBadge?.let { badge -> OutdoorNotice2027(badge.noticeFr, badge.openFr, onAction = { openOuting() }) }
                         if(recordingState.phase==OutdoorRecordingPhase.RECORDING) Text("Position de l’enregistrement actif · commandes dans Enregistrement de la sortie.")
                         else OutdoorLocationControls(location.state,location.requested,
                             onActivate={markPrivateViewport();location.activate()},
@@ -696,31 +743,35 @@ internal fun RoutePlannerScreen(
         }
     }
     if (outingVisible) {
-        val line=com.programmesport.experience.outdoor.OutingRecording.line(recordingExperience,System.currentTimeMillis(),java.time.ZoneId.systemDefault())
+        val displayedRecording=recordingState.takeIf {shownOutingRecordingId!=null && shownOutingRecordingId==it.metadata?.id}
+        val line=displayedRecording?.let {com.programmesport.experience.outdoor.OutingRecording.line(recordingExperience,System.currentTimeMillis(),java.time.ZoneId.systemDefault())}
         val scene = remember(outdoorInputs, profileCalc.value,recordingState.metadata,line,recordingExperience.measuredM) {
-            outdoorRecordedScene(outdoorInputs,profileCalc.value,recordingState.metadata,line,recordingExperience.measuredM)
+            outdoorRecordedScene(outdoorInputs,profileCalc.value,displayedRecording?.metadata,line,displayedRecording?.let {recordingExperience.measuredM})
         }
+        fun sourceCurrent()=screenOwner.get() && vm.routePlannerPrivateDraft.current===privateDraft &&
+            if(displayedRecording!=null)presentedOutingTarget?.let {recordingRuntime.matchesCommandTarget(it)}==true
+            else recordingRuntime.state.value.phase !in setOf(OutdoorRecordingPhase.RECORDING,OutdoorRecordingPhase.PAUSED,OutdoorRecordingPhase.INTERRUPTED) && controller.state.value.selected==presentedOutingRoute
         OutdoorOuting2027(scene,
-            onStop = { showingOuting = false; trackingRoute = false; plannerOpen=false; location.stop() },
-            onShowRoute = { showingOuting = false },
+            onStop = { if(sourceCurrent()) {showingOuting=false;trackingRoute=false;plannerOpen=false;location.stop()} },
+            onShowRoute = { if(sourceCurrent())showingOuting=false },
             confidence = outdoorReadings.value?.second,
             terrain = terrain,
-            recording=line,recordingId=recordingState.metadata?.id,onCommand=outingCommand,
-            onDeleteRecording={recordingState.metadata?.id?.let {id->discardSequence++;discardRecordingRequest=id to discardSequence}},
+            recording=line,recordingId=displayedRecording?.metadata?.id,onCommand=outingCommand,
+            onDeleteRecording={if(sourceCurrent())displayedRecording?.metadata?.id?.let {id->discardSequence++;discardRecordingRequest=id to discardSequence}},
             hasPlannedRoute=state.selected!=null && (line==null || recordingState.metadata?.routeId==state.selected?.id),
-            onRecord={showingOuting=false;plannerOpen=true;outdoorSheet=OutdoorSheet.FULL;startRecordingRequest++},
-            recordingControls = if(recordingOpen) ({
+            onRecord={if(sourceCurrent()) {showingOuting=false;plannerOpen=true;outdoorSheet=OutdoorSheet.FULL;startRecordingRequest++}},
+            recordingControls = if(displayedRecording!=null) ({
                 recordingOpenError?.let { Text(it,Modifier.testTag("recording-command-error"),color=MaterialTheme.colorScheme.error) }
                 OutdoorProgramPace2027(plan,recordingRuntime,snapshot.goals,programSessionId)
                 OutdoorRecordingPanel(recordingRuntime,state.selected,{markPrivateViewport();location.stop()},onOpenActivity,
                     guidanceVibration=snapshot.settings.guidanceVibration,onGuidanceVibration={ on -> vm.run { vm.repo.updateGuidanceSettings(vibration=on) } },
                     guidanceHost={ guidance, route, kind, fix -> OutdoorGuidanceControls2027(guidance,route,kind,fix,vm,snapshot.settings,recordingState.phase==OutdoorRecordingPhase.PAUSED,
-                        onShowMap={trackingRoute=true;showingOuting=true;markPrivateViewport()}) },
+                        onShowMap={if(openOuting()) {trackingRoute=true;markPrivateViewport()}}) },
                     onOpenMeasuredTrace=openMeasured,compactOuting=true,
                     discardRequest=discardRecordingRequest,onDiscardRequestConsumed={discardRecordingRequest=null},
                     canStart={vm.routePlannerPrivateDraft.current===privateDraft && privateDraft.assistantTransferIssue.value==null &&
                         vm.routePlannerPrivateDraft.pendingAssistantRequest==null && controller.state.value.selected==state.selected},
-                    deleteScope=vm.viewModelScope,onClose={if(screenOwner.get()) {showingOuting=false;trackingRoute=false;plannerOpen=false;location.stop()}})
+                    deleteScope=vm.viewModelScope,onClose={closeDeletedOuting()})
             }) else null,
             map = { m ->
                 val guidance = recordingRuntime.guidance
@@ -859,17 +910,24 @@ internal fun RoutePlannerScreen(
                     onPrivateLocation={markPrivateViewport();location.stop()},onOpenActivity=onOpenActivity,
                     guidanceVibration=snapshot.settings.guidanceVibration,onGuidanceVibration={ on -> vm.run { vm.repo.updateGuidanceSettings(vibration=on) } },
                     guidanceHost={ guidance, route, kind, fix -> OutdoorGuidanceControls2027(guidance,route,kind,fix,vm,snapshot.settings,recordingState.phase==OutdoorRecordingPhase.PAUSED,
-                        onShowMap={trackingRoute=true;showingOuting=true;markPrivateViewport()}) },
+                        onShowMap={if(openOuting()) {trackingRoute=true;markPrivateViewport()}}) },
                     onOpenMeasuredTrace=openMeasured,
                     following=trackingRoute,showEntry=false,showDetails=details,
                     startRequest=startRecordingRequest,onStartRequestConsumed={startRecordingRequest=0L},canStart={vm.routePlannerPrivateDraft.current===privateDraft && privateDraft.assistantTransferIssue.value==null &&
                         vm.routePlannerPrivateDraft.pendingAssistantRequest==null && controller.state.value.selected==state.selected},
-                    deleteScope=vm.viewModelScope,onClose={if(screenOwner.get()) {showingOuting=false;trackingRoute=false;plannerOpen=false;location.stop()}},
-                    onRecordStarted={showingOuting=true;trackingRoute=recordingRuntime.state.value.metadata?.routeId?.let {it==state.selected?.id}==true},
-                    onReturnToOuting={showingOuting=true},
+                    deleteScope=vm.viewModelScope,onClose={closeDeletedOuting()},
+                    onRecordStarted={
+                        val started=recordingRuntime.state.value
+                        recordingRuntime.commandTarget(started.metadata?.id)?.let {target ->
+                            if(openOuting(target))trackingRoute=started.metadata?.routeId?.let {it==presentedOutingRoute?.id}==true
+                        }
+                    },
+                    onReturnToOuting={recordingRuntime.commandTarget(recordingRuntime.state.value.metadata?.id)?.let {openOuting(it)}},
                     onFollowOnly={
-                        trackingRoute=true;showingOuting=true;markPrivateViewport()
-                        if(!location.requested && recordingState.phase!=OutdoorRecordingPhase.RECORDING) location.activate()
+                        if(openOuting(preview=true)) {
+                            markPrivateViewport()
+                            if(!location.requested)location.activate()
+                        }
                     })
         }
         @Composable fun SimplePlannerBody() {
@@ -1654,10 +1712,10 @@ internal fun RoutePlannerScreen(
                 bearing=mapControls.bearing, onResetNorth={mapControls.resetNorth()},
                 onZoomIn={mapControls.zoomIn()}, onZoomOut={mapControls.zoomOut()},
                 tracking=mapControls.following,
-                onPrimary={mapState.clear();if(usableSelection!=null || outingActive || trackingRoute) enterOuting() else {plannerOpen=true}},
-                primaryFr=if(pickOnMap) null else if(usableSelection!=null || outingActive || trackingRoute) startEntry.labelFr else "Tracer un parcours",
-                secondaryFr=if(pickOnMap) null else if(usableSelection!=null || outingActive || trackingRoute) "Tracer un parcours" else startEntry.labelFr,
-                onSecondary={mapState.clear();if(usableSelection!=null || outingActive || trackingRoute) {plannerOpen=true} else enterOuting()},
+                onPrimary={mapState.clear();if(retainedRecap || usableSelection!=null || outingActive || trackingRoute) enterOuting() else {plannerOpen=true}},
+                primaryFr=if(pickOnMap) null else if(retainedRecap || usableSelection!=null || outingActive || trackingRoute) mapEntryLabel else "Tracer un parcours",
+                secondaryFr=if(pickOnMap) null else if(retainedRecap || usableSelection!=null || outingActive || trackingRoute) "Tracer un parcours" else startEntry.labelFr,
+                onSecondary={mapState.clear();if(retainedRecap || usableSelection!=null || outingActive || trackingRoute) {plannerOpen=true} else enterOuting()},
                 notice=when {
                     pickOnMap -> ({
                         OutdoorNotice2027("Touche la carte pour placer le point", "Annuler", {pickOnMap=false;pendingIndex=-1;searchingStop=null;editingStopId=null;searchingVenue=false;placeLookup=false;query="";plannerOpen=true})
@@ -1668,7 +1726,8 @@ internal fun RoutePlannerScreen(
                     { OutdoorSearchPlaceNotice2027(place.label,
                         onRouteTo={useSearchedPlace(place,arrival=true)},
                         onStartFrom={useSearchedPlace(place)},
-                        onDismiss={searchPlaceNoticeVisible=false}) }
+                        onDismiss={if(screenOwner.get() && vm.routePlannerPrivateDraft.current===privateDraft)mapState.dismiss(place)},
+                        sourceIdentity=PlaceSearchSelection.key(place)) }
                 },
                 panel=if(plannerOpen) OutdoorPanel2027(outdoorSheet, {outdoorSheet=it},
                     header={
@@ -1709,10 +1768,27 @@ internal fun RoutePlannerScreen(
             )
             if(searchOpen) {
                 val searchPlaces=PlaceSearchPresentation.results(state.places, recentPlaces, query)
-                OutdoorSearchOverlay2027(query, {query=it;pendingIndex=-1;fieldPendingPlace=null;controller.dismissPlaces()},
+                val displayedQuery=query
+                val displayedTarget=fieldSearchTarget
+                val displayedStop=searchingStop
+                val displayedEdit=editingStopId
+                val displayedVenue=searchingVenue
+                val displayedAround=searchAround
+                val searchOwner=remember(privateDraft,displayedQuery,displayedTarget,displayedStop,displayedEdit,
+                    displayedVenue,displayedAround,renderedOperation) {java.util.concurrent.atomic.AtomicBoolean(true)}
+                DisposableEffect(searchOwner) {onDispose {searchOwner.set(false)}}
+                fun currentSearch()=searchOwner.get() && screenOwner.get() &&
+                    vm.routePlannerPrivateDraft.current===privateDraft && searchOpen && query==displayedQuery &&
+                    fieldSearchTarget==displayedTarget && searchingStop==displayedStop && editingStopId==displayedEdit &&
+                    searchingVenue==displayedVenue && searchAround==displayedAround && controller.isCurrent(renderedOperation)
+                OutdoorSearchOverlay2027(query, {if(currentSearch()) {
+                    query=it;pendingIndex=-1;fieldPendingPlace=null;controller.dismissPlaces(renderedOperation)
+                }},
                     searchPlaces.map { p -> PlaceResult2027(PlaceSearchSelection.key(p),PlaceSearchPresentation.name(p),PlaceSearchPresentation.detail(p,searchPlaces),null,PlaceSearchPresentation.icon(p)) },
-                    onPick={hit -> PlaceSearchSelection.resolve(hit.id, searchPlaces)?.let {place ->
-                        controller.dismissPlaces()
+                    onPick={hit -> if(currentSearch())PlaceSearchSelection.resolveCurrent(hit.id,searchPlaces,
+                        PlaceSearchPresentation.results(controller.state.value.places,PlaceSearchPresentation.readRecent(recentPlacesJson),query))?.let {place ->
+                        searchOwner.set(false)
+                        controller.dismissPlaces(renderedOperation)
                         rememberPlace(place)
                         focusManager.clearFocus(); keyboard?.hide()
                         // V1.1 lot 6 : le zoom suit le type de lieu.
@@ -1728,7 +1804,7 @@ internal fun RoutePlannerScreen(
                         pendingIndex=-1;searchOpen=false;plannerOpen=false;placeLookup=false;suggestions=false
                         }
                     } },
-                    onClose=::closePlaceSearch,
+                    onClose={if(currentSearch()) {searchOwner.set(false);closePlaceSearch()}},
                     statusFr=if(state.loading) "Recherche…" else state.error,
                 )
             }

@@ -36,11 +36,12 @@ internal fun OutdoorSearchPlaceNotice2027(
     onRouteTo: () -> Unit,
     onStartFrom: () -> Unit,
     onDismiss: () -> Unit,
+    sourceIdentity: String = placeLabelFr,
 ) {
     val dismiss by rememberUpdatedState(onDismiss)
     val dismissDistance = with(LocalDensity.current) { 48.dp.toPx() }
     Card(Modifier.fillMaxWidth().testTag("outdoor-search-place")
-        .pointerInput(placeLabelFr, dismissDistance) {
+        .pointerInput(sourceIdentity, dismissDistance) {
             awaitEachGesture {
                 // Buttons retain their taps; only a clear directional drag
                 // consumes movement and closes the notice.

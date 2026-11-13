@@ -58,6 +58,8 @@ private fun GoalProgramComposerContent(
     var deadline by rememberSaveable { mutableStateOf("") }
     val baseline = continuity.rows.mapNotNull { it.source }
     val goals = continuity.rows.map { it.value }
+    val renderedRevision = continuity.revision
+    val gestures = rememberConsentSettingsGestures(continuity to renderedRevision) { continuity to continuity.revision }
     var selection by rememberSaveable { mutableStateOf(setOf<String>()) }
     var editor by rememberSaveable { mutableStateOf<String?>(null) }
     var editingId by rememberSaveable { mutableStateOf<String?>(null) }
@@ -70,11 +72,19 @@ private fun GoalProgramComposerContent(
     var protocolId by rememberSaveable { mutableStateOf(protocols.firstOrNull()?.id.orEmpty()) }
 
     fun replace(values: List<Goal>) {
-        continuity.replace(values)
-        selection = selection.intersect(values.map { it.id }.toSet())
-        error = null
+        gestures.bind {
+            if (continuity.replace(renderedRevision, values)) {
+                selection = selection.intersect(values.map { it.id }.toSet())
+                error = null
+            }
+        }()
     }
-    val close = {
+    fun open(source: Goal?): ProgramComposerContinuity.Editor? {
+        var result: ProgramComposerContinuity.Editor? = null
+        gestures.bind { result = continuity.open(source, renderedRevision) }()
+        return result
+    }
+    val close = gestures.bind {
         if (!locked && editor == null && !batch) {
             if (title.isNotBlank() || description.isNotBlank() || priority != "1.0" ||
                 deadline.isNotBlank() || goals.isNotEmpty()) discard = true
@@ -109,14 +119,14 @@ private fun GoalProgramComposerContent(
             Secondary("Ouvrir le programme enregistré") { onOpenExisting(existing.id) }
         }
         if (conflicts.isNotEmpty()) Text("Une source a changé. Retire-la du brouillon puis rattache sa version actuelle pour la relire.", color = MaterialTheme.colorScheme.error)
-        WideButton("Créer le programme et ses objectifs", !locked && editor == null && !batch && existing == null && conflicts.isEmpty()) {
+        WideButton("Créer le programme et ses objectifs", !locked && editor == null && !batch && existing == null && conflicts.isEmpty(), onClick = gestures.bind {
             try {
                 val program = draft.copy(title = title.trim(), description = description.trim().ifBlank { null },
                     defaultPriority = priority.toDoubleOrNull(), defaultDeadline = GoalDates.parse(deadline),
                     goalOrder = continuity.rows.map { it.value.id }, modified = System.currentTimeMillis())
                 require(GoalPrograms.valid(program)) { "Vérifie le titre et les valeurs communes." }
                 require(goals.isNotEmpty()) { "Ajoute au moins un objectif." }
-                val ticket = continuity.begin(program, state.goals)
+                val ticket = continuity.begin(program, state.goals, renderedRevision)
                 if (ticket != null) {
                     if (submit != null) submit(ticket, { continuity.fail(ticket, it) }, { continuity.complete(ticket) })
                     else save(ticket.program, ticket.goals, ticket.expected)
@@ -126,7 +136,7 @@ private fun GoalProgramComposerContent(
                 continuity.pending?.let { continuity.fail(it, reason) }
                 error = reason
             }
-        }
+        })
     }) {
         if (locked) {
             Text("Valeurs confirmées · ${draft.title}", style = MaterialTheme.typography.titleLarge)
@@ -158,14 +168,14 @@ private fun GoalProgramComposerContent(
         Panel("Créer pour ce programme") {
             Text("Choisis ce que tu veux suivre. Les cibles restent distinctes de tes performances enregistrées.",
                 style = MaterialTheme.typography.bodyMedium)
-            Secondary("Sport ou compétence libre") { if (continuity.open(null) != null) { editingId = null; editor = "custom" } }
-            Secondary("Performance sur un exercice") { if (continuity.open(null) != null) { editingId = null; editor = "exercise" } }
-            Secondary("Qualité physique") { if (continuity.open(null) != null) { editingId = null; editor = "general" } }
+            Secondary("Sport ou compétence libre") { if (open(null) != null) { editingId = null; editor = "custom" } }
+            Secondary("Performance sur un exercice") { if (open(null) != null) { editingId = null; editor = "exercise" } }
+            Secondary("Qualité physique") { if (open(null) != null) { editingId = null; editor = "general" } }
         }
         if (protocols.isNotEmpty()) Panel("Course et épreuves") {
             Choose("Épreuve de course", protocolId, protocols.associate { it.id to it.name }) { protocolId = it }
-            Secondary("Objectif pour cette épreuve") { if (continuity.open(null) != null) { editingId = null; editor = "running" } }
-            Secondary("Course sur une distance libre") { if (continuity.open(null) != null) { editingId = null; editor = "running-custom" } }
+            Secondary("Objectif pour cette épreuve") { if (open(null) != null) { editingId = null; editor = "running" } }
+            Secondary("Course sur une distance libre") { if (open(null) != null) { editingId = null; editor = "running-custom" } }
             Text("Distance, temps ou navettes : ces formulaires utilisent les objectifs de course du moteur. Définir une cible ne crée aucun résultat de test.",
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
@@ -181,7 +191,7 @@ private fun GoalProgramComposerContent(
                     Text(programDraftTarget(goal, pack), style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Secondary("Rattacher · ${goal.name}") {
-                        continuity.attach(goal)
+                        gestures.bind { continuity.attach(goal) }()
                     }
                 }
             }
@@ -194,15 +204,15 @@ private fun GoalProgramComposerContent(
         if (goals.isEmpty()) EmptyState(SportIcons.Goals, "Le programme prend forme ici",
             "Crée un objectif ou rattache un objectif existant. Tu pourras ensuite modifier l’ordre et les valeurs communes.")
         else {
-            Secondary("Sélectionner tous les objectifs") { selection = goals.map { it.id }.toSet() }
+            Secondary("Sélectionner tous les objectifs", gestures.bind { selection = goals.map { it.id }.toSet() })
             if (selection.isNotEmpty()) SignatureSurface(SignatureTone.CALM) {
                 Text("${selection.size} objectifs sélectionnés", style = MaterialTheme.typography.titleMedium)
                 Secondary("Valeurs communes pour ${selection.size} objectif(s)") {
                     replace(goals.map { if (it.id in selection) it.copy(inheritProgramPriority = true, inheritProgramDeadline = true) else it })
                 }
-                Secondary("Exceptions pour ${selection.size} objectif(s)") { batch = true }
+                Secondary("Exceptions pour ${selection.size} objectif(s)", gestures.bind { batch = true })
                 Secondary("Retirer la sélection du brouillon") { replace(goals.filterNot { it.id in selection }) }
-                Secondary("Annuler la sélection") { selection = emptySet() }
+                Secondary("Annuler la sélection", gestures.bind { selection = emptySet() })
             }
         }
         goals.forEachIndexed { index, goal ->
@@ -210,7 +220,7 @@ private fun GoalProgramComposerContent(
                 val previous = baseline.find { it.id == goal.id }
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Checkbox(goal.id in selection,
-                        { checked -> selection = if (checked) selection + goal.id else selection - goal.id },
+                        gestures.repeated<Boolean> { checked -> selection = if (checked) selection + goal.id else selection - goal.id },
                         Modifier.semantics { contentDescription = "Sélectionner · ${goal.name}" })
                     Text(if (previous == null) "Objectif à créer" else "Objectif enregistré · à rattacher",
                         Modifier.weight(1f), style = MaterialTheme.typography.labelLarge)
@@ -227,7 +237,7 @@ private fun GoalProgramComposerContent(
                 if (com.programmesport.chemin.c6.AmbitionAdoption.isAmbition(goal)) CompositeProgramAxes2027(goal, state, pack,
                     programs = state.goalPrograms.filterNot { it.id == draft.id } + draft, draft = true)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    OutlinedButton({ if (continuity.open(goal) != null) { editingId = goal.id; editor = "edit" } },
+                    OutlinedButton({ if (open(goal) != null) { editingId = goal.id; editor = "edit" } },
                         Modifier.heightIn(min = 48.dp).semantics { contentDescription = "Modifier · ${goal.name}" }) { Text("Modifier") }
                     if (index > 0) OutlinedButton({ replace(goals.toMutableList().apply { add(index - 1, removeAt(index)) }) },
                         Modifier.heightIn(min = 48.dp).semantics { contentDescription = "Monter · ${goal.name}" }) { Text("Monter") }

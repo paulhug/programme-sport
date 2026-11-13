@@ -696,10 +696,10 @@ private fun GoalFormEditor(old: Goal?, pack: Pack, dismiss: () -> Unit, save: (G
     val metricUnits = rememberSaveable { mutableMapOf(metric to unit) }
     var measureNotice by remember { mutableStateOf<String?>(null) }
     fun retainValues() { valueDrafts["$metric|$unit"] = listOf(target, baseline, baselineAt, lower); metricUnits[metric] = unit }
-    fun restoreValues(defaultSense: String = "") {
+    fun restoreValues() {
         val kept = valueDrafts["$metric|$unit"]
         target = kept?.get(0).orEmpty(); baseline = kept?.get(1).orEmpty(); baselineAt = kept?.get(2).orEmpty()
-        lower = kept?.get(3) ?: defaultSense
+        lower = kept?.get(3).orEmpty()
         measureNotice = "Chaque mesure et chaque unité gardent leurs propres valeurs. Aucune valeur n’a été convertie."
     }
     fun dirtyNow() = name != (old?.name ?: "") || quality != (old?.quality ?: "") ||
@@ -762,7 +762,7 @@ private fun GoalFormEditor(old: Goal?, pack: Pack, dismiss: () -> Unit, save: (G
         Choose("Sens de l’objectif", lower, linkedMapOf("" to "Choisir le sens de progression", "true" to "Diminuer la valeur", "false" to "Augmenter la valeur")) { lower = it }
         Field("Cible chiffrée · facultatif", target, { target = it })
         Field("Unité", unit, { next ->
-            if (next != unit) { val sense = lower; retainValues(); unit = next; restoreValues(sense) }
+            if (next != unit) { retainValues(); unit = next; restoreValues() }
         })
         measureNotice?.let { Text(it, Modifier.testTag("goal-measure-change-notice"), style = MaterialTheme.typography.bodyMedium) }
         SectionHeader("Ton point de départ")

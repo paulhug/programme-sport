@@ -663,13 +663,16 @@ internal fun CorrectionEditor(seed: SetDraft?, busy: Boolean, inventory: List<Eq
             } }, enabled = !busy, modifier = Modifier.testTag("training-correct-distance-remove")) { Text("Distance inconnue : retirer cette mesure") }
         }
         if (draft.loadAdjustable) {
-            val down = LoadSteps.next(draft.load, inventory, false); val up = LoadSteps.next(draft.load, inventory, true)
+            val down = SetCorrectionLoadSteps.next(draft, inventory, false)
+            val up = SetCorrectionLoadSteps.next(draft, inventory, true)
             CorrectionRow("Charge", recordedLoadFr(draft.load), down?.let { { change(draft.withLoad(it)) } }, up?.let { { change(draft.withLoad(it)) } }, "training-correct-load", enabled = !busy)
             OutlinedTextField(loadText, { raw -> if (editable()) { loadText = raw; change(SetCorrection.load(draft, raw), false) } },
                 enabled = !busy, label = { Text("Charge réellement utilisée (kg)") }, singleLine = true,
                 supportingText = { Text("Convention historique conservée : ${recordedLoadFr(draft.load)}. Le matériel actuel ne remplace pas celui de cette série.") },
                 keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Decimal),
                 modifier = Modifier.fillMaxWidth().testTag("training-correct-load-input"))
+            SetCorrectionLoadSteps.noticeFr(draft, inventory)?.let { Text(it, style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier.testTag("training-correct-stock-unrelated")) }
         }
         if (draft.load.kind == com.programmesport.LoadKind.BAND) {
             OutlinedTextField(loadText, { raw -> if (editable()) {

@@ -51,6 +51,7 @@ internal class RoutePlannerMapState {
         return true
     }
     fun reopen(expected:PlaceResult) {if(place.value==expected)noticeVisible.value=true}
+    fun dismiss(expected:PlaceResult) {if(place.value==expected)noticeVisible.value=false}
     fun admits(expected:PlaceResult)=noticeVisible.value && place.value==expected
     fun interact() {noticeVisible.value=false;requestedTilt=null;cancelCenter()}
     fun cancelCenter() {pendingCenter=null;deliveredOwner=null}

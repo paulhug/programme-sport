@@ -2352,32 +2352,59 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    fun exportCsv(uri: Uri) = run {
-        withContext(Dispatchers.IO) {
-            EditorialInterimMigration.migrate(getApplication<Application>(), repo)
-            val text = Journal.csv(repo.backup().entries)
-            requireNotNull(
-                    getApplication<Application>().contentResolver.openOutputStream(uri, "wt")
-                )
-                .bufferedWriter()
-                .use { it.write(text) }
-            // Same verified read-back as the encrypted export: the success message must
-            // describe the file the provider actually kept, not the bytes we handed it.
-            currentCoroutineContext().ensureActive()
-            val saved =
-                requireNotNull(
-                    getApplication<Application>().contentResolver.openInputStream(uri)
-                ).use { input ->
-                    val context = currentCoroutineContext()
-                    InputLimits.read(input, InputLimits.BACKUP_BYTES) {
-                        context.ensureActive()
+    /** Legacy internal caller explicitly exports the current journal; Main supplies a picker ticket. */
+    fun exportCsv(uri:Uri) {
+        val owner=CsvExportRequestOwner({dataEpoch.value},repo::captureJournalSource,repo::journalSourceCurrent)
+        val ticket=owner.begin(owner.capture()) ?: return
+        owner.launch(ticket);owner.returned(ticket)
+        exportCsv(uri,owner,ticket)
+    }
+
+    internal fun exportCsv(uri:Uri,owner:CsvExportRequestOwner,ticket:CsvExportRequestOwner.Ticket) {
+        if(!owner.admit(ticket))return
+        run(onError={owner.finish(ticket)}) {
+            try {
+                withContext(Dispatchers.IO) {
+                    val active=currentCoroutineContext()
+                    fun checkSource() {
+                        active.ensureActive()
+                        if(!owner.current(ticket))throw CsvExportRetired()
                     }
+                    checkSource()
+                    require(uri.scheme=="content") {"CSV_EXPORT_DESTINATION_REFUSED"}
+                    EditorialInterimMigration.migrate(getApplication<Application>(),repo)
+                    checkSource()
+                    val text=Journal.csv(repo.backup().entries)
+                    checkSource()
+                    val destination=requireNotNull(getApplication<Application>().contentResolver.openOutputStream(uri,"wt"))
+                    SourceCheckedCsvOutput(destination,::checkSource).bufferedWriter().use {out->
+                            checkSource() // The provider's opener may suspend across a source replacement.
+                            var offset=0
+                            while(offset<text.length) {
+                                checkSource();val end=minOf(text.length,offset+8192)
+                                out.append(text,offset,end);offset=end
+                            }
+                            checkSource();out.flush()
+                        }
+                    checkSource()
+                    val saved=requireNotNull(getApplication<Application>().contentResolver.openInputStream(uri)).use {input->
+                        InputLimits.read(input,InputLimits.BACKUP_BYTES) {checkSource()}
+                    }
+                    try {
+                        checkSource()
+                        if(saved.toString(Charsets.UTF_8)!=text)throw PublicOperationRefusal(
+                            "Export CSV incomplet : le fichier choisi n’a pas conservé le texte complet. Recommence l’export ; le journal est intact.",
+                            IllegalArgumentException("CSV_EXPORT_BYTES_MISMATCH"))
+                    } finally {saved.fill(0)}
                 }
-            if (saved.toString(Charsets.UTF_8) != text) throw PublicOperationRefusal(
-                "Export CSV incomplet : le fichier choisi n’a pas conservé le texte complet. Recommence l’export ; le journal est intact.",
-                IllegalArgumentException("CSV_EXPORT_BYTES_MISMATCH"))
+                if(owner.current(ticket))message.value="CSV non chiffré exporté à ta demande."
+            } catch(retired:CsvExportRetired) {
+                // Source retired: never publish success or erase a user-owned destination.
+            } catch(failure:Exception) {
+                if(failure is CancellationException)throw failure
+                if(owner.current(ticket))throw failure
+            } finally {owner.finish(ticket)}
         }
-        message.value = "CSV non chiffré exporté à ta demande."
     }
 
     fun cancelBackupImport() {

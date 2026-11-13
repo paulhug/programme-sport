@@ -12,8 +12,11 @@ internal class NativeMapGestureHost(context: Context) : FrameLayout(context) {
     private var captured = false
     private var pointers = 0
     private var sequenceOpen = false
+    private var cameraSequenceOpen = false
     private var pointerX = 0f
     private var pointerY = 0f
+    /** Only a real, still-open Android touch sequence can end a native camera gesture. */
+    var onGestureCancelled: (() -> Unit)? = null
     var onSelectionMove: ((Float, Float) -> Unit)? = null
     var onSelectionEnd: ((Boolean) -> Unit)? = null
 
@@ -31,6 +34,11 @@ internal class NativeMapGestureHost(context: Context) : FrameLayout(context) {
         finishSelection(true)
         sequenceOpen = false
         tapAllowed = false
+    }
+    /** Lifecycle/disposal retires both selection and the native input sequence. */
+    fun cancelInput() {
+        cancelSelection();cameraSequenceOpen=false;captured=false
+        parent?.requestDisallowInterceptTouchEvent(false)
     }
     private fun finishSelection(cancelled: Boolean) {
         if (!selecting) return
@@ -54,11 +62,12 @@ internal class NativeMapGestureHost(context: Context) : FrameLayout(context) {
         return true
     }
     override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+        val cancelledSequence=cameraSequenceOpen && event.actionMasked==MotionEvent.ACTION_CANCEL
         pointerX = event.x; pointerY = event.y; pointers = event.pointerCount
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 cancelSelection(); captured = false
-                sequenceOpen = true
+                sequenceOpen = true;cameraSequenceOpen=true
                 tapAllowed = true; parent?.requestDisallowInterceptTouchEvent(true)
             }
             MotionEvent.ACTION_POINTER_DOWN, MotionEvent.ACTION_CANCEL -> { tapAllowed = false; cancelSelection() }
@@ -71,9 +80,12 @@ internal class NativeMapGestureHost(context: Context) : FrameLayout(context) {
                 finishSelection(event.actionMasked == MotionEvent.ACTION_CANCEL || !inside())
             }
             captured = false
-            sequenceOpen = false
+            sequenceOpen = false;cameraSequenceOpen=false
             parent?.requestDisallowInterceptTouchEvent(false)
         }
+        // The SDK may consume CANCEL without dispatching camera-idle. Finalize only after
+        // the native child has applied it; stale/repeated CANCEL has no sequence to release.
+        if(cancelledSequence)onGestureCancelled?.invoke()
         return handled
     }
 }

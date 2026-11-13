@@ -820,7 +820,23 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
             creationProbe?.record(NativeMapCreationEvent.APP_GET_MAP_ASYNC_RETURN,System.identityHashCode(this),lifetime.alive)
         }
     }
+    // A cancelled touch or a lock can end native input without a camera-idle callback.
+    // Preserve the actual manual pose before style/resume can reconcile an old model target.
+    // The parent still rejects it when a newer explicit destination owns that target.
+    fun interruptGesture() {
+        if(!lifetime.alive || !cameraGesturing)return
+        cameraGesturing=false;cameraMoving=false
+        navigationReadiness=navigationReadiness.idle()
+        val current=map ?: return
+        val pose=interruptedMapGesture(current.cameraPosition,cameraCommands,perspectiveCamera) ?: return
+        bearingCallback.value(pose.bearing.toFloat())
+        val listener=snapshotCamera.value
+        if(listener==null)camera.value(pose.center,pose.zoom) else listener(pose)
+    }
     SideEffect {
+        gestureHost.onGestureCancelled={
+            if(lifetime.acceptsCallbacks(owner.lifecycle.currentState))interruptGesture()
+        }
         // Draft coordinates are private view state. No planner callback until confirmation.
         // Logical target and canonical waypoint snapshot survive callback recomposition.
         if (draftOwner != null && !available(draftOwner)) {
@@ -858,10 +874,11 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
             if (!lifetime.alive) return@LifecycleEventObserver
             foreground.event(event,owner.lifecycle.currentState)
             if (event == Lifecycle.Event.ON_PAUSE || event == Lifecycle.Event.ON_STOP) {
+                interruptGesture()
                 loaded=false
                 perspectiveCamera.hold()
                 cameraCommands.retire();cameraGesturing=false;cameraMoving=false
-                gestureHost.cancelSelection(); pointDraft = null; draftOwner = null; confirmPoint = false
+                gestureHost.cancelInput(); pointDraft = null; draftOwner = null; confirmPoint = false
             }
             val allowed=lifetime.alive && currentRasterOnline.value && owner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
             // Set this view's gate before onResume can synchronously request a tile.
@@ -877,8 +894,8 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
         }
         fun disposeMapOwner() {
             creationProbe?.record(NativeMapCreationEvent.APP_DISPOSE_ENTER,System.identityHashCode(view),lifetime.alive)
-            gestureHost.cancelSelection()
-            gestureHost.onSelectionMove = null; gestureHost.onSelectionEnd = null
+            gestureHost.cancelInput()
+            gestureHost.onSelectionMove = null; gestureHost.onSelectionEnd = null; gestureHost.onGestureCancelled = null
             lifetime.disposeOwnedResources({ detachNativeMapOwner(listenerOwner::retire, resources::close) }) {
                 detachNativeMapOwner(
                     { owner.lifecycle.removeObserver(observer) },

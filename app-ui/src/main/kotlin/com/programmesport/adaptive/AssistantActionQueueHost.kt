@@ -21,6 +21,7 @@ internal fun AssistantActionQueueHost(vm: AppModel, state: Snapshot, shown: Assi
     isCurrentOwner: () -> Boolean) {
     val pending by vm.assistantPending.collectAsState()
     val version by vm.assistantTurns.collectAsState()
+    val committed by vm.assistantCommittedTurn.collectAsState()
     val draft by vm.actionDraft.collectAsState()
     val receipt by vm.actionReceipt.collectAsState()
     val view by vm.actionView.collectAsState()
@@ -30,23 +31,30 @@ internal fun AssistantActionQueueHost(vm: AppModel, state: Snapshot, shown: Assi
     val owns = { current() === shown && shown.owner == vm.assistantConversation.value &&
         shown.presentationEpoch == vm.assistantPresentationEpoch && shown.dataEpoch == vm.dataEpoch.value &&
         shown.requestToken === vm.assistantStopAction && currentOwner() }
-    LaunchedEffect(shown, state.entries.map { it.id }, pending, version, draft, receipt, view?.phase, owns()) {
+    LaunchedEffect(shown, state.entries.map { it.id }, pending, version, committed, draft, receipt, view?.phase, owns()) {
         if (current() !== shown || shown.stopped != null || shown.done) return@LaunchedEffect
         // Freeze the UI publication observed BEFORE the canonical await. A later DONE receipt
         // must never be paired with rows read while its transaction was still WRITING.
         val observedPending = pending
+        val observedCommitted = committed
         val observedReceipt = receipt
         val observedDraft = draft
         val observedPhase = view?.phase
         val rows = withContext(Dispatchers.IO) { vm.repo.current() }
         if (current() !== shown) return@LaunchedEffect
         // Reconcile the committed receipt first, including a lock/context transition at publication.
-        var next = shown.reconcile(rows, shown.canonicalTurns(rows), observedPending, observedReceipt?.let {
+        val bound = if (shown.requestIdentity != null && shown.childTurnId == null)
+            observedCommitted?.takeIf { it.first === shown.requestIdentity }?.let { shown.bindCommittedTurn(it.first, it.second) } ?: shown
+            else shown
+        var next = bound.reconcile(rows, bound.canonicalTurns(rows), observedPending, observedReceipt?.let {
             AssistantActionQueue.ReceiptEvidence(it.capability, it.entity, it.revision)
         }, observedDraft?.capability, observedDraft?.entity,
             observedPhase == ActionPhase.WRITING, observedPhase == ActionPhase.REFUSED)
         val retired = !owns() || shown.requestToken !== vm.assistantStopAction
-        if (retired && observedPhase == ActionPhase.WRITING && next == shown) return@LaunchedEffect
+        if (retired && observedPhase == ActionPhase.WRITING && next.index == shown.index && next.stopped == null) {
+            if (next != shown) update(shown, next) // retain the own child ID while its accepted P4 finishes
+            return@LaunchedEffect
+        }
         if (retired) next = next.stop("Le fil, l’écran, la demande ou le contexte a changé. Les étapes restantes sont arrêtées.")
         else if (next.ready && AssistantActionSequences.heads(rows) != next.baseline)
             next = next.stop("Le journal a changé. Relis les étapes restantes avant de continuer.")
@@ -62,6 +70,9 @@ internal fun AssistantActionQueueHost(vm: AppModel, state: Snapshot, shown: Assi
                 shown.ready -> "${shown.receipts.size} reçu(s) vérifié(s). Action ${shown.index + 1}/${shown.steps.size} : ${shown.steps[shown.index].text}"
                 else -> "Action ${shown.index + 1}/${shown.steps.size} : ouvre sa proposition dans le fil et vérifie-la. La suivante attend son reçu."
             })
+            shown.steps.getOrNull(shown.index)?.takeIf { shown.ready && shown.referenceCurrent(it) }?.programSourceStep?.let { source ->
+                Text("Cette étape reprend le même programme que l’action ${source + 1}, avec son reçu vérifié. Son identité sera relue avant une nouvelle confirmation.")
+            }
             if (shown.ready && shown.steps[shown.index].entity?.let { entity ->
                 shown.ownedRevisions.keys.any { it == "goal:$entity" || it == "activity:$entity" || it == "goal_program:$entity" }
             } == true) Text("Cet objet a été modifié par une étape confirmée. La prochaine proposition relira sa version actuelle ; la cible ou la date demandée doit rester identique.")
@@ -77,8 +88,8 @@ internal fun AssistantActionQueueHost(vm: AppModel, state: Snapshot, shown: Assi
                             require(shown.sourceCurrent(rows)) { "La demande d’origine a été modifiée ou retirée." }
                             val fresh = Snapshot(rows, true)
                             val step = shown.steps[shown.index]
-                            val resolved = AssistantIntentOrchestrator.resolve(step.text,
-                                AssistantModelPrivacy.world(assistantWorld(fresh, vm.pack, System.currentTimeMillis())), shown.context, includeSequence = false)
+                            val resolved = AssistantIntentOrchestrator.resolve(shown.request(step),
+                                AssistantModelPrivacy.world(assistantWorld(fresh, vm.pack, System.currentTimeMillis())), shown.selector(step), includeSequence = false)
                             require(resolved?.intent?.let(AssistantActionSequences::operation) == (step.capability to step.entity)) {
                                 resolved?.explanation ?: "Cette action n’est plus disponible. Précise-la dans son contexte actuel."
                             }
@@ -87,9 +98,11 @@ internal fun AssistantActionQueueHost(vm: AppModel, state: Snapshot, shown: Assi
                             }
                             require(vm.actionDraft.value == null && vm.actionView.value == null) { "Termine ou ferme la revue déjà ouverte." }
                             if (!owns()) return@launch
-                            val accepted = vm.sendToAssistant(step.text, fresh, shown.owner, shown.context)
+                            val accepted = vm.sendToAssistant(shown.request(step), fresh, shown.owner, shown.selector(step))
                             require(accepted) { "Une autre demande a pris la main. Les étapes suivantes sont arrêtées." }
-                            update(shown, shown.copy(sending = true, beforeTurnIds = rows.filter { it.kind == "assistant_turn" }.map { it.entity }.toSet(), requestToken = vm.assistantStopAction))
+                            val requestIdentity = requireNotNull(vm.assistantRequestIdentity) { "L’identité de cette préparation n’est pas disponible." }
+                            update(shown, shown.copy(sending = true, beforeTurnIds = rows.filter { it.kind == "assistant_turn" }.map { it.entity }.toSet(),
+                                requestToken = vm.assistantStopAction, requestIdentity = requestIdentity))
                         } catch (cancelled: kotlinx.coroutines.CancellationException) { throw cancelled }
                         catch (rejected: IllegalArgumentException) { update(shown, shown.stop(rejected.message ?: "Préparation refusée.")) }
                         catch (_: Exception) { update(shown, shown.stop("La préparation est indisponible. Les étapes suivantes sont arrêtées.")) }
@@ -107,8 +120,9 @@ internal fun AssistantActionQueueHost(vm: AppModel, state: Snapshot, shown: Assi
                             if (!owns()) return@launch
                             val resumed = shown.resume(rows)
                             val world = AssistantModelPrivacy.world(assistantWorld(Snapshot(rows, true), vm.pack, System.currentTimeMillis()))
-                            for (step in shown.steps.drop(shown.index)) {
-                                val resolved = AssistantIntentOrchestrator.resolve(step.text, world, shown.context, includeSequence = false)
+                            for ((stepIndex, step) in shown.steps.withIndex().drop(shown.index)) {
+                                if (shown.referencePending(stepIndex)) continue // this source exists only after its own future confirmation
+                                val resolved = AssistantIntentOrchestrator.resolve(shown.request(step), world, shown.selector(step), includeSequence = false)
                                 require(shown.acceptsPreparation(step, resolved, rows)) {
                                     "Une étape restante n’est plus disponible avec les mêmes sources. Reformule la demande restante."
                                 }

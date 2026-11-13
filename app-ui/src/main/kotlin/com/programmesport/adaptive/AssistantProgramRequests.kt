@@ -15,19 +15,31 @@ internal object AssistantProgramRequests {
     fun candidate(text: String, selected: AssistantContextSelection?): Boolean {
         if (selected?.kind == "goal") return false
         val clean = flat(quoted.replace(text, " "))
+        if (word(clean, "cree|creer|prepare|preparer|veux|voudrais|souhaite") && word(clean, "nouveau programme|nouvelle ambition|un programme|une ambition")) return false
         if (selected?.kind != "program" && !word(clean, "programme")) return false
         return word(clean, "renomme|renommer|rebaptise|rebaptiser|reprends|reprendre|reactive|reactiver|relance|relancer|suspends|suspendre") ||
             word(clean, "mets|mettre|passe|passer|fixe|fixer|change|changer|modifie|modifier|prolonge|prolonger|retire|supprime|efface|enleve|decale|reporte|reporter") &&
                 word(clean, "pause|description|echeance|date limite|priorite")
     }
-    fun program(text: String, world: AssistantWorld, selected: AssistantContextSelection?, requestedId: String? = null): GoalProgram? {
+    fun identityText(original: String): String {
+        val clean = flat(quoted.replace(original, " "))
+        val clear = word(clean, "retire|supprime|efface|enleve")
+        val payload = if (!clear && (word(clean, "renomme|renommer|rebaptise|rebaptiser") || word(clean, "description")))
+            quoted.findAll(original).lastOrNull() else null
+        return payload?.let { original.removeRange(it.range) } ?: original
+    }
+    fun program(text: String, world: AssistantWorld, selected: AssistantContextSelection?, requestedId: String? = null,
+        reference: AssistantProgramReferences.Reference? = null): GoalProgram? {
         if (selected?.kind == "program" && world.programs.none { it.id == selected.id }) return null
-        val key = " ${flat(text)} "
+        if (reference != null) return world.programs.singleOrNull { it.id == reference.id }?.takeIf {
+            selected?.kind == "program" && selected.id == reference.id &&
+                (requestedId == null || requestedId == reference.id) && AssistantProgramReferences.accepts(reference, text, world.programs)
+        }
         val named = world.programs.filter { value ->
-            val name = flat(value.title)
-            name.length >= 3 && key.contains(" $name ") || text.split(Regex("\\s+")).contains(value.id)
+            AssistantProgramReferences.mentions(text, value.title) || text.split(Regex("\\s+")).contains(value.id)
         }
         val attached = selected?.takeIf { it.kind == "program" }?.id
+        if (attached != null && named.isEmpty() && !AssistantProgramReferences.unqualified(text)) return null
         return (named + world.programs.filter { it.id == attached }).distinctBy { it.id }.singleOrNull()
             ?.takeIf { requestedId == null || it.id == requestedId }
     }
@@ -47,11 +59,18 @@ internal object AssistantProgramRequests {
             else result.copy(facts = listOf(reason), followUps = listOf(AssistantAction(AssistantActions.OPEN_PROGRAM, "Ouvrir la fiche du programme", expected.id)))
         }
     }
-    fun resolve(original: String, world: AssistantWorld, selected: AssistantContextSelection?): AssistantIntentResolution? {
+    fun resolve(original: String, world: AssistantWorld, selected: AssistantContextSelection?,
+        reference: AssistantProgramReferences.Reference? = null): AssistantIntentResolution? {
         if (selected?.kind == "goal") return null // An adopted ambition remains a Goal; it is never its parent by alias.
-        val clean = flat(quoted.replace(original, " "))
+        val rawCommand = flat(quoted.replace(original, " "))
+        if (word(rawCommand, "cree|creer|prepare|preparer|veux|voudrais|souhaite") && word(rawCommand, "nouveau programme|nouvelle ambition|un programme|une ambition")) return null
+        val preliminary = program(identityText(original), world, selected, reference = reference)
+        val knownNames = listOfNotNull(preliminary?.title, reference?.beforeName, reference?.afterName).distinct()
+        val clean = knownNames.fold(rawCommand) { command, name ->
+            command.replace(Regex("(?<![a-z0-9])${Regex.escape(flat(name))}(?![a-z0-9])"), " ")
+        }.replace(Regex("\\s+"), " ").trim()
         val chosen = selected?.takeIf { it.kind == "program" }?.id?.let { id -> world.programs.singleOrNull { it.id == id } }
-        if (selected?.kind != "program" && !word(clean, "programme")) return null
+        if (selected?.kind != "program" && !word(rawCommand, "programme")) return null
         if (word(clean, "explique|expliquer|pourquoi|comment") || Regex("^(?:est ce|quel|quelle|quels|quelles)\\b").containsMatchIn(clean)) return null
         val pause = word(clean, "pause") && word(clean, "mets|mettre|passe|passer") || word(clean, "suspends|suspendre")
         val resume = word(clean, "reprends|reprendre|reactive|reactiver|relance|relancer")
@@ -72,7 +91,7 @@ internal object AssistantProgramRequests {
         val clear = word(clean, "retire|supprime|efface|enleve")
         val payload = if ((title || description) && !clear) quotes.lastOrNull() else null
         val identityText = payload?.let { original.removeRange(it.range) } ?: original
-        val expected = program(identityText, world, selected) ?: return refusal(
+        val expected = program(identityText, world, selected, reference = reference) ?: return refusal(
             "Choisis le programme exact avec « + Contexte » ou donne son nom complet. Aucun premier objectif ni autre programme n’est choisi.")
         if (!world.settings.assistantHealthAccess && AssistantProgramChanges.privateProgram(expected, world.goals))
             return propose(expected, expected, world)

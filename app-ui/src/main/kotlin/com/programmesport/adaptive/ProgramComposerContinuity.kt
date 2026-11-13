@@ -22,24 +22,35 @@ internal class ProgramComposerContinuity {
         private set
     var error by mutableStateOf<String?>(null)
         private set
+    var revision by mutableLongStateOf(0L)
+        private set
+    fun replace(expectedRevision: Long, values: List<Goal>): Boolean {
+        if (revision != expectedRevision || pending != null || committed != null || editor != null) return false
+        replace(values)
+        return true
+    }
     fun replace(values: List<Goal>) {
         if (pending != null || committed != null) return
         require(values.map { it.id }.distinct().size == values.size) { "Un objectif ne peut figurer qu’une fois." }
         rows = values.map { value -> Row(value, rows.find { it.value.id == value.id }?.source) }
+        revision++
         error = null
     }
     fun attach(source: Goal): Boolean {
         if (pending != null || committed != null || editor != null || source.programId != null || rows.any { it.value.id == source.id }) return false
         rows = rows + Row(source.copy(programId = id, modified = System.currentTimeMillis()), source)
+        revision++
         return true
     }
-    fun open(source: Goal?): Editor? {
-        if (pending != null || committed != null || editor != null) return null
-        return Editor(UUID.randomUUID().toString(), source).also { editor = it }
+    fun open(source: Goal?, expectedRevision: Long = revision): Editor? {
+        if (revision != expectedRevision || pending != null || committed != null || editor != null ||
+            source != null && rows.none { it.value == source }) return null
+        return Editor(UUID.randomUUID().toString(), source).also { editor = it; revision++ }
     }
     fun cancel(lease: Editor?): Boolean {
         if (lease == null || editor != lease) return false
         editor = null
+        revision++
         return true
     }
     fun accept(lease: Editor?, value: Goal, useCommon: Boolean): Boolean {
@@ -57,7 +68,11 @@ internal class ProgramComposerContinuity {
     fun conflicts(current: List<Goal>): Set<String> = rows.filter { row ->
         current.singleOrNull { it.id == row.value.id } != row.source
     }.map { it.value.id }.toSet()
-    fun begin(program: GoalProgram, current: List<Goal>): Submission? {
+    fun begin(program: GoalProgram, current: List<Goal>, expectedRevision: Long = revision): Submission? {
+        if (revision != expectedRevision) {
+            error = "L’ordre ou les objectifs du brouillon ont changé. Relis-les avant de confirmer."
+            return null
+        }
         if (pending != null || committed != null || editor != null) return null
         if (conflicts(current).isNotEmpty()) {
             error = "Un objectif source a changé ou a été retiré. Retire-le du brouillon puis rattache sa version actuelle pour la relire."
@@ -65,12 +80,12 @@ internal class ProgramComposerContinuity {
         }
         require(program.id == id && program.created == created && program.goalOrder == rows.map { it.value.id })
         return Submission(UUID.randomUUID().toString(), program, rows.map { it.value }, rows.associate { it.value.id to it.source })
-            .also { pending = it; error = null }
+            .also { pending = it; revision++; error = null }
     }
     fun fail(ticket: Submission, reason: String) {
-        if (pending?.token == ticket.token) { pending = null; error = reason }
+        if (pending?.token == ticket.token) { pending = null; revision++; error = reason }
     }
     fun complete(ticket: Submission) {
-        if (pending?.token == ticket.token) { pending = null; committed = ticket; error = null }
+        if (pending?.token == ticket.token) { pending = null; committed = ticket; revision++; error = null }
     }
 }

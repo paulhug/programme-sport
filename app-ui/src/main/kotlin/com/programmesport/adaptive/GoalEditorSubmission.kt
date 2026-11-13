@@ -17,18 +17,27 @@ internal class GoalEditorSubmission {
         private set
     var accepted by mutableStateOf<Ticket?>(null)
         private set
+    var revision by mutableLongStateOf(0L)
+        private set
+    private var delivered: Ticket? = null
     fun begin(source: Goal?, parent: GoalProgram?, value: Goal): Ticket? {
         if (pending != null || accepted != null) return null
         require(source == null || source.id == value.id && source.created == value.created)
-        return Ticket(source, parent, value).also { pending = it }
+        return Ticket(source, parent, value).also { pending = it; revision++ }
     }
     fun fail(ticket: Ticket): Boolean {
         if (pending !== ticket) return false
         pending = null
+        revision++
         return true
     }
     fun accept(ticket: Ticket) {
-        if (pending === ticket) { pending = null; accepted = ticket }
+        if (pending === ticket) { pending = null; accepted = ticket; revision++ }
+    }
+    fun acknowledge(ticket: Ticket): Boolean {
+        if (accepted !== ticket || delivered === ticket) return false
+        delivered = ticket
+        return true
     }
 }
 

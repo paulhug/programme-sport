@@ -269,6 +269,15 @@ private fun AssistantScreenWithSwitch(
     fun openReview(turn: AssistantTurn, action: AssistantAction, reviewLifecycleEpoch: Long,
         outdoorCurrent: () -> Boolean, isCurrent: () -> Boolean) {
         if (!isCurrent() || vm.assistantPending.value != null) return
+        // Bind the own committed child synchronously before any P4 can be opened. A later lock
+        // may clear the VM acknowledgement while an already accepted confirmation finishes.
+        val queued = actionQueue
+        val committed = vm.assistantCommittedTurn.value
+        val queuedStep = queued?.steps?.getOrNull(queued.index)
+        if (queued != null && queued.stopped == null && queued.childTurnId == null && queued.requestIdentity != null &&
+            committed != null && committed.first === queued.requestIdentity && committed.second == turn.id && queuedStep != null &&
+            turn.conversation == queued.owner && turn.userText == queued.request(queuedStep) && turn.selectedContext == queued.selector(queuedStep))
+            actionQueue = queued.bindCommittedTurn(committed.first, committed.second)
         val reviewRequestToken = vm.assistantStopAction
         scope.launch {
             val lease = vm.repo.beginAssistantCommit(turn.conversation)

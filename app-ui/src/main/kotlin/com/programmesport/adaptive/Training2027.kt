@@ -811,8 +811,7 @@ private fun SetCard(d: SetDraft, change: (SetDraft) -> Unit, inventory: List<Equ
                     enabled = !busy,
                     onValueChange = { raw ->
                         if (editable()) {
-                            val kg = raw.trim().replace(',', '.').toDoubleOrNull()
-                            update(d.copy(load = d.load.copy(kg = kg), loadFromPrevious = false))
+                            update(SetLoadEntry.apply(d, raw))
                             enteredKg = raw
                         }
                     },

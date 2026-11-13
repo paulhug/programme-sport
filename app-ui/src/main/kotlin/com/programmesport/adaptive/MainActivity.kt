@@ -1432,10 +1432,7 @@ fun SportApp(
             if(it==null) vm.cancelBackupExport()
             else protectedAction.request("Exporter la sauvegarde chiffrée") { vm.exportBackup(it) }
         }
-    val csvExport =
-        rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) {
-            it?.let {uri -> protectedAction.request("Exporter les données personnelles en CSV") {vm.exportCsv(uri)} }
-        }
+    val startCsvExport=rememberCsvExportPicker(vm)
     val import =
         rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) {
             it?.let(vm::inspect)
@@ -2478,7 +2475,7 @@ fun SportApp(
                 { modal = null },
             ) {
                 modal = null
-                csvExport.launch("programme-sport-${LocalDate.now()}.csv")
+                startCsvExport()
             }
         "activity-details" -> activity?.let { saved ->
             ActivityRecordDetails(saved, vm.pack,

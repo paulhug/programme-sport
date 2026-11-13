@@ -25,19 +25,24 @@ internal class GoalEditorContinuity(initial: Goal?, initialParent: GoalProgram? 
     val submissions = GoalEditorSubmission()
     var failure by mutableStateOf<String?>(null)
     var conflict by mutableStateOf(false)
+    var revision by mutableLongStateOf(0L)
+        private set
     private var acknowledged = false
     private var acknowledgedGoal: Goal? = null
     private var acknowledgedParent: GoalProgram? = null
+    fun retireInteraction() { revision++ }
     fun observe(latest: Goal?, latestParent: GoalProgram?) {
         if (submissions.pending != null || submissions.accepted != null) return
         if (!matches(latest, latestParent) && !(acknowledged && acknowledgedGoal == latest && acknowledgedParent == latestParent)) {
             failure = null
             conflict = true
+            revision++
         }
     }
     fun keepDraft(latest: Goal?, latestParent: GoalProgram?) {
         acknowledged = true; acknowledgedGoal = latest; acknowledgedParent = latestParent
         conflict = false
+        revision++
     }
     fun matches(latest: Goal?, latestParent: GoalProgram? = null) = source == latest && parent == latestParent
     fun reload(latest: Goal, latestParent: GoalProgram? = null) {
@@ -48,6 +53,7 @@ internal class GoalEditorContinuity(initial: Goal?, initialParent: GoalProgram? 
         conflict = false
         acknowledged = false; acknowledgedGoal = null; acknowledgedParent = null
         fields.clear()
+        revision++
     }
 }
 
@@ -97,13 +103,17 @@ internal fun GoalEditorContinuityHost(
                 val finishLeave: () -> Unit = { if (ownsRevision()) { memory.releaseEditor(owner); close() } }
                 val pending = session.submissions.pending
                 val accepted = session.submissions.accepted
-                val leave: () -> Unit = {
+                val gestures = rememberConsentSettingsGestures(Triple(ownerRevision, session.revision, session.submissions.revision)) {
+                    Triple(privateState.revision, session.revision, session.submissions.revision)
+                }
+                val leave = gestures.bind {
                     if (session.submissions.pending == null && session.submissions.accepted == null) finishLeave()
                 }
                 LaunchedEffect(accepted?.id, lifecycleState) {
                     // After onSaveInstanceState the old composition may still exist. Retain its RAM receipt
                     // until a resumed host can close the actually visible/restored form.
-                    if (accepted != null && lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED) && ownsRevision()) {
+                    if (accepted != null && lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED) && ownsRevision() &&
+                        session.submissions.acknowledge(accepted)) {
                         acceptedEffect?.invoke(accepted.value)
                         finishLeave()
                     }
@@ -117,7 +127,7 @@ internal fun GoalEditorContinuityHost(
                     val zone = LocalGoalFormZone.current
                     val metadata = rememberSaveable { GoalInheritedMetadataDraft(session.source, session.parent, zone) }
                     CompositionLocalProvider(LocalGoalInheritedMetadata provides metadata, LocalGoalEditorPrograms provides availablePrograms) {
-                        content(session.source, leave) { value ->
+                        content(session.source, leave, gestures.repeated<Goal> { value ->
                             if (!ownsRevision() || session.submissions.pending != null || session.submissions.accepted != null) {
                                 // A queued second gesture cannot start another write or rebase the frozen source.
                             } else if (session.matches(current, currentParent)) {
@@ -132,22 +142,27 @@ internal fun GoalEditorContinuityHost(
                                             { reason -> if (session.submissions.fail(ticket)) session.failure = reason },
                                             { if (ownsRevision()) session.submissions.accept(ticket) else session.submissions.fail(ticket) })
                                     }
-                                } else if (parentSave != null) parentSave(session.source, session.parent, result) { session.failure = it }
-                                else commit(session.source, result)
+                                } else {
+                                    // Legacy callbacks have no receipt, but a valid intent still retires
+                                    // this rendered gesture. Validation failures remain retryable.
+                                    session.retireInteraction()
+                                    if (parentSave != null) parentSave(session.source, session.parent, result) { session.failure = it }
+                                    else commit(session.source, result)
+                                }
                             } else session.conflict = true
-                        }
+                        })
                     }
                 }
                 val failure = session.failure
                 if (failure != null && !session.conflict) AlertDialog(
-                    onDismissRequest = { session.failure = null },
+                    onDismissRequest = gestures.bind { session.failure = null },
                     modifier = Modifier.testTag("goal-save-refused"),
                     title = { Text("L’objectif n’a pas été enregistré") },
                     text = { Text(failure + " Ton brouillon est conservé.") },
-                    confirmButton = { TextButton({ session.failure = null }) { Text("Continuer la saisie") } },
+                    confirmButton = { TextButton(gestures.bind { session.failure = null }) { Text("Continuer la saisie") } },
                 )
                 if (session.conflict || missingOriginal) AlertDialog(
-                    onDismissRequest = { if (missingOriginal) leave() else session.keepDraft(current, currentParent) },
+                    onDismissRequest = gestures.bind { if (missingOriginal) finishLeave() else session.keepDraft(current, currentParent) },
                     modifier = Modifier.testTag("goal-source-changed"),
                     title = { Text(if (current == null) "Cet objectif n’est plus enregistré" else "L’objectif ou son programme a changé") },
                     text = { Text(if (missingOriginal)
@@ -160,12 +175,12 @@ internal fun GoalEditorContinuityHost(
                             "Le programme parent n’est plus disponible. Ton brouillon est conservé et aucun autre programme ne le remplace. Recharger accepte explicitement l’objectif sans ce parent."
                         else "Ton brouillon est conservé. Il ne remplacera pas la nouvelle version. Recharger remplacera les saisies non enregistrées par l’objectif actuel.") },
                     confirmButton = {
-                        TextButton({ current?.let { session.reload(it, currentParent) } ?: leave() }, Modifier.testTag("goal-reload-source")) {
+                        TextButton(gestures.bind { current?.let { session.reload(it, currentParent) } ?: finishLeave() }, Modifier.testTag("goal-reload-source")) {
                             Text(if (current == null) "Fermer l’éditeur" else "Recharger l’objectif actuel")
                         }
                     },
                     dismissButton = {
-                        if (!missingOriginal) TextButton({ session.keepDraft(current, currentParent) }, Modifier.testTag("goal-keep-draft")) { Text("Garder mon brouillon") }
+                        if (!missingOriginal) TextButton(gestures.bind { session.keepDraft(current, currentParent) }, Modifier.testTag("goal-keep-draft")) { Text("Garder mon brouillon") }
                     },
                 )
                 if (pending != null || accepted != null) FormDialog("Traitement de la demande", {}, dismissEnabled = false) {

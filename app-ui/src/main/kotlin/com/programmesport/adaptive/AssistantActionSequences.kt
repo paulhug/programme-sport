@@ -6,7 +6,8 @@ import kotlinx.serialization.encodeToString
 /** Explicit command boundaries only; a conjunction within an ambition is never a batch. */
 internal object AssistantActionSequences {
     data class Step(val text: String, val label: String, val binding: String,
-        val capability: String, val entity: String?, val effect: String? = null)
+        val capability: String, val entity: String?, val effect: String? = null,
+        val selector: AssistantContextSelection? = null, val requestText: String? = null, val programSourceStep: Int? = null)
     private val boundary = Regex("\\s*(?:;|\\bet puis\\b|\\bpuis\\b|\\bensuite\\b|(?:\\bet|[+&])\\s+(?=(?:deplace|déplace|reporte|reprends|reprendre|reactive|réactive|renomme|renommer|retire|modifie|change|ajuste|mets|prepare|prépare|remplace|raccourcis|prevois|prévois|prends|veux|ouvre|affiche|envoie|supprime|annule|cree|crée|demarre|démarre|active|desactive|désactive|termine|arrete|arrête|exporte|sauvegarde|reserve|réserve)\\b))\\s*", RegexOption.IGNORE_CASE)
 
     fun operation(intent: AssistantExecutableIntent): Pair<String, String?>? = when (intent) {
@@ -59,18 +60,55 @@ internal object AssistantActionSequences {
             add(text.substring(start).trim())
         }.filter { it.isNotEmpty() }
         if (clauses.size < 2) return null
-        val resolutions = clauses.map { AssistantIntentOrchestrator.resolve(it, world, selected, includeSequence = false) }
+        var preview = world
+        var reference: AssistantProgramReferences.Reference? = null
+        val resolved = clauses.mapIndexed { index, clause ->
+            val source = reference
+            val identity = AssistantProgramRequests.identityText(clause)
+            val selector = source?.let { AssistantContextSelection("program", it.id) }
+            val candidate = selector != null && AssistantProgramRequests.candidate(clause, selector)
+            val linked = candidate && source != null && AssistantProgramReferences.accepts(source, identity, preview.programs)
+            val ambiguous = candidate && source != null && AssistantProgramReferences.ambiguous(source, identity, preview.programs)
+            var resolution = if (ambiguous) AssistantIntentResolution(null,
+                "Cette référence peut désigner le programme renommé ou un autre programme. Choisis explicitement son contexte ; aucun alias n’est deviné.")
+                else if (linked) AssistantProgramRequests.resolve(clause, preview, selector, source)
+                else AssistantIntentOrchestrator.resolve(clause, preview, selected, includeSequence = false)
+            val intent = resolution?.intent
+            var requestText: String? = null
+            if (intent is AssistantExecutableIntent.ProgramChange) {
+                val review = AssistantProgramChanges.review(intent.expected, intent.after, preview.goals,
+                    preview.settings.assistantHealthAccess, preview.now, preview.zone)
+                var sourceAccepted = true
+                val parsedBinding = requireNotNull(resolution).actionBinding()
+                if (linked) {
+                    val canonicalRequest = AssistantProgramReferences.request(review, preview.zone)
+                    requestText = canonicalRequest
+                    val canonical = AssistantProgramRequests.resolve(canonicalRequest, preview, selector)
+                    if (canonical == null || canonical.actionBinding() != parsedBinding || canonical.intent?.let(::effect) != effect(intent)) {
+                        resolution = AssistantIntentResolution(null, "Cette référence demande une précision avant de préparer une nouvelle revue.")
+                        sourceAccepted = false
+                    }
+                }
+                if (sourceAccepted) {
+                    reference = AssistantProgramReferences.from(review, index)
+                    // Only a programme proposal is projected here. No engine Input, actual or journal head changes.
+                    preview = preview.copy(programs = preview.programs.map { if (it.id == intent.expected.id) intent.after else it })
+                }
+            }
+            Triple(clause, resolution, if (linked) Triple(selector, requestText, source?.sourceStep) else null)
+        }
         // Semicolons in quoted descriptions/programmes do not by themselves request multiple actions.
-        if (resolutions.none { it != null }) return null
+        if (resolved.none { it.second != null }) return null
         if (clauses.size > 4) return AssistantIntentResolution(null,
             "Cette demande contient plus de quatre actions. Précise un premier groupe de quatre au maximum ; rien n’est exécuté.")
-        val steps = clauses.zip(resolutions).map { (clause, resolution) ->
+        val steps = resolved.map { (clause, resolution, link) ->
             val operation = resolution?.intent?.let(::operation)
             if (operation == null) return AssistantIntentResolution(null,
                 "Je ne peux pas enchaîner toutes ces actions avec leurs reçus vérifiés. « $clause » demande un geste séparé ou une précision. " +
                     (resolution?.explanation ?: "Précise cette action.") + " Aucune des actions de cette demande n’est appliquée.")
             val accepted = requireNotNull(resolution)
-            Step(clause, requireNotNull(accepted.label), requireNotNull(accepted.actionBinding()), operation.first, operation.second, effect(requireNotNull(accepted.intent)))
+            Step(clause, requireNotNull(accepted.label), requireNotNull(accepted.actionBinding()), operation.first, operation.second,
+                effect(requireNotNull(accepted.intent)), link?.first, link?.second, link?.third)
         }
         return AssistantIntentResolution(AssistantExecutableIntent.Sequence(steps),
             "Je peux préparer ces ${steps.size} actions une par une. Chaque action aura sa propre revue et sa confirmation ; la suivante sera relue après le reçu de la précédente.",
@@ -94,14 +132,36 @@ internal data class AssistantActionQueue(
     val receipts: List<String> = emptyList(), val stopped: String? = null, val resumable: Boolean = false,
     val stopAfterReceipt: Boolean = false,
     val ownedRevisions: Map<String, String> = emptyMap(),
+    val requestIdentity: Any? = null,
 ) {
     data class ReceiptEvidence(val capability: String, val entity: String, val revision: String)
     val done get() = index == steps.size
     val ready get() = !done && stopped == null && !sending && childTurnId == null && !stopAfterReceipt
+    fun bindCommittedTurn(identity: Any, turnId: String): AssistantActionQueue {
+        if (requestIdentity !== identity || turnId.isBlank() || turnId in beforeTurnIds || childTurnId != null && childTurnId != turnId)
+            return stop("L’accusé de préparation n’appartient pas à cette requête. Aucun reçu étranger n’est repris.")
+        return copy(childTurnId = turnId)
+    }
+    fun selector(step: AssistantActionSequences.Step) = step.selector ?: context
+    fun request(step: AssistantActionSequences.Step) = step.requestText ?: step.text
+    fun referencePending(stepIndex: Int): Boolean {
+        val step = steps.getOrNull(stepIndex) ?: return false
+        val source = step.programSourceStep ?: return false
+        val entity = step.entity ?: return false
+        return source >= index && source < stepIndex && steps.getOrNull(source)?.let {
+            it.entity == step.entity && it.capability in setOf("pause_program", "resume_program", "edit_program_metadata")
+        } == true && step.selector == AssistantContextSelection("program", entity)
+    }
+    fun referenceCurrent(step: AssistantActionSequences.Step): Boolean {
+        val source = step.programSourceStep ?: return true
+        val key = "goal_program:${step.entity ?: return false}"
+        return source < index && step.selector == AssistantContextSelection("program", step.entity) &&
+            receipts.getOrNull(source)?.let { it == ownedRevisions[key] && it == baseline[key] } == true
+    }
     /** A fresh preparation may use an own confirmed source, never a changed requested effect. */
     fun acceptsPreparation(step: AssistantActionSequences.Step, resolution: AssistantIntentResolution?, rows: List<Entry>): Boolean {
         if (!ready && !(resumable && stopped != null && !done && !sending && childTurnId == null)) return false
-        if (!sourceCurrent(rows) || AssistantActionSequences.heads(rows) != baseline) return false
+        if (!referenceCurrent(step) || !sourceCurrent(rows) || AssistantActionSequences.heads(rows) != baseline) return false
         val intent = resolution?.intent ?: return false
         if (AssistantActionSequences.operation(intent) != (step.capability to step.entity)) return false
         if (resolution.actionBinding() == step.binding) return true
@@ -131,7 +191,7 @@ internal data class AssistantActionQueue(
     }
     /** All child and domain facts come from the SAME immutable current-heads query. */
     fun canonicalTurns(rows: List<Entry>): List<AssistantTurn> {
-        if (ready || stopped != null || done) return emptyList()
+        if (ready || stopped != null || done || requestIdentity != null && childTurnId == null) return emptyList()
         return rows.asSequence().filter { it.kind == "assistant_turn" && !it.deleted &&
             if (childTurnId != null) it.entity == childTurnId else it.entity !in beforeTurnIds }
             .mapNotNull { runCatching { Codec.json.decodeFromString<AssistantTurn>(it.payload) }.getOrNull() }
@@ -149,10 +209,16 @@ internal data class AssistantActionQueue(
             else -> this
         }
         val step = steps[index]
+        if (requestIdentity != null && childTurnId == null) return when {
+            !sourceValid -> stop("La demande d’origine a changé. Les étapes restantes sont arrêtées.")
+            pending == request(step) || writing -> this
+            else -> stop("Cette préparation n’a pas produit son propre tour vérifié. Aucun autre reçu n’est repris.")
+        }
+        if (!referenceCurrent(step)) return stop("Le reçu du programme référencé n’est pas disponible. Aucune étape suivante n’est préparée.")
         val currentHeads = AssistantActionSequences.heads(rows)
         val child = if (childTurnId != null) turns.singleOrNull { it.id == childTurnId && it.conversation == owner }
-            else turns.filter { it.id !in beforeTurnIds && it.conversation == owner && it.userText == step.text && it.selectedContext == context }.singleOrNull()
-        if (child != null && (child.userText != step.text || child.selectedContext != context))
+            else turns.filter { it.id !in beforeTurnIds && it.conversation == owner && it.userText == request(step) && it.selectedContext == selector(step) }.singleOrNull()
+        if (child != null && (child.userText != request(step) || child.selectedContext != selector(step)))
             return stop("Le tour de préparation a changé de demande ou de contexte. Les étapes suivantes sont arrêtées.")
         if (child?.confirmed == true) {
             val kind = when (step.capability) {
@@ -171,7 +237,7 @@ internal data class AssistantActionQueue(
             if (exact == null) return if (writing) this else stop("Le reçu exact de cette action n’est pas disponible. Relis le résultat avant de poursuivre.")
             val changed = (baseline.keys + currentHeads.keys).filter { baseline[it] != currentHeads[it] }
             val next = copy(index = index + 1, baseline = currentHeads, sending = false, childTurnId = null,
-                reviewSeen = false, beforeTurnIds = emptySet(), receipts = receipts + exact.revision,
+                reviewSeen = false, beforeTurnIds = emptySet(), requestIdentity = null, receipts = receipts + exact.revision,
                 ownedRevisions = ownedRevisions + ("$kind:${exact.entity}" to exact.revision))
             if (stopAfterReceipt) return next.stop("File arrêtée après le reçu de la confirmation déjà engagée. Aucune étape suivante ne sera préparée.")
             if (!sourceValid) return next.stop("La demande d’origine a changé. Le reçu confirmé est conservé ; les étapes restantes sont arrêtées.")
@@ -181,9 +247,9 @@ internal data class AssistantActionQueue(
         if (stopAfterReceipt) return stop("File arrêtée. Aucun reçu supplémentaire n’a été confirmé ; les précédents restent conservés.")
         if (!sourceValid) return stop("La demande d’origine a changé ou a été retirée. Les étapes restantes sont arrêtées.")
         if (currentHeads != baseline) return stop("Le journal a changé. Relis la demande restante dans son nouveau contexte.")
-        if (pending != null) return if (pending == step.text) this else stop("Une autre demande est en cours. Cette file est arrêtée.")
+        if (pending != null) return if (pending == request(step)) this else stop("Une autre demande est en cours. Cette file est arrêtée.")
         if (child == null) return stop("La préparation a été interrompue ou n’a pas produit de tour vérifiable.")
-        if (child.userText != step.text || child.selectedContext != context || child.actions.none { it.kind == AssistantActions.REVIEW })
+        if (child.userText != request(step) || child.selectedContext != selector(step) || child.actions.none { it.kind == AssistantActions.REVIEW })
             return stop("Cette action demande une précision ou a été refusée. Les étapes suivantes sont arrêtées.")
         if (draftCapability != null && (draftCapability != step.capability || step.entity != null && draftEntity != step.entity))
             return stop("Une autre revue a été ouverte. Cette file est arrêtée.")
