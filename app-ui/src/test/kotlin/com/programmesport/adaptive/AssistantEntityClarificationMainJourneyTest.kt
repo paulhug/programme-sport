@@ -5,6 +5,7 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.lifecycle.ViewModelProvider
 import com.programmesport.*
 import kotlinx.coroutines.*
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.sync.Mutex
 import org.junit.Assert.*
 import org.junit.Rule
@@ -45,10 +46,21 @@ class AssistantEntityClarificationMainJourneyTest {
         compose.onNodeWithTag("assistant-input").performTextReplacement(a.name)
         compose.onNodeWithTag("assistant-input").assertIsDisplayed()
         compose.onNodeWithTag("assistant-send").assertIsDisplayed()
+        val observedMessages=java.util.concurrent.CopyOnWriteArrayList<String>()
+        val observationScope=CoroutineScope(SupervisorJob()+Dispatchers.Unconfined)
+        observationScope.launch {vm.message.filterNotNull().collect {observedMessages+=it}}
+        val replyButton=compose.onNodeWithTag("assistant-send").fetchSemanticsNode()
+        println("CLARIFICATION_SYNTHETIC_BEFORE_CLICK button=${replyButton.boundsInRoot}; window=${replyButton.boundsInWindow}; draftMatches=${vm.assistantDraft==a.name}; pending=${vm.assistantPending.value!=null}")
         tap("assistant-send")
-        compose.awaitOrDump("second source question") {
-            compose.onAllNodesWithText("À préciser : $secondClause").fetchSemanticsNodes().isNotEmpty()
-        }
+        compose.runOnIdle { println("CLARIFICATION_SYNTHETIC_AFTER_CLICK draftMatches=${vm.assistantDraft==a.name}; pending=${vm.assistantPending.value!=null}; message=${vm.message.value}; failed=${vm.assistantFailed.value!=null}") }
+        try {
+            compose.awaitOrDump("second source question") {
+                compose.onAllNodesWithText("À préciser : $secondClause").fetchSemanticsNodes().isNotEmpty()
+            }
+        } catch (error: AssertionError) {
+            println("CLARIFICATION_SYNTHETIC_TIMEOUT draftMatches=${vm.assistantDraft==a.name}; pending=${vm.assistantPending.value!=null}; messages=$observedMessages; failed=${vm.assistantFailed.value!=null}")
+            throw error
+        } finally {observationScope.cancel()}
         compose.runOnIdle {oldChoice()}
         assertNull(vm.assistantPending.value);assertNull(vm.actionDraft.value)
         compose.repositoryFixture {
