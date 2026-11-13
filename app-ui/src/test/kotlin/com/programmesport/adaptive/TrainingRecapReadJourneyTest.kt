@@ -47,7 +47,7 @@ class TrainingRecapReadJourneyTest {
                 TrainingRecap2027(report, {}, {}, ask = { asks++ })
             }
         } }
-        val oldAsk = requireNotNull(compose.onNodeWithTag("training-recap-ask").fetchSemanticsNode().config[SemanticsActions.OnClick].action)
+        val oldAsk = compose.onNodeWithTag("training-recap-ask").captureApplicationClick()
         val oldAccessibility = customAsk("training-recap-set-reading-actual")
         compose.runOnIdle {
             rendered = rendered.copy(actual = listOf(actual.copy(load = actual.load.copy(kg = 10.0625), rpe = null, rir = 3)))
