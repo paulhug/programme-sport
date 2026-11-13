@@ -4,7 +4,8 @@ import com.programmesport.*
 
 /** Only parameters consumed by RouteService/RouteMath/RouteDuration. No road-class exclusion API exists. */
 internal data class AssistantRoutePreferences(val mode: RunMode = RunMode.EASY,
-    val paceSecondsPerKm: Int? = null, val speedKmh: Double? = null, val desiredAscentM: Double? = null) {
+    val paceSecondsPerKm: Int? = null, val speedKmh: Double? = null, val desiredAscentM: Double? = null,
+    val easyIntensity: Boolean = false) {
     fun apply(request: RouteRequest) = request.copy(mode = mode, paceSecondsPerKm = paceSecondsPerKm,
         speedKmh = speedKmh, desiredAscentM = desiredAscentM)
     fun acceptsCalculated(route: RunningRoute, travel: TravelMode): Boolean = route.travel == travel && route.mode == mode &&
@@ -19,6 +20,7 @@ internal data class AssistantRoutePreferences(val mode: RunMode = RunMode.EASY,
             RunMode.HILLS -> add("Type côtes demandé : le relief calculé devra être vérifié.")
             else -> Unit
         }
+        if (easyIntensity) add("Rythme tranquille demandé : c’est une intensité, pas un relief ; le tracé n’est pas choisi plus plat ni plus facile.")
         paceSecondsPerKm?.let { add("Allure explicitement saisie : ${PaceInput.explanation(it)} ; repère indicatif, hors pauses et difficulté.") }
         speedKmh?.let { add("Vitesse explicitement saisie : ${number(it)} km/h ; repère indicatif, hors relief, circulation et pauses.") }
         desiredAscentM?.let { add("Dénivelé positif souhaité : ${number(it)} m. Une valeur inconnue ou inférieure ne sera pas présentée comme atteinte.") }
@@ -35,7 +37,7 @@ internal object AssistantOutdoorLanguage {
     private val speed = Regex("(?<![\\d.,])([−-]?\\d+(?:[.,]\\d+)?)\\s*km\\s*/\\s*h\\b", options)
     private val ascent = Regex("(?:([−-]?\\d+(?:[.,]\\d+)?)\\s*(?:m|mètres?|metres?)\\s*(?:D\\+|de dénivelé(?: positif)?|de denivele(?: positif)?|de montée|de montee)|(?:D\\+|dénivelé(?: positif)?|denivele(?: positif)?)\\s*(?:de\\s*)?([−-]?\\d+(?:[.,]\\d+)?)\\s*(?:m|mètres?|metres?)?)", options)
     private val distance = Regex("(?<![\\d.,])([−-]?\\d+(?:[.,]\\d+)?)\\s*(km|kilomètres?|kilometres?|m|mètres?|metres?)\\b", options)
-    private val unsupported = Regex("\\b(?:nationales?|autoroutes?|circulation|voitures?|eclaire|eclairage|securise|securisee|sans risque|accessible|poussette|fauteuil|ombrage|ombre|ravitaillement|point d eau|points d eau|boue|meteo|neige|verglas|interdit|prive|privee|vtt|fractionne|navette|navettes|intervalle|intervalles|terrain|gravier|sable|goudron|asphalte|bitume|pave|paves|technique|techniques|facile|faciles|dur|dure|durs|dures|tranquille|tranquilles|calme|calmes|difficile|difficiles|plat|plate|plats|plates|raide|raides|obligatoirement|uniquement|exclusivement|entierement)\\b")
+    private val unsupported = Regex("\\b(?:nationales?|autoroutes?|circulation|voitures?|eclaire|eclairage|securise|securisee|sans risque|accessible|poussette|fauteuil|ombrage|ombre|ravitaillement|point d eau|points d eau|boue|meteo|neige|verglas|interdit|prive|privee|vtt|fractionne|navette|navettes|intervalle|intervalles|terrain|gravier|sable|goudron|asphalte|bitume|pave|paves|technique|techniques|facile|faciles|dur|dure|durs|dures|calme|calmes|difficile|difficiles|plat|plate|plats|plates|raide|raides|obligatoirement|uniquement|exclusivement|entierement)\\b")
     private val bounded = Regex("\\b(?:maximum|maxi|max|minimum|au plus|au moins|moins de|plus de|pas plus|avant|exactement|en moins de|entre|ou|soit)\\b")
 
     fun parse(original: String, travel: TravelMode): AssistantOutdoorWords {
@@ -54,6 +56,12 @@ internal object AssistantOutdoorLanguage {
             remaining = remaining.replaceRange((lead?.range?.first ?: range.first)..range.last, " ")
         }
         fun strip(match: MatchResult) = stripRange(match.range)
+        // V1.1 lot 5 : «tranquille», «en endurance» disent l'intensité, jamais le terrain.
+        val intensity = Regex("(?<![\\p{L}\\p{N}_])(?:tranquilles?|tranquillement|en endurance|en aisance|à allure facile|a allure facile|cool)(?![\\p{L}\\p{N}_])", options)
+        if (intensity.containsMatchIn(remaining)) {
+            preferences = preferences.copy(easyIntensity = true)
+            while (true) { val found = intensity.find(remaining) ?: break; remaining = remaining.replaceRange(found.range, " ") }
+        }
         val clean = flat(original)
         val bike = Regex("\\b(?:velo|cyclisme|cyclable|pedaler)\\b").containsMatchIn(clean)
         val pedestrian = Regex("\\b(?:pied|marche|marchant|randonnee|course|courant|footing)\\b").containsMatchIn(clean)
@@ -86,7 +94,7 @@ internal object AssistantOutdoorLanguage {
         val modes = listOf(
             Regex("\\b(?:trail|sur sentiers?|sur chemins?)\\b", options) to RunMode.TRAIL,
             Regex("\\b(?:sur route|en mode route)\\b", options) to RunMode.ROAD,
-            Regex("\\b(?:en côtes|en cotes|avec des côtes|avec des cotes)\\b", options) to RunMode.HILLS)
+            Regex("(?<![\\p{L}\\p{N}_])(?:en côtes|en cotes|avec des côtes|avec des cotes|vallonnée?s?|avec du dénivelé|avec du denivele|avec des montées|avec des montees|qui grimpe)(?![\\p{L}\\p{N}_])", options) to RunMode.HILLS)
         val matchedModes = modes.filter { it.first.containsMatchIn(remaining) }
         if (matchedModes.map { it.second }.distinct().size > 1) return rejected("Choisis un seul type de parcours : route, trail ou côtes.")
         if (travel == TravelMode.BIKE && matchedModes.any { it.second == RunMode.HILLS })

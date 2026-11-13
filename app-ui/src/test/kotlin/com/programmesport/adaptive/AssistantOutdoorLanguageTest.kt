@@ -29,6 +29,26 @@ class AssistantOutdoorLanguageTest {
         }
     }
 
+    @Test fun easyIntensityAndRollingTerrainAreUnderstoodWithoutInventingAGuarantee() {
+        for (text in listOf("Prépare une boucle tranquille de 8 km depuis Dijon", "Prépare une boucle de 8 km en endurance depuis Dijon")) {
+            val words = AssistantOutdoorLanguage.parse(text, TravelMode.RUN)
+            assertNull(text, words.problem)
+            assertEquals(8000.0, words.distanceM!!, 0.0)
+            assertEquals(RunMode.EASY, words.preferences.mode)
+            assertTrue(words.preferences.easyIntensity)
+            assertTrue(words.preferences.facts().any { it.contains("pas un relief") })
+            assertFalse(words.remaining.contains("tranquille") || words.remaining.contains("endurance"))
+        }
+        for (text in listOf("Prépare une boucle vallonnée de 10 km depuis Dijon", "Prépare une boucle de 10 km avec du dénivelé depuis Dijon")) {
+            val words = AssistantOutdoorLanguage.parse(text, TravelMode.RUN)
+            assertNull(text, words.problem)
+            assertEquals(RunMode.HILLS, words.preferences.mode)
+            assertNull("No ascent figure is invented", words.preferences.desiredAscentM)
+        }
+        for (text in listOf("Prépare une boucle plate de 8 km depuis Dijon", "Prépare une boucle facile de 8 km depuis Dijon", "Prépare une boucle calme de 8 km depuis Dijon"))
+            assertNotNull("Terrain or traffic promises stay refused: $text", AssistantOutdoorLanguage.parse(text, TravelMode.RUN).problem)
+    }
+
     @Test fun distanceRoadAndExplicitPaceReachTheActualLoopRequest() {
         val intent = loop("Prépare une boucle de 8 km depuis Dijon à 6:30 min/km sur route")
         assertEquals("Dijon", intent.place)
