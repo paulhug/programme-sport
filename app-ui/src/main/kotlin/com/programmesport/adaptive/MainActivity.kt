@@ -862,6 +862,7 @@ fun SportApp(
     }
     var coachReturnTab by rememberSaveable { mutableStateOf<Int?>(null) }
     var settingsOpen by rememberSaveable { mutableStateOf(false) }
+    var dataManagementOpen by rememberSaveable { mutableStateOf(false) }
     var assistantSettingsOpen by rememberSaveable { mutableStateOf(false) }
     // Recherche → destination : on ne rouvre la requête que lorsque plus aucune surface
     // ouverte par ce parcours ne reste. Un écran intermédiaire (test depuis Programmes,
@@ -2023,7 +2024,6 @@ fun SportApp(
                 screenStates.SaveableStateProvider("settings") {
                     var diagnosticsOpen by rememberSaveable { mutableStateOf(false) }
                     var rawSmokeTestOpen by rememberSaveable { mutableStateOf(false) }
-                    var dataManagementOpen by rememberSaveable { mutableStateOf(false) }
                     if (diagnosticsOpen) {
                         DiagnosticsScreen { diagnosticsOpen = false }
                     } else if (rawSmokeTestOpen) {

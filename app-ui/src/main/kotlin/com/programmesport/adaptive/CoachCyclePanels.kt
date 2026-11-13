@@ -13,7 +13,7 @@ import kotlinx.coroutines.*
 /** Each key owns its result: a cancelled computation cannot publish into a newer view. */
 data class Computed<T>(val value:T?=null,val error:String?=null)
 @Composable
-fun <T> computed(vararg keys:Any?, calculate:()->T):Computed<T> {
+fun <T> computed(vararg keys:Any?, calculate:suspend ()->T):Computed<T> {
     var result by remember(*keys) {mutableStateOf(Computed<T>())}
     LaunchedEffect(*keys) {
         // Own the UI continuation explicitly, including when hosted by a test dispatcher.
