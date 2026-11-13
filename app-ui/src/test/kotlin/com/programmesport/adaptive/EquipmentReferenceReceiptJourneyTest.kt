@@ -3,7 +3,6 @@ package com.programmesport.adaptive
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -34,22 +33,24 @@ class EquipmentReferenceReceiptJourneyTest {
     @After fun dispose() { compose.runOnIdle { models.clear() } }
     private fun ready(label: String, predicate: () -> Boolean) = compose.awaitOrDump(label, 30_000, predicate)
     private fun field(label: String, value: String) = compose.onNodeWithText(label).performScrollTo().performTextReplacement(value)
-    private fun saveAction() = requireNotNull(compose.onNodeWithText("Enregistrer").performScrollTo()
-        .fetchSemanticsNode().config[SemanticsActions.OnClick].action)
+    private fun saveAction() = compose.onNodeWithText("Enregistrer").performScrollTo().captureApplicationClick()
     private fun model(initial: Equipment, canonical: Equipment?): AppModel {
         val vm = AppModel(ApplicationProvider.getApplicationContext<TestSportApplication>()); models.put("equipment", vm)
         if (canonical != null) compose.repositoryFixture { vm.repo.saveEquipment(null, canonical) }
-        ready("canonical inventory loaded") { vm.state.value.loaded && vm.state.value.equipment.singleOrNull { it.id == initial.id } == canonical }
         restoration.setContent {
             val state by vm.state.collectAsState()
             var open by rememberSaveable { mutableStateOf(true) }
             MaterialTheme {
-                if (open) EquipmentFormWithReceipt(initial, canonical, state.equipment.singleOrNull { it.id == initial.id },
+                if (!state.loaded) Text("CURRENT-EQUIPMENT-INVENTORY-LOADING")
+                else if (open) EquipmentFormWithReceipt(initial, canonical, state.equipment.singleOrNull { it.id == initial.id },
                     dismiss = { open = false }) { expected, value, failed, accepted ->
                     vm.saveEquipment(expected, value, onError = failed, onSaved = accepted)
                 } else Text("CURRENT-EQUIPMENT-EDITOR-CLOSED")
             }
         }
+        // The production StateFlow starts while subscribed. Render its real collector
+        // before waiting, and never open the source-bound form on the empty loading state.
+        ready("canonical inventory loaded") { vm.state.value.loaded && vm.state.value.equipment.singleOrNull { it.id == initial.id } == canonical }
         return vm
     }
     @Test fun firstCatalogueReferenceRequiresExplicitTareAndVerificationThenDoubleSaveAndRotationCreateOneCanonicalHead() {

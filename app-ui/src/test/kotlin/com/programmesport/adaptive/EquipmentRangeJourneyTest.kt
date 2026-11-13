@@ -94,8 +94,15 @@ class EquipmentRangeJourneyTest {
     fun EditMachineBoundsThenChooseExactWorkAndWarmupLoads() {
         val vm = ViewModelProvider(compose.activity)[AppModel::class.java]
         compose.repositoryFixture { vm.repo.reset() }
-        compose.waitUntil(15000) {
-            compose.onAllNodesWithTag("today-2027").fetchSemanticsNodes().isNotEmpty() && vm.state.value.loaded
+        compose.awaitOrDump("le journal vide chargé et son accueil", 15000) {
+            vm.state.value.loaded && (compose.onAllNodesWithTag("creation-welcome").fetchSemanticsNodes().isNotEmpty() ||
+                compose.onAllNodesWithTag("today-2027").fetchSemanticsNodes().isNotEmpty())
+        }
+        if (compose.onAllNodesWithTag("creation-welcome").fetchSemanticsNodes().isNotEmpty()) {
+            compose.onNodeWithTag("creation-welcome-later").performScrollTo().performClick()
+        }
+        compose.awaitOrDump("Jour après le choix de découvrir plus tard", 15000) {
+            compose.onAllNodesWithTag("today-2027").fetchSemanticsNodes().isNotEmpty()
         }
         val exercise = vm.pack.exercises.first { it.id == "lat_pulldown" }
         val machine =
