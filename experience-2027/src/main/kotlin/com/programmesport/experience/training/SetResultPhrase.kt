@@ -8,7 +8,12 @@ import java.math.BigDecimal
 object SetResultPhrase {
     private const val NUMBER = """\d{1,6}(?:[,.]\d{1,3})?"""
     private fun syntax(value: String) = Regex(value, RegexOption.IGNORE_CASE)
-    private val pair = syntax("""^(\d{1,3})\s*(?:répétitions?|reps?)?\s+à\s+($NUMBER)\s*(?:kg)?$""")
+    // «8 à 60 kg», «8 x 60», «8×60kg» : la charge suit toujours le nombre de répétitions.
+    private val pair = syntax("""^(\d{1,3})\s*(?:répétitions?|reps?)?(?:\s+à\s+|\s*[x×]\s*)($NUMBER)\s*(?:kg)?$""")
+    // «10 au poids du corps», «10 reps PDC» : seulement pour une charge déjà au poids du corps.
+    private val bodyweight = syntax("""^(\d{1,3})\s*(?:répétitions?|reps?)?\s+(?:au\s+poids\s+du\s+corps|pdc)$""")
+    // «… @8» : notation courante du RPE en fin de phrase, relue comme la clause «RPE 8».
+    private val atRpe = Regex("""\s*@\s*($NUMBER)\s*$""")
     private val repetitions = syntax("""^(\d{1,3})\s*(?:répétitions?|reps?)$""")
     private val duration = syntax("""^(?:durée\s*)?($NUMBER)\s*(s|sec|secondes?|min|minutes?)$""")
     private val distance = syntax("""^(?:distance\s*)?($NUMBER)\s*(m|mètres?|km|kilomètres?)$""")
@@ -27,7 +32,8 @@ object SetResultPhrase {
     /** Existing fields supply dimensions and physical conventions; words never choose equipment. */
     fun preview(draft: SetDraft, text: String): SetDraft? {
         if (text.length !in 1..300 || draft.load.kind == LoadKind.EQUIPMENT_UNKNOWN) return null
-        val clauses = separator.split(text.trim())
+        val normalized = text.trim().let { t -> atRpe.find(t)?.let { t.substring(0, it.range.first) + ", RPE " + it.groupValues[1] } ?: t }
+        val clauses = separator.split(normalized)
         if (clauses.size !in 1..5 || clauses.any { it.isBlank() }) return null
         var next = draft
         val seen = mutableSetOf<String>()
@@ -47,6 +53,11 @@ object SetResultPhrase {
                     val reps = pairMatch.groupValues[1].toIntOrNull()?.takeIf { it in 1..999 } ?: return null
                     val kg = decimal(pairMatch.groupValues[2])?.toDouble()?.takeIf { it.isFinite() && it >= 0 } ?: return null
                     next = next.copy(reps = reps, load = next.load.copy(kg = kg), loadFromPrevious = false)
+                }
+                index == 0 && bodyweight.matches(clause) -> {
+                    if (!hasReps() || draft.load.kind != LoadKind.BODYWEIGHT || !claim("reps")) return null
+                    val reps = requireNotNull(bodyweight.matchEntire(clause)).groupValues[1].toIntOrNull()?.takeIf { it in 1..999 } ?: return null
+                    next = next.copy(reps = reps)
                 }
                 index == 0 && repsMatch != null -> {
                     if (!hasReps() || !claim("reps")) return null

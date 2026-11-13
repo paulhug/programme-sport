@@ -26,6 +26,20 @@ class SetResultPhraseExtendedTest {
         assertEquals(source.targetLoad, next.targetLoad); assertEquals(source.targetReps, next.targetReps)
     }
 
+    @Test fun gymNotationsReadTheSameFactsAsTheLongForm() {
+        val source = strength()
+        val long = requireNotNull(SetResultPhrase.preview(source, "8 à 60 kg, RPE 8"))
+        for (text in listOf("8 x 60, RPE 8", "8x60 kg, RPE 8", "8 × 60 @8", "8 reps x 60 kg @ 8")) assertEquals(text, long, SetResultPhrase.preview(source, text))
+        assertNull("@ alone never adds a load", SetResultPhrase.preview(source, "8 @ 60 kg"))
+        assertNull("A bare @ number is not a set", SetResultPhrase.preview(source, "@8"))
+        assertNull("Body weight words never change a barbell load", SetResultPhrase.preview(source, "8 au poids du corps"))
+        val body = strength(Load(LoadKind.BODYWEIGHT, null, null, null))
+        val reps = SetResultPhrase.preview(body, "12 au poids du corps")
+        if (reps != null) { assertEquals(12, reps.reps); assertEquals(body.load, reps.load) }
+        assertEquals(SetResultPhrase.preview(body, "12 répétitions"), reps)
+        assertEquals(reps, SetResultPhrase.preview(body, "12 reps PDC"))
+    }
+
     @Test fun explicitRirReplacesThePreviousScaleWithoutConvertingItsNumber() {
         val source = strength().copy(rpe = 7.5, realRest = 105)
         val next = requireNotNull(SetResultPhrase.preview(source, "8 répétitions, RIR 3"))
