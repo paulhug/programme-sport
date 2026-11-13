@@ -83,7 +83,7 @@ class TrainingCompactViewportJourneyTest {
         assertTrue("$tag bottom ${bounds.bottom} behind explicit obstruction ${obstruction.top}", bounds.bottom.value <= obstruction.top.value + 1f)
         assertTrue("$tag left outside viewport", bounds.left.value >= window.left.value - 1f)
         assertTrue("$tag right outside viewport", bounds.right.value <= window.right.value + 1f)
-        assertTrue("$tag must keep a nonzero visible target", bounds.height.value > 0f)
+        assertTrue("$tag must keep a nonzero visible target", bounds.bottom.value - bounds.top.value > 0f)
         return node
     }
     private fun tap(tag: String) { fullyVisible(tag).performClick() }
