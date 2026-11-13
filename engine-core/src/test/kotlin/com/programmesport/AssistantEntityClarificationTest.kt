@@ -54,7 +54,13 @@ class AssistantEntityClarificationTest {
         assertNull(AssistantEntityClarification.choose("\"2\"",options))
     }
     @Test fun anOldAgreementDoesNotSelectOrConfirmAnything() {
-        for(reply in listOf("oui","ok","d’accord","vas-y","confirme","fais-le"))assertNull(reply,AssistantEntityClarification.choose(reply,options))
+        for(reply in listOf("oui","ok","d’accord","vas-y","confirme","fais-le","je confirme","non","stop","merci")) {
+            assertNull(reply,AssistantEntityClarification.choose(reply,options))
+            val namedAgreement=options[0].copy(name=reply)
+            assertNull("An agreement remains ambiguous even when it is an object's name: $reply",
+                AssistantEntityClarification.choose(reply,listOf(namedAgreement)))
+            assertEquals(namedAgreement,AssistantEntityClarification.choose("«$reply»",listOf(namedAgreement)))
+        }
     }
     @Test fun equalNamesNeedAnOrdinalOrAnExplicitSourceContext() {
         val same=options.map {it.copy(name="Course")}

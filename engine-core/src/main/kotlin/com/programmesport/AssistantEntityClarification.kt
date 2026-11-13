@@ -61,6 +61,9 @@ object AssistantEntityClarification {
         val literal=quotedName?.let {it.groupValues[1].ifEmpty {it.groupValues[2] }} ?: reply.trim()
         val exact=options.filter {flat(it.name)==flat(literal) || it.id==literal}
         if(quotedName!=null)return exact.singleOrNull() // quoted data cannot become an ordinal/command
+        // A conversational response is not source evidence. An object literally named
+        // « oui », « stop » or « merci » remains selectable by quoting its exact name.
+        if(AssistantSignals.confirms(literal) || AssistantSignals.declines(literal) || AssistantSignals.thanks(literal))return null
         val clean=flat(literal)
         val ordinal=when(clean) {
             "le premier","la premiere","premier","premiere"->1
