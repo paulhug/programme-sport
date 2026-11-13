@@ -55,6 +55,7 @@ class TrajectorySimulationControllerTest {
         act {c.submit(hypotheses,400)}
         await {c.state.value.reading!=null}
         val reading=c.state.value.reading!!
+        assertEquals(SimulationRequest(TrajectoryBinding.facts(facts.get()),hypotheses,now,400),reading.request)
         assertEquals(TrajectorySimulator.simulate(pack,SimulationRequest(TrajectoryBinding.facts(facts.get()),hypotheses,now,400)),reading.report)
         repeat(20) {act {c.choose(if(it%2==0)"short" else "none")}}
         assertEquals(1,calls.get());assertEquals("none",c.state.value.selectedId)

@@ -16,7 +16,7 @@ internal data class SimulationKey(val revision:List<String>,val zone:String,val 
     val at:Long,val horizon:Int,val hypotheses:List<TrajectoryHypothesis>) {
     override fun toString()="SimulationKey(REDACTED)"
 }
-internal data class SimulationReading(val key:SimulationKey,val report:SimulationReport,val arms:List<FutureArm>,val comparisons:Map<String,FutureComparisonScene>,val computeNanos:Long,val expiresAt:Long) {
+internal data class SimulationReading(val key:SimulationKey,val report:SimulationReport,val arms:List<FutureArm>,val comparisons:Map<String,FutureComparisonScene>,val computeNanos:Long,val expiresAt:Long,val request:SimulationRequest) {
     override fun toString()="SimulationReading(REDACTED)"
 }
 internal data class TrajectorySimulationState(val loading:Boolean=false,val reading:SimulationReading?=null,
@@ -124,6 +124,7 @@ internal class TrajectorySimulationController(
                     ensureActive()
                     withContext(Dispatchers.Default) {
                         val start=System.nanoTime()
+                        val request=SimulationRequest(TrajectoryBinding.facts(captured),copied,at,horizon)
                         val report=calculate(captured,copied,horizon,at)
                         ensureActive()
                         val arms=SimulationFutureAdapter.read(report,TrajectoryBinding.facts(captured),at)
@@ -134,7 +135,8 @@ internal class TrajectorySimulationController(
                         }
                         val boundary=(arms.first().dated.asSequence().map {it.at}+captured.input.pain.asSequence().mapNotNull {it.until})
                             .filter {it>at}.minOrNull()
-                        SimulationReading(key,report,arms,arms.drop(1).associate {it.id to FutureComparison.compare(arms.first(),it)},System.nanoTime()-start,minOf(nextDay,boundary ?: nextDay))
+                        SimulationReading(key,report,arms,arms.drop(1).associate {it.id to FutureComparison.compare(arms.first(),it)},System.nanoTime()-start,minOf(nextDay,boundary ?: nextDay),
+                            request)
                     }
                 }
                 ensureActive()

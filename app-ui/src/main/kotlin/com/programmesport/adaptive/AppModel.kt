@@ -973,9 +973,27 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     fun prepareAssistantRestToday(turnId: String? = null) =
         prepareAssistantReviewedAction { repo.prepareAssistantRestToday(turnId) }
 
+    /** A simulation proposes only its exact declared weekly budget, through the existing review. */
+    internal fun prepareSimulationWeeklyBudget(reading:SimulationReading,hypothesisId:String) {
+        fun current(snapshot:SportJournalSnapshot?):Boolean = snapshot!=null &&
+            trajectoryController.current(snapshot,System.currentTimeMillis())===reading &&
+            trajectoryController.state.value.selectedId==hypothesisId
+        val hypothesis=reading.request.hypotheses.singleOrNull {it.id==hypothesisId} as? ReplaceWeeklyMinutesHypothesis
+        if(hypothesis==null || !current(sportState.value)) {
+            message.value="La comparaison a changé. Recalcule-la avant de préparer ces disponibilités."
+            return
+        }
+        prepareCapabilityAction(CapabilityRequest.ReplaceWeeklyBudget(hypothesis.minutesByDay?.toMap()),
+            reviewSource={
+                val fresh=repo.sportSnapshot(pack)
+                current(fresh) && TrajectoryWeeklyBudgetReview.prepare(reading.request,reading.report,hypothesisId,
+                    TrajectoryBinding.facts(fresh)) is TrajectoryWeeklyBudgetReview.Ready
+            },reviewCurrent={current(sportState.value)})
+    }
+
     fun prepareCapabilityAction(request:CapabilityRequest,turnId:String?=null,expectedGoal:Goal?=null,
         expectedProgram:GoalProgram?=null,guardExpectedProgram:Boolean=false,
-        onError:((String)->Unit)?=null,onPrepared:()->Unit={}) {
+        onError:((String)->Unit)?=null,reviewSource:(suspend ()->Boolean)?=null,reviewCurrent:(()->Boolean)?=null,onPrepared:()->Unit={}) {
         if(actionView.value?.phase in setOf(ActionPhase.WRITING,ActionPhase.UNDOING)) {
             val refusal="Une confirmation est en cours. Attends sa fin avant de préparer cette modification."
             message.value=refusal
@@ -987,6 +1005,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
             try {
                 val preparedResult=withContext(Dispatchers.IO) {
                     val heads=repo.current()
+                    require(reviewSource?.invoke()!=false) { "La comparaison a changé. Recalcule-la avant de préparer ces disponibilités." }
                     val draft = if (request is CapabilityRequest.ExtendGoalDeadline)
                         repo.prepareGoalDeadlineExtension(request.id, request.deadline, expectedGoal,
                             expectedProgram, guardExpectedProgram, turnId)
@@ -995,7 +1014,15 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                         repo.prepareAction(requireNotNull(result.value) {result.message},turnId,pack,expectedGoal=expectedGoal,
                             expectedProgram=expectedProgram,guardExpectedProgram=guardExpectedProgram)
                     }
+                    // Preparing is read-only, but may suspend behind another journal transaction.
+                    // Re-read before publication: never bind an old comparison to newer draft guards.
+                    if(reviewSource!=null) require(reviewSource()) {
+                        "La comparaison a changé. Recalcule-la avant de préparer ces disponibilités."
+                    }
                     draft to actionVisibleHeads(heads)
+                }
+                if(reviewCurrent!=null) require(reviewCurrent()) {
+                    "La comparaison a changé. Recalcule-la avant de préparer ces disponibilités."
                 }
                 val prepared=preparedResult.first
                 actionReviewHeads.value=preparedResult.second
