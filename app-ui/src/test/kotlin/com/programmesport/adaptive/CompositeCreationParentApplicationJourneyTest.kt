@@ -62,7 +62,7 @@ class CompositeCreationParentApplicationJourneyTest {
             .all { it.start == null && it.targets.isEmpty() })
         assertNull(goal.target); assertEquals("", goal.unit)
     }
-    private data class Created(val goal: Goal, val parent: GoalProgram, val oldAdoptionConfirm: () -> Boolean)
+    private data class Created(val goal: Goal, val parent: GoalProgram, val oldAdoptionConfirm: () -> Unit)
     private fun createAndGroup(later: Boolean, pauseParentCommit: Boolean): Created {
         var vm = model()
         ready("real first opening") { vm.state.value.loaded && has("creation-welcome") }
