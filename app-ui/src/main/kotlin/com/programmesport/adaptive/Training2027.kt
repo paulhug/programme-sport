@@ -1064,14 +1064,15 @@ private fun MoreDetails(d: SetDraft, change: (SetDraft) -> Unit, distanceEntry: 
     if (!open) return
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (d.exercise == "swim_freestyle" && d.targetDistanceM == null) {
-            if (d.distanceM == null) TextButton({ if (canEdit()) { distanceEntry.value = ""; change(d.copy(distanceM = 0.0)) } }, enabled = enabled,
+            if (d.distanceM == null) TextButton({ if (canEdit()) { change(d.copy(distanceM = 0.0)); distanceEntry.value = "" } }, enabled = enabled,
                 modifier = Modifier.testTag("training-distance-add")) { Text("Noter une distance mesurée") }
             else {
                 var distance by distanceEntry
                 OutlinedTextField(distance, { raw ->
                     if (canEdit()) {
-                        distance = raw
                         change(d.copy(distanceM = raw.replace(',', '.').toDoubleOrNull()?.takeIf { it.isFinite() && it > 0 } ?: 0.0))
+                        // change() synchronizes numeric shortcuts; the user's unfinished decimal remains the field's source.
+                        distance = raw
                     }
                 }, enabled = enabled, label = { Text("Distance réellement nagée (mètres)") },
                     keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = KeyboardType.Decimal),
