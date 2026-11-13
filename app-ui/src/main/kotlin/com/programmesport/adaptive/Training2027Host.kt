@@ -367,6 +367,12 @@ internal fun TrainingRecapHost(vm: AppModel, state: Snapshot, s: Session, busy: 
         SessionNextReading(scene, if (scene == null) "La suite n’a pas pu être calculée. Tu peux retrouver ton programme depuis Jour." else null)
     }.value
     val next = nextReading?.scene
+    // A goal/equipment/journal change can retire a proposal without changing this session.
+    // Keep the exact heads used by the rendered proposal; never bless it with newer heads.
+    val proposalHeads = remember(state.entries) { actionVisibleHeads(state.entries).toSet() }
+    fun proposalCurrent() = sourceCurrent(s) && !vm.busy.value &&
+        proposalHeads == actionVisibleHeads(vm.state.value.entries).toSet()
+    fun staleProposal() { vm.message.value = "La séance ou les données de préparation ont changé. Relis la proposition actuelle avant d’ouvrir son aperçu." }
     // Durée de séance hors pause explicite, repos/transitions inclus ; origine incertaine = inconnue.
     var deleteError by remember(s, dataEpoch) { mutableStateOf<String?>(null) }
     val report = remember(s, zone) {
@@ -436,10 +442,14 @@ internal fun TrainingRecapHost(vm: AppModel, state: Snapshot, s: Session, busy: 
                         "Explique cette série réellement enregistrée, sa charge, sa convention et son effort déclaré. Distingue les valeurs inconnues des valeurs enregistrées ou corrigées.")
                     else vm.message.value = "Cette série n’est plus disponible dans la source conservée."
                 } },
-                openNext = previewPlan?.let { open -> { id: String -> host.plans[id]?.let(open) ?: Unit } },
+                openNext = previewPlan?.let { open -> { id: String ->
+                    if (proposalCurrent()) host.plans[id]?.let(open) ?: Unit else staleProposal()
+                } },
                 openSportProposal = previewPlan?.let { open -> { plan, minutes ->
-                    vm.prepareNextSportSessionPreview(s, minutes, plan, actionVisibleHeads(state.entries).toSet())
-                    open(plan)
+                    if (proposalCurrent()) {
+                        vm.prepareNextSportSessionPreview(s, minutes, plan, proposalHeads)
+                        open(plan)
+                    } else staleProposal()
                 } },
                 assessment = if (s.plan.id != "first-markers-pullup") null else ({
                     val reading = FirstPullupFeedback.read(vm.pack, state.input(vm.pack), s, System.currentTimeMillis())

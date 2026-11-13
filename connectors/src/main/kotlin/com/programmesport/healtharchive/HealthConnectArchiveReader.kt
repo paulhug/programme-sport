@@ -77,6 +77,17 @@ class HealthConnectArchiveReader<T : Record>(
 ) : ArchiveGateway {
     internal var nextPageSize:Int=ArchiveLimits.MAX_RECORDS
     internal var requireWindowAccess:suspend ()->Unit={}
+    // Transport can verify family + history from one response at each existing boundary.
+    // Standalone readers keep their existing canRead/window-access contract.
+    internal var requirePageAccess:(suspend ()->Unit)?=null
+    private suspend fun pageAccess(revoked:Boolean) {
+        val combined=requirePageAccess
+        if(combined!=null)combined()
+        else {
+            check(canRead(stream)) {if(revoked)"HEALTH_PERMISSION_REVOKED" else "HEALTH_PERMISSION_REQUIRED"}
+            requireWindowAccess()
+        }
+    }
     val stream: String = "hc.${recordType.simpleName}." + java.security.MessageDigest.getInstance("SHA-256")
         .digest("snapshot-v1|${recordType.qualifiedName}|$from|$until|route=false".toByteArray())
         .take(16).joinToString("") { "%02x".format(it) }
@@ -104,8 +115,7 @@ class HealthConnectArchiveReader<T : Record>(
         var size=if(adaptive)nextPageSize.coerceIn(1,ArchiveLimits.MAX_RECORDS) else ArchiveLimits.MAX_RECORDS
         while(true) {
             owner.ensureActive()
-            check(canRead(stream)) { "HEALTH_PERMISSION_REQUIRED" }
-            requireWindowAccess()
+            pageAccess(revoked=false)
             owner.ensureActive()
             val request = healthConnectReadBoundary(HealthImportStage.REQUEST) {
                 ReadRecordsRequest(recordType, TimeRangeFilter.between(from, until),pageSize=size,pageToken=cursor.token)
@@ -115,8 +125,7 @@ class HealthConnectArchiveReader<T : Record>(
             healthConnectReadBoundary(HealthImportStage.PAGE_VALIDATION,HealthFailureReason.ASSOCIATION_MISMATCH) {
                 require(response.records.size<=size && response.records.all {it::class==recordType})
             }
-            check(canRead(stream)) { "HEALTH_PERMISSION_REVOKED" }
-            requireWindowAccess()
+            pageAccess(revoked=true)
             owner.ensureActive()
             val fits=healthConnectReadBoundary(HealthImportStage.MAPPING) {HealthConnectPageBudget.pageFits(response.records)}
             if(!fits) {

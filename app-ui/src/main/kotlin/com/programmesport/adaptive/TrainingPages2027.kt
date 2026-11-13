@@ -463,6 +463,14 @@ private fun SessionReview2027(report: SessionReport) {
  */
 @Composable
 private fun RecapNext(next: com.programmesport.experience.training.NextAfterSessionScene?, openNext: ((String) -> Unit)?, unavailableFr: String? = null) {
+    val gestureCurrent = trainingGestureCurrent()
+    val source = LocalTrainingSource.current
+    val sourceCurrent = LocalTrainingSourceCurrent.current
+    val latestNext by rememberUpdatedState(next)
+    val attached = remember { booleanArrayOf(true) }
+    DisposableEffect(Unit) { onDispose { attached[0] = false } }
+    fun current() = attached[0] && gestureCurrent() && latestNext == next &&
+        (source == null || sourceCurrent(source))
     Surface(shape = RoundedCornerShape(Spacing.panelCorner), color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = .45f),
         modifier = Modifier.fillMaxWidth().testTag("training-recap-next")) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -487,7 +495,7 @@ private fun RecapNext(next: com.programmesport.experience.training.NextAfterSess
                 val planId = next.nextPlanId
                 val label = listOfNotNull(title, next.nextWhenFr).joinToString(" · ")
                 if (planId != null && openNext != null) ListRow("", "Prochaine séance : $label", "Ouvrir son aperçu", icon = SportIcons.Today,
-                    modifier = Modifier.testTag("training-recap-next-session")) { openNext(planId) }
+                    modifier = Modifier.testTag("training-recap-next-session")) { if (current()) openNext(planId) }
                 else Text("Prochaine séance : $label", style = MaterialTheme.typography.titleMedium, modifier = Modifier.testTag("training-recap-next-session"))
             }
             Text(next.changeFr, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("training-recap-change"))

@@ -590,7 +590,7 @@ private fun PeriodStory(b: Bucket) {
         LifeTimeline.lensFiguresFr(b).map { (v, label) -> "$v $label" } +
             b.events.filter { it.nature.isFact }.sortedBy { it.at }.take(12).map { "${it.titleFr} · ${it.detailFr} (${it.sourceFr})" }
     }
-    val told = rememberNarration(com.programmesport.FactNarrator.Scene.PERIOD, facts, b.labelFr)
+    val told = rememberScopedNarration(com.programmesport.FactNarrator.Scene.PERIOD, facts, b.labelFr)
     told?.let {
         Column(Modifier.testTag("timeline-lens-story"), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(it, style = MaterialTheme.typography.bodyLarge)

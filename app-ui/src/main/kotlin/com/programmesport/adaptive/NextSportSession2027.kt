@@ -48,7 +48,11 @@ internal fun NextSportSession2027(
     val source = LocalTrainingSource.current
     val sourceCurrent = LocalTrainingSourceCurrent.current
     val latestScene by rememberUpdatedState(scene)
-    fun current() = gestureCurrent() && latestScene == scene && (source == null || sourceCurrent(source))
+    val latestBusy by rememberUpdatedState(busy)
+    val attached = remember { booleanArrayOf(true) }
+    DisposableEffect(Unit) { onDispose { attached[0] = false } }
+    fun current() = attached[0] && !latestBusy && gestureCurrent() && latestScene == scene &&
+        (source == null || sourceCurrent(source))
     var selected by rememberSaveable(scene.requestedMinutes) { mutableStateOf(scene.requestedMinutes) }
     val variant = scene.variants.firstOrNull { it.minutes == selected } ?: scene.variants.firstOrNull()
     Surface(
@@ -61,7 +65,7 @@ internal fun NextSportSession2027(
             scene.doneSummaryFr?.let {
                 Text(it, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("next-sport-session-done"))
             }
-            DurationChips(scene, selected) { selected = it }
+            DurationChips(scene, selected) { if (current()) selected = it }
             variant?.let { c ->
                 val reason = c.reasonFr
                 if (!c.available && reason != null) {

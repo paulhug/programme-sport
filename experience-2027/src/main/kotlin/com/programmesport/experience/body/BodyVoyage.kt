@@ -1,5 +1,6 @@
 package com.programmesport.experience.body
 
+import com.programmesport.ActivityFacts
 import com.programmesport.experience.copilot.SelfWorld
 import java.time.LocalDate
 import java.time.Year
@@ -33,21 +34,46 @@ object BodyVoyage {
     /** Borne d'affichage : au-delà, les plus anciennes périodes restent atteignables par l'unité « année ». */
     const val MAX_MONTHS = 120
 
+    private fun bucket(day: LocalDate, unit: VoyageUnit): Long = when (unit) {
+        VoyageUnit.MONTH -> day.year.toLong() * 12 + day.monthValue - 1
+        VoyageUnit.YEAR -> day.year.toLong()
+    }
+
+    /** A source is consumed once, without retaining dates. Only displayed civil buckets
+     * are retained; the current bucket stops at today's exclusive bound. */
+    internal fun countDays(days: Sequence<LocalDate>, unit: VoyageUnit,
+        from: LocalDate, until: LocalDate): Map<Long, Int> {
+        val counts = mutableMapOf<Long, Int>()
+        days.forEach { day ->
+            if (!day.isBefore(from) && day.isBefore(until)) {
+                val key = bucket(day, unit)
+                counts[key] = Math.addExact(counts[key] ?: 0, 1)
+            }
+        }
+        return counts
+    }
+
     fun periods(w: SelfWorld, unit: VoyageUnit): List<VoyagePeriod> {
         val first = DigitalBody.firstDay(w) ?: return emptyList()
         val today = w.today
-        val setDays = w.sessions.filter { it.finished != null }.flatMap { s -> s.actual.map { w.day(it.at) } }
-        val factDays = w.facts.map { w.day(it.at) }
+        val lastMonth = YearMonth.from(today)
+        val firstMonth = maxOf(YearMonth.from(first), lastMonth.minusMonths((MAX_MONTHS - 1).toLong()))
+        val countFrom = if (unit == VoyageUnit.MONTH) firstMonth.atDay(1) else Year.of(first.year).atDay(1)
+        val countUntil = today.plusDays(1)
+        val setCounts = countDays(w.sessions.asSequence().filter { it.finished != null }
+            .flatMap { it.actual.asSequence() }.map { w.day(it.at) }, unit, countFrom, countUntil)
+        val factCounts = countDays(w.activities.asSequence().filter(ActivityFacts::isObserved).map { w.day(it.at) },
+            unit, countFrom, countUntil)
         fun period(key: String, label: String, short: String, from: LocalDate, until: LocalDate): VoyagePeriod {
             val end = minOf(until, today.plusDays(1))
             val span = if (unit == VoyageUnit.MONTH) BodySpan.MONTH else BodySpan.YEAR
             return VoyagePeriod(key, label, short, BodyWindow(span, end, from),
-                setDays.count { !it.isBefore(from) && it.isBefore(end) }, factDays.count { !it.isBefore(from) && it.isBefore(end) })
+                setCounts[bucket(from, unit)] ?: 0, factCounts[bucket(from, unit)] ?: 0)
         }
         return when (unit) {
             VoyageUnit.MONTH -> {
-                val last = YearMonth.from(today)
-                var m = maxOf(YearMonth.from(first), last.minusMonths((MAX_MONTHS - 1).toLong()))
+                val last = lastMonth
+                var m = firstMonth
                 buildList {
                     while (!m.isAfter(last)) {
                         add(period("M:$m", MONTH.format(m).replaceFirstChar { it.uppercase() }, SHORT_MONTH.format(m).trimEnd('.'),

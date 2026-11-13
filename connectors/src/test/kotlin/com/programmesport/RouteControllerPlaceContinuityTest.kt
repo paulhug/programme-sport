@@ -28,7 +28,7 @@ class RouteControllerPlaceContinuityTest {
         try {
             controller.search("initiale", false)
             queue.drain()
-            assertEquals("Lieu nouveau", controller.state.value.places.single().label)
+            assertEquals("Lieu nouveau — Ville synthétique, France", controller.state.value.places.single().label)
             controller.search("ancienne", false)
             assertTrue("Old hits are gone before launch dispatch", controller.state.value.places.isEmpty())
             queue.drain()

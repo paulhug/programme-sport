@@ -125,6 +125,7 @@ internal fun DigitalBody2027(world: SelfWorld?, region: String?, openRegion: (St
     // The host intentionally exposes no old world during its minute/revision refresh.
     // Keep only navigation/control state across that gap; readings remain snapshot-scoped.
     val bodyNavigation = navigation ?: rememberBodyAmbitionNavigation()
+    val sceneReader = LocalBodySceneReader.current
     val geometryScope = rememberCoroutineScope()
     val geometryMemory = remember(geometryScope, prepareGeometry) { BodyFigureGeometryMemory(geometryScope, prepareGeometry) }
     DisposableEffect(geometryMemory) { onDispose { geometryMemory.close() } }
@@ -152,9 +153,7 @@ internal fun DigitalBody2027(world: SelfWorld?, region: String?, openRegion: (St
     }
     if(world.anatomy==null && LocalBodyAnatomyPending.current) {
         Column(Modifier.fillMaxWidth().padding(contentPadding).padding(24.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
-            val count=world.sessions.size
-            Text(if(count==1)"Journal disponible · 1 séance enregistrée" else "Journal disponible · $count séances enregistrées",
-                Modifier.testTag("body-known-facts"))
+            BodyKnownFacts2027(world)
             Text("Préparation du catalogue anatomique…",Modifier.testTag("body-anatomy-preparing"))
         }
         return
@@ -217,8 +216,8 @@ internal fun DigitalBody2027(world: SelfWorld?, region: String?, openRegion: (St
     }
     val selectedSite = touchedSite?.takeIf { touchContext == currentTouchContext && it.structure.value == region }
     val selectedSide = selectedSite?.side
-    var readingState by remember(sourceOwner, layer, window, compare) { mutableStateOf<BodySceneState>(BodySceneState.Reading) }
-    LaunchedEffect(sourceOwner, layer, window, compare, windowReady, periodError) {
+    var readingState by remember(sourceOwner, layer, window, compare, sceneReader) { mutableStateOf<BodySceneState>(BodySceneState.Reading) }
+    LaunchedEffect(sourceOwner, layer, window, compare, windowReady, periodError, sceneReader) {
         if (periodError != null) {
             readingState = BodySceneState.Failed(periodError)
             return@LaunchedEffect
@@ -232,7 +231,7 @@ internal fun DigitalBody2027(world: SelfWorld?, region: String?, openRegion: (St
             readingState = try {
                 // Publish exact journal readings before preparing the expensive two-view anatomy.
                 BodySceneState.Read(withContext(Dispatchers.Default) {
-                    readBodyScene(world, layer, window, compare && layer != BodyLayer.PAIN)
+                    sceneReader(world, layer, window, compare && layer != BodyLayer.PAIN)
                 }, null)
             } catch (cancelled: CancellationException) { throw cancelled }
               catch (_: Exception) { BodySceneState.Failed("Lecture du corps impossible. Tes données sont conservées ; reviens dans cette vue pour réessayer.") }
@@ -341,6 +340,7 @@ internal fun DigitalBody2027(world: SelfWorld?, region: String?, openRegion: (St
                         color = Color.White.copy(alpha = .72f), modifier = Modifier.testTag("body-layer-title"))
                     // The exact known reading is useful before the large figure and its controls.
                     // Keep one canonical text/tag, including an honest empty journal.
+                    if (s == null || world.anatomy == null) BodyKnownFacts2027(world, Color.White)
                     if (s != null) {
                         if (s.summaryFr != s.emptyFr) Text(s.summaryFr, style = MaterialTheme.typography.bodyMedium,
                             color = Color.White, modifier = Modifier.testTag("body-summary"))
@@ -654,7 +654,7 @@ internal fun BodyShareSheet(text: String, figure: NativeDrawOps, titleFr: String
         catch(error:Exception) {withContext(Dispatchers.Main.immediate) {failed=true}}
     }
     fun remove(name:String?) {name?.let {ChapterShareImage.delete(context,it)}}
-    fun cancel() {remove(owner.close());dismiss()}
+    fun cancel() {if(bodyShareGestureCurrent(owner,gesture)) {remove(owner.close());dismiss()}}
     DisposableEffect(owner,lifecycle) {
         val observer=androidx.lifecycle.LifecycleEventObserver {_,event->
             if(event==androidx.lifecycle.Lifecycle.Event.ON_PAUSE)owner.pause()?.let {retired->
