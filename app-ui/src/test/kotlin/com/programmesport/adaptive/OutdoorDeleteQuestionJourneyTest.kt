@@ -3,7 +3,6 @@ package com.programmesport.adaptive
 import android.os.Looper
 import androidx.activity.ComponentActivity
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
@@ -40,10 +39,8 @@ class OutdoorDeleteQuestionJourneyTest {
         compose.onNodeWithTag("recording-trace-delete").performClick()
         compose.onNodeWithTag("recording-confirm").assertIsEnabled()
     }
-    private fun confirmAction()=requireNotNull(compose.onNodeWithTag("recording-confirm").fetchSemanticsNode()
-        .config[SemanticsActions.OnClick].action)
-    private fun cancelAction()=requireNotNull(compose.onNodeWithText("Annuler").fetchSemanticsNode()
-        .config[SemanticsActions.OnClick].action)
+    private fun confirmAction()=compose.onNodeWithTag("recording-confirm").captureApplicationClick()
+    private fun cancelAction()=compose.onNodeWithText("Annuler").captureApplicationClick()
     private fun assertQuestionAndSource(id:String) {
         compose.onNodeWithText("Supprimer cette sortie ?").assertExists()
         compose.onNodeWithTag("recording-confirm").assertIsEnabled()

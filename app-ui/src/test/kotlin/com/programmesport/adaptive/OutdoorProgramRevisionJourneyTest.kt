@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.test.core.app.ApplicationProvider
@@ -57,19 +56,19 @@ class OutdoorProgramRevisionJourneyTest {
             compose.setContent {MaterialTheme {Column(Modifier.verticalScroll(rememberScrollState())) {
                 OutdoorProgramPace2027(shown,runtime)
             }}}
-            val oldStart=compose.onNodeWithTag("outdoor-program-pace-start").fetchSemanticsNode().config[SemanticsActions.OnClick].action!!
+            val oldStart=compose.onNodeWithTag("outdoor-program-pace-start").captureApplicationClick()
             compose.onNodeWithTag("outdoor-program-pace-start").performScrollTo().performClick()
             fix(0,45.0);fix(10,45.0001)
             val measured=guidance.programPace.state.value.measuredM
             assertTrue(measured in 10.0..13.0)
-            val oldStop=compose.onNodeWithText("Arrêter les consignes de séance").fetchSemanticsNode().config[SemanticsActions.OnClick].action!!
+            val oldStop=compose.onNodeWithText("Arrêter les consignes de séance").captureApplicationClick()
             compose.runOnIdle {shown=original.copy(steps=listOf(first.copy(distanceM=700.0,paceLow=330,paceHigh=340)))}
             compose.onNodeWithTag("outdoor-program-revision").performScrollTo().assertIsDisplayed()
             compose.onNodeWithText("5:00 à 5:10/km").assertDoesNotExist()
             compose.runOnIdle {oldStart();oldStop()}
             assertEquals(measured,guidance.programPace.state.value.measuredM,.001)
             assertNotNull(guidance.programPace.state.value.pendingRevision)
-            val staleReview=compose.onNodeWithTag("outdoor-program-revision-confirm").fetchSemanticsNode().config[SemanticsActions.OnClick].action!!
+            val staleReview=compose.onNodeWithTag("outdoor-program-revision-confirm").captureApplicationClick()
             compose.runOnIdle {shown=original.copy(steps=listOf(first.copy(distanceM=900.0,paceLow=350,paceHigh=360)))}
             compose.waitForIdle()
             compose.runOnIdle {staleReview()}
@@ -88,7 +87,7 @@ class OutdoorProgramRevisionJourneyTest {
             assertEquals(5,compose.repositoryFixture {runtime.store.loadRecording(id)!!.samples.size})
             assertEquals(before,compose.repositoryFixture {app.repo.backup().entries})
             assertFalse(guidance.programPace.state.value.finished)
-            val previousOwnerStop=compose.onNodeWithText("Arrêter les consignes de séance").fetchSemanticsNode().config[SemanticsActions.OnClick].action!!
+            val previousOwnerStop=compose.onNodeWithText("Arrêter les consignes de séance").captureApplicationClick()
             val replacement=OutdoorGuidanceRuntime(Files.createTempDirectory("replacement-programme").toFile()).also{it.output=heard}
             compose.runOnIdle {runtime.guidance=replacement}
             compose.waitForIdle()

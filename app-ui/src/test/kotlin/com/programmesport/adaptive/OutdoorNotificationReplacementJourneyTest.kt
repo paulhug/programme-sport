@@ -11,7 +11,6 @@ import com.programmesport.outing.OutingNotification
 import com.programmesport.outing.OutdoorKind
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.channels.Channel
 import org.junit.Assert.*
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -42,8 +41,10 @@ class OutdoorNotificationReplacementJourneyTest {
     }
     private fun barrier(service:OutdoorRecordingService) {
         val done=CompletableDeferred<Unit>()
-        val actor=ReflectionHelpers.getField<Channel<suspend ()->Unit>>(service,"commands")
-        assertTrue(actor.trySend {done.complete(Unit);Unit}.isSuccess)
+        val work: suspend (OutdoorRecordingWorkScope) -> Unit = { done.complete(Unit); Unit }
+        service.javaClass.getDeclaredMethod("enqueue", OutdoorRecordingWorkScope::class.java,
+            kotlin.jvm.functions.Function2::class.java).apply { isAccessible = true }
+            .invoke(service, OutdoorRecordingWorkScope(null, null), work)
         await("Real command actor drained") {done.isCompleted}
     }
     private fun destroy(owner:ServiceController<OutdoorRecordingService>) {

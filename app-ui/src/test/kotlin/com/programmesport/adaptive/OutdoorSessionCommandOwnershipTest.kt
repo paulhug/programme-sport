@@ -12,7 +12,6 @@ import com.programmesport.outing.OutingNotification
 import com.programmesport.outing.OutdoorKind
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.channels.Channel
 import org.junit.Assert.*
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -42,9 +41,10 @@ class OutdoorSessionCommandOwnershipTest {
     private fun deliver(service: OutdoorRecordingService, intent: Intent) = service.onStartCommand(intent, 0, 1)
     private fun actorBarrier(service: OutdoorRecordingService) {
         val done = CompletableDeferred<Unit>()
-        val commands = ReflectionHelpers.getField<Channel<suspend () -> Unit>>(service, "commands")
-        val barrier: suspend () -> Unit = { done.complete(Unit); Unit }
-        assertTrue(commands.trySend(barrier).isSuccess)
+        val work: suspend (OutdoorRecordingWorkScope) -> Unit = { done.complete(Unit); Unit }
+        service.javaClass.getDeclaredMethod("enqueue", OutdoorRecordingWorkScope::class.java,
+            kotlin.jvm.functions.Function2::class.java).apply { isAccessible = true }
+            .invoke(service, OutdoorRecordingWorkScope(null, null), work)
         await("The real command actor must finish earlier deliveries") { done.isCompleted }
     }
     private fun pauseAction(): PendingIntent = app.getSystemService(NotificationManager::class.java).activeNotifications

@@ -4,7 +4,6 @@ import android.os.Looper
 import androidx.test.core.app.ApplicationProvider
 import com.programmesport.outing.OutdoorKind
 import kotlinx.coroutines.CompletableDeferred
-import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.*
 import org.junit.Test
@@ -41,11 +40,11 @@ class OutdoorTargetedServiceCommandTest {
         val controller=Robolectric.buildService(OutdoorRecordingService::class.java).create()
         try {
             controller.get().onStartCommand(delayed,0,1)
-            @Suppress("UNCHECKED_CAST")
-            val actor=OutdoorRecordingService::class.java.getDeclaredField("commands").apply {isAccessible=true}
-                .get(controller.get()) as Channel<suspend () -> Unit>
             val barrier=CompletableDeferred<Unit>()
-            assertTrue(actor.trySend {barrier.complete(Unit);Unit}.isSuccess)
+            val work: suspend (OutdoorRecordingWorkScope) -> Unit = { barrier.complete(Unit); Unit }
+            controller.get().javaClass.getDeclaredMethod("enqueue", OutdoorRecordingWorkScope::class.java,
+                kotlin.jvm.functions.Function2::class.java).apply { isAccessible = true }
+                .invoke(controller.get(), OutdoorRecordingWorkScope(null, null), work)
             val deadline=System.nanoTime()+10_000_000_000L
             while(!barrier.isCompleted && System.nanoTime()<deadline){shadowOf(Looper.getMainLooper()).idle();Thread.yield()}
             assertTrue(barrier.isCompleted)

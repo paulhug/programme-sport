@@ -9,7 +9,6 @@ import androidx.test.core.app.ApplicationProvider
 import com.programmesport.outing.OutdoorKind
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.*
 import org.junit.Test
@@ -38,9 +37,10 @@ class OutdoorStaleStartOwnershipTest {
     }
     private fun actorBarrier(service: OutdoorRecordingService) {
         val done = CompletableDeferred<Unit>()
-        val queue = ReflectionHelpers.getField<Channel<suspend () -> Unit>>(service, "commands")
-        val barrier: suspend () -> Unit = { done.complete(Unit); Unit }
-        assertTrue(queue.trySend(barrier).isSuccess)
+        val work: suspend (OutdoorRecordingWorkScope) -> Unit = { done.complete(Unit); Unit }
+        service.javaClass.getDeclaredMethod("enqueue", OutdoorRecordingWorkScope::class.java,
+            kotlin.jvm.functions.Function2::class.java).apply { isAccessible = true }
+            .invoke(service, OutdoorRecordingWorkScope(null, null), work)
         await("The actual command actor processes preceding deliveries") { done.isCompleted }
     }
 

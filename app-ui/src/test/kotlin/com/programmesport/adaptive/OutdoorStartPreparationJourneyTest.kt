@@ -3,7 +3,6 @@ package com.programmesport.adaptive
 import android.Manifest
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.*
-import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.test.core.app.ApplicationProvider
@@ -34,7 +33,7 @@ class OutdoorStartPreparationJourneyTest {
         var privateCalls=0
         compose.setContent {MaterialTheme {OutdoorRecordingPanel(app.outdoorRecording,selected,{privateCalls++})}}
         openAndSelectWalk()
-        val oldConfirm=compose.onNodeWithTag("outing-start-record").fetchSemanticsNode().config[SemanticsActions.OnClick].action!!
+        val oldConfirm=compose.onNodeWithTag("outing-start-record").captureApplicationClick()
         compose.runOnIdle {selected=route(GeoPoint(46.0,7.0),2000.0)}
         compose.runOnIdle {oldConfirm()}
         assertNull(shadowOf(app).nextStartedService)
@@ -49,7 +48,7 @@ class OutdoorStartPreparationJourneyTest {
         var privateCalls=0
         compose.setContent {MaterialTheme {OutdoorRecordingPanel(app.outdoorRecording,selected,{privateCalls++},canStart={allowed})}}
         openAndSelectWalk()
-        val stale=compose.onNodeWithTag("outing-start-record").fetchSemanticsNode().config[SemanticsActions.OnClick].action!!
+        val stale=compose.onNodeWithTag("outing-start-record").captureApplicationClick()
         compose.runOnIdle {allowed=false}
         compose.runOnIdle {stale()}
         assertNull(shadowOf(app).nextStartedService)
