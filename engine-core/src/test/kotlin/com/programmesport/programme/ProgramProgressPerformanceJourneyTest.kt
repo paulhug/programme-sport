@@ -133,19 +133,21 @@ object ProgressProfileRunner {
     }
 }
 
-/** Full-result SHA-256 goldens were captured from the original validated 626-test engine.
- * They include every point, number, source identity, convention, date and explanation. */
+/** Full-result goldens retain every point, number, source identity, convention, date and explanation.
+ * H4 adds the daily-anchor explanation and preserves fractional lift estimates instead of rounding
+ * the reference to 0.5 kg. All nine complete corpora were compared with the original validated
+ * progression packet: those are the only differences. */
 class ProgramProgressPerformanceJourneyTest {
     private val expected=linkedMapOf(
-        "base" to "a3e6c160ef4a7e37adf9c6f3ff9053c38cd380f1d44cfecef76812742594eafe",
-        "corrected-set" to "4a3a7f41edd53681490b764958d0e4f76f6b1302eb327532689275d5cd412620",
-        "deleted-session" to "3649e4c43976cf95dbcf424391f501dbd3841025f3884b7b7638638fd0ee9769",
-        "corrected-test" to "2567786ff2754cd09fedc03c85958c07d84e0376a04fcd76d5bba8ef31ac9fec",
-        "deleted-observation" to "648905fb139a5641c5c905278f1f689c5510bdf1f44736ffa490243dcafa6f29",
-        "load-convention" to "c0113f2675eee2a52c02d0ace4312eb121a5048cd3a78cb2d438b530adb2ee06",
-        "test-version" to "4560633b2b3ea3a91d761e967975488ee36bb8ca9801fadb522ec997a2765444",
-        "observation-zone" to "e92022fe439e42d40eb8085cb17a1ef5f6978cf551a897b9e14a9d2c06b4d845",
-        "partial-not-credited" to "a3e6c160ef4a7e37adf9c6f3ff9053c38cd380f1d44cfecef76812742594eafe")
+        "base" to "27fd923ddcf8f065f1194d646d8aeede3b196ff15f72d6c4b3c0c0eae8431202",
+        "corrected-set" to "6d7f2681942377c51495d2f1a425bee6a002068f6fb0bf6c1b17898affc2c9f7",
+        "deleted-session" to "5c94f100f8a2f8a5b2a6ece0aad2ccbfa39828b8ccfacdeb0ee3f4fc67fe3766",
+        "corrected-test" to "c47844935a01e060d6a9b6db1b30f207072004f4e20e924cc09b650fc86749c6",
+        "deleted-observation" to "8ca5911a174f0426610490add6c1b0a05a25c6090fc83b6555d5cedfed86e7f0",
+        "load-convention" to "a6a91af0d76cff6fde74835192461a32631c9ea99e521f9738ea65f314dd8a9d",
+        "test-version" to "32aa76603cf353f1e8fb49e88ee637950c6d2ecb24d76ca327cf21d4c3582abb",
+        "observation-zone" to "d4f5ca8c45411a829084e6aafb8868fd25dac8527c88f995cbe9f298c904396c",
+        "partial-not-credited" to "27fd923ddcf8f065f1194d646d8aeede3b196ff15f72d6c4b3c0c0eae8431202")
 
     @Test fun oneYearAndItsCorrectionsKeepTheCompleteOriginalResultsWithoutCrossRequestMemoization() {
         val c=ProgressCorpus
@@ -156,6 +158,12 @@ class ProgramProgressPerformanceJourneyTest {
             val refs=ProgramReferences.read(c.sheet,v.input,v.tests,c.now,v.observations)
             assertEquals(name,expected.getValue(name),c.digest(rows,refs))
             assertEquals(name,refs,ProgramReferences.fromReadings(rows))
+            assertTrue(rows.all { it.explanationFr.contains(
+                "La tendance et l’estimation utilisent le même repère retenu pour chaque jour ; les autres séries restent dans l’historique.") })
+            val lift = rows.single { it.goal.kind == ProgramSheet.Kind.LIFT }
+            val convention = lift.points.last().comparisonKey
+            val best = lift.points.filter { it.comparisonKey == convention }.maxOf { it.value }
+            assertEquals(name, best, refs.single { it.goal.kind == ProgramSheet.Kind.LIFT }.measured!!, 0.0)
             assertEquals(name,before,v.toString())
         }
         val fresh=ProgramProgress.read(c.sheet,c.input(),c.tests,c.now,c.observations,c.zone)
