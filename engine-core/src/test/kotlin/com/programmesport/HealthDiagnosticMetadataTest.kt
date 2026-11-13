@@ -62,6 +62,25 @@ class HealthDiagnosticMetadataTest {
         val unknown=samsung.copy(tasks=listOf(samsungTask.copy(spec=buildJsonObject {put("kind","RECORD:$secret")})))
         assertNull(HealthDiagnosticMetadata.rows(unknown,allowed).single().family)
     }
+    @Test fun aCancelledRunWithCompactedTasksKeepsOnlyItsClosedCauseWithoutInventingAFamily() {
+        val original=run(emptyList()).copy(status=HealthImportStatus.CANCELLED,
+            diagnostic=HealthTaskDiagnostic(secret,73451,HealthImportStage.SDK_READ,fault=fault))
+        val rows=HealthDiagnosticMetadata.rows(original,allowed)
+        assertEquals(1,rows.size)
+        assertNull(rows.single().family)
+        assertEquals(fault.code,rows.single().code)
+        assertEquals(fault.reason,rows.single().reason)
+        assertEquals(HealthDiagnosticMetadata.Reading.RECORDS,rows.single().reading)
+        for(forbidden in listOf(secret,"73451","2026-01-01"))assertFalse(rows.toString().contains(forbidden))
+        assertTrue(HealthDiagnosticMetadata.rows(original.copy(diagnostic=original.diagnostic!!.copy(fault=null)),allowed).isEmpty())
+    }
+    @Test fun anOldRunCauseCannotReappearWhenTaskReceiptsAreStillPresent() {
+        val complete=task().copy(result=HealthTaskResult.SUCCESS,diagnostic=null)
+        val original=run(listOf(complete)).copy(diagnostic=task().diagnostic)
+        assertTrue(HealthDiagnosticMetadata.rows(original,allowed).isEmpty())
+        val failed=original.copy(tasks=listOf(task()))
+        assertEquals(listOf("DistanceRecord"),HealthDiagnosticMetadata.rows(failed,allowed).map {it.family})
+    }
     @Test fun unknownOrConflictingImportSourceNeverProvidesDiagnosticRows() {
         val unknown=run(emptyList()).copy(source=HealthImportSource.UNKNOWN,request=buildJsonObject {})
         assertTrue(HealthDiagnosticMetadata.rows(unknown,allowed,unknown.id,mapOf("StepsRecord" to fault)).isEmpty())

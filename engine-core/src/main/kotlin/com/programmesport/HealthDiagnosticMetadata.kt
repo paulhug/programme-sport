@@ -31,11 +31,16 @@ object HealthDiagnosticMetadata {
             }
             row(family,Reading.RECORDS,fault,if(task.failed)Attempt.CURRENT else Attempt.PREVIOUS)
         }}
+        // Cancellation may compact task descriptors while retaining the structured cause.
+        // Without a task descriptor, no family can be attributed; expose closed enums only.
+        val retained=if(run.tasks.isEmpty())run.diagnostic?.fault?.let {
+            listOf(row(null,Reading.RECORDS,it))
+        }.orEmpty() else emptyList()
         val daily=if(source==HealthImportSource.HEALTH_CONNECT && run.id==dailyRunId)
             dailyFaults.filterKeys {it in DAILY_FAMILIES && it in allowedHealthFamilies}.toSortedMap().map {(family,fault)->
                 row(family,Reading.DAILY_TOTALS,fault)
             } else emptyList()
-        return (raw+daily).distinct()
+        return (raw+retained+daily).distinct()
     }
     val DAILY_FAMILIES=setOf("StepsRecord","DistanceRecord","ActiveCaloriesBurnedRecord","TotalCaloriesBurnedRecord")
     private val SAMSUNG_FAMILIES=setOf("EXERCISE","SLEEP","HEART_RATE","BODY_COMPOSITION","BLOOD_GLUCOSE",
