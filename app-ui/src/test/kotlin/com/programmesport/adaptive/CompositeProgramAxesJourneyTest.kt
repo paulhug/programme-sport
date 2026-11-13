@@ -36,7 +36,7 @@ class CompositeProgramAxesJourneyTest {
                 CompositeProgramAxesContent(goal, reading, null, onOpenAmbition = { opened = goal.id })
             }
         } }
-        compose.onNodeWithTag("composite-program-axis-count").assertTextContains("6 axes")
+        compose.onNodeWithTag("composite-program-axis-count").assertTextEquals("6 axes · une seule ambition conservée")
         compose.onNodeWithTag("composite-program-axis-2").assertExists()
         compose.onNodeWithTag("composite-program-axis-3").assertDoesNotExist()
         compose.onNodeWithTag("composite-program-all-axes").performScrollTo().performClick()
@@ -70,7 +70,7 @@ class CompositeProgramAxesJourneyTest {
             goal = fresh
             reading = CompositeAxesFixture.read(CompositeAxesFixture.state(fresh, parent))
         }
-        compose.onNodeWithTag("composite-program-axis-count").assertTextContains("2 axes")
+        compose.onNodeWithTag("composite-program-axis-count").assertTextEquals("2 axes · une seule ambition conservée")
         compose.onNodeWithText("Cible exprimée : 140 kg").assertDoesNotExist()
         compose.onNodeWithText("Départ déclaré : 84 kg").assertDoesNotExist()
         compose.onNodeWithText("Cible exprimée : 20 répétitions").performScrollTo().assertExists()

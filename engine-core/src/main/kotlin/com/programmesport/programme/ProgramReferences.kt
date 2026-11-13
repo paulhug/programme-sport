@@ -28,7 +28,7 @@ object ProgramReferences {
 
     /** A reply to a present-level question declares a departure, never another target. */
     fun declaredAnswer(question: Question, answer: String): String {
-        val subject = if (question.id == "start-weight") "Poids" else question.textFr.substringBefore(':')
+        val subject = if (question.id == "start-weight") "Poids" else question.textFr.substringBefore(':').trim()
         return "$subject : actuellement ${answer.trim()}"
     }
 
