@@ -66,13 +66,15 @@ internal fun AmbitionCreation2027(
     val writing = action?.phase == ActionPhase.WRITING
     // Keep the budget across phrase edits and optional answers, rather than showing three new
     // questions after every answer. Returning to another creation starts a new composition owner.
-    var questionAnswer by (pendingAnswer ?: remember { mutableStateOf("") })
+    val questionAnswerState: MutableState<String> = pendingAnswer ?: remember { mutableStateOf("") }
+    var questionAnswer by questionAnswerState
     var details by rememberSaveable { mutableStateOf(false) }
     val question = remember(scene.phrase, sheet, answered) {
         if (answered.size >= 3) null else ProgramReferences.questions(scene.phrase, sheet)
             .firstOrNull { it.id !in answered }
     }
-    var answerQuestionId by (pendingAnswerQuestionId ?: rememberSaveable { mutableStateOf(question?.id) })
+    val answerQuestionState: MutableState<String?> = pendingAnswerQuestionId ?: rememberSaveable { mutableStateOf<String?>(question?.id) }
+    var answerQuestionId by answerQuestionState
     LaunchedEffect(question?.id) {
         if (answerQuestionId != question?.id) questionAnswer = ""
         answerQuestionId = question?.id

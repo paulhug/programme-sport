@@ -9,6 +9,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.programmesport.experience.outdoor.*
+import com.programmesport.HumanDuration
 
 /** Global commands survive closing/failing the map. This surface never starts an outing or acquires a position. */
 @Composable

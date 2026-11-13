@@ -356,10 +356,10 @@ internal class MistralChatBackend(
             if (calls.isEmpty() || tools == null) break
             if (round >= com.programmesport.AssistantToolbox.MAX_ROUNDS) throw unavailable(
                 "Limite des tours d'outils atteinte ; aucun nouvel outil exécuté.", IOException("Tool round limit reached"), true)
-            val owner = currentCoroutineContext()
+            val toolContext = currentCoroutineContext()
             val results = calls.map { (id, name, args) ->
                 MistralProtocol.Accumulator.toolResult(id, name, tools.execute(name, args) {
-                    owner.ensureActive()
+                    toolContext.ensureActive()
                     if (!ownership.current(owner) || apiKey() != key || accessRevision?.let { it() !== revision } == true || policyRevision?.let { it() !== policy } == true)
                         throw CancellationException("Accès Mistral révoqué pendant les outils.")
                 })
@@ -494,10 +494,10 @@ internal class AnthropicChatBackend(
             if (acc.stopReason != "tool_use" || uses.isEmpty() || tools == null) break
             if (round >= com.programmesport.AssistantToolbox.MAX_ROUNDS) throw unavailable(
                 "Limite des tours d'outils atteinte ; aucun nouvel outil exécuté.", IOException("Tool round limit reached"), true)
-            val owner = currentCoroutineContext()
+            val toolContext = currentCoroutineContext()
             val results = uses.map { (id, name, args) ->
                 id to tools.execute(name, args) {
-                    owner.ensureActive()
+                    toolContext.ensureActive()
                     if (!ownership.current(owner) || apiKey() != key || accessRevision?.let { it() !== revision } == true || policyRevision?.let { it() !== policy } == true)
                         throw CancellationException("Accès Claude révoqué pendant les outils.")
                 }

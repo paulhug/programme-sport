@@ -1,6 +1,7 @@
 package com.programmesport.adaptive
 
 import com.programmesport.healtharchive.*
+import com.programmesport.ScreenFailures
 import java.math.BigDecimal
 import java.time.*
 

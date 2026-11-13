@@ -42,6 +42,8 @@ import com.programmesport.*
 import com.programmesport.experience.assistant.AssistantResume
 import kotlinx.coroutines.launch
 import kotlinx.serialization.encodeToString
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 /**
  * Relais Work C01 : un contexte Assistant sauvegardé (état temporaire) peut être illisible ou devenu

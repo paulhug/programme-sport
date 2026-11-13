@@ -383,6 +383,7 @@ internal fun TrainingHomeHost(
 ) {
     val civil = rememberCivilClock(state.settings)
     val tick = civil.now
+    var retryGeneration by remember { mutableIntStateOf(0) }
     val zone = civil.zone
     var orbHandled by rememberSaveable { mutableLongStateOf(0L) }
     var sessionChangeOpen by rememberSaveable { mutableStateOf(false) }
@@ -392,7 +393,7 @@ internal fun TrainingHomeHost(
     val declined = remember(state.decisions, state.activities, tick / 60_000, civil.day, zone, civil.refresh) {
         DayChoice.declined(state.decisions, state.activities, tick, zone)
     }
-    val calculation = computed(state.entries, tick / 60_000, declined, zone, civil.refresh) {
+    val calculation = computed(state.entries, tick / 60_000, declined, zone, civil.refresh, retryGeneration) {
         val input = state.input(vm.pack).copy(declined = declined)
         Coach.build(vm.pack, input, state.tests, tick, false).also { vm.noteProposal(it, input, state.tests, tick) }
     }
@@ -416,7 +417,7 @@ internal fun TrainingHomeHost(
     TrainingHome2027(scene, resumeLive,
         preview = { id -> sessions.firstOrNull { it.plan.id == id }?.plan?.let(preview) },
         openRecap = openRecap, history = history, navigate = navigate, activity = activity, calibration = calibration,
-        retry = { tick = System.currentTimeMillis() + 60_000 },
+        retry = { retryGeneration++ },
         chooseSession = { demandGear = false; sessionChangeOpen = true }, aquatic = { aquaticOpen = true },
         programs = remember(state.goals, vm.pack) {
             state.goals.filter { com.programmesport.chemin.c6.AmbitionAdoption.isAmbition(it) && Coach.active(it) }.take(2).map { g ->
