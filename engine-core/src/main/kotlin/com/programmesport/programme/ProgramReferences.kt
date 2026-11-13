@@ -70,7 +70,7 @@ object ProgramReferences {
         ProgramProgress.read(sheet, input, tests, now, observations).mapNotNull { reading ->
             val g = reading.goal
             if (g.kind !in setOf(ProgramSheet.Kind.BODY_WEIGHT, ProgramSheet.Kind.LIFT,
-                    ProgramSheet.Kind.REPS, ProgramSheet.Kind.PACE, ProgramSheet.Kind.TIME, ProgramSheet.Kind.DISTANCE))
+                    ProgramSheet.Kind.REPS, ProgramSheet.Kind.PACE, ProgramSheet.Kind.TIME, ProgramSheet.Kind.DISTANCE, ProgramSheet.Kind.GRIP))
                 return@mapNotNull null
             val latest = reading.points.lastOrNull()
             val comparable = reading.points.filter { it.comparisonKey == latest?.comparisonKey }

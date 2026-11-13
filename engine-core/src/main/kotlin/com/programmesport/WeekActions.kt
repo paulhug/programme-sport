@@ -27,7 +27,8 @@ object WeekActions {
         val zone = java.time.ZoneId.of(chapter.zoneId)
         val start = maxOf(world.now, chapter.proposal.periodFrom)
         val end = chapter.proposal.periodUntil
-        val planner = SportPlanner.plan(world.pack, world.input, world.engagements, start, 7)
+        val planner = SportPlanner.plan(world.pack, world.input, world.engagements, start, 7,
+            weeklyAvailability=WeeklyBudgets.availability(world.input.settings),plannedActivities=world.activities)
         val reasons = mutableListOf<String>()
         val activities = planner.proposals.mapNotNull { dated ->
             if (dated.slot.startAt !in start until end) return@mapNotNull null

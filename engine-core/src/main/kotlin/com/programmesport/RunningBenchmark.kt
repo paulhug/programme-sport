@@ -41,14 +41,23 @@ object RunningBenchmark {
                 it.sets.isEmpty()
             } // summaries have known continuous duration/distance; no mixed blocks
             .filter {
-                it.duration?.let { d -> d in 720..86400 } == true &&
+                referenceSeconds(it)?.let { d -> d in 720..86400 } == true &&
                     it.distanceM?.let { d ->
                         d >= minimumReferenceDistance(protocol) && d <= MAX_DISTANCE
                     } == true
             }
             .sortedWith(compareByDescending<Activity> { it.at }.thenBy { it.id })
-            .map { Reference(it.id, it.at, (it.duration!! * 1000.0 / it.distanceM!!).roundToInt()) }
+            .map { Reference(it.id, it.at, (referenceSeconds(it)!! * 1000.0 / it.distanceM!!).roundToInt()) }
             .firstOrNull { it.pace in 120..900 }
+
+    /** A test entry reference needs a completed admissible run; partial effort still remains
+     * available to fatigue and volume engines. Legacy unspecified continuity keeps its old rule. */
+    private fun referenceSeconds(activity: Activity): Long? {
+        if (!ActivityFacts.isCompleted(activity) || !ActivityFacts.isTrainingInput(activity) ||
+            activity.reviewState != ReviewState.VERIFIED || activity.conflicts.isNotEmpty() ||
+            activity.effortContinuity == EffortContinuity.PAUSES_DECLARED) return null
+        return ActiveDuration.admissibleSeconds(activity)
+    }
 
     /**
      * Pourquoi [reference] est nulle. Null lorsque la référence est retenue.
@@ -62,7 +71,7 @@ object RunningBenchmark {
         val rows = input.activities.mapNotNull { activity ->
             if (activity.sport != "run" || activity.context != "normal" || activity.carriedKg != null) return@mapNotNull null
             if (activity.rpe?.let { it in 1.0..6.0 } != true || activity.sets.isNotEmpty()) return@mapNotNull null
-            val duration = activity.duration ?: return@mapNotNull null
+            val duration = referenceSeconds(activity) ?: return@mapNotNull null
             if (duration !in 720..86400) return@mapNotNull null
             val distance = activity.distanceM ?: return@mapNotNull null
             if (!distance.isFinite() || distance <= 0.0 || distance > MAX_DISTANCE) return@mapNotNull null

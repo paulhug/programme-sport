@@ -28,7 +28,7 @@ object CoachRecovery {
         data class Episode(val boundary:Long,val gap:Int,val completed:Int)
         val historical=relevant.zipWithNext().mapNotNull {(before,after)->
             val days=((after.at-before.at)/DAY).toInt()
-            if(days>=7) Episode(after.at,days,relevant.count {it.at>=after.at}) else null
+            if(days>=7) Episode(after.at,days,relevant.count {it.at>=after.at && ActivityFacts.isCompleted(it)}) else null
         }.lastOrNull()
         val currentGap=((now-last.at)/DAY).toInt().coerceAtLeast(0)
         val episode=if(currentGap>=7) Episode(now,currentGap,0) else historical

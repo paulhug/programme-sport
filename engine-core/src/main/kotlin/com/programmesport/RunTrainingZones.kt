@@ -104,7 +104,11 @@ object RunTrainingZones {
         val candidates = valid.mapNotNull { test ->
             val ref = when {
                 leger != null && test.protocol == leger.id && test.version == leger.version && test.at >= now - WINDOW_DAYS * DAY &&
-                    test.shuttle != null && test.shuttle!!.stage > 0 ->
+                    test.shuttle != null && test.shuttle!!.stage > 0 &&
+                    leger.guided?.mode == BenchmarkMode.SHUTTLE &&
+                    test.conditions?.sound == true && test.conditions?.audioVersion == ShuttleBenchmark.VERSION &&
+                    test.audio == ShuttleBenchmark.VERSION && test.conditions?.course?.surface != "treadmill" &&
+                    test.seconds?.let { it > 0 } == true ->
                     fromShuttle(test.shuttle!!.stage, test.shuttle!!.shuttle, test.at)
                 cooper != null && cooper.guided?.mode == BenchmarkMode.RUN_DISTANCE && cooper.guided?.capSeconds == 720 &&
                     test.at >= now - COOPER_WINDOW_DAYS * DAY && RunningGoals.eligible(cooper, test, now) ->
@@ -120,7 +124,7 @@ object RunTrainingZones {
             if (tied.map { it.second.vmaMs }.distinct().size > 1)
                 return Selection(null, null, reason = "Les derniers repères de même date se contredisent ; aucune allure n'est choisie arbitrairement.")
             val direct = if (newest.second.estimated) valid
-                .filter { tenKm != null && RunningGoals.eligible(tenKm, it, now) && it.at >= newest.first.at }
+                .filter { tenKm != null && RunningGoals.eligible(tenKm, it, now) && now-it.at in 0 until WINDOW_DAYS*DAY && it.at >= newest.first.at }
                 .maxWithOrNull(compareBy<TestResult> { it.at }.thenBy { it.id }) else null
             if (direct != null) return Selection(null, direct, direct,
                 "Un 10 km chronométré plus récent ou de même date est une référence plus directe ; aucune zone Cooper ne lui est substituée.")

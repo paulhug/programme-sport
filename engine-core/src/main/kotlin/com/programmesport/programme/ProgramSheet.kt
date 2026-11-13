@@ -21,7 +21,7 @@ object ProgramSheet {
 
     data class Goal(val kind: Kind, val labelFr: String, val start: Double? = null, val peak: Double? = null,
         val targets: List<Double> = emptyList(), val unit: String = "", val exercise: String? = null,
-        val realism: Realism = Realism.UNKNOWN, val realismFr: String? = null, val milestoneFr: String? = null)
+        val realism: Realism = Realism.UNKNOWN, val realismFr: String? = null, val milestoneFr: String? = null, val windowSeconds: Int? = null)
 
     data class Sheet(val goals: List<Goal>, val deadline: LocalDate?, val weeks: Int?) {
         fun summaryFr(): String = buildString {
@@ -48,7 +48,7 @@ object ProgramSheet {
             from != null -> "${g.labelFr} : départ $from, à améliorer"
             else -> "${g.labelFr} : à améliorer"
         } + (g.peak?.let { " (pointe ${fmt(it)})" } ?: "")
-        return base + (g.realismFr?.let { " — $it" } ?: "")
+        return base + (g.windowSeconds?.let { " en ${time(it.toDouble())}" } ?: "") + (g.realismFr?.let { " — $it" } ?: "")
     }
 
     private fun fold(s: String) = Normalizer.normalize(s.lowercase(), Normalizer.Form.NFD).replace(Regex("\\p{M}+"), "")
@@ -101,7 +101,14 @@ object ProgramSheet {
                     val range = Regex("""\bde\s+(\d{1,3})\s*(?:[a-z]+\s+)?(?:a|jusqu'a|vers)\s+(\d{1,3})\b""").find(c)
                     if (range != null) goals += reps(exercise, label, num(range.groupValues[1]), num(range.groupValues[2]), weeks)
                     else goals += reps(exercise, label, current, anyTarget, weeks)
+                    val window = Regex("""\ben\s+(\d{1,3})\s*(min(?:utes?)?|s(?:ec(?:ondes?)?)?)\b""").find(c)?.let {
+                        it.groupValues[1].toIntOrNull()?.let { n -> if(it.groupValues[2].startsWith("min")) n * 60 else n }
+                    }?.takeIf { it > 0 }
+                    if(window != null) goals[goals.lastIndex] = goals.last().copy(windowSeconds=window,
+                        realism=Realism.UNKNOWN,realismFr=null,milestoneFr=null)
                 }
+                if (Regex("""perdre du gras|composition corporelle|reduire.*masse grasse""").containsMatchIn(c) && goals.drop(before).none { it.kind == Kind.BODY_WEIGHT })
+                    goals += Goal(Kind.BODY_WEIGHT, "Composition corporelle · repère à choisir")
                 if (Regex("""\bgrip\b|prehension|poigne""").containsMatchIn(c)) goals += Goal(Kind.GRIP, "Grip (préhension)", exercise = "dead_hang")
                 // « 5:10-5:05/km » : la première borne d'un intervalle porte aussi « /km ».
                 val cp = c.replace(Regex("""(\d{1,2}[:,.h']\d{2})\s*-\s*(\d{1,2}[:,.h']\d{2})\s*(/\s*km|min\s*/\s*km)"""), "$1/km - $2/km")

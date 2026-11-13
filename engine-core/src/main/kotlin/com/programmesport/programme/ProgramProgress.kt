@@ -30,7 +30,7 @@ object ProgramProgress {
                 ProgramSheet.Kind.LIFT, ProgramSheet.Kind.BODY_WEIGHT -> "kg"
                 ProgramSheet.Kind.REPS -> "répétitions"
                 ProgramSheet.Kind.PACE -> "s/km"
-                ProgramSheet.Kind.TIME -> "s"
+                ProgramSheet.Kind.TIME, ProgramSheet.Kind.GRIP -> "s"
                 ProgramSheet.Kind.DISTANCE -> "m"
                 else -> ""
             }
@@ -66,9 +66,10 @@ object ProgramProgress {
                 point(a.at,value,a.id,false,"run:${kotlin.math.round(a.distanceM!!).toLong()}m:$basis:$continuity",
                     "Allure moyenne enregistrée : ${pace(value.toInt())} sur ${number(a.distanceM!!)} m, durée ${if(basis=="active") "active" else "écoulée"} de $seconds s.","activity",sourceZone=ActivityCivilTime.zone(a,zone).id)
             }
-            ProgramSheet.Kind.LIFT, ProgramSheet.Kind.REPS, ProgramSheet.Kind.TIME, ProgramSheet.Kind.DISTANCE -> {
+            ProgramSheet.Kind.LIFT, ProgramSheet.Kind.REPS, ProgramSheet.Kind.TIME, ProgramSheet.Kind.DISTANCE, ProgramSheet.Kind.GRIP -> {
                 val grouped = activities.flatMap { a -> a.sets.filter { s ->
                     s.exercise == goal.exercise && s.at <= now && s.at >= a.at &&
+                        (goal.windowSeconds == null || s.seconds == goal.windowSeconds) &&
                         s.block in setOf(Block.MAIN, Block.CORE) && s.techniqueOk != false && ResultValidation.valid(s)
                 }.mapNotNull { s ->
                     val value = when(goal.kind) {
@@ -76,13 +77,13 @@ object ProgramProgress {
                             s.load.kind in setOf(LoadKind.BAR_TOTAL, LoadKind.PAIR, LoadKind.OBJECT, LoadKind.MACHINE) && s.reps?.let { it in 1..10 } == true }
                             ?.let { kg -> kg * (1 + s.reps!! / 30.0) }
                         ProgramSheet.Kind.REPS -> s.reps?.toDouble()
-                        ProgramSheet.Kind.TIME -> s.seconds?.toDouble()
+                        ProgramSheet.Kind.TIME, ProgramSheet.Kind.GRIP -> s.seconds?.toDouble()
                         ProgramSheet.Kind.DISTANCE -> s.distanceM
                         else -> null
                     }?.takeIf { it.isFinite() && it > 0 } ?: return@mapNotNull null
                     val effort = if (s.rir == null && s.rpe == null) "unknown"
                         else "rir:${s.rir}:rpe:${s.rpe}"
-                    val key = "${goal.exercise}:${s.load.kind}:${s.load.equipment}:${s.load.tare}:${s.load.band}:${s.perSide}" +
+                    val key = "window:${goal.windowSeconds}:${goal.exercise}:${s.load.kind}:${s.load.equipment}:${s.load.tare}:${s.load.band}:${s.perSide}" +
                         (if(goal.kind == ProgramSheet.Kind.LIFT) "" else ":${s.load.kg}") + ":effort:$effort" +
                         if(s.techniqueOk==true && s.context=="normal" && a.context=="normal") "" else ":quality:unconfirmed"
                     point(s.at,value,s.id,goal.kind == ProgramSheet.Kind.LIFT,key,
@@ -90,7 +91,7 @@ object ProgramProgress {
                         else "Série enregistrée · ${s.load.label()}","set",a.id,s.load.kind,ActivityCivilTime.zone(a,zone).id)
                 }.groupBy { it.comparisonKey }.values.map { group -> group.maxBy { it.value } } }
                 val protocol = when(goal.exercise) { "pullup" -> "pullup_max"; "pushup" -> "pushup_max"; "dips" -> "dips_max"; else -> null }
-                val eligible = if(goal.kind != ProgramSheet.Kind.REPS || protocol == null) emptyList() else tests.filter {
+                val eligible = if(goal.kind != ProgramSheet.Kind.REPS || protocol == null || goal.windowSeconds != null) emptyList() else tests.filter {
                     it.protocol == protocol && it.at in 0..now && it.attempt==it.id && it.context=="standardized" &&
                         !it.lowerIsBetter && it.respected && it.warmupDone && it.deviations.isEmpty() &&
                         it.value.isFinite() && it.value>0 && it.value%1.0==0.0 && BenchmarkReducer.validResult(it)

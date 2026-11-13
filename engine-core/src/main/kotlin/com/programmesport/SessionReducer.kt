@@ -27,8 +27,11 @@ object SessionReducer {
 
     fun start(id: String, p: Plan, at: Long, clock: BenchmarkClock? = null): Session {
         require(clock == null || clock.wall == at && SessionTime.validClock(clock))
-        return Session(id, p, at, p.steps.firstOrNull()?.id, initialPlan = p,
+        val initial = Session(id, p, at, current = null, stage = Stage.TRANSITION, initialPlan = p,
             timing = clock?.let { SessionTiming(it, issue = if (it.boot == "unknown") SessionClockIssue.UNKNOWN_ORIGIN else null) })
+        // Même éligibilité qu'après READY : l'ordre du plan ne dispense jamais d'un prérequis.
+        val first = choose(initial)
+        return initial.copy(current = first?.id, stage = if (first == null) Stage.TRANSITION else stage(first))
     }
 
     fun apply(s: Session, a: Action): Session {
@@ -277,13 +280,13 @@ object SessionReducer {
                             a.at,
                             BenchmarkClock(a.at, a.mono, a.boot),
                         )
-                        .copy(
+                        .let { restarted -> restarted.copy(
                             stage = Stage.PAUSED,
-                            previous = Stage.WARMUP,
+                            previous = restarted.stage,
                             actions = s.actions,
                             corrections =
                                 s.corrections + SessionCorrection(a.id, a.kind.name, a.at),
-                        )
+                        ) }
                 ActionKind.ABORT ->
                     s.copy(stage = Stage.ABORTED, finished = a.at, timer = null, workTimer = null)
                 ActionKind.FINISH ->

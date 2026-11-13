@@ -129,9 +129,9 @@ object GoalProgress {
                 }
             }
             spec!=null && channel in setOf(GoalChannel.AUTO,GoalChannel.WORK) -> {
-                explanation="Meilleure série par séance, exercice, charge ou convention de charge, côté, fenêtre et effort comparables. Les séries d’échauffement sont exclues. Ce sont des résultats enregistrés, pas des maxima estimés."
-                val rows=input.activities.filter { it.at<=now && it.context=="normal" }.distinctBy { it.id }.flatMap { a ->
-                    a.sets.filter { r -> r.at<=now && r.block in setOf(Block.MAIN,Block.CORE,Block.MOBILITY) && r.exercise==spec.exercise && r.context=="normal" && r.techniqueOk==true && r.perSide==spec.perSide &&
+                explanation="Meilleure série par séance terminée, exercice, charge ou convention de charge, côté, fenêtre et effort comparables. Les séries d’échauffement et séances partielles ne valident pas un repère ni une cible ; leur réalisé reste dans le journal. Ce sont des résultats enregistrés, pas des maxima estimés."
+                val rows=input.activities.filter { it.at<=now && ActivityFacts.isCompleted(it) && ActivityFacts.isTrainingInput(it) && it.context=="normal" }.distinctBy { it.id }.flatMap { a ->
+                    a.sets.filter { r -> r.at in a.at..now && ResultValidation.valid(r) && r.block in setOf(Block.MAIN,Block.CORE,Block.MOBILITY) && r.exercise==spec.exercise && r.context=="normal" && r.techniqueOk==true && r.perSide==spec.perSide &&
                         (if(spec.measure==GoalMeasure.LOAD) r.load.copy(kg=spec.load.kg)==spec.load && r.reps==spec.reps else r.load==spec.load) &&
                         (spec.windowSeconds==null || r.seconds==spec.windowSeconds)
                     }.mapNotNull { r ->
@@ -146,13 +146,13 @@ object GoalProgress {
                     }
                 }.sortedWith(compareBy<Triple<Activity,SetResult,Double>> { it.second.at }.thenBy { it.second.id })
                 val last=rows.lastOrNull()
-                val lastRecorded=input.activities.filter { it.at<=now }.flatMap { a -> a.sets.filter { r ->
+                val lastRecorded=input.activities.filter { it.at<=now && ActivityFacts.isTrainingInput(it) }.flatMap { a -> a.sets.filter { r ->
                     r.at<=now && r.exercise==spec.exercise && r.block in setOf(Block.MAIN,Block.CORE,Block.MOBILITY) && r.perSide==spec.perSide &&
                         (if(spec.measure==GoalMeasure.LOAD) r.load.copy(kg=spec.load.kg)==spec.load && r.reps==spec.reps else r.load==spec.load) &&
                         (spec.windowSeconds==null || r.seconds==spec.windowSeconds)
                 }.map { a to it } }.maxWithOrNull(compareBy<Pair<Activity,SetResult>> {it.second.at}.thenBy {it.second.id})
                 effortKnown=last?.second?.let { it.rir!=null || it.rpe!=null }==true &&
-                    lastRecorded?.let { it.first.context=="normal" && it.second.context=="normal" && it.second.techniqueOk==true && (it.second.rir!=null || it.second.rpe!=null) }==true
+                    lastRecorded?.let { ActivityFacts.isCompleted(it.first) && ResultValidation.valid(it.second) && it.first.context=="normal" && it.second.context=="normal" && it.second.techniqueOk==true && (it.second.rir!=null || it.second.rpe!=null) }==true
                 rows.filter { it.second.rir==last?.second?.rir && it.second.rpe==last?.second?.rpe &&
                     (spec.measure !in setOf(GoalMeasure.REPS,GoalMeasure.DENSITY) || it.second.seconds==last?.second?.seconds) }
                     .groupBy { it.first.id }.values.map { group ->

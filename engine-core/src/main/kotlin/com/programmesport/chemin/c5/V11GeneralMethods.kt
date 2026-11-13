@@ -51,10 +51,10 @@ object V11GeneralMethods {
     /** V1.1 : une ambition composée (« 140 kg au développé couché ; 25 tractions ; perdre du gras ») garde chaque charge. */
     fun liftGoals(phrase: String, catalog: List<Exercise> = emptyList()): List<LiftGoal> {
         // V1.1 : tout exercice avec charge du catalogue, lu par la fiche de programme ; la liste fixe reste le repli hors catalogue.
-        if (catalog.isNotEmpty()) return com.programmesport.programme.ProgramSheet.parse(phrase, java.time.LocalDate.now(), catalog).goals
+        val parsed = com.programmesport.programme.ProgramSheet.parse(phrase, java.time.LocalDate.now(), catalog).goals
             .filter { it.kind == com.programmesport.programme.ProgramSheet.Kind.LIFT && it.exercise != null }
             .map { LiftGoal(it.exercise!!, it.targets.firstOrNull(), it.start ?: it.peak) }.distinctBy { it.exercise }
-        return fixedLiftGoals(phrase)
+        return parsed.takeIf { catalog.isNotEmpty() || it.isNotEmpty() } ?: fixedLiftGoals(phrase)
     }
     private fun fixedLiftGoals(phrase: String): List<LiftGoal> = AmbitionText.fold(phrase).split(Regex("""[;\n]|\.(?!\d)|,(?!\d)""")).mapNotNull { clause ->
         val lift = LIFTS.firstOrNull { (patterns, _) -> patterns.any { Regex(it).containsMatchIn(clause) } }?.second ?: return@mapNotNull null
@@ -65,20 +65,20 @@ object V11GeneralMethods {
     }.distinctBy { it.exercise }
 
     /** Tractions, pompes, grip nommés dans la phrase : cible et niveau déclaré en répétitions. */
-    data class BodyGoal(val exercise: String, val target: Int?, val current: Int?, val seconds: Boolean = false)
+    data class BodyGoal(val exercise: String, val target: Int?, val current: Int?, val seconds: Boolean = false, val windowSeconds: Int? = null)
     private val BODY = listOf("pullup" to Regex("""tractions?|pull-?ups?"""), "pushup" to Regex("""pompes?|push-?ups?"""),
         "dead_hang" to Regex("""\bgrip\b|prehension|suspension|poigne"""))
 
     fun bodyGoals(phrase: String, catalog: List<Exercise> = emptyList()): List<BodyGoal> {
-        if (catalog.isNotEmpty()) return com.programmesport.programme.ProgramSheet.parse(phrase, java.time.LocalDate.now(), catalog).goals.mapNotNull { g ->
+        val parsed = com.programmesport.programme.ProgramSheet.parse(phrase, java.time.LocalDate.now(), catalog).goals.mapNotNull { g ->
             when (g.kind) {
-                com.programmesport.programme.ProgramSheet.Kind.REPS -> g.exercise?.let { BodyGoal(it, g.targets.firstOrNull()?.toInt(), g.start?.toInt()) }
+                com.programmesport.programme.ProgramSheet.Kind.REPS -> g.exercise?.let { BodyGoal(it, g.targets.firstOrNull()?.toInt(), g.start?.toInt(), windowSeconds=g.windowSeconds) }
                 com.programmesport.programme.ProgramSheet.Kind.TIME -> g.exercise?.let { BodyGoal(it, g.targets.firstOrNull()?.toInt(), g.start?.toInt(), seconds = true) }
                 com.programmesport.programme.ProgramSheet.Kind.GRIP -> BodyGoal("dead_hang", null, null, seconds = true)
                 else -> null
             }
         }.filter { it.exercise != "run" }.distinctBy { it.exercise }
-        return fixedBodyGoals(phrase)
+        return parsed.takeIf { catalog.isNotEmpty() || it.isNotEmpty() } ?: fixedBodyGoals(phrase)
     }
     private fun fixedBodyGoals(phrase: String): List<BodyGoal> = AmbitionText.fold(phrase).split(Regex("""[;\n]|\.(?!\d)""")).flatMap { clause ->
         BODY.filter { (_, re) -> re.containsMatchIn(clause) }.map { (exercise, re) ->
@@ -89,12 +89,13 @@ object V11GeneralMethods {
     }.distinctBy { it.exercise }
 
     private val ID = Regex("[a-z0-9_]{2,60}")
-    private fun encodeBody(goals: List<BodyGoal>) = goals.joinToString(";") { "${it.exercise}:${it.target ?: ""}:${it.current ?: ""}:${if (it.seconds) "s" else "r"}" }
+    private fun encodeBody(goals: List<BodyGoal>) = goals.joinToString(";") { "${it.exercise}:${it.target ?: ""}:${it.current ?: ""}:${if (it.seconds) "s" else "r"}" + (it.windowSeconds?.let { w -> ":$w" } ?: "") }
     private fun decodeBody(raw: String?): List<BodyGoal>? = raw?.split(';')?.map { item ->
         val parts = item.split(':')
-        if (parts.size !in 3..4 || !ID.matches(parts[0]) || parts.getOrNull(3)?.let { it !in setOf("s", "r") } == true) return null
+        if (parts.size !in 3..5 || !ID.matches(parts[0]) || parts.getOrNull(3)?.let { it !in setOf("s", "r") } == true) return null
         val goal = BodyGoal(parts[0], parts[1].ifEmpty { null }?.let { it.toIntOrNull() ?: return null }, parts[2].ifEmpty { null }?.let { it.toIntOrNull() ?: return null },
-            parts.getOrNull(3) == "s")
+            parts.getOrNull(3) == "s", parts.getOrNull(4)?.ifEmpty { null }?.let { it.toIntOrNull() ?: return null })
+        if(goal.windowSeconds?.let { it !in 1..86400 || goal.seconds } == true) return null
         if(goal.target?.let { it<=0 } == true || goal.current?.let { it<0 } == true) return null
         goal
     }
@@ -288,29 +289,43 @@ object V11GeneralMethods {
                     missing.joinToString(", ") { id -> f.pack.equipment.firstOrNull { it.id == id }?.name ?: id } + "."
                 return@mapNotNull null
             }
+            if(g.windowSeconds != null) {
+                names += name.lowercase()
+                return@mapNotNull Step("v11-${e.id}",e.id,Block.MAIN,1,seconds=g.windowSeconds,rest=120,rir=3,
+                    instruction="Pendant ${g.windowSeconds} s, alterne petites séries propres et pauses incluses ; garde 3 répétitions en réserve. Note le total réellement effectué, sans chercher l’échec." +
+                        (g.target?.let { " Cible à terme : $it répétitions dans cette même fenêtre, pas une dose imposée aujourd’hui." } ?: ""),
+                    purpose="Mesurer la densité de répétitions dans la condition demandée.")
+            }
+            val work = ExerciseProgress.exposures(input.activities.filter { ActivityFacts.isCompleted(it) },g.exercise,f.at)
+                .lastOrNull()?.takeIf { it.at in (f.at-56*DAY)..f.at && it.key.load.kind==LoadKind.BODYWEIGHT && it.target?.let { t ->
+                    t.block==Block.MAIN && t.sets>0 && (if(g.seconds) t.seconds!=null else t.reps!=null) &&
+                    it.sets.size==t.sets && it.sets.map { r -> r.ordinal }.toSet()==(1..t.sets).toSet() }==true &&
+                    it.sets.all { r -> r.techniqueOk!=false && (if(g.seconds) (r.seconds?:0)>0 else (r.reps?:0)>0) } }
+            val workDose = work?.let { exposure -> minOf(if(g.seconds) exposure.target!!.seconds!! else exposure.target!!.reps!!,
+                exposure.sets.minOf { if(g.seconds) it.seconds!! else it.reps!! }) }
             val recorded = input.activities.filter { it.at in (f.at - 56 * DAY)..f.at && ActivityFacts.isCompleted(it) }
                 .flatMap { a -> a.sets.filter { st -> st.exercise == g.exercise && st.at in maxOf(a.at, f.at - 56 * DAY)..f.at &&
                     st.block == Block.MAIN && st.load.kind == LoadKind.BODYWEIGHT && st.techniqueOk != false &&
                     (if (g.seconds) (st.seconds ?: 0) > 0 else (st.reps ?: 0) > 0) } }
                 .maxByOrNull { it.at }
-            val level = recorded?.let { if (g.seconds) it.seconds else it.reps } ?: g.current
-            if (level != null && level <= 1) {
+            val level = workDose ?: recorded?.let { if (g.seconds) it.seconds else it.reps } ?: g.current
+            if (workDose == null && level != null && level <= 1) {
                 notes += "Pour « $name », ton repère ne permet pas encore une dose sous-maximale entière : commence par une variante accessible et mesure-la avant de prescrire cet exercice."
                 return@mapNotNull null
             }
             val origin = if (recorded != null) "enregistré" else "déclaré"
             names += name.lowercase()
             if (g.seconds) {
-                val seconds = level?.let { (it * 0.6).toInt().coerceIn(1, 600) }
+                val seconds = workDose ?: level?.let { (it * 0.6).toInt().coerceIn(1, 600) }
                 Step("v11-${e.id}", e.id, Block.MAIN, 3, seconds = seconds ?: 20, rest = 90, rir = 2,
                     instruction = (if (seconds == null) "Tiens proprement et arrête avant de perdre la position ; note la durée tenue."
-                        else "Environ 60 % de ton repère de durée $origin, position propre.") + (g.target?.let { " Cible : $it s." } ?: ""),
+                        else if(workDose != null) "Dose de travail réellement tenue conservée, position propre." else "Environ 60 % de ton repère de durée $origin, position propre.") + (g.target?.let { " Cible : $it s." } ?: ""),
                     purpose = "Endurance de maintien, sans aller à l’échec.")
             } else {
-                val reps = level?.let { (it * 0.6).toInt().coerceIn(1, 40) }
+                val reps = workDose ?: level?.let { (it * 0.6).toInt().coerceIn(1, 40) }
                 Step("v11-${e.id}", e.id, Block.MAIN, 4, reps ?: (if (e.id == "pullup" || "traction" in e.fr.lowercase()) 2 else 8), rest = 120, rir = if (reps == null) 3 else 2,
                     instruction = (if (reps == null) "Séries que tu tiens proprement, 2 à 3 répétitions en réserve ; note ce que tu as fait."
-                        else "Environ 60 % de ton niveau $origin ($level), jamais à l’échec.") + (g.target?.let { " Cible : $it." } ?: ""),
+                        else if(workDose != null) "Dose de travail réellement tenue conservée, jamais à l’échec." else "Environ 60 % de ton niveau $origin ($level), jamais à l’échec.") + (g.target?.let { " Cible : $it." } ?: ""),
                     purpose = "Volume sous-maximal, la base la plus sûre pour progresser.")
             }
         }
@@ -356,6 +371,11 @@ object V11GeneralMethods {
         }.mapNotNull { template(f.pack, it) }.mapNotNull { original ->
             // A general template must not override a named exercise's known safe dose.
             if (original.steps.any { it.block in setOf(Block.MAIN, Block.CORE) && it.exercise in unavailableBody })
+                return@mapNotNull null
+            // A timed repetition protocol belongs to its dedicated window; shortening a generic
+            // template to another duration would change the requested comparison condition.
+            val windowExercises = upperGoals.orEmpty().filter { it.windowSeconds != null }.map { it.exercise }.toSet()
+            if(original.steps.any { it.block in setOf(Block.MAIN,Block.CORE) && it.exercise in windowExercises })
                 return@mapNotNull null
             val plan = original.copy(steps = original.steps.map { st ->
                 val allowed = upperDose[st.exercise]

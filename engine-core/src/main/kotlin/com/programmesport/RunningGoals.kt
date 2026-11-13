@@ -112,7 +112,7 @@ object RunningGoals {
             else -> false
         }
     }
-    data class Review(val latest: TestResult?, val best: TestResult?, val remaining: Double?, val comparableCount: Int)
+    data class Review(val latest: TestResult?, val best: TestResult?, val remaining: Double?, val comparableCount: Int, val unavailableFr: String? = null)
     /**
      * BOUCLE RÉELLE DE PROGRESSION (objectifs de course libres).
      *
@@ -165,6 +165,8 @@ object RunningGoals {
 
     fun review(pack: Pack, goal: Goal, results: List<TestResult>, now: Long): Review {
         val p = protocol(pack, goal) ?: return Review(null, null, null, 0)
+        if (results.groupBy { it.id }.values.any { rows -> rows.any { it.protocol == p.id } && rows.distinct().size > 1 })
+            return Review(null,null,null,0,"Résultats contradictoires du même identifiant : résoudre les sources avant toute allure ou comparaison.")
         val eligible = results.filter { eligible(p, it, now) }.distinctBy { it.id }
         val latest = eligible.maxWithOrNull(compareBy<TestResult> { it.at }.thenBy { it.id }) ?: return Review(null, null, null, 0)
         val comparison = BenchmarkReview.compare(eligible, latest.id, now)

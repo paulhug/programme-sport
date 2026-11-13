@@ -10,6 +10,7 @@ data class ExerciseExposure(
     val sets: List<SetResult>,
     val target: Step?,
     val activityContext: String,
+    val completed: Boolean = true,
 ) {
     val usual
         get() = activityContext == "normal" && sets.all { it.context == "normal" }
@@ -83,6 +84,7 @@ object ExerciseProgress {
                             ordered,
                             activity.targets.singleOrNull { it.id == step },
                             activity.context,
+                            ActivityFacts.isCompleted(activity),
                         )
                     }
             }
@@ -98,10 +100,10 @@ object ExerciseProgress {
         value: (ExerciseExposure) -> Double?,
     ): Pair<Double, Int>? {
         val last = exposures.lastOrNull() ?: return null
-        if (!last.usual || !last.techniqueKnown) return null
+        if (!last.completed || !last.usual || !last.techniqueKnown) return null
         val comparable =
             exposures
-                .filter { it.usual && it.techniqueKnown && it.samePrescription(last) }
+                .filter { it.completed && it.usual && it.techniqueKnown && it.samePrescription(last) }
                 .takeLast(5)
                 .mapNotNull(value)
         if (comparable.size < 3) return null
@@ -163,7 +165,8 @@ object Progression {
             return stay("Interruption entre les séances : consolider les repères de reprise.")
         fun compatible(e: ExerciseExposure): Boolean {
             val p = e.target ?: return false
-            return e.usual &&
+            return e.completed &&
+                e.usual &&
                 e.techniqueKnown &&
                 e.key == ExerciseLoad(target.load, target.perSide) &&
                 p.exercise == target.exercise &&
