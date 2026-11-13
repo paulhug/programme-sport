@@ -75,6 +75,7 @@ internal fun AmbitionCreation2027(
     }
     val answerQuestionState: MutableState<String?> = pendingAnswerQuestionId ?: rememberSaveable { mutableStateOf<String?>(question?.id) }
     var answerQuestionId by answerQuestionState
+    var reviewPendingAnswer by remember(scene.phrase, question?.id, questionAnswer) { mutableStateOf(false) }
     LaunchedEffect(question?.id) {
         if (answerQuestionId != question?.id) questionAnswer = ""
         answerQuestionId = question?.id
@@ -86,6 +87,32 @@ internal fun AmbitionCreation2027(
         if (!sentence.isNullOrBlank()) onPhrase(scene.phrase.trimEnd() + "\n" + sentence.trim())
     }
     val ready = scene.understanding.confirmed
+    if (reviewPendingAnswer && !ready && question != null) {
+        AlertDialog(
+            onDismissRequest = { reviewPendingAnswer = false },
+            title = { Text("Garder ton repère avant de continuer ?") },
+            text = { Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(question.textFr)
+                Text(questionAnswer)
+                Text("Ce repère n'est pas encore dans ta phrase. Ajoute-le pour relire le programme avec ce niveau déclaré.")
+            } },
+            confirmButton = { TextButton({
+                reviewPendingAnswer = false
+                answer(question.id, ProgramReferences.declaredAnswer(question, questionAnswer))
+            }, enabled = !busy && !writing, modifier = Modifier.testTag("ambition-pending-answer-add")) {
+                Text("Ajouter à ma phrase")
+            } },
+            dismissButton = { TextButton({
+                reviewPendingAnswer = false
+                questionAnswer = ""
+                clearInput()
+                onConfirm()
+            }, enabled = !busy && !writing, modifier = Modifier.testTag("ambition-pending-answer-skip")) {
+                Text("Continuer sans ce repère")
+            } },
+            modifier = Modifier.testTag("ambition-pending-answer-review"),
+        )
+    }
     BackHandler {
         when {
             writing -> Unit
@@ -138,7 +165,11 @@ internal fun AmbitionCreation2027(
                 Text(refusal.safeWayFr)
                 Text(refusal.sourceFr, style = MaterialTheme.typography.bodySmall)
             }
-            Button({ clearInput(); onConfirm() }, Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("ambition-confirm-understanding"),
+            Button({
+                clearInput()
+                if (question != null && answerQuestionId == question.id && questionAnswer.isNotBlank()) reviewPendingAnswer = true
+                else onConfirm()
+            }, Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("ambition-confirm-understanding"),
                 enabled = scene.understanding.canConfirm && !busy && !writing) { Text("Voir mon programme") }
             Text("Les questions sont facultatives. Aucune ambition n'est enregistrée à cette étape.", style = MaterialTheme.typography.bodyMedium)
             if (sheet.goals.isNotEmpty()) {
@@ -166,10 +197,10 @@ internal fun AmbitionCreation2027(
                             }
                         }
                         if (question.id != "experience") {
-                            OutlinedTextField(questionAnswer, { questionAnswer = it }, Modifier.fillMaxWidth(),
+                            OutlinedTextField(questionAnswer, { questionAnswer = it }, Modifier.fillMaxWidth().testTag("ambition-question-answer"),
                                 label = { Text("Ton repère, avec son unité") }, placeholder = { Text("Tu peux aussi le préciser dans ta phrase") }, maxLines = 3)
                             if (questionAnswer.isNotBlank()) TextButton({
-                                answer(question.id, question.textFr.substringBefore(':') + " : " + questionAnswer)
+                                answer(question.id, ProgramReferences.declaredAnswer(question, questionAnswer))
                             }, Modifier.heightIn(min = 48.dp)) { Text("Ajouter ce repère à ma phrase") }
                         }
                         TextButton({ answer(question.id, null) }, Modifier.heightIn(min = 48.dp)) { Text("Passer cette question") }

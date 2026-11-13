@@ -148,7 +148,17 @@ object ProgramSheet {
                 generic(c, catalog, weeks)?.takeIf { g ->
                     !(g.exercise in setOf("run", "walk") && goals.drop(before).any { it.kind == Kind.PACE }) }?.let { goals += it }
         }
-        return Sheet(goals.distinctBy { it.kind to it.exercise }, deadline, weeks)
+        // Optional creation answers are appended to the original phrase. Retain its targets and
+        // attach a subsequent explicit departure only to the same axis. Conflicting supplemental
+        // departures remain unknown; a later target is never treated as a level already reached.
+        val combined = goals.groupBy { it.kind to it.exercise }.values.map { readings ->
+            val first = readings.first()
+            if (first.start != null) first else {
+                val declared = readings.drop(1).filter { it.targets.isEmpty() }.mapNotNull { it.start }.distinct()
+                first.copy(start = declared.singleOrNull())
+            }
+        }
+        return Sheet(combined, deadline, weeks)
     }
 
     /** A coordination between named exercises starts a new goal, not a shared numeric context. */

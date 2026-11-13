@@ -26,6 +26,12 @@ object ProgramReferences {
 
     data class Question(val id: String, val textFr: String, val answers: List<Pair<String, String>>)
 
+    /** A reply to a present-level question declares a departure, never another target. */
+    fun declaredAnswer(question: Question, answer: String): String {
+        val subject = if (question.id == "start-weight") "Poids" else question.textFr.substringBefore(':')
+        return "$subject : actuellement ${answer.trim()}"
+    }
+
     private fun fold(s: String) = Normalizer.normalize(s.lowercase(), Normalizer.Form.NFD).replace(Regex("\\p{M}+"), "")
 
     fun experience(phrase: String): Experience {
