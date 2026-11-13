@@ -145,7 +145,9 @@ class AssistantIntentJourneyTest {
         assertEquals("incline_pushup", replacement.exercise)
         assertEquals(SpecificWarmup.remainingPrerequisites(session, target), replacement.dependsOn)
         assertNotNull(replacement.suggestion)
-        assertEquals(2, replacement.sets)
+        assertEquals(1, replacement.sets)
+        assertEquals("Replacing the unfinished work must not add sets to those already recorded",
+            target.sets, changed.actual.count {it.step==target.id}+replacement.sets)
         assertEquals(6, replacement.reps)
         assertEquals(4, replacement.rir)
         assertNull(AssistantLiveReplacement.prepare(pack, input,

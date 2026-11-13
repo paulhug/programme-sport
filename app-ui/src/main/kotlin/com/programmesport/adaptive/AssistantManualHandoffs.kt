@@ -15,7 +15,7 @@ internal object AssistantManualHandoffs {
         if(text.getOrNull(match.range.last+1)?.isWhitespace()==false)return false
         val prefix=flat(text.take(match.range.first))
         if(!Regex("\\b(?:au|le)\\s*$").containsMatchIn(prefix))return false
-        if(!word(prefix,"seance|entrainement|objectif|echeance|repos"))return false
+        if(!word(prefix,"seance|entrainement|objectif|ambition|cible|echeance|repos"))return false
         if(word(prefix,"ouvre|ouvrir|copie|copier|fichier|dossier|chemin|destination|sauvegarde|sauvegarder|backup|export|exporte|exporter"))return false
         val parts=match.value.split('/').map(String::toInt)
         return runCatching {java.time.LocalDate.of(parts[2],parts[1],parts[0])}.isSuccess
@@ -35,6 +35,8 @@ internal object AssistantManualHandoffs {
         val prefix = (credential.find(text)?.let { text.take(it.range.first) } ?: text)
             .replace(Regex("(?i)assistant\\s*/\\s*ia"), "Assistant IA")
         val clean = flat(location.replace(prefix) {if(civilDate(prefix,it))it.value else " destination privée "})
+        if(Regex("^pourquoi\\b").containsMatchIn(clean) &&
+            !credential.containsMatchIn(text) && !privateLocation(text))return null
         val export = word(clean, "sauvegarde|sauvegarder|backup|export|exporte|exporter|restaure|restaurer|restauration") ||
             word(clean, "copie") && word(clean, "journal|donnees|application")
         val health = word(clean, "sante|health|healthconnect")

@@ -7,6 +7,14 @@ class AssistantEntityReferencesTest {
     private val a=Goal("source-a","Course régulière",null,"exercise_run_distance",10000.0,"m",1.0,null,GoalStatus.ACTIVE,1,1)
     private val b=a.copy(id="source-b",name="Course longue du dimanche")
     private val programs=listOf(GoalProgram("program-a","Course",created=1,modified=1),GoalProgram("program-b","Course longue du dimanche",created=1,modified=1))
+    @Test fun aCompleteDeicticAsideKeepsOnlyTheExactSelectedGoal() {
+        val text="Peux-tu laisser cet objectif de côté pendant quelque temps ?"
+        assertEquals(a,AssistantEntityReferences.goal(text,listOf(a,b),a.id,a.id))
+        assertNull(AssistantEntityReferences.goal(text,listOf(a,b)))
+        assertNull(AssistantEntityReferences.goal(text,listOf(a,b),a.id,b.id))
+        assertNull(AssistantEntityReferences.goal("Peux-tu laisser cet objectif Course longue de côté pendant quelque temps ?",listOf(a,b),a.id))
+        assertNull(AssistantEntityReferences.goal("Peux-tu laisser «cet objectif» de côté pendant quelque temps ?",listOf(a,b),a.id))
+    }
     @Test fun anIncompleteDifferentNameCannotFallBackToTheSelectedGoal() {
         assertNull(AssistantEntityReferences.goal("Modifie la cible Course longue à 12 km",listOf(a,b),a.id))
         assertNull(AssistantEntityReferences.goal("Mets mon objectif «Course longue» en pause",listOf(a,b),a.id))

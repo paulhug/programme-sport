@@ -4,11 +4,18 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class AssistantManualDateClassificationTest {
+    @Test fun aQuestionAboutEncryptionDoesNotBecomeAManualExportRequest() {
+        assertNull(AssistantManualHandoffs.resolve("Pourquoi une sauvegarde est-elle chiffrée ?"))
+        assertNotNull(AssistantManualHandoffs.resolve("Pourquoi une sauvegarde avec mot de passe SYNTHETIC-SECRET ?"))
+        assertNotNull(AssistantManualHandoffs.resolve("Explique cette sauvegarde /private/export.psbackup"))
+        assertNotNull(AssistantManualHandoffs.resolve("Comment sauvegarder mes données ?"))
+    }
     @Test fun aDeclaredCivilDateInASportRequestIsNotAPrivatePath() {
         for(text in listOf(
             "Prévois du repos aujourd’hui puis déplace cette séance au 16/11/2026 à 18 h",
             "Prévois du repos aujourd’hui et déplace cette séance au 16/11/2026 à 18 h",
             "Déplace cette séance le 29/02/2028 à 18 h",
+            "Prolonge cette ambition au 18/12/2026",
             "Prolonge mon objectif Distance régulière au 16/11/2026 puis modifie ma cible Distance régulière à 12 km",
             "Déplace cette séance au 1/2/2027 à 18 h")) {
             assertNull(text,AssistantManualHandoffs.resolve(text))

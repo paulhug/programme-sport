@@ -14,6 +14,14 @@ class AssistantRequestModeBindingTest {
         val plan = AssistantOrchestrator.decode("""{"tools":[{"name":"pause_goal","arguments":{"id":"$id"}}]}""")
         return AssistantOrchestrator.bind(text, plan, now, ZoneOffset.UTC, listOf(grip, cardio), emptyList(), emptyList(), "synthetic")
     }
+    @Test fun informalNegativeWishesDoNotBecomeInstructions() {
+        for(text in listOf("Je veux pas de repos aujourd’hui", "Je ne veux pas de repos aujourd’hui",
+            "Je ne souhaite plus de séance aujourd’hui", "Je veux jamais mettre Grip en pause"))
+            assertEquals(text,AssistantRequestModes.Kind.NEGATED,AssistantRequestModes.kind(text))
+        assertEquals(AssistantRequestModes.Kind.INSTRUCTION,AssistantRequestModes.kind("Je veux du repos aujourd’hui"))
+        assertEquals(AssistantRequestModes.Kind.INSTRUCTION,AssistantRequestModes.kind("Renomme ce programme «Je veux pas»"))
+        assertEquals("mets Cardio en pause",AssistantRequestModes.instructions("Je veux pas de repos aujourd’hui ; mets Cardio en pause"))
+    }
     @Test fun aQuestionAboutHowToPauseNeverPreparesAPause() {
         for (text in listOf("Explique comment mettre Grip en pause", "Comment mettre Grip en pause ?", "Faut-il mettre Grip en pause ?"))
             assertTrue(text, bind(text).proposal.intents.isEmpty())

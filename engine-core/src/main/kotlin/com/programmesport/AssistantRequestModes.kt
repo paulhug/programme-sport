@@ -23,6 +23,7 @@ object AssistantRequestModes {
         val clean = commandText(text).trim().replace(Regex("\\bsi possible\\b"), " ").replace(Regex("\\s+"), " ").trim()
         if (Regex("\\b(?:seulement si|uniquement si|a condition que|a moins que|au cas ou|si|lorsque|quand)\\b").containsMatchIn(clean)) return Kind.CONDITIONAL
         if (Regex("^(?:explique|expliquer|comment|pourquoi|quand|ou |quel|quelle|quels|quelles|faut il|dois je|devrais je|puis je)\\b|\\bexplique(?: moi)? comment\\b").containsMatchIn(clean)) return Kind.QUESTION
+        if (Regex("\\b(?:veux|voudrais|souhaite|prefere)\\s+(?:pas|jamais)\\b|\\b(?:ne|n)\\s+(?:veux|voudrais|souhaite|prefere)\\s+plus\\b").containsMatchIn(clean)) return Kind.NEGATED
         val refusal = Regex("\\b(?:ne|n)\\s+(?:(?:me|nous|le|la|les)\\s+)?(?:$verbs)\\b[^;.!?]{0,160}\\b(?:pas|plus|jamais)\\b|\\b(?:ne|n)\\s+(?:veux|voudrais|souhaite|prefere|compte|vais|dois|peux)\\b[^;.!?]{0,60}\\b(?:pas|plus|jamais)\\b[^;.!?]{0,160}\\b(?:$verbs)\\b|\\b(?:$verbs)\\s+(?:(?:moi|nous|le|la|les)\\s+)?(?:pas|jamais)\\b|^(?:pas de|pas d|aucun|aucune|sans (?:$verbs))\\b")
         if (refusal.containsMatchIn(clean)) return Kind.NEGATED
         if (Regex("^(?:non|plutot|finalement|seulement|garde|corrige|mais)\\b").containsMatchIn(clean) && !explicitStart(text)) return Kind.CORRECTION

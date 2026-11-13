@@ -57,11 +57,15 @@ object AssistantEntityReferences {
             val beforeValue=stop.find(suffix)?.let {suffix.take(it.range.first)} ?: suffix
             if(referenceWords.replace(beforeValue," ").isNotBlank())return null
         }
+        // A selected, unnamed goal may be referred to by a complete deictic request.
+        // This predicate is not part of its name; keep unknown/quoted names on the strict path.
+        val deicticAside=attached!=null && named.isEmpty() && "programme" !in nouns &&
+            Regex("^(?:(?:peux tu|pourrais tu|tu peux) )?(?:laisse|laisser|mets|mettre) (?:cet|cette|mon|ma) (?:objectif|ambition|cible) de cote(?: pendant (?:quelque temps|un moment))?$").matches(clean)
         val checkedNouns=if(nestedTarget(candidate))nouns-"cible" else nouns
         for(noun in Regex("\\b(?:${checkedNouns.joinToString("|")})\\b").findAll(identity)) {
             val tail=identity.substring(noun.range.last+1)
             val beforeValue=stop.find(tail)?.let {tail.take(it.range.first)} ?: tail
-            if(referenceWords.replace(beforeValue," ").isNotBlank())return null
+            if(referenceWords.replace(beforeValue," ").isNotBlank() && !deicticAside)return null
         }
         return candidate
     }
