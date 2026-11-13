@@ -55,10 +55,14 @@ class AmbitionCreation2027JourneyTest {
     }
 
     @Test fun atMostThreeOptionalQuestionsAcrossPhraseEditsAndNoWriteOnUnderstanding() {
+        val phrase = "Je veux faire 20 tractions ; atteindre 140 kg au développé couché ; faire 30 pompes ; courir 10 km en 45 minutes et perdre 5 kg"
+        val questions = com.programmesport.programme.ProgramReferences.questions(phrase,
+            com.programmesport.programme.ProgramSheet.parse(phrase, java.time.LocalDate.of(2026, 11, 13), ContentPack.load().exercises))
+        assertEquals("This fixture must offer more questions than the creation screen permits", 4, questions.size)
         show()
         compose.onNodeWithTag("ambition-confirm-understanding").performScrollTo().assertIsNotEnabled()
         compose.onNodeWithTag("ambition-phrase").performScrollTo()
-            .performTextReplacement("Je veux faire 20 tractions, courir 10 km en 45 minutes et perdre 5 kg")
+            .performTextReplacement(phrase)
         repeat(3) {
             compose.onNodeWithTag("ambition-questions").performScrollTo().assertExists()
             compose.onNodeWithText("Passer cette question").performScrollTo().performClick()
