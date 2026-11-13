@@ -79,7 +79,8 @@ class HealthCurrentFailureDiagnosticJourneyTest {
             // A fresh quarter is a choice, never a relabeling/retry of the old year's failure.
             click("3 mois")
             compose.onNodeWithText("Le bilan conservé concerne une autre sélection.",substring=true).assertExists()
-            click("Retour");click("Sources et diagnostic")
+            click("Retour")
+            compose.onNodeWithText("Sources et diagnostic").assertIsDisplayed().performClick()
             openDiagnostic()
             assertEquals(saved,HealthConnectDurableImport.latestManual(db.data))
             assertEquals(ticket,db.data.setting(HealthConnectDurableImport.SETTING))

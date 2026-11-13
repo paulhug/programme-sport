@@ -47,6 +47,8 @@ class HealthDiagnosticAccessJourneyTest {
             }
             val before=db.data.runs();assertTrue(before.all {it.pages==0 && it.status==HealthImportStatus.CANCELLED})
             db.reopen()
+            assertEquals("Both canonical closed receipts retain readable diagnostic metadata", 2,
+                currentHealthDiagnosticRuns(db.data.runs(),null,null,emptyMap()).size)
             compose.setContent {MaterialTheme {HealthConnectDataEntry(dataOverride=db.data,transportOverride=transport) {}}}
             compose.awaitOrDump("Closed receipts expose technical diagnostics even with zero archive pages",20_000) {
                 compose.onAllNodesWithTag("hc-closed-technical-diagnostics").fetchSemanticsNodes().isNotEmpty()
