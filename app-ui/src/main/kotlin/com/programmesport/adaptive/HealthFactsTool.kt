@@ -58,8 +58,11 @@ internal class HealthFactsTool(
             "90_jours" -> HealthFacts.Window.lastDays(90, now)
             "dates" -> {
                 val from = s("du")?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
-                val to = s("au")?.let { runCatching { LocalDate.parse(it) }.getOrNull() } ?: now
-                if (from == null || from.isAfter(to) || to.isAfter(now)) return com.programmesport.ToolOutput("Dates attendues au format AAAA-MM-JJ, début avant fin, pas dans le futur.")
+                // Only an omitted end date means today. An explicit malformed end must not
+                // silently widen the requested reading to a different period.
+                val to = if ("au" !in arguments) now else
+                    s("au")?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+                if (from == null || to == null || from.isAfter(to) || to.isAfter(now)) return com.programmesport.ToolOutput("Dates attendues au format AAAA-MM-JJ, début avant fin, pas dans le futur.")
                 HealthFacts.Window.between(from, to)
             }
             "7_jours" -> HealthFacts.Window.lastDays(7, now)

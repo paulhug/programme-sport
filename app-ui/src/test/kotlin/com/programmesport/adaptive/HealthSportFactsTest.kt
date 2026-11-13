@@ -25,8 +25,9 @@ class HealthSportFactsTest {
         var totals = emptyList<HealthConnectDailyTotal>()
         var days = emptyMap<LocalDate, HealthMetricRead>()
         var inventoryReads = 0; var observationReads = 0
+        var inventoryTypes = emptySet<String>()
         override suspend fun inventory(window: HealthFacts.Window, zone: ZoneId, types: Set<String>): HealthSportFacts.Inventory {
-            inventoryReads++; return inventory
+            inventoryReads++; inventoryTypes = types; return inventory
         }
         override suspend fun observations(day: LocalDate, zone: ZoneId, types: Set<String>): HealthMetricRead {
             observationReads++; return days[day] ?: HealthMetricRead(emptyList(), emptyList(), false)
@@ -80,6 +81,25 @@ class HealthSportFactsTest {
         val missing = HealthSportFacts.read(port, "DistanceRecord", window, zone).data!!
         assertTrue(missing.daily.isEmpty())
         assertEquals(HealthSportFacts.State.IMPORTED_WITHOUT_USABLE_FACT, missing.state)
+    }
+
+    @Test fun samsungContinuousHeartRateIsDiscoverableInTheSameAlreadyReadableFamily() = runBlocking {
+        val port = Port().apply {
+            inventory = HealthSportFacts.Inventory(mapOf("HeartRateType" to 2), false)
+            days = mapOf(day to HealthMetricRead(listOf(heart("samsung", 73, "Samsung Health").copy(
+                recordKey = RecordKey("samsung_direct", "HeartRateType", "samsung"))), emptyList(), false))
+        }
+        val catalog = HealthSportFacts.catalog(port, window, zone)
+        assertTrue("inventory must request the already readable Samsung record", "HeartRateType" in port.inventoryTypes)
+        assertEquals(31, catalog.data!!.size)
+        val heart = catalog.data!!.single { it.family.type == "HeartRateRecord" }
+        assertEquals(2, heart.records)
+        assertEquals(HealthSportFacts.State.IMPORTED_WITHOUT_USABLE_FACT, heart.state)
+        assertTrue(catalog.data!!.none { it.family.type == "HeartRateType" })
+        val read = HealthSportFacts.read(port, "HeartRateRecord", window, zone)
+        assertEquals(2, read.data!!.importedRecords)
+        assertEquals(BigDecimal(73), read.data!!.series.single().latest.value)
+        assertTrue(HealthSportFactsText.catalog(catalog).contains("fréquence cardiaque Samsung déjà importée"))
     }
 
     @Test fun activeEnergyNeverBecomesTotalEnergyAndLatestCachedDailyRevisionWinsWithoutASum() = runBlocking {

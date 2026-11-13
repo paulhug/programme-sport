@@ -64,30 +64,34 @@ internal object HealthSportFacts {
         }
     }
     private fun valid(window: HealthFacts.Window) = ChronoUnit.DAYS.between(window.from, window.through) in 0..89
+    // Samsung's existing heart-rate archive belongs to the same family as Health Connect's
+    // continuous heart rate; it must be discoverable wherever that family can be read.
+    private fun archiveTypes(type: String) = setOf(type) +
+        if (type == "HeartRateRecord") setOf("HeartRateType") else emptySet()
     private fun <T> refused(window: HealthFacts.Window, zone: ZoneId, reason: String) =
         HealthFacts.Read<T>(window, zone, null, true, reason, "Choisis au maximum 90 jours ou une période moins dense.", limits)
 
     suspend fun catalog(port: Port, window: HealthFacts.Window, zone: ZoneId): HealthFacts.Read<List<FamilyState>> {
         if (!valid(window)) return refused(window, zone, "Fenêtre trop longue : aucun état partiel publié.")
         val families = catalog
-        val inventory = port.inventory(window, zone, families.map { it.type }.toSet())
+        val inventory = port.inventory(window, zone, families.flatMap { archiveTypes(it.type) }.toSet())
         if (inventory.limited) return refused(window, zone, "Lecture trop dense : la présence de chaque famille ne peut pas être établie.")
         val daily = port.daily(window, zone).filter { it.zone == zone.id && LocalDate.parse(it.day) in window.from..window.through && it.value != null }
         return HealthFacts.Read(window, zone, families.map { family ->
-            val records = inventory.counts[family.type] ?: 0
+            val records = archiveTypes(family.type).sumOf { inventory.counts[it] ?: 0 }
             FamilyState(family, when {
                 daily.any { it.type == family.type } -> State.OBSERVATIONS
                 records > 0 -> State.IMPORTED_WITHOUT_USABLE_FACT
                 else -> State.NOT_RECEIVED
             }, records)
-        }, false, null, null, limits + " Le catalogue décrit les enregistrements Health Connect reçus dans cette fenêtre ; l’import n’est jamais déclenché ici.")
+        }, false, null, null, limits + " Le catalogue décrit les enregistrements Health Connect reçus dans cette fenêtre, et la fréquence cardiaque Samsung déjà importée ; l’import n’est jamais déclenché ici.")
     }
 
     suspend fun read(port: Port, type: String, window: HealthFacts.Window, zone: ZoneId): HealthFacts.Read<Facts> {
         val family = catalog.singleOrNull { it.type == type }
             ?: return refused(window, zone, "Cette famille ne fait pas partie des familles sport autorisées.")
         if (!valid(window)) return refused(window, zone, "Fenêtre trop longue : aucun chiffre partiel publié.")
-        val types = setOf(type) + if (type == "HeartRateRecord") setOf("HeartRateType") else emptySet()
+        val types = archiveTypes(type)
         val inventory = port.inventory(window, zone, types)
         if (inventory.limited) return refused(window, zone, "Fenêtre trop dense : aucun chiffre partiel publié.")
         val records = inventory.counts.filterKeys { it in types }.values.sum()
