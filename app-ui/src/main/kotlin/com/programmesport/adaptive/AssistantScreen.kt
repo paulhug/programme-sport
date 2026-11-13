@@ -780,7 +780,9 @@ private fun AssistantScreenWithSwitch(
                             question.options.map {AssistantEntityChoicePresentation.read(it,world,sourceCurrent=true)}
                         }
                     }
-                    Surface(tonalElevation=2.dp,modifier=Modifier.fillMaxWidth().testTag("assistant-entity-clarification")) {
+                    // Measure the reply editor first. The scrollable choices use only the
+                    // remaining height, including when the keyboard shortens the viewport.
+                    Surface(tonalElevation=2.dp,modifier=Modifier.weight(1f,fill=false).fillMaxWidth().testTag("assistant-entity-clarification")) {
                         Column(Modifier.heightIn(max=220.dp).verticalScroll(rememberScrollState()).padding(12.dp)) {
                             Text("Quelle cible pour cette demande ?",style=MaterialTheme.typography.titleSmall)
                             Text(question.continuation.original)

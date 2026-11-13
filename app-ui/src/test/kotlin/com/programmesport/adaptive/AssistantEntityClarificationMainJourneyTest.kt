@@ -1,6 +1,5 @@
 package com.programmesport.adaptive
 
-import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.lifecycle.ViewModelProvider
@@ -42,8 +41,11 @@ class AssistantEntityClarificationMainJourneyTest {
         val original="Modifie la cible Course à 11 km puis $secondClause"
         compose.onNodeWithTag("assistant-input").performTextReplacement(original);tap("assistant-send")
         await("assistant-entity-clarification")
-        val oldChoice=requireNotNull(compose.onNodeWithTag("assistant-entity-choice-1").fetchSemanticsNode().config[SemanticsActions.OnClick].action)
-        compose.onNodeWithTag("assistant-input").performTextReplacement(a.name);tap("assistant-send")
+        val oldChoice=compose.onNodeWithTag("assistant-entity-choice-1").captureApplicationClick()
+        compose.onNodeWithTag("assistant-input").performTextReplacement(a.name)
+        compose.onNodeWithTag("assistant-input").assertIsDisplayed()
+        compose.onNodeWithTag("assistant-send").assertIsDisplayed()
+        tap("assistant-send")
         compose.awaitOrDump("second source question") {
             compose.onAllNodesWithText("À préciser : $secondClause").fetchSemanticsNodes().isNotEmpty()
         }
@@ -150,7 +152,7 @@ class AssistantEntityClarificationMainJourneyTest {
         compose.onNodeWithTag("assistant-input").performTextReplacement("Modifie la cible Course régulière à 11 km")
         tap("assistant-send");tap("assistant-action-review");await("action-card-prepared")
         val oldDraft=requireNotNull(vm.actionDraft.value)
-        val oldValidate=requireNotNull(compose.onNodeWithTag("action-confirm").fetchSemanticsNode().config[SemanticsActions.OnClick].action)
+        val oldValidate=compose.onNodeWithTag("action-confirm").captureApplicationClick()
         compose.runOnIdle {
             assertFalse(vm.sendToAssistant(" ",vm.state.value,vm.assistantConversation.value))
             assertSame("A rejected send preserves the current review",oldDraft,vm.actionDraft.value)
@@ -188,7 +190,7 @@ class AssistantEntityClarificationMainJourneyTest {
         val original="Modifie la cible Course longue à 12 km"
         compose.onNodeWithTag("assistant-input").performTextReplacement(original);tap("assistant-send")
         await("assistant-entity-clarification")
-        val obsolete=compose.onNodeWithTag("assistant-entity-choice-1").fetchSemanticsNode().config[SemanticsActions.OnClick].action!!
+        val obsolete=compose.onNodeWithTag("assistant-entity-choice-1").captureApplicationClick()
         compose.onNodeWithTag("assistant-input").performTextReplacement("oui");tap("assistant-send")
         assertTrue(has("assistant-entity-clarification"));assertNull(vm.actionDraft.value)
         val reply="«Course longue du dimanche»"
