@@ -107,7 +107,10 @@ class HealthYearToQuarterRecoveryJourneyTest {
     private fun await(why:String,ready:()->Boolean)=compose.awaitOrDump(why,90_000,ready)
     private fun click(text:String) {
         await("Enabled action: $text") {compose.onAllNodes(hasText(text) and isEnabled()).fetchSemanticsNodes().isNotEmpty()}
-        compose.onNodeWithText(text).performScrollTo().performClick()
+        // Period chips are inside a horizontal row: scroll that row into the vertical
+        // viewport first; scrolling only its child cannot reveal a row below diagnostics.
+        if (text in setOf("1 an", "3 mois")) compose.onNodeWithText(text).onParent().performScrollTo()
+        compose.onNodeWithText(text).performScrollTo().assertIsDisplayed().performClick()
     }
     private fun diagnostics() {
         await("Canonical technical diagnostics visible") {compose.onAllNodesWithTag("hc-closed-technical-diagnostics").fetchSemanticsNodes().isNotEmpty()}

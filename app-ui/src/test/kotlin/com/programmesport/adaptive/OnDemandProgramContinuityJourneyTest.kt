@@ -36,7 +36,10 @@ class OnDemandProgramContinuityJourneyTest {
         node.assertIsEnabled().performClick()
     }
     private fun callback(tag: String) = compose.onNodeWithTag(tag).assertIsDisplayed().captureApplicationClick()
-    private fun sportHeads() = compose.repositoryFixture { vm().repo.currentKinds(setOf("goal", "goal_program", "session", "activity", "decision", "test", "observation")) }
+    private fun sportHeads(): List<Entry> {
+        val model = vm()
+        return compose.repositoryFixture { model.repo.currentKinds(setOf("goal", "goal_program", "session", "activity", "decision", "test", "observation")) }
+    }
     private fun seed(): Session {
         val model = vm()
         val current = model.activeSession.runtime.clock.now()
