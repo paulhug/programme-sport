@@ -55,7 +55,7 @@ class TrainingPhraseJourneyTest {
         tap("training-phrase-open")
         compose.onNodeWithTag("training-phrase-input").performScrollTo().performTextReplacement(text)
     }
-    private fun history() = compose.repositoryFixture { vm().repo.backup().entries }
+    private fun history() = vm().let { model -> compose.repositoryFixture { model.repo.backup().entries } }
     private fun validate(): SetResult {
         tap("training-validate")
         compose.awaitOrDump("série réellement enregistrée", 30_000) { vm().state.value.live?.actual?.size == 1 && !vm().busy.value }

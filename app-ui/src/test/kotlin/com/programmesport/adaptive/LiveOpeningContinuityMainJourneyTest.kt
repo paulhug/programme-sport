@@ -36,7 +36,7 @@ class LiveOpeningContinuityMainJourneyTest {
         node.assertIsEnabled().performClick()
     }
     private fun click(tag: String) = requireNotNull(compose.onNodeWithTag(tag).fetchSemanticsNode().config[SemanticsActions.OnClick].action)
-    private fun entries() = compose.repositoryFixture { vm().repo.backup().entries }
+    private fun entries() = vm().let { model -> compose.repositoryFixture { model.repo.backup().entries } }
     private fun start(): Session {
         val model = vm()
         val base = model.pack.templates.single { it.id == "foundation" }
@@ -85,8 +85,9 @@ class LiveOpeningContinuityMainJourneyTest {
             val records = ReflectionHelpers.getField<Map<String, LiveSheetReceiptMemory.Record>>(memory, "records")
             assertEquals(original, records.values.single().source)
         }
-        val now = vm().activeSession.runtime.clock.now()
-        compose.repositoryFixture { vm().repo.act(Action("concurrent-pause", original.id, ActionKind.PAUSE, now.wall, now.mono, now.boot),
+        val model = vm()
+        val now = model.activeSession.runtime.clock.now()
+        compose.repositoryFixture { model.repo.act(Action("concurrent-pause", original.id, ActionKind.PAUSE, now.wall, now.mono, now.boot),
             expectedSessionRevision = SessionRevision.of(original)) }
         compose.awaitOrDump("pause canonique", 30000) { vm().state.value.live?.stage == Stage.PAUSED }
         compose.activityRule.scenario.recreate()
@@ -115,7 +116,8 @@ class LiveOpeningContinuityMainJourneyTest {
             .fetchSemanticsNode().config[SemanticsActions.OnClick].action)
         tap("training-replace-${step.id}")
         await("live-session-editor-v2"); settle()
-        compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
+        // The editor owns a Dialog window: dispatching Back to the Activity bypasses it and closes the live page.
+        compose.onNode(hasText("Fermer") and hasAnyAncestor(hasTestTag("form-dialog"))).assertIsDisplayed().performClick()
         compose.waitForIdle()
         if (compose.onAllNodesWithText("Abandonner", substring = false).fetchSemanticsNodes().isNotEmpty())
             compose.onNodeWithText("Abandonner", substring = false).performClick()

@@ -35,7 +35,7 @@ class LiveEquipmentEntryJourneyTest {
     }
     private fun input(tag: String, text: String) = compose.onNodeWithTag(tag).performScrollTo().performTextReplacement(text)
     private fun click(tag: String) = requireNotNull(compose.onNodeWithTag(tag).fetchSemanticsNode().config[SemanticsActions.OnClick].action)
-    private fun entries() = compose.repositoryFixture { vm().repo.backup().entries }
+    private fun entries() = vm().let { model -> compose.repositoryFixture { model.repo.backup().entries } }
     private fun start(): Session {
         val model = vm()
         val clock = model.activeSession.runtime.clock.now()
@@ -58,7 +58,8 @@ class LiveEquipmentEntryJourneyTest {
     }
 
     private fun change(gear: Equipment) {
-        compose.repositoryFixture { vm().repo.put("equipment", gear.id, Codec.json.encodeToString(gear), System.currentTimeMillis()) }
+        val model = vm()
+        compose.repositoryFixture { model.repo.put("equipment", gear.id, Codec.json.encodeToString(gear), System.currentTimeMillis()) }
         compose.awaitOrDump("matériel modifié sans changement de séance", 30000) {
             vm().state.value.equipment.singleOrNull { it.id == gear.id } == gear
         }

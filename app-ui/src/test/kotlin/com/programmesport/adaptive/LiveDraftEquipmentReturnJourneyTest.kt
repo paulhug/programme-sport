@@ -36,7 +36,7 @@ class LiveDraftEquipmentReturnJourneyTest {
     private fun input(tag: String, text: String) = compose.onNodeWithTag(tag).performScrollTo().performTextReplacement(text)
     private fun click(tag: String) = requireNotNull(compose.onNodeWithTag(tag)
         .fetchSemanticsNode().config[SemanticsActions.OnClick].action)
-    private fun entries() = compose.repositoryFixture { vm().repo.backup().entries }
+    private fun entries() = vm().let { model -> compose.repositoryFixture { model.repo.backup().entries } }
 
     private fun checkReturn(kind: LoadKind, remove: Boolean = false) {
         val model = vm()
@@ -61,7 +61,8 @@ class LiveDraftEquipmentReturnJourneyTest {
         compose.awaitOrDump("calibration disponible", 30000) { has("training-live") || has("live-session-bar") }
         if (!has("training-live")) tap("live-session-bar")
         await("training-load-input")
-        compose.onNodeWithTag("training-load-input").assertTextEquals("")
+        compose.onNodeWithTag("training-load-input").assert(SemanticsMatcher.expectValue(
+            androidx.compose.ui.semantics.SemanticsProperties.EditableText, androidx.compose.ui.text.AnnotatedString("")))
         input("training-load-input", "55,125")
         tap("training-effort-mode-rpe"); tap("training-rpe-8")
         tap("training-phrase-open")
@@ -125,7 +126,7 @@ class LiveDraftEquipmentReturnJourneyTest {
         assertEquals(plan, saved.plan)
         assertEquals(1, saved.timelineActions.count { it.kind == ActionKind.VALIDATE })
         assertEquals(Stage.REST, saved.stage)
-        val recorded = compose.repositoryFixture { Snapshot(vm().repo.current(), true).sessions.single { it.id == started.id } }
+        val recorded = vm().let { current -> compose.repositoryFixture { Snapshot(current.repo.current(), true).sessions.single { it.id == started.id } } }
         assertEquals(saved, recorded)
         val after = entries()
         compose.runOnUiThread { oldPhrase(); oldValidate() }

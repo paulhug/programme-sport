@@ -44,9 +44,9 @@ class SixAxisGuidedSessionMainJourneyTest {
     }
     private fun input(tag: String, text: String) = compose.onNodeWithTag(tag).performScrollTo().performTextReplacement(text)
     private fun click(tag: String) = requireNotNull(compose.onNodeWithTag(tag).performScrollTo().fetchSemanticsNode().config[SemanticsActions.OnClick].action)
-    private fun sportHeads() = compose.repositoryFixture { vm().repo.currentKinds(sportKinds) }
+    private fun sportHeads() = vm().let { model -> compose.repositoryFixture { model.repo.currentKinds(sportKinds) } }
     private fun session(id: String) = vm().state.value.sessions.single { it.id == id }
-    private fun contribution(id: String) = compose.repositoryFixture { vm().repo.sessionAmbitionContributions(id, vm().pack) }
+    private fun contribution(id: String) = vm().let { model -> compose.repositoryFixture { model.repo.sessionAmbitionContributions(id, model.pack) } }
     private fun backToRecap() {
         compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
         ready("same canonical recap") { has("training-recap") && !vm().busy.value }
@@ -54,12 +54,13 @@ class SixAxisGuidedSessionMainJourneyTest {
 
     private fun createAndStart(): Pair<Goal, Session> {
         ready("empty application and actual welcome") { vm().state.value.loaded && has("creation-welcome") }
+        val model = vm()
         compose.repositoryFixture {
-            vm().repo.put("settings", "preferences", Codec.json.encodeToString(Settings(timeZoneId = "UTC", coachMaxMinutes = 180,
+            model.repo.put("settings", "preferences", Codec.json.encodeToString(Settings(timeZoneId = "UTC", coachMaxMinutes = 180,
                 weeklyMinutes = (1..7).associateWith { 180 }, windows = listOf("00:00", "23:59"),
                 localAssistantEnabled = false, assistantHealthAccess = false)))
-            vm().pack.equipment.forEach { gear ->
-                vm().repo.put("equipment", gear.id, Codec.json.encodeToString(if (gear.id == "bar20")
+            model.pack.equipment.forEach { gear ->
+                model.repo.put("equipment", gear.id, Codec.json.encodeToString(if (gear.id == "bar20")
                     gear.copy(confirmed = true, values = listOf(20.0, 55.125, 60.0), minKg = null, maxKg = null)
                     else gear.copy(confirmed = true)))
             }
@@ -213,8 +214,9 @@ class SixAxisGuidedSessionMainJourneyTest {
         val corrected = actual.copy(load = actual.load.copy(kg = 50.0625), rpe = 8.0)
         assertEquals(warmups + corrected, session(source.id).actual)
         assertEquals(finished.finished, session(source.id).finished)
+        val currentModel = vm()
         val reopened = compose.repositoryFixture {
-            Snapshot(Repository(ReflectionHelpers.getField<LocalDatabase>(vm().repo, "db")).current(), true)
+            Snapshot(Repository(ReflectionHelpers.getField<LocalDatabase>(currentModel.repo, "db")).current(), true)
         }
         assertEquals(session(source.id), reopened.sessions.single { it.id == source.id })
         assertEquals(warmups + corrected, reopened.activities.single { it.id == source.id }.sets)
@@ -237,14 +239,14 @@ class SixAxisGuidedSessionMainJourneyTest {
         val turns = vm().assistantTurns.value
         tap("assistant-send")
         ready("source-bound question recorded") { vm().assistantPending.value == null && vm().assistantTurns.value > turns }
-        val turn = compose.repositoryFixture { vm().repo.conversation(vm().assistantConversation.value).last() }
+        val turn = vm().let { model -> compose.repositoryFixture { model.repo.conversation(model.assistantConversation.value).last() } }
         assertEquals(CopilotReadings.selection(SelfNode.SetRecord(source.id, actual.id), reading = "set-load"), turn.selectedContext)
         backToRecap()
         assertEquals(beforeAsk, sportHeads())
         tap("session-comparison-ask-${bench.id}")
         tap("assistant-send"); tap("assistant-action-review")
         ready("real next-session review, no automatic departure") { has("assistant-next-session-sheet") }
-        val nextTurn = compose.repositoryFixture { vm().repo.conversation(vm().assistantConversation.value).last() }
+        val nextTurn = vm().let { model -> compose.repositoryFixture { model.repo.conversation(model.assistantConversation.value).last() } }
         assertEquals(AssistantContextSelection("session", source.id, reading = "exercise:bench"), nextTurn.selectedContext)
         compose.onNodeWithTag("assistant-next-session-start").assertDoesNotExist()
         assertEquals(beforeAsk, sportHeads())
@@ -270,7 +272,7 @@ class SixAxisGuidedSessionMainJourneyTest {
         val absentWorld = assistantWorld(vm().state.value, vm().pack, System.currentTimeMillis())
         assertNull(requireNotNull(absentWorld.objectReader).read(exactSetSelection, absentWorld))
         // Withdrawal is a tombstone, not erasure or a new measure: the exact corrected source stays in journal history.
-        val history = compose.repositoryFixture { vm().repo.backup().entries }
+        val history = vm().let { model -> compose.repositoryFixture { model.repo.backup().entries } }
         assertTrue(history.any { it.kind == "session" && it.entity == source.id && !it.deleted &&
             Codec.json.decodeFromString<Session>(it.payload) == correctedSession })
         assertEquals(listOf(goal), vm().state.value.goals)
