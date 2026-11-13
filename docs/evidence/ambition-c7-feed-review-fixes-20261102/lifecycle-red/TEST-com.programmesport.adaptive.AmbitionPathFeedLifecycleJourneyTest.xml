@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.AmbitionPathFeedLifecycleJourneyTest" tests="1" skipped="0" failures="1" errors="0" timestamp="2026-11-02T17:07:58.082Z" hostname="307fb7d058d1" time="21.133">
+  <properties/>
+  <testcase name="aRestrictionExpiresInTheForegroundAndIsRereadOnResumeWithoutAnyJournalWrite" classname="com.programmesport.adaptive.AmbitionPathFeedLifecycleJourneyTest" time="20.733">
+    <failure message="java.lang.AssertionError: real until refresh without journal emission : toujours faux après 15000 ms.&#10;— fenêtre 1 sur 1 —&#10;Text = '[Aujourd'hui]'&#10;Text = '[Le Fil]'&#10;Text = '[Chapitres]'&#10;Text = '[LUNDI 2 NOVEMBRE · SEMAINE 45]'&#10;Text = '[Souviens-toi que tu vas mourir., titre de la semaine · Proverbe latin]'&#10;Text = '[CE MATIN]'&#10;Text = '[Une séance est possible aujourd'hui.]'&#10;Text = '[POSSIBLE, Possible aujourd'hui : Full Body à la demande · prise de repères, 17:30 – 17:56 · Musculation · 26 min]'&#10;Text = '[Réponse du moteur, sans modèle de langage. Appui long sur une ligne pour la questionner.]'&#10;Text = '[Je veux courir 10 km sur route en moins de 50 minutes.]'&#10;Text = '[Par sécurité, les séances concernées sont suspendues tant que la douleur est là.]'&#10;Text = '[Voir le chemin]'&#10;Text = '[Revue de semaine · faits et propositions]'&#10;Text = '[TON CORPS · 7 DERNIERS JOURS, Corps au repos, Aucune série enregistrée ces 7 derniers jours. Ta prochaine séance l'allumera., peu → beaucoup · estimé d'après tes séries, pas une mesure]'&#10;Text = '[1, sur 7, MA SEMAINE, 1, jour actif, 45, min vérifiées · repère OMS 150]'&#10;Text = '[Avant-hier]'&#10;Text = '[Hier]'&#10;Text = '[Aujourd'hui]'&#10;Text = '[Ensuite]'&#10;Text = '[« Mais qui gardera les gardiens ? », — Juvénal, Satires, VI, 347-348]'&#10;Text = '[PROCHAINE SÉANCE, Prise de repères · corps entier, 27 min, Intensité Facile, Priorité haute, Entretien général, ÉCHAUFFEMENT, PRINCIPAL, GAINAGE, RETOUR AU CALME, 10 exercices · 14 séries · glisser sur la barre pour les parcourir]'&#10;Text = '[+5 muscles]'&#10;Text = '[Voir la séance complète]'&#10;Text = '[Pourquoi cette séance ?]'&#10;Text = '[Changer ma séance]'&#10;Text = '[Réglages d'aujourd'hui]'&#10;… 33 autre(s)." type="java.lang.AssertionError">java.lang.AssertionError: real until refresh without journal emission : toujours faux après 15000 ms.
+— fenêtre 1 sur 1 —
+Text = '[Aujourd'hui]'
+Text = '[Le Fil]'
+Text = '[Chapitres]'
+Text = '[LUNDI 2 NOVEMBRE · SEMAINE 45]'
+Text = '[Souviens-toi que tu vas mourir., titre de la semaine · Proverbe latin]'
+Text = '[CE MATIN]'
+Text = '[Une séance est possible aujourd'hui.]'
+Text = '[POSSIBLE, Possible aujourd'hui : Full Body à la demande · prise de repères, 17:30 – 17:56 · Musculation · 26 min]'
+Text = '[Réponse du moteur, sans modèle de langage. Appui long sur une ligne pour la questionner.]'
+Text = '[Je veux courir 10 km sur route en moins de 50 minutes.]'
+Text = '[Par sécurité, les séances concernées sont suspendues tant que la douleur est là.]'
+Text = '[Voir le chemin]'
+Text = '[Revue de semaine · faits et propositions]'
+Text = '[TON CORPS · 7 DERNIERS JOURS, Corps au repos, Aucune série enregistrée ces 7 derniers jours. Ta prochaine séance l'allumera., peu → beaucoup · estimé d'après tes séries, pas une mesure]'
+Text = '[1, sur 7, MA SEMAINE, 1, jour actif, 45, min vérifiées · repère OMS 150]'
+Text = '[Avant-hier]'
+Text = '[Hier]'
+Text = '[Aujourd'hui]'
+Text = '[Ensuite]'
+Text = '[« Mais qui gardera les gardiens ? », — Juvénal, Satires, VI, 347-348]'
+Text = '[PROCHAINE SÉANCE, Prise de repères · corps entier, 27 min, Intensité Facile, Priorité haute, Entretien général, ÉCHAUFFEMENT, PRINCIPAL, GAINAGE, RETOUR AU CALME, 10 exercices · 14 séries · glisser sur la barre pour les parcourir]'
+Text = '[+5 muscles]'
+Text = '[Voir la séance complète]'
+Text = '[Pourquoi cette séance ?]'
+Text = '[Changer ma séance]'
+Text = '[Réglages d'aujourd'hui]'
+… 33 autre(s).
+	at com.programmesport.adaptive.JourneySupportKt.awaitOrDump(JourneySupport.kt:46)
+	at com.programmesport.adaptive.AmbitionPathFeedLifecycleJourneyTest.aRestrictionExpiresInTheForegroundAndIsRereadOnResumeWithoutAnyJournalWrite(AmbitionPathFeedLifecycleJourneyTest.kt:62)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$testWithDisposal$1.evaluate(AndroidComposeTestRule.android.kt:426)
+	at org.junit.rules.ExternalResource$1.evaluate(ExternalResource.java:54)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1$evaluate$1.invokeSuspend(AndroidComposeTestRule.android.kt:448)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1$evaluate$1.invoke(AndroidComposeTestRule.android.kt)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1$evaluate$1.invoke(AndroidComposeTestRule.android.kt)
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1$1.invokeSuspend(ComposeUiTest.android.kt:689)
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1$1.invoke(ComposeUiTest.android.kt)
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1$1.invoke(ComposeUiTest.android.kt)
+	at androidx.compose.ui.test.IdlingStrategy.withStrategy$suspendImpl(IdlingStrategy.android.kt:55)
+	at androidx.compose.ui.test.IdlingStrategy.withStrategy(IdlingStrategy.android.kt)
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1.invokeSuspend(ComposeUiTest.android.kt:686)
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1.invoke(ComposeUiTest.android.kt)
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1.invoke(ComposeUiTest.android.kt)
+	at kotlinx.coroutines.test.TestBuildersKt__TestBuildersKt$runTest$2$1$1.invokeSuspend(TestBuilders.kt:317)
+	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)
+	at kotlinx.coroutines.test.TestDispatcher.processEvent$kotlinx_coroutines_test(TestDispatcher.kt:24)
+	at kotlinx.coroutines.test.TestCoroutineScheduler.tryRunNextTaskUnless$kotlinx_coroutines_test(TestCoroutineScheduler.kt:98)
+	at kotlinx.coroutines.test.TestBuildersKt__TestBuildersKt$runTest$2$1$workRunner$1.invokeSuspend(TestBuilders.kt:326)
+	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)
+	at kotlinx.coroutines.EventLoopImplBase.processNextEvent(EventLoop.common.kt:256)
+	at kotlinx.coroutines.BlockingCoroutine.joinBlocking(Builders.kt:54)
+	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlockingImpl(Builders.kt:30)
+	at kotlinx.coroutines.BuildersKt.runBlockingImpl(Unknown Source)
+	at kotlinx.coroutines.BuildersKt__Builders_concurrentKt.runBlockingK(Builders.concurrent.kt:172)
+	at kotlinx.coroutines.BuildersKt.runBlockingK(Unknown Source)
+	at kotlinx.coroutines.BuildersKt__Builders_concurrentKt.runBlockingK$default(Builders.concurrent.kt:157)
+	at kotlinx.coroutines.BuildersKt.runBlockingK$default(Unknown Source)
+	at kotlinx.coroutines.test.TestBuildersJvmKt.createTestResult(TestBuildersJvm.kt:10)
+	at kotlinx.coroutines.test.TestBuildersKt__TestBuildersKt.runTest-8Mi8wO0(TestBuilders.kt:309)
+	at kotlinx.coroutines.test.TestBuildersKt.runTest-8Mi8wO0(TestBuilders.kt:1)
+	at kotlinx.coroutines.test.TestBuildersKt__TestBuildersKt.runTest-8Mi8wO0(TestBuilders.kt:167)
+	at kotlinx.coroutines.test.TestBuildersKt.runTest-8Mi8wO0(TestBuilders.kt:1)
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.runTest(ComposeUiTest.android.kt:665)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1.evaluate(AndroidComposeTestRule.android.kt:447)
+	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+	at org.robolectric.RobolectricTestRunner$HelperTestRunner$1.evaluate(RobolectricTestRunner.java:542)
+	at org.robolectric.internal.SandboxTestRunner.lambda$executeInSandbox$4(SandboxTestRunner.java:429)
+	at org.robolectric.internal.SandboxTestRunner.runInSandbox(SandboxTestRunner.java:455)
+	at org.robolectric.internal.SandboxTestRunner.executeInSandbox(SandboxTestRunner.java:420)
+	at org.robolectric.internal.SandboxTestRunner$5.evaluate(SandboxTestRunner.java:405)
+	at org.junit.runners.BlockJUnit4ClassRunner$1.evaluate(BlockJUnit4ClassRunner.java:100)
+	at org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:366)
+	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:103)
+	at org.robolectric.internal.SandboxTestRunner.access$000(SandboxTestRunner.java:64)
+	at org.robolectric.internal.SandboxTestRunner$4.evaluate(SandboxTestRunner.java:294)
+	at org.robolectric.internal.SandboxTestRunner$2.evaluate(SandboxTestRunner.java:260)
+	at org.robolectric.internal.SandboxTestRunner$3.lambda$evaluate$0(SandboxTestRunner.java:280)
+	at org.robolectric.internal.bytecode.Sandbox.lambda$runOnMainThreadWithClassLoader$1(Sandbox.java:112)
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:317)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Caused by: androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 15000 ms
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:901)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:500)
+	at com.programmesport.adaptive.JourneySupportKt.awaitOrDump(JourneySupport.kt:41)
+	... 61 more
+</failure>
+  </testcase>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

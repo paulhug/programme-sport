@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.OutdoorPlanning2027JourneyTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:38:09.352Z" hostname="9539f5c5dc39" time="0.712">
+  <properties/>
+  <testcase name="anAbsentZoneDoesNotShowAZeroSize" classname="com.programmesport.adaptive.OutdoorPlanning2027JourneyTest" time="0.052"/>
+  <testcase name="descendreIsNotTallerThanMonterAtLargeText" classname="com.programmesport.adaptive.OutdoorPlanning2027JourneyTest" time="0.057"/>
+  <testcase name="aBadDistanceBlocksTheTotalAndTheEndsCannotPassEachOther" classname="com.programmesport.adaptive.OutdoorPlanning2027JourneyTest" time="0.065"/>
+  <testcase name="anEmptyRouteDoesNotInventADistance" classname="com.programmesport.adaptive.OutdoorPlanning2027JourneyTest" time="0.049"/>
+  <testcase name="aReadingSearchShowsTheWaitAndNoRetry" classname="com.programmesport.adaptive.OutdoorPlanning2027JourneyTest" time="0.065"/>
+  <testcase name="aFailedSearchOffersARealRetry" classname="com.programmesport.adaptive.OutdoorPlanning2027JourneyTest" time="0.052"/>
+  <testcase name="anUnknownDistanceIsNotReplacedAndTheFirstPartCannotMoveUp" classname="com.programmesport.adaptive.OutdoorPlanning2027JourneyTest" time="0.053"/>
+  <testcase name="reviewFramesLight" classname="com.programmesport.adaptive.OutdoorPlanning2027JourneyTest" time="0.094"/>
+  <testcase name="aSinglePartUsesTheSingularAndCannotMove" classname="com.programmesport.adaptive.OutdoorPlanning2027JourneyTest" time="0.048"/>
+  <testcase name="homonymsStayUnchosenUntilThePersonTaps" classname="com.programmesport.adaptive.OutdoorPlanning2027JourneyTest" time="0.051"/>
+  <testcase name="onePlaceIsNamedAndNotChosenForThePerson" classname="com.programmesport.adaptive.OutdoorPlanning2027JourneyTest" time="0.044"/>
+  <testcase name="reviewFramesDark" classname="com.programmesport.adaptive.OutdoorPlanning2027JourneyTest" time="0.076"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

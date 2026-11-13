@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.OutdoorPlatformBoundaryTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:38:10.079Z" hostname="9539f5c5dc39" time="2.398">
+  <properties/>
+  <testcase name="pointerUpAndCancelKeepTapSuppressedUntilANewDownAndReleaseTheParent[34]" classname="com.programmesport.adaptive.OutdoorPlatformBoundaryTest" time="0.133"/>
+  <testcase name="repeatedMapAttachDetachDestroysEachOwnerOnceAndIgnoresLateLifecycleCalls[34]" classname="com.programmesport.adaptive.OutdoorPlatformBoundaryTest" time="0.013"/>
+  <testcase name="pointerUpAndCancelKeepTapSuppressedUntilANewDownAndReleaseTheParent" classname="com.programmesport.adaptive.OutdoorPlatformBoundaryTest" time="2.147"/>
+  <testcase name="repeatedMapAttachDetachDestroysEachOwnerOnceAndIgnoresLateLifecycleCalls" classname="com.programmesport.adaptive.OutdoorPlatformBoundaryTest" time="0.026"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

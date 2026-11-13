@@ -1,0 +1,62 @@
+--- a/app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativeChaptersPerformanceDeviceTest.kt
++++ b/app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativeChaptersPerformanceDeviceTest.kt
+@@ -9,6 +9,9 @@
+ import android.view.Window
+ import androidx.activity.ComponentActivity
+ import androidx.activity.compose.setContent
++import androidx.lifecycle.Lifecycle
++import androidx.lifecycle.LifecycleEventObserver
++import androidx.lifecycle.LifecycleOwner
+ import androidx.compose.material3.MaterialTheme
+ import androidx.compose.ui.semantics.SemanticsProperties
+ import androidx.compose.ui.test.*
+@@ -239,10 +242,30 @@
+                         droppedReports += dropped
+                     }
+                 }
++                // All registration state belongs to Main and to the exact Window that accepted it.
++                var registeredWindow: Window? = null
++                var registeredOwner: LifecycleOwner? = null
++                lateinit var destroyObserver: LifecycleEventObserver
++                fun removeFrameListener() {
++                    check(Looper.myLooper() == Looper.getMainLooper())
++                    registeredWindow?.let { window ->
++                        window.removeOnFrameMetricsAvailableListener(listener)
++                        registeredWindow = null
++                    }
++                    registeredOwner?.lifecycle?.removeObserver(destroyObserver)
++                    registeredOwner = null
++                }
++                destroyObserver = LifecycleEventObserver { _, event ->
++                    if (event == Lifecycle.Event.ON_DESTROY) removeFrameListener()
++                }
+                 try {
+                     lateinit var touch: NativeMapTestTouchInput
+                     scene.onActivity { activity ->
+-                        activity.window.addOnFrameMetricsAvailableListener(listener, Handler(thread.looper))
++                        val window = activity.window
++                        window.addOnFrameMetricsAvailableListener(listener, Handler(thread.looper))
++                        registeredWindow = window
++                        registeredOwner = activity
++                        activity.lifecycle.addObserver(destroyObserver)
+                         val view = activity.window.decorView
+                         touch = NativeMapTestTouchInput(view, compose)
+                         val metrics = activity.resources.displayMetrics
+@@ -271,7 +294,7 @@
+                     val gestureEnd = System.nanoTime()
+                     val lastVisible = visibleSignatures()
+                     assertTrue("The actual gallery must have scrolled", lastVisible.isNotEmpty() && lastVisible != firstVisible)
+-                    scene.onActivity { it.window.removeOnFrameMetricsAvailableListener(listener) }
++                    instrumentation.runOnMainSync { removeFrameListener() }
+                     // Retire and join the callback owner before freezing either samples or losses.
+                     val drained = java.util.concurrent.CountDownLatch(1)
+                     Handler(thread.looper).post { drained.countDown() }
+@@ -291,7 +314,7 @@
+                     assertTrue("Invalid native FrameMetrics", captured.all { it.first > 0 && it.second > 0 })
+                     assertEquals("Dropped callbacks invalidate the collection", 0, droppedReports)
+                 } finally {
+-                    try { scene.onActivity { it.window.removeOnFrameMetricsAvailableListener(listener) } }
++                    try { instrumentation.runOnMainSync { removeFrameListener() } }
+                     finally {
+                         thread.quitSafely()
+                         thread.join(5_000)

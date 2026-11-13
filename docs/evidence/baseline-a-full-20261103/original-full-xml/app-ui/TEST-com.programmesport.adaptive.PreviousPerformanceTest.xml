@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.PreviousPerformanceTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:41:11.129Z" hostname="9539f5c5dc39" time="0.015">
+  <properties/>
+  <testcase name="nothingIsShownForAnExerciseNeverDoneBeforeOrOnlyInTheCurrentSession" classname="com.programmesport.adaptive.PreviousPerformanceTest" time="0.01"/>
+  <testcase name="theMostRecentOtherSessionGivesItsSetCountAndLastSetAsDeclared" classname="com.programmesport.adaptive.PreviousPerformanceTest" time="0.005"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

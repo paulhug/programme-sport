@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.LocalModelsTest" tests="19" skipped="0" failures="0" errors="0" timestamp="2026-11-04T01:59:59.576Z" hostname="9539f5c5dc39" time="0.002">
+  <properties/>
+  <testcase name="what is recommended first can always be installed" classname="com.programmesport.LocalModelsTest" time="0.0"/>
+  <testcase name="an unverified entry never claims a verified provenance" classname="com.programmesport.LocalModelsTest" time="0.001"/>
+  <testcase name="no installable entry declares a hardware-specific build" classname="com.programmesport.LocalModelsTest" time="0.0"/>
+  <testcase name="the storage name comes from the digest, never from the title" classname="com.programmesport.LocalModelsTest" time="0.0"/>
+  <testcase name="a downloadable model pins its host, repository and revision" classname="com.programmesport.LocalModelsTest" time="0.0"/>
+  <testcase name="every installable file-based entry names a repository, a file and a host" classname="com.programmesport.LocalModelsTest" time="0.0"/>
+  <testcase name="a pinned digest and pinned trust go together, or neither" classname="com.programmesport.LocalModelsTest" time="0.0"/>
+  <testcase name="a blocked entry says what blocks it and what to do instead" classname="com.programmesport.LocalModelsTest" time="0.0"/>
+  <testcase name="every blocked entry names what is missing" classname="com.programmesport.LocalModelsTest" time="0.0"/>
+  <testcase name="the recommendation falls back to the cheapest, never to the heaviest" classname="com.programmesport.LocalModelsTest" time="0.0"/>
+  <testcase name="an unknown identifier falls back to the default rather than throwing" classname="com.programmesport.LocalModelsTest" time="0.0"/>
+  <testcase name="a repository behind an authorisation gate is never installable" classname="com.programmesport.LocalModelsTest" time="0.001"/>
+  <testcase name="a smaller candidate exists in the engine already shipped" classname="com.programmesport.LocalModelsTest" time="0.0"/>
+  <testcase name="every suggested budget exists" classname="com.programmesport.LocalModelsTest" time="0.0"/>
+  <testcase name="a system model has nothing to download" classname="com.programmesport.LocalModelsTest" time="0.0"/>
+  <testcase name="the catalogue holds more than one model, and no longer one by construction" classname="com.programmesport.LocalModelsTest" time="0.0"/>
+  <testcase name="the default is the only entry the application can install unaided" classname="com.programmesport.LocalModelsTest" time="0.0"/>
+  <testcase name="a digest that is not a sha256 is refused" classname="com.programmesport.LocalModelsTest" time="0.0"/>
+  <testcase name="a runtime not compiled in is never presented as installable" classname="com.programmesport.LocalModelsTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

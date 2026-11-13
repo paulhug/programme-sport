@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.TrainingTourCaptureTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:46:22.639Z" hostname="9539f5c5dc39" time="0.387">
+  <properties/>
+  <testcase name="spacesLarge" classname="com.programmesport.adaptive.TrainingTourCaptureTest" time="0.066"/>
+  <testcase name="spacesLight" classname="com.programmesport.adaptive.TrainingTourCaptureTest" time="0.057"/>
+  <testcase name="dark" classname="com.programmesport.adaptive.TrainingTourCaptureTest" time="0.056"/>
+  <testcase name="large" classname="com.programmesport.adaptive.TrainingTourCaptureTest" time="0.059"/>
+  <testcase name="light" classname="com.programmesport.adaptive.TrainingTourCaptureTest" time="0.088"/>
+  <testcase name="spacesDark" classname="com.programmesport.adaptive.TrainingTourCaptureTest" time="0.057"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

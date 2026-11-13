@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.ProofSourceControllerTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:41:32.725Z" hostname="9539f5c5dc39" time="0.489">
+  <properties/>
+  <testcase name="aMissingRevisionOrProtocolVersionNeverSilentlyOpensTheCurrentMeasure" classname="com.programmesport.adaptive.ProofSourceControllerTest" time="0.205"/>
+  <testcase name="aTombstoneClearsAnOpenConsultationAndNeverResurrectsArchivedPayloads" classname="com.programmesport.adaptive.ProofSourceControllerTest" time="0.073"/>
+  <testcase name="aSetUsesItsActualActivityRevisionAndNeverANearbySetOrAnotherEntity" classname="com.programmesport.adaptive.ProofSourceControllerTest" time="0.049"/>
+  <testcase name="anAmendmentKeepsTheExactCitedValueAndAnExplicitCurrentGestureIsDistinct" classname="com.programmesport.adaptive.ProofSourceControllerTest" time="0.06"/>
+  <testcase name="anExplicitCurrentConsultationMustKeepItsChosenRevisionAfterAnotherAmendment" classname="com.programmesport.adaptive.ProofSourceControllerTest" time="0.047"/>
+  <testcase name="healthAndUnknownSourcesRemainUnavailableWithoutNewPermissions" classname="com.programmesport.adaptive.ProofSourceControllerTest" time="0.037"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

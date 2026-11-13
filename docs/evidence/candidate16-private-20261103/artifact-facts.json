@@ -1,0 +1,48 @@
+{
+  "classification": "OFFLINE_ARTIFACT_FACTS_ONLY",
+  "source": "9df4092461a2496aa23cfeb12f6dea148ebe00b6",
+  "tree": "ab084ef53d1b3b9557dc4472f3f158fe0e1dd096",
+  "artifacts": [
+    {
+      "kind": "D20 app",
+      "path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\private-candidate-9df40924\\app-ui-d20.apk",
+      "sha256": "50077d1369a2998baf578fa63c35fc170841efd2f816baa6e9ae745c7866611e",
+      "bytes": 194946082,
+      "certificate_sha256": "dd4472cb5af561c49d692145786e70a44af718ee8cbabae1740c7af00c7851bd",
+      "package": "com.programmesport.adaptive.d20",
+      "runner": null,
+      "target_package": null,
+      "embedded_build_fields": {
+        "BUILD_TYPE": "d20",
+        "APPLICATION_ID": "com.programmesport.adaptive.d20",
+        "SOURCE_REVISION": "9df4092461a2496aa23cfeb12f6dea148ebe00b6",
+        "SAMSUNG_HEALTH_SDK": true,
+        "D20_ISOLATED_FIXTURE": true
+      },
+      "source_proof": "DEX and app manifest"
+    },
+    {
+      "kind": "D20 AndroidTest",
+      "path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\private-candidate-9df40924\\app-ui-d20-androidTest.apk",
+      "sha256": "047e8ab02884a1938d5376019a8c43b5c28a919c4abc06796b7094f43e89e090",
+      "bytes": 4329297,
+      "certificate_sha256": "dd4472cb5af561c49d692145786e70a44af718ee8cbabae1740c7af00c7851bd",
+      "package": "com.programmesport.adaptive.d20.test",
+      "runner": "androidx.test.runner.AndroidJUnitRunner",
+      "target_package": "com.programmesport.adaptive.d20",
+      "embedded_build_fields": {
+        "BUILD_TYPE": "d20",
+        "APPLICATION_ID": "com.programmesport.adaptive.d20.test",
+        "SOURCE_REVISION": "9df4092461a2496aa23cfeb12f6dea148ebe00b6",
+        "SAMSUNG_HEALTH_SDK": true,
+        "D20_ISOLATED_FIXTURE": true,
+        "D20_SOURCE_REVISION": "9df4092461a2496aa23cfeb12f6dea148ebe00b6"
+      },
+      "source_proof": "Two DEX source fields"
+    }
+  ],
+  "installation_performed": false,
+  "device_tests_executed": 0,
+  "live_installed_pair_verified": false,
+  "existing_signer_only": true
+}

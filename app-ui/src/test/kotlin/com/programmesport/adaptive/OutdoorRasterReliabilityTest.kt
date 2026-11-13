@@ -60,12 +60,23 @@ class OutdoorRasterReliabilityTest {
     @Test fun aFreshMemoryHitRetainsHttpValidatorsAndPolicy() {
         val calls = AtomicInteger(); val image = png()
         val fetch: suspend (String, String, String) -> MapTileResponse = { _, _, _ ->
-            calls.incrementAndGet(); MapTileResponse(200, image, etag = "SYNTHETIC", cacheControl = "max-age=60")
+            calls.incrementAndGet(); MapTileResponse(200, image, etag = "SYNTHETIC", lastModified = "SYNTHETIC-date",
+                cacheControl = "max-age=60, must-revalidate")
         }
-        assertNotNull(request(12010, fetch))
-        val second = request(12010, fetch)!!
-        assertEquals(1, calls.get()); assertEquals("SYNTHETIC", second.etag)
-        assertEquals("max-age=60", second.cacheControl)
+        val first = requireNotNull(request(12010, fetch))
+        val second = requireNotNull(request(12010, "SYNTHETIC", fetch))
+        assertEquals("A validator does not expire a fresh private copy", 1, calls.get())
+        assertEquals(first.etag, second.etag); assertEquals("SYNTHETIC", second.etag)
+        assertEquals(first.lastModified, second.lastModified); assertEquals("SYNTHETIC-date", second.lastModified)
+        assertArrayEquals(image, second.body)
+        fun remaining(response: MapTileResponse): Long {
+            val directives = response.cacheControl.split(',').map { it.trim() }
+            assertEquals(listOf("must-revalidate"), directives.filterNot { it.startsWith("max-age=") })
+            return directives.single { it.startsWith("max-age=") }.substringAfter('=').toLong()
+        }
+        val firstRemaining = remaining(first); val secondRemaining = remaining(second)
+        assertTrue(firstRemaining in 1L..60L)
+        assertTrue("CLOCK may consume freshness; reuse must not restart it", secondRemaining in 1L..firstRemaining)
     }
     @Test fun oldCancelledBodyCannotReportUnreadableTileInANewAttempt() = runBlocking {
         val continuation = CompletableDeferred<Continuation<MapTileResponse>>()
@@ -101,26 +112,43 @@ class OutdoorRasterReliabilityTest {
             }?.status)
         }
     }
-    @Test fun aConditionalNoStoreResponseCannotLeaveAnOlderFreshMemoryCopy() {
-        val calls=AtomicInteger();val image=png()
-        val fetch:suspend (String,String,String)->MapTileResponse={_,_,_->
-            val n=calls.incrementAndGet();MapTileResponse(200,image,etag="SYNTHETIC-$n",cacheControl=if(n==1)"max-age=60" else "no-store")
-        }
-        request(12040,fetch)
-        request(12040,"SYNTHETIC-1",fetch)
-        request(12040,fetch)
-        assertEquals("Conditional policy must retire the secondary copy",3,calls.get())
-    }
-    @Test fun a304NoStoreRevalidationCannotLeaveASecondaryRepresentationFresh() {
-        val calls=AtomicInteger();val image=png()
-        val fetch:suspend (String,String,String)->MapTileResponse={_,etag,_->
-            calls.incrementAndGet()
-            if(etag.isEmpty())MapTileResponse(200,image,etag="SYNTHETIC",cacheControl="max-age=60")
-            else MapTileResponse(304,ByteArray(0),cacheControl="no-store")
-        }
-        request(12041,fetch)
-        assertEquals(304,request(12041,"SYNTHETIC",fetch)!!.status)
-        request(12041,fetch)
-        assertEquals(3,calls.get())
+    @Test fun aConditionalNoStoreResponseCannotLeaveAnOlderFreshMemoryCopy() =
+        conditionalNoStoreRetiresAConcurrentFreshCopy(12040, 200)
+
+    @Test fun a304NoStoreRevalidationCannotLeaveASecondaryRepresentationFresh() =
+        conditionalNoStoreRetiresAConcurrentFreshCopy(12041, 304)
+
+    private fun conditionalNoStoreRetiresAConcurrentFreshCopy(x: Int, conditionalStatus: Int) = runBlocking {
+        val calls = AtomicInteger(); val image = png()
+        val entered = CompletableDeferred<Unit>(); val release = CompletableDeferred<Unit>()
+        // The SDK's conditional request starts on an app-cache miss. Merely supplying
+        // validators no longer bypasses a fresh private representation.
+        val pending = async(Dispatchers.IO) { request(x, "SYNTHETIC-old") { _, etag, _ ->
+            assertEquals("SYNTHETIC-old", etag)
+            calls.incrementAndGet(); entered.complete(Unit); release.await()
+            MapTileResponse(conditionalStatus, if (conditionalStatus == 200) image else ByteArray(0),
+                etag = "SYNTHETIC-current", cacheControl = "no-store")
+        } }
+        try {
+            withTimeout(5_000) { entered.await() }
+            // A different in-flight response fills the same actual session cache while
+            // revalidation is pending. The later no-store must retire that fresh copy.
+            val fresh = requireNotNull(request(x) { _, _, _ ->
+                calls.incrementAndGet()
+                MapTileResponse(200, image, etag = "SYNTHETIC-fresh", cacheControl = "max-age=60")
+            })
+            assertEquals("SYNTHETIC-fresh", fresh.etag)
+            val cached = requireNotNull(request(x) { _, _, _ -> throw AssertionError("Fresh private copy unexpectedly fetched") })
+            assertEquals("SYNTHETIC-fresh", cached.etag); assertArrayEquals(image, cached.body)
+            assertEquals(2, calls.get())
+            release.complete(Unit)
+            val conditional = requireNotNull(withTimeout(5_000) { pending.await() })
+            assertEquals(conditionalStatus, conditional.status)
+            assertEquals("no-store", conditional.cacheControl)
+            assertNotNull(request(x) { _, _, _ ->
+                calls.incrementAndGet(); MapTileResponse(200, image, cacheControl = "no-store")
+            })
+            assertEquals("Actual conditional no-store must retire the concurrent fresh copy", 3, calls.get())
+        } finally { release.complete(Unit); pending.cancelAndJoin() }
     }
 }

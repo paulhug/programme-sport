@@ -1,0 +1,4 @@
+warning: classpath entry points to a non-existent location: C:\Users\emman\AppData\Local\Temp\e27-source18-20261103\app-ui\build\intermediates\javac\debugUnitTest\compileDebugUnitTestJavaWithJavac\classes
+C:\Users\emman\OneDrive\Documents\ChatGPT\programme sport 4\mandate-journeys\app-ui\src\test\kotlin\com\programmesport\adaptive\DigitalBodyComparisonAccessibilityTest.kt:36:29: warning: 'fun createComposeRule(effectContext: CoroutineContext = ...): ComposeContentTestRule' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
+    @get:Rule val compose = createComposeRule()
+                            ^^^^^^^^^^^^^^^^^

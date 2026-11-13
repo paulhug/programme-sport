@@ -1,0 +1,50 @@
+--- a/app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativeDigitalBodyC14DeviceTest.kt
++++ b/app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativeDigitalBodyC14DeviceTest.kt
+@@ -79,11 +79,12 @@
+         var stage="scene"
+         var measurementsComplete=false
+         var cleanupComplete=false
++        var failureClass:String?=null
+         var failure:Throwable?=null
+         // Existing ui-test-manifest ComponentActivity is inherited by D20 from debugImplementation.
+         // MainActivity is deliberately never launched: it would create the real AppModel/repository.
+         val scene=ActivityScenario.launch(ComponentActivity::class.java)
+-        fun exists(tag:String)=compose.onAllNodesWithTag(tag,useUnmergedTree=true).fetchSemanticsNodes().isNotEmpty()
++        fun exists(tag:String)=compose.onAllNodesWithTag(tag,useUnmergedTree=true).fetchSemanticsNodes(atLeastOneRootRequired=false).isNotEmpty()
+         fun ready()=!exists("digital-body-reading") && (exists("body-summary") || exists("body-empty")) && !exists("digital-body-error")
+         fun measure(kind:String,limitMs:Long,action:()->Unit,condition:()->Boolean) {
+             stage=kind
+@@ -116,23 +117,31 @@
+             } and hasClickAction()
+             // LOADS may have no declared weights in this bodyweight-only fixture. Return to LOAD first.
+             compose.onNodeWithTag("body-layer-LOAD",useUnmergedTree=true).performScrollTo().performTouchInput {click()}
+-            compose.waitUntil(30_000) {ready() && compose.onAllNodes(matcher,useUnmergedTree=true).fetchSemanticsNodes().isNotEmpty()}
++            compose.waitUntil(30_000) {ready() && compose.onAllNodes(matcher,useUnmergedTree=true).fetchSemanticsNodes(atLeastOneRootRequired=false).isNotEmpty()}
+             val region=compose.onAllNodes(matcher,useUnmergedTree=true).onFirst()
+             region.performScrollTo()
+             measure("region",100,{region.performTouchInput {click()}},{exists("region-sheet") && exists("region-title")})
+             measurementsComplete=true
+         } catch(error:Throwable) {
+             failure=error
++            failureClass=error.javaClass.name
+             throw error
+         } finally {
++            // Observe before our own close: cleanup success alone does not establish a crash.
++            val lifecycleBeforeCleanup=runCatching {scene.state.name}.getOrDefault("UNAVAILABLE")
+             try {
+                 scene.close()
+                 cleanupComplete=true
+             } catch(cleanup:Throwable) {
+                 val original=failure
+-                if(original!=null)original.addSuppressed(cleanup) else throw cleanup
++                if(original!=null)original.addSuppressed(cleanup) else {
++                    failureClass=cleanup.javaClass.name
++                    throw cleanup
++                }
+             } finally {
+                 val receipt=JSONObject().put("synthetic",true)
++                    .put("lifecycleBeforeCleanup",lifecycleBeforeCleanup)
++                    .put("failureClass",failureClass ?: JSONObject.NULL)
+                     .put("completed",measurementsComplete && cleanupComplete).put("cleanupComplete",cleanupComplete).put("lastStage",stage)
+                     .put("source",source).put("runId",runId).put("startedUtc",startedUtc).put("finishedUtc",Instant.now().toString())
+                     .put("context",context)

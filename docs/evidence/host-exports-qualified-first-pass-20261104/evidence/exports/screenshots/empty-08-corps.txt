@@ -1,0 +1,262 @@
+Printing with useUnmergedTree = 'true'
+Node #1 at (l=0.0, t=0.0, r=411.0, b=891.0)px
+ |-Node #2 at (l=0.0, t=0.0, r=411.0, b=891.0)px
+   IsContainer = 'true'
+   Shape = 'RectangleShape'
+    |-Node #1064 at (l=20.0, t=58.0, r=391.0, b=98.0)px, Tag: 'space-tabs'
+    | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+    | [SelectableGroup]
+    |  |-Node #1065 at (l=20.0, t=58.0, r=141.0, b=98.0)px, Tag: 'space-tab-digital'
+    |  | Focused = 'false'
+    |  | Role = 'Tab'
+    |  | Selected = 'true'
+    |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+    |  | Actions = [OnClick, RequestFocus]
+    |  | MergeDescendants = 'true'
+    |  |  |-Node #1066 at (l=60.0, t=69.0, r=102.0, b=87.0)px
+    |  |    Text = '[Corps]'
+    |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |-Node #1067 at (l=145.0, t=58.0, r=266.0, b=98.0)px, Tag: 'space-tab-health'
+    |  | Focused = 'false'
+    |  | Role = 'Tab'
+    |  | Selected = 'false'
+    |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+    |  | Actions = [OnClick, RequestFocus]
+    |  | MergeDescendants = 'true'
+    |  |  |-Node #1068 at (l=185.0, t=69.0, r=227.0, b=87.0)px
+    |  |    Text = '[Santé]'
+    |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |-Node #1069 at (l=270.0, t=58.0, r=391.0, b=98.0)px, Tag: 'space-tab-progress'
+    |    Focused = 'false'
+    |    Role = 'Tab'
+    |    Selected = 'false'
+    |    Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+    |    Actions = [OnClick, RequestFocus]
+    |    MergeDescendants = 'true'
+    |     |-Node #1070 at (l=304.0, t=69.0, r=357.0, b=87.0)px
+    |       Text = '[Progrès]'
+    |       Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |-Node #1071 at (l=0.0, t=108.0, r=411.0, b=793.0)px
+    | IsTraversalGroup = 'true'
+    | Shape = 'androidx.compose.foundation.VerticalScrollableClipShape@3c97d9a5'
+    | VerticalScrollAxisRange = 'ScrollAxisRange(value=0.0, maxValue=105.0, reverseScrolling=false)'
+    | Actions = [ScrollBy, ScrollByOffset]
+    |  |-Node #1072 at (l=16.0, t=108.0, r=395.0, b=778.0)px, Tag: 'digital-body'
+    |     |-Node #1073 at (l=16.0, t=108.0, r=395.0, b=727.0)px
+    |     | IsContainer = 'true'
+    |     | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 32.0.dp), topEnd = CornerSize(size = 32.0.dp), bottomEnd = CornerSize(size = 32.0.dp), bottomStart = CornerSize(size = 32.0.dp))'
+    |     |  |-Node #1075 at (l=34.0, t=126.0, r=328.0, b=140.0)px, Tag: 'body-layer-title'
+    |     |  | Text = '[CORPS NUMÉRIQUE · SOLLICITATION · ESTIMATION]'
+    |     |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |     |  |-Node #1076 at (l=34.0, t=152.0, r=377.0, b=200.0)px
+    |     |  | HorizontalScrollAxisRange = 'ScrollAxisRange(value=0.0, maxValue=148.0, reverseScrolling=false)'
+    |     |  | IsTraversalGroup = 'true'
+    |     |  | Shape = 'androidx.compose.foundation.HorizontalScrollableClipShape@363f0c24'
+    |     |  | Actions = [ScrollBy, ScrollByOffset]
+    |     |  |  |-Node #1077 at (l=34.0, t=153.0, r=145.0, b=200.0)px, Tag: 'body-layer-LOAD'
+    |     |  |  | ContentDescription = '[Sollicitation, Estimation. Estimé d'après tes séries : principal 1, secondaire ½, stabilisateur ¼. Pas une fatigue, pas une récupération.]'
+    |     |  |  | CustomActions = '[CustomAccessibilityAction(label=Ouvrir, action=com.programmesport.adaptive.Ask2027Kt$$Lambda/0x00007f3da11a48a0@4c71eee), CustomAccessibilityAction(label=Demander, action=com.programmesport.adaptive.Ask2027Kt$$Lambda/0x00007f3da11a4ac8@4d5d721f)]'
+    |     |  |  | Focused = 'false'
+    |     |  |  | Role = 'Button'
+    |     |  |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 18.0.dp), topEnd = CornerSize(size = 18.0.dp), bottomEnd = CornerSize(size = 18.0.dp), bottomStart = CornerSize(size = 18.0.dp))'
+    |     |  |  | StateDescription = 'affichée'
+    |     |  |  | Actions = [OnClick, RequestFocus]
+    |     |  |  | MergeDescendants = 'true'
+    |     |  |  |  |-Node #1079 at (l=46.0, t=161.0, r=133.0, b=179.0)px
+    |     |  |  |  | Text = '[Sollicitation]'
+    |     |  |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |     |  |  |  |-Node #1080 at (l=46.0, t=179.0, r=106.0, b=192.0)px
+    |     |  |  |    Text = '[estimation]'
+    |     |  |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |     |  |  |-Node #1081 at (l=153.0, t=153.0, r=235.0, b=200.0)px, Tag: 'body-layer-LOADS'
+    |     |  |  | ContentDescription = '[Charges, Déclaré. Les charges que tu as déclarées, exercice par exercice. Pas une force mesurée.]'
+    |     |  |  | CustomActions = '[CustomAccessibilityAction(label=Ouvrir, action=com.programmesport.adaptive.Ask2027Kt$$Lambda/0x00007f3da11a48a0@f5910ef), CustomAccessibilityAction(label=Demander, action=com.programmesport.adaptive.Ask2027Kt$$Lambda/0x00007f3da11a4ac8@3fb116b5)]'
+    |     |  |  | Focused = 'false'
+    |     |  |  | Role = 'Button'
+    |     |  |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 18.0.dp), topEnd = CornerSize(size = 18.0.dp), bottomEnd = CornerSize(size = 18.0.dp), bottomStart = CornerSize(size = 18.0.dp))'
+    |     |  |  | StateDescription = 'non affichée'
+    |     |  |  | Actions = [OnClick, RequestFocus]
+    |     |  |  | MergeDescendants = 'true'
+    |     |  |  |  |-Node #1083 at (l=165.0, t=161.0, r=223.0, b=179.0)px
+    |     |  |  |  | Text = '[Charges]'
+    |     |  |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |     |  |  |  |-Node #1084 at (l=165.0, t=179.0, r=207.0, b=192.0)px
+    |     |  |  |    Text = '[déclaré]'
+    |     |  |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |     |  |  |-Node #1085 at (l=243.0, t=153.0, r=326.0, b=200.0)px, Tag: 'body-layer-MOBILITY'
+    |     |  |  | ContentDescription = '[Mobilité, Pratique. Tes exercices de mobilité. Ça montre ta pratique, pas ta souplesse mesurée.]'
+    |     |  |  | CustomActions = '[CustomAccessibilityAction(label=Ouvrir, action=com.programmesport.adaptive.Ask2027Kt$$Lambda/0x00007f3da11a48a0@33d5fc3), CustomAccessibilityAction(label=Demander, action=com.programmesport.adaptive.Ask2027Kt$$Lambda/0x00007f3da11a4ac8@25561831)]'
+    |     |  |  | Focused = 'false'
+    |     |  |  | Role = 'Button'
+    |     |  |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 18.0.dp), topEnd = CornerSize(size = 18.0.dp), bottomEnd = CornerSize(size = 18.0.dp), bottomStart = CornerSize(size = 18.0.dp))'
+    |     |  |  | StateDescription = 'non affichée'
+    |     |  |  | Actions = [OnClick, RequestFocus]
+    |     |  |  | MergeDescendants = 'true'
+    |     |  |  |  |-Node #1087 at (l=255.0, t=161.0, r=314.0, b=179.0)px
+    |     |  |  |  | Text = '[Mobilité]'
+    |     |  |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |     |  |  |  |-Node #1088 at (l=255.0, t=179.0, r=301.0, b=192.0)px
+    |     |  |  |    Text = '[pratique]'
+    |     |  |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |     |  |  |-Node #1089 at (l=334.0, t=153.0, r=421.0, b=200.0)px, Tag: 'body-layer-PAIN'
+    |     |  |  | ContentDescription = '[Douleurs, Déclaré. Ce que tu as déclaré, avec tes restrictions. Pas un diagnostic.]'
+    |     |  |  | CustomActions = '[CustomAccessibilityAction(label=Ouvrir, action=com.programmesport.adaptive.Ask2027Kt$$Lambda/0x00007f3da11a48a0@62cfba1c), CustomAccessibilityAction(label=Demander, action=com.programmesport.adaptive.Ask2027Kt$$Lambda/0x00007f3da11a4ac8@55fc1c4e)]'
+    |     |  |  | Focused = 'false'
+    |     |  |  | Role = 'Button'
+    |     |  |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 18.0.dp), topEnd = CornerSize(size = 18.0.dp), bottomEnd = CornerSize(size = 18.0.dp), bottomStart = CornerSize(size = 18.0.dp))'
+    |     |  |  | StateDescription = 'non affichée'
+    |     |  |  | Actions = [OnClick, RequestFocus]
+    |     |  |  | MergeDescendants = 'true'
+    |     |  |  |  |-Node #1091 at (l=346.0, t=161.0, r=409.0, b=179.0)px
+    |     |  |  |  | Text = '[Douleurs]'
+    |     |  |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |     |  |  |  |-Node #1092 at (l=346.0, t=179.0, r=388.0, b=192.0)px
+    |     |  |  |    Text = '[déclaré]'
+    |     |  |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |     |  |  |-Node #1093 at (l=429.0, t=153.0, r=525.0, b=200.0)px, Tag: 'body-layer-DEMANDS'
+    |     |  |    ContentDescription = '[Exigences, Ambitions. Ce que tes ambitions demandent ; ce n'est pas une mesure de ton corps.]'
+    |     |  |    CustomActions = '[CustomAccessibilityAction(label=Ouvrir, action=com.programmesport.adaptive.Ask2027Kt$$Lambda/0x00007f3da11a48a0@3cd68275), CustomAccessibilityAction(label=Demander, action=com.programmesport.adaptive.Ask2027Kt$$Lambda/0x00007f3da11a4ac8@2954824e)]'
+    |     |  |    Focused = 'false'
+    |     |  |    Role = 'Button'
+    |     |  |    Shape = 'RoundedCornerShape(topStart = CornerSize(size = 18.0.dp), topEnd = CornerSize(size = 18.0.dp), bottomEnd = CornerSize(size = 18.0.dp), bottomStart = CornerSize(size = 18.0.dp))'
+    |     |  |    StateDescription = 'non affichée'
+    |     |  |    Actions = [OnClick, RequestFocus]
+    |     |  |    MergeDescendants = 'true'
+    |     |  |     |-Node #1095 at (l=441.0, t=161.0, r=513.0, b=179.0)px
+    |     |  |     | Text = '[Exigences]'
+    |     |  |     | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |     |  |     |-Node #1096 at (l=441.0, t=179.0, r=497.0, b=192.0)px
+    |     |  |       Text = '[ambitions]'
+    |     |  |       Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |     |  |-Node #1097 at (l=34.0, t=212.0, r=377.0, b=502.0)px, Tag: 'digital-body-figure'
+    |     |  | ContentDescription = '[Aucune série avec fiche anatomique sur cette période : rien ne s'allume.]'
+    |     |  |-Node #1099 at (l=34.0, t=514.0, r=377.0, b=551.0)px, Tag: 'body-first-time'
+    |     |  | Text = '[Ton corps s'allumera avec ta première séance enregistrée. Avant, rien n'est estimé.]'
+    |     |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |     |  |-Node #1102 at (l=34.0, t=563.0, r=243.0, b=611.0)px, Tag: 'body-first-test'
+    |     |  | Focused = 'false'
+    |     |  | Role = 'Button'
+    |     |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+    |     |  | Actions = [OnClick, RequestFocus]
+    |     |  | MergeDescendants = 'true'
+    |     |  |  |-Node #1104 at (l=58.0, t=578.0, r=219.0, b=596.0)px
+    |     |  |    Text = '[Faire un test de repère]'
+    |     |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |     |  |-Node #1105 at (l=34.0, t=615.0, r=207.0, b=663.0)px, Tag: 'body-first-pain'
+    |     |  | Focused = 'false'
+    |     |  | Role = 'Button'
+    |     |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+    |     |  | Actions = [OnClick, RequestFocus]
+    |     |  | MergeDescendants = 'true'
+    |     |  |  |-Node #1107 at (l=46.0, t=630.0, r=195.0, b=648.0)px
+    |     |  |    Text = '[Signaler une douleur]'
+    |     |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |     |  |-Node #1109 at (l=34.0, t=679.0, r=44.0, b=689.0)px
+    |     |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+    |     |  |-Node #1110 at (l=54.0, t=675.0, r=377.0, b=709.0)px, Tag: 'body-honesty'
+    |     |    Text = '[Estimé d'après tes séries : principal 1, secondaire ½, stabilisateur ¼. Pas une fatigue, pas une récupération.]'
+    |     |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |     |-Node #1112 at (l=16.0, t=741.0, r=395.0, b=778.0)px, Tag: 'body-empty'
+    |       Text = '[Aucune série avec fiche anatomique sur cette période : rien ne s'allume.]'
+    |       Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |-Node #8 at (l=16.0, t=4.0, r=134.0, b=44.0)px, Tag: 'nav-assistant'
+    | ContentDescription = '[Assistant]'
+    | Focused = 'false'
+    | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+    | Actions = [OnClick, RequestFocus]
+    | MergeDescendants = 'true'
+    |  |-Node #9 at (l=30.0, t=12.0, r=120.0, b=36.0)px
+    |    Shape = 'RectangleShape'
+    |     |-Node #11 at (l=54.0, t=15.0, r=120.0, b=33.0)px
+    |       Text = '[Assistant]'
+    |       Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |-Node #13 at (l=263.0, t=4.0, r=303.0, b=44.0)px, Tag: 'top-sync'
+    | Focused = 'false'
+    | Role = 'Button'
+    | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+    | Actions = [OnClick, RequestFocus]
+    | MergeDescendants = 'true'
+    |  |-Node #14 at (l=272.0, t=13.0, r=294.0, b=35.0)px
+    |    ContentDescription = '[Synchronisation]'
+    |    Role = 'Image'
+    |-Node #15 at (l=311.0, t=4.0, r=351.0, b=44.0)px, Tag: 'top-settings'
+    | Focused = 'false'
+    | Role = 'Button'
+    | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+    | Actions = [OnClick, RequestFocus]
+    | MergeDescendants = 'true'
+    |  |-Node #16 at (l=320.0, t=13.0, r=342.0, b=35.0)px
+    |    ContentDescription = '[Paramètres]'
+    |    Role = 'Image'
+    |-Node #17 at (l=359.0, t=4.0, r=399.0, b=44.0)px, Tag: 'find-feature'
+    | Focused = 'false'
+    | Role = 'Button'
+    | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+    | Actions = [OnClick, RequestFocus]
+    | MergeDescendants = 'true'
+    |  |-Node #18 at (l=368.0, t=13.0, r=390.0, b=35.0)px
+    |    ContentDescription = '[Rechercher]'
+    |    Role = 'Image'
+    |-Node #26 at (l=0.0, t=793.0, r=411.0, b=793.0)px, Tag: 'global-receipt-dock'
+    |-Node #29 at (l=12.0, t=817.0, r=399.0, b=885.0)px, Tag: 'primary-navigation'
+    | IsContainer = 'true'
+    | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 30.0.dp), topEnd = CornerSize(size = 30.0.dp), bottomEnd = CornerSize(size = 30.0.dp), bottomStart = CornerSize(size = 30.0.dp))'
+    |  |-Node #30 at (l=18.0, t=823.0, r=393.0, b=879.0)px
+    |    [SelectableGroup]
+    |     |-Node #32 at (l=18.0, t=823.0, r=93.0, b=879.0)px, Tag: 'nav-today'
+    |     | ContentDescription = '[Jour]'
+    |     | Focused = 'false'
+    |     | Role = 'Tab'
+    |     | Selected = 'false'
+    |     | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 22.0.dp), topEnd = CornerSize(size = 22.0.dp), bottomEnd = CornerSize(size = 22.0.dp), bottomStart = CornerSize(size = 22.0.dp))'
+    |     | Actions = [OnClick, RequestFocus]
+    |     | MergeDescendants = 'true'
+    |     |  |-Node #33 at (l=44.0, t=832.0, r=68.0, b=856.0)px
+    |     |  |-Node #34 at (l=20.0, t=858.0, r=91.0, b=871.0)px, Tag: 'nav-label-today'
+    |     |    Text = '[Jour]'
+    |     |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |     |-Node #35 at (l=93.0, t=823.0, r=169.0, b=879.0)px, Tag: 'nav-training'
+    |     | ContentDescription = '[Entraîner]'
+    |     | Focused = 'false'
+    |     | Role = 'Tab'
+    |     | Selected = 'false'
+    |     | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 22.0.dp), topEnd = CornerSize(size = 22.0.dp), bottomEnd = CornerSize(size = 22.0.dp), bottomStart = CornerSize(size = 22.0.dp))'
+    |     | Actions = [OnClick, RequestFocus]
+    |     | MergeDescendants = 'true'
+    |     |  |-Node #36 at (l=119.0, t=832.0, r=143.0, b=856.0)px
+    |     |  |-Node #37 at (l=95.0, t=858.0, r=167.0, b=871.0)px, Tag: 'nav-label-training'
+    |     |    Text = '[Entraîner]'
+    |     |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |     |-Node #39 at (l=241.0, t=823.0, r=317.0, b=879.0)px, Tag: 'nav-map'
+    |     | ContentDescription = '[Explorer]'
+    |     | Focused = 'false'
+    |     | Role = 'Tab'
+    |     | Selected = 'false'
+    |     | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 22.0.dp), topEnd = CornerSize(size = 22.0.dp), bottomEnd = CornerSize(size = 22.0.dp), bottomStart = CornerSize(size = 22.0.dp))'
+    |     | Actions = [OnClick, RequestFocus]
+    |     | MergeDescendants = 'true'
+    |     |  |-Node #40 at (l=267.0, t=832.0, r=291.0, b=856.0)px
+    |     |  |-Node #41 at (l=243.0, t=858.0, r=315.0, b=871.0)px, Tag: 'nav-label-map'
+    |     |    Text = '[Explorer]'
+    |     |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |     |-Node #42 at (l=317.0, t=823.0, r=393.0, b=879.0)px, Tag: 'nav-health'
+    |       ContentDescription = '[Corps]'
+    |       Focused = 'false'
+    |       Role = 'Tab'
+    |       Selected = 'true'
+    |       Shape = 'RoundedCornerShape(topStart = CornerSize(size = 22.0.dp), topEnd = CornerSize(size = 22.0.dp), bottomEnd = CornerSize(size = 22.0.dp), bottomStart = CornerSize(size = 22.0.dp))'
+    |       Actions = [OnClick, RequestFocus]
+    |       MergeDescendants = 'true'
+    |        |-Node #43 at (l=341.8, t=828.8, r=365.8, b=852.8)px
+    |        |-Node #44 at (l=319.0, t=858.0, r=391.0, b=871.0)px, Tag: 'nav-label-health'
+    |          Text = '[Corps]'
+    |          Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |-Node #45 at (l=172.0, t=799.0, r=240.0, b=867.0)px, Tag: 'dock-orb'
+      ContentDescription = '[Lancer la séance du jour]'
+      CustomActions = '[CustomAccessibilityAction(label=Séance du jour, action=com.programmesport.adaptive.Shell2027Kt$$Lambda/0x00007f3da0ce2268@527a8808), CustomAccessibilityAction(label=Activité libre, action=com.programmesport.adaptive.Shell2027Kt$$Lambda/0x00007f3da0ce2268@40266a14), CustomAccessibilityAction(label=Douleur, action=com.programmesport.adaptive.Shell2027Kt$$Lambda/0x00007f3da0ce2268@5009f91a), CustomAccessibilityAction(label=Revue de semaine, action=com.programmesport.adaptive.Shell2027Kt$$Lambda/0x00007f3da0ce2268@528a9bcb), CustomAccessibilityAction(label=Nouvelle ambition, action=com.programmesport.adaptive.Shell2027Kt$$Lambda/0x00007f3da0ce2268@5436735a), CustomAccessibilityAction(label=Assistant, action=com.programmesport.adaptive.Shell2027Kt$$Lambda/0x00007f3da0ce2268@27b3c502)]'
+      Focused = 'false'
+      Role = 'Button'
+      Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+      StateDescription = 'Rien n'attend'
+      Actions = [OnClick, OnLongClick, RequestFocus]
+      MergeDescendants = 'true'

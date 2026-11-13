@@ -1,0 +1,47 @@
+{
+  "phase": "planning-viewport",
+  "pendingContracts": false,
+  "patterns": {
+    "app-ui": [
+      "com.programmesport.adaptive.PlanningPendingWriteJourneyTest",
+      "com.programmesport.adaptive.PlanningConcurrentEditJourneyTest"
+    ]
+  },
+  "expectedClasses": [
+    "com.programmesport.adaptive.PlanningPendingWriteJourneyTest",
+    "com.programmesport.adaptive.PlanningConcurrentEditJourneyTest"
+  ],
+  "expectedCaseCounts": {
+    "com.programmesport.adaptive.PlanningPendingWriteJourneyTest": 1,
+    "com.programmesport.adaptive.PlanningConcurrentEditJourneyTest": 3
+  },
+  "declaredMethods": {
+    "com.programmesport.adaptive.PlanningPendingWriteJourneyTest": [
+      "completingAnOlderSaveCannotDismissTheNewCourseDraftOpenedWhileItWasPending"
+    ],
+    "com.programmesport.adaptive.PlanningConcurrentEditJourneyTest": [
+      "aConcurrentEditCannotBeOverwrittenAndExplicitRereadCanThenBeSaved",
+      "leavingAStaleEditDoesNotCarryItsRefusalIntoANewCourse",
+      "unchangedReviewWritesOnceAndKeepsItsReceiptAndUndo"
+    ]
+  },
+  "sourceFiles": {
+    "com.programmesport.adaptive.PlanningPendingWriteJourneyTest": "app-ui/src/test/kotlin/com/programmesport/adaptive/PlanningPendingWriteJourneyTest.kt",
+    "com.programmesport.adaptive.PlanningConcurrentEditJourneyTest": "app-ui/src/test/kotlin/com/programmesport/adaptive/PlanningConcurrentEditJourneyTest.kt"
+  },
+  "sdkMultiplicities": {
+    "com.programmesport.adaptive.PlanningPendingWriteJourneyTest": 1,
+    "com.programmesport.adaptive.PlanningConcurrentEditJourneyTest": 1
+  },
+  "compileAndLint": true,
+  "allowedRawNames": {
+    "com.programmesport.adaptive.PlanningPendingWriteJourneyTest": [
+      "completingAnOlderSaveCannotDismissTheNewCourseDraftOpenedWhileItWasPending"
+    ],
+    "com.programmesport.adaptive.PlanningConcurrentEditJourneyTest": [
+      "aConcurrentEditCannotBeOverwrittenAndExplicitRereadCanThenBeSaved",
+      "leavingAStaleEditDoesNotCarryItsRefusalIntoANewCourse",
+      "unchangedReviewWritesOnceAndKeepsItsReceiptAndUndo"
+    ]
+  }
+}

@@ -1,0 +1,231 @@
+{
+  "reviewer": "/root/assistant",
+  "status": "READ_ONLY_EXISTING_EVIDENCE_GRID_NO_NEW_RUN",
+  "rows": [
+    {
+      "guarantee": "Assistant explicit Stop: local generation is stopped, late fragments rejected, later turn remains possible",
+      "proof": {
+        "source": "bebf2b700fa544c26ff2e3dd288fbe87246a60f0",
+        "xml": "/workspace/qualification-full-v1-corrected-20261105/evidence/junit/app-ui/TEST-com.programmesport.adaptive.NanoAssistantTest.xml",
+        "sha256": "175f1c203d6fe52f38e25d34dedc2c42cc94633411a221b3333589c76992279a",
+        "cases": [
+          {
+            "id": "NanoAssistantTest#stopPreservesPartialAndSuppressesLateCallbackThenAllowsANewTurn",
+            "status": "PASS"
+          },
+          {
+            "id": "NanoAssistantTest#stopDuringTokenCountingDoesNotStartAGenerationOrWaitForTheOwnerTimeout",
+            "status": "PASS"
+          },
+          {
+            "id": "NanoAssistantTest#ownerCancellationRemainsCancellationAndClosesTheClient",
+            "status": "PASS"
+          }
+        ]
+      },
+      "limit": "Real NanoAssistant with controlled engine port; no physical AICore latency or universal instantaneous vendor shutdown claimed. AppModel phone4s deadline is cleanup grace, not delayed stop invocation."
+    },
+    {
+      "guarantee": "Assistant cloud: explicit stop, key or owner cancellation cannot consume late tool result or start next tool",
+      "proof": {
+        "source": "bebf2b700fa544c26ff2e3dd288fbe87246a60f0",
+        "xml": "/workspace/qualification-full-v1-corrected-20261105/evidence/junit/app-ui/TEST-com.programmesport.adaptive.CloudToolOwnershipTest.xml",
+        "sha256": "45a460220e728c3c09d95ab0bcb738a52a0266397b15a243e81c10f5a7801794",
+        "cases": [
+          {
+            "id": "CloudToolOwnershipTest#mistralStopRejectsLateResultAndSecondTool",
+            "status": "PASS"
+          },
+          {
+            "id": "CloudToolOwnershipTest#anthropicStopRejectsLateResultAndSecondTool",
+            "status": "PASS"
+          },
+          {
+            "id": "CloudToolOwnershipTest#mistralJobCancellationRejectsLateResultAndSecondTool",
+            "status": "PASS"
+          },
+          {
+            "id": "CloudToolOwnershipTest#anthropicJobCancellationRejectsLateResultAndSecondTool",
+            "status": "PASS"
+          }
+        ]
+      },
+      "limit": "No paid provider execution. Closed negative cloud review retained; no new contract or atomic provider cap claimed."
+    },
+    {
+      "guarantee": "Assistant thread change rejects stale send and clears pending presentation; typed retry context belongs to interrupted message",
+      "proof": {
+        "source": "bebf2b700fa544c26ff2e3dd288fbe87246a60f0",
+        "xml": "/workspace/qualification-full-v1-corrected-20261105/evidence/junit/app-ui/TEST-com.programmesport.adaptive.AssistantContextV2JourneyTest.xml",
+        "sha256": "f345d99909d53ef603374e627c94c30d92b76403cad0d41b65e10cd67dee9a91",
+        "cases": [
+          {
+            "id": "AssistantContextV2JourneyTest#switchingThreadsClearsTheOldPendingPresentationAndRejectsItsStaleSend",
+            "status": "PASS"
+          },
+          {
+            "id": "AssistantContextV2JourneyTest#retryRetainsItsTypedSelectionAndPrivacyWithoutReattachingToAnotherMessage",
+            "status": "PASS"
+          }
+        ]
+      },
+      "limit": "Host VM/UI/repository evidence, not physical rotation/process death."
+    },
+    {
+      "guarantee": "Outdoor: fresh owner-local cache hit needs no network; no OS network or revoked owner cannot execute transport",
+      "proof": {
+        "source": "bebf2b700fa544c26ff2e3dd288fbe87246a60f0",
+        "xml": "/workspace/qualification-full-v1-corrected-20261105/evidence/junit/app-ui/TEST-com.programmesport.adaptive.MapLibreNetworkAvailabilityTest.xml",
+        "sha256": "ae985253de592c575aa95d0f413d5ef1efe59edde507ed83871c2a4ccf7e20d4",
+        "cases": [
+          {
+            "id": "MapLibreNetworkAvailabilityTest#aFreshLocalHitDoesNotRequireTheAndroidNetworkCallbackOrExecuteTransport",
+            "status": "PASS"
+          },
+          {
+            "id": "MapLibreNetworkAvailabilityTest#anOnlinePreferenceCannotExecuteTransportWhenAndroidHasNoNetwork",
+            "status": "PASS"
+          },
+          {
+            "id": "MapLibreNetworkAvailabilityTest#revocationWhileCheckingAndroidAvailabilityCannotStartANewTransport",
+            "status": "PASS"
+          }
+        ]
+      },
+      "limit": "Controlled transport, not proof of geographic pixels/S21 or every SDK cache admission."
+    },
+    {
+      "guarantee": "Outdoor: expired policy cannot bypass restrictions or publish after owner/generation change",
+      "proof": {
+        "source": "bebf2b700fa544c26ff2e3dd288fbe87246a60f0",
+        "xml": "/workspace/qualification-full-v1-corrected-20261105/evidence/junit/app-ui/TEST-com.programmesport.adaptive.MapLibreStalePolicyIntegrationTest.xml",
+        "sha256": "1eeca647b1f0bae69dcd07ba24e576e8ce5964f878cbb81c4472f6a2f5b768dc",
+        "cases": [
+          {
+            "id": "MapLibreStalePolicyIntegrationTest#anUnknownOsStateCannotAuthorizeStaleEvenWhenNetworkIsUnavailable",
+            "status": "PASS"
+          },
+          {
+            "id": "MapLibreStalePolicyIntegrationTest#mustRevalidateCannotBeOverriddenByAStaleIfErrorWindowAndConfirmedOffline",
+            "status": "PASS"
+          },
+          {
+            "id": "MapLibreStalePolicyIntegrationTest#revocationWhileObservingOfflineCannotPublishOrRewriteTheStoredBody",
+            "status": "PASS"
+          },
+          {
+            "id": "MapLibreStalePolicyIntegrationTest#purgingTheGenerationDuringTheFinalOfflineProbeCannotRestoreOrDeliverTheBody",
+            "status": "PASS"
+          }
+        ]
+      },
+      "limit": "No HTTP policy relaxation. UNKNOWN is distinct from proven disconnected."
+    },
+    {
+      "guarantee": "Outdoor: final publication wait rechecks stale deadline and offline state",
+      "proof": {
+        "source": "bebf2b700fa544c26ff2e3dd288fbe87246a60f0",
+        "xml": "/workspace/qualification-full-v1-corrected-20261105/evidence/junit/app-ui/TEST-com.programmesport.adaptive.MapLibreStaleCallbackBoundaryTest.xml",
+        "sha256": "0c9d6cbeb3605da1b628a2377ff8a2f7936dbfa9ccf9d0c2b168e29c32befece",
+        "cases": [
+          {
+            "id": "MapLibreStaleCallbackBoundaryTest#staleWindowExpiringWhilePublicationWaitsCannotBeServed",
+            "status": "PASS"
+          },
+          {
+            "id": "MapLibreStaleCallbackBoundaryTest#connectionBecomingUnknownWhilePublicationWaitsCannotAuthorizeStale",
+            "status": "PASS"
+          },
+          {
+            "id": "MapLibreStaleCallbackBoundaryTest#anUnchangedAdmissibleStaleBodyIsDeliveredWithZeroFreshnessAndNoRewrite",
+            "status": "PASS"
+          }
+        ]
+      },
+      "limit": "Actual callback gate/controlled store; not native pixels or physical zero-wire admission."
+    },
+    {
+      "guarantee": "Assistant immediate actionable Stop has exact accessible name, callback and unchanged next draft",
+      "proof": {
+        "source": "7e6b6df247113eb2312b88abd760e146352a5e4c",
+        "casesJson": "/workspace/qualification-assistant-coach-mixed-20261105/cases.json",
+        "sha256": "3d712baed0d289ab53acc0f936baf03dafff0de597181b513333a4213ef51e7e",
+        "cases": [
+          {
+            "class": "com.programmesport.adaptive.AssistantStopActionTest",
+            "name": "pendingReplyHasANamedImmediateStopWithoutConsumingTheNextDraft[34]",
+            "status": "PASS"
+          },
+          {
+            "class": "com.programmesport.adaptive.AssistantStopActionTest",
+            "name": "pendingReplyHasANamedImmediateStopWithoutConsumingTheNextDraft",
+            "status": "PASS"
+          }
+        ]
+      },
+      "limit": "Only named cases admitted. Other failures/tasks in this run are not hidden; no combined whole-app gate inferred."
+    },
+    {
+      "guarantee": "Planning concurrent edit/refusal and pending old save cannot overwrite or dismiss new draft",
+      "proof": {
+        "source": "bebf2b700fa544c26ff2e3dd288fbe87246a60f0",
+        "casesJson": "/workspace/planning4-qualified-evidence-20261105/cases.json",
+        "sha256": "eb54db76139257a3a0d8150d6ffd5fdb50ea5ec2f75771fb365d2465337d043e",
+        "cases": [
+          {
+            "class": "com.programmesport.adaptive.PlanningPendingWriteJourneyTest",
+            "name": "completingAnOlderSaveCannotDismissTheNewCourseDraftOpenedWhileItWasPending",
+            "status": "PASS"
+          },
+          {
+            "class": "com.programmesport.adaptive.PlanningConcurrentEditJourneyTest",
+            "name": "unchangedReviewWritesOnceAndKeepsItsReceiptAndUndo",
+            "status": "PASS"
+          },
+          {
+            "class": "com.programmesport.adaptive.PlanningConcurrentEditJourneyTest",
+            "name": "aConcurrentEditCannotBeOverwrittenAndExplicitRereadCanThenBeSaved",
+            "status": "PASS"
+          },
+          {
+            "class": "com.programmesport.adaptive.PlanningConcurrentEditJourneyTest",
+            "name": "leavingAStaleEditDoesNotCarryItsRefusalIntoANewCourse",
+            "status": "PASS"
+          }
+        ]
+      },
+      "limit": "Only named cases admitted. Other failures/tasks in this run are not hidden; no combined whole-app gate inferred."
+    },
+    {
+      "guarantee": "Planning late canonical refusal does not contaminate new form; old successful commit retains actual Undo",
+      "proof": {
+        "source": "4d89759e228c54f5e4affbbdba03a0795ecc5f8a",
+        "casesJson": "/workspace/qualification-health-planning-trust-20261105/cases.json",
+        "sha256": "08c698cf77fff2bf8e324399cdfc48034e05bfefa31bb358f0f0794ab467ce97",
+        "cases": [
+          {
+            "class": "com.programmesport.adaptive.PlanningPendingWriteJourneyTest",
+            "name": "theCompletedOlderSaveKeepsItsRealUndoAfterANewDraftWasOpened",
+            "status": "PASS"
+          },
+          {
+            "class": "com.programmesport.adaptive.PlanningPendingWriteJourneyTest",
+            "name": "aLateCanonicalRefusalCannotContaminateTheNewCourseDraft",
+            "status": "PASS"
+          }
+        ]
+      },
+      "limit": "Only named cases admitted. Other failures/tasks in this run are not hidden; no combined whole-app gate inferred."
+    }
+  ],
+  "scopeNotes": [
+    "FullBE is red globally for unrelated Grid fixture; named exact XML cases above are PASS on their own source. No global qualification is manufactured.",
+    "Assistant mixed7e6 contains a Coach fixture failure; only two actual Assistant PASS retained.",
+    "Cloud negative review remains closed at /workspace/cloud-cancellation-boundary-review/RECEIPT.md; arbiter fake key mutation without actual UI pause/job cancellation is not a user reproduction.",
+    "Current code read at98fac/756308 lineage; historical sources remain explicit, no blanket current source requalification.",
+    "No concrete uncovered V1 user transition established in this bounded grid, so no new test or production patch proposed.",
+    "Native API35 HARNESS/APP/surface experiment evidence belongs to a separate matrix and does not prove offline geography or device repair."
+  ],
+  "newTestsProposed": [],
+  "reviewExecution": "Read existing source/receipts/XML only. No Gradle/provider/cloud/ADB/CI, no integrator modification."
+}

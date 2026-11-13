@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.AthleteContextTest" tests="18" skipped="0" failures="0" errors="0" timestamp="2026-11-04T01:59:43.834Z" hostname="9539f5c5dc39" time="0.006">
+  <properties/>
+  <testcase name="slices are ordered by relevance, most relevant first" classname="com.programmesport.AthleteContextTest" time="0.0"/>
+  <testcase name="a measurement question brings the measurements" classname="com.programmesport.AthleteContextTest" time="0.001"/>
+  <testcase name="an open pain travels even when the question never mentions it" classname="com.programmesport.AthleteContextTest" time="0.0"/>
+  <testcase name="a paused goal is not presented as active" classname="com.programmesport.AthleteContextTest" time="0.0"/>
+  <testcase name="a pace question brings the recent runs, a strength question does not" classname="com.programmesport.AthleteContextTest" time="0.0"/>
+  <testcase name="a question that names nothing still carries who you are" classname="com.programmesport.AthleteContextTest" time="0.001"/>
+  <testcase name="an empty journal says so instead of implying an empty week" classname="com.programmesport.AthleteContextTest" time="0.0"/>
+  <testcase name="what did not fit is named, never silently dropped" classname="com.programmesport.AthleteContextTest" time="0.0"/>
+  <testcase name="the most relevant slices survive the smallest budget" classname="com.programmesport.AthleteContextTest" time="0.001"/>
+  <testcase name="the context stays inside its budget" classname="com.programmesport.AthleteContextTest" time="0.001"/>
+  <testcase name="a resolved pain does not travel" classname="com.programmesport.AthleteContextTest" time="0.0"/>
+  <testcase name="a fatigue question brings recovery data" classname="com.programmesport.AthleteContextTest" time="0.0"/>
+  <testcase name="the phrase from the recette is understood as pain, fatigue and planning" classname="com.programmesport.AthleteContextTest" time="0.0"/>
+  <testcase name="only the latest report per body zone travels" classname="com.programmesport.AthleteContextTest" time="0.0"/>
+  <testcase name="a budget too small for anything yields nothing rather than a stump" classname="com.programmesport.AthleteContextTest" time="0.001"/>
+  <testcase name="effort travels on one scale, the engine's, and says when it was derived" classname="com.programmesport.AthleteContextTest" time="0.0"/>
+  <testcase name="measurements keep their provenance" classname="com.programmesport.AthleteContextTest" time="0.001"/>
+  <testcase name="the context never carries a prescription, only facts" classname="com.programmesport.AthleteContextTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

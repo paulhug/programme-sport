@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.D20FixturePolicyTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:21:10.203Z" hostname="9539f5c5dc39" time="0.008">
+  <properties/>
+  <testcase name="realOsmKeepsItsIndependentNetworkOptIn" classname="com.programmesport.adaptive.D20FixturePolicyTest" time="0.007"/>
+  <testcase name="optInsAreNecessaryAndNeverActAsBinaryIdentity" classname="com.programmesport.adaptive.D20FixturePolicyTest" time="0.0"/>
+  <testcase name="appAndTestApksFromDifferentSourcesCannotBeQualifiedTogether" classname="com.programmesport.adaptive.D20FixturePolicyTest" time="0.001"/>
+  <testcase name="onlyQualifiedIsolatedPairAdmitsItsOwnUser0Uid" classname="com.programmesport.adaptive.D20FixturePolicyTest" time="0.0"/>
+  <testcase name="anotherActorSignatureTargetOrProcessUidIsRefused" classname="com.programmesport.adaptive.D20FixturePolicyTest" time="0.0"/>
+  <testcase name="personalDebugReleaseAndUnknownPackagesNeverGainTheD20Exception" classname="com.programmesport.adaptive.D20FixturePolicyTest" time="0.0"/>
+  <testcase name="missingLegacyWrongSourceOrExtraMarkerBytesAreRefused" classname="com.programmesport.adaptive.D20FixturePolicyTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

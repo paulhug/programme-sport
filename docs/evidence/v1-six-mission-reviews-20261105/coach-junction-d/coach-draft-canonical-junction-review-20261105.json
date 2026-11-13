@@ -1,0 +1,45 @@
+{
+  "checkedUtc": "2026-11-05T11:13:55.895665+00:00",
+  "verdict": "BOUNDED_NO_NEW_CAUSAL_DEFECT_ESTABLISHED",
+  "currentSourceRead": "756308124e8da658c8f954c9f6e4ee395481a5d0",
+  "sourceParity": [
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/Training2027.kt",
+      "d842Blob": "71af78e097118d361b4574a707ba3fa5314a43c1",
+      "currentBlob": "71af78e097118d361b4574a707ba3fa5314a43c1",
+      "unchanged": true
+    },
+    {
+      "path": "experience-2027/src/main/kotlin/com/programmesport/experience/training/TrainingSession.kt",
+      "d842Blob": "97fabe82693e26ee24026ecde50777986f48bebc",
+      "currentBlob": "97fabe82693e26ee24026ecde50777986f48bebc",
+      "unchanged": true
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/CoachPauseDraftContinuityTest.kt",
+      "d842Blob": "3487a88c3a3e6e7df5aceb023137c32122045802",
+      "currentBlob": "3487a88c3a3e6e7df5aceb023137c32122045802",
+      "unchanged": true
+    }
+  ],
+  "junction": [
+    "Draft isrememberSaveable primitiveUIstate seeded bystep/ordinal/lastset; fieldchanges onlymutateUIstate, no resultbuiltuntilValidateclick",
+    "d842Paused.workBeforePause derivedfromsamecanonicalstep andordinal preserveskey/seedwhilepausedfromwork; nullafterrest/transition",
+    "Minimization/resume test provesedited9kept, prevalidationactualempty, oneactualset andoneactivity/sets9 atrecap",
+    "Validate buildsresult onlyatexplicitclick; runtimecommand carriesrenderedrevision, repositoryCAS; reducerrequirescurrentstep/exercise/block,nextordinal,uniqueid",
+    "Pause/resume persistsstageactions but doesnotconvertunediteddraft tocanonicalset"
+  ],
+  "existingProof": "CoachGREEN13d842 (UI1+TrainingEngine12) archivec4216570..., causalRED5067 remainsoriginal; no replay",
+  "limits": [
+    "No rotation/processdeath/offlineRAMpersistence ordiskreopen qualification added",
+    "rememberSaveable mayserializeprimitivesintoAndroidsavedstate; notcanonicaljournalbeforevalidation",
+    "No newperformanceC14 orP4scope change/feature fromthischeck",
+    "No meaningfuladditionaltest justifiedwithoutnewcausalrisk",
+    "C RoomtestisD51confirmationpersistence, distinctfromCoach; awaitingitsWIP forreview"
+  ],
+  "notPerformed": [
+    "No Gradle/ADB/replay13",
+    "No production/root/WTedit",
+    "No inventednewfailureorfeature"
+  ]
+}

@@ -157,10 +157,11 @@ class LocalModelWindowTest {
         // Le facteur trois qui figurait ici était arbitraire : il avait été écrit quand le
         // recommandé pesait 584 Mo, et il interdisait de recommander un modèle choisi pour sa
         // compétence mesurée plutôt que pour sa légèreté. La règle réelle est plus simple et
-        // plus juste : proposer le recommandé doit coûter MOINS que subir le défaut.
+        // plus juste : proposer le recommandé ne doit jamais coûter PLUS que subir le défaut.
+        // D-26 (banc du 31/10) : le recommandé EST le défaut, Gemma 4 E4B, plus juste que E2B.
         assertTrue(
-            "le recommandé (${LocalModels.recommended.id}) doit coûter moins que le défaut",
-            LocalModels.recommended.approximateBytes < LocalModels.default.approximateBytes,
+            "le recommandé (${LocalModels.recommended.id}) ne doit pas coûter plus que le défaut",
+            LocalModels.recommended.approximateBytes <= LocalModels.default.approximateBytes,
         )
     }
 

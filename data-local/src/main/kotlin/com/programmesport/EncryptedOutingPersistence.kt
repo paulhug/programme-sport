@@ -28,10 +28,20 @@ class EncryptedOutingPersistence(private val root: File, private val key: () -> 
         check(!Files.isSymbolicLink(root.toPath()))
         return File(root, "$id.outdoor").also { check(!Files.isSymbolicLink(it.toPath())) }
     }
-    private fun crypt(mode: Int, id: String, index: Int, data: ByteArray): ByteArray {
+    /** V1.1 lot 9 : la référence de clé est gardée ; le Keystore n'est plus rechargé à chaque point GPS.
+     * Même clé matérielle, même format : seule la recherche répétée de l'alias disparaît. */
+    @Volatile private var handle: SecretKey? = null
+    private fun cachedKey(): SecretKey = handle ?: key().also { handle = it }
+    private fun crypt(mode: Int, id: String, index: Int, data: ByteArray): ByteArray = try { cryptWith(mode, id, index, data, cachedKey()) }
+        catch (e: java.security.GeneralSecurityException) {
+            // Clé recréée ou invalidée depuis : relire l'alias une fois, puis laisser l'erreur remonter.
+            if (e is javax.crypto.AEADBadTagException) throw e
+            handle = null; cryptWith(mode, id, index, data, cachedKey())
+        }
+    private fun cryptWith(mode: Int, id: String, index: Int, data: ByteArray, secret: SecretKey): ByteArray {
         val c = Cipher.getInstance("AES/GCM/NoPadding")
-        if (mode == Cipher.ENCRYPT_MODE) c.init(mode, key())
-        else { require(data.size >= 28); c.init(mode, key(), GCMParameterSpec(128, data.copyOfRange(0,12))) }
+        if (mode == Cipher.ENCRYPT_MODE) c.init(mode, secret)
+        else { require(data.size >= 28); c.init(mode, secret, GCMParameterSpec(128, data.copyOfRange(0,12))) }
         c.updateAAD("programme-sport/outdoor/v1/$id/$index".toByteArray())
         return if (mode == Cipher.ENCRYPT_MODE) c.iv + c.doFinal(data) else c.doFinal(data.copyOfRange(12,data.size))
     }
@@ -104,6 +114,13 @@ class EncryptedOutingPersistence(private val root: File, private val key: () -> 
         return removed }
     companion object {
         private val monitors=java.util.concurrent.ConcurrentHashMap<String,Any>()
+        /** Read-ahead must not create an alias, even when an orphaned camera document exists. */
+        fun existingOnly(root: File): EncryptedOutingPersistence = EncryptedOutingPersistence(root, ::existingOutdoorKey)
+        @Synchronized private fun existingOutdoorKey(): SecretKey {
+            val ks=KeyStore.getInstance("AndroidKeyStore").apply {load(null)}
+            return ks.getKey("programme-sport-outdoor-journal-v1",null) as? SecretKey
+                ?: error("La clé du journal Outdoor est indisponible.")
+        }
         @Synchronized private fun outdoorKey(): SecretKey {
             val alias="programme-sport-outdoor-journal-v1"
             val ks=KeyStore.getInstance("AndroidKeyStore").apply {load(null)}

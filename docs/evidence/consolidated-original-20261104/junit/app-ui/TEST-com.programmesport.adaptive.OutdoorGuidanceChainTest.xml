@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.OutdoorGuidanceChainTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:37:30.338Z" hostname="9539f5c5dc39" time="0.436">
+  <properties/>
+  <testcase name="guidanceNeverOpensWithoutGeometryAndMutedAnnouncementsStaySilent" classname="com.programmesport.adaptive.OutdoorGuidanceChainTest" time="0.117"/>
+  <testcase name="aFailingVoiceNeverStopsTheRecordingNorTheGuidance" classname="com.programmesport.adaptive.OutdoorGuidanceChainTest" time="0.084"/>
+  <testcase name="snapshotsExpireAfterSevenDaysWithoutTouchingActivities" classname="com.programmesport.adaptive.OutdoorGuidanceChainTest" time="0.022"/>
+  <testcase name="theSameFixDrivesJournalGuidanceAnnouncementsAndRoadbookWithoutASecondRecord" classname="com.programmesport.adaptive.OutdoorGuidanceChainTest" time="0.066"/>
+  <testcase name="pauseKeepsAnnouncementsResumeContinuesAndFinishCancels" classname="com.programmesport.adaptive.OutdoorGuidanceChainTest" time="0.063"/>
+  <testcase name="processDeathResumesWithoutRepeatingAnnouncementsAndFinishPurgesOnlyTheSnapshot" classname="com.programmesport.adaptive.OutdoorGuidanceChainTest" time="0.08"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

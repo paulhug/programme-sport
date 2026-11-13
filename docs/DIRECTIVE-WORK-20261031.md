@@ -130,7 +130,7 @@ Le temps gagné va aux fonctionnalités du parcours de référence.
 
 > **Base** : `main` après la réception de `glm/health-assistant-tu-20261031`.
 > **Livrable** : les écrans de GLM (Santé, synchronisation, sauvegarde, Assistant et ses réglages, inventaire des données) tutoient, sans un seul « vous / votre / vos » affiché.
-> **Périmètre** (≈130 textes) : `HealthSync.kt`, `Health2027.kt`, `HealthConnectScreen.kt`, `HealthConnectDataEntry.kt`, `SamsungHealthDataEntry.kt`, `HealthBackupPanel.kt`, `SyncHubScreen.kt`, `AssistantSettingsScreen.kt`, `AssistantReadiness.kt`, `DataInventory.kt` ; tests qui citent ces textes. Détecteurs bilingues. Outil : `tools/tutoiement-kotlin.py`, résultat relu (formules non genrées).
+> **Périmètre** (≈130 textes) : `HealthSync.kt`, `Health2027.kt`, `HealthConnectScreen.kt`, `HealthConnectDataEntry.kt`, `SamsungHealthDataEntry.kt`, `HealthBackupPanel.kt`, `SyncHubScreen.kt`, `AssistantSettingsScreen.kt`, `AssistantReadiness.kt`, `DataInventory.kt` ; tests qui citent ces textes. Détecteurs bilingues. Outil : `tools/tutoiement-kotlin.py`, résultat relu.
 > **Preuve** : classes de test des fichiers modifiés. **Interdits** : CI, « golden » réenregistrés, textes juridiques ou système, citations.
 > Ce lot est moyen pour GLM : le chef de chantier peut l'associer à un autre chantier de son domaine plutôt que de l'envoyer seul.
 

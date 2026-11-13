@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.CloudAccessRevocationTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-11-03T20:48:50.122Z" hostname="9539f5c5dc39" time="7.658">
+  <properties/>
+  <testcase name="revokingOnlineHealthInvalidatesThePendingConversationBeforeReturning" classname="com.programmesport.adaptive.CloudAccessRevocationTest" time="6.503"/>
+  <testcase name="switchingOffCloudInvalidatesThePendingConversationBeforeReturning" classname="com.programmesport.adaptive.CloudAccessRevocationTest" time="0.152"/>
+  <testcase name="pausingOneProviderInvalidatesThePendingTurnWithoutPausingTheOther" classname="com.programmesport.adaptive.CloudAccessRevocationTest" time="0.094"/>
+  <testcase name="grantsAndRepeatedRefusalsDoNotTriggerAnotherRevocation" classname="com.programmesport.adaptive.CloudAccessRevocationTest" time="0.043"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

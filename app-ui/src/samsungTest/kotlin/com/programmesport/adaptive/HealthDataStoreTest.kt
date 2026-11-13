@@ -18,7 +18,12 @@ import org.robolectric.annotation.Config
 
 /** Real SQLite transaction tests with SYNTHETIC data; production uses the same schema in SQLCipher.
  * Framework SQLite is injected here only. This does not claim Android Keystore/device validation. */
-internal class SyntheticHealthDatabase(private val name:String="SYNTHETIC-health-${UUID.randomUUID()}.db") {
+internal class SyntheticHealthDatabase(private val name:String="h-${databaseIds.incrementAndGet()}.db") {
+    private companion object {
+        // Each instance remains distinct; keep the filename short under Robolectric's
+        // per-method Windows sandbox so native SQLite can open the real database.
+        val databaseIds = java.util.concurrent.atomic.AtomicLong()
+    }
     private fun create()=FrameworkSQLiteOpenHelperFactory().create(SupportSQLiteOpenHelper.Configuration.builder(ApplicationProvider.getApplicationContext())
         .name(name).callback(object: SupportSQLiteOpenHelper.Callback(1) {
             override fun onConfigure(db: SupportSQLiteDatabase)=HealthDataStore.configureDatabase(db)

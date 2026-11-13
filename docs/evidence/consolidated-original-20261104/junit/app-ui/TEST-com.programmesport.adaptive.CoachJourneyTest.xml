@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.CoachJourneyTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:19:33.250Z" hostname="9539f5c5dc39" time="23.167">
+  <properties/>
+  <testcase name="ExplicitPriorityChoiceOverridesTheProgramEvenWhenEqualToTheOldStoredValue[34]" classname="com.programmesport.adaptive.CoachJourneyTest" time="0.591"/>
+  <testcase name="RecordedProgressShowsDatesProvenanceAndConditionalScenarios[34]" classname="com.programmesport.adaptive.CoachJourneyTest" time="0.495"/>
+  <testcase name="GlobalTrajectoryDeclineRecreateAndStartDoNotCreatePerformedActivities[34]" classname="com.programmesport.adaptive.CoachJourneyTest" time="3.378"/>
+  <testcase name="ExerciseGoalPriorityLifecycleAnalysisAndBackupAreIntegrated[34]" classname="com.programmesport.adaptive.CoachJourneyTest" time="6.856"/>
+  <testcase name="ExplicitPriorityChoiceOverridesTheProgramEvenWhenEqualToTheOldStoredValue" classname="com.programmesport.adaptive.CoachJourneyTest" time="0.676"/>
+  <testcase name="RecordedProgressShowsDatesProvenanceAndConditionalScenarios" classname="com.programmesport.adaptive.CoachJourneyTest" time="0.744"/>
+  <testcase name="GlobalTrajectoryDeclineRecreateAndStartDoNotCreatePerformedActivities" classname="com.programmesport.adaptive.CoachJourneyTest" time="3.416"/>
+  <testcase name="ExerciseGoalPriorityLifecycleAnalysisAndBackupAreIntegrated" classname="com.programmesport.adaptive.CoachJourneyTest" time="6.994"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

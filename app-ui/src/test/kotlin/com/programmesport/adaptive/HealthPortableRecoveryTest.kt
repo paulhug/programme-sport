@@ -35,7 +35,7 @@ class HealthPortableRecoveryTest {
             mode=ImportMode.ORDERED_CHANGES,requestContext=spec));data.confirm(run.id,true)
     }
     @Test fun cancelledMergeAndTamperRollBackThenRevisionsCorrectionsAndTombstonesSurviveReopen() {
-        val a="SYNTHETIC-source-${UUID.randomUUID()}.db";val b="SYNTHETIC-target-${UUID.randomUUID()}.db"
+        val a=ShortFixtureDatabaseNames.next(androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>());val b=ShortFixtureDatabaseNames.next(androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>())
         val source=open(a);var target=open(b);val password="SYNTHETIC local portable test".toCharArray()
         val spool=File(context.noBackupFilesDir,"SYNTHETIC-${UUID.randomUUID()}.parts")
         try {

@@ -1,0 +1,13 @@
+{
+  "reviewedHead": "0c004e06d1f6d893e2ed7d839f25cafc312480c7",
+  "draft": true,
+  "sourceDeclaredProof": {
+    "experienceTests": 30,
+    "appUiTests": 1,
+    "appUiSeconds": 31.5
+  },
+  "sourceProofRerunHere": false,
+  "journeyFileNowPresent": true,
+  "reserve": "The new journey asserts Fait on the independent done-activity row, not on the recurring course occurrence; SportPlanningBinding still creates DoneActivity2027 without engagementId. No qualified application-level occurrence binding is established. No files received or binding invented.",
+  "additionalStaticReserve": "todayLine compares PlanningWords.localDate(...) (LocalDate) with today (PlanningDay), rather than its date field; the source execution claims do not establish this comparison. No tests rerun or fix made here."
+}

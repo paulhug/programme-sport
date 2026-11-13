@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.SamsungUpgradeJourneyTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:42:10.081Z" hostname="9539f5c5dc39" time="20.87">
+  <properties/>
+  <testcase name="legacyArchiveAndPeriodSurviveActivityRecreation" classname="com.programmesport.adaptive.SamsungUpgradeJourneyTest" time="7.342"/>
+  <testcase name="emptyInstallationIsExplicitAndStillAllowsFirstImport" classname="com.programmesport.adaptive.SamsungUpgradeJourneyTest" time="0.62"/>
+  <testcase name="failedLegacyCopyIsReportedButNewImportAndOriginalArchivesRemainAccessible" classname="com.programmesport.adaptive.SamsungUpgradeJourneyTest" time="0.516"/>
+  <testcase name="failedIndexOpeningCannotDisableRun44ReaderOrHide17Archives" classname="com.programmesport.adaptive.SamsungUpgradeJourneyTest" time="0.579"/>
+  <testcase name="backgroundDuringFirstOpeningRetriesOnReturn" classname="com.programmesport.adaptive.SamsungUpgradeJourneyTest" time="0.307"/>
+  <testcase name="migration17AndImportRemainAvailableAfterActivityRecreation" classname="com.programmesport.adaptive.SamsungUpgradeJourneyTest" time="1.034"/>
+  <testcase name="completeActivityRelaunchReopensExisting17RecordsAndReader" classname="com.programmesport.adaptive.SamsungUpgradeJourneyTest" time="0.742"/>
+  <testcase name="pendingReviewAndActionsSurviveActivityRecreationWithoutLosingConfirmedArchives" classname="com.programmesport.adaptive.SamsungUpgradeJourneyTest" time="0.735"/>
+  <testcase name="episodeSourceListAndPeriodSurviveBackgroundAndRecreation" classname="com.programmesport.adaptive.SamsungUpgradeJourneyTest" time="0.989"/>
+  <testcase name="confirmedImportDetailSurvivesActualActivityBackgroundAndLock" classname="com.programmesport.adaptive.SamsungUpgradeJourneyTest" time="7.783"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

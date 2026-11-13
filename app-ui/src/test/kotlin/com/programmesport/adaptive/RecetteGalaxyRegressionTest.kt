@@ -184,10 +184,10 @@ class RecetteGalaxyRegressionTest {
     @Test fun theFinderStillListsEverySecondaryDestination() {
         ready()
         compose.onNodeWithTag("find-feature").performClick()
-        compose.waitUntil(15000) { compose.onAllNodesWithText("Que cherchez-vous ?").fetchSemanticsNodes().isNotEmpty() }
+        compose.waitUntil(15000) { compose.onAllNodesWithText("Que cherches-tu ?").fetchSemanticsNodes().isNotEmpty() }
         listOf("settings","exercises","programs","tests","routes","body","profile","sync").forEach { id ->
             val destination=AppDestinations.all.first { it.id==id }
-            compose.onNodeWithText("Que cherchez-vous ?").performTextReplacement(destination.title)
+            compose.onNodeWithText("Que cherches-tu ?").performTextReplacement(destination.title)
             compose.onAllNodesWithText(destination.title).onLast().assertExists()
         }
     }
@@ -198,6 +198,7 @@ class RecetteGalaxyRegressionTest {
     @Test fun `the Programmes hub names the three usages and keeps every plan reachable`() {
         ready()
         compose.openProductDestination("programs")
+        compose.onNodeWithText("Voir les préparations et objectifs existants").assertIsDisplayed().performClick()
         // On attend une marque propre au carrefour, pas le mot « Programmes » : celui-ci est
         // déjà le titre de la ligne de la feuille « Plus », donc l'attente serait satisfaite
         // avant même d'avoir navigué.

@@ -1,0 +1,428 @@
+--- a/app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativeCw076StyleCaptureDeviceTest.kt
++++ b/app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativeCw076StyleCaptureDeviceTest.kt
+@@ -141,6 +141,9 @@
+             NativeCw076Scene(compose).use { scene ->
+                 row.put("stage", "map_creation")
+                 scene.onActivity { activity ->
++                    // This fixture mounts the renderer directly, bypassing NativeRouteMap's
++                    // SDK admission. Reuse the production initializer on Main before MapView.
++                    check(GuardedMapResources.initialize(activity)) { "CW076_GUARDED_MAP_SDK_INITIALIZATION_FAILED" }
+                     nativeWindow.set(activity.window)
+                     activity.setContent { MaterialTheme(colorScheme = if (dark) darkColorScheme() else lightColorScheme()) {
+                         val show = overlay.value
+@@ -290,7 +293,7 @@
+             abs(c.zoom - zoom) < .01 && abs(c.bearing) < .01 && abs(c.tilt) < .01
+     }
+     private fun pixels(bitmap: Bitmap, background: String): JSONObject {
+-        val neutral = Color.parseColor(background) and 0xFFFFFF
++        val neutral = requireNotNull(NativeOpeningVectorPixels.opaqueBackground(background)) and 0xFFFFFF
+         val colors = mutableSetOf<Int>(); var sampled = 0; var nonNeutral = 0
+         for (y in 0 until bitmap.height step 4) for (x in 0 until bitmap.width step 4) {
+             val color = bitmap.getPixel(x, y); sampled++
+--- a/app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativeMapDynamicPerformanceDeviceTest.kt
++++ b/app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativeMapDynamicPerformanceDeviceTest.kt
+@@ -57,11 +57,12 @@
+     /** CW065 1 + 2 + pixels: one bounded grouped observation, no provider tuning. */
+     @Test fun sixtySecondFollowingThenFiveScreensAndThreeZoomLevelsWithPixels() {
+         DynamicScene("following-and-traversal").use { scene ->
+-            scene.open()
++            val opening = scene.open()
+             scene.followForSixtySeconds()
+             scene.enableLocation(false)
+             repeat(5) { index -> scene.panOneScreen(index + 1) }
+             repeat(3) { index -> scene.zoomOutOneLevel(index + 1) }
++            scene.assertOpeningTargets(opening)
+         }
+     }
+ 
+@@ -82,9 +83,10 @@
+             "CW065_VALIDATED_CELLULAR_CONNECTION_REQUIRED_NO_NETWORK_SWITCHING_BY_TEST"
+         }
+         DynamicScene("limited-cellular-following").use { scene ->
+-            scene.open()
++            val opening = scene.open()
+             scene.followForSixtySeconds(JSONObject().put("transport", "validated_cellular")
+                 .put("external_limit_declared_kbps", limit).put("limit_independently_verified_by_test", false))
++            scene.assertOpeningTargets(opening)
+         }
+     }
+ 
+@@ -93,6 +95,9 @@
+         DynamicScene("reopen-baseline").use { scene ->
+             val opening = scene.open()
+             scene.evidence.saveBaseline(opening)
++            // Preserve the real baseline even when the cold target is missed. Its
++            // FAILED verdict remains; a separate post-death reader is still meaningful.
++            scene.assertOpeningTargets(opening)
+         }
+     }
+ 
+@@ -108,6 +113,7 @@
+                 .put("cache_conclusion", "review_actual_pixel_presence_not_zero_http"), alreadySeenZone = true)
+             assertEquals("CW069: reopening changed the calibrated map width", before.getInt("map_width_px"), after.getInt("map_width_px"))
+             assertEquals("CW069: reopening changed the calibrated map height", before.getInt("map_height_px"), after.getInt("map_height_px"))
++            scene.assertOpeningTargets(after, alreadySeenZone = true)
+         }
+     }
+ 
+@@ -172,11 +178,17 @@
+             val observation = evidence.report(extra.put("following", false)
+                 .put("network", "production_guarded_osm").put("already_seen_zone", alreadySeenZone))
+             assertTrue("CW068: the real ten-second pixel window was not completed", observation.getBoolean("pixel_observation_window_complete"))
+-            assertTrue("CW069: no non-uniform raster in the calibrated opening viewport was observed before one second", observation.getBoolean("raster_visible_before_1000ms"))
++            assertEquals("Native loading failed during opening", 0L, evidence.snapshot().failures)
++            return observation
++        }
++
++        fun assertOpeningTargets(observation: JSONObject, alreadySeenZone: Boolean = false) {
++            // Observation and independent gestures/cache baselines have already been
++            // persisted. A missed strict target remains a JUnit failure, never a PASS.
++            assertTrue("CW078: no non-uniform basemap in the calibrated opening viewport was observed before one second",
++                observation.getBoolean("basemap_visible_before_1000ms"))
+             if (alreadySeenZone) assertTrue("CW068: already-seen zone was not observed in window pixels before 300ms",
+                 observation.getBoolean("seen_zone_visible_before_300ms"))
+-            assertEquals("Native loading failed during opening", 0L, evidence.snapshot().failures)
+-            return observation
+         }
+ 
+         fun enableLocation(enabled: Boolean) {
+--- a/app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativeMapDynamicEvidence.kt
++++ b/app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativeMapDynamicEvidence.kt
+@@ -1,6 +1,7 @@
+ package com.programmesport.adaptive
+ 
+ import android.graphics.Bitmap
++import android.graphics.RectF
+ import android.graphics.Rect
+ import android.net.ConnectivityManager
+ import android.net.NetworkCapabilities
+@@ -16,6 +17,7 @@
+ import androidx.compose.ui.test.junit4.ComposeTestRule
+ import androidx.test.platform.app.InstrumentationRegistry
+ import java.io.File
++import java.security.MessageDigest
+ import java.util.concurrent.CountDownLatch
+ import java.util.concurrent.TimeUnit
+ import java.util.concurrent.atomic.AtomicInteger
+@@ -91,6 +93,26 @@
+     }
+     private val styleListener = MapView.OnDidFinishLoadingStyleListener { sdk.ready(epoch) }
+ 
++    /** Native geographic evidence is an additional gate, never a substitute for pixels. */
++    private fun vectorGeography():JSONObject {
++        val began=SystemClock.elapsedRealtimeNanos()
++        return try {
++            val raw=map.style?.json ?: return JSONObject().put("available",false)
++            val layers=JSONObject(raw).getJSONArray("layers")
++            val objects=(0 until layers.length()).map {layers.getJSONObject(it)}
++            val ids=objects.filter {it.optString("source")=="experience-vector" && it.optString("type")!="background"}
++                .map {it.getString("id")}
++            if(ids.isEmpty())return JSONObject().put("available",false)
++            val background=objects.last {it.optString("type")=="background"}.getJSONObject("paint").getString("background-color")
++            val backgroundArgb=requireNotNull(NativeOpeningVectorPixels.opaqueBackground(background))
++            val features=map.queryRenderedFeatures(RectF(0f,0f,view.width.toFloat(),view.height.toFloat()),*ids.toTypedArray()).size
++            JSONObject().put("available",true).put("source","experience-vector").put("rendered_features",features)
++                .put("background",background).put("background_argb",backgroundArgb)
++                .put("native_geographic_query_ns",SystemClock.elapsedRealtimeNanos()-began)
++                .put("style_sha256",MessageDigest.getInstance("SHA-256").digest(raw.toByteArray()).joinToString("") {"%02x".format(it)})
++        } catch(failure:Exception) {JSONObject().put("available",false).put("failure_class",failure.javaClass.simpleName)}
++    }
++
+     /** Read on Main beside PixelCopy's bounds checks; never moves or waits for the camera. */
+     private fun openingViewport(): JSONObject {
+         val camera = map.cameraPosition
+@@ -103,7 +125,7 @@
+             .put("bearing", camera.bearing).put("tilt", camera.tilt).put("layer", layer)
+             .put("width_px", view.width).put("height_px", view.height)
+             .put("expected_zoom", NativeOpeningRasterPixels.OPENING_ZOOM)
+-            .put("matches_opening_fixture", matches)
++            .put("matches_opening_fixture", matches).put("vector_geography",vectorGeography())
+     }
+ 
+     init {
+@@ -204,12 +226,25 @@
+                     (window.attributes.flags and WindowManager.LayoutParams.FLAG_SECURE) == 0) { "CW065_PUBLIC_MAP_LOST_FOREGROUND" }
+                 if (phase == "opening") viewportAfter = openingViewport()
+             }
+-            val sample = if (phase == "opening") NativeOpeningRasterPixels.inspect(width, height, bitmap::getPixel) else null
+-            val fixtureMatches = viewportBefore?.getBoolean("matches_opening_fixture") == true &&
+-                viewportAfter?.getBoolean("matches_opening_fixture") == true &&
+-                viewportBefore.getInt("width_px") == viewportAfter.getInt("width_px") &&
+-                viewportBefore.getInt("height_px") == viewportAfter.getInt("height_px")
+-            if (sample != null) openingPixels.observe(requestedAt - phaseAt, callbackAt.get() - phaseAt, sample, fixtureMatches)
++            val beforeViewport=viewportBefore
++            val afterViewport=viewportAfter
++            val beforeGeography=beforeViewport?.optJSONObject("vector_geography")
++            val afterGeography=afterViewport?.optJSONObject("vector_geography")
++            val geographicMatch=beforeGeography?.optBoolean("available")==true && afterGeography?.optBoolean("available")==true &&
++                beforeGeography.optInt("rendered_features")>0 && afterGeography.optInt("rendered_features")>0 &&
++                beforeGeography.getString("style_sha256")==afterGeography.getString("style_sha256") &&
++                beforeGeography.getInt("background_argb")==afterGeography.getInt("background_argb")
++            val sample = if(phase=="opening" && beforeGeography?.optBoolean("available")==true)
++                NativeOpeningVectorPixels.inspect(width,height,beforeGeography.getInt("background_argb"),bitmap::getPixel) else null
++            val fixtureMatches = if(beforeViewport!=null && afterViewport!=null)
++                beforeViewport.getBoolean("matches_opening_fixture") && afterViewport.getBoolean("matches_opening_fixture") &&
++                beforeViewport.getInt("width_px")==afterViewport.getInt("width_px") &&
++                beforeViewport.getInt("height_px")==afterViewport.getInt("height_px") &&
++                listOf("latitude","longitude","zoom","bearing","tilt").all {beforeViewport.getDouble(it)==afterViewport.getDouble(it)} && geographicMatch
++                else false
++            if(sample!=null)openingPixels.observeVector(requestedAt-phaseAt,callbackAt.get()-phaseAt,sample,fixtureMatches)
++            else if(phase=="opening")openingPixels.observeVector(requestedAt-phaseAt,callbackAt.get()-phaseAt,
++                NativeOpeningVectorPixels.Sample(0,0,0,false),false)
+             lastCaptureAt?.let { maxCaptureGapMs = maxOf(maxCaptureGapMs, requestedAt - it) }
+             lastCaptureAt = requestedAt
+             val row = JSONObject().put("phase", phase).put("at_elapsed_ms", requestedAt)
+@@ -220,17 +255,17 @@
+                 .put("witness_width_px", width).put("witness_height_px", height)
+                 .put("sdk_complete_callbacks", snapshot().fullFrames)
+                 .put("active_transport_requests", GuardedMapResources.activeRequests)
+-                .put("pixel_classifier", if (sample != null) NativeOpeningRasterPixels.FIXTURE else "visual_review_only")
+-            if (sample != null) row.put("calibrated_raster_visible", sample.visible && fixtureMatches)
+-                .put("pixel_criterion_satisfied", sample.visible)
+-                .put("opening_viewport_before_pixelcopy", viewportBefore)
+-                .put("opening_viewport_after_pixelcopy", viewportAfter)
+-                .put("opening_fixture_matches", fixtureMatches)
+-                .put("non_neutral_samples_by_quadrant", JSONArray(sample.nonNeutralByQuadrant))
+-                .put("neutral_samples_by_quadrant", JSONArray(sample.neutralByQuadrant))
+-                .put("pixel_count_by_quadrant", JSONArray(sample.pixelCountByQuadrant))
+-                .put("opaque_samples_by_quadrant", JSONArray(sample.opaqueByQuadrant))
+-                .put("rgb_variance", sample.rgbVariance)
++                .put("pixel_classifier", if (phase=="opening") NativeOpeningVectorPixels.FIXTURE else "visual_review_only")
++            if(phase=="opening")row.put("calibrated_basemap_visible",sample?.visible==true && fixtureMatches)
++                .put("calibrated_raster_visible",sample?.visible==true && fixtureMatches) // Legacy receipt key, vector profile declared above.
++                .put("pixel_criterion_satisfied",sample?.visible==true)
++                .put("opening_viewport_before_pixelcopy",viewportBefore)
++                .put("opening_viewport_after_pixelcopy",viewportAfter)
++                .put("opening_fixture_matches",fixtureMatches).put("geographic_witness_matches",geographicMatch)
++                .put("sampled_roi_pixels",sample?.sampledPixels ?: 0)
++                .put("opaque_roi_pixels",sample?.opaquePixels ?: 0)
++                .put("non_background_roi_pixels",sample?.nonBackgroundPixels ?: 0)
++                .put("at_least_two_roi_colors",sample?.atLeastTwoColors ?: false)
+             pendingBytes += bitmap.allocationByteCount
+             check(pendingBytes <= 32L * 1024 * 1024 && pendingPixels.size < 128) { "CW068_PIXEL_MEMORY_BUDGET_EXHAUSTED" }
+             pendingPixels += PendingPixel(bitmap, pixels, row)
+@@ -320,16 +355,20 @@
+             .put("largest_actual_capture_gap_ms", maxCaptureGapMs).put("pixel_review", "closed_opening_fixture_only_other_phases_require_visual_review")
+             .put("display_gpu_fps", "not_measured").put("position_source", "fixed_public_synthetic_no_android_location_provider")
+         if (phase == "opening") result
+-            .put("pixel_classifier", NativeOpeningRasterPixels.FIXTURE)
+-            .put("renderer_background_rgb", "F0EEE5")
+-            .put("renderer_background_channel_tolerance", NativeOpeningRasterPixels.BACKGROUND_TOLERANCE)
+-            .put("minimum_non_neutral_percent_per_quadrant", NativeOpeningRasterPixels.MIN_NON_NEUTRAL_PERCENT)
+-            .put("minimum_rgb_variance", NativeOpeningRasterPixels.MIN_RGB_VARIANCE)
++            .put("pixel_classifier", NativeOpeningVectorPixels.FIXTURE)
++            .put("renderer_background_source", "actual_native_style_before_and_after_pixelcopy")
++            .put("vector_pixel_rule", "opaque_roi_differs_from_effective_background_and_is_nonuniform")
++            .put("vector_geography_rule", "rendered_experience_vector_features_before_and_after_unchanged_style")
++            .put("legacy_raster_field_names_preserved", true)
+             .put("opening_viewport_requirement", "OSM latitude45 longitude6 zoom${NativeOpeningRasterPixels.OPENING_ZOOM} bearing0 tilt0; unchanged dimensions across PixelCopy")
+             .put("opening_viewport_check", "actual_camera_and_layer_before_and_after_pixelcopy_no_wait_or_camera_mutation")
+             .put("pixel_observation_window_target_ms", NativeOpeningRasterPixels.WINDOW_MS)
+             .put("pixel_observation_window_complete", openingPixels.complete(observedMs))
+             .put("first_pixel_request_after_view_exposure_ms", openingPixels.firstRequestMs ?: JSONObject.NULL)
++            .put("first_visible_basemap_pixel_request_ms", openingPixels.firstVisibleRequestMs ?: JSONObject.NULL)
++            .put("first_visible_basemap_pixel_callback_ms", openingPixels.firstVisibleCallbackMs ?: JSONObject.NULL)
++            .put("basemap_visible_before_1000ms", openingPixels.visibleBeforeOneSecond())
++            .put("basemap_visible_pixel_samples", openingPixels.visibleSamples)
+             .put("first_visible_raster_pixel_request_ms", openingPixels.firstVisibleRequestMs ?: JSONObject.NULL)
+             .put("first_visible_raster_pixel_callback_ms", openingPixels.firstVisibleCallbackMs ?: JSONObject.NULL)
+             .put("last_unconfirmed_raster_pixel_request_ms", openingPixels.lastUnconfirmedRequestMs ?: JSONObject.NULL)
+@@ -354,6 +393,10 @@
+     }
+ 
+     fun saveBaseline(observation: JSONObject) {
++        // A cold opening may miss 1s yet still establish a genuinely seen zone.
++        // A completed all-neutral window cannot establish a cache-reopen baseline.
++        check(observation.getBoolean("pixel_observation_window_complete") &&
++            observation.getInt("basemap_visible_pixel_samples") > 0) { "CW078_REOPEN_BASELINE_VISIBLE_GEOGRAPHY_REQUIRED" }
+         val marker = File(root, "reopen-baseline.json")
+         check(!marker.exists()) { "CW065_REOPEN_BASELINE_ALREADY_EXISTS" }
+         val value = JSONObject().put("source_sha", source).put("run", run)
+--- a/tools/native-durability/shared/NativeOpeningRasterPixels.kt
++++ b/tools/native-durability/shared/NativeOpeningRasterPixels.kt
+@@ -102,13 +102,19 @@
+     var firstVisibleCallbackMs: Long? = null; private set
+     var lastUnconfirmedRequestMs: Long? = null; private set
+ 
+-    fun observe(requestMs: Long, callbackMs: Long, pixels: NativeOpeningRasterPixels.Sample, fixtureMatches: Boolean = true) {
++    fun observe(requestMs: Long, callbackMs: Long, pixels: NativeOpeningRasterPixels.Sample, fixtureMatches: Boolean = true) =
++        record(requestMs, callbackMs, pixels.visible, fixtureMatches)
++
++    fun observeVector(requestMs: Long, callbackMs: Long, pixels: NativeOpeningVectorPixels.Sample, fixtureMatches: Boolean) =
++        record(requestMs, callbackMs, pixels.visible, fixtureMatches)
++
++    private fun record(requestMs: Long, callbackMs: Long, pixelsVisible: Boolean, fixtureMatches: Boolean) {
+         require(requestMs >= 0 && requestMs >= lastRequest && callbackMs >= requestMs && callbackMs >= lastCallback) {
+             "CW068_PIXEL_TIMESTAMPS_NOT_MONOTONIC"
+         }
+         if (samples == 0) firstRequestMs = requestMs
+         lastRequest = requestMs; lastCallback = callbackMs; samples++
+-        if (pixels.visible && fixtureMatches) {
++        if (pixelsVisible && fixtureMatches) {
+             visibleSamples++
+             if (firstVisibleCallbackMs == null) {
+                 firstVisibleRequestMs = requestMs
+--- /dev/null
++++ b/tools/native-durability/shared/NativeOpeningVectorPixels.kt
+@@ -0,0 +1,43 @@
++package com.programmesport.adaptive
++
++import kotlin.math.roundToInt
++
++/** CW078's vector witness, deliberately separate from CW069's historical raster calibration.
++ * Pixels must differ from the actual style background and be non-uniform. Native evidence
++ * additionally requires rendered experience-vector features and an unchanged style/camera
++ * around PixelCopy; labels/markers/UI alone cannot certify a basemap.
++ */
++object NativeOpeningVectorPixels {
++    const val FIXTURE = "omt-public-45-6-effective-background-nonuniform-geography-v1"
++    data class Sample(val sampledPixels:Int,val opaquePixels:Int,val nonBackgroundPixels:Int,val atLeastTwoColors:Boolean) {
++        val visible:Boolean get() = sampledPixels>0 && opaquePixels==sampledPixels && nonBackgroundPixels>0 && atLeastTwoColors
++    }
++    /** Style JSON may preserve hex or serialize the same color as CSS rgb/rgba. */
++    fun opaqueBackground(value:String):Int? {
++        val text=value.trim()
++        if(Regex("#[0-9a-fA-F]{6}").matches(text))return 0xff000000.toInt() or text.substring(1).toInt(16)
++        val match=Regex("""(rgb|rgba)\(([^)]+)\)""").matchEntire(text) ?: return null
++        val values=match.groupValues[2].split(',').map {it.trim().toDoubleOrNull() ?: return null}
++        if(values.size!=(if(match.groupValues[1]=="rgba")4 else 3) || values.any {!it.isFinite()})return null
++        if(values.take(3).any {it !in 0.0..255.0} || (values.size==4 && values[3]!=1.0))return null
++        return 0xff000000.toInt() or (values[0].roundToInt() shl 16) or (values[1].roundToInt() shl 8) or values[2].roundToInt()
++    }
++
++    fun inspect(width:Int,height:Int,backgroundArgb:Int,argb:(Int,Int)->Int):Sample {
++        require(width>=64 && height>=64) {"CW078_PIXEL_GEOMETRY_TOO_SMALL"}
++        require(backgroundArgb ushr 24==255) {"CW078_OPAQUE_STYLE_BACKGROUND_REQUIRED"}
++        var count=0;var opaque=0;var different=0
++        var first:Int?=null;var varied=false
++        for(y in height*NativeOpeningRasterPixels.ROI_TOP_PERCENT/100 until height*NativeOpeningRasterPixels.ROI_BOTTOM_PERCENT/100) {
++            for(x in width*NativeOpeningRasterPixels.ROI_LEFT_PERCENT/100 until width*NativeOpeningRasterPixels.ROI_RIGHT_PERCENT/100) {
++                val color=argb(x,y);count++
++                if(color ushr 24==255) {
++                    opaque++
++                    if((color and 0xffffff) != (backgroundArgb and 0xffffff))different++
++                }
++                if(first==null)first=color else if(color!=first)varied=true
++            }
++        }
++        return Sample(count,opaque,different,varied)
++    }
++}
+--- /dev/null
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/NativeOpeningVectorPixelsTest.kt
+@@ -0,0 +1,85 @@
++package com.programmesport.adaptive
++
++import org.junit.Assert.*
++import org.junit.Test
++
++class NativeOpeningVectorPixelsTest {
++    private val background=0xfff0eee5.toInt()
++    private fun sample(color:(Int,Int)->Int)=NativeOpeningVectorPixels.inspect(160,335,background,color)
++    private fun varied()=sample {x,_ -> if(x<80)background else 0xffcddcc8.toInt()}
++
++    @Test fun opaqueStyleBackgroundSupportsHexAndNativeCssSerialization() {
++        assertEquals(background,NativeOpeningVectorPixels.opaqueBackground("#F0EEE5"))
++        assertEquals(background,NativeOpeningVectorPixels.opaqueBackground("rgb(240,238,229)"))
++        assertEquals(background,NativeOpeningVectorPixels.opaqueBackground("rgba(240, 238, 229, 1.0)"))
++        listOf("rgba(240,238,229,0.5)","rgba(240,238,229,NaN)","rgb(256,0,0)","#fff","[background-expression]","#00f0eee5")
++            .forEach {assertNull(it,NativeOpeningVectorPixels.opaqueBackground(it))}
++    }
++
++    @Test fun aSolidBackgroundOrOtherUniformColorCannotCertifyVectorGeography() {
++        listOf(background,0xffe0e0e0.toInt(),0xffff0000.toInt()).forEach {color ->
++            val pixels=sample {_,_ -> color}
++            assertFalse(pixels.atLeastTwoColors)
++            assertFalse(pixels.visible)
++        }
++    }
++
++    @Test fun aLoadingLabelOrProductMarkerWithoutNativeBasemapFeaturesIsRejected() {
++        val pixels=sample {x,y -> if(x in 60..100 && y in 160..175)0xff222222.toInt() else background}
++        assertTrue(pixels.visible) // Pixel variation alone deliberately cannot certify a basemap.
++        val window=NativeRasterOpeningWindow()
++        window.observeVector(100,120,pixels,fixtureMatches=false)
++        window.observeVector(9750,9780,pixels,fixtureMatches=false)
++        assertTrue(window.complete(10_000))
++        assertEquals(0,window.visibleSamples)
++        assertFalse(window.visibleBeforeOneSecond())
++        assertFalse(window.seenZoneBeforeThreeHundredMs())
++    }
++
++    @Test fun nonuniformPixelsWithActualStableNativeGeographyKeepTheStrictDeadlines() {
++        val pixels=varied()
++        assertTrue(pixels.visible)
++        val fast=NativeRasterOpeningWindow()
++        fast.observeVector(250,299,pixels,true)
++        fast.observeVector(9750,9780,pixels,true)
++        assertTrue(fast.complete(10_000))
++        assertTrue(fast.visibleBeforeOneSecond())
++        assertTrue(fast.seenZoneBeforeThreeHundredMs())
++        val exactThreeHundred=NativeRasterOpeningWindow()
++        exactThreeHundred.observeVector(280,300,pixels,true)
++        assertFalse(exactThreeHundred.seenZoneBeforeThreeHundredMs())
++        val exactOneSecond=NativeRasterOpeningWindow()
++        exactOneSecond.observeVector(990,1000,pixels,true)
++        assertFalse(exactOneSecond.visibleBeforeOneSecond())
++    }
++
++    @Test fun aLateVisibleColdZoneRemainsADeadlineFailureButIsReallyObservedForReopen() {
++        val window=NativeRasterOpeningWindow()
++        window.observeVector(20,40,sample {_,_ -> background},false)
++        window.observeVector(1300,1315,varied(),true)
++        window.observeVector(9750,9780,varied(),true)
++        assertTrue(window.complete(10_000))
++        assertEquals(1315L,window.firstVisibleCallbackMs)
++        assertEquals(2,window.visibleSamples)
++        assertFalse(window.visibleBeforeOneSecond())
++        assertFalse(window.seenZoneBeforeThreeHundredMs())
++    }
++
++    @Test fun changingTheCameraStyleOrSourceCannotCertifyEitherDeadline() {
++        val pixels=varied()
++        val window=NativeRasterOpeningWindow()
++        window.observeVector(100,120,pixels,false)
++        window.observeVector(9750,9780,pixels,false)
++        assertTrue(window.complete(10_000))
++        assertEquals(0,window.visibleSamples)
++        assertNull(window.firstVisibleCallbackMs)
++    }
++
++    @Test fun transparentPixelsAreNotOpaqueMapContent() {
++        val pixels=sample {x,y -> if(x==16 && y==33)0x00f0eee5 else if(x<80)background else 0xffcddcc8.toInt()}
++        assertTrue(pixels.atLeastTwoColors)
++        assertFalse(pixels.visible)
++        val dark=NativeOpeningVectorPixels.inspect(160,335,0xff1e211f.toInt()) {x,_ -> if(x<80)0xff1e211f.toInt() else 0xff25332a.toInt()}
++        assertTrue(dark.visible)
++    }
++}
+--- a/docs/carte/CW065-BANC-DYNAMIQUE.md
++++ b/docs/carte/CW065-BANC-DYNAMIQUE.md
+@@ -1,4 +1,17 @@
+ # CW065 — campagne dynamique MapLibre D20
++
++## CW078 — collecte vectorielle et mesures indépendantes
++
++La session S21+ source7a montre un fond OpenFreeMap vectoriel à 1 315 ms, après l’objectif maintenu de **1 000 ms**. Son FAILED historique reste conservé. Le profil `omt-public-45-6-effective-background-nonuniform-geography-v1` remplace le critère raster CW069 pour les prochaines collectes vectorielles, sans modifier la caméra ni les délais. Les paragraphes de calibration raster plus bas décrivent les preuves historiques, pas le nouveau profil.
++
++Le profil vectoriel exige des pixels opaques, différents du fond effectif du style et non uniformes, selon les règles de CW076. Il exige **en plus**, avant et après PixelCopy, des features effectivement rendues des seules couches de source `experience-vector`, un style/fond identique et une caméra/dimension strictement inchangée dans la fixture. Les couches produit sont exclues de cette requête. Un loader, un marqueur ou du texte sans fond géographique ne suffit pas ; ni le callback SDK ni les HTTP ne remplacent les pixels. Le coût réel des requêtes géographiques natives est conservé dans le témoin. Aucun seuil numérique de couverture/variance issu du raster n’est transposé au vectoriel. Le profil raster et ses originaux restent séparés et inchangés.
++
++Les reçus ajoutent `calibrated_basemap_visible`, `first_visible_basemap_pixel_*`, `basemap_visible_before_1000ms` et les témoins géographiques avant/après. Les anciens noms contenant `raster` restent des alias de compatibilité explicitement signalés, jamais une nouvelle prétention de raster. Les cibles restent strictes : callback positif **avant 1 000 ms**, et retour de zone connue **avant 300 ms**.
++
++Une latence froide hors cible n’interrompt plus la collecte indépendante des gestes : son assertion reste à la fin et garde le test rouge. Le sélecteur baseline écrit d’abord son témoin si une géographie a réellement été observée dans la fenêtre complète, puis rend le FAILED de latence. Le banc conserve ce rouge et peut ensuite effectuer la vraie mort du seul processus D20 et lancer le reader séparément, sur le même SHA/run, sans effacement. Une fenêtre entièrement neutre ne crée aucune baseline « zone connue ». Le reader conserve le contrôle de vrai changement de processus, source/run, dimensions, 1 000 ms et 300 ms. Il ne faut pas arrêter la campagne indépendante au seul exit non nul de la baseline froide si son témoin valable est présent.
++
++La préparation hôte du profil ne qualifie aucun nouveau PNG ni téléphone. Les originaux source7a ont été demandés pour contre-revue ; seule une nouvelle collecte physique établit les nouveaux délais. Aucun ancien FAILED n’est renommé PASS.
++
+ 
+ Cette campagne ajoute les scénarios du complément Claude du 03/11. Les deux C10 statiques déjà réussis sur le vrai S21+ à `f17f51a6` restent acquis et ne sont pas rejoués ici. Aucun transport, cache, plafond de concurrence, service ou permission de localisation n'est changé par le banc. CW-UX27-069 corrige le critère de pixels après le faux négatif source11 ; le rouge original est conservé.
+ 
+--- a/docs/operations/D20-CW076-STYLE-CAPTURES.md
++++ b/docs/operations/D20-CW076-STYLE-CAPTURES.md
+@@ -1,4 +1,7 @@
+ # CW076 — 32 captures natives pour le visa de style de Claude
++
++CW078 : la collecte source7a a produit 0/32 avec `MapLibreConfigurationException` à `map_creation`. La fixture monte directement le renderer sous `ComponentActivity` et doit donc appeler l’initialiseur **de production** `GuardedMapResources.initialize(activity)` sur Main avant `setContent`/`MapView`, après les gardes D20/réseau. Aucun transport, cache, police, permission ou cycle de vie alternatif. La capture physique à rejouer doit comprendre D48 ; cette correction de harnais et sa compilation ne donnent ni image ni visa. Le fond effectif accepte ses formes JSON hex ou CSS rgb/rgba opaque, sans inventer une couleur de remplacement.
++
+ 
+ Préparation du banc, sans capture acquise ni visa. Spécification : [STYLE-CARTE-VECTORIELLE-D47](../carte/STYLE-CARTE-VECTORIELLE-D47.md), Claude `64fca74c01349f1e51b87e3361a739004bec9c77`. Le sélecteur ajouté est :
+ 

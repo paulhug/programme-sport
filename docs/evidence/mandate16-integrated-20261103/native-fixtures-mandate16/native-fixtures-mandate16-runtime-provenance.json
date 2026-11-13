@@ -1,0 +1,14 @@
+{
+  "Source": "9df4092461a2496aa23cfeb12f6dea148ebe00b6",
+  "Tree": "ab084ef53d1b3b9557dc4472f3f158fe0e1dd096",
+  "RuntimeFile": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\android-mandate16-evidence\\gradle-test-runtime.json",
+  "RuntimeSha256": "9080CD3D2A30EDFF56B0A1997ABD2EC5E0AE894D8DB6C58C18B1D26585C9FA8B",
+  "Profile": "Debug Samsung; D20=false",
+  "RobolectricDependencyDir": "C:\\Users\\emman\\AppData\\Local\\Temp\\e27-regression-sdks",
+  "Selectors": [
+    "com.programmesport.adaptive.NativeFixtureAdmissionTest",
+    "com.programmesport.adaptive.NativeFiveContinuityNamespaceTest",
+    "com.programmesport.adaptive.NativeOpeningRasterPixelsTest"
+  ],
+  "Overlays": []
+}

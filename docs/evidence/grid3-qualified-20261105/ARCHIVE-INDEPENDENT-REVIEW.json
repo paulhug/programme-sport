@@ -1,0 +1,26 @@
+{
+  "checkedUtc": "2026-11-05T03:43:10.812144+00:00",
+  "verdict": "FAVORABLE_BOUNDED",
+  "archiveSha256": "1c92517ebd1dc8e1dd0e91b328ccf7afdfaea7aed50bca5c4829c88bb66b4eeb",
+  "source": "ec5b9dc2de9c7dee558a2da925f7cc89aa7d80e9",
+  "originalMembersVerified": 118,
+  "topLevelHashes": "ALL_MATCH",
+  "actualXmlCases": 3,
+  "counts": {
+    "PASS": 3,
+    "FAIL": 0,
+    "ERROR": 0,
+    "SKIP": 0
+  },
+  "actualOsExit": 0,
+  "gatePassed": true,
+  "acceptedPng": 45,
+  "acceptedTrees": 45,
+  "rejectedSamples": 0,
+  "limits": [
+    "Rejected/reacquisition branch not exercised in this actualrun",
+    "Host synthetic exports not nativeGL/physical/esthetic visa",
+    "OriginalFullBE6798/1FAIL remains false and distinct",
+    "No active runner/source mutation or Gradle/ADB"
+  ]
+}

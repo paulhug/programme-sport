@@ -1,0 +1,325 @@
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt
+@@ -46,7 +46,8 @@
+     /** Expéditions, relief et carnet. Même clé de journal Outdoor, dossier distinct des traces GPS. */
+     val outdoorUniverse by lazy {
+         com.programmesport.experience.outdoor.OutdoorUniverseStore(
+-            EncryptedOutingPersistence(java.io.File(noBackupFilesDir, "outdoor-universe")))
++            EncryptedOutingPersistence(java.io.File(noBackupFilesDir, "outdoor-universe")),
++            cameraReader=EncryptedOutingPersistence.existingOnly(java.io.File(noBackupFilesDir, "outdoor-universe")))
+     }
+     /** Grille d'altitude du corridor. Même clé, dossier distinct du paquet de carte et du carnet. */
+     val offlineAltitude by lazy {
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt
+@@ -95,6 +95,7 @@
+             if (granted) "notifications_allowed" else "notifications_denied")
+     }
+     private val appLock: AppLockModel by viewModels()
++    private val cameraModel: AppModel by viewModels()
+     private val authenticator by lazy { SystemAppAuthentication(this, appLock.controller) }
+ 
+     override fun onDestroy() {
+@@ -122,6 +123,9 @@
+         RecipeCapture.load(this)
+         if (appLock.controller.state.value.enabled)
+             window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
++        // D20 owns and clocks its isolated camera read explicitly; never prewarm it here.
++        if (!BuildConfig.D20_ISOLATED_FIXTURE && !appLock.controller.state.value.locked)
++            cameraModel.outdoorCamera.prepare("route-planner")
+         setContent {
+             val lockState by appLock.controller.state.collectAsState()
+             val lockControls =
+@@ -132,6 +136,10 @@
+                 HealthWindowPrivacy.recipeCapture(window, recipeCapture, BuildConfig.PRIVATE_RECIPE)
+             }
+             val vm: AppModel = viewModel()
++            LaunchedEffect(lockState.locked, vm) {
++                if (!BuildConfig.D20_ISOLATED_FIXTURE && !lockState.locked)
++                    vm.outdoorCamera.prepare("route-planner")
++            }
+             val dataEpoch by vm.dataEpoch.collectAsState()
+             val state by vm.state.collectAsStateWithLifecycle()
+             LaunchedEffect(state.live?.id) {
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorCameraOwner.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorCameraOwner.kt
+@@ -4,12 +4,45 @@
+ import kotlinx.coroutines.*
+ import kotlinx.coroutines.flow.MutableStateFlow
+ import kotlinx.coroutines.flow.StateFlow
++import kotlinx.coroutines.sync.Mutex
++import kotlinx.coroutines.sync.withLock
+ 
+ /** IO belongs to this ViewModel. No camera data is copied to preferences, bundles or logs. */
+ internal class OutdoorCameraOwner(private val store:()->OutdoorUniverseStore,private val scope:CoroutineScope) {
+     private val _problem=MutableStateFlow<String?>(null)
+     val problem:StateFlow<String?> = _problem
+-    suspend fun open(context:String):OutdoorCameraAccess=withContext(Dispatchers.IO) {store().openCamera(context)}
++    private val prepared=HashMap<String,Deferred<OutdoorCameraAccess>>()
++    private val attempted=HashSet<String>()
++    private val readGate=Mutex()
++
++    /** Once per owner, after unlock. Only IO is anticipated, never a MapView or network request. */
++    fun prepare(context:String) {
++        val pending=synchronized(prepared) {
++            if(!scope.isActive || !attempted.add(context)) return
++            scope.async(Dispatchers.IO,start=CoroutineStart.LAZY) {store().prepareCamera(context)}
++                .also {prepared[context]=it}
++        }
++        pending.start()
++    }
++
++    suspend fun open(context:String):OutdoorCameraAccess=readGate.withLock {
++        scope.coroutineContext.ensureActive()
++        val pending=synchronized(prepared) {attempted.add(context);prepared[context]}
++        val access=try {
++            pending?.await()
++        } catch(cancelled:CancellationException) {
++            throw cancelled // A cancelled UI waiter does not cancel the owner or consume its pending read.
++        } catch(failure:Throwable) {
++            synchronized(prepared) {if(prepared[context]===pending)prepared.remove(context)}
++            throw failure // Surface the failure; retry remains explicit in RoutePlanner.
++        }
++        withContext(Dispatchers.IO) {
++            scope.coroutineContext.ensureActive()
++            val current=if(access!=null && store().isCurrentCamera(access))access else store().openCamera(context)
++            synchronized(prepared) {if(prepared[context]===pending)prepared.remove(context)}
++            current
++        }
++    }
+     fun save(access:OutdoorCameraAccess,snapshot:OutdoorCameraSnapshot) {
+         val sequence=access.reserveWrite() // reserve before dispatch; IO completion order cannot rewind the last pose
+         scope.launch(Dispatchers.IO) {
+--- /dev/null
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorCameraReadAheadOwnerTest.kt
+@@ -0,0 +1,107 @@
++package com.programmesport.adaptive
++
++import com.programmesport.GeoPoint
++import com.programmesport.outing.OutingPersistence
++import com.programmesport.experience.outdoor.*
++import kotlinx.coroutines.*
++import org.junit.Assert.*
++import org.junit.Test
++import java.util.concurrent.CountDownLatch
++import java.util.concurrent.TimeUnit
++import java.util.concurrent.atomic.AtomicInteger
++
++class OutdoorCameraReadAheadOwnerTest {
++    private class Disk:OutingPersistence {
++        val documents=linkedMapOf<String,List<String>>()
++        val reads=AtomicInteger()
++        @Volatile var entered:CountDownLatch?=null
++        @Volatile var release:CountDownLatch?=null
++        override fun ids():List<String> {
++            reads.incrementAndGet();entered?.countDown()
++            check(release?.await(5,TimeUnit.SECONDS)!=false)
++            return documents.keys.toList()
++        }
++        override fun lines(id:String)=documents.getValue(id)
++        override fun append(id:String,line:String) {documents[id]=documents[id].orEmpty()+line}
++        override fun delete(id:String)=documents.remove(id)!=null
++        override fun importAbsent(id:String,lines:List<String>) {check(id !in documents);documents[id]=lines}
++    }
++    private val camera=OutdoorCameraSnapshot(OutdoorCameraPose(GeoPoint(45.0007,6.0014),14.25,37.0),true)
++    private suspend fun awaitReads(scope:CoroutineScope) = withTimeout(5000) {scope.coroutineContext[Job]!!.children.toList().joinAll()}
++
++    @Test fun hostPreparationIsNonBlockingAndTheUiConsumesOneSharedRead()=runBlocking {
++        val disk=Disk();val store=OutdoorUniverseStore(disk)
++        val scope=CoroutineScope(SupervisorJob()+Dispatchers.Default)
++        val release=CountDownLatch(1);disk.entered=CountDownLatch(1);disk.release=release
++        try {
++            val owner=OutdoorCameraOwner({store},scope)
++            owner.prepare("route-planner")
++            assertTrue(disk.entered!!.await(5,TimeUnit.SECONDS))
++            owner.prepare("route-planner")
++            val waiter=async {owner.open("route-planner")}
++            yield();assertFalse(waiter.isCompleted)
++            release.countDown()
++            val access=withTimeout(5000) {waiter.await()}
++            assertNull(access.snapshot);assertEquals(1,disk.reads.get())
++            owner.prepare("route-planner");awaitReads(scope)
++            assertEquals(1,disk.reads.get())
++        } finally {release.countDown();scope.cancel()}
++    }
++    @Test fun cancellingTheUiWaiterDoesNotDiscardOrRepeatTheOwnerRead()=runBlocking {
++        val disk=Disk();val store=OutdoorUniverseStore(disk)
++        val scope=CoroutineScope(SupervisorJob()+Dispatchers.Default)
++        val release=CountDownLatch(1);disk.entered=CountDownLatch(1);disk.release=release
++        try {
++            val owner=OutdoorCameraOwner({store},scope);owner.prepare("route-planner")
++            assertTrue(disk.entered!!.await(5,TimeUnit.SECONDS))
++            val waiter=launch {owner.open("route-planner")};yield();waiter.cancelAndJoin()
++            release.countDown();awaitReads(scope)
++            assertNull(owner.open("route-planner").snapshot)
++            assertEquals(1,disk.reads.get())
++        } finally {release.countDown();scope.cancel()}
++    }
++    @Test fun uiOpeningBeforeTheUnlockEffectPreventsADuplicatePreparation()=runBlocking {
++        val disk=Disk();val store=OutdoorUniverseStore(disk)
++        val scope=CoroutineScope(SupervisorJob()+Dispatchers.Default)
++        val release=CountDownLatch(1);disk.entered=CountDownLatch(1);disk.release=release
++        try {
++            val owner=OutdoorCameraOwner({store},scope)
++            val waiter=async(Dispatchers.Default) {owner.open("route-planner")}
++            assertTrue(disk.entered!!.await(5,TimeUnit.SECONDS))
++            owner.prepare("route-planner");release.countDown()
++            val current=withTimeout(5000) {waiter.await()};awaitReads(scope)
++            assertTrue(store.isCurrentCamera(current))
++            // Explicit open uses recovery ids plus camera ids, but no second open or prepared owner.
++            assertEquals(2,disk.reads.get())
++        } finally {release.countDown();scope.cancel()}
++    }
++    @Test fun anotherContextOwnerInvalidatesThePreparedPoseBeforeItCanBeUsed()=runBlocking {
++        val disk=Disk();val store=OutdoorUniverseStore(disk)
++        store.saveCamera(store.openCamera("route-planner"),camera)
++        val scope=CoroutineScope(SupervisorJob()+Dispatchers.Default)
++        try {
++            val owner=OutdoorCameraOwner({store},scope);owner.prepare("route-planner");awaitReads(scope)
++            val latest=camera.copy(pose=camera.pose.copy(zoom=15.875,bearing=89.0))
++            store.saveCamera(store.openCamera("route-planner"),latest)
++            assertEquals(latest,owner.open("route-planner").snapshot)
++        } finally {scope.cancel()}
++    }
++    @Test fun canonicalPurgeInvalidatesAnAlreadyPreparedPrivateSnapshot()=runBlocking {
++        val disk=Disk();val store=OutdoorUniverseStore(disk)
++        store.saveCamera(store.openCamera("route-planner"),camera)
++        val scope=CoroutineScope(SupervisorJob()+Dispatchers.Default)
++        try {
++            val owner=OutdoorCameraOwner({store},scope);owner.prepare("route-planner");awaitReads(scope)
++            store.purgeLocalData()
++            val current=owner.open("route-planner")
++            assertNull(current.snapshot);assertTrue(store.isCurrentCamera(current));assertTrue(disk.documents.isEmpty())
++        } finally {scope.cancel()}
++    }
++    @Test fun closingTheOwnerPreventsAnySubsequentRead()=runBlocking {
++        val disk=Disk();val scope=CoroutineScope(SupervisorJob()+Dispatchers.Default)
++        val owner=OutdoorCameraOwner({OutdoorUniverseStore(disk)},scope)
++        scope.cancel();owner.prepare("route-planner")
++        try {owner.open("route-planner");fail("Cancelled owner must not read")}
++        catch(expected:CancellationException) {assertEquals(0,disk.reads.get())}
++    }
++}
+--- a/data-local/src/main/kotlin/com/programmesport/EncryptedOutingPersistence.kt
++++ b/data-local/src/main/kotlin/com/programmesport/EncryptedOutingPersistence.kt
+@@ -104,6 +104,13 @@
+         return removed }
+     companion object {
+         private val monitors=java.util.concurrent.ConcurrentHashMap<String,Any>()
++        /** Read-ahead must not create an alias, even when an orphaned camera document exists. */
++        fun existingOnly(root: File): EncryptedOutingPersistence = EncryptedOutingPersistence(root, ::existingOutdoorKey)
++        @Synchronized private fun existingOutdoorKey(): SecretKey {
++            val ks=KeyStore.getInstance("AndroidKeyStore").apply {load(null)}
++            return ks.getKey("programme-sport-outdoor-journal-v1",null) as? SecretKey
++                ?: error("La clé du journal Outdoor est indisponible.")
++        }
+         @Synchronized private fun outdoorKey(): SecretKey {
+             val alias="programme-sport-outdoor-journal-v1"
+             val ks=KeyStore.getInstance("AndroidKeyStore").apply {load(null)}
+--- a/experience-2027/src/main/kotlin/com/programmesport/experience/outdoor/OutdoorUniverseStore.kt
++++ b/experience-2027/src/main/kotlin/com/programmesport/experience/outdoor/OutdoorUniverseStore.kt
+@@ -12,7 +12,8 @@
+  * dans un dossier distinct des traces GPS. Aucune nouvelle clé.
+  * Une restauration ajoute les documents absents et n'écrase pas un contenu différent.
+  */
+-class OutdoorUniverseStore(private val persistence: OutingPersistence) {
++class OutdoorUniverseStore @JvmOverloads constructor(private val persistence: OutingPersistence,
++    private val cameraReader: OutingPersistence = persistence) {
+     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
+ 
+     @Serializable
+@@ -34,11 +35,23 @@
+     }
+     /** Call off Main. Coordinates stay in the existing authenticated Outdoor store, excluded from portable copies. */
+     @Synchronized fun openCamera(context:String):OutdoorCameraAccess {
++        // Preserve explicit opening's existing recovery contract; host preparation uses prepareCamera.
++        val id=cameraId(context)
++        cameraOwners.remove(id)
++        AtomicOutdoorDocuments.recover(persistence)
++        return prepareCamera(context)
++    }
++    @Synchronized fun prepareCamera(context:String):OutdoorCameraAccess {
+         val id=cameraId(context)
+         cameraOwners.remove(id) // A failed new read must also retire callbacks from its previous owner.
+-        AtomicOutdoorDocuments.recover(persistence)
+-        val snapshot=if(id !in persistence.ids()) null else {
+-            val document=read(id,"camera")?.let {runCatching {json.decodeFromString(CameraDocument.serializer(),it)}.getOrNull()}
++        // Read-only opening: preserve recovery precedence without publishing or deleting any stage.
++        // In particular host read-ahead must never recover unrelated journal documents.
++        val ids=cameraReader.ids()
++        val source=when {id in ids -> id; AtomicOutdoorDocuments.stageId(id) in ids -> AtomicOutdoorDocuments.stageId(id); else -> null}
++        val snapshot=if(source==null) null else {
++            val lines=cameraReader.boundedLines(source,65536,2)
++            check(lines.size==2 && lines.first()=="1|camera|1") { "La dernière vue Outdoor ne peut pas être relue." }
++            val document=runCatching {json.decodeFromString(CameraDocument.serializer(),lines[1])}.getOrNull()
+                 ?: error("La dernière vue Outdoor ne peut pas être relue.")
+             check(document.context==context) { "Le contexte caméra Outdoor ne correspond pas." }
+             val pose=OutdoorCameraPose(com.programmesport.GeoPoint(document.latitude,document.longitude),document.zoom,document.bearing,document.tilt)
+@@ -47,6 +60,10 @@
+         }
+         return OutdoorCameraAccess(this,id,context,snapshot).also {cameraOwners[id]=it}
+     }
++    /** A prepared access is unusable after another owner opens this context or local data is purged. */
++    @Synchronized fun isCurrentCamera(access:OutdoorCameraAccess):Boolean =
++        access.store===this && cameraOwners[access.documentId]===access
++
+     /** Reserve on the callback's owner thread before dispatching IO so late writes cannot rewind the camera. */
+     @Synchronized fun saveCamera(access:OutdoorCameraAccess,snapshot:OutdoorCameraSnapshot,
+         sequence:Long=access.reserveWrite()):Boolean {
+--- /dev/null
++++ b/experience-2027/src/test/kotlin/com/programmesport/experience/outdoor/OutdoorCameraReadAheadStoreTest.kt
+@@ -0,0 +1,54 @@
++package com.programmesport.experience.outdoor
++
++import com.programmesport.GeoPoint
++import com.programmesport.outing.OutingPersistence
++import org.junit.Assert.*
++import org.junit.Test
++
++class OutdoorCameraReadAheadStoreTest {
++    private class Disk:OutingPersistence {
++        val documents=linkedMapOf<String,List<String>>()
++        var writes=0
++        override fun ids()=documents.keys.toList()
++        override fun lines(id:String)=documents.getValue(id)
++        override fun append(id:String,line:String) {writes++;documents[id]=documents[id].orEmpty()+line}
++        override fun delete(id:String):Boolean {writes++;return documents.remove(id)!=null}
++        override fun importAbsent(id:String,lines:List<String>) {writes++;check(id !in documents);documents[id]=lines.toList()}
++    }
++    private val camera=OutdoorCameraSnapshot(OutdoorCameraPose(GeoPoint(45.0007,6.0014),14.25,37.0),true)
++    @Test fun readAheadUsesTheInjectedReaderAndDoesNotRecoverAnyDocument() {
++        val disk=Disk();val seed=OutdoorUniverseStore(disk)
++        seed.saveCamera(seed.openCamera("route-planner"),camera)
++        val id=disk.ids().single();val stage=AtomicOutdoorDocuments.stageId(id)
++        disk.documents[stage]=disk.documents.getValue(id)
++        disk.documents["xu-s-a-unrelated"]=listOf("unrelated staged document")
++        val before=disk.documents.toMap();val writes=disk.writes
++        val writer=object:OutingPersistence by disk {
++            override fun lines(id:String):List<String> = error("Writer must not decrypt read-ahead")
++        }
++        val access=OutdoorUniverseStore(writer,disk).prepareCamera("route-planner")
++        assertEquals(camera,access.snapshot)
++        assertEquals(before,disk.documents);assertEquals(writes,disk.writes)
++    }
++    @Test fun visibleCameraWinsOverStageAndStageOnlyIsReadWithoutPublication() {
++        val disk=Disk();val seed=OutdoorUniverseStore(disk)
++        seed.saveCamera(seed.openCamera("route-planner"),camera)
++        val id=disk.ids().single();val stage=AtomicOutdoorDocuments.stageId(id)
++        disk.documents[stage]=listOf("invalid stage must not replace committed camera")
++        assertEquals(camera,OutdoorUniverseStore(disk).prepareCamera("route-planner").snapshot)
++        disk.documents[stage]=disk.documents.remove(id)!!
++        val before=disk.documents.toMap();val writes=disk.writes
++        assertEquals(camera,OutdoorUniverseStore(disk).prepareCamera("route-planner").snapshot)
++        assertEquals(before,disk.documents);assertEquals(writes,disk.writes)
++    }
++    @Test fun failedAuthenticationDoesNotFallBackToAnEmptyOrPublicCamera() {
++        val disk=Disk();val seed=OutdoorUniverseStore(disk)
++        seed.saveCamera(seed.openCamera("route-planner"),camera)
++        val reader=object:OutingPersistence by disk {
++            override fun boundedLines(id:String,maxBytes:Int,maxFrames:Int):List<String> = throw java.io.IOException("synthetic authenticated read failure")
++        }
++        val store=OutdoorUniverseStore(disk,reader)
++        assertThrows(java.io.IOException::class.java) {store.prepareCamera("route-planner")}
++        assertEquals(1,disk.ids().size)
++    }
++}

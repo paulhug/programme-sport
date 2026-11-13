@@ -255,11 +255,11 @@ class OnDemandWordsTest {
             "La course facile reste disponible : elle est toujours proposable prudemment, sans référence.",
         )
         val tempo = scene(*noTest)
-        assertEquals(listOf("Ces séances se calculent avec un test Luc Léger de moins de 28 jours."), tempo.linesFr)
+        assertEquals(listOf("Ces séances demandent un test Luc Léger valide de moins de 28 jours ou un test de Cooper valide de moins de 8 semaines."), tempo.linesFr)
         assertEquals(listOf("Faire le test Luc Léger", "Voir une course facile"), tempo.actions.map { it.labelFr })
         assertTrue(tempo.engineFr.isEmpty())
         assertTrue(tempo.predictable)
-        assertEquals(listOf("Ces séances se calculent avec un test Luc Léger de moins de 28 jours. Ton test Cooper reste dans ton historique, mais il ne sert pas encore à calculer des allures."),
+        assertEquals(listOf("Ces séances demandent un test Luc Léger valide de moins de 28 jours ou un test de Cooper valide de moins de 8 semaines. Ton test Cooper reste dans ton historique ; ses conditions ne permettent pas cette conversion."),
             scene(*noTest, context = RefusalContext2027(cooperInHistory = true)).linesFr)
 
         val long = scene("Sortie longue : ta dernière sortie continue démontrée est de 32 min. Une sortie longue demande une base d'endurance d'au moins 40 min déjà réalisées ; allonge d'abord la course facile — aucune longue distance n'est inventée.",

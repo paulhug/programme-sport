@@ -150,12 +150,12 @@ object PlanningAgenda {
     const val WHY = "Pourquoi ce créneau ?"
     const val NOTHING = "Rien de prévu"
     const val ADD = "Ajouter un cours ou une activité"
-    const val WELCOME = "Ajoutez vos cours réguliers : le Coach placera ses séances autour."
+    const val WELCOME = "Ajoute tes cours réguliers : le Coach placera tes séances autour."
     const val CANCELLED = "Annulé ce jour-là"
     const val CONTRADICTORY = "Deux changements contradictoires · aucun n'est appliqué"
-    const val CONTRADICTORY_HELP = "Rétablissez la date, puis annulez-la ou déplacez-la."
+    const val CONTRADICTORY_HELP = "Rétablis la date, puis annule-la ou déplace-la."
 
-    /** Une activité confirme un cours si elle commence au plus une heure avant lui, et avant sa fin. */
+    /** Ancienne fenêtre de rapprochement, conservée pour compatibilité ; elle ne confirme plus un cours. */
     const val CONFIRM_BEFORE_MS = 60 * 60_000L
 
     fun scene(input: PlanningInput2027): PlanningScene {
@@ -184,7 +184,12 @@ object PlanningAgenda {
                 else -> PlannedState.ON
             }
             if (state != PlannedState.CANCELLED) {
-                val proof = unused.firstOrNull { a -> confirms(a, o.engagementId, o.sport, effective.startAt, effective.minutes, zone) }
+                // Only a voluntary canonical link confirms an occurrence. Legacy/imported proximity is not evidence.
+                val proof = unused.filter { a ->
+                    a.engagementId == o.engagementId && a.occurrenceDay == dayKey && a.sport == o.sport &&
+                        PlanningWords.localDate(a.at, eZone) in
+                        PlanningWords.localDate(effective.startAt, eZone)..PlanningWords.localDate(effective.startAt + effective.minutes * 60_000L - 1, eZone)
+                }.singleOrNull()
                 if (proof != null) {
                     unused -= proof
                     placed += PlanningWords.localDate(proof.at, zone) to done(proof, o.label, o.engagementId, zone)
@@ -255,10 +260,13 @@ object PlanningAgenda {
                 Engagement2027.Recurrence.ONE_OFF -> e.dayAt?.let { PlanningWords.shortDate(PlanningWords.localDate(it, ZoneId.of(e.zoneId))) }
             }, PlanningWords.range(java.time.LocalTime.of(e.startMinute / 60, e.startMinute % 60), e.minutes)).joinToString(" · "))
         }
-        val nothing = placed.isEmpty() && suspended.isEmpty()
+        // L'état vide se juge sur la période affichée (hier + les quatorze jours) : une activité
+        // d'il y a six mois, ou un cours déplacé au-delà, ne rendent pas le planning visible non vide.
+        val visible = dates.toSet()
+        val nothing = placed.none { it.first in visible } && suspended.isEmpty()
         return PlanningScene(
             titleFr = "Planning",
-            subtitleFr = "Vos cours et les séances du Coach, sur ${input.horizonDays} jours",
+            subtitleFr = "Tes cours et les séances du Coach, sur ${input.horizonDays} jours",
             addFr = ADD,
             days = if (nothing) emptyList() else days,
             unplaced = unplaced(input.discarded - input.contradictions.filter { c -> c.originStartAt?.let { PlanningWords.localDate(it, zone) in horizon } == true }.map { it.reason }.toSet(), input),
@@ -280,8 +288,13 @@ object PlanningAgenda {
     fun todayLine(input: PlanningInput2027): String? {
         val zone = ZoneId.of(input.zoneId)
         val today = scene(input).days.firstOrNull { it.isToday } ?: return null
+        // Le cours annoncé est celui qui a lieu aujourd'hui : un cours déplacé ailleurs reste
+        // consultable à son jour d'origine, avec sa vraie date, mais n'est pas annoncé ce soir.
         val next = today.rows.filterIsInstance<PlannedRow>()
-            .firstOrNull { it.state !in setOf(PlannedState.CANCELLED, PlannedState.CONTRADICTORY) && endOf(it, input) > input.nowAt } ?: return null
+            .firstOrNull {
+                it.state !in setOf(PlannedState.CANCELLED, PlannedState.CONTRADICTORY) &&
+                    PlanningWords.localDate(it.startAt, zone) == today.date && endOf(it, input) > input.nowAt
+            } ?: return null
         return "${PlanningWords.partOfDay(PlanningWords.minuteOfDay(next.startAt, zone))} : ${next.titleFr} · ${next.timeFr}"
     }
 
@@ -311,7 +324,7 @@ object PlanningAgenda {
             allGroupFr = if (recurrent) "Tous les cours" else "Ce cours",
             allActions = allActions,
             endConfirmTitleFr = "Arrêter ${row.titleFr} ?",
-            endConfirmFr = "Les séances passées restent dans votre journal.",
+            endConfirmFr = "Les séances passées restent dans ton journal.",
         )
     }
 
@@ -324,7 +337,7 @@ object PlanningAgenda {
             reasonFr = row.reasonFr,
             viewFr = "Voir la séance",
             startFr = if (row.startable) "Commencer" else null,
-            noteFr = "Le Coach la replace si vos cours changent.",
+            noteFr = "Le Coach la replace si tes cours changent.",
             budgetFr = row.budgetFr,
         )
     }
@@ -356,13 +369,6 @@ object PlanningAgenda {
         if (discarded.isEmpty()) return null
         val count = if (discarded.size == 1) "1 séance non placée" else "${discarded.size} séances non placées"
         return UnplacedLine(count, "Pourquoi ?", discarded.map(PlanningWords::humanizeDates))
-    }
-
-    private fun confirms(a: DoneActivity2027, engagementId: String, sport: String, start: Long, minutes: Int, zone: ZoneId): Boolean {
-        if (a.engagementId != null) return a.engagementId == engagementId
-        if (a.sport != sport) return false
-        if (PlanningWords.localDate(a.at, zone) != PlanningWords.localDate(start, zone)) return false
-        return a.at >= start - CONFIRM_BEFORE_MS && a.at < start + minutes * 60_000L
     }
 
     private fun done(a: DoneActivity2027, title: String, engagementId: String?, zone: ZoneId): DoneRow {

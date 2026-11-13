@@ -1,0 +1,16 @@
+{
+  "base": "35f51ba3d20ee76656c45b367fef1780690ebcdb",
+  "overlay": "received30 + controlled Coach + native3 + D46 background only",
+  "patchSha256": "6735aac9b817bda2a292d4a7d282ddbaec1646b64679e67eb16eafec9706154b",
+  "files": {
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/MapBackgroundNotice.kt": "87fdf7a95b4d1d0c60d1275eba65042eca0b4de4ffe8d32c655c6ecdafe74578",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/MapBackgroundPreference.kt": "bd5dd1b30c31e52445c1165e4b5d734929710b38beadc56dfe89be273b896032",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/NativeMap.kt": "a3c64966d76846cc179d440f9c7940dca89ba9b6edd6d8821c5dfca2cad4a512",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/RegionalMapDownloads.kt": "098d53a994f2576642fa2138b168b83cf841600024e62d3dbbcfae805ce9b779",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/RoutePlanner.kt": "60a94d6aceed31ed64f25b005527c5ee26a292979b973c54db77706c60ef0d37",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/MapBackgroundPolicyTest.kt": "2130e5a85dbf330a18e67c4389bffcae217576ab9c819e4fc6c927622a4bb2e4",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/MapLayersTest.kt": "0f787afc64ed88faadb798254443bd98bcccee974a59f8e579f44798acbc99b6",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorMapLocationTest.kt": "cc71284b76abb3f1b3003363f66d3d6008bb632a617ce7a21dfa157b5fab0074"
+  },
+  "d47Applied": false
+}

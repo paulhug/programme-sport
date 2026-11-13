@@ -1,0 +1,18 @@
+{
+  "reviewScope": "Bounded integration review; no provider call or extra test campaign",
+  "source20GuardChecks": {
+    "source20SseStreamHelperIdentical": true,
+    "source20KeyStoreIdentical": true,
+    "bothRevisionGuardsRetained": true,
+    "bothAppModelRevisionBindingsRetained": true
+  },
+  "verifiedFlow": [
+    "Confirmed receipt is written in full before marker removal",
+    "Missing final web input/output usage retains reservation and marker",
+    "Final message_delta optional input/cache counters replace initial totals",
+    "Billing ambiguity blocks replay; web pre-send marker admission persists before transport"
+  ],
+  "limits": [
+    "Static integration review plus host tests, not native durability or real provider billing qualification"
+  ]
+}

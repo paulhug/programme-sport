@@ -1,0 +1,34 @@
+{
+  "checkedUtc": "2026-11-05T11:07:29.297390+00:00",
+  "verdict": "FAVORABLE_ACTUAL_ONE_HOST_A11Y_JOURNEY",
+  "source": "756308124e8da658c8f954c9f6e4ee395481a5d0",
+  "actualExit": {
+    "exitCode": 0,
+    "source": "756308124e8da658c8f954c9f6e4ee395481a5d0",
+    "finishedUtc": "2026-11-05T11:05:40.038283+00:00",
+    "capturedBy": "actual subprocess.wait, persisted before any source/XML parsing"
+  },
+  "counts": {
+    "PASS": 1,
+    "FAIL": 0,
+    "ERROR": 0,
+    "SKIP": 0
+  },
+  "xmlSha256": "093b0e346db8b30b3feef8a76003e807434a1de1ef8593459271cd6310ec79b9",
+  "checks": [
+    "ActualfreshXMLsinglePASS/OS0 andsourceSDKhelpers/closedobserveridentitychecks alltrue",
+    "Readexact104linetestat756308fullblob4e6e854af27816c8adaa53cb531e28bdc0f4cb29",
+    "RealproductionPage+BenchmarkScoreForm, actualviewportwidth360dp andLocalDensityfontScale2 asserted; darksportColors explicit",
+    "Ambiguousmessage andWAITING text GetTextLayoutResultnoVisualOverflow",
+    "Checkmeasures andConfirm actions displayed/clickableButtonheight>=48dp afterrealScrollTo",
+    "Manualdraft2401 preservedthroughrefresh/ambiguityreturn; callbackSAVEexact2401/720/respectedtrue/heartRatenull",
+    "0permissionrequests and0healthconfirmations,1refresh and1manualsavecallback",
+    "NativecompileLintNOT_SELECTED no inheritedreport"
+  ],
+  "limits": [
+    "HostComposecallback notRoom/reopen/IME/TalkBack/physicalHealthConnect/Claudevisa",
+    "Height800 onlyRobolectricqualifier, no independentactualheightassertion",
+    "No productbug orsourcechange requiredbythisPASS",
+    "No newrun/poll/Gradle/ADB/rootedit"
+  ]
+}

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.HealthOpeningFactsTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:31:15.470Z" hostname="9539f5c5dc39" time="0.05">
+  <properties/>
+  <testcase name="channelConsentsComeFromTwoIndependentConfirmedSelectionsWithoutInventingAnyData" classname="com.programmesport.adaptive.HealthOpeningFactsTest" time="0.025"/>
+  <testcase name="malformedOrUnconfirmedChoicesDoNotBecomeAnOpeningAuthorization" classname="com.programmesport.adaptive.HealthOpeningFactsTest" time="0.02"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

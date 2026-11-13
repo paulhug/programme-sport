@@ -317,7 +317,9 @@ class ActiveSessionRuntimeTest {
     }
     @Test fun actualDatabaseReopenRestoresActionsAndDoesNotDuplicateValidation() = runBlocking {
         val context = ApplicationProvider.getApplicationContext<Application>()
-        val name = "session-recovery-${java.util.UUID.randomUUID()}.db"
+        // Robolectric supplies a private directory per method/SDK; retain its real disk reopen
+        // without exceeding Windows' native SQLite path limit with a UUID filename.
+        val name = "sr.db"
         val clock = Clock(); val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
         var db = Room.databaseBuilder(context, LocalDatabase::class.java, name).build()
         var rt = ActiveSessionRuntime(Repository(db), clock, scope)

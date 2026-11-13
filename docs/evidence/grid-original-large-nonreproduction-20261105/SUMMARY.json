@@ -1,0 +1,52 @@
+{
+  "source": "e3e82cf79ac26d11704499b8330c89d9f2afcfe3",
+  "tree": "7958f9c905fe98865b09f5c7c29de1a4df44a10b",
+  "counts": {
+    "PASS": 1,
+    "FAIL": 0,
+    "ERROR": 0,
+    "SKIP": 0
+  },
+  "expectedRedPatternConfirmed": false,
+  "checks": {
+    "actualExitPersistedBeforeParsing": true,
+    "preparedHelpersUnchanged": true,
+    "exactSelectedClasses": true,
+    "closedFreshObserver": true,
+    "exitZero": true,
+    "sourceUnchanged": true,
+    "cleanSource": true,
+    "sameHead": true,
+    "sdkUnchanged": true,
+    "nonemptyTests": true,
+    "zeroFailureErrorSkip": true,
+    "uniqueCases": true,
+    "allExpectedClassesPresent": true,
+    "freshXml": true,
+    "observedExactlyOnce": true,
+    "unitTaskExecuted": true,
+    "trackedPathSetUnchanged": true,
+    "engineTaskNotSelected": true,
+    "exactCaseCounts": true,
+    "closedMethodIdentities": true,
+    "allSelectedTasksExecuted": true,
+    "exactSdkMethodIdentities": true,
+    "exactAcceptedPngTreePairs": true,
+    "diagnosticRawTracePresent": true,
+    "atMostThreeAttempts": true,
+    "actualStablePairAcquired": true,
+    "originalLargeContext": true
+  },
+  "gatePassed": true,
+  "lint": {
+    "status": "NOT_SELECTED",
+    "inheritedReportIgnored": true
+  },
+  "observerModeIsNotSuiteScope": "full watcher mode with exact targeted original Grid.large diagnostic selection; not nine-module qualification",
+  "expectedClassCount": 1,
+  "actualClassCount": 1,
+  "limits": [
+    "Exact root-provided selection only; no inherited full or physical results.",
+    "AndroidTest compilation and Lint are NOT_SELECTED; no inherited report is admitted. No physical/GL execution."
+  ]
+}

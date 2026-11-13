@@ -111,7 +111,7 @@ class EquipmentRangeJourneyTest {
         compose.openProductDestination("exercises")
         compose.waitUntil(15000) { compose.onAllNodesWithTag("open-equipment").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("open-equipment").performClick()
-        click(machine.name + " · confirmé")
+        click("Tirage vertical · machine")
         compose.onNodeWithText("Charge minimale affichée (kg)").assertTextContains("10")
         field("Charge minimale affichée (kg)", "10")
         field("Charge maximale affichée (kg)", "70")

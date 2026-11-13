@@ -85,7 +85,7 @@ class DiagnosticsSurfaceTest {
         assertTrue(details.rows.toMap().getValue("Modèle appareil").isNotBlank())
         assertTrue(details.rows.toMap().getValue("MapView (processus local)").matches(Regex("créations=[0-9]+ ; destructions=[0-9]+")))
         assertTrue(details.rows.toMap().getValue("Health Connect sur cet appareil").isNotBlank())
-        assertTrue(details.rows.toMap().getValue("Samsung Health direct").contains(
+        assertTrue(details.rows.toMap().getValue("Samsung Health").contains(
             if (BuildConfig.SAMSUNG_HEALTH_SDK) "permissions et lecture à vérifier" else "SDK absent"))
         assertTrue(details.rows.toMap().getValue("Strava").contains("Non configuré"))
         assertTrue(details.rows.toMap().getValue("Pack de contenu actif").contains("empreinte valide"))

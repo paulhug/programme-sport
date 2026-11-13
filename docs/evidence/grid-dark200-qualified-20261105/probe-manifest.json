@@ -1,0 +1,30 @@
+[
+  {
+    "phase": "configuration",
+    "origin": "/tmp/qualification-grid-dark200-20261105/test-tmp/grid-grand-sombre-configuration-15153807818532496315.json",
+    "path": "/tmp/qualification-grid-dark200-20261105/collected-probes/grid-grand-sombre-configuration-15153807818532496315.json",
+    "bytes": 160,
+    "sha256": "972851dd9f3dca36770288c8ff5ea459c6c53eec94beed503fdac07e80bab707"
+  },
+  {
+    "phase": "studio-add-reached",
+    "origin": "/tmp/qualification-grid-dark200-20261105/test-tmp/grid-grand-sombre-studio-add-reached-5631022831178298018.json",
+    "path": "/tmp/qualification-grid-dark200-20261105/collected-probes/grid-grand-sombre-studio-add-reached-5631022831178298018.json",
+    "bytes": 139,
+    "sha256": "158527f470294771af99245ac311911c76362a15537bad149dd465ad73d89f0a"
+  },
+  {
+    "phase": "settings-before-end",
+    "origin": "/tmp/qualification-grid-dark200-20261105/test-tmp/grid-grand-sombre-settings-before-end-17812541652849011546.json",
+    "path": "/tmp/qualification-grid-dark200-20261105/collected-probes/grid-grand-sombre-settings-before-end-17812541652849011546.json",
+    "bytes": 143,
+    "sha256": "dab7fa8c6bd9300b7bf874643854a905ffc88a17ef42bbdf3542ce38e5b370e1"
+  },
+  {
+    "phase": "settings-after-end",
+    "origin": "/tmp/qualification-grid-dark200-20261105/test-tmp/grid-grand-sombre-settings-after-end-13933704458692943540.json",
+    "path": "/tmp/qualification-grid-dark200-20261105/collected-probes/grid-grand-sombre-settings-after-end-13933704458692943540.json",
+    "bytes": 142,
+    "sha256": "1da19b841053f11c05ab0d17bb38e48431aa5046644750b7207e2dc4912e5405"
+  }
+]

@@ -1,0 +1,5 @@
+ea99d53ca2d7ff567aece160909c6e81c569af7f4ee9758a9ec50dd9c75ac968  engine-core/src/main/kotlin/com/programmesport/JournalNovelties.kt
+6d1899f9e88a2cd046d33355833ef7501d4ba6bbcc0b8d3e73c6cca322ee5a0b  engine-core/src/main/kotlin/com/programmesport/AssistantJournalReads.kt
+3e0e43cce74ebec3a43c0a590bc836e256a1904412dfb805f370a9312cce80ea  engine-core/src/main/kotlin/com/programmesport/BenchmarkEngine.kt
+c63831474f4f4d0ab0b30610f69a7642c250d8929cf992d42513b3383ce5e469  engine-core/src/main/kotlin/com/programmesport/SelfCompute.kt
+43b9269084821dd817d60d7863dee0f6c432ddaaa4d0da3987d215ed26e47d55  app-ui/src/main/kotlin/com/programmesport/adaptive/ManualBenchmark2027.kt

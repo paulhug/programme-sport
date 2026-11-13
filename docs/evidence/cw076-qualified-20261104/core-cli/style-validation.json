@@ -1,0 +1,21 @@
+{
+  "validator": "@maplibre/maplibre-gl-style-spec 26.5.1",
+  "rows": [
+    {
+      "name": "online-dark.json",
+      "errors": []
+    },
+    {
+      "name": "online-light.json",
+      "errors": []
+    },
+    {
+      "name": "regional-dark.json",
+      "errors": []
+    },
+    {
+      "name": "regional-light.json",
+      "errors": []
+    }
+  ]
+}

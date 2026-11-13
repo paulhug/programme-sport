@@ -55,7 +55,7 @@ class HealthHistoryTest {
         assertEquals(HistoryResolution.YEAR, s.resolutions.single { it.recommended }.resolution)
         val day = s.resolutions.single { it.resolution == HistoryResolution.DAY }
         assertFalse(day.enabled)
-        assertEquals("2110 jours sur cette période : ouvrez un mois pour lire ses jours", day.whyNotFr)
+        assertEquals("2110 jours sur cette période : ouvre un mois pour lire ses jours", day.whyNotFr)
         assertEquals(HistoryResolution.DAY, HealthHistory.recommended(LocalDate.of(2026, 9, 1), LocalDate.of(2026, 9, 30)))
         assertEquals(HistoryResolution.MONTH, HealthHistory.recommended(LocalDate.of(2024, 1, 1), LocalDate.of(2026, 9, 30)))
         val crumbs = HealthHistory.breadcrumb(Crumb("Tout l'historique", LocalDate.of(2021, 1, 1), today, HistoryResolution.YEAR),

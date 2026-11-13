@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.AmbitionDetail2027JourneyTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:14:07.906Z" hostname="9539f5c5dc39" time="1.17">
+  <properties/>
+  <testcase name="revisionKeepsOneGuaranteeBelowTheDecisionAndDoesNotConfirmOnOpening" classname="com.programmesport.adaptive.AmbitionDetail2027JourneyTest" time="0.128"/>
+  <testcase name="changingTheFactsRemovesOldCandidatesAndKeepsNotesExplicitlyHistorical" classname="com.programmesport.adaptive.AmbitionDetail2027JourneyTest" time="0.306"/>
+  <testcase name="pauseAndAbandonOnlyPrepareTheExistingP4CardUntilTheHostCommits" classname="com.programmesport.adaptive.AmbitionDetail2027JourneyTest" time="0.182"/>
+  <testcase name="largeTextInBothThemesDoesNotClipTheCanonicalTitleOrInventProgress" classname="com.programmesport.adaptive.AmbitionDetail2027JourneyTest" time="0.155"/>
+  <testcase name="loadingShowsOneJournalMessageWithoutStackingStaleCoverageOrProofStates" classname="com.programmesport.adaptive.AmbitionDetail2027JourneyTest" time="0.082"/>
+  <testcase name="previewAndPlacementAreDistinctGesturesForTheExactCurrentCandidate" classname="com.programmesport.adaptive.AmbitionDetail2027JourneyTest" time="0.148"/>
+  <testcase name="realCurrentPathOpensTheExactPlanAndProofKeepsItsMeasuredNature" classname="com.programmesport.adaptive.AmbitionDetail2027JourneyTest" time="0.163"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,25 @@
+{
+  "base": "8ebb1ad2b93e986c3c50b95fe79526b0cba7b841",
+  "sourcePatchSha256": "801dd8dcbfa9b9d17f54371b35164deadc69c7f5de86daa633507dcf2ed09a85",
+  "oldCw076ThirtyTwoBodyUnchanged": true,
+  "oldCw076ValidatorByteIdentical": true,
+  "profile": "lyon-chamonix-z15-z17-attribution-v1",
+  "expectedMaps": 8,
+  "expectedBasemapWitnesses": 8,
+  "expectedProductAttributionFrames": 2,
+  "expectedPngFiles": 18,
+  "hostTestsPassed": 11,
+  "hostTestsSplit": {
+    "legacyCw076": 6,
+    "cw081Targeted": 5
+  },
+  "hostTestFixturesSynthetic": true,
+  "gradleExecuted": false,
+  "androidTestCompiled": false,
+  "deviceExecuted": false,
+  "styleVisa": false,
+  "doesNotBlockCw080": true,
+  "productionComponent": "OutdoorAttribution2027",
+  "productionTag": "outdoor-attribution",
+  "extraAttributionPixelSource": "android_window_pixelcopy_full_map_no_crop_no_redraw"
+}

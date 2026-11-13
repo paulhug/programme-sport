@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.AssistantToolboxTest" tests="8" failures="0" skipped="0" time="0.393">
+<properties><property name="qualification.source" value="d5508548576cb00913c93b6919eb8e530cfc8a35"/><property name="qualification.tree" value="528d396eae4c7d10b9ca2f5d53329796833b85d1"/><property name="qualification.runtime" value="Gradle-built Android classes; host JUnit/Robolectric; not a device run"/></properties>
+<testcase classname="com.programmesport.AssistantToolboxTest" name="onlineAnswersAreNotCutToThreeSentencesAndToolCardsReachTheTurn" time="0.125"></testcase>
+<testcase classname="com.programmesport.AssistantToolboxTest" name="goalsComeWithTheirIdentifiersSoTheModelCanActOnThem" time="0.011"></testcase>
+<testcase classname="com.programmesport.AssistantToolboxTest" name="aWriteIsOnlyEverACardToValidate" time="0.012"></testcase>
+<testcase classname="com.programmesport.AssistantToolboxTest" name="calculationsAreTheEnginesNotTheModels" time="0.007"></testcase>
+<testcase classname="com.programmesport.AssistantToolboxTest" name="externalConnectorsAndUnknownToolsAreHandled" time="0.006"></testcase>
+<testcase classname="com.programmesport.AssistantToolboxTest" name="theSessionBuilderReturnsACardNotAnEntry" time="0.186"></testcase>
+<testcase classname="com.programmesport.AssistantToolboxTest" name="sessionsAndCumulsAreNeverConfused" time="0.005"></testcase>
+<testcase classname="com.programmesport.AssistantToolboxTest" name="ambitionsGoThroughTheChemineGuard" time="0.040"></testcase>
+</testsuite>

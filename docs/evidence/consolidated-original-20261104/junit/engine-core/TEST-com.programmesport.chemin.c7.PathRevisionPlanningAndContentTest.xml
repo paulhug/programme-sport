@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.chemin.c7.PathRevisionPlanningAndContentTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:01:48.095Z" hostname="9539f5c5dc39" time="0.217">
+  <properties/>
+  <testcase name="timeAloneOrAnUnrelatedObservedWalkDoesNotClaimARevisionOrProgress" classname="com.programmesport.chemin.c7.PathRevisionPlanningAndContentTest" time="0.087"/>
+  <testcase name="addedAmendedAndWithdrawnIntentsAreDatedPlanningConstraintsNeverPerformance" classname="com.programmesport.chemin.c7.PathRevisionPlanningAndContentTest" time="0.085"/>
+  <testcase name="aCompletedRunThatActuallyChangesTheFullC4PlanRequiresSourcedVoluntaryReview" classname="com.programmesport.chemin.c7.PathRevisionPlanningAndContentTest" time="0.045"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

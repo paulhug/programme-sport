@@ -1,0 +1,17 @@
+[
+  {
+    "class": "com.programmesport.adaptive.GridFinishTourCaptureTest",
+    "name": "dark",
+    "status": "PASS"
+  },
+  {
+    "class": "com.programmesport.adaptive.GridFinishTourCaptureTest",
+    "name": "large",
+    "status": "PASS"
+  },
+  {
+    "class": "com.programmesport.adaptive.GridFinishTourCaptureTest",
+    "name": "light",
+    "status": "PASS"
+  }
+]

@@ -1,0 +1,35 @@
+diff --git a/app-ui/src/test/kotlin/com/programmesport/adaptive/RunSessionSheetJourneyTest.kt b/app-ui/src/test/kotlin/com/programmesport/adaptive/RunSessionSheetJourneyTest.kt
+index 34918e0..4cf875f 100644
+--- a/app-ui/src/test/kotlin/com/programmesport/adaptive/RunSessionSheetJourneyTest.kt
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/RunSessionSheetJourneyTest.kt
+@@ -34,7 +34,11 @@ class RunSessionSheetJourneyTest {
+         compose.onNodeWithTag("session-change-run-SHORT_INTERVALS").performScrollTo().performClick()
+         compose.onNodeWithTag("session-change-preview").assertDoesNotExist()
+         compose.onNodeWithTag("session-change-consult").performScrollTo().performClick()
+-        compose.waitUntil(10000) { compose.onAllNodesWithText("Aucun test de course valide", substring = true).fetchSemanticsNodes().isNotEmpty() }
++        compose.waitUntil(10000) { compose.onAllNodesWithTag("session-change-blockers").fetchSemanticsNodes().size == 1 }
++        compose.onNodeWithTag("session-change-blockers").assertTextEquals(
++            "Aucun Léger valide dans les 28 derniers jours ni Cooper complet, plat et valide dans les 56 derniers jours : aucune allure spécifique ne peut être prescrite.\n\n" +
++                "Voie réellement disponible : passe un test Luc Léger complet ou un Cooper de 12 min mesuré sur terrain plat depuis Tests ; un 10 km chronométré fournit une référence plus directe.",
++        )
+         compose.onNodeWithTag("session-change-start").assertDoesNotExist()
+         assertEquals(0, starts)
+     }
+diff --git a/app-ui/src/test/kotlin/com/programmesport/adaptive/WorkoutStudioAdvancedJourneyTest.kt b/app-ui/src/test/kotlin/com/programmesport/adaptive/WorkoutStudioAdvancedJourneyTest.kt
+index de47fc3..390d03a 100644
+--- a/app-ui/src/test/kotlin/com/programmesport/adaptive/WorkoutStudioAdvancedJourneyTest.kt
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/WorkoutStudioAdvancedJourneyTest.kt
+@@ -113,7 +113,12 @@ class WorkoutStudioAdvancedJourneyTest {
+         assertTrue(compose.onAllNodesWithText("200 modèles",substring=true).fetchSemanticsNodes().isNotEmpty())
+         click("Modèles suivants")
+         field("Rechercher mes modèles",chosen.templateId!!)
+-        waitFor("un modèle précis"){compose.onAllNodesWithText("1 modèles",substring=true).fetchSemanticsNodes().isNotEmpty()}
++        waitFor("un modèle précis"){
++            compose.onAllNodesWithText("1 modèle · page 1 sur 1").fetchSemanticsNodes().size==1 &&
++                compose.onAllNodesWithTag("studio-template-${chosen.templateId}").fetchSemanticsNodes().size==1
++        }
++        compose.onNodeWithText("1 modèle · page 1 sur 1").assertExists()
++        compose.onNodeWithTag("studio-template-${chosen.templateId}").assertExists()
+         tag("studio-delete-${chosen.templateId}")
+         click("Supprimer le modèle")
+         waitFor("suppression exacte"){vm().state.value.values<WorkoutTemplate>(WorkoutStudio.TEMPLATE).size==199}

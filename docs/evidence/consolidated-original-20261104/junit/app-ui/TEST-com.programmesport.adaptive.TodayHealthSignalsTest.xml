@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.TodayHealthSignalsTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:44:45.759Z" hostname="9539f5c5dc39" time="0.266">
+  <properties/>
+  <testcase name="observedZeroRemainsRealAndSleepNeverUsesBedtimeEnvelope" classname="com.programmesport.adaptive.TodayHealthSignalsTest" time="0.121"/>
+  <testcase name="oldOrExcludedReadingsCannotBecomeTodaysSignals" classname="com.programmesport.adaptive.TodayHealthSignalsTest" time="0.025"/>
+  <testcase name="healthConnectCardioUsesTheActualLatestPointBeyondTheDiscoverySampleAndHonorsCorrections" classname="com.programmesport.adaptive.TodayHealthSignalsTest" time="0.068"/>
+  <testcase name="aSeriesHeaderNeverReturnsAsTodaysCardioWhenItsActualPointsAreExcluded" classname="com.programmesport.adaptive.TodayHealthSignalsTest" time="0.039"/>
+  <testcase name="aDescriptiveSleepDecreaseKeepsItsSignAndNeverCrashesTheDetail" classname="com.programmesport.adaptive.TodayHealthSignalsTest" time="0.011"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

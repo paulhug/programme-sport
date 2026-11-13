@@ -1,0 +1,20 @@
+{
+  "sourceBase": "6ba1387b17f7b9b6ee4d760cf10dad8eef8f64c1",
+  "patchSha256": "9f99504a5d341eb69d79108ea9c74a776d743c73ef0d8e107eee23514070b217",
+  "pythonUnitTests": {
+    "tests": 300,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "cliHelpPassed": true,
+  "gitApplyCheckWhitespaceErrorPassed": true,
+  "centralModified": false,
+  "physicalExecutionByThisAgent": false,
+  "realApkInspectionByThisAgent": false,
+  "externalReceiptScope": {
+    "C18": "PASS; no FPS measurement",
+    "mapBaseline": "FAIL: first PixelCopy request1088ms exceeds1000ms",
+    "mapReader": "NOT_EXECUTED"
+  }
+}

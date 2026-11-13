@@ -71,7 +71,7 @@ class OutdoorPreparationTest {
         assertTrue(night.detailFr, night.detailFr.contains("Le soleil est couché (16:5"))
         val noPace = prep(at("2026-06-21", "10:00"), r = route.copy(durationEstimateSeconds = null)).items.single { it.key == "daylight" }
         assertEquals(PrepAction.SET_PACE, noPace.action)
-        assertTrue(noPace.detailFr, noPace.detailFr.startsWith("Durée non estimée : renseignez votre allure. Aujourd’hui, coucher du soleil à 21:5"))
+        assertTrue(noPace.detailFr, noPace.detailFr.startsWith("Durée non estimée : renseigne ton allure. Aujourd’hui, coucher du soleil à 21:5"))
         val ready = prep(at("2026-06-21", "10:00"), OfflineCoverage.CURRENT, route.copy(terrain = listOf(RouteTerrain("Chemin", length)), closed = true, shape = RouteShape.GENERATED_LOOP))
         assertEquals(listOf(PrepState.READY, PrepState.READY, PrepState.READY, PrepState.READY, PrepState.UNKNOWN, PrepState.TODO), ready.items.map { it.state })
         assertEquals("1 chose à faire avant de partir ; le reste se vérifie sur place.", ready.headlineFr)

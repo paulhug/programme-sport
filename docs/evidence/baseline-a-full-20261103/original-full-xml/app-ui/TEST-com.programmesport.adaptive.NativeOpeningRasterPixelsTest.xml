@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.NativeOpeningRasterPixelsTest" tests="14" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:37:18.510Z" hostname="9539f5c5dc39" time="0.677">
+  <properties/>
+  <testcase name="exactCoverageNeedsSixtyPercentOfEveryQuarterAndCountsEveryRoiPixel" classname="com.programmesport.adaptive.NativeOpeningRasterPixelsTest" time="0.02"/>
+  <testcase name="actualObservedWindowAndPixelCallbackBoundControlTheTwoStrictDeadlines" classname="com.programmesport.adaptive.NativeOpeningRasterPixelsTest" time="0.004"/>
+  <testcase name="aFastFirstFrameAndElapsedTimeAloneCannotCertifyTenSecondsOfObservation" classname="com.programmesport.adaptive.NativeOpeningRasterPixelsTest" time="0.001"/>
+  <testcase name="neutralRendererAndSparseMarkerCannotCertifyRaster" classname="com.programmesport.adaptive.NativeOpeningRasterPixelsTest" time="0.002"/>
+  <testcase name="reversedPixelTimestampsAreRejected" classname="com.programmesport.adaptive.NativeOpeningRasterPixelsTest" time="0.001"/>
+  <testcase name="undersizedGeometryCannotBecomePixelEvidence" classname="com.programmesport.adaptive.NativeOpeningRasterPixelsTest" time="0.001"/>
+  <testcase name="replayOfOriginalTimestampsFindsDetailedRasterAtNineHundredMsWithoutRewritingTheNativeFailure" classname="com.programmesport.adaptive.NativeOpeningRasterPixelsTest" time="0.117"/>
+  <testcase name="aDetailedRasterOutsideTheCalibratedFixtureCannotSatisfyEitherDeadline" classname="com.programmesport.adaptive.NativeOpeningRasterPixelsTest" time="0.001"/>
+  <testcase name="missingQuarterAndTransparentPixelsRemainUnavailable" classname="com.programmesport.adaptive.NativeOpeningRasterPixelsTest" time="0.006"/>
+  <testcase name="allFiftyOriginalCapturesMatchTheirReviewedRasterState" classname="com.programmesport.adaptive.NativeOpeningRasterPixelsTest" time="0.13"/>
+  <testcase name="neutralToleranceIsInclusiveThreePerChannelAndDoesNotInventTexture" classname="com.programmesport.adaptive.NativeOpeningRasterPixelsTest" time="0.001"/>
+  <testcase name="uniformSource8BeigeAndOtherSolidColoursAreNoLongerRasterWitnesses" classname="com.programmesport.adaptive.NativeOpeningRasterPixelsTest" time="0.0"/>
+  <testcase name="openingViewportMatchesTheRealSingleOriginFitAndRejectsOtherViews" classname="com.programmesport.adaptive.NativeOpeningRasterPixelsTest" time="0.0"/>
+  <testcase name="source8ShortNeutralReopenCannotBeAdmittedAsACompleteWindow" classname="com.programmesport.adaptive.NativeOpeningRasterPixelsTest" time="0.393"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -59,6 +59,79 @@ class HealthAutoReaderTest {
         assertEquals(completed.pendingCount, a.value.pendingCount)
     }
 
+    @Test
+    fun consentChangedDuringTheFinalAccessInspectionCannotCommitTheOldPage() = runBlocking {
+        val gateway = Gateway()
+        val settings = AutoStore(config())
+        val pending = Pending()
+        val gate = Mutex()
+        val accessEntered = CompletableDeferred<Unit>()
+        val releaseAccess = CompletableDeferred<Unit>()
+        gateway.onAccess = {
+            if (gateway.reads > 0 && !accessEntered.isCompleted) {
+                accessEntered.complete(Unit)
+                releaseAccess.await()
+            }
+        }
+        var cancelled = false
+        val job = launch {
+            try { reader(gateway, settings, pending, gate).run("enabled-1", true, now, "UTC") }
+            catch (_: CancellationException) { cancelled = true }
+        }
+        try {
+            withTimeout(5_000) { accessEntered.await() }
+            val beforeRevocation = pending.value
+            settings.value = HealthAutoState(generation = "disabled-2")
+            releaseAccess.complete(Unit)
+            withTimeout(5_000) { job.join() }
+            assertTrue("The retired read must propagate cancellation", cancelled)
+            assertEquals("No page or cursor may commit after consent changed during access inspection", beforeRevocation, pending.value)
+            assertFalse(settings.value.config.enabled)
+            assertEquals("disabled-2", settings.value.generation)
+            assertNull(settings.value.lastSuccess)
+            assertFalse("The checkpoint gate must be released", gate.isLocked)
+            assertEquals(1, gateway.reads)
+        } finally { releaseAccess.complete(Unit); job.cancelAndJoin() }
+    }
+
+    @Test
+    fun consentChangedDuringPermissionRecoveryCannotDeleteTheNewGenerationsPreview() = runBlocking {
+        val g = Gateway()
+        val a = AutoStore(config())
+        val p = Pending()
+        val gate = Mutex()
+        val r = reader(g, a, p, gate)
+        assertEquals(HealthAutoResult.DONE, r.run("enabled-1", false, now, "UTC"))
+        val preview = p.value
+        val recoveryEntered = CompletableDeferred<Unit>()
+        val releaseRecovery = CompletableDeferred<Unit>()
+        g.access = HealthAccess(HealthAvailability.AVAILABLE)
+        var calls = 0
+        g.onAccess = {
+            if (++calls == 2) {
+                recoveryEntered.complete(Unit)
+                releaseRecovery.await()
+            }
+        }
+        var cancelled = false
+        val job = launch {
+            try { r.run("enabled-1", false, now + 1000, "UTC") }
+            catch (_: CancellationException) { cancelled = true }
+        }
+        try {
+            withTimeout(5_000) { recoveryEntered.await() }
+            // Configuration can change while an automatic worker inspects Android permissions.
+            a.value = config().copy(generation = "enabled-2")
+            releaseRecovery.complete(Unit)
+            withTimeout(5_000) { job.join() }
+            assertEquals("The new generation keeps its unconfirmed preview", preview, p.value)
+            assertTrue("The retired permission recovery must propagate cancellation", cancelled)
+            assertEquals("enabled-2", a.value.generation)
+            assertFalse(gate.isLocked)
+            assertEquals(1, g.reads)
+        } finally { releaseRecovery.complete(Unit); job.cancelAndJoin() }
+    }
+
     private val now = Instant.parse("2026-09-16T12:00:00Z").toEpochMilli()
     private val category = HealthCategory.WEIGHT
     private val record =
@@ -87,13 +160,19 @@ class HealthAutoReaderTest {
     private class Pending : HealthSyncStore {
         var value = HealthSyncCheckpoint("0", HealthSyncState())
         var writes = 0
+        var onLoad: suspend () -> Unit = {}
+        var onSave: suspend () -> Unit = {}
 
-        override suspend fun load() = value
+        override suspend fun load(): HealthSyncCheckpoint {
+            onLoad()
+            return value
+        }
 
         override suspend fun save(
             expectedRevision: String,
             state: HealthSyncState,
         ): HealthSyncCheckpoint {
+            onSave()
             require(value.revision == expectedRevision)
             value = HealthSyncCheckpoint((++writes).toString(), state)
             return value
@@ -108,8 +187,12 @@ class HealthAutoReaderTest {
         var access = HealthAccess(HealthAvailability.AVAILABLE, setOf(category), true, true)
         var reads = 0
         var onRead: suspend () -> Unit = {}
+        var onAccess: suspend () -> Unit = {}
 
-        override suspend fun access() = access
+        override suspend fun access(): HealthAccess {
+            onAccess()
+            return access
+        }
 
         override suspend fun read(
             categories: Set<HealthCategory>,
@@ -154,6 +237,35 @@ class HealthAutoReaderTest {
         assertEquals(HealthAutoResult.DISABLED, r.run("old", true, now, "UTC"))
         assertEquals(0, g.reads)
         assertEquals(0, p.writes)
+    }
+
+    @Test
+    fun explicitForegroundReadWorksWithAutomaticOffWithoutEnablingScheduledReads() = runBlocking {
+        val g = Gateway()
+        val disabled = config().copy(
+            config = HealthAutoConfig(false, false, setOf(category)),
+            status = HealthAutoStatus.DISABLED,
+        )
+        val a = AutoStore(disabled)
+        val p = Pending()
+        val r = reader(g, a, p)
+
+        // SyncHub READ_NOW -> controller.readNow() uses this exact foreground/force call.
+        assertEquals(HealthAutoResult.DONE, r.run(disabled.generation, false, now, "UTC", force = true))
+        assertEquals(1, g.reads)
+        assertEquals(listOf(record), p.value.state.records)
+        assertEquals(disabled.config, a.value.config)
+        assertEquals(disabled.generation, a.value.generation)
+        assertFalse(a.value.config.enabled)
+        assertFalse(a.value.config.background)
+        assertEquals(now, a.value.lastSuccess)
+        val staged = p.value
+
+        assertEquals(HealthAutoResult.DISABLED, r.run(disabled.generation, true, now, "UTC", force = true))
+        assertEquals(HealthAutoResult.DISABLED, r.run(disabled.generation, false, now, "UTC"))
+        assertEquals(HealthAutoResult.DISABLED, r.run("retired-generation", false, now, "UTC", force = true))
+        assertEquals(1, g.reads)
+        assertEquals(staged, p.value)
     }
 
     @Test
@@ -259,6 +371,179 @@ class HealthAutoReaderTest {
         assertEquals(0, g.reads)
         assertEquals(0, p.writes)
         gate.unlock()
+    }
+
+    @Test
+    fun restoredPermissionResumesWithoutWaitingForTheSuccessThrottle() = runBlocking {
+        restoredAccessResumes(HealthAccess(HealthAvailability.AVAILABLE), HealthAutoResult.BLOCKED)
+    }
+
+    @Test
+    fun restoredProviderResumesWithoutWaitingForTheSuccessThrottle() = runBlocking {
+        restoredAccessResumes(HealthAccess(HealthAvailability.UNAVAILABLE), HealthAutoResult.RETRY)
+    }
+
+    private suspend fun restoredAccessResumes(blockedAccess: HealthAccess, expected: HealthAutoResult) {
+        val g = Gateway().also { it.access = blockedAccess }
+        val a = AutoStore(config())
+        val p = Pending()
+        val r = reader(g, a, p)
+        assertEquals(expected, r.run("enabled-1", false, now, "UTC"))
+        assertEquals(0, g.reads)
+        assertNull(a.value.lastSuccess)
+        assertTrue(p.value.state.records.isEmpty())
+
+        g.access = HealthAccess(HealthAvailability.AVAILABLE, setOf(category), true, true)
+        // The lifecycle return uses force=false. A rejected attempt must not hide
+        // recovery for fifteen minutes after the actual permission/provider returns.
+        assertEquals(HealthAutoResult.DONE, r.run("enabled-1", false, now + 1000, "UTC"))
+        assertEquals(1, g.reads)
+        assertEquals(listOf(record), p.value.state.records)
+        assertEquals(now + 1000, a.value.lastSuccess)
+    }
+
+    @Test
+    fun providerDisappearingDuringPermissionRecoveryRemainsRetryable() = runBlocking {
+        val g = Gateway()
+        val a = AutoStore(config())
+        val p = Pending()
+        val r = reader(g, a, p)
+        // First preserve a real unconfirmed page, then revoke permission.
+        assertEquals(HealthAutoResult.DONE, r.run("enabled-1", false, now, "UTC"))
+        val checkpoint = p.value
+        g.access = HealthAccess(HealthAvailability.AVAILABLE)
+        var calls = 0
+        g.onAccess = {
+            if (++calls == 2) g.access = HealthAccess(HealthAvailability.UNAVAILABLE)
+        }
+        assertEquals(HealthAutoResult.RETRY, r.run("enabled-1", false, now + 1000, "UTC"))
+        assertEquals(HealthAutoStatus.UNAVAILABLE, a.value.status)
+        assertEquals(checkpoint, p.value)
+        assertEquals(1, g.reads)
+        // Once the provider returns, known revoked categories are really removed.
+        g.onAccess = {}
+        g.access = HealthAccess(HealthAvailability.AVAILABLE)
+        assertEquals(HealthAutoResult.BLOCKED, r.run("enabled-1", false, now + 2000, "UTC"))
+        assertTrue(p.value.state.records.isEmpty())
+        assertEquals(1, g.reads)
+        g.access = HealthAccess(HealthAvailability.AVAILABLE, setOf(category), true, true)
+        assertEquals(HealthAutoResult.DONE, r.run("enabled-1", false, now + 3000, "UTC"))
+        assertEquals(listOf(record), p.value.state.records)
+        assertEquals(2, g.reads)
+    }
+
+    @Test
+    fun failedPermissionRecheckKeepsCheckpointAndReleasesTheReaderForRecovery() = runBlocking {
+        val g = Gateway()
+        val a = AutoStore(config())
+        val p = Pending()
+        val r = reader(g, a, p)
+        assertEquals(HealthAutoResult.DONE, r.run("enabled-1", false, now, "UTC"))
+        val checkpoint = p.value
+        val success = a.value.lastSuccess
+        g.access = HealthAccess(HealthAvailability.AVAILABLE)
+        var calls = 0
+        g.onAccess = { if (++calls == 2) throw java.io.IOException("provider unavailable") }
+        assertEquals(HealthAutoResult.RETRY, r.run("enabled-1", false, now + 1000, "UTC"))
+        assertEquals(HealthAutoStatus.PERMISSION_REQUIRED, a.value.status)
+        assertEquals(checkpoint, p.value)
+        assertEquals(success, a.value.lastSuccess)
+        assertEquals(1, g.reads)
+        g.onAccess = {}
+        assertEquals(HealthAutoResult.BLOCKED, r.run("enabled-1", false, now + 2000, "UTC"))
+        assertTrue(p.value.state.records.isEmpty())
+        assertEquals(3L, r.completed.value)
+    }
+
+    @Test
+    fun cancellationDuringPermissionRecheckStillPropagatesAndReleasesTheGate() = runBlocking {
+        val g = Gateway().also { it.access = HealthAccess(HealthAvailability.AVAILABLE) }
+        val a = AutoStore(config())
+        val p = Pending()
+        val gate = Mutex()
+        val r = reader(g, a, p, gate)
+        var calls = 0
+        g.onAccess = { if (++calls == 2) throw CancellationException("cancelled recovery") }
+        try {
+            r.run("enabled-1", false, now, "UTC")
+            fail("Cancellation must propagate")
+        } catch (_: CancellationException) {}
+        assertFalse(gate.isLocked)
+        assertEquals(0, p.writes)
+        assertEquals(0, g.reads)
+        assertEquals(1L, r.completed.value)
+    }
+
+    @Test
+    fun failedRevokedCategoryCheckpointCleanupRemainsRetryableWithoutLosingItsPage() = runBlocking {
+        for (failureAt in listOf("load", "save")) {
+            val g = Gateway()
+            val a = AutoStore(config())
+            val p = Pending()
+            val r = reader(g, a, p)
+            assertEquals(HealthAutoResult.DONE, r.run("enabled-1", false, now, "UTC"))
+            val checkpoint = p.value
+            val success = a.value.lastSuccess
+            g.access = HealthAccess(HealthAvailability.AVAILABLE)
+            if (failureAt == "load") p.onLoad = { throw java.io.IOException("checkpoint load") }
+            else p.onSave = { throw java.io.IOException("checkpoint save") }
+            assertEquals(failureAt, HealthAutoResult.RETRY, r.run("enabled-1", false, now + 1000, "UTC"))
+            assertEquals(checkpoint, p.value)
+            assertEquals(success, a.value.lastSuccess)
+            assertEquals(HealthAutoStatus.PERMISSION_REQUIRED, a.value.status)
+            assertEquals(1, g.reads)
+            p.onLoad = {}; p.onSave = {}
+            assertEquals(HealthAutoResult.BLOCKED, r.run("enabled-1", false, now + 2000, "UTC"))
+            assertTrue(p.value.state.records.isEmpty())
+            assertEquals(1, g.reads)
+        }
+    }
+
+    @Test
+    fun cancellationDuringRevokedCategoryCheckpointSavePropagatesWithoutMutatingThePage() = runBlocking {
+        val g = Gateway()
+        val a = AutoStore(config())
+        val p = Pending()
+        val gate = Mutex()
+        val r = reader(g, a, p, gate)
+        assertEquals(HealthAutoResult.DONE, r.run("enabled-1", false, now, "UTC"))
+        val checkpoint = p.value
+        g.access = HealthAccess(HealthAvailability.AVAILABLE)
+        p.onSave = { throw CancellationException("cancelled checkpoint save") }
+        try {
+            r.run("enabled-1", false, now + 1000, "UTC")
+            fail("Checkpoint cancellation must propagate")
+        } catch (_: CancellationException) {}
+        assertEquals(checkpoint, p.value)
+        assertFalse(gate.isLocked)
+        assertEquals(2L, r.completed.value)
+        assertEquals(1, g.reads)
+        p.onSave = {}
+        assertEquals(HealthAutoResult.BLOCKED, r.run("enabled-1", false, now + 2000, "UTC"))
+        assertTrue(p.value.state.records.isEmpty())
+    }
+
+    @Test
+    fun providerOwnedTimeoutDuringPermissionRecheckUsesTheSameRetryAsInitialAccess() = runBlocking {
+        for (timeoutAt in listOf(1, 2)) {
+            val g = Gateway().also { it.access = HealthAccess(HealthAvailability.AVAILABLE) }
+            val a = AutoStore(config())
+            val p = Pending()
+            val gate = Mutex()
+            val r = reader(g, a, p, gate)
+            var calls = 0
+            g.onAccess = {
+                if (++calls == timeoutAt) withTimeout(1) { awaitCancellation() }
+            }
+            assertEquals(HealthAutoResult.RETRY, r.run("enabled-1", false, now, "UTC"))
+            assertFalse(gate.isLocked)
+            assertEquals(0, g.reads)
+            assertEquals(0, p.writes)
+            assertNull(a.value.lastSuccess)
+            // The next lifecycle attempt still reaches permission recovery immediately.
+            g.onAccess = {}
+            assertEquals(HealthAutoResult.BLOCKED, r.run("enabled-1", false, now + 1000, "UTC"))
+        }
     }
 
     @Test

@@ -1,0 +1,191 @@
+diff --git a/app-ui/src/test/kotlin/com/programmesport/adaptive/HealthIntegrationTest.kt b/app-ui/src/test/kotlin/com/programmesport/adaptive/HealthIntegrationTest.kt
+index eb7930aa..8e1314e1 100644
+--- a/app-ui/src/test/kotlin/com/programmesport/adaptive/HealthIntegrationTest.kt
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/HealthIntegrationTest.kt
+@@ -18,6 +18,7 @@ import org.robolectric.annotation.Config
+ @RunWith(RobolectricTestRunner::class)
+ @Config(sdk = [36], application = TestSportApplication::class)
+ class HealthIntegrationTest {
++    @get:org.junit.Rule val restoreOwner=RestoreBackupOwnerRule()
+     private val clock = Clock.fixed(Instant.parse("2026-09-16T12:00:00Z"), ZoneOffset.UTC)
+     private val now = clock.millis()
+ 
+@@ -42,7 +43,7 @@ class HealthIntegrationTest {
+                 ApplicationProvider.getApplicationContext<Context>(),
+                 LocalDatabase::class.java,
+             )
+-            .build()
++            .build().also(restoreOwner::attach)
+ 
+     private suspend fun review(repo: Repository, vararg records: IncomingHealthRecord) =
+         HealthImport.review(records.toList(), repo.healthSnapshot())
+@@ -343,7 +344,8 @@ class HealthIntegrationTest {
+             val saved = repo.backup()
+             val checked = Journal.inspect(Codec.json.encodeToString(saved))
+             repo.reset()
+-            repo.restore(checked)
++            val restoreReceipt=repo.restore(checked)
++            assertAuthenticatedRestore(repo,restoreReceipt,checked.entries,emptyList())
+             assertEquals(saved, repo.backup())
+             assertEquals(
+                 HealthImportStatus.UNCHANGED,
+diff --git a/app-ui/src/test/kotlin/com/programmesport/adaptive/HealthSyncIntegrationTest.kt b/app-ui/src/test/kotlin/com/programmesport/adaptive/HealthSyncIntegrationTest.kt
+index fb834c9e..4b70be08 100644
+--- a/app-ui/src/test/kotlin/com/programmesport/adaptive/HealthSyncIntegrationTest.kt
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/HealthSyncIntegrationTest.kt
+@@ -19,6 +19,7 @@ import org.robolectric.annotation.Config
+ @RunWith(RobolectricTestRunner::class)
+ @Config(sdk = [36], application = TestSportApplication::class)
+ class HealthSyncIntegrationTest {
++    @get:org.junit.Rule val restoreOwner=RestoreBackupOwnerRule()
+     private val now = Instant.parse("2026-09-16T12:00:00Z").toEpochMilli()
+     private val clock = Clock.fixed(Instant.ofEpochMilli(now), ZoneOffset.UTC)
+     private val category = HealthCategory.WEIGHT
+@@ -41,7 +42,7 @@ class HealthSyncIntegrationTest {
+                 ApplicationProvider.getApplicationContext<Context>(),
+                 LocalDatabase::class.java,
+             )
+-            .build()
++            .build().also(restoreOwner::attach)
+ 
+     private fun cipher(): HealthSyncCipher {
+         val key = KeyGenerator.getInstance("AES").apply { init(256) }.generateKey()
+@@ -95,7 +96,9 @@ class HealthSyncIntegrationTest {
+                 val preview =
+                     HealthImport.review(state.records, repo.healthSnapshot())
+                         .copy(checkpointRevision = saved.revision)
+-                repo.restore(backup)
++                restoreOwner.attach(db)
++                val restoreReceipt=repo.restore(backup)
++                assertAuthenticatedRestore(repo,restoreReceipt,backup.entries,emptyList())
+                 assertEquals(HealthSyncState(), store.load().state)
+                 try {
+                     store.save(saved.revision, state)
+diff --git a/app-ui/src/test/kotlin/com/programmesport/adaptive/HeldPathRepositoryTest.kt b/app-ui/src/test/kotlin/com/programmesport/adaptive/HeldPathRepositoryTest.kt
+index f982b073..5f7a713f 100644
+--- a/app-ui/src/test/kotlin/com/programmesport/adaptive/HeldPathRepositoryTest.kt
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/HeldPathRepositoryTest.kt
+@@ -24,6 +24,7 @@ import org.robolectric.annotation.SQLiteMode
+ @Config(sdk = [34], application = TestSportApplication::class)
+ @SQLiteMode(SQLiteMode.Mode.NATIVE)
+ class HeldPathRepositoryTest {
++    @get:org.junit.Rule val restoreOwner=RestoreBackupOwnerRule()
+     private val pack get() = ContentPack.load()
+     private val phrase = "Je veux tenir un dead hang de 60 secondes en pronation."
+     private var now = 1_800_000_000_000L
+@@ -33,7 +34,7 @@ class HeldPathRepositoryTest {
+         override fun instant() = Instant.ofEpochMilli(now)
+     }
+     private val context get() = ApplicationProvider.getApplicationContext<Context>()
+-    private fun open(name: String) = Room.databaseBuilder(context, LocalDatabase::class.java, name).build()
++    private fun open(name: String) = Room.databaseBuilder(context, LocalDatabase::class.java, name).build().also(restoreOwner::attach)
+     private fun test(body: suspend (Repository, LocalDatabase, String) -> Unit) = runBlocking {
+         val name = "s.db"; val db = open(name)
+         try { body(Repository(db, clock), db, name) } finally { db.close(); context.deleteDatabase(name) }
+@@ -74,10 +75,11 @@ class HeldPathRepositoryTest {
+         assertEquals(read.goal.modified, Codec.json.decodeFromString<Goal>(all.entries.first().payload).modified)
+         assertEquals(1, read.history.size)
+         assertNull(PathRevisionEngine.evaluate(read.current!!, read.before!!, read.facts))
+-        val destination = Room.inMemoryDatabaseBuilder(context, LocalDatabase::class.java).build()
++        val destination = Room.inMemoryDatabaseBuilder(context, LocalDatabase::class.java).build().also(restoreOwner::attach)
+         try {
+             val restored = Repository(destination, clock)
+-            restored.restore(Journal.inspect(Codec.json.encodeToString(all)))
++            val restoreReceipt=restored.restore(Journal.inspect(Codec.json.encodeToString(all)))
++            assertAuthenticatedRestore(restored,restoreReceipt,all.entries,emptyList())
+             assertEquals(read.current, restored.readAmbitionPath(receipt.entity, pack).current)
+             assertEquals(read.before, restored.readAmbitionPath(receipt.entity, pack).before)
+         } finally { destination.close() }
+@@ -131,7 +133,7 @@ class HeldPathRepositoryTest {
+         assertTrue(kept.refusedProposalIds.contains(review.decision.proposalId))
+         assertTrue(kept.lastDecision!!.refs.any { it.kind == "settings" && it.revision != null })
+         refuse { repo.preparePathDecision(initial.id, PathDecision.ADOPT, pack) }
+-        val destination = Room.inMemoryDatabaseBuilder(context, LocalDatabase::class.java).build()
++        val destination = Room.inMemoryDatabaseBuilder(context, LocalDatabase::class.java).build().also(restoreOwner::attach)
+         try {
+             val restored = Repository(destination, clock); restored.restore(repo.backup())
+             assertEquals(kept.refusedProposalIds, restored.readAmbitionPath(initial.id, pack).refusedProposalIds)
+@@ -246,7 +248,7 @@ class HeldPathRepositoryTest {
+         assertEquals(com.programmesport.chemin.c7.JournalFingerprint.of(source.journal), held.lastDecision.factFingerprint)
+         assertTrue(Codec.json.encodeToString(held).toByteArray(Charsets.UTF_8).size <= HeldAmbitionPath.MAX_TOTAL_BYTES)
+         val portable = repo.backup()
+-        val destination = Room.inMemoryDatabaseBuilder(context, LocalDatabase::class.java).build()
++        val destination = Room.inMemoryDatabaseBuilder(context, LocalDatabase::class.java).build().also(restoreOwner::attach)
+         try {
+             val restored = Repository(destination, clock); restored.restore(portable)
+             val reread = restored.readAmbitionPath(receipt.entity, pack)
+@@ -281,7 +283,7 @@ class HeldPathRepositoryTest {
+         assertEquals(activity, Codec.json.decodeFromString<Activity>(repo.currentKinds(setOf("activity")).single().payload))
+         refuse { confirm(repo, review) }
+         refuse { repo.preparePathDecision(initial.id, PathDecision.RECONFIRM_CURRENT, pack) }
+-        val destination = Room.inMemoryDatabaseBuilder(context, LocalDatabase::class.java).build()
++        val destination = Room.inMemoryDatabaseBuilder(context, LocalDatabase::class.java).build().also(restoreOwner::attach)
+         try {
+             val restored = Repository(destination, clock); restored.restore(repo.backup())
+             assertEquals(read.before, restored.readAmbitionPath(initial.id, pack).before)
+@@ -308,7 +310,7 @@ class HeldPathRepositoryTest {
+ 
+     @Test fun missingBaselineOrUnknownCodecBackupIsRejectedWithoutPartialPublication() = test { repo, _, _ ->
+         val receipt = adopt(repo); val backup = repo.backup()
+-        val destination = Room.inMemoryDatabaseBuilder(context, LocalDatabase::class.java).build()
++        val destination = Room.inMemoryDatabaseBuilder(context, LocalDatabase::class.java).build().also(restoreOwner::attach)
+         try {
+             val restored = Repository(destination, clock)
+             val entry = backup.entries.last()
+diff --git a/app-ui/src/test/kotlin/com/programmesport/adaptive/HeldPathTwelveWeekJourneyTest.kt b/app-ui/src/test/kotlin/com/programmesport/adaptive/HeldPathTwelveWeekJourneyTest.kt
+index 5edf19ed..2719f268 100644
+--- a/app-ui/src/test/kotlin/com/programmesport/adaptive/HeldPathTwelveWeekJourneyTest.kt
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/HeldPathTwelveWeekJourneyTest.kt
+@@ -29,6 +29,7 @@ import org.robolectric.annotation.SQLiteMode
+ @Config(sdk = [34], application = TestSportApplication::class)
+ @SQLiteMode(SQLiteMode.Mode.NATIVE)
+ class HeldPathTwelveWeekJourneyTest {
++    @get:org.junit.Rule val restoreOwner=RestoreBackupOwnerRule()
+     private val pack by lazy { ContentPack.load() }
+     private val phrase = "Je veux tenir un dead hang de 60 secondes en pronation."
+     private val start = 1_800_000_000_000L
+@@ -40,7 +41,7 @@ class HeldPathTwelveWeekJourneyTest {
+         override fun instant() = Instant.ofEpochMilli(now)
+     }
+     private val context get() = ApplicationProvider.getApplicationContext<Context>()
+-    private fun open(name: String) = Room.databaseBuilder(context, LocalDatabase::class.java, name).build()
++    private fun open(name: String) = Room.databaseBuilder(context, LocalDatabase::class.java, name).build().also(restoreOwner::attach)
+ 
+     @Test fun twelveWeeksKeepAdoptUndoAndRestorePreserveHistoricalDocumentsWithoutInventingCompletions() = runBlocking {
+         val name = ShortFixtureDatabaseNames.next(androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>())
+@@ -257,7 +258,8 @@ class HeldPathTwelveWeekJourneyTest {
+             assertThrows(IllegalArgumentException::class.java) { AmbitionProtocols.selections(historical.goal, laterPack) }
+             destination = open(destinationName)
+             val restored = Repository(destination!!, clock)
+-            restored.restore(Journal.inspect(Codec.json.encodeToString(saved)))
++            val restoreReceipt=restored.restore(Journal.inspect(Codec.json.encodeToString(saved)))
++            assertAuthenticatedRestore(restored,restoreReceipt,saved.entries,emptyList())
+             val reread = restored.readAmbitionPath(id, pack)
+             assertEquals(finalRead, reread)
+             assertEquals(saved.entries, restored.backup().entries)
+diff --git a/app-ui/src/test/kotlin/com/programmesport/adaptive/RestoreBackupAssertions.kt b/app-ui/src/test/kotlin/com/programmesport/adaptive/RestoreBackupAssertions.kt
+new file mode 100644
+index 00000000..bea72eea
+--- /dev/null
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/RestoreBackupAssertions.kt
+@@ -0,0 +1,20 @@
++package com.programmesport.adaptive
++
++import com.programmesport.Entry
++import com.programmesport.JournalRestoreReceipt
++import com.programmesport.Repository
++import java.io.Closeable
++import org.junit.Assert.*
++
++/** Verifies exact replacement and the authenticated production return path, never
++ * just the presence of an archive file. The preview's private staging is closed. */
++internal suspend fun assertAuthenticatedRestore(
++    repository:Repository,receipt:JournalRestoreReceipt,
++    admittedEntries:List<Entry>,previousEntries:List<Entry>,
++) {
++    assertEquals(admittedEntries,repository.backup().entries)
++    assertTrue(repository.automaticJournalBackups().any {it.id==receipt.automaticBackup.id})
++    val previous=repository.prepareAutomaticJournalBackup(receipt.automaticBackup.id)
++    try {assertEquals(previousEntries,previous.entries.toList())}
++    finally {(previous.entries as? Closeable)?.close()}
++}

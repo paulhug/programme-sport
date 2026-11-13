@@ -1,0 +1,26 @@
+Chaîne locale : Java 17, tests Android Java 21, compileSdk Android officiel 37, build-tools 36.0.0, Gradle 9.6.0.
+Toutes les commandes Gradle ajoutent --dependency-verification=strict --no-daemon --max-workers=2.
+
+Contre-épreuves sur le delta MiniMax avant les deux corrections (2 échecs établis, 1 succès) :
+:engine-core:test --tests com.programmesport.SessionCompositionReceptionTest
+Après correction :
+:engine-core:test --tests com.programmesport.SessionCompositionReceptionTest --tests com.programmesport.CwEngines002GoldenTest
+Une suite moteur complète, explicitement demandée, dans le dépôt avec ressources :
+:engine-core:test
+Android ciblé :
+:app-ui:testDebugUnitTest
+ --tests com.programmesport.adaptive.NanoAssistantTest
+ --tests com.programmesport.adaptive.NanoPreparationJourneyTest
+ --tests com.programmesport.adaptive.D29AndroidRoutingTest
+ --tests com.programmesport.adaptive.CloudReceptionContractTest
+ --tests com.programmesport.adaptive.NarrationConsentReceptionTest
+ --tests com.programmesport.adaptive.NarrationRevocationRaceTest
+ --tests com.programmesport.adaptive.NarrationSettingsRevocationTest
+ --tests com.programmesport.adaptive.NarrationStorageTest
+Nano seul après renforcement des événements Wi-Fi et de l'effacement des anciennes erreurs :
+:app-ui:testDebugUnitTest --tests com.programmesport.adaptive.NanoAssistantTest --tests com.programmesport.adaptive.NanoPreparationJourneyTest
+Contre-épreuve d'arrêt pendant countTokens avant raccord à la requête annulable (échec établi) :
+:app-ui:testDebugUnitTest --tests com.programmesport.adaptive.NanoAssistantTest.stopDuringTokenCountingDoesNotStartAGenerationOrWaitForTheOwnerTimeout
+Qualification finale, code 6a58a9bbe6930e1d7999b3484898e9626a0aa332 :
+:app-ui:testDebugUnitTest --tests com.programmesport.adaptive.NanoAssistantTest --tests com.programmesport.adaptive.NanoPreparationJourneyTest :app-ui:assembleDebug
+Aucun réenregistrement CWENGINES_RECORD*, aucun replay C2, aucun connectedAndroidTest ni appel IA réel.

@@ -16,8 +16,11 @@ import java.security.MessageDigest
  * Pur, sans horloge ni réseau ; aucun recalcul ni raccord n'est fait ici.
  */
 object RouteFreshness {
-    /** En deçà, un déplacement est le même point (seuil de doublon de `RouteItinerary`). */
+    /** Legacy stop/hold proximity tolerance; not the identity of a calculated request. */
     const val MOVE_TOLERANCE_M = 5.0
+    // Request identity, not the itinerary's tolerance for duplicate stops or GPS accuracy.
+    // Freshness and late-result publication must agree even for a small deliberate map edit.
+    private fun coordinate(point: GeoPoint) = Math.round(point.lat * 1e7) to Math.round(point.lon * 1e7)
 
     enum class Change { ADDED, REMOVED, MOVED, REORDERED, RENAMED, ORIGIN_MOVED, SHAPE_CHANGED, TRAVEL_CHANGED }
 
@@ -46,7 +49,7 @@ object RouteFreshness {
     fun compare(computedFor: Request, current: Request, imported: Boolean = false): Verdict {
         val changes = mutableSetOf<Change>()
         val ids = mutableSetOf<String>()
-        if (RouteMath.distance(computedFor.origin, current.origin) > MOVE_TOLERANCE_M) changes += Change.ORIGIN_MOVED
+        if (coordinate(computedFor.origin) != coordinate(current.origin)) changes += Change.ORIGIN_MOVED
         if (computedFor.shape != current.shape) changes += Change.SHAPE_CHANGED
         if (computedFor.travel != current.travel) changes += Change.TRAVEL_CHANGED
         val before = computedFor.waypoints.associateBy { it.id }
@@ -55,7 +58,7 @@ object RouteFreshness {
         (before.keys - after.keys).let { if (it.isNotEmpty()) { changes += Change.REMOVED; ids += it } }
         (before.keys intersect after.keys).forEach { id ->
             val a = before.getValue(id); val b = after.getValue(id)
-            if (RouteMath.distance(a.point, b.point) > MOVE_TOLERANCE_M) { changes += Change.MOVED; ids += id }
+            if (coordinate(a.point) != coordinate(b.point)) { changes += Change.MOVED; ids += id }
             if (a.label != b.label) { changes += Change.RENAMED; ids += id }
         }
         val common = before.keys intersect after.keys

@@ -21,6 +21,12 @@ object SelfModel {
     const val WRITES = false
     const val SCHEDULED = false
 
+    /** Read-only C3 projection for explicit structured demands; no runtime registration. */
+    fun readCandidateCapacities(
+        pack: Pack, journal: SelfJournal, registry: CandidateCapacityRegistry,
+        selections: List<CapacitySelection>, context: CapacityReadContext,
+    ): CandidateCapacityReport = CandidateCapacityReader.read(pack, journal, registry, selections, context)
+
     /**
      * Lecture mise en cache en mémoire seulement. La clé est l'empreinte complète des entrées.
      * Aucune persistance. [readUncached] recalcule toujours.

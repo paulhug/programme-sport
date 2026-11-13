@@ -8,6 +8,20 @@ import org.junit.Test
 
 class RouteServiceTest {
     @Test
+    fun autocompleteRetainsProviderPrecisionBeforePlaceAdmission() = runBlocking {
+        val calls = mutableListOf<String>()
+        val service = RouteService { url ->
+            calls += url
+            """{"status":"OK","results":[{"x":5.3698,"y":43.2965,"fulltext":"Marseille","city":"Marseille","country":"PositionOfInterest","kind":"commune","poiType":["commune"]}]}"""
+        }
+        val place = service.search("Marseille", autocomplete = true).single()
+        assertTrue(calls.single().contains("/geocodage/completion/"))
+        assertEquals(listOf("commune"), place.categories)
+        assertFalse(com.programmesport.experience.outdoor.PlaceAdmission.providerPointConfirmable(place))
+        assertEquals(GeoPoint(43.2965, 5.3698), place.point)
+    }
+
+    @Test
     fun identicalProviderLoopsAreNotPresentedAsFiveDifferentOptions() = runBlocking {
         val response =
             javaClass.getResourceAsStream("/ign-public-loop.json")!!.bufferedReader().readText()

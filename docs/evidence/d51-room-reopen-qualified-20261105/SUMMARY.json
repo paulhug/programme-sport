@@ -1,0 +1,48 @@
+{
+  "source": "31d4e0dbdd484707dca0e868577a26883b66077b",
+  "tree": "3ef629622a0e7cd53a7cd89274e2dfb8d7c68d46",
+  "counts": {
+    "PASS": 1,
+    "FAIL": 0,
+    "ERROR": 0,
+    "SKIP": 0
+  },
+  "expectedRedPatternConfirmed": false,
+  "checks": {
+    "prerequisitesUnchanged": true,
+    "actualExitPersistedBeforeParsing": true,
+    "preparedHelpersUnchanged": true,
+    "exactSelectedClasses": true,
+    "closedFreshObserver": true,
+    "exitZero": true,
+    "sourceUnchanged": true,
+    "cleanSource": true,
+    "sameHead": true,
+    "sdkUnchanged": true,
+    "nonemptyTests": true,
+    "zeroFailureErrorSkip": true,
+    "uniqueCases": true,
+    "allExpectedClassesPresent": true,
+    "freshXml": true,
+    "observedExactlyOnce": true,
+    "unitTaskExecuted": true,
+    "trackedPathSetUnchanged": true,
+    "engineTaskNotSelected": true,
+    "exactCaseCounts": true,
+    "closedMethodIdentities": true,
+    "allSelectedTasksExecuted": true,
+    "exactSdkMethodIdentities": true
+  },
+  "gatePassed": true,
+  "lint": {
+    "status": "NOT_SELECTED",
+    "inheritedReportIgnored": true
+  },
+  "observerModeIsNotSuiteScope": "full watcher mode with exact targeted D51 real AppModel repository-backed Room close/reopen selection; not nine-module qualification",
+  "expectedClassCount": 1,
+  "actualClassCount": 1,
+  "limits": [
+    "Exact root-provided selection only; no inherited full or physical results.",
+    "AndroidTest compilation and Lint are NOT_SELECTED; no inherited report is admitted. No physical or GL execution."
+  ]
+}

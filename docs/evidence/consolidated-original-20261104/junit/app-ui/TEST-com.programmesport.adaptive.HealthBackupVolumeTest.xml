@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.HealthBackupVolumeTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:27:20.432Z" hostname="9539f5c5dc39" time="8.839">
+  <properties/>
+  <testcase name="twentyThousandSourcesRestoreExactlyAndCancellationLeavesNoPartialData" classname="com.programmesport.adaptive.HealthBackupVolumeTest" time="8.837"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

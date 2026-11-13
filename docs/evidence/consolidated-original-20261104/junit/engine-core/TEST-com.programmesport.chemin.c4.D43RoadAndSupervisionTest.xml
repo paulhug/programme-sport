@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.chemin.c4.D43RoadAndSupervisionTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:01:30.031Z" hostname="9539f5c5dc39" time="0.056">
+  <properties/>
+  <testcase name="oneAdmittedRunningMethodServesItsSecondaryRequirementsWithoutMeasuringThem" classname="com.programmesport.chemin.c4.D43RoadAndSupervisionTest" time="0.019"/>
+  <testcase name="namedHalfMarathonKeepsExactCanonicalMetresAndTheOriginalQuote" classname="com.programmesport.chemin.c4.D43RoadAndSupervisionTest" time="0.006"/>
+  <testcase name="roadImportanceKeepsAdditionalStrengthRequirementsDetermining" classname="com.programmesport.chemin.c4.D43RoadAndSupervisionTest" time="0.005"/>
+  <testcase name="unknownAndOldMarathonReferencesKeepBuiltMethodButNoInventedDose" classname="com.programmesport.chemin.c4.D43RoadAndSupervisionTest" time="0.012"/>
+  <testcase name="wholePracticeAndTechnicalComponentKeepTheirDifferentSafetyScope" classname="com.programmesport.chemin.c4.D43RoadAndSupervisionTest" time="0.014"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

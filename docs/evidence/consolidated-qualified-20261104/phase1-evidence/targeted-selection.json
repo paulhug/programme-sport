@@ -1,0 +1,22 @@
+{
+  "phase1": {
+    "app-ui": [
+      "com.programmesport.adaptive.GuideThumbnailAndroidTest"
+    ]
+  },
+  "phase2": {
+    "app-ui": [
+      "com.programmesport.adaptive.AmbitionC6ApplicationJourneyTest",
+      "com.programmesport.adaptive.DataSourcesJourney20261031Test",
+      "com.programmesport.adaptive.WorkoutStudioAdvancedJourneyTest",
+      "com.programmesport.adaptive.GoalProgramComposerJourneyTest",
+      "com.programmesport.adaptive.LivingBody2027StatesTest",
+      "com.programmesport.adaptive.DigitalBodyComparisonAccessibilityTest",
+      "com.programmesport.adaptive.DigitalBodyJourneyTest",
+      "com.programmesport.adaptive.ChaptersJourneyTest",
+      "com.programmesport.adaptive.TodayFunctionalConvergenceTest",
+      "com.programmesport.adaptive.TodayResponsiveRecipeTest",
+      "com.programmesport.adaptive.SketchFigure2027JourneyTest"
+    ]
+  }
+}

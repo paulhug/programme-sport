@@ -11,6 +11,8 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.snap
@@ -25,7 +27,9 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
@@ -106,45 +110,65 @@ private data class StoryData(val book: ChapterBook, val reports: Map<String, Ses
 
 /** Hôte : la vue (chapitres, galerie, coup d'œil) et le chapitre ouvert survivent au retour d'un bilan ou d'une activité. */
 @Composable
-internal fun Story2027(world: SelfWorld?, exercises: Map<String, Exercise>, live: Session?, act: (AskAction) -> Unit, openRecap: (String) -> Unit) {
+internal fun Story2027(world: SelfWorld?, exercises: Map<String, Exercise>, live: Session?, act: (AskAction) -> Unit, openRecap: (String) -> Unit, preparedBook: ChapterBook? = null, bookPreparedByHost: Boolean = false) {
+    val motion = rememberSportMotion()
     var view by rememberSaveable { mutableStateOf("chapters") }
     var openId by rememberSaveable { mutableStateOf<String?>(null) }
-    val data by produceState<StoryData?>(null, world) {
-        val w = world ?: return@produceState
-        value = withContext(Dispatchers.Default) {
-            runCatching {
-                val book = Chapters.book(w)
-                val reports = w.sessions.filter { it.finished != null }.associate { s ->
-                    s.id to TrainingReports.of(s, exercises, DurationView.Elapsed(s.finished!! - s.started), w.zone)
-                }
-                val records = book.years.flatMap { it.months }.flatMap { it.moments }.mapNotNull { (it.node as? SelfNode.SetRecord)?.sessionId }.toSet()
-                StoryData(book, reports, records, RecordsWall.scene(w))
-            }.getOrNull()
+    // Keep the gallery choice while its reading is refreshed; leaving the view still resets it.
+    var galleryOnlyRecords by rememberSaveable(view) { mutableStateOf(false) }
+    // Retain only the opened IDs while readings change; leaving the view clears them.
+    var recordHistoryIds by rememberSaveable(view) { mutableStateOf(emptyList<String>()) }
+    val recordsListState = rememberSaveable(view, saver = LazyListState.Saver) { LazyListState() }
+    val galleryGridState = rememberSaveable(view, saver = LazyGridState.Saver) { LazyGridState() }
+    // Key the state slot with equality, without hashing the complete journal into a movable group.
+    // A changed world owns a fresh empty slot immediately; cancelled work retains only its old slot.
+    var data by remember(world, preparedBook, bookPreparedByHost) { mutableStateOf<StoryData?>(null) }
+    LaunchedEffect(world, preparedBook, bookPreparedByHost) {
+        val w = world ?: return@LaunchedEffect
+        // The host already owns this computation: do not launch a competing cold read.
+        if (bookPreparedByHost && preparedBook == null) return@LaunchedEffect
+        withContext(Dispatchers.Main.immediate) {
+            data = withContext(Dispatchers.Default) {
+                runCatching {
+                    val book = preparedBook ?: Chapters.book(w)
+                    val reports = w.sessions.filter { it.finished != null }.associate { s ->
+                        s.id to TrainingReports.of(s, exercises, DurationView.Elapsed(s.finished!! - s.started), w.zone)
+                    }
+                    val records = book.years.flatMap { it.months }.flatMap { it.moments }.mapNotNull { (it.node as? SelfNode.SetRecord)?.sessionId }.toSet()
+                    StoryData(book, reports, records, RecordsWall.scene(w))
+                }.getOrNull()
+            }
         }
     }
     BackHandler(enabled = openId != null) { openId = null }
+    val tabsScroll = rememberScrollState()
     Column(Modifier.fillMaxSize().testTag("story")) {
-        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(Modifier.fillMaxWidth().rightOverflowFade(tabsScroll).horizontalScroll(tabsScroll).padding(horizontal = 16.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf("chapters" to "Chapitres", "records" to "Records", "gallery" to "Galerie", "glance" to "Coup d'œil", "self" to "Ce que je sais").forEach { (k, l) ->
                 FilterChip(view == k, { view = k; if (k != "chapters") openId = null }, { Text(l) }, Modifier.testTag("story-view-$k"))
             }
         }
         val d = data
         when {
+            world != null && d == null && preparedBook != null && view == "chapters" && openId == null ->
+                Book2027(preparedBook, act) { openId = it }
             world == null || d == null -> Box(Modifier.fillMaxWidth().padding(40.dp), contentAlignment = Alignment.Center) {
                 Text("Lecture de ton histoire…", Modifier.testTag("story-loading"))
             }
-            view == "gallery" -> Gallery2027(d, openRecap)
-            view == "records" -> RecordsWall2027(d, act, openRecap)
+            view == "gallery" -> Gallery2027(d, openRecap, galleryOnlyRecords, galleryGridState) { galleryOnlyRecords = it }
+            view == "records" -> RecordsWall2027(d, act, openRecap, recordHistoryIds, recordsListState) { id ->
+                recordHistoryIds = if (id in recordHistoryIds) recordHistoryIds.filterNot { it == id } else recordHistoryIds + id
+            }
             view == "glance" -> Glance2027(remember(world, live) { Glance.snapshot(world, live) })
             view == "self" -> SelfKnowledge2027(
                 world.knowledge ?: SelfKnowledge.empty("Relecture des sources en cours. Aucun constat ancien affiché."),
                 act,
             )
             else -> AnimatedContent(openId?.let(d.book::month), transitionSpec = {
-                (fadeIn(tween(260)) + slideInVertically(tween(320)) { it / 12 }) togetherWith fadeOut(tween(160))
+                if (motion) (fadeIn(tween(260)) + slideInVertically(tween(320)) { it / 12 }) togetherWith fadeOut(tween(160))
+                else EnterTransition.None togetherWith ExitTransition.None
             }, label = "chapter") { opened ->
-                if (opened == null) Book2027(d, act) { openId = it }
+                if (opened == null) Book2027(d.book, act) { openId = it }
                 else ChapterPage2027(world, d, opened, act, openRecap, { openId = it }, { view = "gallery" }) { openId = null }
             }
         }
@@ -154,8 +178,7 @@ internal fun Story2027(world: SelfWorld?, exercises: Map<String, Exercise>, live
 // ── Le livre : souvenirs, années, mois ─────────────────────────────────────────────────────────────────────────────────
 
 @Composable
-private fun Book2027(d: StoryData, act: (AskAction) -> Unit, open: (String) -> Unit) {
-    val book = d.book
+private fun Book2027(book: ChapterBook, act: (AskAction) -> Unit, open: (String) -> Unit) {
     LazyColumn(Modifier.fillMaxSize().testTag("story-book"), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 120.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)) {
         item {
@@ -163,7 +186,7 @@ private fun Book2027(d: StoryData, act: (AskAction) -> Unit, open: (String) -> U
                 Text("TON HISTOIRE", style = SportType.overline, color = MaterialTheme.colorScheme.primary)
                 Text(book.firstDay?.let { "Depuis le ${DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.FRENCH).format(it)}" } ?: "Le premier chapitre t'attend",
                     style = MaterialTheme.typography.headlineMedium, modifier = Modifier.semantics { heading() })
-                Text("Composée seulement depuis ton journal : un record est ce qui bat tout ce qui précède, une estimation le dit.",
+                Text("Tirée de ton journal. Un record bat tout ce qui le précède.",
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
@@ -315,7 +338,13 @@ private fun ChapterPage2027(
                         Text((c.kickerFr ?: if (c.scale == ChapterScale.YEAR) "L'année" else "Chapitre").uppercase(Locale.FRENCH), style = SportType.overline, color = u.onHeroMuted,
                             modifier = Modifier.testTag("chapter-kicker"))
                         Text(c.titleFr, style = MaterialTheme.typography.displaySmall, color = u.onHero, modifier = Modifier.semantics { heading() }.testTag("chapter-title"))
-                        Text(c.storyFr, style = MaterialTheme.typography.bodyLarge, color = u.onHero, modifier = Modifier.testTag("chapter-story"))
+                        // IA-6 : un récit rédigé par l'IA en ligne sur les faits du chapitre ; la phrase de l'application reste dessous.
+                        val chapterFacts = remember(c) { ChapterFacts.of(c) }
+                        val told = rememberNarration(com.programmesport.FactNarrator.Scene.CHAPTER, chapterFacts, c.titleFr, enabled = c.figures.activities > 0)
+                        told?.let { Text(it, style = MaterialTheme.typography.bodyLarge, color = u.onHero, modifier = Modifier.testTag("chapter-told")) }
+                        Text(c.storyFr, style = if (told == null) MaterialTheme.typography.bodyLarge else MaterialTheme.typography.bodySmall,
+                            color = if (told == null) u.onHero else u.onHeroMuted, modifier = Modifier.testTag("chapter-story"))
+                        if (told != null) Text("Récit rédigé par l'IA en ligne à partir des faits du chapitre.", style = MaterialTheme.typography.labelSmall, color = u.onHeroMuted)
                         c.comparedFr?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = u.onHeroMuted, modifier = Modifier.testTag("chapter-compared")) }
                     }
                 }
@@ -397,8 +426,10 @@ private fun WeekRelief(weeks: List<Pair<String, Int>>) {
 @Composable
 private fun ChapterBody(c: Chapter) {
     val ops by produceState<NativeDrawOps?>(null, c.id) {
-        value = withContext(Dispatchers.Default) {
-            runCatching { compileHolo(c.bodyHighlights.map { (id, v) -> Highlight(StructureId(id), role = when { v >= .6f -> HighlightRole.PRIMARY; v >= .3f -> HighlightRole.SECONDARY; else -> HighlightRole.STABILIZER }, intensity = v.coerceIn(.15f, 1f)) }) }.getOrNull()
+        withContext(Dispatchers.Main.immediate) {
+            value = withContext(Dispatchers.Default) {
+                runCatching { compileHolo(c.bodyHighlights.map { (id, v) -> Highlight(StructureId(id), role = when { v >= .6f -> HighlightRole.PRIMARY; v >= .3f -> HighlightRole.SECONDARY; else -> HighlightRole.STABILIZER }, intensity = v.coerceIn(.15f, 1f)) }) }.getOrNull()
+            }
         }
     }
     Surface(shape = RoundedCornerShape(28.dp), color = Ink, contentColor = Color.White, modifier = Modifier.fillMaxWidth().testTag("chapter-body")) {
@@ -449,7 +480,9 @@ private fun ShareSheet(c: Chapter, dismiss: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val image by produceState<Bitmap?>(null, c.id) {
-        value = withContext(Dispatchers.Default) { runCatching { ChapterShareImage.render(context, c) }.getOrNull() }
+        withContext(Dispatchers.Main.immediate) {
+            value = withContext(Dispatchers.Default) { runCatching { ChapterShareImage.render(context, c) }.getOrNull() }
+        }
     }
     // Survit à la rotation : le retour du sélecteur retrouve son fichier.
     var pending by rememberSaveable { mutableStateOf<String?>(null) }
@@ -500,9 +533,10 @@ private fun ShareSheet(c: Chapter, dismiss: () -> Unit) {
  * entière et propose les mêmes gestes en actions.
  */
 @Composable
-private fun RecordsWall2027(d: StoryData, act: (AskAction) -> Unit, openRecap: (String) -> Unit) {
+private fun RecordsWall2027(d: StoryData, act: (AskAction) -> Unit, openRecap: (String) -> Unit,
+    historyIds: List<String>, listState: LazyListState, toggleHistory: (String) -> Unit) {
     val wall = d.wall
-    LazyColumn(Modifier.fillMaxSize().testTag("records-wall"), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 120.dp),
+    LazyColumn(Modifier.fillMaxSize().testTag("records-wall"), state = listState, contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 120.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)) {
         item {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -513,13 +547,15 @@ private fun RecordsWall2027(d: StoryData, act: (AskAction) -> Unit, openRecap: (
             }
         }
         wall.emptyFr?.let { e -> item { EmptyCard(e, "records-empty") } }
-        items(wall.records, key = { it.id }) { r -> RecordCard(r, r.sessionId?.let(d.reports::get), act, openRecap) }
+        items(wall.records, key = { it.id }) { r ->
+            RecordCard(r, r.sessionId?.let(d.reports::get), act, openRecap, r.id in historyIds) { toggleHistory(r.id) }
+        }
     }
 }
 
 @Composable
-private fun RecordCard(r: WallRecord, report: SessionReport?, act: (AskAction) -> Unit, openRecap: (String) -> Unit) {
-    var history by rememberSaveable(r.id) { mutableStateOf(false) }
+private fun RecordCard(r: WallRecord, report: SessionReport?, act: (AskAction) -> Unit, openRecap: (String) -> Unit,
+    history: Boolean, toggleHistory: () -> Unit) {
     val openSource = { r.node?.let { act(AskAction.Open(it)) } ?: Unit }
     // Le chiffre géant garde 88 dp quelle que soit la taille de texte : déjà lisible à bout de bras, il ne déborde jamais.
     val heroSize = with(androidx.compose.ui.platform.LocalDensity.current) { 88.dp.toSp() }
@@ -532,7 +568,7 @@ private fun RecordCard(r: WallRecord, report: SessionReport?, act: (AskAction) -
             customActions = listOfNotNull(
                 androidx.compose.ui.semantics.CustomAccessibilityAction("Ouvrir la source") { openSource(); true },
                 report?.let { androidx.compose.ui.semantics.CustomAccessibilityAction("Ouvrir le bilan de la séance") { openRecap(r.sessionId!!); true } },
-                androidx.compose.ui.semantics.CustomAccessibilityAction(if (history) "Masquer l'historique" else "Voir l'historique") { history = !history; true },
+                androidx.compose.ui.semantics.CustomAccessibilityAction(if (history) "Masquer l'historique" else "Voir l'historique") { toggleHistory(); true },
             )
         }.testTag("record-${r.id}")) {
         Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -556,7 +592,7 @@ private fun RecordCard(r: WallRecord, report: SessionReport?, act: (AskAction) -
                     modifier = Modifier.size(56.dp).testTag("record-signature-${r.id}")) {
                     SignatureArt(report, Modifier.fillMaxSize().padding(4.dp), animate = false, rings = false)
                 }
-                TextButton({ history = !history }, Modifier.heightIn(min = 48.dp).testTag("record-history-toggle-${r.id}")) {
+                TextButton(toggleHistory, Modifier.heightIn(min = 48.dp).testTag("record-history-toggle-${r.id}")) {
                     Text(if (history) "Masquer l'historique" else "Historique · ${r.improvements} amélioration${if (r.improvements > 1) "s" else ""}", color = Violet)
                 }
             }
@@ -612,21 +648,22 @@ private fun SignatureTile(r: SessionReport, record: Boolean, modifier: Modifier 
 }
 
 @Composable
-private fun Gallery2027(d: StoryData, openRecap: (String) -> Unit) {
-    var onlyRecords by rememberSaveable { mutableStateOf(false) }
+private fun Gallery2027(d: StoryData, openRecap: (String) -> Unit, onlyRecords: Boolean,
+    gridState: LazyGridState, chooseRecords: (Boolean) -> Unit) {
     // Le plus récent d'abord : les mois du livre, puis leurs séances closes dans l'ordre inverse du temps.
     val byMonth = d.book.years.flatMap { it.months }.map { m -> m to m.signatures.reversed().filter { it in d.reports && (!onlyRecords || it in d.recordSessions) } }
         .filter { it.second.isNotEmpty() }
-    LazyVerticalGrid(GridCells.Adaptive(104.dp), Modifier.fillMaxSize().testTag("gallery"), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 120.dp),
+    LazyVerticalGrid(GridCells.Adaptive(104.dp), Modifier.fillMaxSize().testTag("gallery"), state = gridState, contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 120.dp),
         horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         item(span = { GridItemSpan(maxLineSpan) }) {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text("GALERIE DES SIGNATURES", style = SportType.overline, color = MaterialTheme.colorScheme.primary)
-                Text("${d.reports.size} œuvre${if (d.reports.size > 1) "s" else ""}, chacune dessinée par une séance réelle", style = MaterialTheme.typography.titleMedium,
+                Text(if (d.reports.isEmpty()) "Ta galerie se remplira avec tes séances."
+                    else "${d.reports.size} œuvre${if (d.reports.size > 1) "s" else ""}, chacune dessinée par une séance réelle", style = MaterialTheme.typography.titleMedium,
                     modifier = Modifier.semantics { heading() })
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FilterChip(!onlyRecords, { onlyRecords = false }, { Text("Toutes") }, Modifier.testTag("gallery-all"))
-                    FilterChip(onlyRecords, { onlyRecords = true }, { Text("Avec un record") }, Modifier.testTag("gallery-records"),
+                    FilterChip(!onlyRecords, { chooseRecords(false) }, { Text("Toutes") }, Modifier.testTag("gallery-all"))
+                    FilterChip(onlyRecords, { chooseRecords(true) }, { Text("Avec un record") }, Modifier.testTag("gallery-records"),
                         leadingIcon = { Box(Modifier.size(8.dp).clip(CircleShape).background(Gold)) })
                 }
             }
@@ -658,7 +695,7 @@ private fun Glance2027(g: GlanceSnapshot) {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text("COUP D'ŒIL", style = SportType.overline, color = MaterialTheme.colorScheme.primary)
                 Text("Ton écran d'accueil, sans ouvrir l'application", style = MaterialTheme.typography.headlineSmall, modifier = Modifier.semantics { heading() })
-                Text("Aperçu exact du widget, calculé maintenant depuis ton journal. Sur l'écran d'accueil, il se met à jour avec le journal et au moins toutes les 30 minutes, sans réveiller le téléphone.",
+                Text("Le widget de ton écran d'accueil.",
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("glance-pending"))
             }
         }
@@ -704,8 +741,10 @@ private fun Wallpaper(content: @Composable () -> Unit) {
 @Composable
 private fun rememberGlanceFigure(g: GlanceSnapshot): NativeDrawOps? {
     val ops by produceState<NativeDrawOps?>(null, g.highlights) {
-        value = withContext(Dispatchers.Default) {
-            runCatching { compileHolo(g.highlights.map { (id, v) -> Highlight(StructureId(id), role = if (v >= .6f) HighlightRole.PRIMARY else HighlightRole.SECONDARY, intensity = v.coerceIn(.2f, 1f)) }) }.getOrNull()
+        withContext(Dispatchers.Main.immediate) {
+            value = withContext(Dispatchers.Default) {
+                runCatching { compileHolo(g.highlights.map { (id, v) -> Highlight(StructureId(id), role = if (v >= .6f) HighlightRole.PRIMARY else HighlightRole.SECONDARY, intensity = v.coerceIn(.2f, 1f)) }) }.getOrNull()
+            }
         }
     }
     return ops
@@ -775,4 +814,11 @@ private fun LiveNotice(l: GlanceLive) {
             }
         }
     }
+}
+
+/** Les faits d'un chapitre que l'IA en ligne peut raconter : la phrase de l'application, la comparaison, les moments, les périodes. */
+internal object ChapterFacts {
+    fun of(c: Chapter): List<String> = listOfNotNull(c.storyFr, c.kickerFr?.let { "Période marquante : $it" }, c.comparedFr) +
+        c.moments.take(6).map { "Moment du ${it.day} : ${it.titleFr} · ${it.detailFr}" } +
+        c.periods.take(3).map { "${it.titleFr} : ${it.detailFr}" }
 }

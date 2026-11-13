@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.CapabilityUiIntegrationTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:19:24.392Z" hostname="9539f5c5dc39" time="0.382">
+  <properties/>
+  <testcase name="draftSurvivesReviewReconstructionAndOnlyExplicitConfirmationWrites" classname="com.programmesport.adaptive.CapabilityUiIntegrationTest" time="0.116"/>
+  <testcase name="revokedHealthConsentPreventsUiAndModelHistoryRead" classname="com.programmesport.adaptive.CapabilityUiIntegrationTest" time="0.068"/>
+  <testcase name="existingUiPauseGestureUsesSameDraftAndRejectsStaleGoal" classname="com.programmesport.adaptive.CapabilityUiIntegrationTest" time="0.076"/>
+  <testcase name="uiAndCopilotReadAndCalculateFromSameSnapshotWithoutBusinessWrites" classname="com.programmesport.adaptive.CapabilityUiIntegrationTest" time="0.064"/>
+  <testcase name="destinationIsDeliveredToExistingHostAndMissingEntityDoesNotOpen" classname="com.programmesport.adaptive.CapabilityUiIntegrationTest" time="0.055"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

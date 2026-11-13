@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.OutdoorRoadbookStoreTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:39:22.545Z" hostname="9539f5c5dc39" time="0.126">
+  <properties/>
+  <testcase name="declaredStagesSurviveProcessDeathAndForgetRemovesOnlyTheRoadbook" classname="com.programmesport.adaptive.OutdoorRoadbookStoreTest" time="0.112"/>
+  <testcase name="withoutAStoreNothingIsWrittenBesideTheResumeSnapshot" classname="com.programmesport.adaptive.OutdoorRoadbookStoreTest" time="0.01"/>
+  <testcase name="roundTripIsEncryptedAndRefusesAnotherGeometry" classname="com.programmesport.adaptive.OutdoorRoadbookStoreTest" time="0.003"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

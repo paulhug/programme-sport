@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.chemin.c5.D35ManualProtocolsTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:01:31.640Z" hostname="9539f5c5dc39" time="0.052">
+  <properties/>
+  <testcase name="sixRealManualProtocolsYieldExactDatedMeasurementsWithoutInferringReadinessOrValidity" classname="com.programmesport.chemin.c5.D35ManualProtocolsTest" time="0.019"/>
+  <testcase name="boundsAndClosedConditionsRejectUnsupportedComparisonsAndCatalogVariants" classname="com.programmesport.chemin.c5.D35ManualProtocolsTest" time="0.012"/>
+  <testcase name="proseDeclarationsWrongVersionsAndOtherSidesNeverBecomeComparableScores" classname="com.programmesport.chemin.c5.D35ManualProtocolsTest" time="0.02"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

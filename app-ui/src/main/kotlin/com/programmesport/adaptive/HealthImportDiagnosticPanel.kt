@@ -11,88 +11,99 @@ import androidx.compose.ui.unit.dp
 import com.programmesport.healtharchive.*
 import kotlinx.serialization.json.*
 import java.time.*
+import kotlinx.coroutines.ensureActive
 
 internal fun taskResultLabel(result: HealthTaskResult)=when(result) {
-    HealthTaskResult.PENDING -> "à lire / interrompue"
-    HealthTaskResult.SUCCESS -> "réussie"
-    HealthTaskResult.EMPTY -> "vide"
-    HealthTaskResult.MISSING_PERMISSION -> "permission absente"
+    HealthTaskResult.PENDING -> "à reprendre"
+    HealthTaskResult.SUCCESS -> "terminée"
+    HealthTaskResult.EMPTY -> "aucun élément"
+    HealthTaskResult.MISSING_PERMISSION -> "autorisation manquante"
     HealthTaskResult.UNAVAILABLE -> "non disponible"
-    HealthTaskResult.SOURCE_ERROR -> "erreur source"
-    HealthTaskResult.LOCAL_ERROR -> "erreur locale"
+    HealthTaskResult.SOURCE_ERROR -> "lecture impossible"
+    HealthTaskResult.LOCAL_ERROR -> "enregistrement impossible"
 }
 internal fun importStageLabel(stage: HealthImportStage)=when(stage) {
-    HealthImportStage.PREPARATION -> "préparation de la tâche"
-    HealthImportStage.PERMISSION -> "vérification des permissions"
-    HealthImportStage.REQUEST -> "construction de la requête Samsung"
-    HealthImportStage.SDK_READ -> "appel au SDK"
-    HealthImportStage.SDK_RESPONSE -> "contrôle de la réponse SDK"
-    HealthImportStage.MAPPING -> "conversion Samsung → archive brute"
-    HealthImportStage.PAGE_VALIDATION -> "validation de la page et du curseur"
-    HealthImportStage.PAGE_ENCODING -> "encodage de la page"
+    HealthImportStage.PREPARATION -> "préparation"
+    HealthImportStage.PERMISSION -> "vérification des autorisations"
+    HealthImportStage.REQUEST -> "préparation de la lecture"
+    HealthImportStage.SDK_READ -> "lecture Samsung Health"
+    HealthImportStage.SDK_RESPONSE -> "vérification des données"
+    HealthImportStage.MAPPING -> "préparation des données"
+    HealthImportStage.PAGE_VALIDATION -> "vérification des données"
+    HealthImportStage.PAGE_ENCODING -> "préparation de l’enregistrement"
     HealthImportStage.STORAGE_READ -> "lecture du stockage local"
-    HealthImportStage.STORAGE_QUOTA -> "contrôle du quota local"
-    HealthImportStage.STORAGE_APPEND -> "transaction SQLCipher"
-    HealthImportStage.STORAGE_CHUNKS -> "écriture des blocs chiffrés"
-    HealthImportStage.STORAGE_CURSOR -> "écriture de l’état et du curseur"
-    HealthImportStage.PUBLISH_STATE -> "actualisation de l’interface"
+    HealthImportStage.STORAGE_QUOTA -> "vérification de l’espace disponible"
+    HealthImportStage.STORAGE_APPEND -> "enregistrement"
+    HealthImportStage.STORAGE_CHUNKS -> "enregistrement"
+    HealthImportStage.STORAGE_CURSOR -> "enregistrement de la progression"
+    HealthImportStage.PUBLISH_STATE -> "mise à jour de l’écran"
 }
 internal fun samsungTaskContext(task: HealthImportTask,label: (String)->String): String {
     fun text(key: String)=(task.spec[key] as? JsonPrimitive)?.contentOrNull
     val kind=text("kind").orEmpty()
     val mode=kind.substringBefore(':')
     val family=if(mode=="ASSOCIATED_SLEEP")text("child").orEmpty() else kind.substringAfter(':')
-    val operation=when(mode) { "RECORD"->"readData";"TOTAL"->"aggregateData";"CHANGES"->"readChanges";"ASSOCIATED_SLEEP"->"readAssociatedData";else->"inconnue" }
+    val operation=when(mode) { "RECORD"->"Mesures";"TOTAL"->"Totaux";"CHANGES"->"Mises à jour";"ASSOCIATED_SLEEP"->"Détails du sommeil";else->"Données" }
     val dates=try {
         val a=LocalDate.parse(text("from"));val b=LocalDate.parse(text("until"));val zone=ZoneId.of(text("zone"))
         val instant=mode=="CHANGES" || mode=="RECORD" && family!="ENERGY_SCORE"
         "$a → $b (fin exclue) · $zone" + when {
             instant -> "\n${a.atStartOfDay(zone).toInstant()} → ${b.atStartOfDay(zone).toInstant()}"
-            mode=="ASSOCIATED_SLEEP" -> " · contexte du sommeil parent ; requête par association sans filtre temporel"
-            else -> " · filtre local"
+            mode=="ASSOCIATED_SLEEP" -> " · détails liés à la nuit"
+            else -> " · dates locales"
         }
-    } catch(_: Exception) { "Fenêtre héritée de l’ancien import ; non enregistrée dans cette tâche." }
-    return "${label(family)} · $mode / $operation\n$dates"
+    } catch(_: Exception) { "Période non disponible pour cet ancien import." }
+    return "${label(family)} · $operation\n$dates"
 }
 
 /** Local, protected screen. Only validated task context and the closed diagnostic vocabulary. */
-@Composable internal fun HealthImportDiagnosticPanel(run: HealthImportRun,familyLabel: (String)->String) {
-    if(HealthImportIdentity.source(run)!=HealthImportSource.SAMSUNG_DIRECT)return
+@Composable internal fun HealthImportDiagnosticPanel(run: HealthImportRun,familyLabel: (String)->String) =
+    HealthImportDiagnosticPanel(run,emptyMap(),familyLabel)
+
+@Composable internal fun HealthImportDiagnosticPanel(run:HealthImportRun,dailyFaults:Map<String,HealthImportFault>,familyLabel:(String)->String) {
+    val source=HealthImportIdentity.source(run)
+    if(source !in setOf(HealthImportSource.SAMSUNG_DIRECT,HealthImportSource.HEALTH_CONNECT))return
     var expanded by rememberSaveable(run.id) { mutableStateOf(false) }
     val failures=run.tasks.count {it.failed}
-    if(run.partial)Text("Import partiel · $failures tâche(s) à examiner. Les données conservées ne couvrent pas toute la sélection.",style=MaterialTheme.typography.bodyMedium)
+    if(source==HealthImportSource.SAMSUNG_DIRECT && run.partial)Text("Import partiel · $failures étape(s) à reprendre.",style=MaterialTheme.typography.bodyMedium)
     TextButton(onClick={expanded=!expanded},modifier=Modifier.testTag("health-import-diagnostic")) {
-        Text(if(expanded)"Masquer les sources et le diagnostic" else "Sources et diagnostic de cet import${if(run.partial)" partiel" else ""}")
+        Text(if(expanded)"Masquer le détail" else "Détail de cet import${if(run.partial)" partiel" else ""}")
     }
-    if(expanded)SignatureSurface(SignatureTone.CALM) {HealthImportDiagnosticContent(run,familyLabel)}
+    if(expanded)SignatureSurface(SignatureTone.CALM) {HealthImportDiagnosticContent(run,dailyFaults,familyLabel)}
 }
 
 /** Kept behind Sources and diagnostic, including when embedded in pending-import recovery. */
-@Composable internal fun HealthImportDiagnosticContent(run:HealthImportRun,familyLabel:(String)->String) {
+@Composable internal fun HealthImportDiagnosticContent(run:HealthImportRun,familyLabel:(String)->String) =
+    HealthImportDiagnosticContent(run,emptyMap(),familyLabel)
+
+@Composable internal fun HealthImportDiagnosticContent(run:HealthImportRun,dailyFaults:Map<String,HealthImportFault>,familyLabel:(String)->String) {
+    if(HealthImportIdentity.source(run)==HealthImportSource.HEALTH_CONNECT) {
+        HealthConnectTechnicalFaults(run,familyLabel,dailyFaults)
+        return
+    }
     if(HealthImportIdentity.source(run)!=HealthImportSource.SAMSUNG_DIRECT)return
     var page by rememberSaveable(run.id) { mutableIntStateOf(0) }
-    Text("Bilan du traitement",style=MaterialTheme.typography.titleMedium)
+    Text("Bilan de l’import",style=MaterialTheme.typography.titleMedium)
     run.firstTaskId?.let { id -> run.tasks.indexOfFirst { it.id==id }.takeIf { it>=0 }?.let { index ->
-        Text("Première tâche observée : n°${index+1}\n${samsungTaskContext(run.tasks[index],familyLabel)}",style=MaterialTheme.typography.bodySmall)
+        Text("Première étape : ${index+1}\n${samsungTaskContext(run.tasks[index],familyLabel)}",style=MaterialTheme.typography.bodySmall)
     } }
     val failures=run.tasks.filter { it.failed }
-    Text("Appels SDK tracés : ${run.tasks.sumOf { it.requests }} · réponses tracées : ${run.tasks.sumOf { it.responses }}. Les appels anciens ou interrompus avant enregistrement du diagnostic ne sont pas comptabilisés.",style=MaterialTheme.typography.bodySmall)
-    Text("Une réponse SDK volumineuse peut être conservée en plusieurs pages locales, dans une seule transaction.",style=MaterialTheme.typography.bodySmall)
-    if(run.partial)Text("Import partiel : ${failures.size} tâche(s) en échec. Les données conservées ne couvrent pas toute la sélection.",color=MaterialTheme.colorScheme.error)
+    Text("${run.tasks.sumOf { it.requests }} lectures · ${run.tasks.sumOf { it.responses }} réponses enregistrées.",style=MaterialTheme.typography.bodySmall)
+    Text("Les données sont enregistrées ensemble, même lorsqu’elles occupent plusieurs pages.",style=MaterialTheme.typography.bodySmall)
+    if(run.partial)Text("Import partiel · ${failures.size} étape(s) incomplète(s).",color=MaterialTheme.colorScheme.error)
     val focused=run.diagnostic?.takeIf { it.fault!=null } ?: failures.firstOrNull()?.diagnostic ?: run.diagnostic
     focused?.let { diagnostic ->
         val index=run.tasks.indexOfFirst { it.id==diagnostic.taskId }
         if(index>=0) {
-            Text("${if(diagnostic.fault!=null)"Échec" else "Dernière tâche"} n°${index+1} · réf. ${diagnostic.taskId.takeLast(12)} · prochaine page locale ${diagnostic.page}\n${samsungTaskContext(run.tasks[index],familyLabel)}")
-            Text("Étape : ${importStageLabel(diagnostic.stage)} (${diagnostic.stage})",style=MaterialTheme.typography.bodySmall)
-            Text(if(diagnostic.responseReceived)"Réponse SDK reçue${diagnostic.responseRecords?.let { " : $it élément(s)" }.orEmpty()}." else "Aucune réponse SDK enregistrée dans ce diagnostic.",style=MaterialTheme.typography.bodySmall)
-            diagnostic.mappingIndex?.let { Text("Conversion de l’élément n°${it+1} de la page ; identifiant masqué.",style=MaterialTheme.typography.bodySmall) }
-            diagnostic.fault?.let { fault -> Text("${fault.code} · ${fault.reason}${fault.sdkCode?.let { " · code SDK $it" }.orEmpty()}",style=MaterialTheme.typography.bodySmall) }
+            Text("${if(diagnostic.fault!=null)"Étape interrompue" else "Dernière étape"} : ${index+1}\n${samsungTaskContext(run.tasks[index],familyLabel)}")
+            Text("Étape : ${importStageLabel(diagnostic.stage)}",style=MaterialTheme.typography.bodySmall)
+            Text(if(diagnostic.responseReceived)"Samsung Health a répondu${diagnostic.responseRecords?.let { " : $it élément(s)" }.orEmpty()}." else "Aucune réponse enregistrée pour cette étape.",style=MaterialTheme.typography.bodySmall)
+            diagnostic.mappingIndex?.let { Text("Préparation de l’élément ${it+1} de cette page.",style=MaterialTheme.typography.bodySmall) }
+            diagnostic.fault?.let { fault -> Text("L’import s’est arrêté pendant cette étape.",style=MaterialTheme.typography.bodySmall) }
         }
     }
-    Text("Bilan des tâches (${run.tasks.size})",style=MaterialTheme.typography.titleMedium,modifier=Modifier.testTag("health-import-tasks"))
-        Text("${RecipeIdentity.label}\n${BuildConfig.SOURCE_REVISION}",style=MaterialTheme.typography.bodySmall)
-        Text("Une tâche correspond à une famille, un mode et une fenêtre. « Vide » signifie lecture réussie sans élément, jamais erreur ignorée.",style=MaterialTheme.typography.bodySmall)
+    Text("Bilan des étapes (${run.tasks.size})",style=MaterialTheme.typography.titleMedium,modifier=Modifier.testTag("health-import-tasks"))
+        Text("Chaque étape couvre une catégorie et une période. Une étape sans élément est une lecture terminée, pas une erreur ignorée. Les lectures anciennes ou interrompues avant l’enregistrement du bilan ne sont pas comptées.",style=MaterialTheme.typography.bodySmall)
         run.tasks.groupBy { it.spec["kind"]?.jsonPrimitive?.content.orEmpty()+":"+(it.spec["child"]?.jsonPrimitive?.content.orEmpty()) }.values.forEach { tasks ->
             val counts=tasks.groupingBy { it.effectiveResult }.eachCount()
             Text(samsungTaskContext(tasks.first(),familyLabel).substringBefore('\n')+" : "+counts.entries.joinToString { "${it.value} ${taskResultLabel(it.key)}" },style=MaterialTheme.typography.bodySmall)
@@ -100,12 +111,90 @@ internal fun samsungTaskContext(task: HealthImportTask,label: (String)->String):
         run.tasks.drop(page*20).take(20).forEachIndexed { offset,task ->
             Surface(shape=RoundedCornerShape(18.dp),color=MaterialTheme.colorScheme.surfaceContainerLow,modifier=Modifier.fillMaxWidth()) {
             Column(Modifier.padding(14.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {
-            Text("Tâche ${page*20+offset+1} · ${taskResultLabel(task.effectiveResult)} · ${task.cursor?.page ?: 0} page(s) conservée(s)")
+            Text("Étape ${page*20+offset+1} · ${taskResultLabel(task.effectiveResult)} · ${task.cursor?.page ?: 0} page(s) conservée(s)")
             Text(samsungTaskContext(task,familyLabel),style=MaterialTheme.typography.bodySmall)
-            task.diagnostic?.fault?.let { Text("${it.code} · ${importStageLabel(it.stage)} · ${it.reason}",style=MaterialTheme.typography.bodySmall) }
+            task.diagnostic?.fault?.let { Text("Interruption pendant : ${importStageLabel(it.stage)}",style=MaterialTheme.typography.bodySmall) }
             }
             }
         }
-        if(page>0)TextButton(onClick={page--}) { Text("Tâches précédentes") }
-        if((page+1)*20<run.tasks.size)TextButton(onClick={page++}) { Text("Tâches suivantes") }
+        if(page>0)TextButton(onClick={page--}) { Text("Étapes précédentes") }
+        if((page+1)*20<run.tasks.size)TextButton(onClick={page++}) { Text("Étapes suivantes") }
+}
+
+/** No request context or raw exception is rendered, even for closed imports with no pages. */
+@Composable private fun HealthConnectTechnicalFaults(run:HealthImportRun,familyLabel:(String)->String,dailyFaults:Map<String,HealthImportFault>) {
+    Text("Diagnostic technique Health Connect",style=MaterialTheme.typography.titleMedium)
+    val faults=run.tasks.mapNotNull { task -> task.diagnostic?.fault?.let { fault ->
+        val type=(task.spec["type"] as? JsonPrimitive)?.contentOrNull
+            ?.takeIf {it in AndroidHealthConnectArchiveTransport.types}
+        listOf(type,fault.stage.name,fault.code.name,fault.reason.name,fault.exceptionClass?.className,"Enregistrements")
+    } }.plus(dailyFaults.filterKeys {it in HealthConnectDailyAggregateReader.types}.toSortedMap().map { (type,fault)->
+        listOf(type,fault.stage.name,fault.code.name,fault.reason.name,fault.exceptionClass?.className,"Totaux journaliers")
+    }).distinct()
+    if(faults.isEmpty())Text("Aucune cause technique conservée pour cet import.")
+    faults.forEach { row ->
+        Column(Modifier.padding(vertical=8.dp),verticalArrangement=Arrangement.spacedBy(4.dp)) {
+            Text(row[0]?.let(familyLabel) ?: "Famille Health Connect",style=MaterialTheme.typography.titleSmall)
+            Text("Lecture : ${row[5]}",style=MaterialTheme.typography.bodySmall)
+            Text("Étape : ${row[1]}",style=MaterialTheme.typography.bodySmall)
+            Text("Code : ${row[2]}",style=MaterialTheme.typography.bodySmall)
+            Text("Raison : ${row[3]}",style=MaterialTheme.typography.bodySmall)
+            Text("Exception : ${row[4] ?: "non conservée pour cet ancien import"}",style=MaterialTheme.typography.bodySmall)
+        }
+    }
+}
+
+/** Read-only summary of the actual archive pages; never substitutes the requested end date. */
+@Composable internal fun HealthConnectImportSummary(run: HealthImportRun,data: HealthDataStore) {
+    val families=run.tasks.groupBy { it.spec["type"]?.jsonPrimitive?.content.orEmpty() }
+    var latest by remember(run.id,run.pages) { mutableStateOf<Map<String,Instant>>(emptyMap()) }
+    var datesReady by remember(run.id,run.pages,run.status) { mutableStateOf(false) }
+    LaunchedEffect(run.id,run.pages,run.status) {
+        if(run.status in setOf(HealthImportStatus.REVIEW,HealthImportStatus.CONFIRMED,HealthImportStatus.PAUSED)) {
+            latest=try { kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                val dates=mutableMapOf<String,Instant>()
+                for(page in 0 until run.pages) {
+                    kotlinx.coroutines.currentCoroutineContext().ensureActive()
+                    data.pendingPage(run.id,page).upserts.forEach { record ->
+                        val date=Instant.parse(record.time.end ?: record.time.start)
+                        if(dates[record.key.type]?.let { date>it }!=false)dates[record.key.type]=date
+                    }
+                }
+                dates
+            } } catch(c:kotlinx.coroutines.CancellationException) { throw c }
+            catch(t:Throwable) {
+                if(t is ThreadDeath || com.programmesport.ScreenFailures.fatal(t))throw t
+                emptyMap()
+            }
+            datesReady=true
+        }
+    }
+    val finished=families.values.count { tasks -> tasks.all { it.settled } }
+    Text(if(run.status==HealthImportStatus.CONFIRMED)"Bilan de l’import confirmé" else "Bilan de la lecture",style=MaterialTheme.typography.titleMedium)
+    Text("$finished / ${families.size} familles vérifiées",modifier=Modifier.testTag("hc-family-progress"))
+    if(run.status!=HealthImportStatus.CONFIRMED)Text("Les éléments lus restent en attente de ta confirmation.",style=MaterialTheme.typography.bodySmall)
+    families.forEach { (type,tasks) ->
+        fun unsupported(task:HealthImportTask)=task.effectiveResult==HealthTaskResult.UNAVAILABLE && task.diagnostic?.fault?.reason==HealthFailureReason.SDK_UNSUPPORTED_OPERATION
+        val permanentlyUnavailable=tasks.isNotEmpty() && tasks.all(::unsupported)
+        val failure=tasks.firstOrNull { it.failed && !unsupported(it) } ?: tasks.firstOrNull { it.failed }
+        val complete=tasks.all { it.cursor?.complete==true && !it.failed }
+        val count=tasks.sumOf { it.records ?: 0 }
+        val detail=when {
+            failure?.diagnostic?.fault?.code==HealthImportCode.HEALTH_CONNECT_HISTORY_PERMISSION_REQUIRED -> "historique étendu non autorisé"
+            failure?.effectiveResult==HealthTaskResult.MISSING_PERMISSION -> "autorisation manquante"
+            permanentlyUnavailable -> "non disponible sur ce téléphone"
+            failure!=null && unsupported(failure) -> "lecture incomplète · à reprendre"
+            failure?.effectiveResult==HealthTaskResult.UNAVAILABLE -> "source indisponible · à réessayer"
+            failure!=null -> "lecture incomplète · à réessayer"
+            !complete -> if(run.status==HealthImportStatus.PAUSED)"lecture en pause" else "lecture en cours"
+            tasks.any { it.records==null } -> "comptage non disponible pour cet ancien import"
+            count==0 -> "aucune donnée sur cette période"
+            else -> (if(count==1)"1 donnée lue" else "$count données lues") + (latest[type]?.let {
+                " jusqu’au "+it.atZone(importDisplayZone(run.request["hcChoice"] as? JsonObject ?: run.request))
+                    .format(java.time.format.DateTimeFormatter.ofPattern("d MMMM yyyy",java.util.Locale.FRENCH))
+            } ?: if(datesReady)" · date non disponible" else " · vérification de la dernière date…")
+        }
+        Text("${hcLabel(type)} : $detail",style=MaterialTheme.typography.bodyMedium,
+            modifier=Modifier.testTag("hc-family-summary-$type"))
+    }
 }

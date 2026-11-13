@@ -1,0 +1,245 @@
+{
+  "receiptPatches": 26,
+  "failedClasses": 59,
+  "coveredByModifiedTestFile": [
+    {
+      "class": "com.programmesport.CwEngines002GoldenTest",
+      "failedCases": 1
+    },
+    {
+      "class": "com.programmesport.adaptive.ActivityCourseBindingTest",
+      "failedCases": 1
+    },
+    {
+      "class": "com.programmesport.adaptive.AmbitionAdoptionTest",
+      "failedCases": 1
+    },
+    {
+      "class": "com.programmesport.adaptive.AmbitionConfigurationTest",
+      "failedCases": 1
+    },
+    {
+      "class": "com.programmesport.adaptive.AmbitionDeclarationSourceRepositoryTest",
+      "failedCases": 3
+    },
+    {
+      "class": "com.programmesport.adaptive.AmbitionPlannedSessionSafetyTest",
+      "failedCases": 1
+    },
+    {
+      "class": "com.programmesport.adaptive.AmbitionRecreationJourneyTest",
+      "failedCases": 1
+    },
+    {
+      "class": "com.programmesport.adaptive.AmbitionRevisionControllerTest",
+      "failedCases": 1
+    },
+    {
+      "class": "com.programmesport.adaptive.AquaticLearningPersistenceTest",
+      "failedCases": 1
+    },
+    {
+      "class": "com.programmesport.adaptive.AssistantMemoryIntegrationTest",
+      "failedCases": 4
+    },
+    {
+      "class": "com.programmesport.adaptive.AssistantPurgeRaceTest",
+      "failedCases": 2
+    },
+    {
+      "class": "com.programmesport.adaptive.AuditResetIntegrationTest",
+      "failedCases": 1
+    },
+    {
+      "class": "com.programmesport.adaptive.BackupConvergenceSafetyTest",
+      "failedCases": 2
+    },
+    {
+      "class": "com.programmesport.adaptive.BatteryCanonicalJourneyTest",
+      "failedCases": 4
+    },
+    {
+      "class": "com.programmesport.adaptive.BenchmarkIntegrationTest",
+      "failedCases": 3
+    },
+    {
+      "class": "com.programmesport.adaptive.CalibrationIntegrationTest",
+      "failedCases": 1
+    },
+    {
+      "class": "com.programmesport.adaptive.CoachCycleIntegrationTest",
+      "failedCases": 2
+    },
+    {
+      "class": "com.programmesport.adaptive.CoachJourneyTest",
+      "failedCases": 2
+    },
+    {
+      "class": "com.programmesport.adaptive.CorrectionIntegrationTest",
+      "failedCases": 3
+    },
+    {
+      "class": "com.programmesport.adaptive.D37MainPracticeJourneyTest",
+      "failedCases": 1
+    },
+    {
+      "class": "com.programmesport.adaptive.DetailedBodyJourneyTest",
+      "failedCases": 2
+    },
+    {
+      "class": "com.programmesport.adaptive.EditorialExportRelayTest",
+      "failedCases": 2
+    },
+    {
+      "class": "com.programmesport.adaptive.EditorialPersistenceTest",
+      "failedCases": 1
+    },
+    {
+      "class": "com.programmesport.adaptive.EncryptedBackupIntegrationTest",
+      "failedCases": 6
+    },
+    {
+      "class": "com.programmesport.adaptive.EquipmentRangeIntegrationTest",
+      "failedCases": 3
+    },
+    {
+      "class": "com.programmesport.adaptive.ExtendedRunningJourneyTest",
+      "failedCases": 4
+    },
+    {
+      "class": "com.programmesport.adaptive.FeatureDiscoveryJourneyTest",
+      "failedCases": 2
+    },
+    {
+      "class": "com.programmesport.adaptive.FunctionalConvergenceRepositoryTest",
+      "failedCases": 1
+    },
+    {
+      "class": "com.programmesport.adaptive.GoalLifecycleJourneyTest",
+      "failedCases": 2
+    },
+    {
+      "class": "com.programmesport.adaptive.HealthIntegrationTest",
+      "failedCases": 6
+    },
+    {
+      "class": "com.programmesport.adaptive.HealthSyncIntegrationTest",
+      "failedCases": 2
+    },
+    {
+      "class": "com.programmesport.adaptive.HeldPathRepositoryTest",
+      "failedCases": 5
+    },
+    {
+      "class": "com.programmesport.adaptive.HeldPathTwelveWeekJourneyTest",
+      "failedCases": 1
+    },
+    {
+      "class": "com.programmesport.adaptive.LargeSportBackupRestoreTest",
+      "failedCases": 4
+    },
+    {
+      "class": "com.programmesport.adaptive.LiveEditIntegrationTest",
+      "failedCases": 3
+    },
+    {
+      "class": "com.programmesport.adaptive.LocalIntegrationTest",
+      "failedCases": 3
+    },
+    {
+      "class": "com.programmesport.adaptive.OutdoorLocalDataResetTest",
+      "failedCases": 1
+    },
+    {
+      "class": "com.programmesport.adaptive.PainFollowupIntegrationTest",
+      "failedCases": 3
+    },
+    {
+      "class": "com.programmesport.adaptive.PlatformDurableRecoveryTest",
+      "failedCases": 2
+    },
+    {
+      "class": "com.programmesport.adaptive.RecoveryIntegrationTest",
+      "failedCases": 1
+    },
+    {
+      "class": "com.programmesport.adaptive.RepositoryRestoreSafetyTest",
+      "failedCases": 2
+    },
+    {
+      "class": "com.programmesport.adaptive.RestoreSafetyAuditTest",
+      "failedCases": 4
+    },
+    {
+      "class": "com.programmesport.adaptive.RunningBenchmarkJourneyTest",
+      "failedCases": 2
+    },
+    {
+      "class": "com.programmesport.adaptive.RunningGoalsJourneyTest",
+      "failedCases": 2
+    },
+    {
+      "class": "com.programmesport.adaptive.RunningOpponentJourneyTest",
+      "failedCases": 1
+    },
+    {
+      "class": "com.programmesport.adaptive.SecurityAudit027IntegrationTest",
+      "failedCases": 2
+    },
+    {
+      "class": "com.programmesport.adaptive.SecurityIntegrationTest",
+      "failedCases": 1
+    },
+    {
+      "class": "com.programmesport.adaptive.SportJournalBackupReliabilityCampaignTest",
+      "failedCases": 2
+    },
+    {
+      "class": "com.programmesport.adaptive.SportJournalJourneyTest",
+      "failedCases": 1
+    },
+    {
+      "class": "com.programmesport.adaptive.TrustJourneyTest",
+      "failedCases": 1
+    },
+    {
+      "class": "com.programmesport.visual.AuthoredRenderLock2027Test",
+      "failedCases": 1
+    },
+    {
+      "class": "com.programmesport.visual.IllustrationCoverage2027Test",
+      "failedCases": 1
+    }
+  ],
+  "notDirectlyModifiedTestFile": [
+    {
+      "class": "com.programmesport.adaptive.PlanningJourneyTest",
+      "failedCases": 1
+    },
+    {
+      "class": "com.programmesport.adaptive.PourquoiCheminToolContractTest",
+      "failedCases": 1
+    },
+    {
+      "class": "com.programmesport.adaptive.RunSessionSheetJourneyTest",
+      "failedCases": 1
+    },
+    {
+      "class": "com.programmesport.adaptive.WeeklyBudgetsPersistenceTest",
+      "failedCases": 2
+    },
+    {
+      "class": "com.programmesport.adaptive.WorkoutStudioAdvancedJourneyTest",
+      "failedCases": 1
+    },
+    {
+      "class": "com.programmesport.adaptive.WorkoutStudioPersistenceTest",
+      "failedCases": 2
+    },
+    {
+      "class": "com.programmesport.adaptive.WorkoutStudioSportJourneysTest",
+      "failedCases": 2
+    }
+  ],
+  "limits": "A changed shared production/helper may address an unchanged failing test; direct-file coverage alone is not a validation result."
+}

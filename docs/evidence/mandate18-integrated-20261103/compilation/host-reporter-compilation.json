@@ -1,0 +1,21 @@
+{
+  "Source": "d5508548576cb00913c93b6919eb8e530cfc8a35",
+  "Tree": "528d396eae4c7d10b9ca2f5d53329796833b85d1",
+  "Reporter": "HostJUnitReport.java",
+  "ReporterSha256": "7D14832CB021916CE99190E30D753EDF3DF6C1855723D8F0A06730435A215591",
+  "Junit": "C:\\Users\\emman\\.gradle\\caches\\modules-2\\files-2.1\\junit\\junit\\4.13.2\\8ac9e16d933b6fb43bc7f576336b8f4d7eb5ba12\\junit-4.13.2.jar",
+  "Classes": [
+    {
+      "Path": "C:\\Users\\emman\\AppData\\Local\\Temp\\e27-qualification-20261103\\android-mandate18-recovery-evidence\\reporter-classes\\HostJUnitReport.class",
+      "Hash": "524D623BC48FCA03ED61C1E22306962DC502576B8A21B0FF1D197CF678FC8CEC"
+    },
+    {
+      "Path": "C:\\Users\\emman\\AppData\\Local\\Temp\\e27-qualification-20261103\\android-mandate18-recovery-evidence\\reporter-classes\\HostJUnitReport$1.class",
+      "Hash": "664517ADCA849870AEE96139757A6A3656F40CB5D3B4FB53007C255932CACA10"
+    },
+    {
+      "Path": "C:\\Users\\emman\\AppData\\Local\\Temp\\e27-qualification-20261103\\android-mandate18-recovery-evidence\\reporter-classes\\HostJUnitReport$Case.class",
+      "Hash": "5F89E1D0854B6B4C02E763137F2B75BBE2E0EAA0300041AE74137041AB893040"
+    }
+  ]
+}

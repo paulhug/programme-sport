@@ -35,7 +35,7 @@ class DataManagementJourneyTest {
     @Test fun legacyProfileSearchOpensUnifiedSettingsWithItsOriginalCapabilities() {
         ready()
         compose.onNodeWithTag("find-feature").performClick()
-        compose.onNodeWithText("Que cherchez-vous ?").performTextInput("profil")
+        compose.onNodeWithText("Que cherches-tu ?").performTextInput("profil")
         compose.awaitOrDump("ancienne destination profil") {
             compose.onAllNodesWithTag("global-search-hit-feature-profile").fetchSemanticsNodes().isNotEmpty()
         }

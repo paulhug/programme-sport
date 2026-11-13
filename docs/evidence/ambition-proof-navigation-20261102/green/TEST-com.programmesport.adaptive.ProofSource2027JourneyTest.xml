@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.ProofSource2027JourneyTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-02T06:56:15.487Z" hostname="307fb7d058d1" time="4.959">
+  <properties/>
+  <testcase name="aCurrentVersionRequiresItsOwnGestureAndIsNeverLabeledTheExactProof" classname="com.programmesport.adaptive.ProofSource2027JourneyTest" time="3.966"/>
+  <testcase name="deletedOrInaccessibleEvidenceStaysUnknownAndTheReturnRemainsReachable" classname="com.programmesport.adaptive.ProofSource2027JourneyTest" time="0.197"/>
+  <testcase name="exactHistoricalSourceIsReadableAt360And200PercentAndReturnsToTheSameAmbition" classname="com.programmesport.adaptive.ProofSource2027JourneyTest" time="0.272"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

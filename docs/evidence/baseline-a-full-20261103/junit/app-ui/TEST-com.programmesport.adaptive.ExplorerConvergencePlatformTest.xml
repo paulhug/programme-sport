@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.ExplorerConvergencePlatformTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:24:29.784Z" hostname="9539f5c5dc39" time="5.819">
+  <properties/>
+  <testcase name="actualHostRestoresTheScrubbedStatePausedWithoutReplayingSelection" classname="com.programmesport.adaptive.ExplorerConvergencePlatformTest" time="0.286"/>
+  <testcase name="postedBindDoesNotAttachAfterDispose" classname="com.programmesport.adaptive.ExplorerConvergencePlatformTest" time="0.029"/>
+  <testcase name="adoptedRuntimePausesOnDetachAndResumesWithNoCatchupOrEffectReplay" classname="com.programmesport.adaptive.ExplorerConvergencePlatformTest" time="0.024"/>
+  <testcase name="selectionZoomScrubAndParentScrollUseTheActualAndroidHierarchy" classname="com.programmesport.adaptive.ExplorerConvergencePlatformTest" time="0.184"/>
+  <testcase name="postedBindAttachesOnTheMainLooperUntilDispose" classname="com.programmesport.adaptive.ExplorerConvergencePlatformTest" time="0.035"/>
+  <testcase name="admittedGuidesAndWithdrawalsKeepActionSemanticsAtThreeFontScalesInBothThemes" classname="com.programmesport.adaptive.ExplorerConvergencePlatformTest" time="5.252"/>
+  <system-out><![CDATA[CONVERGENCE_ROBOLECTRIC explorer_open_ready_ms=43 guide=bench font=1.0 dark=false width=280
+CONVERGENCE_ROBOLECTRIC explorer_open_ready_ms=95 guide=pushup font=1.0 dark=false width=280
+CONVERGENCE_ROBOLECTRIC explorer_open_ready_ms=75 guide=back_squat font=1.0 dark=false width=280
+CONVERGENCE_ROBOLECTRIC explorer_open_ready_ms=85 guide=deadlift font=1.0 dark=false width=280
+CONVERGENCE_ROBOLECTRIC explorer_open_ready_ms=84 guide=pullup font=1.0 dark=false width=280
+CONVERGENCE_ROBOLECTRIC explorer_open_ready_ms=94 guide=bench font=1.0 dark=false width=600
+CONVERGENCE_ROBOLECTRIC explorer_open_ready_ms=80 guide=pushup font=1.0 dark=false width=600
+CONVERGENCE_ROBOLECTRIC explorer_open_ready_ms=73 guide=back_squat font=1.0 dark=false width=600
+CONVERGENCE_ROBOLECTRIC explorer_open_ready_ms=95 guide=deadlift font=1.0 dark=false width=600
+CONVERGENCE_ROBOLECTRIC explorer_open_ready_ms=109 guide=pullup font=1.0 dark=false width=600
+CONVERGENCE_ROBOLECTRIC explorer_open_ready_ms=104 guide=bench font=1.5 dark=false width=280
+CONVERGENCE_ROBOLECTRIC explorer_open_ready_ms=84 guide=pushup font=1.5 dark=false width=280
+CONVERGENCE_ROBOLECTRIC explorer_open_ready_ms=69 guide=back_squat font=1.5 dark=false width=280
+CONVERGENCE_ROBOLECTRIC explorer_open_ready_ms=94 guide=deadlift font=1.5 dark=false width=280
+CONVERGENCE_ROBOLECTRIC explorer_open_ready_ms=83 guide=pullup font=1.5 dark=false width=280
+CONVERGENCE_ROBOLECTRIC explorer_open_ready_ms=91 guide=bench font=1.5 dark=false width=600
+CONVERGENCE_ROBOLECTRIC explorer_open_ready_ms=78 guide=pushup font=1.5 dark=false width=600
+CONVERGENCE_ROBOLECTRIC explorer_open_ready_ms=65 guide=back_squat font=1.5 dark=false width=600
+CONVERGENCE_ROBOLECTRIC explorer_open_ready_ms=76 guide=deadlift font=1.5 dark=false width=600
+CONVERGENCE_ROBOLECTRIC explorer_open_ready_ms=74 guide=pullup font=1.5 dark=false width=600
+CONVERGENCE_ROBOLECTRIC explorer_open_ready_ms=99 guide=bench font=2.0 dark=false width=280
+CONVERGENCE_ROBOLECTRIC explorer_open_ready_ms=79 guide=pushup font=2.0 dark=false width=280
+CONVERGENCE_ROBOLECTRIC explorer_open_ready_ms=66 guide=back_squat font=2.0 dark=false width=280
+CONVERGENCE_ROBOLECTRIC explorer_open_ready_ms=80 guide=deadlift font=2.0 dark=false width=280
+CONVERGENCE_ROBOLECTRIC explorer_open_ready_ms=100 guide=pullup font=2.0 dark=false width=280
+CONVERGENCE_ROBOLECTRIC explorer_open_ready_ms=87 guide=bench font=2.0 dark=false width=600
+CONVERGENCE_ROBOLECTRIC explorer_open_ready_ms=74 guide=pushup font=2.0 dark=false width=600
+CONVERGENCE_ROBOLECTRIC explorer_open_ready_ms=61 guide=back_squat font=2.0 dark=false width=600
+CONVERGENCE_ROBOLECTRIC explorer_open_ready_ms=77 guide=deadlift font=2.0 dark=false width=600
+CONVERGENCE_ROBOLECTRIC explorer_open_ready_ms=73 guide=pullup font=2.0 dark=false width=600
+CONVERGENCE_ROBOLECTRIC explorer_open_ready_ms=88 guide=bench font=1.0 dark=true width=280
+CONVERGENCE_ROBOLECTRIC explorer_open_ready_ms=80 guide=pushup font=1.0 dark=true width=280
+CONVERGENCE_ROBOLECTRIC explorer_open_ready_ms=65 guide=back_squat font=1.0 dark=true width=280
+CONVERGENCE_ROBOLECTRIC explorer_open_ready_ms=77 guide=deadlift font=1.0 dark=true width=280
+CONVERGENCE_ROBOLECTRIC explorer_open_ready_ms=76 guide=pullup font=1.0 dark=true width=280
+CONVERGENCE_ROBOLECTRIC explorer_open_ready_ms=84 guide=bench font=1.0 dark=true width=600
+CONVERGENCE_ROBOLECTRIC explorer_open_ready_ms=72 guide=pushup font=1.0 dark=true width=600
+CONVERGENCE_ROBOLECTRIC explorer_open_ready_ms=64 guide=back_squat font=1.0 dark=true width=600
+CONVERGENCE_ROBOLECTRIC explorer_open_ready_ms=76 guide=deadlift font=1.0 dark=true width=600
+CONVERGENCE_ROBOLECTRIC explorer_open_ready_ms=73 guide=pullup font=1.0 dark=true width=600
+CONVERGENCE_ROBOLECTRIC explorer_open_ready_ms=108 guide=bench font=1.5 dark=true width=280
+CONVERGENCE_ROBOLECTRIC explorer_open_ready_ms=74 guide=pushup font=1.5 dark=true width=280
+CONVERGENCE_ROBOLECTRIC explorer_open_ready_ms=64 guide=back_squat font=1.5 dark=true width=280
+CONVERGENCE_ROBOLECTRIC explorer_open_ready_ms=77 guide=deadlift font=1.5 dark=true width=280
+CONVERGENCE_ROBOLECTRIC explorer_open_ready_ms=87 guide=pullup font=1.5 dark=true width=280
+CONVERGENCE_ROBOLECTRIC explorer_open_ready_ms=88 guide=bench font=1.5 dark=true width=600
+CONVERGENCE_ROBOLECTRIC explorer_open_ready_ms=76 guide=pushup font=1.5 dark=true width=600
+CONVERGENCE_ROBOLECTRIC explorer_open_ready_ms=62 guide=back_squat font=1.5 dark=true width=600
+CONVERGENCE_ROBOLECTRIC explorer_open_ready_ms=76 guide=deadlift font=1.5 dark=true width=600
+CONVERGENCE_ROBOLECTRIC explorer_open_ready_ms=88 guide=pullup font=1.5 dark=true width=600
+CONVERGENCE_ROBOLECTRIC explorer_open_ready_ms=88 guide=bench font=2.0 dark=true width=280
+CONVERGENCE_ROBOLECTRIC explorer_open_ready_ms=76 guide=pushup font=2.0 dark=true width=280
+CONVERGENCE_ROBOLECTRIC explorer_open_ready_ms=74 guide=back_squat font=2.0 dark=true width=280
+CONVERGENCE_ROBOLECTRIC explorer_open_ready_ms=87 guide=deadlift font=2.0 dark=true width=280
+CONVERGENCE_ROBOLECTRIC explorer_open_ready_ms=77 guide=pullup font=2.0 dark=true width=280
+CONVERGENCE_ROBOLECTRIC explorer_open_ready_ms=83 guide=bench font=2.0 dark=true width=600
+CONVERGENCE_ROBOLECTRIC explorer_open_ready_ms=80 guide=pushup font=2.0 dark=true width=600
+CONVERGENCE_ROBOLECTRIC explorer_open_ready_ms=78 guide=back_squat font=2.0 dark=true width=600
+CONVERGENCE_ROBOLECTRIC explorer_open_ready_ms=72 guide=deadlift font=2.0 dark=true width=600
+CONVERGENCE_ROBOLECTRIC explorer_open_ready_ms=69 guide=pullup font=2.0 dark=true width=600
+CONVERGENCE_ROBOLECTRIC explorer_60_configurations_heap_delta_bytes=-173175680
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

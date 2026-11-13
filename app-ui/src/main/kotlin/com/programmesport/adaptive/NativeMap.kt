@@ -2,6 +2,8 @@ package com.programmesport.adaptive
 
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -30,6 +32,8 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -57,7 +61,7 @@ enum class MapLayer(
 ) {
     IGN("Plan IGN", "GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2", "PM_0_19"),
     PHOTO("Photos IGN", "ORTHOIMAGERY.ORTHOPHOTOS", "PM_0_19", "image/jpeg"),
-    OSM("OpenStreetMap", "", ""),
+    OSM("OpenFreeMap · vectoriel", "", ""),
     RELIEF(
         "Relief ombré",
         "ELEVATION.ELEVATIONGRIDCOVERAGE.SHADOW",
@@ -187,6 +191,11 @@ internal class OutdoorMapControls {
     var zoomOut: () -> Unit = {}
     var locate: () -> Unit = {}
     var resetNorth: () -> Unit = {}
+    var centerOn: (GeoPoint) -> Unit = {}
+    /** V1.1 lot 6 : zoom voulu pour le prochain centrage (commune, sommet, rue, adresse) ; null = zoom courant, au moins 13. */
+    var nextCenterZoom: Double? = null
+    var downloadAvailable by mutableStateOf(false)
+    var prepareDownload: () -> Unit = {}
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -211,6 +220,11 @@ internal fun NativeRouteMap(
     compact: Boolean = false,
     acquisitionProbe: OutdoorLocationAcquisitionProbe? = null,
     onAllowLiveTiles: (() -> Unit)? = null,
+    liveTilesConsentNeeded: Boolean = false,
+    onConsentLiveTiles: (() -> Unit)? = null,
+    onDownloadRegion: ((MapBounds) -> Unit)? = null,
+    onLocalCoverageChanged: (Boolean) -> Unit = {},
+    networkAvailable: Boolean = true,
     contentPadding: PaddingValues = PaddingValues(0.dp),
     bare: Boolean = false,
     controls: OutdoorMapControls? = null,
@@ -219,8 +233,25 @@ internal fun NativeRouteMap(
     frameMeasured: Boolean = false,
     optionsExtra: @Composable ColumnScope.() -> Unit = {},
     regionalMaps: RegionalMapController? = null,
+    pickTarget: String = "point",
+    editableWaypoints: List<RouteWaypoint> = emptyList(),
+    initialLayer: MapLayer = MapLayer.OSM,
+    onMoveWaypoint: ((String, GeoPoint) -> Unit)? = null,
+    restoredCamera: com.programmesport.experience.outdoor.OutdoorCameraPose? = null,
+    creationProbe: NativeMapCreationProbe? = null,
+    onLongPress: ((GeoPoint) -> Unit)? = null,
+    onCameraSettled: (com.programmesport.experience.outdoor.OutdoorCameraPose) -> Unit = {},
+    searchPlacePoint: GeoPoint? = null,
+    searchPlaceLabelFr: String = "",
+    onSearchPlaceTap: () -> Unit = {},
+    onMapInteraction: () -> Unit = {},
 ) {
     val context = LocalContext.current
+    // The Canvas/raster fallback still uses light paper: match D48's light trace variants.
+    val fallbackTracePalette = remember { com.programmesport.map.RouteOverlayStyle.palette(false) }
+    val fallbackRouteInk = remember { Color(android.graphics.Color.parseColor(fallbackTracePalette.route)) }
+    val fallbackMeasuredInk = remember { Color(android.graphics.Color.parseColor(fallbackTracePalette.measured)) }
+    val fallbackTraceContour = remember { Color(android.graphics.Color.parseColor(fallbackTracePalette.contour)) }
     val uri = LocalUriHandler.current
     val density = LocalDensity.current.density
     val layoutDirection = LocalLayoutDirection.current
@@ -250,18 +281,32 @@ internal fun NativeRouteMap(
     val fundFailed = native && fundLoad.block !in setOf(MapTileBlock.AUCUN, MapTileBlock.CONSENTEMENT_ABSENT)
     var retryRequest by remember { mutableIntStateOf(0) }
     var tilesLoading by remember { mutableStateOf(true) }
+    var openingUnavailable by remember { mutableStateOf(false) }
+    val mapInteraction = rememberUpdatedState(onMapInteraction)
     val inspectCallback = rememberUpdatedState(onInspectPoint)
     // Camera coordinates can contain a live fix; never put them in saved instance state.
-    val cameraTarget = remember { OutdoorCameraTarget(origin ?: GeoPoint(46.6,2.5)) }
+    require(restoredCamera==null || restoredCamera.valid()) { "Caméra Outdoor restaurée invalide." }
+    val cameraTarget = remember { OutdoorCameraTarget(restoredCamera?.center ?: origin ?: GeoPoint(46.6,2.5)).also { target ->
+        restoredCamera?.let {target.expectViewport(it.zoom)}
+    } }
+    var restoreAwaitingAck by remember {mutableStateOf(restoredCamera!=null)}
+    val settledCamera = rememberUpdatedState(onCameraSettled)
     var lat by cameraTarget::latitude
     var lon by cameraTarget::longitude
-    var zoom by rememberSaveable { mutableDoubleStateOf(if (origin == null) 5.0 else 14.0) }
+    var zoom by remember { mutableDoubleStateOf(restoredCamera?.zoom ?: if (origin == null) 5.0 else 14.0) }
     var pixels by remember { mutableStateOf(IntSize(1, 1)) }
+    LaunchedEffect(native,lat,lon,zoom,pixels) {
+        if(!native && pixels.width>1 && pixels.height>1) {
+            delay(180)
+            val pose=com.programmesport.experience.outdoor.OutdoorCameraPose(GeoPoint(lat,lon),zoom,0.0,0.0)
+            if(pose.valid())settledCamera.value(pose)
+        }
+    }
     var columnInRoot by remember { mutableStateOf(Offset.Zero) }
     var columnSize by remember { mutableStateOf(IntSize.Zero) }
     var canvasInRoot by remember { mutableStateOf(Offset.Zero) }
     val images = remember { mutableStateMapOf<Tile, ImageBitmap>() }
-    var layerName by rememberSaveable { mutableStateOf(MapLayer.IGN.name) }
+    var layerName by rememberSaveable { mutableStateOf(initialLayer.name) }
     var relief by rememberSaveable { mutableStateOf(false) }
     var contours by rememberSaveable { mutableStateOf(false) }
     var slopes by rememberSaveable { mutableStateOf(false) }
@@ -274,14 +319,17 @@ internal fun NativeRouteMap(
     var northReset by remember { mutableIntStateOf(0) }
     var firstCenter by remember { mutableStateOf(false) }
     var confirmExternalMap by remember { mutableStateOf(false) }
+    var liveTilesDeferred by remember { mutableStateOf(false) }
+    var attributionHeight by remember { mutableIntStateOf(0) }
     val liveFix = location.fix.takeIf { locationEnabled && location.status == OutdoorLocationStatus.ACTIVE &&
         location.permission != OutdoorLocationPermission.NONE && it?.valid()==true }
     fun feedback() { if(haptics)haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove) }
-    fun freeCamera() { following=false;followChoice=false;firstCenter=false;cameraTarget.freeCamera() }
+    fun freeCamera() { following=false;followChoice=false;firstCenter=false;restoreAwaitingAck=false;cameraTarget.freeCamera() }
     fun recenter() {
         liveFix?.let { fix ->
-            cameraTarget.recenter(fix.point)
-            zoom=zoom.coerceAtLeast(if(location.permission==OutdoorLocationPermission.PRECISE)15.0 else 11.0)
+            val requestedZoom=zoom.coerceAtLeast(if(location.permission==OutdoorLocationPermission.PRECISE)15.0 else 11.0)
+            cameraTarget.recenter(fix.point,requestedZoom)
+            zoom=requestedZoom
             firstCenter=false
             feedback()
         }
@@ -297,6 +345,7 @@ internal fun NativeRouteMap(
     }
     LaunchedEffect(liveFix,following) {
         if(following && liveFix!=null) {
+            restoreAwaitingAck=false
             lat=liveFix.point.lat;lon=liveFix.point.lon
             if(firstCenter) {
                 zoom=zoom.coerceAtLeast(if(location.permission==OutdoorLocationPermission.PRECISE)15.0 else 11.0)
@@ -310,6 +359,7 @@ internal fun NativeRouteMap(
         if(haptics)haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
     }
     fun inspect(point: GeoPoint) {
+        mapInteraction.value()
         val places=offlineView?.features.orEmpty().filter {it.layer in offlinePoiLayers && it.geometry.contains("Point")}
         val place=places.minByOrNull {RouteMath.distance(point,it.paths.first().first())}
         val tolerance=156543.0*cos(Math.toRadians(point.lat))/2.0.pow(zoom)*40*density
@@ -330,14 +380,59 @@ internal fun NativeRouteMap(
     }
     var showAll by rememberSaveable { mutableStateOf(true) }
     var offlineSelected by rememberSaveable(route?.id) { mutableStateOf(offlineManifest!=null) }
+    val center = GeoPoint(lat, lon)
+    val (wx, wy) = world(center)
+    val inset = coveredMapInset(
+        columnSize.width, columnSize.height,
+        (canvasInRoot.x - columnInRoot.x).roundToInt(),
+        (canvasInRoot.y - columnInRoot.y).roundToInt(),
+        pixels.width, pixels.height,
+        paddingPx[0], paddingPx[1], paddingPx[2], paddingPx[3],
+    )
+    val focalX = inset.focalX(pixels.width)
+    val focalY = inset.focalY(pixels.height)
+    // A conservative circle includes rotated viewport corners; it never promises full local coverage from the centre alone.
+    val visibleRadius = kotlin.math.hypot(
+        maxOf(focalX - inset.left, pixels.width - inset.right - focalX).toDouble(),
+        maxOf(focalY - inset.top, pixels.height - inset.bottom - focalY).toDouble()) /
+        ((if (native) 512 else 256) * density * 2.0.pow(zoom))
+    val coverageNorthWest = geographic(wx - visibleRadius, wy - visibleRadius)
+    val coverageSouthEast = geographic(wx + visibleRadius, wy + visibleRadius)
+    val coverageEnvelope = MapBounds(coverageNorthWest.lon, coverageSouthEast.lat, coverageSouthEast.lon, coverageNorthWest.lat)
+    val viewportKnown = pixels.width > 1 && pixels.height > 1 && coverageEnvelope.valid()
     // L'état régional est observé une seule fois ; le choix hors ligne en dépend (lint StateFlowValueCalledInComposition).
     val atlas=regionalMaps?.state?.collectAsState()?.value ?: RegionalMapState()
     val local=offlineSelected && offlineManifest!=null && !atlas.enabled
-    val regionalOn=atlas.enabled
-    val regional=atlas.opened?.takeIf {regionalOn && it.card.covers(GeoPoint(lat,lon))}
+    // Canvas fallback labels use the same bundled Noto faces, loaded off Main.
+    val canvasLabelFonts = computed(context.applicationContext, local, native) {
+        if (local && !native) NotoMapTypefaces.load(context) else null
+    }.value
+    val regionalSummary = atlas.regions.firstOrNull { it.slug == atlas.selected && it.presence == RegionalMapStore.Presence.READY }
+    val regionalMinimumZoom = regionalSummary?.minZoom
+    val regionalMaximumZoom = regionalSummary?.maxZoom
+    val regionalReadableAtZoom = regionalMinimumZoom?.let { floor(zoom).toInt() >= it } == true
+    val regionalFullyCoversView = viewportKnown && regionalReadableAtZoom && atlas.opened?.card?.bounds()?.contains(coverageEnvelope) == true
+    val regionalOn=atlas.enabled && (!online || regionalFullyCoversView)
+    val regional=atlas.opened?.takeIf { regionalOn && (it.card.covers(center) ||
+        viewportKnown && it.card.bounds().intersects(coverageEnvelope)) }
     val regionalPath=regional?.file?.absolutePath
     val regionalAttribution=regional?.card?.attribution
-    var regionalLabels by remember {mutableStateOf<List<Pair<GeoPoint,String>>>(emptyList())}
+    val storedCoverageHere = regionalPath != null || local && offlineManifest?.let { manifest ->
+        OfflineMapGeometry.coverage(manifest).any { it.contains(GeoPoint(lat, lon)) } } == true
+    val currentCoverage = regionalPath != null && regionalReadableAtZoom || local && storedCoverageHere
+    SideEffect { onLocalCoverageChanged(storedCoverageHere) }
+    LaunchedEffect(online, networkAvailable, lat, lon, atlas.regions, atlas.selected, atlas.enabled, atlas.busy, viewportKnown, coverageEnvelope) {
+        if ((!online || !networkAvailable) && !atlas.busy) {
+            val here = GeoPoint(lat, lon)
+            val covering = atlas.regions.firstOrNull { region ->
+                val card = region.card
+                region.presence == RegionalMapStore.Presence.READY && card?.covers(here) == true &&
+                    (!online || viewportKnown && card.bounds().contains(coverageEnvelope))
+            }
+            if (covering != null && (atlas.selected != covering.slug || !atlas.enabled)) regionalMaps?.select(covering.slug)
+        }
+    }
+    var regionalLabels by remember {mutableStateOf<List<RegionalLabels.Label>>(emptyList())}
     val importRegional=rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) {uri->
         if(uri!=null)regionalMaps?.importDocument(uri)
     }
@@ -347,7 +442,7 @@ internal fun NativeRouteMap(
         delay(180)
         val owner=currentCoroutineContext()
         regionalLabels=try {withContext(Dispatchers.IO) {
-            RegionalLabels.visible(opened.archive,opened.card,zoom.toInt(),center=GeoPoint(lat,lon)) {owner.ensureActive()}.map {it.point to it.text}
+            RegionalLabels.visible(opened.archive,opened.card,zoom.toInt(),center=GeoPoint(lat,lon)) {owner.ensureActive()}
         }} catch(c:CancellationException) {throw c} catch(t:Throwable) {
             if(ScreenFailures.fatal(t))throw t;emptyList()
         }
@@ -361,22 +456,42 @@ internal fun NativeRouteMap(
             (if (slopes) listOf(MapLayer.SLOPES) else emptyList()) +
             (if (winter) listOf(MapLayer.WINTER) else emptyList())
     var failed by remember { mutableStateOf(false) }
+    val longPress = rememberUpdatedState(onLongPress)
     val selected = rememberUpdatedState(onPick)
-    val center = GeoPoint(lat, lon)
-    val (wx, wy) = world(center)
+    val targetKey = rememberUpdatedState(pickTarget)
+    val editTargets = rememberUpdatedState(editableWaypoints)
+    val moveTarget = rememberUpdatedState(onMoveWaypoint)
+    var tappedPoint by remember { mutableStateOf<GeoPoint?>(null) }
+    var tappedOwner by remember { mutableStateOf<MapPointOwner?>(null) }
+    SideEffect {
+        if (tappedOwner?.available(pickTarget, onPick != null, editableWaypoints, onMoveWaypoint != null) == false) {
+            tappedOwner = null; tappedPoint = null
+        }
+    }
+    DisposableEffect(lifecycleOwner) {
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+            if (event == androidx.lifecycle.Lifecycle.Event.ON_PAUSE || event == androidx.lifecycle.Lifecycle.Event.ON_STOP) {
+                tappedPoint = null; tappedOwner = null
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer); tappedPoint=null; tappedOwner=null }
+    }
+    tappedPoint?.let { point -> NativeMapPointConfirmation({ tappedPoint = null; tappedOwner = null }, label=tappedOwner?.waypoint?.let { "${editableWaypoints.indexOf(it) + 1}. ${it.label}" }) {
+        val held = tappedOwner
+        tappedPoint = null; tappedOwner = null
+        if (lifecycleOwner.lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED) && held?.available(pickTarget, selected.value != null, editTargets.value, moveTarget.value != null) == true) {
+            if (held.waypoint != null) moveTarget.value?.invoke(held.waypoint.id, point)
+            else selected.value?.invoke(point)
+        }
+    } }
     val tileZoom = floor(zoom).toInt()
     val tileSize = (256 * density * 2.0.pow(zoom - tileZoom)).toFloat()
     val count = 1 shl tileZoom
     val scale = tileSize * count
-    val inset = coveredMapInset(
-        columnSize.width, columnSize.height,
-        (canvasInRoot.x - columnInRoot.x).roundToInt(),
-        (canvasInRoot.y - columnInRoot.y).roundToInt(),
-        pixels.width, pixels.height,
-        paddingPx[0], paddingPx[1], paddingPx[2], paddingPx[3],
-    )
-    val focalX = inset.focalX(pixels.width)
-    val focalY = inset.focalY(pixels.height)
+    val coverageAreas = if (regionalPath != null) listOf(requireNotNull(regional).card.bounds())
+        else offlineManifest?.let(OfflineMapGeometry::coverage).orEmpty()
+    val partialLocalCoverage = currentCoverage && (!coverageEnvelope.valid() || !OfflineMapGeometry.covers(coverageAreas, coverageEnvelope))
     val sx = wx * scale - focalX
     val sy = wy * scale - focalY
     val visible =
@@ -409,6 +524,7 @@ internal fun NativeRouteMap(
         val frameH = inset.usableHeight(pixels.height)
         if (frameW < 2 || frameH < 2) return
         if (points.isNotEmpty()) {
+            restoreAwaitingAck=false
             val minLat = points.minOf { it.lat }
             val maxLat = points.maxOf { it.lat }
             val minLon = points.minOf { it.lon }
@@ -425,6 +541,7 @@ internal fun NativeRouteMap(
                     frameH / ((if(native)512 else 256) * density * spanY.coerceAtLeast(1e-10)),
                 )
             zoom = if (max(spanX, spanY) > 0) log2(.78 * fitScale).coerceIn(3.0, 17.0) else 15.0
+            cameraTarget.expectViewport(zoom)
         }
     }
     fun framingPoints(all: Boolean): List<GeoPoint> {
@@ -433,10 +550,15 @@ internal fun NativeRouteMap(
         val base = if (planned.isNotEmpty()) planned else listOfNotNull(origin, venue)
         return if (recorded.isNotEmpty()) base + recorded else base
     }
-    var pendingFit by remember { mutableStateOf(true) }
+    var pendingFit by remember { mutableStateOf(restoredCamera==null) }
+    var initialFraming by remember { mutableStateOf(true) }
     var seenOrigin by remember { mutableStateOf(origin?.lat to origin?.lon) }
     var frameDeparture by remember { mutableStateOf(false) }
     LaunchedEffect(origin?.lat, origin?.lon, route?.id, venue) {
+        if(initialFraming) {
+            initialFraming=false
+            if(restoredCamera!=null) {pendingFit=false;return@LaunchedEffect}
+        }
         val key = origin?.lat to origin?.lon
         if (origin != null && key != seenOrigin) {
             // A newly retained departure must stay on screen. Follow would keep the
@@ -517,9 +639,15 @@ internal fun NativeRouteMap(
         }
         if(offlineManifest!=null)FilterChip(local,{offlineSelected=true;regionalMaps?.disable()},label={Text("Zone téléchargée · sans réseau")},modifier=Modifier.testTag("offline-map-choice"))
         if(regionalMaps!=null) {
+            TextButton({importRegional.launch(arrayOf("*/*"))},enabled=!atlas.busy,modifier=Modifier.testTag("regional-map-import")) {Text("Ajouter une carte hors ligne")}
+            Disclosure("Cartes hors ligne · ${atlas.regions.count {it.presence==RegionalMapStore.Presence.READY}}", tag="regional-map-management") {
             FilterChip(regionalOn,{if(regionalOn)regionalMaps.disable() else regionalMaps.enable()},
-                label={Text("Région hors ligne · ${atlas.regions.count {it.presence==RegionalMapStore.Presence.READY}} prête(s)")},modifier=Modifier.testTag("regional-map-choice"))
-            TextButton({importRegional.launch(arrayOf("*/*"))},enabled=!atlas.busy,modifier=Modifier.testTag("regional-map-import")) {Text("Importer une archive régionale")}
+                label={Text("Utiliser une carte hors ligne")},modifier=Modifier.testTag("regional-map-choice"))
+            if (onDownloadRegion != null && viewportKnown) {
+                TextButton({ onDownloadRegion(coverageEnvelope) }, enabled = networkAvailable && !atlas.busy,
+                    modifier = Modifier.heightIn(min = 48.dp).testTag("regional-download-prepare-viewport")) { Text("Préparer la carte de la zone affichée") }
+            }
+            RegionalMapPreparation(GeoPoint(lat, lon), currentCoverage, networkAvailable) { importRegional.launch(arrayOf("*/*")) }
             if(atlas.busy) {
                 LinearProgressIndicator(Modifier.fillMaxWidth())
                 if(!atlas.publishing)TextButton(regionalMaps::cancel) {Text("Annuler la lecture")}
@@ -549,24 +677,9 @@ internal fun NativeRouteMap(
                 }
             }
             Text("64 Mio par archive · 256 Mio et 20 zones partagés avec les cartes IGN. Une carte n’est pas un itinéraire hors ligne.",style=MaterialTheme.typography.bodySmall)
-            atlas.message?.let {Text(it,Modifier.testTag("regional-map-message"))}
-            atlas.error?.let {Text(it,color=MaterialTheme.colorScheme.error)}
+            RegionalDownloadNotice(atlas.message, atlas.error)
+            }
         }
-        TextButton(
-            {
-                if(locationEnabled || privateViewport)confirmExternalMap=true
-                else uri.openUri(topo25ViewerUrl(GeoPoint(lat, lon), zoom))
-            },
-            modifier = Modifier.testTag("open-topo25"),
-        ) {
-            Text("Topo 25 · ouvrir chez IGN ↗")
-        }
-        TextButton({uri.openUri(if (regionalOn || !local && layer == MapLayer.OSM) "https://www.openstreetmap.org/copyright" else "https://cartes.gouv.fr")},
-            Modifier.heightIn(min=48.dp).testTag("map-provider-credits")) {
-            Text(if (regionalOn || !local && layer == MapLayer.OSM) "Crédits OpenStreetMap ↗" else "Crédits IGN · Géoplateforme ↗")
-        }
-        MapFundInformation(if (regionalOn) "Région hors ligne" else if (local) "Zone téléchargée" else layer.title,
-            online, fundLoad, detailed = native)
         if (alternatives.size > 1) {
             FilterChip(
                 showAll,
@@ -587,10 +700,22 @@ internal fun NativeRouteMap(
         }
 
     }
+    @Composable fun MapBackgroundControls() {
+        if (!openingUnavailable && !liveTilesConsentNeeded && (!online || !networkAvailable) && (currentCoverage || onAllowLiveTiles != null)) {
+                    MapBackgroundNotice(online, currentCoverage, networkAvailable, onAllowLiveTiles ?: {},
+                        onDownloadRegion?.takeIf { viewportKnown }?.let { download -> { download(coverageEnvelope) } },
+                        fundUnavailable = !tilesLoading && images.isEmpty() && fundLoad.received == 0 &&
+                            (failed || fundFailed || nativeFailures > 0), partialCoverage = partialLocalCoverage,
+                        minimumLocalZoom = regionalMinimumZoom?.takeIf { regionalPath != null && !regionalReadableAtZoom },
+                        onZoomToLocal = regionalMinimumZoom?.takeIf { it in 3..18 }?.let { minimum -> { freeCamera(); zoom = minimum.toDouble() } },
+                        enlargedFromZoom = regionalMaximumZoom?.takeIf { regionalPath != null && floor(zoom).toInt() > it },
+                        checkingLocal = regionalPath != null && regionalSummary == null)
+        }
+    }
     @Composable fun MapOptionsBottom() {
         if(locationEnabled) {
             if (positionDiagnosticOffered(locationEnabled, diagnosticsEnabled)) TextButton({positionDiagnostic=true},Modifier.heightIn(min=48.dp).testTag("outdoor-position-diagnostic")) {Text("Diagnostic de position local")}
-            Text(if(following) "Caméra en suivi · glissez la carte pour explorer librement" else "Carte libre · la position continue à s’actualiser",Modifier.testTag("outdoor-camera-mode"),style=MaterialTheme.typography.labelMedium)
+            Text(if(following) "Caméra en suivi · fais glisser la carte pour explorer librement" else "Carte libre · la position continue à s’actualiser",Modifier.testTag("outdoor-camera-mode"),style=MaterialTheme.typography.labelMedium)
             Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(onClick={recenter()},enabled=liveFix!=null,modifier=Modifier.weight(1f).testTag("outdoor-recenter")) {Text("Recentrer sur moi")}
                 FilterChip(selected=following,onClick={toggleFollowing();feedback()},enabled=liveFix!=null,
@@ -599,7 +724,7 @@ internal fun NativeRouteMap(
             Text("Point bleu : position Android. Le disque indique la précision fournie, pas une zone garantie.",style=MaterialTheme.typography.bodySmall)
         }
         if(confirmExternalMap)AlertDialog(onDismissRequest={confirmExternalMap=false},title={Text("Ouvrir la zone chez IGN ?")},
-            text={Text("Le centre visible de la carte sera envoyé à cartes.gouv.fr. Il peut correspondre à votre position actuelle. Cette ouverture est facultative.")},
+            text={Text("Le centre visible de la carte sera envoyé à cartes.gouv.fr. Il peut correspondre à ta position actuelle. Cette ouverture est facultative.")},
             confirmButton={TextButton({confirmExternalMap=false;uri.openUri(topo25ViewerUrl(GeoPoint(lat,lon),zoom))}) {Text("Ouvrir chez IGN")}},
             dismissButton={TextButton({confirmExternalMap=false}) {Text("Rester sur l’appareil")}})
         selectedPlace?.let {place->
@@ -621,12 +746,8 @@ internal fun NativeRouteMap(
                 }
             }
         }
-        Text(
-            "Glissez, pincez pour zoomer. Touchez le tracé pour retrouver un point dans son profil.",
-            style = MaterialTheme.typography.labelSmall,
-        )
         if(!local && !regionalOn) {
-        Text("Couches facultatives", style = MaterialTheme.typography.labelLarge)
+        Text("Couches", style = MaterialTheme.typography.labelLarge)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             FilterChip(
                 relief,
@@ -653,24 +774,24 @@ internal fun NativeRouteMap(
                 modifier = Modifier.heightIn(min = 48.dp).testTag("layer-winter"),
             )
         }
-        if (contours && zoom < 6) Empty("Zoomez avec + pour les courbes de niveau.")
+        if (contours && zoom < 6) Empty("Zoome avec + pour les courbes de niveau.")
         if (slopes)
             Empty(
-                "Pentes du terrain : classes 30–35°, 35–40°, 40–45° et plus de 45°. Il ne s’agit pas du pourcentage de pente de votre parcours ni d’une prévision d’avalanche."
+                "Pentes du terrain : classes 30–35°, 35–40°, 40–45° et plus de 45°. Il ne s’agit pas du pourcentage de pente de ton parcours ni d’une prévision d’avalanche."
             )
         if (winter)
             Empty(
-                "Traces de ski et de raquette publiées dans certaines zones alpines. Ailleurs, leur absence est normale. Vérifiez les conditions et l’accès sur place."
+                "Traces de ski et de raquette publiées dans certaines zones alpines. Ailleurs, leur absence est normale. Vérifie les conditions et l’accès sur place."
             )
-        if (winter && zoom < 6) Empty("Zoomez avec + pour les traces hivernales.")
+        if (winter && zoom < 6) Empty("Zoome avec + pour les traces hivernales.")
         }
         if (showAll && alternatives.size > 1)
             Empty(
-                "Trait continu épais : parcours sélectionné. Pointillés : autres propositions. Sélectionnez un parcours dans la liste pour la mettre en avant."
+                "Trait continu épais : parcours sélectionné. Pointillés : autres propositions. Sélectionne un parcours dans la liste pour la mettre en avant."
             )
         if(regionalOn) {
             if(!native)Text("Le rendu régional MapLibre n’est pas disponible dans cet environnement. L’archive reste conservée.")
-            if(regionalPath==null) Text(if(atlas.opened==null) "Aucune région prête sélectionnée. Importez ou choisissez une archive."
+            if(regionalPath==null) Text(if(atlas.opened==null) "Aucune région prête sélectionnée. Importe ou choisis une archive."
                 else "Zone non téléchargée dans la région sélectionnée. Aucun chemin n’est inventé.",Modifier.testTag("regional-map-absent"))
             else {
                 Text("${regional?.card?.titleFr} · hors ligne",Modifier.testTag("regional-map-active"))
@@ -683,8 +804,8 @@ internal fun NativeRouteMap(
         if(local) {
             Text("Carte locale détaillée · zoom jusqu’à 18 · aucune requête réseau",Modifier.testTag("offline-map-active"))
             if(offlineView==null)Text("Chargement des détails locaux…")
-            if(offlineView?.insideCoverage==false)Text("Une partie de la vue est hors de la zone téléchargée. Revenez à l’intérieur de la bordure ou zoomez.",Modifier.testTag("offline-coverage"))
-            if(offlineView?.limited==true)Text("Vue dense : certains objets ne sont pas affichés. Zoomez pour charger leur détail.",Modifier.testTag("offline-view-limit"))
+            if(offlineView?.insideCoverage==false)Text("Une partie de la vue est hors de la zone téléchargée. Reviens à l’intérieur de la bordure ou zoome.",Modifier.testTag("offline-coverage"))
+            if(offlineView?.limited==true)Text("Vue dense : certains objets ne sont pas affichés. Zoome pour charger leur détail.",Modifier.testTag("offline-view-limit"))
             offlineView?.message?.let { Text(it,color=MaterialTheme.colorScheme.error) }
             OfflinePoiDetails(offlineView) { place->
                 freeCamera()
@@ -693,41 +814,59 @@ internal fun NativeRouteMap(
                     GeoPoint((place.bounds.north+place.bounds.south)/2,(place.bounds.west+place.bounds.east)/2)
                 lat=point.lat;lon=point.lon;zoom=zoom.coerceAtLeast(15.0)
             }
-        } else if (!online)
-            Empty(
-                "Hors ligne : tracé et tuiles déjà consultées en cache. Les zones non chargées restent vides."
-            )
+        } else if (!online && !regionalOn)
+            Text("Fond de carte en ligne désactivé. Le tracé reste disponible.")
         else if (failed || native && nativeFailures>0)
             Empty(
-                "Certaines tuiles sont indisponibles. Le tracé ne change pas ; réessayez avec une connexion."
+                "Certaines tuiles sont indisponibles. Le tracé ne change pas ; réessaye avec une connexion."
             )
-        Text(
-            "Point plein : départ" +
-                (if (route?.closed != false) " / retour" else " · parcours ouvert") +
-                (if (venue != null) " · Orange : terrain choisi" else ""),
-            style = MaterialTheme.typography.labelSmall,
-        )
+        MapBackgroundControls()
+        Disclosure("À propos de la carte", tag="map-about") {
+        TextButton(
+            {
+                if(locationEnabled || privateViewport)confirmExternalMap=true
+                else uri.openUri(topo25ViewerUrl(GeoPoint(lat, lon), zoom))
+            },
+            modifier = Modifier.testTag("open-topo25"),
+        ) {
+            Text("Topo 25 · ouvrir chez IGN ↗")
+        }
+        TextButton({uri.openUri(if (regionalOn) "https://www.openstreetmap.org/copyright" else if (!local && layer == MapLayer.OSM) "https://openfreemap.org/" else "https://cartes.gouv.fr")},
+            Modifier.heightIn(min=48.dp).testTag("map-provider-credits")) {
+            Text(if (regionalOn) "Crédits OpenStreetMap ↗" else if (!local && layer == MapLayer.OSM) "Crédits OpenFreeMap · OpenMapTiles · OpenStreetMap ↗" else "Crédits IGN · Géoplateforme ↗")
+        }
+        }
     }
     SideEffect {
         controls?.let { c ->
+            c.downloadAvailable = viewportKnown && onDownloadRegion != null
+            c.prepareDownload = { if (viewportKnown) onDownloadRegion?.invoke(coverageEnvelope) }
             c.following = following
             c.layer = if(regionalOn) "Région hors ligne" else if (local) "Zone téléchargée" else layer.title
             c.attribution = if(regionalOn) (regionalAttribution ?: "© contributeurs OpenStreetMap · ODbL") else if (local) "IGN · Licence Ouverte 2.0"
-                else if (layer == MapLayer.OSM) "© contributeurs OpenStreetMap" + (if (relief || contours || slopes || winter) " · IGN" else "") + (if (winter) " · Petzl" else "")
-                else "© IGN · Géoplateforme" + (if (winter) " · Petzl" else "")
+                else if (layer == MapLayer.OSM) com.programmesport.map.VectorBasemapSource.ATTRIBUTION + (if (relief || contours || slopes || winter) " · IGN" else "") + (if (winter) " · Petzl" else "")
+                else "© IGN · Géoplateforme" + (if (layer == MapLayer.PHOTO) " · " + com.programmesport.map.VectorBasemapSource.ATTRIBUTION else "") + (if (winter) " · Petzl" else "")
             c.zoomIn = { freeCamera(); zoom=(zoom+1).coerceAtMost(18.0) }
             c.zoomOut = { freeCamera(); zoom=(zoom-1).coerceAtLeast(3.0) }
             c.locate = { toggleFollowing() }
-            c.resetNorth = { northReset++ }
+            c.resetNorth = { restoreAwaitingAck=false; northReset++ }
+            c.centerOn = { point -> if(point.valid()) {
+                pendingFit=false
+                frameDeparture=false
+                freeCamera()
+                val requestedZoom=c.nextCenterZoom?.also { c.nextCenterZoom=null } ?: zoom.coerceAtLeast(13.0)
+                cameraTarget.recenter(point,requestedZoom)
+                zoom=requestedZoom
+            } }
         }
     }
     DisposableEffect(controls) {
-        onDispose { controls?.let { it.zoomIn={}; it.zoomOut={}; it.locate={}; it.resetNorth={} } }
+        onDispose { controls?.let { it.zoomIn={}; it.zoomOut={}; it.locate={}; it.resetNorth={};it.centerOn={};it.prepareDownload={};it.downloadAvailable=false } }
     }
     if (bare && controls?.options == true) {
         ModalBottomSheet(onDismissRequest = { controls.options=false }, sheetState=rememberModalBottomSheetState(skipPartiallyExpanded=true)) {
             Column(Modifier.fillMaxWidth().verticalScroll(androidx.compose.foundation.rememberScrollState()).padding(20.dp), verticalArrangement=Arrangement.spacedBy(10.dp)) {
-                Text("Carte et position", style=MaterialTheme.typography.titleLarge)
+                Text("Carte", style=MaterialTheme.typography.titleLarge)
                 MapOptionsTop()
                 optionsExtra()
                 MapOptionsBottom()
@@ -748,13 +887,31 @@ internal fun NativeRouteMap(
                     // would rewind it and restart the animation. Gestures free the camera first.
                     cameraTarget.rendererIdle(at,z,following && liveFix != null) { zoom=it }
                 },
-                onViewport=onOfflineViewport,onPick=onPick,onInspect=::inspect,
+                onViewport=onOfflineViewport,onPick=onPick,onInspect=::inspect,onLongPress=onLongPress,
+                pickTarget=pickTarget,editableWaypoints=editableWaypoints,onMoveWaypoint=onMoveWaypoint,
                 modifier=Modifier.fillMaxSize().onSizeChanged {pixels=it},
-                liveFix=liveFix,locationEnabled=locationEnabled,following=following,onUserGesture=::freeCamera,positionProbe=positionProbe,
+                liveFix=liveFix,locationEnabled=locationEnabled,following=following,onUserGesture={mapInteraction.value();freeCamera()},positionProbe=positionProbe,
+                searchPlacePoint=searchPlacePoint,searchPlaceLabelFr=searchPlaceLabelFr,onSearchPlaceTap=onSearchPlaceTap,
                 cameraPadding=inset, externalChrome=bare, northReset=northReset, onBearing={ controls?.bearing=it }, cameraRequest=cameraTarget.request,
                 measured=measured, measuredAnchors=measuredAnchors,
                 regionalMode=regionalOn, regionalFile=regionalPath?.let(::File), regionalAttribution=regionalAttribution,
-                regionalLabels=regionalLabels, retryRequest=retryRequest, onLoading={tilesLoading=it})
+                regionalTypedLabels=regionalLabels, retryRequest=retryRequest, onLoading={tilesLoading=it},
+                initialCamera=restoredCamera, creationProbe=creationProbe, onOpeningUnavailable={openingUnavailable=it},
+                onCameraSnapshot=snapshot@{pose ->
+                    val initial=restoredCamera
+                    if(cameraTarget.request>0L)restoreAwaitingAck=false // a newer explicit recenter owns the view
+                    if(restoreAwaitingAck && initial!=null) {
+                        if(abs(pose.center.lat-initial.center.lat)>1e-7 || abs(pose.center.lon-initial.center.lon)>1e-7 ||
+                            abs(pose.zoom-initial.zoom)>1e-7 || abs(pose.bearing-initial.bearing)>1e-7 || abs(pose.tilt-initial.tilt)>1e-7)
+                            return@snapshot
+                        restoreAwaitingAck=false
+                    }
+                    val gpsOwnsTarget=following && liveFix!=null
+                    val accepted=cameraTarget.rendererIdle(pose.center,pose.zoom,gpsOwnsTarget) {zoom=it}
+                    val followsCurrentTarget=gpsOwnsTarget && abs(pose.center.lat-lat)<=1e-7 &&
+                        abs(pose.center.lon-lon)<=1e-7 && abs(pose.zoom-zoom)<=1e-7
+                    if(pose.valid() && (accepted || followsCurrentTarget))settledCamera.value(pose)
+                })
             else Canvas(
                 Modifier.fillMaxSize()
                     .clipToBounds()
@@ -762,13 +919,19 @@ internal fun NativeRouteMap(
                     .onSizeChanged { pixels = it }
                     .semantics {
                         contentDescription =
-                            "Carte Outdoor. ${route?.name ?: "Choisissez un point de départ"}. ${if (showAll && alternatives.isNotEmpty()) alternatives.size else if (route != null) 1 else 0} parcours affichés." +
+                            "Carte Outdoor. ${route?.name ?: "Choisis un point de départ"}. ${if (showAll && alternatives.isNotEmpty()) alternatives.size else if (route != null) 1 else 0} parcours affichés." +
                                 if (measured.any { it.size >= 2 }) " Trace mesurée." else ""
+                        customActions = if (onPick == null && onMoveWaypoint != null) editableWaypoints.map { stop ->
+                            CustomAccessibilityAction("Déplacer ${stop.label} au centre de la carte") {
+                                tappedOwner = MapPointOwner(pickTarget, stop); tappedPoint = GeoPoint(lat, lon); true
+                            }
+                        } else emptyList()
                         stateDescription = "Zoom %.2f".format(java.util.Locale.ROOT, zoom) +
                             if(locationEnabled) " · ${if(liveFix==null) "Position indisponible" else "Position live"} · ${if(following) "Caméra en suivi" else "Carte libre"}" else " · Localisation inactive"
                     }
                     .pointerInput(density, inset.left, inset.top, inset.right, inset.bottom) {
                         detectTransformGestures(panZoomLock = true) { centroid, pan, factor, _ ->
+                            mapInteraction.value()
                             freeCamera()
                             // Keep the geographic point under the fingers fixed while zooming.
                             // Stable keys prevent cancelling an ongoing two-finger gesture.
@@ -790,6 +953,16 @@ internal fun NativeRouteMap(
                     }
                     .pointerInput(density, inset.left, inset.top, inset.right, inset.bottom) {
                         detectTapGestures(
+                            onLongPress = { off ->
+                                mapInteraction.value()
+                                if (selected.value == null) {
+                                    val w = world(GeoPoint(lat, lon))
+                                    val scale = 256 * density * 2.0.pow(zoom)
+                                    val point = geographic(w.first + (off.x - inset.focalX(pixels.width)) / scale,
+                                        w.second + (off.y - inset.focalY(pixels.height)) / scale)
+                                    if (point.valid()) longPress.value?.invoke(point)
+                                }
+                            },
                             onTap = { off ->
                                 val pick=selected.value
                                 run {
@@ -800,7 +973,7 @@ internal fun NativeRouteMap(
                                             w.first + (off.x - inset.focalX(pixels.width)) / s,
                                             w.second + (off.y - inset.focalY(pixels.height)) / s,
                                         )
-                                    if(pick!=null)pick(p) else inspect(p)
+                                    if(pick!=null) { tappedOwner=MapPointOwner(targetKey.value); tappedPoint=p } else inspect(p)
                                 }
                             }
                         )
@@ -841,7 +1014,7 @@ internal fun NativeRouteMap(
                         )
                     }
                     if(local) {
-                        drawOfflineFeatures(offlineView?.features.orEmpty(),::position,density,zoom)
+                        drawOfflineFeatures(offlineView?.features.orEmpty(),::position,density,zoom,canvasLabelFonts)
                         offlineManifest?.let(OfflineMapGeometry::coverage)?.forEach { b->
                             val path=Path().apply {
                                 listOf(GeoPoint(b.south,b.west),GeoPoint(b.north,b.west),GeoPoint(b.north,b.east),GeoPoint(b.south,b.east)).forEachIndexed { i,p->
@@ -859,21 +1032,21 @@ internal fun NativeRouteMap(
                                 if (i == 0) path.moveTo(at.x, at.y) else path.lineTo(at.x, at.y)
                             }
                         }
-                        if(selected)drawPath(path,Color(0xFFB599E6).copy(alpha=.25f),style=androidx.compose.ui.graphics.drawscope.Stroke(14*density,cap=StrokeCap.Round,join=StrokeJoin.Round))
+                        if(selected)drawPath(path,fallbackRouteInk.copy(alpha=.25f),style=androidx.compose.ui.graphics.drawscope.Stroke(14*density,cap=StrokeCap.Round,join=StrokeJoin.Round))
                         drawPath(
                             path,
-                            Color(0xFFFFFDF7),
+                            if (selected) fallbackTraceContour else Color(0xFFFFFDF7),
                             style =
                                 androidx.compose.ui.graphics.drawscope.Stroke(
-                                    (if (selected) 7 else 4) * density
+                                    (if (selected) com.programmesport.map.RouteOverlayStyle.haloWidth(4f) else 4f) * density
                                 ),
                         )
                         drawPath(
                             path,
-                            if (selected) Color(0xFF7051CA) else Color(0xFF8C8198),
+                            if (selected) fallbackRouteInk else Color(0xFF8C8198),
                             style =
                                 androidx.compose.ui.graphics.drawscope.Stroke(
-                                    (if (selected) 4.5f else 2.5f) * density,
+                                    (if (selected) 4f else 2.5f) * density,
                                     cap=StrokeCap.Round,join=StrokeJoin.Round,
                                     pathEffect =
                                         if (selected) null
@@ -894,19 +1067,19 @@ internal fun NativeRouteMap(
                             if (stroke.pen == com.programmesport.outing.MeasuredTrace.Pen.MOVE) path.moveTo(at.x, at.y) else path.lineTo(at.x, at.y)
                         }
                         if (measured.any { it.size >= 2 }) {
-                            drawPath(path, Color.White, style = androidx.compose.ui.graphics.drawscope.Stroke(7 * density, cap = StrokeCap.Round, join = StrokeJoin.Round))
-                            drawPath(path, Color(0xFF0E7C66), style = androidx.compose.ui.graphics.drawscope.Stroke(4.5f * density, cap = StrokeCap.Round, join = StrokeJoin.Round))
+                            drawPath(path, fallbackTraceContour, style = androidx.compose.ui.graphics.drawscope.Stroke(com.programmesport.map.RouteOverlayStyle.haloWidth(4.5f) * density, cap = StrokeCap.Round, join = StrokeJoin.Round))
+                            drawPath(path, fallbackMeasuredInk, style = androidx.compose.ui.graphics.drawscope.Stroke(4.5f * density, cap = StrokeCap.Round, join = StrokeJoin.Round))
                         }
                         if (measured.none { it.size >= 2 }) measuredAnchors.forEach { point ->
                             drawCircle(Color.White, 8 * density, position(point))
                             drawCircle(Color(0xFF0E7C66), 5 * density, position(point))
                         }
                     }
-                    inspectedPoint?.let { point->
+                    (tappedPoint ?: inspectedPoint)?.let { point->
                         drawCircle(Color(0xFF7051CA).copy(alpha=.22f),15*density,position(point))
                         drawCircle(Color.White,9*density,position(point));drawCircle(Color(0xFF7051CA),6*density,position(point))
                     }
-                    route?.waypoints.orEmpty().forEach {point->drawCircle(Color.White,5*density,position(point.point));drawCircle(Color(0xFF7051CA),3*density,position(point.point))}
+                    (if(onMoveWaypoint != null) editableWaypoints else route?.waypoints.orEmpty()).forEach {point->drawCircle(Color.White,5*density,position(point.point));drawCircle(Color(0xFF7051CA),3*density,position(point.point))}
                     origin?.let {
                         drawCircle(Color.White, 10 * density, position(it))
                         drawCircle(ink, 7 * density, position(it))
@@ -927,18 +1100,58 @@ internal fun NativeRouteMap(
                     }
                 }
             }
-            if (!local && !regionalOn && (tilesLoading || failed || fundFailed || native && nativeFailures>0 || !online)) {
+            // The fallback uses the same geographic projection as its map, never a fixed screen pin.
+            if (!native) searchPlacePoint?.takeIf { it.valid() }?.let { point ->
+                val world = world(point)
+                val x = (world.first * scale - sx).toFloat()
+                val y = (world.second * scale - sy).toFloat()
+                val touchRadius = 24 * density
+                if (x in 0f..pixels.width.toFloat() && y in 0f..pixels.height.toFloat()) {
+                    Box(Modifier.offset { IntOffset((x-touchRadius).roundToInt(), (y-touchRadius).roundToInt()) }
+                        .size(48.dp).testTag("outdoor-search-marker")
+                        .semantics { contentDescription = "Afficher la fiche de $searchPlaceLabelFr" }
+                        .clickable(onClick=onSearchPlaceTap), contentAlignment=Alignment.Center) {
+                        Canvas(Modifier.size(20.dp)) {
+                            drawCircle(Color.White)
+                            drawCircle(Color(0xFF7051CA), radius=size.minDimension*.35f)
+                        }
+                    }
+                }
+            }
+            if (!openingUnavailable && liveTilesConsentNeeded && !liveTilesDeferred && onConsentLiveTiles!=null) {
+                Surface(Modifier.align(Alignment.TopCenter).padding(top=80.dp,start=56.dp,end=56.dp),shape=RoundedCornerShape(18.dp)) {
+                    Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
+                        Text("Afficher la carte autour de toi ? Elle se charge depuis internet.")
+                        Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                            TextButton(onConsentLiveTiles,Modifier.testTag("map-private-consent-allow")) {Text("Autoriser")}
+                            TextButton({liveTilesDeferred=true},Modifier.testTag("map-private-consent-later")) {Text("Plus tard")}
+                        }
+                    }
+                }
+            }
+            if (!openingUnavailable && online && networkAvailable && !local && !regionalOn && (tilesLoading || failed || fundFailed || native && nativeFailures>0)) {
                 Surface(Modifier.align(Alignment.TopCenter).padding(top=80.dp,start=56.dp,end=56.dp),
                     shape=RoundedCornerShape(16.dp), color=MaterialTheme.colorScheme.surface.copy(alpha=.96f)) {
                     MapLoadStatus(online, tilesLoading, failed || native && nativeFailures>0,
                         if(native) fundLoad else MapLoadSnapshot(),
-                        provider = if (layer == MapLayer.OSM) TileProvider.OSM else TileProvider.IGN,
+                        provider = if (layer == MapLayer.OSM) TileProvider.OPEN_FREE_MAP else TileProvider.IGN,
                         useIgn = { layerName=MapLayer.IGN.name;offlineSelected=false;regionalMaps?.disable()
                             failed=false;GuardedMapResources.failures.value=0;MapLoadCenter.retry();retryRequest++ }) {
                         failed=false;GuardedMapResources.failures.value=0;tilesLoading=true
                         if(native) MapLoadCenter.retry() else retryRequest++
                     }
                 }
+            }
+            if (!openingUnavailable && !networkAvailable) Surface(
+                Modifier.align(Alignment.TopStart).padding(top=80.dp,start=12.dp).testTag("map-offline-badge"),
+                shape=RoundedCornerShape(50.dp),color=MaterialTheme.colorScheme.surface.copy(alpha=.96f)) {
+                Text("Hors ligne",Modifier.padding(horizontal=12.dp,vertical=6.dp),style=MaterialTheme.typography.labelMedium)
+            }
+            if ((route?.points?.size ?: 0)>=2 || measured.any {it.size>=2}) {
+                if (bare || attributionHeight>0) Text(if(route?.closed==true) "● Départ / retour" else "● Départ · ○ Arrivée",
+                    Modifier.align(Alignment.BottomStart).padding(start=12.dp,
+                        bottom=12.dp+(if(bare)contentPadding.calculateBottomPadding() else (attributionHeight/density).dp))
+                        .testTag("map-route-legend"),style=MaterialTheme.typography.labelSmall)
             }
             if (!bare) {
             if (!compact) Surface(Modifier.align(Alignment.TopStart).padding(12.dp),shape=RoundedCornerShape(50.dp),color=MaterialTheme.colorScheme.surface.copy(alpha=.92f)) {
@@ -948,59 +1161,25 @@ internal fun NativeRouteMap(
                 FilledTonalButton({freeCamera();fit(framingPoints(showAll));feedback()},modifier=Modifier.sizeIn(minWidth=48.dp,minHeight=48.dp).testTag("map-fit-route")
                     .semantics {contentDescription="Recentrer sur les parcours affichés"}) { Text("⌖") }
                 FilledTonalButton(
-                    { zoom = (zoom + 1).coerceAtMost(18.0) },
+                    { freeCamera(); zoom = (zoom + 1).coerceAtMost(18.0) },
                     Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp),
                 ) {
                     Text("+")
                 }
                 FilledTonalButton(
-                    { zoom = (zoom - 1).coerceAtLeast(3.0) },
+                    { freeCamera(); zoom = (zoom - 1).coerceAtLeast(3.0) },
                     Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp),
                 ) {
                     Text("−")
                 }
             }
-            if (privateViewport && !online && !local && !regionalOn) {
-                Surface(
-                    Modifier.align(Alignment.BottomCenter).padding(start = 12.dp, end = 12.dp, bottom = 52.dp).fillMaxWidth(),
-                    shape = RoundedCornerShape(18.dp),
-                    color = MaterialTheme.colorScheme.surface.copy(alpha = .96f),
-                ) {
-                    Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
-                        Text(
-                            "Fond en ligne suspendu : aucune tuile n’est demandée tant que la position peut être révélée. L’image restante peut être agrandie.",
-                            style = MaterialTheme.typography.labelMedium,
-                            modifier = Modifier.testTag("map-tiles-suspended"),
-                        )
-                        if (onAllowLiveTiles != null) {
-                            TextButton(onClick = onAllowLiveTiles, modifier = Modifier.testTag("map-allow-live-tiles")) {
-                                Text("Autoriser les fonds autour de ma position")
-                            }
-                        }
-                    }
-                }
-            }
-            Surface(
-                Modifier.align(Alignment.BottomStart),
-                color = MaterialTheme.colorScheme.surface.copy(alpha = .95f),
-            ) {
-                TextButton({
-                    uri.openUri(
-                        if (regionalOn || !local && layer == MapLayer.OSM) "https://www.openstreetmap.org/copyright"
-                        else "https://cartes.gouv.fr"
-                    )
-                }) {
-                    Text(
-                        if(regionalOn) (regionalAttribution ?: "© contributeurs OpenStreetMap · ODbL")
-                        else if(local) "IGN · Licence Ouverte 2.0"
-                        else if (layer == MapLayer.OSM)
-                            "© OpenStreetMap contributors" +
-                                (if (relief || contours || slopes || winter) " · IGN" else "") +
-                                (if (winter) " · Petzl" else "")
-                        else "© IGN · Géoplateforme" + (if (winter) " · Petzl" else ""),
-                        fontSize = 11.sp,
-                    )
-                }
+            Box(Modifier.align(Alignment.BottomStart).onSizeChanged {attributionHeight=it.height}.testTag("map-inline-attribution")) {
+                OutdoorAttribution2027(
+                    if(regionalOn) (regionalAttribution ?: "© contributeurs OpenStreetMap · ODbL")
+                    else if(local) "IGN · Licence Ouverte 2.0"
+                    else if(layer==MapLayer.OSM) com.programmesport.map.VectorBasemapSource.ATTRIBUTION +
+                        (if(relief || contours || slopes || winter) " · IGN" else "") + (if(winter) " · Petzl" else "")
+                    else "© IGN · Géoplateforme" + (if(winter) " · Petzl" else ""))
             }
             }
         }

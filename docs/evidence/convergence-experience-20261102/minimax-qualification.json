@@ -1,0 +1,46 @@
+{
+  "base": "43ac57e40d0e695f38b078927448dfa7ee112049",
+  "receivedBase": "c641a333a820dd57098de89e55b77f0cab788aaf",
+  "receivedSource": "58febbd1c5fd72201a361696b3b032df1f5a29cb",
+  "total": 8,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "tests": [
+    {
+      "class": "com.programmesport.adaptive.CoachBodyAfterActivityJourneyTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "methods": [
+        "theRegionSurvivesTheDetourItOpened",
+        "theCoachTellsTheRealChangeAndTheBodyShowsWhatWasRecorded",
+        "theBodyAndTheCoachStayReadableAtTwoHundredPercentOnASmallScreen"
+      ]
+    },
+    {
+      "class": "com.programmesport.adaptive.LivingBody2027StatesTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "methods": [
+        "a failed reading is said and no muscle is invented",
+        "data without a figure keeps the data and says the figure is missing",
+        "an empty journal rests and says so",
+        "a reading in progress is not an error",
+        "the reader runs outside the Android main thread"
+      ]
+    }
+  ],
+  "scope": "Robolectric API34 native graphics, 2 selected classes only",
+  "beforeThreadWitness": {
+    "tests": 1,
+    "failures": 1,
+    "skipped": 0
+  },
+  "deviceVerified": false,
+  "trueRegionDetourVerified": false,
+  "physicalReadabilityVerified": false
+}

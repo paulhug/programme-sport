@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.SessionSwitchTypedHostTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:43:14.335Z" hostname="9539f5c5dc39" time="0.216">
+  <properties/>
+  <testcase name="provenPoolDoesNotMakeUnavailableEquipmentAcceptable" classname="com.programmesport.adaptive.SessionSwitchTypedHostTest" time="0.038"/>
+  <testcase name="proofComesOnlyFromConfirmedChoiceAndDoesNotSelectEquipment" classname="com.programmesport.adaptive.SessionSwitchTypedHostTest" time="0.008"/>
+  <testcase name="realCatalogKeepsEveryRunFlavorAndRequiresAnExplicitBikeContinue" classname="com.programmesport.adaptive.SessionSwitchTypedHostTest" time="0.148"/>
+  <testcase name="inventoryAndSessionEquipmentNeverCountAsPunctualConfirmation" classname="com.programmesport.adaptive.SessionSwitchTypedHostTest" time="0.02"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

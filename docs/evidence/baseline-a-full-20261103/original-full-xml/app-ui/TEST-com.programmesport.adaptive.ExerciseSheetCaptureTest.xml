@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.ExerciseSheetCaptureTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:24:20.523Z" hostname="9539f5c5dc39" time="3.408">
+  <properties/>
+  <testcase name="dark" classname="com.programmesport.adaptive.ExerciseSheetCaptureTest" time="1.262"/>
+  <testcase name="large" classname="com.programmesport.adaptive.ExerciseSheetCaptureTest" time="1.255"/>
+  <testcase name="light" classname="com.programmesport.adaptive.ExerciseSheetCaptureTest" time="0.884"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+]]></system-err>
+</testsuite>

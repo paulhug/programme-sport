@@ -13,7 +13,9 @@ internal class NativeMapLifecycle {
         check(alive && calls==null);calls=Calls(start,resume,pause,stop,destroy,memory)
     }
     private fun pause() {if(resumed) {calls!!.pause();resumed=false}}
-    private fun stop() {pause();if(started){calls!!.stop();started=false}}
+    private fun stop() {
+        try {pause()} finally {if(started){calls!!.stop();started=false}}
+    }
     fun event(event:Lifecycle.Event) {
         if(!alive)return
         when(event) {
@@ -26,9 +28,29 @@ internal class NativeMapLifecycle {
         }
     }
     fun lowMemory() {if(alive)calls?.memory?.invoke()}
+    /** SDK resource retirement may throw after publishing; the native view must still be destroyed. */
+    fun disposeOwnedResources(retire:()->Unit,detachOwner:()->Unit) {
+        try {retire()} finally {
+            try {detachOwner()} finally {destroy()}
+        }
+    }
     fun destroy() {
         if(!alive)return
-        stop();alive=false
-        try {calls?.destroy?.invoke()} finally {calls=null}
+        try {stop()} finally {
+            alive=false
+            try {calls?.destroy?.invoke()} finally {calls=null}
+        }
     }
+}
+
+/** Each owned Java listener must be offered retirement even if another removal fails. */
+internal fun detachNativeMapOwner(vararg actions: () -> Unit) {
+    var first: Exception? = null
+    for (action in actions) {
+        try { action() } catch (error: Exception) {
+            val previous = first
+            if (previous == null) first = error else if (previous !== error) previous.addSuppressed(error)
+        }
+    }
+    first?.let { throw it }
 }

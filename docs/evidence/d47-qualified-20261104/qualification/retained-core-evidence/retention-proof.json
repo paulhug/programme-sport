@@ -1,0 +1,60 @@
+{
+  "previousSource": "b03f30262c13c4f205d5cc1511f851f79987396a",
+  "previousFingerprint": "7ffec3c62f6ab16cb36c5c14b628908240d454f2624795b32430221efaa5bd5d",
+  "currentSource": "792d4d0fced927445af0071383cedd4016de0faa",
+  "currentFingerprint": "009a3bc9111690831beaa4c042d54c48f9855a70ed993e795bb8f2d792eb6971",
+  "retainedCases": 23,
+  "retainedClasses": 6,
+  "allChecksPass": true,
+  "checks": {
+    "sixFreshSuitesFromOriginalInvocation": true,
+    "all23CasesPassedWithoutSkip": true,
+    "engineTaskExecutedObserved": true,
+    "allNonAppSrcAndAllBuildInputsByteIdentical": true,
+    "engineLocksByteIdentical": true,
+    "originalRunFrozenSourcesUnchanged": true
+  },
+  "identicalInputCount": 2062,
+  "suites": [
+    {
+      "class": "com.programmesport.regional.RegionalOfflineStyleTest",
+      "tests": 4,
+      "sha256": "f2570ca5a5c80f0ddb979d5e79c7a91a54811349a3078d7d63d7227b420f066d",
+      "xml": "junit/TEST-com.programmesport.regional.RegionalOfflineStyleTest.xml"
+    },
+    {
+      "class": "com.programmesport.regional.RegionalOpenMapTilesTest",
+      "tests": 5,
+      "sha256": "386d9f038471c526094524887434b9f29769faa526783cb2ca498924acca1bbb",
+      "xml": "junit/TEST-com.programmesport.regional.RegionalOpenMapTilesTest.xml"
+    },
+    {
+      "class": "com.programmesport.regional.RegionalVectorDownloadTest",
+      "tests": 7,
+      "sha256": "36326abdc6a281e1800bd2dc6028922ed031f43b0ba301e7b3f79df55446819d",
+      "xml": "junit/TEST-com.programmesport.regional.RegionalVectorDownloadTest.xml"
+    },
+    {
+      "class": "com.programmesport.regional.RegionalVectorParentZoomPlanTest",
+      "tests": 2,
+      "sha256": "cf3224d413b21efef9461e3908b6b82ad8dbe86f610d5f29397ba65fbd700b86",
+      "xml": "junit/TEST-com.programmesport.regional.RegionalVectorParentZoomPlanTest.xml"
+    },
+    {
+      "class": "com.programmesport.regional.RegionalVectorPublicationBoundaryTest",
+      "tests": 2,
+      "sha256": "8442b7ba686c76850ba1a020e51f6e32d9837857b81bae62c2df5d787466700f",
+      "xml": "junit/TEST-com.programmesport.regional.RegionalVectorPublicationBoundaryTest.xml"
+    },
+    {
+      "class": "com.programmesport.map.VectorBasemapTest",
+      "tests": 3,
+      "sha256": "c52264dd56cb1451dbe37223154b8ecf37a970826686a824acf589672aa5199c",
+      "xml": "junit/TEST-com.programmesport.map.VectorBasemapTest.xml"
+    }
+  ],
+  "originalRunExit": 1,
+  "originalRunFailure": "app-ui compilation: unresolved old concurrency constant and cross-module smart cast; not an engine test failure",
+  "engineRerunRequired": false,
+  "currentOverlay": "/workspace/d47-overlay-792-ignfixture"
+}

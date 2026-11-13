@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.CooperTrainingZonesD44Test" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:03:00.058Z" hostname="9539f5c5dc39" time="0.053">
+  <properties/>
+  <testcase name="onlyCompleteStandardizedFlatMeasuredTwelveMinuteCooperIsAdmitted" classname="com.programmesport.CooperTrainingZonesD44Test" time="0.006"/>
+  <testcase name="realPlansKeepExactD44FractionsAndTheActualSourceIdentityAndDate" classname="com.programmesport.CooperTrainingZonesD44Test" time="0.007"/>
+  <testcase name="newestAdmissibleSourceWinsAndDirectLegerWinsAnEqualDate" classname="com.programmesport.CooperTrainingZonesD44Test" time="0.005"/>
+  <testcase name="anyActivePainStopsCooperAtTheRealPrescriptionCallerButResolvedAndExpiredPainDoNot" classname="com.programmesport.CooperTrainingZonesD44Test" time="0.004"/>
+  <testcase name="conflictingNewestSourcesNeverFallBackToAnOlderDose" classname="com.programmesport.CooperTrainingZonesD44Test" time="0.004"/>
+  <testcase name="allFourCooperZonesHaveTheExactD44PacesWhileLegerStaysUnchanged" classname="com.programmesport.CooperTrainingZonesD44Test" time="0.004"/>
+  <testcase name="newerExactTimedTenKmRefusesCooperWithoutBeingRelabelledOrInventingZones" classname="com.programmesport.CooperTrainingZonesD44Test" time="0.005"/>
+  <testcase name="distanceDomainAndHalfKmhRoundingAreExact" classname="com.programmesport.CooperTrainingZonesD44Test" time="0.004"/>
+  <testcase name="invalidOrApproximateTenKmCannotSuppressTheRealCooper" classname="com.programmesport.CooperTrainingZonesD44Test" time="0.005"/>
+  <testcase name="eightWeekBoundaryDoesNotExtendTheLegerWindow" classname="com.programmesport.CooperTrainingZonesD44Test" time="0.009"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,152 @@
+[
+  {
+    "relative": "grand-sombre-01-corps.png",
+    "sha256": "1bf8efd600c9a0b1313f3ac9f6fdbefcc34e1a86be3127a5c6428ef8bb4ae15b",
+    "bytes": 129787
+  },
+  {
+    "relative": "grand-sombre-01-corps.txt",
+    "sha256": "65e72b735a8d6862185b5aa7b3a4088d9628e0d94f93b014738126b109565bc9",
+    "bytes": 40292
+  },
+  {
+    "relative": "grand-sombre-01b-corps-bas.png",
+    "sha256": "73aed212ffdc12f3576badf0f11615f7f18b01738527bd07d8a995f3128691ad",
+    "bytes": 104389
+  },
+  {
+    "relative": "grand-sombre-01b-corps-bas.txt",
+    "sha256": "edcdf3e115689ee5f4aacc80d5249251e0521783a952d54f2c194894a0a8dd59",
+    "bytes": 40254
+  },
+  {
+    "relative": "grand-sombre-02-progres.png",
+    "sha256": "df2c7f60bb6ba6120f80a87c7c62825ad8eade73126a42facd868ff43754f724",
+    "bytes": 149209
+  },
+  {
+    "relative": "grand-sombre-02-progres.txt",
+    "sha256": "4ebeec0815401b0f44f6538e29e06fe23b687c795f9e1ee60f4145b7ce288af8",
+    "bytes": 53292
+  },
+  {
+    "relative": "grand-sombre-02b-progres-bas.png",
+    "sha256": "48529da8d0a646bb20ae74bcbaa9efe001907817a85b8ab3b02441f75a29f331",
+    "bytes": 150574
+  },
+  {
+    "relative": "grand-sombre-02b-progres-bas.txt",
+    "sha256": "b0a3d3ead16e170c82f21d1840409d8829e23d5e60f233df1dd084c8ef3c7290",
+    "bytes": 53272
+  },
+  {
+    "relative": "grand-sombre-03-fil.png",
+    "sha256": "40af01566eb1c5c097745a159debb268ffd3e401890562fc8eddca1ee83da012",
+    "bytes": 166226
+  },
+  {
+    "relative": "grand-sombre-03-fil.txt",
+    "sha256": "3cb56356ffd740adc5dc33786b52a59606e19722f23191a527bf6b2604d0a0eb",
+    "bytes": 33553
+  },
+  {
+    "relative": "grand-sombre-03b-fil-bas.png",
+    "sha256": "ce250dcfffd5c72fcd28173ef5bafbd3fd4ae73052c707e56da222457014b81d",
+    "bytes": 101958
+  },
+  {
+    "relative": "grand-sombre-03b-fil-bas.txt",
+    "sha256": "5c7898046ddc36766faae3362c7c67a04a3ac66eb5a828c1febc86b3b6d6d45c",
+    "bytes": 33530
+  },
+  {
+    "relative": "grand-sombre-04-chapitres.png",
+    "sha256": "2cd73006dc9b130becb62ce9f0f56d3c84c42baf5adc34f5b0b008063315cf3a",
+    "bytes": 188064
+  },
+  {
+    "relative": "grand-sombre-04-chapitres.txt",
+    "sha256": "378068a59ec146d05a91034172f34fd2f775d0d69e50ae24263d0f550f32b96c",
+    "bytes": 17123
+  },
+  {
+    "relative": "grand-sombre-04b-chapitres-bas.png",
+    "sha256": "0100909c29b433252d9a84df1489df7b1b29f40e2778f448bd6c0346a2f014ff",
+    "bytes": 119924
+  },
+  {
+    "relative": "grand-sombre-04b-chapitres-bas.txt",
+    "sha256": "39ec967abc9a5f456c5ed4a9f412f2ea25bac7ee1399c2bcdc478cbca0e82e86",
+    "bytes": 36549
+  },
+  {
+    "relative": "grand-sombre-05-exercices.png",
+    "sha256": "3d7ad660c4562c9c600b5608c8fc2f7beb2231c6de2611320d70b2c213d98ebc",
+    "bytes": 157954
+  },
+  {
+    "relative": "grand-sombre-05-exercices.txt",
+    "sha256": "92c2ba645f9c52d51cd54cdb4b304bfbc20bf5d815790f77c0573cd02f7dd8ca",
+    "bytes": 76725
+  },
+  {
+    "relative": "grand-sombre-06-fiche-exercice.png",
+    "sha256": "8ebc5bdaaee741e864d5f2349626e8d8c35924e26951a940846552659d9dfa04",
+    "bytes": 202819
+  },
+  {
+    "relative": "grand-sombre-06-fiche-exercice.txt",
+    "sha256": "fe7642d69a1aaac35fb3797c591355081aee48e01526b4b3087bfc8c908d1f2c",
+    "bytes": 45368
+  },
+  {
+    "relative": "grand-sombre-07-studio.png",
+    "sha256": "88093e4e40d328c0d1bc43560cdcba74a71716a9d261e4d40e7d2ed1b17970d0",
+    "bytes": 60804
+  },
+  {
+    "relative": "grand-sombre-07-studio.txt",
+    "sha256": "ebc225646a9a3fe1f68b79c95ce4168a65ece44e594d35ea9bc4b5ca8974b78d",
+    "bytes": 33206
+  },
+  {
+    "relative": "grand-sombre-08-parametres.png",
+    "sha256": "cc8b408f39f597facef340c3a8e865aab0203f4c077daf099cf973c752c29136",
+    "bytes": 213054
+  },
+  {
+    "relative": "grand-sombre-08-parametres.txt",
+    "sha256": "13c2746990a6b7b6cc7dfc8c2a4d17e789dac5e580333beb9dfa9dc36c5c9fcf",
+    "bytes": 37435
+  },
+  {
+    "relative": "grand-sombre-08b-parametres-bas.png",
+    "sha256": "9288664911a9f53ada22e15902876f114713a39f3e3abfc963693e5eeb5765ea",
+    "bytes": 88988
+  },
+  {
+    "relative": "grand-sombre-08b-parametres-bas.txt",
+    "sha256": "90b69ce8e94d6e8495b6eb82648c61dacb11da8c7da087c36ca53b35b8950d63",
+    "bytes": 37419
+  },
+  {
+    "relative": "grand-sombre-08c-parametres-fin.png",
+    "sha256": "1ed80f764a50fc88c2d421cdcd03147cdf105f0903c79556fe3c1285354b0736",
+    "bytes": 158210
+  },
+  {
+    "relative": "grand-sombre-08c-parametres-fin.txt",
+    "sha256": "8bee6593a3a5887ccce209d023223db587da6f71ff4ddb92c43a7219b1971b43",
+    "bytes": 37671
+  },
+  {
+    "relative": "grand-sombre-09-explorer.png",
+    "sha256": "496fd1872ed05539cd9b0d2865ab50e320087c0b3beff778ce6be72c5d5a4bb6",
+    "bytes": 86986
+  },
+  {
+    "relative": "grand-sombre-09-explorer.txt",
+    "sha256": "31e175709a36fcfdcb8dec9fa39e0e1e8487c80d48c4e8722a2262cdbee08aa3",
+    "bytes": 17073
+  }
+]

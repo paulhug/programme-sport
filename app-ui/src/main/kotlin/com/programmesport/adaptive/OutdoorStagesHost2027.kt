@@ -48,7 +48,7 @@ internal fun OutdoorStagesHost2027(runtime:OutdoorGuidanceRuntime,view:OutdoorGu
     }
     OutdoorStages2027(scene,::intent)
     if(paused) OutdoorStageActions2027(OutdoorStages.pausedActions(fix!=null && view.active),::intent)
-    else Text("Mettez le guidage ou l’enregistrement en pause pour ajouter une étape ici.",Modifier.testTag("stages-pause-first"))
+    else Text("Mets le guidage ou l’enregistrement en pause pour ajouter une étape ici.",Modifier.testTag("stages-pause-first"))
     receipt?.let { text -> Row(Modifier.fillMaxWidth().padding(top=8.dp)) {
         Text(text,Modifier.weight(1f).testTag("stages-receipt"))
         if(undo!=null) TextButton({

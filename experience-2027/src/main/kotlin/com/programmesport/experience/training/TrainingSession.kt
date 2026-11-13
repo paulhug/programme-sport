@@ -90,7 +90,8 @@ sealed interface Focus {
     data class Rest(val timer: Timer?, val after: RailStep, val afterOrdinal: Int, val next: NextUp?) : Focus
     /** Entre deux étapes : on s'installe, rien n'est validé. */
     data class Transition(val next: NextUp?) : Focus
-    data class Paused(val wasFr: String) : Focus
+    /** Same unvalidated set while paused from work; null after rest/transition. Derived, never persisted. */
+    data class Paused(val wasFr: String, val workBeforePause: Work? = null) : Focus
     /** Plus rien à faire : seules les étapes remises à plus tard peuvent être reprises. */
     data class AllDone(val pending: List<RailStep>) : Focus
     data class Closed(val complete: Boolean) : Focus
@@ -164,13 +165,23 @@ object LiveSessions {
         val closed = s.finished != null || s.stage == Stage.COMPLETE || s.stage == Stage.ABORTED
         fun can(kind: ActionKind, target: String? = null) = !closed && probe(s, kind, input.probe, target) != null
 
+        fun work() = current?.let {
+            val view = byId.getValue(it.id)
+            val ordinal = s.actual.count { result -> result.step == it.id } + 1
+            val previous = s.actual.lastOrNull { result -> result.step == it.id }
+            val stage = if (s.stage == Stage.PAUSED) s.previous else s.stage
+            Focus.Work(view, ordinal, SetDraft.seed(it, ordinal, previous), s.workTimer,
+                input.restrictions[it.id], when (stage) {
+                    Stage.WARMUP -> "Échauffement"; Stage.COOLDOWN -> "Retour au calme"; else -> view.blockFr
+                })
+        }
         val focus: Focus = when {
             closed -> Focus.Closed(s.stage == Stage.COMPLETE)
             s.stage == Stage.PAUSED -> Focus.Paused(when (s.previous) {
                 Stage.REST -> "pendant le repos"; Stage.TRANSITION -> "entre deux étapes"
                 Stage.WARMUP -> "pendant l'échauffement"; Stage.COOLDOWN -> "pendant le retour au calme"
                 else -> "pendant le travail"
-            })
+            }, if (s.previous in setOf(Stage.WORK, Stage.WARMUP, Stage.COOLDOWN)) work() else null)
             s.stage == Stage.REST -> {
                 val last = s.actual.lastOrNull()
                 val after = last?.let { byId[it.step] } ?: current?.let { byId[it.id] }
@@ -182,27 +193,31 @@ object LiveSessions {
                 if (next == null && current == null) Focus.AllDone(rail.filter { it.status == StepStatus.PENDING })
                 else Focus.Transition(next)
             }
-            current != null -> {
-                val view = byId.getValue(current.id)
-                val ordinal = s.actual.count { it.step == current.id } + 1
-                val previous = s.actual.lastOrNull { it.step == current.id }
-                Focus.Work(view, ordinal, SetDraft.seed(current, ordinal, previous), s.workTimer,
-                    input.restrictions[current.id], when (s.stage) {
-                        Stage.WARMUP -> "Échauffement"; Stage.COOLDOWN -> "Retour au calme"; else -> view.blockFr
-                    })
-            }
+            current != null -> requireNotNull(work())
             else -> Focus.AllDone(rail.filter { it.status == StepStatus.PENDING })
         }
 
-        val remaining = s.plan.steps.filter { it.id !in s.done + s.skipped }
+        // Une étape « remise à plus tard » n'a pas été faite, mais elle n'a pas été écartée par la
+        // personne : elle a été reportée. Elle ne compte donc pas parmi les étapes qui restent à
+        // faire. Sinon, une séance dont il ne reste qu'une étape reportée ne pourrait plus se clore
+        // normalement : elle serait enregistrée comme interrompue au lieu d'être une séance close,
+        // et son étape reportée deviendrait une étape « non faite ».
+        val remaining = s.plan.steps.filter { it.id !in s.done + s.skipped + s.pending }
         val finish = when {
-            remaining.isEmpty() -> FinishChoice(ActionKind.FINISH, "Terminer la séance ?",
-                "Toutes les étapes sont faites ou volontairement passées. ${s.actual.size} série${if (s.actual.size > 1) "s" else ""} enregistrée${if (s.actual.size > 1) "s" else ""}.",
-                "Terminer")
             // Sans série, l'abandon reste une ligne de l'historique (ActivityOutcome) : on le dit, sans rien compter.
+            // Cette règle passe AVANT celle de la fin normale : une séance où aucune série n'a été
+            // validée ne peut pas être enregistrée comme une séance réalisée, même si toutes ses
+            // étapes ont été écartées ou remises à plus tard.
             s.actual.isEmpty() -> FinishChoice(ActionKind.ABORT, "Arrêter sans aucune série ?",
                 "Rien ne sera compté comme réalisé : ni performance, ni fatigue. La séance restera dans l'historique comme « abandonnée » ; tu pourras l'y supprimer.",
                 "Arrêter sans rien compter")
+            remaining.isEmpty() -> FinishChoice(ActionKind.FINISH, "Terminer la séance ?",
+                (if (s.pending.isEmpty())
+                    "Toutes les étapes sont faites ou volontairement passées."
+                else
+                    "Les étapes remises à plus tard ne sont pas déclarées réalisées : elles restent à faire.")
+                    + " ${s.actual.size} série${if (s.actual.size > 1) "s" else ""} enregistrée${if (s.actual.size > 1) "s" else ""}.",
+                "Terminer")
             else -> FinishChoice(ActionKind.ABORT, "Arrêter la séance ici ?",
                 "${if (s.actual.size == 1) "Seule la série validée sera comptée." else "Seules les ${s.actual.size} séries validées seront comptées."} ${remaining.size} étape${if (remaining.size > 1) "s" else ""} non faite${if (remaining.size > 1) "s" else ""} ne ${if (remaining.size > 1) "seront" else "sera"} pas déclarée${if (remaining.size > 1) "s" else ""} réalisée${if (remaining.size > 1) "s" else ""}.",
                 if (s.actual.size == 1) "Arrêter et garder la série" else "Arrêter et garder les ${s.actual.size} séries")

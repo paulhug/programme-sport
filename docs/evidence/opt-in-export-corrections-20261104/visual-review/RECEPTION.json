@@ -1,0 +1,104 @@
+{
+  "method": "Direct view_image of original PNG exports plus paired semantics trees and capture/composable source inspection. No image edited, no new captures or Gradle/ADB.",
+  "reviewed": [
+    {
+      "file": "/workspace/qualification-opt-in-six/red-evidence/exports/screenshots/grid/grand-01-corps.png",
+      "widthPx": 360,
+      "heightPx": 800,
+      "sha256": "996422d0dca8c69ef6e1ec8b5d5441d098197899fc2bdce41e7a4e830ceb0e75",
+      "tree": "/workspace/qualification-opt-in-six/red-evidence/exports/screenshots/grid/grand-01-corps.txt",
+      "treeSha256": "8a0b1e9260361c8781679c0a01a6d56f4ef46775ba11f1a24576023622765521"
+    },
+    {
+      "file": "/workspace/qualification-opt-in-six/red-evidence/exports/screenshots/grid/grand-01b-corps-bas.png",
+      "widthPx": 360,
+      "heightPx": 800,
+      "sha256": "996422d0dca8c69ef6e1ec8b5d5441d098197899fc2bdce41e7a4e830ceb0e75",
+      "tree": "/workspace/qualification-opt-in-six/red-evidence/exports/screenshots/grid/grand-01b-corps-bas.txt",
+      "treeSha256": "8a0b1e9260361c8781679c0a01a6d56f4ef46775ba11f1a24576023622765521"
+    },
+    {
+      "file": "/workspace/qualification-opt-in-six/red-evidence/exports/screenshots/grid/grand-06-fiche-exercice.png",
+      "widthPx": 360,
+      "heightPx": 800,
+      "sha256": "31954107006a1390711f59f6cae93365d4daf33a60ebb2330c9ddb436633d58c",
+      "tree": "/workspace/qualification-opt-in-six/red-evidence/exports/screenshots/grid/grand-06-fiche-exercice.txt",
+      "treeSha256": "57a68cdf88fac874cc7407515ef74f461a1090e20866a0d7f7145b2ea8e65e40"
+    },
+    {
+      "file": "/workspace/qualification-opt-in-six/red-evidence/exports/screenshots/grid/grand-08-parametres.png",
+      "widthPx": 360,
+      "heightPx": 800,
+      "sha256": "cc804f639d7da5588deef2c12c6f50933222aad67142602e2dc8a7e591df6347",
+      "tree": "/workspace/qualification-opt-in-six/red-evidence/exports/screenshots/grid/grand-08-parametres.txt",
+      "treeSha256": "8da27f1a658e22d3fb4a558ac81b3378c98fe9390cde6bba6a8f2d34a8005204"
+    },
+    {
+      "file": "/workspace/qualification-opt-in-six/red-evidence/exports/screenshots/grid/grand-07-studio.png",
+      "widthPx": 360,
+      "heightPx": 800,
+      "sha256": "c83aa6c7278a292e87022c440e5e756bee2bf0f571169cf803993100e3d21040",
+      "tree": "/workspace/qualification-opt-in-six/red-evidence/exports/screenshots/grid/grand-07-studio.txt",
+      "treeSha256": "69165dabc3e0e837022100f0d121568da852ab9553a20740b64af3e28e4f9502"
+    },
+    {
+      "file": "/workspace/qualification-opt-in-six/red-evidence/exports/screenshots/empty-01-jour.png",
+      "widthPx": 411,
+      "heightPx": 891,
+      "sha256": "d16da6a30e5db06b5506505b2b39edd43588c06cad04d94fffb88afc0978278d",
+      "tree": "/workspace/qualification-opt-in-six/red-evidence/exports/screenshots/empty-01-jour.txt",
+      "treeSha256": "1c6ce3443a6d1962d3d405c445f0fcffc44a750d5d70af18fbed770b40192c06"
+    },
+    {
+      "file": "/workspace/qualification-opt-in-six/red-evidence/exports/screenshots/empty-04-entrainer-seances.png",
+      "widthPx": 411,
+      "heightPx": 891,
+      "sha256": "4aae43987a173939941195e1a9a443d26f354bf97561ed2ecf438d7dc18b9136",
+      "tree": "/workspace/qualification-opt-in-six/red-evidence/exports/screenshots/empty-04-entrainer-seances.txt",
+      "treeSha256": "692e829e86279c0f46f2afe128986df70f22308cd315a208dac4607451e100ae"
+    },
+    {
+      "file": "/workspace/qualification-opt-in-six/red-evidence/exports/screenshots/empty-11-assistant.png",
+      "widthPx": 411,
+      "heightPx": 891,
+      "sha256": "931df56030c61eb1c66cf18416105aa799ea2094dce7ec1ac42118460a501d7a",
+      "tree": "/workspace/qualification-opt-in-six/red-evidence/exports/screenshots/empty-11-assistant.txt",
+      "treeSha256": "e3b7a71c26c5e8c52e4ed3fbd39a990fa2fc2d04dcf33a117b05defa06ffce8c"
+    }
+  ],
+  "conclusion": "No concrete inaccessible action, missing content or action truncation without alternative established in this bounded sample. No product patch justified.",
+  "observations": [
+    {
+      "surface": "Digital Body 200%",
+      "evidence": "grand01/grand01b show upper scene at360x800. VerticalScrollAxisRange value0 max1556; lower controls and regions remain present in semantics. Layer and universe tabs have horizontal scrolling/action semantics.",
+      "limit": "Duplicate top captures do not prove lost lower content; no actual scroll interaction was executed in this review."
+    },
+    {
+      "surface": "Exercise sheet200%",
+      "evidence": "Back action complete, Demander wraps without visible overlap; remaining content in scroll container.",
+      "limit": "Only captured viewport inspected."
+    },
+    {
+      "surface": "Settings200%",
+      "evidence": "Retour visible and complete above content. No blocked action in captured viewport."
+    },
+    {
+      "surface": "Today/Train/Assistant empty",
+      "evidence": "Visible primary actions readable; assistant input/send fit above dock. Send disabled with empty input is expected.",
+      "limit": "These files411x891 were produced at normal fontScale; they cannot qualify200%."
+    },
+    {
+      "surface": "Studio export pairing",
+      "evidence": "grand07-studio PNG visually shows exercise catalogue while paired TXT begins root Tag studio with compose controls.",
+      "limit": "Treat PNG/tree as divergent snapshots/windows, not a reliable matched Studio accessibility proof."
+    }
+  ],
+  "captureLimit": {
+    "source": "GridFinishTourCaptureTest.scrollDown",
+    "fact": "Root swipe starts bottom*.85=680 on800px screen, while Digital Body content is bounded y120..616 and dock covers lower area. The captured body scroll value remains0.",
+    "interpretation": "Capture artifact/insufficient observation; no claim user scrolling is broken."
+  },
+  "deviceVisa": false,
+  "physicalTalkBackTested": false,
+  "remaining": "200% Today/Train/Assistant and reliable Studio paired captures are not covered by these existing images."
+}

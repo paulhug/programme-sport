@@ -211,7 +211,8 @@ internal fun sessionContextFingerprint(facts: OnDemandLocalFacts, bodyweightOnly
         append("|p")
         facts.pain.filter { it.status != "resolved" }.sortedBy { it.id }.forEach {
             append(it.id).append(':').append(it.zone).append(':').append(it.intensity)
-                .append(':').append(it.rules.sorted().joinToString("+")).append(';')
+                .append(':').append(it.rules.sorted().joinToString("+"))
+                .append(':').append(it.redFlag).append(';')
         }
         append("|e")
         facts.storedEquipment.sortedBy { it.id }.forEach {

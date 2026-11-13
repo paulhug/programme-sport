@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.CloudResponseSizeTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:19:58.809Z" hostname="9539f5c5dc39" time="0.183">
+  <properties/>
+  <testcase name="anthropicBoundsTheWholeSseResponse" classname="com.programmesport.adaptive.CloudResponseSizeTest" time="0.069"/>
+  <testcase name="anthropicBoundsOneHugeSseLine" classname="com.programmesport.adaptive.CloudResponseSizeTest" time="0.019"/>
+  <testcase name="mistralBoundsTheWholeSseResponse" classname="com.programmesport.adaptive.CloudResponseSizeTest" time="0.02"/>
+  <testcase name="anthropicArbiterBoundsJsonBeforeAllocatingIt" classname="com.programmesport.adaptive.CloudResponseSizeTest" time="0.005"/>
+  <testcase name="anthropicArbiterAcceptsCompleteResponseExactlyAtLimit" classname="com.programmesport.adaptive.CloudResponseSizeTest" time="0.007"/>
+  <testcase name="mistralArbiterBoundsJsonBeforeAllocatingIt" classname="com.programmesport.adaptive.CloudResponseSizeTest" time="0.016"/>
+  <testcase name="mistralBoundsOneHugeSseLine" classname="com.programmesport.adaptive.CloudResponseSizeTest" time="0.006"/>
+  <testcase name="mistralArbiterAcceptsCompleteResponseExactlyAtLimit" classname="com.programmesport.adaptive.CloudResponseSizeTest" time="0.038"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

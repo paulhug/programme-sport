@@ -1,0 +1,18 @@
+{
+  "commit": "ee6265fb15d71ebb7087f39152a346fcd17daa62",
+  "class": "com.programmesport.adaptive.BenchmarkHealthJourneyTest",
+  "method": "lateMeasuresRequireAnExplicitUseAndNeverReplaceManualOrCorrectedInput",
+  "sdk": [
+    34
+  ],
+  "config": "fr-rFR-w411dp-h891dp, TestSportApplication, GraphicsMode.NATIVE",
+  "gradleSelector": ":app-ui:testDebugUnitTest --tests com.programmesport.adaptive.BenchmarkHealthJourneyTest.lateMeasuresRequireAnExplicitUseAndNeverReplaceManualOrCorrectedInput",
+  "redAdmission": "Apply tests-only.patch first on baseline production. ExplicitUse copies measured2640.123456 to field via number(), yielding2640,12. New assertTextContains2640,123456 fails. If field assertion omitted, final exact save assertion2640.123456 vs2640.12 also fails; keep both assertions intact.",
+  "greenAdmission": "Apply production-only.patch after actual RED evidence, rerun same UI method; all prior manual/refusal/suspended-confirmation assertions remain unchanged.",
+  "executedByAgent": false,
+  "cliNotSubstituteForUi": true,
+  "patchHashes": {
+    "production-only.patch": "288981d371bdaf36cd9ebf61aba9db9b39f29ccaaadc610e9794ec6a5bbd2b0d",
+    "tests-only.patch": "c6e9e4c574d5fe8a1688601b27cf3abd7368f842551be68b0dd16b49ef0eac57"
+  }
+}

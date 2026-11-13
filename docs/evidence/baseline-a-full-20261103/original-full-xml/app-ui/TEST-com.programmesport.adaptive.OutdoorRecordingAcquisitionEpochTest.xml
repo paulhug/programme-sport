@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.OutdoorRecordingAcquisitionEpochTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:39:00.527Z" hostname="9539f5c5dc39" time="1.71">
+  <properties/>
+  <testcase name="aFreshCachedObservationFromThePauseCannotAnchorTheResumedRecording" classname="com.programmesport.adaptive.OutdoorRecordingAcquisitionEpochTest" time="1.617"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[Intent = Intent { act=android.location.MODE_CHANGED (has extras) }; Matching wrappers: []
+]]></system-err>
+</testsuite>

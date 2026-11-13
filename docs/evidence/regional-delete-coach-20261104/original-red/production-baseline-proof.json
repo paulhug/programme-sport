@@ -1,0 +1,7 @@
+{
+  "redSource": "741c022ada1d808bdb050b444fb93a08153a861f",
+  "productionBaseline": "325775ea41c6a64ef94cdbcdc4b0906f6eb6d7cf",
+  "file": "app-ui/src/main/kotlin/com/programmesport/adaptive/RegionalMapController.kt",
+  "sha256": "754dbc18c0c6408140f6459415f903ec962109ff131c0cef43178167c56b1e6d",
+  "byteIdentical": true
+}

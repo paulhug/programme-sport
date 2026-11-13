@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.PainFollowupTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:03:15.791Z" hostname="9539f5c5dc39" time="0.01">
+  <properties/>
+  <testcase name="reviewDateAndPerceivedKindNeverLiftRestrictionsOrChangeTheirMeaning" classname="com.programmesport.PainFollowupTest" time="0.005"/>
+  <testcase name="legacyFieldsRemainUnknownAndNewOptionalFieldsAreBounded" classname="com.programmesport.PainFollowupTest" time="0.004"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

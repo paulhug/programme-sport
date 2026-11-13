@@ -1,0 +1,15 @@
+{
+  "Source": "9df4092461a2496aa23cfeb12f6dea148ebe00b6",
+  "Tree": "ab084ef53d1b3b9557dc4472f3f158fe0e1dd096",
+  "RuntimeSha256": "9080CD3D2A30EDFF56B0A1997ABD2EC5E0AE894D8DB6C58C18B1D26585C9FA8B",
+  "Sources": [
+    {
+      "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\mandate-delivery\\app-ui\\src\\main\\kotlin\\com\\programmesport\\adaptive\\WorkoutStudioLibrary.kt",
+      "Hash": "408BFAB47B85F6E10F8E99507BC10A98A90FC140455C74404E03671871CBABD4"
+    },
+    {
+      "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\mandate-delivery\\app-ui\\src\\test\\kotlin\\com\\programmesport\\adaptive\\WorkoutStudioLibraryControlsJourneyTest.kt",
+      "Hash": "92AE5CA58B7DB0029C42DAB4329550F280147021B81A36D145F4AB3CEA37345A"
+    }
+  ]
+}

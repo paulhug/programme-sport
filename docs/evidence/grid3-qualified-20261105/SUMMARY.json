@@ -1,0 +1,51 @@
+{
+  "source": "ec5b9dc2de9c7dee558a2da925f7cc89aa7d80e9",
+  "tree": "b47d66d1d77bcc7348a7730548ea2c202d642b87",
+  "counts": {
+    "PASS": 3,
+    "FAIL": 0,
+    "ERROR": 0,
+    "SKIP": 0
+  },
+  "expectedRedPatternConfirmed": false,
+  "checks": {
+    "actualExitPersistedBeforeParsing": true,
+    "preparedHelpersUnchanged": true,
+    "exactSelectedClasses": true,
+    "closedFreshObserver": true,
+    "exitZero": true,
+    "sourceUnchanged": true,
+    "cleanSource": true,
+    "sameHead": true,
+    "sdkUnchanged": true,
+    "nonemptyTests": true,
+    "zeroFailureErrorSkip": true,
+    "uniqueCases": true,
+    "allExpectedClassesPresent": true,
+    "freshXml": true,
+    "observedExactlyOnce": true,
+    "unitTaskExecuted": true,
+    "nativeCompilationExecuted": true,
+    "lintExecuted": true,
+    "lintReportFresh": true,
+    "lintZeroError": true,
+    "engineTaskNotSelected": true,
+    "exactCaseCounts": true,
+    "closedMethodIdentities": true,
+    "allSelectedTasksExecuted": true,
+    "exactSdkMethodIdentities": true,
+    "exactAcceptedPngTreePairs": true
+  },
+  "gatePassed": true,
+  "lint": {
+    "Warning": 98,
+    "Hint": 8
+  },
+  "observerModeIsNotSuiteScope": "full watcher mode with exact targeted Health/Planning selection; not nine-module qualification",
+  "expectedClassCount": 1,
+  "actualClassCount": 1,
+  "limits": [
+    "Exact root-provided selection only; no inherited full or physical results.",
+    "AndroidTest compilation and Lint do not execute GL, callbacks on screen or physical Health Connect."
+  ]
+}

@@ -293,26 +293,59 @@ internal class LocalAssistantRuntime(private val context: Context) : LocalChatBa
         if (wasRunning || downloadBytes.value > 0L) downloadStage.value = "paused"
     }
 
-    /**
-     * Ce qu'on peut honnêtement dire d'un échec d'installation.
-     *
-     * Le message d'une exception de plateforme n'est pas une phrase pour quelqu'un ; celui d'un
-     * `require` de ce fichier en est une, parce qu'il a été écrit pour cela. On reprend donc le
-     * message quand il vient de nous, et on nomme la famille sinon.
-     */
-    private fun installFailureMessage(failure: Throwable): String {
-        val own = failure.message?.takeIf { it.length in 8..300 && it.contains(' ') && !it.contains("Failed requirement") }
-        return when {
-            own != null -> own
-            failure is java.net.UnknownHostException ->
-                "Dépôt injoignable : vérifiez votre connexion, puis reprenez le téléchargement."
-            failure is java.net.SocketTimeoutException ->
-                "La connexion est trop lente ou s'est interrompue. Reprenez : le téléchargement repart où il s'est arrêté."
-            failure is java.io.IOException ->
-                "Le téléchargement s'est interrompu. Reprenez : il repart où il s'est arrêté."
-            else -> "L'installation n'a pas abouti. Reprenez le téléchargement."
+    /** Public text is limited to exact authored refusals and bounded numeric facts. */
+    private object InstallFailurePresentation {
+        private const val fallback="L'installation n'a pas abouti. Reprends le téléchargement."
+        private val businessMessages=setOf(
+            "Le modèle sélectionné a changé. Relance son installation.",
+            "Empreinte du modèle incorrecte : installation refusée.",
+            "Ce fichier ne correspond pas au modèle attendu.",
+            "Ce modèle n'a aucune adresse de téléchargement : rien à installer.",
+            "Le téléchargement en cours dépasse la taille attendue. Efface-le et recommence.",
+            "Le dépôt renvoie en boucle : téléchargement abandonné.",
+            "Le dépôt annonce une redirection sans destination.",
+            "Le dépôt ne reprend pas ce téléchargement où il s'était arrêté. Efface-le et recommence.",
+            "Le fichier reçu dépasse la taille attendue : téléchargement interrompu.",
+            "Le téléchargement est incomplet. Reprends pour recevoir les octets manquants.",
+            "Le fichier reçu ne fait pas la taille attendue : installation refusée.",
+            "Le dépôt n'a envoyé aucun octet.",
+            "Ce modèle n'est pas installable dans cette version.",
+            "Empreinte du modèle incorrecte : le fichier existant est conservé. Reprenez l'installation.",
+            "Le fichier reçu ne correspond pas à l'empreinte publiée par le dépôt : installation refusée. Le téléchargement a probablement été altéré en chemin. Reprends-le.",
+        ) + LocalModels.all.flatMap { model -> listOf(
+            "Espace libre insuffisant pour installer « " + model.title + " ».",
+            "« " + model.title + " » n'est pas installable dans cette version : " + model.blocker,
+        ) }
+        private val missingSpace=Regex("""Espace libre insuffisant : il manque environ ([0-9]{1,13}) Mo\.""")
+        private val httpStatus=Regex("""Le dépôt a répondu HTTP ([1-5][0-9]{2})\. Reprends plus tard\.""")
+        private val licence=Regex("""Le dépôt refuse l'accès à ce fichier \(HTTP (401|403)\)\. Ce modèle demande peut-être une acceptation de licence sur [^\r\n]+\.""")
+        private val missingFile=Regex("""Le dépôt ne contient aucun fichier « [^\r\n]+ » \(HTTP 404\)\. Choisis un autre modèle\.""")
+        private val redirectHost=Regex("""Le dépôt renvoie vers un hôte que l'application n'autorise pas \([^\r\n()]{1,253}\)\.""")
+
+        fun message(failure:Throwable):String {
+            // A platform exception never becomes authored prose merely by containing spaces.
+            when(failure) {
+                is java.net.UnknownHostException -> return "Dépôt injoignable : vérifie ta connexion, puis reprends le téléchargement."
+                is java.net.SocketTimeoutException -> return "La connexion est trop lente ou s'est interrompue. Reprends : le téléchargement repart où il s'est arrêté."
+                is java.io.IOException -> return "Le téléchargement s'est interrompu. Reprends : il repart où il s'est arrêté."
+            }
+            if(failure !is IllegalArgumentException && failure !is IllegalStateException)return fallback
+            val value=failure.message?.takeIf {it.length<=300} ?: return fallback
+            if(value in businessMessages)return value
+            missingSpace.matchEntire(value)?.let {return "Espace libre insuffisant : il manque environ " + it.groupValues[1] + " Mo."}
+            httpStatus.matchEntire(value)?.let {return "Le dépôt a répondu HTTP " + it.groupValues[1] + ". Reprends plus tard."}
+            licence.matchEntire(value)?.let {return "Le dépôt refuse l'accès à ce fichier (HTTP " + it.groupValues[1] + "). Ce modèle demande peut-être une acceptation de licence."}
+            if(missingFile.matches(value))return "Le dépôt ne contient pas le fichier attendu (HTTP 404). Choisis un autre modèle."
+            if(redirectHost.matches(value))return "Le dépôt renvoie vers un hôte que l'application n'autorise pas."
+            return fallback
         }
     }
+
+    /**
+     * Les diagnostics de plateforme restent privés. Les refus métier connus conservent leur
+     * action ; un hôte ou un nom de fichier reçu n'entre jamais dans la phrase publique.
+     */
+    private fun installFailureMessage(failure: Throwable): String = InstallFailurePresentation.message(failure)
 
     fun installed(): Boolean = assistantModelInstalled(context, card)
 
@@ -402,18 +435,21 @@ internal class LocalAssistantRuntime(private val context: Context) : LocalChatBa
      * Confirme l'empreinte constatée. C'est **vous** qui l'avez comparée à celle publiée par le
      * dépôt ; l'application se contente de l'épingler et de la revérifier ensuite.
      */
-    suspend fun confirmPendingDigest(): Boolean {
+    suspend fun confirmPendingDigest(expectedModelId: String = card.id, expectedDigest: String? = null): Boolean {
         val current = card
+        if (current.id != expectedModelId) return false
         val accepted = withModelPublicationLock(pendingRecord(current)) {
             val record = pendingRecord(current).takeIf { it.isFile }?.readText()?.trim()
                 ?: return@withModelPublicationLock false
             val digest = record.substringBefore(':')
+            if (expectedDigest != null && digest != expectedDigest) return@withModelPublicationLock false
             val bytes = record.substringAfter(':', "").toLongOrNull() ?: return@withModelPublicationLock false
             if (!digest.matches(Regex("[0-9a-f]{64}")) || bytes <= 0) return@withModelPublicationLock false
             if (current.sha256 != null && (digest != current.sha256 || bytes != current.approximateBytes))
                 return@withModelPublicationLock false
             val file = File(directory, "$digest.${extension(current)}")
             if (!verifyModelFile(file, bytes, digest)) return@withModelPublicationLock false
+            if (card.id != current.id) return@withModelPublicationLock false
             withContext(kotlinx.coroutines.NonCancellable) {
                 writeModelRecordAtomically(assistantReceiptFile(context, current), verifiedModelReceipt(digest, bytes, file))
                 pendingRecord(current).delete()
@@ -462,7 +498,7 @@ internal class LocalAssistantRuntime(private val context: Context) : LocalChatBa
         published: String? = null,
     ) {
         currentCoroutineContext().ensureActive()
-        check(card.id == model.id) { "Le modèle sélectionné a changé. Relancez son installation." }
+        check(card.id == model.id) { "Le modèle sélectionné a changé. Relance son installation." }
         if (model.sha256 != null) {
             require(size == model.approximateBytes && digest == model.sha256) {
                 "Empreinte du modèle incorrecte : installation refusée."
@@ -471,7 +507,7 @@ internal class LocalAssistantRuntime(private val context: Context) : LocalChatBa
             require(digest == published) {
                 "Le fichier reçu ne correspond pas à l'empreinte publiée par le dépôt : " +
                     "installation refusée. Le téléchargement a probablement été altéré en " +
-                    "chemin. Reprenez-le."
+                    "chemin. Reprends-le."
             }
         }
         val trusted = model.sha256 != null || published != null
@@ -496,7 +532,7 @@ internal class LocalAssistantRuntime(private val context: Context) : LocalChatBa
     suspend fun importModel(uri: Uri, model: LocalModelCard = card) = mutex.withLock {
         withContext(Dispatchers.IO) {
             ensureActive()
-            check(card.id == model.id) { "Le modèle sélectionné a changé. Relancez son installation." }
+            check(card.id == model.id) { "Le modèle sélectionné a changé. Relance son installation." }
             val ceiling = model.sha256?.let { model.approximateBytes } ?: unpinnedCeilingBytes
             require(directory.usableSpace > ceiling.coerceAtMost(model.approximateBytes) + headroomBytes) {
                 "Espace libre insuffisant pour installer « ${model.title} »."
@@ -574,7 +610,7 @@ internal class LocalAssistantRuntime(private val context: Context) : LocalChatBa
                     // fausse, et elle n'a aucun moyen de le savoir.
                     throw java.io.FileNotFoundException(
                         "Le dépôt « ${model.repository} » est introuvable. Cette entrée du " +
-                            "catalogue n'est pas installable : choisissez un autre modèle."
+                            "catalogue n'est pas installable : choisis un autre modèle."
                     )
                 }
                 if (code != 200) return@runCatching null
@@ -605,7 +641,7 @@ internal class LocalAssistantRuntime(private val context: Context) : LocalChatBa
     suspend fun downloadModel(model: LocalModelCard = card) = mutex.withLock {
         withContext(Dispatchers.IO) {
             ensureActive()
-            check(card.id == model.id) { "Le modèle sélectionné a changé. Relancez son installation." }
+            check(card.id == model.id) { "Le modèle sélectionné a changé. Relance son installation." }
             val existing = assistantModelFile(context, model)
             val expectedBytes = assistantExpectedBytes(context, model)
             val expectedDigest = assistantExpectedDigest(context, model)
@@ -613,7 +649,7 @@ internal class LocalAssistantRuntime(private val context: Context) : LocalChatBa
                 downloadStage.value = "verifying"
                 if (verifyModelWithReceipt(existing, expectedBytes, expectedDigest, assistantReceiptFile(context, model))) {
                     ensureActive()
-                    check(card.id == model.id) { "Le modèle sélectionné a changé. Relancez son installation." }
+                    check(card.id == model.id) { "Le modèle sélectionné a changé. Relance son installation." }
                     partialFile(model).delete()
                     downloadStage.value = "installed"
                     return@withContext
@@ -624,7 +660,7 @@ internal class LocalAssistantRuntime(private val context: Context) : LocalChatBa
             }
             val remote = resolveRemoteFile(model)
             ensureActive()
-            check(card.id == model.id) { "Le modèle sélectionné a changé. Relancez son installation." }
+            check(card.id == model.id) { "Le modèle sélectionné a changé. Relance son installation." }
             resolved = remote
             val remoteName = remote?.path ?: model.filename
             val announced = remote?.sizeBytes?.takeIf { it > 0 } ?: model.approximateBytes
@@ -644,7 +680,7 @@ internal class LocalAssistantRuntime(private val context: Context) : LocalChatBa
                     } catch (_: IllegalArgumentException) { false }
                     if (reused) {
                         ensureActive()
-                        check(card.id == model.id) { "Le modèle sélectionné a changé. Relancez son installation." }
+                        check(card.id == model.id) { "Le modèle sélectionné a changé. Relance son installation." }
                         partialFile(model).delete()
                         pendingRecord(model).delete()
                         pendingDigest.value = null
@@ -664,7 +700,7 @@ internal class LocalAssistantRuntime(private val context: Context) : LocalChatBa
             val ceiling = model.sha256?.let { model.approximateBytes } ?: unpinnedCeilingBytes
             val partial = partialFile(model)
             require(partial.length() <= ceiling) {
-                "Le téléchargement en cours dépasse la taille attendue. Effacez-le et recommencez."
+                "Le téléchargement en cours dépasse la taille attendue. Efface-le et recommence."
             }
             require(directory.usableSpace > announced - partial.length() + headroomBytes) {
                 "Espace libre insuffisant : il manque environ " +
@@ -709,8 +745,8 @@ internal class LocalAssistantRuntime(private val context: Context) : LocalChatBa
                         if (code == 401 || code == 403)
                             "Le dépôt refuse l'accès à ce fichier (HTTP $code). Ce modèle demande peut-être une acceptation de licence sur $remoteName."
                         else if (code == 404)
-                            "Le dépôt ne contient aucun fichier « $remoteName » (HTTP 404). Choisissez un autre modèle."
-                        else "Le dépôt a répondu HTTP $code. Reprenez plus tard."
+                            "Le dépôt ne contient aucun fichier « $remoteName » (HTTP 404). Choisis un autre modèle."
+                        else "Le dépôt a répondu HTTP $code. Reprends plus tard."
                     }
                     val append = code == 206
                     val range = if (append) Regex("bytes ([0-9]+)-([0-9]+)/([0-9]+)")
@@ -718,7 +754,7 @@ internal class LocalAssistantRuntime(private val context: Context) : LocalChatBa
                         ?.drop(1)?.map { it.toLongOrNull() } else null
                     if (append) require(range != null && range.all { it != null } &&
                         range[0] == partial.length() && range[1]!! >= range[0]!! && range[2]!! > range[1]!! && range[2]!! <= ceiling) {
-                        "Le dépôt ne reprend pas ce téléchargement où il s'était arrêté. Effacez-le et recommencez."
+                        "Le dépôt ne reprend pas ce téléchargement où il s'était arrêté. Efface-le et recommence."
                     }
                     val responseBytes = c.contentLengthLong
                     var size = if (append) partial.length() else 0L
@@ -738,10 +774,10 @@ internal class LocalAssistantRuntime(private val context: Context) : LocalChatBa
                         output.fd.sync()
                     } }
                     require(responseBytes < 0 || size - beganAt == responseBytes) {
-                        "Le téléchargement est incomplet. Reprenez pour recevoir les octets manquants."
+                        "Le téléchargement est incomplet. Reprends pour recevoir les octets manquants."
                     }
                     if (append) require(size == range!![1]!! + 1) {
-                        "Le téléchargement est incomplet. Reprenez pour recevoir les octets manquants."
+                        "Le téléchargement est incomplet. Reprends pour recevoir les octets manquants."
                     }
                     complete = !append || size == range!![2]
                     transferConnection.compareAndSet(c, null); c.disconnect()
@@ -844,7 +880,7 @@ internal class LocalAssistantRuntime(private val context: Context) : LocalChatBa
             val reason = if (file?.isFile == true) AssistantFallbackReason.MODEL_FILE_ALTERED
                 else AssistantFallbackReason.MODEL_NOT_INSTALLED
             throw LocalInferenceUnavailable(reason, if (file?.isFile == true)
-                "Le fichier du modèle est présent mais sa taille a changé. Vérifiez ou réparez son installation."
+                "Le fichier du modèle est présent mais sa taille a changé. Vérifie ou répare son installation."
                 else "Modèle local absent.")
         }
         (memoryVerdict() as? MemoryVerdict.Refuse)?.let {
@@ -869,7 +905,10 @@ internal class LocalAssistantRuntime(private val context: Context) : LocalChatBa
                     if (engineGeneration.get() == generation) onChunk(it)
                 }
                 currentCoroutineContext().ensureActive()
-                if (!recordSuccess(generation,wire.backend,wire.backendNote,true))
+                if (wire.stopped && wire.backend.isBlank()) {
+                    // Stop before native entry is not evidence of a loaded/operational model.
+                    if (engineGeneration.get() != generation) throw CancellationException("Local inference retired")
+                } else if (!recordSuccess(generation,wire.backend,wire.backendNote,!wire.stopped && wire.text.isNotBlank()))
                     throw CancellationException("Local inference retired")
                 wire.toDomain()
             } catch (failure: kotlinx.coroutines.TimeoutCancellationException) {

@@ -1,0 +1,28 @@
+{
+  "source": "1e2b69388262431e91147c77e2e143f7ec96c801",
+  "actualExit": 0,
+  "counts": {
+    "PASS": 3
+  },
+  "cases": [
+    {
+      "class": "com.programmesport.adaptive.StudioTemplateRereadJourneyTest",
+      "name": "theOpenModelCanBeRereadAfterAnExternalRevisionOnlyAfterReplacementConfirmation",
+      "status": "PASS"
+    },
+    {
+      "class": "com.programmesport.adaptive.StudioDraftFailureOwnershipJourneyTest",
+      "name": "correctingAnOverlongDoseFieldRearmsAutosaveWithoutRetryOrApplyingTheDose",
+      "status": "PASS"
+    },
+    {
+      "class": "com.programmesport.adaptive.StudioCloseDraftOwnershipJourneyTest",
+      "name": "typingDuringTheRequestedCloseWriteKeepsTheNewDraftOpenAndDurable",
+      "status": "PASS"
+    }
+  ],
+  "headAfter": "1e2b69388262431e91147c77e2e143f7ec96c801",
+  "cleanAfter": true,
+  "nativeLint": "NOT_SELECTED",
+  "gatePassed": true
+}

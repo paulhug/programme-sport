@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.MapTileMemoryTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:36:48.038Z" hostname="9539f5c5dc39" time="0.007">
+  <properties/>
+  <testcase name="aClockDiscontinuityCannotMakeAnOldRepresentationFresh" classname="com.programmesport.adaptive.MapTileMemoryTest" time="0.003"/>
+  <testcase name="monotonicExpiryAndServerAgeNeverBecomeAnotherFreshInterval" classname="com.programmesport.adaptive.MapTileMemoryTest" time="0.002"/>
+  <testcase name="unknownOverflowingAndAmbiguousPoliciesAreNotInventedFreshness" classname="com.programmesport.adaptive.MapTileMemoryTest" time="0.0"/>
+  <testcase name="repeatedMemoryDeliveryNeverExtendsTheOriginalFreshnessDeadline" classname="com.programmesport.adaptive.MapTileMemoryTest" time="0.0"/>
+  <testcase name="cacheRemainsBoundedAndALaterNoStoreRetiresThePreviousRepresentation" classname="com.programmesport.adaptive.MapTileMemoryTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

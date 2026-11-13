@@ -4,8 +4,8 @@ import java.time.Duration
 import org.gradle.api.tasks.testing.Test
 
 def mode = System.getenv('SPORT_CI_TEST_MODE')
-if (!(mode in ['full', 'diagnostic'])) {
-    throw new GradleException('SPORT_CI_TEST_MODE must be full or diagnostic')
+if (!(mode in ['full', 'diagnostic', 'samsung-delta'])) {
+    throw new GradleException('SPORT_CI_TEST_MODE must be full, diagnostic or samsung-delta')
 }
 gradle.projectsEvaluated {
     def eventDir = new File(gradle.rootProject.rootDir, 'build/reports/ci/events')

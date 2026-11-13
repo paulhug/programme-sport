@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.OutdoorJournalReviewOwnershipJourneyTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-11-05T14:54:31.122Z" hostname="9539f5c5dc39" time="8.57">
+  <properties/>
+  <testcase name="aReviewReturningAfterHistoryNavigationCannotOpenThePreviousTracesConfirmation" classname="com.programmesport.adaptive.OutdoorJournalReviewOwnershipJourneyTest" time="7.884"/>
+  <testcase name="returningToTheSameTraceDoesNotReviveItsEarlierPendingReview" classname="com.programmesport.adaptive.OutdoorJournalReviewOwnershipJourneyTest" time="0.528"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

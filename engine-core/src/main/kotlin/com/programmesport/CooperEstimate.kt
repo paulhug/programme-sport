@@ -8,9 +8,9 @@ package com.programmesport
  *   utilisé tel quel par le reste du produit (objectifs, records, comparaisons).
  * - ESTIMATION (ce fichier) : VMA estimée par des formules publiées, toujours dite comme
  *   estimation, avec son domaine de validité.
- * - POLITIQUE DE PRESCRIPTION : [RunTrainingZones.applicable] ne dérive AUCUNE zone d'un Cooper
- *   (décision produit : conversion non qualifiée pour prescrire). Rien ici n'est branché sur la
- *   prescription.
+ * - PRESCRIPTION D-44 : [trainingVmaKmh] est la conversion prudente distance ÷ 200,
+ *   indépendante de l'estimation VO2 historique ci-dessous. Ses gardes de protocole,
+ *   ancienneté, source prioritaire et douleur restent au vrai appelant.
  *
  * Formules :
  * - Cooper K.H., « A means of assessing maximal oxygen intake. Correlation between field and
@@ -20,6 +20,14 @@ package com.programmesport
  *   8 et 25 km/h, VO2 ≈ 3,5 × vitesse (km/h).
  */
 object CooperEstimate {
+    /** D-44 : distance réellement parcourue en douze minutes sur terrain plat. */
+    val TRAINING_DISTANCE_M = 1_200.0..4_000.0
+
+    /** Approximation D-44 uniquement ; les demi-unités positives sont arrondies vers le haut. */
+    fun trainingVmaKmh(distanceM: Double): Double? =
+        if (!distanceM.isFinite() || distanceM !in TRAINING_DISTANCE_M) null
+        else kotlin.math.floor(distanceM / 100.0 + 0.5) / 2.0
+
     const val INTERCEPT_M = 504.9
     const val SLOPE_M_PER_ML = 44.73
     const val TRACK_VO2_PER_KMH = 3.5

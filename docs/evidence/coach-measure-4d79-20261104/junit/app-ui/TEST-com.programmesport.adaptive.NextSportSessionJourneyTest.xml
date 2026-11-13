@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.NextSportSessionJourneyTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-11-04T19:24:42.552Z" hostname="9539f5c5dc39" time="22.406">
+  <properties/>
+  <testcase name="aNewRestDecisionAfterPreviewRefusesTheOldNextProposalWithoutAnyStart" classname="com.programmesport.adaptive.NextSportSessionJourneyTest" time="13.097"/>
+  <testcase name="restChosenBeforeOpeningTheRecapIsAlreadyExplainedWithoutAStartAction" classname="com.programmesport.adaptive.NextSportSessionJourneyTest" time="2.251"/>
+  <testcase name="uneSeanceSansSerieNInventeAucunRealise" classname="com.programmesport.adaptive.NextSportSessionJourneyTest" time="1.317"/>
+  <testcase name="uneSeanceEcritureOuvreLaProchaineSeanceAvecSesDurees" classname="com.programmesport.adaptive.NextSportSessionJourneyTest" time="0.98"/>
+  <testcase name="chosenBudgetStartsItsExactNextPlanAfterExplicitConfirmationWithoutAPlanningSlot" classname="com.programmesport.adaptive.NextSportSessionJourneyTest" time="1.472"/>
+  <testcase name="choisirSoixanteMinutesResteVisibleEtTouchableA360DpAvecTexte200PourCent" classname="com.programmesport.adaptive.NextSportSessionJourneyTest" time="1.721"/>
+  <testcase name="selectedNextSessionOpensTheExistingPreviewWithoutStartingOrWritingIt" classname="com.programmesport.adaptive.NextSportSessionJourneyTest" time="1.299"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

@@ -17,13 +17,14 @@ import com.programmesport.experience.outdoor.PlanningPhase
 
 /** R10. L'écran n'interroge aucun géocodeur. Le choix vient du geste. */
 @Composable
-internal fun PlaceSearch2027(scene: PlaceSearchScene, onChoose: (String) -> Unit, onRetry: () -> Unit) {
+internal fun PlaceSearch2027(scene: PlaceSearchScene, onChoose: (String) -> Unit, onRetry: () -> Unit,
+    icons: Map<String, androidx.compose.ui.graphics.vector.ImageVector> = emptyMap()) {
     Column(Modifier.fillMaxWidth().testTag("outdoor-places"), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         PlanningHeader(scene.headlineFr, if (scene.phase == PlanningPhase.FAILED) null else scene.detailFr, "outdoor-places-title")
         if (scene.phase == PlanningPhase.READING) Reading2027("Recherche des lieux.", tag = "outdoor-places-reading")
         if (scene.phase == PlanningPhase.FAILED) Unavailable2027(scene.detailFr, onRetry, tag = "outdoor-places-unavailable")
         scene.lines.forEach { line ->
-            ListRow("·", line.titleFr, line.subtitleFr, Modifier.testTag("outdoor-place-${line.id}"), SportIcons.Routes) { onChoose(line.id) }
+            ListRow("·", line.titleFr, line.subtitleFr, Modifier.testTag("outdoor-place-${line.id}"), icons[line.id] ?: SportIcons.Routes) { onChoose(line.id) }
         }
     }
 }

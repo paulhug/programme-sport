@@ -1,0 +1,1 @@
+Correction des deux pertes établies par Copilot : pente de10% maximum et relevé des courbatures àJ+2 dans stopFr réellement affiché. Terrain non technique conservé. Aucun ajout de dose ou de règle de progression. PedagogyTest6/6 vert sur ce contenu final, strict/un worker/flock ; aucune preuve Android physique. Visa éditorial toujours demandé.

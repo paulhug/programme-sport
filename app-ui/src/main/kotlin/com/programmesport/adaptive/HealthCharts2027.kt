@@ -330,7 +330,7 @@ internal fun HealthRegularityChart(r: Regularity, selected: java.time.LocalDate?
     val plot = with(LocalDensity.current) { maxOf(150.dp, ((r.ticks.size - 1).coerceAtLeast(1) * (px.line + 2.dp.toPx())).toDp()) }
     Canvas(modifier.fillMaxWidth().height(plot + 30.dp + px.extra).testTag("health-sleep-regularity")
         .semantics {
-            contentDescription = "Régularité : coucher et réveil de ${r.nights} nuits reçues. " + listOfNotNull(r.bedSpreadFr, r.wakeSpreadFr).joinToString(" ")
+            contentDescription = "Régularité : coucher et réveil de ${r.nights} nuits enregistrées. " + listOfNotNull(r.bedSpreadFr, r.wakeSpreadFr).joinToString(" ")
             customActions = listOf(CustomAccessibilityAction("Nuit précédente") { step(-1); true }, CustomAccessibilityAction("Nuit suivante") { step(1); true })
         }
         .pointerInput(r, left) { detectTapGestures { pick(it.x, left, size.width.toFloat()) } }

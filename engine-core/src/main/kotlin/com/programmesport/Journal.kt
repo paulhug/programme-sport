@@ -7,6 +7,7 @@ object Journal {
     val kinds =
         setOf(
             "aquatic_lesson",
+            "ambition_configuration",
             "workout_template",
             "workout_draft",
             "running_opponent",
@@ -41,20 +42,50 @@ object Journal {
             "sync_run",
         )
 
-    fun visible(entries: List<Entry>): List<Entry> =
-        entries
-            .groupBy { it.kind to it.entity }
-            .values
-            .map { it.maxWith(compareBy<Entry> { it.recorded }.thenBy { it.id }) }
-            .filterNot { it.deleted }
+    fun visible(entries: List<Entry>): List<Entry> {
+        val heads = visibleIncludingDeleted(entries)
+        return heads.indexedView(heads.indices.filter { !heads[it].deleted })
+    }
 
-    fun validate(entries: List<Entry>): List<String> {
+    fun visibleIncludingDeleted(entries: List<Entry>): List<Entry> {
+        val heads = LinkedHashMap<Pair<String, String>, Int>()
+        entries.forEachIndexed { index, entry ->
+            val key = entry.kind to entry.entity
+            val old = heads[key]?.let { entries[it] }
+            if (old == null || entry.recorded > old.recorded ||
+                (entry.recorded == old.recorded && entry.id > old.id)) heads[key] = index
+        }
+        return entries.indexedView(heads.values.toList())
+    }
+
+    /** Full-backup references, separately from the two-row append validator. Metadata-only index. */
+    fun heldPathReferenceIssues(entries: List<Entry>, checkActive: () -> Unit = {}): List<String> {
+        val byId = entries.indices.associateBy { checkActive(); entries[it].id }
+        val errors = mutableListOf<String>()
+        entries.forEach { entry ->
+            checkActive()
+            if (entry.kind == "goal" && !entry.deleted) try {
+                Codec.json.decodeFromString<Goal>(entry.payload).heldPath?.let { held ->
+                    require(held.referenceEventIds.all { id -> id != entry.id && byId[id]?.let { index ->
+                        val ref = entries[index]
+                        ref.kind != entry.kind || ref.entity != entry.entity || ref.recorded < entry.recorded
+                    } == true })
+                    com.programmesport.chemin.c6.HeldPathCodec.readBefore(held,
+                        held.referenceEventIds.map { id -> entries[requireNotNull(byId[id])] })
+                }
+            } catch (_: IllegalArgumentException) { errors += "Faits du chemin adopté incomplets ou invalides : ${entry.id}" }
+        }
+        return errors
+    }
+
+    fun validate(entries: List<Entry>, checkActive: () -> Unit = {}): List<String> {
         if (entries.size > InputLimits.MAX_JOURNAL_ENTRIES)
             return listOf("Journal trop volumineux pour cette version")
         val errors = mutableListOf<String>()
-        val byId = entries.associateBy { it.id }
+        val byId = entries.indices.associateBy { checkActive(); entries[it].id }
         if (byId.size != entries.size) errors += "Identifiants d’événements dupliqués"
         entries.forEach { e ->
+            checkActive()
             try {
                 require(
                     e.id.isNotBlank() &&
@@ -68,7 +99,7 @@ object Journal {
                 require(e.at in -62135596800000L..253402300799999L)
                 require(e.recorded in 0L..253402300799999L)
                 if (e.supersedes != null) {
-                    val old = byId[e.supersedes]
+                    val old = byId[e.supersedes]?.let { entries[it] }
                     require(
                         old != null &&
                             old.entity == e.entity &&
@@ -79,6 +110,15 @@ object Journal {
                 if (!e.deleted) InputLimits.json(e.payload, InputLimits.BACKUP_BYTES)
                 if (!e.deleted)
                     when (e.kind) {
+                        "ambition_configuration" -> {
+                            val value = Codec.json.decodeFromString<AmbitionConfiguration>(e.payload)
+                            require(value.validShape() && value.choices.size == 1)
+                            val choice = value.choices.single()
+                            require(choice.protocolId == null && choice.protocolVersion == null && choice.declarationRef == null)
+                            val scope = requireNotNull(choice.conditions["scope_id"])
+                            val fields = choice.conditions.filterKeys { it != "scope_id" }.mapValues { requireNotNull(it.value) }
+                            require(com.programmesport.chemin.c5.D35CanonicalDeclarations.validDefinitionFields(scope, fields))
+                        }
                         "aquatic_lesson" -> {
                             val value = Codec.json.decodeFromString<AquaticLesson>(e.payload)
                             require(value.id == e.entity && AquaticLearning.valid(value))
@@ -182,11 +222,17 @@ object Journal {
                         }
                         "goal" -> {
                             val g = Codec.json.decodeFromString<Goal>(e.payload)
+                            g.heldPath?.let { held ->
+                                com.programmesport.chemin.c6.HeldPathCodec.readProject(held)
+                                com.programmesport.chemin.c6.HeldPathCodec.checkReferenceShape(held)
+                            }
                             require(
                                 g.id == e.entity &&
                                     g.name.isNotBlank() &&
                                     listOfNotNull(g.created,g.modified,g.deadline,g.baselineAt).all { it in -62135596800000L..253402300799999L } &&
                                     g.baseline?.isFinite() != false &&
+                                    g.ambitionConfiguration?.validShape() != false &&
+                                    g.heldPath?.validShape() != false &&
                                     g.priority in 0.5..1.5 &&
                                     g.target?.isFinite() != false &&
                                     g.exerciseTarget?.valid() != false &&
@@ -334,9 +380,9 @@ object Journal {
             }
         }
         val imports =
-            entries
+            entries.asSequence()
                 .filter { it.sourceId != null && it.supersedes == null }
-                .map { Triple(it.kind, it.source, it.sourceId) }
+                .map { Triple(it.kind, it.source, it.sourceId) }.toList()
         if (imports.size != imports.toSet().size) errors += "Doublons de source"
         return errors.distinct()
     }
@@ -345,7 +391,7 @@ object Journal {
         InputLimits.json(text, InputLimits.BACKUP_BYTES)
         val b = Codec.json.decodeFromString<Backup>(text)
         require(b.schema in 1..Versions.DB) { "Version de sauvegarde incompatible" }
-        val errors = validate(b.entries) + BenchmarkReducer.journalIssues(b.entries)
+        val errors = validate(b.entries) + heldPathReferenceIssues(b.entries) + BenchmarkReducer.journalIssues(b.entries)
         require(errors.isEmpty()) { errors.joinToString(" ; ") }
         return b
     }

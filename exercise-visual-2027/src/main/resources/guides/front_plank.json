@@ -58,7 +58,7 @@
         "at": 0.5,
         "a": "SHOULDER",
         "b": "ELBOW",
-        "min": 0,
+        "min": -40,
         "max": 80
       }
     },

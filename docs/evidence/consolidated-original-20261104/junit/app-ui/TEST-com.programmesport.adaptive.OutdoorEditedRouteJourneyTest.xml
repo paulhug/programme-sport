@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.OutdoorEditedRouteJourneyTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:37:26.662Z" hostname="9539f5c5dc39" time="2.429">
+  <properties/>
+  <testcase name="orderedRouteCanBeEditedConfirmedRecalculatedSavedReopenedAndFollowedWithoutRecomputingUntouchedLegs" classname="com.programmesport.adaptive.OutdoorEditedRouteJourneyTest" time="2.116"/>
+  <testcase name="aRetainedRouteKeepsItsOwnActionsAndAFailedReplacementLegCannotBeUsedAsTheCompleteOuting" classname="com.programmesport.adaptive.OutdoorEditedRouteJourneyTest" time="0.307"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

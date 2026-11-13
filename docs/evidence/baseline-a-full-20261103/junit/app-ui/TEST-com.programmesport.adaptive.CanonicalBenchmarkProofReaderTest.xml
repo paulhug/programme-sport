@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.CanonicalBenchmarkProofReaderTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:19:24.157Z" hostname="9539f5c5dc39" time="0.231">
+  <properties/>
+  <testcase name="aCanonicalHangScoreOpensItsExactSourceAndForgedReferencesStayRejected" classname="com.programmesport.adaptive.CanonicalBenchmarkProofReaderTest" time="0.182"/>
+  <testcase name="aManualMeasurementKeepsItsTestRevisionWhenAnActivityUsesTheSameEntityLater" classname="com.programmesport.adaptive.CanonicalBenchmarkProofReaderTest" time="0.046"/>
+  <system-out><![CDATA[CANONICAL_PROOF reference=SourceRef(kind=test, id=SYNTHETIC-canonical-proof, revision=f2c0f7df-abf0-4f95-9fd1-1c3915d66e7b, at=1799913600000) header=f2c0f7df-abf0-4f95-9fd1-1c3915d66e7b/SYNTHETIC-canonical-proof/1799913600000 payload=SYNTHETIC-canonical-proof/1799913600000 activityRevision=d64714b6-455e-4cb9-a83b-d58e56028a2a referencedKind=test
+CANONICAL_PROOF correctHeaderReference=EXACT_CURRENT, c3Reference=EXACT_CURRENT
+CANONICAL_PROOF exact=EXACT_CURRENT
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

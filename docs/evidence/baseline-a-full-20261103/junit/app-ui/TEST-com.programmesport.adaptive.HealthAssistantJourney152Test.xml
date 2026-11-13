@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.HealthAssistantJourney152Test" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:27:29.287Z" hostname="9539f5c5dc39" time="1.39">
+  <properties/>
+  <testcase name="twoYearsKeepHolesSeparateSourcesLateCorrectionsAndRevokedConsent" classname="com.programmesport.adaptive.HealthAssistantJourney152Test" time="0.211"/>
+  <testcase name="historyTransfersItsSourceAndPeriodAndReturnsToTheSameCursor" classname="com.programmesport.adaptive.HealthAssistantJourney152Test" time="1.175"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+]]></system-err>
+</testsuite>

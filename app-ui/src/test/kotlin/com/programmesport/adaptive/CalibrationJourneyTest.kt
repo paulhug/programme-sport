@@ -135,7 +135,7 @@ class CalibrationJourneyTest {
         compose.onNodeWithText("Vérifier la prise de repères").performScrollTo().performClick()
         compose
             .onNodeWithTag("calibration-error")
-            .assertTextContains("Choisissez une charge confirmée.")
+            .assertTextContains("Choisis une charge confirmée.")
         compose.onNodeWithTag("choice-Charge de travail choisie").performScrollTo().performClick()
         compose.onNodeWithText("60 kg au total, barre comprise").performClick()
         compose

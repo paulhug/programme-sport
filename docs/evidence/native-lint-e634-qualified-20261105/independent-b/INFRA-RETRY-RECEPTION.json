@@ -1,0 +1,27 @@
+{
+  "reviewer": "/root/assistant",
+  "scope": "Closed infrastructure failure plus byte-identical retry preparation",
+  "originalProcessExit": {
+    "exitCode": 1,
+    "source": "e6343a768fe5929f7a01b36ebab5352fb3c80241",
+    "finishedUtc": "2026-11-05T11:16:42.332908+00:00",
+    "capturedBy": "actual subprocess.wait before parsing"
+  },
+  "originalGate": false,
+  "originalTasks": "No Gradle task executed; no compile/lint/JUnit admission",
+  "originalFailure": "FileLockContentionHandler unusable wildcard IP under network-isolated command sandbox",
+  "retryReason": {
+    "previousFolder": "/workspace/qualification-reception-native-lint-e634-20261105",
+    "previousExit": 1,
+    "cause": "Gradle FileLockContentionHandler unusable wildcard IP under network-isolated command sandbox; no Gradle task executed",
+    "change": "Execution requests additional network permission for local socket and official dependency access. Source, SDK, tasks unchanged.",
+    "previousResultsPreserved": true
+  },
+  "helperByteIdentity": {
+    "run.py": true,
+    "fresh.init.gradle": true
+  },
+  "retryScope": "Same source/SDK/tasks; additional network permission for local socket/dependency access. Separate invocation and outputs; old failure remains unchanged.",
+  "retryOutcome": "Pending Root genuine collection; no success inferred by reviewer",
+  "reviewExecution": "Read-only check only. Reviewer did not run/poll Gradle or modify frozen helpers."
+}

@@ -207,7 +207,8 @@ private fun TrainingLiveBody(
     }
     val focus = scene.focus
     // La série en cours de réglage : survit à la rotation, repart de la cible à chaque nouvelle série.
-    val work = focus as? Focus.Work
+    // Pausing the same set must keep its saved draft and reconstruction seed across recreation.
+    val work = (focus as? Focus.Work) ?: (focus as? Focus.Paused)?.workBeforePause
     val draftKey = work?.let { "${it.step.id}:${it.ordinal}:${scene.lastSet?.result?.id}" } ?: "none"
     val seed = work?.draft?.resolveEquipment(inventory)
     var draft by rememberSaveable(draftKey, saver = draftSaver(seed)) { mutableStateOf(seed) }
@@ -292,7 +293,9 @@ private fun draftSaver(seed: SetDraft?) = listSaver<MutableState<SetDraft?>, Any
             var x = s
             (v[0] as Int?)?.let { x = x.withReps(it) }
             (v[1] as Int?)?.let { x = x.withSeconds(it) }
-            (v[2] as Double?)?.let { x = x.withDistance(it) }
+            // A blank optional swim distance is 0.0 until entered or removed. Restore it
+            // exactly: withDistance would turn this invalid draft into a fabricated metre.
+            x = x.copy(distanceM = v[2] as Double?)
             x = x.copy(load = x.load.copy(kg = v[3] as Double?))
             x.copy(rir = v[4] as Int?, rpe = v[5] as Double?, technique = v[6] as Boolean?, context = v[7] as String, realRest = v[8] as Int?)
         } ?: seed

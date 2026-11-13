@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.CloudConfirmedCostTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:19:57.218Z" hostname="9539f5c5dc39" time="0.125">
+  <properties/>
+  <testcase name="anthropicStopsCurrentTurnEvenWhenConfirmedCostFitsMonthlyCeiling" classname="com.programmesport.adaptive.CloudConfirmedCostTest" time="0.018"/>
+  <testcase name="anthropicRejectsNegativeUsageWithoutReleasingReservation" classname="com.programmesport.adaptive.CloudConfirmedCostTest" time="0.018"/>
+  <testcase name="mistralRejectsNegativeUsageWithoutReleasingReservation" classname="com.programmesport.adaptive.CloudConfirmedCostTest" time="0.02"/>
+  <testcase name="mistralPreservesCostAboveCeilingAndStops" classname="com.programmesport.adaptive.CloudConfirmedCostTest" time="0.045"/>
+  <testcase name="anthropicPreservesCostAboveCeilingAndStops" classname="com.programmesport.adaptive.CloudConfirmedCostTest" time="0.013"/>
+  <testcase name="mistralStopsCurrentTurnEvenWhenConfirmedCostFitsMonthlyCeiling" classname="com.programmesport.adaptive.CloudConfirmedCostTest" time="0.011"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

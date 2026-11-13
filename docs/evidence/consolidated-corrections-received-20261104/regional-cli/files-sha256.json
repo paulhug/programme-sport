@@ -1,0 +1,16 @@
+{
+  "exit.json": "fdfd4541d6720fe6ed1bbbe4bf2ed3ca02fbf9947a59e5912505f1b54fd3b42d",
+  "README.md": "f2b99125dce651cc92f9008bb846f17a0b9cc1f85a9095d6cb94d7f89017a857",
+  "replay-cli.py": "e03286e9ca4c2708c47cce557fb7ec96d63917a67dea829009cc8eb5c7569059",
+  "case-identities.txt": "24ef21707af02d08fb3bd5bfeb078e32a3a4cb2416cd0496e2ebd42ff130ab5f",
+  "DiscoverRegionalCases.java": "8005de8b3aad832efdf579bfc86c7e673d6df06f173c3ab2191745fbf4e934ba",
+  "original-full-red-RegionalMapTest.xml": "983089f7282da7073c961cb3e9c92c3c1570a4a56d21c91db136d7ce72395572",
+  "regional-overview-kind.patch": "8c96ee8096d86596f72f6b8d8afae55a1ed1ea5975199763fac1606958be332d",
+  "inputs-before.json": "b37abc3470b0c553ab8c58354cfac979e13203051530a4a524f8b5efdde2ec25",
+  "case-identities.json": "f4432cc9ac7e7920f7d82c1fd5f43bb3d39113b0c2c463c0128f0080e2932111",
+  "compile.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "compile-command.json": "a321357bf8bbc096bf967d948c95b1cc2c3991f81cda4b6aecc727dab5b23373",
+  "SUMMARY.json": "021684d58a67a195c1673158d5d093721792aab3a862a1b46024781636109230",
+  "test.log": "c42610acb8f82048c90a84db07d2805768c0541e0470115761b4505c73898ae9",
+  "test-command.json": "08f4d1e7fca72194e4c549db1be2cd142f96ba10e56da997c485079f7995f12a"
+}

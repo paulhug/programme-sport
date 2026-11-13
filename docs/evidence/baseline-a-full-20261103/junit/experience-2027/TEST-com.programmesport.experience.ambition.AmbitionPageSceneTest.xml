@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.experience.ambition.AmbitionPageSceneTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:05:01.163Z" hostname="9539f5c5dc39" time="0.213">
+  <properties/>
+  <testcase name="anyCanonicalGoalEditRequiresTheExactNewSnapshot" classname="com.programmesport.experience.ambition.AmbitionPageSceneTest" time="0.044"/>
+  <testcase name="storedNotesCannotBecomeAPlanningSealMeasureOrRevision" classname="com.programmesport.experience.ambition.AmbitionPageSceneTest" time="0.023"/>
+  <testcase name="pausedOrFinishedAmbitionKeepsProofsButHasNoNextActiveSession" classname="com.programmesport.experience.ambition.AmbitionPageSceneTest" time="0.034"/>
+  <testcase name="differentPhraseAndOrdinaryGoalCannotReuseAnAmbitionProjection" classname="com.programmesport.experience.ambition.AmbitionPageSceneTest" time="0.017"/>
+  <testcase name="changedFactsOrTimeNeverLeaveAnOldSealProofOrPlanningVisible" classname="com.programmesport.experience.ambition.AmbitionPageSceneTest" time="0.017"/>
+  <testcase name="aCurrentGuardRefusalIsShownWithoutReusingPreviouslyProposedSessions" classname="com.programmesport.experience.ambition.AmbitionPageSceneTest" time="0.016"/>
+  <testcase name="canonicalDeadlineIsShownWithoutInventingOneFromThePhraseOrNotes" classname="com.programmesport.experience.ambition.AmbitionPageSceneTest" time="0.021"/>
+  <testcase name="exactFreshGoalDisplaysRealFortySecondProofAndConditionalPath" classname="com.programmesport.experience.ambition.AmbitionPageSceneTest" time="0.018"/>
+  <testcase name="compositeCoverageRemainsExplicitlyGlobalAndProofsBelongToThisGoal" classname="com.programmesport.experience.ambition.AmbitionPageSceneTest" time="0.019"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

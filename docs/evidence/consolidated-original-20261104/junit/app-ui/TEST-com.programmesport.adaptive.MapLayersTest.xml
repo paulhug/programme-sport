@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.MapLayersTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:35:58.736Z" hostname="9539f5c5dc39" time="1.3">
+  <properties/>
+  <testcase name="topo25OpensTheOfficialViewerAtTheCurrentViewportOnlyAfterAnExplicitClick" classname="com.programmesport.adaptive.MapLayersTest" time="0.217"/>
+  <testcase name="anExplicitlyDisabledBackgroundOffersReactivationForTheSameViewport" classname="com.programmesport.adaptive.MapLayersTest" time="0.105"/>
+  <testcase name="realIgnTilesCanBeOverlaidAndToggledWithoutTouchingTheSelectedRoute" classname="com.programmesport.adaptive.MapLayersTest" time="0.734"/>
+  <testcase name="overlaysUseThePublishedMatricesAndRemainAvailableAboveTheirNativeZoom" classname="com.programmesport.adaptive.MapLayersTest" time="0.061"/>
+  <testcase name="allAlternativesAreVisibleAndCanBeFramedWhileTheSelectedRouteStaysHighlighted" classname="com.programmesport.adaptive.MapLayersTest" time="0.177"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+]]></system-err>
+</testsuite>

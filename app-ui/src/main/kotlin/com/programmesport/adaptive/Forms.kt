@@ -15,6 +15,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -71,7 +73,7 @@ fun PaceField(
         } else if (parsed.isSuccess) {
             parsed.getOrNull()?.let(PaceInput::explanation)
         } else {
-            parsed.exceptionOrNull()?.message ?: "Saisissez une allure en minutes par km."
+            parsed.exceptionOrNull()?.message ?: "Saisis une allure en minutes par km."
         }
     Field(label, value, onChange, "Ex. : 5 ou 5,5", KeyboardType.Decimal, help, parsed.isFailure)
 }
@@ -189,7 +191,7 @@ fun Confirm(title: String, text: String, action: String, dismiss: () -> Unit, co
 @Composable
 fun Confirm(title: String, text: String, action: String, dismiss: () -> Unit, busy: Boolean, confirm: () -> Unit) {
     AlertDialog(
-        onDismissRequest = dismiss,
+        onDismissRequest = { if (!busy) dismiss() },
         title = { Text(title) },
         text = {
             Column {
@@ -213,6 +215,7 @@ fun ActivityForm(
     traceAvailable: Boolean? = null,
     remove: (() -> Unit)? = null,
     initialSport: String = "strength",
+    courseOptions: (String, Long, ActivityCourseRef?) -> List<ActivityCourses.Choice> = { _, _, _ -> emptyList() },
     save: (Activity) -> Unit,
 ) {
     var sport by rememberSaveable { mutableStateOf(old?.sport ?: initialSport) }
@@ -228,7 +231,13 @@ fun ActivityForm(
     var error by remember { mutableStateOf<String?>(null) }
     var candidate by remember { mutableStateOf<Activity?>(null) }
     var removing by remember {mutableStateOf(false)}
+    var courseKey by rememberSaveable { mutableStateOf(old?.course?.let(ActivityCourses::key).orEmpty()) }
+    val existingCourse = old?.course?.takeIf { sport == old.sport && at == inputDate(old.at) }
+    val courses = runCatching { courseOptions(sport, parseDate(at), existingCourse) }.getOrDefault(emptyList())
+        .ifEmpty { existingCourse?.let { listOf(ActivityCourses.Choice(it, "Cours déjà associé · voir le planning")) } ?: emptyList() }
+    val selectedCourse = courses.firstOrNull { it.key == courseKey }?.ref
     val edited = buildSet {
+        if (selectedCourse != old?.course) add("course")
         if (sport != old?.sport) add("sport")
         if (at != inputDate(old?.at ?: 0L)) add("at")
         if (minutes != (old?.duration?.let { number(it / 60.0) } ?: "")) add("duration")
@@ -249,7 +258,7 @@ fun ActivityForm(
                     val present=when(field) {"distanceM"->old.distanceM!=null;"duration"->old.duration!=null;else->true}
                     if(present) {
                         val provenance=old.fieldSources[field]
-                        val value=if(field=="sport" && provenance?.origin!=Origin.MANUAL)"votre choix" else provenance?.let(OutdoorPresentation::source) ?: "source non précisée"
+                        val value=if(field=="sport" && provenance?.origin!=Origin.MANUAL)"ton choix" else provenance?.let(OutdoorPresentation::source) ?: "source non précisée"
                         Surface(shape=MaterialTheme.shapes.small,color=MaterialTheme.colorScheme.surfaceContainerHigh) {
                             Text("$label · $value",Modifier.padding(6.dp),style=MaterialTheme.typography.labelSmall)
                         }
@@ -267,7 +276,7 @@ fun ActivityForm(
                 catch(_:Exception) {traceError=true}
             }
             when(available) {
-                true->openTrace?.let {open -> TextButton({open(id)}) {Text("Consulter la trace source")}}
+                true->openTrace?.let {open -> TextButton({open(id)}) {Text("Voir la trace")}}
                 false->Empty("trace indisponible sur cet appareil")
                 null->Empty(if(traceError)"Lecture de la trace GPS non confirmée." else "Vérification de la trace GPS…")
             }
@@ -279,6 +288,11 @@ fun ActivityForm(
         Choose("Discipline", sport, sports) { sport = it }
         Field("Date et heure locales", at, { at = it }, "AAAA-MM-JJ HH:MM")
         Empty("Saisie dans le fuseau de l’appareil · ${ActivityCivilTime.zoneWords(ZoneId.systemDefault())}")
+        Choose("Cours réalisé", selectedCourse?.let(ActivityCourses::key).orEmpty(),
+            linkedMapOf("" to "Aucun cours confirmé").apply { courses.forEach { put(it.key, it.labelFr) } }) { courseKey = it }
+        Text("Seul ton choix confirme un cours précis. Une activité importée n'est jamais associée automatiquement.",
+            style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("activity-course-help"))
+
         Field("Durée en minutes · facultatif", minutes, { minutes = it },
             keyboardType = KeyboardType.Number)
         Field("Distance en kilomètres · facultatif", km, { km = it },
@@ -310,6 +324,9 @@ fun ActivityForm(
                 "Les ${old.sets.size} séries guidées sont conservées. Cet écran corrige les informations générales de l’activité."
             )
         error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+        if (remove != null && old?.sources?.none { it.recordId?.startsWith("outdoor:") == true } == true) {
+            TextButton({ removing = true }, Modifier.testTag("activity-remove")) { Text("Retirer du journal sportif") }
+        }
         ExplainedAction("Enregistrer", if (old != null && edited.isEmpty()) listOf("Aucune modification") else emptyList()) {
             try {
                 val duration = minutes.takeIf { it.isNotBlank() }?.let(::decimal)
@@ -345,11 +362,13 @@ fun ActivityForm(
                         context,
                         note.takeIf { it.isNotBlank() },
                         old?.targets ?: emptyList(),
+                        course = selectedCourse,
                         state = old?.state ?: ActivityState.COMPLETED,
                         corrected = old != null,
                         rawObservationIds = old?.rawObservationIds ?: emptySet(),
                         fieldSources = (old?.fieldSources ?: emptyMap()) + buildMap {
                             val manual=Source(Origin.MANUAL,"Arbitrage utilisateur",at=System.currentTimeMillis())
+                            if(selectedCourse != old?.course) put("course",manual)
                             if(duration?.let {(it*60).toLong()} != old?.duration) put("duration",manual)
                             if(distance?.times(1000) != old?.distanceM) put("distanceM",manual)
                             if(effort != old?.rpe) put("rpe",manual)
@@ -364,7 +383,7 @@ fun ActivityForm(
             } catch (e: Exception) {
                 error =
                     e.message?.takeIf { it.startsWith("Une activité") }
-                        ?: "Vérifiez la date et les valeurs positives. RPE entre 0 et 10."
+                        ?: "Vérifie la date et les valeurs positives. RPE entre 0 et 10."
             }
         }
     }
@@ -436,8 +455,9 @@ fun ObservationForm(
     save: (Observation) -> Unit,
 ) {
     var metric by rememberSaveable { mutableStateOf(old?.metric ?: "weight") }
-    var value by rememberSaveable { mutableStateOf(old?.let { number(it.value) } ?: "") }
-    var at by rememberSaveable { mutableStateOf(old?.let { inputDate(it.at) } ?: inputDate()) }
+    var value by rememberSaveable { mutableStateOf(old?.let { ObservationFormValues.editableValue(it.value) } ?: "") }
+    val originalDate = rememberSaveable { old?.let { inputDate(it.at) } ?: inputDate() }
+    var at by rememberSaveable { mutableStateOf(originalDate) }
     var context by rememberSaveable { mutableStateOf(old?.context.orEmpty()) }
     var error by remember { mutableStateOf(false) }
     FormDialog(if (old == null) "Ajouter une mesure" else "Corriger la mesure", dismiss) {
@@ -473,7 +493,8 @@ fun ObservationForm(
             ).doubts
             doubts.forEach { Empty("À vérifier : ${it.label}.") }
         }
-        if (error) Text("Valeur ou date invalide", color = MaterialTheme.colorScheme.error)
+        if (error) Text("Valeur ou date invalide", color = MaterialTheme.colorScheme.error,
+            modifier = Modifier.testTag("observation-form-error").semantics { liveRegion = LiveRegionMode.Polite })
         WideButton("Enregistrer la mesure") {
             try {
                 val v = requireNotNull(decimal(value))
@@ -481,7 +502,7 @@ fun ObservationForm(
                 if (metric == "weight") require(v > 0)
                 if (metrics.getValue(metric).second == "%") require(v in 0.0..100.0)
                 if (metric == "sleep") require(v <= 24)
-                val time = parseDate(at)
+                val time = ObservationFormValues.measuredAt(old?.at, originalDate, at, ::parseDate)
                 require(time <= System.currentTimeMillis() + 60000)
                 val unit = metrics.getValue(metric).second
                 val origin = when {
@@ -550,7 +571,7 @@ fun GoalForm(old: Goal?, pack: Pack, dismiss: () -> Unit, save: (Goal) -> Unit) 
         lower != (old?.lowerIsBetter ?: true).toString()
     val close = { if (dirty) discard = true else dismiss() }
     FormDialog(if (old == null) "Nouvel objectif" else "Modifier l’objectif", close, actions = {
-        if (error) Text("Vérifiez le nom, l’unité, les valeurs et les dates.", color = MaterialTheme.colorScheme.error)
+        if (error) Text("Vérifie le nom, l’unité, les valeurs et les dates.", color = MaterialTheme.colorScheme.error)
         Text("Enregistrer confirme uniquement cet objectif.", style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant)
         WideButton("Enregistrer l’objectif") {
@@ -589,7 +610,7 @@ fun GoalForm(old: Goal?, pack: Pack, dismiss: () -> Unit, save: (Goal) -> Unit) 
         }
     }) {
         SignatureSurface(SignatureTone.CALM) {
-            Overline("VOTRE REPÈRE")
+            Overline("TON REPÈRE")
             Text(name.ifBlank { "Une mesure, un cap." }, style = MaterialTheme.typography.headlineSmall)
             Text(metrics[metric]?.first ?: metric, style = MaterialTheme.typography.titleMedium)
             Text(if (target.isBlank()) "Cible chiffrée non renseignée" else "Cible saisie : $target $unit",
@@ -597,7 +618,7 @@ fun GoalForm(old: Goal?, pack: Pack, dismiss: () -> Unit, save: (Goal) -> Unit) 
             Text(if (lower.toBoolean()) "Progression vers une valeur plus basse." else "Progression vers une valeur plus haute.",
                 style = MaterialTheme.typography.bodyMedium)
         }
-        SectionHeader("Ce que vous suivez")
+        SectionHeader("Ce que tu suis")
         Field("Nom", name, { name = it })
         Choose("Qualité", quality, pack.qualities.associate { it.id to it.name }) { quality = it }
         Choose("Mesure suivie", metric, metrics.mapValues { it.value.first }) {
@@ -607,12 +628,12 @@ fun GoalForm(old: Goal?, pack: Pack, dismiss: () -> Unit, save: (Goal) -> Unit) 
         Choose("Sens de l’objectif", lower, linkedMapOf("true" to "Diminuer la valeur", "false" to "Augmenter la valeur")) { lower = it }
         Field("Cible chiffrée · facultatif", target, { target = it })
         Field("Unité", unit, { unit = it })
-        SectionHeader("Votre point de départ")
-        Text("Une référence datée permet de comparer les valeurs réelles. Laissez-la vide si elle est inconnue.",
+        SectionHeader("Ton point de départ")
+        Text("Une référence datée permet de comparer les valeurs réelles. Laisse-la vide si elle est inconnue.",
             style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Field("Référence initiale · facultatif", baseline, { baseline = it })
         Field("Date de la référence", baselineAt, { baselineAt = it }, "AAAA-MM-JJ HH:MM")
-        SectionHeader("Place dans votre entraînement")
+        SectionHeader("Place dans ton entraînement")
         Choose("Priorité", priority, linkedMapOf("0.5" to "FAIBLE", "1.0" to "MOYENNE", "1.5" to "HAUTE")) { priority = it }
         Field("Échéance facultative", deadline, { deadline = it }, "JJ/MM/AAAA")
         Choose("Statut", status, linkedMapOf("ACTIVE" to "Actif", "MAINTAIN" to "Entretien", "PAUSED" to "En pause",
@@ -673,7 +694,7 @@ fun PainForm(old: Pain?, dismiss: () -> Unit, initialSpot: BodyLocation.Spot?, i
         Choose(
             "Côté",
             side,
-            mapOf("" to "Choisir votre côté") +
+            mapOf("" to "Choisir ton côté") +
                 BodyLocation.sides +
                 (old?.side?.takeIf { it !in BodyLocation.sides }?.let { mapOf(it to it) }
                     ?: emptyMap()),
@@ -694,7 +715,7 @@ fun PainForm(old: Pain?, dismiss: () -> Unit, initialSpot: BodyLocation.Spot?, i
             Choose("Sensation perçue", kind, mapOf("" to "Non renseignée") + BodyLocation.kinds) {
                 kind = it
             }
-            Empty("Votre description personnelle ne confirme pas l’origine de la douleur.")
+            Empty("Ta description personnelle ne confirme pas l’origine de la douleur.")
             Field(
                 "Mouvement déclencheur · facultatif",
                 trigger,
@@ -705,7 +726,7 @@ fun PainForm(old: Pain?, dismiss: () -> Unit, initialSpot: BodyLocation.Spot?, i
                 "Avis reçu ou professionnel consulté · facultatif",
                 advice,
                 { advice = it },
-                help = "Vos notes, sans interprétation automatique. 2 000 caractères maximum.",
+                help = "Tes notes, sans interprétation automatique. 2 000 caractères maximum.",
             )
             Field(
                 "Date de réévaluation · facultatif",
@@ -756,12 +777,12 @@ fun PainForm(old: Pain?, dismiss: () -> Unit, initialSpot: BodyLocation.Spot?, i
         }
         if (red)
             Text(
-                "Interrompez l’effort et demandez une évaluation médicale. En urgence en France : 15 ou 112.",
+                "Interromps l’effort et demande une évaluation médicale. En urgence en France : 15 ou 112.",
                 color = MaterialTheme.colorScheme.error,
             )
         if (error)
             Text(
-                "Vérifiez la zone, le côté, l’intensité (0 à 10), les dates et le contexte. Respectez les limites de longueur des précisions.",
+                "Vérifie la zone, le côté, l'intensité (0 à 10), les dates et le contexte. Respecte les limites de longueur des précisions.",
                 color = MaterialTheme.colorScheme.error,
             )
         WideButton("Enregistrer") {
@@ -824,7 +845,7 @@ fun EquipmentForm(old: Equipment, dismiss: () -> Unit, save: (Equipment) -> Unit
         bands != old.bands.joinToString(" ; ") || confirmed != old.confirmed
     val close = { if (dirty) discard = true else dismiss() }
     FormDialog(old.name, close, actions = {
-        if (error) Text("Vérifiez les charges : minimum positif ou nul, maximum au moins égal au minimum ; les autres charges respectent la tare connue.",
+        if (error) Text("Vérifie les charges : minimum positif ou nul, maximum au moins égal au minimum ; les autres charges respectent la tare connue.",
             color = MaterialTheme.colorScheme.error)
         Text("Enregistrer conserve les valeurs saisies et leur état de vérification.", style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -874,7 +895,7 @@ fun EquipmentForm(old: Equipment, dismiss: () -> Unit, save: (Equipment) -> Unit
         }
     }) {
         SignatureSurface(SignatureTone.WARM) {
-            Overline("VOTRE MATÉRIEL")
+            Overline("TON MATÉRIEL")
             Text(old.name, style = MaterialTheme.typography.headlineSmall)
             Text(if (confirmed) "Vérification sur place confirmée" else "À vérifier sur place",
                 style = MaterialTheme.typography.titleMedium)
@@ -891,11 +912,11 @@ fun EquipmentForm(old: Equipment, dismiss: () -> Unit, save: (Equipment) -> Unit
                 chargeMode = it
             }
             Empty(when (old.kind) {
-                LoadKind.PAIR -> "Haltères : indiquez les kilos d’un seul haltère, par main."
+                LoadKind.PAIR -> "Haltères : indique les kilos d’un seul haltère, par main."
                 LoadKind.BAR_TOTAL -> "Charge totale, barre comprise (${old.tare?.let(::number) ?: "?"} kg de barre)."
-                LoadKind.BODYWEIGHT_PLUS -> "Indiquez seulement le lest ajouté au poids du corps."
+                LoadKind.BODYWEIGHT_PLUS -> "Indique seulement le lest ajouté au poids du corps."
                 LoadKind.ADDED_UNKNOWN_TARE -> "Disques ajoutés uniquement ; la tare reste inconnue."
-                else -> "Choisissez une plage ou une liste selon votre matériel."
+                else -> "Choisis une plage ou une liste selon ton matériel."
             })
         }
         if (useRange) {
@@ -918,11 +939,11 @@ fun EquipmentForm(old: Equipment, dismiss: () -> Unit, save: (Equipment) -> Unit
                 KeyboardType.Decimal,
             )
             Empty(
-                "Deux champs séparés : minimum 2 et maximum 50 autorisent une charge choisie entre 2 et 50 kg. Vous saisirez la charge réellement disponible lors de l’exercice ; aucun palier n’est inventé."
+                "Deux champs séparés : minimum 2 et maximum 50 autorisent une charge choisie entre 2 et 50 kg. Tu saisiras la charge réellement disponible lors de l’exercice ; aucun palier n’est inventé."
             )
             if (!old.hasRange && old.values.isNotEmpty())
                 Empty(
-                    "Les bornes reprennent votre ancienne liste. Vérifiez-les : elles remplaceront cette liste uniquement après Enregistrer."
+                    "Les bornes reprennent ton ancienne liste. Vérifie-les : elles remplaceront cette liste uniquement après Enregistrer."
                 )
         } else if (old.kind != LoadKind.BODYWEIGHT && old.kind != LoadKind.BAND) {
             Field(
@@ -936,7 +957,7 @@ fun EquipmentForm(old: Equipment, dismiss: () -> Unit, save: (Equipment) -> Unit
                 { values = it },
                 "Exemple de format : 20 ; 22,5 ; 25",
             )
-            Empty("Dans ce mode, « 2 ; 50 » signifie uniquement 2 kg et 50 kg. Pour une plage, choisissez Minimum et maximum ci-dessus.")
+            Empty("Dans ce mode, « 2 ; 50 » signifie uniquement 2 kg et 50 kg. Pour une plage, choisis Minimum et maximum ci-dessus.")
         }
         if (old.kind == LoadKind.BAND)
             Field("Niveaux identifiés, séparés par ;", bands, { bands = it })
@@ -950,7 +971,7 @@ fun EquipmentForm(old: Equipment, dismiss: () -> Unit, save: (Equipment) -> Unit
                 "La masse de la barre reste inconnue : seuls les disques ajoutés sont enregistrés."
             )
     }
-    if (discard) Confirm("Abandonner les modifications ?", "Votre saisie et votre vérification n’ont pas été enregistrées.",
+    if (discard) Confirm("Abandonner les modifications ?", "Ta saisie et ta vérification n’ont pas été enregistrées.",
         "Abandonner", { discard = false }, dismiss)
 }
 
@@ -969,9 +990,9 @@ fun SettingsForm(old: Settings, dismiss: () -> Unit, save: (Settings) -> Unit) {
         pace != (old.easyPace?.let(PaceInput::minutesText) ?: "") || keep != old.keepScreen || availability != old.availability
     val close = { if (dirty) discard = true else dismiss() }
     FormDialog("Préférences", close, actions = {
-        if (error) Text("Vérifiez l’allure en minutes par km, par exemple 6,5. Laissez vide si elle est inconnue.",
+        if (error) Text("Vérifie l’allure en minutes par km, par exemple 6,5. Laisse vide si elle est inconnue.",
             color = MaterialTheme.colorScheme.error)
-        Text("Vos choix prennent effet après Enregistrer.", style = MaterialTheme.typography.bodySmall,
+        Text("Tes choix prennent effet après Enregistrer.", style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant)
         WideButton("Enregistrer") {
             try {
@@ -991,8 +1012,8 @@ fun SettingsForm(old: Settings, dismiss: () -> Unit, save: (Settings) -> Unit) {
         }
     }) {
         SignatureSurface(SignatureTone.CALM) {
-            Overline("À VOTRE MESURE")
-            Text("Votre façon de pratiquer.", style = MaterialTheme.typography.headlineSmall)
+            Overline("À TA MESURE")
+            Text("Ta façon de pratiquer.", style = MaterialTheme.typography.headlineSmall)
             Text("${mapOf("simple" to "Simple", "advanced" to "Avancé", "expert" to "Expert")[interfaceLevel] ?: interfaceLevel} · ${mapOf("system" to "Système", "light" to "Clair", "dark" to "Sombre")[theme] ?: theme}",
                 style = MaterialTheme.typography.titleMedium)
             val availableCount = sports.keys.filter { it != "other" }.count { (availability[it] ?: "active") == "active" }
@@ -1001,17 +1022,17 @@ fun SettingsForm(old: Settings, dismiss: () -> Unit, save: (Settings) -> Unit) {
         SectionHeader("Lecture et apparence")
         Choose("Niveau de détail", interfaceLevel,
             linkedMapOf("simple" to "Simple", "advanced" to "Avancé", "expert" to "Expert")) { interfaceLevel = it }
-        Empty("Le niveau change les détails affichés. L’analyse, la sécurité et votre historique restent complets.")
+        Empty("Le niveau change les détails affichés. L’analyse, la sécurité et ton historique restent complets.")
         Choose("Apparence", theme, linkedMapOf("system" to "Système", "light" to "Clair", "dark" to "Sombre")) { theme = it }
-        SectionHeader("Pendant votre séance")
+        SectionHeader("Pendant ta séance")
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Checkbox(keep, { keep = it })
             Text("Garder l’écran allumé pendant une séance", Modifier.weight(1f))
         }
         PaceField("Allure facile actuelle (min/km)", pace, { pace = it })
-        Empty("Renseignez une allure récemment observée à laquelle vous pouvez parler. Elle sert de point de départ à la course facile ; elle n’est pas un objectif à forcer.")
+        Empty("Renseigne une allure récemment observée à laquelle tu peux parler. Elle sert de point de départ à la course facile ; elle n’est pas un objectif à forcer.")
         SectionHeader("Activités disponibles")
-        Text("Adaptez les propositions à ce que vous pouvez pratiquer aujourd’hui.", style = MaterialTheme.typography.bodyMedium,
+        Text("Adapte les propositions à ce que tu peux pratiquer aujourd’hui.", style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant)
         sports.filterKeys { it != "other" }.forEach { (id, label) ->
             Choose(label, availability[id] ?: "active", linkedMapOf("active" to "Disponible", "paused" to "En pause", "unavailable" to "Indisponible")) {

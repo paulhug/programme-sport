@@ -1,0 +1,58 @@
+{
+  "base": "35f51ba3d20ee76656c45b367fef1780690ebcdb",
+  "qualification": "Complete source19 with isolated merged patches; exact 14-source hashes, not a published source SHA",
+  "greenTests": 30,
+  "failuresInReceivedScope": 0,
+  "skipped": 0,
+  "greenXml": [
+    {
+      "path": "overlay-green-first-xml/TEST-com.programmesport.OutdoorSessionTransitionFailureTest.xml",
+      "tests": 3
+    },
+    {
+      "path": "overlay-green-first-xml/TEST-com.programmesport.adaptive.CloudKeyRevisionTest.xml",
+      "tests": 1
+    },
+    {
+      "path": "overlay-green-first-xml/TEST-com.programmesport.OutdoorRecordingMetricsTest.xml",
+      "tests": 2
+    },
+    {
+      "path": "overlay-green-first-xml/TEST-com.programmesport.adaptive.AmbitionDeclarations2027Test.xml",
+      "tests": 1
+    },
+    {
+      "path": "overlay-green-first-xml/TEST-com.programmesport.adaptive.OutdoorGuidanceRecoveredFinishTest.xml",
+      "tests": 10
+    },
+    {
+      "path": "overlay-green-first-xml/TEST-com.programmesport.adaptive.CloudTransportRevocationBoundaryTest.xml",
+      "tests": 12
+    },
+    {
+      "path": "overlay-green-first-xml/TEST-com.programmesport.adaptive.OutdoorRecordingLiveMetricsTest.xml",
+      "tests": 1
+    }
+  ],
+  "receivedSourceFiles": 14,
+  "redEvidence": {
+    "receivedProductCounterexamples": 11,
+    "assistant": 4,
+    "pause": 3,
+    "resumeStop": 3,
+    "declarations": 1,
+    "coachOutsideReception": {
+      "red": 1,
+      "greenAttemptFailed": 1,
+      "clockOracleUnderInvestigation": true
+    },
+    "initialInvalidTransitionFixtures": 3,
+    "fixtureCause": "null rejected mark matched null metadata frame before test body; corrected once and three genuine phase assertion reds acquired"
+  },
+  "benchmark": "OUTDOOR_LIVE_METRICS samples=30000 readings=100 fullNs=49978660 scalarNs=9944 fullAllocatedBytes=12036248 scalarAllocatedBytes=18424 hostOnly=true",
+  "limits": [
+    "No Android/native/physical execution, no APK or paid cloud call",
+    "Coach production and test excluded from received patch; all its failed logs remain explicit",
+    "Parent guard and Health correction are outside this isolated base19 overlay; final integrated candidate still requires qualification"
+  ]
+}

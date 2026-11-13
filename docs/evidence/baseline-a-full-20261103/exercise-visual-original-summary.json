@@ -1,0 +1,19 @@
+{
+  "source": "0ff02a7782e1760e6453a63df1155f81eb4627ac",
+  "counts": {
+    "tests": 178,
+    "failures": 2,
+    "errors": 0,
+    "skipped": 1
+  },
+  "skips": [
+    {
+      "class": "com.programmesport.visual.rig3d.Candidate3DPreviewTest",
+      "case": "sheets",
+      "message": "org.junit.AssumptionViolatedException: got: <false>, expected: is <true>",
+      "type": "org.junit.AssumptionViolatedException",
+      "reason": "CANDIDATE3D_DIR absent; opt-in proof-only SVG exporter, root explicitly retains this skip without rerun"
+    }
+  ],
+  "copiedBeforeAnyTargetedRerun": true
+}

@@ -124,7 +124,7 @@ internal class HealthArchiveBackfill(
             var read=item.runId?.let(data::run)
                 ?: pending.firstOrNull { it.run?.let(::matches)==true }?.run
             if (read == null && pending.isNotEmpty()) {
-                save(item.copy(state="PAUSED",message="Un autre import attend votre vérification. Confirmez-le avant de reprendre l’historique."))
+                save(item.copy(state="PAUSED",message="Une autre importation attend ta vérification. Confirme-la avant de reprendre l’historique."))
                 return@withLock true
             }
             check(read == null || matches(read)) { "HEALTH_IMPORT_SOURCE_MISMATCH" }
@@ -155,7 +155,7 @@ internal class HealthArchiveBackfill(
         } catch(t: Throwable) {
             if(com.programmesport.ScreenFailures.fatal(t))throw t
             data.failBackfill(BackfillChannel.HEALTH_CONNECT,selection(choice),from,until,backfillFailureCode(t))
-            save(item.copy(state="PAUSED",message="Lecture interrompue. Les tranches confirmées sont conservées ; vous pouvez reprendre."))
+            save(item.copy(state="PAUSED",message="Lecture interrompue. Tes données confirmées sont conservées ; tu peux reprendre."))
             false
         }
     }

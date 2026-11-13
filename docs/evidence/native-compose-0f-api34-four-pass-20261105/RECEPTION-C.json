@@ -1,0 +1,62 @@
+{
+  "run": 41958882742,
+  "source": "0f283ba2dc21a0d1b90ec72359634b312ef77090",
+  "artifactId": 13385786804,
+  "originalZipSha256": "b4387c9cf1f2ae8c7d8a34dc689d6b73c0714646206ca292437b91ec7c6164ad",
+  "summarySha256": "479d118b67213294f2e3578b7ea14bfd0cf25a0fd7e2706d07000e1a0124f2f7",
+  "intakeSha256": "e6197c424028fe9ac6ae72208d11fff765934d98803adbd831ad6912a3dcdae7",
+  "sourceChecks": [
+    {
+      "source": "02a9f791cd0153d42258afa4032842a6c8d0e43a",
+      "tree": "1f96a0b01fc83f35e417c9cc97ca8d3d5a11d8ec",
+      "reportedApkPairsIdentical": true,
+      "buildReused": [
+        false,
+        true
+      ],
+      "apksReportedNotDownloaded": [
+        {
+          "name": "app-ui-debug.apk",
+          "sha256": "cef0459c1989464cd388e6949e0cb00350ea4b94ec3f3be9673b61302e4ac23d",
+          "bytes": 197335722
+        },
+        {
+          "name": "app-ui-debug-androidTest.apk",
+          "sha256": "d1b224d214514ba8426956f89f49a04611f2fae49cb1c4857c6f2bb8c00141f7",
+          "bytes": 4603693
+        }
+      ]
+    },
+    {
+      "source": "f220864f5f3cea81e64e2f42c48843a61ff28fa2",
+      "tree": "269be7a83cb3309a49aa027e701030f321323c1b",
+      "reportedApkPairsIdentical": true,
+      "buildReused": [
+        false,
+        true
+      ],
+      "apksReportedNotDownloaded": [
+        {
+          "name": "app-ui-debug.apk",
+          "sha256": "43612f6bd0eb563888deae3ee600fe2f03a4f47fcbdd4ba16475768d4a6ed2f5",
+          "bytes": 197417642
+        },
+        {
+          "name": "app-ui-debug-androidTest.apk",
+          "sha256": "2a4d6a0272e84d05b8c26c48aaeaecc3def2bec538de8b42bc53ac81d44cc2a7",
+          "bytes": 4615801
+        }
+      ]
+    }
+  ],
+  "verdict": "NON_REPRODUCTION_NO_CULPRIT",
+  "fourComposePassesEstablished": true,
+  "independentReview": "pending F",
+  "limits": [
+    "API34 x86_64 SwiftShader emulator only",
+    "productionCallbackSeparatelyObserved=false",
+    "No real writer/reader/cache attribution",
+    "No S21 or pixel/final delivery admission",
+    "APK hashes reported in authenticated artifact; APK binaries absent"
+  ]
+}

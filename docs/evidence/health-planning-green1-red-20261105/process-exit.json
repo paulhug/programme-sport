@@ -1,0 +1,6 @@
+{
+  "exitCode": 1,
+  "source": "dcda1dbe39ae403a36d64e292456471ab5f55248",
+  "finishedUtc": "2026-11-05T02:15:57.775856+00:00",
+  "capturedBy": "actual subprocess.wait, persisted before any source/XML parsing"
+}

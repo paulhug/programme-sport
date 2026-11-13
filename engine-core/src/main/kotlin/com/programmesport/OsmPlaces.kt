@@ -90,6 +90,54 @@ object OsmPlaces {
             ");\nout center 40;"
     }
 
+    /**
+     * DIRECTION-IA §10 — une étape générique d'itinéraire demandée à l'Assistant (« point d'eau », « boulangerie »…).
+     * Une seule catégorie par requête, dans une boîte autour du départ ; jamais un nom propre (il passe par le géocodeur).
+     */
+    enum class Category(val label: String, val selectors: List<String>) {
+        WATER("Point d'eau", listOf("node[\"amenity\"=\"drinking_water\"]", "node[\"man_made\"=\"water_tap\"]", "node[\"natural\"=\"spring\"]", "node[\"amenity\"=\"fountain\"][\"drinking_water\"=\"yes\"]")),
+        BAKERY("Boulangerie", listOf("node[\"shop\"=\"bakery\"]")),
+        SUPPLY("Ravitaillement", listOf("node[\"shop\"~\"convenience|supermarket|general\"]")),
+        CAFE("Café", listOf("node[\"amenity\"~\"cafe|bar\"]")),
+        TOILETS("Toilettes", listOf("node[\"amenity\"=\"toilets\"]")),
+        SHELTER("Abri", listOf("node[\"amenity\"=\"shelter\"]", "node[\"tourism\"~\"alpine_hut|wilderness_hut\"]")),
+        VIEWPOINT("Point de vue", listOf("node[\"tourism\"=\"viewpoint\"]")),
+        PEAK("Sommet", listOf("node[\"natural\"=\"peak\"]")),
+        BEACH("Plage", listOf("node[\"natural\"=\"beach\"]", "way[\"natural\"=\"beach\"]")),
+        PICNIC("Aire de pique-nique", listOf("node[\"leisure\"=\"picnic_table\"]", "node[\"tourism\"=\"picnic_site\"]")),
+    }
+
+    private val CATEGORY_WORDS = listOf(
+        Category.WATER to Regex("""(?i)^(un |une |le |la |des )?(point d'eau|points d'eau|eau potable|fontaine|robinet|source|ravitaillement en eau|remplir (ma |mes )?(gourde|flasque)s?)$"""),
+        Category.BAKERY to Regex("""(?i)^(une |la )?(boulangerie|boulanger|patisserie|pâtisserie)$"""),
+        Category.SUPPLY to Regex("""(?i)^(une |un |le )?(supérette|superette|épicerie|epicerie|supermarché|supermarche|commerce|ravitaillement|ravito)$"""),
+        Category.CAFE to Regex("""(?i)^(un |le )?(café|cafe|bar|buvette)$"""),
+        Category.TOILETS to Regex("""(?i)^(des |les )?(toilettes|wc|sanitaires)$"""),
+        Category.SHELTER to Regex("""(?i)^(un |le )?(abri|refuge|cabane)$"""),
+        Category.VIEWPOINT to Regex("""(?i)^(un |le )?(point de vue|panorama|belvédère|belvedere|vue)$"""),
+        Category.PEAK to Regex("""(?i)^(un |le )?(sommet|point culminant)$"""),
+        Category.BEACH to Regex("""(?i)^(une |la )?(plage|baignade|coin baignade)$"""),
+        Category.PICNIC to Regex("""(?i)^(une |un |le )?(aire de pique-nique|pique-nique|pique nique|picnic)$"""),
+    )
+
+    /** La catégorie d'une étape générique ; null pour un nom propre (« Calanque de Sugiton »). */
+    fun category(stop: String): Category? = stop.trim().trimEnd('.', '!').let { t -> CATEGORY_WORDS.firstOrNull { it.second.matches(t) }?.first }
+
+    /** Une boîte autour d'un point, au rayon donné ; refusée au-delà de [MAX_AREA] comme la recherche d'Explorer. */
+    fun around(center: GeoPoint, radiusM: Int): BoxDecision {
+        val dLat = radiusM / 111_320.0
+        val dLon = radiusM / (111_320.0 * kotlin.math.cos(Math.toRadians(center.lat)).coerceAtLeast(0.1))
+        return decide(listOf(GeoPoint(center.lat - dLat, center.lon - dLon), GeoPoint(center.lat + dLat, center.lon + dLon)))
+    }
+
+    fun categoryQuery(box: Box, category: Category): String {
+        val b = listOf(box.south, box.west, box.north, box.east).joinToString(",") { "%.2f".format(Locale.ROOT, it) }
+        return "[out:json][timeout:25];\n(\n" + category.selectors.joinToString("") { "$it($b);\n" } + ");\nout center 40;"
+    }
+
+    fun categoryUrl(box: Box, category: Category): String =
+        "https://$HOST/api/interpreter?data=" + URLEncoder.encode(categoryQuery(box, category), "UTF-8")
+
     fun url(box: Box): String =
         "https://$HOST/api/interpreter?data=" + URLEncoder.encode(query(box), "UTF-8")
 
@@ -167,6 +215,11 @@ object OsmPlaces {
         tags["natural"] == "peak" -> "Sommet cartographié"
         tags["natural"] == "saddle" -> "Col cartographié"
         tags["amenity"] == "toilets" -> "Toilettes cartographiées"
+        tags["shop"] == "bakery" -> "Boulangerie cartographiée"
+        tags["tourism"] == "viewpoint" -> "Point de vue cartographié"
+        tags["natural"] == "beach" -> "Plage cartographiée"
+        tags["amenity"] == "cafe" || tags["amenity"] == "bar" -> "Café cartographié"
+        tags["leisure"] == "picnic_table" || tags["tourism"] == "picnic_site" -> "Aire de pique-nique cartographiée"
         tags["railway"] == "station" -> "Gare cartographiée"
         else -> "Lieu cartographié"
     }

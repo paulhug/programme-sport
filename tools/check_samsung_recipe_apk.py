@@ -5,6 +5,7 @@ This is a packaging check, not proof of Galaxy permission, successful Samsung re
 or native map rendering on a physical device.
 """
 import argparse
+from collections import Counter
 import hashlib
 import json
 from pathlib import Path
@@ -106,6 +107,83 @@ REQUIRED |= REQUIRED_EXPERIENCE_2027
 MAPLIBRE_ARM64 = "lib/arm64-v8a/libmaplibre.so"
 
 
+def _pedagogy_coverage_diagnostic(catalogue_ids, index, sheet_paths, sheet_ids,
+                                 guide_entries, catalogue_only):
+    catalogue = set(catalogue_ids)
+    indexed = set(index)
+    sheet_by_stem = {path.stem: path for path in sheet_paths}
+    guides_by_id = {}
+    for exercise_id, path in guide_entries:
+        guides_by_id.setdefault(exercise_id, []).append(path)
+
+    covered_sheets = {
+        exercise_id for exercise_id in index
+        if exercise_id in sheet_by_stem and sheet_ids.get(exercise_id) == exercise_id
+    }
+    missing = sorted(catalogue - covered_sheets - set(guides_by_id) - catalogue_only)
+    orphan_sheets = sorted(
+        [f"{path.name} (ID de fiche={sheet_ids.get(path.stem)!r})"
+         for path in sheet_paths if path.stem not in catalogue or path.stem not in indexed] +
+        [f"index.txt (ID={exercise_id!r})" for exercise_id in indexed - catalogue]
+    )
+    orphan_guides = sorted(
+        f"{path.name} (exerciseId={exercise_id!r})"
+        for exercise_id, paths in guides_by_id.items() if exercise_id not in catalogue
+        for path in paths
+    )
+
+    duplicate_groups = []
+    for label, values in (
+        ("catalogue", catalogue_ids),
+        ("index essentiel", index),
+        ("guides complets", [exercise_id for exercise_id, _ in guide_entries]),
+        ("identifiants de fiches", list(sheet_ids.values())),
+    ):
+        duplicates = sorted(value for value, count in Counter(values).items() if count > 1)
+        if duplicates:
+            duplicate_groups.append(f"{label}={duplicates!r}")
+
+    conflicts = []
+    for exercise_id in sorted(indexed & set(guides_by_id)):
+        sheet = sheet_by_stem.get(exercise_id)
+        guide_paths = sorted(guides_by_id[exercise_id])
+        conflicts.append(
+            f"{exercise_id!r} (fiche={sheet.name if sheet else 'index.txt'}, "
+            f"guide={', '.join(path.name for path in guide_paths)})"
+        )
+    competing_catalogue_only = sorted(
+        catalogue_only & (indexed | set(guides_by_id))
+    )
+    # The previous gate also required these catalogue-only identities to exist.
+    # Reporting missing pedagogical sheets is not enough: a missing catalogue entry
+    # must remain a refusal even though no sheet/guide is expected for that entry.
+    missing_catalogue_only = sorted(catalogue_only - catalogue)
+    identity_mismatches = sorted(
+        f"{path.name} (ID déclaré={sheet_ids[path.stem]!r})"
+        for path in sheet_paths
+        if path.stem in sheet_ids and sheet_ids[path.stem] != path.stem
+    )
+
+    details = []
+    if missing:
+        details.append(f"exercices sans fiche pédagogique={missing!r}")
+    if orphan_sheets:
+        details.append(f"fiches essentielles orphelines={orphan_sheets!r}")
+    if orphan_guides:
+        details.append(f"guides complets orphelins={orphan_guides!r}")
+    if duplicate_groups:
+        details.append("doublons={" + "; ".join(duplicate_groups) + "}")
+    if conflicts:
+        details.append("conflits fiche essentielle/guide complet=[" + "; ".join(conflicts) + "]")
+    if competing_catalogue_only:
+        details.append(f"exercices catalogue-seul avec fiche concurrente={competing_catalogue_only!r}")
+    if missing_catalogue_only:
+        details.append(f"exercices catalogue-seul absents du catalogue={missing_catalogue_only!r}")
+    if identity_mismatches:
+        details.append(f"identités de fiches incohérentes={identity_mismatches!r}")
+    return "; ".join(details)
+
+
 def check_resources(apk, root=None):
     """Byte-exact resources of this checkout; no content judgement or fixed guide template."""
     root = root or Path(__file__).resolve().parent.parent
@@ -116,19 +194,22 @@ def check_resources(apk, root=None):
     ids = [e["id"] for e in pack["exercises"]]
     index = [s.strip() for s in (sheets / "index.txt").read_text().splitlines()
              if s.strip() and not s.lstrip().startswith("#")]
-    if len(ids) != len(set(ids)) or len(index) != len(set(index)):
-        raise ValueError("Duplicate exercise or pedagogy index ID")
-    if {p.stem for p in sheets.glob("*.json")} != set(index):
-        raise ValueError("Essential sheets differ from the index")
+    sheet_paths = sorted(sheets.glob("*.json"))
+    sheet_ids = {
+        path.stem: json.loads(path.read_bytes())["exerciseId"]
+        for path in sheet_paths
+    }
     full = sorted(guides.glob("*.json"))
-    full_ids = [json.loads(p.read_bytes())["exerciseId"] for p in full]
-    if len(full_ids) != len(set(full_ids)) or set(full_ids) & set(index):
-        raise ValueError("Full guide duplicated or overwritten by an essential sheet")
+    guide_entries = [
+        (json.loads(path.read_bytes())["exerciseId"], path)
+        for path in full
+    ]
     catalogue_only = {"swim_freestyle"}
-    if catalogue_only & (set(index) | set(full_ids)):
-        raise ValueError("Catalogue-only sheet has competing pedagogy")
-    if set(ids) != set(index) | set(full_ids) | catalogue_only:
-        raise ValueError("Pedagogy coverage differs from the real catalogue")
+    diagnostic = _pedagogy_coverage_diagnostic(
+        ids, index, sheet_paths, sheet_ids, guide_entries, catalogue_only
+    )
+    if diagnostic:
+        raise ValueError("Couverture pédagogique invalide : " + diagnostic)
     for exercise in index:
         data = json.loads((sheets / (exercise + ".json")).read_bytes())
         if data["exerciseId"] != exercise or ("coached" in data and type(data["coached"]) is not bool):

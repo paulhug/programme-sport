@@ -139,7 +139,7 @@ class MapHttp(
                     when (status) {
                         200, 206 -> Unit
                         404, 403 -> return@runCatching ReliefBlob(status, ByteArray(0), headers["Last-Modified"], headers["x-amz-meta-x-imagery-sources"])
-                        429 -> throw MapServiceUnavailable("$service a répondu 429 : trop de demandes. Réessayez plus tard.", 429)
+                        429 -> throw MapServiceUnavailable("$service a répondu 429 : trop de demandes. Réessaie plus tard.", 429)
                         in 500..599, 408 -> throw MapServiceUnavailable("$service a répondu $status. Le service est temporairement indisponible.", status)
                         else -> throw MapRequestRejected("$service n’a pas pu répondre ($status).", status)
                     }
@@ -189,14 +189,14 @@ class MapHttp(
                         200 -> Unit
                         429 ->
                             throw MapServiceUnavailable(
-                                "$service a répondu 429 : trop de demandes. Réessayez plus tard.",
+                                "$service a répondu 429 : trop de demandes. Réessaie plus tard.",
                                 429,
                             )
                         in 500..599,
                         408 ->
                             throw MapServiceUnavailable(
                                 "$service a répondu $status. Le service est temporairement indisponible. " +
-                                    "La connexion a abouti : ce n’est ni un délai local, ni une adresse refusée, ni une redirection. Réessayez plus tard.",
+                                    "La connexion a abouti : ce n’est ni un délai local, ni une adresse refusée, ni une redirection. Réessaie plus tard.",
                                 status,
                             )
                         else -> {
@@ -228,7 +228,7 @@ class MapHttp(
                                     detail.contains("operation killed")
                             )
                                 throw MapCandidateInterrupted(
-                                    "Le service vélo a interrompu cette tentative de calcul. Réessayez plus tard si aucune autre boucle n’aboutit."
+                                    "Le service vélo a interrompu cette tentative de calcul. Réessaie plus tard si aucune autre boucle n’aboutit."
                                 )
                             throw MapRequestRejected("$service n’a pas pu calculer cette demande ($status).", status)
                         }
@@ -265,12 +265,13 @@ class RouteService(private val get: suspend (String) -> String) {
     private val legs = linkedMapOf<RouteRequest, CachedLeg>()
 
     suspend fun search(query: String, placesOnly: Boolean = false,around:GeoPoint?=null,autocomplete:Boolean=false): List<PlaceResult> {
-        require(query.trim().length in 3..200) { "Précisez une adresse ou un lieu et sa commune" }
+        require(query.trim().length in 3..200) { "Précise une adresse ou un lieu et sa commune" }
         require(around==null || around.valid())
         if(autocomplete) {
             val params=linkedMapOf("text" to query.trim(),"type" to if(placesOnly)"PositionOfInterest" else "PositionOfInterest,StreetAddress","maximumResponses" to "15")
             around?.let { params["lonlat"]="${it.lon},${it.lat}" }
-            return RouteGeography.completion(get("https://data.geopf.fr/geocodage/completion/?"+RouteMath.query(params)))
+            val french=RouteGeography.completion(get("https://data.geopf.fr/geocodage/completion/?"+RouteMath.query(params)))
+            return french.ifEmpty { worldwide(query, around) }
         }
         val params =
             linkedMapOf(
@@ -280,14 +281,69 @@ class RouteService(private val get: suspend (String) -> String) {
                 "autocomplete" to "0",
             )
         around?.let { params["lat"]=it.lat.toString();params["lon"]=it.lon.toString() }
-        return RouteGeography.disambiguate(RouteMath.parsePlaces(
+        val french=RouteGeography.disambiguate(RouteMath.parsePlaces(
             get("https://data.geopf.fr/geocodage/search?" + RouteMath.query(params))
         ))
+        return french.ifEmpty { worldwide(query, around) }.let { villageCentres(it) }
+    }
+
+    /**
+     * V1.1 : l'IGN place une commune au centre de son territoire. En montagne (Ceillac), ce point tombe
+     * dans une vallée, loin du village. Le lieu habité d'OpenStreetMap du même nom, à moins de 20 km,
+     * donne le centre du village. Sans réponse, le point IGN reste.
+     */
+    private suspend fun villageCentres(places: List<PlaceResult>): List<PlaceResult> {
+        var asked = 0
+        return places.map { place ->
+            if (place.ignType != "municipality" || asked >= 2) return@map place
+            asked++
+            val name = place.label.substringBefore(" — ").substringBefore(",").trim()
+            val village = worldwide(name, place.point).firstOrNull { candidate ->
+                candidate.kind in setOf("city", "town", "village", "hamlet", "suburb") &&
+                    candidate.label.substringBefore(",").trim().equals(name, ignoreCase = true) &&
+                    RouteMath.distance(place.point, candidate.point) <= 20_000.0
+            }
+            if (village == null) place else place.copy(point = village.point)
+        }
+    }
+
+    /**
+     * V1.1 : le géocodeur IGN ne couvre que la France. Hors de France, Photon (OpenStreetMap,
+     * sans clé) répond. Une panne du repli rend une liste vide, jamais une erreur de plus.
+     */
+    private suspend fun worldwide(query: String, around: GeoPoint?): List<PlaceResult> = try {
+        val params=linkedMapOf("q" to query.trim(),"limit" to "10","lang" to "fr")
+        around?.let { params["lat"]=it.lat.toString();params["lon"]=it.lon.toString() }
+        parsePhoton(get("https://photon.komoot.io/api/?"+RouteMath.query(params)))
+    } catch (c: CancellationException) { throw c } catch (_: Exception) { emptyList() }
+
+    internal fun parsePhoton(raw: String): List<PlaceResult> {
+        val root = kotlinx.serialization.json.Json.parseToJsonElement(raw) as? kotlinx.serialization.json.JsonObject ?: return emptyList()
+        val features = root["features"] as? kotlinx.serialization.json.JsonArray ?: return emptyList()
+        fun str(o: kotlinx.serialization.json.JsonObject, k: String) = (o[k] as? kotlinx.serialization.json.JsonPrimitive)?.takeIf { it.isString }?.content
+        return features.mapNotNull { f ->
+            val obj = f as? kotlinx.serialization.json.JsonObject ?: return@mapNotNull null
+            val props = obj["properties"] as? kotlinx.serialization.json.JsonObject ?: return@mapNotNull null
+            val coords = ((obj["geometry"] as? kotlinx.serialization.json.JsonObject)?.get("coordinates") as? kotlinx.serialization.json.JsonArray)
+                ?.mapNotNull { (it as? kotlinx.serialization.json.JsonPrimitive)?.content?.toDoubleOrNull() } ?: return@mapNotNull null
+            if (coords.size < 2) return@mapNotNull null
+            val point = GeoPoint(coords[1], coords[0]).takeIf { it.valid() } ?: return@mapNotNull null
+            val name = str(props, "name") ?: listOfNotNull(str(props, "street"), str(props, "housenumber")).joinToString(" ").ifBlank { null } ?: return@mapNotNull null
+            val city = str(props, "city") ?: str(props, "county")
+            val country = str(props, "country")
+            val type = when (str(props, "type")) {
+                "house" -> "housenumber"; "street" -> "street"
+                "city", "district", "locality", "county", "state", "country" -> "municipality"
+                else -> null
+            }
+            val label = listOfNotNull(name, city?.takeIf { it != name }, country).joinToString(", ")
+            PlaceResult(label.take(200), point, city, str(props, "osm_value"), emptyList(), type)
+        }.distinctBy { it.label to it.point }
     }
 
     /** Nearby named sports facilities, never a certified or measured shuttle track. */
     suspend fun nearbyVenues(origin: GeoPoint, publish: (List<PlaceResult>) -> Unit = {}): List<PlaceResult> {
-        require(origin.valid()) { "Choisissez un départ valide" }
+        require(origin.valid()) { "Choisis un départ valide" }
         val found = mutableListOf<PlaceResult>()
         for ((query, category) in listOf("stade" to "stade", "sport" to "complexe sportif couvert")) {
             val params = linkedMapOf("q" to query, "index" to "poi", "category" to category,
@@ -308,7 +364,7 @@ class RouteService(private val get: suspend (String) -> String) {
         onAttempt: (RouteAttempt) -> Unit = {},
         onSegments: (List<RouteSegmentResult>) -> Unit = {},
     ): List<RunningRoute> {
-        require(request.origin.valid()) { "Choisissez le point de départ" }
+        require(request.origin.valid()) { "Choisis le point de départ" }
         if (!onlineAllowed) {
             throw RouteFailure(
                 RouteFailureCode.CONSENTEMENT_ABSENT,
@@ -326,7 +382,7 @@ class RouteService(private val get: suspend (String) -> String) {
         if (venue != null) {
             onAttempt(RouteAttempt(0, RouteAttemptStatus.RUNNING))
             require(venue.valid() && RouteMath.distance(request.origin, venue) in 50.0..20000.0) {
-                "Choisissez un terrain situé entre 50 m et 20 km du départ"
+                "Choisis un terrain situé entre 50 m et 20 km du départ"
             }
             progress("Calcul de l’accès piéton au terrain…")
             val venueLeg = listOf(request.origin, venue, request.origin)

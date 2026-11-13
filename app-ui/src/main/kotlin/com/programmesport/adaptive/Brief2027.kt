@@ -32,6 +32,35 @@ import com.programmesport.experience.copilot.*
 /** Le monde de soi calculé par l'hôte (hors fil principal) et l'exécuteur des actions préparées. */
 internal val LocalSelfWorld = compositionLocalOf<SelfWorld?> { null }
 internal val LocalAskAct = staticCompositionLocalOf<((AskAction) -> Unit)?> { null }
+/** IA-5 : la phrase d'ouverture rédigée par l'IA en ligne à partir des faits du moteur ; null = le moteur seul. */
+/** IA-5 : la météo du jour, avec l'accord de la personne. */
+internal data class DayWeatherUi(val consent: Boolean, val lineFr: String? = null, val cautionFr: String? = null, val noteFr: String? = null)
+internal class DayWeatherHost(val state: kotlinx.coroutines.flow.StateFlow<DayWeatherUi>, val enable: () -> Unit, val disable: () -> Unit, val refresh: () -> Unit)
+internal val LocalDayWeather = staticCompositionLocalOf<DayWeatherHost?> { null }
+internal val LocalNarrate = staticCompositionLocalOf<(suspend (com.programmesport.FactNarrator.Scene, List<String>, String) -> String?)?> { null }
+/** La politique de narration observée (Paramètres) ; sans hôte, le narrateur fourni décide seul. */
+internal val LocalNarrationPolicy = compositionLocalOf { NarrationPolicy.UNMANAGED }
+
+/**
+ * Le seul accès des écrans aux récits de l'IA (réserve Codex, PR #273). Le récit n'est rendu que tant que le narrateur
+ * existe ET que la politique le permet : une révocation le retire dans la même image, et une réponse partie avant ne
+ * peut pas le réintroduire (le producteur est annulé, sa valeur remise à zéro, et l'accord relu au retour).
+ */
+@Composable
+internal fun rememberNarration(scene: com.programmesport.FactNarrator.Scene, facts: List<String>, lead: String, enabled: Boolean = true): String? {
+    val narrate = LocalNarrate.current
+    val allowed = enabled && narrate != null && facts.isNotEmpty() && LocalNarrationPolicy.current.allows(scene)
+    val stillAllowed by rememberUpdatedState(allowed)
+    val text by produceState<String?>(null, scene, facts, lead, allowed, narrate) {
+        value = null
+        if (!allowed || narrate == null) return@produceState
+        val told = try { narrate(scene, facts, lead) }
+            catch (e: kotlinx.coroutines.CancellationException) { throw e }
+            catch (_: Exception) { null }
+        if (stillAllowed) value = told
+    }
+    return if (allowed) text else null
+}
 
 private val SCAN = Color(0xFF8C7BFF)
 private val GOLD = Color(0xFFE9B865)
@@ -48,6 +77,13 @@ internal fun MorningBrief2027(motion: Boolean) {
     val world = LocalSelfWorld.current ?: return
     val act = LocalAskAct.current ?: {}
     val brief = remember(world) { MorningBrief.compose(world) }
+    // IA-5 : l'IA en ligne peut redire la phrase d'ouverture, jamais choisir les lignes ni les chiffres (FactNarrator).
+    val narrate = LocalNarrate.current
+    val weatherHost = LocalDayWeather.current
+    val weather = weatherHost?.state?.collectAsState()?.value
+    LaunchedEffect(weatherHost, weather?.consent) { weatherHost?.refresh?.invoke() }
+    val facts = remember(brief, weather?.lineFr) { MorningBriefFacts.of(brief, weather?.lineFr?.let { l -> l + (weather.cautionFr?.let { " $it" } ?: "") }) }
+    val narrated = rememberNarration(com.programmesport.FactNarrator.Scene.MORNING, facts, brief.leadFr, enabled = narrate != null)
     val colors = MaterialTheme.colorScheme
     Surface(shape = RoundedCornerShape(28.dp), color = colors.surfaceContainerLow, modifier = Modifier.fillMaxWidth().testTag("brief")) {
         Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -56,7 +92,8 @@ internal fun MorningBrief2027(motion: Boolean) {
                 if (brief.moreCount > 0) Text("+${brief.moreCount} autre${if (brief.moreCount > 1) "s" else ""}", style = MaterialTheme.typography.labelSmall,
                     color = colors.onSurfaceVariant, modifier = Modifier.testTag("brief-more"))
             }
-            Text(brief.leadFr, style = MaterialTheme.typography.titleMedium, modifier = Modifier.testTag("brief-lead"))
+            Text(narrated ?: brief.leadFr, style = MaterialTheme.typography.titleMedium, modifier = Modifier.testTag("brief-lead"))
+            if (weatherHost != null && weather != null) DayWeatherLine(weather, weatherHost)
             if (brief.quiet) {
                 brief.lastFactFr?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant, modifier = Modifier.testTag("brief-quiet")) }
             } else brief.items.forEach { BriefRow(it, motion, act) }
@@ -66,7 +103,11 @@ internal fun MorningBrief2027(motion: Boolean) {
             if (rest && brief.items.none { it.nature == BriefNature.PLANNED || it.nature == BriefNature.POSSIBLE })
                 Text("Jour de repos : rien au planning aujourd'hui.", style = MaterialTheme.typography.bodyMedium, color = universe(Universe.HEALTH).accent, modifier = Modifier.testTag("brief-rest"))
             tomorrow?.let { TomorrowCard(it, act) }
-            Text(brief.composedByFr + if (!brief.quiet) " Appui long sur une ligne pour la questionner." else "", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
+            if (tomorrow != null) Disclosure("Comment c’est calculé", "tomorrow-calculation") {
+                Text(tomorrow.sourceFr)
+                tomorrow.reservesFr.distinct().forEach { Text(it) }
+                tomorrow.loads.map { it.originFr }.distinct().forEach { Text(it) }
+            }
         }
     }
 }
@@ -78,20 +119,12 @@ private fun TomorrowCard(t: TomorrowPreview, act: (AskAction) -> Unit) {
     Surface(shape = RoundedCornerShape(22.dp), color = colors.surfaceContainerHigh,
         modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) { contentDescription = t.descriptionFr }.testTag("brief-tomorrow")) {
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text("DEMAIN · ${t.whenFr} · ${t.natureFr.uppercase(java.util.Locale.FRENCH)}", style = SportType.overline, color = SCAN)
-            Text(t.titleFr, style = MaterialTheme.typography.titleSmall)
-            if (t.exercisesFr.isNotEmpty()) Text(t.exercisesFr.joinToString(" · "), style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("brief-tomorrow-exercises"))
-            Text(if (t.equipmentFr.isEmpty()) "Aucun matériel indiqué" else "À préparer : ${t.equipmentFr.joinToString(", ")}",
-                style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant, modifier = Modifier.testTag("brief-tomorrow-equipment"))
-            t.loads.forEach { load ->
-                val kind=runCatching { com.programmesport.LoadKind.valueOf(load.loadKind) }.getOrNull()
-                val value=if(load.bodyweight) "poids du corps" else if(load.kilograms==null || kind==null) "charge non renseignée" else com.programmesport.Load(kind,load.kilograms).label()
-                Text("${load.reps?.let { "$it répétitions · " }.orEmpty()}$value",style=MaterialTheme.typography.bodyMedium,
-                    modifier=Modifier.testTag("brief-tomorrow-load-${load.stepId}"))
-                Text(load.originFr,style=MaterialTheme.typography.bodySmall,color=colors.onSurfaceVariant)
-            }
-            t.reservesFr.forEach { Text(it, style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant) }
-            Text(t.sourceFr, style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
+            Text("Demain · ${t.whenFr} · ${t.natureFr}", style = SportType.overline, color = SCAN, maxLines=1, overflow=androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+            Text(t.titleFr, style = MaterialTheme.typography.titleSmall, maxLines=1, overflow=androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+            if (t.exercisesFr.isNotEmpty()) Text(t.exercisesFr.joinToString(", "), style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("brief-tomorrow-exercises"), maxLines=1, overflow=androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+            val equipment = if (t.equipmentKnown && t.equipmentFr.isEmpty()) "Sans matériel" else t.equipmentFr.takeIf { it.isNotEmpty() }?.joinToString(", ")
+            val preparation = listOfNotNull(equipment, t.durationFr).joinToString(" · ")
+            if (preparation.isNotBlank()) Text(preparation, style=MaterialTheme.typography.bodySmall, color=colors.onSurfaceVariant, modifier=Modifier.testTag("brief-tomorrow-equipment"), maxLines=1, overflow=androidx.compose.ui.text.style.TextOverflow.Ellipsis)
             FilledTonalButton({ act(t.action) }, Modifier.heightIn(min = 48.dp).testTag("brief-tomorrow-open")) { Text(t.actionFr) }
         }
     }
@@ -155,5 +188,34 @@ private fun NatureGlyph(n: BriefNature, motion: Boolean) {
             BriefNature.APPROACHING -> { drawCircle(c, r * .8f, style = Stroke(s)); drawLine(c, center, Offset(center.x, center.y - r * .8f), s) }
             BriefNature.POSSIBLE -> drawCircle(c, r * .8f, style = Stroke(s, pathEffect = PathEffect.dashPathEffect(floatArrayOf(5f, 5f))))
         }
+    }
+}
+
+/** Les faits du brief que l'IA en ligne peut redire (titres et détails déjà composés par le moteur). */
+internal object MorningBriefFacts {
+    const val NARRATED_FR = "Phrase d'ouverture rédigée par l'IA en ligne à partir des lignes ci-dessous ; lignes et chiffres viennent de l'application."
+    fun of(brief: BriefScene, weatherFr: String? = null): List<String> =
+        brief.items.map { "${it.nature.labelFr} : ${it.titleFr} · ${it.detailFr}" } + listOfNotNull(brief.lastFactFr?.let { "Dernier fait : $it" }, weatherFr)
+}
+
+/** La météo du jour : une offre tant que la personne n'a pas accepté, puis une ligne sourcée. Aucune demande d'autorisation ici. */
+@Composable
+private fun DayWeatherLine(w: DayWeatherUi, host: DayWeatherHost) {
+    val colors = MaterialTheme.colorScheme
+    var details by rememberSaveable(w.lineFr) { mutableStateOf(false) }
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val located = remember { listOf(android.Manifest.permission.ACCESS_FINE_LOCATION, android.Manifest.permission.ACCESS_COARSE_LOCATION)
+        .any { context.checkSelfPermission(it) == android.content.pm.PackageManager.PERMISSION_GRANTED } }
+    when {
+        !w.consent && located -> TextButton(host.enable, Modifier.heightIn(min = 48.dp).testTag("brief-weather-offer")) { Text("Afficher la météo d'ici") }
+        w.consent && w.lineFr != null -> TextButton({ details=true }, Modifier.testTag("brief-weather")) {
+            Text(com.programmesport.DayWeather.compactLineFr(w.lineFr) + (w.cautionFr?.let { " · $it" } ?: ""), style=MaterialTheme.typography.bodyMedium, maxLines=2, overflow=androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+        }
+        w.consent && w.noteFr != null -> Text(w.noteFr, style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant, modifier = Modifier.testTag("brief-weather-note"))
+    }
+    if (details && w.consent && w.lineFr != null) FormDialog("Météo", { details=false }) {
+        Text(w.lineFr)
+        w.cautionFr?.let { Text(it) }
+        Text(com.programmesport.DayWeather.SOURCE_FR)
     }
 }

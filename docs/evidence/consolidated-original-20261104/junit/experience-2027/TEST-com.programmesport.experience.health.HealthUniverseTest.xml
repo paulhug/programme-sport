@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.experience.health.HealthUniverseTest" tests="18" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:09:17.016Z" hostname="9539f5c5dc39" time="0.984">
+  <properties/>
+  <testcase name="periodsMoveByTheirOwnLength" classname="com.programmesport.experience.health.HealthUniverseTest" time="0.0"/>
+  <testcase name="numbersReadTheSameWayWhateverTheirSizeOrOrigin" classname="com.programmesport.experience.health.HealthUniverseTest" time="0.001"/>
+  <testcase name="aLateImportOfOldMeasuresLandsOnItsMeasureDateNotOnToday" classname="com.programmesport.experience.health.HealthUniverseTest" time="0.002"/>
+  <testcase name="durationAxesStartAtZeroHours" classname="com.programmesport.experience.health.HealthUniverseTest" time="0.005"/>
+  <testcase name="unmergedNightSourcesStayDistinctAndEachOriginalCanBeOpened" classname="com.programmesport.experience.health.HealthUniverseTest" time="0.004"/>
+  <testcase name="missingProvenanceStaysVisibleAsSuch" classname="com.programmesport.experience.health.HealthUniverseTest" time="0.001"/>
+  <testcase name="navigationRestoresExactPlacesAndSurvivesCorruption" classname="com.programmesport.experience.health.HealthUniverseTest" time="0.003"/>
+  <testcase name="unmergedSessionsKeepBothSourcesWithoutExperienceIdentityHeuristics" classname="com.programmesport.experience.health.HealthUniverseTest" time="0.0"/>
+  <testcase name="unreadPhasesAreNeitherDrawnNorDeclaredMissing" classname="com.programmesport.experience.health.HealthUniverseTest" time="0.005"/>
+  <testcase name="metricDetailChoosesPointsOrDaysByNatureAndComparesHonestly" classname="com.programmesport.experience.health.HealthUniverseTest" time="0.008"/>
+  <testcase name="eachMetricGetsTheViewOfItsNatureAndEachSourceItsOwnSection" classname="com.programmesport.experience.health.HealthUniverseTest" time="0.016"/>
+  <testcase name="longWindowsUseWorkAggregatesWithoutTurningSingleMeasuresIntoCalculations" classname="com.programmesport.experience.health.HealthUniverseTest" time="0.005"/>
+  <testcase name="aHugeHistoryNeverDrawsMoreThanTheBudgetAndKeepsExtremes" classname="com.programmesport.experience.health.HealthUniverseTest" time="0.927"/>
+  <testcase name="navigationDepthStaysBounded" classname="com.programmesport.experience.health.HealthUniverseTest" time="0.001"/>
+  <testcase name="eachNightOfTheSleepChartsReadsExactlyAndANightAfterMidnightKeepsItsEve" classname="com.programmesport.experience.health.HealthUniverseTest" time="0.001"/>
+  <testcase name="sleepUniverseShowsNightsNotDuplicatedDurationSeries" classname="com.programmesport.experience.health.HealthUniverseTest" time="0.003"/>
+  <testcase name="daysBeforeTheArchiveBeginsAreNotAbsences" classname="com.programmesport.experience.health.HealthUniverseTest" time="0.002"/>
+  <testcase name="shortWindowsAreGraduatedAtTheScaleOfTheirMinutes" classname="com.programmesport.experience.health.HealthUniverseTest" time="0.0"/>
+  <system-out><![CDATA[Santé · 150 000 mesures → 240 points tracés en 825 ms (JVM de développement, pas un téléphone)
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

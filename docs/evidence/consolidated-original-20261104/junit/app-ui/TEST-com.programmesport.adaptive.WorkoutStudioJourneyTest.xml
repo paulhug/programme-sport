@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.WorkoutStudioJourneyTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:47:38.329Z" hostname="9539f5c5dc39" time="1.489">
+  <properties/>
+  <testcase name="createSaveCloseReopenEditStartAndKeepOnlyThePerformedWork" classname="com.programmesport.adaptive.WorkoutStudioJourneyTest" time="1.477"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

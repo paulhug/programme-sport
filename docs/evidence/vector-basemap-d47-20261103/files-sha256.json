@@ -1,0 +1,12 @@
+{
+  "README.md": "ad3f9f5bb2740469a5875713505e21384c2cc5c44d81e05eb8369a829c5a79f2",
+  "tests.txt": "708fa21de038e1e989e48ee05aa78649f5a5cf407e3892d8ba276fb2cfba5228",
+  "style-validation.json": "cc56ce6a601d5951630de75a43d60ee7fdfadccd8ab08f0333c3c35191aac4fb",
+  "verify.py": "21ff4395196df5266b3b6bfa4931576f9fa970ecf1d5985e10b4ec9f5d1b27f0",
+  "compile.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "light.json": "912e913e802c3db54eabf71397816a61c6ca4fc1ffdc36745566f4d957ac66bf",
+  "runtime.json": "5a0b0853581fe777d7336f70c9580fa13f697a346e8b12e6801db8e7a60b4e25",
+  "primary-endpoint-reference.json": "0490a21f43d0d14f35dcf1205d49b8113f6073668e5af4578721dd30fcf676ad",
+  "validator-package-lock.json": "3f5c13a20740b23ad0b0bab4dc710443f3a4c8c3ad091e5cb03fdec7d90f745b",
+  "dark.json": "4f68d6ceabc517183ce508a3574ebc7d0d0abd9a97978e79c9cb07f28fabed73"
+}

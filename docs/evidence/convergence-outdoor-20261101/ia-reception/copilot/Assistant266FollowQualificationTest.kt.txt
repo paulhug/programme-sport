@@ -1,0 +1,56 @@
+package com.programmesport.adaptive
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.requiredSize
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.*
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.unit.dp
+import com.programmesport.AssistantTurn
+import org.junit.Assert.*
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+/** Validation-only fixture outside the candidate tree. No production edit or real model. */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk=[34], qualifiers="fr-rFR-w411dp-h891dp", application=TestSportApplication::class)
+class Assistant266FollowQualificationTest {
+    @get:Rule val compose=createComposeRule()
+    private fun turn(i:Int)=AssistantTurn("SYNTHETIC-QA-$i","SYNTHETIC-QA",1000L+i,
+        "Question QA $i","Réponse synthétique conservée. ".repeat(3),"fixture")
+    private fun render(read:()->List<AssistantTurn>) {
+        compose.setContent { MaterialTheme { Box(Modifier.requiredSize(360.dp,400.dp)) {
+            ChatThread(read(),null,false,"",null,false,false,{},{},{_,_->},{},{},{})
+        } } }
+        compose.onNodeWithText("Question QA 14").assertIsDisplayed()
+    }
+    @Test fun semanticHistoryReadingDoesNotJumpToTheNewTurnWhenTranscriptRefreshes() {
+        var history by mutableStateOf((0..14).map(::turn))
+        render {history}
+        compose.onNodeWithTag("assistant-thread").performScrollToIndex(0)
+        compose.onNodeWithText("Question QA 0").assertIsDisplayed()
+        compose.runOnIdle { history=history+turn(15) }
+        compose.waitForIdle()
+        compose.onNodeWithText("Question QA 0").assertIsDisplayed()
+        assertEquals(16,history.size)
+    }
+    @Test fun returningToTheBottomResumesFollowingNewTurns() {
+        var history by mutableStateOf((0..14).map(::turn))
+        render {history}
+        compose.onNodeWithTag("assistant-thread").performScrollToIndex(0)
+        compose.onNodeWithText("Question QA 0").assertIsDisplayed()
+        compose.onNodeWithTag("assistant-thread").performScrollToIndex(14)
+        compose.onNodeWithText("Question QA 14").assertIsDisplayed()
+        val range=compose.onNodeWithTag("assistant-thread").fetchSemanticsNode().config[SemanticsProperties.VerticalScrollAxisRange]
+        assertEquals("fixture is really at the bottom",range.maxValue(),range.value(),0.001f)
+        compose.runOnIdle { history=history+turn(15) }
+        compose.waitForIdle()
+        compose.onNodeWithText("Question QA 15").assertIsDisplayed()
+    }
+}

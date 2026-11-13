@@ -112,14 +112,14 @@ internal fun SessionScore2027(score: SessionScore, modifier: Modifier = Modifier
                 modifier = Modifier.widthIn(min = 64.dp))
             Text(moment.textFr, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
         }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+        ActionPair(Modifier.fillMaxWidth(), start = {
             TextButton(previousSet, Modifier.heightIn(min = 48.dp).testTag("$tag-previous"), enabled = work.any { it.startS < moment.beat.startS }) { Text("‹ Série précédente") }
-            Spacer(Modifier.weight(1f))
+        }, end = {
             TextButton(nextSet, Modifier.heightIn(min = 48.dp).testTag("$tag-next"), enabled = work.any { it.startS > moment.beat.startS }) { Text("Série suivante ›") }
-        }
+        })
         if (!compact) {
             Text(score.shareFr.replaceFirstChar { it.uppercase() }, style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("$tag-share"))
-            Text(score.noteFr, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+            Text("Durée estimée : ${com.programmesport.HumanDuration.minutes(((score.totalS + 30) / 60).coerceAtLeast(1).toLong())}.", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
         }
     }
 }

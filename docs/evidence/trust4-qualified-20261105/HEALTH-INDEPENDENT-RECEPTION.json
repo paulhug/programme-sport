@@ -1,0 +1,37 @@
+{
+  "verdict": "missionD-close-deux-contrepreuves-PASS-sans-changement-production",
+  "rootRun": "/workspace/qualification-health-planning-trust-20261105",
+  "source": "4d89759e228c54f5e4affbbdba03a0795ecc5f8a",
+  "actualOSExit": 0,
+  "rootGate": true,
+  "trustRunScope": "Exactly4cases:2Health+2Planning, notglobalqualification.",
+  "healthXml": {
+    "path": "/tmp/qualification-health-planning-trust-20261105/junit/app-ui/TEST-com.programmesport.adaptive.HealthBrowseIndexRollbackTest.xml",
+    "sha256": "749385fe020248aad63e5a84fbfc87340fb04ae64bd53d2392f3f338d1bfbcee",
+    "passed": [
+      "sqlFailureAfterActualDerivedRowsRollsBackWithoutInvalidatingTheSourceStamp",
+      "cancellationOnSecondPageRollsBackActualFirstPageOnAnotherThread"
+    ],
+    "failure": 0,
+    "error": 0,
+    "skip": 0
+  },
+  "sourceProof": {
+    "productionSha256": "59806a95f300ac35076aee46d3d4e0926f0a3da292675474bce9a580d33b2b3e",
+    "testSha256": "dd101d6c040b02bd4fc410dca1a12233872ca6cbc27fdc267427b7b448b983a4",
+    "verified": "Gitblobs exactrootrun source independently hashed; matchunchangedproduction andpreviouslyreviewedtestbody."
+  },
+  "established": [
+    "ActualpartialSQLabort andactualsecondpagecancellation completedrollback assertions.",
+    "No derivedrecords/pages left, pendingqueue restored; originalfacts/corrections andsource stamp unchanged.",
+    "Actualretry rebuiltallpages andsubsequentcanonicalconsent stillrefused.",
+    "Producer threadtermination/fixturecleanup assertions passed as partofreviewedmethods."
+  ],
+  "limits": [
+    "FrameworkSQLiteNative/RobolectricSDK34 hostproof, notSQLCipherdevice/livePRAGMA orphysicalHealthConnect.",
+    "Previous11/Health12 retainednotreplayed; Trust4 counts notmergedintoGlobalPASS.",
+    "OptionalcachemultiStoreAPIlimitation remains separatelybounded, contractnotexpanded.",
+    "NoGradle/replay/prodeditbycontroller."
+  ],
+  "decision": "Close missionD withoutproductionfix; no demonstratednewproductionbug. API35auth/oracles areseparate andnotqualifiedbyTrust4."
+}

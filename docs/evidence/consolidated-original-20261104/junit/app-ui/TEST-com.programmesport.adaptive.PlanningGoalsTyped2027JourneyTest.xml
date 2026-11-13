@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.PlanningGoalsTyped2027JourneyTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:39:37.831Z" hostname="9539f5c5dc39" time="0.499">
+  <properties/>
+  <testcase name="theGoalSheetGivesTheTypedReasonAndTheSkippedDay" classname="com.programmesport.adaptive.PlanningGoalsTyped2027JourneyTest" time="0.112"/>
+  <testcase name="theOutingBarSaysTheLostSignalLikeTheNotification" classname="com.programmesport.adaptive.PlanningGoalsTyped2027JourneyTest" time="0.127"/>
+  <testcase name="aSkippedDayIsSaidOnTheSheetOfTheGoalThatGotASession" classname="com.programmesport.adaptive.PlanningGoalsTyped2027JourneyTest" time="0.049"/>
+  <testcase name="eachGoalSaysWhatItGetsAndWhyNotAt200Percent" classname="com.programmesport.adaptive.PlanningGoalsTyped2027JourneyTest" time="0.205"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

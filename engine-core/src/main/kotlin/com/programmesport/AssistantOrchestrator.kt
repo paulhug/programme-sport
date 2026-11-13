@@ -325,7 +325,10 @@ object AssistantOrchestrator {
         val normalized=java.text.Normalizer.normalize(text.lowercase(java.util.Locale.ROOT),java.text.Normalizer.Form.NFD)
             .replace(Regex("\\p{M}+"),"")
         val verbs="(?:mets|mettez|mettre|place|placer|passe|passer|suspends|suspendre|suspendez|stoppe|stopper|arrete|arreter)"
-        if(Regex("\\b(?:ne|n)\\b[^.!?]{0,60}\\b$verbs\\b[^.!?]{0,60}\\b(?:pas|jamais)\\b").containsMatchIn(normalized)) return false
+        // Explicit refusal can precede the action: « je ne veux pas mettre… en pause ».
+        // It remains a refusal even when the backend supplies a valid canonical ID.
+        if(Regex("\\b(?:ne|n)\\b[^.!?]{0,60}\\b(?:pas|jamais|plus)\\b[^.!?]{0,60}\\b$verbs\\b").containsMatchIn(normalized)) return false
+        if(Regex("\\b(?:ne|n)\\b[^.!?]{0,60}\\b$verbs\\b[^.!?]{0,60}\\b(?:pas|jamais|plus)\\b").containsMatchIn(normalized)) return false
         return Regex("\\b(?:mets|mettez|mettre|place|placer|passe|passer)\\b[^.!?]{0,4000}\\b(?:pause|suspens)\\b|\\b(?:suspends|suspendre|suspendez|stoppe|stopper|arrete|arreter)\\b").containsMatchIn(normalized)
     }
 
@@ -376,7 +379,11 @@ object AssistantOrchestrator {
             put("canonical_goals", JsonArray(selectedGoals.map { buildJsonObject { put("id",it.id);put("name",it.name.take(200)) } }))
             put("canonical_programs", JsonArray(selectedPrograms.map { buildJsonObject { put("id",it.id);put("name",it.title.take(120)) } }))
             put("untrusted_evidence", JsonArray(selectedEvidence.map { buildJsonObject {
-                put("revision",it.id);put("kind",it.kind);put("entity",it.entity);put("at",it.at);put("data",it.payload.take(1000))
+                // The held path includes private historical facts. Strip it BEFORE any truncation.
+                val payload = if (it.kind == "goal") runCatching {
+                    JsonObject(Codec.json.parseToJsonElement(it.payload).jsonObject.filterKeys { key -> key != "heldPath" }).toString()
+                }.getOrDefault("{}") else it.payload
+                put("revision",it.id);put("kind",it.kind);put("entity",it.entity);put("at",it.at);put("data",payload.take(1000))
             } }))
             put("recent_conversation", JsonArray(selectedTurns.map { buildJsonObject {
                 put("user",it.userText.take(4000));put("answer",it.answer.take(1000))

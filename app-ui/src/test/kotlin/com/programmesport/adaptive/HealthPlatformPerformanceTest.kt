@@ -26,7 +26,7 @@ class HealthPlatformPerformanceTest {
     private val zone=ZoneId.of("Europe/Paris")
     private val received="2026-10-08T00:00:00Z"
     private fun database()=FrameworkSQLiteOpenHelperFactory().create(SupportSQLiteOpenHelper.Configuration
-        .builder(ApplicationProvider.getApplicationContext()).name("SYNTHETIC-platform-${UUID.randomUUID()}.db")
+        .builder(ApplicationProvider.getApplicationContext()).name(ShortFixtureDatabaseNames.next(androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()))
         .callback(object:SupportSQLiteOpenHelper.Callback(HealthDataStore.SCHEMA_VERSION) {
             override fun onConfigure(db:SupportSQLiteDatabase)=HealthDataStore.configureDatabase(db)
             override fun onCreate(db:SupportSQLiteDatabase)=HealthDataStore.createSchema(db)

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.NativeStopReceptionTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:36:39.845Z" hostname="9539f5c5dc39" time="2.814">
+  <properties/>
+  <testcase name="stopBeforeBindingAndNativeEntryIsRememberedWithoutInventingText" classname="com.programmesport.adaptive.NativeStopReceptionTest" time="1.985"/>
+  <testcase name="nativeFailureDuringAStopRemainsAnError" classname="com.programmesport.adaptive.NativeStopReceptionTest" time="0.075"/>
+  <testcase name="stopDoesNotTurnNativeErrorsOrUnrequestedCancellationIntoSuccess" classname="com.programmesport.adaptive.NativeStopReceptionTest" time="0.02"/>
+  <testcase name="lifecycleAbandonmentRemainsRememberedUntilNativeStartupReturns" classname="com.programmesport.adaptive.NativeStopReceptionTest" time="0.037"/>
+  <testcase name="terminalStreamKeepsPartialTextAndRejectsLateCallbacks" classname="com.programmesport.adaptive.NativeStopReceptionTest" time="0.02"/>
+  <testcase name="lifecycleCancellationIsAbandonmentAndNeverAVoluntaryReply" classname="com.programmesport.adaptive.NativeStopReceptionTest" time="0.029"/>
+  <testcase name="voluntaryStopReturnsPartialReplyInsteadOfAnAvailabilityError" classname="com.programmesport.adaptive.NativeStopReceptionTest" time="0.038"/>
+  <testcase name="serviceDeathIsNotReportedAsAStoppedSuccess" classname="com.programmesport.adaptive.NativeStopReceptionTest" time="0.031"/>
+  <testcase name="stopRacingAsyncStartupIsAppliedOnceAfterRegistration" classname="com.programmesport.adaptive.NativeStopReceptionTest" time="0.014"/>
+  <testcase name="cancellationApiFailureIsNotMaskedByARequestedStop" classname="com.programmesport.adaptive.NativeStopReceptionTest" time="0.013"/>
+  <testcase name="stoppedRequestCannotPublishIntoTheNextRequest" classname="com.programmesport.adaptive.NativeStopReceptionTest" time="0.049"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

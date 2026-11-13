@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.experience.outdoor.OutdoorPlanningTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:05:07.583Z" hostname="9539f5c5dc39" time="0.002">
+  <properties/>
+  <testcase name="aMissingAreaIsSaid" classname="com.programmesport.experience.outdoor.OutdoorPlanningTest" time="0.0"/>
+  <testcase name="aFailedPreparationKeepsTheZones" classname="com.programmesport.experience.outdoor.OutdoorPlanningTest" time="0.001"/>
+  <testcase name="homonymsAreNotChosenAutomatically" classname="com.programmesport.experience.outdoor.OutdoorPlanningTest" time="0.0"/>
+  <testcase name="anEmptyRouteDoesNotInventADistance" classname="com.programmesport.experience.outdoor.OutdoorPlanningTest" time="0.0"/>
+  <testcase name="aBadDistanceBlocksTheTotal" classname="com.programmesport.experience.outdoor.OutdoorPlanningTest" time="0.0"/>
+  <testcase name="aReadingSearchDoesNotInventARetry" classname="com.programmesport.experience.outdoor.OutdoorPlanningTest" time="0.0"/>
+  <testcase name="aSinglePartUsesTheSingularAndCannotMove" classname="com.programmesport.experience.outdoor.OutdoorPlanningTest" time="0.0"/>
+  <testcase name="aReceivedTotalIsNotRecalculated" classname="com.programmesport.experience.outdoor.OutdoorPlanningTest" time="0.0"/>
+  <testcase name="anAbsentZoneIsNotAZeroFile" classname="com.programmesport.experience.outdoor.OutdoorPlanningTest" time="0.0"/>
+  <testcase name="aFailedSearchDoesNotInventAPlace" classname="com.programmesport.experience.outdoor.OutdoorPlanningTest" time="0.0"/>
+  <testcase name="onePlaceIsNamedAndNotChosenForThePerson" classname="com.programmesport.experience.outdoor.OutdoorPlanningTest" time="0.0"/>
+  <testcase name="anUnknownStageBlocksTheTotal" classname="com.programmesport.experience.outdoor.OutdoorPlanningTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

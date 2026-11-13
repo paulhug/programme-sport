@@ -1,0 +1,19 @@
+[
+  "bash",
+  "/workspace/qualification-source19/gradle-source19.sh",
+  "-I",
+  "/workspace/qualification-source19/test-home.init.gradle",
+  "--continue",
+  "--dependency-verification=strict",
+  "--no-build-cache",
+  ":domain-model:test",
+  ":engine-core:test",
+  ":content:test",
+  ":experience-2027:test",
+  ":exercise-visual-2027:test",
+  ":editorial-2027:test",
+  ":connectors:testDebugUnitTest",
+  ":data-local:testDebugUnitTest",
+  ":app-ui:testDebugUnitTest",
+  ":app-ui:compileDebugAndroidTestKotlin"
+]

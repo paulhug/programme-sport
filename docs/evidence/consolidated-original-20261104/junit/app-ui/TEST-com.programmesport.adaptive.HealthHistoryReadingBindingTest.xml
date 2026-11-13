@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.HealthHistoryReadingBindingTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:29:20.865Z" hostname="9539f5c5dc39" time="0.157">
+  <properties/>
+  <testcase name="revisionTaskScopesReadOnlyMetadataAndPreserveTheCanonicalRecord" classname="com.programmesport.adaptive.HealthHistoryReadingBindingTest" time="0.019"/>
+  <testcase name="changedZoneOrDamagedLedgerStaysUnknownWithoutChangingTheOriginalSettings" classname="com.programmesport.adaptive.HealthHistoryReadingBindingTest" time="0.029"/>
+  <testcase name="selectedFamiliesAreNotBorrowedFromAnotherMetricOfTheSameProducer" classname="com.programmesport.adaptive.HealthHistoryReadingBindingTest" time="0.03"/>
+  <testcase name="permissionFloorIsDatedEvidenceAndNeverADeviceDefaultOrAnAutomaticGrant" classname="com.programmesport.adaptive.HealthHistoryReadingBindingTest" time="0.015"/>
+  <testcase name="legacyProviderNamesMixedChannelsAndUnknownOriginsDoNotBorrowACatchUpPlan" classname="com.programmesport.adaptive.HealthHistoryReadingBindingTest" time="0.019"/>
+  <testcase name="aRealConfirmedReadCreatesOnlyItsExactCoverageAndItSurvivesReopeningTheHost" classname="com.programmesport.adaptive.HealthHistoryReadingBindingTest" time="0.027"/>
+  <testcase name="aPermissionReceiptFromTheFutureOrAnOldUnattestedCursorCannotInventARight" classname="com.programmesport.adaptive.HealthHistoryReadingBindingTest" time="0.014"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

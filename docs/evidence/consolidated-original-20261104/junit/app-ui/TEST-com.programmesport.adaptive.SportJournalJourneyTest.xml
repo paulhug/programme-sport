@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.SportJournalJourneyTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:44:05.364Z" hostname="9539f5c5dc39" time="2.21">
+  <properties/>
+  <testcase name="aFinishedSessionSurvivesReopenAsOneCompletedActivity" classname="com.programmesport.adaptive.SportJournalJourneyTest" time="0.065"/>
+  <testcase name="aCorrectionAfterRecordingKeepsTheSameActivityAndMarksItCorrected" classname="com.programmesport.adaptive.SportJournalJourneyTest" time="0.052"/>
+  <testcase name="aLateHealthImportDoesNotRewritePartialOrDuplicateItsSets" classname="com.programmesport.adaptive.SportJournalJourneyTest" time="0.061"/>
+  <testcase name="anInterruptedSessionKeepsTheValidatedSetsAsPartial" classname="com.programmesport.adaptive.SportJournalJourneyTest" time="0.049"/>
+  <testcase name="anAbandonWithNoSetIsKeptAndDoesNotFeedTheNextPrescription" classname="com.programmesport.adaptive.SportJournalJourneyTest" time="0.047"/>
+  <testcase name="anOldActivityWithoutTheCorrectedFieldRestoresAndReopensUnchanged" classname="com.programmesport.adaptive.SportJournalJourneyTest" time="1.928"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

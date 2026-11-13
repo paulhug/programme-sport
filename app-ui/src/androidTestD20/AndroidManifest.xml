@@ -1,0 +1,10 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
+    <application>
+        <!-- Owned only by the isolated runner; never claim the personal Debug authority. -->
+        <provider android:name="com.programmesport.adaptive.NativeDocumentProvider"
+            android:authorities="com.programmesport.adaptive.d20.test.native-test-documents"
+            tools:replace="android:authorities">
+            <meta-data android:name="com.programmesport.d20.documents" android:value="isolated-documents-v1" />
+        </provider>
+    </application>
+</manifest>

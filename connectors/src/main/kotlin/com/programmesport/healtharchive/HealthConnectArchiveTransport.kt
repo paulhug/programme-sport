@@ -2,10 +2,13 @@
 package com.programmesport.healtharchive
 
 import androidx.health.connect.client.HealthConnectClient
+import androidx.health.connect.client.HealthConnectFeatures
 import androidx.health.connect.client.changes.DeletionChange
 import androidx.health.connect.client.changes.UpsertionChange
 import androidx.health.connect.client.permission.HealthPermission
 import androidx.health.connect.client.records.Record
+import androidx.health.connect.client.records.SkinTemperatureRecord
+import androidx.health.connect.client.records.MindfulnessSessionRecord
 import androidx.health.connect.client.request.ChangesTokenRequest
 import java.time.Instant
 import kotlin.reflect.KClass
@@ -19,7 +22,13 @@ data class HealthConnectSourceChanges(val changes: List<HealthConnectSourceChang
     override fun toString()="HealthConnectSourceChanges(REDACTED)"
 }
 interface HealthConnectArchiveTransport {
+    val supportsDailyTotals:Boolean get()=false
+    suspend fun dailyTotals(type:String,from:java.time.LocalDate,until:java.time.LocalDate,
+        zone:java.time.ZoneId):List<HealthConnectDailyTotal> = throw UnsupportedOperationException()
+
     suspend fun allowed(type: String): Boolean
+    /** Rechecked at publication as well as before/after a historical provider response. */
+    suspend fun requireHistoryAccess(from: Instant) {}
     suspend fun reserve(type: String): String
     suspend fun snapshot(type: String,from: Instant,until: Instant,cursor: ArchiveCursor): ArchiveBatch
     suspend fun changes(type: String,token: String): HealthConnectSourceChanges
@@ -28,13 +37,24 @@ interface HealthConnectArchiveTransport {
 /** READ only. No route requested, no writes, no LLM, no hidden network client. */
 class AndroidHealthConnectArchiveTransport(private val client: HealthConnectClient,
     private val now: ()->Instant = Instant::now): HealthConnectArchiveTransport {
+    override val supportsDailyTotals:Boolean get()=true
+    override suspend fun dailyTotals(type:String,from:java.time.LocalDate,until:java.time.LocalDate,
+        zone:java.time.ZoneId):List<HealthConnectDailyTotal> = HealthConnectDailyAggregateReader(client,now).read(type,from,until,zone)
     companion object {
-        val types: Map<String,KClass<out Record>> = HealthConnectArchiveMapping.supported.associateBy { requireNotNull(it.simpleName) }
+        val types: Map<String,KClass<out Record>> = HealthConnectArchiveMapping.requested.associateBy { requireNotNull(it.simpleName) }
         fun permission(type: String)=HealthPermission.getReadPermission(requireNotNull(types[type]))
         fun snapshotStream(type: String,from: Instant,until: Instant)="hc.$type."+java.security.MessageDigest.getInstance("SHA-256")
             .digest("snapshot-v1|${requireNotNull(types[type]).qualifiedName}|$from|$until|route=false".toByteArray()).take(16).joinToString("") { "%02x".format(it) }
     }
     override suspend fun allowed(type: String): Boolean {
+        val feature = when (types[type]) {
+            SkinTemperatureRecord::class -> HealthConnectFeatures.FEATURE_SKIN_TEMPERATURE
+            MindfulnessSessionRecord::class -> HealthConnectFeatures.FEATURE_MINDFULNESS_SESSION
+            else -> null
+        }
+        if (feature != null && client.features.getFeatureStatus(feature) != HealthConnectFeatures.FEATURE_STATUS_AVAILABLE)
+            throw HealthImportFailure(HealthImportFault(HealthImportCode.HEALTH_CONNECT_SOURCE_ERROR,
+                HealthImportStage.PERMISSION, HealthFailureReason.SDK_UNSUPPORTED_OPERATION, HealthTaskResult.UNAVAILABLE))
         val reader=HealthConnectArchiveReader(client,requireNotNull(types[type]),Instant.EPOCH,Instant.EPOCH.plusSeconds(1),now)
         return reader.canRead(reader.stream)
     }
@@ -42,11 +62,23 @@ class AndroidHealthConnectArchiveTransport(private val client: HealthConnectClie
         check(allowed(type)) { "HEALTH_PERMISSION_REQUIRED" }
         return client.getChangesToken(ChangesTokenRequest(setOf(requireNotNull(types[type]))))
     }
+    override suspend fun requireHistoryAccess(from: Instant) {
+        if (from < now().minus(java.time.Duration.ofDays(30))) check(
+            HealthPermission.PERMISSION_READ_HEALTH_DATA_HISTORY in client.permissionController.getGrantedPermissions()
+        ) { "HEALTH_HISTORY_PERMISSION_REQUIRED" }
+    }
     override suspend fun snapshot(type: String,from: Instant,until: Instant,cursor: ArchiveCursor): ArchiveBatch {
         // The original grant date is not exposed here. For an older request require explicit
         // extended-history access instead of presenting a permission-filtered empty result as full.
-        if(from<now().minus(java.time.Duration.ofDays(30)))check(HealthPermission.PERMISSION_READ_HEALTH_DATA_HISTORY in client.permissionController.getGrantedPermissions()) { "HEALTH_HISTORY_PERMISSION_REQUIRED" }
-        return HealthConnectArchiveReader(client,requireNotNull(types[type]),from,until,now).page(cursor)
+        requireHistoryAccess(from)
+        val reader=healthConnectReadBoundary(HealthImportStage.REQUEST) {
+            HealthConnectArchiveReader(client,requireNotNull(types[type]),from,until,now)
+        }
+        val page=reader.page(cursor)
+        // Revoking extended history need not revoke the record-family permission. Recheck
+        // after IPC so a filtered/in-flight historical page cannot advance local coverage.
+        requireHistoryAccess(from)
+        return page
     }
     override suspend fun changes(type: String,token: String): HealthConnectSourceChanges {
         check(allowed(type)) { "HEALTH_PERMISSION_REQUIRED" }

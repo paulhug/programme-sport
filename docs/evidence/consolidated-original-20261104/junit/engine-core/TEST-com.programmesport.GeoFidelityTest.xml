@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.GeoFidelityTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-11-04T01:59:58.546Z" hostname="9539f5c5dc39" time="0.002">
+  <properties/>
+  <testcase name="aBikeDurationWithoutReliefIsNotAnArrival" classname="com.programmesport.GeoFidelityTest" time="0.001"/>
+  <testcase name="looseReliefIsShownButIsNotAnArrival" classname="com.programmesport.GeoFidelityTest" time="0.001"/>
+  <testcase name="decideUsesTheSameSecondsAsTheExistingDuration" classname="com.programmesport.GeoFidelityTest" time="0.0"/>
+  <testcase name="unknownReliefAndAMissingTraceInventNothing" classname="com.programmesport.GeoFidelityTest" time="0.0"/>
+  <testcase name="missingTilesAreNotProvedByTheTraceAndAnUnreadQuestionStaysOpen" classname="com.programmesport.GeoFidelityTest" time="0.0"/>
+  <testcase name="aTightWalkCanBeADepartureDeadline" classname="com.programmesport.GeoFidelityTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,25 @@
+diff --git a/docs/carte/VISA-CLAUDE-CW076-S21.md b/docs/carte/VISA-CLAUDE-CW076-S21.md
+--- a/docs/carte/VISA-CLAUDE-CW076-S21.md
++++ b/docs/carte/VISA-CLAUDE-CW076-S21.md
+@@ -17,3 +17,7 @@
+ 
+ ### Recette
+ Rejouer les 8 captures de Lyon et de Chamonix au zoom 15 et 17 après les corrections 2 et 3, plus deux captures du bandeau d'attribution (clair et sombre). Aucune session complète n'est nécessaire.
++
++## Amendement du 4 novembre, 13 h 30 — correction 2 (réponse à #285 `6630680443`)
++
++Les tuiles OpenMapTiles n'exportent pas le sous-type `footway=sidewalk/crossing`. **Le traitement générique est accepté** : tous les `footway` passent en trait fin et désaturé, sous les rues, et `path`, `track` et les sentiers de randonnée gardent leur tiret orange. On ne fait aucun enrichissement de données et on n'ajoute aucune source : la suppression sélective est abandonnée (gel D-22). La recette des 8 captures est inchangée : en ville, les tracés et les rues doivent dominer les chemins piétons.
+
+diff --git a/docs/contracts/CLAUDE-WORK-RELAYS.md b/docs/contracts/CLAUDE-WORK-RELAYS.md
+--- a/docs/contracts/CLAUDE-WORK-RELAYS.md
++++ b/docs/contracts/CLAUDE-WORK-RELAYS.md
+@@ -1083,7 +1083,7 @@ Source isolée : PR #181, base Claude `23123626`. P0 bis/P0/Santé/P6/P9 et cand
+ | CW-UX27-078 | **Verdict de la 4e session S21+ (source 7a)** ([VERDICT §4e session](../evidence/s21-aa3e/VERDICT-CLAUDE.md)) : carte vectorielle visible sur l'appareil (1,32 s, objectif 1 s), critère de pixels à recalibrer, réouverture toujours à jouer ; captures 0/32 (harnais) ; **P4 : la référence se perd entre la projection et l'ambition adoptée, défaut produit probable** ; C14 : vérifier un plantage dans le logcat ; C18 : chapitres du plus récent au plus ancien (le test s'aligne), lecture de 10 000 activités en moins de 250 ms par agrégats précalculés. | Work, Codex, Codex Test Local | OUVERT |
+ | CW-UX27-079 | **D-49, arbitrage P4 marathon** ([DECISION-CLAUDE-D49](../le-chemin/DECISION-CLAUDE-D49-MARATHON-SANS-RESULTAT.md)), réponse à #285 `6627549710`. | **Codex** : admettre dans C4 les offres d'endurance et de soutien de `RunningPrograms` avec `reference = null` ; garder la mesure marathon UNKNOWN, sans spécifique ni conversion du 10 km ; réécrire le test D-42 (refus du spécifique, admission de l'endurance) ; scénario P4 du banc : au moins une séance d'endurance, référence « inconnue » visible. Tests ciblés selon D-40. |
+ | CW-UX27-080 | **Verdict de la 5e session S21+, source `360724be`** ([VERDICT-CLAUDE](../evidence/s21-aa3e/VERDICT-CLAUDE.md) §5e session). | **Work/Codex** : carte, une réouverture reprend exactement la dernière caméra ; dire si le zoom 14 vient du produit ou du test, puis même cadrage pour la référence et la lecture après mort. C18 : corriger le retrait de `FrameMetrics` et confirmer l'optimisation sur l'appareil. C14 : première image immédiate, détail en fondu, région hors du fil principal. **Banc** : publier les 32 captures CW076 et leur manifeste pour le visa de Claude. Ordre : carte → C18 → C14. |
+-| CW-UX27-081 | **Visa du style CW076 sur S21+** ([VISA-CLAUDE-CW076-S21](../carte/VISA-CLAUDE-CW076-S21.md)) : accepté avec trois corrections. | **Codex** : (1) attribution lisible à au moins 4,5:1 en clair et en sombre ; (2) en zone bâtie, retirer `sidewalk` et `crossing`, les autres `footway` en trait fin et désaturé, sentiers inchangés ; (3) étiquettes sans collision avec le marqueur et les tracés. **Banc** : 8 captures (Lyon et Chamonix, zooms 15 et 17) plus l'attribution en clair et en sombre. |
++| CW-UX27-081 | **Visa du style CW076 sur S21+** ([VISA-CLAUDE-CW076-S21](../carte/VISA-CLAUDE-CW076-S21.md)) : accepté avec trois corrections. | **Codex** : (1) attribution lisible à au moins 4,5:1 en clair et en sombre ; (2) tous les `footway` en trait fin et désaturé, sentiers inchangés (amendement : le sous-type `sidewalk` est absent des tuiles) ; (3) étiquettes sans collision avec le marqueur et les tracés. **Banc** : 8 captures (Lyon et Chamonix, zooms 15 et 17) plus l'attribution en clair et en sombre. |
+   - #281 accordé ;
+   - #282 accordé ;
+   - #283 accordé avec 4 reformulations. | **Work** : recevoir sans attendre d'autre visa de Claude. Pour #283, appliquer les 4 reformulations à la réception, ou les renvoyer à GLM. |
+

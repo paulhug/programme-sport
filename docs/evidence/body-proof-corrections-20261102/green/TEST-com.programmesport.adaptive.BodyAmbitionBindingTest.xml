@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.BodyAmbitionBindingTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-02T17:10:29.017Z" hostname="307fb7d058d1" time="3.791">
+  <properties/>
+  <testcase name="reAdoptingAnIdentityKeepsOtherAmbitionsInTheirOriginalTintSlot" classname="com.programmesport.adaptive.BodyAmbitionBindingTest" time="3.096"/>
+  <testcase name="staleConfigurationAndFuturePlannedFactsNeverBecomeMeasuredAndDeletedIdentityKeepsItsTintSlot" classname="com.programmesport.adaptive.BodyAmbitionBindingTest" time="0.145"/>
+  <testcase name="twoCanonicalAmbitionsUseExactC3SourcesAndFiltersWithoutWritesOrLocalizingRunning" classname="com.programmesport.adaptive.BodyAmbitionBindingTest" time="0.127"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

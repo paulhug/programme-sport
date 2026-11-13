@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.chemin.c7.CheminC7ReplayTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-02T08:28:55.631Z" hostname="307fb7d058d1" time="0.723">
+  <properties/>
+  <testcase name="decisionOrderPutsSafetyAndUnavailableFirst" classname="com.programmesport.chemin.c7.CheminC7ReplayTest" time="0.346"/>
+  <testcase name="adoptionIsRefusedOnceTheJournalMovedAgain" classname="com.programmesport.chemin.c7.CheminC7ReplayTest" time="0.065"/>
+  <testcase name="twelveWeeksOfRealFactsReviseWithExactCausesAndNeverOverreact" classname="com.programmesport.chemin.c7.CheminC7ReplayTest" time="0.31"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

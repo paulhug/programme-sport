@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.MapLibreVectorRendererTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-03T23:57:34.318Z" hostname="9539f5c5dc39" time="0.02">
+  <properties/>
+  <testcase name="defaultSelectorProducesOwnedVectorResourcesBelowIgnAndPrivateOverlays" classname="com.programmesport.adaptive.MapLibreVectorRendererTest" time="0.008"/>
+  <testcase name="vectorPaletteChangesWithTheThemeAndIgnRemainsOptional" classname="com.programmesport.adaptive.MapLibreVectorRendererTest" time="0.009"/>
+  <testcase name="localAndRegionalModesCannotIntroduceOnlineVectorOrGlyphResources" classname="com.programmesport.adaptive.MapLibreVectorRendererTest" time="0.003"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

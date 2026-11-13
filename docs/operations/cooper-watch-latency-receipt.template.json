@@ -1,0 +1,210 @@
+{
+  "schema": "cooper-watch-hc-minimal-d51-v1",
+  "status": "NOT_RUN",
+  "protocol_source": "f220864f5f3cea81e64e2f42c48843a61ff28fa2",
+  "tested_app_source": null,
+  "tested_apk_sha256": null,
+  "tested_signer_sha256": null,
+  "execution_role": null,
+  "real_paired_watch_access_confirmed": null,
+  "consent_for_this_observation_confirmed": null,
+  "environment": {
+    "phone_model": null,
+    "phone_os_oneui": null,
+    "watch_model": null,
+    "watch_wearos_oneui": null,
+    "samsung_health_phone_version": null,
+    "samsung_health_watch_version": null,
+    "health_connect_version": null,
+    "time_zone": null,
+    "phone_automatic_time": null,
+    "watch_automatic_time": null,
+    "clock_offset_uncertainty_measured": null,
+    "bluetooth_paired": null,
+    "wifi_enabled": null,
+    "cellular_enabled": null,
+    "airplane_mode": null,
+    "actual_internet_state": "UNKNOWN",
+    "phone_power_saver": null,
+    "watch_power_saver": null,
+    "background_restrictions_observed": null,
+    "hc_permission_categories": []
+  },
+  "privacy": {
+    "no_raw_health_route_or_personal_identifiers_in_git": true,
+    "case_alias_independent_of_personal_ids": true,
+    "all_absolute_activity_times_and_raw_measurements_kept_private": true,
+    "no_health_database_or_logcat_dump_requested": true
+  },
+  "cases": [
+    {
+      "case_alias": null,
+      "case_kind": "SELECT_short_12min_OR_warmup_long_30min",
+      "status": "NOT_RUN",
+      "target_cooper_effort_ms": 720000,
+      "target_watch_envelope_ms": null,
+      "actual_watch_duration_matches_target": null,
+      "watch_app_start_skew_interval_ms": {
+        "lower": null,
+        "upper": null
+      },
+      "clock_comparability": "UNKNOWN",
+      "benchmark_clock_reliable": null,
+      "same_phone_boot_for_effort": null,
+      "observation_plan": {
+        "poll_target_ms": null,
+        "budget_ms": null,
+        "actual_poll_intervals_retained_privately": null
+      },
+      "events": [
+        {
+          "event": "WATCH_END",
+          "status": "NOT_OBSERVED",
+          "last_valid_negative_offset_ms": null,
+          "first_positive_offset_ms": null,
+          "arrival_interval_offset_ms": {
+            "lower": null,
+            "upper": null
+          },
+          "censoring": "UNKNOWN",
+          "observation_mode": null,
+          "clock_reference": "phone_reference",
+          "uncertainty_ms": null,
+          "private_evidence_available": null,
+          "limits": []
+        },
+        {
+          "event": "SAMSUNG_PHONE_VISIBLE",
+          "status": "NOT_OBSERVED",
+          "last_valid_negative_offset_ms": null,
+          "first_positive_offset_ms": null,
+          "arrival_interval_offset_ms": {
+            "lower": null,
+            "upper": null
+          },
+          "censoring": "UNKNOWN",
+          "observation_mode": null,
+          "clock_reference": "phone_reference",
+          "uncertainty_ms": null,
+          "private_evidence_available": null,
+          "limits": []
+        },
+        {
+          "event": "HC_VISIBLE",
+          "status": "NOT_OBSERVED",
+          "last_valid_negative_offset_ms": null,
+          "first_positive_offset_ms": null,
+          "arrival_interval_offset_ms": {
+            "lower": null,
+            "upper": null
+          },
+          "censoring": "UNKNOWN",
+          "observation_mode": null,
+          "clock_reference": "phone_reference",
+          "uncertainty_ms": null,
+          "private_evidence_available": null,
+          "limits": []
+        },
+        {
+          "event": "APP_DETECTED",
+          "status": "NOT_OBSERVED",
+          "last_valid_negative_offset_ms": null,
+          "first_positive_offset_ms": null,
+          "arrival_interval_offset_ms": {
+            "lower": null,
+            "upper": null
+          },
+          "censoring": "UNKNOWN",
+          "observation_mode": null,
+          "clock_reference": "phone_reference",
+          "uncertainty_ms": null,
+          "private_evidence_available": null,
+          "limits": []
+        },
+        {
+          "event": "APP_PROPOSAL",
+          "status": "NOT_OBSERVED",
+          "last_valid_negative_offset_ms": null,
+          "first_positive_offset_ms": null,
+          "arrival_interval_offset_ms": {
+            "lower": null,
+            "upper": null
+          },
+          "censoring": "UNKNOWN",
+          "observation_mode": null,
+          "clock_reference": "phone_reference",
+          "uncertainty_ms": null,
+          "private_evidence_available": null,
+          "limits": []
+        }
+      ],
+      "source_completeness": {
+        "samsung_direct_access": "UNKNOWN",
+        "hc_access": "UNKNOWN",
+        "hc_query_complete": null,
+        "partial_session_before_watch_end_observed": null,
+        "full_720s_window_identifiable": null,
+        "distance_window_measurable": null,
+        "heart_rate_available": null,
+        "speed_available": null,
+        "timestamp_resolution_ms": null,
+        "maximum_sample_gap_ms": null,
+        "boundary_missing_samples": null,
+        "multiple_candidates": null,
+        "cross_source_conflict": null
+      },
+      "business_checks": {
+        "proposal_state": "NOT_OBSERVED",
+        "provenance_channel": null,
+        "whole_long_session_distance_used_as_cooper": null,
+        "confirmed_test_result_before_user_confirmation": null,
+        "unique_result_after_explicit_confirmation": null,
+        "same_identity_after_return": null,
+        "duplicate_from_retry_or_hc": null
+      },
+      "latency_bounds_ms": {
+        "watch_to_samsung_ui": {
+          "lower": null,
+          "upper": null,
+          "status": "UNKNOWN"
+        },
+        "watch_to_hc": {
+          "lower": null,
+          "upper": null,
+          "status": "UNKNOWN"
+        },
+        "app_detected_to_proposal": {
+          "lower": null,
+          "upper": null,
+          "status": "UNKNOWN"
+        },
+        "watch_to_proposal": {
+          "lower": null,
+          "upper": null,
+          "status": "UNKNOWN"
+        }
+      },
+      "foreground_refresh_actions_retained_privately": null,
+      "private_exact_timing_and_measurement_proof_retained": null,
+      "limits": [],
+      "offset_origin": "WATCH_END observation on phone reference; carry its uncertainty into every latency bound",
+      "metric_units_checked_privately": {
+        "distance": "metres",
+        "duration": "milliseconds",
+        "heart_rate": "beats_per_minute_if_present",
+        "speed": "metres_per_second_if_present"
+      }
+    }
+  ],
+  "not_claimed": [
+    "No execution from this template",
+    "No guaranteed publication latency",
+    "No new Watch app or tracker",
+    "No automatic score without sufficient exact-window data and confirmation",
+    "No APK/device admission from protocol preparation"
+  ],
+  "limits": [],
+  "owner_requirement": "https://github.com/paulhug/programme-sport/pull/285#issuecomment-6642629862",
+  "product_decision": "D51 / Claude 0c917f839",
+  "measurement_scope": "One owner observation; Health Connect V1 only. Direct Samsung SDK and Wear integration are V2."
+}

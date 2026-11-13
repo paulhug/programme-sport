@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.OutdoorUniverseCaptureTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:38:35.832Z" hostname="9539f5c5dc39" time="1.94">
+  <properties/>
+  <testcase name="writeError" classname="com.programmesport.adaptive.OutdoorUniverseCaptureTest" time="0.388"/>
+  <testcase name="lightTour" classname="com.programmesport.adaptive.OutdoorUniverseCaptureTest" time="0.514"/>
+  <testcase name="journalAndAdventure" classname="com.programmesport.adaptive.OutdoorUniverseCaptureTest" time="0.194"/>
+  <testcase name="emptyUniverse" classname="com.programmesport.adaptive.OutdoorUniverseCaptureTest" time="0.113"/>
+  <testcase name="darkTour" classname="com.programmesport.adaptive.OutdoorUniverseCaptureTest" time="0.375"/>
+  <testcase name="largeTextTour" classname="com.programmesport.adaptive.OutdoorUniverseCaptureTest" time="0.35"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+]]></system-err>
+</testsuite>

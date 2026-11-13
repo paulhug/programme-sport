@@ -1,0 +1,12 @@
+{
+  "app-ui": [
+    "com.programmesport.adaptive.MapBackgroundPolicyTest"
+  ],
+  "additionalTasks": [
+    ":app-ui:lintDebug"
+  ],
+  "receiptSha256": "aa5d80214ac5c71fbd3226a48650f3603d5868374bbf0572375a198f0ee25467",
+  "retainedCoreCasesNotRerun": 23,
+  "retainedAppClassCount": 23,
+  "retainedNativeCompilation": true
+}

@@ -1,0 +1,6 @@
+cw078-c18-combined-evidence/BaselineChapters.kt:331:64: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'Double'.
+                    "${num(t.value)}, meilleur que ${num(before!!)} jusque-là (protocole respecté).", "Test enregistré", SelfNode.Test(t.id))
+                                                               ^^
+cw078-c18-combined-evidence/CombinedChapters.kt:422:64: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'Double'.
+                    "${num(t.value)}, meilleur que ${num(before!!)} jusque-là (protocole respecté).", "Test enregistré", SelfNode.Test(t.id))
+                                                               ^^

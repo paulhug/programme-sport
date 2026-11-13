@@ -133,7 +133,7 @@ internal fun ProgressRhythm2027(scene: RhythmScene, modifier: Modifier = Modifie
         Row(Modifier.fillMaxWidth().semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }.testTag("progress-rhythm-day"),
             horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(day?.dayFr?.replaceFirstChar { it.uppercase() } ?: "Touchez un jour", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                Text(day?.dayFr?.replaceFirstChar { it.uppercase() } ?: "Touche un jour", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                 if (day != null) {
                     if (day.itemsFr.isEmpty()) Text("Aucune activité enregistrée ce jour-là.", style = MaterialTheme.typography.bodySmall, color = onLabel)
                     day.itemsFr.forEach { Text(it, style = MaterialTheme.typography.bodyMedium) }

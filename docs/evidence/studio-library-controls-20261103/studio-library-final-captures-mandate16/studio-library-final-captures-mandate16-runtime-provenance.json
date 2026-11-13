@@ -1,0 +1,59 @@
+{
+  "Source": "9df4092461a2496aa23cfeb12f6dea148ebe00b6",
+  "Tree": "ab084ef53d1b3b9557dc4472f3f158fe0e1dd096",
+  "RuntimeFile": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\android-mandate16-evidence\\gradle-test-runtime.json",
+  "RuntimeSha256": "9080CD3D2A30EDFF56B0A1997ABD2EC5E0AE894D8DB6C58C18B1D26585C9FA8B",
+  "Profile": "Debug Samsung; D20=false",
+  "RobolectricDependencyDir": "C:\\Users\\emman\\AppData\\Local\\Temp\\e27-regression-sdks",
+  "Selectors": [
+    "com.programmesport.adaptive.WorkoutStudioLibraryCaptureTest"
+  ],
+  "Overlays": [
+    {
+      "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\android-mandate16-evidence\\overlays\\studio-library-captures-classes",
+      "Classes": [
+        {
+          "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\android-mandate16-evidence\\overlays\\studio-library-captures-classes\\com\\programmesport\\adaptive\\WorkoutStudioLibraryCaptureTest.class",
+          "Hash": "D010CACAD38B25540529F55A9A33173CFE0F762082D42C8D8B1C3D9455DC9F2F"
+        },
+        {
+          "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\android-mandate16-evidence\\overlays\\studio-library-captures-classes\\com\\programmesport\\adaptive\\WorkoutStudioLibraryCaptureTest$captureLibrary$after$1.class",
+          "Hash": "1EBE11067E60ADD8B161FE18675D31AB2292ECF0A4D0F6E384DE85DD578B5527"
+        },
+        {
+          "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\android-mandate16-evidence\\overlays\\studio-library-captures-classes\\com\\programmesport\\adaptive\\WorkoutStudioLibraryCaptureTest$captureLibrary$saved$1.class",
+          "Hash": "7723EBAB4C9450447297F7386245BE8F3B01AFF70275F1D141EC14838F4F8A7C"
+        }
+      ]
+    },
+    {
+      "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\android-mandate16-evidence\\overlays\\studio-library-final-plural-classes",
+      "Classes": [
+        {
+          "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\android-mandate16-evidence\\overlays\\studio-library-final-plural-classes\\com\\programmesport\\adaptive\\ComposableSingletons$WorkoutStudioLibraryKt.class",
+          "Hash": "32D5CF8BBB6723573BBEE691F428799B8B2394807DB4CF13E19B8DBC9177EB03"
+        },
+        {
+          "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\android-mandate16-evidence\\overlays\\studio-library-final-plural-classes\\com\\programmesport\\adaptive\\WorkoutStudioLibraryKt.class",
+          "Hash": "0605AB72615D1B3EBCF68E97F726BBB40C214E9E00F306F70F99A272D0E34FA6"
+        },
+        {
+          "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\android-mandate16-evidence\\overlays\\studio-library-final-plural-classes\\com\\programmesport\\adaptive\\WorkoutStudioLibraryKt$WorkoutStudioLibrary$1$1.class",
+          "Hash": "7F2A58F7FD18FFCD094CA4DC8074A07AAFA9B7C369E31E5E876ED22F9904AA4B"
+        },
+        {
+          "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\android-mandate16-evidence\\overlays\\studio-library-final-plural-classes\\com\\programmesport\\adaptive\\WorkoutStudioLibraryKt$WorkoutStudioLibrary$lambda$16$$inlined$compareBy$1.class",
+          "Hash": "8F0676A277C89EC93335F15F95B93F5FF9F3148B973F9B758E064C3777A5C5FA"
+        },
+        {
+          "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\android-mandate16-evidence\\overlays\\studio-library-final-plural-classes\\com\\programmesport\\adaptive\\WorkoutStudioLibraryKt$WorkoutStudioLibrary$lambda$16$$inlined$thenBy$1.class",
+          "Hash": "90FAB6F1B0DF2F03DA5E8B0BB939B0FFECEE1228BA3D9C02D2DEC69B1EA847AB"
+        },
+        {
+          "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\android-mandate16-evidence\\overlays\\studio-library-final-plural-classes\\com\\programmesport\\adaptive\\WorkoutStudioLibraryKt$WorkoutTemplateRemoval$1$1.class",
+          "Hash": "EED15D85DFFEEAB890428F862FDF646F876F93F0BA43457B62FDBBA3ED2290B1"
+        }
+      ]
+    }
+  ]
+}

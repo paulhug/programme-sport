@@ -35,7 +35,7 @@ class HealthSyncTest {
             s.headlineFr,
         )
         assertEquals(
-            "Prochaine lecture souhaitée aujourd’hui à 15:00 ; Android peut la retarder pour la batterie. Cette date est celle de la lecture automatique Health Connect. Elle ne date ni Samsung Health direct, ni une confirmation d’archive.",
+            "Prochaine lecture souhaitée aujourd’hui à 15:00 ; Android peut la retarder pour la batterie. Cette date est celle de la lecture automatique Health Connect. Elle ne date ni Samsung Health, ni une confirmation d’archive.",
             s.detailFr,
         )
         assertEquals(listOf("Lecture", "Aperçu", "Ta confirmation", "Journal"), s.steps.map { it.titleFr })

@@ -14,6 +14,77 @@ class MapLibreStyleTest {
     private val route=RunningRoute("SYNTHETIC-separated","SYNTHETIC",a,listOf(a,b,c,d),2800.0,null,null,
         mode=RunMode.TRAIL,computedAt=1,closed=false,segments=listOf(listOf(a,b),listOf(c,d)))
 
+    @Test fun loadedOutdoorStylePaintsOmtFootwaysBelowStreetsAndKeepsTrailsOrange() {
+        for(dark in listOf(false,true)) {
+            val doc=Codec.json.parseToJsonElement(routeMapStyle(listOf(MapLayer.OSM),null,emptyList(),null,null,
+                emptyList(),null,false,dark=dark)).jsonObject
+            val layers=doc.getValue("layers").jsonArray.map {it.jsonObject}
+            fun layer(id:String)=layers.single {it.getValue("id").jsonPrimitive.content==id}
+            val foot=layer("basemap-footways")
+            assertEquals("experience-vector",foot.getValue("source").jsonPrimitive.content)
+            assertEquals("transportation",foot.getValue("source-layer").jsonPrimitive.content)
+            // Evaluate the actual loaded filter against OMT properties, including rural trails.
+            fun evaluate(value:JsonElement,properties:Map<String,String>):Any? {
+                if(value !is JsonArray) return value.jsonPrimitive.content
+                val args=value.drop(1)
+                return when(value[0].jsonPrimitive.content) {
+                    "get" -> properties[args[0].jsonPrimitive.content]
+                    "literal" -> args[0].jsonArray.map {it.jsonPrimitive.content}
+                    "in" -> evaluate(args[0],properties) in (evaluate(args[1],properties) as List<*>)
+                    "any" -> args.any {evaluate(it,properties)==true}
+                    "all" -> args.all {evaluate(it,properties)==true}
+                    "!" -> evaluate(args[0],properties)!=true
+                    else -> error("Unexpected filter: $value")
+                }
+            }
+            for(subclass in listOf("footway","pedestrian","steps")) {
+                val urban=mapOf("class" to "path","subclass" to subclass)
+                assertEquals("OMT subclass=$subclass",true,evaluate(foot.getValue("filter"),urban))
+                assertEquals("OMT subclass=$subclass must not keep orange dashes",false,
+                    evaluate(layer("basemap-paths").getValue("filter"),urban))
+            }
+            for(type in listOf("path","track")) {
+                val properties=mapOf("class" to type,"subclass" to type)
+                assertEquals(false,evaluate(foot.getValue("filter"),properties))
+                assertEquals(true,evaluate(layer("basemap-${if(type=="track")"tracks" else "paths"}").getValue("filter"),properties))
+            }
+            val paint=foot.getValue("paint").jsonObject
+            assertEquals(.5,paint.getValue("line-opacity").jsonPrimitive.double,0.0)
+            assertEquals(com.programmesport.map.VectorBasemapStyle.palette(dark).road,paint.getValue("line-color").jsonPrimitive.content)
+            assertEquals(.6,paint.getValue("line-width").jsonArray[6].jsonPrimitive.double,0.0)
+            assertEquals(1.0,paint.getValue("line-width").jsonArray[8].jsonPrimitive.double,0.0)
+            assertTrue(layers.indexOf(foot)<layers.indexOf(layer("basemap-secondary-roads")))
+        }
+    }
+
+    @Test fun labelsYieldToTheActualPositionRouteAndMeasuredSourcesWithoutChangingTheirPaint() {
+        for(dark in listOf(false,true)) {
+            val doc=Codec.json.parseToJsonElement(routeMapStyle(listOf(MapLayer.OSM),route,emptyList(),a,null,
+                emptyList(),null,false,dark=dark)).jsonObject
+            val layers=doc.getValue("layers").jsonArray.map {it.jsonObject}
+            val symbols=layers.filter {it.getValue("type").jsonPrimitive.content=="symbol"}
+            assertEquals(listOf("route-label-clearance","measured-label-clearance","position-label-clearance"),
+                symbols.takeLast(3).map {it.getValue("id").jsonPrimitive.content})
+            assertEquals(listOf("route",com.programmesport.outing.MeasuredTrace.MAP_SOURCE,"live-position"),
+                symbols.takeLast(3).map {it.getValue("source").jsonPrimitive.content})
+            for(l in symbols.takeLast(3)) assertTrue(doc.getValue("sources").jsonObject.containsKey(l.getValue("source").jsonPrimitive.content))
+            fun paint(id:String)=layers.single {it.getValue("id").jsonPrimitive.content==id}.getValue("paint").jsonObject
+            val colours=com.programmesport.map.RouteOverlayStyle.palette(dark)
+            assertEquals(colours.route,paint("route-line").getValue("line-color").jsonPrimitive.content)
+            assertEquals(colours.measured,paint("measured-line").getValue("line-color").jsonPrimitive.content)
+            assertEquals("#267BC4",paint("live-position-dot").getValue("circle-color").jsonPrimitive.content)
+        }
+    }
+
+    @Test fun incomingRasterDetailsUseAShortFadeInsteadOfAbruptReplacement() {
+        val style=Codec.json.parseToJsonElement(routeMapStyle(listOf(MapLayer.IGN,MapLayer.RELIEF),null,
+            emptyList(),null,null,emptyList(),null,false)).jsonObject
+        val raster=style.getValue("layers").jsonArray.map {it.jsonObject}
+            .filter {it["type"]?.jsonPrimitive?.content=="raster"}
+        assertEquals(2,raster.size)
+        raster.forEach {assertEquals(150,it.getValue("paint").jsonObject.getValue("raster-fade-duration").jsonPrimitive.int)}
+    }
+
     @Test fun corridorStyleDrawsEverySectionRatherThanTheEnvelope() {
         val boxes=listOf(MapBounds(6.0,44.0,6.1,44.1),MapBounds(7.0,45.0,7.1,45.1))
         val style=Codec.json.parseToJsonElement(routeMapStyle(emptyList(),null,emptyList(),null,null,emptyList(),OfflineMapGeometry.envelope(boxes),true,coverageAreas=boxes)).jsonObject
@@ -60,13 +131,17 @@ class MapLibreStyleTest {
             assertEquals("geojson",source.jsonObject.getValue("type").jsonPrimitive.content)
             assertTrue(source.jsonObject.getValue("data") is JsonObject)
         }
-        assertTrue(raw.getValue("layers").jsonArray.any {it.jsonObject["id"]?.jsonPrimitive?.content=="route-glow"})
+        assertEquals("#FFFFFF",raw.getValue("layers").jsonArray.map {it.jsonObject}
+            .single {it["id"]?.jsonPrimitive?.content=="route-halo"}.getValue("paint").jsonObject.getValue("line-color").jsonPrimitive.content)
     }
 
     @Test fun regionalPmtilesStayOffTheHttpGateAndDoNotJoinARouteGap() {
         val path = "/data/user/0/com.programmesport.adaptive/files/regional-maps/it-courmayeur/published.pmtiles"
         val style = routeMapStyle(listOf(MapLayer.OSM), route, emptyList(), a, null, emptyList(), null, false,
             regionalPath = path, regionalAttribution = "© contributeurs OpenStreetMap",
+            regionalMetadataJson = com.programmesport.regional.RegionalAtlas.metadata(
+                com.programmesport.regional.RegionalAtlas.Card("style-fixture", "Fixture", 6.6, 44.5, 7.0, 44.9,
+                    "ODbL-1.0", "© contributeurs OpenStreetMap", "inconnue", "Fixture")),
             regionalLabelPoints = listOf(GeoPoint(45.80, 6.97) to "Courmayeur"))
         assertTrue(style.contains("pmtiles://file://$path"))
         assertTrue(style.contains("\"source-layer\":\"roads\"") || style.contains("\"source-layer\": \"roads\""))
@@ -110,4 +185,73 @@ class MapLibreStyleTest {
         assertEquals(1,polygons.last().jsonArray.size)
         assertEquals(listOf(outer,hole,separate),feature.paths)
     }
+    @Test fun cw076OverlaysKeepTheirPrescribedRolesAndMotionDoesNotTweenThemeColors() {
+        for(dark in listOf(false,true)) for(motion in listOf(false,true)) {
+            val style=Codec.json.parseToJsonElement(routeMapStyle(listOf(MapLayer.IGN),route,emptyList(),a,null,
+                emptyList(),null,false,dark=dark,motion=motion)).jsonObject
+            fun paint(id:String)=style.getValue("layers").jsonArray.map {it.jsonObject}
+                .single {it.getValue("id").jsonPrimitive.content==id}.getValue("paint").jsonObject
+            val expected = com.programmesport.map.RouteOverlayStyle.palette(dark)
+            assertEquals(expected.route,paint("route-line").getValue("line-color").jsonPrimitive.content)
+            assertEquals(4.0,paint("route-line").getValue("line-width").jsonPrimitive.double,0.0)
+            assertEquals(expected.contour,paint("route-halo").getValue("line-color").jsonPrimitive.content)
+            assertEquals(7.0,paint("route-halo").getValue("line-width").jsonPrimitive.double,0.0)
+            assertEquals(expected.measured,paint("measured-line").getValue("line-color").jsonPrimitive.content)
+            assertEquals(4.5,paint("measured-line").getValue("line-width").jsonPrimitive.double,0.0)
+            assertEquals(expected.contour,paint("measured-halo").getValue("line-color").jsonPrimitive.content)
+            assertEquals(7.5,paint("measured-halo").getValue("line-width").jsonPrimitive.double,0.0)
+            assertEquals("#7051CA",paint("measured-anchor").getValue("circle-color").jsonPrimitive.content)
+            assertEquals("#267BC4",paint("live-position-dot").getValue("circle-color").jsonPrimitive.content)
+            assertEquals(if(motion)150 else 0,paint("tiles-IGN").getValue("raster-fade-duration").jsonPrimitive.int)
+            assertEquals(0,style.getValue("transition").jsonObject.getValue("duration").jsonPrimitive.int)
+        }
+    }
+
+    @Test fun localLabelsRetainCategoryTypefaceAndPrescribedLightAndDarkInkWithoutGlyphs() {
+        val roles=com.programmesport.regional.RegionalLabels.Role.entries
+        for(dark in listOf(false,true)) for(role in roles) {
+            val style=localMapLabelStyle(role,dark)
+            assertEquals(if(dark)"#1E211F" else "#F0EEE5",style.halo)
+            assertEquals(role==com.programmesport.regional.RegionalLabels.Role.SETTLEMENT,style.demiBold)
+            assertEquals(role in setOf(com.programmesport.regional.RegionalLabels.Role.PEAK,
+                com.programmesport.regional.RegionalLabels.Role.WATER),style.italic)
+            val expected=when(role) {
+                com.programmesport.regional.RegionalLabels.Role.WATER -> if(dark)"#7FC3B8" else "#237E73"
+                com.programmesport.regional.RegionalLabels.Role.PATH -> if(dark)"#E7A07A" else "#9A5434"
+                else -> if(dark)"#D8D2C6" else "#5C5346"
+            }
+            assertEquals(expected,style.color)
+        }
+    }
+
+    @Test fun stylePaletteInstallsImmediatelyBeforeDetailFadesAndReadiness() {
+        for(motion in listOf(false,true)) {
+            val events=mutableListOf<String>()
+            var complete:((String)->Unit)?=null
+            installMapStyleAppearance<String>(motion,
+                install={options,callback ->
+                    assertEquals(0L,options.duration);assertEquals(0L,options.delay)
+                    assertFalse(options.isEnablePlacementTransitions)
+                    events+="palette-immediate";complete=callback
+                },isCurrent={true},
+                setTransition={style,options ->
+                    assertEquals("new-style",style)
+                    assertEquals(if(motion)150L else 0L,options.duration)
+                    assertEquals(0L,options.delay);assertEquals(motion,options.isEnablePlacementTransitions)
+                    events+="details-configured"
+                },onReady={events+="ready"})
+            assertEquals(listOf("palette-immediate"),events)
+            requireNotNull(complete)("new-style")
+            assertEquals(listOf("palette-immediate","details-configured","ready"),events)
+        }
+    }
+
+    @Test fun retiredStyleCannotConfigureTransitionsOrAnnounceReadiness() {
+        var complete:((String)->Unit)?=null
+        installMapStyleAppearance<String>(true,install={_,callback->complete=callback},isCurrent={false},
+            setTransition={_,_->fail("Retired style must not receive transitions")},
+            onReady={fail("Retired style must not become ready")})
+        requireNotNull(complete)("retired-style")
+    }
+
 }

@@ -1,0 +1,64 @@
+--- a/app-ui/src/test/kotlin/com/programmesport/adaptive/SportJournalBackupReliabilityCampaignTest.kt
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/SportJournalBackupReliabilityCampaignTest.kt
+@@ -27,6 +27,7 @@
+ @Config(sdk = [34], application = TestSportApplication::class)
+ @SQLiteMode(SQLiteMode.Mode.NATIVE)
+ class SportJournalBackupReliabilityCampaignTest {
++    @get:org.junit.Rule val restoreOwner = RestoreBackupOwnerRule()
+     private val context get() = ApplicationProvider.getApplicationContext<Context>()
+     private val tick = AtomicLong(1_700_000_000_000L)
+     private val clock = object : Clock() {
+@@ -36,7 +37,7 @@
+     }
+ 
+     private fun open(name: String) =
+-        Room.databaseBuilder(context, LocalDatabase::class.java, name).build()
++        Room.databaseBuilder(context, LocalDatabase::class.java, name).build().also(restoreOwner::attach)
+ 
+     private fun advance(ms: Long = 1_000) { tick.addAndGet(ms) }
+ 
+@@ -211,7 +212,7 @@
+     }
+ 
+     @Test
+-    fun journalRefusalsPreservePriorLifeForConflictSchemaAndWrongPassword() = runBlocking {
++    fun exactOlderRestoreKeepsPriorLifeAndRefusalsPreserveItForConflictSchemaAndWrongPassword() = runBlocking {
+         val name = ShortFixtureDatabaseNames.next(androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>())
+         var db = open(name)
+         val password = "SYNTHETIC sport refuse phrase".toCharArray()
+@@ -256,7 +257,7 @@
+             assertEquals("RESTORE_EVENT_ID_CONFLICT", conflict.message)
+             assertEquals(before.entries, repo.backup().entries)
+ 
+-            // Local newer revision protected against older archive head for the same goal.
++            // CW068: exact replacement, with the newer local revision preserved in an authenticated return archive.
+             val staleArchive = before.copy(
+                 entries = before.entries.filterNot {
+                     it.kind == "goal" && it.entity == "goal-10k" &&
+@@ -267,11 +268,21 @@
+                 it.kind == "goal" && it.entity == "goal-10k" &&
+                     Codec.json.decodeFromString<Goal>(it.payload).target == 10_000.0
+             })
+-            val newerConflict = assertThrows(IllegalArgumentException::class.java) {
+-                runBlocking { repo.restore(staleArchive) }
+-            }
+-            assertEquals("RESTORE_NEWER_REVISION_CONFLICT", newerConflict.message)
+-            assertEquals(before.entries, repo.backup().entries)
++            val receipt = repo.restore(staleArchive)
++            assertEquals(staleArchive.entries, repo.backup().entries)
++            assertEquals(10_000.0, Snapshot(repo.current(), true).goals.single { it.id == "goal-10k" }.target!!, 0.0)
++            restoreOwner.assertPrivateArchive(db, receipt.automaticBackup)
++            assertTrue(repo.automaticJournalBackups().any { it.id == receipt.automaticBackup.id })
++            // This uses the production authenticated archive reader, not a copy of the pre-restore fixture.
++            val previousJournal = repo.prepareAutomaticJournalBackup(receipt.automaticBackup.id)
++            try {
++                assertEquals(before.entries, previousJournal.entries.toList())
++            } finally {
++                (previousJournal.entries as? java.io.Closeable)?.close()
++            }
++            repo.restoreAutomaticJournalBackup(receipt.automaticBackup.id)
++            assertEquals(before.entries, repo.backup().entries)
++            assertEquals(12_000.0, Snapshot(repo.current(), true).goals.single { it.id == "goal-10k" }.target!!, 0.0)
+ 
+             // Wrong password on encrypted life: journal untouched.
+             val encrypted = EncryptedBackup.encrypt(

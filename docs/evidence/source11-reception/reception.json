@@ -1,0 +1,697 @@
+{
+  "status": "RECEIVED_ORIGINAL_PHYSICAL_EVIDENCE_NOT_A_NEW_DEVICE_RUN",
+  "source": "3f45889b255f51c0a8bb9a5b5be43a23b8641f45",
+  "tree": "00eb5c2adadc2302b31372390d48c5f2372736a0",
+  "device": {
+    "model": "SM-G996B",
+    "android": 15,
+    "api": 35,
+    "abi": "arm64-v8a"
+  },
+  "bench_comment": "https://github.com/paulhug/programme-sport/pull/285#issuecomment-6605647676",
+  "claude_instruction": "https://github.com/paulhug/programme-sport/pull/285#issuecomment-6605778181",
+  "evidence_manifest_sha256": "40b278ece2141d6724d968f96504e02712942eb109a14f179f188b86ce4e4b4b",
+  "verified_file_count": 105,
+  "verified_total_bytes": 31207300,
+  "original_files": [
+    {
+      "path": "after-before-marker-app-package.txt",
+      "sha256": "dec4e2fbff7b73d27b83c0a6264914edc272365303f6793f142edf40eb55f0fd",
+      "bytes": 18510
+    },
+    {
+      "path": "after-before-marker-live.json",
+      "sha256": "741381941b6b7dc9fdf1d916d92160908f3b8bf8868effccdfd3f63ff4f672d1",
+      "bytes": 2548
+    },
+    {
+      "path": "after-before-marker-test-package.txt",
+      "sha256": "3e64eeee2ae93be33c7b2d001cdbfce6f7ab09cf874d95710956bef86831c892",
+      "bytes": 4983
+    },
+    {
+      "path": "appmodel-journal-recovery/identity.json",
+      "sha256": "f5d2db19f235b61c8cb21296fc04570157e011448a477a3486db5688556c08de",
+      "bytes": 423
+    },
+    {
+      "path": "appmodel-journal-recovery/instrumentation.txt",
+      "sha256": "4153adc067b5aa4dfdb114bf8684de46d2c3043b6d0725fda02eddcbd104ca51",
+      "bytes": 7353
+    },
+    {
+      "path": "appmodel-journal-recovery/junit.xml",
+      "sha256": "ca69a16323b6483aa902e83e666dcdd11481902c94d9f789be182222f7dcbc8d",
+      "bytes": 396
+    },
+    {
+      "path": "appmodel-journal-recovery/results.json",
+      "sha256": "8bbf413aa48aaee565a7fbd9ce0764686dcac31f8ac3d4973ae790ffd07bb3ac",
+      "bytes": 555
+    },
+    {
+      "path": "before-app-package.txt",
+      "sha256": "aed5c3345408571a02d223f17608cc82760fdb142f3d58629db58d0feb435489",
+      "bytes": 21398
+    },
+    {
+      "path": "before-live.json",
+      "sha256": "51e00f9573ee67c73d068e6c4e96ae79a55705df75a838d64f533cb3535c2ca1",
+      "bytes": 2547
+    },
+    {
+      "path": "before-test-package.txt",
+      "sha256": "1a9331c0d80e9e0e5ec401544c0d4e4d3d0915c3722ec3deeac4e7ce833dc610",
+      "bytes": 7772
+    },
+    {
+      "path": "cw065-map-evidence.tar",
+      "sha256": "252dccd6e1ab7891b5ee623c75661e523020e8c2a2764a139cd17a7a724739d4",
+      "bytes": 2008576
+    },
+    {
+      "path": "first-appmodel-request.json",
+      "sha256": "bcb8ade8a2a2b64cce8c9fd4e4ba6bb5928a0f0c38eb0326d9b7bdcdbad6b7e8",
+      "bytes": 251
+    },
+    {
+      "path": "large-process/force-stop-native-large-backup.json",
+      "sha256": "536864e286d4664a1114e6b6cd96ba8f230b20a4c47c2eb27c881f0d997eaa0c",
+      "bytes": 1165
+    },
+    {
+      "path": "large-process/force-stop-reader-results.json",
+      "sha256": "00e2069f208cd3ac488be401fb853043b1de487a142e76d6f2c3539148c5a289",
+      "bytes": 492
+    },
+    {
+      "path": "large-process/force-stop-reader.txt",
+      "sha256": "139b7634cc9c765749d3d7a4d9ebc383e2abbffbad3f2c123ac1705d74aa355c",
+      "bytes": 876
+    },
+    {
+      "path": "large-process/force-stop-writer-checkpoint.json",
+      "sha256": "3c97841d5ee9ebf5c4bb27bede36e4ad9c56c5394e9a9daa5f8c36ec1f6b8043",
+      "bytes": 917
+    },
+    {
+      "path": "large-process/force-stop-writer.txt",
+      "sha256": "e63606d4c921610b3a447ea76d8819ffaac5471cb4842b75e58ca3b08d22a9e6",
+      "bytes": 484
+    },
+    {
+      "path": "large-process/force-stop.json",
+      "sha256": "3ba7e0db688977a6c1ec220685e135c9dd2a4289de2ab3eb7ab825538284d767",
+      "bytes": 785
+    },
+    {
+      "path": "large-process/identity.json",
+      "sha256": "c34792a419813d84aebd7c17065b1083710b081dc20041bb6dcda26bca10520d",
+      "bytes": 406
+    },
+    {
+      "path": "large-process/reader-junit.xml",
+      "sha256": "6b06a18825b370e33569065b82e178922cd8b3bc3947898e392b9c82e1d0e571",
+      "bytes": 284
+    },
+    {
+      "path": "large-roundtrip/identity.json",
+      "sha256": "755fcf731784bc330a8b8df088366135e7b0e76e0230c5eaab45b353d4782ec5",
+      "bytes": 414
+    },
+    {
+      "path": "large-roundtrip/instrumentation.txt",
+      "sha256": "d7fb265b344d1aef63d649ae93b0ebe8e8b75967d2433317fbed6ece8ce13ac6",
+      "bytes": 890
+    },
+    {
+      "path": "large-roundtrip/junit.xml",
+      "sha256": "c99133c5608c663fbc29ca4cc383182737fbf78283a6af4f340fa3abda0e8393",
+      "bytes": 286
+    },
+    {
+      "path": "large-roundtrip/native-receipt.json",
+      "sha256": "39a5b20aeb99c7784e72c3a10f85f6529661c98c9145a233a20e7fc9c91ccbb1",
+      "bytes": 997
+    },
+    {
+      "path": "large-roundtrip/results.json",
+      "sha256": "bbc864900a6a5584d0c95126a43e100348e28c578a8e75a140e80a65aa4b8d26",
+      "bytes": 497
+    },
+    {
+      "path": "library-host-terminal.txt",
+      "sha256": "1158045e7074a357f36895b8748bc1ee962782e5eca45ecf927f1789d38dafa1",
+      "bytes": 186
+    },
+    {
+      "path": "library-live-uid.json",
+      "sha256": "ee3c0ef933d03136062a8cb1e712dc8a7ffe429251a4832fa27c02e9daa00cc7",
+      "bytes": 197
+    },
+    {
+      "path": "library-manifest.xml",
+      "sha256": "f6649de95f41ab4e564e340d832fd9b9a56335e09b638f2fed7524bc15a0c42c",
+      "bytes": 2893
+    },
+    {
+      "path": "library-old-installed-code.apk",
+      "sha256": "2129b6b0e981abbb1711069fe4f36fdfcf9ddccb4c67d71a19cd0cb5ed0233e4",
+      "bytes": 26796146
+    },
+    {
+      "path": "library-preflight.json",
+      "sha256": "873ff122bee59a49ccbc82639cbf19928d2f38d84e69a3572ce4db62cef4d5cf",
+      "bytes": 429
+    },
+    {
+      "path": "library29-offline/preflight.json",
+      "sha256": "ee087b63cf3c710a312308ba7294a35af73098cd20a2f6cc6c4e57a8f3f997a7",
+      "bytes": 7171
+    },
+    {
+      "path": "map-context.json",
+      "sha256": "4129453d6f319d0208b0a90e349fd44a803979922f4aaa9dcb8f954c69b84d05",
+      "bytes": 360
+    },
+    {
+      "path": "map-export.json",
+      "sha256": "d0eafe1cd15857921ab27ec36ba9f9fd960803d325fd83f255d07cd096fee56f",
+      "bytes": 324
+    },
+    {
+      "path": "map-following/identity.json",
+      "sha256": "c20b18798b6a09bed5b6d021d9acf4bdc950ea83116f71cc4e39aa7cfd4d6062",
+      "bytes": 431
+    },
+    {
+      "path": "map-following/instrumentation.txt",
+      "sha256": "5b286d42d1b5e666f7b3442aac85e6652ab1cf6c4f2122352400795165c786e3",
+      "bytes": 8719
+    },
+    {
+      "path": "map-following/invocation.json",
+      "sha256": "1fc72537a8ab1b5c64ce64de051d96f34483c4b2deb21e6bb82d682b30cecdcd",
+      "bytes": 951
+    },
+    {
+      "path": "map-following/junit.xml",
+      "sha256": "12cb13f86e1d120cd2ef74fc4e8b8488ed6b7b69fcd045be15ec0775b0a2f40d",
+      "bytes": 418
+    },
+    {
+      "path": "map-following/results.json",
+      "sha256": "0742649df1263825748d208567c465febb65ab8ddf80f2849b6e05da435bdc59",
+      "bytes": 558
+    },
+    {
+      "path": "map-pixels/following-and-traversal/0000-opening.png",
+      "sha256": "846009d71321813b3a247b3c7fd16c81d5b37b5b9a17a304587dae66aea930d3",
+      "bytes": 2658
+    },
+    {
+      "path": "map-pixels/following-and-traversal/0001-opening.png",
+      "sha256": "b7bc5ef0d9bf8610a7ad781f77696a69b79e92145937060792d937bb51261e57",
+      "bytes": 2738
+    },
+    {
+      "path": "map-pixels/following-and-traversal/0002-opening.png",
+      "sha256": "368d20772708936f11012824cd605fe3e216a8df0a7de01bd1c082dd0beab27b",
+      "bytes": 3140
+    },
+    {
+      "path": "map-pixels/following-and-traversal/0003-opening.png",
+      "sha256": "0a1cf41a96b3f6e7f8752fa2cf6b55e9c6a6333b1f783b08b3dbf4eb0b1499a0",
+      "bytes": 3139
+    },
+    {
+      "path": "map-pixels/following-and-traversal/0004-opening.png",
+      "sha256": "0a1cf41a96b3f6e7f8752fa2cf6b55e9c6a6333b1f783b08b3dbf4eb0b1499a0",
+      "bytes": 3139
+    },
+    {
+      "path": "map-pixels/following-and-traversal/0005-opening.png",
+      "sha256": "0a1cf41a96b3f6e7f8752fa2cf6b55e9c6a6333b1f783b08b3dbf4eb0b1499a0",
+      "bytes": 3139
+    },
+    {
+      "path": "map-pixels/following-and-traversal/0006-opening.png",
+      "sha256": "0a1cf41a96b3f6e7f8752fa2cf6b55e9c6a6333b1f783b08b3dbf4eb0b1499a0",
+      "bytes": 3139
+    },
+    {
+      "path": "map-pixels/following-and-traversal/0007-opening.png",
+      "sha256": "7c233bc50eb51d651e6a25191c8411be74310a539c182e5dbfabd5d4fff77b40",
+      "bytes": 3453
+    },
+    {
+      "path": "map-pixels/following-and-traversal/0008-opening.png",
+      "sha256": "2647b140111feb697b6d07d2e12ebfbf64e90a377095c3072f751cf15d94a8c1",
+      "bytes": 52279
+    },
+    {
+      "path": "map-pixels/following-and-traversal/0009-opening.png",
+      "sha256": "a27bfaedfc16cc0a8c630b76d2eac3164d2d2aa14fd967941bae84398b125df9",
+      "bytes": 50083
+    },
+    {
+      "path": "map-pixels/following-and-traversal/0010-opening.png",
+      "sha256": "a54b8f8ed2356e82e3007020d49db710e9cbd82a7a744b35fcffea68f6ce8c84",
+      "bytes": 50159
+    },
+    {
+      "path": "map-pixels/following-and-traversal/0011-opening.png",
+      "sha256": "8470f36ec7a6b88797fb2a63a45f7c91921ca8c220cb019f180818b144f210b9",
+      "bytes": 50583
+    },
+    {
+      "path": "map-pixels/following-and-traversal/0012-opening.png",
+      "sha256": "8470f36ec7a6b88797fb2a63a45f7c91921ca8c220cb019f180818b144f210b9",
+      "bytes": 50583
+    },
+    {
+      "path": "map-pixels/following-and-traversal/0013-opening.png",
+      "sha256": "8470f36ec7a6b88797fb2a63a45f7c91921ca8c220cb019f180818b144f210b9",
+      "bytes": 50583
+    },
+    {
+      "path": "map-pixels/following-and-traversal/0014-opening.png",
+      "sha256": "8470f36ec7a6b88797fb2a63a45f7c91921ca8c220cb019f180818b144f210b9",
+      "bytes": 50583
+    },
+    {
+      "path": "map-pixels/following-and-traversal/0015-opening.png",
+      "sha256": "8470f36ec7a6b88797fb2a63a45f7c91921ca8c220cb019f180818b144f210b9",
+      "bytes": 50583
+    },
+    {
+      "path": "map-pixels/following-and-traversal/0016-opening.png",
+      "sha256": "8470f36ec7a6b88797fb2a63a45f7c91921ca8c220cb019f180818b144f210b9",
+      "bytes": 50583
+    },
+    {
+      "path": "map-pixels/following-and-traversal/0017-opening.png",
+      "sha256": "8470f36ec7a6b88797fb2a63a45f7c91921ca8c220cb019f180818b144f210b9",
+      "bytes": 50583
+    },
+    {
+      "path": "map-pixels/following-and-traversal/0018-opening.png",
+      "sha256": "8470f36ec7a6b88797fb2a63a45f7c91921ca8c220cb019f180818b144f210b9",
+      "bytes": 50583
+    },
+    {
+      "path": "map-pixels/following-and-traversal/0019-opening.png",
+      "sha256": "8470f36ec7a6b88797fb2a63a45f7c91921ca8c220cb019f180818b144f210b9",
+      "bytes": 50583
+    },
+    {
+      "path": "map-pixels/following-and-traversal/0020-opening.png",
+      "sha256": "8470f36ec7a6b88797fb2a63a45f7c91921ca8c220cb019f180818b144f210b9",
+      "bytes": 50583
+    },
+    {
+      "path": "map-pixels/following-and-traversal/0021-opening.png",
+      "sha256": "8470f36ec7a6b88797fb2a63a45f7c91921ca8c220cb019f180818b144f210b9",
+      "bytes": 50583
+    },
+    {
+      "path": "map-pixels/following-and-traversal/0022-opening.png",
+      "sha256": "8470f36ec7a6b88797fb2a63a45f7c91921ca8c220cb019f180818b144f210b9",
+      "bytes": 50583
+    },
+    {
+      "path": "map-pixels/following-and-traversal/0023-opening.png",
+      "sha256": "8470f36ec7a6b88797fb2a63a45f7c91921ca8c220cb019f180818b144f210b9",
+      "bytes": 50583
+    },
+    {
+      "path": "map-pixels/following-and-traversal/0024-opening.png",
+      "sha256": "8470f36ec7a6b88797fb2a63a45f7c91921ca8c220cb019f180818b144f210b9",
+      "bytes": 50583
+    },
+    {
+      "path": "map-pixels/following-and-traversal/0025-opening.png",
+      "sha256": "8470f36ec7a6b88797fb2a63a45f7c91921ca8c220cb019f180818b144f210b9",
+      "bytes": 50583
+    },
+    {
+      "path": "map-pixels/following-and-traversal/0026-opening.png",
+      "sha256": "8470f36ec7a6b88797fb2a63a45f7c91921ca8c220cb019f180818b144f210b9",
+      "bytes": 50583
+    },
+    {
+      "path": "map-pixels/following-and-traversal/0027-opening.png",
+      "sha256": "8470f36ec7a6b88797fb2a63a45f7c91921ca8c220cb019f180818b144f210b9",
+      "bytes": 50583
+    },
+    {
+      "path": "map-pixels/following-and-traversal/0028-opening.png",
+      "sha256": "8470f36ec7a6b88797fb2a63a45f7c91921ca8c220cb019f180818b144f210b9",
+      "bytes": 50583
+    },
+    {
+      "path": "map-pixels/following-and-traversal/0029-opening.png",
+      "sha256": "8470f36ec7a6b88797fb2a63a45f7c91921ca8c220cb019f180818b144f210b9",
+      "bytes": 50583
+    },
+    {
+      "path": "map-pixels/following-and-traversal/0030-opening.png",
+      "sha256": "8470f36ec7a6b88797fb2a63a45f7c91921ca8c220cb019f180818b144f210b9",
+      "bytes": 50583
+    },
+    {
+      "path": "map-pixels/following-and-traversal/0031-opening.png",
+      "sha256": "8470f36ec7a6b88797fb2a63a45f7c91921ca8c220cb019f180818b144f210b9",
+      "bytes": 50583
+    },
+    {
+      "path": "map-pixels/following-and-traversal/0032-opening.png",
+      "sha256": "8470f36ec7a6b88797fb2a63a45f7c91921ca8c220cb019f180818b144f210b9",
+      "bytes": 50583
+    },
+    {
+      "path": "map-pixels/following-and-traversal/0033-opening.png",
+      "sha256": "8470f36ec7a6b88797fb2a63a45f7c91921ca8c220cb019f180818b144f210b9",
+      "bytes": 50583
+    },
+    {
+      "path": "map-pixels/following-and-traversal/0034-opening.png",
+      "sha256": "8470f36ec7a6b88797fb2a63a45f7c91921ca8c220cb019f180818b144f210b9",
+      "bytes": 50583
+    },
+    {
+      "path": "map-pixels/following-and-traversal/0035-opening.png",
+      "sha256": "8470f36ec7a6b88797fb2a63a45f7c91921ca8c220cb019f180818b144f210b9",
+      "bytes": 50583
+    },
+    {
+      "path": "map-pixels/following-and-traversal/0036-opening.png",
+      "sha256": "8470f36ec7a6b88797fb2a63a45f7c91921ca8c220cb019f180818b144f210b9",
+      "bytes": 50583
+    },
+    {
+      "path": "map-pixels/following-and-traversal/0037-opening.png",
+      "sha256": "8470f36ec7a6b88797fb2a63a45f7c91921ca8c220cb019f180818b144f210b9",
+      "bytes": 50583
+    },
+    {
+      "path": "map-pixels/following-and-traversal/0038-opening.png",
+      "sha256": "8470f36ec7a6b88797fb2a63a45f7c91921ca8c220cb019f180818b144f210b9",
+      "bytes": 50583
+    },
+    {
+      "path": "map-pixels/following-and-traversal/0039-opening.png",
+      "sha256": "8470f36ec7a6b88797fb2a63a45f7c91921ca8c220cb019f180818b144f210b9",
+      "bytes": 50583
+    },
+    {
+      "path": "map-pixels/following-and-traversal/0040-opening.png",
+      "sha256": "8470f36ec7a6b88797fb2a63a45f7c91921ca8c220cb019f180818b144f210b9",
+      "bytes": 50583
+    },
+    {
+      "path": "map-pixels/following-and-traversal/0041-opening.png",
+      "sha256": "8470f36ec7a6b88797fb2a63a45f7c91921ca8c220cb019f180818b144f210b9",
+      "bytes": 50583
+    },
+    {
+      "path": "map-pixels/following-and-traversal/0042-opening.png",
+      "sha256": "8470f36ec7a6b88797fb2a63a45f7c91921ca8c220cb019f180818b144f210b9",
+      "bytes": 50583
+    },
+    {
+      "path": "map-pixels/following-and-traversal/0043-opening.png",
+      "sha256": "8470f36ec7a6b88797fb2a63a45f7c91921ca8c220cb019f180818b144f210b9",
+      "bytes": 50583
+    },
+    {
+      "path": "map-pixels/following-and-traversal/0044-opening.png",
+      "sha256": "8470f36ec7a6b88797fb2a63a45f7c91921ca8c220cb019f180818b144f210b9",
+      "bytes": 50583
+    },
+    {
+      "path": "map-pixels/following-and-traversal/0045-opening.png",
+      "sha256": "8470f36ec7a6b88797fb2a63a45f7c91921ca8c220cb019f180818b144f210b9",
+      "bytes": 50583
+    },
+    {
+      "path": "map-pixels/following-and-traversal/metrics.ndjson",
+      "sha256": "b32df847a0cbf091257e4560e2a41f691750dff9956c81e0eb42b16eef611733",
+      "bytes": 3091
+    },
+    {
+      "path": "map-pixels/following-and-traversal/pixels.ndjson",
+      "sha256": "985445b36c48516fce6b6a2981dd0d67d880cf253c4d253ce21f927bb53ccbf6",
+      "bytes": 23503
+    },
+    {
+      "path": "native-library/environment.json",
+      "sha256": "777940b168130b2f4032d48e7ba7659de3eb919905d3c186e91c0942f1f9e4ec",
+      "bytes": 183
+    },
+    {
+      "path": "native-library/force-stop-reader-results.json",
+      "sha256": "cda4dbba3abfcd5e124564b43543ecfe1afe23054f75b984b4f660febcd45136",
+      "bytes": 498
+    },
+    {
+      "path": "native-library/force-stop-reader.txt",
+      "sha256": "10854a4df62b54b54f1dc8baff72be7026c1a4bc1e95ac7934ed43bf11184fdb",
+      "bytes": 777
+    },
+    {
+      "path": "native-library/force-stop-writer-checkpoint.json",
+      "sha256": "7b2f02e2ca55c892fe662d4501fad93e46f9c2ae676533285138e12fd2e00585",
+      "bytes": 46
+    },
+    {
+      "path": "native-library/force-stop-writer.txt",
+      "sha256": "dfeeb4a461f4cfce682846b51d90b5b9b1f7b34ed783914fcc364399dc3f7f1f",
+      "bytes": 442
+    },
+    {
+      "path": "native-library/force-stop.json",
+      "sha256": "fc077675100ca7ddfb6831c9a5d00301cce5910886479567ff13df2222771efd",
+      "bytes": 793
+    },
+    {
+      "path": "native-library/instrumentation.txt",
+      "sha256": "24972f0bc6c4caa0f1e82589a1bd4393f655bde4ffe68190a47450fa18ac2144",
+      "bytes": 21042
+    },
+    {
+      "path": "native-library/junit.xml",
+      "sha256": "feb383b7de50451254bfc526a382c4cac8526b3b086f468633ef1e66a30d165c",
+      "bytes": 4835
+    },
+    {
+      "path": "native-library/reader-junit.xml",
+      "sha256": "7a91a285ca12b2c0cb79a2a30b329956f68ba23436e8b2ece61aaea8ca2f3d7d",
+      "bytes": 250
+    },
+    {
+      "path": "native-library/results.json",
+      "sha256": "849ac1c11e1aa64be22d08faecf9f3002b8af401976013f4e0e3c750d25210c6",
+      "bytes": 8793
+    },
+    {
+      "path": "offline-preflight.json",
+      "sha256": "e4999a0c6700cdc4d64d4f0408906aca1e8cfb7e98cf682ac2d6590e79535bb8",
+      "bytes": 1023
+    },
+    {
+      "path": "offline-radios.json",
+      "sha256": "7503980cbdfc741cea957b663e2c22e900946bd1291e9deb48c1cb8dbf05a910",
+      "bytes": 183
+    },
+    {
+      "path": "original-radios.json",
+      "sha256": "75f80d24b7045b85274b9454a5364c5a9cbd5272e9e1fcb61f1fae61376e24b1",
+      "bytes": 73
+    },
+    {
+      "path": "RECU-WORK.md",
+      "sha256": "0ff8de8995c627371c3b3c3c89a029e2ddec0741dc42b58c9b50df68ab35331b",
+      "bytes": 9531
+    },
+    {
+      "path": "restored-radios.json",
+      "sha256": "be60f9e5f2ecaf36e7bdc508ed55d5562ac21ffa2d47a066c5fa6377129ae4e2",
+      "bytes": 183
+    },
+    {
+      "path": "review/cw065-opening.jpg",
+      "sha256": "581080fce20eef39603b11ca6ff34ae0f2f6d4d0bd3e2ccbe18ee24597b880be",
+      "bytes": 270938
+    },
+    {
+      "path": "summary.json",
+      "sha256": "bbb2cbb7d26f790b798ca28b12531df9e5381f78be98adab2b99dcdf806beda1",
+      "bytes": 10286
+    },
+    {
+      "path": "upgrade-complete.json",
+      "sha256": "24bc3adc6cb8105905b91fb812787d3eb29ce09c41b23bdf22fe78fa14baf173",
+      "bytes": 527
+    },
+    {
+      "path": "upgrade-installations.json",
+      "sha256": "f2a867ed8358f91d781a95e08d9da5a16bac2ee9a3addb21597d1ee5f31cc800",
+      "bytes": 244
+    }
+  ],
+  "junit": {
+    "executed": 34,
+    "passed": 32,
+    "failed": 2,
+    "ignored": 0
+  },
+  "library": {
+    "ordinary": 29,
+    "passed": 29,
+    "exact_identity_set_verified": true,
+    "additional_reader_passed": 1,
+    "writer_pid": 21947,
+    "reader_pid": 21997,
+    "migration_subcases_counted_as_one_junit": true
+  },
+  "large": {
+    "roundtrip_passed": 1,
+    "process_reader_passed": 1,
+    "plain_bytes": 54112057,
+    "encrypted_bytes": 54112118,
+    "events": 416,
+    "heads": 4,
+    "writer_pid": 22198,
+    "reader_pid": 22635,
+    "matching_archive_and_journal_hashes": true
+  },
+  "appmodel": {
+    "junit_failed": 1,
+    "admission_refused_before_seed_and_reset": true,
+    "reason": "EMPTY_DISPOSABLE_D20_JOURNAL_AND_RECOVERY_REQUIRED_NO_RESET_PERFORMED",
+    "journal_or_recovery_not_empty": "undifferentiated_by_this_guard",
+    "vm_and_purge_qualified": false
+  },
+  "map": {
+    "junit_failed": 1,
+    "classification": "PIXEL_ORACLE_FALSE_NEGATIVE_FROM_CLAUDE_CW069_AND_BENCH_VISUAL_REVIEW",
+    "opening": {
+      "schema": "cw065-v1",
+      "source_sha": "3f45889b255f51c0a8bb9a5b5be43a23b8641f45",
+      "phase": "opening",
+      "artifact_directory": "no_backup/cw065-v1/3f45889b255f51c0a8bb9a5b5be43a23b8641f45/cw065-source11-1793713667/following-and-traversal",
+      "device_model": "SM-G996B",
+      "android_api": 35,
+      "emulator_hardware_hint": false,
+      "density_dpi": 450,
+      "font_scale": 1,
+      "map_width_px": 1080,
+      "map_height_px": 2265,
+      "duration_ms": 10000,
+      "deferred_png_flush_ms": 392,
+      "duration_kind": "fixed_observation_window_not_load_time",
+      "sdk_complete_callbacks": 84,
+      "sdk_callbacks": 271,
+      "pixel_timing_origin": "immediately_before_first_map_view_composition_no_warmup",
+      "sdk_witness_begin_after_pixel_origin_ms": 299,
+      "sdk_listener_attached_after_pixel_origin_ms": 294,
+      "sdk_events_before_listener_attachment": "not_observed",
+      "sdk_callback_times_relative_to": "witness_begin_not_pixel_origin",
+      "camera_idle_callbacks": 1,
+      "first_complete_sdk_callback_ms": 729,
+      "first_sdk_tile_loaded_ms": 477,
+      "sdk_load_failures": 0,
+      "http_200": 18,
+      "http_304": 0,
+      "http_429": 0,
+      "http_503": 0,
+      "transport_failed": 0,
+      "transport_bytes": 525000,
+      "sdk_ambient_cache_target_bytes": 209715200,
+      "sdk_ambient_cache_configured_bytes": 209715200,
+      "sdk_ambient_cache_configuration_failed": false,
+      "content_disk_cache_hits": 0,
+      "session_memory_cache_hits": 0,
+      "raster_cache_counter_reset": false,
+      "raster_cache_counters_saturated": false,
+      "cache_counter_scope": "sdk_configuration_callback_and_private_content_caches_not_http_or_pixel_availability",
+      "accepted_timing_rows": 49,
+      "queue_ms_sum": 8216,
+      "network_ms_sum": 860,
+      "queue_ms_max": 480,
+      "network_ms_max": 185,
+      "cancelled_timing_rows": 31,
+      "session_memory_timing_rows": 0,
+      "invalid_timing_rows": 0,
+      "timing_saturated": false,
+      "process_requested_delta": 18,
+      "attempt_changed": false,
+      "pixel_files_this_phase": 46,
+      "capture_interval_target_ms": 50,
+      "opening_after_first_second_capture_interval_target_ms": 250,
+      "pixel_encoding_deferred_until_phase_closed": true,
+      "additional_first_complete_callback_pixel_sample": true,
+      "pixel_source": "android_window_pixelcopy_map_rect_scaled_160px_wide_not_sdk_snapshot",
+      "largest_actual_capture_gap_ms": 269,
+      "pixel_review": "closed_opening_fixture_only_other_phases_require_visual_review",
+      "display_gpu_fps": "not_measured",
+      "position_source": "fixed_public_synthetic_no_android_location_provider",
+      "pixel_classifier": "osm-public-45-6-f0eee5-f2efe9-v1",
+      "pixel_observation_window_target_ms": 10000,
+      "pixel_observation_window_complete": true,
+      "first_pixel_request_after_view_exposure_ms": 305,
+      "first_visible_raster_pixel_request_ms": null,
+      "first_visible_raster_pixel_callback_ms": null,
+      "last_unconfirmed_raster_pixel_request_ms": 9843,
+      "raster_visible_before_1000ms": false,
+      "seen_zone_visible_before_300ms": false,
+      "raster_visible_pixel_samples": 0,
+      "sdk_tile_RequestedFromCache": 93,
+      "sdk_tile_RequestedFromNetwork": 71,
+      "sdk_tile_LoadFromNetwork": 18,
+      "sdk_tile_LoadFromCache": 0,
+      "sdk_tile_StartParse": 394,
+      "sdk_tile_EndParse": 373,
+      "sdk_tile_Error": 13,
+      "sdk_tile_Cancelled": 21,
+      "sdk_tile_NullOp": 0,
+      "network_validated": true,
+      "network_wifi": true,
+      "network_cellular": false,
+      "network_vpn": false,
+      "network_metered": false,
+      "following": false,
+      "network": "production_guarded_osm",
+      "already_seen_zone": false
+    },
+    "manual_raster_upper_bound_ms": 900,
+    "manual_observation_is_automatic_pass": false,
+    "following_pans_zooms_executed": false,
+    "baseline_and_reopen_executed": false
+  },
+  "not_run": [
+    "Five8 and Five process continuity: initial global journal/recovery admission refused",
+    "CW065 following/pans/zoom body after opening, baseline and reopen: first opening assertion failed",
+    "externally limited cellular: actual verified external condition not available"
+  ],
+  "installed_pair": {
+    "source": "3f45889b255f51c0a8bb9a5b5be43a23b8641f45",
+    "hashes": {
+      "app": "204c1ba6336f1a0bb482a3f184cac07aac5e369994d14c7b813877a7c2774122",
+      "test": "df19411c56818ce1d557e8b4eccc9e0b3fc398373f3d814820c33c0179d78090"
+    },
+    "certificate_sha256": "dd4472cb5af561c49d692145786e70a44af718ee8cbabae1740c7af00c7851bd",
+    "installed_pair_verified": true,
+    "uids_preserved": true,
+    "permissions_unchanged": true,
+    "atomic_marker_verified": true,
+    "old_source": "aa3e0f75e6092e66c8d43332d246cd3c28e5f3c0"
+  },
+  "reception_actions": {
+    "adb_invoked": false,
+    "phone_mutated": false,
+    "original_evidence_changed": false,
+    "private_journal_exported": false
+  }
+}

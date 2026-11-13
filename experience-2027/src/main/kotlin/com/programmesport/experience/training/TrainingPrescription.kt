@@ -109,7 +109,9 @@ object Prescriptions {
             StepPaceOrigin.DECLARED_EASY_PACE -> "Source : allure facile déclarée."
             StepPaceOrigin.DEFAULT_PRUDENT_PACE -> "Repère prudent du moteur, sans test mesuré."
             StepPaceOrigin.LEGER_TEST -> "Source : test Luc Léger" + (date?.let { " du $it" } ?: "") + "."
-            StepPaceOrigin.COOPER_ESTIMATE -> "Estimation issue du test Cooper" + (date?.let { " du $it" } ?: "") + "."
+            StepPaceOrigin.COOPER_ESTIMATE -> proof.at?.let {
+                OnDemandWords.cooperPaceTestFr(it, java.time.ZoneId.systemDefault())
+            } ?: "Allures estimées depuis ton test de Cooper (approximation). Un 10 km chronométré les rendra plus justes."
         }
     }
 

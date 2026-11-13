@@ -82,4 +82,25 @@ class NativeTaskWorkerTest {
         } finally {finish.countDown();disposed.countDown();executor.shutdownNow()}
     }
 
+    @Test fun asyncNativeTimeoutKeepsOwnerQuarantinedUntilItsTerminalCallback()=runBlocking {
+        val executor=Executors.newSingleThreadExecutor()
+        val closes=AtomicInteger();val started=CountDownLatch(1)
+        val stop=NativeChatStop();val chunks=mutableListOf<String>()
+        val stream=NativeChatStream(stop) {chunks+=it}
+        val worker=NativeTaskWorker({closes.incrementAndGet()},executor)
+        try {
+            val result=worker.run(100) {
+                started.countDown();stream.accept("SYNTHETIC before timeout")
+                if(!stream.await(10)) {stream.closePublication();stream.awaitQuiescence()}
+                throw LocalInferenceUnavailable(AssistantFallbackReason.TIMEOUT,"SYNTHETIC timed out")
+            }
+            assertNull(result);assertTrue(started.await(2,TimeUnit.SECONDS));assertEquals(0,closes.get())
+            try {worker.run(100) {fail("must not start another native call")};fail()}catch(_:LocalInferenceUnavailable){}
+            stream.accept("late after deadline");assertEquals(listOf("SYNTHETIC before timeout"),chunks)
+            stream.complete(java.util.concurrent.CancellationException("SYNTHETIC timeout acknowledgement"))
+            executor.submit {}.get(2,TimeUnit.SECONDS)
+            assertEquals(1,closes.get());assertEquals("reopened",worker.run(2000) {"reopened"})
+        } finally {stream.complete();executor.shutdownNow()}
+    }
+
 }

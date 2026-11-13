@@ -1,0 +1,10 @@
+{
+  "predecessor_patch_sha256": "c99cc3de12591c5b46d801725d57f79b23e9ee451e78a2badb3821edfc30cf3e",
+  "file": "app-ui/src/main/kotlin/com/programmesport/adaptive/Chapters2027.kt",
+  "before_sha256": "c48eb3d2e4120c2a1f63f4818a8c056ded88f12d06c11bf9ca6b0898278a9e9f",
+  "after_sha256": "e0ddfae0c72cea6603aeb36e0b54c2640065ba4c6052eeb94c3cf4534b1d494d",
+  "patch_sha256": "8c8e5af70e8d58798479a7ab13d265a2b179ca1dc70f8ff63b296bc75caa3eae",
+  "logic": "remember resets result state synchronously by equality; LaunchedEffect captures that state slot; Main.immediate publishes after cancellable Default return; no dynamic key group/hashCode introduced",
+  "tests_run": false,
+  "pending": "ChaptersJourneyTest 10 cases, root compile/Lint. No core or prior proof changed."
+}

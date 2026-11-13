@@ -1,0 +1,270 @@
+{
+  "repository": "maplibre/demotiles",
+  "ref": "601ae60796ceceda2cbd2ed3d2ea92d17a84be4b",
+  "files": [
+    {
+      "path": "font/Noto Sans Bold/0-255.pbf",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e491bdc702f9298d57f7b78840b4b183b2faab26",
+      "size": 81170,
+      "url": "https://api.github.com/repos/maplibre/demotiles/git/blobs/e491bdc702f9298d57f7b78840b4b183b2faab26"
+    },
+    {
+      "path": "font/Noto Sans Bold/11264-11519.pbf",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "913a742ea5af04e9e66caabe2837ba9d3aa919cc",
+      "size": 10963,
+      "url": "https://api.github.com/repos/maplibre/demotiles/git/blobs/913a742ea5af04e9e66caabe2837ba9d3aa919cc"
+    },
+    {
+      "path": "font/Noto Sans Bold/256-511.pbf",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d60bc19cf12c037cba902fbbc2242cdc0797d849",
+      "size": 134545,
+      "url": "https://api.github.com/repos/maplibre/demotiles/git/blobs/d60bc19cf12c037cba902fbbc2242cdc0797d849"
+    },
+    {
+      "path": "font/Noto Sans Bold/42752-43007.pbf",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7d633bfbaeddd467f006d060d49b564ad8864725",
+      "size": 3495,
+      "url": "https://api.github.com/repos/maplibre/demotiles/git/blobs/7d633bfbaeddd467f006d060d49b564ad8864725"
+    },
+    {
+      "path": "font/Noto Sans Bold/43776-44031.pbf",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "254cef8ccef73ab6a6b4e6aae15f3f02a4f702f8",
+      "size": 21307,
+      "url": "https://api.github.com/repos/maplibre/demotiles/git/blobs/254cef8ccef73ab6a6b4e6aae15f3f02a4f702f8"
+    },
+    {
+      "path": "font/Noto Sans Bold/512-767.pbf",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "79a4fe736406bd258da6aacd338770374178267e",
+      "size": 101458,
+      "url": "https://api.github.com/repos/maplibre/demotiles/git/blobs/79a4fe736406bd258da6aacd338770374178267e"
+    },
+    {
+      "path": "font/Noto Sans Bold/768-1023.pbf",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d97318f6e8aa7780f7f8a69e90de7f2c2874b5a5",
+      "size": 78937,
+      "url": "https://api.github.com/repos/maplibre/demotiles/git/blobs/d97318f6e8aa7780f7f8a69e90de7f2c2874b5a5"
+    },
+    {
+      "path": "font/Noto Sans Bold/7680-7935.pbf",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3b68982e1aa8a8d4726d284b0d7ad415b5d1245e",
+      "size": 139322,
+      "url": "https://api.github.com/repos/maplibre/demotiles/git/blobs/3b68982e1aa8a8d4726d284b0d7ad415b5d1245e"
+    },
+    {
+      "path": "font/Noto Sans Bold/8192-8447.pbf",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1d441a03b7f266ba82a91046bc719c7ffc9dd731",
+      "size": 35678,
+      "url": "https://api.github.com/repos/maplibre/demotiles/git/blobs/1d441a03b7f266ba82a91046bc719c7ffc9dd731"
+    },
+    {
+      "path": "font/Noto Sans Bold/8448-8703.pbf",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "21a4e473ff63faea48a910a2d3175161463fae9b",
+      "size": 44216,
+      "url": "https://api.github.com/repos/maplibre/demotiles/git/blobs/21a4e473ff63faea48a910a2d3175161463fae9b"
+    },
+    {
+      "path": "font/Noto Sans Bold/LICENSE.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "389544364c6819cd2a86afc76b3fb269dcef1d6a",
+      "size": 4300,
+      "url": "https://api.github.com/repos/maplibre/demotiles/git/blobs/389544364c6819cd2a86afc76b3fb269dcef1d6a"
+    },
+    {
+      "path": "font/Noto Sans Italic/0-255.pbf",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "250591b289aa34b5a82cdf8ef9cbd9a4f133d0d7",
+      "size": 79907,
+      "url": "https://api.github.com/repos/maplibre/demotiles/git/blobs/250591b289aa34b5a82cdf8ef9cbd9a4f133d0d7"
+    },
+    {
+      "path": "font/Noto Sans Italic/11264-11519.pbf",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d503b8f6d7aef8b363b4b58d96a701063f9131d1",
+      "size": 10649,
+      "url": "https://api.github.com/repos/maplibre/demotiles/git/blobs/d503b8f6d7aef8b363b4b58d96a701063f9131d1"
+    },
+    {
+      "path": "font/Noto Sans Italic/256-511.pbf",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c44e3ad3ec0ea9f098b6e81691edd8ed7fb9f300",
+      "size": 132406,
+      "url": "https://api.github.com/repos/maplibre/demotiles/git/blobs/c44e3ad3ec0ea9f098b6e81691edd8ed7fb9f300"
+    },
+    {
+      "path": "font/Noto Sans Italic/42752-43007.pbf",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d1690bf9ffbb81735573111b28d392a91052b1b6",
+      "size": 3637,
+      "url": "https://api.github.com/repos/maplibre/demotiles/git/blobs/d1690bf9ffbb81735573111b28d392a91052b1b6"
+    },
+    {
+      "path": "font/Noto Sans Italic/43776-44031.pbf",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "65c3a42b72ff5125fcd6cf4b781615be8ebc13f8",
+      "size": 19415,
+      "url": "https://api.github.com/repos/maplibre/demotiles/git/blobs/65c3a42b72ff5125fcd6cf4b781615be8ebc13f8"
+    },
+    {
+      "path": "font/Noto Sans Italic/512-767.pbf",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "dde9af68d651f1e3466484fa4941c58a5d58d77f",
+      "size": 97447,
+      "url": "https://api.github.com/repos/maplibre/demotiles/git/blobs/dde9af68d651f1e3466484fa4941c58a5d58d77f"
+    },
+    {
+      "path": "font/Noto Sans Italic/768-1023.pbf",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a8aa2969be01f68361184ad014ad769e3d245493",
+      "size": 75983,
+      "url": "https://api.github.com/repos/maplibre/demotiles/git/blobs/a8aa2969be01f68361184ad014ad769e3d245493"
+    },
+    {
+      "path": "font/Noto Sans Italic/7680-7935.pbf",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1f2017b6797e9cc0f3b48de2a0cdd3f48d6d4eff",
+      "size": 135515,
+      "url": "https://api.github.com/repos/maplibre/demotiles/git/blobs/1f2017b6797e9cc0f3b48de2a0cdd3f48d6d4eff"
+    },
+    {
+      "path": "font/Noto Sans Italic/8192-8447.pbf",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "08d3fadc6cee5ff7c9ffb46f1386174ef7f5fe86",
+      "size": 34787,
+      "url": "https://api.github.com/repos/maplibre/demotiles/git/blobs/08d3fadc6cee5ff7c9ffb46f1386174ef7f5fe86"
+    },
+    {
+      "path": "font/Noto Sans Italic/8448-8703.pbf",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "36f623e653c87a6fbbf0ec207c01fd40e858129a",
+      "size": 42052,
+      "url": "https://api.github.com/repos/maplibre/demotiles/git/blobs/36f623e653c87a6fbbf0ec207c01fd40e858129a"
+    },
+    {
+      "path": "font/Noto Sans Italic/LICENSE.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "389544364c6819cd2a86afc76b3fb269dcef1d6a",
+      "size": 4300,
+      "url": "https://api.github.com/repos/maplibre/demotiles/git/blobs/389544364c6819cd2a86afc76b3fb269dcef1d6a"
+    },
+    {
+      "path": "font/Noto Sans Regular/0-255.pbf",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "736ba4a9d68baf1bcf6b16febda81f6670e8310e",
+      "size": 76580,
+      "url": "https://api.github.com/repos/maplibre/demotiles/git/blobs/736ba4a9d68baf1bcf6b16febda81f6670e8310e"
+    },
+    {
+      "path": "font/Noto Sans Regular/11264-11519.pbf",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ea800dfbed241e8d1c4eb3a32760533ed0832342",
+      "size": 10453,
+      "url": "https://api.github.com/repos/maplibre/demotiles/git/blobs/ea800dfbed241e8d1c4eb3a32760533ed0832342"
+    },
+    {
+      "path": "font/Noto Sans Regular/256-511.pbf",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6cc68507f3600c2b4612be4cf808f6aa3701ab58",
+      "size": 127219,
+      "url": "https://api.github.com/repos/maplibre/demotiles/git/blobs/6cc68507f3600c2b4612be4cf808f6aa3701ab58"
+    },
+    {
+      "path": "font/Noto Sans Regular/42752-43007.pbf",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c75d73f1f25efe1108c0231ef58cf5b12e7b684a",
+      "size": 3377,
+      "url": "https://api.github.com/repos/maplibre/demotiles/git/blobs/c75d73f1f25efe1108c0231ef58cf5b12e7b684a"
+    },
+    {
+      "path": "font/Noto Sans Regular/43776-44031.pbf",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "769804b1eba1bd45b9dae665f22fcd9385c4e23c",
+      "size": 19416,
+      "url": "https://api.github.com/repos/maplibre/demotiles/git/blobs/769804b1eba1bd45b9dae665f22fcd9385c4e23c"
+    },
+    {
+      "path": "font/Noto Sans Regular/512-767.pbf",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "659826ed8ff4f9ed9c8acd2344eb48fd24eadeda",
+      "size": 95728,
+      "url": "https://api.github.com/repos/maplibre/demotiles/git/blobs/659826ed8ff4f9ed9c8acd2344eb48fd24eadeda"
+    },
+    {
+      "path": "font/Noto Sans Regular/768-1023.pbf",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "660c89ea72de3004b904a9c8fd2c72507510093f",
+      "size": 74752,
+      "url": "https://api.github.com/repos/maplibre/demotiles/git/blobs/660c89ea72de3004b904a9c8fd2c72507510093f"
+    },
+    {
+      "path": "font/Noto Sans Regular/7680-7935.pbf",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7d8763656567049047b96c5c345545df9dcfbb4e",
+      "size": 130591,
+      "url": "https://api.github.com/repos/maplibre/demotiles/git/blobs/7d8763656567049047b96c5c345545df9dcfbb4e"
+    },
+    {
+      "path": "font/Noto Sans Regular/8192-8447.pbf",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3bd9adcd6e551b9408f8a7ca1a87e920462f50fa",
+      "size": 34070,
+      "url": "https://api.github.com/repos/maplibre/demotiles/git/blobs/3bd9adcd6e551b9408f8a7ca1a87e920462f50fa"
+    },
+    {
+      "path": "font/Noto Sans Regular/8448-8703.pbf",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "fdd8c1e6f59a79cccf160305e80fdd3cb0906c64",
+      "size": 42129,
+      "url": "https://api.github.com/repos/maplibre/demotiles/git/blobs/fdd8c1e6f59a79cccf160305e80fdd3cb0906c64"
+    },
+    {
+      "path": "font/Noto Sans Regular/LICENSE.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "389544364c6819cd2a86afc76b3fb269dcef1d6a",
+      "size": 4300,
+      "url": "https://api.github.com/repos/maplibre/demotiles/git/blobs/389544364c6819cd2a86afc76b3fb269dcef1d6a"
+    }
+  ]
+}

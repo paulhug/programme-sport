@@ -1,0 +1,14 @@
+{
+  "README.md": "8d5fe269f1f79aeae7f1c207986c7fb6fa7264e5959a027743779b227069e3af",
+  "initial-compile.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "tests.txt": "fd6d476fc2636d5f801fa46af4e093e6f10c4cbb0041237e4f9d91fc15886fe0",
+  "style-validation.json": "cc56ce6a601d5951630de75a43d60ee7fdfadccd8ab08f0333c3c35191aac4fb",
+  "verify.py": "c4503130eb2fff1c7d660624de6aa78da6ca76f9f8f8cfa56bd7e334b49fcf51",
+  "compile.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "light.json": "72475e0ccafd2b996b7b716c6c67cffa0822afc820f4a6fdc88a1ac9bca08e9a",
+  "RECEPTION.json": "328fa71ea41f51f99ce0818ba64506b9e8dfcea91fa2094e43224ee3f1211adf",
+  "runtime.json": "b6e60be686ede1bc73a47f821141971ace57485d9dad1f03bdabace456722d40",
+  "FocusedCrashCase.kt": "07dcfcd452278fb7ff69ab387e8e6460a95ee8b76c53ef7de75481191a3ffbf4",
+  "initial-tests.txt": "8ae2a9358180332298f2e5ba70c3eec0774ca35caaf453930890291d4269d8c1",
+  "dark.json": "8332e396d4bf1ddb2469d091422ce67b37621310b822abbac45de3c98148d788"
+}

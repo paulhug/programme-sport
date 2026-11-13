@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.AmbitionProtocolConditionInputTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:14:24.956Z" hostname="9539f5c5dc39" time="3.399">
+  <properties/>
+  <testcase name="frenchDecimalSlopeReachesTheExistingDownhillDescriptorAndOutOfRangeStaysRefused" classname="com.programmesport.adaptive.AmbitionProtocolConditionInputTest" time="0.982"/>
+  <testcase name="invalidCalendarAndNonMondayCycleCannotBeSubmittedAndBlankDurationStaysUnknown" classname="com.programmesport.adaptive.AmbitionProtocolConditionInputTest" time="1.406"/>
+  <testcase name="frenchDecimalUltraDurationPreservesTheRealAccompaniedThreshold" classname="com.programmesport.adaptive.AmbitionProtocolConditionInputTest" time="0.999"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

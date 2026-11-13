@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.GoalChangesP4Test" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:26:08.976Z" hostname="9539f5c5dc39" time="0.224">
+  <properties/>
+  <testcase name="revisedContextAndMissingValidationPreventCompletion" classname="com.programmesport.adaptive.GoalChangesP4Test" time="0.055"/>
+  <testcase name="modelCannotChooseAnUnrequestedCompletionAndMalformedGoalChangesAreRejected" classname="com.programmesport.adaptive.GoalChangesP4Test" time="0.045"/>
+  <testcase name="extensionViaCopilotAndUiPreservesEverythingExceptDeadlineAndRevision" classname="com.programmesport.adaptive.GoalChangesP4Test" time="0.041"/>
+  <testcase name="completionHasExactReviewReceiptUndoAndNoPrematureWrite" classname="com.programmesport.adaptive.GoalChangesP4Test" time="0.031"/>
+  <testcase name="realCopilotCompletionWritesReceiptOnlyAfterValidationAndRestoresConversationOnUndo" classname="com.programmesport.adaptive.GoalChangesP4Test" time="0.047"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

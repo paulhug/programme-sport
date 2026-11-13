@@ -1,0 +1,41 @@
+{
+  "reviewedUtc": "2026-11-05T11:27:33.652572+00:00",
+  "source": "e6343a768fe5929f7a01b36ebab5352fb3c80241",
+  "tree": "9b67d6f2950d9b821ec6db8c957f99658b1238e7",
+  "inputCount": 4027,
+  "verdict": "FAVORABLE_BOUNDED",
+  "actualExit": {
+    "exitCode": 0,
+    "source": "e6343a768fe5929f7a01b36ebab5352fb3c80241",
+    "finishedUtc": "2026-11-05T11:25:49.615441+00:00",
+    "capturedBy": "actual subprocess.wait before parsing"
+  },
+  "checksVerified": 11,
+  "sourceSnapshotsEqual": true,
+  "sdkAndFourHelperPinsEqual": true,
+  "observerClosedSuccessUnfinishedEmpty": true,
+  "observerGateComplete": false,
+  "lint": {
+    "Error": 0,
+    "Fatal": 0,
+    "Warning": 98,
+    "Hint": 8
+  },
+  "unitTests": "NOT_SELECTED",
+  "limits": [
+    "No GL/APP callback/device test executed",
+    "Observer gateComplete false is not a full JUnit gate",
+    "Initial sandbox infrastructure failure remains separate and false; no retrospective relabel",
+    "Review uses archived source snapshots, not advanced current HEAD"
+  ],
+  "files": {
+    "SUMMARY.json": "86e73a10f998b05e20b88aa1b805b0388ccf86b50b2e99dc6b60873046ae1e08",
+    "process-exit.json": "d7a49ff98e8ad2bf91cef6dae8581a5c7171f1dfddb13e9c9739eaa866da6d6b",
+    "source-before.json": "ca621f87ffcb7aa21b539d369a71c23491717c2c42cbeae2cf96bf8c147f3375",
+    "source-after.json": "923662265dc2e314c83ef378cbb6d3478a08dc1d922fbc302760aea567e3f1f2",
+    "invocation.json": "3f929bb6d24f89e13bcda5cd2e9e7c044de43737015acd3b436ecc2124e5def9",
+    "gradle.log": "e543e38212acd2f7d95d9273de36f87315d47c77724eb7cadfa0e423bdcf2604",
+    "lint-results-debug.xml": "207b68f119419259e64d269170f1afd03b2c6ed26a09c88f52492c1b73167fea",
+    "observer/result.json": "0794b208221d032f2fa0f63d7cb953553c71ca1bf9345dcbe1fb4c9e750b599d"
+  }
+}

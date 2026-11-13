@@ -1,0 +1,27 @@
+{
+  "checkedUtc": "2026-11-05T04:48:21.363367+00:00",
+  "source": "6b1f8495f51c73ba6031ef7dba3b69d2f306b7b0",
+  "actualExit": {
+    "exitCode": 1,
+    "source": "6b1f8495f51c73ba6031ef7dba3b69d2f306b7b0",
+    "finishedUtc": "2026-11-05T04:47:34.475134+00:00",
+    "capturedBy": "actual subprocess.wait, persisted before any source/XML parsing"
+  },
+  "counts": {
+    "PASS": 0,
+    "FAIL": 1,
+    "ERROR": 0,
+    "SKIP": 0
+  },
+  "causalFailuresAuthenticated": true,
+  "singleMissingSdk34Only": true,
+  "originalRed2NotReplayed": true,
+  "xml": "/tmp/qualification-assistant-stop-sdk34-red-20261105/junit/app-ui/TEST-com.programmesport.adaptive.AssistantStopActionTest.xml",
+  "xmlSha256": "07af3f11e201d15b8bc9c8fa8ebe67d199751fb4c8d6c8dcd74e26772a4e8516",
+  "actualRawMethod": "pendingReplyHasANamedImmediateStopWithoutConsumingTheNextDraft[34]",
+  "cause": "Immediate stop Button/OnClick exists but square Text has no accessible ContentDescription; exact assertion line39",
+  "summarySha256": "ec8ad95dc440283b37deb02e2575ebde17eb3ac76a61c9d0ea7ad28fdd16a8e3",
+  "gatePassed": false,
+  "expectedRedPatternConfirmed": true,
+  "nativeCompileLint": "NOT_SELECTED"
+}

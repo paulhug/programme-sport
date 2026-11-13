@@ -1,0 +1,7 @@
+{
+  "minimumStartMiB": 384,
+  "parentAuthorization": "Explicit parent CW078+D49 qualification task",
+  "previous512HeuristicReplaced": true,
+  "scope": "Incremental targeted Kotlin/JUnit+AndroidTest compilation+Lint without APK/device/large-export campaign",
+  "noCachesEvidenceOrWorktreesRemoved": true
+}

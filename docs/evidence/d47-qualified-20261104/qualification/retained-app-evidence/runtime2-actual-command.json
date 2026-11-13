@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "bash",
+    "/workspace/qualification-d47-792-runtime2/gradle-source19.sh",
+    "-I",
+    "/workspace/qualification-d47-792-runtime2/test-home.init.gradle",
+    "--continue",
+    "--dependency-verification=strict",
+    "--no-build-cache",
+    ":app-ui:testDebugUnitTest",
+    "--tests",
+    "com.programmesport.adaptive.MapLayersTest",
+    "--tests",
+    "com.programmesport.adaptive.MapBackgroundPolicyTest",
+    ":app-ui:lintDebug"
+  ],
+  "recordedAtUtc": "2026-11-04T00:04:50.303088+00:00",
+  "launcherSha256": "adf4bcf9f6b809428b46bde993be840469d3a618ee30b6cff009e3cac7a6dfb7",
+  "qualifierSha256": "dc210637c49f8d38676f069d6f55585887be15116a57b532e149bdbcf7aa1b3e",
+  "frozenFingerprint": "c18c08023b3d681d7e981551008afceb46b5d9162edb6b311febb527b2ac30d9"
+}

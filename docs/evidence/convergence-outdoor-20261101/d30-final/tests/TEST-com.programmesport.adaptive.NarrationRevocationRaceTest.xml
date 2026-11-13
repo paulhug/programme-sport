@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.NarrationRevocationRaceTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-11-01T16:55:47.677Z" hostname="307fb7d058d1" time="2.724">
+  <properties/>
+  <testcase name="aReplyThatArrivesAfterTheRevocationIsNeverShown" classname="com.programmesport.adaptive.NarrationRevocationRaceTest" time="2.232"/>
+  <testcase name="theConsentPolicyHidesTheNarrativeEvenWhenTheNarratorStays" classname="com.programmesport.adaptive.NarrationRevocationRaceTest" time="0.068"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

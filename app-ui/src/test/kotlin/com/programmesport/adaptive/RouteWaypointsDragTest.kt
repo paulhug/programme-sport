@@ -39,6 +39,25 @@ class RouteWaypointsDragTest {
         compose.runOnIdle {assertEquals(listOf("b","a"),stops.map {it.id})}
         compose.onNodeWithText("1. Lac Miroir").assertExists()
     }
+    @Test fun theSimplePanelReordersStagesByDragWithoutVisibleMoveButtons() {
+        var stops by mutableStateOf(listOf(RouteWaypoint("a", "Lac Sainte-Anne — Ceillac, Hautes-Alpes, France · point obligatoire", GeoPoint(44.61, 6.81)),
+            RouteWaypoint("b", "Lac Miroir", GeoPoint(44.63, 6.79))))
+        compose.setContent { MaterialTheme { Page("SYNTHETIC ordre simple") { SimpleRouteStages(stops, { stops = it }, {}) } } }
+        compose.onAllNodesWithText("Monter").assertCountEquals(0)
+        compose.onAllNodesWithText("Descendre").assertCountEquals(0)
+        compose.onNodeWithContentDescription("Maintenir puis glisser l’étape 1").performScrollTo()
+        val first = compose.onNodeWithTag("waypoint-a").fetchSemanticsNode().boundsInRoot.center
+        val second = compose.onNodeWithTag("waypoint-b").fetchSemanticsNode().boundsInRoot.center
+        compose.onNodeWithContentDescription("Maintenir puis glisser l’étape 1").performTouchInput {
+            down(center); advanceEventTime(700)
+            moveTo(center + Offset(0f, second.y - first.y), delayMillis = 200); up()
+        }
+        compose.runOnIdle { assertEquals(listOf("b", "a"), stops.map { it.id }) }
+        compose.onNodeWithText("1. Lac Miroir").assertExists()
+        compose.onNodeWithContentDescription("Supprimer l’étape 1").performClick()
+        compose.runOnIdle { assertEquals(listOf("a"), stops.map { it.id }) }
+    }
+
     @Test fun pointToPointModeMakesTheArrivalActionVisibleWithoutOpeningTheMap() {
         compose.setContent {
             MaterialTheme {

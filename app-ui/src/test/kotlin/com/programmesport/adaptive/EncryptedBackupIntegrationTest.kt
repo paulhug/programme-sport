@@ -21,7 +21,8 @@ import org.robolectric.annotation.GraphicsMode
 @Config(sdk = [34, 36], application = TestSportApplication::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class EncryptedBackupIntegrationTest {
-    @get:Rule val compose = createAndroidComposeRule<MainActivity>()
+    @get:Rule(order=0) val restoreOwner=RestoreBackupOwnerRule()
+    @get:Rule(order=1) val compose = createAndroidComposeRule<MainActivity>()
 
     /** Voir UiJourneyTest.openFromMore : « Profil » n'est plus un onglet depuis la 0.34. */
     private fun openSurface(id: String) { compose.openProductDestination(id) }
@@ -38,15 +39,20 @@ class EncryptedBackupIntegrationTest {
     fun encryptedExportWrongPasswordAndExplicitRestore() {
         val model = ViewModelProvider(compose.activity)[AppModel::class.java]
         val resolver = shadowOf(compose.activity.application.contentResolver)
-        // Today commits daily/week references asynchronously. Finish that entry, then
-        // leave it before resetting the fixture: backup equality needs a stable journal,
-        // not a race between its two real automatic editorial writes and the export.
+        // Today commits real daily/week observations before this export journey.
+        // Preserve those exact facts: dataEpoch recreates Today after restore, and
+        // deleting its observations here would legitimately record them again.
         compose.awaitOrDump("la phrase et le titre Today engagés avant la fixture de sauvegarde") {
             compose.onAllNodesWithTag("today-epigraph").fetchSemanticsNodes().isNotEmpty() &&
                 compose.onAllNodesWithTag("today-week-title").fetchSemanticsNodes().isNotEmpty()
         }
         openSurface("settings")
-        compose.repositoryFixture { model.repo.reset() }
+        val startup = compose.repositoryFixture { model.repo.backup() }
+        assertEquals(2,startup.entries.size)
+        assertTrue(startup.entries.all {it.kind=="editorial_shown" && !it.deleted})
+        assertEquals(setOf(EditorialSlot.DAILY,EditorialSlot.WEEK_TITLE),startup.entries.map {
+            Codec.json.decodeFromString<EditorialShown>(it.payload).slot
+        }.toSet())
         compose.repositoryFixture {
             val activity =
                 Activity(
@@ -63,6 +69,11 @@ class EncryptedBackupIntegrationTest {
             model.repo.put("activity", activity.id, Codec.json.encodeToString(activity))
         }
         val before = compose.repositoryFixture { model.repo.backup() }
+        // No ignored kinds: export/restore must keep both original observations and
+        // this one activity, with every original event ID/payload/timestamp intact.
+        assertEquals(startup.entries + before.entries.single {
+            it.kind=="activity" && it.entity=="protected"
+        },before.entries)
         val uri = Uri.parse("content://backup-test/portable.psbackup")
         val output = ByteArrayOutputStream()
         resolver.registerOutputStream(uri, output)
@@ -84,18 +95,50 @@ class EncryptedBackupIntegrationTest {
         compose.runOnIdle { model.unlockBackup(wrong) }
         idle(model)
         assertTrue(wrong.all { it == '\u0000' })
+        // Exercise the real dialog callback as well as the VM's secret cleanup.
+        // A failed decryption must explain the refusal inside the active dialog;
+        // a snackbar behind its separate window cannot guide a safe retry.
+        compose.onNodeWithText("Mot de passe").performTextReplacement("Un mot de passe incorrect")
+        compose.onNodeWithText("Déchiffrer et vérifier").performClick()
+        idle(model)
+        try {
+            compose.onNode(hasText(EncryptedBackup.FAILURE) and hasAnyAncestor(isDialog()))
+                .assertIsDisplayed()
+        } catch (failure: AssertionError) {
+            throw AssertionError("Restore refusal visibility: busy=${model.busy.value}, error=${model.backupImportError.value}\n" +
+                compose.onAllNodes(isRoot(), useUnmergedTree = true).printToString(maxDepth = 30), failure)
+        }
+        compose.onNodeWithText("Mot de passe").assertTextContains("Un mot de passe incorrect")
+        compose.onAllNodesWithText("Saisis au moins 12 caractères.").assertCountEquals(0)
         assertNull(model.prepared.value)
         assertTrue(model.backupNeedsPassword.value)
         assertEquals(before.entries, compose.repositoryFixture { model.repo.backup() }.entries)
-        compose.runOnIdle { model.unlockBackup("Une longue phrase de test".toCharArray()) }
+        compose.onNodeWithText("Mot de passe").performTextReplacement("Une longue phrase de test")
+        compose.onNodeWithText("Déchiffrer et vérifier").performClick()
         idle(model)
         assertFalse(model.backupNeedsPassword.value)
         assertEquals(before.entries, model.prepared.value?.entries)
         // Decryption only prepares a preview; replacing the journal is a separate action.
         assertEquals(0L, model.dataEpoch.value)
+        // This Room fixture intentionally proves the production fail-closed boundary
+        // before assembling the same authenticated archive owner as LocalDatabase.open.
+        compose.repositoryFixture {
+            try {model.repo.restore(before);fail("A bare Room database must not restore without its encrypted return owner")}
+            catch(refused:IllegalArgumentException) {assertEquals("AUTOMATIC_BACKUP_OWNER_UNAVAILABLE",refused.message)}
+            assertEquals(before.entries,model.repo.backup().entries)
+        }
+        restoreOwner.attach((compose.activity.application as TestSportApplication).fixtureJournalDatabase)
         compose.runOnIdle { model.restore() }
         idle(model)
-        assertEquals(1L, model.dataEpoch.value)
+        assertEquals(model.message.value,1L, model.dataEpoch.value)
+        compose.repositoryFixture {
+            assertEquals(before.entries,model.repo.backup().entries)
+            val points=model.repo.automaticJournalBackups()
+            assertEquals(1,points.size)
+            val previous=model.repo.prepareAutomaticJournalBackup(points.single().id)
+            try {assertEquals(before.entries,previous.entries.toList())}
+            finally {(previous.entries as? java.io.Closeable)?.close()}
+        }
     }
 
     @Test
@@ -121,7 +164,7 @@ class EncryptedBackupIntegrationTest {
             model.exportBackup(uri)
         }
         assertFalse(model.busy.value)
-        assertTrue(model.message.value.orEmpty().contains("Recommencez"))
+        assertTrue(model.message.value.orEmpty().contains("Recommence l"))
     }
 
     @Test
@@ -184,7 +227,7 @@ class EncryptedBackupIntegrationTest {
             model.message.value.orEmpty(),
             model.message.value.orEmpty().contains("Export CSV incomplet"),
         )
-        assertFalse(model.message.value.orEmpty().contains("exporté à votre demande"))
+        assertFalse(model.message.value.orEmpty().contains("exporté à ta demande"))
     }
 
     @Test
@@ -198,7 +241,8 @@ class EncryptedBackupIntegrationTest {
         compose.onNodeWithText("Exporter un CSV non chiffré").performScrollTo().performClick()
         compose.onNodeWithText("Exporter un CSV non chiffré ?").assertExists()
         compose.onNodeWithText("Annuler").performClick()
-        compose.onNodeWithText("Créer une sauvegarde chiffrée").performScrollTo().performClick()
+        compose.onNodeWithText("Sauvegarde et restauration").performScrollTo().performClick()
+        compose.onNodeWithText("Créer une sauvegarde").performScrollTo().performClick()
         compose.onNodeWithText("Choisir le fichier").assertIsNotEnabled()
         compose.onNodeWithText("Mot de passe").performTextReplacement("Une phrase longue de test")
         compose

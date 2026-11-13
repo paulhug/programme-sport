@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.AmbitionPlacement2027JourneyTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:13:35.168Z" hostname="9539f5c5dc39" time="3.976">
+  <properties/>
+  <testcase name="writingKeepsTheReviewedChoiceStableAndReturnsControlsAfterRefusal" classname="com.programmesport.adaptive.AmbitionPlacement2027JourneyTest" time="1.155"/>
+  <testcase name="aRevisionErrorOrAnEditedChoiceCannotConfirmAnOldReview" classname="com.programmesport.adaptive.AmbitionPlacement2027JourneyTest" time="0.425"/>
+  <testcase name="narrowLargeTextKeepsBothThemesReadableAndClosingWritesNothing" classname="com.programmesport.adaptive.AmbitionPlacement2027JourneyTest" time="0.609"/>
+  <testcase name="exactOffGridTimeIsNotChosenByDefaultAndOnlyP4ConfirmCanRequestAWrite" classname="com.programmesport.adaptive.AmbitionPlacement2027JourneyTest" time="0.374"/>
+  <testcase name="thePhoneZoneIsHiddenAndOneGuaranteeFollowsThePrimaryAction" classname="com.programmesport.adaptive.AmbitionPlacement2027JourneyTest" time="0.127"/>
+  <testcase name="exactCarriedMassIsVisibleAndADifferentActivityMassCannotBeConfirmed" classname="com.programmesport.adaptive.AmbitionPlacement2027JourneyTest" time="0.476"/>
+  <testcase name="autumnOverlapRequiresThePersonsExplicitOffsetWithoutPickingTheFirstOccurrence" classname="com.programmesport.adaptive.AmbitionPlacement2027JourneyTest" time="0.795"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

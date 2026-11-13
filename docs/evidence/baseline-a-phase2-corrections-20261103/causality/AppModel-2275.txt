@@ -1,0 +1,20 @@
+Source b03f30262c13c4f205d5cc1511f851f79987396a app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt
+2275:         try {
+2276:             val legacyCleared = withContext(Dispatchers.IO) {
+2277:                 listOf("map-responses", "map-tiles").map {
+2278:                     java.io.File(getApplication<Application>().cacheDir, it).deleteRecursively()
+2279:                 }.all { it }
+2280:             }
+2281:             val result = MapLibreRasterCaching.purge(getApplication<Application>())
+2282:             message.value = when {
+2283:                 legacyCleared && result.contentCleared && result.sdk == MapLibreSdkPurge.ACKNOWLEDGED -> erasedMessage
+2284:                 result.sdk == MapLibreSdkPurge.PENDING -> "$erasedMessage. Le nettoyage du fond de carte se poursuit."
+2285:                 else -> incompleteCleanup
+2286:             }
+2287:         } catch (cancelled: CancellationException) { throw cancelled }
+2288:         catch (_: Exception) {
+2289:             // Data deletion is already committed; cache cleanup cannot turn it into a refusal.
+2290:             message.value = incompleteCleanup
+2291:         }
+2292:     }
+2293: }

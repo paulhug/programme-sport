@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.SecurityIntegrationTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:42:45.363Z" hostname="9539f5c5dc39" time="1.743">
+  <properties/>
+  <testcase name="validTilesStillDecodeFromNetworkBytesAndCache" classname="com.programmesport.adaptive.SecurityIntegrationTest" time="0.081"/>
+  <testcase name="aRejectedFileClearsThePreviousRestorePreviewAndNeverChangesTheJournal" classname="com.programmesport.adaptive.SecurityIntegrationTest" time="0.317"/>
+  <testcase name="malformedOrOversizedEncodedTilesAreRejected" classname="com.programmesport.adaptive.SecurityIntegrationTest" time="0.062"/>
+  <testcase name="deletedRootPayloadCannotReachTheHealthConnectParserAfterRestore" classname="com.programmesport.adaptive.SecurityIntegrationTest" time="1.208"/>
+  <testcase name="oversizedImageDimensionsAreRejectedBeforePixelAllocation" classname="com.programmesport.adaptive.SecurityIntegrationTest" time="0.071"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

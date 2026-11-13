@@ -22,6 +22,7 @@ import org.robolectric.annotation.SQLiteMode
 @Config(sdk = [34], application = TestSportApplication::class)
 @SQLiteMode(SQLiteMode.Mode.NATIVE)
 class SportJournalJourneyTest {
+    @get:org.junit.Rule val restoreOwner=RestoreBackupOwnerRule()
     private val context get() = ApplicationProvider.getApplicationContext<Context>()
     private val boot = "sport-journal-boot"
     private val start = 1_700_000_000_000L
@@ -68,7 +69,7 @@ class SportJournalJourneyTest {
     }
 
     @Test fun aFinishedSessionSurvivesReopenAsOneCompletedActivity() = runBlocking {
-        val name = "sport-done-${UUID.randomUUID()}.db"
+        val name = ShortFixtureDatabaseNames.next(androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>())
         val db = open(name)
         try {
             val drive = Drive(Repository(db), "done", plan, boot)
@@ -95,7 +96,7 @@ class SportJournalJourneyTest {
     }
 
     @Test fun anInterruptedSessionKeepsTheValidatedSetsAsPartial() = runBlocking {
-        val name = "sport-partial-${UUID.randomUUID()}.db"
+        val name = ShortFixtureDatabaseNames.next(androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>())
         val db = open(name)
         try {
             val drive = Drive(Repository(db), "partial", plan, boot)
@@ -123,7 +124,7 @@ class SportJournalJourneyTest {
     }
 
     @Test fun anAbandonWithNoSetIsKeptAndDoesNotFeedTheNextPrescription() = runBlocking {
-        val name = "sport-abandon-${UUID.randomUUID()}.db"
+        val name = ShortFixtureDatabaseNames.next(androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>())
         val db = open(name)
         try {
             val drive = Drive(Repository(db), "abandon", plan, boot)
@@ -157,7 +158,7 @@ class SportJournalJourneyTest {
     }
 
     @Test fun aCorrectionAfterRecordingKeepsTheSameActivityAndMarksItCorrected() = runBlocking {
-        val name = "sport-correct-${UUID.randomUUID()}.db"
+        val name = ShortFixtureDatabaseNames.next(androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>())
         val db = open(name)
         try {
             val repo = Repository(db)
@@ -186,8 +187,8 @@ class SportJournalJourneyTest {
     }
 
     @Test fun anOldActivityWithoutTheCorrectedFieldRestoresAndReopensUnchanged() = runBlocking {
-        val name = "sport-legacy-${UUID.randomUUID()}.db"
-        val other = "sport-legacy-restore-${UUID.randomUUID()}.db"
+        val name = ShortFixtureDatabaseNames.next(androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>())
+        val other = ShortFixtureDatabaseNames.next(androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>())
         val legacy = """{"id":"legacy-walk","sport":"walk","at":$start,"zone":"UTC","sources":[{"origin":"MANUAL","name":"journal antérieur","at":$start}],"state":"COMPLETED"}"""
         val password = "motdepasse-local-uniquement".toCharArray()
         val db = open(name)
@@ -200,8 +201,11 @@ class SportJournalJourneyTest {
             assertEquals(backup.entries, Repository(db).backup().entries)
             val target = open(other)
             try {
+                restoreOwner.attach(target)
                 val inspected = Journal.inspect(EncryptedBackup.decrypt(encrypted, password).toString(Charsets.UTF_8))
-                Repository(target).restore(inspected)
+                val restored=Repository(target)
+                val restoreReceipt=restored.restore(inspected)
+                assertAuthenticatedRestore(restored,restoreReceipt,inspected.entries,emptyList())
             } finally {
                 target.close()
             }
@@ -222,7 +226,7 @@ class SportJournalJourneyTest {
     }
 
     @Test fun aLateHealthImportDoesNotRewritePartialOrDuplicateItsSets() = runBlocking {
-        val name = "sport-health-${UUID.randomUUID()}.db"
+        val name = ShortFixtureDatabaseNames.next(androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>())
         val db = open(name)
         try {
             val repo = Repository(db)

@@ -69,7 +69,9 @@ class RouteItineraryJourneyTest {
             assertEquals(originalIds,ids())
             compose.onNodeWithTag("route-undo-waypoints").performScrollTo().performClick()
             compose.onNodeWithText("1. Lac Sainte-Anne — Ceillac, France").performScrollTo().assertIsDisplayed()
-            compose.onNodeWithContentDescription("Monter l’étape 2").performScrollTo().performClick()
+            val reorder = compose.onNodeWithContentDescription("Maintenir puis glisser l’étape 2").performScrollTo()
+                .fetchSemanticsNode().config[androidx.compose.ui.semantics.SemanticsActions.CustomActions]
+            compose.runOnIdle { assertTrue(reorder.single { it.label == "Déplacer avant" }.action()) }
             compose.onNodeWithText("1. Lac Miroir — Ceillac, France").performScrollTo().assertIsDisplayed()
             restore.emulateSavedInstanceStateRestore()
             compose.onNodeWithText("1. Lac Miroir — Ceillac, France").performScrollTo().assertIsDisplayed()

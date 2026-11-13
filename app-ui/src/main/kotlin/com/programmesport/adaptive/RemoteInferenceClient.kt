@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.ServiceConnection
 import android.os.Bundle
+import android.os.DeadObjectException
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
@@ -47,7 +48,9 @@ internal class RemoteInferenceClient(private val context: Context, private val b
 
     /** Un tour en cours : où livrer les fragments, et la réponse finale. */
     private class PendingChat(val result: CompletableDeferred<String>, val onChunk: (String) -> Unit,
-        val identity: InferenceModelIdentity?)
+        val identity: InferenceModelIdentity?) {
+        @Volatile var stopRequested = false
+    }
     private val pendingChats = ConcurrentHashMap<String, PendingChat>()
     private val pendingPrepares = ConcurrentHashMap<String, CompletableDeferred<String>>()
 
@@ -64,8 +67,8 @@ internal class RemoteInferenceClient(private val context: Context, private val b
                         pendingChats.remove(requestId, chat)
                         chat.result.completeExceptionally(LocalInferenceUnavailable(AssistantFallbackReason.MODEL_FILE_ALTERED,
                             "Identité de la réponse locale refusée."))
-                        signal(InferenceProtocol.MSG_CANCEL, requestId)
-                    } else data?.getString(InferenceProtocol.KEY_CHUNK)?.let { piece -> runCatching { chat.onChunk(piece) } }
+                        signal(InferenceProtocol.MSG_ABANDON, requestId)
+                    } else if (!chat.stopRequested) data?.getString(InferenceProtocol.KEY_CHUNK)?.let { piece -> runCatching { chat.onChunk(piece) } }
                 }
             InferenceProtocol.MSG_CHAT_DONE ->
                 requestId?.let { pendingChats.remove(it) }?.result?.complete(data?.getString(InferenceProtocol.KEY_REPLY).orEmpty())
@@ -91,14 +94,15 @@ internal class RemoteInferenceClient(private val context: Context, private val b
     /** Set by the connection callbacks; read by [rawInfer] so a death becomes a report. */
     @Volatile private var lastProcessDeath: Long = 0L
 
-    private fun failAllPending(cause: AssistantFallbackReason, reason: String, notifyUnavailable: Boolean = true) {
+    private fun failAllPending(cause: AssistantFallbackReason, reason: String, notifyUnavailable: Boolean = true,
+                               recordProcessDeath: Boolean = cause == AssistantFallbackReason.ENGINE_PROCESS_LOST) {
         // Detach the failed generation before notifying the UI. That callback may immediately
         // start a fresh request; it must not be swept up as part of the old process death.
         val chats = pendingChats.values.toList(); pendingChats.clear()
         val prepares = pendingPrepares.values.toList(); pendingPrepares.clear()
         val raw = pendingRaw.values.toList(); pendingRaw.clear()
         if (notifyUnavailable) unavailable(cause)
-        if (cause == AssistantFallbackReason.ENGINE_PROCESS_LOST) lastProcessDeath = System.currentTimeMillis()
+        if (recordProcessDeath) lastProcessDeath = System.currentTimeMillis()
         chats.forEach { it.result.completeExceptionally(LocalInferenceUnavailable(cause, reason)) }
         prepares.forEach { it.completeExceptionally(LocalInferenceUnavailable(cause, reason)) }
         raw.forEach { it.completeExceptionally(LocalInferenceUnavailable(cause, reason)) }
@@ -180,6 +184,26 @@ internal class RemoteInferenceClient(private val context: Context, private val b
         remote ?: throw LocalInferenceUnavailable(AssistantFallbackReason.ENGINE_START_FAILED, "Moteur d'inférence local indisponible.")
     }
 
+    /** A failed Binder send can precede Android's disconnection callback. Retire only its owner. */
+    private fun sendFailed(generation: Long, messenger: Messenger, failure: RemoteException): LocalInferenceUnavailable {
+        val unavailable = LocalInferenceUnavailable(
+            AssistantFallbackReason.ENGINE_PROCESS_LOST, "Moteur d'inférence local indisponible.", failure,
+        )
+        // A too-large transaction is not proof that the service or its other requests died.
+        if (failure is DeadObjectException) synchronized(bindingGate) {
+            if (bindingGeneration.get() == generation && remote === messenger) {
+                bindingGeneration.incrementAndGet()
+                connecting?.completeExceptionally(unavailable)
+                dropBinding()
+                // DeadObjectException may also signal a low-level Binder error. Reset the
+                // connection, but leave claims of actual process death to Android's evidence.
+                failAllPending(AssistantFallbackReason.ENGINE_PROCESS_LOST, "Liaison au moteur local perdue. Nouvel essai possible.",
+                    recordProcessDeath = false)
+            }
+        }
+        return unavailable
+    }
+
     private suspend fun send(what: Int, generation: Long, fill: Bundle.() -> Unit) {
         ensureBound(generation)
         val messenger = messengerFor(generation)
@@ -188,18 +212,18 @@ internal class RemoteInferenceClient(private val context: Context, private val b
         try {
             messenger.send(message)
         } catch (e: RemoteException) {
-            throw LocalInferenceUnavailable(
-                AssistantFallbackReason.ENGINE_PROCESS_LOST, "Moteur d'inférence local indisponible.", e,
-            )
+            throw sendFailed(generation, messenger, e)
         }
     }
 
     /** Envoi sans réponse attendue (interrompre, oublier) : sans effet si le processus n'est pas lié. */
     private fun signal(what: Int, requestId: String? = null) {
-        val messenger = remote ?: return
+        val (generation, messenger) = synchronized(bindingGate) {
+            bindingGeneration.get() to (remote ?: return)
+        }
         runCatching { messenger.send(Message.obtain(null, what).apply {
             if (requestId != null) data = Bundle().apply { putString(InferenceProtocol.KEY_REQUEST_ID, requestId) }
-        }) }
+        }) }.onFailure { if (it is RemoteException) sendFailed(generation, messenger, it) }
     }
 
     /**
@@ -218,8 +242,9 @@ internal class RemoteInferenceClient(private val context: Context, private val b
     ): ChatReplyWire {
         val requestId = UUID.randomUUID().toString()
         val result = CompletableDeferred<String>()
+        val pending = PendingChat(result, onChunk, identity)
         val generation = synchronized(bindingGate) {
-            pendingChats[requestId] = PendingChat(result, onChunk, identity)
+            pendingChats[requestId] = pending
             bindingGeneration.get()
         }
         try {
@@ -232,6 +257,7 @@ internal class RemoteInferenceClient(private val context: Context, private val b
                 putInt(InferenceProtocol.KEY_MAX_OUTPUT, chatOutputLimit(conversation, budget, maxOutput))
                 identity?.let { putString(InferenceProtocol.KEY_MODEL_IDENTITY, Codec.json.encodeToString(it)) }
             }
+            if (pending.stopRequested) signal(InferenceProtocol.MSG_CANCEL, requestId)
             val json = withTimeout(InferenceBudgets.requestTimeoutMs(budget)) { result.await() }
             return Codec.json.decodeFromString<ChatReplyWire>(json).also {
                 identity?.let { expected -> requireInferenceIdentity(expected, it.modelIdentity) }
@@ -239,7 +265,7 @@ internal class RemoteInferenceClient(private val context: Context, private val b
         } catch (e: kotlin.coroutines.cancellation.CancellationException) {
             // Délai dépassé ou attente abandonnée : la génération native ne doit pas continuer
             // pour une réponse que plus personne n'attend.
-            signal(InferenceProtocol.MSG_CANCEL, requestId)
+            signal(InferenceProtocol.MSG_ABANDON, requestId)
             throw e
         } finally {
             pendingChats.remove(requestId)
@@ -274,7 +300,7 @@ internal class RemoteInferenceClient(private val context: Context, private val b
                 identity?.let { expected -> requireInferenceIdentity(expected, it.modelIdentity) }
             }
         } catch (cancelled: kotlinx.coroutines.CancellationException) {
-            signal(InferenceProtocol.MSG_CANCEL, requestId)
+            signal(InferenceProtocol.MSG_ABANDON, requestId)
             throw cancelled
         } finally {
             pendingPrepares.remove(requestId)
@@ -283,7 +309,10 @@ internal class RemoteInferenceClient(private val context: Context, private val b
 
     /** Arrête la génération en cours : le tour se termine par une réponse marquée interrompue. */
     fun cancelChat() {
-        pendingChats.keys.toList().forEach { signal(InferenceProtocol.MSG_CANCEL, it) }
+        pendingChats.entries.toList().forEach { (id, pending) ->
+            pending.stopRequested = true
+            signal(InferenceProtocol.MSG_CANCEL, id)
+        }
     }
 
     /** La conversation du moteur sera reconstruite au prochain tour. */
@@ -355,14 +384,12 @@ internal class RemoteInferenceClient(private val context: Context, private val b
             messenger.send(message)
         } catch (e: RemoteException) {
             pendingRaw.remove(requestId)
-            throw LocalInferenceUnavailable(
-                AssistantFallbackReason.ENGINE_PROCESS_LOST, "Moteur d'inférence local indisponible.", e,
-            )
+            throw sendFailed(generation, messenger, e)
         }
         val json = try {
             withTimeout(timeoutMs + 15_000L) { deferred.await() }
         } catch (cancelled: kotlinx.coroutines.CancellationException) {
-            signal(InferenceProtocol.MSG_CANCEL, requestId)
+            signal(InferenceProtocol.MSG_ABANDON, requestId)
             throw cancelled
         } finally {
             pendingRaw.remove(requestId)

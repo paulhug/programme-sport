@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.HealthFactsReadingTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:29:49.098Z" hostname="9539f5c5dc39" time="0.284">
+  <properties/>
+  <testcase name="nineDaysTwoProducersSleepWeightStepsStayExact" classname="com.programmesport.adaptive.HealthFactsReadingTest" time="0.093"/>
+  <testcase name="excludedWeightStaysVisibleAndNeverLatest" classname="com.programmesport.adaptive.HealthFactsReadingTest" time="0.036"/>
+  <testcase name="dstNightsKeepRealDurations" classname="com.programmesport.adaptive.HealthFactsReadingTest" time="0.03"/>
+  <testcase name="tooLongWindowRefusesEntirelyWithoutLeakingValues" classname="com.programmesport.adaptive.HealthFactsReadingTest" time="0.065"/>
+  <testcase name="redactedToStringEverywhere" classname="com.programmesport.adaptive.HealthFactsReadingTest" time="0.013"/>
+  <testcase name="overlappingSameProducerStepsInvalidateDayTotalHonestly" classname="com.programmesport.adaptive.HealthFactsReadingTest" time="0.043"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

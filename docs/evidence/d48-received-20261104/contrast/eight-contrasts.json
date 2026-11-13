@@ -1,0 +1,103 @@
+{
+  "contract": "D48 mode-matched 2traces x4backgrounds =8pairs",
+  "clause_source": "Claude152aa39f254ea866ea594d259fef86a67036d983",
+  "pairs": [
+    {
+      "mode": "light",
+      "role": "route",
+      "line_hex": "#0A5A4B",
+      "background": "forest",
+      "background_hex": "#CDDCC8",
+      "line_relative_luminance": 0.07884858478092911,
+      "background_relative_luminance": 0.6833566577150078,
+      "contrast": 5.691615930139047,
+      "contour_counted": false
+    },
+    {
+      "mode": "light",
+      "role": "route",
+      "line_hex": "#0A5A4B",
+      "background": "water",
+      "background_hex": "#8DBDCF",
+      "line_relative_luminance": 0.07884858478092911,
+      "background_relative_luminance": 0.4656290625354777,
+      "contrast": 4.001821699572101,
+      "contour_counted": false
+    },
+    {
+      "mode": "light",
+      "role": "measured",
+      "line_hex": "#55389F",
+      "background": "forest",
+      "background_hex": "#CDDCC8",
+      "line_relative_luminance": 0.07262844813634493,
+      "background_relative_luminance": 0.6833566577150078,
+      "contrast": 5.980314265247997,
+      "contour_counted": false
+    },
+    {
+      "mode": "light",
+      "role": "measured",
+      "line_hex": "#55389F",
+      "background": "water",
+      "background_hex": "#8DBDCF",
+      "line_relative_luminance": 0.07262844813634493,
+      "background_relative_luminance": 0.4656290625354777,
+      "contrast": 4.204807859609978,
+      "contour_counted": false
+    },
+    {
+      "mode": "dark",
+      "role": "route",
+      "line_hex": "#4FD1B3",
+      "background": "forest",
+      "background_hex": "#25332A",
+      "line_relative_luminance": 0.5051786636772344,
+      "background_relative_luminance": 0.029281348888850086,
+      "contrast": 7.002638974465194,
+      "contour_counted": false
+    },
+    {
+      "mode": "dark",
+      "role": "route",
+      "line_hex": "#4FD1B3",
+      "background": "water",
+      "background_hex": "#28485A",
+      "line_relative_luminance": 0.5051786636772344,
+      "background_relative_luminance": 0.05824031107366548,
+      "contrast": 5.129130341277333,
+      "contour_counted": false
+    },
+    {
+      "mode": "dark",
+      "role": "measured",
+      "line_hex": "#B79CF0",
+      "background": "forest",
+      "background_hex": "#25332A",
+      "line_relative_luminance": 0.40135484088200746,
+      "background_relative_luminance": 0.029281348888850086,
+      "contrast": 5.6930772143495245,
+      "contour_counted": false
+    },
+    {
+      "mode": "dark",
+      "role": "measured",
+      "line_hex": "#B79CF0",
+      "background": "water",
+      "background_hex": "#28485A",
+      "line_relative_luminance": 0.40135484088200746,
+      "background_relative_luminance": 0.05824031107366548,
+      "contrast": 4.169932961249781,
+      "contour_counted": false
+    }
+  ],
+  "minimum_contrast": 4.001821699572101,
+  "contour_each_side_style_px": 1.5,
+  "contour_light": "#FFFFFF",
+  "contour_dark": "#111312",
+  "literal_each_hex_against_all_four_impossible": {
+    "max_line_luminance_against_light_water": 0.12187635417849256,
+    "min_line_luminance_against_dark_water": 0.27472093322099644
+  },
+  "visual_visa_acquired": false
+}

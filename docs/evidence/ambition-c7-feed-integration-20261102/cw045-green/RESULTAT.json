@@ -1,0 +1,55 @@
+{
+  "sourceCode": "fb61ea3402e96a5db54b6797f6f9cf4854ef5243",
+  "compiledHead": "135d3e6933c27fc72dc9e48a05557e92337ae9a0",
+  "status": "TARGETED_GREEN",
+  "total": 10,
+  "suites": [
+    {
+      "name": "com.programmesport.experience.ambition.AmbitionPathTimelineTest",
+      "tests": "3",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "timestamp": "2026-11-02T12:00:33.786Z",
+      "sha256": "f5ff6f8ca25ee92ffe8fad0f10ac9640978f7299fbce9ebbc85289220885251b"
+    },
+    {
+      "name": "com.programmesport.experience.ambition.AmbitionPathFeedScenesTest",
+      "tests": "3",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "timestamp": "2026-11-02T12:00:33.879Z",
+      "sha256": "822b3448e5a1f1a353736a1fd9fcd821634fea52e0abd54e468efe8c3ba3ce3b"
+    },
+    {
+      "name": "com.programmesport.adaptive.AmbitionPathTimeline2027Test",
+      "tests": "1",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "timestamp": "2026-11-02T12:02:29.487Z",
+      "sha256": "5ce07cdee4b280317ea80ed129cd80c0fa8ee30e225bcc1070ae5f1b335812a6"
+    },
+    {
+      "name": "com.programmesport.adaptive.AmbitionPathFeed2027Test",
+      "tests": "2",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "timestamp": "2026-11-02T12:02:17.950Z",
+      "sha256": "10d9d274bccc485a2892b1a8054671a1ecbd2514491588bbd25679107f95aa71"
+    },
+    {
+      "name": "com.programmesport.adaptive.AmbitionPathFeedApplicationJourneyTest",
+      "tests": "1",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "timestamp": "2026-11-02T12:02:21.748Z",
+      "sha256": "0274c6eff695e33074be8b8b2fb64b4db3d7078619ce1373e8f9e1d2d686f6e7"
+    }
+  ],
+  "physicalAndroid": false,
+  "generalSuite": false
+}

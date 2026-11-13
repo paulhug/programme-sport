@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.experience.copilot.CopilotReadingsTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:09:16.441Z" hostname="9539f5c5dc39" time="0.095">
+  <properties/>
+  <testcase name="interfaceAndCopilotReturnSameStructuredFiguresFromComposer" classname="com.programmesport.experience.copilot.CopilotReadingsTest" time="0.045"/>
+  <testcase name="modelSelectionUsesClosedCatalogueAndCannotExecutePreparedCards" classname="com.programmesport.experience.copilot.CopilotReadingsTest" time="0.015"/>
+  <testcase name="muscleContextRetainsIdentityAndHealthIsNeverReadThroughThisBridge" classname="com.programmesport.experience.copilot.CopilotReadingsTest" time="0.01"/>
+  <testcase name="anatomyRoleWeightsNeverBecomeCompletedSets" classname="com.programmesport.experience.copilot.CopilotReadingsTest" time="0.008"/>
+  <testcase name="missingObjectsAndUndeclaredReadingsFailClosed" classname="com.programmesport.experience.copilot.CopilotReadingsTest" time="0.007"/>
+  <testcase name="periodAndTestReadingsKeepRealIdentitiesAndDates" classname="com.programmesport.experience.copilot.CopilotReadingsTest" time="0.009"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

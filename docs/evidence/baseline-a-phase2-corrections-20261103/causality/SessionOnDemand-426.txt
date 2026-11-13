@@ -1,0 +1,18 @@
+Source b03f30262c13c4f205d5cc1511f851f79987396a engine-core/src/main/kotlin/com/programmesport/SessionOnDemand.kt
+426:                 blockers.add(reason(Code.CLIMBING_NOT_PRESCRIBABLE, "Escalade : le catalogue ne définit aucune fiche technique d'escalade permettant une prescription structurée sûre (aucune compétence d'escalade supposée). La pratique libre d'escalade reste enregistrable dans le journal ; une prescription structurée exigerait des fiches techniques réelles au catalogue.",
+427:                     Facts(sport = "climb"), Alternative(Action.RECORD_FREE_PRACTICE, sport = "climb")))
+428:                 null
+429:             }
+430:         }
+431:         if (skeleton == null) {
+432:             if (request.runKind != null && request.runKind != RunSessionsOnDemand.Kind.EASY) {
+433:                 // Refus d'un type de course : la voie de calibration est DITE par les
+434:                 // bloqueurs ci-dessus ; la course facile reste explicitement offerte
+435:                 // comme alternative — aucune impasse, aucune boucle de confirmations.
+436:                 blockers.add(reason(Code.GUIDANCE_EASY_RUN_AVAILABLE, "La course facile reste disponible : elle est toujours proposable prudemment, sans référence.",
+437:                     Facts(sport = "run", runKind = request.runKind), Alternative(Action.SWITCH_TO_EASY_RUN, sport = "run", runKind = RunSessionsOnDemand.Kind.EASY)))
+438:                 if (blockers.size == 1)
+439:                     blockers.add(reason(Code.RUN_KIND_NOT_PRESCRIBABLE, "Le type de course « ${request.runKind.label} » ne peut pas être prescrit dans ce contexte.",
+440:                         Facts(sport = "run", runKind = request.runKind)))
+441:             } else if (focused) {
+442:                 blockers.add(reason(Code.FOCUS_NOT_COVERED, "Aucun exercice du catalogue ne couvre le type « ${focus.label} » avec le matériel réellement disponible (${if (effectiveEquipmentIds.isEmpty()) "aucun" else effectiveEquipmentIds.joinToString()}). Aucune séance « équivalente » n'est inventée : élargis le matériel déclaré ou choisis un autre type.",

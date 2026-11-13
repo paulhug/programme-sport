@@ -41,8 +41,10 @@ class HealthAutoReader(
         try {
             val initial = store.load()
             val config = initial.config
+            // A deliberate foreground read is independent from scheduling consent.
+            val explicitForeground = force && !background
             if (
-                !config.enabled ||
+                (!config.enabled && !explicitForeground) ||
                     initial.generation != generation ||
                     (background && !config.background)
             )
@@ -66,11 +68,17 @@ class HealthAutoReader(
                         ),
                     )
             }
-            suspend fun check(): HealthAccess {
+            fun ensureGeneration() {
                 val current = store.load()
-                if (current.generation != generation || !current.config.enabled)
+                if (current.generation != generation || (!current.config.enabled && !explicitForeground))
                     throw CancellationException("Consent changed")
+            }
+            suspend fun check(): HealthAccess {
+                ensureGeneration()
                 val access = gateway.access()
+                // Access inspection can suspend while consent/configuration changes.
+                // Revalidate its generation before this result may authorize a checkpoint write.
+                ensureGeneration()
                 if (access.availability != HealthAvailability.AVAILABLE)
                     throw HealthServiceUnavailable()
                 if (
@@ -100,6 +108,8 @@ class HealthAutoReader(
                         return@withTimeout HealthAutoResult.DONE
                     }
                     val elapsed = initial.lastAttempt?.let { now - it }
+                    // A denied permission or missing provider is not a completed read.
+                    // Once check() succeeds again, lifecycle recovery must run immediately.
                     if (
                         !force &&
                             initial.status !in
@@ -107,6 +117,8 @@ class HealthAutoReader(
                                     HealthAutoStatus.READING,
                                     HealthAutoStatus.INTERRUPTED,
                                     HealthAutoStatus.RETRY,
+                                    HealthAutoStatus.PERMISSION_REQUIRED,
+                                    HealthAutoStatus.UNAVAILABLE,
                                 ) &&
                             elapsed != null &&
                             elapsed in 0 until 15 * 60_000
@@ -168,9 +180,22 @@ class HealthAutoReader(
             } catch (_: SecurityException) {
                 update(HealthAutoStatus.PERMISSION_REQUIRED)
                 // A revoked category's unconfirmed data is removed; confirmed history stays local.
-                val access = gateway.access()
-                if (access.availability == HealthAvailability.AVAILABLE)
+                try {
+                    ensureGeneration()
+                    val access = gateway.access()
+                    // Recovery must not clear another configuration’s pending preview.
+                    ensureGeneration()
+                    if (access.availability != HealthAvailability.AVAILABLE) {
+                        update(HealthAutoStatus.UNAVAILABLE)
+                        return HealthAutoResult.RETRY
+                    }
                     HealthSynchronizer(gateway, pending).pending(access.granted)
+                } catch (e: Exception) {
+                    if (e is CancellationException && e !is TimeoutCancellationException) throw e
+                    // A failed permission recheck or checkpoint cleanup is not a
+                    // completed block. Preserve pending data and retry recovery.
+                    return HealthAutoResult.RETRY
+                }
                 return HealthAutoResult.BLOCKED
             } catch (_: HealthServiceUnavailable) {
                 update(HealthAutoStatus.UNAVAILABLE)

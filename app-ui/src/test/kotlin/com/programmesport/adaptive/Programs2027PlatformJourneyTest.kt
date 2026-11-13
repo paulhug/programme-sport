@@ -20,6 +20,7 @@ class Programs2027PlatformJourneyTest {
         compose.repositoryFixture { vm.repo.reset() }
         compose.waitUntil(20_000) { compose.onAllNodes(isRoot()).fetchSemanticsNodes(); vm.state.value.loaded && vm.state.value.emptyExceptTodayEditorial }
         compose.openProductDestination("programs")
+        compose.onNodeWithText("Voir les préparations et objectifs existants").assertIsDisplayed().performClick()
         compose.waitUntil(20_000) { compose.onAllNodesWithTag("program-adaptive").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("program-adaptive").performScrollTo().performClick()
         compose.waitUntil(20_000) { compose.onAllNodesWithText("Voir la séance complète").fetchSemanticsNodes().isNotEmpty() }
@@ -36,6 +37,7 @@ class Programs2027PlatformJourneyTest {
         val protocol = vm.pack.tests.first { it.guided?.mode == BenchmarkMode.FIXED_REPS }
         val guide = requireNotNull(protocol.guided)
         compose.openProductDestination("programs")
+        compose.onNodeWithText("Voir les préparations et objectifs existants").assertIsDisplayed().performClick()
         compose.openCatalogEntry(protocol.id)
         compose.onNodeWithTag("program-aim-${protocol.id}").performScrollTo().performClick()
         compose.onNodeWithText("Objectif par exercice").assertExists()
@@ -64,7 +66,7 @@ class Programs2027PlatformJourneyTest {
         compose.waitUntil(20_000) { compose.onAllNodesWithTag("program-test-${protocol.id}").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("program-test-${protocol.id}").assertExists()
         compose.onNodeWithTag("program-${goal.id}").performScrollTo().performClick()
-        compose.waitUntil(20_000) { compose.onAllNodesWithText("VOTRE TRAJECTOIRE").fetchSemanticsNodes().isNotEmpty() }
+        compose.waitUntil(20_000) { compose.onAllNodesWithText("TA TRAJECTOIRE").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithText("SYNTHETIC-seeded-goal", substring = true).assertExists()
         compose.runOnIdle { compose.activity.onBackPressedDispatcher.onBackPressed() }
         compose.waitUntil(20_000) { compose.onAllNodesWithTag("program-${goal.id}").fetchSemanticsNodes().isNotEmpty() }

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.IntentArbiterTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-11-01T03:14:45.243Z" hostname="307fb7d058d1" time="0.109">
+  <properties/>
+  <testcase name="painAndCalculationsAreNeverArbitrated" classname="com.programmesport.IntentArbiterTest" time="0.046"/>
+  <testcase name="theVerdictIsReadFromTheModelJson" classname="com.programmesport.IntentArbiterTest" time="0.0"/>
+  <testcase name="aRealRequestStaysARequest" classname="com.programmesport.IntentArbiterTest" time="0.007"/>
+  <testcase name="aQuestionIsNeverTurnedIntoThePlanOfTheGoal" classname="com.programmesport.IntentArbiterTest" time="0.051"/>
+  <testcase name="noVerdictChangesNothing" classname="com.programmesport.IntentArbiterTest" time="0.005"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

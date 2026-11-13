@@ -1,0 +1,122 @@
+{
+  "kind": "FINAL_INDEPENDENT_PLANNING_POSTURE_RECEIPT",
+  "source": "bebf2b700fa544c26ff2e3dd288fbe87246a60f0",
+  "tree": "314fc241c627fa085eec3fe780ec2a86af5906e4",
+  "runClosedUtc": "2026-11-05T02:32:13.902029+00:00",
+  "osExit": 0,
+  "gatePassed": true,
+  "freshActualCases": [
+    {
+      "class": "com.programmesport.adaptive.PlanningPendingWriteJourneyTest",
+      "name": "completingAnOlderSaveCannotDismissTheNewCourseDraftOpenedWhileItWasPending",
+      "status": "PASS"
+    },
+    {
+      "class": "com.programmesport.adaptive.PlanningConcurrentEditJourneyTest",
+      "name": "unchangedReviewWritesOnceAndKeepsItsReceiptAndUndo",
+      "status": "PASS"
+    },
+    {
+      "class": "com.programmesport.adaptive.PlanningConcurrentEditJourneyTest",
+      "name": "aConcurrentEditCannotBeOverwrittenAndExplicitRereadCanThenBeSaved",
+      "status": "PASS"
+    },
+    {
+      "class": "com.programmesport.adaptive.PlanningConcurrentEditJourneyTest",
+      "name": "leavingAStaleEditDoesNotCarryItsRefusalIntoANewCourse",
+      "status": "PASS"
+    }
+  ],
+  "counts": {
+    "PASS": 4,
+    "FAIL": 0,
+    "ERROR": 0,
+    "SKIP": 0
+  },
+  "summarySha256": "5638967a3bae3c3356393c33b687a49276bd4d5bd044827319a4d91a7189cea3",
+  "exitSha256": "4c844ebb67b4adce4928944c8e5a9ca8d2824550539ee10580dda54aa0302be2",
+  "xmlHashesVerified": [
+    {
+      "path": "/tmp/qualification-planning-viewport-20261105/junit/app-ui/TEST-com.programmesport.adaptive.PlanningPendingWriteJourneyTest.xml",
+      "sha256": "0fe68a862a73bb8810331923fbf37aff42f0533bf0ebe9a743cc744509d94ab7",
+      "fresh": true
+    },
+    {
+      "path": "/tmp/qualification-planning-viewport-20261105/junit/app-ui/TEST-com.programmesport.adaptive.PlanningConcurrentEditJourneyTest.xml",
+      "sha256": "1fe8c70aecdf6257873c5ed2f9728b666a3fc41d47ffbcfd21353b5ae01696fa",
+      "fresh": true
+    }
+  ],
+  "lint": {
+    "errors": 0,
+    "warnings": 98,
+    "hints": 8,
+    "executedAndFresh": true
+  },
+  "androidTestCompilationExecuted": true,
+  "helpersSourceSdkUnchanged": true,
+  "originalProbeManifest": {
+    "source": "bebf2b700fa544c26ff2e3dd288fbe87246a60f0",
+    "cases": "PlanningPendingWriteJourneyTest SDK34",
+    "scope": "host Robolectric semantics and real action only; no physical screen measurement",
+    "originalsByteExact": true,
+    "files": [
+      {
+        "origin": "/tmp/qualification-planning-viewport-20261105/test-tmp/planning-pending-after_expand_recreated_sheet-1786265616398732003.json",
+        "name": "planning-pending-after_expand_recreated_sheet-1786265616398732003.json",
+        "bytes": 336,
+        "sha256": "83b29be4d76464d4d55b45567a4cecd7949ee31d253909ce2399974105589bdc",
+        "phase": "after_expand_recreated_sheet"
+      },
+      {
+        "origin": "/tmp/qualification-planning-viewport-20261105/test-tmp/planning-pending-before_expand_recreated_sheet-7667637189547584757.json",
+        "name": "planning-pending-before_expand_recreated_sheet-7667637189547584757.json",
+        "bytes": 341,
+        "sha256": "f30b08a7a28528836d6a8613ba19c33e9d69f945e4b2ecab435099831e523479",
+        "phase": "before_expand_recreated_sheet"
+      }
+    ]
+  },
+  "originalManifestSha256": "6dba5b97cbfabe0f0b9986a6a185871a5e8c296a96c9af726234eef4873d254f",
+  "verifiedPosture": {
+    "before": {
+      "expand": 1,
+      "collapse": 0,
+      "submitY": [
+        1259,
+        1311
+      ],
+      "sheetY": [
+        494,
+        1337
+      ]
+    },
+    "after": {
+      "expand": 0,
+      "collapse": 1,
+      "submitY": [
+        813,
+        865
+      ],
+      "sheetY": [
+        48,
+        891
+      ]
+    },
+    "windowHeight": 891,
+    "translationPixels": -446,
+    "scrollValueAndMaxUnchanged": [
+      0,
+      54
+    ]
+  },
+  "conclusion": "Actual partial sheet posture and real Expand restored accessible submit while exact draft and single canonical write assertions passed.",
+  "limits": [
+    "Reason the sheet became partial is not directly traced; computed recreation remains source-supported hypothesis only",
+    "Host Robolectric semantics and real action, not S21 or MapLibre GL/pixel performance",
+    "This is the exact Planning4 targeted receipt, not nine-module qualification or a transferred historical total"
+  ],
+  "productOwnershipFixSha256Unchanged": "af712e1c14ee6aed1a65674961beab74116e6a3e8dc05a4f9461a22e95fa5d2c",
+  "originalStaticAndPreliminaryReviewsPreserved": true,
+  "noReviewerGradleAdbOrProductEdits": true
+}

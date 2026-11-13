@@ -1,0 +1,43 @@
+diff --git a/app-ui/src/test/kotlin/com/programmesport/adaptive/ShadowRestoreFixtureOs.kt b/app-ui/src/test/kotlin/com/programmesport/adaptive/ShadowRestoreFixtureOs.kt
+index e755feb5..f1d0cf3e 100644
+--- a/app-ui/src/test/kotlin/com/programmesport/adaptive/ShadowRestoreFixtureOs.kt
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/ShadowRestoreFixtureOs.kt
+@@ -96,21 +96,34 @@ internal object RestoreFixtureDirectorySync {
+ @Implements(Os::class)
+ class ShadowRestoreFixtureOs {
+     companion object {
++        // Robolectric's reflection bridge wraps checked exceptions. Preserve only
++        // the declared Os errno exception; unrelated runtime failures stay intact.
++        private inline fun <T> originalErrno(block:()->T):T = try {block()}
++        catch(wrapped:RuntimeException) {
++            val errno=wrapped.cause as? ErrnoException
++            if(errno!=null)throw errno
++            throw wrapped
++        }
++
+         @JvmStatic @Implementation
+         fun open(path:String?,flags:Int,mode:Int):FileDescriptor =
+-            path?.let {RestoreFixtureDirectorySync.open(it,flags)} ?: Shadow.directlyOn<FileDescriptor,Os>(Os::class.java,"open",
+-                from(String::class.java,path),from(Int::class.javaPrimitiveType!!,flags),from(Int::class.javaPrimitiveType!!,mode))
++            path?.let {RestoreFixtureDirectorySync.open(it,flags)} ?: originalErrno {
++                Shadow.directlyOn<FileDescriptor,Os>(Os::class.java,"open",
++                    from(String::class.java,path),from(Int::class.javaPrimitiveType!!,flags),from(Int::class.javaPrimitiveType!!,mode))
++            }
+ 
+         @JvmStatic @Implementation
+         fun fsync(fd:FileDescriptor?) {
+-            if(fd==null || !RestoreFixtureDirectorySync.fsync(fd))
++            if(fd==null || !RestoreFixtureDirectorySync.fsync(fd)) originalErrno {
+                 Shadow.directlyOn<Any?,Os>(Os::class.java,"fsync",from(FileDescriptor::class.java,fd))
++            }
+         }
+ 
+         @JvmStatic @Implementation
+         fun close(fd:FileDescriptor?) {
+-            if(fd==null || !RestoreFixtureDirectorySync.close(fd))
++            if(fd==null || !RestoreFixtureDirectorySync.close(fd)) originalErrno {
+                 Shadow.directlyOn<Any?,Os>(Os::class.java,"close",from(FileDescriptor::class.java,fd))
++            }
+         }
+     }
+ }

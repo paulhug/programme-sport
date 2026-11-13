@@ -1,0 +1,271 @@
+{
+  "source": "8955a6b48947c96a704cdb9d249d941b9d85dfd3",
+  "exitCode": 0,
+  "gatePassed": true,
+  "checks": {
+    "actualExitZero": true,
+    "terminalSuccess": true,
+    "exactTwoEmptyCasesAllPassing": true,
+    "sourceAndSdkUnchanged": true,
+    "screensAndTreesExist": true,
+    "exportsNonempty": true
+  },
+  "reportProvenance": {
+    "app-ui": "/workspace/reception-guard/app-ui/build/test-results/testDebugUnitTest"
+  },
+  "reportLocationNote": "Default central app XML used deliberately; original paths recorded before copying into receipt.",
+  "hostCases": {
+    "passed": 2
+  },
+  "suites": [
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.EmptyStatesTourCaptureTest",
+      "xml": "junit/app-ui/TEST-com.programmesport.adaptive.EmptyStatesTourCaptureTest.xml",
+      "sha256": "92b863a01dbe85e067edf0512c96361d54e4ce741d8529fc7380660787a575f7",
+      "observedOriginalXml": "/workspace/reception-guard/app-ui/build/test-results/testDebugUnitTest/TEST-com.programmesport.adaptive.EmptyStatesTourCaptureTest.xml"
+    }
+  ],
+  "cases": [
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.EmptyStatesTourCaptureTest",
+      "case": "tourOfEveryUniverseWithAnEmptyJournal",
+      "status": "passed",
+      "xml": "junit/app-ui/TEST-com.programmesport.adaptive.EmptyStatesTourCaptureTest.xml"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.EmptyStatesTourCaptureTest",
+      "case": "tourOfTheSessionStudio",
+      "status": "passed",
+      "xml": "junit/app-ui/TEST-com.programmesport.adaptive.EmptyStatesTourCaptureTest.xml"
+    }
+  ],
+  "exportCounts": {
+    "PNG": 17,
+    "semantic-tree": 17
+  },
+  "exports": [
+    {
+      "kind": "PNG",
+      "path": "exports/screenshots/empty-11-assistant.png",
+      "bytes": 129922,
+      "sha256": "931df56030c61eb1c66cf18416105aa799ea2094dce7ec1ac42118460a501d7a"
+    },
+    {
+      "kind": "PNG",
+      "path": "exports/screenshots/empty-02-fil.png",
+      "bytes": 180075,
+      "sha256": "ae5ca4e713ee1ccc801c1e716ac938243bca35fb3a94cfc0bdc81be6ad1b7fc4"
+    },
+    {
+      "kind": "semantic-tree",
+      "path": "exports/screenshots/empty-03-chapitres.txt",
+      "bytes": 15331,
+      "sha256": "be87dbe75e115dad98f28a723c31c584ebef480c822314148689125b5e159903"
+    },
+    {
+      "kind": "semantic-tree",
+      "path": "exports/screenshots/empty-21-studio-ajouter-r1.txt",
+      "bytes": 33192,
+      "sha256": "2eff6ce5472c785b167c288fbded70095e6b08c8cde6ee2f022f1bf6c46e35ef"
+    },
+    {
+      "kind": "semantic-tree",
+      "path": "exports/screenshots/empty-04-entrainer-seances.txt",
+      "bytes": 37094,
+      "sha256": "e687b329e5c8be4c55d05185a095f08b2047c1c62b64919a602430e709964d44"
+    },
+    {
+      "kind": "semantic-tree",
+      "path": "exports/screenshots/empty-05-entrainer-programmes.txt",
+      "bytes": 12679,
+      "sha256": "627e5a92d25ee01e48ebf08b1e304e5b67d0e864f918e5e112a830ca2fd0843f"
+    },
+    {
+      "kind": "semantic-tree",
+      "path": "exports/screenshots/empty-01-jour.txt",
+      "bytes": 49081,
+      "sha256": "e65482d5401e61c52ce771205622ab9f76b99f8f067a95f9c3d1eb7f2f6c1091"
+    },
+    {
+      "kind": "PNG",
+      "path": "exports/screenshots/empty-22-studio-modeles-r1.png",
+      "bytes": 56891,
+      "sha256": "5e63823a6a2a76d99f139d2609f08282883124fcdcf9fad48782f63ced8c5d0b"
+    },
+    {
+      "kind": "semantic-tree",
+      "path": "exports/screenshots/empty-07-explorer.txt",
+      "bytes": 17631,
+      "sha256": "d4d5c46ddee7a2a6dd8a6824fcfb4aedf4ccb7d7de48b6a43a9e3ef88ae08aac"
+    },
+    {
+      "kind": "semantic-tree",
+      "path": "exports/screenshots/empty-21-studio-ajouter.txt",
+      "bytes": 74933,
+      "sha256": "6d7988ef3538a7befe354759d3239e286a3459eaae0650d06a14f1730beaec09"
+    },
+    {
+      "kind": "PNG",
+      "path": "exports/screenshots/empty-03-chapitres.png",
+      "bytes": 149358,
+      "sha256": "a5223b386468009fbad570e4f2cf44daad326f6928ccde9ad859f6ddbbb0db6e"
+    },
+    {
+      "kind": "semantic-tree",
+      "path": "exports/screenshots/empty-20-studio-seance.txt",
+      "bytes": 74933,
+      "sha256": "6d7988ef3538a7befe354759d3239e286a3459eaae0650d06a14f1730beaec09"
+    },
+    {
+      "kind": "PNG",
+      "path": "exports/screenshots/empty-21-studio-ajouter-r1.png",
+      "bytes": 59770,
+      "sha256": "ab8dbf37d8442dc280c5f1cbc88d03ee6783906f3b9b99217973a342f1311b0d"
+    },
+    {
+      "kind": "PNG",
+      "path": "exports/screenshots/empty-10-progres.png",
+      "bytes": 199179,
+      "sha256": "ac173dbc3b2b645515f1e61718f29eaabdba1ca3bc85788fc72e51b503274aa7"
+    },
+    {
+      "kind": "PNG",
+      "path": "exports/screenshots/empty-04-entrainer-seances.png",
+      "bytes": 273280,
+      "sha256": "4aae43987a173939941195e1a9a443d26f354bf97561ed2ecf438d7dc18b9136"
+    },
+    {
+      "kind": "semantic-tree",
+      "path": "exports/screenshots/empty-22-studio-modeles-r1.txt",
+      "bytes": 10566,
+      "sha256": "6f5b87bbdf7228450dffc681c68b21cc4501e75bd39613ea82c4443f6bfe2ae5"
+    },
+    {
+      "kind": "PNG",
+      "path": "exports/screenshots/empty-08-corps.png",
+      "bytes": 158788,
+      "sha256": "52635f75aa60c693fbdd575fb28177ea037131e90fdaf558da0fc27192da2e1c"
+    },
+    {
+      "kind": "PNG",
+      "path": "exports/screenshots/empty-06-entrainer-exercices.png",
+      "bytes": 178091,
+      "sha256": "678f67f077039e678343908ed2a375c7d4e182d3e8759635886031116f64af4d"
+    },
+    {
+      "kind": "semantic-tree",
+      "path": "exports/screenshots/empty-02-fil.txt",
+      "bytes": 26985,
+      "sha256": "d18f3854f03ec013d3f454135dfb92a94329b2e31d3aa4331e0b4c7ba4785be8"
+    },
+    {
+      "kind": "semantic-tree",
+      "path": "exports/screenshots/empty-09-sante.txt",
+      "bytes": 11242,
+      "sha256": "2f8b5cc27b0ba2a38823770c93f336e9407a2da43a30b00735f7c7a0c1bc7f28"
+    },
+    {
+      "kind": "PNG",
+      "path": "exports/screenshots/empty-05-entrainer-programmes.png",
+      "bytes": 167337,
+      "sha256": "6d840623740d8adf1c04cff9441ca717b5cf674c9a6b2a6b859f7295d9f592ac"
+    },
+    {
+      "kind": "PNG",
+      "path": "exports/screenshots/empty-09-sante.png",
+      "bytes": 162270,
+      "sha256": "25a12fcef06f8849acdb1149d562e0dafacfeb0897d79f3ee3b274eba22573f7"
+    },
+    {
+      "kind": "semantic-tree",
+      "path": "exports/screenshots/empty-10-progres.txt",
+      "bytes": 38068,
+      "sha256": "3ae662d64c831bdd925f3c7a835b6befa13db6067a3774f6ee2a95f2dffb478c"
+    },
+    {
+      "kind": "PNG",
+      "path": "exports/screenshots/empty-20-studio-seance-r1.png",
+      "bytes": 59770,
+      "sha256": "ab8dbf37d8442dc280c5f1cbc88d03ee6783906f3b9b99217973a342f1311b0d"
+    },
+    {
+      "kind": "semantic-tree",
+      "path": "exports/screenshots/empty-11-assistant.txt",
+      "bytes": 21408,
+      "sha256": "37394aca3b15f3a4fed11b6b3ff04048110a42c45d6164f7e02353488175308f"
+    },
+    {
+      "kind": "PNG",
+      "path": "exports/screenshots/empty-21-studio-ajouter.png",
+      "bytes": 178247,
+      "sha256": "a3d8595ce9d79e29160afbae915a6e50c02cee5dafd54afeac00d76402db6e30"
+    },
+    {
+      "kind": "PNG",
+      "path": "exports/screenshots/empty-22-studio-modeles.png",
+      "bytes": 178091,
+      "sha256": "678f67f077039e678343908ed2a375c7d4e182d3e8759635886031116f64af4d"
+    },
+    {
+      "kind": "PNG",
+      "path": "exports/screenshots/empty-07-explorer.png",
+      "bytes": 76631,
+      "sha256": "1456147bfa12b585574e7ba139821c39d5bb45f08f0d15c222fd163735c7371f"
+    },
+    {
+      "kind": "PNG",
+      "path": "exports/screenshots/empty-20-studio-seance.png",
+      "bytes": 178091,
+      "sha256": "678f67f077039e678343908ed2a375c7d4e182d3e8759635886031116f64af4d"
+    },
+    {
+      "kind": "semantic-tree",
+      "path": "exports/screenshots/empty-06-entrainer-exercices.txt",
+      "bytes": 74651,
+      "sha256": "5af5725d9525716068ee33a2641ec32c8054e99e0d033ecc05498c30ae028f7b"
+    },
+    {
+      "kind": "semantic-tree",
+      "path": "exports/screenshots/empty-20-studio-seance-r1.txt",
+      "bytes": 33192,
+      "sha256": "2eff6ce5472c785b167c288fbded70095e6b08c8cde6ee2f022f1bf6c46e35ef"
+    },
+    {
+      "kind": "semantic-tree",
+      "path": "exports/screenshots/empty-22-studio-modeles.txt",
+      "bytes": 74933,
+      "sha256": "6d7988ef3538a7befe354759d3239e286a3459eaae0650d06a14f1730beaec09"
+    },
+    {
+      "kind": "semantic-tree",
+      "path": "exports/screenshots/empty-08-corps.txt",
+      "bytes": 20757,
+      "sha256": "d2975d7326644d448de404434d6521264a76782f771675ef9ebecb63077c2311"
+    },
+    {
+      "kind": "PNG",
+      "path": "exports/screenshots/empty-01-jour.png",
+      "bytes": 259621,
+      "sha256": "d16da6a30e5db06b5506505b2b39edd43588c06cad04d94fffb88afc0978278d"
+    }
+  ],
+  "sourceInputCount": 3170,
+  "deviceCasesExecuted": 0,
+  "limits": [
+    "Two existing Empty host export tests only; no aesthetic approval, new illustration admission or physical result.",
+    "Candidate3D was not rerun; its existing one-case pass and SVG exports remain separately archived.",
+    "Two Empty identities only; Grid three and Candidate one are retained separately. No full product rerun.",
+    "This host export replay is not a new APK qualification; Candidate D20 signing/testing is separate."
+  ],
+  "collectedAtUtc": "2026-11-04T04:12:36.027058+00:00",
+  "emptyExportCounters": {
+    "scenes": 14,
+    "attempts": 14,
+    "refusals": 0,
+    "allCollected": true,
+    "evidence": "EMPTY_EXPORT-counters.json"
+  }
+}

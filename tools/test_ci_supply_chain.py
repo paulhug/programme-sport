@@ -23,6 +23,14 @@ class CiSupplyChainTests(unittest.TestCase):
         for path in (ROOT / '.github/workflows').glob('*.yml'):
             self.assertFalse(inspect(path.name, path.read_text(), self.pins), path.name)
 
+    def test_upgrade_artifact_reader_is_exactly_scoped(self):
+        text = self.text('build-preview.yml')
+        for changed in (text.replace('      actions: read', '      actions: write'),
+                        text.replace('  upgrade-smoke:', '  arbitrary-job:'),
+                        text.replace('      actions: read', '      actions: read\n      id-token: write')):
+            self.rejects(changed, 'unreviewed-permission-override', 'build-preview.yml')
+        self.rejects(text, 'unreviewed-permission-override', 'different-workflow.yml')
+
     def test_mutable_or_unreviewed_action_rejected(self):
         sha = self.pins['actions/checkout']['sha']
         for changed in ('v4', 'main', 'f' * 40):

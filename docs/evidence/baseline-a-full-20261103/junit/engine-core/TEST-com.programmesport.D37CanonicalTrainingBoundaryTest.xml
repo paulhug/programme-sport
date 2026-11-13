@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.D37CanonicalTrainingBoundaryTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:03:05.313Z" hostname="9539f5c5dc39" time="0.028">
+  <properties/>
+  <testcase name="plannedAndProposedHeadsStayOutsideTrainingInputButStillReserveNightCadence" classname="com.programmesport.D37CanonicalTrainingBoundaryTest" time="0.015"/>
+  <testcase name="theCompletenessRequirementUsesExactlyTheExistingTrainingInputPredicate" classname="com.programmesport.D37CanonicalTrainingBoundaryTest" time="0.008"/>
+  <testcase name="aCompletedCanonicalTrainingActivityCannotBeSilentlyOmittedFromInput" classname="com.programmesport.D37CanonicalTrainingBoundaryTest" time="0.005"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

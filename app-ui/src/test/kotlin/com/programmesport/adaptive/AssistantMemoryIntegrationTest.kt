@@ -17,6 +17,7 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk=[34,36], application=TestSportApplication::class)
 class AssistantMemoryIntegrationTest {
+    @get:org.junit.Rule(order=0) val restoreOwner=RestoreBackupOwnerRule()
     @Test fun `kilometre search uses canonical distance metadata and follows corrections`() = runBlocking {
         val db=Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext<Context>(),LocalDatabase::class.java).build()
         try {
@@ -28,6 +29,7 @@ class AssistantMemoryIntegrationTest {
             repo.put("activity",a.id,Codec.json.encodeToString(a.copy(distanceM=5000.0)),a.at)
             assertTrue(repo.retrieveMemory(query).isEmpty())
             assertEquals(a.id,repo.retrieveMemory(MemoryQuery.fromNaturalText("course 5 km")).single().entity)
+            restoreOwner.attach(db)
             val backup=repo.backup();repo.restore(backup)
             assertEquals(a.id,repo.retrieveMemory(MemoryQuery.fromNaturalText("course 5 km")).single().entity)
         } finally {db.close()}
@@ -56,6 +58,7 @@ class AssistantMemoryIntegrationTest {
             assertEquals(13,threads.map {it.id}.distinct().size)
             assertEquals(27,threads.single {it.id=="old-thread"}.turnCount)
             assertEquals("thread-11",threads.first().id)
+            restoreOwner.attach(db)
             val backup=repo.backup()
             repo.reset()
             assertTrue(repo.conversations().isEmpty())

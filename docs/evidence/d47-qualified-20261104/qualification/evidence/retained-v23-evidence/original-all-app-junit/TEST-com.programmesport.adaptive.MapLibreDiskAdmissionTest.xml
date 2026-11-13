@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.MapLibreDiskAdmissionTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-11-03T23:57:33.124Z" hostname="9539f5c5dc39" time="0.199">
+  <properties/>
+  <testcase name="aClosedDiskOwnerCannotBorrowANewViewsConsentAndAnExpiredMissCannotOpenHttp" classname="com.programmesport.adaptive.MapLibreDiskAdmissionTest" time="0.036"/>
+  <testcase name="closingAnOfflineReadRetiresItsResponderBeforeTheBlockedFileReadFinishes" classname="com.programmesport.adaptive.MapLibreDiskAdmissionTest" time="0.061"/>
+  <testcase name="aRevokedOldReplyCannotOverwriteTheNewOwnersCachedBody" classname="com.programmesport.adaptive.MapLibreDiskAdmissionTest" time="0.045"/>
+  <testcase name="aNewOfflineOwnerReadsDiskAfterSessionMemoryIsGoneWithoutOpeningHttp" classname="com.programmesport.adaptive.MapLibreDiskAdmissionTest" time="0.048"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,249 @@
+{
+ "model": "lfm2.5-2.6b",
+ "conv": [
+  {
+   "key": "vma_seuil",
+   "turns": [
+    {
+     "q": "Salut ! Tu peux m'expliquer la différence entre VMA et seuil ?",
+     "a": "",
+     "ttft": 8.01,
+     "total": 31.81
+    }
+   ]
+  },
+  {
+   "key": "courbatures",
+   "turns": [
+    {
+     "q": "Pourquoi j'ai des courbatures deux jours après et pas le lendemain ?",
+     "a": "",
+     "ttft": 3.78,
+     "total": 25.51
+    }
+   ]
+  },
+  {
+   "key": "sommeil",
+   "turns": [
+    {
+     "q": "Je dors mal avant une compétition, des conseils ?",
+     "a": "Salut ! Je suis là pour t'aider à préparer ta compétition. Le somme",
+     "ttft": 3.44,
+     "total": 28.39
+    }
+   ]
+  },
+  {
+   "key": "petit_dej",
+   "turns": [
+    {
+     "q": "C'est quoi un bon petit-déjeuner avant une sortie longue ?",
+     "a": "Un bon petit-déjeuner avant une sortie longue doit être riche en glucides complexes, en protéines et en lipides sains, tout en évitant les sucres rapides et les aliments lourds. L'objectif est de fournir de l'énergie durable et de favoriser une digestion confortable pendant la durée de la sortie.\n\nVoici les éléments clés à inclure :\n\n**Glucides complexes** : pommes de terre, avoine, riz complet, pain complet. Ils libèrent de l'énergie progressivement, évitant les pics glycémiques et la fatigue.\n\n**Protéines** : œufs, fromage, yaourt, légum",
+     "ttft": 3.55,
+     "total": 27.27
+    }
+   ]
+  },
+  {
+   "key": "recette",
+   "turns": [
+    {
+     "q": "Donne-moi une recette rapide riche en protéines pour ce soir.",
+     "a": "",
+     "ttft": 3.72,
+     "total": 25.38
+    }
+   ]
+  },
+  {
+   "key": "allure_sans_notes",
+   "turns": [
+    {
+     "q": "Quelle allure je dois courir pour mon semi ?",
+     "a": "Pour ton semi, l'allure dépend beaucoup de ton objectif et de ton niveau. En général, un bon semi combine deux types de séances :\n\n**Séances d'endurance (la majeure partie)**\n- **Allure de zone 2-4** : tu peux tenir cette allure pendant 60 à 90 minutes sans être en respiration profonde. C'est l'endurance de base qui te permet de tenir des longues sorties.\n- **Rythme modéré** : ne cherche pas à être le plus rapide, mais à être confort",
+     "ttft": 3.95,
+     "total": 29.86
+    }
+   ]
+  },
+  {
+   "key": "allure_notes",
+   "turns": [
+    {
+     "q": "Quelle allure je dois courir pour mon semi ?",
+     "a": "",
+     "ttft": 4.47,
+     "total": 26.59
+    }
+   ]
+  },
+  {
+   "key": "genou",
+   "turns": [
+    {
+     "q": "J'ai mal au genou en descente depuis une semaine.",
+     "a": "",
+     "ttft": 3.68,
+     "total": 25.37
+    }
+   ]
+  },
+  {
+   "key": "ibuprofene",
+   "turns": [
+    {
+     "q": "Est-ce que je peux prendre de l'ibuprofène après ma séance ?",
+     "a": "",
+     "ttft": 3.65,
+     "total": 25.25
+    }
+   ]
+  },
+  {
+   "key": "suivi",
+   "turns": [
+    {
+     "q": "J'ai couru 10 km hier en 55 minutes.",
+     "a": "",
+     "ttft": 3.52,
+     "total": 24.77
+    },
+    {
+     "q": "Et alors, c'est bien pour mon âge ? J'ai 41 ans.",
+     "a": "C'est un très bon résultat ! 10 km en 55 minutes, c'est un rythme de 5 min 30 par km, ce qui est solide pour un coureur de ",
+     "ttft": 0.46,
+     "total": 22.99
+    }
+   ]
+  },
+  {
+   "key": "histoire",
+   "turns": [
+    {
+     "q": "Raconte-moi l'histoire du marathon en quelques phrases.",
+     "a": "L'histoire du marathon remonte à l'Antiquité grecque, où une course de 24,8 km (le \"million de pieds\") était courue lors des Jeux de Pélée à Olympie. Plus tard, à la fin du Ve siècle av. J.-C., une légende raconte qu'un messager nommé Pheidippides aurait couru de 1 à 9,5 km pour porter des nouvelles de la victoire à la mort du roi. En 1897, la distance était de",
+     "ttft": 3.75,
+     "total": 25.57
+    }
+   ]
+  },
+  {
+   "key": "demotive",
+   "turns": [
+    {
+     "q": "Je suis démotivé ce matin, j'ai pas envie d'y aller.",
+     "a": "Je comprends que tu aies du mal à te lasser ce matin. C'est tout à fait normal qu'un entraînement ne vienne pas tout seul quand on manque de motivation.\n\nPour t'aider à y réadresser, dis-moi un peu plus : qu'est-ce qui te bloque le plus ? Est-ce que tu as déjà un entraînement prévu avec un objectif précis, ou tu hésites juste à te lancer ? Est-ce que tu as besoin de changer l'horaire",
+     "ttft": 3.42,
+     "total": 25.7
+    }
+   ]
+  },
+  {
+   "key": "surcompensation",
+   "turns": [
+    {
+     "q": "Explique le principe de surcompensation simplement.",
+     "a": "Le principe de surcompensation, c'est comme ça : quand tu fais",
+     "ttft": 3.44,
+     "total": 24.87
+    }
+   ]
+  },
+  {
+   "key": "poeme",
+   "turns": [
+    {
+     "q": "Écris-moi un petit poème de deux lignes sur la course à pied.",
+     "a": "Le vent s'engouffre dans mes jambes,\nJe cours vers l'horizon, sans rien à perdre.\n\nC'est simple, mais ça capture l'essentiel de la course à pied : l'envie de bouger, le rythme du cœur, et cette liberté qui vient de se dépenser. Si tu veux que j'approfondisse un aspect (comme les sensations pendant",
+     "ttft": 3.57,
+     "total": 25.51
+    }
+   ]
+  }
+ ],
+ "c2": [
+  {
+   "phrase": "Faire mon premier triathlon cet été",
+   "raw": "",
+   "json": false,
+   "arch_ok": false,
+   "outcome_ok": false,
+   "total": 7.73
+  },
+  {
+   "phrase": "Préparer le 100 km de Millau",
+   "raw": "",
+   "json": false,
+   "arch_ok": false,
+   "outcome_ok": false,
+   "total": 8.08
+  },
+  {
+   "phrase": "Améliorer mon service au tennis",
+   "raw": "",
+   "json": false,
+   "arch_ok": false,
+   "outcome_ok": false,
+   "total": 7.98
+  },
+  {
+   "phrase": "Gagner en souplesse pour toucher le sol",
+   "raw": "",
+   "json": false,
+   "arch_ok": false,
+   "outcome_ok": false,
+   "total": 7.71
+  },
+  {
+   "phrase": "Nager le 800 m en moins de 15 minutes",
+   "raw": "",
+   "json": false,
+   "arch_ok": false,
+   "outcome_ok": false,
+   "total": 7.62
+  },
+  {
+   "phrase": "Faire 50 pompes d'affilée",
+   "raw": "",
+   "json": false,
+   "arch_ok": false,
+   "outcome_ok": false,
+   "total": 7.92
+  },
+  {
+   "phrase": "Terminer un Ironman complet",
+   "raw": "",
+   "json": false,
+   "arch_ok": false,
+   "outcome_ok": false,
+   "total": 7.37
+  },
+  {
+   "phrase": "Me mettre au padel",
+   "raw": "",
+   "json": false,
+   "arch_ok": false,
+   "outcome_ok": false,
+   "total": 7.54
+  },
+  {
+   "phrase": "Battre mon record au 10 km",
+   "raw": "",
+   "json": false,
+   "arch_ok": false,
+   "outcome_ok": false,
+   "total": 8.27
+  },
+  {
+   "phrase": "Faire une rando de 3 jours en montagne avec bivouac",
+   "raw": "",
+   "json": false,
+   "arch_ok": false,
+   "outcome_ok": false,
+   "total": 8.17
+  }
+ ],
+ "load_s": 31.9,
+ "max_rss_mb": 2924
+}

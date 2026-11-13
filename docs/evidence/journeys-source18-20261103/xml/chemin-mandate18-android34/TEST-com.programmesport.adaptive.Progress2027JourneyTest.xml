@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.Progress2027JourneyTest" tests="5" failures="0" skipped="0" time="1.605">
+<properties><property name="qualification.source" value="d5508548576cb00913c93b6919eb8e530cfc8a35"/><property name="qualification.tree" value="528d396eae4c7d10b9ca2f5d53329796833b85d1"/><property name="qualification.runtime" value="Gradle-built Android classes; host JUnit/Robolectric; not a device run"/></properties>
+<testcase classname="com.programmesport.adaptive.Progress2027JourneyTest" name="thePeriodChangesTheFactsAndNothingIsInvented" time="0.691"></testcase>
+<testcase classname="com.programmesport.adaptive.Progress2027JourneyTest" name="aSessionInADifferentContextStaysVisibleButIsNotCompared" time="0.252"></testcase>
+<testcase classname="com.programmesport.adaptive.Progress2027JourneyTest" name="withoutDataTheStoryStartsHereWithoutZeros" time="0.114"></testcase>
+<testcase classname="com.programmesport.adaptive.Progress2027JourneyTest" name="theChartIsAnInstrumentAndSaysWhatIsNotComparable" time="0.391"></testcase>
+<testcase classname="com.programmesport.adaptive.Progress2027JourneyTest" name="anActivityToReviewIsExcludedFromTheVolumeAndTheScreenSaysSo" time="0.143"></testcase>
+</testsuite>

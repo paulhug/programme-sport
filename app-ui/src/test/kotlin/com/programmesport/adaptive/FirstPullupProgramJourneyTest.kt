@@ -24,6 +24,7 @@ class FirstPullupProgramJourneyTest {
     }
     private fun openPullup() {
         compose.openProductDestination("programs")
+        compose.onNodeWithText("Voir les préparations et objectifs existants").assertIsDisplayed().performClick()
         // GK-107-04 : attendre que le bouton « Passer le test » existe dans l'arbre fusionné (vrai rendu du catalogue)
         // avant de faire défiler ; sans attente, la ligne n'est parfois encore que dans l'arbre non fusionné.
         compose.awaitOrDump("catalogue Programmes rendu") {

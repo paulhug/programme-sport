@@ -122,13 +122,18 @@ class RegionalMapStore(
             hashed.clear()
             if (!slug.matches(SLUG)) return@synchronized
             val dir = File(root, slug)
-            if (!dir.exists()) return@synchronized
+            if (Files.notExists(dir.toPath(), java.nio.file.LinkOption.NOFOLLOW_LINKS)) return@synchronized
+            fun remove(file: File) {
+                if (!file.delete() && !Files.notExists(file.toPath(), java.nio.file.LinkOption.NOFOLLOW_LINKS))
+                    throw IOException("La région n’a pas pu être retirée.")
+            }
             if (Files.isSymbolicLink(dir.toPath())) {
-                dir.delete()
+                remove(dir)
                 return@synchronized
             }
-            dir.listFiles()?.forEach { it.delete() }
-            dir.delete()
+            val files = dir.listFiles() ?: throw IOException("La région n’a pas pu être retirée.")
+            files.forEach(::remove)
+            remove(dir)
         }
     }
 

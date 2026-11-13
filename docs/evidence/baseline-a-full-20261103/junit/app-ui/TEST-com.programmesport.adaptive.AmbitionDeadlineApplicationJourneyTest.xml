@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.AmbitionDeadlineApplicationJourneyTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:12:47.091Z" hostname="9539f5c5dc39" time="2.326">
+  <properties/>
+  <testcase name="choosingAnInitialDateOnlyPreparesP4ThenOneConfirmationAndUndoPreserveTheAdoptedPath" classname="com.programmesport.adaptive.AmbitionDeadlineApplicationJourneyTest" time="2.321"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

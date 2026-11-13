@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.HealthConnectDataImportTest" tests="8" failures="0" skipped="0" time="1.192">
+<properties><property name="qualification.source" value="3e4c84229594184f6141bb260dfb8b61df381515"/><property name="qualification.tree" value="5e4c4a8058e8c1fa5f6557bea21bb7ea5e95f0a7"/><property name="qualification.runtime" value="Gradle-built Android classes; host JUnit/Robolectric; not a device run"/></properties>
+<testcase classname="com.programmesport.adaptive.HealthConnectDataImportTest" name="interruptedImportReopensAndResumesAtChangesWithoutRepeatingSnapshot" time="0.116"></testcase>
+<testcase classname="com.programmesport.adaptive.HealthConnectDataImportTest" name="revokedPermissionDoesNotPersistItsResponseOrAdvanceToken" time="0.060"></testcase>
+<testcase classname="com.programmesport.adaptive.HealthConnectDataImportTest" name="reservePrecedesSnapshotAndConfirmationCommitsTokenWithSources" time="0.098"></testcase>
+<testcase classname="com.programmesport.adaptive.HealthConnectDataImportTest" name="deletionWithoutSourceTimestampIsAppliedOnlyThroughConfirmedTokenChain" time="0.170"></testcase>
+<testcase classname="com.programmesport.adaptive.HealthConnectDataImportTest" name="tenRepeatedImportsKeepOneLogicalHeadAndSourceRevision" time="0.406"></testcase>
+<testcase classname="com.programmesport.adaptive.HealthConnectDataImportTest" name="expiredTokenIsExplicitAndRebootstrapNeverDeletesMissingData" time="0.144"></testcase>
+<testcase classname="com.programmesport.adaptive.HealthConnectDataImportTest" name="atomicGroupRollsBackFirstPageIfLaterPageIsInvalid" time="0.080"></testcase>
+<testcase classname="com.programmesport.adaptive.HealthConnectDataImportTest" name="repeatedIdChangesAreOrderedAtomicallyAndNewerUpsertCanFollowDeletion" time="0.107"></testcase>
+</testsuite>

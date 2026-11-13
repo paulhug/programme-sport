@@ -8,7 +8,13 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.lifecycle.ViewModelProvider
 import com.programmesport.*
 import java.io.File
+import java.time.DayOfWeek
+import java.time.LocalDate
+import java.time.YearMonth
 import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.time.temporal.TemporalAdjusters
+import java.util.Locale
 import kotlinx.serialization.encodeToString
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -30,6 +36,7 @@ class LifeThreadJourneyTest {
     private fun vm() = ViewModelProvider(compose.activity)[AppModel::class.java]
     private val out = File(System.getenv("LIFE_THREAD_OUT") ?: "build/screenshots/fil")
     private var n = 0
+    private var seededToday: LocalDate? = null
     private val shots get() = System.getenv("LIFE_THREAD_TOUR") == "1"
     private fun capture(name: String) {
         if (!shots) return
@@ -54,6 +61,7 @@ class LifeThreadJourneyTest {
             val zone = ZoneId.systemDefault()
             val now = System.currentTimeMillis()
             val today = java.time.Instant.ofEpochMilli(now).atZone(zone).toLocalDate()
+            seededToday = today
             fun at(daysAgo: Long, h: Int) = today.minusDays(daysAgo).atTime(h, 0).atZone(zone).toInstant().toEpochMilli()
             suspend fun put(a: Activity) = model.repo.put("activity", a.id, Codec.json.encodeToString(a))
             // Une course par semaine depuis trois ans, la force deux fois par semaine depuis six mois (durée parfois absente),
@@ -85,8 +93,19 @@ class LifeThreadJourneyTest {
         await("timeline-lens-past")
         compose.onNodeWithTag("timeline-lens").performScrollTo(); capture("$prefix-fil-semaine-passee")
         compose.onAllNodes(hasTestTag("timeline-event-act-run-1")).fetchSemanticsNodes().isNotEmpty().let { assertTrue("la course de la semaine dernière est sur le fil", it) }
-        // La période lue garde sa date : la semaine dernière tombe dans le mois en cours.
+        // La période lue garde sa date, même au début du mois quand la semaine précédente est déjà dans le mois passé.
+        val today = requireNotNull(seededToday)
+        var selectedMonday = today.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY)).minusWeeks(1)
+        // Rendre ce passage de mois explicite à toute date, sans changer l'horloge de l'application ni perdre les assertions ci-dessus.
+        while (YearMonth.from(selectedMonday) == YearMonth.from(today)) {
+            river("Période précédente")
+            selectedMonday = selectedMonday.minusWeeks(1)
+        }
         scale("YEARS"); compose.waitForIdle()
+        await("timeline-lens-past")
+        val selectedMonth = selectedMonday.format(DateTimeFormatter.ofPattern("LLLL yyyy", Locale.FRENCH)).replaceFirstChar { it.uppercase() }
+        compose.onNodeWithTag("timeline-lens-title").assertTextEquals(selectedMonth)
+        river("Revenir à maintenant")
         await("timeline-lens-now")
         compose.onNodeWithTag("timeline-river").performScrollTo(); capture("$prefix-fil-annees")
         scale("MONTHS"); compose.waitForIdle()

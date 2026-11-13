@@ -1,6 +1,8 @@
 package com.programmesport.adaptive
 
 import androidx.compose.ui.test.*
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.state.ToggleableState
 import androidx.lifecycle.ViewModelProvider
 import androidx.sqlite.db.*
 import androidx.sqlite.db.framework.FrameworkSQLiteOpenHelperFactory
@@ -80,7 +82,7 @@ class NavigationRoutesTest {
     @Test fun `the bottom bar opens the goals trajectory`() {
         ready()
         compose.openProductDestination("coach")
-        awaitText("Une trajectoire commune à vos objectifs")
+        awaitText("Une trajectoire commune à tes objectifs")
     }
 
     @Test fun `the bottom bar opens the assistant`() {
@@ -102,12 +104,14 @@ class NavigationRoutesTest {
     @Test fun `the product hub opens the exercise library`() =
         assertDestinationOpens("exercises", "fiches consultables sans connexion")
 
-    /** Le sous-titre, pas le titre : « Programmes » ouvre un écran du même nom, donc vérifier
-     *  le titre passerait même si l'entrée n'ouvrait rien. */
-    @Test fun `the product hub opens the programmes hub`() =
-        assertDestinationOpens("programs", "Ce que tu suis, ce que tu peux commencer.")
+    /** The historical programs route opens Ambitions; existing preparations remain reachable. */
+    @Test fun `the product hub opens the programmes hub`() {
+        assertDestinationOpens("programs", "Une phrase pour ouvrir un chemin, puis une décision à valider.")
+        compose.onNodeWithText("Voir les préparations et objectifs existants").performClick()
+        awaitText("Ce que tu suis, ce que tu peux commencer.")
+    }
 
-    @Test fun `the product hub opens guided tests`() = assertDestinationOpens("tests", "Protocoles internes · repères datés, sans échéance obligatoire")
+    @Test fun `the product hub opens guided tests`() = assertDestinationOpens("tests", "Tes résultats dans le temps")
 
     @Test fun `the product hub opens routes`() {
         ready()
@@ -165,9 +169,9 @@ class NavigationRoutesTest {
         ready()
         compose.onNodeWithTag("find-feature").performClick()
         compose.waitUntil(15000) {
-            compose.onAllNodesWithText("Que cherchez-vous ?").fetchSemanticsNodes().isNotEmpty()
+            compose.onAllNodesWithText("Que cherches-tu ?").fetchSemanticsNodes().isNotEmpty()
         }
-        compose.onNodeWithText("Que cherchez-vous ?").performTextReplacement("corps")
+        compose.onNodeWithText("Que cherches-tu ?").performTextReplacement("corps")
         compose.waitUntil(15000) {
             compose.onAllNodesWithText("Carte corporelle").fetchSemanticsNodes().isNotEmpty()
         }
@@ -183,7 +187,7 @@ class NavigationRoutesTest {
     @Test fun `the quick access shortcut for tests opens the tests screen`() {
         ready()
         compose.openProductDestination("tests")
-        awaitText("Protocoles internes · repères datés, sans échéance obligatoire")
+        awaitText("Tes résultats dans le temps")
     }
 
     /**
@@ -210,7 +214,10 @@ class NavigationRoutesTest {
 
     @Test fun `the sync hub actually opens Samsung Health`() {
         openSyncHub()
-        compose.onNodeWithText("Samsung Health direct").performScrollTo().performClick()
+        val advanced = compose.onNodeWithTag("health-sync-advanced").performScrollTo()
+        if (advanced.fetchSemanticsNode().config[SemanticsProperties.ToggleableState] == ToggleableState.Off) advanced.performClick()
+        advanced.assertIsOn()
+        compose.onNodeWithText("Samsung Health").performScrollTo().performClick()
         if (BuildConfig.SAMSUNG_HEALTH_SDK) {
             // The normal entry now owns the import settings. In the JVM the native
             // SQLCipher boundary is unavailable: the proven reader must remain reachable.

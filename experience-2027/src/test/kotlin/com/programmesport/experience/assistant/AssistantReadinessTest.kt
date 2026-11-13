@@ -35,7 +35,7 @@ class AssistantReadinessTest {
         ).map(AssistantReadiness::scene)
         assertEquals(ReadinessPhase.entries.toSet(), phases.map { it.phase }.toSet())
         assertEquals(phases.size, phases.map { it.chipFr }.distinct().size)
-        assertEquals("Votre message est gardé et partira dès que le modèle est prêt.", phases[5].meanwhileFr)
+        assertEquals("Ton message est gardé et partira dès que le modèle est prêt.", phases[5].meanwhileFr)
         val hot = phases.last()
         assertEquals("Gemma 4 E2B · téléphone trop chaud", hot.chipFr)
         assertEquals(StepState.FAILED, hot.steps.single { it.labelFr == "Modèle" }.state)

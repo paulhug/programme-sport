@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.InferenceIdentityBindingTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:34:36.330Z" hostname="9539f5c5dc39" time="2.031">
+  <properties/>
+  <testcase name="queuedNativeRequestRejectsFileChangeBeforeHashingOrJni" classname="com.programmesport.adaptive.InferenceIdentityBindingTest" time="1.636"/>
+  <testcase name="finalReplyIsRejectedUnlessItAttestsTheSameFile" classname="com.programmesport.adaptive.InferenceIdentityBindingTest" time="0.125"/>
+  <testcase name="preparationMustAttestTheRequestedModelAndFile" classname="com.programmesport.adaptive.InferenceIdentityBindingTest" time="0.033"/>
+  <testcase name="wrongOrMissingChunkIdentityIsNeverDisplayed" classname="com.programmesport.adaptive.InferenceIdentityBindingTest" time="0.03"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

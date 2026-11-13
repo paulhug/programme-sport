@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.chemin.c7.UnusedAmbitionConfigurationFingerprintTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:04:57.855Z" hostname="9539f5c5dc39" time="0.131">
+  <properties/>
+  <testcase name="onlyTheExactMetadataKindIsExcluded" classname="com.programmesport.chemin.c7.UnusedAmbitionConfigurationFingerprintTest" time="0.015"/>
+  <testcase name="sportingFactsAndSelectedGoalConfigurationRemainDiscriminating" classname="com.programmesport.chemin.c7.UnusedAmbitionConfigurationFingerprintTest" time="0.022"/>
+  <testcase name="unusedProfileCreationAmendmentAndTombstoneKeepTheSportingPathButNotTheRawRevision" classname="com.programmesport.chemin.c7.UnusedAmbitionConfigurationFingerprintTest" time="0.094"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

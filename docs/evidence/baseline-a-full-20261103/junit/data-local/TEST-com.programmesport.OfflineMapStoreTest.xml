@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.OfflineMapStoreTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:05:47.660Z" hostname="9539f5c5dc39" time="3.581">
+  <properties/>
+  <testcase name="uncommittedOrMissingPageNeverReplacesReadyPackage" classname="com.programmesport.OfflineMapStoreTest" time="0.231"/>
+  <testcase name="downloadCloseAirplaneReopenKeepsEveryDetailedPointAndAltitudeWithoutAnyNetworkPort" classname="com.programmesport.OfflineMapStoreTest" time="0.37"/>
+  <testcase name="corruptionAndWrongKeyFailClosedWithoutDeletingOriginal" classname="com.programmesport.OfflineMapStoreTest" time="0.027"/>
+  <testcase name="fullLogicalStorageBudgetRejectsReplacementWithoutLosingTheCommittedPages" classname="com.programmesport.OfflineMapStoreTest" time="0.058"/>
+  <testcase name="denseViewportIsExplicitAndZoomedWindowRemainsNavigable" classname="com.programmesport.OfflineMapStoreTest" time="2.097"/>
+  <testcase name="unsupportedSchemaAndOversizedIndividualCountLeaveOtherZonesReadable" classname="com.programmesport.OfflineMapStoreTest" time="0.019"/>
+  <testcase name="corridorReopensEncryptedWithoutClaimingItsInteriorAndPreservesOldPackageOnFailure" classname="com.programmesport.OfflineMapStoreTest" time="0.025"/>
+  <testcase name="thousandsOfPoiKeepTheViewportBoundExplicitInsteadOfAllocatingAnUnboundedList" classname="com.programmesport.OfflineMapStoreTest" time="0.472"/>
+  <testcase name="pageNamesCannotEscapeAndDeleteRemovesOnlyRequestedPackage" classname="com.programmesport.OfflineMapStoreTest" time="0.012"/>
+  <testcase name="overflowingLayerCountsCannotReplaceTheCommittedPackage" classname="com.programmesport.OfflineMapStoreTest" time="0.012"/>
+  <testcase name="twentyZonesStayIndependentAndDeletionFreesAPlaceForAnotherZone" classname="com.programmesport.OfflineMapStoreTest" time="0.249"/>
+  <testcase name="packageRootSymlinkCannotReadOrDeleteAnOutsideFolder" classname="com.programmesport.OfflineMapStoreTest" time="0.003"/>
+  <system-out><![CDATA[OUTDOOR_CASE offline-dense points=80000 bytes=5379057 pages=4 elapsed_ms=2071.017927
+OUTDOOR_CASE offline-poi input=3000 displayed=2500 bytes=881040 elapsed_ms=464.572553
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

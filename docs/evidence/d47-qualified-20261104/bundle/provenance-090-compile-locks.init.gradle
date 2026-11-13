@@ -1,0 +1,45 @@
+import org.gradle.api.artifacts.result.UnresolvedDependencyResult
+import org.gradle.api.artifacts.component.ModuleComponentIdentifier
+
+// Explicit maintenance only. No test/build task, no dependency/version override.
+def selected = ['debugCompileClasspath', 'debugUnitTestCompileClasspath',
+                'debugAndroidTestCompileClasspath', 'previewCompileClasspath', 'releaseCompileClasspath']
+gradle.projectsEvaluated {
+    def app = gradle.rootProject.project(':app-ui')
+    app.tasks.register('d47LockCompileClasspaths') {
+        group = 'verification'
+        description = 'Resolve only the five approved D47 app compile classpaths for lock maintenance'
+        notCompatibleWithConfigurationCache('Explicit maintenance of selected dependency graphs')
+        doLast {
+            if (!gradle.startParameter.writeDependencyLocks) {
+                throw new GradleException('D47_LOCK_MAINTENANCE_REQUIRES_WRITE_LOCKS')
+            }
+            if (gradle.startParameter.dependencyVerificationMode.name() != 'STRICT') {
+                throw new GradleException('D47_LOCK_MAINTENANCE_REQUIRES_STRICT_VERIFICATION')
+            }
+            if (gradle.startParameter.taskNames != [':app-ui:d47LockCompileClasspaths']) {
+                throw new GradleException('D47_LOCK_MAINTENANCE_MUST_BE_THE_ONLY_REQUESTED_TASK')
+            }
+            def direct = app.configurations.getByName('implementation').dependencies.findAll {
+                it.group == 'com.squareup.okhttp3' && it.name == 'okhttp'
+            }
+            if (direct.size() != 1 || direct[0].version != '4.12.0') {
+                throw new GradleException('D47_APPROVED_COMPILE_DEPENDENCY_NOT_PRESENT_DO_NOT_RUN_ON_BASELINE_A')
+            }
+            selected.each { name ->
+                def configuration = app.configurations.getByName(name)
+                if (!configuration.canBeResolved) throw new GradleException('D47_NOT_RESOLVABLE: ' + name)
+                def resolution = configuration.incoming.resolutionResult
+                def unresolved = resolution.allDependencies.findAll { it instanceof UnresolvedDependencyResult }
+                if (!unresolved.isEmpty()) {
+                    throw new GradleException('D47_UNRESOLVED_GRAPH ' + name + ': ' +
+                        unresolved.collect { it.attempted.displayName }.join(', '))
+                }
+                def coordinates = resolution.allComponents.collect { it.id }
+                    .findAll { it instanceof ModuleComponentIdentifier }
+                    .collect { it.group + ':' + it.module + ':' + it.version }.toSorted()
+                logger.lifecycle('D47_LOCK_GRAPH ' + name + ' components=' + coordinates.size())
+            }
+        }
+    }
+}

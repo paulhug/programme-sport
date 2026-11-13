@@ -1,0 +1,19 @@
+{
+  "base": "b03f30262c13c4f205d5cc1511f851f79987396a plus patch795054aa",
+  "patch_sha256": "82989647775a7f0e94531857aaf197cbca7b34b51e6d31a654c5021e3766a4bd",
+  "agp_jar_sha256": "606a2136d291e69ba18c9b21672ff62de0af65c1eb3a9f69c0e7da6a490348ca",
+  "proof": "AGP 9.4 SdkLocator returns first valid SDK; LOCAL_SDK_DIR loads sdk.dir before INJECTED_SDK_HOME. javap bytecode preserved.",
+  "green_tests": 14,
+  "scan": {
+    "scope": "index",
+    "complete": true,
+    "path_blob_pairs": 3,
+    "findings": [],
+    "historical_exceptions": []
+  },
+  "limits": [
+    "No Gradle, APK, key, ADB or device operations.",
+    "No local.properties read or altered by builder; entire file presence refused, even if it contains no SDK property.",
+    "Supplement is incremental atop795054aa; central source unchanged."
+  ]
+}

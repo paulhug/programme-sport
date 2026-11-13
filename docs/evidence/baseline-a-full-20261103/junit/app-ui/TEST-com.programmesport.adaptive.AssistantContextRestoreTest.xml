@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.AssistantContextRestoreTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:16:07.751Z" hostname="9539f5c5dc39" time="0.066">
+  <properties/>
+  <testcase name="aValidSavedContextIsRestoredExactly" classname="com.programmesport.adaptive.AssistantContextRestoreTest" time="0.061"/>
+  <testcase name="corruptedOrIncompatibleSavedContextsAreDroppedInsteadOfCrashing" classname="com.programmesport.adaptive.AssistantContextRestoreTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

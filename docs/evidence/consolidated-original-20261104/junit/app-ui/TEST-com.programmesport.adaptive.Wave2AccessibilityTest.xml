@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.Wave2AccessibilityTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:47:15.431Z" hostname="9539f5c5dc39" time="0.716">
+  <properties/>
+  <testcase name="anUnknownTimerNeverFallsBackToItsTargetAndBackgroundExpiryHasNoSignal" classname="com.programmesport.adaptive.Wave2AccessibilityTest" time="0.333"/>
+  <testcase name="largeTextControlsAndRailHaveNamedActionsAndRealTouchTargetsInBothThemes" classname="com.programmesport.adaptive.Wave2AccessibilityTest" time="0.378"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

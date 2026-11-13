@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.AssistantRoutingTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-11-02T00:09:30.878Z" hostname="307fb7d058d1" time="0.018">
+  <properties/>
+  <testcase name="phoneAndApplicationChoicesNeverStartOnlineOrPrewarm" classname="com.programmesport.AssistantRoutingTest" time="0.001"/>
+  <testcase name="oneProviderWithMarginIsEnough" classname="com.programmesport.AssistantRoutingTest" time="0.0"/>
+  <testcase name="eachMissingConditionHandsTheTurnToThePhoneAtOnce" classname="com.programmesport.AssistantRoutingTest" time="0.007"/>
+  <testcase name="onlineReadyMeansTheCloudAnswersAndThePhoneStaysCold" classname="com.programmesport.AssistantRoutingTest" time="0.0"/>
+  <testcase name="withoutAnyModelTheEngineAnswersAloneAndNothingIsPrewarmed" classname="com.programmesport.AssistantRoutingTest" time="0.0"/>
+  <testcase name="aForcedProviderNeverBorrowsAnotherProviderOrThePhone" classname="com.programmesport.AssistantRoutingTest" time="0.008"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

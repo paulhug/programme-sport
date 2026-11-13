@@ -1,0 +1,22 @@
+{
+  "authorFrozen": true,
+  "phase2": {
+    "engine-core": [
+      "com.programmesport.CloudBudgetLedgerTest"
+    ],
+    "app-ui": [
+      "com.programmesport.adaptive.CloudBudgetPreSendBoundaryTest",
+      "com.programmesport.adaptive.CloudD45SpendingTest",
+      "com.programmesport.adaptive.CloudTransportRevocationBoundaryTest"
+    ]
+  },
+  "scope": "Pre-send budget ceiling and other-owner consumption boundary; no paid HTTP or physical test.",
+  "authorCombinedPatchSha256": "7f49098974bd64d52a0ea358a6b06adc9358fdf981b049befffb45417955996f",
+  "expectedCountsInformational": {
+    "CloudBudgetLedgerTest": 10,
+    "CloudD45SpendingTest": 9,
+    "CloudTransportRevocationBoundaryTest": 12,
+    "CloudBudgetPreSendBoundaryTest": 8
+  },
+  "countsAuthority": "Actual JUnit XML, not this prediction"
+}

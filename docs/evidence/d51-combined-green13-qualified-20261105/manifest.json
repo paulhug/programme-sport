@@ -1,0 +1,197 @@
+{
+  "source": "4c141a410df8c176c0b6b70511b799c6d15ac7a6",
+  "gatePassed": true,
+  "counts": {
+    "PASS": 13,
+    "FAIL": 0,
+    "ERROR": 0,
+    "SKIP": 0
+  },
+  "actualExit": {
+    "exitCode": 0,
+    "source": "4c141a410df8c176c0b6b70511b799c6d15ac7a6",
+    "finishedUtc": "2026-11-05T10:32:10.939700+00:00",
+    "capturedBy": "actual subprocess.wait, persisted before any source/XML parsing"
+  },
+  "archive": {
+    "path": "d51-combined-green13-originals.tar.gz",
+    "bytes": 298346,
+    "sha256": "d981cde8b50f8d75c8b199930760fc9a072664a6e137dd30c2b4a7bb3a7819f9"
+  },
+  "members": [
+    {
+      "member": "prerequisites/qualification-d51-precision-ui-red-20261105/ROOT-CAUSAL-RECEPTION.json",
+      "origin": "/workspace/qualification-d51-precision-ui-red-20261105/ROOT-CAUSAL-RECEPTION.json",
+      "bytes": 1064,
+      "sha256": "74f671f13b5b99df2f129478c70f7f09fb188cda203416c02e79dd3377ec164a"
+    },
+    {
+      "member": "run/README.md",
+      "origin": "/workspace/qualification-d51-combined-green-20261105/README.md",
+      "bytes": 583,
+      "sha256": "d2d8f9509639bdb69d7107a61fb66bf5d55ebcc9197a48fb36a679bc967c7058"
+    },
+    {
+      "member": "run/SUMMARY.json",
+      "origin": "/workspace/qualification-d51-combined-green-20261105/SUMMARY.json",
+      "bytes": 1594,
+      "sha256": "c7de922d21c55c876385c2087f9e657e1b8be3e70baa6fc3f3be4e2cb0e478ad"
+    },
+    {
+      "member": "run/cases.json",
+      "origin": "/workspace/qualification-d51-combined-green-20261105/cases.json",
+      "bytes": 2106,
+      "sha256": "b4445203b8f7400fb9cde5f8ece58f3b2b68a68621cf41cf2b17969011c19ced"
+    },
+    {
+      "member": "run/collect.py",
+      "origin": "/workspace/qualification-d51-combined-green-20261105/collect.py",
+      "bytes": 6299,
+      "sha256": "5ce68b72d2716d68e7f3d50a6cf516143e2adaa175efadecac84e9c1cbc329eb"
+    },
+    {
+      "member": "run/combined-c-e-pins.json",
+      "origin": "/workspace/qualification-d51-combined-green-20261105/combined-c-e-pins.json",
+      "bytes": 746,
+      "sha256": "f2bc438405237d03ed93c0580e56c4f124a75d8a6d86a578cc478ab308b336c0"
+    },
+    {
+      "member": "run/disk-policy.json",
+      "origin": "/workspace/qualification-d51-combined-green-20261105/disk-policy.json",
+      "bytes": 193,
+      "sha256": "fc81434bce90c96f5e7cbf657c5e646230291cdac0032df9bcf4eea8fc82b702"
+    },
+    {
+      "member": "run/exit.json",
+      "origin": "/workspace/qualification-d51-combined-green-20261105/exit.json",
+      "bytes": 1269,
+      "sha256": "6ac128193c518285269c32c37a060744f924557940f8377366c776fc8dd0e033"
+    },
+    {
+      "member": "run/expected-selection.json",
+      "origin": "/workspace/qualification-d51-combined-green-20261105/expected-selection.json",
+      "bytes": 3676,
+      "sha256": "4be2da19deb9319fbfc050106552639dc2b75980892d86163cf975c2090a0dca"
+    },
+    {
+      "member": "run/fresh.init.gradle",
+      "origin": "/workspace/qualification-d51-combined-green-20261105/fresh.init.gradle",
+      "bytes": 907,
+      "sha256": "2c1cf5c54901def955e15d14a8cfeb60c675dc3eca9afb3a9eaad8c9e0226423"
+    },
+    {
+      "member": "run/gradle.log",
+      "origin": "/workspace/qualification-d51-combined-green-20261105/gradle.log",
+      "bytes": 425982,
+      "sha256": "88ecd8696304785c76688102a659e31b6a675dcc909237e7db4a6096b997f597"
+    },
+    {
+      "member": "run/helpers-sha256.json",
+      "origin": "/workspace/qualification-d51-combined-green-20261105/helpers-sha256.json",
+      "bytes": 714,
+      "sha256": "37f86c426c7a536f6ca929ee1e6dedda7032d46d810c576fb06df1f9b8fa4ad3"
+    },
+    {
+      "member": "run/invocation.json",
+      "origin": "/workspace/qualification-d51-combined-green-20261105/invocation.json",
+      "bytes": 1129,
+      "sha256": "6a223f5bae608bcc1f0a29a1baaef98f74611fa3e838df2fc2a80ca1086d86a4"
+    },
+    {
+      "member": "run/lint-results-debug.xml",
+      "origin": "/workspace/qualification-d51-combined-green-20261105/lint-results-debug.xml",
+      "bytes": 108729,
+      "sha256": "207b68f119419259e64d269170f1afd03b2c6ed26a09c88f52492c1b73167fea"
+    },
+    {
+      "member": "run/prepare-source.py",
+      "origin": "/workspace/qualification-d51-combined-green-20261105/prepare-source.py",
+      "bytes": 4697,
+      "sha256": "708687f04180af1d85ee754d6220a1790b4fb42cf5a647d255910d49d57129d6"
+    },
+    {
+      "member": "run/prepared-inputs.json",
+      "origin": "/workspace/qualification-d51-combined-green-20261105/prepared-inputs.json",
+      "bytes": 1786,
+      "sha256": "e74428b5f6f8dc31fd0f49c289857027a2a1ba4b14dacd1881dfe34307eaf0c9"
+    },
+    {
+      "member": "run/process-exit.json",
+      "origin": "/workspace/qualification-d51-combined-green-20261105/process-exit.json",
+      "bytes": 211,
+      "sha256": "79fc037db9a19cc92322af67671fafc895d30653abfc1c6b9eff42d0cbf760a6"
+    },
+    {
+      "member": "run/process.json",
+      "origin": "/workspace/qualification-d51-combined-green-20261105/process.json",
+      "bytes": 51,
+      "sha256": "5e27607248960a29bdfe8f7910740578e087928b73ba92f990a5355ce1e48f74"
+    },
+    {
+      "member": "run/run.py",
+      "origin": "/workspace/qualification-d51-combined-green-20261105/run.py",
+      "bytes": 5622,
+      "sha256": "1436f866ea07bc03411baec92407787bb031ac1d8eb476f3a59d6dcfe35d0a97"
+    },
+    {
+      "member": "run/runner-pins.json",
+      "origin": "/workspace/qualification-d51-combined-green-20261105/runner-pins.json",
+      "bytes": 813,
+      "sha256": "c05f28f723c95e67f06c98c51d60d6b944a95385458b7eaae0774128aed3a0ba"
+    },
+    {
+      "member": "run/selection.json",
+      "origin": "/workspace/qualification-d51-combined-green-20261105/selection.json",
+      "bytes": 528,
+      "sha256": "ffbdcf2d9a1fcbc85175419d338def967514afff4773d7c9be2721b355de8681"
+    },
+    {
+      "member": "run/source-after.json",
+      "origin": "/workspace/qualification-d51-combined-green-20261105/source-after.json",
+      "bytes": 206,
+      "sha256": "24b03f2391443ab1b601d26e3dd176e4bfa33e85d278af65b4ba8eadbb7d88cb"
+    },
+    {
+      "member": "run/source-before.json",
+      "origin": "/workspace/qualification-d51-combined-green-20261105/source-before.json",
+      "bytes": 919726,
+      "sha256": "4c84db1a741394289a8b1aee1637e588d122856d281b649e5411851985b087e8"
+    },
+    {
+      "member": "temporary/junit/app-ui/TEST-com.programmesport.adaptive.BenchmarkHealthJourneyTest.xml",
+      "origin": "/tmp/qualification-d51-combined-green-20261105/junit/app-ui/TEST-com.programmesport.adaptive.BenchmarkHealthJourneyTest.xml",
+      "bytes": 515,
+      "sha256": "2d69e925cd81ad93c15f1ecc33352c687d936f57853927a4b2693e1a53a6f73b"
+    },
+    {
+      "member": "temporary/junit/app-ui/TEST-com.programmesport.adaptive.BenchmarkHealthLabelsTest.xml",
+      "origin": "/tmp/qualification-d51-combined-green-20261105/junit/app-ui/TEST-com.programmesport.adaptive.BenchmarkHealthLabelsTest.xml",
+      "bytes": 1085,
+      "sha256": "55c472cd55d8b37e1471da17fd9c0c298c0361f9a2ea803154dae22f08feee1e"
+    },
+    {
+      "member": "temporary/junit/engine-core/TEST-com.programmesport.BenchmarkHealthMeasuresTest.xml",
+      "origin": "/tmp/qualification-d51-combined-green-20261105/junit/engine-core/TEST-com.programmesport.BenchmarkHealthMeasuresTest.xml",
+      "bytes": 1314,
+      "sha256": "699b96f9602306d4a995992ae2e1829dfe88d78b46011e182480659c3c578997"
+    },
+    {
+      "member": "temporary/observer/events.jsonl",
+      "origin": "/tmp/qualification-d51-combined-green-20261105/observer/events.jsonl",
+      "bytes": 5463,
+      "sha256": "c206aee3d8ef385fc57eb0289b3b80cb86a742f5ad807645183c253df7ca7723"
+    },
+    {
+      "member": "temporary/observer/gradle.log",
+      "origin": "/tmp/qualification-d51-combined-green-20261105/observer/gradle.log",
+      "bytes": 425908,
+      "sha256": "4b4c7435e82a11ee01dded082885e40c4faa646772d4d6f56ee5554d347c3bf1"
+    },
+    {
+      "member": "temporary/observer/result.json",
+      "origin": "/tmp/qualification-d51-combined-green-20261105/observer/result.json",
+      "bytes": 636,
+      "sha256": "0a0c5f6db80c392b993aa7242527868ac8fafa8c62c8b01438bf646d462b285d"
+    }
+  ]
+}

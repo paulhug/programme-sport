@@ -47,16 +47,23 @@ class HealthImporter(
             mutable.value = mutable.value.copy(review = null, message = null, error = false)
     }
 
+    /** After admitted journal erasure, remove retained presentation even while cancelled UI cleanup finishes.
+     * This neither releases the read gate nor authorizes a new read/confirmation. */
+    fun discardPreviewAfterErasure() {
+        mutable.value = mutable.value.copy(review = null, message = null, error = false)
+    }
+
     suspend fun refresh() = operation {
         val access = gateway.access()
         val old = mutable.value
         if (sync != null && access.availability == HealthAvailability.AVAILABLE) {
             val pending = sync.pending(access.granted)
             val review = withContext(Dispatchers.Default) { sync.review(pending, snapshot()) }
+            val currentAccess = verifyAccess(pending.state.selected)
             val hasPending = review.records.isNotEmpty() || review.deletions.isNotEmpty()
             mutable.value =
                 old.copy(
-                    access = access,
+                    access = currentAccess,
                     // Une actualisation qui aboutit efface l'echec de la precedente. Sans
                     // cela l'indicateur est collant : une source reparee continuait d'etre
                     // presentee comme en panne, et un compte rendu de synchronisation lu sur
@@ -107,6 +114,7 @@ class HealthImporter(
                 }
             verifyAccess(categories)
             val review = withContext(Dispatchers.Default) { sync.review(checkpoint, snapshot()) }
+            verifyAccess(categories) // The journal snapshot/review may have suspended after the prior check.
             mutable.value =
                 mutable.value.copy(
                     review = review,
@@ -131,6 +139,7 @@ class HealthImporter(
         val currentJournal = snapshot()
         val review =
             withContext(Dispatchers.Default) { HealthImport.review(result.records, currentJournal) }
+        verifyAccess(categories)
         mutable.value =
             mutable.value.copy(
                 review = review,
@@ -198,7 +207,7 @@ class HealthImporter(
             )
     }
 
-    private suspend fun verifyAccess(categories: Set<HealthCategory>) {
+    private suspend fun verifyAccess(categories: Set<HealthCategory>): HealthAccess {
         val access = gateway.access()
         mutable.value = mutable.value.copy(access = access)
         if (
@@ -206,6 +215,7 @@ class HealthImporter(
                 !access.granted.containsAll(categories)
         )
             throw SecurityException()
+        return access
     }
 
     private suspend fun operation(block: suspend () -> Unit) {

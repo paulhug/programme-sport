@@ -1,0 +1,417 @@
+{
+  "source": "e3e82cf79ac26d11704499b8330c89d9f2afcfe3",
+  "actualExit": {
+    "exitCode": 0,
+    "source": "e3e82cf79ac26d11704499b8330c89d9f2afcfe3",
+    "finishedUtc": "2026-11-05T10:41:57.661589+00:00",
+    "capturedBy": "actual subprocess.wait, persisted before any source/XML parsing"
+  },
+  "status": "QUALIFIED_HOST_SAMPLE",
+  "gatePassed": true,
+  "counts": {
+    "PASS": 1,
+    "FAIL": 0,
+    "ERROR": 0,
+    "SKIP": 0
+  },
+  "acceptedArtifactsActuallyCollected": 30,
+  "rejectedArtifactsActuallyCollected": 0,
+  "actualAttemptCount": 1,
+  "archive": {
+    "path": "grid-original-large-originals.tar.gz",
+    "bytes": 2522051,
+    "sha256": "421e54f3d6a579a57a07b8838f8932bebeaef53baa05d6bbd0b98a7378706d44"
+  },
+  "members": [
+    {
+      "member": "raw-diagnostic/attempt-1.after.txt",
+      "origin": "/tmp/qualification-grid-original-large-diagnostic-20261105/test-tmp/grid-exercise-diagnostic/attempt-1.after.txt",
+      "bytes": 45373,
+      "sha256": "963f10118fd17061a9303d031b60340e24df2f3b9338a014df8e43cc3a242820"
+    },
+    {
+      "member": "raw-diagnostic/attempt-1.before.txt",
+      "origin": "/tmp/qualification-grid-original-large-diagnostic-20261105/test-tmp/grid-exercise-diagnostic/attempt-1.before.txt",
+      "bytes": 45373,
+      "sha256": "963f10118fd17061a9303d031b60340e24df2f3b9338a014df8e43cc3a242820"
+    },
+    {
+      "member": "raw-diagnostic/attempt-1.json",
+      "origin": "/tmp/qualification-grid-original-large-diagnostic-20261105/test-tmp/grid-exercise-diagnostic/attempt-1.json",
+      "bytes": 1691,
+      "sha256": "3f4265169619fbb50eccdf927e0dc03f2d539798f9efca07aad4379a05023b58"
+    },
+    {
+      "member": "raw-diagnostic/scenario.json",
+      "origin": "/tmp/qualification-grid-original-large-diagnostic-20261105/test-tmp/grid-exercise-diagnostic/scenario.json",
+      "bytes": 658,
+      "sha256": "deba2256ce708f0518041d829e5a1caf73553cfb4bbafc61a354e5096b4c54e9"
+    },
+    {
+      "member": "run/README.md",
+      "origin": "/workspace/qualification-grid-original-large-diagnostic-20261105/README.md",
+      "bytes": 966,
+      "sha256": "95d93303edf1550e75df00e9d191395d205bad17aed5117a71efe06cd284ddcd"
+    },
+    {
+      "member": "run/SUMMARY.json",
+      "origin": "/workspace/qualification-grid-original-large-diagnostic-20261105/SUMMARY.json",
+      "bytes": 1649,
+      "sha256": "e557f2989b64dbfa636d9d0edd23154716d66a4ab1fe53515786a14651355752"
+    },
+    {
+      "member": "run/cases.json",
+      "origin": "/workspace/qualification-grid-original-large-diagnostic-20261105/cases.json",
+      "bytes": 123,
+      "sha256": "0e019e557ecb751e787672c824987e9b65d840c8f230945d631118e415478564"
+    },
+    {
+      "member": "run/collect.py",
+      "origin": "/workspace/qualification-grid-original-large-diagnostic-20261105/collect.py",
+      "bytes": 10538,
+      "sha256": "540e9a81a7eb971b99c8da0a11fc96ad8810c64816c4e46bdd71679d17bc969d"
+    },
+    {
+      "member": "run/diagnostic-manifest.json",
+      "origin": "/workspace/qualification-grid-original-large-diagnostic-20261105/diagnostic-manifest.json",
+      "bytes": 1510,
+      "sha256": "320386a8f376dfaf808f8dc967aede48e1b3f65b35581146b0012cf75a698896"
+    },
+    {
+      "member": "run/disk-policy.json",
+      "origin": "/workspace/qualification-grid-original-large-diagnostic-20261105/disk-policy.json",
+      "bytes": 205,
+      "sha256": "63fd4965408742cb6d2a6af4d90b8da05d8e47bd98aa1b134b667826ab6a5b88"
+    },
+    {
+      "member": "run/exit.json",
+      "origin": "/workspace/qualification-grid-original-large-diagnostic-20261105/exit.json",
+      "bytes": 767,
+      "sha256": "a4b01324bcf24a4c36e578ac4332438641815cbebbb4bf755d63280688bb50ef"
+    },
+    {
+      "member": "run/expected-selection.json",
+      "origin": "/workspace/qualification-grid-original-large-diagnostic-20261105/expected-selection.json",
+      "bytes": 929,
+      "sha256": "16ad07db78380394b6654f4660b649142ce5268c1cada018e64fc595222a2222"
+    },
+    {
+      "member": "run/export-manifest.json",
+      "origin": "/workspace/qualification-grid-original-large-diagnostic-20261105/export-manifest.json",
+      "bytes": 9204,
+      "sha256": "8ff334615af8eae9a4ae2059107c644760e0709e66b68257b25a1bd9efdda645"
+    },
+    {
+      "member": "run/fresh.init.gradle",
+      "origin": "/workspace/qualification-grid-original-large-diagnostic-20261105/fresh.init.gradle",
+      "bytes": 931,
+      "sha256": "ce3084fbb1cc84a5c0abb966e7af8c94b0c14b63798aebfe90f85980eca4dbca"
+    },
+    {
+      "member": "run/gradle.log",
+      "origin": "/workspace/qualification-grid-original-large-diagnostic-20261105/gradle.log",
+      "bytes": 360114,
+      "sha256": "38dd394bae135853b26beae67a01fa88422d596c749feb5aac36664264776056"
+    },
+    {
+      "member": "run/helpers-sha256.json",
+      "origin": "/workspace/qualification-grid-original-large-diagnostic-20261105/helpers-sha256.json",
+      "bytes": 618,
+      "sha256": "b9d5d17ebd10d333c5c2c3493922be5e6e91bdd2f58b2764082657ce0720c5d9"
+    },
+    {
+      "member": "run/invocation.json",
+      "origin": "/workspace/qualification-grid-original-large-diagnostic-20261105/invocation.json",
+      "bytes": 848,
+      "sha256": "5be33ace799ad83ab8fe3f97838c00f1d7dad43b43c0044eca1396a1e5f3205f"
+    },
+    {
+      "member": "run/prepare-source.py",
+      "origin": "/workspace/qualification-grid-original-large-diagnostic-20261105/prepare-source.py",
+      "bytes": 4086,
+      "sha256": "d881dfaccea9875f30d1f9800e4020e9b2e367ab4e417527d2239f99686968ad"
+    },
+    {
+      "member": "run/prepared-inputs.json",
+      "origin": "/workspace/qualification-grid-original-large-diagnostic-20261105/prepared-inputs.json",
+      "bytes": 1158,
+      "sha256": "679dc28ea0885b912659daf7e9ed9f4bab89f4e394669cdf0c343c32d05fa821"
+    },
+    {
+      "member": "run/prior-fixed-exports.json",
+      "origin": "/workspace/qualification-grid-original-large-diagnostic-20261105/prior-fixed-exports.json",
+      "bytes": 4804,
+      "sha256": "bfb4233923769fefc4201729715564d84cc1d2300f3c918a7794c72ecf724e7d"
+    },
+    {
+      "member": "run/process-exit.json",
+      "origin": "/workspace/qualification-grid-original-large-diagnostic-20261105/process-exit.json",
+      "bytes": 211,
+      "sha256": "168e0a64dc577d992a6a28f0da191b7dfc3c65eec7488499a10abe0ab6830fac"
+    },
+    {
+      "member": "run/process.json",
+      "origin": "/workspace/qualification-grid-original-large-diagnostic-20261105/process.json",
+      "bytes": 51,
+      "sha256": "2f5d64c71fb176f79c7e634b32db22359ad9ff211c055f181b781086c453d9b4"
+    },
+    {
+      "member": "run/run.py",
+      "origin": "/workspace/qualification-grid-original-large-diagnostic-20261105/run.py",
+      "bytes": 6585,
+      "sha256": "346451767ae6bb6e15b8acfb82e851453c4ef55f5b7c7a7ff0a8258a2061580c"
+    },
+    {
+      "member": "run/runner-pins.json",
+      "origin": "/workspace/qualification-grid-original-large-diagnostic-20261105/runner-pins.json",
+      "bytes": 717,
+      "sha256": "b3255991079f298475da947cf207fb7456e2de68768b5f4091ec5b6efe21c0af"
+    },
+    {
+      "member": "run/selection.json",
+      "origin": "/workspace/qualification-grid-original-large-diagnostic-20261105/selection.json",
+      "bytes": 201,
+      "sha256": "43567df2c0010818570733340f69056acc6f4d4fd8fd2f37966f8b771d694fb8"
+    },
+    {
+      "member": "run/source-after.json",
+      "origin": "/workspace/qualification-grid-original-large-diagnostic-20261105/source-after.json",
+      "bytes": 206,
+      "sha256": "0b13f1757f1c163a734089cd2fe97a0c7884f2b2eecc9dc78a422de4234a48b3"
+    },
+    {
+      "member": "run/source-before.json",
+      "origin": "/workspace/qualification-grid-original-large-diagnostic-20261105/source-before.json",
+      "bytes": 919726,
+      "sha256": "cb5444c27f4ddd7bb4e9840cca49881e17865a2a4f67dbd206be11726a63f562"
+    },
+    {
+      "member": "temporary/collected-diagnostic/attempt-1.after.txt",
+      "origin": "/tmp/qualification-grid-original-large-diagnostic-20261105/collected-diagnostic/attempt-1.after.txt",
+      "bytes": 45373,
+      "sha256": "963f10118fd17061a9303d031b60340e24df2f3b9338a014df8e43cc3a242820"
+    },
+    {
+      "member": "temporary/collected-diagnostic/attempt-1.before.txt",
+      "origin": "/tmp/qualification-grid-original-large-diagnostic-20261105/collected-diagnostic/attempt-1.before.txt",
+      "bytes": 45373,
+      "sha256": "963f10118fd17061a9303d031b60340e24df2f3b9338a014df8e43cc3a242820"
+    },
+    {
+      "member": "temporary/collected-diagnostic/attempt-1.json",
+      "origin": "/tmp/qualification-grid-original-large-diagnostic-20261105/collected-diagnostic/attempt-1.json",
+      "bytes": 1691,
+      "sha256": "3f4265169619fbb50eccdf927e0dc03f2d539798f9efca07aad4379a05023b58"
+    },
+    {
+      "member": "temporary/collected-diagnostic/scenario.json",
+      "origin": "/tmp/qualification-grid-original-large-diagnostic-20261105/collected-diagnostic/scenario.json",
+      "bytes": 658,
+      "sha256": "deba2256ce708f0518041d829e5a1caf73553cfb4bbafc61a354e5096b4c54e9"
+    },
+    {
+      "member": "temporary/collected-grid-exports/accepted/grand-01-corps.png",
+      "origin": "/tmp/qualification-grid-original-large-diagnostic-20261105/collected-grid-exports/accepted/grand-01-corps.png",
+      "bytes": 135547,
+      "sha256": "fc840a51dc43d23d73055f50d5d2034f9503cd3cfb8e0d64de32ba73818b7d00"
+    },
+    {
+      "member": "temporary/collected-grid-exports/accepted/grand-01-corps.txt",
+      "origin": "/tmp/qualification-grid-original-large-diagnostic-20261105/collected-grid-exports/accepted/grand-01-corps.txt",
+      "bytes": 40298,
+      "sha256": "6d32cb51e28e98afddfa22e946d02c9921d3bb075d3d40e495ad7ff0581d5bf1"
+    },
+    {
+      "member": "temporary/collected-grid-exports/accepted/grand-01b-corps-bas.png",
+      "origin": "/tmp/qualification-grid-original-large-diagnostic-20261105/collected-grid-exports/accepted/grand-01b-corps-bas.png",
+      "bytes": 110278,
+      "sha256": "6b47d1da7366ac097855b180d6219fc66dc776866cb2dad2ca99f319d53236cf"
+    },
+    {
+      "member": "temporary/collected-grid-exports/accepted/grand-01b-corps-bas.txt",
+      "origin": "/tmp/qualification-grid-original-large-diagnostic-20261105/collected-grid-exports/accepted/grand-01b-corps-bas.txt",
+      "bytes": 40260,
+      "sha256": "5590d0d8478831a4727492f51d8c95e81fb55b48961de407c94a27c684b0f504"
+    },
+    {
+      "member": "temporary/collected-grid-exports/accepted/grand-02-progres.png",
+      "origin": "/tmp/qualification-grid-original-large-diagnostic-20261105/collected-grid-exports/accepted/grand-02-progres.png",
+      "bytes": 157857,
+      "sha256": "ea6cbf2b0eaface85eb3572a4fd770964c0337ef5627213c71b4d2aefa287d44"
+    },
+    {
+      "member": "temporary/collected-grid-exports/accepted/grand-02-progres.txt",
+      "origin": "/tmp/qualification-grid-original-large-diagnostic-20261105/collected-grid-exports/accepted/grand-02-progres.txt",
+      "bytes": 53298,
+      "sha256": "2b1aae0a473605ca7f4ac9c197c2d2020698cf34335aa4c79898aebc8ffd7898"
+    },
+    {
+      "member": "temporary/collected-grid-exports/accepted/grand-02b-progres-bas.png",
+      "origin": "/tmp/qualification-grid-original-large-diagnostic-20261105/collected-grid-exports/accepted/grand-02b-progres-bas.png",
+      "bytes": 156790,
+      "sha256": "6addfea2011b2316aaca1d82d165fc29122176dcfcd6c76bec0667a4006fe369"
+    },
+    {
+      "member": "temporary/collected-grid-exports/accepted/grand-02b-progres-bas.txt",
+      "origin": "/tmp/qualification-grid-original-large-diagnostic-20261105/collected-grid-exports/accepted/grand-02b-progres-bas.txt",
+      "bytes": 53278,
+      "sha256": "5797864c2fa0cad5762348f9d9682f99ea2a01a817099929db49245d1a855820"
+    },
+    {
+      "member": "temporary/collected-grid-exports/accepted/grand-03-fil.png",
+      "origin": "/tmp/qualification-grid-original-large-diagnostic-20261105/collected-grid-exports/accepted/grand-03-fil.png",
+      "bytes": 175410,
+      "sha256": "cdcf5b6c43f18a8eed7554e4726566b996e2323dbb24845665c615228f7a369d"
+    },
+    {
+      "member": "temporary/collected-grid-exports/accepted/grand-03-fil.txt",
+      "origin": "/tmp/qualification-grid-original-large-diagnostic-20261105/collected-grid-exports/accepted/grand-03-fil.txt",
+      "bytes": 33558,
+      "sha256": "b69a445f6fbe512e91818fe673d54a97a5348236ed4f5dc1de4b223988c74cc7"
+    },
+    {
+      "member": "temporary/collected-grid-exports/accepted/grand-03b-fil-bas.png",
+      "origin": "/tmp/qualification-grid-original-large-diagnostic-20261105/collected-grid-exports/accepted/grand-03b-fil-bas.png",
+      "bytes": 106179,
+      "sha256": "fbbdd52414e827439c2acb0177bfb8df886e3092f8f0218caa7f8e5ca4504745"
+    },
+    {
+      "member": "temporary/collected-grid-exports/accepted/grand-03b-fil-bas.txt",
+      "origin": "/tmp/qualification-grid-original-large-diagnostic-20261105/collected-grid-exports/accepted/grand-03b-fil-bas.txt",
+      "bytes": 33535,
+      "sha256": "36dfdc32647b0445855491f1915e9c13018cd2b48c6caf1677f58163f34efd23"
+    },
+    {
+      "member": "temporary/collected-grid-exports/accepted/grand-04-chapitres.png",
+      "origin": "/tmp/qualification-grid-original-large-diagnostic-20261105/collected-grid-exports/accepted/grand-04-chapitres.png",
+      "bytes": 195287,
+      "sha256": "8c8a763007aa8dbcf8b9d36de0126b814753161eaad05c1f71de7c641917406a"
+    },
+    {
+      "member": "temporary/collected-grid-exports/accepted/grand-04-chapitres.txt",
+      "origin": "/tmp/qualification-grid-original-large-diagnostic-20261105/collected-grid-exports/accepted/grand-04-chapitres.txt",
+      "bytes": 17128,
+      "sha256": "5a08f459147f1f20461dfea72144926c4ef3b3b9868b895515e137bb1522f013"
+    },
+    {
+      "member": "temporary/collected-grid-exports/accepted/grand-04b-chapitres-bas.png",
+      "origin": "/tmp/qualification-grid-original-large-diagnostic-20261105/collected-grid-exports/accepted/grand-04b-chapitres-bas.png",
+      "bytes": 124645,
+      "sha256": "fa84ce1a2c8f21d01d7c21ed6214d47b68211bf6ce9243e37b29520743ab4b88"
+    },
+    {
+      "member": "temporary/collected-grid-exports/accepted/grand-04b-chapitres-bas.txt",
+      "origin": "/tmp/qualification-grid-original-large-diagnostic-20261105/collected-grid-exports/accepted/grand-04b-chapitres-bas.txt",
+      "bytes": 36563,
+      "sha256": "f4e9a109e62c501198dbf4b4e9a1fe8f6777f55351a4d599678d12c8e88c677c"
+    },
+    {
+      "member": "temporary/collected-grid-exports/accepted/grand-05-exercices.png",
+      "origin": "/tmp/qualification-grid-original-large-diagnostic-20261105/collected-grid-exports/accepted/grand-05-exercices.png",
+      "bytes": 160237,
+      "sha256": "c83aa6c7278a292e87022c440e5e756bee2bf0f571169cf803993100e3d21040"
+    },
+    {
+      "member": "temporary/collected-grid-exports/accepted/grand-05-exercices.txt",
+      "origin": "/tmp/qualification-grid-original-large-diagnostic-20261105/collected-grid-exports/accepted/grand-05-exercices.txt",
+      "bytes": 76730,
+      "sha256": "b3ca12eb8934afac906d27cdcfd3347b8f55b63a10d9e181293a86fe63cb6ff5"
+    },
+    {
+      "member": "temporary/collected-grid-exports/accepted/grand-06-fiche-exercice.png",
+      "origin": "/tmp/qualification-grid-original-large-diagnostic-20261105/collected-grid-exports/accepted/grand-06-fiche-exercice.png",
+      "bytes": 185898,
+      "sha256": "31954107006a1390711f59f6cae93365d4daf33a60ebb2330c9ddb436633d58c"
+    },
+    {
+      "member": "temporary/collected-grid-exports/accepted/grand-06-fiche-exercice.txt",
+      "origin": "/tmp/qualification-grid-original-large-diagnostic-20261105/collected-grid-exports/accepted/grand-06-fiche-exercice.txt",
+      "bytes": 45373,
+      "sha256": "963f10118fd17061a9303d031b60340e24df2f3b9338a014df8e43cc3a242820"
+    },
+    {
+      "member": "temporary/collected-grid-exports/accepted/grand-07-studio.png",
+      "origin": "/tmp/qualification-grid-original-large-diagnostic-20261105/collected-grid-exports/accepted/grand-07-studio.png",
+      "bytes": 59380,
+      "sha256": "89a34c0b364a85581bb334da563a9363210071de4e8b8da5f9185d0c38ad438d"
+    },
+    {
+      "member": "temporary/collected-grid-exports/accepted/grand-07-studio.txt",
+      "origin": "/tmp/qualification-grid-original-large-diagnostic-20261105/collected-grid-exports/accepted/grand-07-studio.txt",
+      "bytes": 33205,
+      "sha256": "c8a22c7a7758d10724fce4d9ceb20ad864091e10ade03b9968c7392cd96f051d"
+    },
+    {
+      "member": "temporary/collected-grid-exports/accepted/grand-08-parametres.png",
+      "origin": "/tmp/qualification-grid-original-large-diagnostic-20261105/collected-grid-exports/accepted/grand-08-parametres.png",
+      "bytes": 220474,
+      "sha256": "cc804f639d7da5588deef2c12c6f50933222aad67142602e2dc8a7e591df6347"
+    },
+    {
+      "member": "temporary/collected-grid-exports/accepted/grand-08-parametres.txt",
+      "origin": "/tmp/qualification-grid-original-large-diagnostic-20261105/collected-grid-exports/accepted/grand-08-parametres.txt",
+      "bytes": 37440,
+      "sha256": "61d4e2351a08b9a326976e762e7b5ce89352c3c35b4f99de8526f5fa8f280661"
+    },
+    {
+      "member": "temporary/collected-grid-exports/accepted/grand-08b-parametres-bas.png",
+      "origin": "/tmp/qualification-grid-original-large-diagnostic-20261105/collected-grid-exports/accepted/grand-08b-parametres-bas.png",
+      "bytes": 90989,
+      "sha256": "18d8f2d852123f732470a93c59fc2a4912ef7a5ff441605fef8da2cab37c21d2"
+    },
+    {
+      "member": "temporary/collected-grid-exports/accepted/grand-08b-parametres-bas.txt",
+      "origin": "/tmp/qualification-grid-original-large-diagnostic-20261105/collected-grid-exports/accepted/grand-08b-parametres-bas.txt",
+      "bytes": 37424,
+      "sha256": "52d627803863b23c6aa47e5facc9f89eaa3c7bdea1c1f8b560ff40ca744c0da9"
+    },
+    {
+      "member": "temporary/collected-grid-exports/accepted/grand-08c-parametres-fin.png",
+      "origin": "/tmp/qualification-grid-original-large-diagnostic-20261105/collected-grid-exports/accepted/grand-08c-parametres-fin.png",
+      "bytes": 166859,
+      "sha256": "9fc1e5bdbe5a9f9a808dc6f02ca68df361894b80d45c6399af7c9fe9c8039ac6"
+    },
+    {
+      "member": "temporary/collected-grid-exports/accepted/grand-08c-parametres-fin.txt",
+      "origin": "/tmp/qualification-grid-original-large-diagnostic-20261105/collected-grid-exports/accepted/grand-08c-parametres-fin.txt",
+      "bytes": 37675,
+      "sha256": "558a635ec7712a24513209ae91256dbfe463e998cae50cea3f620dfcc2ee0471"
+    },
+    {
+      "member": "temporary/collected-grid-exports/accepted/grand-09-explorer.png",
+      "origin": "/tmp/qualification-grid-original-large-diagnostic-20261105/collected-grid-exports/accepted/grand-09-explorer.png",
+      "bytes": 95189,
+      "sha256": "e2e21611338820e82dac2fd2407b9086dc130ad5df0320761a82568c2fbe6c01"
+    },
+    {
+      "member": "temporary/collected-grid-exports/accepted/grand-09-explorer.txt",
+      "origin": "/tmp/qualification-grid-original-large-diagnostic-20261105/collected-grid-exports/accepted/grand-09-explorer.txt",
+      "bytes": 17113,
+      "sha256": "2069e46abf7a461e91c4308a36bca7b92cfe459c9a18511643ae5d01ca9c22c2"
+    },
+    {
+      "member": "temporary/junit/app-ui/TEST-com.programmesport.adaptive.GridFinishTourCaptureTest.xml",
+      "origin": "/tmp/qualification-grid-original-large-diagnostic-20261105/junit/app-ui/TEST-com.programmesport.adaptive.GridFinishTourCaptureTest.xml",
+      "bytes": 449,
+      "sha256": "3f7ededcb87c02bd12dd7ad6e7668c3acf130a220db91acb689ffe6f140128c3"
+    },
+    {
+      "member": "temporary/observer/events.jsonl",
+      "origin": "/tmp/qualification-grid-original-large-diagnostic-20261105/observer/events.jsonl",
+      "bytes": 418,
+      "sha256": "fc4afafb64ff0a257cffbdbfb27d3e5ef3c6c2a3a5feac6e88dca093ff7ad6f9"
+    },
+    {
+      "member": "temporary/observer/gradle.log",
+      "origin": "/tmp/qualification-grid-original-large-diagnostic-20261105/observer/gradle.log",
+      "bytes": 360032,
+      "sha256": "238801e9fa7d538bd45cb1db41be6412ce0078891995616afd97adbea1533dec"
+    },
+    {
+      "member": "temporary/observer/result.json",
+      "origin": "/tmp/qualification-grid-original-large-diagnostic-20261105/observer/result.json",
+      "bytes": 602,
+      "sha256": "dff2b8e9e208e947bedc550b432838b0b866e7523fa3e9b4c2b7bd530919844f"
+    }
+  ]
+}

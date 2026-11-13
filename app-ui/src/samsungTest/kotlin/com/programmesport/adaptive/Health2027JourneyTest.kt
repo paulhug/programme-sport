@@ -16,7 +16,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.width
 import androidx.compose.ui.test.*
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.junit4.v2.createComposeRule
 import com.programmesport.healtharchive.*
 import java.time.*
 import java.time.format.DateTimeFormatter
@@ -43,6 +43,8 @@ import org.robolectric.annotation.GraphicsMode
 @Config(sdk = [34], qualifiers = "fr-rFR-w411dp-h891dp", application = TestSportApplication::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class Health2027JourneyTest {
+    // Archive reads resume from IO. The v1 frame interceptor can measure detached
+    // nodes on that worker; v2 queues composition and layout on the Android owner.
     @get:Rule val compose = createComposeRule()
     private val zone = ZoneId.systemDefault()
     private val today = LocalDate.now(zone)
@@ -75,6 +77,10 @@ class Health2027JourneyTest {
         compose.awaitOrDump(what, 20_000) { compose.onAllNodesWithText(text, substring = true).fetchSemanticsNodes().isNotEmpty() }
     private fun tap(tag: String) = compose.onNodeWithTag(tag).performScrollTo().performClick()
     private fun readout() = compose.onNodeWithTag("health-readout")
+    private fun openFineHeart() {
+        waitTag("health-family-CARDIO"); tap("health-family-CARDIO")
+        waitTag("health-fine-heart_rate"); tap("health-fine-heart_rate")
+    }
 
     @Test fun fineHeartRateOpensItsDayAndEachRealExtremeLeadsToItsOriginalRecord() {
         val database = SyntheticHealthDatabase(); val data = database.data
@@ -82,8 +88,7 @@ class Health2027JourneyTest {
         data.confirm(EpisodeFixtures.put(data, listOf(raw)).id, true)
         try {
             show(data)
-            waitTag("health-home-fine-heart", "la fréquence cardiaque fine est proposée depuis l'accueil")
-            tap("health-home-fine-heart")
+            openFineHeart()
             waitTag("health-metric-chart", "la journée de mesures exactes est tracée")
             waitText("3 mesures")
             compose.onNodeWithTag("health-period-DAY").assertIsSelected()
@@ -104,7 +109,7 @@ class Health2027JourneyTest {
         data.confirm(EpisodeFixtures.put(data, listOf(heart(98, today.minusDays(3), 70), heart(99, today, 62, 84, 70))).id, true)
         try {
             show(data)
-            waitTag("health-home-fine-heart"); tap("health-home-fine-heart")
+            openFineHeart()
             waitTag("health-metric-chart")
             tap("health-previous")
             waitText("Aucune mesure ici", "la veille, sans mesure, le dit")
@@ -118,7 +123,7 @@ class Health2027JourneyTest {
         data.confirm(EpisodeFixtures.put(data, listOf(heart(99, today, 62, 84, 70))).id, true)
         try {
             show(data)
-            waitTag("health-home-fine-heart"); tap("health-home-fine-heart")
+            openFineHeart()
             waitTag("health-metric-chart")
             compose.awaitOrDump("les bornes de l'archive sont connues", 20_000) {
                 runCatching { compose.onNodeWithTag("health-previous").assertIsNotEnabled() }.isSuccess
@@ -195,7 +200,7 @@ class Health2027JourneyTest {
         data.confirm(EpisodeFixtures.put(data, listOf(heart(98, today.minusDays(40), 70, 72), heart(99, today, 62, 84, 70))).id, true)
         try {
             show(data)
-            waitTag("health-home-fine-heart"); tap("health-home-fine-heart")
+            openFineHeart()
             waitTag("health-metric-chart")
             tap("health-period-ALL")
             waitTag("health-metric-chart", "toute l'histoire est calculée jour par jour")
@@ -213,12 +218,15 @@ class Health2027JourneyTest {
         data.confirm(EpisodeFixtures.put(data, originals).id, true)
         try {
             show(data)
-            waitTag("health-home-fine-heart"); tap("health-home-fine-heart")
+            waitTag("health-family-CARDIO"); tap("health-family-CARDIO")
+            waitTag("health-fine-heart_rate"); tap("health-fine-heart_rate")
             waitTag("health-metric-chart")
             tap("health-period-MONTH")
+            waitTag("health-metric-calculation")
+            tap("health-metric-calculation")
             waitText("moyenne des mesures du jour · calcul", "un mois de mesures fines devient des jours calculés, dits comme tels")
             tap("health-find-max")
-            readout().assertTextContains("100 bpm", substring = true).assertTextContains("2 mesures reçues", substring = true)
+            readout().assertTextContains("100 bpm", substring = true).assertTextContains("2 mesures enregistrées", substring = true)
             tap("health-open-day")
             waitTag("health-metric-chart")
             compose.onNodeWithTag("health-period-DAY").assertIsSelected()
@@ -249,7 +257,7 @@ class Health2027JourneyTest {
             compose.awaitOrDump("les deux nuits de trois mois sont listées", 20_000) {
                 compose.onAllNodesWithTag("health-night-row").fetchSemanticsNodes().size == 2
             }
-            waitText("fenêtre seulement")
+            waitText("coucher–réveil seulement")
             compose.onAllNodesWithText("fournies", substring = true).assertCountEquals(0)
             assertEquals(originals.toSet(), data.current(today.minusDays(50).atStartOfDay(zone).toInstant(), today.plusDays(1).atStartOfDay(zone).toInstant()).records.map { it.raw }.toSet())
         } finally { database.helper.close() }
@@ -331,10 +339,11 @@ class Health2027JourneyTest {
         data.confirm(EpisodeFixtures.put(data, listOf(heart(99, today, 62, 84, 70))).id, true)
         try {
             show(data)
-            waitTag("health-home-fine-heart"); tap("health-home-fine-heart")
+            openFineHeart()
             waitTag("health-metric-chart")
             tap("health-pin")
             waitText("Épinglée à l'accueil Santé")
+            tap("health-back"); waitTag("health-family-title")
             tap("health-back")
             waitTag("health-pinned", "la métrique épinglée apparaît sur l'accueil")
             assertNotNull(data.setting("dashboard_favorites"))
@@ -347,7 +356,7 @@ class Health2027JourneyTest {
         data.confirm(EpisodeFixtures.put(data, listOf(heart(99, today, 62, 84, 70))).id, true)
         try {
             show(data)
-            waitTag("health-home-fine-heart"); tap("health-home-fine-heart")
+            openFineHeart()
             waitTag("health-metric-chart")
             val chart = compose.onNodeWithTag("health-metric-chart")
             chart.assert(SemanticsMatcher.keyIsDefined(SemanticsActions.CustomActions))
@@ -383,7 +392,7 @@ class Health2027JourneyTest {
             waitTag("health-night-title"); waitText(wake(0))
             compose.onNodeWithTag("health-next").assertIsNotEnabled()
             tap("health-previous")
-            waitText("Aucune nuit reçue", "une nuit non transmise est dite non reçue, jamais courte")
+            waitText("Pas de nuit enregistrée", "une nuit non transmise reste absente, jamais courte")
             waitText(wake(1))
             compose.onNodeWithTag("health-night-title").assertDoesNotExist()
             tap("health-previous")
@@ -410,7 +419,8 @@ class Health2027JourneyTest {
             compose.onNodeWithTag("health-session-title").assertTextContains("Vélo", substring = true)
             waitText("Cœur pendant la séance")
             waitText("3 mesures", "les mesures cardiaques reçues pendant la séance, ni plus ni moins")
-            waitText("aucune zone ni effort n'en est déduit")
+            waitTag("health-session-calculation"); tap("health-session-calculation")
+            waitText("elles ne déterminent ni une zone ni un effort")
             compose.onNodeWithTag("health-session-episode").performScrollTo().assertIsDisplayed()
             tap("health-back")
             waitTag("health-family-title")
@@ -435,8 +445,8 @@ class Health2027JourneyTest {
             val previous = chart.fetchSemanticsNode().config[SemanticsActions.CustomActions].first { it.label == "Nuit précédente" }
             compose.runOnIdle { previous.action() }
             waitTag("health-sleep-trend-readout", "la nuit choisie sans geste est lue")
-            compose.onNodeWithTag("health-sleep-trend-readout").assertTextContains("fenêtre 23:00 → 07:00 (8 h)", substring = true)
-            compose.onNodeWithTag("health-sleep-trend-readout").assertTextContains("aucune durée fournie", substring = true)
+            compose.onNodeWithTag("health-sleep-trend-readout").assertTextContains("coucher–réveil 23:00 → 07:00 (8 h)", substring = true)
+            compose.onNodeWithTag("health-sleep-trend-readout").assertTextContains("durée de sommeil indisponible", substring = true)
             waitTag("health-sleep-regularity-readout", "la même nuit est choisie dans la régularité")
             compose.onNodeWithTag("health-sleep-regularity-readout").assertTextContains("coucher 23:00 · réveil 07:00", substring = true)
             compose.onNode(hasAnyAncestor(hasTestTag("health-sleep-trend-readout")) and hasText("Ouvrir")).performScrollTo().performClick()
@@ -455,7 +465,7 @@ class Health2027JourneyTest {
         var selected:com.programmesport.AssistantContextSelection?=null
         try {
             compose.setContent { MaterialTheme { Health2027({},{},{_,context -> selected=context},data,clock=noon) } }
-            waitTag("health-home-fine-heart");tap("health-home-fine-heart");waitTag("health-metric-chart")
+            openFineHeart();waitTag("health-metric-chart")
             waitText("1 mesure exclue par toi")
             tap("health-find-min");waitText("révisé par la source")
             readout().assertTextContains("62 bpm",substring=true)
@@ -474,13 +484,14 @@ class Health2027JourneyTest {
         val database=SyntheticHealthDatabase();val data=database.data
         data.confirm(EpisodeFixtures.put(data,listOf(heart(502,today,62,84,70),heart(503,today.minusDays(1),65,73))).id,true)
         try {
-            show(data);waitTag("health-home-fine-heart");tap("health-home-fine-heart");waitTag("health-metric-chart")
+            show(data);openFineHeart();waitTag("health-metric-chart")
             compose.onNodeWithTag("health-metric-chart").performScrollTo().performTouchInput { swipeLeft() }
             compose.onNodeWithTag("health-period-WEEK").performScrollTo().performClick()
             waitTag("health-metric-chart");compose.onNodeWithTag("health-period-WEEK").assertIsSelected()
             compose.onNodeWithTag("health-metric-chart").performScrollTo().performTouchInput { click(center) }
             waitTag("health-readout")
-            tap("health-back");waitTag("health-home-fine-heart")
+            tap("health-back");waitTag("health-family-title")
+            tap("health-back");waitTag("health-family-CARDIO")
         } finally { database.helper.close() }
     }
 
@@ -532,10 +543,15 @@ class Health2027JourneyTest {
         data.confirm(EpisodeFixtures.put(data, listOf(weight(201, 30, 82.0), weight(202, 28, 82.4), weight(203, 26, 82.2), newest)).id, true)
         return newest
     }
-    /** L'en-tête existe avant la scène (« Santé ») : on attend la phrase composée. */
+    /** These small fixtures must finish the initial index read and scene composition.
+     * A limited/known first frame is valid UI, but is not the final empty/full scene. */
     private fun waitHome() {
         waitTag("health-home-headline")
-        compose.awaitOrDump("la phrase de tête est composée", 20_000) { textOf("health-home-headline") != "Santé" }
+        compose.awaitOrDump("la lecture et la scène d’accueil sont terminées", 20_000) {
+            textOf("health-home-headline") !in setOf("Santé", "Tes données enregistrées", "Ouvre une catégorie pour voir tes données.") &&
+                compose.onAllNodesWithTag("health-loading").fetchSemanticsNodes().isEmpty() &&
+                compose.onAllNodesWithTag("health-refresh-state").fetchSemanticsNodes().isEmpty()
+        }
     }
     private fun textOf(tag: String) = compose.onNodeWithTag(tag, useUnmergedTree = false).fetchSemanticsNode().config
         .getOrElse(SemanticsProperties.Text) { emptyList() }.joinToString(" ") { it.text }
@@ -554,7 +570,11 @@ class Health2027JourneyTest {
             val row = textOf("health-line-weight")
             assertFalse(row, row.contains("Samsung") || row.contains("Health Connect") || row.contains("autre"))
             // La courbe s'arrête à sa dernière pesée et le dit ; elle nomme sa source et celle de la valeur plus récente.
-            waitTag("health-home-trend-BODY")
+            tap("health-family-BODY")
+            waitTag("health-family-chart-weight")
+            tap("health-back")
+            waitHome()
+            compose.onNodeWithText("Comment c’est calculé").performScrollTo().performClick()
             val note = textOf("health-home-trend-note")
             assertTrue(note, note.startsWith("Courbe : ") && note.contains("Aucune pesée de cette source depuis le ") && note.contains("vient de "))
             // Une seule mention de la limite médicale, en bas de page.
@@ -594,6 +614,7 @@ class Health2027JourneyTest {
             // Chaque cible reste touchable (≥ 48 dp) et atteignable par défilement, la note de courbe comprise.
             val link = compose.onNodeWithTag("health-family-BODY").performScrollTo().assertIsDisplayed().fetchSemanticsNode()
             assertTrue("cible ${link.size.height} px", with(compose.density) { link.size.height.toDp() } >= 48.dp)
+            compose.onNodeWithText("Comment c’est calculé").performScrollTo().performClick()
             compose.onNodeWithTag("health-home-trend-note").performScrollTo().assertIsDisplayed()
             compose.onNodeWithTag("health-line-weight").performScrollTo().assertIsDisplayed().assertTextContains("80,5 kg", substring = true)
             compose.onNodeWithText("avis médical", substring = true).performScrollTo().assertIsDisplayed()
@@ -605,8 +626,9 @@ class Health2027JourneyTest {
         try {
             show(data)
             waitHome()
-            assertTrue(textOf("health-home-headline").startsWith("Aucune donnée de santé reçue depuis le "))
-            compose.onNodeWithText("tes mesures apparaîtront ici", substring = true).assertExists()
+            val headline=textOf("health-home-headline")
+            assertTrue(headline,headline.startsWith("Pas de donnée Santé enregistrée depuis le "))
+            compose.onNodeWithText("Connecte Samsung Health ou Health Connect", substring = true).assertExists()
             compose.onAllNodesWithText("Tout voir").assertCountEquals(0)
             compose.onAllNodesWithText("Explorer").assertCountEquals(0)
             compose.onAllNodesWithTag("health-home-trend-note").assertCountEquals(0)

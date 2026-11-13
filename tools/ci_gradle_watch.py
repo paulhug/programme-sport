@@ -90,7 +90,7 @@ def monitor(command, directory, mode, *, budget, stall, failure_grace=30, term_g
     stop = None
     terminate_at = None
     interrupted = False
-    env = {**os.environ, 'SPORT_CI_TEST_MODE': 'full' if mode == 'full' else 'diagnostic'}
+    env = {**os.environ, 'SPORT_CI_TEST_MODE': mode if mode in ('full', 'samsung-delta') else 'diagnostic'}
     process = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                                start_new_session=True, env=env)
     selector = selectors.DefaultSelector()
@@ -176,7 +176,7 @@ def monitor(command, directory, mode, *, budget, stall, failure_grace=30, term_g
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--mode', choices=('full', 'diagnostic', 'lint'), required=True)
+    parser.add_argument('--mode', choices=('full', 'diagnostic', 'lint', 'samsung-delta'), required=True)
     parser.add_argument('--output', required=True)
     parser.add_argument('command', nargs=argparse.REMAINDER)
     args = parser.parse_args()
@@ -184,7 +184,7 @@ def main():
     if not command:
         parser.error('Missing Gradle command')
     return monitor(command, args.output, args.mode,
-                   budget=720 if args.mode == 'diagnostic' else 3600 if args.mode == 'full' else 2880,
+                   budget=720 if args.mode == 'diagnostic' else 3600 if args.mode in ('full', 'samsung-delta') else 2880,
                    stall=120 if args.mode == 'diagnostic' else 300)
 
 

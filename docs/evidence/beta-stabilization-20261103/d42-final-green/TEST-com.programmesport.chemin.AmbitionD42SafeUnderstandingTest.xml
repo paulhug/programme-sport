@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.chemin.AmbitionD42SafeUnderstandingTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-03T00:00:54.086Z" hostname="307fb7d058d1" time="0.067">
+  <properties/>
+  <testcase name="kiteUsesGripEnduranceWithTheExistingGuard" classname="com.programmesport.chemin.AmbitionD42SafeUnderstandingTest" time="0.043"/>
+  <testcase name="apneaDurationsPreserveTheirSourceAndUnits" classname="com.programmesport.chemin.AmbitionD42SafeUnderstandingTest" time="0.015"/>
+  <testcase name="incompatibleMillisecondUnitDoesNotBecomeNinetySeconds" classname="com.programmesport.chemin.AmbitionD42SafeUnderstandingTest" time="0.008"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

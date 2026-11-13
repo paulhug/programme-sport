@@ -1,0 +1,186 @@
+{
+  "createdUtc": "2026-11-05T02:17:53.602956+00:00",
+  "source": "dcda1dbe39ae403a36d64e292456471ab5f55248",
+  "gatePassed": false,
+  "archive": {
+    "path": "health-planning-green1-originals.tar.gz",
+    "bytes": 262178,
+    "sha256": "59fa036aa8737c9cc3aef7dbcceab116049b9d347549a8fed7598726454d290a"
+  },
+  "members": [
+    {
+      "member": "run/README.md",
+      "origin": "/workspace/qualification-health-planning-green-20261105/README.md",
+      "bytes": 1537,
+      "sha256": "b189d57f68d0f50b1c7b9e761efc71fe0ec1fdbaf9e4ce6201204d8223fed518"
+    },
+    {
+      "member": "run/SUMMARY.json",
+      "origin": "/workspace/qualification-health-planning-green-20261105/SUMMARY.json",
+      "bytes": 1500,
+      "sha256": "37728ec47f2002c64406117cf0aa60aa5c2f1a609ed429fd0bca0d7da588e74d"
+    },
+    {
+      "member": "run/cases.json",
+      "origin": "/workspace/qualification-health-planning-green-20261105/cases.json",
+      "bytes": 4292,
+      "sha256": "e25a53e53d11351f4f912089311a8ee884845b6b930b04034886161f66fbfd12"
+    },
+    {
+      "member": "run/collect.py",
+      "origin": "/workspace/qualification-health-planning-green-20261105/collect.py",
+      "bytes": 5977,
+      "sha256": "d8e335067338b161ecf60241109ab31102962b7e81e5f9a125e06084941be6af"
+    },
+    {
+      "member": "run/disk-policy.json",
+      "origin": "/workspace/qualification-health-planning-green-20261105/disk-policy.json",
+      "bytes": 196,
+      "sha256": "2c10e76efc888e0869fd831dcee799e9b23db5e3404d4043ea5d1b437d2cd3ab"
+    },
+    {
+      "member": "run/exit.json",
+      "origin": "/workspace/qualification-health-planning-green-20261105/exit.json",
+      "bytes": 1782,
+      "sha256": "076bedc369dd5b0d367f3499b4004f0bd9431b1e92d74d7a3e1c8df1904f166d"
+    },
+    {
+      "member": "run/expected-selection.json",
+      "origin": "/workspace/qualification-health-planning-green-20261105/expected-selection.json",
+      "bytes": 6463,
+      "sha256": "c1ecd6891d3691db4f0b8c68f55539de8dc95eeb4038a5fb0772d4368e560b51"
+    },
+    {
+      "member": "run/fresh.init.gradle",
+      "origin": "/workspace/qualification-health-planning-green-20261105/fresh.init.gradle",
+      "bytes": 922,
+      "sha256": "29b66087a29c339b8d0c9027d4f2287a7b35eb525337a8af74432eb32fe989cb"
+    },
+    {
+      "member": "run/gradle.log",
+      "origin": "/workspace/qualification-health-planning-green-20261105/gradle.log",
+      "bytes": 390474,
+      "sha256": "805600f369ab8a426971deae0bd8a18dee1d7fd36c619a271b4728aa9c18fedd"
+    },
+    {
+      "member": "run/helpers-sha256.json",
+      "origin": "/workspace/qualification-health-planning-green-20261105/helpers-sha256.json",
+      "bytes": 618,
+      "sha256": "1014de5fc7ca10a055eb800570d6868f1b39ed6826313136cccbc632b3d10cd3"
+    },
+    {
+      "member": "run/invocation.json",
+      "origin": "/workspace/qualification-health-planning-green-20261105/invocation.json",
+      "bytes": 1286,
+      "sha256": "8aeb5f3fcf45a8227de3d5dabe3e98c6bb87c0e969213b6bd2a6954c143f9078"
+    },
+    {
+      "member": "run/lint-results-debug.xml",
+      "origin": "/workspace/qualification-health-planning-green-20261105/lint-results-debug.xml",
+      "bytes": 108729,
+      "sha256": "1cdd8ed7010e80487b42436d95c627db69ddcb98732c32cb1934f764bfdef56b"
+    },
+    {
+      "member": "run/prepare-source.py",
+      "origin": "/workspace/qualification-health-planning-green-20261105/prepare-source.py",
+      "bytes": 3415,
+      "sha256": "ef9c4d1738c7a2e270aea3915a106dfce5fe9f07626a440087bb7dfe9c579a0c"
+    },
+    {
+      "member": "run/prepared-inputs.json",
+      "origin": "/workspace/qualification-health-planning-green-20261105/prepared-inputs.json",
+      "bytes": 1813,
+      "sha256": "5e90f088baabfaf152fb9e0e0cc1ff34ee7b380be2c21ece0f5ef0927626277e"
+    },
+    {
+      "member": "run/process-exit.json",
+      "origin": "/workspace/qualification-health-planning-green-20261105/process-exit.json",
+      "bytes": 211,
+      "sha256": "eb7199acc6386e0423cbb1a00bb128e02594317cf7f7bee109cd573d59834073"
+    },
+    {
+      "member": "run/process.json",
+      "origin": "/workspace/qualification-health-planning-green-20261105/process.json",
+      "bytes": 49,
+      "sha256": "67fde33185dd23e2734e3a7ce087b449c5f38754de859fcf8ecfec6b6595f4ea"
+    },
+    {
+      "member": "run/run.py",
+      "origin": "/workspace/qualification-health-planning-green-20261105/run.py",
+      "bytes": 5047,
+      "sha256": "5d272581d7c070e99a5289eeacea7d97ae0f5b3f8ab4f0802ff5a3229022a74a"
+    },
+    {
+      "member": "run/runner-pins.json",
+      "origin": "/workspace/qualification-health-planning-green-20261105/runner-pins.json",
+      "bytes": 717,
+      "sha256": "ad91247e6bc948e8b2d01dc02920371749680618a893c7e17ae4badc03178b24"
+    },
+    {
+      "member": "run/selection.json",
+      "origin": "/workspace/qualification-health-planning-green-20261105/selection.json",
+      "bytes": 797,
+      "sha256": "82eee2f6c2432da366cb1a0539b463756e2acde5d52ae43b71eb430a83d075e6"
+    },
+    {
+      "member": "run/source-after.json",
+      "origin": "/workspace/qualification-health-planning-green-20261105/source-after.json",
+      "bytes": 206,
+      "sha256": "c80b792b518694250148fadaa2a67741d6f841a3a981fa067887132d43d23a27"
+    },
+    {
+      "member": "run/source-before.json",
+      "origin": "/workspace/qualification-health-planning-green-20261105/source-before.json",
+      "bytes": 593663,
+      "sha256": "7589eb7533bf0c803dc1f40fb5993f727a868a5d338b1e6641e1263ec1ef9827"
+    },
+    {
+      "member": "temporary/junit/app-ui/TEST-com.programmesport.adaptive.Health2027JourneyTest.xml",
+      "origin": "/tmp/qualification-health-planning-green-20261105/junit/app-ui/TEST-com.programmesport.adaptive.Health2027JourneyTest.xml",
+      "bytes": 1041,
+      "sha256": "810ccab8d24a0798231a8edd52191be6bedefbfa515b52ea4000159d41e534d7"
+    },
+    {
+      "member": "temporary/junit/app-ui/TEST-com.programmesport.adaptive.HealthProjectionCacheStampTest.xml",
+      "origin": "/tmp/qualification-health-planning-green-20261105/junit/app-ui/TEST-com.programmesport.adaptive.HealthProjectionCacheStampTest.xml",
+      "bytes": 2148,
+      "sha256": "9ce73a625fff977779603291e4c36dc09114d727e2b7251720284b68c6e98ab2"
+    },
+    {
+      "member": "temporary/junit/app-ui/TEST-com.programmesport.adaptive.OutdoorRasterReliabilityTest.xml",
+      "origin": "/tmp/qualification-health-planning-green-20261105/junit/app-ui/TEST-com.programmesport.adaptive.OutdoorRasterReliabilityTest.xml",
+      "bytes": 1630,
+      "sha256": "02e42f53c200f7f1b65331c063262e8685eb9f10ad6c8a804867697abd182e9f"
+    },
+    {
+      "member": "temporary/junit/app-ui/TEST-com.programmesport.adaptive.PlanningConcurrentEditJourneyTest.xml",
+      "origin": "/tmp/qualification-health-planning-green-20261105/junit/app-ui/TEST-com.programmesport.adaptive.PlanningConcurrentEditJourneyTest.xml",
+      "bytes": 843,
+      "sha256": "7d6e76cf355d3ccc41242f14ca9ab73616dd025553dd9202e040d0f15e484ce5"
+    },
+    {
+      "member": "temporary/junit/app-ui/TEST-com.programmesport.adaptive.PlanningPendingWriteJourneyTest.xml",
+      "origin": "/tmp/qualification-health-planning-green-20261105/junit/app-ui/TEST-com.programmesport.adaptive.PlanningPendingWriteJourneyTest.xml",
+      "bytes": 6719,
+      "sha256": "26c96f128048357013160c2705bb810a7c7e2037eb7727808a5f37788fbcc591"
+    },
+    {
+      "member": "temporary/observer/events.jsonl",
+      "origin": "/tmp/qualification-health-planning-green-20261105/observer/events.jsonl",
+      "bytes": 10921,
+      "sha256": "56abac1e488fee17bc734db6da3ab8f812e5482a9da0eaf37b7f02376241968d"
+    },
+    {
+      "member": "temporary/observer/gradle.log",
+      "origin": "/tmp/qualification-health-planning-green-20261105/observer/gradle.log",
+      "bytes": 390381,
+      "sha256": "6e564f07269aca1de0465142598f6009d4b76371b61c8fb2bcac68d4ca3f2408"
+    },
+    {
+      "member": "temporary/observer/result.json",
+      "origin": "/tmp/qualification-health-planning-green-20261105/observer/result.json",
+      "bytes": 1039,
+      "sha256": "06489e3906801324582a36f0009e527f4b04e866b314c17087854bd62cb79b86"
+    }
+  ]
+}

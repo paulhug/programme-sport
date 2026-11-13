@@ -1,0 +1,78 @@
+# Activated only after receipt of both real, authenticated API34 oracle campaigns.
+name: V1 — Compose API35 après doubles préalables API34
+on:
+  push:
+    branches: ['diagnostic/native-compose-ready-api35-v1-20261105']
+permissions:
+  contents: read
+concurrency:
+  group: native-compose-ready-api35-v1-diagnostic
+  cancel-in-progress: false
+jobs:
+  diagnostic:
+    if: github.repository == 'paulhug/programme-sport' && github.ref == 'refs/heads/diagnostic/native-compose-ready-api35-v1-20261105'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          fetch-tags: true
+          persist-credentials: false
+      - name: Vérifier source et historique avant accès au blob privé
+        run: |
+          set -euo pipefail
+          python3 tools/check_ci_supply_chain.py
+          python3 tools/verify_ci_checkout.py --expected-sha "$GITHUB_SHA" --output "$RUNNER_TEMP/native-compose-api35-checkout.json"
+          python3 tools/check_repository.py --history --output "$RUNNER_TEMP/native-compose-api35-history.json"
+      - name: Exiger les vrais quatre PASS SDK34 et Compose34 reçus/authentifiés
+        run: python3 tools/native-durability/native_compose_api35_ci.py --verify-api34-prerequisites
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Java des tests hôtes
+        run: echo "SPORT_TEST_JAVA_HOME=$JAVA_HOME" >> "$GITHUB_ENV"
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4.4.3
+        with:
+          cache-disabled: true
+      - name: SDK Samsung officiel exact (lecture seule)
+        env:
+          SAMSUNG_HEALTH_SDK_BLOB_SHA: cc5663cca21cae8b2acf1f0558b98d3bb574bbb8
+          SAMSUNG_GITHUB_TOKEN: ${{ github.token }}
+        run: python3 tools/prepare_samsung_ci_sdk.py
+      - name: API37 et émulateur API35 x86_64 KVM jetable
+        run: |
+          set -euo pipefail
+          test -c /dev/kvm
+          if ! test -r /dev/kvm || ! test -w /dev/kvm; then
+            sudo setfacl -m "u:$(id -un):rw" /dev/kvm
+          fi
+          test -r /dev/kvm && test -w /dev/kvm
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-37.0' 'build-tools;36.0.0' 'emulator' 'system-images;android-35;google_apis;x86_64' 'platform-tools'
+      - name: Libérer seulement .NET et Swift préinstallés inutilisés avant compilation
+        run: |
+          set -euo pipefail
+          sudo --preserve-env=GITHUB_ACTIONS,RUNNER_ENVIRONMENT,GITHUB_REF,RUNNER_TEMP,GITHUB_WORKSPACE,ANDROID_HOME,ANDROID_SDK_ROOT,JAVA_HOME,SPORT_TEST_JAVA_HOME,GRADLE_USER_HOME python3 tools/native-durability/prepare_native_ready_recovery.py --output "$RUNNER_TEMP/native-compose-api35-space-before-build.json"
+      - name: Compose deux fois par source puis intervalle seulement si stable
+        run: python3 -u tools/native-durability/native_compose_api35_ci.py
+      - name: Preuves privées uniquement (aucune APK jointe)
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: native-compose-ready-api35-v1-diagnostic
+          retention-days: 7
+          if-no-files-found: error
+          path: |
+            build/reports/native-compose-api35-ci/
+            ${{ runner.temp }}/native-compose-api35-checkout.json
+            ${{ runner.temp }}/native-compose-api35-history.json
+            ${{ runner.temp }}/native-compose-api35-space-before-build.json
+      - name: Nettoyer seulement le SDK temporaire de ce job
+        if: always()
+        run: rm -f "$RUNNER_TEMP/samsung-health-data-api-1.1.0.aar"

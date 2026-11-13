@@ -21,7 +21,7 @@ internal enum class MapTileBlock {
  * on the device. Otherwise the style's neutral ground is the first paint and does not wait
  * for a tile. Counters are the current attempt; [retry] starts another one.
  */
-internal enum class TileProvider(val label: String) { OSM("OpenStreetMap"), IGN("IGN") }
+internal enum class TileProvider(val label: String) { OSM("OpenStreetMap"), IGN("IGN"), OPEN_FREE_MAP("OpenFreeMap") }
 
 /** Bounded, memory-only observations. No URL, tile coordinate, location or exception message. */
 internal data class TileObservation(val provider: TileProvider, val httpStatus: Int?, val effectiveStatus: Int?,
@@ -82,9 +82,15 @@ internal object MapLoadCenter {
 
     fun expect(attempt: Int = retryFlow.value) = mutable.update { if (it.retries == attempt) it.copy(expected = it.expected + 1) else it }
 
-    fun observe(row: TileObservation, attempt: Int = retryFlow.value) = mutable.update {
-        if (it.retries != attempt) return@update it
-        it.copy(completed = it.completed + 1, observations = (it.observations + row).takeLast(8))
+    fun observe(row: TileObservation, attempt: Int = retryFlow.value) {
+        var accepted = false
+        mutable.update {
+            accepted = it.retries == attempt
+            if (!accepted) it else it.copy(completed = it.completed + 1,
+                observations = (it.observations + row).takeLast(8))
+        }
+        // StateFlow.update may retry its lambda. Count only once, after its accepted CAS.
+        if (accepted) NativeMapLoadWitness.observe(row)
     }
 
     fun noteRequest(attempt: Int = retryFlow.value) = mutable.update { if (it.retries == attempt) it.copy(requested = it.requested + 1) else it }

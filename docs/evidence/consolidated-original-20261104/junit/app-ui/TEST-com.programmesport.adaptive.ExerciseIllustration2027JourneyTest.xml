@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.ExerciseIllustration2027JourneyTest" tests="14" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:22:46.173Z" hostname="9539f5c5dc39" time="61.257">
+  <properties/>
+  <testcase name="swimmingAdmissionReachesTheActualSheetWithoutALegacyStoryboard" classname="com.programmesport.adaptive.ExerciseIllustration2027JourneyTest" time="0.436"/>
+  <testcase name="theRegisterCoversTheWholeCatalogueAndEveryAdmittedFigureBuilds" classname="com.programmesport.adaptive.ExerciseIllustration2027JourneyTest" time="59.166"/>
+  <testcase name="anAdmittedAuthoredFigureIsDrawnAtEveryStepWithItsHonestDescription" classname="com.programmesport.adaptive.ExerciseIllustration2027JourneyTest" time="0.308"/>
+  <testcase name="anAdmittedOriginalDrawingStaysTheOriginalDrawing" classname="com.programmesport.adaptive.ExerciseIllustration2027JourneyTest" time="0.052"/>
+  <testcase name="aWithdrawnDemonstrationShowsNoImageButKeepsItsWrittenSteps" classname="com.programmesport.adaptive.ExerciseIllustration2027JourneyTest" time="0.052"/>
+  <testcase name="newlyAdmittedDeadliftGuideIsAccessible" classname="com.programmesport.adaptive.ExerciseIllustration2027JourneyTest" time="0.307"/>
+  <testcase name="newlyAdmittedRdlGuideIsAccessible" classname="com.programmesport.adaptive.ExerciseIllustration2027JourneyTest" time="0.185"/>
+  <testcase name="theAutomaticConversionIsNeverShownAnyMore" classname="com.programmesport.adaptive.ExerciseIllustration2027JourneyTest" time="0.042"/>
+  <testcase name="newlyAdmittedBackSquatGuideIsAccessible" classname="com.programmesport.adaptive.ExerciseIllustration2027JourneyTest" time="0.167"/>
+  <testcase name="shadowBoxingAdmissionDrawsItsOwnThreePositions" classname="com.programmesport.adaptive.ExerciseIllustration2027JourneyTest" time="0.104"/>
+  <testcase name="aWithdrawnExerciseCannotReappearThroughTheFullDetailOrThePrototypeEntry" classname="com.programmesport.adaptive.ExerciseIllustration2027JourneyTest" time="0.071"/>
+  <testcase name="newlyAdmittedRowGuideIsAccessible" classname="com.programmesport.adaptive.ExerciseIllustration2027JourneyTest" time="0.134"/>
+  <testcase name="newlyAdmittedPullupGuideIsAccessible" classname="com.programmesport.adaptive.ExerciseIllustration2027JourneyTest" time="0.181"/>
+  <testcase name="atTwiceTheTextSizeNoStepLeavesTheScreenAndNoButtonCutsAWord" classname="com.programmesport.adaptive.ExerciseIllustration2027JourneyTest" time="0.043"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

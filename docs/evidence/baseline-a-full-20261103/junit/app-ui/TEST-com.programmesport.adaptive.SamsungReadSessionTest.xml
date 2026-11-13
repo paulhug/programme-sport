@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.SamsungReadSessionTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:43:11.530Z" hostname="9539f5c5dc39" time="0.111">
+  <properties/>
+  <testcase name="reopenedRunUsesOriginalQueryAndNextCursor" classname="com.programmesport.adaptive.SamsungReadSessionTest" time="0.086"/>
+  <testcase name="cancellationAndRefusalCannotPersist" classname="com.programmesport.adaptive.SamsungReadSessionTest" time="0.005"/>
+  <testcase name="sdkErrorNeverLeaksAnExceptionPayload" classname="com.programmesport.adaptive.SamsungReadSessionTest" time="0.003"/>
+  <testcase name="revokedAfterPreviewCannotBeConfirmed" classname="com.programmesport.adaptive.SamsungReadSessionTest" time="0.005"/>
+  <testcase name="discardDoesNotMoveCursor" classname="com.programmesport.adaptive.SamsungReadSessionTest" time="0.003"/>
+  <testcase name="twentyEightCalendarDaysAcrossFallDstKeepTheEntireWindow" classname="com.programmesport.adaptive.SamsungReadSessionTest" time="0.001"/>
+  <testcase name="routeIsImpossibleOutsideExercise" classname="com.programmesport.adaptive.SamsungReadSessionTest" time="0.0"/>
+  <testcase name="invalidPlanCannotBecomeAnSdkRequest" classname="com.programmesport.adaptive.SamsungReadSessionTest" time="0.001"/>
+  <testcase name="previewDoesNotPersistAndConfirmationDoes" classname="com.programmesport.adaptive.SamsungReadSessionTest" time="0.006"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

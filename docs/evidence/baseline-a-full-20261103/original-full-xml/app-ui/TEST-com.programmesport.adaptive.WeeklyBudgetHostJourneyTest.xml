@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.WeeklyBudgetHostJourneyTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:49:02.443Z" hostname="9539f5c5dc39" time="2.191">
+  <properties/>
+  <testcase name="sevenUnknownDaysThenConfirmedTuesday45AndUndoUseTheDurableJournal" classname="com.programmesport.adaptive.WeeklyBudgetHostJourneyTest" time="0.913"/>
+  <testcase name="narrowWindowAtDoubleFontKeepsTheSevenDaysAndConfirmationReachable" classname="com.programmesport.adaptive.WeeklyBudgetHostJourneyTest" time="0.452"/>
+  <testcase name="storageFailureHasAnErrorAndNoOptimisticReceiptOrJournalWrite" classname="com.programmesport.adaptive.WeeklyBudgetHostJourneyTest" time="0.414"/>
+  <testcase name="cancellingConfirmationAndSheetWritesNothing" classname="com.programmesport.adaptive.WeeklyBudgetHostJourneyTest" time="0.389"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

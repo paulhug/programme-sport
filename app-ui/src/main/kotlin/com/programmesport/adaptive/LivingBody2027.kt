@@ -91,6 +91,35 @@ internal fun compileHolo(highlights: List<com.programmesport.anatomy.Highlight>)
 }
 
 /**
+ * Les trois états de la lecture du corps vivant : en cours, lisible, ou impossible.
+ *
+ * L'absence de données est un état LISIBLE (le corps au repos) : elle se lit, elle ne tourne pas.
+ * Un échec de lecture est un état à part : il est dit, et aucun muscle n'est montré.
+ */
+internal sealed interface BodyReading {
+    /** Lecture en cours : rien n'est encore connu, donc rien n'est dessiné. */
+    data object Reading : BodyReading
+
+    /**
+     * La lecture a réussi. [figure] peut être absent : les DONNÉES restent vraies et affichées
+     * (elles viennent du journal), seule la figure n'a pas pu être dessinée — les deux ne se
+     * confondent pas.
+     */
+    data class Read(val load: BodyLoad2027.Load, val figure: NativeDrawOps?) : BodyReading
+
+    /** La lecture a échoué : le corps n'est pas affiché, l'échec est dit. */
+    data class Failed(val reason: String) : BodyReading
+}
+
+/** La lecture réelle du corps : le catalogue des muscles, puis le dessin. */
+internal suspend fun readBody(sessions: List<Session>, now: Long): BodyReading = try {
+    val load = BodyLoad2027.of(sessions, TodayAnatomy.shared.catalog, now)
+    BodyReading.Read(load, runCatching { compileBody(load) }.getOrNull())
+} catch (e: Exception) {
+    BodyReading.Failed("Lecture du corps impossible. Tes données sont conservées ; reviens dans cette vue pour réessayer.")
+}
+
+/**
  * Le Corps vivant : l'accueil s'ouvre sur ton corps, face et dos, et ce que tes séries enregistrées des 7 derniers jours
  * ont fait travailler s'y allume — de l'or (un peu) à la braise (beaucoup). Un balayage lumineux parcourt la figure à
  * l'ouverture, comme un instrument qui lit. Toucher ouvre le détail muscle par muscle. Sans série, le corps reste froid
@@ -98,24 +127,51 @@ internal fun compileHolo(highlights: List<com.programmesport.anatomy.Highlight>)
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun LivingBody2027(sessions: List<Session>, now: Long, motion: Boolean) {
-    val loaded by produceState<Pair<BodyLoad2027.Load, NativeDrawOps?>?>(null, sessions, now / 3_600_000) {
-        value = withContext(Dispatchers.Default) {
-            runCatching {
-                val load = BodyLoad2027.of(sessions, TodayAnatomy.shared.catalog, now)
-                load to runCatching { compileBody(load) }.getOrNull()
-            }.getOrNull()
+internal fun LivingBody2027(
+    sessions: List<Session>,
+    now: Long,
+    motion: Boolean,
+    /**
+     * La lecture du corps. Injectable pour prouver les trois états (chargement, données, erreur)
+     * sans dépendre d'un atlas cassé ; par défaut, la lecture réelle.
+     */
+    read: suspend (List<Session>, Long) -> BodyReading = { s, n -> readBody(s, n) },
+) {
+    // La lecture courante est retenue hors des clés : une lambda recréée à chaque recomposition
+    // ne doit jamais relancer la lecture (sinon l'écran oscille entre lecture et résultat).
+    val currentRead by rememberUpdatedState(read)
+    val readingState by produceState<BodyReading>(BodyReading.Reading, sessions, now / 3_600_000) {
+        // Own UI publication explicitly; reading and rendering remain on Default.
+        withContext(Dispatchers.Main.immediate) {
+            value = withContext(Dispatchers.Default) {
+                runCatching { currentRead(sessions, now) }.getOrElse {
+                    BodyReading.Failed("Lecture du corps impossible. Tes données sont conservées ; reviens dans cette vue pour réessayer.")
+                }
+            }
         }
     }
+    val reading: BodyReading = readingState
     var details by rememberSaveable { mutableStateOf(false) }
-    val load = loaded?.first
-    val ops = loaded?.second
-    val scan = rememberInfiniteTransition(label = "body-scan")
-    val sweep by scan.animateFloat(-.15f, 1.15f, infiniteRepeatable(tween(3200, 600, LinearEasing), RepeatMode.Restart), label = "body-sweep")
-    val glow by scan.animateFloat(.7f, 1f, infiniteRepeatable(tween(2400, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "body-glow")
+    val load = (reading as? BodyReading.Read)?.load
+    val ops = (reading as? BodyReading.Read)?.figure
+    // Le mouvement réduit : aucune animation infinie n'est créée. La figure est fixe, lue telle quelle.
+    val sweep: Float
+    val glow: Float
+    if (motion) {
+        val scan = rememberInfiniteTransition(label = "body-scan")
+        sweep = scan.animateFloat(-.15f, 1.15f, infiniteRepeatable(tween(3200, 600, LinearEasing), RepeatMode.Restart), label = "body-sweep").value
+        glow = scan.animateFloat(.7f, 1f, infiniteRepeatable(tween(2400, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "body-glow").value
+    } else {
+        sweep = 0f
+        glow = 1f
+    }
     Surface(onClick = { if (load != null) details = true }, shape = RoundedCornerShape(32.dp), color = Holo, contentColor = Color.White,
         modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) {
-            contentDescription = load?.descriptionFr ?: "Lecture du corps en cours"
+            contentDescription = when (val state = reading) {
+                is BodyReading.Read -> state.load.descriptionFr
+                is BodyReading.Failed -> state.reason
+                BodyReading.Reading -> "Lecture du corps en cours"
+            }
         }.testTag("living-body")) {
         Box(Modifier.fillMaxWidth()) {
             // Fond d'instrument : lueur braise derrière la figure, trame fine, lumière violette en haut.
@@ -143,7 +199,15 @@ internal fun LivingBody2027(sessions: List<Session>, now: Long, motion: Boolean)
                                 Offset(0f, y - band), androidx.compose.ui.geometry.Size(size.width, band * 2))
                             drawLine(HoloScan.copy(alpha = .55f), Offset(0f, y), Offset(size.width, y), 1.5f)
                         }
-                    } else CircularProgressIndicator(color = HoloAmber, strokeWidth = 2.dp, modifier = Modifier.size(28.dp))
+                    } else when (val state = reading) {
+                        // Les données sont vraies même sans figure : elles restent affichées, la figure est dite absente.
+                        is BodyReading.Read -> Text("Figure indisponible — les données ci-dessous restent exactes.",
+                            style = MaterialTheme.typography.bodyMedium, color = Color.White.copy(alpha = .82f),
+                            modifier = Modifier.testTag("living-body-no-figure"))
+                        is BodyReading.Failed -> Text(state.reason, style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("living-body-error"))
+                        BodyReading.Reading -> CircularProgressIndicator(color = HoloAmber, strokeWidth = 2.dp, modifier = Modifier.size(28.dp))
+                    }
                 }
                 if (load != null) {
                     if (load.resting) {

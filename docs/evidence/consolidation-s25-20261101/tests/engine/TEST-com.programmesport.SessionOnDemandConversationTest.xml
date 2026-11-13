@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.SessionOnDemandConversationTest" tests="17" skipped="0" failures="0" errors="0" timestamp="2026-11-01T18:28:12Z" hostname="307fb7d058d1" time="0.087">
+  <properties/>
+  <testcase name="minutes come from settings when not said" classname="com.programmesport.SessionOnDemandConversationTest" time="0.004"/>
+  <testcase name="focus and session equipment are understood and kept across turns" classname="com.programmesport.SessionOnDemandConversationTest" time="0.004"/>
+  <testcase name="gym access updates the proposal instead of staying frozen on the old one" classname="com.programmesport.SessionOnDemandConversationTest" time="0.004"/>
+  <testcase name="transition to a started session goes through the host accept only" classname="com.programmesport.SessionOnDemandConversationTest" time="0.003"/>
+  <testcase name="already given information is never asked again" classname="com.programmesport.SessionOnDemandConversationTest" time="0.004"/>
+  <testcase name="offering a session writes nothing to the journal" classname="com.programmesport.SessionOnDemandConversationTest" time="0.005"/>
+  <testcase name="only the missing discipline is asked once" classname="com.programmesport.SessionOnDemandConversationTest" time="0.004"/>
+  <testcase name="explicit focus change updates the proposal instead of staying frozen" classname="com.programmesport.SessionOnDemandConversationTest" time="0.004"/>
+  <testcase name="run prescription states paces in minutes per kilometre" classname="com.programmesport.SessionOnDemandConversationTest" time="0.003"/>
+  <testcase name="offered facts describe warmup exercises load provenance and cooldown" classname="com.programmesport.SessionOnDemandConversationTest" time="0.003"/>
+  <testcase name="the real galaxy recipe builds the session in three turns without re-asking" classname="com.programmesport.SessionOnDemandConversationTest" time="0.005"/>
+  <testcase name="explicit bodyweight change overrides the earlier gym wish" classname="com.programmesport.SessionOnDemandConversationTest" time="0.004"/>
+  <testcase name="minutes are asked only when settings have none" classname="com.programmesport.SessionOnDemandConversationTest" time="0.005"/>
+  <testcase name="equipment answer is kept and never re-asked" classname="com.programmesport.SessionOnDemandConversationTest" time="0.004"/>
+  <testcase name="shorter prudent session is offered with both numbers explained" classname="com.programmesport.SessionOnDemandConversationTest" time="0.003"/>
+  <testcase name="explicit no-run exclusion survives the whole conversation" classname="com.programmesport.SessionOnDemandConversationTest" time="0.003"/>
+  <testcase name="refused conversation says the blockers without inventing any" classname="com.programmesport.SessionOnDemandConversationTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

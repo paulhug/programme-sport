@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.AssistantBoundaryConvergenceTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:15:47.758Z" hostname="9539f5c5dc39" time="0.617">
+  <properties/>
+  <testcase name="twoLateCallbacksAndRetryCannotReviveAnyOfTheThreeErasureScopes[34]" classname="com.programmesport.adaptive.AssistantBoundaryConvergenceTest" time="0.064"/>
+  <testcase name="disabledHealthExcludesImportedActivitiesFieldProvenanceReplayAndPrewarmButKeepsVoluntaryText[34]" classname="com.programmesport.adaptive.AssistantBoundaryConvergenceTest" time="0.157"/>
+  <testcase name="provenManualTransportStaysUsableButHealthAndUnknownRawOriginsStayDenied[34]" classname="com.programmesport.adaptive.AssistantBoundaryConvergenceTest" time="0.053"/>
+  <testcase name="aSuccessfulCallbackIsConsumedAndErasingAnotherThreadDoesNotCancelThisSend[34]" classname="com.programmesport.adaptive.AssistantBoundaryConvergenceTest" time="0.023"/>
+  <testcase name="voluntaryAnswerAndDiagnosticCopiesCarryTheSystemSensitiveMarker[34]" classname="com.programmesport.adaptive.AssistantBoundaryConvergenceTest" time="0.02"/>
+  <testcase name="twoLateCallbacksAndRetryCannotReviveAnyOfTheThreeErasureScopes" classname="com.programmesport.adaptive.AssistantBoundaryConvergenceTest" time="0.073"/>
+  <testcase name="disabledHealthExcludesImportedActivitiesFieldProvenanceReplayAndPrewarmButKeepsVoluntaryText" classname="com.programmesport.adaptive.AssistantBoundaryConvergenceTest" time="0.13"/>
+  <testcase name="provenManualTransportStaysUsableButHealthAndUnknownRawOriginsStayDenied" classname="com.programmesport.adaptive.AssistantBoundaryConvergenceTest" time="0.05"/>
+  <testcase name="aSuccessfulCallbackIsConsumedAndErasingAnotherThreadDoesNotCancelThisSend" classname="com.programmesport.adaptive.AssistantBoundaryConvergenceTest" time="0.02"/>
+  <testcase name="voluntaryAnswerAndDiagnosticCopiesCarryTheSystemSensitiveMarker" classname="com.programmesport.adaptive.AssistantBoundaryConvergenceTest" time="0.019"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

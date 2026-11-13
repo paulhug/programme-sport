@@ -50,7 +50,7 @@ class AquaticCaptureTest {
                 observations = listOf(AquaticObservation(AquaticSkill.FLOATING, AquaticEvidence.TEACHER_OBSERVED, at, "Avec appui de la frite, retour debout guidé.", "Enseignant du banc"))), null)
         }
         compose.onNodeWithTag("find-feature").performClick()
-        compose.onNodeWithText("Que cherchez-vous ?").performTextInput("composer")
+        compose.onNodeWithText("Que cherches-tu ?").performTextInput("composer")
         compose.awaitOrDump("Studio", 20_000) { compose.onAllNodesWithTag("global-search-hit-feature-builder").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("global-search-hit-feature-builder").performScrollTo().performClick()
         val entry = "Mon parcours aquatique · préparer et faire le bilan"

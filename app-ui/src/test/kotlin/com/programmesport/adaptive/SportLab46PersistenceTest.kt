@@ -20,7 +20,7 @@ import org.robolectric.annotation.SQLiteMode
 class SportLab46PersistenceTest {
     @Test fun firstPullupResultPersistsOnlyTheRepetitionActuallyConfirmed() = runBlocking {
         val context = ApplicationProvider.getApplicationContext<Context>()
-        val name = "lab46-pullup-${UUID.randomUUID()}.db"
+        val name = ShortFixtureDatabaseNames.next(androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>())
         val pack = ContentPack.load()
         val now = 1_800_000_000_000L
         val input = SessionOnDemandBridge.input(pack, OnDemandLocalFacts(sessionEquipmentIds = setOf("pullbar")))
@@ -67,7 +67,7 @@ class SportLab46PersistenceTest {
 
     @Test fun unknownMachineBecomesOnlyTheExplicitlyEnteredPersistedLoad() = runBlocking {
         val context = ApplicationProvider.getApplicationContext<Context>()
-        val name = "lab46-${UUID.randomUUID()}.db"
+        val name = ShortFixtureDatabaseNames.next(androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>())
         val pack = ContentPack.load()
         val now = 1_800_000_000_000L
         val facts = OnDemandLocalFacts()

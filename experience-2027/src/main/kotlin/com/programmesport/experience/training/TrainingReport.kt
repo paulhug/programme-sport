@@ -172,7 +172,7 @@ object TrainingReports {
             com.programmesport.experience.journal.ActivityOutcome.COMPLETED -> "Séance réalisée"
             com.programmesport.experience.journal.ActivityOutcome.PARTIAL -> s.actual.size.let { n ->
                 "Séance partiellement réalisée : ${if (n > 1) "tes $n séries faites comptent" else "ta série faite compte"}, la séance ne compte pas comme réalisée" }
-            else -> "Séance abandonnée : aucune série faite, rien n'est compté ni à rattraper"
+            else -> "Séance arrêtée avant la première série."
         }
         return SessionReport(s.id, s.plan.name,
             DATE.format(Instant.ofEpochMilli(s.started).atZone(zone)).replaceFirstChar { it.uppercase() },

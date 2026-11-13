@@ -1,0 +1,52 @@
+F.E....FF
+======================================================================
+ERROR: test_cli_rejects_huge_numeric_context_and_nested_json_without_traceback (test_c14_c18_receipt.SyntheticReceiptsTest.test_cli_rejects_huge_numeric_context_and_nested_json_without_traceback)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/c14-c18-review/after/test_c14_c18_receipt.py", line 141, in test_cli_rejects_huge_numeric_context_and_nested_json_without_traceback
+    self.assertEqual(1,main())
+                       ^^^^^^
+  File "/tmp/c14-c18-review/after/c14_c18_receipt.py", line 184, in main
+    result = validate(a.receipt, a.kind, a.source, a.run)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/c14-c18-review/after/c14_c18_receipt.py", line 170, in validate
+    details = {'c14': c14, 'c18': c18}[kind](m, source, run)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/c14-c18-review/after/c14_c18_receipt.py", line 68, in c14
+    finite(context['fontScale'])
+  File "/tmp/c14-c18-review/after/c14_c18_receipt.py", line 25, in finite
+    check(type(value) in (int, float) and math.isfinite(value) and value > minimum, 'invalid finite value')
+                                          ^^^^^^^^^^^^^^^^^^^^
+OverflowError: int too large to convert to float
+
+======================================================================
+FAIL: test_canonical_generator_facts_are_exact_not_merely_bounded (test_c14_c18_receipt.SyntheticReceiptsTest.test_canonical_generator_facts_are_exact_not_merely_bounded)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/c14-c18-review/after/test_c14_c18_receipt.py", line 147, in test_canonical_generator_facts_are_exact_not_merely_bounded
+    with self.assertRaises(ValueError):self.receipt('c18',data)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_utc_requires_real_instant_not_date_only (test_c14_c18_receipt.SyntheticReceiptsTest.test_utc_requires_real_instant_not_date_only) (kind='c14')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/c14-c18-review/after/test_c14_c18_receipt.py", line 129, in test_utc_requires_real_instant_not_date_only
+    with self.subTest(kind=kind), self.assertRaises(ValueError):self.receipt(kind,data)
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_utc_requires_real_instant_not_date_only (test_c14_c18_receipt.SyntheticReceiptsTest.test_utc_requires_real_instant_not_date_only) (kind='c18')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/c14-c18-review/after/test_c14_c18_receipt.py", line 129, in test_utc_requires_real_instant_not_date_only
+    with self.subTest(kind=kind), self.assertRaises(ValueError):self.receipt(kind,data)
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.067s
+
+FAILED (failures=3, errors=1)

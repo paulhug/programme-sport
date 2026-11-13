@@ -11,6 +11,15 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk=[34],application=TestSportApplication::class)
 class MapLabelImagesTest {
+    @Test fun collisionReservationImageHasRealExtentButNeverPaintsOverGeography() {
+        val image=mapLabelClearanceImage()
+        try {
+            assertEquals(16,image.width);assertEquals(16,image.height)
+            assertEquals(android.util.DisplayMetrics.DENSITY_DEFAULT,image.density)
+            for(y in 0 until image.height) for(x in 0 until image.width) assertEquals(0,image.getPixel(x,y))
+        } finally { image.recycle() }
+    }
+
     @Test fun temporaryImagesAreReleasedAfterCopyOrFailedStyleApplication()=runBlocking {
         for(failure in listOf(false,true)) {
             val image=Bitmap.createBitmap(32,32,Bitmap.Config.ARGB_8888)

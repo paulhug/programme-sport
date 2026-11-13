@@ -170,6 +170,97 @@ object PmTiles {
         return out.toByteArray()
     }
 
+    data class FileTile(val z: Int, val x: Int, val y: Int, val mvt: File)
+
+    /** Bounded explicit regional export. Raw tiles stay on private disk; only one
+     * tile (2 MiB maximum) and its compressed representation are retained in RAM.
+     * The target is staging only: caller validates and atomically imports it. */
+    fun buildToFile(
+        tiles: List<FileTile>, target: File, metadataJson: String,
+        minLon: Double, minLat: Double, maxLon: Double, maxLat: Double,
+        centerZoom: Int, centerLon: Double, centerLat: Double,
+        checkActive: () -> Unit = {},
+    ) {
+        require(tiles.size in 1..3000)
+        require(metadataJson.length <= MAX_INFLATE_METADATA)
+        require(metadataJson.toByteArray(Charsets.UTF_8).size <= MAX_INFLATE_METADATA)
+        require(com.programmesport.MapBounds(minLon,minLat,maxLon,maxLat).valid())
+        val parent = requireNotNull(target.parentFile)
+        require(parent.isDirectory && !java.nio.file.Files.isSymbolicLink(parent.toPath()))
+        require(!java.nio.file.Files.isSymbolicLink(target.toPath()) && !target.exists())
+        val ordered = tiles.sortedBy { zxyToTileId(it.z,it.x,it.y) }
+        require(ordered.map { zxyToTileId(it.z,it.x,it.y) }.distinct().size == ordered.size)
+        val data = File.createTempFile("pmtiles-data-", ".partial", target.parentFile)
+        try {
+            val entries = ArrayList<Entry>(tiles.size)
+            var rawBytes = 0L
+            data.outputStream().use { stream ->
+                ordered.forEach { tile ->
+                    checkActive()
+                    require(!java.nio.file.Files.isSymbolicLink(tile.mvt.toPath()) && tile.mvt.isFile)
+                    val size = tile.mvt.length()
+                    require(size in 1..2L*1024*1024 && rawBytes + size <= 48_000_000L)
+                    rawBytes += size
+                    val bytes = tile.mvt.inputStream().use { input ->
+                        val buffer = ByteArray(size.toInt())
+                        var offset = 0
+                        while (offset < buffer.size) {
+                            checkActive()
+                            val count = input.read(buffer,offset,minOf(16*1024,buffer.size-offset))
+                            require(count > 0) { "Tuile interrompue pendant la préparation." }
+                            offset += count
+                        }
+                        require(input.read() == -1) { "Tuile modifiée pendant la préparation." }
+                        buffer
+                    }
+                    val compressed = gzip(bytes)
+                    val offset = entries.lastOrNull()?.let { it.offset+it.length } ?: 0L
+                    require(offset+compressed.size <= 50_000_000L)
+                    entries += Entry(zxyToTileId(tile.z,tile.x,tile.y),offset,compressed.size,1)
+                    stream.write(compressed)
+                }
+                stream.fd.sync()
+            }
+            var root = gzip(directory(entries))
+            val leaves = ByteArrayOutputStream()
+            if(root.size > MAX_ROOT_DIRECTORY) {
+                val pointers=entries.chunked(512).map { chunk ->
+                    val compressed=gzip(directory(chunk))
+                    Entry(chunk.first().tileId,leaves.size().toLong(),compressed.size,0).also { leaves.write(compressed) }
+                }
+                root=gzip(directory(pointers))
+            }
+            require(root.size <= MAX_ROOT_DIRECTORY)
+            val metadata=gzip(metadataJson.toByteArray(Charsets.UTF_8))
+            require(metadata.size <= MAX_METADATA)
+            val metadataOffset=HEADER_BYTES.toLong()+root.size
+            val leafOffset=metadataOffset+metadata.size
+            val tileOffset=leafOffset+leaves.size()
+            require(tileOffset+data.length() <= 50_000_000L)
+            val header=headerBytes(HEADER_BYTES.toLong(),root.size.toLong(),metadataOffset,metadata.size.toLong(),
+                if(leaves.size()==0)0L else leafOffset,leaves.size().toLong(),tileOffset,data.length(),
+                entries.size.toLong(),entries.size.toLong(),entries.size.toLong(),
+                tiles.minOf {it.z},tiles.maxOf {it.z},minLon,minLat,maxLon,maxLat,centerZoom,centerLon,centerLat)
+            checkActive()
+            target.outputStream().use { stream ->
+                stream.write(header); stream.write(root); stream.write(metadata); leaves.writeTo(stream)
+                data.inputStream().use { input ->
+                    val buffer=ByteArray(16*1024)
+                    while(true) {
+                        checkActive()
+                        val count=input.read(buffer)
+                        if(count<0)break
+                        stream.write(buffer,0,count)
+                    }
+                }
+                stream.fd.sync()
+            }
+        } catch(error:Throwable) {
+            target.delete()
+            throw error
+        } finally { data.delete() }
+    }
+
     class Archive(private val file: File) {
         init {
             require(file.isFile && file.length() >= HEADER_BYTES)

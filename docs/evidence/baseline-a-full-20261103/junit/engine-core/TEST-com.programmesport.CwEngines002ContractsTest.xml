@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.CwEngines002ContractsTest" tests="15" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:03:00.163Z" hostname="9539f5c5dc39" time="0.604">
+  <properties/>
+  <testcase name="invalid duration and contradictory equipment are distinct causes" classname="com.programmesport.CwEngines002ContractsTest" time="0.001"/>
+  <testcase name="engine and presented durations are both exposed with their real gap" classname="com.programmesport.CwEngines002ContractsTest" time="0.001"/>
+  <testcase name="recovery separates practiced occurrence from counted exposure without changing the decision" classname="com.programmesport.CwEngines002ContractsTest" time="0.004"/>
+  <testcase name="every hyrox plan of the matrix adapts to a valid Experience ChainedPlan" classname="com.programmesport.CwEngines002ContractsTest" time="0.008"/>
+  <testcase name="run pain restriction is a pain cause attributed to the step" classname="com.programmesport.CwEngines002ContractsTest" time="0.001"/>
+  <testcase name="load taken from a reference names the exposure, unknown load stays unknown" classname="com.programmesport.CwEngines002ContractsTest" time="0.002"/>
+  <testcase name="hyrox on demand eligibility - rule exposed, not changed" classname="com.programmesport.CwEngines002ContractsTest" time="0.026"/>
+  <testcase name="ruck carried load is typed apart from exercise load, unknown stays unknown" classname="com.programmesport.CwEngines002ContractsTest" time="0.0"/>
+  <testcase name="bodyweight is explicit and a numbered load always says kg" classname="com.programmesport.CwEngines002ContractsTest" time="0.001"/>
+  <testcase name="long run gate - Android rule, a declared or default continuity is not a demonstrated continuous run" classname="com.programmesport.CwEngines002ContractsTest" time="0.0"/>
+  <testcase name="a missing run reference and an unusable one share the sentence but not the fact" classname="com.programmesport.CwEngines002ContractsTest" time="0.001"/>
+  <testcase name="budget too short carries budget, required minutes and the actionable alternative" classname="com.programmesport.CwEngines002ContractsTest" time="0.556"/>
+  <testcase name="run kinds expose zone and pace basis, Leger is a measurement" classname="com.programmesport.CwEngines002ContractsTest" time="0.001"/>
+  <testcase name="live and declined are distinct codes" classname="com.programmesport.CwEngines002ContractsTest" time="0.0"/>
+  <testcase name="hike is not a walk volume reference, and says so" classname="com.programmesport.CwEngines002ContractsTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -26,7 +26,7 @@ object AssistantConversationPrompt {
     const val PROFILE_CHARACTERS = 1600
 
     /** Tours rejoués quand la conversation du moteur est reconstruite. */
-    const val REPLAYED_TURNS = 4
+    const val REPLAYED_TURNS = 6
 
     /**
      * L'en-tête du bloc de faits sous un message. Jusqu'au premier banc réel il s'appelait
@@ -38,18 +38,30 @@ object AssistantConversationPrompt {
     /** Stable for one local day; current personal facts belong to the requesting turn. */
     fun preface(instructions: String, sources: AthleteSources, now: Long, zone: java.time.ZoneId): String {
         val day = java.time.Instant.ofEpochMilli(now).atZone(zone).toLocalDate()
-        val consent = if (sources.settings.assistantHealthAccess) "Données santé locales : accès activé." else "Données santé locales : accès désactivé, aucune mesure locale transmise."
+        val consent = if (sources.settings.assistantHealthAccess) "Données santé locales : accès activé." else "Données santé locales : accès désactivé, aucune mesure ni douleur transmise."
         return "$instructions\n$consent\nDate actuelle : $day ($zone). Les faits des échanges anciens décrivent leur date, pas nécessairement la situation actuelle."
     }
 
     /** Refresh only relevant personal context, without putting it in the persistent prefix. */
     fun contextualize(text: String, plan: AssistantTurnPlan, world: AssistantWorld): AssistantTurnPlan {
-        if (!AssistantSignals.aboutSport(text) && plan.topic !in setOf(AssistantTopic.TODAY_ADVICE,
+        // V1.1 : « où j'en suis ? », « mon programme », « mes repères » reçoivent aussi le contexte des programmes.
+        val aboutProgress = Regex("(?i)programme|objectif|progr[eè]s|rep[eè]re|o[uù] j.en suis|ambition|record|palier").containsMatchIn(text)
+        if (!aboutProgress && !AssistantSignals.aboutSport(text) && plan.topic !in setOf(AssistantTopic.TODAY_ADVICE,
                 AssistantTopic.ADAPT_SESSION, AssistantTopic.PAIN, AssistantTopic.PLAN_REQUEST,
                 AssistantTopic.GOAL_FOLLOW_UP, AssistantTopic.RUNNING_GOAL, AssistantTopic.COMEBACK)) return plan
         val profile = AthleteContext.compose(text, AssistantModelPrivacy.sources(world.sources), PROFILE_CHARACTERS, world.now, world.zone)
         val date = java.time.Instant.ofEpochMilli(world.now).atZone(world.zone).toLocalDate()
-        return if (profile.isBlank()) plan else plan.copy(facts = plan.facts + "Contexte personnel au $date (${world.zone}) :\n$profile")
+        // V1.1 : l'IA connaît les programmes en cours et les repères à jour (déclarés, puis battus en séance).
+        val programs = world.goals.filter { com.programmesport.chemin.c6.AmbitionAdoption.isAmbition(it) && Coach.active(it) }.take(2).mapNotNull { g ->
+            val sheet = com.programmesport.programme.ProgramSheet.parse(g.name, date, world.pack.exercises)
+            if (sheet.goals.isEmpty()) return@mapNotNull null
+            val refs = com.programmesport.programme.ProgramReferences.read(sheet, world.input, world.tests, world.now, world.observations)
+            "Programme en cours" + (sheet.deadline?.let { " (échéance $it)" } ?: "") + " :\n" +
+                sheet.goals.joinToString("\n") { "- " + com.programmesport.programme.ProgramSheet.lineFr(it) } +
+                (if (refs.isEmpty()) "" else "\nRepères actuels :\n" + refs.joinToString("\n") { "- " + com.programmesport.programme.ProgramReferences.lineFr(it) })
+        }
+        val withPrograms = if (programs.isEmpty()) plan else plan.copy(facts = plan.facts + programs)
+        return if (profile.isBlank()) withPrograms else withPrograms.copy(facts = withPrograms.facts + "Contexte personnel au $date (${world.zone}) :\n$profile")
     }
 
     /** Le message d'un tour : la phrase de la personne, puis les notes du moteur s'il y en a. */
@@ -81,10 +93,15 @@ object AssistantConversationPrompt {
     fun replay(previous: List<AssistantTurn>): List<Pair<String, String>> {
         val kept = ArrayDeque<Pair<String, String>>()
         var used = 0
-        for (turn in previous.takeLast(REPLAYED_TURNS).asReversed()) {
+        val recent = previous.takeLast(REPLAYED_TURNS)
+        for (turn in recent.asReversed()) {
             if (turn.answer.isBlank()) continue
-            val datedFacts = listOf("Échange du ${java.time.Instant.ofEpochMilli(turn.at)} : ces faits décrivent cette date.") + turn.engineFacts
-            val pair = (turn.userText + notes(datedFacts, turn.actions)) to shorten(turn.answer)
+            // V1.1 lot 3 : seules les notes du dernier échange sont rejouées. Les répéter sous chaque ancien tour
+            // remplissait la fenêtre du modèle local, qui jetait alors toute la conversation.
+            val pair = if (turn !== recent.last()) turn.userText to shorten(turn.answer) else {
+                val datedFacts = listOf("Échange du ${java.time.Instant.ofEpochMilli(turn.at)} : ces faits décrivent cette date.") + turn.engineFacts
+                (turn.userText + notes(datedFacts, turn.actions)) to shorten(turn.answer)
+            }
             val size = pair.first.length + pair.second.length
             if (kept.isNotEmpty() && used + size > REPLAY_CHARACTERS) break
             kept.addFirst(pair)
@@ -121,7 +138,7 @@ object AssistantConversationPrompt {
                 "Ta réponse précédente n'a pas été montrée ; la personne a lu à la place : « $read »."
             report.checks.any { !it.blocking && it.stage != AssistantReplyGuard.STAGE_CLEANUP } ->
                 "Ta réponse précédente a été raccourcie avant d'être lue ; la personne a lu seulement : « $read ». " +
-                    "Ne reprends pas ce qui a été retiré."
+                    "Si elle demande la suite ou le détail, développe ce qui manquait ; sinon, ne le répète pas."
             else -> ""
         }
     }

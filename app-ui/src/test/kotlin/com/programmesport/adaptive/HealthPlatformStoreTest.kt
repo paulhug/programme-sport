@@ -20,8 +20,12 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.SQLiteMode
 
 internal class HealthFactDatabase : AutoCloseable {
+    private companion object {
+        // Keep each fixture distinct under the native Windows SQLite path limit.
+        val databaseIds=java.util.concurrent.atomic.AtomicLong()
+    }
     val helper=FrameworkSQLiteOpenHelperFactory().create(SupportSQLiteOpenHelper.Configuration.builder(ApplicationProvider.getApplicationContext())
-        .name("SYNTHETIC-health-facts-${UUID.randomUUID()}.db").callback(object:SupportSQLiteOpenHelper.Callback(HealthDataStore.SCHEMA_VERSION) {
+        .name("f-${databaseIds.incrementAndGet()}.db").callback(object:SupportSQLiteOpenHelper.Callback(HealthDataStore.SCHEMA_VERSION) {
             override fun onConfigure(db:SupportSQLiteDatabase)=HealthDataStore.configureDatabase(db)
             override fun onCreate(db:SupportSQLiteDatabase)=HealthDataStore.createSchema(db)
             override fun onUpgrade(db:SupportSQLiteDatabase,old:Int,next:Int)=HealthDataStore.upgradeSchema(db,old,next)
@@ -71,6 +75,235 @@ internal object HealthFactFixture {
 @SQLiteMode(SQLiteMode.Mode.NATIVE)
 class HealthPlatformStoreTest {
     private val t=HealthFactFixture.t
+    private fun removeOnlySyntheticDerivedProjection(database:SupportSQLiteDatabase) {
+        // Simulate a pre-projection installation; canonical archive tables/bytes are untouched.
+        listOf("health_home_contributions","health_home_records","health_home_pending","health_home_days","health_home_zones","health_home_meta")
+            .forEach {database.execSQL("DROP TABLE $it")}
+    }
+    @Test fun oneLegacyProjectionBatchDoesNotDecodeTheSameArchivePageForEveryHead() {
+        HealthFactDatabase().use {d ->
+            val zone=ZoneId.of("UTC");val day=t.atZone(zone).toLocalDate()
+            val records=(0 until 16).map {i->HealthFactFixture.record(id="legacy-$i",a=t.plusSeconds(i.toLong()),b=t.plusSeconds(i.toLong()),v=70+i,type="WeightRecord")}
+            HealthFactFixture.put(d.data,records)
+            assertEquals(1,d.db.query("SELECT COUNT(*) FROM pages").use {it.moveToFirst();it.getInt(0)})
+            removeOnlySyntheticDerivedProjection(d.db)
+            val legacy=HealthDataStore(d.db)
+            d.reset()
+            assertTrue(legacy.prepareDashboardProjection(zone,maxRecords=16))
+            assertEquals("A bounded migration batch must reuse its one authenticated archive page",1,d.rawReads)
+            val known=requireNotNull(legacy.dashboardProjection(day,day,zone))
+            assertTrue(known.complete)
+            assertEquals(16,known.values.size)
+            assertFalse(legacy.prepareDashboardProjection(zone,maxRecords=16))
+        }
+    }
+    @Test fun unchangedHeadsKeepTheirProjectionButUncachedLegacyHeadsStillBuild() {
+        HealthFactDatabase().use {d ->
+            val zone=ZoneId.of("UTC");val day=t.atZone(zone).toLocalDate()
+            val raw=HealthFactFixture.record(id="same-head",a=t,b=t,v=71,type="WeightRecord")
+            HealthFactFixture.put(d.data,listOf(raw))
+            val revision=d.data.current(t,t.plusSeconds(1)).records.single().revision
+            removeOnlySyntheticDerivedProjection(d.db)
+            val legacy=HealthDataStore(d.db)
+            HealthFactFixture.put(legacy,listOf(raw.copy(importedAt=t.plusSeconds(200_000).toString())))
+            val prepared=requireNotNull(legacy.dashboardProjection(day,day,zone))
+            assertTrue("An unchanged head still needs its missing legacy projection",prepared.complete)
+            assertEquals(listOf("71"),prepared.values.map {it.value.toPlainString()})
+            fun dayGeneration()=d.db.query(SimpleSQLiteQuery("SELECT generation FROM health_home_days WHERE day=?",arrayOf(day.toString()))).use {it.moveToFirst();it.getLong(0)}
+            val generation=prepared.generation;val unchangedDay=dayGeneration()
+            HealthFactFixture.put(legacy,listOf(raw.copy(importedAt=t.plusSeconds(300_000).toString())))
+            val repeated=requireNotNull(legacy.dashboardProjection(day,day,zone))
+            assertEquals("A repeated source head must not recompute committed aggregates",generation,repeated.generation)
+            assertEquals(unchangedDay,dayGeneration())
+            assertEquals(prepared.values,repeated.values)
+            assertEquals(raw,legacy.source(revision)!!.raw)
+        }
+    }
+    @Test fun aReopenedYearOfHealthShowsKnownRecentGraphsWithoutReadingArchiveHeadsOrChunks() {
+        HealthFactDatabase().use { fixture ->
+            val zone=ZoneId.of("UTC")
+            val through=t.atZone(zone).toLocalDate()
+            val from=through.minusDays(34)
+            val records=(0L..365L).map { offset ->
+                val at=t.minusSeconds(offset*86400)
+                HealthFactFixture.record(id="year-weight-$offset",a=at,b=at,v=60+(offset%20).toInt(),type="WeightRecord")
+            }
+            HealthFactFixture.put(fixture.data,records)
+            val first=runBlocking {readDashboard(fixture.data,from,through,zone)}
+            assertFalse(first.limited)
+            assertEquals(35,first.values.size)
+            val known=first.values.map {it.id to it.value}
+            // Close the actual SQLite connection as well as discarding the Store/cache owner.
+            fixture.helper.close()
+            val reopenedDatabase=fixture.helper.writableDatabase
+            var archiveReads=0
+            val measured=object:SupportSQLiteDatabase by reopenedDatabase {
+                override fun query(query:SupportSQLiteQuery):Cursor {
+                    if(Regex("""\b(heads|revisions|chunks|browse_records)\b""").containsMatchIn(query.sql)) archiveReads++
+                    return reopenedDatabase.query(query)
+                }
+            }
+            val reopened=HealthDataStore(measured)
+            val again=runBlocking {readDashboard(reopened,from,through,zone)}
+            assertFalse(again.limited)
+            assertEquals(known,again.values.map {it.id to it.value})
+            assertEquals("A known graph must use its persisted encrypted projection, not reread the archive",0,archiveReads)
+        }
+    }
+    @Test fun confirmedClearCannotResurrectKnownHealthAfterReopenAndLaterImport() = runBlocking {
+        HealthFactDatabase().use {d ->
+            val zone=ZoneId.of("UTC");val day=t.atZone(zone).toLocalDate()
+            val old=HealthFactFixture.record(id="before-clear",a=t,b=t,v=71,type="WeightRecord")
+            HealthFactFixture.put(d.data,listOf(old))
+            val before=readDashboard(d.data,day,day,zone)
+            assertEquals(listOf("71"),before.values.map {it.value.toPlainString()})
+            val oldEpoch=d.data.presentationEpoch.value
+            d.data.clear(userConfirmed=true) // Only this explicitly synthetic fixture is cleared.
+            val clearEpoch=d.data.presentationEpoch.value
+            assertTrue(clearEpoch>oldEpoch)
+            assertNull(d.data.projectionBounds())
+            d.helper.close()
+            val reopened=HealthDataStore(d.helper.writableDatabase)
+            assertEquals(clearEpoch,reopened.presentationEpoch.value)
+            val empty=readDashboard(reopened,day,day,zone)
+            assertFalse(empty.limited)
+            assertTrue("Confirmed clear must also remove persisted derived values",empty.values.isEmpty())
+            assertTrue(empty.descriptors.isEmpty())
+            assertTrue(empty.episodes.isEmpty())
+            HealthFactFixture.put(reopened,listOf(HealthFactFixture.record(id="after-clear",a=t,b=t,v=73,type="WeightRecord")))
+            val after=readDashboard(reopened,day,day,zone)
+            assertEquals(listOf("73"),after.values.map {it.value.toPlainString()})
+            assertTrue(after.values.none {it.revision in before.values.map {v->v.revision}})
+        }
+    }
+    @Test fun anIncoherentSessionCannotPublishAFineGraphRejectedByTheExistingTimeAudit() = runBlocking {
+        HealthFactDatabase().use {d ->
+            val zone=ZoneId.of("UTC");val day=t.atZone(zone).toLocalDate()
+            val raw=HealthFactFixture.record(id="bad-session-clock",a=t,b=t.plusSeconds(3600),type="ExerciseType",fields=buildJsonObject {
+                put("EXERCISE_TYPE","TREADMILL")
+                putJsonArray("SESSIONS") {add(buildJsonObject {
+                    put("startTime",t.plusSeconds(7200).toString());put("endTime",t.plusSeconds(10800).toString())
+                    putJsonArray("log") {add(buildJsonObject {
+                        put("timestamp",t.plusSeconds(7300).toString())
+                        put("heartRate",buildJsonObject {put("value",123);put("unit","bpm")})
+                    })}
+                })}
+            })
+            val issues=HealthTimeAudit.inspect(raw).issues
+            assertTrue(issues.contains("SESSION_OUTSIDE_SOURCE_INTERVAL"))
+            assertEquals(issues,HealthTimeAudit.inspect(HealthBrowseProjection.compact(raw)).issues)
+            val healthy=HealthFactFixture.record(id="healthy-weight",a=t,b=t,v=70,type="WeightRecord")
+            HealthFactFixture.put(d.data,listOf(raw,healthy))
+            val stored=d.data.current(t,t.plusSeconds(86400)).records.single {it.raw.key==raw.key}
+            val points=HealthEpisodes.points(stored).filter {it.metric=="heart_rate"}
+            assertEquals(1,points.size)
+            assertEquals(day,points.single().start.atZone(zone).toLocalDate()) // Same day: grouping cannot hide it.
+            val existing=readHealthMetricAggregation(d.data,"heart_rate","bpm",HealthMetricExplorer.sourceKey(raw),
+                HealthMetricRange(t,t.plusSeconds(86400)),zone)
+            assertTrue("The existing reader must refuse these contradictory clocks",existing.limited)
+            val projection=requireNotNull(d.data.dashboardProjection(day,day,zone))
+            assertTrue("Persisted graphs must keep the existing time refusal",projection.days.none {it.latest.metric=="heart_rate"})
+            assertTrue("Known local heads are covered even when one source clock is contradictory",projection.complete)
+            assertEquals(listOf("70"),projection.values.filter {it.metric=="weight"}.map {it.value.toPlainString()})
+            val refusal=projection.timeIssues.single()
+            assertEquals(raw.key.type,refusal.recordType)
+            assertEquals(HealthMetricExplorer.sourceKey(raw),refusal.sourceKey)
+            assertEquals(t,refusal.from);assertEquals(t.plusSeconds(3600),refusal.until)
+            assertEquals(issues,refusal.issues)
+            assertEquals(raw,d.data.source(stored.revision)!!.raw)
+        }
+    }
+    @Test fun committedFineSamplesRetainTheirDiscoverableMetricSourceAndDateAfterReopen() {
+        HealthFactDatabase().use {d ->
+            val zone=ZoneId.of("UTC");val day=t.atZone(zone).toLocalDate()
+            val raw=HealthFactFixture.record(id="known-heart",a=t,b=t.plusSeconds(60),type="HeartRateRecord",fields=buildJsonObject {
+                putJsonArray("samples") {for(i in 1..3)add(buildJsonObject {
+                    put("time",t.plusSeconds(i*10L).toString())
+                    put("beatsPerMinute",buildJsonObject {put("value",69+i);put("unit","bpm")})
+                })}
+            })
+            HealthFactFixture.put(d.data,listOf(raw))
+            val stored=d.data.current(t,t.plusSeconds(60)).records.single()
+            d.helper.close()
+            val reopened=HealthDataStore(d.helper.writableDatabase)
+            val known=requireNotNull(reopened.dashboardProjection(day,day,zone))
+            assertTrue(known.complete)
+            assertEquals(3L,known.days.sumOf {it.count})
+            val descriptor=known.descriptors.single {it.metric=="heart_rate" && it.fine}
+            assertEquals("bpm",descriptor.unit)
+            assertEquals(HealthMetricExplorer.sourceKey(raw),descriptor.sourceKey)
+            assertEquals(stored.revision,descriptor.revision)
+            assertEquals(t.plusSeconds(30),descriptor.at)
+            assertEquals(raw,reopened.source(stored.revision)!!.raw)
+        }
+    }
+    @Test fun aRolledBackClearKeepsItsFactsAndDoesNotPublishAPresentationEpoch() = runBlocking {
+        HealthFactDatabase().use {d ->
+            val zone=ZoneId.of("UTC");val day=t.atZone(zone).toLocalDate()
+            HealthFactFixture.put(d.data,listOf(HealthFactFixture.record(a=t,b=t,v=71,type="WeightRecord")))
+            val before=readDashboard(d.data,day,day,zone)
+            val epoch=d.data.presentationEpoch.value
+            val generation=d.data.dashboardProjectionGeneration()
+            d.db.execSQL("CREATE TRIGGER refuse_clear_receipt BEFORE INSERT ON settings WHEN NEW.name='raw_bytes' BEGIN SELECT RAISE(ABORT,'SYNTHETIC_CLEAR_NOT_COMMITTED'); END")
+            try {
+                try {d.data.clear(true);fail("The synthetic failure must roll back the whole clear")}
+                catch(failure:RuntimeException) {assertTrue(failure.toString(),failure.toString().contains("SYNTHETIC_CLEAR_NOT_COMMITTED"))}
+                assertEquals(epoch,d.data.presentationEpoch.value)
+                assertEquals(generation,d.data.dashboardProjectionGeneration())
+                assertEquals(before.values,readDashboard(d.data,day,day,zone).values)
+            } finally {d.db.execSQL("DROP TRIGGER refuse_clear_receipt")}
+        }
+    }
+    @Test fun projectionBoundsUseExactIndexedSourceInstantsWithoutAnArchiveScan() {
+        HealthFactDatabase().use {d ->
+            val early=t.plusNanos(100_000_000);val late=t.plusNanos(900_000_000)
+            HealthFactFixture.put(d.data,listOf(
+                HealthFactFixture.record(id="late",a=late,b=late,type="WeightRecord"),
+                HealthFactFixture.record(id="early",a=early,b=early,type="WeightRecord")))
+            var archiveReads=0
+            val measured=object:SupportSQLiteDatabase by d.db {
+                override fun query(query:SupportSQLiteQuery):Cursor {
+                    if(Regex("""\b(heads|revisions|chunks|browse_records)\b""").containsMatchIn(query.sql))archiveReads++
+                    return d.db.query(query)
+                }
+            }
+            assertEquals(early to late,HealthDataStore(measured).projectionBounds())
+            assertEquals(0,archiveReads)
+        }
+    }
+    @Test fun importedUpdatesAndPersonalCorrectionsRebuildOnlyTheirKnownDay() {
+        HealthFactDatabase().use {d ->
+            val zone=ZoneId.of("UTC");val today=t.atZone(zone).toLocalDate();val yesterday=today.minusDays(1)
+            val old=HealthFactFixture.record(id="old-weight",a=t.minusSeconds(86400),b=t.minusSeconds(86400),v=70,type="WeightRecord")
+            val recent=HealthFactFixture.record(id="recent-weight",a=t,b=t,v=71,type="WeightRecord")
+            HealthFactFixture.put(d.data,listOf(old,recent))
+            fun oldPayload()=d.db.query(SimpleSQLiteQuery("SELECT payload FROM health_home_days WHERE day=?",arrayOf(yesterday.toString()))).use {it.moveToFirst();it.getBlob(0)}
+            val unchanged=oldPayload()
+            val initial=requireNotNull(d.data.dashboardProjection(yesterday,today,zone))
+            HealthFactFixture.put(d.data,listOf(HealthFactFixture.record(id="recent-weight",a=t,b=t,v=72,version=2,type="WeightRecord")))
+            val revised=requireNotNull(d.data.dashboardProjection(yesterday,today,zone))
+            assertTrue(revised.generation>initial.generation)
+            assertEquals("72",revised.values.single {it.at==t}.value.toPlainString())
+            assertArrayEquals("Unchanged day must not be recalculated",unchanged,oldPayload())
+            val source=d.data.current(t,t.plusSeconds(1)).records.single()
+            // Scalar weights use the same source evidence as HealthDashboard.values,
+            // rather than the event/fine-series point visitor (which has no weight point).
+            val value=HealthDashboard.values(source).single()
+            val evidence=requireNotNull(com.programmesport.healtharchive.presentation.TrustedHealthDisplay.quantity(
+                source.raw,value.path,source.raw.fields.getValue("weight").jsonObject))
+            val point=EpisodeMetricPoint(source.revision,source.raw.key,value.path,value.metric,value.at,value.until ?: value.at,evidence)
+            d.data.correct(HealthCorrection.exclude(point))
+            val corrected=requireNotNull(d.data.dashboardProjection(yesterday,today,zone))
+            assertTrue(corrected.complete)
+            assertTrue(corrected.generation>revised.generation)
+            assertEquals(listOf("70"),corrected.values.map {it.value.toPlainString()})
+            assertEquals(1,corrected.exclusions.series.sumOf {it.excluded})
+            assertArrayEquals(unchanged,oldPayload())
+            // Import-status/backup ledgers do not change the facts or invalidate their receipt.
+            d.data.setting("synthetic_restore_receipt","SYNTHETIC")
+            assertEquals(corrected.generation,requireNotNull(HealthDataStore(d.db).dashboardProjection(yesterday,today,zone)).generation)
+        }
+    }
     @Test fun derivedRangeIndexIsAdditiveRetryableAndReconstructibleWithoutSourceChanges() {
         HealthFactDatabase().use {d ->
             val raw=HealthFactFixture.record();HealthFactFixture.put(d.data,listOf(raw))
@@ -164,12 +397,29 @@ class HealthPlatformStoreTest {
             assertTrue(readHealthMetricWindow(d.data,range,zone,includeEpisodes=false).values.all {it.revisionInfo!!.providerRevised==true})
         }
     }
-    @Test fun incompleteWindowDoesNotReturnZeroExclusionsOrAQuantityTotal()=runBlocking {
+    @Test fun completePersistedIntervalsAndBoundedRawSearchKeepDifferentCompletenessProofs()=runBlocking {
         HealthFactDatabase().use {d ->
             HealthFactFixture.put(d.data,(0..2000).map {HealthFactFixture.record("$it",a=t.plusSeconds(it.toLong()),b=t.plusSeconds(it+1L))})
-            val read=readDashboard(d.data,LocalDate.of(2026,10,9),LocalDate.of(2026,10,9),ZoneId.of("UTC"))
+            val day=LocalDate.of(2026,10,9);val zone=ZoneId.of("UTC")
+            d.reset()
+            val known=readDashboard(HealthDataStore(d.db),day,day,zone)
+            assertFalse(known.limited)
+            assertEquals(2001,known.values.map {it.id}.distinct().size)
+            assertEquals(0,d.rawReads)
+            assertEquals(0,d.revisionReads)
+            assertTrue(known.exclusions.complete)
+            assertEquals(HealthObservationScope.SCALAR_HEADERS,known.exclusions.scope)
+            assertEquals(0,known.exclusions.excluded)
+            val quantity=known.quantityDay(day,zone)
+            assertTrue(quantity.complete)
+            assertEquals(2001,quantity.totals.single().observations)
+            assertEquals(java.math.BigDecimal("20010"),quantity.totals.single().verifiedTotal)
+            assertFalse("Received intervals are not proof of an entire provider day",quantity.totals.single().receivedIntervalsCoverWindow)
+            // An explicit search still uses the existing bounded raw-header path. Its
+            // refused 2001-row window must never turn into a reassuring zero or total.
+            val read=readDashboard(d.data,day,day,zone,query="pas")
             assertTrue(read.limited);assertTrue(read.values.isEmpty());assertNull(read.exclusions.excluded)
-            assertFalse(read.quantityDay(LocalDate.of(2026,10,9),ZoneId.of("UTC")).complete)
+            assertFalse(read.quantityDay(day,zone).complete)
         }
     }
     @Test fun oldCompactSleepIsRebuiltOnceAndWarmReadUsesNoRawChunks()=runBlocking {

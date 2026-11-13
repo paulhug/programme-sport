@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.chemin.c4.D42OfficialRoadEvidenceTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-04T12:43:26.105Z" hostname="9539f5c5dc39" time="0.416">
+  <properties/>
+  <testcase name="historicalTwentyOneFortyTwoAndTenKilometresNeverBecomeOfficialEventMeasurements" classname="com.programmesport.chemin.c4.D42OfficialRoadEvidenceTest" time="0.053"/>
+  <testcase name="mislabeledDistanceOrVersionOrFutureOrDeletedResultCannotBecomeAnOfficialMeasurement" classname="com.programmesport.chemin.c4.D42OfficialRoadEvidenceTest" time="0.281"/>
+  <testcase name="exactOfficialMeasurementKeepsItsActualValueDateProtocolAndCanonicalRevision" classname="com.programmesport.chemin.c4.D42OfficialRoadEvidenceTest" time="0.081"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

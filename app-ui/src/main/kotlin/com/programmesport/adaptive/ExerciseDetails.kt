@@ -90,10 +90,15 @@ fun CountdownDisplay(title: String, remaining: Int, total: Int) {
     }
 }
 
+/** Keep the matched English name only when the existing search does not also match French. */
+internal fun exerciseEnglishNameFromSearch(e: Exercise, query: String): Boolean =
+    query.isNotBlank() && ContentSearch.matches(query, listOf(e.en)) && !ContentSearch.matches(query, listOf(e.fr))
+
 @Composable
 fun ExerciseDetailScreen(e: Exercise, returnLabel: String, tempo: String? = null,
                          /** Famille 12 : catalogue, étape de la séance d'où l'on vient (sa dose) et journal (étape d'apprentissage). */
-                         pack: Pack? = null, sessionStep: Step? = null, activities: List<Activity> = emptyList(), onBack: () -> Unit) {
+                         pack: Pack? = null, sessionStep: Step? = null, activities: List<Activity> = emptyList(),
+                         showEnglishName: Boolean = false, onBack: () -> Unit) {
     val readingScroll = rememberScrollState()
     var viewportTop by remember { mutableStateOf(0f) }
     val uri = LocalUriHandler.current
@@ -109,7 +114,8 @@ fun ExerciseDetailScreen(e: Exercise, returnLabel: String, tempo: String? = null
                 Column(Modifier.padding(horizontal = Spacing.pageMargin), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     FitText(e.fr, MaterialTheme.typography.headlineLarge, Modifier.askable(com.programmesport.experience.copilot.SelfNode.Exercise(e.id), e.fr)
                         .semantics { heading() }, color = u.onHero, fontWeight = FontWeight.Bold)
-                    Text(e.en, style = MaterialTheme.typography.bodyMedium, color = u.onHeroMuted)
+                    if (showEnglishName) Text(e.en, style = MaterialTheme.typography.bodyMedium, color = u.onHeroMuted,
+                        modifier = Modifier.testTag("exercise-english-name"))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(e.level, Modifier.clip(RoundedCornerShape(50)).background(u.onHero.copy(alpha = .16f)).padding(horizontal = 12.dp, vertical = 6.dp),
                             style = MaterialTheme.typography.labelLarge, color = u.onHero)
@@ -153,7 +159,7 @@ fun ExerciseDetailScreen(e: Exercise, returnLabel: String, tempo: String? = null
                     Text("Pages de référence externes, en anglais. Leur ouverture utilise le navigateur ; aucun extrait vidéo n’est intégré.",
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-            Text("Fiche ${e.version} · illustrations originales Programme Sport. Adaptez l’amplitude à votre contrôle et à votre confort.",
+            Text("Fiche ${e.version} · illustrations originales Programme Sport. Adapte l’amplitude à ton contrôle et à ton confort.",
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
@@ -493,7 +499,10 @@ fun SketchCard(sketch: ExerciseSketch?, exerciseId: String? = null, nameFr: Stri
     val figure2027 = kind == IllustrationKind.AUTHORED
     val pictured = figure2027 || kind == IllustrationKind.LEGACY
     val spec by produceState<com.programmesport.visual.AuthoredSpec?>(null, exerciseId, figure2027) {
-        value = if (figure2027 && exerciseId != null) withContext(Dispatchers.Default) { IllustrationReview2027.authored(exerciseId)?.spec } else null
+        // Own publication on Android Main even when the composition uses a host test dispatcher.
+        withContext(Dispatchers.Main.immediate) {
+            value = if (figure2027 && exerciseId != null) withContext(Dispatchers.Default) { IllustrationReview2027.authored(exerciseId)?.spec } else null
+        }
     }
     // An admitted figure no longer needs an unrelated legacy storyboard to enter the sheet.
     val count = if (figure2027) spec?.let { it.sequence?.size ?: it.frames.size } else sketch?.sequence?.size
@@ -544,13 +553,17 @@ fun SketchCard(sketch: ExerciseSketch?, exerciseId: String? = null, nameFr: Stri
             if (side) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) { buttons(Modifier.weight(1f)) }
             else Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) { buttons(Modifier.fillMaxWidth()) }
         }
-        if (!motion && pictured) Text("Animations réduites : choisissez chaque position à votre rythme.", style = MaterialTheme.typography.bodySmall)
+        if (!motion && pictured) Text("Animations réduites : choisis chaque position à ton rythme.", style = MaterialTheme.typography.bodySmall)
     }
     SignatureSurface(SignatureTone.CALM) {
         Text(if (pictured) "L’atelier du mouvement" else "Les étapes du mouvement", style = MaterialTheme.typography.titleLarge)
         // La figure rédigée est toujours de profil : la vue annoncée est la sienne, pas celle de l'ancienne planche.
         // Un schéma de positions clés n'est ni une vidéo ni un mouvement modélisé (seuls les guides le sont) : dit d'emblée.
-        if (pictured) Text(if (figure2027) when(spec?.view) { "front" -> "Vue de face"; "back" -> "Vue de dos"; "flank" -> "Vue de flanc"; else -> "Vue de profil" } else sketch?.view.orEmpty(), style = MaterialTheme.typography.labelMedium,
+        if (pictured) Text(if (figure2027) when(exerciseId) {
+            "adductor_straddle_stretch" -> "Vue de trois quarts depuis le haut"
+            "hamstring_stretch" -> "Vue de trois quarts"
+            else -> when(spec?.view) { "front" -> "Vue de face"; "back" -> "Vue de dos"; "flank" -> "Vue de flanc"; else -> "Vue de profil" }
+        } else sketch?.view.orEmpty(), modifier = Modifier.fillMaxWidth(), style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant)
         if (kind == IllustrationKind.LEGACY) IllustrationReview2027.declaredLimitFr(exerciseId!!)?.let {
             Text(it.removePrefix("LEGACY — "), style = MaterialTheme.typography.bodySmall)

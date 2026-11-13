@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.SportJournalBackupReliabilityCampaignTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-11-03T23:18:01.027Z" hostname="9539f5c5dc39" time="7.637">
+  <properties/>
+  <testcase name="exactOlderRestoreKeepsPriorLifeAndRefusalsPreserveItForConflictSchemaAndWrongPassword" classname="com.programmesport.adaptive.SportJournalBackupReliabilityCampaignTest" time="5.761"/>
+  <testcase name="multiYearEncryptedRoundTripPreservesLifeAndSurvivesReopen" classname="com.programmesport.adaptive.SportJournalBackupReliabilityCampaignTest" time="1.805"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+]]></system-err>
+</testsuite>

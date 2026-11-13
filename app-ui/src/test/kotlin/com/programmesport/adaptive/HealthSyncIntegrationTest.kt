@@ -19,6 +19,7 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36], application = TestSportApplication::class)
 class HealthSyncIntegrationTest {
+    @get:org.junit.Rule val restoreOwner=RestoreBackupOwnerRule()
     private val now = Instant.parse("2026-09-16T12:00:00Z").toEpochMilli()
     private val clock = Clock.fixed(Instant.ofEpochMilli(now), ZoneOffset.UTC)
     private val category = HealthCategory.WEIGHT
@@ -41,7 +42,7 @@ class HealthSyncIntegrationTest {
                 ApplicationProvider.getApplicationContext<Context>(),
                 LocalDatabase::class.java,
             )
-            .build()
+            .build().also(restoreOwner::attach)
 
     private fun cipher(): HealthSyncCipher {
         val key = KeyGenerator.getInstance("AES").apply { init(256) }.generateKey()
@@ -95,7 +96,9 @@ class HealthSyncIntegrationTest {
                 val preview =
                     HealthImport.review(state.records, repo.healthSnapshot())
                         .copy(checkpointRevision = saved.revision)
-                repo.restore(backup)
+                restoreOwner.attach(db)
+                val restoreReceipt=repo.restore(backup)
+                assertAuthenticatedRestore(repo,restoreReceipt,backup.entries,emptyList())
                 assertEquals(HealthSyncState(), store.load().state)
                 try {
                     store.save(saved.revision, state)

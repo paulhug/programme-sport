@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.FinalisationScenariosTest" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-11-01T18:27:08.252Z" hostname="307fb7d058d1" time="0.41">
+  <properties/>
+  <testcase name="b3NatationCombatEtMixte" classname="com.programmesport.FinalisationScenariosTest" time="0.015"/>
+  <testcase name="a3a4AccumulationSerieIsoleeEtDouleur" classname="com.programmesport.FinalisationScenariosTest" time="0.017"/>
+  <testcase name="a1ForceEnduranceClubEtSemaineImpossible" classname="com.programmesport.FinalisationScenariosTest" time="0.019"/>
+  <testcase name="a1VitesseMobiliteTest" classname="com.programmesport.FinalisationScenariosTest" time="0.016"/>
+  <testcase name="b2CoursesUnitesEtInsuffisance" classname="com.programmesport.FinalisationScenariosTest" time="0.008"/>
+  <testcase name="cNeufScenariosEtPredicat" classname="com.programmesport.FinalisationScenariosTest" time="0.023"/>
+  <testcase name="d2HuitRevisionsRecalculees" classname="com.programmesport.FinalisationScenariosTest" time="0.061"/>
+  <testcase name="d3ComparaisonP6ExposeEcartsEtIncertitudes" classname="com.programmesport.FinalisationScenariosTest" time="0.038"/>
+  <testcase name="d4CorrectionSuppressionAjoutHeureEtFuseau" classname="com.programmesport.FinalisationScenariosTest" time="0.05"/>
+  <testcase name="eRevocationSanteSuppressionEtChargeUnique" classname="com.programmesport.FinalisationScenariosTest" time="0.026"/>
+  <testcase name="fCinqAnsEtSecondMoteurDocumente" classname="com.programmesport.FinalisationScenariosTest" time="0.113"/>
+  <testcase name="b1ChaqueFormeDeCharge" classname="com.programmesport.FinalisationScenariosTest" time="0.003"/>
+  <testcase name="a1CompositionDeclareeOuPas" classname="com.programmesport.FinalisationScenariosTest" time="0.02"/>
+  <system-out><![CDATA[P8final coachMs=17 chapterMs=43 cachedMs=8 correctionMs=31 compareMs=0 activities=520 sets=260
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

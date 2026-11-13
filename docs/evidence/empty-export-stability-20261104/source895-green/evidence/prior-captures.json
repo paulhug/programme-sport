@@ -1,0 +1,182 @@
+[
+  {
+    "from": "/workspace/reception-guard/app-ui/build/screenshots/empty-01-jour.png",
+    "to": "/workspace/qualification-empty-stable-final/prior-captures/empty-01-jour.png",
+    "sha256": "d16da6a30e5db06b5506505b2b39edd43588c06cad04d94fffb88afc0978278d",
+    "bytes": 259621
+  },
+  {
+    "from": "/workspace/reception-guard/app-ui/build/screenshots/empty-01-jour.txt",
+    "to": "/workspace/qualification-empty-stable-final/prior-captures/empty-01-jour.txt",
+    "sha256": "fd16746143a5e34b0bfe34b593b7c66fee2c132c043c831dc6c950a9196f327a",
+    "bytes": 49080
+  },
+  {
+    "from": "/workspace/reception-guard/app-ui/build/screenshots/empty-02-fil.png",
+    "to": "/workspace/qualification-empty-stable-final/prior-captures/empty-02-fil.png",
+    "sha256": "ae5ca4e713ee1ccc801c1e716ac938243bca35fb3a94cfc0bdc81be6ad1b7fc4",
+    "bytes": 180075
+  },
+  {
+    "from": "/workspace/reception-guard/app-ui/build/screenshots/empty-02-fil.txt",
+    "to": "/workspace/qualification-empty-stable-final/prior-captures/empty-02-fil.txt",
+    "sha256": "d44e761a325836be3a5d823e92553c87836f81afdc91533793ce38e383cd4a60",
+    "bytes": 26985
+  },
+  {
+    "from": "/workspace/reception-guard/app-ui/build/screenshots/empty-03-chapitres.png",
+    "to": "/workspace/qualification-empty-stable-final/prior-captures/empty-03-chapitres.png",
+    "sha256": "a5223b386468009fbad570e4f2cf44daad326f6928ccde9ad859f6ddbbb0db6e",
+    "bytes": 149358
+  },
+  {
+    "from": "/workspace/reception-guard/app-ui/build/screenshots/empty-03-chapitres.txt",
+    "to": "/workspace/qualification-empty-stable-final/prior-captures/empty-03-chapitres.txt",
+    "sha256": "afcbb746cdeaa392da4e9d6fa1e0f5de06516b51234ce8ef803966dcb22f0e9c",
+    "bytes": 15331
+  },
+  {
+    "from": "/workspace/reception-guard/app-ui/build/screenshots/empty-04-entrainer-seances.png",
+    "to": "/workspace/qualification-empty-stable-final/prior-captures/empty-04-entrainer-seances.png",
+    "sha256": "4aae43987a173939941195e1a9a443d26f354bf97561ed2ecf438d7dc18b9136",
+    "bytes": 273280
+  },
+  {
+    "from": "/workspace/reception-guard/app-ui/build/screenshots/empty-04-entrainer-seances.txt",
+    "to": "/workspace/qualification-empty-stable-final/prior-captures/empty-04-entrainer-seances.txt",
+    "sha256": "5d1cee33dd60619b6826a4833d4c2698995249cea0fe9ee67ddd1f97d0c34dcf",
+    "bytes": 37096
+  },
+  {
+    "from": "/workspace/reception-guard/app-ui/build/screenshots/empty-05-entrainer-programmes.png",
+    "to": "/workspace/qualification-empty-stable-final/prior-captures/empty-05-entrainer-programmes.png",
+    "sha256": "6d840623740d8adf1c04cff9441ca717b5cf674c9a6b2a6b859f7295d9f592ac",
+    "bytes": 167337
+  },
+  {
+    "from": "/workspace/reception-guard/app-ui/build/screenshots/empty-05-entrainer-programmes.txt",
+    "to": "/workspace/qualification-empty-stable-final/prior-captures/empty-05-entrainer-programmes.txt",
+    "sha256": "0577ded9ff0ef34915ff899f2a77e10258ec5abc5d7e567ab668c994d08246cf",
+    "bytes": 12680
+  },
+  {
+    "from": "/workspace/reception-guard/app-ui/build/screenshots/empty-06-entrainer-exercices.png",
+    "to": "/workspace/qualification-empty-stable-final/prior-captures/empty-06-entrainer-exercices.png",
+    "sha256": "678f67f077039e678343908ed2a375c7d4e182d3e8759635886031116f64af4d",
+    "bytes": 178091
+  },
+  {
+    "from": "/workspace/reception-guard/app-ui/build/screenshots/empty-06-entrainer-exercices.txt",
+    "to": "/workspace/qualification-empty-stable-final/prior-captures/empty-06-entrainer-exercices.txt",
+    "sha256": "cf32bb32f79b384cb1f9640c1b87a46b3f7781f27dea66a6e7d29ae6bbce18cc",
+    "bytes": 74650
+  },
+  {
+    "from": "/workspace/reception-guard/app-ui/build/screenshots/empty-07-explorer.png",
+    "to": "/workspace/qualification-empty-stable-final/prior-captures/empty-07-explorer.png",
+    "sha256": "1456147bfa12b585574e7ba139821c39d5bb45f08f0d15c222fd163735c7371f",
+    "bytes": 76631
+  },
+  {
+    "from": "/workspace/reception-guard/app-ui/build/screenshots/empty-07-explorer.txt",
+    "to": "/workspace/qualification-empty-stable-final/prior-captures/empty-07-explorer.txt",
+    "sha256": "c13fdee985cfb9fbd35f0d14ab7a1cb4f7fbcc645ea71a7c05244ca38ec8c84f",
+    "bytes": 17634
+  },
+  {
+    "from": "/workspace/reception-guard/app-ui/build/screenshots/empty-08-corps.png",
+    "to": "/workspace/qualification-empty-stable-final/prior-captures/empty-08-corps.png",
+    "sha256": "52635f75aa60c693fbdd575fb28177ea037131e90fdaf558da0fc27192da2e1c",
+    "bytes": 158788
+  },
+  {
+    "from": "/workspace/reception-guard/app-ui/build/screenshots/empty-08-corps.txt",
+    "to": "/workspace/qualification-empty-stable-final/prior-captures/empty-08-corps.txt",
+    "sha256": "fa246c3aa418bc2404ce6fe61749ad6db4097a68a433a05b5e0da2bf271e9bb7",
+    "bytes": 20758
+  },
+  {
+    "from": "/workspace/reception-guard/app-ui/build/screenshots/empty-09-sante.png",
+    "to": "/workspace/qualification-empty-stable-final/prior-captures/empty-09-sante.png",
+    "sha256": "25a12fcef06f8849acdb1149d562e0dafacfeb0897d79f3ee3b274eba22573f7",
+    "bytes": 162270
+  },
+  {
+    "from": "/workspace/reception-guard/app-ui/build/screenshots/empty-09-sante.txt",
+    "to": "/workspace/qualification-empty-stable-final/prior-captures/empty-09-sante.txt",
+    "sha256": "ce2223181a59c3d23748aa42ab909a0374c4a27e50c8b48fd984878f66b6b6d2",
+    "bytes": 11243
+  },
+  {
+    "from": "/workspace/reception-guard/app-ui/build/screenshots/empty-20-studio-seance-r1.png",
+    "to": "/workspace/qualification-empty-stable-final/prior-captures/empty-20-studio-seance-r1.png",
+    "sha256": "ab8dbf37d8442dc280c5f1cbc88d03ee6783906f3b9b99217973a342f1311b0d",
+    "bytes": 59770
+  },
+  {
+    "from": "/workspace/reception-guard/app-ui/build/screenshots/empty-20-studio-seance-r1.txt",
+    "to": "/workspace/qualification-empty-stable-final/prior-captures/empty-20-studio-seance-r1.txt",
+    "sha256": "32b35412291f0e8c0b2b3925be433c480bfc055cfc1d7e351cacabc21a50f727",
+    "bytes": 33192
+  },
+  {
+    "from": "/workspace/reception-guard/app-ui/build/screenshots/empty-20-studio-seance.png",
+    "to": "/workspace/qualification-empty-stable-final/prior-captures/empty-20-studio-seance.png",
+    "sha256": "678f67f077039e678343908ed2a375c7d4e182d3e8759635886031116f64af4d",
+    "bytes": 178091
+  },
+  {
+    "from": "/workspace/reception-guard/app-ui/build/screenshots/empty-20-studio-seance.txt",
+    "to": "/workspace/qualification-empty-stable-final/prior-captures/empty-20-studio-seance.txt",
+    "sha256": "444e97ae58951f036151c7c3b9641b15f307f88e02690d22d8db3a7e082ff674",
+    "bytes": 74934
+  },
+  {
+    "from": "/workspace/reception-guard/app-ui/build/screenshots/empty-21-studio-ajouter-r1.png",
+    "to": "/workspace/qualification-empty-stable-final/prior-captures/empty-21-studio-ajouter-r1.png",
+    "sha256": "ab8dbf37d8442dc280c5f1cbc88d03ee6783906f3b9b99217973a342f1311b0d",
+    "bytes": 59770
+  },
+  {
+    "from": "/workspace/reception-guard/app-ui/build/screenshots/empty-21-studio-ajouter-r1.txt",
+    "to": "/workspace/qualification-empty-stable-final/prior-captures/empty-21-studio-ajouter-r1.txt",
+    "sha256": "32b35412291f0e8c0b2b3925be433c480bfc055cfc1d7e351cacabc21a50f727",
+    "bytes": 33192
+  },
+  {
+    "from": "/workspace/reception-guard/app-ui/build/screenshots/empty-21-studio-ajouter.png",
+    "to": "/workspace/qualification-empty-stable-final/prior-captures/empty-21-studio-ajouter.png",
+    "sha256": "cebfb5a3b26df0dfc4e3e6704c96434da853e4bfe1bf8eae754a8f033120b360",
+    "bytes": 178239
+  },
+  {
+    "from": "/workspace/reception-guard/app-ui/build/screenshots/empty-21-studio-ajouter.txt",
+    "to": "/workspace/qualification-empty-stable-final/prior-captures/empty-21-studio-ajouter.txt",
+    "sha256": "444e97ae58951f036151c7c3b9641b15f307f88e02690d22d8db3a7e082ff674",
+    "bytes": 74934
+  },
+  {
+    "from": "/workspace/reception-guard/app-ui/build/screenshots/empty-22-studio-modeles-r1.png",
+    "to": "/workspace/qualification-empty-stable-final/prior-captures/empty-22-studio-modeles-r1.png",
+    "sha256": "5e63823a6a2a76d99f139d2609f08282883124fcdcf9fad48782f63ced8c5d0b",
+    "bytes": 56891
+  },
+  {
+    "from": "/workspace/reception-guard/app-ui/build/screenshots/empty-22-studio-modeles-r1.txt",
+    "to": "/workspace/qualification-empty-stable-final/prior-captures/empty-22-studio-modeles-r1.txt",
+    "sha256": "203d85e3006ba4d974ed4f8011ed852a5ae5073b44f522e353735f7246aaed5d",
+    "bytes": 10566
+  },
+  {
+    "from": "/workspace/reception-guard/app-ui/build/screenshots/empty-22-studio-modeles.png",
+    "to": "/workspace/qualification-empty-stable-final/prior-captures/empty-22-studio-modeles.png",
+    "sha256": "678f67f077039e678343908ed2a375c7d4e182d3e8759635886031116f64af4d",
+    "bytes": 178091
+  },
+  {
+    "from": "/workspace/reception-guard/app-ui/build/screenshots/empty-22-studio-modeles.txt",
+    "to": "/workspace/qualification-empty-stable-final/prior-captures/empty-22-studio-modeles.txt",
+    "sha256": "444e97ae58951f036151c7c3b9641b15f307f88e02690d22d8db3a7e082ff674",
+    "bytes": 74934
+  }
+]

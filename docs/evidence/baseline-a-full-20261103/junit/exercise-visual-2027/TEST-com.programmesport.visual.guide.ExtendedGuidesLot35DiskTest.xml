@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.visual.guide.ExtendedGuidesLot35DiskTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:02:08.747Z" hostname="9539f5c5dc39" time="0.033">
+  <properties/>
+  <testcase name="anatomyAndCatalogReferencesResolve" classname="com.programmesport.visual.guide.ExtendedGuidesLot35DiskTest" time="0.009"/>
+  <testcase name="stopSignalsAndSafetyAreExplicit" classname="com.programmesport.visual.guide.ExtendedGuidesLot35DiskTest" time="0.006"/>
+  <testcase name="tenGuidesParseAndCoverEveryTopic" classname="com.programmesport.visual.guide.ExtendedGuidesLot35DiskTest" time="0.016"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

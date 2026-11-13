@@ -1,0 +1,45 @@
+{
+  "Commit": "4491d338cc100607d16889c644ba471b164714b7",
+  "Parent": "0254d34590ec37b556118f23e477e774daed40c8",
+  "HostSource": "9df4092461a2496aa23cfeb12f6dea148ebe00b6",
+  "HostTree": "ab084ef53d1b3b9557dc4472f3f158fe0e1dd096",
+  "Sources": {
+    "Source": "9df4092461a2496aa23cfeb12f6dea148ebe00b6",
+    "Tree": "ab084ef53d1b3b9557dc4472f3f158fe0e1dd096",
+    "RuntimeSha256": "9080CD3D2A30EDFF56B0A1997ABD2EC5E0AE894D8DB6C58C18B1D26585C9FA8B",
+    "Sources": [
+      {
+        "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\mandate-outdoor\\app-ui\\src\\main\\kotlin\\com\\programmesport\\adaptive\\OutdoorGuidanceRuntime.kt",
+        "Hash": "1F68766008556A18AFC0CCFDE0A59DE9A60FF10BAFFEFF9F5C78EC17C0DDAA4C"
+      },
+      {
+        "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\mandate-outdoor\\app-ui\\src\\test\\kotlin\\com\\programmesport\\adaptive\\OutdoorGuidanceRecoveredFinishTest.kt",
+        "Hash": "D41B3F224D894A9B3E1E91B1869A670008DE93EB402987C6ABFA483856DE101D"
+      }
+    ]
+  },
+  "EnvironmentalAttempt": {
+    "Failures": 2,
+    "Tests": 2,
+    "Cause": "Windows directory FileChannel fsync AccessDenied before guidance branch; no production guard weakened",
+    "Label": "guidance-recovered-finish-red17"
+  },
+  "Red": {
+    "Failures": 1,
+    "Tests": 2,
+    "Ignored": 0,
+    "Milliseconds": 1589,
+    "Label": "guidance-recovered-finish-red17b"
+  },
+  "Green": {
+    "Failures": 0,
+    "Tests": 2,
+    "Ignored": 0,
+    "Milliseconds": 1383,
+    "Label": "guidance-recovered-finish-green17"
+  },
+  "Scope": "Actual recording/guidance runtimes and ResumeSnapshotStore with synthetic file journal adapter; proves committed STOP precedes snapshot cleanup, preserved metadata/samples, failed STOP retains exact resume bytes, fresh next outing, retry after resumed guidance",
+  "Limit": "Not encryption, fsync durability or physical process-death qualification",
+  "IndependentReviewer": "physical_intake",
+  "DeviceOperations": 0
+}

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.RouteWaypointsDragTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:41:05.650Z" hostname="9539f5c5dc39" time="0.271">
+  <properties/>
+  <testcase name="pointToPointModeMakesTheArrivalActionVisibleWithoutOpeningTheMap" classname="com.programmesport.adaptive.RouteWaypointsDragTest" time="0.068"/>
+  <testcase name="repeatedEditingDoesNotRetainPositionsOfThousandsOfRemovedIds" classname="com.programmesport.adaptive.RouteWaypointsDragTest" time="0.129"/>
+  <testcase name="longPressReordersUnequalHeightRowsUsingTheirActualPositions" classname="com.programmesport.adaptive.RouteWaypointsDragTest" time="0.07"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

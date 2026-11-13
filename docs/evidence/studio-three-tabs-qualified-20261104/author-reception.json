@@ -1,0 +1,38 @@
+{
+  "sourcePin": "8955a6b48947c96a704cdb9d249d941b9d85dfd3",
+  "patch": "/tmp/empty-studio-selection-fix.patch",
+  "sha256": "974d20d6f6a42b0873d158ac561d032aae80ada4c9492a64b25ce23bbc9f4926",
+  "beforeSha256": "d4e2dc4c85134f8989b083ea85eb7c55eafc65b130800cd348b695bd1ec9ad39",
+  "afterSha256": "f57505ba388d6e51efe9c536adf67da6793c87ab8e8a1237f8ce7879b43fe05b",
+  "unchangedPrefixBeforeStudioSha256": "4ec18ace13e647d62cbd9a7cb67cccb25ae3f776181c7b3e8a4a73881558b555",
+  "scope": "Only Studio recipe body changes. All imports, capture helper, tab helper, EveryUniverse method and initialization untouched byte-for-byte.",
+  "correction": "Explicit SESSION gesture before20; assertIsSelected for SESSION/COMPOSE/MODELS before each capture. Existing selectable(Role.Tab) semantics used; no injected tab state.",
+  "basis": "Previous20+21PNG identical COMPOSE selected. Empty builder defaultsCOMPOSE, so capture20 without explicit gesture cannot coverSESSION.",
+  "instructionsRead": [
+    "AGENTS.md",
+    "PROJECT-LAWS.md",
+    "HANDOFF.md",
+    "DECISIONS.md",
+    "KNOWN_ISSUES.md",
+    "Existing qualified Gradle command and environment-overrides from qualification-empty-stable-final"
+  ],
+  "qualification": "No Gradle/ADB run here. git apply --check only; root targeted replay pending. Existing8952PASS/exports remain immutable.",
+  "command": [
+    "env",
+    "-u",
+    "GRID_TOUR",
+    "-u",
+    "CANDIDATE3D_DIR",
+    "EMPTY_TOUR=1",
+    "bash",
+    "/workspace/qualification-source19/gradle-source19.sh",
+    "-I",
+    "/workspace/qualification-source19/test-home.init.gradle",
+    "--continue",
+    "--dependency-verification=strict",
+    "--no-build-cache",
+    ":app-ui:testDebugUnitTest",
+    "--tests",
+    "com.programmesport.adaptive.EmptyStatesTourCaptureTest.tourOfTheSessionStudio"
+  ]
+}

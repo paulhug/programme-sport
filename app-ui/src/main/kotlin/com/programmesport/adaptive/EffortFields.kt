@@ -28,13 +28,13 @@ fun RirTargetField(value: String, change: (String) -> Unit) {
     val n = value.toIntOrNull()
     if (value.isNotBlank() && (n == null || n !in 0..10))
         Text(
-            "Saisissez un seul entier : par exemple 3, sans unité ni intervalle.",
+            "Saisis un entier de 0 à 10, par exemple 3.",
             color = MaterialTheme.colorScheme.error,
         )
     TextButton({ help = !help }, Modifier.testTag("rir-target-help")) { Text(if (help) "Masquer l’explication du RIR" else "Que signifie cette marge (RIR) ?") }
     if (help) {
-        Empty("RIR = répétitions en réserve. Saisir 3 signifie viser une fin de série où environ 3 répétitions supplémentaires propres seraient encore possibles. 0 signifie aucune répétition en réserve.")
-        Empty("C’est une cible avant l’exercice. Après la série, renseignez séparément ce que vous avez réellement ressenti ; cette estimation peut rester inconnue.")
+        Empty("RIR signifie répétitions en réserve. Viser 3 laisse environ 3 répétitions propres possibles. Viser 0 signifie aucune répétition restante.")
+        Empty("Choisis ta cible avant l’exercice. Après la série, indique ton ressenti séparément. Tu peux le laisser inconnu.")
     }
 }
 
@@ -74,11 +74,11 @@ fun TempoFields(exercise: String, value: String, change: (String) -> Unit) {
                     { text -> change(parts.toMutableList().apply { set(selected, text) }.joinToString(" / ")) },
                     keyboardType = KeyboardType.Decimal,
                 )
-                Text("Touchez une phase pour la modifier. Les autres valeurs restent conservées.", style = MaterialTheme.typography.bodySmall)
+                Text("Touche une phase pour la modifier. Les autres valeurs restent conservées.", style = MaterialTheme.typography.bodySmall)
             }
         }
         Empty(
-            "Renseignez les secondes de chaque phase. 0 = aucune pause. Ces durées ne sont pas le repos entre les séries."
+            "Indique les secondes de chaque phase. 0 = aucune pause. Ces durées ne sont pas le repos entre les séries."
         )
         Secondary("Utiliser une consigne de rythme") { change("Contrôlé") }
     } else {
@@ -148,15 +148,15 @@ fun SetEffortFields(
     repsExpected: Boolean,
 ) {
     if (repsExpected) {
-        Text("Votre ressenti après la série", style = MaterialTheme.typography.titleMedium)
+        Text("Ton ressenti après la série", style = MaterialTheme.typography.titleMedium)
         Field(
             "${EffortScale.RIR_LABEL} · facultatif (0–10)", rir, onRir, "Inconnu si vide",
             KeyboardType.Decimal,
         )
         Empty(
-            "Après cette série, combien de répétitions propres auriez-vous encore pu faire ? " +
-                "Saisir 3 signifie environ 3 de plus ; 0 signifie aucune. Laissez vide si vous " +
-                "ne savez pas. La cible n'est pas recopiée ici."
+            "Combien de répétitions propres pouvais-tu encore faire après cette série ? " +
+                "Saisir 3 signifie environ 3 de plus ; 0 signifie aucune. " +
+                "Laisse vide si tu ne sais pas. La cible n’est pas recopiée ici."
         )
     }
     val declaredRir = rir.trim().toIntOrNull()?.takeIf { it in 0..EffortScale.MAXIMUM_MEANINGFUL_RIR }

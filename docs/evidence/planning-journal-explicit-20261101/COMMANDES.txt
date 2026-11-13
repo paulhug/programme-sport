@@ -1,0 +1,31 @@
+Gradle 9.6.0, Java 17 compilation / Java 21 tests ; chaque commande avec --dependency-verification=strict --no-daemon --max-workers=2.
+
+Avant développement :
+:app-ui:testDebugUnitTest --tests com.programmesport.adaptive.ActivityCourseBindingTest
+=> rouge : une activité sans choix absorbe un des deux cours simultanés.
+
+Qualification initiale :
+:engine-core:test --tests com.programmesport.ActivityCourseCorrectionTest
+:experience-2027:test --tests com.programmesport.experience.planning.PlanningAgendaTest
+:app-ui:testDebugUnitTest --tests com.programmesport.adaptive.ActivityCourseBindingTest --tests com.programmesport.adaptive.PlanningJournalCourseJourneyTest --tests com.programmesport.adaptive.PlanningLiveContinuityJourneyTest --tests com.programmesport.adaptive.ActivityFormIntegrityJourneyTest
+=> réussie ; seuls les fichiers et parcours touchés.
+
+Contre-épreuve du réimport :
+:engine-core:test --tests com.programmesport.ActivityCourseCorrectionTest.theCurrentCanonicalRemovalWinsOverAnOlderObservationEvenAfterClockRollback
+=> rouge avant correction ; classe entière (3 méthodes) verte après correction.
+
+Après correction du réimport et ajout des contrôles atomiques :
+:engine-core:test --tests com.programmesport.ActivityCourseCorrectionTest
+:app-ui:testDebugUnitTest --tests com.programmesport.adaptive.ActivityCourseBindingTest --tests com.programmesport.adaptive.PlanningJournalCourseJourneyTest.journalDetailsReadTheCanonicalCourseName
+=> réussi.
+
+Vérification finale sur le code compilé d54fbd6e :
+:app-ui:testDebugUnitTest --tests com.programmesport.adaptive.PlanningJournalCourseJourneyTest.explicitCourseChoicePersistsThenCorrectionAndDeletionRestoreBothCourses --tests com.programmesport.adaptive.ActivityCourseBindingTest.explicitAssociationSurvivesDiskReopenCorrectionEncryptedBackupAndDeletion :app-ui:assembleDebug
+=> BUILD SUCCESSFUL.
+
+Cas ajoutés, chacun isolé :
+:app-ui:testDebugUnitTest --tests com.programmesport.adaptive.ActivityFormIntegrityJourneyTest.editingFromAContextWithoutACalendarPreservesTheExistingAssociation
+:app-ui:testDebugUnitTest --tests com.programmesport.adaptive.ActivityCourseBindingTest.aMovedCourseKeepsItsOriginalOccurrenceIdentity
+=> réussis (processus SDK 36 et 34 séparés).
+
+Aucune suite générale ou campagne native ; aucun test IA/D-30 inchangé rejoué pour B.

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.JournalRestoreFinalizationTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:09:28.991Z" hostname="9539f5c5dc39" time="0.141">
+  <properties/>
+  <testcase name="preCommitFailureRemainsPrimaryWhenCleanupAlsoFails" classname="com.programmesport.JournalRestoreFinalizationTest" time="0.058"/>
+  <testcase name="originalCallerCancellationStillStopsWorkBeforeTheLastWrite" classname="com.programmesport.JournalRestoreFinalizationTest" time="0.059"/>
+  <testcase name="successfulClosePreservesTheCommittedReceipt" classname="com.programmesport.JournalRestoreFinalizationTest" time="0.001"/>
+  <testcase name="fatalCleanupErrorIsNotConvertedToAReceipt" classname="com.programmesport.JournalRestoreFinalizationTest" time="0.001"/>
+  <testcase name="cleanupFailureAfterCommitIsExplicitAndNeverReportedAsARejectedRestore" classname="com.programmesport.JournalRestoreFinalizationTest" time="0.005"/>
+  <testcase name="failedPreviewCloseStillInvalidatesAndReleasesExactlyOnce" classname="com.programmesport.JournalRestoreFinalizationTest" time="0.002"/>
+  <testcase name="cancellationAfterTheLastWriteDoesNotDiscardTheCommittedReceipt" classname="com.programmesport.JournalRestoreFinalizationTest" time="0.005"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

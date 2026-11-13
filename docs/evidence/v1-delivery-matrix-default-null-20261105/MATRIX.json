@@ -1,0 +1,384 @@
+{
+  "observedUtc": "2026-11-05T12:44:14.052586+00:00",
+  "publishedHeadConfirmedByRoot": {
+    "sha": "4b2d57d4e1011b667dd6c996a7fe82f38fe3f0c9",
+    "confirmedUtc": "2026-11-05T12:31:28+00:00"
+  },
+  "lots": [
+    {
+      "lot": "Room D51",
+      "sourceSHA": "31d4e0dbdd484707dca0e868577a26883b66077b",
+      "tree": "3ef629622a0e7cd53a7cd89274e2dfb8d7c68d46",
+      "auteur": "C",
+      "controleur": "D et F",
+      "HEADrecu": "31d4e0dbdd484707dca0e868577a26883b66077b",
+      "gatePassed": true,
+      "counts": {
+        "PASS": 1,
+        "FAIL": 0,
+        "ERROR": 0,
+        "SKIP": 0
+      },
+      "actualOS": {
+        "exitCode": 0,
+        "source": "31d4e0dbdd484707dca0e868577a26883b66077b",
+        "finishedUtc": "2026-11-05T11:31:04.773296+00:00",
+        "capturedBy": "actual subprocess.wait, persisted before any source/XML parsing"
+      },
+      "preuves": [
+        {
+          "path": "/workspace/qualification-d51-room-reopen-20261105/SUMMARY.json",
+          "sha256": "fa1a60bddbca8ad6073a7414542e8e59223422e83b78f0b6b26032315c9079d1"
+        },
+        {
+          "path": "/workspace/qualification-d51-room-reopen-20261105/process-exit.json",
+          "sha256": "b3b60094d33972dd0a4020093fc3625bdea83da6d88ebcb3f9fe14bd1f8899d9"
+        },
+        {
+          "path": "/workspace/d51-room-actual-independent-review-20261105.json",
+          "sha256": "bc0e4388dad5d46ac166b0873a56f9714ce73106d6c0646ddabcd392593b95df"
+        }
+      ],
+      "reserve": "Vrai formulaire/AppModel/Repository/Room fermé puis rouvert ; provider et clé fixtures, pas HC physique/processdeath.",
+      "suite": "Aucun rejeu demandé.",
+      "rawXML": [
+        {
+          "path": "/tmp/qualification-d51-room-reopen-20261105/junit/app-ui/TEST-com.programmesport.adaptive.BenchmarkHealthPersistenceJourneyTest.xml",
+          "sha256": "f27712825ccfcbfb4fa4f90244831c921985a8b2b421c31e4ed48714e3000fe8"
+        }
+      ]
+    },
+    {
+      "lot": "Accessibilité D51",
+      "sourceSHA": "756308124e8da658c8f954c9f6e4ee395481a5d0",
+      "tree": "7c6010a4b426632844da92239beed9edb5ec17b2",
+      "auteur": "A",
+      "controleur": "D",
+      "HEADrecu": "756308124e8da658c8f954c9f6e4ee395481a5d0",
+      "gatePassed": true,
+      "counts": {
+        "PASS": 1,
+        "FAIL": 0,
+        "ERROR": 0,
+        "SKIP": 0
+      },
+      "actualOS": {
+        "exitCode": 0,
+        "source": "756308124e8da658c8f954c9f6e4ee395481a5d0",
+        "finishedUtc": "2026-11-05T11:05:40.038283+00:00",
+        "capturedBy": "actual subprocess.wait, persisted before any source/XML parsing"
+      },
+      "preuves": [
+        {
+          "path": "/workspace/qualification-d51-accessibility-20261105/SUMMARY.json",
+          "sha256": "7f9e7237f2909f9bfc753bdbbdc6a58ddeae4d17e8d5363986542938b4339f7e"
+        },
+        {
+          "path": "/workspace/qualification-d51-accessibility-20261105/process-exit.json",
+          "sha256": "ab385f72d9b01a8d30c190f849861329fa5b2ba5d886edc524b028dbd4ba545c"
+        },
+        {
+          "path": "/workspace/d51-accessibility-actual-independent-review-20261105.json",
+          "sha256": "471f07d0b952d085cb424a9f2fe88d4d9c36ba5ef869d28823acfbe3c40c55e3"
+        }
+      ],
+      "reserve": "360dp/font2/night, callback ; pas Room/IME/TalkBack/appareil.",
+      "suite": "Room31d4 fournit séparément sa propre persistance.",
+      "rawXML": [
+        {
+          "path": "/tmp/qualification-d51-accessibility-20261105/junit/app-ui/TEST-com.programmesport.adaptive.BenchmarkHealthAccessibilityJourneyTest.xml",
+          "sha256": "093b0e346db8b30b3feef8a76003e807434a1de1ef8593459271cd6310ec79b9"
+        }
+      ]
+    },
+    {
+      "lot": "D51 précision et textes",
+      "sourceSHA": "4c141a410df8c176c0b6b70511b799c6d15ac7a6",
+      "tree": "e8ca7c7e517b13665d7932d7924a74c6fe370443",
+      "auteur": "C précision / E textes",
+      "controleur": "C et D",
+      "HEADrecu": "4c141a410df8c176c0b6b70511b799c6d15ac7a6",
+      "gatePassed": true,
+      "counts": {
+        "PASS": 13,
+        "FAIL": 0,
+        "ERROR": 0,
+        "SKIP": 0
+      },
+      "actualOS": {
+        "exitCode": 0,
+        "source": "4c141a410df8c176c0b6b70511b799c6d15ac7a6",
+        "finishedUtc": "2026-11-05T10:32:10.939700+00:00",
+        "capturedBy": "actual subprocess.wait, persisted before any source/XML parsing"
+      },
+      "preuves": [
+        {
+          "path": "/workspace/qualification-d51-combined-green-20261105/SUMMARY.json",
+          "sha256": "c7de922d21c55c876385c2087f9e657e1b8be3e70baa6fc3f3be4e2cb0e478ad"
+        },
+        {
+          "path": "/workspace/qualification-d51-combined-green-20261105/process-exit.json",
+          "sha256": "79fc037db9a19cc92322af67671fafc895d30653abfc1c6b9eff42d0cbf760a6"
+        },
+        {
+          "path": "/workspace/d51-combined-green13-helper-independent-review-20261105.json",
+          "sha256": "0854aa73bfca0ce889d6897ee0a7220ed626fd7232f88effb09dcbc038b9c310"
+        }
+      ],
+      "reserve": "UI1/formats5/moteur7 ; callback SAVE exact, pas Room dans ce test.",
+      "suite": "Room31d4 distinct, aucune addition globale.",
+      "rawXML": [
+        {
+          "path": "/tmp/qualification-d51-combined-green-20261105/junit/app-ui/TEST-com.programmesport.adaptive.BenchmarkHealthJourneyTest.xml",
+          "sha256": "2d69e925cd81ad93c15f1ecc33352c687d936f57853927a4b2693e1a53a6f73b"
+        },
+        {
+          "path": "/tmp/qualification-d51-combined-green-20261105/junit/app-ui/TEST-com.programmesport.adaptive.BenchmarkHealthLabelsTest.xml",
+          "sha256": "55c472cd55d8b37e1471da17fd9c0c298c0361f9a2ea803154dae22f08feee1e"
+        },
+        {
+          "path": "/tmp/qualification-d51-combined-green-20261105/junit/engine-core/TEST-com.programmesport.BenchmarkHealthMeasuresTest.xml",
+          "sha256": "699b96f9602306d4a995992ae2e1829dfe88d78b46011e182480659c3c578997"
+        }
+      ]
+    },
+    {
+      "lot": "Coach pause",
+      "sourceSHA": "d842c7c424648ecd5a27eeb7544ce07910ae1042",
+      "tree": "f31f8e7cebcaca917f8c0c4b12e979e9b1e755d0",
+      "auteur": "A",
+      "controleur": "D",
+      "HEADrecu": "d842c7c424648ecd5a27eeb7544ce07910ae1042",
+      "gatePassed": true,
+      "counts": {
+        "PASS": 13,
+        "FAIL": 0,
+        "ERROR": 0,
+        "SKIP": 0
+      },
+      "actualOS": {
+        "exitCode": 0,
+        "source": "d842c7c424648ecd5a27eeb7544ce07910ae1042",
+        "finishedUtc": "2026-11-05T05:38:19.522036+00:00",
+        "capturedBy": "actual subprocess.wait, persisted before any source/XML parsing"
+      },
+      "preuves": [
+        {
+          "path": "/workspace/qualification-coach-pause-green-20261105/SUMMARY.json",
+          "sha256": "8de290e90f7b1980928ab70b5a6dee0718c1149a7b6d5975c112ca6f10179430"
+        },
+        {
+          "path": "/workspace/qualification-coach-pause-green-20261105/process-exit.json",
+          "sha256": "bb1e4de3a54f28510779d9a58e14870265e5fd0c5f6b55536a7264f8859eb9bd"
+        },
+        {
+          "path": "/workspace/coach-pause-green13-independent-review-20261105.json",
+          "sha256": "8aab6531223ba8d74f0d16a824797d30bf3606b3d41101c5b395470ecb4cfacf"
+        }
+      ],
+      "reserve": "CoachUI1+TrainingEngine12 ; pause/reprise et bilan, pas rotation/processdeath.",
+      "suite": "Conserver RED5067 séparé.",
+      "rawXML": [
+        {
+          "path": "/tmp/qualification-coach-pause-green-20261105/junit/app-ui/TEST-com.programmesport.adaptive.CoachPauseDraftContinuityTest.xml",
+          "sha256": "50f71a30d863129ca1bd9a9173a8a60814f66e2022b6c25cf18add7881d2422a"
+        },
+        {
+          "path": "/tmp/qualification-coach-pause-green-20261105/junit/experience-2027/TEST-com.programmesport.experience.training.TrainingEngineTest.xml",
+          "sha256": "a4470e157f6e2ba94ba14ac1ddfa3b7e27cfa4e398f15f4d04d5ca88a7d1e171"
+        }
+      ]
+    },
+    {
+      "lot": "AndroidTest/Lint e634",
+      "sourceSHA": "e6343a768fe5929f7a01b36ebab5352fb3c80241",
+      "tree": "9b67d6f2950d9b821ec6db8c957f99658b1238e7",
+      "auteur": "Root",
+      "controleur": "B et F",
+      "HEADrecu": "e6343a768fe5929f7a01b36ebab5352fb3c80241",
+      "gatePassed": true,
+      "counts": null,
+      "actualOS": {
+        "exitCode": 0,
+        "source": "e6343a768fe5929f7a01b36ebab5352fb3c80241",
+        "finishedUtc": "2026-11-05T11:25:49.615441+00:00",
+        "capturedBy": "actual subprocess.wait before parsing"
+      },
+      "preuves": [
+        {
+          "path": "/workspace/qualification-reception-native-lint-e634-network-20261105/SUMMARY.json",
+          "sha256": "86e73a10f998b05e20b88aa1b805b0388ccf86b50b2e99dc6b60873046ae1e08"
+        },
+        {
+          "path": "/workspace/qualification-reception-native-lint-e634-network-20261105/process-exit.json",
+          "sha256": "d7a49ff98e8ad2bf91cef6dae8581a5c7171f1dfddb13e9c9739eaa866da6d6b"
+        }
+      ],
+      "reserve": "Compilation uniquement, pas JUnit/GL/appareil ; premier essai infrastructure distinct.",
+      "suite": "Aucun nouveau replay.",
+      "rawXML": []
+    },
+    {
+      "lot": "D52 initial rouge",
+      "sourceSHA": "70e74b08d8548f823a075572a86e3bced504b5d5",
+      "tree": "c1b791a8b8238c984b5fbf3b1baaa6b5d05391a9",
+      "auteur": "A/B/C",
+      "controleur": "F",
+      "HEADrecu": "70e74b08d8548f823a075572a86e3bced504b5d5",
+      "gatePassed": false,
+      "counts": {
+        "PASS": 0,
+        "FAIL": 2,
+        "ERROR": 0,
+        "SKIP": 0
+      },
+      "actualOS": {
+        "exitCode": 1,
+        "source": "70e74b08d8548f823a075572a86e3bced504b5d5",
+        "finishedUtc": "2026-11-05T12:00:30.600926+00:00",
+        "capturedBy": "actual subprocess.wait, persisted before any source/XML parsing"
+      },
+      "preuves": [
+        {
+          "path": "/workspace/qualification-d52-map-opening-20261105/SUMMARY.json",
+          "sha256": "bbb8d8e28f1eec491d7f3fe564339d25b8d515f84ce7794a87c887be1ccd6c8e"
+        },
+        {
+          "path": "/workspace/qualification-d52-map-opening-20261105/process-exit.json",
+          "sha256": "e04f94d55aa0df0aa6edd2fcc5fc26ea7a0966f66cf75e9c93b740bfd4e185b3"
+        },
+        {
+          "path": "/workspace/d52-initial-red-independent-review-F-20261105.json",
+          "sha256": "886a9d93ce3f422795e41c654f1acc6f6be5aa84c27a74d6690ff02de072598f"
+        }
+      ],
+      "reserve": "0PASS2FAIL ; native/Lint positifs distincts ; pas rouge causal produit affirmé.",
+      "suite": "Run instrumenté fe020 en cours, sans verdict.",
+      "rawXML": [
+        {
+          "path": "/tmp/qualification-d52-map-opening-20261105/junit/app-ui/TEST-com.programmesport.adaptive.MapOpeningPresentationJourneyTest.xml",
+          "sha256": "263b85f6bf66a20f9a8fdf066dd876fe09169551b54442732c476fd129b3efed"
+        },
+        {
+          "path": "/tmp/qualification-d52-map-opening-20261105/junit/app-ui/TEST-com.programmesport.adaptive.OutdoorRecordingWithoutNativeMapJourneyTest.xml",
+          "sha256": "9bdfca56badb92936f9c01b5c3c3cd6f46207e2f4989f65bc64a680f816bf5e9"
+        }
+      ]
+    },
+    {
+      "lot": "D52 deuxième rouge",
+      "sourceSHA": "16b1941431951711c919a73306be372545ff0996",
+      "tree": "7af41d591982d8143b835c096883e8578f8d4bf1",
+      "auteur": "B/C",
+      "controleur": "F",
+      "HEADrecu": "16b1941431951711c919a73306be372545ff0996",
+      "gatePassed": false,
+      "counts": {
+        "PASS": 0,
+        "FAIL": 2,
+        "ERROR": 0,
+        "SKIP": 0
+      },
+      "actualOS": {
+        "exitCode": 1,
+        "source": "16b1941431951711c919a73306be372545ff0996",
+        "finishedUtc": "2026-11-05T12:15:21.322184+00:00",
+        "capturedBy": "actual subprocess.wait, persisted before any source/XML parsing"
+      },
+      "preuves": [
+        {
+          "path": "/workspace/qualification-d52-corrected-fixtures-20261105/SUMMARY.json",
+          "sha256": "8217b06e0b6789b251d62f77fbb95e2a783f22d3f5b0a1ceb2cbb37c03c3c008"
+        },
+        {
+          "path": "/workspace/qualification-d52-corrected-fixtures-20261105/process-exit.json",
+          "sha256": "d4028969a0866bb66fcd7ac610f613f55d5e2637e3fcf702f53b54e233a53e0c"
+        },
+        {
+          "path": "/workspace/d52-second-red-independent-review-F-20261105.json",
+          "sha256": "0e69d43102cc3a4c255f643b54ea273fd1f856b29884054a449e40b53dc08945"
+        }
+      ],
+      "reserve": "0PASS2FAIL ; native/Lint NON SÉLECTIONNÉS, diagnostics conservés.",
+      "suite": "Run instrumenté fe020 en cours, sans verdict.",
+      "rawXML": [
+        {
+          "path": "/tmp/qualification-d52-corrected-fixtures-20261105/junit/app-ui/TEST-com.programmesport.adaptive.MapOpeningPresentationJourneyTest.xml",
+          "sha256": "02bbec26b7de5fc42f62b2a30fe56044d35591f2e075ae00d9c8eed0ec6dc6d5"
+        },
+        {
+          "path": "/tmp/qualification-d52-corrected-fixtures-20261105/junit/app-ui/TEST-com.programmesport.adaptive.OutdoorRecordingWithoutNativeMapJourneyTest.xml",
+          "sha256": "4852b1d14907536e3378d22798d98516d3491f5af4076657c8b02f3c43e5b176"
+        }
+      ]
+    },
+    {
+      "lot": "D52 actual-timer",
+      "sourceSHA": "fe020d65f82bed0dea4aa0a5dd4d25a79e0d6bfa",
+      "tree": "a34675a2764afdc384fa91922710c56e18f2b0d7",
+      "auteur": "A/B/C",
+      "controleur": "F avant gel",
+      "HEADrecu": "fe020d65f82bed0dea4aa0a5dd4d25a79e0d6bfa",
+      "status": "CLOSED_MIXED_NOT_GREEN",
+      "gatePassed": false,
+      "reserve": "C1PASS/B1FAIL dans OS1 ; native/Lint positifs séparés ; trace instrumentée ne qualifie pas defaultnull.",
+      "suite": "DEFAULTNULL qualifié séparément sur2ace, sans composite2PASS.",
+      "counts": {
+        "PASS": 1,
+        "FAIL": 1,
+        "ERROR": 0,
+        "SKIP": 0
+      },
+      "actualOS": {
+        "exitCode": 1,
+        "source": "fe020d65f82bed0dea4aa0a5dd4d25a79e0d6bfa",
+        "finishedUtc": "2026-11-05T12:51:23.513382+00:00",
+        "capturedBy": "actual subprocess.wait, persisted before any source/XML parsing"
+      }
+    },
+    {
+      "lot": "D52 DEFAULTNULL",
+      "sourceSHA": "2ace2d73acddc0973ddf8460dd81377e87ad8b10",
+      "tree": "78fe119fcd872adf81352966adb108392523495e",
+      "auteur": "B",
+      "controleur": "A/D static et F actual",
+      "HEADrecu": "2ace2d73acddc0973ddf8460dd81377e87ad8b10",
+      "gatePassed": true,
+      "counts": {
+        "PASS": 1,
+        "FAIL": 0,
+        "ERROR": 0,
+        "SKIP": 0
+      },
+      "actualOS": {
+        "exitCode": 0,
+        "source": "2ace2d73acddc0973ddf8460dd81377e87ad8b10",
+        "finishedUtc": "2026-11-05T13:15:48.685247+00:00",
+        "capturedBy": "actual subprocess.wait, persisted before any source/XML parsing"
+      },
+      "reserve": "Unit1 SDK34 defaultnull ; nativeLintNOTSELECTED/Mainidentiquefe020 ; pasFRAMEobserver/GL/S21/FocusLoss/retraitspécifique.",
+      "suite": "Conserver les trois rouges ; aucune nouvelle campagne demandée.",
+      "archive": "/workspace/d52-default-null-qualified-evidence-20261105",
+      "archiveSha256": "842769dad7923500d80c72a0607df215410eb0b94d02e1c191e24f85491cea15"
+    }
+  ],
+  "agentSnapshot": {
+    "observedUtc": "2026-11-05T12:44:14.052586+00:00",
+    "source": "collaboration.list_agents live observation",
+    "Root": "RUNNING",
+    "A": "COMPLETED",
+    "B": "COMPLETED",
+    "C": "RUNNING",
+    "D": "COMPLETED",
+    "E": "RUNNING",
+    "F": "COMPLETED"
+  },
+  "otherBoundaries": {
+    "retry43c4": "Isolated false candidate, NOT_DELIVERED",
+    "camera463650": "C/D reviewed, CLI1RED1GREEN target proof only; not UI/SDK qualification"
+  },
+  "historicalAgentSnapshots": [
+    "11:13 and11:41 are historical instants only, not current states."
+  ],
+  "updateScope": "Only D52 actual closure and default-null reception updated; prior agent snapshot remains historical."
+}

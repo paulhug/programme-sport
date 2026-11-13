@@ -1,0 +1,173 @@
+{
+  "status": "VERIFIED_FOUR_REAL_SDK_PASSES",
+  "run": 41951104823,
+  "ciSource": "a174154f77d4eb5589938fce24b4aeda2547cc5b",
+  "artifactId": 13382953702,
+  "originalZipSha256": "f14e2176f81a05c56cf54737a20f8cb4a270ba41995524dab90dbf45de5c2f18",
+  "apiDigestMatches": true,
+  "apiRunCompletedSuccess": true,
+  "zipEvidence": {
+    "members": 36,
+    "uncompressedBytes": 1264045,
+    "allExtractedFilesByteIdentical": true
+  },
+  "summarySha256": "9218da48502db0a7432c241460b3b1a6e1a32b983b01eb8d28309572315912af",
+  "verdict": "NON_REPRODUCTION_NO_CULPRIT",
+  "rows": [
+    {
+      "source": "02a9f791cd0153d42258afa4032842a6c8d0e43a",
+      "repeat": 0,
+      "verdict": "PASS",
+      "callbackElapsedNs": 1587153730,
+      "testPid": 3970,
+      "mainPid": 3970,
+      "statusKeyCount": 1,
+      "junit": "OK1test",
+      "rawParserMatchesSummary": true,
+      "freshAvd": true,
+      "buildReused": false,
+      "apks": [
+        {
+          "name": "app-ui-debug.apk",
+          "sha256": "ce123da1dcfb642fcb40f2f72bf8fe7c0b2c15f977acd34cc7e8e23f96b877c4",
+          "bytes": 197335722
+        },
+        {
+          "name": "app-ui-debug-androidTest.apk",
+          "sha256": "eac83af2c7623fc00459405f0a8cb46e2130d6f0bd03b9e0ced702e8407bdb8d",
+          "bytes": 4585129
+        }
+      ],
+      "rawSha256": {
+        "instrumentation.txt": "231c5739ef41c8df1a0e81c48cf7a2ac19f4b732038d49288000612cceb2b4af",
+        "logcat.txt": "326f801968efa7e500862cc43c17b3014d4ca65c4302bd75b46903f3c7379bf8",
+        "post-build-disk.json": "dd9388eab58d14fb160a9ee5a57d0acb9777da422a892c2169578817f8763032",
+        "pre-boot-kvm.json": "fd0cadfda90832b1cb1b3b2ed319373d684896c093ebdab49619b38ef5c1c08c",
+        "commands.log": "52e1b98359be2d1a0ad457ee7c91fb8e1c89e8923b37ab028beeca1a9880804a"
+      }
+    },
+    {
+      "source": "02a9f791cd0153d42258afa4032842a6c8d0e43a",
+      "repeat": 1,
+      "verdict": "PASS",
+      "callbackElapsedNs": 1130710650,
+      "testPid": 4005,
+      "mainPid": 4005,
+      "statusKeyCount": 1,
+      "junit": "OK1test",
+      "rawParserMatchesSummary": true,
+      "freshAvd": true,
+      "buildReused": true,
+      "apks": [
+        {
+          "name": "app-ui-debug.apk",
+          "sha256": "ce123da1dcfb642fcb40f2f72bf8fe7c0b2c15f977acd34cc7e8e23f96b877c4",
+          "bytes": 197335722
+        },
+        {
+          "name": "app-ui-debug-androidTest.apk",
+          "sha256": "eac83af2c7623fc00459405f0a8cb46e2130d6f0bd03b9e0ced702e8407bdb8d",
+          "bytes": 4585129
+        }
+      ],
+      "rawSha256": {
+        "instrumentation.txt": "89e644df4f301bcbe3de3431f831cd98f7ac548aebabd99d0eb2987abf2aa4ea",
+        "logcat.txt": "763593a732ba185e5dbc1c50f98918ad63378b17478e462342beb69db97a55c6",
+        "post-build-disk.json": "4917e2d0d887aebd818a51d0b6c08a0f33cf5a5f5a107a427628566097cf3508",
+        "pre-boot-kvm.json": "16fb300743d9104a13281ad2e1bb5d9a0fe87e6c223e4210feb2c6aebc4f0d29",
+        "commands.log": "f18db3f42f2da2b562dbda5a356e8945813a6f79fdb257138693d18a3d98a052"
+      }
+    },
+    {
+      "source": "f220864f5f3cea81e64e2f42c48843a61ff28fa2",
+      "repeat": 0,
+      "verdict": "PASS",
+      "callbackElapsedNs": 1184132506,
+      "testPid": 3928,
+      "mainPid": 3928,
+      "statusKeyCount": 1,
+      "junit": "OK1test",
+      "rawParserMatchesSummary": true,
+      "freshAvd": true,
+      "buildReused": false,
+      "apks": [
+        {
+          "name": "app-ui-debug.apk",
+          "sha256": "7b8b1e1312b2b9e0490ded3c6bbf77bfcf89f701987ae77a99efa327fec8bcef",
+          "bytes": 197417642
+        },
+        {
+          "name": "app-ui-debug-androidTest.apk",
+          "sha256": "ef4de8467b101fb24cd3896c6c6f9a89809ee6f570c00fe904a5af91819292b3",
+          "bytes": 4597277
+        }
+      ],
+      "rawSha256": {
+        "instrumentation.txt": "f28d030442b311669174a312b248135c976e01d080231c18afa9f6f5458449a9",
+        "logcat.txt": "3be0aad6cd6082aa42284621d7c5444414d07b3fad7a061513d455e01ec6ea0b",
+        "post-build-disk.json": "e3f8f03e10a2376e72eb7279f44cb6467716e40ac3cfe766ed1c9a7952a92061",
+        "pre-boot-kvm.json": "16fb300743d9104a13281ad2e1bb5d9a0fe87e6c223e4210feb2c6aebc4f0d29",
+        "commands.log": "5240beffc3154ff3a905cae540f2df0a4be3c2e2fad1967531d1f0ee08dc94b3"
+      }
+    },
+    {
+      "source": "f220864f5f3cea81e64e2f42c48843a61ff28fa2",
+      "repeat": 1,
+      "verdict": "PASS",
+      "callbackElapsedNs": 1618390378,
+      "testPid": 3828,
+      "mainPid": 3828,
+      "statusKeyCount": 1,
+      "junit": "OK1test",
+      "rawParserMatchesSummary": true,
+      "freshAvd": true,
+      "buildReused": true,
+      "apks": [
+        {
+          "name": "app-ui-debug.apk",
+          "sha256": "7b8b1e1312b2b9e0490ded3c6bbf77bfcf89f701987ae77a99efa327fec8bcef",
+          "bytes": 197417642
+        },
+        {
+          "name": "app-ui-debug-androidTest.apk",
+          "sha256": "ef4de8467b101fb24cd3896c6c6f9a89809ee6f570c00fe904a5af91819292b3",
+          "bytes": 4597277
+        }
+      ],
+      "rawSha256": {
+        "instrumentation.txt": "8ad88c86f75123f58754c681aad9ee2a9ba34ce5402d6b15c85ffccf941bd636",
+        "logcat.txt": "113faedcf17db4492801b6c66abdb6414591e90446c75f834499008bab2c796b",
+        "post-build-disk.json": "86786199a1cb747581d8d91b0849d5b7d192412b18df179b2c04c82687cfbdf0",
+        "pre-boot-kvm.json": "16fb300743d9104a13281ad2e1bb5d9a0fe87e6c223e4210feb2c6aebc4f0d29",
+        "commands.log": "f213803f6aea92694adc4a2e853aece6a78e09b91cd21cad899193399fb298f0"
+      }
+    }
+  ],
+  "sameApkPairPerSource": true,
+  "buildOncePerSource": true,
+  "twoSourcesTwoFreshRepeats": true,
+  "sdkFourPassPrerequisiteEvidenceEligible": true,
+  "versionedComposeGateAutomaticallyChanged": false,
+  "requiresRootExplicitFutureComposePinReception": true,
+  "composeExecuted": false,
+  "realWriterOrOfflineReaderExecuted": false,
+  "s21OrCacheOrFinalVisaEstablished": false,
+  "nativeCulpritEstablished": false,
+  "historicalRunsRemainSeparate": [
+    41933605268,
+    41939036847,
+    41944911632
+  ],
+  "reviewerSyntheticTestReplayGradleAdbPushOrPoll": false,
+  "apiMetadataSha256": {
+    "artifact-api.json": "a258d29d2162bcc98e0e04e3ce1a226bd187284487bfffa7b758589145791c0b",
+    "run-closed.json": "b3b713199be8384f870a390e1f2f54f817dc48060000da141f075a79a3927ab4",
+    "artifacts-response-original.json": "49f7edfc356500648bbc91738caa20c810a83a3c31822a99c304d78877ecf2f0"
+  },
+  "limits": [
+    "Only real SDK MapView callback oracle on emulator; no true Compose route or first pixel proof",
+    "Installed S21 f220 writerFAIL/readerNON_EXECUTED remains unchanged",
+    "No bisection/culprit because both endpoint pairs pass",
+    "Actual new SDK prerequisite requires explicit root gate/provenance pin update; no automatic admission"
+  ]
+}

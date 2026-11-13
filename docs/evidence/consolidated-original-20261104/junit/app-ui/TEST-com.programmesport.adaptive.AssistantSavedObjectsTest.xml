@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.AssistantSavedObjectsTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:16:50.426Z" hostname="9539f5c5dc39" time="0.24">
+  <properties/>
+  <testcase name="plannedSessionIsLinkedAndDiscoverableButNeverCountsAsCompletedTraining" classname="com.programmesport.adaptive.AssistantSavedObjectsTest" time="0.07"/>
+  <testcase name="mergedActivityReceiptLinksCanonicalIdRatherThanRawObservationId" classname="com.programmesport.adaptive.AssistantSavedObjectsTest" time="0.094"/>
+  <testcase name="programReceiptOpensTheExactCreatedProgramAndTheHubContainsItImmediately" classname="com.programmesport.adaptive.AssistantSavedObjectsTest" time="0.035"/>
+  <testcase name="measurementsAndPainHaveLinksToTheirPersistedRecords" classname="com.programmesport.adaptive.AssistantSavedObjectsTest" time="0.037"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,32 @@
+--- a/experience-2027/src/main/kotlin/com/programmesport/experience/body/DigitalBody.kt
++++ b/experience-2027/src/main/kotlin/com/programmesport/experience/body/DigitalBody.kt
+@@ -145,13 +145,23 @@
+ 
+     private fun regionScores(w: SelfWorld, catalog: ExerciseAnatomyCatalog, window: BodyWindow, mobilityOnly: Boolean): Pair<Map<String, Double>, Map<StructureId, Double>> {
+         val regions = HashMap<String, Double>(); val muscles = HashMap<StructureId, Double>()
+-        sets(w, window).forEach { (_, r) ->
+-            if (mobilityOnly != isMobility(w, r.exercise)) return@forEach
+-            catalog[r.exercise]?.muscles?.forEach { (m, role) ->
+-                muscles[m] = (muscles[m] ?: 0.0) + weight(role)
+-                regionOf(catalog, m)?.let { regions[it.value] = (regions[it.value] ?: 0.0) + weight(role) }
++        // Cache only immutable anatomy contributions for this calculation. Keep each set's
++        // additions in the original order: no multiplied scores or cross-world retained data.
++        data class Contribution(val muscle: StructureId, val region: String?, val score: Double)
++        val byExercise = HashMap<String, List<Contribution>>()
++        w.sessions.forEach { session -> session.actual.forEach set@ { r ->
++            if (!window.contains(w.day(r.at))) return@set
++            val contributions = byExercise.getOrPut(r.exercise) {
++                if (mobilityOnly != isMobility(w, r.exercise)) emptyList()
++                else catalog[r.exercise]?.muscles?.map { (muscle, role) ->
++                    Contribution(muscle, regionOf(catalog, muscle)?.value, weight(role))
++                }.orEmpty()
+             }
+-        }
++            contributions.forEach { c ->
++                muscles[c.muscle] = (muscles[c.muscle] ?: 0.0) + c.score
++                c.region?.let { regions[it] = (regions[it] ?: 0.0) + c.score }
++            }
++        } }
+         return regions to muscles
+     }
+ 

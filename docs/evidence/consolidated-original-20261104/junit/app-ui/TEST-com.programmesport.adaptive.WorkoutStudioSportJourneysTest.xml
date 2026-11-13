@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.WorkoutStudioSportJourneysTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:47:44.659Z" hostname="9539f5c5dc39" time="7.051">
+  <properties/>
+  <testcase name="aStudioPoolSlotUsesTheExistingPlanningAndCreatesNoRealizedActivity" classname="com.programmesport.adaptive.WorkoutStudioSportJourneysTest" time="0.659"/>
+  <testcase name="personalCombatRoundsUseTheSameLiveScreenTimersAndJournal" classname="com.programmesport.adaptive.WorkoutStudioSportJourneysTest" time="3.38"/>
+  <testcase name="supervisedSchoolProducesOnlyTheThreePerformedTechnicalPassages" classname="com.programmesport.adaptive.WorkoutStudioSportJourneysTest" time="3.009"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

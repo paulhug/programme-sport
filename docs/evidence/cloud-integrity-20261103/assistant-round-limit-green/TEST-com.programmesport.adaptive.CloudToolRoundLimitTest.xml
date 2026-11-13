@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.CloudToolRoundLimitTest" tests="4" failures="0" skipped="0" time="1.062">
+<properties><property name="qualification.source" value="unknown"/><property name="qualification.tree" value="unknown"/><property name="qualification.runtime" value="Gradle-built Android classes; host JUnit/Robolectric; not a device run"/></properties>
+<testcase classname="com.programmesport.adaptive.CloudToolRoundLimitTest" name="mistralRefusesFifthToolRoundWithoutReplayingTheConversation" time="0.919"></testcase>
+<testcase classname="com.programmesport.adaptive.CloudToolRoundLimitTest" name="anthropicRefusesFifthToolRoundWithoutReplayingTheConversation" time="0.072"></testcase>
+<testcase classname="com.programmesport.adaptive.CloudToolRoundLimitTest" name="mistralCanFinishAfterFourToolsWithEveryReceiptAndTokenCountPreserved" time="0.030"></testcase>
+<testcase classname="com.programmesport.adaptive.CloudToolRoundLimitTest" name="anthropicCanFinishAfterFourToolsWithEveryReceiptAndTokenCountPreserved" time="0.030"></testcase>
+</testsuite>

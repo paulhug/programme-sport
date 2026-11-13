@@ -24,7 +24,7 @@ class GoalLifecycleTest {
             val p=RunningGoals.customProtocol(pack,d);val g=goal(p)
             assertEquals(d,RunningGoals.customDistance(g)!!,0.0)
             assertEquals(p,RunningGoals.protocol(pack,g))
-            assertEquals(8,RunningGoals.protocols(pack).size)
+            assertEquals(10,RunningGoals.protocols(pack).size)
             assertEquals(2,report(g).plans.size)
             assertNull(report(g).reference)
         }

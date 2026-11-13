@@ -1,0 +1,59 @@
+{
+  "phase": "red",
+  "pendingContracts": false,
+  "patterns": {
+    "app-ui": [
+      "com.programmesport.adaptive.HealthProjectionCacheStampTest.browseIndexMaterializationCannotRefuseAnUnchangedWarmStamp",
+      "com.programmesport.adaptive.HealthProjectionCacheStampTest.browseIndexFromAnotherStoreCannotRefuseAnUnchangedColdStamp",
+      "com.programmesport.adaptive.HealthProjectionCacheStampTest.consentChangedInsideTheBrowseProducerStillInvalidatesTheStamp",
+      "com.programmesport.adaptive.HealthProjectionCacheStampTest.anotherConnectionCanonicalWriteStillInvalidatesTheWarmMemo",
+      "com.programmesport.adaptive.PlanningPendingWriteJourneyTest"
+    ]
+  },
+  "expectedClasses": [
+    "com.programmesport.adaptive.HealthProjectionCacheStampTest",
+    "com.programmesport.adaptive.PlanningPendingWriteJourneyTest"
+  ],
+  "expectedCaseCounts": {
+    "com.programmesport.adaptive.HealthProjectionCacheStampTest": 4,
+    "com.programmesport.adaptive.PlanningPendingWriteJourneyTest": 1
+  },
+  "declaredMethods": {
+    "com.programmesport.adaptive.HealthProjectionCacheStampTest": [
+      "browseIndexMaterializationCannotRefuseAnUnchangedWarmStamp",
+      "browseIndexFromAnotherStoreCannotRefuseAnUnchangedColdStamp",
+      "consentChangedInsideTheBrowseProducerStillInvalidatesTheStamp",
+      "anotherConnectionCanonicalWriteStillInvalidatesTheWarmMemo"
+    ],
+    "com.programmesport.adaptive.PlanningPendingWriteJourneyTest": [
+      "completingAnOlderSaveCannotDismissTheNewCourseDraftOpenedWhileItWasPending"
+    ]
+  },
+  "sourceFiles": {
+    "com.programmesport.adaptive.HealthProjectionCacheStampTest": "app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthProjectionCacheStampTest.kt",
+    "com.programmesport.adaptive.PlanningPendingWriteJourneyTest": "app-ui/src/test/kotlin/com/programmesport/adaptive/PlanningPendingWriteJourneyTest.kt"
+  },
+  "sdkMultiplicities": {
+    "com.programmesport.adaptive.HealthProjectionCacheStampTest": 1,
+    "com.programmesport.adaptive.PlanningPendingWriteJourneyTest": 1
+  },
+  "compileAndLint": false,
+  "allowedRawNames": {
+    "com.programmesport.adaptive.HealthProjectionCacheStampTest": [
+      "browseIndexMaterializationCannotRefuseAnUnchangedWarmStamp",
+      "browseIndexFromAnotherStoreCannotRefuseAnUnchangedColdStamp",
+      "consentChangedInsideTheBrowseProducerStillInvalidatesTheStamp",
+      "anotherConnectionCanonicalWriteStillInvalidatesTheWarmMemo"
+    ],
+    "com.programmesport.adaptive.PlanningPendingWriteJourneyTest": [
+      "completingAnOlderSaveCannotDismissTheNewCourseDraftOpenedWhileItWasPending"
+    ]
+  },
+  "expectedRedStatuses": {
+    "com.programmesport.adaptive.HealthProjectionCacheStampTest#browseIndexMaterializationCannotRefuseAnUnchangedWarmStamp": "FAIL",
+    "com.programmesport.adaptive.HealthProjectionCacheStampTest#browseIndexFromAnotherStoreCannotRefuseAnUnchangedColdStamp": "FAIL",
+    "com.programmesport.adaptive.HealthProjectionCacheStampTest#consentChangedInsideTheBrowseProducerStillInvalidatesTheStamp": "PASS",
+    "com.programmesport.adaptive.HealthProjectionCacheStampTest#anotherConnectionCanonicalWriteStillInvalidatesTheWarmMemo": "PASS",
+    "com.programmesport.adaptive.PlanningPendingWriteJourneyTest#completingAnOlderSaveCannotDismissTheNewCourseDraftOpenedWhileItWasPending": "FAIL"
+  }
+}

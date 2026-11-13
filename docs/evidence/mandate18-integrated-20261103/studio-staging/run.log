@@ -1,0 +1,12 @@
+QUALIFICATION_TEST_STARTED busyLibraryKeepsTheConfirmationInertAndOffersRealUndoWhenAvailable(com.programmesport.adaptive.WorkoutStudioLibraryControlsJourneyTest)
+QUALIFICATION_TEST_FINISHED busyLibraryKeepsTheConfirmationInertAndOffersRealUndoWhenAvailable(com.programmesport.adaptive.WorkoutStudioLibraryControlsJourneyTest)
+QUALIFICATION_TEST_STARTED largeTextKeepsOpeningAndDeletionReadableAndOpensTheExactSavedDraft(com.programmesport.adaptive.WorkoutStudioLibraryControlsJourneyTest)
+STUDIO_LIBRARY_LAYOUT label=Ouvrir dans lÆatelier size=230 x 38 paragraph=312.0 constraints=Constraints(minWidth = 0, maxWidth = 312, minHeight = 0, maxHeight = Infinity) lines=1 widthOverflow=true heightOverflow=false maxLines=2147483647 exceededLines=false ink=[[0.0, 228.56326, 0.0, 38.0, 21, false]]
+STUDIO_LIBRARY_LAYOUT label=Supprimer size=125 x 38 paragraph=312.0 constraints=Constraints(minWidth = 0, maxWidth = 312, minHeight = 0, maxHeight = Infinity) lines=1 widthOverflow=true heightOverflow=false maxLines=2147483647 exceededLines=false ink=[[0.0, 123.79999, 0.0, 38.0, 9, false]]
+QUALIFICATION_TEST_FINISHED largeTextKeepsOpeningAndDeletionReadableAndOpensTheExactSavedDraft(com.programmesport.adaptive.WorkoutStudioLibraryControlsJourneyTest)
+QUALIFICATION_RESULT com.programmesport.adaptive.WorkoutStudioLibraryControlsJourneyTest tests=2 failures=0 ignored=0 milliseconds=15583
+QUALIFICATION_TEST_STARTED aSecondWindowPreservesTheLivePreviewAfterTheOneTimeCrashCleanup(com.programmesport.adaptive.SportBackupStagingTest)
+QUALIFICATION_TEST_FINISHED aSecondWindowPreservesTheLivePreviewAfterTheOneTimeCrashCleanup(com.programmesport.adaptive.SportBackupStagingTest)
+QUALIFICATION_TEST_STARTED failedCrashCleanupCannotAdmitAnotherWindowUntilTheLeftoversAreRemoved(com.programmesport.adaptive.SportBackupStagingTest)
+QUALIFICATION_TEST_FINISHED failedCrashCleanupCannotAdmitAnotherWindowUntilTheLeftoversAreRemoved(com.programmesport.adaptive.SportBackupStagingTest)
+QUALIFICATION_RESULT com.programmesport.adaptive.SportBackupStagingTest tests=2 failures=0 ignored=0 milliseconds=52

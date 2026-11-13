@@ -1,0 +1,21 @@
+{
+  "source-after.json": "da3d9069a079367bb5515865dd2d9ed8d8a27e8a501113fdd33f308769c26b6d",
+  "source-before.json": "cde0c984c8ad98e2980d9fae723b5cdbd30ffeb91ced721a9bd0c3f783a6674d",
+  "targeted-selection.json": "e77ef84dfed1200f4734b9f97a1f110a23410238d3dcbd2d4c6fc13627e21690",
+  "phase1.log": "e2edd62f7cd7fe756ac2cfc86abb594711de20fc0e8330af3016c838debf0404",
+  "SUMMARY.json": "ed30006d049f088a0d654fd34ab4c1f370012ce19730c0f2d845b0527bd6a79c",
+  "phase1-command.json": "1602a69d7b454a08129a046e053991865b0025f87713f307ded1d0960ded2efc",
+  "phase1-exit.json": "0391432dc4c220adecc22fee8f805432124d015b6ffa274f907b97f8368f3fcf",
+  "lint/lint-results-debug.xml": "37c241274ea5b4232cada777ae934971109b51e018c6b98bff146524d1a0b2b2",
+  "lint/lint-results-debug.html": "110b83c06727234fe4d05c9176898c031fa8e593349ab270ecf47b0cfed6a374",
+  "lint/lint-results-debug.txt": "66af573f0a96f394b7a5ed23ab18b0d5a4da036ee0c882504e9b1c83917f2dfb",
+  "lint/lint-results-debug.sarif": "2a86addfc37a4b26d1270708f9d8cd16e9358dcf10411499ec3a2b6c4a3f0ed1",
+  "junit/app-ui/TEST-com.programmesport.adaptive.BackupConvergenceSafetyTest.xml": "e2641a363d7ee947b99eb6fec064a96908a510a269121ad7098b0b5ae37a4e54",
+  "junit/app-ui/TEST-com.programmesport.adaptive.AmbitionRevisionControllerTest.xml": "65c5ec744d3dd0d54dc0d31a893d2988224a5992e9236e1309b5d481208418ed",
+  "junit/app-ui/TEST-com.programmesport.adaptive.AmbitionPlannedSessionSafetyTest.xml": "b05f3c5943353eebd9a04727c4af2a62864717aad16f67bc5b696fa30993bfde",
+  "junit/app-ui/TEST-com.programmesport.adaptive.ActivityCourseBindingTest.xml": "80bda2d43eda72160cd51f36722b7bd896c141460ce23d8d21beed8edb89d4be",
+  "junit/app-ui/TEST-com.programmesport.adaptive.AmbitionAdoptionTest.xml": "8f17ab8bc0ff25bb057ef4879777332e80b573ccefeb25bf142d772d9fed3ede",
+  "junit/app-ui/TEST-com.programmesport.adaptive.EncryptedBackupIntegrationTest.xml": "71e9fa7519cc71906d359db2d52e02f320afb714ca15fb064ddf4ea79edb635b",
+  "junit/app-ui/TEST-com.programmesport.adaptive.RestoreHealthConsentSafetyTest.xml": "750aff9eac37bcac324035f2e4f41fa0e0139af04b21085f2fec3205af3ad505",
+  "junit/app-ui/TEST-com.programmesport.adaptive.AppModelJournalRecoveryTest.xml": "269cf3e625f519db59af8ee4fef937c027c87efbad6ce344d84d6aafd4d2142d"
+}

@@ -15,7 +15,7 @@ class OutdoorActivitySheetBindingTest {
         assertEquals("SYNTHETIC",outdoorTraceIdentity(a))
         val scene=outdoorActivitySheet(a,null,TraceState2027.ABSENT,false)
         assertTrue(scene.provenanceFr.contains("Distance · trace GPS"))
-        assertTrue(scene.provenanceFr.contains("Type · votre choix"))
+        assertTrue(scene.provenanceFr.contains("Type · ton choix"))
         val renamed=a.copy(sources=listOf(gps.copy(name="Un autre titre")),fieldSources=a.fieldSources.mapValues { it.value.copy(name="Un autre titre") })
         assertEquals(scene,outdoorActivitySheet(renamed,null,TraceState2027.ABSENT,false))
     }

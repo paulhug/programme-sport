@@ -28,6 +28,7 @@ import com.programmesport.outing.OutdoorKind
 import com.programmesport.outing.RecordedTraceExport
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.first
 import kotlinx.serialization.encodeToString
 
 /** Experience CW-OUTDOOR-005; data commands remain owned by the existing runtime/repository. */
@@ -41,9 +42,14 @@ internal fun OutdoorRecordingPanel(runtime:OutdoorRecordingRuntime,route:Running
     following: Boolean = false,
     compactOuting: Boolean = false,
     showEntry: Boolean = true,
+    showDetails: Boolean = true,
     onRecordStarted: (() -> Unit)? = null,
     startRequest: Long = 0L,
     onStartRequestConsumed: () -> Unit = {},
+    discardRequest: Pair<String,Long>? = null,
+    onDiscardRequestConsumed: () -> Unit = {},
+    onClose: (() -> Unit)? = null,
+    deleteScope: CoroutineScope? = null,
 ) {
     val context=LocalContext.current
     val scope=rememberCoroutineScope()
@@ -52,6 +58,9 @@ internal fun OutdoorRecordingPanel(runtime:OutdoorRecordingRuntime,route:Running
     var journalReview by remember {mutableStateOf<OutdoorJournalReview?>(null)}
     var journalBusy by remember {mutableStateOf(false)}
     val view by runtime.state.collectAsStateWithLifecycle()
+    // A return to the same trace is a new presentation owner, not permission to revive an old read.
+    val journalSource=remember(runtime,view.metadata?.id,view.phase) {Any()}
+    val currentJournalSource by rememberUpdatedState(journalSource)
     val recordingFacts = recordingInput(runtime)
     val recordingLine = com.programmesport.experience.outdoor.OutingRecording.line(recordingFacts,
         System.currentTimeMillis(), java.time.ZoneId.systemDefault())
@@ -69,12 +78,29 @@ internal fun OutdoorRecordingPanel(runtime:OutdoorRecordingRuntime,route:Running
     })
     var deletionTarget by rememberSaveable { mutableStateOf<String?>(null) }
     var deletionChoice by remember { mutableStateOf<TraceDeletion2027?>(null) }
-    val canDelete = receiptReady && deletionChoice != null && deletionChoice == deletion && deletionTarget == view.metadata?.id
+    var deletionAssociation by remember {mutableStateOf<OutdoorJournalReceipt?>(null)}
+    val canDelete = receiptReady && deletionChoice != null && deletionChoice == deletion &&
+        deletionAssociation==journalReceipt && deletionTarget == view.metadata?.id
 
     val clockElapsed by produceState<Long?>(null,view.metadata?.id,view.phase) {
         do {value=runtime.elapsedNow();if(view.phase !in setOf(OutdoorRecordingPhase.RECORDING,OutdoorRecordingPhase.PAUSED)) break;delay(1000)} while(isActive)
     }
     var dialog by rememberSaveable {mutableStateOf<String?>(null)}
+    val discardProgress by runtime.discardProgress.collectAsStateWithLifecycle()
+    val deleting=discardProgress!=null && discardProgress?.id==view.metadata?.id
+    fun requestDelete() {
+        if (!receiptReady || journalBusy || deleting) return
+        deletionTarget=view.metadata?.id
+        deletionChoice=deletion
+        deletionAssociation=journalReceipt
+        dialog="delete"
+    }
+    LaunchedEffect(discardRequest,receiptReady,journalBusy) {
+        val request=discardRequest ?: return@LaunchedEffect
+        if (!receiptReady || journalBusy) return@LaunchedEffect
+        onDiscardRequestConsumed()
+        if (view.metadata?.id==request.first) requestDelete()
+    }
     var kind by rememberSaveable(route?.id) {mutableStateOf<String?>(null)}
     // La commande autorisée retient exactement le type et le parcours confirmés.
     var confirmedStart by remember { mutableStateOf<Pair<OutdoorKind, RunningRoute?>?>(null) }
@@ -99,7 +125,7 @@ internal fun OutdoorRecordingPanel(runtime:OutdoorRecordingRuntime,route:Running
                 }
             }.onFailure { if(it is CancellationException) throw it }
             if(saved.isSuccess) latestOnStarted?.invoke()
-            else hint="L’enregistrement a démarré, mais le duel n’a pas été conservé. Choisissez à nouveau un adversaire."
+            else hint="L’enregistrement a démarré, mais le duel n’a pas été conservé. Choisis à nouveau un adversaire."
         }
     }
     var traceExpanded by rememberSaveable {mutableStateOf(false)}
@@ -111,10 +137,11 @@ internal fun OutdoorRecordingPanel(runtime:OutdoorRecordingRuntime,route:Running
             if(action == OutdoorRecordingService.START && start == null) return
             val selected = if(action == OutdoorRecordingService.START) start?.second else route
             val activityKind = start?.first ?: view.metadata?.kind ?: return
-            if(action==OutdoorRecordingService.START) {startBaselineId=view.metadata?.id;awaitingStart=true}
+            if(action==OutdoorRecordingService.START) {startBaselineId=view.metadata?.id;awaitingStart=true
+                (context.applicationContext as? SportApplication)?.releaseLocalModel()}
             OutdoorRecordingService.command(context,action,activityKind,selected?.name ?: "Sortie libre",selected?.distanceM,selected?.id)
             pending=true;hint=null
-        } catch(_:RuntimeException) {pending=false;hint="Android a refusé le démarrage. Gardez l’application visible et vérifiez la localisation."}
+        } catch(_:RuntimeException) {pending=false;hint="Android a refusé le démarrage. Garde l’application visible et vérifie la localisation."}
     }
     var permissionAction by remember {mutableStateOf<String?>(null)}
     val permission=rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
@@ -143,7 +170,7 @@ internal fun OutdoorRecordingPanel(runtime:OutdoorRecordingRuntime,route:Running
     val export=rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/gpx+xml")) {uri ->
         val id=exportId;exportId=null
         if(uri==null) {hint=RecordedTraceExport.CANCELLED;return@rememberLauncherForActivityResult}
-        if(id==null) {hint="Export interrompu après la fermeture de l’application. Choisissez à nouveau la trace.";return@rememberLauncherForActivityResult}
+        if(id==null) {hint="Export interrompu après la fermeture de l’application. Choisis à nouveau la trace.";return@rememberLauncherForActivityResult}
         protected.request("Exporter la trace GPS réellement enregistrée") {
             documents.viewModelScope.launch(start=CoroutineStart.UNDISPATCHED) {
                 backupBusy=true
@@ -170,19 +197,19 @@ internal fun OutdoorRecordingPanel(runtime:OutdoorRecordingRuntime,route:Running
     val backupFile=rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) {uri ->
         val encrypted=portable
         if(uri==null) {
-            encrypted?.fill(0);portable=null;hint="Sauvegarde annulée. Rien n’a été écrit."
+            encrypted?.fill(0);portable=null;hint="Sauvegarde annulée."
         } else if(encrypted==null) {
-            hint="Sauvegarde interrompue après la fermeture de l’application. Préparez une nouvelle copie."
+            hint="Sauvegarde interrompue après la fermeture de l’application. Prépare une nouvelle copie."
         } else protected.request("Écrire la sauvegarde chiffrée de cette trace GPS") {
-            if(portable !== encrypted) {hint="Cette copie n’est plus disponible. Préparez une nouvelle sauvegarde.";return@request}
+            if(portable !== encrypted) {hint="Cette copie n’est plus disponible. Prépare une nouvelle sauvegarde.";return@request}
             portable=null
             documents.viewModelScope.launch(start=CoroutineStart.UNDISPATCHED) {
                 backupBusy=true
                 try {
                     withContext(Dispatchers.IO) {requireNotNull(context.applicationContext.contentResolver.openOutputStream(uri,"wt")).use {it.write(encrypted);it.flush()}}
-                    hint="Cette trace seule a été sauvegardée, chiffrée avec votre mot de passe. Le journal sportif se sauvegarde séparément."
+                    hint="Ta trace a été sauvegardée."
                 } catch(c:CancellationException) {throw c}
-                catch(_:Exception) {hint="Écriture non confirmée : ne considérez pas le fichier comme une sauvegarde complète."}
+                catch(_:Exception) {hint="Écriture non confirmée : ne considère pas le fichier comme une sauvegarde complète."}
                 finally {encrypted.fill(0);backupBusy=false}
             }
         }
@@ -191,7 +218,7 @@ internal fun OutdoorRecordingPanel(runtime:OutdoorRecordingRuntime,route:Running
         if(backupPicker) {
             backupPicker=false
             try {backupFile.launch("programme-sport-trace.psoutdoor")}
-            catch(_:RuntimeException) {portable?.fill(0);portable=null;hint="Sélection de destination interrompue. Préparez une nouvelle copie."}
+            catch(_:RuntimeException) {portable?.fill(0);portable=null;hint="Sélection de destination interrompue. Prépare une nouvelle copie."}
         }
     }
     LaunchedEffect(returnToOuting,onReturnToOuting) {
@@ -202,7 +229,7 @@ internal fun OutdoorRecordingPanel(runtime:OutdoorRecordingRuntime,route:Running
         }
     }
     val restoreFile=rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) {uri ->
-        if(uri==null) hint="Lecture annulée. Aucune trace n’a été modifiée."
+        if(uri==null) hint="Ouverture annulée."
         else protected.request("Ouvrir une sauvegarde chiffrée de trace Outdoor") {
             documents.viewModelScope.launch(start=CoroutineStart.UNDISPATCHED) {
                 backupBusy=true
@@ -212,31 +239,76 @@ internal fun OutdoorRecordingPanel(runtime:OutdoorRecordingRuntime,route:Running
                     }}
                     portable?.fill(0);portable=bytes;backupMode="restore"
                 } catch(c:CancellationException) {throw c}
-                catch(_:Exception) {hint="Lecture refusée ou trop volumineuse ; aucune trace modifiée."}
+                catch(_:Exception) {hint="Ce fichier ne peut pas être ouvert."}
                 finally {backupBusy=false}
             }
         }
     }
-    LaunchedEffect(runtime) {runCatching {runtime.refresh()}.onFailure {hint="Journal illisible : aucune donnée remplacée ou effacée."}}
-    LaunchedEffect(view.metadata?.id,view.phase) {journalReview=null;prepareNext=false;traceExpanded=false}
+    LaunchedEffect(runtime) {runCatching {runtime.refresh()}.onFailure {hint="Le journal est indisponible. Réessaie."}}
+    LaunchedEffect(journalSource) {journalReview=null;journalBusy=false;prepareNext=false;traceExpanded=false}
     LaunchedEffect(view.phase,view.message) {pending=false}
-    LaunchedEffect(pending) {if(pending) {delay(10000);pending=false;hint="Commande non confirmée ; vérifiez l’état du service avant de réessayer."}}
+    LaunchedEffect(pending) {if(pending) {delay(10000);pending=false;hint="Vérifie ta sortie avant de réessayer."}}
     fun beginJournalReview() {
-        if (!receiptReady || journalBusy) return
+        if (!receiptReady || journalBusy || deleting) return
         val id = view.metadata?.id ?: return
+        val source=journalSource
+        fun stillOwnsReview()=currentJournalSource===source && runtime.state.value.let {
+            it.metadata?.id==id && it.phase==OutdoorRecordingPhase.FINISHED
+        }
         journalBusy = true
         scope.launch {
-            runCatching { repository.reviewOutdoor(runtime.publication(id)) }
-                .onSuccess { journalReview = it }
-                .onFailure { hint = "Lecture du journal impossible ; rien n’a été ajouté." }
-            journalBusy = false
+            try {
+                val review=repository.reviewOutdoor(runtime.publication(id))
+                if(stillOwnsReview())journalReview=review
+            } catch(cancelled:CancellationException) {throw cancelled}
+            catch(_:Exception) {
+                if(stillOwnsReview())hint="Lecture du journal impossible ; rien n’a été ajouté."
+            } finally {
+                if(currentJournalSource===source)journalBusy=false
+            }
         }
     }
-    Card(Modifier.fillMaxWidth().testTag("outdoor-recording-panel")) {
+    fun discard() {
+        if (!canDelete || journalBusy || deleting) return
+        val id=deletionTarget ?: return
+        val admittedAssociation=deletionAssociation
+        val ticket=runtime.commandTicket() ?: return
+        if(!runtime.claimDiscard(id)) return
+        val task=(deleteScope ?: documents.viewModelScope).launch {
+            try {
+                val current=runtime.state.value
+                val metadata=requireNotNull(current.metadata)
+                check(metadata.id==id && runtime.commandTicket()==ticket)
+                if (current.phase in setOf(OutdoorRecordingPhase.RECORDING,OutdoorRecordingPhase.PAUSED,OutdoorRecordingPhase.INTERRUPTED)) {
+                    OutdoorRecordingService.command(context,OutdoorRecordingService.STOP,metadata.kind,metadata.title,metadata.plannedM,metadata.routeId)
+                }
+                val started=android.os.SystemClock.elapsedRealtime()
+                var terminal:OutdoorRecordedView?=null
+                while(terminal==null) {
+                    currentCoroutineContext().ensureActive()
+                    val stopped=runtime.state.value
+                    check(stopped.metadata?.id==id && runtime.commandTicket()==ticket)
+                    if(stopped.phase==OutdoorRecordingPhase.FINISHED && !runtime.serviceAttached) terminal=stopped
+                    else {
+                        if(android.os.SystemClock.elapsedRealtime()-started>=10_000) runtime.slowDiscard(id)
+                        // Detachment does not emit a new recorded view. Continue polling the real owner.
+                        delay(25)
+                    }
+                }
+                runtime.deleteConfirmed(id,requireNotNull(terminal),ticket,repository,admittedAssociation)
+                if(runtime.state.value.metadata==null) onClose?.invoke()
+            } catch(cancelled:CancellationException) {throw cancelled}
+            catch(_:Exception) {hint="Suppression non effectuée. Vérifie la sortie avant de réessayer."}
+        }
+        // One release only, including cancellation before the owning scope could launch.
+        task.invokeOnCompletion {runtime.endDiscard(id)}
+    }
+    if (showDetails) Card(Modifier.fillMaxWidth().testTag("outdoor-recording-panel")) {
         Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
-            if(!compactOuting) {
+            if(deleting) Text(if(discardProgress?.slow==true) "Suppression… L’arrêt prend plus de temps." else "Suppression…",
+                Modifier.testTag("recording-delete-progress"))
+            if(!compactOuting && view.phase !in setOf(OutdoorRecordingPhase.RECORDING,OutdoorRecordingPhase.PAUSED,OutdoorRecordingPhase.INTERRUPTED)) {
                 Text("Enregistrement de la sortie",style=MaterialTheme.typography.titleMedium)
-                Text("Trace mesurée indépendante du parcours prévu. Stockage privé chiffré sur cet appareil.",style=MaterialTheme.typography.bodySmall)
             }
             val active=view.phase in setOf(OutdoorRecordingPhase.RECORDING,OutdoorRecordingPhase.PAUSED,OutdoorRecordingPhase.INTERRUPTED)
             if(active && !compactOuting) onReturnToOuting?.let { open ->
@@ -247,26 +319,34 @@ internal fun OutdoorRecordingPanel(runtime:OutdoorRecordingRuntime,route:Running
                 Button({ if(entry.opensSheet) { kind=null;dialog="start" } else onReturnToOuting?.invoke() },
                     enabled=!pending,modifier=Modifier.testTag("recording-start")) {Text(entry.labelFr)}
             }
-            if(!compactOuting) recordingLine?.let { line -> OutingRecordingLine2027(line, Modifier.testTag("recording-experience"),
-                onAction = { context.startActivity(android.content.Intent(android.provider.Settings.ACTION_LOCATION_SOURCE_SETTINGS)) }) }
             if(view.metadata!=null) {
-                Text(view.metadata!!.title)
-                Text(when(view.phase) {OutdoorRecordingPhase.RECORDING->"Enregistrement en cours";OutdoorRecordingPhase.PAUSED->"En pause — aucun mètre ajouté";OutdoorRecordingPhase.INTERRUPTED->"Sortie interrompue — reprise volontaire nécessaire";OutdoorRecordingPhase.FINISHED->"Activité terminée";else->"Aucun enregistrement"},Modifier.testTag("recording-phase"))
-                val report=view.report
-                Text(recordingFacts.measuredM?.let { "Distance mesurée : ${OutdoorPresentation.distance(it)}" } ?: "Distance mesurée : données insuffisantes",Modifier.testTag("recording-distance"))
-                Text(if(view.samples<2 || report==null || report.movingMs==0L) "Temps en déplacement mesuré : indisponible" else "Temps en déplacement mesuré : ${com.programmesport.HumanDuration.seconds(report.movingMs/1000)}")
-                Text("Temps en déplacement mesuré : intervalles GPS retenus ; ce n’est pas une durée d’effort continu.",style=MaterialTheme.typography.bodySmall)
-                if(view.phase in setOf(OutdoorRecordingPhase.RECORDING,OutdoorRecordingPhase.PAUSED)) clockElapsed?.let {
-                    Text("Écoulé : ${com.programmesport.HumanDuration.seconds(it/1000)} · pauses comprises")
+                val finished=view.phase==OutdoorRecordingPhase.FINISHED
+                val shortOuting=view.report?.elapsedMs?.let {it<60_000}==true || recordingFacts.measuredM==null
+                if (!finished) {
+                    Text(clockElapsed?.let { HumanDuration.seconds(it/1000) } ?: "Durée indisponible",
+                        Modifier.testTag("recording-clock"),style=MaterialTheme.typography.displayLarge)
+                    val signalLost=recordingFacts.notice==OutingNoticeKind2027.SIGNAL_LOST
+                    Text(recordingFacts.measuredM?.let(OutdoorPresentation::distance)
+                        ?: if(view.phase==OutdoorRecordingPhase.RECORDING && !signalLost) "Recherche du GPS…" else "Distance indisponible",
+                        Modifier.testTag("recording-distance"),style=MaterialTheme.typography.headlineMedium)
+                    Text(view.report?.paceSecondsPerKm?.let { "Allure · ${com.programmesport.outing.TraceCommentary.pace(it)}" }
+                        ?: "Allure indisponible",Modifier.testTag("recording-pace"))
+                    val status=when(view.phase) {
+                        OutdoorRecordingPhase.PAUSED -> "En pause"
+                        OutdoorRecordingPhase.INTERRUPTED -> if(recordingFacts.notice==OutingNoticeKind2027.PERMISSION_REVOKED)
+                            OutingRecording.PERMISSION_INTERRUPTED_FR else "Sortie interrompue · touche Reprendre"
+                        else -> if(signalLost) "GPS perdu · la distance reprendra avec le signal" else recordingLine?.signalFr
+                    }
+                    status?.let {Text(it,Modifier.testTag("recording-phase"))}
+                    recordingLine?.actionFr?.let { action ->
+                        OutlinedButton({context.startActivity(android.content.Intent(android.provider.Settings.ACTION_LOCATION_SOURCE_SETTINGS))},
+                            Modifier.testTag("outing-recording-action")) {Text(action)}
+                    }
                 }
-                report?.elapsedMs?.let {Text("Durée totale : ${com.programmesport.HumanDuration.seconds(it/1000)} · du départ à l’arrêt, pauses comprises")}
-                view.metadata!!.plannedM?.let {Text("Parcours prévu : ${OutdoorPresentation.distance(it)} — ne constitue pas une mesure")}
-                if(view.incomplete) Text("Trace incomplète : les périodes sans échantillons ne sont pas reconstruites.")
-                if(view.rejected>0) Text("${view.rejected} échantillons exclus du calcul")
                 if(!compactOuting) FlowRow(horizontalArrangement=Arrangement.spacedBy(6.dp)) {
-                    if(view.phase==OutdoorRecordingPhase.RECORDING) OutlinedButton({command(OutdoorRecordingService.PAUSE)},enabled=!pending,modifier=Modifier.testTag("recording-pause")) {Text("Pause")}
-                    if(view.phase in setOf(OutdoorRecordingPhase.PAUSED,OutdoorRecordingPhase.INTERRUPTED)) Button({dialog="resume"},enabled=!pending,modifier=Modifier.testTag("recording-resume")) {Text("Reprendre")}
-                    if(active) OutlinedButton({dialog="stop"},enabled=!pending,modifier=Modifier.testTag("recording-stop")) {Text("Terminer")}
+                    if(view.phase==OutdoorRecordingPhase.RECORDING) OutlinedButton({command(OutdoorRecordingService.PAUSE)},enabled=!pending && !deleting,modifier=Modifier.testTag("recording-pause")) {Text("Pause")}
+                    if(view.phase in setOf(OutdoorRecordingPhase.PAUSED,OutdoorRecordingPhase.INTERRUPTED)) Button({dialog="resume"},enabled=!pending && !deleting,modifier=Modifier.testTag("recording-resume")) {Text("Reprendre")}
+                    if(active) OutlinedButton({dialog="stop"},enabled=!pending && !deleting,modifier=Modifier.testTag("recording-stop")) {Text("Terminer")}
                 }
                 // G52–G55 : guidage branché sur le même flux de positions que l'enregistrement (aucun second GPS).
                 val guidance=runtime.guidance
@@ -274,18 +354,48 @@ internal fun OutdoorRecordingPanel(runtime:OutdoorRecordingRuntime,route:Running
                     val here by runtime.position.collectAsStateWithLifecycle()
                     guidanceHost?.invoke(guidance, route, view.metadata!!.kind, here.fix)
                 }
-                RunningOpponentPanel(runtime)
-                if(view.phase==OutdoorRecordingPhase.FINISHED) {
-                    Text("Après la sortie",style=MaterialTheme.typography.titleMedium,modifier=Modifier.testTag("recording-after"))
+                if(!finished) RunningOpponentPanel(runtime)
+                if(finished) {
+                    val report=view.report
+                    val elapsed=report?.elapsedMs?.let {HumanDuration.seconds(it/1000)}
+                    val title=if(shortOuting) "Sortie trop courte pour être mesurée" else listOfNotNull(
+                        OutdoorStart.kindFr(OutdoorKind2027.valueOf(view.metadata!!.kind.name)),
+                        recordingFacts.measuredM?.let(OutdoorPresentation::distance),elapsed).joinToString(" · ")
+                    Column(Modifier.testTag("recording-after")) {
+                        Text(title,style=MaterialTheme.typography.titleLarge,modifier=Modifier.testTag("recording-phase"))
+                    }
+                    if(view.incomplete) Text("Trace incomplète.",style=MaterialTheme.typography.bodySmall)
+                    if(shortOuting) Text(elapsed ?: "Durée indisponible",Modifier.testTag("recording-duration"))
+                    else FlowRow(horizontalArrangement=Arrangement.spacedBy(12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
+                        val figures=listOfNotNull(
+                            recordingFacts.measuredM?.let {"Distance" to OutdoorPresentation.distance(it)},
+                            elapsed?.let {"Durée" to it},
+                            report?.ascentM?.let {"Dénivelé" to "${number(it)} m"},
+                            report?.paceSecondsPerKm?.let {"Allure" to com.programmesport.outing.TraceCommentary.pace(it)})
+                        figures.forEach {(label,value)->Column {Text(value,style=MaterialTheme.typography.titleLarge);Text(label,style=MaterialTheme.typography.labelSmall)}}
+                    }
                     onOpenMeasuredTrace?.let { open ->
-                        TextButton({ open(view.metadata!!.id) }, Modifier.testTag("recording-open-measured")) { Text("Consulter la trace source") }
+                        TextButton({ open(view.metadata!!.id) }, Modifier.testTag("recording-open-measured")) { Text("Voir la trace") }
                     }
                     val receipt=journalReceipt
-                    if(receiptReady && receipt==null) Button({beginJournalReview()},enabled=!journalBusy,modifier=Modifier.fillMaxWidth().testTag("recording-journal-add")) {Text("Ajouter au journal sportif")}
+                    @Composable fun DeleteButton(primary:Boolean) {
+                        val action={requestDelete()}
+                        val label=if(journalReceipt==null) "Supprimer" else deletion?.buttonFr ?: "Vérification…"
+                        val modifier=Modifier.fillMaxWidth().testTag("recording-trace-delete")
+                        if(primary) Button(action,modifier,enabled=deletion!=null && !journalBusy && !deleting) {Text(label,Modifier.fillMaxWidth(),textAlign=androidx.compose.ui.text.style.TextAlign.Center)}
+                        else OutlinedButton(action,modifier,enabled=deletion!=null && !journalBusy && !deleting) {Text(label,Modifier.fillMaxWidth(),textAlign=androidx.compose.ui.text.style.TextAlign.Center)}
+                    }
+                    if(shortOuting) DeleteButton(true)
+                    if(receiptReady && receipt==null) {
+                        val label=if(shortOuting) "Garder quand même" else "Garder dans mon journal"
+                        if(shortOuting) OutlinedButton({beginJournalReview()},enabled=!journalBusy && !deleting,modifier=Modifier.fillMaxWidth().testTag("recording-journal-add")) {Text(label,Modifier.fillMaxWidth(),textAlign=androidx.compose.ui.text.style.TextAlign.Center)}
+                        else Button({beginJournalReview()},enabled=!journalBusy && !deleting,modifier=Modifier.fillMaxWidth().testTag("recording-journal-add")) {Text(label,Modifier.fillMaxWidth(),textAlign=androidx.compose.ui.text.style.TextAlign.Center)}
+                    }
+                    if(!shortOuting) DeleteButton(false)
                     when {
                         !receiptReady -> Text("Lecture du journal sportif…",style=MaterialTheme.typography.labelSmall)
-                        receipt==null -> Text("Pas encore dans votre journal sportif.",style=MaterialTheme.typography.labelSmall,modifier=Modifier.testTag("recording-journal-receipt"))
-                        receipt.removed -> Text("Retirée du journal sportif. La trace est conservée.",style=MaterialTheme.typography.labelSmall,modifier=Modifier.testTag("recording-journal-receipt"))
+                        receipt==null -> Unit
+                        receipt.removed -> Text("Retirée du journal.",style=MaterialTheme.typography.labelSmall,modifier=Modifier.fillMaxWidth().testTag("recording-journal-receipt"))
                         else -> {
                             TextButton({onOpenActivity(receipt.activity!!)},Modifier.fillMaxWidth().testTag("recording-journal-open")) {
                                 Text("Ajoutée au journal sportif · Voir l’activité",style=MaterialTheme.typography.labelSmall)
@@ -296,7 +406,7 @@ internal fun OutdoorRecordingPanel(runtime:OutdoorRecordingRuntime,route:Running
                             }
                         }
                     }
-                    TextButton({traceExpanded=!traceExpanded},Modifier.testTag("recording-trace-expand")) {Text(if(traceExpanded)"Masquer la trace GPS" else "Trace GPS")}
+                    TextButton({traceExpanded=!traceExpanded},Modifier.testTag("recording-trace-expand")) {Text(if(traceExpanded)"Masquer les options" else "Options de la sortie")}
                     if(traceExpanded) Column {
                         when(exportable) {
                             true -> OutlinedButton({
@@ -312,26 +422,22 @@ internal fun OutdoorRecordingPanel(runtime:OutdoorRecordingRuntime,route:Running
                                 }
                             },enabled=!backupBusy && !backupPicker,modifier=Modifier.testTag("recording-export")) {Text("Exporter la trace GPX")}
                             false -> Text(RecordedTraceExport.NOT_A_LINE,Modifier.testTag("recording-export-refused"))
-                            null -> Text("Vérification de la trace avant export…",Modifier.testTag("recording-export-check"))
+                            null -> Text("Vérification…",Modifier.testTag("recording-export-check"))
                         }
                         OutlinedButton({backupId=view.metadata!!.id;dialog="backup"},enabled=!backupBusy && !backupPicker,modifier=Modifier.testTag("recording-trace-backup")) {Text("Sauvegarder cette trace (chiffrée)")}
-                        TextButton({deletionTarget=view.metadata?.id;deletionChoice=deletion;dialog="delete"},
-                            enabled=deletion!=null,modifier=Modifier.testTag("recording-trace-delete")) {Text(deletion?.buttonFr ?: "Lecture du journal sportif…")}
+                        RunningOpponentPanel(runtime)
                         deletion?.noteFr?.let {Text(it,style=MaterialTheme.typography.bodySmall)}
                         deletion?.addFirstFr?.let { label ->
                             TextButton({beginJournalReview()},enabled=!journalBusy,modifier=Modifier.testTag("recording-journal-add-first")) {Text(label)}
                         }
                     }
-                    if(!prepareNext) TextButton({prepareNext=true}) {Text("Préparer une autre sortie")}
                 }
             }
             if(!compactOuting) {
                 Text("Sauvegardes",style=MaterialTheme.typography.titleSmall)
-                Text("Journal sportif — sauvegardé avec vos données ; ne contient pas les points GPS.",style=MaterialTheme.typography.bodySmall)
-                Text("Traces GPS — une par une, chiffrées par mot de passe, depuis chaque trace.",style=MaterialTheme.typography.bodySmall)
                 if(!active) TextButton({hint=null;restoreFile.launch(arrayOf("application/octet-stream","*/*"))},
                     enabled=!backupBusy && !backupPicker,modifier=Modifier.testTag("recording-trace-restore")) {Text("Restaurer une trace GPS")}
-                else Text("Terminez la sortie ouverte pour restaurer une trace GPS.")
+                else Text("Termine la sortie ouverte pour restaurer une trace GPS.")
             }
             restoredTrace?.takeIf {receiptReady && it.recordingId==view.metadata?.id}?.let {restored ->
                 val associationNow=when {
@@ -347,8 +453,22 @@ internal fun OutdoorRecordingPanel(runtime:OutdoorRecordingRuntime,route:Running
             (hint ?: view.message)?.let {Text(it,Modifier.testTag("recording-message"))}
             if(!compactOuting && !active && history.isNotEmpty()) {
                 Text("Activités enregistrées",style=MaterialTheme.typography.titleSmall)
-                history.take(historyLimit).forEach {meta->TextButton({scope.launch {runCatching {runtime.inspect(meta.id)}.onSuccess {onOpenMeasuredTrace?.invoke(meta.id)}.onFailure {hint="Lecture impossible ; journal conservé."}}}) {Text(meta.title+" · "+OutdoorPresentation.recordedDate(meta))}}
+                history.take(historyLimit).forEach {meta->TextButton({scope.launch {runCatching {runtime.inspect(meta.id)}.onSuccess {onOpenMeasuredTrace?.invoke(meta.id)}.onFailure {hint="La trace ne peut pas être ouverte."}}}) {Text(meta.title+" · "+OutdoorPresentation.recordedDate(meta))}}
                 if(history.size>historyLimit) TextButton({historyLimit+=5}) {Text("Afficher plus")}
+            }
+            Disclosure("Comment c’est calculé", "outdoor-recording-calculation") {
+                Text("La trace mesurée est indépendante du parcours prévu. Tes positions restent dans un journal privé chiffré sur cet appareil. Les périodes sans positions ne sont pas reconstituées.")
+                Text("Le temps en déplacement utilise les positions GPS retenues ; il ne mesure pas un effort continu. La pause n’ajoute pas de distance. Terminer conserve les mesures déjà enregistrées.")
+                if(view.phase==OutdoorRecordingPhase.FINISHED) {
+                    view.report?.let { report ->
+                        report.elapsedMs?.let {Text("Durée totale : ${HumanDuration.seconds(it/1000)} · du départ à l’arrêt, pauses comprises")}
+                        if(view.samples>=2 && report.movingMs>0L) Text("Temps en déplacement : ${HumanDuration.seconds(report.movingMs/1000)}")
+                    }
+                    view.metadata?.plannedM?.let {Text("Parcours prévu : ${OutdoorPresentation.distance(it)}")}
+                    if(view.rejected>0) Text("${view.rejected} positions écartées")
+                }
+                Text("Le suivi peut continuer écran fermé avec une notification. Android peut l’interrompre.")
+                Text("Le journal sportif ne contient pas les points GPS. Chaque trace se sauvegarde séparément, chiffrée par mot de passe. Une restauration garde les traces et le journal existants ; elle n’ajoute pas automatiquement une activité au journal.")
             }
         }
     }
@@ -378,19 +498,28 @@ internal fun OutdoorRecordingPanel(runtime:OutdoorRecordingRuntime,route:Running
         })
     journalReview?.let {review ->
         fun confirm(target:String?=null,separate:Boolean=false) {
+            val source=journalSource
+            fun stillOwnsConfirmation()=currentJournalSource===source && runtime.state.value.let {
+                it.metadata?.id==review.publication.recordingId && it.phase==OutdoorRecordingPhase.FINISHED
+            }
             journalBusy=true
-            scope.launch {runCatching {
-                // Re-read the terminal source under the runtime lock before the central transaction.
-                val fresh=runtime.publication(review.publication.recordingId)
-                com.programmesport.outing.requireSameOutdoorPublication(review.publication.fingerprint,fresh.fingerprint)
-                repository.confirmOutdoor(fresh,target,separate)
-            }.onSuccess {journalReview=null;hint=if(it.removed) "Activité déjà retirée ; aucune réapparition." else "Activité enregistrée dans le journal sportif."}
-                .onFailure {
-                    journalBusy=false
-                    if(it is CancellationException) throw it
-                    hint=if(it is com.programmesport.outing.OutdoorPublicationChanged) TraceBackupWords.CHANGED else TraceBackupWords.ADD_FAILED
+            scope.launch {
+                try {
+                    // Re-read the terminal source under the runtime lock before the central transaction.
+                    val fresh=runtime.publication(review.publication.recordingId)
+                    com.programmesport.outing.requireSameOutdoorPublication(review.publication.fingerprint,fresh.fingerprint)
+                    val receipt=repository.confirmOutdoor(fresh,target,separate)
+                    if(stillOwnsConfirmation()) {
+                        journalReview=null
+                        hint=if(receipt.removed) "Activité déjà retirée du journal." else "Activité enregistrée dans le journal sportif."
+                    }
+                } catch(cancelled:CancellationException) {throw cancelled}
+                catch(error:Exception) {
+                    if(stillOwnsConfirmation())hint=if(error is com.programmesport.outing.OutdoorPublicationChanged) TraceBackupWords.CHANGED else TraceBackupWords.ADD_FAILED
+                } finally {
+                    if(currentJournalSource===source)journalBusy=false
                 }
-                journalBusy=false}
+            }
         }
         FormDialog("Ajouter au journal",{if(!journalBusy)journalReview=null},actions={
             ActionPair(start={TextButton({journalReview=null},enabled=!journalBusy) {Text("Annuler")}},
@@ -421,7 +550,7 @@ internal fun OutdoorRecordingPanel(runtime:OutdoorRecordingRuntime,route:Running
             kind?.let(OutdoorKind2027::valueOf), pending)).let { if(onFollowOnly==null) it.copy(followFr=null) else it }
         val preparingRun=baseStartScene.kinds.any { it.selected && it.kind==OutdoorKind2027.RUN }
         val startScene=if(preparingRun && !opponentPreparation.valid) baseStartScene.copy(
-            recordEnabled=false,recordWhyNotFr="Complétez une cible valide ou choisissez une performance précédente ; vous pouvez aussi partir sans duel.")
+            recordEnabled=false,recordWhyNotFr="Complète une cible valide ou choisis une performance précédente ; tu peux aussi partir sans duel.")
             else baseStartScene
         OutdoorStartSheet2027(startScene, onKind={ kind=it.name }, onIntent={ intent ->
             when(intent) {
@@ -439,15 +568,17 @@ internal fun OutdoorRecordingPanel(runtime:OutdoorRecordingRuntime,route:Running
             if(preparingRun) RunningOpponentPreparationForm(runtime,opponentPreparation) {opponentPreparation=it}
         })
     }
-    if(dialog!=null && dialog!="start") AlertDialog(onDismissRequest={dialog=null},title={Text(when(dialog) {"stop"->"Terminer cette activité ?";"delete"->deletionChoice?.titleFr ?: "Vérification du journal sportif…";"backup"->"Sauvegarder les coordonnées de cette trace ?";else->"Autoriser l’enregistrement GPS ?"})},text={Text(when(dialog) {
+    if(dialog=="stop") OutdoorFinishDialog({dialog=null},{dialog=null;command(OutdoorRecordingService.STOP)},
+        {dialog=null;requestDelete()},finishTag="recording-confirm")
+    if(dialog!=null && dialog!="start" && dialog!="stop") AlertDialog(onDismissRequest={dialog=null},title={Text(when(dialog) {"stop"->"Terminer cette activité ?";"delete"->if(deletionChoice==TraceDeletion.of(JournalLink2027.NOT_IN_JOURNAL))"Supprimer cette sortie ?" else deletionChoice?.titleFr ?: "Vérification du journal sportif…";"backup"->"Sauvegarder les coordonnées de cette trace ?";else->"Autoriser l’enregistrement GPS ?"})},text={Text(when(dialog) {
         "backup"->TraceBackupWords.EXPLANATION
-        "stop"->"Les mesures déjà persistées seront conservées. Aucun trajet prévu ne complétera la trace."
-        "delete"->deletionChoice?.bodyFr ?: "Le journal doit être relu avant cette suppression."
-        else->"L’application conservera vos positions dans un journal privé chiffré. Le suivi peut continuer écran fermé avec une notification. Android peut l’interrompre ; aucune mesure manquante ne sera inventée. Vous pouvez mettre en pause ou terminer à tout moment."
+        "stop"->"Terminer l’enregistrement de cette sortie ?"
+        "delete"->if(deletionChoice==TraceDeletion.of(JournalLink2027.NOT_IN_JOURNAL))"Rien ne sera gardé." else deletionChoice?.bodyFr ?: "Le journal doit être relu avant cette suppression."
+        else->"Autorise la localisation pour enregistrer ta sortie. Tu pourras mettre en pause ou terminer à tout moment."
     })},confirmButton={TextButton({val action=dialog;dialog=null;when(action) {
         "start","resume"->{authorize(if(action=="start") OutdoorRecordingService.START else OutdoorRecordingService.RESUME)}
         "stop"->command(OutdoorRecordingService.STOP)
         "backup"->{backupMode="export"}
-        "delete"->if(canDelete) deletionTarget?.let {id->scope.launch {runCatching {runtime.delete(id)}.onFailure {hint="Suppression non effectuée."}}}
-    }},enabled=dialog!="delete" || canDelete,modifier=Modifier.testTag("recording-confirm")) {Text(if(dialog=="delete") deletionChoice?.confirmFr ?: "Confirmer" else "Confirmer")}},dismissButton={TextButton({dialog=null}) {Text("Annuler")}})
+        "delete"->discard()
+    }},enabled=dialog!="delete" || canDelete && !deleting && !journalBusy,modifier=Modifier.testTag("recording-confirm")) {Text(if(dialog=="delete") deletionChoice?.confirmFr ?: "Confirmer" else "Confirmer")}},dismissButton={TextButton({dialog=null}) {Text("Annuler")}})
 }

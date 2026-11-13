@@ -15,6 +15,7 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34, 35, 36], application = TestSportApplication::class)
 class BenchmarkIntegrationTest {
+    @get:org.junit.Rule(order=0) val restoreOwner=RestoreBackupOwnerRule()
     private val now = 1800000000000L
 
     private fun clock(ms: Long = 0) = BenchmarkClock(now + ms, 10000 + ms, "boot")
@@ -37,7 +38,7 @@ class BenchmarkIntegrationTest {
                 ApplicationProvider.getApplicationContext<Context>(),
                 LocalDatabase::class.java,
             )
-            .build()
+            .build().also(restoreOwner::attach)
 
     private suspend fun apply(repo: Repository, action: BenchmarkAction) =
         repo.actBenchmark(action, repo.current().map { it.id }.toSet())

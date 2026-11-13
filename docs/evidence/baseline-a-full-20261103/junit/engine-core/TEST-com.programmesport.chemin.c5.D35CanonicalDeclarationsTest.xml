@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.chemin.c5.D35CanonicalDeclarationsTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:04:39.553Z" hostname="9539f5c5dc39" time="0.67">
+  <properties/>
+  <testcase name="measuredMethodsCannotBypassTestsAndRestrictionsStillApplyToDeclarations" classname="com.programmesport.chemin.c5.D35CanonicalDeclarationsTest" time="0.035"/>
+  <testcase name="burpeeStationPreservesExactRepetitions" classname="com.programmesport.chemin.c5.D35CanonicalDeclarationsTest" time="0.026"/>
+  <testcase name="metadataEditsDeletionPackAndForgedSourcesInvalidateExactAdmission" classname="com.programmesport.chemin.c5.D35CanonicalDeclarationsTest" time="0.084"/>
+  <testcase name="personalBrickPreservesDeclaredSequence" classname="com.programmesport.chemin.c5.D35CanonicalDeclarationsTest" time="0.04"/>
+  <testcase name="explicitSelectionIsRequiredEvenWithOneOrSeveralActualDeclarations" classname="com.programmesport.chemin.c5.D35CanonicalDeclarationsTest" time="0.044"/>
+  <testcase name="actualC4DeclarationReplaysAndHeldPathRoundTripsWithoutMethodWireMigration" classname="com.programmesport.chemin.c5.D35CanonicalDeclarationsTest" time="0.095"/>
+  <testcase name="metadataUsesTheSameFourProfileScopesAndNeverCreatesAnAquaticLesson" classname="com.programmesport.chemin.c5.D35CanonicalDeclarationsTest" time="0.121"/>
+  <testcase name="legacyGoalSourcesRemainAvailableWithoutChoosingAnAmbiguousSourceKind" classname="com.programmesport.chemin.c5.D35CanonicalDeclarationsTest" time="0.044"/>
+  <testcase name="personalChainUsesHyroxPrograms" classname="com.programmesport.chemin.c5.D35CanonicalDeclarationsTest" time="0.019"/>
+  <testcase name="revisionsVersionsPackAndDuplicateHeadsFailClosedWithoutChoosingAnotherSource" classname="com.programmesport.chemin.c5.D35CanonicalDeclarationsTest" time="0.043"/>
+  <testcase name="metadataConfigurationFeedsActualC4WithoutCreatingAnyCanonicalOrInputGoal" classname="com.programmesport.chemin.c5.D35CanonicalDeclarationsTest" time="0.102"/>
+  <testcase name="swimSchoolSupervisedScope" classname="com.programmesport.chemin.c5.D35CanonicalDeclarationsTest" time="0.017"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

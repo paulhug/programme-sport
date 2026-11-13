@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.editorial.citation.CitationEngineTest" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-11-03T20:53:22.322Z" hostname="9539f5c5dc39" time="0.018">
+  <properties/>
+  <testcase name="authorWorkAndThemeAreNotRepeatedWhileOthersExist" classname="com.programmesport.editorial.citation.CitationEngineTest" time="0.003"/>
+  <testcase name="sameSeedRepeatsAndOtherSeedDoesNot" classname="com.programmesport.editorial.citation.CitationEngineTest" time="0.001"/>
+  <testcase name="variantRelaxesWhenItIsTheOnlyChoice" classname="com.programmesport.editorial.citation.CitationEngineTest" time="0.0"/>
+  <testcase name="drawAcceptsNoSportContext" classname="com.programmesport.editorial.citation.CitationEngineTest" time="0.0"/>
+  <testcase name="blockedAndUncertainAreExcluded" classname="com.programmesport.editorial.citation.CitationEngineTest" time="0.001"/>
+  <testcase name="blockingRemovesACitationFromFutureDraws" classname="com.programmesport.editorial.citation.CitationEngineTest" time="0.0"/>
+  <testcase name="emptyCatalogRaises" classname="com.programmesport.editorial.citation.CitationEngineTest" time="0.0"/>
+  <testcase name="cycleHasNoRepeat" classname="com.programmesport.editorial.citation.CitationEngineTest" time="0.0"/>
+  <testcase name="variantWaitsUntilTheRestOfTheCycle" classname="com.programmesport.editorial.citation.CitationEngineTest" time="0.0"/>
+  <testcase name="singleCitationStartsANewCycle" classname="com.programmesport.editorial.citation.CitationEngineTest" time="0.0"/>
+  <testcase name="newCitationJoinsTheOpenCycle" classname="com.programmesport.editorial.citation.CitationEngineTest" time="0.0"/>
+  <testcase name="missingMetadataDoesNotBlock" classname="com.programmesport.editorial.citation.CitationEngineTest" time="0.0"/>
+  <testcase name="historySurvivesRestart" classname="com.programmesport.editorial.citation.CitationEngineTest" time="0.012"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

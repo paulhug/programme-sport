@@ -1,0 +1,133 @@
+{
+  "source": "360724beba80846e8218faf033e9fc95668f2eac",
+  "phase": "phase2",
+  "selectionFromActualCommand": {
+    "engine-core": [
+      "com.programmesport.chemin.c4.D49MarathonBaseTest",
+      "com.programmesport.chemin.c4.D49MarathonAdmissionTest",
+      "com.programmesport.chemin.c4.D49NullTimezoneTest"
+    ],
+    "app-ui": [
+      "com.programmesport.adaptive.ChaptersJourneyTest.chapterObjectsExposeOpenAndAskTalkBackActions"
+    ]
+  },
+  "expectedResultClasses": {
+    "engine-core": [
+      "com.programmesport.chemin.c4.D49MarathonBaseTest",
+      "com.programmesport.chemin.c4.D49MarathonAdmissionTest",
+      "com.programmesport.chemin.c4.D49NullTimezoneTest"
+    ],
+    "app-ui": [
+      "com.programmesport.adaptive.ChaptersJourneyTest"
+    ]
+  },
+  "exitCode": 0,
+  "exitProvenance": "persistent-runner-record",
+  "terminalOutcome": "SUCCESSFUL",
+  "gatePassed": true,
+  "checks": {
+    "actualExitZero": true,
+    "terminalSuccess": true,
+    "sourceUnchanged": true,
+    "allExpectedClassesPassing": true,
+    "extraTasksComplete": true,
+    "lintZeroErrors": true,
+    "sourceMethodContractsMatchActualJUnit": true
+  },
+  "uniqueHostCases": {
+    "tests": 18,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "modules": [
+    {
+      "module": "engine-core",
+      "task": ":engine-core:test",
+      "taskOutcome": "EXECUTED",
+      "expectedClasses": [
+        "com.programmesport.chemin.c4.D49MarathonBaseTest",
+        "com.programmesport.chemin.c4.D49MarathonAdmissionTest",
+        "com.programmesport.chemin.c4.D49NullTimezoneTest"
+      ],
+      "observed": [
+        {
+          "class": "com.programmesport.chemin.c4.D49MarathonAdmissionTest",
+          "xml": "junit/engine-core/TEST-com.programmesport.chemin.c4.D49MarathonAdmissionTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 10,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.chemin.c4.D49MarathonBaseTest",
+          "xml": "junit/engine-core/TEST-com.programmesport.chemin.c4.D49MarathonBaseTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.chemin.c4.D49NullTimezoneTest",
+          "xml": "junit/engine-core/TEST-com.programmesport.chemin.c4.D49NullTimezoneTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "missingClasses": [],
+      "staleExcluded": [],
+      "unexpectedFreshClasses": [],
+      "passing": true
+    },
+    {
+      "module": "app-ui",
+      "task": ":app-ui:testDebugUnitTest",
+      "taskOutcome": "EXECUTED",
+      "expectedClasses": [
+        "com.programmesport.adaptive.ChaptersJourneyTest"
+      ],
+      "observed": [
+        {
+          "class": "com.programmesport.adaptive.ChaptersJourneyTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.ChaptersJourneyTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "missingClasses": [],
+      "staleExcluded": [],
+      "unexpectedFreshClasses": [],
+      "passing": true
+    }
+  ],
+  "failures": [],
+  "skips": [],
+  "extraTasks": {
+    ":app-ui:compileDebugAndroidTestKotlin": "EXECUTED",
+    ":app-ui:lintDebug": "EXECUTED"
+  },
+  "lint": {
+    "levels": {
+      "warning": 105
+    }
+  },
+  "deviceTestsExecuted": 0,
+  "globalP4AdmissionGranted": false,
+  "caseContractProblems": [],
+  "nativeCollectorExecuted": false,
+  "scope": "CW078 functional host projection/UI and AndroidTest compilation only",
+  "sourceInputCount": 3297,
+  "collectedAtUtc": "2026-11-04T10:56:47.885708+00:00"
+}

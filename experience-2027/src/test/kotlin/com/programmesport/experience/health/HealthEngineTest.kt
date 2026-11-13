@@ -176,12 +176,12 @@ class HealthEngineTest {
         val prior = (1..30).map { BigDecimal(50 + it % 7) }
         val s = Unusual.of(BigDecimal(70), prior, spec)!!
         assertEquals(1, s.direction); assertEquals(30, s.beyond)
-        assertTrue(s.textFr.startsWith("Plus haute que vos 30 mesures précédentes"))
+        assertTrue(s.textFr.startsWith("Plus haute que tes 30 mesures précédentes"))
         assertTrue(s.textFr.contains("sans autre conclusion"))
         assertNull("une valeur ordinaire n'est pas signalée", Unusual.of(BigDecimal(53), prior, spec))
         assertNull("moins de dix mesures : rien à démontrer", Unusual.of(BigDecimal(90), prior.take(9), spec))
         val partial = Unusual.of(BigDecimal(55.5), (1..20).map { BigDecimal(if (it <= 19) 50 else 60) }, spec)!!
-        assertEquals("Plus haute que 19 de vos 20 mesures précédentes. Inhabituel pour vous, sans autre conclusion.", partial.textFr)
+        assertEquals("Plus haute que 19 de tes 20 mesures précédentes. Inhabituel pour toi, sans autre conclusion.", partial.textFr)
     }
 
     // ------------------------------------------------------------------ sommeil
@@ -195,14 +195,14 @@ class HealthEngineTest {
         val merged = scene.nights.single { it.id == "demo-night-1" }
         assertEquals("Vue par 2 sources, comptée comme une seule nuit.", merged.mergedFr)
         val noPhases = scene.nights.single { it.id == "demo-night-2" }
-        assertFalse(noPhases.hasPhases); assertTrue(noPhases.bands.isEmpty()); assertTrue(noPhases.descriptionFr.contains("aucune phase reçue"))
+        assertFalse(noPhases.hasPhases); assertTrue(noPhases.bands.isEmpty()); assertTrue(noPhases.descriptionFr.contains("phases indisponibles"))
         // Nuits absentes : emplacements vides dans la tendance et la régularité.
         assertNull(scene.trend!!.slots.single { it.wakeDay == today.minusDays(4) }.nightId)
         assertNull(scene.regularity!!.slots.single { it.wakeDay == today.minusDays(4) }.bedX)
-        assertTrue(scene.limitsFr.first().contains("ne sont pas les mêmes grandeurs"))
+        assertTrue(scene.limitsFr.first().contains("ces durées restent distinctes"))
         assertNotNull(scene.regularity!!.bedSpreadFr)
         // Le score Samsung est attribué, jamais réinterprété.
-        assertTrue(scene.nights.mapNotNull { it.scoreFr }.all { it.contains("calculé par Samsung") })
+        assertTrue(scene.nights.mapNotNull { it.scoreFr }.all { it.contains("Score de sommeil Samsung") })
     }
 
     @Test fun noNightsIsAnHonestEmptyState() {
@@ -247,10 +247,10 @@ class HealthEngineTest {
         assertEquals(listOf("Nuit", "Cœur", "Mouvement"), titles.take(3))
         assertTrue("Corps" in titles && "Récupération" in titles)
         val heart = scene.objects.filterIsInstance<HomeObject.Heart>().single()
-        assertEquals("FC au repos", heart.resting!!.labelFr)
+        assertEquals("Fréquence cardiaque au repos", heart.resting!!.labelFr)
         assertTrue(heart.others.any { it.labelFr == "Tension" && it.valueFr.contains("/") })
         // VFC du jour très au-dessus de ses 30 précédentes : changement compté, sans cause.
-        assertTrue(scene.changes.any { it.textFr.startsWith("VFC") && it.textFr.contains("sans autre conclusion") })
+        assertTrue(scene.changes.any { it.textFr.startsWith("Variabilité cardiaque") && it.textFr.contains("sans autre conclusion") })
         assertTrue(scene.headlineFr.startsWith("Aujourd'hui : "))
         assertFalse(scene.descriptionFr.contains("score de forme"))
         assertNull(scene.emptyFr)
@@ -262,7 +262,7 @@ class HealthEngineTest {
         val values = HealthDemo.resting(40).filter { it.at.atZone(zone).toLocalDate() < today.minusDays(5) }
         val scene = HealthHomeComposer(zone).compose(HealthHomeInputs(now, today.minusDays(34), values))
         val note = scene.missing.single { it.key?.metric == "resting_heart_rate" }
-        assertTrue(note.textFr.startsWith("FC au repos : aucune mesure depuis"))
+        assertTrue(note.textFr.startsWith("Fréquence cardiaque au repos : aucune mesure depuis"))
         // Pesées toutes les ~4 jours : 3 jours sans pesée n'est pas un manque.
         val weights = HealthDemo.weight().filter { it.at.atZone(zone).toLocalDate() <= today.minusDays(3) }
         val calm = HealthHomeComposer(zone).compose(HealthHomeInputs(now, today.minusDays(34), weights))
@@ -272,7 +272,7 @@ class HealthEngineTest {
     @Test fun emptyAndLimitedHomesAreHonest() {
         val empty = HealthHomeComposer(zone).compose(HealthHomeInputs(now, today.minusDays(34), emptyList()))
         assertNotNull(empty.emptyFr); assertTrue(empty.objects.isEmpty())
-        assertTrue(empty.headlineFr.startsWith("Aucune donnée de santé reçue"))
+        assertTrue(empty.headlineFr.startsWith("Pas de donnée Santé enregistrée"))
         val limited = HealthHomeComposer(zone).compose(HealthHomeInputs(now, today.minusDays(34), HealthDemo.everything(), limited = true))
         assertTrue(limited.objects.isEmpty()); assertEquals("Lecture limitée", limited.limitedFr)
         val read = HealthHomeComposer(zone).compose(HealthHomeInputs(now, today.minusDays(34), HealthDemo.resting(), readStatusFr = "Lecture partielle"))
@@ -341,7 +341,7 @@ class HealthEngineTest {
         assertFalse("sans aperçu, pas de suspension annoncée", headline(SourceRead(hc, SourceReadKind.PAUSED)).missing.first().textFr.contains("suspendues"))
         // Des mesures du jour : la tête les dit, aucune cause n'est plaquée dessus.
         val fresh = HealthHomeComposer(zone).compose(HealthHomeInputs(now, today.minusDays(34), HealthDemo.resting(40), reads = listOf(SourceRead(samsung, SourceReadKind.FAILED))))
-        assertTrue(fresh.headlineFr, fresh.headlineFr.startsWith("Aujourd'hui : FC au repos"))
+        assertTrue(fresh.headlineFr, fresh.headlineFr.startsWith("Aujourd'hui : Fréquence cardiaque au repos"))
     }
 
     /**
@@ -452,7 +452,7 @@ class HealthEngineTest {
             source = HealthDemo.WATCH_FR, key = HealthDemo.WATCH, revision = "samsung-oct15")
         val secondary = stopped.copy(sourceKey = HealthDemo.PHONE, source = HealthDemo.PHONE_FR, revision = "hc-oct5")
         val mixed = scene(listOf(secondary, samsung), listOf(SourceRead("Health Connect", SourceReadKind.SOURCE_EMPTY)))
-        assertTrue(mixed.headlineFr, mixed.headlineFr.startsWith("Aujourd'hui : FC au repos"))
+        assertTrue(mixed.headlineFr, mixed.headlineFr.startsWith("Aujourd'hui : Fréquence cardiaque au repos"))
         assertFalse(mixed.headlineFr.contains("octobre"))
         val line = mixed.objects.filterIsInstance<HomeObject.Heart>().single().resting!!
         assertEquals(HealthDemo.WATCH, line.key.sourceKey)

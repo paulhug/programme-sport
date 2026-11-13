@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.SamsungTaskFailureTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:43:13.560Z" hostname="9539f5c5dc39" time="6.573">
+  <properties/>
+  <testcase name="firstFamilyFailureDoesNotPreventIndependentFamilyAndNeverBecomesComplete" classname="com.programmesport.adaptive.SamsungTaskFailureTest" time="2.265"/>
+  <testcase name="richExercisePageThatOutgrowsOneArchivePageIsStoredWithoutLosingSamples" classname="com.programmesport.adaptive.SamsungTaskFailureTest" time="4.302"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

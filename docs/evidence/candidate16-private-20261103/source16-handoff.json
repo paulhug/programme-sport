@@ -1,0 +1,99 @@
+{
+  "status": "OFFLINE_PAIR_VERIFIED_AWAITING_PHYSICAL_RUNS",
+  "source": "9df4092461a2496aa23cfeb12f6dea148ebe00b6",
+  "tree": "ab084ef53d1b3b9557dc4472f3f158fe0e1dd096",
+  "artifacts": [
+    {
+      "Kind": "D20 app",
+      "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\private-candidate-9df40924\\app-ui-d20.apk",
+      "Bytes": 194946082,
+      "Sha256": "50077D1369A2998BAF578FA63C35FC170841EFD2F816BAA6E9AE745C7866611E",
+      "OriginalPath": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\mandate-source14\\app-ui\\build\\outputs\\apk\\d20\\app-ui-d20.apk",
+      "CopyVerified": true
+    },
+    {
+      "Kind": "D20 AndroidTest",
+      "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\private-candidate-9df40924\\app-ui-d20-androidTest.apk",
+      "Bytes": 4329297,
+      "Sha256": "047E8AB02884A1938D5376019A8C43B5C28A919C4ABC06796B7094F43E89E090",
+      "OriginalPath": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\mandate-source14\\app-ui\\build\\outputs\\apk\\androidTest\\d20\\app-ui-d20-androidTest.apk",
+      "CopyVerified": true
+    }
+  ],
+  "certificateSha256": "dd4472cb5af561c49d692145786e70a44af718ee8cbabae1740c7af00c7851bd",
+  "baseline": {
+    "source": "7450307f2a78dc783652025de4e8be057cbc01ad",
+    "appSha256": "ac475427cd39dfa1a2a63b3b1c8e6176b2731e0666747affe6f0231f6b29f0b8",
+    "testSha256": "387543ea1e3786f0b74c2fc44b42624a3cf21ed1c0474077a5506dd47bf88270",
+    "expectedMarker": "d20-fixture-v1:7450307f2a78dc783652025de4e8be057cbc01ad",
+    "reReadActualInstalledPairBeforeUpgrade": true
+  },
+  "immutableToolsCheckout": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\mandate-source14",
+  "d20Runner": "com.programmesport.adaptive.d20.test/androidx.test.runner.AndroidJUnitRunner",
+  "baseD20Flags": [
+    "nativePlatformFixture=true",
+    "nativeD20IsolatedFixture=true",
+    "nativeSourceSha=9df4092461a2496aa23cfeb12f6dea148ebe00b6"
+  ],
+  "sequence": [
+    "controlled_upgrade_preserving_data",
+    "offline_single_marathon_placement_smoke",
+    "offline_fresh_five_continuity_writer_reader",
+    "online_map_opening_following_baseline_process_reader",
+    "bounded_evidence_export"
+  ],
+  "smoke": {
+    "selector": "com.programmesport.adaptive.NativeFiveAmbitionsDeviceTest#marathonFreePhraseP4UndoReadoptionAndActualCandidate",
+    "flag": "nativeD20FiveAmbitionsFixture=true",
+    "runArgument": "nativeFiveAmbitionsRun",
+    "freshRunRequired": true,
+    "reason": "MainActivity now separates session preview and placement; exercise the actual placement entry, preview/return and exact future write",
+    "directPreviewButtonPhysicallyQualifiedByThisCase": false,
+    "initialEmptyOwnershipGuardsUnchanged": true,
+    "originalJournalRestoredRequired": true,
+    "requiredReceiptStage": "placement_P4_exact_reopened",
+    "rejectReceiptStage": "placement_NOT_EXECUTABLE",
+    "bodyPassedRequired": true,
+    "matchingSourceRunMethodRequired": true
+  },
+  "fiveContinuity": {
+    "suite": "com.programmesport.adaptive.NativeFiveProcessContinuityDeviceTest",
+    "writer": "writeNativeFiveStateBeforeActualProcessDeath",
+    "reader": "readNativeFiveStateAfterActualProcessDeath",
+    "flag": "nativeD20FiveContinuityFixture=true",
+    "runArgument": "nativeFiveContinuityRun",
+    "freshRunRequired": true,
+    "authenticatedReadyBeforeHostForceStop": true,
+    "oldSource12WriterHasNoReader": true
+  },
+  "map": {
+    "selectors": [
+      "com.programmesport.adaptive.NativeMapDynamicPerformanceDeviceTest#sixtySecondFollowingThenFiveScreensAndThreeZoomLevelsWithPixels",
+      "com.programmesport.adaptive.NativeMapDynamicPerformanceDeviceTest#coldProcessReopenBaselineWithPixels",
+      "com.programmesport.adaptive.NativeMapDynamicPerformanceDeviceTest#reopenAfterActualProcessDeathWithPixels"
+    ],
+    "flags": [
+      "nativeMapRealOsmNetwork=true",
+      "nativeMapDynamicScenario=cw065-v1",
+      "nativeMapPixelCapture=true"
+    ],
+    "runArgument": "nativeMapDynamicRun",
+    "freshCommonRunRequired": true,
+    "openingZoom": 15,
+    "strictOpeningBeforeMs": 1000,
+    "strictReopenBeforeMs": 300,
+    "tenSecondWindowRequired": true
+  },
+  "acquiredSource12": {
+    "source": "7450307f2a78dc783652025de4e8be057cbc01ad",
+    "appModelPassed": 1,
+    "fivePassed": 8,
+    "comment": "https://github.com/paulhug/programme-sport/pull/285#issuecomment-6607546825",
+    "noWholeCampaignReplay": true,
+    "originalFailuresPreserved": true
+  },
+  "guardRefusal": "Preserve actual failure and ask Work for targeted diagnosis; no clear, key creation, permission change or unknown-file cleanup.",
+  "clearAuthorized": false,
+  "physicalExecutionsByWork": 0,
+  "finalDelivery": false
+}

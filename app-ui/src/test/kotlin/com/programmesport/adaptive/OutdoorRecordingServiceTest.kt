@@ -42,7 +42,7 @@ class OutdoorRecordingServiceTest {
         while(!until() && System.nanoTime()<end) {shadowOf(Looper.getMainLooper()).idle();Thread.sleep(5)}
         assertTrue(app.outdoorRecording.state.value.toString(),until())
     }
-    private fun startIntent()=Intent(app,OutdoorRecordingService::class.java).setAction(OutdoorRecordingService.START)
+    private fun startIntent()=Intent(app,OutdoorRecordingService::class.java).setAction(OutdoorRecordingService.START).putExtra(OutdoorRecordingService.COMMAND_TICKET,app.outdoorRecording.commandTicket())
         .putExtra("consent",true).putExtra("kind","WALK").putExtra("title","Test fournisseur Android").putExtra("plannedM",15000.0)
     @Test fun realAndroidProviderFeedsServicePauseRemovesItAndStopDuringPauseKeepsOnlyMeasuredDistance() {
         shadowOf(app).grantPermissions(Manifest.permission.ACCESS_FINE_LOCATION,Manifest.permission.ACCESS_COARSE_LOCATION)
@@ -73,11 +73,11 @@ class OutdoorRecordingServiceTest {
             assertEquals(2,app.outdoorRecording.state.value.samples)
             assertEquals(1,gps.getLocationUpdateListeners(LocationManager.GPS_PROVIDER).size)
             precise.onProviderDisabled(LocationManager.GPS_PROVIDER) // retired callbacks cannot replace current notice
-            service.onStartCommand(Intent(app,OutdoorRecordingService::class.java).setAction(OutdoorRecordingService.PAUSE),0,2)
+            service.onStartCommand(Intent(app,OutdoorRecordingService::class.java).setAction(OutdoorRecordingService.PAUSE).putExtra(OutdoorRecordingService.COMMAND_TICKET,app.outdoorRecording.commandTicket()).putExtra(OutdoorRecordingService.COMMAND_RECORDING_ID,app.outdoorRecording.state.value.metadata?.id),0,2)
             pump {app.outdoorRecording.state.value.phase==OutdoorRecordingPhase.PAUSED}
             assertTrue(gps.getLocationUpdateListeners(LocationManager.GPS_PROVIDER).isEmpty())
             val measured=app.outdoorRecording.state.value.report!!.distanceM
-            service.onStartCommand(Intent(app,OutdoorRecordingService::class.java).setAction(OutdoorRecordingService.STOP),0,3)
+            service.onStartCommand(Intent(app,OutdoorRecordingService::class.java).setAction(OutdoorRecordingService.STOP).putExtra(OutdoorRecordingService.COMMAND_TICKET,app.outdoorRecording.commandTicket()).putExtra(OutdoorRecordingService.COMMAND_RECORDING_ID,app.outdoorRecording.state.value.metadata?.id),0,3)
             pump {app.outdoorRecording.state.value.phase==OutdoorRecordingPhase.FINISHED}
             assertEquals(measured,app.outdoorRecording.state.value.report!!.distanceM,.001)
             assertTrue(measured in 10.0..13.0);assertEquals(15000.0,app.outdoorRecording.state.value.metadata!!.plannedM!!,.001)

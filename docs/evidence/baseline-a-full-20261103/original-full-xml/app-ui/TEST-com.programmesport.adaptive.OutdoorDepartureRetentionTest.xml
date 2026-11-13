@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.OutdoorDepartureRetentionTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:38:18.702Z" hostname="9539f5c5dc39" time="2.975">
+  <properties/>
+  <testcase name="confirmedAddressStaysVisibleAndTheLoopRequestUsesIt" classname="com.programmesport.adaptive.OutdoorDepartureRetentionTest" time="1.501"/>
+  <testcase name="anImpreciseCommuneIsNotStoredAsTheDeparture" classname="com.programmesport.adaptive.OutdoorDepartureRetentionTest" time="0.412"/>
+  <testcase name="pointToPointAndTrekKeepTheConfirmedDepartureAndTheirStage" classname="com.programmesport.adaptive.OutdoorDepartureRetentionTest" time="0.677"/>
+  <testcase name="aMapTapRetainsTheDepartureOnThePlanner" classname="com.programmesport.adaptive.OutdoorDepartureRetentionTest" time="0.372"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -17,6 +17,29 @@ import org.robolectric.annotation.SQLiteMode
 @Config(sdk=[34],application=TestSportApplication::class)
 @SQLiteMode(SQLiteMode.Mode.NATIVE)
 class HealthPortableStoreTest {
+    @Test fun theOwnersHealthVersionRefusalIsReproducedByAValidLegacyJournalFile() {
+        val target=SyntheticHealthDatabase()
+        val directory=java.nio.file.Files.createTempDirectory("SYNTHETIC-journal-health-route-").toFile()
+        val secret="SYNTHETIC one recovery phrase".toCharArray()
+        try {
+            val original=com.programmesport.Backup(com.programmesport.Versions.DB,1000,emptyList())
+            val plain=com.programmesport.Codec.json.encodeToString(com.programmesport.Backup.serializer(),original).toByteArray()
+            val bytes=try { com.programmesport.EncryptedBackup.encrypt(plain,secret) } finally { plain.fill(0) }
+            com.programmesport.BackupImportFile.capture(ByteArrayInputStream(bytes),directory).use { captured ->
+                assertTrue(captured.encrypted)
+                val checked=captured.inspect(secret,directory)
+                try { assertEquals(original.schema,checked.schema);assertTrue(checked.entries.isEmpty()) }
+                finally { (checked.entries as? java.io.Closeable)?.close() }
+            }
+            val refusal=assertThrows(IllegalArgumentException::class.java) {
+                HealthPortableStore.restore(target.data,ByteArrayInputStream(bytes),secret,false)
+            }
+            assertEquals("HEALTH_BACKUP_VERSION",refusal.message)
+            assertTrue(target.data.runs().isEmpty())
+            assertTrue(target.data.corrections().history.isEmpty())
+        } finally { secret.fill('\u0000');target.helper.close();directory.deleteRecursively() }
+    }
+
     private val password="SYNTHETIC portable recovery phrase".toCharArray()
     private fun export(data:HealthDataStore):ByteArray {
         val file=Files.createTempFile("synthetic-health-export-",".enc").toFile()
@@ -38,6 +61,9 @@ class HealthPortableStoreTest {
             original.data.confirm(EpisodeFixtures.put(original.data,emptyList(),ImportMode.ORDERED_CHANGES,listOf(deletion)).id,true)
             original.data.setting("auto_choice","SYNTHETIC-SHOULD-NOT-TRAVEL")
             original.data.setting("hc_auto_choice","SYNTHETIC-SHOULD-NOT-TRAVEL")
+            original.data.setting("auto_choice_paused","SYNTHETIC-PAUSED-SHOULD-NOT-TRAVEL")
+            original.data.setting("hc_auto_choice_paused","SYNTHETIC-PAUSED-SHOULD-NOT-TRAVEL")
+            original.data.setting("auto_pause_legacy_enabled","true")
             val pending=EpisodeFixtures.put(original.data,listOf(EpisodeFixtures.record(999)))
             val bytes=export(original.data)
             val preview=restore(fresh.data,bytes,false)
@@ -48,6 +74,8 @@ class HealthPortableStoreTest {
             assertEquals(2,fresh.data.history(b.key).size)
             assertEquals(original.data.corrections().history,fresh.data.corrections().history)
             assertNull(fresh.data.setting("auto_choice"));assertNull(fresh.data.setting("hc_auto_choice"))
+            assertNull(fresh.data.setting("auto_choice_paused"));assertNull(fresh.data.setting("hc_auto_choice_paused"))
+            assertNull(fresh.data.setting("auto_pause_legacy_enabled"))
             assertEquals(0,fresh.data.pendingRuns().size)
             val metric=CorrectionFixtures.view(fresh.data).canonicalMetrics.single { it.metric=="distance" }
             assertEquals("8100",metric.canonical!!.evidence.normalizedValue!!.toPlainString())

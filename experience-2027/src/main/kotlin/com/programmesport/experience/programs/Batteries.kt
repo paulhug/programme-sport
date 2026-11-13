@@ -207,7 +207,7 @@ object Batteries {
             val p = protocols.getValue(item.protocolId)
             val stage = stages[item.id]
             val blockers = stage?.typedBlockers.orEmpty().distinctBy { it.textFr }
-                .let { list -> if (input.live && list.none { it.kind == BatteryBlock.LIVE }) listOf(BatteryBlocker(BatteryBlock.LIVE, "Une séance ou un test est en cours : terminez-le d’abord.", "Reprendre la séance", BatteryIntent.Open(BatteryPlace.CURRENT_SESSION))) + list else list }
+                .let { list -> if (input.live && list.none { it.kind == BatteryBlock.LIVE }) listOf(BatteryBlocker(BatteryBlock.LIVE, "Une séance ou un test est en cours : termine-le d'abord.", "Reprendre la séance", BatteryIntent.Open(BatteryPlace.CURRENT_SESSION))) + list else list }
             val previousAt = items.filter { it.order < item.order && it.id in done }
                 .mapNotNull { reviews[it.id]?.completedAt ?: done[it.id] }.maxOrNull()
             NextTrial(item.id, p.id, "Épreuve ${position(item.id)} sur $total", p.name, ProgramsHub.measures(p),
@@ -315,12 +315,12 @@ object Batteries {
         add(p.warmup.trim())
         when (p.guided?.mode) {
             BenchmarkMode.SHUTTLE, BenchmarkMode.RUN_DISTANCE, BenchmarkMode.RUN_TIME -> add(
-                if (easyPace != null) "L'échauffement couru suit votre allure facile (${Prescriptions.paceFr(easyPace)}) : le test guidé donne les allures exactes."
-                else "Indiquez votre allure facile : l'échauffement couru en dépend.")
+                if (easyPace != null) "L'échauffement couru suit ton allure facile (${Prescriptions.paceFr(easyPace)}) : le test guidé donne les allures exactes."
+                else "Indique ton allure facile : l'échauffement couru en dépend.")
             BenchmarkMode.HOLD, BenchmarkMode.MAX_REPS, BenchmarkMode.FIXED_REPS -> add("Au poids du corps, sans charge ajoutée.")
             null -> {}
         }
-        if (p.guided?.mode in MAX) add("Effort maximal : ne le commencez qu'après cette préparation.")
+        if (p.guided?.mode in MAX) add("Effort maximal : ne le commence qu'après cette préparation.")
     }
 
     private fun review(item: BatteryItem2027, position: Int, r: BatteryReview2027?, p: TestProtocol?, b: Battery2027,
@@ -329,7 +329,7 @@ object Batteries {
         val result = r?.result?.takeIf { item.id in done }
         if (r == null || result == null || p == null) return TrialReview(item.id, position, name, null, null, null, null, null, null, null, null,
             when {
-                r?.invalidated == true -> "Résultat non admissible : consultez ou corrigez le relevé."
+                r?.invalidated == true -> "Résultat non admissible : consulte ou corrige le relevé."
                 r?.resultDeleted == true -> DELETED_FR
                 result != null && p == null -> "Résultat enregistré et conservé ; protocole indisponible dans le catalogue."
                 else -> NOT_DONE_FR

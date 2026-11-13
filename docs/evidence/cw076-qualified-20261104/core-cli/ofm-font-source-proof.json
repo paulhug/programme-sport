@@ -1,0 +1,57 @@
+{
+  "repository": "hyperknot/openfreemap-styles",
+  "ref": "006ea5796803ba2df4330888836cb0a8f17473b4",
+  "files": [
+    {
+      "path": "fonts/README.md",
+      "content": "This scripts takes the processed Noto Sans font from the [maplibre/demotiles](https://github.com/maplibre/demotiles) repo.\n\nIt's uploaded as a tar.gz file into the public assets.openfreemap.com bucket.\n\n---\n\nIn the collect_not_used script there is also code to clone and process fonts from the following two repos, but are not used.\n\nhttps://github.com/protomaps/basemaps-assets\nhttps://github.com/openmaptiles/fonts\n",
+      "encoding": "utf-8",
+      "sha": "af2d77ee3fffd4b217f98960ef5ad3a612164faa",
+      "display_url": "https://github.com/hyperknot/openfreemap-styles/blob/006ea5796803ba2df4330888836cb0a8f17473b4/fonts/README.md",
+      "display_title": "README.md"
+    },
+    {
+      "path": "fonts/collect.sh",
+      "content": "#!/usr/bin/env bash\nset -e\n\n\n\ngit_clone_or_update() {\n    if [ ! -d \"$2\" ]; then\n        git clone --depth=1 \"$1\" \"$2\"\n    else\n        git -C \"$2\" fetch\n        git -C \"$2\" reset --hard @{u}\n        git -C \"$2\" clean -xdf\n    fi\n}\n\n\ngit_clone_or_update https://github.com/maplibre/demotiles.git maplibre\n\nrm -rf _collected\nmkdir -p _collected/ofm\ncp -r maplibre/font/Noto* _collected/ofm\n\n",
+      "encoding": "utf-8",
+      "sha": "ed005b1a1f48455594a4f2642bbf59242cb50515",
+      "display_url": "https://github.com/hyperknot/openfreemap-styles/blob/006ea5796803ba2df4330888836cb0a8f17473b4/fonts/collect.sh",
+      "display_title": "collect.sh"
+    },
+    {
+      "path": "docs/quick notes/font-list.txt",
+      "content": "# get from styles command:\n# shopt -s globstar; jq -c '.. | objects | .\"text-font\"? | select(.)' **/*.json | sort | uniq\n# + hand processing\n\nOpen Sans Bold\nOpen Sans Bold Italic\nOpen Sans Extra Bold\nOpen Sans Extra Bold Italic\nOpen Sans Italic\nOpen Sans Light\nOpen Sans Light Italic\nOpen Sans Regular\nOpen Sans Semibold\nOpen Sans Semibold Italic\n\nNoto Sans Bold\nNoto Sans Italic\nNoto Sans Regular\n\nPT Sans Bold\nPT Sans Italic\nPT Sans Narrow Regular\n\nRoboto Bold\nRoboto Condensed Bold\nRoboto Condensed Italic\nRoboto Condensed Regular\nRoboto Italic\nRoboto Medium\nRoboto Medium Italic\nRoboto Regular\n\n# not in font stack\nInter Bold\nInter Italic\nInter Regular\n\n# not covering unicode\nMetropolis Light\nMetropolis Light Italic\nMetropolis Medium Italic\nMetropolis Regular\nMetropolis Semi Bold\nMetropolis Semi Bold Italic",
+      "encoding": "utf-8",
+      "sha": "e7c7017fa304f359b93b6e8f662c204b1ec775a6",
+      "display_url": "https://github.com/hyperknot/openfreemap-styles/blob/006ea5796803ba2df4330888836cb0a8f17473b4/docs/quick%20notes/font-list.txt",
+      "display_title": "font-list.txt"
+    }
+  ],
+  "fontDirectories": [
+    {
+      "name": "Noto Sans Bold",
+      "path": "font/Noto Sans Bold",
+      "sha": "56ce7b531b8f9e41ecec1dbd58e7bbcac5a541bc"
+    },
+    {
+      "name": "Noto Sans Italic",
+      "path": "font/Noto Sans Italic",
+      "sha": "365b0c96951760d3d06d9472bed105a5046f7c61"
+    },
+    {
+      "name": "Noto Sans Regular",
+      "path": "font/Noto Sans Regular",
+      "sha": "1430ca9ecfc12dfa318597ab8ae2732c249619f2"
+    },
+    {
+      "name": "Open Sans Regular,Arial Unicode MS Regular",
+      "path": "font/Open Sans Regular,Arial Unicode MS Regular",
+      "sha": "528e7d3833f2627d13afb5671ae3fcffff16fa89"
+    },
+    {
+      "name": "Open Sans Semibold",
+      "path": "font/Open Sans Semibold",
+      "sha": "3c4cc5c421021df65738a3017ba95ca0430274fd"
+    }
+  ]
+}

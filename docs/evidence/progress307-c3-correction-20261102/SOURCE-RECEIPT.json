@@ -1,0 +1,67 @@
+{
+  "base": "3d4a2450548e602199fbe088bce3edde90dbe97b",
+  "glm_source": "ad74bcedbe9f50ed6000724b1accacbad5408dfb",
+  "glm_received_original": "6a8361eedfab6bf48b6bcd599c7c2bb1405824b7",
+  "files": [
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/ExerciseProgressScreen.kt",
+      "source_blob": "5ea92fe53b3d32c84a1c44de3ede7642e785e33a",
+      "received_blob": "5ea92fe53b3d32c84a1c44de3ede7642e785e33a",
+      "identical": true
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/Progress2027.kt",
+      "source_blob": "2802ad8a9d5c05d410c1c80804c1f3e02461b79d",
+      "received_blob": "2802ad8a9d5c05d410c1c80804c1f3e02461b79d",
+      "identical": true
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/ProgressAmbitionCapacities2027.kt",
+      "source_blob": "8e47fd732f67405741d9ea1e28765de48b367191",
+      "received_blob": "8e47fd732f67405741d9ea1e28765de48b367191",
+      "identical": true
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/ProgressAmbitionCapacitiesJourneyTest.kt",
+      "source_blob": "56e89cd456a47e94b493be15e73a70a94a8e9aef",
+      "received_blob": "56e89cd456a47e94b493be15e73a70a94a8e9aef",
+      "identical": true
+    },
+    {
+      "path": "experience-2027/src/main/kotlin/com/programmesport/experience/progress/AmbitionCapacityFacts.kt",
+      "source_blob": "d94994fa8192b33ebec31dbbcfb0133d9a745f6c",
+      "received_blob": "d94994fa8192b33ebec31dbbcfb0133d9a745f6c",
+      "identical": true
+    },
+    {
+      "path": "experience-2027/src/test/kotlin/com/programmesport/experience/progress/AmbitionCapacityFactsTest.kt",
+      "source_blob": "ed376a6023ba37ce555bc834985f3acb564bbb9c",
+      "received_blob": "ed376a6023ba37ce555bc834985f3acb564bbb9c",
+      "identical": true
+    }
+  ],
+  "facade": {
+    "source": "f10c1f35a8c9844eeed0ba895685791c075f21c7",
+    "path": "engine-core/src/main/kotlin/com/programmesport/chemin/c4/AmbitionCapacityReadBinding.kt",
+    "blob": "fdb5e9d9ac311fc491dc6eecaea8d224909e56c7",
+    "identical": true
+  },
+  "main_hook": {
+    "source": "4a6861892aa894d807b9e35d5e51206bd17db075",
+    "received": "9d9c545f248f326b255baf2dcf8a4834c63b8d4c",
+    "scope": "one line onInspectSource = proofInspector::open"
+  },
+  "claude": "369e578b6dd1213ea7aa3bf6327583eef4ca273e",
+  "directive": "CW-UX27-048",
+  "canonical_main_hook": {
+    "source": "908d0eb73a8a2f6625f7099c9cc393ee296f0f18",
+    "received": "d9e5f6dbb2c80dd849cd300640aa0b94919ac574",
+    "scope": "three Repository callbacks including stable full opaque revisions Flow, five lines supplied by C3"
+  },
+  "canonical_source_pattern": "BodyAmbitionBinding.kt@1bab164e02898ae7869176c2ff3bfb72fc1322db",
+  "checkpoint": {
+    "claude": "fdf0b050410118be3f82e57310ec5061c30b997b",
+    "candidate": "8ca027c3b9e69be1e3edd549d568e7ca93cced64",
+    "new_307_wording": false
+  }
+}

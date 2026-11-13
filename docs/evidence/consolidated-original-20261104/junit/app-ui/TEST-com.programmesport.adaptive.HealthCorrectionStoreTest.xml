@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.HealthCorrectionStoreTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:27:43.484Z" hostname="9539f5c5dc39" time="0.193">
+  <properties/>
+  <testcase name="correctionsSurviveDatabaseReopenReplayAndRevisionAndUndoIsDurable" classname="com.programmesport.adaptive.HealthCorrectionStoreTest" time="0.133"/>
+  <testcase name="failedCorrectionTransactionPreservesPriorDecisionsAndConfirmedRaw" classname="com.programmesport.adaptive.HealthCorrectionStoreTest" time="0.03"/>
+  <testcase name="idConflictCannotOverwritePriorPersonalDecision" classname="com.programmesport.adaptive.HealthCorrectionStoreTest" time="0.025"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

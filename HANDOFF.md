@@ -1,4 +1,188 @@
-# Convergence Experience #249 — 31 octobre 2026
+# V1 — consolidation opérationnelle du 5 novembre 2026
+
+Réception Studio supplémentaire : `fa92dfed` rouge causal (reprise autosave après correction bloquée), `1e2b6938` trois PASS/OS0 ; texte corrigé durable, dose appliquée inchangée. Full neuf des neuf modules réellement lancé sur `1e2b6938` à16:44:48UTC, sans filtre et avec compilation AndroidTest/Lint frais ; verdict en attente. Les sources ciblées antérieures restent distinctes, pas un Full composite.
+
+## État courant — correctifs locaux et qualifications distinctes
+
+Candidate locale issue de `615ac5b1` et de la garde de requête Assistant reçue ensuite, non publiée : correctifs de propriété des brouillons Studio/Planning, admission/contexte Assistant et confirmation Santé reçus ; leur présence ne constitue pas une qualification verte.
+Source `264f` close : 15 PASS / 1 FAIL, compilation AndroidTest/Lint exécutées, 0 erreur / 98 Warning / 8 Hint ; verdicts conservés séparément.
+Confirmation Santé baseline C8 : 1 FAIL causal ; Studio `420` : 1 FAIL causal ; Planning `23e` : 1 FAIL causal après cours canonique20h, deux révisions et zéro activité.
+Contexte Assistant même fil `e197` : échec NON CAUSAL reclassé après lecture du bytecode ; l’action sémantique après idle appelle le handler courant. Sur `81748e34`, 9 PASS/1 FAIL de ce témoin, OS1 ; AndroidTest/Lint frais0/98/8. Le protocole corrigé `f27169dc` atteint la frontière effet R2→R3 et échoue causalement ; `36df76c2` passe ensuite1cas/OS0 avec la garde. Production suivie identique817/36df ; native/Lint non sélectionnés sur ce seul supplément.
+Les neuf PASS de817 restent ciblés dans leur parent OS1, pas un succès global. [Réception brève et XML bruts](docs/evidence/v1-async-owners-20261105/RESULTS.md) ; les originaux et l’ancien témoin restent inchangés. Une qualification neuve des neuf modules est préparée après les changements de production.
+f220 : présence de la vue APP au décor implique par ordre du code retour de onCreate et de l’appel APP getMapAsync pour cette instance ; génération et callback livré non attestés. D52, SDK/GL, FullBE et livraison finale restent non déduits de ces ciblés.
+Tout le contenu ci-dessous est conservé ; les résultats récents précisent l’état courant sans réécrire les originaux historiques.
+
+## Réception D52 focus/retrait — sources distinctes
+
+`5c2de9f1` / `removingTheActualComponentCancelsItsTimerAndReinsertionStartsAFreshCounter` : retrait/réinsertion PASS dans parent OS1 (précondition du cas focus FAIL). `c898ce1f` / `actualWindowFocusLossExcludesHiddenTimeAndResumeUsesOnlyVisibleTime` : PASS/OS0 à14:01 UTC, vraie propagation ViewRoot Android/WindowInfo. Native/Lint non sélectionnés ; aucun SDK/GL/S21 acquis.
+
+Présentation sans observateur `2ace2d73` : PASS/OS0 distinct. P4 `fe020d65` : PASS dans parent OS1 ; contrelecture produit STOP → revue → confirmation → activité MEASURED unique, sans écriture avant confirmation ni dépendance à mapReady. JNI/S21 inconnu ; aucun quatre-PASS composite.
+
+Précision Claude #6659357438 et contrôle propriétaire #6659995584 reçus : aucun nouveau manifeste, revue d'archive ou rejeu de présentation. Originaux déjà produits conservés hors publication supplémentaire. f220 reste UNKNOWN : MapView trouvée à313ms, étapes APP onCreate/getMapAsync/callback indiscernables dans les traces existantes.
+
+Candidat `81ec7ac3` isolé/non fusionné, retry FALSE : cinq cas contrôleur/lifecycle et compilation AndroidTest/Lint en cours, verdict non anticipé. Aucun banc/signature/clé le5novembre.
+
+Source du parcours reçu : `756308124e8da658c8f954c9f6e4ee395481a5d0` (arbre `7c6010a4b426632844da92239beed9edb5ec17b2`). Réception documentaire Root intégrée ensuite dans `e6343a768fe5929f7a01b36ebab5352fb3c80241`. Les verdicts ci-dessous appartiennent à leurs SHA ; ils ne forment pas un Full composite. Aucune campagne physique aujourd’hui, aucun nouveau verdict S21.
+
+| Sujet | Source et preuve reçue | Verdict actuel / limite |
+|---|---|---|
+| Full global hôte | `bebf2b700fa544c26ff2e3dd288fbe87246a60f0`, [originaux FullBE](docs/evidence/full-bebf-red-20261105/README.md) | 6798 cas frais : 6797 PASS, 1 FAIL Grid.large, zéro skip ; gate FALSE conservé. Aucun Full global vert sur la source actuelle déduit des ciblés. |
+| Coach pause | RED `5067cd95…` puis GREEN `d842c7c424648ecd5a27eeb7544ce07910ae1042`, [Coach13](docs/evidence/coach-pause-green13-qualified-20261105/README.md) | 13 PASS : saisie 9 conservée après pause/minimisation/reprise et bilan, TrainingEngine12 ; nativecompile/Lint exécutés, 0 erreur / 98 avertissements / 8 Hint. Ce résultat n’est plus « attendu ». |
+| D51 précision et cinq textes Claude | RED `2699f44c…`, GREEN `4c141a410df8c176c0b6b70511b799c6d15ac7a6`, [D51 GREEN13](docs/evidence/d51-combined-green13-qualified-20261105/README.md) | UI1 + formats5 + moteur7 PASS, test UI inchangé ; callback SAVE exact, pas preuve Room reopen. Nativecompile/Lint exécutés, 0/98/8. |
+| D51 formulaire accessible | `75630812…`, archive `43fc00910358c10514fd3c74b93cc0bac07384943b4f97536b31498d808cbb8d`, contre-reçu D `d51-accessibility-archive-independent-review-20261105.json` | 1 PASS : largeur Compose 360dp, LocalDensity2, palette sombre + qualifier night ; texte sans overflow, actions défilées/48dp, callback unique 2401/720/respect true/FC null. Native/Lint NON SÉLECTIONNÉS ; pas Room reopen, IME, TalkBack, HC physique ni PNG inventé. |
+| D51 vraie persistance | `31d4e0dbdd484707dca0e868577a26883b66077b`, [Room1](docs/evidence/d51-room-reopen-qualified-20261105/README.md) | 1 PASS, OS0 réel 11:31:04.773296 UTC, gate TRUE et contre-réception D. Vrai formulaire → AppModel → Repository → fichier Room fermé puis rouvert : valeur2640.123456/historique exacts. Révocation simulée avant confirmation : aucune écriture. Provider et clé fixtures, pas HC physique ni mort de processus ; native/Lint non sélectionnés. |
+| Qualification AndroidTest/Lint | `e6343a768fe5929f7a01b36ebab5352fb3c80241`, [rapport](docs/evidence/native-lint-e634-qualified-20261105/README.md) | Compilation AndroidTest et Lint exécutés, OS0/gate TRUE, 0 erreur/98 Warning/8 Hint ; aucune exécution GL, APP native, appareil ou JUnit. |
+| Export Grid | [Grid3](docs/evidence/grid3-qualified-20261105/README.md), [sombre200](docs/evidence/grid-dark200-qualified-20261105/README.md), [original.large](docs/evidence/grid-original-large-nonreproduction-20261105/README.md) sur `e3e82cf7…` | Original.large : 1 PASS, 15 paires, une tentative06 stable, zéro mutation/rejet ; NON-REPRODUCTION instrumentée. Cause historique FullBE UNKNOWN, aucune branche de retry déclarée exécutée. |
+| D52 initial | `70e74b08d8548f823a075572a86e3bced504b5d5`, [52 originaux](docs/evidence/d52-initial-failed-20261105/README.md) | OS1 réel12:00:30.600926 UTC, 0 PASS/2 FAIL, gate FALSE. Compilation AndroidTest/Lint exécutées sur cette source changeant la production, rapport frais0 erreur/98 Warning/8 Hint, résultats séparés. Le premier assert ne distinguait pas absence et visibilité du texte ; aucune cause native déduite. |
+| D52 second ciblé | `16b1941431951711c919a73306be372545ff0996`, [61 originaux](docs/evidence/d52-second-failed-20261105/README.md) | OS1 réel12:15:21.322184 UTC, 0 PASS/2 FAIL, gate FALSE ; native/Lint NON SÉLECTIONNÉS. Diagnostic : overlay absent à frame45312, viewport360×380 ; GPS3fixes/20s/statistiques/trace/STOP atteints, mais confirmation P4 absente : invariance complète NOT_PROVEN. Aucun succès composite. |
+| D52 diagnostic réel | `fe020d65f82bed0dea4aa0a5dd4d25a79e0d6bfa`, [77 originaux](docs/evidence/d52-third-mixed-20261105/README.md) | OS1 réel12:51:23.513382 UTC, 1 PASS(C service→P4 canonique) / 1 FAIL(B timer), gate FALSE ; nativecompile/Lint frais0/98/8. Vrai compteur3.728s, segment de visibilité1.5s non appliqué avant l’avance virtuelle. Probe peut perturber ; aucune réparation S21 déduite. |
+| D52 présentation sans observateur | `2ace2d73acddc0973ddf8460dd81377e87ad8b10`, [59 originaux](docs/evidence/d52-default-null-qualified-20261105/README.md) | 1 PASS SDK34, OS0 réel13:15:48.685247 UTC, gate TRUE : observateur réellement NULL, entrées composées avant budgets,5s visibles cumulées/pause/masquage/font2/sombre/360×380/contenu maintenu/rappel logique courant. Native/Lint non sélectionnés, Main identiquefe020. Focus et retrait reçus séparément ci-dessus ; pas de2PASS recomposés avec C. |
+| Carte native / S21 | SDK API34, Compose API34 et API35 : trois campagnes distinctes, chacune 4 PASS ; dernier appareil installé `f220864f…` | Smokes HARNESS : NON_REPRODUCTION_NO_CULPRIT, pas budget physique 1s ni pixels/offline. S21 f220 : writer FAIL avant callback, reader NON EXÉCUTÉ. Blocage produit non résolu par ces smokes ; A/B reprennent l’attente UI et les preuves disponibles sans cause SDK inventée. |
+| Publication Git | [rétablissement et originaux](docs/evidence/git-401-recovery-20261105/README.md), push normal central/intégration vérifié jusqu’à `98facb3312b9dcf064575ca0599805118886f705` | Transport rétabli ; cause du 401 UNKNOWN. Les mentions «401 actif/publication bloquée» ci-dessous sont historiques, pas l’état courant. L’admission fonctionnelle d’une source n’implique pas sa publication. |
+
+[Archive a11y et deux contre-reçus D](docs/evidence/d51-accessibility-qualified-20261105/README.md) intégrés dans le commit documentaire `e6343a76…`, paquet SHA256 ci-dessus. Les originaux hors dépôt restent conservés sans écrasement.
+
+Bloquants et risques encore séparés : réception carte physique/offline sur une source corrigée ; cause de l’ancien export Grid inconnue ; qualification globale actuelle non acquise par addition des ciblés. Les réceptions CW0818+2/visa, C14 scène/région selon oracle et mesure de latence HC restent des réceptions distinctes tant que leurs originaux ne sont pas reçus. Les protections cloud restent actives ; le plafond local n’est pas présenté comme une garantie de facturation fournisseur. Aucun arbitrage Claude n’est modifié ici. Wear/direct restent V2.
+
+Revues complémentaires en lecture seule : F maintient Grid UNKNOWN sans nouveau rejeu causal utile ni nouveau blocage V1 inventé ; D ne trouve pas de défaut causal supplémentaire à la jonction Coach ; B relie les protections de confidentialité aux preuves existantes. Le test Room final sur `31d4e0dbdd484707dca0e868577a26883b66077b` est clos 1 PASS/OS0, avec contre-réception indépendante ; la portée et les fixtures figurent dans sa ligne propre ci-dessus. Compilation AndroidTest/Lint sur `e6343a768fe5929f7a01b36ebab5352fb3c80241` close OS0 à 11:25:49.615441 UTC, gate TRUE, source/SDK/helpers inchangés : tâches exécutées et rapport frais, 0 erreur / 98 Warning / 8 Hint. [Reçu et première tentative infrastructure séparée](docs/evidence/native-lint-e634-qualified-20261105/README.md). Aucun test JUnit sélectionné, GL/APP/appareil non exécutés. La première tentative arrêtée avant toute tâche par l’isolation réseau reste OS1/gate FALSE. Claude a répondu au relais UX par [D-52](docs/carte/DECISION-CLAUDE-D52-CARTE-QUI-NE-S-OUVRE-PAS.md), reçu intact dans `bc3cbd4ae42cfa742890c2d4446025cf0b9109a0`. Message seul après 5 s intégré localement ; deux ciblés rouges conservés dans leurs lignes propres, continuité désormais reçue sur le seul cas C PASS de fe020 (parent OS1), sans verdict global vert. Le contrôle sans observateur2ace est reçu séparément ; ses transitions de snapshot sont synchronisées avant chronométrage, sans changer le compteur de production ni ses durées. Focus Android et retrait réel sont reçus séparément ci-dessus. Le retry reste différé jusqu’à qualification des rappels tardifs.
+
+Les [sept places observées à 11:41:45 UTC](docs/evidence/v1-seven-place-matrix-20261105/MATRIX.md) détaillent mission, branche, livrable, statut et suite à cet instant seulement. Le [préflight signing](docs/evidence/surface-signing-preflight-20261105/README.md) bloque la recette surface avant SDK/build faute de provision admissible ;16tests Python réussis, aucun assemble, clé ou verdict natif. Les trois premières campagnes D52 gardent leurs verdicts0/2,0/2 puis1/1 et OS1 ; le contrôle default-null est un autre ciblé1PASS/OS0. Aucun résultat ne réécrit les autres. [Matrice de réception actualisée](docs/evidence/v1-delivery-matrix-default-null-20261105/README.md) ; [discriminant natif et témoin encore manquant](docs/evidence/native-generation-discriminant-20261105/DISCRIMINANT.md).
+
+Livraison privée : consolider code et preuves sur la branche privée/PR285 ; traiter les blocages réellement reproduits et figer un SHA avec sa matrice de réception ; préparer ensuite le dossier de livraison au propriétaire avec verdicts et limites explicites. Les exigences de qualification de la voie choisie restent applicables : aucun composite ne remplace ses rapports originaux. Ce document ne lance ni campagne, ni publication Release, ni opération main, ni signature ou clé nouvelle.
+
+Instant des sept places observé par `list_agents` le 5 novembre à 11:13:12 UTC, juste après réaffectation des six agents par Root :
+
+| Place | Agent | État observé |
+|---|---|---|
+| Intégrateur | Root | RUNNING |
+| A | outdoor_repair | RUNNING |
+| B | assistant | RUNNING |
+| C | health | RUNNING |
+| D | journeys | RUNNING |
+| E | delivery_intake | RUNNING — ce patch documentaire |
+| F | qualification | RUNNING |
+
+Ce tableau décrit cet instant seulement, sans garantir des processus futurs ni une activité en arrière-plan. Les périmètres détaillés relèvent des réaffectations Root du relais propriétaire #6656364116.
+
+---
+
+<details>
+<summary>Tout l’historique antérieur — preuves et verdicts conservés sur leurs sources, pas l’état courant</summary>
+
+<details>
+<summary>Historique conservé — états antérieurs, dont transport 401 et Coach encore attendu ; ne pas les lire comme état courant</summary>
+
+# V1 — réception du 5 novembre 2026, publication restaurée et ciblés Coach/D51 reçus
+
+**Code D51 corrigé et visa documentaire Claude publiés surb8ad ; Coach13 et D51 GREEN13 reçus sur leurs sources propres. Aucun nouveau correctif MapLibre S21 démontré.** Les corrections Santé89ff (index browse) et Planningdcda (propriétaire du formulaire) restent inchangées. Les preuves suivantes gardent leurs SHA/scopes propres ; elles ne constituent pas une somme globale.
+
+**[FullBE clos](docs/evidence/full-bebf-red-20261105/README.md)** :6798cas frais/6797PASS/1FAIL/0SKIP, OS1 à03:21:19, sourcebebf2b70, AndroidTest/Lint EXECUTED0erreur/98warnings/8hints, source/SDK/helpers inchangés. SeulGridFinishTourCaptureTest.large refuse une paire PNG/arbre dont la racine a changé ; les deux arbres de cet échec n’étaient pas enregistrés, donc cause exacteUNKNOWN. Les quatre rouges Santé/Raster du full21ea ne sont plus présents, mais ce fullBE reste rouge. Cinq opt-ins réussissent, un échoue ; les cinq groupes d’exports présents ne valent pas45pairesGrid admises.
+
+**[Grid3ec5 clos vert](docs/evidence/grid3-qualified-20261105/README.md)** :3cas frais PASS,45PNG+45arbres réellement inclus et vérifiés, OS0 à03:35:53, native/Lint EXECUTED0/98/8. Le helper refuse toujours l’instabilité, garde les rejets et admet uniquement même racine/arbre/bounds ; trois essais maximum et contrôle final d’admission10s, pas arrêt dur des APIsCompose bloquantes. ZÉRO rejet est survenu dans ce ciblé : la branche de réacquisition n’est pas déclarée exécutée. Les anciens exports sont conservés séparément.
+
+**[Trust4 sur4d89759e clos vert](docs/evidence/trust4-qualified-20261105/README.md)** :4nouveaux cas frais PASS, OS0 à03:50:02, source/SDK/helpers identiques. Deux contrôles DataStore/FrameworkSQLite établissent rollbackSQLpartiel et annulationpage2 avec reprise/stamp stable/refus canonique ; deux parcours AppModel/Room établissent refus tardif sans contamination du nouveau formulaire et vraiUndo de l’ancien commit. Aucune nouvelle modification produit. Compilation AndroidTest/Lint NON SÉLECTIONNÉES, aucun rapport hérité admis ; pas de preuveGalaxyWatch.
+
+**Natif : trois campagnes distinctes réellement reçues.** [SDK419511/a174](docs/evidence/native-sdk-a174-four-pass-20261105/README.md), [ComposeAPI34419588/0f](docs/evidence/native-compose-0f-api34-four-pass-20261105/README.md) et [ComposeAPI35419646/188](docs/evidence/native-compose-188-api35-four-pass-20261105/README.md) ont chacune02a×2/f220×2 et donnentNON_REPRODUCTION_NO_CULPRIT. API35 est clos SUCCESS à04:44:27 ; callbacks02a2125,50/1476,82ms etf2201851,40/1979,52ms, sous le seuil diagnostique5s, pas le budget physique1s. Root a vérifié directement APIs/source/ref/workflow/artifact13388647859 et digest44776d6f…, puis reclassé les bruts avec le parseurGit188 ; C/F authentifiés. CallbackHARNESS seulement pourCompose ; productionCallbackSeparatelyObserved=false, aucunpixel/cache/S21 réparé. OriginauxZIP horsGit intacts, dérivéeAPI35 à36payloads byte-exacts et chemins normalisés documentés. Pas de replay des campagnes acquises.
+
+**Écart restant investigué :** [table des transitions](docs/evidence/map-transition-matrix-20261105/README.md) et [source officielle3359](docs/evidence/maplibre-upstream-ready-review-20261105/REVIEW.md). Un réattachement rapide TextureView sousAndroid15 est une hypothèse, pas la cause f220 : anciensSDKupstream, aucundetach effectif niSurfaceLost f220 établi. Prérequis quatrePASSAPI35 désormais reçu ; harnais/recette réceptionnés localement, compilationAndroidTest en cours dans le ciblé7e6. Quatre perturbations nouvelles0/25ms×02a/f220 sont prévues, sans nouvelle calibration ni bisection ; aucun ref diagnostic poussé ni exécution surface acquise. Parser corrigé après contre-exemple de setup invalide,13testsPythonPASS ; APPD20 protégé, variante publiqueHARNESS seulement, aucune clé/permission/lock/backend modifié.
+
+**[Sombre200% réellement reçu](docs/evidence/grid-dark200-qualified-20261105/README.md)** : source61fa2c61, OS0 à04:34:45.556850UTC, un cas frais PASS,15PNG+15arbres et quatre probes originaux vérifiés ; zéro rejet, aucun rejeu des45 anciens exports. Activity fontScale2/night33/360dp ; Studio«Ajouter» atteint après scroll6, Paramètres passe de1014 à6976/max6976 et08c montre son véritable pied. Compilation AndroidTest/Lint NON SÉLECTIONNÉES. Relecture indépendante des15PNG : aucune action inaccessible démontrée, aucun visa esthétique/physique déduit. Le libellé Health/Planning résiduel dans un champ du SUMMARY ne décrit pas la sélection réelle largeDark. Les15 captures claires200% restent attachées àec5 et sa configuration2f, sans scalar runtime inventé. Le clamp attribution Outdoor1.3 est explicite et inchangé.
+
+**Corrections utiles en qualification séparée** : source tests seuls6b1f8495, OS1 et deux FAIL réellement authentifiés dans les XML : arrêt Assistant sans ContentDescription (ligne39, bouton/clic présents) et intervalle HC inconnu finissant àfrom effectivement admis au preview (ligne134). La sélection prévoyait trois cas ; le filtre de méthode exacte a omis la variante Assistant[34]. SUMMARY original garde expectedRedPatternConfirmed=false/gatePassed=false ; complément uniquementSDK34 prévu, aucun rejeu des deux rouges acquis. Les deux correctifs de production sont appliqués sur la branche de développement et attendent leur qualification verte : libellé accessible existant«Arrêter l’attente», intersection stricte des intervalles avec point instantané àfrom conservé. Données connues/en attente, suppressions, confirmation et protections cloud restent inchangées. Aucune réussite verte anticipée.
+
+**Suites réellement closes** : le complément uniqueAssistant[34] reproduit le rouge à04:47:34.475134UTC, sans rejeu des deux acquis. Le cibléef7 est clos OS1 :1PASSHC et2FAILAssistant plus loin àligne43, après réussite des assertions ContentDescription/Role/OnClick. CompilationAndroidTest/Lint EXECUTED0erreur/98warnings/8hints, source/SDK/helpers identiques ; gatePassed=false conservé. Le supplément TESTSEUL aprèsclic garde toutes les assertions : les deuxSDK Assistant passent entièrement sur7e6. Ce mixte reste OS1/2PASS/1FAIL, car le test Coach demande un ScrollTo sur son en-tête fixe avant pause ; aucune causalité du brouillon n'est attribuée à cet échec. Native/Lint y sont également EXECUTED0/98/8 et sources identiques.
+
+**Coach : vrai rouge séparé sur5067cd95** après correction d'une seule action de fixture. Une saisie9répétitions, pause/minimisation/reprise réelles puis validation produisent8répétitions canoniques : FAIL assertion52, OS1, source/SDK/helpers inchangés. AndroidTest/Lint NON SÉLECTIONNÉS et aucun rejeu Assistant/HC. Correctif de production reçu ensuite : la projectionRAM de pause conserve le Work précédent pour la seule clé/seed du brouillon ; commandes/rendu pause, repos/transition et réinitialisation d'une nouvelle série restent inchangés. Aucun schéma persistant modifié. Qualification CoachUI1 + TrainingEngine12 préparée avec nativecompile/Lint frais, résultat encore attendu.
+
+**[Publication rétablie et vérifiée](docs/evidence/git-401-recovery-20261105/README.md)** : lecture Git officielle de nouveau valide, cause du 401 et de son rétablissement UNKNOWN. Sauvegarde complète refs/WIP importée et contrôlée avant les vrais push : secours d'abord, puis central/intégration/PR285 exactementd842 avec les parents et l'arbre d'origine. Aucun nouveau runtime, secret, force-push ou commit de code recréé par API. Les96worktrees/45sales restent intacts. Le scénario natif surface est compilé7e6/Lint0, mais aucun nouveau ref diagnostic poussé ni run exécuté ; priorité au discriminant upgrade/cache demandé par Claude, actuellement conditionné aux APK/certificats/sondeAPP admissibles.
+
+**[Coach GREEN13 réellement reçu](docs/evidence/coach-pause-green13-qualified-20261105/README.md)** : d842, OS0 à05:38:19.522036UTC,13PASS sans ignoré, CoachUI1+TrainingEngine12, mêmes tests que le rouge causal. Bilan et relecture Repo contiennent9répétitions et une seule activité ; rotation/processdeath ne sont pas revendiqués. Nativecompile/Lint EXECUTED0erreur/98warnings/8hints, source/SDK/helpers inchangés. Les anciens rouges de fixture et du produit restent séparés.
+
+**[D51 précision et visa cinq textes](docs/evidence/d51-combined-green13-qualified-20261105/README.md)** : vrai rouge UI2699, OS1/1FAIL, champ2640,12 au lieu de2640,123456 après utilisation explicite, assertion79. SAVE après cette assertion non exécuté dans le rouge. Quatre préremplissages corrigés par le formatter exact existant ; cinq reformulations Claude0c927 reçues sans toucher P4/origine/manuel/prorata. GREEN4c141 clos OS0 à10:32:10.939700UTC :13PASS/0ignoré, UI1+formats5+mesures7, AndroidTest/Lint EXECUTED0erreur/98warnings/8hints, source/SDK/helpers identiques. Même test UI que le rouge ; champ exact et callback SAVE2640.123456 désormais vérifiés, sans prétendre une réouverture Room ou un fournisseur HC physique. C contre-réception close. Mergeb8ad incorpore le commit documentaireClaude0c927 intact avec deux seuls fichiers docs ; code production byte-identique au GREEN. Central/intégration/PR285b8ad contrôlés par API indépendante.
+
+**[Grid original.large instrumenté](docs/evidence/grid-original-large-nonreproduction-20261105/README.md)** : sourcee3e82, OS0/1PASS,15paires PNG/arbre admises, native/Lint NON SÉLECTIONNÉS. Une seule tentative06, zéro mutation/rejet ; arbres avant/après/final SHA963f1011… identiques, même racine1/bounds360×800, PNG réel31954107… vérifié. Contexte et horodatages du clic/dernier scroll conservés ; marqueurs sémantiques observés ne prouvent pas l'état interne du chargement. Fenêtre observée34,653ms, capture30,705ms, pas une mesure du coût total ni de performance non instrumentée. Verdict NON_REPRODUCTION instrumentée ; cause historique FullBEUNKNOWN et son gate rouge conservés, branche de réacquisition non déclarée exercée. Aucun nouvel assouplissement ni correctif produit pour une cause non démontrée.
+
+**[Upgrade carte demandé par Claude](docs/evidence/native-upgrade-feasibility-20261105/FEASIBILITY.json)** : sources02a/f220/package/version59 et formatPSM1 compatibles, mais zéro APK dans le périmètre borné de119dossiers diagnostiques inspectés. Aucune paire source/certificats déjà autorisée établie ; APP reste inobservable hors D20 protégé et cache géographique peuplé non attesté. Recette conditionnelle contre-revueF, NON_EXÉCUTABLE avec les provisions actuellement prouvées ; aucune clé, signature, sonde de contournement, matrice AVD frais ou exécution inventée. L'absence d'APK n'est pas une preuve d'absence globale sur d'autres machines.
+
+**P0 physique et livraison :** f220 reste le pin installé, writer sansgetMapAsync, reader avion NON EXÉCUTÉ. Aucun appel au banc le5novembre. CW0818+2, C14premièrelectureutile, latence fournisseurHC, arbitrage plafondcloud avantenvoi et véritable visa final restent ouverts. D51minimumHC ; Wear/SamsungdirectV2. Aucun nouvelAPKsigné, keystore, effacement, main/Release ou livraison finale. PR32927532inchangée déjà reçue, PR307fermée sans fusion.
+
+Les sections ci-dessous conservent les états historiques sur leurs sources.
+
+
+</details>
+
+---
+
+
+# V1 — réception du 5 novembre 2026 (Paris)
+
+**Dernière source qualifiée : `aa713cc04c8182a8a2d0eb7a98b7b7f936ce0c48`**, arbre `8f6d10243bdc14e92d0f1caf188f795fa151b1d4` : **15 tests frais PASS**, cinq classes exactes, compilation AndroidTest et Lint exécutés, zéro erreur / 98 warnings / 8 hints, sources et SDK inchangés. [Preuves brutes et limites](docs/evidence/map-lifecycle-gateway-aa713-20261104/README.md). Les tests couvrent le nettoyage après exception, le vrai LifecycleRegistry sous SDK34/36, la sonde RAM et le gateway Android Health Connect avec un client SDK contrôlé. Les smokes SDK de88 et Compose83d ainsi que le harnais APP/HARNESS sont compilés ; aucune exécution GL ou fournisseur physique n’est acquise ici.
+
+**Pin réellement installé : f220** `f220864f5f3cea81e64e2f42c48843a61ff28fa2`, arbre `269be7a83cb3309a49aa027e701030f321323c1b`. [Reçu physique](https://github.com/paulhug/programme-sport/pull/285#issuecomment-6643049378) : writer FAIL après66,774s, première MapView à+313ms mais map_async_ready=0, aucun PixelCopy ; reader avion NON EXÉCUTÉ. Aucun verdict sur le cache. Les acquis02a froid915ms/en ligne868ms/chaud89ms restent distincts. **Aucun appel au banc le5novembre**, selon [6644397394](https://github.com/paulhug/programme-sport/pull/285#issuecomment-6644397394) ; continuer les travaux indépendants sans changement de clé, signature ou données.
+
+**D51 minimal reçu** :55 tests frais PASS sur2d164460, processus initial rouge pour deux erreurs Lint, corrigées exclusivement par indentation2c96. La réception04fb exécute AndroidTest/Lint sans erreur et trois tests de diagnostic frais ; aa713 ajoute les trois tests directs du gateway réel, tous PASS. [Original55/Lint2 et parité](docs/evidence/d51-minimum-20261104/README.md). HC propose des mesures sur intervalle exact/même origine avec aperçu et confirmation ; aucune saisie écrasée ni score automatique. Wear et Samsung direct restent V2, WIP conservés hors intégration.
+
+**Chemin/formulaires** :14 cas frais PASS surc26 avec AndroidTest/Lint0erreur ; trois vrais rouges préalables et archives conservés (deux adoptions commitées annoncées REFUSED, un brouillon suivant effacé). [Preuves](docs/evidence/chemin-form-c26-20261104/README.md). [PR329](docs/evidence/minimax329-selective-reception-20261104/README.md) examinée avec contrôle indépendant : ses dix fichiers sont déjà reçus/adaptés, aucun ancien HEAD à réimporter. Le full6692 E07 reste attaché à sa propre source ; aucun total composite n’est fabriqué.
+
+**Diagnostic natif CI375a clos en INFRA** : le build strict02a a réussi en17m1, puis l’émulateur a refusé de créer userdata (4122Mo libres pour7373Mo requis), avant tout guest, installation ou callback. [Original et reçus](docs/evidence/native-ci-375a-infra-20261104/README.md). La reprise exacte `diagnostic/native-ready-v1-recovery-20261105` corrige l’espace du runner éphémère et réutilise les mêmes APK sur deux AVD frais ; aucune baisse des seuils, ancien run intact. Tests et revue indépendants favorables, exécution à recevoir. Le complément Compose reste fermé faute du vrai reçu SDK quatre PASS. [Relais courant](https://github.com/paulhug/programme-sport/pull/285#issuecomment-6645187281).
+
+**Réserves actives** : création native et reader D50, CW081 (huit cartes et deux attributions), C14 scène/région selon première lecture utile, latence fournisseur D51 et véritable visa privé final Claude. Une APK, un run CI ou une campagne hôte ne clôt pas la livraison. Les sections suivantes sont historiques sur leurs propres sources.
+
+---
+
+# État actuel — 4 novembre 2026, après le full E07
+
+**Qualification complète reçue sur `e07da8e4f65636fec6c68123c439e226a371013f` :6692 cas frais,6692PASS/0FAIL/0ERROR/0SKIP.** Neuf tâches JUnit exécutées, six méthodes opt-in et cinq groupes d’exports reçus réussis ; compilation AndroidTest et Lint EXECUTED,0erreur/98avertissements, source3871entrées et SDK inchangés. [SUMMARY avec `gatePassed=true`](docs/evidence/final-e07-full-20261104/SUMMARY.json), [réception](docs/evidence/final-e07-full-20261104/README.md). Archive brute1261fichiers/2170682octets SHA256 `c062bba5c8929ac1e6be7ed62fac066e211a6382db7c1638b48e79c363ab1de2`. Les anciens rouges restent archivés ; ils ne sont ni effacés ni additionnés à ces6692cas.
+
+**Le premier lot de la nouvelle intégration est distinct : `7a0ae6767d083db0eb3bd19fe81cd813fcc3bdc0`, avec un WIP réseau à trois états.** Son code cache/fraîcheur et les modifications suivantes ne bénéficient pas par transfert du full E07. La contre-épreuve CLOCK indépendante a réellement échoué : après attente3,115s pour une politique3s, le SDK reçoit `max-age=0` tandis que mémoire et disque déclarent encore frais. L’âge est évalué avant la file d’attente, les instants de rétention après celle-ci. Le supplément CLOCK2 (`ab8ea3ca…`) ferme cette fenêtre : les deux sondes indépendantes inchangées passent après2112ms/2s et3111ms/3s, avec SDKmax-age0 et aucune fraîcheur mémoire/disque. Cette réception hôte est distincte de la qualification Gradle du lot intégré, encore à exécuter ; aucun nouveau GO physique. La réutilisation vieillie attend ses contrôles finaux de politique et d’état OS au callback. Le nettoyage natif après exceptionSDK et le contrôle génération Santé après accès suspendant sont également reçus en tests hôte isolés, sans promesse d’atomicité globale consentement/écriture.
+
+**Dernière paire installée : source02a9** `02a9f791cd0153d42258afa4032842a6c8d0e43a`, arbre `1f96a0b01fc83f35e417c9cc97ca8d3d5a11d8ec`. [Reçu physique6640275158](https://github.com/paulhug/programme-sport/pull/285#issuecomment-6640275158) :4JUnit/3PASS/1FAIL/0ignoré ; froid915ms, reader en ligne868ms et chaud89ms acquis. Hors ligne après mort :0géographie/44témoins/10008ms,0hitcache et0tentativeSDK valide, aucun réseau actif. Ce rouge reste ouvert, aucun FPS mesuré.
+
+La paire02a exacte est admise avec les dix départs antérieurs, signature historique, Room18, UID/permissions/provider/autorités/marqueur/données/caches conservés. [Admission](docs/operations/D20-CONTROLLED-UPGRADE.md), [ordre minimal E07](docs/carte/CW065-BANC-DYNAMIQUE.md). Après correction qualifiée et GO sur un nouveau SHA/arbre exacts seulement : préparation indispensable d’une nouvelle référence → mort du seul paquet D20 → mode avion extérieur → reader hors ligne indépendant, même SHA/run. Aucun rejeu des campagnes en ligne/chaud acquises, C18, suivi, KeyInfo ou32captures ; aucun effacement ni nouvelle clé. Le banc Windows existant reste détenteur de la signature historique ; aucune nouvelle paire n’est présumée construite.
+
+Ce full hôte n’est ni une APK, ni un résultat appareil de la nouvelle intégration, ni un visa final ou une livraison privée finale. Les états de processus doivent être relus dans les sorties root persistées ; aucune exécution n’est annoncée en arrière-plan par cette passation. Les sections suivantes sont l’historique de leurs sources, supplanté pour l’état courant.
+
+---
+
+# Reprise exécutable — 4 novembre 2026
+
+Code courant qualifié7ea36f63436ccc5e84d1dc1f86722dd4f4334ece, arbrecf628514737281610da3e7179146369a3b33dd23.8cas fraisPASS/0SKIP, compilations AndroidTest/Lint exécutées0erreur106warnings,3316entrées/SDK inchangés. [Preuves complètes et passation](docs/evidence/cw082-final-reception-20261104/README.md). Défaut de notification corrigé après contre-épreuve réellement rouge ; fixtureLifecycle synchronisée sans modifier garde/journal. Full29 conserve6631PASS/2FAIL/0SKIPsur6633, preuves intactes ;26cas parent séparés. Aucun full global frais7ea revendiqué.
+
+Pin bancaire inchangé980fd149, preuves/relaisB52 et GO6635638543 ;depuis834, carte puisCW0818+2. Dernier banc idle faute de paire APK sur PC, signature D20 historique disponible sur Windows et absente du cloud. [Clarification de préparation](https://github.com/paulhug/programme-sport/issues/347#issuecomment-6636547154). Aucun nouveau build/binaire980 présumé ; C18 acquis non rejoué.
+
+La qualification8 est fermée et collectée ; aucun Gradle nécessairement actif après cette clôture. Prochaines actions : actualiser la demande CIvalidation seule sur le HEAD documentaire publié (source/workflow identiques), réceptionner assemblage/mesures980 et nouveaux visasClaude, corriger toute défaillance réelle. APIActions du cloud Forbidden et pas de commande pour réveiller la sessionWindows ;pas de clé nouvelle/transférée ni détourADB. [Arbitrage privé/caméra](https://github.com/paulhug/programme-sport/pull/285#issuecomment-6636074508) reste ouvert ;gate et horloge protégés.
+
+---
+
+# Qualification980 et prochaine paire de banc — 4 novembre2026
+
+Source980fd149f591acd345a5bdc1fe7d1f59c6942fea, arbre5aded5e2ca933aa86712d4aad986157de521a51c :28cas fraisPASS, AndroidTest compile/Lint exécutés0erreur106warnings,3314entrées/SDK inchangés. [Preuves et relais prêt](docs/evidence/cw082-980-qualified-20261104/README.md). Départ834 installé ; carte writer/reader puis8cartes+2bandeauxCW081, C18 acquis exclu. Aucun nouvel APK ou résultat physique980 encore reçu.
+
+Le full6ba conserve son rouge Phantom ; sa correction passe dans les28cas980, sans transformer cette provenance en full frais global. L’anticipation caméra CW082read-only après déverrouillage est maintenant intégrée séparément ;26cas, compilation AndroidTest et Lint restent à exécuter sur son nouveau commit. [Réception](docs/evidence/cw082-camera-read-ahead-20261104/README.txt). Elle ne fait pas partie de980.
+
+---
+
+# État courant — 4 novembre 2026
+
+Le banc a installé83415aad sans effacement : C18 acquis (163,4ms pour10k,430FrameMetrics/0perte/cleanup), carte baseline refusée premièrePixelCopy1088ms, reader non exécuté. [Reçu](https://github.com/paulhug/programme-sport/pull/285#issuecomment-6633950724). Aucun FPS mesuré.
+
+Développement : CW0816ba qualifié32cas/native/Lint0erreur106warnings ; full6ba6623cas/6622PASS/1PhantomFAIL/0SKIP, original conservé. Correctifs intégrés : footways sous les rues, collecte sans attente idle avec diagnostics, baseline834 exacte et helper Phantom stabilisé. Qualification28/native/Lint à lancer sur le prochain commit propre. [Preuves](docs/evidence/cw082-integration-20261104/README.md). Aucun nouveau GO ni APK revendiqué.
+
+Claude e6597 (CW082) reçu documentairement ; C18 acquis et ordre carte puis8captures+2attributions. L’anticipation de lecture caméra production avance isolément ; elle doit préserver verrouillage, contexte privé et absence de lecture hors chrono du banc. C14 scène/région et véritables visas finaux restent ouverts.
+
+---
+
+# Réception active — 3 novembre 2026
+
+Convergence unique : `codex/convergence-experience-20261102`, [PR285](https://github.com/paulhug/programme-sport/pull/285). Le mandat de direction continue du propriétaire est en tête de PROJECT-LAWS ; les sections antérieures ci-dessous sont historiques dans les points remplacés.
+
+Candidate de banc figée : source16 `9df4092461a2496aa23cfeb12f6dea148ebe00b6`, SDK Samsung officiel et signature existante, [artefacts et recette](docs/evidence/candidate16-private-20261103/README.md). Qualification hôte :114cas uniques,110PASS+4SKIP, [preuves et limites](docs/evidence/mandate16-integrated-20261103/README.md). AppModel1/1 et Five8/8 physiques source12 restent acquis, reconnus par Claude CW070 ; ce verdict ne vaut pas visa final.
+
+Le développement continue séparément de cette candidate : arrêt natif LiteRT0.16 reçu dans source17 `0c5639c3b833effb4ad19f27f505603a1b827236`, puis corrections de restauration, guidage et formulaires. L'interruption Windows et les WIP ont été consignés dans [le checkpoint](https://github.com/paulhug/programme-sport/pull/285#issuecomment-6609215397) ; [reprise effective et préservation](https://github.com/paulhug/programme-sport/pull/285#issuecomment-6609644952). Codex Test Local porte les essais S21+ ; Work ne les exécute pas. Le vrai visa final reste à recevoir.
+
+---
+
+# Convergence Experience #249 - 31 octobre 2026
 
 [PR brouillon #249](https://github.com/paulhug/programme-sport/pull/249), branche `codex/experience-convergence-batch-20261031`, issue de #246 `e549c3b6`. Source compilée/testée `202c059d972d81082bc48b58e48aaac7368b14bb` ; suivi de workflow/proofs au HEAD final. Reçus sélectifs : #245 `f1875316`, #244 `d83c5da1`, #248 `fe9526ec`. Pas de copie massive des archives ; aucune branche source ni convergence/main modifiée.
 
@@ -252,3 +436,5 @@ Branche `codex/experience-convergence-p4-20261027`, base Claude `23123626`. Réc
 ## Checkpoint Santé dense / C5 — 29 octobre 2026
 
 Optimisation numérique des projections et canonisation source à identité inchangée ; réception exacte de #238 candidate documentaire. [Implémentation et protocole comparatif](docs/evidence/health-performance-c5-20261029/IMPLEMENTATION.md). Qualification native comparative requise avant clôture ; les anciens résultats ne sont pas renommés. C2 fermé, M4 PROPOSED, PHANTOM-02 ouvert et SEC-O2 inchangé.
+
+</details>

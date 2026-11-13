@@ -55,13 +55,19 @@ class OutdoorRecordingJourneyTest {
         try {
             service.onStartCommand(started,0,1);waitFor {app.outdoorRecording.state.value.phase==OutdoorRecordingPhase.RECORDING}
             assertEquals("planned-15km",app.outdoorRecording.state.value.metadata!!.routeId)
-            compose.onNodeWithTag("recording-distance").assertTextContains("données insuffisantes",substring=true)
+            compose.onNodeWithTag("recording-distance").assertTextContains("Recherche du GPS…",substring=true)
             compose.onNodeWithTag("recording-pause").performScrollTo().performClick();service.onStartCommand(nextIntent(),0,2)
             waitFor {app.outdoorRecording.state.value.phase==OutdoorRecordingPhase.PAUSED}
             compose.runOnIdle {shown=false};compose.waitForIdle();compose.runOnIdle {shown=true};compose.waitForIdle()
             compose.onNodeWithTag("recording-phase").assertTextContains("En pause",substring=true)
             compose.onNodeWithTag("recording-resume").performScrollTo().performClick();compose.onNodeWithTag("recording-confirm").performClick()
             service.onStartCommand(nextIntent(),0,3);waitFor {app.outdoorRecording.state.value.phase==OutdoorRecordingPhase.RECORDING}
+            compose.onNodeWithTag("recording-stop").performScrollTo().performClick()
+            compose.onNodeWithText("Continuer").assertExists()
+            compose.onNodeWithText("Supprimer").assertExists()
+            compose.onNodeWithTag("outing-command-cancel").performClick()
+            assertEquals(OutdoorRecordingPhase.RECORDING,app.outdoorRecording.state.value.phase)
+            assertNull(shadowOf(app).nextStartedService)
             compose.onNodeWithTag("recording-stop").performScrollTo().performClick();compose.onNodeWithTag("recording-confirm").performClick()
             service.onStartCommand(nextIntent(),0,4);waitFor {app.outdoorRecording.state.value.phase==OutdoorRecordingPhase.FINISHED}
             compose.onNodeWithTag("recording-trace-expand").performScrollTo().performClick()

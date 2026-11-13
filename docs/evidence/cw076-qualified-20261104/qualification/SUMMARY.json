@@ -1,0 +1,463 @@
+{
+  "source": "8fc99ce0d273174b479ba6c803334828c0cedc62",
+  "phase": "phase2",
+  "sourceFingerprint": "031f754b55085f4fa28715717049c4987f6faa31e50056d2af0a25a55d489eaf",
+  "sourceIsOverlayBase": true,
+  "scope": "CW076 host tests and typecheck only; contrast/fonts and physical rendering approval remain open",
+  "selectionFromActualCommand": {
+    "engine-core": [
+      "com.programmesport.regional.RegionalOfflineStyleTest",
+      "com.programmesport.regional.RegionalOpenMapTilesTest",
+      "com.programmesport.regional.RegionalVectorDownloadTest",
+      "com.programmesport.regional.RegionalVectorParentZoomPlanTest",
+      "com.programmesport.regional.RegionalVectorPublicationBoundaryTest",
+      "com.programmesport.map.VectorBasemapTest",
+      "com.programmesport.map.Cw076VectorStyleTest",
+      "com.programmesport.regional.Cw076RegionalLabelsTest"
+    ],
+    "app-ui": [
+      "com.programmesport.adaptive.MapLibreSdkTransportTest",
+      "com.programmesport.adaptive.MapLibreStyleTest",
+      "com.programmesport.adaptive.MapLibreTransportTest",
+      "com.programmesport.adaptive.MapLibreContentWriterTest",
+      "com.programmesport.adaptive.MapLibreVectorContentCacheTest",
+      "com.programmesport.adaptive.MapLibreVectorRendererTest",
+      "com.programmesport.adaptive.MapNavigationAdmissionTest",
+      "com.programmesport.adaptive.MapNavigationPrefetchTest",
+      "com.programmesport.adaptive.MapSdkTransferScopeTest",
+      "com.programmesport.adaptive.RegionVectorSdkDownloadTransportTest",
+      "com.programmesport.adaptive.RegionalMapDownloadControllerTest",
+      "com.programmesport.adaptive.MapBackgroundPolicyTest",
+      "com.programmesport.adaptive.RegionalDownloadPanelTest",
+      "com.programmesport.adaptive.MapLibreRegionalProductStyleTest",
+      "com.programmesport.adaptive.MapFundDiagnosticsTest",
+      "com.programmesport.adaptive.OutdoorFundLargeTextTest",
+      "com.programmesport.adaptive.MapNativeLifetimeTest",
+      "com.programmesport.adaptive.MapLibreRasterContentCacheTest",
+      "com.programmesport.adaptive.MapLibreAuthorizedCacheTest",
+      "com.programmesport.adaptive.MapLibreCancellationBoundaryTest",
+      "com.programmesport.adaptive.MapLibreDiskAdmissionTest",
+      "com.programmesport.adaptive.MapLibreRasterPurgeTest",
+      "com.programmesport.adaptive.MapLayersTest",
+      "com.programmesport.adaptive.OutdoorMapLocationTest"
+    ]
+  },
+  "exitCode": 0,
+  "exitProvenance": "persistent-runner-record",
+  "terminalOutcome": "SUCCESSFUL",
+  "gatePassed": true,
+  "checks": {
+    "actualExitZero": true,
+    "terminalSuccess": true,
+    "sourceUnchanged": true,
+    "allExpectedClassesPassing": true,
+    "extraTasksComplete": true,
+    "lintZeroErrors": true
+  },
+  "uniqueHostCases": {
+    "tests": 126,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "modules": [
+    {
+      "module": "engine-core",
+      "task": ":engine-core:test",
+      "taskOutcome": "EXECUTED",
+      "expectedClasses": [
+        "com.programmesport.regional.RegionalOfflineStyleTest",
+        "com.programmesport.regional.RegionalOpenMapTilesTest",
+        "com.programmesport.regional.RegionalVectorDownloadTest",
+        "com.programmesport.regional.RegionalVectorParentZoomPlanTest",
+        "com.programmesport.regional.RegionalVectorPublicationBoundaryTest",
+        "com.programmesport.map.VectorBasemapTest",
+        "com.programmesport.map.Cw076VectorStyleTest",
+        "com.programmesport.regional.Cw076RegionalLabelsTest"
+      ],
+      "observed": [
+        {
+          "class": "com.programmesport.map.Cw076VectorStyleTest",
+          "xml": "junit/engine-core/TEST-com.programmesport.map.Cw076VectorStyleTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.map.VectorBasemapTest",
+          "xml": "junit/engine-core/TEST-com.programmesport.map.VectorBasemapTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.regional.Cw076RegionalLabelsTest",
+          "xml": "junit/engine-core/TEST-com.programmesport.regional.Cw076RegionalLabelsTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.regional.RegionalOfflineStyleTest",
+          "xml": "junit/engine-core/TEST-com.programmesport.regional.RegionalOfflineStyleTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.regional.RegionalOpenMapTilesTest",
+          "xml": "junit/engine-core/TEST-com.programmesport.regional.RegionalOpenMapTilesTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.regional.RegionalVectorDownloadTest",
+          "xml": "junit/engine-core/TEST-com.programmesport.regional.RegionalVectorDownloadTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 7,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.regional.RegionalVectorParentZoomPlanTest",
+          "xml": "junit/engine-core/TEST-com.programmesport.regional.RegionalVectorParentZoomPlanTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.regional.RegionalVectorPublicationBoundaryTest",
+          "xml": "junit/engine-core/TEST-com.programmesport.regional.RegionalVectorPublicationBoundaryTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "missingClasses": [],
+      "staleExcluded": [],
+      "unexpectedFreshClasses": [],
+      "passing": true
+    },
+    {
+      "module": "app-ui",
+      "task": ":app-ui:testDebugUnitTest",
+      "taskOutcome": "EXECUTED",
+      "expectedClasses": [
+        "com.programmesport.adaptive.MapLibreSdkTransportTest",
+        "com.programmesport.adaptive.MapLibreStyleTest",
+        "com.programmesport.adaptive.MapLibreTransportTest",
+        "com.programmesport.adaptive.MapLibreContentWriterTest",
+        "com.programmesport.adaptive.MapLibreVectorContentCacheTest",
+        "com.programmesport.adaptive.MapLibreVectorRendererTest",
+        "com.programmesport.adaptive.MapNavigationAdmissionTest",
+        "com.programmesport.adaptive.MapNavigationPrefetchTest",
+        "com.programmesport.adaptive.MapSdkTransferScopeTest",
+        "com.programmesport.adaptive.RegionVectorSdkDownloadTransportTest",
+        "com.programmesport.adaptive.RegionalMapDownloadControllerTest",
+        "com.programmesport.adaptive.MapBackgroundPolicyTest",
+        "com.programmesport.adaptive.RegionalDownloadPanelTest",
+        "com.programmesport.adaptive.MapLibreRegionalProductStyleTest",
+        "com.programmesport.adaptive.MapFundDiagnosticsTest",
+        "com.programmesport.adaptive.OutdoorFundLargeTextTest",
+        "com.programmesport.adaptive.MapNativeLifetimeTest",
+        "com.programmesport.adaptive.MapLibreRasterContentCacheTest",
+        "com.programmesport.adaptive.MapLibreAuthorizedCacheTest",
+        "com.programmesport.adaptive.MapLibreCancellationBoundaryTest",
+        "com.programmesport.adaptive.MapLibreDiskAdmissionTest",
+        "com.programmesport.adaptive.MapLibreRasterPurgeTest",
+        "com.programmesport.adaptive.MapLayersTest",
+        "com.programmesport.adaptive.OutdoorMapLocationTest"
+      ],
+      "observed": [
+        {
+          "class": "com.programmesport.adaptive.MapBackgroundPolicyTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.MapBackgroundPolicyTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.adaptive.MapFundDiagnosticsTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.MapFundDiagnosticsTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.adaptive.MapLayersTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.MapLayersTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.adaptive.MapLibreAuthorizedCacheTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.MapLibreAuthorizedCacheTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.adaptive.MapLibreCancellationBoundaryTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.MapLibreCancellationBoundaryTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.adaptive.MapLibreContentWriterTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.MapLibreContentWriterTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.adaptive.MapLibreDiskAdmissionTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.MapLibreDiskAdmissionTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.adaptive.MapLibreRasterContentCacheTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.MapLibreRasterContentCacheTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.adaptive.MapLibreRasterPurgeTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.MapLibreRasterPurgeTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.adaptive.MapLibreRegionalProductStyleTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.MapLibreRegionalProductStyleTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.adaptive.MapLibreSdkTransportTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.MapLibreSdkTransportTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 6,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.adaptive.MapLibreStyleTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.MapLibreStyleTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 12,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.adaptive.MapLibreTransportTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.MapLibreTransportTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.adaptive.MapLibreVectorContentCacheTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.MapLibreVectorContentCacheTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.adaptive.MapLibreVectorRendererTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.MapLibreVectorRendererTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.adaptive.MapNativeLifetimeTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.MapNativeLifetimeTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.adaptive.MapNavigationAdmissionTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.MapNavigationAdmissionTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.adaptive.MapNavigationPrefetchTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.MapNavigationPrefetchTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 6,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.adaptive.MapSdkTransferScopeTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.MapSdkTransferScopeTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.adaptive.OutdoorFundLargeTextTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.OutdoorFundLargeTextTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.adaptive.OutdoorMapLocationTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.OutdoorMapLocationTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 8,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.adaptive.RegionVectorSdkDownloadTransportTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.RegionVectorSdkDownloadTransportTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.adaptive.RegionalDownloadPanelTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.RegionalDownloadPanelTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.programmesport.adaptive.RegionalMapDownloadControllerTest",
+          "xml": "junit/app-ui/TEST-com.programmesport.adaptive.RegionalMapDownloadControllerTest.xml",
+          "fresh": true,
+          "retainedByGradle": false,
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "missingClasses": [],
+      "staleExcluded": [],
+      "unexpectedFreshClasses": [],
+      "passing": true
+    }
+  ],
+  "failures": [],
+  "skips": [],
+  "extraTasks": {
+    ":app-ui:compileDebugAndroidTestKotlin": "EXECUTED",
+    ":app-ui:lintDebug": "EXECUTED"
+  },
+  "lint": {
+    "levels": {
+      "warning": 102
+    }
+  },
+  "deviceTestsExecuted": 0,
+  "sourceInputCount": 3169,
+  "collectedAtUtc": "2026-11-04T01:13:53.858809+00:00",
+  "limits": [
+    "Qualified source is an overlay based on8fc99ce0 plus three pinned CW076 patches, identified by its full input fingerprint; it is not the unchanged base commit.",
+    "Host JVM/Robolectric results, AndroidTest Kotlin compilation and static Lint only.",
+    "No physical rendering, screenshot capture execution, font validation or contrast/style approval is established.",
+    "Product contrast and font decisions remain open under Claude authority."
+  ]
+}

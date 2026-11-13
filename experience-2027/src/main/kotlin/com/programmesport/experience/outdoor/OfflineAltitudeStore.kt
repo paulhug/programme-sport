@@ -10,6 +10,12 @@ import kotlinx.serialization.json.Json
 class OfflineAltitudeStore(private val persistence: OutingPersistence) {
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
 
+    /** Called only after its map-preparation owner has stopped and joined every writer. */
+    @Synchronized fun purgeLocalData() {
+        persistence.ids().forEach { id -> check(persistence.delete(id)) { "Outdoor altitude erasure not acknowledged." } }
+        check(persistence.ids().isEmpty()) { "Outdoor altitude documents remain after erasure." }
+    }
+
     @Synchronized fun save(grid: AltitudeGrid) {
         val id = AltitudeCorridor2027.fileId(grid.routeId)
         val payload = json.encodeToString(AltitudeGrid.serializer(), grid)

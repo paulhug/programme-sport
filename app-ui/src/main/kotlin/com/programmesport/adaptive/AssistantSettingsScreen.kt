@@ -1,5 +1,7 @@
 package com.programmesport.adaptive
 
+import androidx.compose.runtime.rememberCoroutineScope
+
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
@@ -10,6 +12,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.programmesport.*
 import kotlinx.coroutines.launch
@@ -31,10 +34,9 @@ internal fun AssistantSettingsScreen(
     back: () -> Unit,
     openRawModelSmokeTest: () -> Unit,
 ) {
-    val scope = rememberCoroutineScope()
     val settings = state.settings
     fun update(change: Settings.() -> Settings) {
-        vm.save("settings", "preferences", Codec.json.encodeToString(settings.change()))
+        vm.updateSettings(change)
     }
     val runtime = vm.localAssistant
     val stage by runtime.downloadStage.collectAsState()
@@ -46,35 +48,12 @@ internal fun AssistantSettingsScreen(
     val importing = stage in setOf("downloading", "verifying", "resolving")
     val activeBackend by runtime.activeBackend.collectAsState()
     val backendNote by runtime.backendNote.collectAsState()
-    val selectedModel by runtime.selected.collectAsState()
-    val evidence by runtime.runtimeEvidence.collectAsState()
 
     Page(
         "Assistant / IA",
         "Ta conversation, sur ton téléphone.",
     ) {
-        Secondary("Retour", back)
-
-        SignatureSurface(SignatureTone.AURORA, Modifier.testTag("assistant-settings-summary-v2")) {
-            Icon(SportIcons.Assistant, null, Modifier.size(32.dp), MaterialTheme.colorScheme.primary)
-            Text(
-                when {
-                    !settings.localAssistantEnabled -> "Le moteur seul"
-                    importing -> "Installation en cours"
-                    evidence.inferenceOperational -> "Dernière inférence réussie"
-                    evidence.modelLoaded -> "Modèle chargé"
-                    installed -> "Fichier du modèle présent"
-                    stage == "downloading" || stage == "verifying" || stage == "resolving" -> "Le modèle se prépare"
-                    else -> "Le modèle reste à installer"
-                },
-                style = MaterialTheme.typography.headlineMedium,
-            )
-            Text(
-                if (installed) selectedModel.title else "Un modèle local permet de discuter, expliquer et comparer. Le moteur garde les calculs exacts.",
-                style = MaterialTheme.typography.bodyLarge,
-            )
-            Text("Lecture et analyse libres · toute écriture reste à confirmer", style = MaterialTheme.typography.labelLarge)
-        }
+        NanoSettingsPanel(vm.nanoAssistant, nanoPreparationWifi(LocalContext.current))
 
         SignatureSurface(SignatureTone.CALM) {
             Text("Conversation et accès", style = MaterialTheme.typography.titleLarge)
@@ -83,7 +62,7 @@ internal fun AssistantSettingsScreen(
                     Text("IA locale", style = MaterialTheme.typography.titleMedium)
                     Text(
                         if (settings.localAssistantEnabled) "Inférence locale activée ; le moteur est vérifié à l’utilisation"
-                        else "Désactivée · l'Assistant répond avec le moteur seul",
+                        else "Désactivée · aucun modèle du téléphone ne répond",
                         style = MaterialTheme.typography.bodyMedium,
                     )
                 }
@@ -93,7 +72,7 @@ internal fun AssistantSettingsScreen(
                     modifier = Modifier.testTag("assistant-settings-local-ai"),
                 )
             }
-            Empty("Désactivée, l'Assistant calcule toujours juste, mais ne converse plus.")
+            Empty("Désactiver l’IA locale laisse l’application et, si elle est autorisée, l’IA en ligne répondre. Quand elle est activée, Gemma (s’il est installé) puis Gemini Nano répondent d’abord en mode Auto.")
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             Row(verticalAlignment=Alignment.CenterVertically, horizontalArrangement=Arrangement.spacedBy(12.dp)) {
                 Column(Modifier.weight(1f), verticalArrangement=Arrangement.spacedBy(4.dp)) {
@@ -106,49 +85,51 @@ internal fun AssistantSettingsScreen(
             Empty("Uniquement à ta demande : période et familles utiles, calculées sur ce téléphone. Le modèle reçoit un résumé et ses références, jamais la base brute, les coordonnées GPS ou les commentaires source. Aucun envoi distant.")
         }
 
-        ModelManagerCard(
-            vm = vm, installed = installed, analysing = importing,
-            onInstallChange = { installed = it },
-            onImportRequest = { importModel.launch(arrayOf("application/octet-stream", "*/*")) },
-        )
-
-        Panel("Performance sur cet appareil") {
-            Text("Ajuster la fluidité", style=MaterialTheme.typography.headlineSmall)
-            Text("Le choix automatique garde un repli CPU si le GPU ne répond pas correctement. Ces réglages ne changent pas tes données.", style=MaterialTheme.typography.bodyMedium, color=MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-        Panel("Processeur", elevated=true) {
-            Choose(
-                "Processeur du modèle",
-                settings.assistantBackend,
-                linkedMapOf(
-                    NativeInferenceEngine.BACKEND_AUTO to "Automatique (recommandé)",
-                    NativeInferenceEngine.BACKEND_GPU to "Processeur graphique (GPU)",
-                    NativeInferenceEngine.BACKEND_CPU to "Processeur central (CPU)",
-                ),
-            ) { choice -> update { copy(assistantBackend = choice) } }
-            Empty(
-                "Automatique essaie le GPU et le vérifie par une vraie réponse avant de s'en servir ; " +
-                    "s'il échoue, le processeur central prend le relais, et ce GPU n'est plus retenté " +
-                    "sur cet appareil tant que tu ne le demandes pas."
+        Disclosure("Modèles importés (facultatif)", "assistant-imported-models") {
+            ModelManagerCard(
+                vm = vm, installed = installed, analysing = importing,
+                onInstallChange = { installed = it },
+                onImportRequest = { importModel.launch(arrayOf("application/octet-stream", "*/*")) },
             )
-            if (activeBackend.isNotBlank()) Empty("Dernière réponse servie par : $activeBackend")
-            if (backendNote.isNotBlank()) Empty(backendNote)
-            Secondary("Réessayer le GPU") {
-                runtime.resetGpu()
-                vm.message.value = "Le GPU sera essayé à nouveau au prochain message."
+
+            Panel("Performance sur cet appareil") {
+                Text("Ajuster la fluidité", style=MaterialTheme.typography.headlineSmall)
+                Text("Le choix automatique garde un repli CPU si le GPU ne répond pas correctement. Ces réglages ne changent pas tes données.", style=MaterialTheme.typography.bodyMedium, color=MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            Panel("Processeur", elevated=true) {
+                Choose(
+                    "Processeur du modèle",
+                    settings.assistantBackend,
+                    linkedMapOf(
+                        NativeInferenceEngine.BACKEND_AUTO to "Automatique (recommandé)",
+                        NativeInferenceEngine.BACKEND_GPU to "Processeur graphique (GPU)",
+                        NativeInferenceEngine.BACKEND_CPU to "Processeur central (CPU)",
+                    ),
+                ) { choice -> update { copy(assistantBackend = choice) } }
+                Empty(
+                    "Automatique essaie le GPU et le vérifie par une vraie réponse avant de s'en servir ; " +
+                        "s'il échoue, le processeur central prend le relais, et ce GPU n'est plus retenté " +
+                        "sur cet appareil tant que tu ne le demandes pas."
+                )
+                if (activeBackend.isNotBlank()) Empty("Dernière réponse servie par : $activeBackend")
+                if (backendNote.isNotBlank()) Empty(backendNote)
+                Secondary("Réessayer le GPU") {
+                    runtime.resetGpu()
+                    vm.message.value = "Le GPU sera essayé à nouveau au prochain message."
+                }
+            }
+
+            Panel("Mémoire", elevated=true) {
+                Choose(
+                    "Profil mémoire du modèle",
+                    settings.inferenceBudgetId,
+                    InferenceBudgets.all.associate { it.id to it.title },
+                ) { choice -> update { copy(inferenceBudgetId = choice) } }
+                Empty(InferenceBudgets.byId(settings.inferenceBudgetId).description)
             }
         }
 
-        Panel("Mémoire", elevated=true) {
-            Choose(
-                "Profil mémoire du modèle",
-                settings.inferenceBudgetId,
-                InferenceBudgets.all.associate { it.id to it.title },
-            ) { choice -> update { copy(inferenceBudgetId = choice) } }
-            Empty(InferenceBudgets.byId(settings.inferenceBudgetId).description)
-        }
-
-        CloudBudgetPanel(settings.developerDiagnosticsEnabled)
+        CloudAssistantPanel(vm)
 
         if (settings.developerDiagnosticsEnabled) Panel("Diagnostics bêta") {
             Empty("Le test brut exécute le modèle seul, hors du pipeline de l'Assistant.")
@@ -189,7 +170,7 @@ fun ModelManagerCard(
         // modèle. Ce que la 0.39 oubliait, et que ce cycle ajoute : dire lequel est SUR
         // L'APPAREIL. Un sélecteur muet là-dessus transforme un choix en repli silencieux.
         SignatureSurface(SignatureTone.CALM, Modifier.testTag("model-selected-summary-v2")) {
-            Overline("Modèle utilisé")
+            Overline("Modèle importé sélectionné")
             Text(model.title, style=MaterialTheme.typography.headlineSmall)
             Text(model.rationale, style=MaterialTheme.typography.bodyMedium)
             Text(
@@ -205,7 +186,11 @@ fun ModelManagerCard(
             )
         }
         Text("Choisir un modèle", style=MaterialTheme.typography.titleMedium)
-        com.programmesport.LocalModels.all.forEach { candidate ->
+        // D-30 : le modèle du téléphone est facultatif ; hors ligne, le moteur et les fiches terrain répondent sans lui.
+        Text("Facultatif. Sans réseau, l'application et les Fiches terrain fonctionnent sans modèle. Télécharge-le en Wi-Fi avant un voyage sans réseau (3,6 Go), et supprime-le au retour.",
+            style=MaterialTheme.typography.bodyMedium, color=MaterialTheme.colorScheme.onSurfaceVariant, modifier=Modifier.testTag("assistant-local-optional"))
+        // La carte « AICore » (étude ancienne) contredisait la ligne Gemini Nano : Nano a son propre bloc, en haut.
+        com.programmesport.LocalModels.all.filter { it.runtime != com.programmesport.LocalRuntimeKind.ANDROID_AICORE }.forEach { candidate ->
             val current = candidate.id == model.id
             // `candidate.id` fait partie des clés : un `remember` dans une boucle est
             // mémorisé par position, ce qui ne tient que tant que la liste ne bouge pas. Le
@@ -304,14 +289,17 @@ fun ModelManagerCard(
                     Text("Vérification du fichier avant activation…")
                     Secondary("Annuler la vérification") { confirmationJob?.cancel() }
                 }
+                // Confirmation owns the model and digest that were actually displayed.
+                val reviewedModel = model
+                val reviewedDigest = pendingDigest.orEmpty()
                 WideButton("L'empreinte correspond : activer ce modèle", enabled = !confirming && !busy) {
                     confirmationJob = scope.launchGuarded(vm, "l'activation du modèle") {
                         confirming = true
                         try {
-                            if (runtime.confirmPendingDigest()) {
+                            if (runtime.confirmPendingDigest(reviewedModel.id, reviewedDigest)) {
                                 onInstallChange(runtime.installed())
-                                vm.message.value = "${model.title} activé."
-                            } else vm.message.value = "Le fichier en attente est absent ou altéré. Vérifie ou reprends son installation."
+                                vm.message.value = "${reviewedModel.title} activé."
+                            } else vm.message.value = "Le modèle ou son fichier a changé, est absent ou altéré. Relis l'empreinte ou reprends l'installation."
                         } finally { confirming = false }
                     }
                 }
@@ -486,46 +474,164 @@ fun ModelManagerCard(
 }
 
 
+/**
+ * D-25 à D-27 — l'Assistant en ligne : Mistral (crédits de l'abonnement) pour la conversation courante, Claude pour les
+ * tours exigeants. Chaque clé est collée une fois, chiffrée par le Keystore, jamais réaffichée ; chaque fournisseur a
+ * son plafond et sa dépense du mois. Consentement Santé séparé : sans lui, aucune donnée de santé ne part en ligne.
+ */
 @Composable
-private fun CloudBudgetPanel(showDiagnostics: Boolean) {
-    Panel("Relais Cloud IA") {
-        Row(
-            Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
-        ) {
-            Column(Modifier.weight(1f)) {
-                Text(
-                    "Aucun relais distant dans cette version",
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
-                )
-                Text(
-                    "Inférence entièrement sur cet appareil",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+private fun CloudAssistantPanel(vm: AppModel) {
+    var anyKey by remember { mutableStateOf(vm.cloudKeys.present() || vm.claudeKeys.present()) }
+    var enabled by remember { mutableStateOf(vm.cloudPreferences.enabled) }
+    var health by remember { mutableStateOf(vm.cloudPreferences.healthConsent) }
+    Panel("Assistant en ligne") {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text("Mistral et Claude", style = MaterialTheme.typography.titleMedium)
+                Text(when {
+                    !anyKey -> "Ajoute au moins une clé pour l'activer"
+                    enabled -> "Actif · repli sur le modèle du téléphone sans réseau ou aux plafonds"
+                    else -> "Désactivé · l'Assistant reste sur le téléphone"
+                }, style = MaterialTheme.typography.bodyMedium)
             }
-            Surface(
-                shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp),
-                color = MaterialTheme.colorScheme.surfaceVariant,
-            ) {
-                Text(
-                    "Local",
-                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp).testTag("cloud-state"),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
+            Switch(enabled && anyKey, { checked -> vm.cloudPreferences.enabled = checked; enabled = checked }, enabled = anyKey,
+                modifier = Modifier.testTag("assistant-cloud-enabled"))
         }
-        Empty(
-            "Tes messages, ton journal et tes mesures ne quittent jamais ce téléphone. " +
-                "La synchronisation santé n'active jamais de relais distant."
-        )
-        if (showDiagnostics) {
-            GroupDivider()
-            Overline("État technique du relais")
-            Empty("Le portail d'autorisations, le registre de dépense chiffré et le consentement sont préparés et testés. Aucun fournisseur, transport ou identifiant distant n'est configuré : aucune dépense cloud ne peut être activée ici.")
+        Empty("La conversation courante passe par Mistral Large 4 (entreprise française, hébergement en Europe). Les questions qui demandent le plus de justesse (santé, plan, analyse de tes données, objectifs) passent par Claude Sonnet, puis Claude Haiku près du plafond. Les échanges partent en direct et chiffrés ; tes clés restent chiffrées sur ce téléphone.")
+        ProviderBlock("Mistral", "mistral", vm.cloudKeys, vm.cloudPreferences, vm.cloudBudget, listOf(2, 5, 10, 25, 50), 2, { vm.pauseCloudProvider("mistral", it) }) { anyKey = vm.cloudKeys.present() || vm.claudeKeys.present() }
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        ProviderBlock("Claude", "anthropic", vm.claudeKeys, vm.cloudPreferences, vm.claudeBudget, listOf(2, 5, 10, 20), 2, { vm.pauseCloudProvider("anthropic", it) }) { anyKey = vm.cloudKeys.present() || vm.claudeKeys.present() }
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text("Santé avec l'Assistant en ligne", style = MaterialTheme.typography.titleMedium)
+                Text("Désactivé : aucune donnée de santé ne part en ligne", style = MaterialTheme.typography.bodyMedium)
+            }
+            Switch(health, { checked -> vm.cloudPreferences.healthConsent = checked; health = checked }, modifier = Modifier.testTag("assistant-cloud-health"))
+        }
+        Empty("Au plafond de l'application pour un fournisseur, l'autre prend le relais, puis le modèle du téléphone jusqu'au mois suivant.")
+        Empty("Pour une garantie côté fournisseur, règle aussi une limite de dépense dans ton compte Mistral et ton compte Anthropic.")
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        val weather by vm.dayWeatherHost.state.collectAsState()
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text("Météo du matin dans Jour", style = MaterialTheme.typography.titleMedium)
+                Text("Position arrondie à environ 10 km, envoyée à Open-Meteo", style = MaterialTheme.typography.bodyMedium)
+            }
+            Switch(weather.consent, { on -> if (on) vm.dayWeatherHost.enable() else vm.dayWeatherHost.disable() }, modifier = Modifier.testTag("assistant-day-weather"))
         }
     }
+}
+
+@Composable
+private fun ProviderBlock(name: String, tag: String, keys: EncryptedCloudKeyStore, prefs: CloudAssistantPreferences, ledger: CloudBudgetLedger, caps: List<Int>, defaultCap: Int, pause: (Boolean) -> Unit, changed: () -> Unit) {
+    var hasKey by remember { mutableStateOf(keys.present()) }
+    var draft by remember { mutableStateOf("") }
+    var error by remember { mutableStateOf<String?>(null) }
+    var budget by remember { mutableStateOf(runCatching { ledger.snapshot() }.getOrNull()) }
+    var running by remember { mutableStateOf(!prefs.paused(tag)) }
+    fun euros(micros: Long) = "%.2f €".format(java.util.Locale.FRANCE, micros / 1_000_000.0)
+    Text(name, style = MaterialTheme.typography.titleSmall)
+    if (!hasKey) {
+        OutlinedTextField(draft, { draft = it.trim(); error = null }, Modifier.fillMaxWidth().testTag("assistant-cloud-key-$tag"),
+            label = { Text("Clé d'API $name") }, singleLine = true,
+            visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation())
+        error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+        Secondary("Enregistrer la clé $name") {
+            runCatching { keys.save(draft) }.onSuccess {
+                draft = ""; hasKey = true
+                // Un plafond nul bloquerait tout : on part du plafond par défaut de ce fournisseur.
+                runCatching { if (ledger.snapshot().ceilingMicros == 0L) ledger.setCeiling(defaultCap * 1_000_000L) }
+                budget = runCatching { ledger.snapshot() }.getOrNull(); changed()
+            }.onFailure { error = "Cette clé ne semble pas valide." }
+        }
+    } else {
+        // L'arrêt d'un seul fournisseur : sa clé reste, l'autre puis le téléphone répondent à sa place.
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(if (running) "$name répond" else "$name à l'arrêt", Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+            Switch(running, { on -> pause(!on); running = on; changed() }, modifier = Modifier.testTag("assistant-cloud-run-$tag"))
+        }
+        // D10 : vérification gratuite (liste des modèles), résultat précis à l'écran.
+        val scope = rememberCoroutineScope()
+        var checking by remember { mutableStateOf(false) }
+        var check by remember { mutableStateOf<CloudKeyCheck.Result?>(null) }
+        Secondary(if (checking) "Vérification…" else "Vérifier la connexion $name") {
+            if (!checking) { checking = true; check = null
+                scope.launch {
+                    val key = keys.read()
+                    check = if (key == null) CloudKeyCheck.Result(CloudKeyCheck.Verdict.KEY_REFUSED, "Clé $name illisible sur ce téléphone : enregistre-la à nouveau.")
+                        else if (tag == "mistral") CloudKeyCheck.mistral(key, prefs.model) else CloudKeyCheck.claude(key)
+                    checking = false
+                }
+            }
+        }
+        check?.let { Text(it.messageFr, Modifier.testTag("assistant-cloud-check-$tag"), style = MaterialTheme.typography.bodySmall,
+            color = if (it.verdict == CloudKeyCheck.Verdict.OK) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.error) }
+        Secondary("Retirer la clé $name") {
+            // A running tool round can still hold the key in memory: stop that provider first.
+            pause(true)
+            running = false
+            keys.clear()
+            hasKey = false
+            changed()
+        }
+    }
+    val state = budget
+    if (state != null && hasKey) {
+        Text("Plafond de l'application : ${euros(state.ceilingMicros)} ce mois-ci", style = MaterialTheme.typography.bodyMedium)
+        Text("Ce mois-ci : ${euros(state.spentMicros)} sur ${euros(state.ceilingMicros)}", style = MaterialTheme.typography.bodyMedium,
+            modifier = Modifier.testTag("assistant-cloud-spent-$tag"))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            caps.forEach { cap ->
+                FilterChip(state.ceilingMicros == cap * 1_000_000L, {
+                    runCatching { ledger.setCeiling(cap * 1_000_000L) }; budget = runCatching { ledger.snapshot() }.getOrNull()
+                }, { Text("$cap €") })
+            }
+        }
+    }
+}
+
+/** The same controls used in Settings, independently testable without a native AICore client. */
+@Composable
+internal fun NanoSettingsPanel(backend: NanoAssistant, wifi: kotlinx.coroutines.flow.Flow<Boolean>) {
+    val scope = rememberCoroutineScope()
+        val nano by backend.availability.collectAsState()
+        val nanoPreparation by backend.preparation.collectAsState()
+        var checkingNano by remember { mutableStateOf(false) }
+        SignatureSurface(SignatureTone.CALM) {
+            Text("Gemini Nano sur cet appareil", style = MaterialTheme.typography.titleMedium)
+            Text(nanoAvailabilityFr(nano, nanoPreparation.active), Modifier.testTag("nano-availability"))
+            Text("Le moteur et les fiches terrain restent disponibles sans modèle. Aucun téléchargement n'est lancé par cette vérification.")
+            Text("Lecture et analyse libres · toute écriture reste à confirmer", style = MaterialTheme.typography.labelLarge)
+            OutlinedButton(onClick = { scope.launch {
+                checkingNano = true
+                try { backend.refresh() } finally { checkingNano = false }
+            } }, enabled = !checkingNano && !nanoPreparation.active, modifier = Modifier.testTag("nano-check")) {
+                Text(if (checkingNano) "Vérification…" else "Vérifier la disponibilité")
+            }
+            if (nano == NanoAssistant.Availability.DOWNLOADABLE || nanoPreparation.error != null && nano != NanoAssistant.Availability.AVAILABLE) {
+                Text("Le téléchargement ne commence qu'à ta demande, sur un réseau Wi-Fi validé.")
+                Button(onClick = { scope.launch { backend.prepare(wifi) } },
+                    enabled = !checkingNano && !nanoPreparation.active, modifier = Modifier.testTag("nano-prepare")) {
+                    Text("Préparer Gemini Nano")
+                }
+            }
+            if (nanoPreparation.active) {
+                LinearProgressIndicator(Modifier.fillMaxWidth().testTag("nano-progress"))
+                Text(nanoPreparation.total?.takeIf { it > 0 }?.let {
+                    "${nanoPreparation.downloaded / 1_000_000} / ${it / 1_000_000} Mo reçus"
+                } ?: "Préparation en cours · ${nanoPreparation.downloaded / 1_000_000} Mo reçus")
+            }
+            nanoPreparation.error?.let { Text(it, Modifier.testTag("nano-preparation-error")) }
+        }
+}
+
+/** Only facts reported by the Nano service; imported model files have a separate lifecycle. */
+internal fun nanoAvailabilityFr(availability: NanoAssistant.Availability, preparing: Boolean): String = when {
+    preparing || availability == NanoAssistant.Availability.DOWNLOADING -> "Installation en cours"
+    availability == NanoAssistant.Availability.AVAILABLE -> "Disponible"
+    availability == NanoAssistant.Availability.DOWNLOADABLE -> "À installer"
+    availability == NanoAssistant.Availability.UNKNOWN -> "Disponibilité à vérifier"
+    availability == NanoAssistant.Availability.ERROR -> "Vérification indisponible"
+    else -> "Indisponible"
 }

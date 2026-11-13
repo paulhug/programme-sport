@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.DurationWordsTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:03:05.468Z" hostname="9539f5c5dc39" time="0.003">
+  <properties/>
+  <testcase name="distancesAndPacesAreNotDurations" classname="com.programmesport.DurationWordsTest" time="0.0"/>
+  <testcase name="everyWrittenFormGivesTheSameMinutes" classname="com.programmesport.DurationWordsTest" time="0.0"/>
+  <testcase name="aDistanceWithADurationIsARaceGoalNotASession" classname="com.programmesport.DurationWordsTest" time="0.003"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.HealthConnectHistoryRevocationTest" tests="3" failures="0" skipped="0" time="8.117">
+<properties><property name="qualification.source" value="3e4c84229594184f6141bb260dfb8b61df381515"/><property name="qualification.tree" value="5e4c4a8058e8c1fa5f6557bea21bb7ea5e95f0a7"/><property name="qualification.runtime" value="Gradle-built Android classes; host JUnit/Robolectric; not a device run"/></properties>
+<testcase classname="com.programmesport.adaptive.HealthConnectHistoryRevocationTest" name="recentResponseDoesNotRequireExtendedHistoryAccess" time="6.192"></testcase>
+<testcase classname="com.programmesport.adaptive.HealthConnectHistoryRevocationTest" name="historyRevokedDuringResponseDoesNotPersistPageOrAdvanceCoverage" time="0.139"></testcase>
+<testcase classname="com.programmesport.adaptive.HealthConnectHistoryRevocationTest" name="authorizedHistoricalResponseRemainsImportable" time="0.096"></testcase>
+</testsuite>

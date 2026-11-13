@@ -1,0 +1,231 @@
+{
+  "source": "31d4e0dbdd484707dca0e868577a26883b66077b",
+  "tree": "3ef629622a0e7cd53a7cd89274e2dfb8d7c68d46",
+  "counts": {
+    "PASS": 1,
+    "FAIL": 0,
+    "ERROR": 0,
+    "SKIP": 0
+  },
+  "gatePassed": true,
+  "actualExit": {
+    "exitCode": 0,
+    "source": "31d4e0dbdd484707dca0e868577a26883b66077b",
+    "finishedUtc": "2026-11-05T11:31:04.773296+00:00",
+    "capturedBy": "actual subprocess.wait, persisted before any source/XML parsing"
+  },
+  "unitCases": 1,
+  "nativeLint": "NOT_SELECTED",
+  "actualDReviewIncluded": true,
+  "archive": {
+    "path": "d51-room-reopen-originals.tar.gz",
+    "bytes": 280659,
+    "sha256": "e3ffcc7bca8859a65dec2d622a0712abf709f903cd077fcc6855de2bb13c302b"
+  },
+  "members": [
+    {
+      "member": "independent-reviews/HELPER-INDEPENDENT-REVIEW-PINS-ACCEPTED.json",
+      "origin": "/workspace/d51-exact-room-reopen-evidence/HELPER-INDEPENDENT-REVIEW-PINS-ACCEPTED.json",
+      "bytes": 638,
+      "sha256": "749eed75ab935c438be131ece6a9c17c8a6b30fc8673c2ef80765981501acdef"
+    },
+    {
+      "member": "independent-reviews/HELPER-INDEPENDENT-REVIEW.json",
+      "origin": "/workspace/d51-exact-room-reopen-evidence/HELPER-INDEPENDENT-REVIEW.json",
+      "bytes": 1653,
+      "sha256": "d250cc169d93e03d0c8b8c5ec767cee30172f92b690e85d3b2342ae4e7f5db14"
+    },
+    {
+      "member": "independent-reviews/d51-room-actual-independent-review-20261105.json",
+      "origin": "/workspace/d51-room-actual-independent-review-20261105.json",
+      "bytes": 1994,
+      "sha256": "bc0e4388dad5d46ac166b0873a56f9714ce73106d6c0646ddabcd392593b95df"
+    },
+    {
+      "member": "independent-reviews/d51-room-helper-independent-review-20261105.json",
+      "origin": "/workspace/d51-room-helper-independent-review-20261105.json",
+      "bytes": 1850,
+      "sha256": "a5f42aa6d3ece58dd20cf080cbf5c468d9d2c51acf4e65d2be66e685926711bd"
+    },
+    {
+      "member": "independent-reviews/d51-room-journey-independent-review-20261105.json",
+      "origin": "/workspace/d51-room-journey-independent-review-20261105.json",
+      "bytes": 1941,
+      "sha256": "fb3c0844199fab8d38551c0e6e82021cbaa1cb8fc41551acba30b9be1bb88a34"
+    },
+    {
+      "member": "prerequisites/qualification-d51-combined-green-20261105/SUMMARY.json",
+      "origin": "/workspace/qualification-d51-combined-green-20261105/SUMMARY.json",
+      "bytes": 1594,
+      "sha256": "c7de922d21c55c876385c2087f9e657e1b8be3e70baa6fc3f3be4e2cb0e478ad"
+    },
+    {
+      "member": "prerequisites/qualification-d51-combined-green-20261105/process-exit.json",
+      "origin": "/workspace/qualification-d51-combined-green-20261105/process-exit.json",
+      "bytes": 211,
+      "sha256": "79fc037db9a19cc92322af67671fafc895d30653abfc1c6b9eff42d0cbf760a6"
+    },
+    {
+      "member": "prerequisites/qualification-grid-original-large-diagnostic-20261105/SUMMARY.json",
+      "origin": "/workspace/qualification-grid-original-large-diagnostic-20261105/SUMMARY.json",
+      "bytes": 1649,
+      "sha256": "e557f2989b64dbfa636d9d0edd23154716d66a4ab1fe53515786a14651355752"
+    },
+    {
+      "member": "prerequisites/qualification-grid-original-large-diagnostic-20261105/process-exit.json",
+      "origin": "/workspace/qualification-grid-original-large-diagnostic-20261105/process-exit.json",
+      "bytes": 211,
+      "sha256": "168e0a64dc577d992a6a28f0da191b7dfc3c65eec7488499a10abe0ab6830fac"
+    },
+    {
+      "member": "prerequisites/qualification-source19/gradle-source19.sh",
+      "origin": "/workspace/qualification-source19/gradle-source19.sh",
+      "bytes": 629,
+      "sha256": "adf4bcf9f6b809428b46bde993be840469d3a618ee30b6cff009e3cac7a6dfb7"
+    },
+    {
+      "member": "prerequisites/qualification-source19/test-home.init.gradle",
+      "origin": "/workspace/qualification-source19/test-home.init.gradle",
+      "bytes": 174,
+      "sha256": "36df3e48f9b05400b2310a726e2c1b9b81c2c8cfd071267421f7e039c019fcaf"
+    },
+    {
+      "member": "run/SUMMARY.json",
+      "origin": "/workspace/qualification-d51-room-reopen-20261105/SUMMARY.json",
+      "bytes": 1528,
+      "sha256": "fa1a60bddbca8ad6073a7414542e8e59223422e83b78f0b6b26032315c9079d1"
+    },
+    {
+      "member": "run/cases.json",
+      "origin": "/workspace/qualification-d51-room-reopen-20261105/cases.json",
+      "bytes": 206,
+      "sha256": "67607ece8f3648ae2ea6849c9bed90e01fc24509500e8e448df906da91898d1c"
+    },
+    {
+      "member": "run/collect.py",
+      "origin": "/workspace/qualification-d51-room-reopen-20261105/collect.py",
+      "bytes": 6230,
+      "sha256": "18e6f2b8a6b4435b268a74944ac429f1ed8ae1a878a2233fe9f17637fd304063"
+    },
+    {
+      "member": "run/disk-policy.json",
+      "origin": "/workspace/qualification-d51-room-reopen-20261105/disk-policy.json",
+      "bytes": 190,
+      "sha256": "0a35170227710ec6be9a1edc7ed1707c105078d0ecbbe3e4bd585bd13dccfe9e"
+    },
+    {
+      "member": "run/exit.json",
+      "origin": "/workspace/qualification-d51-room-reopen-20261105/exit.json",
+      "bytes": 798,
+      "sha256": "7ba65b1f19a5e4a7c36aa9e8f197d6a59415396c25f7c3e2475eeee14913bf2f"
+    },
+    {
+      "member": "run/expected-selection.json",
+      "origin": "/workspace/qualification-d51-room-reopen-20261105/expected-selection.json",
+      "bytes": 1216,
+      "sha256": "b6d097ef9b7f30e906b94a6c9df1cb26c275fc5663e55f9ea6e6930dc6a8bf1a"
+    },
+    {
+      "member": "run/fresh.init.gradle",
+      "origin": "/workspace/qualification-d51-room-reopen-20261105/fresh.init.gradle",
+      "bytes": 916,
+      "sha256": "6de810bacfe56248f82ac1b55d25de03b3f5d090b918d1dbd667582b649b7a1e"
+    },
+    {
+      "member": "run/gradle.log",
+      "origin": "/workspace/qualification-d51-room-reopen-20261105/gradle.log",
+      "bytes": 362529,
+      "sha256": "003ec223a665608b8d6c0de272fd2de80f7b8e3502401a3ba64e6d53cd3cced5"
+    },
+    {
+      "member": "run/invocation.json",
+      "origin": "/workspace/qualification-d51-room-reopen-20261105/invocation.json",
+      "bytes": 901,
+      "sha256": "34f7dfc0db80991267a7fa033829b44915dc2940db1b07fb2e096e64ab878673"
+    },
+    {
+      "member": "run/prepare-source.py",
+      "origin": "/workspace/qualification-d51-room-reopen-20261105/prepare-source.py",
+      "bytes": 4809,
+      "sha256": "e972cb726cc6da9931731eb1c08fab559646cafa8fe55a4d838fc7f91ef521e0"
+    },
+    {
+      "member": "run/prepared-inputs.json",
+      "origin": "/workspace/qualification-d51-room-reopen-20261105/prepared-inputs.json",
+      "bytes": 2178,
+      "sha256": "01e8efca45c5b5bd19665f12474d582dd0779601195c75231508c2815b0f9a57"
+    },
+    {
+      "member": "run/process-exit.json",
+      "origin": "/workspace/qualification-d51-room-reopen-20261105/process-exit.json",
+      "bytes": 211,
+      "sha256": "b3b60094d33972dd0a4020093fc3625bdea83da6d88ebcb3f9fe14bd1f8899d9"
+    },
+    {
+      "member": "run/process.json",
+      "origin": "/workspace/qualification-d51-room-reopen-20261105/process.json",
+      "bytes": 51,
+      "sha256": "289eb0c52446879ec3f5d27bd181a13adc65c6da9907c6931ea5027b73f9220a"
+    },
+    {
+      "member": "run/run.py",
+      "origin": "/workspace/qualification-d51-room-reopen-20261105/run.py",
+      "bytes": 5707,
+      "sha256": "f40f360a9c062808898226c19c44e75d7591e70ebe9f90eca698a755145beb3c"
+    },
+    {
+      "member": "run/runner-pins.json",
+      "origin": "/workspace/qualification-d51-room-reopen-20261105/runner-pins.json",
+      "bytes": 809,
+      "sha256": "6bad285a86424476a1481f5731c9c601723d3290106a9614c19f8eaa2e15fbe8"
+    },
+    {
+      "member": "run/selection.json",
+      "origin": "/workspace/qualification-d51-room-reopen-20261105/selection.json",
+      "bytes": 296,
+      "sha256": "181913c484f9a4cd665c65a6679e51e63161ade39f386e420f0306a7516a8ee2"
+    },
+    {
+      "member": "run/source-after.json",
+      "origin": "/workspace/qualification-d51-room-reopen-20261105/source-after.json",
+      "bytes": 206,
+      "sha256": "658918499d160248f7c877035f08ea765bcbfed1d514a78ac098049fecd351c1"
+    },
+    {
+      "member": "run/source-before.json",
+      "origin": "/workspace/qualification-d51-room-reopen-20261105/source-before.json",
+      "bytes": 920262,
+      "sha256": "b88a3bc87dfb2d88178a774ad67e0b641d8907f8f140ffd95b29e4b5380af1c6"
+    },
+    {
+      "member": "run/test-contract.json",
+      "origin": "/workspace/qualification-d51-room-reopen-20261105/test-contract.json",
+      "bytes": 407,
+      "sha256": "21202604004dae09bab71a4b53fe06633cfd6bc3a21595c0a2cd7aa1aa222cdd"
+    },
+    {
+      "member": "temporary/junit/app-ui/TEST-com.programmesport.adaptive.BenchmarkHealthPersistenceJourneyTest.xml",
+      "origin": "/tmp/qualification-d51-room-reopen-20261105/junit/app-ui/TEST-com.programmesport.adaptive.BenchmarkHealthPersistenceJourneyTest.xml",
+      "bytes": 541,
+      "sha256": "f27712825ccfcbfb4fa4f90244831c921985a8b2b421c31e4ed48714e3000fe8"
+    },
+    {
+      "member": "temporary/observer/events.jsonl",
+      "origin": "/tmp/qualification-d51-room-reopen-20261105/observer/events.jsonl",
+      "bytes": 584,
+      "sha256": "2f3eaba450de6f4795a4c53a3141501a87c70bbeda78cf10986ab3392fc045b3"
+    },
+    {
+      "member": "temporary/observer/gradle.log",
+      "origin": "/tmp/qualification-d51-room-reopen-20261105/observer/gradle.log",
+      "bytes": 362447,
+      "sha256": "5c4ef3bacea17a81aedb3aa337e8a2960d838fbe8e6676c3b87d9b64f669f3a6"
+    },
+    {
+      "member": "temporary/observer/result.json",
+      "origin": "/tmp/qualification-d51-room-reopen-20261105/observer/result.json",
+      "bytes": 686,
+      "sha256": "2a61afd909ce8dd7482304273d3e861b197716c098a13baf4a364e0fcb7ec467"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "base": "8f6d13628da50a0b129f45f19571873b9b79cd1a",
+  "inputs": {
+    "/tmp/regional-map-overview-fixture/RegionalMapTest.kt": "4fd82da0500839af19d5f1869dd0f900470b0e7a694c9c9ea8c14971075a5aa6",
+    "/workspace/reception-guard/engine-core/src/test/kotlin/com/programmesport/regional/RegionalMapCrashMain.kt": "0233e2805535e200ec20145562f8f87c644998b9e15cb242195e4732ca276d37",
+    "/workspace/reception-guard/engine-core/build/libs/engine-core.jar": "dfb3421c80a9912736fcae53742e6d825abccac62aa75d4310bce67ded5f5f80",
+    "/workspace/reception-guard/domain-model/build/libs/domain-model.jar": "57d33b61be94006f250c8da35021a262273670027920a8b6b5ab86002f2ca35b",
+    "/workspace/reception-guard/engine-core/build/test-results/test/TEST-com.programmesport.regional.RegionalMapTest.xml": "983089f7282da7073c961cb3e9c92c3c1570a4a56d21c91db136d7ce72395572"
+  }
+}

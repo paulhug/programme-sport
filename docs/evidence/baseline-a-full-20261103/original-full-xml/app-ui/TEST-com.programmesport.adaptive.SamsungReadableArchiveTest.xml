@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.SamsungReadableArchiveTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:43:11.646Z" hostname="9539f5c5dc39" time="1.91">
+  <properties/>
+  <testcase name="everyOfficialSdkSportHasAnExplicitFrenchLabel" classname="com.programmesport.adaptive.SamsungReadableArchiveTest" time="0.069"/>
+  <testcase name="healthConnectFinePointAuditKeepsItsOwnInstantAndRawOffset" classname="com.programmesport.adaptive.SamsungReadableArchiveTest" time="0.135"/>
+  <testcase name="secondEncryptedSourcePageCanBeOpenedWithoutSamsungService" classname="com.programmesport.adaptive.SamsungReadableArchiveTest" time="0.293"/>
+  <testcase name="fullTechnicalJsonAndFineSeriesRemainBrowsableBeyondOldTruncation" classname="com.programmesport.adaptive.SamsungReadableArchiveTest" time="0.154"/>
+  <testcase name="galaxySizedReadableArchive" classname="com.programmesport.adaptive.SamsungReadableArchiveTest" time="0.342"/>
+  <testcase name="smallPhoneLargeFontReadableArchive" classname="com.programmesport.adaptive.SamsungReadableArchiveTest" time="0.91"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+]]></system-err>
+</testsuite>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.OutdoorRasterReliabilityTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:38:55.900Z" hostname="9539f5c5dc39" time="4.598">
+  <properties/>
+  <testcase name="notModifiedIsRevalidationAndNeverEvidenceOfReceivedImageBytes" classname="com.programmesport.adaptive.OutdoorRasterReliabilityTest" time="2.117"/>
+  <testcase name="oldCancelledBodyCannotReportUnreadableTileInANewAttempt" classname="com.programmesport.adaptive.OutdoorRasterReliabilityTest" time="0.083"/>
+  <testcase name="aConditionalNoStoreResponseCannotLeaveAnOlderFreshMemoryCopy" classname="com.programmesport.adaptive.OutdoorRasterReliabilityTest" time="1.634"/>
+  <testcase name="readableImageBoundsAloneDoNotQualifyATruncatedPng" classname="com.programmesport.adaptive.OutdoorRasterReliabilityTest" time="0.02"/>
+  <testcase name="noStoreAndNoCacheResponsesAreNeverServedAsFreshMemoryTiles" classname="com.programmesport.adaptive.OutdoorRasterReliabilityTest" time="0.024"/>
+  <testcase name="aFreshMemoryHitRetainsHttpValidatorsAndPolicy" classname="com.programmesport.adaptive.OutdoorRasterReliabilityTest" time="0.021"/>
+  <testcase name="a304NoStoreRevalidationCannotLeaveASecondaryRepresentationFresh" classname="com.programmesport.adaptive.OutdoorRasterReliabilityTest" time="0.019"/>
+  <testcase name="timeoutAndServerRefusalsKeepTheirStatusInsteadOfAGenericFailure" classname="com.programmesport.adaptive.OutdoorRasterReliabilityTest" time="0.02"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

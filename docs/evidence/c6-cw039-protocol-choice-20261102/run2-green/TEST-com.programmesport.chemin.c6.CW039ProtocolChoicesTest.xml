@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.chemin.c6.CW039ProtocolChoicesTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-11-02T12:13:49.589Z" hostname="307fb7d058d1" time="0.271">
+  <properties/>
+  <testcase name="genericRepetitionNeedsOfferPushupAndDipsEquallyWithoutAnyDefault" classname="com.programmesport.chemin.c6.CW039ProtocolChoicesTest" time="0.127"/>
+  <testcase name="anExplicitProtocolChoiceDefinesTheNamedScopeWithoutChangingTheRepetitionTarget" classname="com.programmesport.chemin.c6.CW039ProtocolChoicesTest" time="0.071"/>
+  <testcase name="partialUnknownAndStaleChoicesDoNotAcquireAScopeOrInventAMeasurement" classname="com.programmesport.chemin.c6.CW039ProtocolChoicesTest" time="0.045"/>
+  <testcase name="verticalRepetitionsNeverOfferPushupOrDipsAndFirstPullupRemainsDistinct" classname="com.programmesport.chemin.c6.CW039ProtocolChoicesTest" time="0.027"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

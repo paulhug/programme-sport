@@ -1,0 +1,1 @@
+Deux cas verts : premier Main complet et référence sélectionnée/restaurée/feed puis modification refusée. Le cas upgrade seul échoue avant le bouton de détail car le test n’attendait pas la lecture asynchrone de la page. Aucun défaut de production démontré par ce passage. Ajouter l’attente de la page et du vrai bouton avant de cliquer ; rejouer ce seul cas.

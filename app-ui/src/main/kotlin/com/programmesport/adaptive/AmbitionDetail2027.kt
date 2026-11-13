@@ -1,0 +1,345 @@
+@file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+
+package com.programmesport.adaptive
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.*
+import androidx.compose.ui.unit.dp
+import com.programmesport.chemin.c4.PathSessionCandidate
+import com.programmesport.experience.actions.ActionView
+import com.programmesport.experience.ambition.*
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.util.Locale
+
+/** A canonical ambition and a freshly qualified read. The host owns recalculation, navigation and P4.
+ * Saved adoption notes stay a document: they are never decoded as today's proof or prescription.
+ */
+private val detailCatalog: List<com.programmesport.Exercise> by lazy { com.programmesport.ContentPack.load().exercises }
+
+@Composable
+internal fun AmbitionDetail2027(
+    scene: AmbitionPageScene,
+    onBack: () -> Unit,
+    onRefresh: () -> Unit,
+    onSession: (PathSessionCandidate) -> Unit,
+    onPreparePause: () -> Unit,
+    onConfirmAction: () -> Unit,
+    onDismissAction: () -> Unit,
+    onUndoAction: () -> Unit,
+    modifier: Modifier = Modifier,
+    onPrepareAbandon: (() -> Unit)? = null,
+    action: ActionView? = null,
+    onOpenThread: (() -> Unit)? = null,
+    onInspectProof: ((String) -> Unit)? = null,
+    refreshing: Boolean = false,
+    zoneId: String = "UTC",
+    onClarifyConditions: (() -> Unit)? = null,
+    onInspectSource: ((ProofSource) -> Unit)? = null,
+    onReviewPath: (() -> Unit)? = null,
+    onPrepareDeadline: ((com.programmesport.Goal, Long?) -> Unit)? = null,
+    onPlaceSession: ((PathSessionCandidate) -> Unit)? = null,
+    /** V1.1 : jours disponibles (1 = lundi … 7 = dimanche) ; vide = un jour sur deux. */
+    availableDays: Set<Int> = emptySet(),
+    /** V1.1 : repères à jour de ce programme (déclaré, mesuré, battu). */
+    referenceLines: List<String> = emptyList(),
+) {
+    BackHandler(onBack = onBack)
+    var tab by rememberSaveable(scene.goalId) { mutableStateOf("chemin") }
+    var notesOpen by rememberSaveable(scene.goalId) { mutableStateOf(false) }
+    var receiptSourceOpen by rememberSaveable(scene.goalId) { mutableStateOf(false) }
+    var deadlineGoal by remember(scene.goalId) { mutableStateOf<com.programmesport.Goal?>(null) }
+    val palette = universe(Universe.TRAINING)
+    Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)
+        .testTag("ambition-detail"), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        TextButton(onBack, Modifier.heightIn(min = 48.dp).testTag("ambition-detail-back")) { Text("Retour aux ambitions") }
+        Surface(shape = RoundedCornerShape(32.dp), color = Color.Transparent) {
+            HeroBackground(palette) {
+                Column(Modifier.fillMaxWidth().padding(22.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text("TON AMBITION · ${scene.statusFr.uppercase(Locale.FRENCH)}", style = SportType.overline, color = palette.onHeroMuted)
+                    FitText(scene.titleFr, MaterialTheme.typography.headlineMedium, color = palette.onHero,
+                        modifier = Modifier.testTag("ambition-detail-title"))
+                    Text(scene.destinationFr, style = MaterialTheme.typography.bodyLarge, color = palette.onHero,
+                        modifier = Modifier.testTag("ambition-detail-destination"))
+                    scene.targetFr?.let { Text(it, style = MaterialTheme.typography.bodyLarge, color = palette.onHero) }
+                }
+            }
+        }
+        // V1.1 : d'abord ce que la personne a demandé, en clair, puis sa prochaine séance. Le détail technique vient après.
+        val sheet = remember(scene.titleFr) { com.programmesport.programme.ProgramSheet.parse(scene.titleFr, java.time.LocalDate.now(), detailCatalog) }
+        if (sheet.goals.isNotEmpty()) {
+            SectionHeader("Ton programme")
+            Column(Modifier.fillMaxWidth().testTag("ambition-detail-sheet"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                // V1.1 : l'IA résume le programme (sur le téléphone), à partir de la fiche et des séances proposées.
+                val programFacts = remember(sheet, scene.path.sessions) {
+                    sheet.goals.map { com.programmesport.programme.ProgramSheet.lineFr(it) } +
+                        scene.path.sessions.take(5).map { "Séance proposée : ${it.titleFr}" }
+                }
+                rememberNarration(com.programmesport.FactNarrator.Scene.PROGRAM, programFacts, "Ton programme")?.let {
+                    Text(it, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.testTag("ambition-detail-ai-summary"))
+                }
+                sheet.goals.forEach { goal -> Text("• " + com.programmesport.programme.ProgramSheet.lineFr(goal), style = MaterialTheme.typography.bodyLarge) }
+                if (referenceLines.isNotEmpty()) {
+                    Text("Tes repères", style = MaterialTheme.typography.titleMedium)
+                    referenceLines.forEach { Text("• $it", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("ambition-detail-reference")) }
+                }
+                if (scene.isCurrent && scene.path.sessions.isNotEmpty()) {
+                    // V1.1 : la semaine proposée, une séance un jour sur deux à partir de demain ; chacune se place d'un geste.
+                    Text("Ta semaine proposée", style = MaterialTheme.typography.titleMedium)
+                    val start = java.time.LocalDate.now().plusDays(1)
+                    val dayFormat = java.time.format.DateTimeFormatter.ofPattern("EEEE d MMMM", Locale.FRENCH)
+                    // Les jours disponibles de la personne d'abord ; sinon un jour sur deux.
+                    val days = if (availableDays.isEmpty()) (0 until 5).map { start.plusDays(it * 2L) }
+                        else generateSequence(start) { it.plusDays(1) }.take(21).filter { it.dayOfWeek.value in availableDays }.take(5).toList()
+                    scene.path.sessions.take(days.size).forEachIndexed { index, session ->
+                        val day = days[index].format(dayFormat).replaceFirstChar { it.uppercase(Locale.FRENCH) }
+                        Column(Modifier.fillMaxWidth().testTag("ambition-detail-week-$index"), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text(day, style = MaterialTheme.typography.labelLarge)
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                OutlinedButton({ onSession(session.candidate) }, Modifier.weight(1f).heightIn(min = 48.dp)) { Text(session.titleFr) }
+                                onPlaceSession?.let { place -> Button({ place(session.candidate) }, Modifier.heightIn(min = 48.dp)) { Text("Placer") } }
+                            }
+                        }
+                    }
+                    Text(if (availableDays.isEmpty()) "Ce sont des suggestions : règle tes jours disponibles pour qu'elles les suivent." else "Placées sur tes jours disponibles ; tu choisis l'heure en plaçant chaque séance.", style = MaterialTheme.typography.bodySmall)
+                } else Text("Les séances apparaissent ici dès que ton chemin est calculé ; touche « Relire » plus bas si besoin.",
+                    style = MaterialTheme.typography.bodyMedium)
+            }
+        }
+        SectionHeader("Le cap")
+        Column(Modifier.fillMaxWidth().testTag("ambition-detail-cap"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            scene.cap.chapterTitleFr?.takeIf { scene.isCurrent }?.let {
+                Text("Chapitre proposé · $it", style = MaterialTheme.typography.titleMedium)
+                Text(scene.cap.chapterPositionFr, style = MaterialTheme.typography.bodyMedium)
+            }
+            scene.cap.nextMilestoneFr?.takeIf { scene.isCurrent }?.let {
+                Text("Prochain jalon proposé", style = MaterialTheme.typography.labelLarge)
+                Text(it)
+            }
+            Text(scene.cap.trajectoryFr, style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.testTag("ambition-detail-trajectory"))
+            Text(scene.cap.gapFr, style = MaterialTheme.typography.bodyMedium)
+            if (scene.isCurrent) scene.cap.nextSession?.let { session ->
+                OutlinedButton({ onSession(session.candidate) }, Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                    .testTag("ambition-detail-next-session")) {
+                    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text(session.titleFr)
+                        session.carriedFr?.let { Text(it, Modifier.fillMaxWidth(), style = MaterialTheme.typography.bodyMedium) }
+                        Text("Ouvrir l'aperçu", style = MaterialTheme.typography.labelMedium)
+                    }
+                }
+                onPlaceSession?.let { place ->
+                    TextButton({ place(session.candidate) }, Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                        .testTag("ambition-detail-next-place")) { Text("Choisir un créneau pour cette séance") }
+                }
+                Text("Ces séances sont des propositions, pas des rendez-vous.", Modifier.testTag("ambition-detail-guarantee"))
+            }
+            OutlinedButton(onRefresh, Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("ambition-detail-refresh"),
+                enabled = !refreshing) { Text(if (refreshing) "Lecture de ton journal…" else "Relire") }
+            if (!scene.isCurrent || scene.cap.nextSession == null)
+                Text("Ces séances sont des propositions, pas des rendez-vous.", Modifier.testTag("ambition-detail-guarantee"))
+            if (!scene.isCurrent && !refreshing) Text("Ton journal a changé : je relis.",
+                modifier = Modifier.testTag("ambition-detail-stale"))
+        }
+        scene.revision?.let { revision ->
+            Text(revisionPresentationText(revision.statusFr), Modifier.testTag("ambition-detail-path-status"))
+            revision.noticeFr?.let { Text(revisionPresentationText(it)) }
+            onReviewPath?.let { review ->
+                OutlinedButton(review, Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("ambition-detail-review-path")) {
+                    Text(if (revision.held == null) "Revoir l'adoption du chemin" else "Comparer le chemin adopté aux faits actuels")
+                }
+            }
+        }
+        onClarifyConditions?.let { clarify ->
+            OutlinedButton(clarify, Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("ambition-detail-clarify")) {
+                Text("Préciser les conditions de cette ambition")
+            }
+        }
+        SpaceTabs(Universe.TRAINING, listOf("chemin" to "Chemin", "preuves" to "Preuves", "revisions" to "Révisions"), tab, { tab = it })
+        when (tab) {
+            "chemin" -> {
+                Column(Modifier.testTag("ambition-detail-path"), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                    if (scene.isCurrent) CoverageSeal2027(scene.seal, revisionPresentationText(scene.sealExplanationFr))
+                    scene.sealProvenanceFr?.takeIf { scene.isCurrent }?.let { Text(revisionPresentationText(it), style = MaterialTheme.typography.bodySmall) }
+                    scene.sharedProjectSeal?.takeIf { scene.isCurrent }?.let { shared ->
+                        Text("Chemin commun · ${shared.labelFr}", style = MaterialTheme.typography.titleSmall,
+                            modifier = Modifier.testTag("ambition-detail-shared-seal"))
+                        if (scene.sealExplanationFr != "Ce verdict vaut pour toutes tes ambitions ensemble.")
+                            Text("Ce verdict vaut pour toutes tes ambitions ensemble.")
+                    }
+                    if (scene.isCurrent) {
+                        scene.path.waitingFr?.takeUnless { it == scene.sealExplanationFr }?.let { Text(it) }
+                        scene.path.chapters.forEach { chapter ->
+                            DetailPanel("ambition-detail-chapter-${chapter.id}") {
+                                Text(chapter.titleFr, style = MaterialTheme.typography.titleMedium)
+                                if (chapter.conditional) Text("Étape proposée, sans durée annoncée.", style = MaterialTheme.typography.labelMedium)
+                                chapter.entryCriteriaFr.forEach { Text("Pour entrer · $it") }
+                                chapter.exitCriteriaFr.forEach { Text("Critère de passage · $it") }
+                            }
+                        }
+                        if (scene.path.milestones.isNotEmpty()) SectionHeader("Les jalons proposés")
+                        scene.path.milestones.forEach { milestone ->
+                            Text(milestone.criterionFr, Modifier.testTag("ambition-detail-milestone-${milestone.id}"))
+                            ProofSources(milestone.sources, onInspectSource)
+                        }
+                        if (scene.path.sessions.isNotEmpty()) {
+                            SectionHeader("Les séances proposées")
+                        } else Text("Aucune séance proposée pour le moment.", Modifier.testTag("ambition-detail-no-sessions"))
+                        scene.path.sessions.forEach { session ->
+                            OutlinedButton({ onSession(session.candidate) }, Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                                .testTag("ambition-detail-session-${session.candidate.id}")) {
+                                Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    Text(session.titleFr, style = MaterialTheme.typography.titleMedium)
+                                    Text(session.timingFr, style = MaterialTheme.typography.bodyMedium)
+                                    session.carriedFr?.let { Text(it, Modifier.fillMaxWidth(), style = MaterialTheme.typography.bodyMedium) }
+                                    Text("Ouvrir l'aperçu existant", style = MaterialTheme.typography.labelMedium)
+                                }
+                            }
+                            onPlaceSession?.let { place ->
+                                TextButton({ place(session.candidate) }, Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                                    .testTag("ambition-detail-place-${session.candidate.id}")) {
+                                    Text("Choisir un créneau pour cette séance")
+                                }
+                            }
+                            ProofSources(session.sources, onInspectSource)
+                        }
+                        if (scene.path.notPreparedFr.isNotEmpty()) SectionHeader("Ce que le chemin ne prépare pas")
+                        scene.path.notPreparedFr.forEach { Text(it) }
+                        scene.path.reasonsFr.forEach { Text(it) }
+                    }
+                    onOpenThread?.let { open ->
+                        TextButton(open, Modifier.heightIn(min = 48.dp).testTag("ambition-detail-open-thread")) { Text("Ouvrir le Fil du temps") }
+                    }
+                }
+            }
+            "preuves" -> {
+                Column(Modifier.testTag("ambition-detail-proofs"), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                    Text("Les exigences et leurs preuves", style = MaterialTheme.typography.titleLarge)
+                    if (scene.isCurrent) {
+                        scene.state.emptyFr?.let { Text(it) }
+                        if (scene.proofs.isEmpty()) Text("Aucune preuve actuelle n'est fournie pour cette ambition.")
+                        scene.proofs.forEach { proof -> DetailProof(proof, onInspectProof, onInspectSource) }
+                        if (scene.demands.rows.isNotEmpty()) SectionHeader("Ce que l'ambition demande")
+                        scene.demands.rows.forEach { demand ->
+                            Column(Modifier.semantics(mergeDescendants = true) {}, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Text("${demand.labelFr} · ${demand.importanceFr}", style = MaterialTheme.typography.titleMedium)
+                                Text(demand.demandFr)
+                                HorizontalDivider()
+                            }
+                        }
+                        Text(scene.demands.sourceFr, style = MaterialTheme.typography.bodySmall)
+                        scene.state.restrictionsFr.forEach { Text(it, Modifier.testTag("ambition-detail-restriction")) }
+                        scene.state.measurementsFr.forEach { Text(it) }
+                    } else if (!refreshing) Text("Relire ton journal permet d'afficher les preuves.", Modifier.testTag("ambition-detail-proofs-unavailable"))
+                }
+            }
+            "revisions" -> {
+                Column(Modifier.testTag("ambition-detail-revisions"), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                    Text("Les révisions du chemin", style = MaterialTheme.typography.titleLarge)
+                    Text(revisionPresentationText(scene.revisionsNoticeFr), Modifier.testTag("ambition-detail-revision-notice"))
+                    scene.revisions.forEach { revision ->
+                        DetailPanel("ambition-detail-revision-${revision.at}") {
+                            Text(DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.FRENCH)
+                                .format(Instant.ofEpochMilli(revision.at).atZone(ZoneId.of(zoneId))), style = MaterialTheme.typography.labelLarge)
+                            Text(revision.causeFr)
+                            Text(revision.decisionFr)
+                        }
+                    }
+                }
+            }
+        }
+        if (scene.isCurrent && scene.path.unknownsFr.isNotEmpty()) {
+            SectionHeader("Ce que je ne sais pas")
+            scene.path.unknownsFr.forEach { Text(it) }
+        }
+        scene.savedNotesFr?.let { notes ->
+            val receipt = AmbitionDisplayText.isAdoptionReceipt(scene.goal.notes)
+            SectionHeader(scene.notesLabelFr)
+            TextButton({ notesOpen = !notesOpen }, Modifier.heightIn(min = 48.dp).testTag("ambition-detail-toggle-notes")) {
+                Text(if (receipt) { if (notesOpen) "Replier le reçu" else "Lire le reçu" }
+                    else { if (notesOpen) "Replier tes notes" else "Lire tes notes" })
+            }
+            if (notesOpen) {
+                Text(notes, Modifier.testTag("ambition-detail-saved-notes"))
+                if (receipt) {
+                    TextButton({ receiptSourceOpen = !receiptSourceOpen }, Modifier.heightIn(min = 48.dp)
+                        .testTag("ambition-detail-toggle-receipt-source")) {
+                        Text(if (receiptSourceOpen) "Replier la source technique" else "Consulter la source technique du reçu")
+                    }
+                    if (receiptSourceOpen) Text(requireNotNull(scene.goal.notes),
+                        Modifier.testTag("ambition-detail-receipt-source"), style = MaterialTheme.typography.bodySmall)
+                }
+            }
+        }
+        revisionPresentationLimits(scene.limitsFr.filterNot { !scene.isCurrent && it == "Ton journal a changé : je relis." })
+            .forEach { Text(it, style = MaterialTheme.typography.bodySmall) }
+        SectionHeader("Agir sur cette ambition")
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (onPrepareDeadline != null) OutlinedButton({ deadlineGoal = scene.goal },
+                Modifier.heightIn(min = 48.dp).testTag("ambition-detail-deadline"),
+                enabled = scene.canRequestPause && !refreshing) {
+                Text(if (scene.goal.deadline == null) "Choisir une échéance" else "Modifier l'échéance")
+            }
+            OutlinedButton(onPreparePause, Modifier.heightIn(min = 48.dp).testTag("ambition-detail-pause"), enabled = scene.canRequestPause) {
+                Text("Mettre en pause")
+            }
+            if (onPrepareAbandon != null) OutlinedButton(onPrepareAbandon,
+                Modifier.heightIn(min = 48.dp).testTag("ambition-detail-abandon"), enabled = scene.canRequestAbandon) {
+                Text("Abandonner cette ambition")
+            }
+        }
+        action?.let { view ->
+            Box(Modifier.testTag("ambition-detail-action")) {
+                ActionCard2027(AmbitionDisplayText.action(view), onConfirmAction, onDismissAction, onUndoAction, confirmEnabled = !refreshing)
+            }
+        }
+        Spacer(Modifier.height(16.dp))
+    }
+    deadlineGoal?.let { editing ->
+        if (onPrepareDeadline != null) AmbitionDeadline2027(editing, zoneId, { deadlineGoal = null }, onPrepareDeadline)
+    }
+}
+
+@Composable
+private fun DetailPanel(tag: String, modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+    Surface(modifier.fillMaxWidth().testTag(tag), shape = RoundedCornerShape(28.dp), color = MaterialTheme.colorScheme.surfaceContainerLow) {
+        Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp), content = content)
+    }
+}
+
+@Composable
+private fun DetailProof(proof: ProofRow, inspect: ((String) -> Unit)?, onInspectSource: ((ProofSource) -> Unit)?) {
+    val description = "${proof.labelFr}, ${proof.natureFr}. ${proof.valueFr.orEmpty()} ${proof.messageFr} ${proof.gapFr}. ${proof.sources.joinToString { it.labelFr }}"
+    DetailPanel("ambition-detail-proof-${proof.id}", Modifier
+        .then(if (inspect != null) Modifier.clickable { inspect(proof.id) } else Modifier)
+        .semantics(mergeDescendants = true) {
+            contentDescription = description
+            if (inspect != null) customActions = listOf(CustomAccessibilityAction("Demander à propos de ${proof.labelFr}") { inspect(proof.id); true })
+        }) {
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            NatureMark(proof.nature)
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(proof.labelFr, style = MaterialTheme.typography.titleMedium)
+                Text(proof.natureFr, style = MaterialTheme.typography.labelLarge)
+            }
+        }
+        proof.valueFr?.let { Text(it, style = SportType.metric) }
+        Text(proof.messageFr)
+        Text(proof.gapFr)
+        Text(proof.freshnessFr, style = MaterialTheme.typography.bodySmall)
+        Text(proof.comparisonFr, style = MaterialTheme.typography.bodySmall)
+        ProofSources(proof.sources, onInspectSource)
+    }
+}

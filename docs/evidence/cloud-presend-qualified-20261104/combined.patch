@@ -1,0 +1,214 @@
+--- /dev/null
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/CloudBudgetPreSendBoundaryTest.kt
+@@ -0,0 +1,100 @@
++package com.programmesport.adaptive
++
++import com.programmesport.*
++import java.io.ByteArrayOutputStream
++import java.io.IOException
++import java.net.HttpURLConnection
++import java.net.URL
++import kotlinx.coroutines.runBlocking
++import org.junit.Assert.*
++import org.junit.Test
++
++/** A fully synthetic HTTP opener changes a shared budget after reservation, before any body byte. */
++class CloudBudgetPreSendBoundaryTest {
++    private class Store : CloudBudgetStore {
++        private var state = CloudBudgetState()
++        @Synchronized override fun read() = state
++        @Synchronized override fun compareAndSet(expectedRevision: String, next: CloudBudgetState): Boolean {
++            if (state.revision != expectedRevision) return false
++            state = next
++            return true
++        }
++    }
++    private class Wire(url: URL, private val opening: () -> Unit, private val written: () -> Unit = {}) : HttpURLConnection(url) {
++        val sent = object : ByteArrayOutputStream() {
++            override fun write(bytes: ByteArray, offset: Int, count: Int) {
++                super.write(bytes, offset, count)
++                written()
++            }
++        }
++        var disconnected = false
++        override fun getOutputStream() = sent.also { opening() }
++        override fun getResponseCode(): Int = throw IOException("SYNTHETIC unconfirmed response")
++        override fun disconnect() { disconnected = true }
++        override fun connect() {}
++        override fun usingProxy() = false
++    }
++    private val conversation = ChatConversation("SYNTHETIC", "SYNTHETIC private context", emptyList(), 0)
++
++    private fun checkChat(anthropic: Boolean, overrun: Boolean = false, afterWrite: Boolean = false) = runBlocking {
++        val store = Store()
++        val ledger = CloudBudgetLedger(store).apply { setCeiling(1_000_000) }
++        val otherOwner = CloudBudgetLedger(store)
++        val earlier = if (overrun) otherOwner.reserve(1) else null
++        lateinit var wire: Wire
++        var opens = 0
++        val connect: (URL) -> HttpURLConnection = { url ->
++            opens++
++            Wire(url, opening = {
++                if (!afterWrite) {
++                    if (earlier != null) otherOwner.settleConfirmedReceipt(earlier, 1_000_001)
++                    else otherOwner.setCeiling(0)
++                }
++            }, written = { if (afterWrite) otherOwner.setCeiling(0) }).also { wire = it }
++        }
++        val backend: LocalChatBackend = if (anthropic)
++            AnthropicChatBackend({ "SYNTHETIC-KEY-NOT-VALID" }, ledger, AnthropicProtocol.SONNET, connect = connect)
++        else MistralChatBackend({ "SYNTHETIC-KEY-NOT-VALID" }, ledger, connect = connect)
++        val error = try {
++            backend.chat(conversation, "SYNTHETIC question") {}
++            error("The synthetic unavailable transport must not return an answer")
++        } catch (failure: LocalInferenceUnavailable) { failure }
++        assertEquals(1, opens)
++        assertTrue(wire.disconnected)
++        if (afterWrite) {
++            assertTrue("A possible paid body must remain reserved", wire.sent.size() > 0)
++            assertTrue(error.cause is CloudReplayBlocked)
++            assertEquals(1, ledger.snapshot().reservations.size)
++        } else {
++            assertEquals("Budget changed while HTTP opened: no body may be written", 0, wire.sent.size())
++            assertFalse("No body means no ambiguous paid replay", error.cause is CloudReplayBlocked)
++            assertTrue(ledger.snapshot().reservations.isEmpty())
++        }
++        assertEquals(if (overrun) 1_000_001L else 0L, ledger.snapshot().spentMicros)
++    }
++    private fun checkArbiter(anthropic: Boolean) = runBlocking {
++        val store = Store()
++        val ledger = CloudBudgetLedger(store).apply { setCeiling(1_000_000) }
++        val otherOwner = CloudBudgetLedger(store)
++        lateinit var wire: Wire
++        var opens = 0
++        val arbiter = CloudArbiter(
++            { if (anthropic) null else "SYNTHETIC-KEY-NOT-VALID" }, ledger,
++            { if (anthropic) "SYNTHETIC-KEY-NOT-VALID" else null }, ledger,
++            connect = { url -> opens++; Wire(url, { otherOwner.setCeiling(0) }).also { wire = it } })
++        assertNull(arbiter.verdict("SYNTHETIC question", null))
++        assertEquals(1, opens)
++        assertEquals("The arbiter must recheck its own reservation before the first body byte", 0, wire.sent.size())
++        assertTrue(wire.disconnected)
++        assertTrue(ledger.snapshot().reservations.isEmpty())
++        assertEquals(0L, ledger.snapshot().spentMicros)
++    }
++    @Test fun mistralRefusesALoweredCeilingAfterTheHttpOpener() = checkChat(false)
++    @Test fun anthropicRefusesALoweredCeilingAfterTheHttpOpener() = checkChat(true)
++    @Test fun mistralRefusesAnotherOwnersConfirmedOverrunBeforeWriting() = checkChat(false, overrun = true)
++    @Test fun anthropicRefusesAnotherOwnersConfirmedOverrunBeforeWriting() = checkChat(true, overrun = true)
++    @Test fun mistralArbiterRefusesALoweredCeilingAfterTheHttpOpener() = checkArbiter(false)
++    @Test fun anthropicArbiterRefusesALoweredCeilingAfterTheHttpOpener() = checkArbiter(true)
++    @Test fun mistralKeepsAPossiblyTransmittedBodyReservedAfterALaterCeilingDrop() = checkChat(false, afterWrite = true)
++    @Test fun anthropicKeepsAPossiblyTransmittedBodyReservedAfterALaterCeilingDrop() = checkChat(true, afterWrite = true)
++}
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/CloudAssistant.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/CloudAssistant.kt
+@@ -248,6 +248,8 @@
+             // Opening the stream may block while the person revokes access or stops this provider.
+             currentCoroutineContext().ensureActive()
+             ensureAllowed()
++            // The access/budget store read may itself block while the job is cancelled.
++            currentCoroutineContext().ensureActive()
+             // Set BEFORE write: even a partial write can reach the provider.
+             attempt.transmissionPossible = true
+             it.write(body.toByteArray(Charsets.UTF_8))
+@@ -310,7 +312,12 @@
+             val attempt = CloudAttempt()
+             val status = try {
+                 streamPost(connect, MistralProtocol.ENDPOINT, mapOf("Accept" to "text/event-stream", "Authorization" to "Bearer $key"), body, attempt,
+-                    { current = it }, { if (stopped || apiKey() != key) throw CancellationException("Accès Mistral révoqué.") },
++                    { current = it }, {
++                        if (stopped || apiKey() != key) throw CancellationException("Accès Mistral révoqué.")
++                        ledger.ensureCanTransmit(reservation, maximum)
++                        if (stopped || accessRevision?.let { it() !== revision } == true)
++                            throw CancellationException("Accès Mistral révoqué.")
++                    },
+                     { if (stopped || (accessRevision?.let { it() !== revision } ?: (apiKey() != key)))
+                         throw CancellationException("Accès Mistral révoqué.") }) { line ->
+                     val t = acc.feed(line)
+@@ -427,7 +434,12 @@
+             val attempt = CloudAttempt()
+             val status = try {
+                 streamPost(connect, AnthropicProtocol.ENDPOINT, headers, body, attempt,
+-                    { current = it }, { if (stopped || apiKey() != key) throw CancellationException("Accès Claude révoqué.") },
++                    { current = it }, {
++                        if (stopped || apiKey() != key) throw CancellationException("Accès Claude révoqué.")
++                        ledger.ensureCanTransmit(reserved, maximum)
++                        if (stopped || accessRevision?.let { it() !== revision } == true)
++                            throw CancellationException("Accès Claude révoqué.")
++                    },
+                     { if (stopped || (accessRevision?.let { it() !== revision } ?: (apiKey() != key)))
+                         throw CancellationException("Accès Claude révoqué.") }) { line ->
+                     val t = acc.feed(line)
+@@ -543,6 +555,8 @@
+             c.outputStream.use {
+                 currentCoroutineContext().ensureActive()
+                 if (currentKey() != key) throw CancellationException("Accès à l'arbitre révoqué.")
++                ledger.ensureCanTransmit(reservation, maximum)
++                currentCoroutineContext().ensureActive()
+                 attempt.transmissionPossible = true
+                 it.write(body.toByteArray(Charsets.UTF_8))
+             }
+--- a/engine-core/src/main/kotlin/com/programmesport/CloudBudgetLedger.kt
++++ b/engine-core/src/main/kotlin/com/programmesport/CloudBudgetLedger.kt
+@@ -44,6 +44,17 @@
+         }
+         return id
+     }
++    /** Recheck this exact reservation at the last local boundary before body transmission.
++     * This does not lock network I/O or make the later provider write atomic with budget edits.
++     * The snapshot includes every unresolved reservation, including this one.
++     */
++    @Synchronized fun ensureCanTransmit(id: String, maximumMicros: Long) {
++        require(maximumMicros >= 0)
++        val state = snapshot()
++        val reservation = requireNotNull(state.reservations[id]) { "Réservation cloud absente avant envoi." }
++        require(reservation.maximumMicros == maximumMicros) { "Réservation cloud modifiée avant envoi." }
++        require(remaining(state) >= 0L) { "Plafond cloud modifié ou dépassé avant envoi." }
++    }
+     /** A provider receipt must confirm the final cost; no timeout-based release. */
+     @Synchronized fun settle(id: String, actualMicros: Long) {
+         settleReceipt(id, actualMicros, allowOverReservation = false)
+--- a/engine-core/src/test/kotlin/com/programmesport/CloudBudgetLedgerTest.kt
++++ b/engine-core/src/test/kotlin/com/programmesport/CloudBudgetLedgerTest.kt
+@@ -90,4 +90,40 @@
+         assertThrows(IllegalStateException::class.java) {CloudBudgetLedger(rejecting,clock).settleConfirmedReceipt(id,120)}
+         assertEquals(original,backing.state)
+     }
++    @Test fun `transmission guard reads one current snapshot and keeps all pending costs counted`() {
++        val store=Store();val ledger=CloudBudgetLedger(store,clock)
++        ledger.setCeiling(100);val own=ledger.reserve(60);ledger.reserve(30)
++        val before=store.state
++        ledger.ensureCanTransmit(own,60)
++        assertEquals("Authorization is a read, not a second reservation",before,store.state)
++        val other=CloudBudgetLedger(store,clock)
++        other.setCeiling(80)
++        val lowered=store.state
++        assertThrows(IllegalArgumentException::class.java) {ledger.ensureCanTransmit(own,60)}
++        assertEquals(lowered,store.state)
++        assertEquals(2,ledger.snapshot().reservations.size)
++    }
++    @Test fun `transmission guard rejects missing or changed reservation even with positive balance`() {
++        val store=Store();val ledger=CloudBudgetLedger(store,clock)
++        ledger.setCeiling(100);val own=ledger.reserve(60)
++        store.state=store.state.copy(reservations=mapOf(own to CloudReservation("2026-09",59)))
++        assertTrue(ledger.remainingMicros()>0)
++        assertThrows(IllegalArgumentException::class.java) {ledger.ensureCanTransmit(own,60)}
++        CloudBudgetLedger(store,clock).settle(own,0)
++        assertEquals(100L,ledger.remainingMicros())
++        assertThrows(IllegalArgumentException::class.java) {ledger.ensureCanTransmit(own,60)}
++    }
++    @Test fun `transmission guard keeps old reservations and late charges after rollover and clock rollback`() {
++        val store=Store();val september=CloudBudgetLedger(store,clock)
++        september.setCeiling(100);val own=september.reserve(60);val earlier=september.reserve(30)
++        val october=CloudBudgetLedger(store,Clock.fixed(Instant.parse("2026-10-01T00:00:00Z"),ZoneOffset.UTC))
++        october.ensureCanTransmit(own,60)
++        october.settleConfirmedReceipt(earlier,50)
++        assertEquals("2026-10",october.snapshot().period)
++        assertEquals(50L,october.snapshot().spentMicros)
++        assertThrows(IllegalArgumentException::class.java) {october.ensureCanTransmit(own,60)}
++        assertThrows(IllegalArgumentException::class.java) {september.ensureCanTransmit(own,60)}
++        assertEquals(CloudReservation("2026-09",60),store.state.reservations.getValue(own))
++    }
++
+ }

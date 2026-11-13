@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.LargeSportBackupRestoreTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-02T00:20:04.342Z" hostname="307fb7d058d1" time="13.686">
+  <properties/>
+  <testcase name="cancellationAfterFirstInsertRollsBackAndDisposesLocalStage" classname="com.programmesport.adaptive.LargeSportBackupRestoreTest" time="2.087"/>
+  <testcase name="restoresOver50MiBAndPreservesHistoryTombstoneAndIdempotence" classname="com.programmesport.adaptive.LargeSportBackupRestoreTest" time="11.233"/>
+  <testcase name="failureDuringCanonicalInsertRollsBackEverything" classname="com.programmesport.adaptive.LargeSportBackupRestoreTest" time="0.033"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

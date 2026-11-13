@@ -1,0 +1,39 @@
+{
+  "source": "6ba1387b17f7b9b6ee4d760cf10dad8eef8f64c1",
+  "patch_sha256": "032ad45c19db8a0f75418c880c3f5b59abcff15f077bee19e583d126876c7a56",
+  "scope": "One private test helper plus Rect import only; production and test method untouched",
+  "test_method_byte_identical": true,
+  "test_method_sha256": "558da569d92ae2c3d6835d8cf12e0118ac978dd8ad8b1eec200bc2f28fd6ce29",
+  "real_red": "Full fresh6ba failed assertIsDisplayed line60, call83, after minimize; original excerpt preserved",
+  "trace_source": "Read-only partial output-events.bin, exact PHANTOM_SCROLL lines only, not a complete report",
+  "causal_geometry": {
+    "scrollOffset": 612,
+    "scrollMaximum": 1422,
+    "pageTop": 108,
+    "pageBottom": 720,
+    "afterScrollTarget": [
+      40,
+      713,
+      371,
+      720
+    ],
+    "afterScrollPagerTop": 478,
+    "beforeClickPagerTop": 601,
+    "beforeClickTarget": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "pagerShiftPx": 123,
+    "remainingScrollPx": 810
+  },
+  "fix": "Reject clipped target fragments using measured node size; pump next layout/frame and require identical fully visible bounds before unchanged assertDisplayed/enabled/performClick. Keep20s/12iteration bounds and real scroll actions.",
+  "qualification": "Not compiled/executed here; root will run the actual Phantom case after full closes. No fake green or geometry replay presented as UI evidence.",
+  "scanner_findings": [],
+  "limits": [
+    "Fixture readiness/geometry defect established by trace; no product session persistence defect identified",
+    "No PHANTOM-02 global closure inferred",
+    "No Gradle/ADB/root edit or active binary modification"
+  ]
+}

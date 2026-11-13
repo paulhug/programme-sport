@@ -1,0 +1,23 @@
+{
+  "sourceSha256": "63cb4b6a37d0e39d30beece5d3da12472d9cf576417c9bf0fc62ec99a0c8936b",
+  "pairs": [
+    {
+      "mode": "sport-dark",
+      "background": "#0A0D16",
+      "foreground": "#F4F2FB",
+      "alpha": 1,
+      "contrast": 17.5040763453662,
+      "threshold": 4.5,
+      "passes": true
+    },
+    {
+      "mode": "sport-light",
+      "background": "#F7F7FC",
+      "foreground": "#242332",
+      "alpha": 1,
+      "contrast": 14.443643630027745,
+      "threshold": 4.5,
+      "passes": true
+    }
+  ]
+}

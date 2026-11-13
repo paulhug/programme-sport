@@ -83,7 +83,7 @@ class OutdoorMap2027JourneyTest {
             "outdoor-gps", "outdoor-attribution", "outdoor-primary").forEach { compose.onNodeWithTag(it).assertIsDisplayed() }
         compose.onAllNodesWithTag("outdoor-sheet").assertCountEquals(0)
         // Plus de fonds en puces au-dessus de la carte, de phrase qui décrit le panneau, ni de carte encadrée.
-        listOf("Choisissez votre horizon", "sont dans ce panneau", "Agrandir", "Plan IGN", "Carte et parcours", "La carte est affichée derrière")
+        listOf("Choisis ton horizon", "sont dans ce panneau", "Agrandir", "Plan IGN", "Carte et parcours", "La carte est affichée derrière")
             .forEach { compose.onAllNodesWithText(it, substring = true).assertCountEquals(0) }
         compose.onNodeWithTag("outdoor-back").assertContentDescriptionEquals("Retour vers Entraînement")
         compose.onNodeWithTag("outdoor-gps").assertContentDescriptionContains("± 8 m", substring = true)
@@ -192,6 +192,50 @@ class OutdoorMap2027JourneyTest {
             checked++
         }
         assertEquals(sizes.size * scales.size * states.size, checked)
+    }
+
+    @Test fun aSelectedPlaceKeepsItsActionsVisibleInShortLandscapeAtDoubleText() {
+        var size by androidx.compose.runtime.mutableStateOf(DpSize(640.dp, 320.dp))
+        compose.setContent {
+            val d = LocalDensity.current
+            CompositionLocalProvider(LocalDensity provides Density(d.density, 2f)) {
+                MaterialTheme(colorScheme = sportColors(false), typography = SportTypography, shapes = SportShapes) {
+                    Box(Modifier.size(size).testTag("frame")) {
+                        OutdoorMap2027(
+                            map = { modifier, _ -> Box(modifier.testTag("synthetic-map")) },
+                            backLabelFr = "Aujourd’hui", onBack = {}, onSearch = {}, onLayers = {},
+                            gps = OutdoorGps2027(OutdoorGps2027.Kind.FIX, 8), onLocate = {},
+                            attributionFr = "© OpenStreetMap", onPrimary = {},
+                            secondaryFr = "Démarrer une sortie", onSecondary = {},
+                            onZoomIn = {}, onZoomOut = {}, onLayout = { last = it },
+                            bottomNotice = { OutdoorSearchPlaceNotice2027("Lyon — France", {}, {}, {}) },
+                        )
+                    }
+                }
+            }
+        }
+        for (frame in listOf(DpSize(640.dp, 320.dp), DpSize(891.dp, 411.dp))) {
+            compose.runOnIdle { size = frame }
+            compose.waitForIdle()
+            compose.onNodeWithTag("outdoor-search-place").assertIsDisplayed()
+            compose.onNodeWithTag("outdoor-search-place-route").assertIsDisplayed().assertTextEquals("Itinéraire")
+            compose.onNodeWithTag("outdoor-search-place-start").assertIsDisplayed().assertTextEquals("Partir d’ici")
+            compose.onNodeWithTag("outdoor-search-place-dismiss").assertIsDisplayed()
+            val measured = requireNotNull(last)
+            assertFalse("Fiche retirée à $frame : $measured", "bottom-notice" in measured.hidden)
+            val notice = requireNotNull(measured.placed["bottom-notice"])
+            val rectangles = measured.placed.entries.toList()
+            for (i in rectangles.indices) for (j in i + 1 until rectangles.size) {
+                val a = rectangles[i]; val b = rectangles[j]
+                assertFalse("$frame : ${a.key} ${a.value} recouvre ${b.key} ${b.value}", a.value.overlaps(b.value))
+            }
+            assertTrue("Fiche hors cadre à $frame : $notice", notice.top >= 0 && notice.bottom <= frame.height.value)
+            measured.placed["primary"]?.let { primary ->
+                assertTrue("La fiche doit être au-dessus des actions : $notice / $primary", notice.bottom <= primary.top)
+            }
+            assertTrue("La caméra doit réserver la fiche : $notice / ${measured.camera}",
+                measured.camera.calculateBottomPadding().value >= frame.height.value - notice.top - 1f)
+        }
     }
 
     companion object {

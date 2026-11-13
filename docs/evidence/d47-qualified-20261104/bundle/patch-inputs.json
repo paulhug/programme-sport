@@ -1,0 +1,189 @@
+[
+  {
+    "path": "/workspace/d47-ready-792-ignfixture/patches/01-transport.patch",
+    "origin": "transport",
+    "commit": "e2a3fffbbf9e1bb2730abae01b9d52c8638f6c9b",
+    "sha256": "a28da9714cb57db6b654695c2b2947e55009bca71603d156367adbb2c9700e9e",
+    "sourceBundlePath": "/workspace/d47-ready-090/patches/01-transport.patch",
+    "previousBundlePath": "/workspace/d47-ready-792-runtime2/patches/01-transport.patch"
+  },
+  {
+    "path": "/workspace/d47-ready-792-ignfixture/patches/02-cache.patch",
+    "origin": "cache",
+    "commit": "3fb17c0c92cbbd0b84f8e29d85320e208b6f543b",
+    "sha256": "aec3c0bb2a359b10175ea255ebde466d2997d4204fecf6f599fe8cf7a30b014c",
+    "sourceBundlePath": "/workspace/d47-ready-090/patches/02-cache.patch",
+    "previousBundlePath": "/workspace/d47-ready-792-runtime2/patches/02-cache.patch"
+  },
+  {
+    "path": "/workspace/d47-ready-792-ignfixture/patches/03-renderer.patch",
+    "origin": "renderer",
+    "commit": "ab55dfb957e82d6b6eb5126e9282496b1e506f21",
+    "sha256": "9ea4eacfcc27f5ccab7e0a888cdd3280a9bbf70aacc27bc4f2f86eed230bb8d9",
+    "sourceBundlePath": "/workspace/d47-ready-090/patches/03-renderer.patch",
+    "previousBundlePath": "/workspace/d47-ready-792-runtime2/patches/03-renderer.patch"
+  },
+  {
+    "path": "/workspace/d47-ready-792-ignfixture/patches/04-navigation.patch",
+    "origin": "navigation",
+    "commit": "bd021cc2ae2f4ca59870bd441b44e5c0f97d7115",
+    "sha256": "dc66e87e9425ad621f6a2ac8e14818b20b65e2c31f409afa2589ab531c06a883",
+    "sourceBundlePath": "/workspace/d47-ready-090/patches/04-navigation.patch",
+    "previousBundlePath": "/workspace/d47-ready-792-runtime2/patches/04-navigation.patch"
+  },
+  {
+    "path": "/workspace/d47-ready-792-ignfixture/patches/05-viewport-readiness.patch",
+    "origin": "viewport-readiness",
+    "commit": "2de03d840b4cdd61a9b94d913601b022f65a0220",
+    "sha256": "4dd6552bbcdbda8c12a230231fd02e63dd2d2656bd6e7dd07ec355dd71a2ee65",
+    "sourceBundlePath": "/workspace/d47-ready-090/patches/05-viewport-readiness.patch",
+    "previousBundlePath": "/workspace/d47-ready-792-runtime2/patches/05-viewport-readiness.patch"
+  },
+  {
+    "path": "/workspace/d47-ready-792-ignfixture/patches/06-regional-explicit-download.patch.patch",
+    "origin": "/tmp/regional-explicit-download.patch",
+    "commit": null,
+    "sha256": "434c14a57904b9b68a5209bd8dc8e27f56dc7cb9b00830fd461389cecda818bc",
+    "sourceBundlePath": "/workspace/d47-ready-090/patches/06-regional-explicit-download.patch.patch",
+    "previousBundlePath": "/workspace/d47-ready-792-runtime2/patches/06-regional-explicit-download.patch.patch"
+  },
+  {
+    "path": "/workspace/d47-ready-792-ignfixture/patches/07-d47-explicit-sdk-transport-review.patch.patch",
+    "origin": "/tmp/d47-explicit-sdk-transport-review.patch",
+    "commit": null,
+    "sha256": "5df1868c18f453a80a70a4fa86255aa54e1ff9b129c36d2f3746101fb1c71448",
+    "sourceBundlePath": "/workspace/d47-ready-090/patches/07-d47-explicit-sdk-transport-review.patch.patch",
+    "previousBundlePath": "/workspace/d47-ready-792-runtime2/patches/07-d47-explicit-sdk-transport-review.patch.patch"
+  },
+  {
+    "path": "/workspace/d47-ready-792-ignfixture/patches/08-d47-regional-offline.patch.patch",
+    "origin": "/tmp/d47-regional-offline.patch",
+    "commit": null,
+    "sha256": "83abb3f1fdbd4eef24c6b1ef5477932037453c7122e5432f5e81eec5946367fe",
+    "sourceBundlePath": "/workspace/d47-ready-090/patches/08-d47-regional-offline.patch.patch",
+    "previousBundlePath": "/workspace/d47-ready-792-runtime2/patches/08-d47-regional-offline.patch.patch"
+  },
+  {
+    "path": "/workspace/d47-ready-792-ignfixture/patches/09-d47-openmaptiles-local.patch.patch",
+    "origin": "/tmp/d47-openmaptiles-local.patch",
+    "commit": null,
+    "sha256": "8dd37d0836d19dab51eef78a69c8f520078749677a60ac5339dc53502a8eca49",
+    "sourceBundlePath": "/workspace/d47-ready-090/patches/09-d47-openmaptiles-local.patch.patch",
+    "previousBundlePath": "/workspace/d47-ready-792-runtime2/patches/09-d47-openmaptiles-local.patch.patch"
+  },
+  {
+    "path": "/workspace/d47-ready-792-ignfixture/patches/10-regional-download-android.patch.patch",
+    "origin": "/tmp/regional-download-android.patch",
+    "commit": null,
+    "sha256": "07824a287834c3f93117281db39929379c9beedaec97fe0f101da514771f7a40",
+    "sourceBundlePath": "/workspace/d47-ready-090/patches/10-regional-download-android.patch.patch",
+    "previousBundlePath": "/workspace/d47-ready-792-runtime2/patches/10-regional-download-android.patch.patch"
+  },
+  {
+    "path": "/workspace/d47-ready-792-ignfixture/patches/11-regional-download-parent-zooms.patch.patch",
+    "origin": "/tmp/regional-download-parent-zooms.patch",
+    "commit": null,
+    "sha256": "6c1ba3cae109594dd74495a1cae54a24e0b3fe75d097449276167d72db0bd7d8",
+    "sourceBundlePath": "/workspace/d47-ready-090/patches/11-regional-download-parent-zooms.patch.patch",
+    "previousBundlePath": "/workspace/d47-ready-792-runtime2/patches/11-regional-download-parent-zooms.patch.patch"
+  },
+  {
+    "path": "/workspace/d47-ready-792-ignfixture/patches/12-5e2181cd0762937431270691d6439d4c0ce05bbf.patch",
+    "origin": "5e2181cd0762937431270691d6439d4c0ce05bbf",
+    "commit": "5e2181cd0762937431270691d6439d4c0ce05bbf",
+    "sha256": "e51fdf9a495c3c5c76fdb7c8a6148baee99bfc28518354d7b78d1749bf43d362",
+    "sourceBundlePath": "/workspace/d47-ready-090/patches/12-5e2181cd0762937431270691d6439d4c0ce05bbf.patch",
+    "previousBundlePath": "/workspace/d47-ready-792-runtime2/patches/12-5e2181cd0762937431270691d6439d4c0ce05bbf.patch"
+  },
+  {
+    "path": "/workspace/d47-ready-792-ignfixture/patches/13-b01aea2912566a931e903fff14b5af8220dcb443.patch",
+    "origin": "b01aea2912566a931e903fff14b5af8220dcb443",
+    "commit": "b01aea2912566a931e903fff14b5af8220dcb443",
+    "sha256": "b8f023661aa51672d32c8c52e95cb984a60129b62174a42148bc41212bdb7373",
+    "sourceBundlePath": "/workspace/d47-ready-090/patches/13-b01aea2912566a931e903fff14b5af8220dcb443.patch",
+    "previousBundlePath": "/workspace/d47-ready-792-runtime2/patches/13-b01aea2912566a931e903fff14b5af8220dcb443.patch"
+  },
+  {
+    "path": "/workspace/d47-ready-792-ignfixture/patches/14-d47-regional-ui.patch.patch",
+    "origin": "/tmp/d47-regional-ui.patch",
+    "commit": null,
+    "sha256": "4a6013809368db139b349b746f342068e2f0127ce6bc30410bf809c68c4bd72d",
+    "sourceBundlePath": "/workspace/d47-ready-090/patches/14-d47-regional-ui.patch.patch",
+    "previousBundlePath": "/workspace/d47-ready-792-runtime2/patches/14-d47-regional-ui.patch.patch"
+  },
+  {
+    "path": "/workspace/d47-ready-792-ignfixture/patches/15-d47-reviewed-plan-guard.patch",
+    "origin": "/tmp/d47-reviewed-plan-guard.patch",
+    "sha256": "eb9a32353b750b48871335b45ca30c75c627243ebac6c64dbf75d816b170597f",
+    "sourceBundlePath": "/workspace/d47-ready-090/patches/15-d47-reviewed-plan-guard.patch",
+    "previousBundlePath": "/workspace/d47-ready-792-runtime2/patches/15-d47-reviewed-plan-guard.patch"
+  },
+  {
+    "path": "/workspace/d47-ready-792-ignfixture/patches/16-d47-regional-renderer-fix.patch",
+    "origin": "/tmp/d47-regional-renderer-fix.patch",
+    "sha256": "154ebe43a1c6e67e57967ca3f9e913017722a7b92cda970a2b2d05a2764f5ada",
+    "sourceBundlePath": "/workspace/d47-ready-090/patches/16-d47-regional-renderer-fix.patch",
+    "previousBundlePath": "/workspace/d47-ready-792-runtime2/patches/16-d47-regional-renderer-fix.patch"
+  },
+  {
+    "path": "/workspace/d47-ready-792-ignfixture/patches/17-verified-gradle-locks.patch",
+    "origin": "/workspace/d47-ready-090/verified-gradle-locks.patch",
+    "sha256": "324322ea379be3794354c47be8d637bb3a6cbe2aff81d07f9361cbd64bd18c6f",
+    "sourceBundlePath": "/workspace/d47-ready-090/verified-gradle-locks.patch",
+    "previousBundlePath": "/workspace/d47-ready-792-runtime2/patches/17-verified-gradle-locks.patch"
+  },
+  {
+    "path": "/workspace/d47-ready-792-ignfixture/patches/18-regional-download-accessibility.patch",
+    "origin": "/tmp/regional-download-accessibility.patch",
+    "sha256": "6d12e39cceb7e21be1aef65245af0026494c585af6887c92bb10999275d1c134",
+    "previousBundlePath": "/workspace/d47-ready-792-runtime2/patches/18-regional-download-accessibility.patch"
+  },
+  {
+    "path": "/workspace/d47-ready-792-ignfixture/patches/19-d47-sdk-diagnostic-card-compile.patch",
+    "origin": "/workspace/assistant-d47-compile-fix/d47-sdk-diagnostic-card-compile.patch",
+    "sha256": "5b118267db94d671cf895e1a29945130a56c2038474a55b027b1573fca60ecff",
+    "previousBundlePath": "/workspace/d47-ready-792-runtime2/patches/19-d47-sdk-diagnostic-card-compile.patch"
+  },
+  {
+    "path": "/workspace/d47-ready-792-ignfixture/patches/20-d47-transport-preparation-diagnostics.patch",
+    "origin": "/workspace/assistant-d47-compile-fix/d47-transport-preparation-diagnostics.patch",
+    "sha256": "b3875ea4006cc269d9267180350769fffe6532fc3c4ea112d3dc92fa66fe4bba",
+    "previousBundlePath": "/workspace/d47-ready-792-runtime2/patches/20-d47-transport-preparation-diagnostics.patch"
+  },
+  {
+    "path": "/workspace/d47-ready-792-ignfixture/patches/21-ofm-explicit-ign-refusal.patch",
+    "origin": "/tmp/ofm-explicit-ign-refusal.patch",
+    "sha256": "3239641c599045d6213ef473cd86b61a56a6363bc2acb732c50fc086d108c87b",
+    "previousBundlePath": "/workspace/d47-ready-792-runtime2/patches/21-ofm-explicit-ign-refusal.patch"
+  },
+  {
+    "path": "/workspace/d47-ready-792-ignfixture/patches/22-d47-native-lifetime-named-fetch.patch",
+    "origin": "/workspace/assistant-d47-compile-fix/d47-native-lifetime-named-fetch.patch",
+    "sha256": "9cd1b333fd07fc352267ae4e7fcb4a33e6b48ac887ac8ca67d4d345d5f04dd1e",
+    "previousBundlePath": "/workspace/d47-ready-792-runtime2/patches/22-d47-native-lifetime-named-fetch.patch"
+  },
+  {
+    "path": "/workspace/d47-ready-792-ignfixture/patches/23-ofm-stateflow-lint-fix.patch",
+    "origin": "/tmp/ofm-stateflow-lint-fix.patch",
+    "sha256": "cbb4e528efc2131d121496397f4371ed045f342a64222d1eb7abef6b9e36991b",
+    "previousBundlePath": "/workspace/d47-ready-792-runtime2/patches/23-ofm-stateflow-lint-fix.patch"
+  },
+  {
+    "path": "/workspace/d47-ready-792-ignfixture/patches/24-map-layers-d47-vector-oracle.patch",
+    "origin": "/workspace/assistant-d47-runtime-fixes/map-layers-d47-vector-oracle.patch",
+    "sha256": "d280e76e7d82c89bd54215c9216f2c439efb59f475704ff49ed2530e8fa55355",
+    "previousBundlePath": "/workspace/d47-ready-792-runtime2/patches/24-map-layers-d47-vector-oracle.patch"
+  },
+  {
+    "path": "/workspace/d47-ready-792-ignfixture/patches/25-map-background-download-fixture.patch",
+    "origin": "/tmp/map-background-download-fixture.patch",
+    "sha256": "834fd20e7e6e514b8bc13460d868902c743b1029e0f2aa294c3e93de7cc22d1e",
+    "previousBundlePath": "/workspace/d47-ready-792-runtime2/patches/25-map-background-download-fixture.patch"
+  },
+  {
+    "path": "/workspace/d47-ready-792-ignfixture/patches/26-map-background-explicit-ign.patch",
+    "origin": "/tmp/map-background-explicit-ign.patch",
+    "sha256": "781446503660be9a9d7b77e5e12e050b4a8a05c686c040c5f52476e6fb29d4fc",
+    "previousBundlePath": "/tmp/map-background-explicit-ign.patch"
+  }
+]

@@ -1,0 +1,58 @@
+{
+  "status": "FAVORABLE_AFTER_CAUSAL_CLASSIFICATION_FIX",
+  "patchSha256": "53c0409ffefeaeedc0a6688cd2f629aac39cfa6b836a3d8c5f13e2ed9b8ec75c",
+  "files": {
+    "tools/native-durability/native_ready_recovery_ci.py": "f079e3f531b6e897e35a958aacd74fcd4303f63ed4b49f913c8dafc0cb242cec",
+    "tools/native-durability/test_native_status_receipt.py": "4ec6084f5d31913d989074bfedba31d0e7278c82bb353ab1feabdfae747664cb"
+  },
+  "exactCustomKeys": {
+    "SDK": "nativeMapReadySmokeReceipt",
+    "COMPOSE": "nativeComposeMapReadySmokeReceipt"
+  },
+  "checks": {
+    "customKeyExactSingletonAuthoritative": true,
+    "identicalLegacyMirrorsOneReceipt": true,
+    "conflictingLegacyDuplicateCustomOrCrossOracleRefused": true,
+    "malformedCustomNeverFallsBack": true,
+    "duplicateJsonKeysRefused": true,
+    "requiredFieldsAndStrictTypesBeforePassOrRed": true,
+    "positiveSharedPidAndLegacyLogcatPidRequired": true,
+    "strictRawJunitSingleSuccessNoContradictionCrashOrPayloadInjection": true,
+    "unchangedFiveSecondExclusiveCriterion": true,
+    "mainRunDecisionAstIdenticalTo21ea": true
+  },
+  "independentNewProbes": {
+    "before": [
+      "typedTimeoutRED",
+      "invalidCompletedStringIncorrectRED",
+      "missingElapsedIncorrectRED"
+    ],
+    "after": [
+      "typedTimeoutRED",
+      "invalidCompletedStringINFRA",
+      "missingElapsedINFRA"
+    ],
+    "cases": 3,
+    "scope": "Pure classifier only; no actual native measurement created"
+  },
+  "authorTestsReported": {
+    "newStatusTestsPass": 9,
+    "legacyPass": 5,
+    "reviewerRerunOfThoseCases": false
+  },
+  "coordinatedIntegrationRequired": {
+    "sdkCompleteOverlaySha256": "4ea1e95fb2d91c2af97f359690fb39bb1e0f86a4a1ea23262d4fde60bc93835c",
+    "composeCompleteOverlaySha256": "e4b752dde474356c77b54ab29186eef09c4a499756d3b8cc56ce1218671fe2fb",
+    "rootMustPinCompletePerOracleFixtures": true,
+    "doNotApplyCombinedTwoFileSupplementToSdkOnlyBaseline": true
+  },
+  "historicalRunsPreserved": [
+    "41933605268:INFRA disk beforeboot",
+    "41939036847:oneSDK02aPASS874ms thenKVMINFRA",
+    "41944911632:KVM/boot/installOK/JUnitOK1 butmissingJSON\u2192INFRA"
+  ],
+  "whyPrintlnAbsent": "UNKNOWN",
+  "sdkFourPassGateAcquired": false,
+  "f220OrComposeOrOfflineReaderClaimed": false,
+  "reviewerGradleAdbPushOrFrozenRootEditInvoked": false
+}

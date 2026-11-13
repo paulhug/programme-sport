@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.PhantomSessionJourneyTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:40:21.378Z" hostname="9539f5c5dc39" time="11.874">
+  <properties/>
+  <testcase name="todayProposalPreviewStartMinimizeAndAbandonKeepOneHonestJournalIdentity" classname="com.programmesport.adaptive.PhantomSessionJourneyTest" time="11.103"/>
+  <system-out><![CDATA[PHANTOM_SCROLL phase=before-0 tag=today-change-session offset=0.0 max=2499.0 page=Rect.fromLTRB(0.0, 108.0, 411.0, 793.0) pager=Rect.fromLTRB(0.0, 0.0, 0.0, 0.0) target=Rect.fromLTRB(0.0, 0.0, 0.0, 0.0)
+PHANTOM_SCROLL phase=after-0 tag=today-change-session offset=343.0 max=2499.0 page=Rect.fromLTRB(0.0, 108.0, 411.0, 793.0) pager=Rect.fromLTRB(0.0, 0.0, 0.0, 0.0) target=Rect.fromLTRB(0.0, 0.0, 0.0, 0.0)
+PHANTOM_SCROLL phase=before-1 tag=today-change-session offset=343.0 max=2499.0 page=Rect.fromLTRB(0.0, 108.0, 411.0, 793.0) pager=Rect.fromLTRB(0.0, 0.0, 0.0, 0.0) target=Rect.fromLTRB(0.0, 0.0, 0.0, 0.0)
+PHANTOM_SCROLL phase=after-1 tag=today-change-session offset=685.0 max=2499.0 page=Rect.fromLTRB(0.0, 108.0, 411.0, 793.0) pager=Rect.fromLTRB(16.0, 715.0, 395.0, 793.0) target=Rect.fromLTRB(0.0, 0.0, 0.0, 0.0)
+PHANTOM_SCROLL phase=before-2 tag=today-change-session offset=685.0 max=2499.0 page=Rect.fromLTRB(0.0, 108.0, 411.0, 793.0) pager=Rect.fromLTRB(16.0, 715.0, 395.0, 793.0) target=Rect.fromLTRB(0.0, 0.0, 0.0, 0.0)
+PHANTOM_SCROLL phase=after-2 tag=today-change-session offset=1028.0 max=2499.0 page=Rect.fromLTRB(0.0, 108.0, 411.0, 793.0) pager=Rect.fromLTRB(16.0, 372.0, 395.0, 793.0) target=Rect.fromLTRB(0.0, 0.0, 0.0, 0.0)
+PHANTOM_SCROLL phase=before-3 tag=today-change-session offset=1028.0 max=2499.0 page=Rect.fromLTRB(0.0, 108.0, 411.0, 793.0) pager=Rect.fromLTRB(16.0, 372.0, 395.0, 793.0) target=Rect.fromLTRB(0.0, 0.0, 0.0, 0.0)
+PHANTOM_SCROLL phase=after-3 tag=today-change-session offset=1370.0 max=2499.0 page=Rect.fromLTRB(0.0, 108.0, 411.0, 793.0) pager=Rect.fromLTRB(16.0, 108.0, 395.0, 793.0) target=Rect.fromLTRB(0.0, 0.0, 0.0, 0.0)
+PHANTOM_SCROLL phase=before-4 tag=today-change-session offset=1370.0 max=2499.0 page=Rect.fromLTRB(0.0, 108.0, 411.0, 793.0) pager=Rect.fromLTRB(16.0, 108.0, 395.0, 793.0) target=Rect.fromLTRB(0.0, 0.0, 0.0, 0.0)
+PHANTOM_SCROLL phase=after-4 tag=today-change-session offset=1712.0 max=2499.0 page=Rect.fromLTRB(0.0, 108.0, 411.0, 793.0) pager=Rect.fromLTRB(16.0, 108.0, 395.0, 618.0) target=Rect.fromLTRB(16.0, 516.0, 229.0, 564.0)
+PHANTOM_SCROLL phase=before-click tag=today-change-session offset=1712.0 max=2499.0 page=Rect.fromLTRB(0.0, 108.0, 411.0, 793.0) pager=Rect.fromLTRB(16.0, 108.0, 395.0, 618.0) target=Rect.fromLTRB(16.0, 516.0, 229.0, 564.0)
+PHANTOM_SCROLL phase=before-0 tag=today-open-session offset=0.0 max=1627.0 page=Rect.fromLTRB(0.0, 108.0, 411.0, 720.0) pager=Rect.fromLTRB(0.0, 0.0, 0.0, 0.0) target=Rect.fromLTRB(0.0, 0.0, 0.0, 0.0)
+PHANTOM_SCROLL phase=after-0 tag=today-open-session offset=306.0 max=1627.0 page=Rect.fromLTRB(0.0, 108.0, 411.0, 720.0) pager=Rect.fromLTRB(0.0, 0.0, 0.0, 0.0) target=Rect.fromLTRB(0.0, 0.0, 0.0, 0.0)
+PHANTOM_SCROLL phase=before-1 tag=today-open-session offset=306.0 max=1627.0 page=Rect.fromLTRB(0.0, 108.0, 411.0, 720.0) pager=Rect.fromLTRB(0.0, 0.0, 0.0, 0.0) target=Rect.fromLTRB(0.0, 0.0, 0.0, 0.0)
+PHANTOM_SCROLL phase=after-1 tag=today-open-session offset=612.0 max=1627.0 page=Rect.fromLTRB(0.0, 108.0, 411.0, 720.0) pager=Rect.fromLTRB(16.0, 601.0, 395.0, 720.0) target=Rect.fromLTRB(0.0, 0.0, 0.0, 0.0)
+PHANTOM_SCROLL phase=before-2 tag=today-open-session offset=612.0 max=1627.0 page=Rect.fromLTRB(0.0, 108.0, 411.0, 720.0) pager=Rect.fromLTRB(16.0, 601.0, 395.0, 720.0) target=Rect.fromLTRB(0.0, 0.0, 0.0, 0.0)
+PHANTOM_SCROLL phase=after-2 tag=today-open-session offset=918.0 max=1627.0 page=Rect.fromLTRB(0.0, 108.0, 411.0, 720.0) pager=Rect.fromLTRB(16.0, 295.0, 395.0, 720.0) target=Rect.fromLTRB(40.0, 612.0, 371.0, 660.0)
+PHANTOM_SCROLL phase=before-click tag=today-open-session offset=918.0 max=1627.0 page=Rect.fromLTRB(0.0, 108.0, 411.0, 720.0) pager=Rect.fromLTRB(16.0, 295.0, 395.0, 720.0) target=Rect.fromLTRB(40.0, 612.0, 371.0, 660.0)
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

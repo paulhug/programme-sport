@@ -34,7 +34,7 @@ object AquaticLearning {
             "Objectif réservé à un enseignement adapté. L’enseignant choisit l’objet, les aides et les conditions. Aucune charge, distance ou immersion n’est prescrite par l’application.",
             "Tâche et aides choisies par l’enseignant, observation datée.", true),
     )
-    const val SAFETY = "Piscine surveillée. Le téléphone reste au sec : prépare avant, renseigne après. Pas d’apnée prolongée ou chronométrée, ni d’hyperventilation. Arrête en cas de gêne, vertige ou essoufflement inhabituel et prévène le personnel."
+    const val SAFETY = "Piscine surveillée. Le téléphone reste au sec : prépare avant, renseigne après. Pas d’apnée prolongée ou chronométrée, ni d’hyperventilation. Arrête en cas de gêne, vertige ou essoufflement inhabituel et préviens le personnel."
     fun valid(v: AquaticLesson): Boolean = v.version == 1 && v.id.length in 1..100 &&
         v.preparedAt in 0L..253402300799999L && v.goal.isNotBlank() && v.goal.length <= 1000 &&
         (!guides.getValue(v.skill).teacherRequired || v.teacherPlanned) &&

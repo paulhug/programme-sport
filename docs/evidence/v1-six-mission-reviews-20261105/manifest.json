@@ -1,0 +1,112 @@
+{
+  "createdUtc": "2026-11-05T11:22:09.853345+00:00",
+  "scope": "Copies of existing read-only V1 mission reviews; no new runtime qualification or composite",
+  "sourcePins": {
+    "reviewed98fac": "98facb3312b9dcf064575ca0599805118886f705",
+    "reviewed756308": "756308124e8da658c8f954c9f6e4ee395481a5d0",
+    "historical02a": "02a9f791cd0153d42258afa4032842a6c8d0e43a",
+    "physicalF220": "f220864f5f3cea81e64e2f42c48843a61ff28fa2",
+    "historicalFullBE": "bebf2b700fa544c26ff2e3dd288fbe87246a60f0",
+    "gridInstrumentedSample": "e3e82cf79ac26d11704499b8330c89d9f2afcfe3"
+  },
+  "files": [
+    {
+      "group": "native-a-reviewed-b",
+      "origin": "/workspace/map-creation-installed-state-source-matrix/REVIEW.md",
+      "copiedPath": "native-a-reviewed-b/REVIEW.md",
+      "bytes": 12105,
+      "sha256": "6eb6a1dfd446fa260afcedf70bdc89c8d9fb0c4b5a8310491fc8f4739a2f1a37"
+    },
+    {
+      "group": "native-a-reviewed-b",
+      "origin": "/workspace/map-creation-installed-state-source-matrix/source-and-evidence-pins.json",
+      "copiedPath": "native-a-reviewed-b/source-and-evidence-pins.json",
+      "bytes": 8899,
+      "sha256": "8ef66d06ec64950ad2c96d0a8677a11cc39dd411b5f32553e432b248e0679344"
+    },
+    {
+      "group": "native-a-reviewed-b",
+      "origin": "/workspace/map-creation-installed-state-source-matrix/INDEPENDENT-MATRIX-REVIEW.json",
+      "copiedPath": "native-a-reviewed-b/INDEPENDENT-MATRIX-REVIEW.json",
+      "bytes": 1957,
+      "sha256": "6ba2615157d6e37d8b244a8bfca00c43ef4cde675183476df6ae644f13c02f4a"
+    },
+    {
+      "group": "native-a-reviewed-b",
+      "origin": "/workspace/map-creation-installed-state-source-matrix/02a-to-f220-scope.diffstat.txt",
+      "copiedPath": "native-a-reviewed-b/02a-to-f220-scope.diffstat.txt",
+      "bytes": 384,
+      "sha256": "b92421485d9894c5c67954dd090e6cafd81f80406e17577bb389bf56ff45aa47"
+    },
+    {
+      "group": "native-a-reviewed-b",
+      "origin": "/workspace/map-creation-installed-state-source-matrix/f220-to-98fac-scope.diffstat.txt",
+      "copiedPath": "native-a-reviewed-b/f220-to-98fac-scope.diffstat.txt",
+      "bytes": 332,
+      "sha256": "edd50e535e9b68ad294974d8acc1c3f40f57a20fbf3982dc85f614410a0c0fe0"
+    },
+    {
+      "group": "native-a-reviewed-b",
+      "origin": "/workspace/map-creation-installed-state-source-matrix/98fac-to-756308-scope.diffstat.txt",
+      "copiedPath": "native-a-reviewed-b/98fac-to-756308-scope.diffstat.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "group": "privacy-b",
+      "origin": "/workspace/v1-privacy-stability-grid-20261105/GRID.json",
+      "copiedPath": "privacy-b/GRID.json",
+      "bytes": 11471,
+      "sha256": "a1890d3c4c16281ad204794dac02bf0ae423d82789f4f4de0916147b64809f86"
+    },
+    {
+      "group": "privacy-b",
+      "origin": "/workspace/v1-privacy-stability-grid-20261105/README.md",
+      "copiedPath": "privacy-b/README.md",
+      "bytes": 2698,
+      "sha256": "294a4ed121e28a5c26ccc025675522ec62cc8a97026a9665a147c55a89206490"
+    },
+    {
+      "group": "coach-junction-d",
+      "origin": "/workspace/coach-draft-canonical-junction-review-20261105.json",
+      "copiedPath": "coach-junction-d/coach-draft-canonical-junction-review-20261105.json",
+      "bytes": 2345,
+      "sha256": "cd5f09e10384051211b474395325cba88ec162eb0a2d1b7b9cd597cdead8f356"
+    },
+    {
+      "group": "c4-c14-d",
+      "origin": "/workspace/c4-c14-reception-review-20261105/README.md",
+      "copiedPath": "c4-c14-d/README.md",
+      "bytes": 4852,
+      "sha256": "dd21c975c7e039f1d7047ddfd6bb0b693e55a48db5de29f5b6c25d3539cadb55"
+    },
+    {
+      "group": "c4-c14-d",
+      "origin": "/workspace/c4-c14-reception-review-20261105/manifest.json",
+      "copiedPath": "c4-c14-d/manifest.json",
+      "bytes": 5154,
+      "sha256": "fb245570dd9caf0745f58c05a30ceeebd8333b827ca7ee78d3772144ff29c024"
+    },
+    {
+      "group": "grid-f",
+      "origin": "/workspace/grid-v1-bounded-review-20261105/REVIEW.md",
+      "copiedPath": "grid-f/REVIEW.md",
+      "bytes": 1931,
+      "sha256": "88fe20b3fa7993246b729c5ebec3cfcdd2c60ae1b567245c4267245f80814864"
+    },
+    {
+      "group": "grid-f",
+      "origin": "/workspace/grid-v1-bounded-review-20261105/REVIEW.json",
+      "copiedPath": "grid-f/REVIEW.json",
+      "bytes": 1875,
+      "sha256": "777203333aa845fca90999886bc450f90d43ebc9cb221b667c848e66eac4752a"
+    }
+  ],
+  "excluded": [
+    "Native qualification currently running: no result included",
+    "Room WIP: no result or pending test included"
+  ],
+  "copiedBytesVerified": true,
+  "originalsModified": false,
+  "gradleAdbCiOrTestsExecuted": false
+}

@@ -1,0 +1,72 @@
+diff --git a/.github/workflows/build-preview.yml b/.github/workflows/build-preview.yml
+--- a/.github/workflows/build-preview.yml
++++ b/.github/workflows/build-preview.yml
+@@ -367,6 +367,11 @@
+ 
+       - name: Gate complet V2, Run52 et non-régressions
+         shell: bash
++        env:
++          # Existing synthetic review exporters only; no illustration admission or device visa.
++          CANDIDATE3D_DIR: ${{ runner.temp }}/preview-synthetic-review/candidate3d
++          EMPTY_TOUR: '1'
++          GRID_TOUR: '1'
+         run: |
+           set -euo pipefail
+           python3 tools/ci_gradle_watch.py --mode full --output build/reports/ci/full -- \
+@@ -394,6 +399,9 @@
+             build/reports/ci/**
+             */build/test-results/**/*.xml
+             */build/reports/tests/**
++            app-ui/build/screenshots/empty-*
++            app-ui/build/screenshots/grid/**
++            ${{ runner.temp }}/preview-synthetic-review/candidate3d/**
+ 
+       - name: Effacer le SDK éphémère
+         if: always()
+diff --git a/tools/check_preview_pipeline.py b/tools/check_preview_pipeline.py
+--- a/tools/check_preview_pipeline.py
++++ b/tools/check_preview_pipeline.py
+@@ -56,6 +56,18 @@
+     for task in MODULE_TASKS:
+         require(task in j['tests'], 'missing-task:' + task)
+     require('tools/health_gate_report.py' in j['tests'] and 'tools/preview_test_receipt.py export' in j['tests'], 'test-receipt')
++    # Existing opt-in exports must run in the same unfiltered full campaign.
++    # Their output is review material only, never production admission or a visa.
++    full = re.search(r'(?ms)^      - name: Gate complet V2, Run52 et non-régressions\n(.*?)(?=^      - |\Z)', j['tests'])
++    full_body = full[1] if full else ''
++    for key, value in (('CANDIDATE3D_DIR', '${{ runner.temp }}/preview-synthetic-review/candidate3d'),
++                       ('EMPTY_TOUR', "'1'"), ('GRID_TOUR', "'1'")):
++        require(('        env:\n' in full_body and '          ' + key + ': ' + value + '\n' in full_body
++                 and len(re.findall(r'^ *' + key + r':', text, re.M)) == 1), 'full-export-opt-in:' + key)
++    exports = re.search(r'(?ms)^      - name: Rapports tests \(diagnostic uniquement\)\n(.*?)(?=^      - |\Z)', j['tests'])
++    for path in ('app-ui/build/screenshots/empty-*', 'app-ui/build/screenshots/grid/**',
++                 '${{ runner.temp }}/preview-synthetic-review/candidate3d/**'):
++        require(exports is not None and '            ' + path + '\n' in exports[1], 'full-export-artifact:' + path)
+     diagnostic = j['diagnostic']
+     require("inputs.diagnostic != 'none' && inputs.validation_only == true && inputs.publish_release == false" in diagnostic, 'diagnostic-safe-condition')
+     require('tools/preview_test_receipt.py' not in diagnostic and 'tools/health_gate_report.py' not in diagnostic and 'outputs:' not in diagnostic, 'diagnostic-cannot-attest')
+diff --git a/tools/test_ci_preview_pipeline.py b/tools/test_ci_preview_pipeline.py
+--- a/tools/test_ci_preview_pipeline.py
++++ b/tools/test_ci_preview_pipeline.py
+@@ -44,6 +44,21 @@
+             with self.subTest(task=task):
+                 self.reject(task, ':placeholder:test')
+         self.reject('--continue ', '')
++
++    def test_full_export_opt_ins_cannot_be_missing_or_disabled(self):
++        for key, value in (('CANDIDATE3D_DIR', '${{ runner.temp }}/preview-synthetic-review/candidate3d'),
++                           ('EMPTY_TOUR', "'1'"), ('GRID_TOUR', "'1'")):
++            with self.subTest(key=key):
++                self.reject('          ' + key + ': ' + value + '\n', '')
++                self.reject('          ' + key + ': ' + value, '          ' + key + ': disabled')
++        # Moving the opt-ins to another step/job is insufficient.
++        self.reject('      - name: Gate complet V2, Run52 et non-régressions', '      - name: Unrelated step')
++
++    def test_full_review_exports_must_remain_in_existing_artifact(self):
++        for path in ('app-ui/build/screenshots/empty-*', 'app-ui/build/screenshots/grid/**',
++                     '${{ runner.temp }}/preview-synthetic-review/candidate3d/**'):
++            with self.subTest(path=path):
++                self.reject('            ' + path + '\n', '')
+ 
+     def test_validation_cannot_receive_signing_secret(self):
+         self.reject('  lint:\n', '  lint:\n    env:\n      KEY: ${{ secrets.SPORT_PREVIEW_STORE_PASSWORD }}\n')

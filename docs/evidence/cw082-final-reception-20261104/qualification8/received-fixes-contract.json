@@ -1,0 +1,8 @@
+{
+  "base": "29e0e0b8f6a46b4039211c08035188faff510938",
+  "receivedSources": {
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingService.kt": "0914e97ef0278194ede8e59c72e4d054da685a89ea552687271ad4f936468118",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorNotificationServiceTest.kt": "c780b24359d0ff33f6398283c32bc6e93d313f78d584c699fa5495b982084784",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/AmbitionPathFeedLifecycleJourneyTest.kt": "8d092f98f3ef2a314266f38afc6a9d4a7aaac950d7e215d6cabb6b5460509240"
+  }
+}

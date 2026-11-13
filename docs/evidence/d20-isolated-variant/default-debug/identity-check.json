@@ -1,0 +1,13 @@
+{
+  "level": "Default Debug AndroidTest Kotlin compilation only, no tests/device/APK",
+  "sourceSha": "55e5ebf89e5ef1f07985f8a6ddb1f4e5824538e5",
+  "d20PropertiesSupplied": false,
+  "appId": "com.programmesport.adaptive.debug",
+  "testId": "com.programmesport.adaptive.debug.test",
+  "targetPackage": "com.programmesport.adaptive.debug",
+  "appAndTestD20Flags": false,
+  "d20MetadataAbsent": true,
+  "testsExecuted": 0,
+  "apkAssembled": false,
+  "installed": false
+}

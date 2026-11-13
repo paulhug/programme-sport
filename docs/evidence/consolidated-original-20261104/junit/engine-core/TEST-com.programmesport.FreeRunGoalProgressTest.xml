@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.FreeRunGoalProgressTest" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-11-04T01:59:58.478Z" hostname="9539f5c5dc39" time="0.066">
+  <properties/>
+  <testcase name="12 km decimal et sortie longue suivent la meme regle commune" classname="com.programmesport.FreeRunGoalProgressTest" time="0.01"/>
+  <testcase name="boucle - modification de cible et d'echeance reste coherente avec le coach" classname="com.programmesport.FreeRunGoalProgressTest" time="0.005"/>
+  <testcase name="resultat incomplet ou interrompu ne produit aucune observation" classname="com.programmesport.FreeRunGoalProgressTest" time="0.004"/>
+  <testcase name="un test custom n'est jamais standardise - exclusion conservée" classname="com.programmesport.FreeRunGoalProgressTest" time="0.003"/>
+  <testcase name="boucle - pause declaree sans duree active ne devient pas un faux record" classname="com.programmesport.FreeRunGoalProgressTest" time="0.004"/>
+  <testcase name="objectif standard 10k reste identique - les tests standardises priment toujours" classname="com.programmesport.FreeRunGoalProgressTest" time="0.004"/>
+  <testcase name="boucle - distance incorrecte et gpx importe ne produisent aucun record" classname="com.programmesport.FreeRunGoalProgressTest" time="0.008"/>
+  <testcase name="retrocompatibilite - sans observation realisee le comportement reste exactement celui d'avant" classname="com.programmesport.FreeRunGoalProgressTest" time="0.004"/>
+  <testcase name="boucle - realisation admissible devient observation de realisation et progresse l'objectif" classname="com.programmesport.FreeRunGoalProgressTest" time="0.004"/>
+  <testcase name="boucle - correction sans double comptage et recalcul fiable" classname="com.programmesport.FreeRunGoalProgressTest" time="0.009"/>
+  <testcase name="la distance libre doit correspondre exactement - pas de rapprochement approximatif" classname="com.programmesport.FreeRunGoalProgressTest" time="0.004"/>
+  <testcase name="correction - realiser 17,4 km produit maintenant la progression de l'objectif libre" classname="com.programmesport.FreeRunGoalProgressTest" time="0.004"/>
+  <testcase name="multisport - la progression par discipline n'est pas alteree pour les objectifs hybrides" classname="com.programmesport.FreeRunGoalProgressTest" time="0.003"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

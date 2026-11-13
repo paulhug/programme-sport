@@ -17,7 +17,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.programmesport.*
-import kotlinx.serialization.encodeToString
 
 /*
  * Paramètres (D-15, 30/10) : un seul endroit pour ce qui règle l'application et ce qui la rend personnelle.
@@ -39,7 +38,7 @@ fun SettingsScreen(
 ) {
     val settings = state.settings
     fun update(change: Settings.() -> Settings) {
-        vm.save("settings", "preferences", Codec.json.encodeToString(settings.change()))
+        vm.updateSettings(change)
     }
     var activityImportOpen by rememberSaveable { mutableStateOf(false) }
     if (activityImportOpen) { ActivityFileImportScreen(vm) { activityImportOpen = false }; return }
@@ -48,8 +47,12 @@ fun SettingsScreen(
     var deletingPain by rememberSaveable { mutableStateOf<String?>(null) }
 
     Page("Paramètres", "Ton application, tes repères, tes données.") {
-        Secondary("Retour", dismiss)
         SettingsHero()
+
+        SettingsGroup {
+            ListRow("", "Sauvegarde et restauration", "Journal et Santé réunis, avec un seul mot de passe",
+                icon = SportIcons.Archive, modifier = Modifier.testTag("settings-backup"), onClick = openBackup)
+        }
 
         SectionHeader("Ton entraînement")
         SettingsGroup {
@@ -90,6 +93,13 @@ fun SettingsScreen(
             HorizontalDivider()
             ListRow("", "Ouvrir les réglages de l'Assistant", "Modèle, processeur, mémoire et accès Santé", icon = SportIcons.Assistant,
                 onClick = openAssistantSettings)
+        }
+
+        SectionHeader("Carte")
+        var mapBackground by rememberMapBackgroundPreference()
+        SettingsGroup {
+            SettingsToggle("Fond de carte en ligne", "Charger la carte depuis internet.", mapBackground,
+                modifier = Modifier.testTag("map-background-switch")) { mapBackground = it }
         }
 
         SectionHeader("Confidentialité")

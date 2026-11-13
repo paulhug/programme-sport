@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.chemin.c5.D41D37CombinationTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:01:39.830Z" hostname="9539f5c5dc39" time="3.767">
+  <properties/>
+  <testcase name="technicalDescentReplacesOneExistingSegmentAndNeverExtendsTheUltraOuting" classname="com.programmesport.chemin.c5.D41D37CombinationTest" time="1.165"/>
+  <testcase name="nightIsInsideTheExistingUltraDoseAndStaleOrAlteredPracticeCannotPassPlacement" classname="com.programmesport.chemin.c5.D41D37CombinationTest" time="1.199"/>
+  <testcase name="adoptingCombinedNightAndUltraKeepsBothImmutableGoalSourceInstantsComparable" classname="com.programmesport.chemin.c5.D41D37CombinationTest" time="1.403"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

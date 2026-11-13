@@ -55,6 +55,8 @@ internal fun GlobalSearch2027(
     dismiss: () -> Unit,
     thumbnail: (@Composable (SearchHit) -> Unit)? = null,
     browse: @Composable ColumnScope.() -> Unit = {},
+    /** IA-6 : une question en langage naturel se confie à l'Assistant (null : pas d'Assistant ici). */
+    askAssistant: ((String) -> Unit)? = null,
 ) {
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
@@ -66,7 +68,7 @@ internal fun GlobalSearch2027(
         }
         Column(Modifier.padding(horizontal = Spacing.pageMargin), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Box(Modifier.focusRequester(focus)) {
-                Field("Que cherchez-vous ?", query, onQuery, "Exercice, matériel, objectif, parcours, fonction…")
+                Field("Que cherches-tu ?", query, onQuery, "Exercice, matériel, objectif, parcours, fonction…")
             }
             // Texte agrandi : le compte passe sous le filtre au lieu de se couper en syllabes.
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -89,11 +91,16 @@ internal fun GlobalSearch2027(
                 }
                 browse()
             } else {
+                if (askAssistant != null && com.programmesport.SearchQuestion.isQuestion(query)) {
+                    FilledTonalButton({ askAssistant(query.trim()) }, Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("global-search-ask")) {
+                        Text("Demander à l'Assistant : « ${query.trim().take(80)} »")
+                    }
+                }
                 scene.didYouMeanFr?.let { guess ->
-                    TextButton({ onQuery(guess) }, Modifier.testTag("global-search-did-you-mean")) { Text("Vouliez-vous dire « $guess » ?") }
+                    TextButton({ onQuery(guess) }, Modifier.testTag("global-search-did-you-mean")) { Text("Cherchais-tu « $guess » ?") }
                 }
                 scene.groups.forEach { group -> ResultGroup(group, openDefinition, { openDefinition = if (openDefinition == it) null else it }, expand, open, thumbnail) }
-                if (scene.groups.isEmpty()) Text("Essayez un autre mot, le nom anglais d'un exercice, ou retirez un mot.",
+                if (scene.groups.isEmpty()) Text("Essaie un autre mot ou le nom anglais d’un exercice.",
                     style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Text(scene.scopeFr, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,

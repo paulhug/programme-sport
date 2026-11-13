@@ -60,7 +60,7 @@ class HealthDenseHistory2027Test {
         }
     }
     @Test fun cancellationStopsOccupiedDayScanWithoutWaitingForTheEntireIndex()=runBlocking {
-        val db=open("SYNTHETIC-cancel-${UUID.randomUUID()}.db")
+        val db=open(ShortFixtureDatabaseNames.next(androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()))
         try {
             val trace=Trace(db.writableDatabase);val data=HealthDataStore(trace)
             put(data,(0 until 600).map {record(it,0,1)})
@@ -76,7 +76,7 @@ class HealthDenseHistory2027Test {
         } finally {db.close()}
     }
     @Test fun changingResolutionReusesCompleteFineResultsButCorrectionsInvalidateThem()=runBlocking {
-        val db=open("SYNTHETIC-cache-${UUID.randomUUID()}.db")
+        val db=open(ShortFixtureDatabaseNames.next(androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()))
         try {
             val trace=Trace(db.writableDatabase);val data=HealthDataStore(trace)
             put(data,(0 until 60).flatMap {listOf(record(it,0,150),record(it,1,150))})
@@ -97,7 +97,7 @@ class HealthDenseHistory2027Test {
         } finally {db.close()}
     }
     @Test fun denseFiveYearsStayExactAcrossResolutionDetailSourceAndColdReopen()=runBlocking {
-        val name="SYNTHETIC-dense-${UUID.randomUUID()}.db";var db=open(name)
+        val name=ShortFixtureDatabaseNames.next(androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>());var db=open(name)
         val through=LocalDate.of(2025,12,31);val dayCount=java.time.temporal.ChronoUnit.DAYS.between(from,through).toInt()+1
         val all=dayCount*2L*300;val results=mutableListOf<JsonObject>()
         try {

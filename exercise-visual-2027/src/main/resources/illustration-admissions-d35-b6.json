@@ -1,0 +1,54 @@
+{
+  "sourceSha": "fa36527bd3a958fe499aa0fa4da6d9c92fc4ad30",
+  "historicalRegisterSha256": "346c2fc55f8859c065a4aaa787d17531d2ee5c0ad5fd3140d17bcee08c1eedbc",
+  "entries": {
+    "hamstring_stretch": {
+      "show": "AUTHORED",
+      "reasonFr": "Étirement assis : une jambe tendue, l'autre fléchie, bascule douce du bassin et dos allongé, vue de trois quarts. Les ischio-jambiers postérieurs ne sont pas colorés artificiellement sur la face visible. Deux relectures indépendantes des quatre phases en clair et sombre : Work et Codex Outdoor, le 3 novembre 2026. Revue visuelle, pas une validation biomécanique professionnelle.",
+      "issuesFr": [],
+      "shipped047": "none",
+      "verdict047": "UNVERIFIABLE",
+      "reviewed": "2026-11-03"
+    },
+    "adductor_straddle_stretch": {
+      "show": "AUTHORED",
+      "reasonFr": "Écart assis confortable et petite bascule du bassin, vus de trois quarts depuis le haut : la projection conserve la profondeur des jambes, les mains ne poussent pas sur les genoux. Deux relectures indépendantes des quatre phases en clair et sombre : Work et Codex Outdoor, le 3 novembre 2026. Revue visuelle, pas une validation biomécanique professionnelle.",
+      "issuesFr": [],
+      "shipped047": "none",
+      "verdict047": "UNVERIFIABLE",
+      "reviewed": "2026-11-03"
+    },
+    "couch_stretch": {
+      "show": "AUTHORED",
+      "reasonFr": "Genou arrière sur coussin au contact du contour de peau, pied arrière au mur, autre pied devant posé ; redressement sans cambrure forcée. Deux relectures indépendantes des quatre phases en clair et sombre : Work et Codex Outdoor, le 3 novembre 2026. Revue visuelle, pas une validation biomécanique professionnelle.",
+      "issuesFr": [],
+      "shipped047": "none",
+      "verdict047": "UNVERIFIABLE",
+      "reviewed": "2026-11-03"
+    },
+    "downhill_walk": {
+      "show": "AUTHORED",
+      "reasonFr": "Positions clés sur un plan incliné illustratif de 8 %, sous la limite D35 de 10 % : gravité verticale, pieds résolus au plan, petit pas puis arrêt plus bas. La pente du terrain de l'utilisateur n'est pas mesurée. Deux relectures indépendantes des quatre phases en clair et sombre : Work et Codex Outdoor, le 3 novembre 2026. Revue visuelle, pas une validation biomécanique professionnelle.",
+      "issuesFr": [],
+      "shipped047": "none",
+      "verdict047": "UNVERIFIABLE",
+      "reviewed": "2026-11-03"
+    }
+  },
+  "poseSha256": {
+    "hamstring_stretch": "46b91359c153d536f8281e44712dd97cc6d3a2691be28ee5000adba5e66c9dd6",
+    "adductor_straddle_stretch": "ac058f4bb90d6ea3528f3cb6735c2aec6a99141f93d8f2d75a885f5c5dc3f80c",
+    "couch_stretch": "7d239bbb16dc6f03c3da69395dc0f90419a081e5cbd0b68030b0b3c8203a79b4",
+    "downhill_walk": "f691bdce6bcda7a7f8fe64307b86d1e4b172d00a25e6f98387de4fda015fb654"
+  },
+  "reviewedRendersSha256": {
+    "hamstring_stretch": "ec3d4e170d736e1ff3ba32c5203e4b65023704e6fcf79cbbb9a26a4369ecf701",
+    "adductor_straddle_stretch": "1499c689431f1be93f6534092d829f26df03a95fb745db43fd164fb332f46f46",
+    "couch_stretch": "2f71be335e4aa46f69b52c0daa7920f2143aeb91d048d19ed88a2d57acc5a0d1",
+    "downhill_walk": "a944bec28c922040798b6ca69af5d5520c48b33107687c12c0c7eb7e7de0677d"
+  },
+  "reviewers": [
+    "Work",
+    "Codex Outdoor"
+  ]
+}

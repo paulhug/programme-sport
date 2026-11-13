@@ -27,7 +27,8 @@ import org.robolectric.annotation.GraphicsMode
 @Config(sdk = [36], application = TestSportApplication::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class SecurityIntegrationTest {
-    @get:Rule val compose = createAndroidComposeRule<MainActivity>()
+    @get:Rule(order=0) val restoreOwner=RestoreBackupOwnerRule()
+    @get:Rule(order=1) val compose = createAndroidComposeRule<MainActivity>()
 
     private fun png(): ByteArray {
         val bitmap = Bitmap.createBitmap(256, 256, Bitmap.Config.ARGB_8888)
@@ -40,14 +41,15 @@ class SecurityIntegrationTest {
 
     @Test
     fun deletedRootPayloadCannotReachTheHealthConnectParserAfterRestore() = runBlocking {
-        val db = Room.inMemoryDatabaseBuilder(compose.activity, LocalDatabase::class.java).build()
+        val db = Room.inMemoryDatabaseBuilder(compose.activity, LocalDatabase::class.java).build().also(restoreOwner::attach)
         val repo = Repository(db)
         try {
             val unused = "[".repeat(2000) + "0" + "]".repeat(2000)
             val deleted = Entry("removed", "orphan", "activity", 1, 1, "UTC", unused, null, true)
             val backup =
                 Journal.inspect(Codec.json.encodeToString(Backup(Versions.DB, 1, listOf(deleted))))
-            repo.restore(backup)
+            val restoreReceipt=repo.restore(backup)
+            assertAuthenticatedRestore(repo,restoreReceipt,backup.entries,emptyList())
             val snapshot = repo.healthSnapshot()
             assertEquals("null", snapshot.heads.single().payload)
             assertTrue(HealthImport.review(emptyList(), snapshot).items.isEmpty())

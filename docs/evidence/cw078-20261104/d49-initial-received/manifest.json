@@ -1,0 +1,41 @@
+{
+  "base": "92d675cde63757bddeafac23be6945515065e56d",
+  "claude_decision": "aad3d0bc02bfb4dfba11c7e86c63216bd9cae39e docs/le-chemin/DECISION-CLAUDE-D49-MARATHON-SANS-RESULTAT.md",
+  "patch_sha256": "74489074fe2b3d96ebe2a0ce084feb0cd2893556a652ab72fdf9ba3e103401b8",
+  "qualification": {
+    "red_compile_exit": 0,
+    "red_test_exit": 1,
+    "red_cases": 5,
+    "red_failures": 1,
+    "green_compile_exit": 0,
+    "green_test_exit": 0,
+    "green_cases": 20,
+    "green_failures": 0,
+    "scope": "JVM CLI synthetic facts only; not Room/UI/native/device",
+    "initial_green_attempt": "19/20; missing test resource path fixed in runtime classpath only; all logs retained"
+  },
+  "files": {
+    "engine-core/src/test/kotlin/com/programmesport/chemin/c4/D49MarathonBaseTest.kt": "d2e959af31ccfd8347eee8e626c0cbd8425b38f3c9746f3c9311db57b066995a",
+    "engine-core/src/test/kotlin/com/programmesport/chemin/c4/D42CoverageRoutingTest.kt": "0ad0865e71d1e64cc71bc64bfc58dac52710d0e47fc6e37801cfe09f0d8eb54d",
+    "engine-core/src/main/kotlin/com/programmesport/chemin/c4/methods/PathMethods.kt": "330fa357174894b5a1b388cd24807edaa350a700fd678ca35d2c01b20467386f",
+    "app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativeFiveAmbitionsDeviceTest.kt": "c2c57635c0021c4652337ac570e9c652f1d64b5bc8041f4e13938d5bffc4db07"
+  },
+  "pinned_dependencies": {
+    "/tmp/d49-marathon/dependencies/content.jar": "81bebab3503613099e308a5d0555fec0be0777b5d5c5cd277dda6734e7367c55",
+    "/tmp/d49-marathon/dependencies/domain-model.jar": "57d33b61be94006f250c8da35021a262273670027920a8b6b5ab86002f2ca35b",
+    "/tmp/d49-marathon/dependencies/engine-core.jar": "08f13d5e455df341ba8ae16a349388945134711e49a58ced9698535f5729ab8a"
+  },
+  "limits": [
+    "No Gradle/ADB/APK; app AndroidTest source not compiled here",
+    "Explicit unknown protocol still blocks; native scenario makes a real explicit marathon protocol choice",
+    "General preparation uses existing RunningPrograms with empty test list; no marathon measurement or specific pace inferred",
+    "No fallback without a dated actual running activity or recent eligible standardized10km source; absence of provenance remains explicit",
+    "D41/D43/solver/dose/planning/adoption/confirmation/journal schemas unchanged"
+  ],
+  "scan_findings": [],
+  "final_receipts": [
+    "revision-red-cli-receipt.json",
+    "revision-cli-receipt.json"
+  ],
+  "revision_binding": "Available current activity/test journal heads included exactly; raw fact fixtures may have no journal head. Final red and green use same final five tests with real encoded entry payloads."
+}

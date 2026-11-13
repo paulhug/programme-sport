@@ -26,7 +26,28 @@ class GlobalSearchIntegrationJourneyTest {
         compose.awaitOrDump("recherche globale") {compose.onAllNodesWithTag("global-search").fetchSemanticsNodes().isNotEmpty()}
         return vm
     }
-    private fun type(query:String)=compose.onNode(hasText("Que cherchez-vous ?") and hasSetTextAction()).performTextReplacement(query)
+    private fun type(query:String)=compose.onNode(hasText("Que cherches-tu ?") and hasSetTextAction()).performTextReplacement(query)
+    @Test fun backupSearchOpensTheCombinedEntryAndKeepsSeparateExportsFolded() {
+        val vm=ready()
+        type("sauvegarde")
+        compose.awaitOrDump("entrée unique de sauvegarde trouvée") {
+            compose.onAllNodesWithTag("global-search-hit-feature-backup").fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithTag("global-search-hit-feature-backup").performScrollTo().performClick()
+        compose.onNodeWithText("Journal et Santé réunis").assertIsDisplayed()
+        compose.onNodeWithTag("unified-backup-create").assertIsDisplayed()
+        compose.onNodeWithTag("unified-backup-restore").assertIsDisplayed()
+        compose.onNodeWithText("Journal uniquement").assertDoesNotExist()
+        compose.onNodeWithText("Santé uniquement").assertDoesNotExist()
+        compose.onNodeWithTag("unified-backup-more").performScrollTo().performClick()
+        compose.onNodeWithText("Journal uniquement").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Santé uniquement").performScrollTo().assertIsDisplayed()
+        compose.runOnIdle {compose.activity.onBackPressedDispatcher.onBackPressed()}
+        compose.awaitOrDump("retour à la recherche sauvegarde") {
+            compose.onAllNodesWithTag("global-search-hit-feature-backup").fetchSemanticsNodes().isNotEmpty()
+        }
+        assertEquals("sauvegarde",vm.globalSearchContext.query)
+    }
     @Test fun realExerciseOpensAndBackPreservesTheSearchAndItsFocusContext() {
         val vm=ready();assertFalse(vm.globalSearchContext.personal)
         type("tractions")
@@ -41,6 +62,7 @@ class GlobalSearchIntegrationJourneyTest {
         type("programmes")
         compose.awaitOrDump("destination programmes") {compose.onAllNodesWithTag("global-search-hit-feature-programs").fetchSemanticsNodes().isNotEmpty()}
         compose.onNodeWithTag("global-search-hit-feature-programs").performScrollTo().performClick()
+        compose.onNodeWithText("Voir les préparations et objectifs existants").assertIsDisplayed().performClick()
         compose.awaitOrDump("hub programmes") {compose.onAllNodesWithTag("program-catalog-open-pullup_max").fetchSemanticsNodes().isNotEmpty()}
         compose.openCatalogEntry("pullup_max")
         compose.onNodeWithTag("program-test-pullup_max").performScrollTo().performClick()

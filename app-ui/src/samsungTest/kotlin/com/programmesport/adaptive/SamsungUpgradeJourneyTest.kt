@@ -3,10 +3,11 @@ package com.programmesport.adaptive
 import android.content.Context
 import android.graphics.Bitmap
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.semantics.SemanticsActions
 import java.io.File
 import androidx.compose.ui.test.*
 import androidx.test.core.app.ActivityScenario.launch as launchActivityScenario
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
 import com.programmesport.healtharchive.*
@@ -107,9 +108,27 @@ class SamsungUpgradeJourneyTest {
         }
     }
     private fun click(text:String)=compose.onNodeWithText(text).performScrollTo().performClick()
+    private fun openFirstArchivedRecord() {
+        compose.awaitOrDump("The existing archive is ready to open",20000) {
+            compose.onAllNodes(hasText("Voir les 17 éléments") and isEnabled()).fetchSemanticsNodes().size==1
+        }
+        compose.onNodeWithText("Voir les 17 éléments").performScrollTo()
+            .assertIsEnabled().performSemanticsAction(SemanticsActions.OnClick)
+        // Reading the encrypted page uses Dispatchers.IO, outside Compose idling.
+        // Wait for the actual record, without weakening the archive or restoration checks.
+        compose.awaitOrDump("The first of the 17 archived records is ready",20000) {
+            compose.onAllNodesWithTag("samsung-record-0").fetchSemanticsNodes().size==1
+        }
+        compose.onNodeWithTag("samsung-record-0").performScrollTo().performClick()
+    }
     private fun navigate() {
         compose.awaitOrDump("Today 2027 ready",20000) { compose.todaySurfaceNodes().fetchSemanticsNodes().isNotEmpty() };compose.openProductDestination("sync")
-        click("Samsung Health direct")
+        // The hub's local projection can move this row while its IO completes.
+        compose.onNodeWithText("Réglages avancés").performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
+        compose.awaitOrDump("Samsung Health source card is composed",20000) {
+            compose.onAllNodesWithTag("source-samsung_direct").fetchSemanticsNodes().size==1
+        }
+        compose.onNodeWithTag("source-samsung_direct").performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
     }
     private fun open() {
         navigate()
@@ -119,14 +138,14 @@ class SamsungUpgradeJourneyTest {
         // Dispatchers.IO is not a Compose idling resource. An existing episode count
         // can be visible before refresh has finished; wait for its real busy state.
         compose.waitUntil(20000) { compose.onAllNodesWithText("Mettre en pause").fetchSemanticsNodes().isEmpty() &&
-            compose.onAllNodesWithText("Ouverture de vos données locales…").fetchSemanticsNodes().isEmpty() }
+            compose.onAllNodesWithText("Ouverture de tes données locales…").fetchSemanticsNodes().isEmpty() }
     }
     private fun period() {
         click("Sources et imports")
         click("Importer / choisir la période")
         compose.onNodeWithText("Du (AAAA-MM-JJ)").performScrollTo().performTextReplacement(fixtureLocalDay)
         compose.onNodeWithText("Jusqu’au (exclu, AAAA-MM-JJ)").performScrollTo().performTextReplacement(fixtureLocalUntil)
-        click("Consulter depuis cette date (fenêtre de 28 j)");waitForLocalOperation();waitFor("17 épisodes")
+        click("Consulter les 28 jours depuis cette date");waitForLocalOperation();waitFor("17 épisodes")
     }
     private fun backgroundAndUnlock() {
         val controller=ViewModelProvider(compose.activity)[AppLockModel::class.java].controller
@@ -159,35 +178,37 @@ class SamsungUpgradeJourneyTest {
     }
     @Test @Config(sdk=[36],qualifiers="fr-rFR-w411dp-h891dp")
     fun confirmedImportDetailSurvivesActualActivityBackgroundAndLock() {
-        open();waitFor("Tes données sont organisées");period();click("Sources et imports")
-        click("Sources de cet import · 17 records");waitFor("Détail de l’import")
-        compose.onNodeWithTag("samsung-record-0").performScrollTo().performClick()
-        waitFor("Données techniques brutes")
+        open();waitFor("Tes données sont organisées");period()
+        assertEquals(17,SamsungUpgradeFixture.database().runs().single().records)
+        compose.onAllNodesWithTag("samsung-episode-BIKE")[0].performScrollTo().performClick()
+        waitFor("Enregistrements sources · 1");click("Enregistrements sources · 1")
+        click("Ouvrir l’enregistrement 1");waitFor("Données techniques brutes")
         backgroundAndUnlock()
         waitFor("Données techniques brutes")
         screenshot("411x891-confirmed-detail-restored",true)
         compose.onNodeWithText("Fermer").performClick()
-        compose.onNodeWithText("Détail de l’import").assertExists()
+        compose.onNodeWithText("Ouvrir l’enregistrement 1").assertExists()
+        assertEquals(17,SamsungUpgradeFixture.database().runs().single().records)
     }
     @Test fun failedIndexOpeningCannotDisableRun44ReaderOrHide17Archives() {
         SamsungUpgradeFixture.failOpen=true
-        open();waitFor("HEALTH_LOCAL_OPEN")
+        open();waitFor("Les imports sont indisponibles. Réessaie ou consulte les données déjà enregistrées.")
         compose.onAllNodesWithText("0 épisodes",substring=true).assertCountEquals(0)
         compose.onNodeWithText("Importer / choisir la période").performScrollTo().assertIsDisplayed()
         screenshot("360x640-storage-failure-reader-available")
         compose.onNodeWithText("Importer / choisir la période").performScrollTo().assertIsEnabled().performClick()
         waitFor("Archives confirmées (1)")
         compose.onNodeWithText("Lire une page").performScrollTo().assertIsEnabled()
-        click("Voir les 17 éléments");compose.onNodeWithTag("samsung-record-0").performScrollTo().performClick()
+        openFirstArchivedRecord()
         waitFor("Élément 1 / 17")
     }
     @Test fun failedLegacyCopyIsReportedButNewImportAndOriginalArchivesRemainAccessible() {
         SamsungUpgradeFixture.failMigration=true
-        open();waitFor("HEALTH_LEGACY_COPY")
+        open();waitFor("La copie des anciennes archives est incomplète.")
         click("Importer / choisir la période")
         compose.onNodeWithText("Lire toute la période").performScrollTo().assertIsEnabled()
-        click("Mode recette / diagnostic");waitFor("Archives confirmées (1)")
-        click("Voir les 17 éléments");compose.onNodeWithTag("samsung-record-0").performScrollTo().performClick()
+        click("Anciennes archives");waitFor("Archives confirmées (1)")
+        openFirstArchivedRecord()
         waitFor("Élément 1 / 17")
     }
     @Test fun backgroundDuringFirstOpeningRetriesOnReturn() {
@@ -225,8 +246,9 @@ class SamsungUpgradeJourneyTest {
         click("Importer / choisir la période")
         compose.onNodeWithText("Lire toute la période").performScrollTo().assertIsEnabled()
         assertTrue(SamsungUpgradeFixture.database().runs().isEmpty())
-        click("Mode recette / diagnostic");waitFor("Archives confirmées (0)")
-        compose.onNodeWithText("Lire une page").performScrollTo().assertIsEnabled()
+        click("Anciennes archives");waitFor("Archives confirmées (0)")
+        compose.onAllNodesWithText("Lire une page").assertCountEquals(0)
+        compose.onAllNodesWithText("Confirmer et conserver cette page").assertCountEquals(0)
     }
     @Test fun pendingReviewAndActionsSurviveActivityRecreationWithoutLosingConfirmedArchives() {
         open();waitFor("Tes données sont organisées")
@@ -234,11 +256,12 @@ class SamsungUpgradeJourneyTest {
         val pending=data.begin(choice.json(),choice.tasks())
         val task=pending.tasks.single();val cursor=ArchiveCursor("test",pending.id,null)
         data.append(pending.id,task.id,ArchiveBatch(cursor,cursor.copy(page=1,complete=true),listOf(EpisodeFixtures.record(1001)),requestContext=task.spec))
-        compose.activityRule.scenario.recreate();waitFor("Import Samsung terminé");waitForLocalOperation()
-        compose.onNodeWithText("Importer et conserver").performScrollTo().assertIsEnabled()
+        compose.activityRule.scenario.recreate();waitFor("Lecture à reprendre");waitForLocalOperation()
+        compose.onNodeWithText("Reprendre la synchronisation").performScrollTo().assertIsEnabled()
+        compose.onAllNodesWithText("Importer et conserver").assertCountEquals(0)
         screenshot("360x640-pending-review-actions")
-        compose.activityRule.scenario.recreate();waitFor("Import Samsung terminé");waitForLocalOperation()
-        click("Annuler cet import en attente");waitFor("Import en attente annulé");waitForLocalOperation()
+        compose.activityRule.scenario.recreate();waitFor("Lecture à reprendre");waitForLocalOperation()
+        click("Annuler cet import");waitFor("Import en attente annulé");waitForLocalOperation()
         click("Importer / choisir la période")
         compose.onNodeWithText("Lire toute la période").performScrollTo().assertIsEnabled()
         assertEquals(17,data.runs().single { it.status==HealthImportStatus.CONFIRMED }.records)
@@ -247,30 +270,31 @@ class SamsungUpgradeJourneyTest {
     @Test fun episodeSourceListAndPeriodSurviveBackgroundAndRecreation() {
         open();waitFor("Tes données sont organisées");period()
         compose.onAllNodesWithTag("samsung-episode-BIKE")[0].performScrollTo().performClick()
-        waitFor("Sources et audit · 1 records") // Detail loads on Dispatchers.IO, outside Compose idling.
-        click("Sources et audit · 1 records")
-        compose.onNodeWithText("Ouvrir le record source 1").assertExists()
+        waitFor("Enregistrements sources · 1") // Detail loads on Dispatchers.IO, outside Compose idling.
+        click("Enregistrements sources · 1")
+        compose.onNodeWithText("Ouvrir l’enregistrement 1").assertExists()
         backgroundAndUnlock()
-        waitFor("Ouvrir le record source 1")
+        waitFor("Ouvrir l’enregistrement 1")
         compose.activityRule.scenario.recreate()
         val controller=ViewModelProvider(compose.activity)[AppLockModel::class.java].controller
         compose.runOnIdle { controller.success(controller.begin(LockAction.UNLOCK)!!) }
-        waitFor("Ouvrir le record source 1")
+        waitFor("Ouvrir l’enregistrement 1")
         compose.onNodeWithText("Fermer").performClick()
         click("Sources et imports")
         compose.onNodeWithText("Du (AAAA-MM-JJ)").performScrollTo().assertTextContains(fixtureLocalDay)
     }
     @Test fun legacyArchiveAndPeriodSurviveActivityRecreation() {
-        open();waitFor("Tes données sont organisées");click("Sources et imports");click("Mode recette / diagnostic")
-        waitFor("Archives confirmées (1)")
+        open();waitFor("Tes données sont organisées");click("Sources et imports");click("Importer / choisir la période")
         compose.onNodeWithText("Du (AAAA-MM-JJ)").performScrollTo().performTextReplacement("2026-09-01")
-        click("Voir les 17 éléments")
-        compose.onNodeWithTag("samsung-record-0").performScrollTo().performClick()
+        click("Anciennes archives");waitFor("Archives confirmées (1)")
+        compose.onAllNodesWithText("Lire une page").assertCountEquals(0)
+        openFirstArchivedRecord()
         waitFor("Élément 1 / 17")
         compose.activityRule.scenario.recreate()
         waitFor("Élément 1 / 17")
         compose.onNodeWithText("Fermer").performClick();compose.onNodeWithText("Archive · 17 éléments").assertExists()
         compose.onNodeWithText("Fermer").performClick()
+        click("Retour")
         compose.onNodeWithText("Du (AAAA-MM-JJ)").performScrollTo().assertTextContains("2026-09-01")
     }
 }

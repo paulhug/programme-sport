@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.AssistantBoundaryConvergenceTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:16:06.555Z" hostname="9539f5c5dc39" time="1.192">
+  <properties/>
+  <testcase name="twoLateCallbacksAndRetryCannotReviveAnyOfTheThreeErasureScopes[34]" classname="com.programmesport.adaptive.AssistantBoundaryConvergenceTest" time="0.083"/>
+  <testcase name="disabledHealthExcludesImportedActivitiesFieldProvenanceReplayAndPrewarmButKeepsVoluntaryText[34]" classname="com.programmesport.adaptive.AssistantBoundaryConvergenceTest" time="0.234"/>
+  <testcase name="provenManualTransportStaysUsableButHealthAndUnknownRawOriginsStayDenied[34]" classname="com.programmesport.adaptive.AssistantBoundaryConvergenceTest" time="0.088"/>
+  <testcase name="aSuccessfulCallbackIsConsumedAndErasingAnotherThreadDoesNotCancelThisSend[34]" classname="com.programmesport.adaptive.AssistantBoundaryConvergenceTest" time="0.027"/>
+  <testcase name="voluntaryAnswerAndDiagnosticCopiesCarryTheSystemSensitiveMarker[34]" classname="com.programmesport.adaptive.AssistantBoundaryConvergenceTest" time="0.046"/>
+  <testcase name="twoLateCallbacksAndRetryCannotReviveAnyOfTheThreeErasureScopes" classname="com.programmesport.adaptive.AssistantBoundaryConvergenceTest" time="0.107"/>
+  <testcase name="disabledHealthExcludesImportedActivitiesFieldProvenanceReplayAndPrewarmButKeepsVoluntaryText" classname="com.programmesport.adaptive.AssistantBoundaryConvergenceTest" time="0.432"/>
+  <testcase name="provenManualTransportStaysUsableButHealthAndUnknownRawOriginsStayDenied" classname="com.programmesport.adaptive.AssistantBoundaryConvergenceTest" time="0.077"/>
+  <testcase name="aSuccessfulCallbackIsConsumedAndErasingAnotherThreadDoesNotCancelThisSend" classname="com.programmesport.adaptive.AssistantBoundaryConvergenceTest" time="0.036"/>
+  <testcase name="voluntaryAnswerAndDiagnosticCopiesCarryTheSystemSensitiveMarker" classname="com.programmesport.adaptive.AssistantBoundaryConvergenceTest" time="0.053"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

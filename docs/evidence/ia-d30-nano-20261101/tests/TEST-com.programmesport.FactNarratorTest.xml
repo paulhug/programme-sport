@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.FactNarratorTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-11-01T14:13:56.735Z" hostname="307fb7d058d1" time="0.006">
+  <properties/>
+  <testcase name="aFaithfulSentenceIsKept" classname="com.programmesport.FactNarratorTest" time="0.004"/>
+  <testcase name="dailyCapsLeaveRoomForTheMorningBrief" classname="com.programmesport.FactNarratorTest" time="0.0"/>
+  <testcase name="aHealthReadingNeverDiagnoses" classname="com.programmesport.FactNarratorTest" time="0.001"/>
+  <testcase name="theKeyChangesOnlyWithTheFacts" classname="com.programmesport.FactNarratorTest" time="0.0"/>
+  <testcase name="listsQuestionsLengthAndPrescriptionsAreRejected" classname="com.programmesport.FactNarratorTest" time="0.001"/>
+  <testcase name="aNumberAbsentFromTheFactsIsRejected" classname="com.programmesport.FactNarratorTest" time="0.0"/>
+  <testcase name="theWeekStoryMayBeLongerButStillFaithful" classname="com.programmesport.FactNarratorTest" time="0.0"/>
+  <testcase name="theMessageCarriesTheFactsAndTheEngineSentence" classname="com.programmesport.FactNarratorTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

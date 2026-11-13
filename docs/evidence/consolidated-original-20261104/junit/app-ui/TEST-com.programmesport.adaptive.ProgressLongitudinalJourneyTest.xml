@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.ProgressLongitudinalJourneyTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:40:05.078Z" hostname="9539f5c5dc39" time="1.023">
+  <properties/>
+  <testcase name="sportOnlyPeriodSaysItAndStaysComplete" classname="com.programmesport.adaptive.ProgressLongitudinalJourneyTest" time="0.208"/>
+  <testcase name="selectionSurvivesRestorationWithoutLosingContext" classname="com.programmesport.adaptive.ProgressLongitudinalJourneyTest" time="0.314"/>
+  <testcase name="periodChangeAndCorrectionUpdateTheFacts" classname="com.programmesport.adaptive.ProgressLongitudinalJourneyTest" time="0.268"/>
+  <testcase name="bodyProgressReadsJournalAndHealthTogetherAndOpensTheExactPoint" classname="com.programmesport.adaptive.ProgressLongitudinalJourneyTest" time="0.111"/>
+  <testcase name="restAndActivityAreReadSideBySideWithSourcesAndHonestAbsences" classname="com.programmesport.adaptive.ProgressLongitudinalJourneyTest" time="0.114"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

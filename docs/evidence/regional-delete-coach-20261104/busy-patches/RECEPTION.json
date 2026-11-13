@@ -1,0 +1,19 @@
+{
+  "base": "325775ea41c6a64ef94cdbcdc4b0906f6eb6d7cf",
+  "patches": {
+    "production.patch": "19269da1b76bd45b89539a590d3314f1106b62b8f283bc97ed237f49a36bfc6b",
+    "tests.patch": "7dfe8f6908e23ae4c8035d8b06d6dbe638c1bdfb63305b185cf2e450d450b8be"
+  },
+  "productionFile": "app-ui/src/main/kotlin/com/programmesport/adaptive/RegionalMapController.kt",
+  "testClass": "com.programmesport.adaptive.RegionalMapDeletionControllerTest",
+  "methods": [
+    "deletingAnArchiveOwnsTheSlotBeforeDiskDispatchAndRejectsCompetingStarts",
+    "stoppingDuringDeletionWaitsForRemovalAndSelectionPublication",
+    "aCancelledOwnerCannotDeleteOrLeaveBusyStuck"
+  ],
+  "cause": "delete did not acquire busy; other owner actions cancel its task, and prompt cancellation after synchronous file removal could prevent selection/prefs/render state publication.",
+  "fix": "Acquire busy/publishing before dispatch, enter coroutine UNDISTPATCHED and check ensureActive inside try, finish destructive disk operation and presentation under NonCancellable, release flags in finally.",
+  "tests": "Real synthetic regional archive installed with existing downloader; hold existing budgetGate to stop file removal while trying competing owners/cancel/stop. Closed scope case prevents sticky prelaunch busy or unintended deletion. No new production API/seam.",
+  "execution": "No Gradle/ADB/provider executed; git apply --check passes. Root must execute tests-only baseline and corrected replay.",
+  "retention": "No central edits or worktrees created; all patch sources in /tmp/outdoor-delete-fix."
+}

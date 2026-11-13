@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.PlanningJournalCourseJourneyTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-11-01T17:39:50.229Z" hostname="307fb7d058d1" time="4.344">
+  <properties/>
+  <testcase name="explicitCourseChoicePersistsThenCorrectionAndDeletionRestoreBothCourses" classname="com.programmesport.adaptive.PlanningJournalCourseJourneyTest" time="4.335"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

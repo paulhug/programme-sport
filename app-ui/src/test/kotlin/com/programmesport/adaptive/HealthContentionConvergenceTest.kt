@@ -29,7 +29,7 @@ class HealthContentionConvergenceTest {
             override fun onUpgrade(db:SupportSQLiteDatabase,a:Int,b:Int)=HealthDataStore.upgradeSchema(db,a,b)
         }).build())
     @Test fun anExternalWriterRefusesAtomicallyThenTheArchiveReopensIntact() {
-        val name="SYNTHETIC-contention-${UUID.randomUUID()}.db"
+        val name=ShortFixtureDatabaseNames.next(androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>())
         val first=open(name);val second=open(name);val executor=Executors.newSingleThreadExecutor()
         try {
             val a=first.writableDatabase;val b=second.writableDatabase

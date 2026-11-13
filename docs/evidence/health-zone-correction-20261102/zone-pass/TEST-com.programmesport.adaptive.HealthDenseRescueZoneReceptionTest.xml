@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.HealthDenseRescueZoneReceptionTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-11-02T05:22:45.336Z" hostname="307fb7d058d1" time="2.582">
+  <properties/>
+  <testcase name="changingZoneOnSameStoreMustMatchFreshScanBeyondOriginalInstantWindow" classname="com.programmesport.adaptive.HealthDenseRescueZoneReceptionTest" time="2.58"/>
+  <system-out><![CDATA[SYNTHETIC_ZONE_RECEPTION source=Europe/Paris requested=America/Los_Angeles sourceUntil=2026-09-30T22:00:00Z requestedUntil=2026-10-01T07:00:00Z edge=2026-10-01T03:00:00Z reusedCount=1587 oracleCount=1587 reusedLimited=false oracleLimited=false
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

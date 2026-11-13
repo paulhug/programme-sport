@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.experience.health.HealthBriefTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:09:16.675Z" hostname="9539f5c5dc39" time="0.171">
+  <properties/>
+  <testcase name="theMorningBriefReadsTheNightAndTheHeartFirstAndIsDated" classname="com.programmesport.experience.health.HealthBriefTest" time="0.089"/>
+  <testcase name="theBasisCountsQuietMeasuresNotTheReadNote" classname="com.programmesport.experience.health.HealthBriefTest" time="0.013"/>
+  <testcase name="theEveningBriefFollowsTheDayAndARecentSessionOpensAGentleOption" classname="com.programmesport.experience.health.HealthBriefTest" time="0.055"/>
+  <testcase name="anOldSessionIsNotNewsAndNothingIsInventedWhenLittleIsKnown" classname="com.programmesport.experience.health.HealthBriefTest" time="0.013"/>
+  <testcase name="theMomentFollowsTheClock" classname="com.programmesport.experience.health.HealthBriefTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

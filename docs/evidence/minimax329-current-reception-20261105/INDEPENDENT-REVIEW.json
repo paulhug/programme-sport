@@ -1,0 +1,11 @@
+{
+  "currentSource": "dcda1dbe39ae403a36d64e292456471ab5f55248",
+  "matrixRowsVerifiedAgainstGitAndE07": 10,
+  "exactPrBlobs": 2,
+  "adapted": 8,
+  "newDelta": false,
+  "pr307ClosedUnmerged": true,
+  "testsExecuted": false,
+  "receiptSha256": "c3fe4bf05e7aff58894deb9ca007bcf99728732fd3f929477fa231d7e51dc6cb",
+  "scope": "Metadata and ten source blobs only; no import, no historical test replay or native claim."
+}

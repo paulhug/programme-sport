@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.RunSessionsOnDemandD37Test" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-11-02T16:56:03.856Z" hostname="307fb7d058d1" time="0.188">
+  <properties/>
+  <testcase name="inconsistentHeadsAndNonEasyIntentNeverBecomeAUsablePractice" classname="com.programmesport.RunSessionsOnDemandD37Test" time="0.101"/>
+  <testcase name="cadenceUsesDeclaredCivilNightsAndCanonicalPlansWithoutCountingThemAsCompleted" classname="com.programmesport.RunSessionsOnDemandD37Test" time="0.03"/>
+  <testcase name="technicalDescentReplacesSegmentWithoutVolume" classname="com.programmesport.RunSessionsOnDemandD37Test" time="0.016"/>
+  <testcase name="strongFatigueAndOnlyAlreadyReadAuthorizedShortSleepWithdrawNightWithoutAnyNewHealthRead" classname="com.programmesport.RunSessionsOnDemandD37Test" time="0.008"/>
+  <testcase name="technicalCadenceWetUnknownTerrainAndPainRefuseWithoutChangingOriginal" classname="com.programmesport.RunSessionsOnDemandD37Test" time="0.01"/>
+  <testcase name="hardTomorrowPreventsDescentAndHardDayBeforeTheDeclaredNightPreventsNightEvenAfterMidnight" classname="com.programmesport.RunSessionsOnDemandD37Test" time="0.014"/>
+  <testcase name="nightRehearsalKeepsDoseAndRequiresChecklist" classname="com.programmesport.RunSessionsOnDemandD37Test" time="0.008"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

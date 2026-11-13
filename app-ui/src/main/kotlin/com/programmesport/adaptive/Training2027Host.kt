@@ -207,17 +207,39 @@ internal fun TrainingRecapHost(vm: AppModel, state: Snapshot, s: Session, busy: 
     // D-14 — « Et maintenant » : planning réel recalculé après l'écriture du journal (rememberSelfHost, hors du fil principal),
     // débrief P8 de cette séance ; aucune ancienne proposition n'est servie pendant le recalcul.
     val host = rememberSelfHost(vm, state)
-    val next by produceState<NextAfterSessionScene?>(null, host, s.id, s.finished) {
-        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
-            runCatching {
-                val now = System.currentTimeMillis()
-                val debrief = if (s.finished == null) null else runCatching { SelfKnowledgeBinding.debrief(state, vm.pack, now, zone, s.id) }.getOrNull()
-                // D-14 — source unique : la carte « Faite » de Jour appelle ce même raccord, donc la
-                // phrase est identique pour la même séance et le même état des données.
-                NextAfterSessionBinding.of(host.world, s, { id -> exercises[id]?.fr ?: id }, zone, now, debrief)
+    // Own the exact journal/session snapshot. A refreshed world immediately retires
+    // the previous proposal, including while its replacement is still being calculated.
+    val next = computed(state, host.world, host.plans, s) {
+        if (!state.loaded || host.world == null) return@computed null
+        runCatching {
+            val now = System.currentTimeMillis()
+            val debrief = if (s.finished == null) null else runCatching { SelfKnowledgeBinding.debrief(state, vm.pack, now, zone, s.id) }.getOrNull()
+            // #300 — la suite SPORTIVE : les trois durées demandables (30, 45, 60), la durée RÉELLE
+            // du contenu, l'écart expliqué et le contenu complet. Calculée hors du fil principal ;
+            // un refus de calcul n'empêche jamais le bilan de s'afficher.
+            val sport = runCatching {
+                val input = state.input(vm.pack).copy(declined = DayChoice.declined(state.decisions, state.activities, now))
+                NextSportSessionBinding.of(
+                    vm.pack, input, now, s, input.settings.coachMaxMinutes ?: 45, state.tests, zone,
+                )
             }.getOrNull()
-        }
-    }
+            // D-14 — source unique : la carte « Faite » de Jour appelle ce même raccord, donc la
+            // phrase est identique pour la même séance et le même état des données.
+            NextAfterSessionBinding.of(host.world, s, { id -> exercises[id]?.fr ?: id }, zone, now, debrief, sport)?.let { scene ->
+                // V1.1 : ce que la séance change dans tes programmes — un repère battu devient le nouveau point de départ,
+                // et la prochaine dose en tient compte. L'IA du bilan reçoit ces lignes avec les autres.
+                val input = state.input(vm.pack)
+                val progress = state.goals.filter { com.programmesport.chemin.c6.AmbitionAdoption.isAmbition(it) && Coach.active(it) }.flatMap { g ->
+                    val sheet = com.programmesport.programme.ProgramSheet.parse(g.name, java.time.LocalDate.now(zone), vm.pack.exercises)
+                    com.programmesport.programme.ProgramReferences.read(sheet, input, state.tests, now)
+                        .filter { it.improved && it.measuredAt != null && s.finished != null && it.measuredAt!! >= s.started }
+                        .map { com.programmesport.experience.training.LearnedLine(
+                            "Nouveau repère — " + com.programmesport.programme.ProgramReferences.lineFr(it) + " ; la suite part de là.", "Programme") }
+                }.distinct()
+                if (progress.isEmpty()) scene else scene.copy(learned = progress + scene.learned, learnedEmptyFr = null)
+            }
+        }.getOrNull()
+    }.value
     // Durées actives et pauses mesurées par SessionTime ; une origine incertaine reste inconnue.
     val report = remember(s) {
         val time = SessionTime.reading(s, vm.activeSession.runtime.clock.now())
@@ -233,6 +255,10 @@ internal fun TrainingRecapHost(vm: AppModel, state: Snapshot, s: Session, busy: 
                 onDelete = { vm.deleteWorkout(s.id, close) },
                 next = next,
                 openNext = previewPlan?.let { open -> { id: String -> host.plans[id]?.let(open) ?: Unit } },
+                openSportProposal = previewPlan?.let { open -> { plan, minutes ->
+                    vm.prepareNextSportSessionPreview(s, minutes, plan, actionVisibleHeads(state.entries).toSet())
+                    open(plan)
+                } },
                 assessment = if (s.plan.id != "first-markers-pullup") null else ({
                     val reading = FirstPullupFeedback.read(vm.pack, state.input(vm.pack), s, System.currentTimeMillis())
                     SignatureSurface(SignatureTone.CALM) {
@@ -307,7 +333,14 @@ internal fun TrainingHomeHost(
         preview = { id -> sessions.firstOrNull { it.plan.id == id }?.plan?.let(preview) },
         openRecap = openRecap, history = history, navigate = navigate, activity = activity, calibration = calibration,
         retry = { tick = System.currentTimeMillis() + 60_000 },
-        chooseSession = { demandGear = false; sessionChangeOpen = true }, aquatic = { aquaticOpen = true })
+        chooseSession = { demandGear = false; sessionChangeOpen = true }, aquatic = { aquaticOpen = true },
+        programs = remember(state.goals, vm.pack) {
+            state.goals.filter { com.programmesport.chemin.c6.AmbitionAdoption.isAmbition(it) && Coach.active(it) }.take(2).map { g ->
+                val sheet = com.programmesport.programme.ProgramSheet.parse(g.name, java.time.LocalDate.now(), vm.pack.exercises)
+                val title = g.name.lineSequence().firstOrNull { it.isNotBlank() }?.trim()?.take(80) ?: "Ambition"
+                title to sheet.goals.take(3).map { com.programmesport.programme.ProgramSheet.lineFr(it).substringBefore(" — ") }
+            }
+        })
     if (aquaticOpen) AquaticLearningScreen(vm, state) { aquaticOpen = false }
     if (sessionChangeOpen) ModalBottomSheet(onDismissRequest = {
         vm.sessionSwitchRetention.clear()

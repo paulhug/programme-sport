@@ -56,7 +56,7 @@ internal fun healthViewLimit(t:Throwable)=t.message in setOf("HEALTH_VIEW_LIMIT"
         TextButton(enabled=!busy,onClick={change(window.move(-1,zone))}) { Text("Période précédente") }
         TextButton(enabled=!busy,onClick={change(window.move(1,zone))}) { Text("Période suivante") }
     }
-    if(limited)Text("Cette fenêtre dépasse la capacité d’affichage. Choisissez 1 h ou 15 min, puis avancez dans la journée. Aucun total partiel n’est présenté ; toutes les sources restent conservées.",color=MaterialTheme.colorScheme.error)
+    if(limited)Text("Cette fenêtre dépasse la capacité d’affichage. Choisis 1 h ou 15 min, puis avance dans la journée. Aucun total partiel n’est présenté ; toutes les sources restent conservées.",color=MaterialTheme.colorScheme.error)
 }
 
 /** The dialog remains navigable when a detail window exceeds its budget. */
@@ -97,7 +97,9 @@ internal fun healthViewLimit(t:Throwable)=t.message in setOf("HEALTH_VIEW_LIMIT"
         navigation()
         if(failure!=null) {
             Text(failure!!,color=MaterialTheme.colorScheme.error)
-            overview.seeds.forEach { seed->TextButton(onClick={source(seed.revision)}) { Text("Vérifier les dates et la source") } }
+            (overview.sourceRevisions+overview.seeds.map {it.revision}).distinct().forEach { revision ->
+                TextButton(onClick={source(revision)}) {Text("Vérifier les dates et la source")}
+            }
         } else { LinearProgressIndicator(Modifier.fillMaxWidth());Text("Chargement du détail…") }
     }
 }

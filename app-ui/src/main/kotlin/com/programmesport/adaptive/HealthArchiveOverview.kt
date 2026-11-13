@@ -95,10 +95,10 @@ internal fun HealthArchiveChannel.sourcesFacts():com.programmesport.experience.h
     // Keep navigation at the same composition slot and position during metadata IO.
     // A slow/failed overview must never block the historical reader or lose a tap
     // when the loading placeholder is replaced by the durable channel summaries.
-    openSamsung?.let { WideButton("Samsung Health direct",onClick=it) }
-    openHc?.let { WideButton("Health Connect · archive multi-sources",onClick=it) }
+    openSamsung?.let { WideButton("Samsung Health",onClick=it) }
+    openHc?.let { WideButton("Health Connect",onClick=it) }
     if(error) {
-        HealthSourceState("État local indisponible","Aucune absence de données déduite. Les sources n’ont pas été relues.",failure=true)
+        HealthSourceState("État local indisponible","Réessaie pour voir le bilan de tes données.",failure=true)
         TextButton(onClick=read.retry) { Text("Relire l’état local") }
     } else if(channels==null) {
         HealthSourceState("Lecture des derniers bilans locaux…",busy=true)
@@ -106,15 +106,18 @@ internal fun HealthArchiveChannel.sourcesFacts():com.programmesport.experience.h
     else channels.forEach { channel->
         HealthArchiveChannelCard(channel)
     }
-    Text("Une permission accordée ne prouve pas un import. Les autorisations actuelles, familles et fenêtres sont vérifiées dans chaque source. Les fiches réunissent ensuite les observations confirmées des deux canaux.",style=MaterialTheme.typography.bodySmall)
+
     var version by rememberSaveable {mutableStateOf(false)}
     TextButton({version=!version}) {Text(if(version)"Masquer les informations de version" else "Informations de cette version")}
-    if(version)Text(RecipeIdentity.label,style=MaterialTheme.typography.bodySmall)
+    if(version)Text("Programme Sport",style=MaterialTheme.typography.bodySmall)
+    Disclosure("Comment c’est calculé", "health-archive-calculation") {
+        HealthArchiveCalculation()
+    }
 }
 
 @Composable internal fun HealthArchiveChannelCard(channel:HealthArchiveChannel) {
     val samsung=channel.source==HealthImportSource.SAMSUNG_DIRECT
-    val title=if(samsung)"Samsung direct" else "Health Connect"
+    val title=if(samsung)"Samsung Health" else "Health Connect"
     val latest=channel.attempts.firstOrNull()
     val confirmed=channel.attempts.firstOrNull { it.status==HealthImportStatus.CONFIRMED }
     val pending=channel.pending.firstOrNull()
@@ -136,28 +139,33 @@ internal fun HealthArchiveChannel.sourcesFacts():com.programmesport.experience.h
             val from=(request["from"] as? JsonPrimitive)?.contentOrNull
             val until=(request["until"] as? JsonPrimitive)?.contentOrNull
             val requestedZone=importDisplayZone(request)
-            if(from!=null && until!=null)Text("Période demandée : ${importDisplayDate(from,requestedZone)} → ${importDisplayDate(until,requestedZone)} (fin exclue). Elle ne garantit pas une couverture continue.",style=MaterialTheme.typography.bodySmall)
+            if(from!=null && until!=null)Text("Période demandée : ${importDisplayDate(from,requestedZone)} → ${importDisplayDate(until,requestedZone)}",style=MaterialTheme.typography.bodySmall)
             Text("${run.records} enregistrements lus",style=MaterialTheme.typography.headlineSmall)
-            if(run.status==HealthImportStatus.CANCELLED)Text("Dernier essai annulé ; les données confirmées antérieures restent conservées.")
-            if(run.partial)Text("Certaines tâches ont échoué : cet essai ne constitue pas un import complet.")
+            if(run.status==HealthImportStatus.CANCELLED)Text("Dernier essai annulé.")
+            if(run.partial)Text("Import partiel : certaines étapes ont échoué.")
         }
         confirmed?.let { run->
-            Text("Fin des pages de la dernière lecture confirmée : ${importDisplayDate(run.finishedAt ?: run.startedAt,zone)}${if(run.partial)" · partielle" else ""}. Ce n’est pas l’heure du geste de confirmation.",style=MaterialTheme.typography.bodyMedium)
+            Text("Dernière lecture confirmée : ${importDisplayDate(run.finishedAt ?: run.startedAt,zone)}${if(run.partial)" · partielle" else ""}",style=MaterialTheme.typography.bodyMedium)
             if(run.finishedAt!=null && run.finishedAt!=run.startedAt) Text("Cette lecture a commencé : ${importDisplayDate(run.startedAt,zone)}.",style=MaterialTheme.typography.bodySmall)
             run.report?.let { Text("${it.newRecords} nouveaux · ${it.alreadyKnown} déjà connus dans ce canal · ${it.updates} révisions · ${it.conflicts} conflits · ${it.deletions} suppressions source.",style=MaterialTheme.typography.bodySmall) }
         }
         if(channel.pending.size>1)Text("${channel.pending.size} imports en attente pour ce canal.")
         if(pending!=null)Text("Ouvre $title avec le bouton en haut pour examiner ou reprendre cet import.",style=MaterialTheme.typography.bodySmall)
-        if(latest!=null)TextButton({diagnostic=!diagnostic}) {Text(if(diagnostic)"Masquer le diagnostic $title" else "Sources et diagnostic · $title")}
+        if(latest!=null)TextButton({diagnostic=!diagnostic}) {Text(if(diagnostic)"Masquer le détail $title" else "Détail des lectures · $title")}
         if(diagnostic)latest?.let {run->
-            Text("Dernier essai (ISO) : ${run.startedAt}",style=MaterialTheme.typography.bodySmall)
+            Text("Dernier essai : ${run.startedAt}",style=MaterialTheme.typography.bodySmall)
             val request=(run.request["hcChoice"] as? JsonObject) ?: run.request
             val from=(request["from"] as? JsonPrimitive)?.contentOrNull
             val until=(request["until"] as? JsonPrimitive)?.contentOrNull
-            if(from!=null && until!=null)Text("Période demandée (ISO) : $from → $until (fin exclue) · ${(request["zone"] as? JsonPrimitive)?.contentOrNull ?: "fuseau non renseigné"}",style=MaterialTheme.typography.bodySmall)
+            if(from!=null && until!=null)Text("Période demandée : $from → $until (fin exclue) · ${(request["zone"] as? JsonPrimitive)?.contentOrNull ?: "fuseau non renseigné"}",style=MaterialTheme.typography.bodySmall)
             Text("${run.pages} pages conservées · ${run.records} enregistrements lus",style=MaterialTheme.typography.bodySmall)
-            run.diagnostic?.fault?.let {Text("Diagnostic : ${it.code.name} · ${it.stage.name}",style=MaterialTheme.typography.bodySmall)}
-            confirmed?.let {Text("Confirmation (ISO) : ${it.finishedAt ?: it.startedAt}",style=MaterialTheme.typography.bodySmall)}
+            run.diagnostic?.fault?.let {Text("La lecture s’est arrêtée pendant cette étape.",style=MaterialTheme.typography.bodySmall)}
+            confirmed?.let {Text("Fin de la lecture confirmée : ${it.finishedAt ?: it.startedAt}",style=MaterialTheme.typography.bodySmall)}
         }
     }
+}
+
+@Composable internal fun HealthArchiveCalculation() {
+    Text("Les autorisations et les données importées restent distinctes. Chaque source vérifie les catégories et les périodes autorisées ; les fiches réunissent ensuite leurs observations confirmées.")
+    Text("Une période demandée ne prouve pas une présence continue des données. La date de fin est exclue. La dernière lecture confirmée date la fin des pages lues, pas ton geste de confirmation. Les données déjà confirmées restent conservées après une annulation.")
 }

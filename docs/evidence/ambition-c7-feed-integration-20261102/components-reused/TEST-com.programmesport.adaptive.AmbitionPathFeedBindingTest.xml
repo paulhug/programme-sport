@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.AmbitionPathFeedBindingTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-11-02T10:23:00.838Z" hostname="307fb7d058d1" time="5.804">
+  <properties/>
+  <testcase name="realHistoryIsReadOnlyIdempotentAndClockAloneDoesNotCreateABriefLine" classname="com.programmesport.adaptive.AmbitionPathFeedBindingTest" time="3.248"/>
+  <testcase name="businessEditDoesNotDuplicateADecisionAndDeletionNeverReusesTheOldFeed" classname="com.programmesport.adaptive.AmbitionPathFeedBindingTest" time="0.881"/>
+  <testcase name="anUnreadableCurrentConfigurationPreservesCanonicalHistoryWithoutAFalseStableNotice" classname="com.programmesport.adaptive.AmbitionPathFeedBindingTest" time="0.169"/>
+  <testcase name="realBudgetProposalKeepUndoAndAdoptProduceOnlySurvivingDecisionRows" classname="com.programmesport.adaptive.AmbitionPathFeedBindingTest" time="0.568"/>
+  <testcase name="anActivePainCreatesASourcedSafetyLineWithoutRecordingADecision" classname="com.programmesport.adaptive.AmbitionPathFeedBindingTest" time="0.884"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

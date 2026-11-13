@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.SketchFigure2027JourneyTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:43:27.346Z" hostname="9539f5c5dc39" time="27.138">
+  <properties/>
+  <testcase name="anAdmittedLegacyExerciseKeepsItsOriginalDrawing" classname="com.programmesport.adaptive.SketchFigure2027JourneyTest" time="25.616"/>
+  <testcase name="theFirstLotIsTheReviewedOneAndEveryFigureRenders" classname="com.programmesport.adaptive.SketchFigure2027JourneyTest" time="1.304"/>
+  <testcase name="theSheetShowsThe2027FigureAndKeepsItsSteps" classname="com.programmesport.adaptive.SketchFigure2027JourneyTest" time="0.215"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

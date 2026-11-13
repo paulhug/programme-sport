@@ -8,7 +8,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.*
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.test.core.app.ApplicationProvider
 import com.programmesport.*
 import com.programmesport.experience.copilot.*
@@ -62,7 +62,7 @@ class OrbMoodComposeTest {
         assertEquals("Jour de repos", orbState())
         compose.onNodeWithTag("dock-orb-rest", useUnmergedTree = true).assertExists()
         val description = compose.onNodeWithTag("dock-orb").fetchSemanticsNode().config[SemanticsProperties.ContentDescription].joinToString()
-        assertTrue(description, description.contains("Voir la séance de demain") && description.contains("Demain 18:00"))
+        assertTrue(description, description.contains("Voir la séance de demain") && description.contains("Demain 18 h"))
         capture("repos")
     }
 
@@ -85,9 +85,32 @@ class OrbMoodComposeTest {
         w = world(20, listOf(event(today.plusDays(1))))
         compose.waitForIdle()
         val card = compose.onNodeWithTag("brief-tomorrow").fetchSemanticsNode().config[SemanticsProperties.ContentDescription].joinToString()
-        assertTrue(card, card.startsWith("Demain, 18:00 : Force · haut du corps") && card.contains(ex.fr) && card.contains("Matériel :"))
+        assertTrue(card, card.startsWith("Demain, 18 h : Force · haut du corps") && card.contains(ex.fr) && card.contains(pack.equipment.first { it.id == ex.equipment.first() }.name))
         capture("brief-demain")
         compose.onNodeWithTag("brief-tomorrow-open").performClick()
         assertEquals(AskAction.PreviewPlan("tp"), opened)
     }
+    @Test fun weatherKeepsItsCachedDetailAndSourceBehindTheCompactLine() {
+        val full="Météo ici aujourd'hui : bruine, 3 à 8 °C, risque de pluie 20 %, vent jusqu'à 9 km/h"
+        val state=kotlinx.coroutines.flow.MutableStateFlow(DayWeatherUi(true, full))
+        var refreshes=0
+        val host=DayWeatherHost(state, {}, {}, { refreshes++ })
+        compose.setContent {
+            MaterialTheme {
+                CompositionLocalProvider(LocalSelfWorld provides world(11, emptyList()), LocalDayWeather provides host) {
+                    MorningBrief2027(false)
+                }
+            }
+        }
+        compose.waitForIdle()
+        val before=refreshes
+        compose.onNodeWithText("Bruine · 3 à 8 °C · vent 9 km/h").assertExists()
+        compose.onNodeWithText(DayWeather.SOURCE_FR).assertDoesNotExist()
+        compose.onNodeWithTag("brief-weather").performClick()
+        compose.onNodeWithText(full).assertExists()
+        compose.onNodeWithText(DayWeather.SOURCE_FR).assertExists()
+        assertEquals(before,refreshes)
+        assertEquals(full,state.value.lineFr)
+    }
+
 }

@@ -1,0 +1,206 @@
+[
+  {
+    "from": "/workspace/reception-guard/app-ui/build/screenshots/empty-01-jour.png",
+    "to": "/workspace/qualification-empty-dialog-final/prior-captures/empty-01-jour.png",
+    "sha256": "d16da6a30e5db06b5506505b2b39edd43588c06cad04d94fffb88afc0978278d",
+    "bytes": 259621
+  },
+  {
+    "from": "/workspace/reception-guard/app-ui/build/screenshots/empty-01-jour.txt",
+    "to": "/workspace/qualification-empty-dialog-final/prior-captures/empty-01-jour.txt",
+    "sha256": "18cd899b64ffda7e36a40440c954e9217252e670039eb30aaa0bdfee610d8241",
+    "bytes": 49080
+  },
+  {
+    "from": "/workspace/reception-guard/app-ui/build/screenshots/empty-02-fil.png",
+    "to": "/workspace/qualification-empty-dialog-final/prior-captures/empty-02-fil.png",
+    "sha256": "ae5ca4e713ee1ccc801c1e716ac938243bca35fb3a94cfc0bdc81be6ad1b7fc4",
+    "bytes": 180075
+  },
+  {
+    "from": "/workspace/reception-guard/app-ui/build/screenshots/empty-02-fil.txt",
+    "to": "/workspace/qualification-empty-dialog-final/prior-captures/empty-02-fil.txt",
+    "sha256": "e84c069b6efef8629ec1d30d8c8612d741f0ac5e8683ae5c2234e5f3287ed9cf",
+    "bytes": 26986
+  },
+  {
+    "from": "/workspace/reception-guard/app-ui/build/screenshots/empty-03-chapitres.png",
+    "to": "/workspace/qualification-empty-dialog-final/prior-captures/empty-03-chapitres.png",
+    "sha256": "a5223b386468009fbad570e4f2cf44daad326f6928ccde9ad859f6ddbbb0db6e",
+    "bytes": 149358
+  },
+  {
+    "from": "/workspace/reception-guard/app-ui/build/screenshots/empty-03-chapitres.txt",
+    "to": "/workspace/qualification-empty-dialog-final/prior-captures/empty-03-chapitres.txt",
+    "sha256": "e068e6630cf504d6b5e970df1bc4537c62ec672726be30f2c22d7e8ce41fb462",
+    "bytes": 15332
+  },
+  {
+    "from": "/workspace/reception-guard/app-ui/build/screenshots/empty-04-entrainer-seances.png",
+    "to": "/workspace/qualification-empty-dialog-final/prior-captures/empty-04-entrainer-seances.png",
+    "sha256": "4aae43987a173939941195e1a9a443d26f354bf97561ed2ecf438d7dc18b9136",
+    "bytes": 273280
+  },
+  {
+    "from": "/workspace/reception-guard/app-ui/build/screenshots/empty-04-entrainer-seances.txt",
+    "to": "/workspace/qualification-empty-dialog-final/prior-captures/empty-04-entrainer-seances.txt",
+    "sha256": "6b37a4cbba68cce05d5c6a20dbfeaabe0b236762448deea4a2969d29fc373915",
+    "bytes": 37096
+  },
+  {
+    "from": "/workspace/reception-guard/app-ui/build/screenshots/empty-05-entrainer-programmes.png",
+    "to": "/workspace/qualification-empty-dialog-final/prior-captures/empty-05-entrainer-programmes.png",
+    "sha256": "6d840623740d8adf1c04cff9441ca717b5cf674c9a6b2a6b859f7295d9f592ac",
+    "bytes": 167337
+  },
+  {
+    "from": "/workspace/reception-guard/app-ui/build/screenshots/empty-05-entrainer-programmes.txt",
+    "to": "/workspace/qualification-empty-dialog-final/prior-captures/empty-05-entrainer-programmes.txt",
+    "sha256": "ddc92d747e4da6b390b24bebc0dc8fef0c5002db02ffd9aa707fc06eaaa4c1e1",
+    "bytes": 12680
+  },
+  {
+    "from": "/workspace/reception-guard/app-ui/build/screenshots/empty-06-entrainer-exercices.png",
+    "to": "/workspace/qualification-empty-dialog-final/prior-captures/empty-06-entrainer-exercices.png",
+    "sha256": "678f67f077039e678343908ed2a375c7d4e182d3e8759635886031116f64af4d",
+    "bytes": 178091
+  },
+  {
+    "from": "/workspace/reception-guard/app-ui/build/screenshots/empty-06-entrainer-exercices.txt",
+    "to": "/workspace/qualification-empty-dialog-final/prior-captures/empty-06-entrainer-exercices.txt",
+    "sha256": "2cb8f4779a2fbc3aefa322c3c994a16957b400fb233a98258e4305f374c42584",
+    "bytes": 74651
+  },
+  {
+    "from": "/workspace/reception-guard/app-ui/build/screenshots/empty-07-explorer.png",
+    "to": "/workspace/qualification-empty-dialog-final/prior-captures/empty-07-explorer.png",
+    "sha256": "1456147bfa12b585574e7ba139821c39d5bb45f08f0d15c222fd163735c7371f",
+    "bytes": 76631
+  },
+  {
+    "from": "/workspace/reception-guard/app-ui/build/screenshots/empty-07-explorer.txt",
+    "to": "/workspace/qualification-empty-dialog-final/prior-captures/empty-07-explorer.txt",
+    "sha256": "c1321bb51adc0e7699a8f8293df8ccda372b66e33aea5a518c46aaa4e110f813",
+    "bytes": 17631
+  },
+  {
+    "from": "/workspace/reception-guard/app-ui/build/screenshots/empty-08-corps.png",
+    "to": "/workspace/qualification-empty-dialog-final/prior-captures/empty-08-corps.png",
+    "sha256": "52635f75aa60c693fbdd575fb28177ea037131e90fdaf558da0fc27192da2e1c",
+    "bytes": 158788
+  },
+  {
+    "from": "/workspace/reception-guard/app-ui/build/screenshots/empty-08-corps.txt",
+    "to": "/workspace/qualification-empty-dialog-final/prior-captures/empty-08-corps.txt",
+    "sha256": "3ef464242c14ac379fed16d2a9a739adf6924d8fd793de8f020c502bba22041c",
+    "bytes": 20756
+  },
+  {
+    "from": "/workspace/reception-guard/app-ui/build/screenshots/empty-09-sante.png",
+    "to": "/workspace/qualification-empty-dialog-final/prior-captures/empty-09-sante.png",
+    "sha256": "25a12fcef06f8849acdb1149d562e0dafacfeb0897d79f3ee3b274eba22573f7",
+    "bytes": 162270
+  },
+  {
+    "from": "/workspace/reception-guard/app-ui/build/screenshots/empty-09-sante.txt",
+    "to": "/workspace/qualification-empty-dialog-final/prior-captures/empty-09-sante.txt",
+    "sha256": "f55040094f1117a8c95e717930c31f3e9940ec0cd60ce417d408874a4c4d779f",
+    "bytes": 11243
+  },
+  {
+    "from": "/workspace/reception-guard/app-ui/build/screenshots/empty-10-progres.png",
+    "to": "/workspace/qualification-empty-dialog-final/prior-captures/empty-10-progres.png",
+    "sha256": "ac173dbc3b2b645515f1e61718f29eaabdba1ca3bc85788fc72e51b503274aa7",
+    "bytes": 199179
+  },
+  {
+    "from": "/workspace/reception-guard/app-ui/build/screenshots/empty-10-progres.txt",
+    "to": "/workspace/qualification-empty-dialog-final/prior-captures/empty-10-progres.txt",
+    "sha256": "a419e19c753dbbf9f020410d356ce6ed1a69d8b0dccb600b1e5b19ae1b2c89b2",
+    "bytes": 38069
+  },
+  {
+    "from": "/workspace/reception-guard/app-ui/build/screenshots/empty-11-assistant.png",
+    "to": "/workspace/qualification-empty-dialog-final/prior-captures/empty-11-assistant.png",
+    "sha256": "931df56030c61eb1c66cf18416105aa799ea2094dce7ec1ac42118460a501d7a",
+    "bytes": 129922
+  },
+  {
+    "from": "/workspace/reception-guard/app-ui/build/screenshots/empty-11-assistant.txt",
+    "to": "/workspace/qualification-empty-dialog-final/prior-captures/empty-11-assistant.txt",
+    "sha256": "b43bf843546dab822d4d8b35c7f78e34005c8c3a030ad79425ac962a9c6a5f17",
+    "bytes": 21409
+  },
+  {
+    "from": "/workspace/reception-guard/app-ui/build/screenshots/empty-20-studio-seance-r1.png",
+    "to": "/workspace/qualification-empty-dialog-final/prior-captures/empty-20-studio-seance-r1.png",
+    "sha256": "678f67f077039e678343908ed2a375c7d4e182d3e8759635886031116f64af4d",
+    "bytes": 178091
+  },
+  {
+    "from": "/workspace/reception-guard/app-ui/build/screenshots/empty-20-studio-seance-r1.txt",
+    "to": "/workspace/qualification-empty-dialog-final/prior-captures/empty-20-studio-seance-r1.txt",
+    "sha256": "82ea4ac640078008f960e10600c48549e8a5232761b31db9b74b3b7ed76b9431",
+    "bytes": 33193
+  },
+  {
+    "from": "/workspace/reception-guard/app-ui/build/screenshots/empty-20-studio-seance.png",
+    "to": "/workspace/qualification-empty-dialog-final/prior-captures/empty-20-studio-seance.png",
+    "sha256": "678f67f077039e678343908ed2a375c7d4e182d3e8759635886031116f64af4d",
+    "bytes": 178091
+  },
+  {
+    "from": "/workspace/reception-guard/app-ui/build/screenshots/empty-20-studio-seance.txt",
+    "to": "/workspace/qualification-empty-dialog-final/prior-captures/empty-20-studio-seance.txt",
+    "sha256": "bc5bb9e646cbb9e4fd4ec1daa5bd66759809226573604d3ff946fb94d4cdf712",
+    "bytes": 74936
+  },
+  {
+    "from": "/workspace/reception-guard/app-ui/build/screenshots/empty-21-studio-ajouter-r1.png",
+    "to": "/workspace/qualification-empty-dialog-final/prior-captures/empty-21-studio-ajouter-r1.png",
+    "sha256": "718fe353d106bd1f526f3a29e62e220d3653588960cf63bff1ddcf74f1afadf7",
+    "bytes": 178274
+  },
+  {
+    "from": "/workspace/reception-guard/app-ui/build/screenshots/empty-21-studio-ajouter-r1.txt",
+    "to": "/workspace/qualification-empty-dialog-final/prior-captures/empty-21-studio-ajouter-r1.txt",
+    "sha256": "82ea4ac640078008f960e10600c48549e8a5232761b31db9b74b3b7ed76b9431",
+    "bytes": 33193
+  },
+  {
+    "from": "/workspace/reception-guard/app-ui/build/screenshots/empty-21-studio-ajouter.png",
+    "to": "/workspace/qualification-empty-dialog-final/prior-captures/empty-21-studio-ajouter.png",
+    "sha256": "104e6826b1fd3a41e9c2ba346dc3a7e5ebcd665a3785ac64fc8a3ffec430a571",
+    "bytes": 178246
+  },
+  {
+    "from": "/workspace/reception-guard/app-ui/build/screenshots/empty-21-studio-ajouter.txt",
+    "to": "/workspace/qualification-empty-dialog-final/prior-captures/empty-21-studio-ajouter.txt",
+    "sha256": "bc5bb9e646cbb9e4fd4ec1daa5bd66759809226573604d3ff946fb94d4cdf712",
+    "bytes": 74936
+  },
+  {
+    "from": "/workspace/reception-guard/app-ui/build/screenshots/empty-22-studio-modeles-r1.png",
+    "to": "/workspace/qualification-empty-dialog-final/prior-captures/empty-22-studio-modeles-r1.png",
+    "sha256": "678f67f077039e678343908ed2a375c7d4e182d3e8759635886031116f64af4d",
+    "bytes": 178091
+  },
+  {
+    "from": "/workspace/reception-guard/app-ui/build/screenshots/empty-22-studio-modeles-r1.txt",
+    "to": "/workspace/qualification-empty-dialog-final/prior-captures/empty-22-studio-modeles-r1.txt",
+    "sha256": "ef870a6cf726af6928b24b5a8d8d4c1a6c9de7dcd4b3513b3e8428089706e4ac",
+    "bytes": 10565
+  },
+  {
+    "from": "/workspace/reception-guard/app-ui/build/screenshots/empty-22-studio-modeles.png",
+    "to": "/workspace/qualification-empty-dialog-final/prior-captures/empty-22-studio-modeles.png",
+    "sha256": "678f67f077039e678343908ed2a375c7d4e182d3e8759635886031116f64af4d",
+    "bytes": 178091
+  },
+  {
+    "from": "/workspace/reception-guard/app-ui/build/screenshots/empty-22-studio-modeles.txt",
+    "to": "/workspace/qualification-empty-dialog-final/prior-captures/empty-22-studio-modeles.txt",
+    "sha256": "bc5bb9e646cbb9e4fd4ec1daa5bd66759809226573604d3ff946fb94d4cdf712",
+    "bytes": 74936
+  }
+]

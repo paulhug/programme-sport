@@ -1,0 +1,32 @@
+{
+  "checkedUtc": "2026-11-05T11:18:32.375723+00:00",
+  "noRuntimeExecuted": true,
+  "c4OriginalFullBEFiles": {
+    "/workspace/qualification-full-v1-corrected-20261105/evidence/junit/engine-core/TEST-com.programmesport.chemin.c4.AssistantPathFactsTest.xml": "812386e7b692d31dee4840a1838f693ac3eb1d0365f9143588ce59993c70d62a",
+    "/workspace/qualification-full-v1-corrected-20261105/evidence/junit/engine-core/TEST-com.programmesport.chemin.c4.CheminProjectorJourneyTest.xml": "e45fc629f234dac8f01725f711c2bc626d191cd8338d761074f7a009d2dd48fa",
+    "/workspace/qualification-full-v1-corrected-20261105/evidence/junit/engine-core/TEST-com.programmesport.chemin.c4.CheminRevisionVoiceTest.xml": "d97b4bc4cc4fd8d7762731c504d19e98260ecfc5e8fde2cab434fd73ca94b4ee",
+    "/workspace/qualification-full-v1-corrected-20261105/evidence/junit/engine-core/TEST-com.programmesport.chemin.c4.CheminVoiceContractTest.xml": "d63d512b3fc762e87ace818e06a305763909652fabf62fbe601d207b39548ba6",
+    "/workspace/qualification-full-v1-corrected-20261105/evidence/junit/engine-core/TEST-com.programmesport.chemin.c4.CheminVoiceTest.xml": "eeef2171af3e8e6b9abf7d1ea347e4d717dddd3ca88c4cac63e5c13dd5d1e3f8",
+    "/workspace/qualification-full-v1-corrected-20261105/evidence/junit/engine-core/TEST-com.programmesport.chemin.c4.D42C2RoutingIntegrationTest.xml": "fae4a66c7935236b656987506544b888e71bdc32bb8568ddce4087bd3d7c7ea0",
+    "/workspace/qualification-full-v1-corrected-20261105/evidence/junit/engine-core/TEST-com.programmesport.chemin.c4.D42CoverageRoutingTest.xml": "0da425708d275b211eadf4afe5eac4fea5f16ad55d09fea00a5c7e21eac54f59",
+    "/workspace/qualification-full-v1-corrected-20261105/evidence/junit/engine-core/TEST-com.programmesport.chemin.c4.D42OfficialRoadEvidenceTest.xml": "5264cbebf75da253d84060f81d0ee97fffecc3c089c03fe987bd2236a0dabb35",
+    "/workspace/qualification-full-v1-corrected-20261105/evidence/junit/engine-core/TEST-com.programmesport.chemin.c4.D42SplitImportanceTest.xml": "3d291b089add1eb6df16cce2f2dbd47179717d97ad15574435fd1eb11531e7d4",
+    "/workspace/qualification-full-v1-corrected-20261105/evidence/junit/engine-core/TEST-com.programmesport.chemin.c4.D43ComponentSupervisionTest.xml": "61d5615ec22d7fbff362827cc0e10559f7b531ff68b68224793cfcdbdcc943e1",
+    "/workspace/qualification-full-v1-corrected-20261105/evidence/junit/engine-core/TEST-com.programmesport.chemin.c4.D43RoadAndSupervisionTest.xml": "bef0869a077ce49e6b0d317f39df006e9957ed8eb0938ef3d6873ef1323360c8",
+    "/workspace/qualification-full-v1-corrected-20261105/evidence/junit/engine-core/TEST-com.programmesport.chemin.c4.D44DiscoveryAerobicTest.xml": "e1fedab8fd36a01addde7e829ca24f0d5ae9757c4e5021dc2a03e8aae6da2494",
+    "/workspace/qualification-full-v1-corrected-20261105/evidence/junit/engine-core/TEST-com.programmesport.chemin.c4.D44UltraSupervisionTest.xml": "c3520dcda8ebf5e247258f4c8bf8eb46af3bb93db6d8aad9d5b73e3833e42178",
+    "/workspace/qualification-full-v1-corrected-20261105/evidence/junit/engine-core/TEST-com.programmesport.chemin.c4.D49InvalidTimezoneEntryTest.xml": "3a07bfa05add93a2dd7c226c8fa2f12308b35766cdbe2ad7243987f6295e7e07",
+    "/workspace/qualification-full-v1-corrected-20261105/evidence/junit/engine-core/TEST-com.programmesport.chemin.c4.D49MarathonAdmissionTest.xml": "a1a26ae580cc6153aad292de25c68257de323809f546bf3e1636ea66d3bdf94b",
+    "/workspace/qualification-full-v1-corrected-20261105/evidence/junit/engine-core/TEST-com.programmesport.chemin.c4.D49MarathonBaseTest.xml": "b695eef364022a4709fb7f042e5168e01f9c2c7705ee8491d44dd5a9efd003d6",
+    "/workspace/qualification-full-v1-corrected-20261105/evidence/junit/engine-core/TEST-com.programmesport.chemin.c4.D49NullTimezoneTest.xml": "cd43b43f06e5681a509beea97c2b8f49defa7c937cf003af1209508e2ceb9027",
+    "/workspace/qualification-full-v1-corrected-20261105/evidence/junit/engine-core/TEST-com.programmesport.chemin.c4.PathMethodsTest.xml": "b08bbd5de15f6f95433685a2f3ae693efec2f47d9052de8efdfa05bf417b26b0",
+    "/workspace/qualification-full-v1-corrected-20261105/evidence/junit/engine-core/TEST-com.programmesport.chemin.c4.composition.PathComposerTest.xml": "850939ec21c04b82e4f29c06c01c0994a1d756fd6ef5d5862ac0749611e2d3d1",
+    "/workspace/qualification-full-v1-corrected-20261105/evidence/junit/engine-core/TEST-com.programmesport.chemin.c4.composition.PathPrescriptionCriticTest.xml": "0a7a7fe745e8bcede408e3a172b6c39b0f40cd93d8c5db2d3cac03827fc8603b",
+    "/workspace/qualification-full-v1-corrected-20261105/evidence/junit/engine-core/TEST-com.programmesport.chemin.c4.reception.PathStructureCriticTest.xml": "c0677398b22f5bb69c7e5ea04304c0e2abfa0d314803ddf5479908d5265813a1"
+  },
+  "c4Cases": 105,
+  "bodyFirstUsefulXml": "/workspace/qualification-full-v1-corrected-20261105/evidence/junit/app-ui/TEST-com.programmesport.adaptive.DigitalBodyFirstUsefulStateTest.xml",
+  "bodyFirstUsefulXmlSha256": "6ee68b1d858f6324b0260b75ab26f2c84ed556eebecf4c5b866328ac38ec6d18",
+  "readmeSha256": "dd21c975c7e039f1d7047ddfd6bb0b693e55a48db5de29f5b6c25d3539cadb55",
+  "limits": "OriginalFullBEgatefalse retained; physicalC14notinvented; no newsourcefix/test justified"
+}

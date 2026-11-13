@@ -1,0 +1,20 @@
+{
+  "sdk-before.json": "bf397f05a9e5155b6ebb1a244963d342863cfc17fa99945649c0ceceb0756483",
+  "source-corrections.json": "6fccde8d478267ad9820593710143617c537e97de226ced029cfb33f2aaad7d3",
+  "source-frozen.json": "346c36c3fff9c25d4f981074f8e3088476467fe82e0e39b3b5ce8b293bac4eee",
+  "source-after.json": "445be72f9990729557e46cc5f4ca2e9460831d91cdaddcacc035f846171cfc44",
+  "runner-inputs.json": "319c34759be5194e9c7d08b04d196361e38b609dda09fdf51bc3c0d63d4857eb",
+  "scope.json": "6db6d4ef0a451f75f7254ff194be3be36f5b2aadd43790664cc34fcfa56fa519",
+  "source-before.json": "346c36c3fff9c25d4f981074f8e3088476467fe82e0e39b3b5ce8b293bac4eee",
+  "external-inputs.json": "74b66ab339740eee90bb36e91a10337c040eb74c684022e12f07beb566882dc6",
+  "targeted-selection.json": "b22c4e3495f185cf19c5b0b1dff5cf8e48a76889d765437a2cf33180ad1e0115",
+  "phase1-runner-state.json": "6ef61f0b85618a19bd922543001bc85a7c1913a586bfbc5e9cc68816b6f50ee2",
+  "pre-repair-cli-runtime-pins.json": "e199e4e4d8cb617f57f9fee176d67562d33b41ed1ca3540193841993edb61ff9",
+  "phase1.log": "ae4cc09ef6316ea5722a5464d53a8c4d1b2a95d00a19d2fc2ed10d2e9ff2c956",
+  "SUMMARY.json": "da7f6ca87d2b4b3d0eaeb329193eb89b467643dd9de5c3f1fe5d0793e03bf70f",
+  "phase1-command.json": "65ab81ef9748c0b784783c4f60ed0fe0c8427d12e2d826f8a7e14ab3ff951a94",
+  "disk-before.json": "90189f92a016d3c2309c81f2d3f3a01f7d87c8c1345ffe9cbbdde582127ca2cb",
+  "phase1-exit.json": "0e9779dfc40d7d43390a51f4f1fbd6a22690cc0ecbd7c9132ee7e97f77fcca97",
+  "full-scope-contracts.json": "6e6d2940aa7438e6f6f5fd40d0997a1e0307e987c1ef7cf88b2dd2ab89119679",
+  "junit/app-ui/TEST-com.programmesport.adaptive.GuideThumbnailAndroidTest.xml": "f52148aba7ad5f8985283a6091c47ee52ea655638499dd11c2633d0e2de0a1d2"
+}

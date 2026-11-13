@@ -1,0 +1,62 @@
+{
+  "classification": "OFFLINE_KNOWN_BASELINE_ADMISSION_ONLY",
+  "source": "9df4092461a2496aa23cfeb12f6dea148ebe00b6",
+  "tree": "ab084ef53d1b3b9557dc4472f3f158fe0e1dd096",
+  "candidate_pair_directory": "private-candidate-9df40924",
+  "artifacts": [
+    {
+      "name": "app-ui-d20.apk",
+      "bytes": 194946082,
+      "observed_sha256": "50077d1369a2998baf578fa63c35fc170841efd2f816baa6e9ae745c7866611e",
+      "previously_inspected_sha256": "50077d1369a2998baf578fa63c35fc170841efd2f816baa6e9ae745c7866611e",
+      "certificate_sha256": "dd4472cb5af561c49d692145786e70a44af718ee8cbabae1740c7af00c7851bd",
+      "package": "com.programmesport.adaptive.d20",
+      "embedded_build_fields": {
+        "BUILD_TYPE": "d20",
+        "APPLICATION_ID": "com.programmesport.adaptive.d20",
+        "SOURCE_REVISION": "9df4092461a2496aa23cfeb12f6dea148ebe00b6",
+        "SAMSUNG_HEALTH_SDK": true,
+        "D20_ISOLATED_FIXTURE": true
+      },
+      "source_proof": "DEX and app manifest"
+    },
+    {
+      "name": "app-ui-d20-androidTest.apk",
+      "bytes": 4329297,
+      "observed_sha256": "047e8ab02884a1938d5376019a8c43b5c28a919c4abc06796b7094f43e89e090",
+      "previously_inspected_sha256": "047e8ab02884a1938d5376019a8c43b5c28a919c4abc06796b7094f43e89e090",
+      "certificate_sha256": "dd4472cb5af561c49d692145786e70a44af718ee8cbabae1740c7af00c7851bd",
+      "package": "com.programmesport.adaptive.d20.test",
+      "embedded_build_fields": {
+        "BUILD_TYPE": "d20",
+        "APPLICATION_ID": "com.programmesport.adaptive.d20.test",
+        "SOURCE_REVISION": "9df4092461a2496aa23cfeb12f6dea148ebe00b6",
+        "SAMSUNG_HEALTH_SDK": true,
+        "D20_ISOLATED_FIXTURE": true,
+        "D20_SOURCE_REVISION": "9df4092461a2496aa23cfeb12f6dea148ebe00b6"
+      },
+      "source_proof": "Two DEX source fields"
+    }
+  ],
+  "existing_preflight_12_to_16": {
+    "classification": "OFFLINE_ARTIFACT_PREFLIGHT_ONLY",
+    "artifacts_verified": true,
+    "live_installed_pair_verified": false,
+    "installation_performed": false,
+    "old_source": "7450307f2a78dc783652025de4e8be057cbc01ad",
+    "old_app_sha256": "ac475427cd39dfa1a2a63b3b1c8e6176b2731e0666747affe6f0231f6b29f0b8",
+    "old_test_sha256": "387543ea1e3786f0b74c2fc44b42624a3cf21ed1c0474077a5506dd47bf88270",
+    "old_marker_expected": "d20-fixture-v1:7450307f2a78dc783652025de4e8be057cbc01ad",
+    "source": "9df4092461a2496aa23cfeb12f6dea148ebe00b6",
+    "app_sha256": "50077d1369a2998baf578fa63c35fc170841efd2f816baa6e9ae745c7866611e",
+    "test_sha256": "047e8ab02884a1938d5376019a8c43b5c28a919c4abc06796b7094f43e89e090",
+    "certificate_sha256": "dd4472cb5af561c49d692145786e70a44af718ee8cbabae1740c7af00c7851bd",
+    "room18_implementation_matches_pinned_old": true,
+    "next": "Live bench must verify installed code hashes, signatures, unchanged UIDs, exact old marker and all provider owners before replacing D20 only."
+  },
+  "preserved_baseline_source12": "7450307f2a78dc783652025de4e8be057cbc01ad",
+  "live_installed_pair_verified": false,
+  "source16_physically_qualified": false,
+  "device_operations": 0,
+  "apk_rebuilt_or_resigned": false
+}

@@ -46,7 +46,7 @@ object ReferenceChapters {
         val facts = facts(w)
         val first = (facts.map { w.day(it.at) } + w.tests.map { w.day(it.at) }).minOrNull()
             ?: return ChapterBook(emptyList(), emptyList(), emptyList(), null,
-                "Aucun chapitre encore : ils s'écrivent à partir de ta première activité enregistrée. Rien n'est inventé pour remplir la page.")
+                "Tes chapitres commenceront avec ta première activité enregistrée.")
         val periods = periods(w, facts)
         val moments = moments(w, facts, periods)
         val today = w.today

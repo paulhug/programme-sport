@@ -1,0 +1,20 @@
+{
+  "phase2-exit.json": "7805310aab566cad8eb746de4b412c051929ffee6d3e04d1569b5d42a9bf4c74",
+  "phase2-command.json": "9b60f9de41563b27478b30a6e90ed7ac08c4a6758889991cd92a48ec9a229ebf",
+  "sdk-before.json": "52d07ca8e6555e4cd4e078f4f4e6305d7d6dc3f033fc4664ea5b959713d89ea6",
+  "source-frozen.json": "b00cddffffb140d7761e55b885df67141c001cd7a2f8537ed45e3abf47304003",
+  "source-after.json": "8a333b2c3c2fd850f8592407eb3fb9192201e34944386a28ca8425eddb75b98f",
+  "runner-state.json": "26f2f68ce316aa31dc331b6d3c65f8e7cf7ba41304829a76a76e5b73b5116cc6",
+  "runner-inputs.json": "8fec4df8013e0cc9275147866ae2c688f0b562c3c9ae2c71e723f45f38c344ad",
+  "scope.json": "748f3e6c59550367cfd7003e98365b774679550d927617ccacf203b5b0b67282",
+  "source-before.json": "b00cddffffb140d7761e55b885df67141c001cd7a2f8537ed45e3abf47304003",
+  "sdk-frozen.json": "bf397f05a9e5155b6ebb1a244963d342863cfc17fa99945649c0ceceb0756483",
+  "production-baseline-proof.json": "ac8c10f8e01eb8c056fadcea3e281d9404527c560c8abfa96a7753a184333ca6",
+  "phase2.log": "c77349a0e3fab3a53c9d468449f2901c87580b7a23412e05ac7c7049e64ee0d0",
+  "SUMMARY.json": "d5d90dd912fd67630b328b609793d7899be61afa359216e050d80ecad2fd3310",
+  "disk-before.json": "6fea772abc62cdbb3256b4a83fd5c35c29cd5b970637fdffbd60afac8a514f83",
+  "executed-runner-source/run.py": "5a95be7d88af4898ef3d013745ef69dbad6ca3643eccfb1f005816b026be80ea",
+  "executed-runner-source/scope-red.json": "748f3e6c59550367cfd7003e98365b774679550d927617ccacf203b5b0b67282",
+  "executed-runner-source/collect.py": "ebc5fb83c503ae96dfe71509f9987b277dc18f641a19b847f38052f8870dd4fe",
+  "junit/app-ui/TEST-com.programmesport.adaptive.RegionalMapDeletionControllerTest.xml": "058ff2523aaeefda0b39594e750c85d652a06becd19079a762e0afcad3a6ff0d"
+}

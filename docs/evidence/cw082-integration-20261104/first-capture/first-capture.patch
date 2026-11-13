@@ -1,0 +1,37 @@
+--- a/app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativeMapDynamicPerformanceDeviceTest.kt
++++ b/app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativeMapDynamicPerformanceDeviceTest.kt
+@@ -152,6 +152,11 @@
+ 
+         init {
+             try {
++                // Acquire the existing host before the opening request. ActivityScenario's
++                // onActivity waits for Android idleness; never put that barrier between
++                // exposure/key lookup/MapView creation and the first real pixel witness.
++                val host = AtomicReference<MainActivity>()
++                scene.onActivity { host.set(it) }
+                 if(reopenMode) {
+                     // No default application map may warm the renderer before this request.
+                     check(NativeMapDiagnostics.created.get()==viewsBeforeHost) {"CW080_PREEXISTING_HOST_MAP_VIEW_REFUSED"}
+@@ -190,7 +195,9 @@
+                     }
+                     cameraReadMs=SystemClock.elapsedRealtime()-began
+                 }
+-                scene.onActivity { activity ->
++                InstrumentationRegistry.getInstrumentation().runOnMainSync {
++                    val activity = requireNotNull(host.get())
++                    check(!activity.isDestroyed && !activity.isFinishing) { "CW080_OPENING_HOST_RETIRED_BEFORE_COMPOSITION" }
+                     if(!reopenMode)exposure.set(NativeMapDynamicEvidence.beforeFirstView())
+                     activity.setContent { MaterialTheme {
+                     Column(Modifier.fillMaxSize()) {
+@@ -212,7 +219,10 @@
+                     }
+                 } } }
+                 waitFor("native map creation") {
+-                    scene.onActivity { activity -> findMap(activity.window.decorView)?.let { view ->
++                    InstrumentationRegistry.getInstrumentation().runOnMainSync {
++                        val activity = requireNotNull(host.get())
++                        check(!activity.isDestroyed && !activity.isFinishing) { "CW080_OPENING_HOST_RETIRED_DURING_DISCOVERY" }
++                        findMap(activity.window.decorView)?.let { view ->
+                         nativeWindow.set(activity.window); nativeView.set(view); view.getMapAsync { nativeMap.set(it) }
+                     } }
+                     nativeMap.get() != null && nativeView.get()?.isShown == true

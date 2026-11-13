@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.GlobalSearch2027JourneyTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:26:05.073Z" hostname="9539f5c5dc39" time="0.502">
+  <properties/>
+  <testcase name="personalDataLeavesWithItsChipAndDefinitionsOpenInPlace" classname="com.programmesport.adaptive.GlobalSearch2027JourneyTest" time="0.32"/>
+  <testcase name="tractionFindsAndOpensTheRealExercise" classname="com.programmesport.adaptive.GlobalSearch2027JourneyTest" time="0.175"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

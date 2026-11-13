@@ -1,0 +1,15 @@
+/tmp/cw080-camera/OutdoorCameraTarget.before.kt:9:21: error: unresolved reference 'mutableDoubleStateOf'.
+    var latitude by mutableDoubleStateOf(point.lat)
+                    ^^^^^^^^^^^^^^^^^^^^
+/tmp/cw080-camera/OutdoorCameraTarget.before.kt:10:22: error: unresolved reference 'mutableDoubleStateOf'.
+    var longitude by mutableDoubleStateOf(point.lon)
+                     ^^^^^^^^^^^^^^^^^^^^
+/tmp/cw080-camera/OutdoorCameraTarget.before.kt:11:20: error: unresolved reference 'mutableLongStateOf'.
+    var request by mutableLongStateOf(0L)
+                   ^^^^^^^^^^^^^^^^^^
+/tmp/cw080-camera/OutdoorCameraTarget.before.kt:25:68: error: 'operator' modifier is required on 'fun <T> Comparable<T>.compareTo(other: T): Int'.
+        if (recenterPending && (kotlin.math.abs(point.lat-latitude)>1e-7 || kotlin.math.abs(point.lon-longitude)>1e-7)) return
+                                                                   ^
+/tmp/cw080-camera/OutdoorCameraTarget.before.kt:25:113: error: 'operator' modifier is required on 'fun <T> Comparable<T>.compareTo(other: T): Int'.
+        if (recenterPending && (kotlin.math.abs(point.lat-latitude)>1e-7 || kotlin.math.abs(point.lon-longitude)>1e-7)) return
+                                                                                                                ^

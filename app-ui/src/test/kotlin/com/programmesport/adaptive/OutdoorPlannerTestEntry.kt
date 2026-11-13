@@ -5,9 +5,20 @@ import androidx.compose.ui.test.junit4.ComposeContentTestRule
 
 /** Enter the real on-demand panel before exercising the existing itinerary contracts. */
 internal fun openOutdoorPlannerForTest(rule: ComposeContentTestRule) {
-    if(rule.onAllNodes(hasTestTag("outdoor-secondary") and hasText("Tracer un parcours")).fetchSemanticsNodes().isNotEmpty())
-        rule.onNodeWithTag("outdoor-secondary").performClick()
-    else if (rule.onAllNodesWithTag("outdoor-primary").fetchSemanticsNodes().isNotEmpty())
-        rule.onNodeWithTag("outdoor-primary").performClick()
-    else rule.onNodeWithTag("outdoor-sheet-handle").performClick()
+    if (rule.onAllNodesWithTag("outdoor-sheet").fetchSemanticsNodes().isEmpty()) {
+        val plan = hasClickAction() and hasText("Tracer un parcours")
+        rule.onNode(plan).performClick()
+    }
+    val state = rule.onNodeWithTag("outdoor-sheet").fetchSemanticsNode()
+        .config[androidx.compose.ui.semantics.SemanticsProperties.StateDescription]
+    if (state == "Panneau réduit") {
+        val actions = rule.onNodeWithTag("outdoor-sheet-handle").fetchSemanticsNode()
+            .config[androidx.compose.ui.semantics.SemanticsActions.CustomActions]
+        rule.runOnIdle { check(actions.single { it.label == "Agrandir le panneau" }.action()) }
+    }
+    // Existing journeys exercise the retained advanced form. Never collapse an already-open sheet.
+    if (rule.onAllNodesWithText("Préparer un parcours").fetchSemanticsNodes().isEmpty()) {
+        rule.onNodeWithContentDescription("Plus d’options d’itinéraire").performClick()
+        rule.onNode(hasClickAction() and hasText("Circuit ou aller-retour")).performClick()
+    }
 }

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.LocalAssistantInstallFailureTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:35:43.091Z" hostname="9539f5c5dc39" time="0.076">
+  <properties/>
+  <testcase name="theRealPinnedDigestRefusalRemainsPublicAndNeverActivatesTheSyntheticBytes" classname="com.programmesport.adaptive.LocalAssistantInstallFailureTest" time="0.04"/>
+  <testcase name="untrustedMessagesCannotImpersonateOwnedTextAndDynamicRefusalsOnlyExposePublicFacts" classname="com.programmesport.adaptive.LocalAssistantInstallFailureTest" time="0.016"/>
+  <testcase name="failedSafReadsKeepThePartialAndPermitExplicitRetryWithoutPublishingTheirDiagnostics" classname="com.programmesport.adaptive.LocalAssistantInstallFailureTest" time="0.017"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

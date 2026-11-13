@@ -1,0 +1,132 @@
+{
+  "frozen": true,
+  "contracts": [
+    {
+      "module": "engine-core",
+      "class": "com.programmesport.map.Cw081MapStyleTest",
+      "declaredTestMethods": [
+        "footwaysHaveTheirOwnThinMutedLineWhileTrailsKeepTheirAdoptedOrangeDash",
+        "clearanceUsesOnlyExistingGeometryAndReservesPlacementWithoutHidingTheMarker",
+        "regionalOpenMapTilesInheritsTheFootwaySplitWithoutRemoteTextOrRoadReclassification"
+      ],
+      "sdkMultiplicity": 1,
+      "source": "engine-core/src/test/kotlin/com/programmesport/map/Cw081MapStyleTest.kt"
+    },
+    {
+      "module": "engine-core",
+      "class": "com.programmesport.map.VectorBasemapTest",
+      "declaredTestMethods": [
+        "onlyKnownTilesAndTheThreeSourceVerifiedFontFamiliesCanReachTheNetwork",
+        "bothThemesKeepAttributionPathsAndLabelsWithoutRemoteStyleOrSprites",
+        "ownerRewritingCoversTilesAndGlyphsWithoutChangingPrivateOverlaySources"
+      ],
+      "sdkMultiplicity": 1,
+      "source": "engine-core/src/test/kotlin/com/programmesport/map/VectorBasemapTest.kt"
+    },
+    {
+      "module": "engine-core",
+      "class": "com.programmesport.regional.RegionalOfflineStyleTest",
+      "declaredTestMethods": [
+        "realLegacyArchiveReopensWithBothThemesAndLocalLabelsWithoutChangingItsBytes",
+        "incompleteOpenMapTilesOrMixedSchemaCannotReplaceAReadyPackage",
+        "metadataBoundariesAndRemoteResourceInstructionsAreRefusedBeforeStyling",
+        "localFileSourceCannotBeTurnedIntoAnotherProtocolOrUriAuthority"
+      ],
+      "sdkMultiplicity": 1,
+      "source": "engine-core/src/test/kotlin/com/programmesport/regional/RegionalOfflineStyleTest.kt"
+    },
+    {
+      "module": "engine-core",
+      "class": "com.programmesport.map.RouteOverlayContrastTest",
+      "declaredTestMethods": [
+        "eightModePairedLineColoursExceedThreeWithoutCountingTheContour",
+        "contourAddsOnePointFivePixelsOnEachSideWithoutChangingLineWidth",
+        "aSingleHexCannotMeetThreeAgainstBothLightAndDarkWater"
+      ],
+      "sdkMultiplicity": 1,
+      "source": "engine-core/src/test/kotlin/com/programmesport/map/RouteOverlayContrastTest.kt"
+    },
+    {
+      "module": "engine-core",
+      "class": "com.programmesport.map.FootwayLayerOrderTest",
+      "declaredTestMethods": [
+        "footwaysStayBelowAllStreetsAndCasingsWhileTrailsStayAboveThemInBothThemes"
+      ],
+      "sdkMultiplicity": 1,
+      "source": "engine-core/src/test/kotlin/com/programmesport/map/FootwayLayerOrderTest.kt"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.MapLibreStyleTest",
+      "declaredTestMethods": [
+        "labelsYieldToTheActualPositionRouteAndMeasuredSourcesWithoutChangingTheirPaint",
+        "incomingRasterDetailsUseAShortFadeInsteadOfAbruptReplacement",
+        "corridorStyleDrawsEverySectionRatherThanTheEnvelope",
+        "denseLocalStyleKeepsGeometryCompleteAndLabelsBoundedWithoutRemoteAssets",
+        "disconnectedSourceSegmentsRemainDisconnectedInNativeGeojson",
+        "localStyleHasNoRemoteSourceGlyphSpriteOrRouteUrl",
+        "regionalPmtilesStayOffTheHttpGateAndDoNotJoinARouteGap",
+        "onlyExactPublishedTilesCanCrossTheNativeTransport",
+        "nativePolygonRenderingPreservesHolesAndDisconnectedAreas",
+        "cw076OverlaysKeepTheirPrescribedRolesAndMotionDoesNotTweenThemeColors",
+        "localLabelsRetainCategoryTypefaceAndPrescribedLightAndDarkInkWithoutGlyphs",
+        "stylePaletteInstallsImmediatelyBeforeDetailFadesAndReadiness",
+        "retiredStyleCannotConfigureTransitionsOrAnnounceReadiness"
+      ],
+      "sdkMultiplicity": 1,
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/MapLibreStyleTest.kt"
+    },
+    {
+      "module": "app-ui",
+      "class": "com.programmesport.adaptive.PhantomSessionJourneyTest",
+      "declaredTestMethods": [
+        "todayProposalPreviewStartMinimizeAndAbandonKeepOneHonestJournalIdentity"
+      ],
+      "sdkMultiplicity": 1,
+      "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/PhantomSessionJourneyTest.kt"
+    }
+  ],
+  "pending": [],
+  "extraTasks": [
+    ":app-ui:compileDebugAndroidTestKotlin",
+    ":app-ui:lintDebug"
+  ],
+  "limits": [
+    "CW081 footway order targeted host contract only; no pixel/device/aesthetic approval",
+    "Exactly28 fresh JUnit cases; native compilation and Lint recorded by actual Gradle outcome, retained outputs never called fresh",
+    "Six unchanged attribution/image cases deliberately excluded; full6ba receipt remains independent"
+  ],
+  "expectedHostCounts": {
+    "engine-core": 14,
+    "app-ui": 14,
+    "total": 28
+  },
+  "excludedUnchangedClasses": [
+    "com.programmesport.adaptive.MapLabelImagesTest",
+    "com.programmesport.adaptive.MapAttributionContrastTest"
+  ],
+  "confirmedSource": "980fd149f591acd345a5bdc1fe7d1f59c6942fea",
+  "source": "980fd149f591acd345a5bdc1fe7d1f59c6942fea",
+  "phase2": {
+    "engine-core": [
+      "com.programmesport.map.Cw081MapStyleTest",
+      "com.programmesport.map.VectorBasemapTest",
+      "com.programmesport.regional.RegionalOfflineStyleTest",
+      "com.programmesport.map.RouteOverlayContrastTest",
+      "com.programmesport.map.FootwayLayerOrderTest"
+    ],
+    "app-ui": [
+      "com.programmesport.adaptive.MapLibreStyleTest",
+      "com.programmesport.adaptive.PhantomSessionJourneyTest"
+    ]
+  },
+  "sourceFiles": {
+    "com.programmesport.map.Cw081MapStyleTest": "engine-core/src/test/kotlin/com/programmesport/map/Cw081MapStyleTest.kt",
+    "com.programmesport.map.VectorBasemapTest": "engine-core/src/test/kotlin/com/programmesport/map/VectorBasemapTest.kt",
+    "com.programmesport.regional.RegionalOfflineStyleTest": "engine-core/src/test/kotlin/com/programmesport/regional/RegionalOfflineStyleTest.kt",
+    "com.programmesport.map.RouteOverlayContrastTest": "engine-core/src/test/kotlin/com/programmesport/map/RouteOverlayContrastTest.kt",
+    "com.programmesport.map.FootwayLayerOrderTest": "engine-core/src/test/kotlin/com/programmesport/map/FootwayLayerOrderTest.kt",
+    "com.programmesport.adaptive.MapLibreStyleTest": "app-ui/src/test/kotlin/com/programmesport/adaptive/MapLibreStyleTest.kt",
+    "com.programmesport.adaptive.PhantomSessionJourneyTest": "app-ui/src/test/kotlin/com/programmesport/adaptive/PhantomSessionJourneyTest.kt"
+  }
+}

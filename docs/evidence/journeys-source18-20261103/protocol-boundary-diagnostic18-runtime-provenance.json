@@ -1,0 +1,66 @@
+{
+  "Source": "d5508548576cb00913c93b6919eb8e530cfc8a35",
+  "Tree": "528d396eae4c7d10b9ca2f5d53329796833b85d1",
+  "RuntimeFile": "C:\\Users\\emman\\AppData\\Local\\Temp\\e27-qualification-20261103\\android-mandate18-recovery-evidence\\gradle-test-runtime.json",
+  "RuntimeSha256": "6D507758D3E63AF5A9BA375B67FACE82D885AFEAEA2FFF8FEDFF1258BF65BBC1",
+  "Profile": "Debug Samsung; D20=false",
+  "RobolectricDependencyDir": "C:\\Users\\emman\\AppData\\Local\\Temp\\e27-regression-sdks",
+  "Selectors": [
+    "com.programmesport.adaptive.AmbitionProtocolApplicationJourneyTest#declaredConditionsReachCanonicalGoalReopenAndReviewedUpdateWithoutInventingOrCorrectingAMeasurement"
+  ],
+  "Overlays": [
+    {
+      "Path": "C:\\Users\\emman\\AppData\\Local\\Temp\\e27-qualification-20261103\\android-mandate18-recovery-evidence\\overlays\\protocol-boundary-diagnostic18-classes",
+      "Classes": [
+        {
+          "Path": "C:\\Users\\emman\\AppData\\Local\\Temp\\e27-qualification-20261103\\android-mandate18-recovery-evidence\\overlays\\protocol-boundary-diagnostic18-classes\\com\\programmesport\\adaptive\\AmbitionProtocolApplicationJourneyTest.class",
+          "Hash": "B7AAF7381BB7B8290753FFC27993C84436DBCEEAF9F09F0D3E31978BF2C4D117"
+        },
+        {
+          "Path": "C:\\Users\\emman\\AppData\\Local\\Temp\\e27-qualification-20261103\\android-mandate18-recovery-evidence\\overlays\\protocol-boundary-diagnostic18-classes\\com\\programmesport\\adaptive\\AmbitionProtocolApplicationJourneyTest$declaredConditionsReachCanonicalGoalReopenAndReviewedUpdateWithoutInventingOrCorrectingAMeasurement$1.class",
+          "Hash": "4511B6970814500E5BBE8EE39932CB61EE298EEBDFE6FFD8664D75FE80779162"
+        },
+        {
+          "Path": "C:\\Users\\emman\\AppData\\Local\\Temp\\e27-qualification-20261103\\android-mandate18-recovery-evidence\\overlays\\protocol-boundary-diagnostic18-classes\\com\\programmesport\\adaptive\\AmbitionProtocolApplicationJourneyTest$declaredConditionsReachCanonicalGoalReopenAndReviewedUpdateWithoutInventingOrCorrectingAMeasurement$11.class",
+          "Hash": "3C93CA659AEBD06F360E8FFC7349C7D409DF88ED9871889A4BBFDD06B45E102D"
+        },
+        {
+          "Path": "C:\\Users\\emman\\AppData\\Local\\Temp\\e27-qualification-20261103\\android-mandate18-recovery-evidence\\overlays\\protocol-boundary-diagnostic18-classes\\com\\programmesport\\adaptive\\AmbitionProtocolApplicationJourneyTest$declaredConditionsReachCanonicalGoalReopenAndReviewedUpdateWithoutInventingOrCorrectingAMeasurement$19.class",
+          "Hash": "32536F851FE93DAC34001A684B4F651D00ED3FD3552902C61A392E1E5866D6B8"
+        },
+        {
+          "Path": "C:\\Users\\emman\\AppData\\Local\\Temp\\e27-qualification-20261103\\android-mandate18-recovery-evidence\\overlays\\protocol-boundary-diagnostic18-classes\\com\\programmesport\\adaptive\\AmbitionProtocolApplicationJourneyTest$declaredConditionsReachCanonicalGoalReopenAndReviewedUpdateWithoutInventingOrCorrectingAMeasurement$22.class",
+          "Hash": "B32824B7A15090E71558245C730434DFE9A849402C58264297052C9653119D95"
+        },
+        {
+          "Path": "C:\\Users\\emman\\AppData\\Local\\Temp\\e27-qualification-20261103\\android-mandate18-recovery-evidence\\overlays\\protocol-boundary-diagnostic18-classes\\com\\programmesport\\adaptive\\AmbitionProtocolApplicationJourneyTest$declaredConditionsReachCanonicalGoalReopenAndReviewedUpdateWithoutInventingOrCorrectingAMeasurement$24.class",
+          "Hash": "68C5ADC2E80262842BAC0A9511547CC408859C33E3035B46DEFB5CF33533B21F"
+        },
+        {
+          "Path": "C:\\Users\\emman\\AppData\\Local\\Temp\\e27-qualification-20261103\\android-mandate18-recovery-evidence\\overlays\\protocol-boundary-diagnostic18-classes\\com\\programmesport\\adaptive\\AmbitionProtocolApplicationJourneyTest$declaredConditionsReachCanonicalGoalReopenAndReviewedUpdateWithoutInventingOrCorrectingAMeasurement$5.class",
+          "Hash": "5042D1E461699E770A54B045554863E543439B870CFF345038007C7E1DCE5969"
+        },
+        {
+          "Path": "C:\\Users\\emman\\AppData\\Local\\Temp\\e27-qualification-20261103\\android-mandate18-recovery-evidence\\overlays\\protocol-boundary-diagnostic18-classes\\com\\programmesport\\adaptive\\AmbitionProtocolApplicationJourneyTest$declaredConditionsReachCanonicalGoalReopenAndReviewedUpdateWithoutInventingOrCorrectingAMeasurement$6$1.class",
+          "Hash": "CA2618F0CEBC674BD3D6532FA9DEBDEB0D4182E874174BAAAF7CFD1871762C34"
+        },
+        {
+          "Path": "C:\\Users\\emman\\AppData\\Local\\Temp\\e27-qualification-20261103\\android-mandate18-recovery-evidence\\overlays\\protocol-boundary-diagnostic18-classes\\com\\programmesport\\adaptive\\AmbitionProtocolApplicationJourneyTest$declaredConditionsReachCanonicalGoalReopenAndReviewedUpdateWithoutInventingOrCorrectingAMeasurement$beforeTest$1.class",
+          "Hash": "4859A0D33D6D9E986E33386CB1DCF0F3BA711E3F72B90B6AC13A93CBDC9C026D"
+        },
+        {
+          "Path": "C:\\Users\\emman\\AppData\\Local\\Temp\\e27-qualification-20261103\\android-mandate18-recovery-evidence\\overlays\\protocol-boundary-diagnostic18-classes\\com\\programmesport\\adaptive\\AmbitionProtocolApplicationJourneyTest$declaredConditionsReachCanonicalGoalReopenAndReviewedUpdateWithoutInventingOrCorrectingAMeasurement$reloaded$1.class",
+          "Hash": "7048762B579982CA69BBE77891B4C2C6A7366C499D81F7EAE7242A8E73F87CD8"
+        },
+        {
+          "Path": "C:\\Users\\emman\\AppData\\Local\\Temp\\e27-qualification-20261103\\android-mandate18-recovery-evidence\\overlays\\protocol-boundary-diagnostic18-classes\\com\\programmesport\\adaptive\\AmbitionProtocolJourneyApplication.class",
+          "Hash": "B133A78F0B980E30C3B0C1A860D90761ECAFBB1DF68747397C707807D5187B19"
+        },
+        {
+          "Path": "C:\\Users\\emman\\AppData\\Local\\Temp\\e27-qualification-20261103\\android-mandate18-recovery-evidence\\overlays\\protocol-boundary-diagnostic18-classes\\com\\programmesport\\adaptive\\AmbitionProtocolJourneyApplication$draftStore$1.class",
+          "Hash": "4EB4224E1B8F712254A22E86777209F9149F9DD11BBCFC6CF1DC04D8B0B38F13"
+        }
+      ]
+    }
+  ]
+}

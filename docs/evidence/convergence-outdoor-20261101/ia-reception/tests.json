@@ -1,0 +1,157 @@
+{
+  "uniqueTests": 97,
+  "classes": [
+    {
+      "group": "engine-core",
+      "class": "com.programmesport.AnthropicAndRoutingTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "group": "engine-core",
+      "class": "com.programmesport.AssistantPromptBudgetTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "group": "engine-core",
+      "class": "com.programmesport.AssistantToolboxTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "group": "engine-core",
+      "class": "com.programmesport.CloudBudgetLedgerTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "group": "engine-core",
+      "class": "com.programmesport.DataAccessAnswerTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "group": "engine-core",
+      "class": "com.programmesport.DurationWordsTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "group": "engine-core",
+      "class": "com.programmesport.IntentArbiterTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "group": "engine-core",
+      "class": "com.programmesport.MistralProtocolTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "group": "app-ui",
+      "class": "com.programmesport.adaptive.AssistantSessionTest",
+      "tests": 12,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "group": "app-ui",
+      "class": "com.programmesport.adaptive.CloudApplicationFlowTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "group": "app-ui",
+      "class": "com.programmesport.adaptive.CloudAssistantTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "group": "app-ui",
+      "class": "com.programmesport.adaptive.CloudConnectorTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "group": "app-ui",
+      "class": "com.programmesport.adaptive.CloudReceptionContractTest",
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "group": "app-ui",
+      "class": "com.programmesport.adaptive.EncryptedCloudBudgetStoreTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "group": "app-ui",
+      "class": "com.programmesport.adaptive.LocalModelProviderTest",
+      "tests": 20,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "group": "copilot",
+      "class": "com.programmesport.adaptive.Assistant266FollowQualificationTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "group": "copilot",
+      "class": "com.programmesport.adaptive.AssistantOriginReceptionTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "group": "copilot",
+      "class": "com.programmesport.adaptive.AssistantOriginReturnPinnedTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "group": "copilot",
+      "class": "com.programmesport.adaptive.AssistantStreamingBoundTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ]
+}

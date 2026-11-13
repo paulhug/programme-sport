@@ -1,0 +1,45 @@
+{
+  "source": "0e731ff18f685dfbb6be24d5127c6f443afddb1d",
+  "exitCode": 0,
+  "gatePassed": true,
+  "checks": {
+    "actualExitZero": true,
+    "terminalSuccess": true,
+    "sourceAndSdkUnchanged": true,
+    "productionCompileComplete": true,
+    "nativeTypecheckComplete": true,
+    "lintComplete": true,
+    "freshLintZeroErrors": true
+  },
+  "lintSeverities": {
+    "Warning": 97,
+    "Hint": 8
+  },
+  "sourceInputCount": 3218,
+  "junitCasesExecuted": 0,
+  "deviceCasesExecuted": 0,
+  "limits": [
+    "Only production Kotlin compilation, AndroidTest Kotlin compilation and Lint requested; Lint may compile JVM test sources, but zero JUnit/device execution requested.",
+    "35 parent tests are retained as their own source receipt, not re-executed or added into a global composite."
+  ],
+  "requestedTaskOutcomes": {
+    ":app-ui:compileDebugKotlin": "EXECUTED",
+    ":app-ui:compileDebugAndroidTestKotlin": "EXECUTED",
+    ":app-ui:lintDebug": "EXECUTED"
+  },
+  "parent35Retention": {
+    "parentSource": "3bce729b08e5572a3e6669b4c175b2aefc514e00",
+    "childSource": "0e731ff18f685dfbb6be24d5127c6f443afddb1d",
+    "parent35Evidence": "/workspace/qualification-d48-final/phase2-evidence",
+    "parent35NotReplayed": true,
+    "onlyChangedInput": "app-ui/src/main/kotlin/com/programmesport/adaptive/NativeMap.kt",
+    "before": "c15b45e37412b04caec23d1776ea288f28ee9b9b90bf354f314f9ad6bf889cf5",
+    "after": "b982787b33139d1e3a2594c352cb9aaa2cf7d59d32c7c5fd50cdef0f24933f08",
+    "allOther3217InputsBitIdentical": true,
+    "fontAndGlyphEntriesChecked": 36,
+    "fontAndGlyphEntriesAllIdentical": true,
+    "reviewedPatchSha256": "4ef9fe29eb33829c4f3e235575de12bb1955d9e3c419ec9fd803741c3a4f4bec",
+    "limits": "Only reviewed Canvas paint values/widths and palette remember changed in NativeMap; all other helper files/assets identical. Parent tests remain qualified at parent SHA, not claimed fresh on child."
+  },
+  "scope": "Reviewed D48 Canvas paint roles/widths on light paper; compilation/Lint only."
+}

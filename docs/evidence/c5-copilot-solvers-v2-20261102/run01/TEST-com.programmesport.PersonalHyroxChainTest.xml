@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.PersonalHyroxChainTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-11-02T18:27:57.703Z" hostname="307fb7d058d1" time="0.111">
+  <properties/>
+  <testcase name="chaine personnelle burpee garde ordre doses allure et transitions" classname="com.programmesport.PersonalHyroxChainTest" time="0.022"/>
+  <testcase name="chaine personnelle farmer garde ordre et convention kg par main" classname="com.programmesport.PersonalHyroxChainTest" time="0.009"/>
+  <testcase name="douleur et allure inconnue restent des refus" classname="com.programmesport.PersonalHyroxChainTest" time="0.007"/>
+  <testcase name="chaine personnelle wall ball exige charge exacte et conserve son exercice" classname="com.programmesport.PersonalHyroxChainTest" time="0.009"/>
+  <testcase name="station demandee sans materiel confirme ou charge exacte est refusee sans substitution" classname="com.programmesport.PersonalHyroxChainTest" time="0.03"/>
+  <testcase name="station chargee reste refusee sans exposition hyrox pertinente" classname="com.programmesport.PersonalHyroxChainTest" time="0.015"/>
+  <testcase name="api optionnelle conserve le parcours par defaut et autorise une sequence differente" classname="com.programmesport.PersonalHyroxChainTest" time="0.018"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

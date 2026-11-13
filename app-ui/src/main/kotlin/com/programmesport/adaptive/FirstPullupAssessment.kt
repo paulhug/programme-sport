@@ -25,22 +25,22 @@ internal fun FirstPullupAssessment(vm: AppModel, state: Snapshot, initiallyOpen:
         Secondary(if (open) "Fermer la préparation" else "Préparer ma première évaluation") { open = !open }
         if (open) {
             FilterChip(bar, { bar = !bar }, label = { Text("Une barre de traction est disponible ici") })
-            Text("Votre prise")
+            Text("Ta prise")
             FirstAssessment.GripCategory.entries.forEach { category ->
                 FilterChip(gripName == category.name, { gripName = category.name }, label = { Text(category.label) },
                     modifier = Modifier.testTag("first-pullup-grip-${category.name}"))
             }
-            Text("Votre exécution")
+            Text("Ton exécution")
             FilterChip(strict == true, { strict = true; preview = false }, label = { Text("Stricte, sans élan") },
                 modifier = Modifier.testTag("first-pullup-strict"))
             FilterChip(strict == false, { strict = false; preview = false }, label = { Text("Avec de l'élan") },
                 modifier = Modifier.testTag("first-pullup-momentum"))
             Field("Largeur en centimètres · facultatif", centimeters, { centimeters = it; preview = false },
                 keyboardType = androidx.compose.ui.text.input.KeyboardType.Decimal,
-                help = "La catégorie de prise suffit. Indiquez seulement une mesure réellement connue.")
+                help = "La catégorie de prise suffit. Indique seulement une mesure réellement connue.")
             val cm = if (centimeters.isBlank()) null else decimal(centimeters)
             val validCm = centimeters.isBlank() || cm != null && cm.isFinite() && cm > 0
-            if (!validCm) Text("Vérifiez la mesure facultative ou laissez-la vide.", color = MaterialTheme.colorScheme.error)
+            if (!validCm) Text("Vérifie la mesure facultative ou laisse-la vide.", color = MaterialTheme.colorScheme.error)
             val grip = gripName?.let { FirstAssessment.GripWidth(FirstAssessment.GripCategory.valueOf(it), cm) }
             val technique = strict?.let { FirstAssessment.DeclaredTechnique(strict = it, kipping = !it) }
             if (grip != null && bar && technique != null && validCm) {

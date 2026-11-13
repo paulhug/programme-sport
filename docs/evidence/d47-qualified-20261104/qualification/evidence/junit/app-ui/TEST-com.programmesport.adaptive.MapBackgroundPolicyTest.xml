@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.MapBackgroundPolicyTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-11-04T00:22:04.532Z" hostname="9539f5c5dc39" time="13.635">
+  <properties/>
+  <testcase name="coveredOfflineMapIsQuietButAnUncoveredViewOffersExplicitRecovery" classname="com.programmesport.adaptive.MapBackgroundPolicyTest" time="10.504"/>
+  <testcase name="aReadyRegionFallsBackToTheEnabledBackgroundWhenTheViewportLeavesItsCoverage" classname="com.programmesport.adaptive.MapBackgroundPolicyTest" time="1.178"/>
+  <testcase name="missingPreferenceEnablesMapsAndAnExplicitOffSurvivesANewOwner" classname="com.programmesport.adaptive.MapBackgroundPolicyTest" time="0.13"/>
+  <testcase name="preparationNamesTheRealRegionalPackageAndSizeBeforeOpeningItsPrivateSource" classname="com.programmesport.adaptive.MapBackgroundPolicyTest" time="0.193"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

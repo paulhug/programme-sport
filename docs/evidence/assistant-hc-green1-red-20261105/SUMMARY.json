@@ -1,0 +1,51 @@
+{
+  "source": "ef7c94c50e6d14c6e36a0a09f562e5910410d63d",
+  "tree": "a80385b80cae29b24dc0741673db96d62566fed2",
+  "counts": {
+    "PASS": 1,
+    "FAIL": 2,
+    "ERROR": 0,
+    "SKIP": 0
+  },
+  "expectedRedPatternConfirmed": false,
+  "checks": {
+    "actualExitPersistedBeforeParsing": true,
+    "preparedHelpersUnchanged": true,
+    "exactSelectedClasses": true,
+    "closedFreshObserver": false,
+    "exitZero": false,
+    "sourceUnchanged": true,
+    "cleanSource": true,
+    "sameHead": true,
+    "sdkUnchanged": true,
+    "nonemptyTests": true,
+    "zeroFailureErrorSkip": false,
+    "uniqueCases": true,
+    "allExpectedClassesPresent": true,
+    "freshXml": true,
+    "observedExactlyOnce": true,
+    "unitTaskExecuted": false,
+    "nativeCompilationExecuted": true,
+    "lintExecuted": true,
+    "lintReportFresh": true,
+    "lintZeroError": true,
+    "trackedPathSetUnchanged": true,
+    "engineTaskNotSelected": true,
+    "exactCaseCounts": true,
+    "closedMethodIdentities": true,
+    "allSelectedTasksExecuted": false,
+    "exactSdkMethodIdentities": true
+  },
+  "gatePassed": false,
+  "lint": {
+    "Warning": 98,
+    "Hint": 8
+  },
+  "observerModeIsNotSuiteScope": "full watcher mode with exact targeted AssistantStop/HealthConnect boundary selection; not nine-module qualification",
+  "expectedClassCount": 2,
+  "actualClassCount": 2,
+  "limits": [
+    "Exact root-provided selection only; no inherited full or physical results.",
+    "AndroidTest compilation and Lint are selected and required EXECUTED. No physical Health Connect or GL execution."
+  ]
+}

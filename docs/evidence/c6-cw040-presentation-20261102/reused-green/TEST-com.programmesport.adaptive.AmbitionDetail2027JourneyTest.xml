@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.AmbitionDetail2027JourneyTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-11-02T12:08:03.623Z" hostname="307fb7d058d1" time="0.894">
+  <properties/>
+  <testcase name="revisionKeepsOneGuaranteeBelowTheDecisionAndDoesNotConfirmOnOpening" classname="com.programmesport.adaptive.AmbitionDetail2027JourneyTest" time="0.265"/>
+  <testcase name="changingTheFactsRemovesOldCandidatesAndKeepsNotesExplicitlyHistorical" classname="com.programmesport.adaptive.AmbitionDetail2027JourneyTest" time="0.188"/>
+  <testcase name="pauseAndAbandonOnlyPrepareTheExistingP4CardUntilTheHostCommits" classname="com.programmesport.adaptive.AmbitionDetail2027JourneyTest" time="0.141"/>
+  <testcase name="largeTextInBothThemesDoesNotClipTheCanonicalTitleOrInventProgress" classname="com.programmesport.adaptive.AmbitionDetail2027JourneyTest" time="0.121"/>
+  <testcase name="loadingShowsOneJournalMessageWithoutStackingStaleCoverageOrProofStates" classname="com.programmesport.adaptive.AmbitionDetail2027JourneyTest" time="0.06"/>
+  <testcase name="realCurrentPathOpensTheExactPlanAndProofKeepsItsMeasuredNature" classname="com.programmesport.adaptive.AmbitionDetail2027JourneyTest" time="0.115"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

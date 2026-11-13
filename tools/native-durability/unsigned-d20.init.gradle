@@ -1,0 +1,19 @@
+// Candidate QA only. Avoid AGP's default Debug key creation; sign afterwards with
+// the already configured historical D20 key, after its public certificate check.
+gradle.beforeProject { project ->
+    if (project.path == ':app-ui') {
+        project.pluginManager.withPlugin('com.android.application') {
+            project.androidComponents.finalizeDsl { android ->
+                def d20 = android.buildTypes.findByName('d20')
+                if (d20 == null) throw new GradleException('D20_OPT_IN_REQUIRED')
+                d20.signingConfig = null
+            }
+        }
+    }
+}
+// A future AGP change must fail before a signing task can generate a Debug key.
+gradle.taskGraph.whenReady { graph ->
+    if (graph.allTasks.any { it.name.toLowerCase().contains('validatesigning') }) {
+        throw new GradleException('D20_UNSIGNED_GRAPH_MUST_NOT_CREATE_A_KEY')
+    }
+}

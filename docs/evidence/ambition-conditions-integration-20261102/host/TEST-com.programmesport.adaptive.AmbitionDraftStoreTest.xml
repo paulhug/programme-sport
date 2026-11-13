@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.AmbitionDraftStoreTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-11-02T04:10:14.861Z" hostname="307fb7d058d1" time="0.97">
+  <properties/>
+  <testcase name="phraseAndEnumNameAreBoundedWithoutTruncation" classname="com.programmesport.adaptive.AmbitionDraftStoreTest" time="0.79"/>
+  <testcase name="independentInstancesSerializeReplacementAndReadersOnlySeeCompleteDrafts" classname="com.programmesport.adaptive.AmbitionDraftStoreTest" time="0.068"/>
+  <testcase name="failedEncryptionPreservesThePreviousSnapshotAndTamperingFailsClosed" classname="com.programmesport.adaptive.AmbitionDraftStoreTest" time="0.014"/>
+  <testcase name="replacingIsBoundedAndClearCannotResurrectAnEarlierDraft" classname="com.programmesport.adaptive.AmbitionDraftStoreTest" time="0.017"/>
+  <testcase name="anInterruptedStagingWriteNeverReplacesThePublishedSnapshotAndNextSaveCleansIt" classname="com.programmesport.adaptive.AmbitionDraftStoreTest" time="0.01"/>
+  <testcase name="symlinkedStorageIsRejectedWithoutTouchingItsTarget" classname="com.programmesport.adaptive.AmbitionDraftStoreTest" time="0.009"/>
+  <testcase name="recreationRestoresOnlyTheThreeEditingFieldsAndDiskNeverContainsThePhrase" classname="com.programmesport.adaptive.AmbitionDraftStoreTest" time="0.013"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

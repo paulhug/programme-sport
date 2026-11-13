@@ -1,0 +1,19 @@
+{
+  "Source": "9df4092461a2496aa23cfeb12f6dea148ebe00b6",
+  "Tree": "ab084ef53d1b3b9557dc4472f3f158fe0e1dd096",
+  "RuntimeSha256": "9080CD3D2A30EDFF56B0A1997ABD2EC5E0AE894D8DB6C58C18B1D26585C9FA8B",
+  "Sources": [
+    {
+      "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\mandate-health\\app-ui\\src\\main\\kotlin\\com\\programmesport\\adaptive\\HealthConnectDataEntry.kt",
+      "Hash": "CEF3EBD465C6A47531AD088763ED47B29434A3C60F429E2747EF32D8161FED67"
+    },
+    {
+      "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\android-mandate16-evidence\\overlays\\health-permission-callers-sources\\HealthHistoryCatchUpJourneyTest.kt",
+      "Hash": "8349A1A145BA7E79AFEB6D901DAA554416837BF95E9B36ACB52A0A7B470DAB20"
+    },
+    {
+      "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\android-mandate16-evidence\\overlays\\health-permission-callers-sources\\HealthLocalHubJourneyTest.kt",
+      "Hash": "55F4B5C96253234A1C795BF9EF0F9ABFA334690B0F7BA944029A3C51ACC9FE7F"
+    }
+  ]
+}

@@ -17,19 +17,26 @@ internal class NativeMapScene(private val compose: ComposeTestRule) : AutoClosea
         invoke {ActivityScenario.launch(MainActivity::class.java)}
     } catch(error:Throwable) {worker.shutdownNow();throw error}
 
-    private fun <T> invoke(action:()->T):T {
+    private fun <T> invoke(observeWhileWaiting:(()->Unit)?=null,action:()->T):T {
         val task=FutureTask(action)
         worker.execute(task)
         val deadline=SystemClock.elapsedRealtime()+120_000
-        while(!task.isDone) {
-            if(SystemClock.elapsedRealtime()>=deadline) {task.cancel(true);error("NATIVE_MAP_SCENE_DRIVER_TIMEOUT")}
-            compose.mainClock.advanceTimeByFrame()
-            Thread.sleep(16)
+        try {
+            while(!task.isDone) {
+                if(SystemClock.elapsedRealtime()>=deadline)error("NATIVE_MAP_SCENE_DRIVER_TIMEOUT")
+                if(observeWhileWaiting==null)compose.mainClock.advanceTimeByFrame() else observeWhileWaiting()
+                Thread.sleep(16)
+            }
+            return try {task.get()} catch(error:ExecutionException) {throw (error.cause ?: error)}
+        } finally {
+            // Cancel this worker task when observation fails before the command returns.
+            if(!task.isDone)task.cancel(true)
         }
-        return try {task.get()} catch(error:ExecutionException) {throw (error.cause ?: error)}
     }
     fun onActivity(action:(MainActivity)->Unit) {invoke {scenario.onActivity {action(it)}}}
-    fun moveToState(state:Lifecycle.State) {invoke {scenario.moveToState(state)}}
+    fun moveToState(state:Lifecycle.State,observeWhileWaiting:(()->Unit)?=null) {
+        invoke(observeWhileWaiting) {scenario.moveToState(state)}
+    }
     override fun close() {
         try {invoke {scenario.close()}} finally {worker.shutdownNow()}
     }

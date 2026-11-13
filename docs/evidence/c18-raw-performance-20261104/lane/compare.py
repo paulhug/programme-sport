@@ -1,0 +1,8 @@
+import pathlib,json,subprocess
+p=pathlib.Path('/tmp/cw078-c18-raw');config=json.load(open('/workspace/session-redflag-context-evidence/compile-config.json'));cp=json.load(open(p/'classpath.json'));out=p/'after-classes';out.mkdir(exist_ok=True)
+cmd=config['prefix']+['-classpath',':'.join(cp),'-d',str(out)]+[str(p/x) for x in ['AfterChapters.kt','BaselineChapters.kt','ChaptersBenchmarkTest.kt','ReferenceChapters.kt','CompareRaw.kt','ChaptersEquivalenceTest.kt','ChaptersIntegrationEquivalenceTest.kt','ChaptersLongJournalTest.kt','ChaptersProjectionTest.kt','LaneBookEquivalenceTest.kt']]
+r=subprocess.run(cmd,stdout=subprocess.PIPE,stderr=subprocess.STDOUT);(p/'compile-after.log').write_bytes(r.stdout);print('compile',r.returncode,r.stdout.decode()[-1000:]);assert r.returncode==0
+cmd=[config['prefix'][0],'-Xmx384m','-cp',':'.join([str(out)]+cp),'com.programmesport.experience.chapters.CompareRaw'];(p/'compare-command.json').write_text(json.dumps(cmd,indent=2));r=subprocess.run(cmd,stdout=subprocess.PIPE,stderr=subprocess.STDOUT);(p/'compare.log').write_bytes(r.stdout);print(r.returncode,r.stdout.decode())
+
+cmd=[config['prefix'][0],'-Xmx384m','-cp',':'.join([str(out)]+cp),'org.junit.runner.JUnitCore']+['com.programmesport.experience.chapters.'+n for n in ['LaneBookEquivalenceTest','ChaptersEquivalenceTest','ChaptersIntegrationEquivalenceTest','ChaptersLongJournalTest','ChaptersProjectionTest']]
+(p/'test-command.json').write_text(json.dumps(cmd,indent=2));r=subprocess.run(cmd,stdout=subprocess.PIPE,stderr=subprocess.STDOUT);(p/'test.log').write_bytes(r.stdout);(p/'test-exit.json').write_text(json.dumps({'returncode':r.returncode}));print('tests',r.returncode,r.stdout.decode()[-3000:])

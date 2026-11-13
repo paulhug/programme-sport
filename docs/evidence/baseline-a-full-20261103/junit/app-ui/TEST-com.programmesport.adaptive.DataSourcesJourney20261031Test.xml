@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.DataSourcesJourney20261031Test" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:22:08.829Z" hostname="9539f5c5dc39" time="1.525">
+  <properties/>
+  <testcase name="from absent source to consulted data provenance coverage and back" classname="com.programmesport.adaptive.DataSourcesJourney20261031Test" time="1.519"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

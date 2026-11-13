@@ -1,0 +1,2 @@
+Official Samsung 1.1.0 AAR and required classes verified. Generated Debug Samsung/private flags verified.
+Samsung certificate authorization and Galaxy reads remain unverified.

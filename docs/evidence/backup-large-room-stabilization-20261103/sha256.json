@@ -1,0 +1,9 @@
+{
+  "app-ui/src/test/kotlin/com/programmesport/adaptive/LargeSportBackupRestoreTest.kt": "baaa7d733dc11669cc642ff88dede00465d3749a0fb39a538d8eddc60b218f1a",
+  "docs/evidence/backup-large-room-stabilization-20261103/RECEPTION.md": "7cd037d855a3f5766189774cb7a28794329c1aeca5f7bede7989c945e131e7dd",
+  "docs/evidence/backup-large-room-stabilization-20261103/TEST-com.programmesport.adaptive.LargeSportBackupRestoreTest.xml": "3fe3acb5995d493e719f32e01d636655986a7decca424bfdd058d42bb7a34632",
+  "docs/evidence/backup-large-room-stabilization-20261103/command.sh": "f38f7fea1e4cc236daf84e84534f8c2962640ebde58d17c0bbf2e0e088b7317e",
+  "docs/evidence/backup-large-room-stabilization-20261103/gradle-summary.txt": "bda47a9d605a7911110f5d0aabbf23a69539fe1bb39208a422c33ff130cc4f80",
+  "docs/evidence/backup-large-room-stabilization-20261103/heap.init.gradle": "24e730ed74365b629ad343e9e3454797ff1722cff9e1ee604d1f28151d449fea",
+  "docs/evidence/backup-large-room-stabilization-20261103/result.json": "0be8bff56317ce7896ebc4cf05568ca77aa1eb27fda73eed87993969d277ee60"
+}

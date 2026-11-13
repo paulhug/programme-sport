@@ -15,6 +15,7 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36], application = TestSportApplication::class)
 class CorrectionIntegrationTest {
+    @get:org.junit.Rule(order=0) val restoreOwner=RestoreBackupOwnerRule()
     @Test
     fun editingAClosedSessionRevisesItsActivityAndRestoresWithBothRawVersions() = runBlocking {
         val db =
@@ -73,6 +74,7 @@ class CorrectionIntegrationTest {
             assertEquals(listOf(6, 8), versions)
             assertTrue(Journal.validate(backup.entries).isEmpty())
             repo.reset()
+            restoreOwner.attach(db)
             repo.restore(backup)
             assertEquals(after.entries, repo.visible.first())
         } finally {
@@ -112,6 +114,7 @@ class CorrectionIntegrationTest {
             assertEquals(expectedIds, pages)
             val backup = repo.backup()
             repo.reset()
+            restoreOwner.attach(db)
             repo.restore(backup)
             assertEquals(before, repo.current())
             assertEquals(
@@ -179,6 +182,7 @@ class CorrectionIntegrationTest {
             assertTrue(once.entries.any { it.kind == "activity" && it.deleted })
             assertTrue(Journal.validate(once.entries).isEmpty())
             repo.reset()
+            restoreOwner.attach(db)
             repo.restore(once)
             assertEquals(visible.entries, repo.visible.first())
         } finally {

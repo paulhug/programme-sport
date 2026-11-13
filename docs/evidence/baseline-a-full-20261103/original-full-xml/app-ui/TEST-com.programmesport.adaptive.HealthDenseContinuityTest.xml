@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.HealthDenseContinuityTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:28:56.606Z" hostname="9539f5c5dc39" time="3.41">
+  <properties/>
+  <testcase name="refusedDenseWindowIsNotRescannedWhenNothingChanged" classname="com.programmesport.adaptive.HealthDenseContinuityTest" time="0.638"/>
+  <testcase name="exclusionAfterConsultationInvalidatesDoorsAndStaysExact" classname="com.programmesport.adaptive.HealthDenseContinuityTest" time="0.051"/>
+  <testcase name="personalCorrectionInvalidatesTheKnownRefusal" classname="com.programmesport.adaptive.HealthDenseContinuityTest" time="0.621"/>
+  <testcase name="newImportAfterConsultationInvalidatesTheKnownRefusal" classname="com.programmesport.adaptive.HealthDenseContinuityTest" time="0.63"/>
+  <testcase name="aDifferentWindowIsReallyAttemptedAgain" classname="com.programmesport.adaptive.HealthDenseContinuityTest" time="0.489"/>
+  <testcase name="incoherentRecordRefusesWholeSummaryWithoutRescan" classname="com.programmesport.adaptive.HealthDenseContinuityTest" time="0.037"/>
+  <testcase name="cancelledFirstAttemptIsNeverRememberedAsRefusal" classname="com.programmesport.adaptive.HealthDenseContinuityTest" time="0.445"/>
+  <testcase name="doorsStayUsableAndCachedOnTheDenseWindow" classname="com.programmesport.adaptive.HealthDenseContinuityTest" time="0.484"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

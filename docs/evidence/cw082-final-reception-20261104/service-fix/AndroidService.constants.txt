@@ -1,0 +1,38 @@
+Compiled from "Service.java"
+public abstract class android.app.Service extends android.content.ContextWrapper implements android.content.ComponentCallbacks2 {
+  public static final int START_CONTINUATION_MASK = 15;
+  public static final int START_FLAG_REDELIVERY = 1;
+  public static final int START_FLAG_RETRY = 2;
+  public static final int START_NOT_STICKY = 2;
+  public static final int START_REDELIVER_INTENT = 3;
+  public static final int START_STICKY = 1;
+  public static final int START_STICKY_COMPATIBILITY = 0;
+  public static final int STOP_FOREGROUND_DETACH = 2;
+  public static final int STOP_FOREGROUND_LEGACY = 0;
+  public static final int STOP_FOREGROUND_REMOVE = 1;
+  public android.app.Service();
+  protected void attachBaseContext(android.content.Context);
+  protected void dump(java.io.FileDescriptor, java.io.PrintWriter, java.lang.String[]);
+  public final android.app.Application getApplication();
+  public final int getForegroundServiceType();
+  public abstract android.os.IBinder onBind(android.content.Intent);
+  public void onConfigurationChanged(android.content.res.Configuration);
+  public void onCreate();
+  public void onDestroy();
+  public void onLowMemory();
+  public void onRebind(android.content.Intent);
+  public void onStart(android.content.Intent, int);
+  public int onStartCommand(android.content.Intent, int, int);
+  public void onTaskRemoved(android.content.Intent);
+  public void onTimeout(int);
+  public void onTimeout(int, int);
+  public void onTrimMemory(int);
+  public boolean onUnbind(android.content.Intent);
+  public final void startForeground(int, android.app.Notification);
+  public final void startForeground(int, android.app.Notification, int);
+  public final void stopForeground(boolean);
+  public final void stopForeground(int);
+  public final void stopSelf();
+  public final void stopSelf(int);
+  public final boolean stopSelfResult(int);
+}

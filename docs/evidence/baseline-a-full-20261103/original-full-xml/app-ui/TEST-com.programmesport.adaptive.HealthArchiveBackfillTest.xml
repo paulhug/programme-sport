@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.HealthArchiveBackfillTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:27:27.905Z" hostname="9539f5c5dc39" time="0.726">
+  <properties/>
+  <testcase name="missingBackgroundConsentNeverSchedulesAndRevocationNeverConfirms" classname="com.programmesport.adaptive.HealthArchiveBackfillTest" time="0.145"/>
+  <testcase name="aManualPendingImportCannotBeSilentlyConfirmedByTheWorker" classname="com.programmesport.adaptive.HealthArchiveBackfillTest" time="0.047"/>
+  <testcase name="repeatedFailureStaysPausedUntilExplicitResume" classname="com.programmesport.adaptive.HealthArchiveBackfillTest" time="0.157"/>
+  <testcase name="interruptedPageResumesItsPersistedCursorInsteadOfRepeatingThePeriod" classname="com.programmesport.adaptive.HealthArchiveBackfillTest" time="0.075"/>
+  <testcase name="fourteenMonthsFinishAsUniqueConfirmedSlicesWithoutAnyScreen" classname="com.programmesport.adaptive.HealthArchiveBackfillTest" time="0.299"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

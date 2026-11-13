@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.Programs2027PlatformJourneyTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:41:12.700Z" hostname="9539f5c5dc39" time="4.275">
+  <properties/>
+  <testcase name="startingFromAProgramOpensTheRealLiveRuntimeInsteadOfItsParentHub" classname="com.programmesport.adaptive.Programs2027PlatformJourneyTest" time="1.21"/>
+  <testcase name="catalogSeedsTheRealGoalAndRequestsTheExactBenchmarkWithAContextualReturn" classname="com.programmesport.adaptive.Programs2027PlatformJourneyTest" time="3.06"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

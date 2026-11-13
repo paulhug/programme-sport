@@ -29,6 +29,9 @@ class HealthAutoController(
     private val edits = Mutex()
     @Volatile private var foregroundRead: Job? = null
     @Volatile private var visible = false
+    internal val foregroundVisible:Boolean get()=visible
+    private val accessRefreshGate = Any()
+    private var accessRefresh = 0L
     private val mutableAccess = MutableStateFlow<HealthAccess?>(null)
     val access = mutableAccess.asStateFlow()
     val error = MutableStateFlow<String?>(null)
@@ -55,6 +58,53 @@ class HealthAutoController(
         }, {token, gen -> work.archive(token,gen)})
     }
 
+    /**
+     * V1.1 lot 5 : seul l'import manuel écrivait les totaux journaliers ; la synchro automatique
+     * relit désormais aujourd'hui et la veille (pas, distance, calories…), Samsung Health d'abord.
+     * Remplacement atomique par jour, jamais une addition. Une famille refusée reste inchangée.
+     */
+    internal suspend fun refreshRecentDailyTotals() = withContext(Dispatchers.IO) {
+        try {
+            val data = com.programmesport.healtharchive.HealthDataFiles.open(context)
+            val transport = AndroidHealthConnectArchiveTransport(androidx.health.connect.client.HealthConnectClient.getOrCreate(context))
+            val zone = ZoneId.systemDefault()
+            val today = java.time.LocalDate.now(zone)
+            for (type in com.programmesport.healtharchive.HealthConnectDailyAggregateReader.types) {
+                ensureActive()
+                val rows = try {
+                    if (!transport.allowed(type)) continue
+                    transport.dailyTotals(type, today.minusDays(1), today.plusDays(1), zone)
+                } catch (c: CancellationException) { throw c } catch (_: Exception) { continue }
+                if (rows.isNotEmpty()) data.putHealthConnectDailyTotals(rows)
+            }
+        } catch (c: CancellationException) { throw c } catch (t: Throwable) { if (ScreenFailures.fatal(t)) throw t }
+    }
+
+    suspend fun startManual(choice:HealthConnectImportChoice):String =
+        HealthManualImportWork.start(context,choice)
+    suspend fun resumeManual() = HealthManualImportWork.resume(context)
+    suspend fun cancelManual() = HealthManualImportWork.cancel(context)
+
+    /** Existing test overrides keep the same state machine and application-owned lifetime. */
+    internal fun manualImport(data:com.programmesport.healtharchive.HealthDataStore,
+        transport:HealthConnectArchiveTransport,
+        access:suspend(Set<String>)->HealthManualAccess):HealthConnectDurableImport {
+        lateinit var machine:HealthConnectDurableImport
+        val scheduled=mutableMapOf<String,MutableSet<Job>>()
+        machine=HealthConnectDurableImport(data,transport,access,enqueue={token,step,wait->
+            val task=scope.launch(start=CoroutineStart.LAZY) {delay(wait);machine.execute(token,step)}
+            synchronized(scheduled) {scheduled.getOrPut(token) {mutableSetOf()}.add(task)}
+            task.invokeOnCompletion {synchronized(scheduled) {scheduled[token]?.remove(task)}}
+            task.start()
+            Unit
+        },cancelScheduled={token,caller->
+            val tasks=synchronized(scheduled) {scheduled.remove(token)?.toList().orEmpty()}.filter {it!==caller}
+            tasks.forEach {it.cancel()}
+            tasks.forEach {it.join()}
+        })
+        return machine
+    }
+
     private var networkCallback: ConnectivityManager.NetworkCallback? = null
 
     /**
@@ -70,24 +120,36 @@ class HealthAutoController(
      * [com.programmesport.ScreenFailures.fatal] garde l'exception : après une
      * `OutOfMemoryError`, prétendre que la synchronisation continue fausserait le diagnostic.
      */
-    private suspend fun guarded(block: suspend () -> Unit) {
+    private suspend fun guarded(publishFailure: (String) -> Unit = { error.value = it }, block: suspend () -> Unit) {
         try {
             block()
         } catch (e: CancellationException) {
             throw e
         } catch (e: Throwable) {
             if (com.programmesport.ScreenFailures.fatal(e)) throw e
-            error.value =
-                "Synchronisation indisponible pour le moment. Les séances et la saisie manuelle restent accessibles."
+            publishFailure("Synchronisation indisponible pour le moment. Les séances et la saisie manuelle restent accessibles.")
         }
     }
 
-    suspend fun refresh() = guarded {
+    private suspend fun guardedRefresh(block: suspend (Long) -> Unit) {
+        val request = synchronized(accessRefreshGate) { ++accessRefresh }
+        guarded(publishFailure = { message ->
+            // A late failure has no more presentation authority than a late successful observation.
+            synchronized(accessRefreshGate) { if (request == accessRefresh) error.value = message }
+        }) { block(request) }
+    }
+
+    suspend fun refresh() = guardedRefresh { request ->
+        val generation = preferences.load().generation
         val access = gateway.access()
-        mutableAccess.value = access
+        if (preferences.load().generation != generation) return@guardedRefresh
+        synchronized(accessRefreshGate) {
+            if (request != accessRefresh) return@guardedRefresh
+            mutableAccess.value = access
+        }
         work.reconcile(access, System.currentTimeMillis(), ZoneId.systemDefault().id)
         // An in-flight read may change both the checkpoint and its status. Inspect them together.
-        if (!gate.tryLock()) return@guarded
+        if (!gate.tryLock()) return@guardedRefresh
         try {
             val current = preferences.load()
             if (current.config.enabled && current.status != HealthAutoStatus.READING) {
@@ -174,6 +236,7 @@ class HealthAutoController(
                         ZoneId.systemDefault().id,
                         force,
                     )
+                refreshRecentDailyTotals()
                 if (result in setOf(HealthAutoResult.RETRY, HealthAutoResult.BUSY)) {
                     val access = gateway.access()
                     work.trigger(access)
@@ -185,6 +248,7 @@ class HealthAutoController(
     @Synchronized
     fun onVisible() {
         visible = true
+        scope.launch {guarded {resumeManual()}}
         if (!preferences.load().config.enabled) return
         scope.launch {
             refresh()
@@ -225,6 +289,7 @@ class HealthAutoController(
     }
 
     fun afterSession() {
+        if (!preferences.load().config.enabled) return
         if (visible) readNow() else scope.launch { guarded { work.trigger(gateway.access()) } }
     }
 }

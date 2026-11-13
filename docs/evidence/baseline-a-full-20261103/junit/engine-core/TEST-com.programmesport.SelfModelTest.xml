@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.SelfModelTest" tests="14" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:04:19.115Z" hostname="9539f5c5dc39" time="0.391">
+  <properties/>
+  <testcase name="semaineCivileSuitLeFuseauDeclare" classname="com.programmesport.SelfModelTest" time="0.007"/>
+  <testcase name="serieContradictoireResteUneHypothese" classname="com.programmesport.SelfModelTest" time="0.008"/>
+  <testcase name="objectifsConcurrentsExposentLaPhaseSansPromesse" classname="com.programmesport.SelfModelTest" time="0.01"/>
+  <testcase name="debutantUneSerieNeFaitPasUneHabitude" classname="com.programmesport.SelfModelTest" time="0.016"/>
+  <testcase name="courseRecuperationNestPasUnTestEtLeTerrainLimite" classname="com.programmesport.SelfModelTest" time="0.011"/>
+  <testcase name="correctionRetroactiveRetireLaTendance" classname="com.programmesport.SelfModelTest" time="0.025"/>
+  <testcase name="quatreMilleActivitesRestentDeterministes" classname="com.programmesport.SelfModelTest" time="0.175"/>
+  <testcase name="distanceAbsenteNeDevientPasZero" classname="com.programmesport.SelfModelTest" time="0.012"/>
+  <testcase name="frequenceDitLesInterruptionsSansJugement" classname="com.programmesport.SelfModelTest" time="0.009"/>
+  <testcase name="memesEntreesMemeInstantMemeResultatEtSansMutation" classname="com.programmesport.SelfModelTest" time="0.033"/>
+  <testcase name="machineEtBarreNeSontPasLesMemesKilos" classname="com.programmesport.SelfModelTest" time="0.014"/>
+  <testcase name="importEtSaisieManuelleDuMemeEntrainementNeComptentPasDeuxFois" classname="com.programmesport.SelfModelTest" time="0.014"/>
+  <testcase name="santeHorsFenetreNestPasLueEtNeFuitPas" classname="com.programmesport.SelfModelTest" time="0.037"/>
+  <testcase name="plusieursAnneesDeSquatComparableSontUnConstat" classname="com.programmesport.SelfModelTest" time="0.019"/>
+  <system-out><![CDATA[P8a perf activites=4000 ms=57 memoireDeltaOctets=1027928
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

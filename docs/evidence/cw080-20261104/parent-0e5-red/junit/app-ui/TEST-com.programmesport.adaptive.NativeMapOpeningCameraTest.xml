@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.NativeMapOpeningCameraTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-11-04T12:48:05.198Z" hostname="9539f5c5dc39" time="0.002">
+  <properties/>
+  <testcase name="nonfiniteOrUnavailableNativeCameraCannotBecomeAReopenWitness" classname="com.programmesport.adaptive.NativeMapOpeningCameraTest" time="0.001"/>
+  <testcase name="encryptedSnapshotEqualityCannotHideAChangedValueBehindNativeCameraEpsilon" classname="com.programmesport.adaptive.NativeMapOpeningCameraTest" time="0.0"/>
+  <testcase name="theHistoricalDefaultOracleIsNotLoweredFromFifteenToFourteen" classname="com.programmesport.adaptive.NativeMapOpeningCameraTest" time="0.0"/>
+  <testcase name="anExplicitNondefaultLastCameraRequiresEveryRecordedPoseComponent" classname="com.programmesport.adaptive.NativeMapOpeningCameraTest" time="0.001"/>
+  <testcase name="nativeRoundoffAndEquivalentNorthDoNotInventADifferentCamera" classname="com.programmesport.adaptive.NativeMapOpeningCameraTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -34,6 +34,8 @@ data class OutdoorGuidanceView(
     val pausedByUser: Boolean = false,
     val lengthM: Double? = null,
     val maneuvers: List<LiveGuidance.Maneuver> = emptyList(),
+    /** In-memory presentation lifetime; never written to a route, activity or resume file. */
+    val sessionGeneration: Long = 0L,
 )
 
 /** Sortie des annonces : synthèse vocale et retour haptique. L'implémentation Android est [AndroidGuidanceOutput]. */
@@ -63,6 +65,8 @@ class OutdoorGuidanceRuntime(
     private var route: RunningRoute? = null
     private var book: Roadbook? = null
     private var lastSavedMs = 0L
+    private var sessionGeneration = 0L
+    private var snapshotRetirementFailed = false
     @Volatile var output: GuidanceOutput? = null
     @Volatile private var voiceAllowed = true
     @Volatile private var turnsAllowed = true
@@ -91,8 +95,18 @@ class OutdoorGuidanceRuntime(
      */
     @Synchronized fun open(route: RunningRoute, kind: OutdoorKind, roadbook: Roadbook? = null, announce: Boolean = true): Boolean {
         if (route.points.size < 2) { fail("Ce tracé n’a pas de géométrie suivable."); return false }
-        val b = roadbook ?: book?.takeIf { this.route?.id == route.id }
-            ?: roadbooks?.load(route.id, com.programmesport.OfflineCoverage.geometryKey(route))?.takeIf { it.kind == kind }
+        if (snapshotRetirementFailed) {
+            closeOutcome()
+            if (snapshotRetirementFailed) return false
+        }
+        val routeKey = com.programmesport.OfflineCoverage.geometryKey(route)
+        if (roadbook != null && (roadbook.routeKey != routeKey || roadbook.kind != kind)) {
+            fail("Le roadbook ne correspond pas à ce tracé ou à cette pratique."); return false
+        }
+        // Retained annotations belong to one geometry and practice, even when an edited
+        // route keeps its id. An explicitly supplied incompatible book remains a refusal.
+        val b = roadbook ?: book?.takeIf { this.route?.id == route.id && it.routeKey == routeKey && it.kind == kind }
+            ?: roadbooks?.load(route.id, routeKey)?.takeIf { it.kind == kind }
             ?: OutdoorGuidanceUse.roadbook(route, kind)
         val sheet = OutdoorGuidanceUse.roadbookSheet(route, b, today())
         val saved = store.load()?.takeIf { it.routeKey == sheet.routeKey }
@@ -101,7 +115,8 @@ class OutdoorGuidanceRuntime(
         if (resumed == null) { store.clear(); if (announce) f.startAnnouncements() }
         follow = f; this.route = route; book = b
         mutable.value = OutdoorGuidanceView(true, route.name, resumed?.cues?.snapshot()?.let { it.started && !it.stopped } ?: announce,
-            resumed != null, null, null, null, sheet, null, lengthM = f.guidance.lengthM, maneuvers = f.guidance.maneuvers)
+            resumed != null, null, null, null, sheet, null, lengthM = f.guidance.lengthM, maneuvers = f.guidance.maneuvers,
+            sessionGeneration = ++sessionGeneration)
         save(force = true)
         return true
     }
@@ -134,7 +149,23 @@ class OutdoorGuidanceRuntime(
      * elles restent lancées (aucune position n'arrive pendant la pause, donc rien n'est dit ni vibré) et reprennent
      * à la reprise de l'enregistrement. Une vibration en cours est seulement interrompue.
      */
-    @Synchronized fun hold() { follow?.holdGuidance() ?: return; output?.pause(); save(force = true) }
+    @Synchronized fun hold() { holdOutcome() }
+
+    /** PAUSE is already journaled by the recording owner; these secondary effects cannot undo it. */
+    @Synchronized internal fun holdOutcome(): String? {
+        follow?.holdGuidance() ?: return null
+        val audioPaused = try { output?.pause(); true } catch (_: Exception) { false }
+        // Still attempt to checkpoint the held cursor if the output failed.
+        val saved = try { save(force = true); true } catch (_: Exception) { false }
+        val problem = when {
+            !audioPaused && !saved -> "$AUDIO_PAUSE_UNCONFIRMED $PAUSE_SNAPSHOT_FAILED"
+            !audioPaused -> AUDIO_PAUSE_UNCONFIRMED
+            !saved -> PAUSE_SNAPSHOT_FAILED
+            else -> null
+        }
+        if (problem != null) mutable.value = mutable.value.copy(message = problem)
+        return problem
+    }
 
     /** Coupe les annonces vocales et haptiques ; le guidage visuel continue. */
     @Synchronized fun stopAnnouncements() {
@@ -178,13 +209,53 @@ class OutdoorGuidanceRuntime(
 
     /** Fin du guidage (arrivée, arrêt, fin de sortie) : l'instantané de reprise est effacé. */
     @Synchronized fun close(arrived: Boolean = false) {
-        val f = follow ?: return
-        if (!arrived) f.stopAnnouncements()
+        closeOutcome(arrived)
+    }
+
+    /** A fresh recording must not inherit an older outing's checkpoint, even after process recreation. */
+    @Synchronized internal fun prepareNewRecording() {
+        closeOutcome()
+        check(!snapshotRetirementFailed) { CLEANUP_FAILED }
+    }
+
+    internal val cleanupProblem: String? @Synchronized get() =
+        CLEANUP_FAILED.takeIf { snapshotRetirementFailed }
+
+    /** STOP may already be committed. Secondary failures remain visible without reopening the recording. */
+    @Synchronized internal fun closeOutcome(arrived: Boolean = false): String? {
+        val f = follow
+        if (!arrived) f?.stopAnnouncements()
         follow = null
-        store.clear()
+        // An audio failure must not skip file retirement, or conversely. VM errors are not swallowed.
+        val audioStopped = try { output?.silence(); true } catch (_: Exception) { false }
+        val cleared = try { store.clear(); true } catch (_: Exception) { false }
+        snapshotRetirementFailed = !cleared
+        val problem = when {
+            !cleared && !audioStopped -> "$CLEANUP_FAILED $AUDIO_STOP_UNCONFIRMED"
+            !cleared -> CLEANUP_FAILED
+            !audioStopped -> AUDIO_STOP_UNCONFIRMED
+            else -> null
+        }
+        if (f != null || problem != null || mutable.value.message?.let {
+                it.contains(CLEANUP_FAILED) || it.contains(AUDIO_STOP_UNCONFIRMED)
+            } == true) {
+            mutable.value = mutable.value.copy(active = false, announcing = false,
+                message = problem ?: if (arrived) "Arrivée : guidage terminé." else "Guidage arrêté.")
+        }
+        return problem
+    }
+
+    /** Explicit global erasure, including an unopened resume snapshot and the retained roadbook. */
+    @Synchronized internal fun purgeForLocalReset() {
+        follow=null;route=null;book=null;lastSavedMs=0L
+        mutable.value=OutdoorGuidanceView()
         output?.silence()
-        mutable.value = mutable.value.copy(active = false, announcing = false,
-            message = if (arrived) "Arrivée : guidage terminé." else "Guidage arrêté.")
+        store.clear()
+        snapshotRetirementFailed=false
+        roadbooks?.let {
+            it.deleteAll()
+            check(it.count()==0) { "Outdoor roadbooks remain after erasure." }
+        }
     }
 
     val roadbook: Roadbook? @Synchronized get() = book
@@ -239,7 +310,11 @@ class OutdoorGuidanceRuntime(
 
     companion object {
         const val ANNOUNCE_FAILED = "Annonce non rendue ; le texte reste affiché."
-        const val GUIDANCE_FAILED = "Guidage en erreur ; l’enregistrement continue. Relancez le guidage."
+        const val GUIDANCE_FAILED = "Guidage en erreur ; l’enregistrement continue. Relance le guidage."
+        const val CLEANUP_FAILED = "Guidage arrêté. Le nettoyage de la reprise n'a pas abouti."
+        const val AUDIO_STOP_UNCONFIRMED = "Guidage arrêté. L'arrêt des annonces n'a pas pu être confirmé."
+        const val AUDIO_PAUSE_UNCONFIRMED = "Sortie en pause. La pause des annonces n'a pas pu être confirmée."
+        const val PAUSE_SNAPSHOT_FAILED = "Sortie en pause. La reprise du guidage n'a pas pu être conservée."
         /** Messages d'échec qui restent visibles jusqu'au prochain lancement ou arrêt du guidage. */
         private val STICKY = setOf(ANNOUNCE_FAILED, GUIDANCE_FAILED)
     }

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.WorkoutStudioLibraryCaptureTest" tests="4" failures="0" skipped="0" time="22.450">
+<properties><property name="qualification.source" value="9df4092461a2496aa23cfeb12f6dea148ebe00b6"/><property name="qualification.tree" value="ab084ef53d1b3b9557dc4472f3f158fe0e1dd096"/><property name="qualification.runtime" value="Gradle-built Android classes; host JUnit/Robolectric; not a device run"/></properties>
+<testcase classname="com.programmesport.adaptive.WorkoutStudioLibraryCaptureTest" name="darkLarge" time="19.405"></testcase>
+<testcase classname="com.programmesport.adaptive.WorkoutStudioLibraryCaptureTest" name="lightLarge" time="0.585"></testcase>
+<testcase classname="com.programmesport.adaptive.WorkoutStudioLibraryCaptureTest" name="dark" time="0.384"></testcase>
+<testcase classname="com.programmesport.adaptive.WorkoutStudioLibraryCaptureTest" name="light" time="0.361"></testcase>
+</testsuite>

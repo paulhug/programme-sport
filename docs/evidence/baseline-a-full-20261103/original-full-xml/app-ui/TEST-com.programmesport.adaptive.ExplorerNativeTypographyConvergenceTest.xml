@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.ExplorerNativeTypographyConvergenceTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:24:35.606Z" hostname="9539f5c5dc39" time="0.195">
+  <properties/>
+  <testcase name="actualNativeLabelMetricsAreFiniteAndTheirPhoneScaleIsReportedToClaude" classname="com.programmesport.adaptive.ExplorerNativeTypographyConvergenceTest" time="0.193"/>
+  <system-out><![CDATA[CONVERGENCE_ROBOLECTRIC actual_preparation_guide=bench frame_ms=21.904513 native_replay_and_labels_ms=6.408236
+CONVERGENCE_ROBOLECTRIC native_annotation_guide=bench canvas_width_dp=240.0 nominal_text_dp_min=3.5999997 max=3.5999997
+CONVERGENCE_ROBOLECTRIC native_annotation_guide=bench canvas_width_dp=560.0 nominal_text_dp_min=8.4 max=8.4
+CONVERGENCE_ROBOLECTRIC actual_preparation_guide=deadlift frame_ms=15.264716 native_replay_and_labels_ms=5.401714
+CONVERGENCE_ROBOLECTRIC native_annotation_guide=deadlift canvas_width_dp=240.0 nominal_text_dp_min=3.12 max=3.6
+CONVERGENCE_ROBOLECTRIC native_annotation_guide=deadlift canvas_width_dp=560.0 nominal_text_dp_min=7.28 max=8.4
+CONVERGENCE_ROBOLECTRIC actual_preparation_guide=pullup frame_ms=16.987703 native_replay_and_labels_ms=4.587949
+CONVERGENCE_ROBOLECTRIC native_annotation_guide=pullup canvas_width_dp=240.0 nominal_text_dp_min=3.6000001 max=3.6000001
+CONVERGENCE_ROBOLECTRIC native_annotation_guide=pullup canvas_width_dp=560.0 nominal_text_dp_min=8.400001 max=8.400001
+CONVERGENCE_ROBOLECTRIC actual_preparation_guide=pushup frame_ms=16.606984 native_replay_and_labels_ms=4.487011
+CONVERGENCE_ROBOLECTRIC native_annotation_guide=pushup canvas_width_dp=240.0 nominal_text_dp_min=3.6000001 max=3.6000001
+CONVERGENCE_ROBOLECTRIC native_annotation_guide=pushup canvas_width_dp=560.0 nominal_text_dp_min=8.400001 max=8.400001
+CONVERGENCE_ROBOLECTRIC actual_preparation_guide=back_squat frame_ms=6.563951 native_replay_and_labels_ms=2.908733
+CONVERGENCE_ROBOLECTRIC native_annotation_guide=back_squat canvas_width_dp=240.0 nominal_text_dp_min=3.6000001 max=3.6000001
+CONVERGENCE_ROBOLECTRIC native_annotation_guide=back_squat canvas_width_dp=560.0 nominal_text_dp_min=8.4 max=8.4
+CONVERGENCE_ROBOLECTRIC actual_preparation_guide=bar_row frame_ms=7.232314 native_replay_and_labels_ms=3.105462
+CONVERGENCE_ROBOLECTRIC native_annotation_guide=bar_row canvas_width_dp=240.0 nominal_text_dp_min=3.12 max=3.6000001
+CONVERGENCE_ROBOLECTRIC native_annotation_guide=bar_row canvas_width_dp=560.0 nominal_text_dp_min=7.2799997 max=8.400001
+CONVERGENCE_ROBOLECTRIC actual_preparation_guide=bar_rdl frame_ms=6.866215 native_replay_and_labels_ms=2.71658
+CONVERGENCE_ROBOLECTRIC native_annotation_guide=bar_rdl canvas_width_dp=240.0 nominal_text_dp_min=3.12 max=3.5999997
+CONVERGENCE_ROBOLECTRIC native_annotation_guide=bar_rdl canvas_width_dp=560.0 nominal_text_dp_min=7.28 max=8.4
+CONVERGENCE_ROBOLECTRIC actual_preparation_guide=leg_press frame_ms=6.382826 native_replay_and_labels_ms=2.899599
+CONVERGENCE_ROBOLECTRIC native_annotation_guide=leg_press canvas_width_dp=240.0 nominal_text_dp_min=3.1199996 max=3.5999997
+CONVERGENCE_ROBOLECTRIC native_annotation_guide=leg_press canvas_width_dp=560.0 nominal_text_dp_min=7.2799993 max=8.4
+CONVERGENCE_ROBOLECTRIC actual_preparation_guide=lat_pulldown frame_ms=8.718126 native_replay_and_labels_ms=3.196435
+CONVERGENCE_ROBOLECTRIC native_annotation_guide=lat_pulldown canvas_width_dp=240.0 nominal_text_dp_min=3.12 max=3.6000001
+CONVERGENCE_ROBOLECTRIC native_annotation_guide=lat_pulldown canvas_width_dp=560.0 nominal_text_dp_min=7.28 max=8.400001
+CONVERGENCE_ROBOLECTRIC actual_preparation_guide=farmer frame_ms=10.651867 native_replay_and_labels_ms=3.954429
+CONVERGENCE_ROBOLECTRIC native_annotation_guide=farmer canvas_width_dp=240.0 nominal_text_dp_min=3.12 max=3.6
+CONVERGENCE_ROBOLECTRIC native_annotation_guide=farmer canvas_width_dp=560.0 nominal_text_dp_min=7.2799993 max=8.4
+CONVERGENCE_ROBOLECTRIC actual_preparation_guide=db_step_up frame_ms=11.829735 native_replay_and_labels_ms=3.552508
+CONVERGENCE_ROBOLECTRIC native_annotation_guide=db_step_up canvas_width_dp=240.0 nominal_text_dp_min=3.12 max=3.6
+CONVERGENCE_ROBOLECTRIC native_annotation_guide=db_step_up canvas_width_dp=560.0 nominal_text_dp_min=7.2799997 max=8.400001
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

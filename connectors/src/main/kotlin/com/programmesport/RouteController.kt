@@ -7,6 +7,8 @@ import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
+enum class RouteProposalKind { STORED, RETAINED, PARTIAL, CURRENT }
+
 data class PlannerState(
     val loading: Boolean = false,
     val progress: String? = null,
@@ -21,7 +23,16 @@ data class PlannerState(
     val attempts: List<RouteAttempt> = emptyList(),
     val segments: List<RouteSegmentResult> = emptyList(),
     val alternativesRemoved: Int = 0,
-)
+    val requestActive: Boolean = false,
+    val currentRouteIds: Set<String> = emptySet(),
+) {
+    fun kind(route: RunningRoute): RouteProposalKind = when {
+        route.id in currentRouteIds -> RouteProposalKind.CURRENT
+        segments.any { it.route?.id == route.id } -> RouteProposalKind.PARTIAL
+        requestActive -> RouteProposalKind.RETAINED
+        else -> RouteProposalKind.STORED
+    }
+}
 
 /** Owned by the screen's model. No journal or activity is written by a search. */
 class RouteController(private val scope: CoroutineScope, private val service: RouteService) {
@@ -52,9 +63,10 @@ class RouteController(private val scope: CoroutineScope, private val service: Ro
     private var alternativeNumber = 0L
     /** Vrai seulement après un toucher sur un parcours déjà reçu. Une recherche ne l'invente pas. */
     private var explicitSelection = false
+    private val currentRequestRoutes = hashSetOf<String>()
 
     private fun clearAlternatives() {
-        alternativeOrder.clear(); alternativeNames.clear(); alternativeNumber = 0L
+        alternativeOrder.clear(); alternativeNames.clear(); alternativeNumber = 0L; currentRequestRoutes.clear()
     }
 
     companion object { const val MAX_ALTERNATIVES = 12 }
@@ -74,7 +86,12 @@ class RouteController(private val scope: CoroutineScope, private val service: Ro
         mutate { PlannerState() }
     }
 
-    fun plannedRequest(): RouteRequest? = synchronized(publicationBoundary) { lastRequest }
+    fun plannedRequest(): RouteRequest? = synchronized(publicationBoundary) {
+        lastRequest?.takeIf { request ->
+            mutableState.value.selected?.let { selected -> selected.id in currentRequestRoutes && RouteFreshness.publishable(selected,
+                RouteFreshness.Request(request.origin, request.waypoints, request.shape, request.travel)) != null } == true
+        }
+    }
 
     /** G49 reads the selected immutable route off main; a stale read cannot replace current selection. */
     suspend fun selectedPlanReading(): Pair<RunningRoute, com.programmesport.outing.OutdoorUse.Plan>? {
@@ -147,7 +164,7 @@ class RouteController(private val scope: CoroutineScope, private val service: Ro
         }
     }
 
-    private fun results(token: Long, routes: List<RunningRoute>, request: RouteRequest, published: MutableSet<String>) =
+    private fun results(token: Long, routes: List<RunningRoute>, request: RouteRequest, published: MutableSet<String>, previous: RunningRoute? = null) =
         update(token) { s ->
             val current = RouteFreshness.Request(request.origin, request.waypoints, request.shape, request.travel)
             require(routes.all { route ->
@@ -167,7 +184,10 @@ class RouteController(private val scope: CoroutineScope, private val service: Ro
             }) {
                 "Le résultat ne correspond plus au départ, aux étapes ou au mode demandés. Aucun ancien tracé n’est publié."
             }
-            val merged = if(request.shape!=RouteShape.GENERATED_LOOP) routes else RouteCollection.merge(s.routes, routes, request)
+            val merged = if(request.shape!=RouteShape.GENERATED_LOOP) routes else
+                RouteCollection.merge(s.routes.filter { it.id in currentRequestRoutes }, routes, request)
+            val retained = (s.selected?.takeIf { explicitSelection } ?: previous)?.takeIf(RouteMath::valid)
+            val currentLimit = MAX_ALTERNATIVES - if (retained != null && merged.none { it.id == retained.id }) 1 else 0
             val bounded = if (request.shape == RouteShape.GENERATED_LOOP) {
                 routes.filter { published.add(it.id) }.forEach { incoming ->
                     merged.firstOrNull { it.id == incoming.id || RouteCollection.samePath(it, incoming) }
@@ -176,13 +196,21 @@ class RouteController(private val scope: CoroutineScope, private val service: Ro
                         }
                 }
                 alternativeOrder.retainAll(merged.map { it.id }.toSet())
-                while (alternativeOrder.size > MAX_ALTERNATIVES) alternativeOrder.remove(alternativeOrder.first())
+                while (alternativeOrder.size > currentLimit) alternativeOrder.remove(
+                    alternativeOrder.firstOrNull { it != retained?.id } ?: alternativeOrder.first())
                 alternativeNames.keys.retainAll(alternativeOrder)
                 merged.filter { it.id in alternativeOrder }.map { it.copy(name = alternativeNames[it.id] ?: it.name) }
             } else merged
+            // A previous explicit choice stays a separate, honestly identified proposal.
+            // Partial legs remain inspectable, but never silently replace that choice.
+            val available = (bounded + listOfNotNull(retained)).distinctBy { it.id }
+            currentRequestRoutes.addAll(routes.map { it.id })
+            currentRequestRoutes.retainAll(available.map { it.id }.toSet())
             s.copy(
-                routes = bounded,
-                selected = (if (explicitSelection) bounded.firstOrNull { it.id == s.selected?.id } else null)
+                currentRouteIds = available.filter { it.id in currentRequestRoutes && RouteFreshness.publishable(it, current) != null }.map { it.id }.toSet(),
+                routes = available,
+                selected = (if (explicitSelection) available.firstOrNull { it.id == s.selected?.id } else null)
+                    ?: previous?.let { old -> available.firstOrNull { it.id == old.id } }
                     ?: bounded.firstOrNull { it.id == analysisChoice() }
                     ?: bounded.firstOrNull { it.id == s.selected?.id }
                     ?: bounded.firstOrNull(),
@@ -290,7 +318,7 @@ class RouteController(private val scope: CoroutineScope, private val service: Ro
             } catch (e: CancellationException) {
                 throw e
             } catch (e: IllegalArgumentException) {
-                if (e.message?.startsWith("Précisez") == true) throw e
+                if (e.message?.startsWith("Précise") == true) throw e
                 PlaceGate.admit(query, offlineIndexPresent = false, onlineResponseReceived = false, emptyList<PlaceResult>()) { false }
             } catch (_: Exception) {
                 PlaceGate.admit(query, offlineIndexPresent = false, onlineResponseReceived = false, emptyList<PlaceResult>()) { false }
@@ -318,9 +346,10 @@ class RouteController(private val scope: CoroutineScope, private val service: Ro
         pendingAtlas = null
         if (atlasId == null) atlasDesk.current()?.id?.let { atlasDesk.abandon(it)?.let { publication -> mutableAtlas.value = publication } }
         val keepPrevious = lastRequest?.copy(seed = request.seed) == request
+        val retained = mutableState.value.selected?.takeIf(RouteMath::valid)
         if (!keepPrevious) {
             clearAlternatives()
-            explicitSelection = false
+            explicitSelection = explicitSelection && mutableState.value.selected?.let(RouteMath::valid) == true
         }
         lastRequest = request
         retryAction = { calculate(request) }
@@ -330,9 +359,11 @@ class RouteController(private val scope: CoroutineScope, private val service: Ro
             var latest: List<RunningRoute> = emptyList()
             update(token) {
                 it.copy(
-                    routes = if (keepPrevious) it.routes else emptyList(),
+                    requestActive = true,
+                    currentRouteIds = if (keepPrevious) it.currentRouteIds else emptySet(),
+                    routes = if (keepPrevious) it.routes else listOfNotNull(retained),
                     alternativesRemoved = if (keepPrevious) it.alternativesRemoved else 0,
-                    selected = if (keepPrevious) it.selected else null,
+                    selected = retained,
                     places = emptyList(),
                     segments = emptyList(),
                     attempts =
@@ -348,7 +379,7 @@ class RouteController(private val scope: CoroutineScope, private val service: Ro
                         onRoutes = {
                             latest = it
                             try {
-                                results(token, it, request, published)
+                                results(token, it, request, published, retained.takeUnless { keepPrevious })
                             } catch (rejected: IllegalArgumentException) {
                                 if (atlasId != null) {
                                     val failed = atlasDesk.receive(atlasId, AtlasRun.Reply.failed(rejected))
@@ -438,6 +469,17 @@ class RouteController(private val scope: CoroutineScope, private val service: Ro
 
     fun retry() {
         if (!state.value.loading && state.value.canRetry) retryAction?.invoke()
+    }
+
+    /** Leaving a place lookup retires its destination, results and retry together,
+     * while keeping the route already selected by the user. */
+    fun dismissPlaces(): Unit = synchronized(publicationBoundary) {
+        if (mutableState.value.loading) cancel() else stop()
+        retryAction = null
+        mutate {
+            it.copy(places = emptyList(), error = null, failureCode = null,
+                notice = null, canRetry = false)
+        }
     }
 
     fun cancel(): Unit = synchronized(publicationBoundary) {

@@ -1,0 +1,39 @@
+/tmp/d49-marathon/after/engine-core/src/test/kotlin/com/programmesport/chemin/c4/D42CoverageRoutingTest.kt:96:62: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'PathMethod'.
+            assertEquals("d43-official-road-v1", offer.method!!.version)
+                                                             ^^
+/tmp/d49-marathon/after/engine-core/src/test/kotlin/com/programmesport/chemin/c4/D42CoverageRoutingTest.kt:98:133: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'Goal'.
+            assertEquals(RunningPrograms.build(pack, f.journal.input.copy(goals = listOf(offer.goal!!)), listOf(ref), at, offer.goal!!.id).plans, offer.plans)
+                                                                                                                                    ^^
+/tmp/d49-marathon/after/engine-core/src/test/kotlin/com/programmesport/chemin/c4/D49MarathonBaseTest.kt:46:122: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'Goal'.
+        val direct=RunningPrograms.build(pack,f.journal.input.copy(goals=listOf(offer.goal!!)),emptyList(),now,offer.goal!!.id)
+                                                                                                                         ^^
+reception-guard/engine-core/src/main/kotlin/com/programmesport/chemin/c4/CheminProjector.kt:98:25: warning: unnecessary safe call on a non-null receiver of type 'PathMethod'.
+            offer.method?.selection?.conditions?.get("protocol") in officialRoadProtocols &&
+                        ^^
+reception-guard/engine-core/src/main/kotlin/com/programmesport/chemin/c6/AmbitionProtocols.kt:296:37: warning: condition is always 'false'.
+                if (head == null || current == null) base
+                                    ^^^^^^^^^^^^^^^
+reception-guard/engine-core/src/main/kotlin/com/programmesport/chemin/c6/AmbitionProtocols.kt:305:37: warning: condition is always 'false'.
+                if (head == null || current == null) base
+                                    ^^^^^^^^^^^^^^^
+reception-guard/engine-core/src/main/kotlin/com/programmesport/chemin/c6/AmbitionProtocols.kt:312:37: warning: condition is always 'false'.
+                if (head == null || current == null) base
+                                    ^^^^^^^^^^^^^^^
+reception-guard/engine-core/src/test/kotlin/com/programmesport/chemin/c4/methods/PathMethodsTest.kt:44:32: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'PathMethod'.
+            assertTrue(o.method!!.namedTests.single().endsWith("#flatRunningAllSixProtocolsExactlyMatchDirectSolver"))
+                               ^^
+reception-guard/engine-core/src/test/kotlin/com/programmesport/chemin/c4/methods/PathMethodsTest.kt:45:45: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'PathMethod'.
+            assertEquals(setOf(id), o.method!!.protocolIds)
+                                            ^^
+reception-guard/engine-core/src/test/kotlin/com/programmesport/chemin/c4/methods/PathMethodsTest.kt:56:26: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'Goal'.
+        assertNull(o.goal!!.quality)
+                         ^^
+reception-guard/engine-core/src/test/kotlin/com/programmesport/chemin/c4/methods/PathMethodsTest.kt:57:41: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'Goal'.
+        assertEquals("dead_hang", o.goal!!.exerciseTarget!!.exercise)
+                                        ^^
+reception-guard/engine-core/src/test/kotlin/com/programmesport/chemin/c4/methods/PathMethodsTest.kt:156:98: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'Goal'.
+        assertEquals(RunningPrograms.build(pack, facts().journal.input.copy(goals = listOf(o.goal!!)),
+                                                                                                 ^^
+reception-guard/engine-core/src/test/kotlin/com/programmesport/chemin/c4/methods/PathMethodsTest.kt:157:54: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'Goal'.
+            listOf(reference("run_42k")), now, o.goal!!.id).plans, o.plans)
+                                                     ^^

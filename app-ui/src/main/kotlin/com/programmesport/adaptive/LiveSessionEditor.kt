@@ -309,9 +309,15 @@ fun LiveSessionEditor(
                 )
             draftChanged = true
             operation = "Vérification de la dose, du matériel et des contraintes…"
-            vm.reviewLiveEdit(original, edit, { error = it; operation = null }) {
-                review = it
-                error = null
+            val request = ++generation
+            vm.reviewLiveEdit(original, edit, {
+                if (request == generation) error = it
+                operation = null
+            }) {
+                if (request == generation) {
+                    review = it
+                    error = null
+                }
                 operation = null
             }
         } catch (e: Exception) {
@@ -389,7 +395,7 @@ fun LiveSessionEditor(
             }
         } else {
             SignatureSurface(SignatureTone.WARM, Modifier.testTag("live-session-editor-v2")) {
-                Overline("Séance en cours · ${original.plan.name}")
+                Overline("Séance en cours · ${com.programmesport.SessionTitlePresentation.title(original.plan.name)}")
                 Text("Adapter la suite.", style = MaterialTheme.typography.headlineLarge)
                 Text("${original.actual.size} résultats enregistrés · ${targets.size} étapes de travail modifiables",
                     style = MaterialTheme.typography.titleMedium)

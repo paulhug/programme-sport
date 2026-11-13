@@ -9,6 +9,7 @@ import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -19,6 +20,7 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.Switch
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -28,6 +30,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
@@ -170,6 +173,7 @@ internal fun OutdoorLocationControls(
     onOpenLocationSettings: () -> Unit = {},
     settingsError: String? = null,
     modifier: Modifier = Modifier,
+    compact: Boolean = false,
 ) {
     val haptic = LocalHapticFeedback.current
     val allowHaptic = LocalSportHaptics.current
@@ -182,7 +186,7 @@ internal fun OutdoorLocationControls(
         (fix?.accuracyM?.let { it > OutdoorProgress.MAX_PROGRESS_ACCURACY_M } ?: true)
     val title = when (state.status) {
         OutdoorLocationStatus.INACTIVE -> if (requested) "Localisation en pause" else "Localisation inactive"
-        OutdoorLocationStatus.WAITING -> "Recherche de votre position…"
+        OutdoorLocationStatus.WAITING -> "Recherche de ta position…"
         OutdoorLocationStatus.ACTIVE -> when {
             state.permission == OutdoorLocationPermission.APPROXIMATE -> "Position approximative"
             fix?.accuracyM == null -> "Précision de position inconnue"
@@ -197,7 +201,7 @@ internal fun OutdoorLocationControls(
     val detail = when (state.status) {
         OutdoorLocationStatus.INACTIVE -> if (requested)
             "Le suivi reprend uniquement lorsque l’écran Outdoor est ouvert et actif."
-        else "Activez Ma position pour voir votre position et suivre un parcours."
+        else "Active Ma position pour voir ta position et suivre un parcours."
         OutdoorLocationStatus.WAITING -> "En attente d’une nouvelle mesure Android ; aucune position n’est inventée."
         OutdoorLocationStatus.ACTIVE -> when {
             state.permission == OutdoorLocationPermission.APPROXIMATE ->
@@ -208,11 +212,11 @@ internal fun OutdoorLocationControls(
                 "La mesure actuelle est trop imprécise pour suivre une étape. En attente d’une meilleure précision."
             else -> "La position est actualisée tant que ce mode est actif dans Outdoor."
         }
-        OutdoorLocationStatus.DENIED -> "Vous pouvez réessayer ou modifier l’autorisation dans les réglages de l’application."
-        OutdoorLocationStatus.DISABLED -> "Activez la localisation dans les réglages Android pour obtenir une mesure."
-        OutdoorLocationStatus.UNAVAILABLE -> "Aucune mesure utilisable pour le moment. Déplacez-vous à ciel ouvert puis réessayez."
+        OutdoorLocationStatus.DENIED -> "Tu peux réessayer ou modifier l’autorisation dans les réglages de l’application."
+        OutdoorLocationStatus.DISABLED -> "Active la localisation dans les réglages Android pour obtenir une mesure."
+        OutdoorLocationStatus.UNAVAILABLE -> "Aucune mesure utilisable pour le moment. Déplace-toi à ciel ouvert puis réessaye."
         OutdoorLocationStatus.STALE -> if (state.permission == OutdoorLocationPermission.APPROXIMATE)
-            "Android espace les positions approximatives. Attendez une nouvelle mesure ou choisissez " +
+            "Android espace les positions approximatives. Attends une nouvelle mesure ou choisis " +
                 "la position précise dans Réglages de précision ; aucune nouvelle demande automatique."
         else "Cette mesure ne permet plus un suivi fiable. En attente d’une position récente."
     }
@@ -221,7 +225,15 @@ internal fun OutdoorLocationControls(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text("Ma position", style = MaterialTheme.typography.titleLarge)
+            if (compact) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment=Alignment.CenterVertically) {
+                    Text("Ma position", Modifier.weight(1f), style=MaterialTheme.typography.titleMedium)
+                    Switch(requested, { enabled -> act(if(enabled) onActivate else onStop) },
+                        Modifier.testTag(if(requested) "outdoor-location-stop" else "outdoor-location-activate"))
+                }
+                Text("Utilisée seulement sur ce téléphone.", style=MaterialTheme.typography.bodySmall)
+            } else Text("Ma position", style = MaterialTheme.typography.titleLarge)
+            @Composable fun PositionDetails() {
             Text(
                 title,
                 Modifier.semantics { liveRegion = LiveRegionMode.Polite }.testTag("outdoor-location-status"),
@@ -254,11 +266,11 @@ internal fun OutdoorLocationControls(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            if (!requested) {
+            if (!requested && !compact) {
                 Button({ act(onActivate) }, Modifier.fillMaxWidth().testTag("outdoor-location-activate")) {
                     Text("Ma position")
                 }
-            } else {
+            } else if (requested) {
                 if (state.status in setOf(OutdoorLocationStatus.DENIED, OutdoorLocationStatus.UNAVAILABLE,
                         OutdoorLocationStatus.STALE)) {
                     Button({ act(onRetry) }, Modifier.fillMaxWidth().testTag("outdoor-location-retry")) {
@@ -279,10 +291,13 @@ internal fun OutdoorLocationControls(
                         Text("Réglages de localisation Android")
                     }
                 }
-                OutlinedButton({ act(onStop) }, Modifier.fillMaxWidth().testTag("outdoor-location-stop")) {
+                if (!compact) OutlinedButton({ act(onStop) }, Modifier.fillMaxWidth().testTag("outdoor-location-stop")) {
                     Text("Arrêter la localisation")
                 }
             }
+            }
+            if (compact) Disclosure("Détail de la position", tag="outdoor-location-detail") { PositionDetails() }
+            else PositionDetails()
         }
     }
 }
@@ -327,12 +342,12 @@ private fun OutdoorLiveRouteProgress(progress: OutdoorRouteProgress, state: Outd
     } else {
         val reason = when (progress.reason) {
             OutdoorProgressReason.RELIABLE -> "Une position récente et précise est nécessaire pour afficher la progression."
-            OutdoorProgressReason.NO_ROUTE -> "Sélectionnez un parcours réel pour suivre votre progression."
+            OutdoorProgressReason.NO_ROUTE -> "Sélectionne un parcours réel pour suivre ta progression."
             OutdoorProgressReason.NO_FIX -> "Progression indisponible sans position récente."
             OutdoorProgressReason.STALE -> "Progression suspendue : position trop ancienne."
             OutdoorProgressReason.APPROXIMATE -> "Progression précise indisponible avec la localisation approximative."
             OutdoorProgressReason.LOW_ACCURACY -> "Progression indisponible : précision insuffisante ou inconnue."
-            OutdoorProgressReason.OFF_ROUTE -> "Vous êtes éloigné du tracé ; aucune progression fiable n’est affichée."
+            OutdoorProgressReason.OFF_ROUTE -> "Tu es éloigné du tracé ; aucune progression fiable n’est affichée."
             OutdoorProgressReason.AMBIGUOUS -> "Plusieurs portions du tracé sont proches ; progression ambiguë."
         }
         Text(reason, Modifier.testTag("outdoor-location-progress-unavailable"),

@@ -37,8 +37,8 @@ class HealthSources2027Test {
     @Test fun aRecentCancelledAttemptNeverHidesTheOlderConfirmedRead() {
         val old = confirmed("2026-10-05T09:12:00")
         val h = hub(samsung = ArchiveChannelFacts(cancelled("2026-10-11T08:00:00"), old, null, 0))
-        assertEquals("Samsung direct · il y a 6 jours (lundi 5 octobre) · lecture confirmée", h.lastSuccessFr)
-        assertEquals("Samsung direct · aujourd’hui à 08:00 · annulé", h.lastAttemptFr)
+        assertEquals("Samsung Health · il y a 6 jours (lundi 5 octobre) · lecture confirmée", h.lastSuccessFr)
+        assertEquals("Samsung Health · aujourd’hui à 08:00 · annulé", h.lastAttemptFr)
         assertTrue(h.attemptAlert)
         val samsung = row(h, SourceKey.SAMSUNG_DIRECT)
         assertEquals("Données confirmées", samsung.stateFr)
@@ -70,7 +70,7 @@ class HealthSources2027Test {
         val pending = ArchiveChannelFacts(ArchiveAttempt(inst("2026-10-11T09:00:00"), null, HealthImportStatus.REVIEW, false, 40), null, ArchivePending.REVIEW, 1)
         val h = hub(sync(enabled = true, lastSuccess = ms("2026-10-11T07:00:00"),
             categories = listOf(SyncCategory("Pas quotidiens", true, true))), hc = pending)
-        assertEquals("Un import Health Connect attend votre confirmation.", h.headlineFr)
+        assertEquals("Un import Health Connect attend ta confirmation.", h.headlineFr)
         assertEquals(HubAction.OPEN_HEALTH_CONNECT_ARCHIVE, h.action)
         assertEquals("Confirmation attendue", row(h, SourceKey.HEALTH_CONNECT).stateFr)
     }

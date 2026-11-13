@@ -100,7 +100,7 @@ data class OnDemandReport2027(
     /** `budget` du moteur : la durée choisie, sinon celle des réglages, sinon 45 min (20 min en mobilité). */
     val budgetMinutes: Int? = null,
     val volume: VolumeBasis2027? = null,
-    /** `VmaReference.at` du test Luc Léger dont viennent les allures (`RunTrainingZones.applicable`, `estimated == false`). */
+    /** Date du test réellement retenu pour les allures ; [paceTestEstimated] distingue le Cooper du Léger. */
     val paceTestAt: Long? = null,
     /** Marche chargée seulement. */
     val carried: CarriedLoad2027? = null,
@@ -112,6 +112,8 @@ data class OnDemandReport2027(
     /** `notices`, puis `plan.adjustments` : les mots du moteur. */
     val notices: List<String> = emptyList(),
     val blockers: List<String> = emptyList(),
+    /** D-44 : un Cooper donne une approximation, jamais une mesure de palier. */
+    val paceTestEstimated: Boolean = false,
 )
 
 /** Le bloc « À savoir » : trois lignes au plus, puis, en petit, les phrases non reconnues. */
@@ -161,6 +163,8 @@ data class RefusalContext2027(
      * `RunSessionsOnDemand.longRunMain`, mais le maximum sur la fenêtre) ; null : aucune, la phrase n'en parle pas.
      */
     val longestConfirmedRunMinutes: Int? = null,
+    /** D-44 : la référence de 10 km retenue empêche de convertir un ancien Cooper. */
+    val preferredTenKm: Boolean = false,
 )
 
 /** Ce que l'hôte ouvre sous un refus ; l'Experience ne navigue pas. */
@@ -456,6 +460,12 @@ object OnDemandWords {
     fun paceTestFr(at: Long, zone: ZoneId, now: Long): String =
         dayFr(at, zone, now).removePrefix("le ").let { "Allures tirées de ton test Luc Léger du $it" + if (it.endsWith(".")) "" else "." }
 
+    fun cooperPaceTestFr(at: Long, zone: ZoneId): String {
+        val date = java.time.format.DateTimeFormatter.ofPattern("dd/MM", java.util.Locale.FRANCE)
+            .withZone(zone).format(Instant.ofEpochMilli(at))
+        return "Allures estimées depuis ton test de Cooper du $date (approximation). Un 10 km chronométré les rendra plus justes."
+    }
+
     fun engineSaysFr(text: String): String = "Le moteur indique : « ${text.trim()} »"
 
     /**
@@ -466,7 +476,7 @@ object OnDemandWords {
     fun lines(report: OnDemandReport2027, zone: ZoneId, now: Long, diagnostics: Boolean = false): OnDemandLines2027 {
         val candidates = listOfNotNull(
             report.volume?.let { KnowLine(volumeFr(it, report.budgetMinutes, zone, now), 0, 0, setOf(OnDemandNotice2027.VOLUME_PRUDENT, OnDemandNotice2027.VOLUME_FROM_LAST)) }
-                ?: report.paceTestAt?.let { KnowLine(paceTestFr(it, zone, now), 0, 0, setOf(OnDemandNotice2027.PACE_ZONES)) },
+                ?: report.paceTestAt?.let { KnowLine(if (report.paceTestEstimated) cooperPaceTestFr(it, zone) else paceTestFr(it, zone, now), 0, 0, setOf(OnDemandNotice2027.PACE_ZONES)) },
             gapFr(report.request.minutes, report.estimatedMinutes)?.let { KnowLine(it, 1, 2, setOf(OnDemandNotice2027.DURATION_SHORTER)) },
             scopeFr(report.confirmations, report.sessionEquipmentFr)?.let {
                 KnowLine(it, 2, 1, setOf(OnDemandNotice2027.SESSION_EQUIPMENT) + if (OnDemandConfirmation2027.SUPERVISED_POOL in report.confirmations) setOf(OnDemandNotice2027.POOL_RULE) else emptySet<OnDemandNotice2027>())
@@ -511,8 +521,10 @@ object OnDemandWords {
         OnDemandRefusal2027.HYROX_NO_GOAL -> "Les séances HYROX suivent ton objectif HYROX." to listOf(action(OnDemandAction2027.CREATE_HYROX_GOAL))
         OnDemandRefusal2027.HYROX_NO_EASY_PACE -> "Il manque ton allure facile actuelle." to listOf(action(OnDemandAction2027.SET_EASY_PACE))
         OnDemandRefusal2027.RUN_TEST_MISSING ->
-            ("Ces séances se calculent avec un test Luc Léger de moins de 28 jours." +
-                if (c.cooperInHistory) " Ton test Cooper reste dans ton historique, mais il ne sert pas encore à calculer des allures." else "") to
+            if (c.preferredTenKm)
+                "Ton test de 10 km est prioritaire ; aucune allure n'est déduite de ton test de Cooper." to emptyList()
+            else ("Ces séances demandent un test Luc Léger valide de moins de 28 jours ou un test de Cooper valide de moins de 8 semaines." +
+                if (c.cooperInHistory) " Ton test Cooper reste dans ton historique ; ses conditions ne permettent pas cette conversion." else "") to
                 listOf(action(OnDemandAction2027.TAKE_LUC_LEGER), action(OnDemandAction2027.SEE_EASY_RUN))
         OnDemandRefusal2027.LONG_RUN_BASE_MISSING ->
             ("La sortie longue s'ouvre après une course d'au moins 40 minutes sans arrêt, confirmée, dans les 28 derniers jours." +

@@ -1,0 +1,47 @@
+{
+  "experimentStatus": "EXPECTED_TEST_FAILURE_OBSERVED",
+  "actualOsExit": {
+    "exitCode": 1,
+    "source": "29e0e0b8f6a46b4039211c08035188faff510938",
+    "finishedUtc": "2026-11-04T17:21:14.057759+00:00",
+    "provenance": "actual subprocess.wait OS code, independently persisted",
+    "expectedOutcome": "JUnitFAIL_NoSuchElementException_after_real_publication_barrier",
+    "positiveQualification": false
+  },
+  "actualJUnitCounts": {
+    "tests": 1,
+    "failures": 1,
+    "skipped": 0,
+    "passed": 0
+  },
+  "actualCases": [
+    {
+      "class": "com.programmesport.adaptive.OutdoorNotificationServiceTest",
+      "name": "androidStoppingTheServiceKeepsOneOutingAndDoesNotResumeGps",
+      "fresh": true,
+      "failures": [
+        {
+          "type": "java.util.NoSuchElementException",
+          "message": "java.util.NoSuchElementException: Array contains no element matching the predicate.",
+          "stack": "java.util.NoSuchElementException: Array contains no element matching the predicate.\n\tat com.programmesport.adaptive.OutdoorNotificationServiceTest.notice(OutdoorNotificationServiceTest.kt:293)\n\tat com.programmesport.adaptive.OutdoorNotificationServiceTest.androidStoppingTheServiceKeepsOneOutingAndDoesNotResumeGps(OutdoorNotificationServiceTest.kt:233)\n\tat java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)\n\tat java.base/java.lang.reflect.Method.invoke(Method.java:580)\n\tat org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)\n\tat org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)\n\tat org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)\n\tat org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)\n\tat org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)\n\tat org.robolectric.RobolectricTestRunner$HelperTestRunner$1.evaluate(RobolectricTestRunner.java:542)\n\tat org.robolectric.internal.SandboxTestRunner.lambda$executeInSandbox$4(SandboxTestRunner.java:429)\n\tat org.robolectric.internal.SandboxTestRunner.runInSandbox(SandboxTestRunner.java:455)\n\tat org.robolectric.internal.SandboxTestRunner.executeInSandbox(SandboxTestRunner.java:420)\n\tat org.robolectric.internal.SandboxTestRunner$5.evaluate(SandboxTestRunner.java:405)\n\tat org.junit.runners.BlockJUnit4ClassRunner$1.evaluate(BlockJUnit4ClassRunner.java:100)\n\tat org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:366)\n\tat org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:103)\n\tat org.robolectric.internal.SandboxTestRunner.access$000(SandboxTestRunner.java:64)\n\tat org.robolectric.internal.SandboxTestRunner$4.evaluate(SandboxTestRunner.java:294)\n\tat org.robolectric.internal.SandboxTestRunner$2.evaluate(SandboxTestRunner.java:260)\n\tat org.robolectric.internal.SandboxTestRunner$3.lambda$evaluate$0(SandboxTestRunner.java:280)\n\tat org.robolectric.internal.bytecode.Sandbox.lambda$runOnMainThreadWithClassLoader$1(Sandbox.java:112)\n\tat java.base/java.util.concurrent.FutureTask.run(FutureTask.java:317)\n\tat java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)\n\tat java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)\n\tat java.base/java.lang.Thread.run(Thread.java:1583)\n"
+        }
+      ],
+      "skipped": false
+    }
+  ],
+  "actualTestTaskOutcome": "FAILED",
+  "actualBuildTerminal": "FAILED",
+  "sourceUnchangedDuringExperiment": true,
+  "runnerAndHelpersUnchanged": true,
+  "expectedCounterexampleObserved": true,
+  "unexpectedPassRequiresInvestigation": false,
+  "positiveQualificationGranted": false,
+  "globalPassGranted": false,
+  "deviceTestsExecuted": 0,
+  "nativeCompileRequested": false,
+  "lintRequested": false,
+  "expectedOldProductionSha256": "c143f083c9c679bf38bf5c989e4144792334866c1dbc2b94fa982756095e90dc",
+  "testPatchSha256": "d0d3ea4132c30e558ac2caec8ef3518c4e3a903492d84143f8ce9e4f09833322",
+  "barrierEvidenceScope": "Pinned method-scoped shadow waits real application IO, checks real interrupted notice and one real card before super.onDestroy. Expected failure stack is later notice() after destroyService returns; no direct barrier timestamp is emitted and none is invented. A barrier check failure or timeout is a different/inconclusive result.",
+  "limits": "Old production deliberately retained with test-only uncommitted patch. This receipt is a controlled negative experiment, never a positive/global/CI/device qualification."
+}

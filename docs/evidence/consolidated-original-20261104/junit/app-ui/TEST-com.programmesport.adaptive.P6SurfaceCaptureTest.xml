@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.P6SurfaceCaptureTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:39:04.896Z" hostname="9539f5c5dc39" time="3.896">
+  <properties/>
+  <testcase name="text200" classname="com.programmesport.adaptive.P6SurfaceCaptureTest" time="1.68"/>
+  <testcase name="dark" classname="com.programmesport.adaptive.P6SurfaceCaptureTest" time="1.237"/>
+  <testcase name="light" classname="com.programmesport.adaptive.P6SurfaceCaptureTest" time="0.97"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

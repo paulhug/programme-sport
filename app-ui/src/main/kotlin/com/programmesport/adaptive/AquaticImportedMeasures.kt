@@ -29,10 +29,10 @@ internal fun AquaticImportedMeasures() {
                 }
                 records = window.records.map { it.raw }.filter { EventProjection.activity(it) == "SWIM" }
                     .sortedByDescending { it.time.start }
-                message = if (window.limited) "Lecture partielle des 31 derniers jours. Consultez Santé pour l’historique complet."
+                message = if (window.limited) "Lecture partielle des 31 derniers jours. Consulte Santé pour l’historique complet."
                     else "Données confirmées des 31 derniers jours. Sources conservées séparément : ne les additionnez pas comme des séances distinctes."
             } catch (c: CancellationException) { throw c }
-            catch (_: Exception) { records = null; message = "L’archive locale ne peut pas être lue. Consultez Sources et imports dans Santé ; aucune connexion à la montre n’a été lancée." }
+            catch (_: Exception) { records = null; message = "L’archive locale ne peut pas être lue. Consulte Sources et imports dans Santé ; aucune connexion à la montre n’a été lancée." }
             finally { busy = false }
         }
     }

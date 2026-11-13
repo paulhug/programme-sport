@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.AssistantViewportStoreTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:17:51.948Z" hostname="9539f5c5dc39" time="0.206">
+  <properties/>
+  <testcase name="recentResumeAfterSeveralDaysKeepsHistoricalBookmarkAndLegacyMarkers" classname="com.programmesport.adaptive.AssistantViewportStoreTest" time="0.026"/>
+  <testcase name="corruptJsonWrongPreferenceTypeAndInvalidNestedMetadataAreIgnored" classname="com.programmesport.adaptive.AssistantViewportStoreTest" time="0.087"/>
+  <testcase name="onlyMetadataSurvivesReopenPerConversation" classname="com.programmesport.adaptive.AssistantViewportStoreTest" time="0.016"/>
+  <testcase name="retentionBoundsMarkersRatherThanTranscript" classname="com.programmesport.adaptive.AssistantViewportStoreTest" time="0.066"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

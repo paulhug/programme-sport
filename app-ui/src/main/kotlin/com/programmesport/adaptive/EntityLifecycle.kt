@@ -172,7 +172,7 @@ fun GoalActionsSheet(
                 LifecycleAction("Archiver", "Quitte les propositions et les objectifs suivis, reste consultable", SportIcons.Archive, "goal-action-archive") {
                     vm.archiveGoal(goal, archived = true); dismiss()
                 },
-            LifecycleAction("Supprimer", "Définitif : l'objectif disparaît, votre journal est conservé", SportIcons.Delete, "goal-action-delete", destructive = true) {
+            LifecycleAction("Supprimer", "Définitif : l'objectif disparaît, ton journal est conservé", SportIcons.Delete, "goal-action-delete", destructive = true) {
                 confirmingDeletion = true
             },
         ),
@@ -233,7 +233,7 @@ fun GoalProgramActionsSheet(
         dismiss,
     )
     if(confirmingArchive)Confirm("Archiver « ${program.title} » ?",
-        "Le programme quitte les propositions actives. Ses objectifs et vos séances restent conservés ; vous pourrez le désarchiver.",
+        "Le programme quitte les propositions actives. Ses objectifs et tes séances restent disponibles. Tu pourras le désarchiver.",
         "Archiver", {confirmingArchive=false}) { vm.setProgramStatus(program,GoalProgramStatus.ARCHIVED);confirmingArchive=false;dismiss() }
     if (confirmingDeletion) Confirm(
         "Supprimer « ${program.title} » ?",
@@ -275,7 +275,7 @@ fun ObservationActionsSheet(
                 dismiss(); onEdit()
             },
             LifecycleAction(
-                "Supprimer", "Définitif : cette mesure quitte vos tendances",
+                "Supprimer", "Définitif : cette mesure quitte tes tendances",
                 SportIcons.Delete, "measure-action-delete", destructive = true,
             ) { confirmingDeletion = true },
         ),

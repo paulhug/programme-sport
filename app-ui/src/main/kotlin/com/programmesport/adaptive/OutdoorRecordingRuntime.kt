@@ -9,13 +9,17 @@ import java.time.Instant
 import java.time.ZoneId
 import java.util.UUID
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 enum class OutdoorRecordingPhase { EMPTY, RECORDING, PAUSED, INTERRUPTED, FINISHED }
+internal data class OutdoorDiscardProgress(val id:String,val slow:Boolean=false)
 data class OutdoorRecordedView(
     val metadata: OutingMetadata? = null,
     val phase: OutdoorRecordingPhase = OutdoorRecordingPhase.EMPTY,
@@ -36,6 +40,11 @@ class OutdoorRecordingRuntime(val store: OutingStore, private val now: () -> Ins
     private var incomplete=false
     private val mutable=MutableStateFlow(OutdoorRecordedView())
     val state=mutable.asStateFlow()
+    private val discardMutable=MutableStateFlow<OutdoorDiscardProgress?>(null)
+    internal val discardProgress=discardMutable.asStateFlow()
+    internal fun claimDiscard(id:String)=discardMutable.compareAndSet(null,OutdoorDiscardProgress(id))
+    internal fun slowDiscard(id:String) {discardMutable.update {if(it!=null && it.id==id) it.copy(slow=true) else it}}
+    internal fun endDiscard(id:String) {discardMutable.update {if(it?.id==id) null else it}}
     private val positionMutable=MutableStateFlow(OutdoorLocationState())
     val position=positionMutable.asStateFlow()
     fun position(fix:OutdoorLocationFix?, precise:Boolean, status:OutdoorLocationStatus=OutdoorLocationStatus.INACTIVE) {
@@ -64,7 +73,34 @@ class OutdoorRecordingRuntime(val store: OutingStore, private val now: () -> Ins
     /** Guidage actif (G52–G55) ouvert par la personne sur le tracé suivi ; reçoit la même position, sans second GPS. */
     @Volatile var guidance: OutdoorGuidanceRuntime?=null
     @Volatile var serviceAttached=false
-        internal set
+        private set
+    @Volatile private var serviceOwner:String?=null
+    private val admissionLock=Any()
+    private var admission=UUID.randomUUID().toString()
+    private var resetting=false
+    internal fun commandTicket():String?=synchronized(admissionLock) {admission.takeUnless {resetting}}
+    private fun requireCommandTicket()=checkNotNull(commandTicket()) {"Réinitialisation en cours : aucun démarrage de sortie."}
+    private fun currentTicket(ticket:String)=synchronized(admissionLock) {!resetting && ticket==admission}
+    private fun requireCurrentTicket(ticket:String) {check(currentTicket(ticket)) {"Cette commande de sortie a expiré."}}
+    internal fun clearPositionFromService(owner:String,ticket:String)=synchronized(admissionLock) {
+        if(serviceOwner==owner && !resetting && ticket==admission) positionMutable.value=OutdoorLocationState()
+    }
+    internal suspend fun attachService(owner:String,ticket:String):Boolean=io {
+        if(!currentTicket(ticket) || serviceOwner!=null && serviceOwner!=owner) return@io false
+        serviceOwner=owner;serviceAttached=true
+        true
+    }
+    internal suspend fun releaseService(owner:String,ticket:String,cleanStop:Boolean,reason:String):Boolean=io {
+        if(serviceOwner!=owner || !currentTicket(ticket)) return@io false
+        try {
+            if(mutable.value.phase!=OutdoorRecordingPhase.INTERRUPTED) noticeMutable.value=null
+            if(!cleanStop) interruptLocked(reason)
+        } finally {serviceOwner=null;serviceAttached=false}
+        true
+    }
+    internal suspend fun interruptFromService(owner:String,ticket:String,reason:String)=io {
+        if(serviceOwner==owner && currentTicket(ticket)) interruptLocked(reason)
+    }
     private suspend fun <T> io(block: () -> T): T = withContext(Dispatchers.IO) {lock.withLock {block()}}
     suspend fun refresh() = io {
         val all=store.ids().mapNotNull {store.metadata(it)}.sortedByDescending {it.consentedAt}
@@ -78,7 +114,7 @@ class OutdoorRecordingRuntime(val store: OutingStore, private val now: () -> Ins
     private fun load(id: String) {
         check(metadata?.id == id || mutable.value.phase !in setOf(OutdoorRecordingPhase.RECORDING,
             OutdoorRecordingPhase.PAUSED, OutdoorRecordingPhase.INTERRUPTED)) {
-            "Terminez la sortie ouverte avant de consulter une autre trace."
+            "Termine la sortie ouverte avant de consulter une autre trace."
         }
         check(session==null || !serviceAttached) { "Un enregistrement est déjà actif." }
         val meta=requireNotNull(store.metadata(id));val saved=requireNotNull(store.loadRecording(id))
@@ -104,9 +140,15 @@ class OutdoorRecordingRuntime(val store: OutingStore, private val now: () -> Ins
         primary to reference
     }
 
-    suspend fun start(kind: OutdoorKind,title: String,plannedM: Double?,routeId: String?,consented: Boolean,permission: Boolean) = io {
+    suspend fun start(kind: OutdoorKind,title: String,plannedM: Double?,routeId: String?,consented: Boolean,permission: Boolean) =
+        startWithTicket(requireCommandTicket(),kind,title,plannedM,routeId,consented,permission)
+    internal suspend fun startWithTicket(ticket:String,kind:OutdoorKind,title:String,plannedM:Double?,routeId:String?,consented:Boolean,permission:Boolean)=io {
+        requireCurrentTicket(ticket)
         check(consented && permission) { "Consentement et autorisation de localisation nécessaires." }
-        check(mutable.value.phase !in setOf(OutdoorRecordingPhase.RECORDING,OutdoorRecordingPhase.PAUSED,OutdoorRecordingPhase.INTERRUPTED)) { "Terminez d’abord la sortie ouverte." }
+        check(mutable.value.phase !in setOf(OutdoorRecordingPhase.RECORDING,OutdoorRecordingPhase.PAUSED,OutdoorRecordingPhase.INTERRUPTED)) { "Termine d’abord la sortie ouverte." }
+        // This is a new recording, not a resume. Retire an older guidance checkpoint
+        // before creating its identity, including after recreation from canonical STOP.
+        guidance?.prepareNewRecording()
         val at=now(); val meta=OutingMetadata(UUID.randomUUID().toString(),kind,title.take(300),at.toEpochMilli(),plannedM,routeId,java.time.ZoneId.systemDefault().id.takeIf {it in java.time.ZoneId.getAvailableZoneIds()})
         store.create(meta);metadata=meta;incomplete=false;marks=mutableListOf(OutingMark(OutingMarkKind.START,at.toEpochMilli(),0))
         departureZone=ZoneId.systemDefault();lastSampleUse=null
@@ -120,15 +162,20 @@ class OutdoorRecordingRuntime(val store: OutingStore, private val now: () -> Ins
         current.accept(lat,lon,at,accuracy,elevation).also { lastSampleUse=it.use }
         // Le guidage ne doit jamais interrompre l'enregistrement : une erreur de guidage reste dans le guidage.
         guidance?.let {g-> runCatching {g.onFix(lat,lon,at.toEpochMilli(),accuracy)}.onFailure {g.failed(it)}}
-        mutable.value=view(current.summary(),OutdoorRecordingPhase.RECORDING)
+        mutable.value=liveView(current.metrics())
     }
-    suspend fun pause() = io {
-        val current=requireNotNull(session);val at=now();current.pause(at);positionMutable.value=OutdoorLocationState();guidance?.hold()
+    suspend fun pause() = pauseWithTicket(requireCommandTicket())
+    internal suspend fun pauseWithTicket(ticket:String)=io {
+        requireCurrentTicket(ticket)
+        val current=requireNotNull(session);val at=now();current.pause(at);positionMutable.value=OutdoorLocationState()
         marks+=OutingMark(OutingMarkKind.PAUSE,at.toEpochMilli(),current.summary().samples.size)
-        mutable.value=view(current.summary(),OutdoorRecordingPhase.PAUSED)
+        val guidanceProblem=guidance?.holdOutcome()
+        mutable.value=view(current.summary(),OutdoorRecordingPhase.PAUSED).copy(message=guidanceProblem)
     }
-    suspend fun resume(consented: Boolean,permission: Boolean) = io {
-        check(consented && permission) { "Autorisez la localisation avant de reprendre." }
+    suspend fun resume(consented: Boolean,permission: Boolean) = resumeWithTicket(requireCommandTicket(),consented,permission)
+    internal suspend fun resumeWithTicket(ticket:String,consented:Boolean,permission:Boolean)=io {
+        requireCurrentTicket(ticket)
+        check(consented && permission) { "Autorise la localisation avant de reprendre." }
         val meta=requireNotNull(metadata)
         val at=now()
         val current=session ?: run {
@@ -141,15 +188,18 @@ class OutdoorRecordingRuntime(val store: OutingStore, private val now: () -> Ins
         current.resume(at);marks+=OutingMark(OutingMarkKind.RESUME,at.toEpochMilli(),current.summary().samples.size)
         mutable.value=view(current.summary(),OutdoorRecordingPhase.RECORDING)
     }
-    suspend fun interrupt(reason: String) = io {
-        val meta=metadata ?: return@io
+    suspend fun interrupt(reason: String) = io { interruptLocked(reason) }
+    private fun interruptLocked(reason:String) {
+        val meta=metadata ?: return
         positionMutable.value=OutdoorLocationState()
-        if(mutable.value.phase==OutdoorRecordingPhase.FINISHED) return@io
+        if(mutable.value.phase==OutdoorRecordingPhase.FINISHED) return
         val mark=OutingMark(OutingMarkKind.INTERRUPT,now().toEpochMilli(),store.readJournal(meta.id).size);store.appendMark(meta.id,mark)
         marks+=mark;incomplete=true;session=null
         mutable.value=view(requireNotNull(store.loadRecording(meta.id)),OutdoorRecordingPhase.INTERRUPTED).copy(message=reason)
     }
-    suspend fun finish() = io {
+    suspend fun finish() = finishWithTicket(requireCommandTicket())
+    internal suspend fun finishWithTicket(ticket:String)=io {
+        requireCurrentTicket(ticket)
         check(mutable.value.phase in setOf(OutdoorRecordingPhase.RECORDING,OutdoorRecordingPhase.PAUSED,OutdoorRecordingPhase.INTERRUPTED))
         positionMutable.value=OutdoorLocationState()
         val meta=requireNotNull(metadata);val at=now()
@@ -159,9 +209,10 @@ class OutdoorRecordingRuntime(val store: OutingStore, private val now: () -> Ins
             store.appendMark(meta.id,OutingMark(OutingMarkKind.INTERRUPT,at.toEpochMilli(),store.readJournal(meta.id).size))
         }
         val current=session ?: OutdoorUse.Session.restore(requireNotNull(store.loadRecording(meta.id)).copy(phase=RecorderPhase.PAUSED),store.readMarks(meta.id),meta.plannedM,store)
-        current.stop(at);marks=store.readMarks(meta.id).toMutableList();session=null;guidance?.close()
+        current.stop(at);marks=store.readMarks(meta.id).toMutableList();session=null
+        val guidanceProblem=guidance?.closeOutcome()
         departureZone=null;lastSampleUse=null;noticeMutable.value=null
-        mutable.value=view(requireNotNull(store.loadRecording(meta.id)),OutdoorRecordingPhase.FINISHED)
+        mutable.value=view(requireNotNull(store.loadRecording(meta.id)),OutdoorRecordingPhase.FINISHED).copy(message=guidanceProblem)
     }
     suspend fun publication(id: String): com.programmesport.OutdoorPublication = io {
         check(metadata?.id==id && mutable.value.phase==OutdoorRecordingPhase.FINISHED)
@@ -214,10 +265,59 @@ class OutdoorRecordingRuntime(val store: OutingStore, private val now: () -> Ins
         } else io { MeasuredTrace.read(store, id) }
     }
     suspend fun delete(id: String) = io {
-        check(!serviceAttached || metadata?.id!=id) { "Terminez le suivi avant sa suppression." }
+        check(!serviceAttached || metadata?.id!=id) { "Termine le suivi avant sa suppression." }
+        deleteLocked(id)
+    }
+    /** Same lock order as restore: runtime, journal transaction, then private-file mutation. */
+    internal suspend fun deleteConfirmed(id:String,expected:OutdoorRecordedView,ticket:String,
+        repository:com.programmesport.Repository,association:com.programmesport.OutdoorJournalReceipt?) = withContext(Dispatchers.IO) {
+        val context=currentCoroutineContext()
+        lock.withLock {
+            fun requireUnchanged() {
+                check(currentTicket(ticket) && metadata?.id==id && mutable.value===expected &&
+                    expected.phase==OutdoorRecordingPhase.FINISHED && !serviceAttached) {"OUTDOOR_DISCARD_CHANGED"}
+            }
+            requireUnchanged()
+            repository.deleteOutdoorTraceIfUnchanged(id,association) {
+                context.ensureActive()
+                requireUnchanged()
+                deleteLocked(id)
+            }
+        }
+    }
+    private fun deleteLocked(id:String) {
         store.deleteRecording(id)
         if(metadata?.id==id) {metadata=null;session=null;departureZone=null;lastSampleUse=null;noticeMutable.value=null;mutable.value=OutdoorRecordedView()}
         historyMutable.value=historyMutable.value.filterNot {it.id==id}
+    }
+    /** Global erasure must never mistake an asynchronous STOP command for a stopped producer. */
+    internal suspend fun purgeForLocalReset(purgeRelated: suspend () -> Unit) = withContext(Dispatchers.IO) {
+        lock.withLock {
+            if (serviceAttached || mutable.value.phase in setOf(OutdoorRecordingPhase.RECORDING,
+                    OutdoorRecordingPhase.PAUSED, OutdoorRecordingPhase.INTERRUPTED))
+                throw OutdoorLocalResetRefused(OutdoorLocalResetProblem.RECORDING_NOT_STOPPED)
+            // A newly constructed owner can still have an interrupted recording on disk.
+            // No refresh/guidance initialization is needed to refuse it before the first purge.
+            val unfinished=try {
+                store.ids().any { id -> checkNotNull(store.loadRecording(id)) {
+                    "Outdoor recording state unavailable."
+                }.phase!=RecorderPhase.STOPPED }
+            } catch (cancelled:kotlinx.coroutines.CancellationException) {throw cancelled}
+            catch (failure:Exception) {throw OutdoorLocalResetRefused(OutdoorLocalResetProblem.PURGE_INCOMPLETE,failure)}
+            if(unfinished) throw OutdoorLocalResetRefused(OutdoorLocalResetProblem.RECORDING_NOT_STOPPED)
+            synchronized(admissionLock) {resetting=true;admission=UUID.randomUUID().toString()}
+            try {
+                // START, RESUME, GPS callbacks and a late onDestroy interrupt all use this mutex.
+                // The owner first joins map/altitude preparation, then purges its related stores.
+                purgeRelated()
+                store.ids().forEach { id -> check(store.deleteRecording(id)) { "Outdoor erasure not acknowledged." } }
+                check(store.ids().isEmpty()) { "Outdoor recordings remain after erasure." }
+                metadata=null;session=null;marks.clear();incomplete=false
+                departureZone=null;lastSampleUse=null;noticeMutable.value=null
+                historyMutable.value=emptyList();restoredMutable.value=null
+                positionMutable.value=OutdoorLocationState();mutable.value=OutdoorRecordedView()
+            } finally {synchronized(admissionLock) {resetting=false}}
+        }
     }
     fun showNotice(card: OutingNotification.Card) { noticeMutable.value=card }
     fun clearNotice() { noticeMutable.value=null }
@@ -243,6 +343,36 @@ class OutdoorRecordingRuntime(val store: OutingStore, private val now: () -> Ins
         session=null;positionMutable.value=OutdoorLocationState();incomplete=true
         mutable.value=mutable.value.copy(phase=if(metadata==null) OutdoorRecordingPhase.EMPTY else OutdoorRecordingPhase.INTERRUPTED,incomplete=true,message=message)
     }
+    internal suspend fun failClosedFromService(owner:String,ticket:String,message:String)=io {
+        if(serviceOwner!=owner || !currentTicket(ticket)) return@io
+        // A rejected new START must not turn a previous committed STOP into an
+        // interrupted outing. Read the current identity, never trust an older UI view.
+        val saved=try { metadata?.id?.let {store.loadRecording(it)} }
+            catch (_: Exception) { null }
+        if(saved?.phase==RecorderPhase.STOPPED) {
+            session=null;positionMutable.value=OutdoorLocationState();noticeMutable.value=null
+            marks=store.readMarks(saved.id).toMutableList()
+            mutable.value=view(saved,OutdoorRecordingPhase.FINISHED).copy(message=guidance?.cleanupProblem
+                ?: "La sortie terminée est conservée. La commande n'a pas abouti.")
+            return@io
+        }
+        session=null;positionMutable.value=OutdoorLocationState();incomplete=true
+        val current=if(mutable.value.metadata?.id==metadata?.id) mutable.value else try {
+            requireNotNull(saved)
+            marks=store.readMarks(saved.id).toMutableList()
+            view(saved,OutdoorRecordingPhase.INTERRUPTED)
+        } catch (_: Exception) { OutdoorRecordedView(metadata=metadata,incomplete=true) }
+        mutable.value=current.copy(phase=if(metadata==null) OutdoorRecordingPhase.EMPTY else OutdoorRecordingPhase.INTERRUPTED,incomplete=true,message=message)
+    }
+    /** Per-fix presentation uses current scalars, without copying or rescanning the raw trace. */
+    private fun liveView(saved: RecordingMetrics): OutdoorRecordedView {
+        val report=RecordingRecovery.Report(saved.id,saved.distanceM,saved.movingMs,null,saved.averageSpeedMps,null,
+            saved.paceSecondsPerKm,saved.ascentM,saved.descentM,saved.elevationPartial,
+            setOf(RecordingRecovery.Gap.INSTANT_SPEED_NOT_IN_JOURNAL,RecordingRecovery.Gap.ELAPSED_NOT_IN_JOURNAL))
+        return OutdoorRecordedView(metadata,OutdoorRecordingPhase.RECORDING,report,saved.acceptedSamples,
+            saved.rejectedSamples,incomplete || saved.acceptedSamples==0 || saved.hasGap,lastMeasureAt=saved.lastMeasureAt)
+    }
+
     private fun view(saved: RecordingSummary,phase: OutdoorRecordingPhase): OutdoorRecordedView {
         val good=saved.samples.count {it.use in setOf(SampleUse.ACCEPTED,SampleUse.STILL)}
         // The live recorder already owns the measured counters. Replaying every historical

@@ -21,7 +21,8 @@ import org.robolectric.annotation.GraphicsMode
 @Config(sdk=[34,36],qualifiers="fr-rFR-w411dp-h891dp",application=TestSportApplication::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class CoachJourneyTest {
-    @get:Rule val compose=createAndroidComposeRule<MainActivity>()
+    @get:org.junit.Rule(order=0) val restoreOwner=RestoreBackupOwnerRule()
+    @get:Rule(order=1) val compose=createAndroidComposeRule<MainActivity>()
     private fun vm()=ViewModelProvider(compose.activity)[AppModel::class.java]
     private fun settled(test:()->Boolean) { compose.waitUntil(15000) { compose.onAllNodes(isRoot()).fetchSemanticsNodes();!vm().busy.value && test() } }
     private fun click(text:String) {
@@ -67,6 +68,59 @@ class CoachJourneyTest {
             compose.onAllNodesWithText("Voir la séance complète").fetchSemanticsNodes().isNotEmpty()
         }
     }
+    @Test fun GoalSummaryKeepsTechnicalDetailsFoldedEvenForTheExpertInterface() {
+        setup()
+        val model=vm()
+        compose.repositoryFixture {model.repo.put("settings","preferences",Codec.json.encodeToString(model.state.value.settings.copy(interfaceLevel="expert")))}
+        settled {model.state.value.settings.interfaceLevel=="expert"}
+        val goals=model.state.value.goals
+        val activities=model.state.value.activities
+        compose.onNodeWithText("Traçabilité de l’analyse").assertDoesNotExist()
+        compose.onNodeWithText("Ce qui a changé depuis la dernière décision").assertDoesNotExist()
+        compose.onNodeWithTag("coach-goal-summary-run").assertTextContains("Mon 5 km",substring=true)
+            .assertTextContains("Cible",substring=true)
+        compose.awaitOrDump("the existing comparable-series reader has finished") {
+            compose.onAllNodesWithText("Repère non établi",substring=true).fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithTag("coach-details").performScrollTo().performClick()
+        compose.onNodeWithText("Traçabilité de l’analyse").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithTag("coach-goal-manage-run").assertExists()
+        compose.onNodeWithTag("coach-roadmap-run").assertExists()
+        compose.onNodeWithText("Ce qui a changé depuis la dernière décision").assertExists()
+        compose.onNodeWithTag("coach-details").performScrollTo().performClick()
+        compose.onNodeWithText("Traçabilité de l’analyse").assertDoesNotExist()
+        compose.onNodeWithText("Ce qui a changé depuis la dernière décision").assertDoesNotExist()
+        assertEquals(goals,model.state.value.goals)
+        assertEquals(activities,model.state.value.activities)
+    }
+
+    @Test fun ADisciplineDurationIsNotPresentedAsTheReferenceForAGlobalDistanceTarget() {
+        setup();val model=vm();val now=System.currentTimeMillis()
+        val goal=Goal("multi","Objectif multisport","hybrid","general_hybrid",40.0,"km",1.0,null,GoalStatus.ACTIVE,now,now)
+        // Same measured mono-discipline fixture used by ActiveConsumersTest.
+        val ride=Activity("bike-reference","bike",now-3_600_000,"UTC",duration=1000,distanceM=25000.0,
+            sources=listOf(Source(Origin.MEASURED,"SYNTHETIC GPS",at=now-3_600_000)),activeDuration=800,
+            effortContinuity=EffortContinuity.PAUSES_DECLARED)
+        compose.repositoryFixture {
+            model.repo.put("goal",goal.id,Codec.json.encodeToString(goal))
+            model.repo.put("activity",ride.id,Codec.json.encodeToString(ride))
+        }
+        settled {model.state.value.goals.size==2 && model.state.value.activities.size==1}
+        val actual=GoalProgress.series(model.pack,goal,model.state.value.input(model.pack),model.state.value.tests,
+            model.state.value.observations,now).first()
+        assertEquals("s",actual.review.valueUnit);assertEquals(800.0,actual.review.latest!!.value,0.0)
+        val summary=compose.onNodeWithTag("coach-goal-summary-multi")
+        compose.awaitOrDump("the actual discipline reference is resolved") {
+            summary.fetchSemanticsNode().config[androidx.compose.ui.semantics.SemanticsProperties.Text]
+                .any {"800" in it.text || "par discipline" in it.text}
+        }
+        summary.assertTextContains("Cible 40 km",substring=true)
+            .assertTextContains("Repère par discipline dans les détails",substring=true)
+        assertFalse(summary.fetchSemanticsNode().config[androidx.compose.ui.semantics.SemanticsProperties.Text].any {"800" in it.text})
+        compose.onNodeWithTag("coach-details").performScrollTo().performClick()
+        compose.onNode(hasText("Discipline bike",substring=true) and hasText("800 s",substring=true)).assertExists()
+    }
+
     @Test fun ExplicitPriorityChoiceOverridesTheProgramEvenWhenEqualToTheOldStoredValue() {
         setup();val vm=vm();val now=System.currentTimeMillis()
         val goal=vm.state.value.goals.single()
@@ -131,6 +185,7 @@ class CoachJourneyTest {
         compose.onAllNodesWithText("Données insuffisantes pour une projection fiable.").onFirst().performScrollTo().assertExists()
         capture("analyse-sans-faux-resultat")
         val before=vm.state.value.goals.sortedBy {it.id}
+        restoreOwner.attach((compose.activity.application as TestSportApplication).fixtureJournalDatabase)
         compose.repositoryFixture {
             val backup=vm.repo.backup()
             vm.repo.reset()

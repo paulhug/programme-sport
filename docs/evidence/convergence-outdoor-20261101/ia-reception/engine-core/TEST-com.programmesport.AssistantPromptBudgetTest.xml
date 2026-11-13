@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.AssistantPromptBudgetTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-11-01T03:14:44.547Z" hostname="307fb7d058d1" time="0.044">
+  <properties/>
+  <testcase name="every profile can hold the real tool instructions plus a real question" classname="com.programmesport.AssistantPromptBudgetTest" time="0.03"/>
+  <testcase name="the token estimate is pessimistic compared with the reporting one" classname="com.programmesport.AssistantPromptBudgetTest" time="0.005"/>
+  <testcase name="the conversation prompt is far smaller than the extraction prompt" classname="com.programmesport.AssistantPromptBudgetTest" time="0.001"/>
+  <testcase name="a window smaller than the instructions is refused with an actionable sentence" classname="com.programmesport.AssistantPromptBudgetTest" time="0.004"/>
+  <testcase name="the request budget reserves the output tokens" classname="com.programmesport.AssistantPromptBudgetTest" time="0.003"/>
+  <testcase name="every profile holds the conversation instructions with room to spare" classname="com.programmesport.AssistantPromptBudgetTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

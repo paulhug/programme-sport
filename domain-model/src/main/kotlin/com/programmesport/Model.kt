@@ -457,7 +457,15 @@ data class Activity(
      * peut PAS être conclu.
      */
     val effortContinuity: EffortContinuity = EffortContinuity.PAR_DEFAULT,
+    /** Voluntary confirmation of one original course occurrence; absent in historical/imported activities. */
+    @OptIn(kotlinx.serialization.ExperimentalSerializationApi::class)
+    @kotlinx.serialization.EncodeDefault(kotlinx.serialization.EncodeDefault.Mode.NEVER)
+    val course: ActivityCourseRef? = null,
 )
+
+/** Identity in the existing journal, not a second calendar: original midnight in the course's zone. */
+@Serializable
+data class ActivityCourseRef(val engagementId: String, val occurrenceDay: Long)
 
 @Serializable
 enum class ActivityState { PLANNED, PROPOSED, STARTED, COMPLETED, PARTIAL, ABANDONED, CANCELLED }
@@ -548,6 +556,14 @@ data class Goal(
     val programId: String? = null,
     val inheritProgramPriority: Boolean = false,
     val inheritProgramDeadline: Boolean = false,
+    /** Optional declared protocol context; absent in old Goal JSON and never read from notes. */
+    @OptIn(kotlinx.serialization.ExperimentalSerializationApi::class)
+    @kotlinx.serialization.EncodeDefault(kotlinx.serialization.EncodeDefault.Mode.NEVER)
+    val ambitionConfiguration: AmbitionConfiguration? = null,
+    /** Voluntarily adopted historical path; never inferred from notes or automatically recomposed. */
+    @OptIn(kotlinx.serialization.ExperimentalSerializationApi::class)
+    @kotlinx.serialization.EncodeDefault(kotlinx.serialization.EncodeDefault.Mode.NEVER)
+    val heldPath: HeldAmbitionPath? = null,
 )
 
 @Serializable

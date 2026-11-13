@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.ProgressGoalLifecycleJourneyTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:40:03.160Z" hostname="9539f5c5dc39" time="1.908">
+  <properties/>
+  <testcase name="pauseResumeArchiveAndUnarchiveUseTheSameDurableGoalAndKeepItsFacts" classname="com.programmesport.adaptive.ProgressGoalLifecycleJourneyTest" time="1.045"/>
+  <testcase name="returnFromALowGoalDetailRestoresTheHomeScrollPosition" classname="com.programmesport.adaptive.ProgressGoalLifecycleJourneyTest" time="0.437"/>
+  <testcase name="editingUsesTheExistingGoalFormAndReturnsToTheSameProgressDetail" classname="com.programmesport.adaptive.ProgressGoalLifecycleJourneyTest" time="0.42"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

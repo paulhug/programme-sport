@@ -1,0 +1,10 @@
+
+EmptyStatesTourCaptureTest > tourOfEveryUniverseWithAnEmptyJournal STARTED
+
+EmptyStatesTourCaptureTest > tourOfEveryUniverseWithAnEmptyJournal FAILED
+    java.lang.IllegalStateException: Refusing a mismatched PNG/tree export
+        at com.programmesport.adaptive.EmptyStatesTourCaptureTest.capture(EmptyStatesTourCaptureTest.kt:72)
+        at com.programmesport.adaptive.EmptyStatesTourCaptureTest.tourOfEveryUniverseWithAnEmptyJournal(EmptyStatesTourCaptureTest.kt:106)
+
+EmptyStatesTourCaptureTest > tourOfTheSessionStudio STARTED
+

@@ -18,6 +18,7 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36], application = TestSportApplication::class)
 class CalibrationIntegrationTest {
+    @get:org.junit.Rule(order=0) val restoreOwner=RestoreBackupOwnerRule()
     @Test
     fun referenceStatusReplaysThroughCorrectionBackupAndRestoreWithoutDuplicatingActivity() =
         runBlocking {
@@ -27,6 +28,7 @@ class CalibrationIntegrationTest {
                         LocalDatabase::class.java,
                     )
                     .build()
+            restoreOwner.attach(db)
             val now = 100 * 86400000L
             val repo = Repository(db, Clock.fixed(Instant.ofEpochMilli(now), ZoneOffset.UTC))
             try {

@@ -122,6 +122,7 @@ class HealthHistory2027JourneyTest {
         // La colonne lue par défaut est la dernière qui a des mesures : 2026, en cours, comparée à 2025.
         assertUnder("health-history-detail", "période incomplète : en cours")
         compose.onNodeWithTag("health-history-compare", useUnmergedTree = true).assertTextContains("Écart avec 2025", substring = true)
+        compose.onNodeWithText("Comment c’est calculé").performScrollTo().performClick()
         compose.onNodeWithTag("health-history-legend").assertTextContains("Colonne pâle : période incomplète", substring = true)
     }
 

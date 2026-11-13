@@ -1,0 +1,34 @@
+[
+  {
+    "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\mandate-assistant\\app-ui\\src\\main\\kotlin\\com\\programmesport\\adaptive\\CloudAssistant.kt",
+    "Hash": "2BB216B996BD2318DC3AABD92443D16D6AAB7B503A3731ED5C4D4E46E58CAA47"
+  },
+  {
+    "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\mandate-assistant\\engine-core\\src\\main\\kotlin\\com\\programmesport\\CloudBudgetLedger.kt",
+    "Hash": "3E7A710D79ECA61BEA12A016EAB27C72CF0B17DA5B43249BFE7EF3DD267AC37F"
+  },
+  {
+    "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\mandate-assistant\\engine-core\\src\\main\\kotlin\\com\\programmesport\\AssistantToolbox.kt",
+    "Hash": "6542C3FEB07E3C97FAA30D2EB86D2499F1242349465BC13F0FAC76A84A3C4C0D"
+  },
+  {
+    "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\mandate-assistant\\app-ui\\src\\test\\kotlin\\com\\programmesport\\adaptive\\CloudConfirmedCostTest.kt",
+    "Hash": "1B4AAF712139A4C938DA0381D8A7DEB713FE14488B66DD8BFBFF131C5BD47F7E"
+  },
+  {
+    "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\mandate-assistant\\engine-core\\src\\test\\kotlin\\com\\programmesport\\CloudBudgetLedgerTest.kt",
+    "Hash": "333DAA600422C08C7A624040A785AA5D5B54F5D40C7E197600ED284502A7FC7C"
+  },
+  {
+    "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\mandate-assistant\\app-ui\\src\\test\\kotlin\\com\\programmesport\\adaptive\\CloudResponseSizeTest.kt",
+    "Hash": "59B4230D83E1C5B9FC5098FAC8CFA4DC4685C7BE39C6AD0FC7D517853C1EB61C"
+  },
+  {
+    "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\mandate-assistant\\app-ui\\src\\test\\kotlin\\com\\programmesport\\adaptive\\CloudToolRoundLimitTest.kt",
+    "Hash": "5F1211585CB6600A129885DCEA265535219CEA39A6B16B5F8937AA1DAA289866"
+  },
+  {
+    "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\mandate-assistant\\app-ui\\src\\test\\kotlin\\com\\programmesport\\adaptive\\CloudReceptionContractTest.kt",
+    "Hash": "E0EBA002DF59A8DE3AC845073AC2F01FD7B5E3C480683AAA8F2C3B797EF8CAFE"
+  }
+]

@@ -1,0 +1,13 @@
+{
+  "originalCounts": {
+    "tests": 2702,
+    "failures": 117,
+    "errors": 0,
+    "skipped": 5
+  },
+  "failedCases": 117,
+  "coveredCases": 117,
+  "missingCases": [],
+  "failedClasses": 56,
+  "note": "Coverage by received source class, not a green test claim. Semantic correctness still needs targeted qualification."
+}

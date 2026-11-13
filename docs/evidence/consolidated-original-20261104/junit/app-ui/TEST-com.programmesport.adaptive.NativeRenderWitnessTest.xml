@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.NativeRenderWitnessTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-11-04T02:36:39.709Z" hostname="9539f5c5dc39" time="0.011">
+  <properties/>
+  <testcase name="beginAndEndPurgeAllAggregatesAndDisabledEventsAreIgnored" classname="com.programmesport.adaptive.NativeRenderWitnessTest" time="0.003"/>
+  <testcase name="intervalStorageIsConstantSizeAndTotalsSaturateWithoutOverflow" classname="com.programmesport.adaptive.NativeRenderWitnessTest" time="0.005"/>
+  <testcase name="optInCountsOnlyEventsDuringTheLocalDiagnosticAndErasesOnClose" classname="com.programmesport.adaptive.NativeRenderWitnessTest" time="0.001"/>
+  <testcase name="oldStyleAndDisposedRendererCannotLookReadyOrProduceFreshFrames" classname="com.programmesport.adaptive.NativeRenderWitnessTest" time="0.0"/>
+  <testcase name="backwardTimesAndDetachedEventsCannotCreateDurationsOrCounts" classname="com.programmesport.adaptive.NativeRenderWitnessTest" time="0.001"/>
+  <testcase name="monotonicMilestonesSeparateStyleTilesAndPostStyleFrames" classname="com.programmesport.adaptive.NativeRenderWitnessTest" time="0.0"/>
+  <testcase name="alreadyReadyAtBeginDoesNotInventLoadingMilestones" classname="com.programmesport.adaptive.NativeRenderWitnessTest" time="0.0"/>
+  <testcase name="newGenerationCannotReuseOldStyleOrCompleteFrameMilestones" classname="com.programmesport.adaptive.NativeRenderWitnessTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

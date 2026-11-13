@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.AssistantOriginReceptionTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-11-01T03:17:58.876Z" hostname="307fb7d058d1" time="7.104">
+  <properties/>
+  <testcase name="portraitKeyboardSizedViewportAtTwoHundredPercentKeepsAnActualReturn" classname="com.programmesport.adaptive.AssistantOriginReceptionTest" time="4.798"/>
+  <testcase name="portraitLongAnswerKeepsAnActualReturn" classname="com.programmesport.adaptive.AssistantOriginReceptionTest" time="0.444"/>
+  <testcase name="shortLandscapeAtTwoHundredPercentKeepsAnActualReturn" classname="com.programmesport.adaptive.AssistantOriginReceptionTest" time="0.486"/>
+  <testcase name="keyboardSizedViewportAtTwoHundredPercentKeeepsTheReturnWithoutStealingTranscriptSpace" classname="com.programmesport.adaptive.AssistantOriginReceptionTest" time="0.656"/>
+  <testcase name="shortLandscapeLongAnswerKeepsAnActualReturn" classname="com.programmesport.adaptive.AssistantOriginReceptionTest" time="0.326"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+]]></system-err>
+</testsuite>

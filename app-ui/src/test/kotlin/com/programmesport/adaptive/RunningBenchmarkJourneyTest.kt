@@ -22,7 +22,8 @@ import org.robolectric.annotation.GraphicsMode
 @Config(sdk = [34, 36], qualifiers = "fr-rFR-w411dp-h891dp", application = TestSportApplication::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class RunningBenchmarkJourneyTest {
-    @get:Rule val compose = createAndroidComposeRule<MainActivity>()
+    @get:Rule(order=0) val restoreOwner=RestoreBackupOwnerRule()
+    @get:Rule(order=1) val compose = createAndroidComposeRule<MainActivity>()
 
     private fun model(): AppModel {
         val vm = ViewModelProvider(compose.activity)[AppModel::class.java]
@@ -207,10 +208,13 @@ class RunningBenchmarkJourneyTest {
             .performScrollTo()
             .assertTextEquals("1800 secondes")
         capture("59-course-resultat")
+        val database=(compose.activity.application as TestSportApplication).fixtureJournalDatabase
         compose.repositoryFixture {
             val backup = vm.repo.backup()
             vm.repo.reset()
-            vm.repo.restore(Journal.inspect(Codec.json.encodeToString(backup)))
+            restoreOwner.attach(database)
+            val receipt=vm.repo.restore(Journal.inspect(Codec.json.encodeToString(backup)))
+            assertAuthenticatedRestore(vm.repo,receipt,backup.entries,emptyList())
         }
         waitFor(vm) { vm.state.value.tests.size == 1 }
         assertEquals(5000.0, vm.state.value.tests.single().distanceM!!, 0.0)

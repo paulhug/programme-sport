@@ -1,0 +1,10 @@
+{
+  "compileExitCode": 0,
+  "testExitCode": 0,
+  "base": "8f6d13628da50a0b129f45f19571873b9b79cd1a",
+  "class": "com.programmesport.regional.RegionalMapTest",
+  "inputsUnchanged": true,
+  "productionJarsFromFullBuild": true,
+  "gradleRun": false,
+  "centralModified": false
+}

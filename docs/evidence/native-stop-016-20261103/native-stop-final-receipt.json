@@ -1,0 +1,56 @@
+{
+  "Commit": "f291149155f5abb1cb0531ca57c9d205ea1fd0bf",
+  "RuntimeSource": "9df4092461a2496aa23cfeb12f6dea148ebe00b6",
+  "RuntimeTree": "ab084ef53d1b3b9557dc4472f3f158fe0e1dd096",
+  "Host": "assistant-ipc016-green21",
+  "Pure": "mandate-litert016-stop-final-xml",
+  "Red": [
+    "assistant-ipc016-voluntary-red",
+    "assistant-ipc016-retirement-red",
+    "native-stop-quiescence-red-xml"
+  ],
+  "NativePhysical": "NOT QUALIFIED",
+  "LiteRt": "0.16.0 unchanged",
+  "Files": [
+    {
+      "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\mandate-assistant\\app-ui\\src\\main\\kotlin\\com\\programmesport\\adaptive\\InferenceService.kt",
+      "Hash": "6B3ACDF45673006C518DB274F1A510CF9096FCBC1EDD7AFB0431794B7C2177DF"
+    },
+    {
+      "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\mandate-assistant\\app-ui\\src\\main\\kotlin\\com\\programmesport\\adaptive\\LiteRtChat.kt",
+      "Hash": "31669C6384B5B6B4E8829AD47920FFCF1E6CEE575761BEA1A3691B4813672538"
+    },
+    {
+      "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\mandate-assistant\\app-ui\\src\\main\\kotlin\\com\\programmesport\\adaptive\\LocalAssistantRuntime.kt",
+      "Hash": "AD8C33678E90968CDC9C460462C630DECA613890B4639A90583A570956B6FC7F"
+    },
+    {
+      "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\mandate-assistant\\app-ui\\src\\main\\kotlin\\com\\programmesport\\adaptive\\NativeChatStop.kt",
+      "Hash": "D3FE8AE3CC76AEFAC9894449AE19C2BA808CBF9E860EDDD97F73DEDF5AC36C2D"
+    },
+    {
+      "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\mandate-assistant\\app-ui\\src\\main\\kotlin\\com\\programmesport\\adaptive\\NativeInferenceEngine.kt",
+      "Hash": "B13572EC38BF193A3EC66C71B719C4A3A8933EDBEF5A48565D1C282A97415025"
+    },
+    {
+      "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\mandate-assistant\\app-ui\\src\\main\\kotlin\\com\\programmesport\\adaptive\\RemoteInferenceClient.kt",
+      "Hash": "BF0FEABC8CE1F2F3E1C31C4AB1D35743AC8AD7955A5001F02F20B97531D9D60A"
+    },
+    {
+      "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\mandate-assistant\\app-ui\\src\\test\\kotlin\\com\\programmesport\\adaptive\\InferencePreparationRaceTest.kt",
+      "Hash": "31D41A7E90DC4F320D59B2C450CB030CBF953E3FAF6AB1800F96B91A7FC9EA2E"
+    },
+    {
+      "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\mandate-assistant\\app-ui\\src\\test\\kotlin\\com\\programmesport\\adaptive\\NativeStopReceptionTest.kt",
+      "Hash": "F0B6DD70E412EC05E4E395B9E08BC238D38228E6F1259A94E885527B69AEBE28"
+    },
+    {
+      "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\mandate-assistant\\app-ui\\src\\test\\kotlin\\com\\programmesport\\adaptive\\NativeTaskWorkerTest.kt",
+      "Hash": "0E11C749DDB77FC8A70318E559FE84446012303C83F58582C1F79685FE72A209"
+    },
+    {
+      "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\mandate-assistant\\app-ui\\src\\test\\kotlin\\com\\programmesport\\adaptive\\NativeChatStopQuiescenceTest.kt",
+      "Hash": "3F26C0AF34BE66EF2351D449C2E9BFFB33F17707D1C08F40091EE83687DCE4C4"
+    }
+  ]
+}

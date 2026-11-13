@@ -1,0 +1,453 @@
+diff --git a/app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt b/app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt
+index f41ce013..3ee2ddd6 100644
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt
+@@ -496,7 +496,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
+                 val forbidHealth = cloud && !cloudPreferences.healthConsent
+                 val result = interpretAssistant(repo, state, pack, backend, prompt, conversation, cloudEnabled = cloud, forbidHealth = forbidHealth,
+                     arbiter = if (cloud && forced == "AUTO") { t, p -> cloudArbiter.verdict(t, p) } else null,
+-                    externalTools = if (!cloud) emptyList() else listOfNotNull(WeatherTool(), RouteTool(routeController, locate = { currentPosition(getApplication()) },
++                    externalTools = if (!cloud) listOf(CheminTool({ repo.ambitionFacts(pack) }, pack, com.programmesport.experience.ambition.AmbitionScenes::capacityLabelFr), PourquoiCheminTool(repo, pack)) else listOfNotNull(WeatherTool(), CheminTool({ repo.ambitionFacts(pack) }, pack, com.programmesport.experience.ambition.AmbitionScenes::capacityLabelFr), PourquoiCheminTool(repo, pack), RouteTool(routeController, locate = { currentPosition(getApplication()) },
+                         searchNear = { query, around -> placeSearch.search(query, placesOnly = true, around = around) },
+                         osmNear = { category, box -> osmSearch.lookup(box, category, java.time.LocalDate.now(java.time.ZoneOffset.UTC).toString()) }),
+                         TraceTool({ runCatching { (getApplication<android.app.Application>() as SportApplication).outdoorRecording.store }.getOrNull() }),
+diff --git a/app-ui/src/main/kotlin/com/programmesport/adaptive/CheminTool.kt b/app-ui/src/main/kotlin/com/programmesport/adaptive/CheminTool.kt
+new file mode 100644
+index 00000000..1849481f
+--- /dev/null
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/CheminTool.kt
+@@ -0,0 +1,89 @@
++package com.programmesport.adaptive
++
++import com.programmesport.*
++import com.programmesport.chemin.AmbitionUnderstanding
++import com.programmesport.chemin.c4.CheminProjector
++import com.programmesport.chemin.c4.CheminVoice
++import com.programmesport.chemin.c4.PathFacts
++import com.programmesport.chemin.c6.AmbitionAdoption
++import com.programmesport.chemin.c6.AmbitionProtocols
++import kotlinx.serialization.json.JsonObject
++import kotlinx.serialization.json.buildJsonObject
++import kotlinx.serialization.json.put
++
++/**
++ * D-36 : un seul outil, branché sur la façade C4 de Codex. Compose TOUTES les ambitions adoptées
++ * (compréhension confirmée à l'adoption) en un seul appel. Lecture seule : PathProject.writes=false.
++ */
++internal class CheminTool(
++    private val facts: suspend () -> PathFacts,
++    private val pack: Pack,
++    private val label: (String) -> String,
++) : ExternalTool {
++    override val spec = ToolSpec("composer_chemin",
++        "Compose le chemin commun des ambitions adoptées par la personne (Le Chemin). Rend le verdict, les exigences, " +
++            "les mesures à faire et les séances proposées sans horaire. N'écrit rien : le chemin s'adopte dans l'Atelier Ambitions.",
++        buildJsonObject { put("type", "object"); put("properties", buildJsonObject {}) })
++
++    override suspend fun run(arguments: JsonObject): ToolOutput {
++        val f = facts()
++        val goals = f.journal.entries.filter { it.kind == "goal" && !it.deleted }
++            .mapNotNull { runCatching { Codec.json.decodeFromString<Goal>(it.payload) }.getOrNull() }
++            .filter { AmbitionAdoption.isAmbition(it) && it.status == GoalStatus.ACTIVE }
++            .sortedBy { it.id }.take(16)
++        if (goals.isEmpty()) return ToolOutput(CheminVoice.NO_AMBITION)
++        if (!f.understandingConfirmed) return ToolOutput(CheminVoice.NOT_CONFIRMED)
++        val specs = goals.map { AmbitionUnderstanding.understand(it.name) }
++        // Les précisions confirmées de chaque ambition sont rattachées à son index dans le projet commun.
++        val selections = goals.flatMapIndexed { i, g ->
++            runCatching { AmbitionProtocols.selections(g, pack) }.getOrDefault(emptyMap())
++                .map { (k, v) -> k.replaceFirst(Regex("^a0/"), "a$i/") to v }
++        }.toMap()
++        val project = CheminProjector.project(specs, f, selections)
++        check(!project.writes)
++        return ToolOutput(CheminVoice.summary(project, label))
++    }
++}
++
++/**
++ * D-36 / C7 : « pourquoi mon chemin a changé ». Pour chaque ambition adoptée et active, rejoue la même
++ * évaluation que l'écran Révisions (PathRevisionEngine.assess) et rend sa décision en phrases cadre.
++ * Lecture seule : la décision d'adopter reste dans P4.
++ */
++internal class PourquoiCheminTool(
++    private val ambitions: suspend () -> List<Goal>,
++    private val assess: suspend (Goal) -> Pair<com.programmesport.chemin.c7.PathRevisionKind, List<String>>?,
++) : ExternalTool {
++    constructor(repo: Repository, pack: Pack) : this(
++        ambitions = {
++            repo.ambitionFacts(pack).journal.entries.filter { it.kind == "goal" && !it.deleted }
++                .mapNotNull { runCatching { Codec.json.decodeFromString<Goal>(it.payload) }.getOrNull() }
++                .filter { AmbitionAdoption.isAmbition(it) && it.status == GoalStatus.ACTIVE }.sortedBy { it.id }.take(16)
++        },
++        assess = { goal ->
++            val read = repo.readAmbitionPath(goal.id, pack)
++            val held = read.current
++            val before = read.before
++            if (held == null || before == null) null
++            else com.programmesport.chemin.c7.PathRevisionEngine.assess(held, before, read.facts,
++                AmbitionProtocols.selections(read.goal, pack), read.refusedProposalIds,
++                afterAmbitions = listOf(AmbitionUnderstanding.understand(read.goal.name))).let { it.kind to it.reasonsFr }
++        })
++
++    override val spec = ToolSpec("pourquoi_chemin_change",
++        "Explique si le chemin adopté de chaque ambition doit changer et pourquoi, d'après le journal (nouvelles mesures, " +
++            "disponibilité, douleur). N'écrit rien : une révision s'adopte dans la page de l'ambition.",
++        buildJsonObject { put("type", "object"); put("properties", buildJsonObject {}) })
++
++    override suspend fun run(arguments: JsonObject): ToolOutput {
++        val goals = ambitions()
++        if (goals.isEmpty()) return ToolOutput(CheminVoice.NO_AMBITION)
++        val lines = goals.map { g ->
++            val r = runCatching { assess(g) }.getOrElse { if (it is kotlin.coroutines.cancellation.CancellationException) throw it; null }
++            if (r == null) "« ${g.name} » : pas encore de chemin adopté, donc rien à réviser."
++            else CheminVoice.revisionLine(g.name, r.first, r.second)
++        }
++        return ToolOutput(lines.joinToString("\n") +
++            "\nRègles : n'ajoute aucune cause ni chiffre ; une révision se relit et s'adopte dans la page de l'ambition ; tu n'écris rien.")
++    }
++}
+diff --git a/engine-core/src/main/kotlin/com/programmesport/AssistantTurnRunner.kt b/engine-core/src/main/kotlin/com/programmesport/AssistantTurnRunner.kt
+index 8f6324ba..32f481f3 100644
+--- a/engine-core/src/main/kotlin/com/programmesport/AssistantTurnRunner.kt
++++ b/engine-core/src/main/kotlin/com/programmesport/AssistantTurnRunner.kt
+@@ -180,7 +180,9 @@ object AssistantTurnRunner {
+         val intent = plan.topic.label
+         val detail = AssistantBrevity.detailRequested(text)
+ 
+-        if (plan.capability != null) {
++        // D-36 : une question sur le Chemin d'ambitions va aux outils du Chemin, pas au catalogue générique.
++        val cheminAsked = CheminQuestion.matches(text) && externalTools.any { it.spec.name == "composer_chemin" || it.spec.name == "pourquoi_chemin_change" }
++        if (plan.capability != null && !cheminAsked) {
+             return Outcome(plan.fallback, plan, AssistantEngineReport(
+                 engine=AssistantEngine.DETERMINISTIC, reason=if(plan.capability.succeeded)AssistantFallbackReason.COMPUTED_ANSWER else AssistantFallbackReason.NONE,
+                 detail="Catalogue : ${plan.capability.capability} ; ${plan.capability.error?.name ?: "résultat du moteur"}. Aucune écriture.", intent=intent))
+@@ -200,6 +202,12 @@ object AssistantTurnRunner {
+ 
+         if (backend == null || !modelEnabled) {
+             val reason = if (backend == null) AssistantFallbackReason.MODEL_NOT_INSTALLED else AssistantFallbackReason.LOCAL_MODEL_DISABLED
++            // D-36 : sans modèle, une question sur le Chemin reçoit la phrase cadre et le résumé, lus par l'app.
++            cheminOffline(text, externalTools, raw = true)?.let { summary ->
++                return Outcome(com.programmesport.chemin.c4.CheminVoice.forPerson(summary), plan, AssistantEngineReport(
++                    engine = AssistantEngine.DETERMINISTIC, modelId = backend?.modelId.orEmpty(), reason = reason,
++                    detail = "Chemin composé par le moteur (composer_chemin) ; aucune écriture.", intent = intent))
++            }
+             return Outcome(plan.fallback, plan, AssistantEngineReport(
+                 engine = AssistantEngine.DETERMINISTIC, modelId = backend?.modelId.orEmpty(), reason = reason,
+                 detail = AssistantEngineDiagnosis.explanation(reason), intent = intent,
+@@ -238,11 +246,13 @@ object AssistantTurnRunner {
+         // D-30 : le modèle du téléphone n'a pas d'outils ; sur un sujet de terrain, il reçoit la fiche vérifiée et s'appuie dessus.
+         val offlineGuide = if (permittedHealthAnswer == null) FieldGuides.forOfflineQuestion(text)?.let { FieldGuides.excerptFr(it) } else null
+         val guideNote = offlineGuide?.let { "\n\n$it\nAppuie-toi sur cette fiche plutôt que sur ta mémoire, et dis qu'elle est dans Fiches terrain." }.orEmpty()
++        // D-36 : hors ligne, une question sur le Chemin reçoit le résumé fermé de composer_chemin (même sortie qu'en ligne).
++        val cheminNote = if (permittedHealthAnswer == null) cheminOffline(text, externalTools) else null
+         val healthTail = if(permittedHealthAnswer!=null)
+             "\nLe résultat calculé sera affiché tel quel. Choisis au plus deux paragraphes explicatifs pertinents parmi les suivants, recopiés exactement et séparés par une ligne. N’ajoute aucune autre phrase :\n"+
+                 AssistantHealthExplanation.paragraphs.joinToString("\n") else ""
+-        val message = head + (if (backend.supportsTools) "" else guideNote) + (if (permittedHealthAnswer == null) "\n\n" + (if (backend.supportsTools) AssistantBrevity.onlineInstruction(detail) else AssistantBrevity.instruction(detail)) else "") + healthTail
+-        val offlineMessage = if (backend.supportsTools && permittedHealthAnswer == null) head + guideNote + "\n\n" + AssistantBrevity.instruction(detail) else null
++        val message = head + (if (backend.supportsTools) "" else guideNote + cheminNote.orEmpty()) + (if (permittedHealthAnswer == null) "\n\n" + (if (backend.supportsTools) AssistantBrevity.onlineInstruction(detail) else AssistantBrevity.instruction(detail)) else "") + healthTail
++        val offlineMessage = if (backend.supportsTools && permittedHealthAnswer == null) head + guideNote + cheminNote.orEmpty() + "\n\n" + AssistantBrevity.instruction(detail) else null
+         val started = clock()
+         val requestedModelId = backend.modelId
+         val reply = try {
+@@ -321,6 +331,16 @@ object AssistantTurnRunner {
+         ))
+     }
+ 
++    private suspend fun cheminOffline(text: String, tools: List<ExternalTool>, raw: Boolean = false): String? {
++        if (!CheminQuestion.matches(text)) return null
++        val wanted = if (CheminQuestion.asksWhyChanged(text)) "pourquoi_chemin_change" else "composer_chemin"
++        val tool = tools.firstOrNull { it.spec.name == wanted } ?: tools.firstOrNull { it.spec.name == "composer_chemin" } ?: return null
++        val out = runCatching { tool.run(kotlinx.serialization.json.JsonObject(emptyMap())).text }
++            .getOrElse { if (it is kotlin.coroutines.cancellation.CancellationException) throw it; return null }
++        if (raw) return out
++        return "\n\nRésultat de ${tool.spec.name} (vérifié par l'app) :\n$out\nRéponds à partir de ce résultat seulement, en commençant par sa phrase cadre."
++    }
++
+     private fun failed(
+         plan: AssistantTurnPlan, modelId: String, intent: String,
+         reason: AssistantFallbackReason, message: String?, latency: Long,
+diff --git a/engine-core/src/main/kotlin/com/programmesport/chemin/c4/CheminQuestion.kt b/engine-core/src/main/kotlin/com/programmesport/chemin/c4/CheminQuestion.kt
+new file mode 100644
+index 00000000..f71eaa6c
+--- /dev/null
++++ b/engine-core/src/main/kotlin/com/programmesport/chemin/c4/CheminQuestion.kt
+@@ -0,0 +1,22 @@
++package com.programmesport
++
++/** D-36 : une question qui porte sur le chemin commun des ambitions (hors ligne, sans outils). */
++object CheminQuestion {
++    private val patterns = listOf(
++        Regex("\\b(mon|ton|notre) chemin\\b"),
++        Regex("\\bmes ambitions\\b"),
++        Regex("\\bcompos\\w* (mon|un|le) (chemin|plan|programme)\\b"),
++        Regex("\\b(plan|programme|préparation) pour (mon|mes) (ambition|objectif)s?\\b"),
++        Regex("\\bcomment (atteindre|réaliser|préparer) (mon|mes) (ambition|objectif)s?\\b"),
++    )
++    private val why = Regex("\\bpourquoi\\b.*\\b(chemin|programme|plan)\\b.*\\b(chang|modifi|bougé|révis)|\\b(chemin|programme|plan)\\b.*\\b(a changé|a été modifié|révis)")
++    /** « Pourquoi mon chemin a changé ? » : outil pourquoi_chemin_change plutôt que composer_chemin. */
++    fun asksWhyChanged(text: String): Boolean = why.containsMatchIn(text.lowercase().replace('’', '\''))
++
++    fun matches(text: String): Boolean {
++        if (asksWhyChanged(text) && Regex("\\b(mon|ton|le|mes) (chemin|programme|plan)").containsMatchIn(text.lowercase())) return true
++        val t = text.lowercase().replace('’', '\'')
++        if (Regex("\\bchemin (de randonnée|de terre|forestier|côtier)|\\bitinéraire|\\bsentier").containsMatchIn(t)) return false
++        return patterns.any { it.containsMatchIn(t) }
++    }
++}
+diff --git a/engine-core/src/main/kotlin/com/programmesport/chemin/c4/CheminVoice.kt b/engine-core/src/main/kotlin/com/programmesport/chemin/c4/CheminVoice.kt
+new file mode 100644
+index 00000000..9c04129b
+--- /dev/null
++++ b/engine-core/src/main/kotlin/com/programmesport/chemin/c4/CheminVoice.kt
+@@ -0,0 +1,81 @@
++package com.programmesport.chemin.c4
++
++/**
++ * D-36 (Claude) : ce que l'Assistant reçoit et dit d'un PathProject.
++ * Sortie fermée : sceau, exigences, tests à faire, séances (méthode + durée estimée).
++ * Jamais : date de rendez-vous (startAt), charge, allure, pourcentage, identifiant interne.
++ */
++object CheminVoice {
++    const val NOT_CONFIRMED = "Confirme d'abord ce que j'ai compris de ton ambition, dans l'Atelier Ambitions. Je ne compose pas un chemin sur une compréhension non confirmée."
++    const val NO_AMBITION = "Aucune ambition adoptée pour l'instant. Écris-la dans l'Atelier Ambitions : je pourrai ensuite composer son chemin."
++
++    /** Phrase cadre hors ligne par sceau ; le modèle peut la reformuler sans ajouter de fait. */
++    fun frame(seal: PathSeal, firstTest: String? = null, reason: String? = null): String = when (seal) {
++        PathSeal.BUILT -> "J'ai composé un chemin commun pour tes ambitions. Ouvre-le pour le relire avant de l'adopter."
++        PathSeal.ADAPTED -> "J'ai composé un chemin, avec des ajustements pour que tes ambitions tiennent ensemble. Les changements sont marqués."
++        PathSeal.ACCOMPANIED -> firstTest?.let { "Je peux t'accompagner, mais il me manque des mesures : commence par $it." }
++            ?: "Je peux t'accompagner, mais il me manque des mesures."
++        PathSeal.OUT_OF_SCOPE -> "Ça dépasse ce que l'app sait encadrer sans risque. Je te dis pourquoi, sans inventer de plan."
++        PathSeal.REFUSED -> reason?.let { "Je ne compose pas ce chemin : ${it.trimEnd('.')}." } ?: "Je ne compose pas ce chemin."
++    }
++
++    fun summary(project: PathProject, label: (String) -> String): String = buildString {
++        val firstTest = project.coverage.flatMap { it.reasonsFr }.firstOrNull { it.contains("test", true) || it.contains("mesur", true) }
++        appendLine("Phrase cadre : " + frame(project.seal, null, project.reasonsFr.firstOrNull()))
++        appendLine("Verdict du chemin commun : ${sealFr(project.seal)}.")
++        project.coverage.forEach { c ->
++            appendLine("- ${label(c.requirement.selection.capacityId)} (${importanceFr(c.requirement.importance)}) : ${sealFr(c.seal)}.")
++        }
++        if (firstTest != null) appendLine("Mesure à faire d'abord : ${clean(firstTest)}")
++        val sessions = project.sessions
++        if (sessions.isEmpty()) appendLine("Aucune séance proposée pour l'instant.")
++        else {
++            val minutes = sessions.mapNotNull { it.envelope?.estimatedMinutes }
++            appendLine("${sessions.size} séance(s) proposée(s)" + (if (minutes.isNotEmpty()) ", environ ${minutes.min()} à ${minutes.max()} min chacune" else "") +
++                ". Ce sont des propositions sans horaire, pas des rendez-vous.")
++        }
++        project.unknownsFr.take(3).forEach { appendLine("Inconnu : ${clean(it)}") }
++        append("Règles : ne cite ni date d'atteinte, ni pourcentage, ni niveau ; une capacité à mesurer reste inconnue. ")
++        append("Le chemin s'ouvre et s'adopte dans l'Atelier Ambitions ; tu n'écris rien.")
++    }
++
++    /** Version lisible du résumé, pour l'affichage direct sans modèle : sans les consignes au modèle. */
++    fun forPerson(summary: String): String = summary.lines()
++        .filterNot { it.startsWith("Règles :") || it.startsWith("Verdict du chemin commun") }
++        .joinToString("\n") { it.removePrefix("Phrase cadre : ") }.trim()
++
++    /** C7 (D-36) : phrase cadre de « pourquoi mon chemin a changé », par décision du moteur de révision. */
++    fun revisionFrame(kind: com.programmesport.chemin.c7.PathRevisionKind, cause: String? = null): String = when (kind) {
++        com.programmesport.chemin.c7.PathRevisionKind.STABLE -> "Ton chemin n'a pas besoin de changer : rien de nouveau ne le justifie."
++        com.programmesport.chemin.c7.PathRevisionKind.REVIEW -> "De nouvelles mesures comptent : je te propose de relire ton chemin. Rien ne bouge sans ta validation."
++        com.programmesport.chemin.c7.PathRevisionKind.RECOMPOSE -> (cause?.let { "Quelque chose a changé ($it) : " } ?: "Quelque chose a changé : ") +
++            "voici ce qui changerait. Rien ne bouge sans ta validation."
++        com.programmesport.chemin.c7.PathRevisionKind.SAFETY_HOLD -> "Par sécurité, les séances concernées sont suspendues tant que la douleur est là."
++        com.programmesport.chemin.c7.PathRevisionKind.UNAVAILABLE -> "Je ne peux pas réviser ce chemin pour l'instant."
++    }
++
++    fun revisionLine(ambition: String, kind: com.programmesport.chemin.c7.PathRevisionKind, reasonsFr: List<String>): String {
++        val reasons = reasonsFr.map { clean(it.replace("no_heavy", "pas d'effort intense")) }.filter { it.isNotBlank() }.take(2)
++        return "« $ambition » : " + revisionFrame(kind, reasons.firstOrNull()?.takeIf { kind == com.programmesport.chemin.c7.PathRevisionKind.RECOMPOSE }?.trimEnd('.')) +
++            (if (reasons.isNotEmpty() && kind != com.programmesport.chemin.c7.PathRevisionKind.RECOMPOSE) " " + reasons.joinToString(" ") else "")
++    }
++
++    fun sealFr(seal: PathSeal) = when (seal) {
++        PathSeal.BUILT -> "composé"
++        PathSeal.ADAPTED -> "composé avec ajustements"
++        PathSeal.ACCOMPANIED -> "accompagné, mesures manquantes"
++        PathSeal.OUT_OF_SCOPE -> "hors de ce que l'app sait encadrer"
++        PathSeal.REFUSED -> "refusé"
++    }
++
++    private fun importanceFr(i: RequirementImportance) = when (i) {
++        RequirementImportance.DETERMINING -> "déterminant"
++        RequirementImportance.IMPORTANT -> "important"
++        RequirementImportance.USEFUL -> "utile"
++    }
++
++    private val internalCode = Regex("\\b[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+\\b|\\b[a-z]+\\.[a-z_]+(?:\\[[^]]*])?")
++    private val percent = Regex("\\d+(?:[.,]\\d+)?\\s*%")
++    /** Retire codes internes et pourcentages des textes moteur avant de les donner au modèle. */
++    internal fun clean(text: String) = text.replace(internalCode, "").replace(percent, "").replace(Regex("\\s{2,}"), " ").trim()
++}
+diff --git a/engine-core/src/test/kotlin/com/programmesport/OfflineCheminTest.kt b/engine-core/src/test/kotlin/com/programmesport/OfflineCheminTest.kt
+new file mode 100644
+index 00000000..8c1fe7ef
+--- /dev/null
++++ b/engine-core/src/test/kotlin/com/programmesport/OfflineCheminTest.kt
+@@ -0,0 +1,82 @@
++package com.programmesport
++
++import java.time.ZoneId
++import kotlin.coroutines.Continuation
++import kotlin.coroutines.EmptyCoroutineContext
++import kotlin.coroutines.startCoroutine
++import kotlinx.serialization.json.JsonObject
++import kotlinx.serialization.json.buildJsonObject
++import org.junit.Assert.*
++import org.junit.Test
++
++/** D-36 hors ligne : le modèle du téléphone, sans outils, reçoit le résumé fermé de composer_chemin. */
++class OfflineCheminTest {
++    private fun <T> now(block: suspend () -> T): T {
++        var result: Result<T>? = null
++        block.startCoroutine(Continuation(EmptyCoroutineContext) { result = it })
++        return checkNotNull(result).getOrThrow()
++    }
++    private val pack = ContentPack.load()
++    private val world = AssistantWorld(pack, Input(emptyList(), emptyList(), emptyList(), pack.equipment, Settings()), emptyList(),
++        now = 1_790_000_000_000, zone = ZoneId.of("Europe/Paris"))
++    private class Capture(override val supportsTools: Boolean) : LocalChatBackend {
++        override val modelId = "synthetic"
++        val messages = mutableListOf<String>(); var offline: String? = null
++        override suspend fun chat(conversation: ChatConversation, message: String, onChunk: (String) -> Unit): ChatReply {
++            messages += message; offline = conversation.offlineMessage
++            return ChatReply("Je peux t'accompagner, mais il me manque des mesures.")
++        }
++    }
++    private class FakeChemin : ExternalTool {
++        var calls = 0
++        override val spec = ToolSpec("composer_chemin", "test", buildJsonObject {})
++        override suspend fun run(arguments: JsonObject): ToolOutput { calls++; return ToolOutput("Phrase cadre : Je peux t'accompagner, mais il me manque des mesures.\nVerdict du chemin commun : accompagné, mesures manquantes.") }
++    }
++
++    @Test fun thePhoneModelGetsTheClosedSummary() {
++        val phone = Capture(false); val tool = FakeChemin()
++        now { AssistantTurnRunner.run("Compose mon chemin pour mes ambitions", world, emptyList(), "t", "", phone, true, externalTools = listOf(tool)) }
++        assertEquals(1, tool.calls)
++        assertTrue(phone.messages.single(), phone.messages.single().contains("Résultat de composer_chemin"))
++        assertTrue(phone.messages.single().contains("Verdict du chemin commun"))
++    }
++
++    @Test fun theCloudFallbackCarriesItToo() {
++        val cloud = Capture(true)
++        now { AssistantTurnRunner.run("Où en est mon chemin ?", world, emptyList(), "t", "", cloud, true, externalTools = listOf(FakeChemin())) }
++        assertFalse(cloud.messages.single().contains("Résultat de composer_chemin"))
++        assertTrue(cloud.offline!!.contains("Résultat de composer_chemin"))
++    }
++
++    @Test fun aHikingPathOrAnOrdinaryQuestionDoesNotCallIt() {
++        listOf("Trouve-moi un sentier près de Cassis", "Quel temps demain ?", "Le chemin de randonnée est-il ouvert ?", "Trouve un chemin pour aller à la plage", "Le chemin le plus court vers le refuge ?").forEach { q ->
++            val phone = Capture(false); val tool = FakeChemin()
++            now { AssistantTurnRunner.run(q, world, emptyList(), "t", "", phone, true, externalTools = listOf(tool)) }
++            assertEquals(q, 0, tool.calls)
++        }
++        assertTrue(CheminQuestion.matches("Quel est mon chemin ?"))
++        assertTrue(CheminQuestion.matches("Fais-moi un plan pour mes objectifs"))
++    }
++
++    @Test fun withoutAnyModelTheAppShowsTheFrameItself() {
++        val tool = FakeChemin()
++        val turn = now { AssistantTurnRunner.run("Où en est mon chemin ?", world, emptyList(), "t", "", null, false, externalTools = listOf(tool)) }
++        assertEquals(1, tool.calls)
++        assertTrue(turn.answer, turn.answer.startsWith("Je peux t'accompagner, mais il me manque des mesures."))
++        assertFalse(turn.answer.contains("Phrase cadre")); assertFalse(turn.answer.contains("Règles"))
++        assertEquals(AssistantEngine.DETERMINISTIC, turn.report.engine)
++    }
++
++    @Test fun whyChangedUsesTheRevisionTool() {
++        val compose = FakeChemin()
++        val why = object : ExternalTool {
++            var calls = 0
++            override val spec = ToolSpec("pourquoi_chemin_change", "test", buildJsonObject {})
++            override suspend fun run(arguments: JsonObject): ToolOutput { calls++; return ToolOutput("« Courir » : Ton chemin n'a pas besoin de changer.") }
++        }
++        val phone = Capture(false)
++        now { AssistantTurnRunner.run("Pourquoi mon chemin a changé ?", world, emptyList(), "t", "", phone, true, externalTools = listOf(compose, why)) }
++        assertEquals(1, why.calls); assertEquals(0, compose.calls)
++        assertTrue(phone.messages.single().contains("Résultat de pourquoi_chemin_change"))
++    }
++}
+diff --git a/engine-core/src/test/kotlin/com/programmesport/chemin/c4/CheminVoiceTest.kt b/engine-core/src/test/kotlin/com/programmesport/chemin/c4/CheminVoiceTest.kt
+new file mode 100644
+index 00000000..940b8c37
+--- /dev/null
++++ b/engine-core/src/test/kotlin/com/programmesport/chemin/c4/CheminVoiceTest.kt
+@@ -0,0 +1,62 @@
++package com.programmesport.chemin.c4
++
++import com.programmesport.*
++import com.programmesport.chemin.*
++import org.junit.Assert.*
++import org.junit.Test
++
++/** D-36 : sortie fermée de l'Assistant sur un PathProject réel, faits synthétiques. */
++class CheminVoiceTest {
++    private val pack = ContentPack.load()
++    private val now = 1_800_000_000_000L
++    private fun facts(tests: List<TestResult> = emptyList()) = PathFacts(pack, SelfJournal(Input(emptyList(), emptyList(), emptyList(),
++        pack.equipment.map { it.copy(confirmed = true) }, Settings(easyPace = 390, timeZoneId = "UTC", weeklyMinutes = (1..7).associateWith { 180 })),
++        tests = tests), now, "synthetic-voice-1", true)
++    private val two = listOf(AmbitionUnderstanding.understand("Je veux courir 10 km en moins de 50 minutes."),
++        AmbitionUnderstanding.understand("Je veux tenir un dead hang de 60 secondes en pronation."))
++
++    @Test fun everySealHasAnOfflineFrameWithoutNumbersOrPromises() {
++        PathSeal.values().forEach { s ->
++            val f = CheminVoice.frame(s, firstTest = "le test 10 km", reason = "douleur active")
++            assertTrue(s.name, f.isNotBlank())
++            assertFalse(s.name, Regex("\\d+\\s*%|réussir|garanti|semaines").containsMatchIn(f))
++        }
++        assertTrue(CheminVoice.frame(PathSeal.ACCOMPANIED, "le test 10 km").contains("le test 10 km"))
++        assertTrue(CheminVoice.frame(PathSeal.REFUSED, reason = "douleur active.").endsWith("douleur active."))
++    }
++
++    @Test fun summaryOfOneCommonProjectNeverCarriesAppointmentsLoadsPercentagesOrIds() {
++        val project = CheminProjector.project(two, facts())
++        assertFalse(project.writes)
++        val text = CheminVoice.summary(project) { id -> "Libellé($id)".replace(Regex("[a-z_]+\\.[a-z_]+"), "lisible") }
++        assertTrue(text, text.contains("Verdict du chemin commun"))
++        assertTrue(text, text.contains("pas des rendez-vous") || text.contains("Aucune séance proposée"))
++        assertFalse(text, Regex("\\d+\\s*%").containsMatchIn(text))
++        assertFalse(text, Regex("\\b[A-Z]+_[A-Z_]+\\b").containsMatchIn(text))
++        assertFalse(text, Regex("\\b(?:energy|muscle|mobility|skill)\\.[a-z_]+").containsMatchIn(text))
++        assertFalse(text, Regex("\\d{1,2}:\\d{2}|\\bkg\\b|min/km").containsMatchIn(text))
++        project.sessions.forEach { assertNull("D-36 : jamais de rendez-vous", it.startAt) }
++    }
++
++    @Test fun cleanerRemovesInternalCodesAndPercentages() {
++        assertEquals("Mesure manquante pour", CheminVoice.clean("Mesure manquante pour energy.aerobic_base[modality=run] SCOPE_NOT_APPROVED 40 %"))
++    }
++}
++
++class CheminRevisionVoiceTest {
++    @Test fun everyRevisionKindHasAFrameAndLinesStayClean() {
++        com.programmesport.chemin.c7.PathRevisionKind.values().forEach { assertTrue(it.name, CheminVoice.revisionFrame(it).isNotBlank()) }
++        val l = CheminVoice.revisionLine("Courir 10 km", com.programmesport.chemin.c7.PathRevisionKind.SAFETY_HOLD,
++            listOf("Douleur active : no_heavy", "SCOPE_NOT_APPROVED energy.aerobic_base 40 %"))
++        assertTrue(l, l.startsWith("« Courir 10 km » : Par sécurité"))
++        assertTrue(l, l.contains("pas d'effort intense"))
++        assertFalse(l, l.contains("SCOPE_") || l.contains("energy.") || l.contains("%"))
++        val r = CheminVoice.revisionLine("X", com.programmesport.chemin.c7.PathRevisionKind.RECOMPOSE, listOf("Disponibilité passée de 1260 à 840 minutes."))
++        assertTrue(r, r.contains("Quelque chose a changé (Disponibilité passée de 1260 à 840 minutes)"))
++    }
++    @Test fun whyQuestionsRouteToTheRevisionTool() {
++        assertTrue(com.programmesport.CheminQuestion.asksWhyChanged("Pourquoi mon chemin a changé ?"))
++        assertTrue(com.programmesport.CheminQuestion.asksWhyChanged("pourquoi mon programme a été modifié"))
++        assertFalse(com.programmesport.CheminQuestion.asksWhyChanged("Compose mon chemin"))
++    }
++}
+diff --git a/experience-2027/src/main/kotlin/com/programmesport/experience/ambition/AmbitionAtelierScene.kt b/experience-2027/src/main/kotlin/com/programmesport/experience/ambition/AmbitionAtelierScene.kt
+index e4682dfe..e52ae68e 100644
+--- a/experience-2027/src/main/kotlin/com/programmesport/experience/ambition/AmbitionAtelierScene.kt
++++ b/experience-2027/src/main/kotlin/com/programmesport/experience/ambition/AmbitionAtelierScene.kt
+@@ -195,6 +195,8 @@ object AmbitionScenes {
+         .replace("C5", "la bibliothèque de méthodes").replace("ledger", "budget commun")
+         .replace("RunningPrograms", "le moteur de course").replace("GripPrograms", "le moteur de préhension")
+ 
++    /** D-36 : libellé lisible pour l'Assistant ; jamais l'identifiant. */
++    fun capacityLabelFr(id: String): String = names[id] ?: "une capacité à préciser"
+     private fun capacityName(id: String): String = names[id] ?: "Capacité à préciser : $id"
+     private val names = mapOf(
+         "energy.aerobic_base" to "Endurance aérobie", "energy.threshold" to "Seuil", "energy.max_aerobic_power" to "Puissance aérobie maximale",

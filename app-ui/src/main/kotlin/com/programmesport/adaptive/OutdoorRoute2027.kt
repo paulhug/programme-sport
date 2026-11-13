@@ -57,6 +57,7 @@ internal fun OutdoorRoute2027(
     onPrepare: (PrepItem) -> Unit = {},
     /** Montrer une distance quand le profil manque : l'hôte place le point sur la carte. */
     onShowAt: (Double) -> Unit = {},
+    actionTargetFr: String? = null,
 ) {
     var window by remember(scene.profile) { mutableStateOf<ClosedFloatingPointRange<Double>?>(null) }
     // Un passage ou une montée montrés : même point sur le profil et sur la carte (curseur partagé).
@@ -109,7 +110,7 @@ internal fun OutdoorRoute2027(
                         modifier = Modifier.testTag("outdoor-profile-next")) { Text("Point suivant ›") } })
                 val multi = p.runs.map { it.samples.first().leg }.distinct().size > 1 || p.gaps.isNotEmpty()
                 Text(cursor?.let { c -> OutdoorScenes.readingFr(c, multi) + (confidence?.at(c.distanceM)?.let { " · ${it.labelFr.lowercase()}" } ?: "") }
-                    ?: "Touchez ou glissez sur le profil : la carte montre le même point. Pincez pour agrandir une portion.",
+                    ?: "Touche ou glisse sur le profil : la carte montre le même point. Pince pour agrandir une portion.",
                     style = MaterialTheme.typography.bodyMedium, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }.testTag("outdoor-profile-reading"))
                 p.gaps.forEach { Text(it.labelFr, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.tertiary) }
                 relief?.let { r ->
@@ -154,6 +155,7 @@ internal fun OutdoorRoute2027(
         }
         terrain()
         Text(scene.cautionFr, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (onSave != null || onExport != null) actionTargetFr?.let { Text(it, Modifier.testTag("outdoor-action-target"), style=MaterialTheme.typography.bodySmall) }
         if (onSave != null || onExport != null) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             onSave?.let { Button(it, Modifier.weight(1f).heightIn(min = 48.dp).testTag("outdoor-save")) { Text("Enregistrer") } }
             onExport?.let { OutlinedButton(it, Modifier.weight(1f).heightIn(min = 48.dp).testTag("outdoor-export")) { Text("Exporter le tracé GPX") } }
@@ -228,7 +230,7 @@ internal fun RouteProfile2027(scene: RouteProfileScene, cursor: ProfileSample?, 
     }
     Canvas(Modifier.fillMaxWidth().height(height - 20.dp + foot).testTag("outdoor-profile")
         .semantics {
-            contentDescription = scene.descriptionFr + (hereM?.let { " Vous êtes à ${OutdoorScenes.km(it)} du départ." } ?: "") +
+            contentDescription = scene.descriptionFr + (hereM?.let { " Tu es à ${OutdoorScenes.km(it)} du départ." } ?: "") +
                 (ribbon?.let { " Praticabilité : ${it.shares.joinToString(", ") { s -> "${s.labelFr.lowercase()} ${OutdoorScenes.km(s.lengthM)}" }}." } ?: "") +
                 (window?.let { " Portion agrandie de ${km(it.start)} à ${km(it.endInclusive)}." } ?: "")
             customActions = listOfNotNull(
@@ -342,7 +344,7 @@ internal fun RouteProfile2027(scene: RouteProfileScene, cursor: ProfileSample?, 
         drawText(measurer.measure(if (window == null) "0" else km(w0), label), topLeft = Offset(l, axisY))
         hereM?.takeIf { it in w0..w1 }?.let { m ->
             drawLine(here, Offset(X(m), 0f), Offset(X(m), h), 2.5.dp.toPx())
-            val t = measurer.measure("vous", label.copy(color = here, fontWeight = FontWeight.Bold))
+            val t = measurer.measure("te", label.copy(color = here, fontWeight = FontWeight.Bold))
             drawText(t, topLeft = Offset((X(m) + 4.dp.toPx()).coerceAtMost(size.width - t.size.width), 0f))
         }
         cursor?.takeIf { it.distanceM in w0..w1 }?.let { c ->
@@ -386,17 +388,24 @@ internal fun OutdoorOuting2027(
     onCommand: ((OutingCommand2027)->Unit)? = null,
     onRecord: (() -> Unit)? = null,
     hasPlannedRoute: Boolean = true,
+    onDeleteRecording: (() -> Unit)? = null,
     map: @Composable (Modifier) -> Unit,
 ) {
     var cursor by remember(scene.profile) { mutableStateOf<ProfileSample?>(null) }
-    Column(Modifier.fillMaxSize().testTag("outing")) {
+    val secondaryActions: @Composable (Modifier)->Unit = { modifier ->
+        Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Button(onStop, Modifier.weight(1f).heightIn(min = 48.dp).testTag("outing-stop")) { Text(if(recording==null) "Arrêter le suivi" else "Ne plus suivre le tracé") }
+            OutlinedButton(onShowRoute, Modifier.weight(1f).heightIn(min = 48.dp).testTag("outing-route")) { Text(if(hasPlannedRoute) "Voir le parcours" else "Revenir à Outdoor") }
+        }
+    }
+    Column(Modifier.fillMaxSize().navigationBarsPadding().testTag("outing")) {
         Box(Modifier.weight(1f).fillMaxWidth().testTag("outing-map")) { map(Modifier.fillMaxSize()) }
         Surface(shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp), tonalElevation = 3.dp, modifier = Modifier.fillMaxWidth().then(if(recording!=null) Modifier.weight(1f,fill=false) else Modifier)) {
             Column(Modifier.heightIn(max = 480.dp).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 18.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Overline(scene.titleFr)
-                    recording?.let { OutingRecordingLine2027(it) }
+                if(recording?.phase!=OutdoorRecordingPhase2027.FINISHED) {
+                if(recording==null || hasPlannedRoute) Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    if(recording==null) Overline(scene.titleFr)
                     Text(scene.headlineFr, style = if (scene.reliable) MaterialTheme.typography.displaySmall else MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold, modifier = Modifier.semantics { heading(); liveRegion = LiveRegionMode.Polite }.testTag("outing-headline"))
                     scene.detailFr?.let { Text(it, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("outing-detail")) }
@@ -407,7 +416,7 @@ internal fun OutdoorOuting2027(
                         Box(Modifier.fillMaxWidth(f.toFloat()).fillMaxHeight().background(MaterialTheme.colorScheme.primary))
                     }
                 }
-                if (scene.metrics.isNotEmpty()) FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(24.dp),
+                if (recording==null && scene.metrics.isNotEmpty()) FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(24.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     scene.metrics.forEach { m ->
                         Column(Modifier.semantics(mergeDescendants = true) { }) {
@@ -430,21 +439,23 @@ internal fun OutdoorOuting2027(
                 }
                 terrain?.let {TerrainRibbon2027(it)}
                 scene.warnings.forEach { StatusRow(it) }
+                }
                 recordingControls?.invoke()
                 if(recording==null) {
                     Text("Cette sortie n'est pas enregistrée.",Modifier.testTag("outing-not-recorded"))
                     onRecord?.let { Button(it,Modifier.fillMaxWidth().testTag("outing-record")) {Text("Enregistrer")} }
                 }
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Button(onStop, Modifier.weight(1f).heightIn(min = 48.dp).testTag("outing-stop")) { Text(if(recording?.phase==OutdoorRecordingPhase2027.FINISHED) "Fermer le bilan" else if(recording==null) "Arrêter le suivi" else "Ne plus suivre le tracé") }
-                    OutlinedButton(onShowRoute, Modifier.weight(1f).heightIn(min = 48.dp).testTag("outing-route")) { Text(if(hasPlannedRoute) "Voir le parcours" else "Revenir à Outdoor") }
-                }
-                if(recording!=null && recording.phase!=OutdoorRecordingPhase2027.FINISHED)
-                    Text("L’enregistrement continue.",Modifier.testTag("outing-stop-note"))
-                Text(scene.cautionFr, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if(recording?.phase==OutdoorRecordingPhase2027.FINISHED) Button(onStop,Modifier.fillMaxWidth().testTag("outing-stop")) {Text("Fermer")}
+                else if(recording==null) secondaryActions(Modifier)
+                if(recording==null) Text(scene.cautionFr, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
-        key(recordingId) { recording?.let { r -> onCommand?.let { OutingCommandBar2027(r.phase,it) } } }
+        if(recording!=null && recording.phase!=OutdoorRecordingPhase2027.FINISHED) {
+            Surface(tonalElevation=3.dp,modifier=Modifier.fillMaxWidth()) {
+                secondaryActions(Modifier.padding(horizontal=20.dp,vertical=14.dp))
+            }
+        }
+        key(recordingId) { recording?.let { r -> onCommand?.let { OutingCommandBar2027(r.phase,it,onDeleteRecording) } } }
     }
 }
 

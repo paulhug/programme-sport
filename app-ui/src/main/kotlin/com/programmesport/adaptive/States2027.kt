@@ -31,7 +31,7 @@ import androidx.compose.ui.unit.dp
  */
 
 /** Un calcul local qui n'a pas abouti : rien n'est perdu, relancer a un sens. */
-internal const val UNAVAILABLE_FR = "Ce calcul n'a pas abouti. Vos données sont conservées ; vous pouvez le relancer."
+internal const val UNAVAILABLE_FR = "Calcul indisponible. Tes données sont conservées ; tu peux réessayer."
 
 /**
  * Lecture ou calcul en cours : barre indéterminée et la phrase de ce qui se fait. TalkBack l'annonce ([announce]) ;

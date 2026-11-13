@@ -1,0 +1,149 @@
+{
+  "runtime": "Kotlin 2.4.20 direct compiler, JVM21, pure filesystem/admission policies; no Android device",
+  "suites": [
+    {
+      "suite": "com.programmesport.adaptive.NativeFiveContinuityAdmissionTest",
+      "selected": 6,
+      "failed": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "aReaderAssertionFailureStillRestoresOnlyItsAlreadyAdmittedInitialFixture",
+          "skipped": false,
+          "failed": false
+        },
+        {
+          "name": "absentWrongAndUnboundedMarkersCannotAuthorizeCleanupFromAFailedBefore",
+          "skipped": false,
+          "failed": false
+        },
+        {
+          "name": "anAdmittedWriterOnlyInitializesWhileAnAdmittedReaderNeverResets",
+          "skipped": false,
+          "failed": false
+        },
+        {
+          "name": "bothExistingD20OptInsAndTheSpecificContinuityOptInRemainRequired",
+          "skipped": false,
+          "failed": false
+        },
+        {
+          "name": "aReusedWriterAndUncommittedOrSameProcessReaderNeverReachResetOrRestore",
+          "skipped": false,
+          "failed": false
+        },
+        {
+          "name": "allInstalledD20ActorsAndUidMustAgreeBeforeEitherPhaseCanMutate",
+          "skipped": false,
+          "failed": false
+        }
+      ]
+    },
+    {
+      "suite": "com.programmesport.adaptive.NativeFiveContinuityNamespaceTest",
+      "selected": 9,
+      "failed": 0,
+      "skipped": 4,
+      "cases": [
+        {
+          "name": "expectedCheckpointFilesCanNeverBeLinksEvenToAnotherExpectedSibling",
+          "skipped": true,
+          "failed": false
+        },
+        {
+          "name": "existingRunDirectoryIsOnlyObservedAndNeverChanged",
+          "skipped": false,
+          "failed": false
+        },
+        {
+          "name": "traversalSeparatorsAndUnboundedRunIdsAreRefused",
+          "skipped": false,
+          "failed": false
+        },
+        {
+          "name": "unavailableParentAndNonDirectoryRunRefuseWithoutDeletingAnything",
+          "skipped": false,
+          "failed": false
+        },
+        {
+          "name": "danglingAndOutsideRootLinksAreRefusedWithoutRepair",
+          "skipped": true,
+          "failed": false
+        },
+        {
+          "name": "unknownFilesAndDirectoriesRefuseWithoutRemovingTheUnexpectedEntry",
+          "skipped": false,
+          "failed": false
+        },
+        {
+          "name": "canonicalParentIsAcquiredBeforeComparingTheSyntheticChild",
+          "skipped": false,
+          "failed": false
+        },
+        {
+          "name": "metadataLinksOutsideTheRunRefuseBeforeAnyContentRead",
+          "skipped": true,
+          "failed": false
+        },
+        {
+          "name": "rootLinksToSiblingsAreRefusedEvenWhenTheirTargetStaysInThePrivateParent",
+          "skipped": true,
+          "failed": false
+        }
+      ]
+    },
+    {
+      "suite": "com.programmesport.adaptive.NativeFiveContinuityPolicyTest",
+      "selected": 9,
+      "failed": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "readyDataFromAnotherRunSourceOrPhaseCannotBeResumed",
+          "skipped": false,
+          "failed": false
+        },
+        {
+          "name": "evenASelfConsistentCheckpointNeedsABoundedRunAndRealSourceSha",
+          "skipped": false,
+          "failed": false
+        },
+        {
+          "name": "anInvalidWriterOrImpossibleCheckpointClockCannotQualifyDeath",
+          "skipped": false,
+          "failed": false
+        },
+        {
+          "name": "anotherSuiteOrAnExpandedMethodCannotBorrowTheFiveOptIn",
+          "skipped": false,
+          "failed": false
+        },
+        {
+          "name": "pathTraversalAndUnboundedRunIdsAreRefusedAtBothPhases",
+          "skipped": false,
+          "failed": false
+        },
+        {
+          "name": "aReaderRequiresItsCommittedRootAndCannotReplayACompletedReceipt",
+          "skipped": false,
+          "failed": false
+        },
+        {
+          "name": "onlyTheTwoExactMethodAndPhasePairsCanEnter",
+          "skipped": false,
+          "failed": false
+        },
+        {
+          "name": "aRepeatedWriterCannotOverwriteAnIncompleteOrCompletedRun",
+          "skipped": false,
+          "failed": false
+        },
+        {
+          "name": "anIndependentReaderMustHaveBothANewPidAndANewerBirthAfterCommit",
+          "skipped": false,
+          "failed": false
+        }
+      ]
+    }
+  ]
+}

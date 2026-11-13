@@ -1,0 +1,21 @@
+[
+  "bash",
+  "/workspace/qualification-source19/gradle-source19.sh",
+  "-I",
+  "/workspace/qualification-source19/test-home.init.gradle",
+  "--continue",
+  "--dependency-verification=strict",
+  "--no-build-cache",
+  ":engine-core:test",
+  "--tests",
+  "com.programmesport.chemin.c4.D49MarathonBaseTest",
+  "--tests",
+  "com.programmesport.chemin.c4.D49MarathonAdmissionTest",
+  "--tests",
+  "com.programmesport.chemin.c4.D49NullTimezoneTest",
+  ":app-ui:testDebugUnitTest",
+  "--tests",
+  "com.programmesport.adaptive.ChaptersJourneyTest.chapterObjectsExposeOpenAndAskTalkBackActions",
+  ":app-ui:compileDebugAndroidTestKotlin",
+  ":app-ui:lintDebug"
+]

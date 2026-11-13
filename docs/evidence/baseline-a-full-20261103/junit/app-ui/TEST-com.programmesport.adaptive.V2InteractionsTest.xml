@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.V2InteractionsTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:47:06.156Z" hostname="9539f5c5dc39" time="0.979">
+  <properties/>
+  <testcase name="largeTypeNavigationAndMetricUnitsFitInBothThemesAndChartGapsRemainInspectable" classname="com.programmesport.adaptive.V2InteractionsTest" time="0.902"/>
+  <testcase name="systemAnimationSettingIsObservedWhileTheScreenIsOpen" classname="com.programmesport.adaptive.V2InteractionsTest" time="0.067"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

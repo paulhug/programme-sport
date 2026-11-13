@@ -1,0 +1,291 @@
+Compiled from "SdkLocator.kt"
+public final class com.android.build.gradle.internal.SdkLocator {
+  public static final com.android.build.gradle.internal.SdkLocator INSTANCE;
+
+  private static java.io.File sdkTestDirectory;
+
+  public static final java.lang.String ANDROID_HOME_SYSTEM_PROPERTY;
+
+  private static com.android.build.gradle.internal.SdkLocationSourceSet cachedSdkLocationKey;
+
+  private static com.android.build.gradle.internal.SdkLocation cachedSdkLocation;
+
+  private com.android.build.gradle.internal.SdkLocator();
+    Code:
+       0: aload_0
+       1: invokespecial #8                  // Method java/lang/Object."<init>":()V
+       4: return
+
+  public static final java.io.File getSdkTestDirectory();
+    Code:
+       0: getstatic     #17                 // Field sdkTestDirectory:Ljava/io/File;
+       3: areturn
+
+  public static final void setSdkTestDirectory(java.io.File);
+    Code:
+       0: aload_0
+       1: putstatic     #17                 // Field sdkTestDirectory:Ljava/io/File;
+       4: return
+
+  public static void getSdkTestDirectory$annotations();
+    Code:
+       0: return
+
+  public static void getANDROID_HOME_SYSTEM_PROPERTY$annotations();
+    Code:
+       0: return
+
+  public static final java.io.File getSdkDirectory(java.io.File, com.android.builder.errors.IssueReporter, com.android.build.gradle.internal.SdkLocationSourceSet);
+    Code:
+       0: aload_0
+       1: ldc           #29                 // String projectRootDir
+       3: invokestatic  #35                 // Method kotlin/jvm/internal/Intrinsics.checkNotNullParameter:(Ljava/lang/Object;Ljava/lang/String;)V
+       6: aload_1
+       7: ldc           #37                 // String issueReporter
+       9: invokestatic  #35                 // Method kotlin/jvm/internal/Intrinsics.checkNotNullParameter:(Ljava/lang/Object;Ljava/lang/String;)V
+      12: aload_2
+      13: ldc           #39                 // String sdkLocationSourceSet
+      15: invokestatic  #35                 // Method kotlin/jvm/internal/Intrinsics.checkNotNullParameter:(Ljava/lang/Object;Ljava/lang/String;)V
+      18: getstatic     #42                 // Field INSTANCE:Lcom/android/build/gradle/internal/SdkLocator;
+      21: pop
+      22: aload_2
+      23: aload_1
+      24: invokestatic  #46                 // Method getSdkLocation:(Lcom/android/build/gradle/internal/SdkLocationSourceSet;Lcom/android/builder/errors/IssueReporter;)Lcom/android/build/gradle/internal/SdkLocation;
+      27: astore_3
+      28: aload_3
+      29: invokevirtual #52                 // Method com/android/build/gradle/internal/SdkLocation.getType:()Lcom/android/build/gradle/internal/SdkType;
+      32: getstatic     #58                 // Field com/android/build/gradle/internal/SdkType.MISSING:Lcom/android/build/gradle/internal/SdkType;
+      35: if_acmpne     51
+      38: new           #60                 // class java/io/File
+      41: dup
+      42: aload_0
+      43: ldc           #62                 // String missingSdkDirectory
+      45: invokespecial #65                 // Method java/io/File."<init>":(Ljava/io/File;Ljava/lang/String;)V
+      48: goto          80
+      51: aload_3
+      52: invokevirtual #68                 // Method com/android/build/gradle/internal/SdkLocation.getDirectory:()Ljava/io/File;
+      55: dup
+      56: ifnonnull     80
+      59: pop
+      60: new           #70                 // class java/lang/IllegalStateException
+      63: dup
+      64: aload_3
+      65: invokevirtual #52                 // Method com/android/build/gradle/internal/SdkLocation.getType:()Lcom/android/build/gradle/internal/SdkType;
+      68: invokedynamic #82,  0             // InvokeDynamic #0:makeConcatWithConstants:(Lcom/android/build/gradle/internal/SdkType;)Ljava/lang/String;
+      73: invokevirtual #86                 // Method java/lang/Object.toString:()Ljava/lang/String;
+      76: invokespecial #89                 // Method java/lang/IllegalStateException."<init>":(Ljava/lang/String;)V
+      79: athrow
+      80: areturn
+
+  public static final synchronized com.android.build.gradle.internal.SdkLocation getSdkLocation(com.android.build.gradle.internal.SdkLocationSourceSet, com.android.builder.errors.IssueReporter);
+    Code:
+       0: aload_0
+       1: ldc           #95                 // String sourceSet
+       3: invokestatic  #35                 // Method kotlin/jvm/internal/Intrinsics.checkNotNullParameter:(Ljava/lang/Object;Ljava/lang/String;)V
+       6: aload_1
+       7: ldc           #37                 // String issueReporter
+       9: invokestatic  #35                 // Method kotlin/jvm/internal/Intrinsics.checkNotNullParameter:(Ljava/lang/Object;Ljava/lang/String;)V
+      12: getstatic     #98                 // Field cachedSdkLocationKey:Lcom/android/build/gradle/internal/SdkLocationSourceSet;
+      15: dup
+      16: ifnull        45
+      19: astore        4
+      21: iconst_0
+      22: istore        5
+      24: aload         4
+      26: aload_0
+      27: invokestatic  #102                // Method kotlin/jvm/internal/Intrinsics.areEqual:(Ljava/lang/Object;Ljava/lang/Object;)Z
+      30: ifeq          41
+      33: getstatic     #105                // Field cachedSdkLocation:Lcom/android/build/gradle/internal/SdkLocation;
+      36: dup
+      37: invokestatic  #109                // Method kotlin/jvm/internal/Intrinsics.checkNotNull:(Ljava/lang/Object;)V
+      40: areturn
+      41: nop
+      42: goto          47
+      45: pop
+      46: nop
+      47: new           #111                // class java/util/ArrayList
+      50: dup
+      51: invokespecial #112                // Method java/util/ArrayList."<init>":()V
+      54: checkcast     #114                // class java/util/List
+      57: astore_2
+      58: invokestatic  #120                // Method com/android/build/gradle/internal/SdkLocator$SdkLocationSource.values:()[Lcom/android/build/gradle/internal/SdkLocator$SdkLocationSource;
+      61: astore_3
+      62: iconst_0
+      63: istore        4
+      65: aload_3
+      66: arraylength
+      67: istore        5
+      69: iload         4
+      71: iload         5
+      73: if_icmpge     164
+      76: aload_3
+      77: iload         4
+      79: aaload
+      80: astore        6
+      82: aload         6
+      84: aload_0
+      85: invokevirtual #123                // Method com/android/build/gradle/internal/SdkLocator$SdkLocationSource.getSdkLocation:(Lcom/android/build/gradle/internal/SdkLocationSourceSet;)Lcom/android/build/gradle/internal/SdkLocator$ValidationResult;
+      88: dup
+      89: ifnull        156
+      92: astore        8
+      94: iconst_0
+      95: istore        9
+      97: aload_2
+      98: aload         8
+     100: invokevirtual #129                // Method com/android/build/gradle/internal/SdkLocator$ValidationResult.getFailures:()Ljava/util/List;
+     103: checkcast     #131                // class java/util/Collection
+     106: invokeinterface #135,  2          // InterfaceMethod java/util/List.addAll:(Ljava/util/Collection;)Z
+     111: pop
+     112: aload         8
+     114: invokevirtual #139                // Method com/android/build/gradle/internal/SdkLocator$ValidationResult.getValue:()Ljava/lang/Object;
+     117: ifnull        152
+     120: getstatic     #42                 // Field INSTANCE:Lcom/android/build/gradle/internal/SdkLocator;
+     123: aload_2
+     124: aload_1
+     125: invokespecial #143                // Method reportWarnings:(Ljava/util/List;Lcom/android/builder/errors/IssueReporter;)V
+     128: getstatic     #42                 // Field INSTANCE:Lcom/android/build/gradle/internal/SdkLocator;
+     131: aload         8
+     133: invokevirtual #139                // Method com/android/build/gradle/internal/SdkLocator$ValidationResult.getValue:()Ljava/lang/Object;
+     136: checkcast     #48                 // class com/android/build/gradle/internal/SdkLocation
+     139: aload_0
+     140: invokespecial #147                // Method updateCache:(Lcom/android/build/gradle/internal/SdkLocation;Lcom/android/build/gradle/internal/SdkLocationSourceSet;)V
+     143: aload         8
+     145: invokevirtual #139                // Method com/android/build/gradle/internal/SdkLocator$ValidationResult.getValue:()Ljava/lang/Object;
+     148: checkcast     #48                 // class com/android/build/gradle/internal/SdkLocation
+     151: areturn
+     152: nop
+     153: goto          158
+     156: pop
+     157: nop
+     158: iinc          4, 1
+     161: goto          69
+     164: new           #48                 // class com/android/build/gradle/internal/SdkLocation
+     167: dup
+     168: aconst_null
+     169: getstatic     #58                 // Field com/android/build/gradle/internal/SdkType.MISSING:Lcom/android/build/gradle/internal/SdkType;
+     172: invokespecial #150                // Method com/android/build/gradle/internal/SdkLocation."<init>":(Ljava/io/File;Lcom/android/build/gradle/internal/SdkType;)V
+     175: astore        4
+     177: iconst_0
+     178: istore        5
+     180: getstatic     #42                 // Field INSTANCE:Lcom/android/build/gradle/internal/SdkLocator;
+     183: aload         4
+     185: aload_0
+     186: invokespecial #147                // Method updateCache:(Lcom/android/build/gradle/internal/SdkLocation;Lcom/android/build/gradle/internal/SdkLocationSourceSet;)V
+     189: getstatic     #42                 // Field INSTANCE:Lcom/android/build/gradle/internal/SdkLocator;
+     192: aload_2
+     193: aload_1
+     194: invokespecial #143                // Method reportWarnings:(Ljava/util/List;Lcom/android/builder/errors/IssueReporter;)V
+     197: new           #60                 // class java/io/File
+     200: dup
+     201: aload_0
+     202: invokevirtual #155                // Method com/android/build/gradle/internal/SdkLocationSourceSet.getProjectRoot:()Ljava/io/File;
+     205: ldc           #157                // String local.properties
+     207: invokespecial #65                 // Method java/io/File."<init>":(Ljava/io/File;Ljava/lang/String;)V
+     210: invokevirtual #160                // Method java/io/File.getAbsolutePath:()Ljava/lang/String;
+     213: astore        6
+     215: aload         6
+     217: invokedynamic #165,  0            // InvokeDynamic #1:makeConcatWithConstants:(Ljava/lang/String;)Ljava/lang/String;
+     222: astore        7
+     224: aload_1
+     225: getstatic     #171                // Field com/android/builder/errors/IssueReporter$Type.SDK_NOT_SET:Lcom/android/builder/errors/IssueReporter$Type;
+     228: aload         7
+     230: aload         6
+     232: aconst_null
+     233: bipush        8
+     235: aconst_null
+     236: invokestatic  #177                // Method com/android/builder/errors/IssueReporter.reportError$default:(Lcom/android/builder/errors/IssueReporter;Lcom/android/builder/errors/IssueReporter$Type;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;ILjava/lang/Object;)V
+     239: aload         4
+     241: areturn
+
+  private final void reportWarnings(java.util.List<com.android.build.gradle.internal.SdkLocator$ValidationFailure>, com.android.builder.errors.IssueReporter);
+    Code:
+       0: aload_1
+       1: checkcast     #131                // class java/util/Collection
+       4: invokeinterface #197,  1          // InterfaceMethod java/util/Collection.isEmpty:()Z
+       9: ifne          16
+      12: iconst_1
+      13: goto          17
+      16: iconst_0
+      17: ifeq          37
+      20: aload_2
+      21: getstatic     #200                // Field com/android/builder/errors/IssueReporter$Type.GENERIC:Lcom/android/builder/errors/IssueReporter$Type;
+      24: aload_0
+      25: aload_1
+      26: invokespecial #204                // Method createWarningMessage:(Ljava/util/List;)Ljava/lang/String;
+      29: aconst_null
+      30: aconst_null
+      31: bipush        12
+      33: aconst_null
+      34: invokestatic  #207                // Method com/android/builder/errors/IssueReporter.reportWarning$default:(Lcom/android/builder/errors/IssueReporter;Lcom/android/builder/errors/IssueReporter$Type;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;ILjava/lang/Object;)V
+      37: return
+
+  private final java.lang.String createWarningMessage(java.util.List<com.android.build.gradle.internal.SdkLocator$ValidationFailure>);
+    Code:
+       0: aload_1
+       1: checkcast     #210                // class java/lang/Iterable
+       4: astore_2
+       5: ldc           #212                // String The following problems were found when resolving the SDK location:\n
+       7: astore_3
+       8: iconst_0
+       9: istore        4
+      11: aload_3
+      12: astore        5
+      14: aload_2
+      15: invokeinterface #216,  1          // InterfaceMethod java/lang/Iterable.iterator:()Ljava/util/Iterator;
+      20: astore        6
+      22: aload         6
+      24: invokeinterface #221,  1          // InterfaceMethod java/util/Iterator.hasNext:()Z
+      29: ifeq          83
+      32: aload         6
+      34: invokeinterface #224,  1          // InterfaceMethod java/util/Iterator.next:()Ljava/lang/Object;
+      39: astore        7
+      41: aload         5
+      43: aload         7
+      45: checkcast     #226                // class com/android/build/gradle/internal/SdkLocator$ValidationFailure
+      48: astore        8
+      50: astore        9
+      52: iconst_0
+      53: istore        10
+      55: aload         9
+      57: aload         8
+      59: invokevirtual #230                // Method com/android/build/gradle/internal/SdkLocator$ValidationFailure.getLocationDescription:()Lcom/android/build/gradle/internal/SdkLocator$PropertyLocation;
+      62: invokevirtual #235                // Method com/android/build/gradle/internal/SdkLocator$PropertyLocation.getDescription:()Ljava/lang/String;
+      65: aload         8
+      67: invokevirtual #239                // Method com/android/build/gradle/internal/SdkLocator$ValidationFailure.getProblem:()Lcom/android/build/gradle/internal/SdkLocator$ValidationProblem;
+      70: invokevirtual #244                // Method com/android/build/gradle/internal/SdkLocator$ValidationProblem.getMessage:()Ljava/lang/String;
+      73: invokedynamic #249,  0            // InvokeDynamic #2:makeConcatWithConstants:(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+      78: astore        5
+      80: goto          22
+      83: aload         5
+      85: areturn
+
+  private final synchronized void updateCache(com.android.build.gradle.internal.SdkLocation, com.android.build.gradle.internal.SdkLocationSourceSet);
+    Code:
+       0: aload_2
+       1: putstatic     #98                 // Field cachedSdkLocationKey:Lcom/android/build/gradle/internal/SdkLocationSourceSet;
+       4: aload_1
+       5: putstatic     #105                // Field cachedSdkLocation:Lcom/android/build/gradle/internal/SdkLocation;
+       8: return
+
+  public static final synchronized void resetCache();
+    Code:
+       0: getstatic     #269                // Field com/android/build/gradle/internal/GradleLocalPropertiesFactory.INSTANCE:Lcom/android/build/gradle/internal/GradleLocalPropertiesFactory;
+       3: invokevirtual #272                // Method com/android/build/gradle/internal/GradleLocalPropertiesFactory.resetCache$gradle_core:()V
+       6: getstatic     #42                 // Field INSTANCE:Lcom/android/build/gradle/internal/SdkLocator;
+       9: pop
+      10: aconst_null
+      11: putstatic     #98                 // Field cachedSdkLocationKey:Lcom/android/build/gradle/internal/SdkLocationSourceSet;
+      14: getstatic     #42                 // Field INSTANCE:Lcom/android/build/gradle/internal/SdkLocator;
+      17: pop
+      18: aconst_null
+      19: putstatic     #105                // Field cachedSdkLocation:Lcom/android/build/gradle/internal/SdkLocation;
+      22: return
+
+  static {};
+    Code:
+       0: new           #2                  // class com/android/build/gradle/internal/SdkLocator
+       3: dup
+       4: invokespecial #274                // Method "<init>":()V
+       7: putstatic     #42                 // Field INSTANCE:Lcom/android/build/gradle/internal/SdkLocator;
+      10: return
+}

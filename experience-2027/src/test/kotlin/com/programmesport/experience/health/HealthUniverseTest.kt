@@ -51,8 +51,8 @@ class HealthUniverseTest {
         val nights = HealthDemo.nights(10).map { it.copy(phasesKnown = false) }
         val scene = SleepComposer(zone).compose(nights, today.minusDays(9), today, now.toInstant())
         assertTrue(scene.nights.all { it.phasesPending && !it.hasPhases && it.bands.isEmpty() })
-        assertTrue(scene.nights.none { it.descriptionFr.contains("aucune phase reçue") })
-        assertTrue(scene.limitsFr.none { it.contains("pas de phases reçues") })
+        assertTrue(scene.nights.none { it.descriptionFr.contains("phases indisponibles") })
+        assertTrue(scene.limitsFr.none { it.contains("Seules les phases disponibles") })
         assertTrue(scene.nights.first().descriptionFr.contains("phases lues à l'ouverture"))
         // Une fois lues, les mêmes nuits disent exactement ce qui a été reçu.
         val read = SleepComposer(zone).compose(HealthDemo.nights(10), today.minusDays(9), today, now.toInstant())
@@ -112,13 +112,13 @@ class HealthUniverseTest {
         val nap = SleepNightInput("nap", at(today, 14, 0), at(today, 14, 40), null)
         val scene = SleepComposer(zone).compose(listOf(eve, late, nap), today.minusDays(2), today, now.toInstant())
         val trend = scene.trend!!.slots.associateBy { it.wakeDay }
-        assertTrue(trend.getValue(today.minusDays(2)).readoutFr.endsWith("aucune nuit reçue."))
-        assertTrue(trend.getValue(y).readoutFr.contains("7 h fournies par Montre (DÉMO)"))
-        assertTrue(trend.getValue(y).readoutFr.contains("fenêtre 23:30 → 07:00 (7 h 30 min)"))
-        assertTrue(trend.getValue(today).readoutFr.contains("aucune durée fournie"))
+        assertTrue(trend.getValue(today.minusDays(2)).readoutFr.endsWith("pas de nuit enregistrée."))
+        assertTrue(trend.getValue(y).readoutFr.contains("7 h · Montre (DÉMO)"))
+        assertTrue(trend.getValue(y).readoutFr.contains("coucher–réveil 23:30 → 07:00 (7 h 30 min)"))
+        assertTrue(trend.getValue(today).readoutFr.contains("durée de sommeil indisponible"))
         val regularity = scene.regularity!!.slots.associateBy { it.wakeDay }
         assertTrue(regularity.getValue(today).readoutFr.endsWith("coucher 00:20 · réveil 07:10"))
-        assertTrue(regularity.getValue(today.minusDays(2)).readoutFr.endsWith("aucune nuit reçue."))
+        assertTrue(regularity.getValue(today.minusDays(2)).readoutFr.endsWith("pas de nuit enregistrée."))
         // Coucher après minuit : toujours la nuit de la veille au réveil ; le sommeil de jour garde son nom.
         val short = java.time.format.DateTimeFormatter.ofPattern("EEE d", java.util.Locale.FRENCH)
         assertTrue(scene.nights.first { it.id == "late" }.titleFr.startsWith("Nuit du ${short.format(y)} au "))

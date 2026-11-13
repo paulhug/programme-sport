@@ -1,0 +1,47 @@
+{
+  "base": "360724beba80846e8218faf033e9fc95668f2eac",
+  "patch_sha256": "b203608cf0f6bbd841328fe242c5eb08df2a1ad8693e11723f715503123a54ca",
+  "production_before_sha256": "7af1ae4458340d33bc26d336eabf76e1e94e9652b33e65097ff3d20c76b8f3a5",
+  "production_after_sha256": "6c8736dcbc8f539428ce394744d78ce77b4185ad687190bca75c105bc9c2f0fb",
+  "scope": [
+    "experience-2027/src/main/kotlin/com/programmesport/experience/chapters/Chapters.kt",
+    "experience-2027/src/test/kotlin/com/programmesport/experience/chapters/LaneBookEquivalenceTest.kt"
+  ],
+  "profile": {
+    "path": "/tmp/cw078-c18-raw/before.jfr",
+    "sha256": "9079433e0e8057b4e77e83457345901a8410677257fd3e7e0791234e0fadb7f8",
+    "raw_book_iterations": 150,
+    "execution_samples": 539,
+    "Lane_of_stacks": 17,
+    "fixture": "Canonical denseWorld10000,61months6years,no projection"
+  },
+  "host_only": {
+    "ten_k_median_before_ns": 53461468,
+    "ten_k_median_after_ns": 40992532,
+    "allocated_bytes_per_book_before": "55096704–55097680",
+    "allocated_bytes_per_book_after": "26708024–26709328",
+    "allocation_instrument": "HotSpotThreadMXBean5reads",
+    "interleaved_pairs": 12
+  },
+  "junit": {
+    "returncode": 0,
+    "distinct_tests": 23,
+    "final_enrichment_test_replay": 1,
+    "replay_is_same_identity_not_24th_case": true,
+    "full_book_equality": "CurrentBaselineChapters renaming only, plus canonical ReferenceChapters and enrichments"
+  },
+  "runtime_jars": {
+    "copies": 11,
+    "pinned_and_rechecked": true,
+    "location": "/tmp/cw078-c18-raw/jars",
+    "reason_not_duplicated": "Cross-device rename /tmp→/workspace refused EXDEV; retained pinned copies in /tmp to respect20MiB output budget"
+  },
+  "limits": [
+    "HOST ONLY, no S21/250ms/FPS acquired",
+    "No global cache, no cached book return, no history cutoff, no weakened threshold",
+    "First-call paired timings include shared JVM/JIT, not independent process-cold A/B",
+    "23tests+1sameidentityreplay, not24distinct",
+    "No Gradle/ADB/central edits, postcandidate only"
+  ],
+  "pending": "Root reception/review and appropriate targeted qualification; physical10k threshold remains open"
+}

@@ -141,12 +141,12 @@ class ExperienceFinitionTest {
         val future = listOf(proposed(today.plusDays(1), "tp"))
         assertNull("avant le soir, rien", Tomorrow.preview(world(future = future, plans = mapOf("tp" to plan), hour = 12)))
         val t = Tomorrow.preview(world(future = future, plans = mapOf("tp" to plan), pains = listOf(pain), hour = 20))!!
-        assertEquals("18:00", t.whenFr); assertEquals(1, t.exercisesFr.size)
+        assertEquals("18 h", t.whenFr); assertEquals(1, t.exercisesFr.size)
         assertEquals(AskAction.PreviewPlan("tp"), t.action)
         assertTrue(t.reservesFr.any { it.contains("épaule") }); assertTrue(t.reservesFr.any { it.contains("pas engagée") })
         val unknown = Tomorrow.preview(world(future = listOf(proposed(today.plusDays(1), null, nature = Nature.PLANNED)), hour = 20))!!
         assertTrue(unknown.reservesFr.single().contains("ne détaille pas")); assertEquals(AskAction.OpenPlanning, unknown.action)
-        assertTrue(unknown.exercisesFr.isEmpty()); assertTrue(unknown.descriptionFr.contains("Aucun matériel indiqué"))
+        assertTrue(unknown.exercisesFr.isEmpty()); assertTrue(!unknown.equipmentKnown && !unknown.descriptionFr.contains("Sans matériel"))
     }
 
     @Test fun orbMoodFollowsTheRealPlanningLiveFirstThenDecisionPlannedRestAndQuiet() {
@@ -162,7 +162,7 @@ class ExperienceFinitionTest {
         val eve = world(future = listOf(proposed(today.plusDays(1), "tp")), plans = mapOf("tp" to plan), hour = 20)
         val tomorrow = OrbIntents.of(null, MorningBrief.compose(eve), false, eve)
         assertEquals(OrbMood.REST, tomorrow.mood); assertEquals(OrbTap.Open(AskAction.PreviewPlan("tp")), tomorrow.tap)
-        assertTrue(tomorrow.detailFr!!.startsWith("Demain 18:00"))
+        assertTrue(tomorrow.detailFr!!.startsWith("Demain 18 h"))
         // Une séance prévue aujourd'hui : braise (proposition), pas repos.
         val planned = world(future = listOf(proposed(today, null, h = 19, nature = Nature.PLANNED)))
         assertEquals(OrbMood.RECOMMENDATION, OrbIntents.of(null, MorningBrief.compose(planned), false, planned).mood)

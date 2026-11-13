@@ -26,13 +26,13 @@ enum class MetricNature {
 
 /** Une famille de la Santé : un univers avec son intention propre, pas un filtre de liste. */
 enum class HealthFamily(val titleFr: String, val intentFr: String) {
-    SLEEP("Sommeil", "Les nuits reçues, leurs phases et leur régularité"),
+    SLEEP("Sommeil", "Les nuits enregistrées, leurs phases et leur régularité"),
     CARDIO("Cardio", "Fréquence cardiaque, oxygène et tension"),
     ACTIVITY("Activité", "Pas, énergie et séances"),
     BODY("Corps", "Poids et composition"),
     RECOVERY("Récupération", "Variabilité cardiaque, températures et respiration"),
     NUTRITION("Nutrition", "Eau et énergie enregistrées"),
-    OTHER("Autres mesures", "Mesures reçues sans univers dédié");
+    OTHER("Autres mesures", "Mesures enregistrées sans univers dédié");
 
     companion object {
         /** Les familles du tableau de bord de Work (`HealthDashboardValue.family`) ; une inconnue reste visible. */
@@ -66,15 +66,15 @@ data class MetricSpec(
  */
 object HealthCatalog {
     private val specs = listOf(
-        MetricSpec("sleep_duration", MetricNature.DAILY_VALUE, HealthFamily.SLEEP, "Durée de sommeil fournie", 0, null, "plus longue", "plus courte"),
-        MetricSpec("sleep_window", MetricNature.CALCULATED_DURATION, HealthFamily.SLEEP, "Fenêtre coucher → réveil", 0, null, "plus longue", "plus courte"),
+        MetricSpec("sleep_duration", MetricNature.DAILY_VALUE, HealthFamily.SLEEP, "Durée de sommeil", 0, null, "plus longue", "plus courte"),
+        MetricSpec("sleep_window", MetricNature.CALCULATED_DURATION, HealthFamily.SLEEP, "Du coucher au réveil", 0, null, "plus longue", "plus courte"),
         MetricSpec("sleep_score", MetricNature.SOURCE_SCORE, HealthFamily.SLEEP, "Score de sommeil Samsung", 0, null),
         MetricSpec("heart_rate", MetricNature.SAMPLES, HealthFamily.CARDIO, "Fréquence cardiaque", 0, "bpm"),
-        MetricSpec("resting_heart_rate", MetricNature.DAILY_VALUE, HealthFamily.CARDIO, "FC au repos", 0, "bpm"),
-        MetricSpec("oxygen", MetricNature.SPOT, HealthFamily.CARDIO, "SpO₂", 0, "%"),
+        MetricSpec("resting_heart_rate", MetricNature.DAILY_VALUE, HealthFamily.CARDIO, "Fréquence cardiaque au repos", 0, "bpm"),
+        MetricSpec("oxygen", MetricNature.SPOT, HealthFamily.CARDIO, "Oxygène sanguin", 0, "%"),
         MetricSpec("systolic", MetricNature.SPOT, HealthFamily.CARDIO, "Systolique", 0, "mmHg"),
         MetricSpec("diastolic", MetricNature.SPOT, HealthFamily.CARDIO, "Diastolique", 0, "mmHg"),
-        MetricSpec("hrv_rmssd", MetricNature.DAILY_VALUE, HealthFamily.RECOVERY, "VFC (RMSSD)", 0, "ms"),
+        MetricSpec("hrv_rmssd", MetricNature.DAILY_VALUE, HealthFamily.RECOVERY, "Variabilité cardiaque", 0, "ms"),
         MetricSpec("energy_score", MetricNature.SOURCE_SCORE, HealthFamily.RECOVERY, "Score d'énergie Samsung", 0, null),
         MetricSpec("skin_temperature", MetricNature.SAMPLES, HealthFamily.RECOVERY, "Température cutanée", 2, "°C"),
         MetricSpec("skin_temperature_min_source", MetricNature.SPOT, HealthFamily.RECOVERY, "Température cutanée minimale fournie", 2, "°C"),

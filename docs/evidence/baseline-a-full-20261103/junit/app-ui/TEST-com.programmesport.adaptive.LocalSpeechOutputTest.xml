@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.LocalSpeechOutputTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:36:20.191Z" hostname="9539f5c5dc39" time="0.104">
+  <properties/>
+  <testcase name="aNetworkOnlyVoiceLeavesGuidanceUnavailableAndNeverSpeaks" classname="com.programmesport.adaptive.LocalSpeechOutputTest" time="0.053"/>
+  <testcase name="offlineFrenchSelectionSharedPriorityAndFocusLossNeverReplayAnInterruptedInstruction" classname="com.programmesport.adaptive.LocalSpeechOutputTest" time="0.029"/>
+  <testcase name="trainingAndOutdoorShareOneOutputAndDisconnectOnlyTheirOwnClient" classname="com.programmesport.adaptive.LocalSpeechOutputTest" time="0.016"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

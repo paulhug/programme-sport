@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.OutdoorMapLocationTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-11-03T19:35:05.040Z" hostname="9539f5c5dc39" time="4.102">
+  <properties/>
+  <testcase name="plannerKeepsTheBackgroundEnabledAcrossGpsActivationWithoutSavingThePosition[34]" classname="com.programmesport.adaptive.OutdoorMapLocationTest" time="1.699"/>
+  <testcase name="onlinePreferenceIsIndependentFromGpsAndExternalCentreRequiresAnExplicitAction[34]" classname="com.programmesport.adaptive.OutdoorMapLocationTest" time="0.261"/>
+  <testcase name="dragFreesTheCameraAndNewFixesDoNotSilentlyReenableFollowing[34]" classname="com.programmesport.adaptive.OutdoorMapLocationTest" time="0.166"/>
+  <testcase name="accuracyUsesRealMetresAndLocalStyleRetainsOnlyInlineLiveSources[34]" classname="com.programmesport.adaptive.OutdoorMapLocationTest" time="0.191"/>
+  <testcase name="plannerKeepsTheBackgroundEnabledAcrossGpsActivationWithoutSavingThePosition" classname="com.programmesport.adaptive.OutdoorMapLocationTest" time="1.251"/>
+  <testcase name="onlinePreferenceIsIndependentFromGpsAndExternalCentreRequiresAnExplicitAction" classname="com.programmesport.adaptive.OutdoorMapLocationTest" time="0.254"/>
+  <testcase name="dragFreesTheCameraAndNewFixesDoNotSilentlyReenableFollowing" classname="com.programmesport.adaptive.OutdoorMapLocationTest" time="0.146"/>
+  <testcase name="accuracyUsesRealMetresAndLocalStyleRetainsOnlyInlineLiveSources" classname="com.programmesport.adaptive.OutdoorMapLocationTest" time="0.117"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

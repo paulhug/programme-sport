@@ -89,8 +89,8 @@ object BatteryForm {
             else -> null
         }
         val trials = when {
-            draft.trials.isEmpty() -> "Choisissez au moins une épreuve."
-            draft.trials.map { it.protocolId }.distinct().size != draft.trials.size -> "Choisissez chaque épreuve une seule fois."
+            draft.trials.isEmpty() -> "Choisis au moins une épreuve."
+            draft.trials.map { it.protocolId }.distinct().size != draft.trials.size -> "Choisis chaque épreuve une seule fois."
             draft.trials.any { byId[it.protocolId]?.guided == null } -> "Une épreuve n'est pas un test guidé du catalogue."
             else -> null
         }
@@ -100,8 +100,8 @@ object BatteryForm {
                 draft.trials.take(i).any { byId[it.protocolId]?.let(Batteries::isMaximal) == true }
         }.associate { (i, _) -> i to "Après un effort maximal, prévoyez au moins 4 h de repos : choisissez « 4 h » ou « Le lendemain »." }
         val targets = draft.trials.withIndex().filter { (_, t) -> t.targetText.isNotBlank() && byId[t.protocolId]?.let { parseTarget(it, t.targetText) } == null }
-            .associate { (i, t) -> i to if (byId[t.protocolId]?.guided?.mode == BenchmarkMode.RUN_TIME) "Indiquez un temps comme 25:00, ou laissez vide."
-                else "Indiquez un nombre positif, ou laissez vide." }
+            .associate { (i, t) -> i to if (byId[t.protocolId]?.guided?.mode == BenchmarkMode.RUN_TIME) "Indique un temps comme 25:00, ou laisse vide."
+                else "Indique un nombre positif, ou laisse vide." }
         return BatteryCheck(name, trials, rest, targets)
     }
 

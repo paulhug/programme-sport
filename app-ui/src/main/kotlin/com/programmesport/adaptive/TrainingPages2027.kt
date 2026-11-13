@@ -26,6 +26,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.graphics.Color
+import com.programmesport.Plan
 import com.programmesport.Equipment
 import com.programmesport.experience.training.*
 
@@ -219,6 +220,8 @@ internal fun TrainingRecap2027(
     /** D-14 : « Et maintenant », calculé par l'hôte ; null tant qu'il n'est pas lu (rien n'est inventé en attendant). */
     next: com.programmesport.experience.training.NextAfterSessionScene? = null,
     openNext: ((String) -> Unit)? = null,
+    /** Exact selected post-session proposal; opening a preview never starts or places it. */
+    openSportProposal: ((Plan, Int) -> Unit)? = null,
 ) {
     var timeline by rememberSaveable(report.sessionId) { mutableStateOf(false) }
     var editing by rememberSaveable(report.sessionId) { mutableStateOf<String?>(null) }
@@ -227,6 +230,12 @@ internal fun TrainingRecap2027(
         RecapHero(report, Modifier.askable(com.programmesport.experience.copilot.SelfNode.Session(report.sessionId), "cette séance").testTag("training-recap"))
         // Une séance terminée ou arrêtée laisse sa signature ; une séance encore ouverte n'en a pas encore.
         RecapNext(next, openNext)
+        // #300 — « Ma prochaine séance » : la suite sportive est un bloc À PART, après « Et maintenant ».
+        // D-14 garde sa phrase mot pour mot ; ce bloc, lui, porte la proposition (durée réelle,
+        // écart expliqué, contenu). Rien n'est inscrit : c'est une proposition, pas un planning.
+        next?.sport?.let { sport ->
+            Box(Modifier.padding(top = 12.dp)) { NextSportSession2027(sport, onPreview = openSportProposal, busy = busy) }
+        }
         if (report.closed) SessionSignature2027(report)
         assessment?.invoke()
         if (report.lines.isNotEmpty()) SectionHeader("Le détail")
@@ -302,7 +311,9 @@ internal fun TrainingRecap2027(
 
 /**
  * D-14 — « Et maintenant » : la prochaine séance, ce qui découle de celle-ci, ce que la séance apprend
- * (docs/BOUCLE-BILAN-ET-SUITE.md). Trois lignes au plus ; tous les mots viennent de la scène, aucun du modèle.
+ * (docs/BOUCLE-BILAN-ET-SUITE.md). Trois lignes au plus ; tous les mots viennent de la scène.
+ * IA-5 (DIRECTION-IA §9) : l'IA en ligne peut AJOUTER une phrase de synthèse au-dessus, rédigée sur ces mêmes lignes ;
+ * la phrase du moteur reste affichée mot pour mot (D-14 : identique à la carte « Faite » de Jour).
  */
 @Composable
 private fun RecapNext(next: com.programmesport.experience.training.NextAfterSessionScene?, openNext: ((String) -> Unit)?) {
@@ -313,6 +324,17 @@ private fun RecapNext(next: com.programmesport.experience.training.NextAfterSess
             if (next == null) {
                 Text("Calcul de la suite…", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("training-recap-change"))
                 return@Column
+            }
+            val facts = remember(next) {
+                listOfNotNull(next.nextTitleFr?.let { "Prochaine séance : " + listOfNotNull(it, next.nextWhenFr).joinToString(" · ") }) +
+                    next.learned.map { "${it.natureFr} : ${it.textFr}" }
+            }
+            val reviewFacts = remember(facts, next) { facts + next.changeFr }
+            val summary = rememberNarration(com.programmesport.FactNarrator.Scene.SESSION_REVIEW, reviewFacts, next.changeFr)
+            summary?.let {
+                Text(it, style = MaterialTheme.typography.titleSmall, modifier = Modifier.testTag("training-recap-summary"))
+                Text("Synthèse rédigée par l'IA à partir des lignes ci-dessous.", style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             val title = next.nextTitleFr
             if (title != null) {
@@ -327,7 +349,9 @@ private fun RecapNext(next: com.programmesport.experience.training.NextAfterSess
                 Text("CE QUE J'APPRENDS", style = SportType.overline, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 next.learned.forEach { l ->
                     Text(l.textFr, style = MaterialTheme.typography.bodyMedium)
-                    Text(l.natureFr, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    l.natureFr.removePrefix("déduit").trimStart(' ', '·').takeIf {it.isNotBlank()}?.let {
+                        Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
                 }
                 next.learnedEmptyFr?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
             }

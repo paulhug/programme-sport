@@ -114,6 +114,16 @@ class RepTimeline private constructor(val segments: List<Segment>) {
             val candidates = guide.phases.filter { it.stage in LOOP && it.rigAt != null && it.rigAt >= 0f }
             // Le départ se confond avec le verrouillage quand ils montrent la même posture : une seule tenue.
             val loop = candidates.filterNot { p -> p.stage == Stage.START && candidates.any { it !== p && it.stage in setOf(Stage.LOCKOUT, Stage.TOP_PAUSE, Stage.BOTTOM) && it.rigAt == p.rigAt } }
+            // Un maintien n'a ni descente ni montée : chaque étape reste sur sa posture déclarée.
+            // Le temps ci-dessous est celui du repère pédagogique, jamais une dose de séance.
+            if (loop.isNotEmpty() && loop.all { it.stage in setOf(Stage.START, Stage.LOCKOUT, Stage.TOP_PAUSE) } &&
+                loop.any { it.stage == Stage.TOP_PAUSE } && guide.tempo.eccentricS == null) {
+                var start = 0f
+                return RepTimeline(loop.map { phase ->
+                    val seconds = mid(guide.tempo.topPauseS, 1f).coerceAtLeast(MIN_HOLD)
+                    Segment(phase, start, seconds, phase.rigAt!!, phase.rigAt, phase.breathing).also { start += seconds }
+                })
+            }
             require(loop.any { it.stage == Stage.ECCENTRIC } && loop.any { it.stage == Stage.CONCENTRIC }) { "${guide.exerciseId} : descente et montée requises" }
             // Une étape en mouvement va de la phase tenue précédente à la suivante (boucle fermée).
             fun held(i: Int, step: Int): Float {

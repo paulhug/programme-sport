@@ -23,9 +23,11 @@ class DetailedBodyLocationTest {
         assertTrue(BodyLocation.affects("adducteurs", pack.exercises.single { it.id == "hip_adduction" }.zones))
     }
 
-    @Test fun AllEightRunningTestsDeferForActiveAdductorsEvenWhenTheUserDidNotChooseARule() {
+    @Test fun AllTenRunningTestsDeferForActiveAdductorsEvenWhenTheUserDidNotChooseARule() {
         val tests = pack.tests.filter { it.guided?.mode?.isRun == true }
-        assertEquals(8, tests.size)
+        assertEquals(10, tests.size)
+        assertTrue(tests.map { it.id }.containsAll(listOf("run_21k", "run_42k",
+            "run_half_marathon_21097p5", "run_marathon_42195")))
         for (protocol in tests) {
             val p = pain("adducteurs").copy(rules=emptySet())
             val errors = BenchmarkPlanning(pack,now).errors(protocol,input(p),emptyList())

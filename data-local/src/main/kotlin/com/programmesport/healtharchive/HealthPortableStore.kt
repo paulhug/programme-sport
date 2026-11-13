@@ -30,6 +30,32 @@ private data class RestoringRecord(val raw:RawHealthRecord,val decision:String,v
  * are intentionally excluded. Existing heads and existing personal decisions win on merge.
  * Both preview (rollback) and confirmed merge verify the ENTIRE container in one DB transaction. */
 object HealthPortableStore {
+    /** Local-only completion ledger. It contains ciphertext digests and flags, never passwords,
+     * source URIs or health payloads. Explicit retries resume; nothing runs at application start. */
+    fun unifiedRestoreProgress(data:HealthDataStore,id:String):Pair<Boolean,Boolean> = data.portableTransaction(false) {
+        require(id.matches(Regex("[0-9a-f]{64}")))
+        val all=data.setting("unified_backup_completed")?.let {Json.parseToJsonElement(it).jsonObject}
+        val entry=all?.get(id) as? JsonObject
+        (entry?.get("journal")?.jsonPrimitive?.booleanOrNull==true) to (entry?.get("health")?.jsonPrimitive?.booleanOrNull==true)
+    }
+    fun checkUnifiedRestoreProgressCapacity(data:HealthDataStore,id:String) = data.portableTransaction(false) {
+        require(id.matches(Regex("[0-9a-f]{64}")))
+        val all=data.setting("unified_backup_completed")?.let {Json.parseToJsonElement(it).jsonObject} ?: JsonObject(emptyMap())
+        val proposed=JsonObject(all+(id to buildJsonObject {put("journal",true);put("health",true)})).toString()
+        check(proposed.length<=1_000_000) {"UNIFIED_BACKUP_PROGRESS_LIMIT"}
+    }
+    fun markUnifiedRestoreProgress(data:HealthDataStore,id:String,journal:Boolean,health:Boolean) = data.portableTransaction(true) {
+        require(id.matches(Regex("[0-9a-f]{64}")))
+        val all=data.setting("unified_backup_completed")?.let {Json.parseToJsonElement(it).jsonObject} ?: JsonObject(emptyMap())
+        val before=all[id] as? JsonObject
+        val entry=buildJsonObject {
+            put("journal",journal || before?.get("journal")?.jsonPrimitive?.booleanOrNull==true)
+            put("health",health || before?.get("health")?.jsonPrimitive?.booleanOrNull==true)
+        }
+        val encoded=JsonObject(all+(id to entry)).toString()
+        check(encoded.length<=1_000_000) {"UNIFIED_BACKUP_PROGRESS_LIMIT"}
+        data.setting("unified_backup_completed",encoded)
+    }
     private val json=Json { encodeDefaults=true;ignoreUnknownKeys=false }
     private val magic="PSHSNAP1".toByteArray(Charsets.US_ASCII)
     private const val MAX_ROWS=2_000_000
@@ -96,6 +122,11 @@ object HealthPortableStore {
 
     /** source must be a new stream on the same app-private ciphertext file for each invocation. */
     fun restore(data:HealthDataStore,source:InputStream,password:CharArray,confirmed:Boolean,checkActive:()->Unit={}):HealthRestoreReport =
+        restoreWithCompletion(data,source,password,confirmed,checkActive)
+
+    /** Completion metadata shares the data transaction; no format, consent or cipher changes. */
+    fun restoreWithCompletion(data:HealthDataStore,source:InputStream,password:CharArray,confirmed:Boolean,
+        checkActive:()->Unit={},beforeCommit:()->Unit={}):HealthRestoreReport =
         data.portableTransaction(confirmed) { db->
             // A short-lived table INSIDE SQLCipher, not SQLite's potentially clear temp database.
             // The enclosing transaction removes it on failure/process death. It bounds memory
@@ -167,6 +198,7 @@ object HealthPortableStore {
                     }
                     if(local==null) {
                         db.execSQL("INSERT INTO heads VALUES(?,?,?,?)",arrayOf<Any?>(key(head.key),head.revision,if(head.deleted)1 else 0,head.deletedAt));newHeads++
+                        if(confirmed)data.portableHeadAdded(head.key,head.revision,head.deleted)
                     } else if(local!=Triple(head.revision,head.deleted,head.deletedAt))retainedHeads++
                     if(head.deleted)deletedHeads++
                 }
@@ -191,7 +223,11 @@ object HealthPortableStore {
                 checkActive()
                 HealthRestoreReport(inventory,added,known,newHeads,retainedHeads,addedCommands.size)
                 }
-                if(confirmed)data.setting("health_restore_receipt",json.encodeToString(HealthRestoreReceipt.serializer(),HealthRestoreReceipt(Instant.now().toString(),report)))
+                if(confirmed) {
+                    data.finishDashboardProjectionChanges()
+                    data.setting("health_restore_receipt",json.encodeToString(HealthRestoreReceipt.serializer(),HealthRestoreReceipt(Instant.now().toString(),report)))
+                    beforeCommit()
+                }
                 report
             } catch(t:Throwable) {
                 primary=t;throw t

@@ -1,0 +1,20 @@
+{
+  "checkedUtc": "2026-11-05T02:35:18.211762+00:00",
+  "verdict": "FAVORABLE_BOUNDED",
+  "source": "bebf2b700fa544c26ff2e3dd288fbe87246a60f0",
+  "archiveSha256": "da15581464a319c1cf82aa763abbea5350e046f5c56325c28e6e27c066fca977",
+  "membersVerifiedAgainstArchiveAndOrigins": 29,
+  "topLevelSha256Sums": "ALL_MATCH",
+  "actualXmlCases": 4,
+  "failErrorSkip": 0,
+  "actualOsExit": 0,
+  "observerCause": "success",
+  "twoProbeOriginalsByteExact": true,
+  "scope": "Host semantics Expand1/Collapse0 to0/1 and vertical displacement446px; no asserted internal recreation cause, physical rendering or GL execution. Original23 successes not added.",
+  "performed": [
+    "Read-only hashes, tar validation, original byte comparison, XML/JSON inspection"
+  ],
+  "notPerformed": [
+    "No Gradle/ADB/source mutation or interaction with active FullBE"
+  ]
+}

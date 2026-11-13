@@ -16,6 +16,7 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], application = TestSportApplication::class)
 class BatteryCanonicalJourneyTest {
+    @get:org.junit.Rule(order=0) val restoreOwner=RestoreBackupOwnerRule()
     private val pack = ContentPack.load()
     private val now = 1_800_000_000_000L
     private fun clock(ms: Long = 0) = BenchmarkClock(now + ms, 10_000 + ms, "synthetic-boot")
@@ -41,6 +42,7 @@ class BatteryCanonicalJourneyTest {
     }
     private fun withRepo(block: suspend (Repository) -> Unit) = runBlocking {
         val db = Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext<Context>(), LocalDatabase::class.java).build()
+        restoreOwner.attach(db)
         try { block(Repository(db)) } finally { db.close() }
     }
     @Test fun realResultCorrectionAndRestoreKeepOneCanonicalIdentityAndOneLink() = withRepo { repo ->

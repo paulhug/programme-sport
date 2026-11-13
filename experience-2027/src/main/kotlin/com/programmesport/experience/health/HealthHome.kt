@@ -133,9 +133,9 @@ class HealthHomeComposer(private val zone: ZoneId) {
         val now = input.now.withZoneSameInstant(zone)
         val today = now.toLocalDate()
         val dateFr = DATE.format(now).replaceFirstChar { it.uppercase(Locale.FRENCH) }
-        if (input.limited) return HealthHomeScene(dateFr, "Tes données de ces dernières semaines sont trop denses pour une synthèse sûre.", null,
-            emptyList(), emptyList(), listOf(HomeNote(NoteKind.READ, null, "Aucune synthèse partielle n'est affichée : ouvre une famille ou toutes tes données, période par période.")),
-            emptyList(), null, "Lecture limitée", "Santé : lecture limitée, aucune synthèse partielle.")
+        if (input.limited) return HealthHomeScene(dateFr, "Ouvre une catégorie pour voir tes données.", null,
+            emptyList(), emptyList(), listOf(HomeNote(NoteKind.READ, null, "Choisis une catégorie ou une période plus courte.")),
+            emptyList(), null, "Lecture limitée", "Santé : ouvre une catégorie pour voir le détail.")
 
         val values = input.values.filter { it.at.atZone(zone).toLocalDate() in input.from..today && !it.at.isAfter(now.toInstant()) }.distinctBy { it.id }
         val series = values.groupBy(SeriesKey::of)
@@ -167,22 +167,22 @@ class HealthHomeComposer(private val zone: ZoneId) {
             val age = ChronoUnit.DAYS.between(latest.wakeDay, today)
             if (age <= 1) {
                 val recent = sleep.trend?.slots.orEmpty().takeLast(7)
-                objects += HomeObject.Night(latest, recent, if (age == 0L) "Cette nuit" else "La nuit dernière reçue", latest.descriptionFr)
-            } else missing += HomeNote(NoteKind.MISSING, HealthFamily.SLEEP, "Sommeil : aucune nuit reçue depuis $age nuits (dernière : ${latest.titleFr.lowercase(Locale.FRENCH)}).", nightId = latest.id)
-            sleep.trend?.unusual?.let { changes += HomeNote(NoteKind.CHANGE, HealthFamily.SLEEP, "Durée de sommeil fournie, ${latest.titleFr.lowercase(Locale.FRENCH)} : ${it.textFr.afterColon()}", nightId = latest.id) }
+                objects += HomeObject.Night(latest, recent, if (age == 0L) "Cette nuit" else "Ta dernière nuit enregistrée", latest.descriptionFr)
+            } else missing += HomeNote(NoteKind.MISSING, HealthFamily.SLEEP, "Pas de nuit enregistrée depuis $age nuits (dernière : ${latest.titleFr.lowercase(Locale.FRENCH)}).", nightId = latest.id)
+            sleep.trend?.unusual?.let { changes += HomeNote(NoteKind.CHANGE, HealthFamily.SLEEP, "Sommeil, ${latest.titleFr.lowercase(Locale.FRENCH)} : ${it.textFr.afterColon()}", nightId = latest.id) }
         }
 
-        // Cœur : FC au repos fournie (jour par jour), autres mesures cardio datées.
+        // Cœur : Fréquence cardiaque au repos fournie (jour par jour), autres mesures cardio datées.
         val resting = line("resting_heart_rate")
         val restingDays = primary["resting_heart_rate"]?.first?.let { daily.fromValues(it, values, input.from, today, now.toInstant()) }
         val cardioOthers = listOfNotNull(line("oxygen"), pressureLine(series, primary, now), line("heart_rate").takeIf { resting == null })
         val fineHeart = input.fineMetrics.any { it.key.metric == "heart_rate" }
         if (resting != null || cardioOthers.isNotEmpty() || fineHeart) {
             objects += HomeObject.Heart(resting, restingDays, cardioOthers, fineHeart, listOfNotNull(
-                resting?.let { "FC au repos ${it.valueFr}, ${it.whenFr} (${it.sourceFr})." },
+                resting?.let { "Fréquence cardiaque au repos ${it.valueFr}, ${it.whenFr} (${it.sourceFr})." },
                 cardioOthers.joinToString(" ") { "${it.labelFr} ${it.valueFr}, ${it.whenFr}." }.ifEmpty { null },
                 if (fineHeart) "Fréquence cardiaque détaillée disponible par journée." else null).joinToString(" "))
-            restingDays?.unusual?.let { changes += HomeNote(NoteKind.CHANGE, HealthFamily.CARDIO, "FC au repos (${it.subjectFr}) : ${it.textFr.afterColon()}", restingDays.key) }
+            restingDays?.unusual?.let { changes += HomeNote(NoteKind.CHANGE, HealthFamily.CARDIO, "Fréquence cardiaque au repos (${it.subjectFr}) : ${it.textFr.afterColon()}", restingDays.key) }
         }
 
         // Mouvement : pas reçus aujourd'hui (journée en cours), 14 jours, dernière séance.
@@ -196,10 +196,10 @@ class HealthHomeComposer(private val zone: ZoneId) {
         val todaySessions = ActivityComposer(zone).compose(input.activities, today, today).sessions.size
         if (steps != null || activity.sessions.isNotEmpty()) {
             objects += HomeObject.Movement(line("steps"), todaySlot, stepDays, activity.sessions.firstOrNull(), weekSessions, listOfNotNull(
-                todaySlot?.let { "${it.valueFr} reçus aujourd'hui (journée en cours, somme des intervalles)." + (it.quantityNoteFr?.let { n -> " $n" } ?: "") },
+                todaySlot?.let { "${it.valueFr} aujourd’hui." + (it.quantityNoteFr?.let { n -> " $n" } ?: "") },
                 activity.sessions.firstOrNull()?.let { "Dernière activité : ${it.titleFr}, ${it.whenFr}, ${it.durationFr}." },
                 if (weekSessions > 0) "$weekSessions séance${if (weekSessions > 1) "s" else ""} cette semaine." else null).joinToString(" "))
-            stepDays?.unusual?.let { changes += HomeNote(NoteKind.CHANGE, HealthFamily.ACTIVITY, "Pas reçus (${it.subjectFr}) : ${it.textFr.afterColon()}", stepDays.key) }
+            stepDays?.unusual?.let { changes += HomeNote(NoteKind.CHANGE, HealthFamily.ACTIVITY, "Pas (${it.subjectFr}) : ${it.textFr.afterColon()}", stepDays.key) }
         }
 
         // Corps, Récupération, Nutrition, Autres : lignes datées, tendance du poids si elle existe.
@@ -272,18 +272,18 @@ class HealthHomeComposer(private val zone: ZoneId) {
         val latestAt = (values.map { it.at } + input.nights.map { it.end } + input.activities.map { it.end }).filter { !it.isAfter(now.toInstant()) }.maxOrNull()
         val empty = objects.isEmpty() && families.isEmpty()
         val headline = when {
-            empty -> "Aucune donnée de santé reçue depuis le ${SHORT.format(input.from)}."
+            empty -> "Pas de donnée Santé enregistrée depuis le ${SHORT.format(input.from).trimEnd('.')}."
             else -> "Aujourd'hui : " + listOfNotNull(
-                objects.filterIsInstance<HomeObject.Night>().firstOrNull()?.let { n -> n.night.providedFr?.let { "$it de sommeil fournies" } ?: "une nuit reçue" },
-                resting?.takeIf { it.whenFr.startsWith("aujourd") || it.whenFr.startsWith("il y a") }?.let { "FC au repos ${it.valueFr}" },
-                todaySlot?.let { "${it.valueFr} reçus" },
+                objects.filterIsInstance<HomeObject.Night>().firstOrNull()?.let { n -> n.night.providedFr?.let { "$it de sommeil" } ?: "une nuit enregistrée" },
+                resting?.takeIf { it.whenFr.startsWith("aujourd") || it.whenFr.startsWith("il y a") }?.let { "Fréquence cardiaque au repos ${it.valueFr}" },
+                todaySlot?.let { "${it.valueFr}" },
                 todaySessions.takeIf { it > 0 }?.let { if (it == 1) "une activité" else "$it activités" },
-            ).ifEmpty { listOf("rien de nouveau reçu pour l'instant") }.joinToString(", ") + "."
+            ).ifEmpty { listOf("rien de nouveau pour l’instant") }.joinToString(", ") + "."
         }.let { h ->
             // Rien de nouveau depuis plus de 36 h : on le date, et on n'en dit la cause que si elle est connue. « Attend »
             // seulement pour un aperçu à vérifier ; une interruption, un échec ou un état inconnu ne sont pas une attente.
             val stale = latestAt != null && Duration.between(latestAt, now.toInstant()) > Duration.ofHours(36)
-            if (!empty && stale && h.endsWith("rien de nouveau reçu pour l'instant."))
+            if (!empty && stale && h.endsWith("rien de nouveau pour l’instant."))
                 "Rien de nouveau depuis le ${LONG.format(latestAt.atZone(zone))}" + (cause(input.reads)?.let { " : $it." } ?: ".")
             else h
         }
@@ -294,7 +294,7 @@ class HealthHomeComposer(private val zone: ZoneId) {
             if (missing.isNotEmpty()) append(" Manques : ${missing.joinToString(" ") { it.textFr }}")
         }
         return HealthHomeScene(dateFr, headline, latestAt?.let { "Dernière mesure ${age(it, now)}" }, objects, changes, missing, families,
-            if (empty) "Rien n'a encore été reçu. Connecte une source (Samsung Health, Health Connect) ou importe un fichier : tes mesures apparaîtront ici, avec leur source." else null,
+            if (empty) "Connecte Samsung Health ou Health Connect, ou importe un fichier." else null,
             null, description)
     }
 

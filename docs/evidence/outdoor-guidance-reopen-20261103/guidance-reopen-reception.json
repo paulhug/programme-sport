@@ -1,0 +1,34 @@
+{
+  "SourceBase": "9df4092461a2496aa23cfeb12f6dea148ebe00b6",
+  "IntegrationCommit": "0254d34590ec37b556118f23e477e774daed40c8",
+  "HostBase": "fa36527bd3a958fe499aa0fa4da6d9c92fc4ad30",
+  "Runtime": "Actual Gradle ABI6; exact source16 OutdoorGuidanceRuntime plus new test overlaid, no mocks",
+  "Sources": [
+    {
+      "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\mandate-outdoor\\app-ui\\src\\main\\kotlin\\com\\programmesport\\adaptive\\OutdoorGuidanceRuntime.kt",
+      "Hash": "B6B25067C69EDEEC66575810CBA6E6A281623C06C525846BAAD79081E5225A5B"
+    },
+    {
+      "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\mandate-outdoor\\app-ui\\src\\test\\kotlin\\com\\programmesport\\adaptive\\OutdoorGuidanceReopenTest.kt",
+      "Hash": "1A7CAB32F4742A6A155C6C9E4323CB384D77CB33EEC6918576CD54EFBC6CAF09"
+    }
+  ],
+  "Red": {
+    "Log": "android-wave6-evidence/guidance-reopen-red16.log",
+    "Failures": 3,
+    "Ignored": 0,
+    "Milliseconds": 626,
+    "Tests": 4
+  },
+  "Green": {
+    "Log": "android-wave6-evidence/guidance-reopen-green16.log",
+    "Failures": 0,
+    "Ignored": 0,
+    "Milliseconds": 1121,
+    "Tests": 4
+  },
+  "Preserved": "Unchanged geometry and practice keep declared annotations; explicit incompatible book refuses with previous active state and resume bytes untouched",
+  "PhysicalTests": 0,
+  "GradleRuns": 0,
+  "Candidate16IncludesThisCommit": false
+}

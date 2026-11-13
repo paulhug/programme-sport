@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.RecetteGalaxyRegressionTest" tests="14" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:41:33.227Z" hostname="9539f5c5dc39" time="5.952">
+  <properties/>
+  <testcase name="the raw model smoke test is reachable from settings with its three canned prompts" classname="com.programmesport.adaptive.RecetteGalaxyRegressionTest" time="0.722"/>
+  <testcase name="the normal interface never names the inference runtime" classname="com.programmesport.adaptive.RecetteGalaxyRegressionTest" time="0.341"/>
+  <testcase name="the engine diagnostic badge is hidden by default" classname="com.programmesport.adaptive.RecetteGalaxyRegressionTest" time="0.256"/>
+  <testcase name="the bottom bar holds five destinations at phone width" classname="com.programmesport.adaptive.RecetteGalaxyRegressionTest" time="0.29"/>
+  <testcase name="the composer accepts a multi-line message and keeps its send control" classname="com.programmesport.adaptive.RecetteGalaxyRegressionTest" time="0.534"/>
+  <testcase name="developer diagnostics are off by default and gate the engine badge toggle" classname="com.programmesport.adaptive.RecetteGalaxyRegressionTest" time="0.367"/>
+  <testcase name="the inference memory profile is an explicit persisted choice" classname="com.programmesport.adaptive.RecetteGalaxyRegressionTest" time="0.372"/>
+  <testcase name="the assistant bar keeps its secondary actions in an overflow menu" classname="com.programmesport.adaptive.RecetteGalaxyRegressionTest" time="0.481"/>
+  <testcase name="theFinderStillListsEverySecondaryDestination" classname="com.programmesport.adaptive.RecetteGalaxyRegressionTest" time="0.644"/>
+  <testcase name="without a model the thread shows a compact banner that leads to the settings" classname="com.programmesport.adaptive.RecetteGalaxyRegressionTest" time="0.315"/>
+  <testcase name="settings is reachable from Plus and its toggles persist" classname="com.programmesport.adaptive.RecetteGalaxyRegressionTest" time="0.318"/>
+  <testcase name="the appearance choice is stored and overrides the system theme" classname="com.programmesport.adaptive.RecetteGalaxyRegressionTest" time="0.524"/>
+  <testcase name="the Programmes hub names the three usages and keeps every plan reachable" classname="com.programmesport.adaptive.RecetteGalaxyRegressionTest" time="0.429"/>
+  <testcase name="secondaryTrainingDestinationsRemainReachable" classname="com.programmesport.adaptive.RecetteGalaxyRegressionTest" time="0.356"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

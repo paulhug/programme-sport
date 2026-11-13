@@ -2,17 +2,27 @@
 
 package com.programmesport.adaptive
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -20,6 +30,8 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.platform.testTag
@@ -32,6 +44,9 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.programmesport.anatomy.AnatomyTaxonomy
+import com.programmesport.anatomy.BodySide
+import com.programmesport.anatomy.BodySite
 import com.programmesport.anatomy.Highlight
 import com.programmesport.anatomy.HighlightRole
 import com.programmesport.anatomy.StructureId
@@ -42,6 +57,7 @@ import com.programmesport.experience.copilot.SelfWorld
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.launch
@@ -55,165 +71,430 @@ import kotlinx.coroutines.launch
  */
 internal val LocalOpenDigitalBody = staticCompositionLocalOf<(() -> Unit)?> { null }
 
+private data class BodyJournalStart(val day: LocalDate?)
+private data class BodyTouchContext(val taxonomy: AnatomyTaxonomy?, val layer: BodyLayer, val window: BodyWindow)
+
+/** Emitted by the actual drawing pass, before the deferred content is composed. */
+internal data class BodyFirstImage(val region: String?, val frame: BodyImageFrame, val detailsComposed: Boolean)
+
+private data class BodyFigureResult(val figure: NativeDrawOps?, val raster: BodyFigureRaster?,
+    val selections: Map<String, BodySelectionOverlay> = emptyMap(), val touches: BodyFigureTouches? = null)
+
 private val Ink = Color(0xFF0C0810)
 private val Ember = Color(0xFFFF5A3F)
 private val Amber = Color(0xFFFF9446)
 private val Gold = Color(0xFFE9B865)
 private val Scan = Color(0xFF8C7BFF)
 
-private fun layerColor(l: BodyLayer) = when (l) { BodyLayer.LOAD -> Ember; BodyLayer.LOADS -> Gold; BodyLayer.MOBILITY -> Scan; BodyLayer.PAIN -> Color(0xFFFF4D6D) }
+private fun layerColor(l: BodyLayer) = when (l) { BodyLayer.LOAD -> Ember; BodyLayer.LOADS -> Gold; BodyLayer.MOBILITY -> Scan; BodyLayer.PAIN -> Color(0xFFFF4D6D); BodyLayer.DEMANDS -> Gold }
 private fun changeColor(c: Change) = when (c) { Change.UP, Change.NEW -> Gold; Change.DOWN, Change.GONE -> Scan; Change.SAME -> Color.White.copy(alpha = .6f) }
+
+/**
+ * Les états de la lecture du Corps numérique : en cours, lisible, ou impossible.
+ *
+ * L'absence de données est un état lisible (la phrase d'absence du moteur : rien n'est estimé) ;
+ * un échec de lecture est un état à part : il est dit, et aucune lecture n'est montrée.
+ */
+internal sealed interface BodySceneState {
+    /** Lecture en cours : rien n'est encore connu, donc rien n'est dessiné. */
+    data object Reading : BodySceneState
+
+    /**
+     * La lecture a réussi. [figure] peut être absent : les LECTURES restent vraies et affichées
+     * (elles viennent du journal), seule la figure n'a pas pu être dessinée.
+     */
+    data class Read(val scene: BodyLayerScene, val figure: NativeDrawOps?) : BodySceneState
+
+    /** La lecture a échoué : aucune lecture n'est montrée, l'échec est dit. */
+    data class Failed(val reason: String) : BodySceneState
+}
 
 /** Hôte : la couche, la fenêtre, la comparaison et la région ouverte vivent au-dessus du calcul et survivent au retour. */
 @Composable
-internal fun DigitalBody2027(world: SelfWorld?, region: String?, openRegion: (String?) -> Unit, act: (AskAction) -> Unit, openPlan: (String) -> Unit) {
-    if (world == null) {
-        Box(Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) { Text("Lecture du corps…", Modifier.testTag("digital-body-loading")) }
-        return
-    }
-    var layerName by rememberSaveable { mutableStateOf(BodyLayer.LOAD.name) }
+internal fun DigitalBody2027(world: SelfWorld?, region: String?, openRegion: (String?) -> Unit, act: (AskAction) -> Unit,
+    ambitions: BodyAmbitionState = BodyAmbitionState.Unavailable, navigation: BodyAmbitionNavigation? = null,
+    openAmbition: (String) -> Unit = { act(AskAction.Open(SelfNode.Goal(it))) },
+    readRegion: (SelfWorld, String) -> RegionStory? = DigitalBody::story,
+    prepareFigure: (List<Highlight>) -> NativeDrawOps? = { compileHolo(it) },
+    readPeriods: (SelfWorld, VoyageUnit) -> List<VoyagePeriod> = BodyVoyage::periods,
+    readFirstDay: (SelfWorld) -> LocalDate? = DigitalBody::firstDay,
+    contentPadding: PaddingValues = PaddingValues(), onFirstImage: (BodyFirstImage) -> Unit = {}, openPlan: (String) -> Unit) {
+    // The host intentionally exposes no old world during its minute/revision refresh.
+    // Keep only navigation/control state across that gap; readings remain snapshot-scoped.
+    val bodyNavigation = navigation ?: rememberBodyAmbitionNavigation()
+    val bodyListState = androidx.compose.foundation.lazy.rememberLazyListState()
+    var layerName by bodyNavigation::layerName
     var spanName by rememberSaveable { mutableStateOf(BodySpan.WEEK.name) }
     var untilDay by rememberSaveable { mutableStateOf<String?>(null) }
     var compare by rememberSaveable { mutableStateOf(false) }
-    val layer = BodyLayer.valueOf(layerName); val span = BodySpan.valueOf(spanName)
-    val first = remember(world) { DigitalBody.firstDay(world) }
-    // Journal vide : aucune période à parcourir, aucune comparaison possible. Les commandes de temps se taisent ;
-    // deux gestes réels les remplacent (revue des états vides, 30/10).
-    val emptyJournal = first == null
-    // Le voyage dans le temps : des périodes civiles réelles ; il ne choisit qu'une fenêtre pour le même moteur.
     var voyageUnitName by rememberSaveable { mutableStateOf<String?>(null) }
     var voyageKey by rememberSaveable { mutableStateOf<String?>(null) }
+    val detailsState = rememberSaveableStateHolder()
+    var sharing by rememberSaveable { mutableStateOf(false) }
+    // A refresh hides the old readings and temporarily removes the detailed list items.
+    // Retain only their UI position; an explicit selection still starts at the figure.
+    val viewportBookmark = rememberSaveable(layerName, spanName, untilDay, compare, voyageUnitName, voyageKey, region) {
+        mutableStateOf(listOf(0, 0))
+    }
+    // Keep the visual gesture through the host's brief null-world minute refresh.
+    var touchedSite by remember { mutableStateOf<BodySite?>(null) }
+    var touchContext by remember { mutableStateOf<BodyTouchContext?>(null) }
+    if (world == null) {
+        Box(Modifier.fillMaxWidth().padding(contentPadding).padding(32.dp), contentAlignment = Alignment.Center) { Text("Lecture du corps…", Modifier.testTag("digital-body-loading")) }
+        return
+    }
+    // Results belong to this exact immutable world and this composition only. No global journal cache.
+    val regionStories = remember(world, readRegion) { java.util.Collections.synchronizedMap(object : LinkedHashMap<String, RegionStory>() {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, RegionStory>?) = size > 12
+    }) }
+    val layer = BodyLayer.valueOf(layerName); val span = BodySpan.valueOf(spanName)
+    if (layer == BodyLayer.DEMANDS) {
+        LaunchedEffect(Unit) { touchedSite = null; touchContext = null }
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(contentPadding).testTag("digital-body"), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                BodyLayer.entries.forEach { item -> FilterChip(item == layer, { layerName = item.name }, { Text(item.labelFr) }, Modifier.heightIn(min = 48.dp).testTag("body-layer-${item.name}")) }
+            }
+            val taxonomy = world.anatomy?.taxonomy
+            if (taxonomy != null) BodyAmbition2027(ambitions, bodyNavigation, taxonomy, openRegion, openAmbition)
+            else Text("La carte du corps n'est pas encore prête.")
+        }
+        region?.let { id -> RegionStoryHost(world, id, regionStories, readRegion, { openRegion(null) }, act, openPlan,
+            ambitions, bodyNavigation.goalId, openAmbition) }
+        return
+    }
+    // Fixed spans do not need a scan of every date in the journal.
+    val firstState = if (span == BodySpan.ALL) computed(world, readFirstDay) {
+        BodyJournalStart(readFirstDay(world))
+    } else Computed<BodyJournalStart>()
+    val first = firstState.value?.day
+    val firstDayReady = span != BodySpan.ALL || firstState.value != null || firstState.error != null
+    // Journal vide : aucune période à parcourir, aucune comparaison possible. Les commandes de temps se taisent ;
+    // deux gestes réels les remplacent (revue des états vides, 30/10).
+    val emptyJournal = remember(world) {
+        world.sessions.isEmpty() && world.pains.isEmpty() &&
+            world.activities.none(com.programmesport.ActivityFacts::isObserved)
+    }
+    // Le voyage dans le temps : des périodes civiles réelles ; il ne choisit qu'une fenêtre pour le même moteur.
+
     val voyageUnit = voyageUnitName?.let(VoyageUnit::valueOf)
-    val periods = remember(world, voyageUnit) { voyageUnit?.let { BodyVoyage.periods(world, it) }.orEmpty() }
+    val periodState = if (voyageUnit == null) Computed(emptyList<VoyagePeriod>()) else
+        computed(world, voyageUnit, readPeriods) { readPeriods(world, voyageUnit) }
+    val periods = periodState.value.orEmpty()
     val voyage = periods.firstOrNull { it.key == voyageKey }
-    val window = remember(world, span, untilDay, voyage) {
+        ?: if (voyageKey == null && voyageUnit != null) periods.lastOrNull() else null
+    val periodError = periodState.error ?: if (voyageUnit != null && periodState.value != null && voyage == null)
+        "Cette période n'est plus disponible dans ton journal." else null
+    val windowReady = firstDayReady && (voyageUnit == null || voyage != null)
+    val window = remember(world, span, untilDay, voyage, first) {
         voyage?.window ?: run {
             val base = BodyWindow.ending(span, world.today, first)
             untilDay?.let { u -> span.days?.let { d -> val until = LocalDate.parse(u); BodyWindow(span, until, until.minusDays(d)) } } ?: base
         }
     }
-    val scene by produceState<Pair<BodyLayerScene, NativeDrawOps?>?>(null, world, layer, window, compare, region) {
-        value = withContext(Dispatchers.Default) {
-            runCatching {
-                val s = DigitalBody.scene(world, layer, window, compare && layer != BodyLayer.PAIN)
-                val role = when (layer) { BodyLayer.PAIN -> HighlightRole.SYMPTOM_ACTIVE; BodyLayer.LOADS -> HighlightRole.STABILIZER; else -> null }
-                val highs = s.highlights.map { (id, v) -> Highlight(StructureId(id), role = if (layer == BodyLayer.PAIN && v < .5f) HighlightRole.SYMPTOM_HISTORY else role ?: when { v >= .6f -> HighlightRole.PRIMARY; v >= .3f -> HighlightRole.SECONDARY; else -> HighlightRole.STABILIZER }, intensity = v.coerceIn(.15f, 1f)) } +
-                    region?.let { r -> world.anatomy?.taxonomy?.let { t -> runCatching { t.structuresIn(StructureId(r)) }.getOrDefault(emptyList()) }.orEmpty()
-                        .filter { it.id.value.startsWith("muscle:") }.map { Highlight(it.id, role = HighlightRole.SELECTED, intensity = 1f) } }.orEmpty()
-                s to runCatching { compileHolo(highs) }.getOrNull()
-            }.getOrNull()
+    // The canonical history remains region-based; only this transient visual gesture carries a side.
+    val currentTouchContext = BodyTouchContext(world.anatomy?.taxonomy, layer, window)
+    LaunchedEffect(currentTouchContext, region) {
+        if (touchContext != currentTouchContext || touchedSite?.structure?.value != region) touchedSite = null
+        touchContext = currentTouchContext
+    }
+    val selectedSite = touchedSite?.takeIf { touchContext == currentTouchContext && it.structure.value == region }
+    val selectedSide = selectedSite?.side
+    var readingState by remember(world, layer, window, compare) { mutableStateOf<BodySceneState>(BodySceneState.Reading) }
+    LaunchedEffect(world, layer, window, compare, windowReady, periodError) {
+        if (periodError != null) {
+            readingState = BodySceneState.Failed(periodError)
+            return@LaunchedEffect
+        }
+        if (!windowReady) return@LaunchedEffect
+        if (span == BodySpan.ALL && firstState.error != null) {
+            readingState = BodySceneState.Failed(requireNotNull(firstState.error))
+            return@LaunchedEffect
+        }
+        withContext(Dispatchers.Main.immediate) {
+            readingState = try {
+                // Publish exact journal readings before preparing the expensive two-view anatomy.
+                BodySceneState.Read(withContext(Dispatchers.Default) {
+                    DigitalBody.scene(world, layer, window, compare && layer != BodyLayer.PAIN)
+                }, null)
+            } catch (cancelled: CancellationException) { throw cancelled }
+              catch (_: Exception) { BodySceneState.Failed("Lecture du corps impossible. Tes données sont conservées ; reviens dans cette vue pour réessayer.") }
         }
     }
+    // A pending first selection may still show the explicitly dated facts already read
+    // from this same world. A refreshed world owns a fresh Reading slot, never that scene.
+    val reading: BodySceneState = if (periodError != null) BodySceneState.Failed(periodError) else readingState
+    val scene = (reading as? BodySceneState.Read)?.scene
+    var figureSize by remember { mutableStateOf(IntSize.Zero) }
+    val rasterSize = figureSize
+    fun preparePicture(selection: String?, side: BodySide? = null): BodyFigureResult? =
+        scene?.takeIf { rasterSize.width > 0 && rasterSize.height > 0 }?.let { s ->
+            val role = when (s.layer) { BodyLayer.PAIN -> HighlightRole.SYMPTOM_ACTIVE; BodyLayer.LOADS -> HighlightRole.STABILIZER; else -> null }
+            val highs = s.highlights.map { (id, v) -> Highlight(StructureId(id), role = if (s.layer == BodyLayer.PAIN && v < .5f) HighlightRole.SYMPTOM_HISTORY else role ?: when { v >= .6f -> HighlightRole.PRIMARY; v >= .3f -> HighlightRole.SECONDARY; else -> HighlightRole.STABILIZER }, intensity = v.coerceIn(.15f, 1f)) } +
+                selection?.let { r -> world.anatomy?.taxonomy?.let { t -> runCatching { t.structuresIn(StructureId(r)) }.getOrDefault(emptyList()) }.orEmpty()
+                    .filter { it.id.value.startsWith("muscle:") }.map { Highlight(it.id, sides = side?.takeIf { it != BodySide.MIDLINE }?.let { setOf(it) }.orEmpty(), role = HighlightRole.SELECTED, intensity = 1f) } }.orEmpty()
+            val prepared = prepareFigure(highs)
+            val picture = prepared?.let {
+                try { rasterBodyFigure(it, rasterSize.width, rasterSize.height) }
+                catch (cancelled: CancellationException) { throw cancelled }
+                catch (_: Exception) { null } // Keep the compiled figure available for sharing, as before.
+            }
+            val taxonomy = world.anatomy?.taxonomy?.takeIf { selection == null && prepared != null }
+            val selections = taxonomy?.let { compileBodySelectionOverlays(it, requireNotNull(prepared).viewBox) }.orEmpty()
+            BodyFigureResult(prepared, picture, selections,
+                taxonomy?.let { BodyFigureTouches.compile(it, requireNotNull(prepared).viewBox, selections) })
+        }
+    // The exact unselected scene is always prepared, including when navigation restores an
+    // open region. Its immutable raster never contains the previously selected highlight.
+    val baseFigureState = computed(world, scene, prepareFigure, rasterSize) { preparePicture(null) }
+    val readyFigure = baseFigureState.value
+    val figureState = if (region == null || readyFigure == null) baseFigureState else
+        computed(world, scene, region, selectedSide, prepareFigure, rasterSize) { preparePicture(region, selectedSide) }
+    val immediateSelection = region?.let { id ->
+        selectedSite?.takeIf { it.structure.value == id }?.let { readyFigure?.touches?.selection(it) }
+            ?: readyFigure?.selections?.get(id)
+    }
+        // A skin/zone selection is absent from the muscle renderer, even when it finishes.
+        ?.takeIf { figureState.value == null || it.regionSurface }?.figure
+    val displayedFigure: Computed<BodyFigureResult?> = if (figureState.value == null && readyFigure != null && (region == null || immediateSelection != null))
+        Computed(readyFigure, figureState.error) else figureState
+    val figure = figureState.value?.figure
     val motion = rememberSportMotion()
-    var sharing by rememberSaveable { mutableStateOf(false) }
-    Column(Modifier.fillMaxWidth().testTag("digital-body"), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        Surface(shape = RoundedCornerShape(32.dp), color = Ink, contentColor = Color.White, modifier = Modifier.fillMaxWidth()) {
-            Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                // La couche affichée est toujours nommée, même si sa puce sort de l'écran en grand texte.
-                Text("CORPS NUMÉRIQUE · ${layer.labelFr.uppercase(Locale.FRENCH)} · ${layer.natureFr.uppercase(Locale.FRENCH)}", style = SportType.overline,
-                    color = Color.White.copy(alpha = .72f), modifier = Modifier.testTag("body-layer-title"))
-                // Les couches : chacune porte sa nature, pour que la couleur ne soit jamais la seule information.
-                Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    BodyLayer.entries.forEach { l ->
-                        val on = l == layer
-                        Surface(onClick = { layerName = l.name }, shape = RoundedCornerShape(18.dp),
-                            color = if (on) layerColor(l).copy(alpha = .22f) else Color.White.copy(alpha = .06f),
-                            modifier = Modifier.askable(
-                                SelfNode.Period(window.from, window.until),
-                                "${l.labelFr} · ${window.labelFr}",
-                                openAction = { layerName = l.name },
-                                askActionLabelFr = "Demander",
-                            ).semantics {
-                                role = androidx.compose.ui.semantics.Role.Button
-                                contentDescription = "${l.labelFr}, ${l.natureFr}. ${l.honestyFr}"
-                                stateDescription = if (on) "affichée" else "non affichée"
-                            }.testTag("body-layer-${l.name}")) {
-                            Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
-                                Text(l.labelFr, style = MaterialTheme.typography.labelLarge, fontWeight = if (on) FontWeight.Bold else FontWeight.Medium, color = Color.White)
-                                Text(l.natureFr.lowercase(Locale.FRENCH), style = MaterialTheme.typography.labelSmall, color = layerColor(l))
+    val s = scene?.takeIf { it.layer == layer && it.window == window }
+    val shareText = s?.let { reading -> voyage?.let { BodyVoyage.shareFr(it, reading) } }
+    // Each selection owns its first image. No sheet, history, selector or legend is
+    // composed until the ready silhouette (or explicit fallback) has had its own frame.
+    var imagePrepared by remember(world, layer, window, compare, region) { mutableStateOf(false) }
+    var imageWitnessed by remember(world, layer, window, compare, region) { mutableStateOf(false) }
+    var details by remember(world, layer, window, compare, region) { mutableStateOf(false) }
+    val detailsOpacity = remember(world, layer, window, compare, region) { Animatable(0f) }
+    val imageObserver by rememberUpdatedState(onFirstImage)
+    DisposableEffect(details, windowReady, viewportBookmark) {
+        val capturePositionOnExit = details && windowReady
+        onDispose {
+            // Capture before the minimal list can clamp its state to the first item.
+            if (capturePositionOnExit) viewportBookmark.value = listOf(bodyListState.firstVisibleItemIndex, bodyListState.firstVisibleItemScrollOffset)
+        }
+    }
+    LaunchedEffect(details, windowReady, viewportBookmark) {
+        if (details && windowReady) {
+            val (index, offset) = viewportBookmark.value
+            bodyListState.scrollToItem(index, offset)
+        }
+    }
+    LaunchedEffect(imagePrepared) {
+        if (imagePrepared) {
+            // A complete minimal frame separates readiness from the next composition.
+            // Two boundaries also cover readiness arriving during the current frame's apply pass.
+            withFrameNanos { }
+            withFrameNanos { }
+            details = true
+            detailsOpacity.animateTo(1f, tween(if (motion) 180 else 0))
+        }
+    }
+    // Keep the minimal figure in view; restore the user's reading position once fresh details return.
+    LaunchedEffect(world, layer, window, compare, region) { bodyListState.scrollToItem(0) }
+    val knownRegion = remember(world, region) {
+        region?.let { world.anatomy?.taxonomy?.find(StructureId(it))?.let { node -> node.commonFr ?: node.labelFr } ?: it }
+    }
+    val selectedReading = s?.readings?.firstOrNull { it.id == region }
+    LazyColumn(Modifier.fillMaxSize().testTag("digital-body"), state = bodyListState, contentPadding = contentPadding, verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        item(key = "instrument") {
+            Surface(shape = RoundedCornerShape(32.dp), color = Ink, contentColor = Color.White, modifier = Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    // La couche et sa provenance restent accessibles dans le détail.
+                    Text("Ton corps cette semaine", style = SportType.overline,
+                        color = Color.White.copy(alpha = .72f), modifier = Modifier.testTag("body-layer-title"))
+                    // The exact known reading is useful before the large figure and its controls.
+                    // Keep one canonical text/tag, including an honest empty journal.
+                    if (s != null) {
+                        if (s.summaryFr != s.emptyFr) Text(s.summaryFr, style = MaterialTheme.typography.bodyMedium,
+                            color = Color.White, modifier = Modifier.testTag("body-summary"))
+                        s.emptyFr?.let { Text(it, style = MaterialTheme.typography.bodyMedium,
+                            color = Color.White.copy(alpha = .86f), modifier = Modifier.testTag("body-empty")) }
+                    }
+                    if (!windowReady && s != null) Text(s.window.labelFr, style = MaterialTheme.typography.titleSmall,
+                        color = Color.White, modifier = Modifier.testTag("body-window-label"))
+                    if (knownRegion != null) {
+                        Text(knownRegion, style = MaterialTheme.typography.titleLarge, color = Color.White,
+                            modifier = Modifier.testTag("body-region-first-title"))
+                        selectedReading?.let { Text(it.valueFr, color = Color.White, modifier = Modifier.testTag("body-region-first-value")) }
+                    }
+                    BodyFigureView(displayedFigure, reading, scene, layer, window, selectionOverlay = immediateSelection, touches = readyFigure?.touches, onTouch = { site ->
+                        touchContext = currentTouchContext
+                        touchedSite = site
+                        openRegion(site.structure.value)
+                    }, onSizeChanged = { figureSize = it },
+                        detailsComposed = details, onPrepared = { imagePrepared = true }, onDrawn = { frame ->
+                        if (!imageWitnessed && (s != null || reading is BodySceneState.Failed)) {
+                            val image = BodyFirstImage(region, frame, frame.detailsComposedAtDraw)
+                            imageWitnessed = true
+                            imageObserver(image)
+                        }
+                    })
+                    if (voyageUnit != null && !windowReady) BodyVoyageControls(periods, voyageUnit, voyage, motion,
+                        chooseUnit = { u -> voyageUnitName = u?.name; voyageKey = null },
+                        periodsPending = periodState.value == null && periodError == null,
+                        periodsError = periodError,
+                        select = { voyageKey = it.key })
+                    if (details && windowReady) {
+                        detailsState.SaveableStateProvider("body-controls") {
+                            Column(Modifier.testTag("body-details").graphicsLayer { alpha = detailsOpacity.value },
+                                verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                                // Les couches : chacune porte sa nature, pour que la couleur ne soit jamais la seule information.
+                                val layerScroll = rememberScrollState()
+                                Row(Modifier.fillMaxWidth().rightOverflowFade(layerScroll).horizontalScroll(layerScroll), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    BodyLayer.entries.forEach { l ->
+                                        val on = l == layer
+                                        Surface(onClick = { layerName = l.name }, shape = RoundedCornerShape(18.dp),
+                                            color = if (on) layerColor(l).copy(alpha = .22f) else Color.White.copy(alpha = .06f),
+                                            modifier = Modifier.askable(
+                                                SelfNode.Period(window.from, window.until),
+                                                "${l.labelFr} · ${window.labelFr}",
+                                                openAction = { layerName = l.name },
+                                                askActionLabelFr = "Demander",
+                                            ).semantics {
+                                                role = androidx.compose.ui.semantics.Role.Button
+                                                contentDescription = "${l.labelFr}, ${l.natureFr}. ${l.honestyFr}"
+                                                stateDescription = if (on) "affichée" else "non affichée"
+                                            }.testTag("body-layer-${l.name}")) {
+                                            Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
+                                                Text(l.labelFr, style = MaterialTheme.typography.labelLarge, fontWeight = if (on) FontWeight.Bold else FontWeight.Medium, color = Color.White)
+                                                if (l == BodyLayer.DEMANDS) Text(l.natureFr.lowercase(Locale.FRENCH), style = MaterialTheme.typography.labelSmall, color = layerColor(l))
+                                            }
+                                        }
+                                    }
+                                }
+                                if (emptyJournal) {
+                                    // Les deux gestes passent à la ligne : en défilement horizontal, le second était coupé à l'écran.
+                                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                        OutlinedButton({ act(AskAction.OpenTests) }, Modifier.heightIn(min = 48.dp).testTag("body-first-test")) {
+                                            Text("Faire un test de repère", color = Color.White) }
+                                        TextButton({ act(AskAction.NotePain(null)) }, Modifier.heightIn(min = 48.dp).testTag("body-first-pain")) {
+                                            Text("Signaler une douleur", color = Color.White) }
+                                    }
+                                }
+                                // Le temps : la durée, puis on glisse vers le passé ; « maintenant » ramène au présent.
+                                if (!emptyJournal) Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    BodySpan.entries.forEach { s ->
+                                        FilterChip(s == span, { spanName = s.name; untilDay = null }, { Text(s.labelFr) }, Modifier.testTag("body-span-${s.name}"),
+                                            colors = FilterChipDefaults.filterChipColors(labelColor = Color.White.copy(alpha = .8f), selectedContainerColor = Color.White.copy(alpha = .18f), selectedLabelColor = Color.White))
+                                    }
+                                }
+                                if (voyage == null && !emptyJournal) {
+                                    val prev = window.previous(); val next = window.next(world.today)
+                                    val large = androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.3f
+                                    val before: @Composable () -> Unit = { TextButton({ prev?.let { untilDay = it.until.toString() } }, enabled = prev != null, modifier = Modifier.heightIn(min = 48.dp).testTag("body-window-previous")) {
+                                        Text("‹ Avant", color = if (prev != null) Color.White else Color.White.copy(alpha = .3f), maxLines = 1, softWrap = false) } }
+                                    val after: @Composable () -> Unit = { TextButton({ next?.let { untilDay = if (!next.until.isBefore(world.today.plusDays(1))) null else next.until.toString() } }, enabled = next != null,
+                                        modifier = Modifier.heightIn(min = 48.dp).testTag("body-window-next")) { Text("Après ›", color = if (next != null) Color.White else Color.White.copy(alpha = .3f), maxLines = 1, softWrap = false) } }
+                                    // Grand texte : la période sur sa ligne, les deux gestes dessous (la rangée écrasait le libellé lettre par lettre).
+                                    if (large) Column {
+                                        Text(window.labelFr, style = MaterialTheme.typography.titleSmall, color = Color.White, modifier = Modifier.testTag("body-window-label"))
+                                        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) { before(); after() }
+                                    } else Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                        before()
+                                        Text(window.labelFr, style = MaterialTheme.typography.titleSmall, color = Color.White, modifier = Modifier.weight(1f).testTag("body-window-label"))
+                                        after()
+                                    }
+                                }
+                                if (!emptyJournal) BodyVoyageControls(periods, voyageUnit, voyage, motion,
+                                    chooseUnit = { u -> voyageUnitName = u?.name; voyageKey = null },
+                                    periodsPending = voyageUnit != null && periodState.value == null && periodState.error == null,
+                                    periodsError = periodState.error,
+                                    select = { voyageKey = it.key })
+                                if (voyage == null && !emptyJournal && layer != BodyLayer.PAIN && span != BodySpan.ALL) Row(
+                                    Modifier.fillMaxWidth().heightIn(min = 48.dp).toggleable(compare,
+                                        role = androidx.compose.ui.semantics.Role.Switch, onValueChange = { compare = it }).testTag("body-compare"),
+                                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                    Switch(compare, onCheckedChange = null)
+                                    Text("Comparer à la période d'avant", style = MaterialTheme.typography.bodyMedium, color = Color.White.copy(alpha = .86f))
+                                }
+                                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.Top) {
+                                    Box(Modifier.padding(top = 4.dp).size(10.dp).clip(CircleShape).background(layerColor(layer)))
+                                    Text(layer.honestyFr, style = MaterialTheme.typography.bodySmall, color = Color.White.copy(alpha = .72f), modifier = Modifier.testTag("body-honesty"))
+                                }
                             }
                         }
                     }
                 }
-                Box(Modifier.fillMaxWidth().height(290.dp).semantics { contentDescription = scene?.first?.summaryFr ?: "Lecture du corps" }.testTag("digital-body-figure"),
-                    contentAlignment = Alignment.Center) {
-                    val ops = scene?.second
-                    // Pendant un recalcul, l'ancienne figure s'estompe et le dit : jamais une couche affichée sous le nom d'une autre.
-                    val stale = scene?.first?.let { it.layer != layer || it.window != window } ?: false
-                    if (stale) Text("Lecture…", style = MaterialTheme.typography.labelLarge, color = Color.White.copy(alpha = .8f),
-                        modifier = Modifier.align(Alignment.TopEnd).testTag("digital-body-reading"))
-                    if (ops != null) Canvas(Modifier.fillMaxSize().then(if (stale) Modifier.graphicsLayer { alpha = .35f } else Modifier)) {
-                        drawIntoCanvas { ops.draw(it.nativeCanvas, size.width, size.height) }
-                        // Une estimation est hachurée : elle ne se lit pas comme une mesure pleine.
-                        if (layer == BodyLayer.LOAD || layer == BodyLayer.MOBILITY) {
-                            val step = 9.dp.toPx(); var x = -size.height
-                            while (x < size.width) { drawLine(Color.White.copy(alpha = .05f), Offset(x, size.height), Offset(x + size.height, 0f), 1.2f); x += step }
-                        }
-                    } else CircularProgressIndicator(color = Amber, strokeWidth = 2.dp, modifier = Modifier.size(28.dp))
-                }
-                if (emptyJournal) {
-                    Text("Ton corps s'allumera avec ta première séance enregistrée. Avant, rien n'est estimé.",
-                        style = MaterialTheme.typography.bodyMedium, color = Color.White, modifier = Modifier.testTag("body-first-time"))
-                    // Les deux gestes passent à la ligne : en défilement horizontal, le second était coupé à l'écran.
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        OutlinedButton({ act(AskAction.OpenTests) }, Modifier.heightIn(min = 48.dp).testTag("body-first-test")) {
-                            Text("Faire un test de repère", color = Color.White) }
-                        TextButton({ act(AskAction.NotePain(null)) }, Modifier.heightIn(min = 48.dp).testTag("body-first-pain")) {
-                            Text("Signaler une douleur", color = Color.White) }
-                    }
-                }
-                // Le temps : la durée, puis on glisse vers le passé ; « maintenant » ramène au présent.
-                if (!emptyJournal) Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    BodySpan.entries.forEach { s ->
-                        FilterChip(s == span, { spanName = s.name; untilDay = null }, { Text(s.labelFr) }, Modifier.testTag("body-span-${s.name}"),
-                            colors = FilterChipDefaults.filterChipColors(labelColor = Color.White.copy(alpha = .8f), selectedContainerColor = Color.White.copy(alpha = .18f), selectedLabelColor = Color.White))
-                    }
-                }
-                if (voyage == null && !emptyJournal) {
-                    val prev = window.previous(); val next = window.next(world.today)
-                    val large = androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.3f
-                    val before: @Composable () -> Unit = { TextButton({ prev?.let { untilDay = it.until.toString() } }, enabled = prev != null, modifier = Modifier.heightIn(min = 48.dp).testTag("body-window-previous")) {
-                        Text("‹ Avant", color = if (prev != null) Color.White else Color.White.copy(alpha = .3f), maxLines = 1, softWrap = false) } }
-                    val after: @Composable () -> Unit = { TextButton({ next?.let { untilDay = if (!next.until.isBefore(world.today.plusDays(1))) null else next.until.toString() } }, enabled = next != null,
-                        modifier = Modifier.heightIn(min = 48.dp).testTag("body-window-next")) { Text("Après ›", color = if (next != null) Color.White else Color.White.copy(alpha = .3f), maxLines = 1, softWrap = false) } }
-                    // Grand texte : la période sur sa ligne, les deux gestes dessous (la rangée écrasait le libellé lettre par lettre).
-                    if (large) Column {
-                        Text(window.labelFr, style = MaterialTheme.typography.titleSmall, color = Color.White, modifier = Modifier.testTag("body-window-label"))
-                        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) { before(); after() }
-                    } else Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                        before()
-                        Text(window.labelFr, style = MaterialTheme.typography.titleSmall, color = Color.White, modifier = Modifier.weight(1f).testTag("body-window-label"))
-                        after()
-                    }
-                }
-                if (!emptyJournal) BodyVoyageControls(periods, voyageUnit, voyage, motion,
-                    chooseUnit = { u -> voyageUnitName = u?.name; voyageKey = u?.let { BodyVoyage.periods(world, it).lastOrNull()?.key } },
-                    select = { voyageKey = it.key })
-                if (voyage == null && !emptyJournal && layer != BodyLayer.PAIN && span != BodySpan.ALL) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Switch(compare, { compare = it }, Modifier.testTag("body-compare"))
-                    Text("Comparer à la période d'avant", style = MaterialTheme.typography.bodyMedium, color = Color.White.copy(alpha = .86f))
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.Top) {
-                    Box(Modifier.padding(top = 4.dp).size(10.dp).clip(CircleShape).background(layerColor(layer)))
-                    Text(layer.honestyFr, style = MaterialTheme.typography.bodySmall, color = Color.White.copy(alpha = .72f), modifier = Modifier.testTag("body-honesty"))
-                }
             }
         }
-        val s = scene?.first?.takeIf { it.layer == layer && it.window == window }
-        if (s != null) {
-            // Le résumé et la phrase d'absence peuvent être identiques : on ne dit pas deux fois la même chose.
-            if (s.summaryFr != s.emptyFr) Text(s.summaryFr, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("body-summary"))
-            s.emptyFr?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("body-empty")) }
-            s.readings.take(12).forEach { r -> RegionRow(r, layer, r.id == region) { openRegion(r.id) } }
-            if (!emptyJournal) TextButton({ act(AskAction.OpenTimeline(window.from)) }, modifier = Modifier.testTag("body-open-thread")) { Text("Voir cette période dans le Fil") }
-            val shareText = voyage?.let { BodyVoyage.shareFr(it, s) }
-            if (shareText != null) OutlinedButton({ sharing = true }, Modifier.heightIn(min = 48.dp).testTag("body-share")) { Text("Montrer cette période") }
-            if (sharing && shareText != null && scene?.second != null) BodyShareSheet(shareText, scene!!.second!!, voyage!!.labelFr) { sharing = false }
+        if (details && windowReady && s != null) {
+            items(s.readings.take(12), key = { "reading:${it.id}" }) { r ->
+                Box(Modifier.graphicsLayer { alpha = detailsOpacity.value }) {
+                    RegionRow(r, layer, r.id == region) { touchedSite = null; openRegion(r.id) }
+                }
+            }
+            if (!emptyJournal) item(key = "thread") { TextButton({ act(AskAction.OpenTimeline(window.from)) }, modifier = Modifier.graphicsLayer { alpha = detailsOpacity.value }.testTag("body-open-thread")) { Text("Voir cette période dans le Fil") } }
+            if (shareText != null) item(key = "share") { OutlinedButton({ sharing = true }, Modifier.heightIn(min = 48.dp).graphicsLayer { alpha = detailsOpacity.value }.testTag("body-share")) { Text("Montrer cette période") } }
         }
     }
-    region?.let { id ->
-        val story = remember(world, id) { DigitalBody.story(world, id) }
-        if (story != null) RegionSheet(story, { openRegion(null) }, act, openPlan)
+    if (details && windowReady && sharing && shareText != null && figure != null) BodyShareSheet(shareText, figure, voyage!!.labelFr) { sharing = false }
+    if (details && windowReady) region?.let { id ->
+        RegionStoryHost(world, id, regionStories, readRegion, { openRegion(null) }, act, openPlan,
+            ambitions, bodyNavigation.goalId, openAmbition, opacity = { detailsOpacity.value })
+    }
+}
+
+// Size and raster completion invalidate only the figure, not every control and region row.
+@Composable
+private fun BodyFigureView(figureState: Computed<BodyFigureResult?>, reading: BodySceneState,
+    scene: BodyLayerScene?, layer: BodyLayer, window: BodyWindow,
+    selectionOverlay: NativeDrawOps?, touches: BodyFigureTouches?, onTouch: (BodySite) -> Unit,
+    onSizeChanged: (IntSize) -> Unit, detailsComposed: Boolean, onPrepared: () -> Unit, onDrawn: (BodyImageFrame) -> Unit) {
+    val figure = figureState.value?.figure
+    val picture = figureState.value?.raster
+    val currentTouch by rememberUpdatedState(onTouch)
+    val staleFigure = scene?.let { it.layer != layer || it.window != window } ?: false
+    val hasSilhouette = figure != null && picture != null && !staleFigure
+    val terminal = reading is BodySceneState.Failed || reading is BodySceneState.Read &&
+        (figureState.error != null || figureState.value != null && picture == null)
+    val imageDrawn = rememberBodyImageCommit(listOf(figure, picture, reading, selectionOverlay), hasSilhouette || terminal,
+        hasSilhouette, detailsComposed, onDrawn)
+    LaunchedEffect(figure, picture, selectionOverlay, hasSilhouette, terminal) { if (hasSilhouette || terminal) onPrepared() }
+    Box(Modifier.fillMaxWidth().height(290.dp).onSizeChanged(onSizeChanged).semantics { contentDescription = scene?.summaryFr ?: (reading as? BodySceneState.Failed)?.reason ?: "Lecture du corps" }.testTag("digital-body-figure"),
+        contentAlignment = Alignment.Center) {
+        val ops = figure
+        // Pendant un recalcul, l'ancienne figure s'estompe et le dit : jamais une couche affichée sous le nom d'une autre.
+        val stale = scene?.let { it.layer != layer || it.window != window } ?: false
+        if (stale) Text("Lecture…", style = MaterialTheme.typography.labelLarge, color = Color.White.copy(alpha = .8f),
+            modifier = Modifier.align(Alignment.TopEnd).testTag("digital-body-reading"))
+        if (ops != null && picture != null) Canvas(Modifier.fillMaxSize().testTag("body-silhouette")
+            .pointerInput(touches, hasSilhouette) {
+                if (hasSilhouette && touches != null) detectTapGestures { point ->
+                    touches.hit(point.x, point.y, size.width.toFloat(), size.height.toFloat())?.let(currentTouch)
+                }
+            }.then(if (stale) Modifier.graphicsLayer { alpha = .35f } else Modifier)) {
+            val drawStarted = System.nanoTime()
+            drawIntoCanvas { canvas ->
+                val bitmap = picture.bitmap
+                if (bitmap != null) canvas.nativeCanvas.drawBitmap(bitmap, 0f, 0f, null)
+                else ops.draw(canvas.nativeCanvas, size.width, size.height)
+                selectionOverlay?.draw(canvas.nativeCanvas, size.width, size.height)
+            }
+            // Une estimation est hachurée : elle ne se lit pas comme une mesure pleine.
+            if (layer == BodyLayer.LOAD || layer == BodyLayer.MOBILITY) {
+                val step = 9.dp.toPx(); var x = -size.height
+                while (x < size.width) { drawLine(Color.White.copy(alpha = .05f), Offset(x, size.height), Offset(x + size.height, 0f), 1.2f); x += step }
+            }
+            if (!stale) imageDrawn(drawStarted, System.nanoTime())
+        } else when (val state = reading) {
+            // Les données restent vraies même sans figure : la figure absente est dite, elle ne tourne pas.
+            is BodySceneState.Read -> Text(if (figureState.error != null || figureState.value != null && picture == null) "Figure indisponible — les lectures ci-dessous restent exactes." else "Préparation de la figure — les lectures ci-dessous restent exactes.",
+                style = MaterialTheme.typography.bodyMedium, color = Color.White.copy(alpha = .82f),
+                modifier = Modifier.testTag("digital-body-no-figure").drawWithContent {
+                    val start = System.nanoTime()
+                    drawContent()
+                    // A terminal failure must not hide exact journal readings forever.
+                    if (figureState.error != null || figureState.value != null && picture == null)
+                        imageDrawn(start, System.nanoTime())
+                })
+            is BodySceneState.Failed -> Text(state.reason, style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("digital-body-error").drawWithContent {
+                    val start = System.nanoTime(); drawContent(); imageDrawn(start, System.nanoTime())
+                })
+            BodySceneState.Reading -> CircularProgressIndicator(color = Amber, strokeWidth = 2.dp, modifier = Modifier.size(28.dp))
+        }
     }
 }
 
@@ -224,7 +505,7 @@ internal fun DigitalBody2027(world: SelfWorld?, region: String?, openRegion: (St
  */
 @Composable
 private fun BodyVoyageControls(periods: List<VoyagePeriod>, unit: VoyageUnit?, current: VoyagePeriod?, motion: Boolean,
-    chooseUnit: (VoyageUnit?) -> Unit, select: (VoyagePeriod) -> Unit) {
+    chooseUnit: (VoyageUnit?) -> Unit, periodsPending: Boolean, periodsError: String?, select: (VoyagePeriod) -> Unit) {
     var playing by rememberSaveable { mutableStateOf(false) }
     val index = periods.indexOf(current)
     val latestIndex by rememberUpdatedState(index)
@@ -246,6 +527,11 @@ private fun BodyVoyageControls(periods: List<VoyagePeriod>, unit: VoyageUnit?, c
             VoyageUnit.entries.forEach { u -> FilterChip(unit == u, { chooseUnit(u) }, { Text(u.labelFr) }, Modifier.testTag("body-voyage-${u.name}"), colors = chip) }
         }
         if (unit == null) return@Column
+        if (periodsPending || periodsError != null) {
+            Text(periodsError ?: "Lecture des périodes…", style = MaterialTheme.typography.bodySmall,
+                color = Color.White.copy(alpha = .72f), modifier = Modifier.testTag("body-voyage-reading"))
+            return@Column
+        }
         if (periods.isEmpty()) { Text("Aucun fait dans le journal : aucune période à parcourir.", style = MaterialTheme.typography.bodySmall, color = Color.White.copy(alpha = .72f),
             modifier = Modifier.testTag("body-voyage-empty")); return@Column }
         val top = periods.maxOf { it.sets }.coerceAtLeast(1)
@@ -297,7 +583,10 @@ private fun BodyShareSheet(text: String, figure: NativeDrawOps, titleFr: String,
     val context = androidx.compose.ui.platform.LocalContext.current
     val scope = rememberCoroutineScope()
     val image by produceState<android.graphics.Bitmap?>(null, text) {
-        value = withContext(Dispatchers.Default) { runCatching { ChapterShareImage.renderBody(context, figure, text) }.getOrNull() }
+        // Own UI publication explicitly; reading and rendering remain on Default.
+        withContext(Dispatchers.Main.immediate) {
+            value = withContext(Dispatchers.Default) { runCatching { ChapterShareImage.renderBody(context, figure, text) }.getOrNull() }
+        }
     }
     var pending by rememberSaveable { mutableStateOf<String?>(null) }
     val chooser = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()) {
@@ -356,62 +645,101 @@ private fun RegionRow(r: RegionReading, layer: BodyLayer, selected: Boolean, ope
 
 private val DAY = DateTimeFormatter.ofPattern("d MMM yyyy", Locale.FRENCH)
 
-/** L'histoire d'une région, de ses muscles à la vie sportive. Chaque ligne s'ouvre ; le retour ramène ici. */
+private data class RegionStoryResult(val story: RegionStory?)
+
+/** Open with the canonical known name; history is prepared off Main and cached only in this world. */
 @Composable
-private fun RegionSheet(story: RegionStory, dismiss: () -> Unit, act: (AskAction) -> Unit, openPlan: (String) -> Unit) {
+private fun RegionStoryHost(world: SelfWorld, id: String, cache: MutableMap<String, RegionStory>,
+    readRegion: (SelfWorld, String) -> RegionStory?, dismiss: () -> Unit, act: (AskAction) -> Unit, openPlan: (String) -> Unit,
+    ambitions: BodyAmbitionState, ambitionId: String?, openAmbition: (String) -> Unit, opacity: () -> Float = { 1f }) {
+    val knownName = world.anatomy?.taxonomy?.find(StructureId(id))?.let { it.commonFr ?: it.labelFr } ?: id
+    val cached = cache[id]
+    val detail = computed(world, id, readRegion) {
+        RegionStoryResult(cached ?: readRegion(world, id)?.also { cache[id] = it })
+    }
+    RegionSheet(detail.value?.story ?: cached, knownName,
+        detail.error ?: if (detail.value != null && detail.value?.story == null) "Histoire de cette région indisponible." else null,
+        dismiss, act, openPlan,
+        ambitions, ambitionId, openAmbition, opacity)
+}
+
+/** L'histoire d'une région, composée seulement pour les lignes visibles. */
+@Composable
+private fun RegionSheet(story: RegionStory?, knownName: String, error: String?, dismiss: () -> Unit, act: (AskAction) -> Unit, openPlan: (String) -> Unit,
+    ambitions: BodyAmbitionState, ambitionId: String?, openAmbition: (String) -> Unit, opacity: () -> Float = { 1f }) {
     val colors = MaterialTheme.colorScheme
-    ModalBottomSheet(onDismissRequest = dismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), modifier = Modifier.testTag("region-sheet")) {
-        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 28.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            Column(Modifier.semantics(mergeDescendants = true) { heading() }) {
-                Text("RÉGION", style = SportType.overline, color = colors.onSurfaceVariant)
-                Text(story.nameFr, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.testTag("region-title"))
-                Text(story.exposureFr, style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant, modifier = Modifier.testTag("region-exposure"))
+    val ask = LocalAsk.current
+    ModalBottomSheet(onDismissRequest = dismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), modifier = Modifier.graphicsLayer { alpha = opacity() }.testTag("region-sheet")) {
+        // Keep the opening anchor stable while background history arrives.
+        LazyColumn(Modifier.fillMaxWidth().fillMaxHeight().testTag("region-history"),
+            contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 28.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            item(key = "title") {
+                Column(Modifier.semantics(mergeDescendants = true) { heading() }) {
+                    Text("RÉGION", style = SportType.overline, color = colors.onSurfaceVariant)
+                    Text(story?.nameFr ?: knownName, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.testTag("region-title"))
+                    if (story != null) Text(story.exposureFr, style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant, modifier = Modifier.testTag("region-exposure"))
+                }
             }
-            LocalAsk.current?.let { ask ->
-                story.exercises.firstOrNull()?.let { e -> TextButton({ ask(SelfNode.Exercise(e.id)) }) { Text("✦ Demander à propos de ${e.nameFr}") } }
-            }
-            Section("EXERCICES DU JOURNAL", story.exercises.isEmpty(), "Aucun exercice enregistré ne sollicite cette région.") {
-                story.exercises.forEach { e ->
-                    StoryRow(e.nameFr, listOfNotNull("${e.roleFr} · ${e.lastFr}", e.bestFr).joinToString("\n"), e.change?.let { "${it.symbolFr} ${it.labelFr}" }, "region-exercise-${e.id}") {
-                        act(AskAction.Open(SelfNode.Exercise(e.id)))
+            if (story == null) item(key = "reading") {
+                Text(error ?: "Lecture de l’histoire de cette région…", modifier = Modifier.testTag("region-reading"))
+            } else {
+                // Known facts are readable immediately; the sheet already supplies its opening motion.
+                item(key = "ambition") { BodyAmbitionRegion(ambitions, story.id, ambitionId, openAmbition) }
+                if (ask != null) story.exercises.firstOrNull()?.let { e ->
+                    item(key = "ask") { TextButton({ ask(SelfNode.Exercise(e.id)) }) { Text("✦ Demander à propos de ${e.nameFr}") } }
+                }
+                regionSection("EXERCICES DU JOURNAL", story.exercises.isEmpty(), "Aucun exercice enregistré ne sollicite cette région.") {
+                    items(story.exercises, key = { "exercise:${it.id}" }) { e ->
+                        StoryRow(e.nameFr, listOfNotNull("${e.roleFr} · ${e.lastFr}", e.bestFr).joinToString("\n"), e.change?.let { "${it.symbolFr} ${it.labelFr}" }, "region-exercise-${e.id}") {
+                            act(AskAction.Open(SelfNode.Exercise(e.id)))
+                        }
                     }
                 }
-            }
-            Section("SÉANCES", story.sessions.isEmpty(), "Aucune séance ne l'a sollicitée.") {
-                story.sessions.forEach { s ->
-                    StoryRow(s.titleFr, "${DAY.format(s.day)} · ${s.setsFr}", null, "region-session-${s.id}") { act(AskAction.Open(SelfNode.Session(s.id))) }
+                regionSection("SÉANCES", story.sessions.isEmpty(), "Aucune séance ne l'a sollicitée.") {
+                    items(story.sessions, key = { "session:${it.id}" }) { s ->
+                        StoryRow(s.titleFr, "${DAY.format(s.day)} · ${s.setsFr}", null, "region-session-${s.id}") { act(AskAction.Open(SelfNode.Session(s.id))) }
+                    }
+                    story.sessions.firstOrNull()?.let { s ->
+                        item(key = "thread") { TextButton({ act(AskAction.OpenTimeline(s.day)) }, modifier = Modifier.testTag("region-open-thread")) { Text("Situer dans le Fil") } }
+                    }
                 }
-                story.sessions.firstOrNull()?.let { s -> TextButton({ act(AskAction.OpenTimeline(s.day)) }, modifier = Modifier.testTag("region-open-thread")) { Text("Situer dans le Fil") } }
-            }
-            if (story.restrictions.isNotEmpty()) Section("DOULEURS ET RESTRICTIONS DÉCLARÉES", false, "") {
-                story.restrictions.forEach { Text(it, style = MaterialTheme.typography.bodyMedium) }
-            }
-            if (story.goals.isNotEmpty()) Section("OBJECTIFS QU'ELLE SERT", false, "") {
-                story.goals.forEach { (id, name) -> StoryRow(name, "objectif d'exercice", null, "region-goal-$id") { act(AskAction.Open(SelfNode.Goal(id))) } }
-            }
-            Section("À VENIR", story.upcoming.isEmpty(), "Aucune séance à venir connue ne la sollicite.") {
-                story.upcoming.forEach { u ->
-                    StoryRow(u.titleFr, "${DAY.format(u.day)} · ${u.whyFr}", null, "region-upcoming-${u.planId}") { u.planId?.let(openPlan) ?: act(AskAction.OpenPlanning) }
+                if (story.restrictions.isNotEmpty()) regionSection("DOULEURS ET RESTRICTIONS DÉCLARÉES", false, "") {
+                    items(story.restrictions) { Text(it, style = MaterialTheme.typography.bodyMedium) }
                 }
-            }
-            if (story.catalogExercises.isNotEmpty()) Section("À DÉCOUVRIR DANS LE CATALOGUE", false, "") {
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    story.catalogExercises.forEach { (id, name) -> AssistChip({ act(AskAction.Open(SelfNode.Exercise(id))) }, { Text(name) }, Modifier.testTag("region-catalog-$id")) }
+                if (story.goals.isNotEmpty()) regionSection("OBJECTIFS QU'ELLE SERT", false, "") {
+                    items(story.goals, key = { "goal:${it.first}" }) { (id, name) ->
+                        StoryRow(name, "objectif d'exercice", null, "region-goal-$id") { act(AskAction.Open(SelfNode.Goal(id))) }
+                    }
                 }
-            }
-            Section("CE QUI N'EST PAS MESURÉ", false, "") {
-                story.unknown.forEach { Text("○ $it", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant) }
+                regionSection("À VENIR", story.upcoming.isEmpty(), "Aucune séance à venir connue ne la sollicite.") {
+                    items(story.upcoming) { u ->
+                        StoryRow(u.titleFr, "${DAY.format(u.day)} · ${u.whyFr}", null, "region-upcoming-${u.planId}") { u.planId?.let(openPlan) ?: act(AskAction.OpenPlanning) }
+                    }
+                }
+                if (story.catalogExercises.isNotEmpty()) regionSection("À DÉCOUVRIR DANS LE CATALOGUE", false, "") {
+                    item(key = "catalog") {
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            story.catalogExercises.forEach { (id, name) -> AssistChip({ act(AskAction.Open(SelfNode.Exercise(id))) }, { Text(name) }, Modifier.testTag("region-catalog-$id")) }
+                        }
+                    }
+                }
+                regionSection("CE QUI N'EST PAS MESURÉ", false, "") {
+                    items(story.unknown) { Text("○ $it", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant) }
+                }
             }
         }
     }
 }
 
-@Composable
-private fun Section(title: String, empty: Boolean, emptyFr: String, content: @Composable ColumnScope.() -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(title, style = SportType.overline, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        if (empty) Text(emptyFr, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) else content()
+private fun LazyListScope.regionSection(title: String, empty: Boolean, emptyFr: String, content: LazyListScope.() -> Unit) {
+    item(key = "section:$title") {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(title, style = SportType.overline, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (empty) Text(emptyFr, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
     }
+    if (!empty) content()
 }
 
 @Composable

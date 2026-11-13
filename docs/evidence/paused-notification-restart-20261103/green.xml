@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.ActiveSessionAndroidTest" tests="26" failures="0" skipped="0" time="19.752">
+<properties><property name="qualification.source" value="3f45889b255f51c0a8bb9a5b5be43a23b8641f45"/><property name="qualification.tree" value="00eb5c2adadc2302b31372390d48c5f2372736a0"/><property name="qualification.runtime" value="Gradle-built Android classes; host JUnit/Robolectric; not a device run"/></properties>
+<testcase classname="com.programmesport.adaptive.ActiveSessionAndroidTest" name="pausedSessionUsesOrdinaryNotificationAndNoLiveService[34]" time="7.111"></testcase>
+<testcase classname="com.programmesport.adaptive.ActiveSessionAndroidTest" name="malformedNotificationCommandCannotCreateAnAction[34]" time="0.176"></testcase>
+<testcase classname="com.programmesport.adaptive.ActiveSessionAndroidTest" name="repeatedStartBeforePausedServiceDestructionRestoresTheResumeNotification[34]" time="0.174"></testcase>
+<testcase classname="com.programmesport.adaptive.ActiveSessionAndroidTest" name="destroyedServiceCannotRewriteNotificationFromLateDeadline[34]" time="0.164"></testcase>
+<testcase classname="com.programmesport.adaptive.ActiveSessionAndroidTest" name="chronoIsDerivedAndDoesNotRunWhilePausedOrUnknown[34]" time="0.067"></testcase>
+<testcase classname="com.programmesport.adaptive.ActiveSessionAndroidTest" name="notificationCommandsBindImmutableRevisionAndDoNotRewriteOldIntent[34]" time="0.073"></testcase>
+<testcase classname="com.programmesport.adaptive.ActiveSessionAndroidTest" name="serviceNotificationFollowsCommittedSetsAndIsRemovedWhenTheSessionCloses[34]" time="0.336"></testcase>
+<testcase classname="com.programmesport.adaptive.ActiveSessionAndroidTest" name="serviceRestoresSessionWithoutActivityAndHasOneDeadlineNotATicker[34]" time="0.123"></testcase>
+<testcase classname="com.programmesport.adaptive.ActiveSessionAndroidTest" name="notificationHasPrivateGenericLockscreenVersionAndNoPersonalContext[34]" time="0.084"></testcase>
+<testcase classname="com.programmesport.adaptive.ActiveSessionAndroidTest" name="repeatedVisibleStartAcknowledgesTheExistingForegroundServiceWithoutDuplicateResources[34]" time="0.153"></testcase>
+<testcase classname="com.programmesport.adaptive.ActiveSessionAndroidTest" name="resumeFromColdPausedNotificationWaitsForDurableSnapshotAndKeepsService[34]" time="0.224"></testcase>
+<testcase classname="com.programmesport.adaptive.ActiveSessionAndroidTest" name="notificationShowsCatalogueExerciseAndRealProgressWithoutPlanName[34]" time="0.107"></testcase>
+<testcase classname="com.programmesport.adaptive.ActiveSessionAndroidTest" name="serviceWithNoSessionStopsInsteadOfInventingOrRestarting[34]" time="0.069"></testcase>
+<testcase classname="com.programmesport.adaptive.ActiveSessionAndroidTest" name="pausedSessionUsesOrdinaryNotificationAndNoLiveService" time="7.188"></testcase>
+<testcase classname="com.programmesport.adaptive.ActiveSessionAndroidTest" name="malformedNotificationCommandCannotCreateAnAction" time="0.181"></testcase>
+<testcase classname="com.programmesport.adaptive.ActiveSessionAndroidTest" name="repeatedStartBeforePausedServiceDestructionRestoresTheResumeNotification" time="0.134"></testcase>
+<testcase classname="com.programmesport.adaptive.ActiveSessionAndroidTest" name="destroyedServiceCannotRewriteNotificationFromLateDeadline" time="0.180"></testcase>
+<testcase classname="com.programmesport.adaptive.ActiveSessionAndroidTest" name="chronoIsDerivedAndDoesNotRunWhilePausedOrUnknown" time="0.064"></testcase>
+<testcase classname="com.programmesport.adaptive.ActiveSessionAndroidTest" name="notificationCommandsBindImmutableRevisionAndDoNotRewriteOldIntent" time="0.082"></testcase>
+<testcase classname="com.programmesport.adaptive.ActiveSessionAndroidTest" name="serviceNotificationFollowsCommittedSetsAndIsRemovedWhenTheSessionCloses" time="0.362"></testcase>
+<testcase classname="com.programmesport.adaptive.ActiveSessionAndroidTest" name="serviceRestoresSessionWithoutActivityAndHasOneDeadlineNotATicker" time="0.151"></testcase>
+<testcase classname="com.programmesport.adaptive.ActiveSessionAndroidTest" name="notificationHasPrivateGenericLockscreenVersionAndNoPersonalContext" time="0.075"></testcase>
+<testcase classname="com.programmesport.adaptive.ActiveSessionAndroidTest" name="repeatedVisibleStartAcknowledgesTheExistingForegroundServiceWithoutDuplicateResources" time="0.141"></testcase>
+<testcase classname="com.programmesport.adaptive.ActiveSessionAndroidTest" name="resumeFromColdPausedNotificationWaitsForDurableSnapshotAndKeepsService" time="0.300"></testcase>
+<testcase classname="com.programmesport.adaptive.ActiveSessionAndroidTest" name="notificationShowsCatalogueExerciseAndRealProgressWithoutPlanName" time="0.095"></testcase>
+<testcase classname="com.programmesport.adaptive.ActiveSessionAndroidTest" name="serviceWithNoSessionStopsInsteadOfInventingOrRestarting" time="0.068"></testcase>
+</testsuite>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.chemin.c4.D42CoverageRoutingTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-11-04T10:28:22.281Z" hostname="9539f5c5dc39" time="1.851">
+  <properties/>
+  <testcase name="fourNamedRoadDistancesRemainExactAndMultipleDistancesDoNotSelectAnArbitraryProtocol" classname="com.programmesport.chemin.c4.D42CoverageRoutingTest" time="0.487"/>
+  <testcase name="historicalProtocolsRemainByteEquivalentAndResolveHistoricalGoalsWithoutMigration" classname="com.programmesport.chemin.c4.D42CoverageRoutingTest" time="0.145"/>
+  <testcase name="officialMarathonUsesAnExactNamedQualifiedProtocolInsteadOfFortyTwoKilometres" classname="com.programmesport.chemin.c4.D42CoverageRoutingTest" time="0.106"/>
+  <testcase name="accompanimentDoesNotBypassRefusalClarificationConfirmationOrAlterAnyFact" classname="com.programmesport.chemin.c4.D42CoverageRoutingTest" time="0.437"/>
+  <testcase name="officialRoadOffersExactlyReuseTheExistingSolverAndNeverAnotherDistanceReference" classname="com.programmesport.chemin.c4.D42CoverageRoutingTest" time="0.25"/>
+  <testcase name="actualAccompaniedApneaGuardIsAResponseEvenWithoutAPrescribingMethod" classname="com.programmesport.chemin.c4.D42CoverageRoutingTest" time="0.149"/>
+  <testcase name="twoMeasuredHipAxesBuildTheSplitWhileSupportingUnknownsStayVisible" classname="com.programmesport.chemin.c4.D42CoverageRoutingTest" time="0.266"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

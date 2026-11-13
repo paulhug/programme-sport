@@ -309,6 +309,11 @@ object ExerciseAnatomyCatalogV2 {
         e("swim_freestyle", pt("CYCLICAL_CARDIO"), "pec lat", "dA dL dP bi tri rf bf", "ser rh tU inf ra ff fe", j = "sh st el wr ts ls hip kn"),
         // Repères qualitatifs de garde et de gestes sans contact ; aucun coefficient de fatigue ou transfert.
         e("combat_shadow", pt("FULL_BODY"), "dA tri", "pec ser quad gas sol", "ra eo ta rc gmed", j = "sh st el wr ts ls hip kn an"),
+        // D35: cibles nommées des étirements ; couch et descente reprennent les schémas existants.
+        e("hamstring_stretch", pt("MOBILITY"), "ham", j = "hip kn"),
+        e("adductor_straddle_stretch", pt("MOBILITY"), "add", j = "hip"),
+        e("couch_stretch", pt("MOBILITY"), "ip rf", "tfl", j = "hip kn"),
+        e("downhill_walk", pt("LOCOMOTION"), "gas sol gmed", "gmax quad ham ip tib", "ra eo es", j = "hip kn an ft"),
     )
 }
 

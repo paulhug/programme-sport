@@ -1,0 +1,46 @@
+{
+  "Source": "9df4092461a2496aa23cfeb12f6dea148ebe00b6",
+  "Tree": "ab084ef53d1b3b9557dc4472f3f158fe0e1dd096",
+  "RuntimeFile": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\android-mandate16-evidence\\gradle-test-runtime.json",
+  "RuntimeSha256": "9080CD3D2A30EDFF56B0A1997ABD2EC5E0AE894D8DB6C58C18B1D26585C9FA8B",
+  "Profile": "Debug Samsung; D20=false",
+  "RobolectricDependencyDir": "C:\\Users\\emman\\AppData\\Local\\Temp\\e27-regression-sdks",
+  "Selectors": [
+    "com.programmesport.adaptive.WorkoutTemplateRemovalJourneyTest"
+  ],
+  "Overlays": [
+    {
+      "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\android-mandate16-evidence\\overlays\\studio-private-error-fixture-classes",
+      "Classes": [
+        {
+          "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\android-mandate16-evidence\\overlays\\studio-private-error-fixture-classes\\com\\programmesport\\adaptive\\WorkoutTemplateRemovalJourneyTest.class",
+          "Hash": "192850BD2FDDA8AE57061F31241A055C139327BD681D5C461C2EECE7348C852F"
+        },
+        {
+          "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\android-mandate16-evidence\\overlays\\studio-private-error-fixture-classes\\com\\programmesport\\adaptive\\WorkoutTemplateRemovalJourneyTest$changedTemplateIsNotDeletedByAnOlderConfirmationAndFreshRemovalRemainsUndoable$changed$1.class",
+          "Hash": "B24535CDA278B8C73BFFE364A192EE9176C4B9A27452A6B3F9C5EF8E6881E515"
+        },
+        {
+          "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\android-mandate16-evidence\\overlays\\studio-private-error-fixture-classes\\com\\programmesport\\adaptive\\WorkoutTemplateRemovalJourneyTest$changedTemplateIsNotDeletedByAnOlderConfirmationAndFreshRemovalRemainsUndoable$original$1.class",
+          "Hash": "9ACAFE74090F4232548A42113F08174D3F4756EEA87F4A485248CC798F253647"
+        },
+        {
+          "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\android-mandate16-evidence\\overlays\\studio-private-error-fixture-classes\\com\\programmesport\\adaptive\\WorkoutTemplateRemovalJourneyTest$changedTemplateIsNotDeletedByAnOlderConfirmationAndFreshRemovalRemainsUndoable$preserved$1.class",
+          "Hash": "2EEF015621C170F3F586D2CBCBBAB82BF28D803AA46FAF1A8330126C35270B8B"
+        },
+        {
+          "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\android-mandate16-evidence\\overlays\\studio-private-error-fixture-classes\\com\\programmesport\\adaptive\\WorkoutTemplateRemovalJourneyTest$changedTemplateIsNotDeletedByAnOlderConfirmationAndFreshRemovalRemainsUndoable$restored$1.class",
+          "Hash": "B45F53C02EF83AAB1FA9786A70529B0596C5CFED44B4EB05ED5682F7D24DC826"
+        },
+        {
+          "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\android-mandate16-evidence\\overlays\\studio-private-error-fixture-classes\\com\\programmesport\\adaptive\\WorkoutTemplateRemovalJourneyTest$changingTheOpenedTemplateClosesTheOldConfirmationWithoutDeletingEitherTemplate$5.class",
+          "Hash": "9819618BF02894BF3700E639B27E8F2C256B80D6ADBF6DB059FA61FD0C4A9C86"
+        },
+        {
+          "Path": "C:\\Users\\emman\\OneDrive\\Documents\\ChatGPT\\programme sport 4\\android-mandate16-evidence\\overlays\\studio-private-error-fixture-classes\\com\\programmesport\\adaptive\\WorkoutTemplateRemovalJourneyTest$changingTheOpenedTemplateClosesTheOldConfirmationWithoutDeletingEitherTemplate$templates$1.class",
+          "Hash": "114F175237A3E8F521C294481BFF518D0DAED31E176E30C10C3876E49340F915"
+        }
+      ]
+    }
+  ]
+}

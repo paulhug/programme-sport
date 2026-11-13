@@ -1,0 +1,69 @@
+{
+  "checkedUtc": "2026-11-05T10:44:10.292890+00:00",
+  "classification": "NON_REPRODUCTION",
+  "source": "e3e82cf79ac26d11704499b8330c89d9f2afcfe3",
+  "actualCases": {
+    "PASS": 1,
+    "FAIL": 0,
+    "ERROR": 0,
+    "SKIP": 0
+  },
+  "actualExit": {
+    "exitCode": 0,
+    "source": "e3e82cf79ac26d11704499b8330c89d9f2afcfe3",
+    "finishedUtc": "2026-11-05T10:41:57.661589+00:00",
+    "capturedBy": "actual subprocess.wait, persisted before any source/XML parsing"
+  },
+  "attempts": 1,
+  "mutationsObserved": 0,
+  "rejectedArtifacts": 0,
+  "firstDifference": null,
+  "beforeAfterFinalTreeSha256": "963f10118fd17061a9303d031b60340e24df2f3b9338a014df8e43cc3a242820",
+  "actualAcceptedPixelSha256": "31954107006a1390711f59f6cae93365d4daf33a60ebb2330c9ddb436633d58c",
+  "rootId": 1,
+  "rootBounds": "Rect.fromLTRB(0.0, 0.0, 360.0, 800.0)",
+  "scenario": {
+    "scenario": "original-large-tour-instrumented-phase06",
+    "fontScale": 2,
+    "widthDp": 360,
+    "uiMode": 17,
+    "selectedCatalogueTag": "exercise-catalogue-walk",
+    "lastAction": "exercise catalogue OnClick",
+    "lastActionStartNs": 146627939794235,
+    "lastActionReturnedNs": 146627941029020,
+    "fixtureScrollActionsAfterOpen": 0,
+    "fixtureAnimationActionsAfterOpen": 0,
+    "priorScope": "Original large tour phases01..05 retained; diagnostic only06",
+    "lastPriorFixtureScroll": {
+      "observedReturnedNs": 146625522608168,
+      "action": "fixture swipeUp",
+      "nodeId": 1162,
+      "valueBefore": 0,
+      "valueAfter": 1194,
+      "maxAfter": 1294
+    },
+    "sheetIdentityScope": "Semantic root id/bounds per attempt, not retained composition identity"
+  },
+  "observedMarkers": {
+    "before": {
+      "preparingPositionsTextPresent": false,
+      "stopAnimationActionTextPresent": false,
+      "startAnimationActionTextPresent": true
+    },
+    "after": {
+      "preparingPositionsTextPresent": false,
+      "stopAnimationActionTextPresent": false,
+      "startAnimationActionTextPresent": true
+    }
+  },
+  "sampleWindowMs": 34.65289,
+  "pixelReadWindowMs": 30.705379,
+  "limits": [
+    "HistoricalFullBEmutationcauseUNKNOWN; thisisnonreproductionnotfixproof",
+    "Markerssemanticobservationsonly; rootidentitynotretainedcompositionorDialogidentity",
+    "Measuredsamplewindowsincludehelperwork, nottotalobservercost; serialization/fileIO afterreads not separatelytimed",
+    "Activeinstrumentationcanalterinterleaving, notnoninstrumentedlatencyproof",
+    "Nativecompile/LintNOT_SELECTED; no physical/Claude/GL/fullglobalvisa",
+    "No rerun/poll/Gradle/ADB/rootmutationbyreviewer"
+  ]
+}

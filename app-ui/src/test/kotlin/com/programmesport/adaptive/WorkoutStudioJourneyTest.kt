@@ -36,7 +36,7 @@ class WorkoutStudioJourneyTest {
     }
     private fun openStudio() {
         compose.onNodeWithTag("find-feature").performClick()
-        field("Que cherchez-vous ?", "composer")
+        field("Que cherches-tu ?", "composer")
         waitFor("Studio accessible") { compose.onAllNodesWithTag("global-search-hit-feature-builder").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("global-search-hit-feature-builder").performScrollTo().performClick()
         waitFor("Éditeur Studio ouvert") { compose.onAllNodesWithText("Nom de la séance").fetchSemanticsNodes().size == 1 }

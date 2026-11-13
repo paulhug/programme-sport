@@ -197,7 +197,7 @@ class BenchmarkJourneyTest {
         click("Confirmer le résultat")
         assertTrue(vm.state.value.tests.isEmpty())
         field("Répétitions valides au total", "25")
-        field("Durée du protocole réalisée · secondes", "120")
+        field("Durée réalisée · secondes", "120")
         field("Répétitions à 60 s · si relevées", "30")
         compose.onNodeWithTag("benchmark-respected").performScrollTo().performClick()
         click("Confirmer le résultat")

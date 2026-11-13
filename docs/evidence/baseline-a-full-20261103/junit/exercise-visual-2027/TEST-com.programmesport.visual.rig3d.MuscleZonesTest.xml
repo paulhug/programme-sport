@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.visual.rig3d.MuscleZonesTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-11-03T21:02:08.881Z" hostname="9539f5c5dc39" time="0.036">
+  <properties/>
+  <testcase name="theFaceFollowsTheJointsNotTheScreen" classname="com.programmesport.visual.rig3d.MuscleZonesTest" time="0.011"/>
+  <testcase name="everyGuideMuscleHasAZoneOnItsSideOfTheBody" classname="com.programmesport.visual.rig3d.MuscleZonesTest" time="0.024"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

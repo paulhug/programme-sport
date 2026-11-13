@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.AppModelJournalRecoveryTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-11-03T22:52:24.414Z" hostname="9539f5c5dc39" time="5.34">
+  <properties/>
+  <testcase name="loadingWithoutANativeOwnerOnlyReportsTheFailureAndNeverRestores" classname="com.programmesport.adaptive.AppModelJournalRecoveryTest" time="4.073"/>
+  <testcase name="fullResetAlsoClosesThePreviewAndClearsTheRecoveryPresentation" classname="com.programmesport.adaptive.AppModelJournalRecoveryTest" time="0.349"/>
+  <testcase name="authenticationForAnOldPreviewCannotRestoreTheNewlyPublishedPreview" classname="com.programmesport.adaptive.AppModelJournalRecoveryTest" time="0.14"/>
+  <testcase name="revokedHealthAgreementHasAPublicRefusalWithoutChangingJournalOrPreview" classname="com.programmesport.adaptive.AppModelJournalRecoveryTest" time="0.175"/>
+  <testcase name="aPrivateCloseFailureStillRemovesThePreviewBeforeReportingAPublicWarning" classname="com.programmesport.adaptive.AppModelJournalRecoveryTest" time="0.113"/>
+  <testcase name="inspectingWithoutAnOwnerClosesTheOldPreviewAndDoesNotPublishAnother" classname="com.programmesport.adaptive.AppModelJournalRecoveryTest" time="0.129"/>
+  <testcase name="conversationErasureInvalidatesInventoryAndThePreparedImportCannotBeConfirmedLater" classname="com.programmesport.adaptive.AppModelJournalRecoveryTest" time="0.247"/>
+  <system-out><![CDATA[APP_MODEL_RECOVERY owner_absent=true inventory_refused=true restored=false prior_preview_retained=true
+APP_MODEL_RECOVERY reset=true inventory_invalidated=true preview_closed=true native_crypto_qualified=false
+APP_MODEL_RECOVERY old_auth_preview_refused=true current_preview_retained_open=true epoch_unchanged=true restored=false owner_access_not_required=true
+APP_MODEL_RECOVERY close_failed=true preview_removed_first=true private_diagnostic_exposed=false public_warning=true
+APP_MODEL_RECOVERY inspect_refused=true old_preview_closed=true prepared_absent=true restored=false
+APP_MODEL_RECOVERY erased=true inventory_invalidated=true preview_closed=true stale_restore_refused=true
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

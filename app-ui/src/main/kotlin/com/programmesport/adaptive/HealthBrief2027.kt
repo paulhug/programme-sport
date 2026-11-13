@@ -5,6 +5,7 @@ package com.programmesport.adaptive
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
@@ -40,6 +41,12 @@ internal fun HealthBrief2027(scene: HealthBriefScene, showBoundary: Boolean = tr
                 Text(scene.datedFr, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.align(androidx.compose.ui.Alignment.Bottom).padding(bottom = 3.dp).testTag("health-brief-date"))
             }
+            // IA-6 : une lecture rédigée par l'IA à partir des lignes, avec le consentement Santé en ligne (vérifié par l'hôte).
+            val facts = remember(scene) { scene.lines.map { it.textFr } + scene.basisFr }
+            val narrated = rememberNarration(com.programmesport.FactNarrator.Scene.HEALTH, facts, scene.titleFr, enabled = scene.lines.isNotEmpty())
+            narrated?.let { text ->
+                Text(text, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.testTag("health-brief-narrated"))
+            }
             scene.lines.forEachIndexed { i, line ->
                 Text(line.textFr, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("health-brief-line-$i"))
             }
@@ -49,10 +56,11 @@ internal fun HealthBrief2027(scene: HealthBriefScene, showBoundary: Boolean = tr
                     TextButton({ open(s.opening) }, Modifier.offset(x = (-12).dp).testTag("health-brief-open")) { Text(s.actionFr) }
                 }
             }
-            Text(scene.basisFr, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.testTag("health-brief-basis"))
-            // L'hôte qui dit déjà la limite (accueil Santé, en bas de page) ne la fait pas répéter ici.
-            if (showBoundary) Text(scene.boundaryFr, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (showBoundary) Disclosure("Comment c’est calculé", "health-brief-calculation") {
+                Text(scene.basisFr, Modifier.testTag("health-brief-basis"))
+                Text(scene.boundaryFr)
+                if (narrated != null) Text("Cette lecture est rédigée par l’IA à partir des lignes affichées ; elle ne constitue pas un diagnostic.")
+            }
         }
     }
 }

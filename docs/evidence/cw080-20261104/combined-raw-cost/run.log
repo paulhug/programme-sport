@@ -1,0 +1,13 @@
+PAIR index=0 first=baseline before_ns=59786466 after_ns=21958749 before_bytes=58031192 after_bytes=20510968 full_book_equal=true highlights_order_equal=true
+PAIR index=1 first=combined before_ns=37229639 after_ns=40700930 before_bytes=58031184 after_bytes=20510968 full_book_equal=true highlights_order_equal=true
+PAIR index=2 first=baseline before_ns=46137509 after_ns=27138711 before_bytes=58031184 after_bytes=20510968 full_book_equal=true highlights_order_equal=true
+PAIR index=3 first=combined before_ns=37164583 after_ns=27960052 before_bytes=58031184 after_bytes=20510968 full_book_equal=true highlights_order_equal=true
+PAIR index=4 first=baseline before_ns=53062841 after_ns=19771595 before_bytes=58031184 after_bytes=20510744 full_book_equal=true highlights_order_equal=true
+PAIR index=5 first=combined before_ns=34216241 after_ns=18592101 before_bytes=58019984 after_bytes=20510968 full_book_equal=true highlights_order_equal=true
+PAIR index=6 first=baseline before_ns=39722282 after_ns=21478893 before_bytes=58012368 after_bytes=20510968 full_book_equal=true highlights_order_equal=true
+PAIR index=7 first=combined before_ns=30280217 after_ns=19347912 before_bytes=58012368 after_bytes=20510968 full_book_equal=true highlights_order_equal=true
+PAIR index=8 first=baseline before_ns=40907373 after_ns=19437824 before_bytes=58012368 after_bytes=20508120 full_book_equal=true highlights_order_equal=true
+PAIR index=9 first=combined before_ns=29387425 after_ns=24574252 before_bytes=57077144 after_bytes=20508824 full_book_equal=true highlights_order_equal=true
+PAIR index=10 first=baseline before_ns=34845665 after_ns=20767759 before_bytes=57076992 after_bytes=20508824 full_book_equal=true highlights_order_equal=true
+PAIR index=11 first=combined before_ns=32984811 after_ns=24102533 before_bytes=57076992 after_bytes=20508824 full_book_equal=true highlights_order_equal=true
+SUMMARY HOST_ONLY facts=10000 sessions=1952 sets=5856 years=6 months=61 pairs=12 warmup_pairs=5 before_ns=3.7197111E7 after_ns=2.1718821E7 before_bytes=5.8016176E7 after_bytes=2.0510968E7 S21_250ms_acquired=false cache_between_books=false
