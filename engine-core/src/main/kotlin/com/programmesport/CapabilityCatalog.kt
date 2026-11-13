@@ -136,18 +136,20 @@ object CapabilityCatalog {
                     listOf("settings:preferences"),actions=listOf(AssistantActions.review("Vérifier les disponibilités")))
             }
 
-            is CapabilityRequest.CompleteGoal, is CapabilityRequest.ExtendGoalDeadline -> {
-                val target=when(request) { is CapabilityRequest.CompleteGoal -> request.id; is CapabilityRequest.ExtendGoalDeadline -> request.id }
-                val goal=world.goals.singleOrNull { it.id==target } ?: return fail(CapabilityError.NOT_FOUND,"Objectif introuvable.")
+            is CapabilityRequest.CompleteGoal -> {
+                val goal=world.goals.singleOrNull { it.id==request.id } ?: return fail(CapabilityError.NOT_FOUND,"Objectif introuvable.")
                 if(goal.status !in setOf(GoalStatus.ACTIVE,GoalStatus.MAINTAIN)) return fail(CapabilityError.UNAVAILABLE,"Cet objectif n’est plus actif.")
-                val after=when(request) {
-                    is CapabilityRequest.CompleteGoal -> goal.copy(status=GoalStatus.COMPLETE)
-                    is CapabilityRequest.ExtendGoalDeadline -> {
-                        if(goal.deadline==null || request.deadline<=goal.deadline!! || request.deadline<=world.now)
-                            return fail(CapabilityError.INVALID_ARGUMENTS,"Une prolongation demande une échéance existante et une date future ultérieure.")
-                        goal.copy(deadline=request.deadline)
-                    }
-                }
+                val after=goal.copy(status=GoalStatus.COMPLETE)
+                if(context.caller==CapabilityCaller.COPILOT && !CapabilitySelection.goalChangeMatches(context.userText,request,world.zone))
+                    return fail(CapabilityError.AMBIGUOUS,"Nomme l'identifiant exact et la modification souhaitée. Rien n'est écrit.")
+                success(CapabilityValue.GoalChange(goal,after,id),"Modification préparée pour ${goal.name}. Rien n’est écrit avant validation.",listOf("goal:${goal.id}"),actions=listOf(AssistantActions.review("Vérifier la modification")))
+            }
+            is CapabilityRequest.ExtendGoalDeadline -> {
+                val goal=world.goals.singleOrNull { it.id==request.id } ?: return fail(CapabilityError.NOT_FOUND,"Objectif introuvable.")
+                if(goal.status !in setOf(GoalStatus.ACTIVE,GoalStatus.MAINTAIN)) return fail(CapabilityError.UNAVAILABLE,"Cet objectif n’est plus actif.")
+                if(goal.deadline==null || request.deadline<=goal.deadline!! || request.deadline<=world.now)
+                    return fail(CapabilityError.INVALID_ARGUMENTS,"Une prolongation demande une échéance existante et une date future ultérieure.")
+                val after=goal.copy(deadline=request.deadline)
                 if(context.caller==CapabilityCaller.COPILOT && !CapabilitySelection.goalChangeMatches(context.userText,request,world.zone))
                     return fail(CapabilityError.AMBIGUOUS,"Nomme l'identifiant exact et la modification souhaitée. Rien n'est écrit.")
                 success(CapabilityValue.GoalChange(goal,after,id),"Modification préparée pour ${goal.name}. Rien n’est écrit avant validation.",listOf("goal:${goal.id}"),actions=listOf(AssistantActions.review("Vérifier la modification")))
