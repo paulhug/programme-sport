@@ -61,7 +61,11 @@ object AssistantModelPrivacy {
     fun world(world: AssistantWorld): AssistantWorld =
         if (world.settings.assistantHealthAccess && world.activityProvenance==null) world else world.copy(
             observations = if(world.settings.assistantHealthAccess)world.observations else emptyList(),
-            activities = modelActivities(world.activities,world.settings.assistantHealthAccess,world.activityProvenance))
+            activities = modelActivities(world.activities,world.settings.assistantHealthAccess,world.activityProvenance),
+            // A destination-specific denial must also reach nested readers. Keep the
+            // original clinical constraints available to safe local dose calculations.
+            input = if(world.settings.assistantHealthAccess)world.input else world.input.copy(
+                settings=world.input.settings.copy(assistantHealthAccess=false)))
 
     fun containsHealth(activity: Activity): Boolean {
         val provenance = activity.sources + activity.fieldSources.values
