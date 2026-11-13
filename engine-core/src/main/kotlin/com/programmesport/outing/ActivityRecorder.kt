@@ -112,6 +112,12 @@ class ActivityRecorder(val id: String, val kind: OutdoorKind) {
         breakAnchor = true
     }
 
+    /** A measured-source interruption is not a user pause. The next real fix can only anchor a new leg. */
+    fun breakContinuity() {
+        check(phase==RecorderPhase.RECORDING)
+        lastAccepted=null;breakAnchor=true;lastInstantSpeed=null
+    }
+
     fun stop(at: Instant): RecordingSummary {
         check(phase == RecorderPhase.RECORDING || phase == RecorderPhase.PAUSED)
         if (phase == RecorderPhase.PAUSED) resume(at)
@@ -214,7 +220,8 @@ class ActivityRecorder(val id: String, val kind: OutdoorKind) {
         if (!point.valid()) return SampleUse.INVALID
         if (phase == RecorderPhase.PAUSED) return SampleUse.PAUSED
         if (accuracyM != null && (!accuracyM.isFinite() || accuracyM !in 0.0..40.0)) return SampleUse.LOW_ACCURACY
-        if (breakAnchor) return SampleUse.ACCEPTED
+        if(startedMs?.let {timeMs<it}==true)return SampleUse.OUT_OF_ORDER
+        if (breakAnchor) return if(lastMeasureAt?.let {timeMs<it}==true) SampleUse.OUT_OF_ORDER else SampleUse.ACCEPTED
         val previous = lastAccepted ?: return SampleUse.ACCEPTED
         if (timeMs < previous.timeMs) return SampleUse.OUT_OF_ORDER
         val dt = (timeMs - previous.timeMs) / 1000.0

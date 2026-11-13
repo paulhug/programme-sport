@@ -63,7 +63,7 @@ object CheminProjector {
             val targets = spec.magnitudes.filter { magnitude ->
                 when (capacity) {
                     "energy.aerobic_base" -> magnitude.kind in setOf(Magnitude.Kind.TIME, Magnitude.Kind.DURATION)
-                    "muscle.grip_endurance" -> magnitude.kind == Magnitude.Kind.DURATION
+                    "muscle.grip_endurance" -> magnitude == explicitGripTarget(spec)
                     "muscle.pull_strength", "muscle.relative_strength", "muscle.strength_endurance" ->
                         magnitude.kind == Magnitude.Kind.REPS || selection.scopeId?.startsWith("${com.programmesport.chemin.c5.V11GeneralMethods.SCOPE}:lift:") == true && magnitude.kind == Magnitude.Kind.LOAD
                     // V1.1 : une cible en kg sert la force avec charge de la préparation générale.
@@ -87,6 +87,17 @@ object CheminProjector {
                 "Capacité comprise par C2 dans « ${spec.phrase} » ; périmètre confirmé ou inconnu, jamais déduit d'un proxy.")
         }
     }
+
+    /** Only the grip clause owns its duration. A push-up window or race time is not a hang target. */
+    private fun explicitGripTarget(spec: AmbitionSpec): Magnitude? = spec.phrase
+        .split(Regex("""[;\n]|\s+et\s+|,(?!\d)"""))
+        .filter { Regex("""\b(?:grip|suspension)\b|dead[ -]hang""", RegexOption.IGNORE_CASE).containsMatchIn(it) }
+        .flatMap { clause ->
+            val values = AmbitionMagnitudes.read(clause)
+            // Multiple quantities in one unsplit clause are deliberately left to clarification.
+            if (values.any { it.kind !in setOf(Magnitude.Kind.TIME, Magnitude.Kind.DURATION) }) emptyList()
+            else values
+        }.singleOrNull()
 
     private val officialRoadProtocols = setOf("run_5k", "run_10k", "run_half_marathon_21097p5", "run_marathon_42195")
     private val roadSupportingCapacities = setOf("energy.threshold", "energy.max_aerobic_power", "mechanics.impact_tolerance",
@@ -140,6 +151,8 @@ object CheminProjector {
     }
 
     private fun defaultSelection(capacity: String, facets: Map<String, String>, spec: AmbitionSpec, pack: Pack): CapacitySelection {
+        if (capacity == "muscle.grip_endurance" && facets.isEmpty())
+            return com.programmesport.chemin.c5.GripMeasurementPreparation.selection()
         if (capacity != "energy.aerobic_base" || facets["modality"] != "run")
             return com.programmesport.chemin.c5.V11GeneralMethods.defaultSelection(capacity, facets, spec, pack.exercises) ?: CapacitySelection(capacity, facets)
         // C2 alone resolves both named and numeric distances. An unresolved quantity must

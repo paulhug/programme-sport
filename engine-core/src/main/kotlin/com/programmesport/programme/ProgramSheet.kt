@@ -58,11 +58,24 @@ object ProgramSheet {
     private val DATE = Regex("""(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})""")
     private val PACE = Regex("""(\d{1,2})[:,.h'](\d{2})\s*(?:/|min/|min\s*/|par\s*)?\s*km""")
 
-    fun parse(phrase: String, today: LocalDate, catalog: List<com.programmesport.Exercise> = emptyList()): Sheet {
+    /** Legacy phrase interpretation, used before a canonical Goal exists. */
+    fun parse(phrase: String, today: LocalDate, catalog: List<com.programmesport.Exercise> = emptyList()): Sheet =
+        parseWithCalendar(phrase,today,catalog,citedDeadlines(phrase).firstOrNull { it.isAfter(today) })
+
+    /** The effective Goal fields are authoritative, including a deliberately absent deadline. */
+    fun read(effectiveGoal: com.programmesport.Goal, today: LocalDate,
+        catalog: List<com.programmesport.Exercise> = emptyList(), zone: java.time.ZoneId = java.time.ZoneId.systemDefault()): Sheet =
+        parseWithCalendar(effectiveGoal.name,today,catalog,
+            effectiveGoal.deadline?.let { java.time.Instant.ofEpochMilli(it).atZone(zone).toLocalDate() })
+
+    /** Explicit written dates only. No relative horizon or timestamp is invented. */
+    fun citedDeadlines(phrase: String): List<LocalDate> = DATE.findAll(fold(phrase)).mapNotNull { m -> runCatching {
+        LocalDate.of(m.groupValues[3].toInt(),m.groupValues[2].toInt(),m.groupValues[1].toInt())
+    }.getOrNull() }.distinct().toList()
+
+    private fun parseWithCalendar(phrase: String, today: LocalDate, catalog: List<com.programmesport.Exercise>,
+        deadline: LocalDate?): Sheet {
         val f = fold(phrase)
-        val deadline = DATE.findAll(f).mapNotNull { m -> runCatching {
-            LocalDate.of(m.groupValues[3].toInt(), m.groupValues[2].toInt(), m.groupValues[1].toInt()) }.getOrNull() }
-            .firstOrNull { it.isAfter(today) }
         val weeks = deadline?.let { ChronoUnit.DAYS.between(today, it).toInt() / 7 }
         val clauses = f.split(Regex("""[;\n]|\.(?!\d)|,(?=\s*(?:ameliorer|faire|passer|perdre|soulever|courir|atteindre|gagner|\d+\s*tractions))"""))
             .flatMap { splitComposed(it, catalog) }
@@ -120,8 +133,9 @@ object ProgramSheet {
             }
             // Toute autre proposition : un exercice du catalogue et ses grandeurs, quelle que soit l'écriture.
             // Même quand la proposition portait déjà un objectif (« perdre du poids et faire 30 burpees »).
-            if (catalog.isNotEmpty()) generic(c, catalog, weeks)?.takeIf { g -> goals.drop(before).none { it.exercise != null } &&
-                !(g.exercise in setOf("run", "walk") && goals.drop(before).any { it.kind == Kind.PACE }) }?.let { goals += it }
+            if (catalog.isNotEmpty() && goals.drop(before).none { it.exercise != null })
+                generic(c, catalog, weeks)?.takeIf { g ->
+                    !(g.exercise in setOf("run", "walk") && goals.drop(before).any { it.kind == Kind.PACE }) }?.let { goals += it }
         }
         return Sheet(goals.distinctBy { it.kind to it.exercise }, deadline, weeks)
     }

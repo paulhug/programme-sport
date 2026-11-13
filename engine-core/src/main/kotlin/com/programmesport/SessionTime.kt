@@ -47,9 +47,13 @@ object SessionTime {
         return t.copy(frozen = r.seconds, frozenMillis = r.millis, clockIssue = r.issue)
     }
 
-    fun resume(t: Timer, now: BenchmarkClock): Timer =
-        if (t.clockIssue != null) t else Timer(now.wall, now.mono, now.boot, t.frozen ?: t.seconds,
-            durationMillis = t.frozenMillis ?: t.durationMillis)
+    fun resume(t: Timer, now: BenchmarkClock): Timer {
+        require(valid(t) && validClock(now)) { "Minuteur ou horloge illisible : conserve la séance et reprends manuellement la suite." }
+        if (t.clockIssue != null) return t
+        val remaining = remaining(t, now)
+        val millis = remaining.millis ?: return t.copy(clockIssue = remaining.issue ?: SessionClockIssue.UNKNOWN_ORIGIN)
+        return Timer(now.wall, now.mono, now.boot, ((millis + 999) / 1000).toInt(), durationMillis = millis)
+    }
 
     fun extend(t: Timer, now: BenchmarkClock): Timer {
         val ms = requireNotNull(remaining(t, now).millis) { "Origine du minuteur inconnue" }

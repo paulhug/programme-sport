@@ -31,7 +31,7 @@ object AmbitionAdoption {
             relevant, snapshot.engagements), at, revision(relevant), true)
     }
 
-    /** No numeric target, calendar deadline, baseline or training session is inferred. */
+    /** Only a unique explicitly written date is normalized; no relative deadline, target or baseline is inferred. */
     fun goal(project: PathProject, ambitionIndex: Int, now: Long): Goal {
         require(ambitionIndex in project.ambitions.indices) { "Choisissez une ambition dans le chemin relu." }
         val spec = project.ambitions[ambitionIndex]
@@ -57,7 +57,10 @@ object AmbitionAdoption {
             }
             append("\nRévision de lecture : ").append(project.canonicalRevision)
         }
-        return Goal(id, spec.phrase, null, "free", null, "", 1.0, null, GoalStatus.ACTIVE,
+        val zone = java.time.ZoneId.of(project.capacities.zoneId)
+        val deadline = com.programmesport.programme.ProgramSheet.citedDeadlines(spec.phrase).singleOrNull()
+            ?.takeIf { it.year in 1..9999 }?.atStartOfDay(zone)?.toInstant()?.toEpochMilli()
+        return Goal(id, spec.phrase, null, "free", null, "", 1.0, deadline, GoalStatus.ACTIVE,
             now, now, notes = notes)
     }
 }

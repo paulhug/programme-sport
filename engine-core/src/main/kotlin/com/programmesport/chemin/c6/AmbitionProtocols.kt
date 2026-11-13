@@ -278,6 +278,7 @@ object AmbitionProtocols {
             val choice = configuration.choices.singleOrNull { it.requirementId == id }
             // V1.1 : la préparation générale ne demande aucun protocole ; son périmètre vient de la phrase seule.
             if (choice == null && com.programmesport.chemin.c5.V11GeneralMethods.handles(requirement.selection)) return@mapValues requirement.selection
+            if (choice == null && com.programmesport.chemin.c5.GripMeasurementPreparation.handles(requirement.selection)) return@mapValues requirement.selection
             val base = requirement.selection.copy(scopeId = null, metric = null, conditions = emptyMap())
             val reference = choice?.declarationRef
             if (reference != null) {

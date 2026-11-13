@@ -51,8 +51,10 @@ object PlannedActivityRelocation {
         require(!RestrictionGate.redFlag(input.pain,now)) { "Un signal d'alerte actif interdit de préparer ce déplacement sportif." }
         // Current facts may decay until the chosen date; planned/future events never become completed evidence.
         val factual=input.copy(activities=input.activities.filter { it.at<=now && ActivityFacts.isCompleted(it) })
+        val observed=input.copy(activities=input.activities.filter { it.at<=now && ActivityFacts.isTrainingInput(it) })
         val engine=Engine(pack,Clock.fixed(Instant.ofEpochMilli(targetAt),ZoneOffset.UTC))
-        val state=engine.replay(factual)
+        // Partial work contributes to fatigue, while completed-only prerequisite rules stay unchanged.
+        val state=engine.replay(observed)
         val safety=plan.steps.flatMap { engine.stepSafetyErrors(it,factual,plan.calibration,state) }.distinct()
         require(safety.isEmpty()) { safety.joinToString(" · ") }
 

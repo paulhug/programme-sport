@@ -67,6 +67,7 @@ object AssistantModelPrivacy {
         "Douleur ouverte prise en compte", "Douleurs ouvertes", "douleur ouverte dans le journal",
         "douleur déjà connue", "Contraintes prises en compte", "Consigne — niveau",
         "Récupération —", "Récupération disponible", "Dernières mesures",
+        "Santé — ",
         BODY_GOAL_MARKER,
         AssistantHealthAnalysis.VERSION, AssistantHealthMetricAnalysis.VERSION,
     ).any { text.contains(it, ignoreCase = true) }

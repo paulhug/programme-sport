@@ -25,6 +25,7 @@ object PathMethods {
 
     /** Pure admission check: every field must equal the versioned authorized descriptor. */
     fun admits(method: PathMethod): Boolean = descriptor(method.selection) == method ||
+        com.programmesport.chemin.c5.GripMeasurementPreparation.descriptor(method.selection) == method ||
         com.programmesport.chemin.c5.V11GeneralMethods.descriptor(method.selection) == method ||
         com.programmesport.chemin.c5.D35Methods.descriptor(method.selection) == method ||
         com.programmesport.chemin.c5.D35LegacyMethods.descriptor(method.selection) == method ||
@@ -38,7 +39,10 @@ object PathMethods {
     /** TEST admission remains catalogue-backed. Only named D35 descriptors may use actual canonical declarations. */
     fun inputsAdmitted(method: PathMethod, facts: PathFacts): Boolean = admits(method) &&
         (com.programmesport.chemin.c5.V11GeneralMethods.handles(method.selection) && com.programmesport.chemin.c5.V11GeneralMethods.inputsAdmitted(method, facts) ||
-        !com.programmesport.chemin.c5.V11GeneralMethods.handles(method.selection) && when (method.basis) {
+        com.programmesport.chemin.c5.GripMeasurementPreparation.handles(method.selection) &&
+            com.programmesport.chemin.c5.GripMeasurementPreparation.inputsAdmitted(method, facts) ||
+        !com.programmesport.chemin.c5.V11GeneralMethods.handles(method.selection) &&
+            !com.programmesport.chemin.c5.GripMeasurementPreparation.handles(method.selection) && when (method.basis) {
         MethodBasis.TEST -> method.declarationKind == null && method.protocolIds.isNotEmpty() &&
             method.protocolIds.all { id -> facts.pack.tests.any { it.id == id } }
         MethodBasis.CANONICAL_DECLARATION -> method.protocolIds.isEmpty() && method.declarationKind != null &&
@@ -88,6 +92,7 @@ object PathMethods {
 
     private fun evaluate(r: PathRequirement, f: PathFacts): MethodOffer {
         val s = r.selection
+        if (com.programmesport.chemin.c5.GripMeasurementPreparation.handles(s)) return com.programmesport.chemin.c5.GripMeasurementPreparation.evaluate(r, f)
         if (com.programmesport.chemin.c5.V11GeneralMethods.handles(s)) return com.programmesport.chemin.c5.V11GeneralMethods.evaluate(r, f)
         if (com.programmesport.chemin.c5.D38LoadedMethods.handles(s)) return com.programmesport.chemin.c5.D38LoadedMethods.evaluate(r, f)
         if (com.programmesport.chemin.c5.D41UltraMethods.handles(s)) return com.programmesport.chemin.c5.D41UltraMethods.evaluate(r, f)

@@ -67,7 +67,12 @@ object ProgramReferences {
     /** Repères comparables : aucun échauffement, résultat futur ou charge d'un autre appareil. */
     fun read(sheet: ProgramSheet.Sheet, input: Input, tests: List<TestResult>, now: Long,
         observations: List<Observation> = emptyList()): List<Reference> =
-        ProgramProgress.read(sheet, input, tests, now, observations).mapNotNull { reading ->
+        fromReadings(ProgramProgress.read(sheet, input, tests, now, observations))
+
+    /** Reuse this exact factual reading when the caller also displays its progression.
+     * No cache, source identity shortcut or clock is introduced between the two views. */
+    fun fromReadings(readings: List<ProgramProgress.Reading>): List<Reference> =
+        readings.mapNotNull { reading ->
             val g = reading.goal
             if (g.kind !in setOf(ProgramSheet.Kind.BODY_WEIGHT, ProgramSheet.Kind.LIFT,
                     ProgramSheet.Kind.REPS, ProgramSheet.Kind.PACE, ProgramSheet.Kind.TIME, ProgramSheet.Kind.DISTANCE, ProgramSheet.Kind.GRIP))

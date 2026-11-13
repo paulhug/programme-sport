@@ -131,6 +131,10 @@ object V11GeneralMethods {
             // Endurance générale seulement sans discipline : une pratique nommée garde ses méthodes et son arbitrage.
             capacity == "energy.aerobic_base" && facets.isEmpty() && spec.disciplines.none { it.startsWith("unmapped:") } &&
                 (spec.archetypes.isEmpty() || spec.archetypes == listOf("body_recomp")) -> "aerobic"
+            // Composition programmes already compose their named force exercises in the body
+            // method. Reuse that exact method/plan identity for the explicit companion need.
+            capacity.startsWith("muscle.") && "body_recomp" in spec.archetypes &&
+                GENERAL_STRENGTH.containsMatchIn(AmbitionText.fold(spec.phrase)) && exercises -> "body"
             // A general programme with a named bodyweight target can start from declared/recorded sets.
             // A standalone exact protocol choice keeps its existing specialised path.
             capacity in setOf("muscle.strength_endurance", "muscle.pull_strength") &&

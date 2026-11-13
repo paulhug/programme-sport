@@ -319,11 +319,16 @@ object RevisionFactsReader {
             changedGoals.forEach { id ->
                 val head = after.entries.filter { it.kind == "goal" && it.entity == id }.maxByOrNull { it.recorded }
                 val goal = rightGoals[id] ?: leftGoals.getValue(id)
+                val parent = goal.programId?.let { programId -> after.entries.singleOrNull { it.kind=="goal_program" && it.entity==programId } }
+                val parentBefore = goal.programId?.let { programId -> before.entries.singleOrNull { it.kind=="goal_program" && it.entity==programId } }
+                val inheritedChange = parent != parentBefore && (goal.inheritProgramDeadline || goal.inheritProgramPriority)
+                val sources = listOf(SourceRef("goal", id, head?.id, head?.recorded ?: goal.modified)) +
+                    if(inheritedChange && parent!=null) listOf(SourceRef("goal_program",parent.entity,parent.id,parent.recorded)) else emptyList()
                 changes += RevisionChange("ambition:$id", RevisionChangeKind.AMBITION_CHANGED,
-                    "Ambition canonique ajoutée, retirée ou modifiée (conditions, cible, statut ou formulation)." +
+                    "Ambition canonique ajoutée, retirée ou modifiée (conditions, cible, statut, formulation, échéance, priorité ou héritage)." +
                         if (head == null) " Sans événement canonique de référence : changement non persistable." else "",
-                    id, head?.recorded ?: goal.modified,
-                    listOf(SourceRef("goal", id, head?.id, head?.recorded ?: goal.modified)))
+                    id, if(inheritedChange) parent?.recorded ?: goal.modified else head?.recorded ?: goal.modified,
+                    sources)
             }
             if (beforeAmbitions != afterAmbitions && changedGoals.isEmpty()) {
                 changes += RevisionChange("ambitions", RevisionChangeKind.AMBITION_CHANGED,

@@ -19,10 +19,31 @@ object ProgramProgress {
         val lowerIsBetter: Boolean = false, val reviewRecommended: Boolean = false,
         val reviewReasonFr: String? = null)
 
+    enum class ComparisonAdmission { ADMITTED, VOLUME_ONLY, UNKNOWN_EFFORT, UNCONFIRMED_QUALITY, UNCONFIRMED_WEIGHT }
+    /** Admission of an existing point, independent from any desired target or declared level. */
+    fun comparisonAdmission(point: Point): ComparisonAdmission = when {
+        point.comparisonKey.startsWith("run:") && point.comparisonKey.endsWith(":volume") -> ComparisonAdmission.VOLUME_ONLY
+        point.comparisonKey.contains(":effort:unknown") -> ComparisonAdmission.UNKNOWN_EFFORT
+        point.comparisonKey.endsWith(":quality:unconfirmed") -> ComparisonAdmission.UNCONFIRMED_QUALITY
+        point.comparisonKey.contains("weight-unconfirmed:") -> ComparisonAdmission.UNCONFIRMED_WEIGHT
+        else -> ComparisonAdmission.ADMITTED
+    }
+
     fun read(sheet: ProgramSheet.Sheet, input: Input, tests: List<TestResult>, now: Long,
-        observations: List<Observation> = emptyList(), zone: ZoneId = ZoneId.systemDefault()): List<Reading> =
-        sheet.goals.map { goal ->
-            val points = points(goal,input,tests,observations,now,zone)
+        observations: List<Observation> = emptyList(), zone: ZoneId = ZoneId.systemDefault()): List<Reading> {
+        if (sheet.goals.isEmpty()) return emptyList()
+        val activities = input.activities.filter { it.at <= now && ActivityFacts.isCompleted(it) && ActivityFacts.isTrainingInput(it) }
+        val byProtocol = linkedMapOf<String, MutableList<TestResult>>()
+        val firstById = hashMapOf<String, TestResult>()
+        val contradictory = hashSetOf<String>()
+        for(test in tests) {
+            byProtocol.getOrPut(test.protocol) { mutableListOf() }.add(test)
+            val previous = firstById.putIfAbsent(test.id,test)
+            if(previous != null && previous != test) contradictory += test.id
+        }
+        return sheet.goals.map { goal ->
+            val protocol = when(goal.exercise) { "pullup" -> "pullup_max"; "pushup" -> "pushup_max"; "dips" -> "dips_max"; "dead_hang" -> "hang_max"; else -> null }
+            val points = points(goal,activities,byProtocol[protocol].orEmpty(),contradictory,observations,now,zone)
             val start = goal.start ?: points.firstOrNull()?.value
             val lower = goal.kind == ProgramSheet.Kind.PACE || goal.kind == ProgramSheet.Kind.BODY_WEIGHT &&
                 goal.targets.firstOrNull()?.let { target -> start?.let { target < it } } != false
@@ -42,13 +63,13 @@ object ProgramProgress {
             }
             reading(goal, points, conventionUnit, lower, now, zone, sheet.deadline)
         }
+    }
 
-    private fun points(goal: ProgramSheet.Goal, input: Input, tests: List<TestResult>,
-        observations: List<Observation>, now: Long, zone: ZoneId): List<Point> {
+    private fun points(goal: ProgramSheet.Goal, activities: List<Activity>, tests: List<TestResult>,
+        contradictory: Set<String>, observations: List<Observation>, now: Long, zone: ZoneId): List<Point> {
         fun point(at: Long, value: Double, id: String, estimated: Boolean, key: String, label: String,
             kind: String, parent: String? = null, loadKind: LoadKind? = null, sourceZone: String = zone.id) =
             Point(at, value, id, estimated, key, label, kind, parent, loadKind, sourceZone)
-        val activities = input.activities.filter { it.at <= now && ActivityFacts.isCompleted(it) && ActivityFacts.isTrainingInput(it) }
         val result = when(goal.kind) {
             ProgramSheet.Kind.BODY_WEIGHT -> observations.filter {
                 it.metric == "weight" && it.unit == "kg" && it.source.origin != Origin.ESTIMATED && it.at <= now && it.value.isFinite() && it.value in 30.0..300.0
@@ -67,39 +88,60 @@ object ProgramProgress {
                     "Allure moyenne enregistrée : ${pace(value.toInt())} sur ${number(a.distanceM!!)} m, durée ${if(basis=="active") "active" else "écoulée"} de $seconds s.","activity",sourceZone=ActivityCivilTime.zone(a,zone).id)
             }
             ProgramSheet.Kind.LIFT, ProgramSheet.Kind.REPS, ProgramSheet.Kind.TIME, ProgramSheet.Kind.DISTANCE, ProgramSheet.Kind.GRIP -> {
-                val grouped = activities.flatMap { a -> a.sets.filter { s ->
-                    s.exercise == goal.exercise && s.at <= now && s.at >= a.at &&
-                        (goal.windowSeconds == null || s.seconds == goal.windowSeconds) &&
-                        s.block in setOf(Block.MAIN, Block.CORE) && s.techniqueOk != false && ResultValidation.valid(s)
-                }.mapNotNull { s ->
-                    val value = when(goal.kind) {
-                        ProgramSheet.Kind.LIFT -> s.load.kg?.takeIf { kg -> kg.isFinite() && kg > 0 &&
-                            s.load.kind in setOf(LoadKind.BAR_TOTAL, LoadKind.PAIR, LoadKind.OBJECT, LoadKind.MACHINE) && s.reps?.let { it in 1..10 } == true }
-                            ?.let { kg -> kg * (1 + s.reps!! / 30.0) }
-                        ProgramSheet.Kind.REPS -> s.reps?.toDouble()
-                        ProgramSheet.Kind.TIME, ProgramSheet.Kind.GRIP -> s.seconds?.toDouble()
-                        ProgramSheet.Kind.DISTANCE -> s.distanceM
-                        else -> null
-                    }?.takeIf { it.isFinite() && it > 0 } ?: return@mapNotNull null
-                    val effort = if (s.rir == null && s.rpe == null) "unknown"
-                        else "rir:${s.rir}:rpe:${s.rpe}"
-                    val key = "window:${goal.windowSeconds}:${goal.exercise}:${s.load.kind}:${s.load.equipment}:${s.load.tare}:${s.load.band}:${s.perSide}" +
-                        (if(goal.kind == ProgramSheet.Kind.LIFT) "" else ":${s.load.kg}") + ":effort:$effort" +
-                        if(s.techniqueOk==true && s.context=="normal" && a.context=="normal") "" else ":quality:unconfirmed"
-                    point(s.at,value,s.id,goal.kind == ProgramSheet.Kind.LIFT,key,
-                        if(goal.kind == ProgramSheet.Kind.LIFT) "Maximum estimé depuis ${s.reps} répétitions à ${s.load.label()}"
-                        else "Série enregistrée · ${s.load.label()}","set",a.id,s.load.kind,ActivityCivilTime.zone(a,zone).id)
-                }.groupBy { it.comparisonKey }.values.map { group -> group.maxBy { it.value } } }
-                val protocol = when(goal.exercise) { "pullup" -> "pullup_max"; "pushup" -> "pushup_max"; "dips" -> "dips_max"; else -> null }
-                val eligible = if(goal.kind != ProgramSheet.Kind.REPS || protocol == null || goal.windowSeconds != null) emptyList() else tests.filter {
+                data class Best(val set: SetResult, val value: Double)
+                val grouped = activities.flatMap { a ->
+                    val best = linkedMapOf<String, Best>()
+                    for (s in a.sets) {
+                        if (!(s.exercise == goal.exercise && s.at <= now && s.at >= a.at &&
+                            (goal.windowSeconds == null || s.seconds == goal.windowSeconds) &&
+                            s.block in setOf(Block.MAIN, Block.CORE) && s.techniqueOk != false && ResultValidation.valid(s))) continue
+                        val value = when(goal.kind) {
+                            ProgramSheet.Kind.LIFT -> s.load.kg?.takeIf { kg -> kg.isFinite() && kg > 0 &&
+                                s.load.kind in setOf(LoadKind.BAR_TOTAL, LoadKind.PAIR, LoadKind.OBJECT, LoadKind.MACHINE) && s.reps?.let { it in 1..10 } == true }
+                                ?.let { kg -> kg * (1 + s.reps!! / 30.0) }
+                            ProgramSheet.Kind.REPS -> s.reps?.toDouble()
+                            ProgramSheet.Kind.TIME, ProgramSheet.Kind.GRIP -> s.seconds?.toDouble()
+                            ProgramSheet.Kind.DISTANCE -> s.distanceM
+                            else -> null
+                        }?.takeIf { it.isFinite() && it > 0 } ?: continue
+                        val effort = if (s.rir == null && s.rpe == null) "unknown"
+                            else "rir:${s.rir}:rpe:${s.rpe}"
+                        val key = "window:${goal.windowSeconds}:${goal.exercise}:${s.load.kind}:${s.load.equipment}:${s.load.tare}:${s.load.band}:${s.perSide}" +
+                            (if(goal.kind == ProgramSheet.Kind.LIFT) "" else ":${s.load.kg}") + ":effort:$effort" +
+                            if(s.techniqueOk==true && s.context=="normal" && a.context=="normal") "" else ":quality:unconfirmed"
+                        val previous = best[key]
+                        if (previous == null || value > previous.value) best[key] = Best(s,value)
+                    }
+                    best.map { (key, retained) ->
+                        val s = retained.set
+                        point(s.at,retained.value,s.id,goal.kind == ProgramSheet.Kind.LIFT,key,
+                            if(goal.kind == ProgramSheet.Kind.LIFT) "Maximum estimé depuis ${s.reps} répétitions à ${s.load.label()}"
+                            else "Série enregistrée · ${s.load.label()}","set",a.id,s.load.kind,ActivityCivilTime.zone(a,zone).id)
+                    }
+                }
+                val hang = goal.exercise == "dead_hang" && goal.kind in setOf(ProgramSheet.Kind.GRIP, ProgramSheet.Kind.TIME)
+                val protocol = when(goal.exercise) { "pullup" -> "pullup_max"; "pushup" -> "pushup_max"; "dips" -> "dips_max"; "dead_hang" -> if(hang) "hang_max" else null; else -> null }
+                val eligible = if(hang) tests.groupBy { it.id }.values.mapNotNull { it.distinct().singleOrNull() }.filter {
+                    it.id !in contradictory && it.protocol == protocol && it.at in 0..now && (it.attempt == null || it.attempt == it.id) &&
+                        it.context == "standardized" && !it.lowerIsBetter && it.respected && it.warmupDone && it.deviations.isEmpty() &&
+                        it.version.isNotBlank() && it.seconds?.let { seconds -> seconds.isFinite() && seconds in 0.0..86400.0 && seconds > 0 && seconds == it.value } == true &&
+                        it.conditions?.manual == null && it.conditions?.course == null &&
+                        BenchmarkReducer.validResult(it.copy(attempt=it.id))
+                }.sortedWith(compareBy<TestResult> { it.at }.thenBy { it.id })
+                else if(goal.kind != ProgramSheet.Kind.REPS || protocol == null || goal.windowSeconds != null) emptyList() else tests.filter {
                     it.protocol == protocol && it.at in 0..now && it.attempt==it.id && it.context=="standardized" &&
                         !it.lowerIsBetter && it.respected && it.warmupDone && it.deviations.isEmpty() &&
                         it.value.isFinite() && it.value>0 && it.value%1.0==0.0 && BenchmarkReducer.validResult(it)
                 }.distinctBy { it.id }.sortedWith(compareBy<TestResult> { it.at }.thenBy { it.id })
                 grouped + eligible.mapNotNull { r ->
                     // Reuse benchmark comparability, including measured body-weight context and protocol conditions.
-                    val first=BenchmarkReview.comparable(eligible,r).firstOrNull() ?: return@mapNotNull null
-                    point(r.at,r.value,r.id,false,"test:$protocol:${r.version}:${first.id}","Test $protocol enregistré","test")
+                    val first=BenchmarkReview.comparable(eligible,r).firstOrNull()
+                    if(first == null && !hang) return@mapNotNull null
+                    // A missing measured weight leaves a recorded hang visible, but isolated:
+                    // no declaration, other grip, legacy version or unknown convention becomes a trend.
+                    val comparison = first?.id ?: "weight-unconfirmed:${r.id}"
+                    point(r.at,r.value,r.id,false,"test:$protocol:${r.version}:$comparison",
+                        if(hang) "Test hang_max v${r.version} enregistré · prise ${r.conditions!!.description}, poids du corps" else "Test $protocol enregistré","test")
                 }
             }
             else -> emptyList()
@@ -130,8 +172,9 @@ object ProgramProgress {
             return result("Technique ou contexte récent à confirmer pour comparer la progression.",noForecast,
                 listOf("Les séries restent enregistrées ; une technique et un contexte normal confirmés sont nécessaires pour extrapoler."))
         fun day(at: Long) = Instant.ofEpochMilli(at).atZone(zone).toLocalDate()
+        val today = day(now)
         val comparable = points.filter { it.comparisonKey == latest.comparisonKey &&
-            ChronoUnit.DAYS.between(day(it.at),day(now)) in 0..84 }
+            ChronoUnit.DAYS.between(day(it.at),today) in 0..84 }
             .groupBy { day(it.at) }
             .values.map { sameDay ->
                 if(goal.kind == ProgramSheet.Kind.BODY_WEIGHT) sameDay.maxBy { it.at }
@@ -141,7 +184,7 @@ object ProgramProgress {
         if(comparable.size < 3) return result("${comparable.size} repères comparables ; il en faut au moins 3.",noForecast)
         val span = ChronoUnit.DAYS.between(day(comparable.first().at),day(latest.at))
         if(span < 14) return result("Les repères couvrent $span jours ; observe au moins 14 jours.",noForecast)
-        if(ChronoUnit.DAYS.between(day(latest.at),day(now)) > 28)
+        if(ChronoUnit.DAYS.between(day(latest.at),today) > 28)
             return result("Le dernier repère comparable date de plus de 28 jours.",noForecast)
         val direction = if(lower) -1 else 1
         val slopes = comparable.zipWithNext().mapNotNull { (a,b) ->
@@ -169,8 +212,8 @@ object ProgramProgress {
             listOf("L'extrapolation dépasserait deux fois la durée observée ou 180 jours."))
         val fmt = DateTimeFormatter.ofPattern("dd/MM/yyyy")
         val from = day(latest.at).plusDays(firstDays); val until = day(latest.at).plusDays(lastDays)
-        if(until < day(now)) return result(trend,noForecast,listOf("Actualise ton repère pour reprendre une estimation."))
-        return result(trend,"Estimation conditionnelle : entre le ${maxOf(from,day(now)).format(fmt)} et le ${until.format(fmt)}.",
+        if(until < today) return result(trend,noForecast,listOf("Actualise ton repère pour reprendre une estimation."))
+        return result(trend,"Estimation conditionnelle : entre le ${maxOf(from,today).format(fmt)} et le ${until.format(fmt)}.",
             listOf("Prolongement arithmétique de la tendance observée, avec une marge de 20 % ; aucune garantie d'atteinte.",
                 "Les plateaux, la fatigue, la technique et les changements de contraintes peuvent modifier cette estimation."),
             review = deadline?.let { until.isAfter(it) } == true,

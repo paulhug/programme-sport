@@ -20,8 +20,11 @@ object AssistantSelectedContext {
             "goal" -> {
                 val goal=world.goals.firstOrNull { it.id==selection.id }
                 if(goal==null) Evidence("Objectif indisponible",listOf("L’objectif choisi ne figure plus dans le journal courant."),emptyList())
+                else if(AssistantModelPrivacy.goalContainsHealth(goal) && !world.settings.assistantHealthAccess)
+                    Evidence("Objectif corporel",listOf("${AssistantModelPrivacy.BODY_GOAL_MARKER} l’accès Santé est désactivé ; les faits de cet objectif restent sur le téléphone."),
+                        listOf(AssistantAction(AssistantActions.OPEN_GOAL,"Voir l’objectif choisi",goal.id)))
                 else Evidence(goal.name,buildList {
-                    add("Contexte explicitement choisi : objectif « ${goal.name} ».")
+                    add((if(AssistantModelPrivacy.goalContainsHealth(goal))"${AssistantModelPrivacy.BODY_GOAL_MARKER} " else "")+"Contexte explicitement choisi : objectif « ${goal.name} ».")
                     goal.target?.let { add("Cible déclarée : ${ContextLabels.amount(it,goal.unit)}.") }
                     goal.deadline?.let { add("Échéance déclarée : ${date(it)}.") }
                     add("Cet objectif n’est pas une performance déjà réalisée.")

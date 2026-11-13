@@ -481,7 +481,8 @@ object SportPlanner {
         val uncertainBusy = unresolved.mapNotNull { u -> u.blockedFrom?.let { f -> u.blockedUntil?.let { t -> f to t } } }
         val targetBusy = exactTargetsOfUnresolved.map { it.startAt to it.startAt + it.minutes * 60_000L }
         val contradictionBusy = contradictions.flatMap { it.blocked }
-        val plannedBusy = plannedReservations(plannedActivities, nowAt, horizonStart, horizonEnd, zone, discarded)
+        val currentPlanned = PlannedSessionFollowUp.pending(plannedActivities,input)
+        val plannedBusy = plannedReservations(currentPlanned, nowAt, horizonStart, horizonEnd, zone, discarded)
         val allBusy = busy + movedBusy + uncertainBusy + targetBusy + contradictionBusy + plannedBusy
         val freeSlots = mutableListOf<FreeSlot>()
         // Des débuts de créneau ont-ils été écartés parce que déjà passés ? (raison de refus honnête)
@@ -566,7 +567,7 @@ object SportPlanner {
         val usedDays = mutableSetOf<LocalDate>()
         val restNotices = mutableSetOf<LocalDate>()
         val heldBy = linkedMapOf<LocalDate, String>()
-        for (goal in goals) {
+        goalLoop@ for (goal in goals) {
             val kind = disciplineProvider(goal) ?: kindFor(goal)
             if (kind == null) {
                 discarded += "Objectif ${goal.name} : aucune discipline de séance à la demande ne le sert directement — aucune proposition inventée."
@@ -683,6 +684,15 @@ object SportPlanner {
                     )
                     historicStop = true
                     break
+                }
+                val adopted = currentPlanned.firstOrNull { activity ->
+                    activity.at in nowAt until horizonEnd && activity.targets.isNotEmpty() &&
+                        PlannedSessionFollowUp.origin(activity)?.let(PlannedSessionFollowUp::recipe)==PlannedSessionFollowUp.recipe(plan.plan.id) &&
+                        runCatching { Coach.serves(pack,WeekActions.adoptedPlan(activity),goal) }.getOrDefault(false)
+                }
+                if(adopted!=null) {
+                    discarded += "Objectif ${goal.name} : une séance de la même famille moteur est déjà prévue (${adopted.id}) dans cet horizon ; relis cette intention, aucune deuxième séance de rattrapage n’est ajoutée."
+                    continue@goalLoop
                 }
                 if (dayBudget != null && plan.estimatedMinutes > dayBudget) {
                     // Garde défensive : une séance qui dépasserait le budget déclaré n'est jamais proposée.

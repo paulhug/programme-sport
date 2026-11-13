@@ -68,6 +68,14 @@ object OutdoorUse {
             recorder.resume(at)
         }
 
+        /** Existing journal mark, same recording identity and phase; no time/distance is invented across a lost source. */
+        fun interruptAcquisition(at:Instant):OutingMark {
+            check(recorder.phase==RecorderPhase.RECORDING)
+            mark(OutingMarkKind.INTERRUPT,at)
+            recorder.breakContinuity()
+            return marks.last()
+        }
+
         fun accept(lat: Double, lon: Double, time: Instant, accuracyM: Double?, elevationM: Double?): GpsSample {
             val sample = recorder.accept(lat, lon, time, accuracyM, elevationM)
             journal?.appendJournal(id, sample)

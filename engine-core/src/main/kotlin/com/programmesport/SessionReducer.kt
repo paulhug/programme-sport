@@ -230,6 +230,9 @@ object SessionReducer {
                         requireNotNull(s.plan.steps.find { it.id == (last?.step ?: a.target) }) {
                             "Exercice introuvable"
                         }
+                    require(target.id !in s.retired) {
+                        "Cette étape a été remplacée ou retirée. Corrige ses séries, ou annule d’abord l’adaptation si elle est encore réversible."
+                    }
                     require(
                         s.actual.any { it.step == target.id } ||
                             target.id in s.done + s.skipped + s.pending

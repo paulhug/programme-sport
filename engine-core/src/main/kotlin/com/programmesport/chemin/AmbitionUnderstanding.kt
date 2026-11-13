@@ -339,8 +339,16 @@ object AmbitionUnderstanding {
         if (arch.isEmpty()) general(f, c)
         // A numeric repetition ambition remains present beside a timed road ambition.
         // Weak archetype pruning must not discard its separately expressed strength requirement.
+        val explicitGrip = any(f, """dead hang""", """\bgrip\b""", """suspension""")
         if ("strength" in disc && "strength_general" !in arch && repetitionTarget != null)
             strength(f, c, true, repetitionTarget)
+        // A multi-target programme has no single repetitionTarget. Its named pull-ups still
+        // retain their existing general preparation, without adding an unstated relative-force goal.
+        if ("strength" in disc && "strength_general" !in arch && explicitGrip && has(f, """traction"""))
+            c += "muscle.pull_strength"
+        // A separately named hang/grip remains its own need beside pull-ups. It is neither
+        // certified by pulling strength nor erased when another strength branch wins.
+        if (explicitGrip) c += "muscle.grip_endurance"
         if (has(f, """chaleur""") && "road_5k" !in arch) c += "terrain.heat_tolerance"
         if (has(f, """altitude""")) c += "terrain.altitude_tolerance"
         if (has(f, """recuperer cardiaquement|recuperation cardiaque""")) c += "energy.cardiac_recovery"
