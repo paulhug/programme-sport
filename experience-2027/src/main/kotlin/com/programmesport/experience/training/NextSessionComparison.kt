@@ -4,8 +4,8 @@ import com.programmesport.*
 
 /** Descriptive comparison only: every past dose is a real source series, never a synthetic minimum. */
 object NextSessionComparison {
-    fun of(source: Session, next: Plan, exercises: Map<String, Exercise>): List<NextSportSessionBinding.ChangeView> {
-        val closedAt = source.finished ?: return emptyList()
+    fun of(source: Session, next: Plan, exercises: Map<String, Exercise>, now: Long): List<NextSportSessionBinding.ChangeView> {
+        val closedAt = minOf(source.finished ?: return emptyList(), now)
         val steps = ((source.initialPlan ?: source.plan).steps + source.plan.steps).associateBy { it.id }
         fun work(step: Step) = step.prepares == null && step.block in setOf(Block.MAIN, Block.CORE, Block.MOBILITY)
         return next.steps.filter(::work).flatMap { proposed ->

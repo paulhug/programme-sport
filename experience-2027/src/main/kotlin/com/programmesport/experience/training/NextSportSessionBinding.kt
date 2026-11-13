@@ -155,7 +155,7 @@ object NextSportSessionBinding {
             }
             val plan = p.plan?.takeIf { requirementRefusal == null }
             val preview = plan?.let { PlanPreviews.of(it, exercises, zone) }
-            val changes = plan?.let { pl -> session?.let { NextSessionComparison.of(it, pl, exercises) } }.orEmpty()
+            val changes = plan?.let { pl -> session?.let { NextSessionComparison.of(it, pl, exercises, now) } }.orEmpty()
             Variant(
                 minutes = m,
                 available = p.accepted && requirementRefusal == null,

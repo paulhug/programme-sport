@@ -19,8 +19,8 @@ class SessionComparisonTest {
         ordinal, 1_100 + ordinal.toLong(), step.load, reps = step.reps)
     private fun session(results: List<SetResult>) = SessionReducer.start("session", plan, 1_000).copy(
         actual = results, finished = 2_000, stage = Stage.ABORTED)
-    private fun compare(session: Session) = sessionComparison(session, TrainingReports.of(session, exercises,
-        DurationView.Unknown("sans mesure"), ZoneId.of("Europe/Paris")))
+    private fun compare(session: Session, now: Long = 2_000) = sessionComparison(session, TrainingReports.of(session, exercises,
+        DurationView.Unknown("sans mesure"), ZoneId.of("Europe/Paris")), now)
 
     @Test fun warmupAndSpecificPreparationStaySeparateFromWorkAndUnknownBodyMass() {
         val s = session(listOf(result(warm, "warm-result"), result(preparation, "preparation-result"), result(work, "work-result")))
@@ -108,5 +108,30 @@ class SessionComparisonTest {
         assertTrue(row.actualFactsFr.any { it == "RPE déclarés : 7,555/10." })
         assertTrue(row.actualFactsFr.any { it == "Distance cumulée déclarée : 1000,0002 m." })
         assertEquals(listOf(a.id, b.id), row.sourceResultIds)
+    }
+
+    @Test fun setsOutsideTheSessionIntervalStayInTheirSourceButCannotBecomeComparedWork() {
+        val before = result(work, "before").copy(at = 999, reps = 99, rpe = 10.0)
+        val inside = result(work, "inside", 2).copy(at = 1_500, reps = 6)
+        val after = result(work, "after", 3).copy(at = 2_001, reps = 88, rpe = 10.0)
+        val source = session(listOf(before, inside, after))
+        val row = compare(source).single { it.role == ComparisonRole.WORK }.rows.single()
+        assertEquals(listOf(inside.id), row.sourceResultIds)
+        assertTrue(row.actualFactsFr.any { it == "Répétitions cumulées : 6." })
+        assertFalse(row.signalsFr.any { it.contains("Effort élevé déclaré") })
+        assertTrue(row.signalsFr.any { it.contains("date") })
+        assertEquals(listOf(before, inside, after), source.actual)
+    }
+
+    @Test fun aFutureClosingTimeCannotAdmitFutureSetsAndReturningToTheirSourceDoesNotWriteAnything() {
+        val observed = result(work, "observed").copy(at = 1_100, reps = 7)
+        val future = result(work, "future", 2).copy(at = 1_900, reps = 99)
+        val source = session(listOf(observed, future))
+        val blocks = compare(source, now = 1_500)
+        val row = blocks.single { it.role == ComparisonRole.WORK }.rows.single()
+        assertEquals(1, blocks.single { it.role == ComparisonRole.WORK }.validatedSets)
+        assertEquals(listOf(observed.id), row.sourceResultIds)
+        assertTrue(row.actualFactsFr.any { it == "Répétitions cumulées : 7." })
+        assertEquals(listOf(observed, future), source.actual)
     }
 }

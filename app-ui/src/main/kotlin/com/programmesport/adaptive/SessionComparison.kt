@@ -31,7 +31,8 @@ internal data class SessionComparisonBlock(
 )
 
 /** Projection de valeurs validées ; aucune estimation de force, de fatigue ou de poids corporel. */
-internal fun sessionComparison(session: Session, report: SessionReport): List<SessionComparisonBlock> {
+internal fun sessionComparison(session: Session, report: SessionReport, now: Long): List<SessionComparisonBlock> {
+    val observedUntil = minOf(session.finished ?: now, now)
     val initial = (session.initialPlan ?: session.plan).steps.associateBy { it.id }
     val current = session.plan.steps.associateBy { it.id }
     fun role(step: Step?): ComparisonRole = when {
@@ -45,7 +46,8 @@ internal fun sessionComparison(session: Session, report: SessionReport): List<Se
         val step = current[line.stepId]
         val records = session.actual.filter { it.step == line.stepId }
         val accepted = records.filter { result ->
-            step != null && result.exercise == step.exercise && result.block == step.block && ResultValidation.valid(result)
+            step != null && result.exercise == step.exercise && result.block == step.block && ResultValidation.valid(result) &&
+                result.at in session.started..observedUntil
         }.distinctBy { it.id }
         val signals = buildList {
             val corrected = line.sets.count { it.corrected }
@@ -62,6 +64,8 @@ internal fun sessionComparison(session: Session, report: SessionReport): List<Se
             if (accepted.map { ComparisonConvention(it.load.kind, it.load.equipment, it.load.tare, it.load.band, it.perSide) }.distinct().size > 1)
                 add("Matériel ou conventions différents : les cumuls restent séparés.")
             if (accepted.size < records.size) add("Certaines saisies ne permettent pas un cumul fiable ; consulte les séries sources.")
+            if (records.any { it.at !in session.started..observedUntil })
+                add("Certaines séries ont une date hors de la séance observée ; elles restent consultables dans leur source.")
         }
         val actual = comparisonActualFacts(accepted)
         val preparation = role(step) in setOf(ComparisonRole.WARMUP, ComparisonRole.COOLDOWN)

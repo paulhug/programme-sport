@@ -17,8 +17,8 @@ class NextSessionComparisonTest {
         step.block, ordinal, 1100 + ordinal.toLong(), step.load, reps = step.reps)
     private fun source(records: List<SetResult>) = Session("source", plan, 1000, null, stage = Stage.COMPLETE,
         actual = records, finished = 2000)
-    private fun compare(s: Session, next: Step = work.copy(id = "proposed", sets = 3)) =
-        NextSessionComparison.of(s, Plan("next", "Proposition", "strength", listOf(next)), exercises)
+    private fun compare(s: Session, next: Step = work.copy(id = "proposed", sets = 3), now: Long = 2_000) =
+        NextSessionComparison.of(s, Plan("next", "Proposition", "strength", listOf(next)), exercises, now)
 
     @Test fun warmupsAndSpecificPreparationNeverBecomeTheRealizedWorkBaseline() {
         val a = result(work, "work-a").copy(reps = 8)
@@ -74,6 +74,14 @@ class NextSessionComparisonTest {
         assertFalse(row.beforeFr.contains("999"))
         assertTrue(requireNotNull(row.noticeFr).contains("date non exploitables"))
         assertTrue(compare(source(listOf(outside)).copy(finished = null)).isEmpty())
+    }
+
+    @Test fun aFutureFinishedTimeDoesNotTurnFutureRecordsIntoComparisonFacts() {
+        val future = result(work, "future").copy(at = 1_900, reps = 99)
+        val row = compare(source(listOf(future)), now = 1_500).single()
+        assertEquals(listOf(future.id), row.sourceResultIds)
+        assertEquals("Aucune série exploitable pour cette comparaison.", row.beforeFr)
+        assertTrue(requireNotNull(row.noticeFr).contains("date non exploitables"))
     }
 
     @Test fun reportDeltasRetainSmallExactDecimalsAndRefuseLoadConventionChanges() {

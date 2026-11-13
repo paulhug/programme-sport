@@ -407,7 +407,7 @@ internal fun TrainingRecapHost(vm: AppModel, state: Snapshot, s: Session, busy: 
                 deleteError = deleteError,
                 next = next,
                 proactive = proactive,
-                comparison = remember(s, report) { sessionComparison(s, report) },
+                comparison = remember(s, report, civil.now) { sessionComparison(s, report, civil.now) },
                 askComparison = onAsk?.let { ask -> { row ->
                     val sameStep = s.plan.steps.singleOrNull { it.id == row.stepId && it.exercise == row.exerciseId }
                     val preparation = row.role in setOf(ComparisonRole.WARMUP, ComparisonRole.COOLDOWN)

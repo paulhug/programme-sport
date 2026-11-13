@@ -43,7 +43,7 @@ class SessionComparisonJourneyTest {
             MaterialTheme(colorScheme = sportColors(true), typography = SportTypography, shapes = SportShapes) {
                 TrainingRecap2027(report, {}, {},
                     correction = { SetDraft.correcting(step, record) },
-                    comparison = sessionComparison(session, report), askComparison = ask,
+                    comparison = sessionComparison(session, report, 2_000), askComparison = ask,
                     nextUnavailableFr = "La suite n’a pas pu être calculée. Retrouve ton programme depuis Jour.")
             }
         }
