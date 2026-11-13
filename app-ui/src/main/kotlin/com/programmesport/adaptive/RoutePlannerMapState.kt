@@ -10,6 +10,7 @@ import kotlin.math.abs
 internal class RoutePlannerMapState {
     val place=mutableStateOf<PlaceResult?>(null)
     val noticeVisible=mutableStateOf(false)
+    val measuredFraming=OutdoorMeasuredFraming()
     var pendingCenter by mutableStateOf<Destination?>(null)
         private set
     var privateViewport by mutableStateOf(false)
@@ -24,6 +25,7 @@ internal class RoutePlannerMapState {
 
     fun requestCenter(point:GeoPoint,zoom:Double) {
         if(!point.valid() || !zoom.isFinite() || zoom !in 3.0..18.0)return
+        measuredFraming.supersede()
         pendingCenter=Destination(point,zoom);deliveredOwner=null
     }
     fun deliver(controls:OutdoorMapControls) {

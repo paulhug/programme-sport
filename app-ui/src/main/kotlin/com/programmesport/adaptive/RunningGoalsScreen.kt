@@ -67,7 +67,7 @@ fun RunningGoalRealizedFacts(goal: Goal, pack: Pack, input: Input, observations:
 }
 
 @Composable
-fun RunningGoalsScreen(vm: AppModel, state: Snapshot, back: () -> Unit, prepare: (String) -> Unit) {
+fun RunningGoalsScreen(vm: AppModel, state: Snapshot, back: () -> Unit, prepare: ((String) -> Unit)?) {
     val protocols = remember(vm.pack) { RunningGoals.protocols(vm.pack) }
     var selected by rememberSaveable { mutableStateOf(protocols.first().id) }
     var editing by rememberSaveable { mutableStateOf<String?>(null) }
@@ -75,6 +75,7 @@ fun RunningGoalsScreen(vm: AppModel, state: Snapshot, back: () -> Unit, prepare:
     var customOpen by rememberSaveable { mutableStateOf(false) }
     var managing by rememberSaveable { mutableStateOf<String?>(null) }
     val protocol = protocols.first { it.id == selected }
+    val preparationGestures = rememberConsentSettingsGestures(selected) { selected }
     val goals = state.goals.filter { RunningGoals.protocol(vm.pack, it) != null }.sortedByDescending { it.modified }
     val journal = remember(state, vm.pack) { state.input(vm.pack) }
     Page("Objectifs de course", "Un objectif choisi, des repères réellement enregistrés") {
@@ -90,8 +91,11 @@ fun RunningGoalsScreen(vm: AppModel, state: Snapshot, back: () -> Unit, prepare:
                 SectionHeader("Créer un objectif pour une épreuve")
                 Choose("Épreuve", selected, protocols.associate { it.id to it.name }) { selected = it }
                 WideButton("Définir un objectif") { creating = true }
-                Secondary("Préparer le test") { prepare(selected) }
-                Empty("La préparation ouvre le protocole choisi ; aucun résultat n’est créé.")
+                prepare?.let { open ->
+                    WideButton("Préparer le test", modifier = Modifier.testTag("running-goal-prepare-test"),
+                        onClick = preparationGestures.bind { open(selected) })
+                    Empty("Ouvre le test choisi pour relire les consignes et confirmer sa préparation. Aucun résultat n’est créé.")
+                }
             }
         }
         SignatureSurface(SignatureTone.WARM) {

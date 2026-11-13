@@ -18,6 +18,11 @@ object AssistantOnDemand {
         !ownerConversation.isNullOrBlank() && ownerConversation == currentConversation
 
     fun plan(text: String, world: AssistantWorld, previous: List<AssistantTurn>): AssistantTurnPlan? {
+        val mode=AssistantRequestModes.kind(text)
+        val correction=mode==AssistantRequestModes.Kind.CORRECTION && previous.lastOrNull()?.actions?.any {
+            it.kind==AssistantActions.OPEN_ON_DEMAND && decode(it.target)!=null
+        }==true
+        if (mode != AssistantRequestModes.Kind.INSTRUCTION && !correction) return null
         if (previous.lastOrNull()?.recalibration?.done == false || AssistantHealthRequests.safetyQuestion(text)) return null
         val flat = Normalizer.normalize(text.lowercase(), Normalizer.Form.NFD).replace(Regex("\\p{M}+"), "")
         if (Regex("\\b(comprendre|explique|expliquer|pourquoi|comment)\\b").containsMatchIn(flat)) return null

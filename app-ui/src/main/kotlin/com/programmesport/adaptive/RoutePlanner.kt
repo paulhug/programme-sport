@@ -552,51 +552,13 @@ internal fun RoutePlannerScreen(
             if (uris.isNullOrEmpty()) vm.message.value = "Import annulé : aucune partie lue. Rien n’est assemblé."
             else vm.importLongParts(uris, TravelMode.valueOf(travel))
         }
-    var nextLongFile by rememberSaveable { mutableStateOf<String?>(null) }
-    val protectedExport = rememberProtectedAction { denial ->
-        if (vm.hasPendingLongExport()) {
-            vm.message.value = vm.cancelLongExport()
-        } else {
-            vm.exportPreparedRoute(null)
-            vm.message.value = denial
-        }
-        nextLongFile = null
-    }
-    val export =
-        rememberLauncherForActivityResult(
-            ActivityResultContracts.CreateDocument("application/gpx+xml")
-        ) { uri ->
-            if (vm.hasPendingLongExport()) {
-                if (uri == null) {
-                    vm.message.value = vm.cancelLongExport()
-                } else protectedExport.request("Exporter les coordonnées du parcours GPX") {
-                    vm.writeLongPart(uri) { notice, next ->
-                        vm.message.value = notice
-                        nextLongFile = next
-                    }
-                }
-            } else if (uri == null) vm.exportPreparedRoute(null)
-            else protectedExport.request("Exporter les coordonnées du parcours GPX") { vm.exportPreparedRoute(uri) }
-        }
-    LaunchedEffect(nextLongFile) {
-        val name = nextLongFile ?: return@LaunchedEffect
-        nextLongFile = null
-        export.launch(name)
-    }
-    val startExport: (RunningRoute) -> Unit = { route ->
-        if (LongGpx.needsParts(route)) {
-            val session = vm.beginLongExport(route)
-            val name = session.pendingName()
-            if (name == null) {
-                vm.message.value = session.noticeFr()
-            } else {
-                export.launch(name)
-            }
-        } else {
-            vm.prepareRouteExport(route)
-            export.launch("programme-sport-parcours.gpx")
-        }
-    }
+    val routeExport=rememberOutdoorGpxDocumentPicker<OutdoorPlannedGpxSource>(
+        epoch={vm.dataEpoch.value},
+        sourceCurrent={source -> !vm.busy.value && screenOwner.get() && vm.routePlannerPrivateDraft.current===privateDraft &&
+            controller.isCurrent(source.operation) && controller.state.value.selected===source.route},
+        prepare={source -> plannedOutdoorGpxFiles(source.route)},
+        description="Exporter les coordonnées du parcours GPX",onNotice={vm.message.value=it})
+    val startExport:(RunningRoute)->Unit={route -> routeExport.start(OutdoorPlannedGpxSource(route,renderedOperation))}
     val coverage = offline.coverage2027()
     val profileCalc = computed(state.selected) { state.selected?.let(com.programmesport.experience.outdoor.OutdoorScenes::profile) }
     // A retained route is not made partial by legs belonging to the replacement request.
@@ -630,6 +592,7 @@ internal fun RoutePlannerScreen(
     val measuredReading=rememberOutdoorMeasuredTrace(recordingRuntime,shownTraceId,recordingState)
     val openMeasured: (String) -> Unit = { id ->
         markPrivateViewport()
+        mapState.measuredFraming.consult(id)
         consultedTraceIdLocal = id
         showingOuting=false;plannerOpen=false
         onConsultTrace(id)
@@ -720,6 +683,8 @@ internal fun RoutePlannerScreen(
                     measured = visibleMeasuredReading?.segments.orEmpty(),
                     measuredAnchors = visibleMeasuredReading?.anchors.orEmpty(),
                     frameMeasured = consultedTraceIdLocal != null,
+                    measuredFrameSourceId=consultedTraceIdLocal,
+                    measuredFramingMemory=mapState.measuredFraming,
                     optionsExtra = {
                         recordingBadge?.let { badge -> OutdoorNotice2027(badge.noticeFr, badge.openFr, onAction = { openOuting() }) }
                         if(recordingState.phase==OutdoorRecordingPhase.RECORDING) Text("Position de l’enregistrement actif · commandes dans Enregistrement de la sortie.")
@@ -1794,6 +1759,7 @@ internal fun RoutePlannerScreen(
                         // V1.1 lot 6 : le zoom suit le type de lieu.
                         val placeZoom=when (place.ignType) { "municipality" -> 12.0; "street" -> 15.5; "housenumber" -> 16.5
                             else -> if (place.kind?.contains("sommet", true) == true || place.kind == "peak") 14.5 else 15.0 }
+                        mapState.measuredFraming.explicitViewport(consultedTraceIdLocal!=null,consultedTraceIdLocal)
                         mapState.requestCenter(place.point,placeZoom)
                         if (fieldSearchTarget != null) {
                             fieldPendingPlace = place

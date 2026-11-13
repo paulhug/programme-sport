@@ -232,7 +232,7 @@ internal fun DigitalBody2027(world: SelfWorld?, region: String?, openRegion: (St
             readingState = try {
                 // Publish exact journal readings before preparing the expensive two-view anatomy.
                 BodySceneState.Read(withContext(Dispatchers.Default) {
-                    DigitalBody.scene(world, layer, window, compare && layer != BodyLayer.PAIN)
+                    readBodyScene(world, layer, window, compare && layer != BodyLayer.PAIN)
                 }, null)
             } catch (cancelled: CancellationException) { throw cancelled }
               catch (_: Exception) { BodySceneState.Failed("Lecture du corps impossible. Tes données sont conservées ; reviens dans cette vue pour réessayer.") }

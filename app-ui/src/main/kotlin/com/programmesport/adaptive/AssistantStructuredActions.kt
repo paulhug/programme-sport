@@ -35,6 +35,7 @@ internal object AssistantStructuredActions {
         AssistantManualHandoffs.resolve(original, selected)?.let { return it }
         AssistantIntentOrchestrator.creation(original, world, selected)?.let { return it }
         AssistantActionSequences.resolve(original, world, selected)?.let { return it }
+        if (AssistantRequestModes.kind(original) != AssistantRequestModes.Kind.INSTRUCTION) return null
         fun capability(request: CapabilityRequest): AssistantIntentResolution {
             val result = CapabilityCatalog.execute(request, CapabilityContext(world, CapabilityCaller.INTERFACE, original))
             val intent = if (result.succeeded) AssistantExecutableIntent.Capability(request) else null
@@ -75,8 +76,9 @@ internal object AssistantStructuredActions {
                 }
             }
             "move_activity" -> {
-                val activity = AssistantDurableRequests.activity(original, world, selected, arguments.string("activity_id")) ?: return null
-                AssistantDurableRequests.move(activity, quote, world)
+                val activity = AssistantDurableRequests.activity(AssistantPlannedActivities.moveText(original).source, world, selected, arguments.string("activity_id")) ?: return null
+                val destination=AssistantPlannedActivities.moveText(original).destination
+                AssistantDurableRequests.move(activity, destination, world)
             }
             "extend_goal_deadline" -> {
                 val goal = chosenGoal() ?: return null
@@ -106,12 +108,16 @@ internal object AssistantStructuredActions {
                 AssistantNextSession.resolve("Prépare une prochaine séance. $quote", world, selected)
             }
             "replace_exercise" -> {
+                val scoped=AssistantSessionScope.live(original,world,selected)
+                if(scoped.session==null)return AssistantIntentResolution(null,requireNotNull(scoped.unavailable))
                 val target = arguments.string("target")
                 val replacement = arguments.string("replacement") ?: return null
                 if (target != null && !cited(original, target) || !cited(original, replacement)) return null
-                AssistantLiveReplacement.resolve("Remplace ${target ?: "l’exercice actuel"} par $replacement", world)
+                AssistantLiveReplacement.resolve("Remplace ${target ?: "l’exercice actuel"} par $replacement", world, selected)
             }
             "lighten_session" -> {
+                val scoped=AssistantSessionScope.live(original,world,selected)
+                if(scoped.session==null)return AssistantIntentResolution(null,requireNotNull(scoped.unavailable))
                 val session = world.input.sessions.singleOrNull { it.finished == null } ?: return null
                 val signal = when (arguments.string("signal")) {
                     "too_hard" -> LiveAdaptationSignal.TOO_HARD

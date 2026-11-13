@@ -200,11 +200,15 @@ object AssistantOrchestrator {
                         specialists+=AssistantSpecialist.PROGRAMS
                     }
                     "pause_program" -> {
-                        if(!requestsPause(text)) {questions+="La mise en pause n’a pas été demandée explicitement ; aucune modification proposée.";return@forEach}
+                        val pauseText = AssistantRequestModes.instructions(text) ?: run {
+                            questions += "La mise en pause n’a pas été demandée explicitement ; aucune modification proposée."
+                            return@forEach
+                        }
+                        if(!requestsPause(pauseText)) {questions+="La mise en pause n’a pas été demandée explicitement ; aucune modification proposée.";return@forEach}
                         val program=programs.single {it.id==required("id")}
                         val names=programs.map {it.id to it.title}
-                        val references=referencedNames(text,names).ifEmpty {
-                            if(MemoryQuery.tokens(text,4000).any {it in setOf("le","la","celui","celle","ce","cet","cette")})
+                        val references=referencedNames(pauseText,names).ifEmpty {
+                            if(pauseText == text && MemoryQuery.tokens(pauseText,4000).any {it in setOf("le","la","celui","celle","ce","cet","cette")})
                                 previous.asReversed().firstNotNullOfOrNull {turn -> referencedNames(turn.userText,names).takeIf {it.isNotEmpty()}}.orEmpty()
                             else emptySet()
                         }
@@ -213,13 +217,17 @@ object AssistantOrchestrator {
                         specialists+=AssistantSpecialist.PROGRAMS
                     }
                     "pause_goal" -> {
-                        if(!requestsPause(text)) {questions+="La mise en pause n’a pas été demandée explicitement ; aucune modification proposée.";return@forEach}
+                        val pauseText = AssistantRequestModes.instructions(text) ?: run {
+                            questions += "La mise en pause n’a pas été demandée explicitement ; aucune modification proposée."
+                            return@forEach
+                        }
+                        if(!requestsPause(pauseText)) {questions+="La mise en pause n’a pas été demandée explicitement ; aucune modification proposée.";return@forEach}
                         val goal = goals.single { it.id == required("id") }
-                        val direct=referencedGoals(text,goals)
+                        val direct=referencedGoals(pauseText,goals)
                         val explicit=MemoryQuery.tokens(goal.name).filterNot {it in setOf("de","du","des","le","la","les")}
-                            .let {words -> words.isNotEmpty() && words.all {it in MemoryQuery.tokens(text,4000)} && goals.count {MemoryQuery.tokens(it.name)==MemoryQuery.tokens(goal.name)}==1}
+                            .let {words -> words.isNotEmpty() && words.all {it in MemoryQuery.tokens(pauseText,4000)} && goals.count {MemoryQuery.tokens(it.name)==MemoryQuery.tokens(goal.name)}==1}
                         val references=direct.ifEmpty {
-                            if(MemoryQuery.tokens(text,4000).any {it in setOf("le","la","celui","celle","cet","cette")})
+                            if(pauseText == text && MemoryQuery.tokens(pauseText,4000).any {it in setOf("le","la","celui","celle","cet","cette")})
                                 previous.asReversed().firstNotNullOfOrNull { turn -> referencedGoals(turn.userText,goals).takeIf {it.isNotEmpty()} }.orEmpty()
                             else emptySet()
                         }
@@ -322,13 +330,8 @@ object AssistantOrchestrator {
     }
 
     private fun requestsPause(text:String):Boolean {
-        val normalized=java.text.Normalizer.normalize(text.lowercase(java.util.Locale.ROOT),java.text.Normalizer.Form.NFD)
-            .replace(Regex("\\p{M}+"),"")
-        val verbs="(?:mets|mettez|mettre|place|placer|passe|passer|suspends|suspendre|suspendez|stoppe|stopper|arrete|arreter)"
-        // Explicit refusal can precede the action: « je ne veux pas mettre… en pause ».
-        // It remains a refusal even when the backend supplies a valid canonical ID.
-        if(Regex("\\b(?:ne|n)\\b[^.!?]{0,60}\\b(?:pas|jamais|plus)\\b[^.!?]{0,60}\\b$verbs\\b").containsMatchIn(normalized)) return false
-        if(Regex("\\b(?:ne|n)\\b[^.!?]{0,60}\\b$verbs\\b[^.!?]{0,60}\\b(?:pas|jamais|plus)\\b").containsMatchIn(normalized)) return false
+        val instruction = AssistantRequestModes.instructions(text) ?: return false
+        val normalized = AssistantRequestModes.commandText(instruction)
         return Regex("\\b(?:mets|mettez|mettre|place|placer|passe|passer)\\b[^.!?]{0,4000}\\b(?:pause|suspens)\\b|\\b(?:suspends|suspendre|suspendez|stoppe|stopper|arrete|arreter)\\b").containsMatchIn(normalized)
     }
 

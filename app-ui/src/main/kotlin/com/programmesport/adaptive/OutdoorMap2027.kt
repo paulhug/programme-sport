@@ -426,12 +426,11 @@ internal fun OutdoorPrimary2027(labelFr: String, onClick: () -> Unit) {
 
 /**
  * Les crédits de la carte (IGN, OpenStreetMap…), lisibles sur tout fond et jamais couverts. Mention légale, pas un
- * contenu à lire : leur texte suit l'agrandissement jusqu'à 130 % seulement, comme les crédits des applications de carte.
+ * contenu à lire : leur texte suit l'agrandissement réel, avec repli vertical quand la largeur manque.
  */
 @Composable
 internal fun OutdoorAttribution2027(textFr: String) {
-    val d = LocalDensity.current
-    CompositionLocalProvider(LocalDensity provides androidx.compose.ui.unit.Density(d.density, minOf(d.fontScale, 1.3f))) { AttributionText(textFr,d) }
+    AttributionText(textFr,LocalDensity.current)
 }
 
 @Composable
@@ -447,13 +446,27 @@ private fun AttributionText(textFr: String, fullDensity: androidx.compose.ui.uni
     }
     var creditsOpen by remember {mutableStateOf(false)}
     val uri=LocalUriHandler.current
-    Row(Modifier.clip(RoundedCornerShape(6.dp)).background(background).testTag("outdoor-attribution"),
-        verticalAlignment=Alignment.CenterVertically) {
-        Text(compact,Modifier.weight(1f,fill=false).padding(horizontal=6.dp,vertical=2.dp).testTag("outdoor-attribution-label"),
-            style=MaterialTheme.typography.labelSmall,color=foreground,maxLines=1,softWrap=false)
-        TextButton({creditsOpen=true},Modifier.sizeIn(minWidth=48.dp,minHeight=48.dp)
+    val style=MaterialTheme.typography.labelSmall
+    val measurer=androidx.compose.ui.text.rememberTextMeasurer()
+    val measured=measurer.measure(compact,style=style,softWrap=false,maxLines=1)
+    val rowWidth=with(LocalDensity.current) {measured.size.width.toDp()}+12.dp+48.dp
+    @Composable fun CreditLabel(modifier:Modifier=Modifier) {
+        Text(compact,modifier.padding(horizontal=6.dp,vertical=2.dp).testTag("outdoor-attribution-label"),
+            style=style,color=foreground)
+    }
+    @Composable fun Info(modifier:Modifier=Modifier) {
+        TextButton({creditsOpen=true},modifier.sizeIn(minWidth=48.dp,minHeight=48.dp)
             .semantics {contentDescription="Afficher les crédits de la carte"}.testTag("outdoor-attribution-info"),
             contentPadding=PaddingValues(0.dp)) {Text("ⓘ",color=foreground)}
+    }
+    BoxWithConstraints(Modifier.clip(RoundedCornerShape(6.dp)).background(background).testTag("outdoor-attribution")) {
+        if(maxWidth<rowWidth) Column {
+            CreditLabel(Modifier.fillMaxWidth())
+            Info(Modifier.align(Alignment.End))
+        } else Row(verticalAlignment=Alignment.CenterVertically) {
+            CreditLabel(Modifier.weight(1f,fill=false))
+            Info()
+        }
     }
     if(creditsOpen) CompositionLocalProvider(LocalDensity provides fullDensity) {
         AlertDialog(onDismissRequest={creditsOpen=false},title={Text("À propos de la carte")},

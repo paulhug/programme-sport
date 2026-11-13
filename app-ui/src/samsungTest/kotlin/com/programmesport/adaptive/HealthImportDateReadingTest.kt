@@ -22,7 +22,7 @@ import org.robolectric.annotation.Config
 class HealthImportDateReadingTest {
     private val start=Instant.parse("2025-11-01T00:00:00Z")
     private fun raw(index:Int,type:String="HeartRateRecord",time:MeasureTime=MeasureTime(start.plusSeconds(index*60L).toString()))=
-        RawHealthRecord(RecordKey("health_connect",type,"SYNTHETIC-$index"),time,Provenance("SYNTHETIC"),start.toString(),
+        RawHealthRecord(RecordKey("health_connect",type,"SYNTHETIC-$index"),time,com.programmesport.healtharchive.Provenance("SYNTHETIC",sdkVersion="SYNTHETIC"),start.toString(),
             buildJsonObject {put("private","SYNTHETIC_PRIVATE_RAW_NOT_RETAINED")})
     private fun batch(ordinal:Int,records:List<RawHealthRecord>):ArchiveBatch {
         val cursor=ArchiveCursor("SYNTHETIC","SYNTHETIC",null,page=ordinal.toLong())
@@ -114,7 +114,7 @@ class HealthImportDateReadingTest {
         assertEquals(mapOf("HeartRateRecord" to start.plusSeconds(120)),exact)
     }
 
-    @Test fun pageMetadataStampAndBoundedReaderNeverDecodeTheRunEnvelopePerRawPage()=runBlocking {
+    @Test fun pageMetadataStampAndBoundedReaderNeverDecodeTheRunEnvelopePerRawPage()=runBlocking<Unit> {
         val fixture=SyntheticHealthDatabase()
         try {
             val sql=fixture.helper.writableDatabase
@@ -158,7 +158,7 @@ class HealthImportDateReadingTest {
         } finally {fixture.helper.close()}
     }
 
-    @Test fun destructiveSourceEpochRetiresTheCacheEvenWhenTheRunAndEveryPageDigestAreRestoredIdentically()=runBlocking {
+    @Test fun destructiveSourceEpochRetiresTheCacheEvenWhenTheRunAndEveryPageDigestAreRestoredIdentically()=runBlocking<Unit> {
         val fixture=SyntheticHealthDatabase()
         try {
             val data=fixture.data;val sql=fixture.helper.writableDatabase

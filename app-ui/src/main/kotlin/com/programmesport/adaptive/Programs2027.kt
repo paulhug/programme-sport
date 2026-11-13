@@ -49,7 +49,7 @@ internal fun Programs2027(
     var openTest by rememberSaveable { mutableStateOf<String?>(null) }
     Page("Programmes", "Ce que tu suis, ce que tu peux commencer.") {
         Column(verticalArrangement = Arrangement.spacedBy(Spacing.headingGap)) {
-            SectionHeader("En cours", trailing = { TextButton(createGoal, Modifier.testTag("programs-new-goal")) { Text("Nouvel objectif") } })
+            SectionHeader("En cours", trailing = { TextButton(createGoal, Modifier.testTag("programs-new-goal")) { Text("Créer") } })
             scene.active.forEachIndexed { i, card -> PlanCardView(card, open, featured = i == 0) }
         }
         batteries()

@@ -75,6 +75,16 @@ internal fun healthConnectPageProvenance(run: HealthImportRun?, batch: ArchiveBa
     transportOverride: HealthConnectArchiveTransport?=null,legacy: (() -> Unit)?=null,
     browseOnly:Boolean=false,onSources:(()->Unit)?=null,onAssistant:(()->Unit)?=null,historyCatchUpOnly:Boolean=false,
     clientOverride:HealthConnectClient?=null,onBackup:(()->Unit)?=null,dismiss: ()->Unit) {
+    PrivateSurfaceStateHost("health-connect-data") {
+        HealthConnectDataEntryContent(dataOverride,transportOverride,legacy,browseOnly,onSources,onAssistant,
+            historyCatchUpOnly,clientOverride,onBackup,dismiss)
+    }
+}
+
+@Composable private fun HealthConnectDataEntryContent(dataOverride: HealthDataStore?=null,
+    transportOverride: HealthConnectArchiveTransport?=null,legacy: (() -> Unit)?=null,
+    browseOnly:Boolean=false,onSources:(()->Unit)?=null,onAssistant:(()->Unit)?=null,historyCatchUpOnly:Boolean=false,
+    clientOverride:HealthConnectClient?=null,onBackup:(()->Unit)?=null,dismiss: ()->Unit) {
     // Santé follows the device's civil calendar, as the main Health surface does.
     // The sport/Assistant presentation zone never rewrites a confirmed import choice.
     val civil=rememberCivilClock(com.programmesport.Settings())
@@ -268,11 +278,8 @@ internal fun healthConnectPageProvenance(run: HealthImportRun?, batch: ArchiveBa
             catch(c: CancellationException) { completionStatus="Lecture en pause. Tu peux la reprendre.";throw c }
             catch(t: Throwable) {
                 if(com.programmesport.ScreenFailures.fatal(t))throw t
-                val fault=(t as? HealthImportFailure)?.fault
-                val site=t.stackTrace.firstOrNull { it.className.startsWith("com.programmesport.") }
-                    ?.let { "${it.className}.${it.methodName}:${it.lineNumber}" } ?: "external"
-                // No throwable/message: provider payloads and Health values must stay private.
-                android.util.Log.w("HealthConnectImport", "stage=${fault?.stage ?: HealthImportStage.PREPARATION} code=${fault?.code ?: HealthImportCode.HEALTH_IMPORT_UI_ERROR} exception=${t.javaClass.name} site=$site")
+                // Frames and class names supplied by a provider are not trusted metadata.
+                android.util.Log.w("HealthConnectImport",healthImportUiFailureLog(t))
                 actionFailure=true
                 completionStatus=when(t.message) {
                     "HEALTH_PERMISSION_REQUIRED","HEALTH_PERMISSION_REVOKED"->"Autorisation manquante ou catégorie indisponible. Vérifie ta sélection."
@@ -619,17 +626,25 @@ internal fun healthConnectPageProvenance(run: HealthImportRun?, batch: ArchiveBa
                 refresh()
             } }) { Text("Arrêter le rattrapage au ${failed.untilExclusive}") }
         }
-        if(manualState!=null) HealthSourceState(if(actionFailure)status else healthManualStatusFr(requireNotNull(manualState)),busy=manualActive && !actionFailure,
+        val displayedImportChoice=try {choice()} catch(_:Exception) {null}
+        val previousSelection=manualState?.let {saved->displayedImportChoice?.let {healthManualHasDifferentSelection(saved,it)}}==true
+        if(previousSelection)Text("Le bilan conservé concerne une autre sélection. Ce nouveau choix n’a pas encore été lu.",
+            Modifier.testTag("hc-manual-different-selection"))
+        if(manualState!=null) HealthSourceState(if(actionFailure)status else
+            (if(previousSelection)"Bilan de la sélection précédente : " else "")+healthManualStatusFr(requireNotNull(manualState)),busy=manualActive && !actionFailure,
             failure=actionFailure || manualState?.phase==HealthManualImportPhase.FAILED,modifier=Modifier.testTag("hc-data-status"))
         else HealthSourceState(if(browseOnly)"Ton archive locale" else "État de la lecture",status,busy=busy,failure=actionFailure,
             retry=if(!busy && actionFailure && (browseOnly || data==null))({action {
                 if(data==null)data=withContext(Dispatchers.IO) { dataOverride ?: HealthDataFiles.open(context) }
                 refresh();completionStatus="Archive locale relue ; sources et dates conservées."
             }}) else null,modifier=Modifier.testTag("hc-data-status"))
+        manualState?.let {failed->HealthCurrentImportDiagnostic(failed,manualDiagnosticRun,previousSelection) {type->
+            com.programmesport.healtharchive.presentation.SamsungPresentation.healthConnectFamilies[type] ?: "Famille Health Connect"
+        }}
         if(!browseOnly) {
         if(advanced)HealthDataCoverageEntry({coverageOpen=true},dataOverride=data)
         // Local receipts only: opening diagnostics never requests a provider or an import.
-        HealthClosedImportDiagnostics(imports,manualState?.runId,manualState?.dailyFaults.orEmpty(),diagnostic) {type->
+        HealthClosedImportDiagnostics(imports,manualState?.runId,manualState?.dailyFaults.orEmpty(),diagnostic,currentRun=manualDiagnosticRun) {type->
             com.programmesport.healtharchive.presentation.SamsungPresentation.healthConnectFamilies[type] ?: "Famille Health Connect"
         }
         if(job!=null) { LinearProgressIndicator(Modifier.fillMaxWidth());TextButton(onClick={job?.cancel()}) { Text("Mettre en pause") } }

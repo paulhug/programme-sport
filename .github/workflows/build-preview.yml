@@ -327,8 +327,28 @@ jobs:
       - name: Lint Preview sans signature
         run: |
           set -euo pipefail
+          # Diagnostic binding only: failure here must not replace or bypass the real Lint gate.
+          if ! python3 tools/ci_lint_errors.py --mode local-start \
+            --input app-ui/build/reports/lint-results-preview.xml \
+            --build-root "$GITHUB_WORKSPACE" \
+            --build-receipt build/reports/ci/lint/source-build.json \
+            --source "$GITHUB_SHA" --run "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT"; then
+            echo '::warning::Liaison du diagnostic Lint indisponible ; le gate Lint reste inchangé.'
+          fi
           python3 tools/ci_gradle_watch.py --mode lint --output build/reports/ci/lint -- \
             ./gradlew :app-ui:lintPreview --dependency-verification=strict --no-daemon --no-build-cache --console=plain
+
+      - name: Toutes les erreurs Lint (diagnostic uniquement)
+        if: always()
+        continue-on-error: true
+        run: |
+          python3 tools/ci_lint_errors.py --mode local \
+            --input app-ui/build/reports/lint-results-preview.xml \
+            --build-root "$GITHUB_WORKSPACE" \
+            --build-receipt build/reports/ci/lint/source-build.json \
+            --gradle-result build/reports/ci/lint/result.json \
+            --source "$GITHUB_SHA" --run "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT" \
+            --output build/reports/ci/lint/all-errors.json --console
 
       - name: Rapports lint (diagnostic uniquement)
         if: always()

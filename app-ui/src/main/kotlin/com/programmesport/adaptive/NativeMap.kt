@@ -262,6 +262,8 @@ internal fun NativeRouteMap(
     onSearchPlaceTap: () -> Unit = {},
     onMapInteraction: () -> Unit = {},
     onPerspectiveChanged: (Double) -> Unit = {},
+    measuredFrameSourceId:String?=null,
+    measuredFramingMemory:OutdoorMeasuredFraming?=null,
 ) {
     val context = LocalContext.current
     // The Canvas/raster fallback still uses light paper: match D48's light trace variants.
@@ -346,9 +348,15 @@ internal fun NativeRouteMap(
     val liveFix = location.fix.takeIf { locationEnabled && location.status == OutdoorLocationStatus.ACTIVE &&
         location.permission != OutdoorLocationPermission.NONE && it?.valid()==true }
     fun feedback() { if(haptics)haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove) }
-    fun freeCamera() { following=false;followChoice=false;firstCenter=false;restoreAwaitingAck=false;cameraTarget.freeCamera() }
+    val localMeasuredFraming=remember {OutdoorMeasuredFraming()}
+    val measuredFraming=measuredFramingMemory ?: localMeasuredFraming
+    fun freeCamera(retireMeasured:Boolean=true) {
+        if(retireMeasured)measuredFraming.explicitViewport(frameMeasured,measuredFrameSourceId)
+        following=false;followChoice=false;firstCenter=false;restoreAwaitingAck=false;cameraTarget.freeCamera()
+    }
     fun recenter() {
         liveFix?.let { fix ->
+            measuredFraming.explicitViewport(frameMeasured,measuredFrameSourceId)
             val requestedZoom=zoom.coerceAtLeast(if(location.permission==OutdoorLocationPermission.PRECISE)15.0 else 11.0)
             cameraTarget.recenter(fix.point,requestedZoom)
             zoom=requestedZoom
@@ -602,10 +610,12 @@ internal fun NativeRouteMap(
         pendingFit = false
     }
     val measuredStart = measured.firstOrNull()?.firstOrNull() ?: measuredAnchors.firstOrNull()
-    LaunchedEffect(frameMeasured, measuredStart?.lat, measuredStart?.lon, measured, measuredAnchors) {
-        if (frameMeasured && measuredStart != null) {
-            freeCamera()
-            pendingFit = true
+    LaunchedEffect(frameMeasured,measuredFrameSourceId,measuredFraming.revision,
+        measuredStart?.lat,measuredStart?.lon,measured,measuredAnchors) {
+        val admitted=measuredFraming.canFrame(frameMeasured,measuredFrameSourceId)
+        if(admitted && measuredStart!=null) {
+            freeCamera(retireMeasured=false)
+            pendingFit=true
         }
     }
     LaunchedEffect(inspectedPoint) {
@@ -1047,7 +1057,20 @@ internal fun NativeRouteMap(
                         )
                     }
                     if(local) {
-                        drawOfflineFeatures(offlineView?.features.orEmpty(),::position,density,zoom,canvasLabelFonts)
+                        // Match the marker circles drawn below in this exact Canvas projection.
+                        // Accuracy disks are uncertainty, not a reason to remove an entire area's names.
+                        val labelMarkers=buildList<androidx.compose.ui.geometry.Rect> {
+                            fun marker(point:GeoPoint?,radius:Float) {
+                                point?.takeIf {it.valid()}?.let {p ->
+                                    val at=position(p);val r=(radius+3)*density
+                                    add(androidx.compose.ui.geometry.Rect(at.x-r,at.y-r,at.x+r,at.y+r))
+                                }
+                            }
+                            marker(liveFix?.point,11f);marker(searchPlacePoint,10f)
+                            marker(origin,10f);marker(venue,10f);marker(tappedPoint ?: inspectedPoint,15f)
+                            (if(onMoveWaypoint!=null)editableWaypoints else route?.waypoints.orEmpty()).forEach {marker(it.point,5f)}
+                        }
+                        drawOfflineFeatures(offlineView?.features.orEmpty(),::position,density,zoom,canvasLabelFonts,labelMarkers)
                         offlineManifest?.let(OfflineMapGeometry::coverage)?.forEach { b->
                             val path=Path().apply {
                                 listOf(GeoPoint(b.south,b.west),GeoPoint(b.north,b.west),GeoPoint(b.north,b.east),GeoPoint(b.south,b.east)).forEachIndexed { i,p->

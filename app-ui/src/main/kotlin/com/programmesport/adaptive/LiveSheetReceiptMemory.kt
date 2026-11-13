@@ -7,6 +7,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.programmesport.Session
+import com.programmesport.experience.training.LiveReceiptEpochs
 import java.util.UUID
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.StateFlow
@@ -22,24 +23,35 @@ internal class LiveSheetReceiptMemory : ViewModel() {
         var attempt: Any? = null
     }
     internal class Attempt(val record: Record, val token: Any)
-    private var epoch: Long? = null
+    private val epoch = LiveReceiptEpochs()
     private var epochs: StateFlow<Long>? = null
     private var epochJob: Job? = null
     private val records = linkedMapOf<String, Record>()
-    private fun ensureEpoch(value: Long) { if (epoch != value) { records.clear(); epoch = value } }
+    private fun ensureEpoch(value: Long): Boolean = when (epoch.observe(value)) {
+        LiveReceiptEpochs.Observation.STALE -> false
+        LiveReceiptEpochs.Observation.CURRENT -> true
+        LiveReceiptEpochs.Observation.ADVANCED -> { records.clear(); true }
+    }
     fun bindEpoch(flow: StateFlow<Long>) {
         if (epochs === flow) return
         epochJob?.cancel(); epochs = flow
+        if (epoch.bind(flow)) records.clear()
         epochJob = viewModelScope.launch { flow.collect { ensureEpoch(it) } }
     }
     fun record(key: String, source: Session, kind: String, currentEpoch: Long): Record {
-        ensureEpoch(currentEpoch)
+        if (!ensureEpoch(currentEpoch)) return Record(key, source, kind, currentEpoch)
         return records.getOrPut(key) { Record(key, source, kind, currentEpoch) }.also {
             while (records.size > 8) records.remove(records.keys.first())
         }
     }
+    /** Reading an opaque opening key never creates a source or retires a newer epoch. */
+    fun find(key: String, currentEpoch: Long): Record? {
+        if (!ensureEpoch(currentEpoch)) return null
+        return records[key]?.takeIf { it.epoch == currentEpoch }
+    }
+    fun owns(record: Record, currentEpoch: Long) = records[record.key] === record && record.epoch == currentEpoch
     fun begin(record: Record, currentEpoch: Long): Attempt? {
-        if (records[record.key] !== record || record.epoch != currentEpoch || record.pending || record.saved) return null
+        if (!owns(record, currentEpoch) || record.pending || record.saved) return null
         val token = Any()
         record.attempt = token; record.pending = true; record.error = null
         return Attempt(record, token)
@@ -58,11 +70,17 @@ internal class LiveSheetReceipt(private val memory: LiveSheetReceiptMemory, val 
     val pending get() = record.pending
     val saved get() = record.saved
     val error get() = record.error
-    fun belongs(session: Session, kind: String) = record.source.id == session.id && record.kind == kind && record.epoch == epoch() && admittedEpoch == epoch()
+    fun belongs(session: Session, kind: String) = record.source.id == session.id && record.kind == kind &&
+        memory.owns(record, epoch()) && admittedEpoch == epoch()
     fun begin() = if (admittedEpoch == epoch()) memory.begin(record, epoch()) else null
     fun saved(attempt: LiveSheetReceiptMemory.Attempt) = memory.complete(attempt, epoch())
     fun failed(attempt: LiveSheetReceiptMemory.Attempt, error: String) = memory.complete(attempt, epoch(), error)
-    fun retire() { memory.retire(record); replaceKey() }
+    fun retire() {
+        val currentEpoch = epoch()
+        if (admittedEpoch == currentEpoch && memory.owns(record, currentEpoch)) {
+            memory.retire(record); replaceKey()
+        }
+    }
 }
 
 @Composable
@@ -70,7 +88,8 @@ internal fun rememberLiveSheetReceipt(vm: AppModel, session: Session, kind: Stri
     val memory: LiveSheetReceiptMemory = viewModel(key = "training-live-sheet-receipts")
     memory.bindEpoch(vm.dataEpoch)
     val epoch by vm.dataEpoch.collectAsStateWithLifecycle()
-    val currentEpoch = maxOf(epoch, vm.dataEpoch.value)
+    val observedEpoch by vm.dataEpoch.collectAsState()
+    val currentEpoch = maxOf(epoch, observedEpoch)
     var key by rememberSaveable(session.id, kind) { mutableStateOf(UUID.randomUUID().toString()) }
     var openingEpoch by rememberSaveable(session.id, kind) { mutableLongStateOf(currentEpoch) }
     val record = if (openingEpoch == currentEpoch) memory.record(key, session, kind, currentEpoch)

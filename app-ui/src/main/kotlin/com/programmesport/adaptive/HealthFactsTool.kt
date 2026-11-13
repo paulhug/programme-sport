@@ -147,6 +147,7 @@ internal object HealthFactsText {
                 s.days.sortedByDescending { it.day }.take(14).forEach { d ->
                     append("- ${DAY.format(d.day)} : ")
                     append(d.receivedTotal?.let { "${it.setScale(0, RoundingMode.HALF_UP).toPlainString()} pas reçus" } ?: "total non calculable (${d.issues.joinToString().ifBlank { "intervalles incertains" }})")
+                    d.dailyReadAt?.let {append(" ; lecture fournisseur $it")}
                     if (!d.covered) append(", journée incomplète")
                     appendLine(".")
                 }

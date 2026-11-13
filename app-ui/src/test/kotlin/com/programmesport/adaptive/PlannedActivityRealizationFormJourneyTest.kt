@@ -24,7 +24,7 @@ class PlannedActivityRealizationFormJourneyTest {
     private val step = Step("target", "bench", Block.MAIN, 3, reps = 10,
         load = Load(LoadKind.BAR_TOTAL, 60.0, "bar20", 20.0), rest = 60, instruction = "Prévu", purpose = "Prescrit")
     private val planned = Activity("planned", "strength", at + 3600000, "Europe/Paris", duration = 3600,
-        distanceM = 10000.0, rpe = 8.0, targets = listOf(step), planned = mapOf(step.id to 3), state = ActivityState.PLANNED,
+        distanceM = 10000.0, rpe = 8.0, sources = emptyList(), targets = listOf(step), planned = mapOf(step.id to 3), state = ActivityState.PLANNED,
         notes = "SYNTHETIC prescription", rawObservationIds = setOf("raw-plan"))
     private fun save() = compose.onNodeWithTag("action-Enregistrer").performScrollTo().performClick()
     private fun empty(label: String) = compose.onNodeWithText(label).performScrollTo().assert(

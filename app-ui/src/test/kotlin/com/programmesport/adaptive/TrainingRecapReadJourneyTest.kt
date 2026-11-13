@@ -3,7 +3,6 @@ package com.programmesport.adaptive
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.*
 import androidx.compose.ui.semantics.SemanticsActions
-import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
 import com.programmesport.*
@@ -34,7 +33,7 @@ class TrainingRecapReadJourneyTest {
         node.performClick()
     }
     private fun customAsk(tag: String): () -> Boolean = compose.onNodeWithTag(tag).fetchSemanticsNode()
-        .config[SemanticsProperties.CustomActions].first { it.label.startsWith("Demander") }.action
+        .config[SemanticsActions.CustomActions].first { it.label.startsWith("Demander") }.action
 
     @Test fun staleGenericAndAccessibilityQuestionsRefuseCorrectionAndRemovalButFreshGesturesWork() {
         var rendered by mutableStateOf(source())

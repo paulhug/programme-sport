@@ -64,7 +64,7 @@ class CoachAnalysisSelectionJourneyTest {
             val measuredAt = CompositeAxesFixture.now - 1000
             val result = SetResult("SYNTHETIC-real-set", "bench-step", "bench", Block.MAIN, 1, measuredAt,
                 Load(LoadKind.BAR_TOTAL, 50.0, "bar20", 20.0), reps = 5, techniqueOk = true)
-            val actual = Activity("SYNTHETIC-real-activity", "strength", measuredAt, "Pacific/Auckland", sets = listOf(result))
+            val actual = Activity("SYNTHETIC-real-activity", "strength", measuredAt, "Pacific/Auckland", sources = emptyList(), sets = listOf(result))
             val measured = Snapshot(base.entries + row + Entry("actual-head", actual.id, "activity", measuredAt, measuredAt,
                 actual.zone, Codec.json.encodeToString(actual)), true)
             val reading = CompositeProgramAxesBinding.read(composite, measured.goalPrograms, measured, vm.pack,

@@ -21,6 +21,10 @@ import org.robolectric.annotation.GraphicsMode
 class AssistantActionQueueSameGoalJourneyTest {
     @get:Rule val compose = createAndroidComposeRule<MainActivity>()
     private fun has(tag: String) = compose.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty()
+    // The canonical P4 source is intentionally internal to data-local. Inspect it only in
+    // this fixture: keep the full-Goal equality instead of weakening it to an entity id.
+    private fun sourceGoal(draft: ActionDraft): Goal? = ActionDraft::class.java.getDeclaredField("goal")
+        .apply { isAccessible = true }.get(draft) as Goal?
     private fun ready(label: String, test: () -> Boolean) = compose.awaitOrDump(label, 30000, test)
     private fun tap(tag: String) {
         ready(tag) { has(tag) }
@@ -70,7 +74,7 @@ class AssistantActionQueueSameGoalJourneyTest {
         tap("assistant-queue-prepare")
         review("Vérifier la nouvelle cible")
         assertEquals("adjust_goal_target", vm.actionDraft.value!!.capability)
-        assertEquals(afterDeadline, vm.actionDraft.value!!.goal)
+        assertEquals(afterDeadline, sourceGoal(requireNotNull(vm.actionDraft.value)))
         assertEquals(afterDeadline, vm.state.value.goals.single())
         tap("action-confirm")
         ready("second receipt") { vm.actionReceipt.value?.capability == "adjust_goal_target" }

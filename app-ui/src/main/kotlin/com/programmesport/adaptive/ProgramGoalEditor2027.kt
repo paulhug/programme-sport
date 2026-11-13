@@ -11,31 +11,26 @@ import com.programmesport.chemin.c6.AmbitionAdoption
 @Composable
 internal fun ProgramGoalEditor2027(vm: AppModel, state: Snapshot, opened: ProgramGoalNavigation.Source, close: () -> Unit) {
     val currentClose by rememberUpdatedState(close)
-    LaunchedEffect(opened.saved) { if (opened.saved) currentClose() }
     key(opened.token) {
         GoalEditorContinuityHost(opened.goal, state.goals.singleOrNull { it.id == opened.goal.id },
             "program-goal:${opened.program.id}", { if (!opened.pending) currentClose() }, { _, _ -> },
             ownerIdentity = opened.goal.id, programs = state.goalPrograms,
             parentAnchor = GoalEditorParentAnchor(opened.program),
-            saveWithParent = { expected, parent, value, failed ->
+            saveWithReceipt = { expected, parent, value, failed, accepted ->
                 if (!opened.pending && !opened.saved) {
                     opened.pending = true
                     vm.saveGoal(expected, value, expectedProgram = parent,
                         onError = { reason -> opened.pending = false; failed(reason) },
-                        onSaved = { opened.pending = false; opened.saved = true })
-                }
+                        onSaved = { opened.pending = false; opened.saved = true; accepted() })
+                } else failed("Cette ouverture possède déjà une demande en cours ou enregistrée.")
             },
         ) { source, dismiss, save ->
             if (source != null && AmbitionAdoption.isAmbition(source))
                 AmbitionProgramMetadataForm(source, dismiss, draftOnly = false, save = save)
             else GoalForm(source, vm.pack, dismiss, save)
         }
-        // Keep the underlying form mounted: its private raw fields survive both error and rotation.
-        if (opened.pending) FormDialog("Enregistrement de l’objectif", {}, dismissEnabled = false) {
-            Text(opened.goal.name, Modifier.testTag("program-goal-saving"))
-            LinearProgressIndicator()
-            Text("L’objectif reste lié à sa source et à son programme. Attends la fin de l’enregistrement.")
-        }
+        // The shared Goal host retains private fields and delivers this exact receipt only to
+        // the current resumed owner. Its single progress dialog owns the pending stage.
     }
 }
 

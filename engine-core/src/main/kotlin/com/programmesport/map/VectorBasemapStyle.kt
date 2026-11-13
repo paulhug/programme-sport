@@ -142,6 +142,13 @@ object VectorBasemapStyle {
             filter, minzoom, buildJsonObject {
                 put("text-field", field); put("text-font", strings(font)); put("text-size", if (line) 11 else 13)
                 put("text-max-width", 9); put("text-padding", 3); put("text-allow-overlap", false)
-                if (line) put("symbol-placement", "line")
+                if (line) put("symbol-placement", "line") else {
+                    // Let the SDK move the same real name around the reserved marker/route,
+                    // instead of offering only a central label that must be rejected on collision.
+                    put("text-variable-anchor", strings("top", "bottom", "left", "right",
+                        "top-left", "top-right", "bottom-left", "bottom-right"))
+                    put("text-radial-offset", .8)
+                    put("text-justify", "auto")
+                }
             })
 }

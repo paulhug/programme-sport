@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -25,13 +24,7 @@ import java.util.UUID
 internal fun OutdoorGuidancePanel(guidance: OutdoorGuidanceRuntime, route: RunningRoute, kind: OutdoorKind, here: com.programmesport.OutdoorLocationFix?,
     vibration: Boolean = true, onVibration: ((Boolean) -> Unit)? = null) {
     val view by guidance.state.collectAsStateWithLifecycle()
-    val hostView = LocalView.current
-    val hostOwner=remember(guidance,hostView) {Any()}
-    DisposableEffect(hostOwner, view.active) {
-        val out = guidance.output as? AndroidGuidanceOutput
-        if (view.active)out?.attach(hostOwner,hostView)
-        onDispose {out?.attach(hostOwner,null)}
-    }
+    OutdoorGuidanceOutputHost(guidance)
     Column(Modifier.fillMaxWidth().testTag("guidance-panel"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text("Guidage", style = MaterialTheme.typography.titleMedium)
         if (!view.active) {

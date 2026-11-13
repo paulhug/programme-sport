@@ -139,7 +139,7 @@ object AssistantReplyGuard {
         }
 
         // --- 2. Phrase par phrase : garder ou retirer, jamais réécrire --------------------------
-        var pieces = paragraphs.flatMapIndexed { p, para -> sentences(para).map { p to it } }
+        var pieces = paragraphs.flatMapIndexed { p, para -> sentences(para).flatMap { sentence -> AssistantActionClaims.clauses(sentence).map { p to it } } }
         val seen = mutableSetOf<String>()
         val distinct = pieces.filter { (_,sentence) ->
             seen.add(normalise(sentence)).also { if(!it)removed += RemovedSentence(sentence,"reply.repetition") }
@@ -352,15 +352,7 @@ object AssistantReplyGuard {
      * écriture affirmée au passé. Le futur, le conditionnel et la négation ne sont pas des
      * affirmations (« je peux l'enregistrer », « rien n'est enregistré »), et ne sont pas visés.
      */
-    private val WRITE_VERBS = "(?:enregistre|sauvegarde|ajoute|inscrit|supprime|efface|mis a jour|mise a jour|consigne)"
-    private val CLAIM = Regex(
-        "\\bj'ai (?:bien |deja |aussi |donc )?(?:$WRITE_VERBS|note)e?s?\\b|" +
-            "\\b(?:c'est|est|sont|a ete|ont ete|ete) (?:bien |deja |desormais |maintenant )?(?:$WRITE_VERBS|note)(?:e|s|es)?\\b|" +
-            "\\bc'est (?:bien )?note\\b",
-    )
-    private val NEGATION = Regex("\\bn'|\\bne\\b|\\bpas\\b|\\brien\\b|\\bjamais\\b|\\baucun|\\bsi tu (?:confirmes|valides)|\\bapres confirmation|\\bune fois (?:confirme|valide)")
-
-    private fun claimsWrite(flat: String): Boolean = CLAIM.containsMatchIn(flat) && !NEGATION.containsMatchIn(flat)
+    private fun claimsWrite(flat: String): Boolean = AssistantActionClaims.claims(flat)
 
     private val MEDICAL_DIAGNOSIS = Regex(
         "\\b(?:c'est|il s'agit d'(?:une|un)|tu as|vous avez|tu souffres d'|vous souffrez d'|tu fais|vous faites|tu t'es fait|ca ressemble a)(?:\\s+|(?<='))" +

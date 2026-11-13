@@ -21,7 +21,7 @@ internal sealed interface AssistantExecutableIntent {
     data class LiveBudget(val sessionId: String, val sessionBinding: String, val minutes: Int, val basis: LiveBudgetBasis) : AssistantExecutableIntent
     data class LiveAdaptation(val sessionId: String, val signal: LiveAdaptationSignal,
         val sessionBinding: String) : AssistantExecutableIntent
-    data class LiveReplacement(val sessionId: String, val targetStepId: String, val exerciseId: String) : AssistantExecutableIntent
+    data class LiveReplacement(val sessionId: String, val targetStepId: String, val exerciseId: String, val sourceBinding: String) : AssistantExecutableIntent
     data class ShortSession(val planId: String, val planBinding: String, val minutes: Int,
         val sourceSessionId: String? = null) : AssistantExecutableIntent
     data class GoalTarget(val expected: Goal, val target: Double) : AssistantExecutableIntent
@@ -86,12 +86,10 @@ internal object AssistantIntentOrchestrator {
         if (AssistantHealthRequests.safetyQuestion(text)) return null
         creation(text, world, selected)?.let { return it }
         if (includeSequence) AssistantActionSequences.resolve(text, world, selected)?.let { return it }
+        if (AssistantRequestModes.kind(text) != AssistantRequestModes.Kind.INSTRUCTION) return null
         AssistantProgramRequests.resolve(text, world, selected)?.let { return it }
         AssistantOutdoorRequests.resolve(text)?.let { return it }
         AssistantLiveBudget.resolve(text, world, selected)?.let { return it }
-        // Safety and negated commands keep their normal conversational/triage pipeline.
-        if (AssistantHealthRequests.safetyQuestion(text) || word(clean, "pas|jamais") ||
-            Regex("\\b(?:ne|n)\\b.*\\b(?:pas|plus|jamais)\\b|\\b(?:sans|evite)\\b.*\\b(?:modifier|enregistrer|deplacer|sauvegarder)\\b").containsMatchIn(clean)) return null
         val opening = word(clean, "ouvre|ouvrir|affiche|afficher|montre|accede")
         val preparing = word(clean, "prepare|preparer|adopte|adopter|planifie|planifier|organise")
         if (opening && selected?.id != null && selected.kind in setOf("session", "activity", "route", "test")) {
@@ -103,7 +101,14 @@ internal object AssistantIntentOrchestrator {
             }
             if (namedKind) return capability(CapabilityRequest.Navigate(selected.kind, selected.id), world, text, "Ouvrir cet élément")
         }
-        AssistantLiveReplacement.resolve(text, world)?.let { return it }
+        if (word(clean,"retire|retirer|enleve|enlever") && word(clean,"exercice|mouvement|etape")) {
+            val scoped=AssistantSessionScope.live(text,world,selected)
+            val session=scoped.session ?: return AssistantIntentResolution(null,requireNotNull(scoped.unavailable))
+            return AssistantIntentResolution(AssistantExecutableIntent.Destination(AssistantNavigation("session",session.id)),
+                "Ouvre les outils de cette séance, choisis l’étape exacte à retirer et vérifie la modification. Cette demande ne retire aucune étape et conserve tout le réalisé.",
+                label="Ouvrir les outils de la séance")
+        }
+        AssistantLiveReplacement.resolve(text, world, selected)?.let { return it }
         AssistantNextSession.resolve(text, world, selected)?.let { return it }
         AssistantShortSession.resolve(text, world, selected)?.let { return it }
         AssistantDurableRequests.resolve(text, world, selected)?.let { return it }

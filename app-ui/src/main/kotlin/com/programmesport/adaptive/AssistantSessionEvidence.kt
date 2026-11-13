@@ -3,6 +3,8 @@ package com.programmesport.adaptive
 import com.programmesport.*
 import com.programmesport.experience.copilot.SelfNode
 import com.programmesport.experience.pedagogy.EssentialGuides
+import com.programmesport.experience.training.SessionRecordedEvidence
+import com.programmesport.experience.training.recordedNumberFr
 import java.time.Instant
 
 /** Exact canonical session facts. Display labels never become measurements or new prescriptions. */
@@ -60,7 +62,16 @@ internal class AssistantSessionEvidence(private val delegate: AssistantObjectRea
         val base = if (exerciseReading || stepReading) reading.copy(figures = emptyList(), facts = emptyList(),
             limits = emptyList(), question = null, title = if (stepReading)
                 "${world.pack.exercises.firstOrNull { it.id == focusedStep?.exercise }?.fr ?: "Étape choisie"} · prescription de la séance"
-            else "${requestedExercise?.fr ?: "Mouvement choisi"} · séance ${session.plan.name}") else reading.copy(
+            else "${requestedExercise?.fr ?: "Mouvement choisi"} · séance ${session.plan.name}") else if (selectedSet != null) reading.copy(
+            // The delegate's known set summary and kg figure use a rounded display formatter.
+            // Keep calculated comparisons intact; canonical recorded facts below replace the summary.
+            facts = emptyList(),
+            figures = if (selection.reading == "set-load") reading.figures.map { figure ->
+                selectedSet.load.kg?.takeIf { figure.label == "kg déclarés" }?.let { kg ->
+                    figure.copy(value = recordedNumberFr(kg))
+                } ?: figure
+            } else reading.figures,
+        ) else reading.copy(
             facts = reading.facts.filterNot { mixedTonnage && it.startsWith("Tonnage déclaré") },
             limits = reading.limits.filterNot { mixedTonnage && it.startsWith("Tonnage déclaré") })
         fun at(time: Long) = Instant.ofEpochMilli(time).atZone(world.zone).toString()
@@ -94,11 +105,11 @@ internal class AssistantSessionEvidence(private val delegate: AssistantObjectRea
             shownSets.forEach { result ->
                 val name = world.pack.exercises.firstOrNull { it.id == result.exercise }?.fr ?: "Exercice du journal"
                 val dose = listOfNotNull(result.reps?.let { "$it répétitions" }, result.seconds?.let { "$it s" },
-                    result.distanceM?.let { "${number(it)} m" }).joinToString(" ; ").ifBlank { "dose non renseignée" }
-                val effort = listOfNotNull(result.rpe?.let { "RPE ${number(it)}/10 déclaré" },
+                    result.distanceM?.let { "${recordedNumberFr(it)} m" }).joinToString(" ; ").ifBlank { "dose non renseignée" }
+                val effort = listOfNotNull(result.rpe?.let { "RPE ${recordedNumberFr(it)}/10 déclaré" },
                     result.rir?.let { "$it répétitions en réserve déclarées" }).joinToString(" ; ").ifBlank { "effort ressenti non renseigné" }
                 add("Réalisé — $name, série ${result.ordinal} : $dose${if (result.perSide) " par côté" else ""} ; " +
-                    "${result.load.label()} ; $effort ; " +
+                    "${SessionRecordedEvidence.loadFr(result.load)} ; $effort ; " +
                     (result.realRest?.let { "repos réel $it s" } ?: "repos réel inconnu") +
                     (result.techniqueOk?.let { if (it) " ; technique déclarée correcte" else " ; technique déclarée à revoir" } ?: " ; technique non renseignée") +
                     ". Source : série validée le ${at(result.at)}.")

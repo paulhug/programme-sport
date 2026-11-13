@@ -12,9 +12,9 @@ internal object HealthSportFactsText {
         return buildString {
             appendLine("Santé — catalogue des ${states.size} familles sport Health Connect ${read.window.labelFr} (${read.zone.id}) :")
             states.forEach { entry -> appendLine("- ${entry.family.label} [${entry.family.type}] : " + when (entry.state) {
-                HealthSportFacts.State.OBSERVATIONS -> "total journalier reçu ; ${entry.records} enregistrement(s) source dans la fenêtre."
-                HealthSportFacts.State.IMPORTED_WITHOUT_USABLE_FACT -> "${entry.records} enregistrement(s) reçu(s), mesures à relire séparément ; aucune valeur inférée."
-                HealthSportFacts.State.NOT_RECEIVED -> "aucun enregistrement Health Connect reçu dans cette fenêtre ; ce n’est pas une valeur zéro."
+                HealthSportFacts.State.OBSERVATIONS -> "total journalier reçu ; ${entry.records} fiche(s) source."
+                HealthSportFacts.State.IMPORTED_WITHOUT_USABLE_FACT -> "${entry.records} fiche(s) reçue(s) ; valeur à relire, non inférée."
+                HealthSportFacts.State.NOT_RECEIVED -> "non reçu dans la fenêtre ; inconnu, pas zéro."
             }) }
             append(read.limitsFr)
         }

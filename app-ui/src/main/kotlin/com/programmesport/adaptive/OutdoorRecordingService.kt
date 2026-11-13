@@ -401,21 +401,16 @@ class OutdoorRecordingService : Service() {
         }.isSuccess
     }
     private fun notification(card:OutingNotification.Card, ongoing:Boolean = true):Notification {
-        val openIntent=Intent(this,MainActivity::class.java).setAction(OutingNotification.OPEN_ACTION)
-            .putExtra(OutingNotification.EXTRA_ID,card.outingId).addCategory(Intent.CATEGORY_LAUNCHER)
-            .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+        val openIntent=OutdoorNotificationIntents.open(this,card.outingId,admittedTicket)
         val open=PendingIntent.getActivity(this,0,openIntent,PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-        val publicVersion=NotificationCompat.Builder(this,"outdoor_recording").setSmallIcon(android.R.drawable.ic_menu_mylocation)
-            .setContentTitle(card.title).setContentText(card.text).setVisibility(NotificationCompat.VISIBILITY_PUBLIC).build()
+        val publicVersion=OutdoorNotificationPrivacy.publicVersion(this,card.kind)
         val builder=NotificationCompat.Builder(this,"outdoor_recording").setSmallIcon(android.R.drawable.ic_menu_mylocation)
             .setContentTitle(card.title).setContentText(card.text).setContentIntent(open).setOngoing(ongoing).setAutoCancel(!ongoing)
             .setOnlyAlertOnce(true).setSilent(true).setShowWhen(false).setCategory(NotificationCompat.CATEGORY_SERVICE)
             .setVisibility(NotificationCompat.VISIBILITY_PRIVATE).setPublicVersion(publicVersion)
         for(action in card.actions) when(action) {
             OutingNotification.Action.PAUSE -> builder.addAction(0,OutingNotification.ACTION_PAUSE,PendingIntent.getService(this,2,
-                Intent(this,OutdoorRecordingService::class.java).setAction(PAUSE)
-                    .addCategory("com.programmesport.outdoor.recording.${card.outingId}")
-                    .putExtra(COMMAND_TICKET,admittedTicket).putExtra(COMMAND_RECORDING_ID,card.outingId),PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
+                OutdoorNotificationIntents.pause(this,card.outingId,admittedTicket),PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
             OutingNotification.Action.OPEN -> builder.addAction(0,OutingNotification.ACTION_OPEN,open)
         }
         return builder.build()

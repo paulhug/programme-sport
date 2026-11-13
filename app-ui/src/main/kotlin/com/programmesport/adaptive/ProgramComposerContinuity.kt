@@ -20,6 +20,7 @@ internal class ProgramComposerContinuity {
         private set
     var committed by mutableStateOf<Submission?>(null)
         private set
+    private var acknowledged: Submission? = null
     var error by mutableStateOf<String?>(null)
         private set
     var revision by mutableLongStateOf(0L)
@@ -87,5 +88,10 @@ internal class ProgramComposerContinuity {
     }
     fun complete(ticket: Submission) {
         if (pending?.token == ticket.token) { pending = null; committed = ticket; revision++; error = null }
+    }
+    fun acknowledge(ticket: Submission): Boolean {
+        if (committed !== ticket || acknowledged === ticket) return false
+        acknowledged = ticket
+        return true
     }
 }

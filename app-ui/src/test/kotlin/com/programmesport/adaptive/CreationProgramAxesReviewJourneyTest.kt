@@ -29,13 +29,13 @@ class CreationProgramAxesReviewJourneyTest {
         var currentPhrase by mutableStateOf(phrase)
         var modelReading by mutableStateOf<Pair<String, String>?>(null)
         val catalogue = ContentPack.load().exercises
-        // This is permitted by the optional extraction merge because both numbers exist in the
-        // phrase. It is still NOT a choice to give those bench numbers to the cardio axis.
+        // Core rejects values borrowed from another axis before any optional reading reaches the UI.
         val optional = """[{"type":"cardio","depart":60,"cible":[140]}]"""
         val base = ProgramSheet.parse(phrase, LocalDate.now(), catalogue)
         val enriched = ProgramSheetAi.merge(phrase, optional, base, catalogue)
-        assertEquals(60.0, enriched.goals.single { it.kind == ProgramSheet.Kind.CARDIO }.start!!, 0.0)
-        assertTrue(ProgramSheetAi.additions(base, enriched).isNotEmpty())
+        assertNull(enriched.goals.single { it.kind == ProgramSheet.Kind.CARDIO }.start)
+        assertTrue(enriched.goals.single { it.kind == ProgramSheet.Kind.CARDIO }.targets.isEmpty())
+        assertTrue(ProgramSheetAi.additions(base, enriched).isEmpty())
         compose.setContent { MaterialTheme {
             val scene = AmbitionScenes.atelier(AmbitionUnderstanding.understand(currentPhrase)).let {
                 it.copy(understanding = it.understanding.copy(confirmed = true))
@@ -45,6 +45,7 @@ class CreationProgramAxesReviewJourneyTest {
         } }
         compose.onNodeWithTag("creation-program-departure-2").performScrollTo().assertTextEquals("Départ déclaré : non renseigné")
         compose.runOnIdle { modelReading = phrase to optional }
+        compose.onNodeWithTag("ambition-ai-additions").assertDoesNotExist()
         compose.onNodeWithTag("creation-program-target-2").performScrollTo()
             .assertTextEquals("Cible : améliorer cette capacité, sans valeur chiffrée")
         compose.onNodeWithTag("creation-program-departure-2").performScrollTo().assertTextEquals("Départ déclaré : non renseigné")

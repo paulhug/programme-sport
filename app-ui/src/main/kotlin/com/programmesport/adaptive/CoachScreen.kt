@@ -3,6 +3,8 @@ package com.programmesport.adaptive
 import androidx.activity.compose.BackHandler
 import androidx.compose.material3.*
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.animation.*
 import androidx.compose.runtime.*
@@ -24,13 +26,26 @@ val priorityChoices = linkedMapOf("1.5" to "HAUTE", "1.0" to "MOYENNE", "0.5" to
 fun CoachScreen(vm: AppModel, state: Snapshot, back: () -> Unit, preview: (Plan) -> Unit,
                 activity: () -> Unit, pain: () -> Unit, equipment: () -> Unit, calibration: () -> Unit,
                 initialRoadmapId: String? = null, clockMillis: () -> Long = System::currentTimeMillis,
+                goalSelectionRequest: String? = null,
+                onPrepareTest: ((String) -> Unit)? = null,
                 onOpenAmbition: ((Goal) -> Unit)? = null) {
     var activeGoalRoadmapId by rememberSaveable { mutableStateOf(initialRoadmapId) }
     var section by rememberSaveable { mutableStateOf("trajectory") }
     var planningOpen by rememberSaveable { mutableStateOf(false) }
+    var consumedGoalSelection by rememberSaveable { mutableStateOf<String?>(null) }
+    var goalSelectionFocusPending by rememberSaveable { mutableStateOf(false) }
+    val goalSelectionFocus = remember { BringIntoViewRequester() }
+    LaunchedEffect(goalSelectionRequest) {
+        if (goalSelectionRequest != null && goalSelectionRequest != consumedGoalSelection) {
+            consumedGoalSelection = goalSelectionRequest
+            activeGoalRoadmapId = null; planningOpen = false; section = "trajectory"
+            goalSelectionFocusPending = true
+        }
+    }
     if (planningOpen) {
         BackHandler { planningOpen = false }
-        SportPlanningScreen(vm, { planningOpen = false }, preview, openGoal = { activeGoalRoadmapId = it; planningOpen = false }, chooseGoals = { section = "goals"; planningOpen = false })
+        SportPlanningScreen(vm, { planningOpen = false }, preview, openGoal = { activeGoalRoadmapId = it; planningOpen = false },
+            chooseGoals = { activeGoalRoadmapId = null; section = "trajectory"; goalSelectionFocusPending = true; planningOpen = false })
         return
     }
     var revealDetails by rememberSaveable { mutableStateOf(false) }
@@ -74,7 +89,7 @@ fun CoachScreen(vm: AppModel, state: Snapshot, back: () -> Unit, preview: (Plan)
     }
     if(runGoals) {
         BackHandler { runGoals=false }
-        RunningGoalsScreen(vm,state,{runGoals=false}) { runGoals=false }
+        RunningGoalsScreen(vm, state, { runGoals = false }, prepare = onPrepareTest)
         return
     }
     val activeGoalRoadmap = state.goals.find { it.id == activeGoalRoadmapId }
@@ -116,11 +131,18 @@ fun CoachScreen(vm: AppModel, state: Snapshot, back: () -> Unit, preview: (Plan)
         Choose("Vue du Coach",section,linkedMapOf("trajectory" to "Trajectoire actuelle","goals" to "Tous mes objectifs","analysis" to "Analyse et progression","needs" to "Besoins par qualité")) { section=it }
         when(section) {
             "trajectory" -> {
+                LaunchedEffect(goalSelectionFocusPending) {
+                    if (goalSelectionFocusPending) {
+                        withFrameNanos { }
+                        goalSelectionFocus.bringIntoView()
+                        goalSelectionFocusPending = false
+                    }
+                }
                 OutlinedButton({revealDetails=!revealDetails},Modifier.testTag("coach-details")) {
                     Text(if(detailed) "Fermer les détails" else "Détails")
                 }
                 SignatureSurface(SignatureTone.AURORA) {
-                    Overline("OBJECTIFS SUIVIS ENSEMBLE")
+                    Overline("OBJECTIFS SUIVIS ENSEMBLE", Modifier.bringIntoViewRequester(goalSelectionFocus).testTag("coach-goal-selector"))
                     Text(if (activeGoals.isEmpty()) "Choisir ton cap." else "${activeGoals.size} objectifs. Une trajectoire.",
                         style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold)
                     if(activeGoals.isEmpty()) Empty("Aucun objectif actif. Le Coach peut seulement proposer un entretien compatible avec les données disponibles.")
@@ -238,7 +260,7 @@ fun CoachScreen(vm: AppModel, state: Snapshot, back: () -> Unit, preview: (Plan)
                 }
             }
             "goals" -> {
-                WideButton("Objectif course ou distance libre") { runGoals=true }
+                WideButton("Objectif course ou distance libre", modifier = Modifier.testTag("coach-running-goals")) { runGoals=true }
                 WideButton("Objectif force ou capacité physique") { creating="exercise" }
                 Secondary("Objectif général ou mesure de santé") { creating="general" }
                 Secondary("Décrire plusieurs objectifs") {drafts=true}

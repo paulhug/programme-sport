@@ -34,6 +34,19 @@ import java.time.ZoneId
  */
 object SportPlanner {
 
+    /** Identical adopted work is not a second composite opportunity. This proves no axis achievement.
+     * Legacy sources need a single canonical goal; v1 sources carry the exact occurrence owner. */
+    private fun samePrescription(left: com.programmesport.Plan, right: com.programmesport.Plan): Boolean {
+        if (left.sport != right.sport || left.calibration != right.calibration || left.steps.size != right.steps.size) return false
+        val ids = left.steps.mapIndexed { index, step -> step.id to right.steps[index].id }.toMap()
+        if (ids.size != left.steps.size || right.steps.map { it.id }.distinct().size != right.steps.size) return false
+        return left.steps.zip(right.steps).all { (a, b) ->
+            val dependencies = a.dependsOn.map { ids[it] ?: return false }.toSet()
+            val prepares = a.prepares?.let { ids[it] ?: return false }
+            a.copy(id = b.id, dependsOn = dependencies, prepares = prepares) == b
+        }
+    }
+
     /** Une occurrence concrète d'un engagement sur un jour donné. */
     data class EngagementOccurrence(
         val engagementId: String,
@@ -170,7 +183,7 @@ object SportPlanner {
          * pas la liste [SessionOnDemandPlan.goalsServed] (une séance placée pour un
          * objectif peut en servir d'autres). Null seulement pour un appelant qui
          * construit la séance lui-même. Jamais déduit du titre ni de [reason].
-         * Calculé, jamais persisté.
+         * Calculé ici ; WeekActions conserve cette attribution dans Source.recordId pour une nouvelle intention.
          */
         val placedForGoalId: String? = null,
     )
@@ -708,9 +721,19 @@ object SportPlanner {
                     break
                 }
                 val adopted = currentPlanned.firstOrNull { activity ->
-                    activity.at in nowAt until horizonEnd && activity.targets.isNotEmpty() &&
-                        PlannedSessionFollowUp.origin(activity)?.let(PlannedSessionFollowUp::recipe)==PlannedSessionFollowUp.recipe(plan.plan.id) &&
-                        runCatching { Coach.serves(pack,WeekActions.adoptedPlan(activity),goal) }.getOrDefault(false)
+                    if (activity.at !in nowAt until horizonEnd || activity.targets.isEmpty()) return@firstOrNull false
+                    val origin = PlannedSessionProvenance.read(activity) ?: return@firstOrNull false
+                    if (PlannedSessionFollowUp.recipe(origin.planId) != PlannedSessionFollowUp.recipe(plan.plan.id)) return@firstOrNull false
+                    runCatching {
+                        val existing = WeekActions.adoptedPlan(activity)
+                        if (origin.attributed) {
+                            origin.goalId == goal.id && origin.programId == goal.programId && samePrescription(existing, plan.plan)
+                        } else {
+                            Coach.serves(pack, existing, goal) ||
+                                (input.goals.singleOrNull()?.id == goal.id &&
+                                    com.programmesport.chemin.c6.AmbitionAdoption.isAmbition(goal) && samePrescription(existing, plan.plan))
+                        }
+                    }.getOrDefault(false)
                 }
                 if(adopted!=null) {
                     discarded += "Objectif ${goal.name} : une séance de la même famille moteur est déjà prévue (${adopted.id}) dans cet horizon ; relis cette intention, aucune deuxième séance de rattrapage n’est ajoutée."

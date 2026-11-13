@@ -55,9 +55,8 @@ class AndroidGuidanceOutput(context: Context, private val vibrateFor: ((CourseCu
     @Volatile private var voiceAllowed = true
     private var hapticLane: Lane? = null
     private var hapticUntil = 0L
-    private var view = WeakReference<View>(null)
+    private val views = linkedMapOf<Any,WeakReference<View>>()
     private val legacyViewOwner=Any()
-    private var viewOwner:Any?=null
 
     /** Réglage « Retours haptiques » de l'application : retour haptique de la vue visible. */
     @Volatile var hapticsAllowed: Boolean = true
@@ -75,8 +74,8 @@ class AndroidGuidanceOutput(context: Context, private val vibrateFor: ((CourseCu
     fun attach(v: View?) = attach(legacyViewOwner,v)
     /** A removed panel cannot detach a newer visible host and redirect its pulse to the pocket vibrator. */
     fun attach(owner:Any,v:View?) = onMain {
-        if(v!=null) {viewOwner=owner;view=WeakReference(v)}
-        else if(viewOwner===owner) {viewOwner=null;view=WeakReference<View>(null)}
+        views.remove(owner)
+        if(v!=null)views[owner]=WeakReference(v)
     }
 
     private fun deliver(lane: Lane, block: (GuidanceOutputGeneration.Ticket) -> Unit) {
@@ -144,7 +143,10 @@ class AndroidGuidanceOutput(context: Context, private val vibrateFor: ((CourseCu
         if (quietBySystem()) return
         val now = SystemClock.elapsedRealtime()
         if (hapticLane?.let {it.priority>lane.priority}==true && now<hapticUntil) return
-        val v = view.get()?.takeIf { it.isAttachedToWindow && it.isShown && it.display?.state == Display.STATE_ON }
+        views.entries.removeAll {it.value.get()==null}
+        val v = views.values.toList().asReversed().firstNotNullOfOrNull {reference->reference.get()?.takeIf {
+            it.isAttachedToWindow && it.isShown && it.display?.state == Display.STATE_ON
+        }}
         if (v == null) {
             if (!vibrationAllowed) return
             hapticLane = lane; hapticUntil = now + timingsFor(pattern).sum()

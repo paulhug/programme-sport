@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -50,18 +49,12 @@ internal fun OutdoorGuidanceMap2027(runtime: OutdoorGuidanceRuntime, settings: S
 internal fun OutdoorGuidanceControls2027(runtime: OutdoorGuidanceRuntime, route: RunningRoute, kind: OutdoorKind,
     here: OutdoorLocationFix?, vm: AppModel, settings: Settings, paused: Boolean, onShowMap: () -> Unit = {}) {
     val view by runtime.state.collectAsStateWithLifecycle()
-    val host = LocalView.current
     var announcements by remember { mutableStateOf(false) }
     var roadbook by remember { mutableStateOf(false) }
     fun prefs(value: AnnouncementPrefs2027) { vm.run {
         vm.repo.updateGuidanceSettings(value.voice, value.vibration, value.turns, value.waypoints)
     } }
-    val hostOwner=remember(runtime,host) {Any()}
-    DisposableEffect(hostOwner, view.active) {
-        val output = runtime.output as? AndroidGuidanceOutput
-        output?.attach(hostOwner,host)
-        onDispose {output?.attach(hostOwner,null)}
-    }
+    OutdoorGuidanceOutputHost(runtime)
     val scene = guidanceScene(runtime, settings, paused)
     if (!view.active) {
         if (view.update?.state != com.programmesport.nav.LiveGuidance.State.FINISHED)

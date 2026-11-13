@@ -27,29 +27,34 @@ internal class JournalFormContinuity<T : Any>(initial: T?, expected: T?) {
         private set
     var failure by mutableStateOf<String?>(null)
     var conflict by mutableStateOf(false)
+    var gestureRevision by mutableLongStateOf(0L)
+        private set
     private var acknowledged = false
     private var acknowledgedSource: T? = null
     fun matches(latest: T?) = source == latest
     fun observe(latest: T?) {
-        if (pending == null && accepted == null && !matches(latest) && !(acknowledged && acknowledgedSource == latest)) conflict = true
+        if (pending == null && accepted == null && !matches(latest) && !(acknowledged && acknowledgedSource == latest)) {
+            conflict = true; gestureRevision++
+        }
     }
-    fun keep(latest: T?) { acknowledged = true; acknowledgedSource = latest; conflict = false }
+    fun keep(latest: T?) { acknowledged = true; acknowledgedSource = latest; conflict = false; gestureRevision++ }
     fun reload(latest: T, display: T = latest) {
         if (pending != null || accepted != null) return
         source = latest; displayed = display; failure = null; conflict = false; acknowledged = false
         fields.clear()
+        gestureRevision++
     }
     fun begin(value: T, id: (T) -> String): Ticket<T>? {
         if (pending != null || accepted != null) return null
         require(source == null || id(source!!) == id(value)) { "L’identité de cet élément ne peut pas changer." }
-        return Ticket(source, value).also { pending = it; failure = null }
+        return Ticket(source, value).also { pending = it; failure = null; gestureRevision++ }
     }
     fun fail(ticket: Ticket<T>, reason: String): Boolean {
         if (pending !== ticket) return false
-        pending = null; failure = reason
+        pending = null; failure = reason; gestureRevision++
         return true
     }
-    fun accept(ticket: Ticket<T>) { if (pending === ticket) { pending = null; accepted = ticket } }
+    fun accept(ticket: Ticket<T>) { if (pending === ticket) { pending = null; accepted = ticket; gestureRevision++ } }
 }
 
 /** Only opaque owner tokens leave this RAM registry; success must come from the exact typed VM receipt. */
@@ -73,8 +78,8 @@ internal fun <T : Any> JournalFormHost(kind: String, label: String, initial: T?,
                 val session = rememberSaveable { JournalFormContinuity(initial, expected) }
                 val current by rememberUpdatedState(latest)
                 val displayLatest by rememberUpdatedState(reloadDisplay)
-                val gestures = rememberConsentSettingsGestures(privateState to revision) {
-                    if (owns()) privateState to revision else null
+                val gestures = rememberConsentSettingsGestures(Triple(privateState, revision, session.gestureRevision to session.fields.revision)) {
+                    if (owns()) Triple(privateState, revision, session.gestureRevision to session.fields.revision) else null
                 }
                 val commit by rememberUpdatedState(receiptSave)
                 val legacy by rememberUpdatedState(save)

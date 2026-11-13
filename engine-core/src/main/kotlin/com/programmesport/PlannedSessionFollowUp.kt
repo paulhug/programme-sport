@@ -20,8 +20,7 @@ object PlannedSessionFollowUp {
             .map { it.id }.toSet() + input.sessions.map { it.id }
         return activities.filter { it.state==ActivityState.PLANNED && it.id !in superseded }.distinct()
     }
-    internal fun origin(activity: Activity): String? = activity.sources.mapNotNull { it.recordId }
-        .filter { it.startsWith("planner:") && it.length>"planner:".length }.distinct().singleOrNull()?.removePrefix("planner:")
+    internal fun origin(activity: Activity): String? = PlannedSessionProvenance.read(activity)?.planId
 
     /** SessionOnDemand stamps its kind with the review clock, not a distinct programme identity. */
     internal fun recipe(id: String): String {
@@ -70,12 +69,30 @@ object PlannedSessionFollowUp {
         val planner=SportPlanner.plan(pack,input,facts.engagements,now,horizonDays,
             WeeklyBudgets.availability(input.settings),plannedActivities=pending)
         val until=Instant.ofEpochMilli(now).atZone(zone).toLocalDate().plusDays(horizonDays.toLong()).atStartOfDay(zone).toInstant().toEpochMilli()
-        val origins=intentions.mapNotNull {it.originPlanId?.let(::recipe)}.toSet()
-        val upcoming=pending.filter {it.at in now until until && origin(it)?.let(::recipe) in origins}
-        val next=if(upcoming.isNotEmpty()) null else planner.proposals.sortedBy {it.slot.startAt}.firstOrNull { proposal ->
-            proposal.proposal.plan?.plan?.sport in intentions.map {it.activity.sport}.toSet()
+        val owners=intentions.associateWith { PlannedSessionProvenance.read(it.activity) }
+        val attributed=owners.values.all { it?.attributed==true }
+        fun sameOwnerRecipe(a: Activity, intention: Intention): Boolean {
+            val owner=owners[intention] ?: return false
+            val future=PlannedSessionProvenance.read(a) ?: return false
+            return future.attributed && future.goalId==owner.goalId && future.programId==owner.programId &&
+                recipe(future.planId)==recipe(owner.planId)
         }
-        if(upcoming.isNotEmpty()) reasons += "Une intention de la même famille moteur est déjà prévue dans cet horizon : relis cette séance, aucune deuxième proposition n’est ajoutée pour la rattraper."
+        val origins=intentions.mapNotNull {it.originPlanId?.let(::recipe)}.toSet()
+        val upcoming=pending.filter { a -> a.at in now until until &&
+            if(attributed) intentions.any {sameOwnerRecipe(a,it)} else origin(a)?.let(::recipe) in origins }
+        val uncovered=if(attributed) intentions.filter { intention -> upcoming.none {sameOwnerRecipe(it,intention)} } else intentions
+        val next=planner.proposals.sortedBy {it.slot.startAt}.firstOrNull { proposal ->
+            if(attributed) uncovered.any { intention ->
+                val owner=owners.getValue(intention)!!
+                proposal.placedForGoalId==owner.goalId && input.goals.any {it.id==owner.goalId && it.programId==owner.programId} &&
+                    proposal.proposal.plan?.plan?.sport==intention.activity.sport
+            } else upcoming.isEmpty() && proposal.proposal.plan?.plan?.sport in intentions.map {it.activity.sport}.toSet()
+        }
+        if(upcoming.isNotEmpty()) reasons += if(attributed)
+            "Des intentions de la même famille moteur sont déjà prévues pour leurs objectifs et rattachements d’origine. Elles restent réservées ; aucune copie n’est ajoutée pour les rattraper."
+        else "Une intention de la même famille moteur est déjà prévue dans cet horizon : relis cette séance, aucune deuxième proposition n’est ajoutée pour la rattraper."
+        if(!attributed) reasons += "L’objectif d’origine des anciennes intentions n’est pas attribué ; cette lecture reste limitée à leur famille moteur."
+
         if(next!=null) reasons += listOf(next.reason,
             "Prochaine proposition normale recalculée par le moteur avec les réalisations, la fatigue, le matériel, les contraintes et les réservations actuels ; aucune ancienne dose n’est recopiée.",
             "L’heure et le contenu attendent une nouvelle revue et confirmation au placement.")

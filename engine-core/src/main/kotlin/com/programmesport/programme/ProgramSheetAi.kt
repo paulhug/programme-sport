@@ -14,7 +14,7 @@ object ProgramSheetAi {
     const val SYSTEM = "Tu extrais les objectifs sportifs d'une phrase. Réponds UNIQUEMENT par un tableau JSON, sans texte autour. " +
         "Chaque élément : {\"exercice\": nom tel qu'écrit ou null, \"type\": \"charge\"|\"repetitions\"|\"duree\"|\"distance\"|\"allure\"|\"poids\"|\"cardio\"|\"grip\", " +
         "\"depart\": nombre ou null, \"pointe\": nombre ou null, \"cible\": [nombres]}. Durées en secondes, distances en mètres, allures en secondes par km, " +
-        "charges et poids en kg. N'invente aucun nombre : recopie seulement ceux de la phrase."
+        "charges et poids en kg. Chaque valeur appartient au seul exercice/axe nommé dans son passage, avec son rôle départ, record ou cible et son unité explicite. Une fenêtre de performance n’est pas une cible ni un départ. N'invente aucun nombre : recopie seulement ceux de la phrase."
 
     fun message(phrase: String) = "Phrase : « ${phrase.trim().take(1500)} »"
 
@@ -24,7 +24,7 @@ object ProgramSheetAi {
         "cardio" -> ProgramSheet.Kind.CARDIO; "grip" -> ProgramSheet.Kind.GRIP; else -> null
     }
 
-    /** Les nombres présents dans la phrase, sous toutes leurs formes utiles (5:55 → 355 s/km ; 3 min → 180 s ; 2 km → 2000 m). */
+    /** Compatibilité historique des nombres. Ne sert jamais à autoriser une fusion : attribution typée obligatoire. */
     fun phraseNumbers(phrase: String): Set<Double> {
         val f = CatalogMatch.fold(phrase)
         val out = mutableSetOf<Double>()
@@ -38,31 +38,38 @@ object ProgramSheetAi {
         val start = modelText.indexOf('['); val end = modelText.lastIndexOf(']')
         if (start < 0 || end <= start) return base
         val items = runCatching { Json.parseToJsonElement(modelText.substring(start, end + 1)).jsonArray }.getOrNull() ?: return base
-        val allowed = phraseNumbers(phrase)
-        fun ok(v: Double?) = v != null && v.isFinite() && allowed.any { kotlin.math.abs(it - v) < 0.01 }
+        val evidence = ProgramSheetAiAttribution(phrase,catalog)
         fun d(e: JsonElement?) = (e as? JsonPrimitive)?.doubleOrNull
         val goals = base.goals.toMutableList()
         for (item in items.take(12)) {
             val o = item as? JsonObject ?: continue
             val k = kind((o["type"] as? JsonPrimitive)?.contentOrNull) ?: continue
             val exerciseText = (o["exercice"] as? JsonPrimitive)?.contentOrNull
-            val exercise = exerciseText?.let { CatalogMatch.find(it, catalog) }
+            val exercise = exerciseText?.let { ProgramSheetAiAttribution.exercise(it, catalog) }
+            if(exerciseText!=null&&exercise==null)continue
             if (k in setOf(ProgramSheet.Kind.LIFT, ProgramSheet.Kind.REPS, ProgramSheet.Kind.TIME, ProgramSheet.Kind.DISTANCE) && exercise == null) continue
-            val depart = d(o["depart"]).takeIf(::ok)
-            val pointe = d(o["pointe"]).takeIf(::ok)
-            val cibles = (o["cible"] as? JsonArray)?.mapNotNull { d(it) }?.filter(::ok).orEmpty()
-            val label = exercise?.let { CatalogMatch.shortName(it) } ?: when (k) {
+            if(!evidence.mentioned(k,exercise?.id))continue
+            val depart = d(o["depart"]).takeIf {it!=null&&evidence.permits(k,exercise?.id,ProgramSheetAiAttribution.Role.START,it)}
+            val pointe = d(o["pointe"]).takeIf {it!=null&&evidence.permits(k,exercise?.id,ProgramSheetAiAttribution.Role.PEAK,it)}
+            val cibles = (o["cible"] as? JsonArray)?.mapNotNull { d(it) }?.filter {
+                evidence.permits(k,exercise?.id,ProgramSheetAiAttribution.Role.TARGET,it)
+            }.orEmpty().distinct()
+            val label = exercise?.fr ?: when (k) {
                 ProgramSheet.Kind.PACE -> "Allure de course"; ProgramSheet.Kind.BODY_WEIGHT -> "Poids"; ProgramSheet.Kind.GRIP -> "Grip (préhension)"; else -> "Cardio" }
             val unit = when (k) { ProgramSheet.Kind.LIFT, ProgramSheet.Kind.BODY_WEIGHT -> "kg"; ProgramSheet.Kind.TIME -> "s"; ProgramSheet.Kind.DISTANCE -> "m"; else -> "" }
-            val index = goals.indexOfFirst { it.kind == k && (exercise == null || it.exercise == exercise.id) }
-            if (index < 0) goals += ProgramSheet.Goal(k, label, depart, pointe, cibles, unit, exercise?.id ?: if (k == ProgramSheet.Kind.PACE) "run" else null)
+            val matching = goals.indices.filter { goals[it].kind == k && (exercise == null || goals[it].exercise == exercise.id) }
+            // The extraction schema cannot choose among repeated axes with different conditions.
+            if(matching.size>1)continue
+            val index = matching.singleOrNull() ?: -1
+            if (index < 0) goals += ProgramSheet.Goal(k, label, depart, pointe, cibles, unit, exercise?.id ?: if (k == ProgramSheet.Kind.PACE) "run" else null,
+                windowSeconds=evidence.windowSeconds(k,exercise?.id))
             else {
                 // Les règles gardent ce qu'elles ont lu ; le modèle ne comble que les trous.
                 val g = goals[index]
                 goals[index] = g.copy(start = g.start ?: depart, peak = g.peak ?: pointe, targets = g.targets.ifEmpty { cibles })
             }
         }
-        return base.copy(goals = goals.distinctBy { it.kind to it.exercise })
+        return base.copy(goals = goals)
     }
 
     /**
@@ -80,7 +87,8 @@ object ProgramSheetAi {
         return merged.goals.filter { m -> rules.goals.none { it.kind == m.kind && it.exercise == m.exercise &&
                 it.start == m.start && it.targets == m.targets && it.peak == m.peak } }.map { g ->
             listOfNotNull(g.labelFr + " :", g.start?.let { "actuellement ${unit(g, it)}" }, g.peak?.let { "record ${unit(g, it)}" },
-                g.targets.firstOrNull()?.let { "objectif ${unit(g, it)}" }).joinToString(" ").replace(" : actuellement", " : actuellement")
+                g.targets.takeIf {it.isNotEmpty()}?.joinToString(" puis ",prefix="objectif ") {unit(g,it)},
+                g.windowSeconds?.let {"en $it s"}).joinToString(" ").replace(" : actuellement", " : actuellement")
         }
     }
 }

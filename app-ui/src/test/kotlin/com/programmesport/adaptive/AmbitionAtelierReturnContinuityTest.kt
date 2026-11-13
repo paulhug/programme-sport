@@ -78,7 +78,7 @@ class AmbitionAtelierReturnContinuityTest {
         pack.equipment.forEach { repo.saveEquipment(null, it.copy(confirmed = true)) }
         val preparationAt = start - 6 * 86_400_000L
         val step = Step("SYNTHETIC-preparation-step", "dead_hang", Block.MAIN, 1,
-            seconds = 10, load = Load(LoadKind.BODYWEIGHT), rest = 0)
+            seconds = 10, load = Load(LoadKind.BODYWEIGHT), rest = 0, instruction = "", purpose = "")
         val plan = Plan("SYNTHETIC-preparation-plan", "SYNTHETIC préparation facile", "strength", listOf(step), calibration = true)
         var preparation = SessionReducer.start("SYNTHETIC-preparation", plan, preparationAt)
         preparation = SessionReducer.apply(preparation, Action("validate", preparation.id, ActionKind.VALIDATE,

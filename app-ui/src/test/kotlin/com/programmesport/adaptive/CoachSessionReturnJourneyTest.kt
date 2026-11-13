@@ -36,7 +36,7 @@ class CoachSessionReturnJourneyTest {
     private val input = Input(emptyList(), emptyList(), emptyList(), pack.equipment, Settings())
     private fun session(id: String, reps: Int, explanation: String) = TrajectorySession(
         Plan(id, "SYNTHETIC séance $id", "strength", listOf(Step("main-$id", "pushup", Block.MAIN, 2,
-            reps = reps, load = Load(LoadKind.BODYWEIGHT), rest = 60))),
+            reps = reps, load = Load(LoadKind.BODYWEIGHT), rest = 60, instruction = "", purpose = ""))),
         ProgrammingPriority.MEDIUM, "modérée", "Proposition actuelle", 10, emptyList(), setOf("push"), listOf(explanation))
     private val first = session("first", 5, "SYNTHETIC explication première")
     private val second = session("second", 8, "SYNTHETIC explication choisie")

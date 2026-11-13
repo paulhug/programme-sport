@@ -677,7 +677,7 @@ object AssistantTurnPlanner {
             AssistantTopic.CONFIRM, proposal,
             listOf("La personne accepte la proposition « ${action.label} ». L'application l'ouvre maintenant ; " +
                 "rien n'est enregistré sans la revue."),
-            emptyList(), "D'accord, je m'en occupe.", accepted = action,
+            emptyList(), "L’action proposée peut être ouverte ; cette réponse n’enregistre aucune modification.", accepted = action,
         )
     }
 

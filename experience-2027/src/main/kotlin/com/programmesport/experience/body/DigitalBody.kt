@@ -121,35 +121,51 @@ object DigitalBody {
     private fun musclesIn(catalog: ExerciseAnatomyCatalog, region: String): List<StructureId> =
         runCatching { catalog.taxonomy.structuresIn(StructureId(region)).filter { it.id.value.startsWith(StructureKind.MUSCLE.prefix + ":") }.map { it.id } }.getOrDefault(emptyList())
 
-    private fun sets(w: SelfWorld, window: BodyWindow): List<Pair<Session, SetResult>> =
-        w.sessions.flatMap { s -> s.actual.map { s to it } }.filter { window.contains(w.day(it.second.at)) }
+    private fun sets(w: SelfWorld, window: BodyWindow, checkActive: () -> Unit): List<Pair<Session, SetResult>> = buildList {
+        w.sessions.forEach { s ->
+            checkActive()
+            s.actual.forEach { row ->
+                checkActive()
+                if(window.contains(w.day(row.at)))add(s to row)
+            }
+        }
+    }
 
     fun firstDay(w: SelfWorld): LocalDate? = (w.sessions.map { w.day(it.started) } + w.facts.map { w.day(it.at) } + w.pains.map { w.day(it.at) }).minOrNull()
 
-    fun scene(w: SelfWorld, layer: BodyLayer, window: BodyWindow, compareAsked: Boolean): BodyLayerScene {
+    /** Legacy synchronous callers retain the same API and result. */
+    fun scene(w: SelfWorld, layer: BodyLayer, window: BodyWindow, compareAsked: Boolean): BodyLayerScene =
+        scene(w,layer,window,compareAsked) {}
+
+    /** Long journal scans cooperate with their caller's owner; no coroutine dependency here.
+     * A retired caller throws from checkActive, before the next source row is processed. */
+    fun scene(w: SelfWorld, layer: BodyLayer, window: BodyWindow, compareAsked: Boolean,
+        checkActive: () -> Unit): BodyLayerScene {
+        checkActive()
         // Sans période d'avant (« Tout »), il n'y a rien à comparer : aucune flèche n'est inventée.
         val compare = compareAsked && window.previous() != null
         val catalog = w.anatomy ?: return BodyLayerScene(layer, window, emptyList(), emptyMap(), "Le catalogue anatomique n'est pas chargé.", false, "Corps indisponible.")
         return when (layer) {
-            BodyLayer.LOAD -> load(w, catalog, window, compare, mobilityOnly = false)
-            BodyLayer.MOBILITY -> load(w, catalog, window, compare, mobilityOnly = true)
-            BodyLayer.LOADS -> loads(w, catalog, window, compare)
-            BodyLayer.PAIN -> pain(w, catalog, window)
+            BodyLayer.LOAD -> load(w, catalog, window, compare, mobilityOnly = false, checkActive=checkActive)
+            BodyLayer.MOBILITY -> load(w, catalog, window, compare, mobilityOnly = true, checkActive=checkActive)
+            BodyLayer.LOADS -> loads(w, catalog, window, compare, checkActive)
+            BodyLayer.PAIN -> pain(w, catalog, window, checkActive)
             BodyLayer.DEMANDS -> error("Ambition requirements use their canonical C3 scene, never journal load scores")
-        }
+        }.also {checkActive()}
     }
 
     private fun isMobility(w: SelfWorld, exercise: String): Boolean = w.pack?.exercises?.firstOrNull { it.id == exercise }?.let { e ->
         e.type.lowercase().contains("mobil") || e.families.any { it.lowercase().contains("mobil") }
     } == true
 
-    private fun regionScores(w: SelfWorld, catalog: ExerciseAnatomyCatalog, window: BodyWindow, mobilityOnly: Boolean): Pair<Map<String, Double>, Map<StructureId, Double>> {
+    private fun regionScores(w: SelfWorld, catalog: ExerciseAnatomyCatalog, window: BodyWindow, mobilityOnly: Boolean, checkActive: () -> Unit): Pair<Map<String, Double>, Map<StructureId, Double>> {
         val regions = HashMap<String, Double>(); val muscles = HashMap<StructureId, Double>()
         // Cache only immutable anatomy contributions for this calculation. Keep each set's
         // additions in the original order: no multiplied scores or cross-world retained data.
         data class Contribution(val muscle: StructureId, val region: String?, val score: Double)
         val byExercise = HashMap<String, List<Contribution>>()
-        w.sessions.forEach { session -> session.actual.forEach set@ { r ->
+        w.sessions.forEach { session -> checkActive();session.actual.forEach set@ { r ->
+            checkActive()
             if (!window.contains(w.day(r.at))) return@set
             val contributions = byExercise.getOrPut(r.exercise) {
                 if (mobilityOnly != isMobility(w, r.exercise)) emptyList()
@@ -165,9 +181,9 @@ object DigitalBody {
         return regions to muscles
     }
 
-    private fun load(w: SelfWorld, catalog: ExerciseAnatomyCatalog, window: BodyWindow, compare: Boolean, mobilityOnly: Boolean): BodyLayerScene {
-        val (regions, muscles) = regionScores(w, catalog, window, mobilityOnly)
-        val before = if (compare) window.previous()?.let { regionScores(w, catalog, it, mobilityOnly).first } else null
+    private fun load(w: SelfWorld, catalog: ExerciseAnatomyCatalog, window: BodyWindow, compare: Boolean, mobilityOnly: Boolean, checkActive: () -> Unit): BodyLayerScene {
+        val (regions, muscles) = regionScores(w, catalog, window, mobilityOnly, checkActive)
+        val before = if (compare) window.previous()?.let { regionScores(w, catalog, it, mobilityOnly, checkActive).first } else null
         val top = muscles.values.maxOrNull() ?: 0.0
         val readings = (regions.keys + before?.keys.orEmpty()).distinct().map { id ->
             val v = regions[id] ?: 0.0; val b = before?.get(id)
@@ -187,20 +203,21 @@ object DigitalBody {
 
     private data class LoadStat(val exercise: String, val best: Double, val bestSet: SetResult)
 
-    private fun bestLoads(w: SelfWorld, catalog: ExerciseAnatomyCatalog, window: BodyWindow): Map<String, List<LoadStat>> {
+    private fun bestLoads(w: SelfWorld, catalog: ExerciseAnatomyCatalog, window: BodyWindow, checkActive: () -> Unit): Map<String, List<LoadStat>> {
         val byRegion = HashMap<String, MutableList<LoadStat>>()
-        sets(w, window).map { it.second }.filter { it.load.kind != LoadKind.BODYWEIGHT && (it.load.kg ?: 0.0) > 0 }
-            .groupBy { it.exercise }.forEach { (ex, rows) ->
-                val best = rows.maxBy { it.load.kg!! }
+        sets(w, window, checkActive).map { checkActive();it.second }.filter { checkActive();it.load.kind != LoadKind.BODYWEIGHT && (it.load.kg ?: 0.0) > 0 }
+            .groupBy { checkActive();it.exercise }.forEach { (ex, rows) ->
+                checkActive()
+                val best = rows.maxBy { checkActive();it.load.kg!! }
                 val primary = catalog[ex]?.muscles?.filterValues { it == MuscleRole.PRIMARY }?.keys.orEmpty()
                 primary.mapNotNull { regionOf(catalog, it)?.value }.distinct().forEach { r -> byRegion.getOrPut(r) { mutableListOf() } += LoadStat(ex, best.load.kg!!, best) }
             }
         return byRegion
     }
 
-    private fun loads(w: SelfWorld, catalog: ExerciseAnatomyCatalog, window: BodyWindow, compare: Boolean): BodyLayerScene {
-        val now = bestLoads(w, catalog, window)
-        val before = if (compare) window.previous()?.let { bestLoads(w, catalog, it) } else null
+    private fun loads(w: SelfWorld, catalog: ExerciseAnatomyCatalog, window: BodyWindow, compare: Boolean, checkActive: () -> Unit): BodyLayerScene {
+        val now = bestLoads(w, catalog, window, checkActive)
+        val before = if (compare) window.previous()?.let { bestLoads(w, catalog, it, checkActive) } else null
         val readings = now.map { (id, stats) ->
             val ups = before?.get(id)?.let { prev -> stats.count { s -> prev.firstOrNull { it.exercise == s.exercise }?.let { s.best > it.best } == true } }
             val downs = before?.get(id)?.let { prev -> stats.count { s -> prev.firstOrNull { it.exercise == s.exercise }?.let { s.best < it.best } == true } }
@@ -217,14 +234,15 @@ object DigitalBody {
     private fun painRegion(catalog: ExerciseAnatomyCatalog, p: Pain): String? =
         catalog.taxonomy.resolveStored(p.zone)?.let { id -> runCatching { catalog.taxonomy.broadRegionOf(id).value }.getOrNull() }
 
-    private fun pain(w: SelfWorld, catalog: ExerciseAnatomyCatalog, window: BodyWindow): BodyLayerScene {
-        val pains = w.pains.filter { p -> window.contains(w.day(p.at)) || (p.status == "active" && (p.until == null || p.until!! > w.now)) }
-        val unmapped = pains.filter { painRegion(catalog, it) == null }
-        val readings = pains.mapNotNull { p -> painRegion(catalog, p)?.let { it to p } }.groupBy({ it.first }, { it.second }).map { (id, list) ->
-            val active = list.filter { it.status == "active" }
-            RegionReading(id, regionName(catalog, id), list.maxOf { (it.intensity ?: 0).toDouble() } + if (active.isNotEmpty()) 10 else 0,
+    private fun pain(w: SelfWorld, catalog: ExerciseAnatomyCatalog, window: BodyWindow, checkActive: () -> Unit): BodyLayerScene {
+        val pains = w.pains.filter { p -> checkActive();window.contains(w.day(p.at)) || (p.status == "active" && (p.until == null || p.until!! > w.now)) }
+        val unmapped = pains.filter { checkActive();painRegion(catalog, it) == null }
+        val readings = pains.mapNotNull { p -> checkActive();painRegion(catalog, p)?.let { it to p } }.groupBy({ checkActive();it.first }, { it.second }).map { (id, list) ->
+            checkActive()
+            val active = list.filter { checkActive();it.status == "active" }
+            RegionReading(id, regionName(catalog, id), list.maxOf { checkActive();(it.intensity ?: 0).toDouble() } + if (active.isNotEmpty()) 10 else 0,
                 if (active.isNotEmpty()) "active" else "passée",
-                list.joinToString(" · ") { p -> listOfNotNull(p.intensity?.let { "$it/10" }, p.rules.map(AskComposer::ruleFr).joinToString(", ").ifEmpty { null },
+                list.joinToString(" · ") { p -> checkActive();listOfNotNull(p.intensity?.let { "$it/10" }, p.rules.map(AskComposer::ruleFr).joinToString(", ").ifEmpty { null },
                     "le ${DAY.format(w.day(p.at))}").joinToString(", ") })
         }.sortedByDescending { it.value }
         val highlights = readings.flatMap { r -> musclesIn(catalog, r.id).map { it.value to if (r.valueFr == "active") 1f else .35f } }.toMap()

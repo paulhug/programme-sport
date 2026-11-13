@@ -50,7 +50,12 @@ private fun GoalProgramComposerContent(
     val locked = busy || submitting
     val completed = continuity.committed
     val currentCreated by rememberUpdatedState(onCreated)
-    LaunchedEffect(completed?.token) { completed?.let { currentCreated(it.program.id) } }
+    val lifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
+    val lifecycleState by lifecycle.currentStateFlow.collectAsState()
+    LaunchedEffect(completed?.token, lifecycleState) {
+        if (completed != null && lifecycleState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED) && continuity.acknowledge(completed))
+            currentCreated(completed.program.id)
+    }
     LaunchedEffect(failure) { failure?.let { reason -> continuity.pending?.let { continuity.fail(it, reason) } } }
     var title by rememberSaveable { mutableStateOf("") }
     var description by rememberSaveable { mutableStateOf("") }

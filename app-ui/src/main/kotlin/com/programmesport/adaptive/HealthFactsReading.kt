@@ -163,7 +163,9 @@ internal object HealthFacts {
         /** Problèmes réels de la série ce jour (OVERLAP, DUPLICATE_INTERVAL…), jamais vides pour un total absent. */
         val issues: List<String>,
         /** La lecture couvre ce jour entier ; sinon le jour reste indicatif, jamais complet. */
-        val covered: Boolean) {
+        val covered: Boolean,
+        /** Provider cache reading time, when supplied; never replaced by this Assistant request time. */
+        val dailyReadAt: Instant? = null) {
         override fun toString() = "HealthFacts.StepsDay(REDACTED)"
     }
 
@@ -192,7 +194,8 @@ internal object HealthFacts {
             totals.sortedBy { it.day }.map { t ->
                 val day=LocalDate.parse(t.day)
                 StepsDay(day, "count", 1, BigDecimal.valueOf(t.value!!).setScale(0, java.math.RoundingMode.HALF_UP), emptyList(),
-                    !Instant.parse(t.readAt).isBefore(day.plusDays(1).atStartOfDay(zone).toInstant())) },
+                    !Instant.parse(t.readAt).isBefore(day.plusDays(1).atStartOfDay(zone).toInstant()),
+                    dailyReadAt=Instant.parse(t.readAt)) },
             "count")
         return raw.copy(data = listOf(daily) + raw.data)
     }

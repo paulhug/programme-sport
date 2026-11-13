@@ -177,24 +177,27 @@ object AssistantTurnRunner {
                 engine=AssistantEngine.DETERMINISTIC,reason=AssistantFallbackReason.COMPUTED_ANSWER,
                 detail="Présentation de l’assistant par l’application ; aucun modèle sollicité.",intent=identityPlan.topic.label))
         }
+        val instructionText = AssistantRequestModes.instructions(text)
+        val planningText = if (AssistantHealthRequests.safetyQuestion(text)) text else instructionText ?: text
         val basePlan = permittedHealthAnswer?.let { answer->AssistantTurnPlan(AssistantTopic.ANALYSIS,
             AssistantProposal(text,emptyList(),emptyList()),answer.facts,
             answer.choices.map { (label,question)->AssistantActions.ask(label,question) },answer.text) }
             ?: selectedContext?.takeIf { it.reading != null && it.kind in setOf("exercise","muscle","set","session","test","route","period") }?.let {
                 CapabilityCatalog.execute(CapabilityRequest.ReadObject(it),CapabilityContext(permittedWorld,CapabilityCaller.COPILOT,text,permittedPrevious))
                     .takeIf { result -> !result.succeeded || (result.value as? CapabilityValue.ObjectCalculation)?.reading?.question == text }?.plan(text)
-            } ?: AssistantTurnPlanner.plan(text, permittedWorld, permittedPrevious)
+            } ?: AssistantTurnPlanner.plan(planningText, permittedWorld, permittedPrevious)
         // L'arbitre ne s'applique ni à une réponse santé, ni à un objet choisi à l'écran : ce sont des demandes explicites.
         val verdict = if (arbiter == null || permittedHealthAnswer != null || selectedContext != null ||
             !world.settings.assistantHealthAccess && AssistantModelPrivacy.planContainsHealth(basePlan)) null
             else runCatching { arbiter(text, permittedPrevious.lastOrNull()?.answer) }.getOrElse { if (it is kotlin.coroutines.cancellation.CancellationException) throw it; null }
-        val plan = AssistantConversationPrompt.contextualize(text,
+        val contextualPlan = AssistantConversationPrompt.contextualize(text,
             AssistantSelectedContext.attach(IntentArbiter.arbitrate(basePlan, verdict),selectedContext,permittedWorld), permittedWorld).let { p ->
             // Run51 : « As-tu accès à mes données ? » doit dire exactement ce qui est vrai, en ligne comme hors ligne.
             if (backend?.supportsTools == true && AssistantSignals.asksDataAccess(text))
                 DataAccessAnswer.online(p, healthOffered = externalTools.any { it.spec.name == "lire_sante" })
             else p
         }
+        val plan = if (instructionText == null) AssistantRequestModes.readOnly(contextualPlan) else contextualPlan
         val intent = plan.topic.label
         val detail = AssistantBrevity.detailRequested(text)
 
@@ -270,7 +273,7 @@ object AssistantTurnRunner {
                 detail = "Suite de la réponse précédente, déjà contrôlée ; aucun nouvel appel au modèle.", intent = intent,
                 backend = shortened.engineReport.backend, rawOutput = shortened.engineReport.rawOutput, checks = review.checks))
         }
-        val capabilityMode=plan.topic==AssistantTopic.OTHER && plan.proposal.intents.isEmpty() && permittedHealthAnswer==null && selectedContext==null && !continuation && !cheminAsked
+        val capabilityMode=instructionText!=null && plan.topic==AssistantTopic.OTHER && plan.proposal.intents.isEmpty() && permittedHealthAnswer==null && selectedContext==null && !continuation && !cheminAsked
         val capabilityPrompt=if(capabilityMode) try {
             "\n\n"+CapabilityCatalog.modelInstruction()+"\n"+
                 AssistantOrchestrator.request(text,permittedWorld.goals,permittedWorld.programs,emptyList(),permittedPrevious,
@@ -300,9 +303,19 @@ object AssistantTurnRunner {
         } else null
         val started = clock()
         val requestedModelId = backend.modelId
+        val mayReadHealth=toolbox!=null&&externalTools.any {tool->runCatching {
+            tool.requiresHealthAccess(kotlinx.serialization.json.JsonObject(emptyMap()))
+        }.getOrDefault(false)}
+        val previousHealth=permittedPrevious.lastOrNull()?.let {turn->
+            turn.healthContextUsed==true||turn.engineFacts.any(AssistantModelPrivacy::containsHealthFacts)
+        }==true
+        val healthPreview=AssistantHealthPreviewGuard(text,mayReadHealth||previousHealth||AssistantModelPrivacy.planContainsHealth(plan))
+        val actionSafeStream=AssistantActionClaimStream(onChunk,healthPreview::clauses)
         val reply = try {
             if(permittedHealthAnswer!=null)onChunk(permittedHealthAnswer.text)
-            backend.chat(conversation.copy(offlineMessage = offlineMessage, offlineMessageProvider = offlineProvider), message, if(permittedHealthAnswer==null && !capabilityMode)onChunk else { _:String -> })
+            backend.chat(conversation.copy(offlineMessage = offlineMessage, offlineMessageProvider = offlineProvider), message, if(permittedHealthAnswer==null && !capabilityMode) { chunk:String ->
+                if(toolbox?.healthNarration==null)actionSafeStream.accept(chunk)
+            } else { _:String -> })
         } catch (e: kotlin.coroutines.cancellation.CancellationException) {
             // Seul un délai dépassé devient un repli ; une vraie annulation remonte.
             if (!e.javaClass.name.endsWith("TimeoutCancellationException")) throw e
@@ -312,7 +325,9 @@ object AssistantTurnRunner {
             return failed(plan, requestedModelId, intent, AssistantEngineDiagnosis.classify(t), t.message, clock() - started)
         }
 
-        if(capabilityMode && !reply.stopped && reply.text.trimStart().startsWith("{")) {
+        if(permittedHealthAnswer==null && !capabilityMode && toolbox?.healthNarration==null)actionSafeStream.finish()
+
+        if(capabilityMode && toolbox?.healthNarration==null && !reply.stopped && reply.text.trimStart().startsWith("{")) {
             val result=CapabilityCatalog.fromModel(reply.text,CapabilityContext(permittedWorld,CapabilityCaller.COPILOT,text,permittedPrevious))
             val resolved=result.plan(text)
             return Outcome(resolved.fallback,resolved,AssistantEngineReport(
@@ -327,11 +342,13 @@ object AssistantTurnRunner {
         val toolResults = toolbox?.results.orEmpty()
         val grounding = AssistantConversationPrompt.grounding(preface, permittedPrevious, text, plan) + (reply.searches + toolResults + listOfNotNull(offlineGuide)).joinToString("\n", "\n")
         // Les cartes et la navigation choisies par l'IA via les outils rejoignent celles du moteur, sous la réponse.
-        val withTools = if (toolbox == null) plan else plan.copy(actions = (plan.actions + toolbox.actions).distinctBy { it.kind to it.target },
+        val combinedTools = if (toolbox == null) plan else plan.copy(actions = (plan.actions + toolbox.actions).distinctBy { it.kind to it.target },
             navigation = toolbox.navigation ?: plan.navigation)
+        val withTools = if (instructionText == null) AssistantRequestModes.readOnly(combinedTools) else combinedTools
         val searched = if (reply.searches.isEmpty() && toolResults.isEmpty()) withTools
             else withTools.copy(facts = withTools.facts + reply.searches.map { "Recherche du modèle — $it" } + toolResults)
-        val health = permittedHealthAnswer!=null || plan.topic == AssistantTopic.PAIN || plan.facts.any { it.startsWith("Consigne — niveau") }
+        val canonicalHealth = permittedHealthAnswer?.text ?: toolbox?.healthNarration
+        val health = canonicalHealth!=null || plan.topic == AssistantTopic.PAIN || plan.facts.any { it.startsWith("Consigne — niveau") }
         val coaching = plan.topic in COACHING_TOPICS
         val review = AssistantReplyGuard.review(reply.text, grounding, reply.stats.hitOutputLimit, searched.actions.map { it.label }, health, coaching)
         onReview?.invoke(reply.text, grounding, review)
@@ -347,30 +364,30 @@ object AssistantTurnRunner {
         )
 
         if (reply.stopped) {
-            val partial = if(permittedHealthAnswer!=null)permittedHealthAnswer.text else if (review.usable) review.text + STOPPED_SUFFIX else plan.fallback
+            val partial = canonicalHealth ?: if (review.usable) review.text + STOPPED_SUFFIX else plan.fallback
             return Outcome(partial, searched, report(
-                if (review.usable && permittedHealthAnswer==null) AssistantEngine.LOCAL_MODEL else AssistantEngine.DETERMINISTIC,
+                if (review.usable && canonicalHealth==null) AssistantEngine.LOCAL_MODEL else AssistantEngine.DETERMINISTIC,
                 AssistantFallbackReason.NONE, "Génération interrompue par la personne.",
             ), stopped = true)
         }
         if (!review.usable) {
             val blocking = review.checks.lastOrNull { it.blocking }
-            return Outcome(plan.fallback, searched, report(
+            return Outcome(canonicalHealth ?: plan.fallback, searched, report(
                 AssistantEngine.DETERMINISTIC, AssistantFallbackReason.MODEL_OUTPUT_REJECTED,
                 "Réponse du modèle écartée — ${blocking?.cause?.let(::causeLabel) ?: "cause inconnue"} : " +
                     (blocking?.detail ?: "aucun détail") + " La réponse du moteur est affichée à la place.",
             ))
         }
-        if(permittedHealthAnswer!=null && !AssistantHealthExplanation.allowed(review.text)) {
+        if(canonicalHealth!=null && !AssistantHealthExplanation.allowed(review.text)) {
             val check=AssistantCheck("contrôle santé","reply.health-deterministic",AssistantCheckCause.BUSINESS_HALLUCINATION,
                 "Le commentaire ne respecte pas le périmètre explicatif sans réécriture des valeurs, dates ou conclusions personnelles.",blocking=true)
-            return Outcome(permittedHealthAnswer.text,searched,report(AssistantEngine.DETERMINISTIC,AssistantFallbackReason.MODEL_OUTPUT_REJECTED,
+            return Outcome(canonicalHealth,searched,report(AssistantEngine.DETERMINISTIC,AssistantFallbackReason.MODEL_OUTPUT_REJECTED,
                 "Calcul local conservé intégralement ; commentaire du modèle écarté par le contrôle santé.").let { it.copy(checks=it.checks+check) })
         }
         // Trois phrases par défaut ; jamais pour un résultat Santé, une douleur ou un triage, affichés en entier.
         // D-24 : l'IA en ligne répond à la longueur que demande la question ; le résumé en trois phrases reste pour le modèle local.
-        val answer=if(permittedHealthAnswer==null) (if (health || backend.supportsTools) review.text else AssistantReplyComposer.brief(review.text, text))
-            else permittedHealthAnswer.text+"\n\n"+review.text
+        val answer=if(canonicalHealth==null) (if (health || backend.supportsTools) review.text else AssistantReplyComposer.brief(review.text, text))
+            else canonicalHealth+"\n\n"+review.text
         return Outcome(answer, searched, report(
             AssistantEngine.LOCAL_MODEL, AssistantFallbackReason.NONE,
             AssistantEngineDiagnosis.explanation(AssistantFallbackReason.NONE),

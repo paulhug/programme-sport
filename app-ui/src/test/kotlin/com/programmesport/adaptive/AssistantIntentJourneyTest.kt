@@ -133,7 +133,7 @@ class AssistantIntentJourneyTest {
         val input = Input(emptyList(), emptyList(), emptyList(),
             pack.equipment.map { if (it.id == "bench") it.copy(confirmed = true) else it }, Settings(),
             live = true, sessions = listOf(session))
-        val request = AssistantExecutableIntent.LiveReplacement(session.id, target.id, "incline_pushup")
+        val request = AssistantExecutableIntent.LiveReplacement(session.id, target.id, "incline_pushup", AssistantSessionScope.binding(session))
         val prepared = AssistantLiveReplacement.prepare(pack, input, session, request, now)
         assertNotNull(prepared.unavailable, prepared.edit)
         assertEquals(listOf(recorded), session.actual)

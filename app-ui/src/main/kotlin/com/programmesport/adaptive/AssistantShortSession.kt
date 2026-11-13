@@ -9,6 +9,8 @@ internal object AssistantShortSession {
         val clean = AssistantSignals.flatten(text)
         if (!Regex("\\b(?:raccourcis|raccourcir|ecourte|ecourter|reduis|reduire)\\b").containsMatchIn(clean) ||
             !Regex("\\b(?:seance|entrainement)\\b").containsMatchIn(clean)) return null
+        if (AssistantSessionScope.next(text)) return AssistantNextSession.resolve(text,world,selected)
+            ?: AssistantIntentResolution(null,"Choisis la proposition de prochaine séance à relire. La séance actuellement ouverte reste inchangée.")
         if (world.input.live || world.input.sessions.any { it.finished == null }) return AssistantLiveBudget.resolve(text, world, selected)
             ?: AssistantIntentResolution(null, "Choisis la séance ouverte et précise un temps total depuis le début, ou le temps qu’il te reste, pour vérifier une réduction de la suite.")
         val durations = Regex("\\b\\d+\\s*(?:h(?:eures?)?|min(?:utes?)?)\\b").findAll(clean).count()

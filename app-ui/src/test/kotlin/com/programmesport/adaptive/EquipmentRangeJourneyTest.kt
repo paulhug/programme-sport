@@ -112,6 +112,7 @@ class EquipmentRangeJourneyTest {
         compose.waitUntil(15000) { compose.onAllNodesWithTag("open-equipment").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("open-equipment").performClick()
         click("Tirage vertical · machine")
+        choose("Saisie des charges", "Minimum et maximum")
         compose.onNodeWithText("Charge minimale affichée (kg)").assertTextContains("10")
         field("Charge minimale affichée (kg)", "10")
         field("Charge maximale affichée (kg)", "70")
@@ -125,6 +126,7 @@ class EquipmentRangeJourneyTest {
             }
         }
         picture.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        compose.onNodeWithTag("equipment-verify").performScrollTo().assertIsOff().performClick()
         click("Enregistrer")
         compose.awaitOrDump("les bornes enregistrées et le formulaire matériel fermé", 15000) {
             !vm.busy.value &&

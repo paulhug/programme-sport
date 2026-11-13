@@ -57,6 +57,7 @@ object ProgramSheet {
 
     private val DATE = Regex("""(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})""")
     private val PACE = Regex("""(\d{1,2})[:,.h'](\d{2})\s*(?:/|min/|min\s*/|par\s*)?\s*km""")
+    private val BENCH_VARIANT_NAME = Regex("""developpe\w* couch|\bbench press\b""")
 
     /** Legacy phrase interpretation, used before a canonical Goal exists. */
     fun parse(phrase: String, today: LocalDate, catalog: List<com.programmesport.Exercise> = emptyList()): Sheet =
@@ -75,7 +76,7 @@ object ProgramSheet {
 
     private fun parseWithCalendar(phrase: String, today: LocalDate, catalog: List<com.programmesport.Exercise>,
         deadline: LocalDate?): Sheet {
-        val f = fold(phrase)
+        val f = fold(com.programmesport.ExplicitNumericCorrections.read(phrase).effectiveText)
         val weeks = deadline?.let { ChronoUnit.DAYS.between(today, it).toInt() / 7 }
         val clauses = f.split(Regex("""[;\n]|\.(?!\d)|,(?=\s*(?:ameliorer|faire|passer|perdre|soulever|courir|atteindre|gagner|\d+\s*tractions))"""))
             .flatMap { splitComposed(it, catalog) }
@@ -92,7 +93,17 @@ object ProgramSheet {
                 }
                 if (Regex("""developpe\w* couch|\bbench\b|souleve\w* de terre|deadlift|\bsquat\b|developpe\w* militaire""").containsMatchIn(c)) {
                     val (exercise, label) = when {
-                        "couch" in c || "bench" in c -> "bench" to "Développé couché"
+                        "couch" in c || "bench" in c -> {
+                            // The catalogue variant supplies identity only, never a load or level.
+                            // Keep the historical generic/barbell label when no specific variant is known.
+                            val named = CatalogMatch.find(c, catalog)?.takeIf { e ->
+                                e.type == "strength" && (listOf(e.fr) + e.aliases).any {
+                                    BENCH_VARIANT_NAME.containsMatchIn(fold(it))
+                                }
+                            }
+                            if (named != null && named.id != "bench") named.id to named.fr
+                            else "bench" to "Développé couché"
+                        }
                         "terre" in c || "deadlift" in c -> "deadlift" to "Soulevé de terre"
                         "militaire" in c -> "strict_press" to "Développé militaire"
                         else -> "back_squat" to "Squat"

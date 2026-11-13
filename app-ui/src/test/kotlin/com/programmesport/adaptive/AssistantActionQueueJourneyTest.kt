@@ -32,7 +32,7 @@ class AssistantActionQueueJourneyTest {
     private fun click(tag: String) = requireNotNull(compose.onNodeWithTag(tag).fetchSemanticsNode()
         .config[SemanticsActions.OnClick].action)
     private data class Fixture(val vm: AppModel, val original: Activity, val target: Long)
-    private fun fixture(): Fixture {
+    private fun fixture(conjunction: String = "puis"): Fixture {
         val vm = ViewModelProvider(compose.activity)[AppModel::class.java]
         val zone = ZoneId.of("Europe/Paris")
         val today = LocalDate.now(zone)
@@ -56,7 +56,7 @@ class AssistantActionQueueJourneyTest {
         compose.openProductDestination("assistant")
         await("assistant-input")
         val date = today.plusDays(3).format(DateTimeFormatter.ofPattern("dd/MM/uuuu"))
-        compose.onNodeWithTag("assistant-input").performTextReplacement("Prévois du repos aujourd’hui puis déplace cette séance au $date à 18 h")
+        compose.onNodeWithTag("assistant-input").performTextReplacement("Prévois du repos aujourd’hui $conjunction déplace cette séance au $date à 18 h")
         tap("assistant-send")
         compose.awaitOrDump("compound proposal") {
             compose.onAllNodesWithText("Voir les actions séparées").fetchSemanticsNodes().isNotEmpty()
@@ -265,4 +265,33 @@ class AssistantActionQueueJourneyTest {
             assertEquals(1, Snapshot(f.vm.repo.current(), true).decisions.size)
         }
     }
+    @Test fun accentedCommandAfterEtKeepsBothActionsAndTheSecondStillWaitsForItsOwnConfirmation() {
+        val f = fixture("et")
+        confirmRest(f)
+        val obsoletePreparation = click("assistant-queue-prepare")
+        tap("assistant-queue-prepare")
+        compose.awaitOrDump("move child from accented second command") {
+            compose.onAllNodesWithText("Vérifier le déplacement").fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithText("Vérifier le déplacement").performScrollTo().performClick()
+        await("action-card-prepared")
+        assertEquals("move_planned_activity", f.vm.actionDraft.value!!.capability)
+        compose.runOnIdle { obsoletePreparation() }
+        compose.repositoryFixture {
+            assertEquals(f.original, f.vm.repo.activity(f.original.id))
+            assertEquals(1, f.vm.repo.conversation(f.vm.assistantConversation.value).count { it.confirmed })
+        }
+        tap("action-confirm")
+        compose.awaitOrDump("second action's own receipt") { f.vm.actionReceipt.value?.capability == "move_planned_activity" }
+        val receipt = requireNotNull(f.vm.actionReceipt.value)
+        assertEquals(f.original.id, receipt.entity)
+        compose.repositoryFixture {
+            assertEquals(f.target, f.vm.repo.activity(f.original.id)!!.at)
+            assertEquals(2, f.vm.repo.conversation(f.vm.assistantConversation.value).count { it.confirmed })
+            f.vm.repo.undoJournalChange(receipt.undo)
+            assertEquals(f.original, f.vm.repo.activity(f.original.id))
+            assertEquals(1, f.vm.repo.conversation(f.vm.assistantConversation.value).count { it.confirmed })
+        }
+    }
+
 }

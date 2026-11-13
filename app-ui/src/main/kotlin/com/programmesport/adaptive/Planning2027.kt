@@ -307,7 +307,7 @@ private fun UnplacedLine2027(u: UnplacedLine, open: Boolean, modifier: Modifier 
  * Une ligne touchée ouvre la feuille de l'objectif ; « Choisir les objectifs du Coach » mène au choix existant.
  */
 @Composable
-internal fun GoalsBand2027(band: GoalsBand, onGoal: (GoalLine) -> Unit, onChoose: () -> Unit, modifier: Modifier = Modifier) {
+internal fun GoalsBand2027(band: GoalsBand, onGoal: (GoalLine) -> Unit, onChoose: (() -> Unit)?, modifier: Modifier = Modifier) {
     val c = MaterialTheme.colorScheme
     Column(modifier.fillMaxWidth().testTag("planning-goals"), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -336,7 +336,7 @@ internal fun GoalsBand2027(band: GoalsBand, onGoal: (GoalLine) -> Unit, onChoose
                 }
             }
         }
-        TextButton(onChoose, Modifier.heightIn(min = 48.dp).testTag("planning-goals-choose"), contentPadding = PaddingValues(horizontal = 0.dp)) {
+        if (onChoose != null) TextButton(onChoose, Modifier.heightIn(min = 48.dp).testTag("planning-goals-choose"), contentPadding = PaddingValues(horizontal = 0.dp)) {
             Text(band.chooseFr, style = MaterialTheme.typography.labelLarge)
         }
     }
@@ -353,7 +353,7 @@ internal fun GoalSheet2027(
     onProposal: (ProposedRow) -> Unit,
     onSeeUnplaced: () -> Unit,
     onOpenGoal: () -> Unit,
-    onChoose: () -> Unit,
+    onChoose: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
     val c = MaterialTheme.colorScheme
@@ -379,7 +379,7 @@ internal fun GoalSheet2027(
             OutlinedButton(onSeeUnplaced, Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("planning-goal-sheet-unplaced")) { Text(it) }
         }
         OutlinedButton(onOpenGoal, Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("planning-goal-sheet-open")) { Text(sheet.openGoalFr) }
-        TextButton(onChoose, Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("planning-goal-sheet-choose")) { Text(sheet.chooseFr) }
+        if (onChoose != null) TextButton(onChoose, Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("planning-goal-sheet-choose")) { Text(sheet.chooseFr) }
         Text(sheet.noteFr, style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
     }
 }

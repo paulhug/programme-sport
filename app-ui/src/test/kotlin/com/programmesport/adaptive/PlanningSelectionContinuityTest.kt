@@ -53,7 +53,7 @@ class PlanningSelectionContinuityTest {
         assertSame(retry, writes.pending); assertNull(writes.receipt.value)
         writes.accepted(retry, "Reçu exact", emptyList(), emptyList(), listOf("current"))
         assertSame(retry, writes.completed); assertEquals("Reçu exact", writes.receipt.value)
-        val source = Activity("planned", "strength", now + 3600000, "UTC", state = ActivityState.PLANNED)
+        val source = Activity("planned", "strength", now + 3600000, "UTC", sources = emptyList(), state = ActivityState.PLANNED)
         val draft = PlannedWorkoutMoveDraft(source, "2027-11-10", "18:30", "UTC")
         val reviews = PlanningWorkoutReviewContinuity()
         val previous = requireNotNull(reviews.begin(2, draft)); reviews.fail(previous, "SYNTHETIC refus")
