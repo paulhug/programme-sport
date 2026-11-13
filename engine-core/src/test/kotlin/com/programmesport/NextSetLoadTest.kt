@@ -45,4 +45,28 @@ class NextSetLoadTest {
         val unknown=step.copy(load=Load(LoadKind.EQUIPMENT_UNKNOWN,equipment="bar"))
         assertEquals(load.copy(kg=50.0),propose(result(rir=1),unknown).load)
     }
+
+    @Test fun aMissingPrescribedMeasureIsUnknownRatherThanASuccessfulDose() {
+        val missingReps = result(rir=null,rpe=6.0).copy(reps=null,seconds=30)
+        assertTrue(ResultValidation.valid(missingReps))
+        assertNull(propose(missingReps).load)
+        assertNotNull(propose(missingReps).unavailableFr)
+        val timed = step.copy(reps=null,seconds=30)
+        assertNull(propose(result(),timed).load)
+        val distance = step.copy(reps=null,distanceM=20.0)
+        assertNull(propose(result(),distance).load)
+        val mixed = step.copy(seconds=30)
+        assertNull(propose(result(),mixed).load)
+    }
+
+    @Test fun painIllnessOrAnUnconfirmedContextCannotSeedTheNextLoad() {
+        for (context in listOf("pain", "illness", "light", "unknown")) {
+            for (rir in listOf(1, 3)) {
+                val previous = result(rir=rir).copy(context=context)
+                assertTrue(ResultValidation.valid(previous))
+                assertNull("$context / RIR $rir",propose(previous).load)
+                assertNotNull(propose(previous).unavailableFr)
+            }
+        }
+    }
 }

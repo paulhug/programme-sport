@@ -32,7 +32,8 @@ object ProgramProgress {
     fun read(sheet: ProgramSheet.Sheet, input: Input, tests: List<TestResult>, now: Long,
         observations: List<Observation> = emptyList(), zone: ZoneId = ZoneId.systemDefault()): List<Reading> {
         if (sheet.goals.isEmpty()) return emptyList()
-        val activities = input.activities.filter { it.at <= now && ActivityFacts.isCompleted(it) && ActivityFacts.isTrainingInput(it) }
+        val activities = input.activities.filter { it.at <= now && ActivityFacts.isCompleted(it) &&
+            ActivityFacts.isTrainingInput(it) && it.reviewState == ReviewState.VERIFIED && it.conflicts.isEmpty() }
         val byProtocol = linkedMapOf<String, MutableList<TestResult>>()
         val firstById = hashMapOf<String, TestResult>()
         val contradictory = hashSetOf<String>()

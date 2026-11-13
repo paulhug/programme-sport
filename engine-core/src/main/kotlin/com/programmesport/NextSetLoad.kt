@@ -11,6 +11,12 @@ object NextSetLoad {
         if (previous.step != step.id || previous.exercise != step.exercise || previous.perSide != step.perSide ||
             previous.block != step.block || previous.ordinal !in 1 until step.sets)
             return unavailable("Il faut une série de cette étape et une série suivante à effectuer.")
+        if (previous.context != "normal")
+            return unavailable("Vérifie les contraintes avant de reprendre ; arrête en cas de douleur.")
+        if (step.reps != null && previous.reps == null ||
+            step.seconds != null && previous.seconds == null ||
+            step.distanceM != null && previous.distanceM == null)
+            return unavailable("Complète le réalisé avant de proposer la charge suivante.")
         val load = previous.load
         val kg = load.kg
         if (!load.valid() || kg == null || !kg.isFinite() || kg <= 0 ||
