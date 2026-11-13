@@ -47,4 +47,12 @@ class ProgramCreationDeclaredAnswerTest {
         assertEquals(70.0, goal.start)
         assertEquals(listOf(140.0), goal.targets)
     }
+
+    @Test fun aLoadGivenToTheRepetitionsQuestionCannotBecomeSixtyRepetitions() {
+        val text = "Je pratique régulièrement ; 20 tractions"
+        val question = ProgramReferences.questions(text, parse(text)).single()
+        val goal = parse(text + "\n" + ProgramReferences.declaredAnswer(question, "60 kg")).goals.single()
+        assertNull(goal.start)
+        assertEquals(listOf(20.0), goal.targets)
+    }
 }

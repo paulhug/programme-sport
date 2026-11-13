@@ -117,7 +117,8 @@ object ProgramSheet {
                         else -> "dips" to "Dips"
                     }
                     val target = Regex("""(\d{1,3})\s*(?:tractions?|pompes?|dips)""").find(c)?.groupValues?.get(1)?.let(::num)
-                    val current = Regex("""(?:actuellement|actuel|aujourd'hui|en ce moment|j'en (?:suis|fais)|je suis)\D{0,20}(\d{1,3})""").find(c)?.groupValues?.get(1)?.let(::num)
+                    val current = Regex("""(?:actuellement|actuel|aujourd'hui|en ce moment|j'en (?:suis|fais)|je suis)\D{0,20}(\d{1,3})(?!\d|[.,:]\d|\s*(?:kg|kilos?|km|m\b|min|s\b|sec|h\b|/))""")
+                        .find(c)?.groupValues?.get(1)?.let(::num)
                     // « tractions : actuellement 3, objectif 15 » : la cible est l'autre nombre.
                     val anyTarget = target ?: Regex("""(?<![\d.,:])(\d{1,3})(?![\d.,:]|\s*(?:kg|km|min|s\b|/))""").findAll(c)
                         .mapNotNull { num(it.groupValues[1]) }.firstOrNull { it != current }
