@@ -14,7 +14,8 @@ object AssistantModelPrivacy {
 
     fun world(world: AssistantWorld): AssistantWorld =
         if (world.settings.assistantHealthAccess) world else world.copy(observations = emptyList(), activities = world.activities.filter(::outsideHealth),
-            input = world.input.copy(activities = world.input.activities.filter(::outsideHealth)))
+            input = world.input.copy(activities = world.input.activities.filter(::outsideHealth),
+                settings = world.input.settings.copy(assistantHealthAccess = false)))
 
     fun containsHealth(activity: Activity): Boolean {
         val provenance = activity.sources + activity.fieldSources.values
@@ -26,7 +27,26 @@ object AssistantModelPrivacy {
 
     fun automaticallyContainsHealth(turn: AssistantTurn): Boolean = turn.healthContextUsed == true ||
         turn.selectedContext?.kind == "health_metric" || turn.engineFacts.any { AssistantHealthAnalysis.VERSION in it } ||
+        turn.engineFacts.any(::containsHealthFacts) || AssistantPrivacyPolicy.privateTurn(turn) ||
         turn.healthContextUsed == null && turn.engineReport.engine == AssistantEngine.LOCAL_MODEL
+
+    /** These are automatic domain facts, not the person's voluntary message. Keep the safe
+     * computation local instead of pretending that a rewritten preface redacted its result. */
+    fun planContainsHealth(plan: AssistantTurnPlan): Boolean = plan.topic == AssistantTopic.PAIN ||
+        plan.facts.any(::containsHealthFacts)
+
+    fun containsHealthFacts(text: String): Boolean = listOf(
+        "Douleur ouverte prise en compte", "Douleurs ouvertes", "douleur ouverte dans le journal",
+        "douleur déjà connue", "Contraintes prises en compte", "Consigne — niveau",
+        "Récupération —", "Récupération disponible", "Dernières mesures",
+        AssistantHealthAnalysis.VERSION, AssistantHealthMetricAnalysis.VERSION,
+    ).any { text.contains(it, ignoreCase = true) }
+
+    /** A provider cannot request a fresh prescription that silently consumes hidden pain.
+     * The normal local intent route still computes the safe prescription with those constraints. */
+    fun toolAllowed(name: String, world: AssistantWorld): Boolean = world.settings.assistantHealthAccess ||
+        world.input.pain.none { it.status != "resolved" && (it.until?.let { until -> until > world.now } != false) } ||
+        name !in setOf("preparer_seance", "preparer_semaine", "lire_semaine")
 
     /** User text remains voluntary; only automatically supplied health replies/notes are withheld. */
     fun history(previous: List<AssistantTurn>, allowed: Boolean): List<AssistantTurn> = if (allowed) previous else previous.map { turn ->

@@ -178,7 +178,8 @@ object AssistantTurnRunner {
                     .takeIf { result -> !result.succeeded || (result.value as? CapabilityValue.ObjectCalculation)?.reading?.question == text }?.plan(text)
             } ?: AssistantTurnPlanner.plan(text, permittedWorld, permittedPrevious)
         // L'arbitre ne s'applique ni à une réponse santé, ni à un objet choisi à l'écran : ce sont des demandes explicites.
-        val verdict = if (arbiter == null || permittedHealthAnswer != null || selectedContext != null) null
+        val verdict = if (arbiter == null || permittedHealthAnswer != null || selectedContext != null ||
+            !world.settings.assistantHealthAccess && AssistantModelPrivacy.planContainsHealth(basePlan)) null
             else runCatching { arbiter(text, permittedPrevious.lastOrNull()?.answer) }.getOrElse { if (it is kotlin.coroutines.cancellation.CancellationException) throw it; null }
         val plan = AssistantConversationPrompt.contextualize(text,
             AssistantSelectedContext.attach(IntentArbiter.arbitrate(basePlan, verdict),selectedContext,permittedWorld), permittedWorld).let { p ->
@@ -189,6 +190,12 @@ object AssistantTurnRunner {
         }
         val intent = plan.topic.label
         val detail = AssistantBrevity.detailRequested(text)
+
+        if (!world.settings.assistantHealthAccess && AssistantModelPrivacy.planContainsHealth(plan)) {
+            return Outcome(plan.fallback, plan, AssistantEngineReport(
+                engine = AssistantEngine.DETERMINISTIC, reason = AssistantFallbackReason.COMPUTED_ANSWER,
+                detail = "Calcul local conservé : les faits de santé ne sont pas transmis au modèle sans accord.", intent = intent))
+        }
 
         // D-36 : une question sur le Chemin d'ambitions va aux outils du Chemin, pas au catalogue générique.
         val cheminAsked = CheminQuestion.matches(text) && externalTools.any { it.spec.name == "composer_chemin" || it.spec.name == "pourquoi_chemin_change" }
@@ -299,7 +306,7 @@ object AssistantTurnRunner {
         }
 
         if(capabilityMode && !reply.stopped && reply.text.trimStart().startsWith("{")) {
-            val result=CapabilityCatalog.fromModel(reply.text,CapabilityContext(world,CapabilityCaller.COPILOT,text,permittedPrevious))
+            val result=CapabilityCatalog.fromModel(reply.text,CapabilityContext(permittedWorld,CapabilityCaller.COPILOT,text,permittedPrevious))
             val resolved=result.plan(text)
             return Outcome(resolved.fallback,resolved,AssistantEngineReport(
                 engine=AssistantEngine.DETERMINISTIC,modelId=reply.modelId ?: requestedModelId,

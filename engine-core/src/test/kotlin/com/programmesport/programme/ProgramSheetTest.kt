@@ -35,4 +35,39 @@ class ProgramSheetTest {
         assertTrue(bench.realismFr, bench.realismFr!!.contains("100 kg vers la semaine 6"))
         assertFalse(bench.realismFr, bench.realismFr!!.contains("peu probable"))
     }
+
+    @Test fun coordinatedLiftsAndBodyweightGoalsKeepTheirOwnTargetsAndLevels() {
+        val phrase="140 kg au développé couché (actuellement 60 kg) et 120 kg au squat (actuellement 80 kg), " +
+            "20 tractions (actuellement 5) et 40 pompes (actuellement 15)"
+        for(catalog in listOf(emptyList(),com.programmesport.ContentPack.load().exercises)) {
+            val goals=ProgramSheet.parse(phrase,today,catalog).goals.associateBy { it.exercise }
+            assertEquals(goals.toString(),setOf("bench","back_squat","pullup","pushup"),goals.keys)
+            assertEquals(listOf(140.0),goals.getValue("bench").targets)
+            assertEquals(60.0,goals.getValue("bench").start)
+            assertEquals(listOf(120.0),goals.getValue("back_squat").targets)
+            assertEquals(80.0,goals.getValue("back_squat").start)
+            assertEquals(5.0,goals.getValue("pullup").start)
+            assertEquals(15.0,goals.getValue("pushup").start)
+        }
+    }
+
+    @Test fun genericCatalogueCompositionsAndDecimalLoadsDoNotShareNumbers() {
+        val catalog=com.programmesport.ContentPack.load().exercises
+        val goals=ProgramSheet.parse("hip thrust 100 kg (actuellement 62,5 kg) et 30 burpees (actuellement 10)",
+            today,catalog).goals.associateBy { it.exercise }
+        assertEquals(listOf(100.0),goals.getValue("hip_thrust").targets)
+        assertEquals(62.5,goals.getValue("hip_thrust").start)
+        assertEquals(listOf(30.0),goals.getValue("burpee").targets)
+        assertEquals(10.0,goals.getValue("burpee").start)
+    }
+
+    @Test fun sameExerciseContextInsideParenthesesAndWeightMilestonesStayTogether() {
+        val sheet=ProgramSheet.parse("140 kg au développé couché (actuellement 60 kg et record 80 kg) ; " +
+            "perdre du poids (84 kg à 78 kg puis 72 kg)",today)
+        val lift=sheet.goals.single { it.kind==ProgramSheet.Kind.LIFT }
+        assertEquals(60.0,lift.start)
+        assertEquals(80.0,lift.peak)
+        assertEquals(listOf(140.0),lift.targets)
+        assertEquals(listOf(78.0,72.0),sheet.goals.single { it.kind==ProgramSheet.Kind.BODY_WEIGHT }.targets)
+    }
 }

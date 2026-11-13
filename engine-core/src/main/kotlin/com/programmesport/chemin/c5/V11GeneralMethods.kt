@@ -37,7 +37,7 @@ object V11GeneralMethods {
         listOf("""rowing barre""", """tirage barre""") to Lift("bar_row", "rowing à la barre", setOf("bar20")),
     )
     private val CAPACITIES = setOf("muscle.push_strength", "muscle.squat_strength", "muscle.hinge_strength", "muscle.pull_strength",
-        "composition_respiration.body_composition", "energy.aerobic_base", "mechanics.joint_stability", "muscle.core_stability")
+        "muscle.strength_endurance", "composition_respiration.body_composition", "energy.aerobic_base", "mechanics.joint_stability", "muscle.core_stability")
     /** Capacités d'appui : couvertes par la séance de force (gainage, échauffement), jamais seules. */
     private val SUPPORT = setOf("mechanics.joint_stability", "muscle.core_stability")
 
@@ -93,18 +93,22 @@ object V11GeneralMethods {
     private fun decodeBody(raw: String?): List<BodyGoal>? = raw?.split(';')?.map { item ->
         val parts = item.split(':')
         if (parts.size !in 3..4 || !ID.matches(parts[0]) || parts.getOrNull(3)?.let { it !in setOf("s", "r") } == true) return null
-        BodyGoal(parts[0], parts[1].ifEmpty { null }?.let { it.toIntOrNull() ?: return null }, parts[2].ifEmpty { null }?.let { it.toIntOrNull() ?: return null },
+        val goal = BodyGoal(parts[0], parts[1].ifEmpty { null }?.let { it.toIntOrNull() ?: return null }, parts[2].ifEmpty { null }?.let { it.toIntOrNull() ?: return null },
             parts.getOrNull(3) == "s")
+        if(goal.target?.let { it<=0 } == true || goal.current?.let { it<0 } == true) return null
+        goal
     }
 
     private fun encode(goals: List<LiftGoal>) = goals.joinToString(";") { g ->
         "${g.exercise}:${g.targetKg?.let(::fmt).orEmpty()}:${g.currentKg?.let(::fmt).orEmpty()}" }
-    private fun fmt(v: Double) = if (v % 1.0 == 0.0) v.toInt().toString() else v.toString()
+    private fun fmt(v: Double) = if (v.isFinite()) java.math.BigDecimal.valueOf(v).stripTrailingZeros().toPlainString() else v.toString()
     private fun decode(raw: String?): List<LiftGoal>? = raw?.split(';')?.map { item ->
         val parts = item.split(':')
         if (parts.size != 3 || !ID.matches(parts[0])) return null
-        LiftGoal(parts[0], parts[1].ifEmpty { null }?.toDoubleOrNull() ?: if (parts[1].isEmpty()) null else return null,
+        val goal = LiftGoal(parts[0], parts[1].ifEmpty { null }?.toDoubleOrNull() ?: if (parts[1].isEmpty()) null else return null,
             parts[2].ifEmpty { null }?.toDoubleOrNull() ?: if (parts[2].isEmpty()) null else return null)
+        if(goal.targetKg?.let { !it.isFinite() || it<=0 } == true || goal.currentKg?.let { !it.isFinite() || it<0 } == true) return null
+        goal
     }
 
     private fun lift(phrase: String): Lift? {
@@ -126,6 +130,11 @@ object V11GeneralMethods {
             // Endurance générale seulement sans discipline : une pratique nommée garde ses méthodes et son arbitrage.
             capacity == "energy.aerobic_base" && facets.isEmpty() && spec.disciplines.none { it.startsWith("unmapped:") } &&
                 (spec.archetypes.isEmpty() || spec.archetypes == listOf("body_recomp")) -> "aerobic"
+            // A general programme with a named bodyweight target can start from declared/recorded sets.
+            // A standalone exact protocol choice keeps its existing specialised path.
+            capacity in setOf("muscle.strength_endurance", "muscle.pull_strength") &&
+                GENERAL_STRENGTH.containsMatchIn(AmbitionText.fold(spec.phrase)) && bodyGoals(spec.phrase, catalog).isNotEmpty() &&
+                (facets.isEmpty() || facets == mapOf("pattern" to "vertical") && bodyGoals(spec.phrase, catalog).any { it.exercise == "pullup" }) -> "strength"
             (capacity.startsWith("muscle.") || capacity in SUPPORT) && load -> (lifted.firstOrNull()?.exercise ?: lift(spec.phrase)?.exercise)?.let { "lift:$it" }
             // « faire de la muscu », « programme fitness » : force générale, tant qu'aucune cible chiffrée ne demande une méthode exacte.
             (capacity.startsWith("muscle.") || capacity in SUPPORT) && facets.isEmpty() && spec.archetypes == listOf("strength_general") &&
@@ -179,13 +188,18 @@ object V11GeneralMethods {
 
     fun inputsAdmitted(method: PathMethod, facts: PathFacts): Boolean = descriptor(method.selection) == method
 
-    /** Meilleur maximum estimé (Epley) sur les séries réellement saisies des 8 dernières semaines. */
+    /** Maximum estimé des séries de travail récentes dans la dernière convention de charge. */
     fun estimatedMax(input: Input, exercise: String, now: Long): Pair<Double, List<SourceRef>>? {
         val sets = input.activities.filter { it.at in (now - 56 * DAY)..now && ActivityFacts.isCompleted(it) }.flatMap { a ->
-            a.sets.filter { s -> s.exercise == exercise && s.at <= now && s.reps != null && s.reps!! in 1..10 && s.load.kg != null &&
-                s.load.kind in setOf(LoadKind.BAR_TOTAL, LoadKind.OBJECT, LoadKind.MACHINE) && s.load.kg!!.isFinite() && s.load.kg!! > 0 }.map { a to it }
+            a.sets.filter { s -> s.exercise == exercise && s.at in maxOf(a.at, now - 56 * DAY)..now &&
+                s.block in setOf(Block.MAIN, Block.CORE) && s.techniqueOk != false && s.reps != null && s.reps!! in 1..10 &&
+                s.load.valid() && s.load.kg != null && s.load.kind in setOf(LoadKind.BAR_TOTAL, LoadKind.PAIR, LoadKind.OBJECT, LoadKind.MACHINE) &&
+                s.load.kg!!.isFinite() && s.load.kg!! > 0 }.map { a to it }
         }
-        val best = sets.maxByOrNull { (_, s) -> s.load.kg!! * (1 + s.reps!! / 30.0) } ?: return null
+        val finite = sets.filter { (_,s) -> (s.load.kg!!*(1+s.reps!!/30.0)).isFinite() }
+        val latest = finite.maxByOrNull { it.second.at }?.second ?: return null
+        val comparable = finite.filter { (_, s) -> s.load.copy(kg = latest.load.kg) == latest.load && s.perSide == latest.perSide }
+        val best = comparable.maxByOrNull { (_, s) -> s.load.kg!! * (1 + s.reps!! / 30.0) } ?: return null
         val (a, s) = best
         return s.load.kg!! * (1 + s.reps!! / 30.0) to listOf(SourceRef("activity", a.id, null, a.at), SourceRef("set", s.id, null, s.at))
     }
@@ -211,10 +225,19 @@ object V11GeneralMethods {
         }
         val foundation = template(f.pack, "foundation")
         val recorded = estimatedMax(input, lift.exercise, f.at)
+        val measuredSetId = recorded?.second?.firstOrNull { it.kind == "set" }?.id
+        val convention = input.activities.flatMap { it.sets }.firstOrNull { it.id == measuredSetId }?.load?.kind
+            ?: input.equipment.firstOrNull { it.id == loadEquipment }?.kind
+        val unit = when(convention) {
+            LoadKind.PAIR -> "kg par main"
+            LoadKind.BAR_TOTAL -> "kg au total, barre comprise"
+            LoadKind.MACHINE -> "kg affichés sur la machine"
+            else -> "kg"
+        }
         // Un niveau déclaré (« actuellement 60 kg ») est pris comme déclaré, tant qu'aucune série enregistrée ne le remplace.
-        val max = recorded?.first ?: goal.currentKg
+        val max = recorded?.first ?: goal.currentKg?.takeIf { it.isFinite() && it>0 }
         val origin = if (recorded != null) "estimé à partir de tes séries des 8 dernières semaines" else "déclaré dans ton ambition"
-        val target = goal.targetKg
+        val target = goal.targetKg?.takeIf { it.isFinite() && it>0 }
         val warmup = foundation?.steps?.filter { it.block == Block.WARMUP }.orEmpty()
         val cooldown = foundation?.steps?.filter { it.block == Block.COOLDOWN }.orEmpty()
         val core = foundation?.steps?.filter { it.block == Block.CORE }.orEmpty()
@@ -229,17 +252,21 @@ object V11GeneralMethods {
         else {
             // Débutant ou longue pause : 65 % les premières semaines, le temps que la technique revienne.
             val share = if (cautious && recorded == null) 0.65 else 0.75
-            val work = round25(max * share).coerceAtLeast(20.0)
-            val steps = generateSequence(round25(max * 1.05)) { it + 5.0 }.takeWhile { target != null && it < target }.take(4).toList()
-            val path = if (target == null) "" else if (max >= target) " Ta cible de ${fmt(target)} kg est atteinte selon ce repère : la prochaine étape est de la confirmer en séance."
-                else " Paliers vers ${fmt(target)} kg : " + (steps.map { "${fmt(it)} kg" } + "${fmt(target)} kg").distinct().joinToString(" → ") + ", un palier toutes les 3 à 4 semaines environ."
+            val work = if (max * share < 2.5) max * share else round25(max * share)
+            val steps = generateSequence(round25(max * 1.05)) { it + 5.0 }.takeWhile { target != null && it < target }
+                .filter { it>max && it>0 }.take(4).toList()
+            val path = if (target == null) "" else if (max >= target)
+                " Ta cible de ${fmt(target)} $unit est atteinte selon ce repère : la prochaine étape est de la confirmer en séance."
+                else " Cible déclarée : ${fmt(target)} $unit." +
+                    (if(steps.isEmpty()) "" else " Repères intermédiaires indicatifs : " + steps.joinToString(" → ") { "${fmt(it)} $unit" } + ".") +
+                    " Les séries réellement enregistrées déterminent les paliers suivants ; aucun calendrier n'est garanti."
             Triple(
                 Step("v11-${lift.exercise}-travail", lift.exercise, Block.MAIN, 4, 5, load = Load(LoadKind.EQUIPMENT_UNKNOWN, equipment = loadEquipment),
                     rest = 180, rir = 2,
-                    instruction = "Repère indicatif : environ ${fmt(work)} kg au total (${(share * 100).toInt()} % de ton maximum $origin, ${fmt(round25(max))} kg). " +
+                    instruction = "Repère indicatif : environ ${fmt(work)} $unit (${(share * 100).toInt()} % de ton maximum $origin, ${fmt(max)} $unit). " +
                         "Ajuste pour garder 2 répétitions en réserve, et saisis la charge réellement utilisée.",
                     purpose = "Progression de force au ${lift.nameFr}."),
-                listOf("Maximum $origin : ${fmt(round25(max))} kg (repère, pas un test).$path"),
+                listOf("Maximum $origin : ${fmt(max)} $unit (repère, pas un test).$path"),
                 emptyList())
         }
         val plan = Plan("$methodId-${lift.exercise}", "Force · ${lift.nameFr}", "strength", warmup + main + core + cooldown, reasons,
@@ -261,18 +288,29 @@ object V11GeneralMethods {
                     missing.joinToString(", ") { id -> f.pack.equipment.firstOrNull { it.id == id }?.name ?: id } + "."
                 return@mapNotNull null
             }
+            val recorded = input.activities.filter { it.at in (f.at - 56 * DAY)..f.at && ActivityFacts.isCompleted(it) }
+                .flatMap { a -> a.sets.filter { st -> st.exercise == g.exercise && st.at in maxOf(a.at, f.at - 56 * DAY)..f.at &&
+                    st.block == Block.MAIN && st.load.kind == LoadKind.BODYWEIGHT && st.techniqueOk != false &&
+                    (if (g.seconds) (st.seconds ?: 0) > 0 else (st.reps ?: 0) > 0) } }
+                .maxByOrNull { it.at }
+            val level = recorded?.let { if (g.seconds) it.seconds else it.reps } ?: g.current
+            if (level != null && level <= 1) {
+                notes += "Pour « $name », ton repère ne permet pas encore une dose sous-maximale entière : commence par une variante accessible et mesure-la avant de prescrire cet exercice."
+                return@mapNotNull null
+            }
+            val origin = if (recorded != null) "enregistré" else "déclaré"
             names += name.lowercase()
             if (g.seconds) {
-                val seconds = g.current?.let { (it * 0.6).toInt().coerceIn(10, 600) }
+                val seconds = level?.let { (it * 0.6).toInt().coerceIn(1, 600) }
                 Step("v11-${e.id}", e.id, Block.MAIN, 3, seconds = seconds ?: 20, rest = 90, rir = 2,
                     instruction = (if (seconds == null) "Tiens proprement et arrête avant de perdre la position ; note la durée tenue."
-                        else "Environ 60 % de ta durée déclarée, position propre.") + (g.target?.let { " Cible : $it s." } ?: ""),
+                        else "Environ 60 % de ton repère de durée $origin, position propre.") + (g.target?.let { " Cible : $it s." } ?: ""),
                     purpose = "Endurance de maintien, sans aller à l’échec.")
             } else {
-                val reps = g.current?.let { (it * 0.6).toInt().coerceIn(1, 40) }
+                val reps = level?.let { (it * 0.6).toInt().coerceIn(1, 40) }
                 Step("v11-${e.id}", e.id, Block.MAIN, 4, reps ?: (if (e.id == "pullup" || "traction" in e.fr.lowercase()) 2 else 8), rest = 120, rir = if (reps == null) 3 else 2,
                     instruction = (if (reps == null) "Séries que tu tiens proprement, 2 à 3 répétitions en réserve ; note ce que tu as fait."
-                        else "Environ 60 % de ton niveau déclaré (${g.current}), jamais à l’échec.") + (g.target?.let { " Cible : $it." } ?: ""),
+                        else "Environ 60 % de ton niveau $origin ($level), jamais à l’échec.") + (g.target?.let { " Cible : $it." } ?: ""),
                     purpose = "Volume sous-maximal, la base la plus sûre pour progresser.")
             }
         }
@@ -281,7 +319,7 @@ object V11GeneralMethods {
         val plan = Plan("$methodId-poids-du-corps", "Poids du corps · " + names.joinToString(", "), "strength",
             foundation?.steps?.filter { it.block == Block.WARMUP }.orEmpty() + steps + foundation?.steps?.filter { it.block == Block.COOLDOWN }.orEmpty(),
             listOf("Exercices de ton ambition : volume sous-maximal ; la dose suit ce que tu enregistres."),
-            calibration = goals.any { it.current == null })
+            calibration = steps.any { it.rir == 3 })
         return plan to notes
     }
 
@@ -306,20 +344,44 @@ object V11GeneralMethods {
         } else declared
         val built = lifts.map { liftPlan(it, f, method.id, cautious = r.selection.conditions["level"] != null) }
         val blockers = built.mapNotNull { it.blocker }
+        val upperGoals = decodeBody(r.selection.conditions["upper"])
+        val upper = upperGoals?.let { upperPlan(it, f, method.id) }
+        val upperDose = upper?.first?.steps.orEmpty().filter { it.block == Block.MAIN }.associateBy { it.exercise }
+        val unavailableBody = upperGoals.orEmpty().map { it.exercise }.toSet() - upperDose.keys
         val templatePlans = when (kind) {
             "body" -> listOf("foundation", "easy_run", "legs")
             "strength" -> listOf("foundation", "legs", "mobility")
             "aerobic" -> listOf("easy_run", "mobility")
             else -> listOf("foundation")
-        }.mapNotNull { template(f.pack, it) }.mapNotNull { plan ->
+        }.mapNotNull { template(f.pack, it) }.mapNotNull { original ->
+            // A general template must not override a named exercise's known safe dose.
+            if (original.steps.any { it.block in setOf(Block.MAIN, Block.CORE) && it.exercise in unavailableBody })
+                return@mapNotNull null
+            val plan = original.copy(steps = original.steps.map { st ->
+                val allowed = upperDose[st.exercise]
+                if (allowed == null || st.block !in setOf(Block.MAIN, Block.CORE)) st
+                else st.copy(sets = minOf(st.sets, allowed.sets),
+                    reps = allowed.reps?.let { minOf(st.reps ?: it, it) },
+                    seconds = allowed.seconds?.let { minOf(st.seconds ?: it, it) },
+                    distanceM = allowed.distanceM?.let { minOf(st.distanceM ?: it, it) },
+                    rest = maxOf(st.rest, allowed.rest), rir = maxOf(st.rir ?: 0, allowed.rir ?: 0),
+                    instruction = st.instruction + " " + allowed.instruction, adjustment = null, suggestion = null)
+            })
             if (plan.id != "easy_run" || input.settings.easyPace != null) return@mapNotNull plan
-            val declared = r.selection.conditions["pace"]?.toIntOrNull() ?: return@mapNotNull null
-            // Endurance facile : 45 à 75 s plus lent que l'allure déclarée, pour parler en courant.
-            plan.copy(steps = plan.steps.map { st -> if (st.exercise == "run") st.copy(paceLow = declared + 45, paceHigh = declared + 75,
-                instruction = st.instruction + " Allure facile tirée de ton allure déclarée : tu dois pouvoir parler en courant.") else st })
+            val declared = r.selection.conditions["pace"]?.toIntOrNull()
+            // The named on-demand engine already uses 480 s/km as a transparent prudent default.
+            // It is a starting window to adjust, never a measured level or a specific target pace.
+            val low = declared?.plus(45) ?: 480
+            val high = declared?.plus(75) ?: 500
+            plan.copy(calibration = declared == null, steps = plan.steps.map { st -> if (st.exercise == "run") st.copy(paceLow = low, paceHigh = high,
+                instruction = st.instruction + if (declared != null)
+                    " Allure facile tirée de ton allure déclarée : tu dois pouvoir parler en courant."
+                else " Plage prudente par défaut du moteur, aucun niveau supposé : ralentis ou marche pour pouvoir parler. Note la durée et la distance réellement faites.",
+                presentation = StepPresentation(st.exercise, st.block, "Course facile", StepPaceReference(
+                    if (declared == null) StepPaceOrigin.DEFAULT_PRUDENT_PACE else StepPaceOrigin.DECLARED_EASY_PACE,
+                    null, low, high))) else st })
         }
             .map { it.copy(id = "${method.id}-${it.id}", reasons = it.reasons + method.limitsFr.first()) }
-        val upper = decodeBody(r.selection.conditions["upper"])?.let { upperPlan(it, f, method.id) }
         // V1.1 : objectif d'allure — une séance d'allure spécifique, au-dessus de l'allure actuelle sans viser la cible d'emblée.
         val tempo = run {
             val now = r.selection.conditions["pace"]?.toIntOrNull(); val goal = r.selection.conditions["paceTarget"]?.toIntOrNull()
@@ -342,7 +404,7 @@ object V11GeneralMethods {
         if (plans.isEmpty()) return offer(blockers.ifEmpty { listOf("Aucun gabarit de séance disponible dans le catalogue.") })
         // Un matériel non confirmé est dit en mesure, sans bloquer les autres séances.
         val measures = built.flatMap { it.measures } + blockers + upper?.second.orEmpty() +
-            if (kind == "aerobic" && input.settings.easyPace == null && r.selection.conditions["pace"] == null) listOf("Déclare ton allure facile dans les réglages pour recevoir aussi les sorties d’endurance.") else emptyList()
+            if (kind == "aerobic" && input.settings.easyPace == null && r.selection.conditions["pace"] == null) listOf("Une sortie de repères est proposée avec une plage prudente par défaut : note la durée et la distance, puis déclare ton allure confortable pour personnaliser les suivantes.") else emptyList()
         return offer(emptyList(), plans, listOf(methodSource) + built.flatMap { it.sources }, measures.distinct())
     }
 }

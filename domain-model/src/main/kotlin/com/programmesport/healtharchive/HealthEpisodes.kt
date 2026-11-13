@@ -60,7 +60,7 @@ data class EpisodeQuery(val kinds: Set<HealthEpisodeKind>, val metrics: Set<Stri
 /** Rebuildable, versioned derived view. Never mutates a provider record or claims a cause.
  * Strong multi-source identity is resolved above immutable records; ambiguities remain visible. */
 object HealthEpisodes {
-    const val VERSION="health-context-6-swim"
+    const val VERSION="health-context-7-source-preference"
     fun stableId(k:RecordKey):String {
         val bytes=MessageDigest.getInstance("SHA-256").digest(Json.encodeToString(RecordKey.serializer(),k).toByteArray())
         return CharArray(bytes.size*2) {i->"0123456789abcdef"[if(i%2==0)(bytes[i/2].toInt() ushr 4) and 15 else bytes[i/2].toInt() and 15]}.concatToString()
@@ -226,14 +226,15 @@ object HealthEpisodes {
         val options=identity.decisions.flatMap { listOf(it.left to it,it.right to it) }.groupBy({it.first},{it.second})
         val candidates=identity.candidates.flatMap { listOf(it.left to it,it.right to it) }.groupBy({it.first},{it.second})
         val seeds=identity.events.map { event ->
-            val members=event.observations.map { original.getValue(it.id) }
+            val members=event.observations.map { original.getValue(it.id) }.sortedWith(
+                compareBy<HealthEpisode> { HealthEpisodeSourcePreference.rank(it.seeds.single()) }.thenBy { it.id })
             val sources=members.flatMap { it.seeds }
             val anchors=event.observations.map { it.id }.toSet()
             val choices=anchors.flatMap { options[it].orEmpty() }.distinct()
             members.first().copy(id=event.id,start=event.start,end=event.end,seeds=sources,sourceRevisions=sources.map { it.revision },
                 confidence=if(event.decisions.any { it.kind==EventIdentityKind.SAME_REAL_EVENT_CONFIRMED })ContextConfidence.PERSONAL_DECISION else if(members.size>1)ContextConfidence.STRONG_CONCORDANCE else ContextConfidence.OBSERVED,
                 explanation=if(event.decisions.any { it.kind==EventIdentityKind.SAME_REAL_EVENT_CONFIRMED })"Rapprochement incluant votre décision personnelle, ${members.size} observations conservées. Le détail de chaque paire reste disponible."
-                    else if(members.size>1)"Un événement probable, ${members.size} observations conservées. Le détail du rapprochement est disponible dans les sources et l’audit." else members.first().explanation,
+                    else if(members.size>1)"Un seul épisode rapproché, ${members.size} observations conservées. Observation principale : ${HealthEpisodeSourcePreference.label(sources.first())}. Le détail du rapprochement et chaque source restent disponibles." else members.first().explanation,
                 identity=event.decisions,identityCandidates=event.observations.flatMap { candidates[it.id].orEmpty() }.distinct(),
                 identityOptions=choices,identitySources=choices.flatMap { listOf(it.left,it.right) }.distinct().mapNotNull(observationIndex::get),
                 corrections=corrections.relevant(anchors),

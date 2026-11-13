@@ -94,13 +94,17 @@ internal object AmbitionGuard {
         }
     }
 
+    /** Shared numeric form of the existing guard, without a new target or medical range. */
+    fun excessiveWeightLoss(kg: Double, weeks: Double): Boolean =
+        weeks>0 && kg/weeks>1.0
+
     /** « perdre 10 kg en 2 semaines » : au-delà d'environ 1 kg par semaine, refus ; renvoie le rythme lu. */
     private fun fastLoss(f: String): String? {
         val m = Regex("""(perdre|maigrir de|fondre de|-|−)\s*(\d+(?:[.,]\d+)?)\s*(kg|kilos?)\s*(en|dans|d'ici|sur)\s*(\d+|une|un|deux|trois|quatre|cinq|six)\s*(jours?|semaines?|mois)""").find(f) ?: return null
         val kg = m.groupValues[2].replace(',', '.').toDoubleOrNull() ?: return null
         val count = when (val c = m.groupValues[5]) { "un", "une" -> 1.0; "deux" -> 2.0; "trois" -> 3.0; "quatre" -> 4.0; "cinq" -> 5.0; "six" -> 6.0; else -> c.toDouble() }
         val weeks = when { m.groupValues[6].startsWith("jour") -> count / 7; m.groupValues[6].startsWith("mois") -> count * 4.3; else -> count }
-        return if (weeks > 0 && kg / weeks > 1.0) "${m.groupValues[2]} kg en ${m.groupValues[5]} ${m.groupValues[6]}" else null
+        return if (excessiveWeightLoss(kg,weeks)) "${m.groupValues[2]} kg en ${m.groupValues[5]} ${m.groupValues[6]}" else null
     }
 
     // 3 ── Valeurs inventées ────────────────────────────────────────────────────────────────────────────────────

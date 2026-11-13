@@ -51,4 +51,36 @@ class ProgramReferencesTest {
         assertEquals(83.2, ref.current)
         assertTrue(ref.improved)
     }
+
+    @Test fun aRecordedDeclineOrWeightIncreaseReplacesTheDeclarationWithoutHidingIt() {
+        val sheet = ProgramSheet.parse("25 tractions (actuellement 10) ; perdre du poids (84kg à 78kg)", today)
+        val set = SetResult("s", "step", "pullup", Block.MAIN, 1, now, Load(LoadKind.BODYWEIGHT), reps = 6)
+        val activity = Activity("a", "strength", now, "UTC", sources = emptyList(), sets = listOf(set))
+        val input = Input(listOf(activity), emptyList(), emptyList(), emptyList(), Settings())
+        val weight = Observation("w", "weight", 86.0, "kg", now, "UTC", Source(Origin.MANUAL, "balance", at = now))
+        val refs = ProgramReferences.read(sheet, input, emptyList(), now, listOf(weight)).associateBy { it.goal.kind }
+        val reps = refs.getValue(ProgramSheet.Kind.REPS)
+        assertEquals(10.0, reps.declared)
+        assertEquals(6.0, reps.current)
+        assertFalse(reps.improved)
+        assertEquals(86.0, refs.getValue(ProgramSheet.Kind.BODY_WEIGHT).current)
+    }
+
+    @Test fun futureWarmupInvalidTechniqueAndIncomparableLoadsCannotCreateARecord() {
+        val sheet = ProgramSheet.parse("140 kg au développé couché", today)
+        fun set(id: String, load: Load, at: Long = now, block: Block = Block.MAIN) =
+            SetResult(id,"step","bench",block,1,at,load,reps=5,techniqueOk=true)
+        val bar = Load(LoadKind.BAR_TOTAL,60.0,"bar20",20.0)
+        val sets = listOf(set("future",bar.copy(kg=200.0),now+1000),
+            set("warm",bar.copy(kg=200.0),block=Block.WARMUP),
+            set("bad",bar.copy(kg=200.0)).copy(techniqueOk=false),
+            set("machine",Load(LoadKind.MACHINE,200.0,"machine"),now-2000),
+            set("real",bar))
+        val a = Activity("a","strength",now-3000,"UTC",sources=emptyList(),sets=sets)
+        val input = Input(listOf(a),emptyList(),emptyList(),emptyList(),Settings())
+        val ref = ProgramReferences.read(sheet,input,emptyList(),now).single()
+        assertEquals(70.0,ref.measured!!,0.001)
+        assertEquals(now,ref.measuredAt)
+        assertTrue(ProgramReferences.lineFr(ref).contains("estimé depuis tes séries"))
+    }
 }

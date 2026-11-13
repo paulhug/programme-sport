@@ -17,6 +17,8 @@ data class ToolSpec(val name: String, val description: String, val parameters: J
 /** Un outil fourni par l'application (réseau, archive Santé…) : le moteur n'en connaît que le contrat. */
 interface ExternalTool {
     val spec: ToolSpec
+    /** Declare automatic private inputs before the trusted handler opens or computes them. */
+    fun requiresHealthAccess(arguments: JsonObject): Boolean = false
     suspend fun run(arguments: JsonObject): ToolOutput
 }
 
@@ -45,12 +47,15 @@ class AssistantToolbox(
     suspend fun execute(name: String, argumentsJson: String, ensureCurrent: () -> Unit): String {
         ensureCurrent()
         val args = runCatching { Json.parseToJsonElement(argumentsJson.ifBlank { "{}" }).jsonObject }.getOrElse { JsonObject(emptyMap()) }
-        val output = runCatching { run(name, args) }.getOrElse {
+        val computed = runCatching { run(name, args) }.getOrElse {
             if (it is kotlin.coroutines.cancellation.CancellationException || ScreenFailures.fatal(it)) throw it
             // Exceptions can contain credentials, personal values or private paths. They are
             // not model grounding and must never become a tool result sent to a provider.
             ToolOutput("L'outil $name n'a pas pu terminer. Aucun résultat n'est disponible.")
         }
+        val output = if (!world.settings.assistantHealthAccess && AssistantModelPrivacy.containsHealthFacts(computed.text))
+            ToolOutput("Ce résultat utilise des faits de santé privés. Il reste dans l'application ; aucun détail n'est transmis au modèle.")
+            else computed
         ensureCurrent()
         collectedActions += output.actions
         output.navigation?.let { navigation = it }
@@ -62,6 +67,10 @@ class AssistantToolbox(
     private fun str(a: JsonObject, k: String) = (a[k] as? JsonPrimitive)?.contentOrNull?.trim()?.takeIf { it.isNotEmpty() }
 
     private suspend fun run(name: String, a: JsonObject): ToolOutput {
+        if (!world.settings.assistantHealthAccess && external.firstOrNull { it.spec.name == name }?.requiresHealthAccess(a) == true)
+            return ToolOutput("L'accès Santé du modèle est désactivé. Ce calcul privé reste disponible dans l'application.")
+        if (!AssistantModelPrivacy.toolAllowed(name, world))
+            return ToolOutput("Cette préparation utilise des contraintes de santé privées. Demande-la dans l'application : le calcul local les respecte sans les transmettre au modèle.")
         fun capability(request: CapabilityRequest): ToolOutput {
             val r = CapabilityCatalog.execute(request, context)
             val body = if (r.succeeded) r.message + (r.provenance?.let { "\n(Source : ${it.engine})" } ?: "") else "Refusé : ${r.message}"

@@ -65,6 +65,7 @@ object ProgramSheet {
             .firstOrNull { it.isAfter(today) }
         val weeks = deadline?.let { ChronoUnit.DAYS.between(today, it).toInt() / 7 }
         val clauses = f.split(Regex("""[;\n]|\.(?!\d)|,(?=\s*(?:ameliorer|faire|passer|perdre|soulever|courir|atteindre|gagner|\d+\s*tractions))"""))
+            .flatMap { splitComposed(it, catalog) }
             .map { it.trim() }.filter { it.isNotEmpty() }
         val goals = mutableListOf<Goal>()
         for (c in clauses) {
@@ -112,10 +113,31 @@ object ProgramSheet {
             }
             // Toute autre proposition : un exercice du catalogue et ses grandeurs, quelle que soit l'écriture.
             // Même quand la proposition portait déjà un objectif (« perdre du poids et faire 30 burpees »).
-            if (catalog.isNotEmpty()) generic(c, catalog, weeks)?.takeIf { g -> goals.drop(before).none { it.exercise == g.exercise } &&
+            if (catalog.isNotEmpty()) generic(c, catalog, weeks)?.takeIf { g -> goals.drop(before).none { it.exercise != null } &&
                 !(g.exercise in setOf("run", "walk") && goals.drop(before).any { it.kind == Kind.PACE }) }?.let { goals += it }
         }
         return Sheet(goals.distinctBy { it.kind to it.exercise }, deadline, weeks)
+    }
+
+    /** A coordination between named exercises starts a new goal, not a shared numeric context. */
+    private fun splitComposed(clause: String, catalog: List<com.programmesport.Exercise>): List<String> {
+        fun exercise(text: String): Boolean = CatalogMatch.find(text,catalog) != null ||
+            Regex("""developpe\w* couch|\bbench\b|souleve\w* de terre|deadlift|\bsquat\b|developpe\w* militaire|tractions?|pompes?|\bdips\b|\bgrip\b|prehension|poigne""")
+                .containsMatchIn(text)
+        val parts=mutableListOf<String>()
+        var start=0
+        for(separator in Regex("""\s+(?:et|ainsi que)\s+|,\s+""").findAll(clause)) {
+            val depth=clause.take(separator.range.first).count { it=='(' } -
+                clause.take(separator.range.first).count { it==')' }
+            if(depth>0) continue
+            val left=clause.substring(start,separator.range.first)
+            val right=clause.substring(separator.range.last+1)
+            if(exercise(left) && exercise(right)) {
+                parts+=left
+                start=separator.range.last+1
+            }
+        }
+        return parts+clause.substring(start)
     }
 
     private val START = Regex("""actuellement|actuel|aujourd'hui|en ce moment|j'en (?:suis|fais)|je (?:fais|suis|tiens|cours|nage|rame|porte)|depart|de base""")

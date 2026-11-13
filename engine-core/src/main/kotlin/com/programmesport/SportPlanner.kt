@@ -277,6 +277,8 @@ object SportPlanner {
             val exceptionIds: List<String>? = null,
             val skippedCivilHours: List<String>? = null,
             val zoneId: String? = null,
+            /** Civil rest applies to this candidate date only; it never cancels a declared club. */
+            val declaredRest: Boolean? = null,
         )
     }
 
@@ -559,6 +561,7 @@ object SportPlanner {
         val proposals = mutableListOf<ProposedSession>()
         val goalRefusals = mutableListOf<PlanningRefusal>()
         val usedDays = mutableSetOf<LocalDate>()
+        val restNotices = mutableSetOf<LocalDate>()
         val heldBy = linkedMapOf<LocalDate, String>()
         for (goal in goals) {
             val kind = disciplineProvider(goal) ?: kindFor(goal)
@@ -598,11 +601,23 @@ object SportPlanner {
             val budgetRefusedDays = mutableListOf<String>()
             val budgetFailedDays = mutableSetOf<LocalDate>()
             val budgetRefusalFacts = mutableListOf<PlanningRefusal>()
+            val restRefusalFacts = mutableListOf<PlanningRefusal>()
+            val restDays = mutableSetOf<LocalDate>()
             var chosen: Triple<FreeSlot, SessionOnDemandProposal, Int?>? = null
             var historicStop = false
             for ((index, slot) in candidates.withIndex()) {
                 val slotDay = localDate(slot.dayAt, zone)
-                if (slotDay in budgetFailedDays) continue
+                if (slotDay in budgetFailedDays || slotDay in restDays) continue
+                val dayDeclined = (slotDay == today && input.declined) ||
+                    DayRestDecision.declined(input.decisions,input.activities.filter { it.at <= nowAt },slot.startAt,zone)
+                if(dayDeclined && !input.live) {
+                    restDays += slotDay
+                    if(restNotices.add(slotDay)) discarded += "Repos choisi le $slotDay : aucune séance complémentaire ce jour-là ; les autres jours restent possibles, sans rattrapage."
+                    restRefusalFacts += PlanningRefusal(goal.id,PlanningRefusal.Code.OTHER,terminal=false,
+                        facts=PlanningRefusal.Facts(slotDay=slotDay,localDate=slotDay,zoneId=zone.id,declaredRest=true))
+                    continue
+                }
+                val slotInput = if(input.declined == dayDeclined) input else input.copy(declined=dayDeclined)
                 val dayBudget = weeklyAvailability?.minutesByDay?.get(StructuredAvailability.dayOfWeek(slot.startAt, zone))
                 var minutes = budgetFor(goal, input)
                 // SPORT 54 : la séance doit TENIR dans le créneau — sinon le budget
@@ -636,7 +651,7 @@ object SportPlanner {
                     sessionEquipment = emptySet(), excludedSports = emptySet(),
                     at = slot.startAt,
                 )
-                val proposal = SessionOnDemand.propose(pack, input, nowAt, request)
+                val proposal = SessionOnDemand.propose(pack, slotInput, nowAt, request)
                 val plan = proposal.plan
                 if (plan == null) {
                     if (budgetCaps) {
@@ -675,16 +690,20 @@ object SportPlanner {
                 break
             }
             val budgetsTerminal = chosen == null && !historicStop
+            val restTerminal = chosen == null && !historicStop && candidates.all { localDate(it.dayAt,zone) in restDays }
+            goalRefusals += restRefusalFacts.map { if(restTerminal) it.copy(terminal=true) else it }
             goalRefusals += budgetRefusalFacts.map { if (budgetsTerminal) it.copy(terminal = true) else it }
             if (chosen == null) {
                 if (!historicStop) {
-                    discarded += if (budgetRefusals.isNotEmpty())
+                    discarded += if(restTerminal)
+                        "Objectif ${goal.name} : les jours disponibles de cet horizon sont consacrés au repos choisi ; aucune séance ni dette de rattrapage n'est créée."
+                    else if (budgetRefusals.isNotEmpty())
                         "Objectif ${goal.name} : aucune séance complète ne tient dans tes budgets déclarés sur les créneaux libres de l'horizon — ${budgetRefusals.joinToString(" ; ")}. Aucune séance au-delà de ton budget, aucune séance inventée."
                     else if (pastSlotsSkipped)
                         "Objectif ${goal.name} : aucun créneau libre restant dans l'horizon pour une séance complémentaire — les créneaux de tes fenêtres horaires sont déjà passés ou couverts par tes engagements ; élargis l'horizon ou les fenêtres."
                     else
                         "Objectif ${goal.name} : aucun créneau libre dans l'horizon pour une séance complémentaire — les engagements et tes fenêtres horaires couvrent les disponibilités ; suspends un engagement ou élargis les fenêtres."
-                    if (budgetRefusals.isEmpty()) {
+                    if (budgetRefusals.isEmpty() && !restTerminal) {
                         slotAbsenceRefusal(goal.id, slotCensus, freeSlots, usedDays, heldBy, zone)?.let { goalRefusals += it }
                     }
                 }

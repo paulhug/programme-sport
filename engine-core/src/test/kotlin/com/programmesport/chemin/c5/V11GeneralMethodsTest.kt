@@ -127,4 +127,92 @@ class V11GeneralMethodsTest {
         assertEquals(340, tempo!!.steps.single { it.block == Block.MAIN }.paceLow) // 5:55 − 15 s
         assertFalse(tempo.steps.any { it.hard })
     }
+
+    @Test fun unknownEasyPaceSchedulesAnHonestCalibrationInsteadOfDroppingRunning() {
+        val (p,f) = project("améliorer mon cardio", s = settings.copy(easyPace = null))
+        val run = p.sessions.map { it.plan }.firstOrNull { it.sport == "run" }
+        assertNotNull(p.sessions.map { it.plan.name }.toString(),run)
+        assertTrue(run!!.calibration)
+        val step = run.steps.first { it.exercise == "run" }
+        assertEquals(480,step.paceLow)
+        assertEquals(StepPaceOrigin.DEFAULT_PRUDENT_PACE,step.presentation?.pace?.origin)
+        assertTrue(step.instruction.contains("aucun niveau supposé"))
+        assertTrue(com.programmesport.chemin.c4.composition.PathPrescriptionCritic.violations(p,f).isEmpty())
+    }
+
+    @Test fun recordedBodyweightLevelSupersedesTheDeclaredLevelForTheNextPrescription() {
+        val set = SetResult("real-pullup","step","pullup",Block.MAIN,1,at-day,
+            Load(LoadKind.BODYWEIGHT),reps=10,rir=2,techniqueOk=true)
+        val a = Activity("a","strength",at-day,"UTC",sources=emptyList(),sets=listOf(set))
+        val extra = listOf(Entry("ra",a.id,"activity",a.at,at-100,"UTC",Codec.json.encodeToString(a)))
+        val (p,_) = project("programme de musculation ; 25 tractions (actuellement 5)",extra)
+        val pullup = p.sessions.flatMap { it.plan.steps }.first { it.exercise == "pullup" }
+        assertEquals(6,pullup.reps)
+        assertTrue(pullup.instruction.contains("enregistré"))
+    }
+
+    @Test fun estimatedStrengthIgnoresFutureWarmupAndIncompatibleEquipment() {
+        val load=Load(LoadKind.BAR_TOTAL,60.0,"bar20",20.0)
+        fun result(id: String, atSet: Long, l: Load, block: Block=Block.MAIN) =
+            SetResult(id,"step","bench",block,1,atSet,l,reps=5,techniqueOk=true)
+        val a=Activity("a","strength",at-3*day,"UTC",sources=emptyList(),sets=listOf(
+            result("future",at+day,load.copy(kg=200.0)),
+            result("warm",at-day,load.copy(kg=200.0),Block.WARMUP),
+            result("machine",at-2*day,Load(LoadKind.MACHINE,200.0,"machine")),
+            result("real",at-day,load)))
+        val input=Input(listOf(a),emptyList(),emptyList(),emptyList(),Settings())
+        val estimate=requireNotNull(V11GeneralMethods.estimatedMax(input,"bench",at))
+        assertEquals(70.0,estimate.first,0.001)
+        assertTrue(estimate.second.any { it.id == "real" })
+        assertFalse(estimate.second.any { it.id in setOf("future","warm","machine") })
+    }
+
+    @Test fun aCoordinatedCompositeBuildsEveryNamedLiftAndBodyweightExercise() {
+        val phrase="programme de musculation : 140 kg développé couché (actuellement 60 kg) et " +
+            "120 kg au squat (actuellement 80 kg), 20 tractions (actuellement 5) et 40 pompes (actuellement 15)"
+        val goals=V11GeneralMethods.liftGoals(phrase,pack.exercises)
+        assertEquals(setOf("bench","back_squat"),goals.map { it.exercise }.toSet())
+        val (p,f)=project(phrase)
+        val exercises=p.sessions.flatMap { it.plan.steps }.filter { it.block==Block.MAIN }.map { it.exercise }.toSet()
+        assertTrue(p.sessions.map { it.plan.name }.toString(),exercises.containsAll(setOf("bench","back_squat","pullup","pushup")))
+        assertTrue(com.programmesport.chemin.c4.composition.PathPrescriptionCritic.violations(p,f).isEmpty())
+    }
+
+    @Test fun generalTemplatesCannotOverrideTheKnownBodyweightDose() {
+        val (p,_) = project("programme de musculation ; 40 pompes (actuellement 5)")
+        val pushups = p.sessions.flatMap { it.plan.steps }.filter { it.block==Block.MAIN && it.exercise=="pushup" }
+        assertTrue(pushups.isNotEmpty())
+        assertTrue(pushups.toString(),pushups.all { (it.reps ?: 0) in 1..3 })
+        val (minimal,_) = project("programme de musculation ; 20 pompes (actuellement 1)")
+        assertTrue(minimal.sessions.isNotEmpty())
+        assertFalse(minimal.sessions.flatMap { it.plan.steps }.any { it.block==Block.MAIN && it.exercise=="pushup" })
+    }
+
+    @Test fun aMeasuredPairLoadRemainsPerHandInTheNextStrengthSession() {
+        val set=SetResult("db","step","db_press",Block.MAIN,1,at-day,
+            Load(LoadKind.PAIR,20.0,"dumbbells"),reps=5,rir=2,techniqueOk=true)
+        val a=Activity("db-a","strength",at-day,"UTC",sources=emptyList(),sets=listOf(set))
+        val extra=listOf(Entry("db-ra",a.id,"activity",a.at,at-100,"UTC",Codec.json.encodeToString(a)))
+        val (p,_)=project("programme de musculation ; développé épaules avec haltères 30 kg (actuellement 20 kg)",extra)
+        val step=p.sessions.flatMap { it.plan.steps }.first { it.exercise=="db_press" }
+        assertTrue(step.instruction,step.instruction.contains("kg par main"))
+        assertFalse(step.instruction,step.instruction.contains("kg au total"))
+    }
+
+    @Test fun declaredReferencesDoNotPromiseAFixedProgressionCalendar() {
+        val (p,_)=project("programme de musculation ; 200 kg au développé couché (actuellement 60 kg)")
+        val plan=p.sessions.first { it.plan.steps.any { step -> step.exercise=="bench" } }.plan
+        val text=plan.reasons.joinToString()
+        assertTrue(text,text.contains("200 kg"))
+        assertTrue(text,text.contains("aucun calendrier n'est garanti"))
+        assertFalse(text,text.contains("toutes les 3 à 4 semaines"))
+        assertFalse(text,text.contains("→ 200 kg"))
+    }
+
+    @Test fun nonFiniteOrNegativeEncodedLevelsCannotBeAdmittedAsMethods() {
+        val spec=AmbitionUnderstanding.understand("programme de musculation ; 140 kg au développé couché")
+        val valid=requireNotNull(V11GeneralMethods.defaultSelection("muscle.push_strength",emptyMap(),spec,pack.exercises))
+        for(raw in listOf("bench:140:NaN","bench:Infinity:60","bench:140:-20","bench:0:60"))
+            assertNull(raw,V11GeneralMethods.descriptor(valid.copy(conditions=valid.conditions+("lifts" to raw))))
+    }
 }

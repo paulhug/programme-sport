@@ -1478,7 +1478,7 @@ object SessionOnDemand {
     }
 
     /** Réduction fine en dépassement : derniers passages d'abord, puis premier passage, puis tronc — jamais un bloc obligatoire. */
-    private fun reduceToFit(plan: Plan, budget: Int): Plan {
+    internal fun reduceToFit(plan: Plan, budget: Int): Plan {
         var steps = plan.steps
         var guard = 0
         while (Coach.estimateMinutes(plan.copy(steps = steps)) > budget && guard < 200) {
