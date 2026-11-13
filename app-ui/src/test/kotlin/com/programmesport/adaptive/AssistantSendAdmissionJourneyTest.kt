@@ -1,7 +1,6 @@
 package com.programmesport.adaptive
 
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.text.AnnotatedString
@@ -27,8 +26,7 @@ class AssistantSendAdmissionJourneyTest {
         Codec.json.encodeToString(Settings(localAssistantEnabled = false, assistantHealthAccess = false)))), true)
     private fun selected() = AssistantContextSelection("period", from = 0L, until = 86_400_000L)
     private fun queue(vm: AppModel) = Repository::class.java.getDeclaredField("mutex").apply { isAccessible = true }.get(vm.repo) as Mutex
-    private fun click(tag: String) = requireNotNull(compose.onNodeWithTag(tag).assertHasClickAction()
-        .fetchSemanticsNode().config[SemanticsActions.OnClick].action)
+    private fun click(tag: String) = compose.onNodeWithTag(tag).captureApplicationClick()
 
     @Test fun anAlreadyQueuedSendCannotConsumeTheNextDraftOrContextWhileAnOldReplyIsRetried() {
         val vm = AppModel(ApplicationProvider.getApplicationContext<TestSportApplication>())

@@ -1,6 +1,5 @@
 package com.programmesport.adaptive
 
-import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.lifecycle.ViewModelProvider
@@ -22,7 +21,7 @@ class AssistantPanelCancellationMainJourneyTest {
     private fun has(tag:String)=compose.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty()
     private fun await(tag:String)=compose.awaitOrDump(tag,30000) {has(tag)}
     private fun tap(tag:String) {await(tag);val node=compose.onNodeWithTag(tag);runCatching {node.performScrollTo()};node.performClick()}
-    private fun click(tag:String)=compose.onNodeWithTag(tag).fetchSemanticsNode().config[SemanticsActions.OnClick].action!!
+    private fun click(tag:String)=compose.onNodeWithTag(tag).captureApplicationClick()
     private fun model():AppModel {
         val vm=ViewModelProvider(compose.activity)[AppModel::class.java]
         compose.repositoryFixture {

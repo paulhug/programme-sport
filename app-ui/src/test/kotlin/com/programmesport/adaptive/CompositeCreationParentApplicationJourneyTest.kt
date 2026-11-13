@@ -46,10 +46,8 @@ class CompositeCreationParentApplicationJourneyTest {
     private fun choose(label: String, value: String) {
         tap("choice-$label"); compose.onNodeWithText(value).performClick()
     }
-    private fun captured(tag: String) = requireNotNull(compose.onNodeWithTag(tag).performScrollTo().fetchSemanticsNode()
-        .config[SemanticsActions.OnClick].action)
-    private fun capturedText(text: String) = requireNotNull(compose.onNodeWithText(text).performScrollTo().fetchSemanticsNode()
-        .config[SemanticsActions.OnClick].action)
+    private fun captured(tag: String) = compose.onNodeWithTag(tag).performScrollTo().captureApplicationClick()
+    private fun capturedText(text: String) = compose.onNodeWithText(text).performScrollTo().captureApplicationClick()
     private fun assertSix(goal: Goal) {
         assertEquals(corrected, goal.name)
         val sheet = CanonicalProgramContext.resolve(goal, model().state.value.goalPrograms, System.currentTimeMillis(),

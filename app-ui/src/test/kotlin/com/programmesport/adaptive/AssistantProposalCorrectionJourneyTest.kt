@@ -1,6 +1,5 @@
 package com.programmesport.adaptive
 
-import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.lifecycle.ViewModelProvider
@@ -54,7 +53,7 @@ class AssistantProposalCorrectionJourneyTest {
         compose.onNodeWithTag("assistant-input").performTextReplacement("Modifie ma cible développé couché à 150 kg pour ${original.id}")
         tap("assistant-send")
         await("assistant-action-review")
-        val old = requireNotNull(compose.onNodeWithTag("assistant-action-review").fetchSemanticsNode().config[SemanticsActions.OnClick].action)
+        val old = compose.onNodeWithTag("assistant-action-review").captureApplicationClick()
         val first = compose.repositoryFixture { vm.repo.conversation(vm.assistantConversation.value).single() }
         compose.runOnIdle { org.robolectric.shadows.ShadowSystemClock.advanceBy(Duration.ofMillis(1)) }
         compose.onNodeWithTag("assistant-input").performTextReplacement("Non, plutôt 160 kg")
