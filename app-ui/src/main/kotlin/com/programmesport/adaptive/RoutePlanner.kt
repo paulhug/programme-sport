@@ -590,7 +590,8 @@ internal fun RoutePlannerScreen(
         recordingState.phase==OutdoorRecordingPhase.FINISHED,outingVisible && shownOutingRecordingId==recordingState.metadata?.id)
     val shownTraceId = consultedTraceIdLocal ?: liveTraceId
     val measuredReading=rememberOutdoorMeasuredTrace(recordingRuntime,shownTraceId,recordingState)
-    val openMeasured: (String) -> Unit = { id ->
+    val openMeasured: (String) -> Unit = open@{ id ->
+        if(!screenOwner.get() || vm.routePlannerPrivateDraft.current!==privateDraft)return@open
         markPrivateViewport()
         mapState.measuredFraming.consult(id)
         consultedTraceIdLocal = id

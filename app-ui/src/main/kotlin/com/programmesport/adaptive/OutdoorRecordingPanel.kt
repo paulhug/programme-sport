@@ -69,9 +69,12 @@ internal fun OutdoorRecordingPanel(runtime:OutdoorRecordingRuntime,route:Running
     val view by runtime.state.collectAsStateWithLifecycle()
     val shownMetadata=view.metadata
     val presentedTarget=runtime.commandTarget(shownMetadata?.id)
+    val presentedTraceView=view
+    val presentedTraceTicket=runtime.commandTicket()
     val commandOwner=remember(runtime) {java.util.concurrent.atomic.AtomicBoolean(true)}
     val startReception=remember(runtime) {OutdoorStartReception(runtime)}
-    DisposableEffect(runtime) {onDispose {commandOwner.set(false);startReception.retire()}}
+    val traceConsultation=remember(runtime) {OutdoorTraceConsultation()}
+    DisposableEffect(runtime) {onDispose {commandOwner.set(false);startReception.retire();traceConsultation.retire()}}
     // A return to the same trace is a new presentation owner, not permission to revive an old read.
     val journalSource=remember(runtime,view.metadata?.id,view.phase) {Any()}
     val currentJournalSource by rememberUpdatedState(journalSource)
@@ -102,13 +105,15 @@ internal fun OutdoorRecordingPanel(runtime:OutdoorRecordingRuntime,route:Running
     var dialog by rememberSaveable {mutableStateOf<String?>(null)}
     var dialogRequest by remember(runtime) {mutableStateOf<OutdoorRecordingDialogRequest?>(null)}
     fun closeRecordingDialog(request:OutdoorRecordingDialogRequest):Boolean {
-        if(!commandOwner.get() || dialogRequest!==request)return false
+        if(!commandOwner.get() || dialogRequest!==request || dialog!=request.action ||
+            !runtime.matchesCommandTarget(request.target))return false
         dialogRequest=null;dialog=null;return true
     }
-    fun openRecordingDialog(action:String) {
+    fun openRecordingDialog(action:String):Boolean {
         val expected=presentedTarget
-        if(!commandOwner.get() || expected==null || !runtime.matchesCommandTarget(expected))return
+        if(!commandOwner.get() || expected==null || !runtime.matchesCommandTarget(expected))return false
         dialogRequest=OutdoorRecordingDialogRequest(action,expected);dialog=action
+        return true
     }
     val discardProgress by runtime.discardProgress.collectAsStateWithLifecycle()
     val deleting=discardProgress!=null && discardProgress?.id==view.metadata?.id
@@ -117,6 +122,7 @@ internal fun OutdoorRecordingPanel(runtime:OutdoorRecordingRuntime,route:Running
         deletionTarget=expected.recordingId
         deletionChoice=deletion
         deletionAssociation=journalReceipt
+        dialogRequest=OutdoorRecordingDialogRequest("delete",expected)
         dialog="delete"
     }
     LaunchedEffect(discardRequest,receiptReady,journalBusy) {
@@ -139,7 +145,7 @@ internal fun OutdoorRecordingPanel(runtime:OutdoorRecordingRuntime,route:Running
     LaunchedEffect(startReceipt,view.metadata?.id) {
         val payload=startPayload
         val receipt=startReceipt
-        if(awaitingStart && payload!=null && receipt?.requestId==payload.requestId && startReception.accept(receipt,view)) {
+        if(awaitingStart && payload!=null && receipt!=null && receipt.requestId==payload.requestId && startReception.accept(receipt,view)) {
             awaitingStart=false;pending=false;startPayload=null
             val prepared=payload.opponent
             val target=OutdoorRecordingCommandTarget(receipt.ticket,receipt.recordingId)
@@ -160,10 +166,10 @@ internal fun OutdoorRecordingPanel(runtime:OutdoorRecordingRuntime,route:Running
     var prepareNext by rememberSaveable {mutableStateOf(false)}
     var historyLimit by remember {mutableIntStateOf(5)}
     LaunchedEffect(dialog,dialogRequest,view.metadata?.id,view.phase) {
-        if(dialog in setOf("stop","resume")) {
+        if(dialog in setOf("stop","resume","delete","backup")) {
             val request=dialogRequest
             if(request==null || request.action!=dialog || !runtime.matchesCommandTarget(request.target) ||
-                view.phase !in setOf(OutdoorRecordingPhase.RECORDING,OutdoorRecordingPhase.PAUSED,OutdoorRecordingPhase.INTERRUPTED)) {
+                (dialog in setOf("stop","resume") && view.phase !in setOf(OutdoorRecordingPhase.RECORDING,OutdoorRecordingPhase.PAUSED,OutdoorRecordingPhase.INTERRUPTED))) {
                 dialog=null;dialogRequest=null
                 hint="Confirmation expirée. Rouvre les commandes de la sortie ; ses données sont conservées."
             }
@@ -454,7 +460,9 @@ internal fun OutdoorRecordingPanel(runtime:OutdoorRecordingRuntime,route:Running
                         figures.forEach {(label,value)->Column {Text(value,style=MaterialTheme.typography.titleLarge);Text(label,style=MaterialTheme.typography.labelSmall)}}
                     }
                     onOpenMeasuredTrace?.let { open ->
-                        TextButton({ open(view.metadata!!.id) }, Modifier.testTag("recording-open-measured")) { Text("Voir la trace") }
+                        TextButton({ if(commandOwner.get() && runtime.state.value===view &&
+                            presentedTarget?.let(runtime::matchesCommandTarget)==true)open(view.metadata!!.id)
+                        }, Modifier.testTag("recording-open-measured")) { Text("Voir la trace") }
                     }
                     val receipt=journalReceipt
                     @Composable fun DeleteButton(primary:Boolean) {
@@ -496,7 +504,7 @@ internal fun OutdoorRecordingPanel(runtime:OutdoorRecordingRuntime,route:Running
                             false -> Text(RecordedTraceExport.NOT_A_LINE,Modifier.testTag("recording-export-refused"))
                             null -> Text("Vérification…",Modifier.testTag("recording-export-check"))
                         }
-                        OutlinedButton({backupId=view.metadata!!.id;dialog="backup"},enabled=!backupBusy && !backupPicker && !export.pending,modifier=Modifier.testTag("recording-trace-backup")) {Text("Sauvegarder cette trace (chiffrée)")}
+                        OutlinedButton({if(openRecordingDialog("backup"))backupId=presentedTarget?.recordingId},enabled=!backupBusy && !backupPicker && !export.pending,modifier=Modifier.testTag("recording-trace-backup")) {Text("Sauvegarder cette trace (chiffrée)")}
                         RunningOpponentPanel(runtime)
                         deletion?.noteFr?.let {Text(it,style=MaterialTheme.typography.bodySmall)}
                         deletion?.addFirstFr?.let { label ->
@@ -525,7 +533,11 @@ internal fun OutdoorRecordingPanel(runtime:OutdoorRecordingRuntime,route:Running
             (hint ?: view.message)?.let {Text(it,Modifier.testTag("recording-message"))}
             if(!compactOuting && !active && history.isNotEmpty()) {
                 Text("Activités enregistrées",style=MaterialTheme.typography.titleSmall)
-                history.take(historyLimit).forEach {meta->TextButton({scope.launch {runCatching {runtime.inspect(meta.id)}.onSuccess {onOpenMeasuredTrace?.invoke(meta.id)}.onFailure {hint="La trace ne peut pas être ouverte."}}}) {Text(meta.title+" · "+OutdoorPresentation.recordedDate(meta))}}
+                history.take(historyLimit).forEach {meta->TextButton({scope.launch {
+                    traceConsultation.open(runtime,meta,{commandOwner.get()},
+                        onOpen={onOpenMeasuredTrace?.invoke(it)},onFailure={hint="La trace ne peut pas être ouverte."},
+                        expected=presentedTraceView,ticket=presentedTraceTicket)
+                }}) {Text(meta.title+" · "+OutdoorPresentation.recordedDate(meta))}}
                 if(history.size>historyLimit) TextButton({historyLimit+=5}) {Text("Afficher plus")}
             }
             Disclosure("Comment c’est calculé", "outdoor-recording-calculation") {
@@ -651,8 +663,8 @@ internal fun OutdoorRecordingPanel(runtime:OutdoorRecordingRuntime,route:Running
         {if(closeRecordingDialog(request))command(OutdoorRecordingService.STOP,request.target)},
         {if(closeRecordingDialog(request))requestDelete(request.target)},finishTag="recording-confirm")
     if(requestedDialog!=null && requestedDialog!="start" && requestedDialog!="stop" &&
-        (requestedDialog!="resume" || request?.action=="resume")) AlertDialog(
-        onDismissRequest={if(requestedDialog=="resume" && request!=null)closeRecordingDialog(request) else if(dialog==requestedDialog)dialog=null},
+        request!=null && request.action==requestedDialog) AlertDialog(
+        onDismissRequest={closeRecordingDialog(request)},
         title={Text(when(requestedDialog) {
             "delete"->if(deletionChoice==TraceDeletion.of(JournalLink2027.NOT_IN_JOURNAL))"Supprimer cette sortie ?" else deletionChoice?.titleFr ?: "Vérification du journal sportif…"
             "backup"->"Sauvegarder les coordonnées de cette trace ?"
@@ -662,10 +674,9 @@ internal fun OutdoorRecordingPanel(runtime:OutdoorRecordingRuntime,route:Running
             "delete"->if(deletionChoice==TraceDeletion.of(JournalLink2027.NOT_IN_JOURNAL))"Rien ne sera gardé." else deletionChoice?.bodyFr ?: "Le journal doit être relu avant cette suppression."
             else->"Autorise la localisation pour enregistrer ta sortie. Tu pourras mettre en pause ou terminer à tout moment."
         })},confirmButton={TextButton({
-            if(requestedDialog=="resume" && request!=null) {
+            if(requestedDialog=="resume") {
                 if(closeRecordingDialog(request))authorize(OutdoorRecordingService.RESUME,request.target)
-            } else if(commandOwner.get() && dialog==requestedDialog) {
-                dialog=null
+            } else if(closeRecordingDialog(request)) {
                 when(requestedDialog) {
                     "backup"->backupMode="export"
                     "delete"->discard()
@@ -673,5 +684,5 @@ internal fun OutdoorRecordingPanel(runtime:OutdoorRecordingRuntime,route:Running
             }
         },enabled=requestedDialog!="delete" || canDelete && !deleting && !journalBusy,
             modifier=Modifier.testTag("recording-confirm")) {Text(if(requestedDialog=="delete") deletionChoice?.confirmFr ?: "Confirmer" else "Confirmer")}},
-        dismissButton={TextButton({if(requestedDialog=="resume" && request!=null)closeRecordingDialog(request) else if(dialog==requestedDialog)dialog=null}) {Text("Annuler")}})
+        dismissButton={TextButton({closeRecordingDialog(request)}) {Text("Annuler")}})
 }
