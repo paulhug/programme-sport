@@ -8,8 +8,21 @@ internal object AssistantManualHandoffs {
     private fun word(text: String, alternatives: String) = Regex("\\b(?:$alternatives)\\b").containsMatchIn(text)
     private val credential = Regex("(?i)mot\\s+de\\s+passe|\\b(?:mdp|password|passphrase|secret|token|jeton|cle|clé)\\b|api\\s*key")
     private val location = Regex("(?i)(?:content|file)://\\S+|[A-Za-z]:[\\\\/]\\S+|(?:^|\\s)/[^\\s]+|(?:\\.\\.?/|~/)\\S+|\\b(?:[\\w.-]+/){2,}[\\w.-]+|\\S+/\\S+\\.(?:psbackup|pshealth|gpx|tcx|fit|csv|json|zip|db|sqlite|key|pem|p12)\\b|\\b(?:dans|vers|chemin|dossier|fichier)\\s*[:=]?\\s+\\S+/\\S+")
+    // A bare d/m/yyyy after a civil-date preposition is not a relative file path.
+    // Explicit destinations, URI schemes, suffixes and credentials keep their existing protection.
+    private fun civilDate(text:String, match:MatchResult):Boolean {
+        if(!Regex("[0-9]{1,2}/[0-9]{1,2}/[0-9]{4}").matches(match.value))return false
+        if(text.getOrNull(match.range.last+1)?.isWhitespace()==false)return false
+        val prefix=flat(text.take(match.range.first))
+        if(!Regex("\\b(?:au|le)\\s*$").containsMatchIn(prefix))return false
+        if(!word(prefix,"seance|entrainement|objectif|echeance|repos"))return false
+        if(word(prefix,"ouvre|ouvrir|copie|copier|fichier|dossier|chemin|destination|sauvegarde|sauvegarder|backup|export|exporte|exporter"))return false
+        val parts=match.value.split('/').map(String::toInt)
+        return runCatching {java.time.LocalDate.of(parts[2],parts[1],parts[0])}.isSuccess
+    }
+    private fun privateLocation(text:String)=location.findAll(text).any {!civilDate(text,it)}
     fun sensitive(text: String): Boolean =
-        credential.containsMatchIn(text) || location.containsMatchIn(text) ||
+        credential.containsMatchIn(text) || privateLocation(text) ||
             Regex("(?i)\\b\\d+(?:[.,]\\d+)?\\s*(?:kg|bpm|kcal|mmhg|pas|steps|ms|km)\\b|[-+]?\\d{1,2}[.,]\\d{3,}\\s*[,; ]\\s*[-+]?\\d{1,3}[.,]\\d{3,}").containsMatchIn(text)
 
     private fun destination(kind: String, explanation: String, label: String, location: String,
@@ -21,7 +34,7 @@ internal object AssistantManualHandoffs {
         // Secret contents and a file extension inside a destination cannot choose the operation.
         val prefix = (credential.find(text)?.let { text.take(it.range.first) } ?: text)
             .replace(Regex("(?i)assistant\\s*/\\s*ia"), "Assistant IA")
-        val clean = flat(location.replace(prefix, " destination privée "))
+        val clean = flat(location.replace(prefix) {if(civilDate(prefix,it))it.value else " destination privée "})
         val export = word(clean, "sauvegarde|sauvegarder|backup|export|exporte|exporter|restaure|restaurer|restauration") ||
             word(clean, "copie") && word(clean, "journal|donnees|application")
         val health = word(clean, "sante|health|healthconnect")
@@ -30,7 +43,7 @@ internal object AssistantManualHandoffs {
         val ai = word(clean, "assistant|ia|modele|modeles|gemma|nano")
         val privacy = command && (health && (settings || word(clean, "autorise|active|desactive|revoque|retire|partage|partager")) ||
             ai && (settings || word(clean, "locale|local|ligne|active|activer|desactive|desactiver|coupe|arrete")))
-        if (!export && !privacy) return if (credential.containsMatchIn(text) || location.containsMatchIn(text))
+        if (!export && !privacy) return if (credential.containsMatchIn(text) || privateLocation(text))
             AssistantIntentResolution(null, "Saisis les mots de passe, clés et destinations privées uniquement dans leur formulaire propriétaire. Aucun contenu sensible n’est envoyé au modèle ni repris dans ce fil.") else null
         if (Regex("\\b(?:ne|n)\\b.*\\b(?:ouvre|ouvrir|exporte|exporter|sauvegarde|sauvegarder|lance)\\b.*\\b(?:pas|jamais)\\b").containsMatchIn(clean))
             return AssistantIntentResolution(null, "Aucun flux n’est ouvert et aucune opération n’est lancée.")
