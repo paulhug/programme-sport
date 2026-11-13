@@ -43,7 +43,11 @@ class KnownRestReturnMainJourneyTest {
         runCatching { node.performScrollTo() }
         node.assertIsEnabled().performClick()
     }
-    private fun click(tag: String) = compose.onNodeWithTag(tag).performScrollTo().captureApplicationClick()
+    private fun click(tag: String): () -> Unit {
+        val node = compose.onNodeWithTag(tag)
+        if (!node.isDisplayed()) node.performScrollTo()
+        return node.assertIsDisplayed().assertIsEnabled().captureApplicationClick()
+    }
     private fun settle() = ready("canonical command published") { !vm().busy.value }
     private fun entries() = vm().let { model -> compose.repositoryFixture { model.repo.backup().entries.filter {
         it.kind in setOf("session", "activity", "decision", "test", "benchmark", "observation", "raw_activity")

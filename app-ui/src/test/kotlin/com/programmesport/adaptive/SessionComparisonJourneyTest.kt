@@ -56,7 +56,8 @@ class SessionComparisonJourneyTest {
         compose.onAllNodes(hasAnyAncestor(hasTestTag("session-comparison-row-work")) and hasText("RPE déclarés : 9/10."),
             useUnmergedTree = true).assertCountEquals(1)
         compose.onNodeWithTag("session-comparison-source-work").performScrollTo().performClick()
-        compose.onNodeWithTag("training-correct-record").assertIsDisplayed().performClick()
+        compose.onNodeWithTag("training-recap-line-work").assertIsDisplayed()
+        compose.onNodeWithTag("training-correct-record").performScrollTo().assertIsDisplayed().performClick()
         compose.onNodeWithTag("training-correction").assertExists()
         assertEquals(listOf(record), session.actual)
         compose.onNodeWithTag("training-correct-reps-plus").performScrollTo().performClick()
@@ -87,7 +88,8 @@ class SessionComparisonJourneyTest {
         nodes.forEach { node ->
             val layouts = mutableListOf<TextLayoutResult>()
             node.config[SemanticsActions.GetTextLayoutResult].action!!.invoke(layouts)
-            assertFalse("Texte complet à 360 dp / 200 % : ${layouts.map { "${it.layoutInput.text} size=${it.size} paragraph=${it.multiParagraph.width}x${it.multiParagraph.height}" }}", layouts.any { it.hasVisualOverflow })
+            assertTrue(layouts.isNotEmpty())
+            layouts.forEach { assertFullRenderedText("Texte complet à 360 dp / 200 %", it) }
         }
         compose.onNodeWithTag("session-comparison-ask-work").performScrollTo().assertIsDisplayed().assertIsEnabled()
         assertEquals(listOf(record), session.actual)

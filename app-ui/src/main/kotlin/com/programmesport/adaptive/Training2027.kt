@@ -1522,7 +1522,7 @@ private fun BottomAction(scene: LiveScene, draft: SetDraft?, phraseEntry: State<
                             next == null -> "Je suis prêt"
                             next.sameStep -> "Je suis prêt · série ${next.ordinal}"
                             else -> "Commencer · ${next.step.nameFr}"
-                        }, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                        }, modifier = Modifier.weight(1f), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                     }
                 }
                 is Focus.Paused -> if (scene.actions.resume) LiveButton({ send(TrainingCommand.Act(ActionKind.RESUME)) }, busy,

@@ -93,7 +93,7 @@ class TrainingCompactViewportJourneyTest {
         compose.onNodeWithText(text, substring = false, useUnmergedTree = true)
             .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { assertTrue(it(results)) }
         assertTrue("$tag must expose its rendered full label", results.isNotEmpty())
-        results.forEach { assertFalse("$tag truncated: $text size=${it.size} paragraph=${it.multiParagraph.width}x${it.multiParagraph.height}", it.hasVisualOverflow) }
+        results.forEach { assertFullRenderedText(tag, it) }
     }
 
     @Test fun largeTextObstructedViewportCanScrollFieldsFullDeclarationReadyAndFinishAndKeepsDraftAcrossFocusAndRestoration() {
