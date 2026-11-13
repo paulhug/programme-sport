@@ -44,14 +44,8 @@ internal object AssistantDurableRequests {
         return (raw * source.second / destination.second).takeIf { it.isFinite() && it > 0 }
     }
     fun goal(original: String, world: AssistantWorld, selected: AssistantContextSelection?, requestedId: String? = null): Goal? {
-        val clean = " " + flat(original).replace(Regex("[^a-z0-9]+"), " ").trim() + " "
-        val names = world.goals.filter { goal ->
-            val name = flat(goal.name).replace(Regex("[^a-z0-9]+"), " ").trim()
-            name.length >= 3 && clean.contains(" $name ") || original.split(Regex("\\s+")).contains(goal.id)
-        }
-        val attached = selected?.takeIf { it.kind == "goal" }?.id
-        return (names + world.goals.filter { it.id == attached }).distinctBy { it.id }.singleOrNull()
-            ?.takeIf { requestedId == null || requestedId == it.id }
+        return AssistantEntityReferences.goal(original, world.goals,
+            selected?.takeIf { it.kind == "goal" }?.id, requestedId)
     }
 
     fun target(expected: Goal, value: Double, world: AssistantWorld): AssistantIntentResolution {
@@ -146,7 +140,7 @@ internal object AssistantDurableRequests {
             (it.metric == "free" || it.heldPath != null) }
         if (!Regex("\\b(?:ajuste|ajuster|modifie|modifier|change|changer|mets|mettre|passe|passer)\\b").containsMatchIn(clean) ||
             !attachedComposite && !Regex("\\b(?:cible|objectif|ambition)\\b").containsMatchIn(clean)) return null
-        val value = Regex("(?:\\b(?:a|à|vers|pour)\\s+|=\\s*)(\\d+(?:[.,]\\d+)?)\\s*([^.,;!?]*)$", RegexOption.IGNORE_CASE)
+        val value = Regex("${AssistantTargetLiteral.PREFIX}(\\d+(?:[.,]\\d+)?)\\s*([^.,;!?]*)$", RegexOption.IGNORE_CASE)
             .find(original)?.groupValues?.get(1)?.replace(',', '.')?.toDoubleOrNull() ?: return null
         val expected = goal(original, world, selected) ?: return AssistantIntentResolution(null,
             "Choisis l’objectif avec « + Contexte » ou donne son nom exact pour vérifier sa nouvelle cible.")

@@ -537,12 +537,15 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     /** Read-only volatile presentation owner for queued IME/UI callbacks; never persisted. */
     internal val assistantPresentationEpoch: Long get() = assistantGeneration
 
-    internal fun sendToAssistant(prompt: String, state: Snapshot, conversation: String, selectedContext:AssistantContextSelection?=null): Boolean {
+    internal fun sendToAssistant(prompt: String, state: Snapshot, conversation: String, selectedContext:AssistantContextSelection?=null, clarificationSource:AssistantTurn?=null, clarificationRequest:String?=null): Boolean {
         if (prompt.isBlank() || conversation != assistantConversation.value || assistantPending.value != null) return false
         val requestIdentity = Any()
         assistantRequestIdentity = requestIdentity
         assistantCommittedTurn.value = null
-        if (AssistantProposalCorrections.candidate(prompt)) dismissActionDraft()
+        // A new admitted instruction owns the next review, including an ambiguous one.
+        // Retiring the old card synchronously also rejects a queued « Valider » callback.
+        // An already admitted write keeps its receipt through dismissActionDraft's phase guard.
+        dismissActionDraft()
         assistantFailed.value = null
         assistantFailedContext.value = null
         assistantStreamed.value = ""
@@ -604,7 +607,8 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                 val cheminTools = listOf(
                     CheminTool(repo, pack, com.programmesport.experience.ambition.AmbitionScenes::capacityName, cheminHealthAllowed, publicationAllowed = healthReadAllowed),
                     PourquoiCheminTool(repo, pack, com.programmesport.experience.ambition.AmbitionScenes::capacityName, cheminHealthAllowed, publicationAllowed = healthReadAllowed))
-                val result = interpretAssistant(repo, state, pack, backend, prompt, conversation, cloudEnabled = cloud, forbidHealth = forbidHealth,
+                val result = interpretAssistant(repo, state, pack, backend, clarificationRequest ?: prompt, conversation, cloudEnabled = cloud, forbidHealth = forbidHealth,
+                    clarificationSource = clarificationSource, persistedText = if(clarificationRequest!=null)prompt else null,
                     arbiter = null, // Intent routing is local; no invisible paid preflight request.
                     externalTools = cheminTools + if (!cloud) emptyList() else listOfNotNull(WeatherTool(), RouteTool(routeController, locate = { currentPosition(getApplication()) },
                         searchNear = { query, around -> placeSearch.search(query, placesOnly = true, around = around) },

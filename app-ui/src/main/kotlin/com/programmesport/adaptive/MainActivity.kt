@@ -1394,8 +1394,11 @@ fun SportApp(
     val actionGestures=journalActionGestures(vm,actionDraft,visibleActionReceipt?.undo,journalGesture)
     val visibleActionHeads = remember(state.entries) { actionVisibleHeads(state.entries) }
     val staleAction = actionDraft != null && state.loaded && actionReviewHeads != null && actionReviewHeads != visibleActionHeads
-    LaunchedEffect(staleAction) {
-        if (staleAction) {
+    val observedStaleDraft=actionDraft
+    val observedStaleHeads=actionReviewHeads
+    LaunchedEffect(staleAction,observedStaleDraft,observedStaleHeads) {
+        if (staleAction && observedStaleDraft!=null && vm.actionDraft.value===observedStaleDraft &&
+            vm.actionReviewHeads.value==observedStaleHeads) {
             vm.dismissActionDraft()
             vm.message.value = "Le journal a changé. Ouvre un nouvel aperçu avant de confirmer."
         }

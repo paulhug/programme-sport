@@ -148,16 +148,8 @@ internal object AssistantIntentOrchestrator {
         val goalCommand = opening || word(clean, "pause|suspends|suspendre|termine|terminer|prolonge|prolonger|decale|decaler|reporte|reporter")
         val goalNamed = word(clean, "ambition|objectif|programme") || selected?.kind == "goal"
         if (!goalCommand || !goalNamed || word(clean, "seance|activite")) return null
-        val namedText = clean.replace(Regex("[^a-z0-9]+"), " ").trim()
-        val named = world.goals.filter { goal ->
-            val name = flat(goal.name).replace(Regex("[^a-z0-9]+"), " ").trim()
-            name.length >= 3 && (" $namedText ").contains(" $name ")
-        }
-        val attached = selected?.takeIf { it.kind == "goal" }?.id?.let { id -> world.goals.singleOrNull { it.id == id } }
-        val candidates = (named + listOfNotNull(attached)).distinctBy { it.id }
-        if (candidates.size != 1) return AssistantIntentResolution(null,
-            "Choisis l’ambition avec « + Contexte » ou donne son nom exact pour que je prépare la bonne modification. Rien n’est modifié.")
-        val goal = candidates.single()
+        val goal = AssistantDurableRequests.goal(text, world, selected) ?: return AssistantIntentResolution(null,
+            "Choisis l’ambition exacte avec « + Contexte ». Si des noms sont identiques ou proches, reprends « cet objectif » depuis sa fiche ; aucun autre objet n’est choisi.")
         val request = when {
             word(clean, "pause|suspends|suspendre") -> CapabilityRequest.PauseGoal(goal.id)
             word(clean, "termine|terminer") -> CapabilityRequest.CompleteGoal(goal.id)

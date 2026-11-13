@@ -35,13 +35,8 @@ internal object AssistantProgramRequests {
             selected?.kind == "program" && selected.id == reference.id &&
                 (requestedId == null || requestedId == reference.id) && AssistantProgramReferences.accepts(reference, text, world.programs)
         }
-        val named = world.programs.filter { value ->
-            AssistantProgramReferences.mentions(text, value.title) || text.split(Regex("\\s+")).contains(value.id)
-        }
-        val attached = selected?.takeIf { it.kind == "program" }?.id
-        if (attached != null && named.isEmpty() && !AssistantProgramReferences.unqualified(text)) return null
-        return (named + world.programs.filter { it.id == attached }).distinctBy { it.id }.singleOrNull()
-            ?.takeIf { requestedId == null || it.id == requestedId }
+        return AssistantEntityReferences.program(text, world.programs,
+            selected?.takeIf { it.kind == "program" }?.id, requestedId)
     }
     fun propose(expected: GoalProgram, after: GoalProgram, world: AssistantWorld): AssistantIntentResolution = try {
         val review = AssistantProgramChanges.review(expected, after, world.goals, world.settings.assistantHealthAccess, world.now, world.zone)

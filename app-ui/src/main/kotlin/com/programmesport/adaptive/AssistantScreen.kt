@@ -46,6 +46,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.encodeToString
 
+private class AssistantWeeklyBudgetReview(val value:com.programmesport.experience.planning.WeeklyBudget2027,
+    val owner:AssistantInputOwnership.Owner,val source:AssistantTurn,val action:AssistantAction)
+
 /**
  * Relais Work C01 : un contexte Assistant sauvegardé (état temporaire) peut être illisible ou devenu
  * incompatible après une mise à jour (kind, métrique ou unité inconnus). Il est alors abandonné :
@@ -113,6 +116,8 @@ private fun AssistantScreenWithSwitch(
     val onDemandOwner = vm.assistantOnDemandOwner.value
     val onDemandState = vm.assistantOnDemand.value?.takeIf { AssistantOnDemand.sheetOwnedBy(onDemandOwner, conversation) }
     var history by remember(conversation) { mutableStateOf<List<AssistantTurn>>(emptyList()) }
+    val entityReplays=remember(conversation) {mutableMapOf<String,Pair<AssistantTurn,String>>()}
+    var entityAwaitingRequest by remember(conversation) {mutableStateOf<String?>(null)}
     val savedViewport = remember(conversation) { vm.assistantViewports.load(conversation) }
     // Reprise (règle Claude, AssistantResume) : moins de 30 min ou même journée → la lecture en cours ;
     // nouvelle journée ou plus de 6 h → le bas du fil, avec un repère de jour. La mécanique reste celle de Work.
@@ -212,8 +217,8 @@ private fun AssistantScreenWithSwitch(
     var showAlerts by remember(conversation) { mutableStateOf(false) }
     var alertsOwner by remember(conversation) { mutableStateOf<AssistantInputOwnership.Owner?>(null) }
     var preparingCompletion by remember(conversation) { mutableStateOf(false) }
-    var whyTurn by remember { mutableStateOf<AssistantTurn?>(null) }
-    var diagnosticTurn by remember { mutableStateOf<AssistantTurn?>(null) }
+    var whyTurn by remember(conversation) { mutableStateOf<AssistantPanelItem<AssistantTurn>?>(null) }
+    var diagnosticTurn by remember(conversation) { mutableStateOf<AssistantPanelItem<AssistantTurn>?>(null) }
     var review by remember(conversation) { mutableStateOf<Pair<AssistantTurn, AssistantProposal>?>(null) }
     var itineraryReview by remember(conversation) { mutableStateOf<AssistantReviewedIntent<AssistantExecutableIntent.Itinerary>?>(null) }
     var outdoorReview by remember(conversation) { mutableStateOf<AssistantReviewedIntent<AssistantExecutableIntent.Outdoor>?>(null) }
@@ -230,8 +235,9 @@ private fun AssistantScreenWithSwitch(
     }
     var completing by remember(conversation) { mutableStateOf<AssistantActivityCompletion?>(null) }
     var readinessOpen by remember { mutableStateOf(false) }
-    var weeklyBudgetReview by remember { mutableStateOf<com.programmesport.experience.planning.WeeklyBudget2027?>(null) }
-    val privateDialog = listOfNotNull(whyTurn, diagnosticTurn, review?.first).any(AssistantPrivacyPolicy::privateTurn) || showAlerts || completing != null
+    var weeklyBudgetReview by remember(conversation) { mutableStateOf<AssistantWeeklyBudgetReview?>(null) }
+    var weeklyBudgetOpening by remember(conversation) { mutableStateOf<Any?>(null) }
+    val privateDialog = listOfNotNull(whyTurn?.value, diagnosticTurn?.value, review?.first).any(AssistantPrivacyPolicy::privateTurn) || showAlerts || completing != null
     DisposableEffect(window, privateDialog) {
         val release = if (privateDialog) HealthWindowPrivacy.acquire(window) else ({})
         onDispose { release() }
@@ -305,7 +311,7 @@ private fun AssistantScreenWithSwitch(
             val correctionPayload = AssistantProposalCorrections.decode(correctedAction?.target)
             val resolution = if (correctedAction != null) correctionPayload?.let {
                 AssistantProposalCorrections.replay(it, turn, AssistantModelPrivacy.world(world), rows)
-            } else if (payload == null) AssistantIntentOrchestrator.resolve(turn.userText,
+            } else if (payload == null) AssistantIntentOrchestrator.resolve(entityReplays[turn.id]?.takeIf {it.first==saved}?.second ?: turn.userText,
                 AssistantModelPrivacy.world(world), turn.selectedContext) else AssistantStructuredActions.resolve(payload.arguments,
                 turn.userText, AssistantModelPrivacy.world(world), turn.selectedContext)
             val bound = action.takeIf { it.target?.startsWith("v11-intent:") == true }
@@ -416,6 +422,40 @@ private fun AssistantScreenWithSwitch(
     fun currentInput(): Boolean = inputOwnership.current(inputTicket, currentInputOwner(),
         rootInputEnabled() && lockControls?.state?.locked != true && inputLifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) &&
             ((initialContext == null && contextRequestId == 0L) || handledContextRequest == contextRequestId))
+    var entityAwaiting by remember(conversation) { mutableStateOf<Any?>(null) }
+    var entityClarification by remember(conversation) { mutableStateOf<Pair<AssistantEntityClarificationPending,AssistantInputOwnership.Owner>?>(null) }
+    var entityChoosing by remember(conversation) { mutableStateOf<Any?>(null) }
+    val entityCommitted by vm.assistantCommittedTurn.collectAsState()
+    val entityPrivate=entityClarification?.first?.options?.any {option->when(option.kind) {
+        AssistantEntityClarification.Kind.GOAL->state.goals.singleOrNull {it.id==option.id}?.let(AssistantModelPrivacy::goalContainsHealth)==true
+        AssistantEntityClarification.Kind.PROGRAM->state.goalPrograms.singleOrNull {it.id==option.id}?.let {AssistantProgramChanges.privateProgram(it,state.goals)}==true
+    }}==true
+    DisposableEffect(window,entityPrivate) {
+        val release=if(entityPrivate)HealthWindowPrivacy.acquire(window) else ({})
+        onDispose {release()}
+    }
+    fun clarificationOwner() = currentInputOwner().copy(surfaceActive=false,request=null)
+    val renderedClarificationOwner=clarificationOwner()
+    LaunchedEffect(renderedClarificationOwner.presentationEpoch,renderedClarificationOwner.dataEpoch,
+        renderedClarificationOwner.policyEpoch,renderedClarificationOwner.contextRequest,renderedClarificationOwner.context) {
+        entityReplays.clear()
+    }
+    LaunchedEffect(history,entityCommitted,entityAwaiting,renderedClarificationOwner) {
+        entityClarification?.takeIf {it.second!=clarificationOwner()}?.let {entityClarification=null}
+        val ack=entityCommitted ?: return@LaunchedEffect
+        if(entityAwaiting==null || ack.first!==entityAwaiting)return@LaunchedEffect
+        val source=history.lastOrNull()?.takeIf {it.id==ack.second} ?: return@LaunchedEffect
+        entityAwaiting=null
+        entityAwaitingRequest?.let {entityReplays[source.id]=source to it}
+        entityAwaitingRequest=null
+        if(currentInput()) {
+            val candidate=AssistantEntityClarificationPending.prepare(source,AssistantModelPrivacy.world(assistantWorld(state,vm.pack,System.currentTimeMillis())),state.entries)
+            entityClarification=candidate?.let {it to clarificationOwner()}
+        }
+    }
+    fun weeklyBudgetOwnerCurrent(owner:AssistantInputOwnership.Owner)=
+        currentInputOwner().copy(surfaceActive=false)==owner && rootInputEnabled() && rootSurfaceActive() &&
+            lockControls?.state?.locked!=true && inputLifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
     fun completionOwnerCurrent(owner: AssistantInputOwnership.Owner) =
         currentInputOwner().copy(surfaceActive = false) == owner && rootInputEnabled() && rootSurfaceActive() &&
             lockControls?.state?.locked != true && inputLifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
@@ -457,6 +497,7 @@ private fun AssistantScreenWithSwitch(
         val observer = LifecycleEventObserver { _, event ->
             if (inputOwnership.isOpen() && event in setOf(Lifecycle.Event.ON_PAUSE, Lifecycle.Event.ON_STOP, Lifecycle.Event.ON_DESTROY, Lifecycle.Event.ON_RESUME)) {
                 inputOwnership.invalidate()
+                entityReplays.clear()
                 inputLifecycleEpoch++
                 if (event != Lifecycle.Event.ON_RESUME) focusManager.clearFocus(force = true)
             }
@@ -477,7 +518,54 @@ private fun AssistantScreenWithSwitch(
         // The effect or picker can replace the live input before this queued action is delivered.
         if (handledContextRequest != requestContextOwner || contextJson != requestContextJson ||
             (initialContext != null || contextRequestId > 0) && handledContextRequest != contextRequestId) return false
+        val clarification=entityClarification
+        if(clarification!=null) {
+            if(entityChoosing!=null)return false
+            val (pending,owner)=clarification
+            if(owner!=clarificationOwner()) {entityClarification=null;return false}
+            val chosen=AssistantEntityClarification.choose(prompt,pending.options,selection)
+            if(chosen!=null) {
+                val choiceDraft=text
+                val choosingToken=Any()
+                entityChoosing=choosingToken
+                scope.launch {
+                    val lease=vm.repo.beginAssistantCommit(requestConversation)
+                    try {
+                        val rows=withContext(Dispatchers.IO) {vm.repo.current()}
+                        require(entityClarification===clarification && owner==clarificationOwner() && currentInput()) {"Le contexte de ce choix a changé."}
+                        require(AssistantEntityClarificationPending.refusal(vm.repo,pending.source,lease,requestConversation)==null &&
+                            AssistantActionSequences.heads(rows)==pending.heads) {"La demande ou ses sources ont changé ; reformule-la dans leur état actuel."}
+                        val fresh=Snapshot(rows,true)
+                        val resumed=pending.request.resumed(chosen.id)
+                        val resolution=AssistantIntentOrchestrator.resolve(resumed,AssistantModelPrivacy.world(assistantWorld(fresh,vm.pack,System.currentTimeMillis())),null)
+                        require(resolution?.intent!=null) {resolution?.explanation ?: "Cette demande doit encore être précisée ; aucune action n’est préparée."}
+                        if(entityClarification!==clarification || owner!=clarificationOwner() || !currentInput() || text!=choiceDraft)return@launch
+                        if(vm.sendToAssistant(prompt,fresh,requestConversation,null,clarificationSource=pending.source,clarificationRequest=resumed)) {
+                            entityAwaiting=vm.assistantRequestIdentity
+                            entityAwaitingRequest=resumed
+                            entityClarification=null
+                            if(text==prompt)text=""
+                            contextJson=null
+                            inputOwnership.invalidate()
+                        }
+                    } catch(cancelled:kotlinx.coroutines.CancellationException) {throw cancelled}
+                    catch(rejected:IllegalArgumentException) {if(owner==clarificationOwner())vm.message.value=rejected.message}
+                    catch(_:Exception) {if(owner==clarificationOwner())vm.message.value="Le choix ne peut pas être relu. Aucune proposition n’a été reprise."}
+                    finally {vm.repo.closeAssistantCommit(lease);AssistantPanelCallbacks(choosingToken,{entityChoosing}).run {entityChoosing=null}}
+                }
+                return false // preserve the voluntary draft until asynchronous admission succeeds
+            }
+            val freshCommand=Regex("^(?:mets|passe|suspends|pause|termine|prolonge|modifie|change|ajuste|prepare|cree|deplace|annule|ouvre|reprends|renomme)\\b")
+                .containsMatchIn(AssistantRequestModes.commandText(prompt))
+            if(!freshCommand) {
+                vm.message.value="Choisis un numéro ou le nom exact dans la question. Un simple accord ne sélectionne aucune cible."
+                return false
+            }
+            entityClarification=null // a genuinely new instruction does not inherit the old question
+        }
         if (!vm.sendToAssistant(prompt, state, requestConversation, selection)) return false
+        entityAwaiting=vm.assistantRequestIdentity
+        entityAwaitingRequest=null
         inputOwnership.invalidate()
         if(privateAssistantScreenContext(selection, state) || privateQuestion(prompt))privateMessageSent=true
         contextJson=null
@@ -533,9 +621,29 @@ private fun AssistantScreenWithSwitch(
                     else vm.openAssistantOnDemand(conversation, decoded)
                 }
             }
-            AssistantActions.OPEN_WEEKLY_BUDGET -> scope.launch {
-                val current=vm.repo.weeklyBudgetState()
-                weeklyBudgetReview=com.programmesport.experience.planning.WeeklyBudget2027(current.minutes.orEmpty())
+            AssistantActions.OPEN_WEEKLY_BUDGET -> {
+                if(!currentInput())return
+                val owner=currentInputOwner().copy(surfaceActive=false)
+                val opening=Any()
+                weeklyBudgetOpening=opening
+                scope.launch {
+                    val lease=vm.repo.beginAssistantCommit(conversation)
+                    try {
+                        val budget=vm.repo.weeklyBudgetState()
+                        if(weeklyBudgetOpening!==opening || !weeklyBudgetOwnerCurrent(owner))return@launch
+                        val rows=withContext(Dispatchers.IO) {vm.repo.current()}
+                        val saved=rows.singleOrNull {it.kind=="assistant_turn" && it.entity==turn.id && !it.deleted}
+                            ?.let {runCatching {Codec.json.decodeFromString(AssistantTurn.serializer(),it.payload)}.getOrNull()}
+                        if(weeklyBudgetOpening!==opening || !weeklyBudgetOwnerCurrent(owner) || !vm.repo.assistantCommitCurrent(lease) || saved==null || saved!=turn || action !in saved.actions)return@launch
+                        weeklyBudgetReview=AssistantWeeklyBudgetReview(com.programmesport.experience.planning.WeeklyBudget2027(budget.minutes.orEmpty()),owner,turn,action)
+                    } catch(cancelled:kotlinx.coroutines.CancellationException) {throw cancelled}
+                    catch(_:Exception) {
+                        if(weeklyBudgetOpening===opening && weeklyBudgetOwnerCurrent(owner))vm.message.value="Le budget ne peut pas être relu. Aucune proposition préparée."
+                    } finally {
+                        vm.repo.closeAssistantCommit(lease)
+                        AssistantPanelCallbacks(opening,{weeklyBudgetOpening}).run {weeklyBudgetOpening=null}
+                    }
+                }
             }
             AssistantActions.OPEN_COACH -> openCatalog("coach")
             AssistantActions.OPEN_GOAL -> openCatalog("goal",action.target)
@@ -620,8 +728,8 @@ private fun AssistantScreenWithSwitch(
                 }
             },
             onAction = ::perform,
-            onWhy = { whyTurn = it },
-            onDiagnostic = { diagnosticTurn = it },
+            onWhy = { whyTurn = AssistantPanelItem(it) },
+            onDiagnostic = { diagnosticTurn = AssistantPanelItem(it) },
             onSuggestion = { send(it) },
             modifier = threadModifier,
             header = {
@@ -661,6 +769,20 @@ private fun AssistantScreenWithSwitch(
                 if (separateReturn) AssistantOriginReturnChip(requireNotNull(guardedOrigin))
                 // The receipt reserves space above input, inside the existing IME boundary.
                 receipt()
+                entityClarification?.let { (question,owner) ->
+                    Surface(tonalElevation=2.dp,modifier=Modifier.fillMaxWidth().testTag("assistant-entity-clarification")) {
+                        Column(Modifier.heightIn(max=220.dp).verticalScroll(rememberScrollState()).padding(12.dp)) {
+                            Text("Quelle cible pour cette demande ?",style=MaterialTheme.typography.titleSmall)
+                            Text(question.source.userText)
+                            Text("Choisis un numéro ou un nom exact. La demande sera relue ; chaque action gardera sa confirmation.")
+                            question.options.forEachIndexed {index,option->
+                                TextButton(enabled=entityChoosing==null && !generating,onClick={if(owner==clarificationOwner() && currentInput())send("${index+1}")},
+                                    modifier=Modifier.testTag("assistant-entity-choice-${index+1}")) {Text("${index+1}. ${option.name} · ${option.id}")}
+                            }
+                            TextButton(onClick=AssistantPanelCallbacks(question,{entityClarification?.first},{owner==clarificationOwner() && currentInput()}).action {entityClarification=null},modifier=Modifier.testTag("assistant-entity-choice-cancel")) {Text("Annuler la reprise")}
+                        }
+                    }
+                }
                 actionQueue?.let { shown -> AssistantActionQueueHost(vm, state, shown, { actionQueue },
                     { expected, replacement -> if (actionQueue === expected) actionQueue = replacement },
                     { (rootContextRequest?.invoke() ?: contextRequestId) == shown.contextRequest &&
@@ -719,6 +841,8 @@ private fun AssistantScreenWithSwitch(
         }
     }
     liveBudgetReview?.let { reviewed ->
+        val panel=AssistantPanelCallbacks(reviewed,{ liveBudgetReview })
+        val dismissPanel=panel.action { liveBudgetReview=null }
         val request = reviewed.intent
         // Freeze the admitted source. The sheet owns CAS and its successful edit changes the live digest
         // before its saved callback; replacing the source here would mislabel our own commit as stale.
@@ -726,66 +850,71 @@ private fun AssistantScreenWithSwitch(
             state.live?.takeIf { it.id == request.sessionId && AssistantLiveBudget.binding(it) == request.sessionBinding }
         }
         if (session != null) key(requestConversation, reviewed) {
-            AssistantIntentReviewLease(vm, requestConversation, reviewed.lease, { liveBudgetReview = null }, privateData = true, requestToken = reviewed.requestToken) { isCurrent ->
+            AssistantIntentReviewLease(vm, requestConversation, reviewed.lease, dismissPanel, privateData = true, requestToken = reviewed.requestToken) { isCurrent ->
                 LiveBudgetAdaptationSheet(vm, session, request.minutes, request.basis,
-                    dismiss = { liveBudgetReview = null }, isCurrent = isCurrent)
+                    dismiss = dismissPanel, isCurrent = {panel.isCurrent() && isCurrent()})
             }
-        } else LaunchedEffect(request) {
+        } else LaunchedEffect(reviewed) {
             vm.repo.closeAssistantCommit(reviewed.lease)
-            liveBudgetReview = null
-            vm.message.value = "La séance a changé. Demande à nouveau une réduction de la suite."
+            panel.run { liveBudgetReview=null; vm.message.value="La séance a changé. Demande à nouveau une réduction de la suite." }
         }
     }
     liveAdaptationReview?.let { reviewed ->
+        val panel=AssistantPanelCallbacks(reviewed,{ liveAdaptationReview })
+        val dismissPanel=panel.action { liveAdaptationReview=null }
         val request = reviewed.intent
         val session = state.live?.takeIf { it.id == request.sessionId }
         if (session != null) key(requestConversation, reviewed) {
-            AssistantIntentReviewLease(vm, requestConversation, reviewed.lease, { liveAdaptationReview = null },
+            AssistantIntentReviewLease(vm, requestConversation, reviewed.lease, dismissPanel,
                 privateData = privateDomainFacts || session.actual.any { it.context in setOf("pain", "illness") }, requestToken = reviewed.requestToken) { isCurrent ->
-                LiveAdaptationSheet(vm, session, request.signal, { liveAdaptationReview = null }, isCurrent = isCurrent)
+                LiveAdaptationSheet(vm, session, request.signal, dismissPanel, isCurrent = {panel.isCurrent() && isCurrent()})
             }
         }
-        else LaunchedEffect(request) {
+        else LaunchedEffect(reviewed) {
             vm.repo.closeAssistantCommit(reviewed.lease)
-            liveAdaptationReview = null
-            vm.message.value = "Cette séance n’est plus en cours."
+            panel.run { liveAdaptationReview=null; vm.message.value="Cette séance n’est plus en cours." }
         }
     }
     liveReplacementReview?.let { reviewed ->
+        val panel=AssistantPanelCallbacks(reviewed,{ liveReplacementReview })
+        val dismissPanel=panel.action { liveReplacementReview=null }
         val request = reviewed.intent
         val session = state.live?.takeIf { it.id == request.sessionId }
         if (session != null) key(requestConversation, reviewed) {
-            AssistantIntentReviewLease(vm, requestConversation, reviewed.lease, { liveReplacementReview = null },
+            AssistantIntentReviewLease(vm, requestConversation, reviewed.lease, dismissPanel,
                 privateData = privateDomainFacts || session.actual.any { it.context in setOf("pain", "illness") }, requestToken = reviewed.requestToken) { isCurrent ->
-                AssistantLiveReplacementSheet(vm, session, request, { liveReplacementReview = null }, isCurrent)
+                AssistantLiveReplacementSheet(vm, session, request, dismissPanel, {panel.isCurrent() && isCurrent()})
             }
         }
-        else LaunchedEffect(request) {
+        else LaunchedEffect(reviewed) {
             vm.repo.closeAssistantCommit(reviewed.lease)
-            liveReplacementReview = null
-            vm.message.value = "Cette séance n’est plus en cours."
+            panel.run { liveReplacementReview=null; vm.message.value="Cette séance n’est plus en cours." }
         }
     }
     shortSessionReview?.let { reviewed ->
+        val panel=AssistantPanelCallbacks(reviewed,{ shortSessionReview })
+        val dismissPanel=panel.action { shortSessionReview=null }
         val request = reviewed.intent
         key(requestConversation, reviewed) {
-            AssistantIntentReviewLease(vm, requestConversation, reviewed.lease, { shortSessionReview = null },
+            AssistantIntentReviewLease(vm, requestConversation, reviewed.lease, dismissPanel,
                 privateData = privateDomainFacts || state.sessions.any { session -> session.id == request.sourceSessionId &&
                     session.actual.any { it.context in setOf("pain", "illness") } }, requestToken = reviewed.requestToken) { isCurrent ->
-                AssistantShortSessionSheet(vm, request, { shortSessionReview = null }, started = {
+                AssistantShortSessionSheet(vm, request, dismissPanel, started = {
                     onSessionSwitchAction(com.programmesport.experience.training.OnDemandAction2027.RESUME_SESSION)
-                }, isCurrent = isCurrent)
+                }, isCurrent = {panel.isCurrent() && isCurrent()})
             }
         }
     }
     nextSessionReview?.let { reviewed ->
+        val panel=AssistantPanelCallbacks(reviewed,{ nextSessionReview })
+        val dismissPanel=panel.action { nextSessionReview=null }
         key(requestConversation, reviewed) {
-            AssistantIntentReviewLease(vm, requestConversation, reviewed.lease, { nextSessionReview = null },
+            AssistantIntentReviewLease(vm, requestConversation, reviewed.lease, dismissPanel,
                 privateData = privateDomainFacts || state.sessions.any { session -> session.id == reviewed.intent.sourceSessionId &&
                     session.actual.any { it.context in setOf("pain", "illness") } }, requestToken = reviewed.requestToken) { isCurrent ->
-                AssistantNextSessionSheet(vm, reviewed.intent, { nextSessionReview = null }, started = {
+                AssistantNextSessionSheet(vm, reviewed.intent, dismissPanel, started = {
                     onSessionSwitchAction(com.programmesport.experience.training.OnDemandAction2027.RESUME_SESSION)
-                }, isCurrent = isCurrent)
+                }, isCurrent = {panel.isCurrent() && isCurrent()})
             }
         }
     }
@@ -795,22 +924,38 @@ private fun AssistantScreenWithSwitch(
         dismiss = { showConversations = false },
         onOpen = { id -> vm.openAssistantConversation(id); text = ""; vm.assistantFailed.value = null; showConversations = false },
     )
-    weeklyBudgetReview?.let { current ->
-        ModalBottomSheet(onDismissRequest={weeklyBudgetReview=null},sheetState=rememberModalBottomSheetState(skipPartiallyExpanded=true)) {
-            WeeklyBudgetSheet2027(current,onSave={ intent ->
-                weeklyBudgetReview=null
-                vm.prepareCapabilityAction(CapabilityRequest.ReplaceWeeklyBudget(intent.budget.minutesByDay.takeIf {it.isNotEmpty()}))
-            },onCancel={weeklyBudgetReview=null},modifier=Modifier.verticalScroll(rememberScrollState()))
+    weeklyBudgetReview?.let { shown ->
+        val panel=AssistantPanelCallbacks(shown,{weeklyBudgetReview},{weeklyBudgetOwnerCurrent(shown.owner)})
+        val dismissBudget=panel.action {weeklyBudgetReview=null}
+        ModalBottomSheet(onDismissRequest=dismissBudget,sheetState=rememberModalBottomSheetState(skipPartiallyExpanded=true)) {
+            WeeklyBudgetSheet2027(shown.value,onSave={ intent ->
+                if(panel.isCurrent())scope.launch {
+                    val lease=vm.repo.beginAssistantCommit(conversation)
+                    try {
+                        val rows=withContext(Dispatchers.IO) {vm.repo.current()}
+                        val source=rows.singleOrNull {it.kind=="assistant_turn" && it.entity==shown.source.id && !it.deleted}
+                            ?.let {runCatching {Codec.json.decodeFromString(AssistantTurn.serializer(),it.payload)}.getOrNull()}
+                        if(source==null || source!=shown.source || shown.action !in source.actions || !vm.repo.assistantCommitCurrent(lease))return@launch
+                        panel.run {
+                            weeklyBudgetReview=null
+                            vm.prepareCapabilityAction(CapabilityRequest.ReplaceWeeklyBudget(intent.budget.minutesByDay.takeIf {it.isNotEmpty()}))
+                        }
+                    } catch(cancelled:kotlinx.coroutines.CancellationException) {throw cancelled}
+                    catch(_:Exception) {if(panel.isCurrent())vm.message.value="Les sources du budget ont changé ou sont indisponibles. Rouvre sa revue."}
+                    finally {vm.repo.closeAssistantCommit(lease)}
+                }
+            },onCancel=dismissBudget,modifier=Modifier.verticalScroll(rememberScrollState()))
         }
     }
+
     if (showAlerts) {
         val shownOwner = alertsOwner
         AlertsSheet(vm, state, { if (alertsOwner === shownOwner) { showAlerts = false; alertsOwner = null } },
             onComplete = ::openCompletion, isCurrent = { showAlerts && shownOwner != null && completionOwnerCurrent(shownOwner) })
     }
     if (readinessOpen) ReadinessSheet(readiness, { readinessOpen = false; navigate(AssistantNavigation("assistant-settings")) }) { readinessOpen = false }
-    whyTurn?.let { turn -> WhySheet(turn) { whyTurn = null } }
-    diagnosticTurn?.let { turn -> TurnDiagnosticSheet(turn) { diagnosticTurn = null } }
+    whyTurn?.let { shown -> WhySheet(shown.value,AssistantPanelCallbacks(shown,{whyTurn}).action {whyTurn=null}) }
+    diagnosticTurn?.let { shown -> TurnDiagnosticSheet(shown.value,AssistantPanelCallbacks(shown,{diagnosticTurn}).action {diagnosticTurn=null}) }
     completing?.let { request ->
         key(conversation, request) {
             AssistantActivityCompletionHost(vm, state, request,
@@ -820,21 +965,23 @@ private fun AssistantScreenWithSwitch(
         }
     }
     onDemandState?.let { demand ->
-        ModalBottomSheet(onDismissRequest = { vm.closeAssistantOnDemand() }) {
+        val panel=AssistantPanelCallbacks(demand,{vm.assistantOnDemand.value},{vm.assistantOnDemandOwner.value==conversation && vm.assistantConversation.value==conversation})
+        val closeDemand=panel.action {vm.closeAssistantOnDemand()}
+        ModalBottomSheet(onDismissRequest = closeDemand) {
             SessionSwitchSheetContent(
-                navigate = onSessionSwitchAction, openOutdoor = { navigate(AssistantNavigation("routes")) },
+                navigate = {if(panel.isCurrent())onSessionSwitchAction(it)}, openOutdoor = {if(panel.isCurrent())navigate(AssistantNavigation("routes"))},
                 pack = vm.pack, facts = onDemandFacts(state, false), bodyweightOnly = demand.fullEquipment == false,
                 initialState = demand,
                 retention = vm.assistantSessionSwitchRetention,
-                onClose = { vm.closeAssistantOnDemand() },
+                onClose = closeDemand,
                 onStart = { session, view, done ->
                     val owner = conversation
-                    vm.startOnDemand(session, vm.pack, onDemandFacts(state, false), view,
+                    if(panel.isCurrent())vm.startOnDemand(session, vm.pack, onDemandFacts(state, false), view,
                         view.consultation.proposal.request.bodyweightOnly,
-                        onError = { done(false, it) }, onSaved = {
-                            if (vm.assistantOnDemandOwner.value == owner && vm.assistantOnDemand.value == demand) {
+                        onError = { if(panel.isCurrent())done(false, it) }, onSaved = {
+                            if (vm.assistantOnDemandOwner.value == owner && panel.isCurrent()) {
                                 done(true, null)
-                                vm.closeAssistantOnDemand()
+                                closeDemand()
                                 onSessionSwitchAction(com.programmesport.experience.training.OnDemandAction2027.RESUME_SESSION)
                             }
                         })
@@ -842,13 +989,16 @@ private fun AssistantScreenWithSwitch(
             )
         }
     }
-    review?.let { (turn, proposal) ->
-        AssistantReviewDialog(proposal, state.goals, { review = null }) { reviewed ->
+    review?.let { shown ->
+        val (turn,proposal)=shown
+        val panel=AssistantPanelCallbacks(shown,{review},{conversation==vm.assistantConversation.value})
+        AssistantReviewDialog(proposal, state.goals, panel.action {review=null}) { reviewed ->
+            if(!panel.isCurrent())return@AssistantReviewDialog
             val openRoadmap = reviewed.intents.filterIsInstance<AssistantIntent.RunningGoal>()
                 .any { it.planRequested && it.request.targetSeconds != null }
             val owner = conversation
             vm.confirmAssistant(reviewed, turn.id) {
-                if (vm.assistantConversation.value == owner) {
+                if (vm.assistantConversation.value == owner && panel.isCurrent()) {
                     review = null
                     reload++
                     if (openRoadmap) awaitingGoalReceipt = turn.id

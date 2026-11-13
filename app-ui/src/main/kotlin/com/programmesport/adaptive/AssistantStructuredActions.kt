@@ -42,16 +42,8 @@ internal object AssistantStructuredActions {
             return AssistantIntentResolution(intent, result.message, result.plan(original).facts,
                 "Vérifier la proposition".takeIf { intent != null })
         }
-        fun chosenGoal(): Goal? {
-            val requested = arguments.string("goal_id")
-            val attached = selected?.takeIf { it.kind == "goal" }?.id
-            val named = world.goals.filter { goal ->
-                val name = flat(goal.name)
-                name.length >= 3 && (" ${flat(original)} ").contains(" $name ") || original.contains(goal.id)
-            }
-            val candidates = (named + world.goals.filter { it.id == attached }).distinctBy { it.id }
-            return candidates.singleOrNull()?.takeIf { requested == null || requested == it.id }
-        }
+        fun chosenGoal(): Goal? = AssistantDurableRequests.goal(original, world, selected, arguments.string("goal_id"))
+
         val resolution = when (operation) {
             "pause_program", "resume_program", "edit_program_metadata" -> {
                 if (arguments.keys.any { it !in setOf("operation", "quote", "program_id") }) return null
@@ -69,6 +61,9 @@ internal object AssistantStructuredActions {
             "adjust_goal_target" -> {
                 val goal = AssistantDurableRequests.goal(original, world, selected, arguments.string("goal_id")) ?: return null
                 val raw = arguments.string("target_value")?.replace(',', '.')?.toDoubleOrNull() ?: return null
+                val absolute=Regex("${AssistantTargetLiteral.PREFIX}(\\d+(?:[.,]\\d+)?)\\s*[^.!?;]*$",RegexOption.IGNORE_CASE)
+                    .find(original)?.groupValues?.get(1)?.replace(',', '.')?.toDoubleOrNull()
+                if(absolute!=raw)return null
                 if (Regex("\\d+(?:[.,]\\d+)?").findAll(quote).none { it.value.replace(',', '.').toDoubleOrNull() == raw }) return null
                 AssistantCompositeTarget.resolve(original, goal, raw, world) ?: run {
                     val canonical = AssistantDurableRequests.targetFromEvidence(goal, raw, original) ?: return null
