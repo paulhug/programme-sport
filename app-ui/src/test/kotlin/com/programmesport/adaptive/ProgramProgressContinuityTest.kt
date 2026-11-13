@@ -71,7 +71,7 @@ class ProgramProgressContinuityTest {
 
     @Test fun setContextRequiresExactCanonicalSetMembershipAndUsesItsRealValues() {
         val set = SetResult("set-source", "step", "bench", Block.MAIN, 1, 200,
-            Load(LoadKind.BAR_TOTAL, 50.0), reps = 5, rir = 2, techniqueOk = true)
+            Load(LoadKind.BAR_TOTAL, 50.0, tare = 20.0), reps = 5, rir = 2, techniqueOk = true)
         val activity = Activity("activity-parent", "strength", 100, "UTC", sources = emptyList(), sets = listOf(set))
         val session = Session("session-source", Plan("plan", "Séance", "strength", emptyList()), 100, null,
             stage = Stage.COMPLETE, actual = listOf(set), finished = 300)
@@ -100,7 +100,11 @@ class ProgramProgressContinuityTest {
     @Test fun testAndSetWithTheSameIdAndTimeRemainDifferentSources() {
         val set = SetResult("shared-id", "step", "pullup", Block.MAIN, 1, 200, Load(LoadKind.BODYWEIGHT), reps = 5, rir = 2)
         val activity = Activity("parent", "strength", 100, "UTC", sources = emptyList(), sets = listOf(set))
-        val test = TestResult("shared-id", "pullup_max", 6.0, 200, warmupDone = true, respected = true)
+        val test = TestResult("shared-id", "pullup_max", 6.0, 200, warmupDone = true, respected = true,
+            context = "standardized", attempt = "shared-id",
+            conditions = BenchmarkConditions("Pronation stricte", WeightContext(80.0, 200, false, "mesuré"), warmupDose = 1))
+        assertTrue(ResultValidation.valid(set))
+        assertTrue(BenchmarkReducer.validResult(test))
         val goal = ProgramSheet.Goal(ProgramSheet.Kind.REPS, "Tractions", exercise = "pullup")
         val raw = ProgramProgress.read(ProgramSheet.Sheet(listOf(goal), null, null), input(listOf(activity)), listOf(test), now)
         val points = ProgramProgressBinding.read(raw, zone, "ambition-a").single().points
@@ -124,7 +128,7 @@ class ProgramProgressContinuityTest {
     }
 
     @Test fun changingFromTotalBarLoadToPerHandLoadDoesNotRelabelTheOlderCurve() {
-        val bar = SetResult("bar-source", "bench", "bench", Block.MAIN, 1, 200, Load(LoadKind.BAR_TOTAL, 50.0),
+        val bar = SetResult("bar-source", "bench", "bench", Block.MAIN, 1, 200, Load(LoadKind.BAR_TOTAL, 50.0, tare = 20.0),
             reps = 5, rir = 2, techniqueOk = true)
         val pair = bar.copy(id = "pair-source", at = 500, load = Load(LoadKind.PAIR, 20.0))
         val before = Activity("bar-parent", "strength", 100, "UTC", sources = emptyList(), sets = listOf(bar))
