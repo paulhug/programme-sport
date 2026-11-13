@@ -2,6 +2,14 @@
 
 Tu reprends **seul et sans t'arrêter jusqu'à 21 h** le développement de Programme Sport (application Android Kotlin/Compose de coaching sportif). Claude repasse en supervision ce soir. Réponds et écris en **français**. Ne t'arrête pas pour demander : arbitre toi-même dans les lois du projet, consigne tes choix, continue. Une erreur se corrige plus tard ; un arrêt fait perdre la journée.
 
+## 0. Visa, rythme, appareils (à lire d'abord)
+
+- **Visa complet du propriétaire** : tu as autorité pour tout décider et tout réécrire dans l'Experience Layer, les écrans, les flows, la navigation, l'IA, les textes et les tests de présentation, ainsi que dans le moteur (Chemin, programme, séances). Ne demande pas d'accord ; Claude relira ce soir et ajustera ce qui s'écarte de l'attendu. Seules exceptions du §5 : signale ce qui touche aux données sacrées (sauvegardes, chiffrement, schémas, signature).
+- **Tu es un grand garçon** : la liste ci-dessous indique la direction, pas une recette. Si tu vois mieux, fais mieux. Liberté de conception totale tant que la vision du §2 est servie.
+- **Rythme** : ce n'est pas « remplir la journée ». C'est livrer le maximum. Chaque bloc du §4 est un chantier de plusieurs heures, à mener au rythme d'un ingénieur senior. Quand un bloc est fini, prends le suivant ; quand la liste est finie, élargis-la toi-même dans l'esprit de la vision.
+- **Tests sur appareil** : Codex local peut tester sur l'émulateur Android Studio, sur le **S21+** et sur le **S25+** (montre Galaxy Watch Ultra 2, Health Connect et Samsung Health réels). Utilise-les : parcours réels de bout en bout (créer une ambition, voir le programme, faire une séance, bilan, Assistant, Outdoor GPS, Santé). Corrige ce que tu vois en usage réel, mesure (RAM du modèle local pendant le GPS, `START_NOT_STICKY` du service Outdoor, temps de réponse de Gemma), puis fais des captures avant/après. Cela réduit le besoin de builds CI : CI groupée seulement pour l'APK de recette.
+- Aucune donnée de santé personnelle des appareils dans les commits, logs ou captures publiées.
+
 ## 1. Où travailler
 
 - Branche de travail et de build : `codex/convergence-experience-20261102` (HEAD au départ : `3ed8b7573`, build CI en cours lancé par Claude).
@@ -63,6 +71,14 @@ Vérifie la CI du HEAD `3ed8b7573`. Vert → signale l'APK. Rouge → lis les te
 - Durée de séance unique budget/écran (`Coach.estimateMinutes`) : l'unification casse 126 tests ; **décision produit à proposer, ne pas forcer**.
 - À **signaler au propriétaire sans faire** : rotation des sauvegardes (supprime des données), déchiffrement de restauration vérifié avant écriture (lots 9.2/9.4), service Outdoor `START_NOT_STICKY` (mesure S25+).
 - `HealthAutoScheduleTest` était rouge sur la base : à comprendre.
+
+### F. Chantiers d'envergure (la vraie ambition du jour)
+1. **Coach IA proactif de bout en bout** : un moteur d'« intentions » unique dans lequel l'Assistant, les cartes de Jour et les bilans proposent la même action, avec confirmation, exécutée par le domaine (pas par le modèle). Couvre au minimum séance, programme, ambition, semaine, Outdoor, Santé et sauvegarde.
+2. **Refonte de l'onboarding et de Créer** : de la phrase libre au programme visible en moins d'une minute, l'IA posant au plus trois questions, avec des séances de mesure planifiées automatiquement.
+3. **Séance guidée nouvelle génération** : déroulé plein écran, repos chronométré, saisie en un geste, adaptation en direct (« trop dur » → l'IA ajuste), bilan narré immédiatement.
+4. **Progression et prévision** : par ambition, courbe des repères, tendance, date d'atteinte estimée et explication IA ; ajustement automatique du programme quand la tendance dévie.
+5. **Clarté générale** : relis chaque écran comme un débutant, supprime, fusionne, renomme ; vise moins d'écrans, moins de boutons, une action principale par écran.
+6. **Robustesse sur appareil** : passe les parcours réels sur le S25+ et le S21+, corrige tous les bugs vus, et note les mesures dans `docs/V1.1-PLAN-CLAUDE.md`.
 
 ## 5. Règles intangibles
 - Ne jamais toucher stockage chiffré, sauvegardes, schémas, permissions, signature sans le signaler dans le commit et dans `docs/V1.1-PLAN-CLAUDE.md`.
