@@ -468,6 +468,10 @@ class OutdoorGuidanceRuntime(
     /** Erreur inattendue du moteur de guidage : l'enregistrement continue ; le guidage le dit, sans rien inventer. */
     @Synchronized fun failed(error: Throwable) {
         programPace.hold("Consignes interrompues : le bloc attend de nouvelles mesures de l'enregistrement.")
+        follow?.holdGuidance()
+        // Retire queued cues too: an error must not leave old instructions audible.
+        // Do not retry the checkpoint here: its failure may be the reason we were called.
+        try { output?.pause() } catch (_: Exception) { /* Recording remains independent of output. */ }
         mutable.value = mutable.value.copy(message = GUIDANCE_FAILED)
     }
 
