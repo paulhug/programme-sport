@@ -14,7 +14,7 @@ internal object AssistantOutdoorRequests {
         val travel = AssistantItineraries.travel(original)
         val words = AssistantOutdoorLanguage.parse(original, travel)
         words.problem?.let { return AssistantIntentResolution(null, it) }
-        if (AssistantItineraries.candidate(original)) {
+        if (AssistantItineraries.candidate(words.remaining)) {
             return AssistantItineraries.resolve(original, words)
         }
         if (Regex("\\b(?:via|en passant par|aller retour|circuit|etapes?)\\b").containsMatchIn(clean))

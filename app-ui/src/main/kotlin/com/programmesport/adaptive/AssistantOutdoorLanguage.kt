@@ -49,7 +49,7 @@ internal object AssistantOutdoorLanguage {
         if (bounded.containsMatchIn(flat(original)) || Regex("\\b\\d+(?:[.,]\\d+)?\\s*(?:à|a|et|[-–])\\s*\\d+", options).containsMatchIn(original)) return rejected(
             "Une limite maximale, minimale ou exacte ne peut pas être garantie par ce calcul. Une durée de parcours reste indicative et ne garantit pas une heure d’arrivée. Indique un objectif approximatif de distance ou de durée, ou retire explicitement cette limite.")
         fun stripRange(range: IntRange) {
-            val lead = Regex("(?:\\b(?:avec (?:une )?(?:allure|vitesse)(?: de)?|à une allure de|a une allure de|allure(?: de)?|vitesse(?: de)?|avec|à|a|de|pendant|durant|pour|en))\\s*$", options)
+            val lead = Regex("(?:(?<![\\p{L}\\p{N}_])(?:avec (?:une )?(?:allure|vitesse)(?: de)?|à une allure de|a une allure de|allure(?: de)?|vitesse(?: de)?|avec|à|a|de|pendant|durant|pour|en))\\s*$", options)
                 .find(remaining.substring(0, range.first))
             remaining = remaining.replaceRange((lead?.range?.first ?: range.first)..range.last, " ")
         }
@@ -130,7 +130,7 @@ internal object AssistantOutdoorLanguage {
         // A leftover numeric/unit or qualifier is not allowed to become part of a geocoded label.
         if (Regex("\\b(?:D\\+|dénivelé|denivele|allure|vitesse|minute|minutes|heures?|km/h|min/km|sans|évite|evite)\\b", options).containsMatchIn(remaining))
             return rejected("Une contrainte n’est pas comprise précisément. Reformule avec un type route/trail/côtes, une distance ou durée, et une allure min/km ou vitesse vélo km/h explicites. Aucun calcul n’a été lancé.")
-        remaining = remaining.replace(Regex("\\b(?:à pied|a pied|à vélo|a velo|en vélo|en velo|en courant|en marchant)\\b", options), " ")
+        remaining = remaining.replace(Regex("(?<![\\p{L}\\p{N}_])(?:à pied|a pied|à vélo|a velo|en vélo|en velo|en courant|en marchant)(?![\\p{L}\\p{N}_])", options), " ")
             .replace(Regex("\\b(?:avec une allure de|avec une vitesse de|à une allure de|a une allure de|allure de|vitesse de)\\s*(?=[,;.!?]|$)", options), " ")
             .replace(Regex("\\s+"), " ").trim()
         return AssistantOutdoorWords(remaining, preferences, metres, minutes?.times(60))

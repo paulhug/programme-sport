@@ -12,6 +12,16 @@ class AssistantOutdoorLanguageTest {
     private fun world() = AssistantWorld(pack, Input(emptyList(), emptyList(), emptyList(), pack.equipment, Settings()), emptyList(), now = 1_000, zone = java.time.ZoneId.of("Europe/Paris"))
     private fun loop(text: String) = AssistantOutdoorRequests.resolve(text)!!.intent as AssistantExecutableIntent.Outdoor
 
+    @Test fun accentedTravelWordsAreRemovedWithoutChangingNamedPlaces() {
+        for ((word, mode) in listOf("à pied" to TravelMode.WALK, "à vélo" to TravelMode.BIKE,
+            "en vélo" to TravelMode.BIKE, "en courant" to TravelMode.RUN)) {
+            val request = AssistantItineraries.parse("Prépare un trajet depuis Saint-Malo vers Rennes $word")!!
+            assertEquals("Saint-Malo", request.departure)
+            assertEquals("Rennes", request.arrival)
+            assertEquals(mode, request.travel)
+        }
+    }
+
     @Test fun distanceRoadAndExplicitPaceReachTheActualLoopRequest() {
         val intent = loop("Prépare une boucle de 8 km depuis Dijon à 6:30 min/km sur route")
         assertEquals("Dijon", intent.place)
