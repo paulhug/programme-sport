@@ -138,4 +138,46 @@ class CompositeAdaptationFactFreshnessJourneyTest {
         assertTrue(changed.drafts.all{!it.persisted})
         assertEquals(goal,empty.input.goals.single());assertEquals(goal.heldPath,current.input.goals.single().heldPath)
     }
+
+    @Test fun aChangedPaletteOrLoadConventionInvalidatesThePreviouslyPreparedAdaptation() {
+        val before=facts();val issued=card(before)
+        val dumbbells=before.input.equipment.single{it.id=="dumbbells"}
+        val used=Load(LoadKind.PAIR,20.125,"dumbbells")
+        assertTrue(dumbbells.allows(used))
+        val changes=listOf(
+            dumbbells.copy(values=dumbbells.values.filter{it!=20.125}),
+            dumbbells.copy(kind=LoadKind.MACHINE),
+            dumbbells.copy(values=emptyList(),minKg=5.0,maxKg=18.0),
+            dumbbells.copy(confirmed=false))
+        for(changed in changes){
+            assertTrue(changed.valid());assertFalse(changed.allows(used))
+            val fresh=before.copy(input=before.input.copy(equipment=before.input.equipment.map{
+                if(it.id==changed.id)changed else it}))
+            val verification=TrajectoryAdoption.verify(issued,fresh,now,7)
+            assertFalse("Unavailable old load must require a fresh adaptation: $changed",verification.matches)
+            assertEquals(listOf(FactSource.EQUIPMENT),verification.relevantChanges)
+            assertEquals(goal,fresh.input.goals.single())
+        }
+    }
+
+    @Test fun changedTareAndBandPaletteAreRelevantButEquipmentSourceNotesStayPrivate() {
+        val original=facts()
+        val before=original.copy(input=original.input.copy(equipment=original.input.equipment+
+            Equipment("synthetic-band","Élastique synthétique",LoadKind.BAND,bands=listOf("light"),confirmed=true)))
+        val issued=card(before)
+        val bar=before.input.equipment.single{it.id=="bar20"}
+        val band=before.input.equipment.first{it.kind==LoadKind.BAND}
+        for(changed in listOf(bar.copy(tare=15.0),band.copy(bands=band.bands+"SYNTHETIC_NEW_BAND"))){
+            assertTrue(changed.valid())
+            val fresh=before.copy(input=before.input.copy(equipment=before.input.equipment.map{
+                if(it.id==changed.id)changed else it}))
+            val verification=TrajectoryAdoption.verify(issued,fresh,now,7)
+            assertFalse(verification.matches)
+            assertEquals(listOf(FactSource.EQUIPMENT),verification.relevantChanges)
+        }
+        val relabeled=before.copy(input=before.input.copy(equipment=before.input.equipment.map{
+            it.copy(name="SYNTHETIC_LABEL",source="PRIVATE_SOURCE_NOTE")}))
+        assertEquals(TrajectoryAdoption.sources(before,now,7).single{it.source==FactSource.EQUIPMENT},
+            TrajectoryAdoption.sources(relabeled,now,7).single{it.source==FactSource.EQUIPMENT})
+    }
 }

@@ -42,7 +42,10 @@ object TrajectoryAdoption {
             source(FactSource.ACTIVITY_NOTES, false, (facts.input.activities.sortedBy { it.id }.map { "n|${it.id}|${it.notes}" }+
                 planned.map { "planned-note|${it.id}|${it.notes}" }.sorted()).joinToString("\n")),
             source(FactSource.TESTS, true, facts.tests.sortedBy { it.id }.joinToString("\n") { "t|${it.id}|${it.protocol}|${it.at}|${it.value}" }),
-            source(FactSource.EQUIPMENT, true, facts.input.equipment.sortedBy { it.id }.joinToString("\n") { "q|${it.id}|${it.confirmed}" }),
+            source(FactSource.EQUIPMENT, true, facts.input.equipment.sortedBy { it.id }.joinToString("\n") {
+                dose(it.id, it.confirmed, it.kind.name, it.tare, it.minKg, it.maxKg, it.valid(),
+                    JsonArray(it.values.map(::JsonPrimitive)), JsonArray(it.bands.map(::JsonPrimitive))).toString()
+            }),
             source(FactSource.DECISIONS, true, facts.input.decisions.sortedBy { it.id }.joinToString("\n") { "d|${it.id}|${it.at}|${it.applied}|${it.deferredPlan}" }),
             source(FactSource.DECLARED_RIDES, true, facts.declaredRides.sortedBy { it.at }.joinToString("\n") { "r|${it.at}|${it.seconds}|${it.distanceM}|${it.averageWatts}" }),
             source(FactSource.WITHOUT_EQUIPMENT, true, facts.withoutEquipment.toString()),
